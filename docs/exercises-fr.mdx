@@ -3,21 +3,23 @@
 export const metadata = {
   title: 'Exercices',
   sidebarTitle: 'Exercices',
-  description: 'Comment Postext compose les exercices d’un manuel ou d’un cahier d’activités : le délimiteur :::exercise, ses douze types, du QCM à la division posée, les réponses écrites dans le Markdown, la numérotation, les solutions après l’exercice, à l’envers, en fin de chapitre ou en fin de livre, le livre du professeur, les vérifications, les exercices auxquels on répond à l’écran en HTML et en EPUB, des limites pour un contrôle et des résultats envoyés à un LMS dans un paquet SCORM',
+  description: 'Composer les exercices d’un manuel ou d’un cahier d’activités dans Postext : le bloc :::exercise, douze types du QCM à la division posée, réponses saisies en Markdown, numérotation, corrigés, livre du professeur, interactivité HTML/EPUB et suivi SCORM.',
   lang: 'fr',
   lastUpdated: '2026-10-25',
   readingTime: '17 min',
   order: 38,
-  plainSummary: "Cette page explique comment écrire des exercices dans un livre Postext : des questions à choix, des affirmations vraies ou fausses, des phrases à trous, des mots à relier, des mots à trouver dans une grille, des opérations à poser et d’autres encore. Chaque exercice s’écrit avec ses réponses dans le texte du chapitre, et Postext l’imprime sous la bonne forme, avec le numéro, les propositions et les lignes à remplir. Les réponses peuvent s’imprimer après l’exercice, à l’envers, en fin de chapitre ou pas du tout. Le même texte donne aussi un livre du professeur où toutes les réponses sont écrites. À l’écran, dans la visionneuse HTML et dans les livres EPUB, le lecteur peut répondre aux exercices et vérifier ses réponses, et un paquet SCORM envoie les résultats à la plateforme d’apprentissage d’une école ou d’une entreprise.",
+  plainSummary: "Cette page vous explique comment concevoir des exercices dans un livre Postext : QCM, vrai ou faux, textes à trous, associations, mots mêlés ou croisés, opérations posées et questions ouvertes. Vous rédigez chaque exercice avec ses réponses directement dans le texte du chapitre, et Postext se charge de le composer selon sa forme propre, avec son numéro, ses propositions et ses zones d’écriture. Les corrigés peuvent s’imprimer aussitôt après l’énoncé, tête-bêche, en fin de chapitre ou en fin d’ouvrage, ou être réservés au livre du professeur. Sur écran, dans la visionneuse HTML et dans les livres EPUB, vos lecteurs répondent de manière interactive et peuvent exporter leurs résultats vers un LMS grâce aux paquets SCORM.",
 };
 
 # Exercices
 
-**Les questions et leurs réponses sont dans le Markdown ; leur aspect imprimé est un style d’exercice.**
+**Vos énoncés et leurs réponses vivent ensemble dans le Markdown ; leur mise en page relève d’un style d’exercice.**
 
-Un exercice est un bloc du chapitre écrit entre `:::exercise` et `:::`. On y met la consigne, les questions, les propositions, les trous et leurs réponses, et une solution rédigée s’il y en a une. Postext lit les réponses dans le texte, imprime l’exercice pour l’élève (lignes vides, cases à cocher, éléments mélangés), construit le corrigé et place les solutions là où le livre les veut. La pastille du numéro, les lettres des propositions, l’aspect d’un trou et la réglure d’une zone d’écriture viennent de [`exerciseStyles`](/fr/docs/configuration-exercises#styles-dexercice) ; l’emplacement des solutions et l’édition imprimée viennent de [`exercises`](/fr/docs/configuration-exercises#réglages-du-livre). Le même Markdown donne ainsi le livre de l’élève, le livre du professeur et une édition interactive à l’écran.
+Dans Postext, chaque exercice s’écrit dans un bloc délimité entre `:::exercise` et `:::`. Vous y rassemblez la consigne, les questions, les propositions ou les trous avec leurs réponses attendues, ainsi qu’une éventuelle solution rédigée. À partir de cette source unique, le moteur génère l’exercice vierge pour l’élève (lignes d’écriture, cases à cocher, éléments mélangés), construit automatiquement le corrigé et place les solutions à l’endroit voulu. L’aspect de la pastille de numérotation, les lettres des choix, la forme des trous ou la réglure des zones d’écriture sont définis dans [`exerciseStyles`](/fr/docs/configuration-exercises#styles-dexercice), tandis que l’édition imprimée et le placement des corrigés se règlent dans [`exercises`](/fr/docs/configuration-exercises#réglages-du-livre). Un même fichier Markdown produit ainsi le cahier de l’élève, le livre du professeur et une version interactive pour l’écran.
 
-Un exercice est composé comme un encadré fait de paragraphes ordinaires, de pastilles et de dessins : il est placé, coupé entre colonnes et pages, balisé dans un PDF accessible et rendu dans toutes les sorties comme n’importe quel encadré. Un livre sans `:::exercise` se compose comme avant.
+<Illustration name="ExercisesVariants" data='{"title":"Un seul fichier Markdown produit l’édition élève et l’édition professeur","desc":"À partir des blocs :::exercise et :::solution, Postext compose d’un côté le cahier vierge et de l’autre l’édition corrigée.","caption":"Écrivez l’exercice une fois et obtenez aussitôt le cahier de classe et le corrigé enseignant.","sourceTitle":"Un unique Markdown","sourceSub":"cahier.md","studentTitle":"Édition élève","studentLines":["• Affiche trous et lignes vierges pour répondre","• Masque solutions et notes pédagogiques","• Numérotation et barème prêts à imprimer"],"teacherTitle":"Édition professeur","teacherLines":["• Remplit automatiquement les bonnes réponses","• Inclut explications et notes didactiques en couleur","• Génère le corrigé final sans dupliquer de fichiers"]}' />
+
+Sur le plan typographique, un exercice se comporte comme un encadré composé de paragraphes ordinaires, de pastilles et de tracés vectoriels : il s’insère dans le flux, se scinde entre colonnes ou pages si besoin, reçoit un balisage complet dans les PDF accessibles et s’exporte dans tous les formats. Si votre livre ne contient aucun bloc `:::exercise`, la composition reste strictement inchangée.
 
 <YouTubeVideo film="exercises" />
 
@@ -33,47 +35,47 @@ Entoure la bonne réponse.
 :::
 ```
 
-Les paragraphes du début de l’exercice, jusqu’à la première liste, au premier trou ou à la première banque de mots, forment la **consigne**. Ils sont composés après le numéro de l’exercice, dans le caractère de consigne du style (en gras par défaut). Tout ce qui suit est le corps : ce que l’exercice demande.
+Les premiers paragraphes de l’exercice — jusqu’à la première liste, au premier trou ou à la première banque de mots — constituent la **consigne**. Ils suivent immédiatement le numéro de l’exercice dans la police de consigne définie par votre style (en gras par défaut). Tout ce qui vient ensuite forme le corps même de l’activité.
 
-Le délimiteur accepte ces attributs :
+Le délimiteur d’ouverture accepte les attributs suivants :
 
 <table>
   <thead>
     <tr>
       <th>Attribut</th>
-      <th>Effet</th>
+      <th>Rôle</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>type</code></td><td>Le type d’exercice (voir plus bas). On peut l’omettre quand le contenu le dit : une liste de cases à cocher est un <code>choice</code>, une liste de paires <code>-&gt;</code> un <code>match</code>, un texte avec <code>[[…]]</code> un <code>gaps</code>, et tout le reste un <code>open</code>. Quelques autres graphies sont reconnues (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
-    <tr><td><code>style</code></td><td>L’identifiant d’un style d’exercice. Absent ou inconnu, c’est le premier style de <code>exerciseStyles</code> qui s’applique.</td></tr>
-    <tr><td><code>title</code></td><td>Un titre imprimé en gras après le numéro.</td></tr>
-    <tr><td><code>#id</code></td><td>Une ancre, comme sur un encadré : <code>:::exercise&#123;#volcans&#125;</code>.</td></tr>
-    <tr><td><code>n</code></td><td>Un numéro imposé, pour garder la numérotation d’une édition imprimée. Les exercices suivants comptent à partir de lui.</td></tr>
-    <tr><td><code>level</code></td><td>La difficulté, de 1 au maximum du style (3 par défaut), imprimée en marques après le numéro : <code>level=2</code> imprime ●●○.</td></tr>
-    <tr><td><code>icon</code></td><td>Les identifiants d’icônes d’activité définies par le style, séparés par des espaces : <code>icon="crayon binome"</code>.</td></tr>
-    <tr><td><code>example</code></td><td>Le premier item est imprimé résolu, comme modèle, et n’est pas demandé.</td></tr>
-    <tr><td><code>columns</code></td><td>Choix : les propositions côte à côte, autant par rangée.</td></tr>
-    <tr><td><code>select</code></td><td>Choix : <code>one</code> ou <code>many</code>, le nombre de propositions que le lecteur peut cocher à l’écran. Plus d’un <code>[x]</code> vaut déjà <code>many</code>.</td></tr>
-    <tr><td><code>shuffle=false</code></td><td>Relier et ordonner : les éléments sont imprimés dans l’ordre écrit, sans être mélangés.</td></tr>
-    <tr><td><code>bank</code></td><td>Trous : les réponses sont imprimées dans une banque de mots.</td></tr>
-    <tr><td><code>lines</code>, <code>area</code></td><td>Réponse libre : le nombre de lignes où écrire et la réglure de la zone.</td></tr>
-    <tr><td><code>mark</code></td><td>Repérage : la marque posée sur un mot dans les réponses : <code>circle</code> (par défaut), <code>box</code>, <code>underline</code> ou <code>highlight</code>.</td></tr>
-    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Mots mêlés : le côté de la grille, les sens dans lesquels courent les mots, et aucune liste de mots sous la grille.</td></tr>
+    <tr><td><code>type</code></td><td>Nature de l’exercice (détaillée ci-dessous). Vous pouvez l’omettre lorsque la syntaxe suffit à l’identifier : une liste à cases à cocher devient un <code>choice</code>, une liste de paires <code>-&gt;</code> un <code>match</code>, un texte comportant <code>[[…]]</code> un <code>gaps</code>, et tout autre contenu un <code>open</code>. Plusieurs synonymes sont acceptés (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
+    <tr><td><code>style</code></td><td>Identifiant du style d’exercice à appliquer. En son absence (ou s’il est inconnu), Postext retient le premier style déclaré dans <code>exerciseStyles</code>.</td></tr>
+    <tr><td><code>title</code></td><td>Intitulé composé en gras juste après le numéro de l’exercice.</td></tr>
+    <tr><td><code>#id</code></td><td>Ancre de renvoi, sur le modèle des encadrés : <code>:::exercise&#123;#volcans&#125;</code>.</td></tr>
+    <tr><td><code>n</code></td><td>Numéro forcé, utile pour reprendre fidèlement la numérotation d’un ouvrage imprimé. Les exercices suivants poursuivent le décompte à partir de cette valeur.</td></tr>
+    <tr><td><code>level</code></td><td>Degré de difficulté, de 1 jusqu’au plafond du style (3 par défaut), affiché sous forme de pastilles après le numéro : <code>level=2</code> imprime ●●○.</td></tr>
+    <tr><td><code>icon</code></td><td>Identifiants des pictogrammes d’activité définis par le style, séparés par une espace : <code>icon="crayon binome"</code>.</td></tr>
+    <tr><td><code>example</code></td><td>Imprime le premier item déjà résolu à titre de modèle et l’exclut des questions notées.</td></tr>
+    <tr><td><code>columns</code></td><td>Pour un choix multiple : dispose les propositions côte à côte sur autant de colonnes par rangée.</td></tr>
+    <tr><td><code>select</code></td><td>Pour un choix multiple : <code>one</code> ou <code>many</code>, afin de limiter ou non le nombre de cases cochables à l’écran. Plusieurs <code>[x]</code> activent automatiquement <code>many</code>.</td></tr>
+    <tr><td><code>shuffle=false</code></td><td>Pour les exercices d’association et de remise en ordre : conserve l’ordre exact du Markdown sans mélanger les éléments.</td></tr>
+    <tr><td><code>bank</code></td><td>Pour les textes à trous : rassemble les réponses attendues dans une banque de mots.</td></tr>
+    <tr><td><code>lines</code>, <code>area</code></td><td>Pour les questions ouvertes : fixe le nombre de lignes d’écriture et le type de réglure de la zone.</td></tr>
+    <tr><td><code>mark</code></td><td>Pour le repérage de mots : choisit le tracé appliqué aux réponses : <code>circle</code> (par défaut), <code>box</code>, <code>underline</code> ou <code>highlight</code>.</td></tr>
+    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Pour les mots mêlés : règle les dimensions de la grille, les orientations autorisées et masque éventuellement la liste de mots sous la grille.</td></tr>
   </tbody>
 </table>
 
-Deux délimiteurs se placent à l’intérieur d’un exercice. `:::solution` … `:::` contient une solution rédigée ou un modèle de réponse, en Markdown quelconque ; elle ne s’imprime jamais dans l’exercice et va là où vont les [solutions](#solutions). `:::hint` … `:::` contient un indice que les éditions à l’écran proposent à la demande ; l’imprimé l’ignore.
+Deux sous-blocs peuvent s’imbriquer à l’intérieur d’un exercice. `:::solution` … `:::` accueille une réponse rédigée ou un corrigé détaillé en Markdown libre ; invisible dans l’énoncé, ce contenu rejoint l’emplacement configuré pour les [solutions](#solutions). `:::hint` … `:::` renferme quant à lui un indice affiché à la demande dans les éditions numériques, et ignoré à l’impression.
 
 ## Types d’exercice
 
-Les mélanges partent d’une graine : un exercice est mélangé de la même façon dans le canvas, le PDF, la visionneuse HTML, l’EPUB et le corrigé. Changez `exercises.seed` pour imprimer un autre sujet d’un même contrôle.
+Chaque tirage aléatoire s’appuie sur une graine déterministe : un exercice mélangé adopte exactement le même ordre dans le canvas, le PDF, la visionneuse HTML, l’EPUB et le corrigé. Il vous suffit de modifier `exercises.seed` pour générer instantanément une variante B d’un même devoir.
 
 ### Choix multiple et vrai ou faux
 
 #### Choix multiple
 
-Une liste de cases à cocher, les bonnes propositions cochées :
+Écrivez une liste à cases à cocher en marquant la ou les bonnes réponses par `[x]` :
 
 ```md
 :::exercise
@@ -85,7 +87,7 @@ Quelle planète est la plus proche du Soleil ?
 :::
 ```
 
-Les propositions s’impriment une par ligne, avec les lettres a), b), c), et leurs lignes suivantes s’alignent sous le texte. Pour poser plusieurs questions dans un exercice, on écrit une liste numérotée dont les items sont les énoncés, chacun suivi de sa liste de cases en retrait ; les énoncés sont numérotés 1., 2. et leurs propositions composées en dessous :
+Par défaut, les propositions s’affichent l’une sous l’autre, précédées de `a)`, `b)`, `c)`, avec un alignement propre des retours à la ligne sous le texte. Pour regrouper plusieurs questions dans un même exercice, imbriquez chaque liste de choix sous les items d’une liste numérotée (`1.`, `2.`) :
 
 ```md
 :::exercise{columns=3}
@@ -102,7 +104,7 @@ Entoure la bonne réponse.
 :::
 ```
 
-`columns=3` place les propositions par trois. Les lettres et leur suffixe suivent la langue du document : a) en français, en anglais et dans les autres langues romanes, A. en chinois, ア イ ウ en japonais, أ) ب) ج) en arabe. Un style peut ajouter une case ou un rond à cocher devant chaque proposition (`options.marker`), ou, comme dans les contrôles chinois et japonais, des parenthèses （　） après l’énoncé pour y écrire la lettre (`options.bracket`).
+L’attribut `columns=3` répartit les choix par rangées de trois. La numérotation des propositions s’adapte automatiquement à la langue du livre : `a)` dans les langues romanes et en anglais, `A.` en chinois, `ア イ ウ` en japonais, `أ) ب) ج)` en arabe. Selon vos choix éditoriaux, le style peut ajouter une case ou un rond devant chaque proposition (`options.marker`), ou placer en fin d’énoncé des parenthèses `（　）` destinées à recevoir la lettre réponse (`options.bracket`), comme dans les examens chinois et japonais.
 
 #### Vrai ou faux
 
@@ -115,11 +117,11 @@ Vrai ou faux ?
 :::
 ```
 
-Chaque affirmation est numérotée et se termine, en bout de ligne, par les deux réponses suivies chacune d’une case : V □ F □. Un item coché est vrai. Les lettres suivent la langue : V/F en français, en espagnol, en catalan, en italien et en portugais, T/F en anglais, R/F en allemand, √/× en chinois, ○/× en japonais, صح/خطأ en arabe, Σ/Λ en grec, В/Н en russe. Un style peut imprimer à la place un seul blanc où écrire la réponse (`trueFalse.look: 'bracket'`).
+Chaque affirmation est numérotée et suivie, en bout de ligne, des deux cases à cocher : `V □ F □`. Un item coché `[x]` vaut pour vrai. Là encore, les initiales respectent la langue du document : V/F en français, espagnol, catalan, italien et portugais ; T/F en anglais ; R/F en allemand ; √/× en chinois ; ○/× en japonais ; صح/خطأ en arabe ; Σ/Λ en grec ; В/Н en russe. Votre style peut aussi remplacer les deux cases par un simple blanc où inscrire la réponse (`trueFalse.look: 'bracket'`).
 
 ### Textes à trous et banques de mots
 
-`[[réponse]]` est un trou, imprimé comme une ligne où écrire :
+Entourez chaque mot attendu de doubles crochets `[[réponse]]` pour obtenir une ligne d’écriture calibrée :
 
 ```md
 :::exercise{bank}
@@ -133,15 +135,15 @@ Complète les phrases avec les mots de la boîte.
 :::
 ```
 
-- `[[clé | clef]]` : un trou qui accepte plusieurs réponses. Le corrigé imprime la première.
-- `[[va | (vas) | vont]]` : un **choix en ligne**. Les propositions s’impriment dans la ligne, `(va / vas / vont)`, et celle qui est entre parenthèses est la bonne : le lecteur l’entoure.
-- `[[allait]]{width=6}` : un trou large de six em.
-- `[[{春天|chūn tiān}]]` : un ruby dans un trou imprime sa lecture au-dessus du trou, dans le livre de l’élève aussi, qui écrit les caractères sous leur pinyin (看拼音写词语) ou leur kana (漢字の書き取り).
-- `\|` est une barre littérale dans une réponse, et `\[[` une paire de crochets littérale.
+- `[[clé | clef]]` : accepte plusieurs variantes justes ; le corrigé retient la première.
+- `[[va | (vas) | vont]]` : compose un **choix en ligne** sous la forme `(va / vas / vont)`, où la forme entre parenthèses désigne la bonne réponse que l’élève doit entourer.
+- `[[allait]]{width=6}` : impose une largeur précise de 6 em au trou.
+- `[[{春天|chūn tiān}]]` : affiche une annotation ruby au-dessus du blanc, y compris dans l’édition élève, pour les exercices d’écriture sous pinyin (看拼音写词语) ou kana (漢字の書き取り).
+- `\|` et `\[[` permettent d’insérer une barre verticale ou des crochets littéraux.
 
-Tous les trous d’un exercice ont la largeur de sa plus longue réponse plus 1,5 em : la longueur d’une ligne ne trahit donc pas sa réponse (`blank.width` change ce comportement). `bank` imprime les réponses mélangées dans une banque de mots encadrée, sous la consigne. Une ligne `::bank[cailloux | vent]` place la banque là où elle est écrite et y ajoute ses mots comme intrus ; la ligne seule demande déjà la banque. `[[…]]` n’est lu que dans un exercice : ailleurs dans le livre, deux crochets restent tels qu’ils sont écrits.
+Pour qu’un blanc plus court ou plus long ne trahisse pas le mot cherché, tous les trous d’un même exercice adoptent la largeur de la réponse la plus longue majorée de 1,5 em (`blank.width` permet d’ajuster cette règle). L’attribut `bank` regroupe les réponses mélangées dans un encadré juste sous la consigne. De son côté, la directive `::bank[cailloux | vent]` place la banque exactement à l’endroit où elle est écrite tout en y glissant des intrus — et suffit à elle seule à activer la banque. Hors d’un bloc `:::exercise`, la syntaxe `[[…]]` reste littérale et sans effet.
 
-Un exercice qui commence par son texte plutôt que par une consigne fait entrer son numéro dans le premier paragraphe :
+Si votre exercice s’ouvre directement sur un texte à compléter sans consigne préalable, le numéro s’insère naturellement en tête du premier paragraphe :
 
 ```md
 :::exercise
@@ -153,7 +155,7 @@ Une [[semaine]] compte sept jours et une [[année]] compte douze mois.
 
 #### Relier
 
-Des paires écrites avec `->` (ou `→`) :
+Définissez vos paires à l’aide de `->` (ou `→`) :
 
 ```md
 :::exercise
@@ -167,7 +169,7 @@ Relie chaque animal à son abri.
 :::
 ```
 
-La colonne de gauche s’imprime dans l’ordre écrit et celle de droite mélangée, avec un point à côté de chaque élément pour tracer le trait. `- -> Tanière` ajoute à droite un élément qui ne correspond à rien. Avec `match.look: 'letters'`, la colonne de droite reçoit des lettres et chaque élément de gauche une paire de crochets pour la lettre. `shuffle=false` garde la colonne de droite telle qu’elle est écrite.
+La colonne de gauche conserve l’ordre du Markdown tandis que celle de droite est brassée aléatoirement, chacune munie de pastilles de liaison pour tracer les traits. Une ligne telle que `- -> Tanière` ajoute un intrus dans la colonne de droite. Avec `match.look: 'letters'`, la colonne de droite est lettrée et chaque entrée de gauche reçoit une paire de crochets où reporter la lettre correspondante. Enfin, `shuffle=false` désactive le mélange de la colonne de droite.
 
 #### Classer
 
@@ -181,7 +183,7 @@ Classe ces aliments selon la partie de la plante dont ils viennent.
 :::
 ```
 
-Tous les éléments vont, mélangés, dans une banque de mots, et chaque catégorie reçoit une colonne (quatre au plus) avec son nom et des lignes en dessous. Les éléments peuvent être séparés par des virgules, des points-virgules, `、`, `，` ou `،`.
+Tous les mots sont mélangés dans une banque commune, et chaque catégorie dispose de sa propre colonne (jusqu’à quatre par rangée) dotée de son intitulé et de lignes vierges. Vous pouvez séparer les éléments par des virgules, des points-virgules, `、`, `，` ou `،`.
 
 ### Remise en ordre
 
@@ -198,7 +200,7 @@ Remets les étapes dans l’ordre.
 :::
 ```
 
-La liste s’écrit dans le bon ordre et s’imprime mélangée, chaque item avec une case pour son numéro.
+Vous saisissez la liste dans l’ordre logique ; Postext en mélange les items à l’impression et place une case numérotée en regard de chacun d’eux.
 
 #### Phrases en désordre
 
@@ -211,7 +213,7 @@ Remets les mots dans l’ordre pour former des phrases.
 :::
 ```
 
-Chaque phrase est découpée à ses barres obliques (à ses espaces si elle n’en a pas) ; ses morceaux s’impriment mélangés, séparés par des barres, avec en dessous une ligne pour réécrire la phrase.
+Chaque énoncé est segmenté aux barres obliques (ou mot par mot s’il n’en comporte aucune). Les tronçons s’impriment mélangés, séparés par des barres obliques, suivis d’une ligne vierge destinée à réécrire la phrase complète.
 
 ### Repérer des mots
 
@@ -221,7 +223,7 @@ Entoure les verbes : La fillette [[arrose]] les plantes et le soleil les [[réch
 :::
 ```
 
-Le texte s’imprime tel quel ; les mots entre `[[…]]` sont ceux à repérer. Dans les réponses, ils sont entourés, ou encadrés, soulignés ou surlignés avec `mark=box|underline|highlight` sur le délimiteur, ou mot par mot avec `[[arrose]]{mark=underline}`. À l’écran, chaque mot du texte peut être marqué, et un mot marqué par erreur compte comme une réponse fausse.
+L’énoncé s’imprime normalement et les mots encadrés par `[[…]]` désignent les cibles attendues. Dans le corrigé, ces mots apparaissent entourés par défaut, mais vous pouvez opter pour un cadre, un soulignement ou un surlignage grâce à `mark=box|underline|highlight` sur l’exercice — voire mot par mot via `[[arrose]]{mark=underline}`. Dans les éditions numériques, chaque mot du texte est cliquable, et tout repérage erroné est comptabilisé comme une faute.
 
 ### Questions ouvertes et zones d’écriture
 
@@ -235,9 +237,9 @@ Elles se servent de la lumière pour fabriquer leur nourriture.
 :::
 ```
 
-Des lignes où écrire suivent la consigne : trois par défaut, quatre ici avec `lines=4`. Quand le corps est une liste, chaque item reçoit ses propres lignes. `area` change la réglure : `lines`, `dots`, `grid` (papier quadrillé), `seyes` (la réglure Seyès des cahiers d’écolier, comme ici), `tianzige` (田字格, les carrés où les élèves chinois écrivent les caractères), `box` (un cadre vide, pour un dessin) ou `none`. La `:::solution` est le modèle de réponse : elle s’imprime avec les solutions et s’écrit sur les lignes dans un livre du professeur. À l’écran, `area=none` sur le délimiteur ne laisse rien où écrire : il convient à un exercice qui se fait à l’oral ou avec un camarade. Un style dont `area.kind` vaut `none` dessine seulement la zone sans réglure.
+Une question ouverte affiche par défaut trois lignes d’écriture sous la consigne (quatre ici avec `lines=4`). Si le corps contient une liste de questions, chaque item reçoit son propre espace de réponse. L’attribut `area` détermine la réglure : `lines`, `dots`, `grid` (quadrillage), `seyes` (réglure Seyès des cahiers scolaires français), `tianzige` (田字格 pour la calligraphie des sinogrammes), `box` (cadre blanc pour un schéma ou un dessin) ou `none`. Le bloc `:::solution` fournit la réponse type destinée au corrigé et reproduite sur les lignes du livre du professeur. À l’écran, `area=none` supprime toute zone de saisie — idéal pour un exercice oral ou un échange en binôme — tandis qu’un style réglé à `area.kind: 'none'` préserve l’espace blanc sans tracer de réglure.
 
-`cells` donne aux carreaux (`grid` ou `tianzige`, du papier quadrillé quand le style trace des lignes) ce nombre de cases : `cells=4`. Plusieurs nombres posent des groupes côte à côte, à un carreau d’écart, un par mot, qui passent à la ligne au bout de la ligne : `cells="2 2 3"`. L’édition du professeur écrit la réponse modèle un caractère par carreau, groupe après groupe.
+Pour les exercices de copie ou d’orthographe en grille (`grid` ou `tianzige`), `cells` fixe le nombre de cases par ligne (`cells=4`). Indiquer plusieurs chiffres forme des groupes séparés par une case blanche qui passent à la ligne si nécessaire (`cells="2 2 3"`). Dans l’édition professeur, le modèle s’inscrit caractère par caractère à l’intérieur de chaque case.
 
 ### Mots mêlés et mots croisés
 
@@ -254,7 +256,7 @@ Retrouve ces mots dans la grille.
 :::
 ```
 
-Les mots sont placés dans une grille de lettres et leur liste s’imprime en dessous (`hidden` la supprime). La grille s’agrandit pour contenir le mot le plus long ; `size` fixe son côté. `directions` accepte `across`, `down`, `diagonal` et `backwards` ; par défaut, les mots courent à l’horizontale, à la verticale et en diagonale. Les lettres sont en capitales, sauf si le style en décide autrement. Un mot impossible à placer est signalé.
+Postext génère la grille de lettres et liste les mots à retrouver en dessous (à moins d’ajouter `hidden`). La grille s’ajuste automatiquement pour accueillir le mot le plus long, ou adopte la dimension imposée par `size`. L’attribut `directions` combine `across`, `down`, `diagonal` et `backwards` ; par défaut, les mots courent horizontalement, verticalement et en diagonale. Les lettres sont composées en capitales sauf indication contraire du style, et tout mot impossible à caser déclenche un avertissement.
 
 #### Mots croisés
 
@@ -269,7 +271,7 @@ Complète la grille de mots croisés.
 :::
 ```
 
-Chaque entrée est un mot suivi de sa définition. Le moteur construit la grille, numérote la première case de chaque mot et imprime les définitions en dessous, en deux listes titrées dans la langue du document (Horizontalement et Verticalement en français, Across et Down en anglais, ヨコのカギ・タテのカギ en japonais).
+Listez simplement chaque mot suivi de sa définition. Le moteur compose la grille croisée, numérote les cases de départ et regroupe les définitions sous deux rubriques traduites dans la langue du livre (Horizontalement et Verticalement en français, Across et Down en anglais, ヨコのカギ・タテのカギ en japonais).
 
 ### Opérations posées
 
@@ -284,51 +286,51 @@ Pose et calcule.
 :::
 ```
 
-Chaque opération est posée en cases, comme l’écrit un élève : les chiffres en colonnes, le signe à gauche, un trait et des cases vides pour le résultat, jusqu’à quatre opérations par rangée. Sur une page de droite à gauche, chaque opération garde ses chiffres de gauche à droite et les opérations se suivent de droite à gauche. Les signes reconnus sont `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` et `/`, entre nombres entiers ou décimaux (`12,5 + 3,75`) : dans une addition ou une soustraction, les virgules s’alignent, et une division par un décimal n’est pas lue. La division posée suit l’usage scolaire de la langue du document, et `arithmetic.division` en choisit un autre :
+Chaque opération est alignée en colonnes prêtes à calculer — retenues, signe à gauche, barre d’opération et cases vides pour le résultat — jusqu’à quatre par rangée. Dans un livre composé de droite à gauche, les opérations s’enchaînent de droite à gauche tout en préservant le sens d’écriture gauche-droite des nombres. Le parseur reconnaît `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` et `/`, sur des entiers comme sur des décimaux (`12,5 + 3,75`) ; les virgules s’alignent correctement dans les additions et soustractions, mais les divisions par un diviseur décimal ne sont pas prises en charge. La présentation de la division suit par défaut la tradition scolaire du pays, et `arithmetic.division` permet d’en imposer une autre :
 
-- `bracket` : le diviseur à gauche, le dividende sous un crochet, le quotient au-dessus. Livres en anglais, en chinois, en japonais et en arabe.
-- `potence` : le dividende à gauche, le diviseur à droite sous la potence, le quotient sous le diviseur, le reste en bas. Livres en français, en espagnol, en catalan, en italien et en portugais.
-- `inline` : `864 : 4 =` et les cases du quotient sur la même ligne, les étapes écrites en dessous. Livres en allemand.
+- `bracket` : diviseur à gauche, dividende sous un crochet, quotient au-dessus (usage anglophone, chinois, japonais et arabe).
+- `potence` : dividende à gauche, diviseur à droite sous la potence, quotient sous le diviseur, reste en bas (usage français, espagnol, catalan, italien et portugais).
+- `inline` : `864 : 4 =` et cases du quotient sur la même ligne, avec étapes intermédiaires en dessous (usage allemand).
 
-Une multiplication par un nombre de deux chiffres ou plus imprime une ligne par produit partiel, chacune décalée d’un rang vers la gauche, puis le résultat sous un second trait (`arithmetic.partialProducts: false` ne laisse que le résultat). Sous une division posée, le style garde des lignes pour les calculs : le produit de chaque étape et ce qui reste, ou seulement ce qui reste quand la soustraction se fait de tête, comme dans les manuels espagnols, catalans et italiens (`arithmetic.working`).
+Lorsqu’un multiplicateur compte au moins deux chiffres, chaque produit partiel occupe sa propre ligne décalée d’un rang vers la gauche avant le trait du total (`arithmetic.partialProducts: false` n’affiche que le résultat final). Sous une division posée, le style ménage des lignes pour poser les produits et les restes intermédiaires, ou uniquement les restes lorsque les soustractions s’effectuent de tête comme dans les manuels espagnols, catalans et italiens (`arithmetic.working`).
 
 ### Un premier item résolu
 
-`example` imprime le premier item résolu, dans la couleur des réponses : le premier trou rempli, la bonne proposition de la première question entourée, la première paire reliée, la première phrase réécrite. À l’écran, cet item n’est pas demandé, et sa réponse ne figure pas dans la banque de mots.
+L’attribut `example` imprime le tout premier item déjà résolu dans la couleur des réponses : premier trou complété, bonne réponse entourée, première paire reliée ou première phrase remise en ordre. Sur écran, cet exemple reste purement démonstratif et sa réponse est retirée de la banque de mots.
 
 ## Numéros, renvois et difficulté
 
-Les exercices sont numérotés 1, 2, 3 dans chaque chapitre. Le style règle le reste : un numéro nu en gras suivi d’un point (par défaut) ou placé dans un disque, un carré ou un carré arrondi (`number.shape`), un mot devant lui (« Exercice 3 » avec `number.label: true`, dans la langue du document), les chiffres (`number.format`, par exemple les numéros chinois 一、二、), un modèle qui ajoute le numéro du chapitre (`'{h1}.{n}'`), et le niveau où le compte repart (`number.resetOn` : chaque chapitre, chaque section ou jamais). Les styles qui nomment le même `number.counter` partagent un même compte, et un livre le poursuit d’un chapitre à l’autre.
+Par défaut, les exercices s’enchaînent 1, 2, 3 à l’intérieur de chaque chapitre, mais votre style maîtrise chaque détail de cette numérotation : chiffre en gras suivi d’un point, pastille ronde ou carrée (`number.shape`), libellé d’ouverture dans la langue du livre (« Exercice 3 » via `number.label: true`), système numéral (`number.format`, par exemple les chiffres chinois 一、二、), gabarit incluant le numéro de chapitre (`'{h1}.{n}'`) et règle de remise à zéro (`number.resetOn` : par chapitre, par section ou en continu). Plusieurs styles partageant le même `number.counter` avancent sur un compteur commun, et la numérotation peut se poursuivre d’un chapitre à l’autre dans un ouvrage découpé.
 
-`n=12` sur un délimiteur donne à cet exercice le numéro 12, et les suivants continuent à 13. `#id` fait de l’exercice une cible de `:ref`, qui imprime son nom, « Exercice 3 » (le mot de `number.label` si le style en fixe un, sinon celui de la langue du document). `style=number` imprime 3, `style=title` le `title` du délimiteur (ou le nom s’il n’en a pas) et `style=page` sa page. Un renvoi atteint aussi les exercices des autres chapitres du livre. `level` et `icon` s’impriment après le numéro : les marques de difficulté et les icônes d’activité que le style définit.
+Attribut ponctuel sur un bloc, `n=12` force le numéro 12 et fait repartir les exercices suivants à 13. Poser une ancre `#id` permet en outre de citer l’exercice avec `:ref` afin d’imprimer son intitulé (« Exercice 3 » selon `number.label` ou la langue du document). Les options `style=number`, `style=title` et `style=page` affichent respectivement son numéro seul, son `title` ou son numéro de page, y compris d’un chapitre à l’autre. Enfin, `level` et `icon` placent après le numéro les marqueurs de niveau et les pictogrammes d’activité définis par votre style.
 
 ## Solutions
 
 ### Le corrigé
 
-Chaque exercice à réponse fermée a un corrigé construit à partir de ses réponses : la bonne proposition (`b) Mercure`), les trous dans l’ordre (`1 eau · 2 nourriture · 3 insectes`), V ou F pour chaque affirmation, les paires, l’ordre, les phrases, les mots d’une grille de mots croisés avec leurs numéros, les résultats des opérations. Avec la disposition `full` (par défaut), la `:::solution` de l’exercice suit le corrigé. Un exercice à réponse libre n’a pas de corrigé : son modèle de réponse tient lieu de solution.
+Tout exercice à réponse fermée génère automatiquement son corrigé : la proposition exacte (`b) Mercure`), les mots des trous dans l’ordre (`1 eau · 2 nourriture · 3 insectes`), les réponses V ou F, les paires associées, les classements, les phrases reconstituées, les grilles de mots croisés complétées et les résultats d’opérations. Par défaut (`full`), votre bloc `:::solution` éventuel s’imprime à la suite de ce corrigé automatique. Pour une question ouverte, c’est ce modèle rédigé qui tient lieu de corrigé.
 
 ### Où s’impriment les solutions
 
-`exercises.solutions.placement` en décide pour tout le livre ; un style peut le changer pour ses propres exercices.
+La propriété `exercises.solutions.placement` règle l’emplacement des solutions à l’échelle du livre, mais chaque style d’exercice reste libre d’y déroger localement.
 
 <table>
   <thead>
     <tr>
       <th>Emplacement</th>
-      <th>Ce qui s’imprime</th>
+      <th>Rendu imprimé</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>Aucune solution à l’impression (par défaut). Les éditions à l’écran les gardent.</td></tr>
-    <tr><td><code>after</code></td><td>La solution juste après son exercice, en plus petit corps.</td></tr>
-    <tr><td><code>inverted</code></td><td>Le même encadré tête-bêche, comme dans les livres de jeux et les magazines pour enfants.</td></tr>
-    <tr><td><code>chapterEnd</code></td><td>Toutes les solutions du chapitre à sa fin, sous un titre dans la langue du document (Corrigés, Solutions, Soluciones, Lösungen, 参考答案…), chacune après le numéro de son exercice.</td></tr>
-    <tr><td><code>directive</code></td><td>Seulement là où le chapitre écrit <code>:::solutions</code>.</td></tr>
+    <tr><td><code>none</code></td><td>Aucune solution imprimée (valeur par défaut). Les éditions numériques à l’écran les conservent.</td></tr>
+    <tr><td><code>after</code></td><td>La solution s’insère aussitôt après l’exercice, composée dans un corps plus petit.</td></tr>
+    <tr><td><code>inverted</code></td><td>Même bloc que <code>after</code>, mais composé tête-bêche, à la façon des cahiers de vacances et magazines de jeux.</td></tr>
+    <tr><td><code>chapterEnd</code></td><td>Toutes les solutions du chapitre sont regroupées en fin de chapitre sous un titre localisé (Corrigés, Solutions, Soluciones, Lösungen, 参考答案…), repérées par le numéro de leur exercice.</td></tr>
+    <tr><td><code>directive</code></td><td>Les solutions ne s’impriment qu’aux endroits où vous insérez la directive <code>:::solutions</code>.</td></tr>
   </tbody>
 </table>
 
-Avec `directive`, une ligne `:::solutions` imprime les solutions des exercices qui la précèdent et qui n’ont pas encore été imprimées ; `title="…"` change son titre. `:::solutions{scope="book"}`, placé dans un chapitre à part en fin de livre, imprime le corrigé et les solutions de tous les exercices du livre, chapitre par chapitre :
+En mode `directive`, chaque ligne `:::solutions` collecte et imprime les solutions encore en attente des exercices qui la précèdent (avec `title="…"` pour personnaliser l’intitulé). Placée dans un chapitre final, la forme `:::solutions{scope="book"}` rassemble quant à elle tous les corrigés et solutions de l’ouvrage, classés chapitre par chapitre :
 
 ```md
 # Corrigés
@@ -342,27 +344,27 @@ Avec `directive`, une ligne `:::solutions` imprime les solutions des exercices q
 { "exercises": { "edition": "teacher" } }
 ```
 
-imprime chaque réponse à sa place, dans la couleur des réponses (un rouge magenta, sauf si le style fixe `answers.color`) : les trous remplis, les bonnes propositions entourées ou leurs cases noircies, la case V ou F noircie, les traits tracés entre les paires, les numéros dans les cases d’ordre, les phrases et les mots classés sur leurs lignes, le modèle de réponse d’une question libre sur ses lignes, les mots de la grille de mots croisés et les résultats des opérations dans leurs cases.
+Basculer en édition professeur compose chaque réponse directement à sa place dans la couleur des réponses (rouge magenta par défaut, ou la teinte définie par `answers.color`) : trous complétés, choix exacts entourés ou cochés, cases V/F noircies, traits d’association tracés, numéros d’ordre renseignés, phrases et classements recopiés, réponses types écrites sur les lignes des questions ouvertes, grilles de mots croisés remplies et calculs posés résolus.
 
 ## Vérifications
 
-Le panneau **Vérifications** du Sandbox et `collectContentWarnings` signalent ce que le moteur ne sait pas lire :
+Le panneau **Vérifications** du Sandbox et la fonction `collectContentWarnings` vous alertent dès qu’un exercice comporte une anomalie de syntaxe ou de contenu :
 
-- `exerciseUnknownType` : un `type` qui ne fait pas partie des douze.
-- `exerciseUnknownStyle` : un `style` qui ne désigne aucun style d’exercice (le premier style s’applique).
-- `exerciseNoAnswer` : un exercice à réponse fermée sans rien à corriger : une question sans proposition cochée, des trous sans `[[…]]`, un exercice à relier sans paires.
-- `exerciseUnreadItem` : un item de liste que son type ne sait pas lire, comme un élément à relier sans `->` ou une opération qui n’est pas faite de deux nombres entiers et d’un signe.
-- `exerciseWordUnplaced` : un mot qu’une grille de mots mêlés ou de mots croisés n’a pas pu placer.
-- `exerciseNested` : un exercice dans un autre.
-- `solutionOutside` : une `:::solution` ou un `:::hint` hors d’un exercice. Rien ne s’imprime.
+- `exerciseUnknownType` : la valeur de `type` ne correspond à aucun des douze types pris en charge.
+- `exerciseUnknownStyle` : l’identifiant `style` est introuvable dans la configuration (le premier style est alors appliqué par repli).
+- `exerciseNoAnswer` : un exercice à réponse fermée ne renseigne aucune bonne réponse (QCM sans `[x]`, texte sans `[[…]]`, association sans flèche).
+- `exerciseUnreadItem` : un item de liste est incompatible avec le type de l’exercice, comme une entrée sans `->` dans un exercice à relier ou une opération qui n’associe pas deux nombres et un opérateur.
+- `exerciseWordUnplaced` : un mot n’a pas pu être inséré dans une grille de mots mêlés ou de mots croisés.
+- `exerciseNested` : un bloc `:::exercise` est imbriqué dans un autre.
+- `solutionOutside` : une `:::solution` ou un `:::hint` figure en dehors d’un exercice et ne produit aucun rendu.
 
 ## Exercices en HTML et EPUB
 
-Dans la visionneuse HTML et dans les livres EPUB, on peut répondre aux exercices. Le lecteur écrit dans les trous, clique sur les propositions, les affirmations, les points à relier et les cases d’une grille, puis vérifie ses réponses, affiche la solution ou recommence. Les bonnes et les mauvaises réponses sont signalées par une couleur et une marque (`digital.correctColor`, `digital.wrongColor`) et annoncées aux lecteurs d’écran. Les réponses sont conservées dans le navigateur, livre par livre, et le lecteur les retrouve à sa visite suivante (`exercises.digital.persist`). `exercises.digital.check: 'instant'` vérifie chaque réponse dès qu’elle est donnée ; `exercises.digital.interactive: false` laisse les pages telles qu’imprimées. Le corrigé figure toujours dans un EPUB, quel que soit l’emplacement choisi pour l’imprimé : un système de lecture qui n’exécute aucun script a donc lui aussi les réponses. Dans un EPUB recomposable, les grilles et les zones d’écriture grandissent avec le texte du lecteur, et sur une page de droite à gauche les cases à remplir suivent la grille inversée. On relie deux éléments en cliquant sur un point puis sur l’autre, ou en glissant de l’un à l’autre ; les mots d’un exercice de classement se glissent dans leur colonne ou se choisissent dans un menu. La barre ne garde que les boutons utiles : pas de « Vérifier » quand il n’y a rien à vérifier, pas de « Voir la solution » sans solution, et pas de barre du tout quand il n’y a rien à répondre.
+Dans la visionneuse HTML comme dans les livres EPUB, vos exercices deviennent directement interactifs. Le lecteur saisit ses mots dans les trous, clique sur les propositions, les affirmations, les pastilles à relier ou les cases de grille, puis vérifie son travail, affiche un indice ou la solution, ou efface tout pour recommencer. Chaque correction visuelle (`digital.correctColor`, `digital.wrongColor`) s’accompagne d’une annonce vocale pour les lecteurs d’écran. L’avancement est mémorisé localement par ouvrage dans le navigateur (`exercises.digital.persist`). Vous pouvez aussi valider chaque saisie à la volée avec `exercises.digital.check: 'instant'`, ou figer une édition non interactive avec `exercises.digital.interactive: false`. Quel que soit le placement retenu pour l’imprimé, les corrigés sont toujours inclus dans l’EPUB afin qu’une liseuse sans JavaScript y donne accès. En EPUB recomposable, grilles et zones d’écriture suivent le corps choisi par le lecteur et s’inversent proprement dans les langues de droite à gauche. L’interface s’adapte à la tâche : clic ou glisser-déposer pour relier deux points, menu ou glisser-déposer pour classer les mots, et barre d’actions allégée de tout bouton inutile (pas de « Vérifier » sans correction possible, pas de « Voir la solution » sans solution, ni aucune barre sur un exercice purement oral).
 
-Pour un contrôle, le livre ou un style d’exercice peut limiter une tentative : combien de fois on la vérifie (`digital.maxChecks`), si on peut recommencer et combien de fois (`digital.reset`, `digital.maxResets`) et quand la solution s’affiche (`digital.showSolution`). Les boutons indiquent combien il reste de vérifications et de recommencements. Voir [Évaluation](/fr/docs/configuration-exercises#évaluation).
+Pour concevoir une évaluation encadrée, vous pouvez limiter au niveau du livre ou du style le nombre de vérifications autorisées (`digital.maxChecks`), interdire ou plafonner les essais (`digital.reset`, `digital.maxResets`) et conditionner l’affichage de la solution (`digital.showSolution`). Les boutons affichent alors le décompte exact des tentatives restantes. Consultez la section [Évaluation](/fr/docs/configuration-exercises#évaluation) pour tous les réglages.
 
-L’écran peut donner aux exercices une forme à lui grâce à `htmlViewer.overrides`, fusionné avec la configuration du livre avant la mise en page de la visionneuse HTML. L’imprimé garde la sienne :
+Vous pouvez également adapter la présentation des exercices pour l’écran sans modifier l’édition papier grâce à `htmlViewer.overrides`, dont les clés fusionnent avec la configuration principale avant le calcul de mise en page de la visionneuse HTML :
 
 ```ts
 const config: PostextConfig = {
@@ -380,7 +382,7 @@ const config: PostextConfig = {
 
 ## Exercices dans un paquet SCORM
 
-Un paquet SCORM (l’onglet **SCORM** du Sandbox, ou `postext-scorm` depuis le code) contient les exercices comme la visionneuse HTML, et envoie leurs résultats au système de gestion de l’apprentissage dans lequel il tourne. Chaque partie du livre que suit le LMS transmet un score (les réponses notées justes sur l’ensemble des réponses notées, d’après la dernière vérification de chaque exercice), indique si elle est terminée (chaque page vue et chaque exercice vérifié) et, avec `exercises.digital.passingScore`, si elle est réussie. Chaque vérification est aussi écrite sous forme d’interaction, avec la réponse du lecteur et la bonne réponse. Les réponses et les vérifications utilisées sont conservées dans le LMS : les limites d’une tentative tiennent ainsi d’une visite et d’un appareil à l’autre. Voir [Paquets SCORM](/fr/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm).
+Un paquet SCORM (généré depuis l’onglet **SCORM** du Sandbox ou via `postext-scorm` en code) embarque la même expérience interactive que la visionneuse HTML tout en remontant les résultats vers la plateforme d’apprentissage (LMS). Chaque module suivi par le LMS transmet un score calculé sur les dernières vérifications de chaque exercice, déclare son achèvement une fois toutes les pages parcourues et tous les exercices vérifiés, et indique la réussite selon le seuil `exercises.digital.passingScore`. Chaque validation est journalisée sous forme d’interaction SCORM consignant la réponse saisie et la réponse attendue, tandis que les réponses et le décompte d’essais restent synchronisés sur le LMS d’un appareil et d’une session à l’autre. Voir [Paquets SCORM](/fr/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm).
 
 ## Styles d’exercice
 
@@ -398,4 +400,4 @@ const config: PostextConfig = {
 };
 ```
 
-Chaque champ d’un style, avec son type et sa valeur par défaut, figure dans [Configuration › Exercices](/fr/docs/configuration-exercises). Un style prend son cadre dans un [style d’encadré](/fr/docs/configuration-callouts) (`box`) : un exercice peut ainsi se trouver dans un encadré teinté avec une bande, comme tout autre encadré du livre. Le [skill postext-port](/fr/docs/skill) suit les mêmes étapes quand il porte les exercices d’un manuel ou d’un cahier d’activités.
+Vous trouverez l’inventaire complet des champs d’un style d’exercice, avec leurs types et valeurs par défaut, dans [Configuration › Exercices](/fr/docs/configuration-exercises). Chaque style hérite en outre d’un cadre via `box`, issu des [styles d’encadré](/fr/docs/configuration-callouts), ce qui vous permet d’habiller un exercice d’un fond teinté, d’un filet latéral ou d’un onglet comme n’importe quel autre encadré du livre. Le [skill postext-port](/fr/docs/skill) s’appuie sur ces mêmes mécanismes pour transposer fidèlement les exercices d’un manuel ou d’un cahier d’activités existant.

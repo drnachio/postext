@@ -3,19 +3,19 @@
 export const metadata = {
   title: 'Configuració de Postext',
   sidebarTitle: 'Configuració',
-  description: "Què és una configuració de Postext i en quina de les vint pàgines de la referència s'explica cada grup de paràmetres",
+  description: "Com funciona l'objecte PostextConfig i mapa complet de les vint pàgines de referència per localitzar cada grup de paràmetres",
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '5 min',
   order: 4,
-  plainSummary: "Aquesta pàgina obre la referència de tots els paràmetres que controlen l'aspecte de les teves pàgines. Un sol grup de paràmetres recull totes les decisions: mida de la pàgina, nombre de columnes, fonts, mida del text, títols, requadres, colors i molt més. Només has d'escriure els paràmetres que vols canviar, perquè cadascun ja té un valor raonable. La referència està repartida en vint pàgines. La llista d'aquesta pàgina enllaça totes les seccions, així que pots anar directament a la part que necessites.",
+  plainSummary: "Aquesta pàgina obre la referència completa de tots els ajustos que governen l'aspecte d'un llibre a Postext. Un únic objecte de configuració reuneix totes les decisions editorials: format de pàgina, columnes, tipografia, encapçalaments, requadres, colors i sortides d'impressió o pantalla. Com que cada propietat ja parteix d'un valor per defecte ben equilibrat, només has d'escriure allò que vulguis personalitzar. Fes servir l'índex de les vint pàgines per anar de dret a la secció que et calgui.",
 };
 
 # Configuració
 
-**A Postext, totes les decisions de composició depenen d'un sol objecte de configuració.**
+**A Postext, totes les decisions de composició depenen d'un únic objecte de configuració**.
 
-`PostextConfig` controla les dimensions de la pàgina, la disposició de les columnes, la tipografia del text de cos, els estils dels encapçalaments, la llengua del document (`locale`) i molt més. Totes les propietats són opcionals: Postext porta valors per defecte raonables, inspirats en la tipografia tradicional del llibre. Només cal que indiquis el que vols canviar.
+`PostextConfig` centralitza el format de la pàgina, la graella de columnes, la tipografia del cos de text, l'estil dels encapçalaments, la llengua del document (`locale`) i el comportament de cada sortida. Com que totes les propietats són opcionals i arrenquen amb valors inspirats en la tipografia editorial clàssica, només cal que especifiquis els canvis que necessites: tant si maquetes un llibre manualment com si generes dissenys des de codi o fluxos automatitzats.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -28,23 +28,24 @@ const document = buildDocument(content, {
 });
 ```
 
-Per veure en conjunt com processa el motor aquesta configuració, consulta la pàgina d'[Arquitectura](/ca/docs/architecture).
+Si vols entendre com interpreta el motor aquesta configuració de principi a fi, dona un cop d'ull a [Arquitectura](/ca/docs/architecture).
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"Una sola configuració genera les cinc sortides de Postext","desc":"Un únic PostextConfig calcula la geometria del document (VDT) i alimenta Canvas, HTML, PDF d’impremta, EPUB 3 i el visor 3D Folio.","caption":"Configura el llibre un sol cop i Postext el renderitza amb idèntic criteri en pantalla i en paper.","vdtTitle":"El teu llibre (VDT)","vdtSub":"Una sola geometria","targets":[{"name":"Canvas","sub":"Vista prèvia exacta al píxel al navegador","tag":"En viu"},{"name":"HTML","sub":"Text seleccionable i accessible per al web","tag":"DOM"},{"name":"PDF d’impremta","sub":"CMYK, sang, marques i PDF/UA etiquetat","tag":"Impremta"},{"name":"EPUB 3","sub":"Llibre electrònic fix o adaptable","tag":"eBook"},{"name":"Folio 3D","sub":"Lectura interactiva passant pàgines en 3D","tag":"WebGL"}]}' />
 
 ## Índex
 
-La referència està repartida en vint pàgines. Cada grup d'aquesta llista correspon a una pàgina i va seguit de les seccions que conté.
+La referència s'organitza en vint pàgines temàtiques. Cada bloc d'aquesta llista enllaça amb la pàgina principal i detalla les seccions que hi trobaràs.
 
 **[Pàgina i disposició](/ca/docs/configuration-page-layout)**
 
-- [Pàgina](/ca/docs/configuration-page-layout#pàgina): mida, marges, retícula de base, marques de tall, [numeració](/ca/docs/configuration-page-layout#numeració), [enquadernació](/ca/docs/configuration-page-layout#enquadernació).
-- [Disposició](/ca/docs/configuration-page-layout#disposició): nombre de columnes, espai entre columnes, filets, [escriptura vertical](/ca/docs/configuration-page-layout#escriptura-vertical).
-- [Troquels](/ca/docs/special-inks-die-cuts#troquels): `dieCuts`, forats que travessen un o més fulls, cantonades arrodonides i llibres amb forma, amb el text apartat de cada forat. La guia és [Tintes especials i troquels](/ca/docs/special-inks-die-cuts), que també tracta els acabats de les tintes planes (`finish`) i la línia de troquel (`print.dieLine`).
-- [Cobertes per a impremta](/ca/docs/print-covers): `production`, les versions en què s'imprimeix un llibre, cadascuna amb la seva enquadernació, el seu ISBN i el seu llom, i els perfils d'enquadernació i de paper de la impremta; `cover`, el disseny del plec de coberta, les caixes de text i els acabats.
+- [Pàgina](/ca/docs/configuration-page-layout#pàgina): format, marges, retícula de base, marques de tall, [numeració](/ca/docs/configuration-page-layout#numeració) i [enquadernació](/ca/docs/configuration-page-layout#enquadernació).
+- [Disposició](/ca/docs/configuration-page-layout#disposició): nombre de columnes, medianil, filets separadors i [escriptura vertical](/ca/docs/configuration-page-layout#escriptura-vertical).
+- [Troquels](/ca/docs/special-inks-die-cuts#troquels): `dieCuts`, perforacions que travessen un o més fulls, cantonades arrodonides i llibres troquelats amb el text vorejant cada obertura. Consulta la guia [Tintes especials i troquels](/ca/docs/special-inks-die-cuts), que també cobreix els acabats de tintes planes (`finish`) i la línia de troquel (`print.dieLine`).
+- [Cobertes per a impremta](/ca/docs/print-covers): `production` (edicions impreses amb enquadernació, ISBN, càlcul del llom i perfils de paper de la impremta) i `cover` (disseny del plec de coberta, caixes de text i acabats).
 
 **[Capçaleres i peus de pàgina](/ca/docs/configuration-headers-footers)**
 
-- [Capçaleres i peus](/ca/docs/configuration-headers-footers#capçaleres-i-peus): elements de text, filets, caixes i imatges de cada pàgina, amb marcadors, paritat, tipus de pàgina i posicionament.
+- [Capçaleres i peus](/ca/docs/configuration-headers-footers#capçaleres-i-peus): textos, filets, caixes i imatges repetits a cada plana, amb marcadors dinàmics, regles de paritat, tipus de pàgina i posicionament.
 
 **[Text de cos](/ca/docs/configuration-text)**
 
@@ -52,104 +53,104 @@ La referència està repartida en vint pàgines. Cada grup d'aquesta llista corr
 
 **[Partició de mots i llengua](/ca/docs/configuration-language)**
 
-- [Partició de mots](/ca/docs/configuration-language#partició-de-mots): patrons de partició, paraules que no es parteixen i text en bandera.
-- [Llengua del document](/ca/docs/configuration-language#llengua-del-document) (el `locale` de primer nivell), que fixa la partició de mots de reserva, els tipus de recurs integrats, els textos de continuació de les taules i dels requadres partits i la llengua que s'etiqueta en un PDF accessible; les [xifres](/ca/docs/configuration-language#xifres-del-document) (`numerals`) i la [direcció del text](/ca/docs/configuration-language#direcció-del-text) (`direction`) que se'n desprenen; i les [llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures) que Postext compon. La guia dels llibres de dreta a esquerra és [Composició àrab](/ca/docs/arabic-layout), i la del rus i les altres llengües escrites en ciríl·lic, [Composició en ciríl·lic](/ca/docs/cyrillic-layout).
-- [Llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures): els sistemes d'escriptura que compon Postext i les pàgines que expliquen cadascun.
-- [Text àrab](/ca/docs/configuration-language#text-àrab): la forma de les lletres, la caixida, els signes vocàlics i les xifres del text àrab.
+- [Partició de mots](/ca/docs/configuration-language#partició-de-mots): patrons de partició, excepcions i ajust del text en bandera.
+- [Llengua del document](/ca/docs/configuration-language#llengua-del-document): el `locale` de primer nivell, que defineix els patrons de reserva, els tipus de recurs integrats, els textos de continuació de taules o requadres partits i l'etiqueta d'idioma dels PDF accessibles. També controla les [xifres](/ca/docs/configuration-language#xifres-del-document) (`numerals`), la [direcció del text](/ca/docs/configuration-language#direcció-del-text) (`direction`) i les [llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures) admeses. Per a guies específiques, consulta [Composició àrab](/ca/docs/arabic-layout) i [Composició en ciríl·lic](/ca/docs/cyrillic-layout).
+- [Llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures): panorama dels sistemes d'escriptura que compon Postext amb enllaços a cada guia.
+- [Text àrab](/ca/docs/configuration-language#text-àrab): enllaç de caràcters, caixida, signes vocàlics i xifres en composició àrab.
 
 **[Encapçalaments](/ca/docs/configuration-headings)**
 
-- [Encapçalaments](/ca/docs/configuration-headings#encapçalaments): valors comuns i valors propis de cada nivell, de H1 a H6.
+- [Encapçalaments](/ca/docs/configuration-headings#encapçalaments): paràmetres compartits i ajustos propis de cada nivell, de H1 a H6.
 
 **[Vídues, òrfenes i equilibratge](/ca/docs/configuration-page-flow)**
 
-- [Òrfenes, vídues, línies curtes i regles de cohesió](/ca/docs/configuration-page-flow#òrfenes-vídues-línies-curtes-i-regles-de-cohesió): claus de `bodyText` que mantenen juntes les línies i els blocs quan hi ha un salt de columna.
-- [Equilibratge de columnes](/ca/docs/configuration-page-flow#equilibratge-de-columnes): els recursos que fan que totes les columnes acabin a la mateixa altura, en l'ordre que seguiria un editor.
+- [Òrfenes, vídues, línies curtes i regles de cohesió](/ca/docs/configuration-page-flow#òrfenes-vídues-línies-curtes-i-regles-de-cohesió): opcions de `bodyText` per evitar talls incòmodes entre línies i blocs en els salts de columna o pàgina.
+- [Equilibratge de columnes](/ca/docs/configuration-page-flow#equilibratge-de-columnes): estratègies ordenades per igualar l'alçada de les columnes amb el criteri d'un maquetador.
 
 **[Llistes i matemàtiques](/ca/docs/configuration-lists-math)**
 
-- [Llistes amb pics](/ca/docs/configuration-lists-math#llistes-amb-pics) i [Llistes numerades](/ca/docs/configuration-lists-math#llistes-numerades): pics, numeració i llistes imbricades.
-- [Matemàtiques](/ca/docs/configuration-lists-math#matemàtiques): renderització de LaTeX, escala, color i marges.
+- [Llistes amb pics](/ca/docs/configuration-lists-math#llistes-amb-pics) i [Llistes numerades](/ca/docs/configuration-lists-math#llistes-numerades): marcadors, seqüències de numeració i nivells imbricats.
+- [Matemàtiques](/ca/docs/configuration-lists-math#matemàtiques): composició de fórmules LaTeX, escala, color i marges.
 
 **[Notes i referències](/ca/docs/configuration-notes-references)**
 
-- [Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina) (`footnotes`): on van les notes citades amb `[^id]`, com es numeren i quin aspecte tenen.
-- [Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies) (`lineNumbers`): un número al marge cada cinc línies dels versos o del text; què es compta, on torna a començar el compte i a quin costat van els números.
-- [Referències creuades](/ca/docs/configuration-notes-references#referències-creuades) (`crossRefs`): les paraules que s'imprimeixen al voltant del número o de la pàgina d'un `:ref`, i l'estil per defecte.
-- [Cites](/ca/docs/configuration-notes-references#cites) (`citations`): l'estil de citació i l'aspecte de les cites i de la bibliografia.
-- [Enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper) (`links`): què mostra la pàgina impresa de l'adreça d'un enllaç: res, l'adreça entre parèntesis o una nota amb l'adreça i un codi QR; i el color i el subratllat dels enllaços a les sortides que triïs.
-- [Índex general](/ca/docs/configuration-notes-references#índex-general): el que imprimeix `:::toc` (tipografia de les entrades, línies de punts, números de pàgina, línies d'autors i files de les parts).
-- [Índex analític](/ca/docs/configuration-notes-references#índex-analític): el que imprimeix `:::index` (tipografia de les entrades, sagnats, separadors i intervals de pàgines, grups per inicial i llengua d'ordenació).
+- [Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina) (`footnotes`): ubicació, numeració i disseny de les notes citades amb `[^id]`.
+- [Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies) (`lineNumbers`): números al marge cada cinc línies en poesia o prosa, amb control del comptador, el reinici i el costat.
+- [Referències creuades](/ca/docs/configuration-notes-references#referències-creuades) (`crossRefs`): text que envolta el número o la pàgina d'un `:ref` i estil per defecte.
+- [Cites](/ca/docs/configuration-notes-references#cites) (`citations`): estil bibliogràfic i format tant de les citacions al text com de la bibliografia final.
+- [Enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper) (`links`): com es mostren les URL en impremta (ocultes, entre parèntesis o com a nota amb codi QR), a més del color i el subratllat a les sortides digitals.
+- [Índex general](/ca/docs/configuration-notes-references#índex-general): format de `:::toc`, incloent-hi tipografia d'entrades, línies de punts, números de pàgina, autors i files de parts.
+- [Índex analític](/ca/docs/configuration-notes-references#índex-analític): format de `:::index`, amb sagnats, separadors, intervals de pàgines, capçaleres per inicial i llengua d'ordenació.
 
 **[Tipografia de l'Àsia oriental](/ca/docs/configuration-east-asian)**
 
-- [Tipografia de l'Àsia oriental](/ca/docs/configuration-east-asian#tipografia-de-làsia-oriental) (`cjk`): les convencions regionals i el tall de línies del text xinès, japonès i coreà, com es reparteix l'espai a les línies justificades, l'amplada de la puntuació i la puntuació penjada, l'espai entre els caràcters xinesos i el text llatí, la retícula de caràcters, els números drets en el text vertical, i les marques, el ruby, les notes warichu i les marques de kanbun. Les guies de tot plegat són [Composició xinesa](/ca/docs/chinese-layout) i [Composició japonesa](/ca/docs/japanese-layout).
+- [Tipografia de l'Àsia oriental](/ca/docs/configuration-east-asian#tipografia-de-làsia-oriental) (`cjk`): convencions regionals per al xinès, el japonès i el coreà —tall de línies, justificació, amplada i penjament de puntuació, espaiat amb el text llatí, retícula de caràcters, xifres dretes en vertical, marques d'èmfasi, ruby, notes warichu i marques de kanbun. Trobaràs les guies completes a [Composició xinesa](/ca/docs/chinese-layout) i [Composició japonesa](/ca/docs/japanese-layout).
 
 **[Recursos i taules](/ca/docs/configuration-resources)**
 
-- [Tipus de recurs](/ca/docs/configuration-resources#tipus-de-recurs): numeració per tipus de les figures, les taules i els tipus personalitzats.
-- [Estil de taules](/ca/docs/configuration-resources#estil-de-taules) (amb [estils de taula amb nom](/ca/docs/configuration-resources#estils-de-taula-amb-nom)) i [Estil dels peus de recurs](/ca/docs/configuration-resources#estil-dels-peus-de-recurs): tipografia i decoració de les taules que són recursos i dels seus peus.
-- [Estil dels diagrames](/ca/docs/configuration-resources#estil-dels-diagrames): com es tornen a pintar amb una sola tinta els diagrames SVG incrustats, per imprimir-los amb una tinta plana.
-- [Estil de partitura](/ca/docs/configuration-resources#estil-de-partitura) (`scoreStyle` i `scoreStyles`): mida del pentagrama, font musical, espaiat i números de compàs de totes les partitures.
-- [Estil de vídeo](/ca/docs/configuration-resources#estil-de-vídeo) (`videoStyle`): la marca de reproducció i el codi QR que s'imprimeixen sobre el pòster d'un vídeo, i què ofereixen els reproductors al visor HTML i a l'EPUB.
+- [Tipus de recurs](/ca/docs/configuration-resources#tipus-de-recurs): seqüències de numeració per a figures, taules i tipus personalitzats.
+- [Estil de taules](/ca/docs/configuration-resources#estil-de-taules) (incloent-hi [estils de taula amb nom](/ca/docs/configuration-resources#estils-de-taula-amb-nom)) i [Estil dels peus de recurs](/ca/docs/configuration-resources#estil-dels-peus-de-recurs): tipografia, vores i aparença de les taules i dels seus peus.
+- [Estil dels diagrames](/ca/docs/configuration-resources#estil-dels-diagrames): com reacolorir diagrames SVG incrustats a una sola tinta per imprimir-los en tinta plana.
+- [Estil de partitura](/ca/docs/configuration-resources#estil-de-partitura) (`scoreStyle` i `scoreStyles`): mida del pentagrama, tipografia musical, espaiat i números de compàs.
+- [Estil de vídeo](/ca/docs/configuration-resources#estil-de-vídeo) (`videoStyle`): marca de reproducció i codi QR sobre la portada impresa, i opcions dels reproductors en HTML i EPUB.
 
 **[Estils i parts](/ca/docs/configuration-styles)**
 
-- [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf): estils amb nom per als contenidors `:::paragraphs`, com ara bibliografies, glossaris o notes.
-- [Estils de xip](/ca/docs/configuration-styles#estils-de-xip) (`chipStyles`): estils amb nom per al xip en línia `:chip[…]`, com ara la caixa d'un banc de paraules, una tecla o una etiqueta.
-- [Estils de caràcter](/ca/docs/configuration-styles#estils-de-caràcter) (`characterStyles`): aspectes amb nom per a un tram de paraules escrit `:span[…]{style="id"}`: una lletra, un cos, un color, un espaiat entre lletres, majúscules i un estil de ressaltat que els acompanyi.
-- [Estils de ressaltat](/ca/docs/configuration-styles#estils-de-ressaltat) (`markStyles`): estils amb nom per al ressaltat en línia `:mark[…]`, és a dir, la franja que hi ha darrere d'una frase ressaltada, encara que passi a la línia següent, i una línia per sota o que la travessa.
-- [Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi) (`codeStyle`): la lletra, la caixa, l'amplada del tabulador, les línies llargues, els números de línia i els colors dels elements dels llistats ```` ``` ````; l'acoloriment de sintaxi i el punt d'enganxament per connectar-hi un ressaltador, i el codi en línia amb una lletra de codi.
-- [Parts](/ca/docs/configuration-styles#parts): les pàgines que obren les parts dels contenidors `:::part` (paritat, àrea del cos, disseny d'obertura i tipografia del cos).
-- [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament): estils amb nom per als encapçalaments `{style="…"}`, com ara capítols sense numerar o preliminars amb capçaleres pròpies; geometria i paleta.
-- [Estils de capítol](/ca/docs/configuration-styles#estils-de-capítol): `chapterStyles`, un disseny sencer (pàgina, tipografia, colors i capçaleres) que un capítol pren en anomenar-lo al seu preàmbul (`chapterStyle:`), o que una part dona a tots els seus capítols (`:::part{style="…"}`).
+- [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf): estils amb nom per als contenidors `:::paragraphs` (bibliografies, glossaris o blocs de notes).
+- [Estils de xip](/ca/docs/configuration-styles#estils-de-xip) (`chipStyles`): aparença dels xips en línia `:chip[…]`, ideals per a bancs de paraules, tecles o etiquetes.
+- [Estils de caràcter](/ca/docs/configuration-styles#estils-de-caràcter) (`characterStyles`): estils reutilitzables per a fragments `:span[…]{style="id"}` amb font, cos, color, espaiat entre lletres, majúscules o ressaltat associat.
+- [Estils de ressaltat](/ca/docs/configuration-styles#estils-de-ressaltat) (`markStyles`): disseny del ressaltat en línia `:mark[…]`, tant la franja de fons (fins i tot en salts de línia) com subratllats o ratllats.
+- [Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi) (`codeStyle`): font, caixa, amplada de tabulador, gestió de línies llargues, números de línia, tema de colors per als blocs ```` ``` ````, punt d'extensió per a un ressaltador de sintaxi i estil del codi en línia.
+- [Parts](/ca/docs/configuration-styles#parts): pàgines d'obertura dels contenidors `:::part` (paritat, àrea de composició, maquetació i tipografia).
+- [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament): variants amb nom per a `{style="…"}` —com ara capítols sense numerar o preliminars amb capçaleres, geometria i paleta pròpies.
+- [Estils de capítol](/ca/docs/configuration-styles#estils-de-capítol) (`chapterStyles`): dissenys complets (pàgina, tipografia, colors i capçaleres) que un capítol activa al seu preàmbul (`chapterStyle:`) o que una part aplica a tots els seus capítols (`:::part{style="…"}`).
 
 **[Requadres](/ca/docs/configuration-callouts)**
 
-- [Estils de requadre](/ca/docs/configuration-callouts#estils-de-requadre): notes, consells i objectius dins d'una caixa, per als contenidors `:::callout`.
+- [Estils de requadre](/ca/docs/configuration-callouts#estils-de-requadre): notes, consells, advertiments i objectius dins d'una caixa per als contenidors `:::callout`.
 
 **[Paràmetres d'exercicis](/ca/docs/configuration-exercises)**
 
-- [Estils d'exercici](/ca/docs/configuration-exercises#estils-dexercici) (`exerciseStyles`): el número, la lletra de l'enunciat, les etiquetes de les opcions, els buits, els espais per escriure, les graelles, la divisió i el color de les respostes dels blocs `:::exercise`. [Paràmetres del llibre](/ca/docs/configuration-exercises#paràmetres-del-llibre) (`exercises`): l'edició del professorat, on s'imprimeixen les solucions, la llavor de les barreges i les edicions en pantalla. La guia és [Exercicis](/ca/docs/exercises).
+- [Estils d'exercici](/ca/docs/configuration-exercises#estils-dexercici) (`exerciseStyles`): numeració, enunciat, etiquetes d'opcions, buits, línies d'escriptura, graelles, divisió i color de les solucions als blocs `:::exercise`. [Paràmetres del llibre](/ca/docs/configuration-exercises#paràmetres-del-llibre) (`exercises`): edició del professorat, ubicació de les solucions, llavor d'ordenació aleatòria i comportament en pantalla. Trobaràs la guia completa a [Exercicis](/ca/docs/exercises).
 
 **[Paràmetres de còmics](/ca/docs/configuration-comics)**
 
-- [Còmics](/ca/docs/configuration-comics#còmics) (`comics`): el marc i els carrers de les pàgines de còmic, els estils de vinyeta, la retolació, els estils de bafarada i el repartiment de personatges. La guia és [Còmics](/ca/docs/comics).
+- [Còmics](/ca/docs/configuration-comics#còmics) (`comics`): marc i carrers de pàgina, estils de vinyeta, retolació, estils de bafarada i repartiment de personatges. Consulta la guia [Còmics](/ca/docs/comics).
 
 **[Paràmetres de pàgines compostes](/ca/docs/configuration-composed-pages)**
 
-- [Plantilles de pàgina](/ca/docs/configuration-composed-pages#plantilles-de-pàgina) (`pageTemplates`): els marcs, els grups i la decoració d'una pàgina composta, l'herència entre plantilles i les variants per a pàgina senar i parella. [Estils de rètol](/ca/docs/configuration-composed-pages#estils-de-rètol) (`labelStyles`): l'aspecte dels rètols que es col·loquen a les àncores d'una imatge. [Aspectes de marc](/ca/docs/configuration-composed-pages#aspectes-de-marc) (`frameLooks`): jocs de colors amb nom que un tros d'una pàgina composta porta amb `look="…"`. Tots els problemes que pot tenir una plantilla són a [Avisos de les plantilles de pàgina](/ca/docs/configuration-composed-pages#avisos-de-les-plantilles-de-pàgina).
+- [Plantilles de pàgina](/ca/docs/configuration-composed-pages#plantilles-de-pàgina) (`pageTemplates`): marcs, grups, decoració, herència entre plantilles i variants senar/parella. [Estils de rètol](/ca/docs/configuration-composed-pages#estils-de-rètol) (`labelStyles`): tipografia i caixa dels rètols situats sobre les àncores d'una imatge. [Aspectes de marc](/ca/docs/configuration-composed-pages#aspectes-de-marc) (`frameLooks`): jocs de colors amb nom aplicables amb `look="…"`. Tots els avisos de validació es detallen a [Avisos de les plantilles de pàgina](/ca/docs/configuration-composed-pages#avisos-de-les-plantilles-de-pàgina).
 
 **[Fonts, colors i sortida](/ca/docs/configuration-fonts-colors-viewers)**
 
-- [Unitats i colors](/ca/docs/configuration-fonts-colors-viewers#unitats-i-colors) + [Paleta de colors](/ca/docs/configuration-fonts-colors-viewers#paleta-de-colors): `Dimension`, `ColorValue`, colors amb nom.
-- [Fonts personalitzades](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades): com declarar les famílies de fonts que puja l'usuari, al costat de les de Google Fonts.
-- [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres): `figureStyle`, xifres elzevirianes, alineades, tabulars o proporcionals a cada estil de text, amb les funcions OpenType de la font.
-- [Visor HTML](/ca/docs/configuration-fonts-colors-viewers#visor-html): l'amplada de columna desitjada i el tall de línies de la sortida HTML.
-- [Visor Canvas](/ca/docs/configuration-fonts-colors-viewers#visor-canvas) (`canvasViewer`): l'espai entre les dues pàgines d'una parella i entre una fila i la següent a la pestanya Canvas del Sandbox.
-- [Generació de PDF (configuració)](/ca/docs/configuration-fonts-colors-viewers#generació-de-pdf-configuració): marcadors (*outlines*), sortida accessible (etiquetada) i espai de color forçat per a la sortida PDF.
-- [Producció per a impremta (configuració)](/ca/docs/configuration-fonts-colors-viewers#producció-per-a-impremta-configuració) (`print`): PDF/X-1a i PDF/X-4, els perfils de sortida ICC, el negre (grisos només amb K, sobreimpressió, negre enriquit), els colors definits en CMYK, el preflight i la simulació de la impressió.
-- [Comprovació del contrast (configuració)](/ca/docs/configuration-fonts-colors-viewers#comprovació-del-contrast-configuració) (`contrast`): el contrast del text amb el fons al nivell AA o AAA de les WCAG, en pantalla i sobre el paper del perfil de sortida, i el text calat massa fi per imprimir-lo.
-- [Comprovació del contingut (configuració)](/ca/docs/configuration-fonts-colors-viewers#comprovació-del-contingut-configuració) (`checks.contentInConfig`): avisa dels textos del disseny que contenen el text del llibre en lloc de marcadors, amb una llista de frases permeses per al títol i l'editorial.
-- [Visor Folio (configuració)](/ca/docs/configuration-fonts-colors-viewers#visor-folio-configuració): el paper, l'enquadernació, la superfície i la llum del visor del llibre en 3D.
-- [Depuració](/ca/docs/configuration-fonts-colors-viewers#depuració): superposicions visuals i avisos de redacció per a l'editor.
+- [Unitats i colors](/ca/docs/configuration-fonts-colors-viewers#unitats-i-colors) i [Paleta de colors](/ca/docs/configuration-fonts-colors-viewers#paleta-de-colors): tipus `Dimension`, `ColorValue` i colors amb nom.
+- [Fonts personalitzades](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades): declaració de famílies tipogràfiques pròpies juntament amb les de Google Fonts.
+- [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres) (`figureStyle`): selecció de xifres elzevirianes, alineades, tabulars o proporcionals via OpenType en cada estil de text.
+- [Visor HTML](/ca/docs/configuration-fonts-colors-viewers#visor-html): amplada de columna desitjada i regles de tall de línies a la sortida web.
+- [Visor Canvas](/ca/docs/configuration-fonts-colors-viewers#visor-canvas) (`canvasViewer`): separació entre pàgines d'una doble pàgina i entre files a la pestanya Canvas del Sandbox.
+- [Generació de PDF (configuració)](/ca/docs/configuration-fonts-colors-viewers#generació-de-pdf-configuració): marcadors (*outlines*), PDF etiquetat accessible i espai de color forçat.
+- [Producció per a impremta (configuració)](/ca/docs/configuration-fonts-colors-viewers#producció-per-a-impremta-configuració) (`print`): PDF/X-1a i PDF/X-4, perfils ICC, gestió del negre (grisos només en K, sobreimpressió, negre enriquit), colors CMYK, preflight i simulació d'impressió.
+- [Comprovació del contrast (configuració)](/ca/docs/configuration-fonts-colors-viewers#comprovació-del-contrast-configuració) (`contrast`): validació de contrast WCAG AA o AAA en pantalla i sobre el paper del perfil de sortida, a més de la detecció de text calat massa fi per a impremta.
+- [Comprovació del contingut (configuració)](/ca/docs/configuration-fonts-colors-viewers#comprovació-del-contingut-configuració) (`checks.contentInConfig`): detecta textos del llibre escrits directament al disseny en lloc de marcadors, amb excepcions permeses per al títol i l'editorial.
+- [Visor Folio (configuració)](/ca/docs/configuration-fonts-colors-viewers#visor-folio-configuració): paper, enquadernació, superfície i il·luminació del visor en 3D.
+- [Depuració](/ca/docs/configuration-fonts-colors-viewers#depuració): guies visuals superposades i avisos de redacció per a l'editor.
 
 **[Ús programàtic](/ca/docs/configuration-programmatic-usage)**
 
-- [Ús programàtic](/ca/docs/configuration-programmatic-usage#ús-programàtic): `buildDocument`, els avisos que retorna, els *resolvers* i les memòries cau.
-- [Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker): composicions fora del fil principal, que es poden cancel·lar.
+- [Ús programàtic](/ca/docs/configuration-programmatic-usage#ús-programàtic): `buildDocument`, avisos retornats, *resolvers* i memòries cau.
+- [Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker): composició cancel·lable fora del fil principal del navegador.
 
 **[Fitxers PDF](/ca/docs/configuration-pdf-output)**
 
-- [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf) (`postext-pdf`): proveïdors de fonts, fonts CJK, workers i fitxers a punt per a la impremta.
+- [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf) (`postext-pdf`): proveïdors de fonts, suport CJK, workers i sortida llesta per a impremta.
 
 **[HTML, Folio, EPUB i SCORM](/ca/docs/configuration-html-folio-epub)**
 
-- [Integrar el visor HTML](/ca/docs/configuration-html-folio-epub#integrar-el-visor-html) i [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf): receptes completes, de principi a fi.
-- [Un llibre en 3D (`postext-folio`)](/ca/docs/configuration-html-folio-epub#un-llibre-en-3d-postext-folio): el document compost, presentat com un llibre imprès obert sobre una taula, amb fulls que el lector pot passar.
-- [Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub): fitxers EPUB 3 de maquetació fixa i de text adaptable a partir de la mateixa maquetació, i com comprovar-los amb EPUBCheck.
-- [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm): capítols i seccions com a SCO per a un sistema de gestió de l'aprenentatge, amb exercicis que envien les seves puntuacions.
+- [Integrar el visor HTML](/ca/docs/configuration-html-folio-epub#integrar-el-visor-html) i [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf): exemples complets pas a pas.
+- [Un llibre en 3D (`postext-folio`)](/ca/docs/configuration-html-folio-epub#un-llibre-en-3d-postext-folio): el document compost presentat com un llibre físic obert sobre una taula, amb fulls interactius.
+- [Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub): exportació a EPUB 3 de maquetació fixa i adaptable des d'un mateix projecte, i verificació amb EPUBCheck.
+- [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm): empaquetament de capítols i seccions com a SCO per a plataformes LMS, amb registre de puntuacions d'exercicis.
 
 **[Paquets .postext](/ca/docs/configuration-bundles)**
 
-- [Paquets (fitxers `.postext`)](/ca/docs/configuration-bundles#paquets-fitxers-postext): un llibre sencer en un sol fitxer; com crear, obrir i compondre fitxers `.postext` des del codi.
+- [Paquets (fitxers `.postext`)](/ca/docs/configuration-bundles#paquets-fitxers-postext): un llibre sencer en un únic fitxer; creació, obertura i composició de paquets `.postext` des de codi.

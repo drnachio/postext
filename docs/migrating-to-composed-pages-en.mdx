@@ -3,44 +3,44 @@
 export const metadata = {
   title: 'Moving a book to composed pages',
   sidebarTitle: 'Moving to composed pages',
-  description: 'How to move a book that keeps the text of its pages in heading styles to page templates and Markdown, either with the Sandbox assistant Move the text to the Markdown or by hand, what to check afterwards, and how to replace lines baked into a picture with connectors and one-off frames with grids and modules',
+  description: 'Migrate legacy books that store page copy inside heading styles to composed page templates and Markdown—with the Sandbox assistant or by hand—then upgrade baked-in diagram lines to connectors and one-off frames to grids and modules',
   lang: 'en',
   lastUpdated: '2026-10-20',
   readingTime: '13 min',
   order: 51,
-  plainSummary: "Some books made with Postext before composed pages keep the words of every page inside the design settings instead of in the text. That makes them hard to edit and impossible to translate. This page shows how to move those words into the Markdown, where each page becomes a block with its own template. The Sandbox does most of the work with one button, and you check the result page by page. It also explains how to do the same by hand for a single page. The last part replaces lines painted into a picture with lines the layout draws, and frames drawn one by one with a grid or a module.",
+  plainSummary: "Older Postext books created before composed pages often store page text inside design settings rather than in Markdown. That setup makes routine edits slow and prevents clean translation workflows. This guide shows how to move that text into Markdown, where each page becomes a structured block backed by a reusable page template. The Sandbox handles most of the migration in one step and lets you review every page side by side, or you can convert individual pages by hand. It finishes by showing how to replace baked-in diagram lines with dynamic connectors and turn repeated one-off frames into grids and reusable modules.",
 };
 
 # Moving a book to composed pages
 
-**A book that keeps the text of its pages in its styles can have it moved into the Markdown, where it can be edited and translated.**
+**If an older book stores page text inside its heading styles, you can move that copy into Markdown—making it straightforward to edit, review, and translate.**
 
-Before composed pages, a textbook ported to Postext often kept each page as a hidden heading: the heading's running head placed the page's text, boxes and pictures where the printed page had them. The pages looked right, but the words lived in the configuration, so a typo meant opening a style and a translation meant copying the style. A composed page does the same job with the form in a **page template** and the words in the Markdown, as [Composed-page books](/en/docs/composed-page-books) shows. This page moves an old book to that form.
+Before composed pages existed, textbooks ported into Postext often represented each fixed spread as a hidden heading whose running head placed every text block, box, and image at fixed coordinates. The output matched the printed book, but because the words lived inside configuration, fixing a typo meant editing a style and translating a chapter meant duplicating the design. Composed pages separate those concerns cleanly: the layout lives in a **page template**, and the copy lives in Markdown (see [Composed-page books](/en/docs/composed-page-books)). This guide walks through migrating a legacy book to that structure.
 
-You know a book is in the old form when the **Checks** panel lists *Text held in the configuration* (`contentInConfig`), one entry for each heading style that holds sentences, and offers **Move the text to the Markdown** at the head of the list.
+You can spot a legacy book immediately in the **Checks** panel: it lists *Text held in the configuration* (`contentInConfig`)—one entry per heading style containing prose—with a **Move the text to the Markdown** button right at the top.
 
 ## The book to follow
 
-The steps below use a small book made for this page, *Our World, before composed pages*: three pages of a Year 3 textbook. Each page is a heading style whose running head places a picture, a card, a title and three blocks of text, and one word has a yellow band under it. The words and the pictures are invented. [Download the book](/docs-examples/our-world-before.postext) and, in the Sandbox, open **Books**, press **New** and choose **Open a .postext file…**.
+The walkthrough below uses a small sample book built for this guide, *Our World, before composed pages*—three pages of a fictional Year 3 textbook. Each page relies on a heading style whose running head positions an image, a card, a title, and three text blocks, with a yellow band behind one word. [Download the book](/docs-examples/our-world-before.postext), then open **Books** in the Sandbox, click **New**, and choose **Open a .postext file…**.
 
 ## With the assistant
 
-Importing a book with text in its styles opens the dialog **Move the text to the Markdown** by itself. If you closed it, or the book was already in your list, open **Checks** and press the button at the head of the list. Nothing changes until you press **Move the text**.
+Opening a book with prose stored inside heading styles launches the **Move the text to the Markdown** dialog automatically. If you dismissed it—or already had the book in your library—open **Checks** and click the button at the top of the list. Nothing in your book changes until you click **Move the text**.
 
-1. Read **What changes**. For the sample book it says that 16 texts (567 letters) will move, that 3 composed pages will be written, that the 3 heading styles become 1, that 3 highlight boxes become chips and that the *Text held in the configuration* warnings go from 3 to 0.
-2. Look at the options. **Pages with frames in the same places share a template** gives pages that are laid out alike a single base template, which the others extend. **A highlight box under bold words becomes a chip** turns a coloured box drawn under bold words into a chip of the book's chip style. **Words on pictures become their labels** is offered when the old design set short words on a picture, such as the names on a map: they become `::label` lines at anchors of the picture. It is off until you turn it on, because those pages change the most.
-3. Under **Before and after** the Sandbox lays each chapter out twice and draws every page that changes, the old one beside the new one. The list says which pages look different and why, when it knows. **Mark in red what changed** paints the pixels that differ. In the sample book all three pages are marked *Looks the same*.
-4. Press **Move the text**.
+1. Review **What changes**. For the sample book, the preview reports that 16 texts (567 letters) will move into Markdown, 3 composed pages will be generated, the 3 heading styles will consolidate into 1, 3 highlight boxes will become chips, and the *Text held in the configuration* warnings will drop from 3 to 0.
+2. Check the three migration options. **Pages with frames in the same places share a template** extracts shared frame geometry into a single base template that individual pages extend. **A highlight box under bold words becomes a chip** converts coloured boxes placed behind bold words into inline chips using the book's chip style. **Words on pictures become their labels** appears when the old design overlaid short words on artwork (such as map names) and turns them into `::label` entries anchored to the image; it stays off by default because those pages change the most visually.
+3. Inspect **Before and after**. The Sandbox lays out each chapter twice and displays every modified page side by side—old design on one side, new composed page on the other—noting which pages differ and why whenever it can tell. Turn on **Mark in red what changed** to highlight pixel-level differences. In the sample book, all three pages show *Looks the same*.
+4. Click **Move the text**.
 
 <Screenshot src="/docs-shots/en/move.webp" alt="The Move the text to the Markdown dialog, with the list of what changes and the three options." caption="The dialog lists what it will do before it does anything." />
 
 <Screenshot src="/docs-shots/en/move-before-after.webp" alt="The end of the dialog: the list of pages marked Looks the same and, side by side, a page before and after the move." caption="Each page is laid out with the old design and with the new one, side by side." />
 
-The move is recorded in the book's history as a step for each chapter rewritten and one for the design. **Undo** in the dialog takes it all back while nothing else has changed, and **Cmd/Ctrl+Z** takes it back a step at a time. The book as it was also stays stored until you press **Keep the move** in the Checks panel; until then **Put the book back as it was** writes the old design and text back.
+The migration records one undoable history step per rewritten chapter plus one for the design. Click **Undo** inside the dialog to revert the entire move if you have not made other edits yet, or press **Cmd/Ctrl+Z** to step back one change at a time. A snapshot of the original book also stays safely stored until you click **Keep the move** in the Checks panel; at any point before that, **Put the book back as it was** restores both the original design and text.
 
 ## What to check afterwards
 
-Open the **Text** panel. The chapter now holds one block for each page:
+Open the **Text** panel. Each migrated page is now a clean composed-page block:
 
 ```md
 ::::page{template="page-base" background="art-p1"}
@@ -55,52 +55,52 @@ Rivers and seas
 ::::
 ```
 
-Go through the result in this order.
+Work through the converted book in this order:
 
-- **The pages that look different.** The list in the dialog gave the reasons it knew: a text's own box, outline or drop cap, a page whose side was not known, running text now set in the template's flow frame. Compare those pages in the canvas.
-- **The templates.** **Design › Page & columns › Page templates** lists one template per page design, and `page-base` for the frames that pages share. A page that adds nothing uses the base as it is; the others extend it. The names are built from the old ones: rename a template to something you will recognise (every page that uses it picks up the new name).
-- **The paragraph styles.** The face, size, weight, colour, alignment and leading of each text became a paragraph style: one of the book's own when one matched exactly, otherwise a new one named after the face and the size (`nunito-11`). Look at **Design › Typography › Paragraph styles** and rename or merge the new ones.
-- **The headings.** Heading styles that came out the same were merged and the headings were renamed; the hidden headings that only switched the running head are gone. Check the contents page if the book has one.
-- **What stays in the configuration.** The *Left in the configuration* list in the dialog lists the texts that stay there: a text that mixes words with placeholders (`Page {pageNumber}`), a text hung from another element and the text of a heading design. They are not content of a page, and the *Text held in the configuration* warnings that remain are about them.
-- **The labels.** If you turned on *Words on pictures become their labels*, look at each map or diagram: the labels are set again in the book's fonts, so their size and place may differ from the old pages.
-- **The Checks panel.** Frames whose text no longer fits show as *Text does not fit its frame*, with the fixes described in [Composed-page books](/en/docs/composed-page-books#6-review-what-does-not-fit). A book copied from printed pages fits tightly, so the first text that runs a little longer needs a fix.
+- **Pages that look different.** Check the reasons flagged in the dialog—such as a text's own box, outline, or drop cap, a page whose recto/verso parity was unknown, or running text now flowing inside the template's flow frame—and compare those spreads directly on the Canvas.
+- **Page templates.** Open **Design › Page & columns › Page templates**. You will find one template per distinct page layout plus `page-base` for shared frames; pages that add nothing extra use `page-base` directly while the rest extend it. Template names derive from the legacy styles, so rename them to something memorable (every page referencing a template updates automatically).
+- **Paragraph styles.** Each text block's typeface, size, weight, colour, alignment, and leading maps to an existing paragraph style if one matched exactly, or creates a new one named after its font and size (`nunito-11`). Open **Design › Typography › Paragraph styles** to rename or merge any duplicates.
+- **Headings.** Identical heading styles are merged and headings renamed, while hidden headings that existed only to trigger a running head are removed. If the book includes a table of contents, verify that its entries still look right.
+- **What stays in the configuration.** Review *Left in the configuration* in the dialog: elements that combine text with placeholders (`Page {pageNumber}`), text hung from another element, and heading-design text remain in the configuration by design. Any remaining *Text held in the configuration* warnings point to these items.
+- **Image labels.** If you enabled *Words on pictures become their labels*, inspect every map and diagram: because labels are freshly typeset in the book's fonts, their exact size and placement may shift slightly from the original layout.
+- **The Checks panel.** Any frame whose copy no longer fits appears under *Text does not fit its frame*; follow the adjustments in [Composed-page books](/en/docs/composed-page-books#6-review-what-does-not-fit). Books ported from tightly set print pages leave little slack, so even a slight expansion will need a quick tweak.
 
-When you are satisfied, press **Keep the move**. The book can now be translated like any composed-page book.
+Once everything looks right, click **Keep the move**. Your book is now ready to edit and translate just like any composed-page publication.
 
 ## By hand
 
-A book with a few pages can be moved without the assistant, one page at a time.
+For a short book—or when you only need to convert a few pages—you can migrate manually one page at a time:
 
-1. In **Design** mode make the page template. Draw a frame for each text on a composed page of the book, or follow the steps of [Composed-page books](/en/docs/composed-page-books#2-make-a-page-template). Give each frame the box style that draws its look, and the height the old text had as **Smallest height**.
-2. In **Content** mode write the page as a block `::::page{template="…"}` and move each text of the old running head into a `:::frame{slot="…"}` of the new block. Keep bold and italics, and keep the line breaks of the old text with a backslash at the end of the line.
-3. Delete the text elements from the heading style, or the heading style itself when nothing else needs it. The warning *Text held in the configuration* for that style goes away.
-4. Compare the page with the old one and open **Checks**.
+1. In **Design** mode, build the page template. Draw a frame for each text element on the page (see [Composed-page books](/en/docs/composed-page-books#2-make-a-page-template)), assign the box style that reproduces its original look, and set **Smallest height** to the original text block's height.
+2. In **Content** mode, wrap the page in a `::::page{template="…"}` block and move each text element from the old running head into its matching `:::frame{slot="…"}`. Preserve bold and italic formatting, and keep intentional line breaks with a trailing backslash (`\`).
+3. Remove the migrated text elements from the legacy heading style—or delete the heading style altogether if nothing else uses it. Its *Text held in the configuration* warning disappears immediately.
+4. Compare the result against the original page and review **Checks**.
 
-The same migration is available from code as `moveTextToMarkdown`, which returns the new configuration, the chapters and the report the dialog shows; see [Composed pages › Migrating a book with text in its styles](/en/docs/composed-pages#migrating-a-book-with-text-in-its-styles). Everything the dialog does is described in [Sandbox: composed pages › Moving the text to the Markdown](/en/docs/sandbox-composed-pages#moving-the-text-to-the-markdown).
+The exact same migration is also available programmatically via `moveTextToMarkdown`, which returns the updated configuration, rewritten chapters, and the full report shown in the dialog; see [Composed pages › Migrating a book with text in its styles](/en/docs/composed-pages#migrating-a-book-with-text-in-its-styles). For a detailed tour of every dialog option, see [Sandbox: composed pages › Moving the text to the Markdown](/en/docs/sandbox-composed-pages#moving-the-text-to-the-markdown).
 
 ## From lines in a picture to connectors
 
-An old port often keeps the lines of its diagrams in a picture: the branches of a tree, the boxes of an org chart, the leaders from a note to a map, painted into a background that the boxes sit on. The words then fit the lines only in the language and at the size the picture was drawn for: a longer word in a translation runs over a line, and a box that grows leaves its line behind. Connectors draw the same lines from the frames' boxes once the page is laid, so they follow the text.
+Legacy ports often leave diagram lines baked into background artwork—the branches of a tree, the links of an org chart, or pointers running from margin notes to a map. That works only for one language at one exact font size: as soon as a translation grows taller or wider, words collide with painted lines and expanding boxes pull away from their arrows. Connectors solve this by drawing lines dynamically between laid-out frame boxes, so every line follows the text automatically.
 
-1. **Draw the boxes as frames.** Each box of the diagram becomes a frame of the template, with the box style of the old box. A set of equal boxes is better as a grid that repeats one frame (next section).
-2. **Take the lines out of the picture.** Use the picture without its lines, or drop it when it held nothing else; a background that stays (paper, a colour field) becomes a decoration box or the page's `background` attribute.
-3. **Add a connector** for each set of lines in the decoration of the template (**Decoration › Add connector**). **Starts at** is the parent box; under **Goes to** press each child, or *Every …* for every card of a grid. A tree of branches takes **Route** *Tree*; a line between two boxes, *Elbow* or *Straight*; arrows and dots are the **End mark**. The steps are in [Composed-page books › Draw a tree with connectors](/en/docs/composed-page-books#8-draw-a-tree-with-connectors).
-4. **Point notes at the picture.** A line from a note to a place on a map becomes a pointer: put an anchor on the picture at the place (the Anchors dialog), pick the note in Design mode and drag its round grip onto the anchor. The line ends at that point of the picture whatever its crop and scale; see [Composed-page books › Notes on a map, with pointers and a key](/en/docs/composed-page-books#9-notes-on-a-map-with-pointers-and-a-key).
-5. **Compare the page** with the old one, in each language, and open **Checks**: a connector whose end is on a frame the page does not show is left out of that page, and the reflow log says so.
+1. **Turn each diagram box into a frame.** Add a template frame for every box in the diagram using the original box style. If several boxes share the same shape, turn them into a repeating grid instead (covered in the next section).
+2. **Strip the lines from the artwork.** Swap in a clean version of the image without painted lines, or remove the image entirely if it only held lines. Keep pure visual backdrops (such as paper texture or a colour tint) as a decoration box or the page's `background` attribute.
+3. **Add connectors** for each branch or link set under the template's decoration (**Decoration › Add connector**). Set **Starts at** to the parent frame, then select each child under **Goes to**—or choose *Every …* to connect every card in a repeating grid. Pick **Route** *Tree* for branching hierarchies, *Elbow* or *Straight* for point-to-point links, and configure arrows or dots under **End mark**. See [Composed-page books › Draw a tree with connectors](/en/docs/composed-page-books#8-draw-a-tree-with-connectors) for a full walkthrough.
+4. **Aim notes at points on an image.** Turn a painted pointer from a note to a map feature into a live anchor link: place an anchor on the target spot in the Anchors dialog, select the note frame in Design mode, and drag its round grip onto that anchor. The line tracks that exact spot regardless of crop or scale; see [Composed-page books › Notes on a map, with pointers and a key](/en/docs/composed-page-books#9-notes-on-a-map-with-pointers-and-a-key).
+5. **Verify across languages.** Compare the updated spread with the original in every edition and open **Checks**—any connector targeting a frame absent from a given page is automatically omitted there and logged in the reflow log.
 
 ## From one template per page to grids and modules
 
-A port made one frame at a time has a template per page design, and the same card or box drawn again in each: six photo frames with six caption frames, a box with its picture copied into three templates. **Reshape frames**, in the template editor, turns them into a grid that repeats one card and into a module that any page can hold, and rewrites every page set with the template so it looks as it did.
+When a layout is built one frame at a time, you quickly end up with a dedicated template for every page and the same cards or callout boxes redrawn over and over—six photo frames paired with six caption frames, or an illustrated fact box copied across three templates. **Reshape frames** in the template editor converts repeated cards into a repeating grid and turns reusable boxes into modules that any page can include, rewriting every chapter page automatically so the visual layout stays identical.
 
-The book for these steps is *Places of the river, before grids*: one page whose template draws six photo cards one frame at a time (`photo1` to `photo6`, each with a caption pill `caption1` to `caption6`) and a box `fact` with a picture `fact-picture` beside its text. The words are invented. [Download the book](/docs-examples/river-places-before.postext) and, in the Sandbox, open **Books**, press **New** and choose **Open a .postext file…**.
+Follow along with *Places of the river, before grids*—a single sample page built from six individual photo cards (`photo1`–`photo6`, each with a caption pill `caption1`–`caption6`) plus a `fact` box paired with a `fact-picture` image. [Download the book](/docs-examples/river-places-before.postext), open **Books** in the Sandbox, click **New**, and choose **Open a .postext file…**.
 
-1. Switch to **Design** and open **Design › Page & columns › Page templates**. The template *Places of the river* is open.
-2. Under **Reshape frames** tick `photo1` to `photo6` and `caption1` to `caption6`, and press **Turn into a grid**. The Sandbox reads the cards off the page: three columns 8 mm apart, two rows. It writes a group `grid` that repeats `photo` and `caption`, and says *Grid grid made: 3 columns, 6 cards. Pages rewritten: 1.* The page looks the same.
-3. Tick `fact` and `fact-picture`, type `fact` in **Module name** and press **Extract a module**. The box and its picture move into a module `fact`; the template gets a group that takes modules where they stood.
+1. Switch to **Design** and open **Design › Page & columns › Page templates**. The *Places of the river* template is already selected.
+2. Under **Reshape frames**, tick `photo1` through `photo6` and `caption1` through `caption6`, then click **Turn into a grid**. The Sandbox infers the geometry straight from the page—three columns 8 mm apart, two rows—creates a repeating `grid` group containing `photo` and `caption`, and confirms: *Grid grid made: 3 columns, 6 cards. Pages rewritten: 1.* The visual layout stays unchanged.
+3. Tick `fact` and `fact-picture`, enter `fact` in **Module name**, and click **Extract a module**. The box and its image move into a reusable `fact` module, and the template gains a module group right where they stood.
 
 <Screenshot src="/docs-shots/en/reshape.webp" alt="The template editor at Reshape frames with the twelve photo and caption frames ticked, and the page of six photo cards and a box drawn with dashed outlines." caption="The frames picked for the grid: six cards, each a photo with its caption." />
 
-The Markdown changes with the template. Before, each piece named its own frame:
+The Markdown simplifies alongside the template. Before reshaping, every card addressed its own numbered frame:
 
 ```md
 :::frame{slot="photo1"}
@@ -112,7 +112,7 @@ The spring
 :::
 ```
 
-After, each card is one `photo` piece with its caption inside, and the box is a module:
+Afterwards, each card is a single `photo` block with its `caption` nested inside, and the fact box is a self-contained module:
 
 ```md
 :::frame{slot="photo"}
@@ -134,4 +134,4 @@ Volunteers clean the banks of the river every spring.
 :::
 ```
 
-A seventh card is now one more `photo` piece in the Markdown, and another page can hold the `fact` box with no frames of its own: insert it from **Design › Page & columns › Modules**. Both reshapes are steps of the history (one per chapter rewritten and one for the design), and **Undo** under **Reshape frames** takes them back while they are the latest. When a reshape cannot be made it says why: cards of other widths, cards that do not stand on one grid, frames inherited from another template, a template that has a modules group already. Every field the reshape writes is described in [Sandbox: composed pages › Grids and modules](/en/docs/sandbox-composed-pages#grids-and-modules).
+Adding a seventh card now takes just one more `photo` block in Markdown, and any other page can drop in the `fact` box without defining its own frames—just insert it from **Design › Page & columns › Modules**. Each reshape is recorded in history (one step per rewritten chapter plus one for the design), and **Undo** under **Reshape frames** reverts the latest one in a click. If a selection cannot be reshaped, the editor tells you exactly why: mismatched card widths, cards not aligned to a single grid, frames inherited from a parent template, or a template that already contains a modules group. For a full reference of the fields written by reshaping, see [Sandbox: composed pages › Grids and modules](/en/docs/sandbox-composed-pages#grids-and-modules).

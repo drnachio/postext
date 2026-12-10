@@ -447,6 +447,35 @@ html {
   );
 }
 
+/* Scroll-driven reading progress hairline at the top of docs pages. */
+.docs-reading-progress {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  background: var(--part, var(--brand));
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  opacity: 0;
+}
+html[dir="rtl"] .docs-reading-progress {
+  transform-origin: 100% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes docs-progress-grow {
+      from { transform: scaleX(0); opacity: 1; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    .docs-reading-progress {
+      animation: docs-progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
 /* Column rule motif */
 .column-rule {
   width: 1px;
@@ -786,9 +815,11 @@ html {
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.2;
-  margin-top: 3rem;
-  margin-bottom: 0.85rem;
-  padding-top: 1rem;
+  margin-top: 3.25rem;
+  margin-bottom: 1rem;
+  padding-top: 1.15rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--rule);
   color: var(--part-ink, var(--brand));
   text-align: start;
   hyphens: manual;
@@ -798,8 +829,9 @@ html {
   position: absolute;
   top: 0;
   inset-inline-start: 0;
-  width: 2.25rem;
+  width: 2.5rem;
   height: 3px;
+  border-radius: 2px;
   background: var(--part, var(--brand));
 }
 .docs-content h3 {
@@ -883,18 +915,97 @@ html {
 }
 .docs-content code {
   font-family: var(--font-mono);
-  font-size: 0.78em;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
+  font-size: 0.8em;
+  background: color-mix(in oklab, var(--part, var(--brand)) 7%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--part, var(--brand)) 20%, var(--rule));
+  padding: 0.1em 0.38em;
+  border-radius: 5px;
   color: var(--part-ink, var(--brand));
-  word-break: break-word;
+  hyphens: none;
+  -webkit-hyphens: none;
+  word-spacing: normal;
+  overflow-wrap: break-word;
 }
 @media (min-width: 768px) {
   .docs-content code {
-    font-size: 0.85em;
+    font-size: 0.84em;
   }
+}
+/* Editorial code plate wrapping MDX fenced blocks */
+.docs-content .docs-code-block {
+  margin: 1.5rem 0 1.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 12px 28px -22px rgba(14, 16, 20, 0.35);
+}
+:root.dark .docs-content .docs-code-block {
+  box-shadow: 0 16px 34px -24px rgba(0, 0, 0, 0.65);
+}
+.docs-content .docs-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--surface-2) 65%, var(--surface));
+}
+.docs-content .docs-code-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.docs-content .docs-code-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--part, var(--brand));
+}
+.docs-content .docs-code-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.docs-content .docs-code-dots > span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+.docs-content .docs-code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--slate);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.docs-content .docs-code-copy:hover {
+  color: var(--foreground);
+  background: var(--background);
+  border-color: var(--rule);
+}
+.docs-content .docs-code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .docs-content pre {
   font-family: var(--font-mono);
@@ -902,11 +1013,11 @@ html {
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 8px;
-  padding: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin-bottom: 1.5rem;
-  line-height: 1.6;
+  line-height: 1.65;
   /* A long line wraps instead of sliding the block sideways: ragged, never
      hyphenated (the prose around it is justified). */
   white-space: pre-wrap;
@@ -917,8 +1028,8 @@ html {
 }
 @media (min-width: 768px) {
   .docs-content pre {
-    font-size: 0.85rem;
-    padding: 1rem 1.25rem;
+    font-size: 0.84rem;
+    padding: 1.05rem 1.3rem;
   }
 }
 .docs-content pre code {
@@ -973,22 +1084,24 @@ html {
   margin-top: 0.35rem;
   margin-bottom: 0;
 }
-/* Blockquotes read as the guide's "Try it" box: a warm panel with a
-   stripe in the part colour, set in the sans. */
+/* Blockquotes read as the guide's "Try it" box: an archival panel with a
+   stripe in the part colour, crisp framing, set in the sans. */
 .docs-content blockquote {
   background: var(--callout-bg);
+  border: 1px solid var(--rule);
   border-inline-start: 4px solid var(--part, var(--brand));
   border-start-end-radius: 6px;
   border-end-end-radius: 6px;
-  padding-block: 0.9rem;
-  padding-inline: 1.2rem 1.1rem;
-  margin: 1.5rem 0;
+  padding-block: 1rem;
+  padding-inline: 1.3rem 1.2rem;
+  margin: 1.75rem 0;
   font-family: var(--font-sans);
   font-size: 0.9em;
-  line-height: 1.65;
+  line-height: 1.68;
   text-align: start;
   hyphens: manual;
   color: var(--foreground);
+  box-shadow: 0 10px 24px -22px rgba(14, 16, 20, 0.3);
 }
 .docs-content blockquote > :last-child {
   margin-bottom: 0;
@@ -1017,11 +1130,25 @@ html {
 /* A table's box is the container its narrow layout queries. */
 .docs-content .scroll-wrapper:has(> table) {
   container: docs-table / inline-size;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--background);
+}
+.docs-content .scroll-wrapper:has(> .docs-table[data-prose-last]) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .docs-content table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.8rem;
+}
+.docs-content tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--surface) 45%, transparent);
+}
+.docs-content .docs-table[data-prose-last] tbody tr:nth-child(even) {
+  background: transparent;
 }
 @media (min-width: 768px) {
   .docs-content table {
@@ -1192,13 +1319,26 @@ html {
   height: auto;
 }
 .docs-content .docs-figure {
-  margin: 1.75rem 0;
+  margin: 2rem 0;
   padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 14px 32px -24px rgba(14, 16, 20, 0.35);
+}
+:root.dark .docs-content .docs-figure {
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
 }
 /* A figure fits the column (no sideways scroll); when that shows it well
    under its drawn size, FigureZoom offers an Enlarge button under it. */
 .docs-content .docs-figure-box {
-  margin-bottom: 0.5rem;
+  padding: 1.15rem 1rem 0.95rem;
+}
+@media (min-width: 768px) {
+  .docs-content .docs-figure-box {
+    padding: 1.5rem 1.5rem 1.15rem;
+  }
 }
 /* A capture of the Sandbox: the whole picture, whatever the column, with a
    thin edge so its dark interface does not blend into a dark page. */
@@ -1315,12 +1455,29 @@ html {
   color: var(--slate);
   text-align: center;
   font-style: normal;
-  line-height: 1.5;
-  padding: 0 1rem;
+  line-height: 1.55;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--surface-2) 45%, var(--surface));
 }
 @media (min-width: 768px) {
   .docs-content .docs-figcaption {
     font-size: 0.82rem;
+    padding: 0.85rem 1.5rem;
+  }
+}
+
+/* High-contrast & Forced Colors Mode safety (WCAG 1.4.11 / Forced Colors) */
+@media (forced-colors: active) {
+  .docs-content .docs-figure,
+  .docs-content .docs-code-block,
+  .docs-content blockquote {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    background-image: none;
+  }
+  .docs-reading-progress {
+    background: Highlight;
   }
 }
 
@@ -1384,6 +1541,16 @@ html {
 .docs-content .docs-codepen-run:disabled {
   opacity: 0.6;
   cursor: progress;
+}
+.docs-content .docs-codepen-code .docs-code-block {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.docs-content .docs-codepen-code .docs-code-bar {
+  display: none;
 }
 .docs-content .docs-codepen-code pre {
   margin-bottom: 0;
@@ -1680,7 +1847,7 @@ html:not(.light)[data-rp-colors="sepia"] {
   --sidebar-border: #42382a;
 }
 /* Code keeps the paler paper so its syntax colours stay at 7:1. */
-html.light[data-rp-colors="sepia"] :is(.docs-content pre, .cb-excerpt) {
+html.light[data-rp-colors="sepia"] :is(.docs-content pre, .docs-content .docs-code-block, .cb-excerpt) {
   background: var(--elevated);
 }
 /* ══ End of reading preferences ═══════════════════════════════════════ */

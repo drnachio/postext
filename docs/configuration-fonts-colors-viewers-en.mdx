@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: fonts, colours and output',
   sidebarTitle: 'Fonts, colours and output',
-  description: 'Units, colours and the palette, custom fonts, the HTML viewer, PDF and print production, the Folio viewer and the debug overlays',
+  description: 'Units, colour models and palettes, custom fonts, OpenType figure styles, HTML and Canvas viewers, PDF and print production, contrast and content checks, the Folio 3D viewer, and debug overlays',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '37 min',
   order: 20,
   parent: 'configuration',
-  plainSummary: "This page covers the settings shared by the whole book and the settings for each kind of output. It explains how to write a measure and a colour, and how to name the colours of a palette. It shows how to add your own fonts. Then it covers the web view, the PDF file, the files a printing company asks for and the 3D book. The last section turns on the guides and warnings that help while you work.",
+  plainSummary: "This page covers the shared settings that apply across an entire book, along with the options for each output format. It explains how Postext handles measurements, colours, reusable palettes, custom typefaces, and OpenType numeral styles. It then walks through the HTML and Canvas viewers, PDF generation, press-ready print production, contrast and content checks, and the 3D Folio viewer. Finally, it documents the visual overlays and authoring warnings that help you inspect your layout while you work.",
 };
 
 # Configuration: fonts, colours and output
@@ -19,7 +19,7 @@ export const metadata = {
 
 ### Dimensions
 
-All physical measurements in Postext use the `Dimension` type — a value paired with a unit:
+Every physical measurement in Postext uses the `Dimension` type — a numeric value paired with an explicit unit, so press-exact lengths and font-relative scales can live side by side in the same configuration:
 
 ```ts
 interface Dimension {
@@ -28,33 +28,33 @@ interface Dimension {
 }
 ```
 
-**Absolute units** — `cm`, `mm`, `in`, `pt`, `px` — are converted to pixels using the configured DPI. At 300 DPI, `1 cm` equals approximately 118 px.
+**Absolute units** (`cm`, `mm`, `in`, `pt`, `px`) convert to pixels using the page's configured DPI. At 300 DPI, `1 cm` equals roughly 118 px.
 
-**Relative units** — `em`, `rem` — scale with the current font size. An `em` is relative to the element's own font size; `rem` is relative to the body text font size.
+**Relative units** (`em`, `rem`) scale with type size. An `em` is relative to the element's own font size; a `rem` is relative to the body text font size.
 
 ### Colors
 
-Colors are stored with both a hex representation and a target color model:
+Colours store both a display value and an intended colour model:
 
 ```ts
 interface ColorValue {
   hex: string;         // '#ff0000', 'transparent', etc.
   model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl' | 'spot'
-  cmyk?: CmykPercent;  // The exact process values of a colour authored in CMYK.
-  spot?: SpotColor;    // The ink of a spot colour (see Spot colours).
+  cmyk?: CmykPercent;  // Exact process percentages for a colour authored in CMYK.
+  spot?: SpotColor;    // Ink definition for a spot colour (see Spot colours).
   overprint?: boolean; // Overprints in a print render (see Colours that overprint).
-  paletteId?: string;  // The colorPalette entry it follows (see Color Palette).
-  tint?: number;       // The strength of the entry over the page colour, percent (with paletteId).
+  paletteId?: string;  // Linked colorPalette entry (see Color Palette).
+  tint?: number;       // Strength of the palette entry over the page colour, in percent (with paletteId).
 }
 ```
 
-The `model` field indicates the intended color space. For web rendering, `'hex'` or `'rgb'` are typical. For print workflows, `'cmyk'` says the colour was specified in CMYK, and `cmyk` keeps its values: a CMYK print render sets them as they are, with `hex` as their screen rendering (see [Colours authored in CMYK](/en/docs/configuration-pdf-output#colours-authored-in-cmyk)). `'spot'` is a spot colour, with its ink in `spot` (see [Spot colours](/en/docs/configuration-pdf-output#spot-colours)).
+The `model` field declares the target colour space. Web workflows typically use `'hex'` or `'rgb'`. For print, `'cmyk'` marks a colour authored directly in CMYK with its process percentages stored in `cmyk`: a CMYK print render preserves those values verbatim while using `hex` for screen previews (see [Colours authored in CMYK](/en/docs/configuration-pdf-output#colours-authored-in-cmyk)). `'spot'` defines a spot ink stored in `spot` (see [Spot colours](/en/docs/configuration-pdf-output#spot-colours)).
 
-Because Postext targets publication-grade output, the default body text color ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colors default to the palette-linked **Main Color** (`#295AA3`, `model: 'hex'`). Page background and UI overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. Override `color.model` on any field if you need different export semantics.
+Because Postext is built for publication-grade output, default body text ships with `model: 'cmyk'` (`#000000`). Heading, bold, italic, and list colours default to the palette-linked **Main Color** (`#295AA3`, `model: 'hex'`), while page backgrounds and editor overlays (baseline grid, cut marks, debug indicators) default to `model: 'hex'`. You can override `color.model` on any field to match your export pipeline.
 
 ### Transparency
 
-A colour can be translucent. `hex` accepts an alpha channel, as `#rgba` or `#rrggbbaa`. It also accepts an `rgb()` / `rgba()` colour, in the comma or the space syntax, with the alpha as a number or a percentage. `transparent` is fully clear:
+Any colour can carry an alpha channel. `hex` accepts `#rgba` and `#rrggbbaa`, as well as `rgb()` and `rgba()` in either comma-separated or space-separated CSS syntax, with alpha written as a decimal or a percentage. `transparent` is fully clear:
 
 ```ts
 const config: PostextConfig = {
@@ -73,18 +73,22 @@ const config: PostextConfig = {
 };
 ```
 
-The three backends paint it the same way. The canvas and the HTML viewer take the value as a CSS colour. The PDF backend sets the colour's opacity as a constant alpha, an `ExtGState` with `ca` for fills and `CA` for strokes. This covers text, rules, boxes, table fills and borders, chips, swatches and formulas. A translucent colour composes over whatever was painted before it. A box in the header or footer is painted last, so it veils the text under it; a box in an opener band is painted first, so it tints the page under the text. When the PDF is forced into another colour space (`pdfGeneration.forceColorSpace` with `colorSpace: 'cmyk'` or `'grayscale'`), the colour is converted and its alpha kept. In the Sandbox, the opacity slider of the colour picker writes these values as `#rrggbbaa`, and the picker reads the other forms too.
+All three rendering backends handle translucency the same way. Canvas and HTML pass the value straight through as a CSS colour, while the PDF backend emits a constant-alpha `ExtGState` (`ca` for fills, `CA` for strokes). Transparency applies everywhere — text, rules, boxes, table fills and borders, chips, swatches, and formulas — and composites over whatever was painted underneath.
+
+Paint order therefore matters: a box in a header or footer paints last and veils the text beneath it, whereas a box in an opener band paints first and tints the page behind the type. When you force a PDF into another colour space (`pdfGeneration.forceColorSpace` with `colorSpace: 'cmyk'` or `'grayscale'`), Postext converts the colour and preserves its alpha. In the Sandbox, the colour picker's opacity slider writes `#rrggbbaa` and reads all of the supported formats.
 
 
 ## Custom fonts
 
-Postext resolves every `fontFamily` string against **both** the Google Fonts catalogue and the document's `customFonts` list. Custom fonts take precedence on name collision — if you declare `customFonts: [{ name: 'Roboto', … }]`, Postext uses your uploaded file instead of the Google Fonts "Roboto". The Sandbox takes a family Google Fonts does not have from Fontsource. It never asks Fontsource for a generic name (`serif`, `system-ui`) or a face an operating system ships (Arial, Segoe UI, PingFang SC…): such a family is set in whatever the reader's machine has, the Fonts panel shows it as *Not found*, and the PDF and the SVG pictures have no file of it to embed. Upload the face as a custom font when the book is set in it.
+Postext resolves every `fontFamily` string against both the Google Fonts catalogue and the document's `customFonts` list. Custom fonts win on name collision: if you declare `customFonts: [{ name: 'Roboto', … }]`, Postext uses your uploaded files instead of Google Fonts' Roboto.
 
-Use custom fonts when:
+For families that Google Fonts does not carry, the Sandbox falls back to Fontsource. It deliberately skips generic CSS families (`serif`, `system-ui`) and operating-system fonts (Arial, Segoe UI, PingFang SC…): those render in whatever face happens to be installed on the reader's machine, appear as *Not found* in the Fonts panel, and provide no binary for PDF or SVG embedding. If your book depends on one of those typefaces, upload its files as a custom font.
 
-- The document needs a brand or licensed typeface that is not on Google Fonts.
-- The environment can't reach the font CDNs, jsDelivr (where the Sandbox takes Fontsource's files from) or Google Fonts (offline, intranet, privacy-sensitive).
-- You must keep the font binary private and not upload it to a third party.
+Reach for custom fonts whenever:
+
+- Your publication uses a brand or licensed typeface that isn't on Google Fonts.
+- Your environment can't reach external font CDNs — Google Fonts or jsDelivr (which serves Fontsource files in the Sandbox) — due to offline, intranet, or privacy constraints.
+- You need to keep font binaries private rather than hosting them on a third-party server.
 
 ### Configuration schema
 
@@ -104,7 +108,7 @@ interface CustomFontFamily {
   name: string;             // used anywhere a Google Font family name fits
   variants: CustomFontVariant[];
   redistributable?: boolean; // false: used here, never copied out of the book
-  fallback?: string;        // an open family of similar width for the faces it has no file of (since postext 1.42)
+  fallback?: string;        // open family of similar width for missing cuts (since postext 1.42)
 }
 
 interface PostextConfig {
@@ -113,55 +117,61 @@ interface PostextConfig {
 }
 ```
 
-Each variant's binary is **not** embedded in the config itself. The config only holds `fileId` pointers; the bytes live out-of-band. In the sandbox, that means IndexedDB (a key-value store in the browser, private to the document). An integrator embedding Postext in another host is free to resolve `fileId` however they like — a server endpoint, a service worker cache, anything — as long as the bytes reach the main thread before `buildDocument` runs.
+Font binaries are **never** embedded inside the configuration object itself. The config stores only `fileId` pointers while the raw bytes live out-of-band — in IndexedDB (private to the document) inside the Sandbox. If you embed Postext in your own host, you can resolve `fileId` however you prefer — a server endpoint, an object store, a service worker cache — so long as the bytes reach the main thread before `buildDocument` runs.
 
 ### Managing custom fonts in the sandbox
 
-Open the **Fonts** panel from the left activity bar (between Resources and Design). Its **Typefaces in this book** list shows every family the design uses, with its role and where it comes from: Google Fonts, Fontsource (for a family Google Fonts does not have), your file, or nowhere (*Not found*). Under **Your font files**, for each family:
+Open the **Fonts** panel from the left activity bar (between Resources and Design). **Typefaces in this book** lists every family referenced by your design, showing its typographic role and its source: Google Fonts, Fontsource (for families not on Google Fonts), your uploaded file, or *Not found*. Under **Your font files**, you can manage each custom family directly:
 
-1. **Add font family** — creates an empty family; rename it inline.
-2. **Upload file** — pick a weight (100–900) and style (normal / italic), then choose one *or many* `.woff2`, `.woff`, `.ttf`, or `.otf` files. Each file becomes its own variant bound to the currently-selected (weight, style); the uploaded filename is remembered and shown in the row so you can tell variants apart. Re-tune a variant's weight or style from its dropdowns at any time.
-3. **Duplicate variants are allowed.** If two files land on the same (weight, style) slot, both are kept and a **Duplicate font variant** warning appears so you know to disambiguate the settings of the extras.
-4. **Delete variant** or **Delete family** — removes the entry from the config *and* the stored bytes from IndexedDB.
+1. **Add font family** creates an empty family that you can rename inline.
+2. **Upload file** lets you pick a weight (100–900) and style (normal or italic), then select one or more `.woff2`, `.woff`, `.ttf`, or `.otf` files. Each file becomes a variant bound to that weight and style, displaying its original filename so you can tell cuts apart and adjust weight or style from the dropdowns later.
+3. **Duplicate variants are allowed.** If two files land on the same `(weight, style)` slot, Postext keeps both and surfaces a **Duplicate font variant** warning so you can reassign the extra entry.
+4. **Delete variant** or **Delete family** removes the entry from the configuration *and* deletes the stored binary from IndexedDB.
 
-Once a family is declared, every font picker groups it under **Custom**, above the Google Fonts list. Selecting it wires the family into every font-family field you apply it to.
+Once declared, every font picker lists your custom families under **Custom**, right above Google Fonts, ready to assign to any font-family field.
 
 ### A stand-in for a licensed family
 
-A book can be set in a face its owner may not hand on. Mark the family `redistributable: false` and a `.postext` file leaves its files out. Name an open family of about the same width in `fallback`, and a file opened without those files still breaks its lines close to where the real face does, instead of overflowing its frames in a wider fallback font. Faces the family has no file for are set in the fallback's cuts of the same weight and slant, under the licensed name, in the previews, the layout worker, the PDF and the command line. A family with files keeps them; it takes from the fallback only a slant it has no file for, an italic for example, and the weights between its own files are chosen as for any family. In the Fonts panel, **Stand-in family** (inside the family, above its files) takes the name, and an empty field leaves the family as it was. The PDF of a book set this way embeds the open face, so the final PDF is made with the licensed files. Since postext 1.42. Since postext 1.43 the open face also goes where the licensed one may not: an EPUB or an HTML export, from the Sandbox or from `postext`, carries the fallback's faces under the licensed name, and so do the SVG pictures whose text is set in that family, so a reading system sets the book in a face of the width its lines were broken for. The family's own files never leave the book. A family without a `fallback`, or one whose fallback has no file, is named without files as before; the Sandbox's EPUB tab lists the families set in a stand-in.
+Many books are set in commercial typefaces whose licences forbid redistributing the font files. Marking a family `redistributable: false` tells `.postext` bundles to leave its binaries behind. By also naming an open-licensed typeface of comparable set width in `fallback`, anyone who opens the project without the commercial files still sees line breaks close to the real ones — rather than watching copy overflow its frames in a wider system fallback.
+
+Whenever a cut has no uploaded file, Postext substitutes the matching weight and slant from `fallback` under the licensed family's name across previews, the layout worker, PDF export, and the command line. If some files *are* uploaded, Postext keeps them and draws on `fallback` only for missing slants (such as an italic), selecting intermediate weights between your uploaded files as usual. In the Fonts panel, set this under **Stand-in family** (inside the family card, above its file list); clearing the field removes the stand-in. Because a PDF generated without the licensed binaries embeds the open stand-in, always run your final press PDF with the licensed files present (`since postext 1.42`).
+
+Since postext 1.43, the stand-in also travels wherever the licensed binary cannot: EPUB and HTML exports (from both the Sandbox and `postext`) — along with SVG illustrations that set text in that family — embed the fallback's cuts under the licensed name, so reading systems render the book at the width its lines were composed for while the licensed files never leave your machine. A family without a `fallback`, or whose fallback has no downloadable file, is referenced by name without embedded binaries as before; the Sandbox's EPUB tab lists every family exported with a stand-in.
 
 ### Rendering behaviour
 
 Under the hood:
 
-- When `customFonts` changes, every declared family is automatically registered as `FontFace` entries on `document.fonts` — so the HTML viewer, the Canvas viewport (which measures through `document.fonts`), and any direct CSS reference all pick up the custom face without requiring the user to first open the Font Picker.
-- The layout worker receives the same ArrayBuffers through the existing font payload transfer path, so measurement (`buildFontString`, pretext) works as it does for a family of the catalogue.
-- Changing or removing a variant drops the worker's cached face for that family and re-registers on the next build, so previews stay in sync with the current variant set.
-- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed; `.ttf` and `.otf` are passed through directly. `.woff` is rejected with a clear error (pdf-lib can't embed raw WOFF — re-upload as `.woff2`/`.ttf`/`.otf`). CFF-flavored OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because pdf-lib's CFF subsetter walks every glyph at `save()` time and can hang for minutes on real fonts; skipping the subset trades a somewhat larger PDF for consistent render times. The face is declared as CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`), so a print preflight sees what it is; a CID-keyed CFF face (Source Han, Noto CJK `.otf`) keeps the TrueType declaration.
+- Whenever `customFonts` changes, Postext registers every declared family as `FontFace` entries on `document.fonts`. The HTML viewer, the Canvas viewport (which measures through `document.fonts`), and any direct CSS reference pick up the typeface immediately — no need to open the Font Picker first.
+- The layout worker receives the same `ArrayBuffer` payloads through the standard font transfer path, so measurement (`buildFontString`, pretext) works identically to catalogue families.
+- Adding, editing, or removing a variant clears the worker's cached face for that family and re-registers on the next build, keeping previews in sync.
+- **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed automatically, and `.ttf` / `.otf` files pass straight through. Raw `.woff` is rejected with a clear error (`pdf-lib` cannot embed WOFF — re-upload as `.woff2`, `.ttf`, or `.otf`). CFF-flavoured OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because `pdf-lib`'s CFF subsetter walks every glyph during `save()` and can stall for minutes on full production fonts; skipping subsetting trades a slightly larger PDF for predictable render times. The face is declared as CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`) so print preflight sees its true type, while CID-keyed CFF faces (such as Source Han and Noto CJK `.otf`) retain the TrueType declaration.
 
 ### Missing-font warnings
 
-The Sandbox's **Checks** panel lists three failure modes specific to custom fonts under its *Fonts* group (all enabled by the same `debug.warnings.missingFont` toggle that already guards the generic "not loaded" warning):
+The Sandbox's **Checks** panel reports three custom-font issues under its *Fonts* group, all governed by `debug.warnings.missingFont` (the same toggle that controls the generic "not loaded" check):
 
-- **Unknown font family** — a `fontFamily` references a name that neither Google Fonts nor Fontsource has and that is not a currently-declared custom family. This also fires immediately when you delete a custom family that some `fontFamily` field still references, instead of waiting for the DOM to notice.
-- **Missing font variant** — the family exists, but the book asks it for a weight and style that has no uploaded file: bold headings, say, in a family with only a regular face. The warning lists the combinations that are missing. A slant the family's `fallback` sets is not missing.
-- **Duplicate font variant** — two or more uploaded files share the same (weight, style) slot within one family. Only one file is actually used at render time; the warning nudges you to retune the remaining entries.
+- **Unknown font family** — a `fontFamily` names a typeface that exists in neither Google Fonts, Fontsource, nor `customFonts`. This fires immediately if you delete a custom family that a setting still references, rather than waiting for the DOM to catch up.
+- **Missing font variant** — the family is declared, but the book requests a weight/style combination with no uploaded file (for instance, bold headings in a regular-only family). The warning lists every missing combination. A slant covered by the family's `fallback` is not flagged as missing.
+- **Duplicate font variant** — two or more uploaded files occupy the same `(weight, style)` slot within a family. Only one is active at render time; the warning prompts you to retune the duplicates.
 
-Clicking any of these warnings opens the Fonts panel so you can upload the missing variant, re-add the family, or disambiguate the duplicates.
+Clicking any of these warnings jumps straight to the Fonts panel so you can upload the missing cut, restore the family, or resolve duplicates.
 
-Once a layout exists, the panel also lists the engine's **Font fallback in the layout** (`fontFallback`): a face the pages were measured without, either missing or drawn by the browser from another weight or slant. A family already named as unknown or short of a variant is not listed twice. Before the first layout, a check against `document.fonts` stands in for it.
+Once a layout has built, the panel also reports **Font fallback in the layout** (`fontFallback`): faces that had to be measured without an exact file, either because the font was missing or because the browser synthesised another weight or slant. Families already flagged as unknown or missing a variant are not listed twice. Before the first layout completes, a check against `document.fonts` stands in.
 
-The panel also lists **Characters drawn from another face** (`glyphFallback`): characters the text sets in a face that has no glyph for them, once per face, with the generic family that drew them (`serif`, `sans-serif`, `monospace`) when the check can tell.
+Finally, **Characters drawn from another face** (`glyphFallback`) flags characters missing from their assigned typeface — grouped once per face — along with the generic family (`serif`, `sans-serif`, `monospace`) that stepped in when detectable.
 
 ### Symbol font
 
-A text font rarely has the mathematical letters and operators (∪, ℵ, ∀), the Greek or the arrows an author types in a paragraph. `symbolFont` names a family that sets them: every font of the document lists it after its own, so the canvas, the PDF, the HTML and the EPUB draw those characters in it instead of an empty box. `'Noto Sans Math'` covers most mathematics. In the Sandbox it is **Body text → Symbol font**. The formatted Word file sets those characters in runs of it too. Its regular face draws for every weight and slant of the text.
+Most book typefaces omit mathematical operators and symbols (∪, ℵ, ∀), Greek letters, or technical arrows. Set `symbolFont` to name a companion typeface that fills those gaps: Postext appends it after every font in the document so Canvas, PDF, HTML, EPUB, and formatted Word exports render those glyphs cleanly instead of printing tofu boxes. `'Noto Sans Math'` covers the vast majority of mathematical notation. In the Sandbox, configure it under **Body text → Symbol font**. Its regular cut supplies symbols across all weights and slants of the surrounding text.
 
-The layout reports each paragraph that sets such characters as `glyphFallbackAt`, with the family that draws them, or none: the PDF then prints them as empty boxes. The Sandbox marks those characters on the page, violet where the symbol font draws them and red where nothing does.
+During layout, each paragraph that falls back for missing glyphs is recorded in `glyphFallbackAt`, along with the family that supplied them — or none at all, in which case the PDF prints empty boxes. The Sandbox highlights those glyphs right on the page: violet when drawn by `symbolFont`, and red when no font covers them.
 
 ## Figure styles
 
-`figureStyle` asks a text style's font for one kind of figures, through the font's OpenType features: old-style figures in the running text, lining tabular figures in the tables. The field is on `bodyText`, `paragraphStyles[]`, `headings` and `headings.levels[]`, `headingStyles[]`, `tableStyle` and `tableStyles[]` (header and body cells alike), `captionStyle` (label and description, and the `captionStyle` of a resource type) and the text elements of a design (running heads, folios, the texts of an opener or a part page). In the Sandbox it is the **Figures** field of the Design panel, next to the typeface of each of those styles (**Body text → Typeface** for the body).
+Numerals have shapes and rhythms of their own: old-style figures (`123`) blend smoothly into running prose with ascenders and descenders like lowercase letters, whereas lining tabular figures (`123`) align cleanly down columns in tables and price lists. `figureStyle` activates the corresponding OpenType numeral features on any text style.
+
+You can set `figureStyle` on `bodyText`, `paragraphStyles[]`, `headings` and `headings.levels[]`, `headingStyles[]`, `tableStyle` and `tableStyles[]` (both header and body cells), `captionStyle` (label, description, and per-resource-type `captionStyle`), and design text elements (running heads, folios, opener text, and part pages). In the Sandbox, it appears as **Figures** next to the typeface picker in the Design panel (**Body text → Typeface** for body text).
 
 <table>
   <thead>
@@ -172,19 +182,21 @@ The layout reports each paragraph that sets such characters as `glyphFallbackAt`
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>'default'</code></td><td>none</td><td>The font's own. Takes off the figures a style inherits.</td></tr>
-    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>Old-style figures, with ascenders and descenders like lower-case letters: running text.</td></tr>
-    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>Lining figures, at cap height: headings, text in capitals.</td></tr>
-    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>Every figure on the same width, so the digits of a column line up. The form stays the font's.</td></tr>
-    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>Each figure on its own width. The form stays the font's.</td></tr>
-    <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>Old-style figures on one width.</td></tr>
-    <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>Old-style figures on their own widths.</td></tr>
-    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>Lining figures on one width: tables, timetables, price lists.</td></tr>
-    <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>Lining figures on their own widths.</td></tr>
+    <tr><td><code>'default'</code></td><td>none</td><td>Uses the typeface's built-in figures and cancels any inherited figure style.</td></tr>
+    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>Old-style figures with ascenders and descenders, suited to running prose.</td></tr>
+    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>Lining figures aligned to cap height, suited to headings and all-caps text.</td></tr>
+    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>Fixed-width figures so digits align vertically in columns, keeping the font's default form.</td></tr>
+    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>Proportionally spaced figures, keeping the font's default form.</td></tr>
+    <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>Old-style figures set on a uniform tabular width.</td></tr>
+    <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>Old-style figures set on proportional widths.</td></tr>
+    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>Lining figures on a uniform width — ideal for tables, timetables, and price lists.</td></tr>
+    <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>Lining figures on proportional widths.</td></tr>
   </tbody>
 </table>
 
-A pair sets a form and a width. A font without the feature keeps its own figures, so check that the face has `onum` or `lnum` before relying on it. A family the host has no file of, such as a face only installed on the reader's system (the Sandbox does not fetch those), takes no figure style: its text keeps that font's own figures, in the font itself. A book that uploads files under that name gets the figures. The cuts Google Fonts and Fontsource serve often leave `onum` and `lnum` out (the latin file of Source Serif 4 keeps only `pnum` and `tnum`); with such a file, a style that asks for them keeps the font's own figures. The foundry's full files have them: upload those to get old-style or lining figures. A generic family (`serif`, `sans-serif`) takes no features. A value outside the list is reported as an unknown setting value (`unknownConfigValue`, see [Configuration warnings](#configuration-warnings)) and read as unset.
+Compound values pair a numeral form with a spacing width. If a typeface lacks the requested OpenType feature, it silently keeps its default numerals, so verify that your font includes `onum` or `lnum` before counting on it. Keep in mind that the web subsets served by Google Fonts and Fontsource often strip `onum` and `lnum` (for example, the Latin subset of Source Serif 4 keeps only `pnum` and `tnum`); upload the foundry's full font files as custom fonts when you need old-style or lining figures.
+
+Families without a hosted file — such as system fonts installed only on the reader's device (which the Sandbox does not fetch) — ignore `figureStyle` unless you upload files under that family name, and generic families (`serif`, `sans-serif`) never take OpenType features. Passing an unrecognised value triggers an `unknownConfigValue` warning (see [Configuration warnings](#configuration-warnings)) and behaves as unset.
 
 ```ts
 const config: PostextConfig = {
@@ -195,28 +207,28 @@ const config: PostextConfig = {
 };
 ```
 
-The prose sets its years and page numbers in old-style figures, and so do the captions and the lists, which take the body's family. The cells of every table and the paragraphs of the `timetable` style line their digits up in lining tabular figures. Every heading level sets lining figures in the headings' family.
+Here, years and inline numbers in prose — plus captions and lists that inherit the body font — render as old-style figures. Table cells and paragraphs styled with `timetable` snap into aligned lining tabular columns, while every heading level uses lining figures in the heading typeface.
 
 ### Which figures a style takes
 
-- A style that takes its family from another takes its figures too. Paragraph styles, tables, captions, lists and the bodies of boxes take the body's family when they name none, so `bodyText.figureStyle` reaches all of them.
-- A style that names its own `fontFamily` sets that font's default figures, unless it also sets `figureStyle`.
-- A heading level without a `figureStyle` of its own takes `headings.figureStyle`, in its own `fontFamily` too when it names one. A heading style's `figureStyle` applies to the family of the level the style is set on.
-- A design text element names its own family (`'EB Garamond'` by default), so the body's figures do not reach a folio: set `figureStyle: 'oldstyle'` on it to match old-style text.
-- `'default'` sets the font's own figures and undoes inherited ones: `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` drops the body's old-style figures in that style.
+- **Inheritance follows the font family.** Any style that inherits its `fontFamily` from `bodyText` (paragraph styles, tables, captions, lists, and callout bodies when they don't specify a font) also inherits `bodyText.figureStyle`.
+- **Naming a new family resets figures.** A style that sets its own `fontFamily` falls back to that font's default figures unless it also sets `figureStyle`.
+- **Headings inherit from `headings.figureStyle`.** A heading level without its own `figureStyle` inherits `headings.figureStyle` even when it specifies a different `fontFamily`. A heading style's `figureStyle` applies to the font of whichever heading level uses that style.
+- **Design text elements are independent.** Because design elements declare their own font (`'EB Garamond'` by default), `bodyText.figureStyle` does not cascade into folios or running heads — set `figureStyle: 'oldstyle'` directly on them if you want them to match.
+- **Opting out.** Setting `figureStyle: 'default'` restores the font's native numerals and overrides inheritance (for example, `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` drops old-style figures for that style alone).
 
 ### Figures in each output
 
-The text is measured with the features, so its lines break on the same widths in the canvas preview, the HTML, the PDF and both EPUB layouts.
+Postext measures text with the active OpenType features enabled, so line breaks match across the Canvas preview, HTML viewer, PDF, and both fixed and reflowable EPUB layouts:
 
-- **Canvas preview and layout worker**: the browser declares the base family's files a second time, under a feature family name, with the `featureSettings` descriptor of `FontFace`. The name is the family and its features after `@` (`EB Garamond@onum`, `EB Garamond@lnum+tnum`), and it shows in font strings and in some warnings.
-- **HTML and EPUB** (fixed and reflowable): the base family, with `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
-- **PDF**: the base family's files are embedded and the text is laid out with the features.
-- **Command line**: Skia, the canvas `postext` draws with, sets no features. The command line registers a copy of the font whose `cmap` maps each character the features substitute, the digits, to the glyph they choose. Only single substitutions are taken; a font that reaches its figures through contextual lookups keeps its own figures there.
+- **Canvas preview and layout worker**: the browser registers the base font's files a second time under a suffixed family name with `FontFace`'s `featureSettings` descriptor (for example, `EB Garamond@onum` or `EB Garamond@lnum+tnum`). You may occasionally see these suffixed names in font strings or diagnostics.
+- **HTML and EPUB** (fixed and reflowable): emits the base family with standard CSS `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
+- **PDF**: embeds the base font files and shapes text directly with the requested OpenType features.
+- **Command line**: because Skia's canvas backend does not apply OpenType feature flags directly, `postext` registers a copy of the font whose `cmap` remaps each digit code point to the substituted glyph. This covers single-substitution lookups; typefaces that select alternate numerals through contextual lookups retain their default figures on the CLI.
 
 ## Color Palette
 
-The `colorPalette` property on `PostextConfig` lets you define a reusable set of named colors and reference them from any `ColorValue` in the configuration. It is the Postext equivalent of CSS custom properties or an InDesign swatches panel: change the palette entry once, and every color that points to it updates across the document.
+`colorPalette` defines a reusable library of named swatches that any `ColorValue` in your configuration can reference. Think of it as CSS custom properties or an InDesign Swatches panel: edit a palette entry once, and every linked colour across the book updates automatically.
 
 ```ts
 interface ColorPaletteEntry {
@@ -228,9 +240,9 @@ interface ColorPaletteEntry {
 
 ### The default palette
 
-Postext ships with a single-entry default palette called **Main Color** (`id: 'main-color'`, hex `#295AA3`). Several defaults — heading color, bold/italic body color, `:ref` color, bullet and number-marker colors — reference this entry via `paletteId: 'main-color'`, so changing that one swatch retints every part of the document that uses it.
+Postext ships with a single default swatch named **Main Color** (`id: 'main-color'`, `#295AA3`). Several built-in defaults — heading colour, bold and italic body colours, `:ref` colour, and list bullet and number colours — link to it via `paletteId: 'main-color'`, so changing that one entry retints the whole document in a single step.
 
-You can inspect, clone, or compare against the default palette via three exports:
+Three helpers let you inspect, clone, or compare against the built-in palette:
 
 ```ts
 import {
@@ -250,7 +262,7 @@ const palette = cloneDefaultColorPalette();
 isDefaultColorPalette(palette); // true
 ```
 
-A palette lives at the top level of the config:
+Declare your palette at the top level of the config:
 
 ```ts
 const config: PostextConfig = {
@@ -265,22 +277,26 @@ const config: PostextConfig = {
 
 ### Referencing a palette entry
 
-Any `ColorValue` in the configuration can carry an optional `paletteId` field pointing at an entry in `colorPalette`: page background, body text colors (the `:ref` colour included), heading colors, column rules, list colors, table, caption, chip and callout colors (box, stripe, icon, marker, label, title, body), cut-mark and baseline-grid colors, debug indicators, and every colour of a design — the running heads, the heading openers and in-column designs, the heading styles' designs and running heads, the part pages and the contents' part rows (text, rule, box fill and border, outline, drop cap). When present, the palette entry's `hex` / `model` win over the fallback `hex` / `model` stored alongside. The inline fallback is only used if the palette is missing, empty, or doesn't contain that id — useful when shipping a config that will be read by a tool that doesn't understand palettes.
+Any `ColorValue` in the configuration accepts an optional `paletteId` pointing to an entry in `colorPalette`: page backgrounds, body text colours (including `:ref`), headings, column rules, lists, tables, captions, chips, callouts (box, stripe, icon, marker, label, title, body), cut marks, baseline grids, debug indicators, and every colour inside a design slot — running heads, heading openers and in-column designs, heading-style designs and running heads, part pages, and contents part rows (text, rules, box fills and borders, outlines, drop caps).
 
-**Changed in postext 1.5.** Up to postext 1.4 the palette reached only a fixed list of settings. The others — the colours of the designs (running heads, openers, heading styles, parts, contents rows), `bodyText.referenceColor`, the callout label colours and the bold / italic colours of callout bodies — kept the `hex` stored beside their `paletteId`. A document whose stored value differs from the palette entry — every one edited in the Sandbox after the entry changed, and every `:ref` when the Main Color is not `#295AA3` — now prints the palette colour, as the link says. To keep a colour as it was, remove its `paletteId`.
+When `paletteId` resolves to an entry, that entry's `hex` and `model` override the inline `hex` and `model` stored alongside it. The inline values act solely as a fallback when the palette is absent, empty, or missing that id — handy when sharing configs with external tools that ignore palettes.
 
-**A tint of a palette entry.** With `paletteId`, `tint` (0–100) paints the entry at that strength: `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` is the main colour at 8 %, a callout ground that follows the main colour when the palette changes. A part's or a section's palette keeps the strength everywhere it recolours: the flow, the page colour, the line numbers, table cells, the design slots and the Word export. The tint keeps the entry's model: a CMYK entry gives its inks scaled (10 % of `100 60 0 10` prints `10 6 0 1`), a spot entry gives a tint of the same ink on its own plate, and a screen colour mixes with the page colour (`page.backgroundColor`, white when unset; under a CMYK tint, a page colour authored in CMYK adds its own inks). `hex` keeps the tinted value, the fallback without the entry. A spot tint carries one ink only: over a coloured page it knocks the page colour out unless it overprints. In the Sandbox, a linked colour's picker has a **Tint** field.
+**Changed in postext 1.5.** Through postext 1.4, palette resolution covered only a fixed subset of fields; design colours (running heads, openers, heading styles, parts, contents rows), `bodyText.referenceColor`, callout label colours, and bold/italic colours inside callout bodies kept the `hex` stored beside their `paletteId`. Any document whose inline value diverged from its linked palette entry — including documents edited in the Sandbox after changing an entry, or `:ref` links when **Main Color** is not `#295AA3` — now honours the palette entry as linked. To freeze a colour at its old value, remove its `paletteId`.
+
+**Tints of a palette entry.** Pair `paletteId` with `tint` (0–100) to paint the swatch at a lighter strength — for instance, `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` creates an 8 % wash for a callout background that automatically shifts whenever **Main Color** changes. Part and section palettes preserve the tint strength everywhere they recolour: body flow, page colour, line numbers, table cells, design slots, and Word export.
+
+Tints also preserve the palette entry's colour model: a CMYK entry scales each process ink proportionally (10 % of `100 60 0 10` prints as `10 6 0 1`), a spot entry prints as a screen tint on its own ink plate, and a screen colour mixes with the page background (`page.backgroundColor`, or white when unset; under a CMYK tint, a CMYK-authored page colour contributes its own inks). The inline `hex` stores the tinted fallback value. Note that a spot tint carries a single ink channel only: over a coloured page it knocks out the background unless marked to overprint. In the Sandbox, every linked colour picker displays a **Tint** field.
 
 ### How palettes are applied
 
-`buildDocument` runs the palette in two places so referenced colors work both for overrides you spelled out and for defaults that are filled in later:
+`buildDocument` applies the palette in two stages so both explicit overrides and built-in defaults stay in sync:
 
-1. `applyPaletteToConfig(config)` — resolves every `ColorValue` in the raw user config that carries a `paletteId`. Useful when you want to inspect what the engine will actually see.
-2. `applyPaletteToResolvedConfig(resolved, palette)` — runs *after* defaults are resolved and rewrites the palette-linked defaults (heading color, bold/italic body color, `:ref` color, list colors, the colours of the default designs) to match the active palette.
+1. `applyPaletteToConfig(config)` resolves every `ColorValue` carrying a `paletteId` in the raw user config. Call it directly when you want to inspect the resolved colours before layout.
+2. `applyPaletteToResolvedConfig(resolved, palette)` runs *after* defaults are filled in, updating palette-linked defaults (headings, bold/italic body text, `:ref`, list markers, and default design slots) to match the active palette.
 
-Both walk the whole configuration, so no palette-linked colour is left behind. Most colours of the text flow (body text, headings, lists, tables, captions, chips, the callout box, title and body) come out as plain values. Every other one — the colours of the designs, the `:ref` colour, the callout labels — takes the palette's `hex` / `model` and **keeps its `paletteId`**. That link is what a part's `palette` attribute and a heading style's `palette` override on their pages (see [Parts](/en/docs/configuration-styles#parts)), so it has to survive. `htmlViewer.overrides` is left as written: the HTML viewer merges it first, and a palette it carries then applies to everything, the designs included.
+Both walkers traverse the entire configuration, leaving no linked colour behind. Most flowing-text colours (body text, headings, lists, tables, captions, chips, and callout boxes, titles, and bodies) resolve down to plain values. Design colours, `:ref`, and callout labels take the palette's `hex` and `model` while **keeping their `paletteId`** — preserving the link so that a part's `palette` attribute or a heading style's `palette` can recolour its pages dynamically (see [Parts](/en/docs/configuration-styles#parts)). `htmlViewer.overrides` is left untouched during initial resolution; the HTML viewer merges overrides first, and any palette they supply then applies across everything, designs included.
 
-You rarely need to call these yourself, but both are exported so you can inspect or reuse them:
+You rarely need to invoke these helpers yourself, though all three are exported for custom tooling:
 
 ```ts
 import {
@@ -291,28 +307,28 @@ import {
 
 const flat = applyPaletteToConfig(config);
 // Every ColorValue with a paletteId in the raw config now carries the
-// palette entry's hex/model (a design colour keeps its paletteId).
+// palette entry's hex/model (design colours keep their paletteId).
 
-// `applyPaletteToResolvedConfig` is typically handled by buildDocument; use it
+// `applyPaletteToResolvedConfig` is typically handled by buildDocument; call it
 // directly if you build a ResolvedConfig yourself and want the palette applied.
 ```
 
-`resolveColorValue(value, palette, fallback)` is the single-value variant, handy when you are composing configs imperatively and need to resolve one color at a time.
+`resolveColorValue(value, palette, fallback)` resolves a single colour value on demand when composing configs programmatically.
 
 ### Editing the palette
 
-A colour whose `paletteId` names no entry prints its stored `hex` / `model`, which may be older than the colour the entry gave it. So before removing an entry, rewrite every `ColorValue` linked to it as a plain colour holding the entry's current value. The Sandbox's *Palette* section (**Design → Colours**) does this when you delete an entry, wherever the colour sits (designs and callout labels included), and its confirmation lists every setting that uses the entry: by name, or by its path in the configuration (`header.elements[2].color`).
+If a colour's `paletteId` points to an entry that no longer exists, Postext falls back to its stored `hex` and `model` — which may be stale if the swatch was edited later. Before deleting a palette entry, bake its current value into every linked `ColorValue` and strip the `paletteId`. The Sandbox's *Palette* section (**Design → Colours**) handles this automatically when you remove a swatch (covering design slots and callout labels alike), listing every affected setting in its confirmation dialog by name or configuration path (`header.elements[2].color`).
 
 
 ## HTML Viewer
 
-The `htmlViewer` property controls how the HTML backend lays out pages on screen. It only applies when you render with `renderToHtml` / `renderToHtmlIndexed`; the canvas and PDF paths ignore it entirely — they consume the configured `page.width`, `page.height`, and `page.dpi` directly.
+`htmlViewer` configures how the HTML backend lays out pages on screen. It applies exclusively to `renderToHtml` and `renderToHtmlIndexed`; Canvas and PDF ignore it completely and use `page.width`, `page.height`, and `page.dpi` directly.
 
 ```ts
 interface HtmlViewerConfig {
-  maxCharsPerLine?: number;     // Target column width, in characters of the body font.
-  columnGap?: number;            // Horizontal gap between columns in multi-column mode (px).
-  optimalLineBreaking?: boolean; // Use Knuth–Plass inside the HTML viewer instead of greedy.
+  maxCharsPerLine?: number;        // Target column width, in characters of the body font.
+  columnGap?: number;              // Horizontal gap between columns in multi-column mode (px).
+  optimalLineBreaking?: boolean;   // Use Knuth–Plass inside the HTML viewer instead of greedy.
   overrides?: HtmlViewerOverrides; // Screen-only partial config merged over the document config.
 }
 
@@ -333,25 +349,25 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
       <td><code>maxCharsPerLine</code></td>
       <td><code>number</code></td>
       <td><code>70</code></td>
-      <td>Target measure for each rendered column, expressed in characters of the body font. The viewport samples a representative prose string at that length to derive the actual pixel width — so the result adapts to any proportional font and font-size combination.</td>
+      <td>Target measure for each rendered column, measured in characters of the body font. The viewer samples a representative prose string of that length to compute the pixel width, so line length adapts naturally to any proportional typeface and size.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>number</code></td>
       <td><code>50</code></td>
-      <td>Horizontal gap, in CSS pixels, between columns when the viewer is in multi-column mode. Ignored in single-column mode.</td>
+      <td>Horizontal gap, in CSS pixels, between columns in multi-column mode. Ignored in single-column mode.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Break the lines of the HTML viewer with Knuth–Plass, the same optimal breaks the canvas and the PDF make: the screen edition gives up nothing in quality to the printed one. With <code>true</code> the viewer follows <code>bodyText.optimalLineBreaking</code>, so a document that sets its text line by line keeps that on screen. Set it to <code>false</code> to fill each line before the next, which is faster on a very long book. A configuration stored under <code>configVersion</code> 21 or older that does not set it reads as <code>false</code>, as it was laid out then.</td>
+      <td>Uses Knuth–Plass optimal line breaking in the HTML viewer — matching the typographic rhythm of Canvas and PDF. When <code>true</code>, the viewer respects <code>bodyText.optimalLineBreaking</code>, so books configured for greedy breaking keep it on screen. Set to <code>false</code> to break greedily line by line for faster layout on very long books. Legacy configs stored under <code>configVersion</code> 21 or earlier without this field default to <code>false</code> to preserve their original breaks.</td>
     </tr>
     <tr>
       <td><code>overrides</code></td>
       <td><code>HtmlViewerOverrides</code></td>
       <td>—</td>
-      <td>A partial document config that applies on screen only. The HTML viewer merges it over the document config before laying out (<code>applyHtmlViewerOverrides</code>); canvas and PDF ignore it. Objects merge recursively; a <code>levels</code> array (headings, lists, contents) merges entry by entry on <code>level</code>; every other array — a design slot's <code>elements</code>, <code>calloutStyles</code>, <code>colorPalette</code>… — replaces the base array wholesale. Typical use: a chapter opener without the print bands, or a part page whose title wraps against the number instead of a fixed trim-box width. The sandbox edits it as JSON.</td>
+      <td>A screen-only partial configuration merged over the document config before HTML layout (<code>applyHtmlViewerOverrides</code>); Canvas and PDF ignore it. Objects merge recursively, <code>levels</code> arrays (headings, lists, contents) merge entry by entry by <code>level</code>, and all other arrays (such as design slot <code>elements</code>, <code>calloutStyles</code>, or <code>colorPalette</code>) replace the base array completely. Ideal for dropping print-only chapter opener bands on screen or letting a part title wrap fluidly instead of fitting a fixed trim box. Editable as JSON in the Sandbox.</td>
     </tr>
   </tbody>
 </table>
@@ -360,13 +376,13 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
 const config: PostextConfig = {
   headings: { levels: [{ level: 1, span: 'page', breakBefore: { enabled: true } }] },
   htmlViewer: {
-    // On screen, chapters flow on without the page-span opener.
+    // On screen, chapters flow continuously without a page-spanning opener.
     overrides: { headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] } },
   },
 };
 ```
 
-Resolver and stripper follow the same pattern as the other sections:
+The resolver and stripper follow the standard pattern:
 
 ```ts
 import {
@@ -382,18 +398,18 @@ const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 // => undefined when everything matches the defaults
 ```
 
-See [Integrating the HTML viewer](/en/docs/configuration-html-folio-epub#integrating-the-html-viewer) below for an end-to-end example.
+See [Integrating the HTML viewer](/en/docs/configuration-html-folio-epub#integrating-the-html-viewer) for a full end-to-end setup.
 
 
 
 ## Canvas viewer
 
-The `canvasViewer` property sets the space between the pages in the Sandbox's Canvas tab (since postext 1.43). It belongs to the viewer, not to the book: the values are screen pixels at any zoom, and changing them moves the pages on screen without laying the book out again, so the pagination, the saved layouts and the PDF stay as they were. The PDF, the HTML viewer and the other outputs ignore it. A book whose pictures run across a spread sets `pageGap: 0`.
+`canvasViewer` controls the spacing between page previews in the Sandbox's Canvas tab (since postext 1.43). Because these are pure viewer settings expressed in screen pixels at any zoom level, changing them repositions pages live without triggering a relayout — pagination, saved layouts, PDF, HTML, and every other export remain untouched. Books with double-page spreads typically set `pageGap: 0`.
 
 ```ts
 interface CanvasViewerConfig {
-  pageGap?: number; // Space between the two pages of a pair (px).
-  rowGap?: number;  // Space between one row of pages and the next (px).
+  pageGap?: number; // Space between the two pages of a spread (px).
+  rowGap?: number;  // Space between consecutive rows of pages (px).
 }
 ```
 
@@ -411,20 +427,20 @@ interface CanvasViewerConfig {
       <td><code>pageGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>Space, in screen pixels, between the left and right page of a pair in the double-page view. A whole number from 0 to 200. With <code>0</code> the two pages touch and the Canvas draws no shadow or rounded corner at the joint, so a picture or a design across the spread reads as one. The single-page view has no pairs.</td>
+      <td>Horizontal gap, in screen pixels, between facing pages in double-page view (whole number, 0–200). At <code>0</code>, the two pages sit flush with no centre shadow or inner corner radius, so cross-spread artwork and designs read seamlessly as a single composition. Ignored in single-page view.</td>
     </tr>
     <tr>
       <td><code>rowGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>Space, in screen pixels, between one row of pages and the next, in both views. A whole number from 0 to 200.</td>
+      <td>Vertical gap, in screen pixels, between rows of pages in both single-page and double-page views (whole number, 0–200).</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 const config: PostextConfig = {
-  // A picture runs across the spread: show the two pages joined.
+  // Artwork spans the spread: display facing pages flush together.
   canvasViewer: { pageGap: 0 },
 };
 ```
@@ -443,20 +459,20 @@ stripCanvasViewerDefaults({ pageGap: 24, rowGap: 24 });
 // => undefined when everything matches the defaults
 ```
 
-A value that is not a whole number from 0 to 200 is read as the nearest such number, or as `24` when it is not a number, and reported as an unknown setting value (`canvasViewer.pageGap`). The Sandbox has both fields in **Design › Export › Canvas (page spacing)**.
+Any value outside the 0–200 integer range is clamped to the nearest valid integer — or falls back to `24` if non-numeric — and emits an unknown setting value warning (`canvasViewer.pageGap`). In the Sandbox, find both controls under **Design › Export › Canvas (page spacing)**.
 
 
 ## PDF generation (config)
 
-The `pdfGeneration` property controls how the PDF backend emits the final document. These settings are consumed by the `postext-pdf` package at export time; the canvas and HTML viewers ignore them. `forms` is the exception: the canvas reads it too, so its form fields match the PDF's.
+`pdfGeneration` controls how the `postext-pdf` backend emits PDF files. Canvas and HTML ignore these settings, with one exception: the Canvas also reads `forms` so on-screen form fields match the exported PDF.
 
-`buildDocument` carries them in the VDT, as `doc.config.pdfGeneration`, and `renderToPdf` takes each setting from the first place that gives it:
+`buildDocument` stores the resolved settings on the VDT as `doc.config.pdfGeneration`. When `renderToPdf` runs, it resolves each option from the first source that supplies it:
 
-1. its own options (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`);
-2. the `pdfGeneration` of the first document it renders (in a book, the first chapter's settings apply to the whole file);
-3. the defaults: bookmarks and tagging on, RGB colour.
+1. Direct options passed to `renderToPdf` (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`).
+2. `pdfGeneration` on the first document being rendered (in a multi-chapter book, the first chapter's settings govern the whole file).
+3. Built-in defaults: outlines and accessibility tagging on, RGB colour space.
 
-So `renderToPdf(doc, { fontProvider })` follows the config, and an option passed to `renderToPdf` wins for that setting only. `forceColorSpace` and `colorSpace` together stand for the `colorSpace` option: the config's `colorSpace` applies while `forceColorSpace` is on, and the PDF is RGB while it is off. Earlier releases of `postext-pdf` read the options only; a config that sets `pdfGeneration` now changes the PDF of a caller that passes no options.
+As a result, calling `renderToPdf(doc, { fontProvider })` honours the document's `pdfGeneration` settings automatically, while any explicit option passed to `renderToPdf` overrides just that field. Together, `forceColorSpace` and `colorSpace` correspond to the `colorSpace` option: the PDF converts to `colorSpace` only when `forceColorSpace` is `true`, staying in RGB otherwise. Note that earlier versions of `postext-pdf` read only direct render options; configs that declare `pdfGeneration` now take effect even when the caller passes no options.
 
 ```ts
 type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
@@ -467,7 +483,7 @@ interface PdfGenerationConfig {
   colorSpace?: PdfColorSpace;  // Target space used when `forceColorSpace` is true.
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
-  forms?: PdfFormsConfig;      // Form fields: currency, separators, face.
+  forms?: PdfFormsConfig;      // Form fields: currency, separators, typeface.
 }
 ```
 
@@ -485,37 +501,37 @@ interface PdfGenerationConfig {
       <td><code>outlines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Emit PDF outlines (bookmarks) from the heading hierarchy so readers can jump directly to any heading from the sidebar of a PDF viewer. Turn off for documents where the heading tree is meaningless (e.g. single-page posters).</td>
+      <td>Generates PDF bookmarks from the heading hierarchy so readers can navigate straight to any section from a viewer sidebar. Disable for documents where an outline adds no value, such as single-page posters.</td>
     </tr>
     <tr>
       <td><code>forceColorSpace</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>When true, every colour in the rendered PDF is converted to `colorSpace` at export time. Leave off for screen-first PDFs where input colours are already in the desired space; turn on to guarantee a single colour space across mixed sources.</td>
+      <td>Converts every colour in the exported PDF to `colorSpace`. Leave off for screen-first PDFs whose colours are already in the right space; enable when you need a single, uniform colour space across mixed assets.</td>
     </tr>
     <tr>
       <td><code>colorSpace</code></td>
       <td><code>'rgb' | 'cmyk' | 'grayscale'</code></td>
       <td><code>'cmyk'</code></td>
-      <td>Target colour space used when `forceColorSpace` is on. Use `'cmyk'` for offset printing, `'rgb'` for screen-only PDFs, and `'grayscale'` for black-and-white print proofs. Has no effect when `forceColorSpace` is false. CMYK is separated through the output profile of [`print`](#print-production-config) (FOGRA39 by default) with its black handling, and RGB pictures are converted too; a PDF/X standard there writes CMYK whatever this says.</td>
+      <td>Target colour space when `forceColorSpace` is enabled: `'cmyk'` for offset printing, `'rgb'` for screen PDFs, or `'grayscale'` for black-and-white proofs. Ignored while `forceColorSpace` is `false`. CMYK conversion separates through the output profile and black handling configured in [`print`](#print-production-config) (FOGRA39 by default), converting RGB images as well; selecting a PDF/X standard in `print` forces CMYK regardless of this setting.</td>
     </tr>
     <tr>
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Emit an accessible, tagged PDF oriented to PDF/UA-1: a logical structure tree in reading order (headings that never skip a level, paragraphs, lists, block quotes, callouts, tables with header cells, figures with their alt text and captions, formulas, clickable refs as links, the contents of a `:::toc` as one `TOC` with a `TOCI` per row: the row's number as a `Lbl`, its title and page as a `Reference` holding the link), the document title and language (the top-level `locale`), the PDF/UA identification in the XMP metadata, and every decorative mark (page background, rules, baseline grid, running headers and footers, cut marks, repeated table headers, the repeated title and continuation marker of a split callout) flagged as an artifact so screen readers skip it. A figure without `altText` falls back to its caption, then to its label. A floated figure or table is read right after the text that first cites it, or the text before its `::resource` line, and a floated box after the text before its fence, even when the float is placed on a later page; a list or the contents that go on past a float stay one element, and a list inside a floated or fixed box (`placement: 'fixed'`) is one list. Turn off only for print masters where the extra structure is unwanted.</td>
+      <td>Emits a tagged, PDF/UA-1–oriented PDF with a reading-order structure tree: non-skipping headings, paragraphs, lists, block quotes, callouts, tables with header cells, figures with alt text and captions, formulas, clickable `:ref` links, and `:::toc` blocks emitted as a `TOC` with one `TOCI` per entry (number as `Lbl`, title and page as a linked `Reference`). Also sets document title and language (from top-level `locale`), writes PDF/UA identification into XMP metadata, and marks decorative elements as artifacts so screen readers skip them (page backgrounds, rules, baseline grid, running heads and footers, cut marks, repeated table headers, and the repeated title and continuation marker of split callouts). Figures without `altText` fall back to their caption, then their label. Floated figures and tables are read right after the paragraph that first cites them (or immediately before their `::resource` line), and floated boxes after the text preceding their fence, even when placed on a later page; lists and tables of contents spanning a float stay a single element, and lists inside floated or fixed (`placement: 'fixed'`) boxes remain intact. Disable only for print masters that must omit tagging.</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Draws the baseline grid in the PDF while <code>page.baselineGrid</code> is on. On by default, as before; <code>false</code> keeps the grid a guide for checking the page on screen, out of the PDF, while the canvas and the HTML viewer keep showing it. In the Sandbox it is <strong>Baseline grid in the PDF</strong>, in the PDF section.</td>
+      <td>Includes the baseline grid in exported PDFs whenever <code>page.baselineGrid</code> is enabled. Set to <code>false</code> to keep the grid as an on-screen alignment guide in Canvas and HTML without printing it in the PDF. Found under <strong>Baseline grid in the PDF</strong> in the Sandbox's PDF panel.</td>
     </tr>
     <tr>
       <td><code>forms</code></td>
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
-      <td>How form fields write numbers and the face they show values in: `currency` (default `€`), `currencyBefore` (default `true`), `separatorStyle` (`0` to `3`; from the document language when unset) and `font` (`'chip'`, the default, `'helvetica'` or `{ family, weight?, style? }`). The `forms` option of `renderToPdf` and of the canvas wins field by field. Output only: it changes no layout. See [Form fields](/en/docs/configuration-pdf-output#form-fields).</td>
+      <td>Controls number formatting and typography inside interactive form fields: `currency` (default `€`), `currencyBefore` (default `true`), `separatorStyle` (`0`–`3`, derived from the document language when unset), and `font` (`'chip'` by default, `'helvetica'`, or `{ family, weight?, style? }`). Direct `forms` options passed to `renderToPdf` or the canvas override field by field. Output-only — never affects layout. See [Form fields](/en/docs/configuration-pdf-output#form-fields).</td>
     </tr>
   </tbody>
 </table>
@@ -529,7 +545,7 @@ pdfGeneration: {
 }
 ```
 
-Resolver and stripper match the other sections:
+The resolver and stripper follow the standard pattern:
 
 ```ts
 import {
@@ -545,36 +561,36 @@ const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
 // => undefined when everything matches the defaults
 ```
 
-See [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) below for the end-to-end export recipe.
+See [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) for a complete export walkthrough.
 
 
 ## Print production (config)
 
-The `print` property says how a book goes to press: the PDF/X standard of the file, the output profile its CMYK is separated with, how black prints, and the thresholds of the preflight. Layout ignores it, so changing it never moves a line. Three things read it: `postext-pdf` when it writes the file, `preflightDocument` when it checks a laid-out document, and the print preview of the canvas and Folio viewers.
+`print` describes how your book goes to press: its PDF/X standard, ICC output profile for CMYK separation, black-ink rules, and preflight thresholds. Layout ignores `print` completely, so tuning prepress settings never shifts a single line. Three parts of Postext consume it: `postext-pdf` during export, `preflightDocument` during inspection, and soft-proof print preview in the Canvas and Folio viewers.
 
 ```ts
 type PdfXStandard = 'none' | 'pdfx1a' | 'pdfx4';
 
 interface PrintConfig {
-  standard?: PdfXStandard;                 // 'none': an ordinary PDF.
-  outputProfile?: string;                  // A catalogue id ('fogra39', 'fogra51'…) or 'custom'.
-  customProfile?: CustomOutputProfile;     // An uploaded .icc file.
+  standard?: PdfXStandard;                 // 'none': standard PDF.
+  outputProfile?: string;                  // Built-in catalogue id ('fogra39', 'fogra51'…) or 'custom'.
+  customProfile?: CustomOutputProfile;     // Uploaded .icc profile.
   renderingIntent?: 'relative' | 'perceptual';
   blackPointCompensation?: boolean;
-  convertImages?: boolean;                 // Separate RGB pictures (PDF/X-1a always does).
-  inkLimit?: number;                       // Total area coverage, percent.
+  convertImages?: boolean;                 // Separate RGB images (always on in PDF/X-1a).
+  inkLimit?: number;                       // Maximum total area coverage, in percent.
   black?: PrintBlackConfig;
   preflight?: PrintPreflightConfig;
-  inks?: PrintInk[];                       // The ink table: renames, aliases, process, finishes.
-  plates?: PrintPlatesConfig;              // The plates the job prints on: two-ink printing.
-  imageColor?: PrintImageColorConfig;      // How pictures are read: profiles, greyscale.
-  dieLine?: PrintDieLineConfig;            // The die line of the book's die-cuts.
+  inks?: PrintInk[];                       // Ink table: renames, aliases, process inks, finishes.
+  plates?: PrintPlatesConfig;              // Press plates for two-ink and spot-plate printing.
+  imageColor?: PrintImageColorConfig;      // Image colour handling: profiles and greyscale.
+  dieLine?: PrintDieLineConfig;            // Die-line plate settings for pages with die-cuts.
 }
 
 interface CustomOutputProfile {
-  name: string;           // Its description, or the file name.
-  fileId: string;         // The stored .icc file.
-  registryName?: string;  // The condition's ICC registry name (FOGRA51…), else 'Custom'.
+  name: string;           // Profile description or filename.
+  fileId: string;         // Out-of-band id for the stored .icc binary.
+  registryName?: string;  // ICC condition registry name (FOGRA51…), or 'Custom'.
   inkLimit?: number;
 }
 ```
@@ -593,61 +609,61 @@ interface CustomOutputProfile {
       <td><code>standard</code></td>
       <td><code>'none' | 'pdfx1a' | 'pdfx4'</code></td>
       <td><code>'none'</code></td>
-      <td>The PDF/X flavour of the file. `'pdfx1a'` writes PDF/X-1a:2003: CMYK and grey only, no transparency, accepted by every printer. `'pdfx4'` writes PDF/X-4: transparency and colour management kept, for current workflows. Either one separates every colour through the output profile, whatever `pdfGeneration.colorSpace` says.</td>
+      <td>Target PDF/X compliance level. `'pdfx1a'` emits PDF/X-1a:2003 — pure CMYK and greyscale with flattened transparency, accepted universally by commercial printers. `'pdfx4'` emits PDF/X-4, preserving live transparency and colour management for modern RIPs. Either standard separates every colour through the configured output profile, overriding `pdfGeneration.colorSpace`.</td>
     </tr>
     <tr>
       <td><code>outputProfile</code></td>
       <td><code>string</code></td>
       <td><code>'fogra39'</code></td>
-      <td>The printing condition CMYK is separated for: an id of the [profile catalogue](#output-profiles), or `'custom'` for `customProfile`. An id the catalogue lacks, or `'custom'` without a file, falls back to the default and gets a configuration warning.</td>
+      <td>ICC printing condition used for CMYK separation: any id from the [profile catalogue](#output-profiles), or `'custom'` to use `customProfile`. Unrecognised ids, or `'custom'` without an uploaded file, fall back to `'fogra39'` with a configuration warning.</td>
     </tr>
     <tr>
       <td><code>customProfile</code></td>
       <td><code>CustomOutputProfile</code></td>
       <td>none</td>
-      <td>A CMYK output profile you supply, the one your printer gives you (ECI's `PSOcoated_v3.icc`, for instance). Its bytes are stored out of band like a font; `renderToPdf` takes them as its `outputProfile` option. `registryName` is written as the output intent's condition identifier.</td>
+      <td>A CMYK `.icc` profile supplied by your printer (such as ECI's `PSOcoated_v3.icc`). Stored out-of-band like custom fonts and passed into `renderToPdf` via its `outputProfile` option. `registryName` populates the PDF OutputIntent condition identifier.</td>
     </tr>
     <tr>
       <td><code>renderingIntent</code></td>
       <td><code>'relative' | 'perceptual'</code></td>
       <td><code>'relative'</code></td>
-      <td>Relative colorimetric keeps the colours the press can print exact and clips the rest to the nearest printable one; perceptual compresses the whole range so out-of-gamut colours keep their relations.</td>
+      <td>Relative colorimetric preserves in-gamut colours accurately and clips out-of-gamut tones to the nearest printable value; perceptual compresses the entire gamut smoothly to preserve tonal relationships.</td>
     </tr>
     <tr>
       <td><code>blackPointCompensation</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>With the relative intent, map the screen's black onto the darkest black the press prints, so the darkest tones keep their detail instead of filling in.</td>
+      <td>Under relative colorimetric intent, maps screen black onto the darkest reproducible press black so deep shadows retain detail instead of plugging up.</td>
     </tr>
     <tr>
       <td><code>convertImages</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Separate RGB pictures into CMYK with the profile. PDF/X-1a always does. In PDF/X-4, `false` keeps them RGB, tagged sRGB through the pages' `/DefaultRGB`, for the printer's RIP to convert. CMYK and grey JPEGs are always embedded as they are.</td>
+      <td>Separates RGB images to CMYK using the output profile. Always active under PDF/X-1a. Under PDF/X-4, setting `false` leaves RGB images untouched and tags them as sRGB via `/DefaultRGB` so the printer's RIP handles separation. CMYK and greyscale JPEGs always pass through untouched.</td>
     </tr>
     <tr>
       <td><code>inkLimit</code></td>
       <td><code>number</code></td>
       <td>the profile's</td>
-      <td>The highest total of C+M+Y+K, in percent, the preflight accepts. Defaults to the limit the profile separates to (300 % for most offset conditions, 230 % for IFRA26 newsprint).</td>
+      <td>Maximum total ink coverage (`C + M + Y + K`, in percent) permitted by preflight. Defaults to the output profile's own limit (300 % for most offset profiles, 230 % for IFRA26 newsprint).</td>
     </tr>
     <tr>
       <td><code>black</code></td>
       <td><code>PrintBlackConfig</code></td>
       <td>see <a href="#black">Black</a></td>
-      <td>K-only greys, overprint and rich black.</td>
+      <td>Controls K-only greys, black overprinting, and rich black fills.</td>
     </tr>
     <tr>
       <td><code>preflight</code></td>
       <td><code>PrintPreflightConfig</code></td>
       <td>see <a href="/en/docs/configuration-pdf-output#preflight">Preflight</a></td>
-      <td>What the preflight checks and its thresholds.</td>
+      <td>Configures which press checks run and their thresholds.</td>
     </tr>
     <tr>
       <td><code>dieLine</code></td>
       <td><code>PrintDieLineConfig</code></td>
       <td><code>&#123; output: 'page', ink: 'Die' &#125;</code></td>
-      <td>The die line of the pages with a die-cut (<code>dieCuts</code>): <code>output</code> (<code>'page'</code> or <code>'none'</code>), the plate's name <code>ink</code>, its alternate <code>cmyk</code> (100 % magenta) and the stroke <code>width</code> (0.25 pt). See <a href="/en/docs/special-inks-die-cuts#the-die-line-in-the-pdf">The die line in the PDF</a>.</td>
+      <td>Configures the die-line spot plate for pages using <code>dieCuts</code>: <code>output</code> (<code>'page'</code> or <code>'none'</code>), plate name <code>ink</code>, alternate <code>cmyk</code> (100 % magenta by default), and stroke <code>width</code> (0.25 pt). See <a href="/en/docs/special-inks-die-cuts#the-die-line-in-the-pdf">The die line in the PDF</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -663,7 +679,7 @@ print: {
 
 ### Output profiles
 
-`postext` ships these CMYK output profiles in its `icc/` folder (`postext/icc/<id>.icc` on any npm CDN, and `/icc/<id>.icc` on postext.dev). All of them are free of known copyright restrictions (CC0): the FOGRA, GRACoL, SWOP and newspaper profiles of colord, generated from the characterization data of each condition, and FOGRA51 and FOGRA52, built by postext with ArgyllCMS from Fogra's own data. ECI's profiles (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) describe the same conditions but may not be redistributed; upload them as a custom profile if your printer asks for them.
+`postext` bundles a catalogue of ready-to-use CMYK profiles under its `icc/` directory (accessible at `postext/icc/<id>.icc` on any npm CDN and `/icc/<id>.icc` on postext.dev). Every shipped profile is CC0 — free of redistribution restrictions: the FOGRA, GRACoL, SWOP, and newspaper profiles come from `colord` (generated from official characterization data), while FOGRA51 and FOGRA52 were built by Postext with ArgyllCMS from Fogra's published data. ECI's profiles (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) target the same press conditions but cannot be redistributed; upload them via `customProfile` if your printer requires them specifically.
 
 <table>
   <thead>
@@ -693,7 +709,7 @@ print: {
   </tbody>
 </table>
 
-`renderToPdf` reads the profile's bytes from its `outputProfile` option; without them it fetches the catalogue file from `profileBaseUrl` (by default `https://cdn.jsdelivr.net/npm/postext/icc/`). A PDF/X render whose profile cannot be loaded fails; a plain CMYK render falls back to the textbook formula with an `outputProfileUnavailable` warning.
+`renderToPdf` reads profile bytes from its `outputProfile` option; if omitted, it fetches the catalogue profile from `profileBaseUrl` (defaulting to `https://cdn.jsdelivr.net/npm/postext/icc/`). A PDF/X export fails cleanly if its profile cannot be loaded, whereas a standard CMYK export falls back to the basic mathematical conversion and emits an `outputProfileUnavailable` warning.
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -708,28 +724,28 @@ const pdf = await renderToPdf(doc, {
 
 ### PDF/X-1a and PDF/X-4
 
-Both standards write:
+Both PDF/X standards embed the same prepress foundation:
 
-- the output intent (`GTS_PDFX`) naming the printing condition and embedding the destination profile;
-- the identification in the Info dictionary (`GTS_PDFXVersion`, `/Trapped /False`, the title and dates) and in the XMP metadata (`pdfxid:GTSPDFXVersion`, the document and version ids), merged with the PDF/UA identification when the file is tagged;
-- a TrimBox and a BleedBox on every page (the whole page when there are no cut lines);
-- the trailer `/ID`;
-- every colour in DeviceCMYK (or grey) through the profile, and the crop marks in registration colour;
-- no link annotations: a file for the press carries none inside its bleed box, so the links of the screen PDF are left out (bookmarks stay).
+- An OutputIntent (`GTS_PDFX`) identifying the press condition and embedding the destination ICC profile.
+- Standard identification in both the Info dictionary (`GTS_PDFXVersion`, `/Trapped /False`, title, and timestamps) and XMP metadata (`pdfxid:GTSPDFXVersion`, document ID, and version ID), merged cleanly with PDF/UA metadata when tagging is enabled.
+- Explicit `TrimBox` and `BleedBox` geometry on every page (matching the full page when no cut lines are configured).
+- A trailer `/ID`.
+- Every colour separated into `DeviceCMYK` (or greyscale) through the output profile, with crop marks painted in registration black.
+- No link annotations inside the bleed box, keeping press files compliant (PDF bookmarks remain intact).
 
-PDF/X-1a:2003 is PDF 1.4 without object streams and has no transparency: a translucent colour is set as it would print over the paper, a picture's alpha is flattened over white, and the debug page negative is left out (with a `pageNegativeIgnored` warning). PDF/X-4 is PDF 1.6: transparency stays, each page gets a transparency group blending in CMYK, and RGB pictures kept by `convertImages: false` are tagged sRGB through `/DefaultRGB`.
+The two standards diverge on transparency and image pipelines. **PDF/X-1a:2003** writes PDF 1.4 without object streams and eliminates all transparency: translucent colours are pre-composited over paper white, image alpha channels flatten against white, and the debug page negative is omitted (with a `pageNegativeIgnored` warning). **PDF/X-4** writes PDF 1.6, keeping live transparency with a CMYK transparency blending group per page, and tagging unseparated RGB images (`convertImages: false`) as sRGB via `/DefaultRGB`.
 
-A PDF print master (`svg.pdfFileId`) is embedded as it is, so its colours, fonts and transparency are its own; the preflight reports what it brings in.
+Embedded PDF print masters (`svg.pdfFileId`) pass through verbatim — preserving their own colours, fonts, and transparency — and preflight inspects whatever they introduce.
 
 ### Black
 
 ```ts
 interface PrintBlackConfig {
-  kOnlyNeutrals?: boolean;      // Greys and black in black ink only.
-  overprint?: boolean;          // 100 % K overprints.
-  richBlack?: boolean;          // Large black areas in rich black.
+  kOnlyNeutrals?: boolean;      // Print greys and blacks using black ink only.
+  overprint?: boolean;          // Overprint 100 % K elements.
+  richBlack?: boolean;          // Use rich black for large solid black areas.
   richBlackColor?: CmykPercent; // { c, m, y, k } in percent.
-  richBlackMinSize?: Dimension; // The smaller side an area needs.
+  richBlackMinSize?: Dimension; // Minimum shorter side required for rich black.
 }
 ```
 
@@ -747,38 +763,40 @@ interface PrintBlackConfig {
       <td><code>kOnlyNeutrals</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A neutral colour (`#000000`, `#808080`…) prints with black ink alone, its K picked so the lightness matches, never as a four-colour grey that shifts with registration. Pictures keep the profile's own black generation.</td>
+      <td>Prints neutral tones (`#000000`, `#808080`, and other pure greys) on the black (K) plate alone, picking the matching lightness rather than building a four-colour grey that can shift hue with press misregistration. Photographs keep the ICC profile's own black generation.</td>
     </tr>
     <tr>
       <td><code>overprint</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whatever paints in 100 % K alone (black text, rules, strokes, small black shapes) overprints (`op`/`OP` with `OPM 1`), so a plate shifting on press never opens a white edge round it. Everything else knocks out; pictures and shadings never overprint.</td>
+      <td>Sets solid 100 % K elements (body text, rules, strokes, and small black shapes) to overprint (`op`/`OP` with `OPM 1`), preventing white halos from appearing if plates shift slightly on press. All other colours knock out; images and shadings never overprint.</td>
     </tr>
     <tr>
       <td><code>richBlack</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A black fill whose smaller side reaches `richBlackMinSize` (a background, a band, a box) prints in `richBlackColor` and knocks out, so it looks deep instead of dark grey. Text never turns rich.</td>
+      <td>Replaces large black fills whose shorter side meets or exceeds `richBlackMinSize` (backgrounds, bands, boxes) with `richBlackColor` (knocking out underneath) so wide areas print as a deep, velvet black rather than washed-out charcoal. Type is never converted to rich black.</td>
     </tr>
     <tr>
       <td><code>richBlackColor</code></td>
       <td><code>CmykPercent</code></td>
       <td><code>{`{ c: 60, m: 40, y: 40, k: 100 }`}</code></td>
-      <td>The rich-black recipe, in percent. Keep its total under the ink limit; the preflight checks it.</td>
+      <td>CMYK percentages used for rich black fills. Keep the sum below your profile's ink limit; preflight checks this automatically.</td>
     </tr>
     <tr>
       <td><code>richBlackMinSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>6mm</code></td>
-      <td>The smaller side a black area needs to print in rich black.</td>
+      <td>Minimum shorter side a black fill must span before switching to rich black.</td>
     </tr>
   </tbody>
 </table>
 
 ### Print preview
 
-A canvas page can be painted as it will print. `createPrintPreview(transform, print, { paper, dpi, grayscale })` builds the soft proof of a setup: every pixel is separated through the profile (K-only neutrals, as in the PDF) and shown back on screen, on the paper's own white when `paper` is true; black areas large enough for rich black show as rich black. With `grayscale`, the proof is a grayscale print — a PDF forced to grayscale prints each colour's luma in black ink alone, without rich black. Hand it to `renderPageToCanvas` as `printPreview`. For a working view, not a proof, `guides` adds the trim, bleed and safe-zone lines and `marksFor` outlines areas of a page (the preflight's `rect`s); the Sandbox leaves both out, so its preview shows only the print. `postext-folio` takes the same object as `printPreview`; with `paper: true`, give the book a neutral paper shade meanwhile (`folio.paper.shade`), or the paper is tinted twice.
+You can soft-proof any canvas page on screen to see how it will print. `createPrintPreview(transform, print, { paper, dpi, grayscale })` builds a proof object that separates every pixel through the output profile (preserving K-only neutrals just as the PDF does) and simulates the press result back in sRGB — showing the stock's true paper white when `paper` is `true`, and rendering qualifying large black fills in rich black. Passing `grayscale` simulates a greyscale proof (matching a PDF forced to greyscale, where every colour's luma prints in black ink alone without rich black).
+
+Pass the returned object to `renderPageToCanvas` via its `printPreview` option. For an engineering or inspection view, you can also supply `guides` (trim, bleed, and safe-zone lines) and `marksFor` (to highlight preflight `rect` regions); the Sandbox omits both so its soft proof stays visually pure. `postext-folio` accepts the same `printPreview` object — when enabling `paper: true` in Folio, set a neutral `folio.paper.shade` so the paper tint isn't applied twice.
 
 ```ts
 import { createPrintPreview, renderPageToCanvas } from 'postext';
@@ -791,19 +809,19 @@ renderPageToCanvas(page, doc, canvas, {
 
 ### Colour engine
 
-The colour management postext uses is exported for your own tools. It reads ICC v2 and v4 profiles (matrix/TRC and the `mft1`, `mft2`, `mAB`, `mBA` lookup tables) in plain TypeScript, with no WebAssembly.
+Postext's pure-TypeScript colour-management engine (no WebAssembly required) is exported for your own tools. It parses ICC v2 and v4 profiles — including matrix/TRC profiles and `mft1`, `mft2`, `mAB`, and `mBA` lookup tables:
 
-- `parseIccProfile(bytes)` reads a profile; `deviceChannels(profile)` gives its channel count.
-- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` returns `fromRgb(r, g, b)` (sRGB 0..1 → CMYK 0..1), `toLab(cmyk, paper?)` and `proof(cmyk, paper?)` (CMYK → screen sRGB).
-- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` and `totalAreaCoverage` are the single conversions; `buildRgbLut` / `sampleRgbLut` make and read dense lookups for pixel work.
-- `OUTPUT_PROFILES`, `outputProfileInfo(id)` and `loadOutputProfile(id, baseUrl?)` give the catalogue; `srgbProfileBytes()` writes the sRGB profile that PDF/X-4 tags RGB with; `authoredCmykColors(config)` lists the colours a config authored in CMYK.
+- `parseIccProfile(bytes)` parses an ICC profile; `deviceChannels(profile)` returns its channel count.
+- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` builds a transform exposing `fromRgb(r, g, b)` (sRGB `0..1` → CMYK `0..1`), `toLab(cmyk, paper?)`, and `proof(cmyk, paper?)` (CMYK → display sRGB).
+- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE`, and `totalAreaCoverage` handle single-colour math; `buildRgbLut` and `sampleRgbLut` construct and sample dense 3D lookup tables for fast pixel pipelines.
+- `OUTPUT_PROFILES`, `outputProfileInfo(id)`, and `loadOutputProfile(id, baseUrl?)` expose the built-in profile catalogue; `srgbProfileBytes()` generates the sRGB profile used by PDF/X-4; `authoredCmykColors(config)` collects every CMYK-authored colour in a configuration.
 
-The resolver and stripper match the other sections: `resolvePrintConfig`, `stripPrintDefaults` and `profileInkLimit(config)` (the limit of the profile a config names, before any `inkLimit` override), with `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` and `DEFAULT_RICH_BLACK`.
+The standard config helpers are also exported: `resolvePrintConfig`, `stripPrintDefaults`, and `profileInkLimit(config)` (the configured profile's ink limit prior to any `inkLimit` override), alongside `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG`, and `DEFAULT_RICH_BLACK`.
 
 
 ## Contrast check (config)
 
-The `contrast` property sets the check that says whether the text of a book can be read: every text colour against the ground it is set on. Layout ignores it, so changing it never moves a line. `contrastDocument` reads it when it checks a laid-out document, the Sandbox lists the findings in Checks and shows the ratio beside each colour field, and `postext check` prints them.
+`contrast` configures legibility checks across your entire book, measuring every text colour against the background it actually sits on. Layout ignores these settings, so adjusting them never shifts a single line. `contrastDocument` runs the check programmatically, the Sandbox surfaces results in **Checks** and displays live contrast ratios beside each colour picker, and `postext check` prints them in the terminal.
 
 ```ts
 interface ContrastConfig {
@@ -830,22 +848,24 @@ interface ContrastConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Run the check.</td></tr>
-    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>The WCAG 2 level the ratios are held to. See [Thresholds](#thresholds).</td></tr>
-    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>The rendition read: `'screen'`, `'print'`, `'both'`, or `'auto'`, which reads the screen always and print as well for a book set up for print (a PDF/X standard in `print.standard`, a CMYK PDF in `pdfGeneration`, or crop marks in `page.cutLines`).</td></tr>
-    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Report reversed text in the print check.</td></tr>
-    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>Reversed text under this size is reported.</td></tr>
-    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>The same for italics and light weights, whose strokes are thinner.</td></tr>
-    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>A weight at or under this one counts as light.</td></tr>
-    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>Colour pairs the check accepts, each with its <code>reason</code>: by the text colour (<code>fg</code>) and the ground (<code>bg</code>), by the <code>style</code> the text is set in, or both. See [Accepted pairs](#accepted-pairs).</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Enables contrast checking.</td></tr>
+    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>WCAG 2 conformance level required for contrast ratios. See [Thresholds](#thresholds).</td></tr>
+    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>Which output media to check: `'screen'`, `'print'`, `'both'`, or `'auto'`. `'auto'` always checks screen contrast and adds print contrast whenever the book is configured for press (a PDF/X `print.standard`, a CMYK PDF in `pdfGeneration`, or crop marks via `page.cutLines`).</td></tr>
+    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Flags small or fine light text knocked out of dark inked backgrounds during print checks.</td></tr>
+    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>Flags reversed text smaller than this size.</td></tr>
+    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>Minimum size for italic or light-weight reversed text, whose strokes fill in more readily on press.</td></tr>
+    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>Font weights at or below this value are treated as light.</td></tr>
+    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>Intentional exceptions with a documented <code>reason</code>, matched by text colour (<code>fg</code>), background colour (<code>bg</code>), <code>style</code> id, or any combination of the three. See [Accepted pairs](#accepted-pairs).</td></tr>
   </tbody>
 </table>
 
-A `level` or a `mode` written any other way reads as the default and is reported as an unknown setting value (see [Configuration warnings](#configuration-warnings)).
+Passing an unrecognised `level` or `mode` falls back to the default and raises an unknown setting value warning (see [Configuration warnings](#configuration-warnings)).
 
 ### Accepted pairs
 
-A port keeps the palette of its source, and some of its pairs fall under the threshold: a pale tint behind a box's text, a brand colour in a running head. `allow` accepts them without turning the check off (since postext 1.52). An entry names the text colour `fg` and the ground `bg` (hex, as the configuration writes them or as they are painted), or a `style`: the id of a box style (`calloutStyles`, or the `style` of a composed page's frame), a paragraph style, a heading style, a chip style or a figure label style. Every field an entry gives has to match, so `{ style: 'note', fg: '#7a8a99' }` accepts that grey only inside `note` boxes. An entry that gives none of the three matches nothing.
+When porting an existing publication or following brand guidelines, a few intentional combinations — a pale tint inside a callout, an ochre running head — may sit slightly below WCAG thresholds. Rather than silencing contrast checks globally, list deliberate exceptions in `allow` (since postext 1.52).
+
+Each entry matches by text hex (`fg`), background hex (`bg`) — either as authored in config or as painted — and/or `style` (the id of a callout box style, a composed-page frame `style`, a paragraph style, a heading style, a chip style, or a figure label style). Every field supplied on an entry must match, so `{ style: 'note', fg: '#7a8a99' }` permits that grey only inside `note` boxes; an entry that specifies none of `fg`, `bg`, or `style` matches nothing.
 
 ```ts
 contrast: {
@@ -856,11 +876,11 @@ contrast: {
 }
 ```
 
-An accepted pair is still reported: each finding it matches carries `accepted` (the entry's `reason`, with its `fg`, `bg` and `style`), and the accepted findings come after the others. The Sandbox lists them under Accepted contrast pairs in Checks, with the reason, and does not count them; `postext check` prints them as notes, which `--strict` does not fail on. The same colours set outside what the entry names stay a warning.
+Accepted pairs remain visible for auditability: matching findings carry an `accepted` field (holding the entry's `reason`, `fg`, `bg`, and `style`) and sort after unaccepted issues. The Sandbox groups them under *Accepted contrast pairs* in **Checks** without counting them as warnings, and `postext check` prints them as informational notes that do not fail `--strict`. Using the same colours outside the scoped style or pair still triggers a warning.
 
 ### Thresholds
 
-The ratio a text must reach follows its size and weight, as in WCAG 2.
+Minimum contrast ratios follow WCAG 2 based on rendered type size and weight:
 
 <table>
   <thead>
@@ -876,35 +896,37 @@ The ratio a text must reach follows its size and weight, as in WCAG 2.
   </tbody>
 </table>
 
-Large text is 18 pt and over, or 14 pt and over at a weight of 700 or more. The sizes are the printed ones, in points. A superscript or a subscript is judged at the size of the text it belongs to.
+Text qualifies as large at 18 pt and above, or 14 pt and above at weight 700 or heavier (measured in printed points). Superscripts and subscripts are evaluated at the size of their parent text.
 
 ### Screen and print
 
-Postext sets the same pages for a screen and for a press, and a colour does not read the same on both.
+Because Postext sets the same manuscript for both glowing displays and ink on paper, contrast behaves very differently across the two media:
 
-- **Screen** is the WCAG 2 contrast ratio of the sRGB colours, `(L1 + 0.05) / (L2 + 0.05)` over their relative luminances: what the canvas, the HTML viewer, an EPUB and an RGB PDF show.
-- **Print** is the same formula over the luminance each colour has on paper. The colour is separated through the job's output profile (one authored in CMYK keeps its values), the separation is read back through the profile, and its luminance is taken relative to the bare paper, which is the white of a printed page as the display's white is the white of a screen. Ink is never a perfect black: solid black on white comes to about 14:1 on coated paper (FOGRA39, FOGRA51), 8:1 on uncoated paper (FOGRA47, FOGRA52) and 5:1 on newsprint (IFRA26, SNAP), where a screen gives 21:1. A grey that passes on screen can fail on paper: `#767676` on white is 4.54:1 on screen and about 3.3:1 on coated paper.
+- **Screen** computes the standard WCAG 2 ratio `(L1 + 0.05) / (L2 + 0.05)` from sRGB relative luminance — matching Canvas, HTML, EPUB, and RGB PDFs.
+- **Print** applies the same ratio to paper luminance. Each colour separates through the job's ICC output profile (preserving CMYK-authored values verbatim), converts back through the profile, and measures luminance relative to bare paper white — the print equivalent of screen white. Because ink on paper never reaches pure display black, solid black on white achieves roughly 14:1 on coated stock (FOGRA39, FOGRA51), 8:1 on uncoated stock (FOGRA47, FOGRA52), and 5:1 on newsprint (IFRA26, SNAP), compared to 21:1 on screen. A grey that barely passes on screen can easily fail on paper: `#767676` on white scores 4.54:1 on screen, but drops to roughly 3.3:1 on coated stock.
 
-The print ratio needs the transform of the output profile (`options.transform`, built with `outputTransform`). Without it only the reversed text is checked for print.
+Print contrast requires the output profile's colour transform (`options.transform`, created with `outputTransform`). Without a transform, print mode checks reversed text only.
 
 ### Reversed text
 
-Light text knocked out of an inked ground fills in on press when it is small or its strokes are thin: the ink of the ground spreads into the letters, and a ground built of several inks also depends on the plates staying in register. The ratio does not show it, since white on dark blue is over 10:1. The print check reports such text on its own (`reversedText`) when it is under `minSize`, or under `minFineSize` while italic or at a weight of `lightWeight` or less. Each finding says how many of the four inks the ground is built of.
+Light type knocked out of a dark inked background can plug up on press when the letters are too small or their hairlines too fine: ink spreads slightly into the negative space, and multi-ink backgrounds also risk colour fringing if plates shift out of register. A pure contrast ratio won't catch this — white on deep navy easily clears 10:1.
+
+The print check therefore flags reversed text separately (`reversedText`) whenever its size falls below `minSize`, or below `minFineSize` if italic or at weight `lightWeight` or lighter. Each finding also reports how many of the four CMYK inks make up the background.
 
 ### What is read
 
-The check reads the lines of every block with their inline colours (bold, italic, references, chips), list markers, drop caps, captions, notes and table cells, and the text of design slots: running heads, openers, heading designs, box titles. The ground is the topmost fill under the text: a design box, a callout, a caption bar, a table cell, a chip, or else the page colour (`page.backgroundColor`, or the paper a part's palette gives its pages). A translucent colour is blended with what is under it. Text over a picture is skipped, since its ground is not one colour, and so are comic lettering, ruby readings and formulas. The words of a figure's labels are read on their plate, or inside their halo when they have one; labels bare on the picture are skipped like any text over a picture.
+The checker inspects every text run across the layout — including inline styles (bold, italic, references, chips), list markers, drop caps, captions, notes, table cells, and design slots (running heads, openers, heading designs, box titles). Background colour is resolved from the topmost fill behind each run: a design box, callout, caption bar, table cell, chip, or the page ground (`page.backgroundColor` or a part palette's paper colour). Translucent fills composite over whatever sits underneath. Text placed directly over photographs, comic lettering, ruby annotations, and mathematical formulas are skipped; figure labels are checked against their plate or halo when present, and skipped when set bare over an image.
 
-On a composed page the check follows the order the page is painted in: the frames by layer, with the template's `decoration` at layer 0. Frame text stands on its frame's own box when the frame's style paints one, else on the decoration box under it (text over a picture in the decoration is skipped, as over any picture), else on the page colour, so white lettering on a coloured tab of the decoration is measured against that tab. A turned or scaled frame is put on the sheet before its ground is read, and the decoration's own text is checked the same way. Since postext 1.37.
+On composed pages (since postext 1.37), the checker walks layers in paint order — starting with template `decoration` at layer 0. Frame text measures against its own frame background if painted, then any underlying decoration box (skipping decoration images), and finally the page colour — so white lettering over a coloured decoration tab is measured accurately against that tab. Rotated and scaled frames are projected onto the sheet before sampling their ground, and decoration text itself is checked the same way.
 
 ### Running the check
 
-`contrastDocument(doc, options)` returns the findings of a laid-out document, lowest ratio first. Each one has the book-absolute `pageIndex`, the `rect` on the sheet (page px) and the source range of its first occurrence, the two colours as painted (`color`, `background`), the smallest `sizePt` it is set at with its `weight` and `italic`, a `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'` or `'label'`, the words of a figure's labels), the first run's `text` and the `count` of runs set that way. A pair is reported once per threshold, however many lines use it.
+`contrastDocument(doc, options)` returns all findings for a laid-out document, sorted lowest ratio first. Every finding includes the book-absolute `pageIndex`, its sheet `rect` (in page pixels), source range of the first occurrence, painted `color` and `background`, smallest `sizePt` along with `weight` and `italic`, a semantic `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'`, or `'label'` for figure labels), the sample `text`, and total `count` of matching runs. Each colour pair reports at most once per threshold regardless of how many lines repeat it.
 
-- `lowContrast` adds `level`, `large`, `required`, the ratio in each rendition checked (`screen`, `print`) and `failing`, the renditions under `required`.
-- `reversedText` adds `reasons` (`'small'`, `'italic'`, `'light'`), `minimumPt` and `inks`.
+- `lowContrast` adds `level`, `large`, `required`, measured ratios per active medium (`screen`, `print`), and `failing` (the media below `required`).
+- `reversedText` adds `reasons` (`'small'`, `'italic'`, `'light'`), `minimumPt`, and `inks`.
 
-The options are `contrast` (the resolved settings, when they are not the document's), `media` (the renditions, whatever `mode` says) and `transform`.
+Pass optional `contrast` (resolved settings overriding the document's), `media` (explicit media overriding `mode`), and `transform`:
 
 ```ts
 import { contrastDocument, outputTransform, parseIccProfile } from 'postext';
@@ -917,22 +939,24 @@ for (const issue of contrastDocument(doc, { transform })) {
 }
 ```
 
-`contrastPairs(doc, options)` returns every text and ground pair the document sets, passing or not, with its `screen` ratio, its `print` ratio when the transform is given, the ratio `required` and the colours as the configuration writes them (`textColor`, `groundColor`): what a design tool shows beside a colour field. It runs whatever `enabled` says.
+`contrastPairs(doc, options)` returns *every* text/ground pair used in the document — passing or failing — with its `screen` ratio, `print` ratio (when `transform` is provided), `required` threshold, and original authored values (`textColor`, `groundColor`). It runs regardless of `enabled`, powering inline ratio badges in design UIs.
 
-The measures are exported for your own tools:
+Low-level utilities are exported for custom tooling:
 
-- `contrastRatio(a, b)` and `relativeLuminance(color)` give the WCAG 2 ratio and luminance of sRGB colours.
-- `isLargeText(sizePt, weight)` and `contrastThreshold(level, large)` give the threshold of a size and weight.
-- `blendColors(top, under)` gives a translucent colour over another, as `#rrggbb`.
-- `printContrastRatio(a, b, context)`, `printLuminance(color, context)` and `printSeparation(color, context)` give the same on paper. The context holds the `transform` and, as `authored`, the result of `authoredCmykColors(config)`.
-- `contrastMedia(doc.config, contrast)` gives the renditions `mode` resolves to for a document.
+- `contrastRatio(a, b)` and `relativeLuminance(color)` compute WCAG 2 sRGB contrast and luminance.
+- `isLargeText(sizePt, weight)` and `contrastThreshold(level, large)` evaluate size thresholds.
+- `blendColors(top, under)` alpha-composites a translucent colour onto a background as `#rrggbb`.
+- `printContrastRatio(a, b, context)`, `printLuminance(color, context)`, and `printSeparation(color, context)` evaluate print contrast on paper, where `context` carries `transform` and `authored` (from `authoredCmykColors(config)`).
+- `contrastMedia(doc.config, contrast)` resolves which media `mode` activates for a given document.
 
-The resolver and stripper match the other sections: `resolveContrastConfig` and `stripContrastDefaults`, with `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS` and `CONTRAST_MODES`.
+The standard config helpers are also exported: `resolveContrastConfig` and `stripContrastDefaults`, along with `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS`, and `CONTRAST_MODES`.
 
 
 ## Content check (config)
 
-The `checks` property holds the checks that read the configuration itself. It has one today, `contentInConfig`, which warns when a design keeps the book's text. A running head, a heading design, a part page and a contents part row are form: they hold placeholders (`{chapterTitle}`, `{titleText}`, `{number}`) and at most a word or two of their own, such as *Chapter* before `{chapterNumber}`. Text that is part of the book belongs in the Markdown, where the contents, the search, translations, the tagged PDF and the EPUB see it. Layout ignores the check, so changing it never moves a line.
+`checks` configures static audits that inspect the configuration itself. Today it hosts `contentInConfig`, which catches manuscript prose accidentally embedded inside design templates.
+
+Running heads, heading designs, part openers, and contents part rows are structural chrome: they should hold placeholders (`{chapterTitle}`, `{titleText}`, `{number}`) plus at most a short label such as *Chapter* before `{chapterNumber}`. Real book content belongs in Markdown so tables of contents, search, translations, tagged PDFs, and EPUBs can all read it. Layout ignores this check, so editing it never changes pagination.
 
 ```ts
 interface ChecksConfig {
@@ -955,26 +979,26 @@ interface ChecksConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Run the check.</td></tr>
-    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Phrases a design may repeat at any length: the book's title, the publisher's name. They are compared without case, spacing or the punctuation around words, and a phrase found inside a longer text is taken out before the rest is counted.</td></tr>
-    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>Most words a design text may hold beyond its placeholders.</td></tr>
-    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>Most letters and digits a design text may hold beyond its placeholders. A Chinese, Japanese, Korean or Thai character counts as three, so about eight of them pass.</td></tr>
+    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Enables the check.</td></tr>
+    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Fixed phrases permitted inside design slots at any length — such as the book title or publisher imprint. Matched ignoring case, spacing, and surrounding punctuation; any allowed phrase embedded inside a longer string is stripped before the remainder is counted.</td></tr>
+    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>Maximum literal words allowed in a design text element beyond its placeholders.</td></tr>
+    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>Maximum literal letters and digits allowed beyond placeholders. Each Chinese, Japanese, Korean, or Thai character counts as three, allowing roughly eight characters before triggering.</td></tr>
   </tbody>
 </table>
 
 ### How a design text is read
 
-- Its literal text is its `content` with every placeholder taken out (`{name}`, `{attr.key}`, `{firstMark.key}`), the `{{` and `}}` escapes read as braces and `\n` as a line break.
-- A text with no letter or digit (a row of leader dots, an ornament, a `·`) is never content.
-- A word is what stands between spaces and holds a letter or a digit: a lone `·` or `|` is no word, and an address such as `postext.dev` is one.
-- The phrases of `allow` are taken out first, and so are the `title`, `subtitle`, `author` and `publisher` of the document's metadata (its front matter), which a running head often repeats.
-- What is left is content when it has more than `maxWords` words or more than `maxChars` letters and digits.
+- Postext extracts the literal text of `content` by stripping every placeholder (`{name}`, `{attr.key}`, `{firstMark.key}`), unescaping `{{` / `}}` into braces, and treating `\n` as a line break.
+- Strings with no letters or digits (leader dots, ornaments, `·`) are never flagged.
+- A word is any whitespace-delimited token containing at least one letter or digit: standalone `·` or `|` separators don't count, while an address like `postext.dev` counts as one word.
+- Phrases in `allow` — along with the document's front-matter `title`, `subtitle`, `author`, and `publisher` (commonly echoed in running heads) — are removed first.
+- Anything left over that exceeds `maxWords` or `maxChars` is flagged as content.
 
-Every design slot is read: `header`, `footer`, each heading level's `advancedDesign.slot`, each heading style's `advancedDesign.slot`, `header` and `footer`, `parts.design`, `parts.versoDesign`, `toc.parts.design`, and the same under `htmlViewer.overrides`. `configDesignSlots(config)` lists them with their paths, and `designTextLiteral(content)` returns the literal text of a template.
+The audit walks every design slot: `header`, `footer`, every heading level's `advancedDesign.slot`, every heading style's `advancedDesign.slot`, `header`, and `footer`, `parts.design`, `parts.versoDesign`, `toc.parts.design`, and all equivalents inside `htmlViewer.overrides`. Helpers `configDesignSlots(config)` (returning all slots with their paths) and `designTextLiteral(content)` (returning the extracted literal text) are exported for tooling.
 
 ### The warning
 
-`collectConfigWarnings` (and `VDTDocument.configWarnings`) gives one `contentInConfig` warning per setting that holds content: a heading style (its `id` in `ownerId`), a heading level, the header, a part design. `path` names the setting, `count` the design texts at fault, `chars` their letters and digits, `elements` the path of each (the first 20) and `value` the start of the first text (40 characters at most). Pass the document's metadata as the second argument to allow its title and author; a build does it on its own.
+`collectConfigWarnings` (and `VDTDocument.configWarnings`) emits one `contentInConfig` warning per offending container — such as a heading style (`ownerId` set to its `id`), a heading level, `header`, or a part design. Each entry reports `path`, `count` (number of offending text elements), `chars` (total literal alphanumeric characters), `elements` (paths of up to the first 20 elements), and `value` (preview of the first text, truncated to 40 characters). Pass document metadata as the second argument so title and author are exempted automatically; `buildDocument` does this for you.
 
 ```js
 import { collectConfigWarnings } from 'postext';
@@ -985,14 +1009,14 @@ collectConfigWarnings(config, { metadata: { title: 'A Year of Weather' } });
 //    count: 30, chars: 1017, elements: ['headingStyles[3].header.elements[2]', …] }]
 ```
 
-**Fix:** move the text into the Markdown, as a heading, a callout or a paragraph of the chapter it belongs to, and keep only placeholders in the design. A value that changes per chapter can travel on the heading line and be read with `{attr.key}`: `# Maps {kicker="Lesson 4"}` and `{attr.kicker}` in the design. A phrase that is form, such as the publisher's name in a running head, goes in `allow`.
+**Fix:** move the prose into Markdown — as a heading, callout, or paragraph in the chapter where it belongs — and keep only placeholders in your design. Per-chapter labels can ride on the heading itself and render through `{attr.key}` (for example, `# Maps {kicker="Lesson 4"}` paired with `{attr.kicker}` in the design). Legitimate recurring chrome, such as a publisher imprint in a running head, belongs in `allow`.
 
-The Sandbox lists the warning in **Checks** and sets the check under **Design → Advanced → Content in the configuration**; `postext check` prints it.
+The Sandbox surfaces these warnings in **Checks**, lets you configure thresholds under **Design → Advanced → Content in the configuration**, and `postext check` reports them on the command line.
 
 
 ## Folio viewer (config)
 
-The `folio` property sets how the Folio viewer (`postext-folio`) presents the printed book in 3D: the angle of the view, the paper, the binding, the surface the book lies on and the light. Layout ignores it, and so do the canvas, HTML and PDF output. `buildDocument` carries the resolved settings in the VDT as `doc.config.folio` when the config sets any, so a document without them keeps its layout hash.
+`folio` configures how the 3D Folio viewer (`postext-folio`) stages your book: camera angle, paper stock, binding construction, desk surface, and lighting. Layout, Canvas, HTML, and PDF ignore it completely. `buildDocument` copies resolved Folio settings onto `doc.config.folio` only when your config specifies them, so documents without Folio settings preserve their layout hash unchanged.
 
 ```ts
 interface FolioConfig {
@@ -1042,126 +1066,126 @@ interface FolioConfig {
       <td><code>tilt</code></td>
       <td><code>number</code></td>
       <td><code>22</code></td>
-      <td>Angle of the view away from straight above, in degrees, clamped to 0–70. At 0 the open book is seen flat from overhead; a larger angle brings the foot of the pages closer and shows the depth of the book block.</td>
+      <td>Camera angle tilted back from directly overhead, in degrees (clamped to 0–70). At 0 the spread lies flat beneath the camera; higher values bring the foot closer and reveal the thickness of the book block.</td>
     </tr>
     <tr>
       <td><code>yaw</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>How far the view is turned round the book, in degrees, brought into −180–180. At 0 the book is seen from the foot of its pages; a positive angle brings the eye round to its right, a negative one to its left. With <code>tilt</code> it is the view the viewer opens on and the one <code>resetView()</code> eases back to.</td>
+      <td>Horizontal rotation around the book, in degrees (normalised to −180–180). At 0 the camera faces the foot of the pages; positive angles orbit right, negative angles orbit left. Together with <code>tilt</code>, this defines the initial view and the target <code>resetView()</code> animates back to.</td>
     </tr>
     <tr>
       <td><code>paper.type</code></td>
       <td><code>FolioPaperType</code></td>
       <td><code>'uncoated'</code>; <code>'newsprint'</code> on a newspaper trim</td>
-      <td>The paper stock. It supplies the defaults of the five fields below (see the table of stocks). <code>cardStock</code> is cover card; <code>board</code> is rigid board, as in a board book, and its leaves turn without bending.</td>
+      <td>Base paper stock, supplying defaults for the five paper properties below (see stock table). <code>cardStock</code> models heavy cover card; <code>board</code> models rigid board-book leaves that turn flat without flexing.</td>
     </tr>
     <tr>
       <td><code>paper.grammage</code></td>
       <td><code>number</code></td>
       <td>the stock's</td>
-      <td>Weight in grams per square meter, 20–2500. Heavier paper is thicker, stiffer and more opaque: a leaf bends in a wider curve and shows less of the reverse.</td>
+      <td>Paper weight in g/m² (20–2500). Heavier stocks are thicker, stiffer, and more opaque, flexing in a wider arc with less show-through from the reverse.</td>
     </tr>
     <tr>
       <td><code>paper.bulk</code></td>
       <td><code>number</code></td>
       <td>the stock's</td>
-      <td>Thickness per unit of weight, in cm³/g, 0.5–3. The caliper of a sheet in micrometers is grammage × bulk, and the thickness of the book block follows from it and the page count.</td>
+      <td>Thickness per unit weight in cm³/g (0.5–3). Sheet caliper in micrometres equals <code>grammage × bulk</code>, determining the overall thickness of the book block from its page count.</td>
     </tr>
     <tr>
       <td><code>paper.finish</code></td>
       <td><code>FolioPaperFinish</code></td>
       <td><code>'auto'</code></td>
-      <td>Uncoated (fibre, no sheen), or coated and calendered to matte, silk (a soft sheen) or gloss. A gloss page mirrors the leaf turning over it in Folio. <code>'auto'</code> takes the stock's.</td>
+      <td>Surface coating: uncoated (fibrous, zero sheen) or coated and calendered to matte, silk (soft sheen), or gloss. Gloss leaves reflect the turning page in Folio. <code>'auto'</code> uses the stock's default.</td>
     </tr>
     <tr>
       <td><code>paper.texture</code></td>
       <td><code>FolioPaperTexture</code></td>
       <td><code>'auto'</code></td>
-      <td>The relief of the surface: <code>smooth</code> (calendered), <code>vellum</code> (a fine tooth), <code>wove</code> (the even texture of most book papers, formed on a woven wire), <code>laid</code> (close laid lines crossed by wider chain lines, left by a dandy roll), <code>linen</code> (an embossed cross-weave), <code>felt</code> (irregular felt marks). <code>'auto'</code> takes the stock's.</td>
+      <td>Surface grain: <code>smooth</code> (calendered), <code>vellum</code> (fine tooth), <code>wove</code> (even book-paper surface from a woven wire), <code>laid</code> (fine laid lines crossed by wider chain lines from a dandy roll), <code>linen</code> (embossed cross-weave), or <code>felt</code> (irregular felt impression). <code>'auto'</code> uses the stock's default.</td>
     </tr>
     <tr>
       <td><code>paper.textureStrength</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>How strongly the texture shows in the light, 0–2.</td>
+      <td>How prominently the paper grain catches the light (0–2).</td>
     </tr>
     <tr>
       <td><code>paper.shade</code></td>
       <td><code>ColorValue</code></td>
       <td>the stock's</td>
-      <td>The colour of the paper before printing (white, natural, cream). The pages are printed on it.</td>
+      <td>Unprinted paper tint (bright white, natural, cream) onto which pages are printed.</td>
     </tr>
     <tr>
       <td><code>paper.showThrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>The reverse of a page shows faintly through thin paper. After bible paper, newsprint shows it most: its ink soaks into the sheet.</td>
+      <td>Allows the reverse side of thin leaves to bleed faintly through the sheet. Strongest on bible paper and newsprint, where ink absorbs into the fibres.</td>
     </tr>
     <tr>
       <td><code>binding.type</code></td>
       <td><code>FolioBindingType</code></td>
       <td><code>'hardcover'</code>; <code>'folded'</code> on a newspaper trim</td>
-      <td><code>hardcover</code>: case bound, boards slightly larger than the pages. <code>paperback</code>: perfect bound (milled and glued), opens less flat. <code>sewn</code>: a softcover with sewn sections. <code>layflat</code>: opens flat, with no dip at the gutter. <code>saddleStitch</code>: folded sheets stapled through the fold, as a magazine or a booklet; no flat spine. <code>folded</code> (since postext 1.18): a newspaper, sheets folded once and laid one inside the other with nothing holding them; no staples, no spine and no cover board, and the first page is the front. A <a href="/en/docs/document-format-directives#paper"><code>:::paper</code></a> run with a <code>shade</code> prints a section, such as the business pages, on salmon newsprint.</td>
+      <td><code>hardcover</code>: case-bound with rigid boards overhanging the trim. <code>paperback</code>: perfect-bound (milled and glued) with stiffer gutter opening. <code>sewn</code>: sewn softcover signatures. <code>layflat</code>: opens completely flat with no gutter dip. <code>saddleStitch</code>: folded sheets stapled at the spine, like a magazine or booklet, with no flat spine. <code>folded</code> (since postext 1.18): newspaper-style nested single-folded sheets with no staples, spine, or boards, opening directly on page 1. Pair with a <a href="/en/docs/document-format-directives#paper"><code>:::paper</code></a> run carrying a <code>shade</code> to set a section — such as financial pages — on salmon newsprint.</td>
     </tr>
     <tr>
       <td><code>binding.cover</code></td>
       <td><code>FolioCoverSource</code></td>
       <td><code>'case'</code></td>
-      <td>The covers. <code>'case'</code> draws a case round the pages. <code>'pages'</code> takes the book's first page as the front board and its last page, when it is a verso, as the back board: the book lies closed until the cover is turned, the boards turn stiff (on a saddle stitch the cover is a sheet a little heavier than the pages and turns as they do), and no case is drawn.</td>
+      <td>Cover construction. <code>'case'</code> wraps a separate case around the text block. <code>'pages'</code> uses page 1 as the front cover and the final page (if a verso) as the back cover: the book starts closed until the cover is turned, boards flex stiffly (on saddle-stitch, as a slightly heavier self-cover sheet), and no separate case is drawn.</td>
     </tr>
     <tr>
       <td><code>binding.coverMaterial</code></td>
       <td><code>FolioCoverMaterial</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> is cloth on a hardcover and card (<code>'paper'</code>) on the other bindings.</td>
+      <td>Cover surface texture. <code>'auto'</code> selects cloth for hardcovers and card (<code>'paper'</code>) for all other bindings.</td>
     </tr>
     <tr>
       <td><code>binding.coverColor</code></td>
       <td><code>ColorValue</code></td>
       <td>dark blue (<code>#2c3e57</code>)</td>
-      <td>The colour of the cover material.</td>
+      <td>Colour of the cover material.</td>
     </tr>
     <tr>
       <td><code>binding.spineImage</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>The id of a bitmap or SVG resource printed on the spine: the spine as seen with the book standing, head up and the front cover to the right. It is fitted to cover the spine, centred. Ignored on a saddle stitch and on a folded binding.</td>
+      <td>Resource id of a bitmap or SVG printed onto the spine (oriented upright with the front cover to the right, scaled to cover and centred). Ignored on saddle-stitch and folded bindings.</td>
     </tr>
     <tr>
       <td><code>surface.type</code></td>
       <td><code>FolioSurfaceType</code></td>
       <td><code>'oak'</code></td>
-      <td>What the book lies on. <code>'none'</code> leaves the host's background.</td>
+      <td>Tabletop beneath the book. <code>'none'</code> leaves the host container's background visible.</td>
     </tr>
     <tr>
       <td><code>surface.color</code></td>
       <td><code>ColorValue</code></td>
       <td>none</td>
-      <td>Tints the surface; on <code>'plain'</code> it is the surface's colour.</td>
+      <td>Tints the chosen surface — or sets its solid colour when <code>surface.type</code> is <code>'plain'</code>.</td>
     </tr>
     <tr>
       <td><code>lighting.environment</code></td>
       <td><code>FolioEnvironment</code></td>
       <td><code>'studio'</code></td>
-      <td>The surroundings reflected by coated and gloss paper, paired with the key light that casts the shadows.</td>
+      <td>Environment map reflected on coated and gloss paper, paired with a matching key light for shadows.</td>
     </tr>
     <tr>
       <td><code>lighting.intensity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Exposure, 0.25–2.</td>
+      <td>Overall exposure multiplier (0.25–2).</td>
     </tr>
     <tr>
       <td><code>lighting.shadows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Shadows cast by the key light.</td>
+      <td>Enables shadows cast by the key light.</td>
     </tr>
   </tbody>
 </table>
 
-The stocks and the values they supply (`FOLIO_PAPER_STOCKS`), typical of mill data sheets:
+The built-in paper stocks (`FOLIO_PAPER_STOCKS`) mirror typical mill data sheets:
 
 <table>
   <thead>
@@ -1188,7 +1212,7 @@ The stocks and the values they supply (`FOLIO_PAPER_STOCKS`), typical of mill da
   </tbody>
 </table>
 
-A novel on cream book paper, bound as a paperback, on a walnut desk under a reading lamp:
+For example, a paperback novel on cream book wove, resting on a walnut desk beneath a warm reading lamp:
 
 ```ts
 folio: {
@@ -1199,7 +1223,7 @@ folio: {
 }
 ```
 
-A page on a newspaper trim (`page.sizePreset` `'broadsheet'`, `'berliner'`, `'tabloid'` or `'compact'`) is shown as a newspaper when the config names no stock and no binding: `newsprint` paper and a `folded` binding (since postext 1.18). A stock or a binding the config names is kept, so `paper: { type: 'uncoated' }` prints a tabloid on offset paper. Paper fields set without a stock (a `grammage`, a `shade`) apply to the newsprint. The resolver and the stripper take the trim as a second argument, and `folioForTrim(folio, sizePreset)` writes the two defaults into the config:
+Newspaper trim presets (`page.sizePreset` set to `'broadsheet'`, `'berliner'`, `'tabloid'`, or `'compact'`) automatically default to `newsprint` paper and a `folded` binding whenever your config leaves them unspecified (since postext 1.18). Any explicit stock or binding still wins — setting `paper: { type: 'uncoated' }` renders a tabloid on offset stock, while setting paper attributes like `grammage` or `shade` without a stock customises the default newsprint. Both `resolveFolioConfig` and `stripFolioDefaults` accept the trim preset as a second argument, and `folioForTrim(folio, sizePreset)` materialises those two trim-aware defaults into a config:
 
 ```ts
 resolveFolioConfig({ tilt: 30 }, 'tabloid');
@@ -1209,7 +1233,7 @@ stripFolioDefaults({ paper: { type: 'newsprint' }, binding: { type: 'folded' } }
 // => undefined
 ```
 
-The colours follow palette links like any other colour of the config (`paletteId`). Resolver and stripper match the other sections; the stripper drops paper values equal to the chosen stock's:
+All Folio colours support `paletteId` links just like the rest of the configuration. `stripFolioDefaults` automatically drops paper properties that match the chosen stock's defaults:
 
 ```ts
 import { FOLIO_PAPER_STOCKS, DEFAULT_FOLIO_CONFIG, resolveFolioConfig, stripFolioDefaults } from 'postext';
@@ -1221,12 +1245,12 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-In the sandbox these settings are the **Folio** group of the Design panel (**Design → Folio → Folio viewer (3D)**), and the Folio tab shows them as you change them, without laying the book out again. See [A 3D book](/en/docs/configuration-html-folio-epub#a-3d-book-postext-folio) for the viewer itself, and [Document format › `:::paper`](/en/docs/document-format-directives#paper) for a run of pages on another stock.
+In the Sandbox, adjust these live under **Design → Folio → Folio viewer (3D)** — the Folio tab updates immediately without re-laying out the book. See [A 3D book](/en/docs/configuration-html-folio-epub#a-3d-book-postext-folio) for the viewer API and [Document format › `:::paper`](/en/docs/document-format-directives#paper) to switch paper stocks mid-book.
 
 
 ## Debug
 
-The `debug` property groups two kinds of authoring aids: visual overlays that keep the source text and the rendered layout in sync, and a set of warnings that surface typographic or structural problems in the Sandbox's Checks panel. Neither affects exported output.
+`debug` groups two kinds of authoring tools: live visual overlays that keep your source manuscript linked to the rendered pages, and warning toggles that control which typographic and structural checks appear in the Sandbox's **Checks** panel. Neither ever alters exported output.
 
 <table>
   <thead>
@@ -1240,27 +1264,27 @@ The `debug` property groups two kinds of authoring aids: visual overlays that ke
     <tr>
       <td><code>cursorSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>Caret mirrored into the rendered layout — see <a href="#visual-overlays">Visual overlays</a>.</td>
+      <td>Mirrors the editor caret onto the rendered page — see <a href="#visual-overlays">Visual overlays</a>.</td>
     </tr>
     <tr>
       <td><code>selectionSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>Source selection highlighted on the page — see <a href="#visual-overlays">Visual overlays</a>.</td>
+      <td>Highlights the current source selection on the rendered page — see <a href="#visual-overlays">Visual overlays</a>.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight</code></td>
       <td><code>LooseLineHighlightConfig</code></td>
-      <td>Overlay on loose justified lines — see <a href="#visual-overlays">Visual overlays</a>.</td>
+      <td>Shades justified lines with stretched word spacing — see <a href="#visual-overlays">Visual overlays</a>.</td>
     </tr>
     <tr>
       <td><code>pageNegative</code></td>
       <td><code>{'{ enabled: boolean }'}</code></td>
-      <td>High-contrast negative of the page — see <a href="#visual-overlays">Visual overlays</a>.</td>
+      <td>High-contrast page negative for checking spread balance — see <a href="#visual-overlays">Visual overlays</a>.</td>
     </tr>
     <tr>
       <td><code>warnings</code></td>
       <td><code>WarningsToggleConfig</code></td>
-      <td>One boolean per kind of authoring warning shown in the editor — see <a href="#warnings">Warnings</a>.</td>
+      <td>Per-category toggles for editor authoring warnings — see <a href="#warnings">Warnings</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -1281,66 +1305,66 @@ The `debug` property groups two kinds of authoring aids: visual overlays that ke
       <td><code>cursorSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Shows a caret in the rendered layout mirroring the source cursor position.</td>
+      <td>Draws a live caret in the preview mirroring your cursor position in the Markdown editor.</td>
     </tr>
     <tr>
       <td><code>cursorSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#2563eb</code></td>
-      <td>Colour of that caret.</td>
+      <td>Colour of the mirrored caret.</td>
     </tr>
     <tr>
       <td><code>selectionSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Highlights the rendered range matching the source selection.</td>
+      <td>Highlights the rendered text corresponding to your current selection in the editor.</td>
     </tr>
     <tr>
       <td><code>selectionSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fde04780</code></td>
-      <td>Colour of the highlight — a translucent yellow by default.</td>
+      <td>Colour of the selection highlight (translucent yellow by default).</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Paints an overlay on justified lines whose word spacing exceeds <code>threshold</code> times the normal space width.</td>
+      <td>Shades justified lines whose inter-word spacing exceeds <code>threshold</code> times the normal space width.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ff000040</code></td>
-      <td>Colour of that overlay.</td>
+      <td>Colour of the loose-line overlay.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.threshold</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Multiplier of the normal space width above which a justified line counts as loose. The <code>looseLines</code> warning uses the same threshold. A justified line whose spaces would stretch past 3× is set ragged, so at the default the overlay and the warning find almost nothing in running text; lower it (1.5 or 2) to see lines that are loose but still justified.</td>
+      <td>Space-width multiplier above which a justified line is flagged as loose (shared by the <code>looseLines</code> warning). Because lines needing more than 3× spacing automatically fall back to ragged setting, the default catches almost nothing in body prose — lower it to 1.5 or 2 to spot loose lines that still stay justified.</td>
     </tr>
     <tr>
       <td><code>pageNegative.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renders a high-contrast negative overlay over the page — useful for visually auditing the overall shape of a spread (text density, column balance, whitespace) at a glance, without being distracted by glyph detail.</td>
+      <td>Overlays a high-contrast negative of the page so you can judge overall spread colour, column density, and whitespace balance at a glance without reading individual letters.</td>
     </tr>
     <tr>
       <td><code>fitMarks</code></td>
       <td><code>'all' | 'problems' | 'none'</code></td>
       <td><code>'problems'</code></td>
-      <td>Which fit marks the Sandbox canvas draws over composed pages for a reader who has not chosen in the canvas toolbar: every one, only frames that do not fit and unknown looks, or none. The reader's choice wins. Since postext 1.52.</td>
+      <td>Default fit-mark visibility on composed pages in the Sandbox canvas before a user picks a toolbar option: show all frames, only overflowing frames and unknown styles, or none. A manual toolbar choice always overrides this. Since postext 1.52.</td>
     </tr>
     <tr>
       <td><code>fitMarksMinScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>A frame set at this scale or larger gets no scale badge (<code>0.95</code> marks only frames under 95 %). Text and pictures are judged apart.</td>
+      <td>Suppresses scale badges for frames scaled at or above this factor (for example, <code>0.95</code> badges only frames shrunk below 95 %). Text and image scales are evaluated independently.</td>
     </tr>
   </tbody>
 </table>
 
-Each `SyncIndicatorConfig` is `{ enabled: boolean; color?: ColorValue }`. `LooseLineHighlightConfig` is `{ enabled: boolean; color?: ColorValue; threshold?: number }`. `pageNegative` is a minimal `{ enabled: boolean }` toggle.
+`SyncIndicatorConfig` is `{ enabled: boolean; color?: ColorValue }`, `LooseLineHighlightConfig` is `{ enabled: boolean; color?: ColorValue; threshold?: number }`, and `pageNegative` is `{ enabled: boolean }`.
 
 ```ts
 debug: {
@@ -1351,11 +1375,11 @@ debug: {
 }
 ```
 
-These overlays are drawn by the Sandbox over its Canvas preview. They are not part of the page: `renderPage`, the HTML output and the PDF never paint them.
+These overlays belong exclusively to the Sandbox Canvas preview — `renderPage`, HTML output, and PDF export never paint them.
 
 ### Loose lines in your own canvas
 
-The engine exports the loose-line highlight as two helpers, for a page you paint yourself:
+If you build a custom previewer, Postext exports the same loose-line detector and painter as two standalone helpers:
 
 ```ts
 import { buildDocument, renderPageToCanvas, drawLooseLines, findLooseLines } from 'postext';
@@ -1365,21 +1389,21 @@ const canvas = document.querySelector('canvas')!;
 renderPageToCanvas(doc.pages[0], doc, canvas, { scale: 0.5 });
 drawLooseLines(canvas.getContext('2d')!, doc.pages[0], doc, { threshold: 2.5 });
 
-// The same lines as data: a report, an SVG overlay, a count per page.
+// Inspect the same lines programmatically (reports, SVG overlays, per-page counts).
 for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
   console.log(`page ${block.pageIndex + 1}: ${ratio.toFixed(2)}× — ${line.text}`);
 }
 ```
 
-- **`findLooseLines(doc, { threshold?, pageIndex? })`** returns every justified line whose word spacing exceeds `threshold`, in reading order: `{ block, line, ratio, x, y, width, height }`. `ratio` is `lineWordSpacing(line)`: the spacing as `minWordSpacing` and `maxWordSpacing` bound it (`justifiedSpaceLimitRatio` when the line holds spaces of another face, else `justifiedSpaceRatio`), so a line set at the limit with a bold space in it is not reported at a threshold equal to `maxWordSpacing`. The rectangle, in page pixels, is the band the highlight covers: the block's full width across the line. These are the lines the Sandbox highlights and reports as `looseLine` in its Checks panel.
-- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** fills those bands for one page and returns the lines it painted. It draws in page pixels under the context's current transform, so call it right after `renderPage` or `renderPageToCanvas` on the same canvas: both leave the context scaled to the page. `color` is any canvas fill style.
-- **Defaults.** Both helpers use the default threshold (3) and colour (`#ff000040`), not the document's `debug.looseLineHighlight`: that setting belongs to the Sandbox. To follow a configuration, pass `resolveDebugConfig(config.debug).looseLineHighlight.threshold` and `.color.hex`.
+- **`findLooseLines(doc, { threshold?, pageIndex? })`** returns every justified line exceeding `threshold` in reading order: `{ block, line, ratio, x, y, width, height }`. `ratio` comes from `lineWordSpacing(line)` — the effective spacing bounded by `minWordSpacing` and `maxWordSpacing` (`justifiedSpaceLimitRatio` when the line mixes space widths across typefaces, otherwise `justifiedSpaceRatio`), preventing false positives when a bold space sits right at `maxWordSpacing`. The returned rectangle (in page pixels) spans the block's full width across that line, matching what the Sandbox highlights and lists as `looseLine`.
+- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** paints those bands onto one page and returns the matched lines. Because it draws in page pixels under the context's active transform, call it directly after `renderPage` or `renderPageToCanvas` on the same canvas (both leave the page transform active). `color` accepts any CSS canvas fill style.
+- **Defaults.** Both helpers default to threshold `3` and colour `#ff000040` rather than reading `debug.looseLineHighlight` (which is a Sandbox setting). To mirror a document's config, pass `resolveDebugConfig(config.debug).looseLineHighlight.threshold` and `.color.hex`.
 
 ### Warnings
 
-`debug.warnings` controls which authoring issues appear in the Sandbox's **Checks** panel (edited in **Design → Advanced → Warnings**). Each key is an independent boolean toggle; set one to `false` to silence that specific warning without disabling the others.
+`debug.warnings` lets you silence individual authoring warnings in the Sandbox's **Checks** panel (configured under **Design → Advanced → Warnings**). Each boolean toggles one category independently without affecting the others.
 
-These toggles filter the Sandbox's panel only. The warnings the engine itself records — boxes that overflow their column in `doc.warnings`; unknown resource ids, directives, embeds and style ids, and irregular table grids in `doc.contentWarnings` — are there whatever the toggles say, and the renderers report images they paint as placeholders; see [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document).
+These flags only filter the Sandbox UI. Engine-level diagnostics — column overflows in `doc.warnings`, unknown resource/directive/embed/style ids and irregular table grids in `doc.contentWarnings`, and placeholder image reports from renderers — are always recorded regardless of these toggles (see [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
 
 ```ts
 interface WarningsToggleConfig {
@@ -1406,37 +1430,37 @@ interface WarningsToggleConfig {
       <td><code>missingFont</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Report when a font referenced by the configuration failed to load in the browser. Catches typos in `fontFamily` and missing `@fontsource/...` packages early, before they show up as silent fallback-font substitutions in the rendered output.</td>
+      <td>Flags fonts referenced in configuration that failed to load in the browser — catching typos in `fontFamily` and missing `@fontsource/...` packages before silent fallback substitution creeps into your pages.</td>
     </tr>
     <tr>
       <td><code>looseLines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Report justified lines whose word spacing exceeds `debug.looseLineHighlight.threshold`. Pairs with the overlay: the warning enumerates them in the panel, the overlay shows them in place.</td>
+      <td>Lists justified lines whose word spacing exceeds `debug.looseLineHighlight.threshold`. Pairs directly with the overlay: the warning catalogues every loose line in the panel while the overlay pinpoints it on the page.</td>
     </tr>
     <tr>
       <td><code>headingHierarchy</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Report heading levels that skip a rank — e.g. an H1 followed directly by an H3. Structural heading gaps usually indicate either a typo in the heading depth or a misunderstanding of the document's outline.</td>
+      <td>Flags skipped heading ranks (such as jumping straight from H1 to H3), which typically point to a typo in heading depth or an unintended gap in the document outline.</td>
     </tr>
     <tr>
       <td><code>consecutiveHeadings</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Report when a heading is immediately followed by another heading with no paragraph or list between them. Off by default because stacked headings are legitimate in many templates (title + subtitle, chapter + epigraph); turn on for manuscripts where every heading is supposed to introduce prose.</td>
+      <td>Flags two headings placed back to back with no prose or list in between. Off by default since stacked headings are normal in many layouts (title + subtitle, chapter + epigraph); enable when house style requires introductory text under every heading.</td>
     </tr>
     <tr>
       <td><code>listAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Report when a list starts immediately after a heading without an introductory paragraph. Off by default because reference material routinely does this; turn on for narrative writing where every list should be framed by prose.</td>
+      <td>Flags a list beginning immediately beneath a heading without a lead-in paragraph. Off by default for reference and technical material; enable for narrative manuscripts where lists should always be introduced by prose.</td>
     </tr>
     <tr>
       <td><code>designIssues</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Report integrity problems in design slots — page headers, footers, the part opener and the blank verso after it, the part rows of the contents, heading advanced-design slots, and each heading style's design and section running heads. Covers cyclic anchor chains and dangling anchor references (an element anchored to a <code>#id</code> that no longer exists), a page-span heading whose <code>breakBefore</code> is disabled, and an enabled advanced design whose elements never render <code>{'{titleText}'}</code>.</td>
+      <td>Audits design slots for structural errors — covering headers, footers, part openers and blank versos, contents part rows, heading advanced-design slots, and heading-style designs and running heads. Catches cyclic anchor chains, dangling anchor references (pointing to a deleted <code>#id</code>), page-spanning headings with <code>breakBefore</code> disabled, and enabled advanced designs whose elements never render <code>{'{titleText}'}</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -1454,32 +1478,32 @@ debug: {
 }
 ```
 
-Besides these, the panel always lists the warnings the layout itself raises (`VDTDocument.warnings`), such as a callout that overflows its column (`calloutOverflow`), and the configuration values the engine replaced (`VDTDocument.configWarnings`, or `collectConfigWarnings(config)`; see [Configuration warnings](#configuration-warnings) below).
+In addition to these categories, **Checks** always displays layout-time warnings (`VDTDocument.warnings`, such as `calloutOverflow` when a callout exceeds its column) and configuration corrections (`VDTDocument.configWarnings` or `collectConfigWarnings(config)`; see [Configuration warnings](#configuration-warnings)).
 
 ### Configuration warnings
 
-These mistakes in the configuration itself are never silent, and no toggle hides them except the one the last item names. The engine does not fail on any of them; it substitutes a value, or leaves the setting out, and says so:
+Configuration mistakes never fail silently, and no toggle hides them (with the single exception noted last). Rather than crashing the build, the engine substitutes a safe fallback or drops the invalid setting and records exactly what happened:
 
-- **Unknown number format** — an ordered-list `numberFormat`, a `page.pageNumbering.format` or a resource type's `counterFormat` that is none of the [numbering format spellings](/en/docs/configuration-page-layout#numbering-format-spellings). It numbers in decimal.
-- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily`) that holds a CSS font stack. The text is set in the stack's first family (see [One family per `fontFamily`](/en/docs/configuration-text#one-family-per-fontfamily)).
-- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (the document's, or a heading style's own `layout`) that would leave one of the columns under 1% of the content width, or that is not a number. The columns are cut at the nearest value both can take, and `used` names it (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](/en/docs/configuration-page-layout#layout-types)).
-- **Column count out of range** — a `'multiple'` layout's `columnCount` (the document's, or a heading style's own `layout`) that is not a whole number from 3 to 8. The page is cut into the nearest count that is (3 for a value that is not a number), and `used` names it (`columnCountClamped`; see the [`'multiple'` layout](/en/docs/configuration-page-layout#layout-types)).
-- **Character grid too large** — a `cjk.grid` with more characters per line or lines per page than the margins leave room for. The grid is set with the most that fit, and `used` names the number (`cjkGridClamped`; see [Character grid](/en/docs/configuration-east-asian#character-grid)).
-- **Unknown heading setting** — a key that `headings`, `headings.balancing`, a heading level, a heading style or a paragraph style does not have: a misspelt `letterSpacng`, a `tracking` borrowed from another tool, a `level` on a heading style, a `fontStyle: 'italic'` on a paragraph style (which takes `italic: true`). A tab stop is checked the same way (a `leaders` for `leader`), and so are a drop cap, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle` and the comics settings. The engine ignores it (up to postext 1.4 it did so without a word). `value` is the key, `used` is empty, and `suggestion` names the setting it is closest to, when one is a letter or two away or differs only in case (`unknownConfigKey`).
-- **Unknown setting value** — a setting that takes one of a few words but holds another, such as `direction: 'right'` (it takes `auto`, `ltr` or `rtl`). The engine reads the default instead, and `used` names what that came to: for `direction`, the direction of the document language (`unknownConfigValue`). A tab stop's `align` that is none of its four words is read as `'start'`, and a `position` that is no length, `'end'` or percentage leaves the stop out (`used` is `'none'`). The words of the comics settings are checked too ([Comics › Comic warnings](/en/docs/comics#comic-warnings)): `used` is the value the setting resolved to (a balloon style's own default, for a built-in style), and `suggestion` names the word the value is closest to, when one is close. The `level` and `mode` of the contrast check are checked the same way: `used` is `'AA'` or `'auto'`. `canvasViewer.pageGap` and `canvasViewer.rowGap` are checked the same way: `used` is the whole number from 0 to 200 the value was read as (since postext 1.43). So are `print.standard`, `print.outputProfile` and `print.renderingIntent` (`used` is what the default came to), and a `maxWords` or `maxChars` of `checks.contentInConfig` that is not a whole number of 0 or more.
-- **Line numbers in vertical text** — `lineNumbers.enabled: true` in a document set vertically (`layout.writingMode: 'vertical-rl'`). Vertical pages get no line numbers, and `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](/en/docs/configuration-notes-references#line-numbers)).
-- **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a document set vertically. Vertical pages set no text beside a figure, and `used` is `none` (`wrapUnsupported`; see [Document format › Text wrap](/en/docs/document-format-resources#text-wrap)). A `wrap` that names no side is an unknown setting value.
-- **Box style based on another** — a callout style whose `extends` names no style of `calloutStyles` (`calloutStyleExtendsUnknown`, with the closest id as `suggestion`), or whose `extends` chain comes back to it (`calloutStyleExtendsCycle`, `value` the loop `a → b → a`). The style stands alone, with the built-in values for what it leaves unset (see [Styles based on another](/en/docs/configuration-callouts#styles-based-on-another)).
-- **Book setting in a chapter style** — a chapter style whose `config` sets what the whole book shares: the trim, resolution, cut lines or binding of `page`, the language, the registered fonts, print production, PDF generation, the viewers or the checks. The style keeps the book's value there; `path` points at the setting (`chapterStyles[0].config.locale`) and `value` names it (`chapterStyleBookSetting`; see [Chapter styles](/en/docs/configuration-styles#chapter-styles)).
-- **Page templates and label styles** — a problem in `pageTemplates` or `labelStyles`: an id or a name used twice, `extends`, anchors or chained frames that loop, a style, frame or template that does not exist, a minimum above its maximum, an anchor's label style that `labelStyles` lacks (checked when the resources are given: `collectConfigWarnings(config, { resources })`). Their `path` is a JSON pointer (`/pageTemplates/3/frames/2/style`); each kind is listed with its cause and fix in [Page template warnings](/en/docs/configuration-composed-pages#page-template-warnings).
-- **Content in a design** — a design text element whose text, beyond its placeholders, is longer than a short label: the book's text kept in the configuration. One warning per setting (a heading style, the header, a part design), with the path of each text (`contentInConfig`; see [Content check](#content-check-config)). Unlike the others, it can be turned off: `checks.contentInConfig.enabled: false`.
+- **Unknown number format** — an ordered-list `numberFormat`, `page.pageNumbering.format`, or resource-type `counterFormat` that doesn't match any valid [numbering format spelling](/en/docs/configuration-page-layout#numbering-format-spellings). Falls back to decimal numbering.
+- **Font stack in a font family** — a `fontFamily` (or any `…FontFamily` field) containing a comma-separated CSS font stack. Sets text in the first family only (see [One family per `fontFamily`](/en/docs/configuration-text#one-family-per-fontfamily)).
+- **Side column with no room** — a `'oneAndHalf'` layout's `sideColumnPercent` (document-wide or inside a heading style's `layout`) that is non-numeric or leaves either column below 1% of the content width. Clamps to the nearest valid split and reports it in `used` (`sideColumnPercentClamped`; see the [`'oneAndHalf'` layout](/en/docs/configuration-page-layout#layout-types)).
+- **Column count out of range** — a `'multiple'` layout's `columnCount` (document-wide or on a heading style's `layout`) outside the integer range 3–8. Clamps to the nearest valid count (or 3 if non-numeric) and records it in `used` (`columnCountClamped`; see the [`'multiple'` layout](/en/docs/configuration-page-layout#layout-types)).
+- **Character grid too large** — a `cjk.grid` requesting more characters per line or lines per page than fit inside the margins. Clamps to the maximum that fits and reports it in `used` (`cjkGridClamped`; see [Character grid](/en/docs/configuration-east-asian#character-grid)).
+- **Unknown heading setting** — an unrecognised property key on `headings`, `headings.balancing`, a heading level, heading style, paragraph style, tab stop, drop cap, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle`, or comics settings — for example, a misspelt `letterSpacng`, `tracking` borrowed from another tool, `level` on a heading style, `fontStyle: 'italic'` on a paragraph style (which expects `italic: true`), or `leaders` instead of `leader` on a tab stop. The engine ignores the key (prior to postext 1.5 it ignored it silently), sets `value` to the bad key, leaves `used` empty, and populates `suggestion` when a valid key is within one or two edits or differs only in case (`unknownConfigKey`).
+- **Unknown setting value** — an enum or bounded field holding an unrecognised value, such as `direction: 'right'` (expected `auto`, `ltr`, or `rtl`). The engine applies the default and records it in `used` — for `direction`, the document language's natural direction (`unknownConfigValue`). On tab stops, an invalid `align` falls back to `'start'`, while an invalid `position` (neither a length, `'end'`, nor a percentage) drops the stop (`used: 'none'`). The same check covers comics enums ([Comics › Comic warnings](/en/docs/comics#comic-warnings), resolving to a built-in balloon style's own default and populating `suggestion` for close matches), contrast `level` and `mode` (resolving to `'AA'` or `'auto'`), `canvasViewer.pageGap` and `canvasViewer.rowGap` (clamped integer 0–200, since postext 1.43), `print.standard`, `print.outputProfile`, and `print.renderingIntent`, plus non-negative integer checks on `checks.contentInConfig.maxWords` and `maxChars`.
+- **Line numbers in vertical text** — `lineNumbers.enabled: true` in a vertical layout (`layout.writingMode: 'vertical-rl'`). Vertical pages do not render line numbers, so `used` is `false` (`lineNumbersUnsupported`; see [Line numbers](/en/docs/configuration-notes-references#line-numbers)).
+- **Text wrap in vertical text** — a resource type's `defaultPlacement.wrap` in a vertical document. Vertical pages do not wrap prose alongside figures, so `used` becomes `none` (`wrapUnsupported`; see [Document format › Text wrap](/en/docs/document-format-resources#text-wrap)); an invalid `wrap` side raises `unknownConfigValue`.
+- **Box style based on another** — a callout style whose `extends` points to a missing id in `calloutStyles` (`calloutStyleExtendsUnknown`, with the closest id in `suggestion`), or creates an inheritance loop (`calloutStyleExtendsCycle`, with `value` showing the cycle `a → b → a`). The style renders standalone using built-in defaults for unset fields (see [Styles based on another](/en/docs/configuration-callouts#styles-based-on-another)).
+- **Book setting in a chapter style** — a chapter style's `config` attempting to override whole-book properties: trim, resolution, cut lines, or binding on `page`, document language, registered fonts, print production, PDF generation, viewers, or checks. The book-level setting wins; `path` identifies the offending field (`chapterStyles[0].config.locale`) and `value` names it (`chapterStyleBookSetting`; see [Chapter styles](/en/docs/configuration-styles#chapter-styles)).
+- **Page templates and label styles** — structural mistakes in `pageTemplates` or `labelStyles`: duplicate ids or names, cyclic `extends`, anchors, or frame chains, references to missing styles/frames/templates, inverted min/max bounds, or an anchor's label style missing from `labelStyles` (checked when resources are supplied via `collectConfigWarnings(config, { resources })`). `path` uses a JSON pointer (`/pageTemplates/3/frames/2/style`); see [Page template warnings](/en/docs/configuration-composed-pages#page-template-warnings) for every kind and its fix.
+- **Content in a design** — a design text element holding more literal text than a short label beyond its placeholders. Emits one warning per container (a heading style, header, or part design) listing every offending element path (`contentInConfig`; see [Content check](#content-check-config)). Unlike the checks above, this one can be disabled via `checks.contentInConfig.enabled: false`.
 
-The Sandbox lists them in the **Checks** panel with the path of the setting. In code, `buildDocument` puts them on the document as `configWarnings` (absent when the configuration is clean), and `collectConfigWarnings(config)` returns them without laying anything out:
+In the Sandbox, every warning appears in **Checks** alongside its setting path. Programmatically, `buildDocument` attaches them to `doc.configWarnings` (omitted when clean), and `collectConfigWarnings(config)` inspects a config up front without running layout:
 
 ```js
 import { buildDocument, collectConfigWarnings } from 'postext';
 
-// Plain JavaScript: in TypeScript, 'roman' does not type-check to begin with.
+// Plain JavaScript: in TypeScript, 'roman' would fail type-checking up front.
 const config = { bodyText: { fontFamily: 'EB Garamond, serif' }, orderedLists: { numberFormat: 'roman' } };
 const doc = buildDocument({ markdown }, config);
 doc.configWarnings;
@@ -1488,6 +1512,6 @@ doc.configWarnings;
 collectConfigWarnings(config); // the same list
 ```
 
-Every nested partial configuration is checked too: heading styles, the lists inside parts, `htmlViewer.overrides`, design elements.
+Validation recurses into every nested partial config as well — heading styles, lists inside parts, `htmlViewer.overrides`, and design elements.
 
-`formatWarning` (see [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)) describes them too, with the path of the setting first — `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so a host can log all three lists a build returns in one loop.
+`formatWarning` (see [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)) formats configuration warnings using the same path-first convention — for example, `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"` or `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)` — so host applications can log all three warning lists from a build in a single loop.

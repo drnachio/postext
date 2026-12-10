@@ -3,189 +3,120 @@
 export const metadata = {
   title: 'Contribuire a Postext',
   sidebarTitle: 'Contribuire',
-  description: 'Come entrare nella comunità di Postext e contribuire al progetto',
+  description: 'Come entrare nella comunità di Postext e contribuire con codice, esperienza tipografica, documentazione, traduzioni o test.',
   lang: 'it',
   lastUpdated: '2026-10-19',
   readingTime: '6 min',
   order: 43,
-  plainSummary: "Postext è costruito da una comunità di volontari, e chiunque può dare una mano. Non serve essere programmatori. Puoi aiutare anche facendo test, scrivendo documentazione, traducendo o condividendo ciò che sai di grafica e di stampa. Questa pagina spiega come lavora il gruppo, dove serve più aiuto e come fare il tuo primo contributo. Si chiude con gli obiettivi a lungo termine del progetto.",
+  plainSummary: "Postext nasce dal lavoro di una comunità di volontari e non serve saper programmare per dare una mano. Puoi scrivere codice, condividere la tua esperienza in grafica editoriale e tipografia, migliorare la documentazione, tradurre le guide o mettere alla prova l’impaginazione sui browser. Questa pagina racconta come ci coordiniamo su GitHub, dove il tuo aiuto fa la differenza e quali sono i primi passi per iniziare. Si chiude con i principi condivisi e la visione a lungo termine del progetto.",
 };
 
 # Contribuire a Postext
 
-**Costruiamo insieme il motore di impaginazione editoriale che il web non ha mai avuto.**
+**Costruiamo insieme il motore di impaginazione editoriale che sul web è sempre mancato.**
 
-Postext è un progetto open source guidato dalla comunità. Vuole risolvere un problema trascurato da
-decenni: portare sul web l’impaginazione editoriale professionale. È un’ambizione grande, e serve
-più di una persona.
+Postext è un progetto open source guidato dalla comunità, nato con un obiettivo ambizioso: portare sul web la qualità dell’impaginazione editoriale professionale. È un lavoro di artigianato digitale troppo vasto per una sola persona o una sola azienda.
 
-Il progetto è giovane, ma non è più una pagina bianca: la pipeline di impaginazione di base, il
-formato dei documenti e il sistema di configurazione sono già stati rilasciati. Restano però aperte
-molte decisioni di progettazione, e chi si unisce adesso ha un’influenza reale sulla direzione del
-progetto. Se aspettavi il momento giusto per entrare, è questo.
+Le fondamenta ci sono già — la pipeline di impaginazione, il formato dei documenti e il sistema di configurazione sono ormai realtà — ma molte scelte progettuali sono ancora aperte. Chi si unisce oggi può incidere davvero sulla direzione che prenderà il motore.
 
-Non serve essere programmatori per contribuire. Che tu scriva codice, impagini
-pubblicazioni, conosca la tipografia, faccia test su più browser, scriva documentazione, traduca
-contenuti o abbia semplicemente idee su come dovrebbero funzionare i contenuti editoriali sul web,
-qui c’è posto per te.
+Non serve scrivere codice per lasciare il segno. Che tu sviluppi algoritmi di composizione, impagini libri e riviste, conosca le finezze della tipografia non latina, metta alla prova i casi limite sui browser, curi la documentazione, traduca le guide o semplicemente abbia a cuore la qualità della lettura su schermo, qui c’è spazio per te.
 
 
 ## Perché contribuire
 
-Ogni studio di sviluppo editoriale al mondo si scontra con lo stesso problema: il CSS non è nato per
-l’impaginazione editoriale. Non c’è supporto nativo per il bilanciamento delle colonne, per evitare
-vedove e orfane, per far scorrere il testo attorno agli ostacoli o per collocare le note a piè di
-pagina. Ogni gruppo risolve questi problemi da zero, con soluzioni fragili e su misura, costose da
-mantenere e impossibili da condividere.
+Chiunque sviluppi prodotti editoriali per il web finisce contro lo stesso muro: i CSS non sono nati per impaginare opere lunghe. Mancano un vero algoritmo di giustificazione Knuth-Plass, un bilanciamento affidabile delle colonne, un controllo solido di vedove e orfane, uno scontorno attorno agli ostacoli e una gestione nativa delle note a piè di pagina. Così ogni redazione finisce per reinventare soluzioni fragili e su misura, costose da mantenere e impossibili da condividere.
 
-Postext vuole cambiare le cose. Non come strumento proprietario, ma come standard aperto e
-condiviso: un unico motore di impaginazione di qualità che editori, riviste, quotidiani, piattaforme
-di libri e gruppi di sviluppo di tutto il mondo possano adottare ed estendere.
+Postext vuole spezzare questo circolo vizioso. Non come prodotto chiuso, ma come base aperta e condivisa: un unico motore affidabile che case editrici, riviste, quotidiani, piattaforme editoriali e team di sviluppo possano adottare, studiare ed estendere.
 
-Uno standard del genere non può costruirlo una sola persona o una sola azienda. Servono lo sguardo
-di tipografi di tradizioni diverse, specialisti del PDF, esperti di accessibilità, sviluppatori che
-lavorano con scritture da destra a sinistra, grafici che impaginano riviste e ingegneri che
-ottimizzano le prestazioni di rendering. Un mondo editoriale così vario ha bisogno di una comunità
-altrettanto varia dietro lo strumento che lo serve.
+Uno standard del genere richiede l’intero spettro delle competenze editoriali: tipografi di tradizioni linguistiche diverse, specialisti di stampa e PDF, esperti di accessibilità, sviluppatori che lavorano con scritture da destra a sinistra o CJK, grafici editoriali e ingegneri attenti alle prestazioni. La buona tipografia è sempre stata un’arte collettiva; lo strumento che la rende possibile deve esserlo altrettanto.
 
 
 ## Come lavoriamo
 
-Tutto il coordinamento avviene su GitHub. Non ci sono canali privati, mailing list chiuse o
-decisioni prese a porte chiuse. Tutto è pubblico, ricercabile e aperto alla partecipazione.
+Tutto il coordinamento avviene alla luce del sole su GitHub. Non esistono canali privati né mailing list riservate: ogni decisione è pubblica, ricercabile e aperta al confronto.
 
-- **[Issues](https://github.com/drnachio/postext/issues)**: per segnalare bug, chiedere
-  funzionalità e gestire compiti specifici. Se vuoi lavorare su qualcosa, parti da qui.
-- **[Pull Requests](https://github.com/drnachio/postext/pulls)**: per i contributi di codice. Apri
-  prima una issue per discutere l’approccio, poi scrivi il codice.
-- **[Discussions](https://github.com/drnachio/postext/discussions)**: per idee, conversazioni di
-  progettazione, domande e tutto ciò che non è un bug o un compito preciso. È il posto dove pensare
-  ad alta voce.
+- **[Issues](https://github.com/drnachio/postext/issues)**: per segnalare bug, proporre nuove funzioni e definire compiti circoscritti. Parti da qui se vuoi prendere in carico un’attività o segnalare un problema.
+- **[Pull Requests](https://github.com/drnachio/postext/pulls)**: per inviare modifiche al codice, alla documentazione o alle traduzioni. Prima di scrivere codice, apri una issue per confrontarti sull’approccio.
+- **[Discussions](https://github.com/drnachio/postext/discussions)**: per idee ancora aperte, confronti sul progetto, domande e tutto ciò che non è pronto a diventare un’attività precisa.
 
-È una scelta voluta: quando tutto sta in un solo posto, chiunque può ritrovare il contesto di ogni
-decisione, e chi arriva può leggerne la storia.
+Tenere tutto in un unico spazio pubblico permette a chiunque di ricostruire il perché di una scelta, senza dover indovinare decisioni prese altrove.
 
 <Illustration name="ContributionWorkflow" data='{"title": "Un tipico percorso di contributo", "desc": "Un’idea nasce come Issue o Discussion, se ne discute, diventa una Pull Request, passa la revisione e alla fine si fa il merge. Le issue con l’etichetta good first issue sono il punto d’ingresso per chi comincia.", "caption": "Dall’idea al merge: quattro fasi, tutte pubbliche su GitHub.", "steps": [{"name": "Issue", "sub": "problema o idea"}, {"name": "Discussion", "sub": "approccio e progetto"}, {"name": "Pull Request", "sub": "revisione del codice"}, {"name": "Merge", "sub": "in develop"}], "branchLabel": "good first issue", "branchSub": "il punto d’ingresso ideale"}' />
 
 
 ## Dove puoi aiutare
 
-Il progetto ha bisogno di competenze molto diverse. Ecco alcune aree in cui i contributi sono
-particolarmente preziosi:
+Postext intreccia algoritmi tipografici, grafica editoriale, strumenti interattivi e documentazione multilingue. Ecco gli ambiti in cui il tuo contributo può fare davvero la differenza:
 
 ### Codice e algoritmi
-- **Algoritmi di impaginazione tipografica**: il motore di giustificazione Knuth-Plass, il
-  bilanciamento delle colonne, la divisione ottimale dei paragrafi, la numerazione tipizzata delle
-  risorse e il posizionamento degli elementi flottanti.
-- **Generazione di PDF**: costruzione del PDF a basso livello, incorporamento dei font, gestione del
-  colore e trattamento dei byte delle risorse per le figure a inchiostro unico.
-- **Rendering del testo**: rendering su canvas, output SVG, ricolorazione degli SVG a inchiostro
-  unico (`diagramStyle.singleInk`), metriche dei font.
-- **Ottimizzazione delle prestazioni**: lo strato di cache delle misure, l’algoritmo di
-  spezzatura delle righe Knuth-Plass scritto in Rust e compilato in WebAssembly (`rust/`), e
-  mantenere il motore di impaginazione abbastanza veloce da lavorare in tempo reale a ogni
-  ridimensionamento.
+- **Algoritmi di impaginazione tipografica**: il motore di giustificazione Knuth-Plass, il bilanciamento delle colonne, la divisione ottimale dei paragrafi, la numerazione tipizzata delle risorse e il posizionamento degli elementi flottanti.
+- **Generazione di PDF**: costruzione del PDF a basso livello, incorporamento dei font, gestione del colore e trattamento dei byte delle risorse per le figure a inchiostro unico.
+- **Rendering del testo**: rendering su canvas, output SVG, ricolorazione degli SVG a inchiostro unico (`diagramStyle.singleInk`) e metriche tipografiche dei font.
+- **Ottimizzazione delle prestazioni**: lo strato di cache delle misure, il divisore di riga Knuth-Plass scritto in Rust e compilato in WebAssembly (`rust/`), e la reattività dell’impaginazione dal vivo a ogni ridimensionamento.
 
 ### Sandbox e interfaccia
-La [Sandbox](/it/docs/sandbox) è diventata un’applicazione React di tutto rispetto: un
-pannello **Risorse** con un editor di tabelle interattivo e il caricamento di immagini e SVG, un pannello
-**Font**, gli editor dei modelli di pagina e delle pagine a fumetti e un pannello **Grafica** i cui
-gruppi coprono ogni parte del motore. I suoi controlli si basano sulle primitive di Base UI
-(`packages/postext-sandbox/src/ui/`) e sono verificati con axe-core e con controlli propri per WCAG
-2.2 al livello AAA, quindi i nuovi controlli dovrebbero riusarle, e ogni campo deve prendere il
-nome dalla propria etichetta e la descrizione dal testo di aiuto. Ogni stringa dell’interfaccia
-segue una rigida convenzione di i18n: ogni etichetta passa per il pacchetto della Sandbox, per il
-ponte delle etichette dell’app web e per il catalogo di ognuna delle dodici lingue. Se contribuisci
-al frontend o alla UX, è qui che lavorerai.
+La [Sandbox](/it/docs/sandbox) è ormai un’applicazione React completa: offre un pannello **Risorse** con editor di tabelle interattivo e caricamento di immagini ed SVG, un pannello **Font**, gli editor per i modelli di pagina e per le tavole a fumetti, e un pannello **Grafica** che copre ogni aspetto del motore.
+
+I suoi controlli poggiano sui componenti primitivi di Base UI (`packages/postext-sandbox/src/ui/`) e vengono verificati con `axe-core` e con controlli dedicati per la conformità WCAG 2.2 a livello AAA. Se aggiungi un nuovo controllo, riutilizza quelle primitive e assicurati che ogni campo ricavi il nome accessibile dalla propria etichetta e la descrizione dal testo di aiuto.
+
+Tutte le stringhe visibili seguono inoltre una filiera rigorosa di internazionalizzazione: ogni etichetta passa dal pacchetto della Sandbox al ponte delle etichette dell’app web, fino ai cataloghi di tutte e dodici le lingue. Se ami lo sviluppo frontend, la cura dell’esperienza d’uso o l’accessibilità, questo è il punto ideale da cui cominciare.
 
 ### Grafica e tipografia
-- **Competenza in progettazione editoriale**: se hai esperienza nell’impaginare riviste, quotidiani
-  o libri, quello che sai su cosa fa funzionare (o fallire) un impaginato è prezioso, e non richiede
-  codice.
-- **Tradizioni tipografiche**: il progetto deve rispettare le convenzioni tipografiche di lingue e
-  sistemi di scrittura diversi, non solo delle scritture latine.
+- **Competenza editoriale**: se impagini libri, riviste o quotidiani, il tuo occhio nel riconoscere ciò che fa funzionare una doppia pagina — o ciò che la sbilancia — è prezioso, e non richiede una riga di codice.
+- **Tradizioni tipografiche**: aiuta Postext a rispettare le consuetudini editoriali di lingue e sistemi di scrittura diversi, ben oltre l’alfabeto latino.
 
 ### Documentazione e comunità
-- **Documentazione**: migliorare, ampliare e mantenere la documentazione. Una documentazione chiara
-  è ciò che separa un progetto che la gente adotta da uno che finisce per abbandonare.
-- **Traduzioni**: la documentazione e il sito sono in dodici lingue: inglese, spagnolo, catalano,
-  francese, tedesco, italiano, portoghese brasiliano, cinese semplificato, giapponese, arabo, greco
-  e russo.
-  Altre lingue sono benvenute, e così le revisioni di quelle che ci sono già.
-- **Test**: provare il motore su browser e sistemi operativi diversi e nei casi limite. Trovare gli impaginati che si rompono
-  vale quanto costruire quelli che funzionano.
+- **Documentazione**: affinare, ampliare e tenere aggiornate le guide. Una documentazione chiara è spesso ciò che convince chi prova uno strumento a restare.
+- **Traduzioni**: sito e documentazione escono oggi in dodici lingue — inglese, spagnolo, catalano, francese, tedesco, italiano, portoghese brasiliano, cinese semplificato, giapponese, arabo, greco e russo. Accogliamo volentieri sia nuove lingue sia revisioni attente delle traduzioni esistenti.
+- **Test**: mettere alla prova il motore su browser, sistemi operativi e manoscritti reali. Scovare un caso limite in cui l’impaginato cede vale quanto scrivere il codice che lo risolve.
 
 ### Progettazione del formato e dello schema
-Il formato non è più un foglio bianco: i blocchi `::resource`, i rimandi in linea `:ref` e le
-sezioni di configurazione `tableStyle`, `captionStyle` e `diagramStyle` sono già stati rilasciati.
-Ora il lavoro consiste nel far evolvere un formato consolidato senza romperlo:
+Il cuore del formato è già definito: blocchi `::resource`, rimandi in linea `:ref` e le sezioni di configurazione `tableStyle`, `captionStyle` e `diagramStyle` sono già disponibili. La sfida ora è far crescere il sistema senza rompere i progetti esistenti:
 
-- **Grammatica del documento**: le note a margine sono ancora una questione aperta, un problema
-  di progettazione quanto un problema tecnico.
-- **Schema di configurazione**: mantenere il sistema abbastanza potente per i professionisti e
-  abbastanza semplice per chi comincia, man mano che cresce.
+- **Grammatica del documento**: le note a margine sono ancora un cantiere aperto, tanto sul piano editoriale quanto su quello tecnico.
+- **Schema di configurazione**: mantenere le opzioni abbastanza espressive per chi progetta libri per mestiere, senza renderle ostiche a chi si affaccia per la prima volta.
 
 <Illustration name="ContributionAreas" data='{"title": "Dove puoi aiutare, a colpo d’occhio", "desc": "Quattro quadranti con esempi concreti in ciascuno: il codice e l’interfaccia della Sandbox, la grafica e la tipografia, la documentazione e la comunità, il formato e lo schema.", "caption": "Non serve toccare il codice: si può dare un aiuto concreto su molti fronti.", "areas": [{"name": "Codice e interfaccia della Sandbox", "items": ["Knuth-Plass ed elementi flottanti", "PDF e rendering", "Cache delle misure", "Interfaccia della Sandbox e i18n"]}, {"name": "Grafica e tipografia", "items": ["Progetto grafico editoriale", "Tradizioni tipografiche", "Riviste e quotidiani", "Scritture non latine"]}, {"name": "Documentazione e comunità", "items": ["Migliorare la documentazione", "Traduzioni", "Test su più browser", "Accogliere chi arriva"]}, {"name": "Formato e schema", "items": ["Direttive ::resource e :ref", "Schema di configurazione", "Note a piè di pagina e a margine", "Rimandi"]}]}' />
 
 
 ## Per cominciare
 
-La preparazione pratica (clonare il repository, installare le dipendenze, eseguire i test) è
-documentata in [CONTRIBUTING.md](https://github.com/drnachio/postext/blob/develop/CONTRIBUTING.md).
-Parti da lì per i passaggi meccanici.
+Per la parte pratica — clonare il repository, installare le dipendenze e avviare i test — segui le istruzioni in [CONTRIBUTING.md](https://github.com/drnachio/postext/blob/develop/CONTRIBUTING.md).
 
-Una volta pronto, ecco tre azioni concrete, in ordine di impegno crescente:
+Una volta pronto l’ambiente, ecco tre modi semplici per iniziare, dal passo più leggero all’impegno più diretto:
 
-1. **Presentati nelle [Discussions](https://github.com/drnachio/postext/discussions)**:
-   racconta di cosa ti occupi e cosa ti ha portato qui. Nessuna domanda è troppo semplice, ed è il
-   modo più rapido per far sapere alla comunità che sei arrivato.
-2. **Prendi una [good first issue](https://github.com/drnachio/postext/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**:
-   sono scelte apposta come punto d’ingresso realistico e non richiedono di conoscere la storia del
-   progetto.
-3. **Traduci la documentazione in una nuova lingua, o rivedine una**: oggi la documentazione è in
-   dodici lingue. Ogni lingua nuova raggiunge lettori che non leggono le altre.
+1. **Presentati nelle [Discussions](https://github.com/drnachio/postext/discussions)**: racconta di cosa ti occupi e che cosa ti ha portato qui. Nessuna domanda è troppo elementare, ed è il modo più diretto per entrare in contatto con gli altri.
+2. **Scegli una [good first issue](https://github.com/drnachio/postext/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**: sono selezionate apposta come punti d’ingresso concreti, senza dover conoscere tutta la storia del repository.
+3. **Traduci o rivedi la documentazione**: oggi le guide parlano dodici lingue, e ogni nuova lingua o revisione apre il progetto a nuovi lettori.
 
-Se pensi di scrivere codice, apri prima una issue per discutere l’approccio: eviti lavoro doppio, e
-una breve conversazione all’inizio fa risparmiare tempo a tutti.
+Se intendi scrivere codice, apri prima una issue per concordare l’impostazione: eviterai lavoro doppio e un breve scambio iniziale farà risparmiare tempo a tutti.
 
-Tieni ogni file sorgente sotto le 600 righe circa e ogni cartella sotto i 25 file sorgente circa: un modulo che cresce oltre diventa una cartella con lo stesso nome, e il vecchio file resta come facciata che la riesporta. La CI controlla i limiti con `node scripts/source-size.mjs --check` (vedi *Code Layout* in CONTRIBUTING.md).
+Tieni ogni file sorgente sotto le 600 righe circa e ogni cartella sotto i 25 file sorgente circa: quando un modulo supera questa soglia, trasformalo in una cartella con lo stesso nome e lascia il file originario come facciata che riesporta il contenuto. La CI verifica questi limiti con `node scripts/source-size.mjs --check` (vedi *Code Layout* in CONTRIBUTING.md).
 
 ### Cosa leggere dopo
 
-Per orientarti prima di entrare nel vivo:
+Tre letture rapide per orientarti prima di mettere mano al codice:
 
-- **[Architettura](/it/docs/architecture)**: come è strutturata la pipeline di impaginazione e dove
-  si trova ogni sottosistema.
-- **[Formato del documento](/it/docs/document-format)**: la grammatica del Markdown arricchito, che chi
-  contribuisce va ad ampliare.
-- **[Sandbox](/it/docs/sandbox)**: l’ambiente di prova dove la maggior parte delle modifiche è più
-  facile da vedere e da verificare.
+- **[Architettura](/it/docs/architecture)**: come si articola la pipeline di impaginazione e dove risiede ogni sottosistema.
+- **[Formato del documento](/it/docs/document-format)**: la grammatica del Markdown arricchito su cui lavorano i contributori.
+- **[Sandbox](/it/docs/sandbox)**: l’ambiente interattivo in cui è più immediato osservare e verificare le modifiche alla gabbia e alla composizione.
 
 
 ## La comunità
 
-Postext è ancora agli inizi, ed è proprio questo a rendere speciale il momento. Chi si unisce ora
-non scrive soltanto codice: dà forma alle convenzioni, alle priorità e alla cultura del progetto.
+Postext è ancora giovane, ed è proprio questo a rendere speciale entrarvi adesso. Chi partecipa oggi non si limita a chiudere segnalazioni: contribuisce a fissare le convenzioni, le priorità e la cura artigianale del progetto.
 
-Il progetto dà valore a:
+Tre principi guidano il nostro lavoro:
 
-- **Progettazione ponderata prima della velocità.** Azzeccare le astrazioni conta più che rilasciare
-  in fretta. La tipografia si è affinata nel corso dei secoli; possiamo prenderci il tempo per farla
-  bene.
-- **Chiarezza prima dell’ingegnosità.** Un codice facile da leggere e da capire vale più di un codice
-  brillante ma opaco.
-- **Collaborazione prima del territorio.** Nessuno possiede una parte del codice. Le idee si valutano
-  nel merito, non in base a chi le propone.
+- **Progetto ponderato prima della fretta.** Azzeccare le astrazioni giuste conta più che bruciare le tappe. La tipografia si è affinata nei secoli: possiamo prenderci il tempo di fare le cose per bene.
+- **Chiarezza prima dell’ingegnosità.** Un codice che chiunque possa leggere e capire vale molto più di una trovata brillante ma oscura.
+- **Collaborazione prima dei confini.** Nessuno possiede una porzione del codice: le proposte si valutano nel merito, non per chi le firma.
 
-Ogni contributo viene riconosciuto. Questo progetto esiste perché delle persone scelgono di dedicare
-il proprio tempo a migliorarlo.
+Ogni contributo viene riconosciuto. Questo progetto esiste perché ci sono persone che scelgono di dedicargli tempo, competenza e cura.
 
 
 ## Visione
 
-Postext vuole diventare il motore di impaginazione standard per i contenuti editoriali sul web: lo
-strumento a cui editori, riviste, quotidiani e piattaforme di libri si rivolgono quando hanno bisogno
-di una tipografia professionale.
+Postext vuole diventare il motore di impaginazione di riferimento per i contenuti editoriali sul web: lo strumento a cui case editrici, riviste, quotidiani e piattaforme librarie si rivolgono quando serve una vera qualità tipografica.
 
-Se lavori nello sviluppo editoriale e hai risolto questi problemi di impaginazione da solo, questo è
-il tuo invito a risolverli una volta per tutte, come si deve, insieme ad altri.
+Se lavori nell’editoria o nello sviluppo editoriale e ti sei trovato a risolvere da solo questi problemi di gabbia e composizione, prendi questa pagina come un invito a risolverli una volta per tutte, come si deve, insieme ad altri.

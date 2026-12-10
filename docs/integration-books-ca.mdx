@@ -3,69 +3,63 @@
 export const metadata = {
   title: 'Integració: carregar llibres',
   sidebarTitle: 'Carregar llibres',
-  description: "Del magatzem del sistema a un document maquetat i de tornada: Markdown i configuració, paquets .postext (openBundle, loadBundleFonts, registerBundleImages, buildBundle, layOutChapter), fonts i imatges, els capítols d'un llibre (continuation, outline, pageIndexOffset, ownChapter), la maquetació en un worker (createLayoutWorker, progrés, estadístiques, cancel·lació, tapesKey), memòries cau, què cal desar, actualitzacions del motor (configVersion, migrateConfig) i idiomes",
+  description: "Com passar del magatzem de la teva aplicació a pàgines maquetades i mantenir-les al dia: Markdown i configuració, paquets .postext (openBundle, loadBundleFonts, registerBundleImages, buildBundle, layOutChapter), fonts i imatges, capítols encadenats (continuation, outline, pageIndexOffset, ownChapter), maquetació en un worker (createLayoutWorker, progrés, estadístiques, cancel·lació, tapesKey), memòries cau, persistència, actualitzacions del motor (configVersion, migrateConfig) i idiomes",
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '24 min',
   order: 58,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Explica com un sistema que desa llibres a la seva pròpia base de dades els converteix en pàgines. Tracta el text de cada capítol, la configuració del disseny, les fonts i les imatges. Mostra com se segueixen els capítols d'un llibre, amb els seus números de pàgina i el seu índex. Mostra com fer la feina en segon pla perquè la pantalla respongui de pressa mentre la gent escriu. Diu què cal desar, i com fer que els llibres antics es vegin igual després d'una actualització de Postext.",
+  plainSummary: "Aquesta pàgina està pensada per a equips de desenvolupament que integren Postext en la seva pròpia aplicació. Explica com transformar els capítols en Markdown, la configuració del disseny, les fonts i les imatges de la base de dades en pàgines maquetades. També mostra com enllaçar els capítols d'un llibre perquè mantinguin la numeració, les pàgines enfrontades i els índexs al dia. A més, detalla com delegar la composició en segon pla perquè la pantalla respongui a l'instant mentre algú escriu. Finalment, resumeix què convé desar i com garantir que els llibres antics conservin la mateixa maquetació quan actualitzis Postext.",
 };
 
 # Carregar llibres
 
-**Un sistema desa un llibre com a fitxers Markdown, configuració, imatges i fonts. Postext els converteix en documents maquetats, un per capítol, i torna a maquetar un capítol cada vegada que en canvia el text.**
+**La teva aplicació desa un llibre com un conjunt de fitxers Markdown, una configuració de disseny, imatges i fonts. Postext els transforma en documents maquetats —un per capítol— i recompon només allò que cal cada vegada que canvia el text.**
 
-Totes les altres pàgines d'aquest capítol parteixen d'un document maquetat:
-el `VDTDocument` que retorna `buildDocument`. Aquesta pàgina és el camí fins
-allà des del magatzem del sistema, i la manera de mantenir aquest document al
-dia mentre la gent treballa en el llibre.
+La resta de pàgines d'aquest bloc parteixen d'un document ja maquetat: l'objecte `VDTDocument` que retorna `buildDocument`. Aquí recorrerem el camí anterior: com arribar fins a aquest document des de la teva base de dades o magatzem, i com mantenir-lo sincronitzat mentre els autors i editors treballen en el llibre.
 
 <table>
   <thead>
     <tr>
-      <th>El sistema desa</th>
-      <th>Va a</th>
+      <th>Què desa la teva aplicació</th>
+      <th>Com ho passes a Postext</th>
       <th>Secció</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Un fitxer Markdown per capítol, i la configuració del llibre</td>
+      <td>Un fitxer Markdown per capítol i la configuració del llibre</td>
       <td><code>buildDocument(&#123; markdown, resources &#125;, config)</code></td>
       <td><a href="#markdown-i-configuració">Markdown i configuració</a></td>
     </tr>
     <tr>
-      <td>Un fitxer <code>.postext</code></td>
-      <td><code>openBundle</code>, i després <code>buildBundle</code></td>
+      <td>Un paquet <code>.postext</code></td>
+      <td><code>openBundle</code> i, tot seguit, <code>buildBundle</code></td>
       <td><a href="#paquets">Paquets</a></td>
     </tr>
     <tr>
-      <td>Fitxers de font i imatges</td>
+      <td>Fitxers de fonts i imatges</td>
       <td><code>prepareFonts</code>, <code>registerResourceImage</code></td>
       <td><a href="#fonts-i-imatges">Fonts i imatges</a></td>
     </tr>
     <tr>
-      <td>Un llibre de molts capítols</td>
-      <td><code>buildBundle</code>, o un capítol amb la seva <code>continuation</code> i el seu <code>outline</code></td>
+      <td>Un llibre amb diversos capítols</td>
+      <td><code>buildBundle</code>, o un capítol aïllat amb <code>continuation</code> i <code>outline</code></td>
       <td><a href="#capítols-dun-llibre">Capítols d'un llibre</a></td>
     </tr>
     <tr>
-      <td>Un capítol que la gent està escrivint</td>
+      <td>Un capítol en edició en temps real</td>
       <td><code>createLayoutWorker().build(…, &#123; tapesKey &#125;)</code></td>
       <td><a href="#maquetació-en-un-worker">Maquetació en un worker</a></td>
     </tr>
   </tbody>
 </table>
 
-[Ús programàtic](/ca/docs/configuration-programmatic-usage) i
-[Paquets .postext](/ca/docs/configuration-bundles) descriuen cada crida
-sencera. Aquesta pàgina les posa en l'ordre en què les fa servir un sistema.
+Si busques la referència exhaustiva de cada funció, la trobaràs a [Ús programàtic](/ca/docs/configuration-programmatic-usage) i a [Paquets .postext](/ca/docs/configuration-bundles). Aquesta guia les ordena segons el flux real d'una aplicació en producció.
 
 ## Markdown i configuració
 
-Un document es maqueta a partir de dos valors: el contingut i la
-configuració.
+Per compondre un capítol, Postext només necessita dues peces: el contingut i la configuració del disseny.
 
 ```js
 import { buildDocument } from 'postext';
@@ -80,76 +74,53 @@ const doc = buildDocument(
   <thead>
     <tr>
       <th>Camp del contingut</th>
-      <th>Què conté</th>
+      <th>Què hi passa la teva aplicació</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td>El text del capítol, amb el front matter. Totes les posicions que comuniquen el motor i el visor compten dins d'aquesta cadena.</td>
+      <td>El text complet del capítol, inclòs el front matter. Totes les posicions que intercanvien el motor i el visor es compten dins d'aquesta cadena.</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
-      <td>Les figures i les taules que el text incrusta (<code>::resource&#123;id="…"&#125;</code>) o cita (<code>:ref&#123;id="…"&#125;</code>). Una imatge anomena el seu fitxer amb <code>bitmap.fileId</code> o <code>svg.fileId</code> i en dona la mida en píxels.</td>
+      <td>Les figures i les taules que el text insereix (<code>::resource&#123;id="…"&#125;</code>) o cita (<code>:ref&#123;id="…"&#125;</code>). Cada imatge referencia el seu fitxer mitjançant <code>bitmap.fileId</code> o <code>svg.fileId</code> i n'indica la mida en píxels.</td>
     </tr>
     <tr>
       <td><code>metadata</code></td>
-      <td>Títol, autor i la resta, per a les capçaleres i el PDF. El front matter del mateix capítol hi té preferència.</td>
+      <td>Títol, autoria i altres metadades per a les capçaleres i el PDF. Si el capítol té front matter propi, aquest hi té prioritat.</td>
     </tr>
     <tr>
       <td><code>continuation</code></td>
-      <td>El que han deixat els capítols anteriors: pàgines, numeració de pàgines, comptadors d'encapçalaments i de recursos. Vegeu <a href="#capítols-dun-llibre">Capítols d'un llibre</a>.</td>
+      <td>L'estat que han deixat els capítols anteriors: pàgines acumulades, numeració de pàgina i comptadors d'encapçalaments i de recursos. Consulta <a href="#capítols-dun-llibre">Capítols d'un llibre</a>.</td>
     </tr>
     <tr>
       <td><code>outline</code></td>
-      <td>Els encapçalaments del llibre i les marques d'índex amb les seves pàgines, per a un capítol que imprimeix l'índex general o un índex alfabètic.</td>
+      <td>Els encapçalaments del llibre i les entrades d'índex amb els números de pàgina corresponents, necessaris per a qualsevol capítol que imprimeixi l'índex general o un índex alfabètic.</td>
     </tr>
     <tr>
       <td><code>editing</code></td>
-      <td><code>true</code> per a un capítol on la gent escriu a la pàgina: cada espai té la seva pròpia parada del cursor i un paràgraf buit és un bloc. Un text sense aquestes coses es maqueta igual que sense l'opció. Vegeu <a href="/ca/docs/integration-editing#el-que-sescriu-té-un-lloc-la-maquetació-dedició">la maquetació d'edició</a>.</td>
+      <td>Passa <code>true</code> quan el capítol s'està editant directament a la pàgina: cada espai ofereix una parada pròpia per al cursor i els paràgrafs buits conserven el seu bloc. Un text sense aquests casos es maqueta exactament igual que sense l'opció. Consulta <a href="/ca/docs/integration-editing#el-que-sescriu-té-un-lloc-la-maquetació-dedició">la maquetació d'edició</a>.</td>
     </tr>
   </tbody>
 </table>
 
-La configuració és un `PostextConfig`: qualsevol part, amb els valors per
-defecte del motor per a la resta. El sistema desa l'objecte tal com l'ha
-escrit el seu editor de disseny o el Sandbox, i el passa a totes les
-maquetacions del llibre. Les pàgines de [Configuració](/ca/docs/configuration)
-descriuen cada camp.
+La configuració és un objecte `PostextConfig`. Només hi cal definir els camps que personalitzes: el motor completa la resta amb els seus valors per defecte. Pots desar aquest objecte tal com surt del teu editor de disseny o del Sandbox i reutilitzar-lo en tots els capítols del llibre. Trobaràs el detall de cada propietat a la secció de [Configuració](/ca/docs/configuration).
 
-`buildDocument` s'executa al fil que la crida i retorna quan el capítol és
-maquetat. No s'atura davant d'una referència errònia o d'un estil
-desconegut: hi posa un valor de substitució i l'anota a
-`doc.contentWarnings`, cada entrada amb un `kind` i, per als tipus de
-contingut, el rang del Markdown (`sourceStart`, `sourceEnd`) i la pàgina. Una
-variant que el conjunt de fonts no ha pogut proporcionar és una entrada
-`fontFallback`. Un sistema les mostra al costat del text, com fan les
-comprovacions del Sandbox. Els tipus es llisten a [Avisos del
-document](/ca/docs/configuration-programmatic-usage#avisos-del-document).
+`buildDocument` s'executa de manera síncrona al fil des d'on la crides i retorna el document un cop completada la composició. Mai no s'atura per una referència trencada o un estil desconegut: hi col·loca un substitut segur i registra la incidència a `doc.contentWarnings`, amb el tipus (`kind`) i, quan correspon al contingut, el rang dins del Markdown (`sourceStart`, `sourceEnd`) i la pàgina afectada. Si el conjunt de fonts no disposa d'una variant demanada, el motor hi afegeix una entrada `fontFallback`. Pots mostrar aquests avisos al costat del text, tal com fa el tauler de revisió del Sandbox; en tens el catàleg complet a [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document).
 
-**Les posicions.** Tots els rangs d'aquestes pàgines compten unitats de codi
-UTF-16 a la cadena `markdown` tal com es va passar: el front matter compta,
-un `\r` abans d'un salt de línia compta, i un caràcter de fora del pla
-multilingüe bàsic (un emoji, un caràcter xinès poc freqüent) en compta dues.
-Desa el text exactament tal com es va maquetar. Un sistema que canvia els
-finals de línia o la normalització Unicode en desar mou totes les posicions
-posteriors al canvi; fes-ho una sola vegada, en importar, abans de crear cap
-àncora.
+**Com es compten les posicions.** Tots els rangs de text que veuràs en aquesta documentació es mesuren en unitats de codi UTF-16 sobre la cadena `markdown` exacta que rep el motor. Això vol dir que el front matter hi compta, un retorn de carro `\r` abans d'un salt de línia també hi compta, i qualsevol caràcter fora del pla multilingüe bàsic (com un emoji o un ideograma xinès poc habitual) compta per dues unitats. Per això convé desar el text exactament tal com s'ha maquetat: si la teva aplicació canvia els finals de línia o aplica una normalització Unicode en desar, desplaçarà totes les posicions posteriors. Fes aquesta normalització una sola vegada, en importar el text, abans de crear cap àncora.
 
 ## Paquets
 
-Un fitxer `.postext` és un llibre sencer en un zip: un manifest
-`preset.json`, un fitxer Markdown per capítol, les imatges i els fitxers de
-font. El Sandbox, la línia d'ordres i la skill d'agent el llegeixen i
-l'escriuen. Un sistema pot desar el fitxer tal com és, o obrir-lo una vegada i
-guardar-ne les parts a les seves pròpies taules.
+Un fitxer `.postext` empaqueta un llibre sencer dins d'un zip: inclou el manifest `preset.json`, un fitxer Markdown per capítol, les imatges i les fonts. És el format comú del Sandbox, de la línia d'ordres i de la skill d'agent. Pots guardar el paquet sencer com un únic binari, o bé obrir-lo un sol cop i distribuir-ne les peces a les taules de la teva base de dades.
 
 ```js
 import { openBundle, loadBundleFonts, registerBundleImages, buildBundle } from 'postext';
 
 const bundle = await openBundle(await file.arrayBuffer(), { locale: 'en' });
-await loadBundleFonts(bundle);      // les seves variants, a document.fonts i al registre de fonts
-await registerBundleImages(bundle); // les seves imatges, descodificades per al canvas
+await loadBundleFonts(bundle);      // carrega les variants a document.fonts i al registre del motor
+await registerBundleImages(bundle); // descodifica les imatges per pintar-les al canvas
 
 const docs = buildBundle(bundle);   // un VDTDocument per capítol, en l'ordre del llibre
 ```
@@ -157,84 +128,64 @@ const docs = buildBundle(bundle);   // un VDTDocument per capítol, en l'ordre d
 <table>
   <thead>
     <tr>
-      <th>Camp del resultat d'<code>openBundle</code></th>
+      <th>Camp retornat per <code>openBundle</code></th>
       <th>Què conté</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>chapters</code></td>
-      <td><code>&#123; title, file, markdown &#125;</code> per capítol, en l'ordre del llibre. Les posicions de cada capítol compten dins del seu <code>markdown</code>.</td>
+      <td>Un array de <code>&#123; title, file, markdown &#125;</code> per capítol, en l'ordre del llibre. Les posicions de cada capítol es compten dins del seu propi <code>markdown</code>.</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td>La configuració, a punt per a <code>buildDocument</code>, amb l'idioma de l'edició aplicat i <code>customFonts</code> apuntant als fitxers de font del mateix paquet. Un manifest escrit per un motor més antic es llegeix a través de <code>migrateConfig</code> (vegeu <a href="#actualitzacions-del-motor">Actualitzacions del motor</a>).</td>
+      <td>La configuració a punt per passar a <code>buildDocument</code>, amb l'idioma de l'edició aplicat i <code>customFonts</code> apuntant a les fonts del paquet. Si el manifest es va escriure amb una versió anterior del motor, passa automàticament per <code>migrateConfig</code> (consulta <a href="#actualitzacions-del-motor">Actualitzacions del motor</a>).</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
-      <td>Els recursos, amb els peus de l'idioma llegit.</td>
+      <td>Els recursos del llibre, amb els peus i les notes corresponents a l'idioma obert.</td>
     </tr>
     <tr>
       <td><code>files</code></td>
-      <td>Cada fitxer del zip pel seu camí. El <code>fileId</code> d'un recurs és aquest camí, de manera que <code>bundle.files.get(fileId)</code> en dona els bytes.</td>
+      <td>Mapa amb tots els fitxers del zip indexats pel seu camí intern. El <code>fileId</code> de cada recurs coincideix amb aquest camí, de manera que <code>bundle.files.get(fileId)</code> en retorna els bytes directament.</td>
     </tr>
     <tr>
       <td><code>fonts</code></td>
-      <td>Una entrada per variant: <code>&#123; family, weight, style, format, file, bytes &#125;</code>.</td>
+      <td>Una entrada per cada variant tipogràfica del paquet: <code>&#123; family, weight, style, format, file, bytes &#125;</code>.</td>
     </tr>
     <tr>
       <td><code>locale</code>, <code>locales</code></td>
-      <td>L'idioma llegit, i tots els idiomes que porta el llibre.</td>
+      <td>L'idioma que s'ha obert i la llista completa d'idiomes disponibles al llibre.</td>
     </tr>
     <tr>
       <td><code>start</code></td>
-      <td>On comença el llibre quan forma part d'un de més llarg (pàgina 58, capítol 4). <code>buildBundle</code> maqueta el primer capítol a partir d'aquí.</td>
+      <td>El punt d'inici quan el paquet només conté una part d'un llibre més llarg (per exemple, pàgina 58, capítol 4). <code>buildBundle</code> arrenca el primer capítol des d'aquest punt.</td>
     </tr>
     <tr>
       <td><code>warnings</code></td>
-      <td>El que no s'ha pogut llegir: un fitxer de font que el zip no conté, una plantilla d'impressió que hi falta.</td>
+      <td>Incidències detectades en llegir el paquet, com un fitxer de font absent al zip o una plantilla d'impressió que no hi és.</td>
     </tr>
   </tbody>
 </table>
 
-`openBundle` llança un error quan els bytes no són un zip, quan no hi ha cap
-`preset.json` vàlid, o quan hi falta un capítol o una imatge que anomena el
-manifest.
+`openBundle` llança un error si els bytes no corresponen a un arxiu zip vàlid, si no hi ha cap `preset.json` correcte o si hi falta algun capítol o imatge declarats al manifest.
 
-`createBundle({ name, chapters, config, resources, files })` escriu el fitxer
-a partir dels registres del mateix sistema, per a una exportació o per
-passar-lo al Sandbox o a la línia d'ordres. Els seus `bytes` són el fitxer
-`.postext`.
+En sentit invers, `createBundle({ name, chapters, config, resources, files })` empaqueta els registres de la teva aplicació en un arxiu `.postext` —ideal per exportar còpies, obrir el llibre al Sandbox o processar-lo des de la línia d'ordres. La propietat `bytes` del resultat conté el fitxer llest per desar o descarregar.
 
-`layOutChapter(job, context)` és el pas que fa `buildBundle` per a cada
-capítol, per a un sistema que reparteix els capítols entre workers propis
-(`buildBundleParallel`). [Paquets .postext](/ca/docs/configuration-bundles)
-dona cada camp, els llibres en diversos idiomes, els paquets de disseny i el
-còdec de baix nivell.
+Si necessites repartir la composició entre diversos workers propis (`buildBundleParallel`), `layOutChapter(job, context)` executa exactament el pas que fa `buildBundle` per a cada capítol. Trobaràs l'especificació completa dels camps, les edicions multilingües, els paquets de disseny i el còdec de baix nivell a [Paquets .postext](/ca/docs/configuration-bundles).
 
 ## Fonts i imatges
 
 ### Fonts per a la maquetació
 
-La maquetació mesura cada paraula amb les variants que té el conjunt de fonts
-en el moment d'executar-se. Una variant que no s'ha carregat es mesura com
-una font de substitució, i les línies es parteixen per a aquesta font. Una
-pàgina pintada després amb la variant real mostra llavors text que sobrepassa
-l'amplada de la línia o no hi arriba. Carrega totes les variants abans de la
-primera maquetació.
+La composició tipogràfica mesura cada mot amb les variants de font disponibles en el moment exacte de maquetar. Si una variant encara no s'ha carregat, el motor mesura el text amb una font de substitució i calcula els salts de línia per a aquella mètrica. Si més tard la pàgina es pinta amb la font real, el text acabarà desbordant la caixa o quedant curt. La regla d'or és senzilla: carrega sempre totes les variants necessàries abans de la primera maquetació.
 
-`prepareFonts(content, config, options)` carrega les variants que demanen una
-configuració i el seu text: el cos, els encapçalaments, les llistes, els
-requadres, les taules, les capçaleres i la resta, en cada pes i inclinació
-que fa servir la configuració, per als caràcters que conté el text. Una
-variant que la pàgina web declara (una regla `@font-face`, un `FontFace` ja
-afegit) es carrega a través del conjunt de fonts. Una variant que la pàgina
-no declara es demana a `resolve`, que respon amb els fitxers:
+`prepareFonts(content, config, options)` s'encarrega de detectar i carregar totes les variants que requereixen el disseny i el text —cos, encapçalaments, llistes, requadres, taules, capçaleres i peu— amb el pes i la inclinació exactes i només per als caràcters presents al capítol. Si la pàgina web ja declara una variant (amb `@font-face` o un `FontFace` registrat), es carrega directament; si no, `prepareFonts` la demana a la teva funció `resolve`:
 
 ```js
 import { prepareFonts, buildDocument } from 'postext';
 
-// El magatzem de fonts del sistema: una URL (o uns bytes) per a una variant, o null.
+// Resolutor propi: retorna una URL (o uns bytes) per a cada variant, o null si no existeix.
 async function resolve(family, weight, style) {
   return `/fonts/${family.replaceAll(' ', '')}-${weight}-${style}.woff2`;
 }
@@ -244,50 +195,25 @@ const report = await prepareFonts({ markdown, resources }, config, { resolve });
 const doc = buildDocument({ markdown, resources }, config);
 ```
 
-`resolve(family, weight, style, { text, codePoints })` també pot respondre
-amb diversos fitxers (els trams `unicode-range` d'una variant). Una família
-servida en trams, com les famílies xineses, japoneses i àrabs de Google Fonts
-i Fontsource, porta només els trams que necessita el text.
-`buildDocumentWithFonts(content, config, { resolve })` prepara les variants,
-maqueta, carrega les variants que les pàgines han acabat necessitant i torna
-a maquetar. El contracte del resolutor, l'informe i els estils de xifres són
-a [Carregar les fonts abans de
-compondre](/ca/docs/configuration-programmatic-usage#carregar-les-fonts-abans-de-compondre).
+La funció `resolve(family, weight, style, { text, codePoints })` també pot retornar diversos fitxers corresponents als trams `unicode-range` d'una mateixa variant. Així, amb famílies servides en blocs (com les fonts xineses, japoneses o àrabs de Google Fonts i Fontsource), només descarregues els trams que realment fa servir el text. Si prefereixes encapsular tot el cicle en una sola crida, `buildDocumentWithFonts(content, config, { resolve })` prepara les fonts, maqueta el document, comprova si durant la composició ha calgut alguna variant addicional i, si és així, la carrega i recompon. Consulta el contracte complet del resolutor, l'informe i els estils de xifres a [Carregar les fonts abans de compondre](/ca/docs/configuration-programmatic-usage#carregar-les-fonts-abans-de-compondre).
 
-Un paquet porta les seves variants. `loadBundleFonts(bundle)` les afegeix a
-`document.fonts` i al registre de fonts del motor. Una família que el paquet
-anomena però no porta (una que espera de Google Fonts) l'ha de carregar
-igualment el sistema, amb `prepareFonts`.
+Quan treballes amb un paquet `.postext`, les fonts ja viatgen a dins: `loadBundleFonts(bundle)` les afegeix tant a `document.fonts` com al registre intern del motor. Ara bé, si el paquet referencia una família externa que no inclou al zip (per exemple, una font de Google Fonts), continua sent responsabilitat teva carregar-la amb `prepareFonts`.
 
-Les variants que arriben més tard (un tram per a un caràcter que s'acaba de
-teclejar, un pes que les pàgines han acabat fent servir) les veu la
-maquetació següent. `onFontsChanged` avisa el sistema quan passa, perquè pugui
-tornar a maquetar el capítol:
+Si més endavant arriba una variant nova —perquè algú acaba d'escriure un caràcter d'un altre alfabet o perquè un canvi de disseny activa un pes nou—, la maquetació següent ja la tindrà en compte. Pots subscriure't a `onFontsChanged` per remaquetar el capítol automàticament quan això passi:
 
 ```js
 import { onFontsChanged } from 'postext';
 
-const off = onFontsChanged((families) => relayout()); // funció pròpia del sistema
+const off = onFontsChanged((families) => relayout()); // crida a la teva funció de remaquetació
 ```
 
 ### Fonts en un worker de maquetació
 
-Un worker té el seu propi conjunt de fonts. Conté les variants que se li
-envien i les fonts instal·lades al sistema operatiu, i cap de les fonts web
-de la pàgina. El text en una família que el worker no té es mesura amb una
-font de substitució: el client del worker escriu un avís a la consola per
-família, i les estadístiques de la construcció la llisten a `missingFonts`.
+Un Web Worker té el seu propi conjunt de fonts, completament separat del de la pàgina web: només coneix les fonts del sistema operatiu i les variants que li enviïs explícitament, mai les fonts web carregades al document principal. Si el worker maqueta un text amb una família que no té, recorrerà a una font de substitució, deixarà un avís a la consola per família i l'anotarà a `missingFonts` dins de les estadístiques de construcció.
 
-`worker.prepareFonts(content, config, options)` executa `prepareFonts` a la
-pàgina web i envia al worker els fitxers de cada variant que ha trobat al
-registre de fonts: els fitxers del resolutor, les variants d'un paquet i les
-regles `@font-face` pròpies de la pàgina, quan la pàgina en pot llegir els
-fitxers. Amb cada família que anomena la configuració hi van les seves
-altres variants que té el registre (la cursiva i la negreta), encara que la
-configuració només demani la rodona: una caixa composta en una família
-pròpia posa les cursives en la cursiva d'aquesta família, i no en una que
-el worker trauria de la rodona. Per a aquestes variants no es baixa res. Un
-sistema que té els bytes a mà els envia ell mateix:
+La manera més còmoda de sincronitzar-les és cridar `worker.prepareFonts(content, config, options)`: executa `prepareFonts` a la pàgina principal i transfereix al worker els fitxers de totes les variants disponibles al registre (tant les del resolutor com les d'un paquet o les declarades amb `@font-face`, sempre que la pàgina en pugui llegir els bytes). A més, per a cada família que apareix a la configuració, hi envia també la resta de variants ja registrades (com la cursiva o la negreta) encara que la configuració només demani la rodona: així, un requadre o un èmfasi dins d'aquella família fa servir la cursiva autèntica en lloc d'una cursiva inclinada artificialment pel worker, sense cap descàrrega addicional.
+
+Si ja tens els bytes de les fonts en memòria, també els pots registrar directament:
 
 ```js
 await worker.registerFonts([
@@ -296,54 +222,37 @@ await worker.registerFonts([
 ]);
 ```
 
-`registerFonts` transfereix cada `buffer`: la còpia del sistema queda buida
-després, així que envia una còpia dels bytes que hagi de conservar. Una
-família els fitxers de la qual canvien amb el mateix nom es descarta primer
-amb `unregisterFonts([family])`.
+Tingues present que `registerFonts` transfereix la propietat de cada `buffer` al worker: el búfer original queda buit a la pàgina principal, així que envia'n una còpia si el necessites conservar. I si substitueixes els fitxers d'una família mantenint-ne el mateix nom, elimina primer la versió anterior amb `unregisterFonts([family])`.
 
 ### Imatges
 
-La maquetació llegeix la mida d'una imatge al seu recurs: `bitmap.width` i
-`bitmap.height` en píxels, o les de l'SVG. No necessita cap imatge. La
-pintura necessita la imatge descodificada, registrada amb el `fileId` del
-recurs abans que es pinti la pàgina:
+Durant la maquetació, el motor no necessita els píxels de cap imatge: en té prou amb les dimensions declarades al recurs (`bitmap.width` i `bitmap.height`, o les mesures de l'SVG) per reservar la caixa exacta a la pàgina. Les imatges reals només fan falta a l'hora de pintar el canvas; per això les has de descodificar i registrar amb el `fileId` del recurs abans de pintar la pàgina:
 
 ```js
 import { registerResourceImage, registerSvgImage } from 'postext';
 
-// Un mapa de bits.
+// Un mapa de bits
 const blob = await (await fetch(`/media/${fileId}`)).blob();
 registerResourceImage(fileId, await createImageBitmap(blob));
 
-// Un SVG: el seu codi, amb les variants que anomena el seu text incrustades.
+// Un SVG: el seu codi font, amb les variants tipogràfiques del seu text incrustades
 await registerSvgImage('map.svg', svgText);
 ```
 
-Una imatge que no s'ha registrat es pinta com una caixa grisa marcada «Image»
-o «SVG», i la resta de la pàgina com sempre. `registerBundleImages(bundle)`
-registra totes les imatges d'un paquet. Les imatges es guarden per còpia del
-mòdul del motor, a la pàgina web on es pinten: un worker de maquetació no les
-necessita. Una imatge que arriba després que el visor n'hagi pintat la pàgina
-necessita `viewer.repaint()`.
+Si una pàgina es pinta abans que una imatge estigui registrada, el motor no falla: dibuixa una caixa grisa marcada com «Image» o «SVG» i pinta la resta de la pàgina amb normalitat. Per als paquets `.postext`, `registerBundleImages(bundle)` registra de cop totes les imatges incloses al zip. Com que les imatges es desen dins la instància del motor a la pàgina principal (on té lloc el dibuix), el worker de maquetació no les necessita mai. Si una imatge arriba un cop el visor ja ha pintat la pàgina, només cal cridar `viewer.repaint()`.
 
 ## Capítols d'un llibre
 
-Un llibre es maqueta capítol a capítol. Cada capítol continua a partir de
-l'anterior: la seva primera pàgina cau al costat que deixen les pàgines
-anteriors, els números de pàgina continuen, el seu primer encapçalament `#` és
-el número de capítol següent, i les seves figures continuen la numeració. Un
-capítol que imprimeix l'índex general (`:::toc`) o un índex alfabètic
-(`:::index`) necessita les pàgines de tots els capítols.
+Un llibre es maqueta capítol rere capítol, però cada capítol depèn de tot el que el precedeix: la primera pàgina ha de caure en pàgina parella o senar segons on hagi acabat l'anterior, la foliació ha de continuar sense salts, el primer encapçalament `#` ha de prendre el número de capítol següent i les figures han de mantenir una numeració coherent. A més, si algun capítol imprimeix l'índex general (`:::toc`) o un índex alfabètic (`:::index`), necessita conèixer les pàgines finals de tot el llibre.
 
 ### El llibre sencer
 
-`buildBundle` fa tot això per a qualsevol objecte amb `chapters`, `config` i
-`resources`, no només per a un paquet obert:
+`buildBundle` resol tot aquest encadenament per a qualsevol objecte que contingui `chapters`, `config` i `resources` —no cal que provinguin d'un fitxer `.postext`:
 
 ```js
 import { buildBundle, createBundleLayoutCache } from 'postext';
 
-const layoutCache = createBundleLayoutCache(); // es conserva mentre el llibre és a la pantalla
+const layoutCache = createBundleLayoutCache(); // conserva-la mentre el llibre sigui obert
 
 const docs = buildBundle(
   { chapters: rows.map((row) => ({ markdown: row.markdown })), config, resources },
@@ -351,18 +260,18 @@ const docs = buildBundle(
 );
 ```
 
-- **Les metadades del llibre.** El front matter del primer capítol és el del llibre: el seu `title` i el seu `author` arriben a les capçaleres de tots els capítols i a `doc.metadata`. Un bloc de front matter al començament d'un capítol posterior no es llegeix, i els seus caràcters continuen comptant a les posicions d'aquell capítol.
-- **L'índex general i l'índex alfabètic.** El llibre es torna a maquetar, fins a tres vegades, mentre es continuen movent les etiquetes de pàgina que imprimeix l'índex.
-- **Només el que ha canviat.** Amb una `layoutCache` passada a cada construcció, un capítol les entrades del qual no han canviat es pren de la construcció anterior. `layoutCache.stats.laidOut[i]` diu quins capítols s'han maquetat. La memòria cau no veu les fonts: crea'n una de nova quan canviïn les variants.
-- **Un fil.** `buildBundle` s'executa al fil que la crida. Crida-la on no importi que la pàgina estigui ocupada (una importació, una exportació, un servidor), o en un worker propi del sistema. `buildBundleParallel(book, { layOutChapters })` dona els mateixos documents a partir d'un executor que maqueta diversos capítols alhora, en tants workers com n'iniciï el sistema.
+Convé tenir en compte quatre detalls de funcionament:
 
-Cada document sap on és: `doc.pageIndexOffset` és el nombre de pàgines que
-té al davant dins del llibre, i el `pageLabel` de cada pàgina és el número
-que hi ha imprès.
+- **Metadades del llibre.** El front matter del primer capítol defineix les metadades globals del llibre: el seu `title` i `author` alimenten les capçaleres de tots els capítols i `doc.metadata`. Si un capítol posterior inclou front matter propi a l'inici, el motor no l'interpreta com a metadades del llibre, però els seus caràcters continuen comptant en les posicions d'aquell capítol.
+- **Índex general i índex alfabètic.** El motor pot repetir la composició fins a tres vegades mentre canviïn els números de pàgina impresos als índexs, fins que les referències s'estabilitzen.
+- **Maquetació incremental amb memòria cau.** Si passes la mateixa `layoutCache` a construccions successives, els capítols sense canvis a les seves entrades es reutilitzen directament sense recalcular-los. Pots comprovar quins s'han recompost mirant `layoutCache.stats.laidOut[i]`. Com que aquesta memòria cau no detecta canvis de fonts, crea'n una de nova cada vegada que canviïn les variants carregades.
+- **Execució en un sol fil o en paral·lel.** `buildBundle` és síncrona al fil que la crida, de manera que encaixa en importacions, exportacions, processos de servidor o dins d'un worker propi. Si vols distribuir capítols en paral·lel entre diversos workers, `buildBundleParallel(book, { layOutChapters })` retorna exactament els mateixos documents a partir del teu propi executor.
+
+Cada `VDTDocument` resultant coneix la seva posició exacta dins l'obra: `doc.pageIndexOffset` indica quantes pàgines té al davant i cada pàgina porta a `pageLabel` el número de pàgina imprès.
 
 ### Un capítol al visor
 
-El visor mostra un document. Per al capítol `i`:
+El visor renderitza un document cada vegada. Per mostrar el capítol `i` amb el seu context dins del llibre:
 
 ```js
 import { createViewer } from 'postext-viewer';
@@ -370,36 +279,26 @@ import { createViewer } from 'postext-viewer';
 const viewer = createViewer(el, {
   document: docs[i],
   markdown: rows[i].markdown,
-  geometry: { ownChapter: i },          // la posició del capítol dins del llibre
-  spread: 'facing',                     // aparella les pàgines per pageIndexOffset, tal com s'enquaderna el llibre
-  labels: { page: 'Pàgina {label}' },   // el número de pàgina imprès, no el compte des d'1
+  geometry: { ownChapter: i },          // posició del capítol dins del llibre
+  spread: 'facing',                     // aparella les pàgines segons pageIndexOffset, com a l'enquadernació real
+  labels: { page: 'Pàgina {label}' },   // mostra el número de pàgina imprès, no un recompte des d'1
 });
 ```
 
-La selecció, les pulsacions i les marques compten dins del Markdown d'aquell
-capítol. Una pàgina d'un llibre compost pot contenir text que una història
-ha portat d'un altre capítol; allà, el `click` i el `caretAt` del visor donen
-un `chapter` al costat de la posició, i `ownChapter` diu al motor quin número
-vol dir el fitxer del mateix document (vegeu [El text a la
-pàgina](/ca/docs/integration-geometry)). Un sistema desa el capítol al costat
-de cada àncora, perquè les posicions d'una àncora no volen dir res al fitxer
-d'un altre capítol.
+La selecció, els clics i les marques es compten sempre dins del Markdown d'aquest capítol. En llibres de pàgines compostes, una pàgina pot incloure text provinent d'un altre capítol a través d'un fil compartit; en aquests casos, els esdeveniments `click` i `caretAt` del visor retornen el camp `chapter` al costat de la posició, i `ownChapter` indica al motor quin índex correspon al capítol actual (consulta [El text a la pàgina](/ca/docs/integration-geometry)). Desa sempre l'identificador del capítol al costat de cada àncora, perquè una posició només té sentit dins del seu fitxer original.
 
 ### Un capítol tot sol
 
-Mentre una persona treballa en un capítol, el sistema maqueta aquell capítol
-tot sol, en un worker, moltes vegades. Li dona el que li donaria el llibre
-que l'envolta: una `continuation` i l'`outline` del llibre. Totes dues coses
-es llegeixen d'una maquetació del llibre sencer:
+Quan algú edita un capítol en viu, no té sentit recompondre el llibre sencer a cada tecla: n'hi ha prou de maquetar aquest capítol aïlladament en un worker. Perquè les pàgines, els números de capítol i les referències surtin exactament com en el llibre complet, li has de passar dos valors extrets d'una maquetació prèvia de l'obra sencera: `continuation` i `outline`.
 
 ```js
 import { continuationAfter, contentOutline, outlineFromDoc } from 'postext';
 
-/** El que el capítol `i` necessita de la resta del llibre, llegit de `docs`
- *  (un document maquetat per capítol, de buildBundle). */
+/** Recull el context que el capítol `i` necessita de la resta del llibre,
+ *  a partir de `docs` (els documents retornats per buildBundle). */
 function chapterContext(chapters, docs, config, resources, i) {
-  let counters;                // els comptadors al final dels capítols fins ara
-  let inherited;               // els que hereta el capítol `i`
+  let counters;                // comptadors acumulats fins al capítol actual
+  let inherited;               // comptadors que hereta el capítol `i`
   const outline = [];
   chapters.forEach(({ markdown }, k) => {
     if (k === i) inherited = counters;
@@ -417,22 +316,16 @@ function chapterContext(chapters, docs, config, resources, i) {
 }
 ```
 
-- `continuationAfter(content, config, before)` llegeix els comptadors només del text, sense maquetar: encapçalaments, figures i taules, notes al peu numerades al llarg del llibre, la `:::part` oberta. Encadena-la capítol a capítol.
-- La meitat de pàgines (`pageIndexOffset`, `pageNumbering`) ve de les pàgines anteriors. Una edició que canvia el nombre de pàgines d'un capítol canvia el costat on comencen tots els capítols posteriors, de manera que el sistema torna a maquetar el llibre (amb la seva `layoutCache`, només el que s'ha mogut) quan canvia l'última pàgina d'un capítol.
-- Passa `outline` a cada capítol maquetat tot sol, no només al que imprimeix l'índex. Un capítol sense `outline` en deriva un de propi i es torna a maquetar fins que les seves etiquetes de pàgina s'estabilitzen; en una construcció d'edició, això és una passada més a cada tecla.
-- Un llibre que imprimeix el seu total de pàgines (`{bookTotalPages}`) passa també `bookPageCount` a la continuació.
+- **Comptadors sense maquetar.** `continuationAfter(content, config, before)` calcula els comptadors llegint només el Markdown —encapçalaments, figures, taules, notes al peu contínues i la `:::part` oberta— sense necessitat de compondre pàgines. Només cal encadenar-la capítol rere capítol.
+- **Continuació de pàgines.** `pageIndexOffset` i `pageNumbering` surten de l'última pàgina del capítol anterior. Si una edició afegeix o elimina pàgines en un capítol, pot canviar si els capítols següents arrenquen en pàgina parella o senar; en aquest moment convé tornar a passar `buildBundle` (amb la `layoutCache`, de manera que només es remaquetaran els capítols afectats).
+- **Passa sempre `outline`.** Facilita l'`outline` a qualsevol capítol que maquetis tot sol, no només al que inclou un índex. Sense `outline`, el motor en construeix un de propi i fa passades extra fins que les etiquetes de pàgina s'estabilitzen —un cost innecessari a cada tecla durant l'edició.
+- **Total de pàgines del llibre.** Si el disseny imprimeix `{bookTotalPages}`, afegeix també `bookPageCount` a la `continuation`.
 
-La funció cobreix un llibre les històries del qual no salten entre fitxers de
-capítol. Un llibre amb aquests salts (pàgines compostes el text de les quals
-continua en un capítol posterior) es maqueta amb `buildBundle`, que passa les
-històries d'un capítol a l'altre.
+Aquesta funció cobreix qualsevol llibre on els fils de text no saltin d'un fitxer de capítol a un altre. Si treballes amb llibres de pàgines compostes on un mateix fil continua en el capítol següent, maqueta'ls amb `buildBundle`, que gestiona automàticament aquest pas entre capítols.
 
 ## Maquetació en un worker
 
-Un capítol maquetat per primera vegada triga una dècima de segon o més, i un
-llibre sencer, segons. Al fil principal de la pàgina web, aquest temps
-bloqueja el teclat, el desplaçament i la pintura. `postext/worker` executa la
-mateixa maquetació en un Web Worker:
+La primera maquetació d'un capítol pot trigar una dècima de segon o més, i la d'un llibre sencer, uns quants segons. Si ho executes al fil principal del navegador, la interfície quedarà congelada i es bloquejaran el teclat, el desplaçament i el dibuix. El submòdul `postext/worker` porta tota la composició a un Web Worker:
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
@@ -443,58 +336,48 @@ await worker.prepareFonts({ markdown, resources }, config, { resolve });
 const doc = await worker.build({ markdown, resources }, config);
 ```
 
-`build(content, config, options)` rep el mateix que `buildDocument` i es
-resol amb el mateix document. El worker conserva una memòria cau de mesures
-durant tota la seva vida, de manera que una segona construcció d'un text amb
-un paràgraf canviat només mesura aquell paràgraf.
+`worker.build(content, config, options)` accepta els mateixos paràmetres que `buildDocument` i retorna el mateix `VDTDocument`. A més, el worker manté una memòria cau de mesures activa durant tot el seu cicle de vida: si només canvies un paràgraf, la maquetació següent només torna a mesurar aquell paràgraf.
 
 <table>
   <thead>
     <tr>
       <th>Opció de <code>build</code></th>
-      <th>Què fa</th>
+      <th>Comportament</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>signal</code></td>
-      <td>Un <code>AbortSignal</code>. Avortar-lo rebutja la construcció amb un <code>AbortError</code>; el worker l'atura al bloc següent, o la descarta si encara no ha començat.</td>
+      <td>Un <code>AbortSignal</code>. Si l'avortes, la promesa es rebutja amb un <code>AbortError</code>; el worker atura la composició al bloc següent o la descarta si encara era a la cua.</td>
     </tr>
     <tr>
       <td><code>onProgress</code></td>
-      <td>Es crida com a molt cada 80 ms amb <code>&#123; pass, blocks, totalBlocks, pages &#125;</code>: la passada de col·locació, els blocs col·locats sobre el total, les pàgines obertes.</td>
+      <td>Es crida com a molt cada 80 ms amb <code>&#123; pass, blocks, totalBlocks, pages &#125;</code>: passada actual, blocs col·locats respecte al total i pàgines obertes.</td>
     </tr>
     <tr>
       <td><code>onStats</code></td>
-      <td>Es crida abans que la construcció es resolgui amb <code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>.</td>
+      <td>Es crida just abans que es resolgui la construcció amb <code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>.</td>
     </tr>
     <tr>
       <td><code>resourcesKey</code></td>
-      <td>Un nom per a la llista de recursos. Les construccions amb la mateixa clau envien la llista una sola vegada; el worker la conserva. Canvia la clau quan canviï la llista.</td>
+      <td>Identificador de la llista de recursos. Mentre la clau no canviï, el client només envia la llista una vegada i el worker la reutilitza. Canvia la clau sempre que modifiquis els recursos.</td>
     </tr>
     <tr>
       <td><code>cacheKey</code></td>
-      <td>Una empremta de tot allò de què depèn el document. El worker conserva els seus últims vuit documents per clau i respon una repetició a partir d'ells.</td>
+      <td>Empremta de totes les entrades de què depèn el document. El worker conserva fins als vuit últims documents per clau i respon a l'instant si es repeteix.</td>
     </tr>
     <tr>
       <td><code>tapesKey</code></td>
-      <td>El nom del document que s'està editant (l'id d'un capítol). Vegeu <a href="#un-capítol-que-canvia">Un capítol que canvia</a>.</td>
+      <td>Identificador estable del capítol en edició (per exemple, el seu <code>id</code>). Consulta <a href="#un-capítol-que-canvia">Un capítol que canvia</a>.</td>
     </tr>
   </tbody>
 </table>
 
-La configuració passa al worker una sola vegada. El client compara la
-`config` de cada construcció amb l'última que ha enviat, pel seu text JSON, i
-quan és igual n'envia un número al seu lloc; el worker maqueta amb l'objecte
-que té. Per tant, una `config` modificada al lloc es detecta i es torna a
-enviar. Una `config` que no es pot escriure com a JSON (una amb un cicle)
-s'envia amb cada construcció.
+La configuració tampoc no viatja innecessàriament a cada petició. El client compara la `config` de cada crida amb l'última enviada mitjançant la seva representació JSON: si coincideixen, envia només un identificador numèric i el worker reutilitza l'objecte que ja té. Si mutes `config` al lloc, el canvi es detecta i es reenvia. Només en el cas excepcional d'una `config` no serialitzable a JSON (per exemple, amb referències circulars) s'envia sencera a cada construcció.
 
 ### Construccions en ordre
 
-El worker maqueta una construcció cada vegada, en l'ordre en què s'han
-demanat. Una construcció nova no atura una de més antiga. Una previsualització
-que només vol l'últim text avorta la construcció anterior:
+El worker processa una maquetació rere l'altra en ordre d'arribada: iniciar una petició nova no cancel·la automàticament la que hi ha en curs. En una previsualització on només t'interessa l'últim estat del text, avorta explícitament la petició anterior:
 
 ```js
 let pending = null;
@@ -511,19 +394,11 @@ async function relayout(markdown) {
 }
 ```
 
-`worker.dispose()` acaba el worker i rebutja amb un `AbortError` totes les
-construccions encara pendents. Crida-la quan desaparegui la vista que és
-propietària del worker.
+Quan la vista que gestiona el worker es desmunti, crida `worker.dispose()` per tancar el fil i rebutjar amb un `AbortError` les construccions que encara quedin pendents.
 
 ### Un capítol que canvia
 
-`tapesKey` anomena el capítol que s'està editant. El worker conserva el que
-va anotar l'última construcció amb aquest nom, els punts de control de cada
-passada de col·locació, i maqueta el text següent a partir de la pàgina
-anterior a l'edició. Després envia només les pàgines que han canviat
-(`stats.pagesSent`), i el client dona al sistema els mateixos objectes de
-pàgina que abans per a les altres. `viewer.setDocument` conserva aquestes
-pàgines, la seva pintura i les capes del sistema sense comparar-les.
+Quan edites un capítol llarg en directe, passar `tapesKey` accelera dràsticament cada remaquetació. El worker recorda els punts de control de cada passada de l'última construcció associada a aquell identificador i reprèn la composició des de la pàgina immediatament anterior al punt editat. Un cop acabada, només transfereix les pàgines que han canviat (`stats.pagesSent`), i el client reutilitza els mateixos objectes de pàgina per a tota la resta. Gràcies a això, `viewer.setDocument` conserva intactes les pàgines que no s'han mogut, juntament amb el seu dibuix i les teves capes personalitzades, sense haver-les de comparar.
 
 ```js
 const doc = await worker.build(
@@ -534,20 +409,20 @@ const doc = await worker.build(
 viewer.setDocument(doc, { markdown, caret });
 ```
 
-- Un nom cada vegada. Una construcció amb un altre nom comença aquell capítol de nou, i descarta el que el worker tenia del primer.
-- Un capítol de menys de 24 pàgines es maqueta sencer a cada construcció, amb nom o sense: per sota d'aquesta mida, anotar els punts de control costa més del que estalvia.
-- Un document construït amb un nom no es guarda a la memòria cau de documents.
-- Les pàgines conservades de la construcció anterior són els mateixos objectes, amb les posicions desplaçades al lloc cap al text nou. Per tant, un document que una construcció anterior amb el nom ha retornat no és un registre del seu propi text: guarda el Markdown al seu costat, o guarda només l'últim document.
-- L'opció està marcada com a experimental als tipus: el seu nom i la seva forma encara poden canviar en una versió menor.
+Tingues en compte aquests límits i comportaments:
 
-L'editor de pàgines (`createPageEditor` de `postext-viewer/editor`) fa
-funcionar el worker d'aquesta manera, i és el model per a un sistema que
-escriu el seu propi bucle:
+- **Un sol capítol actiu alhora.** Si fas una construcció amb un altre `tapesKey`, el worker descarta els punts de control anteriors i arrenca de zero per al capítol nou.
+- **Llindar de 24 pàgines.** Els capítols de menys de 24 pàgines es maqueten sempre sencers, amb `tapesKey` o sense: per sota d'aquesta extensió, mantenir punts de control costa més temps del que estalvia.
+- **Sense memòria cau de documents.** Les construccions amb `tapesKey` no s'emmagatzemen a la memòria cau dels vuit últims documents del worker.
+- **Reutilització d'objectes de pàgina.** Les pàgines conservades de la construcció anterior són literalment els mateixos objectes, amb les posicions internes actualitzades al nou text. Per això un document retornat anteriorment amb `tapesKey` deixa de correspondre al seu Markdown antic: guarda el Markdown al costat si necessites historial, o conserva únicament l'últim document.
+- **API experimental.** Als tipus TypeScript aquesta opció consta com a experimental: tant el nom com la signatura poden evolucionar en versions menors.
 
-- Inicia un worker propi, o pren el del sistema (`worker`), i construeix cada estat del text amb un sol nom, amb `editing: true`, una `resourcesKey` que canvia quan `setConfig` porta una llista de recursos nova, i la configuració enviada una sola vegada.
-- Prepara les fonts al worker abans de la primera maquetació, després d'un disseny nou, i de nou quan es tecleja un caràcter que no tenia cap text anterior: la seva variant pot ser en un altre tram de la família. No comença cap maquetació mentre hi ha fonts en camí.
-- Manté una sola construcció en curs. Quan arriba i el text ja ha canviat, demana el text tal com és ara. Les construccions no s'avorten: una tecla premuda durant una construcció la maqueta la construcció següent.
-- La seva opció `layout` substitueix el worker per una funció del sistema, `(content, config) => document`. Un sistema el capítol del qual és dins d'un llibre hi afegeix el context del capítol:
+L'editor de pàgines (`createPageEditor` de `postext-viewer/editor`) segueix precisament aquest patró i serveix de referència si construeixes el teu propi bucle d'edició:
+
+- Obre el seu propi worker (o reutilitza el que li passis a `worker`) i maqueta cada canvi amb un únic `tapesKey`, `editing: true`, una `resourcesKey` que varia quan `setConfig` aporta recursos nous i la configuració enviada una sola vegada.
+- Prepara les fonts al worker abans de la primera composició, cada vegada que canvia el disseny i també quan l'usuari escriu un caràcter que no havia aparegut abans (per si requereix un nou tram `unicode-range`). Mai no inicia una maquetació mentre hi ha fonts carregant-se.
+- Manté una sola construcció activa alhora, sense avortar-la: si entren tecles mentre el worker treballa, espera que acabi i llança una sola construcció nova amb l'estat més recent del text.
+- L'opció `layout` et permet substituir la crida interna per una funció pròpia `(content, config) => document`, ideal per injectar el context del capítol dins d'un llibre complet:
 
 ```js
 import { createPageEditor } from 'postext-viewer/editor';
@@ -566,78 +441,62 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-Amb `layout` l'editor no carrega fonts: el sistema les prepara abans al seu
-worker. [L'editor de pàgines](/ca/docs/integration-page-editor) explica la
-resta: l'historial, la maquetació per endavant del worker al fil de la mateixa
-pàgina web, el desament i els temps mesurats d'una tecla.
+Quan passes `layout`, l'editor delega la càrrega de fonts a la teva aplicació: assegura't d'haver-les preparat prèviament al worker. Trobaràs la resta de detalls —historial, maquetació anticipada al fil principal, desament i latència per tecla— a [L'editor de pàgines](/ca/docs/integration-page-editor).
 
 ### Des d'una CDN
 
-Amb un empaquetador (Vite, webpack, Next.js), `createLayoutWorker()` no
-necessita opcions: l'empaquetador emet el worker com un fitxer de
-l'aplicació. Carregat des d'esm.sh, inicia el worker corresponent de la
-mateixa versió amb un mòdul d'una línia en una URL `blob:`. Qualsevol altre
-servidor s'anomena amb `createLayoutWorker({ url })`, i ha de permetre les
-peticions d'origen creuat. Vegeu [Carregar el worker des d'una
-CDN](/ca/docs/configuration-programmatic-usage#carregar-el-worker-des-duna-cdn).
+Si fas servir un empaquetador modern (Vite, webpack o Next.js), `createLayoutWorker()` funciona sense cap opció perquè l'empaquetador genera automàticament el fitxer del worker. Si carregues la biblioteca des d'`esm.sh`, el mòdul arrenca el worker de la mateixa versió mitjançant un breu mòdul en una URL `blob:`. Per a qualsevol altre servidor o CDN, indica l'adreça amb `createLayoutWorker({ url })` i assegura't que el servidor permeti peticions d'origen creuat (CORS). Trobaràs els detalls a [Carregar el worker des d'una CDN](/ca/docs/configuration-programmatic-usage#carregar-el-worker-des-duna-cdn).
 
 ## Memòries cau
+
+Postext combina diversos nivells de memòria cau perquè la maquetació i el pintat siguin ràpids sense repetir feina:
 
 <table>
   <thead>
     <tr>
       <th>Memòria cau</th>
-      <th>On</th>
-      <th>Conserva</th>
-      <th>Es descarta</th>
+      <th>On viu</th>
+      <th>Què conserva</th>
+      <th>Quan s'invalida</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Mesures</td>
-      <td>El worker, una durant tota la seva vida; al fil principal, la <code>createMeasurementCache()</code> que el sistema passa a <code>buildDocument</code> o a <code>buildBundle</code></td>
-      <td>Cada paràgraf mesurat, pel seu text, les seves fonts, la seva amplada i les opcions de partició de línies</td>
-      <td>Per família, quan canvien les variants d'aquella família</td>
+      <td>Dins del worker (tota la seva vida); al fil principal, amb la instància de <code>createMeasurementCache()</code> que passes a <code>buildDocument</code> o <code>buildBundle</code></td>
+      <td>Cada paràgraf mesurat, indexat pel text, les fonts, l'amplada i les opcions de partició de línies</td>
+      <td>Per família, quan canvien les variants carregades d'aquella família</td>
     </tr>
     <tr>
       <td>Documents</td>
-      <td>El worker</td>
-      <td>Els últims vuit documents, per <code>cacheKey</code></td>
-      <td>Quan canvia qualsevol variant</td>
+      <td>Al worker</td>
+      <td>Els vuit últims documents, indexats per <code>cacheKey</code></td>
+      <td>Quan canvia qualsevol variant de font</td>
     </tr>
     <tr>
       <td>Punts de control</td>
-      <td>El worker</td>
-      <td>Els d'un capítol, per <code>tapesKey</code></td>
-      <td>En una construcció amb un altre nom</td>
+      <td>Al worker</td>
+      <td>L'estat intermedi d'un capítol, indexat per <code>tapesKey</code></td>
+      <td>Quan s'executa una construcció amb un altre <code>tapesKey</code></td>
     </tr>
     <tr>
       <td>Capítols d'un llibre</td>
-      <td>La <code>createBundleLayoutCache()</code> del sistema</td>
-      <td>El document de cada capítol, per les seves entrades</td>
-      <td>Mai per si sola: crea'n una de nova quan canviïn les variants</td>
+      <td>A la instància de <code>createBundleLayoutCache()</code> de la teva aplicació</td>
+      <td>El document maquetat de cada capítol, segons les seves entrades</td>
+      <td>Mai automàticament: crea'n una de nova quan canviïn les fonts</td>
     </tr>
     <tr>
       <td>Pàgines a la pantalla</td>
-      <td>El visor</td>
-      <td>La pintura de cada pàgina visible</td>
-      <td>Quan la pàgina surt de la finestra pintada o canvia</td>
+      <td>Al visor</td>
+      <td>La imatge pintada de cada pàgina visible</td>
+      <td>Quan la pàgina surt de la finestra visible o canvia el contingut</td>
     </tr>
   </tbody>
 </table>
 
-`worker.warm(content, config, { cacheKey })` maqueta un document a la memòria
-cau del worker sense retornar-lo, per a un capítol que la persona potser
-obrirà després. La `build` següent amb aquesta clau respon de seguida.
-L'opció `editing` forma part de la clau que fa servir el worker; el sistema
-no l'ha de posar a la seva.
+Si preveus que l'usuari obrirà aviat un altre capítol, pots avançar-te amb `worker.warm(content, config, { cacheKey })`: el worker el maqueta en segon pla i el desa a la memòria cau sense retornar-lo, de manera que la crida posterior a `build` amb la mateixa clau respondrà de seguida. El worker ja incorpora l'opció `editing` a la seva clau interna, així que no cal que l'incloguis tu.
 
-Una `cacheKey` l'ha de fer el sistema, a partir del que llegeix la
-maquetació: el Markdown, la configuració, els recursos, la continuació i
-l'`outline`, i la versió del motor. `stableStringify(value)` de `postext`
-escriu JSON amb les claus de cada objecte ordenades, de manera que continguts
-iguals donen el mateix text, i `hashStringWide(text)` en fa un resum en dos
-resums de 32 bits i la longitud, una clau que no confon dos textos llargs:
+La `cacheKey` ha de reflectir totes les entrades que determinen la maquetació: la versió del motor, el Markdown, la configuració, els recursos, la continuació i l'`outline`. Postext inclou dues utilitats pensades exactament per construir-la: `stableStringify(value)` serialitza objectes JSON amb les claus ordenades de manera determinista, i `hashStringWide(text)` en calcula una empremta amb dos resums de 32 bits més la longitud per evitar col·lisions en textos llargs:
 
 ```js
 import { hashStringWide, stableStringify } from 'postext';
@@ -649,63 +508,62 @@ const cacheKey = hashStringWide(stableStringify([ENGINE, markdown, config, resou
 
 ## Què cal desar
 
-El que un sistema conserva d'un llibre, i per què:
+Aquesta taula resumeix les dades mínimes que ha de conservar la teva aplicació per cada llibre i el motiu de cadascuna:
 
 <table>
   <thead>
     <tr>
-      <th>Registre</th>
-      <th>Per què</th>
+      <th>Què deses</th>
+      <th>Per què és necessari</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Un text Markdown per capítol, en l'ordre del llibre</td>
-      <td>Les àncores, les marques i les edicions compten dins del text d'un capítol. Un llibre desat com un sol text mouria totes les posicions de tots els capítols posteriors a una edició.</td>
+      <td>Les àncores, les marques i les edicions es compten dins del text de cada capítol. Si desessis tot el llibre en una sola cadena, qualsevol edició desplaçaria les posicions de tots els capítols següents.</td>
     </tr>
     <tr>
-      <td>La configuració, amb <code>configVersion</code></td>
-      <td>La configuració diu com es compon el llibre; la versió diu amb quines regles es va escriure, perquè un motor posterior la llegeixi tal com es volia (vegeu <a href="#actualitzacions-del-motor">Actualitzacions del motor</a>).</td>
+      <td>La configuració i el seu <code>configVersion</code></td>
+      <td>La configuració defineix el disseny; la versió registra amb quines regles del motor es va crear, perquè una versió futura la pugui migrar fidelment (consulta <a href="#actualitzacions-del-motor">Actualitzacions del motor</a>).</td>
     </tr>
     <tr>
-      <td>Els recursos, i els seus fitxers per <code>fileId</code></td>
-      <td>Un registre de recurs conté el peu, la taula o la mida de la imatge; el fitxer és el que es pinta. El <code>fileId</code> és el lligam entre tots dos.</td>
+      <td>Els recursos i els seus fitxers per <code>fileId</code></td>
+      <td>El registre de recurs desa el peu, la taula o les mides de la imatge, mentre que el fitxer aporta el contingut que es pinta. El <code>fileId</code> els vincula.</td>
     </tr>
     <tr>
-      <td>Els fitxers de font, o on aconseguir-los</td>
-      <td>Les pàgines només són correctes amb les variants amb què es van maquetar.</td>
+      <td>Els fitxers de font (o com obtenir-los)</td>
+      <td>Les pàgines només mantenen els seus salts de línia i l'aspecte original amb les mateixes variants tipogràfiques amb què es van maquetar.</td>
     </tr>
     <tr>
-      <td>La versió del motor amb què es van maquetar les pàgines</td>
-      <td>Per saber quan les pàgines desades, els recomptes de pàgines i les imatges de pàgina han quedat obsolets.</td>
+      <td>La versió del motor amb què s'han maquetat les pàgines</td>
+      <td>Et permet saber de seguida quan els recomptes de pàgines, les dades desades o les miniatures han quedat desactualitzats.</td>
     </tr>
     <tr>
-      <td>Per capítol, el seu nombre de pàgines i el número de la seva última pàgina, amb segells</td>
-      <td>Un llibre s'obre amb els capítols ja al seu lloc, i només maqueta el capítol que és a la pantalla.</td>
+      <td>Per capítol, el nombre de pàgines i la darrera pàgina, amb segells d'entrada</td>
+      <td>Permet obrir el llibre amb tots els capítols ubicats a la seva pàgina real i maquetar només el que és visible a la pantalla.</td>
     </tr>
   </tbody>
 </table>
 
-Un esquema, en SQL; qualsevol magatzem que conservi els mateixos camps
-servirà:
+A continuació tens un esquema orientatiu en SQL; pots adaptar-lo a qualsevol base de dades que conservi aquests mateixos camps:
 
 ```sql
 create table books (
   id              text primary key,
-  config          json not null,      -- PostextConfig, tal com l'ha escrit l'editor de disseny del sistema
-  config_version  integer not null,   -- CONFIG_VERSION quan es va escriure config (22 a postext 1.112.0)
+  config          json not null,      -- PostextConfig, tal com l'escriu el teu editor de disseny
+  config_version  integer not null,   -- CONFIG_VERSION en el moment de desar config (22 a postext 1.112.0)
   locale          text not null
 );
 
 create table chapters (
   id        text primary key,
   book_id   text not null references books(id),
-  position  integer not null,         -- ordre del llibre, des de 0: l'`ownChapter` del visor
-  markdown  text not null             -- byte a byte el que es va maquetar
+  position  integer not null,         -- ordre dins el llibre, des de 0 (el valor `ownChapter` del visor)
+  markdown  text not null             -- exactament, byte a byte, tal com es va maquetar
 );
 
 create table resources (
-  id       text not null,             -- l'id que anomena el Markdown
+  id       text not null,             -- identificador referenciat des del Markdown
   book_id  text not null references books(id),
   record   json not null,             -- Resource: kind, caption, bitmap { fileId, width, height }…
   primary key (book_id, id)
@@ -713,51 +571,37 @@ create table resources (
 
 create table files (
   book_id  text not null references books(id),
-  file_id  text not null,             -- el fileId d'un recurs, o el d'una font
+  file_id  text not null,             -- fileId d'un recurs o d'una font
   bytes    blob not null,
   primary key (book_id, file_id)
 );
 
--- El que ha donat una maquetació de cada capítol, vàlid mentre els seus segells coincideixin.
+-- Resum de la maquetació de cada capítol, vàlid mentre els segells coincideixin.
 create table chapter_pages (
   chapter_id        text primary key references chapters(id),
-  engine            text not null,     -- la versió de postext
-  inputs            text not null,     -- hashStringWide(stableStringify(...)) del que es maqueta el capítol
+  engine            text not null,     -- versió de postext
+  inputs            text not null,     -- hashStringWide(stableStringify(...)) de les entrades del capítol
   page_count        integer not null,
   last_page_number  integer not null,
   last_page_format  text not null
 );
 ```
 
-Els registres de pàgines són propis del sistema; el motor no té cap format
-per a ells. Un registre els segells del qual coincideixen dona al capítol
-següent el seu `pageIndexOffset` i el seu `pageNumbering` sense maquetar. El
-Sandbox conserva els mateixos registres, i els escriu als fitxers `.postext`
-que exporta com a `layouts.json`, que `openBundle` ignora. [Servidor i cadenes de
-processament](/ca/docs/integration-server) parla d'aquest fitxer.
+Aquests registres de pàgines pertanyen a la teva aplicació: el motor no imposa cap format. Mentre els segells coincideixin, pots deduir el `pageIndexOffset` i el `pageNumbering` del capítol següent sense haver de maquetar els anteriors. El Sandbox fa servir la mateixa estratègia i exporta aquests resums dins dels fitxers `.postext` amb el nom `layouts.json`, un fitxer que `openBundle` ignora (en trobaràs més informació a [Servidor i cadenes de processament](/ca/docs/integration-server)).
 
-Les àncores dels comentaris i dels ressaltats van en taules pròpies, amb l'id
-del capítol al costat de cadascuna: vegeu [Àncores i
-edicions](/ca/docs/integration-anchors).
+Les àncores dels comentaris i dels ressaltats s'han de desar en taules pròpies associades sempre a l'`id` del seu capítol; consulta [Àncores i edicions](/ca/docs/integration-anchors).
 
 ## Actualitzacions del motor
 
-Un llibre maquetat i aprovat ha de conservar les seves pàgines quan el
-sistema adopta una versió nova de Postext. El motor té tres recursos per
-aconseguir-ho, i el sistema un.
+Un llibre ja maquetat i aprovat per a impressió o publicació ha de conservar intactes les seves pàgines quan actualitzes Postext. Per aconseguir-ho, el motor ofereix tres garanties i la teva aplicació n'aporta una quarta.
 
-**Les regles estan numerades.** `CONFIG_VERSION` (22 a postext 1.112.0)
-anomena les regles per a les quals s'ha escrit una configuració. Quan una
-versió canvia el que vol dir un paràmetre, o el que fa el motor on no se'n
-dona cap, el número puja, i `migrateConfig` escriu en una configuració més
-antiga el valor que conserva el resultat antic: una fixació. Desa el número
-amb la configuració, i llegeix la configuració a través de `migrateConfig`:
+**1. Les regles de configuració estan versionades.** `CONFIG_VERSION` (22 a postext 1.112.0) identifica el joc de regles vigent quan es va desar una configuració. Si una versió posterior modifica el significat d'un paràmetre o el seu valor per defecte, aquest número augmenta i `migrateConfig` escriu a les configuracions antigues els valors explícits necessaris per conservar el comportament anterior (les anomenades fixacions de compatibilitat). Desa sempre `config_version` juntament amb `config` i aplica la migració en carregar:
 
 ```js
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
 
-const book = await db.getBook(bookId);          // crida pròpia del sistema
-const chapters = await db.getChapters(bookId);  // crida pròpia del sistema
+const book = await db.getBook(bookId);          // consulta a la teva base de dades
+const chapters = await db.getChapters(bookId);  // consulta a la teva base de dades
 let config = book.config;
 if (book.config_version !== CONFIG_VERSION) {
   config = migrateConfig(config, book.config_version, { content: chapters.map((c) => c.markdown) });
@@ -765,27 +609,13 @@ if (book.config_version !== CONFIG_VERSION) {
 }
 ```
 
-`content` és el Markdown del llibre. La majoria de fixacions només es donen
-on el text conté allò a què es refereixen (fórmules, una figura en línia, un
-encapçalament), cosa que manté curta la configuració desada. Sense
-`content`, es donen totes les fixacions que demana la versió. Migra una sola
-vegada i desa el resultat amb el número nou: algunes fixacions multipliquen
-un valor, i una configuració migrada dues vegades canviaria dues vegades.
-`openBundle` fa això amb el manifest d'un paquet. Les fixacions, una per cada
-canvi de regles, es llisten a [Paquets escrits per postext 1.4 o
-anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior).
+El paràmetre `content` rep el Markdown del llibre perquè `migrateConfig` només afegeixi les fixacions que realment afecten el text (per exemple, si hi ha fórmules, figures en línia o certs encapçalaments), mantenint neta la configuració desada. Si omets `content`, s'hi escriuen totes les fixacions de la versió. Executa la migració **una sola vegada** i desa el resultat amb el nou número de versió: com que algunes fixacions multipliquen un valor existent, migrar dues vegades la mateixa configuració alteraria el resultat. `openBundle` ja aplica aquest procés automàticament en obrir un paquet. Pots consultar el detall històric de cada canvi a [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior).
 
-**Les palanques noves vénen desactivades.** Un comportament nou que mouria
-línies en un llibre maquetat abans arriba com un paràmetre desactivat per
-defecte, com ara `shrinkListSpacing` de l'[equilibratge de
-columnes](/ca/docs/configuration-page-flow). Un llibre l'adopta quan el seu
-dissenyador l'activa.
+**2. Les novetats arriben desactivades per defecte.** Qualsevol nou comportament capaç de moure salts de línia en llibres existents s'incorpora darrere d'una opció desactivada per defecte —com `shrinkListSpacing` dins l'[equilibratge de columnes](/ca/docs/configuration-page-flow). Només s'aplica als llibres on el dissenyador decideix activar-la.
 
-**Les correccions encara poden moure una pàgina.** Una correcció de la
-maquetació que no té paràmetre ni fixació s'aplica a tots els llibres.
+**3. Les correccions d'errors poden moure pàgines.** Quan una versió resol un error de composició que no depèn de cap opció ni fixació, el canvi s'aplica a tots els llibres i pot alterar alguna pàgina puntual.
 
-**El sistema fixa la versió.** Anomena les versions exactes a les
-dependències del sistema, sense interval, i la mateixa versió en una CDN:
+**4. Fixa sempre les versions exactes.** Declara versions concretes (sense intervals com `^` o `~`) al teu `package.json` i apunta a la mateixa versió si carregues des d'una CDN:
 
 ```json
 {
@@ -796,41 +626,18 @@ dependències del sistema, sense interval, i la mateixa versió en una CDN:
 }
 ```
 
-`postext` i `postext-viewer` es publiquen junts, i el visor demana com a
-dependència paritària la versió del motor amb què es va construir, o una 1.x
-posterior (`postext-viewer` 0.10.0 amb `postext` 1.112.0). Abans d'adoptar-ne
-una de nova, maqueta els llibres desats amb la versió antiga i amb la nova i
-compara, capítol a capítol, el nombre de pàgines i la pàgina on cau cada
-encapçalament. `postext info book.postext --pages --json` dona les pàgines
-d'un paquet des de la línia d'ordres (vegeu [Servidor i cadenes de
-processament](/ca/docs/integration-server)). Desa la versió del motor al costat
-dels registres de pàgines i de les imatges de pàgina, i tracta com a
-obsolets els registres d'una altra versió.
+`postext` i `postext-viewer` es publiquen coordinadament, i el visor declara com a dependència `peer` la versió del motor amb què es va compilar o una 1.x posterior (`postext-viewer` 0.10.0 amb `postext` 1.112.0). Abans d'actualitzar a producció, recompon els llibres desats amb la versió actual i amb la nova, i compara capítol a capítol el total de pàgines i la pàgina de cada encapçalament. Des de la línia d'ordres, `postext info book.postext --pages --json` t'ofereix exactament aquesta informació per a qualsevol paquet (consulta [Servidor i cadenes de processament](/ca/docs/integration-server)). Recorda desar la versió del motor al costat dels recomptes i imatges de pàgina per invalidar-los quan canviï.
 
 ## Llengües i direccions d'escriptura
 
-La configuració porta l'idioma: `locale` (`'en-us'`, `'ar'`, `'ja'`) fixa la
-partició de mots, les etiquetes predefinides de figures i taules, l'idioma en
-què es dona forma al text, i la direcció. `direction: 'auto'`, el valor per
-defecte, compon de dreta a esquerra un llibre en àrab, hebreu, persa o urdú;
-`layout.writingMode: 'vertical-rl'` compon un llibre xinès o japonès en
-línies verticals. Vegeu [Direcció del
-text](/ca/docs/configuration-language#direcció-del-text) i [Escriptura
-vertical](/ca/docs/configuration-page-layout#escriptura-vertical).
+La llengua del llibre es defineix a la configuració: `locale` (`'en-us'`, `'ar'`, `'ja'`, etc.) governa la partició de mots, les etiquetes predefinides de figures i taules, les regles tipogràfiques del text i la direcció d'escriptura. Amb `direction: 'auto'` (el valor per defecte), els llibres en àrab, hebreu, persa o urdú es componen automàticament de dreta a esquerra; i `layout.writingMode: 'vertical-rl'` compon llibres xinesos o japonesos en columnes verticals. Consulta [Direcció del text](/ca/docs/configuration-language#direcció-del-text) i [Escriptura vertical](/ca/docs/configuration-page-layout#escriptura-vertical).
 
-Per al sistema no canvia res. Les posicions són posicions al Markdown, que
-guarda el text en l'ordre de lectura sigui quina sigui la direcció, de
-manera que una àncora, una marca i una edició són les mateixes crides en una
-pàgina de dreta a esquerra i en una pàgina vertical. El motor i el visor
-converteixen les posicions en les formes correctes: trossos girats en una
-pàgina vertical, trossos que comencen per la dreta en una línia àrab. Un
-llibre enquadernat per la vora dreta (àrab, japonès vertical) aparella les
-pàgines a l'inrevés amb `spread: 'facing'`.
+Des del punt de vista de la teva integració, el codi no canvia gens. Totes les posicions continuen sent índexs dins del Markdown, que emmagatzema el text en ordre lògic de lectura amb independència de la direcció visual. Això vol dir que les àncores, les marques i les edicions fan servir exactament les mateixes crides en una pàgina de dreta a esquerra o en una de vertical. El motor i el visor s'encarreguen de traduir-les a la geometria correcta (fragments girats en escriptura vertical o iniciats per la dreta en àrab), i amb `spread: 'facing'`, un llibre enquadernat a la dreta (àrab o japonès vertical) aparella automàticament les pàgines en el sentit adequat.
 
-- **Fonts.** Una família servida en trams `unicode-range` porta, a través de `prepareFonts`, els trams que necessita el text. Per a una pàgina vertical, `loadVerticalAlternates(family, faces)` carrega les formes verticals dels signes de puntuació de la font, allà on el navegador les aplica al text de canvas.
-- **Edicions.** Un paquet en diversos idiomes s'obre en un d'ells amb `openBundle(bytes, { locale })`. Cada idioma té els seus propis capítols, de manera que el sistema desa un text de capítol, i les seves àncores, per idioma.
-- **Les paraules del visor.** El visor anomena les seves pàgines i anuncia les seleccions en anglès, tret que les seves `labels` diguin una altra cosa; les claus es llisten a la [Referència del visor](/ca/docs/integration-viewer-reference#etiquetes).
+Només hi ha tres punts que convé vigilar:
 
-El Receptari dibuixa les mateixes marques en una pàgina àrab i en una pàgina
-japonesa vertical: [marques en pàgines de dreta a esquerra i en
-vertical](/ca/cookbook/marks-on-rtl-and-vertical-pages).
+- **Fonts.** Amb `prepareFonts`, les famílies dividides en trams `unicode-range` descarreguen únicament els blocs que utilitza el text. En composició vertical, crida `loadVerticalAlternates(family, faces)` per carregar les formes verticals dels signes de puntuació on el navegador les suporta al canvas.
+- **Edicions multilingües.** Un paquet amb diversos idiomes s'obre per a una llengua concreta amb `openBundle(bytes, { locale })`. Com que cada edició té els seus propis textos, desa els capítols i les seves àncores separats per idioma.
+- **Etiquetes del visor.** Per defecte, el visor mostra els noms de pàgina i els anuncis de selecció en anglès; personalitza'ls amb la propietat `labels` seguint les claus de la [Referència del visor](/ca/docs/integration-viewer-reference#etiquetes).
+
+Al Receptari tens un exemple pràctic que dibuixa exactament les mateixes marques sobre una pàgina àrab i una de japonesa vertical: [marques en pàgines de dreta a esquerra i en vertical](/ca/cookbook/marks-on-rtl-and-vertical-pages).

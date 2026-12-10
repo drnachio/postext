@@ -3,23 +3,25 @@
 export const metadata = {
   title: 'Pages composées',
   sidebarTitle: 'Pages composées',
-  description: 'Comment écrire une page composée en Markdown : le délimiteur de page (une ligne de quatre deux-points) qui indique le gabarit ; les blocs et l’attribut slot, qui répartissent le contenu entre les blocs du gabarit ; les emplacements répétés et les modules ; et les avertissements émis quand le contenu ne correspond pas au gabarit ou recouvre un autre bloc',
+  description: 'Composez des pages structurées en Markdown : le délimiteur à quatre deux-points pour choisir le gabarit, les blocs et l’attribut slot pour répartir vos textes, les grilles répétées et modules, ainsi que les avertissements de débordement et de chevauchement',
   lang: 'fr',
   lastUpdated: '2026-10-21',
   readingTime: '45 min',
   order: 39,
-  plainSummary: "Certaines pages ne sont pas une simple colonne de texte courant mais un assemblage de blocs, comme une page de manuel scolaire avec un bandeau de titre, un texte et trois encadrés de couleur accompagnés de photos. Postext les appelle des pages composées. La forme de la page est un gabarit rangé dans la configuration, et le Markdown indique seulement quel morceau de texte va dans quel bloc. Cette page montre comment écrire ce Markdown : le délimiteur de page, les blocs, les noms d’emplacement, les cartes répétées dans une grille et les blocs empilés sous forme de modules. Elle liste aussi les avertissements qu’émet Postext quand le texte et le gabarit ne concordent pas.",
+  plainSummary: "Certains ouvrages ne se résument pas à une simple colonne de texte courant : une page de manuel scolaire, par exemple, associe un bandeau de titre, un texte d’ouverture et trois encadrés illustrés. Postext désigne ces mises en page structurées sous le nom de pages composées. Le gabarit défini dans la configuration fixe la géométrie des blocs, tandis que le Markdown se contente d’aiguiller chaque contenu vers l’emplacement qui lui revient. Ce guide vous montre comment écrire ces pages en Markdown — délimiteur de page, blocs nommés, grilles de cartes répétées et modules empilés — et détaille les avertissements émis lorsque le texte et le gabarit ne s’accordent plus.",
 };
 
 # Pages composées
 
-**Le gabarit fixe la forme de la page ; le Markdown fournit son contenu et indique dans quel bloc va chaque morceau.**
+**Le gabarit fixe l’architecture de la page ; le Markdown fournit la matière éditoriale et indique dans quel bloc chaque contenu prend place.**
 
-Une page composée est mise en page d’après un gabarit défini dans la configuration, sous `pageTemplates` : des blocs nommés (un bandeau de titre, un texte, un encadré avec sa photo), des groupes qui se déplacent ensemble et un décor. Dans le Markdown, la page est délimitée par deux lignes de deux-points ; elle indique son gabarit et envoie le contenu dans les blocs en les désignant par leur nom. Les positions et les tailles ne s’écrivent jamais dans le Markdown, ni le texte dans la configuration : une traduction réutilise donc le gabarit avec d’autres mots.
+Une page composée s’appuie sur un gabarit déclaré dans la configuration sous `pageTemplates` : des blocs nommés (bandeau de titre, texte principal, encadré illustré), des groupes solidaires qui coulissent ensemble et des éléments de décor. Dans votre Markdown, vous encadrez la page par deux lignes de deux-points, vous précisez le gabarit souhaité, puis vous dirigez chaque passage vers son bloc par son nom. Aucune coordonnée ni dimension n’apparaît jamais dans le Markdown, et aucun texte éditorial ne figure dans la configuration : une nouvelle édition traduite réutilise ainsi exactement le même gabarit.
 
-Cette page traite du Markdown et de la façon dont la page en est composée. Le gabarit lui-même (ses blocs, ses tailles, ses styles et son décor) est décrit dans [Configuration › Pages composées](/fr/docs/configuration-composed-pages). Un document sans pages composées se met en page exactement comme avant.
+Cette page couvre la syntaxe Markdown et les mécanismes de composition. Pour concevoir les gabarits eux-mêmes (géométrie des blocs, styles et décor), consultez [Configuration › Pages composées](/fr/docs/configuration-composed-pages). Les documents qui n’utilisent pas de pages composées continuent de se mettre en page comme à l’accoutumée.
 
 <YouTubeVideo film="composedPages" />
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"Comment le gabarit et le Markdown forment une page composée","desc":"Le gabarit définit les blocs et emplacements ; le Markdown apporte le contenu par nom d’emplacement ; Postext compose la page finale.","caption":"Le gabarit fixe la géométrie des blocs ; votre Markdown remplit simplement chaque emplacement par son nom.","templateTitle":"1. Gabarit (config)","templateSub":"pageTemplates","markdownTitle":"2. Contenu (Markdown)","markdownSub":"::::page + :::frame","outputTitle":"3. Page composée","outputSub":"Géométrie résolue","slotHeader":"slot: bandeau","slotMain":"flow (principal)","slotCard":"slot: encadré","slotPhoto":"slot: photo","plus":"+","equals":"compose"}' />
 
 ## Le délimiteur de page
 
@@ -31,7 +33,7 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
 ::::
 ```
 
-Une page composée s’ouvre par une ligne de **quatre deux-points** suivie de `page` et de ses attributs, et se ferme par une ligne qui ne contient que le **même nombre de deux-points**. À l’intérieur, les conteneurs de trois deux-points (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) s’ouvrent et se ferment comme d’habitude : un `:::` seul ferme donc le plus intérieur d’entre eux, jamais la page. Une page écrite avec cinq deux-points (`:::::page`) se ferme avec cinq ; une ligne de quatre deux-points y devient alors du texte ordinaire.
+Une page composée s’ouvre par une ligne de **quatre deux-points** suivie du mot-clé `page` et de ses attributs, et se referme par une ligne composée uniquement du **même nombre de deux-points**. À l’intérieur, les conteneurs habituels à trois deux-points (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) fonctionnent normalement : une ligne `:::` ferme donc le conteneur le plus imbriqué, jamais la page elle-même. Si vous ouvrez la page avec cinq deux-points (`:::::page`), elle attend cinq deux-points pour se fermer, et une ligne de quatre deux-points à l’intérieur reste du texte ordinaire.
 
 <table>
   <thead>
@@ -41,25 +43,25 @@ Une page composée s’ouvre par une ligne de **quatre deux-points** suivie de `
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>template="…"</code></td><td>Obligatoire. L’identifiant d’une entrée de <code>pageTemplates</code>.</td></tr>
-    <tr><td><code>spread</code></td><td>La page est une double page, sur deux pages en regard (voir <a href="#doubles-pages">Doubles pages</a>). Elle doit s’accorder avec le <code>spread</code> du gabarit ; sinon c’est le gabarit qui l’emporte, et <code>spreadMismatch</code> le signale.</td></tr>
-    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Une ancre : un <code>:ref</code> vers elle affiche le numéro de page de la page composée.</td></tr>
-    <tr><td><code>palette="…"</code></td><td>Couleurs des entrées de la palette de cette page, en paires <code>entrée=#hex</code> séparées par des virgules : <code>palette="teinte=#f6c3d0"</code> pour une page dont les encadrés prennent la teinte du thème. Toutes les couleurs de ses blocs et de son décor liées à la palette les adoptent, à la place de la <code>palette</code> du gabarit. Depuis postext 1.42.</td></tr>
-    <tr><td>un drapeau comme <code>frontmatter</code></td><td>Un attribut qu’un élément du gabarit nomme dans <code>when</code> ou <code>unless</code> : <code>frontmatter</code> sur une page de titre retire le folio et le bandeau que le gabarit dessine sur les pages du corps. Écrit seul, il est posé ; avec une valeur autre que <code>false</code> aussi. Voir <a href="/fr/docs/configuration-composed-pages#dessiné-quand-la-page-le-dit">Dessiné quand la page le dit</a>. Depuis postext 1.50.</td></tr>
-    <tr><td>tout autre attribut</td><td>Une valeur que le gabarit utilise sous la forme <code>&#123;attr.name&#125;</code>, par exemple une image de fond choisie page par page : <code>fondo="banda-retos"</code> avec <code>resourceId: "&#123;attr.fondo&#125;"</code> dans le décor.</td></tr>
+    <tr><td><code>template="…"</code></td><td>Obligatoire. Identifiant d’une entrée définie dans <code>pageTemplates</code>.</td></tr>
+    <tr><td><code>spread</code></td><td>Indique que la page forme une double page en regard (voir <a href="#doubles-pages">Doubles pages</a>). Cet attribut doit correspondre au réglage <code>spread</code> du gabarit ; en cas de désaccord, le gabarit prévaut et <code>spreadMismatch</code> vous le signale.</td></tr>
+    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Ancre de la page : un renvoi <code>:ref</code> pointant vers elle affiche le folio de la page composée.</td></tr>
+    <tr><td><code>palette="…"</code></td><td>Redéfinit les couleurs de la palette pour cette page, sous forme de paires <code>entrée=#hex</code> séparées par des virgules — par exemple <code>palette="teinte=#f6c3d0"</code> pour accorder les encadrés à la couleur du chapitre. Toutes les couleurs des blocs et du décor liées à la palette adoptent ces valeurs à la place de la <code>palette</code> du gabarit. Depuis postext 1.42.</td></tr>
+    <tr><td>un drapeau comme <code>frontmatter</code></td><td>Attribut booléen exploité par les conditions <code>when</code> ou <code>unless</code> du gabarit : par exemple, <code>frontmatter</code> sur une page de titre masque le folio et le bandeau dessinés sur les pages courantes. Écrit seul (ou avec toute valeur autre que <code>false</code>), il est actif. Voir <a href="/fr/docs/configuration-composed-pages#dessiné-quand-la-page-le-dit">Dessiné quand la page le dit</a>. Depuis postext 1.50.</td></tr>
+    <tr><td>tout autre attribut</td><td>Variable injectée dans le gabarit via <code>&#123;attr.name&#125;</code>, par exemple pour changer l’image de fond page par page : <code>fondo="banda-retos"</code> avec <code>resourceId: "&#123;attr.fondo&#125;"</code> dans le décor.</td></tr>
   </tbody>
 </table>
 
-Une page composée commence toujours une nouvelle page (ou une nouvelle double page), et le texte qui suit son délimiteur de fermeture commence sur la suivante.
+Toute page composée commence obligatoirement sur une nouvelle page (ou une nouvelle double page), et le texte qui suit son délimiteur de fermeture reprend sur la page suivante.
 
-Le `:::page{split=…}` de trois deux-points est une page de bande dessinée (voir [Bande dessinée](/fr/docs/comics)) et garde ce sens. Un `:::page` de trois deux-points doté de `template=` reste lu comme une page de bande dessinée, et l’avertissement `pageFenceLength` rappelle qu’une page composée demande quatre deux-points.
+La syntaxe `:::page{split=…}` à trois deux-points reste réservée aux planches de bande dessinée (voir [Bande dessinée](/fr/docs/comics)). Si un `:::page` à trois deux-points comporte un attribut `template=`, Postext continue de l’interpréter comme une planche de bande dessinée et émet l’avertissement `pageFenceLength` pour rappeler qu’une page composée exige quatre deux-points.
 
-Quand un délimiteur manque, l’analyseur se rattrape sans perdre de texte :
+En cas d’oubli d’un délimiteur, l’analyseur limite la casse sans perdre de contenu :
 
-- une page laissée ouverte s’étend jusqu’à la fin du chapitre et est signalée comme conteneur non fermé, sur sa ligne d’ouverture ;
-- une ligne `::::page` rencontrée alors qu’une page est ouverte ferme d’abord, à cet endroit, la page ouverte (signalée de la même façon) ;
-- le délimiteur de fermeture ferme tout bloc ou encadré resté ouvert dans la page, et signale chacun d’eux ;
-- un délimiteur de fermeture qui a un autre nombre de deux-points n’est pas celui de la page : il reste dans le texte, où vous pouvez le voir.
+- une page laissée ouverte court jusqu’à la fin du chapitre et est signalée comme conteneur non fermé sur sa ligne d’ouverture ;
+- une nouvelle ligne `::::page` rencontrée avant la fermeture de la précédente referme d’abord la page en cours à cet endroit (avec le même signalement) ;
+- le délimiteur de fermeture referme automatiquement tout bloc ou encadré resté ouvert à l’intérieur, en signalant chacun d’eux ;
+- une ligne de fermeture comptant un nombre différent de deux-points n’est pas reconnue comme la fin de la page et reste visible dans le texte, ce qui facilite le repérage de l’erreur.
 
 ## Blocs et emplacements
 
@@ -71,9 +73,9 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 :::
 ```
 
-Un **emplacement** (attribut `slot`) désigne le bloc où va un morceau de contenu : il correspond au nom d’un bloc du gabarit. `:::frame{slot="…"}` envoie dans ce bloc tout ce qu’il contient. Son contenu peut être n’importe quel Markdown : paragraphes, listes, titres, pastilles, insertions `::resource`, renvois `:ref`, notes de bas de page, `:::columns` et encadrés imbriqués. `label` et `title` fixent le texte de l’onglet ou du titre du bloc, comme pour un `:::callout` ; l’apparence du bloc vient du style d’encadré que le gabarit lui attribue, et un morceau peut désigner sa propre apparence (voir [Apparences de bloc](#apparences-de-bloc)).
+Un **emplacement** (attribut `slot`) aiguille un contenu vers le bloc portant ce nom dans le gabarit. Tout ce que contient `:::frame{slot="…"}` rejoint ce bloc, quel que soit le Markdown employé : paragraphes, listes, titres, pastilles, insertions `::resource`, renvois `:ref`, notes de bas de page, `:::columns` ou encadrés imbriqués. Comme sur un `:::callout`, `label` et `title` définissent le texte de l’onglet ou du titre du bloc. L’habillage graphique provient du style d’encadré assigné par le gabarit, mais un contenu peut aussi sélectionner sa propre variante visuelle (voir [Apparences de bloc](#apparences-de-bloc)).
 
-Un élément isolé peut indiquer lui-même son emplacement :
+Un élément isolé peut déclarer directement son emplacement sans passer par un conteneur `:::frame` :
 
 <table>
   <thead>
@@ -84,26 +86,26 @@ Un élément isolé peut indiquer lui-même son emplacement :
   </thead>
   <tbody>
     <tr><td>Un titre</td><td><code>## Retos &#123;slot="retos-titulo"&#125;</code></td></tr>
-    <tr><td>Une insertion de ressource</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (les deux attributs, dans n’importe quel ordre)</td></tr>
-    <tr><td>Un listing de code</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
-    <tr><td>Un encadré ou tout autre conteneur</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code> : l’encadré entier va dans l’emplacement</td></tr>
+    <tr><td>Une insertion de ressource</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (dans n’importe quel ordre)</td></tr>
+    <tr><td>Un bloc de code</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
+    <tr><td>Un encadré ou autre conteneur</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code> : l’encadré entier rejoint l’emplacement</td></tr>
     <tr><td>Une figure</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code> (voir plus bas)</td></tr>
   </tbody>
 </table>
 
-Le contenu se répartit ainsi :
+L’aiguillage du contenu obéit à quelques règles simples :
 
-- Plusieurs morceaux qui ont le même emplacement sont réunis dans l’ordre du Markdown, sauf dans une grille répétée, où chaque morceau est une carte à part (voir [Emplacements répétés](#emplacements-répétés)).
-- Le contenu sans emplacement va dans le **bloc de flux** du gabarit (le bloc marqué `flow`).
-- Un titre sans emplacement va d’abord au bloc qui prend son niveau (`takes: "h1"`), si le gabarit en a un : le titre d’un thème de manuel s’écrit donc simplement `# Titre` en haut de la page.
-- Un `:::toc` sans emplacement va au bloc qui a `takes: "toc"`, si le gabarit en a un (voir *La table des matières dans un bloc*, plus bas).
-- Le contenu qui indique un emplacement absent du gabarit va dans le bloc de flux et est signalé (`slotUnknown`).
+- Plusieurs contenus visant le même emplacement s’enchaînent dans l’ordre du Markdown — sauf dans une grille répétée, où chacun engendre une carte distincte (voir [Emplacements répétés](#emplacements-répétés)).
+- Tout contenu sans `slot` rejoint le **bloc de flux** du gabarit (celui marqué `flow`).
+- Un titre sans `slot` est d’abord capté par le bloc configuré pour son niveau (`takes: "h1"`), s’il existe : il suffit donc d’écrire `# Titre` en tête de page pour alimenter le bandeau de titre d’un manuel.
+- Un bloc `:::toc` sans `slot` rejoint le bloc doté de `takes: "toc"`, s’il existe (voir *La table des matières dans un bloc*, plus bas).
+- Un contenu qui vise un emplacement inexistant dans le gabarit bascule dans le bloc de flux et déclenche l’avertissement `slotUnknown`.
 
-Hors d’une page composée, un `slot` est lu mais n’a aucun effet.
+En dehors d’une page composée, l’attribut `slot` est analysé mais reste sans effet.
 
 ### Emplacements répétés
 
-Quand le gabarit dessine une carte une seule fois et la pose dans une grille autant de fois que la page le demande (un groupe avec `repeat`, voir [Configuration › Grilles qui répètent un jeu de blocs](/fr/docs/configuration-composed-pages#grilles-qui-répètent-un-jeu-de-blocs)), chaque `:::frame` qui désigne l’emplacement principal de la carte est une carte, dans l’ordre d’écriture :
+Lorsqu’un gabarit dessine une carte type et la répète en grille selon les besoins de la page (un groupe doté de `repeat`, voir [Configuration › Grilles qui répètent un jeu de blocs](/fr/docs/configuration-composed-pages#grilles-qui-répètent-un-jeu-de-blocs)), chaque `:::frame` ciblant l’emplacement principal génère une nouvelle carte, dans l’ordre d’écriture :
 
 ```md
 ::::page{template="fotos"}
@@ -127,16 +129,16 @@ La loutre
 ::::
 ```
 
-- **Membres de la carte.** Dans le morceau de la carte, un élément ou un `:::frame` qui désigne un autre bloc du jeu (ici `pie`, la pastille de légende) va dans ce bloc de la même carte. Tout le reste va dans le bloc principal de la carte.
-- **Un élément, une carte.** Un `::resource{id="…" slot="foto"}` isolé, hors de tout conteneur, est lui aussi une carte.
-- **Noms.** Les cartes sont numérotées à partir de 1 : les blocs de la deuxième carte sont `foto[2]` et `pie[2]`, et c’est sous ces noms qu’ils apparaissent dans les avertissements, le journal de recomposition et le Sandbox.
-- **Combien.** La page a autant de cartes que de morceaux. Une édition espagnole à cinq animaux et une édition anglaise à quatre utilisent le même gabarit. Une grille avec `repeat.max` en prend ce nombre ; chaque morceau en trop déclenche `repeatOverflow` et va dans le bloc de flux.
+- **Membres de la carte** : à l’intérieur d’une carte, tout élément ou `:::frame` ciblant un autre bloc du groupe (ici `pie`, la pastille de légende) remplit ce bloc sur la carte correspondante. Tout le reste rejoint le bloc principal de la carte.
+- **Un élément seul suffit** : un simple `::resource{id="…" slot="foto"}` hors conteneur produit lui aussi une carte à part entière.
+- **Numérotation** : les cartes sont indexées à partir de 1. Les blocs de la deuxième carte s’appellent `foto[2]` et `pie[2]` dans les avertissements, le journal de recomposition et le Sandbox.
+- **Nombre de cartes** : la page crée autant de cartes que de contenus fournis — une édition espagnole à cinq animaux et une édition anglaise à quatre partagent ainsi le même gabarit. Si la grille fixe une limite `repeat.max`, seules les premières cartes sont placées ; chaque carte excédentaire déclenche `repeatOverflow` et bascule dans le bloc de flux.
 
-Un bloc du jeu n’est signalé comme `slotEmpty` que si aucune carte de la page ne le remplit. Un bloc répété ne prend jamais de titre, et il n’est jamais le bloc de flux.
+Un bloc membre d’un jeu répété n’est signalé comme `slotEmpty` que si *aucune* carte de la page ne le renseigne. Un bloc répété ne capte jamais de titre automatiquement et ne peut pas servir de bloc de flux.
 
 ### Apparences de bloc
 
-Un morceau peut porter une apparence nommée : un jeu de couleurs que la configuration définit dans `frameLooks` (voir [Configuration › Apparences de bloc](/fr/docs/configuration-composed-pages#apparences-de-bloc)). Le Markdown nomme l’apparence et la configuration dit ce qu’elle est. Dans une grille, chaque carte reçoit ainsi sa propre couleur, alors que toutes gardent un seul gabarit et un seul style :
+Une apparence nommée (`look`) est un jeu de couleurs déclaré dans `frameLooks` (voir [Configuration › Apparences de bloc](/fr/docs/configuration-composed-pages#apparences-de-bloc)). Le Markdown mentionne simplement son nom et la configuration en définit la palette. Dans une grille, chaque carte peut ainsi adopter sa propre couleur tout en partageant un gabarit et un style uniques :
 
 ```md
 ::::page{template="fotos"}
@@ -160,13 +162,13 @@ La loutre
 ::::
 ```
 
-- **Où.** `look` se place sur la ligne d’ouverture de n’importe quel morceau `:::frame{slot="…"}`. Le morceau principal d’une carte (ici le bloc de la deuxième photo) et un membre imbriqué dans celui-ci (chaque pastille) désignent chacun la leur.
-- **Ce qu’elle change.** L’apparence se pose sur le style du bloc et sur les couleurs propres du gabarit, pour ce morceau seulement : les autres cartes gardent les leurs. Le texte qui se poursuit dans un autre bloc (une chaîne, une page de suite) garde l’apparence.
-- **Un identifiant inconnu.** Un identifiant absent de `frameLooks` déclenche `lookUnknown` sur l’attribut, avec l’identifiant le plus proche, et le bloc garde ses couleurs.
+- **Où placer l’attribut** : `look` s’écrit sur la ligne d’ouverture de n’importe quel `:::frame{slot="…"}`. Le bloc principal d’une carte (ici la seconde photo) et ses membres imbriqués (chaque pastille) peuvent chacun choisir leur propre apparence.
+- **Portée** : l’apparence surcharge le style du bloc et les couleurs propres du gabarit pour ce seul bloc, sans affecter les autres cartes. Si le texte se poursuit dans un autre bloc (chaînage ou page de suite), il conserve cette apparence.
+- **Identifiant inconnu** : un nom absent de `frameLooks` déclenche `lookUnknown` sur l’attribut (en suggérant l’identifiant le plus proche), et le bloc conserve ses couleurs par défaut.
 
 ### Modules dans une page
 
-Un gabarit de page doté d’un groupe de modules (`modules: true`, voir [Configuration › Modules](/fr/docs/configuration-composed-pages#modules)) prend ses blocs dans des conteneurs `:::module`, posés l’un sous l’autre dans l’ordre d’écriture. Le gabarit du module dessine le bloc ; le conteneur en fournit les mots :
+Lorsqu’un gabarit de page comporte un groupe de modules (`modules: true`, voir [Configuration › Modules](/fr/docs/configuration-composed-pages#modules)), vous alimentez ses blocs via des conteneurs `:::module`, empilés dans l’ordre où vous les écrivez. Le gabarit du module dessine la structure ; le conteneur Markdown y verse le texte :
 
 ```md
 ::::page{template="tema"}
@@ -193,15 +195,15 @@ La vie sur ses rives
 ::::
 ```
 
-- **`template`** désigne un gabarit avec `role: 'module'`. **`name`** est facultatif : il nomme l’instance du module, dont les blocs sont alors `ramas.raiz`, `ramas.izq`. Sans lui, l’instance est `<template>[n]`, le rang du module parmi les modules de ce gabarit sur la page : `arbol[1].raiz`. Un nom déjà pris sur la page, ou qui contient une espace, `.`, `#`, `[` ou `]`, est remplacé par ce nom par défaut (`moduleNameRejected`).
-- **Les emplacements** d’un `:::module` sont ceux du module : `slot="raiz"` atteint le bloc `raiz` de ce module, et deux modules du même gabarit sur une page gardent leurs mots séparés. Le contenu qui n’indique aucun emplacement va dans le bloc de flux du module, et un titre dans le bloc du module qui prend son niveau (`takes`) ; à défaut des deux, dans le bloc de flux de la page.
-- **Ordre.** Les modules s’empilent dans l’ordre du Markdown : une autre page compose donc les mêmes blocs dans un autre ordre, ou avec un arbre de plus, sans nouveau gabarit.
-- **Côte à côte.** Quand le groupe de modules est une rangée ou une grille, ou contient ses propres groupes (`within`), les mêmes blocs se placent côte à côte : deux `:::module{template="aviso"}` suivis de quatre `:::module{template="tarjeta"}` donnent une rangée de deux encadrés sur une grille de 2 × 2 cartes. Le Markdown dit toujours seulement quels modules viennent et dans quel ordre (voir [Configuration › Modules](/fr/docs/configuration-composed-pages#modules)). Depuis postext 1.51 un groupe peut aussi être dans une rangée, si bien qu’un encadré se pose à côté d’une colonne de cartes, et les modules d’une rangée se partagent sa place par `grow` et `shrink`.
-- Un `:::module` hors d’un délimiteur de page est une simple boîte qui contient son contenu. Un module dans un module n’est pas pris en charge (`moduleNested`).
+- **Attributs `template` et `name`** : `template` désigne un gabarit portant `role: 'module'`. `name` (facultatif) nomme l’instance du module, ce qui donne des identifiants comme `ramas.raiz` et `ramas.izq`. À défaut, Postext utilise `<template>[n]` selon le rang du module sur la page (`arbol[1].raiz`). Un nom déjà pris sur la page ou contenant une espace, `.`, `#`, `[` ou `]` est remplacé par ce nom automatique (`moduleNameRejected`).
+- **Emplacements propres au module** : les `slot` à l’intérieur d’un `:::module` ciblent les blocs de ce module — deux modules identiques sur la même page restent ainsi parfaitement isolés. Tout contenu sans `slot` rejoint le bloc de flux du module, et tout titre sans `slot` rejoint le bloc du module configuré avec `takes` (ou, à défaut, le bloc de flux de la page).
+- **Ordre d’apparition** : les modules s’enchaînent dans l’ordre du Markdown. Vous pouvez ainsi réordonner les blocs d’une page à l’autre ou ajouter un schéma supplémentaire sans créer de nouveau gabarit.
+- **Disposition côte à côte** : si le groupe de modules est une rangée ou une grille — ou s’il possède ses propres sous-groupes (`within`) —, les modules se placent côte à côte : deux `:::module{template="aviso"}` suivis de quatre `:::module{template="tarjeta"}` produisent une rangée de deux encadrés au-dessus d’une grille 2 × 2, le Markdown n’indiquant toujours que la liste et l’ordre des modules (voir [Configuration › Modules](/fr/docs/configuration-composed-pages#modules)). Depuis postext 1.51, un groupe peut aussi prendre place dans une rangée — permettant par exemple de poser un encadré à côté d’une colonne de cartes — et les modules d’une rangée se partagent la largeur via `grow` et `shrink`.
+- **Hors page composée et imbrication** : en dehors d’un délimiteur de page, `:::module` agit comme une simple boîte autour de son contenu. L’imbrication d’un module dans un autre n’est pas prise en charge (`moduleNested`).
 
 ## Exemple
 
-La page d’un manuel scolaire, avec un bandeau de titre, un texte suivi de sa liste et trois encadrés de couleur, chacun avec sa photo à côté :
+Voici une page complète de manuel scolaire : un bandeau de titre, un texte d’ouverture suivi d’une liste, puis trois encadrés colorés flanqués chacun de sa photographie :
 
 ```md
 ::::page{template="tema-cajas" fondo="banda-retos"}
@@ -235,27 +237,27 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-Le titre va au bloc qui prend `h1` ; l’intertitre, le paragraphe et la liste vont au bloc de flux ; chaque encadré et chaque photo vont au bloc de leur emplacement. L’édition catalane reprend les mêmes lignes avec d’autres mots : le gabarit, les emplacements et les photos ne changent pas.
+Le titre rejoint le bloc qui capte `h1` ; l’intertitre, le paragraphe et la liste coulent dans le bloc de flux ; chaque encadré et chaque photo rejoignent leur emplacement nommé. Pour l’édition catalane, il suffit de remplacer le texte dans ces mêmes lignes : gabarit, emplacements et visuels demeurent inchangés.
 
 ## Comment la page est composée
 
-Une page composée occupe une page à elle seule (rôle `composed` pour le filtre `pages` des éléments de maquette). Le gabarit est choisi selon le côté où tombe la page : son `variants.recto` ou son `variants.verso` s’applique donc. Chaque bloc est ensuite placé puis rempli, l’un après l’autre, avec la typographie du reste du livre : styles de paragraphe et de titre, listes, pastilles, appels de note et style d’encadré du bloc.
+Chaque page composée occupe une feuille à elle seule (rôle `composed` pour le filtre `pages` des éléments de maquette). Postext sélectionne d’abord la variante correspondant au côté où tombe la page (`variants.recto` ou `variants.verso`), puis positionne chaque bloc et en compose le texte avec les règles typographiques du livre : styles de paragraphe et de titre, listes, pastilles, appels de note et style d’encadré du bloc.
 
 ### Placer les blocs
 
-Un bloc se place dans sa cellule de grille, ou là où l’indique son `placement` (un ancrage, un bord et un décalage, comme pour un élément de maquette), ou, sans l’un ni l’autre, dans le coin supérieur gauche de la zone du gabarit, sur toute la largeur de la zone. Un bloc ancré à un autre (`"to": "#dinero"`) est placé après lui et se déplace avec lui : `below` le suspend sous l’autre bloc, `right-of` le met à côté, et un coin comme `top-right` l’attache à ce coin de la boîte de l’autre bloc.
+Un bloc se loge dans sa cellule de grille, ou suit son réglage `placement` (ancrage, bord de référence et décalage, comme pour un élément de maquette). À défaut, il s’installe en haut à gauche de la zone utile, sur toute sa largeur. Un bloc ancré à un autre (`"to": "#dinero"`) est calculé après lui et se déplace avec lui : `below` le place en dessous, `right-of` le place à droite, et un coin comme `top-right` le solidarise avec ce coin de l’autre bloc.
 
-Sa hauteur est fixe (une longueur ou un pourcentage), `fill` (jusqu’au bord de la zone) ou `auto`, la valeur par défaut : la hauteur du contenu qu’il reçoit, entre `minHeight` et `maxHeight`, sans jamais dépasser le pied de la zone. Dans un bloc plus haut que son contenu, `verticalAlign` indique où se place ce contenu (`top`, `middle`, `bottom`, ou `justify` pour répartir l’espace entre ses éléments). Le style d’encadré du bloc dessine le fond, la bordure, les coins arrondis, la bande et l’icône à la taille entière du bloc ; le `label` du délimiteur `:::frame` s’imprime dans l’onglet du style.
+Sa hauteur est soit fixe (longueur ou pourcentage), soit `fill` (jusqu’au pied de la zone), soit `auto` par défaut — c’est-à-dire ajustée à son contenu entre `minHeight` et `maxHeight`, sans jamais dépasser la limite inférieure de la zone. Lorsque le bloc est plus haut que son texte, `verticalAlign` règle le calage vertical (`top`, `middle`, `bottom`, ou `justify` pour répartir l’espace entre ses éléments). Le style d’encadré du bloc habille toute la boîte (fond, filet, coins arrondis, bande latérale et icône), tandis que le `label` du `:::frame` s’affiche dans l’onglet du style.
 
 ### Le bloc de flux et les titres
 
-Le contenu qui n’indique aucun emplacement va dans le bloc marqué `flow` ; le premier titre d’un niveau va au bloc qui le prend avec `takes`. Les blocs d’une page se lisent dans l’ordre où leur contenu apparaît pour la première fois dans le Markdown, chacun en entier : un lecteur d’écran, le PDF balisé et les sorties recomposables lisent un encadré après le texte qui ouvre la page, et non au milieu.
+Tout contenu dépourvu de `slot` rejoint le bloc marqué `flow` ; le premier titre d’un niveau donné rejoint le bloc qui le capte via `takes`. Pour les sorties accessibles et recomposables (lecteurs d’écran, PDF balisé, EPUB), les blocs s’ordonnent selon leur *première* apparition dans le Markdown, chacun lu d’un seul tenant : un encadré écrit après le texte d’introduction est donc lu après ce texte, jamais en plein milieu.
 
-Un titre placé dans un bloc garde la maquette de son niveau ou de son style de titre (un onglet, un bandeau, `{titleText}` composé par la maquette), composée à la largeur du bloc comme dans une colonne de la page, et le bloc lui fait la place nécessaire ; si le texte du bloc est réduit, la maquette l’est aussi, et si le bloc est pivoté, elle pivote avec lui. Voir [Dans les encadrés et les blocs](/fr/docs/configuration-headings#dans-les-encadrés-et-les-blocs). Jusqu’à postext 1.36, un tel titre était composé sans maquette.
+Un titre placé dans un bloc conserve la maquette de son niveau ou de son style de titre (onglet, bandeau, `{titleText}` mis en forme), composée à la justification du bloc comme dans une colonne ordinaire, et le bloc s’adapte à sa hauteur. Si le texte du bloc est réduit par ajustement d’échelle, la maquette du titre suit le mouvement ; si le bloc pivote, elle pivote avec lui (voir [Dans les encadrés et les blocs](/fr/docs/configuration-headings#dans-les-encadrés-et-les-blocs)). Jusqu’à postext 1.36, ces titres étaient composés sans maquette.
 
 ### La table des matières dans un bloc
 
-Un bloc peut composer la table des matières (depuis postext 1.42). Donnez au gabarit un bloc avec `takes: "toc"` et écrivez `:::toc` dans le délimiteur de page, ou dans le `:::frame` qui indique l’emplacement :
+Depuis postext 1.42, un bloc peut recevoir une table des matières. Il suffit de doter le gabarit d’un bloc `takes: "toc"` et d’écrire `:::toc` dans la page (ou à l’intérieur du `:::frame` ciblant cet emplacement) :
 
 ```md
 ::::page{template="contents"}
@@ -265,28 +267,32 @@ Un bloc peut composer la table des matières (depuis postext 1.42). Donnez au ga
 ::::
 ```
 
-Le bloc compose les lignes selon les règles de la table des matières, comme le texte courant. Une partie a sa ligne, dessinée d’après `toc.parts.design` ; une entrée garde son numéro, ses points de conduite et l’étiquette de sa page, et renvoie à la page qu’elle liste ; le bloc n’ajoute aucun espacement de paragraphe entre les entrées. `keep` fonctionne dans le bloc : avec `overflow.continueIn: "next-page"`, un groupe d’entrées de la table qu’un bloc entier peut contenir passe tout entier sur la page ajoutée, et un groupe plus haut que le bloc est coupé après sa ligne de tête et `toc.groups.minEntriesAfterHead` entrées, la page ajoutée s’ouvrant sur la ligne de tête répétée (`toc.groups.continuation`). La mention placée à la coupure (`overflow.mark`) et les mots en tête de la page ajoutée (`overflow.fromMark`) fonctionnent comme dans n’importe quel bloc.
+Le bloc compose alors la table selon les mêmes règles que le texte courant, mais sans ajouter d’espacement de paragraphe entre les entrées :
 
-Le titre qui surmonte la liste est un titre ordinaire, et la table le liste sauf si son style de titre contient `toc: false` ou si le titre comporte `{toc="false"}`, comme dans le texte courant. Le fond de la page, une couleur ou une image sous toute la feuille, fait partie du décor du gabarit : il se peint sous les blocs et se répète sur chaque page que la table ajoute. Un saut de page entre les parties (`toc.parts.breakBefore`) agit dans un bloc qui peut se poursuivre (`overflow.continueIn: "next-page"`, ou un bloc avec `next`) : le bloc est coupé devant chaque partie sauf la première, même si tout tenait, et chaque partie ouvre la page ajoutée ou le bloc suivant. Un bloc qui ne peut pas se poursuivre ignore le saut. Depuis postext 1.43.
+- Chaque partie reçoit sa ligne formatée d’après `toc.parts.design`, tandis que chaque entrée conserve son numéro, ses points de conduite, son folio et son lien vers la page visée.
+- L’attribut `keep` reste pleinement actif : avec `overflow.continueIn: "next-page"`, un groupe qui tient dans un bloc entier bascule d’un seul tenant sur la page suivante ; s’il est trop haut, il se coupe après sa ligne d’en-tête et `toc.groups.minEntriesAfterHead` entrées, la page suivante reprenant la ligne d’en-tête (`toc.groups.continuation`).
+- Les mentions de coupure (`overflow.mark`) et de reprise (`overflow.fromMark`) fonctionnent comme dans tout autre bloc.
+
+Le titre placé au-dessus de la table reste un titre ordinaire et figure dans le sommaire, sauf si son style porte `toc: false` ou s’il reçoit `{toc="false"}`. Si le gabarit prévoit un décor de pleine page (aplat ou image de fond), celui-ci se répète automatiquement sous chaque page ajoutée par la table. Depuis postext 1.43, un saut de page entre parties (`toc.parts.breakBefore`) agit dans tout bloc doté d’une suite (`overflow.continueIn: "next-page"` ou `next`) : la coupure intervient avant chaque partie à partir de la deuxième, même s’il reste de la place, afin que chaque partie ouvre une nouvelle page ou un nouveau bloc (un bloc sans suite ignore ce saut).
 
 ### Chaîner des blocs
 
-`next` envoie ce qu’un bloc ne peut pas contenir vers un autre bloc de la même page, et celui-ci vers un autre encore, comme des blocs de texte chaînés en PAO :
+La propriété `next` envoie l’excédent d’un bloc vers un autre bloc de la même page — exactement comme le chaînage de blocs de texte en PAO — et vous pouvez prolonger la chaîne sur plusieurs blocs :
 
 ```json
 { "name": "columna-1", "flow": true, "next": "columna-2", "height": { "value": 120, "unit": "mm" } },
 { "name": "columna-2", "placement": { "anchor": { "to": "#columna-1", "edge": "right-of" } } }
 ```
 
-Le texte est coupé entre deux lignes et continue dans le bloc suivant, recomposé à la largeur de ce bloc, sans rien perdre ni répéter. `overflow.continueIn: "#frame"` a le même effet.
+La coupure s’effectue proprement entre deux lignes et le texte reprend dans le bloc suivant, recomposé à la nouvelle justification, sans perte ni doublon. Régler `overflow.continueIn: "#frame"` produit exactement le même effet.
 
-Un bloc se coupe comme le texte courant. Un intertitre ne termine jamais un morceau : il part avec les lignes qu’il introduit. Une coupure entre les éléments d’une liste laisse au moins deux éléments de chaque côté (un seul quand `bodyText.avoidOrphansInLists` ou `bodyText.avoidWidowsInLists` est désactivé), et avec `bodyText.shortListSplit: 'avoid'` une liste d’au plus `bodyText.shortListMaxItems` éléments n’est pas coupée entre ses éléments. Quand aucune coupure ne le permet, le morceau se termine avant l’intertitre ou la liste, ou à l’intérieur de l’un des éléments de la liste. Pour continuer sur une page ajoutée après celle-ci, voir [Quand le texte se poursuit](#quand-le-texte-se-poursuit).
+Les coupures respectent les règles typographiques usuelles : un intertitre ne reste jamais seul en bas de bloc (il suit ses premières lignes), et une coupure dans une liste garde au moins deux éléments de chaque côté (ou un seul si `bodyText.avoidOrphansInLists` ou `bodyText.avoidWidowsInLists` est désactivé). Avec `bodyText.shortListSplit: 'avoid'`, une liste comptant au plus `bodyText.shortListMaxItems` éléments n’est jamais scindée entre ses puces. Si aucune coupure propre n’est possible entre ces éléments, le bloc s’interrompt avant l’intertitre ou la liste, ou à l’intérieur d’un élément. Pour faire déborder un bloc sur une nouvelle page, voir [Quand le texte se poursuit](#quand-le-texte-se-poursuit).
 
 ### Les blocs qui repoussent le texte
 
-Un bloc avec `exclude: "push"` tient le texte des autres blocs hors de son rectangle : une ligne d’un autre bloc qui le rencontre est composée plus courte du côté que couvre le rectangle, comme le texte habille une image dans le texte courant. Une photo ancrée au coin d’un encadré et marquée `push` fait courir le texte de l’encadré à côté d’elle. Un encadré qui doit garder une colonne fixe libre pour ses images peut plutôt utiliser `padding`.
+Un bloc doté de `exclude: "push"` crée un habillage autour de son rectangle : toute ligne d’un autre bloc qui le croise raccourcit sa justification du côté concerné, comme autour d’une image dans le flux principal. Une photo ancrée au coin d’un encadré avec `push` laisse ainsi le texte couler naturellement le long du visuel. (Pour réserver une colonne fixe vide à des images dans un encadré, préférez plutôt `padding`.)
 
-Avec en plus `"wrap": "contour"`, le bloc repousse le texte selon la forme des images qu’il contient et non selon son rectangle : le canal alpha d’une illustration détourée, ou le polygone du `contour` de sa ressource. Chaque ligne de l’autre bloc est raccourcie de la largeur qu’occupe la forme à côté d’elle, et le texte d’un encadré suit ainsi le contour d’un dessin posé dessus, sans qu’il faille régler ses lignes une à une. Les légendes et les autres textes du bloc qui repousse gardent leur cadre, un bloc pivoté repousse avec son rectangle, et une image dont la forme n’est pas connue repousse elle aussi avec son cadre, avec un avertissement `textWrap` (raison `noContour`). Voir [Format du document › Habillage au contour](/fr/docs/document-format-resources#habillage-au-contour) pour la forme, son seuil et sa marge.
+Si vous ajoutez `"wrap": "contour"`, l’habillage épouse non plus le rectangle du bloc mais la silhouette réelle des images qu’il contient — d’après leur canal alpha ou le polygone `contour` de la ressource. Chaque ligne voisine se cale ainsi au plus près d’un dessin détouré posé sur un encadré, sans réglage manuel. Les légendes et textes internes au bloc habillant restent dans leur propre boîte ; un bloc pivoté ou une image sans contour connu retombent sur un habillage rectangulaire (avec l’avertissement `textWrap`, raison `noContour`). Consultez [Format du document › Habillage au contour](/fr/docs/document-format-resources#habillage-au-contour) pour régler le seuil et la marge d’habillage.
 
 ```json
 { "name": "drawing", "exclude": "push", "wrap": "contour", "layer": 2,
@@ -295,28 +301,30 @@ Avec en plus `"wrap": "contour"`, le bloc repousse le texte selon la forme des i
 
 ### Décor, titres courants et calques
 
-Le décor du gabarit (`decoration` : images, filets, boîtes et textes courts) est posé une fois que les blocs ont leur boîte définitive : un élément peut donc s’ancrer à un bloc (`"to": "#gasto"`) et le suivre, et un [connecteur](/fr/docs/configuration-composed-pages#connecteurs) peut relier deux blocs par une ligne qui reste attachée à eux, où que leurs mots les déplacent. Ses textes peuvent utiliser les attributs de la page elle-même : `fondo="banda-retos"` sur le délimiteur de page fournit `{attr.fondo}`, par exemple pour choisir page par page une image de fond avec `"resourceId": "{attr.fondo}"`. Les titres courants y ont accès eux aussi. Le `header` ou le `footer` d’un gabarit remplace celui de la section, `false` le masque, et sans l’un ni l’autre ce sont les titres courants de la section qui s’impriment. Sur une page de droite à gauche ou verticale, les blocs suivent le flux en miroir ou tourné tandis que le décor reste sur la feuille : un élément placé sur un bord de début ou de fin (`top-start`, voir [Placement des éléments](/fr/docs/configuration-headers-footers#placement-des-éléments)) reste près de son bloc dans toutes les éditions.
+Le décor du gabarit (`decoration` : visuels, filets, aplats et textes courts) est placé *après* que les blocs ont pris leur taille définitive. Un élément de décor peut ainsi s’ancrer à un bloc (`"to": "#gasto"`) et le suivre s’il se déplace, et un [connecteur](/fr/docs/configuration-composed-pages#connecteurs) peut relier deux blocs par un tracé toujours ajusté à leur position réelle. Les textes et images du décor ont accès aux attributs du délimiteur de page : `fondo="banda-retos"` alimente `{attr.fondo}`, ce qui permet par exemple de varier un fond de page avec `"resourceId": "{attr.fondo}"`.
 
-Les blocs se peignent dans l’ordre de leur `layer` : le décor au calque 0, les blocs au calque 1 par défaut, un calque plus élevé par-dessus un calque plus bas, un calque négatif sous le décor. `rotate` fait tourner un bloc et son contenu ensemble, de n’importe quel angle, autour du centre du bloc, dans le canvas, le PDF, la visionneuse HTML et l’EPUB à mise en page fixe.
+Les titres courants accèdent eux aussi à ces attributs. Un `header` ou `footer` défini sur le gabarit remplace celui de la section (`false` le supprime), tandis que son omission laisse s’imprimer les titres courants de la section. En composition de droite à gauche ou verticale, les blocs suivent le sens du flux (en miroir ou pivoté) alors que le décor reste ancré aux coordonnées de la feuille : un élément calé sur un bord logique (`top-start`, voir [Placement des éléments](/fr/docs/configuration-headers-footers#placement-des-éléments)) reste donc fidèle à son bloc dans toutes les éditions.
+
+L’empilement visuel suit la valeur de `layer` : le décor se situe au calque 0 et les blocs au calque 1 par défaut ; un indice supérieur passe au-dessus, et un indice négatif passe sous le décor. Enfin, `rotate` fait pivoter d’un bloc et son contenu autour de son centre selon n’importe quel angle — fidèlement restitué sur le canvas, en PDF, dans la visionneuse HTML et en EPUB à mise en page fixe.
 
 ### Le contenu qui ne tient pas
 
-Un bloc dont le contenu est plus haut que lui, sans bloc suivant où continuer ni page où se poursuivre (`overflow.continueIn`), garde tout ce contenu dans le document mais n’en montre que ce qui tient : le reste est coupé au pied du bloc dans la sortie paginée, et l’avertissement [`frameOverflow`](#frameoverflow) indique de combien. Le contenu qu’aucun bloc ne prend (pas de bloc de flux, ou un bloc absent de ce côté) est composé dans le texte courant, sur la page qui suit la page composée.
+Si un bloc déborde sans avoir ni bloc `next` ni règle de suite (`overflow.continueIn`), Postext préserve l’intégralité du texte dans le modèle du document mais le rogne au pied du bloc dans les sorties paginées, en signalant la hauteur perdue via [`frameOverflow`](#frameoverflow). Quant au contenu qu’aucun bloc n’accueille (absence de bloc de flux ou bloc absent de la variante recto/verso active), il poursuit sa course dans le texte courant sur la page suivant la page composée.
 
 ## Hors de l’imprimé : HTML, EPUB et PDF balisé
 
-Toutes les sorties lisent une page composée dans l’ordre de son Markdown, et non dans l’ordre où le gabarit énumère ses blocs ni dans celui où il peint ses calques.
+Quelle que soit la cible numérique, l’ordre de lecture suit toujours l’ordre d’écriture du Markdown — jamais l’ordre de déclaration du gabarit ni l’empilement des calques :
 
-- **EPUB recomposable.** La page devient une section (`<section class="pt-composed pt-composed-tema-cajas">`) qui s’ouvre sur le repère de saut de page de la page. Chaque bloc y devient un élément (`<div class="pt-frame pt-frame-dinero">`), placé là où son contenu apparaît pour la première fois dans le Markdown ; un bloc et ceux où se poursuit sa chaîne `next` forment un seul élément, de même qu’un bloc dont le contenu continue sur des pages ajoutées : les morceaux sont réunis, un paragraphe coupé entre deux pages reste un seul paragraphe, et le repère de saut de la page ajoutée se place à l’intérieur, là où commence le texte de cette page. Un bloc dessiné dans un style d’encadré garde la boîte de ce style : fond, bordure, marges intérieures, texte courant, et son `label` comme titre de l’encadré. Un bloc sans style devient un simple élément. Le décor (images de fond, cartes, textes de maquette) appartient à la page imprimée et est omis.
-- **Étiquettes des figures.** La visionneuse HTML et l’EPUB à mise en page fixe écrivent chaque étiquette dessinée comme du texte juste après son image, dans l’ordre où elles sont écrites (`<div class="pt-figure-label">`, tourné par une matrice CSS) : un lecteur d’écran lit le texte de remplacement de l’image, puis ses mots. L’image que contient l’EPUB ne les montre pas. Le livre recomposable dessine les plus simples sur l’image, dans un SVG superposé (`pt-label-layer`, dans les coordonnées de l’image elle-même, pour que les mots suivent son échelle ; depuis postext 1.40) : mots en gras ou en italique, avec le halo et le fond de leur style, tournés par `rotate`. Une étiquette verticale, et une étiquette avec formule, pastille ou marque, restent hors du SVG. Les étiquettes d’un livre de droite à gauche sont dessinées telles qu’elles se placent sur la feuille (depuis postext 1.42) : chaque mot à l’abscisse mesurée pour l’impression, et un mot d’une écriture de droite à gauche comme un texte de droite à gauche distinct, ancré à son bord droit, pour que le navigateur en lie les lettres. Toutes sont énumérées après l’image, dans sa figure : une liste masquée à la vue (`pt-figure-labels pt-hidden`) qu’un lecteur d’écran lit une seule fois. Une étiquette non dessinée (son ancre est inconnue) suit plutôt le texte de remplacement de l’image, `Carte de l’Europe (Madrid)` ; les étiquettes chinoises et japonaises prennent `（…、…）`, les arabes la virgule arabe.
-- **Visionneuse HTML et EPUB à mise en page fixe.** Les deux montrent la page imprimée avec son gabarit appliqué : chaque bloc dans sa boîte, tourné selon `rotate`, rogné quand son contenu déborde, peint par-dessus les blocs des calques inférieurs, le décor au calque 0. Le balisage énumère les blocs dans l’ordre de lecture et les peint dans l’ordre des calques avec `z-index` : les technologies d’assistance suivent le Markdown, tandis que la page garde l’aspect de l’imprimé. Les images décoratives sont masquées aux technologies d’assistance (`alt=""`). Les polices du décor font partie de celles que le Sandbox incorpore dans un EPUB ; un EPUB à mise en page fixe écrit sans l’une d’elles le signale par `missingFont`.
-- **PDF balisé.** L’arbre de structure lit les blocs dans le même ordre. Chaque bloc, ou chaîne de blocs, est un `Div` qui contient ses titres, paragraphes et listes, et les morceaux d’un bloc continué sur des pages ajoutées forment ce même `Div` (un paragraphe coupé entre deux pages est un seul `P`, la mention de suite un artefact) ; chacune de ses images est un `Figure` suivi d’un `Div` avec un `P` par étiquette dessinée, dans l’ordre où elles sont écrites. Le halo et le fond d’une étiquette sont des artefacts de mise en page : ses mots ne sont donc lus qu’une fois ; le décor est lui aussi un artefact de mise en page.
+- **EPUB recomposable** : la page devient une section (`<section class="pt-composed pt-composed-tema-cajas">`) ouverte par un repère de saut de page. Chaque bloc produit un élément (`<div class="pt-frame pt-frame-dinero">`) inséré à l’endroit où son contenu apparaît pour la première fois dans le Markdown. Un bloc chaîné via `next` ou prolongé sur des pages de suite fusionne en un seul élément continu (un paragraphe scindé reste un unique paragraphe, avec le repère de saut de page placé en son sein). Les blocs dotés d’un style d’encadré conservent leur fond, bordure, marges intérieures et onglet `label` ; les autres deviennent de simples conteneurs, et le décor purement imprimé est omis.
+- **Étiquettes des figures** : la visionneuse HTML et l’EPUB à mise en page fixe écrivent chaque étiquette dessinée comme du texte positionné juste après l’image (`<div class="pt-figure-label">`, orienté par matrice CSS), afin qu’un lecteur d’écran lise d’abord le texte alternatif puis chaque étiquette dans l’ordre source (l’image bitmap de l’EPUB ne les incruste pas). Dans un livre recomposable, les étiquettes simples (gras, italique, halo, fond et rotation `rotate`, hors étiquettes verticales ou contenant formules, pastilles ou marques) s’affichent en SVG superposé (`pt-label-layer`, dans le repère de l’image pour suivre sa mise à l’échelle ; depuis postext 1.40). En composition de droite à gauche (depuis postext 1.42), chaque étiquette est posée à sa coordonnée d’impression, avec les mots RTL ancrés à droite pour préserver les ligatures. Toutes les étiquettes figurent en outre dans une liste masquée à l’écran (`pt-figure-labels pt-hidden`) lue une seule fois par les lecteurs d’écran ; les étiquettes non dessinées (ancre inconnue) complètent simplement le texte alternatif — `Carte de l’Europe (Madrid)` — avec les séparateurs propres à la langue (virgule arabe, ou `（…、…）` en chinois et japonais).
+- **Visionneuse HTML et EPUB à mise en page fixe** : ces deux sorties reproduisent la page composée à l’identique (boîtes, `rotate`, rognage des débordements et empilement par `z-index`, décor au calque 0), mais le DOM reste dans l’ordre de lecture du Markdown pour les technologies d’assistance. Les visuels purement décoratifs portent `alt=""`. Les polices du décor sont intégrées à l’EPUB par le Sandbox, et toute police manquante à l’export fixe déclenche `missingFont`.
+- **PDF balisé** : l’arbre de structure suit le même ordre de lecture. Chaque bloc ou chaîne de blocs forme un `Div` regroupant ses titres, paragraphes et listes — y compris à travers les pages de suite (un paragraphe coupé reste un seul `P`, et la mention de suite est balisée comme artefact). Chaque image devient un `Figure` suivi d’un `Div` listant un `P` par étiquette dessinée, dans l’ordre d’écriture ; halo, fond d’étiquette et décor sont marqués comme artefacts de mise en page afin de ne pas parasiter la lecture vocale.
 
-Dans le code, les étiquettes d’une figure se trouvent sur son bloc, dans `resourceBlock.labels` : texte, ancre ou point, style et position dans la source, plus `layout` (les lignes, la boîte, la rotation et l’apparence d’une étiquette dessinée) et `rect` (la zone où elle est peinte, celle à laquelle répond `sourceAt`). `composedReadingOrder(composedPaintOrder(page))` donne le décor et les blocs d’une page dans l’ordre de lecture.
+Par programme, les étiquettes d’une figure sont exposées sur son bloc dans `resourceBlock.labels` (texte, ancre ou point, style, position source, `layout` et `rect` cliquable pour `sourceAt`). L’utilitaire `composedReadingOrder(composedPaintOrder(page))` renvoie le décor et les blocs de la page dans l’ordre de lecture.
 
 ## Avertissements
 
-Les vérifications lisent le Markdown et la configuration avant toute mise en page. Elles apparaissent donc pendant la frappe dans le panneau Vérifications, ainsi que dans `postext check` et dans les `contentWarnings` du document, chacune avec la position dans la source de ce qu’elle concerne (voir [Configuration › Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
+Les contrôles statiques analysent le Markdown et la configuration avant même la composition. Vous les voyez donc apparaître en direct dans le panneau Vérifications, via `postext check`, et dans `contentWarnings` avec leur position exacte dans les sources (voir [Configuration › Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
 
 <table>
   <thead>
@@ -329,129 +337,135 @@ Les vérifications lisent le Markdown et la configuration avant toute mise en pa
   <tbody>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>Le délimiteur de page indique un gabarit qu’aucune entrée de <code>pageTemplates</code> ne définit, ou n’en indique aucun. Ses emplacements ne sont pas vérifiés.</td>
-      <td>Corriger l’identifiant, ou ajouter le gabarit à la configuration.</td>
+      <td>Le délimiteur de page cite un gabarit absent de <code>pageTemplates</code>, ou n’en indique aucun. Ses emplacements ne sont alors pas vérifiés.</td>
+      <td>Corriger l’identifiant ou ajouter le gabarit dans la configuration.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>Un <code>slot="…"</code> ne désigne aucun bloc du gabarit de la page (les blocs hérités par <code>extends</code> et ceux d’une page de <code>variants</code> comptent). Le contenu va dans le bloc de flux, que l’avertissement indique (<code>frame</code>).</td>
-      <td>Corriger le nom de l’emplacement, ou ajouter au gabarit un bloc de ce nom.</td>
+      <td>Un <code>slot="…"</code> désigne un bloc inexistant dans le gabarit (en tenant compte des blocs hérités via <code>extends</code> et des <code>variants</code>). Le contenu bascule dans le bloc de flux indiqué (<code>frame</code>).</td>
+      <td>Corriger le nom de l’emplacement ou ajouter le bloc manquant au gabarit.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Un bloc du gabarit ne reçoit rien sur cette page : aucun emplacement ne le désigne, il ne prend aucun titre et, s’il s’agit du bloc de flux, aucun contenu ne reste sans emplacement. Un bloc qui ne reçoit que la suite d’un autre bloc (<code>next</code>) n’est pas signalé, pas plus que le bloc où reprend un article venu d’une page précédente (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). <code>postext check</code> le classe parmi les notes.</td>
-      <td>Écrire du contenu pour ce bloc avec son emplacement, ou marquer le bloc <code>optional: true</code> dans le gabarit.</td>
+      <td>Un bloc du gabarit ne reçoit rien sur cette page (ni emplacement nommé, ni titre capté, ni flux résiduel s’il s’agit du bloc de flux). Ne s’applique pas aux blocs qui ne reçoivent qu’une suite via <code>next</code> ou <code>overflow.continueIn: 'page:&lt;id&gt;'</code>. <code>postext check</code> le classe en note.</td>
+      <td>Alimenter ce bloc depuis le Markdown, ou le déclarer <code>optional: true</code> dans le gabarit.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>Un <code>:::page</code> de trois deux-points contient <code>template=</code>. Il est lu comme une page de bande dessinée, comme avant.</td>
-      <td>Ouvrir la page avec quatre deux-points, <code>::::page&#123;template="…"&#125;</code>, et la fermer avec <code>::::</code>.</td>
+      <td>Un délimiteur <code>:::page</code> à trois deux-points porte un attribut <code>template=</code>. Il reste interprété comme une planche de bande dessinée.</td>
+      <td>Ouvrir la page avec quatre deux-points (<code>::::page&#123;template="…"&#125;</code>) et la fermer avec <code>::::</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>Le <code>spread</code> du délimiteur et celui du gabarit ne s’accordent pas. La page est composée comme l’indique le gabarit (voir <a href="#spreadmismatch">spreadMismatch</a>).</td>
-      <td>Écrire <code>spread</code> dans le délimiteur d’un gabarit de double page, ou l’en retirer pour un gabarit d’une seule page.</td>
+      <td>Le drapeau <code>spread</code> du délimiteur contredit le réglage du gabarit. La mise en page suit toujours le gabarit (voir <a href="#spreadmismatch">spreadMismatch</a>).</td>
+      <td>Ajouter <code>spread</code> sur le délimiteur pour un gabarit en double page, ou le retirer pour une page simple.</td>
     </tr>
     <tr>
       <td><code>unclosedContainer</code></td>
-      <td>Une page composée, un bloc ou une figure n’est jamais fermé (voir plus haut comment l’analyseur se rattrape). Le panneau Vérifications désigne la page composée par <code>::::page</code>.</td>
-      <td>Ajouter le délimiteur de fermeture : autant de deux-points que sur la ligne d’ouverture de la page, ou <code>:::</code> pour un bloc ou une figure.</td>
+      <td>Une page composée, un bloc ou une figure n’est jamais refermé (l’analyseur referme automatiquement au mieux ; voir plus haut). Le panneau Vérifications désigne la page par <code>::::page</code>.</td>
+      <td>Ajouter la ligne de fermeture : même nombre de deux-points que l’ouverture pour la page, ou <code>:::</code> pour un bloc ou une figure.</td>
     </tr>
     <tr>
       <td><code>strayFence</code></td>
-      <td>Un <code>:::</code> isolé juste après une directive d’une ligne (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code>…), sans bloc ni encadré ouvert à fermer. Ces directives n’ont pas de délimiteur de fermeture : la ligne est écartée au lieu d’être imprimée.</td>
-      <td>Supprimer le <code>:::</code>.</td>
+      <td>Un <code>:::</code> isolé suit immédiatement une directive sur une ligne (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code>…) sans conteneur ouvert à fermer. Ces directives ne prennent pas de fermeture ; la ligne superflue est ignorée.</td>
+      <td>Supprimer le <code>:::</code> isolé.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Une grille répétée contient <code>repeat.max</code> cartes et la page lui en donne davantage (voir <a href="#emplacements-répétés">Emplacements répétés</a>). Un avertissement par carte en trop, sur son <code>slot="…"</code> : la carte va dans le bloc de flux, ou après la page.</td>
-      <td>Relever ou retirer <code>max</code> dans le gabarit, ou déplacer les cartes en trop sur une autre page.</td>
+      <td>Une grille répétée plafonne à <code>repeat.max</code> cartes alors que la page en fournit davantage (voir <a href="#emplacements-répétés">Emplacements répétés</a>). Chaque carte excédentaire est signalée sur son <code>slot="…"</code> et bascule dans le bloc de flux ou après la page.</td>
+      <td>Augmenter ou supprimer <code>max</code> dans le gabarit, ou répartir les cartes excédentaires sur une autre page.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>Un morceau <code>:::frame</code> écrit <code>look="…"</code> avec un identifiant qu’aucune entrée de <code>frameLooks</code> ne porte (voir <a href="#apparences-de-bloc">Apparences de bloc</a>). Le bloc garde son style et les couleurs de son gabarit. L’avertissement indique l’identifiant le plus proche (<code>suggestion</code>).</td>
-      <td>Corriger l’identifiant, ou ajouter l’apparence à <code>frameLooks</code>.</td>
+      <td>Un <code>:::frame</code> indique un <code>look="…"</code> absent de <code>frameLooks</code> (voir <a href="#apparences-de-bloc">Apparences de bloc</a>). Le bloc conserve son style et les couleurs du gabarit, et l’avertissement propose l’identifiant le plus proche (<code>suggestion</code>).</td>
+      <td>Corriger le nom ou déclarer cette apparence dans <code>frameLooks</code>.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module</code> n’indique aucun gabarit, indique un gabarit qui n’est pas un module, ou le gabarit de la page n’a pas de groupe de modules (<code>reason</code>). Son contenu va dans le bloc de flux.</td>
-      <td>Corriger le <code>template</code> du module, ou donner au gabarit de la page un groupe avec <code>modules: true</code>.</td>
+      <td>Un <code>:::module</code> omet son gabarit, pointe vers un gabarit qui n’est pas un module, ou figure dans un gabarit de page sans groupe de modules (<code>reason</code>). Son contenu part dans le bloc de flux.</td>
+      <td>Corriger le <code>template</code> du module ou ajouter un groupe <code>modules: true</code> au gabarit de la page.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un délimiteur de page indique un gabarit de module. Son contenu est composé dans le flux, comme pour un gabarit inconnu.</td>
-      <td>Indiquer un gabarit de page dans le délimiteur et y écrire le module sous forme de <code>:::module</code>.</td>
+      <td>Un délimiteur de page pointe directement vers un gabarit de module. Son contenu est composé dans le flux, comme pour un gabarit inconnu.</td>
+      <td>Choisir un gabarit de page sur <code>::::page</code> et imbriquer le module via <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> est écrit dans un autre module. Ses éléments appartiennent au module extérieur.</td>
-      <td>Fermer le module extérieur avant d’ouvrir le suivant.</td>
+      <td>Un <code>:::module</code> est imbriqué dans un autre module. Ses éléments sont rattachés au module extérieur.</td>
+      <td>Fermer le premier module avant d’ouvrir le suivant.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>Le <code>name</code> d’un module est déjà pris par un autre module de la page, ou contient une espace, <code>.</code>, <code>#</code>, <code>[</code> ou <code>]</code>. Le module prend le nom <code>used</code> (<code>arbol[2]</code>).</td>
-      <td>Donner à chaque module de la page un nom qui lui soit propre, fait de lettres, de chiffres et de tirets.</td>
+      <td>Le <code>name</code> d’un module fait doublon sur la page ou contient une espace, <code>.</code>, <code>#</code>, <code>[</code> ou <code>]</code>. Postext lui substitue le nom automatique <code>used</code> (comme <code>arbol[2]</code>).</td>
+      <td>Attribuer à chaque module de la page un nom unique composé uniquement de lettres, chiffres et tirets.</td>
     </tr>
   </tbody>
 </table>
 
-Les avertissements des modules et `repeatOverflow` existent depuis postext 1.48, `lookUnknown` depuis postext 1.50 ; le versant gabarit de chacun est décrit dans [Configuration › Avertissements de chevauchement, de répétition et de modules](/fr/docs/configuration-composed-pages#avertissements-de-chevauchement-de-répétition-et-de-modules).
+Les avertissements liés aux modules et `repeatOverflow` existent depuis postext 1.48, et `lookUnknown` depuis postext 1.50. Leur pendant côté configuration est documenté dans [Configuration › Avertissements de chevauchement, de répétition et de modules](/fr/docs/configuration-composed-pages#avertissements-de-chevauchement-de-répétition-et-de-modules).
 
-Une fois le livre mis en page, chacun de ces avertissements indique aussi la page qu’il concerne (`pageIndex`) : le panneau Vérifications et `postext check` donnent le numéro de page à côté du gabarit, du bloc ou de l’emplacement, et de la position dans la source.
+Une fois la composition terminée, chaque avertissement s’enrichit du numéro de page (`pageIndex`) : le panneau Vérifications et `postext check` l’affichent en regard du gabarit, du bloc ou de l’emplacement et de sa position dans la source.
 
 ### frameOverflow
 
-Cet avertissement vient de la mise en page, pas des vérifications de la source décrites plus haut : il apparaît une fois la page composée, dans le panneau Vérifications, dans `postext check` et dans les `contentWarnings` du document.
+À la différence des contrôles précédents, `frameOverflow` est émis *après* la composition chaque fois qu’un contenu excède la place disponible. Il apparaît dans le panneau Vérifications, dans `postext check` et dans `contentWarnings`.
 
-**Cause.** Le contenu envoyé dans un bloc (par son emplacement, ou comme contenu du bloc de flux) est plus haut que le bloc, le bloc n’a plus de `next` où continuer, et aucune des [étapes d’ajustement](#quand-le-contenu-ne-tient-toujours-pas) ne l’a fait tenir. Le plus souvent, il y a plus de texte que le bloc ne peut en contenir : une traduction plus longue que l’original, ou un bloc limité par un `height` ou un `maxHeight` fixe. Ce qui ne tient pas est coupé au pied du bloc dans la sortie paginée ; il reste dans le document, dans la carte des sources et dans l’EPUB recomposable. L’avertissement indique le gabarit, le bloc, la page, la `locale` du document, la hauteur coupée (`overflowMm`), `configPath` (le pointeur JSON du bloc dans la configuration, `/pageTemplates/0/frames/2`), les étapes essayées (`stepsTried`), l’échelle à laquelle son texte et ses images ont été laissés (`scale`, `imageScale`) et `proposals`, les changements qui le feraient tenir.
+**Cause.** Le contenu envoyé dans un bloc (via `slot` ou via le flux) dépasse sa hauteur, aucun bloc `next` ne prend le relais, et toutes les [étapes d’ajustement](#quand-le-contenu-ne-tient-toujours-pas) autorisées ont échoué. C’est typiquement le cas lorsqu’une traduction s’allonge par rapport à la langue source ou qu’un bloc est bridé par un `height` ou `maxHeight` trop strict. Les sorties paginées rognent l’excédent au pied du bloc, mais l’intégralité du texte demeure intacte dans le document, la carte des sources et l’EPUB recomposable.
 
-**Correction.** Appliquez l’une des propositions : chacune est accompagnée de sa valeur, calculée sur la page (voir [L’avertissement et ses propositions](#lavertissement-et-ses-propositions)). Sinon, donnez plus de place au bloc, chaînez-le à un autre bloc avec `next`, raccourcissez le texte ou composez la page avec un autre gabarit.
+L’avertissement fournit le gabarit, le bloc, la page, la `locale`, la hauteur rognée (`overflowMm`), le pointeur JSON `configPath` (par exemple `/pageTemplates/0/frames/2`), la liste `stepsTried`, les échelles finales (`scale`, `imageScale`) et des propositions concrètes (`proposals`).
 
-Un bloc vide est signalé lui aussi. Dans une pile dont les blocs n’ont plus rien à céder, un bloc réduit sous son `minHeight` ou sa hauteur fixe (un espace de réponse, l’emplacement d’une image) déborde de la hauteur coupée, même sans aucun contenu. Ses propositions abaissent son propre `minHeight`, ou le `minHeight` d’un bloc de son groupe qui a moins de contenu que cela ; elles ne prennent jamais la place d’un autre bloc vide.
+**Correction.** Appliquez directement l’une des propositions calculées sur la page réelle (voir [L’avertissement et ses propositions](#lavertissement-et-ses-propositions)). À défaut, agrandissez le bloc, chaînez-le vers un autre bloc avec `next`, resserrez le texte ou passez à un gabarit plus généreux.
+
+Même un bloc *vide* peut déclencher `frameOverflow` : dans une pile trop serrée, si un bloc réservé (zone de réponse élève, emplacement photo) est comprimé sous son `minHeight` ou sa hauteur fixe, la perte de hauteur est signalée. Les propositions suggèrent alors d’abaisser son propre `minHeight` — ou celui d’un bloc voisin moins rempli que son minimum — sans jamais empiéter sur un autre bloc vide.
 
 ### frameContinuationLimit
 
-**Cause.** Un bloc dont l’`overflow.continueIn` vaut `'next-page'` ou `'template:<id>'` a envoyé ce qu’il ne pouvait pas contenir sur une page ajoutée, et le bloc de cette page a renvoyé le reste plus loin, page après page, jusqu’à ce que la page composée ait ajouté le maximum de 16 pages (voir [Quand le texte se poursuit](#quand-le-texte-se-poursuit)). Ce qui n’a pas trouvé place est coupé au pied du bloc sur la dernière page ajoutée ; il reste dans le document, dans la carte des sources et dans l’EPUB recomposable. L’avertissement indique le gabarit et le bloc de cette page, le nombre de pages ajoutées (`pages`), la hauteur coupée (`overflowMm`), le `configPath` du bloc et la page. Le plus souvent, le bloc qui reçoit le contenu sur la page ajoutée est bien trop petit pour le texte.
+**Cause.** Un bloc réglé avec `overflow.continueIn` à `'next-page'` ou `'template:<id>'` a débordé de page en page jusqu’à atteindre le plafond de sécurité de 16 pages ajoutées (voir [Quand le texte se poursuit](#quand-le-texte-se-poursuit)). Le reliquat est rogné au pied du bloc sur la 16e page tout en restant intact dans le modèle, la carte des sources et l’EPUB recomposable. L’avertissement précise le gabarit, le bloc, le nombre de `pages` ajoutées, la hauteur rognée (`overflowMm`), `configPath` et la page. Le plus souvent, le bloc récepteur sur le gabarit de suite est tout simplement trop exigu.
 
-**Correction.** Donnez plus de place à ce bloc (sa hauteur, ou un `overflowTemplate` avec un bloc plus grand), ou raccourcissez le texte. Un encadré qui s’étend sur plus de quelques pages a en général sa place dans le texte courant.
+**Correction.** Agrandissez le bloc de suite (ou choisissez un `overflowTemplate` doté d’un bloc plus vaste), ou allégez le texte. En règle générale, un encadré qui s’étire au-delà de quelques pages a plutôt sa place dans le texte courant.
 
 ### continueTargetMissing
 
-**Cause.** L’`overflow.continueIn` d’un bloc vaut `'page:<id>'` (voir [Renvoyer la suite à une page plus loin](#renvoyer-la-suite-à-une-page-plus-loin)), et aucun délimiteur de page `::::page{id="<id>"}` ne vient après la page où se trouve l’article : l’identifiant est mal écrit, le délimiteur ne l’a pas, l’attribut du délimiteur qu’utilise la règle (`'page:{attr.sigue}'`) manque, ou le délimiteur vient avant (`before: true`). Le reste se poursuit sur une page ajoutée juste après, comme avec `'next-page'`. L’avertissement indique le gabarit, le bloc, `target` (l’identifiant cherché), le `configPath` du bloc et la page. L’identifiant peut aussi être celui d’un délimiteur de page d’un chapitre ultérieur du livre ; un chapitre composé seul avec `buildDocument` et sans `laterPageIds` ne connaît que ses propres pages.
+**Cause.** Un bloc demande `overflow.continueIn: 'page:<id>'` (voir [Renvoyer la suite à une page plus loin](#renvoyer-la-suite-à-une-page-plus-loin)), mais aucune page `::::page{id="<id>"}` n’apparaît *après* lui : identifiant mal orthographié, attribut absent du délimiteur cible, variable d’attribut manquante (`'page:{attr.sigue}'`) ou page cible située *avant* la page de départ (`before: true`). Postext se rabat alors sur une page de suite insérée juste après, comme avec `'next-page'`. L’avertissement donne le gabarit, le bloc, l’identifiant attendu (`target`), `configPath` et la page. L’identifiant cible peut se trouver dans un chapitre ultérieur ; toutefois, si vous compilez un chapitre isolé avec `buildDocument` sans renseigner `laterPageIds`, seules les pages de ce chapitre sont visibles.
 
-**Correction.** Donnez cet identifiant au délimiteur de la page qui doit recevoir la suite, ou corrigez le nom dans `continueIn` ou dans l’attribut du délimiteur qu’il utilise. Une page placée avant l’article ne peut pas le recevoir : déplacez ce délimiteur après l’article, ou indiquez une page placée plus loin.
+**Correction.** Posez l’`id` attendu sur une page postérieure, ou corrigez la référence dans `continueIn` ou l’attribut de page correspondant. Comme un article ne peut sauter que vers l’avant, déplacez une cible antérieure après l’article ou désignez une page plus lointaine.
 
 ### frameCovered
 
-**Cause.** Une partie d’un bloc se trouve sous un autre bloc peint par-dessus (un `layer` plus élevé, ou le même calque plus loin dans l’ordre du gabarit), là où ce bloc est opaque : une légende sous une photo, un onglet sous une image détourée, les dernières lignes d’un encadré sous un bandeau. La vérification a lieu une fois la page composée, sur les boîtes que le contenu a données aux blocs : une page dégagée en espagnol peut donc être recouverte dans une édition plus longue. Un bloc recouvre par son fond (le fond de son style ou `look.background`, son onglet, sa bande), ses images et ses lignes de texte ; un simple contour ne recouvre rien, et un bloc qui repousse le texte selon la forme de ses images (`wrap: 'contour'`) ne recouvre pas les lignes avec sa boîte. Ce qui peut être recouvert : les lignes du bloc, son onglet et son titre, ses images et ses tableaux. Les mots posés sur une image ne sont pas signalés : c’est à la vérification du contraste de dire s’ils se lisent. Une coupure de moins de 0,3 mm compte comme un contact, et une paire de moins de 1 mm² est laissée de côté.
+**Cause.** Une zone d’un bloc est masquée par une partie opaque d’un autre bloc peint par-dessus (sur un `layer` supérieur, ou déclaré plus loin dans le même calque) : légende glissée sous une photo, onglet recouvert par une image détourée ou dernières lignes d’un encadré passant derrière un bandeau. Comme la vérification s’effectue après composition sur les boîtes réelles, une page impeccable en espagnol peut tout à fait présenter un chevauchement dans une traduction plus longue.
 
-L’avertissement indique le gabarit, le bloc, le bloc qui le recouvre (`coveredBy`, `coveredByPath`), la surface cachée (`overlapMm2`), les premiers mots recouverts (`text`) ou l’image recouverte (`picture`), la langue et la page, et désigne le contenu du bloc recouvert. Un avertissement par paire.
+Un bloc est considéré comme opaque par son fond (fond du style ou `look.background`, onglet, bande), ses images et ses lignes de texte ; un simple filet de contour ne masque rien, et un bloc configuré avec `wrap: 'contour'` ne recouvre pas les lignes qu’il habille. Les éléments susceptibles d’être masqués sont les lignes de texte, les onglets, les titres, les images et les tableaux. Le texte volontairement composé sur une image n’est pas signalé ici (sa lisibilité relève du contrôle de contraste). Les contacts de moins de 0,3 mm et chevauchements inférieurs à 1 mm² sont ignorés.
 
-**Correction.** Chaque proposition est une donnée, comme celles de `frameOverflow` :
+Chaque paire en conflit génère un avertissement indiquant gabarit, bloc masqué, bloc masquant (`coveredBy`, `coveredByPath`), surface recouverte (`overlapMm2`), premiers mots cachés (`text`) ou image cachée (`picture`), langue, page et position source du contenu masqué.
 
-- `layer` : le `layer` du bloc qui recouvre, placé sous celui du bloc recouvert, proposé seulement si cela ne cache pas autre chose à la place ;
-- `exclude` : `'push'` sur le bloc qui recouvre, pour que le texte recouvert le contourne (seulement quand des lignes de texte courant sont touchées) ;
-- `move` : `frame`, `dxMm`, `dyMm`, le plus petit déplacement du bloc qui recouvre qui dégage la paire, essayé sur la page : il n’est proposé que si le bloc déplacé, et les blocs qui lui sont ancrés, ne touchent plus aucun autre bloc et restent dans ce qui les contient. Quand aucune direction ne dégage la paire, ou que le bloc recouvert est suspendu au bloc qui le recouvre, aucun déplacement n’est proposé.
+**Correction.** Comme `frameOverflow`, `frameCovered` propose des correctifs structurés :
 
-Quand le chevauchement est voulu (un dessin qui passe exprès par-dessus le texte), mettez `overlap: 'allow'` sur l’un des deux blocs. Depuis postext 1.48.
+- `layer` : abaisse le calque du bloc masquant sous celui du bloc masqué (proposé uniquement si cela ne crée pas un autre chevauchement) ;
+- `exclude` : applique `'push'` au bloc masquant pour que le texte le contourne (uniquement lorsque des lignes de texte courant sont touchées) ;
+- `move` : fournit `frame`, `dxMm` et `dyMm` pour le plus petit décalage qui dégage la collision sur la page, à condition que le bloc déplacé (et tout ce qui lui est ancré) reste libre de tout autre contact et dans son conteneur. Aucun déplacement n’est proposé si aucune voie n’est libre ou si le bloc masqué est ancré au bloc masquant.
+
+Si la superposition est intentionnelle (par exemple un dessin mordant volontairement sur un texte), ajoutez `overlap: 'allow'` sur l’un des deux blocs. Depuis postext 1.48.
 
 ### frameOutsideArea
 
-**Cause.** Un bloc dépasse ce qui le contient : son texte dépasse le bord de coupe, où il est coupé, ou son fond et ses images dépassent le fond perdu (sans fond perdu, les deux limites sont le bord de coupe) ; ou une partie quelconque du bloc dépasse le bloc ou le groupe à l’intérieur duquel il est ancré, comme une note ancrée dans une carte (`top-left` de `'#card'` avec un décalage vers l’intérieur) que son texte pousse au-delà du pied de la carte. Un bloc ancré à un bord extérieur de l’autre boîte (`below`, `right-of`) n’est jamais à l’intérieur de celle-ci. Les dépassements de moins de 0,3 mm sont laissés de côté.
+**Cause.** Un bloc déborde de son cadre légitime : du texte dépasse le bord de coupe (où il sera massicoté), un fond ou une image dépasse le fond perdu (ou le bord de coupe en l’absence de fond perdu), ou un bloc ancré *à l’intérieur* d’un bloc ou d’un groupe parent en franchit les limites — par exemple une note ancrée `top-left` dans `#card` que son texte pousse sous le pied de la carte. Les blocs ancrés *à l’extérieur* d’une boîte (`below`, `right-of`) ne sont jamais considérés comme contenus dans celle-ci. Les dépassements inférieurs à 0,3 mm sont ignorés.
 
-L’avertissement donne `past` (`'trim'`, `'bleed'`, `'frame'` ou `'group'`), `target` (le nom du bloc ou du groupe), `excessMm` (le plus grand dépassement), `sides` (celui de chaque côté), la langue et la page.
+L’avertissement précise `past` (`'trim'`, `'bleed'`, `'frame'` ou `'group'`), `target` (le bloc ou groupe parent), `excessMm` (le dépassement maximal), `sides` (détail par côté), la langue et la page.
 
-**Correction.** Les propositions : `maxHeight`, la place dont dispose le bloc (non proposée pour un bloc tenu par son pied, qu’une hauteur plus petite ne fait pas rentrer) ; avec elle `continueNextPage`, pour un bloc de texte, afin que ce qui ne tient plus se poursuive ; le `minHeight` du bloc à l’intérieur duquel il est ancré, augmenté du dépassement ; `move`, le déplacement qui le fait rentrer quand il ne dépasse que d’un côté, proposé si le bloc ne touche alors aucun autre bloc. Une pastille qui déborde exprès de sa carte prend `overlap: 'allow'`. Depuis postext 1.48.
+**Correction.** Selon la situation, les propositions incluent : `maxHeight` ramené à l’espace disponible (sauf si le bloc est ancré par son pied, auquel cas le réduire ne le ferait pas rentrer) ; `continueNextPage` couplé à `maxHeight` pour faire couler le texte en trop ; l’augmentation du `minHeight` du bloc parent à hauteur du dépassement ; ou `move` pour recentrer un dépassement unilatéral s’il existe une position libre de tout voisin. Pour une pastille destinée à mordre volontairement hors de sa carte, appliquez `overlap: 'allow'`. Depuis postext 1.48.
 
 ## Quand le texte s’allonge
 
-Une page composée se réorganise dans les limites que déclare son gabarit. Si vous écrivez un texte plus long dans le premier encadré d’une page dont les encadrés forment un groupe en pile, l’encadré grandit pour le contenir et les encadrés du dessous descendent, avec les photos et le décor qui leur sont ancrés ; aucune ligne du gabarit ne change. Avec un texte plus court, l’encadré retrouve sa hauteur déclarée. Un bloc ou un élément de décor marqué `pin` reste là où le gabarit le place, pour un encadré qui doit tomber juste sur l’illustration. La façon dont les piles et les rangées se partagent l’espace, et le bloc qui cède le premier, se règlent dans le gabarit : voir [Configuration › Comment les groupes se partagent l’espace](/fr/docs/configuration-composed-pages#comment-les-groupes-se-partagent-lespace).
+Une page composée s’adapte automatiquement dans le cadre des règles fixées par son gabarit. Si vous allongez le texte du premier encadré dans une pile, ce bloc s’agrandit et pousse vers le bas les encadrés suivants, ainsi que les photos et le décor qui leur sont ancrés — sans toucher une seule ligne de configuration. À l’inverse, un texte plus court ramène le bloc à sa hauteur déclarée. Un bloc ou un élément de décor marqué `pin` reste quant à lui figé à sa position d’origine, ce qui permet par exemple d’aligner un texte sur une illustration de fond. Pour régler la manière dont piles et rangées se partagent l’espace et désigner quel bloc cède en premier, consultez [Configuration › Comment les groupes se partagent l’espace](/fr/docs/configuration-composed-pages#comment-les-groupes-se-partagent-lespace).
 
-Quand les encadrés atteignent le pied de la zone et qu’aucun bloc du groupe ne peut céder plus d’espace, le bloc qui ne tient pas passe par les étapes d’ajustement décrites plus bas ; les groupes n’ont pas d’avertissement propre.
+<Illustration name="ComposedFrameFlow" data='{"title":"Blocs chaînés, grilles répétées et ajustement en cas de débordement","desc":"Trois mécanismes des pages composées : blocs chaînés avec next, grilles d’emplacements répétés et étapes d’ajustement quand le texte s’allonge.","caption":"Blocs chaînés, grilles de cartes répétées et ajustement automatique lorsque le texte s’allonge.","chainTitle":"Blocs chaînés","chainSub":"next: \"col-2\"","frameA":"col-1","frameB":"col-2","repeatTitle":"Emplacements répétés","repeatSub":"grille automatique","cardLabel":"Carte","ladderTitle":"Étapes d’ajustement","ladderSub":"Si le texte ne tient pas","ladderSteps":["Cède de la place aux voisins","Ajuste l’échelle du bloc","Émet un avis de vérification"]}' />
+
+Lorsque les encadrés atteignent le pied de la zone utile et qu’aucun bloc voisin ne peut plus céder d’espace, le bloc en débordement engage la séquence d’ajustement décrite ci-dessous (les groupes eux-mêmes n’émettent pas d’avertissement distinct).
 
 ## Quand le contenu ne tient toujours pas
 
-Un bloc dont le contenu ne tient pas essaie l’un après l’autre les moyens que son gabarit lui laisse pour gagner de la place, et s’arrête au premier qui suffit. Chaque étape s’ajoute aux précédentes, dans cet ordre :
+Lorsqu’un bloc déborde encore, Postext tente successivement les leviers autorisés par son gabarit, dans un ordre fixe, et s’arrête dès que tout tient. Chaque palier s’ajoute aux précédents :
 
 <table>
   <thead>
@@ -463,38 +477,40 @@ Un bloc dont le contenu ne tient pas essaie l’un après l’autre les moyens q
   <tbody>
     <tr>
       <td><code>free</code></td>
-      <td>Le bloc prend l’espace libre. Un bloc dont la hauteur suit son contenu grandit déjà dans la place que lui laissent sa zone et son groupe ; un bloc de <code>height</code> fixe grandit jusqu’à son <code>maxHeight</code> s’il en a un.</td>
+      <td>Récupère l’espace libre disponible. Un bloc en hauteur automatique grandit déjà dans la marge que lui laissent sa zone et son groupe ; un bloc de <code>height</code> fixe s’étend jusqu’à son <code>maxHeight</code> s’il en possède un.</td>
     </tr>
     <tr>
       <td><code>push</code></td>
-      <td>Son groupe fait descendre les blocs qui le suivent, et les blocs dotés de <code>shrink</code> rendent de l’espace (voir <a href="/fr/docs/configuration-composed-pages#comment-les-groupes-se-partagent-lespace">Comment les groupes se partagent l’espace</a>).</td>
+      <td>Repousse vers le bas les blocs suivants du groupe pendant que les blocs dotés de <code>shrink</code> cèdent de la hauteur (voir <a href="/fr/docs/configuration-composed-pages#comment-les-groupes-se-partagent-lespace">Comment les groupes se partagent l’espace</a>).</td>
     </tr>
     <tr>
       <td><code>scaleImages</code></td>
-      <td>Les images du bloc et des autres blocs de son groupe sont réduites, par paliers de 2,5 %, jusqu’à <code>fit.imageMinScale</code> (80 % par défaut), à la plus grande échelle qui fait tenir le contenu. Le texte qui suit une image remonte avec elle.</td>
+      <td>Réduit les images du bloc et de son groupe par paliers de 2,5 % jusqu’à <code>fit.imageMinScale</code> (80 % par défaut), en s’arrêtant à la plus grande échelle qui permet au contenu de tenir. Le texte situé sous chaque image remonte d’autant.</td>
     </tr>
     <tr>
       <td><code>redistribute</code></td>
-      <td>Les autres blocs du groupe rendent de l’espace, qu’ils aient <code>shrink</code> ou non : chacun descend jusqu’à son <code>minHeight</code>, jamais en dessous de ce que demande son propre contenu. Dans une rangée, ils cèdent de la largeur, chacun jusqu’à la largeur la plus étroite où son texte tient encore.</td>
+      <td>Récupère de l’espace sur les autres blocs du groupe, qu’ils portent ou non <code>shrink</code> : chacun se resserre jusqu’à son <code>minHeight</code>, sans jamais descendre sous la hauteur exigée par son propre contenu. Dans une rangée, les voisins cèdent de la chasse jusqu’à la largeur minimale qui préserve leur texte.</td>
     </tr>
     <tr>
       <td><code>shrinkText</code></td>
-      <td>Le texte du bloc est réduit, par paliers de 2,5 %, jusqu’à <code>fit.minScale</code> (90 % par défaut), à la plus grande échelle qui le fait tenir. Corps, interlignage et espacements diminuent ensemble, comme si tout le bloc était composé dans un corps plus petit. Un bloc chaîné par <code>next</code> se réduit avec les blocs de sa chaîne. <code>fit.shrinkText: false</code> laisse le texte à sa taille.</td>
+      <td>Réduit le texte du bloc par paliers de 2,5 % jusqu’à <code>fit.minScale</code> (90 % par défaut), à la plus grande échelle qui fait tenir le contenu. Corps, interlignage et espacements diminuent proportionnellement, et les blocs chaînés par <code>next</code> évoluent d’un seul bloc. Réglez <code>fit.shrinkText: false</code> pour conserver le corps intact.</td>
     </tr>
     <tr>
       <td><code>continue</code></td>
-      <td>Le bloc continue sur une autre page (<code>overflow.continueIn: 'next-page'</code>, <code>'template:&lt;id&gt;'</code> ou <code>'page:&lt;id&gt;'</code>) : il est coupé à son pied avec sa mention de suite, et le reste se poursuit sur une page ajoutée après celle-ci (voir <a href="#quand-le-texte-se-poursuit">Quand le texte se poursuit</a>). Son texte et ses images reprennent leur taille normale, puisque ce qui ne tient pas continue de toute façon. Aucun avertissement n’est émis.</td>
+      <td>Renvoie le surplus sur une autre page via <code>overflow.continueIn</code> (<code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> ou <code>'page:&lt;id&gt;'</code>) : le bloc se coupe en bas avec sa mention de suite et le reliquat continue sur une page ajoutée (voir <a href="#quand-le-texte-se-poursuit">Quand le texte se poursuit</a>). Texte et images retrouvent leur échelle à 100 % puisque l’excédent s’écoule ailleurs, sans aucun avertissement.</td>
     </tr>
   </tbody>
 </table>
 
-Un bloc qui peut continuer sur une autre page franchit cette étape plus tôt : après `redistribute`, avant `scaleImages` et `shrinkText`. Un article composé sur plusieurs pages garde un seul corps, et sa dernière page n’est pas composée plus petit que les précédentes. Ses images et son texte ne sont réduits que lorsqu’il ne peut pas continuer : sur la dernière page que la suite peut ajouter, ou quand le bloc qui recevrait le reste n’en prend rien. `fit.preferContinue: false` garde l’ordre du tableau, pour un encadré qui doit perdre quelques points plutôt qu’ajouter une page.
+Un bloc autorisé à se poursuivre sur une autre page déclenche l’étape `continue` plus tôt — juste après `redistribute`, avant `scaleImages` et `shrinkText`. Un article courant sur plusieurs pages conserve ainsi un corps uniforme, au lieu de voir sa dernière page composée plus petit que les précédentes. La réduction d’images et de texte n’intervient que si la suite est impossible (sur la dernière page ajoutée autorisée, ou lorsque le bloc récepteur ne peut pas même accueillir une ligne). Réglez `fit.preferContinue: false` pour rétablir l’ordre du tableau, par exemple pour un encadré qu’il vaut mieux resserrer de quelques points plutôt que d’ouvrir une page supplémentaire.
 
-Quand aucune étape ne fait tenir le contenu, le bloc est coupé à son pied, garde les échelles atteintes au fil des étapes, et la mise en page signale `frameOverflow`. Un bloc d’une page ajoutée qui ne prend rien du contenu qu’il reçoit ne le renvoie pas plus loin (il ajouterait des pages sans fin) : il signale lui aussi `frameOverflow`, avec `continue` parmi les étapes essayées. Chaque étape remet en page toute la page : le résultat ne dépend donc que de cette page. La même entrée donne la même page, les blocs qui débordent sont traités dans l’ordre du gabarit, et un changement sur une page composée laisse toutes les autres pages telles quelles. Les réglages se trouvent dans [Configuration › Quand le contenu ne tient pas](/fr/docs/configuration-composed-pages#quand-le-contenu-ne-tient-pas).
+Si toutes ces étapes échouent, le bloc est rogné à son pied tout en conservant les échelles atteintes, et la mise en page émet `frameOverflow`. De même, si un bloc sur une page de suite n’absorbe aucune ligne du flux reçu, Postext cesse d’ajouter des pages (pour éviter une boucle infinie) et émet `frameOverflow` avec `continue` mentionné dans `stepsTried`.
+
+À chaque étape, toute la page composée est recalculée de zéro. Le résultat reste donc parfaitement déterministe et local : une même entrée produit toujours la même page, les débordements sont traités dans l’ordre du gabarit, et modifier une page composée n’affecte jamais les autres. Retrouvez les options correspondantes dans [Configuration › Quand le contenu ne tient pas](/fr/docs/configuration-composed-pages#quand-le-contenu-ne-tient-pas).
 
 ### L’avertissement et ses propositions
 
-`frameOverflow` indique la page, le gabarit, le bloc et la langue du document (une page qui tient en espagnol mais déborde en catalan est donc signalée comme telle), et il liste les étapes essayées. Chaque proposition est une donnée, `{ kind, path, value }` : `path` est le pointeur JSON du réglage à modifier et `value` la valeur à lui donner, calculée d’après ce qui manque.
+`frameOverflow` identifie la page, le gabarit, le bloc et la langue du document — vous repérez ainsi immédiatement une planche qui tient en espagnol mais déborde en catalan — ainsi que toutes les étapes tentées. Chaque proposition fournit des données structurées (`{ kind, path, value }`) associant le pointeur JSON du paramètre à modifier et la valeur exacte calculée sur la page :
 
 <table>
   <thead>
@@ -506,42 +522,42 @@ Quand aucune étape ne fait tenir le contenu, le bloc est coupé à son pied, ga
   <tbody>
     <tr>
       <td><code>allowShrink</code></td>
-      <td><code>fit.minScale</code> du bloc : la plus grande échelle de texte, par paliers de 2,5 % jusqu’à 50 %, à laquelle le contenu tient, essayée sur la page. Si cette échelle coupe un mot plus large que le bloc, la proposition donne la plus grande échelle inférieure à laquelle le contenu tient avec tous les mots entiers, avec <code>word: 'whole'</code> ; si aucune jusqu’à 50 % ne le garde entier, elle garde la plus grande qui tient et porte <code>word: 'divided'</code>. Avec <code>fit.shrinkText: false</code>, <code>also</code> l’active.</td>
+      <td>Règle <code>fit.minScale</code> du bloc à la plus grande échelle de texte (par paliers de 2,5 % jusqu’à 50 %) qui tient sur la page. Si cette échelle coupe un mot plus large que la justification, Postext cherche la plus grande échelle inférieure qui garde tous les mots entiers et ajoute <code>word: 'whole'</code> ; si aucune jusqu’à 50 % n’y parvient, il garde la plus grande échelle qui tient avec <code>word: 'divided'</code>. Si <code>fit.shrinkText</code> vaut <code>false</code>, <code>also</code> le réactive.</td>
     </tr>
     <tr>
       <td><code>raiseMax</code></td>
-      <td><code>maxHeight</code> du bloc : sa hauteur plus ce qui manque, en millimètres entiers. Proposée seulement si la page a la place, ce qui est vérifié en l’essayant.</td>
+      <td>Relève <code>maxHeight</code> du bloc de la hauteur manquante (arrondie en millimètres entiers), uniquement si l’essai sur la page confirme qu’il reste de la place.</td>
     </tr>
     <tr>
       <td><code>lowerMin</code></td>
-      <td><code>minHeight</code> d’un autre bloc de son groupe (<code>frame</code>) qui est à son minimum alors que son contenu demande moins : abaissé de ce qui manque, jamais en dessous de son contenu. Essayée sur la page.</td>
+      <td>Abaisse le <code>minHeight</code> d’un autre bloc du même groupe (<code>frame</code>) qui est à son minimum alors que son contenu demande moins — réduit du manque constaté, sans jamais descendre sous son propre contenu. Vérifié sur la page.</td>
     </tr>
     <tr>
       <td><code>continueNextPage</code></td>
-      <td><code>overflow.continueIn</code> du bloc, réglé sur <code>'next-page'</code>.</td>
+      <td>Règle <code>overflow.continueIn</code> du bloc sur <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>useTemplate</code></td>
-      <td>Un autre gabarit du livre, avec un bloc du même nom, dans lequel le contenu tient tel quel, essayé sur la page dans l’ordre de <code>pageTemplates</code>. L’essai compose la page comme le ferait la compilation avec ce gabarit : les emplacements pour lesquels il n’a pas de bloc vont à son bloc de flux, ses propres étapes d’ajustement s’appliquent, et il n’est proposé que si aucun bloc ne déborde et que rien ne se poursuit sur une autre page (depuis postext 1.39). Une page ajoutée par continuation ne reçoit pas cette proposition. C’est un changement du Markdown : <code>sourceStart</code> et <code>sourceEnd</code> donnent la position de la valeur <code>template</code> du délimiteur de page.</td>
+      <td>Propose un autre gabarit de <code>pageTemplates</code> (testé dans l’ordre de déclaration) disposant d’un bloc homonyme où la page tient sans rien rogner ni renvoyer ailleurs. L’essai recompose la page complète avec ce gabarit — les emplacements absents rejoignent son bloc de flux et ses propres étapes d’ajustement s’exécutent (depuis postext 1.39). Les pages de suite ne reçoivent pas cette proposition. Comme il s’agit d’une édition du Markdown, <code>sourceStart</code> et <code>sourceEnd</code> pointent vers la valeur <code>template</code> du délimiteur.</td>
     </tr>
     <tr>
       <td><code>shortenText</code></td>
-      <td>Combien de caractères couper, à peu près : les lignes qui ne tiennent pas, au nombre de caractères par ligne du bloc. La position indiquée est celle du contenu du bloc.</td>
+      <td>Estime le nombre approximatif de caractères à retrancher, d’après les lignes rognées et la chasse moyenne par ligne du bloc, en pointant vers le contenu du bloc.</td>
     </tr>
   </tbody>
 </table>
 
-`postext check` affiche l’avertissement avec ses étapes et ses propositions rédigées en clair, et `--json` fournit les mêmes données sous le `data` de l’avertissement :
+`postext check` met en forme l’avertissement, les étapes tentées et les propositions en clair, tandis que `--json` expose l’objet structuré complet sous `data` :
 
 ```text
 warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template "tema" (ca) is 4.2 mm short of its content after free space, text down to 90 % — the rest is cut at the frame's foot; to fit: let its text shrink to 85 % (fit.minScale: 0.85); or raise maxHeight to 68 mm; or continue on the next page (overflow.continueIn: "next-page"); or cut about 180 characters (page 17, offset 412)
 ```
 
-Le panneau Vérifications affiche la même entrée dans la langue de l’interface.
+Le panneau Vérifications du Sandbox affiche cette même entrée traduite dans la langue de votre interface.
 
 ## Quand le texte se poursuit
 
-Un bloc peut envoyer ce qu’il ne peut pas contenir sur une page ajoutée après sa page composée, ou sur une page plus loin dans le livre. La règle est l’`overflow.continueIn` du bloc :
+Au lieu de rogner ou de réduire le corps, un bloc peut poursuivre son contenu sur une page insérée juste après, ou sauter directement vers une page plus lointaine du livre grâce à `overflow.continueIn` :
 
 <table>
   <thead>
@@ -553,19 +569,19 @@ Un bloc peut envoyer ce qu’il ne peut pas contenir sur une page ajoutée aprè
   <tbody>
     <tr>
       <td><code>'#frame'</code></td>
-      <td>Un autre bloc de la même page, comme <code>next</code> (voir <a href="#chaîner-des-blocs">Chaîner des blocs</a>).</td>
+      <td>Un autre bloc de la même page, comme avec <code>next</code> (voir <a href="#chaîner-des-blocs">Chaîner des blocs</a>).</td>
     </tr>
     <tr>
       <td><code>'next-page'</code></td>
-      <td>Le même bloc sur une page ajoutée après celle-ci, construite d’après l’<code>overflowTemplate</code> du gabarit. Sans lui, la page reprend le même gabarit avec ce seul bloc rempli : les autres blocs ne prennent aucune place (leur hauteur suit leur contenu vide et ils sortent de leurs groupes), le bloc commence donc près de la tête de page ; le décor et les titres courants sont ceux du gabarit.</td>
+      <td>Le même bloc sur une nouvelle page insérée aussitôt après celle-ci, construite selon l’<code>overflowTemplate</code> du gabarit. Sans <code>overflowTemplate</code>, Postext réutilise le gabarit courant avec ce seul bloc rempli : les autres blocs vides s’effacent de leurs groupes pour laisser la suite démarrer près du haut de page, tout en conservant décor et titres courants.</td>
     </tr>
     <tr>
       <td><code>'template:&lt;id&gt;'</code></td>
-      <td>Une page de ce gabarit.</td>
+      <td>Une nouvelle page insérée d’après le gabarit nommé.</td>
     </tr>
     <tr>
       <td><code>'page:&lt;id&gt;'</code></td>
-      <td>Un bloc du délimiteur de page <code>::::page&#123;id="&lt;id&gt;"&#125;</code> qui vient plus loin, en sautant les pages intermédiaires (voir <a href="#renvoyer-la-suite-à-une-page-plus-loin">Renvoyer la suite à une page plus loin</a>).</td>
+      <td>Un bloc de la page ultérieure marquée <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, en sautant les pages intermédiaires (voir <a href="#renvoyer-la-suite-à-une-page-plus-loin">Renvoyer la suite à une page plus loin</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -579,19 +595,19 @@ Un bloc peut envoyer ce qu’il ne peut pas contenir sur une page ajoutée aprè
   "frames": [ { "name": "dinero", "style": "caja-azul" } ] }
 ```
 
-La suite sur une autre page est l’une des [étapes d’ajustement](#quand-le-contenu-ne-tient-toujours-pas) : un bloc commence par grandir et faire de la place dans son groupe, et quand cela ne suffit pas il est coupé à son pied, avant que ses images ou son texte ne soient réduits (sauf si son `fit.preferContinue` vaut `false`). Son texte et ses images gardent leur taille normale, le morceau se termine par la mention de suite, et le reste continue à partir de la ligne où il a été coupé, recomposé à la largeur du bloc qui le reçoit. Rien n’est perdu ni répété, et aucun avertissement n’est émis.
+La poursuite sur une autre page s’inscrit directement dans les [étapes d’ajustement](#quand-le-contenu-ne-tient-toujours-pas) : le bloc commence par s’agrandir et réclamer de l’espace dans son groupe, puis se coupe proprement en bas de bloc avant toute réduction de corps ou d’image (sauf si `fit.preferContinue` vaut `false`). Texte et images restent à 100 %, la mention de suite s’imprime sous la dernière ligne, et le texte reprend à la ligne exacte sur la page suivante, recomposé à la largeur du bloc récepteur — sans perte, sans doublon et sans avertissement.
 
-- **Quel bloc le reçoit.** Sur la page ajoutée, le contenu se poursuit dans le bloc du même nom ; si le gabarit n’en a pas, dans son bloc de flux ; à défaut, dans son premier bloc encore libre. Un article qui court dans des blocs chaînés par `next` se poursuit là où commence sa chaîne : le reste de la troisième de trois colonnes chaînées continue dans la première colonne de la page ajoutée (le bloc qui porte le nom de la tête de chaîne, sinon le bloc de flux). Un gabarit de texte courant qui se poursuit sur lui-même remplit ainsi toutes les colonnes de toutes les pages. Plusieurs blocs d’une page qui continuent vers le même gabarit partagent une seule page ajoutée quand ce gabarit a un bloc pour chacun ; sinon, le suivant reçoit sa propre page. Un bloc de la page ajoutée qui ne reçoit rien reste vide.
-- **De page en page.** Un morceau qui ne tient toujours pas repart sur la page ajoutée suivante, avec l’`overflow.continueIn` propre au bloc s’il en a un sur cette page, sinon avec la règle qui l’y a amené. Une page composée ajoute au plus 16 pages à la suite ; ce qui ne tient toujours pas sur la dernière est coupé et signalé par [`frameContinuationLimit`](#framecontinuationlimit). Un bloc de page ajoutée trop petit pour en prendre la moindre partie signale `frameOverflow` au lieu d’ajouter des pages.
-- **Où le morceau est coupé.** Comme sur la page : un intertitre reste avec ses premières lignes et une liste garde deux éléments de chaque côté (voir [Chaîner des blocs](#chaîner-des-blocs)). Quand rien de l’encadré ne tient sur la page, l’encadré part tout entier, onglet compris : la page ne garde pas un onglet et une mention de suite au-dessus d’un morceau vide. Il ne prend alors aucune place sur la page qu’il quitte, et si l’espace de réponse placé dessous n’y garderait pas sa taille, l’encadré part tout entier avec lui.
-- **Ce que gardent les pages.** Le bloc coupé renonce d’abord à la place de son groupe, pour que les blocs qui le suivent gardent leur taille. Quand le reste se poursuit sur le même gabarit, appliqué de nouveau, les blocs vides qui le suivent directement dans sa pile (un espace de réponse sous un encadré d’activité : des blocs qui ne reçoivent aucun contenu) partent avec lui. Sur la page, ils ne prennent aucune place ; sur la page ajoutée, ils gardent leur taille sous le reste de l’encadré, avec le décor qui leur est ancré. Les autres blocs de cette page ajoutée ne prennent aucune place et leur décor n’est pas dessiné, et une pile garde la position que son premier bloc occupe dans le gabarit : le reste de l’encadré commence donc là où commence la pile, à l’écart du surtitre et du titre courant de la page.
-- **Des pages ordinaires.** Les pages ajoutées sont des pages du livre : elles sont numérotées, affichent les titres courants de leur gabarit (ou ceux de la section), prennent les `variants` de leur côté, et le `{attr.x}` du délimiteur de page atteint encore leur décor. Un gabarit de suite avec `spread: true` s’ouvre sur le verso suivant, précédé si besoin d’une page blanche de parité, et prend le recto d’après ; une double page dont l’`overflowTemplate` est une page simple se poursuit sur des pages simples. Le texte qui suit le délimiteur de page commence sur la page qui suit la dernière page ajoutée.
-- **Identifiants.** Un bloc de la n-ième page ajoutée est `cp0:<name>~<n>` ; le bloc qui reçoit le contenu prend le nom du bloc de la page du délimiteur qui l’a envoyé le premier (`cp0:dinero~1`, `cp0:dinero~2`) : une sélection garde ainsi son élément, quel que soit le bloc qui le reçoit. Chaque bloc note le bloc dont il est la suite ou celui où il continue (`continuedFrom`, `continuesTo`), le `VDTPage.composed.continuationOf` de la page est l’index de la page du délimiteur elle-même, et les éléments des morceaux reçoivent l’identifiant de l’encadré suivi de `-cont-<n>`, comme ceux des encadrés coupés.
-- **Recomposition.** Une page composée dont le contenu se poursuit est remise en page de zéro, avec ses pages ajoutées, à chaque construction : le cache des pages ne garde que les pages dont le contenu reste sur elles.
+- **Bloc récepteur** : sur la page ajoutée, la suite rejoint le bloc portant le même nom (ou, à défaut, le bloc de flux, sinon le premier bloc libre). Si l’article circule dans une chaîne `next`, la suite repart en *tête* de chaîne — l’excédent de la troisième colonne se déverse ainsi dans la première colonne de la page ajoutée, permettant à un gabarit multicolonne de se prolonger naturellement page après page. Lorsque plusieurs blocs d’une page continuent vers le même gabarit, ils partagent une même page ajoutée si ce gabarit prévoit un bloc pour chacun ; sinon, chacun reçoit sa propre page. Les blocs inutilisés de la page ajoutée restent vides.
+- **Chaînes multi-pages** : si le surplus dépasse encore la page ajoutée, il repart vers la suivante selon la règle `overflow.continueIn` propre au bloc récepteur (ou, à défaut, selon la règle initiale). Une page composée peut engendrer au plus 16 pages de suite ; tout reliquat sur la 16e est rogné et signalé par [`frameContinuationLimit`](#framecontinuationlimit). Si un bloc récepteur est trop exigu pour accepter ne serait-ce qu’une ligne, Postext s’arrête et émet `frameOverflow`.
+- **Coupures propres** : les coupures respectent la typographie du livre — les titres restent solidaires de leurs premières lignes et les listes conservent au moins deux éléments de chaque côté (voir [Chaîner des blocs](#chaîner-des-blocs)). Si pas même le début d’un encadré ne tient sur la page d’origine, l’encadré bascule d’un bloc (onglet compris) sur la page ajoutée pour éviter un onglet orphelin sur un fragment vide, sans laisser de vide derrière lui ; si un espace de réponse placé dessous risquait d’être écrasé, ils partent ensemble.
+- **Géométrie des piles** : le bloc qui coupe libère d’abord la marge de son groupe pour que les blocs suivants conservent leur taille. Lorsqu’il continue sur le même gabarit réappliqué, les blocs vides qui le suivent immédiatement dans sa pile (par exemple une zone de réponse sous une consigne) l’accompagnent : ils s’effacent sur la page d’origine et retrouvent leur hauteur nominale sous le texte poursuivi sur la page ajoutée, avec le décor qui leur est ancré. Les autres blocs inutilisés de cette page ajoutée s’effacent et masquent leur décor, mais la pile conserve sa position de départ sous le surtitre et le titre courant.
+- **Pages à part entière** : les pages ajoutées sont des pages normales du livre : elles reçoivent un folio, les titres courants de leur gabarit (ou de la section), leurs `variants` recto/verso et l’accès aux attributs `{attr.x}` du délimiteur d’origine. Un `overflowTemplate` en double page (`spread: true`) s’ouvre sur le verso suivant (avec un blanc de parité si nécessaire) et couvre le recto ; inversement, une double page dotée d’un `overflowTemplate` simple se poursuit sur des pages simples. Le texte qui suit le délimiteur de page reprend toujours après la dernière page ajoutée.
+- **Identifiants stables** : les blocs de la *n*-ième page ajoutée reçoivent un identifiant de la forme `cp0:<name>~<n>`, en conservant le nom du bloc d’origine (`cp0:dinero~1`, `cp0:dinero~2`) pour préserver vos sélections d’une page à l’autre. Chaque bloc est relié à ses voisins via `continuedFrom` et `continuesTo`, `VDTPage.composed.continuationOf` conserve l’index de la page d’origine, et les éléments scindés prennent le suffixe `-cont-<n>` comme les encadrés coupés.
+- **Recalcul à la construction** : parce qu’une suite s’étend sur plusieurs feuilles, toute page composée qui déborde est recalculée avec ses pages ajoutées à chaque construction ; le cache ne conserve que les pages composées autonomes.
 
 ### Renvoyer la suite à une page plus loin
 
-Un article de magazine qui déborde de ses pages saute à une page plus loin, par-dessus d’autres articles : « suite page 47 ». `overflow.continueIn: 'page:<id>'` envoie le reste au délimiteur de page doté de cet `id`, où qu’il vienne plus loin dans le chapitre :
+Dans un magazine ou une revue, un long article saute souvent par-dessus d’autres rubriques — « suite page 47 ». En réglant `overflow.continueIn: 'page:<id>'`, vous envoyez l’excédent vers le délimiteur portant cet `id` plus loin dans le chapitre :
 
 ```markdown
 ::::page{template="articulo" sigue="p47"}
@@ -613,16 +629,16 @@ Un article de magazine qui déborde de ses pages saute à une page plus loin, pa
     "mark": "Suite page {page}", "fromMark": "Suite de la page {page}" } }
 ```
 
-- **Quelle page.** `<id>` peut être `{attr.name}`, lu sur le délimiteur de la page où se trouve l’article : un seul gabarit d’article sert ainsi à tous les articles, et c’est le Markdown qui indique où chacun saute.
-- **Quel bloc.** Celui qu’indique `'page:<id>#<frame>'` ; sans nom de bloc, celui qui porte le nom de la tête de la chaîne qui envoie, sinon le premier bloc que le contenu propre de cette page laisse vide. La page garde son propre contenu dans ses autres blocs.
-- **Après le saut.** Ce que ce bloc ne peut pas contenir se poursuit sur des pages ajoutées après la page d’arrivée, comme le ferait `'next-page'` à partir de là ; un article qui n’y trouve aucun bloc libre continue lui aussi sur ces pages.
-- **Identifiants et liens.** Les blocs de la page d’arrivée gardent leurs propres identifiants (`cp2:resto`). Le `continuesTo` du bloc qui envoie et le `continuedFrom` du bloc qui reçoit relient les morceaux, et le journal de recomposition de la page de départ indique « cuerpo continued on page 47 ». L’EPUB recomposable et le PDF balisé lisent l’article d’un seul tenant.
-- **Une page qui ne suit pas.** Un identifiant qu’aucun délimiteur de page placé plus loin ne possède déclenche [`continueTargetMissing`](#continuetargetmissing), et le reste se poursuit sur la page suivante.
-- **Dans un fichier de chapitre plus loin.** Un magazine qui consacre un fichier de chapitre à chaque article renvoie de la même façon : la page dotée de l’`id` peut se trouver dans un chapitre ultérieur du livre (depuis postext 1.41). Le chapitre qui envoie remet la suite, et le chapitre qui a la page la compose dans le bloc que cette page laisse libre, comme il compose un renvoi à l’intérieur d’un seul fichier. Les notes, les numéros de titres et de figures et les renvois de la suite gardent les numéros que leur chapitre leur a donnés, et les mentions de suite impriment les numéros de page du livre : « Suite page 47 » donne le numéro de la page tel que l’imprime le chapitre qui la contient, quelles que soient les pages ajoutées par les chapitres intermédiaires. Un clic sur les mots arrivés d’un autre chapitre place le curseur dans le Markdown du chapitre où ils ont été écrits. Plusieurs articles envoyés vers une même page occupent ses blocs libres dans l’ordre des chapitres. Modifier l’article recompose le chapitre qui a la page ; modifier un chapitre intermédiaire ne le recompose pas. Le PDF balisé lit la suite sur sa page, après ce que la page contient elle-même, et l’EPUB recomposable dans le chapitre qui a la page. La suite est composée avec la typographie du texte du livre, non avec celle d’une section stylée du chapitre qui a la page, et une entrée d’index, une ancre ou un titre écrits dans la suite figurent (dans l’index, la table des matières et les renvois, et comme destination dans le PDF) à la page où le chapitre qui a la page compose ces mots, non à la page où commence l’article (depuis postext 1.42). Dans le canvas du Sandbox, la sélection et le curseur de l’éditeur du chapitre expéditeur sont peints sur les mots transportés.
+- **Cibles dynamiques** : `<id>` accepte les variables `{attr.name}` lues sur le délimiteur de départ : un unique gabarit d’article sert ainsi à toute la revue, et le Markdown dicte où chaque article rebondit.
+- **Choix du bloc récepteur** : écrivez `'page:<id>#<frame>'` pour viser un bloc précis. Sans `#<frame>`, Postext cherche le bloc portant le nom de la tête de chaîne, ou sinon le premier bloc laissé vide par le contenu propre de la page cible, sans perturber les autres emplacements de cette page.
+- **Débordement après le saut** : si le bloc d’arrivée ne suffit pas (ou s’il n’y a aucun bloc libre), le reliquat se poursuit sur des pages ajoutées juste après la page cible, comme avec `'next-page'`.
+- **Identifiants et ordre de lecture** : les blocs de la page d’arrivée conservent leurs propres identifiants (`cp2:resto`), reliés par `continuesTo` et `continuedFrom`, et le journal de recomposition note « cuerpo continued on page 47 ». L’EPUB recomposable et le PDF balisé ressoudent l’article en un flux continu.
+- **Cible introuvable** : si aucune page ultérieure ne porte l’`id` attendu, Postext émet [`continueTargetMissing`](#continuetargetmissing) et se rabat sur la page suivante.
+- **Saut entre fichiers de chapitres** : depuis postext 1.41, les revues découpées en un fichier par article peuvent sauter d’un chapitre à un chapitre ultérieur. Le chapitre émetteur transmet sa suite et le chapitre cible la compose dans son bloc libre, en conservant la numérotation d’origine pour les notes, titres, figures et renvois, mais en résolvant les véritables folios imprimés dans les mentions de suite (quelles que soient les pages intermédiaires). Dans le Sandbox, cliquer sur les mots transportés place le curseur dans le Markdown source du chapitre émetteur, et la sélection comme le curseur s’affichent directement sur le canvas. Plusieurs articles dirigés vers une même page occupent ses blocs libres dans l’ordre des chapitres ; modifier l’article recalcule le chapitre cible sans recompiler les chapitres intermédiaires. En sortie, le PDF balisé lit la suite sur sa page d’arrivée après le contenu propre de celle-ci, tandis que l’EPUB recomposable la place dans le chapitre cible. Le texte transporté conserve la typographie courante du livre (sans hériter d’une section stylée du chapitre cible) et, depuis postext 1.42, toute entrée d’index, ancre ou titre qu’il contient s’enregistre bien à la page où il est imprimé plutôt qu’à la page d’origine.
 
 ### La mention de suite
 
-`overflow.mark` fixe les mots placés à la fin d’un morceau coupé :
+`overflow.mark` définit la mention imprimée en bas d’un bloc coupé :
 
 <table>
   <thead>
@@ -634,28 +650,30 @@ Un article de magazine qui déborde de ses pages saute à une page plus loin, pa
   <tbody>
     <tr>
       <td>non défini</td>
-      <td>Les mots de suite du style du bloc (<code>continuesMarker</code> de son style d’encadré), qui suivent la langue du document : « Continued » en anglais, « Continúa » en espagnol, « Continua » en catalan, en italien et en portugais, « À suivre » en français, « Wird fortgesetzt » en allemand, « 接下页 » en chinois, « 次ページへ続く » en japonais, « يتبع » en arabe, « Συνεχίζεται » en grec, « Продолжение на след. стр. » en russe. Ce sont les mots des tableaux et des encadrés coupés.</td>
+      <td>Reprend le <code>continuesMarker</code> du style d’encadré du bloc, automatiquement localisé selon la langue du document : « Continued » en anglais, « Continúa » en espagnol, « Continua » en catalan, italien et portugais, « À suivre » en français, « Wird fortgesetzt » en allemand, « 接下页 » en chinois, « 次ページへ続く » en japonais, « يتبع » en arabe, « Συνεχίζεται » en grec et « Продолжение на след. стр. » en russe (comme pour les tableaux et encadrés coupés).</td>
     </tr>
     <tr>
       <td>une chaîne</td>
-      <td>Ces mots-là : <code>"suite page suivante"</code>. <code>&#123;page&#125;</code> y est le numéro de la page où se poursuit le reste, tel qu’il est imprimé : <code>"Suite page &#123;page&#125;"</code>.</td>
+      <td>Affiche votre texte personnalisé, par exemple <code>"suite page suivante"</code>. La variable <code>&#123;page&#125;</code> insère le folio réel où reprend le texte : <code>"Suite page &#123;page&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>false</code></td>
-      <td>Aucune mention ; le morceau contient une ligne de plus.</td>
+      <td>Supprime toute mention, ce qui libère une ligne supplémentaire dans le bloc.</td>
     </tr>
   </tbody>
 </table>
 
-Une mention peut contenir `{page}` : le numéro imprimé de la page où la suite continue, comme l’écrit un magazine (`mark: "Suite page {page}"`). Elle vaut pour une page ajoutée (`'next-page'`, `'template:<id>'`) et pour un délimiteur de page plus loin vers lequel l’article saute (`'page:<id>'`). Les numéros sont remplis une fois les pages numérotées.
+Le marqueur `{page}` fonctionne aussi bien pour les pages ajoutées (`'next-page'`, `'template:<id>'`) que pour les sauts vers une page ultérieure (`'page:<id>'`), et se résout automatiquement une fois la foliotation établie.
 
-La mention se compose sous la dernière ligne du morceau, dans la police du texte de l’encadré, alignée et inclinée selon les `continuesMarkerAlign` et `continuesMarkerItalic` du style (à droite et en italique par défaut). Elle relève de l’appareil de pagination : l’EPUB recomposable la laisse de côté, le PDF balisé la marque comme artefact. Un bloc chaîné par `next` sur la même page n’en a pas.
+La mention se compose juste sous la dernière ligne du bloc, dans la police du corps de l’encadré, selon `continuesMarkerAlign` et `continuesMarkerItalic` (fer à droite et italique par défaut). Considérée comme élément de pagination, elle est absente de l’EPUB recomposable et marquée comme artefact dans le PDF balisé. Un chaînage `next` sur la même page n’affiche jamais de mention.
 
-Le morceau de l’autre page s’ouvre sans l’onglet ni le titre du bloc, comme les parties suivantes d’un encadré coupé. `overflow.fromMark` fixe des mots placés en tête du morceau, `{page}` étant le numéro de la page d’où il vient : `"Suite de la page {page}"`. Le `fromMark` propre au bloc qui reçoit l’emporte sur celui du bloc qui envoie ; si aucun n’est défini, le morceau s’ouvre sans mots. Un style avec `repeatTitle: true` y répète son titre suivi de son `continuedSuffix` (« (suite) » en français). Les deux mentions se composent dans la police du texte de l’encadré, alignées et inclinées comme la mention de fin, et relèvent elles aussi de l’appareil de pagination.
+Sur la page d’arrivée, la suite s’ouvre sans répéter ni l’onglet ni le titre du bloc, à l’instar d’un encadré coupé. Réglez `overflow.fromMark` pour afficher une mention d’origine en tête (par exemple `"Suite de la page {page}"`) : si les deux blocs en définissent une, celle du bloc récepteur prévaut ; si aucune n’est définie, rien ne s’affiche. Lorsque le style d’encadré active `repeatTitle: true`, le bloc répète son titre suivi de `continuedSuffix` (« (suite) » en français). Les deux mentions partagent la police, l’alignement et l’inclinaison du corps de l’encadré, et relèvent toutes deux des artefacts de pagination.
 
 ## Journal de recomposition
 
-Chaque page composée tient un journal de ce que la mise en page a changé par rapport à son gabarit tel qu’il est dessiné : quel bloc a grandi, a rendu de l’espace ou s’est déplacé, de combien, et quel bloc en est la cause. Une page dont le texte tient dans son gabarit n’inscrit rien au journal. Un bloc de hauteur `auto` sans `minHeight` ne déclare pas de hauteur propre : il ne grandit jamais dans le journal, et les blocs ancrés à lui ne bougent jamais, quelle que soit la longueur de son texte (le chapeau d’un magazine avec les colonnes accrochées dessous). Donnez-lui comme `minHeight` la hauteur à laquelle il est dessiné pour que les deux soient inscrits. Pour ces blocs, le test de charge des Recettes (C38) compare plutôt la page avec une mise en page du texte tel qu’il est écrit.
+Chaque page composée tient un **journal de recomposition** détaillant tout écart par rapport à la géométrie déclarée dans le gabarit : quel bloc a grandi, cédé de la place ou glissé, de combien de millimètres, et sous l’impulsion de quel bloc. Une page qui tient d’emblée dans son gabarit n’enregistre rien.
+
+Notez qu’un bloc de hauteur `auto` sans `minHeight` ne déclare aucune hauteur initiale : il n’enregistre donc jamais d’événement `grew`, et les blocs ancrés en dessous n’enregistrent jamais `moved` (pratique pour un chapeau de longueur variable au-dessus de colonnes). Pour suivre sa croissance et le décalage des voisins, donnez-lui sa hauteur de maquette comme `minHeight`. (Le test de charge C38 des Recettes compare quant à lui la page à une passe de référence sur le texte non allongé.)
 
 ```text
 dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; ahorro moved down 13.9 mm
@@ -671,19 +689,19 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
   <tbody>
     <tr>
       <td><code>grew</code></td>
-      <td>Le bloc est plus haut (ou, avec <code>axis: 'x'</code>, plus large) que déclaré : <code>fromMm</code> est la taille déclarée, <code>toMm</code> celle qu’il a reçue.</td>
+      <td>Le bloc est plus haut (ou plus large avec <code>axis: 'x'</code>) que prévu : <code>fromMm</code> donne la taille déclarée et <code>toMm</code> la taille obtenue.</td>
     </tr>
     <tr>
       <td><code>resized</code></td>
-      <td>Le bloc est plus petit que déclaré : il a cédé de l’espace à <code>cause</code>.</td>
+      <td>Le bloc s’est rétréci sous sa taille déclarée pour céder de la place à <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Le bord supérieur du bloc (avec <code>axis: 'x'</code>, son bord gauche) s’est déplacé, en mm depuis le bord de la feuille ; <code>cause</code> est le bloc dont l’agrandissement l’a déplacé.</td>
+      <td>Le bord supérieur du bloc (ou son bord gauche avec <code>axis: 'x'</code>) s’est déplacé par rapport au bord de feuille, en millimètres, poussé par <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>imageScaled</code></td>
-      <td>Les étapes d’ajustement ont réduit les images du bloc à <code>scale</code> ; <code>cause</code> est le bloc du groupe qui avait besoin de la place, quand c’en est un autre.</td>
+      <td>Les étapes d’ajustement ont réduit les images du bloc à <code>scale</code> ; <code>cause</code> nomme le bloc voisin qui avait besoin de place, s’il est distinct.</td>
     </tr>
     <tr>
       <td><code>textScaled</code></td>
@@ -691,36 +709,36 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
     </tr>
     <tr>
       <td><code>continued</code></td>
-      <td>Le contenu du bloc se poursuit sur une page ajoutée après celle-ci : <code>toPage</code> est l’index de cette page dans le document et <code>toFrame</code> l’identifiant du bloc qui le reçoit (<code>cp0:dinero&#126;1</code>). En clair : « dinero continued on page 9 », avec le numéro imprimé de la page.</td>
+      <td>Le surplus s’est poursuivi sur une page ajoutée : <code>toPage</code> donne l’index de cette page et <code>toFrame</code> l’identifiant du bloc récepteur (<code>cp0:dinero&#126;1</code>). Résumé en clair : « dinero continued on page 9 », avec le folio imprimé.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
-      <td>Le contenu ne tenait pas : <code>toMm</code> est la hauteur coupée, comme dans <code>frameOverflow</code>.</td>
+      <td>Le contenu a tout de même débordé : <code>toMm</code> indique la hauteur rognée, comme dans <code>frameOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>covered</code></td>
-      <td>Une partie du bloc se trouve sous <code>cause</code>, le bloc peint par-dessus : <code>areaMm2</code> est la surface cachée, comme dans <code>frameCovered</code>. En mots : « card lies under cutout (25.3 mm²) ». Depuis postext 1.48.</td>
+      <td>Une partie du bloc passe sous <code>cause</code> : <code>areaMm2</code> indique la surface masquée, comme dans <code>frameCovered</code>. En clair : « card lies under cutout (25.3 mm²) ». Depuis postext 1.48.</td>
     </tr>
     <tr>
       <td><code>outside</code></td>
-      <td>Le bloc dépasse de <code>toMm</code> la limite <code>past</code> : <code>'trim'</code>, <code>'bleed'</code> ou <code>'#name'</code>, le bloc ou le groupe à l’intérieur duquel il est ancré, comme dans <code>frameOutsideArea</code>. En mots : « note runs 26 mm past card ». Depuis postext 1.48.</td>
+      <td>Le bloc dépasse de <code>toMm</code> la limite <code>past</code> (<code>'trim'</code>, <code>'bleed'</code> ou <code>'#name'</code> pour un bloc ou groupe englobant), comme dans <code>frameOutsideArea</code>. En clair : « note runs 26 mm past card ». Depuis postext 1.48.</td>
     </tr>
     <tr>
       <td><code>connectorDropped</code></td>
-      <td>Un connecteur (<code>cause</code>, son id) a laissé de côté son extrémité sur <code>frame</code>, une boîte que la page ne montre pas : repliée, facultative et vide, une carte au-delà des éléments de la page, ou un point de l’image que son bloc coupe. Une note, pas un avertissement. En mots : « connector ramas left out izq (not on the page) ». Depuis postext 1.48.</td>
+      <td>Un connecteur (<code>cause</code>, son identifiant) a omis son extrémité sur <code>frame</code> parce que ce bloc est absent de la page (replié, facultatif et vide, au-delà du nombre de cartes ou sur un point rogné d’image). Simple note informative, pas un avertissement. En clair : « connector ramas left out izq (not on the page) ». Depuis postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-Les changements de moins d’un demi-millimètre sont omis, et chaque changement n’est arrondi qu’une fois, au dixième de millimètre : des blocs qui se sont déplacés ensemble affichent la même valeur. Le décor qui suit un bloc n’est pas listé.
+Les écarts inférieurs à 0,5 mm sont filtrés, et chaque mesure n’est arrondie qu’une seule fois au dixième de millimètre afin que des blocs solidaires affichent exactement le même déplacement. Le décor qui accompagne un bloc n’est pas listé à part.
 
-`postext check` affiche une ligne `reflow` par page composée qui a des événements, après les avertissements ; avec `--json`, le rapport contient un tableau `reflow` avec une entrée par page : `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` et `lines` (les événements rédigés en clair).
+Après ses avertissements, `postext check` affiche une ligne `reflow` par page composée comportant des événements. Avec `--json`, le rapport inclut un tableau `reflow` contenant, pour chaque page, `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` et `lines` (les résumés rédigés en clair).
 
-Depuis le code, le journal est `VDTPage.composed.log`, et chaque bloc garde dans `VDTFrame.declaredRect` la boîte que son gabarit lui déclare quand elle diffère de `rect`. `composedReflowLog(doc)` renvoie les entrées qu’affiche `postext check`, et `describeReflowEvent(event)` rédige un événement en clair ; `describeFitStep(step)` et `describeFrameOverflowProposal(proposal)` font de même pour une étape d’ajustement et pour une proposition. Un bloc dont le texte a été réduit par les étapes d’ajustement a un `VDTFrame.scale` inférieur à 1 : ses éléments sont mis en page dans une boîte `1 / scale` fois plus grande (`frameContentRect(frame)`) et `frameMatrix(frame)` les place sur la feuille ; l’échelle de ses images est `VDTFrame.imageScale`.
+Dans votre code, lisez le journal via `VDTPage.composed.log` ; dès qu’un bloc bouge ou change de taille, `VDTFrame.declaredRect` garde sa boîte d’origine en parallèle de son `rect` final. Les fonctions `composedReflowLog(doc)`, `describeReflowEvent(event)`, `describeFitStep(step)` et `describeFrameOverflowProposal(proposal)` mettent ces données en phrases. Lorsqu’un bloc voit son texte réduit (`VDTFrame.scale` inférieur à 1), ses éléments sont composés dans une boîte virtuelle `1 / scale` fois plus grande (`frameContentRect(frame)`) puis replacés sur la feuille via `frameMatrix(frame)`, tandis que l’échelle des images figure dans `VDTFrame.imageScale`.
 
 ## Doubles pages
 
-Un gabarit avec `spread: true` est une seule feuille de deux pages en regard : un bandeau qui traverse le dos, une frise d’images d’un bord extérieur à l’autre, des fiches de chaque côté. Le délimiteur de la page l’indique avec `spread` :
+Un gabarit doté de `spread: true` réunit deux pages en regard sur une seule surface continue — idéal pour une frise chronologique enjambant le pli, un bandeau panoramique à fond perdu ou des fiches réparties en vis-à-vis. Signalez la double page dans le Markdown en ajoutant `spread` au délimiteur :
 
 ```md
 ::::page{template="linea-tiempo" spread}
@@ -736,39 +754,45 @@ Con relojes de máquina
 ::::
 ```
 
-- **Où elle commence.** Une double page commence sur une page paire (la page de gauche d’un livre qui se lit de gauche à droite, celle de droite d’un livre qui se lit de droite à gauche) et prend la page impaire qui suit. Si le texte qui la précède finit sur une page paire, la page suivante reste blanche (un blanc de parité, comme avant une double page de bande dessinée), pour que les deux moitiés se fassent face. Le texte qui suit le délimiteur de fermeture commence sur la page qui suit l’impaire.
-- **Une seule feuille.** Les blocs sont placés sur une feuille aussi large que les deux pages. La zone `content` va de la marge extérieure d’une page à celle de l’autre, les deux marges intérieures comprises ; `trim`, ce sont les deux pages rognées côte à côte ; `bleed` ajoute le fond perdu en tête, en pied et sur les deux bords extérieurs, jamais au dos. Une `grid` divise toute la largeur : six colonnes en mettent trois sur chaque page. Dans un livre qui se lit de droite à gauche, la feuille est mise en miroir comme ses pages, et la première colonne se trouve sur la page de droite.
-- **Le petit fond.** `gutter` est une bande de cette largeur centrée sur le dos. Un bloc sans `crossGutter: true` en est tenu à l’écart : un bloc qui traverse toute la bande est coupé à son bord, du côté de son centre, et un bloc dont le bord intérieur tombe dans la bande en sort tout entier. Une hauteur `auto` est mesurée à la largeur réduite, et le journal de recomposition de la page note le changement (`resized` ou `moved`, avec la cause `gutter`). Sans `gutter`, la bande est le dos lui-même : seuls les blocs qui le demandent passent le pli.
-- **Par-dessus le dos.** Un bloc avec `crossGutter: true` peut le traverser. Son texte est lu une seule fois, sur la page qui contient le centre du bloc ; la page en regard peint sa propre moitié du bloc, coupée au bord de sa feuille : un bandeau ou une image se lit ainsi d’un seul tenant sur le livre ouvert. Un PDF balisé marque cette moitié comme artefact, le HTML la cache aux technologies d’assistance, et la sélection ou la recherche trouve le texte une fois.
-- **Le décor** est posé une seule fois sur toute la feuille et coupée au dos de la même façon : un fond, une carte d’une page à l’autre, un titre courant sur la page de droite. Un élément ancré à `#bloc` suit ce bloc sur la page où il tombe. Une double page ne prend pas de `variants`, puisqu’elle a les deux côtés ; `header` et `footer` s’appliquent à chacune de ses pages comme à toute page.
+<Illustration name="ComposedSpread" data='{"title":"Anatomie d’une double page composée","desc":"Une double feuille réunit pages de gauche et de droite avec un bandeau à fond perdu traversant le dos et des marges intérieures et extérieures distinctes.","caption":"Avec spread: true, les deux pages partagent la même feuille et les bandeaux traversent le dos sans coupure.","verso":"Page de gauche (verso)","recto":"Page de droite (recto)","spine":"Dos","bleedBand":"Bandeau continu à fond perdu sur le dos","innerMargin":"Zone sûre du dos","outerMargin":"Marge extérieure"}' />
 
-Dans le canvas, dans la vue en double page du Sandbox et dans le Folio, les deux pages sont côte à côte. Le PDF a deux pages, chacune rognée à son fond perdu. L’EPUB à mise en page fixe leur donne `page-spread-left` et `page-spread-right` avec `rendition:spread-both`, pour qu’une liseuse les montre ensemble dans les deux orientations. L’EPUB recomposable lit les blocs comme pour toute page composée, dans l’ordre du Markdown.
+- **Ouverture et parité** : une double page s’ouvre toujours sur une page paire (la fausse page à gauche en lecture de gauche à droite, ou à droite en lecture de droite à gauche) et s’étend sur l’impaire en regard. Si le texte précédent s’achève sur une page paire, Postext insère un blanc de parité (comme avant une double planche de BD) afin que les deux pages se fassent face. Le flux suivant le délimiteur de fermeture reprend après la page impaire.
+- **Une feuille unique** : les blocs se placent sur la largeur cumulée des deux pages. L’empagement (`content`) court du grand fond gauche au grand fond droit en englobant les deux petits fonds ; `trim` couvre les deux formats rognés côte à côte ; et `bleed` déborde en tête, en pied et sur les deux bords extérieurs, jamais au pli. Une `grid` divise toute la double page (six colonnes donnent trois colonnes par page). En lecture de droite à gauche, la planche s’inverse en miroir et la première colonne démarre à droite.
+- **Sécurité au petit fond** : le paramètre `gutter` réserve une bande de sécurité centrée sur le pli. Tout bloc dépourvu de `crossGutter: true` en est écarté : un bloc qui traverse cette bande est rogné du côté où se trouve son centre, et un bloc dont le bord intérieur mord dedans est repoussé hors de la bande. Une hauteur `auto` est recalculée à la nouvelle justification, et le journal consigne l’ajustement (`resized` ou `moved`, cause `gutter`). Sans `gutter` explicite, la ligne de pli joue elle-même ce rôle de barrière.
+- **Traverser le dos** : un bloc doté de `crossGutter: true` franchit le pli sans rupture. Son texte n’apparaît qu’une fois dans l’ordre de lecture (sur la page qui héberge le centre du bloc), tandis que la page en regard peint sa moitié visuelle rognée au dos : un bandeau ou une frise se lit ainsi d’un seul tenant à l’ouverture du livre. Le PDF balisé marque la seconde moitié comme artefact, le HTML la masque aux technologies d’assistance, et la sélection ou recherche ne trouve le texte qu’une seule fois.
+- **Décor et titres courants** : le décor se déploie une seule fois sur la double feuille et se coupe proprement au dos. Tout élément ancré à `#bloc` suit celui-ci sur sa moitié de page. Une double page n’utilise pas `variants` (les deux côtés sont déjà là), tandis que `header` et `footer` s’appliquent à chaque page comme d’ordinaire.
+
+Dans le canvas, la visionneuse double page du Sandbox et Folio, les deux moitiés s’affichent côte à côte. Le PDF produit deux pages distinctes rognées à leur fond perdu. L’EPUB à mise en page fixe leur attribue `page-spread-left` et `page-spread-right` avec `rendition:spread-both` pour que toute liseuse les couple dans les deux orientations, tandis que l’EPUB recomposable lit simplement les blocs dans l’ordre du Markdown.
 
 ### spreadMismatch
 
-**Cause.** Le délimiteur de la page et son gabarit ne s’accordent pas : le délimiteur contient `spread` alors que le gabarit tient sur une page, ou le gabarit est une double page (par son propre `spread: true` ou par `extends`) et le délimiteur ne l’indique pas. C’est le gabarit qui l’emporte : un gabarit de double page est composé sur deux pages en regard, tout autre sur une seule. L’avertissement indique le gabarit, l’attribut du délimiteur (`fence`) et celui du gabarit (`templateSpread`), et désigne l’attribut `spread`, ou le nom du gabarit quand le délimiteur n’en a pas.
+**Cause.** Le délimiteur et son gabarit se contredisent : soit le délimiteur porte `spread` alors que le gabarit est une page simple, soit il l’omet pour un gabarit en double page (déclaré directement ou hérité via `extends`). Le gabarit a toujours le dernier mot : un gabarit en double page se compose en vis-à-vis, et tout autre sur une page simple. L’avertissement mentionne le gabarit, l’attribut du délimiteur (`fence`) et celui du gabarit (`templateSpread`), en pointant sur `spread` (ou sur le nom du gabarit s’il manque).
 
-**Correction.** Mettez le délimiteur en accord avec le gabarit : écrivez `spread` dans le délimiteur d’un gabarit de double page, retirez-le de celui d’un gabarit d’une seule page, ou choisissez un autre gabarit.
+**Correction.** Accordez le délimiteur avec le gabarit : ajoutez `spread` pour un gabarit de double page, retirez-le pour une page simple, ou sélectionnez le bon gabarit.
 
 ## Migrer un livre dont le texte est dans ses styles
 
-Un livre fait avant les pages composées peut garder le texte de ses pages dans des styles de titre : sur chaque page, un titre masqué dont le titre courant place chaque texte là où il figurait sur la page imprimée. La vérification *Texte rangé dans la configuration* le signale. Dans le Sandbox, **Déplacer le texte dans le Markdown**, dans le panneau Vérifications, transforme chaque maquette de page en un gabarit de page dont les blocs sont là où étaient les textes, et chaque page en un délimiteur de page dont le texte va dans des emplacements `:::frame` ; il montre chaque page avant et après, et peut être annulé. Voir [Déplacer le texte dans le Markdown](/fr/docs/sandbox-composed-pages#déplacer-le-texte-dans-le-markdown). Depuis le code, `moveTextToMarkdown({ config, chapters, metadata }, options)` fait la même chose et renvoie la nouvelle configuration, les chapitres et un rapport.
+Certains livres antérieurs aux pages composées stockent encore leurs textes dans des styles de titre — un titre masqué par page dont la maquette de titre courant place chaque texte à ses coordonnées. La vérification *Texte rangé dans la configuration* repère automatiquement ces pages.
 
-Avec `labelsOnPictures: true` (depuis postext 1.38), les mots qu’une maquette posait sur une image deviennent les étiquettes de cette image au lieu de blocs : un texte d’une ligne et de quatre mots au plus, d’un corps ne dépassant pas les trois quarts de celui du texte courant (`labelsOnPictures: { maxFontSize }` fixe une autre limite), dont la boîte se trouve dans une image de la même maquette. L’image quitte le décor pour un bloc placé à la boîte où elle était dessinée, qui contient un `:::figure` avec une ligne `::label` par texte, et chaque texte devient une ancre de la ressource de l’image, au point où la maquette le plaçait (sa première ligne de base, le côté qu’indique son alignement, la largeur de sa boîte), avec un style d’étiquette pour son aspect. Passez les `resources` du livre en entrée : le résultat les renvoie avec les ancres (`result.resources`), et un bitmap plus petit que la boîte sur laquelle la maquette l’étirait reçoit la `resolution` qui le compose à cette largeur. Une image affichée sur plusieurs pages partage ses ancres. Le `labels` du rapport compte les images, les étiquettes, les ancres et les styles d’étiquette. La fenêtre du Sandbox la propose comme option, désactivée par défaut, quand le livre a des mots à transformer en étiquettes. Quand la maquette peignait du décor sur l’image (une étiquette en travers de la carte) et aucun dessous, le bloc de l’image passe sur le calque `-1`, sous le décor, et l’étiquette reste sur la carte (depuis postext 1.40). Si du décor se trouve aussi sous l’image, ou sur l’une de ses étiquettes, un seul emplacement ne peut pas respecter les deux ordres : le bloc reste sur le calque 0 et la page est signalée comme pouvant changer d’aspect (`overPicture`).
+Dans le Sandbox, cliquez sur **Déplacer le texte dans le Markdown** dans le panneau Vérifications : chaque maquette de page devient un vrai gabarit avec ses blocs positionnés, et chaque page devient un délimiteur `::::page` garni de `:::frame` (avec aperçu avant/après et annulation possible ; voir [Déplacer le texte dans le Markdown](/fr/docs/sandbox-composed-pages#déplacer-le-texte-dans-le-markdown)). Par programme, `moveTextToMarkdown({ config, chapters, metadata }, options)` réalise la même migration et retourne la nouvelle configuration, les chapitres mis à jour et un rapport.
+
+Passez `labelsOnPictures: true` (depuis postext 1.38) pour transformer les mentions courtes posées sur une image en véritables étiquettes de figure plutôt qu’en blocs séparés. Cela s’applique aux textes d’une ligne et d’au plus quatre mots, d’un corps inférieur ou égal aux trois quarts du corps courant (`labelsOnPictures: { maxFontSize }` permet d’ajuster ce seuil), inscrits dans l’emprise d’une image de la même maquette. Postext déplace alors l’image du décor vers un bloc contenant un `:::figure` avec une ligne `::label` par mention, crée les ancres sur la ressource (ligne de base, alignement et largeur) et génère le style d’étiquette correspondant.
+
+Transmettez également les `resources` en entrée pour récupérer les ressources enrichies (`result.resources`) : un bitmap agrandi par la maquette reçoit la `resolution` adaptée à sa largeur d’impression, et une image réutilisée partage ses ancres entre pages. L’objet `labels` du rapport décompte images, étiquettes, ancres et styles créés (cette option apparaît décochée par défaut dans la boîte de dialogue du Sandbox dès qu’elle est applicable). Depuis postext 1.40, si la maquette peignait du décor *par-dessus* l’image (et rien dessous), le bloc de l’image passe au calque `-1` pour préserver la superposition ; s’il y a du décor à la fois dessus et dessous (ou sur une étiquette), le bloc reste au calque 0 et la page est signalée via `overPicture` pour contrôle visuel.
 
 ## Depuis le code
 
-`composedPages(blocks)` lit les éléments analysés d’un chapitre (`parseMarkdownWithIssues(markdown).blocks`) et renvoie un nœud par délimiteur de page, dans l’ordre, avec son `template`, `spread`, `attrs` et la position dans la source de chaque valeur (`attrSources`), son `fenceIndex` (le rang du délimiteur dans le chapitre, le même dans toutes les langues), `slots` (les indices des éléments de chaque emplacement, dans l’ordre du Markdown), `unassigned` (les éléments sans emplacement) et la position dans la source de la page entière. Un élément indique l’emplacement qu’il désigne dans `ContentBlock.slot`, avec la position de la valeur dans la source ; une figure est un `resourceBlock` dont `figure` contient les attributs et les étiquettes, chaque étiquette avec son texte, ses segments en ligne et une correspondance avec sa source dans le Markdown. `checkComposedSlots(pages, config)` renvoie les trois avertissements d’emplacement pour ces pages.
+L’appel `composedPages(blocks)` sur les blocs analysés d’un chapitre (`parseMarkdownWithIssues(markdown).blocks`) renvoie un descripteur par délimiteur de page dans l’ordre du document : `template`, `spread`, `attrs` et plages sources (`attrSources`), `fenceIndex` (rang du délimiteur dans le chapitre, identique d’une langue à l’autre), `slots` (indices des éléments par emplacement dans l’ordre du Markdown), `unassigned` (éléments sans emplacement) et plage source globale de la page. Chaque élément expose son emplacement et sa plage dans `ContentBlock.slot`, et une figure prend la forme d’un `resourceBlock` dont `figure` détaille attributs et étiquettes (texte, segments en ligne et correspondance source). Passez ces pages et votre configuration à `checkComposedSlots(pages, config)` pour exécuter les contrôles d’emplacements avant composition.
 
-Après la mise en page, le `VDTPage.composed` d’une page composée consigne son gabarit, la variante appliquée, les attributs du délimiteur de page et, pour chaque bloc, son identifiant (`cp0:dinero` : le rang du délimiteur de page et le nom du bloc, le même dans toutes les langues), sa boîte, son calque, sa rotation, la hauteur du contenu qui n’a pas tenu (`overflowPx`), le bloc dont il est la suite ou dans lequel il continue, son chemin dans la configuration (`/pageTemplates/0/frames/2`) et les identifiants de ses éléments. Ces éléments sont des encadrés ordinaires dans `page.floats` et `doc.blocks`, avec leur position dans la source : un clic dans un bloc non pivoté de l’aperçu du Sandbox mène donc à son Markdown. `composedPaintOrder(page)` donne l’ordre dans lequel un moteur de rendu peint les blocs et le décor, et `frameMatrix(frame)` la rotation d’un bloc.
+Après mise en page, `VDTPage.composed` consigne le gabarit résolu, la variante active, les attributs de page et les métadonnées de chaque bloc : identifiant stable (`cp0:dinero`, invariant selon la langue), boîte, calque, rotation, débordement (`overflowPx`), liens de suite, pointeur `/pageTemplates/0/frames/2` et identifiants des éléments. Ces éléments étant des encadrés ordinaires dans `page.floats` et `doc.blocks` avec leurs positions sources, un clic dans un bloc droit de l’aperçu du Sandbox vous mène directement au Markdown. Utilisez `composedPaintOrder(page)` pour connaître l’ordre de peinture et `frameMatrix(frame)` pour la matrice de rotation d’un bloc.
 
 ## Carte des sources
 
-Pour tout ce que peint une page composée, on sait où cela a été écrit : un éditeur peut aller d’un point de la page au Markdown ou à la configuration, et d’un passage du Markdown à ce qu’il est devenu sur la page.
+Chaque tracé visible sur une page composée remonte jusqu’à sa source exacte : un éditeur peut ainsi sauter de n’importe quel pixel de la page vers son Markdown ou son JSON de configuration — et inversement surligner ce qu’un passage du Markdown a produit sur la feuille.
 
-`sourceAt(doc, pageIndex, x, y)` reçoit un point d’une page mise en page, en pixels de page depuis le coin supérieur gauche de la feuille, et renvoie ce qui s’y trouve, de l’intérieur vers l’extérieur : chaque élément suivi de ceux qui le contiennent. Un caractère d’un encadré est renvoyé avec sa ligne, son paragraphe, son bloc, les groupes du bloc et le gabarit ; un mot du décor, avec son élément de maquette, le décor et le gabarit. Chaque élément a un `level`, un `id` stable, une `source` et, presque toujours, son `rect` sur la page (non pivoté, avant le `rotate` d’un bloc pivoté).
+`sourceAt(doc, pageIndex, x, y)` reçoit des coordonnées en pixels depuis le coin supérieur gauche de la feuille et renvoie la chaîne hiérarchique du plus précis au plus englobant : cliquer sur un caractère dans un encadré remonte le glyphe, sa ligne, le paragraphe, le bloc, les groupes parents et le gabarit ; cliquer sur un mot du décor remonte l’élément de maquette, le décor et le gabarit. Chaque nœud possède un `level`, un `id` stable, une `source` et, presque toujours, son `rect` droit (avant `rotate`).
 
-Sur une page de droite à gauche ou verticale, les blocs sont posés dans le repère du flux de la page, que la feuille montre en miroir ou tourné d’un quart de tour ; le décor et les titres courants restent sur la feuille. `sourceAt` reçoit toujours des points de la feuille et les reporte pour les blocs. Un élément dont le `rect` est dans le repère du flux est renvoyé avec `flow: true`, dans `sourceAt` comme dans `elementsForSource` et `findElement` ; `flowRectToPage(page, rect)` donne sa boîte sur la feuille et `flowToPage(page, x, y)` un de ses points. Jusqu’à postext 1.38, un point de la feuille sur un bloc d’une telle page ne trouvait que le gabarit.
+En composition de droite à gauche ou verticale, les blocs vivent dans le repère du flux (en miroir ou pivoté de 90° par rapport à la feuille), tandis que décor et titres courants restent dans le repère de la feuille. `sourceAt` accepte toujours des coordonnées physiques de feuille et effectue la projection automatiquement. Tout élément dont le `rect` est exprimé dans le repère du flux porte `flow: true` dans `sourceAt`, `elementsForSource` et `findElement` ; reconvertissez-le en coordonnées de feuille via `flowRectToPage(page, rect)` ou `flowToPage(page, x, y)`. Jusqu’à postext 1.38, un clic sur un bloc en RTL ou vertical ne renvoyait que le gabarit.
 
 <table>
   <thead>
@@ -781,28 +805,28 @@ Sur une page de droite à gauche ou verticale, les blocs sont posés dans le rep
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td><code>start</code>, <code>end</code> (positions dans le fichier du chapitre, en-tête YAML compris), <code>file</code></td>
-      <td>un caractère (une pastille, un renvoi ou une formule entiers quand le caractère en est un), une ligne, un paragraphe ou un élément de liste, l’encadré qui l’entoure</td>
+      <td><code>start</code>, <code>end</code> (décalages dans le fichier du chapitre, en-tête YAML inclus), <code>file</code></td>
+      <td>un glyphe (un caractère, ou une pastille, un renvoi ou une formule entiers), une ligne, un paragraphe ou un élément de liste, et tout encadré englobant</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td><code>path</code>, un pointeur JSON</td>
+      <td><code>path</code> (pointeur JSON)</td>
       <td>un bloc (<code>/pageTemplates/0/frames/2</code>), un groupe, le gabarit, un élément de maquette du décor ou des titres courants (<code>/footer/elements/0</code>) et sa zone de maquette</td>
     </tr>
     <tr>
       <td><code>attr</code></td>
       <td><code>name</code>, <code>start</code>, <code>end</code>, <code>file</code></td>
-      <td>le texte qu’un élément affiche par <code>&#123;attr.x&#125;</code> (la valeur dans le délimiteur de page), l’onglet et le titre d’un bloc (le <code>label</code> et le <code>title</code> de son délimiteur <code>:::frame</code>), une image choisie par <code>&#123;attr.x&#125;</code></td>
+      <td>un texte interpolé par <code>&#123;attr.x&#125;</code> (pointant vers la valeur dans le délimiteur de page), l’onglet ou le titre d’un bloc (<code>label</code> et <code>title</code> sur <code>:::frame</code>), ou une image choisie via <code>&#123;attr.x&#125;</code></td>
     </tr>
     <tr>
       <td><code>resource</code></td>
       <td><code>resourceId</code>, <code>anchor</code></td>
-      <td>une image dans un bloc ou dans le décor ; une étiquette indique son ancre sous la forme <code>resourceId#anchorId</code></td>
+      <td>une image dans un bloc ou dans le décor ; une étiquette de figure identifie son ancre sous la forme <code>resourceId#anchorId</code></td>
     </tr>
   </tbody>
 </table>
 
-Les niveaux, de l’intérieur vers l’extérieur : `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Un bloc et le gabarit ont aussi `content`, le passage de Markdown qu’ils contiennent : le contenu de l’emplacement pour le bloc, la page délimitée tout entière pour le gabarit. `file` est le nom que l’hôte passe dans les options (`{ file: 'tema-1.md' }`, ou une fonction de l’indice de page pour un document assemblé à partir de plusieurs chapitres).
+Les niveaux s’échelonnent du plus fin au plus large : `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Un bloc et le gabarit exposent également `content`, la plage Markdown qu’ils renferment (celle de l’emplacement pour un bloc, toute la page délimitée pour le gabarit). `file` reprend le nom passé par l’hôte dans les options (`{ file: 'tema-1.md' }`, ou une fonction de l’index de page pour un livre multi-chapitres).
 
 ```ts
 import { buildDocument, sourceAt, elementsForSource, findElement } from 'postext';
@@ -814,19 +838,19 @@ const chain = sourceAt(doc, 0, 640, 1180, { file: 'tema-1.md' });
 //   { level: 'frame', id: 'cp0:dinero', source: { kind: 'config', path: '/pageTemplates/0/frames/2' }, content: { start: 665, end: 942 } },
 //   { level: 'template', id: 'cp0', source: { kind: 'config', path: '/pageTemplates/0' } } ]
 
-elementsForSource(doc, 677, 690); // lignes, blocs de texte, blocs du modèle, pages et textes de décor touchés
-findElement(doc, 'cp0:dinero');   // le même bloc après une nouvelle mise en page, avec son rect
+elementsForSource(doc, 677, 690); // lignes, blocs de texte, blocs du gabarit, pages et textes de décor touchés
+findElement(doc, 'cp0:dinero');   // retrouve ce même bloc après recomposition, avec son rect
 ```
 
-`elementsForSource(doc, start, end)` fait le chemin inverse et renvoie `{ pageIndex, element }` pour chaque ligne, élément, bloc, page composée et texte de maquette que touche le passage. Une ligne posée sous le pied de son bloc est renvoyée avec `clipped: true` : coupée sur la page, elle reste dans la carte des sources. Sur une double page, la moitié d’un bloc qui traverse le dos et se lit sur la page d’en face répond avec les identifiants des éléments qu’elle montre et `facing: true`, dans `sourceAt` comme dans `elementsForSource`. Là, `elementsForSource` donne à chaque page le bloc avec, pour `rect`, la partie de sa boîte que cette page peint : un bandeau qui part près du dos a un point où cliquer sur les deux pages. Une étiquette de figure répond au niveau `label`, avec son identifiant et son ancre, là où elle est dessinée sur l’image.
+`elementsForSource(doc, start, end)` effectue le trajet inverse et renvoie `{ pageIndex, element }` pour chaque ligne, bloc, gabarit, page et texte de maquette intercepté par la plage source. Une ligne rognée sous le pied d’un bloc reste indexée avec `clipped: true`. Sur une double page, la moitié qui traverse le pli sur la page d’en face répond avec les identifiants de ses éléments et `facing: true` (dans `sourceAt` comme dans `elementsForSource`), chaque page recevant dans `rect` la portion exacte qu’elle peint : un bandeau enjambant le dos est donc cliquable sur les deux pages. Les étiquettes de figure répondent au niveau `label` là où elles sont dessinées sur l’image.
 
-**Identifiants stables.** Une page composée est `cp<n>`, `n` étant le rang de son délimiteur dans le chapitre ; un bloc est `cp<n>:<bloc>` (avec `~<k>` pour le k-ième morceau de son contenu qui se poursuit sur une page suivante), ses éléments `cp<n>:<bloc>-c0`, `-c1`…, un groupe `cp<n>:group:<nom>`, un élément du décor ou des titres courants `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, et une étiquette de figure `cp<n>:<slot>:label:<ancre>`. Aucun ne dépend des positions ni des mots : un identifiant reste le même après toute nouvelle mise en page et dans toutes les langues du chapitre. Une sélection survit à une modification, et le même bloc se retrouve dans la traduction. `findElement(doc, id)` retrouve l’élément.
+**Identifiants stables** : une page composée porte `cp<n>` (`n` étant son rang de délimiteur dans le chapitre) ; un bloc porte `cp<n>:<bloc>` (suivi de `~<k>` sur ses pages de suite), ses éléments `cp<n>:<bloc>-c0`, `-c1`…, un groupe `cp<n>:group:<nom>`, un élément de décor ou d’en-tête/pied `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, et une étiquette `cp<n>:<slot>:label:<ancre>`. Comme aucun de ces identifiants ne dépend des coordonnées ni des mots, ils survivent à toutes les recompositions et restent identiques d’une langue à l’autre — vos sélections restent valides après édition et vous retrouvez le même bloc dans chaque traduction via `findElement(doc, id)`.
 
-**Entrées de la table des matières.** Une ligne de `:::toc` conserve dans `tocEntry.headingSource` la position du titre qu’elle cite dans le Markdown de son chapitre (sans compter l’en-tête YAML, comme pour les plans) ; `sourceAt` la donne comme `heading` sur le bloc de la ligne.
+**Entrées de la table des matières** : chaque ligne de `:::toc` conserve dans `tocEntry.headingSource` la position du titre ciblé dans son chapitre (hors en-tête YAML, comme pour les plans), exposée par `sourceAt` sous `heading`.
 
-**Remettre en page une seule page.** La mise en page de chaque page composée est gardée en mémoire selon ce dont elle dépend : le gabarit, le Markdown de la page, les styles et les polices, la langue, le côté de la feuille et sa géométrie. Une mise en page ultérieure qui retrouve la même page (la passe suivante, une modification ailleurs dans le chapitre, le chapitre paginé de nouveau dans le même worker) la reprend telle quelle. Une modification dans une page, ou d’un attribut de son délimiteur, remet en page cette page seule ; une modification du gabarit remet en page toutes les pages qui l’utilisent. Une page qui contient des notes de bas de page, des renvois, des citations ou une table des matières est mise en page à chaque fois, car ce qu’elle imprime dépend du reste du livre. Une double page est elle aussi mise en page à chaque fois : ses deux pages forment une seule feuille. `VDTComposedPage.layoutKey` est la clé des blocs d’une page ; `composedPagePaintKey(page)` y ajoute ce qui est posé autour (titres courants et folios, décor, numéro de page), afin qu’un hôte garde les pixels qu’il a peints tant que la clé ne change pas. C’est ce que fait le canvas du Sandbox : une modification sur une page ne repeint que cette page.
+**Mise en cache page par page** : chaque page composée mémorise son résultat selon ses dépendances (gabarit, Markdown de la page, styles et polices, langue, côté de feuille et géométrie). Toute passe ultérieure ou édition ailleurs dans le chapitre réutilise le cache tel quel. Modifier le contenu ou un attribut d’une page ne recalcule que cette page ; modifier un gabarit recalcule les pages qui l’emploient. Les pages contenant notes de bas de page, renvois, citations ou table des matières — ainsi que les doubles pages — sont recalculées à chaque passe, leur rendu dépendant du reste du livre. `VDTComposedPage.layoutKey` identifie la géométrie interne des blocs, et `composedPagePaintKey(page)` y ajoute les éléments périphériques (titres courants, folios, décor), permettant au canvas du Sandbox de ne repeindre que la page modifiée.
 
 ## Planches de bande dessinée
 
-Une planche (`:::page{split}`) est une page composée dont le découpage génère les blocs : un par case, avec des identifiants stables `cm<n>:<nom>`, un polygone pour une cellule oblique, un style d’encadré par `box` et du Markdown versé dans une case de texte. Voir [Bande dessinée › Planches et pages composées](/fr/docs/comics#planches-et-pages-composées).
+Une planche (`:::page{split}`) fonctionne comme une page composée dont le découpage engendre automatiquement les blocs : un par case, dotés d’identifiants stables `cm<n>:<nom>`, d’un polygone pour les cellules obliques, d’un style d’encadré via `box` et d’un flux Markdown dans les cases de texte. Voir [Bande dessinée › Planches et pages composées](/fr/docs/comics#planches-et-pages-composées).
 

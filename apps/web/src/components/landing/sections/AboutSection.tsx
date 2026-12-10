@@ -251,12 +251,22 @@ export async function AboutSection() {
           <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-6">
             <div className="md:col-span-5">
               <Kicker className="mb-3 text-slate">{t("inputLabel")}</Kicker>
-              <pre
-                className="overflow-x-auto rounded-lg border border-rule bg-surface p-5 font-mono text-[0.78rem] leading-6 text-foreground/85 2xl:text-sm 2xl:leading-7"
-                aria-label={t("inputAriaLabel")}
-              >
-                {source}
-              </pre>
+              <div className="overflow-hidden rounded-lg border border-rule bg-surface shadow-[0_18px_40px_-28px_rgba(14,16,20,0.4)]">
+                <div className="flex items-center gap-2 border-b border-rule bg-surface-2/60 px-4 py-2.5">
+                  <span aria-hidden="true" className="flex gap-1.5">
+                    <span className="size-2 rounded-full bg-blue" />
+                    <span className="size-2 rounded-full bg-gold" />
+                    <span className="size-2 rounded-full bg-red" />
+                  </span>
+                  <span className="ms-1 font-mono text-[0.72rem] text-slate">capitulo-1.md</span>
+                </div>
+                <pre
+                  className="overflow-x-auto p-5 font-mono text-[0.78rem] leading-6 text-foreground/90 2xl:text-sm 2xl:leading-7"
+                  aria-label={t("inputAriaLabel")}
+                >
+                  {source}
+                </pre>
+              </div>
             </div>
             <div aria-hidden="true" className="hidden justify-center md:col-span-2 md:flex">
               <svg viewBox="0 0 80 24" className="w-20 text-brand rtl:-scale-x-100">

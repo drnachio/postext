@@ -29,7 +29,7 @@ export function DocsPager({
       <Link
         href={link.href}
         rel={side}
-        className={`group flex min-h-11 flex-col gap-1 rounded-sm border border-rule px-4 py-3 transition-colors hover:border-(--part) ${
+        className={`group flex min-h-11 flex-col gap-1.5 rounded-lg border border-rule bg-surface/50 px-5 py-4 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-(--part) hover:bg-surface ${
           side === "next" ? "items-end text-end sm:col-start-2" : ""
         }`}
       >

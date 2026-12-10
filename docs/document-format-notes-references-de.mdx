@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Dokumentformat: Anmerkungen und Verweise',
   sidebarTitle: 'Anmerkungen und Verweise',
-  description: 'Fußnoten, Querverweise und ihre Verweisziele, Zitate und das Literaturverzeichnis sowie die Marken für das Register am Ende des Buchs',
+  description: 'Fußnoten, dynamische Querverweise und Verweisziele, Zitationen im Pandoc-Stil, Literaturverzeichnisse, druckfreundliche Links mit QR-Codes sowie das Register am Buchende',
   lang: 'de',
   lastUpdated: '2026-10-31',
   readingTime: '14 min',
   order: 29,
   parent: 'document-format',
-  plainSummary: "Diese Seite behandelt die Zeichen, die auf eine andere Stelle im Buch oder auf etwas außerhalb verweisen. Ein Fußnotenzeichen verweist auf eine Anmerkung unten auf der Seite. Ein Querverweis nennt eine Abbildung, einen Abschnitt oder eine Seite mit ihrer Nummer. Eine Quellenangabe nennt ein Buch oder einen Artikel, aus dem Sie zitieren, und das Literaturverzeichnis führt alle diese Werke auf. Registermarken legen fest, welche Wörter das Register am Ende des Buchs mit ihren Seiten aufführt.",
+  plainSummary: "Diese Seite zeigt alle Auszeichnungen, mit denen Sie Stellen im Buch miteinander verknüpfen oder auf äußere Quellen verweisen. Sie erfahren, wie Fußnoten in derselben Spalte verankert bleiben und wie dynamische Querverweise Abschnitts- und Seitenzahlen beim Umbruch automatisch aktuell halten. Außerdem lernen Sie, wie Sie Literatur im Pandoc-Stil zitieren, automatische Literaturverzeichnisse erzeugen und Weblinks für den Druck mit Adressen oder QR-Codes sichtbar machen. Zum Schluss sehen Sie, wie Sie Begriffe direkt im Fließtext für ein seitenaktuelles Register am Buchende auszeichnen.",
 };
 
 # Dokumentformat: Anmerkungen und Verweise
 
+<Illustration name="NotesReferencesMap" data='{"title":"Anmerkungen, Querverweise und Verzeichnisse aus Markdown","desc":"Aus kurzen Marken im Text setzt Postext jede Anmerkung an den richtigen Platz und hält alle Seitenzahlen aktuell.","caption":"Sie schreiben den Verweis im Markdown, und Postext löst die Nummerierung im gesamten Buch auf.","pageLabel":"Kapitelseite","bodyText":"Absatz mit semantischen Verweisen","refCall":":ref{id=\"kap-2\"}","footnoteCall":"Fußnote [^hinweis]","marginNote":"Randnotiz","footnoteBox":"1. Fußnote auf derselben Seite","tocIndex":":::toc / :::index"}' />
 
 ## Fußnoten
 
-Eine Fußnote hat zwei Teile: das Fußnotenzeichen `[^id]` an der Stelle, die auf die Anmerkung verweist, und die Definition, einen eigenen Absatz, der irgendwo im Kapitel mit `[^id]:` beginnt.
+Jede Fußnote besteht aus zwei Teilen: dem Fußnotenzeichen `[^id]` direkt an der Bezugsstelle im Text und der zugehörigen Definition – einem eigenen Absatz, der irgendwo im selben Kapitel mit `[^id]:` beginnt.
 
 <YouTubeVideo film="footnotes" />
 
@@ -28,30 +29,30 @@ so he learned to count the steps in the dark.
 [^steps]: The cast-iron staircase has 112 steps; the tower was built in 1861.
 ```
 
-- **Fußnotenzeichen.** `[^id]` setzt die Nummer der Anmerkung hochgestellt und ohne Abstand an das Wort davor (schreiben Sie es wie oben nach dem Satzzeichen). Die ID besteht aus Buchstaben, Ziffern, `-`, `_`, `.` und `:`. Das Zeichen funktioniert in Absätzen, Listeneinträgen, Zitatblöcken und Kästen; in Überschriften, Legenden und Tabellenzellen erscheint es so, wie es geschrieben ist.
-- **Definition.** Ein Absatz, der mit `[^id]:` beginnt; sein Text reicht bis zur nächsten Leerzeile und kann die üblichen Inline-Auszeichnungen enthalten (fett, kursiv, Links, `:ref`, Formeln, Chips). Definitionen werden aus dem Textfluss herausgenommen, wo immer sie stehen; sie können also unter dem Absatz stehen, der auf sie verweist, oder gesammelt am Ende des Kapitels. Die erste Definition einer ID gilt.
-- **Nummern.** Anmerkungen werden in der Reihenfolge nummeriert, in der zum ersten Mal auf sie verwiesen wird, und die Zählung beginnt in jedem Kapitel neu (bei jeder Überschrift der Ebene 1 und in jedem Dokument eines Buchs); eine Anmerkung, auf die zweimal verwiesen wird, behält ihre erste Nummer und wird nur einmal gesetzt. `footnotes.numbering: 'document'` zählt die Nummern durch das ganze Buch weiter, und `'page'` beginnt sie auf jeder Seite neu, wie es chinesische Bücher tun, `'column'` in jeder Spalte und `'spread'` auf jeder Doppelseite (die Seitennoten eines japanischen Buchs); `footnotes.numberFormat: 'circled-decimal'` schreibt ① ② ③ auf die Grundlinie. `footnotes.numberFormat: 'symbols'` kennzeichnet sie mit `*`, `†`, `‡`, `§`, `‖`, `¶`, danach verdoppelt, auf jeder Seite neu beginnend, wie in Fachzeitschriften.
-- **Japanischer Text.** Schreiben Sie das Fußnotenzeichen vor ein satzschließendes 。 (`先生[^1]。`): Es bleibt beim Zeichen davor, und 。 steht nie am Zeilenanfang. Ein senkrecht gesetztes japanisches Buch setzt seine Fußnotenzeichen （1） standardmäßig rechts neben die Zeile und seine Anmerkungen hinter das Kapitel; `footnotes.markerPosition: 'side'` setzt ein kleines Zeichen neben das Wort, ohne Platz in der Zeile einzunehmen, und `footnotes.placement: 'spread'` setzt die Anmerkungen neben den Text jeder Doppelseite (siehe [Konfiguration › Fußnoten](/de/docs/configuration-notes-references#fußnoten)).
-- **Wo die Anmerkung steht.** Standardmäßig am Fuß der Spalte, die die verweisende Zeile enthält, unter einer kurzen Linie: Zeile und Anmerkung teilen sich immer eine Spalte, und eine Zeile, deren Anmerkung nicht passt, wandert mit ihr weiter. In einem einspaltigen Layout ist das der Fuß der Seite. `footnotes.placement: 'chapterEnd'` setzt stattdessen alle Anmerkungen eines Kapitels hinter dessen letzten Block, standardmäßig an den Fuß der Spalte, in der sie enden. Größen, Linie und Abstände finden Sie unter [Fußnoten](/de/docs/configuration-notes-references#fußnoten) in der Konfigurationsreferenz.
-- **Prüfungen.** Ein Fußnotenzeichen ohne Definition (`undefinedFootnote`) setzt seine Nummer über eine leere Anmerkung; eine Definition, auf die kein Zeichen verweist (`unusedFootnote`), wird nicht gesetzt. Die Sandbox führt beide im Bedienfeld Prüfungen auf.
+- **Fußnotenzeichen.** `[^id]` setzt die Anmerkungsziffer hochgestellt und ohne Zwischenraum an das vorangehende Wort (setzen Sie es wie im Beispiel nach dem Satzzeichen). Die ID darf Buchstaben, Ziffern, `-`, `_`, `.` und `:` enthalten. Fußnotenzeichen funktionieren in Absätzen, Listeneinträgen, Zitatblöcken und Kästen; in Überschriften, Legenden und Tabellenzellen erscheinen sie dagegen wörtlich.
+- **Definition.** Beginnen Sie einen Absatz mit `[^id]:` und schreiben Sie bis zur nächsten Leerzeile; alle gewohnten Inline-Auszeichnungen (fett, kursiv, Links, `:ref`, Formeln, Chips) funktionieren auch darin. Da Postext Definitionen automatisch aus dem Textfluss herauslöst, können Sie jede Anmerkung direkt unter dem verweisenden Absatz notieren oder alle gesammelt am Kapitelende ablegen. Ist eine ID doppelt definiert, gilt die erste Definition.
+- **Zählung und Zeichen.** Fußnoten werden in der Reihenfolge ihres ersten Aufrufs nummeriert und beginnen in jedem Kapitel neu (an jeder Überschrift der Ebene 1 sowie in jedem eigenen Buchdokument); wird dieselbe Anmerkung zweimal zitiert, behält sie ihre erste Nummer und erscheint nur einmal. Mit `footnotes.numbering: 'document'` läuft die Zählung durch das gesamte Buch durch; `'page'` startet auf jeder Seite neu (wie im chinesischen Buchsatz üblich), `'column'` in jeder Spalte und `'spread'` auf jeder Doppelseite (ideal für Seitennoten in japanischen Büchern). `footnotes.numberFormat: 'circled-decimal'` setzt eingekreiste Ziffern (`①`, `②`, `③`) auf die Grundlinie, und `footnotes.numberFormat: 'symbols'` wechselt durch `*`, `†`, `‡`, `§`, `‖`, `¶` (danach verdoppelt) – auf jeder Seite neu beginnend, wie es in Fachzeitschriften üblich ist.
+- **Japanische Typografie.** Setzen Sie das Fußnotenzeichen *vor* ein satzschließendes `。` (`先生[^1]。`), damit es am vorangehenden Zeichen haftet und `。` niemals an den Zeilenanfang rutscht. Im vertikalen japanischen Satz setzt Postext standardmäßig `（1）` rechts neben die Zeile und sammelt die Anmerkungen am Kapitelende; `footnotes.markerPosition: 'side'` platziert ein schlankes Zeichen seitlich ohne Platzbedarf in der Zeile, und `footnotes.placement: 'spread'` setzt die Anmerkungen neben den Text jeder Doppelseite (siehe [Konfiguration › Fußnoten](/de/docs/configuration-notes-references#fußnoten)).
+- **Platzierung.** Standardmäßig stehen Fußnoten unter einer kurzen Trennlinie am Fuß der Spalte, die auch den Verweis trägt: Bezugsstelle und Anmerkung teilen sich stets eine Spalte – passt die Anmerkung nicht mehr hinein, wandert die verweisende Zeile gemeinsam mit ihr weiter. Im einspaltigen Satz ist das schlicht der Seitenfuß. Mit `footnotes.placement: 'chapterEnd'` sammeln Sie stattdessen alle Anmerkungen eines Kapitels hinter dessen letztem Block (standardmäßig am Fuß der letzten Spalte verankert). Details zu Schrift, Linie und Abständen finden Sie unter [Fußnoten](/de/docs/configuration-notes-references#fußnoten) in der Konfigurationsreferenz.
+- **Prüfungen.** Ein Fußnotenzeichen ohne Definition (`undefinedFootnote`) setzt seine Nummer über eine leere Anmerkung; eine ungenutzte Definition (`unusedFootnote`) wird nicht gesetzt. Die Sandbox meldet beides im Bedienfeld **Prüfungen**.
 
 
 ## Querverweise und Verweisziele
 
-Ein Querverweis bezieht sich auf eine Stelle im Buch und gibt ihre Nummer, ihren Titel oder ihre Seite aus: *siehe Abschnitt 3.2*, *wie Kapitel 4 erläutert*, *auf S. 112*. Wörter und Nummern folgen dem Text; wird ein Abschnitt verschoben, werden die Kapitel neu nummeriert oder das Buch neu umbrochen, aktualisiert sich jeder Verweis. Im PDF, im HTML und in den Vorschauen der Sandbox ist jeder Verweis ein Link: Ein Klick führt den Leser zu seinem Ziel, auch in ein anderes Kapitel.
+Querverweise benennen eine andere Stelle im Buch und setzen automatisch deren Nummer, Titel oder Seitenzahl ein – etwa *siehe Abschnitt 3.2*, *wie Kapitel 4 erläutert* oder *auf S. 112*. Weil Postext diese Angaben beim Satz dynamisch auflöst, bleiben alle Verweise auch dann korrekt, wenn Sie Abschnitte verschieben, Kapitel einfügen oder das Endformat ändern. Im PDF, in HTML und in der Sandbox-Vorschau ist jeder Verweis zudem ein klickbarer Link, auch über Kapitelgrenzen hinweg.
 
 <YouTubeVideo film="crossReferences" />
 
-**Verweisziele.** Ein Verweis braucht etwas, worauf er zeigt:
+**Verweisziele.** Damit ein Verweis ein Ziel ansteuern kann, vergeben Sie einen Bezeichner:
 
-- **Eine Überschrift** mit einem Bezeichner: `## Method {#sec-method}` (die Form von Pandoc; `id="sec-method"` funktioniert ebenfalls).
-- **Ein Kasten oder ein anderer Container**, der mit einem Bezeichner geöffnet wird: `:::callout{#box-safety title="Safety"}`. Auf einen Kasten mit nummeriertem Stil (ein Theorem) wird mit seiner Bezeichnung und Nummer verwiesen: *Theorem 2*.
-- **Eine abgesetzte Formel** mit einem `\label{eq:x}` (siehe [Mathematische Formeln](/de/docs/document-format-inline#mathematische-formeln)): Ein Verweis gibt ihre Nummer so aus, wie sie an der Formel steht: *(3)*.
-- **Eine Stelle im Text**: `:anchor{#key-idea}` setzt ein unsichtbares Verweisziel; `[the key idea]{#key-idea}` behält seine Wörter und macht sie zum Verweisziel.
+- **Überschriften:** Hängen Sie `{#sec-method}` (Pandoc-Schreibweise) oder `{id="sec-method"}` an, etwa `## Method {#sec-method}`.
+- **Kästen und Container:** Ergänzen Sie eine ID in der öffnenden Zeile, etwa `:::callout{#box-safety title="Safety"}`. Kästen mit nummeriertem Stil (wie Theoreme) lösen sich zu Bezeichnung und Nummer auf (*Theorem 2*).
+- **Abgesetzte Formeln:** Vergeben Sie `\label{eq:x}` innerhalb der Formel (siehe [Mathematische Formeln](/de/docs/document-format-inline#mathematische-formeln)); Verweise geben dann die formatierte Gleichungsnummer aus, etwa *(3)*.
+- **Textstellen im Absatz:** `:anchor{#key-idea}` setzt ein unsichtbares Ziel; `[the key idea]{#key-idea}` behält die Wörter sichtbar im Satz und macht sie zum Verweisziel.
 
-Ein Bezeichner besteht aus Buchstaben, Ziffern, `-`, `_`, `.` und `:`. Er muss im Buch eindeutig sein: Das Bedienfeld Prüfungen führt einen doppelt vergebenen Bezeichner auf (`duplicateAnchor`), und Verweise führen zu seinem ersten Vorkommen.
+Ein Bezeichner darf Buchstaben, Ziffern, `-`, `_`, `.` und `:` enthalten und muss im gesamten Buch eindeutig sein. Doppelt vergebene IDs meldet das Bedienfeld **Prüfungen** (`duplicateAnchor`), und Verweise springen stets zum ersten Vorkommen.
 
-**Verweise.** `:ref{id="…"}` verweist auf ein Verweisziel genauso wie auf eine Abbildung oder eine Tabelle:
+**Verweise schreiben.** Mit `:ref{id="…"}` verweisen Sie auf jedes Verweisziel – genauso wie auf Abbildungen oder Tabellen:
 
 ```md
 ## Method {#sec-method}
@@ -60,32 +61,32 @@ The results of :ref{id="sec-method"} hold on :ref{id="sec-method" style=page}.
 ```
 
 <table>
-<thead><tr><th><code>style</code></th><th>gibt aus</th></tr></thead>
+<thead><tr><th><code>style</code></th><th>Ausgabe</th></tr></thead>
 <tbody>
-<tr><td><em>(keiner)</em></td><td>eine nummerierte Überschrift mit ihrem Wort und ihrer Nummer (<em>Abschnitt 3.2</em>, <em>Kapitel 4</em>), eine nicht nummerierte Überschrift mit ihrem Titel, ein Verweisziel mit seinem Text, eine Gleichung mit ihrer Nummer, wie sie an der Gleichung steht (<em>(3)</em>), einen nummerierten Kasten mit seiner Bezeichnung und Nummer (<em>Theorem 2</em>)</td></tr>
-<tr><td><code>number</code></td><td>nur die Nummer (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
-<tr><td><code>title</code></td><td>den Titel der Überschrift, den Text des Verweisziels oder den <code>title</code> des Kastens</td></tr>
-<tr><td><code>page</code></td><td>die Seite, auf der das Ziel steht (<em>S. 112</em>)</td></tr>
-<tr><td><code>pageNumber</code></td><td>nur die Seitenzahl (<em>112</em>)</td></tr>
+<tr><td><em>(Standard)</em></td><td>Nummerierte Überschriften geben Bezeichnung und Nummer aus (<em>Abschnitt 3.2</em>, <em>Kapitel 4</em>), unnummerierte Überschriften ihren Titel, Textziele ihren Wortlaut, Gleichungen ihre formatierte Nummer (<em>(3)</em>) und nummerierte Kästen ihre Bezeichnung samt Nummer (<em>Theorem 2</em>).</td></tr>
+<tr><td><code>number</code></td><td>Nur die bloße Nummer (<em>3.2</em>, <em>3</em>, <em>2</em>).</td></tr>
+<tr><td><code>title</code></td><td>Der Überschriftentitel, der Text des Verweisziels oder der <code>title</code> des Kastens.</td></tr>
+<tr><td><code>page</code></td><td>Die Seitenzahl in der Dokumentsprache (<em>S. 112</em>).</td></tr>
+<tr><td><code>pageNumber</code></td><td>Nur die reine Seitenzahl (<em>112</em>).</td></tr>
 </tbody>
 </table>
 
-`\eqref{x}` und `\ref{x}` aus LaTeX funktionieren auch im Text: `\eqref` als Verweis ohne Format, `\ref` als `style=number`, sodass `\ref{thm:main}` *2* ausgibt und `\ref{fig:map}` die Nummer einer Abbildung. Ein `~` direkt davor ist ein geschütztes Leerzeichen (`Theorem~\ref{thm:main}`). Innerhalb von `$…$` gehören sie zur Formel.
+Auch die LaTeX-Befehle `\eqref{x}` und `\ref{x}` funktionieren im Fließtext: `\eqref` entspricht einem `:ref` ohne Stilangabe, `\ref` verhält sich wie `style=number` (sodass `\ref{thm:main}` *2* ausgibt und `\ref{fig:map}` die Abbildungsnummer). Eine Tilde `~` direkt davor erzeugt ein geschütztes Leerzeichen (`Theorem~\ref{thm:main}`). Innerhalb von `$…$` bleiben beide Teil der mathematischen Formel.
 
-`text="…"` gibt Ihre eigenen Wörter aus und bleibt trotzdem ein Link; `case=capitalize` beginnt die Bezeichnung mit einem Großbuchstaben (*Section 3.2* am Satzanfang). Die Wörter folgen der Dokumentsprache (*sección 3.2*, *第3.2节*, *S. 112*) und lassen sich unter [Querverweise](/de/docs/configuration-notes-references#querverweise) in der Konfiguration ändern; eine Überschriftennummer, deren Vorlage das Wort bereits ausschreibt (*Chapter 4*, *第四章*), erscheint unverändert.
+Mit `text="…"` geben Sie eigenen Linktext aus und behalten den aktiven Link bei; `case=capitalize` setzt am Satzanfang einen Großbuchstaben (*Section 3.2*). Erzeugte Bezeichnungen passen sich automatisch der Dokumentsprache an (*sección 3.2*, *第3.2节*, *S. 112*) und lassen sich unter [Querverweise](/de/docs/configuration-notes-references#querverweise) anpassen. Enthält die Nummerierungsvorlage einer Überschrift bereits das führende Wort (*Chapter 4*, *第四章*), übernimmt Postext es unverändert, ohne es zu verdoppeln.
 
-**Zeilenumbrüche.** Ein Verweis, der Wörter ausgibt, bricht wie der umgebende Text an seinen Leerzeichen um: der Text eines Verweisziels (`[close the lever so that it points backwards]{#step}`), ein Titel, Ihr eigenes `text="…"`. Seine Leerzeichen gehören zur Zeile und dehnen sich im Blocksatz mit den anderen; der Verweis bleibt ein einziger Link, auch wenn er in zwei Teilen über zwei Zeilen läuft. Seine Wörter werden nie getrennt. Innerhalb einer solchen Bezeichnung bleibt eine Zahl, eine römische Zahl oder ein einzelner Buchstabe beim Wort davor, sodass `text="Fig. 1a"` oder `text="plate IV"` nie getrennt wird. Eine Bezeichnung, die eine Nummer oder eine Seite enthält (*Abschnitt 3.2*, *S. 112*, *Abb. 1.7*, *Theorem 2*), bricht nie um, gleich welchen Zwischenraum ihre Vorlage enthält, und ein geschütztes Leerzeichen in einer Bezeichnung hält die Wörter zusammen wie überall. `crossRefs.breakLabels: false` hält jede Bezeichnung zusammen, wie bis postext 1.27: Damals war eine Bezeichnung ein einziges Wort, das nicht in die vorige Zeile hinaufrücken konnte; siehe [Querverweise](/de/docs/configuration-notes-references#querverweise).
+**Zeilenumbrüche.** Wortverweise – also der Text eines Verweisziels (`[close the lever so that it points backwards]{#step}`), ein Überschriftentitel oder Ihr eigenes `text="…"` – brechen an Leerzeichen genauso um wie der übrige Satz. Im Blocksatz dehnen sich ihre Wortabstände mit der Zeile, und der Verweis bleibt über beide Zeilen hinweg ein einziger klickbarer Link; einzelne Wörter im Verweis werden nicht getrennt. Zahlen, römische Ziffern und einzelne Buchstaben bleiben dabei stets an das vorangehende Wort gebunden, sodass `text="Fig. 1a"` oder `text="plate IV"` nie auseinandergerissen wird. Kurze nummerierte Bezeichnungen (*Abschnitt 3.2*, *S. 112*, *Abb. 1.7*, *Theorem 2*) bleiben unabhängig vom Zwischenraum der Vorlage immer ungetrennt, ebenso wie Wörter mit geschütztem Leerzeichen. Wenn Sie – wie bis postext 1.27 – sämtliche Verweisbezeichnungen komplett unumbrüchig halten möchten, setzen Sie `crossRefs.breakLabels: false` (siehe [Querverweise](/de/docs/configuration-notes-references#querverweise)).
 
-**Seitenverweise** sind erst bekannt, wenn das Buch gesetzt ist. Die Engine setzt das Dokument mit den Seiten des vorigen Durchlaufs erneut, bis sie sich nicht mehr ändern, wie beim Inhaltsverzeichnis; bis dahin erscheint statt der Seite ein *?*.
+**Mehrstufige Seitenverweise.** Auf welcher Seite ein Ziel landet, steht erst nach dem Umbruch fest. Postext wiederholt den Satzlauf daher automatisch mit den ermittelten Seitenzahlen, bis sich kein Verweis mehr verschiebt – genau wie beim Inhaltsverzeichnis. Bis zum endgültigen Ergebnis erscheint als Platzhalter ein *?*.
 
-**pandoc-crossref.** Für pandoc-crossref geschriebener Text wird genauso gelesen: `@sec:method`, `[@fig:map]` und `[-@tbl:data]` für die bloße Nummer. Ein großgeschriebenes Präfix (`@Sec:method`) beginnt die Bezeichnung mit einem Großbuchstaben, wie `case=capitalize`. Das Präfix (`sec`, `fig`, `tbl`, `eq`, `lst`) kann Teil des Bezeichners sein (`{#sec:method}`) oder fehlen (`{#method}`). Ein `@`, das direkt an einem Wort klebt, wie in einer E-Mail-Adresse, bleibt Text.
+**`pandoc-crossref`-Syntax.** Manuskripte für `pandoc-crossref` versteht Postext ohne Anpassung: `@sec:method`, `[@fig:map]` sowie `[-@tbl:data]` für die bloße Nummer. Ein großgeschriebenes Präfix (`@Sec:method`) beginnt die Bezeichnung wie `case=capitalize` mit einem Großbuchstaben. Das Präfix (`sec`, `fig`, `tbl`, `eq`, `lst`) darf Teil der ID sein (`{#sec:method}`) oder entfallen (`{#method}`). Steht ein `@` direkt an einem vorangehenden Zeichen – etwa in einer E-Mail-Adresse –, bleibt es gewöhnlicher Text.
 
-Ein Verweis auf eine ID, die nirgends vergeben ist, gibt *?* aus, und das Bedienfeld Prüfungen führt ihn auf (`unknownResourceId`). Im Editor der Sandbox bietet `@` die Abbildungen, Tabellen, Überschriften mit ID und Verweisziele des Buchs an.
+Ein Verweis auf eine unbekannte ID gibt *?* aus und meldet im Bedienfeld **Prüfungen** `unknownResourceId`. Im Editor der Sandbox öffnet ein getipptes `@` eine Auswahl aller Abbildungen, Tabellen, Überschriften mit ID und Verweisziele des Buchs.
 
 
 ## Zitationen und Literaturverzeichnis
 
-Schreiben Sie Zitate so, wie Pandoc sie liest, halten Sie die Literaturangaben im Dokument und wählen Sie den Zitierstil in den Einstellungen: Der Wechsel von APA zu IEEE oder zu Chicago-Anmerkungen ändert die Stileinstellung, nicht den Text. Jedes Zitat verlinkt auf seinen Eintrag im Literaturverzeichnis.
+Schreiben Sie Zitationen in vertrauter Pandoc-Syntax, pflegen Sie die Literaturangaben direkt im Manuskript und wählen Sie den gewünschten Zitierstil zentral in der Konfiguration: Ein Wechsel von APA zu IEEE oder zu Chicago-Anmerkungen erfordert nur eine geänderte Einstellung – keinen Eingriff in den Text. Jede Zitation verlinkt automatisch auf ihren Eintrag im Literaturverzeichnis.
 
 <YouTubeVideo film="citations" />
 
@@ -96,18 +97,18 @@ As [@garcia2020, p. 33] shows, reading on paper is faster [see @lopez2019, chap.
 @garcia2020 [p. 4] says it plainly; the 2020 study [-@garcia2020] agrees.
 ```
 
-- **`[@key]`** zitiert in Klammern; mehrere Werke stehen in einem Klammerpaar, getrennt durch `;`.
-- **Fundstelle:** nach einem Komma `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2`; eine bloße Zahl ist eine Seite. Spanische (`pág.`, `cap.`) und chinesische (`页`, `章`) Wörter funktionieren ebenfalls. Ein Bereich steht mit einem Halbgeviertstrich oder mit den zwei Bindestrichen von TeX: `pp. 4--6` ergibt *4–6*.
-- **Präfix und Suffix:** Text vor dem `@` (`see`) und nach dem Schlüssel oder der Fundstelle (`, emphasis added`). Das Suffix behält das davor geschriebene Komma, mit oder ohne Fundstelle: `[@brown2020, inter alia]` ergibt *(Brown et al., 2020, inter alia)*, wie bei Pandoc; ohne Komma geschrieben (`[@brown2020 inter alia]`) hat es keines. Hervorhebung in einem Präfix oder Suffix wird in jedem Stil als Hervorhebung gesetzt: `[*e.g.*, @brown2020, *inter alia*]`.
-- **`[-@key]`** lässt den Autor weg, für einen Satz, der den Autor bereits nennt.
-- **`@key`** zitiert im Satz (*García (2020)*); `@key [p. 4]` fügt eine Fundstelle hinzu.
-- **In Legenden:** Die Legende einer Abbildung oder Tabelle und ihre Anmerkung zitieren wie der Text (`Prior best from [@cobbe2021].`). Ihre Werke gelangen ohne `nocite` ins Literaturverzeichnis, und ein nummerierter Stil nummeriert sie dort, wo die Ressource platziert wird: nach den Zitaten des Absatzes, der zuerst auf sie verweist (ihr Block `::resource` oder ihr erstes `:ref`). Ein Zitat in einer Tabellenzelle bleibt Text.
-- Ein `@`, das an einem Buchstaben oder einer Ziffer klebt (eine E-Mail-Adresse), ein `@` in Inline-Code und `\@` sind Text. Ein Zitat, für das das Buch keine Literaturangabe hat, erscheint so, wie es geschrieben ist; ein Dokument ohne Literaturangaben liest sich also wie zuvor. In einem Zitat mehrerer Werke wird ein Schlüssel, den keine Literaturangabe definiert, fett hinter den anderen ausgegeben (`(Glen, 1955) **@nye1953**`), sodass das fehlende Werk auf der Seite ebenso sichtbar ist wie unter den Warnungen. Ein Doppelpunkt nach einem Zitat ist Text: `[@french2018]: the land…`.
-- In chinesischem, japanischem und koreanischem Text folgt ein Zitat ohne Leerzeichen auf das letzte Zeichen (`周明远@zhou2019认为`), und ein Autor-Jahr-Zitat übernimmt die Satzzeichen voller Breite des umgebenden Texts: `（施雅风等，1988；刘时银等，2015）`.
+- **Klammerzitate (`[@key]`).** Mehrere Werke stehen gemeinsam in einer Klammer, getrennt durch ein Semikolon (`;`).
+- **Fundstelle.** Nach einem Komma folgen Angaben wie `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4` oder `§ 4.2` (eine bloße Zahl steht für eine Seite). Spanische (`pág.`, `cap.`) und chinesische (`页`, `章`) Bezeichnungen erkennt Postext ebenfalls. Seitenbereiche schreiben Sie mit Halbgeviertstrich oder mit den doppelten Bindestrichen aus TeX (`pp. 4--6` wird zu *4–6*).
+- **Präfix und Suffix.** Einleitender Text steht vor dem `@` (`see`), ergänzender Text nach Schlüssel oder Fundstelle (`, emphasis added`). Ein Suffix behält das davor geschriebene Komma – mit oder ohne Fundstelle: `[@brown2020, inter alia]` ergibt *(Brown et al., 2020, inter alia)* wie bei Pandoc, `[@brown2020 inter alia]` setzt kein Komma. Hervorhebungen innerhalb von Präfix oder Suffix bleiben in jedem Stil erhalten: `[*e.g.*, @brown2020, *inter alia*]`.
+- **Autor ausblenden (`[-@key]`).** Gibt nur Jahr oder Nummer aus, wenn der Autorenname bereits im Satz steht.
+- **Zitation im Fließtext (`@key`).** Setzt den Autorennamen direkt in den Satz (*García (2020)*); mit `@key [p. 4]` fügen Sie optional eine Fundstelle hinzu.
+- **In Legenden.** Bild- und Tabellenlegenden sowie deren Anmerkungen unterstützen reguläre Zitationen (`Prior best from [@cobbe2021].`). Die zitierten Werke landen ohne `nocite` im Literaturverzeichnis; nummerierte Stile zählen sie dort mit, wo die Ressource erstmals verankert ist (am `::resource`-Block oder am ersten `:ref`). Zitationen in Tabellenzellen bleiben hingegen wörtlicher Text.
+- **Maskierung und fehlende Schlüssel.** Ein `@` direkt hinter einem Buchstaben oder einer Ziffer (wie in einer E-Mail-Adresse), innerhalb von Inline-Code oder maskiert als `\@` bleibt normaler Text. Eine einzelne Zitation ohne hinterlegte Literaturangabe erscheint unverändert so, wie sie geschrieben ist, damit gewöhnlicher Text mit `@` nicht bricht. In einem Mehrfachzitat hebt Postext einen unbekannten Schlüssel fett hinter den gültigen Einträgen hervor (`(Glen, 1955) **@nye1953**`), sodass er schon beim Korrekturlesen ins Auge fällt. Ein Doppelpunkt direkt nach einer Zitation bleibt reguläres Satzzeichen: `[@french2018]: the land…`.
+- **Chinesisch, Japanisch und Koreanisch.** In CJK-Text schließt eine Zitation ohne Leerzeichen an das vorangehende Zeichen an (`周明远@zhou2019认为`), und Autor-Jahr-Zitationen übernehmen die Satzzeichen voller Breite des umgebenden Texts: `（施雅风等，1988；刘时银等，2015）`.
 
 ### Literaturangaben
 
-Literaturangaben werden im Dokument geschrieben, in CSL-Form (dem Datenmodell von Zotero und Pandoc):
+Hinterlegen Sie Literaturangaben direkt im YAML-Frontmatter im CSL-Format (dem Standarddatenmodell von Zotero und Pandoc):
 
 ```md
 ---
@@ -122,7 +123,7 @@ nocite: "@lopez2019"
 ---
 ```
 
-oder in einem Block `:::references`, in BibTeX (ein Export aus Zotero, JabRef oder Google Scholar), CSL-JSON oder CSL-YAML:
+Alternativ fügen Sie an beliebiger Stelle im Kapitel einen `:::references`-Block ein – wahlweise in BibTeX (wie aus Zotero, JabRef oder Google Scholar exportiert), CSL-JSON oder CSL-YAML:
 
 ```md
 :::references{format=bibtex}
@@ -131,19 +132,19 @@ oder in einem Block `:::references`, in BibTeX (ein Export aus Zotero, JabRef od
 :::
 ```
 
-Der Block selbst erscheint nicht im Satz. `nocite` führt Werke auf, ohne sie zu zitieren (`@*`: alle). In einem Buch gelten Literaturangaben aus jedem Kapitel für das ganze Buch.
+`:::references`-Blöcke erzeugen selbst keinen sichtbaren Text. Mit `nocite` nehmen Sie nicht zitierte Werke dennoch ins Literaturverzeichnis auf (`@*` schließt sämtliche definierten Einträge ein). In Büchern mit mehreren Kapiteln stehen die Literaturangaben aus jedem Kapitel im gesamten Buch bereit.
 
-In einer BibTeX-Namensliste steht `and others` für die weggelassenen Namen (`author = {Tan, Wei and others}`): Jeder Stil setzt an ihre Stelle *et al.* In YAML schreiben Sie `others` als letzten Namen der Liste.
+In BibTeX-Autorenlisten steht abschließendes `and others` (`author = {Tan, Wei and others}`) für weitere Mitautoren – jeder Zitierstil setzt dafür *et al.* In YAML notieren Sie `others` als letzten Eintrag der Autorenliste.
 
 ### Das Literaturverzeichnis
 
-`:::bibliography` setzt die Liste der zitierten Werke dort, wo es steht; ohne einen solchen Block folgt die Liste auf das letzte Kapitel, betitelt in der Dokumentsprache (*References*, *Referencias*, *参考文献*). `:::bibliography{title="Works cited"}` ändert den Titel, und `title=""` lässt ihn weg; `scope=chapter` führt die Werke auf, die das Kapitel zitiert (für einen Sammelband). Jeder Eintrag ist ein Verweisziel (`ref-<key>`), sodass ein Markdown-Link auf `#ref-garcia2020` zu ihm führt, und das PDF zeichnet ihn als `BibEntry` aus.
+Setzen Sie `:::bibliography` genau dorthin, wo das Literaturverzeichnis erscheinen soll; fehlt die Direktive, hängt Postext das Verzeichnis automatisch an das letzte Kapitel an – mit lokalisiertem Titel (*References*, *Referencias*, *参考文献*). Mit `:::bibliography{title="Works cited"}` passen Sie die Überschrift an (`title=""` unterdrückt sie ganz), und `scope=chapter` listet nur die in diesem Kapitel zitierten Werke auf – praktisch für Sammelbände und Anthologien. Jeder Eintrag erhält ein Verweisziel (`ref-<key>`), sodass Markdown-Links wie `#ref-garcia2020` direkt dorthin springen; im PDF wird jeder Eintrag als `BibEntry` ausgezeichnet.
 
-`scope=new` führt die bisher im Dokument zitierten Werke auf, die noch in keiner früheren Liste stehen, in der Reihenfolge des Stils und mit seinen Nummern: Ein `:::bibliography{scope=new}` nach dem Haupttext und ein weiteres nach den Methoden ergeben die zwei Listen eines Nature-Artikels, die zweite von der ersten an weiternummeriert. Ein nummerierter Stil zählt seine Zitate durch das ganze Buch; mit `citations.numbering: 'chapter'` nummeriert jedes Kapitel (jedes Dokument und jede Überschrift der Ebene 1 nach einem Zitat) seine eigenen ab 1, und seine Kapitelliste übernimmt diese Nummern – so wie bei den Berichten eines Bulletins oder den Beiträgen eines Tagungsbands.
+Für geteilte Literaturverzeichnisse – etwa bei einem *Nature*-Artikel mit einer Liste nach dem Hauptteil und einer zweiten nach dem Methodenteil – nutzen Sie `:::bibliography{scope=new}`. Jeder `scope=new`-Block gibt nur jene Zitate aus, die seit der vorigen Liste hinzugekommen sind, in der Sortierung des Stils und mit fortlaufender Nummerierung. Standardmäßig zählen nummerierte Stile durch das ganze Buch hindurch; mit `citations.numbering: 'chapter'` beginnt jedes Kapitel (jedes eigene Dokument sowie jede Überschrift der Ebene 1 nach einer Zitation) wieder bei 1, und das Kapitelverzeichnis übernimmt diese Zählung – ideal für Berichte oder Tagungsbände.
 
 ### Zitierstile
 
-Der Stil entscheidet, was ein Zitat und ein Eintrag aussagen. Die mitgelieferten Stile sind unten aufgeführt; jeder andere CSL-Stil (im Stil-Repository von Zotero gibt es mehr als zehntausend) lässt sich aus seiner `.csl`-Datei unter **Einstellungen → Zitationen** laden.
+Der gewählte Stil bestimmt die Form sowohl der Kurzbelege im Text als auch der Einträge im Verzeichnis. Die folgenden Stile bringt Postext bereits mit; unter **Einstellungen → Zitationen** können Sie darüber hinaus jede beliebige `.csl`-Datei aus den über zehntausend Stilen des Zotero-Repositorys laden.
 
 <table>
   <thead>
@@ -174,22 +175,22 @@ Der Stil entscheidet, was ein Zitat und ein Eintrag aussagen. Die mitgelieferten
   </tbody>
 </table>
 
-Bei einem **Anmerkungsstil** wird jedes Zitat zu einer Fußnote, platziert und nummeriert nach den Fußnoteneinstellungen; spätere Zitate desselben Werks erscheinen in Kurzform. In chinesischem Text setzt `citations.notes: 'warichu'` sie als zweizeilige Anmerkungen in die Zeile (夹注); eine Anmerkung, auf die ein chinesisches Satzzeichen folgt (`，`, `。`), verliert ihren eigenen Schlusspunkt.
+Bei einem **Anmerkungsstil** wird jede Zitation zu einer Fußnote – platziert und nummeriert nach Ihren Fußnotenregeln; wiederholte Zitationen desselben Werks erscheinen automatisch in Kurzform. In chinesischen Texten setzt `citations.notes: 'warichu'` solche Anmerkungen als zweireihige Zwischennoten direkt in die Zeile (夹注); folgt direkt ein chinesisches Satzzeichen (`，`, `。`), entfällt der eigene Schlusspunkt der Anmerkung.
 
-**Chinesisch.** Die Stile nach GB/T 7714-2015 geben die Dokumenttyp-Codes aus (`[M]`, `[J]`, `[D]`, `[EB/OL]`), lassen chinesische Namen ungeteilt und schreiben `等` nach drei Autoren eines chinesischen Werks und `et al.` nach denen eines westlichen, je nach der `language` jedes Werks. In senkrechtem Text steht eine hochgestellte Nummer rechts neben ihrem Zeichen; `citations.marker: 'corner'` schreibt `〔1〕`, das aufrecht bleibt.
+**Chinesische Konventionen.** Die Stile nach GB/T 7714-2015 ergänzen automatisch die Dokumenttyp-Kürzel (`[M]`, `[J]`, `[D]`, `[EB/OL]`), lassen chinesische Personennamen ungekürzt und wählen anhand des Felds `language` je Eintrag `等` (nach drei Autoren) bei chinesischen Werken beziehungsweise `et al.` bei westlichen. Im vertikalen Satz steht die hochgestellte Ziffer rechts neben dem Grundzeichen; mit `citations.marker: 'corner'` erhalten Sie aufrecht stehende Eckklammern (`〔1〕`).
 
-**Engine.** Zitate werden vom Paket `postext-citeproc` formatiert (citeproc-js und die CSL-Stile). Die Sandbox lädt es für Dokumente, die zitieren; in Ihrem eigenen Code registrieren Sie es vor dem Setzen:
+**Programmatische Nutzung.** Für die Zitierformatierung sorgt das Paket `postext-citeproc` (mit citeproc-js und den integrierten CSL-Stilen). Die Sandbox lädt es automatisch, sobald ein Dokument Zitationen enthält; in Ihrem eigenen Code registrieren Sie es einmal vor dem Setzen:
 
 ```ts
 import 'postext-citeproc/register';
 ```
 
-Das Bedienfeld Prüfungen führt einen Schlüssel auf, den keine Literaturangabe definiert (`unknownCitationKey`), sowie einen Literaturblock, der sich nicht lesen lässt (`referencesUnreadable`). Ein Text, der Werke zitiert, ohne dass eine Zitier-Engine registriert ist, erhält die Warnung `citationsUnavailable`, und seine Zitate werden so gesetzt, wie sie geschrieben sind.
+Im Bedienfeld **Prüfungen** weist `unknownCitationKey` auf nicht definierte Schlüssel hin und `referencesUnreadable` auf unlesbare Literaturblöcke. Enthält ein Dokument Zitationen, ohne dass eine Zitier-Engine registriert ist, meldet Postext `citationsUnavailable` und gibt die Zitationen wörtlich aus.
 
 
 ## Links im Druck
 
-Ein Markdown-Link, `[Text](https://…)`, ist im Sandbox, im PDF, in HTML, EPUB, SCORM und Folio anklickbar. Auf Papier sieht man nur den Linktext. Die Einstellung `links.print` bestimmt, was die gedruckte Seite dahinter ergänzt, ohne den Text zu ändern:
+Gewöhnliche Markdown-Links (`[Text](https://…)`) sind in der Sandbox, im PDF sowie in HTML, EPUB, SCORM und Folio anklickbar – auf gedrucktem Papier wäre das Linkziel ohne Zusatz jedoch unsichtbar. Mit `links.print` blendet Postext die Adressen für den Druck automatisch ein, ohne Ihr Markdown anzutasten:
 
 ```md
 Den vollständigen Fahrplan gibt es auf der [Seite der Hafenbehörde](https://www.example.org/faehren/).
@@ -199,15 +200,15 @@ Den vollständigen Fahrplan gibt es auf der [Seite der Hafenbehörde](https://ww
 links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 ```
 
-- **`print: 'none'`** (Standard) druckt nur den Linktext.
-- **`print: 'inline'`** druckt *Seite der Hafenbehörde (https://www.example.org/faehren/)*.
-- **`print: 'notes'`** setzt ein Anmerkungszeichen hinter den Linktext. Die Anmerkung wird mit den Fußnoten gezählt und platziert und druckt die Adresse (`show: 'url'`), einen QR-Code, der sie öffnet (`'qr'`), oder beides (`'both'`). Mit `urlDisplay: 'short'` lautet die Adresse `example.org/faehren`.
+- **`print: 'none'`** *(Standard)* druckt ausschließlich den Linktext.
+- **`print: 'inline'`** ergänzt die Adresse in Klammern direkt dahinter: *Seite der Hafenbehörde (https://www.example.org/faehren/)*.
+- **`print: 'notes'`** setzt ein Anmerkungszeichen hinter den Linktext und gibt das Ziel gemeinsam mit den Fußnoten aus – als ausgeschriebene Adresse (`show: 'url'`), als scannbaren QR-Code (`'qr'`) oder als Kombination aus beidem (`'both'`). Mit `urlDisplay: 'short'` kürzt Postext Protokoll und `www.` auf `example.org/faehren`.
 
-Es zählen nur Links mit `http:` und `https:`. Ein `mailto:`- oder `tel:`-Link, ein Link auf einen Anker im Buch, ein Link in einer Überschrift und ein Eintrag des Literaturverzeichnisses werden gedruckt, wie sie geschrieben sind. Autolinks (`<https://…>`) und nackte Adressen sind in Postext gewöhnlicher Text und stehen damit schon auf der Seite. Ein Link in einer Fußnote erhält seine Adresse in Klammern. Die übrigen Einstellungen (wiederholte Adressen, Größe und Lage des Codes) stehen unter [Links im Druck](/de/docs/configuration-notes-references#links-im-druck) in der Konfigurationsreferenz.
+Erweitert werden ausschließlich `http:`- und `https:`-Links. Verweise mit `mailto:` oder `tel:`, interne Buchanker, Links in Überschriften sowie Einträge im Literaturverzeichnis erscheinen unverändert. Autolinks (`<https://…>`) und nackte Webadressen behandelt Postext ohnehin als regulären Text, sodass sie bereits auf der Seite stehen. Links innerhalb einer Fußnote zeigen ihre Adresse automatisch in Klammern. Weitere Optionen – etwa zum Zusammenfassen wiederholter Adressen oder zu Größe und Lage der QR-Codes – finden Sie unter [Links im Druck](/de/docs/configuration-notes-references#links-im-druck) in der Konfigurationsreferenz.
 
 ## Register
 
-Ein Register führt die Begriffe eines Buchs mit den Seiten auf, auf denen sie vorkommen. Markieren Sie jeden Begriff dort, wo der Text ihn behandelt, und setzen Sie das Register mit `:::index` an die Stelle, an die es gehört, meist in ein eigenes Kapitel am Ende. Die Engine ermittelt die Seite jeder Marke nach dem Setzen, sodass die Zahlen dem Text folgen: Fügen Sie einen Absatz hinzu, verschieben Sie ein Kapitel oder ändern Sie das Endformat, und das Register zeigt die neuen Seiten.
+Ein Sach- oder Personenregister bündelt die zentralen Begriffe eines Buchs samt allen Fundstellen. Sie markieren die Begriffe direkt dort im Fließtext, wo sie behandelt werden, und setzen `:::index` an die gewünschte Stelle – meist in ein eigenes Schlusskapitel. Da Postext die Seitenzahlen erst nach dem Umbruch auflöst, bleiben alle Angaben auch nach Textänderungen, Kapitelumstellungen oder Formatwechseln automatisch aktuell.
 
 <YouTubeVideo film="backIndex" />
 
@@ -222,9 +223,9 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
 
 ### Registermarken
 
-- **`:index[text]`** gibt `text` aus und ordnet ihn unter seinen eigenen Wörtern ein. Inline-Auszeichnungen darin bleiben im Text erhalten, im Eintrag entfallen sie. Attribute nach der Klammer ordnen ihn anderswo ein: `:index[iron deficiency]{term="Anaemia!iron-deficiency"}`.
-- **`:index{term="…"}`** gibt nichts aus. Die Marke übernimmt die Seite des Worts, das auf ihrer Zeile direkt vor ihr steht, oder, wenn sie eine Zeile eröffnet, die des Worts danach. Eine Zeile, die nur Marken enthält, wird entfernt, sodass eine Marke auf einer eigenen Zeile nie einen Absatz teilt oder Abstand hinzufügt.
-- **Wo.** Absätze, Überschriften, Listeneinträge, Zitatblöcke, Kästen und Fußnotendefinitionen. In Legenden, Tabellenzellen und Gestaltungselementen erscheint eine Marke so, wie sie geschrieben ist. In Inline-Code und nach einem Backslash (`\:index`) ist sie Text.
+- **Sichtbare Marke (`:index[text]`).** Gibt `text` im Satz aus und ordnet ihn unter genau diesen Wörtern ein (Inline-Formatierungen bleiben im Fließtext erhalten, entfallen aber im Registereintrag). Mit Attributen hinter der Klammer ordnen Sie die Stelle unter einem anderen Schlagwort ein: `:index[iron deficiency]{term="Anaemia!iron-deficiency"}`.
+- **Unsichtbare Marke (`:index{term="…"}`).** Erzeugt im Fließtext keine Ausgabe und übernimmt die Seitenzahl des direkt vorangehenden Worts in derselben Zeile – oder, am Zeilenanfang, des darauffolgenden Worts. Zeilen, die ausschließlich stille Marken enthalten, entfernt Postext vor dem Satz, damit sie weder Absätze zerschneiden noch unerwünschten Abstand erzeugen.
+- **Geltungsbereich.** Marken funktionieren in Absätzen, Überschriften, Listeneinträgen, Zitatblöcken, Kästen und Fußnotendefinitionen. In Legenden, Tabellenzellen und Gestaltungselementen erscheinen sie wörtlich; in Inline-Code oder mit Backslash maskiert (`\:index`) bleiben sie normaler Text.
 
 <table>
   <thead>
@@ -236,48 +237,48 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
   <tbody>
     <tr>
       <td><code>term</code></td>
-      <td>Der Eintrag, seine Ebenen durch <code>!</code> getrennt: <code>term="Heart!valves!mitral"</code> ordnet die Seite unter <em>mitral</em> ein, einem Untereintrag von <em>valves</em> unter <em>Heart</em>. Eine Ebene kann Inline-Auszeichnungen enthalten (<code>term="&#42;Escherichia coli&#42;"</code>); sortiert wird sie ohne sie. Ohne <code>term</code> verwendet <code>:index[text]</code> seinen Text.</td>
+      <td>Der Registereintrag mit Ebenen, getrennt durch <code>!</code>: <code>term="Heart!valves!mitral"</code> ordnet die Seite unter <em>mitral</em> als Untereintrag von <em>valves</em> unter <em>Heart</em> ein. Einzelne Ebenen dürfen Inline-Auszeichnungen tragen (<code>term="&#42;Escherichia coli&#42;"</code>), die gestylt ausgegeben, aber ohne Formatierung sortiert werden. Fehlt <code>term</code> bei <code>:index[text]</code>, gilt der Text in den eckigen Klammern.</td>
     </tr>
     <tr>
       <td><code>sub</code></td>
-      <td>Eine nach <code>term</code> hinzugefügte Ebene: <code>term="Heart" sub="valves"</code> entspricht <code>term="Heart!valves"</code>.</td>
+      <td>Kurzform für eine angehängte Unterebene: <code>term="Heart" sub="valves"</code> entspricht <code>term="Heart!valves"</code>.</td>
     </tr>
     <tr>
       <td><code>sort</code></td>
-      <td>Der Sortierschlüssel der letzten Ebene, wenn sie nach anderen Buchstaben sortiert werden soll: <code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code>, <code>term="20th century" sort="twentieth century"</code>. Ein chinesisches Register sortiert und gruppiert nach der Lesung, die die Sortierfunktion (Kollation) einem Zeichen zuweist. Für ein Zeichen mit mehreren Lesungen, das hier anders gelesen werden soll, schreiben Sie den Schlüssel in Zeichen, die nur die gewünschte Lesung haben: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> ordnet 重阳 unter C ein, zwischen 程 und 崔, nicht unter Z. Ein Pinyin-Schlüssel (<code>sort="chong yang"</code>) erreicht ebenfalls C, sortiert aber hinter alle chinesischen Einträge von C, weil die Kollation lateinische Buchstaben hinter chinesische Zeichen setzt (siehe <a href="/de/docs/configuration-notes-references#register">Konfiguration › Register</a>, <code>groupBy</code>).</td>
+      <td>Abweichender Sortierschlüssel für die letzte Ebene: <code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code> oder <code>term="20th century" sort="twentieth century"</code>. Ein chinesisches Register sortiert und gruppiert nach der Lesung, die die Sortierfunktion (Kollation) einem Zeichen zuweist. Soll ein mehrdeutiges Zeichen hier anders eingeordnet werden, geben Sie Zeichen an, die ausschließlich die gewünschte Lesung besitzen: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> ordnet 重阳 unter C (zwischen 程 und 崔) statt unter Z ein. Ein Pinyin-Schlüssel (<code>sort="chong yang"</code>) landet ebenfalls in C, sortiert aber hinter allen chinesischen Einträgen der Gruppe, da die Kollation lateinische Buchstaben nach Han-Zeichen einreiht (siehe <a href="/de/docs/configuration-notes-references#register">Konfiguration › Register</a>, <code>groupBy</code>).</td>
     </tr>
     <tr>
       <td><code>yomi</code>, <code>reading</code></td>
-      <td>Die Lesung der letzten Ebene in Kana, nach der ein japanisches Register sie sortiert und gruppiert: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> wird unter な eingeordnet, in der な-Reihe. Fehlt sie, wird eine Marke, deren Text Furigana in Kana hat, nach diesen gelesen (<code>:index[&#123;東京|とう|きょう&#125;]</code> sortiert als とうきょう), dann nach <code>sort</code>, dann nach dem Text; ein Eintrag, der weiterhin mit einem Kanji beginnt, wird als <code>indexReadingMissing</code> gemeldet. In einem Register in einer anderen Sprache wirkt <code>yomi</code> wie <code>sort</code>. Schreiben Sie Furigana in einer Marke in der Kurzform: Ein <code>:ruby[…]</code> bräuchte maskierte Klammern. Seit postext 1.16.</td>
+      <td>Lesung der letzten Ebene in Kana für Sortierung und Gruppierung japanischer Register: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> ordnet unter な in der な-Reihe ein. Fehlt sie, liest Postext kompakte Furigana in der Marke (<code>:index[&#123;東京|とう|きょう&#125;]</code> sortiert als とうきょう), danach <code>sort</code> und schließlich den Text selbst; beginnt ein Eintrag danach immer noch mit Kanji, meldet das Bedienfeld Prüfungen <code>indexReadingMissing</code>. In anderssprachigen Registern wirkt <code>yomi</code> wie <code>sort</code>. Nutzen Sie in Marken stets die Kurzform für Furigana, da <code>:ruby[…]</code> maskierte Klammern erfordern würde. Seit postext 1.16.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
-      <td>Ein Attribut ohne Wert: die Hauptstelle, an der der Begriff behandelt wird. Ihre Seitenzahl wird fett gesetzt (<code>index.main</code>). Eine auf beide Arten markierte Seite ist fett.</td>
+      <td>Kennzeichnet die Hauptfundstelle eines Themas und setzt deren Seitenzahl fett (<code>index.main</code>). Ist dieselbe Seite sowohl normal als auch als <code>main</code> markiert, gewinnt die fette Auszeichnung.</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td><code>range="start"</code> und <code>range="end"</code> mit demselben Begriff begrenzen eine Passage, die über mehrere Seiten läuft: Der Eintrag zeigt <code>34–37</code>. Ein Anfang ohne Ende oder ein Ende ohne Anfang zeigt nur seine eigene Seite und löst <code>indexRangeUnclosed</code> aus.</td>
+      <td><code>range="start"</code> und <code>range="end"</code> mit identischem <code>term</code> klammern eine mehrseitige Passage zu einem Bereich wie <code>34–37</code>. Ein offener Anfang oder ein fehlendes Gegenstück zählt nur seine eigene Seite und meldet <code>indexRangeUnclosed</code>.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
-      <td>Ein Querverweis statt einer Seitenzahl: <code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> ergibt <em>Cardiac insufficiency. See Heart failure</em>. Ebenen des Ziels werden durch <code>!</code> getrennt und erscheinen mit einem Doppelpunkt (<em>See Heart: valves</em>). Ein Ziel, das kein Eintrag des Registers ist, löst <code>indexSeeUnknown</code> aus.</td>
+      <td>Ersetzt Seitenzahlen durch einen Querverweis: <code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> ergibt <em>Cardiac insufficiency. See Heart failure</em>. Zielebenen werden mit <code>!</code> getrennt und mit Doppelpunkt ausgegeben (<em>See Heart: valves</em>). Verweist <code>see</code> auf keinen vorhandenen Registereintrag, wird <code>indexSeeUnknown</code> gemeldet.</td>
     </tr>
     <tr>
       <td><code>seealso</code></td>
-      <td>Ein Querverweis nach den Seitenzahlen des Eintrags: <em>Heart, 12, 40. See also Circulation</em>. Die eigene Seite der Marke zählt wie die jeder anderen Marke, sodass eine Marke eine Passage ins Register aufnehmen und zugleich auf einen verwandten Eintrag verweisen kann; eine Marke mit <code>see</code> fügt keine Seite hinzu.</td>
+      <td>Hängt einen weiterführenden Verweis an die Seitenzahlen an: <em>Heart, 12, 40. See also Circulation</em>. Anders als <code>see</code> (das keine Seite aufnimmt) zählt eine Marke mit <code>seealso</code> ihre eigene Seite ganz regulär mit.</td>
     </tr>
     <tr>
       <td><code>index</code></td>
-      <td>Der Name eines eigenen Registers: <code>index="names"</code> ordnet die Marke in das Register ein, das <code>:::index&#123;index="names"&#125;</code> ausgibt, nicht in das Hauptregister.</td>
+      <td>Ordnet den Begriff einem separaten benannten Register zu: <code>index="names"</code> speist <code>:::index&#123;index="names"&#125;</code> statt des allgemeinen Sachregisters.</td>
     </tr>
   </tbody>
 </table>
 
-Eine Marke ohne Begriff (`:index{}` oder `:index{see="…"}` allein) nimmt nichts ins Register auf und löst `indexMarkInvalid` aus.
+Eine Marke ohne Begriff (`:index{}` oder ein alleinstehendes `:index{see="…"}`) nimmt nichts auf und löst `indexMarkInvalid` aus.
 
 ### Das Register setzen
 
-`:::index` setzt das Hauptregister dort, wo es steht, und `:::index{index="names"}` ein benanntes Register. Die Direktive wird zu gewöhnlichen Blöcken aufgelöst, einem je Eintrag, die wie Text durch Spalten und Seiten fließen: Unter einer Überschrift, deren [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) ein zweispaltiges `layout` festlegt, ergibt sie das übliche zweispaltige Register. Ein Klick auf einen Eintrag führt zur Zeile der Direktive.
+`:::index` setzt das Hauptregister an seiner Position, `:::index{index="names"}` ein benanntes Sonderregister. Die Direktive löst sich in gewöhnliche Textblöcke auf – einen je Eintrag –, die natürlich durch Spalten und Seiten fließen: Unter einer Überschrift, deren [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) ein zweispaltiges `layout` aktiviert, entsteht direkt das klassische zweispaltige Register. Ein Klick auf einen beliebigen Eintrag in der Sandbox springt zur `:::index`-Zeile.
 
 ```md
 # Index of names {style="index"}
@@ -289,10 +290,10 @@ Eine Marke ohne Begriff (`:index{}` oder `:index{see="…"}` allein) nimmt nicht
 :::index
 ```
 
-- **Reihenfolge.** Einträge werden in der alphabetischen Reihenfolge der Dokumentsprache sortiert (`locale` oder `index.locale`): Ein Buchstabe mit Akzent wird bei seinem Grundbuchstaben eingeordnet (*Árbol* unter A), und im Spanischen folgt *ñ* auf *n*, mit eigenem Buchstabenkopf. Einträge, die mit einem Symbol beginnen, kommen zuerst, dann die mit einer Ziffer, dann die Buchstaben. Untereinträge werden unter ihrem Eintrag ebenso sortiert, um eine Stufe je Ebene eingerückt. Ein japanisches Register sortiert nach der Lesung in der Reihenfolge von JIS X 4061 und gruppiert nach Gojūon-Reihen (あ行, か行 …), seine lateinischen Einträge vor den Kana (siehe [Japanischer Satz › Register in Gojūon-Ordnung](/de/docs/japanese-layout#register-in-gojūon-ordnung)).
-- **Gruppen.** Jeder neue Anfangsbuchstabe eröffnet eine Gruppe: mit einem Buchstabenkopf (`index.groups`) und einer Leerzeile darüber (keine über der ersten Gruppe). Der Kopf wird in einem Block mit dem ersten Eintrag der Gruppe gesetzt, sodass er nie allein am Ende einer Spalte steht; ein Eintrag ohne eigene Seite (einer, der nur seine Untereinträge anführt) wird aus demselben Grund mit seinem ersten Untereintrag gesetzt.
-- **Seitenzahlen.** Die Seitenbezeichnungen, die auf den Seiten stehen, römische in der Titelei eingeschlossen. Die Seiten eines Eintrags werden sortiert und jede einmal aufgeführt; aufeinanderfolgende Seiten verbinden sich zu einem Bereich (`12–14`, `index.mergeRanges`), eine Seite innerhalb eines Bereichs desselben Eintrags geht in ihm auf (eine Hauptseite darin macht den Bereich fett), und `index.rangeFormat: 'chicago'` kürzt die zweite Zahl (`234–37`). Fette Seiten (Hauptstellen) bleiben getrennt. Im PDF verlinkt jede Zahl auf ihre Seite.
-- **Querverweise** schließen den Eintrag ab: *Begriff. See Ziel*, wenn der Eintrag keine Seiten hat, *Begriff, 12. See also Ziel*, wenn er welche hat. Die Bezeichnungen folgen der Dokumentsprache (*See*, *Véase* …) und lassen sich in `index.see` festlegen.
-- **Bücher.** In einem Buch, das Kapitel für Kapitel gesetzt wird (die Sandbox, `buildBundle`), erhält das Kapitel mit dem Register die Marken jedes Kapitels mit ihren Seiten und wird nur dann neu gesetzt, wenn sich eine davon verschiebt. Ein Dokument, das sowohl seine Marken als auch sein Register enthält, wird so lange neu gesetzt, bis sich die Zahlen eingependelt haben, wie bei `:::toc`.
+- **Sortierung und Reihenfolge.** Einträge folgen der alphabetischen Ordnung der Dokumentsprache (`locale` oder `index.locale`): Akzentbuchstaben sortieren bei ihrem Grundbuchstaben (*Árbol* unter A), im Spanischen erhält *ñ* eine eigene Gruppe hinter *n*. Symbole stehen vor Ziffern und diese vor Buchstaben; Untereinträge folgen denselben Regeln und rücken pro Ebene eine Stufe ein. Japanische Register sortieren nach Lesung gemäß JIS X 4061 und gruppieren nach Gojūon-Reihen (`あ行`, `か行` …), mit lateinischen Einträgen vor den Kana (siehe [Japanischer Satz › Register in Gojūon-Ordnung](/de/docs/japanese-layout#register-in-gojūon-ordnung)).
+- **Buchstabengruppen.** Jeder neue Anfangsbuchstabe eröffnet eine Gruppe mit eigener Gruppenüberschrift (`index.groups`) und einer Leerzeile Abstand davor (ausgenommen vor der ersten Gruppe). Postext hält jede Gruppenüberschrift fest mit ihrem ersten Eintrag – und jeden übergeordneten Eintrag ohne eigene Seitenzahl fest mit seinem ersten Untereintrag –, sodass kein Kopf allein am Spaltenende stehen bleibt.
+- **Seitenzahlen und Bereiche.** Das Register übernimmt die tatsächlichen Seitenbezeichnungen des Buchs, einschließlich römischer Ziffern in der Titelei. Doppelte Seiten werden zusammengefasst, aufeinanderfolgende zu Bereichen verbunden (`12–14`, über `index.mergeRanges`), und einzelne Seiten innerhalb eines bestehenden Bereichs gehen in diesem auf (eine Hauptstelle darin hebt den gesamten Bereich fett hervor). `index.rangeFormat: 'chicago'` verkürzt die zweite Zahl nach Chicago-Regeln (`234–37`); alleinstehende Hauptstellen bleiben separat. Im PDF ist jede Seitenzahl ein klickbarer Link.
+- **Querverweise.** Verweise schließen den Eintrag ab: *Begriff. See Ziel* ohne eigene Seiten oder *Begriff, 12. See also Ziel* im Anschluss an die Seitenzahlen. Die Leitwörter passen sich der Dokumentsprache an (*See*, *Véase* …) und lassen sich über `index.see` anpassen.
+- **Bücher mit mehreren Kapiteln.** Beim kapitelweisen Satz (in der Sandbox oder mit `buildBundle`) erhält das Registerkapitel die Marken und Seitenzahlen aller Kapitel und wird nur dann neu gesetzt, wenn sich eine verwiesene Seite verschiebt. Enthält ein einzelnes Dokument sowohl Marken als auch `:::index`, startet Postext wie bei `:::toc` automatisch weitere Satzdurchläufe, bis sämtliche Seitenzahlen feststehen.
 
-Typografie, Einzüge und Trennzeichen finden Sie unter [Register](/de/docs/configuration-notes-references#register) in der Konfigurationsreferenz.
+Optionen zu Typografie, Einzügen und Trennzeichen finden Sie unter [Register](/de/docs/configuration-notes-references#register) in der Konfigurationsreferenz.

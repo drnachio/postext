@@ -49,20 +49,19 @@ export async function FeaturesSection() {
                 href={featureDocPath(key, locale)}
                 className="group flex h-full flex-col overflow-hidden rounded-lg border border-rule bg-background transition-[border-color,box-shadow] duration-300 hover:border-gilt/50 hover:shadow-[0_18px_40px_-28px_rgba(14,16,20,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gilt dark:bg-surface"
               >
-                {/* A figure plate: the glyph numbered like a figure in the guide. */}
-                <div className="relative flex h-32 items-center justify-center border-b border-rule bg-tint/60 dark:bg-surface-2/60">
-                  <span className="absolute top-3 start-4 font-sans text-[0.7rem] font-bold tracking-[0.18em] text-gilt tabular-nums">
+                <div className="relative flex h-34 items-center justify-center border-b border-rule bg-tint/70 dark:bg-surface-2/60">
+                  <span className="absolute top-3 start-4 font-mono text-[0.7rem] font-bold tracking-[0.14em] text-gilt tabular-nums">
                     2.{i + 1}
                   </span>
                   <span className="text-gilt transition-transform duration-300 group-hover:scale-105 dark:text-gold [&_svg]:h-[4.5rem] [&_svg]:w-[7.75rem]">
                     <Glyph />
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col p-5 pt-4">
+                <div className="flex flex-1 flex-col p-5 pt-4.5">
                   <h3 className="font-head text-lg font-bold tracking-[-0.01em] text-foreground md:text-xl">
                     {t(`${key}Title`)}
                   </h3>
-                  <p className="mt-2 font-body text-[0.92rem] leading-[1.65] text-foreground/75">
+                  <p className="mt-2.5 font-body text-[0.93rem] leading-[1.68] text-foreground/85">
                     {abbreviate(t(`${key}Description`), locale, ["svg", "epub"], seen)}
                   </p>
                   <span className="mt-auto pt-4 font-sans text-xs font-bold tracking-[0.12em] text-gilt uppercase dark:text-gold">

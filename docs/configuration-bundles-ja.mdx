@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'プログラムからの利用：.postextバンドル',
   sidebarTitle: '.postextバンドル',
-  description: 'コードから.postextファイルを開き、組み、描画し、作成する方法。多言語のバンドル、古いバージョンが書き出したファイル、低レベルのAPI',
+  description: 'プログラムから.postextバンドルを開き、組版・描画・生成する方法を解説します。多言語版やデザインファイル、旧バージョンで書き出したファイルの互換移行、低レベルAPIまで網羅します',
   lang: 'ja',
   lastUpdated: '2026-12-07',
   readingTime: '29分',
   order: 24,
   parent: 'configuration',
-  plainSummary: "このページは、プログラムを書く人向けです。.postextファイルには、1冊の本の文章、設定、フォント、画像がまるごと入っています。このページでは、そのファイルを開き、ページを組み、描く方法を示します。自分の文章から新しいファイルを作る方法と、2つの言語の本を1つのファイルにまとめる方法も示します。古いバージョンのPostextで作ったファイルがどう読まれるかも説明します。",
+  plainSummary: "このガイドは、プログラムから .postext ファイルを扱いたい開発者のためのものです。.postext バンドルは、1冊の本の本文（章）、組版設定、フォント、図版やメディアを1つのポータブルな ZIP アーカイブにまとめた形式です。ここでは、バンドルを開いて組版・描画する手順から、コードで新しいバンドルを生成する方法、1つのファイルに複数言語の版を同居させる方法までを解説します。さらに、デザイン設定だけを持ち運ぶファイル、分冊バンドルの結合、旧バージョンの Postext が書き出したファイルの版面をそのまま再現する仕組みも紹介します。",
 };
 
 # プログラムからの利用：.postextバンドル
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## バンドル（`.postext`ファイル）
 
-**`.postext`ファイル**は、1冊の本をまるごと収めた1つのファイルです。zipアーカイブで、`preset.json`マニフェスト、章ごとに1つのMarkdownファイル、リソースのデータ本体（ビットマップ、SVG、PDFの印刷用マスター）、設定が指定するフォントファイルを収めます。[Sandbox](/ja/docs/sandbox-books-saving#書き出しと読み込み)がこれを書き出し・読み込みし、[エージェントスキル](/ja/docs/skill)がこれを出力します。`postext`パッケージでも作成し、開くことができるので、本はこれらのツールと自分のプログラムの間を何も失わずに行き来できます。
+**`.postext` ファイル** は、1冊の本をまるごと持ち運べる1つの ZIP アーカイブです。中には `preset.json` マニフェスト、章ごとの Markdown ファイル、本文から参照されるあらゆるリソース（ビットマップ画像・SVG・PDF の印刷用マスター）、そして設定で指定されたフォントファイル一式が収められています。[Sandbox](/ja/docs/sandbox-books-saving#書き出しと読み込み) や[エージェントスキル](/ja/docs/skill)もこの同じ形式で入出力するため、`postext` パッケージを使えば、ビジュアルな編集環境・AI ワークフロー・ご自身のプログラムの間で、本の体裁や情報を一切損なうことなく受け渡せます。
+
+<Illustration name="PostextBundleStructure" data='{"title":".postextバンドルの内部構造","desc":".postextファイルは標準のZIPアーカイブで、preset.json、言語別の章、フォント、リソースを収め、あらゆる版を再生成できます。","caption":"本に必要なものをすべて、開かれた1つの.postextファイルにまとめてバージョン管理できます。","archiveTitle":"my-book.postext（標準ZIP）","presetDesc":"デザイン、テンプレート、メタデータ","chaptersDesc":"言語ごとのMarkdown章ファイル","fontsDesc":"埋め込み用のフォントファイル","resourcesDesc":"図版、地図、ベクター画像","editionsTitle":"1つのファイルから各版を生成","editions":["印刷用PDF（CMYK）","Web・インタラクティブ版","EPUB 3・多言語版"],"note":"リンク切れもフォント欠落もなし"}' />
 
 ```
 my-book.postext
@@ -28,15 +30,15 @@ my-book.postext
 └── fonts/ebgaramond-400-normal.woff2
 ```
 
-印刷用の表紙のある本は、表紙のMarkdownを`cover.md`として持ち、独自の表紙の文字を持つ言語はそれを`cover/<language>.md`として持ちます。`openBundle`はそれを`coverMarkdown`として返し、`createBundle`も同じ形で受け取ります。表紙のデザインと印刷版は設定（`cover`、`production`）にあります。[印刷用の表紙](/ja/docs/print-covers)を参照してください。
+印刷用の表紙を持つ本では、表紙の Markdown が `cover.md` として格納されます（言語ごとに異なる表紙文面を持つ場合は `cover/<language>.md`）。`openBundle` はこのテキストを `coverMarkdown` として返し、`createBundle` も同じフィールド名で受け取ります。表紙のレイアウトや印刷入稿用の設定は、設定オブジェクトの `cover` および `production` に含まれます。詳しくは[印刷用の表紙](/ja/docs/print-covers)をご覧ください。
 
-マニフェストの各フィールドは、Sandboxの付録[プリセットバンドルの形式](/ja/docs/sandbox-embedding#プリセットバンドルの形式)で説明しています。ファイルには`layouts.json`を含めることもできます。これはSandboxのページ数の記録で、本がSandboxで最初からページ分けされた状態で開きます。多言語の本では版ごとに1つずつ含めることもできます（`layouts.zh-Hant.json`。こちらが先に読まれます）。`openBundle`はこれらを無視します。
+`preset.json` の各フィールド仕様は、Sandbox の付録[プリセットバンドルの形式](/ja/docs/sandbox-embedding#プリセットバンドルの形式)で解説しています。Sandbox から書き出したアーカイブには、開いた瞬間にページ割りが済んだ状態で表示するためのページ数キャッシュ `layouts.json`（多言語版では `layouts.zh-Hant.json` のような言語別ファイルが優先されます）が含まれることがありますが、`openBundle` はこれらを安全に無視します。
 
-APIは`postext`本体と、低レベルのヘルパーを加えた`postext/bundle`サブパスから公開されています。描画もする場合は`postext`からインポートしてください。そうすればバンドルのアダプターとレンダラーが1つのモジュールインスタンスを共有します。これは、エントリーポイントごとに別のビルドになるesm.shのようなCDNで重要です。
+バンドル関連の API は `postext` 本体と、低レベルな補助関数を含む `postext/bundle` サブパスの両方から公開されています。組版だけでなく描画まで行う場合は、`postext` から直接インポートしてください。そうすることでバンドルアダプターとレンダラーが単一のモジュールインスタンスを共有できます（サブパスごとに別ビルドとなる esm.sh などの CDN 環境では特に重要です）。
 
 ### バンドルを開く
 
-`openBundle`はファイルのバイト列（`Uint8Array`、`ArrayBuffer`、または`<input type="file">`から得た`Blob` / `File`）を受け取り、エンジンとそのバックエンドが必要とするものをすべて返します。
+`openBundle` はファイルのバイト列（`Uint8Array`、`ArrayBuffer`、または `<input type="file">` から取得した `Blob` / `File`）を受け取り、組版エンジンと各描画バックエンドが必要とする情報一式を返します。
 
 ```ts
 import { openBundle } from 'postext';
@@ -54,81 +56,109 @@ bundle.files;      // Map<path, Uint8Array>: every file of the bundle
     <tr><th>フィールド</th><th>内容</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>manifest</code></td><td>検証済みの<code>preset.json</code>。</td></tr>
-    <tr><td><code>id</code>, <code>name</code>, <code>description</code></td><td>マニフェストから取得した値。<code>name</code>と<code>description</code>は読み込んだ版のもので、提供する言語の<code>localized[…].name</code>と<code>description</code>があればそれを、なければマニフェストの値を使います。</td></tr>
-    <tr><td><code>locale</code>, <code>locales</code></td><td>内容を読んだロケールと、多言語のバンドルに含まれるすべてのロケール。<code>options.locale</code>でどれを読むかを選びます。まず完全に一致するタグ、次に基本言語、最後にバンドル自身のロケールの順に探します。</td></tr>
-    <tr><td><code>chapters</code></td><td>章ごとの<code>&#123; title, file, markdown &#125;</code>。マニフェストにタイトルがない章は、最初の<code>#</code>見出しのテキストをタイトルにします。</td></tr>
-    <tr><td><code>config</code></td><td>既定のカラーパレットとバンドルの言語でのリソースタイプの上に、マニフェストの<code>config</code>、さらにロケールの上書きを重ねたもの。バンドルの言語は上の<code>locale</code>なので、1言語のバンドルは<code>options.locale</code>が何を求めても、その言語のラベルになります。言語を指定していないマニフェストでは、その<code>config</code>が設定する言語（<code>locale</code>、次にハイフネーションのロケール）を使い、それもなければ<code>options.locale</code>を使います。<code>customFonts</code>にはバンドルのフォントファミリーが並びます。Sandboxがバンドルを開くときと同じ設定です。</td></tr>
-    <tr><td><code>resources</code></td><td>選んだロケールのキャプションを付けたリソース。マニフェストにないサイズはファイルから読み取ります。</td></tr>
-    <tr><td><code>fonts</code></td><td>フェイスごとに1項目：<code>&#123; family, weight, style, format, file, bytes &#125;</code>。</td></tr>
-    <tr><td><code>files</code></td><td>アーカイブ内のすべてのファイル。キーはそのパスです。</td></tr>
-    <tr><td><code>thumbnail</code>, <code>canvasScope</code></td><td>表紙画像のパスと、バンドルが求める表示方法。マニフェストの<code>view</code>の上に、読み込んだ言語の<code>localized[…].view</code>を重ねたものです。</td></tr>
-    <tr><td><code>start</code></td><td>バンドルがもっと長い本の一部だけを収めているときの、本の始まりの位置。マニフェストの<code>start</code>、または読み込んだ言語の<code>localized[…].start</code>です。最初から始まる本にはありません。</td></tr>
-    <tr><td><code>warnings</code></td><td>致命的でない問題。対応していないフォントファイル、バンドルに入っていないフォントファイル、印刷用マスターの欠落など。</td></tr>
+    <tr><td><code>manifest</code></td><td>検証済みの <code>preset.json</code> オブジェクト。</td></tr>
+    <tr><td><code>id</code>, <code>name</code>, <code>description</code></td><td>マニフェストから取得されるメタデータ。多言語バンドルでは、読み込んだ版に応じた <code>name</code> と <code>description</code> が返ります（<code>localized[…].name</code> や <code>description</code> があればそれを優先し、なければルートのマニフェストの値を使います）。</td></tr>
+    <tr><td><code>locale</code>, <code>locales</code></td><td>実際に読み込まれた版のロケールと、多言語バンドルに含まれる全ロケールの一覧。<code>options.locale</code> で開く版を指定すると、完全一致するタグ → 基本言語 → バンドル自身の主ロケールの順に照合します。</td></tr>
+    <tr><td><code>chapters</code></td><td>読書順に並んだ <code>&#123; title, file, markdown &#125;</code> の配列。マニフェストで <code>title</code> が省略されている章は、本文の最初の <code>#</code> 見出しテキストをタイトルとして使います。</td></tr>
+    <tr><td><code>config</code></td><td>Sandbox で開くのと同等の組版可能な設定オブジェクト。対象言語の既定カラーパレットとローカライズ済みリソース種別をベースに、マニフェストの <code>config</code> とロケールの上書きを順に重ねて生成されます。1言語のみのバンドルではバンドル自身の <code>locale</code> からラベルを解決するため、<code>options.locale</code> に別の言語を指定してもリソースラベルが上書きされることはありません。マニフェストに言語が明記されていない場合は、<code>config.locale</code>、ハイフネーションのロケール、最後に <code>options.locale</code> の順で言語を推定します。<code>customFonts</code> にはバンドル内のフォントファミリーが自動的に並びます。</td></tr>
+    <tr><td><code>resources</code></td><td>選択されたロケールに合わせてキャプションや文言を解決したリソース一覧。マニフェストに固有サイズが記録されていない画像は、ファイル本体から直接読み取ります。</td></tr>
+    <tr><td><code>fonts</code></td><td>バンドルに同梱された書体（フェイス）ごとの情報：<code>&#123; family, weight, style, format, file, bytes &#125;</code>。</td></tr>
+    <tr><td><code>files</code></td><td>アーカイブ内の全ファイルをパスをキーとして格納した <code>Map</code>。</td></tr>
+    <tr><td><code>thumbnail</code>, <code>canvasScope</code></td><td>表紙サムネイルのパスと、バンドルが推奨する表示スコープ（マニフェストの <code>view</code> に、読み込んだ言語の <code>localized[…].view</code> を重ねたもの）。</td></tr>
+    <tr><td><code>start</code></td><td>もっと長い出版物の途中から始まる本（抜粋や第4章など）を表す初期引き継ぎ状態。マニフェストの <code>start</code> または読み込んだ言語の <code>localized[…].start</code> から取得され、1ページ目から始まる本では省略されます。</td></tr>
+    <tr><td><code>warnings</code></td><td>非致命的な警告の一覧（未対応のフォント形式、バンドル内に見つからないフォントファイル、印刷用 PDF マスターの欠落など）。</td></tr>
   </tbody>
 </table>
 
-**データ本体の`fileId`は、バンドル内でのそのパスです**。`resource.svg.fileId`、`resource.bitmap.fileId`、`customFonts`の各バリアントの`fileId`は、そのまま`bundle.files`で引けます。`openBundle`は、バイト列がzipでない場合、有効な`preset.json`が（ルートにも、トップレベルの1つのフォルダーの下にも）ない場合、マニフェストが指定する章や画像のファイルが欠けている場合に例外を投げます。マニフェストが指定していてもバンドルに入っていないフォントファイル（ライセンスのある書体を外して作ったバンドルなど）は、読み込みを止めません。その書体は警告つきで省かれ、書体が1つも残らないファミリーは`customFonts`から外れ、本は欠けているフォントと同じく代替フォントで組まれます。マニフェストの`fonts`項目には`fallback`ファミリーも書けます。バンドルに入っていない書体の代わりに使う、幅の近いオープンなフォントです（postext 1.42以降）。そのファミリーは、`fallback`の指定と、あるだけのファイル（1つもなくてもかまいません）を保ったまま`customFonts`に残り、それらの書体は`fallback`で組まれるという警告が1件出ます。
+開かれたバンドル内では、**各データ本体の `fileId` がそのままアーカイブ内のパスになります**。`resource.svg.fileId` や `resource.bitmap.fileId`、および `customFonts` 内の各バリアントの `fileId` を使って、`bundle.files` から直接バイト列を引けます。
+
+入力が有効な ZIP でない場合、ルート（または単一のトップレベルディレクトリー直下）に有効な `preset.json` が見つからない場合、あるいはマニフェストが参照する章ファイルや画像ファイルが欠けている場合、`openBundle` は例外を投げます。一方で、ライセンス上の理由からフォントファイルが抜かれている場合など、フォントの欠落だけでは読み込みを中断しません。見つからない書体は警告を出して除外し、書体が 1 つも残らないファミリーは `customFonts` から外れて通常の代替フォントで組版されます。postext 1.42 以降では、マニフェストの `fonts` エントリーに字幅の近いオープンな代替ファミリーを `fallback` として指定することもでき、この場合は `fallback` の指定と手元にあるファイル（0 個でも可）を保ったまま `customFonts` に残り、欠落した書体が `fallback` で組まれる旨の警告が 1 件出力されます。
 
 #### postext 1.4以前で書き出したバンドル
 
-`createBundle`とSandboxが書き出すマニフェストには、必ず`configVersion: 22`が入っています。これは、その`config`がどの設定規則を前提に書かれたかを示します。これがないマニフェストはpostext 1.4以前で書き出されたもので、次の19点の扱いが現在と異なります。
+Postext の組版エンジンは進化を続けていますが、過去に書き出した書籍を開いたときには、当時とまったく同じページ割りが再現される必要があります。そのため、`createBundle` と Sandbox が書き出すマニフェストには、どの世代の組版規則を前提としているかを示す `configVersion: 22` が必ず記録されます。
 
-- **見出しの改ページ**（規則3）：1.4までは、H1の改ページを指定していない`headings`オブジェクトでは改ページが入りませんでした（[レベルごとの上書き](/ja/docs/configuration-headings#レベルごとの上書き)を参照）。
-- **数式のサイズ**（規則4）：1.4までは、数式が`fontSizeScale`の指定より1.131倍大きく組まれていました（[数式のサイズ](/ja/docs/configuration-lists-math#数式)を参照）。
-- **インラインのリソースの下のアキ**（規則5）：1.4までは、`placement.position: 'here'`の図や表の後のテキストが、その下にフロートのアキを取らずに次のグリッド線から再開していました（[レイアウト](/ja/docs/configuration-page-layout#レイアウト)の`layout.inlineResourceGap`を参照）。
-- **囲みの中のインラインのリソースの周りのアキ**（規則6）：1.4までは、そうしたリソースが周りの囲みのテキストに接して置かれていました（[レイアウト](/ja/docs/configuration-page-layout#レイアウト)の`layout.inlineResourceGapInBoxes`を参照）。
-- **見出し内の文字書式**（規則6）：1.4までは、見出しの中の`*italic*`、`**bold**`などのマークが付いた語を、見出し自身の素のスタイルで印字していました（[見出し](/ja/docs/configuration-headings#見出し)の`headings.inlineMarks`を参照）。
-- **ドロップキャップのサイズ**（規則6）：1.4までは、`fontSize`のないデザインテキストの`dropCap`は、またがる行ボックス全体と同じ高さになり、上端が1行目より上に出ていました（[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)の`dropCap`を参照）。
-- **コロンで終わる行の下の余地**（規則6）：1.4までは、`keepColonWithList`はコロンで終わる行の下に1行分の余地があればリストには十分とみなしていました。そのため、オーファンとウィドウの規則が分割しない2行の最初の項目は、コロンの行を残して次の段に送られていました（`bodyText.colonListRoom`を参照）。
-- **囲みの分割で残る行**（規則6）：1.4までは、段落やリスト項目の途中で分割した囲みは、切れ目の両側にそれぞれ合計で`splitMinLines`行あれば、その段落や項目の1行だけを片側に残すことがありました（[レイアウト](/ja/docs/configuration-page-layout#レイアウト)の`layout.boxChildSplitMinLines`を参照）。
-- **ダッシュでの改行**（規則7）：1.4までは、Knuth-Plassは語と語の間に前後を詰めて置いたemダッシュやenダッシュ（`say—that’s`）の後で行を終えることがなく、書式付きのテキストを1行ずつ組む改行処理は2文字の間でだけ改行していました（[本文](/ja/docs/configuration-text#本文)の`bodyText.breakAfterDashes`を参照）。
-- **行末不ぞろいのテキスト**（規則7）：1.4までは、`optimalLineBreaking`の値にかかわらず、行末不ぞろいの本文を1行ずつ、各行を埋めてから次の行に進んで組んでいました（[本文](/ja/docs/configuration-text#本文)の`bodyText.optimalRagged`を参照）。
-- **見出しの下での分割**（規則8）：1.4までは、段の末尾にある見出しの下の段落は、次の段に送られる行がどれほど少なくても、そこに入るだけの行を残していました（[見出し](/ja/docs/configuration-headings#見出し)の`headings.keepWithNextSplit`を参照）。
-- **`:::paragraphs`コンテナーの下のアキ**（規則8）：1.4までは、スタイルのアキをグリッドへのスナップの前に最後の段落の下に置き、その下に次のブロックの上のアキ（見出しの`marginTop`）を加え、テキストの段落間隔は含めていませんでした（[本文](/ja/docs/configuration-text#本文)の`bodyText.paragraphContainerSpacing`を参照）。
-- **複合語のハイフンでの改行**（規則8）：1.4までは、インライン書式のない段落では、Knuth-Plassは2文字の間のハイフン（`well-known`）の後で両端そろえの行を終えることがなく、書式のある段落では終えていました（[本文](/ja/docs/configuration-text#本文)の`bodyText.breakAfterHyphens`を参照）。
-- **区切りのない詩**（規則9）：1.22までは、行に`||`のない`:::verse`の詩は各行を1つの半句として中央に置いて組んでいました（[詩](/ja/docs/configuration-text#詩)の`bodyText.verse.layout`を参照）。
-- **1行目の字下げとぶら下げインデントの併用**（規則9）：1.22までは、段落スタイルの`hangingIndent`が`firstLineIndent`に取って代わり、1行目は`indent`から始まっていました（[段落スタイル](/ja/docs/configuration-styles#段落スタイル)を参照）。
-- **行末のバックスラッシュ**（規則9）：1.22までは、段落・引用・リスト項目の行末のバックスラッシュと、後ろにスペースのある`\\`はそのまま印字され、行はスペースを挟んでつながっていました（[本文](/ja/docs/configuration-text#本文)の`bodyText.hardLineBreaks`を参照）。
-- **コードフェンス**（規則9）：1.22までは、```` ``` ````や`~~~`のフェンスとその中の行をMarkdownとして読んでいました。行は段落に結合され、`#`の行は見出しになり、フェンスは印字されていました（[コードリスト](/ja/docs/configuration-styles#コードリスト)の`codeStyle.blocks`を参照）。
-- **詩行の折り返し**（規則10）：1.23では、1行ずつ組む詩で行長より長い行は、はみ出しがわずかでも自然な語間のまま折り返していました（[詩](/ja/docs/configuration-text#詩)の`bodyText.verse.tighten`を参照）。
-- **枠に収まらないデザインテキスト**（規則10）：1.23までは、見出しのデザインや部のページのテキスト要素で`overflow`を指定していないものは、末尾を省略記号で切っていました。現在は複数の行に折り返します（[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)の`overflow`を参照）。
+`configVersion` の記載がないマニフェストは postext 1.4 以前で書き出されたもので、次の 19 点の振る舞いが現在と異なります。
 
-`openBundle`と`readBundle`は、そのようなマニフェストの`config`と、各ロケールの`localized`の設定を`migrateConfig`を通して読み込みます。この関数は1.4が組んだ改ページを明示的に書き出し、数式の倍率に1.131を掛けます（`em`で指定した別行立て数式のアキはこの値で割ります）。1.5のプレリリースが書いた、`3`〜`7`が記録されたマニフェストには、その値より後の規則の分の固定だけが入ります。`3`なら数式のサイズ、インラインのアキ、規則6の5つの固定、規則7の2つ、規則8の3つ。`4`ならインラインのアキと、規則6、7、8の固定。`5`なら規則6、7、8の固定。`6`なら規則7と8の固定。`7`なら規則8の固定だけです。
+- **見出しの改ページ**（規則3）：1.4 までは、`headings` オブジェクトで H1 の改ページが明示されていなければ改ページを挿入しませんでした（[レベルごとの上書き](/ja/docs/configuration-headings#レベルごとの上書き)を参照）。
+- **数式のサイズ**（規則4）：1.4 までは、数式が `fontSizeScale` の指定値より 1.131 倍大きく組まれていました（[数式のサイズ](/ja/docs/configuration-lists-math#数式)を参照）。
+- **インラインのリソースの下のアキ**（規則5）：1.4 までは、`placement.position: 'here'` の図や表の直後に続く本文が、下にフロート用のアキを取らず次のグリッド線から再開していました（[レイアウト](/ja/docs/configuration-page-layout#レイアウト)の `layout.inlineResourceGap` を参照）。
+- **囲みの中のインラインのリソースの周りのアキ**（規則6）：1.4 までは、囲み（コールアウト）内のインラインリソースが周囲のテキストと隙間なく接していました（[レイアウト](/ja/docs/configuration-page-layout#レイアウト)の `layout.inlineResourceGapInBoxes` を参照）。
+- **見出し内の文字書式**（規則6）：1.4 までは、見出しの中の `*italic*` や `**bold**` といったインライン装飾を無視し、見出しのプレーンなスタイルでそのまま印字していました（[見出し](/ja/docs/configuration-headings#見出し)の `headings.inlineMarks` を参照）。
+- **ドロップキャップのサイズ**（規則6）：1.4 までは、`fontSize` を明示しないデザインテキストの `dropCap` は、またがる行ボックス全体の高さに合わせて大きく組まれ、上端が 1 行目より上に飛び出していました（[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)の `dropCap` を参照）。
+- **コロンで終わる行の下の余地**（規則6）：1.4 までは、`keepColonWithList` がコロンで終わる導入行の直下に 1 行分の空きがあれば十分とみなしていました。そのため、ウィドウ・オーファン制御で分割できない 2 行のリスト先頭項目が、導入行だけを残して次の段へ送られることがありました（`bodyText.colonListRoom` を参照）。
+- **囲みの分割で残る行**（規則6）：1.4 までは、段落やリスト項目の途中で囲みが段をまたいで分割された際、囲み全体として両側に `splitMinLines` 行以上あれば、その段落や項目の 1 行だけを片側に残すことがありました（[レイアウト](/ja/docs/configuration-page-layout#レイアウト)の `layout.boxChildSplitMinLines` を参照）。
+- **ダッシュでの改行**（規則7）：1.4 までは、Knuth–Plass アルゴリズムは語と語の間に詰めて置かれた em ダッシュや en ダッシュ（`say—that’s`）の直後で行を折り返さず、書式付きテキストの行送り処理も 2 文字の間でのみ改行していました（[本文](/ja/docs/configuration-text#本文)の `bodyText.breakAfterDashes` を参照）。
+- **行末不ぞろいのテキスト**（規則7）：1.4 までは、`optimalLineBreaking` の設定にかかわらず、行末不ぞろい（左・右・中央そろえ）の本文を 1 行ずつ順に詰めて改行していました（[本文](/ja/docs/configuration-text#本文)の `bodyText.optimalRagged` を参照）。
+- **見出しの下での分割**（規則8）：1.4 までは、段の末尾近くに置かれた見出し直後の段落では、次の段に送られる行数がどれほど少なくなっても、残りのスペースに入るだけの行を詰め込んでいました（[見出し](/ja/docs/configuration-headings#見出し)の `headings.keepWithNextSplit` を参照）。
+- **`:::paragraphs` コンテナーの下のアキ**（規則8）：1.4 までは、スタイル固有のアキをグリッドへのスナップ前に最後の段落の下へ置き、そこに次ブロックの上マージン（見出しの `marginTop` など）を加算する一方で、通常の段落間隔は含めていませんでした（[本文](/ja/docs/configuration-text#本文)の `bodyText.paragraphContainerSpacing` を参照）。
+- **複合語のハイフンでの改行**（規則8）：1.4 までは、インライン書式のない両端そろえ段落では、Knuth–Plass は 2 文字に挟まれたハイフン（`well-known`）の直後で改行しませんでした（書式ありの段落では改行していました。[本文](/ja/docs/configuration-text#本文)の `bodyText.breakAfterHyphens` を参照）。
+- **区切りのない詩**（規則9）：1.22 までは、行内に `||` の区切りがない `:::verse` ブロックは、各行を 1 つの半句（ヘミスティク）として中央そろえで組んでいました（[詩](/ja/docs/configuration-text#詩)の `bodyText.verse.layout` を参照）。
+- **1行目の字下げとぶら下げインデントの併用**（規則9）：1.22 までは、段落スタイルの `hangingIndent` が `firstLineIndent` に優先し、1 行目は `indent` の位置から始まっていました（[段落スタイル](/ja/docs/configuration-styles#段落スタイル)を参照）。
+- **行末のバックスラッシュ**（規則9）：1.22 までは、段落・引用・リスト項目の行末にある `\` や、後ろに空白を伴う `\\` はそのまま文字として印字され、前後の行はスペースを挟んで連結されていました（[本文](/ja/docs/configuration-text#本文)の `bodyText.hardLineBreaks` を参照）。
+- **コードフェンス**（規則9）：1.22 までは、```` ``` ```` や `~~~` のフェンスとその中身も通常の Markdown として解釈され、行同士が段落に結合されたり、`#` で始まる行が見出しになったりして、フェンス記号自体もそのまま出力されていました（[コードリスト](/ja/docs/configuration-styles#コードリスト)の `codeStyle.blocks` を参照）。
+- **詩行の折り返し**（規則10）：1.23 では、1 行ずつ組む詩で行長を超える行があった場合、はみ出しがわずかであっても自然な語間のまま折り返していました（[詩](/ja/docs/configuration-text#詩)の `bodyText.verse.tighten` を参照）。
+- **枠に収まらないデザインテキスト**（規則10）：1.23 までは、見出しデザインや部扉ページのテキスト要素で `overflow` を指定していない場合、はみ出た末尾を省略記号（`…`）で切り詰めていました（現在は複数行に折り返します。[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)の `overflow` を参照）。
 
-見出しの下での分割（`pinLegacyHeadingSplit`）は、各層を重ねた結果有効になる`headings`に`headings.keepWithNextSplit: 'fill'`として書き込まれます。条件は、読み込んだ章に見出しがあり、設定が独自の値を指定しておらず、`headings.keepWithNext`を有効のままにし、`bodyText.avoidOrphans`を無効にしていないことです。複合語の改行（`pinLegacyHyphenBreaks`）は、有効な`bodyText`に`bodyText.breakAfterHyphens: false`として書き込まれます。条件は、読み込んだ章に2文字の間のハイフンがあり、設定がこの値をすでに設定しておらず、`optimalLineBreaking`も無効にしていないことです。コンテナーの下のアキ（`pinLegacyParagraphContainerSpacing`）は、有効な`bodyText`に`bodyText.paragraphContainerSpacing: 'add'`として書き込まれます。条件は、設定が段落スタイルを（`paragraphStyles`またはHTMLビューアーの上書きで）宣言し、読み込んだ章が単独の行で`:::paragraphs`コンテナーを開き、設定がこの値をすでに設定していないことです。ダッシュでの改行（`pinLegacyDashBreaks`）は、有効な`bodyText`に`bodyText.breakAfterDashes: false`として書き込まれます。条件は、読み込んだ章に語と語の間に前後を詰めて置いたemダッシュやenダッシュがあり（前に文字、数字、閉じる約物があり、後ろに文字、数字、開き括弧や開き引用符があるもの。ダッシュの前の引用符は、その引用符の前に文字、数字、閉じる約物、ノーブレークスペースがあれば数に入ります。`"no"—and`は該当し、`said "—Hola`は該当しません。ダッシュや引用符に接するインラインのマーク、たとえば`**riddles.**—I`の`**`は、どちら側にあっても数に入ります）、設定がこの値をすでに設定していないことです。行末不ぞろいの改行（`pinLegacyRaggedBreaking`）は、有効な`bodyText`に`bodyText.optimalRagged: false`として書き込まれます。条件は、設定が本文のどこかを行末不ぞろいにし（本文、段落スタイル、囲みの本文、部の本文、節のスタイルの本文（`headingStyles[].bodyStyle`）、またはHTMLビューアーの上書きで、`'justify'`以外の`textAlign`を指定する）、この値をすでに設定しておらず、`optimalLineBreaking`も無効にしていないことです。囲みの中のアキ（`pinLegacyBoxResourceGap`）は、有効な`layout`に`layout.inlineResourceGapInBoxes: false`として書き込まれます。条件は、読み込んだ章の`:::callout`の中にリソースが単独の行で埋め込まれ、設定がこの値をすでに設定していないことです。囲みの分割（`pinLegacyBoxChildCut`）は、有効な`layout`に`layout.boxChildSplitMinLines: 1`として書き込まれます。条件は、読み込んだ章が単独の行で`:::callout`を開き、設定がこの値をすでに設定していないことです。見出しのマーク（`pinLegacyHeadingMarks`）は、各層を重ねた結果有効になる`headings`に`headings.inlineMarks: false`として書き込まれます。条件は、読み込んだ章の見出しがマーク（タイトル内の`*`、`_`、`^`、`~`、`:smallcaps[`、またはリンク）を含み、設定が独自の値を指定していないことです。ドロップキャップ（`pinLegacyDropCapSize`）は、どこにあっても1.4のサイズが`dropCap.fontSize`として書き出されます。単位は、要素の行送りが長さで指定されていればその単位、そうでなければフォントサイズの単位です。コロンで終わる行の下の余地（`pinLegacyColonListRoom`）は、有効な`bodyText`に`bodyText.colonListRoom: 'line'`として書き込まれます。条件は、読み込んだ章のリストがコロンで終わる行に続き（間に空行があってもかまいません）、設定が余地を指定しておらず、`keepColonWithList`も無効にしていないことです。インラインのアキ（`pinLegacyInlineGap`）は、各層を重ねた結果有効になる`layout`に`layout.inlineResourceGap: 'above'`として書き込まれます。条件は、読み込んだ章のある行がリソースを埋め込み（パーサーの解釈どおり、`::resource{id="…"}`が単独で行にあるもの。本文中やコードスパンでの言及は数に入りません）、設定が独自のアキを指定していないことです。サイズは、各層を重ねた結果有効になる`math`に固定されます（ロケール独自の`math`は共有のものを置き換えます）。これは読み込んだ章に`$`がある場合に限られ、数式のないバンドルの`config`は書かれたまま残ります。マニフェストもロケールも`math`を指定しない場合、有効なものは`readBundle`の`baseConfig`（読み込む側自身の設定）のもので、これも固定されます。1.4はバンドルの数式をそのサイズで組んでいたからです。基本設定の`fontSizeScale: 1.5`は1.5 × 1.1312として読まれます。基本設定の見出しの改ページはそのまま使われます。
+`openBundle` と `readBundle` は、古いアーカイブのルート `config` と各言語の `localized` 設定を `migrateConfig` に通し、記録された `configVersion` より後に導入された互換性ピン（固定値）だけを適用します。たとえば postext 1.5 プレリリースが書き出した `3`〜`7` のマニフェストには、それぞれの番号より後の規則の固定だけが入ります（`3` は数式サイズ・インラインのアキ・規則 6〜8、`4` はインラインのアキと規則 6〜8、`5` は規則 6〜8、`6` は規則 7〜8、`7` は規則 8 のみ）。
 
-このように古いバンドルはこれらの規則で組まれた結果を保ち、`bundle.config`には、実際に組むときの改ページ、数式のサイズ、アキ、見出しのマーク、ドロップキャップのサイズ、コロンで終わる行の下の余地、囲みの分割、ダッシュでの改行、複合語の改行、行末不ぞろいの改行、見出しの下での分割、コンテナーの下のアキが表示されます。1.5のレイアウトの修正には固定がなく、ほかの本と同じく古いバンドルにも適用されるため、それらが関わるページは動くことがあります（一覧は[数式のサイズ](/ja/docs/configuration-lists-math#数式)を参照）。現在の規則に合わせて手で書く`preset.json`には`"configVersion": 22`を指定します。古いバンドルのマニフェストにこの値を書き込むのも、現在の規則で読み込むための1行で済む方法です（その場合、バージョンのないバンドルは見出しの改ページの固定も失います）。
+**規則 3〜8（バージョン記載なし〜 `configVersion: 7`）**。各ピンは、読み込んだ章が実際にその機能を使っており、かつ設定側でまだ値が指定されていない場合にのみ、有効な設定レイヤーへ書き込まれます。
 
-`8`と記されたマニフェスト（postext 1.5〜1.22が書いたもの）は規則9の4つの固定だけを受け、それより古いものも同様に受けます。詩の組み方（`pinLegacyVerseLayout`）は、読んだ章に開始行で組み方を指定せず行に半句の区切りもない`:::verse`の詩があり、設定がまだ決めていなければ、有効な`bodyText`に`bodyText.verse.layout: 'bayt'`として書き込まれます。組になった字下げ（`pinLegacyPairedIndents`）は、0でない`hangingIndent`も決めている段落スタイル（`paragraphStyles`またはHTMLビューアーの上書き設定のもの）すべてから`firstLineIndent`を外します。強制改行（`pinLegacyHardBreaks`）は、読んだ章に、段落・引用・リスト項目の行末がバックスラッシュで終わって次の行に続く箇所か、後ろにスペースと文字が続く`\\`があり（インラインのコードと数式、別行立ての数式、見出し、`:::verse`の詩は除く）、設定がまだ決めていなければ、有効な`bodyText`に`bodyText.hardLineBreaks: false`として書き込まれます。コードフェンス（`pinLegacyCodeBlocks`）は、読んだ章が```` ``` ````か`~~~`のフェンス（3文字以上、行頭からのインデントは3スペースまで）を開き、設定がまだ決めていなければ、`codeStyle.blocks: false`として書き込まれます。
+- **見出しの改ページと数式のサイズ**（`pinLegacyHeadingBreaks`、`pinLegacyMathSize`）：バージョン記載のないマニフェストでは 1.4 の改ページが明示的に書き出されます（基本設定の改ページはそのまま保たれます）。章に `$` が含まれる場合は、有効な `math` レイヤー（マニフェストもロケールも `math` を指定していないときは `readBundle` の `baseConfig` を含みます）の `math.fontSizeScale` に `1.131` を掛け、`em` 指定の別行立て数式マージンをこの値で割ります（基本設定の `fontSizeScale: 1.5` は `1.5 × 1.1312` になります）。数式を含まないバンドルの設定はそのまま保たれます。
+- **インラインおよび囲み内のリソースのアキ**（`pinLegacyInlineGap`、`pinLegacyBoxResourceGap`）：章に単独行の `::resource{id="…"}` が埋め込まれている場合（本文中やコードスパン内の言及は対象外）は `layout.inlineResourceGap: 'above'` を、`:::callout` 内に単独行のリソースがある場合は `layout.inlineResourceGapInBoxes: false` を設定します。
+- **囲みの分割**（`pinLegacyBoxChildCut`）：章が単独行で `:::callout` を開いている場合、`layout.boxChildSplitMinLines: 1` を設定します。
+- **見出しのマークと分割**（`pinLegacyHeadingMarks`、`pinLegacyHeadingSplit`）：見出しタイトル内に `*`、`_`、`^`、`~`、`:smallcaps[`、またはリンクが含まれる場合は `headings.inlineMarks: false` を設定します。章に見出しがあり、`headings.keepWithNext` が有効かつ `bodyText.avoidOrphans` が無効化されていない場合は、`headings.keepWithNextSplit: 'fill'` を設定します。
+- **ドロップキャップ**（`pinLegacyDropCapSize`）：1.4 相当のサイズを明示的な `dropCap.fontSize` として書き出します（単位は要素の `lineHeight` が長さ指定ならその単位、そうでなければ `fontSize` の単位を使います）。
+- **コロンで終わる行の下の余地**（`pinLegacyColonListRoom`）：コロンで終わる行の後ろ（間に空行があっても可）にリストが続き、`keepColonWithList` が無効化されていない場合、`bodyText.colonListRoom: 'line'` を設定します。
+- **ダッシュおよび複合語のハイフンでの改行**（`pinLegacyDashBreaks`、`pinLegacyHyphenBreaks`）：語と語の間に前後を詰めて置かれた em / en ダッシュがある場合（前に文字・数字・閉じる約物、または「文字・数字・閉じる約物・ノーブレークスペースに続く引用符」があり、後ろに文字・数字・開き括弧・開き引用符があるもの。例：`"no"—and` は該当し、`said "—Hola` は非該当。ダッシュや引用符に隣接する `**riddles.**—I` のようなインライン装飾はどちら側にあっても可）、`bodyText.breakAfterDashes: false` を設定します。2 文字の間にハイフンがあり、`optimalLineBreaking` が無効化されていなければ、`bodyText.breakAfterHyphens: false` を設定します。
+- **行末不ぞろいの改行**（`pinLegacyRaggedBreaking`）：`optimalLineBreaking` が無効化されておらず、設定のいずれかの本文（本文、`paragraphStyles`、囲みの本文、部の本文、節スタイル `headingStyles[].bodyStyle`、または HTML ビューアー上書き）で `'justify'` 以外の `textAlign` が指定されている場合、`bodyText.optimalRagged: false` を設定します。
+- **コンテナーの下のアキ**（`pinLegacyParagraphContainerSpacing`）：設定（`paragraphStyles` または HTML ビューアー上書き）で段落スタイルが宣言されており、章が単独行で `:::paragraphs` を開いている場合、`bodyText.paragraphContainerSpacing: 'add'` を設定します。
 
-`9`が付いたマニフェスト（postext 1.23で書き出したもの）には規則10の2つの固定だけが適用され、それより古いものにも適用されます。詩行の折り返し（`pinLegacyVerseTightening`）は、読んだ章が詩を1行ずつ組んでいて（`:::verse`のフェンスが`layout=lines`を指定しているか、組み方を指定せず各行に半句の区切りがなく、設定がそのような詩をベイトとして組んでいない場合）、設定がまだ決めていなければ、有効な`bodyText`に`bodyText.verse.tighten: false`として書き込まれます。デザインテキスト（`pinLegacyDesignOverflow`）は、章の内容にかかわらず、`headings.levels`、`headingStyles`、`parts.design`、`parts.versoDesign`のデザインと、HTMLビューアーの上書きにある同じデザインで、`overflow`を指定していないすべてのテキスト要素に`overflow: 'ellipsis-end'`を受け取ります。柱、ノンブル、目次の部の行は既定で省略記号を使うので、そのまま残ります。
+これにより、古いバンドルは当時の組版結果を保ち、`bundle.config` には実際に適用される改ページや数式サイズ、アキ、見出しマークなどの値がそのまま表示されます。なお、1.5 で行われた汎用レイアウトのバグ修正はピン留めの対象外であり、すべての本に適用されるため、該当ページでは組み方が変わることがあります（一覧は[数式のサイズ](/ja/docs/configuration-lists-math#数式)を参照）。現在の規則に合わせて手で `preset.json` を書く場合や、古いバンドルを 1 行で現行規則へ移行したい場合は、`"configVersion": 22` を指定してください（バージョン記載のないバンドルで行うと、見出しの改ページの固定も解除されます）。
 
-`10`が付いたマニフェスト（postext 1.24で書き出したもの）には規則11の固定だけが適用され、それより古いものにも適用されます。文字グリッドの段末そろえ（`pinLegacyGridBalancing`）は、統合後の設定が横組みで`cjk.grid.enabled`を指定し、`enabled`自体は指定していなければ、有効な`headings`に`headings.balancing.enabled: true`として書き込まれます。1.24はそのようなページを既定でそろえていたためです。規則11では、書名を1字目の後で分割しないこと、丸数字を漢字として組むこと、CJKのデザインテキストを本文の規則で組むことも加わりました（#637）。`10`以前のマニフェストは、読み込んだ章に書名（《、〈、`:book[`）があれば`cjk.titleMinChars: 1`（`pinLegacyTitleBreaks`）、丸数字（U+2460〜U+24FF、U+2776〜U+2793）があれば`cjk.circledNumbers: 'western'`（`pinLegacyCircledNumbers`）、読み込んだ章か設定そのものにCJKのテキストがあれば`cjk.composeDesignText: false`（`pinLegacyDesignText`）を、それぞれ有効な`cjk`に受け取ります。いずれも設定がその項目をまだ指定していない場合に限ります。規則11では、インラインの表を切ることと、本文中で`:::columns`を組むことも加わりました（#634）。`10`以前のマニフェストは、読み込んだ章がリソースを埋め込んでいれば有効な`tableStyle`に`tableStyle.splitInline: false`（`pinLegacyInlineTableSplit`）を、読み込んだ章が単独の行で`:::columns`フェンスを開いていれば有効な`layout`に`layout.flowColumns: false`（`pinLegacyFlowColumns`）を受け取ります。どちらも、設定がその項目をまだ指定していない場合に限ります。規則11では、ページ幅の章扉のある段の先頭もフロートの空き位置になりました（#639）。`10`以前のマニフェストは、マージした設定が`span: 'page'`の見出しレベルまたは見出しスタイルを設定し、読み込んだ章に見出しがあれば、有効な`layout`に`layout.floatsUnderOpener: false`（`pinLegacyOpenerHeadFloats`）を受け取ります。これも、設定がその項目をまだ指定していない場合に限ります。
+**規則 9（`configVersion: 8`、postext 1.5〜1.22、およびそれ以前）**：
 
-規則12では、文字グリッド上のページがグリッドの数える行数を収めるようになりました（#717）。`11`以前のマニフェストは、マージした設定が`cjk.grid.enabled`をオンにしていれば、有効な`bodyText`に`bodyText.avoidWidows: true`を、`japan`地域ではさらに`bodyText.avoidOrphans: true`を受け取ります（`pinLegacyGridBreakRules`）。どちらも、設定がその項目をまだ指定していない場合に限ります。規則12では、割注の途中の改行位置の前後に2字ずつ残すようにもなりました（#720）。こうしたマニフェストは、読み込んだ章に`:warichu[`の注があるか、マージした設定が`citations.notes: 'warichu'`を指定していれば、有効な`cjk`に`cjk.warichu.minChars: 1`（`pinLegacyNoteBreaks`）を受け取ります。これも、設定がその項目をまだ指定していない場合に限ります。規則12では、日本地域で欧文の語の括弧や記号の隣にも和欧間のアキが入るようになりました（#721）。`11`以前のマニフェストは、マージした設定が最終的に日本地域になり、読み込んだ章に仮名か漢字があれば、有効な`cjk`に`cjk.latinSpacingEdge: 'letters'`（`pinLegacyLatinSpacingEdge`）を受け取ります。これも、設定がその項目をまだ指定していない場合に限ります。本文中に置いたリソースも、段幅のフロートと同じく`placement.captionSide`に従うようになりました（#729）。`11`以前のマニフェストは、マージした設定が`layout.layoutType: 'oneAndHalf'`を指定し、読み込んだ章がリソースを埋め込んでいれば、`layout.inlineCaptionSide: false`（`pinLegacyInlineCaptionSide`）を受け取ります。これも、設定がその項目をまだ指定していない場合に限ります。
+- **詩の組み方**（`pinLegacyVerseLayout`）：組み方を指定しない `:::verse` フェンス内に半句の区切りがない行が含まれる場合、`bodyText.verse.layout: 'bayt'` を設定します。
+- **字下げとぶら下げインデントの併用**（`pinLegacyPairedIndents`）：`paragraphStyles` または HTML ビューアー上書き内の段落スタイルで 0 以外の `hangingIndent` が定義されている場合、そのスタイルから `firstLineIndent` を取り除きます。
+- **強制改行**（`pinLegacyHardBreaks`）：段落・引用・リスト項目の継続行末の `\`、または後ろに空白と文字が続く `\\` がある場合（インラインコード・数式・別行立て数式・見出し・`:::verse` は除く）、`bodyText.hardLineBreaks: false` を設定します。
+- **コードフェンス**（`pinLegacyCodeBlocks`）：章が 3 文字以上の ```` ``` ```` または `~~~` フェンス（行頭インデントは 3 スペースまで）を開いている場合、`codeStyle.blocks: false` を設定します。
 
-規則12では、短い段のそろえ方も変わりました。`11`以前のマニフェストは、組んだときのやり方を保ちます。調整手段の順序（#707）：読み込んだ章に見出しがあり、マージした設定が段をそろえる設定で、見出し1つに2行を超えて足すことを許し、この項目をまだ指定していなければ、有効な`headings`に`headings.balancing.maxLinesBeforeLoose`を受け取ります。値はその設定自身の`maxLinesPerHeading`で、指定がなければ`4`です（`pinLegacyLooseOrder`）。複数の段にまたがる図の下の行（#708）：読み込んだ章がリソースを埋め込むか参照する、または囲みをフロートにしていて、マージした設定が段をそろえる設定で、`stretchAfterFloats`をオフにしておらず、この項目をまだ指定していなければ、有効な`headings`に`headings.balancing.stretchAfterWideFloats: 'always'`（`pinLegacyWideFloatStretch`）を受け取ります。索引のグループ内での段の改まり（#712）：読み込んだ章に、1行を占める`:::index`のフェンスがあり、設定がこの項目をまだ指定していなければ、有効な`index`に`index.groups.splitMinEntries: 1`（`pinLegacyIndexGroupSplit`）を受け取ります。高さをそろえて切る単位（#711）：読み込んだ章が本文の行送りから外れた本文を組む可能性があり（`:::`のフェンス、コードフェンス、引用、リスト、別行立ての数式、文献の引用）、マージした設定が段をそろえる設定で、`trailing`か`beforeSpan`をオンのままにしており、この項目をまだ指定していなければ、有効な`headings`に`headings.balancing.trailingStep: 'grid'`（`pinLegacyTrailingStep`）を受け取ります。
+**規則 10（`configVersion: 9`、postext 1.23、およびそれ以前）**：
 
-規則12では、ラベルが語である参照を、ラベルのスペースで改行します（#702）。`11`以前のマニフェストは、読み込んだ章に参照（`:ref{…}`、`\ref{…}`、`\eqref{…}`、pandoc-crossrefの`@id`）があり、設定がこの項目を指定していなければ、有効な`crossRefs`に`crossRefs.breakLabels: false`を受け取ります（`pinLegacyRefLabelBreaks`）。どのラベルも、組んだときと同じ1語のままです。
+- **詩行の折り返し**（`pinLegacyVerseTightening`）：章が 1 行ずつ詩を組んでいる場合（`layout=lines` を指定したフェンス、または組み方指定なしで半句の区切りがなく、設定も既定をベイトにしていない `:::verse`）、`bodyText.verse.tighten: false` を設定します。
+- **デザインテキストのはみ出し**（`pinLegacyDesignOverflow`）：章の内容にかかわらず、`headings.levels`、`headingStyles`、`parts.design`、`parts.versoDesign`、および HTML ビューアー上書き内の対応デザインで `overflow` が未指定のすべてのテキスト要素に `overflow: 'ellipsis-end'` を設定します（柱・ノンブル・目次の部の行は既定で省略記号を使うためそのままです）。
 
-規則12では、コマに合わせて形を変えた漫画の吹き出しが、中国語の語を分けないようになりました（#728）。`11`以前のマニフェストは、読み込んだ章が単独の行で`:::page`か`:::strip`のフェンスを開き、設定がこの項目を指定していなければ、有効な`comics`に`comics.lettering.strictPlacement: false`（`pinLegacyBalloonPlacement`）を受け取ります。そうした吹き出しは、本を組んだときと同じく、語を分けることがあります（[写植](/ja/docs/configuration-comics#写植)を参照）。
+**規則 11（`configVersion: 10`、postext 1.24、およびそれ以前）**：
 
-規則12では、文字を含まない語（`46.`、`1367)`）を周りの文字の文字体系で組みます（#725）。`11`以前のマニフェストは、設定がこの項目を指定していなければ、章の内容にかかわらず、有効な`bodyText`に`bodyText.scriptContext: false`（`pinLegacyScriptContext`）を受け取ります。こうした語は、レイアウトしたときと同じく単独で組まれます。この規則が効くのは、約物を文字体系ごとに描き分けるフォントだけです。しかし、本がどのフォントを読み込むかは、マニフェストを読む時点では分かりません。
+- **文字グリッドの段末そろえ**（`pinLegacyGridBalancing`）：統合後の設定が横組みで `cjk.grid.enabled` をオンにしており、`headings.balancing.enabled` が未指定の場合、`true` を設定します（1.24 では既定でそろえていたためです）。
+- **CJK 組版規則（#637）**：章に書名（`《`、`〈`、`:book[`）があれば `cjk.titleMinChars: 1`（`pinLegacyTitleBreaks`）、丸数字（U+2460〜U+24FF、U+2776〜U+2793）があれば `cjk.circledNumbers: 'western'`（`pinLegacyCircledNumbers`）、章または設定に CJK テキストがあれば `cjk.composeDesignText: false`（`pinLegacyDesignText`）を設定します。
+- **インラインの表と本文中の段組（#634）**：章がリソースを埋め込んでいれば `tableStyle.splitInline: false`（`pinLegacyInlineTableSplit`）を、単独行で `:::columns` を開いていれば `layout.flowColumns: false`（`pinLegacyFlowColumns`）を設定します。
+- **ページ幅の章扉の横のフロート（#639）**：統合後の設定に `span: 'page'` の見出しレベルまたはスタイルがあり、章に見出しが含まれる場合、`layout.floatsUnderOpener: false`（`pinLegacyOpenerHeadFloats`）を設定します。
 
-規則13では、テキストを組む言語が設定項目になり（#764）、規則14では、文書自身の言語がその既定値になります（#770）。`13`以前の値が付いたマニフェストは、設定がこの項目を指定していなければ、章の内容にかかわらず、有効な`bodyText`に`bodyText.shapingLanguage: 'host'`（`pinLegacyShapingLanguage`）を受け取ります。値を指定しているマニフェストは、その値のままです。そのテキストは、レイアウトしたときと同じく、レイアウトをホストしているページの言語で計測され、ワーカーでは言語なしで計測されます。`13`が付いたマニフェストはpostext 1.29が書き出したものです。1.29.1と1.29.2は、値を指定していない本をホストの言語でレイアウトしていて、固定はそれと同じ結果になります。既定値が`'document'`だった1.29.0は、そのような本を文書の言語でレイアウトしましたが、CanvasとPDFはその計測に従っていませんでした。そのため、1.29.0のマニフェストも`'host'`で読まれます。`14`が付いていて値を指定していないマニフェストは、文書の言語でレイアウトされます。
+**規則 12（`configVersion: 11` およびそれ以前）**：
 
-規則13では、タスク項目（`- [ ]`、`- [x]`）のチェックボックスもエンジンが描きます（#765）。四角い枠線で、完了した項目にはチェックが入り、項目のテキストの前に独自の幅を取ります。`12`以前のマニフェストは、章にタスク項目があり、設定がこの項目を指定していなければ、有効な`unorderedLists`に`unorderedLists.taskBox: 'character'`（`pinLegacyTaskBox`）を受け取ります。チェックボックスはリストのフォントで組んだ文字`☐`または`☑`のままで、項目のテキストは、レイアウトしたときと同じく、その文字の幅のあとから始まります。この幅はその文字を収めたフォント（多くの本ではシステムのフォント）で決まっていたもので、マニフェストを読む時点では分かりません。
+- **文字グリッドのオーファン・ウィドウ（#717）**：`cjk.grid.enabled` がオンの場合、`bodyText.avoidWidows: true` を設定し、`japan` 地域ではさらに `bodyText.avoidOrphans: true` を設定します（`pinLegacyGridBreakRules`）。
+- **割注の禁則（#720）**：章に `:warichu[` があるか、設定で `citations.notes: 'warichu'` が指定されている場合、`cjk.warichu.minChars: 1`（`pinLegacyNoteBreaks`）を設定します。
+- **日本地域の和欧間アキ（#721）**：統合後の地域が `japan` で、章に仮名または漢字が含まれる場合、`cjk.latinSpacingEdge: 'letters'`（`pinLegacyLatinSpacingEdge`）を設定します。
+- **インラインのキャプション位置（#729）**：`layout.layoutType: 'oneAndHalf'` が有効で、章がリソースを埋め込んでいる場合、`layout.inlineCaptionSide: false`（`pinLegacyInlineCaptionSide`）を設定します。
+- **段末そろえと索引の調整（#707、#708、#712、#711）**：
+  - `pinLegacyLooseOrder`：章に見出しがあり、段末そろえが有効で見出し 1 つに 2 行超の追加を許している場合、`headings.balancing.maxLinesBeforeLoose` にその設定の `maxLinesPerHeading`（未指定時は `4`）を設定します。
+  - `pinLegacyWideFloatStretch`：章がリソースを埋め込む・参照するか囲みをフロートにしており、段末そろえが有効で `stretchAfterFloats` がオフでない場合、`headings.balancing.stretchAfterWideFloats: 'always'` を設定します。
+  - `pinLegacyIndexGroupSplit`：章が単独行で `:::index` を開いている場合、`index.groups.splitMinEntries: 1` を設定します。
+  - `pinLegacyTrailingStep`：段末そろえが `trailing` または `beforeSpan` を有効のままにしており、章が通常の行送りから外れたブロック（`:::` フェンス、コードフェンス、引用、リスト、別行立て数式、文献引用）を含み得る場合、`headings.balancing.trailingStep: 'grid'` を設定します。
+- **相互参照のラベル改行（#702）**：章に `:ref{…}`、`\ref{…}`、`\eqref{…}`、または pandoc-crossref の `@id` がある場合、`crossRefs.breakLabels: false`（`pinLegacyRefLabelBreaks`）を設定し、複数語のラベルを分割しないようにします。
+- **漫画の吹き出し内の語分割（#728）**：章が単独行で `:::page` または `:::strip` を開いている場合、`comics.lettering.strictPlacement: false`（`pinLegacyBalloonPlacement`）を設定し、コマに合わせて変形した吹き出しが中国語の語を分割し得る旧挙動を保ちます（[写植](/ja/docs/configuration-comics#写植)を参照）。
+- **約物のみの語の文字体系コンテキスト（#725）**：`46.` や `1367)` のような文字を含まない語に対して、文字体系ごとに約物を描き分けるフォントを読み込むかどうかはマニフェスト読込時点では判別できないため、未指定なら章内容にかかわらず `bodyText.scriptContext: false`（`pinLegacyScriptContext`）を設定します。
 
-`14`が付いたマニフェストは、postext 1.30〜1.33が書き出したものです。規則15（postext 1.34、#853）は、[テンプレートページ](/ja/docs/composed-pages)のためのページテンプレート（`pageTemplates`）とラベルスタイル（`labelStyles`）を加えます。古い設定の内容は何も変えないので、`14`が付いたマニフェストは固定なしでそのまま読まれます。この番号は、テンプレートを含みうる設定であることを示します。14以下を読む側は、テンプレートを無視します。
+**規則 13〜22（`configVersion: 12`〜`21`）**：
 
-`15`または`16`の付いたマニフェストは postext 1.34〜1.51 が書いたものです（規則16、#1056 はテンプレートの装飾にコネクターを加えるだけで、何も固定しません）。規則17（#1119）では、段落スタイルが指定していない書体・サイズ・行送り・ウェイト・色を、そのスタイルが置かれた囲みの本文から取ります。1.51 までは文書の本文から取っていました。`16`以前のマニフェストは、統合した設定が段落スタイルを宣言し、この設定を書いていなければ、有効な`bodyText`に`bodyText.paragraphStylesInBoxes: 'document'`（`pinLegacyBoxParagraphStyles`）を受け取ります。
-
-規則19（#1164）は、書式付きの文字の行を2つの語のあいだのスラッシュの後で終えることを許し、行に収まらない語もまずそこで分けます。1.51までは、書式付きの行はウェブアドレスの中のスラッシュの後でしか改行しませんでした。`18`以前のマニフェストは、設定がこの項目を指定していなければ、章の内容にかかわらず、有効な`bodyText`に`bodyText.breakAfterSlashes: false`（`pinLegacySlashBreaks`）が書き込まれます。こうしたスラッシュはキャプションや表のセル、参考文献にもあり得て、読み込む章からはわからないためです。
-
-規則21（#1209）は、複数の言語を収めたバンドルが言語ごとの設定を保存する方法を変えます（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。`localized[…].config`は共有の`config`の上にフィールド単位でマージされます。postext 1.57までは、そのトップレベルの各キーが共有のキーを丸ごと置き換えていました。固定は何もありません。`20`以前のマニフェストは従来どおりキー単位で読まれるので、各版はこれまでと同じように組まれます。書き出し直すと、各言語の設定は規則21の上書きとして書き込まれます。
-
-規則22（#1400）では、HTMLビューアー（画面版）の行を既定でKnuth–Plassで分割します（`htmlViewer.optimalLineBreaking: true`）。canvasやPDFと同じ改行です。postext 1.67までは、設定でオンにしないかぎり、ビューアーは各行を埋めてから次の行に進んでいました。`21`以前のマニフェストで、設定がこの値を指定していないものは、章の内容にかかわらず、有効な`htmlViewer`に`htmlViewer.optimalLineBreaking: false`（`pinLegacyHtmlViewerBreaking`）が書かれ、画面版の改行は以前のままです。canvasとPDFは変わりません。
+- **タスク項目のチェックボックス（規則 13、#765）**：`12` 以前のマニフェストで章にタスク項目（`- [ ]`、`- [x]`）がある場合、`unorderedLists.taskBox: 'character'`（`pinLegacyTaskBox`）を設定し、エンジン描画の枠線ではなく `☐` / `☑` 文字とそのフォント幅を使う旧レイアウトを保ちます。
+- **テキスト整形の言語（規則 13〜14、#764、#770）**：`13` 以前のマニフェストで未指定の場合、章内容にかかわらず `bodyText.shapingLanguage: 'host'`（`pinLegacyShapingLanguage`）を設定します。postext 1.29.1〜1.29.2 はホストページの言語（ワーカーでは言語なし）で計測しており、1.29.0 も既定値を `'document'` としつつ Canvas/PDF 側が追随していなかったため同じく `'host'` として扱います。`14` 以降は既定で文書自身の言語が使われます。
+- **テンプレートページとコネクター（規則 15〜16、#853、#1056）**：postext 1.34（`15`）で[テンプレートページ](/ja/docs/composed-pages)用の `pageTemplates` と `labelStyles` が追加され、`16` で装飾のコネクターが追加されました。既存の組版挙動を変えないため固定ピンは入らず、14 以下のリーダーはテンプレートを無視します。
+- **囲み内の段落スタイル（規則 17、#1119）**：postext 1.52 では、段落スタイルで未指定の書体・サイズ・行送り・ウェイト・色が文書本文ではなく囲みの本文から継承されるようになりました。`16` 以前のマニフェストで統合後の設定が段落スタイルを宣言している場合、`bodyText.paragraphStylesInBoxes: 'document'`（`pinLegacyBoxParagraphStyles`）を設定します。
+- **スラッシュでの改行（規則 19、#1164）**：書式付きテキストにおいて、URL 内部だけでなく 2 語間のスラッシュの後ろでも改行できるようになりました（行に収まらない長い語も優先的にスラッシュで切ります）。スラッシュはキャプション・表セル・参考文献など章 Markdown 外にも現れ得るため、`18` 以前のマニフェストで未指定なら常に `bodyText.breakAfterSlashes: false`（`pinLegacySlashBreaks`）を設定します。
+- **フィールド単位の言語上書き（規則 21、#1209）**：`localized[…].config` がトップレベルキー単位の丸ごと置換から、共有 `config` へのフィールド単位マージに変わりました（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。固定ピンは入らず、`20` 以前のマニフェストは従来のキー単位置換で読まれ、再保存すると規則 21 形式で書き出されます。
+- **HTML ビューアーの Knuth–Plass 改行（規則 22、#1400）**：画面用の HTML ビューアーでも、Canvas や PDF と同じく既定で `htmlViewer.optimalLineBreaking: true` が使われるようになりました。`21` 以前のマニフェストで未指定の場合は常に `htmlViewer.optimalLineBreaking: false`（`pinLegacyHtmlViewerBreaking`）が設定され、Canvas/PDF には影響せず画面版の従来改行が保たれます。
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
@@ -152,17 +182,17 @@ migrateConfig({ bodyText: { fontFamily: 'Georgia' } }, 7, { content: 'A well-kno
 migrateConfig(config, CONFIG_VERSION); // today's rules: `config` itself
 ```
 
-`content`は、その設定で組むMarkdownです（文字列または章のリスト）。これがない場合、数式のサイズは数式が有効なら常に、コンテナーの下のアキは設定が段落スタイルを宣言していれば常に固定されます。2つのアキ、見出しのマーク、コロンで終わる行の下の余地、囲みの分割、ダッシュでの改行、見出しの下での分割、複合語の改行は無条件に固定されます。本に数式、`:::paragraphs`コンテナー、インラインの図、マークを含む見出し、コロンで導入するリスト、囲み、詰めて置いたダッシュ、見出し、複合語があるかどうかを、エンジンが判断できないためです。行末不ぞろいの改行は、内容の有無にかかわらず設定だけで固定されます。保存した設定は一度だけ移行し、`CONFIG_VERSION`で保存し直してください。数式の固定は倍率に掛け算をするので、2回移行した設定は2回大きくなります。これがないときは詩の組み方とコードフェンスも固定されます。本に区切りのない`:::verse`の詩やフェンスがあるかもしれないからです。組になった字下げは設定だけを見て固定されます。1.23の詩行の折り返しも固定されます。本に1行ずつ組む詩があるかもしれないからです。デザインテキストのはみ出しの扱いは、内容の有無にかかわらず設定だけで固定されます。
+`content` にはその設定で組む Markdown（文字列または章の配列）を渡してください。`content` を省略すると、設定だけで判別できない項目（数式が有効なときの数式サイズ、段落スタイルがあるときのコンテナー下の余白、2種類のインラインアキ、見出しのマーク、コロン行下の余地、囲みの分割、ダッシュと複合語ハイフンでの改行、見出し下の分割、詩の組み方、詩行の折り返し、コードフェンス）が無条件にピン留めされます。なお、行末不ぞろいの改行、字下げとぶら下げインデントの併用、デザインテキストのはみ出しの 3 つは内容の有無にかかわらず設定だけで固定されます。保存済みの設定を移行する際は、必ず **1 回だけ** 実行して現行の `CONFIG_VERSION` とともに保存し直してください（数式サイズの固定は倍率に掛け算を行うため、未バージョンの設定を 2 度移行すると数式が 2 重に拡大されてしまいます）。
 
 ### バンドルを組んで描画する
 
-開いたバンドルをエンジンとバックエンドにつなぐヘルパーは4つあります。
+開いたバンドルを組版エンジンと各描画バックエンドにつなぐための主要なヘルパー関数は次のとおりです。
 
-- **`loadBundleFonts(bundle)`**：バンドルのフェイスを`document.fonts`に登録し、SVGの画像のために、そのバイト列をエンジンのフォントレジストリにも登録します（`registerFontBytes`）。レイアウトはブラウザーにあるフォントでテキストを計測するので、組む前にその完了を待ってください。バンドルが指定していても収めていないファミリー（Google Fonts）は、ほかの文書と同じく自分で読み込む必要があります。`loadBundleFonts(bundle, fontSet, { fallback })`は、`fallback`を指定しているファミリー（postext 1.42以降）にも対応します。ファイルのない傾き（正体またはイタリック）ごとに、レギュラーとボールドのフェイスを、そのファミリー自身の名前で登録します。バンドルにある`fallback`の書体を使い、なければ`fallback(family, weight, style)`が返すその書体のバイト列（なければnull）を使います。
-- **`registerBundleImages(bundle)`**：canvasバックエンド（`renderPage`、`renderToCanvas`）のために画像をデコードします。動画のポスターも含みます。`renderToHtml`のリゾルバーは2つあり、**`bundleImageUrl(bundle)`**（`resourceImageUrl`）は画像を、**`bundleVideoUrl(bundle)`**（`resourceVideoUrl`）はバンドルが収める動画ファイルを解決します。どちらも`diagramStyle.singleInk`が有効な場合はSVGの図を一度だけ色替えします。マークアップを色替えし、画像に印を付けて、どのバックエンドも重ねて色を付けないようにします（[CanvasとHTMLでの単色刷り](/ja/docs/configuration-resources#canvasとhtmlでの単色刷り)を参照）。どちらも、各SVGに文字が指定するフェイスを、まずバンドル自身のフォントから、次にエンジンに登録されたフェイスから埋め込みます（[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）。`registerBundleImages(bundle, { onWarning })`と`bundleImageUrl(bundle, { onWarning })`は、フェイスのないファミリーを報告します。
-- **`buildBundle(bundle)`**：章を順に組み、章ごとに1つの`VDTDocument`を返します。各章は前の章を引き継ぎます。見出しとリソースのカウンター、開いている部、ページの奇偶、ノンブルです。目次（`:::toc`）や索引（`:::index`）を印字する章は、本全体のアウトラインを受け取ります。`buildDocument`と同じオプションに加えて、バンドルの設定を上書きする`config`、計測キャッシュを共有する`cache`、`metadata`（後述）、各章を組んだ後に呼ばれる`onChapter(index, doc)`、`layoutCache`を受け付けます。`createBundleLayoutCache()`で作った`layoutCache`を同じ本のすべてのビルドに渡すと、入力が変わった章だけを組み直し、ほかの章は前のビルドのものを使います。どの章を組んだかは、その`stats.laidOut`でわかります（postext 1.32以降）。フォントは比べる対象に入らないので、フェイスが変わったときは、計測キャッシュと一緒にこれも捨ててください。後ろの章ファイルのページへ飛ぶ記事（`overflow.continueIn: 'page:<id>'`、[テンプレートページ › 後ろのページへ飛ぶ](/ja/docs/composed-pages#後ろのページへ飛ぶ)を参照）は、その章に渡されます。各章は、自分より後ろの章のページid（`laterPageIds`）を知った上で組まれ、送り出す記事は自分の文書に返り（`pendingJumps`）、そのページのある章がそれを受け取り（`continuation.jumps`）、別の章のページを指すマークには`resolveJumpMarks`がページ番号を書き込みます（postext 1.41以降）。章を1つずつ組むホストは、`pageFenceIds`と`laterPageIdsOf`で同じことをします。
-- **`bundleResourceBytes(bundle)`**、**`bundleFontProvider(bundle, { decodeWoff2, fallback })`**：`postext-pdf`の`renderToPdf`の`resourceBytes`オプションと`fontProvider`オプションです。フォントプロバイダーは、求められたスタイルのうち最も近いウェイトをバンドルから選びます。`.woff2`のフェイスには`decompressWoff2`が必要です。バンドルが収めていないファミリーについては、`request`を含むレンダラーの引数で`fallback`を呼び、その戻り値をそのまま渡します。ファミリーの`latin`ファイルだけを取得するフォールバックでは、バンドルが埋め込んでいない中国語のファミリーが空の四角として印字されます。[中国語・日本語・韓国語のフォント](/ja/docs/configuration-pdf-output#中国語日本語韓国語のフォント)の`sliceFontProvider`のようにスライスで応えるフォールバックなら、すべて印字されます。`fallback`を指定しているファミリー（postext 1.42以降）は、ファイルのない傾きの書体を、バンドルにある`fallback`の書体から、なければ`fallback`の名前で呼び出した`fallback`から受け取ります。そのためPDFには、ライセンスが必要なファミリーの名前のもとで、オープンな書体が埋め込まれます。
-- **`bundlePreviewBytes(bundle)`**：`previewBytes`オプションです。TIFF または Photoshop の原本を持つ各画像の PNG プレビューで、原本を復号できないときに印刷されます。
+- **`loadBundleFonts(bundle)`**：バンドル内の全書体を `document.fonts` に登録し、SVG テキスト描画用にバイト列をエンジンのフォントレジストリー（`registerFontBytes`）にも読み込みます。組版時の文字幅計測が実フォントで行われるよう、レイアウト前に必ず完了を `await` してください。バンドルが名前だけを指定している外部フォント（Google Fonts など）は、通常どおりアプリケーション側で読み込む必要があります。postext 1.42 以降では、`loadBundleFonts(bundle, fontSet, { fallback })` が `fallback` を指定したファミリーにも対応しており、ファイルのない傾き（正体・イタリック）ごとにレギュラーとボールドの書体を元のファミリー名で登録します（バイト列はバンドル内の `fallback` 書体、または `fallback(family, weight, style)` が返すデータまたは `null` から取得します）。
+- **`registerBundleImages(bundle)`**：Canvas バックエンド（`renderPage`、`renderToCanvas`）向けに、動画ポスターを含むすべての画像をデコードします。HTML 出力には、画像を解決する **`bundleImageUrl(bundle)`**（`resourceImageUrl` に指定）と、バンドル内の動画ファイルを解決する **`bundleVideoUrl(bundle)`**（`resourceVideoUrl` に指定）を使います。`diagramStyle.singleInk` が有効なときは、いずれも SVG マークアップを 1 度だけ単色刷り用に色替えして処理済みフラグを立て、どのバックエンドでも二重に着色されないようにします（[CanvasとHTMLでの単色刷り](/ja/docs/configuration-resources#canvasとhtmlでの単色刷り)を参照）。また、SVG 内の文字が指定するフォントもバンドル内・エンジン登録済みの順に埋め込みます（[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）。書体が見つからないファミリーを検知したい場合は、`registerBundleImages(bundle, { onWarning })` または `bundleImageUrl(bundle, { onWarning })` を使ってください。
+- **`buildBundle(bundle)`**：全章を順番に組版し、章ごとに 1 つの `VDTDocument` を配列で返します。見出しやリソースの番号カウンター、開いている部、ページの奇偶、ノンブル（ページ番号）は前の章から自動的に引き継がれ、目次（`:::toc`）や索引（`:::index`）を含む章には本全体のアウトラインが渡されます。`buildDocument` の全オプションに加えて、設定を上書きする `config`、計測キャッシュを共有する `cache`、本のメタデータを補う `metadata`（後述）、各章の組版完了時に呼ばれる `onChapter(index, doc)`、そして `layoutCache` を受け取れます。`createBundleLayoutCache()` で生成した `layoutCache` を繰り返しビルドに渡すと、入力が変化した章だけを組み直し、変更のない章は前回結果を再利用します（再組版されたかどうかは `stats.laidOut` で確認できます。postext 1.32 以降）。フォントの変更はキャッシュの比較対象に含まれないため、読み込む書体を入れ替えた際は計測キャッシュと一緒に破棄してください。postext 1.41 以降では、後ろの章のページへ続く記事（`overflow.continueIn: 'page:<id>'`、[テンプレートページ › 後ろのページへ飛ぶ](/ja/docs/composed-pages#後ろのページへ飛ぶ)を参照）もファイルをまたいで自動連結されます。各章は後続章のページ ID（`laterPageIds`）を把握した状態で組版され、送り出す記事は `pendingJumps` として返り、受け先の章が `continuation.jumps` として引き継ぎ、`resolveJumpMarks` が他章へのジャンプ番号を解決します。章を 1 つずつ個別に組む場合は、`pageFenceIds` と `laterPageIdsOf` で同様の連携を行えます。
+- **`bundleResourceBytes(bundle)`**、**`bundleFontProvider(bundle, { decodeWoff2, fallback })`**：`postext-pdf` の `renderToPdf` に渡す `resourceBytes` および `fontProvider` オプションを生成します。フォントプロバイダーは要求されたスタイルに最も近いウェイトをバンドルから選び、`.woff2` 書体の展開には `decompressWoff2` を使用します。バンドルに含まれないファミリーについては、`request` を含むレンダラーの引数そのままに `fallback` を呼び出します。なお、CJK ファミリーをバンドルに同梱していない場合、`latin` サブセットしか返さないフォールバックでは漢字や仮名が空の四角になってしまいます。[中国語・日本語・韓国語のフォント](/ja/docs/configuration-pdf-output#中国語日本語韓国語のフォント)の `sliceFontProvider` のように、Unicode 範囲ごとのスライスを返せるフォールバックをお使いください。postext 1.42 以降では、`fallback` を指定したファミリーの欠損書体はバンドル内の `fallback` 書体（または `fallback` 名で呼び出した `fallback` コールバック）から供給され、ライセンス書体のファミリー名のもとでオープンな書体が PDF に埋め込まれます。
+- **`bundlePreviewBytes(bundle)`**：`renderToPdf` の `previewBytes` オプションを生成します。TIFF または Photoshop 形式の印刷用原本を復号できないときに代わりとして印刷される PNG プレビューを提供します。
 
 ```ts
 import { openBundle, loadBundleFonts, registerBundleImages, buildBundle, renderPage,
@@ -183,16 +213,22 @@ const pdf = await renderToPdf(docs, {                    // the whole book
 });
 ```
 
-1つの章だけを自分で組むには、ほかの文書と同じく、`bundle.chapters[i].markdown`、`bundle.resources`、`bundle.config`を`buildDocument`に渡します。
+1 つの章だけを手動で組版したい場合は、通常の文書と同じように `bundle.chapters[i].markdown`、`bundle.resources`、`bundle.config` をそのまま `buildDocument` に渡します。
 
-**本のメタデータ**。Sandboxと同じく、最初の章のフロントマターが本のメタデータになります。`buildBundle`はその`title`、`author`などをすべての章に渡すので、`{title}`や`{author}`の柱はどのページにも入り、どの章の`doc.metadata`にもそれらが入ります。2章目以降の先頭にあるフロントマターのブロックは無視されます。`---`の行で見つけられ、解析されずに空白に置き換えられるので、パーサーが受け付けないYAMLでも害はありません。`options.metadata`は、フロントマターが設定しない値を補います（フロントマターが優先されます）。本のページ数もすべての章に届きます。`{bookTotalPages}`はそれを印字し、`{totalPages}`は章のページを数えます（[本全体のページ数](/ja/docs/configuration-headers-footers#本全体のページ数)を参照）。
+**本のメタデータ**。Sandbox と同じく、最初の章のフロントマターが本全体のメタデータになります。`buildBundle` はその `title` や `author` などをすべての章へ引き継ぐため、`{title}` や `{author}` を使った柱は全ページに印字され、どの章の `doc.metadata` にも同じ値が格納されます。2 章目以降の先頭にあるフロントマターブロックは、`---` の区切り行で検出されたうえでパースせず空白に置き換えられるため、パーサーが受け付けない YAML が書かれていてもエラーになりません。`options.metadata` を渡すとフロントマターにない項目を補えます（フロントマター側の値が優先されます）。本全体の総ページ数も全章に共有され、`{bookTotalPages}` は総ページ数を、`{totalPages}` はその章だけのページ数を印字します（[本全体のページ数](/ja/docs/configuration-headers-footers#本全体のページ数)を参照）。
 
 ```ts
 const docs = buildBundle(bundle, { metadata: { author: 'A. Author' } });
 docs[3].metadata.title;   // the first chapter's `title:`
 ```
 
-**本の始まりの位置**。バンドルは、もっと長い出版物の一部だけを収めることができます。ある号の58〜61ページや、教科書の第4章などです。`start`は、その前に何があるかを、`buildDocument`の`continuation`と同じ項目で示します。最初のページより前のページ数（`pageIndexOffset`。1ページ目が左右どちらの面になるかを決め、それに応じて左右対称の余白と奇数・偶数ページの柱も決まります）、その時点のページ番号の付け方（`pageNumbering`）、見出しのカウンター（`headings`）、開いたままの部（`part`）、そしてリソース、番号付きの項目、脚注、行番号のカウンターです。`createBundle`はこれを`preset.json`の`start`に書き込み、`openBundle`は`bundle.start`として返します。`buildBundle`は最初の章をこれでレイアウトし（`buildDocument({ markdown, continuation: start }, config)`と同じ結果になります）、続く章をそこからつなげます。`{bookTotalPages}`は本より前のページも数えます。`start`のないマニフェストはこれまでどおりに読まれ、この項目を知らない読み取り側は無視します。`bookPageCount`は含まれません。ページ数は読み取り側が数えます。複数の言語を収めたバンドルでは、`localized[…].start`でその版だけの始まりを指定できます。
+**本の始まりの位置（`start`）**。バンドルには、雑誌の 58〜61 ページや教科書の第 4 章など、もっと長い出版物の一部だけを切り出して収めることもできます。`start` を指定すると、その直前までの状態（`buildDocument` の `continuation` と同じ形式）を記録できます。
+
+- `pageIndexOffset`：1 ページ目より前にあるページ数（1 ページ目が表・裏のどちらになるかを決め、左右対称の余白や奇数・偶数ページの柱もこれに連動します）
+- `pageNumbering`：その時点でのノンブル（ページ番号）の付け方
+- `headings`、`part`、およびリソース・番号付きブロック・脚注・行番号の各種カウンター
+
+`createBundle` はこれを `preset.json` の `start` に保存し、`openBundle` は `bundle.start` として返します。`buildBundle` は最初の章をこの状態で組版し（`buildDocument({ markdown, continuation: start }, config)` と同じ結果になります）、以降の章をそこへ連ねます。`{bookTotalPages}` にも本より前のページ数が加算されます。`start` がないマニフェストは従来どおり 1 ページ目から始まり、このフィールドに対応していない古いリーダーは無視して進みます。なお、`bookPageCount` は含めないでください（ページ数は読み取り側が数えます）。多言語バンドルでは、`localized[…].start` によって言語版ごとに異なる開始位置を指定できます。
 
 ```ts
 const { bytes } = await createBundle({
@@ -210,13 +246,13 @@ doc.pages[0].pageLabel;       // '58'
 
 ### ライブサンプル：バンドルを開く
 
-このCodePenのサンプルは、リポジトリーから2章の見本の本（独自の書体、SVGの図、表を収めた`lantern.postext`）を読み込みます。バンドルのフォントと画像を登録し、`buildBundle`で本を組んで、全ページを描画します。「Make the PDF」ボタンは、同じ文書を`postext-pdf`で描画し、バンドルのフォントを埋め込みます。Sandboxから書き出したものなど、自分の`.postext`ファイルを選べば、同じように表示されます。
+この CodePen サンプルでは、リポジトリーから 2 章構成のサンプル本（独自書体・SVG 図版・表を収めた `lantern.postext`）を読み込み、フォントと画像を登録したうえで `buildBundle` により全ページを Canvas に描画します。**Make the PDF** ボタンを押すと、同じ組版結果を `postext-pdf` で PDF 化し、バンドルのフォントを埋め込みます。Sandbox から書き出したご自身の `.postext` ファイルを選べば、同じようにライブでプレビューできます。
 
 <CodePenExample name="open-bundle" title="Postext · .postextバンドルを開く" description="postextで.postextファイルを開き、本を組んでcanvasとPDFに描画します。" height={640} />
 
 ### バンドルを作成する
 
-`createBundle`は、文書（章、設定、リソース、それらが参照するデータ本体）から`.postext`ファイルを書き出します。
+`createBundle` は、章の原稿・設定・リソース・バイナリーデータ一式を 1 つの `.postext` アーカイブとして書き出します。
 
 ```ts
 import { createBundle } from 'postext';
@@ -243,29 +279,30 @@ const { bytes, manifest, warnings } = await createBundle({
     <tr><th>入力</th><th>意味</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>name</code>, <code>id</code>, <code>description</code>, <code>locale</code></td><td>マニフェストのメタデータ。<code>id</code>の既定値は<code>name</code>のスラッグです。</td></tr>
-    <tr><td><code>chapters</code>または<code>markdown</code></td><td>本の内容。章ごとに1つの<code>&#123; title?, markdown &#125;</code>、または1つの文書です。</td></tr>
-    <tr><td><code>config</code></td><td><code>PostextConfig</code>。既定値と同じ値はマニフェストに書き出しません。</td></tr>
-    <tr><td><code>resources</code></td><td>リソース。画像は<code>bitmap.fileId</code> / <code>svg.fileId</code>（印刷用マスターは<code>svg.pdfFileId</code>、<code>bitmap.fileId</code>がPNGのプレビューである画像のTIFFまたはPhotoshopの原本は<code>bitmap.printFileId</code>で、<code>resources/&lt;名前&gt;.tif</code>または<code>.psd</code>として格納します）でデータ本体を指定します。</td></tr>
-    <tr><td><code>files</code></td><td><code>fileId</code>ごとのデータ本体（オブジェクトまたは<code>Map</code>）。リソースが参照する画像と、<code>config.customFonts</code>のバリアントが参照するフォントファイルです。値は<code>Uint8Array</code>、<code>ArrayBuffer</code>、<code>Blob</code>、文字列（SVGのマークアップ）のいずれかです。</td></tr>
-    <tr><td><code>thumbnail</code></td><td><code>&#123; data, mime &#125;</code>：表紙画像（PNG、JPEG、WebP、GIF、SVG）。</td></tr>
-    <tr><td><code>canvasScope</code></td><td><code>'book'</code>にすると、本全体を1つのキャンバスとして組むようビューアーに求めます。</td></tr>
-    <tr><td><code>start</code></td><td>バンドルがもっと長い本の一部だけを収めているときの、本の始まりの位置。単独の文書をビルドするときに渡す<code>continuation</code>と同じものです。マニフェストの<code>start</code>として書き込まれます。</td></tr>
-    <tr><td><code>mtime</code></td><td>アーカイブのすべてのファイルに書き込む更新日時（<code>Date</code>、タイムスタンプ、日付文字列のいずれか）。省略すると呼び出した時刻になるので、同じ入力でも2回の呼び出しで異なるバイト列になります。固定の日付を渡せば同じ入力から同じバイト列が得られ、ハッシュを取ったり比較したりできます。zipが保持する日時はタイムゾーンを持たず、2秒刻みで、1980年から2099年までです。日付はマシンのローカル時刻で書き込まれます。どのマシンでも一致するバイト列を得るには、<code>new Date(1980, 0, 1)</code>のようにローカル時刻の各フィールドから日付を作ります。タイムスタンプや<code>Z</code>で終わる文字列は特定の瞬間を指すので、タイムゾーンごとに異なるローカル時刻になります（<code>'1980-01-01T00:00:00Z'</code>はUTCより西では1979年のままです）。ローカル時刻でこの範囲の外にある日付は例外になります。</td></tr>
-    <tr><td><code>localized</code></td><td>同じ本の別の言語。ロケールタグごとに<code>&#123; es: &#123; name?, description?, chapters?, config?, resources? &#125; &#125;</code>の形で指定します。この場合、上の入力は、必須の<code>locale</code>の内容になります。<a href="#多言語のバンドル">多言語のバンドル</a>を参照してください。</td></tr>
+    <tr><td><code>name</code>, <code>id</code>, <code>description</code>, <code>locale</code></td><td>マニフェストのメタデータ。<code>id</code> を省略すると <code>name</code> をスラッグ化した値が使われます。</td></tr>
+    <tr><td><code>chapters</code> または <code>markdown</code></td><td>本の内容。章ごとの <code>&#123; title?, markdown &#125;</code> の配列、または単一の Markdown 文字列です。</td></tr>
+    <tr><td><code>config</code></td><td><code>PostextConfig</code> オブジェクト。既定値と一致する項目はマニフェストを簡潔に保つため書き出し時に省かれます。</td></tr>
+    <tr><td><code>resources</code></td><td>文書内のリソース一覧。画像や図版は <code>bitmap.fileId</code> または <code>svg.fileId</code> でデータ本体を指定します（印刷用 PDF マスターは <code>svg.pdfFileId</code>、<code>bitmap.fileId</code> を PNG プレビューとする画像の TIFF / Photoshop 原本は <code>bitmap.printFileId</code> で指定し、<code>resources/&lt;名前&gt;.tif</code> または <code>.psd</code> として格納します）。</td></tr>
+    <tr><td><code>files</code></td><td><code>fileId</code> をキーにしたデータ本体のマップ（オブジェクトまたは <code>Map</code>）。リソースが参照する画像や、<code>config.customFonts</code> のバリアントが参照するフォントファイルを含めます。値には <code>Uint8Array</code>、<code>ArrayBuffer</code>、<code>Blob</code>、または文字列（SVG マークアップ）を渡せます。</td></tr>
+    <tr><td><code>thumbnail</code></td><td><code>&#123; data, mime &#125;</code> 形式の表紙サムネイル画像（PNG、JPEG、WebP、GIF、SVG）。</td></tr>
+    <tr><td><code>canvasScope</code></td><td><code>'book'</code> を指定すると、本全体を 1 つの連続したキャンバスとして表示するようビューアーに指示します。</td></tr>
+    <tr><td><code>start</code></td><td>本の途中から始まるバンドルの初期状態（単独ビルドの <code>continuation</code> と同じ構造）。マニフェストの <code>start</code> として書き込まれます。</td></tr>
+    <tr><td><code>mtime</code></td><td>アーカイブ内の全ファイルに記録する更新日時（<code>Date</code>、数値タイムスタンプ、日付文字列）。省略すると現在時刻が使われるため、同じ入力でも呼び出すたびに異なるバイト列になります。固定の日時を渡せば再現性のあるハッシュ可能なアーカイブを生成できます。なお、ZIP の日時形式はタイムゾーンを持たず、2 秒刻みで 1980〜2099 年までをローカル時刻で記録します。どの環境のマシンでもバイト単位で完全に一致させたい場合は、<code>new Date(1980, 0, 1)</code> のようにローカル時刻の各フィールドから日付を構築してください（<code>'1980-01-01T00:00:00Z'</code> のような <code>Z</code> 付き文字列は特定の瞬間を指すため、UTC より西の地域では 1979 年と解釈されます）。ローカル時刻で 1980〜2099 年の範囲外の日時はエラーになります。</td></tr>
+    <tr><td><code>localized</code></td><td>同じ本の別言語版。ロケールタグをキーとして <code>&#123; es: &#123; name?, description?, chapters?, config?, resources? &#125; &#125;</code> の形式で指定します。利用するには主言語の <code>locale</code> 指定が必須です。<a href="#多言語のバンドル">多言語のバンドル</a>を参照してください。</td></tr>
   </tbody>
 </table>
 
-戻り値は、アーカイブの`bytes`、`preset.json`として書き出した`manifest`、すべてのファイルを収めた`files`（パス → バイト列）、`warnings`のリストです。ファイル名はリソースのid（`resources/lantern.svg`）またはフォントのファイル名（`fonts/…`）から、章のファイル名は番号とタイトル（`chapters/01-dusk.md`）から付けます。番号は組版でその章に付く番号で、レベル1見出しの`{startAt=N}`、なければ前の番号付きの章の次の番号です。そのため、バンドルの3番目のファイルである第9章は`chapters/09-….md`として書き出されます。番号付きの見出しがない章は、前の章の番号を使います（`00-cover.md`）。バンドルを読むときにファイル名に頼ることはなく、順番はマニフェストの`chapters`で決まります。フォントはマニフェストの`fonts`で宣言し、`config.customFonts`の中には決して書きません。次のものは、それぞれ警告を出して除外します。
-- データ本体が`files`にないリソースやフォントのフェイス
-- `.woff`のフェイス（PDFバックエンドが埋め込めないため）
-- `redistributable: false`が付いたファミリー（`fallback`を指定している場合、その`fonts`項目は、その名前だけでファイルなしのまま残ります。postext 1.42以降）
+戻り値には、アーカイブの `bytes`、書き出された `manifest`（`preset.json`）、全ファイルを収めた `files`（パス → バイト列）、および `warnings` の配列が含まれます。アーカイブ内のファイル名は、リソース ID（`resources/lantern.svg`）やフォントファイル名（`fonts/…`）から付けられ、章ファイルには組版上の章番号とタイトル（`chapters/01-dusk.md`）が使われます。ここでの章番号はレベル 1 見出しの `{startAt=N}` や直前の番号付き章からの連番に従うため、たとえばバンドル内の 3 番目のファイルであっても第 9 章なら `chapters/09-….md` となり、番号を持たない前付けの章は前の番号を引き継ぎます（`00-cover.md`）。読み込み時にファイル名が解釈を左右することはなく、常にマニフェストの `chapters` 配列の並びが正となります。フォントはマニフェスト最上位の `fonts` で宣言され、`config.customFonts` には書き出されません。なお、次の項目は警告を出力したうえで除外されます。
 
-ブラウザーでは、`bytes`をダウンロードリンクに渡します：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`。Nodeでは`fs.writeFile`で書き込みます。`createBundle`と`openBundle`にDOMは不要です。素のNodeは、バンドラーもresolveフックも使わずに配布物をそのままインポートできます（postext 1.52以降、モジュールパスは`.js`で終わります）。リポジトリーの`docs/examples/open-bundle/build-sample.mjs`は、この方法でバンドルを作ります。
+- データ本体が `files` に存在しないリソースやフォント書体
+- `.woff` 形式の書体（PDF バックエンドが埋め込みに対応していないため、`.ttf`・`.otf`・`.woff2` を使用します）
+- `redistributable: false` が設定されたフォントファミリー（postext 1.42 以降では、`fallback` の指定がある場合に限り、実ファイルなし・代替ファミリー名付きで `fonts` エントリーが維持されます）
+
+ブラウザー上では `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))` でダウンロードリンクに渡せますし、Node.js では `fs.writeFile` でそのまま書き出せます。`createBundle` も `openBundle` も DOM を必要としません。postext 1.52 以降はビルド済みモジュールのインポートパスがすべて明示的な `.js` 拡張子付きになっているため、バンドラーやローダーフックなしの素の Node.js からもそのまま読み込めます。リポジトリーの `docs/examples/open-bundle/build-sample.mjs` に動作する生成スクリプトの例があります。
 
 ### 多言語のバンドル
 
-`.postext`ファイルは本を複数の言語で収めることができ、`openBundle(bytes, { locale })`はそのどの言語でも読み込めます。`createBundle`は`localized`からこれを書き出します。追加のロケールごとに1項目で、それぞれ主となる内容（`locale`の入力）と異なる部分だけを含みます。
+1 つの `.postext` ファイルに複数の言語版を収めておき、`openBundle(bytes, { locale })` で必要な版だけを取り出すことができます。`createBundle` の `localized` オプションに、追加したい言語ごとに主言語（`locale` で指定した内容）と異なる部分だけを渡してください。
 
 ```ts
 const { bytes, manifest } = await createBundle({
@@ -291,38 +328,38 @@ const { bytes, manifest } = await createBundle({
 const es = await openBundle(bytes, { locale: 'es' });   // Spanish chapters, config and captions
 ```
 
-- **`chapters`**：その言語での本。章のファイルはロケールごとに1つのフォルダーに入り（`chapters/en/01-dusk.md`、`chapters/es/01-anochecer.md`）、マニフェストの`chapters`はロケール → 章のマップになります。`chapters`のないロケールは主言語の章を読みます。独自の章のあるロケールが1つもなければ、章は1つのリストのままです。
-- **`config`**：その言語の設定。渡したトップレベルの各キーは、その言語について共有のキーを置き換えます。上の例の`headings`は`headings`オブジェクト全体を置き換えます。省略したキーや共有のものと同じキーは共有されます。そのため、ロケールの設定全体を渡しても、変わる数個のキーだけを渡しても同じように動きます。マニフェストに保存されるのは差分だけです。`localized[…].config`には、その言語が共有の`config`と異なる値にしたフィールドが入り、バンドルを読むときに共有の設定の上へフィールド単位でマージされます（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。共有のキーが既定値でないのにロケール側を既定値にしたキー（`layout: {}`）は、その言語について共有の値をリセットします。フォントは共有です。ロケールの`customFonts`のファミリーはバンドルの`fonts`に加わります。
-- **`resources`**：共有のリソースの文言で、`id`で対応づけます。`caption`、`note`、`altText`、表の`table`です。文字を含む画像は、言語ごとに別の画像を用意できます。`bitmap.fileId`や`svg.fileId`（と`svg.pdfFileId`、`bitmap.printFileId`）で`files`内の別のデータ本体を指定すると、`resources/es/lantern.svg`として書き出されます。タイプや配置などほかのフィールドは共有です。`resources`にないidは警告を出して除外し、ロケールの画像が欠けている場合も、警告を出してそのロケールは共有の画像を使います。
-- **`name`**、**`description`**：その言語での書名と説明。共有の値と異なるときに`localized[…].name`と`description`として書き出されます。その言語で読むと`openBundle`はこれを`bundle.name`と`bundle.description`として返し、Sandboxは読み込み時とライブラリーでその版をこの書名で表示し、`postext info`と`postext check`もこれを出力します。プリセット配信元の`index.json`のエントリーに`localized`（`localized.ca.name`）として写しておくと、ライブラリーは開く前から各版をそれぞれの書名で示します。指定のない言語はマニフェストの`name`と`description`を使います。
+- **`chapters`**：その言語の章原稿です。ファイルはロケールごとのフォルダー（`chapters/en/01-dusk.md`、`chapters/es/01-anochecer.md`）に整理され、マニフェストの `chapters` はロケール → 章配列のマップになります。独自の `chapters` を持たない言語は主言語の章をそのまま使います。どの追加言語にも独自の章がない場合は、従来どおり単一の配列として保存されます。
+- **`config`**：その言語用の設定です。入力として渡したトップレベルキーはその言語について共有設定を置き換えるため、上の例では `headings` オブジェクト全体が差し替わります。省略したキーや共有設定と同じ値のキーは引き継がれるため、言語ごとの設定一式を丸ごと渡しても、変更点だけを渡しても同じ結果になります。マニフェスト内部には共有 `config` との差分だけが最小限のフィールド単位で `localized[…].config` に保存され、読み込み時にフィールド単位でマージされます（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。共有設定で既定値以外が設定されているセクションを特定の言語だけ既定に戻したい場合は、`layout: {}` のように空オブジェクトや既定値を明示的に渡します。なお、フォントはアーカイブ全体で共有され、各言語の `customFonts` に含まれるファミリーはバンドルの `fonts` に合流します。
+- **`resources`**：共有リソースの翻訳文言や差し替え図版を、`id` をキーとして紐付けます。`caption`、`note`、`altText`、および表データ `table` を上書きできるほか、文字入りの図版などを言語別に用意したい場合は、`bitmap.fileId` や `svg.fileId`（必要なら `svg.pdfFileId` や `bitmap.printFileId` も）に `files` 内の別ファイルを指定すると `resources/es/lantern.svg` のように格納されます。種別や配置など構造的なプロパティは共有です。存在しないリソース ID は警告を出して無視され、言語側の画像ファイルが見つからない場合は警告のうえ共有画像にフォールバックします。
+- **`name`**、**`description`**：その言語での書名と説明文です。主言語と異なる場合に `localized[…].name` と `description` として記録され、その言語で開いたときに `bundle.name` / `bundle.description` として返ります。Sandbox の読み込みダイアログやライブラリー表示、`postext info`・`postext check` の出力にも反映されます。カタログ配信用の `index.json` エントリーに `localized`（例：`localized.ca.name`）として転記しておけば、アーカイブを開く前から各言語の書名で一覧表示できます。省略された言語ではルートの `name` と `description` が使われます。
 
-マニフェストは`locales`にすべての言語を並べ（`['en', 'es']`）、主言語を`locale`に残し、それ以外を`localized`に格納します。ロケールを指定しない`openBundle`は主言語を読みます。
+マニフェストには収録した全言語のタグが `locales`（`['en', 'es']`）に記録され、主言語が `locale`、それ以外の版が `localized` に格納されます。`locale` を指定せずに `openBundle` を呼ぶと主言語が開かれます。
 
-**読み手が得る言語**。`openBundle(bytes, { locale })`は、完全に一致するロケール、なければその基本言語（`es-MX`なら`es`）、それもなければ主言語を返し、どれを返したかを`bundle.locale`が示します。章と文言は常に同じ言語から取られます。`localized`が主言語の地域変種を含んでいても、主言語は共有の文言を保ちます。`pt-BR`の項目のある`pt-PT`のバンドルは、`pt-BR`に対してだけブラジルのキャプションを読み、`pt-PT`と`pt`には共有のキャプションを読みます。
+**読み手が得る言語**。`openBundle(bytes, { locale })` は、まず完全一致するタグを探し、見つからなければ基本言語（`es-MX` なら `es`）、それもなければ主言語を選択し、実際に提供した版を `bundle.locale` に返します。章本文とリソース文言は常に同じ版から取り出されます。なお、`localized` に主言語の地域変種が含まれていても、主言語自体は共有の文言を保ちます。たとえば `pt-PT` が主言語で `pt-BR` の上書きを持つバンドルでは、`pt-BR` を求めた場合だけブラジル版キャプションが読まれ、`pt-PT` や `pt` では主言語の共有キャプションが使われます。
 
 ### 共通設定と言語ごとの上書き
 
-複数の言語で出す本の各版は、デザインの大部分を共有するのがふつうです。ページ、グリッド、囲みのスタイル、パレットなどです。一方、その言語にしか関わらない設定もあります。その文字体系の書体、文字の方向に左右されるもの、ラベルの文言です。設定規則21（`configVersion: 21`）で書かれたバンドルは、この2つを分けて持ちます。マニフェストの`config`はすべての版が読む**共通設定**を、`localized[<lang>].config`はその言語の**上書き**を保持し、上書きにはその言語が異なる値にしたフィールドだけが入ります。共通設定を変更すると、同じフィールドを自分で設定していないすべての版に反映されます。
+複数の言語で刊行される書籍でも、ページサイズ、ベースライングリッド、カラーパレット、囲みのデザインといった基本設計は各版で共通しているのが一般的です。一方で、文字体系に合わせた書体選びや、組み方向（左横書き・右横書き）に依存する配置、見出しや図版ラベルの文言などは言語ごとに異なります。設定規則 21（`configVersion: 21`）以降のバンドルでは、この 2 層が明確に分離されています。マニフェストのルート `config` がすべての版で共有される**共通設定**を保持し、`localized[<lang>].config` にはその言語で値が異なるフィールドだけの**上書き**を格納します。共通設定を一度更新すれば、個別に上書きしていないすべての言語版へ自動的に反映されます。
 
 <YouTubeVideo film="everyLanguage" />
 
-上書きは、共通設定の上にフィールド単位でマージされます。
+言語ごとの上書きは、共通設定の上にフィールド単位でマージされます。
 
 <table>
   <thead>
     <tr><th>上書きの中身</th><th>マージのしかた</th></tr>
   </thead>
   <tbody>
-    <tr><td>オブジェクト（<code>bodyText</code>、<code>page.margins</code>）</td><td>キーごとに、個々のフィールドまでマージします。<code>&#123; "bodyText": &#123; "fontFamily": "Amiri" &#125; &#125;</code>は書体だけを変え、共通設定のサイズ、行送り、行のそろえ方はそのまま使います。</td></tr>
-    <tr><td>色（<code>&#123; "hex", "model" &#125;</code>）または長さ（<code>&#123; "value", "unit" &#125;</code>）</td><td>丸ごと置き換えます。</td></tr>
-    <tr><td>項目が<code>id</code>を持つリスト（<code>calloutStyles</code>、<code>headingStyles</code>、<code>chipStyles</code>、<code>colorPalette</code>、<code>resourceTypes</code>、テンプレートの枠）</td><td>項目ごとに、<code>id</code>で対応づけてマージします。<code>levels</code>のリスト（見出し、リスト、目次）は<code>level</code>で、<code>customFonts</code>は<code>name</code>で対応づけます。共通設定のリストにない項目は、その項目群の後ろに加わります。</td></tr>
-    <tr><td><code>&#123; "id": "note", "$remove": true &#125;</code></td><td>そのキーを持つ共通設定の項目を、この言語でだけ取り除きます。順序の異なるリストは、共通設定の項目をすべて取り除いたうえで、その言語のリストを独自の順序で並べる形で書かれます。</td></tr>
-    <tr><td>そのほかのリスト（書体の代替候補、タブ位置）</td><td>丸ごと置き換えます。</td></tr>
-    <tr><td><code>null</code></td><td>共通設定の値を取り除きます。そのフィールドは、どちらの層も設定していない場合と同じく、その言語の既定値になります。</td></tr>
+    <tr><td>通常のオブジェクト（<code>bodyText</code>、<code>page.margins</code>）</td><td>キーごとに再帰的にマージします。<code>&#123; "bodyText": &#123; "fontFamily": "Amiri" &#125; &#125;</code> は書体だけを変更し、共通設定のフォントサイズ・行送り・行そろえをそのまま引き継ぎます。</td></tr>
+    <tr><td>色（<code>&#123; "hex", "model" &#125;</code>）または長さ（<code>&#123; "value", "unit" &#125;</code>）</td><td>値ごと丸ごと置き換えます。</td></tr>
+    <tr><td>キー付きリスト（<code>calloutStyles</code>、<code>headingStyles</code>、<code>chipStyles</code>、<code>colorPalette</code>、<code>resourceTypes</code>、テンプレートの枠）</td><td><code>id</code>（見出し・リスト・目次の <code>levels</code> は <code>level</code>、<code>customFonts</code> は <code>name</code>）を基準に項目単位でマージします。共通設定にない項目はリスト末尾に追加されます。</td></tr>
+    <tr><td><code>&#123; "id": "note", "$remove": true &#125;</code></td><td>一致する共通設定の項目をその言語から取り除きます。言語側で並び順を変えたリストは、共通項目をすべて削除したうえで新しい順序のリストを並べる形でシリアライズされます。</td></tr>
+    <tr><td>その他の配列（書体の代替候補、タブ位置）</td><td>配列ごと丸ごと置き換えます。</td></tr>
+    <tr><td><code>null</code></td><td>共通設定の指定を打ち消し、どちらの層にも設定がないときと同じくその言語の既定値へ戻します。</td></tr>
   </tbody>
 </table>
 
-同じ本のスペイン語版とアラビア語版が、ページ、スペイン語版のデザインの本文サイズ、砂色の背景の注記の囲みを共有する例です。アラビア語版は書体とサイズを独自に設定し、囲みの帯を右に移します。右から左に組む行が始まる側です。
+次の例では、スペイン語版とアラビア語版が同じ仕上がりサイズ・両端そろえ・砂色背景の注記ボックスを共有しつつ、アラビア語版だけが書体・本文サイズ・囲みのアクセント帯の側（右から左に組む行頭側）を上書きしています。
 
 ```jsonc
 {
@@ -337,7 +374,7 @@ const es = await openBundle(bytes, { locale: 'es' });   // Spanish chapters, con
     "ar": [{ "title": "الغسق", "file": "chapters/ar/01-al-ghasaq.md" }]
   },
 
-  // 共通設定：すべての版が読む
+  // 共通設定：すべての版が参照する
   "config": {
     "locale": "es",
     "bodyText": { "fontFamily": "Source Serif 4", "fontSize": { "value": 10, "unit": "pt" }, "textAlign": "justify" },
@@ -354,7 +391,7 @@ const es = await openBundle(bytes, { locale: 'es' });   // Spanish chapters, con
   "localized": {
     "ar": {
       "name": "الفانوس",
-      // アラビア語版が異なる値にするものだけ
+      // アラビア語版で変えたい差分だけを指定する
       "config": {
         "locale": "ar",
         "bodyText": { "fontFamily": "Amiri", "fontSize": { "value": 11, "unit": "pt" } },
@@ -366,13 +403,13 @@ const es = await openBundle(bytes, { locale: 'es' });   // Spanish chapters, con
 }
 ```
 
-アラビア語で読むと、本文はAmiriの11 ptで組まれ、両端そろえのままです。注記の囲みは共通設定の背景、帯の幅、帯の色を保ち、帯だけが右に来ます。方向、綴じ、数字は*自動*のままなので`locale`に従い、右から左、右綴じ、アラビア・インド数字になります。文字の方向を基準に側を指定する設定なら、上書きはまったく要りません。共通設定で`"side": "start"`とすれば、帯はスペイン語では左、アラビア語では右に置かれます。
+アラビア語版を開くと、本文は Amiri 11 pt・両端そろえで組まれ、注記の囲みは共通設定の背景色・帯の幅・帯の色を保ったまま帯だけが右側に移ります。組み方向・綴じ方向・数字の表記は *自動* のままなので `locale` に連動し、右から左への組版・右綴じ・アラビア・インド数字が自動適用されます。なお、論理位置で側を指定しておけば上書きすら不要です。共通設定に `"side": "start"` と書いておけば、スペイン語版では左、アラビア語版では右に帯が自動配置されます。
 
-変更をすべての版に反映させたい設定は、共通設定に置きます。ページとグリッド、色、囲みと見出しのスタイル、アキなどです。その言語に属する設定は上書きに置きます。その文字体系の書体、本文サイズ、ハイフネーションと改行の規則、左右で指定した側やそろえ方、ラベルと柱の文言です。組み込みのリソースタイプ（*Figure*、*Figura*）は、上書きがなくても、名前と番号付けを各版の言語から取ります。
+運用の目安として、版面全体の設計（ページ寸法・ベースライングリッド・カラー・各種アキ・共通の見出しや囲みスタイル）は共通設定に置き、言語依存の選択（文字体系ごとの書体・視覚的な本文サイズ・ハイフネーションや改行規則・物理的な左右指定・文言テンプレート）だけを上書きに置くと管理しやすくなります。組み込みのリソース種別（*Figure*、*Figura* など）は上書きを書かなくても各版の言語に応じて自動でラベルと番号付けが切り替わります。
 
-**古いバンドル**。`20`以前の値が付いたマニフェストは、以前の規則で読まれます。`localized[…].config`のトップレベルの各キーが共有のキーを丸ごと置き換えるので、そこに`{ "bodyText": { "fontFamily": "Amiri" } }`と書くと、共有の設定の`bodyText`のほかのフィールドはすべて失われます。`createBundle`とSandboxはつねに21を書き出します。手で書いたマニフェストを21に移すには、各言語の設定全体を書き出し、下の関数で差分だけを残します。
+**古いバンドル**。`20` 以前のバージョンが記されたマニフェストは従来の規則で読み込まれます。`localized[…].config` のトップレベルキーが共有設定のキーを丸ごと置き換えるため、たとえば `{ "bodyText": { "fontFamily": "Amiri" } }` と書くと共有 `bodyText` の他の項目がすべて失われます。`createBundle` と Sandbox は常に規則 21 以降で書き出します。手書きのマニフェストを規則 21 へ移行したい場合は、各言語の完全な設定を以下のヘルパー関数に通して差分だけを抽出してください。
 
-**コードから**。`postext`パッケージは、バンドルのコーデックとSandboxが使う関数を公開しています。
+**コードからの操作**。`postext` パッケージは、バンドルコーデックや Sandbox が内部で使っている純粋関数を公開しています。
 
 ```ts
 import { mergeConfigLayers, diffConfigLayers, leastConfigOverride, commonConfig, overridePaths, stripConfigDefaults } from 'postext';
@@ -387,28 +424,33 @@ const shared = commonConfig([spanish, arabic]);        // 2つの版が一致す
 const own = leastConfigOverride(shared, arabic, stripConfigDefaults);
 ```
 
-- **`mergeConfigLayers(general, override)`**：表の規則に従って、版が組むときに使う設定を返します。どちらの入力も変更しません。上書きがなければ`general`そのものを返します。
-- **`diffConfigLayers(general, own)`**：`general`を`own`に変える上書きを返します。`general`が設定し`own`が省いているフィールドは`null`として、順序の異なるキー付きリストは、取り除く項目に続けてリストを並べる形で書かれます。`mergeConfigLayers(general, diffConfigLayers(general, own))`は、キーの順序を除いて`own`と一致します。
-- **`leastConfigOverride(general, own, normalize)`**：同じ上書きから、`normalize`（たとえば`stripConfigDefaults`）を通した後では差の出ない`null`と削除を除いたものです。共通設定の値が`own`の言語の既定値でもある場合がこれに当たります。バンドルを書き出す側はこれを使います。
-- **`commonConfig(configs)`**：すべての設定が同じ値にしているフィールドを返します。オブジェクトはフィールドごとに、キー付きリストは項目ごとに比べます。各版が設定全体を持っている場合、これで共通設定が得られ、`diffConfigLayers`で各版の上書きが得られます。
-- **`overridePaths(override)`**：上書きが設定するすべてのフィールドを、リストの項目をキーで示したパスとして返します（`headings.levels[level=2].fontSize`）。`null`と取り除いた項目もフィールドとして数えます。`sandbox_get_config`が`ownFields`として返すのはこのパスです。
-- **`REMOVE_ENTRY`**：`"$remove"`キー。
-- **`ConfigOverride`**：上書きの型。
+- **`mergeConfigLayers(general, override)`**：上の表の規則に従って、その版が実際に組版に使う設定を返します。どちらの入力も破壊的に変更せず、上書きが空なら `general` をそのまま返します。
+- **`diffConfigLayers(general, own)`**：`general` を `own` に変換するための上書きオブジェクトを生成します。`general` にあって `own` で消されているフィールドは `null` に、並び順が変わったキー付きリストは削除エントリーに続けて新しいリストを並べる形で出力されます。`mergeConfigLayers(general, diffConfigLayers(general, own))` は、キーの順序を除いて `own` と一致します。
+- **`leastConfigOverride(general, own, normalize)`**：共通設定の値がすでに `own` の言語の既定値と一致している場合など、`normalize`（たとえば `stripConfigDefaults`）を通した後に意味を持たない `null` や削除指定を省いた最小の上書きを返します。バンドルの書き出し時に使われる関数です。
+- **`commonConfig(configs)`**：複数版の設定配列から、すべての版で値が一致しているフィールドだけを抽出します（オブジェクトはフィールドごと、キー付きリストは項目ごとに比較）。各版の設定一式が手元にあるとき、共通設定を抜き出して `diffConfigLayers` で各版の上書きを作るのに便利です。
+- **`overridePaths(override)`**：上書きが変更しているすべてのパスを、`headings.levels[level=2].fontSize` のようにキーを角括弧で示した形式で一覧化します（`null` や削除指定も数えます）。`sandbox_get_config` が `ownFields` として返すのもこのパスです。
+- **`REMOVE_ENTRY`**：`"$remove"` キー定数。
+- **`ConfigOverride`**：上書きオブジェクトを表す TypeScript 型。
 
-`openBundle`は、読み込んだ版のマージ済みの`config`を返します。`localized`の項目を持つバンドルでは、`readBundle`は`sharedConfig`も返します。同じ規則と同じフォントで読んだ共通設定です。`planBundle`は内容の中で`sharedConfig`を受け取ります。その場合、マニフェストの`config`はそこから書かれ、主言語を含むすべての版が`localized`の上書きとして書かれます。
+`openBundle` は読み込んだ版のマージ済み `config` を返しますが、多言語バンドルに対して `readBundle` を呼ぶと、同じ移行規則・フォント情報を反映した共通設定 `sharedConfig` もあわせて返します。書き出し側の `planBundle` に `content.sharedConfig` を渡すと、マニフェストのルート `config` がそこから生成され、主言語を含むすべての版が `localized` 以下の上書きとして書き出されます。
 
 ### デザインファイル
 
-デザインファイルは章のないバンドルで、本の見た目だけを持ち、内容は持ちません。マニフェストには`design: { parts: [...] }`と空の`chapters`があり、`config`にはそのパーツの設定だけが入り、設定が参照するフォントファイル（`fonts/`）とカラープロファイル（`profiles/`）をほかのバンドルと同じように含みます。`redistributable: false`のファミリーは含みません。Sandboxのデザインパネルと`postext design`がこのファイルを書き、本と同じリーダーで（`configVersion`の移行も含めて）読み込みます。postext 1.78 の Sandbox はデザインをバンドルではなくテンプレート（`.postext-template.json`）として保存していました。現在の Sandbox はそれをデザインとして読み込みます。
+**デザインファイル**は本文（章）を持たない `.postext` バンドルで、書籍のコンテンツを切り離して視覚的なデザイン設計だけを持ち運ぶための形式です。マニフェストには `design: { parts: [...] }` と空の `chapters` 配列が入り、`config` には選択したパーツの設定だけが収まります。設定が参照するフォント（`fonts/`）や ICC カラープロファイル（`profiles/`）も通常のバンドルと同様に同梱されます（`redistributable: false` のファミリーは除外）。Sandbox のデザインパネルと `postext design` がこのファイルを生成し、通常の書籍と同じリーダーで（`configVersion` の移行も含めて）読み込みます。なお、postext 1.78 の Sandbox が書き出していた旧テンプレート形式（`.postext-template.json`）も、現在の Sandbox ではデザインファイルとしてそのまま読み込めます。
 
-パーツはデザインパネルのグループで、`DESIGN_PARTS`に並んでいます：`page`、`writing`、`colors`、`text`、`composition`、`headings`、`lists`、`figures`、`callouts`、`exercises`、`comics`、`running`、`parts`、`output`、`folio`、`advanced`。各パーツがどの設定を持つかは`DESIGN_PART_KEYS`にあります。複数のグループが共有する設定はフィールド単位で分かれます。`page.binding`と`layout.writingMode`は`writing`、`page.cutLines`は`output`、`page.baselineGrid`は`advanced`、`page`と`layout`の残りは`page`です。`bodyText`も分かれます（postext 1.80以降）。組版規則、つまり`hyphenation`のフィールド`minWordLength`、`leftMin`、`rightMin`、`capitalized`、`fewerHyphens`、`ladders`、`maxConsecutive`、`ladderPenalty`、`lastWord`、`lastWordPenalty`と、`hyphenateAcrossColumns`、`stacks`、`stackMinCharacters`、`stackPenalty`、`citationBreaks`、`citationBreakPenalty`、`operatorBreaks`、`operatorBreakPenalty`は`composition`、残りは`text`です。デザインの文字組みを適用しても本の組版規則はそのまま残り、規則を適用しても文字組みはそのままです。postext 1.79以前のデザインファイルで、`text`にこれらの規則の一部があるものは、パーツに`composition`を含むものとして読まれるので、規則は引き続き設定されます。パーツが使うカスタムフォントと、パーツに絞った章スタイルも一緒に入ります。本全体の設定（`BOOK_OWN_KEYS`：言語、組み方向、数字、リソースの種類、チェック、デバッグ）はデザインに含まれません。型によって、`PostextConfig`のすべてのキーはいずれかのパーツかこの一覧に属します。
+パーツとはデザインパネル上のグループ区分で、`DESIGN_PARTS` に定義されています（`page`、`writing`、`colors`、`text`、`composition`、`headings`、`lists`、`figures`、`callouts`、`exercises`、`comics`、`running`、`parts`、`output`、`folio`、`advanced`）。各パーツに含まれる設定キーは `DESIGN_PART_KEYS` に定義されており、1つの設定オブジェクトが複数の関心にまたがる場合はフィールド単位で次のように振り分けられます。
 
-- `extractDesign(config, parts?)`は既定値を除いて本のデザインを取り出します。
-- `applyDesign(config, design, parts?)`は本にデザインを適用します。デザインが設定しない項目は既定値に戻り、名前付きスタイルはidで統合され（本のほかのスタイルは残る）、フォントはファミリーで統合され、デザインが参照するパレットの色も入ります。
-- `revertDesign(current, before, applied)`はデザインを外し、置き換えた設定だけを戻します。
-- `COMPOSITION_CONVENTIONS`（postext 1.80以降）は組版の慣習の一覧です。慣習は組版の伝統ごとの規則で、それぞれ`composition`パーツだけの設定として、スペイン語（`composition-es`）、アメリカ英語とイギリス英語（`composition-en-us`、`composition-en-gb`）、フランス語（`composition-fr`）、ドイツ語（`composition-de`）があります。[組版の慣習](/ja/docs/configuration-text#組版の慣習)を参照してください。`compositionConventionFor(tag)`は言語タグに対応する慣習を探し（地域のない英語と、GB、UK、IE、AU、NZ以外の地域の英語はアメリカ英語とみなします）、`compositionConventionDesign(convention)`はそれを`applyDesign`用のデザインとして返し、`followsCompositionConvention(config, convention)`は本の規則がすでに慣習と一致しているかを返します。
-- `designMissingStyles(chapters, before, after, resources)`は本文が使っているのにデザインが定義していないスタイルidを挙げます。
-- `createDesignBundle({ name, design, files, locale, localized })`はデザインファイルを書き、`openDesignBundle(bytes, { locale, maxBytes })`はそれを読みます（既定では圧縮時・展開時とも最大64 MB、マニフェストのほかはフォントとプロファイルのみ）。本全体のバンドルならそのデザインを読みます（`fromBook: true`）。
+- `page` と `layout` のうち、`page.binding` と `layout.writingMode` は `writing`、`page.cutLines` は `output`、`page.baselineGrid` は `advanced`、それ以外の項目は `page` に属します。
+- postext 1.80 以降では `bodyText` も分割されます。組版規則にあたる項目——`hyphenation` 内の `minWordLength`・`leftMin`・`rightMin`・`capitalized`・`fewerHyphens`・`ladders`・`maxConsecutive`・`ladderPenalty`・`lastWord`・`lastWordPenalty`、および `hyphenateAcrossColumns`・`stacks`・`stackMinCharacters`・`stackPenalty`・`citationBreaks`・`citationBreakPenalty`・`operatorBreaks`・`operatorBreakPenalty`——は `composition` に属し、書体・サイズ・行送りなどの文字組み項目は `text` に残ります。これにより、デザインの書体や文字組みだけを差し替えても本の禁則・組版規則は維持され、逆に組版規則だけを適用しても文字組みは保たれます。postext 1.79 以前のデザインファイルで `text` 側にこれらの規則が含まれている場合は、読み込み時に `composition` パーツも含むものとして扱われるため設定は失われません。
+
+選択したパーツが使うカスタムフォントや、そのパーツに絞った章スタイルもデザインに含まれます。一方で、本そのものに固有の設定（`BOOK_OWN_KEYS`：言語・組み方向・数字表記・リソース種別・チェック設定・デバッグ表示）はデザインファイルには入りません。TypeScript の型定義上、`PostextConfig` のすべてのキーはいずれかのパーツか `BOOK_OWN_KEYS` のどちらかに属するよう保証されています。
+
+- `extractDesign(config, parts?)`：既定値を省いたうえで、本のデザイン設定を抽出します。
+- `applyDesign(config, design, parts?)`：本にデザインを適用します。デザイン側で指定されていない項目は既定値に戻り、名前付きスタイルは `id` でマージされ（本が独自に持つ他のスタイルは残ります）、フォントはファミリー単位で統合され、デザインが参照するパレット色も取り込まれます。
+- `revertDesign(current, before, applied)`：適用したデザインを取り消し、置き換えられた設定だけを元に戻します。
+- `COMPOSITION_CONVENTIONS`（postext 1.80 以降）：主要な組版伝統に基づく `composition` パーツ専用のプリセット一覧です。スペイン語（`composition-es`）、アメリカ英語とイギリス英語（`composition-en-us`、`composition-en-gb`）、フランス語（`composition-fr`）、ドイツ語（`composition-de`）が用意されています（[組版の慣習](/ja/docs/configuration-text#組版の慣習)を参照）。`compositionConventionFor(tag)` は言語タグに合う慣習を返し（地域指定なしの `en` および `GB`・`UK`・`IE`・`AU`・`NZ` 以外の英語はアメリカ英語とみなされます）、`compositionConventionDesign(convention)` は `applyDesign` に渡せるデザイン形式へ変換し、`followsCompositionConvention(config, convention)` は設定がすでにその慣習と一致しているかを判定します。
+- `designMissingStyles(chapters, before, after, resources)`：本文中で使われているにもかかわらず、適用後のデザインで未定義となったスタイル ID をリストアップします。
+- `createDesignBundle({ name, design, files, locale, localized })` / `openDesignBundle(bytes, { locale, maxBytes })`：デザインファイルの書き出しと読み込みを行います（`openDesignBundle` は既定で圧縮・展開時とも最大 64 MB まで許容し、マニフェスト以外はフォントとカラープロファイルのみを受け付けます）。`fromBook: true` を指定すれば、通常の書籍バンドルからデザインだけを読み取ることもできます。
 
 ```ts
 import { DESIGN_PARTS, applyDesign, extractDesign } from "postext";
@@ -425,20 +467,20 @@ const config = applyDesign(otherBook.config, opened.design);
 
 ### ライブサンプル：バンドルを作成する
 
-このCodePenのサンプルは、SVGの図を含む2章の本を作り、`createBundle`が書き出したファイルとマニフェストを一覧表示します。アーカイブをダウンロードできるようにしてから、`openBundle`で開き直して最初のページを描画します。数行で往復のすべてを行うサンプルです。ダウンロードしたファイルをSandboxで読み込めば、そこで作業を続けられます。
+この CodePen サンプルでは、SVG 図版を含む 2 章の本を組み立てて `createBundle` で書き出し、生成されたアーカイブ内のファイル一覧と `preset.json` を表示します。生成した `.postext` ファイルをダウンロードできるほか、その場で `openBundle` で開き直して 1 ページ目を描画する一連の往復を数行のコードで確認できます。ダウンロードしたファイルはそのまま Sandbox に読み込んで編集を続けられます。
 
 <CodePenExample name="create-bundle" title="Postext · .postextバンドルを作成する" description="postextのcreateBundleで.postextファイルを書き出し、ダウンロードして開き直します。" height={640} />
 
 ### バンドルの活用
 
-Sandbox、エージェントスキル、`postext`パッケージはどれも同じファイルを読み書きするので、`.postext`ファイルは本をツールからツールへ渡す手軽な手段になります。
+Sandbox、エージェントスキル、`postext` パッケージのいずれもがまったく同じ `.postext` 形式を読み書きするため、ビジュアルな編集と自動化されたコード処理を自在に行き来できます。
 
-- **バンドルから始める**。既存の出版物を[エージェントスキル](/ja/docs/skill)で移植するか、[Sandbox](/ja/sandbox)で本をデザインして書き出します（**本**パネルの、その本の行の⋯メニューにある**ダウンロード（.postext）**）。そのファイルをプログラムから`openBundle`で読み込み、canvas、HTML、PDFに描画します。ファイルを本のソースとして手元に置き、章、設定、リソースをコードで編集して`createBundle`で書き戻すか、変わるたびに読み込み直します。
-- **Sandboxでデバッグし、微調整する**。プログラムの出力に手直しが必要なとき（図が違うページに入る、見出しのスタイル、段末そろえなど）は、プログラムが組んだものを`createBundle`で書き出します。そのファイルをSandboxで読み込み（**本 → 新規 → .postextファイルを開く…**）、ライブプレビュー、**検査**パネル、PDFビューを見ながらテキスト、デザイン、図を直して、もう一度書き出します。プログラムは修正されたファイルを`openBundle`で読み込みます。あるいは、変わった部分をコードに書き戻します。マニフェストの`config`には既定値と異なる値だけが入っているので、短い差分として読めます。
+- **ビジュアル環境や AI 移植から始める**。既存の出版物を[エージェントスキル](/ja/docs/skill)で変換するか、[Sandbox](/ja/sandbox) でデザインを組んで書き出します（**本**パネル内の該当行の `⋯` メニューから<strong>ダウンロード（.postext）</strong>を選択）。そのファイルをコードから `openBundle` で読み込めば、Canvas・HTML・PDF へそのまま出力できます。アーカイブ自体を本のマスターデータとして扱い、章・設定・リソースをプログラムで更新して `createBundle` で書き戻す運用も可能です。
+- **Sandbox で組版を検査し、仕上げる**。プログラム生成した出力の組版を細かく追い込みたいとき（図版のページ収まり、章扉の見栄え、段末そろえのバランスなど）は、まずコードが組んだ内容を `createBundle` で書き出します。そのファイルを Sandbox で開き（<strong>本 → 新規 → .postextファイルを開く…</strong>）、ライブプレビューや**検査**パネル、PDF ビューを確認しながらテキスト・デザイン・図版を調整して再度書き出せば、そのままプログラム側の `openBundle` に取り込めます。また、`preset.json` の `config` には既定値から変えた項目しか出力されないため、変更点だけを簡潔な差分としてコード側へ転記するのも容易です。
 
 ### 本の一部を結合する
 
-分けて作った本（別々に変換したり組んだりして、それぞれ独立した`.postext`として書き出した章）は、`joinBundleFiles`で1冊に結合し直せます。これは`postext join`と、Sandboxの**章を読み込む**の土台になっている関数です（postext 1.99以降）。
+章ごとに別々の担当者が執筆・変換・組版を行い、それぞれ独立した `.postext` ファイルとして書き出している場合でも、`joinBundleFiles` を使えば 1 冊の本に統合できます。これは `postext join` コマンドおよび Sandbox の**章を読み込む**機能の基盤となっている API です（postext 1.99 以降）。
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -452,16 +494,20 @@ const joined = await joinBundleFiles(book, part, { renames: { 'fig-1-1': 'fig-9-
 const bytes = zipBundle(Object.fromEntries(joined.files));
 ```
 
-`choices`（取り込む側の章ごとに1つの`{ action: 'add' | 'replace' | 'skip', number }`）と`renames`で提案を変え、`locale`で多言語の本の言語版を選びます。成り立たない指定や名前は例外を投げます。`inspectBundleJoin`は、それを先に`problems`と`badNames`として挙げます。本のマニフェストは書き直さずに編集するので、結合で触れない部分はバイト単位で元のままです。規則はSandboxと同じです。章は`chapterNumbers(chapters, config, start)`で、組版と同じように数えます。リソースの名前を変えるのは、本が自分のリソース（章、本のデザイン、別のリソースで使うもの）を使い続ける場合だけで、取り込むフォントファミリーは本にないものだけです。本を独自のレコードで保持するホストは、`planPartJoin(book, part, choices, renames)`から同じ計画をデータで受け取れます。手順、名前を変えたリソース、フォントが含まれ、ファイルには手を付けません。番号のない章（表紙、序文、参考文献）は既定では取り込みません。Sandboxの**章を読み込む**と`postext join`が使う`proposeChoices(book, part, { placeUnnumbered: true })`は、そうした章を`at`で配置します。その位置にある番号のない本の章を置き換えるか、その章の後に入れます（`-1`：先頭）。本の最後の番号より後の番号を持つ新しい章は、後付けの前に入ります（postext 1.116以降）。複数のファイルから集めたパートは、各章の番号を`numbers`で、番号のない各章の位置を`places`で渡します。`inspectBundleJoin`と`joinBundleFiles`はパートのリストも受け取ります。`.postext`には`{ name, files }`、Markdownの章には`{ name, markdown }`を使い、Sandboxや`postext join`と同じように`gatherParts`で集めます。各リソースは自分のファイルの画像を伴います（postext 1.116以降）。`placeUnnumbered: true`を指定すると、番号のない章も配置します。
+提案された結合計画をカスタマイズしたい場合は、`choices`（取り込む章ごとに `{ action: 'add' | 'replace' | 'skip', number }`）と `renames` を指定し、多言語の本では `locale` で対象の版を選びます。整合性の取れない指定や名前の衝突があると例外が投げられるため、事前に `inspectBundleJoin` を呼んで `problems` や `badNames` を確認しておくと安全です。
+
+結合処理はマニフェスト全体を再生成するのではなく元のマニフェストに差分パッチを当てるため、結合に関与しない部分はバイト単位でそのまま維持されます。章番号は組版エンジンと同じ `chapterNumbers(chapters, config, start)` の規則で数えられます。リソースのリネームが行われるのは、受け入れ側の本が衝突した ID を引き続き使用している場合（章・デザイン枠・別リソースからの参照）のみで、フォントファミリーも本にまだ含まれていないものだけがコピーされます。ZIP ではなく独自のデータベース等に本を保存しているアプリケーションでは、`planPartJoin(book, part, choices, renames)` を呼ぶことでファイルに触れずに同じ結合計画（手順、リネームされたリソース、追加フォントを含む）を純粋なデータとして受け取れます。
+
+番号のない章（表紙、序文、参考文献など）は既定では取り込まれませんが、Sandbox の**章を読み込む**や `postext join` が利用している `proposeChoices(book, part, { placeUnnumbered: true })` では、そうした章を `at` で配置します（その位置にある番号のない既存の章を置き換えるか、その章の後ろに挿入します。`-1` は先頭を表します）。また、本の最後の章番号より大きい番号を持つ新しい章は、後付けの前に挿入されます（postext 1.116 以降）。複数のファイルから集めたパートを扱う場合は、各章の番号を `numbers`、番号のない章の位置を `places` として渡します。`inspectBundleJoin` と `joinBundleFiles` はパートの配列も直接受け取ることができ、`.postext` には `{ name, files }`、Markdown の章には `{ name, markdown }` を渡して、Sandbox や `postext join` と同じく `gatherParts` で集約します（各リソースには元のファイルに含まれる画像がそのまま伴います。postext 1.116 以降）。ここでも `placeUnnumbered: true` を指定すれば、番号のない章も配置対象に含められます。
 
 ### 低レベルAPI
 
-`postext/bundle`は、`openBundle`と`createBundle`の土台になる部品も公開しています。バンドルを独自の方法で保存したり配信したりするホスト（HTTPで配信する展開済みのディレクトリー、データベースのレコードなど）向けです。
+展開済みディレクトリーを HTTP 配信したり、データベースのレコードとして章やアセットを管理したりと、独自のストレージ・配信方式を採るアプリケーション向けに、`postext/bundle` は `openBundle` と `createBundle` の内部を支える低レベル部品も公開しています。
 
-- **`openBundleZip(bytes)` / `zipBundle(files, { mtime })`**：アーカイブの層。開くときはトップレベルのフォルダーを許容し、`__MACOSX`の項目とドットファイルを無視します。バンドルの外に出るパスは拒否します。`mtime`は`createBundle`の入力と同じようにファイルの日時を決めます。
-- **`readBundle(manifest, readFile, options)`**：マニフェストと`readFile(path)`コールバックから、章、設定、リソース、画像、フォントを読み込み、複数の言語を収めたバンドルでは共通設定を`sharedConfig`として読み込みます。`options`では、ロケール、ファイルidの命名方法（`ids`）、基本設定（`baseConfig`。マニフェストの設定の下に置かれます。既定ではバンドルの言語での`bundleBaseConfig`のパレットとリソースタイプで、その言語は`resolveBundleConfigLocale(manifest, locale)`が返します。独自の`baseConfig`を渡すホストは、それをこの言語にローカライズしてください。`CONFIG_VERSION`より古いマニフェストでは、その記録が求める固定が、マニフェストとロケールが上書きせずに残す基本設定のキーにも適用されます。ただし見出しの改ページは除きます。[postext 1.4以前で書き出したバンドル](#postext-14以前で書き出したバンドル)を参照）、固有のサイズの計測方法を指定します。`readResolution`は各ビットマップの解像度をファイルから読み取り、`bitmap.fileResolution`に入れます。バンドルが`layout.bitmapResolution: 'file'`を指定しているときは、既定でtrueです。
-- **`planBundle(meta, content)` / `resolveBundleFiles(plan, sources)`**：書き出し側。純粋な計画（ファイル名とマニフェスト）と、`readBlob` / `readFont`コールバックによるバイト列の解決に分かれています。`content.sharedConfig`を渡すと、共通設定を主言語の版とは別に書き出します（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。
-- **`isBundleManifest(value)`**、ロケールの選択関数（`pickChapterSpecs`、`pickLocaleOverrides`、`pickBundleView`、`resolveBundleLocale`、`resolveBundleConfigLocale`）、`svgSize` / `bitmapSize` / `bitmapInfo`（ビットマップのピクセル数と、ファイルに記載された解像度）、形式の型（`BundleManifest`、`BundleResourceSpec`、`BundleFontFamilySpec`、…）。
-- **`CONFIG_VERSION`、`migrateConfig(config, configVersion, { content })`、`pinLegacyHeadingBreaks(config)`、`pinLegacyMathSize(config)`、`pinLegacyInlineGap(config)`、`pinLegacyBoxResourceGap(config)`、`pinLegacyHeadingMarks(config)`、`pinLegacyDropCapSize(config)`、`pinLegacyColonListRoom(config)`、`pinLegacyBoxChildCut(config)`、`pinLegacyDashBreaks(config)`、`pinLegacyRaggedBreaking(config)`、`pinLegacyHeadingSplit(config)`、`pinLegacyParagraphContainerSpacing(config)`、`pinLegacyHyphenBreaks(config)`、`pinLegacyVerseLayout(config)`、`pinLegacyPairedIndents(config)`、`pinLegacyHardBreaks(config)`、`pinLegacyCodeBlocks(config)`、`pinLegacyVerseTightening(config)`、`pinLegacyDesignOverflow(config)`、`pinLegacyGridBalancing(config)`、`pinLegacyTitleBreaks(config)`、`pinLegacyCircledNumbers(config)`、`pinLegacyDesignText(config)`、`pinLegacyInlineTableSplit(config)`、`pinLegacyFlowColumns(config)`、`pinLegacyOpenerHeadFloats(config)`、`pinLegacyLooseOrder(config)`、`pinLegacyWideFloatStretch(config)`、`pinLegacyTrailingStep(config)`、`pinLegacyIndexGroupSplit(config)`、`pinLegacyGridBreakRules(config)`、`pinLegacyNoteBreaks(config)`、`pinLegacyLatinSpacingEdge(config)`、`pinLegacyInlineCaptionSide(config)`、`pinLegacyRefLabelBreaks(config)`、`pinLegacyBalloonPlacement(config)`、`pinLegacyScriptContext(config)`、`pinLegacyShapingLanguage(config)`、`pinLegacyTaskBox(config)`、`LEGACY_MATH_SIZE`**（0.5 ÷ 0.442）：保存した設定を現在の規則で表したものにします（[postext 1.4以前で書き出したバンドル](#postext-14以前で書き出したバンドル)を参照）。`readBundle`はこれを適用します。設定を独自の方法で保存するホストも、保存したコピーごとに1回ずつ適用できます。
+- **`openBundleZip(bytes)` / `zipBundle(files, { mtime })`**：ZIP アーカイブ層。展開時は単一のトップレベルフォルダーの存在を許容し、`__MACOSX` などの管理項目やドットファイルを無視しつつ、バンドル外へのパストラバーサルは拒否します。圧縮時の `mtime` は `createBundle` と同じ仕様で各ファイルの更新日時を設定します。
+- **`readBundle(manifest, readFile, options)`**：マニフェストと `readFile(path)` コールバックを受け取り、章・設定・リソース・画像・フォントを読み込みます（多言語バンドルでは `sharedConfig` も返します）。`options` では対象 `locale`、ファイル ID の解決方式（`ids`）、画像固有サイズの計測方法、`readResolution`（画像ファイル内の埋め込み DPI を読み取って `bitmap.fileResolution` に格納するフラグ。`layout.bitmapResolution: 'file'` が有効な場合は既定で `true`）、および `baseConfig` を指定できます。`baseConfig` はマニフェスト設定の下に敷かれるベース設定であり、既定では `resolveBundleConfigLocale(manifest, locale)` が返す言語に合わせた `bundleBaseConfig` のパレットとリソース種別が使われます（独自の `baseConfig` を渡す場合は、同じ言語にローカライズしたものを用意してください）。`CONFIG_VERSION` より古いマニフェストでは、見出しの改ページを除く互換性ピンが、マニフェストとロケール上書きのどちらも触れずに残した `baseConfig` のキーにも適用されます（[postext 1.4以前で書き出したバンドル](#postext-14以前で書き出したバンドル)を参照）。
+- **`planBundle(meta, content)` / `resolveBundleFiles(plan, sources)`**：2 段階に分かれた書き出し API です。ファイル名とマニフェストを組み立てる純粋な計画フェーズと、`readBlob` / `readFont` コールバックで実バイト列を解決するフェーズに分かれています。`content.sharedConfig` を渡すと、共通設定を主言語版とは切り分けて書き出します（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。
+- **検査関数と型定義**：`isBundleManifest(value)`、ロケール解決関数群（`pickChapterSpecs`、`pickLocaleOverrides`、`pickBundleView`、`resolveBundleLocale`、`resolveBundleConfigLocale`）、画像メタデータ読み取り関数（`svgSize`、`bitmapSize`、ピクセル寸法と埋め込み解像度を返す `bitmapInfo`）、および各種型（`BundleManifest`、`BundleResourceSpec`、`BundleFontFamilySpec` など）。
+- **バージョン移行ヘルパー**：`CONFIG_VERSION`、`migrateConfig(config, configVersion, { content })`、`LEGACY_MATH_SIZE`（`0.5 ÷ 0.442`）、および各ピン留め関数——`pinLegacyHeadingBreaks(config)`、`pinLegacyMathSize(config)`、`pinLegacyInlineGap(config)`、`pinLegacyBoxResourceGap(config)`、`pinLegacyHeadingMarks(config)`、`pinLegacyDropCapSize(config)`、`pinLegacyColonListRoom(config)`、`pinLegacyBoxChildCut(config)`、`pinLegacyDashBreaks(config)`、`pinLegacyRaggedBreaking(config)`、`pinLegacyHeadingSplit(config)`、`pinLegacyParagraphContainerSpacing(config)`、`pinLegacyHyphenBreaks(config)`、`pinLegacyVerseLayout(config)`、`pinLegacyPairedIndents(config)`、`pinLegacyHardBreaks(config)`、`pinLegacyCodeBlocks(config)`、`pinLegacyVerseTightening(config)`、`pinLegacyDesignOverflow(config)`、`pinLegacyGridBalancing(config)`、`pinLegacyTitleBreaks(config)`、`pinLegacyCircledNumbers(config)`、`pinLegacyDesignText(config)`、`pinLegacyInlineTableSplit(config)`、`pinLegacyFlowColumns(config)`、`pinLegacyOpenerHeadFloats(config)`、`pinLegacyLooseOrder(config)`、`pinLegacyWideFloatStretch(config)`、`pinLegacyTrailingStep(config)`、`pinLegacyIndexGroupSplit(config)`、`pinLegacyGridBreakRules(config)`、`pinLegacyNoteBreaks(config)`、`pinLegacyLatinSpacingEdge(config)`、`pinLegacyInlineCaptionSide(config)`、`pinLegacyRefLabelBreaks(config)`、`pinLegacyBalloonPlacement(config)`、`pinLegacyScriptContext(config)`、`pinLegacyShapingLanguage(config)`、`pinLegacyTaskBox(config)`——は、保存された設定を現行規則の形式へ変換します（[postext 1.4以前で書き出したバンドル](#postext-14以前で書き出したバンドル)を参照）。`readBundle` はこれらを自動実行するため、独自形式で設定を永続化するアプリケーションでも、保存した設定ごとに 1 回ずつ適用できます。
 
-Sandboxはこれらの上に作られています。Sandboxは独自の保存用idと`layouts.json`のページ記録を加えます。
+Sandbox 自体もこれらのプリミティブの上に構築されており、独自の保存用 ID と `layouts.json` のページ数キャッシュだけを上乗せしています。

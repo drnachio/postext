@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: còmics',
   sidebarTitle: 'Paràmetres de còmics',
-  description: 'Com es configuren els còmics: el marc i els carrers de les pàgines, els estils de vinyeta i de bafarada, la retolació i el repartiment de personatges',
+  description: 'Referència completa per configurar còmics i manga a Postext: marc i carrers de pàgina, estils de vinyeta i bafarada, retolació i repartiment de personatges',
   lang: 'ca',
   lastUpdated: '2026-10-19',
   readingTime: '8 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els paràmetres de les pàgines de còmic. Fixes el marc de la pàgina i l'espai entre vinyetes. Tries la lletra i la mida de la retolació. Defineixes com es dibuixen les bafarades, les cartel·les i les onomatopeies. També pots donar la llista de personatges, perquè cadascun parli amb el seu propi estil. La guia de còmics explica com escriure les pàgines.",
+  plainSummary: "Aquesta referència aplega tots els paràmetres per donar forma a pàgines de còmic, manga i tires. Hi pots ajustar el marc de la pàgina, els carrers entre vinyetes i l'acabat de cada marc. També controles la tipografia i les regles de retolació, així com l'aspecte de les bafarades, les cartel·les i les onomatopeies. A més, pots definir el repartiment de personatges perquè cada veu conservi automàticament el seu propi estil. Si vols aprendre a escriure el guió i les vinyetes en Markdown, consulta la guia de còmics.",
 };
 
 # Configuració: còmics
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## Còmics
 
-La propietat `comics` configura les pàgines de còmic (`:::page`), les tires (`:::strip`) i les dobles pàgines: el marc i els carrers a partir dels quals es retallen les vinyetes, els estils de vinyeta, la retolació, els estils de bafarada i el repartiment. Només la tenen en compte els documents amb còmics: un document sense còmics es compon exactament igual que abans, i un document amb còmics però sense secció `comics` fa servir els valors per defecte de la seva llengua. El marcatge i la manera com es retolen les pàgines s'expliquen a [Còmics](/ca/docs/comics).
+La secció `comics` governa tota la maquetació visual de les pàgines de còmic (`:::page`), les tires (`:::strip`) i les dobles pàgines: des del marc i els carrers que retallen les vinyetes fins als estils de marc, la retolació, les bafarades i el repartiment de personatges.
+
+Aquesta configuració només afecta els documents que inclouen contingut de còmic. Un llibre convencional la ignora per complet, i un còmic que no defineixi la secció `comics` adopta automàticament uns valors per defecte adaptats a la seva llengua. Per veure com s'escriu el marcatge del guió i com es retolen les vinyetes, consulta [Còmics](/ca/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>L'ordre de les vinyetes dins d'una filera. <code>'auto'</code> llegeix de dreta a esquerra en un document de dreta a esquerra, en un document vertical i en japonès i xinès tradicional; en els altres casos (xinès simplificat i coreà inclosos), segueix el sentit d'<code>artDirection</code>. L'atribut <code>direction</code> d'una pàgina té prioritat. Amb <code>page.binding: 'auto'</code>, un llibre amb còmics que es llegeixen de dreta a esquerra s'enquaderna per la dreta.</td>
+      <td>Ordre de lectura de les vinyetes dins de cada filera. Amb <code>'auto'</code>, es llegeix de dreta a esquerra en documents RTL, verticals, en japonès o en xinès tradicional; en la resta de casos (inclosos el xinès simplificat i el coreà), segueix el valor d'<code>artDirection</code>. L'atribut <code>direction</code> d'una pàgina concreta sempre té prioritat. Si <code>page.binding</code> és <code>'auto'</code>, un llibre amb còmics de dreta a esquerra s'enquaderna automàticament per la dreta.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>El sentit de lectura per al qual es va dibuixar l'art: <code>'rtl'</code> per al manga.</td>
+      <td>Sentit de lectura amb què es van dibuixar les planxes originals: fes servir <code>'rtl'</code> per al manga.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Reflecteix els dibuixos d'una pàgina que es llegeix en el sentit contrari a <code>artDirection</code>. Amb <code>mirror=false</code>, una vinyeta conserva el dibuix tal com es va dibuixar.</td>
+      <td>Reflecteix horitzontalment les il·lustracions d'una pàgina quan es llegeix en el sentit contrari a <code>artDirection</code>. Si una vinyeta indica <code>mirror=false</code>, conserva l'orientació original del dibuix.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>els marges de la pàgina</td>
-      <td>Marges propis per a les pàgines de còmic (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Les vinyetes es retallen de la caixa que deixen aquests marges; si no es defineixen, de la caixa de text de la pàgina.</td>
+      <td>Marges específics per a les pàgines de còmic (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Les vinyetes es retallen dins de la caixa que delimiten aquests marges; si no es defineixen, s'utilitza la caixa de text de la pàgina.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>L'espai entre fileres. L'atribut <code>gutter</code> d'una pàgina té prioritat.</td>
+      <td>Carrer horitzontal entre fileres de vinyetes. L'atribut <code>gutter</code> d'una pàgina concreta té prioritat.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>L'espai entre vinyetes contigües d'una filera.</td>
+      <td>Carrer vertical entre vinyetes contigües d'una mateixa filera.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
-      <td>vegeu més avall</td>
-      <td>L'estil de vinyeta per defecte.</td>
+      <td>consulta més avall</td>
+      <td>Estil de vinyeta aplicat per defecte a tot el llibre.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Estils de vinyeta amb nom, que es trien amb <code>:::page&#123;style=…&#125;</code> o <code>::panel&#123;style=…&#125;</code>. Cadascun té un <code>id</code>, un <code>name</code> opcional (només per a les interfícies d'edició) i els camps d'un estil de vinyeta; els camps que no es defineixen prenen el valor de <code>panel</code>.</td>
+      <td>Estils de vinyeta amb nom, seleccionables amb <code>:::page&#123;style=…&#125;</code> o <code>::panel&#123;style=…&#125;</code>. Cada entrada inclou un <code>id</code>, un <code>name</code> opcional (només per a interfícies visuals) i les propietats d'estil que vulguis ajustar; els camps omesos hereten el valor de <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
-      <td>vegeu més avall</td>
-      <td>La lletra, el cos i les normes de la casa de totes les bafarades del llibre.</td>
+      <td>consulta més avall</td>
+      <td>Tipografia, cos de lletra i regles editorials de retolació compartides per totes les bafarades del llibre.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>els nou estils integrats</td>
-      <td>Estils de bafarada per tipus. Els integrats hi són sempre; una entrada amb l'id d'un d'ells el modifica, i una entrada amb un id nou afegeix un estil que parteix de <code>speech</code>.</td>
+      <td>Estils de bafarada segons el tipus d'intervenció. Els nou estils integrats sempre estan disponibles: una entrada amb l'<code>id</code> d'un estil integrat en modifica els paràmetres, mentre que un <code>id</code> nou crea un estil derivat de <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>Els personatges (vegeu <a href="#repartiment">Repartiment</a>).</td>
+      <td>Llista de personatges del còmic (consulta <a href="#repartiment">Repartiment</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Imprimeix les capçaleres i els folis a les pàgines de còmic. Si està desactivat, la pàgina de còmic només té vinyetes, però continua comptant en la numeració.</td>
+      <td>Mostra les capçaleres i els folis a les pàgines de còmic. Quan està desactivat, la pàgina mostra només les vinyetes, però continua comptant a la numeració general.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>sense definir</td>
-      <td>Per a les aplicacions amfitriones amb pàgines que no són fulls: compon les pàgines de còmic sobre un full imprès (<code>width</code>, <code>height</code>, <code>margins</code>) escalat a <code>fitWidth</code> px (i amb un màxim de <code>fitHeight</code> px d'alçada) a dalt de la pàgina. El fixa el visor HTML del Sandbox, i no es desa mai amb el document.</td>
+      <td>Pensat per a aplicacions amfitriones amb pàgines que no representen fulls físics: compon cada pàgina de còmic sobre un full imprès virtual (<code>width</code>, <code>height</code>, <code>margins</code>) escalat a <code>fitWidth</code> px (amb un topall de <code>fitHeight</code> px d'alçada) a la part superior. El visor HTML del Sandbox l'estableix automàticament i no es desa mai amb el document.</td>
     </tr>
   </tbody>
 </table>
 
 ### Estils de vinyeta
 
-`comics.panel` i cada entrada de `comics.panelStyles`:
+Aquestes propietats defineixen l'acabat de cada marc, tant a l'estil base `comics.panel` com a qualsevol estil amb nom de `comics.panelStyles`:
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Gruix de la vora; <code>0</code> no en dibuixa cap. La vora es traça sobre el contorn de la vinyeta.</td>
+      <td>Gruix de la vora traçada sobre el contorn de la vinyeta; amb <code>0</code> no es dibuixa cap línia.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>negre</td>
-      <td>Color de la vora (es pot vincular a la paleta).</td>
+      <td>Color de la vora; pot referenciar una entrada de la paleta del projecte.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Radi de les cantonades d'una vinyeta rectangular, limitat a la meitat del seu costat més curt. Una vinyeta tallada per una línia inclinada conserva les cantonades vives.</td>
+      <td>Radi de les cantonades en vinyetes rectangulars, limitat automàticament a la meitat del costat més curt. Les vinyetes escapçades per un tall inclinat mantenen les cantonades vives.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>Una línia neta, una línia feta a mà que tremola una mica (amb una llavor que surt de la mateixa vinyeta, de manera que és igual a cada composició) o cap vora.</td>
+      <td>Acabat del marc: una línia nítida, un traç orgànic lleugerament tremolós (generat de manera determinista a partir de la vinyeta perquè no variï mai entre compilacions) o sense vora.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>blanc</td>
-      <td>El farciment de sota el dibuix: el color d'una vinyeta buida i de les bandes que envolten un dibuix mostrat sencer.</td>
+      <td>Color de fons sota la il·lustració: és visible en vinyetes buides i a les bandes que envolten un dibuix encabit sencer.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> retalla el dibuix per omplir la vinyeta, sense entrar mai a la zona segura; <code>contain</code> el mostra sencer.</td>
+      <td>Com s'adapta la il·lustració al marc: <code>cover</code> omple tota la vinyeta retallant el sobrant sense envair mai la zona segura; <code>contain</code> mostra la imatge sencera dins de la vinyeta.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Les vinyetes d'aquest estil sobrepassen el marc fins al tall i la sang per cada costat que toca el marc.</td>
+      <td>Estén la vinyeta més enllà del marc fins al tall i la sang per cada costat que toca la vora de la caixa de pàgina.</td>
     </tr>
   </tbody>
 </table>
 
 ### Retolació
 
-`comics.lettering` defineix totes les bafarades del llibre. Hi ha un sol cos: un estil de bafarada el pot escalar (`fontScale`), i el text no es redueix mai perquè càpiga en una bafarada.
+En el còmic professional, la llegibilitat depèn d'una mida de lletra constant d'una pàgina a l'altra. Per això `comics.lettering` estableix un únic cos base per a totes les bafarades del llibre: un estil concret pot variar-lo proporcionalment amb `fontScale`, però Postext no redueix mai el text automàticament per encabir-lo a la força en una bafarada.
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>segons la llengua</td>
-      <td>La lletra de la retolació. Sense definir: <code>Comic Neue</code>; <code>Zen Antique</code> en japonès, <code>Noto Sans SC</code> en xinès simplificat, <code>LXGW WenKai TC</code> en xinès tradicional, <code>Playpen Sans Arabic</code> en àrab, persa i urdú, <code>Comic Relief</code> en grec i en ciríl·lic (<code>defaultComicFont(locale)</code>).</td>
+      <td>Tipografia principal de la retolació. Si s'omet, Postext tria automàticament <code>Comic Neue</code> per defecte; <code>Zen Antique</code> en japonès, <code>Noto Sans SC</code> en xinès simplificat, <code>LXGW WenKai TC</code> en xinès tradicional, <code>Playpen Sans Arabic</code> en àrab, persa i urdú, i <code>Comic Relief</code> en grec i ciríl·lic (<code>defaultComicFont(locale)</code>).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>El cos del text de les bafarades. Els còmics se solen retolar a entre 7 i 9 pt a la pàgina impresa.</td>
+      <td>Cos del text de les bafarades. En edició impresa, la retolació habitual se situa entre 7 i 9 pt.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Distància entre línies, com a múltiple del cos. Si es deixa el valor per defecte, les bafarades verticals, xineses i japoneses prenen 1,5 i les àrabs 1,45.</td>
+      <td>Interlineat expressat com a múltiple del cos. Quan es deixa el valor per defecte, les bafarades verticals, xineses i japoneses passen automàticament a 1,5 i les àrabs a 1,45.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>negre</td>
-      <td>Color del text.</td>
+      <td>Color del text de la retolació.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Posa tota la retolació en negreta o en cursiva. La retolació xinesa, japonesa i àrab no s'inclina mai.</td>
+      <td>Aplica negreta o cursiva a tota la retolació. Les escriptures xinesa, japonesa i àrab no s'inclinen mai.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espai extra entre lletres; <code>em</code> és relatiu al cos del text. No s'aplica mai a l'àrab. No canvia els glifs: les lligadures es conserven.</td>
+      <td>Espai addicional entre lletres; en <code>em</code> és relatiu al cos del text. No s'aplica mai a l'àrab i no altera els glifs, de manera que les lligadures es conserven intactes.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> retola en columnes verticals el japonès, el xinès tradicional i qualsevol document compost en escriptura vertical, i tota la resta en horitzontal. Les marques <code>vertical</code> o <code>horizontal</code> d'una línia de guió componen aquella línia d'una altra manera (vegeu <a href="/ca/docs/comics#retolació">Còmics › Retolació</a>).</td>
+      <td>Amb <code>'auto'</code>, retola en columnes verticals el japonès, el xinès tradicional i qualsevol document en escriptura vertical, i la resta en horitzontal. Les marques <code>vertical</code> o <code>horizontal</code> en una línia concreta del guió poden canviar puntualment l'orientació d'aquella intervenció (consulta <a href="/ca/docs/comics#retolació">Còmics › Retolació</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Tot en majúscules, l'aspecte clàssic de la retolació nord-americana i europea. Les escriptures sense majúscules queden com estan.</td>
+      <td>Converteix el text a majúscules per aconseguir el to clàssic de la retolació nord-americana i europea. No afecta les escriptures sense caixa alta.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Omet el punt que tanca una bafarada (<code>。</code> en el manga). <code>'auto'</code>: només en japonès i en xinès.</td>
+      <td>Suprimeix el punt final que tanca una bafarada (com <code>。</code> al manga). Amb <code>'auto'</code>, només s'aplica en japonès i xinès.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Retola el guió llarg com a <code>--</code>, un costum de la retolació nord-americana.</td>
+      <td>Substitueix el guió llarg per <code>--</code>, seguint la convenció clàssica de la retolació nord-americana.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Espai que es deixa entre una bafarada i la vora de la vinyeta. Una cartel·la enganxada a la vora no el respecta.</td>
+      <td>Marge de seguretat entre una bafarada i la vora de la vinyeta. Les cartel·les enganxades al marc ignoren aquesta separació.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Dues bafarades seguides del mateix personatge: els cossos es fusionen en un sol contorn, s'uneixen amb un coll estret o queden separats. Una línia del guió pot triar-ne un altre amb <code>join</code> o <code>join=false</code>.</td>
+      <td>Com s'enllacen dues bafarades consecutives del mateix personatge: fusionades en un únic contorn, unides per un coll estret o separades. Pots anul·lar-ho línia per línia al guió amb <code>join</code> o <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Retolació vertical: el màxim de caràcters en una columna d'una bafarada. Les onomatopeies es parteixen després de cinc.</td>
+      <td>En retolació vertical, nombre màxim de caràcters per columna dins d'una bafarada. Les onomatopeies es parteixen després de cinc caràcters.</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan una bafarada canvia de forma per cabre a la vinyeta, no parteix cap paraula xinesa per aconseguir-ho: cada paraula que la forma preferida deixava sencera i que les línies noves tallarien penalitza més que llegir una bafarada fora d'ordre, de manera que primer es mou la bafarada o se'n canvia l'ordre. La retolació japonesa, que es parteix per frases, no canvia. Amb <code>false</code> es retola com a postext 1.27; un document desat abans de la 1.28 que contingui un còmic es llegeix amb <code>false</code>.</td>
+      <td>Evita partir paraules xineses quan una bafarada canvia de proporcions per encabir-se a la vinyeta: trencar una paraula que cabia sencera penalitza més que alterar la posició, així que el motor prova abans de moure o reordenar la bafarada. No afecta la retolació japonesa, que ja es parteix per frases. Amb <code>false</code> recupera el comportament de postext 1.27; els documents amb còmics desats abans de la 1.28 es carreguen automàticament amb <code>false</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Estils de bafarada
 
-Cada entrada de `comics.balloonStyles` es posa per sobre de l'estil integrat del mateix id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), o per sobre de `speech` si l'id és nou. Els valors per defecte de sota són els de `speech`; la [pàgina Còmics](/ca/docs/comics#estils-de-bafarada) explica què canvia cada estil integrat. Les longituds en `em` són relatives al cos del text de la bafarada.
+Cada entrada de `comics.balloonStyles` sobreescriu l'estil integrat que tingui el mateix `id` (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), o parteix de `speech` si defineixes un `id` nou. La taula següent recull els valors per defecte de `speech`; a la [pàgina Còmics](/ca/docs/comics#estils-de-bafarada) tens el detall de què modifica cada estil integrat. Totes les mesures en `em` són relatives al cos de la bafarada.
 
 <table>
   <thead>
@@ -302,157 +304,157 @@ Cada entrada de `comics.balloonStyles` es posa per sobre de l'estil integrat del
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatori</td>
-      <td>La paraula amb què una línia del guió indica l'estil: <code>ben&#123;whisper&#125;: …</code> o <code>style=whisper</code>.</td>
+      <td>Identificador que fas servir al guió per invocar l'estil: <code>ben&#123;whisper&#125;: …</code> o <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom llegible, només per a les interfícies d'edició.</td>
+      <td>Nom llegible pensat només per a les interfícies d'edició.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>El contorn que envolta el text. <code>'none'</code> posa el text directament sobre el dibuix.</td>
+      <td>Forma del contorn que embolcalla el text. Amb <code>'none'</code>, les lletres s'imprimeixen directament sobre la il·lustració.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>blanc</td>
-      <td>Fons de la bafarada.</td>
+      <td>Color de fons de la bafarada.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>negre</td>
-      <td>Color del contorn.</td>
+      <td>Color de la línia del contorn.</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>Gruix del contorn.</td>
+      <td>Gruix de la línia del contorn.</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contorn discontinu (un xiuxiueig).</td>
+      <td>Dibuixa el contorn amb línia discontínua, habitual per a xiuxiuejos.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contorn doble.</td>
+      <td>Dibuixa un doble contorn.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Tremolor de mà del contorn, de 0 a 1, amb una llavor que surt de la mateixa bafarada, de manera que no canvia mai d'una composició a una altra.</td>
+      <td>Intensitat del traç tremolós a mà alçada, de 0 a 1. Utilitza una llavor determinista derivada de la mateixa bafarada perquè el resultat sigui sempre idèntic.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>L'exponent de la superel·lipse d'un oval: 2 és una el·lipse, i els valors més alts són més quadrats.</td>
+      <td>Exponent de la superel·lipse en bafarades ovalades: 2 dibuixa una el·lipse pura i els valors més alts tendeixen cap a una forma més quadrada.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>Les punxes d'una explosió; <code>0</code> les compta a partir del perímetre.</td>
+      <td>Nombre de punxes en una bafarada d'explosió; amb <code>0</code> es calculen automàticament segons el perímetre.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>La fondària de les punxes d'una explosió, com a fracció del radi del cos.</td>
+      <td>Profunditat de les punxes d'una explosió, expressada com a fracció del radi del cos.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>L'aire entre el text i el contorn.</td>
+      <td>Aire interior entre el text i el contorn de la bafarada.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>La proporció entre l'amplada i l'alçada que el tall de línies busca per al bloc de text (retolació horitzontal).</td>
+      <td>Proporció amplada/alçada que el motor busca en repartir les línies del text (en retolació horitzontal).</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>La cua.</td>
+      <td>Estil de la cua o delta que apunta al personatge.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>L'amplada de la cua on surt del contorn.</td>
+      <td>Amplada de la base de la cua on neix del contorn.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>Fins on arriba la cua cap al personatge, com a fracció de la distància entre el contorn i la boca.</td>
+      <td>Longitud de la cua cap al personatge, com a fracció de la distància entre el contorn i la boca.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>On apunta la cua: a la boca de l'àncora o al cap (bafarades de pensament).</td>
+      <td>Punt de l'àncora cap on s'orienta la cua: la boca (diàleg) o el cap (pensament).</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>On va la bafarada quan la línia no n'indica la posició: la col·loca la retolació, o bé va a una cantonada o a una vora de la vinyeta.</td>
+      <td>Ubicació per defecte quan la línia no n'especifica cap: deixant que el motor la col·loqui automàticament o fixant-la a una cantonada o vora de la vinyeta.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Enganxa a la vora de la vinyeta una bafarada de cantonada o de vora (cartel·les).</td>
+      <td>Enganxa a arran del marc de la vinyeta una bafarada situada a la cantonada o a la vora (molt útil per a cartel·les).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>la lletra de la retolació</td>
-      <td>La lletra d'aquest estil. <code>sfx</code> fa servir per defecte la lletra d'onomatopeies de la llengua: <code>Bangers</code>, <code>Dela Gothic One</code> en japonès, en grec i en ciríl·lic, <code>ZCOOL KuaiLe</code> en xinès simplificat, <code>LXGW WenKai TC</code> en xinès tradicional, <code>Lalezar</code> en àrab (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>Tipografia pròpia d'aquest estil. L'estil <code>sfx</code> utilitza per defecte la font d'onomatopeies de la llengua: <code>Bangers</code>; <code>Dela Gothic One</code> en japonès, grec i ciríl·lic; <code>ZCOOL KuaiLe</code> en xinès simplificat; <code>LXGW WenKai TC</code> en xinès tradicional; i <code>Lalezar</code> en àrab (<code>defaultComicSfxFont(locale)</code>).</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>El cos del text, com a múltiple del cos de la retolació.</td>
+      <td>Factor d'escala del cos respecte a la mida base definida a la retolació.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>el de la retolació</td>
-      <td>Text en negreta o en cursiva.</td>
+      <td>Activa o desactiva la negreta i la cursiva per a aquest estil.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el de la retolació</td>
-      <td>Color del text.</td>
+      <td>Color del text dins d'aquest estil.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>el de la retolació</td>
-      <td>Tot en majúscules en aquest estil.</td>
+      <td>Força majúscules o respecta la caixa original en aquest estil.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>el de la retolació</td>
-      <td>Espai extra entre lletres.</td>
+      <td>Espai addicional entre lletres propi d'aquest estil.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
@@ -464,32 +466,32 @@ Cada entrada de `comics.balloonStyles` es posa per sobre de l'estil integrat del
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>cap</td>
-      <td>El gruix d'un contorn que es dibuixa al voltant de les lletres perquè el text es llegeixi sobre el dibuix (onomatopeies).</td>
+      <td>Gruix del contorn exterior al voltant de cada lletra perquè el text destaqui directament sobre el dibuix (ideal per a onomatopeies).</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>blanc</td>
-      <td>El color de l'halo.</td>
+      <td>Color de l'halo que envolta les lletres.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Gir en graus, en el sentit de les agulles del rellotge. L'atribut <code>rotate</code> d'una línia té prioritat.</td>
+      <td>Gir en graus en sentit horari. L'atribut <code>rotate</code> d'una línia concreta té prioritat.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Inclinació de les lletres en graus, aplicada abans de <code>rotate</code>: positiva cap endavant, com la cursiva, i negativa cap enrere. El text escrit sobre un objecte vist en perspectiva (un rètol, la coberta d'un llibre) en segueix la vora superior amb <code>rotate</code> i els costats amb <code>skew</code>. L'atribut <code>skew</code> d'una línia té prioritat.</td>
+      <td>Inclinació tipogràfica en graus, aplicada abans de <code>rotate</code>: positiva cap endavant (com una cursiva) i negativa cap enrere. Combinada amb <code>rotate</code>, permet adaptar rètols o cobertes en perspectiva seguint la vora superior i els laterals de l'objecte. L'atribut <code>skew</code> d'una línia concreta té prioritat.</td>
     </tr>
   </tbody>
 </table>
 
 ### Repartiment
 
-Cada entrada de `comics.cast` descriu un personatge:
+Declarar el repartiment a `comics.cast` dona una identitat visual coherent a cada personatge sense haver de repetir atributs d'estil al guió. Cada entrada descriu un personatge:
 
 <table>
   <thead>
@@ -505,50 +507,50 @@ Cada entrada de `comics.cast` descriu un personatge:
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatori</td>
-      <td>La clau del personatge al guió i a les àncores dels dibuixos.</td>
+      <td>Clau curta amb què identifiques el personatge tant al guió com a les àncores de les il·lustracions.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>El nom que la sortida HTML i l'EPUB adaptable imprimeixen davant de les línies del personatge, i que mostren els editors.</td>
+      <td>Nom complet que les sortides HTML i EPUB adaptable mostren davant de les intervencions, i que apareix als editors.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>L'estil de les línies del personatge que no n'indiquen cap.</td>
+      <td>Estil de bafarada predeterminat per a totes les línies del personatge que no n'indiquin cap altre.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el de l'estil</td>
-      <td>Color del text de les bafarades del personatge.</td>
+      <td>Color del text per a les bafarades d'aquest personatge.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>el de l'estil</td>
-      <td>Farciment de les bafarades del personatge.</td>
+      <td>Color de fons de les bafarades d'aquest personatge.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>la de l'estil</td>
-      <td>La lletra de les bafarades del personatge.</td>
+      <td>Tipografia pròpia per a les bafarades d'aquest personatge.</td>
     </tr>
   </tbody>
 </table>
 
-El `color` i el `font` propis d'una línia tenen prioritat sobre el repartiment, i el repartiment sobre l'estil de bafarada. Qualsevol color d'un còmic pot ser una entrada de la paleta i, com qualsevol color vinculat, canvia quan canvia la paleta.
+La jerarquia de prioritat és clara: el `color` i el `font` escrits en una línia concreta manen sobre el repartiment, i el repartiment mana sobre l'estil de bafarada. A més, qualsevol color del còmic pot vincular-se a una entrada de la paleta del projecte, de manera que s'actualitzarà automàticament si mai canvies de paleta.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => tots els camps plens; Zen Antique i Dela Gothic One com a lletres
+// => tots els camps resolts; Zen Antique i Dela Gothic One com a tipografies
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => undefined quan tot són valors per defecte
+// => undefined quan tots els paràmetres coincideixen amb els valors per defecte
 
-const shout = pickBalloonStyle(resolved, 'shout'); // el crit integrat amb els canvis del llibre
-const night = pickPanelStyle(resolved, 'night');   // un estil de vinyeta amb nom o, si no, la vinyeta per defecte
+const shout = pickBalloonStyle(resolved, 'shout'); // l'estil integrat de crit amb els ajustos del llibre
+const night = pickPanelStyle(resolved, 'night');   // un estil de vinyeta amb nom o, si no existeix, l'estil per defecte
 ```

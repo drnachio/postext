@@ -3,21 +3,23 @@
 export const metadata = {
   title: 'Formato do documento: notas e referências',
   sidebarTitle: 'Notas e referências',
-  description: 'Notas de rodapé, referências cruzadas e âncoras, citações e bibliografia, e as marcas do índice remissivo',
+  description: 'Como escrever notas de rodapé, referências cruzadas, âncoras, citações bibliográficas, links para impressão e marcas do índice remissivo',
   lang: 'pt',
   lastUpdated: '2026-10-31',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
-  plainSummary: "Esta página trata das marcas que apontam para outro lugar do livro ou para fora dele. A chamada de uma nota leva o leitor a uma nota no pé da página. Uma referência cruzada indica uma figura, uma seção ou uma página pelo número. Uma citação indica um livro ou um artigo que você menciona, e a bibliografia reúne todos eles. As marcas de índice escolhem as palavras que o índice do fim do livro vai listar, com as páginas em que aparecem.",
+  plainSummary: "Esta página reúne os recursos do Markdown que conectam o texto corrido a outros trechos do livro ou a fontes externas. As notas de rodapé levam explicações complementares ao pé da página sem interromper a leitura. As referências cruzadas citam figuras, seções ou números de página de forma dinâmica, atualizando tudo sozinhas se o conteúdo mudar de lugar. As citações bibliográficas vinculam autores e obras a uma bibliografia formatada automaticamente, enquanto as marcas de índice definem os termos e intervalos de páginas que vão compor o índice remissivo no fim do livro.",
 };
 
 # Formato do documento: notas e referências
 
+<Illustration name="NotesReferencesMap" data='{"title":"Notas, referências cruzadas e índices a partir do Markdown","desc":"Com marcas curtas no texto, o Postext posiciona cada nota no lugar certo e mantém sincronizados todos os números de página.","caption":"Você escreve a referência no Markdown e o Postext resolve a numeração no livro inteiro.","pageLabel":"Página do capítulo","bodyText":"Parágrafo com links semânticos","refCall":":ref{id=\"cap-2\"}","footnoteCall":"Chamada [^nota]","marginNote":"Nota lateral","footnoteBox":"1. Nota de rodapé na mesma página","tocIndex":":::toc / :::index"}' />
+
 
 ## Notas de rodapé
 
-Uma nota de rodapé tem duas partes: a chamada `[^id]`, no ponto em que a nota é citada, e a definição, um parágrafo próprio que começa com `[^id]:` em qualquer ponto do capítulo.
+Toda nota de rodapé se divide em duas partes: a chamada `[^id]`, inserida exatamente no ponto do texto a que se refere, e a definição, um parágrafo próprio iniciado por `[^id]:` em qualquer lugar do capítulo.
 
 <YouTubeVideo film="footnotes" />
 
@@ -28,30 +30,30 @@ so he learned to count the steps in the dark.
 [^steps]: The cast-iron staircase has 112 steps; the tower was built in 1861.
 ```
 
-- **Chamada.** `[^id]` imprime o número da nota como sobrescrito, colado à palavra anterior (escreva-o depois da pontuação, como acima). O id aceita letras, dígitos, `-`, `_`, `.` e `:`. A chamada funciona em parágrafos, itens de lista, citações em bloco e boxes; em títulos, legendas e células de tabela, ela sai como foi escrita.
-- **Definição.** Um parágrafo que começa com `[^id]:`; seu texto vai até a próxima linha em branco e aceita as marcas em linha habituais (negrito, itálico, links, `:ref`, fórmulas, chips). As definições saem do fluxo onde quer que estejam escritas, de modo que podem ficar sob o parágrafo que as cita ou todas juntas no fim do capítulo. Vale a primeira definição de cada id.
-- **Números.** As notas são numeradas na ordem em que são citadas pela primeira vez, recomeçando a cada capítulo (um título de nível 1, e cada documento de um livro); uma nota citada duas vezes mantém o primeiro número e é composta uma só vez. `footnotes.numbering: 'document'` mantém a numeração corrida pelo livro todo, e `'page'` a recomeça a cada página, como fazem os livros chineses, `'column'` a cada coluna e `'spread'` a cada página dupla (as notas laterais de um livro japonês); `footnotes.numberFormat: 'circled-decimal'` escreve ① ② ③ na linha de base. `footnotes.numberFormat: 'symbols'` as marca com `*`, `†`, `‡`, `§`, `‖`, `¶`, depois dobrados, recomeçando a cada página, como fazem as revistas científicas.
-- **Texto japonês.** Escreva a chamada antes de um 。 de fim de frase (`先生[^1]。`): ela fica com o caractere anterior, e o 。 nunca abre uma linha. Por padrão, um livro japonês vertical compõe as chamadas （1） à direita da linha e as notas depois do capítulo; `footnotes.markerPosition: 'side'` compõe uma chamada pequena ao lado da palavra, sem ocupar espaço na linha, e `footnotes.placement: 'spread'` compõe as notas ao lado do texto de cada página dupla (veja [Configuração › Notas de rodapé](/pt/docs/configuration-notes-references#notas-de-rodapé)).
-- **Onde a nota vai.** Por padrão, no pé da coluna que contém a linha que a cita, sob um fio curto: a linha e sua nota sempre ficam na mesma coluna, e uma linha cuja nota não cabe segue adiante junto com ela. Numa diagramação de uma coluna, isso é o pé da página. `footnotes.placement: 'chapterEnd'` compõe todas as notas de um capítulo depois do último bloco dele, por padrão no pé da coluna que elas fecham. Veja [Notas de rodapé](/pt/docs/configuration-notes-references#notas-de-rodapé) na referência de configuração para os tamanhos, o fio e o espaçamento.
-- **Verificações.** Uma chamada sem definição (`undefinedFootnote`) imprime o número sobre uma nota vazia; uma definição que nenhuma chamada cita (`unusedFootnote`) não é composta. O Sandbox lista os dois casos no painel Verificações.
+- **Chamada.** A marca `[^id]` imprime o número da nota em sobrescrito, colado à palavra ou ao sinal anterior (escreva a chamada depois da pontuação, como no exemplo acima). O identificador aceita letras, dígitos, `-`, `_`, `.` e `:`. Você pode usar chamadas em parágrafos, itens de lista, citações em bloco e boxes; em títulos, legendas e células de tabela, o marcador é impresso de forma literal.
+- **Definição.** Comece um parágrafo com `[^id]:`; o conteúdo segue até a próxima linha em branco e aceita toda a formatação em linha habitual (negrito, itálico, links, `:ref`, fórmulas e chips). Como o motor extrai as definições do fluxo principal, você pode deixá-las logo abaixo do parágrafo correspondente ou reuni-las todas no fim do capítulo. Se um mesmo `id` for definido mais de uma vez, vale a primeira definição.
+- **Numeração.** Por padrão, as notas recebem números sequenciais na ordem da primeira chamada e a contagem reinicia a cada capítulo (um título de nível 1 ou cada arquivo separado de um livro). Se a mesma nota for chamada duas vezes, ela conserva o primeiro número e aparece uma única vez. Você pode alterar esse comportamento em `footnotes.numbering`: `'document'` mantém a numeração contínua na obra inteira; `'page'` reinicia a cada página (como na tradição editorial chinesa); `'column'` reinicia a cada coluna; e `'spread'` reinicia a cada página dupla (típico das notas laterais em livros japoneses). Para o estilo visual, `footnotes.numberFormat: 'circled-decimal'` imprime ① ② ③ na linha de base, enquanto `'symbols'` usa `*`, `†`, `‡`, `§`, `‖`, `¶` — e depois os dobra — reiniciando a cada página, como em periódicos científicos.
+- **Texto japonês.** Escreva a chamada antes do ponto final `。` (`先生[^1]。`): assim ela permanece presa ao caractere anterior e evita que o `。` abra a linha seguinte. Por padrão, livros japoneses em escrita vertical compõem as chamadas como `（1）` à direita da linha e agrupam as notas ao fim do capítulo. Com `footnotes.markerPosition: 'side'`, a chamada aparece em corpo menor ao lado da palavra, sem ocupar espaço na linha; já `footnotes.placement: 'spread'` dispõe as notas ao lado do texto em cada página dupla (veja [Configuração › Notas de rodapé](/pt/docs/configuration-notes-references#notas-de-rodapé)).
+- **Posicionamento.** Por padrão, cada nota vai para o pé da coluna onde está a linha que a chama, separada do texto por um filete curto. O motor garante que chamada e nota fiquem sempre na mesma coluna: se a nota não couber ali, a linha avança junto com ela para a coluna seguinte. Em diagramações de uma coluna, esse espaço é o rodapé da página. Já `footnotes.placement: 'chapterEnd'` reúne todas as notas após o último bloco do capítulo, por padrão no pé da coluna final. Consulte [Notas de rodapé](/pt/docs/configuration-notes-references#notas-de-rodapé) na referência de configuração para ajustar medidas, filete e espaçamento.
+- **Verificações.** Uma chamada sem definição correspondente (`undefinedFootnote`) imprime o número sobre uma nota vazia; uma definição que nunca foi chamada (`unusedFootnote`) não entra na paginação. O Sandbox lista os dois casos no painel Verificações.
 
 
 ## Referências cruzadas e âncoras
 
-Uma referência cruzada indica um lugar do livro e imprime o número, o título ou a página dele: *veja a seção 3.2*, *como explica o capítulo 4*, *na p. 112*. As palavras e os números acompanham o texto, de modo que mover uma seção, renumerar os capítulos ou refazer a diagramação do livro atualiza todas as referências. No PDF, no HTML e nas visualizações do Sandbox, cada referência é um link: um clique leva o leitor ao destino, inclusive em outro capítulo.
+Uma referência cruzada aponta para outro ponto do livro e imprime automaticamente seu número, título ou página: *veja a seção 3.2*, *como explica o capítulo 4*, *na p. 112*. Como tudo é resolvido pelo motor, você pode reorganizar seções, renumerar capítulos ou mudar o formato da página sem medo de quebrar nenhum número. No PDF, no HTML e nas visualizações do Sandbox, cada referência ainda funciona como um link clicável que leva o leitor diretamente ao destino, mesmo em outro capítulo.
 
 <YouTubeVideo film="crossReferences" />
 
-**Âncoras.** Uma referência precisa de algo para onde apontar:
+**Âncoras.** Para ser referenciado, o destino precisa de um identificador:
 
-- **Um título** com um identificador: `## Method {#sec-method}` (a forma do Pandoc; `id="sec-method"` também funciona).
-- **Um boxe ou outro contêiner** aberto com um identificador: `:::callout{#box-safety title="Safety"}`. Um boxe de um estilo numerado (um teorema) é referido pelo rótulo e pelo número: *Teorema 2*.
-- **Uma fórmula em destaque** com um `\label{eq:x}` (veja [Fórmulas matemáticas](/pt/docs/document-format-inline#fórmulas-matemáticas)): uma referência imprime o número como a fórmula o imprime, *(3)*.
-- **Um ponto do texto**: `:anchor{#key-idea}` insere uma âncora invisível; `[the key idea]{#key-idea}` mantém as palavras visíveis e dá um nome a elas.
+- **Títulos** com um identificador: `## Method {#sec-method}` (sintaxe do Pandoc; `id="sec-method"` também funciona).
+- **Boxes ou outros contêineres** abertos com um identificador: `:::callout{#box-safety title="Safety"}`. Se o boxe pertencer a um estilo numerado (como um teorema), a referência exibe o rótulo e o número: *Teorema 2*.
+- **Fórmulas em destaque** com `\label{eq:x}` (veja [Fórmulas matemáticas](/pt/docs/document-format-inline#fórmulas-matemáticas)): a referência imprime o número exatamente como aparece na equação, por exemplo *(3)*.
+- **Qualquer ponto do texto**: `:anchor{#key-idea}` cria uma âncora invisível; `[the key idea]{#key-idea}` mantém o trecho visível e dá um nome a ele.
 
-Um identificador aceita letras, dígitos, `-`, `_`, `.` e `:`. Ele precisa ser único no livro: o painel Verificações lista um identificador definido duas vezes (`duplicateAnchor`), e as referências levam ao primeiro lugar em que ele aparece.
+Os identificadores aceitam letras, dígitos, `-`, `_`, `.` e `:`, e precisam ser únicos em todo o livro. Se houver duplicidade, o painel Verificações aponta `duplicateAnchor` e as referências passam a apontar para a primeira ocorrência.
 
-**Referências.** `:ref{id="…"}` aponta para uma âncora do mesmo modo que aponta para uma figura ou uma tabela:
+**Referências.** A marca `:ref{id="…"}` aponta para qualquer âncora do mesmo modo que aponta para figuras ou tabelas:
 
 ```md
 ## Method {#sec-method}
@@ -62,30 +64,30 @@ The results of :ref{id="sec-method"} hold on :ref{id="sec-method" style=page}.
 <table>
 <thead><tr><th><code>style</code></th><th>imprime</th></tr></thead>
 <tbody>
-<tr><td><em>(nenhum)</em></td><td>um título numerado pela palavra e pelo número (<em>seção 3.2</em>, <em>capítulo 4</em>), um título sem número pelo título, uma âncora pelo texto, uma equação pelo número como foi impresso (<em>(3)</em>), um boxe numerado pelo rótulo e pelo número (<em>Teorema 2</em>)</td></tr>
-<tr><td><code>number</code></td><td>só o número (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
-<tr><td><code>title</code></td><td>o texto do título, o texto da âncora ou o <code>title</code> do boxe</td></tr>
-<tr><td><code>page</code></td><td>a página em que ficou (<em>p. 112</em>)</td></tr>
-<tr><td><code>pageNumber</code></td><td>só o número da página (<em>112</em>)</td></tr>
+<tr><td><em>(nenhum)</em></td><td>um título numerado com seu rótulo e número (<em>seção 3.2</em>, <em>capítulo 4</em>), um título não numerado pelo texto do título, uma âncora pelo seu texto, uma equação pelo número formatado (<em>(3)</em>) ou um boxe numerado pelo rótulo e número (<em>Teorema 2</em>)</td></tr>
+<tr><td><code>number</code></td><td>apenas o número (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
+<tr><td><code>title</code></td><td>o texto do título, o conteúdo da âncora ou o atributo <code>title</code> do boxe</td></tr>
+<tr><td><code>page</code></td><td>a página onde o destino ficou (<em>p. 112</em>)</td></tr>
+<tr><td><code>pageNumber</code></td><td>apenas o número da página (<em>112</em>)</td></tr>
 </tbody>
 </table>
 
-`\eqref{x}` e `\ref{x}` do LaTeX também funcionam no texto: `\eqref` como uma referência sem estilo, `\ref` como `style=number`, de modo que `\ref{thm:main}` imprime *2* e `\ref{fig:map}` o número de uma figura. Um `~` logo antes de um deles é um espaço inseparável (`Theorem~\ref{thm:main}`). Dentro de `$…$` eles pertencem à fórmula.
+Os comandos `\eqref{x}` e `\ref{x}` do LaTeX também funcionam no texto corrido: `\eqref` equivale a uma referência sem estilo, enquanto `\ref` atua como `style=number` (por isso, `\ref{thm:main}` imprime *2*, e `\ref{fig:map}` imprime apenas o número da figura). Um `~` logo antes do comando cria um espaço não separável (`Theorem~\ref{thm:main}`). Dentro de `$…$`, esses comandos pertencem à expressão matemática.
 
-`text="…"` imprime o texto que você escrever e continua sendo um link; `case=capitalize` começa o rótulo com maiúscula (*Seção 3.2* no início de uma frase). As palavras seguem o idioma do documento (*sección 3.2*, *第3.2节*, *S. 112*) e podem ser alteradas em [Referências cruzadas](/pt/docs/configuration-notes-references#referências-cruzadas) na configuração; um número de título que o modelo do título já escreve por extenso (*Capítulo 4*, *第四章*) sai como está.
+Se precisar personalizar o texto exibido, use `text="…"` — o trecho continua funcionando como link. Já `case=capitalize` coloca a inicial em maiúscula (*Seção 3.2* no começo de uma frase). Os rótulos acompanham automaticamente o idioma do documento (*sección 3.2*, *第3.2节*, *S. 112*) e podem ser redefinidos em [Referências cruzadas](/pt/docs/configuration-notes-references#referências-cruzadas). Quando o modelo de um título já escreve o número por extenso (*Capítulo 4*, *第四章*), a referência preserva essa forma.
 
-**Quebras de linha.** Uma referência que imprime palavras quebra nos espaços, como o texto em volta: o texto de uma âncora (`[close the lever so that it points backwards]{#step}`), um título, o `text="…"` que você escreveu. Esses espaços são espaços da linha: numa linha justificada, eles esticam com os outros, e a referência continua sendo um só link, em dois trechos quando passa de uma linha para outra. As palavras dela nunca são hifenizadas. Dentro de um rótulo assim, um número, um numeral romano ou uma letra sozinha não se separam da palavra anterior, de modo que `text="Fig. 1a"` ou `text="lâmina IV"` nunca são partidos. Um rótulo que traz um número ou uma página (*seção 3.2*, *p. 112*, *Fig. 1.7*, *Teorema 2*) nunca quebra, sejam quais forem os espaços do modelo dele, e um espaço inseparável dentro de um rótulo mantém as palavras juntas, como em qualquer outro lugar. `crossRefs.breakLabels: false` mantém todo rótulo inteiro, como até o postext 1.27, quando um rótulo era uma só palavra que não podia subir para a linha anterior; veja [Referências cruzadas](/pt/docs/configuration-notes-references#referências-cruzadas).
+**Quebras de linha.** Quando uma referência imprime palavras — como o texto de uma âncora (`[close the lever so that it points backwards]{#step}`), um título ou um `text="…"` personalizado —, ela pode quebrar nos espaços como o restante do parágrafo. Em linhas justificadas, esses espaços se ajustam junto com os demais e o link único continua funcionando mesmo dividido entre duas linhas, sem nunca hifenizar as palavras internas. Além disso, o motor impede que um algarismo, numeral romano ou letra isolada se separe da palavra anterior, mantendo íntegras expressões como `text="Fig. 1a"` ou `text="lâmina IV"`. Já os rótulos formados por nome e número (*seção 3.2*, *p. 112*, *Fig. 1.7*, *Teorema 2*) nunca se partem, independentemente dos espaços no modelo, e um espaço não separável mantém palavras ligadas como de costume. Se preferir manter todo e qualquer rótulo inteiro sem quebra, defina `crossRefs.breakLabels: false`, restaurando o comportamento anterior ao postext 1.27 (veja [Referências cruzadas](/pt/docs/configuration-notes-references#referências-cruzadas)).
 
-**Referências de página** só são conhecidas depois que o livro é diagramado. O motor diagrama o documento de novo com as páginas da passada anterior até que elas se estabilizem, como faz com o sumário; até lá, uma página sai como *?*.
+**Referências de página** só ficam conhecidas depois que o livro passa pela paginação. O motor refaz a diagramação com os números da passada anterior até que todas as páginas se estabilizem, exatamente como no sumário; antes dessa convergência, uma página ainda pendente sai como *?*.
 
-**pandoc-crossref.** Um texto escrito para o pandoc-crossref funciona igual: `@sec:method`, `[@fig:map]`, e `[-@tbl:data]` para imprimir só o número. Um prefixo com maiúscula (`@Sec:method`) começa o rótulo com maiúscula, como `case=capitalize`. O prefixo (`sec`, `fig`, `tbl`, `eq`, `lst`) pode fazer parte do identificador (`{#sec:method}`) ou ficar fora dele (`{#method}`). Um `@` colado a uma palavra, como num endereço de e-mail, continua sendo texto.
+**pandoc-crossref.** Documentos escritos com a sintaxe do `pandoc-crossref` funcionam nativamente: `@sec:method`, `[@fig:map]` e `[-@tbl:data]` (para imprimir só o número). Um prefixo com inicial maiúscula (`@Sec:method`) capitaliza o rótulo, tal como `case=capitalize`. O prefixo (`sec`, `fig`, `tbl`, `eq`, `lst`) pode integrar o identificador (`{#sec:method}`) ou ficar fora dele (`{#method}`). Um `@` colado a uma palavra, como em um endereço de e-mail, continua sendo tratado como texto comum.
 
-Uma referência a um id que nada define imprime *?* e o painel Verificações a lista (`unknownResourceId`). No editor do Sandbox, `@` oferece as figuras, as tabelas, os títulos com id e as âncoras do livro.
+Toda referência para um identificador inexistente imprime *?* e aparece listada no painel Verificações (`unknownResourceId`). No editor do Sandbox, digitar `@` abre a lista de figuras, tabelas, títulos com `id` e âncoras disponíveis no livro.
 
 
 ## Citações e bibliografia
 
-Escreva as citações como o Pandoc as lê, mantenha as referências no documento e escolha o estilo de citação nas configurações: passar de APA para IEEE, ou para as notas do Chicago, muda o ajuste de estilo, não o texto. Toda citação tem um link para sua entrada na bibliografia.
+Escreva suas citações na sintaxe do Pandoc, mantenha os dados bibliográficos no próprio documento e escolha o estilo apenas na configuração: alternar entre APA, IEEE ou notas de Chicago exige mudar uma única opção, sem tocar no texto. Toda citação gera automaticamente um link direto para a respectiva entrada na bibliografia.
 
 <YouTubeVideo film="citations" />
 
@@ -96,18 +98,18 @@ As [@garcia2020, p. 33] shows, reading on paper is faster [see @lopez2019, chap.
 @garcia2020 [p. 4] says it plainly; the 2020 study [-@garcia2020] agrees.
 ```
 
-- **`[@key]`** cita entre parênteses; várias obras vão num mesmo par de colchetes, separadas por `;`.
-- **Localizador:** depois de uma vírgula, `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2`; um número sozinho é uma página. As palavras em espanhol (`pág.`, `cap.`) e em chinês (`页`, `章`) também funcionam. Um intervalo leva meia-risca ou os dois hífens do TeX: `pp. 4--6` imprime *4–6*.
-- **Prefixo e sufixo:** texto antes do `@` (`see`) e depois da chave ou do localizador (`, emphasis added`). O sufixo mantém a vírgula escrita antes dele, com ou sem localizador: `[@brown2020, inter alia]` imprime *(Brown et al., 2020, inter alia)*, como faz o Pandoc; escrito sem vírgula (`[@brown2020 inter alia]`), sai sem ela. A ênfase num prefixo ou num sufixo é composta como ênfase em todos os estilos: `[*e.g.*, @brown2020, *inter alia*]`.
-- **`[-@key]`** omite o autor, para uma frase que já o cita.
-- **`@key`** cita dentro da frase (*García (2020)*); `@key [p. 4]` acrescenta um localizador.
-- **Em legendas:** a legenda de uma figura ou de uma tabela, e sua nota, citam como o texto (`Prior best from [@cobbe2021].`). As obras citadas ali entram na bibliografia sem `nocite`, e um estilo numerado as numera onde o recurso é posicionado: depois das citações do parágrafo que se refere a ele pela primeira vez (o bloco `::resource` ou o primeiro `:ref`). Uma citação numa célula de tabela continua sendo texto.
-- Um `@` colado a uma letra ou a um dígito (um endereço de e-mail), um `@` em código em linha e `\@` são texto. Uma citação para a qual o livro não tem referência sai como foi escrita, de modo que um documento sem referências fica como antes. Numa citação de várias obras, uma chave que nenhuma referência define sai em negrito depois das outras (`(Glen, 1955) **@nye1953**`), para que a obra que falta apareça na página, e não só nos avisos. Dois-pontos depois de uma citação são texto: `[@french2018]: the land…`.
-- Em texto chinês, japonês e coreano, uma citação segue o último caractere sem espaço (`周明远@zhou2019认为`), e uma citação autor-data assume os sinais de largura total do texto em volta: `（施雅风等，1988；刘时银等，2015）`.
+- **`[@key]`** insere a citação entre parênteses; para reunir várias obras no mesmo bloco, separe-as com `;`.
+- **Localizador:** após uma vírgula, indique `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2` — ou apenas um número, interpretado como página. Abreviações em espanhol (`pág.`, `cap.`) e chinês (`页`, `章`) também são reconhecidas. Para intervalos, use meia-risca ou dois hífens no padrão TeX: `pp. 4--6` imprime *4–6*.
+- **Prefixo e sufixo:** escreva texto antes do `@` (`see`) e depois da chave ou do localizador (`, emphasis added`). O sufixo preserva a vírgula quando ela é digitada antes dele, com ou sem localizador: `[@brown2020, inter alia]` imprime *(Brown et al., 2020, inter alia)*, seguindo o Pandoc; sem vírgula (`[@brown2020 inter alia]`), ela também não aparece. Ênfases dentro de prefixos ou sufixos funcionam em qualquer estilo: `[*e.g.*, @brown2020, *inter alia*]`.
+- **`[-@key]`** omite o nome do autor, ideal quando você já o mencionou na própria frase.
+- **`@key`** cria uma citação narrativa integrada ao texto (*García (2020)*); `@key [p. 4]` acrescenta o localizador.
+- **Em legendas:** legendas de figuras e tabelas, bem como suas notas, aceitam citações normalmente (`Prior best from [@cobbe2021].`). Essas obras entram na bibliografia sem precisar de `nocite` e, em estilos numéricos, recebem numeração correspondente ao ponto onde o recurso é inserido (logo após as citações do parágrafo que faz a primeira menção ao recurso, seja no bloco `::resource` ou no primeiro `:ref`). Em células de tabela, por outro lado, o marcador continua sendo impresso como texto simples.
+- Um `@` colado a letra ou dígito (como em um e-mail), um `@` dentro de código em linha e `\@` permanecem literais. Uma citação cuja chave não existe nas referências também sai como foi escrita, evitando que documentos sem bibliografia sofram alterações indesejadas. Em citações múltiplas, porém, qualquer chave indefinida é impressa em negrito após as demais (`(Glen, 1955) **@nye1953**`) para chamar atenção na própria página, e não apenas nos avisos. Dois-pontos logo após uma citação são tratados como texto (`[@french2018]: the land…`).
+- Em textos em chinês, japonês e coreano, a citação segue o último caractere sem espaço (`周明远@zhou2019认为`), e citações autor-data adotam os sinais tipográficos de largura total do entorno: `（施雅风等，1988；刘时银等，2015）`.
 
 ### Referências
 
-As referências são escritas no documento, em formato CSL (o modelo de dados do Zotero e do Pandoc):
+Você pode declarar as referências no frontmatter do documento em formato CSL (o padrão do Zotero e do Pandoc):
 
 ```md
 ---
@@ -122,7 +124,7 @@ nocite: "@lopez2019"
 ---
 ```
 
-ou num bloco `:::references`, em BibTeX (uma exportação do Zotero, do JabRef ou do Google Acadêmico), CSL-JSON ou CSL-YAML:
+ou dentro de um bloco `:::references`, usando BibTeX (exportado diretamente do Zotero, JabRef ou Google Acadêmico), CSL-JSON ou CSL-YAML:
 
 ```md
 :::references{format=bibtex}
@@ -131,19 +133,19 @@ ou num bloco `:::references`, em BibTeX (uma exportação do Zotero, do JabRef o
 :::
 ```
 
-O bloco não imprime nada. `nocite` lista obras sem citá-las (`@*`: todas). Num livro, as referências escritas em qualquer capítulo valem para o livro inteiro.
+O bloco `:::references` não gera conteúdo visível na página. Use `nocite` para incluir obras na bibliografia mesmo sem citá-las no texto (`@*` inclui todas). Em projetos com vários capítulos, as referências declaradas em qualquer capítulo ficam disponíveis para o livro inteiro.
 
-Numa lista de nomes BibTeX, `and others` representa os nomes omitidos (`author = {Tan, Wei and others}`): todos os estilos imprimem *et al.* no lugar deles. Em YAML, escreva `others` como último nome da lista.
+Em listas de autores em BibTeX, `and others` indica autores omitidos (`author = {Tan, Wei and others}`): todos os estilos convertem essa marca para *et al.* na saída. Em YAML, basta adicionar `others` como último item da lista de autores.
 
 ### A bibliografia
 
-`:::bibliography` compõe a lista de obras citadas onde estiver; sem ele, a lista vem depois do último capítulo, com um título no idioma do documento (*References*, *Referencias*, *参考文献*). `:::bibliography{title="Works cited"}` muda o título e `title=""` o omite; `scope=chapter` lista as obras que o capítulo cita (para uma coletânea). Cada entrada é uma âncora (`ref-<key>`), de modo que um link Markdown para `#ref-garcia2020` chega a ela, e o PDF a marca como `BibEntry`.
+A diretiva `:::bibliography` imprime a lista de obras citadas no ponto exato onde for colocada; se você não inseri-la manualmente, o motor acrescenta a lista ao final do último capítulo com o título adequado ao idioma do documento (*References*, *Referencias*, *参考文献*). Você pode personalizar esse título com `:::bibliography{title="Works cited"}`, ocultá-lo com `title=""` ou limitar a listagem às obras citadas apenas naquele capítulo usando `scope=chapter` — muito útil em coletâneas de artigos. Cada entrada recebe a âncora `ref-<key>`, permitindo links diretos em Markdown (`#ref-garcia2020`), e é marcada no PDF como `BibEntry`.
 
-`scope=new` lista as obras citadas até ali no documento que nenhuma lista anterior imprimiu, na ordem do estilo e com seus números: um `:::bibliography{scope=new}` depois do texto principal e outro depois dos Métodos dão as duas listas de um artigo da Nature, a segunda com a numeração seguindo a da primeira. Um estilo numerado conta suas citações ao longo do livro; com `citations.numbering: 'chapter'`, cada capítulo (cada documento, e cada título de nível 1 depois de uma citação) numera as suas a partir de 1, e a lista do capítulo usa esses números, como fazem os relatórios de um boletim ou os artigos de anais.
+Já `scope=new` lista somente as obras citadas até aquele ponto que ainda não apareceram em nenhuma bibliografia anterior, preservando a ordem e a numeração do estilo. Assim, colocar um `:::bibliography{scope=new}` após o texto principal e outro após a seção de Métodos reproduz exatamente o formato de periódicos como a *Nature*, mantendo a numeração contínua na segunda lista. Em estilos numéricos, a contagem costuma percorrer o livro todo; com `citations.numbering: 'chapter'`, cada capítulo (seja um arquivo separado ou um título de nível 1 após alguma citação) reinicia a numeração em 1 e gera uma lista própria com esses números, como em boletins ou anais de eventos.
 
 ### Estilos
 
-O estilo decide o que dizem uma citação e uma entrada. Os estilos incluídos estão listados abaixo; qualquer outro estilo CSL (há mais de dez mil no repositório de estilos do Zotero) pode ser carregado a partir do arquivo `.csl` dele em **Configurações → Citações**.
+O estilo bibliográfico define como tanto as chamadas no texto quanto as entradas da bibliografia são formatadas. Os estilos nativos estão na tabela abaixo, mas você pode usar qualquer outro estilo CSL — há mais de dez mil no repositório do Zotero — carregando o arquivo `.csl` em **Configurações → Citações**.
 
 <table>
   <thead>
@@ -174,22 +176,22 @@ O estilo decide o que dizem uma citação e uma entrada. Os estilos incluídos e
   </tbody>
 </table>
 
-Com um **estilo de notas**, cada citação vira uma nota de rodapé, posicionada e numerada conforme as configurações de notas de rodapé; as citações seguintes da mesma obra usam uma forma abreviada. Em texto chinês, `citations.notes: 'warichu'` as compõe como notas de duas linhas dentro da linha (夹注); uma nota seguida de um sinal chinês (`，`, `。`) dispensa o próprio ponto final.
+Em um **estilo de notas**, cada citação se transforma automaticamente em uma nota de rodapé, posicionada e numerada segundo suas configurações de notas; menções subsequentes à mesma obra passam a usar uma forma abreviada. Em texto chinês, `citations.notes: 'warichu'` compõe essas referências como notas em duas linhas dentro da própria linha de texto (夹注), e uma nota seguida por pontuação chinesa (`，`, `。`) omite seu ponto final próprio.
 
-**Chinês.** Os estilos GB/T 7714-2015 escrevem os códigos de tipo de documento (`[M]`, `[J]`, `[D]`, `[EB/OL]`), mantêm os nomes chineses inteiros e escrevem `等` depois de três autores de uma obra chinesa e `et al.` depois dos de uma obra ocidental, escolhendo pelo `language` de cada obra. No texto vertical, um número sobrescrito fica à direita do caractere; `citations.marker: 'corner'` escreve `〔1〕`, que fica em pé.
+**Chinês.** Os estilos GB/T 7714-2015 incluem os códigos de tipo de documento (`[M]`, `[J]`, `[D]`, `[EB/OL]`), preservam os nomes chineses completos e usam `等` após três autores em obras chinesas ou `et al.` em obras ocidentais, guiando-se pelo campo `language` de cada referência. Na escrita vertical, o número sobrescrito aparece à direita do caractere; com `citations.marker: 'corner'`, a chamada é impressa em pé como `〔1〕`.
 
-**Motor.** As citações são formatadas pelo pacote `postext-citeproc` (citeproc-js e os estilos CSL). O Sandbox o carrega para os documentos que têm citações; no seu próprio código, registre-o antes da diagramação:
+**Motor.** A formatação bibliográfica fica a cargo do pacote `postext-citeproc` (baseado em `citeproc-js` e nos estilos CSL). O Sandbox carrega esse módulo automaticamente sempre que há citações; se você usa o Postext via código, lembre-se de registrá-lo antes da diagramação:
 
 ```ts
 import 'postext-citeproc/register';
 ```
 
-O painel Verificações lista uma chave que nenhuma referência define (`unknownCitationKey`) e um bloco de referências que não pode ser lido (`referencesUnreadable`). Um texto que cita obras sem nenhum motor de citações registrado recebe um aviso `citationsUnavailable`, e as citações saem como foram escritas.
+O painel Verificações sinaliza qualquer chave sem referência correspondente (`unknownCitationKey`) e blocos de referências com erro de leitura (`referencesUnreadable`). Caso um documento contenha citações sem que o motor esteja registrado, o sistema emite o aviso `citationsUnavailable` e imprime as chaves como texto literal.
 
 
 ## Links na edição impressa
 
-Um link de Markdown, `[texto](https://…)`, é clicável no Sandbox, no PDF, em HTML, EPUB, SCORM e Folio. No papel o leitor vê só o texto do link. A opção `links.print` escolhe o que a página impressa acrescenta depois dele, sem mexer no texto:
+Links em Markdown (`[texto](https://…)`) funcionam como cliques no Sandbox, no PDF e nas saídas digitais (HTML, EPUB, SCORM e Folio). No papel, porém, o leitor enxerga apenas o texto do link. A opção `links.print` permite decidir o que a edição impressa mostra após o texto âncora, sem alterar seu Markdown:
 
 ```md
 Os horários completos estão no [site da autoridade portuária](https://www.example.org/balsas/).
@@ -199,15 +201,15 @@ Os horários completos estão no [site da autoridade portuária](https://www.exa
 links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 ```
 
-- **`print: 'none'`** (o padrão) imprime só o texto do link.
-- **`print: 'inline'`** imprime *site da autoridade portuária (https://www.example.org/balsas/)*.
-- **`print: 'notes'`** põe uma chamada de nota depois do texto do link. A nota é numerada e posicionada junto com as notas de rodapé e imprime o endereço (`show: 'url'`), um código QR que o abre (`'qr'`) ou os dois (`'both'`). Com `urlDisplay: 'short'` o endereço fica `example.org/balsas`.
+- **`print: 'none'`** (padrão) imprime apenas o texto do link.
+- **`print: 'inline'`** acrescenta o endereço logo após o texto: *site da autoridade portuária (https://www.example.org/balsas/)*.
+- **`print: 'notes'`** insere uma chamada de nota após o texto do link. A nota segue a numeração e o posicionamento das notas de rodapé e exibe o endereço (`show: 'url'`), um código QR que o abre (`'qr'`) ou ambos (`'both'`). Com `urlDisplay: 'short'`, o endereço é simplificado para `example.org/balsas`.
 
-Só contam os links `http:` e `https:`. Um link `mailto:` ou `tel:`, um link para uma âncora do livro, um link num título e uma entrada da bibliografia são impressos como foram escritos. Os autolinks (`<https://…>`) e os endereços soltos são texto comum no Postext, então já aparecem na página. Um link dentro de uma nota de rodapé recebe o endereço entre parênteses. As demais opções (endereços repetidos, tamanho e posição do código) estão em [Links na edição impressa](/pt/docs/configuration-notes-references#links-na-edição-impressa), na referência de configuração.
+Essa conversão se aplica apenas a links `http:` e `https:`. Links `mailto:` ou `tel:`, links internos para âncoras do livro, links dentro de títulos e entradas da bibliografia continuam sendo impressos como escritos. Autolinks (`<https://…>`) e URLs soltas já são texto visível no Postext e aparecem normalmente na página. Dentro de uma nota de rodapé, o link recebe o endereço entre parênteses. Para configurar endereços repetidos, tamanho e posição do código QR, veja [Links na edição impressa](/pt/docs/configuration-notes-references#links-na-edição-impressa).
 
 ## Índice remissivo
 
-Um índice remissivo lista os termos de um livro com as páginas em que aparecem. Marque cada termo onde o texto trata dele e imprima o índice com `:::index` onde ele deve ficar, normalmente num capítulo próprio no fim. O motor descobre a página de cada marca depois da diagramação, de modo que os números acompanham o texto: acrescente um parágrafo, mova um capítulo ou mude o formato, e o índice imprime as páginas novas.
+Um índice remissivo reúne os termos-chave do livro com as páginas exatas em que são discutidos. Basta marcar cada termo no ponto do texto onde ele aparece e usar a diretiva `:::index` onde você quiser imprimir o índice — em geral, em um capítulo próprio no final da obra. Como o motor resolve os números de página após a diagramação, o índice acompanha automaticamente qualquer mudança de texto, ordem de capítulos ou formato de página.
 
 <YouTubeVideo film="backIndex" />
 
@@ -222,9 +224,9 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
 
 ### Marcas de índice
 
-- **`:index[text]`** imprime `text` e o registra sob as próprias palavras. As marcas em linha dentro dele são impressas e descartadas da entrada. Atributos depois do colchete o registram em outro lugar: `:index[iron deficiency]{term="Anaemia!iron-deficiency"}`.
-- **`:index{term="…"}`** não imprime nada. A marca assume a página da palavra escrita logo antes dela na mesma linha ou, quando abre uma linha, a da palavra seguinte. Uma linha que só contém marcas é removida, de modo que uma marca numa linha própria nunca divide um parágrafo nem acrescenta espaço.
-- **Onde.** Parágrafos, títulos, itens de lista, citações em bloco, boxes e definições de notas de rodapé. Em legendas, células de tabela e elementos de design, uma marca sai como foi escrita. Dentro de código em linha, e depois de uma barra invertida (`\:index`), ela é texto.
+- **`:index[text]`** imprime `text` no corpo do texto e o registra no índice sob essas mesmas palavras. Formatações em linha dentro dos colchetes são exibidas no texto, mas ignoradas na entrada do índice. Para registrar o termo sob outra chave ou hierarquia, adicione atributos logo após o fechamento: `:index[iron deficiency]{term="Anaemia!iron-deficiency"}`.
+- **`:index{term="…"}`** funciona como marca invisível no texto. Ela assume a página da palavra imediatamente anterior na mesma linha ou, se abrir a linha, da palavra seguinte. Uma linha que contenha apenas marcas é removida antes da composição, evitando quebras indesejadas de parágrafo ou espaços extras.
+- **Onde usar.** As marcas funcionam em parágrafos, títulos, itens de lista, citações em bloco, boxes e definições de notas de rodapé. Em legendas, células de tabela e elementos de design, saem como texto literal. Dentro de código em linha ou precedidas por barra invertida (`\:index`), também ficam literais.
 
 <table>
   <thead>
@@ -236,48 +238,48 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
   <tbody>
     <tr>
       <td><code>term</code></td>
-      <td>A entrada, com os níveis separados por <code>!</code>: <code>term="Heart!valves!mitral"</code> registra a página em <em>mitral</em>, uma subentrada de <em>valves</em> sob <em>Heart</em>. Um nível pode ter marcas em linha (<code>term="&#42;Escherichia coli&#42;"</code>); é ordenado sem elas. Sem <code>term</code>, <code>:index[text]</code> usa o próprio texto.</td>
+      <td>Define a entrada do índice, separando níveis hierárquicos com <code>!</code>: <code>term="Heart!valves!mitral"</code> registra a página em <em>mitral</em>, como subentrada de <em>valves</em> dentro de <em>Heart</em>. Um nível aceita formatação em linha (<code>term="&#42;Escherichia coli&#42;"</code>), mas a ordenação alfabética ignora as marcas. Sem <code>term</code>, <code>:index[text]</code> usa o próprio texto visível.</td>
     </tr>
     <tr>
       <td><code>sub</code></td>
-      <td>Um nível acrescentado depois de <code>term</code>: <code>term="Heart" sub="valves"</code> equivale a <code>term="Heart!valves"</code>.</td>
+      <td>Acrescenta um subnível após <code>term</code>: <code>term="Heart" sub="valves"</code> equivale a <code>term="Heart!valves"</code>.</td>
     </tr>
     <tr>
       <td><code>sort</code></td>
-      <td>A chave de ordenação do último nível, quando ele deve ser ordenado por outras letras: <code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code>, <code>term="20th century" sort="twentieth century"</code>. Um índice chinês ordena e agrupa pela leitura que o collator dá a cada caractere. Para um caractere polifônico lido de outro modo, escreva a chave com caracteres que só tenham a leitura desejada: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> registra 重阳 em C, entre 程 e 崔, e não em Z. Uma chave em pinyin (<code>sort="chong yang"</code>) também chega a C, mas fica depois de todas as entradas chinesas dessa letra, porque o collator põe as letras latinas depois dos caracteres chineses (veja <a href="/pt/docs/configuration-notes-references#índice-remissivo">Configuração › Índice remissivo</a>, <code>groupBy</code>).</td>
+      <td>Chave de ordenação alternativa para o último nível, útil quando a ordem alfabética difere da grafia: <code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code> ou <code>term="20th century" sort="twentieth century"</code>. Em um índice chinês, o agrupamento e a ordem seguem a leitura atribuída pelo collator a cada caractere; para caracteres polifônicos com leitura específica, informe caracteres que possuam apenas a leitura desejada — <code>:index[重阳]&#123;sort="崇阳"&#125;</code> classifica 重阳 em C, entre 程 e 崔, em vez de Z. Uma chave em pinyin (<code>sort="chong yang"</code>) também cai em C, mas aparece depois de todas as entradas chinesas da letra, pois o collator posiciona letras latinas após os caracteres chineses (veja <a href="/pt/docs/configuration-notes-references#índice-remissivo">Configuração › Índice remissivo</a>, opção <code>groupBy</code>).</td>
     </tr>
     <tr>
       <td><code>yomi</code>, <code>reading</code></td>
-      <td>A leitura do último nível em kana, pela qual um índice japonês o ordena e agrupa: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> fica em な, na linha な行. Sem ele, uma marca cujo texto tem furigana em kana é lida por eles (<code>:index[&#123;東京|とう|きょう&#125;]</code> é ordenada como とうきょう), depois por <code>sort</code>, depois pelo texto; uma entrada que ainda comece por um kanji é sinalizada como <code>indexReadingMissing</code>. Num índice em outro idioma, <code>yomi</code> funciona como <code>sort</code>. Escreva o furigana dentro de uma marca na forma compacta: um <code>:ruby[…]</code> exigiria escapar os colchetes. Desde o postext 1.16.</td>
+      <td>Leitura do último nível em kana, usada para ordenar e agrupar entradas em índices japoneses: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> entra em な, na linha な行. Sem esse atributo, marcas com furigana em kana aproveitam a própria leitura (<code>:index[&#123;東京|とう|きょう&#125;]</code> ordena como とうきょう), seguidas por <code>sort</code> e pelo texto puro; qualquer entrada que ainda comece com kanji gera o aviso <code>indexReadingMissing</code>. Em outros idiomas, <code>yomi</code> equivale a <code>sort</code>. Dentro da marca, escreva o furigana na forma compacta, pois <code>:ruby[…]</code> exigiria escapar os colchetes. Disponível desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
-      <td>Um atributo sem valor: marca o trecho principal sobre o termo. O número da página sai em negrito (<code>index.main</code>). Uma página marcada das duas formas sai em negrito.</td>
+      <td>Atributo sem valor que sinaliza a referência principal sobre aquele termo. O número da página é impresso em negrito (<code>index.main</code>); se a mesma página tiver marcas comuns e principais, prevalece o negrito.</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td><code>range="start"</code> e <code>range="end"</code>, com o mesmo termo, delimitam um trecho que ocupa várias páginas: a entrada imprime <code>34–37</code>. Um início sem fim, ou um fim sem início, imprime só a página dele e gera <code>indexRangeUnclosed</code>.</td>
+      <td><code>range="start"</code> e <code>range="end"</code>, aplicados ao mesmo termo, delimitam uma discussão que abrange várias páginas e imprimem o intervalo como <code>34–37</code>. Um início sem fechamento — ou vice-versa — registra apenas a página isolada e dispara o aviso <code>indexRangeUnclosed</code>.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
-      <td>Uma remissão no lugar do número da página: <code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> imprime <em>Cardiac insufficiency. See Heart failure</em>. Os níveis do destino são separados por <code>!</code> e saem com dois-pontos (<em>See Heart: valves</em>). Um destino que não é entrada do índice gera <code>indexSeeUnknown</code>.</td>
+      <td>Substitui os números de página por uma remissão: <code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> imprime <em>Cardiac insufficiency. See Heart failure</em>. Subníveis do destino também são separados por <code>!</code> e impressos com dois-pontos (<em>See Heart: valves</em>). Apontar para um termo ausente no índice gera o aviso <code>indexSeeUnknown</code>.</td>
     </tr>
     <tr>
       <td><code>seealso</code></td>
-      <td>Uma remissão depois dos números de página da entrada: <em>Heart, 12, 40. See also Circulation</em>. A página da própria marca conta como a de qualquer outra marca, de modo que uma única marca pode indexar um trecho e apontar para uma entrada relacionada; uma marca <code>see</code> não acrescenta página.</td>
+      <td>Adiciona uma remissão após os números de página da entrada: <em>Heart, 12, 40. See also Circulation</em>. Diferente de <code>see</code>, uma marca com <code>seealso</code> também registra sua própria página, permitindo indexar o trecho e sugerir um termo correlato ao mesmo tempo.</td>
     </tr>
     <tr>
       <td><code>index</code></td>
-      <td>O nome de um índice separado: <code>index="names"</code> registra a marca no índice que <code>:::index&#123;index="names"&#125;</code> imprime, e não no principal.</td>
+      <td>Direciona o termo para um índice secundário nomeado: <code>index="names"</code> envia a entrada para onde estiver <code>:::index&#123;index="names"&#125;</code>, em vez do índice principal.</td>
     </tr>
   </tbody>
 </table>
 
-Uma marca sem termo (`:index{}` ou `:index{see="…"}` sozinho) não indexa nada e gera `indexMarkInvalid`.
+Uma marca sem termo definido (`:index{}` ou apenas `:index{see="…"}`) não indexa nada e registra o aviso `indexMarkInvalid`.
 
 ### Como imprimir o índice
 
-`:::index` imprime o índice principal onde estiver, e `:::index{index="names"}`, um índice com nome. A diretiva se expande em blocos comuns, um por entrada, que fluem por colunas e páginas como texto: sob um título cujo [estilo de título](/pt/docs/configuration-styles#estilos-de-título) define um `layout` de duas colunas, ela gera o índice de duas colunas habitual. Um clique numa entrada leva à linha da diretiva.
+Use `:::index` para gerar o índice principal no local desejado, ou `:::index{index="names"}` para imprimir um índice nomeado. A diretiva se expande em blocos comuns — um por entrada — que fluem naturalmente pelas colunas e páginas: sob um título cujo [estilo de título](/pt/docs/configuration-styles#estilos-de-título) define um `layout` em duas colunas, o índice assume automaticamente o formato clássico em duas colunas. No Sandbox, clicar em uma entrada leva direto à linha da diretiva no código.
 
 ```md
 # Index of names {style="index"}
@@ -289,10 +291,10 @@ Uma marca sem termo (`:index{}` ou `:index{see="…"}` sozinho) não indexa nada
 :::index
 ```
 
-- **Ordem.** As entradas seguem a ordem alfabética do idioma do documento (`locale`, ou `index.locale`): uma letra acentuada fica com sua letra-base (*Árbol* em A), e em espanhol *ñ* vem depois de *n*, sob uma cabeça própria. As entradas que começam por um símbolo vêm primeiro, depois as que começam por um dígito, depois as letras. As subentradas se ordenam do mesmo modo sob sua entrada, recuadas um passo por nível. Um índice japonês ordena pela leitura na ordem da JIS X 4061 e agrupa pela linha do gojūon (あ行, か行…), com as entradas latinas antes das em kana (veja [Composição japonesa › Índice remissivo em ordem gojūon](/pt/docs/japanese-layout#índice-remissivo-em-ordem-gojūon)).
-- **Grupos.** Cada nova letra inicial abre um grupo: uma cabeça de letra (`index.groups`) e uma linha de espaço acima dela (nenhuma acima do primeiro grupo). A cabeça é composta num mesmo bloco com a primeira entrada do grupo, de modo que nunca fica sozinha no fim de uma coluna; uma entrada sem página própria (que só encabeça suas subentradas) é composta com sua primeira subentrada pelo mesmo motivo.
-- **Números de página.** Os rótulos que as páginas imprimem, inclusive os romanos dos elementos pré-textuais. As páginas de uma entrada são ordenadas e cada uma aparece uma vez; páginas consecutivas se juntam num intervalo (`12–14`, `index.mergeRanges`), uma página que cai dentro de um intervalo da mesma entrada é absorvida por ele (uma página principal ali deixa o intervalo em negrito), e `index.rangeFormat: 'chicago'` abrevia o segundo número (`234–37`). As páginas em negrito (principais) ficam separadas. No PDF, cada número tem um link para sua página.
-- **Remissões** fecham a entrada: *Termo. See Destino* quando a entrada não tem páginas, *Termo, 12. See also Destino* quando tem. Os rótulos seguem o idioma do documento (*See*, *Véase*…) e podem ser definidos em `index.see`.
-- **Livros.** Num livro diagramado capítulo a capítulo (o Sandbox, `buildBundle`), o capítulo que imprime o índice recebe as marcas de todos os capítulos com suas páginas, e só é diagramado de novo quando uma delas muda de lugar. Um documento que contém tanto as marcas quanto o índice é diagramado de novo até que os números se estabilizem, como acontece com `:::toc`.
+- **Ordenação.** As entradas respeitam a ordem alfabética do idioma do documento (`locale` ou `index.locale`): letras acentuadas acompanham sua letra-base (*Árbol* entra em A) e, em espanhol, *ñ* vem logo após *n*, com grupo próprio. Termos iniciados por símbolos aparecem primeiro, seguidos pelos iniciados por dígitos e, por fim, pelas letras. As subentradas obedecem à mesma regra sob o termo principal, com um degrau de recuo por nível. No japonês, o índice ordena pela leitura segundo a norma JIS X 4061 e agrupa pelas linhas do gojūon (`あ行`, `か行`…), exibindo as entradas latinas antes das entradas em kana (veja [Composição japonesa › Índice remissivo em ordem gojūon](/pt/docs/japanese-layout#índice-remissivo-em-ordem-gojūon)).
+- **Agrupamento.** Cada nova inicial abre um bloco com uma cabeça de letra (`index.groups`) precedida por uma linha em branco (exceto no primeiro grupo). A cabeça fica sempre vinculada à primeira entrada do grupo, impedindo que uma letra fique isolada ao pé de uma coluna; pelo mesmo princípio editorial, uma entrada sem página própria — que serve apenas de cabeçalho para subentradas — nunca se separa da primeira subentrada.
+- **Números de página.** Os números seguem exatamente os rótulos impressos nas páginas, incluindo algarismos romanos nos elementos pré-textuais. Cada lista de páginas é ordenada e sem repetições; páginas seguidas se contraem em intervalos (`12–14` via `index.mergeRanges`), qualquer página dentro de um intervalo existente é incorporada a ele (se for principal, todo o intervalo fica em negrito) e `index.rangeFormat: 'chicago'` aplica a abreviação do estilo Chicago ao segundo número (`234–37`). Referências principais em negrito permanecem destacadas, e no PDF cada número atua como link clicável para a página correspondente.
+- **Remissões.** Encerram a entrada conforme a presença ou ausência de páginas: *Termo. See Destino* quando não há páginas, ou *Termo, 12. See also Destino* quando há. Os rótulos acompanham o idioma do documento (*See*, *Véase*…) e podem ser personalizados em `index.see`.
+- **Livros completos.** Em obras diagramadas capítulo a capítulo (no Sandbox ou via `buildBundle`), o capítulo que abriga o índice recebe todas as marcas e páginas dos demais capítulos e só é recomposto quando algum número se altera. Em um documento único que contenha tanto as marcas quanto a diretiva `:::index`, o motor realiza passadas sucessivas até estabilizar toda a paginação, exatamente como ocorre com `:::toc`.
 
-Veja [Índice remissivo](/pt/docs/configuration-notes-references#índice-remissivo) na referência de configuração para a tipografia, os recuos e os separadores.
+Consulte [Índice remissivo](/pt/docs/configuration-notes-references#índice-remissivo) na referência de configuração para ajustar tipografia, recuos e separadores.

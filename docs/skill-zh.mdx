@@ -3,63 +3,63 @@
 export const metadata = {
   title: '智能体技能：把出版物移植到Postext',
   sidebarTitle: '技能',
-  description: '在Claude Code、Codex或任意智能体中安装postext-port技能，让它把PDF、Word、PowerPoint、EPUB、InDesign或HTML源文件转换成沿用原版面的Postext项目',
+  description: '在 Claude Code、Codex 或任意兼容的编程智能体中安装 postext-port 技能，将 PDF、Word、PowerPoint、EPUB、InDesign 或 HTML 出版物转换为忠实还原原版面的 Postext 项目',
   lang: 'zh',
   lastUpdated: '2026-10-21',
   readingTime: '7分钟',
   order: 53,
-  plainSummary: "本页写给手里已有一本书或一份文档（比如PDF、Word或InDesign文件）、想把它转成Postext的人。只要给AI助手（也叫智能体）装上一个叫“技能”的小插件，它就能完成大部分工作。这个技能教智能体怎样复制文字，并按原样重建原书的设计。本页说明怎样安装它、怎样提要求，以及怎样检查结果。一段大约五分钟的视频演示了每一步。",
+  plainSummary: "如果你手头已经有一部 PDF、Word、PowerPoint、EPUB、HTML 或 InDesign 格式的书稿或文档，大可不必在 Postext 中从零手工重建。只需为常用的 AI 编程智能体安装一个名为「技能」的小插件，它就能替你承担绝大部分迁移工作。这套技能会教会智能体如何把正文提取为规范的 Markdown，并按原书设计重建全套排版规则。本页将带你了解如何安装该技能、怎样向智能体下达移植任务，以及如何验收成品页面。文中的五分钟教程视频也演示了从头到尾的完整流程。",
 };
 
 # 智能体技能
 
-**借助编程智能体，把现有出版物转换成Postext项目。**
+**借助编程智能体，将现有出版物高效转化为 Postext 项目。**
 
-很多人来到Postext时手里已经有一本书：一本印刷用PDF的教材、一份Word报告、一套PowerPoint课程、一本InDesign排的产品目录，或者一本EPUB。移植它要做两件事：
+不少出版方和作者初识 Postext 时，手头往往已经有一部现成的作品：印前 PDF 教材、Word 报告、PowerPoint 课程讲义、InDesign 编排的产品目录，或是 EPUB 电子书。把这类出版物移植到 Postext，归根结底要处理两件事：
 
-- **内容**：每一章的增强Markdown，连同其中的指令和微格式。
-- **版面设计**：一份配置清单，重现原书的版面规则（页面几何、基线网格、字体、章首页、书眉、标注框、浮动体、表、篇）。
+- **内容**：将每一章提取为带有指令与微格式的增强 Markdown。
+- **版面设计**：编写一份配置清单，忠实重现原书的版式规则——包括页面几何尺寸、基线网格、字体搭配、章首页、书眉、标注框、浮动体、表格与篇的划分。
 
-大语言模型可以完成其中的大部分工作，但前提是它了解Postext的工作方式。Postext的Markdown不是CommonMark，配置里也有一些陷阱，只有页面排错时才会暴露出来。<strong>`postext-port`</strong>技能把这些知识，连同我们构建沙盒里每个预设时用过的工具打包在一起，让你的智能体把移植做好。
+大语言模型完全有能力承担其中绝大部分工作，前提是它真正吃透 Postext 的运作方式。Postext 的 Markdown 方言在 CommonMark 之上做了大量扩展，而排版配置里的不少细节陷阱，也往往要等到页面实际排出来才会暴露。<strong>`postext-port`</strong> 技能正是把这些实战经验，连同我们制作沙盒内置预设所用的全套脚本打包在一起，让你的智能体从源文件一路稳妥地交付到成品文件包。
 
-它遵循开放的[Agent Skills](https://agentskills.io)格式，因此可用于Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode以及[许多其他智能体](https://skills.sh)。
+该技能遵循开放的 [Agent Skills](https://agentskills.io) 规范，因此可直接用于 Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode 以及[众多其他智能体](https://skills.sh)。
 
 ## 观看教程
 
-五分钟，不用写代码：准备文件夹，带上矢量原稿，加入一份参考PDF，向智能体提出要求，然后在沙盒里检查结果。
+无需编写任何代码，五分钟即可上手：整理好源文件夹、备齐矢量原稿与参考 PDF、向智能体发出指令，最后在沙盒中核对成品效果。
 
 <TutorialVideo />
 
-YouTube上也有：[在那里观看](https://www.youtube.com/watch?v=MQrBUB7QbL0&list=PLIfpGQLFoR8k)，或者看[Postext播放列表](https://www.youtube.com/playlist?list=PLIfpGQLFoR8k)。
+也可以在 YouTube 上[直接观看](https://www.youtube.com/watch?v=MQrBUB7QbL0&list=PLIfpGQLFoR8k)，或浏览完整的 [Postext 播放列表](https://www.youtube.com/playlist?list=PLIfpGQLFoR8k)。
 
 <YouTubeVideo film="editing" />
 
 ## 技能包含什么
 
-- **一套工作流程**：
-  1. 商定需求；
-  2. 清点源文件；
-  3. 测量版面设计，写成规格表；
-  4. 搭建项目框架；
-  5. 提取内容；
-  6. 整理成Postext Markdown；
-  7. 准备字体和图片；
-  8. 逐页核对；
-  9. 打包。
-- **参考资料**：
-  - 文档格式和配置清单，两者都对照引擎核实过；
-  - 项目（文件包）格式；
-  - 每种源格式各一份操作手册；
-  - 一套版面设计分析方法；
-  - 一份已解决的版面案例目录：各有配色的篇、章首页、诗歌、边注、脚注、索引、浮动/拆分/嵌套的标注框、矢量印刷原稿、保留真实文字的图、表格单元格中的图片、横排表、双语版本等；
-  - 中文书籍，横排或竖排、右侧装订：在需求中要问什么（文字、地区、方向、装订），如何测量字符网格，如何读取竖排PDF，InDesign的注音和双行夹注，Word的东亚版式和从右到左的EPUB，以及如何按书中用字裁剪CJK字体（见[中文排版](/zh/docs/chinese-layout)）；
-  - 日文书籍，竖排、右侧装订的文库本和单行本小说，或横排的技术书：开启日文规则的语言设置（`ja`，不用任何中文标签），在需求中要问什么（排版方向、版面网格、注音假名、注释、底本的用字），如何按字数和行数测量版面，注音假名和傍点的标记，用`aozora.py`转换的青空文库文本，日本国立国会图书馆公有领域版本的扫描件，以及保留假名和竖排字形的日文字体子集（见[日文排版](/zh/docs/japanese-layout)）；
-  - 阿拉伯文书籍，现代的或标注元音的古典版本，从右到左排、右侧装订：让整本书转向的语言设置，在需求中要问什么（地区与数字、元音标注、诗体、目录放在书末），如何测量镜像的页面，如何从PDF、Word和维基文库读取阿拉伯文，把诗排成`:::verse`，每页重新编号的脚注「(١)」，以及保留连写表的阿拉伯文字体子集（见[阿拉伯文排版](/zh/docs/arabic-layout)）；
-  - 漫画和报纸连环漫画：把一页分成若干分格的分割表达式，带有说话人锚点和安全区的分格画面，每种语言一份由引擎嵌字的脚本（对白框、旁白框、拟声词），从右到左阅读的日本漫画和阿拉伯文版本，以及如何从无字原画加译文、从已嵌字的扫描页或从脚本加生成的画面进行移植（见[漫画](/zh/docs/comics)）；
-  - 特种油墨与模切：PDF或IDML来源中的专色印版和模切厂的印版与图层，每种油墨名称所提示的工艺（金属色、烫印、荧光、不透明白、上光油），并以印刷厂的规格确认，以及按模切线测量的模切形状（见[特种油墨与模切](/zh/docs/special-inks-die-cuts)）；
-  - 模板页：把教材、练习册和杂志的固定页面移植为页面模板，模板中的框由Markdown填充；已安装的Postext支持哪一轮移植；每个版本必须通过的检查（见[模板页](/zh/docs/composed-pages)）；
-  - 印刷实物：如何读出源书的纸张、装订、封面和书脊，并把它们设为[书页视图](/zh/docs/sandbox-previews#书页标签页)所显示的`folio`设置，由lint脚本检查。
-- **脚本**（Python和Node），在下一节介绍。
+- **一套九步标准工作流**：
+  1. 商定编辑与技术需求；
+  2. 清点全部源文件；
+  3. 实测版面数据，整理成规格表；
+  4. 搭建项目骨架；
+  5. 提取原始内容；
+  6. 梳理并润色为规范的 Postext Markdown；
+  7. 加工字体与插图资源；
+  8. 逐页比对校核版面；
+  9. 打包交付成品。
+- **配套参考手册**：
+  - 对照引擎源码核实过的文档格式与配置清单参考；
+  - 项目文件包（bundle）结构规范；
+  - 面向每种源格式的操作指南；
+  - 结构化的版面设计分析方法；
+  - 已攻克的典型版式案例库：分色标识的篇、章首页、诗歌、边注、脚注、书末索引、浮动/跨页拆分/嵌套的标注框、矢量印刷原稿、保留可编辑文字的插图、表格单元格内嵌图、横排宽表、双语对照版本等；
+  - **中文书籍**（横排或竖排，右翻装订）：需求沟通要点（繁简字形、地区规范、书写方向、装订方式）、字符网格测算、竖排 PDF 读取、InDesign 注音与双行夹注转换、Word 东亚版式与从右向左翻页的 EPUB 处理，以及按全书用字裁剪 CJK 字体子集（见[中文排版](/zh/docs/chinese-layout)）；
+  - **日文书籍**（竖排右翻的文库本与单行本小说，或横排技术书）：启用日文排版规则的 `ja` 语种配置（切忌混用中文标签）、需求访谈要点（排版方向、版心网格、注音假名、注释体例、底本正字）、按字数与行数测算版心、注音假名与傍点标记、用 `aozora.py` 转换青空文库文本、基于日本国立国会图书馆公有领域扫描件移植，以及保留假名与竖排字形的日文字体子集化（见[日文排版](/zh/docs/japanese-layout)）；
+  - **阿拉伯文书籍**（现代或带元音符号的古典版本，从右向左书写、右侧装订）：让整本书自动镜像翻转的语种设置、需求访谈要点（地区与数字体例、元音标注、诗体、书末目录）、镜像页面的版面测算、从 PDF/Word/维基文库提取阿文文本、用 `:::verse` 排诗歌、按页重新编号的「(١)」脚注，以及完整保留连写字形表的阿文字体子集化（见[阿拉伯文排版](/zh/docs/arabic-layout)）；
+  - **漫画与报纸连环漫画**：将页面切分为分格的 `split` 表达式、带有说话人锚点与安全区的无字分格画稿、每种语言各自维护一份由引擎统一嵌字的脚本（对白气球、旁白框、拟声词）、从右向左阅读的日本漫画与阿文版本，以及从无字原画加译文、已嵌字扫描页或脚本配生成画稿三种起手路径（见[漫画](/zh/docs/comics)）；
+  - **特种油墨与模切**：识别 PDF 或 IDML 源文件里的专色印版与刀模图层，根据油墨名称初步判断后道工艺（金属墨、烫印、荧光色、不透明白墨、局部光油）并与印厂规格核对，以及直接依据模切线测量异形模切轮廓（见[特种油墨与模切](/zh/docs/special-inks-die-cuts)）；
+  - **模板页**：将教材、练习册与杂志的固定版式页面移植为由 Markdown 填槽的页面模板，检测当前安装的 Postext 版本支持到哪一轮移植特性，并确保所有语言版本都通过必需的校验（见[模板页](/zh/docs/composed-pages)）；
+  - **印刷实物规格**：从源文件中读取纸张、装订、封面与书脊参数，将其写入供[书页视图](/zh/docs/sandbox-previews#书页标签页)展示的 `folio` 配置，并由校验脚本把关。
+- **辅助脚本**（Python 与 Node），详见下表。
 
 ## 脚本
 
@@ -67,29 +67,29 @@ YouTube上也有：[在那里观看](https://www.youtube.com/watch?v=MQrBUB7QbL0
   <thead>
     <tr>
       <th>脚本</th>
-      <th>作用</th>
+      <th>主要职责</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>inventory.py</code></td><td>初步查看任意源文件：几何尺寸、字体、使用中的样式、媒体、需要OCR的页面；对按PDF/X印刷的PDF，给出其输出条件和出血，以及重现它们的<code>print</code>设置。它还会列出PDF或IDML的专色印版及每个名称所提示的工艺，以及模切厂的印版和图层。</td></tr>
-    <tr><td><code>measure_layout.py</code></td><td>PDF的页边距、栏、栏间距和行距（即基线网格）</td></tr>
-    <tr><td><code>pdf_extract.py</code></td><td>PDF → 按<em>字体角色</em>（字体/字号/颜色）生成的章节草稿：阅读顺序、段落、去除断词连字符、粗体/斜体、上标/下标、列表、题注</td></tr>
-    <tr><td><code>pdf_figures.py</code></td><td>从PDF中裁出图：原始分辨率的照片、SVG预览图、矢量PDF印刷原稿</td></tr>
-    <tr><td><code>pdf_regions.py</code>、<code>template_dedupe.py</code>、<code>anchors.py</code></td><td>把PDF的固定版面页（课本、练习册、杂志）转成模板页：以毫米为单位定位框的页面模板；方框、页签和高亮的样式；不含文字的页面底图；去掉文字后裁出的图片；以及按阅读顺序排列的Markdown，每页一个页面块（<code>::::page</code>块），每个方框一个槽位。压在其他图形下面、看不见的文字会被剔除。<code>template_dedupe.py</code>把同类页面的模板和样式合并成一套样式库，按角色（<code>box-light-blue</code>、<code>caption-of-picture</code>）而不是按种类和顺序给框命名，并相应改写页面块。<code>anchors.py</code>把地图上的文字变成资源锚点和各版本的<code>::label</code>行。只处理一页时没有可合并的内容，<code>pdf_regions.py extract</code>会自己按角色给框命名（<code>--name-frames</code>，自postext 1.43起）。从postext 1.48起，它把页面上的线条、卡片和图形画成矢量（框与框之间的连接线、指向图片某一点的线、路径元素），不再每页用一张图；<code>template_dedupe.py</code>把排成行列的卡片合并为重复的网格，把页面上的每一条带合并为模块。1.50起，它还把并排的区块排成一行模块，把只有颜色不同的卡片留在同一个网格里（每张卡片指定一个有名字的外观），并让前置页和正文页共用一个基础模板，页码和页面底色在<code>::::page</code>块注明时才画出。从postext 1.51起，草稿需要的手工修整更少：图片只裁出图片本身（被遮住的文字、相邻的底色和白边都不再带进来），页面画在照片上的名牌留在照片上方，方框里的文字一直排到方框边缘，书眉旁的装饰跟着书眉移动，图片下方分栏排的图注各自成为一个框，书里已经命名的颜色把名字给使用它的外观，草稿上下串起来的区块只要并排，仍能排成一行模块。手工修改写在<code>curation.json</code>里：<code>extract</code>会写出一个空文件，<code>manifest</code>每次构建后都会应用它，所以重新构建也不会丢失。框的修补、删除和新增，装饰的删除，允许的重叠，样式的更改，补充的资源，每一项都附上理由；修改指向的模板、框或样式不存在时，构建就会停止。</td></tr>
-    <tr><td><code>extract_tables.py</code></td><td>PDF表格 → Postext的<code>TableModel</code>：单元格保留对齐、粗体和底色，合并单元格保留跨度；标题行成为表格的题注和标签，横跨所有列的行成为居中的分组带，表头行按粗体或底色来数，被读成一行的两行会重新分开。<code>pdf_extract.py</code>也会把有线表格直接转成表格资源。</td></tr>
-    <tr><td><code>pandoc_to_postext.py</code></td><td>DOCX、PPTX、ODT、EPUB、HTML、LaTeX、Markdown、JATS、DocBook → 章节草稿，Word样式映射为标注框和段落样式</td></tr>
-    <tr><td><code>idml_extract.py</code></td><td>InDesign IDML → 按段落样式生成的章节草稿、表和锚定图片；注音、纵中横、着重号和双行夹注转换为<code>:ruby</code>、<code>:tcy</code>、<code>:dots</code>和<code>:warichu</code>，并报告竖排文章和从右到左的装订</td></tr>
-    <tr><td><code>aozora.py</code></td><td>青空文库文本（CP932编码的zip或<code>.txt</code>）→ Postext Markdown：注音假名、傍点和傍线、带缩进的标题、作为段落样式的字下げ和地付き段落、分页、按JIS X 0213解析的外字、汉文训读符号；同时返回版权与致谢信息，并报告它无法表达的内容</td></tr>
-    <tr><td><code>index_marks.py</code></td><td>把印刷版的索引重建为<code>:index</code>标记：读取PDF中的索引页，在对应页面上找到每个词条，并在各章中标记相同的词语</td></tr>
-    <tr><td><code>comic_panels.py</code></td><td>测量漫画页面：根据分格之间的纸面找出各个分格，写出<code>split</code>表达式（从左到右或从右到左，包括斜向的格间距）、格间距和画框，为每个分格裁出一张图片，并输出<code>:::page</code>骨架；在画面上叠加网格以读取说话人锚点和安全区，再把它们画回画面上以便检查</td></tr>
-    <tr><td><code>fonts.py</code>、<code>images.py</code>、<code>convert_assets.py</code></td><td>对字体做实例化、子集化、缩放和拆分（按书中用字裁剪的中文或日文字体保留其竖排字形和度量，阿拉伯文字体保留其连写字形和tatweel）；把图片转换为sRGB、裁边和拼接；把<code>.ai</code>/<code>.pdf</code>插图转换成SVG</td></tr>
-    <tr><td><code>preset_kit.py</code></td><td>搭建项目及其生成脚本，构建<code>preset.json</code>，打包<code>.postext</code>文件，并检查配置：配置里只应放版式设计，脚本会找出写进设计元素的书中文字，以及大到沙盒放不下的配置</td></tr>
-    <tr><td><code>lint_project.py</code></td><td>找出解析器和加载器会悄悄弄错的所有问题；对中文、日文和韩文文本，还会找出项目自带字体排不出的字符；对日文文本，会指出设成中文语言的假名文本、中文字体或中文设置、章节里残留的青空文库标记，以及没有读音的汉字索引条目；对阿拉伯文文本，会指出缺少阿拉伯语的语言设置、只有拉丁字母或没有连写表的字体、字母间距、强制断词和斜体强调；对漫画，会指出无法读取的<code>split</code>表达式、与分割单元数不符的分格、未知的图片、对白框样式或分格样式、格式错误的说话人锚点、项目没有附带的嵌字字体，以及各语言版本之间不一致的页面。它还会指出代理常留下的问题：没有<code>inlineMarks</code>的设计文字里的行内标记，固定宽度空格旁多打的普通空格，1.52 之前的引擎中标题里的 chip，用小号 chip 打大写字母而不用<code>:smallcaps[…]</code>，以及<code>:::toc</code>这类单行指令后面的<code>:::</code>。配置项列表来自引擎本身的类型</td></tr>
-    <tr><td><code>render.mjs</code></td><td>用真实引擎在无浏览器环境中排版项目（一个文件夹或一个<code>.postext</code>文件），像沙盒一样读取其配置，并输出警告。加上<code>--jpeg</code>时，它用引擎自己的Canvas渲染器把指定的页面（<code>--pages 12-15</code>）画成JPEG文件，只需一两秒，智能体不必生成PDF就能查看页面；<code>--out</code>写出PDF。为印刷设置的书会输出PREFLIGHT行（低分辨率图片、过细线条、多色小字、超出上限的墨量、靠近裁切线的文字），其PDF按ICC输出特性文件分色。有模切的页面会显示孔下面的页面，和拿在手里一样。</td></tr>
-    <tr><td><code>compare_pages.py</code></td><td>把源文件页面和Postext页面并排放置，Postext页面取自渲染出的PDF或JPEG文件夹；加<code>--score</code>时衡量两者有多相似，再加<code>--check</code>时，只要检查仍报告框与框重叠，评分就失败；加上<code>--watch DIR</code>并与<code>postext build … --images DIR --watch</code>一起运行时，每当某页改变，就重写该页的对照图和分数</td></tr>
-    <tr><td><code>port_audit.py</code></td><td>逐项比较原始 PDF 和移植后的 PDF，按内容配对文字：特殊空格、斜体（包括把正体倾斜的伪斜体）、粗体、小型大写、项目符号的大小和粗细、表格单元格的对齐和粗细，以及页码、页眉和正文的颜色。它写出 JSON 和 Markdown 两份报告，按项目和页面计数；交付前请运行</td></tr>
-    <tr><td><code>composed_check.py</code></td><td>模板页：<code>round</code>读取已安装引擎的版本，说明它支持哪一轮移植、缺少哪些模板页功能；<code>check</code>对每个版本运行<code>postext check</code>和<code>postext html</code>，遇到以下情况就失败：框溢出、未知的模板或槽位、放不进锚点的标签、写进配置里的文字，以及HTML读取框的顺序与Markdown填充框的顺序不一致。从postext 1.48起，框被另一个框盖住或超出自己的盒子时（<code>frameCovered</code>、<code>frameOutsideArea</code>）也会失败，并在最后给出重叠的数目；源文件有意重叠的地方，连同理由记入项目的<code>composed-check.json</code>。拼错的设置和引擎不接受的值（<code>unknownConfigKey</code>、<code>unknownConfigValue</code>）也判为不通过，其余警告全部打印出来。<code>--json-out FILE</code>保存结果，同时保留报告和退出码；保存的检查未通过时，<code>preset_kit.py pack</code>拒绝打包</td></tr>
-    <tr><td><code>postext_md.py</code></td><td>其他脚本导入的辅助模块，用于以Postext的Markdown方言写出文字：行内标记写成平铺的片段，转义有特殊含义的字符，把会被读成列表、标题或块的段落保留为文字</td></tr>
+    <tr><td><code>inventory.py</code></td><td>快速摸底任意源文件：列出页面几何尺寸、字体、实际用到的样式、媒体资源以及需要 OCR 的页面。对于 PDF/X 印刷文件，能读取其输出条件与出血并生成对应的 <code>print</code> 配置；同时梳理 PDF 或 IDML 中的专色印版（附带工艺推断）以及刀模厂的印版和图层。</td></tr>
+    <tr><td><code>measure_layout.py</code></td><td>直接从 PDF 中测算页边距、栏宽、栏间距以及行距（基线网格）。</td></tr>
+    <tr><td><code>pdf_extract.py</code></td><td>将 PDF 按<em>字体角色</em>（字体、字号与颜色的组合）提取为章节草稿：理顺阅读顺序、分段、消除行末断词连字符，并保留粗体/斜体、上下标、列表与图题表注。</td></tr>
+    <tr><td><code>pdf_figures.py</code></td><td>从 PDF 中提取插图：导出原始分辨率照片、SVG 预览图以及矢量 PDF 印刷原稿。</td></tr>
+    <tr><td><code>pdf_regions.py</code>、<code>template_dedupe.py</code>、<code>anchors.py</code></td><td>将 PDF 固定版面页（教材、练习册、杂志）转化为模板页：生成以毫米精确定位框的页面模板、方框/页签/高亮样式、不含文字的页面底图、剔除压字后干净裁出的插图，以及按阅读顺序排列、每页一个 <code>::::page</code> 块且逐框入槽的 Markdown；被其他图形遮挡的不可见文字会被自动过滤。<br /><br /><code>template_dedupe.py</code> 会把版式相近的模板与样式归并为一套样式库，按语义角色（如 <code>box-light-blue</code>、<code>caption-of-picture</code>）而非几何顺序命名框，并同步改写页面块。<code>anchors.py</code> 则把地图上的文字转化为资源锚点以及各语种的 <code>::label</code> 行。若只处理单页、无需归并，<code>pdf_regions.py extract</code> 自 postext 1.43 起也能直接按角色命名框（<code>--name-frames</code>）。<br /><br />自 postext 1.48 起，它把页面上的线条、卡片和图形转为矢量（框间连接线、指向图片锚点的引线、路径元素），不再为每页生成整张位图；<code>template_dedupe.py</code> 还会将行列对齐的卡片合并为重复网格，把横向条带抽象为模块。自 1.50 起，并排区块会自动组成一行模块，仅配色不同的卡片会共用同一个重复网格（每张卡片各自指定命名外观），前置页与正文页则共用同一套基础外壳，仅在 <code>::::page</code> 块标明时才绘制页码与底色。自 postext 1.51 起，草稿几乎无需大改：图片裁切精准贴合画面本身（不再带入遮挡文字、邻近色块或白边），压在照片上的铭牌继续留在上方，框内文字贴齐框边排布，书眉旁装饰随书眉联动，图下分栏图注各自独立成框，书中已命名的颜色直接赋给对应外观，而草稿中上下衔接的区块只要实际并排，依然能识别为一行模块。<br /><br />手工修订统一记录在 <code>curation.json</code> 中：<code>extract</code> 会先生成一份空文件，<code>manifest</code> 在每次构建后自动重放这些修订，确保重跑也不会丢失修改。框的修补、增删，装饰的移除，允许的重叠，样式替换以及补充资源，每一条都可写明理由；若修订指向不存在的模板、框或样式，构建会立即报错中止。</td></tr>
+    <tr><td><code>extract_tables.py</code></td><td>将 PDF 表格转化为 Postext <code>TableModel</code> 资源：完整保留单元格对齐、粗体、底色与跨行/跨列合并；将标题行提升为表格题注与标签，通栏行转为居中分组带，依据粗体或底色识别表头行数，并将被误读为同一行的多行内容重新拆开。<code>pdf_extract.py</code> 也会把有线表格直接转为表格资源。</td></tr>
+    <tr><td><code>pandoc_to_postext.py</code></td><td>将 DOCX、PPTX、ODT、EPUB、HTML、LaTeX、Markdown、JATS 与 DocBook 转为章节草稿，并把 Word 样式自动映射为标注框与段落样式。</td></tr>
+    <tr><td><code>idml_extract.py</code></td><td>将 InDesign IDML 按段落样式提取为章节草稿，保留表格与锚定图片；把注音、纵中横、着重号和双行夹注分别转换为 <code>:ruby</code>、<code>:tcy</code>、<code>:dots</code> 与 <code>:warichu</code>，并标注出竖排文章与右翻装订。</td></tr>
+    <tr><td><code>aozora.py</code></td><td>将青空文库文本（CP932 编码的 zip 或 <code>.txt</code>）转为 Postext Markdown：处理注音假名、傍点与傍线、带缩进的标题、作为段落样式的字下げ与地付き段落、分页符、按 JIS X 0213 解析的外字以及汉文训读符号；同时提取版权致谢信息，并报告暂无法表达的语法。</td></tr>
+    <tr><td><code>index_marks.py</code></td><td>将印刷版书末索引重建为 <code>:index</code> 标记：读取 PDF 索引页，在对应正文中定位每个词条，并在各章相应词语处自动埋入索引标记。</td></tr>
+    <tr><td><code>comic_panels.py</code></td><td>分析漫画页面：根据画格之间的纸面留白（格间距）识别各个分格，生成 <code>split</code> 分割表达式（支持从左到右或从右到左，含斜向格间距），测算格间距与画框，为每个分格单独裁图，并输出 <code>:::page</code> 骨架；同时可在画面上叠加辅助网格来标定说话人锚点与安全区，并回绘检查。</td></tr>
+    <tr><td><code>fonts.py</code>、<code>images.py</code>、<code>convert_assets.py</code></td><td>对字体进行实例化、子集化、缩放与拆分（按全书用字裁剪中、日文字体时保留竖排字形与度量，裁剪阿文字体时保留连写字形与 tatweel 拉长）；将图片转换为 sRGB、裁边与拼接；把 <code>.ai</code> / <code>.pdf</code> 矢量插图转换为 SVG。</td></tr>
+    <tr><td><code>preset_kit.py</code></td><td>初始化项目骨架与生成脚本，编译 <code>preset.json</code>，打包 <code>.postext</code> 文件，并审查配置规范——严防把书本正文硬编码进设计元素（配置只应描述版面），并检查配置体积是否超出沙盒限制。</td></tr>
+    <tr><td><code>lint_project.py</code></td><td>提前拦截解析器和加载器容易悄然放过的隐患。针对 CJK 文本，检测自带字体缺字问题；针对日文，揪出误挂中文语种标签的假名、混用的中文字体或中文规则、章节里残留的青空文库记号，以及缺读音的汉字索引词条；针对阿拉伯文，排查缺失的阿语语种设置、纯拉丁或无连写表的字体、字距拉宽、强制断词与斜体强调；针对漫画，检查无效的 <code>split</code> 表达式、格子数不匹配的面板、未知的图片或对白框/分格样式、格式错误的说话人锚点、未打包的嵌字字体，以及多语言版本间的页数差异。<br /><br />它还能顺手清理智能体常留下的小尾巴：未开启 <code>inlineMarks</code> 的设计文本里残留的行内标记、定宽空格旁多余的普通空格、1.52 以前引擎版本中标题里的 chip、用小号 chip 拼大写字母而未用 <code>:smallcaps[…]</code>，以及 <code>:::toc</code> 等单行指令后面多余的闭合 <code>:::</code>。所有合法配置键均直接提取自引擎自身的类型定义。</td></tr>
+    <tr><td><code>render.mjs</code></td><td>在无浏览器环境下调用真实引擎排版项目（支持文件夹或 <code>.postext</code> 包），按与沙盒完全一致的方式解析配置并输出警告。加上 <code>--jpeg</code> 后，可通过引擎自带 Canvas 渲染器在 1–2 秒内将指定页面（<code>--pages 12-15</code>）输出为 JPEG，让智能体无需生成整本 PDF 即可快速看图；指定 <code>--out</code> 则导出 PDF。针对印刷配置，它会输出 PREFLIGHT 印前体检行（低分辨率图片、过细线条、多色套印小字、总墨量超限、文字距裁切线过近），并按 ICC 输出特性文件分色导出 PDF。带有模切的页面还能真实呈现透过镂空处看到的下一页画面。</td></tr>
+    <tr><td><code>compare_pages.py</code></td><td>将源文件页面与 Postext 渲染结果（来自导出的 PDF 或 JPEG 目录）并排拼合对比；加 <code>--score</code> 可量化视觉相似度，配合 <code>--check</code> 时只要仍有框重叠警告即判失败；将 <code>--watch DIR</code> 与 <code>postext build … --images DIR --watch</code> 联动后，每当某页内容变动，都会自动刷新该页的对照图与评分。</td></tr>
+    <tr><td><code>port_audit.py</code></td><td>逐词比对原始 PDF 与移植后 PDF 的排版细节：特殊空格、斜体（含正体倾斜生成的伪斜体）、粗体、小型大写字母、项目符号的大小与粗细、表格单元格的对齐与字重，以及页码、书眉和正文颜色。它会按检查项和页码分别统计并输出 JSON 与 Markdown 两份报告，建议交付前务必运行一次。</td></tr>
+    <tr><td><code>composed_check.py</code></td><td>专用于模板页项目的校验器。<code>round</code> 子命令会读取当前已安装引擎的版本，告知支持到哪一轮移植以及缺少哪些模板页特性。<code>check</code> 子命令则对每个语言版本执行 <code>postext check</code> 与 <code>postext html</code>，一旦发现框溢出、未知模板或槽位、标签超出锚点范围、配置中硬编码正文，或 HTML 阅读顺序与 Markdown 填槽顺序不一致，立即判为失败。<br /><br />自 postext 1.48 起，框被遮挡或越界（<code>frameCovered</code>、<code>frameOutsideArea</code>）也会判为失败，并在末尾汇总重叠总数；源文件有意重叠之处可附上理由登记到项目的 <code>composed-check.json</code> 中放行。拼错的键名或非法取值（<code>unknownConfigKey</code>、<code>unknownConfigValue</code>）同样视为不通过，其余警告则逐条打印。加上 <code>--json-out FILE</code> 可保存结果与退出码；只要保存的检查结果未通过，<code>preset_kit.py pack</code> 就会拒绝打包。</td></tr>
+    <tr><td><code>postext_md.py</code></td><td>供其他脚本导入的底层辅助模块，用于生成符合 Postext 方言规范的 Markdown：将嵌套行内标记展平，转义具有特殊语法含义的字符，并防止普通段落在解析时被误认为列表、标题或围栏块。</td></tr>
   </tbody>
 </table>
 
@@ -97,19 +97,19 @@ YouTube上也有：[在那里观看](https://www.youtube.com/watch?v=MQrBUB7QbL0
 
 ### 任意智能体（skills.sh）
 
-[`skills`](https://skills.sh)命令行工具会检测你的智能体，并为它们安装该技能：
+[`skills`](https://skills.sh) 命令行工具会自动识别你电脑上已安装的编程智能体，并把技能安装到位：
 
 ```bash
 npx skills add drnachio/postext --skill postext-port
 ```
 
-用`-a`明确指定智能体，用`-g`全局安装（所有项目可用）：
+如果需要指定特定智能体，可加上 `-a`；若希望全局安装以便所有项目共用，则加上 `-g`：
 
 ```bash
 npx skills add drnachio/postext --skill postext-port -a codex -a claude-code -g
 ```
 
-网站也发布了同一个技能，所以这样也行：
+Postext 官网也直接托管了同一份技能，因此也可以从网站地址直接安装：
 
 ```bash
 npx skills add https://postext.dev
@@ -117,14 +117,14 @@ npx skills add https://postext.dev
 
 ### Claude Code插件
 
-Postext仓库同时也是一个Claude Code插件市场。在Claude Code中执行：
+Postext 仓库本身也是一个 Claude Code 插件市场。在 Claude Code 中依次执行：
 
 ```text
 /plugin marketplace add drnachio/postext
 /plugin install postext@postext
 ```
 
-或者在终端中执行：
+或者直接在终端里运行：
 
 ```bash
 claude plugin marketplace add drnachio/postext
@@ -136,7 +136,7 @@ claude plugin install postext@postext
 
 ### 让智能体来安装
 
-你可以让智能体代劳，例如：*“安装Postext移植技能（`npx skills add drnachio/postext --skill postext-port`），然后用它移植这份PDF。”*读取`https://postext.dev/llms.txt`的智能体会在那里找到本页和安装命令。
+你也可以直接把安装任务交给智能体，例如这样说：*“安装 Postext 移植技能（`npx skills add drnachio/postext --skill postext-port`），然后用它把这份 PDF 移植过来。”*能够访问 `https://postext.dev/llms.txt` 的智能体会在那里自动找到本指南和安装命令。
 
 ### 脚本用到的工具
 
@@ -152,50 +152,50 @@ brew install pandoc poppler
 mkdir -p ~/.cache/postext-tools && cd ~/.cache/postext-tools && npm init -y && npm i postext postext-pdf postext-citeproc react @pdf-lib/fontkit @napi-rs/canvas
 ```
 
-Word、PowerPoint、EPUB和HTML源文件需要Pandoc，生成源文件的页面图像需要poppler，`comic_panels.py`需要numpy。Node包驱动无浏览器渲染器（需要Node 22.15或更高版本）；`@napi-rs/canvas`是预编译的画布，渲染器借助它直接把书页画成JPEG。可选工具：用于扫描件的`ocrmypdf`、ImageMagick，以及用于PDF/UA检查的veraPDF。
+处理 Word、PowerPoint、EPUB 和 HTML 源文件需要 Pandoc；将参考 PDF 渲染为对照页面图像需要 poppler；`comic_panels.py` 依赖 numpy。上述 Node 包（需 Node 22.15 及以上版本）用于驱动无浏览器渲染器，其中 `@napi-rs/canvas` 是预编译画布，可将页面直接输出为 JPEG。如有需要，还可以选装用于扫描件识别的 `ocrmypdf`、处理图片的 ImageMagick，以及校验 PDF/UA 的 veraPDF。
 
 ```bash
 mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/postext https://github.com/drnachio/postext/releases/latest/download/postext-macos-arm64 && chmod +x ~/.local/bin/postext
 ```
 
-选择适合你的系统的文件（`postext-macos-arm64`, `postext-macos-x64`, `postext-linux-x64`, `postext-linux-arm64`, `postext-linux-x64-musl`, `postext-windows-x64.exe`）；有Node时，也可以用`npx postext-cli`。
+请按你的系统架构选择对应的可执行文件（`postext-macos-arm64`、`postext-macos-x64`、`postext-linux-x64`、`postext-linux-arm64`、`postext-linux-x64-musl` 或 `postext-windows-x64.exe`）；若环境中已有 Node，也可以直接用 `npx postext-cli`。
 
-工作循环用的是[命令行](/zh/docs/command-line)，一个无需安装的独立可执行文件：智能体让项目保持解压状态，并让`postext build --watch`针对正在处理的页面一直运行，这样每次修改大约一秒后就会以JPEG的形式出现，长书也是如此。Node包是可选的：它们运行`render.mjs`，提供沙盒的额外检查。两者都不论配置怎么写，始终用`bodyText.shapingLanguage: 'host'`排版，所以某一行断开的位置可能与沙盒里不同（见[与沙盒的区别](/zh/docs/command-line#与沙盒的区别)）。
+日常移植循环主要依赖独立的[命令行](/zh/docs/command-line)工具，零配置即可运行：智能体保持项目处于解压状态，并对当前正在精调的页面持续运行 `postext build --watch`——哪怕是几百页的长书，每次改完也只需一秒左右就能刷新出 JPEG 预览图。Node 包则是可选项，用于运行 `render.mjs` 以获得与沙盒一致的额外校验。需要注意，命令行与无浏览器渲染器在排版时都会无视项目配置，统一以 `bodyText.shapingLanguage: 'host'` 处理，因此个别断行位置可能与沙盒中略有差异（见[与沙盒的区别](/zh/docs/command-line#与沙盒的区别)）。
 
 ## 使用
 
-把源文件放进工作文件夹，然后提出移植要求。例如：
+把源文件放进工作目录，然后告诉智能体你想要怎样的移植结果即可。下面几个提示词示例可以直接参考：
 
-- *“把`manual.pdf`的第1–3章移植到Postext，重现它的双栏版面、章首页和标注框。”*
-- *“把`course.docx`转换成一本Postext图书。样式‘Nota’和‘Actividad’是标注框。”*
-- *“把`deck.pptx`做成一份Postext讲义：幻灯片变成小节，演讲者备注变成正文。”*
-- *“我们有这本教材的InDesign文件包（IDML + 印刷PDF）。为第1章构建西班牙语和英语的Postext预设。”*
+- *“把 `manual.pdf` 的第 1–3 章移植到 Postext，重现它的双栏版面、章首页和标注框。”*
+- *“把 `course.docx` 转成一本 Postext 图书。把 Word 样式里的‘Nota’和‘Actividad’映射为标注框。”*
+- *“把 `deck.pptx` 做成一份 Postext 讲义：幻灯片标题作为小节，演讲者备注作为正文。”*
+- *“我们手里有这本教材的 InDesign 文件包（IDML + 印刷 PDF）。请为第 1 章构建西班牙语和英语版本的 Postext 预设。”*
 
-对于InDesign书，把InDesign的<strong>文件 › 打包</strong>生成的文件夹（`.idml`、印刷PDF、字体和链接的美术文件）交给智能体。技能根据它们推断出版式规则，IDML导入器做不到这一点：[InDesign：导入、导出与移植](/zh/docs/indesign)比较了这两种方式。
+如果是 InDesign 书籍，请将通过 InDesign **文件 › 打包**导出的完整文件夹（含 `.idml`、印刷 PDF、字体与链接美术文件）交给智能体。与内置的 IDML 导入器不同，该技能会从这些素材中反推全书的版式规则，而不是简单照搬固定框位——两种方式的对比详见[InDesign：导入、导出与移植](/zh/docs/indesign)。
 
-智能体按工作流程进行：
+收到指令后，智能体会依次推进六个阶段：
 
-1. **需求**。它询问无法推断的事项：忠实重现还是重新设计，样章还是全书，语言，印刷还是屏幕阅读，以及文字、图片和字体的版权。
-2. **清点与测量**。它读取源文件，写出一份实测数据的规格表：成品尺寸、页边距、栏、行距、字体角色、调色板、章首页、书眉、标注框类别和排放习惯。它还把每一页分为正文流排页和组版页（标注框、标签和地图放在固定位置）；在Postext 1.35及以上版本中，它把组版页按版式类型归组，每类用一个页面模板来排，所以与原书一致的版面也保留可以修改和翻译的文字；在更早的版本中，组版页超过三分之一时，它会问你要和原书一模一样的版面，还是要可以修改和翻译的文字。
-3. **项目**。它搭建`my-book/`，其中有一个`build_preset.py`生成器，把规格作为常量保存，并生成`preset.json`。
-4. **内容**。它用合适的提取器提取章节草稿，再整理成Postext Markdown：标注框、段落样式、篇、用于章首页的标题属性、`:ref`引用、表和图资源。
-5. **核对**。它对项目做lint检查，并让`postext build --watch`在解压后的项目上一直运行：修改一章或一项设置，大约一秒后查看重新绘制的页面JPEG，再接着修改，直到分页、图和标注框与源文件逐页对上。每完成一个阶段，它都运行完整的检查（`postext check`和lint）。PDF用于印刷检查，不是每次查看都要生成。
-6. **交付**。它为书页视图设置书的纸张、装订和封面，然后打包出`my-book.postext`。
+1. **需求沟通**。确认无法从文件中自动推断的事项：忠实复刻还是重新设计、先做样章还是全书移植、目标语种、用于印刷还是屏幕阅读，以及文字、图片和字体的版权授权。
+2. **清点与实测**。扫描源文件，整理出基于实测数据的版面规格表：成品裁切尺寸、页边距、分栏、行距、字体角色、调色板、章首页式样、书眉体例、标注框家族及浮动习惯。同时把每一页归类为正文流排页或模板页（由固定位置摆放的标注框、标签或地图构成）。在 Postext 1.35 及更高版本中，它会将相似的模板页归并成若干共用页面模板，在还原原书版面的同时让文字保持可编辑、可翻译；在更早版本中，若模板页占比超过三分之一，智能体会先暂停并向你确认：优先保证版面分毫不差，还是优先保证文字可编辑与可译。
+3. **搭建项目**。创建 `my-book/` 目录及 `build_preset.py` 生成脚本，将版面规格固化为常量并据此生成 `preset.json`。
+4. **整理内容**。调用相应的提取器导出章节草稿，再逐章精修为地道的 Postext Markdown：补全标注框、段落样式、篇划分、用于章首页的标题属性、`:ref` 交叉引用、表格及图资源。
+5. **视觉核对**。先对项目运行 lint 检查，再在解压目录上保持 `postext build --watch` 运行：每微调一章内容或一项配置，一秒后即可对比重绘出的页面 JPEG，循环打磨直至分页、插图和标注框与原书逐页严丝合缝。每完成一个里程碑，都会跑一次完整校验（`postext check` 与 lint）；完整 PDF 则留到印前排查时再生成，不必每次预览都导出。
+6. **打包交付**。配置好供书页视图展示的纸张、装订与封面参数，最终打包生成 `my-book.postext`。
 
-在[沙盒](/zh/sandbox)中打开结果：**书库 › 新建 › 打开.postext文件…**。导入时采用沙盒当前语言的章节和文字。要在Postext的本地副本中处理存放多个项目的文件夹，请设置`POSTEXT_PRIVATE_PRESETS_DIR`（见[沙盒](/zh/docs/sandbox)）。
+要在[沙盒](/zh/sandbox)中查看成品，点击<strong>书库 › 新建 › 打开 .postext 文件…</strong>即可。导入时会自动载入与沙盒当前界面语言一致的章节与文本。如果你想在本地 Postext 实例中直接浏览整个项目目录，只需配置 `POSTEXT_PRIVATE_PRESETS_DIR` 环境变量（见[沙盒](/zh/docs/sandbox)）。
 
 ### 从代码加载结果
 
-交付的文件并不依赖沙盒。`postext`包用`openBundle`打开它，用`buildBundle`排版整本书，并渲染到Canvas、HTML或PDF（见[文件包](/zh/docs/configuration-bundles#文件包postext文件)）。因此，移植结果可以直接供程序使用。程序的输出需要调整时，用`createBundle`把它导出回`.postext`文件，在沙盒中微调，再加载修正后的文件。技能自带的无浏览器`render.mjs`既接受打包好的`.postext`文件，也接受项目文件夹。
+交付得到的 `.postext` 文件包并不局限于在沙盒里查看。在你自己的应用中，`postext` 包可通过 `openBundle` 读取文件包、用 `buildBundle` 完成全书排版，并直接渲染为 Canvas、HTML 或 PDF（见[文件包](/zh/docs/configuration-bundles#文件包postext文件)）。也就是说，移植产物可以直接接入自动化出版流水线；当程序输出需要人工微调时，也能用 `createBundle` 导回 `.postext` 文件，在沙盒里细调后再加载新版文件包。技能自带的无浏览器 `render.mjs` 同样既支持打包后的 `.postext` 文件，也支持解压后的项目文件夹。
 
 ## 预期效果
 
-- <strong>提取器产出草稿，由智能体整理。</strong>每一章都要对照原书页面审阅一遍。质量来自这一步审阅。
-- **文字留在Markdown里**。配置只放版式设计，书中的每个字都在各章里，所以改错或翻译都是改Markdown。在Postext 1.35及以上版本中，组版页是配置里的页面模板，模板中的框由各章的Markdown填充：译文变长时，标注框随之增高，并把下面的框往下推；从1.37起，地图上的名称是写在Markdown里的标注。在更早的版本中，组版页用固定在原位的标注框、不含文字的整页图片和标签为真实文字的SVG图来排。报告会写明智能体用了哪一种做法，以及所用的版本。如果Postext不把文字写进配置就无法表达某样东西，智能体会停下来，把这个缺口写成议题草稿，再来问你。这个技能从不为了适应某一本书而修改引擎。
-- **所有语言共用一个文件**。译本是同一个`.postext`文件里的一组章节，带有自己的题注和图上的标注，并在每种语言下用`postext check`检查。
-- **版权由你决定**。对授权不明确的图片或字体，智能体会先询问再复制。有授权限制的字体标记为`redistributable: false`，导出的项目不会包含它们。
-- **在要紧处保持一致**。目标是大多数页面的网格、字体、章首页、标注框、图的位置和分页都相同（每章误差不超过一页），而不是断行完全一致。
+- **提取器只负责起草，品质靠智能体精修**。脚本提取出的只是粗稿，务必预留对照原书逐页审校章节的步骤——真正出版级的成书质感正源于这一步打磨。
+- **所有正文始终留在 Markdown 里**。配置只管版式设计，书中的每一个字都保存在各章 Markdown 中，纠错或翻译只需修改文本。在 Postext 1.35 及更高版本中，模板页由配置里的页面模板定义，框中内容从章节 Markdown 填槽进入：译文变长时，标注框会自动撑高并将下方的框顺势下推；自 1.37 起，地图上的文字也同样作为标注写在 Markdown 里。在更早版本中，固定页面则需借助定死位置的标注框、无字背景底图和保留真实文字的 SVG 来实现。智能体会在交付报告中写明采用的方案与对应 Postext 版本。如果确有某种版面非把文字写进配置不可，智能体会停下来把这一引擎缺口整理成 issue 草稿向你汇报，绝不会为了迁就单本书而私改引擎。
+- **一个文件包容纳全部语种**。不同译本作为平行的章节集保存在同一个 `.postext` 文件中，各自拥有独立的图注与图片标注，并能针对每种语言单独执行 `postext check` 校验。
+- **版权决策始终交由你把关**。遇到授权状态不明的图片或字体，智能体会先征询你的意见再行复制。受限商业字体会被标记为 `redistributable: false`，打包导出时自动剔除。
+- **在关键处做到神形兼备**。移植追求的是在版心网格、字体体系、章首页、标注框、插图落位与整体分页节奏上忠实还原（每章总页数误差不超过一页），而非强求每一行的断字点分毫不差。
 
 ## 所在位置
 
-这个技能位于仓库中的[`plugins/postext/skills/postext-port`](https://github.com/drnachio/postext/tree/main/plugins/postext/skills/postext-port)。它涵盖了构建沙盒中所有预设（公开的和私有的）时遇到的每一种情况。如果移植时碰到它尚未涵盖的情况，请提交一个issue或pull request来改进这个技能，下一次移植就能直接受益。
+该技能源码托管于主仓库的 [`plugins/postext/skills/postext-port`](https://github.com/drnachio/postext/tree/main/plugins/postext/skills/postext-port) 目录，沉淀了我们构建沙盒全部公开及私有预设时遇到的各类版式实战。如果在移植过程中遇到尚未覆盖的特殊版面，欢迎提交 issue 或 pull request，让整个社区与后续的移植任务共同受益。

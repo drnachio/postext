@@ -71,8 +71,8 @@ export function CodeBlock({ code, copyable = true, title, className, codepen, ch
       {(copyable || codepen) && (
         <div
           className={cn(
-            "absolute end-3 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100",
-            title ? "top-1.5" : "top-3",
+            "absolute end-2.5 flex gap-1.5 transition-opacity",
+            title ? "top-1.5" : "top-2.5 opacity-85 group-hover:opacity-100 focus-within:opacity-100",
           )}
         >
           {codepen && (

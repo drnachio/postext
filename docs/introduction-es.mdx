@@ -3,216 +3,135 @@
 export const metadata = {
   title: 'Introducción a Postext',
   sidebarTitle: 'Introducción',
-  description: 'Qué es Postext, por qué existe y el problema que resuelve',
+  description: 'Qué es Postext, por qué existe y qué problema resuelve en la composición editorial para la web',
   lang: 'es',
   lastUpdated: '2026-10-26',
   readingTime: '7 min',
   order: 1,
-  plainSummary: "Postext es un programa libre y gratuito que compone las páginas de libros, revistas e informes en la web. Los libros impresos siguen desde hace siglos reglas de maquetación muy cuidadas, como igualar las columnas o poner cada imagen cerca del texto que la menciona. Las páginas web nunca han tenido esas reglas, y Postext las añade. Tú escribes el texto y Postext coloca en la página cada línea, imagen y nota. Esta página cuenta por qué existe el proyecto y cómo empezó.",
+  plainSummary: "Postext es una herramienta libre y gratuita para maquetar libros, revistas e informes directamente en la web. Los libros impresos llevan siglos aplicando reglas muy cuidadas, como igualar la altura de las columnas o situar cada imagen cerca del texto que la menciona. La web nunca ha contado con esas reglas de forma nativa, y Postext viene a cubrir ese vacío. Tú escribes el contenido y Postext calcula con precisión dónde va cada línea, cada figura y cada nota. En esta página te contamos por qué nació el proyecto y cómo llegó hasta aquí.",
 };
 
 # Introducción a Postext
 
 **Un compositor tipográfico programable para la web.**
 
-Abre cualquier libro bien compuesto. Fíjate en cómo se asienta el texto en la página: columnas
-perfectamente equilibradas, imágenes integradas en el texto, sin huecos torpes ni líneas sueltas
-abandonadas en lo alto de una columna. Detrás de esa aparente naturalidad hay siglos de oficio.
+Abre cualquier libro bien editado y fíjate en cómo reposa el texto sobre la página: columnas equilibradas al milímetro, imágenes integradas con naturalidad, ningún hueco torpe ni líneas sueltas abandonadas en lo alto de la página. Esa sensación de calma visual no es casualidad; detrás hay siglos de oficio tipográfico.
 
-Ahora abre una página web. Hasta las mejores dan otra impresión. El texto choca con las imágenes.
-Las columnas se desbordan o se quedan a medio llenar. Las notas al pie se van al final de la página
-en lugar de quedarse cerca de las palabras que las llaman. La web nos dio la maquetación adaptable,
-pero nunca nos dio maquetación *editorial*.
+Ahora abre una página web. Incluso las más cuidadas transmiten otra cosa: el texto tropieza con las imágenes, las columnas se quedan cojas o se desbordan, y las notas al pie se destierran al final del artículo en lugar de acompañar a las palabras que las citan. La web nos trajo el diseño adaptable, pero nunca llegó a ofrecernos maquetación *editorial*.
 
-Postext cierra esa brecha. Es un motor de maquetación que recibe tu contenido (texto en Markdown y
-recursos declarados, como imágenes de mapa de bits, diagramas SVG, tablas y vídeos, que se incorporan por
-referencia) y le aplica las mismas reglas que aplicaría un tipógrafo profesional: evitar huérfanas y
-viudas, equilibrar las columnas, hacer que el texto rodee los obstáculos y espaciar con intención.
-El resultado es una geometría de página con calidad editorial, que se dibuja en canvas, HTML, PDF,
-EPUB o como libro en 3D.
+Postext nace para cerrar esa brecha. Es un motor de composición que recibe tu contenido —texto en Markdown junto con recursos declarados por referencia, como fotografías, diagramas SVG, tablas o vídeos— y le aplica las mismas reglas que seguiría un tipógrafo profesional: evita huérfanas y viudas, equilibra columnas, hace fluir el texto alrededor de las figuras y controla el ritmo del espaciado. El resultado es una geometría de página con calidad de imprenta que luego puedes llevar a canvas, HTML, PDF, EPUB o a un libro interactivo en 3D.
 
-Se apoya en [`@chenglou/pretext`](https://github.com/chenglou/pretext), que mide el texto sin el DOM
-a una velocidad que hace posible todo esto.
+Todo esto se apoya en [`@chenglou/pretext`](https://github.com/chenglou/pretext), una biblioteca capaz de medir texto fuera del DOM a una velocidad que convierte en viable lo que durante años parecía imposible.
 
 
 ## La brecha entre la imprenta y la web
 
-Durante siglos, los tipógrafos han seguido reglas que hacen que el texto sea agradable de leer. No
-son preferencias estéticas, sino principios aprendidos a base de esfuerzo y depurados durante
-generaciones de libros, periódicos y revistas:
+Durante más de cinco siglos, los tipógrafos han afinado un conjunto de reglas para que leer sea un placer y no un esfuerzo. No son caprichos estéticos, sino soluciones prácticas depuradas a lo largo de generaciones de libros, revistas y periódicos:
 
 - Nada de huérfanas (una sola línea de un párrafo aislada en lo alto de una columna).
-- Nada de viudas (una sola línea de un párrafo abandonada al pie de la columna).
-- Columnas equilibradas (de altura parecida en toda la doble página).
-- Texto que rodea las figuras, los destacados y las imágenes insertadas.
-- Notas al pie colocadas al final de la columna en la que se llaman.
-- Notas al margen alineadas con el párrafo que las cita.
+- Nada de viudas (una sola línea abandonada al pie de la columna, separada del resto de su párrafo).
+- Columnas equilibradas, que terminan a la misma altura en toda la doble página.
+- Texto que rodea con limpieza figuras, recuadros destacados e imágenes insertadas.
+- Notas al pie colocadas al final de la misma columna donde se citan.
+- Notas al margen alineadas con el párrafo al que acompañan.
 - Espaciado coherente e intencionado alrededor de encabezados, citas y figuras.
-- Separación silábica que evita los ríos y los bordes demasiado irregulares.
+- Separación silábica cuidada que evita los ríos de blanco y los márgenes dentados.
 
-Más allá de estas reglas, hay dos magnitudes concretas y medibles que muestran cuánto se aleja la
-web de la imprenta:
+Más allá de estas reglas de oficio, hay dos magnitudes concretas y medibles que muestran hasta qué punto la web se ha alejado de la buena tipografía:
 
-- **Medida (ancho de línea).** Bringhurst sitúa el intervalo cómodo entre **45 y 75 caracteres** por
-  línea en una sola columna (y entre **40 y 50** cuando hay varias); la pauta de accesibilidad [WCAG
-  1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) la limita a 80. La
-  mayoría de las webs dejan que las líneas lleguen a 100, 120 o más, muy por encima del punto en el
-  que el ojo puede seguir una línea sin perderse.
-- **Interlineado.** La tradición recomienda **entre 1,3 y 1,5 veces el cuerpo de la letra**, y [WCAG
-  1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) exige que el contenido siga
-  funcionando con 1,5 o más. Pero el valor adecuado depende de la medida: un interlineado que se lee
-  bien con 50 caracteres resulta apretado con 90. Los tipógrafos ajustan uno en función del otro;
-  CSS no ofrece ninguna forma automática de hacerlo.
+- **La medida (el ancho de línea).** Robert Bringhurst sitúa el rango cómodo entre **45 y 75 caracteres** por línea en una columna única, y entre **40 y 50** cuando hay varias columnas; por su parte, la pauta de accesibilidad [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) marca el techo en 80. En la web, en cambio, es habitual encontrar líneas de 100, 120 o más caracteres, muy por encima del punto en que la vista empieza a perder el renglón al volver a la izquierda.
+- **El interlineado.** La tradición recomienda situarlo **entre 1,3 y 1,5 veces el cuerpo de la letra**, y [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) exige que el texto siga siendo legible a partir de 1,5. Pero el valor ideal nunca es fijo, porque depende de la medida: un interlineado que respira bien con 50 caracteres resulta asfixiante con 90. Un tipógrafo siempre ajusta uno en función del otro; CSS no ofrece ninguna manera automática de hacerlo.
 
-Y aquí CSS se queda corto: tienes `column-count` y poco más. No hay control sobre la colocación de
-los recursos, ni detección del desbordamiento, ni forma de evitar huérfanas y viudas de una columna
-a otra, ni una manera nativa de hacer que el texto rodee un obstáculo cualquiera. En la web, las
-maquetaciones editoriales a varias columnas siguen haciéndose a mano: diseños estáticos que se
-rompen en cuanto cambia el tamaño de la pantalla.
+Y es que en CSS te topas enseguida con el techo: dispones de `column-count` y poco más. No puedes controlar dónde flotan las figuras, ni detectar desbordamientos entre columnas, ni impedir huérfanas y viudas con fiabilidad, ni hacer que el texto rodee un obstáculo arbitrario. Por eso, las maquetaciones editoriales a varias columnas en la web siguen haciéndose a mano, como diseños rígidos que se rompen en cuanto el lector cambia el tamaño de la ventana.
 
-La web tiene maquetación adaptable desde hace más de una década: flexbox, grid, contenedores que se
-ajustan a cualquier pantalla. Lo que nunca ha tenido es maquetación *editorial* adaptable, aquella
-en la que el contenido se recoloca con inteligencia por las columnas, alrededor de las imágenes y
-entre las notas al pie, respetando las reglas que hacen que el texto sea *agradable de leer*.
+Llevamos más de una década disfrutando del diseño adaptable en la web —flexbox, grid y contenedores que se ajustan a cualquier pantalla—, pero nunca hemos tenido maquetación *editorial* adaptable: una composición en la que el texto se recoloque con criterio entre columnas, figuras y notas al pie, respetando las reglas que hacen que una página invite a leer.
 
-<Illustration name="CssGapVsEditorial" data='{"title": "La brecha entre CSS multicolumna y la maquetación editorial", "desc": "CSS ofrece column-count y poco más; la maquetación editorial necesita control de huérfanas y viudas, flujo alrededor de obstáculos, equilibrado de columnas, colocación de notas al pie y refinamiento por convergencia.", "caption": "Lo que CSS ofrece frente a lo que la maquetación editorial realmente necesita.", "cssTitle": "Lo que CSS ofrece", "cssLead": "column-count", "cssMore": "…y poco más.", "cssCons": ["Sin control de huérfanas/viudas", "Sin flujo alrededor de obstáculos", "Sin equilibrado de columnas", "Sin colocación de notas al pie", "Sin convergencia/refinamiento"], "gap": "la brecha", "editorialTitle": "Lo que necesita la maquetación editorial", "editorialPros": ["Prevención de huérfanas y viudas", "Flujo de texto alrededor de recursos", "Columnas equilibradas", "Colocación de notas al pie", "Control de separación silábica", "Refinamiento por convergencia"], "equals": "= Postext"}' />
+<Illustration name="CssGapVsEditorial" data='{"title": "La brecha entre CSS multicolumna y la maquetación editorial", "desc": "CSS ofrece column-count y poco más; la maquetación editorial necesita control de huérfanas y viudas, flujo alrededor de obstáculos, equilibrado de columnas, colocación de notas al pie y refinamiento por convergencia.", "caption": "Lo que CSS ofrece frente a lo que la maquetación editorial realmente necesita.", "cssTitle": "Lo que CSS ofrece", "cssLead": "column-count", "cssMore": "…y poco más.", "cssCons": ["Sin control de huérfanas ni viudas", "Sin flujo alrededor de obstáculos", "Sin equilibrado de columnas", "Sin colocación de notas al pie", "Sin refinamiento por convergencia"], "gap": "la brecha", "editorialTitle": "Lo que necesita la maquetación editorial", "editorialPros": ["Prevención de huérfanas y viudas", "Flujo de texto alrededor de recursos", "Columnas equilibradas", "Colocación de notas al pie", "Control de separación silábica", "Refinamiento por convergencia"], "equals": "= Postext"}' />
 
 
 ## Una década buscando la pieza que faltaba
 
-El proyecto [Content
-First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293) nació en 2014
-como uno de los primeros intentos de llevar a la web la calidad de la maquetación editorial.
-Maquetaciones en columnas, experimentos con el flujo del texto, prototipos sucesivos… y siempre el
-mismo muro: **no se pueden tomar buenas decisiones de maquetación sin saber exactamente cuánto
-espacio va a ocupar el texto.**
+En 2014 nació el proyecto [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293) como uno de los primeros intentos serios de llevar la maquetación editorial de calidad a la web. Probamos columnas, distintos modelos de flujo y prototipos uno tras otro… pero siempre acabábamos chocando contra el mismo muro: **no puedes tomar buenas decisiones de maquetación si no sabes con exactitud cuánto espacio va a ocupar el texto.**
 
-Parece sencillo, pero ahí está todo el problema. Cada vez que preguntas al navegador «¿qué altura
-tiene este párrafo con este ancho?», provocas un recálculo completo de la maquetación (un *reflow*).
-Hazlo unos cientos de veces en un documento complejo a varias columnas y la página se congela. El
-navegador nunca se diseñó para este tipo de medición especulativa: probar diez anchos de columna
-distintos para quedarse con el mejor, ensayar dónde cortar un párrafo o comprobar si una imagen cabe
-aquí o tiene que pasar a la columna siguiente.
+Parece un requisito modesto, pero esconde el gran cuello de botella de la web. Cada vez que le preguntas al navegador «¿qué altura tiene este párrafo con este ancho?», lo obligas a recalcular la geometría de la página entera (un *reflow*). Repite esa pregunta unos cientos de veces en un documento complejo a varias columnas y la pestaña se congela. El navegador nunca se pensó para la medición especulativa: probar diez anchos de columna distintos para elegir el mejor, ensayar dónde partir un párrafo o comprobar si una imagen cabe en esta columna o debe esperar a la siguiente.
 
-Faltaba una forma de medir el texto lo bastante rápida como para experimentar con libertad, sin
-bloquear el hilo principal. Durante una década, esa herramienta no existió.
+Hacía falta una forma de medir texto lo bastante rápida como para explorar opciones con total libertad, sin bloquear el hilo principal. Durante diez años, esa pieza simplemente no existió.
 
 
 ## La pieza que faltaba
 
-En 2025, Cheng Lou publicó [`Pretext`](https://github.com/chenglou/pretext): una biblioteca que mide
-texto sin el DOM, entre 300 y 600 veces más rápida que el *reflow* del navegador y exacta al píxel
-en Chrome, Safari y Firefox. Calcula la altura del texto y dónde se corta cada línea con las
-métricas de fuente del canvas y simple aritmética, sin tocar nunca el DOM.
+En 2025, Cheng Lou publicó [`Pretext`](https://github.com/chenglou/pretext): una biblioteca que mide texto fuera del DOM, entre 300 y 600 veces más rápido que un *reflow* del navegador y con precisión al píxel en Chrome, Safari y Firefox. Calcula la altura del texto y los puntos de corte de cada línea a partir de las métricas de fuente del canvas y pura aritmética, sin tocar el DOM ni una sola vez.
 
-Con Pretext desaparece el cuello de botella que bloqueó este trabajo durante diez años. Puedes medir
-miles de bloques de texto en milisegundos, probar diez configuraciones de columnas distintas y
-quedarte con la mejor, o ejecutar el algoritmo de maquetación completo cada vez que cambia el tamaño
-de la ventana, sin bloquear el hilo principal.
+De golpe desapareció el obstáculo que había frenado este problema durante una década. Ahora es posible medir miles de bloques de texto en cuestión de milisegundos, comparar varias disposiciones de columnas para quedarse con la mejor o volver a componer el documento entero cuando cambia el tamaño de la ventana, todo sin congelar la interfaz.
 
-Postext es lo que viene después.
+Postext es el paso siguiente.
 
 
 ## Pretext + Postext
 
-El nombre no es casual: son dos mitades de la misma operación. Separarlas importa porque son
-responsabilidades distintas (una mide y la otra decide), y aislar la medición permite que cualquier
-backend la use sin atarse a las reglas editoriales.
+El nombre no es casual: son las dos mitades de un mismo proceso. Separarlas tiene todo el sentido del mundo porque cumplen papeles muy distintos —una mide y la otra decide—, y aislar la medición permite que cualquier motor o formato de salida se beneficie de ella sin atarse a un conjunto concreto de reglas editoriales.
 
-**Pretext** es lo que ocurre *antes* de colocar el texto: medir cuánto espacio va a necesitar. Sin
-DOM, basado en canvas, solo con números.
+**Pretext** ocurre *antes* de colocar el texto: calcula con exactitud cuánto espacio necesitará cada bloque. Sin DOM, sobre canvas y a base de números.
 
-**Postext** es lo que ocurre *después* de medir: las decisiones editoriales. Con las dimensiones
-exactas de cada bloque de texto a cualquier ancho, el motor decide dónde va cada elemento: en qué
-columna, en qué posición, alrededor de qué recursos fluye y qué reglas tipográficas respeta.
+**Postext** ocurre *después* de medir: se ocupa de las decisiones editoriales. Conociendo las dimensiones exactas de cada párrafo a cualquier ancho, el motor decide dónde va cada elemento: en qué página y columna, alrededor de qué figuras fluye y qué reglas tipográficas debe respetar.
 
 ```ts
 import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext: medir (el trabajo "pre")
+// pretext: medir (el trabajo previo)
 const prepared = prepare(paragraphText, '16px/1.5 Inter');
 const { height } = layout(prepared, columnWidth, 24);
 // => "Este párrafo mide 144px de alto a este ancho de columna."
 
-// postext: decidir (el trabajo "post")
+// postext: decidir (la maquetación editorial)
 const vdt = buildDocument(content, config);
-// => Un Árbol Virtual del Documento completo con cada párrafo,
-//     encabezado y recurso colocados en coordenadas exactas.
+// => Un Árbol Virtual del Documento completo, con cada párrafo,
+//    encabezado y recurso situado en coordenadas exactas.
 
-// Un único VDT, tres modos de salida:
-const canvases = renderToCanvas(vdt);                       // bitmap pixel-perfect por página
+// Un único VDT, múltiples formatos de salida:
+const canvases = renderToCanvas(vdt);                       // mapa de bits exacto al píxel por página
 const html = renderToHtml(vdt);                             // DOM seleccionable para la web
-const pdfBytes = await renderToPdf(vdt, { fontProvider });  // PDF listo para imprimir
+const pdfBytes = await renderToPdf(vdt, { fontProvider });  // PDF listo para imprenta
 ```
 
-Pretext te da las medidas. Postext te da la maquetación.
+Pretext te da las medidas. Postext construye la página.
 
 <Illustration name="PretextPostextPipeline" data='{"title": "Pretext mide, Postext decide", "desc": "Pretext mide el texto con canvas, sin DOM. Postext usa esas medidas exactas para decidir la columna y la posición, el flujo alrededor de los recursos y las reglas de huérfanas, viudas y equilibrado.", "caption": "Dos mitades de la misma operación: Pretext antes, Postext después.", "pretextTitle": "Pretext", "pretextSubtitle": "medir", "pretextBullets": ["Sin DOM, basado en canvas", "300-600x más rápido que un reflow", "Cortes de línea exactos al píxel"], "bridge": ["dimensiones", "exactas"], "postextTitle": "Postext", "postextSubtitle": "decidir", "postextBullets": ["Qué columna, qué posición", "Flujo alrededor de recursos", "Huérfanas, viudas, equilibrado"]}' />
 
-*Pretext es obra de [Cheng Lou](https://github.com/chenglou). Postext se construye sobre él.*
+*Pretext es obra de [Cheng Lou](https://github.com/chenglou). Postext se apoya sobre él.*
 
 
 ## Cómo funciona
 
-El proceso tiene tres etapas:
+El flujo de trabajo de Postext se divide en tres etapas claras:
 
-1. **Tú aportas el contenido.** Texto en Markdown y recursos declarados: imágenes de mapa de bits,
-   diagramas SVG, tablas y vídeos. Una referencia en línea `:ref{id="..."}` numera el recurso y, a la vez,
-   lo coloca como flotante en una banda superior o inferior cerca de su primera mención, igual que
-   un tipógrafo coloca las figuras en un libro impreso. El contenido sigue siendo puramente
-   semántico: describe *qué* se presenta, no *cómo*; las decisiones de maquetación nunca quedan
-   fijadas en el texto de origen. La sección sobre recursos de
-   [Formato del documento](/es/docs/document-format) recoge la sintaxis completa.
+1. **Tú aportas el contenido.** Escribes en Markdown y declaras aparte tus recursos: fotografías, diagramas SVG, tablas y vídeos. Cuando citas un recurso en el texto con `:ref{id="..."}`, Postext hace dos cosas a la vez: lo numera automáticamente y lo coloca como flotante en la parte superior o inferior de una página cercana a esa primera mención, tal como haría un maquetista en un libro impreso. Así, tu texto sigue siendo puramente semántico —describe *qué* quieres contar, nunca *dónde* debe caer en la página— y las decisiones visuales no contaminan el manuscrito original. Puedes ver la sintaxis completa en la sección de recursos de [Formato del documento](/es/docs/document-format).
 
-2. **El motor toma las decisiones.** Postext analiza el contenido, pide a Pretext medidas exactas al
-   píxel sin tocar el DOM y después ejecuta un proceso de maquetación en varias pasadas: equilibra
-   las columnas, numera los recursos y los coloca como flotantes, evita viudas y huérfanas, alinea
-   las líneas base y afina el espaciado. Cada decisión depende de la configuración: la geometría de
-   la página y de la maquetación, el texto base y los encabezados, además de `tableStyle` para la
-   tipografía de las celdas de tabla, `captionStyle` para los pies de figura y `diagramStyle` con
-   `singleInk`, que vuelve a colorear los diagramas SVG con matices de una sola tinta según su
-   luminancia, para imprimir con una única tinta directa. Tú defines las reglas y el motor las
-   aplica.
+2. **El motor toma las decisiones.** Postext analiza el contenido, pide a Pretext mediciones exactas al píxel sin tocar el DOM y ejecuta un proceso de composición en varias pasadas: equilibra las columnas, numera y sitúa los flotantes, evita viudas y huérfanas, alinea las líneas base y pule el espaciado. Todo responde a tu configuración: desde la geometría de la página, el texto base y los encabezados hasta `tableStyle` para la tipografía de las tablas, `captionStyle` para los pies de figura o `diagramStyle` con `singleInk`, que recolorea los diagramas SVG en tonos de una sola tinta según su luminancia para imprimirlos con una única tinta directa. Tú fijas las reglas editoriales y el motor se encarga de cumplirlas.
 
-3. **Obtienes una maquetación completa.** Coordenadas y dimensiones precisas de cada elemento en
-   cada página. Los renderizadores trasladan esa geometría al formato de destino: **canvas** para
-   una vista previa en mapa de bits exacta al píxel (`renderToCanvas`, `renderPage`), **HTML** para
-   una tipografía seleccionable en la web que responde a los cambios de tamaño (`renderToHtml`,
-   `renderToHtmlIndexed`), **PDF** para una salida lista para imprenta, con las fuentes incrustadas
-   (`renderToPdf`, del paquete `postext-pdf`), **EPUB 3** para los lectores de libros electrónicos
-   (`renderToEpub`, de `postext-epub`), paquetes **SCORM** con ejercicios que envían sus resultados a
-   una plataforma de aprendizaje (`renderToScorm`, de `postext-scorm`) y un **libro en 3D** cuyas
-   hojas se pasan en el navegador (`createFolioFromDocument`, de `postext-folio`). Todas las salidas
-   se dibujan a partir de la misma maquetación.
+3. **Obtienes una maquetación lista para cualquier salida.** El resultado es la geometría exacta —coordenadas y dimensiones— de cada elemento en cada página. A partir de ese mismo plano, distintos renderizadores generan el formato que necesites:
+   - **Canvas** (`renderToCanvas`, `renderPage`) para vistas previas en mapa de bits exactas al píxel.
+   - **HTML** (`renderToHtml`, `renderToHtmlIndexed`) para lectura en la web con texto seleccionable y adaptable a los cambios de tamaño.
+   - **PDF** (`renderToPdf`, en el paquete `postext-pdf`) listo para imprenta, con las fuentes incrustadas.
+   - **EPUB 3** (`renderToEpub`, en `postext-epub`) para lectores de libros electrónicos.
+   - **SCORM** (`renderToScorm`, en `postext-scorm`) para empaquetar cursos con ejercicios que envían sus calificaciones a un LMS.
+   - **Libro en 3D** (`createFolioFromDocument`, en `postext-folio`) cuyas páginas puedes pasar directamente en el navegador.
+
+   Todas estas salidas comparten exactamente la misma maquetación.
 
 <Illustration name="LayoutProcess" data='{"title": "Maquetación en tres etapas", "desc": "El Markdown enriquecido y la configuración entran en el motor, que maqueta en varias pasadas, con la medición de Pretext dentro, y genera el HTML o el PDF.", "caption": "Entra contenido y sale geometría, que después se convierte al formato de destino.", "inputTitle": "Markdown enriquecido", "inputSubtitle": "+ configuración", "parse": "analizar", "engineTitle": "Motor Postext", "engineSub1": "medición con Pretext", "engineSub2": "maquetación en varias pasadas", "render": "generar", "outputTitle": "HTML / PDF", "outputSubtitle": "salida generada"}' />
 
-Si quieres ver en detalle cómo funciona el motor por dentro (el Árbol Virtual del Documento, el
-proceso en varias pasadas y el bucle de convergencia), consulta
-[Arquitectura](/es/docs/architecture). La referencia completa de todas las opciones de
-configuración, desde la geometría de la página hasta el estilo de tablas, pies de figura y
-diagramas, está en [Configuración](/es/docs/configuration). Y para probarlo todo en directo (un
-editor para el texto de cada capítulo, un panel **Recursos** con editor de tablas y subida de
-imágenes y SVG, un panel **Diseño** que recorre todos los ajustes en términos editoriales, vistas
-previas en vivo en canvas, PDF, Folio (3D), HTML y EPUB, y una exportación a SCORM), abre el
-[Sandbox](/es/docs/sandbox).
+¿Quieres ver cómo funciona el engranaje por dentro? En [Arquitectura](/es/docs/architecture) encontrarás el Árbol Virtual del Documento, el proceso en varias pasadas y el bucle de convergencia. Si buscas la lista completa de ajustes —desde la geometría de la página hasta tablas, pies de figura y diagramas—, la tienes en [Configuración](/es/docs/configuration).
+
+Y si prefieres probarlo directamente antes de leer nada más, abre el [Sandbox](/es/docs/sandbox): incluye un editor por capítulos, un panel **Recursos** para subir imágenes, SVG y editar tablas, un panel **Diseño** pensado en términos editoriales, vistas previas en vivo en canvas, PDF, Folio (3D), HTML y EPUB, y exportación directa a SCORM.
 
 
 ## Reconocimientos
 
-**[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou: la biblioteca de medición de texto
-en la que se basa Postext. Sin una medición fuera del DOM, exacta al píxel y en menos de un
-milisegundo, nada de esto sería viable.
+**[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou: la biblioteca de medición de texto sobre la que se levanta Postext. Sin una medición fuera del DOM, exacta al píxel y en menos de un milisegundo, nada de este proyecto habría sido posible.
 
-**Content First** (~2014): la primera exploración de la maquetación editorial de calidad en la web.
-Una década de toparse con muros, de aprender qué no funciona y de convencerse de que este problema
-merece una solución de verdad.
+**Content First** (~2014): nuestra primera exploración seria de la maquetación editorial de calidad en la web. Diez años de tropezar con límites técnicos, aprender qué caminos no llevan a ninguna parte y convencernos de que el problema merecía una solución de verdad.
 
-Postext se apoya en siglos de tradición tipográfica. Las reglas que aplica no son inventadas: las ha
-heredado del trabajo de cajistas, tipógrafos y diseñadores que perfeccionaron el arte de hacer
-legible el texto mucho antes de que existieran las pantallas. De los tipos móviles de Gutenberg a la
-tipografía asimétrica de Tschichold y los *Elementos del estilo tipográfico* de Bringhurst, el
-oficio de disponer el texto en la página lleva más de quinientos años evolucionando. Postext lleva a
-la web esa sabiduría acumulada, que hasta ahora brillaba por su ausencia.
+Postext se sostiene sobre siglos de tradición tipográfica. Las reglas que aplica no nos las hemos inventado: provienen del trabajo de cajistas, tipógrafos y diseñadores que perfeccionaron el arte de hacer legible un texto mucho antes de que existieran las pantallas. De los tipos móviles de Gutenberg a la tipografía asimétrica de Jan Tschichold y *Los elementos del estilo tipográfico* de Robert Bringhurst, el oficio de componer páginas lleva más de quinientos años refinándose. Postext simplemente lleva a la web toda esa sabiduría acumulada.

@@ -3,18 +3,18 @@
 export const metadata = {
   title: "Integració: l'editor de pàgines",
   sidebarTitle: 'Editor de pàgines',
-  description: "L'editor de pàgines de postext-viewer per als sistemes que desen Markdown: createPageEditor amb les seves opcions, esdeveniments i mètodes, el component PageEditor de React, l'historial de desfer (createHistory, groupOf), les tecles maquetades per endavant (createLayoutAhead, ahead, les àrees de pintura de setDocument), desar a change i escriure a la pàgina a layout, els capítols d'un llibre i els temps mesurats",
+  description: "L'editor de pàgines de postext-viewer per a aplicacions que desen Markdown: opcions, esdeveniments i mètodes de createPageEditor, component PageEditor per a React, historial de desfer i refer (createHistory, groupOf), maquetació per endavant (createLayoutAhead, ahead i repintat parcial a setDocument), estratègia de desament entre change i layout, capítols dins d'un llibre i temps reals de resposta",
   lang: 'ca',
   lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Descriu un editor ja fet que permet escriure a les pàgines d'un llibre dins d'un altre programa. El programa li dona el text d'un capítol i el seu disseny, i després de cada tecla en rep el text nou per desar-lo on guarda els seus documents. L'editor també desfà i refà els canvis, i mostra la majoria de lletres a la pàgina abans del fotograma següent de la pantalla. La pàgina acaba amb els temps mesurats per a cada mena de tecla.",
+  plainSummary: "Aquesta guia està pensada per a desenvolupadors que volen oferir edició directa sobre les pàgines maquetades dins de la seva aplicació. Explica com funciona un editor llest per fer servir al qual passes el text Markdown i el disseny d'un capítol, i que t'avisa a cada tecla perquè el desis allà on guardes els documents. També cobreix l'historial de desfer i refer i la maquetació per endavant, que fa aparèixer gairebé cada lletra a la pantalla abans del fotograma següent. Al final trobaràs els temps mesurats per a cada mena d'edició.",
 };
 
 # L'editor de pàgines
 
-**`createPageEditor` converteix un visor de pàgines en un editor per al Markdown d'un capítol: una persona escriu a la pàgina, l'editor torna a maquetar el text després de cada tecla i diu al sistema com ha quedat el text.**
+**`createPageEditor` converteix un visor de pàgines en un editor complet per al Markdown d'un capítol: escrius directament sobre la pàgina maquetada, l'editor recompon el text després de cada tecla i comunica el resultat a la teva aplicació.**
 
 ```sh
 npm install postext postext-viewer
@@ -29,32 +29,20 @@ const editor = await createPageEditor(document.getElementById('pages'), {
   fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
 });
 
-editor.on('change', ({ markdown }) => store.keep(markdown)); // l'emmagatzematge propi del sistema
+editor.on('change', ({ markdown }) => store.keep(markdown)); // l'emmagatzematge propi de la teva aplicació
 ```
 
-Això és un editor sencer per a un sistema que té el document en Markdown: un
-cursor allà on la persona fa clic, les fletxes, l'escriptura, Retorn,
-Retrocés, els accents i els mètodes d'entrada (IME), el porta-retalls,
-negreta i cursiva, desfer i refer, amb la maquetació feta en un worker. A
-sota hi ha les peces d'[Editar a la pàgina](/ca/docs/integration-editing):
-un visor amb `editable`, `applyEdit`, un historial i el `createLayoutAhead`
-de `postext`.
+Amb aquestes poques línies ja tens un editor del tot funcional per a qualsevol aplicació basada en Markdown: cursor allà on fas clic, navegació amb fletxes, escriptura, Retorn, Retrocés, accents i mètodes d'entrada (IME), porta-retalls, negreta i cursiva, historial de desfer i refer, i maquetació en un Web Worker perquè la interfície no s'encalli mai.
+
+Per sota, combina les peces que es detallen a [Editar a la pàgina](/ca/docs/integration-editing): un visor amb `editable`, `applyEdit`, un historial d'edicions i el `createLayoutAhead` de `postext`.
 
 <CodePenExample name="page-editor" title="Postext · escriure a la pàgina" description="Fes clic en una pàgina i escriu: un editor de pàgines sobre el Markdown d'un capítol, amb postext-viewer." height={640} />
 
 ## Crear un editor
 
-`createPageEditor(element, options)` retorna una promesa de l'editor.
-Mentrestant carrega les fonts a la pàgina i al seu worker (tret que es doni
-`layout`), maqueta el capítol amb la maquetació d'edició (`editing: true`) i
-crea un visor amb `editable` dins d'`element`. La promesa es rebutja quan
-fallen les fonts o la primera maquetació, i llavors s'atura el worker que
-l'editor havia engegat.
+`createPageEditor(element, options)` retorna una promesa que es resol amb la instància de l'editor. Abans de resoldre's, carrega les fonts necessàries tant a la pàgina com al seu worker (tret que li passis una funció `layout` pròpia), maqueta el capítol en mode d'edició (`editing: true`) i munta un visor editable dins d'`element`. Si la càrrega de fonts o la primera maquetació fallen, la promesa es rebutja i l'editor atura automàticament el worker que havia engegat.
 
-El visor omple el seu contenidor, de manera que el contenidor necessita una
-alçada pròpia (una de fixa, una pista de flex o de graella). Els estils del
-visor arriben com en qualsevol visor
-([El visor de pàgines](/ca/docs/integration-viewer#aspecte)).
+Com que el visor ocupa tot l'espai disponible del seu contenidor, assegura't que `element` tingui una alçada definida (una alçada fixa, o bé dins d'una pista flex o de graella). Pel que fa als estils del visor, s'importen igual que en qualsevol altre visor (consulta [El visor de pàgines](/ca/docs/integration-viewer#aspecte)).
 
 <table>
   <thead>
@@ -68,72 +56,72 @@ visor arriben com en qualsevol visor
     <tr>
       <td><code>markdown</code></td>
       <td>Obligatòria</td>
-      <td>El Markdown del capítol.</td>
+      <td>El text Markdown del capítol.</td>
     </tr>
     <tr>
       <td><code>config</code></td>
       <td>Obligatòria</td>
-      <td>El disseny del capítol.</td>
+      <td>La configuració de disseny del capítol.</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
       <td>Cap</td>
-      <td>Les seves imatges i taules, com per a <code>buildDocument</code>.</td>
+      <td>Les imatges i taules del capítol, en el mateix format que espera <code>buildDocument</code>.</td>
     </tr>
     <tr>
       <td><code>fonts</code></td>
       <td>Cap</td>
-      <td>Les opcions de <code>prepareFonts</code>, de <code>postext</code>: un <code>resolve</code> que respon els fitxers de les cares que la pàgina no declara, i més <code>faces</code> per carregar. L'editor les carrega a la pàgina i les envia al seu worker abans de la primera maquetació i després de <code>setConfig</code>, i un altre cop quan es tecleja un caràcter que cap text anterior no tenia (la seva cara pot ser en un altre fitxer de la família). No es fa servir amb <code>layout</code>.</td>
+      <td>Les opcions per a <code>prepareFonts</code> de <code>postext</code>: una funció <code>resolve</code> que retorna els fitxers de les variants que la pàgina encara no declara, i opcions addicionals com <code>faces</code>. L'editor carrega les fonts a la pàgina i les envia al seu worker abans de la primera maquetació, després de cada <code>setConfig</code> i sempre que s'escrigui un caràcter nou (per si pertany a un altre fitxer de la família). S'ignora quan proporciones <code>layout</code>.</td>
     </tr>
     <tr>
       <td><code>worker</code></td>
       <td>L'editor n'engega un</td>
-      <td>Un worker de maquetació que el sistema ja té en marxa (<code>createLayoutWorker</code>, de <code>postext/worker</code>). <code>destroy()</code> atura el worker propi de l'editor; el del sistema continua en marxa.</td>
+      <td>Un worker de maquetació que la teva aplicació ja té en marxa (creat amb <code>createLayoutWorker</code> de <code>postext/worker</code>). En cridar <code>destroy()</code>, l'editor només atura el worker que hagi creat ell mateix; si n'has passat un de propi, continuarà viu.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td>Cap</td>
-      <td><code>(content, config) =&gt; document</code>, o una promesa d'un document: la maquetació pròpia del sistema en lloc d'un worker. <code>content</code> és <code>&#123; markdown, resources, editing: true &#125;</code>. Un document que arriba de seguida es mostra de seguida.</td>
+      <td><code>(content, config) =&gt; document</code> (o una promesa d'un document): et permet substituir el worker per la teva pròpia funció de maquetació. <code>content</code> té la forma <code>&#123; markdown, resources, editing: true &#125;</code>. Si la funció retorna un document de manera síncrona, es mostra a l'instant.</td>
     </tr>
     <tr>
       <td><code>ahead</code></td>
       <td><code>true</code></td>
-      <td><code>false</code> fa que cada tecla esperi la seva maquetació. Vegeu <a href="#maquetació-per-endavant">Maquetació per endavant</a>.</td>
+      <td>Si l'estableixes a <code>false</code>, cada tecla espera la maquetació completa del worker abans d'actualitzar la pantalla. Consulta <a href="#maquetació-per-endavant">Maquetació per endavant</a>.</td>
     </tr>
     <tr>
       <td><code>viewer</code></td>
       <td>Cap</td>
-      <td>Les opcions del visor (zoom, etiquetes, capes, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…), sense <code>document</code>, <code>markdown</code>, <code>editable</code> ni <code>controlledSelection</code>, que són de l'editor.</td>
+      <td>Opcions addicionals per al visor intern (zoom, etiquetes, capes, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…). No hi pots passar <code>document</code>, <code>markdown</code>, <code>editable</code> ni <code>controlledSelection</code>, ja que els gestiona l'editor.</td>
     </tr>
     <tr>
       <td><code>syntax</code></td>
       <td><code>'text'</code></td>
-      <td>Com llegeix <code>applyEdit</code> el text teclejat i l'enganxat: com a text, escapat allà on el Markdown hi llegiria sintaxi, o com a Markdown (<code>'markdown'</code>).</td>
+      <td>Defineix com interpreta <code>applyEdit</code> el text teclejat o enganxat: com a text pla (escapant automàticament els caràcters que tindrien significat en Markdown) o com a Markdown directe (<code>'markdown'</code>).</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
       <td>Cap</td>
-      <td>Com llegeix el Markdown la maquetació allà on es diferencia dels valors per defecte (el <code>parse</code> d'<code>applyEdit</code>).</td>
+      <td>Opcions d'anàlisi del Markdown quan la teva maquetació s'aparta dels valors per defecte (correspon al paràmetre <code>parse</code> d'<code>applyEdit</code>).</td>
     </tr>
     <tr>
       <td><code>onEdit</code></td>
       <td>Cap</td>
-      <td>Sent cada edició, desfer i refer inclosos, abans que s'apliqui; <code>preventDefault()</code> la rebutja i el text es queda com és.</td>
+      <td>Intercepta qualsevol edició —inclosos desfer i refer— abans d'aplicar-la. Si crides <code>preventDefault()</code>, l'edició es cancel·la i el text no canvia.</td>
     </tr>
     <tr>
       <td><code>historyGroupMs</code></td>
       <td>1000</td>
-      <td>La pausa més llarga, en ms, que pot fer una tirada d'escriptura o d'esborrat sense sortir d'un sol pas de desfer. Vegeu <a href="#historial">Historial</a>.</td>
+      <td>Pausa màxima, en mil·lisegons, dins d'una tirada d'escriptura o d'esborrat perquè segueixi formant un sol pas a l'historial de desfer. Consulta <a href="#historial">Historial</a>.</td>
     </tr>
     <tr>
       <td><code>historyLimit</code></td>
       <td>500</td>
-      <td>Els passos de desfer que es conserven; els més antics se'n van primer.</td>
+      <td>Nombre màxim de passos que es conserven a l'historial; quan se supera, es descarten els més antics.</td>
     </tr>
   </tbody>
 </table>
 
-El control de l'editor:
+Aquests són els membres i mètodes que exposa la instància de l'editor:
 
 <table>
   <thead>
@@ -145,47 +133,47 @@ El control de l'editor:
   <tbody>
     <tr>
       <td><code>viewer</code></td>
-      <td>El visor on són les pàgines: el seu zoom, les seves capes, les seves marques, els seus esdeveniments. El seu propi <code>caret</code> és en el text que mostren les seves pàgines, que pot anar una edició endarrere.</td>
+      <td>El visor intern on es renderitzen les pàgines, amb el seu zoom, capes, marques i esdeveniments. Tingues en compte que <code>viewer.caret</code> fa referència al text que mostren les pàgines en aquell instant, que pot anar una edició enrere mentre el worker acaba.</td>
     </tr>
     <tr>
       <td><code>markdown</code></td>
-      <td>El text tal com és ara.</td>
+      <td>El text Markdown actual, sempre al dia.</td>
     </tr>
     <tr>
       <td><code>selection</code></td>
-      <td>La selecció a <code>markdown</code>, <code>&#123; anchor, focus, affinity &#125;</code>; null fins que la persona o el sistema col·loquen un cursor.</td>
+      <td>La selecció actual sobre <code>markdown</code>, en format <code>&#123; anchor, focus, affinity &#125;</code>; val <code>null</code> fins que algú o el codi col·loquen el cursor.</td>
     </tr>
     <tr>
       <td><code>canUndo</code>, <code>canRedo</code></td>
-      <td>Si hi ha un pas per desfer o per refer.</td>
+      <td>Indiquen si hi ha passos disponibles per desfer o per refer.</td>
     </tr>
     <tr>
       <td><code>apply(edit)</code></td>
-      <td>Aplica una edició com si l'hagués feta la persona: <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Sense <code>range</code>, la selecció. Fals quan no canvia res, o quan no hi ha rang ni selecció.</td>
+      <td>Aplica una edició programàtica exactament com si vingués del teclat: <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Si omets <code>range</code>, actua sobre la selecció actual. Retorna <code>false</code> si no produeix cap canvi o si no hi ha ni rang ni selecció.</td>
     </tr>
     <tr>
       <td><code>undo()</code>, <code>redo()</code></td>
-      <td>Un pas de l'historial; fals quan no n'hi ha cap.</td>
+      <td>Recorren un pas enrere o endavant a l'historial; retornen <code>false</code> si ja ets a l'extrem.</td>
     </tr>
     <tr>
       <td><code>setMarkdown(markdown, options?)</code></td>
-      <td>Substitueix el text (una càrrega, un canvi que arriba de fora). <code>selection</code>: el cursor en el text nou; si no hi és, el cursor actual es porta a l'altra banda del canvi. <code>history</code>: <code>'reset'</code> (el valor per defecte) torna a començar l'historial, <code>'keep'</code> registra el canvi com un pas de desfer.</td>
+      <td>Substitueix el text complet (per exemple en carregar un capítol nou o en rebre canvis externs). Amb <code>selection</code> pots fixar el cursor al text nou; si l'omets, el cursor actual s'ajusta automàticament al canvi. L'opció <code>history</code> pot ser <code>'reset'</code> (per defecte, reinicia l'historial) o <code>'keep'</code> (desa el canvi com un pas més per poder-lo desfer).</td>
     </tr>
     <tr>
       <td><code>setConfig(config, resources?)</code></td>
-      <td>Maqueta el mateix text amb un altre disseny, i amb altres recursos si se'n donen. Primer es carreguen les fonts que demana el disseny nou. L'historial es manté.</td>
+      <td>Torna a maquetar el mateix text amb un disseny nou i, opcionalment, amb uns altres recursos. Carrega abans les fonts noves que demani la configuració i conserva intacte l'historial de desfer.</td>
     </tr>
     <tr>
       <td><code>settled()</code></td>
-      <td>Una promesa que es compleix quan les pàgines mostren el text tal com és ara. També es compleix quan falla una maquetació i quan l'editor es destrueix.</td>
+      <td>Retorna una promesa que es resol quan les pàgines ja reflecteixen l'estat actual del text. També es resol si falla una maquetació o si l'editor es destrueix.</td>
     </tr>
     <tr>
       <td><code>on(type, handler)</code></td>
-      <td>Escolta <code>change</code>, <code>layout</code> o <code>error</code>; retorna la funció que deixa d'escoltar.</td>
+      <td>Subscriu una funció als esdeveniments <code>change</code>, <code>layout</code> o <code>error</code>; retorna una funció per cancel·lar la subscripció.</td>
     </tr>
     <tr>
       <td><code>destroy()</code></td>
-      <td>Treu el visor, atura el worker propi de l'editor, descarta els gestors i compleix el que espera <code>settled()</code>.</td>
+      <td>Desmunta el visor, atura el worker propi de l'editor, allibera els escoltadors i resol qualsevol promesa pendent de <code>settled()</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -195,62 +183,54 @@ El control de l'editor:
     <tr>
       <th>Esdeveniment</th>
       <th>Camps</th>
-      <th>Quan</th>
+      <th>Quan es dispara</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>change</code></td>
       <td><code>markdown</code>, <code>selection</code>, <code>inputType</code>, <code>map</code></td>
-      <td>Ha canviat el text: una edició, un desfer o un refer (<code>historyUndo</code>, <code>historyRedo</code>), o <code>setMarkdown</code> (<code>inputType: 'set'</code>). En la mateixa tasca de la tecla, abans de la seva maquetació.</td>
+      <td>Sempre que canvia el text: una tecla, un desfer o refer (<code>historyUndo</code>, <code>historyRedo</code>) o una crida a <code>setMarkdown</code> (<code>inputType: 'set'</code>). Es dispara dins la mateixa tasca de la pulsació, abans que acabi la maquetació.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>document</code>, <code>markdown</code></td>
-      <td>Una maquetació ha atrapat el text i les pàgines el mostren.</td>
+      <td>Quan la maquetació s'ha posat al dia amb el text i les pàgines ja el mostren.</td>
     </tr>
     <tr>
       <td><code>error</code></td>
       <td><code>error</code></td>
-      <td>Ha fallat una maquetació o la càrrega de fonts. El text es conserva, i l'edició següent el torna a maquetar.</td>
+      <td>Quan falla una maquetació o la càrrega de fonts. El text escrit no es perd mai, i l'edició següent tornarà a intentar maquetar-lo.</td>
     </tr>
   </tbody>
 </table>
 
-Els tipus complets (`PageEditorOptions`, `PageEditorEvents`,
-`PageEditorChange`) són a la [Referència del
-visor](/ca/docs/integration-viewer-reference#leditor-de-pàgines).
+Pots consultar les definicions de tipus completes (`PageEditorOptions`, `PageEditorEvents`, `PageEditorChange`) a la [Referència del visor](/ca/docs/integration-viewer-reference#leditor-de-pàgines).
 
-El text és sempre de l'editor i les pàgines el segueixen, una edició o dues
-endarrere mentre hi ha una maquetació en camí. Un cursor que la persona
-col·loca en unes pàgines endarrerides es porta al text tal com és ara.
+Tingues present aquesta regla d'or: la font de veritat del text és sempre l'editor, i les pàgines el van seguint —de vegades una o dues edicions per darrere mentre el worker acaba la composició. Si l'usuari fa clic sobre unes pàgines lleugerament endarrerides, l'editor tradueix la posició del cursor al text actual de forma transparent.
 
 ### Una barra d'eines i un cursor des del codi
 
-Un botó del sistema és una edició amb el nom que enviaria una tecla. Després,
-el focus torna a la pàgina perquè la tecla següent torni a ser text:
+Connectar un botó de la teva barra d'eines és tan senzill com disparar la mateixa edició que enviaria una drecera de teclat. Només recorda tornar el focus al visor just després perquè l'usuari pugui continuar escrivint sense haver de tornar a fer clic a la pàgina:
 
 ```js
 bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // la selecció, com ⌘B o Ctrl+B
+  editor.apply({ inputType: 'formatBold' }); // aplica negreta a la selecció, com ⌘B o Ctrl+B
   editor.viewer.element.focus();
 });
 
-// Una paraula inserida en una posició que ha triat el sistema
+// Inserir una paraula en una posició triada des del codi
 editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'apiary' });
 
-// El cursor col·locat des del codi, en unes pàgines que mostren el text
+// Col·locar el cursor programàticament quan les pàgines ja estan al dia
 editor.viewer.setCaret(120);
 ```
 
-Una còpia feta d'una pàgina i enganxada de nou conserva els seus signes,
-perquè porta el seu Markdown (`text/markdown`): l'editor l'enganxa com a
-Markdown, i qualsevol altre text, com a text pla.
+A més, quan algú copia text d'una pàgina i l'enganxa de nou, el format es conserva intacte: el porta-retalls inclou el Markdown original (`text/markdown`), que l'editor enganxa com a Markdown, mentre que qualsevol text vingut de fora s'enganxa com a text pla.
 
 ### Rebutjar edicions
 
-`onEdit` sent primer cada edició. Un sistema que té bloquejada una part del
-capítol rebutja el que la toca:
+Com que `onEdit` s'executa abans d'aplicar cap canvi, és ideal per protegir fragments bloquejats o fer validacions. Per exemple, per impedir modificacions dins d'uns rangs reservats:
 
 ```js
 const editor = await createPageEditor(el, {
@@ -262,21 +242,21 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`locked` és la llista de rangs del mateix sistema. Es mou amb el text: porta
-cada rang a través de cada `change` amb el `mapOffset(map, offset)` de
-`postext/annotate`.
+Com que `locked` el manté la teva aplicació, hauràs d'actualitzar-ne els índexs a mesura que el document creix o s'escurça: només cal passar cada límit per `mapOffset(map, offset)` (de `postext/annotate`) dins l'esdeveniment `change`.
 
 ### Un worker o una maquetació del sistema
+
+Si la teva aplicació ja comparteix un worker entre diverses vistes, o si treballes amb textos molt breus que pots maquetar directament al fil principal, ho pots configurar així:
 
 ```js
 import { buildDocument } from 'postext';
 import { createLayoutWorker } from 'postext/worker';
 
-// El worker del sistema, compartit amb les seves altres vistes del llibre
+// Reutilitzar el worker de la teva aplicació, compartit amb altres vistes del llibre
 const worker = createLayoutWorker();
 const editor = await createPageEditor(el, { markdown, config, fonts, worker });
 
-// O una maquetació a la pàgina, per a un text curt
+// O maquetar directament al fil principal, útil per a textos curts
 const small = await createPageEditor(el, {
   markdown,
   config,
@@ -284,17 +264,11 @@ const small = await createPageEditor(el, {
 });
 ```
 
-Amb `worker`, l'editor fa les crides de `build` amb un `tapesKey` propi,
-de manera que cadascuna comença a partir de l'anterior. Amb `layout`, les
-fonts les ha de carregar el sistema abans de la primera maquetació, i una
-maquetació a la pàgina ocupa el fil de la pàgina tant de temps com duri.
+Quan passes un `worker`, l'editor envia totes les crides a `build` amb el seu propi `tapesKey`, de manera que cada recomposició aprofita el punt de control de l'anterior. En canvi, quan fas servir `layout`, la càrrega de fonts queda sota la teva responsabilitat abans d'obrir l'editor —i recorda que una maquetació síncrona al fil principal bloquejarà la pàgina mentre duri.
 
 ### Altres frameworks
 
-`createPageEditor` és asíncron, de manera que un component es pot treure
-abans que la promesa es compleixi. Crea l'editor al ganxo que s'executa quan
-l'element ja és a la pàgina, i destrueix-lo en sortir, passi el que passi
-primer:
+Com que `createPageEditor` és asíncron, un component podria desmuntar-se abans que la promesa acabi de resoldre's. Per evitar fuites de memòria o workers orfes, inicialitza l'editor un cop l'element sigui al DOM i protegeix la destrucció amb una bandera, passi el que passi primer:
 
 ```js
 let editor = null;
@@ -313,9 +287,7 @@ editor?.destroy();
 
 ## React
 
-`<PageEditor>` és a `postext-viewer/editor/react`, separat de
-`postext-viewer/react`, perquè un sistema que només fa servir
-`<PostextViewer>` no carregui cap worker de maquetació:
+El component `<PageEditor>` viu a `postext-viewer/editor/react`, separat expressament de `postext-viewer/react`. D'aquesta manera, si una aplicació només necessita mostrar pàgines amb `<PostextViewer>`, el seu paquet final no arrossegarà cap codi de l'editor ni del worker de maquetació:
 
 ```jsx
 import { useRef, useState } from 'react';
@@ -340,39 +312,22 @@ function Chapter({ initial, config, fonts, onSave }) {
 }
 ```
 
-`count` i `onSave` són del mateix sistema.
+Aquí `count` i `onSave` són funcions de la teva aplicació.
 
-Les props són les opcions de `createPageEditor`, amb `className`, `style`,
-`onChange`, `onLayout`, `onError` i `onReady(editor)` (l'editor ja està fet
-i les seves primeres pàgines, maquetades). Una `ref` dona el control de
-l'editor, null fins que és a punt. L'element del component té
-`position: relative` i necessita una alçada.
+`<PageEditor>` accepta totes les opcions de `createPageEditor` com a props, més `className`, `style`, `onChange`, `onLayout`, `onError` i `onReady(editor)` (que s'invoca quan l'editor ja és viu i té les primeres pàgines maquetades). Si hi passes una `ref`, obtindràs directament la instància de l'editor (`null` fins que estigui llest). L'element contenidor porta `position: relative` i necessita que li assignis una alçada.
 
-- L'editor es crea una sola vegada, amb les props de la primera
-  renderització. Els canvis posteriors de `fonts`, `worker`, `layout`,
-  `viewer`, `onEdit` i les altres opcions no es llegeixen. `onChange`,
-  `onLayout` i `onError` es llegeixen a cada esdeveniment, de manera que
-  poden ser funcions noves a cada renderització.
-- Una prop `markdown` que no coincideix amb el text de l'editor el
-  substitueix, amb `setMarkdown` i un historial nou. Passa-hi el text del
-  capítol quan es carrega, no el text de cada canvi: una prop alimentada des
-  d'`onChange` és igual al text de l'editor i no fa res, però cada
-  renderització que provoca costa un fotograma a la tecla (vegeu
-  [Desar](#desar)).
-- Un objecte `config` o `resources` nou crida `setConfig`. Guarda'ls a
-  l'estat o en un memo, perquè cada renderització no doni un objecte nou.
-- Escriu el que mostra la pàgina (un comptador de paraules, una marca de
-  desat) des d'`onLayout`, com a dalt, no des d'`onChange`.
+Convé tenir clars quatre comportaments a React:
+
+- **Inicialització única.** L'editor es crea una sola vegada amb les props del primer render. Els canvis posteriors a `fonts`, `worker`, `layout`, `viewer`, `onEdit` i la resta d'opcions inicials no es rellegeixen. En canvi, `onChange`, `onLayout` i `onError` es consulten en cada esdeveniment, així que pots passar-hi funcions noves sense por a cada renderització.
+- **Prop `markdown` no controlada.** Si la prop `markdown` canvia i no coincideix amb el text intern de l'editor, el substitueix via `setMarkdown` i reinicia l'historial. Passa-hi el text inicial quan carregues el capítol, no un estat que actualitzis des d'`onChange`: fer-ho no modificaria el text de l'editor, però cada renderització innecessària de React restaria temps al fotograma de la tecla (consulta [Desar](#desar)).
+- **Estabilitat de `config` i `resources`.** Cada vegada que reben una referència d'objecte nova, disparen `setConfig`. Mantén-los en estat o memoritzats (`useMemo`) perquè no provoquin remaquetacions accidentals a cada render.
+- **Actualitzacions de la interfície a `onLayout`.** Qualsevol element visual de la teva aplicació que vulguis actualitzar (un comptador de paraules, un indicador de desat) actualitza'l dins d'`onLayout`, com a l'exemple anterior, i no pas dins d'`onChange`.
 
 ## Historial
 
-L'editor té el seu propi historial del text. ⌘Z i Ctrl+Z, Maj ⌘Z, Maj
-Ctrl+Z i Ctrl+Y, i els mètodes `undo()` i `redo()` el recorren. Cada pas
-guarda el text i la selecció d'abans i de després, de manera que un desfer
-torna a posar el cursor on era.
+L'editor inclou un historial propi de desfer i refer, accessible tant amb les dreceres habituals (⌘Z / Ctrl+Z, Maj+⌘Z, Maj+Ctrl+Z i Ctrl+Y) com mitjançant els mètodes `undo()` i `redo()`. Cada entrada desa el text i la selecció d'abans i de després, de manera que desfer un canvi torna el cursor exactament on era.
 
-Les edicions que una persona fa d'una tirada són un sol pas.
-`groupOf(inputType)` diu a quina mena de pas s'afegeix una entrada:
+Per evitar que desfer esborri lletra a lletra, les pulsacions fetes d'una tirada s'agrupen en un únic pas. La funció `groupOf(inputType)` determina a quin grup pertany cada tipus d'entrada:
 
 <table>
   <thead>
@@ -399,36 +354,26 @@ Les edicions que una persona fa d'una tirada són un sol pas.
       <td><code>'forward'</code></td>
     </tr>
     <tr>
-      <td>Qualsevol altra: Retorn, un salt de línia, una enganxada, una retallada, una paraula o una línia esborrades, negreta, cursiva, <code>'set'</code></td>
-      <td><code>null</code>: un pas propi</td>
+      <td>Qualsevol altra acció: Retorn, salt de línia, enganxar, retallar, esborrar una paraula o línia sencera, negreta, cursiva o <code>'set'</code></td>
+      <td><code>null</code> (sempre obre un pas propi)</td>
     </tr>
   </tbody>
 </table>
 
-Una edició s'afegeix al pas anterior quan es compleix tot això:
+Una edició nova es fusiona dins del pas anterior només si es compleixen totes quatre condicions:
 
-- totes dues són del mateix grup, i el grup no és `null`;
-- no s'ha desfet res des d'aquell pas;
-- l'edició parteix del text i del cursor que va deixar el pas;
-- no han passat més de `historyGroupMs` (1000 ms per defecte) des de
-  l'última edició del pas. Una composició és un sol pas, duri el que duri.
+- ambdues pertanyen al mateix grup i aquest grup no és `null`;
+- no s'ha desfet cap canvi des d'aquell pas;
+- l'edició parteix exactament del text i del cursor que va deixar el pas anterior;
+- no han transcorregut més de `historyGroupMs` (1000 ms per defecte) des de l'última edició del pas —amb l'excepció de les composicions IME, que sempre formen un sol pas durin el que durin.
 
-Així, una paraula teclejada sense pausa és un pas, una sèrie de Retrocés
-n'és un altre, i escriure després d'un Retrocés en comença un tercer. Una
-composició tanca el seu pas quan es confirma, i una composició cancel·lada
-que torna al text de partida no deixa cap pas. Moure el cursor, un desfer i
-un text posat des de fora tanquen el pas, de manera que l'edició següent en
-comença un de nou.
+A la pràctica, això se sent molt natural: escriure una paraula seguida és un sol pas, una ratxa de Retrocés n'és un altre, i tornar a escriure després d'esborrar n'obre un tercer. Quan es confirma una composició IME, el pas es tanca; si es cancel·la i el text queda intacte, no deixa cap pas brut a l'historial. Moure el cursor, desfer o carregar text extern també tanquen el pas en curs perquè l'edició següent comenci neta.
 
-`setMarkdown(next)` torna a començar l'historial.
-`setMarkdown(next, { history: 'keep' })` registra el canvi com un sol pas, que és el que fa un sistema
-amb una edició d'un altre autor que una persona ha de poder desfer i passar
-de llarg.
+Pel que fa als canvis externs, `setMarkdown(next)` reinicia l'historial des de zero. Si prefereixes que l'usuari pugui desfer una modificació arribada de fora (per exemple, una edició col·laborativa o un ajust automàtic), crida `setMarkdown(next, { history: 'keep' })` per registrar-la com un sol pas desfeïble.
 
 ### Un historial per al bucle propi d'un sistema
 
-`createHistory` i `groupOf` s'exporten per a un sistema que fa ell mateix el
-bucle d'[Editar a la pàgina](/ca/docs/integration-editing):
+Si en lloc de `createPageEditor` construeixes el teu propi bucle d'edició seguint [Editar a la pàgina](/ca/docs/integration-editing), pots importar directament `createHistory` i `groupOf` per reutilitzar exactament aquesta mateixa lògica:
 
 ```js
 import { createHistory } from 'postext-viewer/editor';
@@ -452,200 +397,116 @@ viewer.on('edit', (e) => {
   viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
 });
 
-// La persona ha mogut el cursor: l'edició següent és un pas propi.
+// Quan l'usuari mou el cursor manualment, tanquem el pas perquè l'edició següent sigui independent.
 viewer.on('caretchange', ({ source }) => {
   if (source !== 'api') history.seal();
 });
 ```
 
-`push(before, after, inputType, now)` registra un canvi; `undo()` i
-`redo()` responen l'estat que cal restituir, `{ markdown, selection }`, o
-null; `seal()` tanca l'últim pas; `clear()` buida l'historial. Totes dues
-funcions són pures i no necessiten el navegador.
+La seva API és molt directa: `push(before, after, inputType, now)` registra un canvi; `undo()` i `redo()` retornen l'estat a restaurar (`{ markdown, selection }`) o `null`; `seal()` tanca el pas actiu; i `clear()` buida l'historial. Totes dues funcions (`createHistory` i `groupOf`) són pures i funcionen també fora del navegador.
 
 ## Maquetació per endavant
 
-Una maquetació del capítol sencer després de cada tecla triga més d'un
-fotograma en qualsevol capítol que no sigui curt. La majoria de tecles no
-mouen cap línia: una lletra teclejada o esborrada dins d'un paràgraf el
-deixa amb les mateixes línies, igual d'altes. Per a aquestes, l'editor
-maqueta el paràgraf tot sol al fil de la mateixa pàgina i el mostra dins de
-la tasca de la tecla. La maquetació que el worker fa del mateix text ve
-després i ho confirma, i no es mostra cap maquetació d'un text més antic que
-el que mostren les pàgines.
+Tornar a maquetar un capítol sencer després de cada pulsació de tecla triga fàcilment més d'un fotograma (16,7 ms a 60 Hz) tan bon punt el capítol té una certa llargada. Ara bé, la gran majoria de tecles que premem no alteren el salt de pàgina ni fan ballar la columna: afegir o esborrar una lletra dins d'un paràgraf sol deixar exactament el mateix nombre de línies amb la mateixa alçada.
 
-Això és el `createLayoutAhead` de `postext`. No s'endevina res: la previsió
-maqueta un tros del Markdown (el paràgraf, les tanques on és i el bloc
-anterior) a través del mateix `build`, i només respon quan el tros d'abans
-de l'edició dona exactament les línies del document i el tros de després en
-dona les mateixes, igual d'altes. A les comprovacions sobre els llibres
-d'exposició, la guia i les receptes de pàgines compostes del Receptari, cap
-previsió no es va diferenciar del `build`.
+Per a aquests casos, l'editor s'avança al worker: recompon únicament el paràgraf afectat al fil principal i el pinta dins la mateixa tasca de la pulsació. Quan el worker acaba la maquetació completa d'aquell mateix text, simplement confirma el resultat. A més, l'editor descarta qualsevol maquetació que correspongui a un estat de text més antic que el que ja es veu a pantalla.
+
+Aquesta peça és `createLayoutAhead`, de `postext`. No fa mai aproximacions a ull: pren el fragment de Markdown necessari (el paràgraf, els contenidors que l'envolten i el bloc anterior) i el passa pel mateix `build` real. Només accepta la previsió quan el fragment *d'abans* de l'edició reprodueix fidelment les línies del document actual i el fragment *de després* conserva el mateix nombre de línies i la mateixa alçada. En les proves fetes sobre els llibres d'exposició, la guia i les receptes de pàgines compostes del Receptari, cap previsió no ha diferit ni un píxel del `build` definitiu.
 
 ### Què es maqueta per endavant
 
-- **Una lletra que conserva les línies del seu paràgraf**, teclejada o
-  esborrada: el paràgraf es torna a maquetar tot sol i es pinta damunt de la
-  seva zona. Un paràgraf que el motor ha compost amb una línia més o una de
-  menys per igualar la seva columna es maqueta amb aquesta línia.
-- **Retorn, un salt de línia i la tecla que uneix dos paràgrafs** (Retrocés
-  al començament d'un, Supr al final de l'anterior). On els paràgrafs que
-  toquen són sencers en una columna que encara té lloc per al que els
-  segueix, aquests paràgrafs es tornen a maquetar i la resta de la columna
-  baixa o puja.
-- **Una enganxada o una deixada**, de la mateixa manera.
-- **El que un paràgraf o la seva columna no poden encabir**: Retorn o una
-  unió les línies de la qual passarien a la columna o la pàgina següent, o
-  en tornarien; una lletra que afegeix o treu una línia (una paraula passa a
-  la línia següent, o en torna), que és en un paràgraf que un recurs
-  d'equilibrat pot igualar d'una altra manera, o que faria acabar d'una
-  altra manera l'última línia d'una columna; qualsevol tecla en un
-  encapçalament (inclòs un espai al final del seu títol) o en un exercici
-  (l'enunciat, les opcions, les parelles per unir, el banc). Aquestes es
-  maqueten amb un `build` del capítol sencer al fil de la pàgina, com ho
-  farà el worker, quan aquest `build` cap en el pressupost de temps. Sempre
-  es prova primer el paràgraf, així que una lletra que conserva les seves
-  línies costa el que costava.
+- **Una lletra que manté les línies del paràgraf.** Tant en escriure com en esborrar, el paràgraf es recompon aïlladament i es repinta només la seva àrea. Fins i tot si el motor havia estirat o encongit aquell paràgraf una línia per equilibrar la columna, la previsió respecta aquesta línia.
+- **Retorn, salt de línia i unió de paràgrafs** (Retrocés al principi d'un paràgraf o Supr al final de l'anterior). Quan els paràgrafs afectats viuen sencers dins d'una columna que encara té marge per absorbir el canvi, es recomponen i la resta de la columna baixa o puja al moment.
+- **Enganxar o arrossegar i deixar anar text**, seguint exactament les mateixes regles.
+- **Canvis que desborden el paràgraf o la columna.** Aquí entren Retorn o una unió que fan saltar línies a la columna o pàgina següent (o les en fan tornar); una lletra que afegeix o elimina una línia, que toca un paràgraf susceptible de ser reequilibrat o que altera el final de l'última línia d'una columna; i qualsevol tecla dins d'un encapçalament (inclòs un espai al final del títol) o dins d'un exercici (enunciat, opcions, parelles per unir, banc de paraules). En tots aquests casos, l'editor prova primer el camí ràpid de paràgraf i, si no n'hi ha prou, fa un `build` sencer al fil principal —sempre que aquest càpiga dins del pressupost de temps. D'aquesta manera, les lletres corrents continuen sent instantànies.
 
-Un `build` sencer compon el text com ho fa el worker, o no es fa. El worker
-arrenca el motor de fórmules i el gravador de música abans d'un capítol que
-els necessita; la previsió els arrenca al fil de la pàgina la primera
-vegada que un `build` en aquest fil compondria una fórmula o una partitura
-sense ells, i fins que funcionen, una tecla que necessita un `build` sencer
-espera el worker.
+Un `build` sencer al fil principal ha de produir exactament la mateixa composició que el worker; si no pot, no s'executa. Per exemple, el worker arrenca el motor de fórmules i el gravador de música abans d'un capítol que els necessiti; la previsió els arrenca al fil principal la primera vegada que es troba una fórmula o una partitura i, fins que no són operatius, les tecles que requereixin un `build` sencer esperen tranquil·lament el worker.
 
 ### El pressupost de temps
 
-Un `build` sencer només es fa quan cap en un pressupost de temps (14 ms per
-defecte, perquè el `build` i el pintat caiguin al fotograma de la tecla).
-Cada `build` sencer es cronometra, els primers mentre la pàgina està
-desocupada, i el següent només es fa quan la mediana dels últims (el temps
-per pàgina, multiplicat per les pàgines del capítol) cap en el pressupost.
-No es cronometren els `build` fets abans que el motor de fórmules o el gravador de música funcionessin al fil de la pàgina, ni el que en va engegar un: els temps tornen a començar quan el motor funciona. Un capítol els `build` del qual van passar del pressupost es torna a cronometrar de tant en tant mentre la pàgina està desocupada, tant més de tard en tard com més se'n va passar, perquè els primers `build` d'una pàgina, els lents, no decideixin per sempre.
-Una tecla el `build` de la qual no hi cabria es rebutja abans de maquetar
-res, i espera el worker com ho faria sense la previsió.
+El `build` sencer al fil principal només s'executa si cap dins del pressupost configurat (14 ms per defecte, pensat perquè tant la maquetació com el pintat entrin al mateix fotograma de la tecla). L'editor cronometra els `build` sencers —els primers aprofitant moments en què la pàgina està desocupada— i decideix si n'executa un de nou comparant la mediana recent (temps per pàgina multiplicat pel nombre de pàgines del capítol) amb el pressupost.
 
-Un `build` cronometrat mentre la pàgina està desocupada també es compara
-amb el document que mostren les pàgines. On el fil de la pàgina no compon
-el text com el va compondre el worker, no es fa cap `build` sencer, i
-aquestes tecles esperen el worker; la comparació es torna a fer per a cada
-document que es mostra i cada dos segons mentre un continua a la vista.
+Els `build` executats abans que el motor de fórmules o el gravador de música estiguin llestos al fil principal (i el que n'ha desencadenat la càrrega) no entren al cronòmetre: la mesura es reinicia tan bon punt el motor està operatiu. Si un capítol supera el pressupost, l'editor torna a mesurar-lo de tant en tant en moments de repòs —com més lluny hagi quedat del pressupost, més espaiats seran els reintents—, de manera que un primer `build` lent en fred no condemni el capítol per sempre. Quan el càlcul supera el pressupost, la tecla es descarta abans de maquetar res i passa directament al worker.
 
-Només es tornen a pintar les pàgines que difereixen de les que es mostren,
-així que la maquetació del mateix text al worker no pinta res. El `build`
-deixa fora les comprovacions que només donen avisos (vegeu
-[El document que respon una previsió](#el-document-que-respon-una-previsió)).
+A més, cada `build` cronometrat en repòs es compara amb el document que ja mostren les pàgines. Si per algun motiu el fil principal no compon exactament igual que el worker, els `build` sencers es desactiven i aquestes tecles esperen el worker; la comprovació es repeteix amb cada document nou i cada dos segons mentre el mateix document continua obert.
+
+Com que el visor només repinta les pàgines que realment difereixen, la maquetació de confirmació que arriba després del worker no provoca cap repintat. Per estalviar encara més temps, el `build` de previsió omet les comprovacions que només generen avisos (consulta [El document que respon una previsió](#el-document-que-respon-una-previsió)).
 
 ### Quan espera una tecla
 
-Una tecla espera el worker:
+Una pulsació espera la resposta del worker en dues situacions:
 
-- mentre les pàgines van endarrere del text, s'està maquetant un disseny nou
-  o s'estan carregant fonts (un caràcter que cap text anterior no tenia);
-- quan la previsió la rebutja, per una d'aquestes raons.
+- mentre les pàgines encara van endarrere del text, s'està aplicant un disseny nou o s'estan carregant fonts (per exemple, en teclejar un caràcter que no havia aparegut abans);
+- quan la previsió la rebutja per alguna de les raons següents:
 
 <table>
   <thead>
     <tr>
       <th><code>refused</code></th>
-      <th>L'edició</th>
+      <th>Motiu de l'edició</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>És al front matter, o conté un retorn de carro</td>
+      <td>L'edició toca el front matter o conté un retorn de carro.</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>No és dins d'un sol paràgraf, element de llista o cita del flux del document, o és en un encapçalament o en un exercici quan no es fa cap <code>build</code> sencer (<code>budget: 0</code>)</td>
+      <td>No cau dins d'un sol paràgraf, element de llista o cita del flux principal, o bé és dins d'un encapçalament o un exercici amb el <code>build</code> sencer desactivat (<code>budget: 0</code>).</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>És en un paràgraf compost amb una línia més o una de menys per igualar la seva columna, i aquest paràgraf maquetat tot sol no surt com el té el document, o després de l'edició ja no guanya o no perd la línia; o és en un altre paràgraf i canvia si aquest paràgraf pot prendre la línia que li pot demanar la seva columna. El <code>build</code> pot moure un recurs d'aquests. Només es dona quan no es fa cap <code>build</code> sencer (<code>budget: 0</code>)</td>
+      <td>Afecta un paràgraf compost amb una línia extra o una menys per equilibrar la columna i aquest paràgraf aïllat no reprodueix el document (o deixa de guanyar/perdre la línia després del canvi); o bé modifica un altre paràgraf de manera que canvia si pot assumir o no l'ajust de columna. El <code>build</code> podria desplaçar la palanca d'equilibratge. Només apareix amb el <code>build</code> sencer desactivat (<code>budget: 0</code>).</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
-      <td>És en un paràgraf que no surt igual tot sol que dins del document: envolta una imatge, és en un marc d'una pàgina composta, el seu text depèn de la resta del capítol</td>
+      <td>El paràgraf no es compon igual tot sol que dins del document: contorneja una imatge, viu en un marc d'una pàgina composta o el seu text depèn de la resta del capítol.</td>
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>Després de l'edició el text ja no és aquell sol paràgraf (un marcador teclejat al començament, com ara <code>#</code> o <code>-</code>), o és Retorn o una unió dins d'una llista, els elements posteriors de la qual es tornen a numerar</td>
+      <td>Després del canvi, el fragment ja no és aquell mateix paràgraf (per exemple, s'ha escrit <code>#</code> o <code>-</code> al començament), o és un Retorn o una unió dins d'una llista on s'han de renumerar els elements següents.</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Dona al paràgraf més línies o menys, o línies d'una altra alçada, quan no es fa cap <code>build</code> sencer</td>
+      <td>El paràgraf guanya o perd línies, o en canvia l'alçada, i el <code>build</code> sencer està desactivat.</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Canvia com acaba una línia que tanca una columna, o mou la crida d'una nota a una altra columna, quan no es fa cap <code>build</code> sencer</td>
+      <td>Altera el final de la línia que tanca una columna o desplaça la crida d'una nota a una altra columna, amb el <code>build</code> sencer desactivat.</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
-      <td>És Retorn o una unió que porta línies a una altra columna o pàgina, o en fa tornar algunes, o que és en una pàgina amb un flotant, una nota o números al marge, quan no es fa cap <code>build</code> sencer (<code>budget: 0</code>)</td>
+      <td>Un Retorn o una unió mou línies cap a una altra columna o pàgina (o les en retorna), o actua en una pàgina amb flotants, notes o números al marge, amb el <code>build</code> sencer desactivat (<code>budget: 0</code>).</td>
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>És Retorn o una unió que la seva columna no pot encabir, una lletra que el seu paràgraf no pot encabir, o una lletra en un encapçalament o en un exercici, en un capítol del qual no se sap si el <code>build</code> sencer cap en el pressupost (encara no se n'ha cronometrat cap, o els últims, multiplicats per les pàgines del capítol, triguen més), l'últim <code>build</code> cronometrat del qual amb la pàgina desocupada no va compondre el text com el mostren les pàgines, o les fórmules o partitures del qual el fil de la pàgina encara no pot compondre</td>
+      <td>És un Retorn o una unió que desborda la columna, una lletra que canvia les línies del paràgraf o una edició en un encapçalament o exercici, però el capítol no pot garantir un <code>build</code> sencer dins del pressupost (encara no s'ha cronometrat, el temps estimat supera el límit, l'últim <code>build</code> en repòs no ha coincidit amb el document mostrat, o el fil principal encara no té actius els motors de fórmules o partitures).</td>
     </tr>
   </tbody>
 </table>
 
-Les tecles de l'última fila es maqueten amb el capítol sencer quan aquest
-`build` cap en el pressupost, així que la seva raó és `'budget'` quan no hi
-cap, i la de la columna o la del paràgraf només quan no es fa cap `build`
-sencer.
+Fixa't en el matís de l'última fila: totes aquestes edicions es resolen amb un `build` sencer sempre que càpiguen al pressupost. Per això, el codi de rebuig és `'budget'` quan el pressupost és actiu però insuficient, mentre que els motius específics de columna o paràgraf només apareixen quan el `build` sencer està apagat (`budget: 0`).
 
-La retolació dels còmics i les cel·les de les taules tampoc no es maqueten
-per endavant.
+La retolació dels còmics i les cel·les de taula tampoc no es maqueten per endavant.
 
 ### Abans de la primera tecla
 
-Mentre la pàgina està desocupada, l'editor prepara el paràgraf del cursor
-quan la persona hi posa el cursor i de nou després de cada maquetació: hi
-crida `ahead.edit` amb una edició que no canvia res, perquè la primera
-tecla que s'hi premi costi el mateix que les següents, i es cronometren els
-primers `build` sencers. Demana el fotograma que mostrarà la lletra d'una
-tecla abans de maquetar-la, perquè un fotograma que la pantalla comenci
-mentrestant la pinti.
+Per evitar que la primera tecla que prems en un paràgraf sigui més lenta que la resta, l'editor aprofita els moments de repòs: tan bon punt col·loques el cursor en un paràgraf —i de nou després de cada maquetació—, crida `ahead.edit` amb una edició neutra (sense canvis) per escalfar-ne les dades i cronometrar els primers `build` sencers. A més, sol·licita el fotograma de pintat abans de començar a maquetar la tecla, de manera que si la pantalla obre un cicle de refresc entremig, la lletra ja hi entri.
 
-`ahead: false` ho desactiva tot: cada tecla espera la seva maquetació.
+Si prefereixes desactivar completament aquest mecanisme, passa `ahead: false`: cada tecla esperarà la maquetació del worker.
 
 ### Pintar només el que ha canviat
 
-Una previsió respon amb el document amb les línies noves del paràgraf i les
-àrees de les pàgines que han canviat (`paint: [{ pageIndex, box }]`, en
-coordenades de pàgina). `setDocument` les admet: les pàgines anomenades es
-repinten en aquestes àrees, damunt de la pintura que tenen, i no es compara
-cap pàgina. Una pàgina pintada per àrees és, píxel a píxel, la pàgina
-pintada sencera: la pàgina es pinta sencera en un canvas propi, de la mida
-del mapa de bits, sense retall, i cada àrea se'n copia per píxels sencers.
-Aquest canvas es crea una vegada per pàgina web i es conserva. On no se'n
-pot crear cap (sense DOM ni `OffscreenCanvas`), les àrees es pinten al seu
-lloc, amb un retall.
+Quan una previsió té èxit, retorna el document actualitzat juntament amb les àrees exactes de cada pàgina que han canviat (`paint: [{ pageIndex, box }]`, en coordenades de pàgina). `setDocument` aprofita aquesta informació per repintar només aquelles zones damunt del canvas existent, sense haver de comparar pàgines senceres.
 
-Després de Retorn o d'una unió, gairebé tot el que canvia són línies que
-només s'han mogut: avall o amunt dins la seva columna, o a una altra pàgina.
-Una àrea que conté aquestes línies porta `from: { pageIndex, x, y }`, el lloc
-on era el que conté, en una pàgina del document pintat abans. El visor copia
-aquests píxels de la pintura anterior i pinta la resta. Quan un moviment no
-és un nombre enter de píxels del mapa de bits, la còpia queda a menys de mig
-píxel, i l'àrea es repinta al fotograma següent. Un sistema que pinta les
-seves pròpies pàgines fa el mateix amb
-`paintPageAreas(page, document, canvas, areas, { scale, previous })` de
-`postext`, on `previous(i)` dona la pintura de la pàgina `i` abans de
-l'edició; retorna a `again` el que cal repintar després, en una sola pintura amb
-`renderPageToCanvas` i `regions`: les àrees copiades a una fracció de píxel,
-amb les àrees del costat. Un pintor que no copia pinta
-una àrea amb `from` com qualsevol altra.
+El resultat és idèntic píxel a píxel al d'una pàgina pintada de cap a peus: la pàgina es dibuixa sense retall en un canvas auxiliar de la mateixa mida en píxels (creat una sola vegada per pàgina web i reutilitzat) i cada àrea es copia a la destinació alineada a píxels sencers. En entorns on no es pot crear aquest canvas auxiliar (sense DOM ni `OffscreenCanvas`), les àrees es pinten directament al lloc amb un retall.
 
-Un sistema que pinta algunes pàgines pel seu compte, com ara una pàgina
-troquelada els forats de la qual mostren pàgines d'altres capítols, conserva
-això a les altres: `paintPage` pinta les pàgines per a les quals
-`paintsPage(page, doc)` respon `true`, i el visor pinta la resta com si no
-hi hagués pintor del sistema, per àrees i moviments. Una pàgina que pinta el
-sistema es pinta sencera, i cap moviment no copia d'ella ni sobre ella.
-Sense `paintsPage`, el sistema pinta totes les pàgines, cadascuna sencera.
+En el cas d'un Retorn o d'una unió de paràgrafs, la major part del canvi consisteix en línies que simplement s'han desplaçat amunt o avall dins la columna, o cap a una altra pàgina. Aquestes àrees inclouen una propietat `from: { pageIndex, x, y }` que indica on es trobava aquell bloc a la pintura anterior. El visor copia directament aquells píxels ja dibuixats i només pinta de nou la franja restant. Si el desplaçament no coincideix amb un nombre enter de píxels del mapa de bits, la còpia queda a menys de mig píxel de precisió i el visor repinta l'àrea amb nitidesa exacta al fotograma següent.
+
+Si la teva aplicació pinta les pàgines directament sense el visor, pots obtenir el mateix rendiment amb `paintPageAreas(page, document, canvas, areas, { scale, previous })` de `postext`, on `previous(i)` retorna la pintura anterior de la pàgina `i`. La funció retorna a `again` les àrees copiades a fracció de píxel (juntament amb les adjacents) per repintar-les en una sola passada amb `renderPageToCanvas` i `regions`. Un pintor que no implementi la còpia simplement pinta les àrees amb `from` com qualsevol altra.
+
+I què passa si tens un pintor personalitzat només per a certes pàgines —per exemple, pàgines troquelades els forats de les quals deixen veure pàgines d'altres capítols? Pots conservar el repintat parcial a la resta del document combinant `paintPage` amb `paintsPage(page, doc)`: el teu pintor només s'encarrega de les pàgines on `paintsPage` retorna `true` (pintades senceres i excloses de còpies de píxels), i el visor gestiona totes les altres per àrees i moviments. Sense `paintsPage`, el teu pintor assumeix totes les pàgines senceres.
 
 ```js
 createViewer(element, {
@@ -657,14 +518,13 @@ createViewer(element, {
 
 ### Un sistema amb un bucle propi
 
-Un sistema que fa anar el seu propi bucle al voltant del visor fa servir
-les mateixes peces:
+Si muntes el teu propi bucle d'edició al voltant del visor, pots integrar `createLayoutAhead` exactament de la mateixa manera:
 
 ```js
 import { createLayoutAhead } from 'postext';
 
-const ahead = createLayoutAhead({ content: { editing: true }, config }); // el contingut del build, sense el seu Markdown
-let shown = markdown; // el text que mostren les pàgines
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // el contingut del build, sense el Markdown
+let shown = markdown; // el text que mostren actualment les pàgines
 
 viewer.on('edit', async (e) => {
   const before = markdown;
@@ -681,122 +541,68 @@ viewer.on('edit', async (e) => {
   }
   if (shown !== markdown) viewer.setPendingSelection(done.selection);
   const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
-  if (markdown !== done.markdown) return; // una edició posterior té la seva pròpia maquetació en camí
+  if (markdown !== done.markdown) return; // una edició posterior ja té la seva maquetació en curs
   shown = markdown;
-  viewer.setDocument(doc, { markdown, caret: done.selection }); // el build confirma la previsió, o mostra l'edició
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // el build confirma la previsió o mostra l'edició
 });
 ```
 
-`createLayoutAhead({ content, config, cache, budget })` pren el contingut
-que rep el `build` a banda del Markdown (els recursos, la continuació, la
-maquetació d'edició) i el disseny; crea'n un de nou quan canvia qualsevol
-dels dos. `budget` és el temps, en mil·lisegons, que Retorn, una unió, una
-lletra que canvia les línies del seu paràgraf i una lletra en un
-encapçalament o en un exercici poden dedicar a fer el `build` del capítol
-sencer al fil de la pàgina (14 per defecte; amb 0, mai). Abaixa'l en un
-dispositiu lent, o on la pàgina web tingui altra feina al fotograma d'una
-tecla. Els primers `build` sencers es cronometren quan una edició que no
-canvia res prepara el paràgraf del cursor, així que fes aquesta crida
-mentre la pàgina està desocupada.
+`createLayoutAhead({ content, config, cache, budget })` rep el contingut que passaràs al `build` a banda del Markdown (recursos, continuació, `editing`) i la configuració; crea'n una instància nova cada vegada que canviï algun d'aquests paràmetres.
 
-`ahead.edit(document, markdown, { start, end, text })` pren el document
-maquetat a partir de `markdown` i una edició d'aquest text, i respon
-`{ document, markdown, paint }` o `{ document: null, refused }`, amb
-`whole: true` quan el capítol s'ha maquetat sencer.
+L'opció `budget` estableix el límit en mil·lisegons per als `build` sencers al fil principal (14 per defecte; `0` els desactiva del tot). Convé abaixar-lo en dispositius poc potents o si la teva aplicació ja fa feina pesada durant el fotograma de la tecla. Recorda fer una primera crida neutra a `ahead.edit` en un moment de repòs perquè es cronometrin els `build` inicials abans que l'usuari comenci a escriure.
 
-`ahead.declines(document, markdown, edit)` respon la raó per la qual es
-rebutjaria l'edició quan el document tot sol ja la diu, sense maquetar res,
-o `undefined`: un sistema que demana un fotograma abans de la maquetació
-d'una tecla no en demana cap per a una tecla que espera el `build`, perquè
-un fotograma en camí reté la resposta del worker.
+- `ahead.edit(document, markdown, { start, end, text })` rep el document corresponent a `markdown` i una edició, i retorna `{ document, markdown, paint }` (amb `whole: true` si ha maquetat el capítol sencer) o bé `{ document: null, refused }`.
+- `ahead.declines(document, markdown, edit)` indica sense maquetar res si el document per si sol ja fa rebutjar l'edició (retorna el motiu o `undefined`). És molt útil si demanes un fotograma abans de maquetar una tecla: així t'estalvies de demanar-ne cap per a les tecles que hauran d'esperar el worker, perquè un fotograma pendent pot retenir la resposta del worker.
 
 ### El document que respon una previsió
 
-El document que respon `ahead.edit` serveix per pintar fins que arriba la
-maquetació que el worker fa del mateix text:
+El document retornat per `ahead.edit` és una representació fidel pensada per pintar a l'instant mentre arriba la confirmació del worker:
 
-- Comparteix totes les pàgines, els blocs i les línies que l'edició no ha
-  mogut. Els blocs del paràgraf i les seves pàgines són objectes nous.
-- Els llocs que anomena al cos del capítol es mouen amb l'edició, tal com
-  els anomena un `build` del text nou: les àncores, les marques d'índex i
-  l'encapçalament que cita cada entrada de l'índex general
-  (`tocEntry.headingSource`). Les entrades d'un `outline` que dona el
-  sistema, i el que ve d'altres capítols, es queden com s'han donat.
-- Un `build` sencer deixa fora les comprovacions que només donen avisos
-  (referències i marcatge amb noms equivocats, línies i paraules que
-  desborden, estils i caràcters que falten a les fonts): el seu
-  `contentWarnings` és buit. Un sistema que mostra els avisos els llegeix
-  del document del worker, a l'esdeveniment `layout` de l'editor de
-  pàgines.
+- **Reutilització d'objectes.** Comparteix totes les pàgines, blocs i línies que no s'han mogut; només crea objectes nous per als blocs del paràgraf editat i les pàgines afectades.
+- **Metadades de posició al dia.** Les posicions internes del capítol es desplacen d'acord amb l'edició exactament com en un `build` normal: àncores, marques d'índex i l'encapçalament referenciat per cada entrada de l'índex general (`tocEntry.headingSource`). En canvi, les entrades d'un `outline` extern i el contingut procedent d'altres capítols es mantenen intactes.
+- **Sense avisos de validació en el `build` sencer.** Per guanyar velocitat, un `build` sencer de previsió omet les comprovacions que només produeixen avisos (referències o marcatge desconeguts, desbordaments, caràcters o estils absents a les fonts) i deixa `contentWarnings` buit. Si la teva interfície mostra avisos, llegeix-los sempre del document definitiu del worker dins l'esdeveniment `layout`.
 
 ## Desar
 
-L'editor té el text i comunica cada canvi; desar-lo és cosa del sistema.
+L'editor manté el text al dia i t'avisa de cada modificació, però decidir com i quan desar-lo correspon a la teva aplicació. Per aconseguir la màxima fluïdesa, separa clarament dues responsabilitats entre els dos esdeveniments:
 
-- `change` arriba en la mateixa tasca de la tecla, abans de la maquetació,
-  amb el `markdown` nou, la `selection`, l'`inputType` i el `map` de les
-  posicions antigues a les noves. És el lloc per guardar el text i per
-  portar les posicions pròpies del sistema (comentaris, marques, altres
-  cursors) amb `mapOffset`.
-- `layout` arriba quan una maquetació ha atrapat el text i les pàgines el
-  mostren. Una tecla maquetada per endavant ja és a les pàgines abans; el
-  seu `layout` arriba amb la maquetació del worker que la confirma. És el
-  lloc per al que el sistema escriu a la seva pròpia pàgina.
+- **`change`** es dispara dins la mateixa tasca de la pulsació, abans de la maquetació, amb el `markdown` nou, la `selection`, l'`inputType` i el `map` de posicions antigues a noves. Fes-lo servir per guardar el text a memòria, programar el desament al servidor i actualitzar les posicions de les teves dades (comentaris, ressaltats, altres cursors) amb `mapOffset`.
+- **`layout`** es dispara quan la maquetació s'ha posat al dia i les pàgines ja mostren el text. Si la tecla s'ha maquetat per endavant, ja la veuràs a pantalla abans; el seu `layout` arriba amb la confirmació del worker. Fes-lo servir per a tot allò que escrigui al DOM de la teva pròpia aplicació.
 
 ```js
 import { mapOffset } from 'postext/annotate';
 
 let timer = 0;
 editor.on('change', ({ markdown, map }) => {
-  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // els registres del sistema
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // actualitza les dades pròpies
   clearTimeout(timer);
-  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // l'API pròpia del sistema
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // desa al teu backend
 });
 
 editor.on('layout', ({ markdown }) => {
-  status.textContent = `${count(markdown)} paraules`; // escrit amb les pàgines, al seu fotograma
+  status.textContent = `${count(markdown)} paraules`; // actualitza la UI al mateix fotograma que les pàgines
 });
 ```
 
-Escriure al DOM propi del sistema a `change` costa part d'un fotograma:
-l'escriptura demana un fotograma al navegador, i el fotograma que pinta les
-pàgines espera llavors el tic següent de la pantalla. En un capítol de 4
-pàgines, amb un comptador de paraules escrit a `change`, Retorn i el
-Retrocés que uneix es pinten en 13,9 ms i 13,2 ms de mediana, davant de
-6,7 ms i 6,0 ms en una pàgina quieta ([Temps](#temps)). Escrit a `layout`,
-el comptador no costa res. Això val per a qualsevol cosa que el sistema
-actualitzi a `change`: un comptador, una marca de text sense desar, l'estat
-d'un framework que es torna a renderitzar. Guarda el text a `change` i
-dibuixa a `layout`.
+Per què importa tant no tocar el DOM a `change`? Perquè modificar el DOM obliga el navegador a planificar un fotograma, i això pot desplaçar el pintat de les pàgines al cicle de refresc següent. En un capítol de 4 pàgines, actualitzar un simple comptador de paraules dins de `change` fa pujar la mediana de Retorn i Retrocés d'unió de 6,7 ms i 6,0 ms a 13,9 ms i 13,2 ms (consulta [Temps](#temps)). Moure aquella mateixa línia a `layout` fa que el cost desaparegui del tot. La regla val per a qualsevol actualització visual —un comptador, un estat de «sense desar» o un `setState` que re-renderitzi un component: **desa les dades a `change`, dibuixa la interfície a `layout`**.
 
-`editor.markdown` és el text en qualsevol moment, de manera que un sistema
-que desa en sortir de la pàgina el llegeix allà. `settled()` espera les
-pàgines, per a un sistema que en fa una imatge o exporta el que mostren.
+Pots llegir `editor.markdown` en qualsevol moment (per exemple, en abandonar la pàgina per desar l'últim estat). Si necessites exportar o fer una captura de pantalla assegurant-te que les pàgines reflecteixen l'última tecla, espera `await editor.settled()`.
 
-Per a un emmagatzematge que guarda les marques per àncores i no per
-posicions, vegeu [Àncores i edicions](/ca/docs/integration-anchors).
+Si el teu emmagatzematge guarda les anotacions mitjançant àncores en lloc d'índexs numèrics, consulta [Àncores i edicions](/ca/docs/integration-anchors).
 
 ## Capítols d'un llibre
 
-Un editor té un capítol. Un llibre al sistema és un Markdown per capítol
-([Carregar llibres](/ca/docs/integration-books#capítols-dun-llibre)), i
-l'editor mostra el capítol que s'està escrivint:
+Cada instància de l'editor gestiona un sol capítol. En una aplicació de llibres, el més recomanable és desar un Markdown independent per capítol (consulta [Carregar llibres](/ca/docs/integration-books#capítols-dun-llibre)) i carregar a l'editor únicament el capítol actiu:
 
-- Per obrir un altre capítol, `setMarkdown(next)` (l'historial torna a
-  començar) i `setConfig` quan el capítol té un altre disseny; o bé
-  `destroy()` de l'editor i crear-ne un de nou.
-- Maqueta el capítol i no el llibre sencer. El temps que triga una tecla
-  creix amb la llargada del capítol (vegeu [Temps](#temps)).
-- Un capítol maquetat dins del seu llibre continua la numeració dels
-  capítols anteriors i llista el sumari del llibre. El worker propi de
-  l'editor maqueta el Markdown sol. Per a la resta, dona un `layout` que ho
-  afegeixi al contingut:
+- **Canviar de capítol.** Crida `setMarkdown(next)` (això reinicia l'historial) i `setConfig` si el capítol nou té un disseny diferent; o, si prefereixes començar net, crida `destroy()` i crea una instància nova.
+- **Maquetar només el capítol.** No maquetis mai el llibre sencer a cada tecla: la latència creix proporcionalment a la llargada del document que es compon (consulta [Temps](#temps)).
+- **Conservar el context del llibre.** Un capítol dins d'un llibre ha de continuar la numeració dels capítols anteriors i conèixer el sumari global. Com que el worker integrat de l'editor només rep el Markdown del capítol, passa-li una funció `layout` pròpia que afegeixi `continuation` i `outline`:
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
 
 const worker = createLayoutWorker();
-await worker.prepareFonts({ markdown, editing: true }, config, fonts); // amb layout, les fonts són del sistema
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // amb layout, la càrrega de fonts la gestiona l'aplicació
 
 const editor = await createPageEditor(el, {
   markdown,
@@ -805,27 +611,22 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`continuation` surt dels capítols anteriors (el `continuationAfter` de
-`postext`, encadenat) i `outline` és el del llibre. Passa l'`outline`:
-sense ell, el `build` dedueix el sumari del mateix capítol i ho paga amb una
-passada a cada tecla (4 passades davant de 3 en un capítol de vuit pàgines
-de la guia).
+`continuation` s'obté encadenant `continuationAfter` (de `postext`) sobre els capítols previs, i `outline` és el sumari del llibre. No deixis mai de passar `outline`: sense ell, `build` n'ha de deduir un del propi capítol i això costa una passada addicional a cada tecla (4 passades en lloc de 3 en un capítol de vuit pàgines de la guia).
 
 ## Temps
 
-Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
-(`packages/postext-viewer/e2e`).
+Totes les mesures següents s'han pres amb Chrome 158 en un Apple M4, executant la bateria de proves del repositori (`packages/postext-viewer/e2e`).
 
 <table>
   <thead>
     <tr>
-      <th>Què</th>
-      <th>Temps</th>
+      <th>Operació</th>
+      <th>Temps mesurat</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument</code> en un capítol de 27 pàgines amb una pàgina canviada, sense comptar la pintura</td>
+      <td><code>setDocument</code> en un capítol de 27 pàgines amb una sola pàgina canviada (sense pintura)</td>
       <td>0,7 ms</td>
     </tr>
     <tr>
@@ -833,11 +634,11 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>1,1 ms</td>
     </tr>
     <tr>
-      <td>Comparar 27 pàgines senceres, per a un sistema que genera documents sencers</td>
+      <td>Comparar 27 pàgines senceres (en aplicacions que generen documents complets)</td>
       <td>3,0 ms</td>
     </tr>
     <tr>
-      <td>Maquetació al worker després d'una tecla, en un capítol de 5 pàgines i 11.000 caràcters</td>
+      <td>Maquetació al worker després d'una tecla en un capítol de 5 pàgines i 11.000 caràcters</td>
       <td>20 ms</td>
     </tr>
     <tr>
@@ -849,7 +650,7 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>de 83 a 110 ms</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, des de Retorn al mig d'un paràgraf fins al fotograma que mostra els dos paràgrafs, i des del Retrocés que els torna a unir, en un capítol de 4 pàgines, quan totes dues esperen el worker</td>
+      <td>Editor de pàgines: des de Retorn al mig d'un paràgraf fins al fotograma que mostra els dos paràgrafs, i des del Retrocés que els torna a unir, en un capítol de 4 pàgines esperant el worker</td>
       <td>6,7 ms i 6,0 ms de mediana</td>
     </tr>
     <tr>
@@ -861,31 +662,31 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>11,2 ms i 10,5 ms de mediana</td>
     </tr>
     <tr>
-      <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
+      <td>Les mateixes dues tecles al capítol de 4 pàgines dins d'una pàgina web que demana un fotograma a cada refresc de pantalla</td>
       <td>28,0 ms i 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, Retorn i el Retrocés que torna a unir els dos paràgrafs, maquetats per endavant amb el pressupost per defecte, al capítol de 7 pàgines (60 de cada en cinc llocs, 58 i 57 d'ells maquetats per endavant), des de la tecla fins a les pàgines pintades</td>
-      <td>21,9 ms i 24,0 ms de mediana, 38,8 ms i 34,1 ms al percentil 95 (28,4 i 28,7, 41,7 i 35,1 quan totes esperen el worker)</td>
+      <td>Editor de pàgines: Retorn i Retrocés d'unió maquetats per endavant amb el pressupost per defecte al capítol de 7 pàgines (60 pulsacions de cada en cinc punts; 58 i 57 maquetades per endavant), des de la tecla fins al pintat</td>
+      <td>21,9 ms i 24,0 ms de mediana, 38,8 ms i 34,1 ms al percentil 95 (28,4 i 28,7; 41,7 i 35,1 quan totes esperen el worker)</td>
     </tr>
     <tr>
-      <td>Les mateixes dues tecles en un capítol de 4 pàgines de la guia maquetat en pàgines compostes (27 i 33 de 40 maquetades per endavant)</td>
+      <td>Les mateixes dues tecles en un capítol de 4 pàgines de la guia en pàgines compostes (27 i 33 de 40 maquetades per endavant)</td>
       <td>23,6 ms i 22,3 ms de mediana (30,8 i 28,5 quan totes esperen el worker)</td>
     </tr>
     <tr>
-      <td>Les mateixes dues tecles en un reportatge de cinc pàgines compostes, el <code>build</code> sencer del qual triga més que el pressupost: totes esperen el worker</td>
+      <td>Les mateixes dues tecles en un reportatge de cinc pàgines compostes el <code>build</code> sencer del qual supera el pressupost (totes esperen el worker)</td>
       <td>36,9 ms i 40,1 ms de mediana (38,2 i 38,0 sense previsió)</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, des d'una tecla fins a les pàgines pintades, 60 caràcters teclejats en un paràgraf a la meitat del capítol de 7 pàgines i en un altre a una cinquena part del començament, amb les tecles que afegeixen o treuen una línia maquetades per un <code>build</code> sencer (59 i 58 de 60 maquetades per endavant; 58 i 57 quan aquestes tecles esperaven el worker)</td>
-      <td>5,4 ms i 7,2 ms de mediana, 15,4 ms i 18,4 ms al percentil 95 (5,9 i 6,9, 16,3 i 29,9 quan aquestes tecles esperaven)</td>
+      <td>Editor de pàgines: 60 caràcters teclejats en un paràgraf a la meitat del capítol de 7 pàgines i en un altre al primer cinquè, amb els canvis de línia resolts per un <code>build</code> sencer (59 i 58 de 60 maquetats per endavant; 58 i 57 quan aquests esperaven el worker)</td>
+      <td>5,4 ms i 7,2 ms de mediana, 15,4 ms i 18,4 ms al percentil 95 (5,9 i 6,9; 16,3 i 29,9 quan aquestes tecles esperaven)</td>
     </tr>
     <tr>
-      <td>El mateix en un capítol de 3 pàgines de la guia maquetat en pàgines compostes (60 de 60 maquetades per endavant als dos llocs; 57 quan aquestes tecles esperaven)</td>
-      <td>7,2 ms i 6,0 ms de mediana, 19,9 ms i 18,5 ms al percentil 95 (7,2 i 7,6, 21,0 i 20,6 quan aquestes tecles esperaven)</td>
+      <td>El mateix en un capítol de 3 pàgines de la guia en pàgines compostes (60 de 60 maquetades per endavant als dos llocs; 57 quan aquestes tecles esperaven)</td>
+      <td>7,2 ms i 6,0 ms de mediana, 19,9 ms i 18,5 ms al percentil 95 (7,2 i 7,6; 21,0 i 20,6 quan aquestes tecles esperaven)</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (194 de 200)</td>
+      <td>Editor de pàgines: de la tecla al fotograma en un capítol de 27 pàgines per a les tecles maquetades per endavant (194 de 200)</td>
       <td>8,3 ms de mediana, 15,9 ms al percentil 95</td>
     </tr>
     <tr>
@@ -897,59 +698,26 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>22,5 ms de mediana, 37,9 ms al percentil 95</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un reportatge de cinc pàgines compostes (totes les tecles esperen el worker)</td>
+      <td>Editor de pàgines: de la tecla al fotograma en un reportatge de cinc pàgines compostes (totes les tecles esperen el worker)</td>
       <td>27,9 ms de mediana, 41,6 ms al percentil 95</td>
     </tr>
   </tbody>
 </table>
 
-Les quatre últimes files són 200 caràcters teclejats a quinze per segon amb
-esdeveniments de tecla reals, en una pantalla de 60 Hz: no se'n va perdre
-cap, i cap fotograma no va mostrar el cursor lluny de l'última lletra
-teclejada.
+Les quatre últimes files corresponen a 200 caràcters teclejats a quinze pulsacions per segon amb esdeveniments reals de teclat, en una pantalla de 60 Hz: no es va perdre cap tecla i en cap fotograma el cursor no va quedar separat de l'última lletra escrita.
 
-Els capítols són capítols dels llibres d'exposició i de la guia: el capítol
-de 27 pàgines és un de l'edició anglesa de *Dream of the Red Chamber*, els
-capítols de 4 i de 6 pàgines són de l'edició espanyola de *Señales 2020*, el
-capítol de 5 pàgines és el primer de la guia, el de 7 pàgines és el seu
-capítol sobre la composició de la línia i el de 3 pàgines el seu capítol sobre
-les pàgines compostes (el capítol de 39 pàgines és aquest text repetit cinc
-vegades). Les pàgines compostes són el reportatge de revista del Receptari,
-enfilat a través de marcs. `node e2e/keys.mjs` a `packages/postext-viewer`
-torna a fer les mesures de les tecles.
+Els textos de prova provenen dels llibres d'exposició i de la guia: el capítol de 27 pàgines és de l'edició anglesa de *Dream of the Red Chamber*; els de 4 i 6 pàgines, de l'edició espanyola de *Señales 2020*; el de 5 pàgines és el primer capítol de la guia, el de 7 pàgines el de composició de línia i el de 3 pàgines el de pàgines compostes (el de 39 pàgines repeteix aquest últim cinc vegades). El reportatge en pàgines compostes és la recepta de revista del Receptari, enfilada a través de marcs. Pots reproduir aquestes mesures executant `node e2e/keys.mjs` dins de `packages/postext-viewer`.
 
-Un sistema que aplica les edicions ell mateix té una maquetació del capítol
-entre una tecla i la seva lletra: un o dos fotogrames a 60 Hz en un capítol
-de llargada corrent, més en un de molt llarg. L'editor de pàgines escurça
-aquest temps per a les tecles que maqueta per endavant
-([Maquetació per endavant](#maquetació-per-endavant)); un `build` sencer al
-fil de la pàgina triga més o menys el que triga el del worker i s'estalvia
-l'anada al worker i la tornada. En qualsevol cas, maqueta el capítol que
-s'està escrivint i no el llibre sencer, i passa un `tapesKey` a les crides
-de `build` del worker perquè cadascuna comenci a partir de l'anterior.
+Quines conclusions pràctiques en podem treure?
 
-Després de Retorn o de la tecla que uneix en un capítol llarg, el worker el
-maqueta des de la pàgina anterior a la tecla fins a la primera pàgina que
-surt com estava, i pren les següents de la maquetació anterior. Al capítol
-de 27 pàgines les dues tecles es pinten en 21,3 ms a un cinquè del capítol,
-en 31,8 ms a la meitat i en 22,5 ms a quatre cinquens.
+- **Cost base i guany de la previsió.** En un bucle manual sense previsió, cada tecla espera una maquetació completa del capítol (un o dos fotogrames a 60 Hz en capítols normals, més en els molt llargs). La [Maquetació per endavant](#maquetació-per-endavant) retalla dràsticament aquesta espera; fins i tot quan toca un `build` sencer al fil principal, costa aproximadament el mateix que al worker però s'estalvia el viatge d'anada i tornada entre fils. Sigui com sigui, maqueta sempre capítol a capítol i passa un `tapesKey` al worker perquè aprofiti els punts de control.
+- **Recomposició parcial en capítols llargs.** Després d'un Retorn o d'una unió en un capítol extens, el worker només recompon des de la pàgina anterior a la tecla fins a la primera pàgina que torna a coincidir, i recicla tota la resta. Al capítol de 27 pàgines, totes dues tecles es pinten en 21,3 ms al primer cinquè, 31,8 ms a la meitat i 22,5 ms al quart cinquè.
+- **Mantingues la pàgina quieta mentre s'escriu.** El temps d'espera del worker depèn molt del que faci la resta de la teva aplicació. Quan una pàgina demana fotogrames constantment (per exemple amb un bucle continu de `requestAnimationFrame` o una animació CSS activa), Chrome reté la resposta del worker fins que acaba el fotograma següent, afegint un fotograma sencer de retard (28 ms enfront de 7 ms a la taula). Per aquest motiu, el cursor del visor parpelleja amb un temporitzador —usant la classe `pv-off` quan s'amaga— en lloc d'una animació CSS. I recorda: escriure al DOM dins de `change` també afegeix retard ([Desar](#desar)).
 
-Quant de temps espera una tecla que espera el worker depèn del que faci a
-més la pàgina web. Després d'una tecla, Chrome reté la resposta d'un worker
-fins que s'acaba el fotograma següent quan la pàgina demana un fotograma a
-cada refresc de la pantalla, com fan un bucle de `requestAnimationFrame` o
-una animació CSS en marxa. La maquetació es pinta llavors un fotograma més
-tard: 28 ms davant de 7 ms a la taula. Deixa quieta la pàgina mentre algú
-escriu. Per això el cursor del visor parpelleja amb un temporitzador, i
-porta la classe `pv-off` mentre no es dibuixa. Escriure al DOM de la
-mateixa pàgina web a l'esdeveniment `change` costa també part d'un
-fotograma ([Desar](#desar)).
-
-El que ha de preveure una aplicació sencera, amb aquestes xifres, és a
-[Producció](/ca/docs/integration-production#rendiment).
+Per veure com dimensionar una aplicació completa a partir d'aquestes dades, consulta [Producció](/ca/docs/integration-production#rendiment).
 
 ## Al Receptari
 
-- [Escriure a la pàgina](/ca/cookbook/writing-on-the-page): un editor de pàgines amb la barra d'eines d'un sistema.
-- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): el cursor d'una altra autora, que es mou amb cada edició, amb `setMarkdown(next, { history: 'keep' })`.
-- [Les edicions de la pàgina, al teu propi model](/ca/cookbook/edits-into-your-own-model): les edicions del visor aplicades a un model del sistema, sense l'editor de pàgines.
+- [Escriure a la pàgina](/ca/cookbook/writing-on-the-page): un editor de pàgines complet integrat amb una barra d'eines pròpia.
+- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): com mostrar el cursor d'una segona autora que es desplaça amb cada canvi fent servir `setMarkdown(next, { history: 'keep' })`.
+- [Les edicions de la pàgina, al teu propi model](/ca/cookbook/edits-into-your-own-model): com connectar les edicions del visor al teu propi model de dades sense fer servir `createPageEditor`.

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Document format: inline formatting and formulas',
   sidebarTitle: 'Inline formatting and formulas',
-  description: 'Marks inside a line: emphasis, links, chips, small capitals, tabs, vertical text, Chinese and Japanese marks, text direction, and LaTeX formulas',
+  description: 'Inline markup and LaTeX math: emphasis, links, chips, character styles, highlights, small capitals, tab stops, vertical and East Asian marks, text direction, and mathematical formulas',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 28,
   parent: 'document-format',
-  plainSummary: "This page covers the marks you use inside a line of text. They make words bold or italic, add links, draw small labels, set small capitals and line text up at tab stops. Other marks are for Chinese and Japanese books, such as small readings above a character, or for a phrase in another direction, such as English in an Arabic book. The last section shows how to write mathematical formulas.",
+  plainSummary: "This page explains the inline marks you place inside a line of text. You will see how to style words with bold, italic, small capitals, underlines, highlights, chips, links, and tab stops. It also covers specialized marks for Chinese and Japanese typesetting—such as ruby readings and inline commentary—and controls for switching text direction mid-sentence. The final section walks through writing inline and display mathematical formulas with LaTeX.",
 };
 
 # Document format: inline formatting and formulas
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Inline formatting
 
-Inline markup is recognised inside any text block (headings, paragraphs, blockquotes, list items). In a heading it follows `headings.inlineMarks`, on by default: the title's italic, bold, scripts, small capitals and links print as in a paragraph, and an italic run in an italic heading comes out upright. With it off the markers are dropped and the title prints in the heading's own style; configurations stored by postext 1.4 or earlier whose headings carry marks are read that way (see [Configuration › Headings](/en/docs/configuration-headings#headings)). A heading design prints `{titleText}` as plain text either way.
+Inline markup works inside any text block—headings, paragraphs, blockquotes, and list items alike. Inside headings, it is governed by `headings.inlineMarks` (enabled by default): italic, bold, superscripts, subscripts, small capitals, and links render just as they do in body text, and an italic span inside an already-italic heading flips upright to preserve contrast. When `headings.inlineMarks` is off, those markers are stripped and the heading prints in its plain heading style—the legacy behavior retained for configurations saved by postext 1.4 or earlier whose headings contain markup (see [Configuration › Headings](/en/docs/configuration-headings#headings)). Custom heading designs using `{titleText}` always render plain text unless inline marks are enabled on that text element.
 
 <Illustration name="InlineFormatting" data='{"title": "Inline formatting at a glance", "desc": "Markdown beside its rendered result for bold, italic, bold italic, inline code and links.", "caption": "Markdown on the left, rendered result on the right.", "rows": [{"markdown": "**bold**", "rendered": "bold", "style": "bold"}, {"markdown": "*italic*", "rendered": "italic", "style": "italic"}, {"markdown": "***both***", "rendered": "both", "style": "bold-italic"}, {"markdown": "`code`", "rendered": "code", "style": "code"}, {"markdown": "[link](https://…)", "rendered": "link", "style": "link"}]}' />
 
@@ -33,159 +33,159 @@ Inline markup is recognised inside any text block (headings, paragraphs, blockqu
     <tr>
       <td>Bold</td>
       <td><code>**bold**</code> or <code>__bold__</code></td>
-      <td>Rendered with <code>bodyText.boldFontWeight</code>. An optional <code>bodyText.boldColor</code> overrides the default body color for bold spans.</td>
+      <td>Set using <code>bodyText.boldFontWeight</code>. An optional <code>bodyText.boldColor</code> overrides the body text color for bold spans.</td>
     </tr>
     <tr>
       <td>Italic</td>
       <td><code>*italic*</code> or <code>_italic_</code></td>
-      <td>Rendered with the italic variant of the current font family. An optional <code>bodyText.italicColor</code> overrides the default body color for italic spans. An underscore marks emphasis only at a word boundary, as in CommonMark: one between two letters or digits — <code>snake_case_name</code>, a URL's <code>SR_AIR_EN.pdf</code> — is text (also for <code>__bold__</code>); inside a word, use asterisks (<code>un*believ*able</code>). Chinese, Japanese and Korean letters do not count here, since those scripts have no spaces: <code>中文_斜体_中文</code> and <code>中文__粗体__中文</code> are italic and bold. A <code>__</code> that does not make bold never turns into italics: <code>foo__bar__baz</code> stays text.</td>
+      <td>Set in the italic cut of the active font family, with an optional <code>bodyText.italicColor</code> override. Following CommonMark, underscores trigger emphasis only at word boundaries: underscores inside identifiers or filenames (<code>snake_case_name</code>, <code>SR_AIR_EN.pdf</code>) stay literal for both italic and <code>__bold__</code>. For intraword emphasis, use asterisks (<code>un*believ*able</code>). Because Chinese, Japanese, and Korean do not separate words with spaces, CJK characters do not block underscores: <code>中文_斜体_中文</code> and <code>中文__粗体__中文</code> render italic and bold. Unmatched <code>__</code> pairs never degrade into italic, so <code>foo__bar__baz</code> stays literal.</td>
     </tr>
     <tr>
       <td>Bold italic</td>
       <td><code>***both***</code> or <code>___both___</code></td>
-      <td>Both flags combine.</td>
+      <td>Combines bold weight and italic style.</td>
     </tr>
     <tr>
       <td>Superscript</td>
       <td><code>^text^</code></td>
-      <td>Set at 58% of the text size and raised a third of it — an exponent (<code>10^-8^</code>), an ion charge (<code>Na^+^</code>). The marked text starts and ends with a non-space character; a lone caret in prose stays literal, and so do the faces <code>^_^</code> and <code>^o^</code> (<code>n.^o^</code> and <code>1^o^</code> are still superscripts).</td>
+      <td>Set at 58% of the current text size and raised by one third of an em—ideal for exponents (<code>10^-8^</code>) and ion charges (<code>Na^+^</code>). The content must begin and end with a non-space character; lone carets in prose stay literal, as do emoticons like <code>^_^</code> and <code>^o^</code> (while ordinals like <code>n.^o^</code> and <code>1^o^</code> still render as superscripts).</td>
     </tr>
     <tr>
       <td>Subscript</td>
       <td><code>~text~</code></td>
-      <td>Same size, lowered 0.15 of the text size, so it stays within the descenders — a chemical index (<code>H~2~O</code>, <code>p<em>K</em>~a~</code>). A tilde with a digit on each side is a range and stays literal: <code>3~5 days</code>, <code>需要3~5天</code>. So is one between two Chinese words, which opens no subscript: <code>周一~周五</code>, <code>北京~上海</code>; a subscript still closes before a Chinese character (<code>F~合~等于</code>). Combines with bold and italic (<code>**H~2~O**</code>). A subscript and a superscript written together, with nothing between them, are stacked as in a formula: <code>*T*~0~^2^</code> sets the 2 over the 0, whichever comes first, the subscript lowered 0.25 of the text size to clear the superscript, and the pair takes the width of the wider one. A space or a letter between them sets them one after the other; a word joiner (U+2060) does too, with nothing visible between them. A stacked pair never parts at a line break: a word too wide for the line breaks before the pair.</td>
+      <td>Set at 58% of the text size and lowered by 0.15 em so it clears the descender line—ideal for chemical formulas (<code>H~2~O</code>, <code>p<em>K</em>~a~</code>). A tilde between two digits denotes a range and stays literal (<code>3~5 days</code>, <code>需要3~5天</code>), as does one between two Chinese words (<code>周一~周五</code>, <code>北京~上海</code>); a subscript can still close before a Chinese character (<code>F~合~等于</code>). Combines freely with bold and italic (<code>**H~2~O**</code>). An adjacent subscript and superscript with nothing between them stack vertically like mathematical indices: <code>*T*~0~^2^</code> places the 2 directly above the 0 regardless of order, lowering the subscript to 0.25 em and occupying the width of the wider script. Put a space, letter, or invisible word joiner (U+2060) between them to set them sequentially instead. Stacked pairs never split across a line break; an overlong word breaks before the pair.</td>
     </tr>
     <tr>
       <td>Strikethrough</td>
       <td><code>~~text~~</code></td>
-      <td>A line through the text, which keeps its place: an old price beside the new one (<code>~~€ 165~~ € 129</code>). Two tildes on each side; a single pair is a subscript. See <a href="#strikethrough">Strikethrough</a> below.</td>
+      <td>Draws a horizontal line through the text without shifting spacing—useful for showing an old price beside a new one (<code>~~€ 165~~ € 129</code>). Requires two tildes on each side (a single pair is a subscript). See <a href="#strikethrough">Strikethrough</a> below.</td>
     </tr>
     <tr>
       <td>Underline</td>
       <td><code>:underline[text]</code></td>
-      <td>A line under the text, which keeps its place: an instruction on a form (<code>Please :underline[sign all pages].</code>). <code>++text++</code> does the same when <code>bodyText.plusUnderline</code> is on. See <a href="#underline">Underline</a> below.</td>
+      <td>Draws a rule beneath the text without shifting spacing—useful for emphasizing form instructions (<code>Please :underline[sign all pages].</code>). When <code>bodyText.plusUnderline</code> is enabled, <code>++text++</code> underlines as well. See <a href="#underline">Underline</a> below.</td>
     </tr>
     <tr>
       <td>Small caps</td>
       <td><code>:smallcaps[text]</code></td>
-      <td>Lowercase letters set as capitals at 70% of the text size — a character's name in a play, an acronym in running text. Takes other marks inside and around it; see <a href="#small-capitals">Small capitals</a>.</td>
+      <td>Sets lowercase letters as capitals at 70% of the text size—ideal for speaker names in plays or acronyms in running prose. Accepts nested and enclosing inline marks; see <a href="#small-capitals">Small capitals</a>.</td>
     </tr>
     <tr>
       <td>Orientation in vertical text</td>
       <td><code>:tcy[12]</code>, <code>:upright[GDP]</code>, <code>:sideways[12]</code></td>
-      <td>In vertical text: one upright cell (tate-chu-yoko), each character upright in a cell of its own, or the whole run turned. No effect in horizontal text; see <a href="#orientation-in-vertical-text">Orientation in vertical text</a>.</td>
+      <td>Controls glyph orientation in vertical typesetting: tate-chu-yoko (one upright horizontal cell), stacked upright letters, or a sideways rotated run. Ignored in horizontal text; see <a href="#orientation-in-vertical-text">Orientation in vertical text</a>.</td>
     </tr>
     <tr>
       <td>Chinese marks</td>
       <td><code>:dots[不可]</code>, <code>:name[賈寶玉]</code>, <code>:book[石頭記]</code></td>
-      <td>Emphasis dots (着重号), the proper-name line (专名号) and the book-title mark (书名号: 《》 or a wavy line, per <code>cjk.bookTitleMark</code>). The text stays as written; see <a href="#chinese-marks-ruby-and-warichu">Chinese marks, ruby and warichu</a>.</td>
+      <td>Emphasis dots (着重号), proper-name lines (专名号), and book-title marks (书名号: 《》 or a wavy line, per <code>cjk.bookTitleMark</code>). Underlying text stays intact for search and copy; see <a href="#chinese-marks-ruby-and-warichu">Chinese marks, ruby and warichu</a>.</td>
     </tr>
     <tr>
       <td>Ruby</td>
       <td><code>:ruby[紅樓]&#123;rt="hóng lóu"&#125;</code> or <code>&#123;紅樓|hóng|lóu&#125;</code></td>
-      <td>Pinyin or zhuyin readings over (or beside) the base characters. The compact form needs a Han, kana or bopomofo base, so <code>&#123;x|x&gt;0&#125;</code> stays text.</td>
+      <td>Places pinyin, furigana, or zhuyin readings above or beside base characters. The compact brace syntax activates only when the base contains Han, kana, or bopomofo characters, so expressions like <code>&#123;x|x&gt;0&#125;</code> remain literal text.</td>
     </tr>
     <tr>
       <td>Warichu</td>
       <td><code>:warichu[note]&#123;open="〔" close="〕"&#125;</code></td>
-      <td>A note set in two half-size rows inside the line (双行夹注), broken across lines and pages.</td>
+      <td>Sets inline commentary in two half-size rows within the line (双行夹注), flowing smoothly across line and page breaks.</td>
     </tr>
     <tr>
       <td>Japanese marks</td>
       <td><code>:sideline[見事]</code>, <code>:kunten[學]&#123;okuri="ビテ"&#125;</code></td>
-      <td>A side line (傍線) and the kanbun marks (訓点: return marks, okurigana) beside the characters. The text stays as written; see <a href="#chinese-marks-ruby-and-warichu">Chinese marks, ruby and warichu</a>.</td>
+      <td>Draws side lines (傍線) and classical kanbun marks (訓点: return marks and okurigana) beside characters while preserving the base text; see <a href="#chinese-marks-ruby-and-warichu">Chinese marks, ruby and warichu</a>.</td>
     </tr>
     <tr>
       <td>Text direction</td>
       <td><code>:ltr[…]</code>, <code>:rtl[…]</code></td>
-      <td>Isolates a run in its own direction: an English name in an Arabic sentence, an Arabic one in an English sentence. See <a href="#text-direction-in-the-markup">Text direction in the markup</a>.</td>
+      <td>Wraps a phrase in a directional isolate—for example, an English title inside an Arabic paragraph or an Arabic phrase inside English prose. See <a href="#text-direction-in-the-markup">Text direction in the markup</a>.</td>
     </tr>
     <tr>
       <td>Inline code</td>
       <td><code>`code`</code></td>
-      <td>Backticks are stripped; the span is rendered as plain text, exactly as written: a <code>{':ref{…}'}</code>, a chip, maths, a link or an emphasis marker inside it prints literally, which is how a text shows the syntax. It is set in the text's face, or, with <code>codeStyle.inline</code>, in the code face as one unit (see <a href="/en/docs/configuration-styles#code-listings">Configuration › Code listings</a>). A listing goes in a <a href="/en/docs/document-format#code-blocks">code block</a>.</td>
+      <td>Strips the backticks and prints the inner characters literally, preventing <code>{':ref{…}'}</code>, chips, math, links, or emphasis markers inside from being parsed—handy whenever you document markup syntax. Renders in the body face by default, or in your monospace code face as an unbreakable unit when <code>codeStyle.inline</code> is configured (see <a href="/en/docs/configuration-styles#code-listings">Configuration › Code listings</a>). For multi-line snippets, use a <a href="/en/docs/document-format#code-blocks">code block</a>.</td>
     </tr>
     <tr>
       <td>Escape</td>
       <td><code>{'\\*'}</code>, <code>{'\\_'}</code>, <code>{'\\^'}</code>, <code>{'\\~'}</code>, <code>{'\\`'}</code>, <code>{'\\$'}</code>, <code>{'\\@'}</code>, <code>{'\\['}</code>, <code>{'\\]'}</code>, <code>{'\\!'}</code>, <code>{'\\:'}</code>, <code>{'\\\\'}</code></td>
-      <td>A backslash sets the marker character itself — the asterisk of a table footnote (<code>{'\\* pOH = −log [OH^−^]'}</code>), a literal caret, a dollar sign that opens no formula, an at sign that cites nothing — instead of opening a span. Works in the body, in chips and in captions, cells and notes. (Up to postext 1.4 captions, cells, notes and chips printed the backslash of <code>{'\\$'}</code>.) A bracket, the exclamation mark before one, the colon of an inline directive and the backslash take one too: see <a href="/en/docs/document-format#authoring-conventions">Authoring conventions</a>.</td>
+      <td>Prefix any markup delimiter with a backslash to print the literal character—such as a footnote asterisk (<code>{'\\* pOH = −log [OH^−^]'}</code>), a literal caret, a currency dollar sign that should not start math, or a literal <code>@</code> that should not trigger a citation. Works in body text, chips, captions, table cells, and notes. (Up to postext 1.4, captions, cells, notes, and chips printed the backslash in <code>{'\\$'}</code>.) Brackets, exclamation marks before brackets, directive colons, and backslashes can be escaped the same way; see <a href="/en/docs/document-format#authoring-conventions">Authoring conventions</a>.</td>
     </tr>
     <tr>
       <td>No-break space</td>
       <td>the character itself: U+00A0, U+202F, U+2007</td>
-      <td>Glues the words on either side, so a line never breaks between them: a number and its unit (37 °C), a page reference (p. 12), a group of thousands (225 000). The no-break space (U+00A0), the narrow no-break space (U+202F) and the figure space (U+2007) all glue — in the body, captions, cells, boxes and running heads — and each keeps its own width: justification stretches the word spaces only. Many faces have no glyph for the narrow no-break space or the figure space; they are then set as browsers set them, in the canvas, the HTML and the PDF alike: half a word space and the width of a digit. Practically every face has U+00A0, so it is the safe choice. A group glued this way that is wider than the whole line breaks at its last no-break space rather than inside a word. The word joiner (U+2060) glues without taking room. A no-break space is text where a paragraph, a heading or a list item begins or ends too: only the space and the tab are dropped there (up to postext 1.107 the no-break space was dropped as well). Type the character itself: an HTML entity such as <code>{'&nbsp;'}</code> prints as it is written. See <a href="/en/docs/justification#where-a-line-never-breaks">Where a line never breaks</a>.</td>
+      <td>Binds adjacent words so a line never breaks between them—essential for numbers and units (37 °C), page references (p. 12), and thousands separators (225 000). No-break space (U+00A0), narrow no-break space (U+202F), and figure space (U+2007) all prevent breaks across body text, captions, table cells, boxes, and running heads, and keep fixed widths while justification stretches regular word spaces only. Because many fonts omit U+202F and U+2007, Postext synthesizes them consistently across canvas, HTML, and PDF as half a word space and one digit width respectively; U+00A0 is present in nearly every font and is the safest default. If a glued run exceeds the full line width, it breaks at its last no-break space rather than mid-word. Use a word joiner (U+2060) to glue characters with zero width. Leading and trailing no-break spaces are preserved as text in paragraphs, headings, and list items—only regular spaces and tabs are trimmed there (up to postext 1.107, no-break spaces were trimmed too). Always insert the Unicode character itself; HTML entities such as <code>{'&nbsp;'}</code> print literally. See <a href="/en/docs/justification#where-a-line-never-breaks">Where a line never breaks</a>.</td>
     </tr>
     <tr>
       <td>Soft hyphen</td>
       <td>the character itself: U+00AD</td>
-      <td>A place where the word may be divided, with a hyphen added when a line ends there: between two letters or digits only, letters outside the Basic Multilingual Plane included (𝒜, the Han characters of the CJK extensions). A word that carries one gets no other break from the dictionary, so the soft hyphen is its one division; typed before the first letter of a word it divides nothing and keeps that occurrence whole. Next to a bracket, a quotation mark or punctuation it does nothing. See <a href="/en/docs/justification#where-a-line-never-breaks">Where a line never breaks</a>.</td>
+      <td>Marks an optional hyphenation point that prints a hyphen only when a line breaks there. Recognized strictly between two letters or digits, including supplementary Unicode characters (such as 𝒜 or CJK Extension Han characters). Adding a soft hyphen disables automatic dictionary hyphenation for that word, making your soft hyphens its only allowed breaks; placing one before the first letter prevents that occurrence from hyphenating at all. Next to brackets, quotes, or punctuation it has no effect. See <a href="/en/docs/justification#where-a-line-never-breaks">Where a line never breaks</a>.</td>
     </tr>
     <tr>
       <td>Link</td>
       <td><code>[text](https://…)</code></td>
-      <td>The visible text is kept in the flow, set exactly as without the link. The URL makes the words a live link in the HTML and PDF output; see <a href="#links">Links</a>.</td>
+      <td>Renders the link text identically to unlinked prose while making it interactive in HTML and PDF outputs. See <a href="#links">Links</a>.</td>
     </tr>
     <tr>
       <td>Image</td>
       <td><code>![alt](src)</code></td>
-      <td>Inline image markdown is <strong>removed</strong> from the text. Images must be declared on <code>PostextContent.resources</code> so the layout engine can place them according to <code>resourcePlacement</code> rules.</td>
+      <td>Inline Markdown image syntax is <strong>stripped</strong> from text. Declare images on <code>PostextContent.resources</code> instead so the layout engine can place them according to <code>resourcePlacement</code> rules.</td>
     </tr>
     <tr>
       <td>Chip</td>
       <td><code>:chip[text]</code></td>
-      <td>A boxed run of text that wraps as one unit — a word bank, a key, a tag. Styled by <code>chipStyles</code>; see <a href="#inline-chips">Inline chips</a>.</td>
+      <td>Draws a boxed, indivisible run of text inline—great for word banks, keyboard shortcuts, and tags. Styled via <code>chipStyles</code>; see <a href="#inline-chips">Inline chips</a>.</td>
     </tr>
     <tr>
       <td>Highlight</td>
       <td><code>:mark[text]</code></td>
-      <td>A coloured band behind words that stay ordinary text: they break, hyphenate and justify as usual. Styled by <code>markStyles</code>; see <a href="#highlight-marks">Highlight marks</a>.</td>
+      <td>Paints a tinted band behind normal flowing text that breaks, hyphenates, and justifies naturally. Styled via <code>markStyles</code>; see <a href="#highlight-marks">Highlight marks</a>.</td>
     </tr>
     <tr>
       <td>Character style</td>
       <td><code>:span[some words]&#123;style="id"&#125;</code></td>
-      <td>The words in a named style of <code>characterStyles</code>: a face, a size, a colour, tracking, capitals, and the highlight style it names. Unlike a chip it breaks and hyphenates like the text around it. See <a href="#character-styles">Character styles</a>.</td>
+      <td>Applies a named entry from <code>characterStyles</code>—customizing font family, size, color, tracking, capitalization, or an associated highlight style. Unlike a chip, it flows, wraps, and hyphenates with surrounding prose. See <a href="#character-styles">Character styles</a>.</td>
     </tr>
     <tr>
       <td>Tab</td>
       <td><code>:tab</code>, <code>:tab&#123;at=120mm align=end leader="."&#125;</code></td>
-      <td>Sends the words after it to the next tab stop: one of the stops of the paragraph's style, or the one its attributes set. A tab character typed in the text is a tab only where the style sets stops. See <a href="#tabs-and-tab-stops">Tabs and tab stops</a>.</td>
+      <td>Advances subsequent text to the next tab stop—either defined in the paragraph style or inline via attributes. Literal tab characters act as tabs only when the style defines tab stops. See <a href="#tabs-and-tab-stops">Tabs and tab stops</a>.</td>
     </tr>
     <tr>
       <td>Inline math</td>
       <td><code>$…$</code></td>
-      <td>A LaTeX formula that flows with the surrounding text, e.g. <code>$e^{'{i\\pi}'}+1=0$</code>. Typeset by MathJax and rendered as vector paths on every backend. Use <code>\\$</code> for a literal dollar sign. Scaling, the display (<code>$$ … $$</code>) form, and error handling are covered under <a href="#mathematical-formulas">Mathematical formulas</a>.</td>
+      <td>Embeds a LaTeX expression inline (for example, <code>$e^{'{i\\pi}'}+1=0$</code>), typeset with MathJax as crisp vector paths on every backend. Use <code>\\$</code> for a literal dollar sign. Scaling, display blocks (<code>$$ … $$</code>), and error handling are detailed under <a href="#mathematical-formulas">Mathematical formulas</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Marks that point elsewhere are described with what they point to: footnote markers `[^id]` in [Footnotes](/en/docs/document-format-notes-references#footnotes); `:ref{…}`, `:anchor{#id}`, `[text]{#id}` and pandoc-crossref's `@sec:…` in [Cross-references and anchors](/en/docs/document-format-notes-references#cross-references-and-anchors); citations `[@key]` and `@key` in [Citing](/en/docs/document-format-notes-references#citing); index marks `:index[…]` in [Index marks](/en/docs/document-format-notes-references#index-marks). The colour swatch `:swatch{color="…"}` is described with table fills in [Resources](/en/docs/document-format-resources#resources), and a line break inside a paragraph in [Line breaks](/en/docs/document-format-directives#line-breaks).
+Marks that link or point elsewhere are covered alongside their targets: footnote markers `[^id]` in [Footnotes](/en/docs/document-format-notes-references#footnotes); `:ref{…}`, `:anchor{#id}`, `[text]{#id}`, and pandoc-crossref's `@sec:…` in [Cross-references and anchors](/en/docs/document-format-notes-references#cross-references-and-anchors); citations `[@key]` and `@key` in [Citing](/en/docs/document-format-notes-references#citing); and index marks `:index[…]` in [Index marks](/en/docs/document-format-notes-references#index-marks). Color swatches (`:swatch{color="…"}`) appear alongside table fills in [Resources](/en/docs/document-format-resources#resources), and forced line breaks inside paragraphs are covered in [Line breaks](/en/docs/document-format-directives#line-breaks).
 
 ### Links
 
-A Markdown link, `[text](url)`, keeps its text in the flow exactly as the text would be set without it: the link never changes line breaks, spacing or colour. It keeps its URL for the outputs that can follow it:
+Adding a Markdown link `[text](url)` never perturbs your typography: the visible words keep the exact same line breaks, spacing, and color they would have without the link, while carrying the destination URL to interactive outputs:
 
-- **HTML** (`renderToHtml`): the linked words are wrapped in `<a href="…" rel="noopener noreferrer">`, which takes the text colour and has no underline. There is one anchor per run of linked words on a line.
-- **PDF** (`postext-pdf`): each run of linked words on a line becomes a clickable URI link annotation. In a tagged PDF it is a `Link` element whose text is the linked words.
-- **Canvas**: painted as plain text, since a canvas has no click surface.
+- **HTML** (`renderToHtml`): wraps each linked run on a line in `<a href="…" rel="noopener noreferrer">`, inheriting the surrounding text color with no underline.
+- **PDF** (`postext-pdf`): emits a clickable URI link annotation for each linked run on a line. In tagged PDFs, it becomes a semantic `Link` structure element containing the linked text.
+- **Canvas**: renders as plain text, since a static bitmap has no clickable surface.
 
 ```markdown
 Read the [configuration guide](https://postext.dev/en/docs/configuration "Configuration")
 or write to [the team](mailto:team@example.com).
 ```
 
-- The destination may carry a title, which is ignored (`[text](https://example.com "Title")`). It may also be wrapped in angle brackets, where spaces become `%20` (`[text](<https://example.com/a b>)`).
-- Only safe targets are kept: `http:`, `https:`, `mailto:`, `tel:`, `ftp:` and relative URLs (`../guide`, `#top`). Any other scheme (`javascript:`, `data:`, `file:`…) sets the text without a link. The PDF links absolute URLs only.
-- The destination may contain parentheses as long as they balance, as in CommonMark: `[photo](https://commons.wikimedia.org/wiki/File:Bike_(Unsplash).jpg)` links the whole URL. A backslash escapes a character (`\(`, `\_`). When the parentheses do not balance, the destination ends at its first `)` and the text is set without a link; encode a lone parenthesis as `%28` or `%29`. A space also ends the destination unless it is wrapped in angle brackets.
-- A word glued to the link text shares the link. In `see [the site](https://example.com).` the full stop is part of the clickable area.
-- The link text may carry emphasis (`[**bold** words](…)`) and may sit inside it (`**[words](…)**`).
-- Links work in paragraphs, list items, blockquotes, callouts, captions, notes and table cells, and in headings while `headings.inlineMarks` is on (the default). The running heads, the outline and the contents rows made from a heading keep the text only, and so does the text of a `:chip[…]`.
-- Reference-style links (`[text][id]`) and autolinks (`<https://…>`) are not recognised (see [What is NOT supported](/en/docs/document-format#what-is-not-supported)).
+- **Titles and angle brackets.** Optional link titles (`[text](https://example.com "Title")`) are parsed and ignored. Wrapping a destination in angle brackets allows spaces, which are encoded as `%20` (`[text](<https://example.com/a b>)`).
+- **Allowed URL schemes.** Only safe targets become active links: `http:`, `https:`, `mailto:`, `tel:`, `ftp:`, and relative URLs (`../guide`, `#top`). Unsafe schemes (`javascript:`, `data:`, `file:`, and others) render the visible words as plain text with no link. PDF annotations link absolute URLs only.
+- **Parentheses and escaping.** Balanced parentheses inside URLs work just as in CommonMark: `[photo](https://commons.wikimedia.org/wiki/File:Bike_(Unsplash).jpg)` captures the entire URL. Backslashes escape individual characters (`\(`, `\_`). If parentheses are unbalanced, the URL terminates at the first `)` and no link is created—percent-encode lone parentheses as `%28` or `%29`. Spaces also terminate a URL unless it is wrapped in angle brackets.
+- **Adjacent punctuation.** Punctuation attached directly to the link shares its clickable box: in `see [the site](https://example.com).`, the trailing period is part of the link target.
+- **Emphasis.** Links can contain bold or italic spans (`[**bold** words](…)`) and can sit inside emphasis (`**[words](…)**`).
+- **Where links work.** Paragraphs, list items, blockquotes, callouts, captions, notes, table cells, and headings (when `headings.inlineMarks` is enabled, the default). Running heads, PDF outlines, table-of-contents entries derived from headings, and `:chip[…]` labels keep the plain text without the link.
+- **Unsupported Markdown forms.** Reference-style links (`[text][id]`) and autolinks (`<https://…>`) are not supported (see [What is NOT supported](/en/docs/document-format#what-is-not-supported)).
 
-In the VDT the target is on each linked segment, as `VDTLineSegment.href`. The parser keeps a span's links as ranges of its text, in `InlineSpan.links`, and never splits a span for a link, which is why a link cannot change the layout.
+In the VDT, each linked segment carries its target on `VDTLineSegment.href`. Internally, the parser stores links as character ranges in `InlineSpan.links` without splitting spans—which guarantees that adding or removing a link can never alter line breaking.
 
 ### Inline chips
 
-`:chip[text]` sets `text` in a box — a rounded, tinted "chip" — that flows with the line: the words of a word bank or a classify exercise, keyboard keys, tags. `:chip[text]{style="key"}` picks a named style from `chipStyles` (see the configuration reference); without `style`, or with an id no style declares, the chip takes the first style (a built-in `chip` style when the configuration has none; the sandbox warns about an unknown id).
+`:chip[text]` wraps a short phrase in a rounded, tinted badge that travels inside the line—ideal for textbook word banks, classification exercises, keyboard shortcuts, or metadata tags. Append `{style="key"}` to select a named style from `chipStyles` (see the configuration reference). If you omit `style` or pass an unknown ID, Postext falls back to the first configured chip style (or a built-in default `chip` style when none are configured; the Sandbox flags unknown IDs as warnings).
 
 ```markdown
 Classify: :chip[battery] :chip[cable] :chip[switch] :chip[bulb]
@@ -193,19 +193,19 @@ Classify: :chip[battery] :chip[cable] :chip[switch] :chip[bulb]
 Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"} to copy.
 ```
 
-- **One unit.** A chip is never broken or hyphenated inside; the line breaks between chips, at the word spaces around them. A chip wider than the whole line overflows it rather than splitting.
-- **Width.** Its advance is the text plus the horizontal padding and the outline on both sides. Justification stretches the word spaces only, never the inside of a chip. The style's `gap` is the least room kept between the box and a neighbouring word or chip across a space — a narrower space is topped up (not at a line edge, and not against glued punctuation such as `:chip[a],`).
-- **Height.** The box is a band around the baseline, 0.8 em above and 0.25 em below at the chip's size, grown by the vertical padding and the outline. The vertical padding paints outside the line box and never changes the line height, so the baseline grid holds; a box taller than the line pitch can run into a chip on the line above or below, and the sandbox flags two chips on different lines that overlap ("Chips touch the next line") so the padding, outline or size can be reduced.
-- **Text.** The chip text takes its own inline marks (`:chip[**bold** word]`, `:chip[x^2^]`) and the emphasis around it (`**:chip[a]**`); the style may set its family, size, colour, bold and italic. Write `\]` for a literal bracket inside. References, swatches and math inside a chip stay literal, and `\$` prints a dollar sign (up to postext 1.4 it printed the backslash too). A style with `dotted` paints the letters as rows of dots for a child to trace, and one with no fill, outline or padding makes the chip a dotted word in the line: `:chip[cat]{style="dots"}` (see [Chip styles](/en/docs/configuration-styles#chip-styles)).
-- **Empty.** A chip of spaces alone (`:chip[ ]`, no-break spaces included) is an empty box — an answer blank, an end mark: as wide as its style's horizontal padding and outline, as tall as a chip with words. Size the blank with a style's `paddingX` (`:chip[ ]{style="blank"}`). With nothing at all between the brackets, `:chip[]` stays literal text.
-- **Where.** Paragraphs, list items, blockquotes, callouts, table cells, captions and notes. Headings set the chip too (`## :chip[///]{style="mark"} Title`, since postext 1.52): the contents, the running heads, the PDF bookmarks and the EPUB navigation read the title without it. An opener or heading design that prints `{titleText}` sets the chip too: the default opener does, and so does a design text element that reads inline marks (`inlineMarks: true`), in the document's chip styles at the element's size. An element without inline marks prints the plain title.
-- **Output.** Canvas, HTML and PDF paint the box and set the words as real text: selectable in the HTML, extractable and in reading order in the PDF (in a tagged PDF the box is a layout artifact and the words belong to the paragraph).
+- **Indivisible unit.** A chip never wraps or hyphenates internally; lines break only at spaces outside the chip. A chip wider than the column overflows rather than splitting.
+- **Width and spacing.** A chip's horizontal advance equals its text width plus left and right padding and border width. Justification stretches only regular word spaces outside the chip. The style's `gap` sets the minimum breathing room between a chip and an adjacent word or neighboring chip across a space, expanding narrow spaces when needed (ignored at line edges and before attached punctuation like `:chip[a],`).
+- **Baseline-safe height.** The box spans 0.8 em above and 0.25 em below the baseline at the chip's font size, plus vertical padding and border. Because vertical padding paints outside the line box, chips never disturb your baseline grid. If a chip is taller than the line pitch and collides with a chip on an adjacent line, the Sandbox warns (`"Chips touch the next line"`) so you can trim padding, stroke width, or font size.
+- **Rich text and dotted tracing.** Chips accept inner inline marks (`:chip[**bold** word]`, `:chip[x^2^]`) and outer emphasis (`**:chip[a]**`), and styles can specify font family, size, color, bold, and italic. Escape a literal closing bracket with `\]`. Cross-references, color swatches, and math stay literal inside chips, while `\$` prints a dollar sign (up to postext 1.4, it printed the backslash as well). A chip style with `dotted` enabled draws letterforms as traceable dots for early-learner worksheets; disabling fill, outline, and padding turns it into a bare dotted word inline: `:chip[cat]{style="dots"}` (see [Chip styles](/en/docs/configuration-styles#chip-styles)).
+- **Blank boxes.** A chip containing only spaces (`:chip[ ]`, including no-break spaces) paints an empty box—perfect for fill-in-the-blank answers or end marks—whose width comes from horizontal padding and outline and whose height matches a text chip. Control the width with `paddingX` (`:chip[ ]{style="blank"}`). A completely empty `:chip[]` is left as literal text.
+- **Where chips work.** Paragraphs, list items, blockquotes, callouts, table cells, captions, notes, and headings (`## :chip[///]{style="mark"} Title`, since postext 1.52). Table-of-contents rows, running heads, PDF bookmarks, and EPUB navigation strip the chip and keep the plain title. Chapter openers and custom heading designs that render `{titleText}` paint chips too whenever inline marks are active (`inlineMarks: true`, as on the default opener), using the document's chip styles at the element's size.
+- **Accessible text in every output.** Canvas, HTML, and PDF draw the box while keeping the words as genuine text—selectable in HTML and extractable in reading order in PDF (tagged PDFs mark the box itself as a layout artifact so screen readers read the words seamlessly as part of the paragraph).
 
-A chip with `field` becomes a fillable form field in the PDF (see [PDF output › Form fields](/en/docs/configuration-pdf-output#form-fields)).
+Add a `field` attribute to turn a chip into an interactive fillable form field in PDF output (see [PDF output › Form fields](/en/docs/configuration-pdf-output#form-fields)).
 
 ### Character styles
 
-`:span[some words]{style="id"}` sets the words between the brackets in the character style `id` of `characterStyles` (see [Configuration › Character styles](/en/docs/configuration-styles#character-styles)): a face, a size, a weight, a colour, tracking, capitals, and, when the style names one, a highlight style's band or line. The `:span` directive is the way to give a run a named look.
+When you want a recurring typographic role inside running prose—such as drug names, UI labels, or technical terms—without boxing the words like a chip, use `:span[some words]{style="id"}`. It applies the matching entry from `characterStyles` (see [Configuration › Character styles](/en/docs/configuration-styles#character-styles)), letting you control font family, size, weight, color, tracking, capitalization, and an optional highlight band or rule.
 
 ```markdown
 The :span[first line of treatment]{style="marker"} is :span[metformin]{style="drug"}.
@@ -213,16 +213,16 @@ The :span[first line of treatment]{style="marker"} is :span[metformin]{style="dr
 A :span[run with **bold** and a :span[nested style]{style="accent"}]{style="marker"} inside.
 ```
 
-- **Text, not a box.** The words stay in the line: they break across lines, hyphenate and justify as the text around them does. A band or line broken over two lines is drawn on each; on one line it runs on under the spaces between the run's words, never under the spaces around it.
-- **The directive.** `style` names the style; quoted (`style="drug"`) or not (`style=drug`). A `:span` with no `style` sets its words plain, as an unknown id does. Inside the brackets, `\]` is a literal bracket. The form `[words]|id|` is not Postext syntax and prints as written.
-- **Nesting.** The words admit the other inline marks and other runs; the innermost style wins. An unknown id sets the words as the text around them and is reported (`unknownCharacterStyle`).
-- **Where.** Paragraphs, list items, quotations, callouts, footnotes, captions, notes and table cells, and headings while `headings.inlineMarks` is on (off, the words are set plain).
-- **Plain text.** The directive prints nothing: search, the contents, running heads and index anchors read the words alone, as written. Capitals a style sets copy from the PDF as the words were typed.
-- **One mechanism for each thing.** A plain underline is `:underline[…]`, a plain strike-through `~~…~~` and a plain highlight `:mark[…]`. A band or a line that goes with a character style is a highlight style the character style names (`mark`), so the band and the line follow the same rules as `:mark[…]`.
+- **Flows naturally with the line.** Unlike a chip, styled words break across lines, hyphenate, and justify just like ordinary text. If the style includes a background band or rule, it continues seamlessly across spaces inside the run without bleeding into outer spaces, and splits cleanly across wrapped lines.
+- **Syntax and escaping.** Specify the style with `style="drug"` or unquoted `style=drug`. Omitting `style` or naming an unknown ID sets the text plain (and raises an `unknownCharacterStyle` warning for unknown IDs). Use `\]` for a literal closing bracket. Note that `[words]|id|` is not valid Postext syntax and prints verbatim.
+- **Nesting.** Spans accept standard inline markup and nested `:span` directives, with the innermost style taking precedence.
+- **Where character styles work.** Paragraphs, list items, blockquotes, callouts, footnotes, captions, notes, table cells, and headings while `headings.inlineMarks` is on (when off, the text prints plain).
+- **Clean plain text.** Search, tables of contents, running heads, and index anchors see only the underlying words. Even when a character style transforms text to uppercase, copying from the PDF preserves the original casing as typed.
+- **One tool per job.** Use `:underline[…]` for standalone underlines, `~~…~~` for strikethroughs, and `:mark[…]` for standalone highlights. When a character style adds a band or rule via its `mark` property, it reuses the exact same highlight-style engine as `:mark[…]`.
 
 ### Highlight marks
 
-`:mark[text]` lays a coloured band behind `text`, the way a textbook highlights its key words. Unlike a chip, the marked words stay ordinary text: they break at line ends, hyphenate and justify like the words around them, and the band follows each piece of the phrase on its line. `:mark[text]{style="key"}` picks a named style from `markStyles` (see the configuration reference); without `style`, or with an id no style declares, the mark takes the first style (a built-in pale yellow `mark` when the configuration has none; the sandbox warns about an unknown id).
+`:mark[text]` paints a tinted highlighter band behind words—just like key phrases in a study guide or textbook—without turning them into a rigid box. Marked words break across lines, hyphenate, and justify normally while the band tracks each wrapped fragment. Pass `{style="key"}` to choose a style from `markStyles`; omitting `style` or passing an unknown ID falls back to the first style (or a built-in pale yellow `mark` style when none are configured; the Sandbox flags unknown IDs).
 
 ```markdown
 The sun warms the sea and :mark[water rises into the air as vapour, where it cools and forms clouds].
@@ -230,14 +230,14 @@ The sun warms the sea and :mark[water rises into the air as vapour, where it coo
 - :mark[Evaporation]{style="key"}: water turns into vapour.
 ```
 
-- **Line breaks.** A mark may hold several words and run over a line end; each line gets its own band. The horizontal padding and the rounded corners are drawn at the true start and end of the phrase only: where the phrase breaks, the band stops square at the last letter of the line and starts square at the first letter of the next. A style with `decorationBreak: 'clone'` gives each line a whole band instead, with the padding and the corners at both of its ends: a heading set on a colour band cut per line.
-- **No room taken.** The band is painted under the text, 0.8 em above and 0.25 em below the baseline, grown by the vertical padding, and its horizontal padding reaches into the word spaces beside the phrase. The lines break exactly as they would without the mark, so marking a laid-out book moves none of its pages.
-- **Text.** The marked text takes its own inline marks (`:mark[the **key** word]`), links, chips and references. Brackets nest inside it (`:mark[see [the map]]`), `\]` writes a literal bracket, and the text may run over a soft line break of the source. A punctuation mark glued to the phrase outside the brackets (`:mark[land].`) stays out of the band; a style's text colour reaches the whole word that holds it. A mark inside another is set as its text.
-- **Where.** Paragraphs, headings set in the text, list items, blockquotes, callouts, footnotes, table cells, captions and notes, in left-to-right and right-to-left text and in Chinese and Japanese. The canvas, the PDF and the HTML paint the band; in a tagged PDF it is a layout artifact and the words belong to their paragraph. A heading drawn by a design (an opener) prints the words without the band. On a vertical page the band runs down the column with the characters, in the HTML viewer too.
+- **Clean line-break geometry.** Multi-word highlights wrap freely across lines, painting a separate band on each line. By default, horizontal padding and rounded corners appear only at the true opening and closing ends of the phrase; intermediate break edges stay crisp and square. Set `decorationBreak: 'clone'` on the mark style to give every wrapped line its own padded, rounded band—great for multi-line headings set on colored ribbons.
+- **Zero layout shift.** The band sits behind the glyphs (0.8 em above to 0.25 em below the baseline, expanded by vertical padding), and its horizontal padding tucks into adjacent word spaces. Line breaks never move, so adding highlights to a finished book never causes repagination.
+- **Nested markup and punctuation.** Marked text accepts inner inline marks (`:mark[the **key** word]`), links, chips, and cross-references, supports nested brackets (`:mark[see [the map]]`), escapes literal brackets with `\]`, and can span soft line breaks in the source. Trailing punctuation outside the brackets (`:mark[land].`) stays outside the band, though a style's text color applies to the entire word carrying it. Nested `:mark` directives flatten to plain text.
+- **Where highlights work.** Paragraphs, inline headings, list items, blockquotes, callouts, footnotes, table cells, captions, and notes—across LTR, RTL, Chinese, and Japanese layouts. Canvas, PDF, and HTML all render the band (tagged PDFs mark it as a layout artifact so the words remain cleanly in the paragraph). Custom heading designs such as chapter openers omit the band. In vertical writing mode, the band runs vertically down the column with the characters, including in the HTML viewer.
 
 ### Strikethrough
 
-`~~text~~` draws a line through `text`, as a price list strikes the old price beside the new one or an edition shows a word the author deleted. It is the syntax of GitHub Flavored Markdown.
+`~~text~~` draws a crisp horizontal rule through deleted or superseded text—for example, striking an old price beside a sale price or showing editorial deletions—using standard GitHub Flavored Markdown syntax.
 
 ```markdown
 Widget A: ~~€ 165~~ € 129.
@@ -245,14 +245,14 @@ Widget A: ~~€ 165~~ € 129.
 The meeting moves ~~to Tuesday~~ to Thursday.
 ```
 
-- **Syntax.** Exactly two tildes on each side, and the text starts and ends with a character that is neither a space nor a tilde; other tildes are read as before. A single pair is still a subscript (`H~2~O`), also inside a struck run (`~~H~2~O~~`). Write `\~\~` for two literal tildes. The text takes its own inline marks, links, chips and references, and may run over a soft line break of the source, not over a blank line.
-- **No room taken.** The line is painted over the text, and the lines break exactly as they would without it. A run broken over a line end gets a line on each line, two runs side by side keep two lines, and a punctuation mark glued to the run (`~~165~~.`) stays out of it.
-- **The line.** It sits where the face puts its strikeout and is as thick as the face says (the `yStrikeoutPosition` and `yStrikeoutSize` of its OS/2 table, read from the font files the engine is given: `prepareFonts`, the layout worker, the command line), in the colour of the struck text; each face of a run on its own, so a bold word or another family in the run gets a line of its own that meets the next. A face whose file the engine has not read, or that sets no strikeout, takes 0.28 em above the baseline, about the middle of the lowercase letters, and 0.05 em. In Chinese and Japanese text, and on a vertical page, the line runs along the middle of the characters. A superscript or a subscript inside the run does not move it.
-- **Where.** Paragraphs, headings (while `headings.inlineMarks` is on), list items, blockquotes, callouts, footnotes, table cells, captions and notes, and the words of a chip (`:chip[~~old~~ new]`; `~~:chip[old]~~` strikes the chip's words). The canvas, the PDF and the HTML draw the line from the layout; in a tagged PDF it is a layout artifact, and the words stay text that is extracted and read as written. The HTML and the reflowable EPUB also wrap the words in `<s>`, and the Word export sets them struck through. A completed task item has a line of its own (`taskCompletedStrikethrough`).
+- **Syntax.** Wrap the phrase in exactly two tildes on each side, with neither a space nor a tilde touching the inner edges. Single tildes continue to produce subscripts (`H~2~O`), even inside struck text (`~~H~2~O~~`). Escape literal double tildes as `\~\~`. Struck spans accept inner inline marks, links, chips, and cross-references, and may cross a soft line break in the source (but not a blank line).
+- **Zero layout shift.** The line paints over the glyphs without altering line breaks. Wrapped runs receive a strike rule on each line, adjacent struck runs keep separate rules, and trailing punctuation outside the tildes (`~~165~~.`) stays unstruck.
+- **Font-authentic positioning.** Rather than guessing, Postext reads each font's own `yStrikeoutPosition` and `yStrikeoutSize` metrics from its OS/2 table (whenever font files are supplied via `prepareFonts`, the layout worker, or the CLI) and paints the rule in the text's color—adjusting seamlessly per font face if a bold word or secondary typeface sits inside the run. When font tables are unavailable or omit strikeout metrics, it defaults to 0.28 em above the baseline (roughly mid-x-height) and 0.05 em thick. In Chinese and Japanese text—and on vertical pages—the line centers along the character axis. Inner superscripts and subscripts do not deflect the line.
+- **Where strikethrough works.** Paragraphs, headings (when `headings.inlineMarks` is enabled), list items, blockquotes, callouts, footnotes, table cells, captions, notes, and inside chips (`:chip[~~old~~ new]`, or `~~:chip[old]~~` to strike the chip's label). Canvas, PDF, and HTML draw the rule from layout coordinates; tagged PDFs mark it as a layout artifact while keeping the underlying text extractable. HTML and reflowable EPUB also wrap the words in `<s>`, and Word export applies native strikethrough. Completed task-list items use their own setting (`taskCompletedStrikethrough`).
 
 ### Underline
 
-`:underline[text]` draws a line under `text`, as a form underlines an instruction that must not be missed, or a letter a deadline its template asks for.
+`:underline[text]` places a clean rule beneath important phrases—such as mandatory instructions on a form or key deadlines in a letter.
 
 ```markdown
 Please :underline[sign all pages] and return the form.
@@ -260,16 +260,16 @@ Please :underline[sign all pages] and return the form.
 The offer is valid :underline[until 30 June].
 ```
 
-- **Syntax.** The text between the brackets is underlined. It takes its own inline marks, links, chips and references (`:underline[**now**, with [the form](https://example.org)]`), may run over a soft line break of the source but not over a blank line, and may not be empty. Write `\]` for a literal bracket inside. In inline code the directive stays text.
-- **The `++text++` shorthand.** With `bodyText.plusUnderline` on (see [Body text](/en/docs/configuration-text#body-text)), `++text++` underlines too, the spelling of the inserted text of Pandoc and markdown-it-ins. It is off by default, and plus signs are then always text. When it is on, every pair underlines: exactly two plus signs on each side, around text that starts and ends with a character that is neither a space nor a plus sign, so `use ++i rather than i++ here` underlines `i rather than i`. Write `\+\+` (or `\++`) for a literal pair. There is no exception for code written in prose either: `C++-Kurs und C++-Buch` underlines `-Kurs und C`, so write `C\+\+` wherever a second pair follows. A pair followed by a space opens nothing (`C++ and`, `1 ++ 2`). Inline code and code blocks never underline. The Sandbox editor marks `++text++` only while the setting is on.
-- **No room taken.** As with a strikethrough, the line is painted under the text and the lines break exactly as they would without it. A run broken over a line end gets a line on each line, and a punctuation mark glued to the run (`:underline[Friday].`) stays out of it.
-- **The line.** It sits where the face puts its underline and is as thick as the face says (the `underlinePosition` and `underlineThickness` of its `post` table, read from the same font files as the strikeout), in the colour of the underlined text, each face of a run on its own. A face whose file the engine has not read, or that sets no underline, takes 0.12 em under the baseline and 0.05 em. In Chinese and Japanese text it is drawn as a solid side line (`:sideline[…]`) in its default place: under the characters, and on their right on a vertical page. Text both struck through and underlined (`~~:underline[text]~~`) gets both lines.
-- **Links.** When `links.style` underlines links, an underlined link (`:underline[[the form](https://example.org)]`) gets one line, the link's, in every output the style lists; the underline gives way to it there and is drawn in the other outputs.
-- **Where.** The same places as a strikethrough, the words of a chip included (`:chip[:underline[new]]`). The canvas, the PDF and the HTML draw the line from the layout; in a tagged PDF it is a layout artifact, and the words stay text. The HTML and the reflowable EPUB also wrap the words in `<u>`, and the Word export sets them underlined.
+- **Syntax.** Everything inside the brackets is underlined, including nested inline marks, links, chips, and cross-references (`:underline[**now**, with [the form](https://example.org)]`). Spans may cross a soft line break in the source, cannot cross a blank line, and cannot be empty. Use `\]` for a literal closing bracket; inside inline code, the directive stays literal.
+- **The `++text++` shorthand.** Enabling `bodyText.plusUnderline` (see [Body text](/en/docs/configuration-text#body-text)) activates Pandoc / `markdown-it-ins` syntax so `++text++` also underlines. It is off by default so plus signs remain literal text. When enabled, any pair of double plus signs around non-space, non-plus text creates an underline—so `use ++i rather than i++ here` underlines `i rather than i`, and `C++-Kurs und C++-Buch` underlines `-Kurs und C`. Escape literal pairs as `\+\+` (or `\++`) wherever another `++` follows in the same paragraph. A `++` followed by a space never opens a span (`C++ and`, `1 ++ 2`), and inline code and code blocks are never affected. The Sandbox editor highlights `++text++` only while the setting is enabled.
+- **Zero layout shift.** Like strikethrough, underlines never shift line breaks. Multi-line spans receive a rule on each line, and punctuation glued outside the brackets (`:underline[Friday].`) stays un-underlined.
+- **Font-authentic positioning.** Postext reads `underlinePosition` and `underlineThickness` from each font's `post` table (using the same font files as strikethrough) and draws the rule in the text's color per face. Without font table metrics, it falls back to 0.12 em below the baseline and 0.05 em thick. In Chinese and Japanese text, `:underline[…]` automatically renders as a solid side line (`:sideline[…]`) in its standard position (below characters horizontally, to their right vertically). Combining strikethrough and underline (`~~:underline[text]~~`) draws both lines cleanly.
+- **Interaction with link underlines.** When `links.style` underlines links, `:underline[[the form](https://example.org)]` avoids double-underlining by yielding to the link style in outputs where link underlining applies, while drawing the regular underline in other outputs.
+- **Where underlines work.** Everywhere strikethrough works, including chip labels (`:chip[:underline[new]]`). Canvas, PDF, and HTML draw the exact positioned rule; tagged PDFs mark it as a layout artifact; HTML and reflowable EPUB wrap the words in `<u>`; and Word export applies native underlining.
 
 ### Small capitals
 
-`:smallcaps[text]` sets `text` in small capitals — the names of the characters in a play, an acronym in running text, the first words of a chapter. Lowercase letters are set as capitals at 70% of the text size, while capitals, digits and punctuation keep the full size, so `:smallcaps[Hamlet]` prints a full-size H followed by a small-capital AMLET.
+`:smallcaps[text]` sets text in small capitals—a classic typographic device for character names in plays, acronyms in running prose, or opening lead-ins at the start of a chapter. Lowercase letters render as uppercase glyphs scaled to 70% of the current size, while capitals, numerals, and punctuation remain full height—so `:smallcaps[Hamlet]` sets a full-height H followed by small-capital AMLET.
 
 ```markdown
 Enter :smallcaps[Hamlet] and :smallcaps[Horatio], reading.
@@ -277,16 +277,18 @@ Enter :smallcaps[Hamlet] and :smallcaps[Horatio], reading.
 The :smallcaps[unesco] report and the :smallcaps[who] guidelines.
 ```
 
-- **Synthesised.** The small capitals are drawn from the face's own capitals, the same way on the canvas, in the HTML and in the PDF, so the text measures and breaks identically everywhere. A face's real small caps (the OpenType `smcp` feature) are not used; for them, set the text in a small-caps family (a family whose name ends in "SC", for example) through a paragraph style.
-- **Marks.** The text takes its own inline marks (`:smallcaps[**Ophelia**]`) and the emphasis around it (`*:smallcaps[Act I]*`); write `\]` for a literal bracket inside. A reference or a chip inside it is set in small capitals too, and a reference stays one link in the HTML and the PDF; a formula is not.
-- **Breaking.** Words wrap and hyphenate as usual; hyphenation reads each word in its own case.
-- **Where.** Paragraphs, list items, blockquotes, callouts, table cells, captions and notes, and headings while `headings.inlineMarks` is on (the default); with it off, the markup is removed from a heading and the text prints as written.
-- **Whole paragraphs.** A paragraph style or a callout body with `smallCaps: true` sets all its text this way (see [Paragraph styles](/en/docs/configuration-styles#paragraph-styles)).
-- **Text.** The canvas, the HTML and the PDF carry the letters as painted: copying `:smallcaps[Hamlet]` gives "HAMLET".
+- **Consistent across every backend.** Postext synthesizes small capitals directly from the font's uppercase glyphs across canvas, HTML, and PDF so text metrics and line breaks match identically everywhere. OpenType true small caps (`smcp`) are not invoked automatically; if you prefer true drawn small caps, assign a dedicated small-caps family (such as a font ending in "SC") through a paragraph or character style.
+- **Nested markup.** Accepts inner inline marks (`:smallcaps[**Ophelia**]`) and enclosing emphasis (`*:smallcaps[Act I]*`); escape a closing bracket with `\]`. Cross-references and chips inside inherit small capitals (with references staying single clickable links in HTML and PDF), while math formulas are unaffected.
+- **Hyphenation.** Words wrap and hyphenate normally, with the hyphenation dictionary reading each word in its original case.
+- **Where small capitals work.** Paragraphs, list items, blockquotes, callouts, table cells, captions, notes, and headings while `headings.inlineMarks` is enabled (when off, the directive is stripped and the heading prints as typed).
+- **Whole paragraphs.** To set an entire paragraph or callout body in small capitals, enable `smallCaps: true` on its paragraph or callout style (see [Paragraph styles](/en/docs/configuration-styles#paragraph-styles)).
+- **Copied text.** Because letters are emitted in their painted uppercase form across canvas, HTML, and PDF, copying `:smallcaps[Hamlet]` yields `"HAMLET"`.
 
 ### Tabs and tab stops
 
-A tab sends the words after it to a stop on the line: the price of a dish flush with the end of the measure behind a row of dots, the actor after the part in a cast list, the marks of an exam question at the margin. Write `:tab` where the tab goes; the spaces around it are taken into it. The stops are set in the configuration: `bodyText.tabStops` for every paragraph, list item and quotation, a paragraph style's `tabStops` for the paragraphs of a `:::paragraphs` group, and a callout style's `body.tabStops` inside its boxes (see [Configuration › Tab stops](/en/docs/configuration-text#tab-stops)). A menu whose prices end at the end of the measure, behind dots:
+Tab stops align text to exact horizontal positions on the line—perfect for restaurant menus with dotted leaders leading to flush-right prices, cast lists pairing roles with actors, or exam papers setting point values at the outer margin. Insert `:tab` wherever a jump occurs; surrounding spaces are absorbed automatically.
+
+You can define reusable stops in your configuration—via `bodyText.tabStops` for all paragraphs, list items, and blockquotes, `tabStops` on a paragraph style inside `:::paragraphs`, or `body.tabStops` on a callout style (see [Configuration › Tab stops](/en/docs/configuration-text#tab-stops)). Here is a menu whose prices align flush to the end of the line behind dotted leaders:
 
 ```ts
 paragraphStyles: [
@@ -302,7 +304,7 @@ Grilled sea bream with fennel and lemon :tab 21.00
 :::
 ```
 
-`:tab{…}` sets a stop for that one tab, with no style: a form's blank to the end of the line, an amount on its decimal point.
+For one-off alignments—such as a fill-in rule to the end of a form line, or a single decimal-aligned total—pass stop attributes directly on `:tab{…}` without needing a custom style:
 
 ```markdown
 Name and surname :tab{at=end leader=rule}
@@ -320,56 +322,56 @@ Total due :tab{at=80% align=decimal} 1,234.50
   <tbody>
     <tr>
       <td><code>at</code></td>
-      <td>Where the stop stands, from the start edge of the paragraph's measure: a length (<code>120mm</code>, <code>4cm</code>, <code>2em</code>; a bare number is in points), <code>end</code> for the end of the measure, or a share of it (<code>60%</code>). Without <code>at</code>, <code>:tab&#123;…&#125;</code> goes to the style's stops as a bare <code>:tab</code> does.</td>
+      <td>Stop position measured from the start edge of the measure: a length (<code>120mm</code>, <code>4cm</code>, <code>2em</code>; bare numbers are in points), <code>end</code> for the far edge of the measure, or a percentage (<code>60%</code>). If omitted, <code>:tab&#123;…&#125;</code> advances through the style's configured stops just like bare <code>:tab</code>.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
-      <td><code>start</code> (the default): the text after the tab starts at the stop. <code>end</code>: it ends there (the text up to the next tab or the end of the paragraph). <code>center</code>: it is centred on the stop. <code>decimal</code>: its decimal separator sits on the stop; a run with none ends there.</td>
+      <td><code>start</code> (default): following text begins at the stop. <code>end</code>: following text (up to the next tab or paragraph end) ends flush at the stop. <code>center</code>: centers the run over the stop. <code>decimal</code>: aligns the run's decimal separator on the stop (runs without one end flush at the stop).</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
-      <td>Text repeated over the room before the stop: <code>"."</code>, <code>". "</code>, <code>"·"</code>, <code>"_"</code>, <code>"-"</code> or another short text, in the paragraph's face and colour. <code>rule</code> draws a line a little under the baseline, a form's blank. Default none.</td>
+      <td>Short text repeated across the gap before the stop—such as <code>"."</code>, <code>". "</code>, <code>"·"</code>, <code>"_"</code>, or <code>"-"</code>—set in the paragraph's font and color. Use <code>rule</code> to draw a continuous baseline rule for form blanks. Default: none.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
-      <td>Room kept between the leader and the text on either side. Default <code>0.5em</code> of the paragraph's size; a bare number is in points.</td>
+      <td>Clearance kept between the leader and adjacent text on either side. Default: <code>0.5em</code> of the paragraph size (bare numbers are in points).</td>
     </tr>
     <tr>
       <td><code>decimal</code></td>
-      <td>The separator a <code>decimal</code> stop aligns on. Default the document language's: <code>.</code> in English, Chinese, Japanese and Arabic, <code>,</code> in Spanish, Catalan, Portuguese, French, German and others.</td>
+      <td>Character a <code>decimal</code> stop aligns on. Defaults to the document language's separator: <code>.</code> in English, Chinese, Japanese, and Arabic; <code>,</code> in Spanish, Catalan, Portuguese, French, German, and others.</td>
     </tr>
   </tbody>
 </table>
 
-- **Where a tab goes.** To the first stop past the text before it, counting only the stops after the one the line's previous tab took, so the second tab of a line usually takes the second stop. Past the last stop, `tabInterval` sets more stops every interval from the start of the measure; without it the tab is a word space.
-- **Tab characters.** A tab typed in the text (U+0009) is a tab only in a paragraph whose style sets `tabStops` or `tabInterval`. Everywhere else it is the word space it always was, so a document written with tabs for spaces keeps its layout. Several tab characters in a row move on that many stops. A tab at the start of a source line is trimmed with the line's other leading blanks: write `:tab` to start a line at a stop.
-- **What stays text.** A `:tab` followed by a letter (`3:table`), and a `:tab` in inline code, in a formula, in a link's address or in a directive's attributes.
-- **Where.** Paragraphs, list items, quotations, boxes and `:::paragraphs` groups. Headings, captions, table cells and the text of designs (openers, running heads) have no tab stops.
-- **Text past the stop.** When the text before a tab has already passed every stop left on its line, an `end`, `center` or `decimal` stop takes the last word before the tab down to the next line with the text at the stop, and the text before it is set narrower, as a contents row wraps its title to keep the page number. A `start` stop breaks the line before the tab, and the text after it starts the next line at its stop. A tab that opens its line and still finds no stop takes no room.
-- **Leaders.** A leader fills the room before its stop and ends flush with the end of that room, so the dots of several lines line up whatever the text before them. `gap` keeps it clear of the text on both sides; there is no gap before it when the tab opens the line, and none after it when nothing follows. A leader is set with three repeats or more; a room for one or two is left empty, as in the contents.
-- **Line breaking.** A paragraph that holds a tab is set line by line, never with Knuth–Plass. In justified text only the word spaces after a line's last tab take the slack, and the paragraph's last line is not stretched (see [Justification › Tabbed lines](/en/docs/justification#tabbed-lines)). A centred or right-aligned paragraph sets its tabbed lines from the start side, since the stops are positions on the measure. Right to left, the stops are measured from the right and an `end` stop sits at the left (see [Arabic layout](/en/docs/arabic-layout#contents-and-index)). In vertical text a tab is a word space, and a `:tab` there raises the content warning `tabInVerticalText`.
-- **Text and outputs.** The plain text has a tab character (`\t`) at each tab; the leaders are not text, and copies, searches and the source map leave them out. The canvas, the HTML viewer and the fixed-layout EPUB paint them (hidden from screen readers in the HTML); a tagged PDF marks them as artifacts, so its text reads `Onion soup 8.50`. The reflowable EPUB cannot keep the stops exactly: each line of a tabbed paragraph becomes a row of the parts between its tabs, where an `end`, `center` or `decimal` stop, or one with a leader, pushes the next part to the end of the row (its leader a dotted or solid border), and a `start` stop keeps the part before it at its printed width. A Word export writes `:tab` as a Word tab, and the Word import reads a tab in body text back as `:tab` with the stop Word set for it (see [Sandbox › Word documents](/en/docs/sandbox-books-saving#word-documents)).
+- **Advancing between stops.** Each `:tab` jumps to the first stop past the current horizontal position, considering only stops after the one consumed by the previous tab on that line—so the second tab naturally targets the second stop. Once past the last explicit stop, `tabInterval` generates repeating stops across the measure; without `tabInterval`, an extra tab collapses to a regular word space.
+- **Literal tab characters.** A raw tab character (`U+0009`) acts as a tab stop only inside paragraphs whose style defines `tabStops` or `tabInterval`. Everywhere else it collapses to a regular space, keeping legacy documents that used tabs for spacing intact. Consecutive tab characters advance across multiple stops. Because leading whitespace on a source line is trimmed, write `:tab` explicitly when you want a line to begin at a tab stop.
+- **When `:tab` stays literal.** `:tab` followed immediately by a letter (`3:table`), as well as `:tab` inside inline code, math formulas, link URLs, or directive attributes, prints literally.
+- **Where tabs work.** Paragraphs, list items, blockquotes, callout boxes, and `:::paragraphs` groups. Headings, captions, table cells, and design text (openers, running heads) do not support tab stops.
+- **Overflow past the stop.** If text preceding a tab has already crossed every remaining stop on the line, an `end`, `center`, or `decimal` stop pulls the last word before the tab onto the next line along with the tabbed run—narrowing the first line much like a long table-of-contents title wraps to keep its page number aligned. A `start` stop breaks immediately before the tab so the tabbed text starts at the stop on the new line. A tab at the very start of a line with no reachable stop occupies zero width.
+- **Leaders.** Leaders fill the space up to the stop and align flush to its right edge so dot columns stay vertically crisp across lines regardless of leading text width. `gap` keeps breathing room on both sides (omitted at line starts or when nothing follows). A leader renders only when at least three repetitions fit; narrower gaps stay blank, matching table-of-contents conventions.
+- **Line breaking and writing direction.** Paragraphs containing tabs are composed line by line rather than with Knuth–Plass. In justified paragraphs, only spaces after a line's final tab stretch, and the last line stays flush (see [Justification › Tabbed lines](/en/docs/justification#tabbed-lines)). Centered or right-aligned paragraphs measure tabbed lines from the start edge so stop coordinates stay meaningful. In right-to-left text, stops measure from the right margin with `end` at the left (see [Arabic layout](/en/docs/arabic-layout#contents-and-index)). In vertical text, tabs become word spaces and `:tab` emits a `tabInVerticalText` warning.
+- **Outputs and plain text.** Plain text preserves a `\t` character at each tab while omitting leaders from copy, search, and source maps. Canvas, the HTML viewer, and fixed-layout EPUB draw leaders visually (hidden from screen readers in HTML), and tagged PDFs mark them as layout artifacts so extracted text reads cleanly as `Onion soup 8.50`. In reflowable EPUB, each tabbed line renders as a flex-like row where `end`, `center`, `decimal`, or leader stops push the trailing segment to the far edge (using a dotted or solid border for leaders) and `start` stops preserve the preceding column's printed width. Word export writes native Word tabs, and Word import maps body-text tabs back to `:tab` with their configured stop positions (see [Sandbox › Word documents](/en/docs/sandbox-books-saving#word-documents)).
 
 ### Orientation in vertical text
 
-In vertical text (`layout.writingMode: 'vertical-rl'`) Chinese characters stand upright, Latin words and long numbers are turned sideways, and a number of at most two digits stands upright in one cell, unless it sits in a Latin sentence, whose words it follows (see [Configuration › Numbers in vertical text](/en/docs/configuration-east-asian#numbers-in-vertical-text)). Three marks set a run apart by hand:
+In vertical layout (`layout.writingMode: 'vertical-rl'`), Chinese and Japanese characters stand upright down the column, Latin words and long numbers rotate sideways along the reading axis, and short numbers of up to two digits automatically set upright in a single horizontal cell unless they sit inside a Latin phrase (see [Configuration › Numbers in vertical text](/en/docs/configuration-east-asian#numbers-in-vertical-text)). Three inline directives let you override orientation explicitly:
 
 ```markdown
 第:tcy[120]回，:upright[GDP]增長:sideways[12]倍。
 ```
 
-- `:tcy[…]` (tate-chu-yoko, 縱中橫) sets its text side by side in one upright cell of one em, squeezed across when it is wider: `:tcy[120]`, `:tcy[3.0]`, `:tcy[A+]`. Up to about four characters read well.
-- `:upright[…]` stands each character upright in a cell of its own, Latin letters centred in it: an acronym read letter by letter down the column. A line never breaks inside it.
-- `:sideways[…]` turns the whole run with the line, Chinese characters too: a two-digit number the author wants on its side.
-- The text stays in the plain text; the marks take other inline marks inside (`:tcy[**12**]`), a link (`:sideways[[iPhone](https://…)]`) and each other, the innermost winning (`:tcy[:upright[AB]]` stands A and B upright); write `\]` for a literal bracket. In horizontal text they change nothing.
-- A reference, a note marker, a formula, a chip or a swatch inside a mark keeps its own setting: `:sideways[iPhone[^1]]` turns iPhone and leaves the note number as every note number is set; a reference's number stands in one cell by `cjk.uprightDigits` like any short number.
-- A design text element with `inlineMarks: true` takes them too when it is set vertically (see [Configuration › Vertical text elements](/en/docs/configuration-headers-footers#vertical-text-elements)).
-- For breaking and justifying, a `:tcy` cell and each `:upright` character count as Chinese characters, and no Han–Latin space is set next to them.
+- **`:tcy[…]` (tate-chu-yoko, 縱中橫)** sets a short run horizontally inside a single 1 em upright cell, condensing slightly if wider—ideal for `:tcy[120]`, `:tcy[3.0]`, or `:tcy[A+]`. Up to about four characters remain comfortable to read.
+- **`:upright[…]`** stands each character upright in its own vertical cell with Latin letters centered—ideal for acronyms read letter by letter down the column. Lines never break inside it.
+- **`:sideways[…]`** rotates the entire run along the vertical line, including CJK characters or two-digit numbers you intentionally want turned on their side.
+- **Nesting and horizontal mode.** All three directives preserve their underlying text, accept inner inline marks (`:tcy[**12**]`), links (`:sideways[[iPhone](https://…)]`), and nested orientation directives (innermost wins, so `:tcy[:upright[AB]]` sets A and B upright). Use `\]` for a literal closing bracket. In horizontal text, all three are transparent no-ops.
+- **Special inline objects.** Cross-references, footnote markers, formulas, chips, and color swatches keep their own rules inside orientation spans: `:sideways[iPhone[^1]]` rotates *iPhone* while leaving the footnote marker upright, and a cross-reference number follows `cjk.uprightDigits` like any short numeral.
+- **Design text elements.** Vertical design text elements with `inlineMarks: true` honor these directives as well (see [Configuration › Vertical text elements](/en/docs/configuration-headers-footers#vertical-text-elements)).
+- **Spacing and line breaking.** Both a `:tcy` cell and each `:upright` character behave like CJK ideographs for breaking and justification, and never trigger automatic Han–Latin spacing beside them.
 
 
 ### Chinese marks, ruby and warichu
 
-Chinese and Japanese editions mark text between the lines rather than with italics or underlining, gloss characters with their readings, and set commentary inside the line. Seven directives do it. [Chinese layout](/en/docs/chinese-layout) and [Japanese layout](/en/docs/japanese-layout) explain the conventions behind them. They keep their text: the characters between the brackets stay in the paragraph (search, the contents, index anchors and copied text read them as written), and the directives take the other inline marks inside and around them, nested ones included. Write `\]` for a literal bracket.
+Traditional Chinese and Japanese publishing marks emphasis between lines rather than with italic or underlining, annotates difficult characters with phonetic readings, and folds inline commentary right into the line. Postext provides seven inline directives for these traditions—see [Chinese layout](/en/docs/chinese-layout) and [Japanese layout](/en/docs/japanese-layout) for their typographic background. Every directive keeps its base text intact for search, tables of contents, index anchors, and copy-paste, and composes cleanly inside and around other inline markup (escape literal closing brackets with `\]`).
 
 ```markdown
 此事:dots[不可]輕忽。:name[賈寶玉]與:name[林黛玉]讀:book[西廂記]。
@@ -383,22 +385,24 @@ Chinese and Japanese editions mark text between the lines rather than with itali
 :kunten[學]{okuri="ビテ"}而:kunten[時]{okuri="ニ"}:kunten[習]{kaeri="二" okuri="フ"}:kunten[之]{kaeri="一" okuri="ヲ"}。
 ```
 
-- **`:dots[text]`** sets an emphasis dot (着重号) under each character in horizontal text, right of it in vertical text, and none on punctuation or spaces. `style="dot|circle|sesame"` (default `dot`), `fill="open"` for an outline, `pos="over|under"` for the other side. Markdown emphasis `*…*` on Chinese or Japanese characters does the same under `cjk.emphasis: 'dots'`, the default in a Chinese or Japanese document; Latin letters in the same emphasis stay italic. Attributes left out take `cjk.emphasisMark`: a dot under the text in Chinese, a sesame over it (right of it in vertical text) in Japanese.
-- **`:name[text]`** draws the proper-name line (专名号) under the text (left of it in vertical text), and **`:book[text]`** the book-title mark (书名号): 《》 around the title (〈〉 for a title inside another), the wavy line of classical and Taiwan editions, or nothing, as `cjk.bookTitleMark` says (by default brackets on the mainland and in Japan, the wavy line in Taiwan and Hong Kong). In a Japanese document the brackets are 『』, and 「」 for a title inside another (`cjk.bookTitleBrackets`). One source serves a modern mainland edition and a classical one. Two names or titles side by side keep their lines apart.
-- **`:ruby[base]{rt="…"}`** sets readings over the base (pinyin), or right of each character (zhuyin, the default for bopomofo readings). With as many readings as characters, split on spaces or `|`, each character gets its own and a line may break between them (mono ruby); `group`, or a count that does not match, sets one reading centred over the whole base, which never breaks. `pos="over|under|right"` picks the side. The compact form `{紅樓|hóng|lóu}` (one reading per `|`) or `{紅樓|hónglóu}` (one reading for the whole base) reads the same, but only when the base holds a Han, kana or bopomofo character and stands outside maths, code and attributes, so `{x|x>0}` in Latin prose stays text. A backslash before the brace or the bar keeps a Chinese one as text: `\{紅|hóng}` and `{紅\|hóng}` print `{紅|hóng}`. A base that opens or closes a line aligns to that edge together with its reading. `mode=mono|group|jukugo` chooses how the readings go over the base (`mode=group` is the same as `group`), and `align=center|jis|start` how a reading shorter than its base is spaced. In a Japanese document the per-character form of a word of two or more characters (`{東京|とう|きょう}`, `rt="とう|きょう"`) is jukugo ruby: each character keeps its reading, which may run onto the next character of the word, the line may break between them, and the readings are spaced and run onto kana as `cjk.ruby.align` and `cjk.ruby.overhang` say; one reading for the whole base (`{紫陽花|あじさい}`, Aozora's `《》`) is group ruby; `mode=mono` keeps a reading per character with no running onto the neighbours.
-- **`:sideline[text]`** draws a side line (傍線) beside the text, punctuation and spaces included: under it in horizontal text and right of it in vertical text. `style="solid|double|wavy|dotted"` (default `solid`), `pos="over|under"` (in vertical text over is right, under is left; `position=` works too). It works in any script, an underlined English phrase included.
-- **`:warichu[note]`** sets a note (双行夹注) in two rows at half the text size inside the line, the upper row read first (the right one in vertical text). A long note fills what is left of the line and goes on with the next line, column or page, with at least two of its characters on each side of the break (`cjk.warichu.minChars`). `open` and `close` wrap it in brackets at the text size; `cjk.warichu` sets the size, colour and default brackets (（） in a Japanese document). A note in Latin script breaks between its words.
-- **`:kunten[字]{kaeri="…" okuri="…" tate}`** sets the kanbun marks of the last character between the brackets: `kaeri` the return mark (レ, 一 二 三, 上 中 下, 甲 乙 丙, 天 地 人, and 一レ 上レ 甲レ 天レ; the code points ㆑ ㆒ … read the same), `okuri` the okurigana (Aozora's parentheses `（ヲ）` are dropped), and the flag `tate` the tatesen that joins it to the next character. The text is not reordered: the marks are set at half size beside it (`cjk.kunten`), and copied text reads 學ビテ而時ニ習フ之ヲ, with the okurigana and without the return marks. A ruby inside works for the characters read twice: `:kunten[:ruby[未]{rt="ザル" pos=under}]{kaeri="レ" okuri="ダ"}`.
+- **`:dots[text]`** places an emphasis mark (着重号) under each character in horizontal text or to its right in vertical text, skipping punctuation and spaces. Customize with `style="dot|circle|sesame"` (default `dot`), `fill="open"` for hollow shapes, and `pos="over|under"` to flip sides. Under `cjk.emphasis: 'dots'` (the default for Chinese and Japanese documents), standard Markdown `*…*` automatically applies emphasis dots to CJK characters while keeping Latin words italic. Omitted attributes inherit `cjk.emphasisMark` (dots below in Chinese; sesame marks above/right in Japanese).
+- **`:name[text]`** draws the proper-name line (专名号) beneath horizontal text or to the left of vertical text. **`:book[text]`** marks book titles (书名号) according to `cjk.bookTitleMark`: guillemet brackets `《》` (nesting `〈〉`), the wavy underline traditional in classical and Taiwan editions, or nothing—defaulting to brackets on the mainland and in Japan, and a wavy line in Taiwan and Hong Kong. Japanese documents use `『』` and nested `「」` (`cjk.bookTitleBrackets`). A single Markdown source can thus render both a modern mainland edition and a traditional edition simply by switching configuration. Adjacent names or titles automatically keep a slight break between their lines.
+- **`:ruby[base]{rt="…"}`** attaches phonetic readings above the base (pinyin or furigana) or to the right of each character (zhuyin, automatic for bopomofo). When the number of readings—split on spaces or `|`—matches the character count, each character gets its own reading and lines can break between characters (mono ruby). Passing `group` (or supplying a mismatched count) centers a single unbreakable reading over the entire base. Use `pos="over|under|right"` to choose placement, `mode=mono|group|jukugo` to control distribution (`mode=group` equals `group`), and `align=center|jis|start` to align short readings.
+  - **Compact syntax:** `{紅樓|hóng|lóu}` (per character) and `{紅樓|hónglóu}` (group) work identically whenever the base contains Han, kana, or bopomofo characters outside math, code, and attributes—leaving math-like `{x|x>0}` untouched. Escape with `\{紅|hóng}` or `{紅\|hóng}` to print literal braces.
+  - **Edge alignment and Japanese jukugo ruby:** Bases at the start or end of a line flush-align together with their ruby. In Japanese documents, multi-character per-character ruby (`{東京|とう|きょう}` or `rt="とう|きょう"`) defaults to *jukugo ruby*: readings belong to each character, may overhang neighboring kanji in the word, allow line breaks between characters, and follow `cjk.ruby.align` and `cjk.ruby.overhang`. A single reading (`{紫陽花|あじさい}`, like Aozora's `《》`) renders as group ruby; pass `mode=mono` to prevent overhang across characters.
+- **`:sideline[text]`** draws a continuous side line (傍線) along the text—including spaces and punctuation—below horizontal lines or to the right of vertical columns. Configure with `style="solid|double|wavy|dotted"` (default `solid`) and `pos="over|under"` (where `over` is right and `under` is left in vertical mode; `position=` is accepted as an alias). Works in any script, including English.
+- **`:warichu[note]`** sets inline commentary (双行夹注) in two half-size sub-lines inside the current line, reading top-to-bottom horizontally (or right-to-left vertically). Long notes fill the remaining measure and flow seamlessly onto the next line, column, or page, keeping at least `cjk.warichu.minChars` (default 2) characters on each side of a break. Wrap with full-size brackets via `open` and `close`, or configure default size, color, and brackets in `cjk.warichu` (default `（）` in Japanese documents). Latin warichu breaks cleanly at word boundaries.
+- **`:kunten[字]{kaeri="…" okuri="…" tate}`** attaches classical kanbun reading marks (訓点) to the final character inside the brackets: `kaeri` sets return marks (`レ`, `一 二 三`, `上 中 下`, `甲 乙 丙`, `天 地 人`, plus combinations `一レ`, `上レ`, `甲レ`, `天レ`; dedicated Unicode points `㆑ ㆒ …` work identically), `okuri` sets okurigana (stripping Aozora parentheses like `（ヲ）`), and the boolean flag `tate` adds a connecting tatesen bar to the next character. Character order never changes; marks render at half size per `cjk.kunten`, and copied text yields `學ビテ而時ニ習フ之ヲ` (preserving okurigana while omitting return marks). Ruby nests cleanly inside for double-read characters: `:kunten[:ruby[未]{rt="ザル" pos=under}]{kaeri="レ" okuri="ダ"}`.
 
-The line pitch never changes: marks and readings live in the leading, and the build warns when a paragraph's line gap is too narrow for them (`cjkMarksExceedLeading`, `rubyExceedsLeading`, `kuntenExceedsLeading`), and when the marks under one line and the readings over the next do not fit in the gap they share, in one paragraph or across two. Give annotated paragraphs a paragraph style with more leading. Marks, readings and notes are drawn in paragraphs, headings, list items, blockquotes and boxes, and in captions, table cells and notes too, whose leading is checked the same way; in running heads and designs the text prints without them. Under `cjk.bookTitleMark: 'brackets'` the 《》 of a title are punctuation of the text: captions, cells, notes, contents rows, bookmarks and index entries keep them. See [Configuration › Marks, ruby and warichu](/en/docs/configuration-east-asian#marks-ruby-and-warichu).
+**Preserving the baseline grid.** All East Asian marks and readings sit inside the line's leading so your baseline pitch never wobbles. When a paragraph's leading is too tight to accommodate them—or when marks beneath one line collide with ruby above the next, even across consecutive paragraphs—Postext emits `cjkMarksExceedLeading`, `rubyExceedsLeading`, or `kuntenExceedsLeading` warnings; simply give annotated passages a paragraph style with more generous leading. Marks, ruby, and warichu render across paragraphs, headings, list items, blockquotes, boxes, captions, table cells, and notes (all checked for leading clearance), while running heads and custom designs omit them. Under `cjk.bookTitleMark: 'brackets'`, title brackets `《》` behave as real text punctuation and stay visible in captions, cells, notes, contents rows, PDF bookmarks, and index entries. See [Configuration › Marks, ruby and warichu](/en/docs/configuration-east-asian#marks-ruby-and-warichu).
 
 
 ### Text direction in the markup
 
-A document runs in the direction its `locale` implies (`direction` in the configuration: right to left for Arabic, Persian, Urdu or Hebrew). Inside it, the markup sets the direction of a block or of a run of text, for an English quotation in an Arabic book or an Arabic one in an English book.
+A document inherits its base writing direction from `locale` (right to left for Arabic, Persian, Urdu, and Hebrew, or as overridden by `direction`). When a multilingual book mixes scripts—an English quote inside an Arabic chapter, or an Arabic phrase inside an English book—you can switch direction at either the block or inline level:
 
-- **A heading or a container**: `{dir=ltr}` or `{dir=rtl}` in its attributes, `# Introduction {dir=ltr}`, `:::paragraphs{dir=ltr}`, `:::callout{dir=rtl}`. Every block inside a container takes the direction, down to a nested container or heading that sets another. A plain paragraph, a list or a quote has no attributes of its own: wrap it in `:::paragraphs{dir=…}`. Other values are ignored. A container's `lang` (`:::paragraphs{dir=ltr lang=en}`) names the language of the blocks inside it the same way: their ordered lists number in that language's digits, and their words are divided with that language's hyphenation dictionary (since postext 1.82, see [Words kept whole](/en/docs/configuration-language#words-kept-whole)).
-- **A run of text**: `:ltr[…]` and `:rtl[…]` isolate their text (the LRI…PDI and RLI…PDI of the Unicode Bidirectional Algorithm): it is ordered inside, and the paragraph around it sees one neutral character. `{lang=…}` tags the run's language in the HTML and the PDF, and its words are divided with that language's hyphenation dictionary (since postext 1.82). A note marker, a `:ref` or a formula inside is part of the isolate, and isolates nest.
+- **Blocks and containers (`{dir=ltr}` / `{dir=rtl}`).** Add `{dir=ltr}` or `{dir=rtl}` to any heading or container: `# Introduction {dir=ltr}`, `:::paragraphs{dir=ltr}`, or `:::callout{dir=rtl}`. Every nested block inherits that direction until an inner container or heading overrides it. Because plain paragraphs, lists, and blockquotes cannot carry attributes directly, wrap them in `:::paragraphs{dir=…}`. Unrecognized values are ignored. Pairing `lang` on a container (`:::paragraphs{dir=ltr lang=en}`) switches both language and direction: ordered lists use that language's numerals and text hyphenates with that language's dictionary (since postext 1.82; see [Words kept whole](/en/docs/configuration-language#words-kept-whole)).
+- **Inline runs (`:ltr[…]` / `:rtl[…]`).** Wrap short phrases in `:ltr[…]` or `:rtl[…]` to isolate them cleanly using Unicode Bidirectional Algorithm isolates (`LRI…PDI` and `RLI…PDI`): the phrase orders internally while appearing as a single neutral character to the surrounding sentence. Adding `{lang=…}` tags the run's language in HTML and PDF and selects its hyphenation dictionary (since postext 1.82). Footnote markers, `:ref` links, and formulas stay inside the isolate, and isolates nest freely.
 
 ```markdown
 :::paragraphs{dir=ltr}
@@ -408,24 +412,24 @@ The opening of the *Nights* in Lane's translation.
 ترجمها :ltr[Edward William Lane]{lang=en} سنة ١٨٣٩.
 ```
 
-A block set against the document's direction keeps its own start side: its indent, list markers and the flush end of its last line move to the side its text starts on. Use an isolate when a Latin title ends in a neutral character (a full stop, a bracket) that would otherwise join the Arabic around it. The Unicode controls themselves (U+2066–2069, U+202A–202E, U+200E, U+200F, U+061C) are honoured too. In the Sandbox editor each line runs in the direction of its first letter. See [Arabic layout](/en/docs/arabic-layout#direction-and-the-bidirectional-algorithm).
+Blocks set opposite the document's base direction flip their start edge automatically: first-line indents, list markers, and the ragged end of the last line all align to the block's own reading edge. Always use an inline isolate when a foreign title ends in neutral punctuation—such as a period or closing parenthesis—that would otherwise jump to the wrong side under bidirectional reordering. Raw Unicode directional controls (`U+2066–2069`, `U+202A–202E`, `U+200E`, `U+200F`, `U+061C`) are honored too, and the Sandbox editor automatically sets each line's editing direction from its first strong letter. See [Arabic layout](/en/docs/arabic-layout#direction-and-the-bidirectional-algorithm).
 
 
 ## Mathematical formulas
 
-Math support is a first-class part of the document format. Postext parses `$…$` for inline formulas and `$$…$$` for display (block) formulas, and renders them via [MathJax](https://www.mathjax.org/) in SVG mode. The same vector paths drive all three backends, so the canvas preview, the HTML export, and the PDF output are pixel-for-pixel consistent — and the PDF stays fully vectorial regardless of the zoom level.
+Mathematical typesetting is built directly into Postext's document format. Write `$…$` for inline math and `$$…$$` for display equations; Postext renders every expression with [MathJax](https://www.mathjax.org/) into pure SVG vector paths. Because the same vector outlines drive canvas, HTML, and PDF alike, on-screen previews match print output pixel for pixel and PDF equations stay razor-sharp at any magnification.
 
-- **Inline:** `$…$`. Recognised inside any text block (paragraph, heading, blockquote, list item). Contributes a single atomic, non-breaking box to the line; Knuth-Plass treats it like a word that must not be split. If the formula's natural height would break the line box, it is scaled down uniformly so the baseline grid is preserved — very tall expressions belong in display mode.
-- **Display:** `$$…$$`. Either on its own line (`$$\int_0^1 x^2\,dx$$`) or fenced across multiple lines with `$$` markers on their own lines. Rendered centred on the column and snapped to the baseline grid with configurable top and bottom margins (`math.marginTop`, `math.marginBottom`) — exactly the same correction mechanism headings use, so the paragraph after the formula lands back on the grid.
-- **Text around a display:** a display formula on its own line interrupts a paragraph even with no blank line above it. The text before it is a paragraph that leads into it; text written right under the closing `$$`, with no blank line, continues the interrupted paragraph and is set with no first-line indent, as TeX sets the "where …" after a display. A formula set off from the text above it by a blank line (or following a list, a quotation or a heading) interrupts nothing: the text after it is a new paragraph, indented as usual, blank line or not (`math.indentAfterDisplay: false` sets it flush too). Only a whole display interrupts a paragraph — one formula on the line, or a `$$` fence closed before the next blank line; a line such as `$$a$$ and $$b$$` stays text. `math.keepWithLeadIn` keeps a formula in the column of the line that introduces it. (Up to postext 1.4 a `$$…$$` line with no blank line above it was read as part of the paragraph and printed as it was written.)
-- **Equation numbers:** `\label{eq:x}` in a display formula numbers it, in reading order: (1), (2)… A formula with a number spans the column (or the callout's inner width), the equation centred and its number flush right on its line. In an `align`, `gather`, `alignat`, `flalign` or `eqnarray` each row that carries a `\label` gets its own number, unless the row says `\nonumber` or `\notag`. A formula without a `\label` is not numbered, as `$$…$$` never was. `\tag{…}` still numbers a formula with the text you give it (`\tag*{…}` without the parentheses) and is not counted; a `\label` beside it names that text. The format, chapter or section numbers (2.3) and restarts are set in [`math.equationNumbering`](/en/docs/configuration-lists-math#math). Put the `\label` at the top level of the formula or of its row: not inside `aligned`, `split` or `cases`.
-- **References to equations:** `\eqref{eq:x}` in the text prints the number as the formula does, (3), and `\ref{eq:x}` the bare number, 3; both are links, like every [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors). `Eq.~\eqref{eq:x}` keeps the `~` as LaTeX does: a no-break space. `:ref{id="eq:x"}` and `@eq:x` print (3) too. Inside a formula, `\eqref` and `\ref` print the number (not a link). A label that no formula sets prints *?* and is listed in the Checks panel.
-- **Escaping:** `\$` is a literal dollar sign. Unmatched `$` or `$$` delimiters produce an `unclosedMath` entry in the Sandbox's Checks panel with a click-to-focus source anchor.
-- **Captions, notes and table cells** set inline maths too (since postext 1.19), in the line with the text and with the cell's alignment, in the snippet's size. There a `$` opens a formula only by Pandoc's rule: no space after the opening `$`, no space before the closing one and no digit right after it, so the prices of *$5 to $10* stay text; `\$` prints a dollar sign, so one escaped string reads the same in the text and in a table. A chip's label takes no maths. Up to postext 1.18 a `$` there always printed as it was.
-- **Russian operators** (since postext 1.100): `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` and `\cth` are set upright, like `\sin`.
-- **Errors:** TeX source that MathJax rejects (undefined macros, syntax errors) surfaces as an `invalidMath` warning. The formula is replaced by a small red placeholder so the layout geometry stays valid.
-- **Configuration:** the `math` section of the config exposes `enabled`, `fontSizeScale` (relative to the size of the surrounding text: at 1.0 one em of the formula is that size — the body size for display formulas and for inline maths in body text; since postext 1.5, which sets formulas about 13% smaller than 1.4 did, while bundles and Sandbox books saved by 1.4 keep their size — see [Formula size](/en/docs/configuration-lists-math#math)), `color` (inherits the body colour when unset), and the display margins.
-- **The engine:** MathJax loads on demand. The Sandbox and the layout worker start it themselves; in your own code, `await initMathEngine()` before `buildDocument`, or every formula is laid out as a grey placeholder box (see [Starting the math engine](/en/docs/configuration-lists-math#starting-the-math-engine)).
+- **Inline math (`$…$`).** Works inside any text block (paragraphs, headings, blockquotes, and list items). Each expression enters the line as an indivisible box that Knuth–Plass treats like a single unbreakable word. If a tall inline formula would collide with neighboring lines, Postext scales it down uniformly to protect the baseline grid—for tall integrals, matrices, or stacked fractions, prefer display mode.
+- **Display math (`$$…$$`).** Write either on a single line (`$$\int_0^1 x^2\,dx$$`) or fenced across multiple lines with `$$` on its own opening and closing lines. Display equations center on the column, respect `math.marginTop` and `math.marginBottom`, and snap back onto the baseline grid using the same grid-correction logic headings use so the prose beneath resumes right on rhythm.
+- **Paragraph continuity around display equations.** A standalone `$$…$$` display interrupts a paragraph even without a blank line above it: the preceding text leads smoothly into the equation, and text starting immediately beneath the closing `$$` (with no blank line) continues the same paragraph flush left—matching TeX's classic `"where …"` continuation. Separating the display with a blank line above (or placing it after a list, blockquote, or heading) starts a fresh, normally indented paragraph afterward regardless of blank lines below (set `math.indentAfterDisplay: false` to keep post-display paragraphs flush everywhere). Only a standalone display triggers paragraph interruption—either a single formula alone on its line or a multi-line `$$` fence closed before the next blank line; a line like `$$a$$ and $$b$$` stays literal text. Enable `math.keepWithLeadIn` to prevent a column break between an introductory line and its equation. (Up to postext 1.4, a `$$…$$` line without a preceding blank line stayed inline and printed literally.)
+- **Equation numbering.** Place `\label{eq:x}` inside a display formula to number it automatically in reading order: (1), (2), and so on. Numbered formulas span the full column (or callout inner width), centering the equation with the number flush right. Inside `align`, `gather`, `alignat`, `flalign`, or `eqnarray`, every labeled row receives its own number unless suppressed with `\nonumber` or `\notag`. Unlabeled `$$…$$` formulas remain unnumbered. `\tag{…}` assigns a custom uncounted label (`\tag*{…}` omits parentheses), and a `\label` beside it binds to that custom tag. Customize numbering style, chapter/section prefixes (`2.3`), and reset rules in [`math.equationNumbering`](/en/docs/configuration-lists-math#math). Always place `\label` at the top level of the formula or row—never inside `aligned`, `split`, or `cases`.
+- **Cross-referencing equations.** Use `\eqref{eq:x}` in prose to print the formatted number `(3)` or `\ref{eq:x}` for the bare number `3`; both become live links just like any [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors). `Eq.~\eqref{eq:x}` turns `~` into a no-break space just as LaTeX does. `:ref{id="eq:x"}` and `@eq:x` also print `(3)`. Inside another formula, `\eqref` and `\ref` print the resolved number as plain text (without a link). References to missing labels print *?* and appear in the Checks panel.
+- **Escaping and unclosed math.** Prefix a literal currency dollar sign with a backslash (`\$`). Unmatched `$` or `$$` delimiters emit an `unclosedMath` diagnostic in the Sandbox's Checks panel with a click-to-source link.
+- **Captions, notes, and table cells.** Inline math works in captions, notes, and table cells too (since postext 1.19), scaling to the surrounding snippet size and respecting table cell alignment. In these contexts, `$` follows Pandoc's strict rule—no space after the opening `$`, no space before the closing `$`, and no digit immediately following the closing `$`—so price ranges like *$5 to $10* stay plain text, while `\$` still escapes consistently everywhere. Chip labels do not parse math. (Up to postext 1.18, `$` printed literally in captions, notes, and cells.)
+- **Russian mathematical operators** (since postext 1.100): `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th`, and `\cth` render upright like `\sin`.
+- **Error handling.** Invalid TeX (undefined macros or syntax errors rejected by MathJax) raises an `invalidMath` warning and paints a compact red placeholder box so page geometry never collapses.
+- **Configuration.** The `math` config section controls `enabled`, `fontSizeScale` (relative to surrounding text size—at `1.0`, one em matches the body or local text size; since postext 1.5 this renders roughly 13% smaller than 1.4, while bundles and Sandbox books saved in 1.4 retain their original scale—see [Formula size](/en/docs/configuration-lists-math#math)), `color` (inherits body color when unset), and display vertical margins.
+- **Initializing MathJax.** MathJax loads lazily on demand. The Sandbox and layout worker initialize it automatically; when calling `buildDocument` directly in your own code, call `await initMathEngine()` beforehand so formulas render instead of appearing as grey placeholders (see [Starting the math engine](/en/docs/configuration-lists-math#starting-the-math-engine)).
 
 ```md
 The Euler identity $e^{i\pi}+1=0$ links the five fundamental constants.
@@ -435,7 +439,7 @@ $$
 $$
 ```
 
-A formula in the middle of a sentence, and the sentence going on after it with no indent:
+A display equation interrupting a sentence, with the continuation set flush left underneath:
 
 ```md
 For a pendulum of length $L$ the period is
@@ -443,7 +447,7 @@ $$T_0 = 2\pi\sqrt{L/g}$$
 where $g$ is the acceleration of free fall.
 ```
 
-Numbered equations and the references to them:
+Numbered multi-line equations with an `\eqref` reference:
 
 ```md
 The energy is conserved,
@@ -456,7 +460,7 @@ $$
 and Eq.~\eqref{eq:energy} holds at every instant.
 ```
 
-**Theorems, lemmas and proofs.** A callout style with `numbering` counts its boxes, as LaTeX's `amsthm` counts theorem environments: each box opens with its label and number in bold, "**Theorem 2.**", the fence's `title` after the number in parentheses, "**Theorem 2** (Bradley–Terry)**.**", and a reference to its `{#id}` prints "Theorem 2" (`\ref{thm:x}` or `style=number` the bare 2). Styles that name one counter share it, so a lemma after a theorem is Lemma 3. A proof style's `endMark` ends its boxes with ∎ or □, flush right on the last line. See [Numbered statements and proofs](/en/docs/configuration-callouts#numbered-statements-and-proofs) for the styles.
+**Theorems, lemmas, and proofs.** Give a callout style a `numbering` rule to create LaTeX `amsthm`-style theorem environments. Each box opens with its bold label and counter (**Theorem 2.**), placing an optional `title` in parentheses after the number (**Theorem 2** (Bradley–Terry).), and any `:ref` to its `{#id}` resolves to `"Theorem 2"` (or bare `2` with `\ref{thm:x}` or `style=number`). Styles that share a counter name increment together—so a lemma following Theorem 2 becomes Lemma 3. Adding `endMark` to a proof style places a QED symbol (`∎` or `□`) flush right on the proof's final line. See [Numbered statements and proofs](/en/docs/configuration-callouts#numbered-statements-and-proofs) for full configuration details.
 
 ```md
 :::callout{type="theorem" #thm:main title="Bradley–Terry"}

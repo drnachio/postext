@@ -3,186 +3,118 @@
 export const metadata = {
   title: 'Como contribuir com o Postext',
   sidebarTitle: 'Contribuir',
-  description: 'Como entrar na comunidade do Postext e contribuir com o projeto',
+  description: 'Como entrar na comunidade do Postext e contribuir com código, design editorial, tipografia, documentação ou testes',
   lang: 'pt',
   lastUpdated: '2026-10-19',
   readingTime: '6 min',
   order: 43,
-  plainSummary: "O Postext é feito por uma comunidade de voluntários, e qualquer pessoa pode ajudar. Você não precisa saber programar. Também dá para ajudar testando, escrevendo documentação, traduzindo ou compartilhando o que você sabe de design e de impressão. Esta página explica como a equipe trabalha, onde a ajuda faz mais falta e como fazer sua primeira contribuição. No final, apresenta os objetivos do projeto a longo prazo.",
+  plainSummary: "O Postext é construído por uma comunidade aberta de voluntários, e você não precisa saber programar para fazer parte dela. Também é possível contribuir testando o motor em diferentes navegadores, escrevendo ou revisando a documentação, traduzindo páginas ou trazendo sua experiência em design editorial e produção gráfica. Este guia mostra como a equipe se organiza no GitHub, em quais frentes sua ajuda faz mais diferença e quais são os primeiros passos para começar. Ao final, compartilhamos a visão de longo prazo que orienta o projeto.",
 };
 
 # Como contribuir com o Postext
 
-**Construindo juntos o motor de diagramação editorial que a web nunca teve.**
+**Vamos construir juntos o motor de diagramação editorial que a web nunca teve.**
 
-O Postext é um projeto de código aberto movido pela comunidade. O objetivo é resolver um problema
-ignorado há décadas: levar a diagramação editorial profissional para a web. É uma ambição grande, e
-exige mais do que uma pessoa só.
+O Postext é um projeto de código aberto mantido pela comunidade, com um propósito ambicioso: resolver um problema deixado de lado há décadas e levar a diagramação editorial profissional para a web. Uma tarefa desse tamanho não cabe nos ombros de uma única pessoa.
 
-O projeto é jovem, mas já não é uma página em branco: o pipeline central de layout, o formato de
-documento e o sistema de configuração já foram publicados. Ainda assim, muitas decisões de design
-continuam em aberto, e quem chega agora tem influência real sobre o rumo do projeto. Se você estava
-esperando um bom momento para participar, o momento é este.
+Embora seja um projeto jovem, a base já está de pé: o pipeline principal de layout, o formato de documento e o sistema de configuração já estão no ar. Ao mesmo tempo, muitas decisões de arquitetura e tipografia seguem em aberto, o que dá a quem chega agora a chance real de influenciar os rumos da ferramenta. Se você estava esperando uma boa hora para participar, ela chegou.
 
-Você não precisa ser programador para contribuir. Se você escreve código, diagrama publicações,
-entende de tipografia, testa em vários navegadores, escreve documentação, traduz conteúdo ou
-simplesmente tem ideias sobre como o conteúdo editorial deveria funcionar na web, há um lugar para
-você aqui.
+E você não precisa escrever código para somar. Se você desenvolve software, diagrama livros e revistas, pesquisa tipografia, testa interfaces em vários navegadores, escreve documentação, traduz ou tem boas ideias sobre como o texto editorial deve se comportar na tela e no papel, há espaço para você aqui.
 
 
 ## Por que contribuir
 
-Toda empresa de desenvolvimento editorial do mundo enfrenta o mesmo problema: o CSS não foi feito
-para diagramação editorial. Não há suporte nativo para equilíbrio de colunas, prevenção de órfãs
-e viúvas, texto que contorna obstáculos ou posicionamento de notas de rodapé. Cada equipe resolve
-esses problemas do zero, com soluções frágeis e sob medida, caras de manter e impossíveis de
-compartilhar.
+Quem trabalha com publicação digital no mundo inteiro esbarra na mesma limitação: o CSS não foi pensado para a paginação editorial tradicional. Faltam recursos nativos essenciais — equilíbrio de colunas, controle de viúvas e órfãs, contorno de texto ao redor de imagens e posicionamento preciso de notas de rodapé. Sem um padrão comum, cada equipe acaba improvisando gambiarras frágeis, caras de manter e impossíveis de reaproveitar fora de casa.
 
-O Postext quer mudar isso. Não como uma ferramenta proprietária, e sim como um padrão aberto e
-compartilhado: um único motor de layout de alta qualidade que editoras, revistas, jornais,
-plataformas de livros e equipes de desenvolvimento do mundo inteiro possam adotar e usar como base.
+O Postext existe para mudar esse cenário. Em vez de mais uma solução proprietária e fechada, queremos consolidar um padrão aberto e compartilhado: um motor de composição tipográfica de alta qualidade que editoras, jornais, revistas, plataformas de livros e equipes de engenharia possam adotar como base comum.
 
-Um padrão desse tipo não pode ser construído por uma só pessoa nem por uma só empresa. Ele precisa
-do olhar de tipógrafos de tradições diferentes, especialistas em PDF, especialistas em
-acessibilidade, desenvolvedores que trabalham com escritas da direita para a esquerda, designers
-que diagramam revistas e engenheiros que otimizam o desempenho da renderização. A diversidade do
-mundo editorial pede uma comunidade diversa por trás da ferramenta que o atende.
+Um motor assim não nasce da visão de uma só pessoa ou empresa. Ele precisa do olhar de tipógrafos de diversas tradições de escrita, especialistas em PDF e acessibilidade, profissionais habituados a idiomas da direita para a esquerda, designers acostumados ao ritmo de uma mancha gráfica impressa e engenheiros focados em desempenho. A pluralidade do mundo editorial exige uma comunidade igualmente plural por trás da ferramenta.
 
 
 ## Como trabalhamos
 
-Toda a coordenação acontece no GitHub. Não há canais privados, listas de e-mail fechadas nem
-decisões tomadas a portas fechadas. Tudo é público, pesquisável e aberto à participação.
+Toda a conversa do projeto acontece às claras, no GitHub. Não existem canais fechados, listas privadas nem decisões tomadas nos bastidores: tudo é público, pesquisável e aberto a qualquer pessoa.
 
-- **[Issues](https://github.com/drnachio/postext/issues)**: para relatos de bugs, pedidos de
-  funcionalidades e tarefas concretas. Se você quer trabalhar em alguma coisa, comece por aqui.
-- **[Pull Requests](https://github.com/drnachio/postext/pulls)**: para contribuições de código. Abra
-  uma issue antes, para discutir a abordagem antes de escrever o código.
-- **[Discussions](https://github.com/drnachio/postext/discussions)**: para ideias, conversas sobre
-  design, perguntas e tudo o que não for um bug ou uma tarefa específica. É o lugar para pensar em
-  voz alta.
+- **[Issues](https://github.com/drnachio/postext/issues)**: o lugar para relatar bugs, propor novos recursos e acompanhar tarefas concretas. Se você quer colocar a mão na massa em algo específico, comece por aqui.
+- **[Pull Requests](https://github.com/drnachio/postext/pulls)**: para enviar alterações de código ou documentação. Antes de programar, vale abrir uma issue para alinhar a abordagem com o restante da equipe.
+- **[Discussions](https://github.com/drnachio/postext/discussions)**: o espaço ideal para trocar ideias, debater decisões de design, tirar dúvidas e pensar em voz alta sobre o que ainda não virou bug nem tarefa fechada.
 
-Isso é proposital: quando tudo fica em um só lugar, qualquer pessoa encontra o contexto por trás de
-cada decisão, e quem chega pode ler o histórico.
+Centralizar tudo em um único lugar garante que qualquer pessoa consiga resgatar o contexto de cada decisão e entender o histórico do projeto desde o primeiro dia.
 
 <Illustration name="ContributionWorkflow" data='{"title": "Um fluxo típico de contribuição", "desc": "Uma ideia começa como Issue ou Discussion, é discutida, vira um Pull Request que passa por revisão e, por fim, é mesclado. As issues marcadas como good first issue são a porta de entrada para quem está começando.", "caption": "Da ideia ao merge: quatro etapas, todas públicas no GitHub.", "steps": [{"name": "Issue", "sub": "problema ou ideia"}, {"name": "Discussion", "sub": "abordagem e design"}, {"name": "Pull Request", "sub": "revisão do código"}, {"name": "Merge", "sub": "em develop"}], "branchLabel": "good first issue", "branchSub": "melhor porta de entrada"}' />
 
 
 ## Áreas em que você pode ajudar
 
-O projeto precisa de muitos tipos diferentes de conhecimento. Estas são algumas áreas em que as
-contribuições são especialmente valiosas:
+O projeto reúne frentes bem diferentes entre si. Veja onde sua experiência pode fazer diferença desde já:
 
 ### Código e algoritmos
-- **Algoritmos de composição tipográfica**: o motor de justificação Knuth-Plass, o equilíbrio de
-  colunas, a quebra ótima de parágrafos, a numeração de recursos por tipo e o posicionamento de
-  flutuantes.
-- **Geração de PDF**: construção de PDF em baixo nível, incorporação de fontes, gerenciamento de
-  cores e tratamento dos bytes dos recursos para figuras de tinta única.
-- **Renderização de texto**: renderização em canvas, saída em SVG, recoloração de SVG em tinta única
-  (`diagramStyle.singleInk`), métricas de fontes.
-- **Otimização de desempenho**: a camada de cache de medição, o algoritmo de quebra de linhas
-  Knuth-Plass escrito em Rust e compilado para WebAssembly (`rust/`), e manter o motor de layout
-  rápido o bastante para uso em tempo real a cada redimensionamento.
+- **Algoritmos de composição tipográfica**: o motor de justificação Knuth-Plass, equilíbrio de colunas, quebra ótima de parágrafos, numeração de figuras e tabelas por categoria e posicionamento de elementos flutuantes.
+- **Geração de PDF**: montagem de PDF em baixo nível, incorporação e subconjunto de fontes, gerenciamento de perfis de cor e tratamento binário dos recursos para figuras em tinta única.
+- **Renderização de texto**: pintura em canvas, exportação para SVG, recoloração de SVGs para tinta única (`diagramStyle.singleInk`) e leitura de métricas tipográficas.
+- **Otimização de desempenho**: cache de medição de texto, implementação de Knuth-Plass em Rust compilada para WebAssembly (`rust/`) e ajustes para manter a diagramação fluida em tempo real a cada redimensionamento.
 
 ### Sandbox e interface
-O [Sandbox](/pt/docs/sandbox) virou, por si só, uma interface React de peso: um painel Recursos
-com um editor interativo de tabelas e envio de imagens e SVG, um painel Fontes, editores de modelos
-de página e de páginas de quadrinhos e um painel Design cujos grupos cobrem todas as partes do
-motor. Os controles são construídos sobre os componentes primitivos do Base UI
-(`packages/postext-sandbox/src/ui/`) e verificados com o axe-core e com verificações próprias para
-WCAG 2.2 no nível AAA; por isso, os controles novos devem reaproveitá-los e manter cada campo
-nomeado pelo rótulo e descrito pelo texto de ajuda. Todo texto da interface segue uma convenção
-rígida de i18n: cada rótulo passa pelo pacote do Sandbox, pela ponte de rótulos do app web e pelo
-catálogo de cada um dos doze idiomas. Se você contribui com frontend ou UX, é aqui que seu trabalho
-entra.
+O [Sandbox](/pt/docs/sandbox) cresceu e hoje é uma aplicação React completa: traz um painel de **Recursos** com editor interativo de tabelas e envio de imagens e SVG, um painel de **Fontes**, editores visuais para modelos de páginas compostas e páginas de quadrinhos e um painel **Design** que cobre cada engrenagem do motor.
+
+Seus controles são construídos sobre os primitivos do Base UI (`packages/postext-sandbox/src/ui/`) e auditados tanto com o axe-core quanto com checagens próprias para atingir o nível AAA da WCAG 2.2. Por isso, qualquer componente novo deve reutilizar essa base e manter cada campo devidamente associado ao seu rótulo e texto de ajuda. Toda a interface segue ainda uma disciplina rigorosa de internacionalização: cada texto passa pelo pacote do Sandbox, pela ponte de rótulos da aplicação web e pelo catálogo dos doze idiomas suportados. Se você gosta de frontend e experiência de uso, há muito trabalho interessante aqui.
 
 ### Design e tipografia
-- **Experiência em design editorial**: se você já diagramou revistas, jornais ou livros, seu
-  conhecimento sobre o que faz um layout funcionar (ou falhar) é valiosíssimo, e não exige código.
-- **Tradições tipográficas**: o projeto deve respeitar as convenções tipográficas de línguas e
-  sistemas de escrita diferentes, não só das escritas latinas.
+- **Olhar de design editorial**: se você já diagramou livros, jornais ou revistas, sua intuição sobre o que faz uma página respirar — ou desandar — vale ouro e não exige uma única linha de código.
+- **Tradições tipográficas**: queremos que o motor respeite as convenções próprias de cada sistema de escrita e idioma, muito além do alfabeto latino.
 
 ### Documentação e comunidade
-- **Documentação**: melhorar, ampliar e manter a documentação. Uma documentação clara é o que separa
-  um projeto que as pessoas conseguem adotar de um que elas abandonam.
-- **Traduções**: a documentação e o site estão em doze idiomas: inglês, espanhol, catalão,
-  francês, alemão, italiano, português do Brasil, chinês simplificado, japonês, árabe, grego e russo.
-  Outros idiomas são bem-vindos, e revisões dos que já existem também.
-- **Testes**: testar em navegadores, sistemas operacionais e casos-limite. Encontrar os layouts que
-  quebram vale tanto quanto construir os que funcionam.
+- **Documentação**: revisar explicações, incluir exemplos práticos e manter os guias em dia. Uma boa documentação costuma ser a diferença entre alguém adotar a ferramenta ou desistir nos primeiros cinco minutos.
+- **Traduções**: o site e os guias estão disponíveis em doze idiomas: inglês, espanhol, catalão, francês, alemão, italiano, português do Brasil, chinês simplificado, japonês, árabe, grego e russo. Novos idiomas e revisões cuidadosas dos já existentes são sempre bem-vindos.
+- **Testes exploratórios**: experimentar layouts reais em diferentes navegadores e sistemas operacionais. Encontrar um caso de borda que quebra a paginação ajuda tanto quanto escrever o algoritmo que a conserta.
 
 ### Design do formato e do esquema
-O formato já não é uma folha em branco: os blocos `::resource`, as referências em linha `:ref` e as
-seções de configuração `tableStyle`, `captionStyle` e `diagramStyle` já foram publicados. O trabalho
-agora é fazer evoluir um formato estabelecido sem quebrá-lo:
+A base da gramática já está consolidada — diretivas como `::resource` e `:ref`, além das seções `tableStyle`, `captionStyle` e `diagramStyle` na configuração. O desafio agora é evoluir esse vocabulário sem quebrar os projetos que já existem:
 
-- **Gramática do documento**: notas de margem ainda são uma questão em aberto, tanto de design
-  quanto técnica.
-- **Esquema de configuração**: manter o sistema poderoso o bastante para profissionais e simples o
-  bastante para iniciantes à medida que ele cresce.
+- **Gramática do documento**: definir o desenho e o comportamento de recursos ainda em aberto, como notas de margem.
+- **Esquema de configuração**: ampliar o poder expressivo para projetos profissionais sem tornar a curva inicial pesada para quem está começando.
 
 <Illustration name="ContributionAreas" data='{"title": "Onde você pode ajudar, de relance", "desc": "Quatro quadrantes com exemplos concretos em cada um: código e a interface do Sandbox, design e tipografia, documentação e comunidade, formato e esquema.", "caption": "Não é preciso mexer em código: uma contribuição faz diferença real em muitas frentes.", "areas": [{"name": "Código e interface do Sandbox", "items": ["Knuth-Plass e flutuantes", "PDF e renderização", "Cache de medição", "Interface do Sandbox e i18n"]}, {"name": "Design e tipografia", "items": ["Design editorial", "Tradições tipográficas", "Revistas e jornais", "Escritas não latinas"]}, {"name": "Documentação e comunidade", "items": ["Melhorar a documentação", "Traduções", "Testes entre navegadores", "Acolher quem chega"]}, {"name": "Formato e esquema", "items": ["Diretivas ::resource e :ref", "Esquema de configuração", "Notas de rodapé e de margem", "Referências cruzadas"]}]}' />
 
 
 ## Primeiros passos
 
-A preparação prática (clonar o repositório, instalar as dependências, rodar os testes) está
-documentada em [CONTRIBUTING.md](https://github.com/drnachio/postext/blob/develop/CONTRIBUTING.md).
-Comece por lá para os passos mecânicos.
+Os detalhes práticos de ambiente — clonar o repositório, instalar dependências e rodar a suíte de testes — estão reunidos no arquivo [CONTRIBUTING.md](https://github.com/drnachio/postext/blob/develop/CONTRIBUTING.md). Comece por lá para deixar tudo funcionando na sua máquina.
 
-Com tudo pronto, há três ações concretas, do compromisso mais leve ao mais pesado:
+Depois de preparar o ambiente, escolha o ritmo que fizer mais sentido para você:
 
-1. **Apresente-se em [Discussions](https://github.com/drnachio/postext/discussions)**: conte com o
-   que você trabalha e o que trouxe você até aqui. Nenhuma pergunta é básica demais, e esse é o
-   jeito mais rápido de a comunidade saber que você chegou.
-2. **Escolha uma [good first issue](https://github.com/drnachio/postext/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**:
-   elas são escolhidas para ser uma porta de entrada realista, sem exigir nenhum contexto histórico
-   escondido.
-3. **Traduza a documentação para um novo idioma, ou revise um**: hoje a documentação está em doze
-   idiomas. Cada idioma novo chega a leitores que não leem os outros.
+1. **Apresente-se em [Discussions](https://github.com/drnachio/postext/discussions)**: conte com o que trabalha e o que chamou sua atenção no Postext. Nenhuma dúvida é básica demais, e esse é o jeito mais direto de conhecer quem já está por aqui.
+2. **Pegue uma [good first issue](https://github.com/drnachio/postext/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**: essas tarefas são selecionadas de propósito para oferecer um ponto de partida realista, sem exigir conhecimento prévio de toda a base de código.
+3. **Traduza ou revise a documentação**: com doze idiomas publicados, cada revisão de fluidez e cada nova tradução abrem o projeto para pessoas que não leriam os guias de outra forma.
 
-Se você pretende escrever código, abra uma issue antes para discutir a abordagem: isso evita
-trabalho duplicado, e uma conversa rápida no começo poupa tempo de todo mundo.
+Se você for implementar alguma mudança no código, abra uma issue antes para conversar sobre a solução: um alinhamento rápido no começo evita retrabalho e economiza tempo de todo mundo.
 
-Mantenha cada arquivo de código abaixo de umas 600 linhas e cada pasta abaixo de uns 25 arquivos de código: um módulo que cresce além disso vira uma pasta com o mesmo nome, e o arquivo antigo fica como fachada que a reexporta. A CI verifica os limites com `node scripts/source-size.mjs --check` (veja *Code Layout* no CONTRIBUTING.md).
+Para manter a base de código legível, procure manter cada arquivo de código abaixo de 600 linhas e cada pasta abaixo de 25 arquivos. Quando um módulo passa desse limite, ele é dividido em uma subpasta com o mesmo nome, deixando o arquivo original apenas como fachada de reexportação. A integração contínua confere essa regra automaticamente com `node scripts/source-size.mjs --check` (veja *Code Layout* no `CONTRIBUTING.md`).
 
 ### O que ler em seguida
 
-Para se orientar antes de começar:
+Antes de abrir seu primeiro pull request, vale dar uma olhada em três guias que dão o mapa completo da casa:
 
-- **[Arquitetura](/pt/docs/architecture)**: como o pipeline de layout está estruturado e onde fica
-  cada subsistema.
-- **[Formato do documento](/pt/docs/document-format)**: a gramática de Markdown enriquecido que os
-  colaboradores estendem.
-- **[Sandbox](/pt/docs/sandbox)**: o ambiente de testes em que a maioria das mudanças é mais fácil
-  de ver e de testar.
+- **[Arquitetura](/pt/docs/architecture)**: como o pipeline de layout é dividido e onde vive cada subsistema.
+- **[Formato do documento](/pt/docs/document-format)**: a gramática de Markdown enriquecido que dá forma aos livros e artigos.
+- **[Sandbox](/pt/docs/sandbox)**: o ambiente interativo onde a maioria das mudanças fica mais rápida de visualizar e testar.
 
 
 ## A comunidade
 
-O Postext ainda está no começo, e é justamente isso que torna este momento especial. Quem chega
-agora não está só escrevendo código; está definindo as convenções, as prioridades e a cultura.
+O Postext ainda está em fase de consolidação, e é isso que torna este momento tão estimulante: quem chega agora não apenas entrega código, mas ajuda a moldar as convenções, as prioridades e o jeito de trabalhar do projeto.
 
-O projeto valoriza:
+Nossos princípios são simples:
 
-- **Design cuidadoso acima de velocidade.** Acertar as abstrações importa mais do que publicar
-  rápido. A tipografia foi refinada ao longo de séculos; podemos levar o tempo necessário para fazer
-  direito.
-- **Clareza acima de esperteza.** Um código fácil de ler e de entender vale mais do que um código
-  impressionante, mas opaco.
-- **Colaboração acima de território.** Ninguém é dono de uma parte do código. As ideias são
-  avaliadas pelo mérito, não por quem as propôs.
+- **Bom desenho antes de pressa.** Acertar as abstrações importa mais do que lançar às pressas. A tipografia levou séculos para amadurecer; podemos reservar o tempo necessário para construir do jeito certo.
+- **Clareza antes de malabarismo.** Um código direto, fácil de ler e manter vale muito mais do que uma solução brilhante, porém hermética.
+- **Colaboração antes de vaidade.** Ninguém é dono de um módulo ou diretório. Cada proposta é avaliada pelo mérito técnico e editorial, não por quem a escreveu.
 
-Todas as pessoas que contribuem recebem crédito. Este projeto existe porque há gente que escolhe
-dedicar seu tempo a melhorá-lo.
+Toda contribuição recebe o devido crédito. O Postext só avança porque existem pessoas dispostas a dedicar tempo e cuidado para torná-lo melhor.
 
 
 ## Visão
 
-O Postext quer se tornar o motor de layout padrão para o conteúdo editorial na web: a ferramenta a
-que editoras, revistas, jornais e plataformas de livros recorrem quando precisam de tipografia
-profissional.
+Nosso objetivo é fazer do Postext o motor de paginação de referência para publicações na web: a ferramenta aberta em que editoras, revistas, jornais e plataformas de livros possam confiar quando precisarem de tipografia profissional.
 
-Se você trabalha com desenvolvimento editorial e vem resolvendo esses problemas de diagramação
-sozinho, este é seu convite para resolvê-los uma vez, do jeito certo, junto com outras pessoas.
+Se você atua com tecnologia editorial e vem enfrentando esses mesmos desafios de diagramação por conta própria, fica o convite para resolvê-los uma única vez, com rigor e em comunidade.

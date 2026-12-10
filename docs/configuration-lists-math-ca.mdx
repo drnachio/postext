@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: llistes i matemàtiques',
   sidebarTitle: 'Llistes i matemàtiques',
-  description: "Les llistes amb pics i les numerades (marques, sagnats i llistes imbricades), les llistes de tasques, i la mida, el color i l'espaiat de les fórmules matemàtiques",
+  description: "Com configurar les llistes amb pics, les llistes numerades (marcadors, sagnats i nivells imbricats), les llistes de tasques i la composició de fórmules matemàtiques en LaTeX (mida, color, marges, retícula i numeració)",
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '19 min',
   order: 11,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix les llistes i les fórmules. Una llista amb pics marca cada element amb un símbol, i una llista numerada compta els elements amb números o lletres. Pots fixar la marca, el sagnat i l'espai de cada llista, i canviar-los per a les llistes que van dins d'altres llistes. Les llistes de tasques dibuixen una casella que es pot marcar. L'última secció fixa la mida, el color i l'espai al voltant de les fórmules matemàtiques.",
+  plainSummary: "Aquesta pàgina explica com configurar llistes i fórmules matemàtiques al teu llibre. A les llistes amb pics pots triar el símbol de cada nivell, el sagnat, l'espaiat i l'estil de les llistes de tasques amb caselles de verificació. A les llistes numerades pots combinar números, lletres i separadors diferents per a cada nivell d'imbricació, així com l'alineació dels marcadors. A l'última secció trobaràs tots els paràmetres per ajustar la mida, el color, els marges i la numeració automàtica de les fórmules LaTeX.",
 };
 
 # Configuració: llistes i matemàtiques
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Llistes amb pics
 
-La propietat `unorderedLists` controla com es renderitzen les llistes amb pics (`-`, `*`, `+`) i les llistes de tasques d'estil GFM (`- [ ]`, `- [x]`). S'admeten fins a cinc nivells d'imbricació.
+Una llista ben composta respira dins la caixa de text sense trencar el ritme de lectura. La propietat `unorderedLists` governa tant les llistes amb pics (`-`, `*`, `+`) com les llistes de tasques d'estil GFM (`- [ ]`, `- [x]`), amb fins a cinc nivells d'imbricació personalitzables.
 
 ### Valors per defecte de les llistes amb pics
 
@@ -35,25 +35,25 @@ La propietat `unorderedLists` controla com es renderitzen les llistes amb pics (
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>hereta <code>bodyText.fontFamily</code></td>
-      <td>Font del text dels elements.</td>
+      <td>Família tipogràfica del text dels elements.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color del text i dels pics dels elements. Enllaçat a l'entrada <code>main-color</code> de la paleta per defecte.</td>
+      <td>Color del text i dels pics. Enllaçat per defecte a l'entrada <code>main-color</code> de la paleta.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Gruix del text dels elements (100–900). Els pics hereten aquest gruix, tret que un nivell n'indiqui un altre.</td>
+      <td>Pes del text dels elements (100–900). Els pics hereten aquest pes llevat que un nivell n'indiqui un altre.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza el text dels elements en cursiva.</td>
+      <td>Compon el text dels elements en cursiva.</td>
     </tr>
     <tr>
       <td><code>bulletChar</code></td>
@@ -65,62 +65,64 @@ La propietat `unorderedLists` controla com es renderitzen les llistes amb pics (
       <td><code>bulletFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>Mida del glif del pic. Les unitats relatives s'escalen amb la mida del text de cos.</td>
+      <td>Mida del pic. Les unitats relatives s'escalen respecte al cos del text.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Espai horitzontal entre el pic i el text de l'element.</td>
+      <td>Espai horitzontal entre el pic i l'inici del text.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Sagnat base del nivell 1. Els nivells més profunds comencen on comença el text del nivell anterior, tret que se n'indiqui un altre (vegeu més avall).</td>
+      <td>Sagnat inicial del nivell 1. Els nivells inferiors s'alineen automàticament amb l'inici del text del nivell superior, tret que hi defineixis un valor propi (vegeu més avall).</td>
     </tr>
     <tr>
       <td><code>bulletVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Desplaçament vertical fi del pic. Els valors negatius el pugen; els positius l'abaixen.</td>
+      <td>Ajust vertical fi del pic. Els valors negatius el pugen; els positius l'abaixen.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espai abans i després del bloc de llista.</td>
+      <td>Espai abans i després del bloc complet de la llista.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Espai vertical extra entre elements, afegit a l'alçada de línia. Al voltant d'una llista imbricada en un element d'una altra s'aplica, a tots dos costats, el de la llista exterior: abans del primer element de la llista imbricada i després de l'últim (fins a postext 1.4, l'element que seguia una llista imbricada prenia l'espai d'aquesta).</td>
+      <td>Espai vertical extra entre elements, afegit a l'interlineat. Quan una llista va imbricada dins d'una altra, s'aplica l'espaiat de la llista exterior a tots dos costats: abans del primer element imbricat i després de l'últim (fins a postext 1.4, l'element posterior prenia l'espaiat de la llista interior).</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Arrodoneix cap amunt l'espai damunt de la llista perquè el primer element quedi a la retícula de base, com el text sota un encapçalament; <code>marginTop</code> passa a ser un mínim. El final de la llista retorna el flux a la retícula en qualsevol cas, així que amb <code>itemSpacing</code> a 0 tots els elements queden alineats amb el text de la columna contigua. Desactivat per defecte, com fins a postext 1.4: un <code>marginTop</code> que no és un nombre enter de línies deixa els elements fora de la retícula fins que acaba la llista. No afecta les llistes dins de requadres, perquè l'interior dels requadres queda fora de la retícula.</td>
+      <td>Arrodoneix cap amunt l'espai superior perquè el primer element s'assenti a la retícula de base, igual que el text sota un encapçalament; <code>marginTop</code> actua llavors com a mínim. El final de la llista retorna sempre el flux a la retícula, així que amb <code>itemSpacing</code> a 0 tots els elements s'alineen amb la columna contigua. Està desactivat per defecte, com fins a postext 1.4: un <code>marginTop</code> que no sigui múltiple de l'interlineat deixa els elements fora de la retícula fins que acaba la llista. No afecta les llistes dins de requadres, ja que el seu interior queda fora de la retícula.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan està activat, les línies de continuació s'alineen amb el primer caràcter del text en lloc de tornar sota el pic (sagnat francès).</td>
+      <td>Activa el sagnat francès: les línies de continuació s'alineen amb el primer caràcter del text en lloc de tornar sota el pic.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>UnorderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>Valors propis de cada nivell, de l'1 al 5. Vegeu més avall.</td>
+      <td>Personalitzacions per profunditat, del nivell 1 al 5. Vegeu la secció següent.</td>
     </tr>
   </tbody>
 </table>
 
 ### Extensions per a llistes de tasques
 
-Els elements de tasca GFM (`- [ ] …`, `- [x] …`) es renderitzen com a elements de llista no ordenada amb una casella en lloc del pic. El motor dibuixa la casella ell mateix, un quadrat en contorn amb una marca quan la tasca està feta: no es demana a cap font, de manera que és igual a totes les màquines, al canvas, al PDF, a l'HTML i a l'EPUB, i les tecnologies de suport llegeixen `☐` o `☑`. El costat fa 0,6 em a la mida del marcador (`bulletFontSize`, o el `fontSize` del nivell), i aquest és també l'espai que ocupa abans del `gap`; a la mida del text, s'assenta sobre la línia de base de la primera línia de l'element. El traç segueix el `fontWeight` del marcador, i el color, el `color` del marcador. Els camps següents només s'apliquen a les tasques:
+Les llistes de tasques d'estil GFM (`- [ ] …`, `- [x] …`) funcionen com a llistes no ordenades que substitueixen el pic per una casella de verificació. Per defecte, Postext dibuixa directament la casella —un quadrat en contorn, amb marca interior quan la tasca està completada— sense dependre de cap font. Així tens garantit un aspecte idèntic a qualsevol sistema operatiu i en totes les sortides (canvas, PDF, HTML i EPUB), mentre que els lectors de pantalla continuen anunciant `☐` o `☑`.
+
+El costat de la casella mesura `0,6 em` a la mida del marcador (`bulletFontSize` o el `fontSize` del nivell), que és també l'amplada reservada abans del `gap`; a la mida del text, reposa sobre la línia de base de la primera línia. El gruix del traç segueix el `fontWeight` del marcador, i el color, el seu `color`. Els paràmetres següents només afecten aquests elements de tasca:
 
 <table>
   <thead>
@@ -136,38 +138,38 @@ Els elements de tasca GFM (`- [ ] …`, `- [x] …`) es renderitzen com a elemen
       <td><code>taskCheckboxChar</code></td>
       <td><code>string</code></td>
       <td><code>'☐'</code></td>
-      <td>Caràcter d'una tasca no marcada. El valor per defecte no es compon com a text: el motor dibuixa la casella. Qualsevol altre caràcter es compon com a text en la font de la llista, que aleshores l'ha de contenir.</td>
+      <td>Marcador d'una tasca pendent. El valor per defecte es dibuixa vectorialment; si hi poses qualsevol altre caràcter, es compon com a text amb la font de la llista, que l'ha d'incloure.</td>
     </tr>
     <tr>
       <td><code>taskCheckedChar</code></td>
       <td><code>string</code></td>
       <td><code>'☑'</code></td>
-      <td>Caràcter d'una tasca completada. El valor per defecte també es dibuixa, com a casella amb marca; qualsevol altre caràcter es compon com a text en la font de la llista.</td>
+      <td>Marcador d'una tasca completada. El valor per defecte es dibuixa com a casella marcada; qualsevol altre caràcter es compon com a text amb la font de la llista.</td>
     </tr>
     <tr>
       <td><code>taskBox</code></td>
       <td><code>'drawn' | 'character'</code></td>
       <td><code>'drawn'</code></td>
-      <td>Com es componen els dos caràcters per defecte. <code>'drawn'</code>: el motor dibuixa la casella. <code>'character'</code>: <code>☐</code> i <code>☑</code> són text en la font de la llista, com fins a postext 1.28; en una font que no els té, el navegador tria una font del sistema, i el text de l'element comença després de l'amplada que dona aquesta font. Una configuració desada abans de <code>configVersion</code> 13 es llegeix amb <code>'character'</code> (<code>pinLegacyTaskBox</code>), de manera que les seves línies continuen on eren.</td>
+      <td>Defineix com es renderitzen els dos caràcters per defecte. <code>'drawn'</code> dibuixa la casella directament; <code>'character'</code> compon <code>☐</code> i <code>☑</code> com a glifs de text, com fins a postext 1.28 (si la font no els inclou, el navegador recorre a una font del sistema i l'amplada del marcador depèn d'aquesta). Les configuracions desades abans de <code>configVersion</code> 13 es migren amb <code>'character'</code> (<code>pinLegacyTaskBox</code>) perquè no es moguin les línies existents.</td>
     </tr>
     <tr>
       <td><code>taskCompletedStrikethrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Dibuixa una línia que ratlla el text de les tasques completades.</td>
+      <td>Ratlla el text de les tasques completades.</td>
     </tr>
     <tr>
       <td><code>taskCompletedColor</code></td>
       <td><code>ColorValue</code></td>
       <td>hereta el color de l'element</td>
-      <td>Color opcional aplicat al text de les tasques completades. Quan s'omet, es fa servir el color habitual de l'element.</td>
+      <td>Color opcional per al text de les tasques completades. Si l'omets, es manté el color habitual de la llista.</td>
     </tr>
   </tbody>
 </table>
 
 ### Sobreescriptures per nivell (llistes amb pics)
 
-Cada entrada de `levels` correspon a una profunditat (de l'1 al 5) i pot redefinir qualsevol de les propietats següents:
+Cada entrada de `levels` correspon a una profunditat (de l'1 al 5) i pot redefinir qualsevol d'aquestes propietats:
 
 <table>
   <thead>
@@ -178,18 +180,18 @@ Cada entrada de `levels` correspon a una profunditat (de l'1 al 5) i pot redefin
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Glif de pic per a aquesta profunditat.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Font del text en aquesta profunditat.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Mida del glif de pic en aquesta profunditat.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Color del text de l'element.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Gruix del text de l'element.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Activa la cursiva.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Sagnat explícit del pic en aquesta profunditat. Vegeu la regla d'encadenament a continuació.</td></tr>
-    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Desplaçament vertical fi del pic en aquesta profunditat.</td></tr>
+    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Glif de pic per a aquest nivell.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Família tipogràfica del text en aquest nivell.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Mida del pic en aquest nivell.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Color del text dels elements.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Pes del text dels elements.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Activa la cursiva en aquest nivell.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Sagnat explícit del pic en aquest nivell. Vegeu la regla d'encadenament a continuació.</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Ajust vertical fi del pic en aquest nivell.</td></tr>
   </tbody>
 </table>
 
-**Encadenament de sagnats.** El nivell 1 arrenca sempre amb l'`indent` general (per defecte, `0 em`: els pics queden enganxats a la vora de la columna). Per als nivells 2–5, si deixes `indent` sense definir, el motor col·loca el pic on comença el text del nivell *anterior* (sagnat del nivell superior + amplada del pic + `gap`). Defineix un `indent` explícit en un nivell per trencar l'encadenament i fixar aquesta profunditat on prefereixis.
+**Encadenament de sagnats.** El nivell 1 arrenca sempre amb l'`indent` general (per defecte `0 em`, amb els pics arran de columna). Als nivells del 2 al 5, si deixes `indent` sense definir, Postext col·loca automàticament el pic allà on comença el text del nivell *superior* (sagnat anterior + amplada del pic + `gap`). Si vols trencar aquesta cascada i situar una profunditat exacta en un altre punt, només cal assignar-li un `indent` explícit.
 
 ```ts
 unorderedLists: {
@@ -206,7 +208,8 @@ unorderedLists: {
 
 ## Llistes numerades
 
-La propietat `orderedLists` controla les llistes numerades (`1.`, `2)`, etc.). S'admeten fins a cinc nivells d'imbricació i cada profunditat pot fer servir un format de numeració diferent.
+La propietat `orderedLists` controla la composició de les llistes numerades (`1.`, `2)`, etc.). Admet fins a cinc nivells d'imbricació i permet assignar un sistema de numeració, un prefix, un separador i una alineació diferents a cada profunditat.
+
 ### Valors per defecte de les llistes numerades
 
 <table>
@@ -223,73 +226,73 @@ La propietat `orderedLists` controla les llistes numerades (`1.`, `2)`, etc.). S
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>hereta <code>bodyText.fontFamily</code></td>
-      <td>Font del text i del marcador numèric.</td>
+      <td>Família tipogràfica del text i del marcador numèric.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color del text i del marcador numèric. Enllaçat a l'entrada <code>main-color</code> de la paleta per defecte.</td>
+      <td>Color del text i del marcador numèric. Enllaçat per defecte a l'entrada <code>main-color</code> de la paleta.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Gruix del text i del marcador numèric (100–900).</td>
+      <td>Pes del text i del marcador numèric (100–900).</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Mostra el text en cursiva.</td>
+      <td>Compon el text en cursiva.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>OrderedListNumberFormat</code></td>
       <td><code>'arabic'</code></td>
-      <td>Estil de numeració: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, i els estils de l'Àsia oriental i de l'escriptura àrab (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…) i les lletres ciríl·liques (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code>…). També valen les grafies de les altres opcions (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; consulta <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">Grafies dels formats de numeració</a>); amb un valor desconegut, la llista es numera amb xifres aràbigues i Postext en dona un avís.</td>
+      <td>Sistema de numeració: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, així com els estils de l'Àsia oriental i de l'escriptura àrab (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…) i els ciríl·lics (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code>…). També s'accepten els àlies de les altres opcions (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; consulta <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">Grafies dels formats de numeració</a>). Davant d'un valor desconegut, la llista recorre a xifres aràbigues i emet un avís.</td>
     </tr>
     <tr>
       <td><code>prefix</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Text que precedeix el número, amb l'estil del separador: amb <code>'（'</code> aquí i <code>'）'</code> com a separador, una llista xinesa es numera （一）, （二）. Quan el separador es dibuixa com un tram propi, el prefix també, just abans del número.</td>
+      <td>Text anterior al número, que pren l'estil del separador: amb <code>'（'</code> com a prefix i <code>'）'</code> com a separador, una llista xinesa es numera （一）, （二）. Quan el separador es compon com un tram independent, el prefix també, just davant del número.</td>
     </tr>
     <tr>
       <td><code>separator</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Caràcter situat entre el número i el text, normalment <code>'.'</code> o <code>')'</code>.</td>
+      <td>Caràcter situat entre el número i el text, habitualment <code>'.'</code> o <code>')'</code>.</td>
     </tr>
     <tr>
       <td><code>separatorFontFamily</code></td>
       <td><code>string</code></td>
       <td>hereta <code>fontFamily</code></td>
-      <td>Font del separador. Quan l'estil del separador difereix en algun aspecte del del número, el separador es dibuixa com un tram propi després del número (alineat a la dreta); per exemple, <code>1</code> en Optima Bold negre seguit de <code>•</code> en DIN Pro Bold blau.</td>
+      <td>Font del separador. Quan l'estil del separador difereix del del número en qualsevol atribut, el motor el compon com un tram separat just darrere el número (alineat a la dreta) —per exemple, <code>1</code> en Optima Bold negre seguit de <code>•</code> en DIN Pro Bold blau.</td>
     </tr>
     <tr>
       <td><code>separatorFontWeight</code></td>
       <td><code>number</code></td>
       <td>hereta <code>fontWeight</code></td>
-      <td>Gruix del separador (100–900).</td>
+      <td>Pes del separador (100–900).</td>
     </tr>
     <tr>
       <td><code>separatorItalic</code></td>
       <td><code>boolean</code></td>
       <td>hereta <code>italic</code></td>
-      <td>Mostra el separador en cursiva.</td>
+      <td>Compon el separador en cursiva.</td>
     </tr>
     <tr>
       <td><code>separatorColor</code></td>
       <td><code>ColorValue</code></td>
       <td>hereta <code>color</code></td>
-      <td>Color del separador. Es respecten les referències a la paleta.</td>
+      <td>Color del separador. Admet referències a la paleta.</td>
     </tr>
     <tr>
       <td><code>separatorGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Espai entre el número i el separador. El text de l'element continua començant <code>gap</code> després del separador.</td>
+      <td>Espai entre el número i el separador. El text de l'element continua arrencant a una distància <code>gap</code> del separador.</td>
     </tr>
     <tr>
       <td><code>numberFontSize</code></td>
@@ -301,19 +304,19 @@ La propietat `orderedLists` controla les llistes numerades (`1.`, `2)`, etc.). S
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Espai horitzontal entre el número i el text de l'element.</td>
+      <td>Espai horitzontal entre el marcador numèric i el text de l'element.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Sagnat base per al nivell 1; els nivells més profunds s'encadenen des de l'inici del text del nivell anterior, tret que s'especifiqui una altra cosa.</td>
+      <td>Sagnat base del nivell 1; els nivells més profunds s'encadenen des de l'inici del text del nivell superior, tret que hi fixis un altre valor.</td>
     </tr>
     <tr>
       <td><code>numberVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Desplaçament vertical fi del marcador numèric.</td>
+      <td>Ajust vertical fi del marcador numèric.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
@@ -325,46 +328,46 @@ La propietat `orderedLists` controla les llistes numerades (`1.`, `2)`, etc.). S
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Espai vertical addicional entre elements. Al voltant d'una llista imbricada dins d'un element d'una altra s'aplica, a tots dos costats, el de la llista exterior: abans del primer element de la llista imbricada i després de l'últim (fins a postext 1.4, l'element que seguia una llista imbricada prenia l'espai d'aquesta).</td>
+      <td>Espai vertical extra entre elements. Al voltant d'una llista imbricada s'aplica l'espaiat de la llista exterior a tots dos costats: abans del primer element imbricat i després de l'últim (fins a postext 1.4, l'element posterior prenia l'espaiat de la llista imbricada).</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Arrodoneix cap amunt l'espai sobre la llista perquè el primer número quedi a la retícula de base, com el text sota un encapçalament; <code>marginTop</code> passa a ser un mínim. El final de la llista torna el flux a la retícula en qualsevol cas, de manera que amb <code>itemSpacing</code> a 0 tots els elements queden alineats amb el text de la columna del costat. Desactivat per defecte, com fins a postext 1.4: un <code>marginTop</code> que no és un nombre enter de línies deixa els elements fora de la retícula fins que acaba la llista. No afecta les llistes dins de requadres, perquè l'interior dels requadres queda fora de la retícula.</td>
+      <td>Arrodoneix cap amunt l'espai sobre la llista perquè el primer element caigui a la retícula de base, igual que el text sota un encapçalament; <code>marginTop</code> actua llavors com a mínim. El final de la llista retorna sempre el flux a la retícula, de manera que amb <code>itemSpacing</code> a 0 tots els elements s'alineen amb la columna del costat. Desactivat per defecte, com fins a postext 1.4: un <code>marginTop</code> que no sigui múltiple de l'interlineat deixa els elements fora de la retícula fins al final de la llista. No afecta les llistes dins de requadres, perquè el seu interior queda fora de la retícula.</td>
     </tr>
     <tr>
       <td><code>numberWidth</code></td>
       <td><code>'run' | 'level' | 'item'</code></td>
       <td><code>'run'</code></td>
-      <td>L'amplada de la columna de números d'un element, que fixa on comença el text; els números s'alineen a la dreta dins d'aquesta columna. <code>'run'</code>: el número més ample del tram de l'element (els elements d'una mateixa profunditat que només tenen elements més profunds entre ells). Una figura, un paràgraf o un requadre entre dos elements obre un tram nou, de manera que <code>ii)</code> després d'una taula pot començar el text una mica més a la dreta que <code>i)</code> abans de la taula, i una llista de nou elements compon el text més a l'esquerra que una de dotze. <code>'level'</code>: el número més ample d'aquella profunditat en tot el document (el capítol, en un llibre), de manera que totes les llistes, i cada part d'una llista interrompuda, comencen el text al mateix lloc, com ja fan els sagnats dels nivells més profunds. <code>'item'</code>: el número del mateix element, de manera que el text de cada element comença un <code>gap</code> després de la seva etiqueta: <span lang="ja" className="font-body">第九條</span> i <span lang="ja" className="font-body">第十一條</span> van seguits del mateix espai i els textos comencen en llocs diferents, tal com el Butlletí Oficial japonès imprimeix els articles d'una llei. Les línies de continuació segueixen <code>hangingIndent</code>: amb <code>false</code> tornen al sagnat de la llista, amb <code>true</code> pengen sota el text del mateix element. El sagnat d'un nivell més profund continua sent un sol valor per nivell. Des de postext 1.28.</td>
+      <td>Amplada de la columna reservada als números, que determina on comença el text (els números s'hi alineen a la dreta per defecte). <code>'run'</code> ajusta l'amplada al número més ample de cada tram continu d'elements d'una mateixa profunditat: si una figura, un paràgraf o un requadre interromp la llista, s'obre un tram nou (així, <code>ii)</code> després d'una taula pot iniciar el text lleugerament més a la dreta que <code>i)</code> abans de la taula, i una llista de nou elements arrenca més a l'esquerra que una de dotze). <code>'level'</code> fa servir el número més ample d'aquella profunditat en tot el document (o capítol), de manera que totes les llistes i fragments comparteixen exactament el mateix marge de text, com ja fan els nivells inferiors. <code>'item'</code> ajusta la columna al número de cada element concret, de manera que el text arrenca sempre a un <code>gap</code> de la seva etiqueta: <span lang="ja" className="font-body">第九條</span> i <span lang="ja" className="font-body">第十一條</span> porten el mateix espai al darrere i els textos comencen en punts diferents, a l'estil del Butlletí Oficial japonès. Les línies de continuació obeeixen <code>hangingIndent</code> (<code>false</code> torna al sagnat de la llista; <code>true</code> penja sota el text de l'element) i els nivells inferiors mantenen un únic sagnat per nivell. Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>numberAlign</code></td>
       <td><code>'end' | 'start'</code></td>
       <td><code>'end'</code></td>
-      <td>Com se situa un número dins la columna. <code>'end'</code>: al costat del text, de manera que els números d'un tram acaben al mateix punt i <code>9.</code> i <code>10.</code> alineen els punts. <code>'start'</code>: al principi de la columna (l'esquerra en una pàgina d'esquerra a dreta, la dreta en una de dreta a esquerra, el cap de la línia en text vertical), de manera que les etiquetes de llargada diferent comencen al mateix punt, com els articles d'una llei (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). La columna conserva l'amplada que li dona <code>numberWidth</code>, de manera que el text dels elements comença al mateix lloc en tots dos casos; amb un separador d'estil propi, el separador va darrere del número. Des de postext 1.26. Amb <code>numberWidth: 'item'</code> la columna és el mateix número, de manera que tots dos valors componen la mateixa llista.</td>
+      <td>Com s'alinea el número dins la seva columna. <code>'end'</code> l'enganxa al costat del text perquè tots els marcadors d'un tram acabin al mateix eix (<code>9.</code> i <code>10.</code> alineen el punt). <code>'start'</code> l'alinea a l'inici de la columna (esquerra en text d'esquerra a dreta, dreta en dreta a esquerra, cap de línia en text vertical), ideal per a etiquetes de llargada desigual que han de començar alineades, com els articles d'una llei (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). La columna conserva sempre l'amplada fixada per <code>numberWidth</code>, així que el text comença al mateix punt en tots dos casos; si el separador té estil propi, es col·loca darrere del número. Des de postext 1.26. Amb <code>numberWidth: 'item'</code> la columna coincideix amb el número i tots dos valors produeixen la mateixa composició.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Les línies de continuació s'alineen amb el primer caràcter del text, no sota el número.</td>
+      <td>Les línies de continuació s'alineen amb el primer caràcter del text en lloc de retornar sota el número.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>OrderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>Sobreescriptures per profunditat per als nivells 1–5.</td>
+      <td>Sobreescriptures per profunditat per als nivells de l'1 al 5.</td>
     </tr>
   </tbody>
 </table>
 
 ### Sobreescriptures per nivell (llistes numerades)
 
-Cada entrada de `levels` pot redefinir `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` i l'estil del separador (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`); s'hi aplica el mateix encadenament de sagnats que a les llistes no ordenades. L'estil del separador d'un nivell hereta l'estil del número d'aquell nivell, tret que s'indiqui l'opció general del separador.
+Cada entrada de `levels` pot redefinir `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` i tots els atributs del separador (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`). S'hi aplica la mateixa regla d'encadenament de sagnats que a les llistes amb pics. L'estil del separador d'un nivell hereta l'estil del número d'aquell mateix nivell, tret que hi hagi una opció general de separador definida.
 
-**Alineació a la dreta.** El motor mesura el número formatat més ample dins de cada tram i sagna tots els elements d'aquest tram perquè els marcadors quedin alineats per la vora dreta. Una llista de deu elements mostrada com `1.` – `10.` desplaça els números d'una xifra cap a la dreta perquè el separador caigui sempre a la mateixa columna.
+**Alineació òptica dels números.** Per defecte (`numberAlign: 'end'`), el motor mesura el marcador més ample de cada tram i reserva aquest espai per a tots els elements, alineant els números per la dreta. En una llista de deu elements (`1.` – `10.`), els números d'una sola xifra es desplacen lleugerament cap a la dreta perquè tots els punts caiguin perfectament en columna.
 
 ```ts
 orderedLists: {
@@ -377,7 +380,7 @@ orderedLists: {
 }
 ```
 
-Així s'obté la clàssica combinació imbricada:
+Aquesta configuració produeix la jerarquia editorial clàssica:
 
 ```
 1. Primer element
@@ -387,7 +390,7 @@ Així s'obté la clàssica combinació imbricada:
 2. Segon element
 ```
 
-La jerarquia dels documents xinesos (GB/T 15834—2011, annex B.3) té cinc nivells: 一、, després （一）, després 1., després （1） i després ①:
+Si maquetes documents xinesos seguint la norma GB/T 15834—2011 (annex B.3), pots definir els cinc nivells reglamentaris (`一、`, `（一）`, `1.`, `（1）` i `①`) així:
 
 ```ts
 orderedLists: {
@@ -404,23 +407,23 @@ orderedLists: {
 
 ## Matemàtiques
 
-La propietat `math` controla com s'analitzen i es mostren les fórmules LaTeX escrites entre delimitadors `$...$` (en línia) i `$$...$$` (en bloc). El motor subjacent és MathJax (el paquet `mathjax-full`) en mode de sortida SVG, rasteritzat al canvas i incrustat com a glifs escalables al PDF.
+La propietat `math` governa com s'analitzen i es componen les fórmules LaTeX delimitades per `$...$` (en línia) i `$$...$$` (destacades en bloc). Per sota, Postext fa servir MathJax (`mathjax-full`) en mode de sortida SVG, que es rasteritza amb nitidesa al canvas i s'incrusta com a traçats vectorials escalables al PDF.
 
 ```ts
 interface MathConfig {
-  enabled?: boolean;        // Mostrar el LaTeX. Si és false, els spans surten com a TeX literal.
-  fontSizeScale?: number;   // × la mida del text que envolta la fórmula (la del cos en les fórmules en bloc).
-  color?: ColorValue;       // Color de la fórmula; hereta el del cos si s'omet.
-  marginTop?: Dimension;    // Espai damunt de les fórmules en bloc.
-  marginBottom?: Dimension; // Espai mínim a sota; l'ajust a la retícula el pot augmentar.
+  enabled?: boolean;        // Compondre el LaTeX. Si és false, surt com a codi TeX literal.
+  fontSizeScale?: number;   // Factor multiplicador sobre la mida del text circumdant (o del cos en blocs).
+  color?: ColorValue;       // Color de la fórmula; si s'omet, hereta el color del text de cos.
+  marginTop?: Dimension;    // Espai superior de les fórmules en bloc.
+  marginBottom?: Dimension; // Espai inferior mínim; l'ajust a la retícula el pot ampliar.
   indentAfterDisplay?: boolean; // Sagnar el paràgraf que segueix una fórmula en bloc.
-  keepWithLeadIn?: boolean; // Mantenir una fórmula en bloc amb la línia que la introdueix.
-  equationNumbering?: {      // Numerar les fórmules en bloc que porten un \label.
+  keepWithLeadIn?: boolean; // Mantenir la fórmula en bloc juntament amb la línia que la introdueix.
+  equationNumbering?: {      // Numeració de les fórmules en bloc amb \label.
     enabled?: boolean;           // per defecte true
     numberingTemplate?: string;  // '{n}'; '{h1}.{n}' numera per capítol
     resetOn?: ResourceCounterReset; // 'never' | 'h1' … 'h6'
     counterFormat?: ResourceCounterFormat; // 'decimal'
-    format?: string;             // '({n})': el que imprimeixen la fórmula i \eqref
+    format?: string;             // '({n})': aspecte imprès a la fórmula i a \eqref
   };
 }
 ```
@@ -439,61 +442,61 @@ interface MathConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Amb `false`, els trams `$...$` i `$$...$$` encara s'analitzen (els avisos per delimitadors sense tancar es continuen generant), però es mostren com a codi TeX literal. És útil quan el contingut conté signes de dòlar a propòsit o quan vols desactivar del tot la renderització de les fórmules.</td>
+      <td>Si el poses a <code>false</code>, els trams <code>$...$</code> i <code>$$...$$</code> continuen analitzant-se (i avisant si falta algun delimitador de tancament), però es mostren com a TeX literal. És pràctic quan el text conté signes de dòlar literals o quan vols desactivar temporalment la composició matemàtica.</td>
     </tr>
     <tr>
       <td><code>fontSizeScale</code></td>
       <td><code>number</code></td>
       <td><code>1.0</code></td>
-      <td>Multiplicador aplicat a la mida del text que envolta la fórmula abans de renderitzar-la: un em de la font TeX de la fórmula mesura aquesta mida × `fontSizeScale`. La mida és `bodyText.fontSize` per a una fórmula en bloc i per a les fórmules en línia del text de cos, i la del bloc que la conté per a una fórmula en línia en un encapçalament, un estil de paràgraf, un peu o el cos d'un requadre. 1.0 la iguala al text que l'envolta; els valors entre 0.9 i 1.1 són habituals quan la font matemàtica sembla lleugerament més gran o més petita que la font del text. **Canvia a postext 1.5:** fins a la 1.4 les fórmules sortien al voltant d'un 13 % més grans (consulta més avall).</td>
+      <td>Multiplicador aplicat a la mida del text que envolta la fórmula: un <code>em</code> de la font TeX mesura aquesta mida × <code>fontSizeScale</code>. Pren <code>bodyText.fontSize</code> per a les fórmules en bloc i les en línia dins del cos, i la mida del bloc contenidor quan la fórmula apareix en un encapçalament, un estil de paràgraf, un peu o un requadre. Un valor d'<code>1.0</code> iguala la mida nominal; entre <code>0.9</code> i <code>1.1</code> permet harmonitzar l'altura d'x amb la família tipogràfica del llibre. <strong>Canvi a postext 1.5:</strong> fins a la 1.4 les fórmules sortien al voltant d'un 13 % més grans (vegeu més avall).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>hereta el del text de cos</td>
-      <td>Color de la fórmula renderitzada. Omet-lo per heretar `bodyText.color`. Fixa'l explícitament quan vulguis que les fórmules tinguin un color diferent del text, per exemple el mateix color d'accent dels encapçalaments.</td>
+      <td>Color de les fórmules. Si l'omets, hereta <code>bodyText.color</code>; fixa'l explícitament si vols destacar les equacions amb un color d'accent, com el dels encapçalaments.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Espai per sobre d'una fórmula en bloc. S'ignora en les fórmules en línia.</td>
+      <td>Espai per sobre d'una fórmula en bloc. No s'aplica a les fórmules en línia.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Espai per sota d'una fórmula en bloc. És un **mínim**: l'ajust a la retícula el pot ampliar perquè la línia de base següent caigui en una línia de la retícula (tant si <code>page.baselineGrid</code> dibuixa la retícula com si no).</td>
+      <td>Espai per sota d'una fórmula en bloc. Funciona com un <strong>mínim</strong>: si <code>snapToGrid</code> és actiu, l'ajust a la retícula pot ampliar-lo perquè la línia de base següent caigui exactament sobre la retícula (tant si <code>page.baselineGrid</code> és visible com si no).</td>
     </tr>
     <tr>
       <td><code>indentAfterDisplay</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Sagna la primera línia del paràgraf que segueix una fórmula en bloc, com qualsevol altre paràgraf. Amb <code>false</code>, tot paràgraf just després d'una fórmula en bloc es compon sense sagnat, com a continuació de la frase que la fórmula ha interromput («on <em>L</em> és…»). Després d'una fórmula escrita dins d'un paràgraf —sense cap línia en blanc ni a sobre ni a sota— el text no se sagna mai: el que s'escriu sota el seu <code>$$</code> de tancament continua aquell paràgraf (consulta <a href="/ca/docs/document-format-inline#fórmules-matemàtiques">Fórmules matemàtiques</a>).</td>
+      <td>Sagna la primera línia del paràgraf que segueix una fórmula en bloc, com qualsevol paràgraf nou. Posa'l a <code>false</code> si vols que el text immediatament posterior es compongui sense sagnat, com a continuació de la frase («on <em>L</em> és…»). Tingues en compte que una fórmula escrita dins d'un paràgraf —sense línies en blanc a sobre ni a sota— no provoca mai sagnat a la represa, perquè el text que segueix el <code>$$</code> continua el mateix paràgraf (consulta <a href="/ca/docs/document-format-inline#fórmules-matemàtiques">Fórmules matemàtiques</a>).</td>
     </tr>
     <tr>
       <td><code>keepWithLeadIn</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Manté una fórmula en bloc a la columna de la línia que la introdueix, com la penalització <code>\predisplaypenalty</code> de TeX. Quan la fórmula no cap sota l'última línia del paràgraf anterior, aquesta línia passa amb la fórmula a la columna o pàgina següent; quan les línies que quedarien enrere són menys de <code>bodyText.widowMinLines</code> (menys d'una si <code>bodyText.avoidWidows</code> està desactivat), un paràgraf que comença en aquella columna passa sencer (amb els encapçalaments que tanquen la columna per damunt, segons <code>headings.keepWithNext</code>). La línia que passa queda sola a dalt de tot de la columna següent, digui el que digui la regla de les òrfenes. Amb <code>false</code>, la fórmula passa sola, i la línia que la introdueix pot tancar la columna de dalt o quedar sobre una figura que encapçala la següent.</td>
+      <td>Evita que una fórmula en bloc quedi separada al principi d'una columna nova respecte a la línia que la introdueix, de manera anàloga a <code>\predisplaypenalty</code> de TeX. Si la fórmula no cap sota l'última línia del paràgraf anterior, arrossega aquella línia cap a la columna o pàgina següent; si darrere quedessin menys línies que <code>bodyText.widowMinLines</code> (menys d'una quan <code>bodyText.avoidWidows</code> és <code>false</code>), el paràgraf que comença en aquella columna passa sencer (juntament amb els encapçalaments vinculats per <code>headings.keepWithNext</code>). La línia arrossegada pot quedar sola a dalt de la columna següent independentment de la regla d'òrfenes. Amb <code>false</code>, la fórmula salta sola i la frase introductòria pot tancar la columna anterior o quedar sobre una figura a la següent.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si una fórmula destacada s’assenta a la retícula de base: el flux hi torna sota la fórmula. <code>false</code> conserva els marges exactes. Al Sandbox: <strong>Tornar a la retícula després de les fórmules</strong>.</td>
+      <td>Retorna el flux del text a la retícula de base just després d'una fórmula destacada. Amb <code>false</code> es respecten exactament els marges configurats. Al Sandbox: <strong>Tornar a la retícula després de les fórmules</strong>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comença una fórmula destacada en una línia de la retícula: l’espai de damunt s’arrodoneix fins a la següent, acabi com acabi el bloc anterior. Apagat per defecte. Al Sandbox: <strong>Començar les fórmules en una línia de la retícula</strong>.</td>
+      <td>Fa començar les fórmules destacades sobre una línia de la retícula de base, arrodonint cap amunt l'espai superior sigui quin sigui el bloc anterior. Desactivat per defecte. Al Sandbox: <strong>Començar les fórmules en una línia de la retícula</strong>.</td>
     </tr>
     <tr>
       <td><code>equationNumbering</code></td>
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
-      <td>Com es numeren les fórmules en bloc que porten un <code>\label</code> (vegeu <em>Equacions numerades</em> més avall). <code>numberingTemplate</code>, <code>resetOn</code> i <code>counterFormat</code> funcionen com els d'un tipus de recurs: <code>'&#123;h1&#125;.&#123;n&#125;'</code> amb <code>resetOn: 'h1'</code> numera (2.1), (2.2)… per capítol, i <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> amb <code>'h2'</code>, per secció. <code>format</code> és el número tal com l'imprimeixen la fórmula i <code>\eqref</code>, amb <code>&#123;n&#125;</code> al lloc del número: <code>'[&#123;n&#125;]'</code> compon [3]. <code>enabled: false</code> no numera res: un <code>\label</code> es descarta i una referència que hi apunta n'imprimeix la pàgina. Un token admet també un estil després de dos punts (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>: (A.1) en un apèndix amb lletra).</td>
+      <td>Controla la numeració de les fórmules en bloc que inclouen <code>\label</code> (vegeu <em>Equacions numerades</em> més avall). <code>numberingTemplate</code>, <code>resetOn</code> i <code>counterFormat</code> segueixen les mateixes regles que un tipus de recurs: <code>'&#123;h1&#125;.&#123;n&#125;'</code> amb <code>resetOn: 'h1'</code> genera (2.1), (2.2)… per capítol, i <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> amb <code>'h2'</code>, per secció. <code>format</code> defineix el marc que imprimeixen la fórmula i <code>\eqref</code> (amb <code>'[&#123;n&#125;]'</code> s'imprimeix [3]). Amb <code>enabled: false</code> no es numera cap equació: els <code>\label</code> es descarten i les referències n'imprimeixen la pàgina. Cada token admet un estil després de dos punts (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code> produeix (A.1) en un apèndix).</td>
     </tr>
   </tbody>
 </table>
@@ -508,43 +511,56 @@ math: {
 }
 ```
 
-**Mida de les fórmules, canvia a postext 1.5.** MathJax dona la caixa de cada fórmula en `ex`, i un `ex` de la seva font TeX mesura 0,442 em. Fins a postext 1.4 el motor el prenia per mig em, de manera que cada fórmula es componia al voltant d'un 13 % més gran que `bodyText.fontSize × fontSizeScale`. Ara les fórmules surten de la mida documentada, i les línies i pàgines amb matemàtiques es recomponen. Una configuració escrita en codi per a la 1.4 conserva la mida de les fórmules de la 1.4 si passa per `pinLegacyMathSize`, de `postext/bundle`, una sola vegada i tal com està escrita:
+**Canvi en la mida de les fórmules a postext 1.5.** MathJax expressa la caixa de cada fórmula en `ex`, i a la seva font TeX un `ex` equival a `0,442 em`. Fins a postext 1.4 el motor assumia `0,5 em`, de manera que totes les fórmules sortien aproximadament un 13 % més grans que `bodyText.fontSize × fontSizeScale`. A partir de la 1.5 la mida és l'exacta documentada, cosa que pot recompondre línies i pàgines amb matemàtiques. Si tens una configuració escrita en codi per a la 1.4 i vols mantenir exactament la mida anterior, passa-la una sola vegada per `pinLegacyMathSize` (de `postext/bundle`):
 
 ```ts
 import { pinLegacyMathSize } from 'postext/bundle';
 
-config = pinLegacyMathSize(config); // fórmules, i l'espai al voltant de les fórmules en bloc, com les componia la 1.4
+config = pinLegacyMathSize(config); // conserva la mida de les fórmules i els marges de les fórmules en bloc de la 1.4
 ```
 
-Hi ha altres canvis de regles a la 1.5 que també poden moure les teves pàgines: els salts dels encapçalaments, l'espai al voltant d'una figura en línia (en el text corregut i en els requadres), les marques en línia dels encapçalaments, la mida de les caplletres, el lloc que es deixa sota una línia acabada en dos punts per a la llista que introdueix, les línies que el tall d'una caixa deixa d'un paràgraf o d'un element de llista, els salts de línia després d'un guió llarg, la composició del text en bandera, la divisió d'un paràgraf sota un encapçalament, els salts de línia després del guionet d'un compost i l'espai sota un contenidor `:::paragraphs`. `migrateConfig`, executada una sola vegada amb el Markdown que maqueta aquesta configuració, fixa els canvis que necessita aquest text, inclosa la mida de les fórmules (consulta [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)):
+La versió 1.5 també va introduir altres ajustos de regles que poden desplaçar salts de pàgina: els salts dels encapçalaments, l'espai al voltant de les figures en línia (al text corregut i als requadres), les marques en línia dels encapçalaments, la mida de les caplletres, l'espai reservat sota una línia acabada en dos punts abans d'una llista, les línies residuals quan es parteix un requadre sobre un paràgraf o una llista, els salts de línia després d'un guió llarg o del guionet d'un mot compost, la composició en bandera, la divisió d'un paràgraf sota un encapçalament i l'espai sota un contenidor `:::paragraphs`. Si vols conservar intacte el comportament de la 1.4 per a un llibre concret, passa la configuració una sola vegada per `migrateConfig` amb el Markdown del llibre (consulta [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)):
 
 ```ts
 import { migrateConfig } from 'postext/bundle';
 
-config = migrateConfig(config, undefined, { content: markdown }); // salts d'encapçalament, fórmules, espais en línia, marques dels encapçalaments, caplletres, dos punts, talls de les caixes, guions llargs, compostos, text en bandera, divisions sota un encapçalament i espai sota els contenidors com els componia la 1.4
+config = migrateConfig(config, undefined, { content: markdown }); // fixa totes les regles de la 1.4 necessàries per a aquest text
 ```
 
-Així s'evita el que moverien aquests canvis de regles, però no es conserven totes les pàgines de la 1.4. La 1.5 també corregeix errors de composició, i les correccions no es poden fixar: una configuració antiga les rep igual que una de nova, de manera que una pàgina afectada encara es pot moure. Entre aquestes correccions: un encapçalament a tota la pàgina sense disseny propi es mesura a l'amplada de la pàgina i es compon amb l'interlineat del seu nivell; en un disseny d'encapçalament no es reserva res sota la línia de base d'una caplletra; una caplletra pren el color de la paleta de la secció i es compon fins i tot en un text de disseny amb un `overflow` diferent de `'wrap'`, que llavors passa a la línia següent; un paràgraf dins d'una caixa pinta el tracking amb què es va mesurar; una caixa partida conserva la columna de la icona a cada fragment; una línia d'una caixa que estiraria els espais més de 3× es compon en bandera, com en el text corregut; la palanca dels paràgrafs fluixos no deixa mai una línia justificada més ampla del que permet `maxWordSpacing`; una caixa flotant conserva un `marginBottom` (en una banda superior) o un `marginTop` (en una banda inferior) més gran que l'espai dels flotants; un text de disseny centrat o alineat a la dreta amb tracking (una capçalera, el títol d'una obertura) es col·loca per les seves lletres, sense el tracking que segueix l'última; sota una obertura a tota la pàgina, el text que obre la segona columna comença on començaria el text just a sota de l'obertura, també quan l'obertura va seguida d'un encapçalament; la línia de punts de l'índex general s'atura abans del número de pàgina en una font amb un kerning que separa una sèrie de punts; una capçalera llegeix l'encapçalament tal com està escrit, sense espai on una de les línies acaba després d'un guionet o un guió llarg o dins d'una paraula tallada per l'amplada (`MEDIOAMBIENTALES`, no `MEDIOAMBIENTALE S`), i el `{titleText}` del disseny d'un encapçalament el llegeix igual (`thousand-colour`, no `thousand- colour`); un text ancorat al peu o al centre de la franja d'un disseny d'encapçalament manté la franja prou alta per contenir-lo, de manera que ja no puja sobre el text que precedeix l'encapçalament; una paraula més ampla que la línia, tallada al costat d'un guionet que ja porta, es talla darrere d'aquest guionet i no en rep cap altre; l'element que segueix una llista imbricada dins d'una altra pren l'`itemSpacing` de la llista a què pertany, no el de la imbricada; i la resta d'una paraula tallada per ser més ampla que la línia conserva els seus punts de tall, de manera que una adreça web continua tallant-se per les juntures i un compost pels guionets en lloc de per les síl·labes del diccionari.
+Aquesta migració evita els desplaçaments deguts als canvis de regles, però no pot congelar les correccions d'errors de composició de la 1.5: les correccions s'apliquen tant a configuracions antigues com noves, de manera que alguna pàgina concreta encara es pot ajustar. Entre aquestes correccions destaquen:
 
-`pinLegacyMathSize` multiplica l'escala per 1,1312 (0,5 ÷ 0,442) i divideix pel mateix factor els marges de les fórmules en bloc en `em`. Amb l'escala sola no n'hi ha prou en un llibre amb fórmules en bloc: els seus marges són mesures de la mida de la fórmula mateixa, de manera que creixerien el mateix 13 % i empènyerien cap avall el text que les segueix. Escrits per als marges per defecte, els tres valors són:
+- Un encapçalament a tota l'amplada sense disseny propi es mesura a l'amplada de la pàgina i es compon amb l'interlineat del seu nivell.
+- En un disseny d'encapçalament ja no es reserva espai extra sota la línia de base d'una caplletra; a més, la caplletra pren el color de la paleta de la secció i es compon fins i tot en textos amb un `overflow` diferent de `'wrap'`, que salten a la línia següent.
+- Els paràgrafs dins d'un requadre es pinten amb el mateix tracking amb què s'han mesurat; els requadres partits conserven la columna de la icona en cada fragment; i les línies d'un requadre que haurien d'estirar els espais més de 3× passen automàticament a composició en bandera, com en el text corregut.
+- L'opció de paràgrafs fluixos no permet mai una línia justificada més ampla del que autoritza `maxWordSpacing`.
+- Els requadres flotants respecten un `marginBottom` (en banda superior) o un `marginTop` (en banda inferior) més gran que l'espai estàndard dels flotants.
+- Els textos de disseny centrats o alineats a la dreta amb tracking (capçaleres, títols d'obertura) es col·loquen segons l'amplada real de les lletres, sense comptar el tracking posterior a l'últim caràcter.
+- Sota una obertura a tota la pàgina, la segona columna comença a la mateixa altura que el text de la primera, fins i tot quan l'obertura va seguida d'un encapçalament.
+- La línia de punts de l'índex general s'atura sempre abans del número de pàgina, fins i tot en fonts amb kerning que eixampla les sèries de punts.
+- Les capçaleres i `{titleText}` reprodueixen el text de l'encapçalament sense afegir espais falsos allà on una línia acaba després d'un guionet, d'un guió llarg o d'un mot partit per amplada (`MEDIOAMBIENTALES` en lloc de `MEDIOAMBIENTALE S`; `thousand-colour` en lloc de `thousand- colour`).
+- Els textos ancorats al peu o al centre d'una franja d'encapçalament mantenen la franja prou alta per encabir-los sense envair el text anterior.
+- Una paraula més ampla que la línia que ja conté un guionet es parteix per aquell guionet sense afegir-ne un altre, i la resta d'una paraula partida conserva els seus punts de tall naturals (les adreces web es continuen tallant per les juntures i els mots compostos pels guionets, en lloc d'aplicar-hi partició sil·làbica).
+- L'element que segueix una llista imbricada adopta l'`itemSpacing` de la llista exterior i no el de la imbricada.
+
+Internament, `pinLegacyMathSize` multiplica `fontSizeScale` per `1,1312` (`0,5 ÷ 0,442`) i divideix pel mateix factor els marges en `em` de les fórmules en bloc. Sense ajustar els marges, com que estan expressats en unitats relatives a la fórmula mateixa, creixerien també un 13 % i desplaçarien el text inferior. Per als marges per defecte, l'equivalent exacte és:
 
 ```ts
 math: {
   fontSizeScale: 1.131,
   marginTop: { value: 0.7072, unit: 'em' },
   marginBottom: { value: 0.7072, unit: 'em' },
-} // fórmules tan grans com les componia la 1.4, amb l'espai que els deixava al voltant
+} // mateixa mida i espaiat de fórmules en bloc que a la 1.4
 ```
 
-Quan la configuració ve de dades desades, el motor pot saber que és antiga i ho fa per tu: `openBundle` / `readBundle` amb un paquet `.postext` escrit abans de la 1.5 (consulta [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)), i el Sandbox amb els llibres, la configuració de treball i els fitxers `postext-config.json` que va desar llavors (consulta **Sandbox → Persistència**). Es llegeixen a través de `migrateConfig`, que fixa la mida (`pinLegacyMathSize`): `fontSizeScale` passa a ser l'escala desada (1 si no n'hi havia) × 1,1312, i un marge de les fórmules en bloc en `em` o `rem` (una mesura relativa a la mida de la fórmula) es divideix pel mateix factor, de manera que l'espai al voltant d'una fórmula en bloc queda com el deixava la 1.4 (els 0,8 em per defecte passen a 0,7072 em). Un marge en una unitat de pàgina (`pt`, `mm`…) es queda com està, i també una configuració amb `enabled: false` o una de qualsevol llibre que no tingui cap `$`. Llavors el llibre antic es compon com el componia la 1.4, i la seva secció `math` mostra la mida amb què es compon. Per compondre aquell llibre a la mida actual, restableix aquests valors: **Fórmules → Escala de mida**, *Marge superior de les fórmules en bloc* i *Marge inferior de les fórmules en bloc* al Sandbox, o en codi:
+Quan la configuració prové de dades desades, el motor detecta automàticament que és anterior a la 1.5 i aplica la migració per tu: passa tant amb `openBundle` / `readBundle` en paquets `.postext` antics (consulta [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)) com al Sandbox amb llibres, configuracions de treball i fitxers `postext-config.json` desats llavors (consulta **Sandbox → Persistència**). `migrateConfig` executa `pinLegacyMathSize`: escala `fontSizeScale` per `1,1312` (prenent `1` si no estava definit) i divideix els marges en `em` o `rem` pel mateix factor (`0,8 em` passa a `0,7072 em`). Els marges en unitats absolutes (`pt`, `mm`…) no es toquen, i tampoc no es modifica cap configuració amb `enabled: false` ni cap llibre que no contingui cap `$`. Si més endavant vols passar un llibre antic a la mida actual, restableix **Fórmules → Escala de mida**, *Marge superior de les fórmules en bloc* i *Marge inferior de les fórmules en bloc* al Sandbox, o bé en codi:
 
 ```ts
 math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // mida i marges actuals
 ```
 
-**Equacions numerades.** Una fórmula en bloc amb número ocupa tota la mesura (la columna, o l'amplada interior del requadre que la conté): l'equació va centrada i el número, alineat a la dreta, a la línia de l'equació, a cada fila numerada d'un `align`. El número surt d'un `\label{eq:x}` (des de postext 1.19): les fórmules amb etiqueta, i les files amb etiqueta d'un `align`, `gather`, `alignat`, `flalign` o `eqnarray`, es numeren en ordre de lectura segons `equationNumbering`, tret que una fila digui `\nonumber` o `\notag`. Entorns com `equation` no es numeren per si sols: una fórmula sense etiqueta no porta número. `\tag{…}` imprimeix el text que li donis, entre parèntesis, i `\tag*{…}`, tal qual; cap dels dos no compta, i un `\label` al costat li dona un nom que poden fer servir les referències. Una equació numerada més ampla que la mesura desborda per la dreta, com qualsevol fórmula en bloc. (Fins a postext 1.4, una fórmula amb `\tag` no s'arribava a dibuixar; fins a la 1.18, només `\tag` numerava una fórmula.)
+**Equacions numerades.** Una fórmula en bloc numerada ocupa tota la mesura disponible (la columna o l'amplada interior del requadre): l'equació se centra i el número s'alinea a la dreta sobre la seva mateixa línia (i a cada fila numerada dins d'un entorn `align`). Des de postext 1.19, la numeració s'activa mitjançant `\label{eq:x}`: totes les fórmules amb etiqueta —i cada fila etiquetada dins `align`, `gather`, `alignat`, `flalign` o `eqnarray`— reben número en ordre de lectura segons `equationNumbering`, tret que una fila porti `\nonumber` o `\notag`. Entorns com `equation` no es numeren automàticament sense etiqueta. Si vols un text manual, `\tag{…}` l'imprimeix entre parèntesis i `\tag*{…}` tal qual, sense incrementar el comptador; afegir-hi `\label` al costat permet referenciar-lo igualment. Com qualsevol fórmula destacada, si supera la mesura desborda per la dreta. (Fins a postext 1.4, les fórmules amb `\tag` no s'arribaven a dibuixar; fins a la 1.18, només `\tag` numerava una fórmula.)
 
-`\eqref{eq:x}` al text imprimeix el número en el seu `format`, (3), i `\ref{eq:x}`, el número sol; el mateix fan `:ref{id="eq:x"}` i `@eq:x` (vegeu [Referències creuades](/ca/docs/document-format-notes-references#referències-creuades-i-àncores)), i dins d'una fórmula `\eqref` l'imprimeix com a text. En un llibre compost capítol a capítol, el comptador continua des del capítol anterior: `continuationAfter` el porta a `LayoutContinuation.statementCounters` (`equation`), i l'esquema del llibre dona a cada etiqueta el seu número (`OutlineEntry.numberLabel`), de manera que una referència a una equació d'un altre capítol l'imprimeix.
+Al text, `\eqref{eq:x}` imprimeix el número amb el seu `format` —per exemple, (3)— mentre que `\ref{eq:x}` imprimeix el número sol; exactament el mateix fan `:ref{id="eq:x"}` i `@eq:x` (consulta [Referències creuades](/ca/docs/document-format-notes-references#referències-creuades-i-àncores)), i dins d'una fórmula `\eqref` l'imprimeix com a text. En llibres compostos capítol a capítol, el comptador continua automàticament d'un capítol al següent a través de `continuationAfter` (`LayoutContinuation.statementCounters`, clau `equation`), i l'esquema del llibre associa cada etiqueta al seu número (`OutlineEntry.numberLabel`) perquè les referències entre capítols funcionin sense configuració addicional.
 
 ```ts
 math: {
@@ -552,7 +568,7 @@ math: {
 }
 ```
 
-El *resolver* i l'*stripper* funcionen com els de les altres seccions:
+Com la resta de seccions de configuració, les matemàtiques disposen del seu resolutor i depurador de valors per defecte:
 
 ```ts
 import {
@@ -567,21 +583,21 @@ const minimal  = stripMathDefaults(config.math);
 
 ### Arrencar el motor de fórmules
 
-MathJax es carrega a demanda, no amb la resta del motor. Quan compons al fil principal, arrenca'l abans de construir un document amb fórmules:
+Per no carregar pes innecessari en llibres sense equacions, MathJax s'inicialitza a demanda. Si compons documents amb fórmules al fil principal, arrenca'l abans de cridar `buildDocument`:
 
 ```ts
 import { buildDocument, initMathEngine, renderPage } from 'postext';
 
-await initMathEngine(); // carrega MathJax una vegada; les crides següents es resolen a l'instant
+await initMathEngine(); // carrega MathJax una sola vegada; les crides posteriors es resolen a l'instant
 const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
 document.body.append(renderPage(doc.pages[0], doc));
 ```
 
-- **Fins que el motor arrenca, les fórmules són provisionals.** Cadascuna es compon com una caixa grisa de mida estimada. Si un document amb fórmules es compon sense haver cridat mai `initMathEngine()`, la consola mostra un avís, una sola vegada.
-- **El worker de composició l'arrenca per tu.** Una composició a `postext/worker` crida `initMathEngine()` pel seu compte quan el Markdown conté un `$`.
-- **Compondre ja, i un altre cop quan estigui a punt.** `isMathReady()` indica si el motor està en marxa. `onMathReady(fn)` crida `fn` tan bon punt ho està (a l'instant si ja ho estava) i retorna una funció que cancel·la la crida. Un editor pot mostrar les caixes provisionals de seguida i tornar a compondre quan arriba MathJax; mentre `initMathEngine()` està en curs no s'imprimeix cap avís.
-- **Errors.** `initMathEngine()` es rebutja si MathJax no es pot carregar, i una crida posterior ho torna a intentar.
-- **Amb qualsevol bundler, a Node o des d'una CDN.** MathJax va dins del paquet com un únic mòdul preempaquetat (uns 1,8 MB sense comprimir, que només baixa `initMathEngine`). L'`import { initMathEngine } from 'https://esm.sh/postext'` de sempre funciona; no cal `?bundle`. El paquet `mathjax-full` només cal per compilar postext, de manera que instal·lar postext no l'instal·la. MathJax i l'analitzador mhchem que inclou tenen llicència Apache-2.0: els avisos i el text de la llicència van al costat del mòdul, a `dist/math/THIRD_PARTY_LICENSES.txt`.
-- **Un motor per pàgina.** El motor i la memòria cau de fórmules renderitzades són compartits per tot el que importa `postext` en el mateix context de JavaScript (consulta [Estat global compartit en una pàgina](/ca/docs/configuration-programmatic-usage#estat-global-compartit-en-una-pàgina)).
+- **Caixes provisionals fins que carrega.** Mentre el motor de fórmules no s'hagi inicialitzat, cada equació ocupa una caixa grisa de mida estimada. Si compons un document amb matemàtiques sense haver cridat mai `initMathEngine()`, la consola mostra un únic avís.
+- **Automàtic al worker.** El worker de composició (`postext/worker`) arrenca `initMathEngine()` pel seu compte tan bon punt detecta un `$` al Markdown.
+- **Compondre a l'instant i actualitzar després.** `isMathReady()` indica si MathJax ja està disponible, i `onMathReady(fn)` executa `fn` tan aviat com ho estigui (immediatament si ja ho era) retornant una funció per cancel·lar la subscripció. Així un editor pot pintar de seguida les caixes provisionals i recompondre en acabar la càrrega; mentre `initMathEngine()` està en curs, no s'emet cap avís.
+- **Gestió d'errors.** Si MathJax falla en carregar-se, `initMathEngine()` rebutja la promesa i qualsevol crida posterior torna a intentar la càrrega.
+- **Compatible amb bundlers, Node i CDN.** MathJax s'inclou dins el paquet com un únic mòdul preempaquetat (uns 1,8 MB sense comprimir, descarregats només quan es crida `initMathEngine`). Funciona directament amb `import { initMathEngine } from 'https://esm.sh/postext'` sense necessitat de `?bundle`. Com que `mathjax-full` només és una dependència de compilació, instal·lar `postext` no l'afegeix al teu projecte. Tant MathJax com l'extensió química `mhchem` tenen llicència Apache-2.0, amb els avisos legals a `dist/math/THIRD_PARTY_LICENSES.txt`.
+- **Un sol motor compartit per context.** Tant el motor com la memòria cau de fórmules renderitzades es comparteixen entre tot el codi que importa `postext` dins del mateix context JavaScript (consulta [Estat global compartit en una pàgina](/ca/docs/configuration-programmatic-usage#estat-global-compartit-en-una-pàgina)).
 
-Per a la gramàtica del document (`$...$`, `$$...$$`, com escapar un dòlar literal), consulta [Format del document](/ca/docs/document-format-inline#fórmules-matemàtiques).
+Per conèixer la sintaxi de les fórmules al text (`$...$`, `$$...$$` i com escapar un signe de dòlar literal), consulta [Format del document](/ca/docs/document-format-inline#fórmules-matemàtiques).

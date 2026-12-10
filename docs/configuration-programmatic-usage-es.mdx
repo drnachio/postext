@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuración: uso programático',
   sidebarTitle: 'Uso programático',
-  description: 'Cómo usar Postext desde el código: buildDocument y sus avisos, los valores por defecto, las fuentes, las cachés y el Web Worker.',
+  description: 'Guía para integrar Postext desde código: instalación, buildDocument y sus avisos, gestión de fuentes y cachés, exportación a Word e InDesign y composición en un Web Worker.',
   lang: 'es',
   lastUpdated: '2026-12-07',
   readingTime: '32 min',
   order: 21,
   parent: 'configuration',
-  plainSummary: "Esta página es para quienes escriben código. Enseña a maquetar un libro con una sola llamada a una función y a leer los avisos que devuelve. Explica cómo completar los ajustes por defecto, cargar las fuentes antes de empezar y guardar las medidas para más adelante. También explica cómo hacer el trabajo en segundo plano, para que la página siga respondiendo rápido. El archivo PDF, la vista web, el libro en 3D, el libro electrónico EPUB y los archivos de libro tienen páginas propias.",
+  plainSummary: "Esta guía está pensada para desarrolladores que quieren integrar Postext en su propia aplicación o flujo automático. Aprenderás a maquetar un documento con una sola llamada, interpretar los avisos del motor, resolver configuraciones por defecto, precargar tipografías y acelerar la composición mediante cachés. También cubre el trabajo con Word e InDesign y explica cómo ejecutar todo el cálculo en un Web Worker para mantener fluida la interfaz web. Los formatos PDF, HTML, Folio, EPUB, SCORM y los paquetes .postext cuentan con sus propias páginas dedicadas.",
 };
 
 # Configuración: uso programático
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## Uso programático
 
-> **La opción recomendada: usa el Web Worker.** En el navegador, maqueta a través de `createLayoutWorker()` de `postext/worker` en lugar de llamar a `buildDocument` en el hilo principal. El worker mantiene la página receptiva durante la maquetación, conserva las medidas del texto entre una maquetación y la siguiente, y maqueta en orden, deteniendo la maquetación cuyo `signal` abortes, de modo que una pulsación no tiene que esperar a que se maquete un texto anterior. La receta está en [Ejecutar la composición en un Web Worker](#ejecutar-la-composición-en-un-web-worker). El resto de esta sección (`buildDocument` directo, resolvedores, funciones de limpieza, cachés) sigue valiendo: el worker recibe las mismas entradas y devuelve las mismas salidas. Llama a `buildDocument` en el hilo principal solo para exportaciones puntuales, renderizado en servidor (Node) o pruebas.
+> **Recomendación para navegador: usa el Web Worker.** Cuando integres Postext en una web interactiva, maqueta siempre a través de `createLayoutWorker()` (de `postext/worker`) en lugar de llamar a `buildDocument` en el hilo principal. El worker evita congelar la interfaz, conserva la caché de medidas entre compilaciones y procesa las peticiones en orden con cancelación cooperativa: si abortas su `signal` al escribir una tecla nueva, detiene la composición anterior de inmediato. Tienes la guía completa en [Ejecutar la composición en un Web Worker](#ejecutar-la-composición-en-un-web-worker). El resto de esta página (`buildDocument`, resolvedores, utilidades de limpieza y cachés) se aplica por igual, ya que el worker recibe las mismas entradas y devuelve las mismas salidas. Reserva `buildDocument` directo en el hilo principal para scripts puntuales, generación en servidor (Node) o pruebas automatizadas.
 
 ### Instalación
 
-Las bibliotecas están en npm y en [JSR](https://jsr.io/@postext), con el mismo código y los mismos números de versión en los dos.
+Todos los paquetes de Postext se publican simultáneamente en npm y en [JSR](https://jsr.io/@postext), con el mismo código y numeración de versión en ambos registros:
 
 <table>
   <thead>
@@ -52,10 +52,10 @@ npx jsr add @postext/postext    # npm
 bunx jsr add @postext/postext   # Bun
 ```
 
-Desde JSR, los nombres que se importan son los de JSR: `import { buildDocument } from '@postext/postext'`, y `postext/worker` pasa a ser `@postext/postext/worker`. Los ejemplos de esta documentación usan los nombres de npm. Los perfiles ICC (`postext/icc/*`) solo están en npm.
+Si instalas desde JSR, ajusta las rutas de importación a sus nombres con ámbito: `import { buildDocument } from '@postext/postext'` y `@postext/postext/worker` en lugar de `postext/worker`. A lo largo de esta documentación usamos los nombres de npm por brevedad. Ten en cuenta que los perfiles ICC (`postext/icc/*`) solo se distribuyen en npm.
 
-- **Citas con npm y Bun.** `npx jsr add` y `bunx jsr add` instalan `@postext/postext` como alias de `@jsr/postext__postext`, del que también depende `@postext/citeproc`, y los dos nombres acaban siendo dos copias del motor. `@postext/citeproc/register` registra el motor de citas en la copia que usa citeproc, así que un documento construido con la otra copia deja sus citas sin formatear. Ahí, importa el motor como `@jsr/postext__postext`. Deno y pnpm instalan una sola copia y no necesitan nada.
-- **Fuera del navegador.** El motor mide el texto sobre un `OffscreenCanvas`. Node, Bun y Deno no lo tienen, así que dales uno antes de la primera construcción, por ejemplo de `@napi-rs/canvas`, y registra las fuentes en que el libro compone su texto:
+- **Citas bibliográficas con npm y Bun desde JSR**: `npx jsr add` y `bunx jsr add` instalan `@postext/postext` como alias de `@jsr/postext__postext`, paquete del que también depende `@postext/citeproc`, lo que puede provocar dos copias independientes del motor en memoria. Como `@postext/citeproc/register` se registra en la instancia que importa citeproc, un documento compilado con la otra copia dejaría sus citas sin formatear. En ese escenario, importa directamente desde `@jsr/postext__postext`. Con Deno y pnpm solo se instala una copia, así que no hace falta ningún ajuste.
+- **Ejecución fuera del navegador**: el motor mide las líneas sobre un `OffscreenCanvas`. Como Node, Bun y Deno no lo traen de serie, proporciona una implementación compatible —por ejemplo con `@napi-rs/canvas`— y registra las fuentes del libro antes de la primera compilación:
 
 ```js
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
@@ -71,11 +71,11 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-`postext-folio` se puede importar en Node, pero el visor 3D del libro necesita un navegador.
+Aunque `postext-folio` puede importarse en Node sin romperse, el visor 3D necesita un navegador real para renderizar.
 
 ### Construir un documento
 
-La función `buildDocument` ejecuta todo el proceso de composición y devuelve un árbol virtual del documento (VDT, *Virtual Document Tree*) con las coordenadas exactas de cada elemento. Es el punto de entrada de más bajo nivel; el código de la interfaz debería usar preferentemente el [envoltorio del Web Worker](#ejecutar-la-composición-en-un-web-worker), que llama a `buildDocument`, con los mismos argumentos, dentro de un hilo de worker dedicado.
+`buildDocument` ejecuta todo el proceso de maquetación y devuelve un árbol virtual del documento (**VDT**, *Virtual Document Tree*) con las coordenadas exactas de cada línea, figura y bloque. Es el punto de entrada de más bajo nivel; en interfaces web conviene llamarlo a través del [envoltorio de Web Worker](#ejecutar-la-composición-en-un-web-worker), que delega exactamente los mismos argumentos a un hilo secundario.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -87,17 +87,22 @@ const content = {
 const config = {
   page: { sizePreset: '17x24' },
   layout: { layoutType: 'double' },
-  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt sobrescribe el valor por defecto de 8 pt
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt sustituye al valor por defecto de 8 pt
 };
 
-// Construir la composición — produce un VDT con una entrada por página en `vdt.pages`
+// Compone el documento: genera un VDT con una entrada por página en `vdt.pages`
 const vdt = buildDocument(content, config);
 console.log(`El documento tiene ${vdt.pages.length} páginas`);
 ```
 
 ### Avisos del documento
 
-`buildDocument` no se detiene ante una referencia errónea o un estilo desconocido: aplica una alternativa y registra lo que ha hecho en `doc.contentWarnings`. Los recuadros que la maquetación ha tenido que forzar están en `doc.warnings`, que conserva la forma que tenía en postext 1.4: todas sus entradas son de tipo `calloutOverflow`, con su `pageIndex`, su `columnIndex` y su `overflowPx`. Cada campo falta si no hay nada que comunicar. Todas las entradas tienen un `kind`. Los avisos de contenido incluyen el rango de origen de la construcción (`sourceStart` / `sourceEnd`, posiciones en el Markdown que pasaste, frontmatter incluido) y, si la construcción ha quedado en una página, su `pageIndex`.
+Postext está diseñado para no interrumpir nunca una compilación por una referencia rota o un estilo mal escrito: aplica una salida de emergencia razonable y deja constancia en los avisos del VDT.
+
+Los avisos se reparten en dos listas (ambas se omiten cuando no hay nada que señalar):
+
+- **`doc.warnings`**: conserva el formato introducido en postext 1.4 para recuadros que la maquetación tuvo que forzar (`kind: 'calloutOverflow'`, con `pageIndex`, `columnIndex` y `overflowPx`).
+- **`doc.contentWarnings`**: recoge todos los demás avisos sobre el contenido. Cada entrada incluye su `kind`, el rango exacto en el Markdown original (`sourceStart` y `sourceEnd`, frontmatter incluido) y, cuando el elemento ha acabado en una página, su `pageIndex`.
 
 <table>
   <thead>
@@ -110,340 +115,340 @@ console.log(`El documento tiene ${vdt.pages.length} páginas`);
   <tbody>
     <tr>
       <td><code>calloutOverflow</code></td>
-      <td>Un recuadro <code>:::callout</code> no cabe en ninguna columna y ningún corte puede partirlo. También ocurre con un recuadro con <code>span: 'side'</code> más alto que una columna lateral vacía (desde postext 1.25).</td>
-      <td>Se coloca de todos modos, desbordando su columna en <code>overflowPx</code> (en <code>pageIndex</code> / <code>columnIndex</code>). Es el único tipo que aparece en <code>doc.warnings</code>; los de debajo están en <code>doc.contentWarnings</code>.</td>
+      <td>Un recuadro <code>:::callout</code> no cabe en ninguna columna y no se puede partir en ningún punto. También se dispara si un recuadro con <code>span: 'side'</code> supera la altura de una columna lateral vacía (desde postext 1.25).</td>
+      <td>Se coloca igualmente, sobresaliendo <code>overflowPx</code> píxeles en <code>pageIndex</code> / <code>columnIndex</code>. Es el único aviso que va en <code>doc.warnings</code>; el resto se registra en <code>doc.contentWarnings</code>.</td>
     </tr>
     <tr>
       <td><code>invalidFrontmatter</code></td>
-      <td>El frontmatter no es YAML válido (unas comillas sin cerrar, texto detrás de un valor entre comillas). <code>message</code> es el motivo que da el analizador, con su línea y su columna.</td>
-      <td>El documento se compone sin sus metadatos; el cuerpo que sigue a la línea <code>---</code> de cierre se maqueta como siempre.</td>
+      <td>El bloque YAML inicial tiene un error de sintaxis (comillas sin cerrar, texto sobrante tras un valor entrecomillado). El campo <code>message</code> detalla el motivo, la línea y la columna.</td>
+      <td>Se ignoran los metadatos, pero el cuerpo situado tras la línea de cierre <code>---</code> se maqueta con normalidad.</td>
     </tr>
     <tr>
       <td><code>unknownResourceId</code></td>
-      <td>Una inserción <code>::resource</code> (<code>usage: 'embed'</code>), una referencia en línea <code>:ref</code> (<code>'ref'</code>) o la imagen de una celda de tabla (<code>'cellImage'</code>) remiten a un id que no corresponde a ningún recurso.</td>
-      <td>La inserción se omite; la referencia imprime <code>?</code> (o su etiqueta <code>text=</code>), sin número ni enlace, y la celda queda solo con texto. <code>inResource</code> indica el recurso en cuyo pie, nota o celda está la referencia.</td>
+      <td>Una inserción <code>::resource</code> (<code>usage: 'embed'</code>), una referencia <code>:ref</code> (<code>'ref'</code>) o una imagen de celda de tabla (<code>'cellImage'</code>) apunta a un <code>id</code> inexistente.</td>
+      <td>La inserción se omite; la referencia muestra <code>?</code> (o su etiqueta <code>text=</code>) sin número ni enlace, y la celda conserva solo su texto. <code>inResource</code> indica en qué recurso (pie, nota o celda) apareció la referencia.</td>
     </tr>
     <tr>
       <td><code>unknownDirective</code></td>
-      <td>Una línea <code>:::nombre</code> cuyo nombre no es ni una directiva ni un contenedor.</td>
-      <td>La línea se compone como texto.</td>
+      <td>Una línea <code>:::nombre</code> emplea un nombre que no corresponde a ninguna directiva ni contenedor conocido.</td>
+      <td>Se compone literalmente como texto corrido.</td>
     </tr>
     <tr>
       <td><code>malformedEmbed</code></td>
-      <td>Una línea <code>::nombre</code> que no es una inserción bien formada y aislada: <code>::resource</code> con un id sin comillas o entre comillas simples, o con otro atributo, o una línea pegada debajo de un párrafo sin línea en blanco en medio.</td>
-      <td>La línea se compone como texto.</td>
+      <td>Una línea <code>::nombre</code> no respeta la sintaxis de inserción aislada —por ejemplo, <code>::resource</code> con un <code>id</code> sin comillas dobles, con atributos extra o pegado debajo de un párrafo sin línea en blanco—.</td>
+      <td>Se compone literalmente como texto corrido.</td>
     </tr>
     <tr>
       <td><code>fullwidthMarkup</code></td>
-      <td>Una línea contiene marcas escritas con un método de entrada chino o japonés: una línea de apertura <code>：：：</code>, un encabezado <code>＃</code>, una llamada de nota <code>［＾…］</code>, atributos <code>｛…｝</code> detrás de una línea de apertura o de un encabezado, o una negrita <code>＊＊…＊＊</code>. <code>typed</code> es la marca tal como se escribió, y <code>ascii</code>, la forma que hay que escribir. Uno por línea.</td>
-      <td>La línea se compone como texto; no se convierte nada.</td>
+      <td>Una línea contiene signos de ancho completo escritos con un teclado chino o japonés: apertura <code>：：：</code>, encabezado <code>＃</code>, nota <code>［＾…］</code>, atributos <code>｛…｝</code> tras una apertura o título, o negrita <code>＊＊…＊＊</code>. Indica la forma escrita (<code>typed</code>) y la forma ASCII correcta (<code>ascii</code>), una vez por línea.</td>
+      <td>Se compone tal cual como texto sin convertir ninguna marca.</td>
     </tr>
     <tr>
       <td><code>attributeKeyInvalid</code></td>
-      <td>Una clave de atributo contiene letras que no son ASCII (<code>作者=曹雪芹</code>); el aviso apunta a la clave.</td>
-      <td>El atributo se ignora.</td>
+      <td>Un nombre de atributo incluye caracteres no ASCII (como <code>作者=曹雪芹</code>); el aviso señala exactamente la clave.</td>
+      <td>El atributo se descarta.</td>
     </tr>
     <tr>
       <td><code>unknownParagraphStyle</code></td>
-      <td><code>:::paragraphs{'{'}style{'}'}</code> no corresponde a ningún estilo de párrafo.</td>
-      <td>Los párrafos se componen como texto base.</td>
+      <td><code>:::paragraphs{'{'}style{'}'}</code> nombra un estilo de párrafo que no está definido.</td>
+      <td>Los párrafos se componen con el estilo del texto base.</td>
     </tr>
     <tr>
       <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
-      <td><a href="/es/docs/configuration-styles#estilos-de-capítulo">Estilos de capítulo</a></td>
+      <td>Véase <a href="/es/docs/configuration-styles#estilos-de-capítulo">Estilos de capítulo</a>.</td>
       <td>—</td>
     </tr>
     <tr>
       <td><code>unknownCalloutType</code></td>
-      <td><code>:::callout{'{'}type{'}'}</code> no corresponde a ninguno de los <code>calloutStyles</code>; solo se registra si hay alguno configurado.</td>
-      <td>El recuadro toma el primer estilo de recuadro.</td>
+      <td><code>:::callout{'{'}type{'}'}</code> no coincide con ningún estilo de <code>calloutStyles</code> (solo se avisa si hay al menos uno configurado).</td>
+      <td>El recuadro hereda el primer estilo disponible en <code>calloutStyles</code>.</td>
     </tr>
     <tr>
       <td><code>columnsFlowUnknown</code></td>
-      <td><code>:::columns{'{'}flow{'}'}</code> no es ni <code>snake</code> ni <code>parallel</code>; <code>value</code> es lo que dice.</td>
-      <td>El grupo toma el valor por defecto: <code>parallel</code> con <code>breaks</code>, <code>snake</code> sin él.</td>
+      <td><code>:::columns{'{'}flow{'}'}</code> recibe un valor distinto de <code>snake</code> o <code>parallel</code> (el valor erróneo aparece en <code>value</code>).</td>
+      <td>Se aplica el modo por defecto: <code>parallel</code> si contiene <code>breaks</code>, o <code>snake</code> si no los lleva.</td>
     </tr>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>Una página compuesta (<code>::::page&#123;template&#125;</code>) indica una plantilla que no está en <code>pageTemplates</code>, o no indica ninguna; <code>template</code> es el id tal como está escrito, y <code>fenceIndex</code>, la posición de la página entre las páginas compuestas del capítulo.</td>
-      <td>Sus ranuras no se comprueban. Mientras no se maqueten las plantillas, su contenido se compone en el texto corrido, en páginas propias.</td>
+      <td>Una página compuesta (<code>::::page&#123;template&#125;</code>) omite la plantilla o nombra una que no figura en <code>pageTemplates</code> (<code>template</code> guarda el texto escrito y <code>fenceIndex</code> indica el orden de esa página compuesta en el capítulo).</td>
+      <td>No se validan sus ranuras y, en ausencia de plantilla válida, el contenido fluye en páginas propias como texto normal.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>El contenido de una página compuesta indica un <code>slot</code> que no corresponde a ningún marco de la plantilla de la página (<code>slot</code>, <code>template</code>, <code>fenceIndex</code>; <code>frame</code>, el marco que recibe el texto suelto y al que va a parar).</td>
-      <td>El contenido va al marco de la plantilla que recibe el texto suelto.</td>
+      <td>Un bloque dentro de una página compuesta señala un <code>slot</code> inexistente en la plantilla (<code>slot</code>, <code>template</code>, <code>fenceIndex</code> y <code>frame</code>, el marco de flujo que lo acoge).</td>
+      <td>El contenido se desvía al marco designado para texto suelto.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Un marco de la plantilla no recibe nada en la página (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). No se registra para un marco <code>optional</code>, ni para uno que solo recibe lo que otro marco continúa en él.</td>
-      <td>El marco queda vacío. <code>postext check</code> lo muestra como nota.</td>
+      <td>Un marco obligatorio de la plantilla no recibe ningún contenido en esa página (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). No salta en marcos marcados como <code>optional</code> ni en marcos pensados solo como continuación de otro.</td>
+      <td>El marco queda vacío. <code>postext check</code> lo presenta como nota informativa.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>Un <code>:::page</code>, con tres signos de dos puntos, tiene <code>template=</code>.</td>
-      <td>Se lee como una página de cómic; una página compuesta necesita cuatro signos de dos puntos (<code>::::page</code>).</td>
+      <td>Un bloque <code>:::page</code> de tres dos puntos incluye <code>template=</code>.</td>
+      <td>Se interpreta como página de cómic; las páginas compuestas exigen siempre cuatro dos puntos (<code>::::page</code>).</td>
     </tr>
     <tr>
       <td><code>frameOverflow</code></td>
-      <td>El contenido de un marco de una página compuesta no cabe en él después de la escalera de reajuste (los arreglos que la maquetación prueba uno tras otro), y el marco no tiene ningún marco <code>next</code> en el que seguir (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>; <code>overflowMm</code>, la altura que se corta; <code>configPath</code>, el puntero JSON del marco de la plantilla, como <code>/pageTemplates/0/frames/2</code>; <code>stepsTried</code>; <code>scale</code> e <code>imageScale</code>, el tamaño en el que quedaron su texto y sus imágenes; <code>proposals</code>, cada una con <code>{'{'} kind, path, value {'}'}</code>). Lo genera la maquetación, con el <code>pageIndex</code> de la página.</td>
-      <td>La salida paginada corta lo que no cabe al pie del marco; ese contenido sigue estando en el documento, en el mapa de origen y en el EPUB de maquetación fluida.</td>
+      <td>El contenido de un marco compuesto sigue sin caber tras agotar su escalera de reajustes y no tiene ningún marco <code>next</code> donde continuar (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>, altura sobrante <code>overflowMm</code>, puntero JSON <code>configPath</code> como <code>/pageTemplates/0/frames/2</code>, <code>stepsTried</code>, escalas resultantes <code>scale</code> e <code>imageScale</code>, y sugerencias en <code>proposals</code> con <code>{'{'} kind, path, value {'}'}</code>). Lo genera la maquetación junto con <code>pageIndex</code>.</td>
+      <td>Las salidas paginadas recortan lo que sobresale al pie del marco, pero el texto intacto permanece en el documento, en el mapa de origen y en el EPUB fluido.</td>
     </tr>
     <tr>
       <td><code>frameContinuationLimit</code></td>
-      <td>El contenido de un marco ha continuado en páginas añadidas detrás de su página compuesta (<code>overflow.continueIn: 'next-page'</code> o <code>'template:&lt;id&gt;'</code>) tantas veces como páginas puede añadir una página compuesta, 16, y sigue sin caber (<code>template</code> y <code>frame</code> de la última página añadida, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code>). Lo genera la maquetación, con el <code>pageIndex</code> de la última página añadida.</td>
-      <td>La salida paginada corta el resto al pie de ese marco; ese contenido sigue estando en el documento, en el mapa de origen y en el EPUB de maquetación fluida.</td>
+      <td>Una historia desbordada ha generado el máximo de 16 páginas de continuación (<code>overflow.continueIn: 'next-page'</code> o <code>'template:&lt;id&gt;'</code>) y todavía no cabe (<code>template</code> y <code>frame</code> de la última página añadida, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code> y <code>pageIndex</code>).</td>
+      <td>Se corta el remanente al pie de ese último marco; el contenido completo sigue disponible en el documento, el mapa de origen y el EPUB fluido.</td>
     </tr>
     <tr>
       <td><code>continueTargetMissing</code></td>
-      <td>El <code>overflow.continueIn: 'page:&lt;id&gt;'</code> de un marco remite a un bloque de página que no aparece después de aquel en el que está su historia (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>; <code>before</code>, si ese bloque aparece antes; <code>configPath</code>). Lo genera la maquetación, con el <code>pageIndex</code> de la página que envía la historia.</td>
-      <td>El resto continúa en una página añadida detrás de la página que envía la historia, como con <code>'next-page'</code>.</td>
+      <td>El <code>overflow.continueIn: 'page:&lt;id&gt;'</code> de un marco apunta a un bloque de página que no aparece después en el libro (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>, <code>before</code> si aparecía antes, <code>configPath</code> y <code>pageIndex</code>).</td>
+      <td>El desbordamiento continúa en una página añadida justo detrás, como con <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>La línea de apertura de una página compuesta y su plantilla no coinciden en si es una doble página (<code>template</code>, <code>fenceIndex</code>; <code>fence</code>, el <code>spread</code> de la línea de apertura; <code>templateSpread</code>, el de la plantilla).</td>
-      <td>Decide la plantilla: una plantilla de doble página se maqueta en dos páginas enfrentadas, y cualquier otra, en una.</td>
+      <td>El atributo <code>spread</code> de la apertura de página compuesta contradice a la plantilla (<code>template</code>, <code>fenceIndex</code>, <code>fence</code> y <code>templateSpread</code>).</td>
+      <td>Prevalece siempre la plantilla: una plantilla de doble página ocupa dos páginas enfrentadas y el resto ocupa una sola.</td>
     </tr>
     <tr>
       <td><code>labelAnchorUnknown</code></td>
-      <td>El <code>at</code> de un <code>::label</code> de un <code>:::figure</code> remite a un ancla que no existe en el recurso de la figura (<code>resourceId</code>, <code>anchor</code>; <code>known</code>, las anclas del recurso; <code>locale</code>).</td>
-      <td>El rótulo no se dibuja; el EPUB de maquetación fluida lo sigue incluyendo en su lista.</td>
+      <td>Un <code>::label</code> dentro de <code>:::figure</code> apunta con <code>at</code> a un ancla inexistente en el recurso (<code>resourceId</code>, <code>anchor</code>, lista <code>known</code> de anclas válidas y <code>locale</code>).</td>
+      <td>El rótulo no se dibuja, aunque el EPUB fluido sigue incluyéndolo en su listado de rótulos.</td>
     </tr>
     <tr>
       <td><code>anchorUnlabelled</code></td>
-      <td>Un ancla del recurso de la figura tiene un estilo de rótulo, y ningún <code>::label</code> de la figura se coloca en ella en este idioma (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). Es una nota.</td>
-      <td>No se dibuja nada en el ancla.</td>
+      <td>Un ancla del recurso tiene asignado un estilo de rótulo, pero ningún <code>::label</code> de la figura la rellena en este idioma (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). Se emite como nota.</td>
+      <td>No se dibuja ningún texto sobre ese ancla.</td>
     </tr>
     <tr>
       <td><code>labelOverflow</code></td>
-      <td>Un rótulo de una figura sigue siendo más ancho que el <code>width</code> de su ancla en la escala más pequeña que permite su estilo de rótulo (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
-      <td>El rótulo se dibuja a esa escala y sobrepasa su medida.</td>
+      <td>Un rótulo de figura sigue superando el <code>width</code> de su ancla incluso reducido a la escala mínima de su estilo (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
+      <td>Se dibuja a esa escala mínima desbordando la anchura prevista.</td>
     </tr>
     <tr>
       <td><code>labelOverlap</code></td>
-      <td>Las líneas de dos rótulos de una misma figura se tocan (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). El aviso corresponde al rótulo que aparece después, en el orden en que están escritos.</td>
-      <td>Los dos rótulos se dibujan donde están.</td>
+      <td>Las cajas de dos rótulos de la misma figura colisionan entre sí (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). El aviso apunta al segundo rótulo en orden de escritura.</td>
+      <td>Ambos rótulos se pintan en sus coordenadas originales.</td>
     </tr>
     <tr>
       <td><code>figureWordsShared</code></td>
-      <td>Un <code>:::figure</code> pone textos (<code>alt</code>, <code>caption</code>, <code>note</code>) a un recurso al que una figura anterior del capítulo ya puso los suyos, y son distintos (<code>resourceId</code>, <code>words</code>).</td>
-      <td>Las páginas muestran los textos de la primera figura; los de la posterior se omiten.</td>
+      <td>Un <code>:::figure</code> asigna textos (<code>alt</code>, <code>caption</code>, <code>note</code>) distintos a un recurso que ya había recibido otros textos en una figura previa del mismo capítulo (<code>resourceId</code>, <code>words</code>).</td>
+      <td>Se muestran los textos de la primera figura y se ignoran los posteriores.</td>
     </tr>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>Tinta de un marco de una página compuesta queda debajo de otro marco pintado encima (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> o <code>picture</code>, <code>locale</code>; <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). Lo genera la maquetación, con el <code>pageIndex</code> de la página. Desde postext 1.48.</td>
-      <td>Los dos marcos se pintan como dice la plantilla; la tinta tapada queda oculta.</td>
+      <td>Contenido pintado en un marco compuesto queda tapado por otro marco en una capa superior (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> o <code>picture</code>, <code>locale</code> y <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). Lo genera la maquetación con <code>pageIndex</code> (desde postext 1.48).</td>
+      <td>Se pintan ambos marcos según las capas de la plantilla y la zona solapada queda oculta.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>Un marco de una página compuesta se sale del corte (su texto), del sangrado (su fondo o sus imágenes) o del marco o grupo dentro del que está anclado (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code>; <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). Lo genera la maquetación. Desde postext 1.48.</td>
-      <td>El marco se pinta donde está; lo que pasa del corte se recorta.</td>
+      <td>Un marco compuesto sobresale del corte (su texto), del sangrado (su fondo o imágenes) o del contenedor al que está anclado (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code> y <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). Lo genera la maquetación (desde postext 1.48).</td>
+      <td>El marco se pinta donde está y cualquier parte fuera del corte se guillotinaria al imprimir.</td>
     </tr>
     <tr>
       <td><code>folioMissing</code></td>
-      <td>Una página compuesta no dibuja nada de un folio o un titulillo (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> or <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que sí dibujan <code>drawnOn</code> de las <code>siblings</code> otras páginas de su plantilla y de su lado: un texto de <code>header</code> o <code>footer</code>, o un texto de la decoración que lee <code>&#123;pageNumber&#125;</code>, un nombre corrido o <code>&#123;attr.x&#125;</code>. No cuenta una página cuya línea de apertura apaga el elemento (<code>when</code> / <code>unless</code>) ni una cuyo hueco no lo tiene; hacen falta dos páginas que lo dibujen. Lo da la maquetación, con el <code>pageIndex</code>, y señala la línea de apertura de la página. Desde postext 1.53.</td>
-      <td>La página se imprime sin él. Pon en esa página el atributo que lee el elemento, o apágalo ahí a propósito con <code>when</code> o <code>unless</code>.</td>
+      <td>Una página compuesta omite un folio o titulillo (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> o <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que sí aparece en <code>drawnOn</code> de las otras <code>siblings</code> páginas equivalentes del mismo lado —ya sea en <code>header</code>/<code>footer</code> o en un texto de decoración con <code>&#123;pageNumber&#125;</code>, un titulillo dinámico o <code>&#123;attr.x&#125;</code>—. No salta si el bloque apaga el elemento con <code>when</code> / <code>unless</code> ni si faltan al menos dos páginas hermanas que sí lo pinten. Señala la línea de apertura con <code>pageIndex</code> (desde postext 1.53).</td>
+      <td>La página sale sin ese elemento. Añade el atributo que espera el marcador o desactívalo explícitamente con <code>when</code> o <code>unless</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Una rejilla que se repite en una página compuesta admite <code>max</code> elementos y la página le da más (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>). Uno por cada elemento de más. Desde postext 1.48.</td>
-      <td>El elemento va al marco de flujo, o detrás de la página.</td>
+      <td>Una rejilla repetitiva de página compuesta recibe más elementos que su límite <code>max</code> (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>). Se emite uno por cada elemento sobrante (desde postext 1.48).</td>
+      <td>El excedente pasa al marco de flujo o continúa tras la página.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module</code> que la página no coloca (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>; <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code>, <code>'noGroup'</code>). Desde postext 1.48.</td>
-      <td>Su contenido va al marco de flujo.</td>
+      <td>Un bloque <code>:::module</code> no puede colocarse en la página (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>; <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code> o <code>'noGroup'</code>; desde postext 1.48).</td>
+      <td>Su contenido pasa al marco de flujo.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un bloque de página nombra una plantilla de módulo (<code>template</code>, <code>fenceIndex</code>). Desde postext 1.48.</td>
-      <td>El contenido del bloque se compone en el flujo.</td>
+      <td>Una apertura de página compuesta nombra una plantilla declarada como módulo (<code>template</code>, <code>fenceIndex</code>; desde postext 1.48).</td>
+      <td>El contenido se compone en el flujo general.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> dentro de otro módulo (<code>template</code>, <code>module</code>, <code>fenceIndex</code>). Desde postext 1.48.</td>
-      <td>Sus bloques pasan a ser del módulo exterior.</td>
+      <td>Un <code>:::module</code> aparece anidado dentro de otro (<code>template</code>, <code>module</code>, <code>fenceIndex</code>; desde postext 1.48).</td>
+      <td>Sus bloques se incorporan al módulo exterior.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>El <code>name</code> de un módulo ya está ocupado en la página o contiene un espacio, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code>, <code>'invalid'</code>, <code>fenceIndex</code>). Desde postext 1.48.</td>
-      <td>El módulo se llama <code>used</code> y sus ranuras se nombran con ese nombre.</td>
+      <td>El <code>name</code> de un módulo ya existe en esa página o incluye espacios, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code> o <code>'invalid'</code>, <code>fenceIndex</code>; desde postext 1.48).</td>
+      <td>Se le asigna el nombre alternativo <code>used</code> para sus ranuras.</td>
     </tr>
     <tr>
       <td><code>unknownChipStyle</code></td>
-      <td><code>:chip[…]{'{'}style{'}'}</code> no corresponde a ningún estilo de chip.</td>
-      <td>El chip toma el primer estilo de chip.</td>
+      <td><code>:chip[…]{'{'}style{'}'}</code> nombra un estilo de chip inexistente.</td>
+      <td>Usa el primer estilo de chip disponible.</td>
     </tr>
     <tr>
       <td><code>unknownMarkStyle</code></td>
-      <td><code>:mark[…]{'{'}style{'}'}</code> no corresponde a ningún estilo de resaltado.</td>
-      <td>La marca toma el primer estilo de resaltado.</td>
+      <td><code>:mark[…]{'{'}style{'}'}</code> nombra un estilo de resaltado inexistente.</td>
+      <td>Usa el primer estilo de resaltado disponible.</td>
     </tr>
     <tr>
       <td><code>undefinedFootnote</code></td>
-      <td>Una llamada de nota <code>[^id]</code> que no define ningún párrafo <code>[^id]:</code> (<code>id</code> es el de la nota).</td>
-      <td>Se imprime el número; la nota queda vacía.</td>
+      <td>Una llamada <code>[^id]</code> carece de su párrafo de definición <code>[^id]:</code>.</td>
+      <td>Se imprime el número de llamada, pero el texto de la nota queda vacío.</td>
     </tr>
     <tr>
       <td><code>unusedFootnote</code></td>
-      <td>Una definición de nota <code>[^id]:</code> que no cita ninguna llamada.</td>
-      <td>La nota no se compone.</td>
+      <td>Existe una definición <code>[^id]:</code> que nadie cita en el texto.</td>
+      <td>La nota no se incluye en ninguna página.</td>
     </tr>
     <tr>
       <td><code>indexMarkInvalid</code></td>
-      <td>Una marca de índice sin término: <code>:index{'{}'}</code>, o atributos sin <code>term</code> en una marca sin texto entre corchetes.</td>
-      <td>La marca no indexa nada.</td>
+      <td>Una marca de índice no especifica ningún término (<code>:index{'{}'}</code> o atributos sin <code>term</code> cuando no hay texto entre corchetes).</td>
+      <td>La marca no genera ninguna entrada.</td>
     </tr>
     <tr>
       <td><code>indexSeeUnknown</code></td>
-      <td>El destino de un <code>see</code> o un <code>seealso</code> (<code>target</code>) no es una entrada de su índice (<code>index</code>; <code>''</code> para el principal). El aviso apunta a la línea <code>:::index</code>.</td>
-      <td>La remisión se imprime igualmente.</td>
+      <td>Un destino de <code>see</code> o <code>seealso</code> (<code>target</code>) no existe en su índice (<code>index</code>; cadena vacía para el principal). Señala la línea <code>:::index</code>.</td>
+      <td>La remisión se imprime de todas formas.</td>
     </tr>
     <tr>
       <td><code>indexRangeUnclosed</code></td>
-      <td>Una marca <code>range="start"</code> sin su <code>range="end"</code>, o al revés (<code>missing</code> indica qué extremo falta, y <code>term</code>, la entrada). El aviso apunta a la línea <code>:::index</code>.</td>
-      <td>El intervalo imprime su única página.</td>
+      <td>Hay una marca <code>range="start"</code> sin su correspondiente <code>range="end"</code> o viceversa (<code>missing</code> indica qué extremo falta y <code>term</code> la entrada). Señala la línea <code>:::index</code>.</td>
+      <td>El intervalo muestra únicamente la página presente.</td>
     </tr>
     <tr>
       <td><code>unknownHeadingStyle</code></td>
-      <td>El <code>{'{'}style="…"{'}'}</code> de un encabezado no corresponde a ningún estilo de encabezado (<code>level</code> es el nivel del encabezado).</td>
-      <td>El encabezado y su sección conservan los ajustes propios del nivel.</td>
+      <td>El atributo <code>{'{'}style="…"{'}'}</code> de un encabezado no existe en <code>headingStyles</code> (<code>level</code> indica el nivel del título).</td>
+      <td>El encabezado y su sección mantienen los ajustes propios del nivel.</td>
     </tr>
     <tr>
       <td><code>unknownTableStyle</code></td>
-      <td>El <code>table.styleId</code> de un recurso de tabla no corresponde a ninguna entrada de <code>tableStyles</code>.</td>
-      <td>La tabla se compone con <code>tableStyle</code>.</td>
+      <td>El <code>table.styleId</code> de una tabla no coincide con ninguna entrada de <code>tableStyles</code>.</td>
+      <td>La tabla se compone con el estilo general <code>tableStyle</code>.</td>
     </tr>
     <tr>
       <td><code>raggedTableGrid</code></td>
-      <td>La estructura de filas y columnas de una tabla no es rectangular una vez contadas sus celdas combinadas (véase <a href="/es/docs/configuration-resources#construir-modelos-de-tabla">Construir modelos de tabla</a>).</td>
-      <td>Las celdas se desplazan sobre una combinación o dejan un hueco. <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>), <code>row</code> y <code>col</code> sitúan el primer problema, y <code>count</code> indica cuántos hay.</td>
+      <td>La cuadrícula de una tabla no forma un rectángulo limpio al tener en cuenta celdas combinadas (véase <a href="/es/docs/configuration-resources#construir-modelos-de-tabla">Construir modelos de tabla</a>).</td>
+      <td>Las celdas se solapan o dejan huecos. <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>), <code>row</code> y <code>col</code> ubican el primer fallo y <code>count</code> indica cuántos hay.</td>
     </tr>
     <tr>
       <td><code>lineNumberOverlap</code></td>
-      <td>Con <code>lineNumbers.position: 'side'</code>, un número de línea se superpone a un recuadro, a un pie o a una figura de la columna lateral. El aviso apunta a la línea numerada; <code>number</code> es el número tal como se imprime.</td>
-      <td>El número se pinta igualmente, y ninguno de los dos se mueve.</td>
+      <td>Con <code>lineNumbers.position: 'side'</code>, un número de línea choca con un recuadro, pie o figura de la columna lateral. Señala la línea numerada e indica el <code>number</code> impreso.</td>
+      <td>El número se dibuja igualmente sin desplazar ninguno de los dos elementos.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
-      <td>Un párrafo que empieza con una <a href="/es/docs/configuration-text#letras-capitulares">capitular</a> que no puede llevar tal como está configurada. <code>reason</code>: <code>'shortParagraph'</code> (tiene menos líneas de las que ocupa la capitular; <code>handling</code> es lo que hizo <code>shortParagraph</code>, y <code>lines</code>, las líneas que abarca una capitular reducida), <code>'split'</code> (el párrafo se corta antes de la última línea de la capitular, que queda sola en una columna demasiado corta), <code>'joiningScript'</code> (su primera letra se enlaza con la siguiente), <code>'verticalText'</code> o <code>'noLetter'</code> (empieza por una referencia, una fórmula o una llamada de nota). <code>text</code> es su primera línea. <code>'inBox'</code>: un grupo <code>:::paragraphs</code> o un estilo de párrafo piden una capitular dentro de un recuadro <code>:::callout</code>, donde nunca se pone.</td>
-      <td>Según indique el aviso, se reserva el espacio, o la capitular se reduce o se omite.</td>
+      <td>Un párrafo solicita una <a href="/es/docs/configuration-text#letras-capitulares">capitular</a> que no puede aplicarse tal como se configuró. <code>reason</code> detalla la causa: <code>'shortParagraph'</code> (menos líneas de las que ocupa la capitular; <code>handling</code> indica cómo actuó <code>shortParagraph</code> y <code>lines</code> cuántas líneas abarcó si se redujo), <code>'split'</code> (el párrafo se parte antes de completar la altura de la capitular), <code>'joiningScript'</code> (escritura ligada donde la primera letra se une a la siguiente), <code>'verticalText'</code>, <code>'noLetter'</code> (arranca por referencia, fórmula o nota) o <code>'inBox'</code> (capitular solicitada dentro de un <code>:::callout</code>, donde nunca se aplican). <code>text</code> contiene la primera línea.</td>
+      <td>Según indique el aviso, se reserva espacio, se reduce la capitular o se omite.</td>
     </tr>
     <tr>
       <td><code>codeOverflow</code></td>
-      <td>Un <a href="/es/docs/configuration-styles#listados-de-código">listado de código</a> tiene líneas más anchas que su caja. <code>mode</code> es lo que hizo <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>); <code>lines</code>, cuántas líneas del texto de origen eran demasiado anchas; <code>scale</code>, el tamaño al que se compuso un listado reducido (una fracción de <code>fontSize</code>), y <code>lang</code>, el lenguaje indicado en el delimitador. El aviso apunta al listado.</td>
-      <td>Según indique <code>mode</code>, las líneas se parten, se componen más pequeñas o se cortan.</td>
+      <td>Un <a href="/es/docs/configuration-styles#listados-de-código">listado de código</a> tiene líneas más anchas que su caja. Incluye la acción tomada por <code>codeStyle.overflow</code> en <code>mode</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), cuántas líneas se pasaron (<code>lines</code>), el factor de escala aplicado si se redujo (<code>scale</code>) y el lenguaje declarado (<code>lang</code>).</td>
+      <td>Según <code>mode</code>, las líneas se envuelven, se reducen de cuerpo o se recortan.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>
-      <td>Una imagen flotante se compuso más pequeña que su tamaño para caber en el espacio de su hueco (<code>placement.shrink</code>). <code>resourceId</code> indica la imagen; <code>scale</code>, la fracción de su ancho que conserva, y <code>overflowPx</code>, si aparece, cuánto sobresale todavía del pie de la caja de texto con su escala mínima (<code>placement.minScale</code>), en una página nueva en la que no tenía otro sitio adonde ir. El aviso apunta al párrafo que la cita por primera vez.</td>
-      <td>La imagen se imprime a esa escala; solo se sale de la caja de texto si lo indica <code>overflowPx</code>.</td>
+      <td>Una imagen flotante tuvo que reducirse para encajar en su hueco (<code>placement.shrink</code>). Indica <code>resourceId</code>, la proporción de anchura conservada (<code>scale</code>) y, si aparece <code>overflowPx</code>, cuánto sobresale aún por abajo incluso a su escala mínima (<code>placement.minScale</code>) en una página nueva. Apunta al párrafo de primera cita.</td>
+      <td>Se imprime a esa escala; solo rebasa la caja de texto si se informa <code>overflowPx</code>.</td>
     </tr>
     <tr>
       <td><code>floatCropped</code></td>
-      <td>Una imagen flotante se recortó dentro de su zona segura (<code>Resource.safeArea</code>) para quedarse en la página que la cita, por <code>layout.pullFloatsToCitation</code>. <code>resourceId</code> indica la imagen; <code>share</code>, la fracción de su alto recortada, y <code>pageIndex</code>, la página. El aviso apunta al párrafo que la cita por primera vez.</td>
-      <td>La imagen se imprime recortada, nunca más allá de su zona segura. No se recomienda <code>pullFloatsToCitation</code>: <code>placement.citingPage</code> y <code>placement.shrink: 'slot'</code> dejan la imagen junto a su cita sin recortarla.</td>
+      <td>Una imagen flotante se recortó dentro de su <code>Resource.safeArea</code> para permanecer junto a su cita gracias a <code>layout.pullFloatsToCitation</code> (<code>resourceId</code>, proporción recortada <code>share</code> y <code>pageIndex</code>). Apunta al párrafo de primera cita.</td>
+      <td>Se imprime recortada sin invadir nunca la zona segura. Es preferible usar <code>placement.citingPage</code> y <code>placement.shrink: 'slot'</code> en lugar de <code>pullFloatsToCitation</code> para mantener la figura entera cerca de su cita.</td>
     </tr>
     <tr>
       <td><code>floatPinMissed</code></td>
-      <td>Un flotante colocado a mano (<code>placement.pin</code>) no está donde pide su pin. <code>resourceId</code> lo indica; <code>pageIndex</code>, la página a la que fue, y <code>requestedPage</code>, la página que nombra el pin. <code>reason</code>: <code>notTaken</code> (el hueco no pudo alojarlo: demasiado alto para el sitio que quedaba, ocupado, por encima de su cita, o el capítulo acabó antes), <code>tooFar</code> (más de <code>MAX_PIN_PAGE_OFFSET</code>, 3, páginas después de la que lo cita), <code>column</code> (esa página no tiene esa columna) o <code>unsupported</code> (un recurso colocado en el texto, un flotante de la columna lateral o girado, una lámina). Apunta al párrafo que lo cita por primera vez.</td>
-      <td>El flotante se coloca como sin el pin, en la página que nombra el pin si allí lo aloja un hueco. No se recomiendan los pines: <code>placement.citingPage</code>, <code>position</code> y <code>shrink</code> mantienen una figura cerca de su texto en todas las ediciones.</td>
+      <td>Un flotante fijado manualmente (<code>placement.pin</code>) no pudo ubicarse en la página pedida (<code>resourceId</code>, <code>pageIndex</code> real y <code>requestedPage</code>). <code>reason</code>: <code>notTaken</code> (hueco insuficiente, ocupado, anterior a la cita o fin de capítulo), <code>tooFar</code> (más allá de <code>MAX_PIN_PAGE_OFFSET</code>, 3 páginas tras la cita), <code>column</code> (columna inexistente) o <code>unsupported</code> (recurso en línea, lateral, girado o lámina). Apunta al párrafo de primera cita.</td>
+      <td>Se coloca automáticamente como un flotante normal, respetando la página pedida si hay hueco libre. En general es mejor confiar en <code>placement.citingPage</code>, <code>position</code> y <code>shrink</code> para mantener la colocación estable entre ediciones.</td>
     </tr>
     <tr>
       <td><code>pictureBelowPrintSize</code></td>
-      <td>Un mapa de bits con tamaño de impresión (su propio <code>bitmap.resolution</code>, o un número en <code>layout.bitmapResolution</code>, pero no una resolución leída del archivo) compuesto en una columna que lo deja por debajo de la mitad de ese tamaño, en una página cuya caja de texto es más ancha que la columna. <code>resourceId</code> indica la imagen; <code>scale</code>, la fracción de su ancho de impresión que conserva, y <code>printWidthPx</code>, <code>widthPx</code> y <code>pageWidthPx</code>, los anchos de impresión, de la columna y de la caja de texto. No se avisa de una imagen estrechada con <code>placement.width</code>, reducida a su hueco, girada o colocada en el marco de una página compuesta. El aviso apunta al párrafo que la cita por primera vez. Desde postext 1.37.</td>
-      <td>La imagen se imprime al ancho de su columna. Una imagen en el flujo nunca es más ancha que su columna, y la página por defecto tiene dos (<code>layout.layoutType: 'double'</code>): compón la página a una sola columna, haz que la imagen flote a lo ancho de la página (<code>placement.span: 'page'</code>) o aumenta su resolución si ese es el tamaño que buscas.</td>
+      <td>Un mapa de bits con tamaño físico definido (<code>bitmap.resolution</code> propio o valor numérico en <code>layout.bitmapResolution</code>, excluyendo resoluciones leídas del archivo) queda reducido a menos de la mitad por encajarse en una columna más estrecha que la caja de texto (<code>resourceId</code>, <code>scale</code>, <code>printWidthPx</code>, <code>widthPx</code> y <code>pageWidthPx</code>). No salta si la imagen tiene <code>placement.width</code>, encogimiento de hueco, rotación o marco compuesto. Apunta al párrafo de primera cita (desde postext 1.37).</td>
+      <td>Se imprime al ancho de su columna. Como las imágenes del flujo nunca rebasan su columna y la página por defecto tiene dos (<code>layout.layoutType: 'double'</code>), pasa la página a una columna, usa <code>placement.span: 'page'</code> o sube su resolución si deseas ese tamaño reducido.</td>
     </tr>
     <tr>
       <td><code>emptyCaption</code></td>
-      <td>Un recurso de un tipo con prefijo de pie no tiene pie propio, así que su línea de pie imprime solo la etiqueta y el número. <code>resourceId</code> lo nombra y <code>label</code> es la línea impresa. Informativo: se avisa una vez por recurso, en el párrafo que lo cita o en su inserción. Desde postext 1.52.</td>
-      <td>Se imprime la etiqueta. Escribe el pie, o deja la etiqueta sola si se quiere una lámina numerada.</td>
+      <td>Un recurso cuyo tipo incluye prefijo de pie carece de texto de pie propio, así que solo se imprime su etiqueta numerada (<code>resourceId</code> y línea <code>label</code>). Aviso informativo, una vez por recurso (desde postext 1.52).</td>
+      <td>Se imprime solo la etiqueta. Añade un pie descriptivo o déjalo así si buscas una lámina simplemente numerada.</td>
     </tr>
     <tr>
       <td><code>resourceMoved</code></td>
-      <td>Un recurso colocado en el texto (<code>position: 'here'</code>) era más alto que el espacio que quedaba en su columna y pasó entero a la siguiente. <code>resourceId</code> lo nombra, <code>emptyPx</code> y <code>emptyMm</code> dan el espacio que dejó vacío y <code>pageIndex</code> la página. Se avisa cuando ese espacio es de dos líneas de la retícula del texto o más; una imagen con ajuste de texto lo dice con <code>textWrap</code> <code>'moved'</code>. Señala la inserción. Desde postext 1.52.</td>
-      <td>El recurso queda al principio de la columna siguiente. Hazlo más pequeño, mueve su línea <code>::resource</code> o hazlo flotar (<code>placement.position: 'auto'</code>).</td>
+      <td>Un recurso en línea (<code>position: 'here'</code>) no cupo en el resto de su columna y saltó íntegro a la siguiente dejando al menos dos líneas vacías (<code>resourceId</code>, hueco vacío <code>emptyPx</code> / <code>emptyMm</code> y <code>pageIndex</code>; los recursos con recorrido de texto usan <code>textWrap</code> con <code>'moved'</code>). Señala la inserción (desde postext 1.52).</td>
+      <td>Pasa a la cabeza de la siguiente columna. Redúcelo, recoloca la línea <code>::resource</code> o hazlo flotante (<code>placement.position: 'auto'</code>).</td>
     </tr>
     <tr>
       <td><code>textWrap</code></td>
-      <td>Un recurso o un recuadro configurado para que el texto lo rodee (<code>placement.wrap</code>, el <code>wrap</code> de un recuadro) que no se compone como se ha pedido. <code>reason</code>: <code>'tooNarrow'</code> (el texto de al lado quedaría más estrecho que <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (mide menos de <code>layout.wrap.minLinesBeside</code> líneas), <code>'moved'</code> (uno en línea, demasiado alto para el espacio que queda en su columna, pasó a la siguiente junto con su punto de anclaje), <code>'verticalText'</code> o <code>'noContour'</code> (un ajuste al contorno alrededor de una imagen de forma desconocida: un SVG sin <code>contour.points</code>, un mapa de bits sin transparencia o un canal alfa que la aplicación no ha trazado). <code>resourceId</code> indica un recurso, y <code>box</code>, el estilo de un recuadro. El aviso apunta a la inserción o al recuadro.</td>
-      <td>Según el motivo, el elemento ocupa su banda entera o se coloca en la columna siguiente; con <code>'noContour'</code>, el texto rodea la caja de la imagen. Dale a la imagen un polígono, usa un PNG con transparencia o léela con <code>readBundle</code> o con el Sandbox, que trazan su contorno.</td>
+      <td>Un recurso o recuadro con recorrido de texto (<code>placement.wrap</code> o <code>wrap</code>) no pudo componerse rodeado de texto. <code>reason</code>: <code>'tooNarrow'</code> (el texto lateral quedaría por debajo de <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (menos de <code>layout.wrap.minLinesBeside</code> líneas), <code>'moved'</code> (un elemento en línea demasiado alto saltó a la siguiente columna junto a su anclaje), <code>'verticalText'</code> o <code>'noContour'</code> (ajuste al contorno sin silueta conocida: SVG sin <code>contour.points</code>, mapa de bits opaco o alfa sin trazar). Incluye <code>resourceId</code> o <code>box</code>.</td>
+      <td>Ocupa la banda completa o pasa a la columna siguiente; con <code>'noContour'</code>, el texto rodea el rectángulo exterior. Define un polígono, usa un PNG con transparencia o ábrelo con <code>readBundle</code> o el Sandbox para trazar su silueta.</td>
     </tr>
     <tr>
       <td><code>columnsTooNarrow</code></td>
-      <td>Las subcolumnas de un grupo <code>:::columns</code> son más estrechas que seis cuadratines de su texto: <code>columns</code> subcolumnas de <code>widthPx</code> cada una. El aviso apunta a la línea de apertura del grupo.</td>
-      <td>El grupo se compone como se pidió, con pocas palabras por línea.</td>
+      <td>Las subcolumnas de un bloque <code>:::columns</code> miden menos de seis cuadratines de su cuerpo (<code>columns</code> y <code>widthPx</code>). Señala la apertura del bloque.</td>
+      <td>Se compone tal como se pidió, aunque con muy pocas palabras por línea.</td>
     </tr>
     <tr>
       <td><code>afterText</code></td>
-      <td>Un recuadro con <code>span: 'side'</code>, o una figura o una tabla de la columna lateral (<code>resourceId</code>), compuesto en una página sin texto: el texto de su capítulo, o del documento, terminó mientras esperaba sitio en la columna lateral. Uno por recuadro o flotante; el aviso apunta al recuadro (o al bloque que cita el flotante), con su página. Desde postext 1.25.</td>
-      <td>Se coloca en la columna lateral de una página abierta después del texto; los recuadros, en el orden de sus líneas de apertura.</td>
+      <td>Un recuadro <code>span: 'side'</code> o un flotante de columna lateral (<code>resourceId</code>) quedó en una página sin texto porque el capítulo o el libro terminó antes de encontrar sitio. Se emite uno por elemento con su página (desde postext 1.25).</td>
+      <td>Se coloca en la columna lateral de una página adicional al final, respetando el orden de aparición de los recuadros.</td>
     </tr>
     <tr>
       <td><code>unplaced</code></td>
-      <td>Un recuadro o un recurso flotante (<code>resourceId</code>) que seguía esperando un hueco cuando terminó la maquetación: las páginas abiertas para él no podían contenerlo (por ejemplo, un recuadro lateral cuando esas páginas no tienen columna lateral). El aviso apunta al recuadro o al bloque que cita el recurso, sin página. Desde postext 1.25.</td>
-      <td>No está en ninguna página. Hasta postext 1.24 desaparecía sin aviso.</td>
+      <td>Un recuadro o recurso flotante (<code>resourceId</code>) nunca encontró un hueco compatible al terminar la composición —por ejemplo, un elemento lateral en páginas sin columna lateral— (desde postext 1.25).</td>
+      <td>No aparece en ninguna página (hasta postext 1.24 se omitía en silencio).</td>
     </tr>
     <tr>
       <td><code>paragraphCitedInNote</code></td>
-      <td>Un recurso colocado tras el párrafo que lo cita (<code>position: 'paragraph'</code>) al que solo citan notas al pie, también las de final de capítulo: no hay <code>:ref</code> en el texto corrido ni línea <code>::resource</code>, y ningún capítulo anterior lo colocó. La nota se compone aparte del flujo, así que no hay párrafo tras el que ponerlo. <code>resourceId</code> indica el recurso. El aviso apunta a su primer <code>:ref</code> dentro de una nota, sin página.</td>
-      <td>No está en ninguna página. Cítalo también en el texto corrido, insértalo con <code>::resource</code> o dale una posición flotante.</td>
+      <td>Un recurso con <code>position: 'paragraph'</code> solo se cita dentro de notas al pie o al final de capítulo, sin ninguna referencia en el texto principal ni <code>::resource</code> directo. Como las notas se componen fuera del flujo principal, no existe un párrafo tras el que insertarlo (<code>resourceId</code>). Señala el primer <code>:ref</code> en la nota.</td>
+      <td>No se coloca en ninguna página. Cítalo también en el texto corrido, insértalo con <code>::resource</code> o cámbialo a flotante.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
-      <td>Una lista de <code>items</code> elementos, corta según <code>bodyText.shortListMaxItems</code>, partida entre dos columnas o páginas. Con <code>bodyText.shortListSplit: 'warn'</code> se avisa de todas; con <code>'avoid'</code>, solo de las que ninguna columna podía contener enteras. Uno por lista; el aviso apunta a la lista, con la página de su primer elemento. Desde postext 1.28.</td>
-      <td>La lista se parte donde acaba la columna.</td>
+      <td>Una lista breve (de <code>items</code> elementos, por debajo de <code>bodyText.shortListMaxItems</code>) quedó partida entre dos columnas o páginas. Con <code>bodyText.shortListSplit: 'warn'</code> avisa de todas; con <code>'avoid'</code>, solo de aquellas que no cabían enteras en ninguna columna (desde postext 1.28).</td>
+      <td>La lista se divide al final de la columna.</td>
     </tr>
     <tr>
       <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
-      <td>Dos líneas seguidas de un párrafo, en una misma columna, que terminan (<code>edge: 'end'</code>) o empiezan (<code>'start'</code>) con la misma palabra o los mismos <code>bodyText.stackMinCharacters</code> caracteres (<code>stack</code>, desde postext 1.73); una línea que empieza con una cita numerada tras una palabra, o con un trozo de ella (<code>citationBreak</code>, 1.79); una línea que termina o empieza con un signo suelto entre espacios, <code>=</code> o <code>±</code> (<code>operatorBreak</code>, 1.79); dos palabras que una lengua escrita en cirílico mantiene juntas, compuestas en dos líneas (<code>wordTie</code>, 1.100). <code>text</code> es lo que se repite, la cita o el signo, y <code>lines</code> las dos líneas. Con <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) se informa de todos; con <code>'avoid'</code>, de los que mantuvo el algoritmo. Uno por corte; apunta a las dos líneas, con su página.</td>
-      <td>Las líneas se componen como están.</td>
+      <td>Detecta defectos finos de partición: dos líneas consecutivas que empiezan (<code>edge: 'start'</code>) o acaban (<code>'end'</code>) con la misma palabra o los mismos <code>bodyText.stackMinCharacters</code> caracteres (<code>stack</code>, desde 1.73); una línea que abre con una cita numerada separada de su palabra o partida (<code>citationBreak</code>, 1.79); una línea que abre o cierra con un operador suelto como <code>=</code> o <code>±</code> (<code>operatorBreak</code>, 1.79); o dos palabras que una lengua en alfabeto cirílico debe mantener unidas pero quedaron en líneas distintas (<code>wordTie</code>, 1.100). Incluye el fragmento en <code>text</code> y las dos líneas en <code>lines</code>. Con <code>'warn'</code> avisa de todos los casos; con <code>'avoid'</code>, solo de los inevitables.</td>
+      <td>Las líneas se imprimen tal cual quedaron compuestas.</td>
     </tr>
     <tr>
       <td><code>hyphenLadder</code></td>
-      <td>Más de <code>max</code> líneas seguidas de un párrafo que terminan en guion (<code>bodyText.hyphenation.maxConsecutive</code>): <code>lines</code> es cuántas y <code>text</code>, las líneas. Con <code>bodyText.hyphenation.ladders: 'warn'</code> se informa de todas las escaleras; con <code>'avoid'</code>, de las que mantuvo el corte de líneas. Uno por escalera; apunta a sus líneas, con la página de la primera. Desde postext 1.74.</td>
-      <td>Las líneas se componen como están.</td>
+      <td>Aparecen más de <code>max</code> líneas seguidas terminadas en guion (<code>bodyText.hyphenation.maxConsecutive</code>), detallando cuántas (<code>lines</code>) y su contenido (<code>text</code>). Con <code>ladders: 'warn'</code> señala todas las escaleras; con <code>'avoid'</code>, solo las que no pudo evitar el algoritmo (desde postext 1.74).</td>
+      <td>Las líneas se mantienen tal cual.</td>
     </tr>
     <tr>
       <td><code>lastWordDivided</code></td>
-      <td>La última línea de un párrafo solo lleva el resto de una palabra dividida en la línea anterior: <code>word</code> es la palabra tal como la imprimen las dos líneas, con el guion. Con <code>bodyText.hyphenation.lastWord: 'warn'</code> se informa de todas; con <code>'avoid'</code>, de las que mantuvo el corte de líneas. Apunta a las dos últimas líneas, con su página. Desde postext 1.74.</td>
-      <td>Las líneas se componen como están.</td>
+      <td>La última línea de un párrafo contiene únicamente la sílaba final de una palabra partida en la línea anterior (<code>word</code> muestra la palabra completa con guion). Con <code>lastWord: 'warn'</code> avisa de todas; con <code>'avoid'</code>, solo de las inevitables (desde postext 1.74).</td>
+      <td>Las líneas se mantienen tal cual.</td>
     </tr>
     <tr>
       <td><code>tocGroupSplit</code></td>
-      <td>Un bloque del índice que debe ir unido (<code>toc.groups.keepTogether</code>, <code>:::toc{'{keep="…"}'}</code>), encabezado por <code>title</code> y compuesto en <code>columns</code> columnas, que es más alto que una columna entera, o cuya columna de inicio es corta (bajo un recuadro a ancho de página, junto a un flotante). Uno por bloque; el aviso apunta a la directiva <code>:::toc</code>, con la página en la que empieza el bloque. Desde postext 1.34.</td>
-      <td>El bloque se parte; con <code>toc.groups.continuation</code>, cada columna en la que continúa se abre con su fila de cabecera y la marca de continuación.</td>
+      <td>Un bloque del índice marcado para ir unido (<code>toc.groups.keepTogether</code> o <code>:::toc{'{keep="…"}'}</code>), con título <code>title</code> y <code>columns</code> columnas, rebasa la altura de una columna entera o arranca en una columna acortada por un recuadro o flotante (desde postext 1.34).</td>
+      <td>El bloque se divide; si activas <code>toc.groups.continuation</code>, cada nueva columna repite su cabecera con el indicador de continuación.</td>
     </tr>
     <tr>
       <td><code>openerFloat</code></td>
-      <td>Un flotante compuesto en una página de apertura con <code>layout.openerFloats: 'warn'</code>: una figura, una tabla o una tira (<code>resourceId</code>), o un recuadro flotante. Uno por flotante; el aviso apunta al bloque que lo cita (o al recuadro), con su página. Desde postext 1.28.</td>
-      <td>El flotante queda en la página de apertura; <code>'avoid'</code> lo lleva al primer hueco después de ella.</td>
+      <td>Con <code>layout.openerFloats: 'warn'</code>, una figura, tabla, tira (<code>resourceId</code>) o recuadro flotante acabó ubicado en una página de apertura (desde postext 1.28).</td>
+      <td>Permanece en la página de apertura; cambia el ajuste a <code>'avoid'</code> para empujarlo al primer hueco posterior.</td>
     </tr>
     <tr>
       <td><code>headingClaimsColumn</code></td>
-      <td>Un encabezado de columna (<code>span: 'column'</code>) cuyo diseño reserva toda su columna, de modo que el texto que lo sigue empieza en la columna o la página siguiente (<code>level</code>; <code>element</code>, el elemento del diseño que llega más abajo, ausente cuando <code>minHeight</code> fija la altura). Uno por encabezado; el aviso apunta al encabezado, con su página. No se avisa de una apertura a ancho de página, de un encabezado en una página de una sola columna ni de un encabezado seguido de un salto explícito. Desde postext 1.43.</td>
-      <td>El texto que sigue al encabezado empieza en la columna o la página siguiente. Se resuelve con <code>reserve: false</code> en el elemento, con un <code>minHeight</code> menor o con <code>span: 'page'</code>.</td>
+      <td>Un encabezado de columna (<code>span: 'column'</code>) ocupa toda la altura de su columna y empuja el primer párrafo a la columna o página siguiente (<code>level</code> y el elemento <code>element</code> que llega más abajo, o ausente si lo fuerza <code>minHeight</code>). No avisa en aperturas a ancho de página, páginas de una columna ni antes de un salto explícito (desde postext 1.43).</td>
+      <td>El texto siguiente arranca en la nueva columna o página. Puedes corregirlo poniendo <code>reserve: false</code> en el elemento decorativo, bajando <code>minHeight</code> o pasando a <code>span: 'page'</code>.</td>
     </tr>
     <tr>
       <td><code>fontFallback</code></td>
-      <td>Un estilo de fuente con el que se compuso el texto (<code>family</code>, <code>weight</code>, <code>style</code>) que el conjunto de fuentes no podía proporcionar al ejecutarse la compilación: <code>reason: 'missing'</code>, no había cargado ni instalado ningún estilo de la familia, o el que corresponde a ese peso y esa inclinación aún no se había cargado; <code>'synthesized'</code>, la familia no tiene ningún estilo de ese peso o esa inclinación, y el navegador lo toma de otro, tal cual, engrosado o inclinado (un 600 compuesto con el 700, una cursiva 700 pedida a una familia que solo tiene una redonda 400). Se comprueba donde hay un conjunto de fuentes (<code>document.fonts</code>, el <code>self.fonts</code> de un worker o <code>BuildDocumentOptions.fontSet</code>), si está activado <code>debug.warnings.missingFont</code>. No tiene página ni rango de origen.</td>
-      <td>El texto se mide y se dibuja con la fuente de reserva, o con otro estilo de la familia, tal cual, engrosado o inclinado; sus cortes de línea cambian cuando llega el estilo. Véase <a href="#cargar-las-fuentes-antes-de-componer">Cargar las fuentes antes de componer</a>.</td>
+      <td>Una variante empleada al componer (<code>family</code>, <code>weight</code>, <code>style</code>) no estaba disponible en el conjunto de fuentes: <code>reason: 'missing'</code> si faltaba o aún no había cargado, o <code>'synthesized'</code> si el navegador la imitó engrosando o inclinando otro corte (como un 600 simulado con 700, o una cursiva 700 simulada desde redonda 400). Se verifica cuando existe un conjunto de fuentes (<code>document.fonts</code>, <code>self.fonts</code> o <code>BuildDocumentOptions.fontSet</code>) y <code>debug.warnings.missingFont</code> está activo. Sin página ni rango de origen.</td>
+      <td>El texto se mide y dibuja con la sustituta o la versión sintetizada; los cortes de línea pueden cambiar al llegar la fuente real. Véase <a href="#cargar-las-fuentes-antes-de-componer">Cargar las fuentes antes de componer</a>.</td>
     </tr>
     <tr>
       <td><code>glyphFallback</code></td>
-      <td>Caracteres que el texto pone en una fuente (<code>family</code>, <code>weight</code>, <code>style</code>) que no tiene glifo para ellos: <code>characters</code> da los 24 primeros, una vez cada uno, <code>count</code> cuántos son en total y <code>supplier</code> la familia que los dibujó (una familia genérica como <code>serif</code>), ausente cuando los dibujó una fuente que eligió el sistema. Uno por fuente. En un navegador o en un worker el motor pregunta a una fuente sonda que declara en el conjunto de fuentes (<code>installGlyphProbe</code>, a la que llaman <code>prepareFonts</code> y el worker de maquetación); fuera de ellos lee la tabla <code>cmap</code> de los archivos registrados con <code>registerFontCoverage</code>, como hace la línea de órdenes. Sujeto a <code>debug.warnings.missingFont</code>. Sin página ni rango de origen. Desde postext 1.52.</td>
-      <td>Los caracteres se dibujan con otra fuente, cuyo diseño y anchos pueden no casar con los de la fuente del texto. Elige una familia que los incluya.</td>
+      <td>Caracteres sin glifo en la fuente asignada (<code>family</code>, <code>weight</code>, <code>style</code>): lista hasta 24 únicos en <code>characters</code>, el total en <code>count</code> y, si puede detectarse, la familia genérica que los sustituyó en <code>supplier</code> (ausente cuando eligió el sistema). En navegador o worker usa una fuente sonda (<code>installGlyphProbe</code>, activada por <code>prepareFonts</code> y el worker); en CLI lee la tabla <code>cmap</code> registrada mediante <code>registerFontCoverage</code>. Depende de <code>debug.warnings.missingFont</code> (desde postext 1.52).</td>
+      <td>Esos caracteres se pintan con otra fuente cuyas proporciones pueden desentonar. Conviene elegir una familia con cobertura completa o configurar <code>symbolFont</code>.</td>
     </tr>
     <tr>
       <td><code>glyphFallbackAt</code></td>
-      <td>Un bloque que lleva caracteres que su fuente no tiene: el sitio que no da <code>glyphFallback</code>. Uno por bloque, fuente, página y familia que los dibuja (200 como mucho por documento): <code>characters</code> los enumera y <code>supplier</code> es la familia de la lista que los dibuja (la <code>symbolFont</code>), ausente para los que no tiene ninguna. Señala el bloque, que nombra <code>blockId</code>. Los caracteres que dibuja la <code>symbolFont</code> no se avisan como <code>glyphFallback</code>.</td>
-      <td>Se dibujan con <code>supplier</code>; sin ella, el PDF los imprime como cajas vacías. Indica una <code>symbolFont</code> que los tenga.</td>
+      <td>Localiza exactamente qué bloque (<code>blockId</code>) contiene caracteres ausentes en su fuente, con límite de 200 por documento. Enumera <code>characters</code> y la familia de respaldo que los resuelve en <code>supplier</code> (por ejemplo, <code>symbolFont</code>), o ausente si ninguna los cubre. Los caracteres cubiertos por <code>symbolFont</code> no disparan <code>glyphFallback</code>.</td>
+      <td>Se dibujan con <code>supplier</code>; si falta, el PDF imprimirá cajas vacías. Asigna una <code>symbolFont</code> adecuada.</td>
     </tr>
   </tbody>
 </table>
 
-La tabla enumera los tipos que puede generar cualquier documento. Los tipos de una función concreta se describen con ella: los de los cómics (`comicPanelCount`, `comicBalloonOverflow`…), en la página [Cómics](/es/docs/comics); los de los vídeos (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`), en [Recursos](/es/docs/document-format-resources); los de las citas bibliográficas y el índice analítico (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…), en [Notas y referencias](/es/docs/document-format-notes-references); los del texto chino, japonés y árabe (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…), en las páginas de esas escrituras, y los del algoritmo de corte de líneas (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`), en [Justificación](/es/docs/justification).
+Esta tabla recoge los avisos generales de cualquier libro. Los avisos específicos de cada especialidad se detallan en su propia guía: cómics (`comicPanelCount`, `comicBalloonOverflow`…) en [Cómics](/es/docs/comics); vídeos (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) en [Recursos](/es/docs/document-format-resources); citas bibliográficas e índice analítico (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…) en [Notas y referencias](/es/docs/document-format-notes-references); escrituras china, japonesa y árabe (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…) en sus respectivas páginas; y avisos del algoritmo de justificación (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) en [Justificación](/es/docs/justification).
 
-Los avisos sobre un recurso (su estilo de tabla, su estructura, una referencia dentro de su pie, de su nota o de sus celdas) apuntan a la primera inserción o referencia del recurso en el texto, y cada uno se registra una sola vez por recurso. Solo se comprueban los recursos que usa el documento: un capítulo de un libro avisa de las tablas que cita, no de todas las tablas del libro.
+Los avisos asociados a un recurso (estilo de tabla, estructura irregular o referencias rotas dentro de su pie, nota o celdas) se registran una sola vez por recurso y apuntan a su primera inserción o cita en el capítulo. Además, solo se auditan los recursos realmente usados en el documento: un capítulo únicamente avisará sobre las tablas que cite, no sobre todo el catálogo del libro.
 
 ```ts
 import { buildDocument, formatWarning } from 'postext';
@@ -453,13 +458,18 @@ for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(do
 // Unknown resource id "fig-map" in :ref — it prints "?" (or its text= label), with no number or link (page 1, offset 6)
 // Unknown directive ":::sidebar" — the line is set as text (page 1, offset 27)
 
-// Estrecha por `kind` para leer los campos de un tipo.
+// Filtra por `kind` para acceder con seguridad a los campos específicos de cada aviso.
 const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
 ```
 
-`formatWarning(w)` devuelve una descripción de una línea en inglés. Una aplicación que traduce sus mensajes debe distinguir los casos por `kind` y mantener una rama por defecto, porque las versiones menores pueden añadir tipos nuevos. `collectContentWarnings(markdown, config, resources)` devuelve los avisos de contenido sin maquetar nada (la lista que añade la compilación, sin `pageIndex`), para un editor que revise el texto a medida que se escribe. `collectHeadingDesignCuts(doc)` busca, en una maquetación terminada, diseños de encabezado cuyo texto sobrepasa el pie de su página o de su columna (`kind: 'headingDesignCut'`; véase [Altura reservada](/es/docs/configuration-headings#altura-reservada)), algo de lo que la maquetación por sí misma no avisa, y `formatWarning` también describe sus resultados. El panel **Revisión** del Sandbox los muestra todos.
+`formatWarning(w)` genera un resumen de una sola línea en inglés. Si necesitas mostrar avisos traducidos en tu propia interfaz, bifurca por `w.kind` y deja siempre una rama por defecto, ya que las actualizaciones menores pueden incorporar tipos nuevos. Para validar mientras el usuario escribe sin ejecutar una maquetación completa, llama a `collectContentWarnings(markdown, config, resources)` (devuelve los mismos avisos de contenido, sin `pageIndex`). Asimismo, `collectHeadingDesignCuts(doc)` inspecciona un VDT ya maquetado para detectar encabezados avanzados cuyo texto rebasa el pie de la página o la columna (`kind: 'headingDesignCut'`; véase [Altura reservada](/es/docs/configuration-headings#altura-reservada)), que también entiende `formatWarning`. El panel **Revisión** del Sandbox reúne todos estos avisos automáticamente.
 
-Los renderizadores comunican lo que no pueden pintar como se les pide mediante una opción `onWarning`: `renderPageToCanvas`, `renderPage` y `renderToCanvas` (`RenderPageOptions`), `renderToHtml` y `renderToHtmlIndexed` (`RenderHtmlOptions`), y `renderToPdf` (`RenderToPdfOptions`, también a través del worker de PDF). El principal aviso de renderizado es `missingImage`: una imagen (una figura, la imagen de una celda de tabla, el icono de un recuadro, una imagen de diseño) que no tiene nada que dibujar se pinta como un marcador de posición neutro y se comunica una vez por cada `fileId` y llamada de renderizado, con su `pageIndex`, el `resourceId` si quien pinta lo conoce (figuras e imágenes de celda) y, en el PDF, el `documentIndex` de un renderizado de varios documentos. «Nada que dibujar» significa que no hay ningún `registerResourceImage` para el `fileId` en el canvas, ninguna URL de `resourceImageUrl` en HTML y ningún byte de `resourceBytes` (o bytes que no se pueden decodificar) en el PDF. Un recurso de mapa de bits o SVG que no indica ningún `fileId` no tiene nada que pedir: se dibuja como marcador de posición, sin aviso. Hay otros dos tipos que proceden de las funciones que incrustan fuentes en las imágenes SVG (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` con `inlineSvgFonts`, postext-epub; véase [Fuentes en el texto de los SVG](/es/docs/configuration-resources#fuentes-en-el-texto-de-los-svg)), con el `fileId` y el `resourceId` de la imagen: `svgFontUnavailable` (`family`, `weight`, `style`), una familia que usa su texto y de la que no hay ningún estilo que incrustar, de modo que la imagen compone ese texto con una fuente de reserva, y `svgFontsTooLarge` (`bytes`, `maxBytes`), estilos que superan el límite de tamaño y de los que no se incrusta ninguno. Los avisos de renderizado no se guardan en el VDT: lo que puede aportar una aplicación cambia después de la maquetación.
+Por su parte, los renderizadores informan de los fallos que solo surgen al pintar mediante el callback `onWarning`, disponible en `renderPageToCanvas`, `renderPage`, `renderToCanvas` (`RenderPageOptions`), `renderToHtml`, `renderToHtmlIndexed` (`RenderHtmlOptions`) y `renderToPdf` (`RenderToPdfOptions`, incluido su worker):
+
+- **`missingImage`**: salta una vez por `fileId` y renderizado cuando una imagen (figura, celda, icono de recuadro o decoración) no tiene datos disponibles —falta `registerResourceImage` en Canvas, `resourceImageUrl` en HTML o bytes decodificables en `resourceBytes` para PDF— y se dibuja un marcador neutro. Incluye `pageIndex`, `resourceId` (si se conoce) y `documentIndex` en PDF multicapítulo. Un recurso que ni siquiera declara `fileId` se dibuja como marcador sin emitir aviso.
+- **`svgFontUnavailable`** y **`svgFontsTooLarge`**: los emiten las funciones que incrustan tipografías dentro de imágenes SVG (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` con `inlineSvgFonts` y `postext-epub`; véase [Fuentes en el texto de los SVG](/es/docs/configuration-resources#fuentes-en-el-texto-de-los-svg)), indicando `fileId` y `resourceId`. El primero avisa de una variante ausente (`family`, `weight`, `style`) sustituida por reserva; el segundo, de variantes que superan el límite `maxBytes` (`bytes`, `maxBytes`) y se omiten.
+
+Estos avisos de renderizado nunca se almacenan en el VDT, ya que los recursos que aporta el anfitrión pueden variar entre una llamada y otra.
 
 ```ts
 import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';
@@ -472,46 +482,46 @@ const doc = buildDocument({ markdown: 'Véase :ref{id="fig-map"}.', resources: [
 
 const warnings: RenderWarning[] = [];
 const canvas = renderPage(doc.pages[0], doc, { onWarning: (w) => warnings.push(w) });
-// Hasta que 'map-file' se registre con registerResourceImage:
+// Mientras no registres 'map-file' con registerResourceImage:
 // [{ kind: 'missingImage', fileId: 'map-file', resourceId: 'fig-map', pageIndex: 0 }]
 ```
 
 ### Renderizar una página como mapa de bits
 
-Cada página se puede rasterizar por separado. Usa `renderPage(page, doc)` para obtener un `HTMLCanvasElement` de un número de página dado: el canvas es un mapa de bits con el tamaño exacto de la página en píxeles (a la resolución configurada), así que puedes mostrarlo, exportarlo o pasarlo a cualquier proceso de tratamiento de imágenes:
+Puedes rasterizar cualquier página de forma independiente llamando a `renderPage(page, doc)`. La función devuelve un `HTMLCanvasElement` con las dimensiones exactas en píxeles que corresponden a tu resolución configurada, listo para insertarse en la página, exportarse o procesarse como imagen:
 
 ```ts
 import { buildDocument, renderPage } from 'postext';
 
 const vdt = buildDocument(content, config);
 
-// Renderizar la página 3 (índice base 0) como bitmap
+// Renderiza la página 3 (índice base 0) como mapa de bits
 const pageNumber = 2;
 const page = vdt.pages[pageNumber];
 if (!page) throw new Error(`La página ${pageNumber} no existe`);
 
 const canvas = renderPage(page, vdt);
-// canvas.width / canvas.height son el tamaño del bitmap de la página en píxeles
+// canvas.width y canvas.height reflejan el tamaño real en píxeles
 
-// Mostrarlo en el DOM
+// Insertarlo en el DOM
 document.body.appendChild(canvas);
 
-// …o exportarlo como PNG data URL
+// …o exportarlo como data URL en PNG
 const pngDataUrl = canvas.toDataURL('image/png');
 
-// …o obtener un Blob para descargar o subir
+// …o convertirlo a Blob para descargarlo o subirlo
 canvas.toBlob((blob) => {
   if (blob) saveAs(blob, `pagina-${pageNumber + 1}.png`);
 }, 'image/png');
 
-// …o acceder a los píxeles RGBA crudos
+// …o leer los píxeles RGBA en bruto
 const ctx = canvas.getContext('2d')!;
 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 ```
 
-Si prefieres pintar en un canvas que ya tienes (por ejemplo, uno insertado en el DOM con una maquetación concreta), usa `renderPageToCanvas(page, doc, canvas)`: cambia el tamaño del canvas que le pases y pinta en él, en lugar de crear uno nuevo.
+Si ya dispones de un `<canvas>` montado en tu interfaz y quieres reutilizarlo, usa `renderPageToCanvas(page, doc, canvas)`: ajusta sus dimensiones y dibuja directamente en él sin crear nodos nuevos.
 
-Para renderizar todas las páginas, itera sobre `vdt.pages`:
+Para rasterizar el documento entero, basta con recorrer `vdt.pages`:
 
 ```ts
 const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
@@ -519,13 +529,13 @@ const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
 
 #### Ejemplo en vivo: una página como imagen
 
-Todo lo anterior, funcionando en el navegador. El ejemplo importa desde un CDN la última versión publicada de `postext`, espera a que carguen las fuentes web, maqueta un documento corto a dos columnas, pinta su primera página en un canvas y ofrece ese mapa de bits como PNG. Pulsa *Ejecutar en CodePen* para cargar el editor y cambiar el Markdown o la configuración; la página se vuelve a pintar con cada cambio.
+Aquí tienes todo el flujo anterior funcionando en directo. El ejemplo importa la última versión de `postext` desde una CDN, espera a que carguen las fuentes web, maqueta un texto breve a dos columnas, pinta la primera página en un canvas y ofrece descargarla en PNG. Pulsa *Ejecutar en CodePen* para editar el Markdown o la configuración y ver la página actualizarse al instante.
 
 <CodePenExample name="render-page" title="Postext · renderizar una página como imagen" description="Maqueta un documento Markdown con postext y rasteriza su primera página en un canvas / PNG." height={600} />
 
 ### React
 
-`postext/react` exporta `createLayout(content, config?)`: un componente que maqueta el documento una sola vez, al montarse, y muestra cada página como un `<canvas>` dentro de un `<div>`.
+El punto de entrada `postext/react` exporta `createLayout(content, config?)`, un componente sencillo que maqueta el documento una única vez al montarse y dibuja cada página como un `<canvas>` dentro de un `<div>`.
 
 ```tsx
 import { createLayout } from 'postext/react';
@@ -540,14 +550,16 @@ export function ArticlePage() {
 }
 ```
 
-- **En el hilo principal, una sola vez.** Las páginas se pintan a la resolución del documento y se escalan al ancho del contenedor. `content` y `config` quedan fijados al llamar a `createLayout`; para mostrar otra cosa, crea otro componente. Para una vista previa en directo, compila en el [Web Worker](#ejecutar-la-composición-en-un-web-worker) y pinta con `renderPageToCanvas`, como en el ejemplo de React de esa sección.
-- **Primero, las fuentes y las imágenes.** Carga las fuentes web del documento antes de que se monte el componente, y registra sus imágenes con `registerResourceImage`. Si el Markdown contiene un `$`, el componente arranca por su cuenta el [motor de fórmulas](/es/docs/configuration-lists-math#arrancar-el-motor-de-fórmulas).
-- **React se queda fuera de la entrada principal.** `postext` nunca importa React; solo lo hace `postext/react`. `createLayout` se sigue exportando desde `postext` para que el código existente siga funcionando, pero está obsoleto: carga `postext/react` cuando lo llamas, y el componente queda en suspenso hasta que llega (React lo vuelve a renderizar por sí solo). Impórtalo desde `postext/react`.
-- **El componente obsoleto queda en suspenso.** Hasta que llega `postext/react`, el `createLayout` de `postext` necesita una raíz concurrente (`createRoot`) o un límite `<Suspense>` por encima. En una raíz antigua de `ReactDOM.render`, o en `renderToString`, sin ese límite, React da un error. `react` sigue siendo una dependencia de pares (*peer dependency*) obligatoria, para que los empaquetadores puedan resolver esa importación diferida.
+Conviene tener presentes cuatro detalles antes de usarlo:
+
+- **Pensado para vistas estáticas**: las páginas se pintan a la resolución del documento y se ajustan por CSS al ancho del contenedor, pero `content` y `config` quedan congelados al crear el componente. Si necesitas edición en vivo, compila en el [Web Worker](#ejecutar-la-composición-en-un-web-worker) y pinta con `renderPageToCanvas` como en el ejemplo de esa sección.
+- **Prepara fuentes e imágenes antes del montaje**: asegúrate de que las fuentes web estén cargadas y las imágenes registradas con `registerResourceImage` antes de montar el componente. Si el Markdown incluye fórmulas con `$`, el componente inicializa automáticamente el [motor de fórmulas](/es/docs/configuration-lists-math#arrancar-el-motor-de-fórmulas).
+- **Importa siempre desde `postext/react`**: la entrada principal `postext` nunca carga React. Aunque `createLayout` sigue reexportándose desde `postext` por compatibilidad, está obsoleto y carga `postext/react` de forma diferida (suspendiendo el componente hasta que se resuelva).
+- **Suspensión en la exportación obsoleta**: si todavía importas `createLayout` desde `postext`, necesitarás una raíz concurrente (`createRoot`) o un límite `<Suspense>` por encima; en un `ReactDOM.render` antiguo o en `renderToString` sin `<Suspense>` lanzará un error. Por esta carga diferida, `react` sigue declarado como *peer dependency* opcional para los empaquetadores.
 
 ### Resolver valores por defecto
 
-Las funciones de resolución rellenan los valores por defecto de los objetos de configuración parciales. Son útiles cuando necesitas una configuración completa para examinarla o compararla:
+Cuando necesitas inspeccionar o comparar una configuración completa —con todas las propiedades omitidas ya rellenas—, usa las funciones `resolve*`:
 
 ```ts
 import { resolvePageConfig, resolveBodyTextConfig } from 'postext';
@@ -560,9 +572,9 @@ const fullBody = resolveBodyTextConfig({ fontFamily: 'Inter' });
 // => { fontFamily: 'Inter', fontSize: { value: 8, unit: 'pt' }, lineHeight: { value: 1.5, unit: 'em' }, ... }
 ```
 
-Funciones de resolución disponibles, una por sección de primer nivel: `resolvePageConfig`, `resolveLayoutConfig`, `resolveBodyTextConfig`, `resolveHeadingsConfig`, `resolveHeadingStylesConfig`, `resolveTocConfig`, `resolvePartsConfig`, `resolveUnorderedListsConfig`, `resolveOrderedListsConfig`, `resolveMathConfig`, `resolveTableStyleConfig`, `resolveCaptionStyleConfig`, `resolveDiagramStyleConfig`, `resolveParagraphStylesConfig`, `resolveCalloutStylesConfig`, `resolveHeaderFooterConfig`, `resolveDebugConfig`, `resolveHtmlViewerConfig`, `resolvePdfGenerationConfig`, además de `resolveDesignSlot` para una sola zona de diseño. Las paletas de colores se aplican por separado con `applyPaletteToConfig(config)`, `applyPaletteToResolvedConfig(resolved, palette)` y `resolveColorValue(value, palette, fallback)`; consulta [Paleta de colores](/es/docs/configuration-fonts-colors-viewers#paleta-de-colores).
+Hay una función de resolución por cada sección principal: `resolvePageConfig`, `resolveLayoutConfig`, `resolveBodyTextConfig`, `resolveHeadingsConfig`, `resolveHeadingStylesConfig`, `resolveTocConfig`, `resolvePartsConfig`, `resolveUnorderedListsConfig`, `resolveOrderedListsConfig`, `resolveMathConfig`, `resolveTableStyleConfig`, `resolveCaptionStyleConfig`, `resolveDiagramStyleConfig`, `resolveParagraphStylesConfig`, `resolveCalloutStylesConfig`, `resolveHeaderFooterConfig`, `resolveDebugConfig`, `resolveHtmlViewerConfig`, `resolvePdfGenerationConfig`, además de `resolveDesignSlot` para una zona de diseño individual. Las paletas de colores se resuelven aparte con `applyPaletteToConfig(config)`, `applyPaletteToResolvedConfig(resolved, palette)` y `resolveColorValue(value, palette, fallback)` (véase [Paleta de colores](/es/docs/configuration-fonts-colors-viewers#paleta-de-colores)).
 
-Las funciones cuyos valores por defecto se heredan de otra sección reciben esa sección, ya resuelta, como argumento adicional. `resolveUnorderedListsConfig` y `resolveOrderedListsConfig` reciben el texto base resuelto, porque las listas heredan de él los valores por defecto de `fontFamily` y `color`; `resolveCalloutStylesConfig` recibe el texto base, los encabezados y las listas no ordenadas ya resueltos (véase el ejemplo en [Estilos de recuadro](/es/docs/configuration-callouts#estilos-de-recuadro)), y `resolveHeadingStylesConfig`, la página, el texto base y las dos secciones de listas resueltas. Consulta las declaraciones de tipos del paquete para ver la firma exacta de cada una:
+Cuando una sección hereda valores por defecto de otra, recibe esa sección ya resuelta como parámetro adicional. Así, `resolveUnorderedListsConfig` y `resolveOrderedListsConfig` aceptan el texto base resuelto (para heredar `fontFamily` y `color`); `resolveCalloutStylesConfig` recibe texto base, encabezados y listas no ordenadas resueltos (véase [Estilos de recuadro](/es/docs/configuration-callouts#estilos-de-recuadro)); y `resolveHeadingStylesConfig` recibe página, texto base y ambas secciones de listas. Consulta las declaraciones TypeScript del paquete para ver la firma exacta:
 
 ```ts
 import { resolveBodyTextConfig, resolveUnorderedListsConfig } from 'postext';
@@ -572,28 +584,28 @@ const lists = resolveUnorderedListsConfig({ bulletChar: '—' }, body);
 // => lists.fontFamily === 'Inter' (heredado)
 ```
 
-También se exportan los conjuntos de valores por defecto estáticos, los que se usan cuando no hay herencia: `DEFAULT_PAGE_CONFIG`, `DEFAULT_CUT_LINES`, `DEFAULT_PAGE_NUMBERING`, `PAGE_SIZE_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_COLUMN_RULE`, `DEFAULT_COLUMN_BALANCING`, `DEFAULT_BODY_TEXT_CONFIG`, `DEFAULT_HYPHENATION_CONFIG`, `DEFAULT_HEADINGS_CONFIG`, `DEFAULT_UNORDERED_LISTS_STATIC`, `DEFAULT_ORDERED_LISTS_STATIC`, `DEFAULT_PARAGRAPH_STYLES`, `DEFAULT_CALLOUT_STYLES`, `DEFAULT_CALLOUT_STYLE_STATIC`, `DEFAULT_PARTS_CONFIG`, `DEFAULT_HEADING_STYLES`, `DEFAULT_TOC_CONFIG`, `DEFAULT_MATH_CONFIG`, `DEFAULT_DIAGRAM_STYLE_CONFIG`, `DEFAULT_DEBUG_CONFIG`, `DEFAULT_HTML_VIEWER_CONFIG`, `DEFAULT_PDF_GENERATION_CONFIG`, `DEFAULT_COLOR_PALETTE`, `DEFAULT_MAIN_COLOR`, `DEFAULT_MAIN_COLOR_ID`, `DEFAULT_MAIN_COLOR_NAME`, `DEFAULT_MAIN_COLOR_HEX`, además de los valores por defecto de los elementos de cabecera y pie (`DEFAULT_HEADER_FOOTER_SLOT`, `DEFAULT_HEADER_SLOT`, `DEFAULT_FOOTER_SLOT`, `DEFAULT_TEXT_ELEMENT`, `DEFAULT_RULE_ELEMENT`, `DEFAULT_BOX_ELEMENT`) y de `defaultResourceTypes(locale)`, que depende del idioma (véase [Tipos de recurso](/es/docs/configuration-resources#tipos-de-recurso)).
+También puedes importar directamente las constantes estáticas base: `DEFAULT_PAGE_CONFIG`, `DEFAULT_CUT_LINES`, `DEFAULT_PAGE_NUMBERING`, `PAGE_SIZE_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_COLUMN_RULE`, `DEFAULT_COLUMN_BALANCING`, `DEFAULT_BODY_TEXT_CONFIG`, `DEFAULT_HYPHENATION_CONFIG`, `DEFAULT_HEADINGS_CONFIG`, `DEFAULT_UNORDERED_LISTS_STATIC`, `DEFAULT_ORDERED_LISTS_STATIC`, `DEFAULT_PARAGRAPH_STYLES`, `DEFAULT_CALLOUT_STYLES`, `DEFAULT_CALLOUT_STYLE_STATIC`, `DEFAULT_PARTS_CONFIG`, `DEFAULT_HEADING_STYLES`, `DEFAULT_TOC_CONFIG`, `DEFAULT_MATH_CONFIG`, `DEFAULT_DIAGRAM_STYLE_CONFIG`, `DEFAULT_DEBUG_CONFIG`, `DEFAULT_HTML_VIEWER_CONFIG`, `DEFAULT_PDF_GENERATION_CONFIG`, `DEFAULT_COLOR_PALETTE`, `DEFAULT_MAIN_COLOR`, `DEFAULT_MAIN_COLOR_ID`, `DEFAULT_MAIN_COLOR_NAME`, `DEFAULT_MAIN_COLOR_HEX`, las constantes de cabecera y pie (`DEFAULT_HEADER_FOOTER_SLOT`, `DEFAULT_HEADER_SLOT`, `DEFAULT_FOOTER_SLOT`, `DEFAULT_TEXT_ELEMENT`, `DEFAULT_RULE_ELEMENT`, `DEFAULT_BOX_ELEMENT`) y `defaultResourceTypes(locale)`, adaptada a cada idioma (véase [Tipos de recurso](/es/docs/configuration-resources#tipos-de-recurso)).
 
 ### Eliminar valores por defecto
 
-Cuando guardes la configuración (por ejemplo, en localStorage o en un archivo), usa `stripConfigDefaults` para eliminar los valores que coinciden con los predeterminados. Así, las configuraciones guardadas son mínimas: solo contienen los cambios hechos a propósito.
+Antes de guardar una configuración en `localStorage`, en una base de datos o en un archivo, conviene limpiarla con `stripConfigDefaults`. Así solo almacenas los ajustes que el usuario ha cambiado deliberadamente, manteniendo archivos ligeros y fáciles de leer:
 
 ```ts
 import { stripConfigDefaults } from 'postext';
 
 const minimal = stripConfigDefaults(fullConfig);
-// Solo permanecen las propiedades que difieren de los valores por defecto
+// Conserva únicamente las propiedades que difieren de los valores por defecto
 ```
 
-También hay funciones de limpieza individuales, una por cada función de resolución: `stripPageDefaults`, `stripLayoutDefaults`, `stripBodyTextDefaults`, `stripHeadingsDefaults`, `stripHeadingStylesDefaults`, `stripTocDefaults`, `stripPartsDefaults`, `stripUnorderedListsDefaults`, `stripOrderedListsDefaults`, `stripMathDefaults`, `stripTableStyleDefaults`, `stripCaptionStyleDefaults`, `stripDiagramStyleDefaults`, `stripParagraphStylesDefaults`, `stripCalloutStylesDefaults`, `stripHeaderFooterDefaults`, `stripDesignSlotDefaults`, `stripDebugDefaults`, `stripHtmlViewerDefaults`, `stripPdfGenerationDefaults`.
+Cada función de resolución tiene su pareja de limpieza: `stripPageDefaults`, `stripLayoutDefaults`, `stripBodyTextDefaults`, `stripHeadingsDefaults`, `stripHeadingStylesDefaults`, `stripTocDefaults`, `stripPartsDefaults`, `stripUnorderedListsDefaults`, `stripOrderedListsDefaults`, `stripMathDefaults`, `stripTableStyleDefaults`, `stripCaptionStyleDefaults`, `stripDiagramStyleDefaults`, `stripParagraphStylesDefaults`, `stripCalloutStylesDefaults`, `stripHeaderFooterDefaults`, `stripDesignSlotDefaults`, `stripDebugDefaults`, `stripHtmlViewerDefaults` y `stripPdfGenerationDefaults`.
 
-Algunos valores por defecto dependen del resto de la configuración: el equilibrado de columnas está desactivado en una retícula de caracteres y en el texto vertical; `bodyText.avoidWidows` está desactivado en una retícula de caracteres (y `bodyText.avoidOrphans` también, en la región `japan`), y las notas al pie, los pies de los recursos y el índice analítico dependen del idioma del documento. `stripConfigDefaults` compara cada valor con el valor por defecto de la configuración que recibe, de modo que `headings.balancing.enabled: true` se conserva donde el equilibrado está desactivado por defecto, y `false` se elimina en ese caso. Del mismo modo, `bodyText.avoidWidows: true` se conserva en una retícula de caracteres. Una función de limpieza llamada por separado recibe ese contexto como argumentos: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`, `stripIndexDefaults(index, locale)`, `stripCaptionStyleDefaults(captionStyle, locale)`, `stripFootnotesDefaults(footnotes, locale, writingMode)`, `stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
+Algunos valores por defecto dependen del contexto del documento: por ejemplo, el equilibrado de columnas y `bodyText.avoidWidows` vienen desactivados en retículas de caracteres (igual que `bodyText.avoidOrphans` en la región `japan`, y el equilibrado en texto vertical), mientras que las notas al pie, los pies de figura y el índice analítico varían según el idioma. `stripConfigDefaults` tiene en cuenta todo ese contexto automáticamente —así conserva `headings.balancing.enabled: true` o `bodyText.avoidWidows: true` allí donde por defecto estarían apagados—. Si invocas una función de limpieza suelta, pásale ese contexto explícitamente: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`, `stripIndexDefaults(index, locale)`, `stripCaptionStyleDefaults(captionStyle, locale)`, `stripFootnotesDefaults(footnotes, locale, writingMode)` y `stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
 
-Un valor que significa «nada» se conserva siempre que «nada» no sea el valor por defecto. Un estilo de encabezado toma la cabecera y el pie del documento si no fija los suyos, así que un estilo que los vacía (`footer: { elements: [] }` en una cubierta) conserva la zona vacía, y sus `margins`, `layout` y `bodyStyle` se conservan aunque estén vacíos. Un nivel de encabezado que se ha devuelto a su valor por defecto, cuando los valores generales de los encabezados son otros, conserva ese valor. `calloutStyles: []` y `chipStyles: []` siguen siendo listas vacías: si se omitieran, volvería el estilo integrado. En todos los casos, `resolveAllConfig(stripConfigDefaults(config))` se resuelve igual que `resolveAllConfig(config)`.
+Además, la limpieza nunca elimina un valor vacío cuando «vacío» cambia el comportamiento por defecto: un estilo de encabezado que borra la cabecera o el pie (`footer: { elements: [] }`) o declara `margins`, `layout` o `bodyStyle` vacíos conserva esas claves; un nivel de encabezado devuelto a su valor original frente a una regla global de `headings` conserva su anulación; y `calloutStyles: []` o `chipStyles: []` permanecen vacíos para que no reaparezca el estilo integrado. Se cumple siempre la invariante de ida y vuelta: `resolveAllConfig(stripConfigDefaults(config))` produce exactamente el mismo resultado que `resolveAllConfig(config)`.
 
 ### Analizar el Markdown
 
-El motor pone a tu disposición su tokenizador de Markdown y su lector de frontmatter. Úsalos para examinar un documento antes de maquetarlo, o para dar a otras herramientas la misma estructura de bloques que ve Postext:
+Postext exporta su analizador de Markdown y su lector de frontmatter por si necesitas inspeccionar el documento antes de maquetarlo o construir utilidades editoriales sobre la misma estructura de bloques que ve el motor:
 
 ```ts
 import { parseMarkdown, extractFrontmatter } from 'postext';
@@ -608,20 +620,26 @@ const blocks = parseMarkdown(content);
 //      { type: 'paragraph', text: 'La historia empieza aquí.', … } ]
 ```
 
-Consulta la página [Formato del documento](/es/docs/document-format) para ver la lista completa de construcciones de Markdown que reconoce Postext.
+Consulta [Formato del documento](/es/docs/document-format) para repasar todas las construcciones de Markdown y directivas que reconoce Postext.
 
 ### Mapa de origen de un documento compuesto
 
-`sourceAt(doc, pageIndex, x, y, options?)` devuelve lo que muestra un punto de una página, empezando por el elemento más interior, cada uno con su `id` estable, su `source` (un rango del Markdown, un puntero JSON de la configuración, un atributo del bloque de página o un recurso) y su `rect`. `elementsForSource(doc, start, end, options?)` devuelve en qué se ha convertido un rango del Markdown, página a página, y `findElement(doc, id)` vuelve a encontrar un elemento después de una nueva maquetación. Estas funciones leen lo que la maquetación dejó registrado en el VDT y no maquetan nada. `composedPagePaintKey(page)` indica si una página compuesta pinta lo mismo que antes. Los tipos de origen, los ids y cómo se vuelve a maquetar una página compuesta solo donde ha cambiado se explican en [Páginas compuestas › Mapa de origen](/es/docs/composed-pages#mapa-de-origen).
+Al construir un editor visual o un inspector interactivo sobre las páginas maquetadas, necesitas traducir clics en la página a posiciones del Markdown (y viceversa). Postext guarda ese mapa en el VDT y expone tres consultas instantáneas que no disparan ninguna remaquetación:
+
+- **`sourceAt(doc, pageIndex, x, y, options?)`**: devuelve qué elementos caen bajo un punto de la página, del más interno al más externo, con su `id` estable, su origen `source` (rango de Markdown, puntero JSON de configuración, atributo de página o recurso) y su rectángulo `rect`.
+- **`elementsForSource(doc, start, end, options?)`**: recorre el camino inverso y muestra en qué elementos de cada página se ha traducido un rango del Markdown.
+- **`findElement(doc, id)`**: localiza de nuevo un elemento concreto tras una recompilación.
+
+Además, `composedPagePaintKey(page)` te permite comprobar rápidamente si una página compuesta requiere repintarse. Tienes el detalle completo de tipos de origen, identificadores y repintado incremental en [Páginas compuestas › Mapa de origen](/es/docs/composed-pages#mapa-de-origen).
 
 ### Cargar las fuentes antes de componer
 
-La maquetación mide el texto con los estilos de fuente que tiene el conjunto de fuentes en el momento en que se ejecuta. `prepareFonts` carga antes de la primera compilación todos los estilos que piden una configuración y su texto: el texto base, los encabezados, las listas, los títulos y el contenido de los recuadros, las tablas, los textos de diseño, los titulillos, el índice, el código y la rotulación de los cómics, en cada peso e inclinación que fija la configuración (los cuatro de la familia del texto base, porque `**` y `*` componen en ella la negrita y la cursiva). Cada estilo se carga para los caracteres que compone el documento, de modo que una familia servida en tramos de `unicode-range` (latín extendido, griego, árabe, los tramos CJK de Google Fonts y de Fontsource) trae los archivos que necesita el texto.
+Como Postext mide el texto con las tipografías activas en el conjunto de fuentes del navegador en el instante de compilar, maquetar antes de que lleguen los archivos de fuente produce saltos de línea provisionales. `prepareFonts` resuelve este problema de raíz: analiza tu configuración y tu texto para descubrir todas las familias, pesos e inclinaciones implicados —cuerpo de texto (en sus cuatro cortes habituales para cubrir `**` y `*`), encabezados, listas, recuadros, tablas, diseños, titulillos, índices, código y cómics— y descarga solo los tramos `unicode-range` necesarios para los caracteres presentes en el libro.
 
 ```ts
 import { prepareFonts, buildDocument, buildDocumentWithFonts } from 'postext';
 
-// Los archivos del anfitrión: el contrato del proveedor de fuentes del PDF, así que una misma función sirve a los dos.
+// Mismo contrato que PdfFontProvider: una sola función sirve para pantalla y PDF.
 async function resolve(family: string, weight: number, style: 'normal' | 'italic') {
   const id = family.toLowerCase().replace(/\s+/g, '-');
   return `https://cdn.jsdelivr.net/npm/@fontsource/${id}@5/files/${id}-latin-${weight}-${style}.woff2`;
@@ -631,34 +649,36 @@ const report = await prepareFonts(content, config, { resolve });
 // report.loaded, report.missing, report.synthesized: { family, weight, style }[]
 const doc = buildDocument(content, config);
 
-// O en una sola llamada: preparar, componer, cargar las caras que usaron las páginas y no estaban, y volver a componer.
+// O en una sola llamada: prepara fuentes, maqueta, carga cualquier corte descubierto y recompila si hace falta.
 const same = await buildDocumentWithFonts(content, config, { resolve });
 ```
 
-- **Los estilos que declara la página** (una regla `@font-face`, un `FontFace` ya añadido) se cargan a través del conjunto de fuentes (`document.fonts.load`, o `self.fonts` en un worker). **Los que no declara** se piden a `resolve(family, weight, style, { text, codePoints })`, que responde con un archivo (bytes o una URL), con varios archivos (los tramos de un estilo), con `{ source, unicodeRange, weight, style }` para un tramo o un intervalo variable, o con `null`. El motor los añade como `FontFace` cuando han terminado de cargarse todos, en el orden de la configuración y de cada respuesta (latin, luego latin-ext y luego greek, si la función de resolución responde así), de modo que el conjunto de fuentes queda igual sea cual sea el orden en que lleguen los archivos. También los registra en el registro de fuentes que leen las [imágenes SVG](/es/docs/configuration-resources#fuentes-en-el-texto-de-los-svg) y los workers de composición. Una función de resolución puede declarar el estilo por su cuenta (añadiendo una hoja de estilos) y responder `null`.
-- **El informe** enumera en `loaded` los estilos que cubre un estilo cargado (o una familia instalada), en `missing` los que siguen faltando y en `synthesized` los que el navegador sintetizaría a partir de otro peso o de otra inclinación; `added` cuenta los `FontFace` añadidos a partir de los archivos de la función de resolución. `timeoutMs` (10 000 por defecto) limita la espera; un estilo que para entonces siga cargándose cuenta como faltante. Donde no hay conjunto de fuentes (Node), `prepareFonts` no hace nada y da todos los estilos por cargados.
-- **`buildDocumentWithFonts(content, config, options)`** prepara las fuentes, compila con `buildDocumentAsync`, lee los estilos en los que las páginas han compuesto realmente texto, carga los que el conjunto de fuentes no podía proporcionar (un peso que solo revelan las páginas se pide a `resolve` aunque otro peso de la familia pudiera sustituirlo) y vuelve a compilar (como mucho, dos compilaciones más). `withLoadedFonts(build, options)` hace lo mismo alrededor de cualquier función de compilación, para un libro que se compila capítulo a capítulo o para un paquete (`buildBundle`) que devuelve varios documentos. `options.onFonts` recibe el informe final.
-- **Después de la compilación**, todos los estilos con los que se ha compuesto el texto y que el conjunto de fuentes no ha podido proporcionar aparecen en `doc.contentWarnings` como `fontFallback` (véase [Avisos del documento](#avisos-del-documento)).
+Así trabaja la precarga paso a paso:
 
-**Estilos de cifras.** Un estilo con [`figureStyle`](/es/docs/configuration-fonts-colors-viewers#estilos-de-cifras) compone su texto en una familia con funciones: el nombre de la familia base seguido de sus funciones OpenType tras `@` (`EB Garamond@onum`). A `prepareFonts` y a `resolve` se les pide la familia base, y el motor declara los estilos de la familia con funciones a partir de los mismos archivos, con el descriptor `featureSettings`. El `FontPayload` de un worker de maquetación admite un `featureSettings` opcional para esa fuente, con `family` igual a la familia con funciones y el búfer del archivo de la familia base. `configFeatureFamilies(config)` enumera las familias con funciones en las que una configuración compone texto. Un anfitrión que compone texto en fuentes de las que no tiene archivos nombra con `setFigureStyleFamilies((family) => boolean)` las familias que pueden tomar funciones; las demás conservan sus propias cifras. `baseFontFamily` y `featureFamilyParts` descomponen ese nombre, `withFigureStyle(fontFamily, figureStyle)` lo construye y `freezeFontFeatures(bytes, features)` devuelve una copia de un archivo TrueType u OpenType cuyo `cmap` lleva los caracteres a los glifos que dan las sustituciones simples de las funciones, para un canvas que no aplica funciones (Skia en Node).
+- **Fuentes declaradas frente a resueltas**: si la página ya declara la fuente (`@font-face` o un `FontFace` registrado), se carga mediante `document.fonts.load` (o `self.fonts` en un worker). Si no está declarada, se invoca `resolve(family, weight, style, { text, codePoints })`, que puede devolver bytes o URL, un array de fragmentos, objetos `{ source, unicodeRange, weight, style }` o `null` (por ejemplo, si la propia función inyecta una hoja de estilos). Una vez descargados todos, el motor los añade como `FontFace` en orden determinista y los registra también para las [imágenes SVG](/es/docs/configuration-resources#fuentes-en-el-texto-de-los-svg) y los workers.
+- **Informe de estado**: `report.loaded` lista las variantes cubiertas, `missing` las que no llegaron (o superaron `timeoutMs`, 10 000 ms por defecto), `synthesized` las que el navegador imitaría a partir de otro corte y `added` cuántos `FontFace` nuevos se incorporaron. En Node, donde no existe conjunto de fuentes del navegador, `prepareFonts` da todas por listas sin hacer nada.
+- **Compilación en un paso**: `buildDocumentWithFonts(content, config, options)` combina precarga y `buildDocumentAsync`, inspecciona qué variantes usaron realmente las páginas, pide a `resolve` las que faltaban y recompila si hubo cambios (con un tope de dos pasadas extra). Para libros multicapítulo o paquetes (`buildBundle`), envuelve tu función de compilación con `withLoadedFonts(build, options)`; ambos informan del resultado en `options.onFonts`.
+- **Verificación posterior**: cualquier variante que siguiera faltando al componer queda anotada en `doc.contentWarnings` como `fontFallback` (véase [Avisos del documento](#avisos-del-documento)).
 
-Los estilos que llegan más tarde se tienen en cuenta automáticamente. Para cada conjunto de fuentes, el motor anota qué estilos de cada familia estaban cargados la última vez que lo comprobó; cada compilación lo vuelve a comprobar al empezar (solo si el conjunto ha crecido o menguado, si está cargando o si ha terminado de cargar un estilo) y descarta lo medido en las familias cuyos estilos han cambiado. `watchFonts(fontSet)` hace lo mismo a medida que se cargan los estilos, como mucho una vez por fotograma de animación, por muchos tramos que lleguen de golpe, y `onFontsChanged(listener)` comunica a la aplicación qué familias han cambiado, para que vuelva a maquetar las páginas:
+**Estilos de cifras.** Cuando un estilo emplea [`figureStyle`](/es/docs/configuration-fonts-colors-viewers#estilos-de-cifras), el motor compone con un nombre interno que añade las funciones OpenType tras `@` (`EB Garamond@onum`). Tanto `prepareFonts` como `resolve` piden siempre la familia base, y el motor registra los `FontFace` derivados con el descriptor `featureSettings`. En workers, `FontPayload` admite `featureSettings` junto al búfer de la familia base. Tienes además un juego de utilidades para herramientas propias: `configFeatureFamilies(config)`, `setFigureStyleFamilies((family) => boolean)` (para indicar qué familias del sistema admiten funciones), `baseFontFamily`, `featureFamilyParts`, `withFigureStyle(fontFamily, figureStyle)` y `freezeFontFeatures(bytes, features)` (que reescribe el `cmap` de una fuente para motores como Skia en Node).
+
+Si una fuente llega más tarde —por ejemplo, desde una hoja de estilos asíncrona—, Postext lo detecta automáticamente al arrancar la siguiente compilación e invalida únicamente las medidas de las familias afectadas. Para reaccionar al vuelo en una interfaz viva, activa `watchFonts(fontSet)` (agrupa cambios a un máximo de uno por fotograma) y escucha `onFontsChanged(listener)`:
 
 ```ts
 import { watchFonts, onFontsChanged } from 'postext';
 
-const stop = watchFonts();                         // document.fonts por defecto
+const stop = watchFonts();                         // observa document.fonts por defecto
 const off = onFontsChanged((families) => relayout());
 ```
 
-`prepareFonts` empieza a vigilar el conjunto en el que carga las fuentes (`watch: false` lo desactiva).
+Ten en cuenta que `prepareFonts` activa esta vigilancia por defecto (pasa `watch: false` si prefieres gestionarla tú).
 
 ### Caché de medidas
 
-La medición del texto es la parte más costosa de la maquetación. Dos tipos de caché la abaratan:
+Medir el texto es la operación más costosa de todo el proceso de composición. Postext reduce drásticamente ese trabajo mediante dos niveles de caché:
 
-- **Una caché de bloques propia.** `createMeasurementCache()` devuelve una `MeasurementCache` que recuerda cada párrafo medido, con una clave formada por su texto, sus fuentes, su ancho, sus opciones de corte de líneas y el diccionario de separación silábica activo. Pásala como tercer argumento de `buildDocument` (o de `buildDocumentAsync`) para reutilizar las mediciones entre las pasadas de colocación de una compilación y entre compilaciones: así, un editor que vuelve a maquetar el documento en cada pulsación solo mide los párrafos que han cambiado. Sin ella, cada pasada vuelve a medir todos los bloques. Un párrafo leído de la caché es idéntico a uno medido de nuevo, así que una compilación con caché corta todas las líneas igual que una sin caché; en postext 1.4.1, un párrafo guardado en caché perdía la marca de que su última línea era demasiado corta, y el estrechamiento de las líneas cortas y el equilibrado de columnas podían cortarlo de otra manera. La caché lleva la generación de medición con la que se llenó: cuando llegan o desaparecen estilos de una familia, su siguiente consulta descarta los bloques compuestos con esa familia, así que una caché que se conserva mientras cargan las fuentes nunca devuelve líneas medidas con la fuente de reserva.
-- **Cachés globales de anchos.** Los anchos de las palabras se guardan, por cadena de fuente, en un estado de módulo que comparten todas las compilaciones de la página, y pretext tiene su propia caché. El motor descarta los anchos de una familia cuando cambian sus estilos (al empezar una compilación, desde `watchFonts`, desde `prepareFonts` y desde `loadBundleFonts`); la caché de pretext no tiene índice por familia y se vacía entera.
+- **Caché de bloques por documento (`createMeasurementCache()`)**: guarda el resultado de medir cada párrafo indexado por su texto, fuentes, ancho de columna, opciones de partición y diccionario de separación silábica. Pásala como tercer argumento a `buildDocument` o `buildDocumentAsync`: así, al editar una palabra en un libro largo, solo se vuelven a medir los párrafos modificados. El resultado en caché es idéntico al de una medición desde cero (en postext 1.4.1 se corrigió un detalle por el que se perdía la marca de última línea corta). Además, cada caché rastrea la generación de fuentes activa: si cambian las variantes de una familia, descarta automáticamente solo los bloques afectados.
+- **Cachés globales de anchos**: los anchos de palabra se comparten a nivel de módulo por cadena de fuente junto con la caché interna de Pretext. Al detectarse cambios tipográficos (al compilar o desde `watchFonts`, `prepareFonts` o `loadBundleFonts`), el motor expulsa los anchos de esa familia y vacía la caché de Pretext.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -666,70 +686,71 @@ import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurem
 const cache = createMeasurementCache();
 let doc = buildDocument(content, config, cache);
 
-// Se añadió a document.fonts una cara de "EB Garamond": el siguiente build la ve,
-// con la misma caché, y vuelve a medir esa familia.
+// Si se añade una nueva variante de "EB Garamond" a document.fonts, la siguiente
+// compilación reutiliza la caché y solo vuelve a medir esa familia.
 doc = buildDocument(content, config, cache);
 
-// Un anfitrión que cambia caras que el motor no puede ver (un conjunto de fuentes propio) lo avisa:
-evictFontFamilies(['EB Garamond']);   // los anchos y los bloques en caché de esa familia
-clearMeasurementCache();              // todas las familias
+// Si modificas fuentes en un conjunto propio que el motor no vigila, avísalo manualmente:
+evictFontFamilies(['EB Garamond']);   // invalida anchos y bloques de esa familia
+clearMeasurementCache();              // vacía todas las familias
 ```
 
-Para las aplicaciones que miden el texto fragmento a fragmento, `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` y `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` reciben los argumentos de `measureBlock` y de `measureRichBlock` y, al final, la caché.
+Si llamas directamente a las primitivas de medición de bloques, `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` y `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` aceptan la misma `MeasurementCache` al final de los argumentos habituales de `measureBlock` y `measureRichBlock`.
 
 ### El corte de líneas (WebAssembly)
 
-Los párrafos se cortan en líneas con Knuth–Plass. Desde postext 1.33, el motor lo ejecuta con un algoritmo de corte escrito en Rust y compilado a WebAssembly (30 KB, incluido en el paquete). Elige los mismos cortes que la versión en TypeScript, con la misma aritmética y en el mismo orden, y un libro entero se maqueta alrededor de un 15 % más rápido. No hay que configurar nada:
+La partición óptima de párrafos con Knuth–Plass corre desde postext 1.33 sobre un módulo de Rust compilado a WebAssembly (30 KB, empaquetado de serie). Reproduce exactamente la misma aritmética y los mismos saltos de línea que la implementación en TypeScript, pero acelera la maquetación completa de un libro en torno a un 15 %.
 
-- En un worker, en Node y en Bun, el módulo se compila en el primer párrafo.
-- En el hilo principal de una página, donde el navegador solo compila un módulo de este tamaño de forma asíncrona, se compila en segundo plano, y mientras tanto responde la versión en TypeScript. `await initLineBreaker()` antes de la primera maquetación hace que actúe desde el primer párrafo; devuelve `false` donde no hay WebAssembly.
-- Donde no hay WebAssembly, o una política de seguridad de contenidos lo rechaza (`script-src` sin `'wasm-unsafe-eval'`), la versión en TypeScript responde en todos los párrafos.
+Funciona sin configuración adicional en cualquier entorno:
 
-Las dos versiones eligen los mismos cortes, así que la que responda nunca cambia la maquetación. `useWasmLineBreaker(false)` obliga a usar la versión en TypeScript, para comparar las dos.
+- En Web Workers, Node y Bun, el módulo se compila de forma síncrona al llegar al primer párrafo.
+- En el hilo principal del navegador —donde los módulos de este tamaño se compilan de forma asíncrona—, se inicializa en segundo plano mientras la versión TypeScript atiende las primeras llamadas. Si quieres aprovecharlo desde el primer párrafo, ejecuta `await initLineBreaker()` antes de maquetar (devuelve `false` si no hay soporte de WebAssembly).
+- Si el entorno carece de WebAssembly o una CSP lo bloquea (`script-src` sin `'wasm-unsafe-eval'`), el motor usa de forma transparente la versión TypeScript.
+
+Como ambas versiones son bit a bit equivalentes en sus decisiones, nunca alteran la paginación. Para pruebas comparativas puedes forzar la ruta TypeScript llamando a `useWasmLineBreaker(false)`.
 
 ```ts
 import { initLineBreaker, buildDocument } from 'postext';
 
-await initLineBreaker(); // opcional: la primera maquetación ya lo usa
+await initLineBreaker(); // opcional: activa WebAssembly desde la primera maquetación
 const doc = buildDocument({ markdown }, config);
 ```
 
 ### Estado global compartido en una página
 
-Parte del estado de Postext está en variables de módulo. Todo lo que importa `postext` en el mismo contexto de JavaScript (*realm*) lo comparte: una página y sus scripts comparten una copia, mientras que cada iframe y cada worker tienen la suya. Con un solo documento por página no se nota. Con varios documentos en la misma página (dos vistas previas en directo, una galería de ejemplos), sí:
+Algunas cachés y registros de Postext viven a nivel de módulo, por lo que cualquier script que importe `postext` dentro del mismo contexto de JavaScript (*realm*) los comparte (cada `<iframe>` y cada Web Worker tiene el suyo propio). Con un único libro en pantalla esto pasa desapercibido, pero conviene tenerlo en cuenta si montas varias vistas previas simultáneas en la misma página:
 
-- **Imágenes de los recursos.** `registerResourceImage(fileId, image)` llena un único registro indexado por `fileId`, que leen `renderPage` y `renderPageToCanvas`. Dos documentos que registran `figure.svg` comparten esa entrada: gana el último registro, para los dos. Pon a los ids de archivo un prefijo distinto en cada documento, y llama a `unregisterResourceImage(fileId)` o a `clearResourceImages()` cuando un documento desaparezca. Las imágenes rasterizadas que guarda en caché el backend de canvas usan la misma clave y se descartan junto con la imagen.
-- **Mediciones del texto.** Los anchos medidos se guardan en caché por cadena de fuente y texto en todo el contexto. Cuando llegan o desaparecen estilos de una familia, el motor descarta los anchos de esa familia para todos los documentos (véase [Cargar las fuentes antes de componer](#cargar-las-fuentes-antes-de-componer)); `clearMeasurementCache()` los descarta todos.
-- **Configuraciones resueltas.** Cada objeto de configuración se resuelve una vez, y el resultado se guarda en caché asociado a ese objeto. Cada compilación compara primero el objeto con el texto que tenía cuando se resolvió (un `JSON.stringify`, unos 0,1 ms para una configuración de libro de 55 KB y 1,5 ms para una de 240 KB), así que una configuración modificada directamente, a cualquier profundidad (`config.bodyText.fontSize = …`, un color de la paleta), se vuelve a resolver. `invalidateConfig(config)` descarta la resolución manualmente. `stableStringify` y `hashString` dan una clave de contenido que no depende del orden de las claves, para las aplicaciones que guardan en caché las maquetaciones según su configuración.
-- **Idioma de la separación silábica.** Cada compilación fija el idioma de separación silábica de todo el proceso en el `bodyText.hyphenation.locale` de su documento. Las funciones exportadas `hyphenateText(text)` y `layoutDesignSlot` usan el idioma de la última compilación, salvo que les pases uno: llama a `hyphenateText(text, 'es')`.
-- **Motor de fórmulas.** Hay un único motor MathJax y una única caché de fórmulas renderizadas por contexto; `initMathEngine()` lo arranca para todos.
-- **Algoritmo de corte de líneas.** Hay una única versión WebAssembly del algoritmo de corte de líneas por contexto, que se compila una sola vez; `useWasmLineBreaker(false)` la desactiva para todos.
+- **Imágenes de recursos**: `registerResourceImage(fileId, image)` escribe en un registro único por `fileId` que leen `renderPage` y `renderPageToCanvas`. Si dos documentos usan el mismo `fileId` (como `figure.svg`), el segundo sobrescribirá al primero. Prefija los identificadores por documento y limpia con `unregisterResourceImage(fileId)` o `clearResourceImages()` al desmontar (esto libera también las imágenes rasterizadas en caché del Canvas).
+- **Mediciones de texto**: los anchos medidos se comparten por cadena de fuente en todo el contexto. Al cambiar una familia se invalidan para todos los documentos (véase [Cargar las fuentes antes de componer](#cargar-las-fuentes-antes-de-componer)), y `clearMeasurementCache()` los limpia por completo.
+- **Configuraciones resueltas**: cada objeto `config` se resuelve una vez y se cachea verificando si ha mutado mediante `JSON.stringify` (apenas 0,1 ms para una configuración de 55 KB y 1,5 ms para 240 KB), de modo que mutaciones directas como `config.bodyText.fontSize = …` se detectan solas. Puedes forzar el recálculo con `invalidateConfig(config)`, y usar `stableStringify` junto con `hashString` para crear claves de caché independientes del orden de propiedades.
+- **Idioma de separación silábica**: cada compilación actualiza el idioma activo global según `bodyText.hyphenation.locale`. Si llamas por separado a `hyphenateText(text)` o `layoutDesignSlot`, pasa explícitamente el idioma (`hyphenateText(text, 'es')`) para no depender de la última compilación.
+- **Motor de fórmulas y corte de líneas**: tanto MathJax (`initMathEngine()`) como el módulo WebAssembly (`useWasmLineBreaker(false)`) se comparten en todo el contexto.
 
-La forma más sencilla de aislarlos es usar un contexto por documento: un iframe por cada ejemplo en directo (una inserción de CodePen lo es), o un [worker de composición](#ejecutar-la-composición-en-un-web-worker) por documento para las mediciones y la separación silábica (las imágenes se siguen registrando en la página).
+La forma más limpia de aislar completamente varios documentos en una misma página es separar cada ejemplo en un `<iframe>` (como hace CodePen) o dedicar un [Web Worker](#ejecutar-la-composición-en-un-web-worker) a cada documento para las medidas y la separación silábica (teniendo en cuenta que las imágenes de Canvas siguen registrándose en la página).
 
 ### Documentos de Word (`postext/word`)
 
-El punto de entrada `postext/word` escribe y lee documentos de Word (`.docx`) sin DOM, en el navegador, en un Worker o en Node. Sobre él se construyen los diálogos de Word del Sandbox y los comandos `docx` e `import-docx` de la línea de comandos (véanse [Línea de comandos › docx e import-docx](/es/docs/command-line#docx-e-import-docx) y [Sandbox › Documentos de Word](/es/docs/sandbox-books-saving#documentos-de-word)). Desde postext 1.68.
+El punto de entrada `postext/word` (desde postext 1.68) lee y genera archivos `.docx` sin necesidad de DOM, tanto en navegador como en Worker o Node. Es el mismo motor que impulsa el flujo de Word del Sandbox y los comandos `docx` e `import-docx` de la CLI (véanse [Línea de comandos › docx e import-docx](/es/docs/command-line#docx-e-import-docx) y [Sandbox › Documentos de Word](/es/docs/sandbox-books-saving#documentos-de-word)).
 
 ```ts
 import { buildDocument } from 'postext';
 import { semanticDocx, facsimileDocx, planWordFonts, isExportedDocx, applyDocxEdits } from 'postext/word';
 import { decompressWoff2 } from 'postext-pdf';
 
-const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // los mismos ids al exportar y al importar
+const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // conserva los mismos ids al exportar e importar
 
-// Maquetado: texto corrido con el diseño del libro y sus fuentes incrustadas.
+// Maquetado: texto corrido con el diseño del libro y fuentes incrustadas.
 const fonts = await planWordFonts(faces, { decompressWoff2 });   // faces: { family, weight, style, files }[]
 const formatted = await semanticDocx({ chapters, config, resources, resourceBytes, fonts, title: 'Field notes' });
 
-// Semántico: el mismo texto como solo contenido, en estilos de Word sencillos.
+// Semántico: solo el contenido estructurado con estilos limpios de Word.
 const semantic = await semanticDocx({ chapters, config, resources, resourceBytes, design: 'plain', title: 'Field notes' });
 
-// Facsímil de páginas: las páginas maquetadas, cada línea en un cuadro de texto fijo.
+// Facsímil de páginas: reproducción exacta línea a línea en cuadros de texto fijos.
 const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
 const facsimile = await facsimileDocx({ docs, chapters, resources, resourceBytes, fonts });
 
-// El archivo corregido, combinado con el libro tal como está ahora.
+// Reimportar correcciones del editor sobre los capítulos actuales del libro.
 if (isExportedDocx(edited)) {
   const result = applyDocxEdits(edited, { chapters: current, resources });
   for (const e of result.edits) console.log(e.status, e.reason ?? '', e.before, '→', e.after);
@@ -737,18 +758,18 @@ if (isExportedDocx(edited)) {
 }
 ```
 
-- **`semanticDocx(options)`** se resuelve en los bytes del `.docx` (un `Uint8Array`). Recibe `chapters` (`{ id, title?, markdown }`), `config`, `resources` con `resourceBytes(fileId)` para los bytes de sus imágenes, `rasterizeSvg(svg, width, height)` para el PNG que Word necesita junto a un SVG (sin él, un SVG se deja fuera), `fonts` (un plan de `planWordFonts`), `title`, `author`, `date` (una fecha ISO fija hace los bytes reproducibles) y `onWarning` para lo que Word compone a su manera (`{ code, message, chapter? }`). Las fórmulas necesitan el conversor de TeX a Word, que se carga al usarse por primera vez; si no puede cargarse, se quedan en TeX, con un aviso `mathUnavailable`. `design` elige el aspecto: `'book'` (por defecto) compone el texto con el diseño del libro hasta donde Word lo permite, y `'plain'` escribe solo el contenido, en una página A4 a una columna y en Arial, con estilos de Word que dicen qué es cada parte.
-- **`facsimileDocx(options)`** recibe `docs`, un `VDTDocument` por capítulo en el orden de `chapters` (la cadena de impresión de la que sale el PDF), y los mismos `resources`, `resourceBytes`, `rasterizeSvg`, `fonts`, `title`, `author`, `date` y `onWarning`. `onProgress(done, total)` cuenta las páginas escritas. Escribe el facsímil de páginas: cada línea en un cuadro de texto fijo, tal como la imprime el PDF, para mirar la maquetación en Word de escritorio. `formattedDocx` es su nombre anterior, que se conserva.
-- **`planWordFonts(faces, options)`** convierte las fuentes del libro (`{ family, weight, style, files }`: WOFF2 o sfnt, con cualquier número de fragmentos unicode-range) en las fuentes TrueType estáticas que Word incrusta. `decompressWoff2` (el que exporta `postext-pdf`) lee WOFF2; `usedText` y `fontStrings` dejan fuera los fragmentos y las fuentes que la exportación no usa; `familySuffix` (por defecto `' PTX'`) se añade a cada familia incrustada. Sus `warnings` nombran las fuentes que se dejan fuera (`restricted`, `cff`, `variable`, `missing`, `merge-failed`) y las incrustadas solo para vista previa e impresión (`preview-print`).
-- **`isExportedDocx(bytes)`** dice si un archivo lleva el mapa de exportación, y nunca lanza errores. `readExportMap(files)` lee el propio mapa de las partes descomprimidas (`unzipSync` de fflate): `exportId`, `variant`, `engine`, los capítulos con sus hashes y la copia del texto exportado.
-- **`applyDocxEdits(bytes, { chapters, resources })`** es síncrona. Devuelve todos los capítulos con las correcciones aplicadas (`chapters`), copias profundas de los recursos cuyo pie, nota, texto alternativo o celdas de tabla cambiaron (`resources`), `edits`, `comments`, `variant` (`formatted`, `semantic` o `facsimile`), `writer`, `design`, `exportId` y `changed`. Cada edición lleva `chapter`, o `resourceId` y `field` (`caption`, `note`, `alt`, `cell:<fila>:<columna>`); `start` y `end` en el texto actual; `before`, `after`; `kind` (`text`, `format`, `paragraph`, `tracked`), y `status` con su `reason`: `applied`, `conflict` (`changed-since-export`, `target-missing`, `no-snapshot`, `overlap`) o `rejected` (`generated`, `citation`, `citation-part`, `format-crosses-markup`, `format-partial`, `bookmarks-lost`, `resource-removed`). Una edición dentro de una cita lleva además `citation` y `citationPart`. Cada comentario lleva su `author`, su `text` y su lugar (`start` vale -1 en un comentario que no está sobre texto exportado). Un archivo que no es un `.docx` exportado lanza un `DocxReadError`. Los ids de capítulo tienen que ser los de la exportación: una edición en un capítulo desconocido se notifica, no se aplica.
+- **`semanticDocx(options)`**: devuelve los bytes del `.docx` (`Uint8Array`). Recibe `chapters` (`{ id, title?, markdown }`), `config`, `resources` con `resourceBytes(fileId)`, `rasterizeSvg(svg, width, height)` (necesario para generar el PNG de respaldo que pide Word junto a cada SVG; sin él los SVG se omiten), `fonts` (obtenido con `planWordFonts`), `title`, `author`, `date` (una fecha ISO fija garantiza bytes reproducibles) y `onWarning` (`{ code, message, chapter? }`). El conversor de fórmulas TeX a Word se carga bajo demanda; si no puede cargarse, las fórmulas quedan en TeX con el aviso `mathUnavailable`. El parámetro `design` selecciona el estilo: `'book'` (por defecto) traslada el diseño editorial del libro hasta donde permite Word, mientras que `'plain'` genera un manuscrito limpio en A4, una columna y Arial con estilos semánticos.
+- **`facsimileDocx(options)`**: acepta `docs` (el mismo array de `VDTDocument` por capítulo que pasa al PDF), junto con `resources`, `resourceBytes`, `rasterizeSvg`, `fonts`, `title`, `author`, `date`, `onWarning` y `onProgress(done, total)`. Coloca cada línea en un cuadro de texto fijo para revisar la maquetación exacta en Word de escritorio (`formattedDocx` se conserva como alias anterior).
+- **`planWordFonts(faces, options)`**: prepara fuentes TrueType estáticas incrustables en Word a partir de las fuentes del libro (`{ family, weight, style, files }`, admitiendo WOFF2 con `decompressWoff2` de `postext-pdf`, sfnt y fragmentos `unicode-range`). Puedes filtrar lo que se incluye con `usedText` y `fontStrings`, y ajustar el sufijo con `familySuffix` (`' PTX'` por defecto). Sus `warnings` informan de fuentes omitidas (`restricted`, `cff`, `variable`, `missing`, `merge-failed`) o incrustadas solo para lectura e impresión (`preview-print`).
+- **`isExportedDocx(bytes)`**: comprueba sin lanzar errores si el archivo contiene el mapa de exportación de Postext. Para leer ese mapa en crudo desde las entradas descomprimidas (`unzipSync` de fflate), usa `readExportMap(files)` (`exportId`, `variant`, `engine`, hashes de capítulos y copia del texto exportado).
+- **`applyDocxEdits(bytes, { chapters, resources })`**: aplica de forma síncrona las correcciones devueltas por un corrector sobre tu libro actual. Devuelve `chapters` actualizados, copias profundas de `resources` con pies, notas, textos alternativos o celdas modificadas, las listas `edits` y `comments`, y los metadatos `variant` (`formatted`, `semantic` o `facsimile`), `writer`, `design`, `exportId` y `changed`. Cada edición indica `chapter` (o `resourceId` y `field`: `caption`, `note`, `alt`, `cell:<fila>:<columna>`), `start`/`end`, `before`/`after`, `kind` (`text`, `format`, `paragraph`, `tracked`), `status` y `reason`: `applied`, `conflict` (`changed-since-export`, `target-missing`, `no-snapshot`, `overlap`) o `rejected` (`generated`, `citation`, `citation-part`, `format-crosses-markup`, `format-partial`, `bookmarks-lost`, `resource-removed`); las ediciones en citas añaden `citation` y `citationPart`. Los comentarios traen `author`, `text` y `start` (`-1` si no apuntan a texto exportado). Si el archivo no es un `.docx` exportado lanza `DocxReadError`, y los capítulos deben conservar los mismos `id` con que se exportaron.
 
-Cualquier otro archivo de Word se lee como Markdown con una plantilla de estilos:
+Si lo que quieres es importar cualquier otro `.docx` externo como Markdown mediante una plantilla de equivalencia de estilos:
 
 ```ts
 import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
 
-const word = readDocx(bytes);                                    // un Uint8Array o un ArrayBuffer
+const word = readDocx(bytes);                                    // Uint8Array o ArrayBuffer
 const template = parseTemplate(word.embeddedTemplate) ?? emptyTemplate();
 const report = analyzeDocx(word, template, config);              // report.verdict, report.findings
 const { chapters, pictures, tables } = wordToPostext(word, {
@@ -756,18 +777,18 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 });
 ```
 
-- **`readDocx(bytes)`** lee el archivo y obtiene un modelo de Word: sus estilos, párrafos, notas e imágenes, el `title` del documento y la plantilla de importación que lleva el archivo (`embeddedTemplate`, que escribían las exportaciones a Word de postext 1.67 y anteriores). Un archivo que no es un documento de Word lanza un `DocxReadError`.
-- **`wordToPostext(word, settings)`** convierte el modelo en capítulos (`{ title, markdown }`), imágenes y tablas. La plantilla asigna cada estilo de Word a un encabezado, un estilo de párrafo, un recuadro, una cita o un pie de la configuración. `chapters: 'split'` abre un capítulo en cada encabezado de nivel 1, y `'single'` deja uno solo. Las imágenes (`id`, `media.bytes`, `caption`, `alt`) y las tablas (`id`, `model`, `caption`) las guarda la aplicación como recursos; `skippedPictures` enumera las imágenes EMF, WMF y TIFF que se han dejado fuera.
-- **`analyzeDocx(word, template, config)`** es el informe de calidad que muestra el Sandbox antes de importar: los estilos en uso, cuántos párrafos tienen estilo y hallazgos como `directFormatting`, `manualHeadings` y `typedNumbering`, cada uno con un recuento y ejemplos.
-- **`wordStyleTracking(word, template, config)`** y **`applyStyleTracking(config, tracking)`** trasladan el espaciado entre caracteres de los estilos de Word a los estilos de la configuración que no tienen ninguno.
+- **`readDocx(bytes)`**: analiza el archivo y devuelve estilos, párrafos, notas, imágenes, `title` y, si existe, `embeddedTemplate` (generada en exportaciones de postext 1.67 o anteriores). Lanza `DocxReadError` si no es un archivo Word válido.
+- **`wordToPostext(word, settings)`**: transforma el modelo en capítulos (`{ title, markdown }`), imágenes (`id`, `media.bytes`, `caption`, `alt`) y tablas (`id`, `model`, `caption`), asignando cada estilo de Word a encabezados, estilos de párrafo, recuadros, citas o pies según `template`. Con `chapters: 'split'` divide en capítulos cada encabezado de nivel 1; con `'single'` mantiene todo unido. Las imágenes EMF, WMF y TIFF no admitidas se notifican en `skippedPictures`.
+- **`analyzeDocx(word, template, config)`**: genera el diagnóstico previo a la importación que muestra el Sandbox (estilos usados, proporción de párrafos con estilo y hallazgos como `directFormatting`, `manualHeadings` o `typedNumbering` con ejemplos).
+- **`wordStyleTracking(word, template, config)`** y **`applyStyleTracking(config, tracking)`**: trasladan el *tracking* de los estilos de Word a los estilos de Postext que no tengan espaciado propio.
 
 ### Revisiones que acepta una persona (`postext/review`)
 
-El subpath `postext/review` ofrece los ajustes por idioma y las fusiones de estilos de recuadro que propone el Sandbox como funciones puras de una configuración, para que otro anfitrión los proponga y una persona los acepte: ver [WebMCP › Revisiones que acepta una persona (`postext/review`)](/es/docs/webmcp#revisiones-que-acepta-una-persona-postextreview). Desde postext 1.102.
+El punto de entrada `postext/review` (desde postext 1.102) expone como funciones puras las propuestas interactivas del Sandbox —ajustes específicos por idioma y fusiones de estilos de recuadro—, para que cualquier aplicación anfitriona pueda presentarlas y dejar que una persona las apruebe. Consulta [WebMCP › Revisiones que acepta una persona (`postext/review`)](/es/docs/webmcp#revisiones-que-acepta-una-persona-postextreview).
 
 ### Paquetes de InDesign (`postext-idml`)
 
-El paquete `postext-idml` escribe las páginas maquetadas como un paquete de InDesign Markup (`.idml`), para que un diseñador termine el libro en InDesign, y lee un `.idml` como libro de Postext. Como el facsímil de páginas para Word, la exportación se construye sobre la lista de visualización de la página, sin DOM. Sobre ella se construye el comando `idml` de la línea de comandos (véase [Línea de comandos › idml](/es/docs/command-line#idml)). Es un paquete propio desde postext 1.76 (`npm install postext-idml`; en JSR, `@postext/idml`) y necesita postext 1.76 o posterior; de postext 1.71 a 1.75 la exportación era el punto de entrada `postext/idml`, que 1.76 ya no tiene.
+Con `postext-idml` puedes exportar páginas ya maquetadas a un paquete de InDesign Markup (`.idml`) para que un diseñador realice retoques finales en InDesign, o bien importar un `.idml` como libro de Postext. Al igual que el facsímil de Word, la exportación parte directamente de la lista de visualización de cada página sin requerir DOM, y es la base del comando `idml` de la CLI (véase [Línea de comandos › idml](/es/docs/command-line#idml)). Desde postext 1.76 se distribuye como paquete independiente (`npm install postext-idml`, o `@postext/idml` en JSR) y requiere postext 1.76 o superior (en versiones 1.71–1.75 vivía en `postext/idml`).
 
 ```ts
 import { buildDocument } from 'postext';
@@ -777,14 +798,13 @@ const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources
 const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: 'Cuaderno de campo' });
 ```
 
-- **`idmlDocument(options)`** devuelve los bytes del paquete (`bytes`, un `Uint8Array`) y, con `images: 'link'`, las imágenes que hay que escribir a su lado (`links`: `{ path, bytes }`, rutas como `Links/foto.jpg` relativas al `.idml`). Recibe `docs` (un `VDTDocument` por capítulo, en el orden del libro), `resourceBytes(fileId)` para los bytes de las imágenes, `images` (`'embed'`, el valor por defecto, o `'link'`), `title`, `fontStyleName(family, weight, italic)` para el nombre que InDesign da a una variante (por defecto se deriva `Regular`, `Bold Italic`… del peso y la inclinación; conviene dar los nombres propios de las fuentes cuando son otros, como `Roman`), `styleNames` para los estilos de párrafo del texto fuera de los marcos de página compuesta (por función: `body`, `heading`, `list`…), `forms` (por defecto `true`: los chips con campo de formulario pasan a ser campos de formulario de InDesign) y `onWarning` (`{ code, message }`).
-- `lineBreaks` es `'keep'` (el valor por defecto) o `'reflow'`. Con `'keep'` cada línea termina donde la terminó Postext, con un salto de línea forzado, su texto marcado como no separable y su propio interlineado, así que InDesign muestra las mismas líneas que el PDF. Con `'reflow'` el componedor de InDesign vuelve a cortar los párrafos: los marcos, los estilos, las palabras y las primeras líneas de base son los de Postext; los cortes de línea pueden variar. `spreads` es `'facing'` (las páginas de dos en dos por pliego, a ambos lados del lomo, y la primera sola) o `'single'` (una página por pliego); por defecto vale `'facing'` en un libro con márgenes simétricos (`page.margins.mirror`) y `'single'` en cualquier otro. `fontFile(family, weight, italic)` devuelve el archivo de fuente de una variante (bytes TrueType u OpenType; un WOFF2, ya descodificado): el paquete nombra entonces cada variante como lo hace la tabla de nombres del archivo, que es como InDesign la encuentra, y el resultado lleva `fonts` (`{ path, bytes }`, para escribirlos como `Document fonts/<archivo>` junto al `.idml`). `inlineObjects` (por defecto `true`) escribe las fórmulas, la música y las muestras de color en línea como objetos anclados en línea; con `false` se omiten, con un aviso `text.inline`.
-- Las páginas van a su tamaño final en pliegos de páginas enfrentadas o de una sola página (`spreads`), en secciones que llevan el estilo de los folios (arábigos o romanos) y el número en que empieza cada serie, y el sangrado de la primera página es el del documento. Los filetes, recuadros, trazados e imágenes pasan a ser líneas, rectángulos, polígonos y marcos gráficos; los colores CMYK de autor pasan a ser muestras de cuatricromía, con su nombre de la paleta cuando `colorPalette` lo nombra.
-- El texto de cada marco de una página compuesta es un marco de texto con su propia historia, con un estilo de párrafo que lleva el nombre del estilo de recuadro del marco; los marcos encadenados con `next` comparten una historia a través de marcos de texto enlazados, y un párrafo que un salto de marco partió sigue siendo un solo párrafo. El texto fuera de los marcos compuestos es un marco de texto por bloque, donde Postext lo colocó. Un marco cuyo texto redujo el ajuste (`fit.shrinkText`) conserva los cuerpos y el interlineado reducidos, y sus sangrías, tabulaciones y espacios entre párrafos se reducen con ellos (el relleno del marco no). La marca de un elemento de lista abre su párrafo, seguida de un tabulador, con sangría francesa. Un párrafo conserva sus sangrías (izquierda, de primera línea y derecha, leídas de donde Postext colocó sus líneas), sus tabulaciones con su alineación y sus guías, y el espacio que lo sigue; su estilo de párrafo toma los de su primer párrafo, y el relleno de un marco es el margen interior del marco de texto. Un salto de línea forzado sigue siéndolo. Las palabras de un chip quedan en el texto, su caja (relleno y contorno) es un rectángulo detrás, y un chip vacío es un hueco de espacios finos.
-- Un chip que lleva un campo de formulario (`field="…"`, véase [Salida PDF › Campos de formulario](/es/docs/configuration-pdf-output#campos-de-formulario)) pasa a ser un campo de formulario de InDesign sobre su caja, dibujado con el relleno y el contorno del chip: un cuadro de texto para texto y números (con el nombre del campo, el cuerpo del texto del chip, `multiline`, `readonly`, `required` y `tooltip`), un cuadro combinado para una elección (con sus opciones) y una casilla de verificación con sus dos aspectos (marcada por defecto cuando su valor lo indica). Las palabras del campo no entran en el texto, que conserva el hueco. Los campos de formulario de InDesign no admiten valor por defecto, formato numérico, cálculo ni alineación: viajan como etiquetas de script del campo (`postext:value`, `postext:format`, y `postext:calc` escrita como el atributo `calc`, con números y cálculos anidados), con un aviso `field.value` o `field.script`. Con `forms: false` esos chips se escriben como cualquier otro chip, con el valor como texto.
-- Una tabla es una tabla de InDesign; el marco redondeado de una tabla se escribe recto (`table.radius`). Las fórmulas, la música y las muestras de color en línea son objetos anclados en su línea. Los enlaces son hipervínculos de InDesign, a una URL o a una página. Con las líneas conservadas, el texto de derecha a izquierda se escribe en historias de derecha a izquierda; con `lineBreaks: 'reflow'` se escribe de izquierda a derecha, con un aviso `text.rtl`. El texto vertical se escribe en historias verticales, cada columna de caracteres como una línea; lo que no llega a InDesign (los puntos de énfasis) da un aviso `text.vertical.*`. Una imagen SVG se coloca como SVG, que InDesign 2020 y posteriores leen (`image.svg`).
+- **`idmlDocument(options)`**: devuelve los bytes del paquete (`bytes`, `Uint8Array`) y, si usas `images: 'link'`, las imágenes externas que deben guardarse junto al `.idml` (`links`: `{ path, bytes }`, en rutas relativas como `Links/foto.jpg`). Recibe `docs`, `resourceBytes(fileId)`, `images` (`'embed'` por defecto o `'link'`), `title`, `fontStyleName(family, weight, italic)` (para indicar nombres propios de corte como `Roman` en lugar de los inferidos `Regular` / `Bold Italic`), `styleNames` (nombres de estilos de párrafo fuera de marcos compuestos, por función: `body`, `heading`, `list`…), `forms` (`true` por defecto, convierte chips con `field` en campos interactivos de InDesign) y `onWarning` (`{ code, message }`).
+- **Control de líneas, pliegos y fuentes**: `lineBreaks` admite `'keep'` (por defecto: inserta saltos de línea forzados, desactiva la separación silábica y fija el interlineado para clavar exactamente los cortes del PDF) o `'reflow'` (deja que el componedor de InDesign recalcule los saltos conservando marcos, estilos y primeras líneas base). `spreads` elige `'facing'` (pliegos de páginas enfrentadas con la primera sola; por defecto si `page.margins.mirror` está activo) o `'single'` (una página por pliego). Con `fontFile(family, weight, italic)` —pasando bytes TrueType, OpenType o WOFF2 ya descomprimido—, el paquete toma los nombres exactos de la tabla interna de la fuente para que InDesign la reconozca y devuelve `fonts` (`{ path, bytes }`, listos para guardar en `Document fonts/<archivo>`). `inlineObjects` (`true` por defecto) incluye fórmulas, música y muestras de color como objetos anclados en línea; con `false` los omite con aviso `text.inline`.
+- **Geometría, colores y marcos**: las páginas respetan el tamaño final, las secciones con numeración arábiga o romana y el sangrado; filetes, cajas, trazados e imágenes se convierten en objetos nativos de InDesign, y los colores CMYK definidos a mano se exportan como muestras de cuatricromía con su nombre de `colorPalette`. Cada marco de una página compuesta genera su propio marco de texto con estilo de párrafo homónimo, encadenando historias cuando los marcos se enlazan con `next` para que un párrafo dividido siga siendo uno solo. Fuera de páginas compuestas se crea un marco por bloque conservando reducciones de ajuste (`fit.shrinkText`), sangrías, tabulaciones, marcas de lista con sangría francesa, saltos de línea forzados y chips (con su caja de fondo detrás o huecos de espacios finos si están vacíos).
+- **Campos de formulario**: los chips con `field="…"` (véase [Salida PDF › Campos de formulario](/es/docs/configuration-pdf-output#campos-de-formulario)) se exportan como campos de formulario de InDesign sobre su propia caja: cuadros de texto (`multiline`, `readonly`, `required`, `tooltip`), desplegables con sus opciones o casillas de verificación con sus dos estados. Como InDesign no soporta de forma nativa valor inicial, formato numérico ni fórmulas, esos datos viajan como etiquetas de script (`postext:value`, `postext:format`, `postext:calc`) acompañados de un aviso `field.value` o `field.script`. Con `forms: false` se exportan como chips normales.
+- **Tablas, enlaces y escrituras complejas**: las tablas pasan a tablas nativas de InDesign (con esquinas rectas si tenían radio, aviso `table.radius`), los enlaces se convierten en hipervínculos internos o externos y los SVG se colocan directamente como SVG compatibles con InDesign 2020+ (`image.svg`). El texto de derecha a izquierda conserva su dirección cuando `lineBreaks: 'keep'` (en `'reflow'` pasa a izquierda a derecha con aviso `text.rtl`), y el texto vertical crea historias verticales columna a columna (avisando con `text.vertical.*` de detalles no soportados como los puntos de énfasis).
 
-En el otro sentido, `idmlToPostext` lee un `.idml` y devuelve los capítulos (Markdown), la configuración y los recursos de un libro de Postext, con un informe de lo que se leyó y de lo que no tiene equivalente en Postext:
+En dirección contraria, `idmlToPostext` lee un archivo `.idml` y devuelve los capítulos en Markdown, la configuración y los recursos junto con un informe detallado de fidelidad:
 
 ```ts
 import { createBundle } from 'postext/bundle';
@@ -795,50 +815,55 @@ console.log(result.report.verdict, result.report.findings);
 const { bytes: book } = await createBundle(importBundleInput(result));
 ```
 
-- **`idmlToPostext(bytes, options)`** es síncrona. `layout` es `'pages'` (páginas compuestas que siguen el original página a página), `'flow'` (un libro de texto corrido) o `'auto'` (el valor por defecto: el importador elige y da su `reason`). `linkBytes(link)` aporta los bytes de una imagen vinculada (`link.name`, `link.uri`); las incrustadas se leen del paquete, y los vínculos que quedan sin bytes se enumeran en `missingLinks`. El resultado trae `chapters` (`{ title, markdown }`), `config` (solo lo que el documento fija), `resources` con sus `files`, las `fonts` que el libro necesita (solo los nombres: un `.idml` no lleva archivos de fuente) y `report`: un `verdict` (`faithful`, `approximate` o `lossy`) y `findings`, cada uno con su `severity` (`info`, `warning`, `loss`), `message`, `count` y `examples`. **`importBundleInput(result)`** es la entrada de `createBundle` de `postext/bundle`.
-- Las líneas que el original termina con saltos de línea forzados siguen siendo las líneas del libro: el importador activa `bodyText.justifyHardBreaks`. Un libro exportado desde Postext vuelve con las mismas líneas. Un documento hecho en InDesign se lee con pérdidas, que el informe enumera. La línea de comandos importa con [`postext import-idml`](/es/docs/command-line#import-idml); el Sandbox, desde el menú **Nuevo** del [panel Libros](/es/docs/sandbox-books-saving#importar-un-documento-de-indesign), y la [skill para agentes](/es/docs/skill) sigue siendo la vía recomendada para reproducir la maquetación de un libro de InDesign: [InDesign: importar, exportar y portar](/es/docs/indesign) compara las dos vías. `spreads` es también una opción de la línea de comandos (`--spreads`) desde postext 1.78.
-- **`readIdml(bytes)`** e **`inspectIdml(doc)`** son el lector tipado por separado: el paquete como un `IdmlDocument` y un resumen de él (páginas, historias, fuentes, estilos en uso, imágenes). **`openIdmlArchive(zip)`** lee un armado comprimido.
+- **`idmlToPostext(bytes, options)`**: funciona de forma síncrona. `layout` puede ser `'pages'` (páginas compuestas fieles página a página), `'flow'` (texto corrido) o `'auto'` (elige automáticamente e indica su `reason`). `linkBytes(link)` aporta los bytes de imágenes vinculadas (`link.name`, `link.uri`), mientras que las incrustadas se extraen solas y las ausentes se listan en `missingLinks`. Devuelve `chapters` (`{ title, markdown }`), `config`, `resources` con sus `files`, los nombres de `fonts` requeridos (los `.idml` no incrustan tipografías) y `report` (`verdict`: `faithful`, `approximate` o `lossy`, más `findings` con `severity`, `message`, `count` y `examples`). `importBundleInput(result)` prepara directamente la entrada para `createBundle`.
+- **Fidelidad y vías recomendadas**: las líneas cerradas con saltos forzados se preservan activando `bodyText.justifyHardBreaks`, de modo que un libro exportado desde Postext regresa prácticamente idéntico. Para documentos creados directamente en InDesign —donde el informe enumerará las inevitables pérdidas—, puedes importar desde la CLI con [`postext import-idml`](/es/docs/command-line#import-idml) (`--spreads` disponible desde postext 1.78) o desde el menú **Nuevo** del [panel Libros](/es/docs/sandbox-books-saving#importar-un-documento-de-indesign) en el Sandbox, aunque la [skill para agentes](/es/docs/skill) sigue siendo la opción recomendada para recrear maquetas complejas; consulta la comparativa en [InDesign: importar, exportar y portar](/es/docs/indesign).
+- **Utilidades de lectura**: `readIdml(bytes)` e `inspectIdml(doc)` ofrecen el modelo tipado (`IdmlDocument`) y un inventario rápido (páginas, historias, fuentes, estilos e imágenes), mientras que `openIdmlArchive(zip)` abre archivos ya descomprimidos.
 
 ## Ejecutar la composición en un Web Worker
 
-**Esta es la forma recomendada de usar Postext en el navegador.** Si vas a crear algo interactivo (una vista previa en directo, un editor, un visor que se adapta al tamaño de la ventana o un banco de pruebas al estilo del Sandbox), ejecuta el proceso de composición mediante `createLayoutWorker()`, de `postext/worker`. En el código de la interfaz, no llames a `buildDocument` directamente en el hilo principal.
+**Esta es la arquitectura recomendada para usar Postext en el navegador.** Siempre que construyas una experiencia interactiva —un editor, una vista previa en vivo o un visor web adaptable—, ejecuta la maquetación a través de `createLayoutWorker()` (de `postext/worker`) en lugar de bloquear el hilo principal con `buildDocument`.
 
-Postext incluye un punto de entrada específico para Web Worker, `postext/worker`, que saca el proceso de composición del hilo principal. Es la vía que esperamos que siga la mayoría de las integraciones: las vistas Canvas, HTML y PDF del Sandbox comparten el mismo objeto de `createLayoutWorker()` mediante un único hook, `useLayoutWorker` (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`), y lo controlan con cancelación «gana la última»: una nueva pulsación de tecla interrumpe la compilación en curso antes incluso de que termine.
+En el propio Sandbox, las pestañas Canvas, HTML y PDF comparten una única instancia de `createLayoutWorker()` mediante el hook `useLayoutWorker` (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) con cancelación *gana la última*: si escribes una tecla nueva, se interrumpe de inmediato cualquier composición obsoleta.
 
-En resumen, la integración de referencia consiste en:
+El ciclo de vida completo cabe en cinco pasos:
 
-1. **Crear** un worker una vez por vista con `createLayoutWorker()`.
-2. **Registrar las fuentes** una vez por familia, enviando `ArrayBuffer` transferibles mediante `registerFonts(payloads)`.
-3. **Compilar** con `build(content, config, { signal })`, pasando un `AbortSignal` nuevo en cada llamada para poder cancelar las compilaciones obsoletas.
-4. **Sustituir** cualquier compilación anterior abortando su señal *antes* de empezar la siguiente: es el patrón «gana la última».
-5. **Liberar** el worker (`dispose`) cuando se desmonte el componente que lo tiene.
+1. **Crea** un worker una vez por vista con `createLayoutWorker()`.
+2. **Registra las fuentes** una sola vez por familia enviando `ArrayBuffer` transferibles mediante `registerFonts(payloads)`.
+3. **Compila** con `build(content, config, { signal })`, entregando un `AbortSignal` nuevo en cada petición.
+4. **Reemplaza** cualquier compilación anterior abortando su señal *antes* de lanzar la siguiente (*gana la última*).
+5. **Libera** el worker llamando a `dispose()` al desmontar el componente.
 
-El mismo `VDTDocument` que devuelve `build(...)` sirve para todos los renderizadores posteriores: `renderPage` / `renderPageToCanvas` para el canvas, `renderToHtmlIndexed` para HTML y `renderToPdf` (de `postext-pdf`) para PDF. Compilas una vez en el worker y rasterizas en el hilo principal tantas veces como necesite la interfaz.
+El `VDTDocument` que devuelve `build(...)` es exactamente el mismo que consumen todos los renderizadores: `renderPage` y `renderPageToCanvas` para Canvas, `renderToHtmlIndexed` para HTML y `renderToPdf` (de `postext-pdf`) para PDF. Maquetas una vez fuera del hilo principal y pintas tantas veces como haga falta.
 
 ### Qué te aporta el worker
 
-- **El hilo principal queda libre.** El análisis, la medición y todas las pasadas de colocación se ejecutan dentro del worker. El hilo principal solo interviene cuando recibe de vuelta el `VDTDocument` terminado.
-- **Cancelación «gana la última».** `build(content, config, { signal })` pasa un `AbortSignal` al worker. Si se aborta antes de que termine, se produce un `AbortError` en el lado principal; dentro del worker, el proceso de composición lanza un `BuildCancelledError` en el siguiente punto de comprobación, que hay en cada bloque, y se detiene de inmediato.
-- **Una caché de medición por worker.** El worker mantiene una única `MeasurementCache` durante toda su vida. Las compilaciones siguientes que comparten fuente, texto y ancho reutilizan las mediciones de líneas guardadas en caché: al escribir un solo carácter en un documento largo, solo se vuelven a medir los bloques cuya entrada ha cambiado de verdad.
-- **Las mismas métricas que en el hilo principal.** Las fuentes se envían al worker como `ArrayBuffer` transferibles y se registran con `new FontFace(...)` en el propio `FontFaceSet` del worker. El worker mide con las mismas métricas de fuente del canvas que usaría el hilo principal, así que los cortes de línea y las alturas de las columnas son idénticos byte a byte.
-- **La caché de imágenes rasterizadas de las fórmulas sobrevive a las compilaciones del worker.** El renderizador de fórmulas incluye una caché de imágenes rasterizadas con clave por contenido, además de la que usa como clave la identidad del objeto: sin ella, al copiar un `MathRender` (con clonación estructurada) a través de la frontera del worker, la caché por identidad fallaría en cada recompilación.
-- **Las mismas líneas que en la página.** Un canvas creado en un worker no tiene ninguna página de la que tomar un idioma, y una fuente puede dar glifos distintos según el idioma. El motor fija el idioma del documento (`locale`) en todos los contextos con los que mide, tanto en el worker como en la página, así que `build()` devuelve las mismas líneas que da `buildDocument` en una página, en cualquier idioma ([`bodyText.shapingLanguage: 'document'`](/es/docs/configuration-text#texto-base), el valor por defecto desde postext 1.30). Con `'host'`, que conservan las configuraciones guardadas antes de la 1.30, un worker mide sin idioma y una página, con el suyo, como hasta postext 1.28.
+- **Interfaz siempre fluida**: análisis, medición y todas las pasadas de paginación corren en segundo plano; el hilo principal solo recibe el `VDTDocument` terminado.
+- **Cancelación *gana la última***: si abortas el `AbortSignal` antes de que termine `build(...)`, la promesa rechaza con `AbortError` en el hilo principal mientras el worker lanza internamente `BuildCancelledError` en el siguiente bloque y detiene el cálculo al instante.
+- **Caché persistente de medidas**: cada worker mantiene una única `MeasurementCache` durante toda su vida útil, así que al editar una frase en un libro extenso solo se vuelven a medir los párrafos que han cambiado.
+- **Métricas idénticas al hilo principal**: los archivos de fuente viajan como `ArrayBuffer` transferibles y se registran con `new FontFace(...)` en el `FontFaceSet` del worker, produciendo exactamente los mismos cortes de línea y alturas de columna.
+- **Fórmulas cacheadas entre compilaciones**: el renderizador de fórmulas mantiene una caché indexada por contenido (además de por identidad de objeto), de modo que los `MathRender` clonados a través de la frontera del worker no pierden su caché al recompilar.
+- **Coherencia idiomática en todos los navegadores**: como el canvas de un worker no hereda el idioma de ninguna página, Postext asigna el `locale` del libro a cada contexto de medición tanto en el worker como en la página (`bodyText.shapingLanguage: 'document'`, por defecto desde postext 1.30; véase [Texto base](/es/docs/configuration-text#texto-base)). Las configuraciones anteriores a la 1.30 conservan `'host'`, con el comportamiento clásico.
 
 ### API pública
 
-El cliente del worker está en el punto de entrada `postext/worker` y consta de unos pocos nombres:
+El punto de entrada `postext/worker` expone una interfaz concisa y completamente tipada:
 
-- **`createLayoutWorker(opts?): LayoutWorkerHandle`**: crea un worker dedicado (o envuelve uno que le pases mediante `opts.worker`, o arranca la entrada del worker que está en `opts.url`) y devuelve un objeto tipado para controlarlo. Consulta [Cargar el worker desde una CDN](#cargar-el-worker-desde-una-cdn).
-- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: envía al worker los bytes de las fuentes. Los búferes se transfieren, así que conserva una copia nueva en el hilo principal si tienes que volver a enviarlos más tarde.
-- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: descarta los estilos del worker de esas familias, para que el siguiente `registerFonts` de una familia surta efecto en lugar de compararse con el estilo que ya tiene.
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: ejecuta el proceso de composición. `options` es `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Las compilaciones van de una en una, en orden; abortar `signal` detiene la compilación o la saca de la cola. A `onProgress({ pass, blocks, totalBlocks, pages })` se le llama a medida que avanza la colocación; `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` recibe los tiempos de las pasadas de la compilación terminada, con lo que conservó una compilación con `tapesKey` (`tapes`) y las páginas que llevó un parche (`pagesSent`). `resourcesKey` es una huella de `content.resources`: las compilaciones con una misma clave envían la lista una sola vez. `cacheKey` es una huella de toda la compilación: a una compilación cuya clave tiene el worker se le responde desde sus últimos documentos. `tapesKey` nombra el capítulo que se está editando, que se maqueta a partir de su compilación anterior ([Volver a componer](/es/docs/architecture#volver-a-componer)).
-- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**: compila en la caché de documentos del worker sin devolver el documento, para un capítulo que el lector puede abrir a continuación; el siguiente `build` con ese `cacheKey` se responde desde la caché.
-- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**: `prepareFonts` en la página y, después, el envío al worker de los estilos que ha encontrado; consulta [Cargar el worker desde una CDN](#cargar-el-worker-desde-una-cdn).
-- **`LayoutWorkerHandle.dispose(): void`**: termina el worker y rechaza con `AbortError` todas las compilaciones pendientes.
-- **`FontPayload`**: `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. `weight` es un peso CSS en forma de cadena (`'700'`, `'bold'`); `registerFonts` también lo acepta como número (`700`). El `buffer` se transfiere al worker cuando llamas a `registerFonts`. `featureSettings` marca un estilo de una familia con funciones (véase Estilos de cifras); lo rellena `prepareFonts`.
-- **`BuildCancelledError`** (reexportado desde `postext`): lo que lanza `buildDocument` internamente cuando `options.shouldCancel` devuelve `true`. Normalmente no lo verás en el hilo principal: el protocolo del worker lo convierte en un `AbortError` antes de que llegue a tu código.
+- **`createLayoutWorker(opts?): LayoutWorkerHandle`**: arranca un worker dedicado —o envuelve uno propio vía `opts.worker`, o carga un script específico vía `opts.url`— y devuelve su controlador. Véase [Cargar el worker desde una CDN](#cargar-el-worker-desde-una-cdn).
+- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: transfiere al worker los binarios de fuente. Al transferirse los búferes, conserva una copia si piensas reutilizarlos después en el hilo principal.
+- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: borra del worker las variantes de esas familias para que un posterior `registerFonts` vuelva a registrarlas limpiamente.
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: lanza la composición respetando el orden de llegada; abortar `signal` cancela la ejecución actual o la retira de la cola. Acepta `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`:
+  - `onProgress({ pass, blocks, totalBlocks, pages })` informa del avance durante la paginación;
+  - `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` detalla los tiempos, fuentes ausentes, cachés reutilizadas con `tapesKey` y páginas enviadas en parches;
+  - `resourcesKey` evita reenviar `content.resources` cuando la lista no ha cambiado;
+  - `cacheKey` permite responder directamente desde los últimos documentos cacheados en el worker;
+  - `tapesKey` identifica el capítulo en edición para recomponer incrementalmente sobre su compilación anterior ([Volver a componer](/es/docs/architecture#volver-a-componer)).
+- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**: precompila un capítulo en segundo plano dentro de la caché del worker sin transferirlo todavía, para que el siguiente `build` con ese `cacheKey` responda al instante.
+- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**: ejecuta `prepareFonts` en la página y envía al worker las variantes recopiladas (véase [Cargar el worker desde una CDN](#cargar-el-worker-desde-una-cdn)).
+- **`LayoutWorkerHandle.dispose(): void`**: termina el worker y rechaza con `AbortError` cualquier compilación pendiente.
+- **`FontPayload`**: `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. `weight` acepta tanto cadena CSS (`'700'`, `'bold'`) como número (`700`). El `buffer` se transfiere al llamar a `registerFonts`; `featureSettings` identifica variantes de estilos de cifras y lo rellena automáticamente `prepareFonts`.
+- **`BuildCancelledError`** (reexportado desde `postext`): excepción interna lanzada por `buildDocument` cuando `options.shouldCancel` devuelve `true`; el protocolo del worker la traduce automáticamente a `AbortError` antes de llegar al hilo principal.
 
-El paquete también publica la ruta `postext/worker/entry`, que apunta al script compilado del worker. `createLayoutWorker()` resuelve esa URL automáticamente; solo tienes que hacer referencia a ella explícitamente cuando tu empaquetador exige escribir a mano una llamada `new Worker(new URL(...), { type: 'module' })`, o cuando sirves tú mismo la entrada (`opts.url`).
+Además, `postext/worker/entry` expone la ruta al script compilado del worker. `createLayoutWorker()` la resuelve automáticamente; solo tendrás que referenciarla si tu empaquetador te obliga a instanciar manualmente `new Worker(new URL(...), { type: 'module' })` o si sirves el archivo tú mismo mediante `opts.url`.
 
 ### Integración mínima
 
@@ -847,19 +872,18 @@ import { createLayoutWorker } from 'postext/worker';
 import type { FontPayload, LayoutWorkerHandle } from 'postext/worker';
 import type { PostextConfig, VDTDocument } from 'postext';
 
-// 1. Crea el worker una única vez y conserva el handle durante toda la vida de tu viewport.
+// 1. Crea el worker una sola vez y guarda su handle mientras viva la vista.
 const layout: LayoutWorkerHandle = createLayoutWorker();
 
 // 2. Registra las fuentes una vez por familia (ArrayBuffers transferibles).
-//    getConfigFontFamilies(config) es un helper que lista las familias que tu config va a renderizar.
+//    getConfigFontFamilies(config) devuelve todas las familias usadas en la configuración.
 const payloads: FontPayload[] = await collectFontPayloadsForFamilies([
   'EB Garamond',
   'Open Sans',
 ]);
 await layout.registerFonts(payloads);
 
-// 3. Dirige los builds con cancelación last-wins: aborta el signal anterior
-//    antes de iniciar uno nuevo. Un build obsoleto se descarta dentro del worker.
+// 3. Aplica cancelación gana-la-última: aborta la petición previa antes de abrir otra.
 let pending: AbortController | null = null;
 
 async function rebuild(
@@ -876,12 +900,12 @@ async function rebuild(
   }
 }
 
-// 4. Libera (dispose) cuando el componente propietario del worker se desmonta.
-//    Los builds pendientes rechazan con AbortError.
+// 4. Libera el worker al desmontar el componente propietario.
+//    Cualquier build pendiente rechazará con AbortError.
 layout.dispose();
 ```
 
-Dentro de un componente React, queda así:
+Integrado en un componente React:
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -901,7 +925,7 @@ export function CanvasPreview({
   const workerRef = useRef<LayoutWorkerHandle | null>(null);
   const pendingRef = useRef<AbortController | null>(null);
 
-  // Montaje: arranca el worker y envía las fuentes una sola vez.
+  // Al montar: crea el worker y transfiere las fuentes una única vez.
   useEffect(() => {
     const handle = createLayoutWorker();
     workerRef.current = handle;
@@ -915,9 +939,9 @@ export function CanvasPreview({
       pendingRef.current?.abort();
       handle.dispose();
     };
-  }, []); // las fuentes se registran una vez; re-regístralas solo cuando cambie el conjunto de familias
+  }, []); // registra las fuentes una vez; vuelve a hacerlo solo si cambian las familias
 
-  // En cada tecla o cambio de config: supersede el build en curso y lanza uno nuevo.
+  // En cada edición o cambio de diseño: cancela la composición anterior y lanza otra.
   useEffect(() => {
     const handle = workerRef.current;
     if (!handle) return;
@@ -929,7 +953,7 @@ export function CanvasPreview({
         const vdt = await handle.build({ markdown }, config, { signal: ac.signal });
         const canvas = canvasRef.current;
         if (!canvas || !vdt.pages[0]) return;
-        renderPageToCanvas(vdt.pages[0], vdt, canvas); // rasteriza en el hilo principal
+        renderPageToCanvas(vdt.pages[0], vdt, canvas); // pinta en el hilo principal
       } catch (err) {
         if ((err as { name?: string } | null)?.name !== 'AbortError') throw err;
       }
@@ -940,15 +964,15 @@ export function CanvasPreview({
 }
 ```
 
-El patrón siempre es el mismo: **crear una vez, registrar las fuentes una vez, compilar muchas veces con un AbortSignal y liberar al desmontar.**
+Recuerda siempre la regla de oro: **crea el worker una vez, registra sus fuentes una vez, compila cuantas veces necesites con `AbortSignal` y libera con `dispose()` al desmontar.**
 
 ### Cargar el worker desde una CDN
 
-El script de un worker tiene que proceder del mismo origen que la página, así que una copia de `postext/worker` servida desde una CDN no puede arrancar el archivo `layout.worker.js` que tiene al lado. `createLayoutWorker()` lo resuelve así:
+Los navegadores exigen que el script de un Web Worker pertenezca al mismo origen que la página, así que una copia de `postext/worker` cargada desde una CDN no puede abrir directamente su archivo vecino `layout.worker.js`. `createLayoutWorker()` resuelve esta restricción según tu entorno:
 
-- **esm.sh, sin opciones.** Cuando el propio `postext/worker` se ha cargado desde esm.sh (la URL de su módulo tiene la forma `https://esm.sh/postext@1.5.0/es2022/worker.mjs`), el cliente arranca la entrada correspondiente, `https://esm.sh/postext@1.5.0/worker/entry`, mediante un módulo blob de una sola línea y del mismo origen que la importa. Lo mismo ocurre con las importaciones que añaden `?deps=`, `?external=` o `?alias=`, y con la forma `https://esm.sh/*postext@1.5.0/worker`. El worker siempre recibe la compilación normal de esa versión, porque un worker no tiene un *import map* con el que resolver dependencias externas.
-- **Cualquier otro servidor, con `url`.** Las demás CDN, como jsDelivr (`/+esm`) o unpkg, no se detectan. `createLayoutWorker({ url })` arranca el módulo de entrada del worker que está en `url`: directamente, si es del mismo origen, o mediante el mismo envoltorio blob, si es de otro. Ese servidor debe permitir las peticiones desde otros orígenes (CORS).
-- **Con un empaquetador, no cambia nada.** Con Vite, webpack o Next.js, sigue llamando a `createLayoutWorker()` sin opciones: el empaquetador genera el worker como un fragmento más de tu aplicación.
+- **Desde esm.sh (sin configuración)**: cuando `postext/worker` se importa desde esm.sh (`https://esm.sh/postext@1.5.0/es2022/worker.mjs`, incluso con `?deps=`, `?external=`, `?alias=` o el prefijo `*`), arranca automáticamente `https://esm.sh/postext@1.5.0/worker/entry` a través de un módulo blob de una línea del mismo origen. Siempre utiliza la compilación estándar de esa versión porque el worker no hereda el *import map* de la página.
+- **Desde cualquier otra CDN (`url`)**: para servidores como jsDelivr (`/+esm`) o unpkg, pasa `createLayoutWorker({ url })`. Si la URL es del mismo origen la carga directamente; si es de otro origen (con cabeceras CORS válidas), la envuelve en el mismo blob.
+- **Con empaquetador (Vite, webpack, Next.js)**: llama a `createLayoutWorker()` sin opciones; el empaquetador generará el worker como un chunk propio de tu aplicación.
 
 ```js
 import { createLayoutWorker } from 'https://esm.sh/postext/worker';
@@ -964,30 +988,30 @@ await layout.registerFonts(await Promise.all([face(400, 'normal'), face(700, 'no
 const doc = await layout.build({ markdown }, { bodyText: { fontFamily: 'EB Garamond' } });
 ```
 
-**Un worker no ve las fuentes de la página.** Tiene su propio conjunto de fuentes, que solo contiene los estilos enviados con `registerFonts` y las fuentes instaladas en el sistema. Cuando una compilación compone texto con una familia que el worker no encuentra, ese texto se mide con una fuente de reserva, así que sus cortes de línea no coincidirán con los de la página. En ese caso, el cliente muestra un aviso en la consola por cada familia (`"EB Garamond" is not available inside the layout worker…`) y enumera las familias en `BuildStats.missingFonts`, que recibe la función `onStats` de `build`. El propio documento incluye esos mismos estilos como avisos de contenido `fontFallback`.
+**El worker no ve las fuentes de la página.** Su `FontFaceSet` solo contiene las fuentes instaladas en el sistema operativo y los archivos que le envíes con `registerFonts`. Si intenta componer con una familia ausente, medirá con una fuente de reserva (rompiendo la coincidencia de saltos de línea con la página), avisará en consola (`"EB Garamond" is not available inside the layout worker…`), incluirá la familia en `BuildStats.missingFonts` (recibido en `onStats`) y anotará un `fontFallback` en el documento.
 
-`handle.prepareFonts(content, config, options)` ejecuta [`prepareFonts`](#cargar-las-fuentes-antes-de-componer) en la página y después envía al worker los archivos de cada estilo encontrado que esté en el registro de fuentes (los archivos de la función de resolución, los estilos de un paquete, las reglas `@font-face` de la página que se pueden leer), limitados a los tramos que contienen caracteres del documento. Cuando llegan estilos al worker, este descarta solo las mediciones de esas familias, además de su caché de documentos terminados.
+Para simplificar el envío, `handle.prepareFonts(content, config, options)` ejecuta [`prepareFonts`](#cargar-las-fuentes-antes-de-componer) en la página y transfiere al worker únicamente los tramos que cubren los caracteres del documento. Al llegar nuevas fuentes, el worker invalida solo las mediciones de esas familias y su caché de documentos.
 
-Los estilos también pueden llegar al worker después de una compilación: un peso que resulta que las páginas necesitan, otro tramo `unicode-range` de un estilo, un archivo que se ha vuelto a subir con el mismo nombre de familia. La compilación siguiente mide con ellos. El canvas de un worker no lo haría por sí solo: en Chrome, resuelve una fuente la primera vez que se le asigna una forma abreviada de `font` y no vuelve a consultar el conjunto de fuentes para esa misma forma abreviada, así que el texto conservaría los anchos del estilo que respondió primero. Por eso, cuando un estilo de una familia ha llegado tarde, el worker escribe esa familia dos veces en las formas abreviadas que asigna (`Geist, Geist`): para el canvas es una lista de familias nueva, pero da la misma fuente y los mismos anchos. Los documentos que devuelve conservan las cadenas de fuente tal como las escribe el motor, y un worker que recibe sus estilos antes de su primera compilación asigna todas las formas abreviadas tal cual.
+También puedes registrar fuentes nuevas después de una primera compilación (por ejemplo, un corte descubierto al maquetar, otro tramo `unicode-range` o un archivo resubido). Como el canvas de Chrome cachea la resolución de una cadena `font` la primera vez que la evalúa y no vuelve a consultar `self.fonts`, el worker duplica internamente el nombre de familia (`Geist, Geist`) cuando llegan variantes tardías, forzando una nueva resolución sin alterar los anchos ni las cadenas finales del documento.
 
 ### Obtener los bytes de las fuentes (Fontsource / Google Fonts)
 
-`registerFonts` recibe los bytes de las fuentes tal cual. El hilo principal es el sitio adecuado para obtenerlos, porque con una caché central varias instancias del worker pueden compartir los mismos bytes.
+Conviene descargar los binarios de las fuentes en el hilo principal y mantener allí una caché central, para que varias instancias del worker puedan compartirlos sin descargas redundantes.
 
-`collectFontPayloadsForFamilies`, del Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`), es una implementación de referencia. Esto es lo que hace:
+Como referencia, la función `collectFontPayloadsForFamilies` del Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`) sigue cuatro pasos:
 
-1. Consulta `https://api.fontsource.org/v1/fonts/{id-de-familia}` para saber qué pesos y estilos tiene la familia.
-2. Lee los subconjuntos de la familia y su `unicode-range` en su paquete de jsDelivr (`@fontsource/{id-de-familia}@5/400.css`), una vez por familia. Los archivos se piden después a la versión exacta desde la que se sirvió esa hoja de estilos (`x-jsd-version` de jsDelivr), de modo que una familia nunca llega de dos versiones de su paquete.
-3. Descarga todos los archivos de la redonda, la negrita, la cursiva y la cursiva negrita de cada familia (`files/{id-de-familia}-{subconjunto}-{peso}-{estilo}.woff2`); `collectFontPayloadsForConfig(config, markdown)` toma en su lugar los pesos y estilos que pide una configuración. Son archivos estáticos, los mismos que incrusta el PDF, así que el worker mide con lo que dibuja el PDF. Un archivo variable da otros avances entre dos de sus maestros, y una línea que se pasa de su medida por una fracción de píxel se corta en otro sitio.
-4. Devuelve un `FontPayload[]` en el que `buffer` es un `ArrayBuffer` nuevo en cada llamada; esto es importante, porque `registerFonts` transfiere el búfer y deja inutilizada la copia del remitente.
+1. Consulta `https://api.fontsource.org/v1/fonts/{id-de-familia}` para conocer qué pesos y estilos existen realmente en la familia.
+2. Lee una vez la hoja `@fontsource/{id-de-familia}@5/400.css` en jsDelivr para descubrir los subconjuntos y sus `unicode-range`, y fija las descargas posteriores a la versión exacta devuelta en la cabecera `x-jsd-version` para evitar mezclar versiones.
+3. Descarga los archivos estáticos de redonda, negrita, cursiva y negrita cursiva (`files/{id-de-familia}-{subconjunto}-{peso}-{estilo}.woff2`); la variante `collectFontPayloadsForConfig(config, markdown)` afina aún más y solo descarga los cortes pedidos por tu configuración. Usar cortes estáticos garantiza que el worker mida exactamente las mismas métricas que incrustará el PDF (las fuentes variables pueden variar por fracciones de píxel en instancias intermedias y desplazar un salto de línea).
+4. Entrega un array `FontPayload[]` con un `ArrayBuffer` fresco en cada llamada, ya que `registerFonts` transfiere la propiedad del búfer y deja vacío el original.
 
-Los archivos de un estilo van en el orden en que los declara un pen del Recetario (un ejemplo de CodePen): primero `latin` y al final los propios de la escritura (`arabic`, los tramos numerados de una familia china o japonesa), porque, cuando dos archivos contienen el mismo carácter, responde el que se ha añadido en último lugar. Una familia de la que Fontsource no tiene archivos se lee de la hoja de estilos CSS2 de Google, que solo devuelve WOFF2 a los User-Agent que parecen de un navegador.
+Los fragmentos se ordenan igual que en los ejemplos del Recetario: primero `latin` y al final los propios de la escritura (`arabic` o tramos numerados CJK), ya que en caso de solapamiento manda la última regla registrada. Si una familia no existe en Fontsource, se recurre a la hoja CSS2 de Google Fonts (que devuelve WOFF2 únicamente a navegadores).
 
-Combínalo con `getConfigFontFamilies(config)` para obtener la lista de familias que va a usar realmente una `PostextConfig` concreta (texto base, encabezados, viñetas de las listas, números de las listas ordenadas).
+Combina este cargador con `getConfigFontFamilies(config)` para saber exactamente qué familias requiere cualquier `PostextConfig` (texto base, encabezados, viñetas y listas numeradas).
 
 ### Cancelación cooperativa dentro del motor
 
-Si llamas tú mismo a `buildDocument` (por ejemplo, dentro de un worker propio), el proceso de composición ofrece un hook, `shouldCancel`, que puedes usar directamente:
+Si invocas `buildDocument` por tu cuenta (por ejemplo, dentro de tu propio worker personalizado), puedes aprovechar el hook cooperativo `shouldCancel`:
 
 ```ts
 import { buildDocument, BuildCancelledError } from 'postext';
@@ -998,16 +1022,16 @@ try {
     shouldCancel: () => superseded,
   });
 } catch (err) {
-  if (err instanceof BuildCancelledError) return; // un build más nuevo tomó el relevo
+  if (err instanceof BuildCancelledError) return; // una compilación más reciente tomó el relevo
   throw err;
 }
 ```
 
-`shouldCancel` se llama una vez por cada bloque de primer nivel durante la colocación. Este hook es cooperativo a propósito: no puede detener la llamada de maquetación del propio Pretext a mitad de una línea, pero mantiene una granularidad de cancelación lo bastante fina (milisegundos) como para que alguien que escribe deprisa nunca tenga que esperar a una compilación obsoleta.
+El motor consulta `shouldCancel` una vez por cada bloque de primer nivel durante la colocación. Aunque no interrumpe a Pretext a mitad de una línea, ofrece una granularidad de unos pocos milisegundos, más que suficiente para que la escritura en directo se mantenga ágil.
 
 ### Exportar PDF desde el worker
 
-El backend de PDF recibe un `VDTDocument` ya terminado y lo convierte en bytes de PDF. **No** vuelve a maquetar. Por eso, el flujo habitual para generar el PDF en el navegador encaja perfectamente con el worker: compila el VDT en el worker (fuera del hilo principal, con cancelación y reutilizando la caché) y después llama a `renderToPdf` en el hilo principal con ese mismo VDT.
+Como `postext-pdf` no vuelve a medir ni a maquetar texto —solo recorre el `VDTDocument` ya calculado—, encaja de maravilla con el worker de composición: construyes el VDT en segundo plano aprovechando la caché existente y después generas el PDF con `renderToPdf`:
 
 ```ts
 import type { LayoutWorkerHandle } from 'postext/worker';
@@ -1022,35 +1046,34 @@ export async function exportPdf(
   markdown: string,
   config: PostextConfig,
 ): Promise<Uint8Array> {
-  // 1. Construye el VDT en el worker — la UI se mantiene fluida durante las pasadas de composición.
+  // 1. Construye el VDT en el worker para mantener fluida la interfaz durante la composición.
   const vdt = await layout.build({ markdown }, config);
 
-  // 2. Rasteriza a PDF en el hilo principal. renderToPdf es rápido una vez que existe el VDT
-  //    porque recorre coordenadas precalculadas, no vuelve a medir texto.
+  // 2. Genera el PDF a partir de las coordenadas ya calculadas en el VDT.
   return renderToPdf(vdt, {
     fontProvider,
-    // La config `pdfGeneration` de `vdt.config` se respeta automáticamente.
+    // Los ajustes `pdfGeneration` dentro de `vdt.config` se aplican automáticamente.
   });
 }
 ```
 
-Si ya tienes un worker para la vista previa en directo, reutilízalo para la exportación en lugar de crear otro: gracias a la caché de medición del worker, una exportación a PDF que sigue a una vista previa en pantalla prácticamente no cuesta nada.
+Si ya mantienes un worker activo para tu vista previa en vivo, reutilízalo al exportar: con la caché de medidas caliente, reconstruir el VDT apenas consume tiempo.
 
-En un libro largo, escribir el propio PDF también lleva unos segundos; `postext-pdf/worker` ejecuta ese paso en un worker propio (véase [Renderizar el PDF en un worker](/es/docs/configuration-pdf-output#renderizar-el-pdf-en-un-worker)).
+Para libros extensos donde la propia escritura del archivo PDF también lleve varios segundos, puedes delegar incluso ese segundo paso a `postext-pdf/worker` (véase [Renderizar el PDF en un worker](/es/docs/configuration-pdf-output#renderizar-el-pdf-en-un-worker)).
 
 ### Cuándo usar el worker y cuándo no
 
-Usa el worker para:
+Usa el Web Worker siempre que haya una interfaz interactiva de por medio:
 
-- **Vistas previas en directo, editores y bancos de pruebas.** Cualquier caso en el que el documento se vuelve a compilar en respuesta a lo que hace el usuario.
-- **Visores HTML que se adaptan al tamaño de la ventana** y vuelven a maquetar con cada aviso de `ResizeObserver`.
-- **Exportación a PDF desde el navegador** lanzada desde una interfaz que ya tiene una vista previa en directo: reutiliza el worker existente para aprovechar su caché de medición.
-- **Varias pestañas de salida** que necesitan el mismo VDT (las vistas Canvas, HTML y PDF del Sandbox comparten un worker por cada vista montada).
+- **Editores, vistas previas en vivo y bancos de pruebas**: cualquier vista que recompila el libro mientras el usuario escribe o cambia ajustes.
+- **Visores HTML adaptables**: vistas que remaquetan al responder a un `ResizeObserver`.
+- **Exportación a PDF desde una interfaz con vista previa**: reutilizar el mismo worker aprovecha toda la caché de medidas acumulada.
+- **Múltiples pestañas de salida**: varias vistas (Canvas, HTML, PDF) que consumen el mismo VDT compartido, como ocurre en el Sandbox.
 
-No uses el worker para:
+En cambio, prescinde del worker y llama directamente a `buildDocument` en estos casos:
 
-- **La generación en el servidor**: Node no tiene el `FontFaceSet` del navegador, y de todos modos tú controlas el hilo.
-- **Exportaciones puntuales aisladas** (una herramienta de línea de comandos, un script de exportación sin interfaz, una Cloud Function), en las que no hay ninguna interfaz interactiva que bloquear. Llamar directamente a `buildDocument` es más sencillo y evita el coste de la transferencia inicial de las fuentes.
+- **Entornos de servidor**: Node no dispone del `FontFaceSet` del navegador y tú ya gestionas el hilo de ejecución.
+- **Scripts y tareas puntuales sin interfaz**: herramientas CLI, funciones *serverless* o procesos por lotes donde no hay una UI que bloquear y ahorrar la transferencia inicial de fuentes simplifica el código.
 
 
 

@@ -3,19 +3,19 @@
 export const metadata = {
   title: 'Postext配置',
   sidebarTitle: '配置',
-  description: '什么是Postext配置，以及参考的二十个页面各讲哪一组设置',
+  description: '了解Postext配置如何统管全书版面，以及二十篇参考文档各自涵盖哪些设置',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '3分钟',
   order: 4,
-  plainSummary: "本页是参考的入口，这份参考列出控制页面外观的所有设置。所有选择都放在一组设置里：页面大小、栏数、字体、字号、标题、框、颜色等等。每项设置都有合理的默认值，你只需写出想改的那几项。整份参考分为二十个页面。本页的列表链接到每一节，可以直接跳到需要的部分。",
+  plainSummary: "本页是Postext配置参考的总目录，帮你快速定位控制书刊外观的各项设置。从页面尺寸、分栏版式到字体字号、标题样式、标注框与配色方案，全书的排版决策都收拢在同一个配置对象中。Postext为每一项都准备了合理的印刷级默认值，因此你只需写出自己想调整的部分即可。整个参考体系拆分为二十个专题页面，你可以通过下方的目录直接跳转到对应章节。",
 };
 
 # 配置
 
-**Postext的每一项版面决定都由同一个配置对象控制。**
+**Postext的每一项版面决策，都由同一个配置对象统管**。
 
-`PostextConfig`控制页面尺寸、分栏方式、正文排印、标题样式、文档语言（`locale`）等。所有属性都是可选的：Postext自带一套合理的默认值，参照的是传统书籍排版。你只需写出想改的部分。
+`PostextConfig`掌管着整本书的版面骨架与排印细节：页面尺寸、分栏版式、正文排印、标题层级以及文档语言（`locale`）等都在其中声明。所有字段都是可选的——Postext内置了一套遵循传统书刊规范的默认值，起步时你只需写下想改动的那几项：
 
 ```ts
 import { buildDocument } from 'postext';
@@ -23,133 +23,134 @@ import { buildDocument } from 'postext';
 const document = buildDocument(content, {
   page: { sizePreset: '21x28', dpi: 300 },
   layout: { layoutType: 'double', gutterWidth: { value: 0.5, unit: 'cm' } },
-  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt覆盖默认的8 pt
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 覆盖默认的8 pt，改为9 pt
   headings: { fontFamily: 'Open Sans' },
 });
 ```
 
-引擎如何处理这份配置，概览见[架构](/zh/docs/architecture)一页。
+想了解引擎如何读取并执行这份配置，请先看[架构](/zh/docs/architecture)。
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"同一份配置生成Postext的五种输出","desc":"一份PostextConfig计算出文档几何结构（VDT），同时驱动Canvas、HTML、印刷PDF、EPUB 3和Folio 3D书本。","caption":"一次配置整本书，Postext在屏幕与纸面上呈现完全一致的排版结果。","vdtTitle":"你的书（VDT）","vdtSub":"统一版面几何","targets":[{"name":"Canvas","sub":"浏览器内像素级精确预览","tag":"实时"},{"name":"HTML","sub":"可选中、无障碍的网页正文","tag":"DOM"},{"name":"印刷PDF","sub":"CMYK、出血、裁切线与PDF/UA","tag":"印刷"},{"name":"EPUB 3","sub":"固定版式或自适应电子书","tag":"电子书"},{"name":"Folio 3D","sub":"支持真实翻页的3D交互阅读","tag":"WebGL"}]}' />
 
 ## 内容一览
 
-这份参考分为二十个页面。下面每一组是一个页面，后面列出它包含的各节。
+这份参考分为二十个专题页面。下面按页面归类，列出每一页包含的核心章节，方便你按需查阅。
 
 **[页面与版式](/zh/docs/configuration-page-layout)**
 
-- [页面](/zh/docs/configuration-page-layout#页面)：尺寸、页边距、基线网格、裁切线、[页码编号](/zh/docs/configuration-page-layout#页码编号)、[装订](/zh/docs/configuration-page-layout#装订)。
-- [版式](/zh/docs/configuration-page-layout#版式)：栏数、栏间距、栏线、[竖排](/zh/docs/configuration-page-layout#竖排)。
-- [模切](/zh/docs/special-inks-die-cuts#模切)：`dieCuts`，穿过一张或多张纸页的孔、圆角和异形书，文字避开每个孔。指南是[特种油墨与模切](/zh/docs/special-inks-die-cuts)，其中也介绍专色油墨的工艺（`finish`）和模切线（`print.dieLine`）。
-- [印刷封面](/zh/docs/print-covers)：`production`，书印成的各个版本，各有装订、ISBN和书脊，以及印厂的装订配置和纸张配置；`cover`，封面版面的设计、文本框和工艺。
+- [页面](/zh/docs/configuration-page-layout#页面)：页面尺寸、页边距、基线网格、裁切线，以及[页码编号](/zh/docs/configuration-page-layout#页码编号)和[装订](/zh/docs/configuration-page-layout#装订)。
+- [版式](/zh/docs/configuration-page-layout#版式)：栏数、栏间距、栏线与[竖排](/zh/docs/configuration-page-layout#竖排)。
+- [模切](/zh/docs/special-inks-die-cuts#模切)：`dieCuts`，定义穿过单页或多页的孔洞、圆角与异形裁切，文字会自动绕开孔洞。完整指南见[特种油墨与模切](/zh/docs/special-inks-die-cuts)，其中还介绍专色油墨工艺（`finish`）与模切线（`print.dieLine`）。
+- [印刷封面](/zh/docs/print-covers)：`production`管理不同印装版本（装订方式、ISBN、书脊以及印厂的装订与纸张参数）；`cover`负责封面版面设计、文本框与印后工艺。
 
 **[页眉与页脚](/zh/docs/configuration-headers-footers)**
 
-- [页眉与页脚](/zh/docs/configuration-headers-footers#页眉与页脚)：每页的文本、线条、方框和图像元素，支持占位符、奇偶页、页面角色和定位。
+- [页眉与页脚](/zh/docs/configuration-headers-footers#页眉与页脚)：定义每页的文字、线条、色块与图像元素，支持动态占位符、奇偶页差异、页面角色与精确定位。
 
 **[正文](/zh/docs/configuration-text)**
 
-- [正文](/zh/docs/configuration-text#正文)：排印、对齐与断行、[引用块](/zh/docs/configuration-text#引用块)、[诗歌](/zh/docs/configuration-text#诗歌)、[制表位](/zh/docs/configuration-text#制表位)和[首字下沉](/zh/docs/configuration-text#首字下沉)。
+- [正文](/zh/docs/configuration-text#正文)：正文字体排印、对齐与断行策略，以及[引用块](/zh/docs/configuration-text#引用块)、[诗歌](/zh/docs/configuration-text#诗歌)、[制表位](/zh/docs/configuration-text#制表位)和[首字下沉](/zh/docs/configuration-text#首字下沉)。
 
 **[断词与语言](/zh/docs/configuration-language)**
 
-- [断词](/zh/docs/configuration-language#断词)：断词模式、不断开的词、齐左排的文字。
-- [文档语言](/zh/docs/configuration-language#文档语言)：顶层的`locale`，决定断词的后备语言、内置资源类型、表格和拆开的标注框接续处印的文字、写入无障碍PDF的语言标签，以及由它决定的[数字](/zh/docs/configuration-language#文档数字)（`numerals`）和[文本方向](/zh/docs/configuration-language#文本方向)（`direction`）；另见Postext排版所支持的[语言与文字](/zh/docs/configuration-language#语言与文字)。从右到左书籍的说明见[阿拉伯文排版](/zh/docs/arabic-layout)，俄语和其他西里尔文语言的说明见[西里尔文排版](/zh/docs/cyrillic-layout)。
-- [语言与文字](/zh/docs/configuration-language#语言与文字)：Postext能排的文字体系，以及分别讲解它们的页面。
-- [阿拉伯文](/zh/docs/configuration-language#阿拉伯文)：阿拉伯文的字形、kashida、元音符号与数字。
+- [断词](/zh/docs/configuration-language#断词)：断词模式、例外词表与齐左排文字的处理。
+- [文档语言](/zh/docs/configuration-language#文档语言)：顶层的`locale`决定断词回退语言、内置资源名称、表格与跨页标注框接续处印出的提示文字、无障碍PDF的语言标签，并据此推导[数字](/zh/docs/configuration-language#文档数字)（`numerals`）与[文本方向](/zh/docs/configuration-language#文本方向)（`direction`）；另请参阅Postext支持的[语言与文字](/zh/docs/configuration-language#语言与文字)。从右到左书籍的排印规范见[阿拉伯文排版](/zh/docs/arabic-layout)，俄语及其他西里尔文语言见[西里尔文排版](/zh/docs/cyrillic-layout)。
+- [语言与文字](/zh/docs/configuration-language#语言与文字)：总览Postext支持的各类文字体系及对应的专题指南。
+- [阿拉伯文](/zh/docs/configuration-language#阿拉伯文)：阿拉伯文的连写字形、kashida延展、元音符号与数字处理。
 
 **[标题](/zh/docs/configuration-headings)**
 
-- [标题](/zh/docs/configuration-headings#标题)：共享默认值以及H1–H6各自的覆盖设置。
+- [标题](/zh/docs/configuration-headings#标题)：全书标题的通用默认值，以及H1–H6各级标题的单独覆盖设置。
 
 **[孤行与各栏齐底](/zh/docs/configuration-page-flow)**
 
-- [段首孤行、段末孤行、孤字与不拆分规则](/zh/docs/configuration-page-flow#段首孤行段末孤行孤字与不拆分规则)：`bodyText`中让行与块在换栏时不被拆开的键。
-- [各栏齐底](/zh/docs/configuration-page-flow#各栏齐底)：让每一栏底部齐平的各种手段，按编辑处理时的先后顺序排列。
+- [段首孤行、段末孤行、孤字与不拆分规则](/zh/docs/configuration-page-flow#段首孤行段末孤行孤字与不拆分规则)：`bodyText`中用于在换栏、分页时避免段落与列表被别扭拆散的流控选项。
+- [各栏齐底](/zh/docs/configuration-page-flow#各栏齐底)：让各栏底部平齐的一整套调整手段，按编辑排版时的先后顺序列出。
 
 **[列表与数学公式](/zh/docs/configuration-lists-math)**
 
-- [无序列表](/zh/docs/configuration-lists-math#无序列表)与[有序列表](/zh/docs/configuration-lists-math#有序列表)：项目符号、编号、嵌套。
-- [数学公式](/zh/docs/configuration-lists-math#数学公式)：LaTeX渲染、缩放、颜色、外边距。
+- [无序列表](/zh/docs/configuration-lists-math#无序列表)与[有序列表](/zh/docs/configuration-lists-math#有序列表)：项目符号、编号格式与多级嵌套。
+- [数学公式](/zh/docs/configuration-lists-math#数学公式)：LaTeX渲染、缩放比例、配色与上下边距。
 
 **[注释与引用](/zh/docs/configuration-notes-references)**
 
-- [脚注](/zh/docs/configuration-notes-references#脚注)：`footnotes`，用`[^id]`引用的注放在哪里、怎样编号、是什么样子。
-- [行号](/zh/docs/configuration-notes-references#行号)：`lineNumbers`，在诗歌或正文的页边每隔五行印一个行号；哪些行计数，从哪里重新计数，行号放在哪一侧。
-- [交叉引用](/zh/docs/configuration-notes-references#交叉引用)：`crossRefs`，`:ref`的编号或页码前后印出的文字，以及它的默认样式。
-- [引用](/zh/docs/configuration-notes-references#引用)：`citations`，引用格式，以及引用和参考文献的样子。
-- [印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)：`links`，印刷页面怎样交代链接的网址：不加、括号里的网址，或带网址和二维码的注释。
-- [目录](/zh/docs/configuration-notes-references#目录)：`:::toc`排出的内容，包括条目排印、前导符、页码、作者行、篇条目。
-- [索引](/zh/docs/configuration-notes-references#索引)：`:::index`排出的内容，包括条目排印、缩进、页码分隔符与页码范围、字母分组、排序语言。
+- [脚注](/zh/docs/configuration-notes-references#脚注)：`footnotes`控制以`[^id]`引用的注释放在何处、如何编号以及呈现样式。
+- [行号](/zh/docs/configuration-notes-references#行号)：`lineNumbers`在诗歌或正文的页边每隔五行印出行号，并设定计数范围、重置位置与放置侧别。
+- [交叉引用](/zh/docs/configuration-notes-references#交叉引用)：`crossRefs`配置`:ref`编号或页码前后的固定用语及默认样式。
+- [引用](/zh/docs/configuration-notes-references#引用)：`citations`指定引文格式，以及文内引用与参考文献表的样式。
+- [印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)：`links`决定印刷页面如何交代超链接网址——不显示、紧随括号内网址，或转为带网址与二维码的注释。
+- [目录](/zh/docs/configuration-notes-references#目录)：`:::toc`生成目录的条目排印、引导点、页码、作者行与篇条目格式。
+- [索引](/zh/docs/configuration-notes-references#索引)：`:::index`生成索引的条目排印、缩进、页码分隔与范围连接、字母分组及排序语言。
 
 **[东亚排版](/zh/docs/configuration-east-asian)**
 
-- [东亚排版](/zh/docs/configuration-east-asian#东亚排版)：`cjk`，涵盖中文、日文和韩文的地区惯例与断行、两端对齐时行内空白的分配、标点宽度与悬挂、汉字与拉丁字母之间的空白、字符网格、竖排中的直立数字，以及着重号、注音、双行夹注和汉文训读记号。完整指南见[中文排版](/zh/docs/chinese-layout)和[日文排版](/zh/docs/japanese-layout)。
+- [东亚排版](/zh/docs/configuration-east-asian#东亚排版)：`cjk`集中管理中文、日文与韩文的地区惯例、避头尾断行、行内空白分配、标点宽度与悬挂、中西文混排间距、字符网格、竖排直立数字，以及着重号、注音、双行夹注与汉文训读记号。专题指南见[中文排版](/zh/docs/chinese-layout)和[日文排版](/zh/docs/japanese-layout)。
 
 **[资源与表格](/zh/docs/configuration-resources)**
 
-- [资源类型](/zh/docs/configuration-resources#资源类型)：图、表及自定义类型的分类编号。
-- [表格样式](/zh/docs/configuration-resources#表格样式)（含[命名表格样式](/zh/docs/configuration-resources#命名表格样式)）与[题注样式](/zh/docs/configuration-resources#题注样式)：表格资源及其题注的排印与装饰。
-- [图示样式](/zh/docs/configuration-resources#图示样式)：把嵌入的SVG图示改成单一油墨的颜色，用于专色印刷。
-- [乐谱样式](/zh/docs/configuration-resources#乐谱样式)：`scoreStyle` 和 `scoreStyles`，所有乐谱的谱表大小、音乐字体、间距和小节号。
-- [视频样式](/zh/docs/configuration-resources#视频样式)：`videoStyle`，印在视频封面上的播放标记和二维码，以及HTML阅读器和EPUB中播放器提供的功能。
+- [资源类型](/zh/docs/configuration-resources#资源类型)：图、表及自定义资源类型的分类编号与标签。
+- [表格样式](/zh/docs/configuration-resources#表格样式)（含[命名表格样式](/zh/docs/configuration-resources#命名表格样式)）与[题注样式](/zh/docs/configuration-resources#题注样式)：表格本体与题注的排印及装饰规则。
+- [图示样式](/zh/docs/configuration-resources#图示样式)：将嵌入的SVG图示重绘为单一油墨色彩，适配专色印刷。
+- [乐谱样式](/zh/docs/configuration-resources#乐谱样式)：`scoreStyle`与`scoreStyles`控制所有乐谱的谱表尺寸、音乐字体、间距与小节号。
+- [视频样式](/zh/docs/configuration-resources#视频样式)：`videoStyle`定制印在视频封面图上的播放标记与二维码，以及HTML阅读器和EPUB中播放器的交互能力。
 
 **[样式与篇](/zh/docs/configuration-styles)**
 
-- [段落样式](/zh/docs/configuration-styles#段落样式)：供`:::paragraphs`容器使用的命名样式，如参考文献、术语表、注释。
-- [行内标签样式](/zh/docs/configuration-styles#行内标签样式)：`chipStyles`，行内`:chip[…]`的命名样式，如词库里的词框、键帽、标签。
-- [字符样式](/zh/docs/configuration-styles#字符样式)：`characterStyles`，写作`:span[…]{style="id"}`的一段文字的命名样式：字体、字号、颜色、字距、大写，以及与之配套的高亮样式。
-- [高亮样式](/zh/docs/configuration-styles#高亮样式)：`markStyles`，行内`:mark[…]`的命名样式，即衬在高亮短语下面、可以跨行的色带，以及短语下方或穿过短语的线。
-- [代码清单](/zh/docs/configuration-styles#代码清单)：`codeStyle`，即```` ``` ````清单的字体、框、制表符宽度、过长的行、行号和记号颜色，语法着色及其高亮器接口，以及用代码字体排的行内代码。
-- [篇](/zh/docs/configuration-styles#篇)：`:::part`容器生成的篇名页，包括奇偶页、版心、篇名页的设计、正文的字体排印。
-- [标题样式](/zh/docs/configuration-styles#标题样式)：供`{style="…"}`标题使用的命名样式，如不编号的章、带独立书眉的前辅文，以及页面几何和配色。
-- [章样式](/zh/docs/configuration-styles#章样式)：`chapterStyles`，章在其前置元数据（`chapterStyle:`）中指名即可使用的一整套设计（页面、排版、颜色、书眉）；也可以在一篇的`:::part{style="…"}`中指定，让这一篇的所有章使用。
+- [段落样式](/zh/docs/configuration-styles#段落样式)：为`:::paragraphs`容器定义命名样式，常用于参考文献、术语表或注释块。
+- [行内标签样式](/zh/docs/configuration-styles#行内标签样式)：`chipStyles`为行内`:chip[…]`定义命名样式，适合词库词框、键盘按键帽与标签。
+- [字符样式](/zh/docs/configuration-styles#字符样式)：`characterStyles`为`:span[…]{style="id"}`行内片段提供命名样式，可控制字体、字号、颜色、字距、大小写转换及配套的高亮样式。
+- [高亮样式](/zh/docs/configuration-styles#高亮样式)：`markStyles`为行内`:mark[…]`定义命名样式，实现可跨行的底纹色带以及下划线、删除线效果。
+- [代码清单](/zh/docs/configuration-styles#代码清单)：`codeStyle`管理```` ``` ````代码块的字体、外框、制表符宽度、长行折行、行号与记号配色、语法高亮器接口，以及行内代码的字体设定。
+- [篇](/zh/docs/configuration-styles#篇)：`:::part`容器所生成篇名页的奇偶页起点、版心几何、篇名页设计与正文排印。
+- [标题样式](/zh/docs/configuration-styles#标题样式)：供`{style="…"}`标题使用的命名样式，适合不编号章节、带独立书眉的前辅文，以及局部页面几何与配色。
+- [章样式](/zh/docs/configuration-styles#章样式)：`chapterStyles`打包整套章节设计（页面、排版、配色、书眉），既可在章节前置元数据（`chapterStyle:`）中按名调用，也可在`:::part{style="…"}`中指定，让整篇的所有章统一样式。
 
 **[标注框](/zh/docs/configuration-callouts)**
 
-- [标注框样式](/zh/docs/configuration-callouts#标注框样式)：供`:::callout`容器使用的带框注释、提示和学习目标。
+- [标注框样式](/zh/docs/configuration-callouts#标注框样式)：为`:::callout`容器定制带框注释、提示栏与学习目标卡片。
 
 **[练习设置](/zh/docs/configuration-exercises)**
 
-- [练习样式](/zh/docs/configuration-exercises#练习样式)：`exerciseStyles`，即`:::exercise`块的题号样子、题目要求的字体、选项序号、填空处、书写区、方格、除法竖式和答案颜色。[全书设置](/zh/docs/configuration-exercises#全书设置)：`exercises`，即教师用书、答案印在哪里、打乱顺序的随机种子和屏幕版本。指南见[练习](/zh/docs/exercises)。
+- [练习样式](/zh/docs/configuration-exercises#练习样式)：`exerciseStyles`定义`:::exercise`练习块的题号样式、题干字体、选项序号、填空线、书写区、方格本、除法竖式与答案颜色。[全书设置](/zh/docs/configuration-exercises#全书设置)：`exercises`控制教师用书开关、答案汇总位置、随机打乱选项的种子与屏幕交互版本。专题指南见[练习](/zh/docs/exercises)。
 
 **[漫画设置](/zh/docs/configuration-comics)**
 
-- [漫画](/zh/docs/configuration-comics#漫画)：`comics`，包括漫画页的画框和格间距、分格样式、嵌字、对白框样式和角色表。指南见[漫画](/zh/docs/comics)。
+- [漫画](/zh/docs/configuration-comics#漫画)：`comics`管理漫画页面的外框与格间距、分格样式、嵌字、对白框样式与角色台词表。专题指南见[漫画](/zh/docs/comics)。
 
 **[模板页设置](/zh/docs/configuration-composed-pages)**
 
-- [页面模板](/zh/docs/configuration-composed-pages#页面模板)：`pageTemplates`，包括模板页的框、组和装饰，模板之间的继承，以及奇偶页变体。[标注样式](/zh/docs/configuration-composed-pages#标注样式)：`labelStyles`，即放在图片锚点上的标注的外观。[框的外观](/zh/docs/configuration-composed-pages#框的外观)：`frameLooks`，即模板页的一段内容用`look="…"`采用的有名称的颜色组合。模板可能出现的所有问题见[页面模板警告](/zh/docs/configuration-composed-pages#页面模板警告)。
+- [页面模板](/zh/docs/configuration-composed-pages#页面模板)：`pageTemplates`定义模板页的框架、分组与装饰元素、模板继承关系以及奇偶页变体。[标注样式](/zh/docs/configuration-composed-pages#标注样式)：`labelStyles`设定图片锚点标注的外观。[框的外观](/zh/docs/configuration-composed-pages#框的外观)：`frameLooks`为模板页中带有`look="…"`的内容块提供命名配色方案。各类模板异常诊断见[页面模板警告](/zh/docs/configuration-composed-pages#页面模板警告)。
 
 **[字体、颜色与输出](/zh/docs/configuration-fonts-colors-viewers)**
 
-- [单位与颜色](/zh/docs/configuration-fonts-colors-viewers#单位与颜色) + [调色板](/zh/docs/configuration-fonts-colors-viewers#调色板)：`Dimension`、`ColorValue`、命名颜色。
-- [自定义字体](/zh/docs/configuration-fonts-colors-viewers#自定义字体)：在Google Fonts之外声明用户上传的字体族。
-- [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)：`figureStyle`按文本样式选用旧式数字、等高数字、等宽数字或比例数字，取自字体的OpenType特性。
-- [HTML阅读器](/zh/docs/configuration-fonts-colors-viewers#html阅读器)：HTML后端的目标栏宽与断行。
-- [Canvas查看器](/zh/docs/configuration-fonts-colors-viewers#canvas查看器)：`canvasViewer`，沙盒Canvas标签页中并排两页之间、以及上下两排之间的间距。
-- [PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)：PDF后端的书签大纲、无障碍（带标签的）输出、强制色彩空间。
-- [印刷输出（配置）](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)：`print`，包括PDF/X-1a和PDF/X-4、ICC输出特性文件、黑色（只用K的灰色、叠印、复合黑）、以CMYK定义的颜色、印前检查和印刷预览。
-- [对比度检查（配置）](/zh/docs/configuration-fonts-colors-viewers#对比度检查配置)：`contrast`，按WCAG AA或AAA检查文字与底色的对比度，既按屏幕计算，也按输出特性文件的纸张计算；还检查细得不宜印刷的反白字。
-- [正文检查（配置）](/zh/docs/configuration-fonts-colors-viewers#正文检查配置)：`checks.contentInConfig`，找出设计中直接存放书的正文、而不是占位符的文字，并可为书名和出版社设置允许的短语。
-- [书页视图（配置）](/zh/docs/configuration-fonts-colors-viewers#书页视图配置)：3D书本视图的纸种、装订、台面和光照。
-- [调试](/zh/docs/configuration-fonts-colors-viewers#调试)：编辑器中的可视化叠加层，以及写作时的警告。
+- [单位与颜色](/zh/docs/configuration-fonts-colors-viewers#单位与颜色) + [调色板](/zh/docs/configuration-fonts-colors-viewers#调色板)：`Dimension`、`ColorValue`与全书命名颜色。
+- [自定义字体](/zh/docs/configuration-fonts-colors-viewers#自定义字体)：在Google Fonts之外注册用户自行上传的字体族。
+- [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)：`figureStyle`借助字体的OpenType特性，按文本样式选用旧式数字、等高数字、等宽数字或比例数字。
+- [HTML阅读器](/zh/docs/configuration-fonts-colors-viewers#html阅读器)：HTML输出端的目标栏宽与断行参数。
+- [Canvas查看器](/zh/docs/configuration-fonts-colors-viewers#canvas查看器)：`canvasViewer`调整沙盒Canvas标签页中并排跨页之间及上下两排之间的留白距离。
+- [PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)：PDF输出端的书签大纲、无障碍带标签输出与强制色彩空间。
+- [印刷输出（配置）](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)：`print`涵盖PDF/X-1a与PDF/X-4标准、ICC输出特性文件、黑色控制（单黑灰度、叠印、复合黑）、CMYK颜色定义、印前检查与印刷预览。
+- [对比度检查（配置）](/zh/docs/configuration-fonts-colors-viewers#对比度检查配置)：`contrast`依据WCAG AA或AAA标准核查文字与底色的对比度，兼顾屏幕显示与目标纸张特性文件，同时排查过细而不宜反白印刷的字形。
+- [正文检查（配置）](/zh/docs/configuration-fonts-colors-viewers#正文检查配置)：`checks.contentInConfig`排查设计配置里是否误入了书稿正文而非占位符，并支持为书名与出版社设置白名单短语。
+- [书页视图（配置）](/zh/docs/configuration-fonts-colors-viewers#书页视图配置)：调整3D书本视图中的纸张材质、装订效果、桌面背景与光照。
+- [调试](/zh/docs/configuration-fonts-colors-viewers#调试)：开启编辑器中的可视化版面叠加层与实时写作警告。
 
 **[以编程方式使用](/zh/docs/configuration-programmatic-usage)**
 
-- [以编程方式使用](/zh/docs/configuration-programmatic-usage#以编程方式使用)：`buildDocument`、它报告的警告、解析器、缓存。
-- [在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)：在主线程之外构建，并可取消。
+- [以编程方式使用](/zh/docs/configuration-programmatic-usage#以编程方式使用)：`buildDocument` API、构建警告信息、文档解析器与缓存机制。
+- [在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)：在独立于主线程的Worker中异步排版，并支持随时取消任务。
 
 **[PDF文件](/zh/docs/configuration-pdf-output)**
 
-- [生成PDF](/zh/docs/configuration-pdf-output#生成pdf)：`postext-pdf`，字体提供函数、中日韩字体、工作线程和可付印的文件。
+- [生成PDF](/zh/docs/configuration-pdf-output#生成pdf)：`postext-pdf`的字体提供函数、中日韩字体子集化、工作线程以及可付印PDF的生成流程。
 
 **[HTML、3D书本、EPUB与SCORM](/zh/docs/configuration-html-folio-epub)**
 
-- [集成HTML阅读器](/zh/docs/configuration-html-folio-epub#集成html阅读器)与[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)：端到端的完整做法。
-- [3D书本（`postext-folio`）](/zh/docs/configuration-html-folio-epub#3d书本postext-folio)：把排好的文档显示成一本摊开在桌上的印刷书，读者可以翻页。
-- [EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)：由同一份排版生成固定版式和流式版式的EPUB 3文件，并用EPUBCheck检查。
-- [SCORM包](/zh/docs/configuration-html-folio-epub#scorm包postext-scorm)：把章和节做成供学习管理系统使用的SCO，其中的练习会报告得分。
+- [集成HTML阅读器](/zh/docs/configuration-html-folio-epub#集成html阅读器)与[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)：从排版到阅读器落地的端到端集成方案。
+- [3D书本（`postext-folio`）](/zh/docs/configuration-html-folio-epub#3d书本postext-folio)：将排好的书稿渲染为摊开在桌面的3D立体书，支持交互翻页。
+- [EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)：基于同一份排版产出固定版式或流式版式的EPUB 3电子书，并通过EPUBCheck校验。
+- [SCORM包](/zh/docs/configuration-html-folio-epub#scorm包postext-scorm)：将章节打包为适配学习管理系统（LMS）的SCO单元，并自动上报其中练习题的得分。
 
 **[.postext文件包](/zh/docs/configuration-bundles)**
 
-- [文件包（`.postext`文件）](/zh/docs/configuration-bundles#文件包postext文件)：整本书装在一个文件里，用代码创建、打开和构建`.postext`文件包。
+- [文件包（`.postext`文件）](/zh/docs/configuration-bundles#文件包postext文件)：把整本书的文稿、资源与配置封装进单一文件，并通过代码创建、打开与构建`.postext`文件包。

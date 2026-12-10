@@ -3,44 +3,51 @@
 export const metadata = {
   title: 'Pasar un libro a páginas compuestas',
   sidebarTitle: 'Pasar a páginas compuestas',
-  description: 'Cómo pasar a plantillas de página y Markdown un libro que guarda el texto de sus páginas en estilos de encabezado, con el asistente Pasar el texto al Markdown del Sandbox o a mano, qué comprobar después y cómo sustituir las líneas pintadas en una imagen por conectores, y los marcos sueltos por rejillas y módulos',
+  description: 'Guía práctica para migrar a plantillas de página y Markdown un libro antiguo que guarda texto en estilos de encabezado —con el asistente del Sandbox o a mano—, qué revisar después y cómo modernizar diagramas con conectores, rejillas y módulos.',
   lang: 'es',
   lastUpdated: '2026-10-20',
   readingTime: '13 min',
   order: 51,
-  plainSummary: "Algunos libros hechos con Postext antes de que existieran las páginas compuestas guardan las palabras de cada página en los ajustes de diseño, y no en el texto. Por eso son difíciles de editar e imposibles de traducir. Esta página muestra cómo pasar esas palabras al Markdown, donde cada página se convierte en un bloque con su propia plantilla. El Sandbox hace casi todo el trabajo con un botón, y tú revisas el resultado página por página. También explica cómo hacer lo mismo a mano con una sola página. La última parte sustituye las líneas pintadas en una imagen por líneas que dibuja la maquetación, y los marcos dibujados uno a uno por una rejilla o un módulo.",
+  plainSummary: "Algunos libros creados en Postext antes de que existieran las páginas compuestas guardan los textos de cada página dentro de los ajustes de diseño en lugar de en el Markdown. Esa estructura hace que corregir una errata sea incómodo y que traducir el libro resulte casi inviable. En esta guía verás cómo migrar esos textos al Markdown usando el asistente automático del Sandbox —con vista comparativa página por página— o haciéndolo a mano en proyectos pequeños. Al final aprenderás también a reemplazar líneas pintadas en imágenes por conectores dinámicos y a transformar marcos repetidos en rejillas y módulos reutilizables.",
 };
 
 # Pasar un libro a páginas compuestas
 
-**Si un libro guarda el texto de sus páginas en sus estilos, puedes pasarlo al Markdown, donde se puede editar y traducir.**
+**Si un libro antiguo guarda el texto de sus páginas dentro de los estilos de configuración, puedes trasladarlo al Markdown para editarlo y traducirlo con total comodidad.**
 
-Antes de que existieran las páginas compuestas, los libros de texto que se pasaban a Postext solían representar cada página como un encabezado oculto: su cabecera colocaba el texto, las cajas y las imágenes de la página en el mismo sitio que en la página impresa. Las páginas quedaban bien, pero las palabras estaban en la configuración, así que corregir una errata obligaba a abrir un estilo, y traducir, a copiarlo. Una página compuesta hace lo mismo con la forma en una **plantilla de página** y las palabras en el Markdown, como muestra [Libros de páginas compuestas](/es/docs/composed-page-books). Esta página explica cómo llevar un libro antiguo a esa forma.
+Antes de que existieran las páginas compuestas, la manera habitual de importar un libro de texto a Postext consistía en representar cada página como un encabezado oculto cuya cabecera posicionaba manualmente los textos, cajas e imágenes. Visualmente el resultado era fiel, pero el texto quedaba atrapado en la configuración: corregir una sola falta obligaba a abrir un estilo, y traducir el libro suponía duplicarlo todo.
 
-Sabrás que un libro tiene la forma antigua si el panel **Revisión** muestra el aviso *Texto guardado en la configuración* (`contentInConfig`), una vez por cada estilo de encabezado que contiene frases, y ofrece **Pasar el texto al Markdown** al principio de la lista.
+Con las páginas compuestas, la geometría vive en una **plantilla de página** y el contenido en el Markdown, tal como se muestra en [Libros de páginas compuestas](/es/docs/composed-page-books). Esta guía te acompaña para dar el salto sin perder fidelidad visual.
+
+Reconocerás de inmediato un libro en formato antiguo porque el panel **Revisión** muestra el aviso *Texto guardado en la configuración* (`contentInConfig`) por cada estilo de encabezado con frases incrustadas, y coloca el botón **Pasar el texto al Markdown** en lo alto de la lista.
 
 ## El libro de práctica
 
-Los pasos siguientes usan un libro pequeño preparado para esta página, *Our World, before composed pages*: tres páginas de un libro de texto de tercero de primaria. Cada página es un estilo de encabezado cuya cabecera coloca una imagen, una ficha, un título y tres bloques de texto, y hay una palabra con una banda amarilla debajo. Las palabras y las imágenes son inventadas. [Descarga el libro](/docs-examples/our-world-before.postext) y, en el Sandbox, abre **Libros**, pulsa **Nuevo** y elige **Abrir un archivo .postext…**.
+Para seguir estos pasos sin riesgo, hemos preparado un pequeño libro de muestra: *Our World, before composed pages* (tres páginas de tercero de primaria con texto e imágenes inventados). Cada página está construida con un estilo de encabezado que sitúa una ilustración, una ficha, un título, tres bloques de texto y una palabra resaltada sobre una banda amarilla.
+
+[Descarga el libro](/docs-examples/our-world-before.postext) y cárgalo en el Sandbox desde **Libros › Nuevo › Abrir un archivo .postext…**.
 
 ## Con el asistente
 
-Al importar un libro con texto en sus estilos, el cuadro **Pasar el texto al Markdown** se abre solo. Si lo cerraste, o si el libro ya estaba en tu lista, abre **Revisión** y pulsa el botón que hay al principio de la lista. No cambia nada hasta que pulsas **Pasar el texto**.
+En cuanto importas un libro que guarda texto en sus estilos, se abre automáticamente el asistente **Pasar el texto al Markdown**. Si lo cerraste o el libro ya estaba en tu biblioteca, puedes abrirlo en cualquier momento pulsando el botón al inicio del panel **Revisión**. Nada se modifica hasta que confirmas con **Pasar el texto**.
 
-1. Lee **Qué cambia**. Para el libro de práctica indica que se pasarán 16 textos (567 letras), que se escribirán 3 páginas compuestas, que los 3 estilos de encabezado quedarán en 1, que 3 cajas de resaltado se convertirán en chips y que los avisos *Texto guardado en la configuración* bajarán de 3 a 0.
-2. Revisa las opciones. **Las páginas con marcos en los mismos sitios comparten plantilla** da una única plantilla base a las páginas que se maquetan igual, y las demás la extienden. **Una caja de resaltado bajo palabras en negrita se convierte en chip** sustituye la caja de color dibujada bajo unas palabras en negrita por un chip con el estilo de chip del libro. **Las palabras sobre las imágenes se convierten en sus rótulos** aparece cuando el diseño antiguo ponía palabras cortas sobre una imagen, como los nombres de un mapa, y las convierte en líneas `::label` situadas en anclas de la imagen. Está desactivada hasta que la activas, porque esas son las páginas que más cambian.
-3. En **Antes y después**, el Sandbox maqueta cada capítulo dos veces y dibuja todas las páginas que cambian, la antigua junto a la nueva. La lista indica qué páginas se ven distintas y, cuando lo sabe, por qué. **Marcar en rojo lo que cambia** pinta los píxeles que difieren. En el libro de práctica, las tres páginas aparecen marcadas como *Se ve igual*.
+1. **Revisa el resumen en Qué cambia.** En el libro de práctica verás exactamente el alcance de la migración: se moverán 16 textos (567 letras), se crearán 3 páginas compuestas, los 3 estilos de encabezado se simplificarán a 1, las 3 cajas de resaltado se transformarán en chips y los avisos *Texto guardado en la configuración* bajarán de 3 a 0.
+2. **Ajusta las opciones.**
+   - **Las páginas con marcos en los mismos sitios comparten plantilla** extrae una plantilla base común para las páginas que comparten estructura y hace que las demás la extiendan.
+   - **Una caja de resaltado bajo palabras en negrita se convierte en chip** sustituye las cajas de color dibujadas manualmente detrás de palabras en negrita por un chip real usando el estilo de chip del libro.
+   - **Las palabras sobre las imágenes se convierten en sus rótulos** aparece cuando el diseño antiguo colocaba etiquetas breves sobre una imagen (como los topónimos de un mapa) y las transforma en líneas `::label` ancladas al recurso. Viene desactivada por defecto porque suele provocar pequeñas variaciones tipográficas que conviene revisar.
+3. **Inspecciona Antes y después.** El Sandbox maqueta cada capítulo dos veces —con el diseño antiguo y con el nuevo— para mostrar ambas versiones cara a cara. La lista destaca cualquier página con diferencias e indica la causa cuando puede identificarla; si activas **Marcar en rojo lo que cambia**, resaltará píxel a píxel las variaciones. En el libro de práctica, las tres páginas figuran como *Se ve igual*.
 4. Pulsa **Pasar el texto**.
 
 <Screenshot src="/docs-shots/es/move.webp" alt="El cuadro Pasar el texto al Markdown con la lista de lo que cambia y las tres opciones." caption="El cuadro enumera lo que va a hacer antes de hacer nada." />
 
 <Screenshot src="/docs-shots/es/move-before-after.webp" alt="El final del cuadro: la lista de páginas marcadas como Se ve igual y una misma página antes y después del cambio, una al lado de la otra." caption="Cada página se maqueta con el diseño antiguo y con el nuevo, una junto a otra." />
 
-El cambio queda registrado en el historial del libro: un paso por cada capítulo reescrito y otro para el diseño. **Deshacer**, en el cuadro, lo revierte todo mientras no hayas cambiado nada más, y **Cmd/Ctrl+Z** lo revierte paso a paso. Además, el libro tal como estaba se conserva hasta que pulsas **Quedarme con el cambio** en el panel Revisión; hasta entonces, **Dejar el libro como estaba** restaura el diseño y el texto antiguos.
+Toda la migración queda registrada en el historial del libro (un paso por capítulo reescrito y otro para la configuración). Puedes revertirla de golpe con **Deshacer** dentro del propio cuadro mientras no hagas otros cambios, o paso a paso con **Cmd/Ctrl+Z**. Además, el Sandbox guarda una copia íntegra del estado anterior hasta que pulses **Quedarme con el cambio** en **Revisión**; si en cualquier momento prefieres dar marcha atrás, **Dejar el libro como estaba** restaura tanto el diseño como el texto originales.
 
 ## Qué comprobar después
 
-Abre el panel **Texto**. Ahora el capítulo tiene un bloque por cada página:
+Abre el panel **Texto**: verás que el capítulo ahora está organizado limpiamente con un bloque `::::page` por cada página:
 
 ```md
 ::::page{template="page-base" background="art-p1"}
@@ -55,52 +62,56 @@ Rivers and seas
 ::::
 ```
 
-Repasa el resultado en este orden.
+Antes de dar la migración por cerrada, conviene hacer una revisión rápida en este orden:
 
-- **Las páginas que se ven distintas.** La lista del cuadro indicaba los motivos que conocía: la caja, el contorno o la capitular propios de un texto; una página de la que no se sabía en qué lado iba; el texto corrido que ahora se compone en el marco de flujo de la plantilla. Compara esas páginas en el canvas.
-- **Las plantillas.** **Diseño › Página y columnas › Plantillas de página** muestra una plantilla por cada diseño de página, y `page-base` para los marcos que comparten las páginas. Una página que no añade nada usa la base tal cual; las demás la extienden. Los nombres se forman a partir de los antiguos: cambia el de cada plantilla por otro que reconozcas (todas las páginas que la usan adoptan el nombre nuevo).
-- **Los estilos de párrafo.** La fuente, el cuerpo, el peso, el color, la alineación y el interlineado de cada texto se han convertido en un estilo de párrafo: uno de los que ya tenía el libro, si coincidía exactamente, o uno nuevo con el nombre de la fuente y el cuerpo (`nunito-11`). Revisa **Diseño › Tipografía › Estilos de párrafo** y cambia el nombre de los nuevos o fusiónalos.
-- **Los encabezados.** Los estilos de encabezado que han quedado iguales se han fusionado, y los encabezados se han renombrado; los encabezados ocultos que solo servían para cambiar la cabecera han desaparecido. Si el libro tiene índice, revísalo.
-- **Lo que queda en la configuración.** La lista *Queda en la configuración* del cuadro enumera los textos que siguen allí: un texto que mezcla palabras con marcadores de posición (`Page {pageNumber}`), un texto colgado de otro elemento y el texto del diseño de un encabezado. No forman parte del contenido de ninguna página, y los avisos *Texto guardado en la configuración* que quedan se refieren a ellos.
-- **Los rótulos.** Si activaste *Las palabras sobre las imágenes se convierten en sus rótulos*, revisa cada mapa o diagrama: los rótulos se vuelven a componer con las fuentes del libro, así que su tamaño y su posición pueden no coincidir con los de las páginas antiguas.
-- **El panel Revisión.** Los marcos cuyo texto ya no cabe aparecen con el aviso *El texto no cabe en su marco*, junto con los arreglos que describe [Libros de páginas compuestas](/es/docs/composed-page-books#6-revisa-lo-que-no-cabe). Un libro copiado de páginas impresas va muy justo, así que el primer texto que se alargue un poco necesitará un arreglo.
+- **Páginas con cambios visuales.** Revisa en el canvas cualquier página que el asistente haya señalado como diferente (por ejemplo, por cajas, contornos o capitulares específicas, páginas sin paridad conocida o texto corrido que ahora entra en el marco de flujo).
+- **Plantillas generadas.** Entra en **Diseño › Página y columnas › Plantillas de página**. Verás `page-base` con los marcos compartidos y una plantilla por cada diseño propio (las páginas sin cambios extra usan directamente la base y el resto la extienden). Como los nombres iniciales se derivan de los estilos antiguos, aprovecha para renombrarlas con títulos claros: todas las páginas actualizarán su referencia automáticamente.
+- **Estilos de párrafo.** Las propiedades tipográficas de cada texto (fuente, cuerpo, peso, color, alineación e interlineado) se han mapeado a estilos de párrafo: si ya existía uno idéntico se reutiliza y, si no, se crea uno nuevo nombrado por fuente y tamaño (`nunito-11`). Pásate por **Diseño › Tipografía › Estilos de párrafo** para renombrarlos o fusionar duplicados.
+- **Encabezados e índice.** Los estilos de encabezado idénticos se han fusionado y los encabezados fantasma que solo servían para cargar cabeceras se han eliminado. Si tu libro incluye índice general, échale un vistazo para confirmar que todo cuadra.
+- **Textos que permanecen en la configuración.** El apartado *Queda en la configuración* del cuadro detalla lo que no debía moverse al Markdown: cadenas con marcadores dinámicos (`Page {pageNumber}`), textos anclados a elementos gráficos o textos propios del diseño de encabezado. Los avisos *Texto guardado en la configuración* restantes corresponderán solo a esos casos.
+- **Rótulos sobre imágenes.** Si marcaste *Las palabras sobre las imágenes se convierten en sus rótulos*, revisa cada mapa o esquema: como los rótulos se recomponen ahora con las fuentes reales del libro, su anchura o posición exacta puede variar ligeramente.
+- **Panel Revisión.** Comprueba si algún marco ha disparado *El texto no cabe en su marco* y aplica las soluciones guiadas que explicamos en [Libros de páginas compuestas](/es/docs/composed-page-books#6-revisa-lo-que-no-cabe). Los diseños heredados de libros impresos suelen ir al milímetro, así que cualquier frase algo más larga pedirá un pequeño ajuste.
 
-Cuando el resultado te convenza, pulsa **Quedarme con el cambio**. A partir de ese momento, el libro se puede traducir como cualquier otro libro de páginas compuestas.
+Cuando todo luzca bien, pulsa **Quedarme con el cambio**. A partir de aquí podrás editar y traducir el libro exactamente igual que cualquier otro proyecto de páginas compuestas.
 
 ## A mano
 
-Un libro de pocas páginas se puede pasar sin el asistente, página a página.
+Si el libro es breve o prefieres migrar solo algunas páginas de forma selectiva, puedes hacerlo manualmente página a página:
 
-1. En el modo **Diseño**, crea la plantilla de página. Dibuja un marco para cada texto sobre una página compuesta del libro, o sigue los pasos de [Libros de páginas compuestas](/es/docs/composed-page-books#2-crea-una-plantilla-de-página). Da a cada marco el estilo de recuadro que le da su aspecto y, como **Alto mínimo**, la altura que tenía el texto antiguo.
-2. En el modo **Contenido**, escribe la página como un bloque `::::page{template="…"}` y pasa cada texto de la cabecera antigua a un `:::frame{slot="…"}` del bloque nuevo. Conserva las negritas y las cursivas, y también los saltos de línea del texto antiguo, con una barra invertida al final de cada línea.
-3. Borra los elementos de texto del estilo de encabezado, o el estilo entero si nada más lo necesita. El aviso *Texto guardado en la configuración* de ese estilo desaparece.
-4. Compara la página con la antigua y abre **Revisión**.
+1. En modo **Diseño**, crea la plantilla de página dibujando un marco para cada bloque de texto (o sigue el flujo de [Libros de páginas compuestas](/es/docs/composed-page-books#2-crea-una-plantilla-de-página)). Asigna a cada marco su estilo de recuadro y pon como **Alto mínimo** la altura que ocupaba el texto original.
+2. En modo **Contenido**, crea el bloque `::::page{template="…"}` y copia cada texto de la cabecera antigua en su correspondiente `:::frame{slot="…"}`, manteniendo negritas, cursivas y saltos de línea forzados (con una barra invertida `\` al final de la línea).
+3. Elimina los elementos de texto del estilo de encabezado antiguo —o borra el estilo completo si ya no se usa— para que desaparezca el aviso *Texto guardado en la configuración*.
+4. Compara visualmente la nueva página con la original y revisa el panel **Revisión**.
 
-La misma migración está disponible desde el código con `moveTextToMarkdown`, que devuelve la configuración nueva, los capítulos y el informe que muestra el cuadro (véase [Páginas compuestas › Migrar un libro con el texto en sus estilos](/es/docs/composed-pages#migrar-un-libro-con-el-texto-en-sus-estilos)). Todo lo que hace el cuadro se describe en [Sandbox: las páginas compuestas › Pasar el texto al Markdown](/es/docs/sandbox-composed-pages#pasar-el-texto-al-markdown).
+Si automatizas migraciones desde código, la función `moveTextToMarkdown` ejecuta exactamente la misma transformación devolviendo la nueva configuración, los capítulos y el informe completo (consulta [Páginas compuestas › Migrar un libro con el texto en sus estilos](/es/docs/composed-pages#migrar-un-libro-con-el-texto-en-sus-estilos)). Tienes el detalle de cada control del asistente en [Sandbox: las páginas compuestas › Pasar el texto al Markdown](/es/docs/sandbox-composed-pages#pasar-el-texto-al-markdown).
 
 ## De las líneas de una imagen a los conectores
 
-Un libro pasado a Postext hace tiempo suele guardar en una imagen las líneas de sus diagramas: las ramas de un árbol, las cajas de un organigrama, las líneas que van de una nota a un mapa, pintadas en un fondo sobre el que se colocan las cajas. Así, las palabras solo encajan con las líneas en el idioma y con el tamaño para los que se dibujó la imagen: en una traducción, una palabra más larga se monta sobre una línea, y una caja que crece deja atrás su línea. Los conectores dibujan esas mismas líneas a partir de las cajas de los marcos, una vez maquetada la página, de modo que siguen al texto.
+Otro legado habitual en libros antiguos es dibujar las líneas de un diagrama —ramas de un esquema, flechas de un organigrama o líneas señaladoras hacia un mapa— directamente dentro de una imagen de fondo sobre la que luego se superponen las cajas de texto. Ese truco solo aguanta en el idioma y el tamaño originales: en cuanto una traducción alarga un título, la caja crece y deja atrás su línea o se monta encima.
 
-1. **Dibuja las cajas como marcos.** Cada caja del diagrama pasa a ser un marco de la plantilla, con el estilo de caja de la caja antigua. Un conjunto de cajas iguales queda mejor como rejilla que repite un marco (sección siguiente).
-2. **Quita las líneas de la imagen.** Usa la imagen sin sus líneas, o quítala si no tenía nada más; un fondo que se queda (papel, un campo de color) pasa a ser una caja de decoración o el atributo `background` de la página.
-3. **Añade un conector** por cada conjunto de líneas en la decoración de la plantilla (**Decoración › Añadir conector**). **Empieza en** es la caja madre; en **Va a**, pulsa cada caja hija, o *Cada …* para todas las tarjetas de una rejilla. Un árbol de ramas usa el **Trazado** *Árbol*; una línea entre dos cajas, *Codo* o *Recto*; las flechas y los puntos son la **Marca final**. Los pasos están en [Libros de páginas compuestas › Dibuja un árbol con conectores](/es/docs/composed-page-books#8-dibuja-un-árbol-con-conectores).
-4. **Haz que las notas señalen la imagen.** Una línea que va de una nota a un lugar de un mapa pasa a ser un señalador: pon un ancla en la imagen, en ese lugar (el cuadro Anclas), elige la nota en el modo Diseño y arrastra su asa redonda hasta el ancla. La línea termina en ese punto de la imagen sean cuales sean su recorte y su escala; véase [Libros de páginas compuestas › Notas sobre un mapa, con señaladores y leyenda](/es/docs/composed-page-books#9-notas-sobre-un-mapa-con-señaladores-y-leyenda).
-5. **Compara la página** con la antigua, en cada idioma, y abre **Revisión**: un conector cuyo extremo está en un marco que la página no muestra queda fuera de esa página, y el registro de recomposición lo indica.
+Sustituir esas líneas estáticas por **conectores** resuelve el problema de raíz, porque Postext traza cada línea a partir de la geometría final de los marcos una vez maquetado el texto.
+
+1. **Convierte las cajas en marcos.** Crea un marco de plantilla por cada caja del diagrama con su estilo correspondiente. Si varias cajas son iguales, todavía mejor: conviértelas en una rejilla repetida (consulta la siguiente sección).
+2. **Limpia la imagen de fondo.** Sustituye el archivo por la ilustración sin líneas (o elimínala si solo contenía líneas). Si quieres conservar un fondo de textura o color plano, pásalo a una caja de decoración o al atributo `background` de la página.
+3. **Añade conectores en la plantilla.** En **Decoración › Añadir conector**, elige el marco origen en **Empieza en** y selecciona los destinos en **Va a** (o *Cada …* si apuntas a todas las tarjetas de una rejilla). Usa el **Trazado** *Árbol* para esquemas jerárquicos, *Codo* o *Recto* para uniones simples, y configura flechas o puntos en **Marca final** (tienes el paso a paso en [Libros de páginas compuestas › Dibuja un árbol con conectores](/es/docs/composed-page-books#8-dibuja-un-árbol-con-conectores)).
+4. **Conecta notas con mapas mediante señaladores.** Para líneas que unen notas con puntos de una ilustración, coloca primero un ancla en el cuadro Anclas de la imagen; luego, en modo Diseño, selecciona la nota y arrastra su asa redonda hasta el ancla. La línea seguirá apuntando al punto exacto aunque la imagen cambie de escala o recorte (consulta [Libros de páginas compuestas › Notas sobre un mapa, con señaladores y leyenda](/es/docs/composed-page-books#9-notas-sobre-un-mapa-con-señaladores-y-leyenda)).
+5. **Verifica en todos los idiomas.** Compara el resultado con la página antigua y comprueba **Revisión**: si un conector apunta a un marco ausente en una página, se omite limpiamente y queda reflejado en el registro de recomposición.
 
 ## De una plantilla por página a rejillas y módulos
 
-Un libro pasado marco a marco tiene una plantilla por cada diseño de página, y la misma tarjeta o la misma caja dibujada otra vez en cada una: seis marcos de foto con seis marcos de pie, una caja con su imagen copiada en tres plantillas. **Reorganizar marcos**, en el editor de plantillas, los convierte en una rejilla que repite una tarjeta y en un módulo que puede llevar cualquier página, y reescribe cada página que usa la plantilla para que se vea como antes.
+Cuando migras un libro marco a marco, es fácil acabar con una plantilla por página llena de marcos clonados a mano: seis pares de marcos de foto y pie (`photo1`/`caption1` hasta `photo6`/`caption6`), o el mismo recuadro «¿Sabías que…?» repetido en tres plantillas distintas.
 
-El libro de estos pasos es *Places of the river, before grids*: una página cuya plantilla dibuja seis tarjetas con fotos marco a marco (de `photo1` a `photo6`, cada una con una pastilla de pie, de `caption1` a `caption6`) y una caja `fact` con una imagen `fact-picture` junto a su texto. Las palabras son inventadas. [Descarga el libro](/docs-examples/river-places-before.postext) y, en el Sandbox, abre **Libros**, pulsa **Nuevo** y elige **Abrir un archivo .postext…**.
+La herramienta **Reorganizar marcos** del editor de plantillas simplifica ese desorden automáticamente: agrupa las copias en una rejilla repetida o extrae un conjunto de marcos a un módulo reutilizable, reescribiendo al mismo tiempo el Markdown de todas las páginas que usan esa plantilla para que el aspecto final no cambie ni un milímetro.
 
-1. Pasa a **Diseño** y abre **Diseño › Página y columnas › Plantillas de página**. La plantilla *Places of the river* está abierta.
-2. En **Reorganizar marcos**, marca de `photo1` a `photo6` y de `caption1` a `caption6`, y pulsa **Convertir en rejilla**. El Sandbox lee las tarjetas en la página: tres columnas separadas 8 mm, dos filas. Escribe un grupo `grid` que repite `photo` y `caption`, e indica *Rejilla grid creada: 3 columnas, 6 tarjetas. Páginas reescritas: 1.* La página se ve igual.
-3. Marca `fact` y `fact-picture`, escribe `fact` en **Nombre del módulo** y pulsa **Extraer un módulo**. La caja y su imagen pasan a un módulo `fact`, y en su lugar la plantilla tiene ahora un grupo que recibe módulos.
+Para probarlo, usa el libro de práctica *Places of the river, before grids* (una página con seis fotos y sus pies creados uno a uno, más una caja `fact` acompañada de su imagen `fact-picture`). [Descarga el libro](/docs-examples/river-places-before.postext) y ábrelo en el Sandbox desde **Libros › Nuevo › Abrir un archivo .postext…**.
+
+1. Pasa a modo **Diseño** y entra en **Diseño › Página y columnas › Plantillas de página**: verás abierta la plantilla *Places of the river*.
+2. En **Reorganizar marcos**, selecciona desde `photo1` hasta `photo6` y desde `caption1` hasta `caption6`, y pulsa **Convertir en rejilla**. El Sandbox analiza la geometría actual (tres columnas separadas 8 mm y dos filas), crea el grupo repetido `grid` con `photo` y `caption`, y confirma *Rejilla grid creada: 3 columnas, 6 tarjetas. Páginas reescritas: 1.* La página sigue viéndose idéntica.
+3. Ahora selecciona `fact` y `fact-picture`, escribe `fact` en **Nombre del módulo** y pulsa **Extraer un módulo**. Ambos marcos pasan a un módulo reutilizable `fact` y su hueco en la plantilla se convierte en un grupo receptor de módulos.
 
 <Screenshot src="/docs-shots/es/reshape.webp" alt="El editor de plantillas en Reorganizar marcos con los doce marcos de foto y de pie marcados, y la página de seis tarjetas con fotos y una caja dibujadas con contorno discontinuo." caption="Los marcos elegidos para la rejilla: seis tarjetas, cada una una foto con su pie." />
 
-El Markdown cambia con la plantilla. Antes, cada pieza nombraba su propio marco:
+Fíjate en cómo se simplifica también el Markdown. Antes, cada foto y cada pie necesitaban su propia ranura numerada:
 
 ```md
 :::frame{slot="photo1"}
@@ -112,7 +123,7 @@ The spring
 :::
 ```
 
-Después, cada tarjeta es una pieza `photo` con su pie dentro, y la caja es un módulo:
+Después de reorganizar, cada tarjeta agrupa su foto y su pie bajo la misma ranura `photo`, y el recuadro se escribe como un módulo independiente:
 
 ```md
 :::frame{slot="photo"}
@@ -134,4 +145,4 @@ Volunteers clean the banks of the river every spring.
 :::
 ```
 
-Ahora una séptima tarjeta es una pieza `photo` más en el Markdown, y otra página puede llevar la caja `fact` sin marcos propios: insértala desde **Diseño › Página y columnas › Módulos**. Las dos reorganizaciones son pasos del historial (uno por cada capítulo reescrito y otro para el diseño), y **Deshacer**, en **Reorganizar marcos**, las revierte mientras sean los últimos cambios. Cuando una reorganización no se puede hacer, explica por qué: tarjetas de otros anchos, tarjetas que no están en una misma rejilla, marcos heredados de otra plantilla, una plantilla que ya tiene un grupo de módulos. Todos los campos que escribe la reorganización se describen en [Sandbox: las páginas compuestas › Rejillas y módulos](/es/docs/sandbox-composed-pages#rejillas-y-módulos).
+A partir de ahora, añadir una séptima tarjeta es tan sencillo como escribir un nuevo bloque `photo`, y puedes reutilizar la caja `fact` en cualquier otra página desde **Diseño › Página y columnas › Módulos**. Ambas transformaciones se guardan en el historial (un paso por capítulo reescrito y otro para el diseño) y se pueden revertir con **Deshacer** dentro de **Reorganizar marcos** mientras sean los últimos cambios. Si alguna selección no puede convertirse —por ejemplo, tarjetas de anchos distintos, elementos que no forman una retícula regular, marcos heredados o una plantilla que ya cuenta con un grupo de módulos—, el panel te explicará exactamente el motivo. Tienes todos los campos generados documentados en [Sandbox: las páginas compuestas › Rejillas y módulos](/es/docs/sandbox-composed-pages#rejillas-y-módulos).

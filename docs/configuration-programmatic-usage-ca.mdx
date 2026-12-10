@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: ús programàtic',
   sidebarTitle: 'Ús programàtic',
-  description: 'Com es fa servir Postext des del codi: buildDocument i els avisos que retorna, els valors per defecte, la càrrega de fonts, les memòries cau i el Web Worker',
+  description: 'Guia per integrar Postext des del codi: buildDocument i els seus avisos, resolució i neteja de valors per defecte, càrrega de fonts, memòries cau, Word, InDesign i execució en un Web Worker.',
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '32 min',
   order: 21,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina és per a qui escriu codi. Ensenya a maquetar un llibre amb una sola crida a una funció i a llegir els avisos que retorna. Explica com completar els paràmetres amb els valors per defecte, com carregar les fonts abans de començar i com desar les mesures per a més endavant. També explica com fer la feina en segon pla, perquè la pàgina continuï responent de pressa. El fitxer PDF, la vista web, el llibre en 3D, el llibre electrònic EPUB i els fitxers de llibre tenen pàgines pròpies.",
+  plainSummary: "Aquesta guia està pensada per a qui integra Postext des del codi, ja sigui en una aplicació web, un servidor o un flux automatitzat. Aprendràs a compondre un llibre amb una sola crida, interpretar els avisos del motor, completar o netejar configuracions i gestionar la càrrega de fonts i les memòries cau de mesures. També cobreix l'exportació i importació de Word i InDesign, el mapa de procedència i l'execució de la composició dins d'un Web Worker perquè la interfície no es bloquegi mai. La sortida en PDF, el visor HTML, el llibre 3D, l'EPUB, SCORM i els paquets de llibre tenen guies dedicades a part.",
 };
 
 # Configuració: ús programàtic
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## Ús programàtic
 
-> **Camí recomanat: fes servir el Web Worker.** Al navegador, compon a través de `createLayoutWorker()` de `postext/worker` en lloc de cridar `buildDocument` al fil principal. El worker manté la pàgina receptiva mentre compon, conserva les mesures del text d'una composició a la següent i compon en ordre, aturant la composició el `signal` de la qual avortis, de manera que una pulsació no ha d'esperar que es compongui un text anterior. La recepta és a [Executar la composició en un Web Worker](#executar-la-composició-en-un-web-worker). La resta d'aquesta secció (`buildDocument` directe, resolutors, funcions de neteja, memòries cau) continua sent vàlida: el worker rep les mateixes entrades i retorna les mateixes sortides. Crida `buildDocument` al fil principal només per a exportacions puntuals, renderització al servidor (Node) o proves.
+> **Camí recomanat: fes servir el Web Worker**. Al navegador, compon sempre a través de `createLayoutWorker()` de `postext/worker` en comptes de cridar `buildDocument` al fil principal. El worker manté la interfície fluïda mentre maqueta, conserva les mesures de text entre composicions i cancel·la les tasques anteriors en avortar el seu `signal`, de manera que cada pulsació nova no queda atrapada darrere d'un càlcul obsolet. Trobaràs la recepta completa a [Executar la composició en un Web Worker](#executar-la-composició-en-un-web-worker). Tot el que expliquem en aquesta secció (`buildDocument`, resolutors, funcions de neteja i memòries cau) funciona exactament igual dins del worker, amb les mateixes entrades i sortides. Reserva `buildDocument` al fil principal per a exportacions puntuals, renderització al servidor (Node) o proves.
 
 ### Instal·lació
 
-Les biblioteques són a npm i a [JSR](https://jsr.io/@postext), amb el mateix codi i els mateixos números de versió a tots dos.
+Tots els paquets de Postext es publiquen simultàniament a npm i a [JSR](https://jsr.io/@postext), amb el mateix codi i la mateixa numeració de versions:
 
 <table>
   <thead>
@@ -52,10 +52,10 @@ npx jsr add @postext/postext    # npm
 bunx jsr add @postext/postext   # Bun
 ```
 
-Des de JSR, els noms que s'importen són els de JSR: `import { buildDocument } from '@postext/postext'`, i `postext/worker` passa a ser `@postext/postext/worker`. Els exemples d'aquesta documentació fan servir els noms d'npm. Els perfils ICC (`postext/icc/*`) només són a npm.
+Si instal·les des de JSR, fes servir els noms d'importació de JSR: `import { buildDocument } from '@postext/postext'` i `@postext/postext/worker` en lloc de `postext/worker`. Els exemples d'aquesta guia utilitzen els noms d'npm. Tingues present que els perfils ICC (`postext/icc/*`) només es distribueixen a npm.
 
-- **Citacions amb npm i Bun.** `npx jsr add` i `bunx jsr add` instal·len `@postext/postext` com a àlies de `@jsr/postext__postext`, del qual també depèn `@postext/citeproc`, i els dos noms acaben sent dues còpies del motor. `@postext/citeproc/register` registra el motor de citacions a la còpia que fa servir citeproc, de manera que un document construït amb l'altra còpia deixa les citacions sense format. Allà, importa el motor com a `@jsr/postext__postext`. Deno i pnpm instal·len una sola còpia i no necessiten res.
-- **Fora del navegador.** El motor mesura el text sobre un `OffscreenCanvas`. Node, Bun i Deno no en tenen, així que dona'ls-en un abans de la primera construcció, per exemple de `@napi-rs/canvas`, i registra les fonts en què el llibre compon el text:
+- **Citacions amb npm i Bun**: `npx jsr add` i `bunx jsr add` instal·len `@postext/postext` com un àlies de `@jsr/postext__postext`, que és la dependència directa de `@postext/citeproc`, i això acaba generant dues còpies del motor en memòria. Com que `@postext/citeproc/register` registra el processador de citacions dins la còpia que fa servir citeproc, qualsevol document construït amb l'altra còpia deixarà les citacions sense format. En aquests dos entorns, importa el motor directament com `@jsr/postext__postext`. Deno i pnpm resolen una sola còpia i no requereixen cap ajust.
+- **Fora del navegador**: el motor mesura el text sobre un `OffscreenCanvas`. Com que Node, Bun i Deno no l'inclouen de sèrie, proporciona'n un abans de la primera composició —per exemple amb `@napi-rs/canvas`— i registra les fonts que farà servir el llibre:
 
 ```js
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
@@ -71,11 +71,11 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-`postext-folio` es pot importar a Node, però el visor 3D del llibre necessita un navegador.
+`postext-folio` es pot importar a Node sense error, però el visor 3D del llibre requereix un navegador per executar-se.
 
 ### Construir un document
 
-La funció `buildDocument` executa tot el procés de composició i retorna un arbre de document virtual (VDT) amb coordenades precises per a cada element. És el punt d'entrada de més baix nivell; el codi d'una interfície hauria de fer servir preferentment l'[embolcall Web Worker](#executar-la-composició-en-un-web-worker), que crida `buildDocument` dins d'un fil worker dedicat amb els mateixos arguments.
+`buildDocument` executa tot el procés de composició i retorna un arbre de document virtual (`VDTDocument`) amb les coordenades exactes de cada element. És el punt d'entrada de més baix nivell: en una interfície interactiva convé fer servir l'[embolcall Web Worker](#executar-la-composició-en-un-web-worker), que invoca `buildDocument` dins d'un fil dedicat amb la mateixa signatura.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -90,360 +90,362 @@ const config = {
   bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt sobreescriu el valor per defecte de 8 pt
 };
 
-// Construir la composició — produeix un VDT amb una entrada per pàgina a `vdt.pages`
+// Executa la composició — produeix un VDT amb una entrada per pàgina a `vdt.pages`
 const vdt = buildDocument(content, config);
 console.log(`El document té ${vdt.pages.length} pàgines`);
 ```
 
 ### Avisos del document
 
-`buildDocument` no s'atura davant d'una referència errònia o d'un estil desconegut: aplica una alternativa i registra el que ha fet a `doc.contentWarnings`. Les caixes que la maquetació ha hagut de forçar són a `doc.warnings`, que conserva la forma que tenia a postext 1.4: cada entrada és un `calloutOverflow` amb el `pageIndex`, el `columnIndex` i l'`overflowPx`. Si no hi ha res a notificar, el camp no hi és. Cada entrada té un `kind`. Els avisos de contingut porten l'interval del text font on hi ha l'element (`sourceStart` / `sourceEnd`, posicions dins del Markdown que has passat, frontmatter inclòs) i, quan l'element ha anat a parar a una pàgina, el `pageIndex`.
+`buildDocument` no interromp mai la composició quan topa amb una referència trencada o un estil desconegut: aplica una alternativa raonable i anota el que ha fet a `doc.contentWarnings`. Per la seva banda, les caixes que la maquetació ha hagut de forçar apareixen a `doc.warnings` (que manté l'estructura de postext 1.4: entrades `calloutOverflow` amb `pageIndex`, `columnIndex` i `overflowPx`). Si no hi ha incidències, el camp simplement s'omet.
+
+Cada avís s'identifica pel camp `kind`. Els avisos de contingut inclouen la posició exacta dins del Markdown original (`sourceStart` / `sourceEnd`, *front matter* inclòs) i, quan l'element s'ha arribat a col·locar, el seu `pageIndex`.
 
 <table>
   <thead>
     <tr>
       <th>Tipus</th>
-      <th>Es registra quan</th>
+      <th>Quan es registra</th>
       <th>Què fa la sortida</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>calloutOverflow</code></td>
-      <td>Una caixa <code>:::callout</code> no cap en cap columna i cap tall no la pot partir. Una caixa amb <code>span: 'side'</code> més alta que una columna lateral buida també ho és (des de postext 1.25).</td>
-      <td>Es col·loca igualment, desbordant la seva columna en <code>overflowPx</code> (a <code>pageIndex</code> / <code>columnIndex</code>). És l'únic tipus que apareix a <code>doc.warnings</code>; els de sota són a <code>doc.contentWarnings</code>.</td>
+      <td>Un requadre <code>:::callout</code> no cap en cap columna i cap tall no el pot partir. També s'emet per a requadres amb <code>span: 'side'</code> més alts que una columna lateral buida (des de postext 1.25).</td>
+      <td>Es col·loca igualment i desborda la columna en <code>overflowPx</code> (a <code>pageIndex</code> / <code>columnIndex</code>). És l'únic avís que va a <code>doc.warnings</code>; la resta apareixen a <code>doc.contentWarnings</code>.</td>
     </tr>
     <tr>
       <td><code>invalidFrontmatter</code></td>
-      <td>El front matter no és YAML vàlid (unes cometes sense tancar, text després d'un valor entre cometes). <code>message</code> és el motiu de l'analitzador, amb la seva línia i columna.</td>
-      <td>El document es compon sense les seves metadades; el cos que segueix el <code>---</code> de tancament es compon com sempre.</td>
+      <td>El <em>front matter</em> no és YAML vàlid (per exemple, cometes sense tancar o text després d'un valor entre cometes). <code>message</code> detalla el motiu de l'analitzador amb la línia i la columna.</td>
+      <td>El document es compon sense metadades; el cos posterior al <code>---</code> de tancament es maqueta amb normalitat.</td>
     </tr>
     <tr>
       <td><code>unknownResourceId</code></td>
-      <td>Una inserció <code>::resource</code> (<code>usage: 'embed'</code>), una referència en línia <code>:ref</code> (<code>'ref'</code>) o la imatge d'una cel·la de taula (<code>'cellImage'</code>) fa referència a un id que no correspon a cap recurs.</td>
-      <td>La inserció s'omet, la referència imprimeix <code>?</code> (o la seva etiqueta <code>text=</code>) sense número ni enllaç, la cel·la queda només amb text. <code>inResource</code> indica el recurs que té la referència al peu, a la nota o a una cel·la.</td>
+      <td>Una inserció <code>::resource</code> (<code>usage: 'embed'</code>), una referència en línia <code>:ref</code> (<code>'ref'</code>) o la imatge d'una cel·la de taula (<code>'cellImage'</code>) apunta a un id inexistent.</td>
+      <td>La inserció s'omet, la referència imprimeix <code>?</code> (o l'etiqueta de <code>text=</code>) sense número ni enllaç, i la cel·la queda només amb text. <code>inResource</code> identifica el recurs quan la referència és dins d'un peu, una nota o una cel·la.</td>
     </tr>
     <tr>
       <td><code>unknownDirective</code></td>
-      <td>Una línia <code>:::nom</code> amb un nom que no és ni una directiva ni un contenidor.</td>
-      <td>La línia es compon com a text.</td>
+      <td>Una línia <code>:::nom</code> fa servir un nom que no correspon a cap directiva ni contenidor conegut.</td>
+      <td>La línia es compon com a text normal.</td>
     </tr>
     <tr>
       <td><code>malformedEmbed</code></td>
-      <td>Una línia <code>::nom</code> que no és una inserció ben formada i aïllada: <code>::resource</code> amb un id sense cometes o entre cometes simples o amb un altre atribut, o una línia enganxada sota un paràgraf sense línia en blanc.</td>
-      <td>La línia es compon com a text.</td>
+      <td>Una línia <code>::nom</code> no forma una inserció vàlida i aïllada: un <code>::resource</code> amb id sense cometes, entre cometes simples o amb atributs no admesos, o bé una línia enganxada sota un paràgraf sense línia en blanc.</td>
+      <td>La línia es compon com a text normal.</td>
     </tr>
     <tr>
       <td><code>fullwidthMarkup</code></td>
-      <td>Una línia conté marques escrites amb un mètode d'entrada xinès o japonès: una línia d'obertura <code>：：：</code>, un encapçalament <code>＃</code>, una crida de nota <code>［＾…］</code>, atributs <code>｛…｝</code> després d'una línia d'obertura o d'un encapçalament, o negreta <code>＊＊…＊＊</code>. <code>typed</code> és la marca tal com es va escriure i <code>ascii</code>, la forma que cal escriure. Un per línia.</td>
-      <td>La línia es compon com a text; no es converteix res.</td>
+      <td>Una línia conté marques escrites amb un mètode d'entrada xinès o japonès: obertura <code>：：：</code>, encapçalament <code>＃</code>, crida de nota <code>［＾…］</code>, atributs <code>｛…｝</code> rere una obertura o encapçalament, o negreta <code>＊＊…＊＊</code>. <code>typed</code> mostra el que s'ha escrit i <code>ascii</code> la forma correcta (un avís per línia).</td>
+      <td>La línia es compon com a text literal, sense cap conversió automàtica.</td>
     </tr>
     <tr>
       <td><code>attributeKeyInvalid</code></td>
-      <td>Una clau d'atribut conté lletres que no són ASCII (<code>作者=曹雪芹</code>); l'avís indica la clau.</td>
+      <td>Una clau d'atribut conté caràcters fora de l'ASCII (com <code>作者=曹雪芹</code>); l'avís indica quina clau és.</td>
       <td>L'atribut s'ignora.</td>
     </tr>
     <tr>
       <td><code>unknownParagraphStyle</code></td>
-      <td><code>:::paragraphs{'{'}style{'}'}</code> no correspon a cap estil de paràgraf.</td>
+      <td><code>:::paragraphs{'{'}style{'}'}</code> no coincideix amb cap estil de paràgraf definit.</td>
       <td>Els paràgrafs es componen com a text de cos.</td>
     </tr>
     <tr>
       <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
-      <td><a href="/ca/docs/configuration-styles#estils-de-capítol">Estils de capítol</a></td>
+      <td>Consulta <a href="/ca/docs/configuration-styles#estils-de-capítol">Estils de capítol</a>.</td>
       <td>—</td>
     </tr>
     <tr>
       <td><code>unknownCalloutType</code></td>
-      <td><code>:::callout{'{'}type{'}'}</code> no correspon a cap dels <code>calloutStyles</code>; només es registra quan n'hi ha algun de configurat.</td>
-      <td>La caixa pren el primer estil de requadre.</td>
+      <td><code>:::callout{'{'}type{'}'}</code> no correspon a cap estil de <code>calloutStyles</code> (només es registra si hi ha estils configurats).</td>
+      <td>El requadre adopta el primer estil disponible.</td>
     </tr>
     <tr>
       <td><code>columnsFlowUnknown</code></td>
-      <td><code>:::columns{'{'}flow{'}'}</code> no és ni <code>snake</code> ni <code>parallel</code>; <code>value</code> és el que hi diu.</td>
-      <td>El grup pren el valor per defecte: <code>parallel</code> amb <code>breaks</code>, <code>snake</code> sense.</td>
+      <td><code>:::columns{'{'}flow{'}'}</code> té un valor diferent de <code>snake</code> i <code>parallel</code> (recollit a <code>value</code>).</td>
+      <td>El bloc pren el valor per defecte: <code>parallel</code> si té <code>breaks</code>, i <code>snake</code> si no en té.</td>
     </tr>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>Una pàgina composta (<code>::::page&#123;template&#125;</code>) indica una plantilla que no és a <code>pageTemplates</code>, o no n'indica cap; <code>template</code> és l'id tal com està escrit i <code>fenceIndex</code>, el lloc de la pàgina entre les pàgines compostes del capítol.</td>
-      <td>Les ranures no es comproven. Mentre les plantilles no es maquetin, el seu contingut es compon al text corregut, en pàgines pròpies.</td>
+      <td>Una pàgina composta (<code>::::page&#123;template&#125;</code>) referencia una plantilla absent de <code>pageTemplates</code>, o no n'indica cap. <code>template</code> conté l'id escrit i <code>fenceIndex</code> la posició d'aquesta pàgina composta dins el capítol.</td>
+      <td>No es comproven les ranures; mentre no existeixi la plantilla, el contingut es compon al text corregut en pàgines pròpies.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>El contingut d'una pàgina composta indica un <code>slot</code> que no correspon a cap marc de la plantilla de la pàgina (<code>slot</code>, <code>template</code>, <code>fenceIndex</code>; <code>frame</code>, el marc de flux que el rep).</td>
-      <td>El contingut va al marc de flux de la plantilla.</td>
+      <td>El contingut d'una pàgina composta apunta a un <code>slot</code> inexistent a la plantilla (<code>slot</code>, <code>template</code>, <code>fenceIndex</code>; <code>frame</code> indica el marc de flux que l'acull).</td>
+      <td>El contingut es redirigeix al marc de flux de la plantilla.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Un marc de la plantilla no rep res a la pàgina (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). No es registra per a un marc <code>optional</code> ni per a un que només rep el que un altre marc hi continua.</td>
-      <td>El marc queda buit. <code>postext check</code> el llista com a nota.</td>
+      <td>Un marc de la plantilla no rep cap contingut a la pàgina (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). S'omet en marcs marcats com a <code>optional</code> o reservats per a continuacions d'un altre marc.</td>
+      <td>El marc queda buit; <code>postext check</code> el llista com a nota.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>Un <code>:::page</code> de tres signes de dos punts té <code>template=</code>.</td>
-      <td>Es llegeix com a pàgina de còmic; una pàgina composta necessita quatre signes de dos punts.</td>
+      <td>Una obertura <code>:::page</code> de tres dos punts porta l'atribut <code>template=</code>.</td>
+      <td>S'interpreta com a pàgina de còmic; les pàgines compostes exigeixen quatre signes de dos punts (<code>::::page</code>).</td>
     </tr>
     <tr>
       <td><code>frameOverflow</code></td>
-      <td>El contingut d'un marc d'una pàgina composta no hi cap després de l'escala de reajustament i el marc no té cap <code>next</code> on continuar (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>; <code>overflowMm</code>, l'alçada tallada; <code>configPath</code>, el punter JSON del marc de la plantilla, com ara <code>/pageTemplates/0/frames/2</code>; <code>stepsTried</code>; <code>scale</code> i <code>imageScale</code>, on han quedat el text i les imatges; <code>proposals</code>, cadascuna <code>{'{'} kind, path, value {'}'}</code>). El genera la maquetació, amb el <code>pageIndex</code> de la pàgina.</td>
-      <td>La sortida paginada talla el que no hi cap al peu del marc; el text es conserva al document, al mapa del text font i a l'EPUB de maquetació fluida.</td>
+      <td>El contingut d'un marc de pàgina composta desborda fins i tot després de l'escala de reajustament i no té cap marc <code>next</code> on continuar (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>; <code>overflowMm</code>, alçada tallada; <code>configPath</code>, punter JSON com <code>/pageTemplates/0/frames/2</code>; <code>stepsTried</code>; <code>scale</code> i <code>imageScale</code> finals; i <code>proposals</code> com a llista de <code>{'{'} kind, path, value {'}'}</code>). Emès durant la maquetació amb <code>pageIndex</code>.</td>
+      <td>La sortida paginada retalla el sobrant al peu del marc, però el text complet es conserva al document, al mapa de procedència i a l'EPUB fluid.</td>
     </tr>
     <tr>
       <td><code>frameContinuationLimit</code></td>
-      <td>El contingut d'un marc ha continuat en pàgines afegides darrere de la seva pàgina composta (<code>overflow.continueIn: 'next-page'</code> o <code>'template:&lt;id&gt;'</code>) tantes vegades com pàgines pot afegir una pàgina composta, 16, i encara no hi cap (<code>template</code> i <code>frame</code> de l'última pàgina afegida, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code>). El genera la maquetació, amb el <code>pageIndex</code> de l'última pàgina afegida.</td>
-      <td>La sortida paginada talla la resta al peu d'aquell marc; el text es conserva al document, al mapa del text font i a l'EPUB de maquetació fluida.</td>
+      <td>Un marc ha continuat en pàgines afegides rere la seva pàgina composta (<code>overflow.continueIn: 'next-page'</code> o <code>'template:&lt;id&gt;'</code>) fins al límit màxim de 16 pàgines afegides i encara sobra contingut (<code>template</code> i <code>frame</code> de l'última pàgina afegida, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code>). Emès durant la maquetació amb el <code>pageIndex</code> de l'última pàgina afegida.</td>
+      <td>La sortida paginada retalla la resta al peu d'aquell marc; el text es conserva al document, al mapa de procedència i a l'EPUB fluid.</td>
     </tr>
     <tr>
       <td><code>continueTargetMissing</code></td>
-      <td>L'<code>overflow.continueIn: 'page:&lt;id&gt;'</code> d'un marc no correspon a cap bloc de pàgina posterior al que conté la història (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>, <code>before</code> quan aquell bloc va abans, <code>configPath</code>). El genera la maquetació, amb el <code>pageIndex</code> de la pàgina que envia.</td>
-      <td>La resta continua en una pàgina afegida darrere de la pàgina que envia, com amb <code>'next-page'</code>.</td>
+      <td>L'<code>overflow.continueIn: 'page:&lt;id&gt;'</code> d'un marc no troba cap bloc de pàgina posterior al que conté la història (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>, <code>before</code> si el bloc apareix abans, <code>configPath</code>). Emès durant la maquetació amb el <code>pageIndex</code> de la pàgina d'origen.</td>
+      <td>La resta continua en una pàgina afegida rere la pàgina d'origen, com amb <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>La línia d'obertura d'una pàgina composta i la plantilla no coincideixen pel que fa a la doble pàgina (<code>template</code>, <code>fenceIndex</code>; <code>fence</code>, l'<code>spread</code> de la línia d'obertura; <code>templateSpread</code>, el de la plantilla).</td>
-      <td>Té prioritat la plantilla: una plantilla de doble pàgina es compon en dues pàgines enfrontades, i qualsevol altra, en una.</td>
+      <td>L'obertura d'una pàgina composta i la seva plantilla discrepen sobre si és doble pàgina (<code>template</code>, <code>fenceIndex</code>; <code>fence</code> per a l'<code>spread</code> del bloc i <code>templateSpread</code> per al de la plantilla).</td>
+      <td>Preval la plantilla: una plantilla de doble pàgina es compon en dues pàgines enfrontades, i la resta en una sola.</td>
     </tr>
     <tr>
       <td><code>labelAnchorUnknown</code></td>
-      <td>Un <code>::label</code> d'un <code>:::figure</code> indica amb <code>at</code> una àncora que el recurs de la figura no té (<code>resourceId</code>, <code>anchor</code>, <code>known</code>, les àncores del recurs; <code>locale</code>).</td>
-      <td>El rètol no es dibuixa; l'EPUB adaptable el continua llistant.</td>
+      <td>Un <code>::label</code> dins d'un <code>:::figure</code> apunta amb <code>at</code> a una àncora que el recurs de la figura no defineix (<code>resourceId</code>, <code>anchor</code>, <code>known</code> amb les àncores vàlides, <code>locale</code>).</td>
+      <td>El rètol no es dibuixa a la pàgina, tot i que l'EPUB fluid continua llistant-lo.</td>
     </tr>
     <tr>
       <td><code>anchorUnlabelled</code></td>
-      <td>Una àncora del recurs de la figura indica un estil de rètol, però cap <code>::label</code> de la figura no hi fa referència en aquesta llengua (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). És una nota.</td>
-      <td>No es dibuixa res a l'àncora.</td>
+      <td>Una àncora del recurs especifica un estil de rètol, però cap <code>::label</code> de la figura l'omple en aquesta llengua (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). És una nota informativa.</td>
+      <td>No es dibuixa res sobre l'àncora.</td>
     </tr>
     <tr>
       <td><code>labelOverflow</code></td>
-      <td>Un rètol d'una figura continua sent més ample que el <code>width</code> de la seva àncora, fins i tot a l'escala més petita que permet l'estil de rètol (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
-      <td>El rètol es dibuixa a aquesta escala i sobrepassa la mesura.</td>
+      <td>Un rètol continua sent més ample que el <code>width</code> de la seva àncora fins i tot a l'escala mínima permesa per l'estil (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
+      <td>El rètol es dibuixa a l'escala mínima i sobrepassa l'amplada prevista.</td>
     </tr>
     <tr>
       <td><code>labelOverlap</code></td>
-      <td>Les línies de dos rètols d'una mateixa figura es toquen (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). L'avís el rep el rètol que va després, en l'ordre en què estan escrits.</td>
-      <td>Els dos rètols es dibuixen on són.</td>
+      <td>Les línies de dos rètols d'una mateixa figura se superposen (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). L'avís recau sobre el segon rètol en ordre d'escriptura.</td>
+      <td>Tots dos rètols es dibuixen a la seva posició.</td>
     </tr>
     <tr>
       <td><code>figureWordsShared</code></td>
-      <td>Una <code>:::figure</code> dona textos (<code>alt</code>, <code>caption</code>, <code>note</code>) a un recurs que ja ha rebut uns textos diferents d'una figura anterior del capítol (<code>resourceId</code>, <code>words</code>).</td>
-      <td>Les pàgines mostren els textos de la primera figura; els de la posterior s'ometen.</td>
+      <td>Un bloc <code>:::figure</code> assigna textos (<code>alt</code>, <code>caption</code>, <code>note</code>) a un recurs que ja n'havia rebut uns de diferents en una figura anterior del capítol (<code>resourceId</code>, <code>words</code>).</td>
+      <td>Es mantenen els textos de la primera figura i s'ometen els de la posterior.</td>
     </tr>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>La tinta d'un marc d'una pàgina composta queda sota un altre marc pintat a sobre (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> o <code>picture</code>, <code>locale</code>; <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). El genera la maquetació, amb el <code>pageIndex</code> de la pàgina. Des de postext 1.48.</td>
-      <td>Els dos marcs es pinten com indica la plantilla; la tinta tapada queda amagada.</td>
+      <td>La tinta d'un marc de pàgina composta queda tapada per un altre marc pintat a sobre (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> o <code>picture</code>, <code>locale</code>; <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). Emès durant la maquetació amb <code>pageIndex</code>. Des de postext 1.48.</td>
+      <td>Tots dos marcs es pinten segons la plantilla i la zona tapada queda oculta.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>Un marc d'una pàgina composta sobrepassa el tall (el seu text), la sang (el fons o les imatges) o el marc o el grup dins del qual està ancorat (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code>; <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). El genera la maquetació. Des de postext 1.48.</td>
-      <td>El marc es pinta on és; el que sobrepassa el tall es retalla.</td>
+      <td>Un marc de pàgina composta ultrapassa el tall (en el cas del text), la sang (fons o imatges) o el marc o grup on està ancorat (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code>; <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). Emès durant la maquetació. Des de postext 1.48.</td>
+      <td>El marc es pinta tal qual; tot el que surt del tall queda retallat.</td>
     </tr>
     <tr>
       <td><code>folioMissing</code></td>
-      <td>Una pàgina composta no dibuixa res d'un foli o un titolet (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> or <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que sí que dibuixen <code>drawnOn</code> de les <code>siblings</code> altres pàgines de la seva plantilla i del seu costat: un text de <code>header</code> o <code>footer</code>, o un text de la decoració que llegeix <code>&#123;pageNumber&#125;</code>, un nom corregut o <code>&#123;attr.x&#125;</code>. No compta una pàgina el bloc de la qual apaga l'element (<code>when</code> / <code>unless</code>) ni una el lloc de la qual no el té; calen dues pàgines que el dibuixin. El dona la maquetació, amb el <code>pageIndex</code>, i assenyala el bloc de pàgina. Des de postext 1.53.</td>
-      <td>La pàgina s'imprimeix sense ell. Posa en aquell bloc l'atribut que llegeix l'element, o apaga'l allà expressament amb <code>when</code> o <code>unless</code>.</td>
+      <td>Una pàgina composta omet un foli o titolet (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> o <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que sí que apareix en <code>drawnOn</code> de les <code>siblings</code> pàgines germanes de la mateixa plantilla i costat —un text de <code>header</code> o <code>footer</code>, o una decoració que llegeix <code>&#123;pageNumber&#125;</code>, un titolet corrent o <code>&#123;attr.x&#125;</code>. S'exclouen pàgines on el bloc apaga l'element (<code>when</code> / <code>unless</code>) o on aquella posició no el defineix; calen almenys dues pàgines que el dibuixin. Emès durant la maquetació amb <code>pageIndex</code>, assenyalant el bloc de pàgina. Des de postext 1.53.</td>
+      <td>La pàgina s'imprimeix sense l'element. Afegeix al bloc l'atribut que necessita, o desactiva'l explícitament amb <code>when</code> o <code>unless</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Una graella que es repeteix en una pàgina composta admet <code>max</code> elements i la pàgina n'hi dona més (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>). Un avís per cada element de més. Des de postext 1.48.</td>
-      <td>L'element va al marc de flux, o després de la pàgina.</td>
+      <td>Una graella repetitiva d'una pàgina composta admet com a màxim <code>max</code> elements i la pàgina n'hi envia més (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>; un avís per cada element sobrant). Des de postext 1.48.</td>
+      <td>L'element excedent passa al marc de flux o continua rere la pàgina.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module</code> que la pàgina no compon (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>; <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code>, <code>'noGroup'</code>). Des de postext 1.48.</td>
-      <td>El seu contingut va al marc de flux.</td>
+      <td>Un bloc <code>:::module</code> que la pàgina no pot compondre (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>; <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code> o <code>'noGroup'</code>). Des de postext 1.48.</td>
+      <td>El contingut passa al marc de flux.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un bloc de pàgina indica una plantilla de mòdul (<code>template</code>, <code>fenceIndex</code>). Des de postext 1.48.</td>
-      <td>El contingut del bloc es compon al flux.</td>
+      <td>Un bloc de pàgina intenta fer servir una plantilla pensada com a mòdul (<code>template</code>, <code>fenceIndex</code>). Des de postext 1.48.</td>
+      <td>El contingut es compon al flux general.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> dins d'un altre mòdul (<code>template</code>, <code>module</code>, <code>fenceIndex</code>). Des de postext 1.48.</td>
-      <td>Els seus blocs passen a ser del mòdul exterior.</td>
+      <td>Un <code>:::module</code> niat dins d'un altre mòdul (<code>template</code>, <code>module</code>, <code>fenceIndex</code>). Des de postext 1.48.</td>
+      <td>Els seus blocs s'integren dins del mòdul exterior.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>El <code>name</code> d'un mòdul ja el fa servir un altre mòdul de la pàgina o conté un espai, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code>, <code>'invalid'</code>, <code>fenceIndex</code>). Des de postext 1.48.</td>
-      <td>El mòdul rep el nom <code>used</code> i les seves ranures s'adrecen amb aquest nom.</td>
+      <td>El <code>name</code> d'un mòdul ja està ocupat a la mateixa pàgina o conté caràcters no permesos —espais, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code>— (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code> o <code>'invalid'</code>, <code>fenceIndex</code>). Des de postext 1.48.</td>
+      <td>El mòdul adopta el nom alternatiu <code>used</code>, amb el qual s'han d'adreçar les seves ranures.</td>
     </tr>
     <tr>
       <td><code>unknownChipStyle</code></td>
-      <td><code>:chip[…]{'{'}style{'}'}</code> no correspon a cap estil de xip.</td>
-      <td>El xip pren el primer estil de xip.</td>
+      <td><code>:chip[…]{'{'}style{'}'}</code> no coincideix amb cap estil de xip.</td>
+      <td>El xip pren el primer estil de xip disponible.</td>
     </tr>
     <tr>
       <td><code>unknownMarkStyle</code></td>
-      <td><code>:mark[…]{'{'}style{'}'}</code> no correspon a cap estil de ressaltat.</td>
-      <td>La marca pren el primer estil de ressaltat.</td>
+      <td><code>:mark[…]{'{'}style{'}'}</code> no coincideix amb cap estil de ressaltat.</td>
+      <td>La marca pren el primer estil de ressaltat disponible.</td>
     </tr>
     <tr>
       <td><code>undefinedFootnote</code></td>
-      <td>Una crida de nota <code>[^id]</code> que cap paràgraf <code>[^id]:</code> no defineix (<code>id</code> és el de la nota).</td>
-      <td>S'imprimeix el número; la nota queda buida.</td>
+      <td>Una crida de nota <code>[^id]</code> no té cap definició <code>[^id]:</code> corresponent (<code>id</code> identifica la nota).</td>
+      <td>S'imprimeix el número de crida i la nota queda buida.</td>
     </tr>
     <tr>
       <td><code>unusedFootnote</code></td>
-      <td>Una definició de nota <code>[^id]:</code> que cap crida no cita.</td>
-      <td>La nota no es compon.</td>
+      <td>Una definició <code>[^id]:</code> no rep cap crida al text.</td>
+      <td>La nota no s'inclou a la composició.</td>
     </tr>
     <tr>
       <td><code>indexMarkInvalid</code></td>
       <td>Una marca d'índex sense terme: <code>:index{'{}'}</code>, o atributs sense <code>term</code> en una marca sense text entre claudàtors.</td>
-      <td>La marca no indexa res.</td>
+      <td>La marca no indexa cap entrada.</td>
     </tr>
     <tr>
       <td><code>indexSeeUnknown</code></td>
-      <td>La destinació d'un <code>see</code> o un <code>seealso</code> (<code>target</code>) no és una entrada del seu índex (<code>index</code>, <code>''</code> per al principal). Assenyala la línia <code>:::index</code>.</td>
+      <td>La destinació d'un <code>see</code> o <code>seealso</code> (<code>target</code>) no existeix al seu índex (<code>index</code>, o <code>''</code> per al principal). Assenyala la línia <code>:::index</code>.</td>
       <td>La remissió s'imprimeix igualment.</td>
     </tr>
     <tr>
       <td><code>indexRangeUnclosed</code></td>
-      <td>Una marca <code>range="start"</code> sense el seu <code>range="end"</code>, o a l'inrevés (<code>missing</code> indica quin extrem falta; <code>term</code>, l'entrada). Assenyala la línia <code>:::index</code>.</td>
-      <td>L'interval imprimeix la seva única pàgina.</td>
+      <td>Una marca <code>range="start"</code> sense parella <code>range="end"</code>, o a l'inrevés (<code>missing</code> indica quin extrem falta i <code>term</code> l'entrada). Assenyala la línia <code>:::index</code>.</td>
+      <td>L'entrada imprimeix només la seva pàgina inicial.</td>
     </tr>
     <tr>
       <td><code>unknownHeadingStyle</code></td>
-      <td>El <code>{'{'}style="…"{'}'}</code> d'un encapçalament no correspon a cap estil d'encapçalament (<code>level</code> és el de l'encapçalament).</td>
-      <td>L'encapçalament i la seva secció conserven els paràmetres del nivell.</td>
+      <td>L'atribut <code>{'{'}style="…"{'}'}</code> d'un encapçalament no correspon a cap estil d'encapçalament (<code>level</code> n'indica el nivell).</td>
+      <td>L'encapçalament i la seva secció mantenen la configuració per defecte del nivell.</td>
     </tr>
     <tr>
       <td><code>unknownTableStyle</code></td>
-      <td>El <code>table.styleId</code> d'un recurs de taula no correspon a cap entrada de <code>tableStyles</code>.</td>
+      <td>El <code>table.styleId</code> d'un recurs de taula no existeix dins de <code>tableStyles</code>.</td>
       <td>La taula es compon amb <code>tableStyle</code>.</td>
     </tr>
     <tr>
       <td><code>raggedTableGrid</code></td>
-      <td>La graella d'una taula no és rectangular un cop comptades les cel·les combinades (vegeu <a href="/ca/docs/configuration-resources#construir-models-de-taula">Construir models de taula</a>).</td>
-      <td>Les cel·les es desplacen sobre una combinació o deixen un buit. <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>), <code>row</code> i <code>col</code> situen el primer problema; <code>count</code> indica quants n'hi ha.</td>
+      <td>La graella d'una taula no forma un rectangle exacte un cop comptades les cel·les combinades (consulta <a href="/ca/docs/configuration-resources#construir-models-de-taula">Construir models de taula</a>).</td>
+      <td>Les cel·les es desplacen sobre la combinació o deixen buits. <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>), <code>row</code> i <code>col</code> localitzen el primer error, i <code>count</code> n'indica el total.</td>
     </tr>
     <tr>
       <td><code>lineNumberOverlap</code></td>
-      <td>Amb <code>lineNumbers.position: 'side'</code>, un número de línia se superposa a un requadre, un peu o una figura de la columna lateral. L'avís indica la línia numerada; <code>number</code> és el número tal com s'imprimeix.</td>
-      <td>El número es pinta igualment, i cap dels dos no es mou.</td>
+      <td>Amb <code>lineNumbers.position: 'side'</code>, un número de línia xoca amb un requadre, un peu o una figura de la columna lateral. Assenyala la línia numerada; <code>number</code> és el número imprès.</td>
+      <td>El número es pinta igualment sense desplaçar cap dels dos elements.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
-      <td>Un paràgraf que comença amb una <a href="/ca/docs/configuration-text#caplletres">caplletra</a> i que no la pot portar tal com està configurada. <code>reason</code>: <code>'shortParagraph'</code> (té menys línies de les que baixa la inicial; <code>handling</code> és el que ha fet <code>shortParagraph</code>, <code>lines</code> les línies que abasta una inicial reduïda), <code>'split'</code> (es talla abans de l'última línia de la inicial, sol en una columna massa curta), <code>'joiningScript'</code> (la seva primera lletra s'enllaça amb la següent), <code>'verticalText'</code> o <code>'noLetter'</code> (comença amb una referència, una fórmula o una marca de nota). <code>text</code> és la seva primera línia. <code>'inBox'</code>: un grup <code>:::paragraphs</code> o un estil de paràgraf la demana dins d'un requadre <code>:::callout</code>, on no se'n posa cap.</td>
-      <td>Es reserva l'espai, la inicial es redueix o es deixa fora, segons digui l'avís.</td>
+      <td>Un paràgraf no pot mostrar la <a href="/ca/docs/configuration-text#caplletres">caplletra</a> tal com està configurada. <code>reason</code>: <code>'shortParagraph'</code> (menys línies que l'alçada de la inicial; <code>handling</code> indica l'acció de <code>shortParagraph</code> i <code>lines</code> les línies finals si s'ha reduït), <code>'split'</code> (el paràgraf es talla abans d'acabar la inicial, habitualment en una columna massa curta), <code>'joiningScript'</code> (la primera lletra s'enllaça amb la següent), <code>'verticalText'</code>, <code>'noLetter'</code> (comença amb una referència, fórmula o marca de nota) o <code>'inBox'</code> (un grup <code>:::paragraphs</code> o un estil de paràgraf la demana dins d'un requadre <code>:::callout</code>, on no s'aplica). <code>text</code> mostra la primera línia.</td>
+      <td>Es reserva l'espai, es redueix la inicial o s'omet, segons el que indiqui l'avís.</td>
     </tr>
     <tr>
       <td><code>codeOverflow</code></td>
-      <td>Un <a href="/ca/docs/configuration-styles#llistats-de-codi">llistat de codi</a> té línies més amples que la seva caixa. <code>mode</code> és el que ha fet <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), <code>lines</code> quantes línies de la font eren massa amples, <code>scale</code> la mida a què s'ha compost un llistat reduït (una fracció de <code>fontSize</code>), <code>lang</code> el llenguatge indicat a la línia d'obertura. L'avís indica el llistat.</td>
-      <td>Les línies es parteixen, es componen més petites o es tallen, segons diu <code>mode</code>.</td>
+      <td>Un <a href="/ca/docs/configuration-styles#llistats-de-codi">llistat de codi</a> conté línies més amples que la seva caixa. <code>mode</code> reflecteix <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code> o <code>'clip'</code>), <code>lines</code> quantes línies desbordaven, <code>scale</code> l'escala aplicada si s'ha reduït (fracció de <code>fontSize</code>) i <code>lang</code> el llenguatge declarat. Assenyala el bloc de codi.</td>
+      <td>Les línies es parteixen, s'encongeixen o es retallen segons <code>mode</code>.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>
-      <td>Una imatge flotant s'ha compost més petita que la seva mida per cabre a l'espai disponible (<code>placement.shrink</code>). <code>resourceId</code> la identifica, <code>scale</code> és la fracció de l'amplada que conserva i <code>overflowPx</code>, si hi és, quant sobresurt encara del peu de la caixa de text a l'escala mínima (<code>placement.minScale</code>), en una pàgina nova on no tenia cap altre lloc on anar. L'avís indica el paràgraf que la cita per primer cop.</td>
-      <td>La imatge s'imprimeix a aquesta escala; fora de la caixa de text només quan ho diu <code>overflowPx</code>.</td>
+      <td>Una imatge flotant s'ha reduït per encabir-se a l'espai disponible (<code>placement.shrink</code>). <code>resourceId</code> la identifica, <code>scale</code> indica la fracció d'amplada conservada i <code>overflowPx</code> (si apareix) quant desborda encara el peu de la caixa fins i tot a l'escala mínima (<code>placement.minScale</code>) en una pàgina nova. Assenyala el primer paràgraf que la cita.</td>
+      <td>La imatge s'imprimeix a l'escala indicada; només ultrapassa la caixa de text si <code>overflowPx</code> és present.</td>
     </tr>
     <tr>
       <td><code>floatCropped</code></td>
-      <td>Una imatge flotant s'ha retallat dins de la seva zona segura (<code>Resource.safeArea</code>) per quedar-se a la pàgina que la cita, per <code>layout.pullFloatsToCitation</code>. <code>resourceId</code> la identifica, <code>share</code> és la fracció de l'alçada retallada i <code>pageIndex</code>, la pàgina. L'avís indica el paràgraf que la cita per primer cop.</td>
-      <td>La imatge s'imprimeix retallada, mai més enllà de la seva zona segura. No es recomana <code>pullFloatsToCitation</code>: <code>placement.citingPage</code> i <code>placement.shrink: 'slot'</code> deixen la imatge a prop de la cita sense retallar-la.</td>
+      <td>Una imatge flotant s'ha retallat dins de la seva zona segura (<code>Resource.safeArea</code>) per romandre a la pàgina que la cita mitjançant <code>layout.pullFloatsToCitation</code>. <code>resourceId</code> la identifica, <code>share</code> indica la fracció d'alçada retallada i <code>pageIndex</code> la pàgina. Assenyala el primer paràgraf que la cita.</td>
+      <td>La imatge s'imprimeix retallada sense envair mai la zona segura. Convé evitar <code>pullFloatsToCitation</code>: <code>placement.citingPage</code> i <code>placement.shrink: 'slot'</code> mantenen la figura a prop del text sense retallar-la.</td>
     </tr>
     <tr>
       <td><code>floatPinMissed</code></td>
-      <td>Un flotant col·locat a mà (<code>placement.pin</code>) no és on demana el seu pin. <code>resourceId</code> l'identifica, <code>pageIndex</code> és la pàgina on ha anat i <code>requestedPage</code> la pàgina que anomena el pin. <code>reason</code>: <code>notTaken</code> (l'espai no el podia allotjar: massa alt per al lloc que quedava, ocupat, per sobre de la cita, o el capítol s'ha acabat abans), <code>tooFar</code> (més de <code>MAX_PIN_PAGE_OFFSET</code>, 3, pàgines després de la que el cita), <code>column</code> (aquesta pàgina no té aquesta columna) o <code>unsupported</code> (un recurs col·locat al text, un flotant de la columna lateral o girat, una làmina). Apunta al paràgraf que el cita per primer cop.</td>
-      <td>El flotant es col·loca com sense el pin, a la pàgina que anomena el pin si hi ha un espai que l'allotgi. No es recomanen els pins: <code>placement.citingPage</code>, <code>position</code> i <code>shrink</code> mantenen una figura a prop del seu text en totes les edicions.</td>
+      <td>Un flotant ancorat manualment (<code>placement.pin</code>) no s'ha pogut situar on demana el pin. <code>resourceId</code> l'identifica, <code>pageIndex</code> és la pàgina real i <code>requestedPage</code> la sol·licitada. <code>reason</code>: <code>notTaken</code> (espai massa petit, ocupat, anterior a la cita o final de capítol), <code>tooFar</code> (més enllà de <code>MAX_PIN_PAGE_OFFSET</code>, 3 pàgines rere la cita), <code>column</code> (columna inexistent a la pàgina) o <code>unsupported</code> (recurs en línia, flotant lateral o girat, o làmina). Assenyala el primer paràgraf que el cita.</td>
+      <td>El flotant es col·loca automàticament —a la pàgina sol·licitada si hi queda algun forat vàlid. En general val més evitar els pins: <code>placement.citingPage</code>, <code>position</code> i <code>shrink</code> mantenen la proximitat en qualsevol edició.</td>
     </tr>
     <tr>
       <td><code>pictureBelowPrintSize</code></td>
-      <td>Un mapa de bits amb mida d'impressió (el seu <code>bitmap.resolution</code> o un nombre a <code>layout.bitmapResolution</code>; no una resolució llegida del fitxer) compost en una columna que el deixa per sota de la meitat d'aquesta mida, en una pàgina amb la caixa de text més ampla que la columna. <code>resourceId</code> la identifica, <code>scale</code> és la fracció de l'amplada d'impressió que conserva, i <code>printWidthPx</code>, <code>widthPx</code> i <code>pageWidthPx</code> són les amplades d'impressió, de columna i de caixa. No es dona cap avís per a una imatge estrenyida amb <code>placement.width</code>, reduïda a l'espai disponible, girada o col·locada al marc d'una pàgina composta. L'avís indica el paràgraf que la cita primer. Des de postext 1.37.</td>
-      <td>La imatge s'imprimeix a l'amplada de la seva columna. Una imatge al flux mai no és més ampla que la seva columna i la pàgina per defecte en té dues (<code>layout.layoutType: 'double'</code>): compon la pàgina a una columna, fes flotar la imatge sobre tota la pàgina (<code>placement.span: 'page'</code>) o puja'n la resolució si aquesta és la mida que busques.</td>
+      <td>Un mapa de bits amb mida d'impressió declarada (<code>bitmap.resolution</code> o un valor numèric a <code>layout.bitmapResolution</code>, mai la resolució incrustada al fitxer) acaba dins d'una columna que el deixa per sota de la meitat d'aquesta mida, en una pàgina amb caixa de text més ampla que la columna. <code>resourceId</code> la identifica, <code>scale</code> és la fracció d'amplada conservada i <code>printWidthPx</code>, <code>widthPx</code> i <code>pageWidthPx</code> donen les amplades d'impressió, columna i caixa. No s'emet si la imatge s'ha estrenyit amb <code>placement.width</code>, reduït a l'espai, girat o col·locat en un marc compost. Assenyala el primer paràgraf que la cita. Des de postext 1.37.</td>
+      <td>La imatge s'imprimeix a l'amplada de la columna. Com que un element al flux no supera mai la seva columna i la pàgina per defecte en té dues (<code>layout.layoutType: 'double'</code>), canvia a una columna, fes flotar la imatge sobre tota la pàgina (<code>placement.span: 'page'</code>) o apuja'n la resolució si realment busques aquesta mida.</td>
     </tr>
     <tr>
       <td><code>emptyCaption</code></td>
-      <td>Un recurs d'un tipus amb prefix de peu no té peu propi, així que la seva línia de peu imprimeix només l'etiqueta i el número. <code>resourceId</code> l'anomena i <code>label</code> és la línia impresa. Informatiu: s'avisa un cop per recurs, al paràgraf que el cita o a la seva inserció. Des de postext 1.52.</td>
-      <td>S'imprimeix l'etiqueta. Escriu el peu, o deixa l'etiqueta sola si es vol una làmina numerada.</td>
+      <td>Un recurs d'un tipus amb prefix de peu no té text de peu propi, així que la línia només imprimeix l'etiqueta i el número (<code>resourceId</code> i <code>label</code>). Informatiu: s'emet un cop per recurs, a la primera cita o inserció. Des de postext 1.52.</td>
+      <td>S'imprimeix només l'etiqueta. Afegeix un peu o deixa-ho així si busques una làmina numerada.</td>
     </tr>
     <tr>
       <td><code>resourceMoved</code></td>
-      <td>Un recurs col·locat en el text (<code>position: 'here'</code>) era més alt que l'espai que quedava a la seva columna i va passar sencer a la següent. <code>resourceId</code> l'anomena, <code>emptyPx</code> i <code>emptyMm</code> donen l'espai que va deixar buit i <code>pageIndex</code> la pàgina. S'avisa quan aquest espai és de dues línies de la retícula del text o més; una imatge amb ajust de text ho diu amb <code>textWrap</code> <code>'moved'</code>. Assenyala la inserció. Des de postext 1.52.</td>
-      <td>El recurs queda al començament de la columna següent. Fes-lo més petit, mou la seva línia <code>::resource</code> o fes-lo flotar (<code>placement.position: 'auto'</code>).</td>
+      <td>Un recurs col·locat al punt del text (<code>position: 'here'</code>) no cabia a l'espai restant de la columna i ha saltat sencer a la següent. <code>resourceId</code> l'identifica, <code>emptyPx</code> i <code>emptyMm</code> mesuren el buit deixat i <code>pageIndex</code> indica la pàgina. S'emet quan el buit arriba com a mínim a dues línies de retícula (les imatges amb ajust de text ho notifiquen amb <code>textWrap</code> <code>'moved'</code>). Assenyala la inserció. Des de postext 1.52.</td>
+      <td>El recurs comença a dalt de la columna següent. Redueix-ne la mida, reubica la línia <code>::resource</code> o deixa'l flotar amb <code>placement.position: 'auto'</code>.</td>
     </tr>
     <tr>
       <td><code>textWrap</code></td>
-      <td>Un recurs o una caixa envoltats de text (<code>placement.wrap</code>, el <code>wrap</code> d'una caixa) que no es componen com s'ha demanat. <code>reason</code>: <code>'tooNarrow'</code> (el text del costat quedaria més estret que <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (és més baix que <code>layout.wrap.minLinesBeside</code> línies), <code>'moved'</code> (un en línia massa alt per a l'espai que queda a la columna ha passat a la següent, amb la seva àncora), <code>'verticalText'</code> o <code>'noContour'</code> (un text que ha de resseguir el contorn d'una imatge de forma desconeguda: un SVG sense <code>contour.points</code>, un mapa de bits sense transparència o un canal alfa que l'amfitrió no ha traçat). <code>resourceId</code> indica un recurs, i <code>box</code>, l'estil d'una caixa. L'avís indica la inserció o la caixa.</td>
-      <td>L'element ocupa la banda sencera, o es col·loca a la columna següent, segons la raó; amb <code>'noContour'</code> el text envolta la caixa de la imatge. Dona a la imatge un polígon, fes servir un PNG amb transparència o llegeix-la amb <code>readBundle</code> o amb el Sandbox, que la tracen.</td>
+      <td>Un recurs o requadre amb text al voltant (<code>placement.wrap</code> o el <code>wrap</code> d'una caixa) no s'ha pogut compondre com s'havia demanat. <code>reason</code>: <code>'tooNarrow'</code> (el text lateral quedaria per sota de <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (menys alçada que <code>layout.wrap.minLinesBeside</code> línies), <code>'moved'</code> (un bloc en línia massa alt ha saltat amb la seva àncora a la columna següent), <code>'verticalText'</code> o <code>'noContour'</code> (calia resseguir el contorn d'una forma desconeguda: SVG sense <code>contour.points</code>, mapa de bits opac o canal alfa no traçat per l'amfitrió). <code>resourceId</code> identifica un recurs i <code>box</code> l'estil d'un requadre. Assenyala la inserció o la caixa.</td>
+      <td>L'element ocupa tota la banda o passa a la columna següent segons el motiu; amb <code>'noContour'</code> el text envolta el rectangle de la imatge. Defineix un polígon, usa un PNG transparent o llegeix la imatge amb <code>readBundle</code> o el Sandbox, que tracen el contorn automàticament.</td>
     </tr>
     <tr>
       <td><code>columnsTooNarrow</code></td>
-      <td>Les subcolumnes d'un grup <code>:::columns</code> són més estretes que sis quadratins del seu text: <code>columns</code> subcolumnes de <code>widthPx</code> cadascuna. L'avís indica la línia d'obertura del grup.</td>
-      <td>El grup es compon com s'ha demanat, amb poques paraules per línia.</td>
+      <td>Les subcolumnes d'un bloc <code>:::columns</code> queden més estretes que sis quadratins del seu text (<code>columns</code> subcolumnes de <code>widthPx</code> cadascuna). Assenyala la línia d'obertura.</td>
+      <td>El bloc es compon igualment, amb poques paraules per línia.</td>
     </tr>
     <tr>
       <td><code>afterText</code></td>
-      <td>Una caixa amb <code>span: 'side'</code>, o una figura o taula de la columna lateral (<code>resourceId</code>), composta en una pàgina sense text: el text del seu capítol, o del document, es va acabar mentre esperava lloc a la columna lateral. Un per caixa o flotant; l'avís indica la caixa (o el bloc que cita el flotant), amb la pàgina. Des de postext 1.25.</td>
-      <td>Queda a la columna lateral d'una pàgina oberta després del text, amb les caixes en l'ordre en què estan escrites.</td>
+      <td>Una caixa amb <code>span: 'side'</code>, o una figura o taula de columna lateral (<code>resourceId</code>), ha acabat en una pàgina sense text perquè el capítol o el document han finalitzat mentre esperava espai lateral (un avís per element, assenyalant la caixa o el bloc citant amb <code>pageIndex</code>). Des de postext 1.25.</td>
+      <td>Es col·loca a la columna lateral d'una pàgina afegida al final del text, respectant l'ordre d'escriptura.</td>
     </tr>
     <tr>
       <td><code>unplaced</code></td>
-      <td>Una caixa o un recurs flotant (<code>resourceId</code>) que encara esperava un espai lliure quan ha acabat la composició: les pàgines obertes per a ell no el van poder acollir (una caixa lateral on aquestes pàgines no tenen columna lateral, per exemple). L'avís indica la caixa o el bloc que cita el recurs; no té pàgina. Des de postext 1.25.</td>
-      <td>No és a cap pàgina. Fins a postext 1.24 desapareixia sense avís.</td>
+      <td>Una caixa o flotant (<code>resourceId</code>) ha quedat pendent d'espai en acabar la composició perquè cap de les pàgines obertes no el podia acollir (per exemple, una caixa lateral en pàgines sense columna lateral). Assenyala la caixa o el bloc citant, sense <code>pageIndex</code>. Des de postext 1.25.</td>
+      <td>No apareix a cap pàgina. Fins a postext 1.24 desapareixia silenciosament.</td>
     </tr>
     <tr>
       <td><code>paragraphCitedInNote</code></td>
-      <td>Un recurs col·locat després del paràgraf que el cita (<code>position: 'paragraph'</code>) que només citen notes al peu, també les de final de capítol: no hi ha cap <code>:ref</code> al text corrent ni cap línia <code>::resource</code>, i cap capítol anterior no l'ha col·locat. La nota es compon a part del flux, de manera que no hi ha cap paràgraf darrere del qual posar-lo. <code>resourceId</code> l'identifica. L'avís indica el seu primer <code>:ref</code> dins d'una nota; no té pàgina.</td>
-      <td>No és a cap pàgina. Cita'l també al text corrent, insereix-lo amb <code>::resource</code> o dona-li una posició flotant.</td>
+      <td>Un recurs amb <code>position: 'paragraph'</code> només rep cites dins de notes (a peu de pàgina o de final de capítol), sense cap <code>:ref</code> al text principal ni <code>::resource</code>, i cap capítol anterior no l'ha col·locat. Com que les notes van fora del flux principal, no hi ha paràgraf rere el qual situar-lo. <code>resourceId</code> l'identifica; assenyala el primer <code>:ref</code> dins d'una nota, sense pàgina.</td>
+      <td>No apareix a cap pàgina. Cita'l al text principal, insereix-lo amb <code>::resource</code> o fes-lo flotant.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
-      <td>Una llista de <code>items</code> elements, curta segons <code>bodyText.shortListMaxItems</code>, partida entre dues columnes o pàgines. Amb <code>bodyText.shortListSplit: 'warn'</code> es dona un avís per a totes; amb <code>'avoid'</code>, només per a les que no cabien senceres en cap columna. Un per llista; l'avís indica la llista, amb la pàgina del primer element. Des de postext 1.28.</td>
-      <td>La llista es parteix on s'acaba la columna.</td>
+      <td>Una llista de <code>items</code> elements considerada curta segons <code>bodyText.shortListMaxItems</code> s'ha partit entre dues columnes o pàgines. Amb <code>bodyText.shortListSplit: 'warn'</code> avisa de totes; amb <code>'avoid'</code>, només quan no cabia sencera en cap columna (un avís per llista, amb la pàgina del primer element). Des de postext 1.28.</td>
+      <td>La llista es parteix allà on acaba la columna.</td>
     </tr>
     <tr>
       <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
-      <td>Dues línies seguides d'un paràgraf, en una mateixa columna, que acaben (<code>edge: 'end'</code>) o comencen (<code>'start'</code>) amb la mateixa paraula o els mateixos <code>bodyText.stackMinCharacters</code> caràcters (<code>stack</code>, des de postext 1.73); una línia que comença amb una cita numerada després d'una paraula, o amb un tros d'una (<code>citationBreak</code>, 1.79); una línia que acaba o comença amb un signe solt entre espais, <code>=</code> o <code>±</code> (<code>operatorBreak</code>, 1.79); dues paraules que una llengua escrita en ciríl·lic manté juntes, compostes en dues línies (<code>wordTie</code>, 1.100). <code>text</code> és el que es repeteix, la cita o el signe, i <code>lines</code> les dues línies. Amb <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) s'informa de tots; amb <code>'avoid'</code>, dels que va mantenir l'algorisme. Un per tall; apunta a les dues línies, amb la seva pàgina.</td>
-      <td>Les línies es componen tal com són.</td>
+      <td>Dues línies consecutives a la mateixa columna que acaben (<code>edge: 'end'</code>) o comencen (<code>'start'</code>) amb la mateixa paraula o els mateixos <code>bodyText.stackMinCharacters</code> caràcters (<code>stack</code>, des de postext 1.73); una línia oberta per una cita numerada o tros de cita rere una paraula (<code>citationBreak</code>, 1.79); una línia acabada o oberta per un signe solt entre espais com <code>=</code> o <code>±</code> (<code>operatorBreak</code>, 1.79); o dues paraules en ciríl·lic que haurien d'anar juntes separades en dues línies (<code>wordTie</code>, 1.100). <code>text</code> mostra la repetició, cita o signe, i <code>lines</code> les dues línies. Amb <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) s'informa de tots; amb <code>'avoid'</code>, només dels que l'algorisme no ha pogut esquivar (un avís per tall, amb la seva pàgina).</td>
+      <td>Les línies es mantenen tal com s'han compost.</td>
     </tr>
     <tr>
       <td><code>hyphenLadder</code></td>
-      <td>Més de <code>max</code> línies seguides d'un paràgraf que acaben en guionet (<code>bodyText.hyphenation.maxConsecutive</code>): <code>lines</code> és quantes i <code>text</code>, les línies. Amb <code>bodyText.hyphenation.ladders: 'warn'</code> s'informa de totes les escales; amb <code>'avoid'</code>, de les que va mantenir el tall de línies. Un per escala; apunta a les seves línies, amb la pàgina de la primera. Des de postext 1.74.</td>
-      <td>Les línies es componen tal com són.</td>
+      <td>Més de <code>max</code> línies consecutives acabades en guionet (<code>bodyText.hyphenation.maxConsecutive</code>): <code>lines</code> n'indica el recompte i <code>text</code> les línies afectades. Amb <code>bodyText.hyphenation.ladders: 'warn'</code> notifica totes les escales; amb <code>'avoid'</code>, només les que el tall de línies ha hagut de conservar (un avís per escala, amb la pàgina inicial). Des de postext 1.74.</td>
+      <td>Les línies es mantenen tal com s'han compost.</td>
     </tr>
     <tr>
       <td><code>lastWordDivided</code></td>
-      <td>L'última línia d'un paràgraf només porta la resta d'una paraula partida a la línia anterior: <code>word</code> és la paraula tal com la imprimeixen les dues línies, amb el guionet. Amb <code>bodyText.hyphenation.lastWord: 'warn'</code> s'informa de totes; amb <code>'avoid'</code>, de les que va mantenir el tall de línies. Apunta a les dues últimes línies, amb la seva pàgina. Des de postext 1.74.</td>
-      <td>Les línies es componen tal com són.</td>
+      <td>L'última línia d'un paràgraf només conté el fragment final d'una paraula partida a la línia anterior (<code>word</code> mostra la paraula amb guionet). Amb <code>bodyText.hyphenation.lastWord: 'warn'</code> avisa de tots els casos; amb <code>'avoid'</code>, dels que el tall ha conservat. Assenyala les dues últimes línies amb la seva pàgina. Des de postext 1.74.</td>
+      <td>Les línies es mantenen tal com s'han compost.</td>
     </tr>
     <tr>
       <td><code>tocGroupSplit</code></td>
-      <td>Un bloc de l'índex que ha d'anar junt (<code>toc.groups.keepTogether</code>, <code>:::toc{'{keep="…"}'}</code>), encapçalat per <code>title</code> i compost en <code>columns</code> columnes: és més alt que una columna sencera, o la columna on comença és curta (sota un bloc d'amplada de pàgina, al costat d'un flotant). Un per bloc; l'avís indica la directiva <code>:::toc</code>, amb la pàgina on comença el bloc. Des de postext 1.34.</td>
-      <td>El bloc es parteix; amb <code>toc.groups.continuation</code>, cada columna on continua s'obre amb la seva fila de capçalera i la marca de continuació.</td>
+      <td>Un grup de l'índex configurat per mantenir-se unit (<code>toc.groups.keepTogether</code>, <code>:::toc{'{keep="…"}'}</code>), encapçalat per <code>title</code> en <code>columns</code> columnes, supera l'alçada d'una columna o arrenca en una columna escurçada (sota un bloc d'amplada de pàgina o al costat d'un flotant). Un avís per grup, assenyalant <code>:::toc</code> amb la pàgina inicial. Des de postext 1.34.</td>
+      <td>El bloc es parteix; si <code>toc.groups.continuation</code> és actiu, cada columna on continua repeteix la capçalera amb la marca de continuació.</td>
     </tr>
     <tr>
       <td><code>openerFloat</code></td>
-      <td>Un flotant compost en una pàgina d'obertura amb <code>layout.openerFloats: 'warn'</code>: una figura, una taula o una tira (<code>resourceId</code>), o una caixa flotant. Un per flotant; l'avís indica el bloc que el cita (o la caixa), amb la pàgina. Des de postext 1.28.</td>
-      <td>El flotant queda a la pàgina d'obertura; <code>'avoid'</code> el passa al primer espai lliure posterior.</td>
+      <td>Un flotant (figura, taula o tira identificada per <code>resourceId</code>, o bé una caixa flotant) ha anat a parar a una pàgina d'obertura amb <code>layout.openerFloats: 'warn'</code>. Un avís per flotant, assenyalant el bloc citant o la caixa, amb pàgina. Des de postext 1.28.</td>
+      <td>El flotant roman a la pàgina d'obertura; amb <code>'avoid'</code> passa al primer espai lliure posterior.</td>
     </tr>
     <tr>
       <td><code>headingClaimsColumn</code></td>
-      <td>Un encapçalament de columna (<code>span: 'column'</code>) amb un disseny que reserva tota la columna, de manera que el text que segueix comença a la columna o la pàgina següent (<code>level</code>, <code>element</code>: l'element del disseny que arriba més avall, absent quan <code>minHeight</code> fixa l'alçada). Un per encapçalament; l'avís indica l'encapçalament, amb la pàgina. Una obertura a tota la pàgina, un encapçalament en una pàgina d'una sola columna i un encapçalament seguit d'un salt explícit no generen cap avís. Des de postext 1.43.</td>
-      <td>El text que segueix l'encapçalament comença a la columna o la pàgina següent. Ho resolen <code>reserve: false</code> a l'element, un <code>minHeight</code> menor o <code>span: 'page'</code>.</td>
+      <td>Un encapçalament de columna (<code>span: 'column'</code>) té un disseny que ocupa tota l'alçada de la columna i empeny el text següent a la columna o pàgina següent (<code>level</code>; <code>element</code> és la peça del disseny que arriba més avall, absent si l'alçada la fixa <code>minHeight</code>). No s'emet en obertures de pàgina sencera, pàgines d'una columna ni encapçalaments seguits d'un salt explícit. Des de postext 1.43.</td>
+      <td>El text continua a la columna o pàgina següent. Pots evitar-ho amb <code>reserve: false</code> a l'element, un <code>minHeight</code> més baix o <code>span: 'page'</code>.</td>
     </tr>
     <tr>
       <td><code>fontFallback</code></td>
-      <td>Una variant amb què s'ha compost el text (<code>family</code>, <code>weight</code>, <code>style</code>) que el conjunt de fonts no podia proporcionar quan s'ha executat la construcció: <code>reason: 'missing'</code>, no hi havia carregada ni instal·lada cap cara de la família, o la que respon a aquest pes i aquesta inclinació encara no s'havia carregat; <code>'synthesized'</code>, la família no té cara d'aquest pes o d'aquesta inclinació i el navegador la treu d'una altra, tal com és o feta més gruixuda o inclinada (una 600 composta amb la 700, una cursiva 700 demanada a una família que només té una rodona 400). Es comprova on hi ha un conjunt de fonts (<code>document.fonts</code>, el <code>self.fonts</code> d'un worker o <code>BuildDocumentOptions.fontSet</code>), sota <code>debug.warnings.missingFont</code>. No porta pàgina ni interval d'origen.</td>
-      <td>El text es mesura i es dibuixa amb la font de reserva, o amb una altra cara de la família, tal com és o feta més gruixuda o inclinada; els seus talls de línia canvien quan arriba la cara. Vegeu <a href="#carregar-les-fonts-abans-de-compondre">Carregar les fonts abans de compondre</a>.</td>
+      <td>Una variant usada durant la composició (<code>family</code>, <code>weight</code>, <code>style</code>) no estava disponible al conjunt de fonts: <code>reason: 'missing'</code> si no hi havia cap variant de la família carregada o instal·lada (o aquella combinació encara no havia acabat de carregar), o <code>'synthesized'</code> si el navegador l'ha substituïda o simulada a partir d'una altra variant (per exemple, un pes 600 resolt amb el 700, o una cursiva 700 sintetitzada des d'una rodona 400). Es comprova sempre que existeixi un conjunt de fonts (<code>document.fonts</code>, <code>self.fonts</code> d'un worker o <code>BuildDocumentOptions.fontSet</code>), sota <code>debug.warnings.missingFont</code>. Sense pàgina ni rang d'origen.</td>
+      <td>El text es mesura i es dibuixa amb la font de reserva o una variant sintetitzada; els talls de línia canviaran quan arribi la variant real. Consulta <a href="#carregar-les-fonts-abans-de-compondre">Carregar les fonts abans de compondre</a>.</td>
     </tr>
     <tr>
       <td><code>glyphFallback</code></td>
-      <td>Caràcters que el text posa en una font (<code>family</code>, <code>weight</code>, <code>style</code>) que no té glif per a ells: <code>characters</code> en dona els 24 primers, un cop cadascun, <code>count</code> quants n'hi ha en total i <code>supplier</code> la família que els ha dibuixat (una família genèrica com <code>serif</code>), absent quan els ha dibuixat una font que ha triat el sistema. Un per font. En un navegador o en un worker el motor pregunta a una font sonda que declara al conjunt de fonts (<code>installGlyphProbe</code>, que criden <code>prepareFonts</code> i el worker de compaginació); fora d'aquests llegeix la taula <code>cmap</code> dels fitxers registrats amb <code>registerFontCoverage</code>, com fa la línia d'ordres. Subjecte a <code>debug.warnings.missingFont</code>. Sense pàgina ni rang d'origen. Des de postext 1.52.</td>
-      <td>Els caràcters es dibuixen amb una altra font, que pot no casar en disseny i amplades amb la del text. Tria una família que els inclogui.</td>
+      <td>El text inclou caràcters per als quals la font assignada (<code>family</code>, <code>weight</code>, <code>style</code>) no té glif: <code>characters</code> recull els 24 primers sense repetir, <code>count</code> el total i <code>supplier</code> la família que els ha dibuixat (una genèrica com <code>serif</code>, absent si els ha servit una font del sistema). Un avís per font. Al navegador o en un worker es detecta mitjançant una font sonda (<code>installGlyphProbe</code>, activada per <code>prepareFonts</code> i el worker); fora d'aquests entorns es llegeix la taula <code>cmap</code> dels fitxers registrats amb <code>registerFontCoverage</code>, com fa la línia d'ordres. Controlat per <code>debug.warnings.missingFont</code>; sense pàgina ni rang d'origen. Des de postext 1.52.</td>
+      <td>Els caràcters es renderitzen amb una font de substitució que pot desentonar en disseny i amplades. Tria una família que cobreixi aquests caràcters.</td>
     </tr>
     <tr>
       <td><code>glyphFallbackAt</code></td>
-      <td>Un bloc que porta caràcters que la seva font no té: el lloc que no dona <code>glyphFallback</code>. Un per bloc, font, pàgina i família que els dibuixa (200 com a màxim per document): <code>characters</code> els enumera i <code>supplier</code> és la família de la llista que els dibuixa (la <code>symbolFont</code>), absent per als que no té cap. Assenyala el bloc, que anomena <code>blockId</code>. Els caràcters que dibuixa la <code>symbolFont</code> no s'avisen com a <code>glyphFallback</code>.</td>
-      <td>Es dibuixen amb <code>supplier</code>; sense, el PDF els imprimeix com a caixes buides. Indica una <code>symbolFont</code> que els tingui.</td>
+      <td>Localitza exactament cada bloc que conté caràcters absents de la seva font —el detall puntual que <code>glyphFallback</code> resumeix—. S'emet un avís per bloc, font, pàgina i família substituta (màxim 200 per document): <code>characters</code> els llista, <code>supplier</code> indica quina família els dibuixa (la <code>symbolFont</code>, o absent si no els té cap) i <code>blockId</code> identifica el bloc. Els caràcters coberts per <code>symbolFont</code> no disparen <code>glyphFallback</code>.</td>
+      <td>Es dibuixen amb <code>supplier</code>; sense font de cobertura, el PDF hi imprimirà caixes buides. Configura una <code>symbolFont</code> que els inclogui.</td>
     </tr>
   </tbody>
 </table>
 
-La taula enumera els tipus que pot generar qualsevol document. Els tipus d'una funció concreta es descriuen amb ella: els dels còmics (`comicPanelCount`, `comicBalloonOverflow`…) a la pàgina [Còmics](/ca/docs/comics), els dels vídeos (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) a [Recursos](/ca/docs/document-format-resources), els de les citacions i l'índex (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…) a [Notes i referències](/ca/docs/document-format-notes-references), els del text xinès, japonès i àrab (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…) a les pàgines d'aquestes escriptures, i els del separador de línies (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) a [Justificació](/ca/docs/justification).
+Aquesta taula recull els avisos generals que pot generar qualsevol document. Els avisos específics d'una funcionalitat es documenten a la seva guia pròpia: còmics (`comicPanelCount`, `comicBalloonOverflow`…) a [Còmics](/ca/docs/comics), vídeos (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) a [Recursos](/ca/docs/document-format-resources), citacions i índexs (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…) a [Notes i referències](/ca/docs/document-format-notes-references), escriptures xinesa, japonesa i àrab (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…) a les seves guies dedicades, i el separador de línies (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) a [Justificació](/ca/docs/justification).
 
-Els avisos sobre un recurs (l'estil de taula, la graella, una referència dins del peu, de la nota o de les cel·les) apunten a la primera inserció o referència del recurs al text, i cadascun es registra una sola vegada per recurs. Només es comproven els recursos que fa servir el document: un capítol d'un llibre notifica les taules que cita, no totes les taules del llibre.
+Els avisos lligats a un recurs (estil de taula, graella irregular o referències dins d'un peu, nota o cel·la) assenyalen la primera inserció o cita del recurs al text i s'emeten una sola vegada per recurs. A més, només s'avaluen els recursos que el document fa servir realment: un capítol d'un llibre només revisa les taules que cita, no tot el catàleg del llibre.
 
 ```ts
 import { buildDocument, formatWarning } from 'postext';
@@ -453,13 +455,20 @@ for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(do
 // Unknown resource id "fig-map" in :ref — it prints "?" (or its text= label), with no number or link (page 1, offset 6)
 // Unknown directive ":::sidebar" — the line is set as text (page 1, offset 27)
 
-// Estreny per `kind` per llegir els camps d'un tipus.
+// Filtra per `kind` per llegir amb seguretat els camps propis de cada tipus.
 const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
 ```
 
-`formatWarning(w)` retorna una descripció en anglès d'una línia. Un amfitrió que tradueix els missatges els distingeix per `kind`, i ha de conservar una branca per defecte, perquè les versions menors poden afegir tipus nous. `collectContentWarnings(markdown, config, resources)` retorna els avisos de contingut sense maquetar res (la mateixa llista que afegeix la composició, sense `pageIndex`), per a un editor que revisa el text mentre s'escriu. `collectHeadingDesignCuts(doc)` revisa una maquetació acabada a la recerca de dissenys d'encapçalament amb un text que passa del peu de la seva pàgina o de la seva columna (`kind: 'headingDesignCut'`; vegeu [Alçada reservada](/ca/docs/configuration-headings#alçada-reservada)), que la maquetació mateixa no avisa, i `formatWarning` també en descriu els resultats. El tauler **Revisió** del Sandbox els mostra tots.
+Per aprofitar els avisos en editors, scripts de revisió o interfícies pròpies, disposes de tres utilitats addicionals:
 
-Els renderitzadors comuniquen el que no poden pintar com s'ha demanat amb una opció `onWarning`: `renderPageToCanvas`, `renderPage` i `renderToCanvas` (`RenderPageOptions`), `renderToHtml` i `renderToHtmlIndexed` (`RenderHtmlOptions`), i `renderToPdf` (`RenderToPdfOptions`, també a través del worker de PDF). El principal tipus d'avís de renderitzat és `missingImage`: una imatge (una figura, la imatge d'una cel·la de taula, la icona d'un requadre, una imatge de disseny) sense res a dibuixar es pinta com un requadre buit neutre i es notifica, una vegada per `fileId` i crida de renderitzat, amb el seu `pageIndex`, el `resourceId` quan el renderitzador el coneix (figures i imatges de cel·la) i, al PDF, el `documentIndex` d'un renderitzat de diversos documents. Res a dibuixar vol dir: cap `registerResourceImage` per al `fileId` al canvas, cap URL de `resourceImageUrl` en HTML, i cap byte de `resourceBytes` (o bytes que no es poden descodificar) al PDF. Un recurs de mapa de bits o SVG que no indica cap `fileId` no té res a demanar: es dibuixa com a requadre buit sense cap avís. Dos tipus més vénen dels amfitrions que incrusten fonts a les imatges SVG (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` amb `inlineSvgFonts`, postext-epub; consulta [Fonts al text dels SVG](/ca/docs/configuration-resources#fonts-al-text-dels-svg)), amb el `fileId` i el `resourceId` de la imatge: `svgFontUnavailable` (`family`, `weight`, `style`), una família que fa servir el text però que no té cap variant per incrustar, de manera que la imatge compon aquest text amb una font de reserva; i `svgFontsTooLarge` (`bytes`, `maxBytes`), variants per sobre del límit de mida, de les quals no se n'incrusta cap. Els avisos de renderitzat no es desen al VDT: el que un amfitrió pot aportar pot canviar després de la maquetació.
+- **`formatWarning(w)`**: retorna una descripció d'una sola línia en anglès. Si la teva aplicació tradueix els missatges, discrimina per `kind` i mantén sempre una branca per defecte, perquè les versions menors poden incorporar tipus nous.
+- **`collectContentWarnings(markdown, config, resources)`**: comprova els avisos de contingut sense executar la maquetació (retorna la mateixa llista sense `pageIndex`), ideal per validar en temps real mentre l'autor escriu.
+- **`collectHeadingDesignCuts(doc)`**: inspecciona una maquetació acabada per detectar dissenys d'encapçalament el text dels quals sobrepassa el peu de la pàgina o de la columna (`kind: 'headingDesignCut'`; consulta [Alçada reservada](/ca/docs/configuration-headings#alçada-reservada)), un avís que la maquetació no emet sola i que `formatWarning` també sap formatar. El tauler **Revisió** del Sandbox agrupa totes aquestes comprovacions.
+
+Els renderitzadors també informen de les incidències de pintat a través de l'opció `onWarning`, present a `renderPageToCanvas`, `renderPage` i `renderToCanvas` (`RenderPageOptions`), `renderToHtml` i `renderToHtmlIndexed` (`RenderHtmlOptions`) i `renderToPdf` (`RenderToPdfOptions`, inclòs el worker de PDF). Aquests avisos no es desen dins del VDT perquè depenen del que aporti l'amfitrió en el moment de pintar:
+
+- **`missingImage`**: s'emet quan una imatge (figura, cel·la de taula, icona de requadre o element de disseny) no té dades disponibles per pintar —sense `registerResourceImage` al canvas, sense URL a `resourceImageUrl` en HTML o sense bytes vàlids a `resourceBytes` al PDF—. Es dibuixa un requadre gris neutre i s'avisa un cop per `fileId` i crida de renderitzat, amb `pageIndex`, `resourceId` (quan el renderitzador el coneix, en figures i cel·les) i `documentIndex` en PDFs multidocument. Un mapa de bits o SVG sense `fileId` no té res a demanar i es pinta buit sense avís.
+- **`svgFontUnavailable`** (`family`, `weight`, `style`) i **`svgFontsTooLarge`** (`bytes`, `maxBytes`): els emeten els amfitrions que incrusten fonts dins els SVG (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` amb `inlineSvgFonts` i `postext-epub`; consulta [Fonts al text dels SVG](/ca/docs/configuration-resources#fonts-al-text-dels-svg)), juntament amb `fileId` i `resourceId`. El primer indica que manca una variant i l'SVG caurà en una font de reserva; el segon, que les variants superen el límit de pes i no se n'ha incrustat cap.
 
 ```ts
 import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';

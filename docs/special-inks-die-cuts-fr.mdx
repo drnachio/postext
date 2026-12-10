@@ -3,27 +3,31 @@
 export const metadata = {
   title: 'Encres spéciales et découpes',
   sidebarTitle: 'Encres spéciales et découpes',
-  description: 'Cinquièmes couleurs, encres métallisées et fluorescentes, dorure à chaud, blanc opaque et vernis comme tons directs dotés d’une finition, et découpes : trous à travers un ou plusieurs feuillets, coins arrondis et livres découpés en forme, le tracé de découpe dans le PDF, le contrôle en amont et la façon dont chaque visionneuse les montre',
+  description: 'Configurer les cinquièmes couleurs, encres métallisées et fluorescentes, dorures à chaud, blancs opaques et vernis sélectifs, ainsi que les découpes avec habillage automatique, tracé de coupe PDF, contrôle en amont et aperçus',
   lang: 'fr',
   lastUpdated: '2026-11-14',
   readingTime: '14 min',
   order: 41,
-  plainSummary: "Cette page traite de ce qu’un imprimeur ajoute à un livre en plus des quatre encres habituelles. Une cinquième encre peut être la couleur exacte d’une marque, un or ou un argent, une dorure brillante, une encre fluo très vive, un blanc pour un papier kraft ou de couleur, ou un vernis transparent. Chacune est une couleur du livre qui dit ce qu’elle est, et le PDF lui donne sa propre plaque pour l’imprimeur. Une découpe est un trou percé à travers les pages, des coins arrondis ou un livre taillé selon une forme. Les trous se définissent dans les réglages, le texte les contourne, et le PDF dessine la ligne que suit l’outil de découpe.",
+  plainSummary: "Certains ouvrages demandent des finitions d’impression qui dépassent la quadrichromie classique : un or métallisé, une dorure à chaud, un rose fluo éclatant, un blanc couvrant sur papier foncé ou un vernis sélectif. Dans Postext, chaque encre spéciale se déclare comme un ton direct doté d’une finition afin que le PDF l’isole sur sa propre plaque d’impression. Les découpes permettent quant à elles d’évider une fenêtre à travers un ou plusieurs feuillets, d’arrondir les coins ou de façonner tout le livre selon une silhouette sur mesure. Vous définissez ces formes dans la configuration, le texte les contourne automatiquement sur les pages courantes et le PDF exporte un tracé vectoriel prêt pour le formiste.",
 };
 
 # Encres spéciales et découpes
 
-**Une encre spéciale est un ton direct doté d’une finition. Une découpe est un contour défini dans la configuration, que la forme de découpe tranche à travers les feuillets.**
+**Une encre spéciale est un ton direct doté d’une finition de surface. Une découpe est un contour défini dans la configuration, que la forme de découpe vient trancher dans les feuillets après l’impression.**
 
-Toutes deux relèvent de la mise en forme du livre : elles se règlent donc dans la configuration. Une finition ne déplace jamais une ligne : la mise en page voit une couleur, le PDF une encre sur sa propre plaque, et les visionneuses décident comment la montrer. Une découpe change bien la page, puisque le texte s’écarte d’un trou, mais le Markdown ne nomme la forme qu’à l’endroit où le contenu en a besoin.
+Toutes deux relèvent de la fabrication matérielle de l’ouvrage : elles se règlent donc dans la configuration plutôt que d’encombrer votre manuscrit. Une finition ne déplace jamais une seule ligne de composition : le moteur de mise en page voit une couleur, le PDF isole l’encre sur sa propre plaque de séparation et chaque visionneuse l’interprète à sa manière. Une découpe modifie en revanche l’empagement, puisque le texte courant contourne chaque évidement ; le Markdown n’intervient que lorsque le contenu lui-même détermine les pages à découper.
+
+<Illustration name="SpecialInksDieCuts" data='{"title":"Plaques d’encres spéciales et habillage du texte autour des découpes","desc":"Le PDF sépare CMJN, tons directs, vernis ou dorures et tracé de découpe ; le moteur fait automatiquement contourner tout trou découpé par le texte.","caption":"Séparez vos encres spéciales pour l’imprimeur et laissez le texte contourner les découpes sans jamais mordre le tracé.","platesTitle":"Séparation des plaques et finitions","cmykPlate":"Quadrichromie de base du livre","spotPlate":"Ton direct Pantone / couleur de marque","varnishPlate":"Vernis sélectif ou dorure métallique","dieLinePlate":"Tracé vectoriel de coupe et rainage","cutoutTitle":"Découpe à habillage intelligent","cutoutSub":"dieCuts + zone de réserve","dieHole":"Trou","textWrap":"Le texte contourne la découpe automatiquement"}' />
 
 <YouTubeVideo film="specialInks" />
 
 ## Cinquièmes couleurs
 
-Une cinquième couleur est toute encre que le travail imprime en plus du cyan, du magenta, du jaune et du noir : un Pantone qui doit être respecté exactement, une couleur d’entreprise préparée par le fabricant d’encres, ou l’une des encres spéciales ci-dessous. Dans Postext, c’est un ton direct, une couleur avec `model: 'spot'` dont le `spot` nomme l’encre, donne son aspect à 100 % en CMJN (la substitution que montre une épreuve) et sa teinte. Un fichier CMJN ou PDF/X l’imprime sur une plaque `Separation` qui porte le nom de l’encre ; l’écran et un fichier RVB peignent son `hex`. [Tons directs](/fr/docs/configuration-pdf-output#tons-directs) décrit le modèle en entier.
+Une cinquième couleur désigne toute encre imprimée en plus des quatre encres de quadrichromie (cyan, magenta, jaune et noir) : un Pantone à respecter à la nuance près, une teinte maison préparée par le fabricant d’encres ou l’une des finitions spéciales détaillées plus bas.
 
-La [table des encres](/fr/docs/configuration-pdf-output#la-table-des-encres) (`print.inks`) décrit une encre telle que l’imprimeur la recevra, quel que soit le nom que lui donnent les couleurs, les images SVG et les fichiers importés : son nom de plaque, ses alias, si elle s’imprime en quadrichromie, sa substitution, sa surimpression et, pour une encre spéciale, sa finition.
+Dans Postext, vous la déclarez comme un ton direct (`model: 'spot'`). Son objet `spot` nomme l’encre, fournit une équivalence CMJN à 100 % pour les épreuves et fixe une éventuelle trame (`tint`). À l’export CMJN ou PDF/X, Postext sort cette couleur sur une plaque `Separation` dédiée portant le nom de l’encre ; à l’écran et en RVB, il utilise sa valeur `hex`. Consultez [Tons directs](/fr/docs/configuration-pdf-output#tons-directs) pour découvrir le modèle complet.
+
+Pour maîtriser la façon dont l’imprimeur recevra concrètement chaque encre — quel que soit le nom employé dans votre nuancier, vos SVG ou vos fichiers importés — passez par la [table des encres](/fr/docs/configuration-pdf-output#la-table-des-encres) (`print.inks`). Vous y normalisez les noms de plaques, déclarez des alias, forcez le passage en quadrichromie, ajustez les équivalences ou la surimpression et associez vos finitions spéciales.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -42,22 +46,22 @@ const config: PostextConfig = {
 
 ## Finitions
 
-Un ton direct sans finition est une encre ordinaire. Avec une finition, c’est une encre spéciale :
+Un ton direct sans finition reste une encre classique. Dès que vous lui ajoutez un champ `finish`, il devient une encre spéciale dotée d’un comportement propre sous presse et d’un rendu lumineux spécifique à l’écran :
 
 <table>
   <thead>
     <tr>
       <th>Finition</th>
-      <th>Ce que c’est</th>
+      <th>Rôle et rendu</th>
       <th>Brillance</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>metallic</code></td><td>Une encre à pigments métalliques : or, argent, cuivre (Pantone 871–877 C, les séries 8000 et 10000).</td><td><code>satin</code> par défaut, ou <code>gloss</code> ou <code>matte</code></td></tr>
-    <tr><td><code>foil</code></td><td>Un film marqué à chaud sur la feuille par un cliché chauffé, après l’impression. La plaque est le document à partir duquel le cliché est gravé.</td><td><code>gloss</code> par défaut, ou <code>satin</code> ou <code>matte</code></td></tr>
-    <tr><td><code>fluorescent</code></td><td>Une encre plus vive que tout mélange de quadrichromie (Pantone 801–814 C).</td><td>aucune</td></tr>
-    <tr><td><code>white</code></td><td>Un blanc couvrant, pour le kraft, un papier de couleur ou un film, posé en général sous les couleurs.</td><td>aucune</td></tr>
-    <tr><td><code>varnish</code></td><td>Une couche transparente sur des zones choisies (vernis sélectif UV, vernis mat ou toucher doux).</td><td><code>gloss</code> par défaut, ou <code>satin</code>, <code>matte</code> ou <code>softTouch</code></td></tr>
+    <tr><td><code>metallic</code></td><td>Encre chargée de pigments métalliques : or, argent ou cuivre (Pantone 871–877 C, séries 8000 et 10000).</td><td><code>satin</code> par défaut, ou <code>gloss</code> / <code>matte</code></td></tr>
+    <tr><td><code>foil</code></td><td>Film déposé par dorure à chaud à l’aide d’un cliché chauffé après impression. La plaque fournit le dessin gravé sur le fer à dorer.</td><td><code>gloss</code> par défaut, ou <code>satin</code> / <code>matte</code></td></tr>
+    <tr><td><code>fluorescent</code></td><td>Encre à haute luminance, plus éclatante que n’importe quel mélange CMJN (Pantone 801–814 C).</td><td>aucune</td></tr>
+    <tr><td><code>white</code></td><td>Blanc couvrant pour papier kraft, teinté ou film transparent, généralement posé en sous-couche sous les autres couleurs.</td><td>aucune</td></tr>
+    <tr><td><code>varnish</code></td><td>Vernis transparent appliqué sur des zones choisies (vernis sélectif UV, vernis mat ou toucher peau de pêche).</td><td><code>gloss</code> par défaut, ou <code>satin</code>, <code>matte</code> / <code>softTouch</code></td></tr>
   </tbody>
 </table>
 
@@ -68,7 +72,7 @@ interface InkFinish {
 }
 ```
 
-La finition se place sur le ton direct (`spot.finish`) ou sur l’entrée de l’encre dans la table des encres (`print.inks[].finish`) ; celle de la table l’emporte. La table est l’endroit qui convient à une encre que les couleurs ne définissent pas : un SVG ou un fichier importé qui nomme `Gold` y reçoit sa finition métallisée. Un type que Postext ne connaît pas est écarté, de même qu’une brillance qui ne s’applique pas : aucune sur une encre fluorescente ou blanche, et le toucher doux sur un vernis seulement.
+Vous pouvez attacher une finition directement au ton direct (`spot.finish`) ou à son entrée dans la table des encres (`print.inks[].finish`) ; si les deux sont renseignées, la table des encres l’emporte. C’est également dans cette table que vous attribuez une finition aux encres qui ne proviennent pas du nuancier Postext : un SVG ou un fichier importé qui emploie `Gold`, par exemple, y hérite automatiquement de sa finition métallisée. Les valeurs `kind` inconnues sont ignorées sans erreur, tout comme les niveaux de brillance incompatibles (toute brillance sur `fluorescent` ou `white`, et `softTouch` hors `varnish`).
 
 ```ts
 const config: PostextConfig = {
@@ -91,23 +95,30 @@ const config: PostextConfig = {
 
 ### Comment s’imprime une encre spéciale
 
-- **Une plaque à elle.** Chaque encre spéciale s’imprime sur sa propre `Separation`, sous le nom de plaque que lui donne la table des encres (`pdfName`, sinon son nom). Elle ne se rabat jamais sur la quadrichromie, sauf si son entrée dans la table indique `output: 'process'`.
-- **Surimpression.** Un blanc et un vernis sont en surimpression, sauf si `overprint: false` dit le contraire, sur la couleur ou dans la table des encres : le blanc se trouve sous les couleurs et le vernis par-dessus, et aucun des deux ne doit défoncer les autres plaques. Rien de ce qui est peint ensuite ne défonce non plus une plaque de blanc ou de vernis, images comprises : le blanc reste sous toute une photographie, et les folios ou le texte peints après un vernis le laissent entier, comme en machine, où le blanc passe en premier et le vernis en dernier. Seul un blanc réglé sur `overprint: false` défonce la couleur qui se trouve dessous, pour du texte blanc sur un aplat coloré. Les encres métallisées, les dorures et les encres fluorescentes défoncent comme n’importe quel ton direct.
-- **Ordre sous presse.** Le fichier contient des plaques, pas un ordre. Le blanc s’imprime en premier et le vernis en dernier ; le contrôle en amont énumère l’un et l’autre (`inkPressOrder`) pour que vous l’indiquiez à l’imprimeur, qui règle l’ordre sous presse. Là où deux vernis se rencontrent, un toucher doux sur toute la page et un vernis brillant sélectif sur ses photographies par exemple, le masque de finitions les pose dans l’ordre de la table des encres, comme les vues *avec brillance* et *carte des finitions* et Folio : une entrée plus loin dans la table passe sur une entrée antérieure, et un vernis que la table ne nomme pas passe sur ceux qu’elle nomme. Placez le toucher doux d’abord et le brillant ensuite, dans l’ordre où ils passent sous presse.
-- **Travaux sur quelques plaques.** Dans un travail [`print.plates`](/fr/docs/configuration-pdf-output#impression-à-deux-encres), un blanc ou un vernis que le travail ne nomme pas est omis, et non projeté sur les plaques de couleur, et le rendu avertit (`finishInkDropped`). Les encres métallisées, les dorures et les encres fluorescentes sont projetées comme tout autre ton direct.
-- **Fichiers RVB et en niveaux de gris.** Un vernis ne pose rien sur la page ; les autres finitions peignent leur `hex`.
+- **Une plaque dédiée.** Chaque encre spéciale sort sur sa propre plaque `Separation`, nommée d’après `pdfName` dans la table des encres (ou son `name` par défaut). Elle n’est jamais convertie en quadrichromie, sauf si son entrée dans la table précise `output: 'process'`.
+- **Surimpression intelligente par défaut.** Le blanc opaque et le vernis passent automatiquement en surimpression, sauf indication contraire (`overprint: false` sur la couleur ou dans la table des encres). Comme le blanc se pose sous les autres encres et le vernis par-dessus, aucun des deux ne doit défoncer les plaques voisines. De même, aucun élément peint par-dessus — photographie, folio ou texte courant — ne défonce une plaque de blanc ou de vernis, à l’image de la presse réelle où le blanc passe en premier et le vernis en dernier. Ne réglez un blanc sur `overprint: false` que pour obtenir une réserve franche (par exemple du texte blanc sur un aplat coloré). Les encres métallisées, les dorures et les encres fluorescentes défoncent par défaut, comme n’importe quel ton direct.
+- **Ordre de passage sous presse.** Un fichier PDF stocke des plaques séparées sans imposer d’ordre de tirage. Le blanc s’imprimant en premier et le vernis en dernier, le contrôle en amont émet `inkPressOrder` pour vous aider à rédiger des consignes limpides à l’attention du conducteur offset. Lorsque deux vernis se superposent — un vernis toucher doux pleine page sous un vernis brillant sélectif sur les photographies, par exemple — le masque de finitions, les vues *avec brillance* et *carte des finitions*, ainsi que Folio les empilent dans l’ordre de la table des encres : une entrée plus basse recouvre les précédentes, et tout vernis absent de la table passe au-dessus de ceux qui y figurent. Déclarez donc votre vernis mat ou toucher doux avant votre vernis brillant sélectif, exactement comme sous presse.
+- **Tirages à plaques réduites.** Dans un travail [`print.plates`](/fr/docs/configuration-pdf-output#impression-à-deux-encres), un blanc ou un vernis absent de la liste des plaques est écarté plutôt que projeté sur les plaques de couleur, et l’export lève un avertissement `finishInkDropped`. Les encres métallisées, dorures et encres fluorescentes sont en revanche projetées comme tout autre ton direct.
+- **Exports RVB et niveaux de gris.** Un vernis ne dépose aucune couleur sur la page ; toutes les autres finitions sont rendues avec leur teinte `hex`.
 
 ### À l’écran
 
-Le canvas, la visionneuse HTML et l’EPUB peignent chaque encre spéciale avec son `hex`, sauf un vernis, qui est transparent et ne peint rien. Donnez quand même à un vernis un hex qui lui soit propre, car un rendu pour l’impression distingue les encres par leur hex.
+Le canvas, la visionneuse HTML et l’export EPUB affichent chaque encre spéciale à l’aide de sa couleur `hex`, à l’exception du vernis, qui reste transparent. Attribuez tout de même une valeur `hex` distincte à chaque vernis, car le moteur d’impression différencie les encres par leur `hex`.
 
-`RenderPageOptions.finishes` montre les finitions sur le canvas :
+Pour simuler le rendu de ces finitions à l’écran sur canvas, passez l’option `finishes` dans `RenderPageOptions` :
 
-- `'flat'` (par défaut) : le hex de chaque encre, et rien pour un vernis.
-- `'sheen'` : un balayage de lumière sur la page allume l’encre métallisée et la dorure (davantage pour une brillance plus forte), un halo rehausse l’encre fluorescente, et un reflet montre où se trouve le vernis.
-- `'map'` : les plaques spéciales en fausses couleurs sur une page estompée, comme les marque une épreuve de presse : métallisé et dorure en ambre, fluorescent en rose, vernis en cyan, blanc opaque en bleu.
+- `'flat'` *(par défaut)* : affiche simplement le `hex` de chaque encre et masque le vernis.
+- `'sheen'` : fait glisser un éclairage directionnel sur la page pour faire miroiter l’encre métallisée et la dorure (d’autant plus vif que la brillance est élevée), rehausse les encres fluorescentes d’un éclat lumineux et souligne les zones vernies d’un reflet spéculaire.
+- `'map'` : superpose les plaques spéciales en fausses couleurs sur une page estompée, comme une épreuve de contrôle : ambre pour le métallisé et la dorure, rose pour le fluo, cyan pour le vernis et bleu pour le blanc opaque.
 
-Les deux aperçus lisent le **masque de finitions** de la page. `renderFinishMask(page, doc, { scale })` le renvoie, ou `undefined` pour une page qui ne peint aucune encre spéciale et qui ne coûte alors rien. C’est un bitmap RGBA : le rouge est le métal (encre métallisée et dorure), le vert la brillance (brillant 1, satiné 0,7, mat 0,4, toucher doux 0,2), le bleu la fluorescence et l’alpha le blanc opaque, chacun multiplié par la teinte de l’encre. Un hôte qui éclaire ses propres pages, comme Folio, le lit directement. Tout ce qui s’imprime par-dessus une encre métallisée, une dorure ou une encre fluorescente la retire du masque, les images selon leur silhouette, sauf s’il est en surimpression ; le blanc et le vernis restent entiers sous ce qui est peint après eux.
+Les modes *avec brillance* et *carte des finitions* s’appuient tous deux sur le **masque de finitions** de la page, que vous pouvez aussi générer directement avec `renderFinishMask(page, doc, { scale })`. Sur une page sans encre spéciale, la fonction renvoie `undefined` sans aucun surcoût. Autrement, elle produit un bitmap RGBA dont chaque canal est pondéré par la teinte de l’encre :
+
+- **Rouge** : métal (encre métallisée et dorure)
+- **Vert** : brillance (`gloss` 1, `satin` 0,7, `matte` 0,4, `softTouch` 0,2)
+- **Bleu** : fluorescence
+- **Alpha** : blanc opaque
+
+Un hôte qui applique ses propres nuanceurs d’éclairage, comme Folio, lit ce masque directement. Tout élément opaque imprimé par-dessus une encre métallisée, une dorure ou une encre fluorescente — y compris la silhouette d’une photographie — la défonce dans le masque, sauf s’il est lui-même en surimpression ; le blanc opaque et le vernis demeurent intacts sous tout ce qui est dessiné après eux.
 
 ```ts
 import { renderFinishMask, renderPageToCanvas } from 'postext';
@@ -118,17 +129,24 @@ const mask = renderFinishMask(page, doc, { scale: 0.5 });   // undefined sans en
 
 ### Dans Folio
 
-Folio éclaire les encres spéciales comme les montrerait le papier sous ses lampes. L’encre métallisée et la dorure reflètent la pièce comme un métal teinté par la couleur de l’encre, la dorure presque comme un miroir. L’encre fluorescente ressort plus vive que le papier. Le blanc opaque couvre la teinte du papier et se lit donc sur le kraft ou sur un papier de couleur. Un vernis brillant accroche les reflets quand un feuillet tourne, un vernis mat les ternit et le toucher doux les efface. Sous un vernis brillant, l’impression prend le reflet net de la couche au lieu de l’éclat plus diffus du papier. Seules les pages qui portent une encre spéciale reçoivent un masque, à la moitié de la résolution de la page : un livre qui n’en a pas se dessine comme avant.
+Folio éclaire les encres spéciales de façon dynamique, comme réagirait une feuille imprimée sous les lampes d’un studio :
+
+- **L’encre métallisée et la dorure** reflètent l’environnement virtuel en le teintant de la couleur de l’encre, la dorure offrant un éclat quasi miroir.
+- **L’encre fluorescente** ressort avec une luminosité supérieure à celle du papier.
+- **Le blanc opaque** couvre la teinte du support, rendant les aplats et filets parfaitement lisibles sur papier kraft ou teinté dans la masse.
+- **Le vernis** transforme la réflexion de la surface au fil de la tourne : un vernis brillant accroche de nets reflets (remplaçant le satiné plus diffus du papier), un vernis mat les adoucit et un toucher doux supprime toute brillance spéculaire.
+
+Folio ne calcule ce masque — à demi-résolution — que pour les pages qui emploient réellement une encre spéciale ; un livre ordinaire se dessine donc sans aucun surcoût.
 
 ### Ce que dit le contrôle en amont des encres
 
-Dans un travail d’impression (une norme PDF/X, ou CMJN), le contrôle en amont ajoute :
+Dans un travail destiné à l’impression (PDF/X ou CMJN), le contrôle en amont ajoute trois constats dédiés :
 
-- `spotInkFinish` (information) : chaque encre spéciale qu’utilisent les pages, avec sa finition et sa brillance, pour que la commande passée à l’imprimeur les nomme toutes.
-- `inkPressOrder` (information) : les blancs qui s’impriment en premier et les vernis qui s’impriment en dernier.
-- `whiteInkOnWhite` (avertissement) : un blanc sur une page au papier blanc ou non défini, où il ne montre rien. Donnez à la couleur du papier (`page.backgroundColor`) celle du support sur lequel il s’imprime.
+- `spotInkFinish` *(information)* : recense chaque encre spéciale utilisée dans l’ouvrage avec sa finition et sa brillance, afin de faciliter le bon à tirer et la commande à l’imprimeur.
+- `inkPressOrder` *(information)* : rappelle quels blancs passent en premier et quels vernis s’appliquent en dernier.
+- `whiteInkOnWhite` *(avertissement)* : signale une encre blanche posée sur une page au papier blanc ou non défini, où elle resterait invisible. Réglez `page.backgroundColor` à la teinte du papier sur lequel vous imprimez.
 
-Un blanc ou un vernis ne déclenche jamais `overprintWhite` : ils ne posent volontairement aucune couleur.
+Le blanc opaque et le vernis ne déclenchent jamais `overprintWhite`, car leur surimpression sans couleur de quadrichromie est intentionnelle.
 
 ## Deviner une finition d’après un nom
 
@@ -141,20 +159,20 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` lit le nom qu’un nuancier, une séparation ou une table des encres donne à une encre et renvoie la finition que ce nom suggère, ou `undefined`. Il connaît les mots de chaque finition et de chaque brillance dans les onze langues du site et dans les noms des nuanciers, ainsi que les numéros de Pantone : 801 à 814 sont fluorescents, 871 à 877, la série 8000 et la série 10000 métallisés. Un mot de vernis ou de dorure l’emporte sur un mot de couleur (`Gold foil` est une dorure, `Barniz oro` un vernis), un mot de fluorescence sur le blanc, un métal sur le blanc (`白金`, le platine). Le français `or` est laissé de côté, parce que c’est aussi la conjonction anglaise ; `Or métallisé` se lit quand même comme métallisé grâce à son second mot.
+`guessInkFinish(name)` analyse le nom d’une nuance, d’une séparation ou d’une entrée de table des encres et déduit la finition la plus probable, ou renvoie `undefined` s’il ne reconnaît rien. La fonction connaît le vocabulaire des finitions et des brillances dans les onze langues du site et dans les nuanciers courants, ainsi que les plages Pantone : 801 à 814 pour les encres fluorescentes, 871 à 877, la série 8000 et la série 10000 pour les métallisées.
 
-C’est une indication, et rien ne l’applique en silence : le Sandbox la propose sous forme de bouton, et le [skill postext-port](/fr/docs/skill) la signale.
+Des règles de priorité tranchent les noms ambigus : un terme de vernis ou de dorure l’emporte sur un nom de couleur (`Gold foil` donne `foil`, `Barniz oro` donne `varnish`), le fluorescent prime sur le blanc, et le métal prime sur le blanc (`白金`, le platine). Le mot français `or` isolé est volontairement écarté pour éviter toute collision avec la conjonction anglaise ; une expression comme `Or métallisé` reste néanmoins reconnue grâce à son second mot.
 
-L’[importateur IDML](/fr/docs/indesign) s’en sert aussi, pour une nuance de ton direct dont aucun export de Postext n’a noté la finition, et signale chaque supposition dans son rapport.
+Cette détection est purement indicative et ne modifie jamais votre configuration à votre insu : le Sandbox la propose via un bouton d’action rapide, et le [skill postext-port](/fr/docs/skill) la consigne dans son rapport. L’[importateur IDML](/fr/docs/indesign) y recourt également lorsqu’une nuance de ton direct ne porte aucune finition issue d’un export Postext, en détaillant chaque déduction dans son journal d’import.
 
 ## Découpes
 
-Une découpe est le travail d’une forme de découpe en filets d’acier, après l’impression : une fenêtre dans une couverture, un trou qui traverse un livre cartonné, des encoches d’onglets, des coins arrondis, un livre découpé selon le contour d’une maison. La propriété `dieCuts` décrit les formes de découpe du livre ; le texte s’écarte d’un trou sur chaque page que celui-ci traverse.
+Une découpe est réalisée après l’impression par une forme de découpe à filets d’acier : une fenêtre ouverte dans une couverture, un livre tunnel aux feuillets évidés, des encoches d’onglet, des coins arrondis ou un ouvrage entièrement découpé selon une silhouette sur mesure (une maison, par exemple). Vous déclarez ces géométries sous `dieCuts`, et Postext fait automatiquement contourner chaque évidement par le texte courant.
 
 ```ts
 interface DieCutsConfig {
-  shapes?: DieShape[];                 // Les formes de découpe du livre.
-  pages?: DieCutPlacement[];           // Formes placées sur des pages par numéro.
+  shapes?: DieShape[];                 // Formes de découpe réutilisables dans le livre.
+  pages?: DieCutPlacement[];           // Formes assignées à des numéros de pages précis.
   corners?: { radius: Dimension; edges?: 'fore' | 'all' };
   outline?: { d: string; viewBox?: [number, number] };
 }
@@ -162,7 +180,7 @@ interface DieCutsConfig {
 
 ### Formes de découpe
 
-Une forme de découpe se place à partir du coin supérieur gauche de la coupe de la page où elle est posée.
+Chaque forme de découpe se positionne par rapport au coin supérieur gauche du format fini (zone de coupe) de la page qui la porte :
 
 <table>
   <thead>
@@ -174,22 +192,22 @@ Une forme de découpe se place à partir du coin supérieur gauche de la coupe d
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>requis</td><td>Le nom que lui donnent les placements et <code>:::diecut</code>.</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td>aucun</td><td>Un nom pour les personnes ; le Sandbox l’affiche.</td></tr>
-    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>requis</td><td>Un cercle est le plus grand que contient la boîte, centré dedans ; une ellipse remplit la boîte.</td></tr>
-    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>requis</td><td>Depuis les bords gauche et supérieur de la coupe.</td></tr>
-    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>requis</td><td>La boîte que remplit la forme.</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Les coins d’un <code>roundRect</code>.</td></tr>
-    <tr><td><code>d</code></td><td><code>string</code></td><td>aucun</td><td>Les données de tracé SVG d’un <code>path</code> (<code>M L H V C S Q T A Z</code>), étirées de <code>viewBox</code> à la boîte.</td></tr>
-    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>La largeur et la hauteur de l’espace dans lequel <code>d</code> est écrit.</td></tr>
-    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Combien de feuillets le trou traverse : celui où il est placé, puis les suivants.</td></tr>
-    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>Le texte reste à <code>gap</code> du trou ; <code>false</code> le laisse passer sous le trou et partir avec la découpe.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>requis</td><td>Identifiant appelé par les placements et par les blocs <code>:::diecut</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>aucun</td><td>Libellé lisible affiché dans le Sandbox.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>requis</td><td>Géométrie inscrite dans la boîte. Un <code>circle</code> est le plus grand cercle centré dans la boîte ; une <code>ellipse</code> la remplit entièrement.</td></tr>
+    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>requis</td><td>Distance depuis les bords gauche et supérieur du format fini.</td></tr>
+    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>requis</td><td>Dimensions de la boîte englobante que la forme occupe.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Rayon des angles d’un <code>roundRect</code>.</td></tr>
+    <tr><td><code>d</code></td><td><code>string</code></td><td>aucun</td><td>Données de tracé SVG d’un <code>path</code> (<code>M L H V C S Q T A Z</code>), mises à l’échelle depuis <code>viewBox</code> vers la boîte.</td></tr>
+    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>Largeur et hauteur de l’espace de coordonnées utilisé par <code>d</code>.</td></tr>
+    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Nombre de feuillets consécutifs traversés par la découpe, en partant du feuillet ciblé.</td></tr>
+    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>Zone de réserve autour de la découpe pour le texte courant ; <code>false</code> le laisse passer dessous et disparaître au massicotage.</td></tr>
   </tbody>
 </table>
 
 ### Trois façons de placer une forme
 
-**Par numéro de page.** `dieCuts.pages` place une forme sur une liste de pages : `'5'`, `'3-12'`, `'3,7,11-13'`. Les numéros comptent les pages du livre par position, 1 étant sa première page, et non les folios imprimés. Dans un livre de plusieurs chapitres, ils comptent depuis le début du livre : un chapitre mis en page seul découpe donc toujours la bonne page.
+**Par numéro de page.** `dieCuts.pages` assigne une forme à des numéros de pages ou des plages physiques, comme `'5'`, `'3-12'` ou `'3,7,11-13'`. Ces numéros comptent la position réelle des pages depuis le tout début du livre (1 étant la première page), et non les folios imprimés. Dans un ouvrage découpé en plusieurs chapitres, la numérotation part toujours du début du livre : un chapitre compilé isolément découpe donc exactement la bonne page.
 
 ```ts
 const config: PostextConfig = {
@@ -213,7 +231,7 @@ const config: PostextConfig = {
 };
 ```
 
-**Là où le contenu le décide.** Un conteneur `:::diecut` découpe chaque page où tombe son contenu, comme [`:::paper`](/fr/docs/document-format-directives#paper) change de papier. Son contenu commence sur une nouvelle page, et ce qui suit le `:::` de fermeture commence aussi sur une nouvelle page. Un conteneur placé dans un autre découpe sa propre forme ; une forme absente de `dieCuts.shapes` est signalée (**Forme de découpe inconnue**, `dieCutUnknown`), et ces pages sont composées à part sans être découpées. Voir [`:::diecut`](/fr/docs/document-format-directives#diecut).
+**Là où le contenu le décide.** Encadrez un passage dans un conteneur `:::diecut` pour découper chaque page qu’il occupe, à la manière dont [`:::paper`](/fr/docs/document-format-directives#paper) change de papier sur une suite de pages. Le conteneur ouvre systématiquement une nouvelle page, tout comme le texte qui suit sa balise de fermeture `:::`. Si vous imbriquez deux conteneurs `:::diecut`, la découpe intérieure prévaut. Lorsque la forme nommée n’existe pas dans `dieCuts.shapes`, Postext maintient les sauts de page sans découper et signale **Forme de découpe inconnue** (`dieCutUnknown`). Voir [`:::diecut`](/fr/docs/document-format-directives#diecut).
 
 ```md
 :::diecut{die=window}
@@ -222,19 +240,19 @@ La fenêtre encadre la page de titre qui se trouve dessous.
 :::
 ```
 
-**Dans un gabarit de page.** Sur une page composée, un élément de décor de type `'cut'` place un trou comme n’importe quel élément tracé, avec `when` et `unless` pour le réserver aux pages qui le demandent. Voir [Éléments de découpe dans un gabarit de page](#éléments-de-découpe-dans-un-gabarit-de-page).
+**Dans un gabarit de page.** Sur une page composée, un élément de décor de type `'cut'` place un évidement comme n’importe quel élément tracé, avec la prise en charge complète de `when` et `unless` pour ne cibler que les pages souhaitées. Voir [Éléments de découpe dans un gabarit de page](#éléments-de-découpe-dans-un-gabarit-de-page).
 
 ### Éléments de découpe dans un gabarit de page
 
-Un élément de décor de type `'cut'` est un trou que la forme de découpe perce dans le feuillet de chaque page composée sur laquelle le décor du gabarit est posé : une fenêtre dans un gabarit de couverture, une encoche d’onglet sur les ouvertures d’un ouvrage de référence. Il se place et se dimensionne comme un [élément tracé](/fr/docs/configuration-headers-footers#éléments-tracé), avec `when`, `unless`, `parity` et `pin` comme tout élément de décor, et il n’est jamais dessiné : la mise en page le retire du décor et le range parmi les découpes de la page, en miroir sur l’autre face du feuillet.
+Un élément de décor de type `'cut'` découpe chaque page composée qui utilise ce gabarit : idéal pour une fenêtre en couverture ou des encoches d’onglets sur les pages d’ouverture d’un ouvrage de référence. Il se positionne et se dimensionne exactement comme un [élément tracé](/fr/docs/configuration-headers-footers#éléments-tracé) — `when`, `unless`, `parity` et `pin` fonctionnent à l’identique. Au lieu d’encrer la page, le moteur extrait cet élément de la couche de décor, l’ajoute aux découpes de la page et le reporte en miroir au verso du feuillet.
 
 ```ts
 interface DesignCutElement {
   kind: 'cut';
   id: string;
-  placement: ElementPlacement;       // Où se trouve le trou, et sa boîte.
-  die?: string;                      // Une forme de dieCuts.shapes, étirée à la boîte.
-  d?: string;                        // Sinon des données de tracé SVG, en unités de viewBox.
+  placement: ElementPlacement;       // Position et boîte de la découpe.
+  die?: string;                      // Forme issue de dieCuts.shapes, adaptée à la boîte.
+  d?: string;                        // Sinon, données de tracé SVG en unités de viewBox.
   viewBox?: [number, number];
   preserveAspectRatio?: 'none' | 'meet';
   leaves?: number;                   // Par défaut : celui de la forme, sinon 1.
@@ -243,7 +261,7 @@ interface DesignCutElement {
 }
 ```
 
-Le contour du trou est la forme de découpe que nomme `die`, étirée à la boîte de l’élément (la forme donne son type, son rayon de coin, ses données de tracé, `leaves` et `wrap`, mais pas sa propre boîte) ; sans `die`, ce sont les données de tracé `d` ; sans l’un ni l’autre, la boîte elle-même. Les `leaves` et `wrap` propres à l’élément l’emportent sur ceux de la forme.
+Si `die` est renseigné, la découpe reprend le type de forme, le rayon d’angle, les données de tracé, `leaves` et `wrap` de cette entrée, en les mettant à l’échelle de la boîte propre à l’élément (sans tenir compte des coordonnées d’origine de la forme). Sans `die`, Postext lit `d` ; sans aucun des deux, il découpe directement le rectangle de la boîte. Les propriétés `leaves` et `wrap` définies sur l’élément remplacent celles de la forme référencée.
 
 ```ts
 decoration: { elements: [
@@ -254,15 +272,19 @@ decoration: { elements: [
 ] }
 ```
 
-Le texte des blocs d’une page composée ne contourne pas encore un trou : posez les blocs à l’écart, et lisez le `dieCutText` du contrôle en amont. Dans un gabarit de double page, un élément de découpe n’est pas partagé entre les deux pages. Le reste des [gabarits de page](/fr/docs/configuration-composed-pages#gabarits-de-page) se trouve dans la référence de configuration.
+Le texte contenu dans les cadres d’une page composée ne contourne pas encore automatiquement les découpes : veillez à placer vos cadres à l’écart des évidements et contrôlez le résultat avec le test `dieCutText` du contrôle en amont. Dans un gabarit de double page, un même élément de découpe ne peut pas chevaucher les deux pages. Consultez [gabarits de page](/fr/docs/configuration-composed-pages#gabarits-de-page) pour la référence complète.
 
 ### Feuillets et symétrie
 
-Un trou traverse le papier : il découpe donc les deux faces d’un feuillet. La page 1 est un recto, son dos, la page 2, le verso du même feuillet, et ainsi de suite ; un chapitre qui commence plus loin dans le livre compte depuis la première page du livre. Une forme placée sur une page découpe aussi l’autre face de son feuillet, en miroir : une fenêtre à 40 mm du bord gauche d’un recto est à 40 mm du bord droit de son verso. Avec `leaves: 6`, le trou traverse aussi les cinq feuillets suivants, au même endroit de la pile : il se trouve là où vous l’avez placé sur chaque page de ce côté, et en miroir sur chaque page de l’autre.
+Parce qu’une découpe traverse physiquement la feuille de papier, chaque évidement touche automatiquement les deux faces de son feuillet. La page 1 correspond au recto et la page 2 à son verso au dos de la même feuille, et ainsi de suite depuis la première page du livre, même lorsque vous composez un chapitre isolé.
+
+Postext applique une symétrie horizontale sur l’autre face du feuillet : une fenêtre placée à 40 mm du bord gauche d’un recto se retrouve à 40 mm du bord droit de son verso. Avec `leaves: 6`, la découpe traverse également les cinq feuillets suivants exactement au même emplacement dans la pile : aux coordonnées d’origine sur chaque recto, et en miroir sur chaque verso.
 
 ### Coins arrondis et livres découpés en forme
 
-`corners` arrondit chaque feuillet : par défaut seulement les coins côté gouttière (à droite sur un recto, à gauche sur un verso, inversés dans un livre relié à droite), le dos restant droit ; `edges: 'all'` arrondit les quatre. `outline` découpe chaque feuillet selon un contour : des données de tracé SVG en unités de `viewBox`, étirées à la coupe d’un recto et en miroir sur les versos. Quand les deux sont définis, le contour l’emporte.
+`corners` arrondit les angles de chaque feuillet. Par défaut, seuls les coins extérieurs côté gouttière sont arrondis (à droite au recto, à gauche au verso, inversés pour une reliure à droite), le dos restant vif ; passez `edges: 'all'` pour arrondir les quatre coins.
+
+`outline` façonne chaque feuillet selon une silhouette libre à partir de données de tracé SVG exprimées en unités de `viewBox`. Postext étire le contour au format fini du recto et le retourne en miroir sur les versos. Si `corners` et `outline` sont tous deux définis, `outline` l’emporte.
 
 ```ts
 dieCuts: {
@@ -272,24 +294,26 @@ dieCuts: {
 
 ### Le texte autour d’un trou
 
-Chaque trou, agrandi de son `wrap.gap`, est un obstacle que le texte contourne sur les deux faces de chaque feuillet qu’il découpe, sur les pages où le texte coule : les lignes sont raccourcies à côté de lui, comme à côté d’une image habillée. Une forme avec `wrap: false` laisse le texte où il est, et ce qui se trouve sous le trou part avec la découpe.
+Sur les pages courantes, chaque évidement — élargi de sa marge de réserve `wrap.gap` — agit comme un obstacle sur les deux faces de chaque feuillet traversé. La justification des lignes se raccourcit proprement de part et d’autre de l’ouverture, exactement comme autour d’une image habillée. En réglant `wrap: false`, vous désactivez cet habillage : le texte continue sous la découpe et partira avec la chute lors du façonnage.
 
 ### Le tracé de découpe dans le PDF
 
-Le fabricant de formes travaille à partir du tracé de découpe : le contour de chaque trou, et celui du feuillet quand il est découpé en forme ou arrondi, sur une plaque que la presse n’encre jamais. `print.dieLine` le règle.
+Le formiste fabrique l’outil de coupe à partir d’un **tracé de découpe** vectoriel qui reprend chaque évidement ainsi que les coins arrondis ou le contour façonné du feuillet. La presse ne devant jamais encrer ce trait, Postext le place sur une plaque de séparation non imprimante réglée par `print.dieLine` :
 
 ```ts
 interface PrintDieLineConfig {
-  output?: 'page' | 'none';   // 'page' (par défaut) : tracé sur chaque page qui a une découpe.
-  ink?: string;               // Le nom de la plaque. Par défaut, 'Die'.
-  cmyk?: CmykPercent;         // La substitution de la plaque, ce que montrent les épreuves. Par défaut, 100 % magenta.
-  width?: Dimension;          // L’épaisseur du trait. Par défaut, 0,25 pt.
+  output?: 'page' | 'none';   // 'page' (par défaut) : tracé sur chaque page portant une découpe.
+  ink?: string;               // Nom de la plaque de séparation. Par défaut : 'Die'.
+  cmyk?: CmykPercent;         // Équivalence CMJN pour les épreuves. Par défaut : 100 % magenta.
+  width?: Dimension;          // Graisse du filet. Par défaut : 0,25 pt.
 }
 ```
 
-Le trait est tracé après les traits de coupe, sur une plaque `Separation` à part, avec des extrémités et des jonctions arrondies, et il est en surimpression : il ne défonce donc jamais un filet blanc dans les plaques qu’il recouvre. Dans un PDF balisé, c’est un artefact. Hors PDF/X-1a, qui n’admet pas de contenu optionnel, il se trouve dans un groupe de contenu optionnel nommé **Die line**, que le lecteur peut masquer. La plaque figure parmi les encres du travail (`inspectPrintPdf` la place dans `color.spots`), et un travail [`print.plates`](/fr/docs/configuration-pdf-output#impression-à-deux-encres) ne la projette jamais sur ses plaques. Demandez au fabricant de formes comment la plaque doit s’appeler : `Die`, `CutContour`, `Dieline` et `Troquel` sont tous en usage.
+Le tracé est dessiné après les traits de coupe sur une plaque `Separation` dédiée, avec des extrémités et jonctions arrondies et en surimpression, afin de ne jamais creuser de réserve blanche dans les aplats sous-jacents. Dans un PDF balisé, le tracé est marqué comme artefact. Hors PDF/X-1a (qui interdit les calques optionnels), il est rangé dans un groupe de contenu optionnel nommé **Die line**, que le lecteur ou l’opérateur peut masquer à volonté.
 
-La page elle-même s’imprime entière : le PDF n’en retire pas le trou. Ce qui est composé à l’intérieur s’imprime et part avec le papier à la découpe.
+La plaque figure dans l’inventaire des encres du fichier (`inspectPrintPdf` la classe dans `color.spots`), et un tirage [`print.plates`](/fr/docs/configuration-pdf-output#impression-à-deux-encres) ne la projette jamais sur ses plaques imprimantes. Vérifiez auprès de votre formiste le nom de plaque attendu : `Die`, `CutContour`, `Dieline` et `Troquel` sont tous couramment utilisés.
+
+Notez que le PDF conserve la page complète sans en soustraire le trou : tout ce qui est composé à l’intérieur du tracé s’imprime normalement et est évidé ensuite au passage sous la forme.
 
 ```ts
 print: {
@@ -298,9 +322,9 @@ print: {
 },
 ```
 
-En ligne de commande, `postext pdf --die-line page|none` remplace `output` le temps d’une exécution (voir [`pdf`](/fr/docs/command-line#pdf)).
+En ligne de commande, l’option `postext pdf --die-line page|none` surcharge `output` le temps d’une exécution (voir [`pdf`](/fr/docs/command-line#pdf)).
 
-Dans InDesign, le tracé de découpe est un calque. L’[export IDML](/fr/docs/indesign) place les trous et les bords façonnés sur un calque verrouillé nommé **Die line**, avec la nuance de découpe pour contour et en surimpression, et l’importateur relit un tel calque, ou les tracés dont le contour est une nuance `CutContour`, `Die`, `Dieline` ou `Troquel`, comme `dieCuts`.
+Dans les flux InDesign, le tracé de découpe vit traditionnellement sur un calque dédié. L’[export IDML](/fr/docs/indesign) place tous les évidements et contours façonnés sur un calque verrouillé nommé **Die line**, tracés en surimpression avec la nuance de découpe. À l’import, Postext reconvertit ce calque — ainsi que tout tracé dont le contour utilise une nuance `CutContour`, `Die`, `Dieline` ou `Troquel` — directement en `dieCuts`.
 
 ### Ce que dit le contrôle en amont des découpes
 
@@ -309,22 +333,22 @@ Dans InDesign, le tracé de découpe est un calque. L’[export IDML](/fr/docs/i
     <tr>
       <th>Type</th>
       <th>Gravité</th>
-      <th>Quand</th>
+      <th>Déclenchement</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>dieCutText</code></td><td>avertissement</td><td>Du texte dans la marge d’habillage d’un trou, ou sous un trou sans habillage, avec sa distance au bord de la découpe en millimètres. Un par trou et par page.</td></tr>
-    <tr><td><code>dieCutTrim</code></td><td>avertissement, ou critique</td><td>Un trou à moins de 3 mm de la coupe, là où la forme déchire le bord ; critique quand il dépasse la coupe.</td></tr>
-    <tr><td><code>dieCutGutter</code></td><td>critique</td><td>Un trou à moins de 3 mm du pli du dos, là où les feuillets sont cousus ou collés.</td></tr>
-    <tr><td><code>dieCutUnknown</code></td><td>avertissement</td><td>Un placement ou un <code>:::diecut</code> qui nomme une forme absente de <code>dieCuts.shapes</code>.</td></tr>
+    <tr><td><code>dieCutText</code></td><td>avertissement</td><td>Du texte mord sur la marge d’habillage d’une découpe — ou passe sous une découpe sans habillage — avec sa distance au bord de coupe en millimètres (un constat par découpe et par page).</td></tr>
+    <tr><td><code>dieCutTrim</code></td><td>avertissement ou critique</td><td>Une découpe s’approche à moins de 3 mm du bord rogné, au risque de déchirer le papier ; passe en critique si elle franchit la ligne de coupe.</td></tr>
+    <tr><td><code>dieCutGutter</code></td><td>critique</td><td>Une découpe s’approche à moins de 3 mm du pli du dos, où les cahiers sont cousus ou encollés.</td></tr>
+    <tr><td><code>dieCutUnknown</code></td><td>avertissement</td><td>Un placement par page ou un bloc <code>:::diecut</code> appelle un identifiant absent de <code>dieCuts.shapes</code>.</td></tr>
   </tbody>
 </table>
 
-Ces contrôles s’exécutent dès que le contrôle en amont est actif, dans un travail d’impression ou non. Les avertissements de configuration signalent un placement dont la forme n’existe pas (avec l’identifiant le plus proche en suggestion), une liste de pages sans aucun numéro de page, une forme que le moteur écarte (sans identifiant, avec un `shape` inconnu, sans taille ou sans tracé) et des données de tracé illisibles, auquel cas la forme découpe sa boîte.
+Ces vérifications s’exécutent dès que le contrôle en amont est activé, qu’il s’agisse d’un export d’impression ou non. La validation de la configuration signale en outre les placements pointant vers une forme introuvable (avec suggestion de l’identifiant le plus proche), les plages de pages dépourvues de numéro valide, les formes écartées (`id` manquant, `shape` inconnu, dimensions ou tracé absents) et les données de tracé SVG illisibles — auquel cas la forme découpe simplement son rectangle englobant.
 
 ## Dans les visionneuses
 
-**Canvas.** `renderPageToCanvas` retire de la page chaque trou, et le papier hors d’un feuillet découpé en forme ou arrondi, pour qu’ils laissent voir ce qui se trouve derrière le canvas. Avec l’option `beneath`, une fonction qui renvoie le canvas peint de n’importe quelle page d’après son index, il dessine dans chaque trou les pages qu’un lecteur verrait au travers, aussi loin que les trous s’alignent : chaque page rognée par les trous de toutes les pages au-dessus d’elle, une ombre douce le long de chaque bord découpé, un trait fin pour l’épaisseur du papier, et un gris carton foncé au-delà de la fin du livre (l’option `background` de `composeThrough` le change). `composeThrough(doc, pageIndex, source, target, scale)` dessine la même composition sur un canvas à vous.
+- **Canvas.** `renderPageToCanvas` découpe chaque évidement ainsi que l’extérieur d’un feuillet façonné ou aux coins arrondis pour laisser transparaître le fond. Passez la fonction de rappel `beneath` (renvoyant le canvas peint d’une page donnée par son index) pour recomposer dans chaque ouverture les pages visibles au travers, aussi profondément que les découpes s’alignent : chaque page sous-jacente est masquée par les fenêtres des pages supérieures, habillée d’une ombre douce et d’un fin filet figurant l’épaisseur du papier, puis fermée au-delà de la dernière page sur un gris carton foncé (personnalisable via l’option `background` de `composeThrough`). La fonction `composeThrough(doc, pageIndex, source, target, scale)` permet de dessiner ce même empilement sur votre propre canvas.
 
 ```ts
 import { renderPageToCanvas } from 'postext';
@@ -333,27 +357,25 @@ const painted = new Map<number, HTMLCanvasElement>();   // pages déjà dessiné
 renderPageToCanvas(doc.pages[0]!, doc, canvas, { scale: 2, beneath: (i) => painted.get(i) });
 ```
 
-**Visionneuse HTML.** Une page découpée est rognée avec `clip-path: path(evenodd, …)`, la boîte de fond perdu (ou le contour du feuillet) moins ses trous. Sur le feuillet d’impression, une page composée dessine dans chaque trou les pages qui sont dessous, aussi loin que les trous s’alignent, avec une ombre douce et un trait fin pour la tranche du papier le long de chaque bord découpé ; ces copies sont masquées aux lecteurs d’écran et ne reçoivent aucun clic. Dans la mise en page pour l’écran, les pages ne sont pas les pages imprimées : un trou y montre donc le fond de la visionneuse.
-
-**Folio.** Folio montre un trou tel qu’il se présente en main. Sur une page ouverte, le trou montre les pages qui sont dessous, aussi loin que les trous s’alignent (un livre tunnel peut montrer une page vingt feuillets plus bas), avec les parois de papier de la découpe et une parallaxe qui suit le point de vue. Un feuillet qui tourne a un vrai trou, et les ombres le traversent jusqu’à la page du dessous. Le trou reste ouvert pendant tout le passage du feuillet et une fois qu’il est retombé, sur une couverture ou un feuillet cartonné aussi. Au-delà de la fin du livre, un trou montre le carton de la couverture ; dans un livre sans couverture rigide, dont les pages imprimées sont les couvertures (`covers`) ou fait de feuilles pliées (`binding.type: 'folded'`), il montre le bureau, et la lumière le traverse jusqu’à lui. Les coins arrondis et un contour en forme sont découpés sur chaque feuillet.
-
-**Votre propre visionneuse.** Chaque page mise en page porte ses découpes dans `VDTPage.dieCut` : `holes` et `outline` comme tracés en pixels de page, `sources` (la forme de chaque trou) et `wrapGapPx`. `leafSide(doc, i)` indique si une page est un recto ou un verso, `pageBeneath(doc, i)` quelle page se trouve dessous (`-1` au-delà de la fin du livre), `seeThrough(doc, i)` toute la pile que montre un trou, avec la zone de rognage de chaque couche, et `dieCutPath2D(cut)` transforme la découpe en `Path2D`.
+- **Visionneuse HTML.** Une page découpée est rognée par `clip-path: path(evenodd, …)` selon sa boîte de fond perdu (ou son contour façonné) diminuée de ses évidements. En vue feuillet d’impression, les pages composées empilent dans chaque trou les pages situées dessous, aussi loin que les ouvertures s’alignent, avec une ombre portée et une fine tranche de papier ; ces doubles visuels sont masqués aux lecteurs d’écran et ignorent les clics. Dans la mise en page fluide pour écran, les pages ne correspondant pas à des feuillets physiques, les découpes révèlent simplement le fond de la visionneuse.
+- **Folio.** Folio restitue la découpe telle qu’on la tient en main. Sur un livre ouvert, le regard plonge à travers les évidements alignés — un livre tunnel peut révéler une page vingt feuillets plus bas — avec les parois de papier et une parallaxe fidèle à l’angle de vue. Chaque feuillet qui tourne conserve son trou réel, laissant passer les ombres jusque sur la page suivante, y compris sur les couvertures et les cartons. Passé le dernier feuillet, l’ouverture laisse voir le plat cartonné de la couverture, ou directement la table dans un ouvrage sans couverture rigide dont les pages imprimées tiennent lieu de plats (`covers`) ou relié en cahiers pliés (`binding.type: 'folded'`), avec la lumière qui traverse de part en part. Coins arrondis et silhouettes façonnées sont taillés sur chaque feuillet.
+- **Votre propre visionneuse.** Chaque page mise en page expose sa géométrie de découpe dans `VDTPage.dieCut` : `holes` et `outline` en pixels de page, `sources` (la forme d’origine de chaque trou) et `wrapGapPx`. Les utilitaires `leafSide(doc, i)` (recto ou verso), `pageBeneath(doc, i)` (index de la page sous-jacente, ou `-1` après la fin), `seeThrough(doc, i)` (pile complète visible avec les zones de rognage) et `dieCutPath2D(cut)` (conversion en `Path2D`) facilitent le rendu sur mesure.
 
 ## Dans le Sandbox
 
-- **Couleurs.** L’onglet **Ton direct** du sélecteur de couleur a **Finition** et **Brillance**, et propose la finition que suggère le nom de l’encre (**Appliquer la finition : …**). Le menu **Ajouter une encre spéciale** de la palette en ajoute une toute prête : or, argent ou cuivre métallisé, dorure or ou argent, quatre encres fluo, blanc opaque, et vernis brillant, mat ou toucher doux.
-- **Table des encres.** Chaque encre a **Finition** et **Brillance**, et **Encres utilisées par les couleurs** montre la finition de chacune.
-- **Découpes.** **Maquette › Page et colonnes › Découpes** contient les formes de découpe, chacune avec un dessin de son contour, les pages qu’elles découpent, les coins arrondis et le contour d’un livre découpé en forme. **Maquette › Export › Préparation pour l’impression › Tracé de découpe** règle la plaque. Le décor d’un gabarit de page a **Ajouter un trou de découpe**, dont la carte choisit la forme de découpe, ou des données de tracé, et règle les feuillets, l’écart du texte, la boîte et la place.
-- **Canvas.** Pour un livre avec des découpes, la barre d’outils a **Tracés de découpe**, qui dessine chaque forme en pointillés sur la page ; pour un livre avec des encres spéciales, elle a **Encres spéciales**, qui passe par *à plat*, *avec brillance* et *carte des finitions*. Les deux choix sont mémorisés. Un trou montre les pages qui sont dessous, aussi loin que les trous s’alignent ; quand vous modifiez une page plus bas, les pages qui donnent sur elle sont repeintes.
-- **Vérifications.** Les constats du contrôle en amont décrits plus haut apparaissent dans **Vérifications** avec leurs titres : **Encre spéciale**, **Ordre des encres spéciales sous presse**, **Encre blanche sur papier blanc**, **Texte sous une découpe**, **Découpe près de la coupe**, **Découpe dans le petit fond**, **Forme de découpe inconnue**.
+- **Couleurs.** L’onglet **Ton direct** du sélecteur de couleur propose les réglages **Finition** et **Brillance**, et suggère automatiquement une finition d’après le nom de l’encre (**Appliquer la finition : …**). Le menu **Ajouter une encre spéciale** de la palette crée en un clic des nuances prêtes à l’emploi : or, argent ou cuivre métallisé, dorure or ou argent, quatre encres fluo, blanc opaque et vernis brillant, mat ou toucher doux.
+- **Table des encres.** Chaque entrée expose **Finition** et **Brillance**, et la section **Encres utilisées par les couleurs** affiche la finition active de chaque encre du projet.
+- **Découpes.** **Maquette › Page et colonnes › Découpes** regroupe les formes de découpe avec un aperçu de leur tracé, les plages de pages ciblées, les coins arrondis et le contour d’un ouvrage façonné. **Maquette › Export › Préparation pour l’impression › Tracé de découpe** règle la plaque correspondante. Dans le décor d’un gabarit de page, le bouton **Ajouter un trou de découpe** permet de choisir une forme ou de coller un tracé SVG, puis d’ajuster feuillets, réserve d’habillage, dimensions et position.
+- **Canvas.** Dès qu’un livre comporte des découpes, la barre d’outils affiche **Tracés de découpe** pour superposer les traits de coupe en pointillés ; dès qu’il emploie des encres spéciales, le sélecteur **Encres spéciales** alterne entre *à plat*, *avec brillance* et *carte des finitions*. Les deux options sont mémorisées. Chaque trou révèle en direct les pages inférieures alignées, et toute modification d’une page profonde rafraîchit instantanément les pages supérieures qui donnent dessus.
+- **Vérifications.** Les constats du contrôle en amont apparaissent dans le panneau **Vérifications** sous leurs intitulés : **Encre spéciale**, **Ordre des encres spéciales sous presse**, **Encre blanche sur papier blanc**, **Texte sous une découpe**, **Découpe près de la coupe**, **Découpe dans le petit fond** et **Forme de découpe inconnue**.
 
-[Maquette et vérifications](/fr/docs/sandbox-design-checks) et [Aperçus](/fr/docs/sandbox-previews#onglet-canvas) décrivent les panneaux en détail.
+Consultez [Maquette et vérifications](/fr/docs/sandbox-design-checks) et [Aperçus](/fr/docs/sandbox-previews#onglet-canvas) pour la visite détaillée de ces panneaux.
 
 ## Limites
 
-- Le masque de finitions ne voit pas tout. Une formule dessinée comme image dans une encre spéciale défonce au lieu de montrer son encre, les points d’un dégradé dans une encre spéciale ne sont pas pris en compte, et un SVG qui utilise une encre de vernis peint toujours son hex à l’écran, sauf s’il est recoloré. Un blanc dont le hex d’écran est exactement `#ffffff` ne se distingue pas de la feuille : donnez-lui un hex un peu plus sombre.
-- Le texte des blocs d’une page composée ne contourne pas encore un trou : seul le texte courant le fait. Vérifiez les pages composées avec `dieCutText`.
-- Un élément de découpe dans un gabarit de double page n’est pas partagé entre les deux pages.
-- La visionneuse HTML ne dessine les pages sous un trou que pour les pages composées sur le feuillet d’impression. Dans Folio, les tranches du bloc des pages restent droites sous les coins arrondis.
-- Quand le Sandbox montre un seul chapitre, un trou sur les derniers feuillets du chapitre montre le fond au lieu du chapitre suivant : passez au livre entier pour le voir.
-- Le PDF imprime la page entière et dessine le tracé de découpe : le trou est le travail du fabricant de formes.
+- **Couverture du masque de finitions.** Une formule mathématique rastérisée en image dans une encre spéciale défonce cette encre dans le masque au lieu de l’éclairer, les points d’arrêt d’un dégradé en encre spéciale ne sont pas pris en compte et un SVG employant un vernis continue d’afficher son `hex` à l’écran sauf s’il est recoloré. Évitez par ailleurs de donner exactement `#ffffff` comme teinte d’écran à un blanc opaque, sous peine de ne plus le distinguer du papier : préférez un blanc légèrement rompu.
+- **Habillage sur les pages composées.** Le contournement automatique ne s’applique qu’au texte courant, pas aux blocs de texte d’une page composée. Appuyez-vous sur le constat `dieCutText` du contrôle en amont pour vérifier le dégagement.
+- **Gabarits de double page.** Un élément de découpe dans un gabarit de double page ne peut pas chevaucher les deux pages de part et d’autre du dos.
+- **Différences entre visionneuses.** La visionneuse HTML n’affiche les pages sous-jacentes à travers une découpe que pour les pages composées en vue feuillet d’impression. Dans Folio, les tranches du corps d’ouvrage restent droites sous des coins arrondis.
+- **Aperçu d’un chapitre isolé dans le Sandbox.** Lorsque vous prévisualisez un seul chapitre, une découpe sur ses derniers feuillets montre le fond au lieu du chapitre suivant : passez en vue livre entier pour inspecter l’empilement complet.
+- **Comportement du PDF prêt pour l’impression.** Le PDF conserve toujours la page entière accompagnée du tracé vectoriel : le façonnage physique des ouvertures est réalisé sous presse par le formiste.

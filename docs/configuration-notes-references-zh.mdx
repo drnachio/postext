@@ -3,49 +3,50 @@
 export const metadata = {
   title: '配置：注释与引用',
   sidebarTitle: '注释与引用',
-  description: '脚注、行号、交叉引用、文献引用、目录和书末索引',
+  description: '配置脚注与章末注、页边行号、交叉引用、文献引文与参考文献表、印刷版链接与二维码、目录及书末索引的排版、编号与样式规则',
   lang: 'zh',
   lastUpdated: '2026-10-31',
   readingTime: '19分钟',
   order: 12,
   parent: 'configuration',
-  plainSummary: "本页介绍书中那些指向别处的部分该怎样设置。脚注排在页面底部，行号排在页边。交叉引用指向某张图、某一节或某一页，文献引用则注明你引用的著作。目录列出各章，书末的索引列出词条和它们所在的页码。各节分别说明这些部分的外观和编号方式。",
+  plainSummary: "本页介绍出版物中各类导读与考据元素的配置方式，帮你把注释、引文和检索系统打理得井井有条。你可以决定脚注落在栏底还是章末、页边行号如何计数，也能自定义交叉引用、文献引文以及印刷版链接二维码的呈现方式。此外，这里还涵盖了目录编排与书末索引分组排序的精细规则。只要正文哪怕改动一行，所有编号、标号和页码都会自动重算，无需人工逐一核对。",
 };
 
 # 配置：注释与引用
 
+<Illustration name="NotesReferencesMap" data='{"title":"Postext如何关联脚注、边注、交叉引用与目录索引","desc":"正文中的标号自动关联栏底脚注、页边附注、交叉引用以及目录和索引中的页码。","caption":"书稿哪怕只改动一行，所有注释、标号与目录页码都会自动重算。","pageLabel":"已排版页面","bodyText":"带标号的正文段落","refCall":":ref{id=\"fig-1\"}","footnoteCall":"脚注标号 [^1]","marginNote":"边注","footnoteBox":"1. 排在所在栏底部的脚注","tocIndex":"目录、索引与引文"}' />
 
 ## 脚注
 
-`footnotes`属性决定用`[^id]`引用的注释排在哪里、怎样编号、是什么样子。标记的写法见[文档格式](/zh/docs/document-format-notes-references#脚注)。
+脚注能让补充说明与文献出处紧随正文，既方便读者随时查阅，又不至于打断阅读节奏。`footnotes` 属性用来设置由 `[^id]` 标记的注释落在页面何处、如何编号，以及注码、分隔线和注文的整体版式。Markdown 中的注释写法请参阅[文档格式](/zh/docs/document-format-notes-references#脚注)。
 
 ```ts
 interface FootnotesConfig {
-  placement?: 'column' | 'chapterEnd' | 'spread'; // 引用所在栏的栏底、章末，或跨页正文旁。
-  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // 每章重新开始、连续编号，或每页／每栏／每个跨页重新开始。
-  numberFormat?: string;      // decimal、lower-roman、circled-decimal（①）……
-  symbols?: string[];         // numberFormat: 'symbols' 所用的注释符号。
-  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // 上标、排在基线上、排在词旁，或排在竖排行的右侧。
-  markerSize?: Dimension;     // 行内、词旁或右侧注码的字号；em指所在正文。
-  markerTemplate?: string;    // 编号的写法：'({n})'得到«(١)»。
-  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // 注文自身编号的位置：上标或排在行内。
-  numberGap?: 'en' | 'em';    // 注文编号之后的空白。
-  chapterEndAlign?: 'foot' | 'text';   // chapterEnd：注释排在栏底，或紧接正文之下。
-  fontSize?: Dimension;       // 注释字号；em为正文字号。
-  lineHeight?: Dimension;     // 注释行距；em为注释字号。
-  color?: ColorValue;         // 注释颜色；未设置时为正文颜色。
-  textAlign?: TextAlign;      // 未设置时为正文的对齐方式。
-  wordBreak?: 'normal' | 'keep-all'; // 未设置时为文档的 cjk.wordBreak。
-  hangingIndent?: Dimension;  // 注释转行的缩进。
-  firstLineIndent?: Dimension; // 注释首行的缩进，编号也在内。
-  spaceBetween?: Dimension;   // 两条注释之间的间距。
-  spaceAbove?: Dimension;     // 正文与分隔线之间的间距；em为正文字号。
+  placement?: 'column' | 'chapterEnd' | 'spread'; // 落在引用所在栏的栏底、章末，或竖排跨页末尾。
+  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // 按章重编、全书连续，或按页／栏／跨页重编。
+  numberFormat?: string;      // 编号格式：decimal、lower-roman、circled-decimal（①）等。
+  symbols?: string[];         // numberFormat: 'symbols' 所用的自定义符号序列。
+  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // 上标、基线行内、词旁合印或竖排行右侧。
+  markerSize?: Dimension;     // 行内、词旁或右侧注码字号；em 相对所在正文。
+  markerTemplate?: string;    // 包裹编号的模板：如 '({n})' 生成 «(١)»。
+  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // 注文自身编号的位置：上标或基线行内。
+  numberGap?: 'en' | 'em';    // 注文编号后的固定空距。
+  chapterEndAlign?: 'foot' | 'text';   // 仅用于 chapterEnd：注释沉底对齐栏底，或紧接正文下方。
+  fontSize?: Dimension;       // 注文文字字号；em 相对正文字号。
+  lineHeight?: Dimension;     // 注文行距；em 相对注文字号。
+  color?: ColorValue;         // 注文颜色；未设置时沿用正文颜色。
+  textAlign?: TextAlign;      // 注文对齐方式；未设置时沿用正文对齐。
+  wordBreak?: 'normal' | 'keep-all'; // 中日韩断字规则；未设置时继承文档的 cjk.wordBreak。
+  hangingIndent?: Dimension;  // 注文转行的悬挂缩进。
+  firstLineIndent?: Dimension; // 注文首行缩进（含开头编号）。
+  spaceBetween?: Dimension;   // 相邻两条注释之间的纵向间距。
+  spaceAbove?: Dimension;     // 末行正文与分隔线之间的间距；em 相对正文字号。
   spaceBelowRule?: Dimension; // 分隔线与第一条注释之间的间距。
   separator?: {
-    enabled?: boolean;        // 画出分隔线。
+    enabled?: boolean;        // 是否绘制分隔线。
     width?: number;           // 分隔线长度，占栏宽的比例。
     lineWidth?: Dimension;    // 分隔线粗细。
-    color?: ColorValue;       // 未设置时为注释颜色。
+    color?: ColorValue;       // 分隔线颜色；未设置时沿用注文颜色。
   };
 }
 ```
@@ -64,115 +65,115 @@ interface FootnotesConfig {
       <td><code>placement</code></td>
       <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
       <td><code>'column'</code>（日文竖排书：<code>'chapterEnd'</code>）</td>
-      <td><code>'column'</code>把每条注释排在引用它的那一行所在栏的栏底，上面有一条短分隔线；单栏版面中就是页面底部。<code>'chapterEnd'</code>把一章的所有注释按引用顺序排在该章最后一个块之后。<code>'spread'</code>（傍注，仅用于竖排）把跨页左右两页上引用的注释，排在奇数页的末尾、分隔线之下（右翻书的奇数页是左页）：偶数页上引用的注释要等到奇数页才排；如果某条注释会让奇数页上的正文不足一行，它和后面的注释就留在偶数页的下端；章在偶数页结束时，尚在等待的注释就留在那一页。横排时它退回为<code>'column'</code>，并给出<code>unknownConfigValue</code>警告。从postext 1.16起提供。</td>
+      <td><code>'column'</code> 将每条注释排在引用所在栏的栏底，上方带一条短分隔线（单栏版面即页面底部）。<code>'chapterEnd'</code> 将全章注释按引用顺序集中排在章末最后一个块之后。<code>'spread'</code>（傍注，仅用于竖排）将对开跨页左右两页上引用的注释集中排在奇数页（右翻书的左页）末尾的分隔线下方：偶数页引用的注释暂候至奇数页排出；若排入该注释会导致奇数页正文不足一行，则它与后续注释一并留在偶数页下端；若一章在偶数页结束，待排注释也会留在该页。横排模式下会回退为 <code>'column'</code> 并触发 <code>unknownConfigValue</code> 警告。自 postext 1.16 起提供。</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code>（日文横排书，以及俄语和习惯相同的语言中排在栏底的注释：<code>'page'</code>；使用<code>placement: 'spread'</code>时：<code>'spread'</code>；注释排在栏底且使用<code>numberFormat: 'symbols'</code>时：<code>'page'</code>）</td>
-      <td><code>'chapter'</code>在每个一级标题下和每个文档开头从1重新编号。<code>'document'</code>在整个文档中连续编号；逐章排版的书中，也从一章延续到下一章（<code>continuationAfter</code>把最后一个编号记为<code>continuation.footnoteNumber</code>带过去）。<code>'page'</code>每页从1重新编号，<code>'column'</code>每栏重新编号，按版面中注文实际所在的位置计数（同一页的各栏按阅读顺序）：这就是中文书常见的页下注。文档先排版，再按注文实际落在的位置编号，然后重新排版，直到编号不再变化（最多再排三次）。这两种只适用于排在栏底的注释：<code>placement: 'chapterEnd'</code>时按章编号。<code>'spread'</code>在每个跨页（第2–3页、4–5页……）按引用顺序重新编号，用于<code>placement: 'spread'</code>。</td>
+      <td><code>'chapter'</code>（日文横排书，以及俄语等遵循同类习惯的语言中的栏底注：<code>'page'</code>；配合 <code>placement: 'spread'</code> 时：<code>'spread'</code>；栏底注配合 <code>numberFormat: 'symbols'</code> 时：<code>'page'</code>）</td>
+      <td><code>'chapter'</code> 在每个一级标题或文档开头从 1 重新编号。<code>'document'</code> 在整篇文档中连续编号；分章排版的书籍中也会跨章接续（<code>continuationAfter</code> 会把末位编号记入 <code>continuation.footnoteNumber</code> 传往下一章）。<code>'page'</code> 按页重编，<code>'column'</code> 按栏重编，均依注文最终落版位置按阅读顺序从 1 计数——这正是中文图书最常见的页下注与栏下注。引擎会先试排，再按注文实际落点重编并迭代重排，直至编号稳定（最多额外重排三次）。这两种方式仅适用于栏底注；搭配 <code>placement: 'chapterEnd'</code> 时仍按章编号。<code>'spread'</code> 配合 <code>placement: 'spread'</code> 使用，按对开跨页（第 2–3 页、4–5 页……）重新编号。</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>string</code></td>
       <td><code>'decimal'</code></td>
-      <td>编号的写法，可用编号设置接受的任何写法：<code>'decimal'</code>、<code>'lower-roman'</code>、<code>'lower-alpha'</code>、<code>'circled-decimal'</code>（或<code>'①'</code>）、<code>'cjk-decimal'</code>、<code>'一'</code>……正文注码和注文开头的编号都用它。<code>circled-decimal</code>超过50的编号写成阿拉伯数字。名称无法识别时按阿拉伯数字编号，并给出<code>unknownNumberFormat</code>警告。<code>'symbols'</code>（或<code>'&#42;'</code>）用脚注符号标注，依次取<code>symbols</code>中的符号：&#42; † ‡ § ‖ ¶，用完后改用双重符号（&#42;&#42; †† ‡‡……），再用三重符号；此时除非设置了<code>numbering</code>，注释每页重新计数。postext 1.19起。</td>
+      <td>正文注码与注文开头编号共同采用的编号格式，支持任意标准编号写法：<code>'decimal'</code>、<code>'lower-roman'</code>、<code>'lower-alpha'</code>、<code>'circled-decimal'</code>（或 <code>'①'</code>）、<code>'cjk-decimal'</code>、<code>'一'</code> 等。<code>circled-decimal</code> 超过 50 时回退为阿拉伯数字；无法识别的名称回退为十进制并给出 <code>unknownNumberFormat</code> 警告。设为 <code>'symbols'</code>（或 <code>'&#42;'</code>）时依次循环 <code>symbols</code> 中的符号（&#42; † ‡ § ‖ ¶），用尽后先用双符号（&#42;&#42; †† ‡‡……），再用三符号；此时除非显式指定 <code>numbering</code>，否则默认按页重新计数。自 postext 1.19 起支持。</td>
     </tr>
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code>（俄语和习惯相同的语言：<code>['&#42;']</code>）</td>
-      <td><code>numberFormat: 'symbols'</code>所用的符号序列，用完后先双重、再三重使用。Google Fonts与Fontsource的拉丁文件含有 &#42; † § ¶（剑号在<code>latin-ext</code>中），但没有 ‡ 和 ‖，PDF会把它们画成该字体的<code>.notdef</code>字形，并给出<code>missingGlyph</code>警告：使用这类字体时，请去掉这两个符号（<code>['&#42;', '†', '§', '¶']</code>），或用含有它们的字体排注文。空字符串会被忽略，空列表保留默认序列。postext 1.19起。</td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code>（俄语及同类习惯语言：<code>['&#42;']</code>）</td>
+      <td>配合 <code>numberFormat: 'symbols'</code> 使用的自定义符号序列，用完后自动双写、三写。注意 Google Fonts 与 Fontsource 的拉丁子集包含 &#42; † § ¶（剑号 † 位于 <code>latin-ext</code>），但缺少 ‡ 与 ‖，在 PDF 中会渲染成字体的 <code>.notdef</code> 缺字框并报告 <code>missingGlyph</code> 警告；使用这类字体时请剔除这两个符号（<code>['&#42;', '†', '§', '¶']</code>），或为注文选用包含完整字形的字体。空字符串会被忽略，空数组则恢复默认序列。自 postext 1.19 起支持。</td>
     </tr>
     <tr>
       <td><code>markerPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'superscript'</code>把正文注码和注文开头的编号缩小并升高，排成上标。<code>'inline'</code>把它们排在基线上：注码用<code>markerSize</code>，注文编号与注文同大；竖排时，行内带圈注码单独占一个字格直立。<code>'right'</code>把缩小的注码排在竖排行的右侧，紧贴行的右边，日文竖排书的（1）就是这样排的；横排时为上标。<code>'side'</code>（合印）把小号注码排在被注词旁边、其注音一侧，末端与该词最后一个字的末端对齐；它不占行内空间，断行和两端对齐都当它不存在；行间空白容不下它时，报告<code>rubyExceedsLeading</code>。<code>'auto'</code>在<code>circled-decimal</code>时为行内，日文竖排书中为<code>'right'</code>，其他情况为上标。无论哪种，注码都紧跟前一个字符，不会出现在行首。</td>
+      <td><code>'superscript'</code> 将正文注码与注文开头的编号缩小并抬升为上标。<code>'inline'</code> 将其排在基线上（正文注码采用 <code>markerSize</code>，注文编号采用注文字号；竖排中，行内带圈数字单独占一个字格直立）。<code>'right'</code> 将缩小后的注码贴齐竖排行的右侧，还原日文竖排书常见的（1）标法（横排下回退为上标）。<code>'side'</code>（合印）将小号注码排在被注词的注音一侧，末端与末字对齐，不占行宽也不干扰断行与两端对齐（行间空距不足时报告 <code>rubyExceedsLeading</code>）。<code>'auto'</code> 在使用 <code>circled-decimal</code> 时取行内、日文竖排书中取 <code>'right'</code>，其余情况取上标。无论哪种方式，注码都会紧附前一个字符，绝不落在行首。</td>
     </tr>
     <tr>
       <td><code>markerSize</code></td>
       <td><code>Dimension</code></td>
-      <td><code>1em</code>；<code>'side'</code>为<code>0.6em</code>，<code>'right'</code>为<code>0.7em</code></td>
-      <td>行内、词旁或右侧注码的字号；<code>em</code>指所在正文的字号（常见的缩小值为<code>0.75em</code>）。对上标注码无效。</td>
+      <td><code>1em</code>；<code>'side'</code> 为 <code>0.6em</code>，<code>'right'</code> 为 <code>0.7em</code></td>
+      <td>行内、词旁或右侧注码的字号；<code>em</code> 相对所在正文的字号（常见的缩小比例为 <code>0.75em</code>）。对上标注码不生效。</td>
     </tr>
     <tr>
       <td><code>numberGap</code></td>
       <td><code>'en' | 'em'</code></td>
       <td><code>'en'</code>（日文章末注：<code>'em'</code>）</td>
-      <td>注文开头的编号之后的空白：半个字宽的空格，或一个注文字号的整字宽（编号或注文含CJK文字时为全角空格），从不伸缩，也不在此断行。从postext 1.16起提供。</td>
+      <td>注文开头编号之后的固定空距：半个字宽（en），或一个注文字号的整字宽（编号或注文包含中日韩文字时采用全角空格）。该空距从不伸缩，也不在此处断行。自 postext 1.16 起提供。</td>
     </tr>
     <tr>
       <td><code>markerTemplate</code></td>
       <td><code>string</code></td>
       <td><code>'&#123;n&#125;'</code>（日文竖排书：<code>'（&#123;n&#125;）'</code>）</td>
-      <td>注释编号的写法，<code>&#123;n&#125;</code>代表按编号格式和文档数字写出的编号：<code>'(&#123;n&#125;)'</code>得到阿拉伯文书籍的带括号注码“(١)”。正文注码和注文开头的编号都按它写。不含<code>&#123;n&#125;</code>的模板按默认值处理。</td>
+      <td>包裹注释编号的格式模板，<code>&#123;n&#125;</code> 会替换为按当前格式及文档数字系统写出的编号：例如 <code>'(&#123;n&#125;)'</code> 可生成阿拉伯文书籍常见的带括号注码「(١)」。正文注码与注文编号均套用此模板；不含 <code>&#123;n&#125;</code> 的模板回退为默认值。</td>
     </tr>
     <tr>
       <td><code>noteNumberPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline'</code></td>
       <td><code>'auto'</code></td>
-      <td>注文开头编号的位置：上标，或以注文字号排在行内。<code>'auto'</code>跟随<code>markerPosition</code>。阿拉伯文书籍把正文注码排成上标，注文自己的编号排在行内。</td>
+      <td>控制注文自身开头编号的位置：上标，或按注文字号排在基线行内。<code>'auto'</code> 跟随 <code>markerPosition</code>。阿拉伯文书籍通常会把正文注码排成上标，而让注文编号落在行内。</td>
     </tr>
     <tr>
       <td><code>chapterEndAlign</code></td>
       <td><code>'foot' | 'text'</code></td>
       <td><code>'foot'</code></td>
-      <td>与<code>placement: 'chapterEnd'</code>配合使用：<code>'foot'</code>把一栏末尾的注释排在栏底，多出的空行留在正文和注释之间，与排在栏底的注释一样。<code>'text'</code>把它们紧接在正文下面排。</td>
+      <td>配合 <code>placement: 'chapterEnd'</code> 使用：<code>'foot'</code> 将章末注沉底排在末栏底部，留白留在正文与注释之间，与栏底脚注风格一致；<code>'text'</code> 则将注释紧接最后一段正文下方排出。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>注释文字的字号。<code>em</code>和<code>rem</code>指正文字号。注释使用正文的字体和字重。</td>
+      <td>注文文字的字号（<code>em</code> 和 <code>rem</code> 均相对正文字号）。注文沿用正文的字体与字重。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.25em</code></td>
-      <td>注释文字的行距；<code>em</code>指注释字号。注释不在基线网格上：它们从栏底向上堆叠，上面的正文保持在网格上。</td>
+      <td>注文文字的行距；<code>em</code> 相对注文字号。脚注不对齐基线网格，而是从栏底向上堆叠，上方的正文仍保持锁定在基线网格上。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>正文颜色</td>
-      <td>注释文字的颜色。</td>
+      <td>注文文字的颜色。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>TextAlign</code></td>
-      <td>正文的对齐方式</td>
-      <td>注释文字的对齐方式。</td>
+      <td>正文对齐方式</td>
+      <td>注文段落的对齐方式。</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>注释在中日韩文字符之间的断开方式，与正文分开设置（见<a href="/zh/docs/configuration-east-asian#东亚排版"><code>cjk.wordBreak</code></a>）。<code>'keep-all'</code>让一串这样的字符保持完整：英文注释里引用的异文（<code>看月光</code>）不再需要在每两个字符之间加词连接符，而页面上的诗仍在任意两个字符之间断开。文档设置了<code>'keep-all'</code>时，<code>'normal'</code>的作用正相反。栏底的注释、章末的注释和跨页正文旁的注释都采用它。自postext 1.28起。</td>
+      <td>独立控制注文内部的中日韩字符断行规则，不受正文限制（见 <a href="/zh/docs/configuration-east-asian#东亚排版"><code>cjk.wordBreak</code></a>）。设为 <code>'keep-all'</code> 时，英文注释中引用的词句（如 <code>看月光</code>）能保持完整不断开，无需手动插入词连接符，同时正文诗歌仍可逐字自由换行；当文档整体设为 <code>'keep-all'</code> 时，将注释设为 <code>'normal'</code> 则起到相反作用。对栏底注、章末注与跨页傍注均生效。自 postext 1.28 起提供。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>注释第二行及以后各行的缩进，使它们对齐到编号之后。</td>
+      <td>注文第二行及后续转行的缩进量，使各行文字整齐对齐到编号之后。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td><code>0</code>（俄语和习惯相同的语言：<code>1.5em</code>）</td>
-      <td>注释首行的缩进，编号也在内。设置了<code>hangingIndent</code>时，注释改排悬挂缩进。postext 1.100起；见<a href="/zh/docs/cyrillic-layout#按页编号的脚注">按页编号的脚注</a>。</td>
+      <td><code>0</code>（俄语及同类习惯语言：<code>1.5em</code>）</td>
+      <td>注文首行的缩进量（包含开头的编号）。若同时设置了 <code>hangingIndent</code>，则优先采用悬挂缩进。自 postext 1.100 起提供；参见 <a href="/zh/docs/cyrillic-layout#按页编号的脚注">按页编号的脚注</a>。</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>两条注释之间的间距。</td>
+      <td>相邻两条注释之间额外增加的纵向间距。</td>
     </tr>
     <tr>
       <td><code>spaceAbove</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>最后一行正文与分隔线之间的间距；<code>em</code>指正文字号。使用<code>'chapterEnd'</code>和<code>chapterEndAlign: 'text'</code>时，<code>spaceAbove</code> + <code>spaceBelowRule</code>就是正文与第一条注释之间的间距。</td>
+      <td>最后一行正文与分隔线之间的间距；<code>em</code> 相对正文字号。在 <code>placement: 'chapterEnd'</code> 且 <code>chapterEndAlign: 'text'</code> 时，<code>spaceAbove</code> + <code>spaceBelowRule</code> 共同构成正文与首条注释之间的总间距。</td>
     </tr>
     <tr>
       <td><code>spaceBelowRule</code></td>
@@ -184,25 +185,25 @@ interface FootnotesConfig {
       <td><code>separator.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在每栏的注释上方画分隔线。设为<code>false</code>时，上方的间距保留。</td>
+      <td>是否在每栏注释上方绘制分隔线。设为 <code>false</code> 时隐藏线条，但保留上下预留的间距。</td>
     </tr>
     <tr>
       <td><code>separator.width</code></td>
       <td><code>number</code></td>
       <td><code>0.3</code></td>
-      <td>分隔线长度，占栏宽的比例（0–1），从栏的左边缘起算。</td>
+      <td>分隔线长度占栏宽的比例（0–1），从栏的起始边开始绘制。</td>
     </tr>
     <tr>
       <td><code>separator.lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>分隔线的粗细。</td>
+      <td>分隔线的线宽粗细。</td>
     </tr>
     <tr>
       <td><code>separator.color</code></td>
       <td><code>ColorValue</code></td>
-      <td>注释颜色</td>
-      <td>分隔线的颜色。</td>
+      <td>注文颜色</td>
+      <td>分隔线的描边颜色。</td>
     </tr>
   </tbody>
 </table>
@@ -216,49 +217,49 @@ footnotes: {
 }
 ```
 
-**日文书**。日文文档（`locale: 'ja'`，从postext 1.16起）为未设置的字段取JLReq §4.2的值。竖排书把注释排在章末（`placement: 'chapterEnd'`，後注），按章编号，注码`（{n}）`排在行的右侧（`markerPosition: 'right'`，数字按`cjk.uprightDigits`直立）；横排书把注释排在页面下端，按页编号，注码为上标。两者的分隔线都是行长的三分之一（`separator.width: 1/3`），章末注取`numberGap: 'em'`和两个字的悬挂缩进。明确设置的值优先，并在保存时保留（`stripFootnotesDefaults`与文档自己的默认值比较）；中文、阿拉伯文和拉丁文文档的解析结果与过去相同。`footnoteDocumentDefaults(locale, writingMode, placement?)`返回这些值。把注码写在句末的。之前（`先生[^1]。`）：注码紧跟前一个字符，而。从不出现在行首。见[日文排版 › 注释](/zh/docs/japanese-layout#注释)。
+**日文默认规则**。在日文文档（`locale: 'ja'`，自 postext 1.16 起）中，未显式设置的脚注字段会自动采用 JLReq §4.2 规范。竖排书籍将注释集中于章末（`placement: 'chapterEnd'`，即後注），按章编号，注码 `（{n}）` 贴齐竖排行右侧（`markerPosition: 'right'`，数字按 `cjk.uprightDigits` 直立），并取 `numberGap: 'em'` 与两字宽的悬挂缩进；横排书籍则排在页底、按页编号并采用上标注码。两者的分隔线均为行长的三分之一（`separator.width: 1/3`）。显式设置的值始终优先并在保存时保留（`stripFootnotesDefaults` 会与文档自身的默认值比对）；中文、阿拉伯文和拉丁文文档则沿用原有标准默认值。可调用 `footnoteDocumentDefaults(locale, writingMode, placement?)` 查看这些解析结果。请务必把注码放在句末句号之前（例如 `先生[^1]。`），这样注码能紧附前字，句号也绝不会掉到下一行行首。另见[日文排版 › 注释](/zh/docs/japanese-layout#注释)。
 
-栏底注释的排版方式：
+栏底脚注与分页的交互规则如下：
 
-- **注释与引用同栏**。排版引擎在放置一行之前，先加上这一行首次引用的注释的高度（如果是该栏的第一条注释，还要加上分隔线）。如果一行所引的注释在它下面放不下，这一行就连同段落的其余部分移到下一栏，并遵守段首孤行和段末孤行规则。栏的正文区域减去注释所占的高度，所以各栏齐底和章末的收尾栏带都只计算正文。
-- **多条注释**在同一栏中按引用顺序堆叠在一条分隔线下。后面再次引用的注释保持原编号，不再重复排出。
-- **底部浮动体**。注释排好之后才占据栏底的图，放在注释上方；图之后排的注释放在图的上方。在一章的末页，通栏图上移到最后一段正文之下时（`layout.hugClosingFloats`），栏底的注释随图一起上移，仍在图的上方。
-- **框**。在标注框（行内、浮动或固定）中引用的注释，若能放在引用行所在栏的内容之下，就放在该栏栏底；框后的正文通常在这一栏继续，位于注释之上。该栏已无空间时，注释放在正文继续的那一栏的栏底。结束一章的框，其注释留在框所在的页面。
-- **限制**。注释从不拆分：比一栏还高的注释会超出栏底。题注、表格单元格和标题中的注码不会被识别（照原样印出）。
-- **输出**。Canvas、HTML和PDF都会绘制注释、注码（上标数字）和分隔线。在PDF中，每个注码都链接到对应的注释；带标签的PDF把每条注释设为`Note`元素，带有唯一的`/ID`，列在结构树的`/IDTree`中（PDF/UA-1）。注释是设置了`footnoteNote`的`VDTBlock`，位于`page.floats`中；分隔线位于`page.footnoteAreas`中。
-- **警告**：`undefinedFootnote`（注码没有对应的定义：编号照样印出，注释内容为空）和`unusedFootnote`（定义没有被任何注码引用：不会排出）。
+- **注释与引用同栏**：排版引擎在确定某一行落版前，会先算入该行首次引用的注释高度（若是本栏首条注释，还包含分隔线高度）。若当前栏容纳不下该行及其对应注释，这一行会连同所属段落的其余部分移往下一栏，并遵循段首孤行与段末孤行控制。由于注释会占用栏内高度，多栏齐底与章末收尾栏带均仅按正文计算。
+- **多条注释叠放与重复引用**：同一栏内的多条注释按引用顺序依次堆叠在同一条分隔线下方。后文再次引用同一条注释时沿用原编号，不会重复排出注文。
+- **底部浮动体**：排在已有注释之后的底部插图，位于注释上方；在底部插图之后引用的注释，则位于该图上方。在章末页面中，若通栏图上收至末段正文下方（`layout.hugClosingFloats`），栏底注释也会随之整体上移，并继续保持在图上方。
+- **标注框内的注释**：行内、浮动或固定标注框内引用的注释，只要该栏框下方仍有空间，便排在本栏栏底（框后正文仍在其上方接续）；若本栏空间已满，注释随正文移至接续栏的栏底。位于一章末尾的标注框，其注释保留在框所在页面。
+- **限制**：单条注释从不跨栏拆分，超过一栏高度的注释会溢出栏底。题注、表格单元格与标题中的注码标记不会被解析，而是按原样印出。
+- **输出与无障碍支持**：Canvas、HTML 与 PDF 均会绘制注文、注码与分隔线。PDF 中每个注码都带有指向对应注文的跳转链接；带标签的 PDF 会将每条注文生成为带有唯一 `/ID` 的 `Note` 结构元素，并收录进结构树的 `/IDTree`（符合 PDF/UA-1）。在 VDT 数据中，注释是带有 `footnoteNote` 属性的 `VDTBlock`，位于 `page.floats` 中；分隔线则位于 `page.footnoteAreas` 中。
+- **警告**：`undefinedFootnote` 表示正文中出现了未定义的注码（编号照常印出，注文内容为空）；`unusedFootnote` 表示定义了却从未被引用的注释（不会输出到版面中）。
 
-解析函数和精简函数的用法与其他各节相同：
+配置解析与精简辅助函数的用法与其他配置节一致：
 
 ```ts
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
 
-resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // 未设置的字段取日文竖排的默认值
+resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // 未设置的字段自动取日文竖排默认值
 ```
 
 
 ## 行号
 
-`lineNumbers`属性在第5、10、15……行（或每隔N行）旁边的页边印出行号，校勘本、诗选、法律文本和教学用书都这样做。它可以只数`:::verse`诗的诗行，也可以数正文的每一行。默认关闭。每个行号都画在所属行的基线上，有自己的字号，从不移动任何一行：页面的排版与没有行号时完全相同。自postext 1.23起。
+校勘本、诗集、法律典籍与教学用书常会在页边每隔几行印出第 5、10、15……行的行号，方便读者精确定位文句。`lineNumbers` 属性既可以只统计 `:::verse` 诗歌的诗行，也可以统计全部正文行。该功能默认关闭；开启后，每个行号都会以自身字号精准落在对应行的基线上，绝不推挤任何文字，页面的断行与分页结果与未开启时完全一致。自 postext 1.23 起支持。
 
 ```ts
 interface LineNumbersConfig {
   enabled?: boolean;        // 默认关闭。
-  count?: 'verse' | 'all';  // 诗的诗行，或正文的所有行。
-  interval?: number;        // 印出N的倍数。
-  numberFirst?: boolean;    // 每次重新计数后的第一行也印出行号。
-  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // 在哪里重新计数。
-  startAt?: number;         // 重新计数后第一行的行号。
+  count?: 'verse' | 'all';  // 仅统计 :::verse 诗行，或统计所有正文行。
+  interval?: number;        // 仅印出 N 的倍数行号。
+  numberFirst?: boolean;    // 每次重新计数后，首行也印出行号。
+  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // 行号重置边界。
+  startAt?: number;         // 重新计数后第一行的起始编号。
   position?: 'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side';
-  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // 两栏或多栏的页面。
-  gap?: Dimension;          // 从正文到行号的距离；em为行号的字号。
+  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // 多栏页面的行号放置方式。
+  gap?: Dimension;          // 正文栏边到行号的距离；em 相对行号自身字号。
   align?: 'auto' | 'left' | 'right';
-  fontFamily?: string;      // 未设置时用正文字体族。
-  fontSize?: Dimension;     // em为正文字号。
-  fontWeight?: number;      // 未设置时用正文字重。
+  fontFamily?: string;      // 未设置时沿用正文字体族。
+  fontSize?: Dimension;     // 行号字号；em 相对正文字号。
+  fontWeight?: number;      // 未设置时沿用正文字重。
   italic?: boolean;
-  color?: ColorValue;       // 未设置时用正文颜色。
-  format?: string;          // decimal、lower-roman、arabic-indic、一…
+  color?: ColorValue;       // 未设置时沿用正文颜色。
+  format?: string;          // decimal、lower-roman、arabic-indic、一……
 }
 ```
 
@@ -276,73 +277,73 @@ interface LineNumbersConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>印出行号。竖排文档（<code>layout.writingMode: 'vertical-rl'</code>）不标行号，在其中设为<code>true</code>会报告<code>lineNumbersUnsupported</code>。</td>
+      <td>启用页边行号。竖排文档（<code>layout.writingMode: 'vertical-rl'</code>）不支持行号，开启后会报告 <code>lineNumbersUnsupported</code> 警告。</td>
     </tr>
     <tr>
       <td><code>count</code></td>
       <td><code>'verse' | 'all'</code></td>
       <td><code>'verse'</code></td>
-      <td><code>'verse'</code>数<code>:::verse</code>诗的诗行，每个诗行只数一次：诗行太长、在版心内放不下而转到下一行的部分（转行）不编号，诗节之间的空白也不计数。按古典阿拉伯排法排的诗每联数一行；错开排的联，其第二行不计数。<code>'all'</code>按阅读顺序数正文段落、列表项、引用块和诗的每一行：逐页、逐栏、从上到下。</td>
+      <td><code>'verse'</code> 统计 <code>:::verse</code> 诗块中的逻辑诗行：诗行过长折到下一行的转行部分不重复计数，诗节之间的空行也不计数；按古典阿拉伯诗体排版时，每联计作一行（错开排的联第二行不计数）。<code>'all'</code> 则按阅读顺序逐页、逐栏、自上而下统计正文段落、列表项、引文块与诗歌的每一渲染行。</td>
     </tr>
     <tr>
       <td><code>interval</code></td>
       <td><code>number</code></td>
       <td><code>5</code></td>
-      <td>印出行号为该数倍数的行（5、10、15…）。第一行为37的诗印出40、45…。诗的开始行可以设定自己的间隔（<code>interval=N</code>）。</td>
+      <td>印出该数值倍数的行号（5、10、15……）。若某首诗从第 37 行开始，则会印出 40、45 等。单首诗可通过围栏上的 <code>interval=N</code> 覆盖间隔。</td>
     </tr>
     <tr>
       <td><code>numberFirst</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>每次重新计数后，第一个计入的行也印出行号。</td>
+      <td>每次重新计数后，即使第一个计入的行号不是 <code>interval</code> 的倍数，也强制印出其行号。</td>
     </tr>
     <tr>
       <td><code>restart</code></td>
       <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
-      <td><code>count: 'verse'</code>时为<code>'poem'</code>，<code>count: 'all'</code>时为<code>'page'</code></td>
-      <td>在哪里重新计数：从不（<code>'document'</code>，贯穿一本书的各章），每个一级标题处（<code>'chapter'</code>），每个一级或二级标题处（<code>'section'</code>），每一页（<code>'page'</code>），或每首<code>:::verse</code>诗（<code>'poem'</code>）。诗的<code>lineStart=N</code>和<code>:::numbering</code>指令的<code>lines=N</code>可以在任何位置重新计数，不论哪种模式。</td>
+      <td><code>count: 'verse'</code> 时为 <code>'poem'</code>，<code>count: 'all'</code> 时为 <code>'page'</code></td>
+      <td>行号在何处重置：全书连续（<code>'document'</code>，跨章接续）、每个一级标题（<code>'chapter'</code>）、每个一级或二级标题（<code>'section'</code>）、每一页（<code>'page'</code>），或每首 <code>:::verse</code> 诗（<code>'poem'</code>）。此外，诗块围栏上的 <code>lineStart=N</code> 与 <code>:::numbering</code> 指令的 <code>lines=N</code> 可在任意位置手动重置行号。</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>重新计数后第一行的行号。</td>
+      <td>每次重新计数后第一行的起始编号。</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
       <td><code>'outer'</code></td>
-      <td>行号所在的一侧。<code>'outer'</code>是远离书脊的一侧：奇数页的右边、偶数页的左边，右翻书则相反。<code>'inner'</code>是书脊一侧。<code>'left'</code>和<code>'right'</code>在每一页都一样。<code>'start'</code>和<code>'end'</code>跟随文档的方向：在从右到左的书中，<code>'start'</code>是右边。<code>'side'</code>把行号放进<code>'oneAndHalf'</code>版面（<code>layout.sideColumnRole: 'floats'</code>）的侧栏，贴齐侧栏靠正文的一边（不使用<code>gap</code>）；没有侧栏的页面上退回<code>'outer'</code>。</td>
+      <td>行号放置的页边一侧。<code>'outer'</code> 位于远离书脊的外侧（左翻书奇数页在右、偶数页在左，右翻书相反），<code>'inner'</code> 位于靠向书脊的内侧；<code>'left'</code> 与 <code>'right'</code> 在所有页面保持固定左右；<code>'start'</code> 与 <code>'end'</code> 跟随阅读方向（从右向左书籍中 <code>'start'</code> 在右）。<code>'side'</code> 将行号放入 <code>'oneAndHalf'</code> 版式（<code>layout.sideColumnRole: 'floats'</code>）的侧栏中并紧贴正文一侧（忽略 <code>gap</code>），无侧栏的页面回退为 <code>'outer'</code>。</td>
     </tr>
     <tr>
       <td><code>multiColumn</code></td>
       <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
       <td><code>'outer-edges'</code></td>
-      <td>并排有两栏或更多正文栏的页面。<code>'outer-edges'</code>把第一栏的行号放在其左边，最后一栏的放在其右边；中间各栏按<code>'each'</code>处理。<code>'gutter'</code>把行号放在栏间：第一栏的在其右边，其余各栏的在其左边。<code>'each'</code>把每一栏的行号都放在<code>position</code>指定的一侧。</td>
+      <td>两栏及以上页面的行号放置规则。<code>'outer-edges'</code> 将首栏行号放在左边、末栏放在右边，中间各栏按 <code>'each'</code> 处理。<code>'gutter'</code> 将行号放入栏间空隙（首栏在右侧，其余各栏在左侧）。<code>'each'</code> 让每一栏均按 <code>position</code> 指定的一侧放置行号。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>从栏边到行号的距离；<code>em</code>为行号自身的字号。</td>
+      <td>栏边与行号之间的水平间距；<code>em</code> 相对行号自身字号。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code>让每个行号靠向正文：在左边页边中右对齐，在右边页边中左对齐。<code>'left'</code>和<code>'right'</code>在本页最宽行号的宽度内对齐。</td>
+      <td><code>'auto'</code> 让行号朝正文一侧对齐（在左页边右对齐，在右页边左对齐）。<code>'left'</code> 与 <code>'right'</code> 则以本页最宽行号的宽度为基准对齐。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>正文字体族</td>
-      <td>行号的字体。与其他字体族一样加载和嵌入。</td>
+      <td>行号所用的字体族，与其他字体一样参与加载与嵌入。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>行号的字号；<code>em</code>为正文字号。</td>
+      <td>行号的字号；<code>em</code> 相对正文字号。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
@@ -354,19 +355,19 @@ interface LineNumbersConfig {
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>用斜体排行号。</td>
+      <td>是否以斜体排行号。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>正文颜色</td>
-      <td>行号的颜色。链接到调色板的颜色会跟随篇和章节的调色板。</td>
+      <td>行号的颜色；绑定到调色板的颜色会自动跟随篇和章的调色板切换。</td>
     </tr>
     <tr>
       <td><code>format</code></td>
       <td><code>string</code></td>
       <td>十进制</td>
-      <td>行号的写法，可用任何一种<a href="/zh/docs/configuration-page-layout#编号格式的写法">编号格式写法</a>（<code>'lower-roman'</code>、<code>'arabic-indic'</code>、<code>'一'</code>…）。十进制行号用文档的数字（<code>numerals</code>）书写。未知的名称按十进制编号，并给出<code>unknownNumberFormat</code>警告。</td>
+      <td>行号格式，支持任意一种<a href="/zh/docs/configuration-page-layout#编号格式的写法">编号格式写法</a>（<code>'lower-roman'</code>、<code>'arabic-indic'</code>、<code>'一'</code>……）。十进制行号遵循文档的 <code>numerals</code> 设置；未知名称回退为十进制并报告 <code>unknownNumberFormat</code> 警告。</td>
     </tr>
   </tbody>
 </table>
@@ -383,21 +384,21 @@ lineNumbers: {
 }
 ```
 
-哪些行计数，哪些不计：
+哪些行参与计数，哪些行会被跳过：
 
-- **从不计数**：标题、题注、表格和图片、独立公式、设计文字（章首页、书眉）、脚注和章末注、目录、索引和参考文献的条目，以及空白页。
-- **标注框和散文**。标注框中的文字不计数；`count: 'verse'`时散文也不计数，除非它所用的段落样式设了`lineNumbers: true`；设了`lineNumbers: false`的样式从不计数（见[段落样式](/zh/docs/configuration-styles#段落样式)）。
-- **单首诗**。诗的开始行可以写`numbered=false`（它的诗行不计数）、`lineStart=N`（它的第一行为N，并从这里重新计数）和`interval=N`。`:::numbering{lines=N}`让下一个计入的行编为N，不论它在哪里。见[文档格式 › `:::verse`](/zh/docs/document-format-directives#verse)和[`:::numbering`](/zh/docs/document-format-directives#numbering)。
+- **始终排除**：标题、题注、表格与插图、独立公式、版面设计槽位文字（章首与书眉）、脚注与章末注、目录、索引与参考文献条目，以及空白页。
+- **标注框与散文**：标注框内的文字默认不计数；`count: 'verse'` 下普通散文也不计数，除非其段落样式显式设置了 `lineNumbers: true`。相反，设置了 `lineNumbers: false` 的段落样式永远不计数（见[段落样式](/zh/docs/configuration-styles#段落样式)）。
+- **单首诗覆盖**：`:::verse` 围栏行支持 `numbered=false`（不计行号）、`lineStart=N`（重置首行编号为 N）以及 `interval=N`（覆盖步长）。在正文任意位置插入 `:::numbering{lines=N}` 也能将下一个计入的行重置为 N。见[文档格式 › `:::verse`](/zh/docs/document-format-directives#verse)与[`:::numbering`](/zh/docs/document-format-directives#numbering)。
 
-逐章排版的书中，`restart: 'document'`通过`continuation.lineNumber`把计数从一章带到下一章。`continuationAfter`直接从文本数出诗行；`count: 'all'`时计数取决于排版结果，所以宿主程序要传入上一章文档的`lastLineNumber`，沙盒就是这样做的。
+在分章排版的书籍中，`restart: 'document'` 会通过 `continuation.lineNumber` 将行号接续至下一章。对于诗歌，`continuationAfter` 可直接从源码推算行数；而 `count: 'all'` 的计数取决于最终断行结果，因此需要由宿主程序将上一章的 `lastLineNumber` 传入下一章（沙盒正是这样处理的）。
 
-`position: 'side'`时，行号与侧栏中的框、题注和图共用侧栏。与其中之一重叠的行号照样画出，两者都不移动，构建会给出指向该编号行的内容警告`lineNumberOverlap`。
+当 `position: 'side'` 与侧栏内的标注框、题注或插图共用同一侧栏时，即使两者发生位置重叠，行号仍会照常绘制且双方均不偏移位置，同时构建会发出指向该编号行的内容警告 `lineNumberOverlap`。
 
-**输出**。Canvas、PDF、HTML阅读器和固定版式EPUB都会画出行号。在带标签的PDF中，行号是版面工件，每个都带一个空的`/ActualText`，所以复制或提取出的文字从一行直接接到下一行，不含行号。HTML输出中的行号对辅助技术隐藏（`aria-hidden`），也不能选中，不会进入复制的文字。流式EPUB的行由阅读系统排，只保留诗行的行号：在诗节起始一侧的页边放一个`pt-line-number` span（同样`aria-hidden`），紧挨着印刷版中带行号的每个诗行。在VDT中，行号是每页的一个设计槽位（`page.lineNumbers`，其中的文字块标记为`artifact`）和一张标记列表（`page.lineNumberMarks`：`number`、`label`、`columnIndex`、`blockId`、`lineIndex`）；文档记录`lastLineNumber`。
+**输出与无障碍支持**。Canvas、PDF、HTML 阅读器与固定版式 EPUB 均会绘制已配置的行号。在带标签的 PDF 中，行号被标记为版面工件（artifact）并附带空的 `/ActualText`，确保复制或提取文本时行与行顺畅相连，不会混入行号；HTML 输出中行号同样带有 `aria-hidden` 且不可选中。流式 EPUB 由于会在阅读设备端动态折行，因此只保留诗歌行号：在诗节起始侧页边为印刷版带号诗行插入带有 `aria-hidden` 的 `pt-line-number` span。在 VDT 中，每页会记录 `page.lineNumbers`（标记为 `artifact` 的文本块）与 `page.lineNumberMarks`（含 `number`、`label`、`columnIndex`、`blockId`、`lineIndex`），文档对象上则记录 `lastLineNumber`。
 
-**不支持**：竖排文字中的行号、印出某一行行号的交叉引用、按行号对应的注释，以及表格单元格、题注或代码清单各行的行号。
+**暂不支持**：竖排文档中的行号、引用特定行号的交叉引用、按行号关联的注释，以及表格单元格、题注或代码块内部的行号。
 
-在沙盒中，这些设置位于版面设计面板的**行号**一节。解析函数和精简函数的用法与其他各节相同；字体、字重和颜色取自正文：
+在沙盒中，这些选项位于版面设计面板的**行号**一节。程序化辅助函数会从已解析的正文配置中继承未指定的字体、字重与颜色：
 
 ```ts
 import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
@@ -408,15 +409,15 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // 未设置的�
 
 ## 交叉引用
 
-`crossRefs`属性设定[交叉引用](/zh/docs/document-format-notes-references#交叉引用与锚点)在编号或页码前后印出的文字，以及未设`style`的`:ref`采用的样式。每个模板用`{n}`表示编号的位置；没有`{n}`的模板，编号放在文字之后，中间用不换行空格（`"§"`印为*§ 3.2*）。未设定的模板取决于文档语言：中文为`第{n}章` / `第{n}节` / `第{n}页`，英文为*chapter / section / p.*，西班牙文为*capítulo / sección / pág.*，日文为`第{n}章` / `{n}節` / `{n}ページ`，阿拉伯文为`الفصل {n}` / `القسم {n}` / `ص {n}`，法文、德文、意大利文、葡萄牙文、加泰罗尼亚文、荷兰文、希腊文和使用西里尔字母的语言（俄文为`глава {n}` / `раздел {n}` / `с. {n}`）亦各有默认文字。
+交叉引用能确保书稿增删章节、调整插图或重排页码后，文中提及的所有章节号与页码依然精准对应。`crossRefs` 属性用于设定[交叉引用](/zh/docs/document-format-notes-references#交叉引用与锚点)在编号或页码前后搭配的引导语，以及 `:ref` 未指定 `style` 时的默认呈现样式。模板中的 `{n}` 代表解析出的编号位置；若模板省略 `{n}`，编号会通过不换行空格附在文字之后（例如 `"§"` 会印作 *§ 3.2*）。未设定的模板自动遵循文档语言：中文为 `第{n}章` / `第{n}节` / `第{n}页`，英文为 *chapter / section / p.*，西班牙文为 *capítulo / sección / pág.*，日文为 `第{n}章` / `{n}節` / `{n}ページ`，阿拉伯文为 `الفصل {n}` / `القسم {n}` / `ص {n}`，法文、德文、意大利文、葡萄牙文、加泰罗尼亚文、荷兰文、希腊文与西里尔字母语言（如俄文 `глава {n}` / `раздел {n}` / `с. {n}`）亦各有原生默认写法。
 
 ```ts
 interface CrossRefsConfig {
-  chapter?: string;  // Words around a level-1 heading's number: "chapter {n}".
-  section?: string;  // Around any other heading's number: "section {n}".
-  page?: string;     // Around a page number: "p. {n}".
-  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // A :ref without style=.
-  breakLabels?: boolean; // A label of words breaks at its spaces.
+  chapter?: string;  // 一级标题编号的包裹模板，如 "第{n}章" 或 "chapter {n}"。
+  section?: string;  // 其余级别标题编号的包裹模板，如 "第{n}节" 或 "section {n}"。
+  page?: string;     // 页码的包裹模板，如 "第{n}页" 或 "p. {n}"。
+  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // :ref 未设 style= 时的默认样式。
+  breakLabels?: boolean; // 是否允许由多个词组成的引用标签在空格处断行。
 }
 ```
 
@@ -434,56 +435,56 @@ interface CrossRefsConfig {
       <td><code>chapter</code></td>
       <td><code>string</code></td>
       <td>随语言</td>
-      <td>指向一级标题的引用：<code>"第&#123;n&#125;章"</code>。编号模板已含文字的标题（<code>第&#123;1:一&#125;章</code>、<code>Chapter &#123;1&#125;</code>）照原样印出。</td>
+      <td>指向一级标题的引用模板，例如 <code>"第&#123;n&#125;章"</code>。若标题自身的编号模板已包含前缀词（如 <code>第&#123;1:一&#125;章</code>、<code>Chapter &#123;1&#125;</code>），则直接按原样印出，不会重复叠加。</td>
     </tr>
     <tr>
       <td><code>section</code></td>
       <td><code>string</code></td>
       <td>随语言</td>
-      <td>指向二至六级标题的引用：<code>"第&#123;n&#125;节"</code>、<code>"§ &#123;n&#125;"</code>。</td>
+      <td>指向二至六级标题的引用模板，例如 <code>"第&#123;n&#125;节"</code>、<code>"§ &#123;n&#125;"</code>。</td>
     </tr>
     <tr>
       <td><code>page</code></td>
       <td><code>string</code></td>
       <td>随语言</td>
-      <td>页码引用（<code>style=page</code>）：<code>"第&#123;n&#125;页"</code>、<code>"p. &#123;n&#125;"</code>。</td>
+      <td>页码引用模板（<code>style=page</code>），例如 <code>"第&#123;n&#125;页"</code>、<code>"p. &#123;n&#125;"</code>。</td>
     </tr>
     <tr>
       <td><code>defaultStyle</code></td>
       <td><code>'default' | 'number' | 'title' | 'page'</code></td>
       <td><code>'default'</code></td>
-      <td>未设<code>style=</code>时，指向标题或锚点的<code>:ref</code>印出什么。<code>'default'</code>：有编号的标题印出“章”“节”之类的词和编号，无编号的印标题，锚点印其文字。已设<code>style</code>的引用保持不变，指向图表的引用不受影响。</td>
+      <td>指向标题或锚点的 <code>:ref</code> 未指定 <code>style=</code> 时的输出样式。<code>'default'</code> 对有编号的标题印出「章」「节」引导词与编号，对无编号标题印出标题文字，对锚点印出锚点文字。显式指定了 <code>style=</code> 的引用不受影响，指向图表的引用也保持不变。</td>
     </tr>
     <tr>
       <td><code>breakLabels</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>引用的标签由文字组成时，允许在其中的空格处断行：<code>[文字]{'{#id}'}</code>锚点的文字、标题或框的标题、用<code>text="…"</code>自定的文字（指向图或表的引用也一样）。这时标签里的空格随行拉伸和压缩，引用仍是一个链接；其中的词不断词。在这样的标签里，数字、罗马数字或单个字母不与前面的词分开（<code>Fig. 1a</code>、<code>plate IV</code>）。带编号或页码的标签（<em>section 3.2</em>、<em>p. 112</em>、<em>Fig. 1.7</em>、<em>Theorem 2</em>）从不断开，即使模板里用的是普通空格。<code>false</code>把每个标签都当作一个词来排，内部不断行，与postext 1.27及以前相同。在<code>configVersion</code> 12之前保存的配置，如果正文含有引用，读取时按<code>false</code>处理，各行保持原来的位置（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
+      <td>允许由多词构成的文字引用标签在空格处自然断行，涵盖 <code>[文字]{'{#id}'}</code> 锚点文字、标题或标注框标题，以及用 <code>text="…"</code> 指定的自定义文字（含图表引用）。此时标签内的空格会随行端对齐正常伸缩，整个短语仍保持为一个完整链接，内部单词不会被强行断词；数字、罗马数字与单个字母仍紧跟前词不断开（如 <code>Fig. 1a</code>、<code>plate IV</code>）。带编号或页码的标签（<em>section 3.2</em>、<em>p. 112</em>、<em>Fig. 1.7</em>、<em>Theorem 2</em>）即使模板使用普通空格也绝不断开。设为 <code>false</code> 时每个标签视作不可拆分的整体（与 postext 1.27 及更早版本一致）；读取 <code>configVersion</code> 12 之前保存且包含引用的配置时会自动按 <code>false</code> 处理，以保持原有断行不变（见 <a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
     </tr>
   </tbody>
 </table>
 
-交叉引用和其他引用一样，颜色、粗细和倾斜取自`bodyText.referenceColor`、`referenceBold`、`referenceItalic`。
+交叉引用与其他行内引用一样，文字颜色、粗细与倾斜状态均继承自 `bodyText.referenceColor`、`referenceBold` 与 `referenceItalic`。
 
 ## 引用
 
-`citations`属性选择引用样式，并决定引用和参考文献表的外观。标记语法见[引用与参考文献](/zh/docs/document-format-notes-references#引用与参考文献)；样式由`postext-citeproc`包负责应用。
+学术专著、教材与论文往往需要严格遵循文献引注规范。`citations` 属性用于选定引文样式，并控制文中引注、注释引文与文末参考文献表的排版外观。标记语法详见[引用与参考文献](/zh/docs/document-format-notes-references#引用与参考文献)，样式规则由 `postext-citeproc` 包负责执行。
 
 <YouTubeVideo film="citationStyles" />
 
 ```ts
 interface CitationsConfig {
-  style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… or 'custom'
-  customStyle?: string;    // a whole CSL style (.csl XML), used with style: 'custom'
-  locale?: string;         // CSL locale; the document language when unset
-  link?: boolean;          // citations link to their entries
+  style?: string;          // 'apa'、'ieee'、'chicago-notes-bibliography'……或 'custom'
+  customStyle?: string;    // 完整的 CSL XML 内容，在 style 为 'custom' 时使用
+  locale?: string;         // CSL 语言区域；未设置时沿用文档语言
+  link?: boolean;          // 将文中引文链接至对应的参考文献条目
   marker?: 'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner';
   collapseRanges?: boolean;
   notes?: 'footnote' | 'warichu';
   numbering?: 'book' | 'chapter';
-  hyphenateNames?: boolean; // false: the cited authors' names are never divided
+  hyphenateNames?: boolean; // 设为 false 可避免所引作者的姓氏在行末被断词拆开
   bibliography?: {
-    title?: string;        // unset: the document language's word; '' or ' ': none
+    title?: string;        // 未设置时取文档语言的默认标题；'' 或 ' ' 表示不印标题
     scope?: 'book' | 'chapter';
     auto?: boolean;
     fontSize?: Dimension;
@@ -513,151 +514,151 @@ interface CitationsConfig {
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td><code>'apa'</code></td>
-      <td>内置样式的id（见<a href="/zh/docs/document-format-notes-references#样式">样式</a>）或<code>'custom'</code>。样式决定引用和条目的内容：姓名、日期、顺序、标点，以及引用是否排成注释。</td>
+      <td>内置引文样式 ID（见<a href="/zh/docs/document-format-notes-references#样式">样式</a>）或 <code>'custom'</code>。样式决定了作者与日期的书写格式、排序规则、标点符号，以及引文采用文内标注还是注释形式。</td>
     </tr>
     <tr>
       <td><code>customStyle</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>完整的CSL样式（<code>.csl</code>文件的XML），在<code>style</code>为<code>'custom'</code>时使用。沙盒可以从文件加载它。</td>
+      <td>完整的自定义 CSL 样式文本（<code>.csl</code> 文件的 XML 内容），在 <code>style</code> 设为 <code>'custom'</code> 时生效。在沙盒中可以直接从本地文件上传加载。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>文档语言</td>
-      <td>样式行文所用的CSL语言（<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>en-US</code>、<code>ru-RU</code>、<code>uk-UA</code>、<code>bg-BG</code>、<code>sr-Cyrl-RS</code>、<code>mn-MN</code>等）。日文文档按<code>ja-JP</code>处理：叙述式引用用と连接两位作者，作者更多时用ほか省略。</td>
+      <td>样式行文与连接词所采用的 CSL 语言区域（如 <code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>en-US</code>、<code>ru-RU</code>、<code>uk-UA</code>、<code>bg-BG</code>、<code>sr-Cyrl-RS</code>、<code>mn-MN</code> 等）。例如日文文档默认按 <code>ja-JP</code> 处理：叙述式引文用「と」连接两位作者，作者更多时以「ほか」省略。</td>
     </tr>
     <tr>
       <td><code>link</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>引用链接到参考文献表中的条目（PDF中的链接、HTML中的锚点、沙盒中可点击）。</td>
+      <td>将文中的每处引文直接链接到参考文献表对应的条目（生成 PDF 内部跳转链接、HTML 锚点，在沙盒中也可点击定位）。</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
       <td><code>'style'</code></td>
-      <td>顺序编码样式怎样标出引用：按样式本身的写法、<code>[1]</code>、<code>(1)</code>、上标，或<code>〔1〕</code>（竖排时直立）。页码等定位信息写在编号之后。</td>
+      <td>顺序编码样式的引文括号与位置形式：遵循样式原生写法、<code>[1]</code>、<code>(1)</code>、上标，或六角括号 <code>〔1〕</code>（竖排时自动直立）。页码等定位信息紧随编号之后。</td>
     </tr>
     <tr>
       <td><code>collapseRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>连续编号合并为范围：在同一个标记内写作<code>1–3</code>，按IEEE的写法则是<code>[2]–[4]</code>。设为<code>false</code>则逐个列出。</td>
+      <td>将连续的引用编号合并为区间：在同一标记内写作 <code>1–3</code>，按照 IEEE 规范则是 <code>[2]–[4]</code>。设为 <code>false</code> 则逐一列出每个编号。</td>
     </tr>
     <tr>
       <td><code>notes</code></td>
       <td><code>'footnote' | 'warichu'</code></td>
       <td><code>'footnote'</code></td>
-      <td>注释式样式把引用排在哪里：脚注（位置和编号按<code>footnotes</code>的设置），或行内的双行夹注（夹注）。</td>
+      <td>注释式引文样式的排出形式：排为标准脚注（落点与编号沿用 <code>footnotes</code> 配置），或排为行内双行夹注（夹注）。</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>引用在全书连续处理，或每章单独处理（每个文档，以及引用之后的每个一级标题）：顺序编码制每章从1编号，两章都引用的文献在各章取各自的编号；注释式样式在每章第一次引用时写出完整著录。与<code>bibliography.scope: 'chapter'</code>配合使用，章内列表随之采用本章的编号。</td>
+      <td>全书统一连续编号，或每章独立重编（以每个文档以及首次引文后的每个一级标题为界）：顺序编码制在每章从 1 重新起算，多章均引用的文献各自获得本章编号；注释式样式则在每章首次出现时给出完整著录。与 <code>bibliography.scope: 'chapter'</code> 搭配使用时，章末文献表会同步采用本章编号。</td>
     </tr>
     <tr>
       <td><code>hyphenateNames</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>允许按词典给所引作者的姓名断词。设为<code>false</code>时，参考文献中每个人（作者、编者、译者）的姓氏，以及以单个字符串给出的每个名称，只要以大写字母开头出现，都保持完整：在引用中、正文中和文献表中都一样，所以不会有哪一行以<code>(Lup-</code>结束。双姓逐部分判断；作者姓Baker，并不会让<code>baker</code>这个词也保持完整。见<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>。</td>
+      <td>是否允许按断词词典拆分所引作者的姓氏。设为 <code>false</code> 时，参考文献中每位作者、编者、译者的姓氏以及以单个字符串录入的机构名称，只要以大写字母开头出现，在文中引文、正文与文献表中均保持完整，避免行末出现 <code>(Lup-</code> 这样的尴尬断行。复姓逐段判断；匹配区分大小写，作者姓 Baker 并不会阻止小写普通词 <code>baker</code> 正常断词。参见<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>。</td>
     </tr>
     <tr>
       <td><code>bibliography.title</code></td>
       <td><code>string</code></td>
       <td>随语言</td>
-      <td>列表上方的标题（粗体段落）。留空则不印。自定义的标题写在<code>:::bibliography</code>之上。</td>
+      <td>自动插入在文献表上方的标题（以粗体段落排版）。设为空字符串或空格可隐藏该标题，方便你在 <code>:::bibliography</code> 上方自行编写 Markdown 标题。</td>
     </tr>
     <tr>
       <td><code>bibliography.scope</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>全书一份列表，或每章一份，只列该章引用的文献。一个文档含多章时，每个H1开始新的一章列表；开启<code>auto</code>时，没有放<code>:::bibliography</code>的章在章末得到自己的列表。</td>
+      <td>全书汇总一份总参考文献表，或每章各自生成一份仅列出本章所引文献的列表。单份文档包含多个章节时，每个一级标题开启新的一章作用域；开启 <code>auto</code> 时，未显式放置 <code>:::bibliography</code> 的章会在章末自动附带自己的列表。</td>
     </tr>
     <tr>
       <td><code>bibliography.auto</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>没有<code>:::bibliography</code>时，把列表放在正文之后（全书列表放在最后一章之后）。</td>
+      <td>正文中未出现 <code>:::bibliography</code> 指令时，自动在文末追加参考文献表（全书范围则追加在最后一章之后）。</td>
     </tr>
     <tr>
       <td><code>bibliography.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>条目字号；em为正文字号。</td>
+      <td>参考文献条目的字号；<code>em</code> 相对正文字号。</td>
     </tr>
     <tr>
       <td><code>bibliography.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>正文行距</td>
-      <td>条目行距。</td>
+      <td>参考文献条目的行距。</td>
     </tr>
     <tr>
       <td><code>bibliography.hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>无编号条目转行的缩进。</td>
+      <td>无编号条目在转行时的悬挂缩进量。</td>
     </tr>
     <tr>
       <td><code>bibliography.entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>条目之间的间距。</td>
+      <td>相邻参考文献条目之间的纵向间距。</td>
     </tr>
     <tr>
       <td><code>bibliography.labelWidth</code></td>
       <td><code>Dimension</code></td>
-      <td>最长编号</td>
-      <td>编号列表中编号栏的宽度：每个条目的正文，首行和转行都从这个位置开始，所以<code>9.</code>与<code>10.</code>共用同一栏。编号仍是条目文本的一部分。</td>
+      <td>最长编号宽度</td>
+      <td>编号列表中为编号预留的栏宽：每条文献正文的首行与转行均从该宽度之后开始，使 <code>9.</code> 与 <code>10.</code> 对齐在同一个起止区间内。编号本身仍保留在条目文本之中。</td>
     </tr>
     <tr>
       <td><code>bibliography.labelAlign</code></td>
       <td><code>'left' | 'right'</code></td>
       <td><code>'left'</code></td>
-      <td>编号在栏内的位置：靠栏的左边，或靠正文（<code>9.</code>与<code>10.</code>末端对齐）。</td>
+      <td>编号在 <code>labelWidth</code> 栏宽内的对齐方式：靠左对齐，或靠向正文一侧对齐（让 <code>9.</code> 与 <code>10.</code> 的小数点纵向齐平）。</td>
     </tr>
     <tr>
       <td><code>bibliography.doi</code></td>
       <td><code>'link' | 'text' | 'hide'</code></td>
       <td><code>'link'</code></td>
-      <td>DOI和网址作为链接、作为文字或不显示。</td>
+      <td>控制 DOI 与网址的呈现方式：可点击链接、纯文本，或完全隐藏。</td>
     </tr>
     <tr>
       <td><code>bibliography.includeUncited</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>列出全部参考文献，无论是否被引用（相当于<code>nocite: "@*"</code>）。</td>
+      <td>将文献库中的全部书目纳入列表，无论正文是否引用（等价于 <code>nocite: "@*"</code>）。</td>
     </tr>
     <tr>
       <td><code>bibliography.groupByLanguage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>中、日、韩文文献在前，其他在后。仅用于著者-出版年和著者-页码体系：顺序编码的列表保持编号顺序。</td>
+      <td>将中、日、韩文文献排在前面，其余语种文献排在后面。仅对著者–出版年与著者–页码体系生效；顺序编码列表始终保持引用顺序。</td>
     </tr>
   </tbody>
 </table>
 
 ## 印刷版中的链接
 
-`links`属性决定印刷页面怎样交代`[文字](https://…)`这种链接背后的网址。在能跟随链接的输出里（Sandbox画布、PDF、HTML、EPUB、SCORM和Folio），链接照样可以点击；印在纸上却只剩链接文字，读者不知道它指向哪里。链接的写法见[文档格式](/zh/docs/document-format-notes-references#印刷版中的链接)。从postext 1.65起。
+在沙盒画布、PDF、HTML、EPUB、SCORM 和 Folio 等数字输出中，`[文字](https://…)` 这类链接可以直接点击跳转；但一旦印成纸质书，读者在纸面上就看不到链接背后的真实网址了。`links` 属性让你无需修改一字 Markdown 原文，就能在印刷版中通过行内括号网址、脚注或可扫码的二维码还原链接地址。链接语法见[文档格式](/zh/docs/document-format-notes-references#印刷版中的链接)。自 postext 1.65 起支持。
 
 ```ts
 interface LinksConfig {
-  print?: 'none' | 'inline' | 'notes'; // 不加、括号里的网址，或一条注释。
-  show?: 'url' | 'qr' | 'both';        // print: 'notes'时注释印什么。
-  urlDisplay?: 'full' | 'short';       // short：去掉https://、开头的www.和末尾的/。
-  repeat?: 'every' | 'first';          // first：本章已经注过的网址沿用那条注释。
-  visibleUrls?: 'skip' | 'note';       // 文字就是网址本身的链接。
+  print?: 'none' | 'inline' | 'notes'; // 不输出网址、行内附括号网址，或生成脚注。
+  show?: 'url' | 'qr' | 'both';        // print: 'notes' 时注释中印出的内容。
+  urlDisplay?: 'full' | 'short';       // short 会去掉 https://、开头的 www. 与末尾的 /。
+  repeat?: 'every' | 'first';          // first 会在同章已注过该网址时复用原注释编号。
+  visibleUrls?: 'skip' | 'note';       // 处理可见文字本身就是网址的链接。
   qr?: {
-    size?: Dimension;                  // 二维码连同静区的边长。
+    size?: Dimension;                  // 二维码连同静区的整体边长。
     errorCorrection?: 'L' | 'M' | 'Q' | 'H';
-    quietZone?: number;                // 二维码四周的浅色模块数（0–8）。
-    color?: ColorValue;                // 未设置时用注释的颜色。
-    side?: 'start' | 'end';            // 二维码在注释文字的哪一侧。
-    gap?: Dimension;                   // 二维码与文字之间的距离；em为注释字号。
+    quietZone?: number;                // 二维码四周预留的浅色模块数（0–8）。
+    color?: ColorValue;                // 未设置时沿用注释文字颜色。
+    side?: 'start' | 'end';            // 二维码位于注释文字的哪一侧。
+    gap?: Dimension;                   // 二维码与注释文字之间的水平间距；em 相对注文字号。
   };
-  style?: LinkStyleConfig;             // 链接文字的外观（见下文）。
+  style?: LinkStyleConfig;             // 链接文字的视觉样式（见下文）。
 }
 ```
 
@@ -675,72 +676,72 @@ interface LinksConfig {
       <td><code>print</code></td>
       <td><code>'none' | 'inline' | 'notes'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code>只印链接文字，与屏幕上相同。<code>'inline'</code>在链接文字后加上括号括起的网址，强调样式与周围文字相同；网址本身也是链接，按网址的规则断行。<code>'notes'</code>在链接文字后加注码，并排一条注释，印出网址、可打开网址的二维码，或两者都印（<code>show</code>）。链接注释就是脚注：与用<code>[^id]</code>写的注释共用编号，遵循<code>footnotes.placement</code>、<code>numbering</code>、<code>numberFormat</code>和注释的样式。</td>
+      <td><code>'none'</code> 仅印出链接文字，与电子阅读器中相同。<code>'inline'</code> 在链接文字后附带括号括起的网址，并沿用周围文字的强调样式；网址本身仍可点击，并按网址规则自然断行。<code>'notes'</code> 在链接文字后加上注码，并生成一条包含网址、可打开网址的二维码或两者兼有的注释（由 <code>show</code> 决定）。链接注释与 <code>[^id]</code> 脚注共用一套编号、落点、格式与排版样式。</td>
     </tr>
     <tr>
       <td><code>show</code></td>
       <td><code>'url' | 'qr' | 'both'</code></td>
       <td><code>'url'</code></td>
-      <td><code>print: 'notes'</code>时：印网址、打开网址的二维码，或两者都印。有二维码时，注释文字排在二维码旁边，注释的高度不小于二维码。竖排文字的注释只印网址，不印二维码。</td>
+      <td>配合 <code>print: 'notes'</code> 使用：决定注释内印出网址、可扫描的二维码，还是两者并排显示。附带二维码时，注释文字会排在二维码旁侧，注释块高度不小于二维码本身。竖排文字下的注释仅印出网址，不印二维码。</td>
     </tr>
     <tr>
       <td><code>urlDisplay</code></td>
       <td><code>'full' | 'short'</code></td>
       <td><code>'full'</code></td>
-      <td>网址的写法。<code>'short'</code>去掉<code>https://</code>或<code>http://</code>、开头的<code>www.</code>和末尾的<code>/</code>：<code>https://www.example.com/</code>印作<code>example.com</code>。链接本身仍指向完整的网址。</td>
+      <td>控制印出的网址繁简度。<code>'short'</code> 会省去开头的 <code>https://</code> 或 <code>http://</code>、<code>www.</code> 以及末尾斜杠 <code>/</code>（例如 <code>https://www.example.com/</code> 印作 <code>example.com</code>），同时底层的可点击链接依然指向完整网址。</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>'every' | 'first'</code></td>
       <td><code>'every'</code></td>
-      <td><code>print: 'notes'</code>时：每个链接各有一条注释；设为<code>'first'</code>时，如果同一章前面的链接已经注过这个网址，后面的链接只印那条注释的编号，不再添加注释。每遇到一级标题重新计算。</td>
+      <td>配合 <code>print: 'notes'</code> 使用：<code>'every'</code> 为每个链接各自生成注释；设为 <code>'first'</code> 时，若本章前面已经为同一网址生成过注释，后续链接只沿用那条注释的编号，不再重复占版。每遇到一级标题重置。</td>
     </tr>
     <tr>
       <td><code>visibleUrls</code></td>
       <td><code>'skip' | 'note'</code></td>
       <td><code>'skip'</code></td>
-      <td>文字已经是网址的链接，如<code>[https://example.com](https://example.com)</code>。<code>'skip'</code>保持原样，但在<code>show: 'qr'</code>或<code>'both'</code>时仍为二维码加一条注释。<code>'note'</code>与其他链接一样处理。</td>
+      <td>处理显示文字本身就是网址的链接（如 <code>[https://example.com](https://example.com)</code>）。<code>'skip'</code> 保持原样不重复打印网址，但若开启了 <code>show: 'qr'</code> 或 <code>'both'</code>，仍会为二维码生成一条注释；<code>'note'</code> 则与其他链接一视同仁。</td>
     </tr>
     <tr>
       <td><code>qr.size</code></td>
       <td><code>Dimension</code></td>
       <td><code>15mm</code></td>
-      <td>二维码的边长，包括静区。二维码最多占栏宽的40%。为了让手机摄像头读得出来，每个模块至少要有三分之一毫米：网址越长，模块越多，二维码也就要越大。</td>
+      <td>二维码含静区在内的整体边长，上限为栏宽的 40%。为保证手机摄像头稳定识别，建议单个模块边长不少于三分之一毫米（0.33 mm）：网址越长编码网格越密集，适当放大尺寸会更稳妥。</td>
     </tr>
     <tr>
       <td><code>qr.errorCorrection</code></td>
       <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
       <td><code>'M'</code></td>
-      <td>纠错等级。模块数不变而网址还有余地时，编码器会自动提高等级。</td>
+      <td>二维码最低纠错等级。若当前模块数在容纳网址后仍有富余空间，编码器会自动提升纠错等级。</td>
     </tr>
     <tr>
       <td><code>qr.quietZone</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>二维码四周的浅色模块数，0到8。在页面上一个就够了：注释的纸面和二维码旁的间距会补足静区。</td>
+      <td>二维码四周留白的浅色模块数（0 到 8）。在纸质版面上设为 1 通常已经足够，因为页边距与 <code>qr.gap</code> 会进一步补足空白安全区。</td>
     </tr>
     <tr>
       <td><code>qr.color</code></td>
       <td><code>ColorValue</code></td>
-      <td>注释的颜色</td>
-      <td>深色模块的颜色，未设置时为<code>footnotes.color</code>。颜色要与纸面有足够的反差。</td>
+      <td>注释颜色</td>
+      <td>深色模块的颜色，未设置时沿用 <code>footnotes.color</code>。请确保与纸张底色之间保持足够的明暗反差。</td>
     </tr>
     <tr>
       <td><code>qr.side</code></td>
       <td><code>'start' | 'end'</code></td>
       <td><code>'end'</code></td>
-      <td>二维码在注释文字的哪一侧：行尾（从左到右的文字为右侧）或行首。二维码与注释第一行对齐。</td>
+      <td>二维码放置在注释文字的哪一侧：行尾侧（从左向右排版时为右侧）或行首侧。二维码顶部与注释第一行对齐。</td>
     </tr>
     <tr>
       <td><code>qr.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>二维码与注释文字之间的距离；<code>em</code>为注释字号。</td>
+      <td>二维码与注释文字之间的水平距离；<code>em</code> 相对注文字号。</td>
     </tr>
   </tbody>
 </table>
 
-印刷版用二维码和简短网址把读者引到网上：
+印刷版中用简短网址与二维码引导读者访问线上资源的典型配置：
 
 ```ts
 links: {
@@ -752,20 +753,20 @@ links: {
 }
 ```
 
-- **哪些链接**。只处理`http:`和`https:`网址。`mailto:`、`tel:`和指向书中某处的链接照原样印出。Postext把`<https://…>`和裸露的网址当作普通文字，它们本来就印在页面上，所以不加任何东西。
-- **哪些位置**。段落、列表项、引文块和框内的文字。标题（其文字会进入目录和书眉）和参考文献条目（其DOI和URL按`citations.bibliography.doi`处理）保持不变。脚注里的链接无论`print`怎样设置，都把网址印在括号里，因为注释不能再加注释。
-- **每个版本一份配置**。出版者通常在电子版保留`print: 'none'`，在印刷版的配置里设置`print: 'notes'`和`show: 'both'`；两版的Markdown完全相同。
-- **PDF**。二维码以矢量绘制，本身是指向该网址的链接。在带标签的PDF中，它是`Link`里的一个`Figure`，以网址作为替代文字。
+- **处理范围**：仅转换 `http:` 与 `https:` 链接。`mailto:`、`tel:` 以及指向书内位置的锚点链接均按原样排版；`<https://…>` 自动链接与裸露网址本身已经可见，同样不会重复添加附注。
+- **生效位置**：包括正文段落、列表项、引文块与标注框中的文字。标题（其文字会流入目录与书眉）以及参考文献条目（由 `citations.bibliography.doi` 单独控制）保持不变。脚注内部出现的链接无论 `print` 如何配置，一律将网址排在括号中，因为脚注不能再套嵌脚注。
+- **一稿多版**：出版方通常在电子版配置中保持 `print: 'none'`，在印刷版配置中开启 `print: 'notes'` 与 `show: 'both'`——两套版本共用完全一致的 Markdown 书稿。
+- **PDF**：二维码以矢量图形绘制，自身即是指向对应网址的可点击区域。在带标签的 PDF 中，它被封装为 `Link` 内的 `Figure` 元素，并以目标网址作为替代文本。
 
 ### 链接样式
 
-`links.style` 决定链接文字的外观：颜色和下划线。样式只在绘制时加上，不参与排版，所以有没有它页面都排得一样，每种输出都可以选择是否显示。常见做法是在读者会点击的输出（HTML、EPUB、SCORM）中给链接加颜色和下划线，纸面则交给 `print: 'notes'`。自 postext 1.68 起。
+`links.style` 用来设定可点击链接文字的颜色与下划线。由于样式仅在最终绘制阶段生效、绝不参与排版度量，因此开启与否都不会改变页面断行与分页，你可以放心地为不同输出分别定制视觉外观。常见的搭配是：在 HTML、EPUB、SCORM 等交互式输出中为链接着色并加下划线，而在纸质印刷版中保持黑色正文外观，交给 `print: 'notes'` 交代网址。自 postext 1.68 起支持。
 
 ```ts
 interface LinkStyleConfig {
-  color?: ColorValue;                                  // 未设置时为文字颜色。
+  color?: ColorValue;                                  // 未设置时沿用周围文字颜色。
   underline?: 'none' | 'solid' | 'dotted' | 'dashed';
-  underlineColor?: ColorValue;                         // 未设置时为链接颜色。
+  underlineColor?: ColorValue;                         // 未设置时沿用链接文字颜色。
   outputs?: ('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[];
 }
 ```
@@ -784,30 +785,30 @@ interface LinkStyleConfig {
       <td><code>style.color</code></td>
       <td><code>ColorValue</code></td>
       <td>文字颜色</td>
-      <td>链接文字的颜色。未设置时，链接沿用周围文字的颜色（在粗体或斜体中则为其颜色）。链接到调色板的颜色随调色板变化。</td>
+      <td>链接文字的颜色。未设置时沿用周围文字颜色（处于粗体或斜体中时沿用对应样式的颜色）。绑定到调色板的颜色会随篇与章节的调色板同步变化。</td>
     </tr>
     <tr>
       <td><code>style.underline</code></td>
       <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
       <td><code>'none'</code></td>
-      <td>链接文字下方的线：无、实线、点线或虚线。</td>
+      <td>链接文字下方的下划线线型：无、实线、点线或虚线。</td>
     </tr>
     <tr>
       <td><code>style.underlineColor</code></td>
       <td><code>ColorValue</code></td>
       <td>链接颜色</td>
-      <td>下划线的颜色；未设置时为链接颜色，再无则为文字颜色。</td>
+      <td>下划线的颜色；未设置时跟随链接文字颜色，再未设置则跟随正文颜色。</td>
     </tr>
     <tr>
       <td><code>style.outputs</code></td>
       <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
       <td><code>['html', 'epub', 'scorm']</code></td>
-      <td>绘制样式的输出：Sandbox 画布、Folio、PDF、HTML 查看器与 <code>renderToHtml</code>、EPUB 和 SCORM 包。其他输出把链接排得与周围文字相同；列表为空则任何输出都不绘制。</td>
+      <td>指定哪些输出会绘制链接样式：沙盒画布、Folio、PDF、HTML 查看器与 <code>renderToHtml</code>、EPUB 以及 SCORM 包。未列出的输出会将链接排得与普通文字无异；传入空数组则所有输出均不着色加线。</td>
     </tr>
   </tbody>
 </table>
 
-一个带二维码注释的印刷版，其数字输出为链接加颜色和下划线：
+一套配置同时兼顾「印刷版二维码脚注」与「电子版蓝色实线链接」：
 
 ```ts
 links: {
@@ -820,13 +821,13 @@ links: {
 }
 ```
 
-- **哪些链接。** 所有 Markdown 链接：网址、`mailto:`、`tel:` 以及指向书中某处的链接。链接到参考文献条目的引文、`:ref` 和索引中的页码保留各自的颜色。
-- **下划线。** 位于基线下 0.13 em，粗 0.06 em，贯穿链接的词语及其间的空格；跨两行的链接每行都有下划线。竖排文字只加颜色，不加下划线。
-- **粗细与倾斜。** 不属于样式：它们会改变词语宽度，共用同一排版的输出就无法再有所不同。
-- **宿主。** 自行绘制页面的宿主需指明输出：`renderPageToCanvas(page, doc, canvas, { output: 'folio' })`、`renderToHtml(doc, { output: 'epub' })`。PDF、EPUB 和 SCORM 的生成器会自行指明。`linkStyleFor(doc.config.links, output)` 返回某个输出采用的样式，或 `undefined`。
-- **可重排 EPUB。** 没有样式时，链接仍像以前一样以文字颜色加下划线。样式列出 `epub` 时，样式表中写入其颜色和线条。
+- **适用范围**：覆盖所有 Markdown 链接（`http:`、`https:`、`mailto:`、`tel:` 以及书内链接）。指向参考文献的引文、`:ref` 交叉引用以及索引页码仍各自保留专用的颜色设定。
+- **下划线几何位置**：画在基线下方 0.13 em 处，线宽 0.06 em，连续贯穿链接词组及其间的空格；跨两行折断的链接在每行都会绘制下划线。竖排文字仅应用链接颜色，不绘制下划线。
+- **不改变字重与倾斜**：`links.style` 有意排除了粗体与斜体开关，因为字宽变化会破坏多输出共用同一排版的分页一致性。
+- **宿主调用**：自行渲染页面的宿主程序需要显式声明目标输出，例如 `renderPageToCanvas(page, doc, canvas, { output: 'folio' })` 或 `renderToHtml(doc, { output: 'epub' })`（内置的 PDF、EPUB 与 SCORM 导出器会自动传入）。可调用 `linkStyleFor(doc.config.links, output)` 查询特定输出生效的样式（无样式时返回 `undefined`）。
+- **流式 EPUB**：未配置链接样式时，链接仍保留阅读器默认的正文颜色与下划线；当 `outputs` 包含 `'epub'` 时，生成的样式表会写入自定义的链接颜色与线型。
 
-解析函数和精简函数的用法与其他各节相同：
+解析与精简辅助函数的用法与其他配置节相同：
 
 ```ts
 import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
@@ -834,7 +835,7 @@ import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkS
 
 ## 目录
 
-`toc`属性决定`:::toc`指令印出什么（参见[文档格式](/zh/docs/document-format-directives#toc)）。目录由文档的**大纲**汇编而成，大纲包含每个标题及其编号和页码标签，以及每个`:::part`，所以目录会跟着各章变化：给某章改名、把它移到另一篇、修改它的作者，条目都会随之改变。一个条目依次是：单独一栏的标题编号、标题、前导符、右边缘的页码标签，然后是可选的副标题行；篇则是由`parts.design`设计的一行。
+`toc` 属性控制 `:::toc` 指令印出的目录外观与结构（参见[文档格式](/zh/docs/document-format-directives#toc)）。目录直接由文档的**大纲**汇编而成——其中记录了每一级标题、编号、实际页码标签以及每个 `:::part` 篇分隔块。因此，无论你是改写章名、把某一章挪到另一篇，还是更新作者署名，目录条目都会随之自动更新。常规目录条目依次包含独立的编号栏、标题文字、引导点前导符、右缘对齐的页码标签以及可选的副标题行；篇分隔行则按 `parts.design` 自定义版式渲染。
 
 <YouTubeVideo film="contents" />
 
@@ -868,106 +869,106 @@ const config: PostextConfig = {
     <tr>
       <td><code>levels</code></td>
       <td><code>TocLevelConfig[]</code></td>
-      <td>一级</td>
-      <td>要列出的标题级别，每一级都可设定条目的字体样式：<code>fontFamily</code>、<code>fontSize</code>、<code>lineHeight</code>（默认为正文行距，使目录落在网格上）、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>indent</code>（整个条目的缩进）、<code>numberWidth</code> / <code>numberGap</code>（编号栏的宽度和间隔，标题从编号栏之后开始；编号在栏内右对齐；某个编号比<code>numberWidth</code>宽时，如<code>الفصل الحادي عشر</code>或<code>第十二章</code>，该级的编号栏加宽到最宽的编号）、<code>numberFontFamily</code>、<code>numberFontSize</code>、<code>numberFontWeight</code>、<code>numberColor</code>、<code>marginTop</code>、<code>marginBottom</code>。未设置的字段继承正文。无论编号用什么字体和字号，它都落在标题第一行的基线上，Canvas、HTML和PDF中都是如此（postext 1.4及以前，编号像列表项目符号那样以x字高居中，所以展示字体或较大的字号会浮在标题上方）。自己编写的渲染器可以从条目块的<code>bulletBaselineY</code>取得这条基线；<code>bulletY</code>仍是编号em框的中点，与1.4相同，所以在这个新字段出现之前写的渲染器，仍把编号画在原来的位置。</td>
+      <td>仅一级标题</td>
+      <td>指定目录纳入的标题级别及各级别的条目字体样式：<code>fontFamily</code>、<code>fontSize</code>、<code>lineHeight</code>（默认取正文行距，使目录严密对齐基线网格）、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>indent</code>（整条缩进）、<code>numberWidth</code> / <code>numberGap</code>（编号栏宽与间距，标题从栏后起排，编号在栏内右对齐；若出现宽于 <code>numberWidth</code> 的编号如 <code>الفصل الحادي عشر</code> 或 <code>第十二章</code>，该级编号栏会自动加宽至最宽编号）、<code>numberFontFamily</code>、<code>numberFontSize</code>、<code>numberFontWeight</code>、<code>numberColor</code>、<code>marginTop</code> 与 <code>marginBottom</code>。未设置的字段继承正文。无论编号使用何种字体与字号，在 Canvas、HTML 与 PDF 中都精准落在标题首行的基线上（postext 1.4 及以前曾像列表项目符号一样按 x 字高居中，导致大字号展示字体向上浮起）。自定义渲染器可通过条目块的 <code>bulletBaselineY</code> 读取这条基线；<code>bulletY</code> 仍保留 1.4 版的 em 框中点以保持向后兼容。</td>
     </tr>
     <tr>
       <td><code>unnumbered</code></td>
       <td><code>TocEntryStyleConfig</code></td>
       <td>—</td>
-      <td>为样式设了<code>numbered: false</code>的标题（如序言）单独设定的样式：它们不印编号，从该级别的<code>indent</code>处齐头开始。</td>
+      <td>为样式设了 <code>numbered: false</code> 的无编号标题（如序言、前言）单独定制样式：这类条目不印编号，直接从对应级别的 <code>indent</code> 位置齐头起排。</td>
     </tr>
     <tr>
       <td><code>pageNumber</code></td>
       <td>object</td>
-      <td>一级条目的字体，正文字重</td>
-      <td>页码标签的<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>，以及<code>width</code>（默认<code>2em</code>）：右边缘为它预留的栏宽，页码在栏内右对齐。</td>
+      <td>一级条目字体，正文字重</td>
+      <td>设定行尾右对齐页码标签栏的样式：<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>，以及预留栏宽 <code>width</code>（默认 <code>2em</code>）。</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
-      <td><code>char</code>在标题和页码之间的空当里重复排出，并且右对齐，使相邻条目的点上下对齐（<code>'. '</code>会把点拉开）；<code>gap</code>是标题和前导符之间至少保留的距离。前导符排入能放下的全部字符，按它所用字体把整串字符作为一个整体来测量，所以如果某种字体会把相邻句点的字偶距拉开，得到的是更少的点，而不是一直顶到页码的点。（postext 1.4及以前按单个点计数，在这类字体中前导符会从标题一直延伸进页码。）标题长到不给页码标签留位置时，会稍早一点换行。前导符至少排三个字符：只放得下一两个时，这一行不排前导符，因为页码前孤零零的一个点读起来像句号。在带标签的PDF中，这些点是版面工件，不出现在提取的文字中。正文在其<a href="/zh/docs/configuration-text#制表位">制表位</a>处排出同样的前导符。</td>
+      <td>在标题末尾与页码之间重复填充 <code>char</code> 并右对齐，使上下条目的引导点纵向成行（使用 <code>'. '</code> 可拉开点距）；<code>gap</code> 规定标题与首个引导点之间的最小安全距离。Postext 会使用实际字体把整串引导符作为整体测量，因此即便某些字体在相邻句点间带有较大字偶距，也只会排入合适数量的圆点，不会顶撞页码（postext 1.4 及以前仅按单点宽度估算，在这类字体下容易串进页码）。标题过长即将侵占页码栏时会自动提前换行；引导符至少需要三个字符才显示，只放得下一两个时不印（避免页码前孤立的点被误读为句号）。带标签 PDF 中引导点被标记为版面工件，不混入提取文本。正文中的<a href="/zh/docs/configuration-text#制表位">制表位</a>同样共用这套前导符排版机制。</td>
     </tr>
     <tr>
       <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
-      <td>页码的</td>
-      <td>引导点自己的颜色、字体、字号和字重（自 postext 1.52 起），就像原书目录中与页码分开、用彩色小点排的引导线。省略的项保持没有它时的样子：条目行中为页码的设置。以<code>em</code>为单位的<code>fontSize</code>按该字号计算。除非<code>parts.leader</code>另行设置，篇名行的<code>{'{leader}'}</code>也沿用这些设置。</td>
+      <td>随页码设置</td>
+      <td>独立设置引导点的颜色、字体、字号与字重（自 postext 1.52 起），方便还原原版书中以彩色细点排成的目录引导线。省略的项在普通条目中继承页码样式（以 <code>em</code> 表示的 <code>fontSize</code> 也以该字号为基准）。除非 <code>parts.leader</code> 另有覆盖，篇名行中的 <code>{'{leader}'}</code> 也会沿用这些设定。</td>
     </tr>
     <tr>
       <td><code>subtitle</code></td>
       <td>object</td>
       <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
-      <td>条目下的第二行，取自标题属性（<code>attr</code>），比如章的作者，有自己的<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>（默认<code>true</code>）、<code>color</code>和额外的<code>indent</code>。这一行使用条目的行距，从不与标题分开。</td>
+      <td>在条目下方附加第二行文字，内容取自标题属性（<code>attr</code>，例如章节作者），可独立设置 <code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>（默认 <code>true</code>）、<code>color</code> 与额外缩进 <code>indent</code>。该行沿用条目的行距，且永不与上方标题分离跨栏。</td>
     </tr>
     <tr>
       <td><code>parts.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>篇名页是否在目录中占一行。</td>
+      <td>是否在目录中为 <code>:::part</code> 篇名页生成一行分隔条目。</td>
     </tr>
     <tr>
       <td><code>parts.breakBefore</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>除第一篇外，每个篇行前都另起一页，使每一篇的各章单独列在一页上。在模板页的框里，如果这个框可以接续，就在这里截断它。自postext 1.43起。</td>
+      <td>除第一篇外，在每个篇行之前强制分页，让每一篇及其下辖章节各自独立成页。在可接续流动的模板页框中会在此处截断接续至下一框。自 postext 1.43 起支持。</td>
     </tr>
     <tr>
       <td><code>parts.design</code></td>
       <td><code>DesignSlot</code></td>
       <td>空</td>
-      <td>篇行的设计；它的容器就是这一行（栏宽×<code>height</code>）。占位符有<code>{'{number}'}</code>、<code>{'{numberDecimal}'}</code>、<code>{'{numberRoman}'}</code>…、<code>{'{titleText}'}</code>和<code>{'{pageNumber}'}</code>（篇名页的页码标签；使用<code>parts.page: false</code>时不另设篇名页，取这一篇的内容开始的那一页，即书眉切换到这一篇的那一页；在逐章排版的书中，位于章末的篇块指向下一章的第一个内容页）。链接到调色板的颜色采用这一篇自己的<code>palette</code>，所以每个篇名行都用各自的颜色。为空时，以一级条目的字体样式排出<code>{'{number} {titleText}'}</code>（中间是一级标题的<code>numberSeparator</code>）和页码。<code>{'{leader}'}</code>在同一个文本元素中，把目录的<code>leader</code>放在它前后两段文字之间：<code>{'{number} {titleText}{leader}{pageNumber}'}</code>让标题位于行首、页码位于行尾，前导点排在两者之间，紧贴页码，并与两侧文字各隔<code>gap</code>，和条目行的做法一致。此时该元素占满整行宽度（<code>auto</code>宽度会延伸到容器边缘）；标题放不下时截断标题，不截断页码；关闭前导符（<code>leader.enabled: false</code>）时中间留空。在篇行之外以及竖排页面上，<code>{'{leader}'}</code>不输出任何内容。在带标签的PDF和HTML中，前导点不计入读出的文字。</td>
+      <td>篇分隔行的自定义版式设计槽位，容器尺寸为「栏宽 × <code>height</code>」。支持占位符 <code>{'{number}'}</code>、<code>{'{numberDecimal}'}</code>、<code>{'{numberRoman}'}</code>……、<code>{'{titleText}'}</code> 与 <code>{'{pageNumber}'}</code>（取篇名页页码；若设了 <code>parts.page: false</code> 不设独立篇名页，则取该篇正文开始且书眉切换至本篇的那一页；在分章排版书籍中，放在章末的篇指令指向下一章的首个内容页）。绑定到调色板的颜色会自动读取每一篇各自的 <code>palette</code>。留空时，系统会按一级条目字体样式排出 <code>{'{number} {titleText}'}</code>（中间采用一级标题的 <code>numberSeparator</code>）与页码。在单个文本元素中写入 <code>{'{leader}'}</code> 即可在前后文字间生成引导线（如 <code>{'{number} {titleText}{leader}{pageNumber}'}</code>）：此时该元素撑满行宽（<code>auto</code> 宽度延展至容器边缘），标题过长时截断标题而非页码，关闭引导符（<code>leader.enabled: false</code>）时中间自动留空。在篇行之外及竖排页面中 <code>{'{leader}'}</code> 不输出任何内容；带标签 PDF 与 HTML 中前导点均不计入朗读文本。</td>
     </tr>
     <tr>
       <td><code>parts.leader</code></td>
       <td>object</td>
       <td>—</td>
-      <td>篇名行<code>{'{leader}'}</code>的外观：<code>color</code>、<code>fontFamily</code>、<code>fontSize</code>（以元素字号为基准的<code>em</code>）和<code>fontWeight</code>，逐项覆盖<code>leader</code>的外观；两者都未设置的项沿用文本元素自身的。自 postext 1.52 起。要把页码放进单独的元素（换一种字体，或加一个框），就把这一行做成三个元素：标题锚定在行的左边，页码锚定在右边，两者之间是只含<code>{'{leader}'}</code>的引导线元素，锚定为<code>{"{ to: '#title', edge: 'right-of' }"}</code>，宽度为<code>{"width: { to: '#page', edge: 'left' }"}</code>。无论页码元素落在哪里，引导点都在距它<code>gap</code>处停下。</td>
+      <td>逐项覆盖篇名行内 <code>{'{leader}'}</code> 的外观：<code>color</code>、<code>fontFamily</code>、<code>fontSize</code>（<code>em</code> 相对所在文本元素字号）与 <code>fontWeight</code>，两者均未设置时沿用文本元素自身样式（自 postext 1.52 起）。若需要将页码放进独立元素（例如换字体或加色块底框），可将篇行拆成三个元素：标题锚定左端，页码锚定右端，中间放一个仅包含 <code>{'{leader}'}</code> 的引导线元素，设置锚定为 <code>{"{ to: '#title', edge: 'right-of' }"}</code>、宽度为 <code>{"width: { to: '#page', edge: 'left' }"}</code>，无论页码落点如何变化，引导点都会精准停在距页码 <code>gap</code> 处。</td>
     </tr>
     <tr>
       <td><code>parts.height</code>、<code>marginTop</code>、<code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code>、<code>0</code>、<code>0</code></td>
-      <td>行高及其上下的空白。<code>em</code>是正文字号，所以默认行高是正文字号的两倍，而不是两行正文：正文为9.5/13.5 pt时它是19 pt。要让一行占两行正文，就用<code>pt</code>给出高度（这里是<code>27pt</code>）。</td>
+      <td>篇分隔行的高度及上下留白。这里的 <code>em</code> 相对正文字号，因此默认 <code>2em</code> 等于两倍正文字号而非两行行距（例如 9.5/13.5 pt 正文下为 19 pt）。若要严格占满两行基线网格行高，请直接用 <code>pt</code> 指定高度（本例为 <code>27pt</code>）。</td>
     </tr>
     <tr>
       <td><code>groups.keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让目录的每一组排在同一栏、同一页上：一组由组首行（见<code>groups.head</code>）及其下的全部条目组成，直到下一个同级或更高级的组首为止。所在栏的剩余空间放不下的组，连同组首行一起移到下一栏或下一页，它离开的那一栏提前结束。紧挨在目录上方的标题（目录自己的标题）在第一组移动时随它一起移动。比一整栏还高的组会被拆开：它从放得下组首和<code>groups.minEntriesAfterHead</code>个条目的位置开始，之后延续到的每一栏都重新以组首行开头（<code>groups.continuation</code>）。每个跨栏拆开的组都会报告<code>tocGroupSplit</code>警告（见<a href="/zh/docs/configuration-programmatic-usage#文档中的警告">文档中的警告</a>）。<code>:::toc{'{keep="…"}'}</code>可以为单个目录覆盖这一设置（见<a href="/zh/docs/document-format-directives#toc">文档格式</a>）。自postext 1.34起。</td>
+      <td>尽量让目录的每个逻辑分组保持在同一栏、同一页内：一组由组首行（见 <code>groups.head</code>）及其下辖全部条目构成，直至下一个同级或更高级别的组首为止。若当前栏剩余空间放不下整组，整组会连同组首一起顺移至下一栏或下一页（若第一组发生顺移，紧贴目录上方的目录标题也会一并跟随）。对于比整栏还高的超大分组，只有当剩余空间至少能放下组首及 <code>groups.minEntriesAfterHead</code> 个条目时才在此开始并跨栏拆分，并在后续每一栏顶端重复打印组首行（<code>groups.continuation</code>），同时发出 <code>tocGroupSplit</code> 警告（见<a href="/zh/docs/configuration-programmatic-usage#文档中的警告">文档中的警告</a>）。可在单个 <code>:::toc</code> 指令上通过 <code>:::toc{'{keep="…"}'}</code> 覆盖此设置（见<a href="/zh/docs/document-format-directives#toc">文档格式</a>）。自 postext 1.34 起支持。</td>
     </tr>
     <tr>
       <td><code>groups.head</code></td>
       <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
       <td><code>'part'</code></td>
-      <td>由什么作组首：篇行（<code>'part'</code>：一篇及其各章），或某一标题级别的条目（<code>1</code>：一章及其各节；要列出各节，需要<code>levels</code>或<code>:::toc{'{levels="1-2"}'}</code>）。以标题级别作组首时，紧挨在组首上方的篇行随该组一起排，所以篇行不会单独留在栏底；级别高于组首的条目（组首为<code>2</code>时的章）各自单独排。下面没有条目的组首不构成一组。其他值一律按<code>'part'</code>处理，并给出报告。</td>
+      <td>指定由什么开启分组：篇行（<code>'part'</code>：一篇及其各章），或指定级别的标题条目（如 <code>1</code> 表示一章及其各节；需通过 <code>levels</code> 或 <code>:::toc{'{levels="1-2"}'}</code> 纳入各节）。以标题级别作为组首时，紧挨组首上方的篇行会跟随该组一同移动，避免篇行孤零零留在栏底；级别高于组首的条目（如组首为 <code>2</code> 时的章标题）各自独立成块；下辖无子条目的组首不构成组。非法值会回退为 <code>'part'</code> 并报告警告。</td>
     </tr>
     <tr>
       <td><code>groups.minEntriesAfterHead</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>拆开的组至少要与组首行排在一起的条目数：剩余空间放不下组首和这么多条目时，该组从下一栏开始。设为<code>0</code>时，组首可以单独排在栏末。</td>
+      <td>拆分跨栏的分组时，首栏内组首下方至少须容纳的条目数量；若不足此数，整组整体移至下一栏。设为 <code>0</code> 时允许组首独自留在栏尾。</td>
     </tr>
     <tr>
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>被拆开的组每延续到一栏，就在栏顶重复的组首行：编号和标题，后接<code>mark</code>，用斜体，不排前导符，也不排页码（在篇名行中，接续标记成为<code>{'{titleText}'}</code>的一部分，按篇行设计自己的字体样式排出，<code>{'{pageNumber}'}</code>不输出任何内容）。<code>mark</code>默认取文档语言的续表后缀：英语、西班牙语、加泰罗尼亚语和葡萄牙语为<em>(cont.)</em>，法语为<em>(suite)</em>，德语为<em>(Forts.)</em>，意大利语为<em>(segue)</em>，中文为<em>（续）</em>，日语为<em>（続き）</em>，阿拉伯语为<em>(تابع)</em>，希腊语为<em>(συνέχεια)</em>，俄语为<em>(продолжение)</em>。以全角字符开头的标记与标题紧排。重复的组首行不进入EPUB导航，也不进入流式EPUB的目录。设为<code>enabled: false</code>时，组照样拆开，但不重复组首行。</td>
+      <td>控制分组跨栏拆分后在后续栏顶重复显示的续行组首：印出组首编号与标题，后接斜体的 <code>mark</code> 标记，不排引导符也不印页码（在自定义篇名行中，接续标记会拼入 <code>{'{titleText}'}</code> 并沿用篇名行设计自身的字体样式，<code>{'{pageNumber}'}</code> 留空）。<code>mark</code> 默认取当前语言的续表后缀：英语、西班牙语、加泰罗尼亚语与葡萄牙语为 <em>(cont.)</em>，法语为 <em>(suite)</em>，德语为 <em>(Forts.)</em>，意大利语为 <em>(segue)</em>，中文为 <em>（续）</em>，日语为 <em>（続き）</em>，阿拉伯语为 <em>(تابع)</em>，希腊语为 <em>(συνέχεια)</em>，俄语为 <em>(продолжение)</em>（以全角括号开头的标记紧贴标题排出，不加前导空格）。重复出现的组首行不会收入 EPUB 导航或流式 EPUB 目录。设为 <code>enabled: false</code> 时分组照常拆分，但不重复显示组首。</td>
     </tr>
   </tbody>
 </table>
 
-页码标签就是文档实际印出的那些。`buildDocument()`会用上一遍的标签重新排版带`:::toc`的文档，直到标签稳定（最多再排三遍）；逐章排版整本书的宿主程序则改为以`PostextContent.outline`提供全书大纲，大纲由`contentOutline()`（只从文字得出的标题和篇）和`outlineFromDoc()`（同样的条目，带上某次排版的页码标签）汇编而成；每当该大纲的`outlineKey()`变化，宿主程序就重新排版目录所在的章。每个标题条目都带有目录印出的`number`；有编号的标题还带有`counter`，即该级别的累计序号（已计入`startAt`），与模板印出什么无关，宿主程序在自己的列表中标在章旁的就是它。
+目录上的每个页码标签都严格对应文档最终印出的页码。在单文档构建中，`buildDocument()` 会根据上一遍的页码标签自动迭代重排包含 `:::toc` 的文档，直到页码稳定（最多额外重排三遍）。在分章排版整本书时，宿主程序需要通过 `PostextContent.outline` 传入全书大纲——该大纲由 `contentOutline()`（仅从源码提取标题与篇）与 `outlineFromDoc()`（为条目附上各自排版后的页码标签）组合而成，并在大纲的 `outlineKey()` 发生变化时重排目录所在章节。每个标题条目除了包含目录实际印出的 `number`，凡有编号的标题还附带 `counter`（已计入 `startAt` 的原始累计序号，不受编号模板文本影响），方便宿主应用在自己的侧边栏章节列表中展示。
 
 ## 索引
 
-`index`属性决定`:::index`指令印出什么（参见[文档格式](/zh/docs/document-format-notes-references#索引)）：正文中用`:index[…]`和`:index{term="…"}`标记的词条，经过排序，按首字母分组（中文按拼音首字母或笔画数分组，日文按五十音行分组，参见`groupBy`），每条附上它所在的页码。一个条目由词条、分隔符和页码组成；其下的子条目逐级缩进一步，折行按`turnoverIndent`悬挂缩进，因此不会与子条目对齐。
+`index` 属性控制 `:::index` 指令在书末生成的索引版式与编排规则（参见[文档格式](/zh/docs/document-format-notes-references#索引)）。正文中用 `:index[…]` 或 `:index{term="…"}` 标记的词条会被自动收集、归并排序，并按语种习惯自动分组（西文按首字母、简体中文按拼音首字母、繁体中文按笔画数、日文按五十音行，详见 `groupBy`），在每个词条后附上它出现的所有页码。每个条目由词条、分隔符与页码构成；子条目逐级缩进，而条目本身的折行则通过 `turnoverIndent` 做悬挂缩进，确保不会与下级子条目混为一谈。
 
 ```ts
 const config: PostextConfig = {
   headingStyles: [
-    // 索引排成两栏，放在它自己的标题下。
+    // 让索引排成两栏，放在它自己的无编号标题下。
     { id: 'index', numbered: false, layout: { layoutType: 'double', gutterWidth: { value: 6, unit: 'mm' } } },
   ],
   index: {
@@ -992,112 +993,112 @@ const config: PostextConfig = {
     <tr>
       <td><code>fontFamily</code>、<code>fontSize</code>、<code>lineHeight</code>、<code>fontWeight</code>、<code>color</code></td>
       <td>—</td>
-      <td>正文的设置</td>
-      <td>条目的字体样式。索引的每一行（包括字母标题）都按<code>lineHeight</code>排；索引保持自己的节奏，不对齐基线网格。</td>
+      <td>沿用正文设置</td>
+      <td>索引条目的基础字体样式。索引中的每一行（包括分组标题）均按自身的 <code>lineHeight</code> 紧凑排布，保持独立节奏而不锁定到正文基线网格。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>每一级子条目的缩进。</td>
+      <td>每往下一级子条目递增的缩进量。</td>
     </tr>
     <tr>
       <td><code>turnoverIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>条目折行在本级缩进之外再加的缩进。</td>
+      <td>条目折行时在本级缩进基础上额外增加的悬挂缩进量。</td>
     </tr>
     <tr>
       <td><code>entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>每个主条目上方的空白。</td>
+      <td>每个顶级主条目上方留出的额外间距。</td>
     </tr>
     <tr>
       <td><code>separator</code>、<code>locatorSeparator</code>、<code>rangeSeparator</code></td>
       <td><code>string</code></td>
-      <td><code>', '</code>、<code>', '</code>、<code>'–'</code>；阿拉伯文字中前两项为<code>'، '</code></td>
-      <td>分别印在词条与第一个页码之间、两个页码之间，以及页码范围两端之间的内容。</td>
+      <td><code>', '</code>、<code>', '</code>、<code>'–'</code>；阿拉伯文字前两项为 <code>'، '</code></td>
+      <td>依次指定词条与首个页码之间、多个独立页码之间，以及页码范围起止两端之间的分隔符号。</td>
     </tr>
     <tr>
       <td><code>mergeRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>把同一编号格式的连续页码合并成范围：<code>12, 13, 14</code>印作<code>12–14</code>。主要页码从不合并。</td>
+      <td>将相同编号格式下的连续页码自动合并为区间：例如 <code>12, 13, 14</code> 合并印作 <code>12–14</code>。带有 <code>main</code> 标记的主要页码永不参与合并。</td>
     </tr>
     <tr>
       <td><code>rangeFormat</code></td>
       <td><code>'full' | 'chicago'</code></td>
       <td><code>'full'</code></td>
-      <td>页码范围中第二个数字的写法：写全（<code>234–237</code>），或按<em>The Chicago Manual of Style</em>（9.64）的要求省去与第一个数字相同的位：<code>71–72</code>、<code>100–104</code>、<code>101–8</code>、<code>321–28</code>、<code>1496–500</code>。罗马数字标签总是写全。</td>
+      <td>页码范围终止页码的写法：写全（<code>234–237</code>），或按 <em>The Chicago Manual of Style</em>（§9.64）的省位规则省略相同高位数字：<code>71–72</code>、<code>100–104</code>、<code>101–8</code>、<code>321–28</code>、<code>1496–500</code>。罗马数字页码标签始终写全。</td>
     </tr>
     <tr>
       <td><code>main</code></td>
       <td><code>{'{ bold?, italic? }'}</code></td>
       <td>粗体</td>
-      <td>主要页码（标记上带<code>main</code>）的排法。</td>
+      <td>带 <code>main</code> 标记的主要页码所采用的强调样式。</td>
     </tr>
     <tr>
       <td><code>see</code></td>
       <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
-      <td>按语言，斜体（阿拉伯文字和日文为正体）</td>
-      <td>参见项前面的引导词。未设置时随文档语言而定：<em>See</em> / <em>See also</em>、<em>Véase</em> / <em>Véase también</em>、<em>Voir</em> / <em>Voir aussi</em>、见 / 另见（繁体中文为見 / 另見）等。中文索引把参见项放在句号之后，不加空格：<code>贾琏 12。见贾政</code>。</td>
+      <td>随语言，斜体（阿拉伯文字与日文为正体）</td>
+      <td>「参见」与「另见」交叉引用的引导词与样式。未设置时自动匹配文档语言：<em>See</em> / <em>See also</em>、<em>Véase</em> / <em>Véase también</em>、<em>Voir</em> / <em>Voir aussi</em>、见 / 另见（繁体中文为見 / 另見）等。中文索引将参见项紧跟在句号之后且不加空格，如 <code>贾琏 12。见贾政</code>。</td>
     </tr>
     <tr>
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
-      <td>按语言（默认<code>'. '</code>）</td>
-      <td>参见项前印出的分隔符。英文、西班牙文和阿拉伯文为句点，与<em>The Chicago Manual of Style</em>的做法相同（<code>Firearms. See weapons</code>）；法文、意大利文、德文、希腊文和用西里尔字母书写的斯拉夫语言为逗号（<code>pierrier, voir éboulis</code>、<code>Geröllhalde, siehe Schutthalde</code>）；葡萄牙文按ABNT NBR 6034的要求用空格（<code>Aviação ver Aeronáutica</code>），加泰罗尼亚文按IEC的<em>Manual d'estil</em>也用空格；中文为<code>'。'</code>（<code>贾琏 12。见贾政</code>），日文为全角空格。由索引自己的<code>locale</code>决定，未设置时取文档的语言。内置标签的大小写随分隔符而变：在句点、<code>!</code>或<code>?</code>之后首字母大写，在其他符号之后小写（英文中用<code>', '</code>时为<code>scree, see talus</code>）。自定义标签按原样印出。</td>
+      <td>随语言（默认 <code>'. '</code>）</td>
+      <td>印在参见引导词之前的分隔符号。英文、西班牙文与阿拉伯文遵循 <em>The Chicago Manual of Style</em> 采用句点（<code>Firearms. See weapons</code>）；法文、意大利文、德文、希腊文与西里尔字母斯拉夫语言采用逗号（<code>pierrier, voir éboulis</code>、<code>Geröllhalde, siehe Schutthalde</code>）；葡萄牙文按 ABNT NBR 6034 规范、加泰罗尼亚文按 IEC <em>Manual d'estil</em> 均采用空格（<code>Aviação ver Aeronáutica</code>）；中文用 <code>'。'</code>（<code>贾琏 12。见贾政</code>）；日文用全角空格。规则依据索引自身的 <code>locale</code>（未设时取文档语言）。内置标签在句点、<code>!</code> 或 <code>?</code> 后自动首字母大写，其余符号后小写（如英文设为 <code>', '</code> 时印作 <code>scree, see talus</code>）；自定义标签则按原样印出。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>文档的语言</td>
-      <td>按哪种语言的字母顺序给条目排序（BCP 47标签，由<code>Intl.Collator</code>读取）。在西班牙语中，<em>ñ</em>排在<em>n</em>之后，并单独成组；重音符号从不影响顺序。</td>
+      <td>文档语言</td>
+      <td>指定排序所用的语言规则（BCP 47 标签，交由 <code>Intl.Collator</code> 执行）。例如西班牙语中 <em>ñ</em> 排在 <em>n</em> 之后并单设一组，重音符号则不影响字母排序。</td>
     </tr>
     <tr>
       <td><code>groupBy</code></td>
       <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>组标题按什么划分。<code>'letter'</code>：排序键的首字母。<code>'pinyin'</code>：以汉字开头的条目归入其拼音读音的拉丁首字母之下（贾宝玉归入<code>J</code>），拉丁字母的排序键归入其字母，排在该字母的中文条目之后（排序器把拉丁字母排在汉字之后）：<code>sort="jia mu"</code>排在<code>J</code>组末尾。<code>'stroke'</code>：按第一个字的笔画数分组，<code>一畫</code>、<code>二畫</code>…（简体中文为<code>一画</code>…）。<code>'gojuon'</code>：假名条目归入其五十音行，あ行、か行 … わ行；<code>'kana'</code>则归入其首个假名（片假名与平假名共用组标题）；两者都按日文索引的JIS X 4061顺序排序：依据读音（标记的<code>yomi</code>，否则用其注音的假名读音，否则用<code>sort</code>，否则用文字本身），片假名按平假名排，小假名按大假名排，ー按它前面的元音排，清音在浊音前，浊音在半浊音前；符号在最前，然后是按数值排序的数字，然后是按字母分组的拉丁词，最后是假名；仍以汉字开头的条目报为<code>indexReadingMissing</code>，排在假名之后，不归入任何组。<code>'none'</code>：不设组标题；符号、数字和词语之间只用<code>groups.marginTop</code>隔开。<code>'auto'</code>让日文索引（<code>ja</code>、<code>ja-*</code>）按五十音行分组，简体中文索引（<code>zh</code>、<code>zh-Hans</code>、<code>zh-CN</code>）按拼音分组，繁体中文索引（<code>zh-Hant</code>、<code>zh-TW</code>、<code>zh-HK</code>）按笔画分组，其他语言按字母分组。条目按组标题所依据的排序规则排序：按拼音分组的<code>zh-Hant</code>索引按拼音排序。读音和笔画数来自排序器（CLDR）；遇到它读错的字（把重阳的重读作<em>zhòng</em>，把行业的行读作<em>xíng</em>），就给标记设一个<code>sort</code>键，改用只有所需读音的字来写，这样它就会排到正确的位置：重阳用<code>sort="崇阳"</code>，行业用<code>sort="航业"</code>。没有中文排序数据的浏览器排出的拼音或笔画索引不带组标题。</td>
+      <td>设置索引分组与排序方式。<code>'letter'</code> 按排序键首字母分组。<code>'pinyin'</code> 将汉字词条归入其拼音首字母之下（如「贾宝玉」归入 <code>J</code>），使用拉丁排序键的条目同归该字母并排在汉字词条之后（<code>sort="jia mu"</code> 落在 <code>J</code> 组末尾）。<code>'stroke'</code> 按首字笔画数分组，生成 <code>一畫</code>、<code>二畫</code>……（简体中文为 <code>一画</code>……）。<code>'gojuon'</code> 将假名条目按五十音行分组（あ行、か行……わ行），<code>'kana'</code> 则按首个假名分组（平假名与片假名共用组标题），两者均遵循日文索引 JIS X 4061 顺序：依次依据 <code>yomi</code>、注音假名、<code>sort</code> 或词条原文读音排序，片假名折算为平假名、小假名折算为大假名、长音符号「ー」折算为前一元音，并按清音、浊音、半浊音依次排列；整体顺序为符号、按数值排序的数字、按字母分组的拉丁词、假名（仍以汉字开头且缺失读音的条目会报告 <code>indexReadingMissing</code> 并排在假名之后且不分组）。<code>'none'</code> 不印组标题，符号、数字与文字之间仅靠 <code>groups.marginTop</code> 隔开。<code>'auto'</code> 根据语言自动选择：日文（<code>ja</code>、<code>ja-*</code>）按五十音行，简体中文（<code>zh</code>、<code>zh-Hans</code>、<code>zh-CN</code>）按拼音，繁体中文（<code>zh-Hant</code>、<code>zh-TW</code>、<code>zh-HK</code>）按笔画，其余语言按字母。条目排序始终与分组规则同步（例如按拼音分组的 <code>zh-Hant</code> 索引也会按拼音排序）。读音与笔画数据来自 CLDR；若遇到多音字误判（如把「重阳」的重读成 <em>zhòng</em>、把「行业」的行读成 <em>xíng</em>），只需在标记上指定同音无歧义汉字的 <code>sort</code> 键即可纠正排序位置（如重阳用 <code>sort="崇阳"</code>，行业用 <code>sort="航业"</code>）。在缺少中文排序数据的运行环境中，拼音或笔画索引会自动退化为不显示组标题。</td>
     </tr>
     <tr>
       <td><code>ignoreArticle</code></td>
       <td><code>boolean</code></td>
-      <td>阿拉伯文为<code>true</code></td>
-      <td>阿拉伯文词条排序和分组时视同没有开头的冠词<code>ال</code>（<code>ٱل</code>）：البصرة归入ب，排在بدر和بغداد之间，印出时保持原样。<code>الله</code>保留冠词；自带<code>sort</code>键的词条按该键原样排序。无论此项如何，阿拉伯文索引都忽略元音符号和延长符（tatweel），把أ إ آ ٱ归入ا，并把ؤ按و、ئ和ى按ي、ة按ه排序。</td>
+      <td>阿拉伯文为 <code>true</code></td>
+      <td>排序与分组阿拉伯文词条时自动忽略词首定冠词 <code>ال</code>（或 <code>ٱل</code>）：例如 البصرة 会归入 ب 组并排在 بدر 与 بغداد 之间，而印出时仍保留完整拼写。<code>الله</code> 保留冠词；自带 <code>sort</code> 键的词条按该键原样排序。无论此项开关与否，阿拉伯文索引始终忽略元音符号与拉长符（tatweel），将 أ إ آ ٱ 归入 ا，并将 ؤ 按 و、ئ 与 ى 按 ي、ة 按 ه 排序。</td>
     </tr>
     <tr>
       <td><code>groups.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在每组条目上方印一个组标题（<code>A</code>、<code>B</code>…或笔画数，数字为<code>0–9</code>，其余为<code>Symbols</code>；中文为<code>数字</code> / <code>數字</code>和<code>符号</code> / <code>符號</code>）。</td>
+      <td>是否在每组条目上方打印组标题（<code>A</code>、<code>B</code>……或笔画数；数字组默认为 <code>0–9</code>、符号组为 <code>Symbols</code>；中文分别为 <code>数字</code> / <code>數字</code> 与 <code>符号</code> / <code>符號</code>）。</td>
     </tr>
     <tr>
       <td><code>groups.fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code></td>
       <td>—</td>
-      <td>条目的设置，字重<code>700</code></td>
-      <td>字母标题的字体。它按条目的行距排。</td>
+      <td>沿用条目设置，字重 <code>700</code></td>
+      <td>组标题的字体样式，同样依照索引条目的行距排布。</td>
     </tr>
     <tr>
       <td><code>groups.marginTop</code></td>
       <td><code>Dimension</code></td>
-      <td>索引的一行</td>
-      <td>每组上方的空白，不论有没有组标题；第一组上方没有（它与标题的距离由标题决定），栏顶也没有。</td>
+      <td>索引的一行行高</td>
+      <td>每组上方的垂直间距（无论是否显示组标题）；第一组上方（由所在标题决定间距）以及栏顶处不留白。</td>
     </tr>
     <tr>
       <td><code>groups.splitMinEntries</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>一栏或一页在某一组中间结束时，该组留在栏尾的条目数和转到下一栏栏首的条目数的下限。取<code>2</code>时，不会有条目单独留在栏尾的组标题之下，也不会有条目单独排在下一栏栏首、后面紧接下一组：两条或三条的组整组移到下一栏，四条及以上的组只在两边各留两条的位置分开。一条指一个条目块（主条目或子条目，连同排在它上方的组标题和无页码的上级条目）；比一栏还高的组只能在必要处分开。收尾栏带的齐平截断也遵守这条规则，因此最后一组无法分到两栏时，各栏可能相差这一组的行数。取<code>1</code>时，可以在任意两条之间换栏，与postext 1.27及之前相同。自postext 1.28起；此前保存且印有索引的文档保持<code>1</code>（<code>pinLegacyIndexGroupSplit</code>）。</td>
+      <td>当一栏或一页在某一组中间断开时，留在栏尾与顺移到下一栏栏首各自至少须保留的条目数。设为 <code>2</code> 时，绝不会出现组标题下仅剩孤零零一条留在栏尾，也不会在下一栏栏首孤立放一条就紧接下一组：仅含 2 或 3 条的组整组顺移，4 条及以上的组也只在两侧均不少于 2 条的位置拆开（每条指一个主条目或子条目块，连同其上方的组标题或无页码上级条目；比一整栏还高的组则在必要处拆分）。章末收尾栏带的齐底截断同样遵守此规则，因此当末组无法均分时各栏高度可能会相差该组行数。设为 <code>1</code> 则允许在任意两条之间换栏（与 postext 1.27 及更早版本一致）。自 postext 1.28 起提供；旧版保存且印有索引的文档会通过 <code>pinLegacyIndexGroupSplit</code> 自动保持为 <code>1</code>。</td>
     </tr>
     <tr>
       <td><code>groups.symbolsLabel</code>、<code>numbersLabel</code></td>
       <td><code>string</code></td>
-      <td>按语言；<code>'0–9'</code>，中文为<code>'数字'</code> / <code>'數字'</code></td>
-      <td>以符号开头和以数字开头的条目的组标题。</td>
+      <td>随语言；<code>'0–9'</code>，中文为 <code>'数字'</code> / <code>'數字'</code></td>
+      <td>自定义以符号开头及以数字开头条目的组标题文字。</td>
     </tr>
   </tbody>
 </table>
 
-页码与目录一样来自全书大纲：`computeOutline()`和`contentOutline()`把一段文字中的索引标记列为`'indexMark'`类型的条目（带有`indexMark.path`、`sort`、`see`、`seeAlso`、`main`、`range`和`index`），`outlineFromDoc()`给每个条目加上它落在的页，构建过程把这些页记录在`doc.indexMarks`中（每个标记一个`{ sourceStart, pageIndex }`）。`buildDocument()`会重新排版印出自身索引的文档，直到页码稳定；逐章排版整本书的宿主程序把全书大纲作为`PostextContent.outline`交给包含`:::index`的章。`tocOutline()`和`indexOutline()`把大纲拆成目录和索引各自读取的部分，宿主程序可以据此让每一章只依赖它印出的那部分大纲：沙盒只在某个标记移动时重新排版索引章，只在某个标题移动时重新排版目录章。`contentOutline()`还会说明一段文字是否印出索引（`hasIndex`）。
+索引页码同样走全书大纲流水线：`computeOutline()` 与 `contentOutline()` 会把文本中的每个索引标记提取为 `'indexMark'` 类型条目（包含 `indexMark.path`、`sort`、`see`、`seeAlso`、`main`、`range` 与 `index`），而 `outlineFromDoc()` 会从 `doc.indexMarks`（每个标记对应一个 `{ sourceStart, pageIndex }`）读取实际落版页码并附在条目上。在单文档构建中，`buildDocument()` 会自动迭代重排包含索引的文档直至页码稳定；在分章排版整本书时，宿主程序需将全书大纲通过 `PostextContent.outline` 传入包含 `:::index` 的章。借助 `tocOutline()` 与 `indexOutline()`，你可以将大纲拆分成目录和索引各自依赖的部分——例如沙盒就据此做到仅在索引标记位置变动时重排索引章、仅在标题变动时重排目录章；此外，`contentOutline().hasIndex` 可用来判断某段源码是否渲染了索引。

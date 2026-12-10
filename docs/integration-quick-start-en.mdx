@@ -3,31 +3,26 @@
 export const metadata = {
   title: 'Integration: quick start',
   sidebarTitle: 'Quick start',
-  description: 'From an empty project to laid-out pages in postext-viewer: installing from npm, JSR or esm.sh, loading fonts and pictures before painting, turning a selection into a highlight, storing it as an anchor with textAnchor and finding it again with resolveAnchor, in plain JavaScript, React and other frameworks, with the styles and a content security policy',
+  description: 'Go from an empty project to typeset pages in postext-viewer: install from npm, JSR, or esm.sh, preload fonts and images, save user highlights as durable anchors, and integrate with React, Vue, and strict CSPs.',
   lang: 'en',
   lastUpdated: '2026-12-07',
   readingTime: '13 min',
   order: 57,
   parent: 'integration',
-  plainSummary: "This page is for developers. It builds one small example from the start. A chapter is laid out into pages and shown in a web page. A person selects some words and presses a button, and the words get a coloured mark. The example saves the mark so that it still finds its words after the text is corrected. It ends with the same example in React and in other web frameworks.",
+  plainSummary: "This quick start walks developers through building a complete page-viewer example from scratch. You will lay out a Markdown chapter into typeset pages and render them inside a web page. When a reader selects words and clicks a button, your app highlights them and saves a durable anchor that survives future text edits. The guide finishes by showing the same integration in React, Vue, and other web frameworks, along with styling and Content Security Policy rules.",
 };
 
 # Quick start
 
-**One chapter of Markdown, laid out and shown as pages, with a highlight that a person makes on the page and that the host keeps in its own database.**
+**Go from a Markdown chapter to interactive, typeset pages—complete with user highlights that survive edits and persist in your own database.**
 
-The example on this page does four things, in order: it lays a chapter out,
-shows the pages in `postext-viewer`, turns a selection into a highlight, and
-stores the highlight so that it finds its words again in a later version of
-the text. Every name it uses is in `postext` 1.112.0 and `postext-viewer`
-0.10.0.
+In this walkthrough, you will build a complete integration in four steps: lay out a chapter, display its pages in `postext-viewer`, turn a reader's text selection into a highlight, and persist that highlight as a durable anchor so it stays attached even after the manuscript changes. Every API shown here is available in `postext` 1.112.0 and `postext-viewer` 0.10.0.
+
+<Illustration name="IntegrationOverview" data='{"title":"Core building blocks when integrating Postext in code","desc":"Start by calling buildDocument() to compute pages, then add the viewer, editor, or PDF exporter you need.","caption":"Start with the core and add only the packages your product requires.","appTitle":"Your project","appSub":"Web or server","coreTitle":"Layout engine","coreSub":"postext","surfaces":[{"title":"Render on screen","pkg":"canvas / HTML","desc":"Immediate page-by-page rendering"},{"title":"Full viewer","pkg":"postext-viewer","desc":"Book controls, zoom, and tables of contents"},{"title":"Final export","pkg":"postext-pdf","desc":"Print-ready PDF and accessible PDF/UA"}]}' />
 
 ## Install
 
-The two packages are on npm and on JSR, with the same code and the same
-version numbers. `postext` lays the text out and answers questions about the
-pages; `postext-viewer` shows the pages and reports what a person does on
-them. The viewer lists `postext` as a peer dependency, so install both.
+Both packages are published to npm and JSR with identical code and matching version numbers. `postext` computes the page layout and answers geometric queries about it; `postext-viewer` renders those pages and reports user interactions. Because `postext-viewer` declares `postext` as a peer dependency, install both together:
 
 ```sh
 npm install postext postext-viewer
@@ -43,12 +38,12 @@ npm install postext postext-viewer
   </thead>
   <tbody>
     <tr>
-      <td>The engine</td>
+      <td>Layout engine</td>
       <td><code>postext</code></td>
       <td><code>@postext/postext</code></td>
     </tr>
     <tr>
-      <td>The viewer</td>
+      <td>Page viewer</td>
       <td><code>postext-viewer</code></td>
       <td><code>@postext/viewer</code></td>
     </tr>
@@ -60,22 +55,11 @@ deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
 pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 or later
 ```
 
-From JSR the import names are the JSR names: `postext/annotate` becomes
-`@postext/postext/annotate`, `postext-viewer/react` becomes
-`@postext/viewer/react`. The examples on these pages use the npm names. The
-stylesheet file `postext-viewer/styles.css` is only on npm; the viewer adds
-the same styles itself (see [Styles and a content security policy](#styles-and-a-content-security-policy)).
+When installing from JSR, import using the JSR package names: `postext/annotate` becomes `@postext/postext/annotate`, and `postext-viewer/react` becomes `@postext/viewer/react`. All code examples in these docs use the npm names. Note that the standalone stylesheet `postext-viewer/styles.css` is published only on npm—the viewer injects the exact same CSS automatically by default (see [Styles and a content security policy](#styles-and-a-content-security-policy)).
 
-The engine keeps some state per copy of the module: the pictures registered
-for painting, the fonts it has seen, its measurement caches. The host and
-the viewer must use the same copy. `npx jsr add` and `bunx jsr add` install
-`@postext/postext` under a second name (`@jsr/postext__postext`), which the
-viewer imports, and that gives two copies. With npm and Bun, install the npm
-packages; Deno and pnpm install one copy from JSR.
+**Keep a single copy of the engine.** `postext` holds module-level state—registered resource images, loaded font metadata, and measurement caches—so your application and `postext-viewer` must share the exact same module instance. Avoid `npx jsr add` and `bunx jsr add`, which install `@postext/postext` under a second alias (`@jsr/postext__postext`) that the viewer imports separately, creating two copies. Use the npm packages with npm and Bun; Deno and pnpm deduplicate JSR installs cleanly.
 
-Without a bundler, import the modules from esm.sh. Pin both versions, and
-pin the viewer's copy of the engine to the same one with `?deps=`, so that
-the page loads one copy:
+If you are working without a bundler, import directly from esm.sh. Pin both versions and pass `?deps=` on the viewer URL so the browser loads a single shared copy of `postext`:
 
 ```js
 import { buildDocument } from 'https://esm.sh/postext@1.112.0';
@@ -85,9 +69,7 @@ import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@
 
 ## Show the pages
 
-The page needs a container with a height, and the fonts the design names.
-This example sets the body in EB Garamond and leaves the headings in the
-engine's default heading family, Open Sans; both come from Google Fonts.
+To display typeset pages, you need a container element with an explicit height and the fonts your design specifies. This example sets body text in EB Garamond and keeps the engine's default heading typeface, Open Sans, loading both from Google Fonts:
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
@@ -107,7 +89,7 @@ const config = {
   bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
 };
 
-// Postext measures text with the fonts the browser has loaded.
+// Postext measures text using the fonts the browser has loaded.
 await Promise.all([
   document.fonts.load('16px "EB Garamond"'),
   document.fonts.load('italic 16px "EB Garamond"'),
@@ -118,29 +100,15 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 ```
 
-`buildDocument` lays the text out and returns the document: its pages, each
-line on them, and for every line the offsets of the Markdown it came from.
-`createViewer` shows the pages in a scrolling column, fitted to the
-container's width (`zoom: 'fit-width'`). It paints only the pages in view
-and two on each side, so a long book costs a few pages of canvas.
+`buildDocument` typesets the chapter and returns the full layout model: every page, every line on it, and the exact Markdown character offsets each line came from. `createViewer` displays those pages in a scrolling column fitted to the container width (`zoom: 'fit-width'`). It virtualizes rendering—painting only visible pages plus a two-page buffer on either side—so even a book-length manuscript uses only a handful of canvases.
 
-Pass `markdown` to the viewer as well as the document. The viewer reads the
-selected text from it, finds the word under a double click in it, and puts
-it on the clipboard when the person copies.
+Always pass `markdown` alongside `document`. The viewer uses the source string to extract selected text, detect word boundaries on double-click, and copy clean text to the clipboard.
 
 ### Fonts and pictures before painting
 
-The layout measures every word with the faces the browser has loaded when it
-runs. A face that is still loading is measured as a fallback font, and the
-pages break their lines for that font. Load the faces first.
+Postext measures every word against whatever fonts the browser has ready at layout time. If a web font is still downloading, layout measures a system fallback instead and computes line breaks for the wrong typeface. Always wait for your fonts first.
 
-The example above names each face with `document.fonts.load`, as the pens of
-these pages do. `prepareFonts({ markdown }, config)` of `postext` does the
-same for every face the settings and the text ask for (body, headings,
-lists, running heads, in each weight and slant), and
-`buildDocumentWithFonts(content, config, options)` prepares the faces, lays
-the text out, and lays it out again if the pages turned out to use a face
-that was not there:
+The snippet above loads specific faces manually with `document.fonts.load`, just like the interactive CodePens in these docs. For real documents where you do not want to list every weight and style by hand, `prepareFonts({ markdown }, config)` automatically loads every face required by your configuration and content (body, headings, lists, and running heads across every weight and slant). Even simpler, `buildDocumentWithFonts(content, config, options)` prepares the fonts, runs layout, and automatically re-lays out if any page ended up triggering an additional face:
 
 ```js
 import { buildDocumentWithFonts } from 'postext';
@@ -148,32 +116,22 @@ import { buildDocumentWithFonts } from 'postext';
 const doc = await buildDocumentWithFonts({ markdown }, config);
 ```
 
-Pictures are painted from images the host registers under the `fileId` its
-resources name. The layout reads a picture's size from its resource and
-needs no image; the painting needs it, and paints a grey box marked "Image"
-in its place without it. Register each picture before the viewer paints:
+Images work in two stages. Layout only needs dimensions from the document's resource metadata, so `buildDocument` runs without fetching bitmaps. Painting, however, needs the actual image registered under its resource `fileId`—otherwise the viewer draws a gray placeholder box labeled "Image". Register each image before painting:
 
 ```js
 import { registerResourceImage } from 'postext';
 
 const bytes = await (await fetch('/media/hive.jpg')).blob();
-registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // the resource's bitmap.fileId
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // matches the resource's bitmap.fileId
 ```
 
-A picture or a face that arrives after the pages were painted needs
-`viewer.repaint()`. A face that arrives after the layout needs a new layout
-and `viewer.setDocument(doc, { markdown })`. [Loading books](/en/docs/integration-books#fonts-and-pictures)
-has the whole story: font files the page does not declare, bundles that
-carry their own fonts and pictures, and fonts in a layout worker.
+If an image or font finishes loading after the viewer has already painted, call `viewer.repaint()`. If a font arrived after *layout* ran, re-run layout and pass the new result to `viewer.setDocument(doc, { markdown })`. For custom font files not declared in CSS, self-contained `.ptx` bundles, and off-thread worker fonts, see [Loading books](/en/docs/integration-books#fonts-and-pictures).
 
 <CodePenExample name="viewer-basics" title="Postext · an embeddable page viewer" description="Select text on the pages, add a highlight or a note, and list them, with postext-viewer." height={640} />
 
 ## From a selection to a mark
 
-The viewer reports the selection as a range of the Markdown,
-`{ start, end }`. The offsets count UTF-16 code units in the string the
-document was laid out from, the front matter included. A range read from
-the viewer can be cut out of the Markdown with `markdown.slice(start, end)`.
+When a reader drags across the page, the viewer reports the selection as a `{ start, end }` range in the source Markdown—counting UTF-16 code units from index 0, front matter included. You can extract the exact selected substring with `markdown.slice(start, end)`.
 
 ```js
 let selected = null;
@@ -194,32 +152,21 @@ button.addEventListener('click', () => {
 });
 ```
 
-`selectionchange` fires while the person drags, and once more when the
-selection is cleared. `select` fires once, when a selection is made: the
-pointer is released, a word is double clicked, Shift and an arrow key move
-its end. A host that opens a form for each selection listens to `select`.
+Pick the event that fits your UI: `selectionchange` fires continuously as the user drags and once more when the selection clears, whereas `select` fires once when a selection finishes (pointer release, word double-click, or `Shift` + arrow key). If you want to open a floating toolbar or comment popover after selection completes, listen to `select`.
 
-A mark is `{ id, kind, range }`, with an optional `color`, `label` (the text
-in a note's flag) or `text` (the new words of a `replace` or an `insert`).
-The kinds are `highlight`, `underline`, `strike`, `replace`, `insert`,
-`note` and `box`. `setAnnotations` replaces the whole list. The `id` is the
-host's own: the viewer gives it back when the person presses the mark.
+Each annotation mark has `{ id, kind, range }`, plus optional `color`, `label` (shown on a note's flag), or `text` (replacement or inserted wording for `replace` and `insert`). Supported kinds are `highlight`, `underline`, `strike`, `replace`, `insert`, `note`, and `box`. Calling `setAnnotations` replaces the entire mark list. Use your own record ID for `id`—the viewer hands it right back when a user clicks the mark:
 
 ```js
 viewer.on('annotationclick', ({ id }) => {
-  openRecord(id); // the host's own code
+  openRecord(id); // your application's handler
 });
 ```
 
-Each mark is also a button in the keyboard's tab order, named after its kind
-and its words, and Enter or Space on it fires `annotationclick` too.
+Every mark is also placed in the keyboard tab order as an accessible button named after its kind and covered words, so pressing `Enter` or `Space` fires `annotationclick` too.
 
 ## Keep the mark
 
-A range is only right for the text it was read from. When the author
-changes a sentence before it, its offsets point at other words. Store an
-anchor instead: the range, the words it covered and up to 32 characters on
-each side.
+Raw `{ start, end }` offsets only stay valid until the text changes. Insert one sentence above a highlight and its offsets immediately point to the wrong words. Instead, save a **text anchor**—capturing the range, the highlighted text itself, and up to 32 characters of surrounding context on each side:
 
 ```js
 import { textAnchor } from 'postext/annotate';
@@ -228,20 +175,19 @@ button.addEventListener('click', async () => {
   if (!selected) return;
   const anchor = textAnchor(markdown, selected);
   // { start, end, text: 'hives at dawn', before: '…', after: '…' }
-  const saved = await api.saveHighlight({ chapterId, anchor }); // the host's own API
+  const saved = await api.saveHighlight({ chapterId, anchor }); // your backend API
   marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
   viewer.setAnnotations(marks);
   viewer.setSelection(null);
 });
 ```
 
-When the chapter is opened again, possibly in a later version, each anchor
-is looked for in the Markdown as it is now:
+The next time the chapter opens—even after edits—resolve each stored anchor against the current Markdown:
 
 ```js
 import { resolveAnchor } from 'postext/annotate';
 
-const records = await api.listHighlights(chapterId); // the host's own API
+const records = await api.listHighlights(chapterId); // your backend API
 const lost = [];
 marks = [];
 for (const record of records) {
@@ -259,47 +205,39 @@ viewer.setAnnotations(marks);
   <thead>
     <tr>
       <th>Status</th>
-      <th>Means</th>
-      <th>The host</th>
+      <th>What it means</th>
+      <th>Recommended response</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>The words are where they were.</td>
-      <td>Shows the mark.</td>
+      <td>The words are still at the same offsets.</td>
+      <td>Render the mark as is.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>The words are elsewhere, at the one place where they fit with their context.</td>
-      <td>Shows the mark, and may store the new offsets.</td>
+      <td>The words shifted, and context pinpoints their single new location.</td>
+      <td>Render the mark at the new range, and optionally save the refreshed anchor.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>The words fit at several places and the context does not tell them apart. <code>candidates</code> lists them.</td>
-      <td>Asks the person, or shows the record without a mark.</td>
+      <td>The words match multiple spots and context cannot distinguish them; <code>candidates</code> lists every match.</td>
+      <td>Prompt the user to pick a location, or list the record without a mark on the page.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>The words are no longer in the text.</td>
-      <td>Shows the record without a mark.</td>
+      <td>The anchored words no longer exist in the chapter.</td>
+      <td>Show the record in your sidebar or thread without a page mark.</td>
     </tr>
   </tbody>
 </table>
 
-A book has one Markdown file per chapter, and the offsets count in one of
-them, so the host stores the chapter beside each anchor. When the host
-itself changes the text, `applyEdits` writes the change and moves every
-other anchor with it. [Anchors and edits](/en/docs/integration-anchors) has
-both, and a storage schema.
+Because multi-chapter books store one Markdown file per chapter, always save the chapter ID alongside each anchor. When your application applies text edits itself, `applyEdits` updates the Markdown and shifts every other anchor automatically in one pass. See [Anchors and edits](/en/docs/integration-anchors) for the full API and a ready-to-use database schema.
 
 ## React
 
-`postext-viewer/react` has the viewer as a component. Its props are the
-viewer's options, and its events are props named `onSelect`,
-`onSelectionChange`, `onAnnotationClick` and so on. `document`, `markdown`,
-`annotations` and `selection` are applied to the live viewer when they
-change; the handlers may be new functions on every render.
+`postext-viewer/react` wraps the viewer in a React component. Viewer options map directly to props, and viewer events map to `onSelect`, `onSelectionChange`, `onAnnotationClick`, and so on. Changes to `document`, `markdown`, `annotations`, and `selection` sync directly to the live viewer instance, and event handler props do not need to be memoized.
 
 ```jsx
 import { useEffect, useState } from 'react';
@@ -321,7 +259,7 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
   const [range, setRange] = useState(null);
   const [marks, setMarks] = useState([]);
 
-  // Fonts first, then the layout. A newer text makes the older result stale.
+  // Load fonts first, then run layout; discard stale results if inputs change mid-flight.
   useEffect(() => {
     let current = true;
     buildDocumentWithFonts({ markdown }, config).then((next) => {
@@ -335,7 +273,7 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
   useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
 
   async function highlight() {
-    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // the host's own API
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // your backend API
     setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
     setRange(null);
   }
@@ -357,23 +295,13 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
 }
 ```
 
-The component makes the viewer once, when it mounts, and destroys it when
-it unmounts. Keep `config` the same object between renders (a constant, a
-state, a `useMemo`): a new object each render lays the chapter out again. A
-`ref` on the component is the viewer itself, with every method of
-`createViewer`'s result (`goToPage`, `revealAnnotation`, `pageToClient`…).
+`PostextViewer` creates one viewer instance on mount and destroys it on unmount. Keep `config` referentially stable across renders (as a module constant, state value, or `useMemo`)—passing a fresh object literal on every render re-triggers layout unnecessarily. Attach a `ref` to access every imperative viewer method directly (`goToPage`, `revealAnnotation`, `pageToClient`, and more).
 
-`buildDocumentWithFonts` runs on the page's main thread. For a long chapter,
-or one that changes as a person types, lay it out in a worker (see
-[Layout in a worker](/en/docs/integration-books#layout-in-a-worker)).
+Note that `buildDocumentWithFonts` executes on the main thread. For long manuscripts or live typing previews, offload typesetting to a Web Worker (see [Layout in a worker](/en/docs/integration-books#layout-in-a-worker)).
 
 ## Other frameworks
 
-The viewer is plain JavaScript and needs only an element. In Vue, Svelte,
-Angular or any other framework, make it in the hook that runs once the
-element is in the document, pass changes to it through its methods, and
-destroy it in the hook that runs when the component goes away.
-`viewer.destroy()` removes its elements, its listeners and its canvases.
+Because `postext-viewer` is framework-agnostic JavaScript that only needs a host DOM element, integrating it into Vue, Svelte, Angular, or custom elements follows the same three-step lifecycle: create the viewer once the container mounts, push updates through its methods, and call `viewer.destroy()` on teardown to clean up DOM nodes, event listeners, and canvases.
 
 ```vue
 <script setup>
@@ -384,12 +312,12 @@ import { createViewer } from 'postext-viewer';
 const props = defineProps({ markdown: String, config: Object, marks: Array });
 const emit = defineEmits(['select']);
 const pages = useTemplateRef('pages');
-// A plain variable: the viewer is not reactive state.
+// Keep the viewer in a plain variable rather than reactive state.
 let viewer = null;
 
 onMounted(async () => {
   const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
-  if (!pages.value) return; // unmounted while the layout ran
+  if (!pages.value) return; // guard against unmount while layout was running
   viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
   viewer.on('select', ({ range }) => emit('select', range));
 });
@@ -411,13 +339,13 @@ onBeforeUnmount(() => {
 </template>
 ```
 
-The same three steps, by framework:
+Here are the matching lifecycle hooks across frameworks:
 
 <table>
   <thead>
     <tr>
       <th>Framework</th>
-      <th>Make the viewer in</th>
+      <th>Create the viewer in</th>
       <th>Destroy it in</th>
     </tr>
   </thead>
@@ -430,7 +358,7 @@ The same three steps, by framework:
     <tr>
       <td>Svelte</td>
       <td><code>onMount</code></td>
-      <td>the function <code>onMount</code> returns</td>
+      <td>the cleanup function returned by <code>onMount</code></td>
     </tr>
     <tr>
       <td>Angular</td>
@@ -445,81 +373,76 @@ The same three steps, by framework:
   </tbody>
 </table>
 
-Keep the viewer out of the framework's reactive state. The viewer reports
-its changes through its events, not through its properties, so a proxy
-around it gains nothing.
+Always keep the viewer instance outside your framework's reactivity system. It communicates state changes via events rather than mutated properties, so wrapping it in a reactive proxy adds overhead with zero benefit.
 
 ## Styles and a content security policy
 
-The viewer adds one small stylesheet to the document, in a `<style>` element,
-the first time a viewer is made. The look is set with custom properties on
-the container or any ancestor:
+The first time a viewer initializes, it injects one lightweight `<style>` tag into the document. Customize its appearance by setting CSS custom properties on the container or any ancestor element:
 
 ```css
 #pages {
-  --pv-background: #ecebe6;      /* behind the pages */
+  --pv-background: #ecebe6;      /* canvas backdrop behind the pages */
   --pv-selection: rgb(47 111 214 / .3);
-  --pv-focus: #2f6fd6;           /* the focus ring of the viewer and of each mark */
+  --pv-focus: #2f6fd6;           /* focus ring for the viewer and each mark */
 }
 ```
 
-The full list of properties and classes is in the [Viewer reference](/en/docs/integration-viewer-reference#styles).
+For the complete list of CSS variables and class names, see the [Viewer reference](/en/docs/integration-viewer-reference#styles).
 
-A page whose content security policy refuses inline styles has two ways:
+If your Content Security Policy blocks inline `<style>` elements, you have two clean options:
 
-- give the viewer the policy's nonce: `createViewer(el, { document: doc, markdown, nonce })`, and the `<style>` element carries it;
-- or load the stylesheet as a file and tell the viewer not to add it: `import 'postext-viewer/styles.css'` (or a `<link>` to it), with `injectStyles: false`. The same text is the export `viewerStyles`, for a host that writes its own stylesheet.
+- **Pass your CSP nonce**: call `createViewer(el, { document: doc, markdown, nonce })` and the viewer attaches that `nonce` attribute to its injected `<style>` element.
+- **Load the stylesheet externally**: include `import 'postext-viewer/styles.css'` (or a `<link>` tag) and pass `injectStyles: false`. If you assemble stylesheets yourself, the exact CSS string is also exported as `viewerStyles`.
 
-The rest of the policy follows what the page loads:
+Depending on how you load Postext and its assets, configure the matching CSP directives:
 
 <table>
   <thead>
     <tr>
-      <th>What</th>
-      <th>Directive</th>
-      <th>Why</th>
+      <th>Feature</th>
+      <th>CSP directive</th>
+      <th>Why it is needed</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Modules from esm.sh</td>
+      <td>Modules loaded from esm.sh</td>
       <td><code>script-src https://esm.sh</code></td>
-      <td>The engine and the viewer are imported from there.</td>
+      <td>Allows importing the engine and viewer directly from esm.sh.</td>
     </tr>
     <tr>
-      <td>A layout worker started from esm.sh or another origin</td>
+      <td>Cross-origin layout worker (e.g. esm.sh)</td>
       <td><code>worker-src blob:</code></td>
-      <td><code>createLayoutWorker</code> starts a worker on another origin through a one-line module in a <code>blob:</code> URL that imports it.</td>
+      <td><code>createLayoutWorker</code> boots cross-origin workers via a one-line <code>blob:</code> module wrapper.</td>
     </tr>
     <tr>
-      <td>The line breaker</td>
+      <td>WebAssembly line breaker</td>
       <td><code>script-src 'wasm-unsafe-eval'</code></td>
-      <td>Paragraphs are broken by a WebAssembly module. Without it the TypeScript breaker answers, with the same breaks.</td>
+      <td>Enables the fast WebAssembly Knuth–Plass breaker. Without this directive, Postext falls back automatically to the TypeScript implementation with identical line breaks.</td>
     </tr>
     <tr>
       <td>Web fonts</td>
       <td><code>font-src</code>, <code>style-src</code></td>
-      <td>The font files, and the stylesheet that declares them, from wherever the host serves them.</td>
+      <td>Permits loading font files and font stylesheets from your font host.</td>
     </tr>
   </tbody>
 </table>
 
-The pages are painted on canvas elements; no text of the Markdown is ever
-written into the page as HTML.
+Because pages render strictly onto `<canvas>` elements, raw Markdown text is never injected into the DOM as HTML.
 
 ## Next steps
 
-- To lay a whole book out, keep it laid out as people write, and run the layout off the page's main thread: [Loading books](/en/docs/integration-books).
-- To read where a range lies on a page, or what is under a point, without the viewer: [Text on the page](/en/docs/integration-geometry).
-- To design the tables that keep comments and to write accepted changes into the text: [Anchors and edits](/en/docs/integration-anchors).
-- For every kind of mark, as canvas or SVG: [Annotation marks](/en/docs/integration-marks).
-- For the viewer's zoom, facing pages, host layers, keyboard and labels: [The page viewer](/en/docs/integration-viewer), and every option and event in the [Viewer reference](/en/docs/integration-viewer-reference).
-- For a reading app's highlighter and notebook: [Reading apps and other viewers](/en/docs/integration-readers).
-- To let people write on the pages: [Editing on the page](/en/docs/integration-editing) and [The page editor](/en/docs/integration-page-editor).
-- For page images, PDFs and checks on a server: [Server and pipelines](/en/docs/integration-server).
-- Before going live: [Production](/en/docs/integration-production).
+- Lay out full multi-chapter books, keep them updated during live editing, and run layout in a Web Worker: [Loading books](/en/docs/integration-books).
+- Query page coordinates, bounding rectangles, and hit-testing directly without the viewer: [Text on the page](/en/docs/integration-geometry).
+- Design your annotation tables and write accepted edits back into Markdown: [Anchors and edits](/en/docs/integration-anchors).
+- Explore every annotation mark kind in Canvas and SVG: [Annotation marks](/en/docs/integration-marks).
+- Configure zoom modes, facing-page spreads, custom host layers, keyboard shortcuts, and labels: [The page viewer](/en/docs/integration-viewer) and the complete [Viewer reference](/en/docs/integration-viewer-reference).
+- Build a reading app with highlighters and notebooks: [Reading apps and other viewers](/en/docs/integration-readers).
+- Let users edit directly on typeset pages: [Editing on the page](/en/docs/integration-editing) and [The page editor](/en/docs/integration-page-editor).
+- Generate page images, print-ready PDFs, and automated checks on a server: [Server and pipelines](/en/docs/integration-server).
+- Review deployment, caching, and performance checklists before launch: [Production](/en/docs/integration-production).
 
-The Cookbook has a runnable version of each step, each with its own CodePen:
+Want runnable code? The Cookbook includes standalone CodePen examples for each step:
 [a book in a page viewer](/en/cookbook/book-in-a-page-viewer),
-[a selection read as a Markdown range](/en/cookbook/selection-as-markdown-range)
+[a selection read as a Markdown range](/en/cookbook/selection-as-markdown-range),
 and [highlights from a list of ranges](/en/cookbook/highlights-from-ranges).

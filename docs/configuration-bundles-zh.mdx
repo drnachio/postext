@@ -3,13 +3,13 @@
 export const metadata = {
   title: '以编程方式使用：.postext文件包',
   sidebarTitle: '.postext文件包',
-  description: '怎样用代码打开、排版、渲染和创建.postext文件，怎样制作双语文件包，旧版本写出的文件怎样读取，以及底层API',
+  description: '通过代码读取、排版、渲染和创建 .postext 文件包，制作多语言版本，兼容旧版清单并调用底层 API。',
   lang: 'zh',
   lastUpdated: '2026-12-07',
   readingTime: '20分钟',
   order: 24,
   parent: 'configuration',
-  plainSummary: "本页写给写代码的人。一个.postext文件把整本书装在一个文件里：文字、设置、字体和图片。本页说明怎样打开这样的文件、给它排版并画出页面。还会讲到怎样用你自己的文字做一个新文件，以及怎样把一本书的两种语言放在同一个文件里。本页还说明旧版本Postext做出的文件怎样读取。",
+  plainSummary: "本页主要面向开发者，也可帮助出版团队了解文件包的工作机制。一个 .postext 文件就像书籍的数字母版，将全书的章节文稿、版式配置、嵌入字体和插图资源完整封装在同一个压缩包中。下面会介绍如何在代码里打开、排版并渲染它，以及如何用自己的文稿生成新文件包、在同一个文件包里容纳多种语言版本。此外，还会说明如何兼容旧版 Postext 生成的文件包，确保历代出版物都能按原本的版面忠实再现。",
 };
 
 # 以编程方式使用：.postext文件包
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## 文件包（`.postext`文件）
 
-**`.postext`文件**把整本书装进一个文件：它是一个zip压缩包，里面有`preset.json`清单、每章一个Markdown文件、资源的数据文件（位图、SVG、PDF印刷母版），以及配置中用到的字体文件。[沙盒](/zh/docs/sandbox-books-saving#导出与导入)可以导出和导入它，[智能体技能](/zh/docs/skill)以它作为交付物。`postext`包同样能创建和打开它，所以一本书可以在这些工具和你自己的程序之间来回传递，不丢失任何内容。
+**`.postext` 文件**把整本书封装进一个标准的 ZIP 压缩包：里面包含 `preset.json` 清单、按章拆分的 Markdown 文稿、资源数据文件（位图、SVG 以及 PDF 印刷母版），以及版式用到的字体文件。无论是[沙盒](/zh/docs/sandbox-books-saving#导出与导入)的导入导出，还是[智能体技能](/zh/docs/skill)的交付成果，使用的都是同一种格式；而 `postext` 包自身也能创建并读取它，因此一本书可以在创作工具、排版流程与你自己的程序之间自由流转，不会遗漏任何资源或字体。
+
+<Illustration name="PostextBundleStructure" data='{"title":".postext文件包的内部结构","desc":".postext文件是一个标准ZIP压缩包，内含preset.json、各语言章节、字体与资源文件，可用于重建所有版本。","caption":"一本书所需的全部内容都封装在一个开放、可做版本控制的 .postext 文件中。","archiveTitle":"my-book.postext（开放ZIP）","presetDesc":"版式设计、模板与元数据","chaptersDesc":"按语言存放的Markdown章节","fontsDesc":"可直接嵌入的真实字体","resourcesDesc":"插图、地图与矢量资源","editionsTitle":"一包多端输出","editions":["印刷PDF（CMYK）","网页与交互版","EPUB 3 / 多语种"],"note":"无断链路径，无缺失字体"}' />
 
 ```
 my-book.postext
@@ -28,15 +30,15 @@ my-book.postext
 └── fonts/ebgaramond-400-normal.woff2
 ```
 
-有印刷封面的书还以`cover.md`带上封面的Markdown；某种语言有自己的封面文字时，存为`cover/<language>.md`。`openBundle`以`coverMarkdown`返回它，`createBundle`也以同样的方式接收。封面的设计和印刷版本在配置中（`cover`、`production`）。见[印刷封面](/zh/docs/print-covers)。
+带有印刷封面的书籍还会附带 `cover.md` 作为封面文稿；若某种语言拥有独立的封面内容，则存放在 `cover/<language>.md`。`openBundle` 会通过 `coverMarkdown` 返回它，`createBundle` 也按同样的方式接收。封面的视觉设计与印刷工艺配置则保存在 `config`（`cover`、`production`）中，详见[印刷封面](/zh/docs/print-covers)。
 
-清单的各个字段在沙盒文档的附录[预设文件包格式](/zh/docs/sandbox-embedding#预设文件包格式)中逐一说明。文件里还可以带一个`layouts.json`，即沙盒记录的页数，这样书在沙盒中打开时就已经分好页；多语言的书也可以每个版本带一个（如`layouts.zh-Hant.json`，优先读取）。`openBundle`会忽略这些文件。
+清单中各个字段的含义已在沙盒文档的附录[预设文件包格式](/zh/docs/sandbox-embedding#预设文件包格式)中逐一列出。压缩包内有时还会包含 `layouts.json`，用来缓存沙盒记录的分页结果，让书在沙盒中打开时就能直接呈现排好的页数（多语言书籍还可为不同版本附带如 `layouts.zh-Hant.json` 的缓存，并优先读取）；`openBundle` 会自动忽略这些缓存文件。
 
-这套API既从`postext`本身导出，也从`postext/bundle`子路径导出，后者还提供底层辅助函数。如果你同时要渲染，就从`postext`导入。这样文件包适配器和渲染器共用同一个模块实例；在esm.sh这类CDN上，每个入口都是单独构建的，这一点就很重要。
+文件包 API 同时从 `postext` 主入口和 `postext/bundle` 子路径导出，后者还提供更底层的辅助工具。只要你的代码同时负责渲染页面，请优先从 `postext` 导入——这样可以保证文件包适配器与渲染器共用同一个模块实例，在 `esm.sh` 等为每个入口单独打包的 CDN 环境下尤为重要。
 
 ### 打开文件包
 
-`openBundle`接收文件的字节（`Uint8Array`、`ArrayBuffer`，或来自`<input type="file">`的`Blob` / `File`），返回引擎及其各个后端所需的全部内容：
+`openBundle` 接收文件包的原始字节（`Uint8Array`、`ArrayBuffer`，或者来自 `<input type="file">` 的 `Blob` / `File`），解包并返回引擎和各渲染后端所需的全部数据：
 
 ```ts
 import { openBundle } from 'postext';
@@ -54,81 +56,106 @@ bundle.files;      // Map<path, Uint8Array>：文件包中的所有文件
     <tr><th>字段</th><th>内容</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>manifest</code></td><td>经过校验的<code>preset.json</code>。</td></tr>
-    <tr><td><code>id</code>、<code>name</code>、<code>description</code></td><td>取自清单。<code>name</code>和<code>description</code>属于所读的版本：所读语言的<code>localized[…].name</code>和<code>description</code>有值时用它们，否则用清单本身的值。</td></tr>
-    <tr><td><code>locale</code>、<code>locales</code></td><td>读取内容时使用的语言，以及双语文件包包含的全部语言。<code>options.locale</code>选择其中之一：先找完全相同的标签，再找基础语言，最后用文件包自己的语言。</td></tr>
-    <tr><td><code>chapters</code></td><td>每章一个<code>&#123; title, file, markdown &#125;</code>。清单中没有标题的章，取其第一个<code>#</code>标题的文字。</td></tr>
-    <tr><td><code>config</code></td><td>依次叠加：默认调色板和文件包语言下的资源类型，然后是清单的<code>config</code>，最后是该语言的覆盖项。文件包的语言就是上面的<code>locale</code>，因此单一语言的文件包总是得到它自己语言的标签，不论<code>options.locale</code>要求什么。清单没有指明语言时，取其<code>config</code>设定的语言（先看<code>locale</code>，再看断词语言），都没有则用<code>options.locale</code>。<code>customFonts</code>列出文件包中的字体族。沙盒打开文件包时用的也是这份配置。</td></tr>
-    <tr><td><code>resources</code></td><td>各个资源，带有所选语言的题注。清单中缺少的尺寸从文件本身读取。</td></tr>
-    <tr><td><code>fonts</code></td><td>每个字面一项：<code>&#123; family, weight, style, format, file, bytes &#125;</code>。</td></tr>
-    <tr><td><code>files</code></td><td>压缩包中的所有文件，以路径为键。</td></tr>
-    <tr><td><code>thumbnail</code>、<code>canvasScope</code></td><td>封面图片的路径，以及文件包希望的查看方式：清单的<code>view</code>，再以所提供语言的<code>localized[…].view</code>覆盖。</td></tr>
-    <tr><td><code>start</code></td><td>文件包只含一本更长的书的一部分时，这本书从哪里开始：清单的<code>start</code>，或所提供语言的<code>localized[…].start</code>。从头开始的书没有这一项。</td></tr>
-    <tr><td><code>warnings</code></td><td>不致命的问题：不支持的字体文件、文件包中缺失的字体文件、缺失的印刷母版等。</td></tr>
+    <tr><td><code>manifest</code></td><td>经过校验的 <code>preset.json</code> 清单对象。</td></tr>
+    <tr><td><code>id</code>、<code>name</code>、<code>description</code></td><td>来自清单的书籍标识、名称与简介。其中 <code>name</code> 和 <code>description</code> 对应当前所选语言版本：若该语言的 <code>localized[…].name</code> 或 <code>description</code> 有值，则优先使用，否则回退到清单的默认值。</td></tr>
+    <tr><td><code>locale</code>、<code>locales</code></td><td>当前读取的语言代码，以及多语言文件包内包含的全部语言列表。<code>options.locale</code> 按“精确匹配 → 基础语言匹配 → 文件包默认语言”的顺序挑选其一。</td></tr>
+    <tr><td><code>chapters</code></td><td>每章对应一个 <code>&#123; title, file, markdown &#125;</code> 对象。若清单未填写章标题，则自动提取该章第一个 <code>#</code> 标题的文字。</td></tr>
+    <tr><td><code>config</code></td><td>按三层顺序合并得出：先是该文件包语言下的默认调色板与资源类型，接着叠加清单的 <code>config</code>，最后叠加所选语言的覆盖设置。这里的语言即上方的 <code>locale</code>，因此单语文件包无论传入什么 <code>options.locale</code>，都会保留自身原有的语言标签。若清单顶层未声明语言，则回退到其 <code>config</code> 中的设定（先查 <code>locale</code>，再查断词语言），仍无值时才采用 <code>options.locale</code>。文件包内附带的字体族会填入 <code>customFonts</code>。沙盒打开文件包时遵循的也是同一套配置。</td></tr>
+    <tr><td><code>resources</code></td><td>全书的插图与表格资源列表，题注等文字已按所选语言解析；清单中缺省的宽高尺寸会自动从数据文件本身读取。</td></tr>
+    <tr><td><code>fonts</code></td><td>每个字面对应一项：<code>&#123; family, weight, style, format, file, bytes &#125;</code>。</td></tr>
+    <tr><td><code>files</code></td><td>压缩包内的全部原始文件，以包内相对路径为键。</td></tr>
+    <tr><td><code>thumbnail</code>、<code>canvasScope</code></td><td>封面缩略图路径，以及建议的查看方式（由清单的 <code>view</code> 与当前语言的 <code>localized[…].view</code> 合并决定）。</td></tr>
+    <tr><td><code>start</code></td><td>当文件包只截取了一部长篇出版物的其中一段时，记录本书从何处续接：取自清单的 <code>start</code> 或当前语言的 <code>localized[…].start</code>。从第 1 页开始的完整书籍不含此字段。</td></tr>
+    <tr><td><code>warnings</code></td><td>非致命问题列表，例如不支持的字体格式、包内缺失的字体文件或印刷母版等。</td></tr>
   </tbody>
 </table>
 
-数据文件的<strong>`fileId`就是它在文件包内的路径</strong>。`resource.svg.fileId`、`resource.bitmap.fileId`以及每个`customFonts`变体的`fileId`都可以直接在`bundle.files`中查到。以下情况`openBundle`会抛出异常：字节不是zip；找不到有效的`preset.json`（在根目录或某个顶层文件夹下）；清单中列出的某个章节或图片文件缺失。清单中列出、但文件包里没有的字体文件不会中断打开：这个字面会被略去，并给出一条警告；某个字体族若一个字面也不剩，就从`customFonts`中去掉，书会像缺少任何字体时那样改用备用字体。清单中的`fonts`条目还可以写一个`fallback`字体族，即宽度相近的开放字体，用来替代文件包没有带上的字面（自postext 1.42起）。这样的家族会连同它的`fallback`和现有的文件（哪怕一个也没有）留在`customFonts`里，并且只给出一条警告，说明这些字面改用后备字体排版。
+数据文件的<strong><code>fileId</code> 就是它在文件包内的相对路径</strong>——无论是 `resource.svg.fileId`、`resource.bitmap.fileId`，还是 `customFonts` 中各个字面的 `fileId`，都可以直接在 `bundle.files` 里按路径查到。
+
+遇到以下情况时，`openBundle` 会直接抛出异常：传入的字节不是有效的 ZIP 压缩包；根目录或唯一顶层目录下找不到有效的 `preset.json`；或者清单中声明的章节文稿、图片文件在包内缺失。
+
+相比之下，字体文件缺失（例如因授权限制未打包商用字体）不会中断打开流程：缺失的字面会被略去并记入 `warnings`；若某个字体族因此不剩任何可用字面，便会从 `customFonts` 中移除，排版引擎会像对待常规缺字那样回退到后备字体。自 postext 1.42 起，清单中的 `fonts` 条目还可以指定一个度量相近的开放字体族作为 `fallback`；此时，即使包内部分甚至全部字面缺失，该字体族仍会连同 `fallback` 与现有文件保留在 `customFonts` 中，同时仅发出一条提示，说明缺失字面将由后备字体代为排版。
 
 #### postext 1.4及更早版本写出的文件包
 
-`createBundle`和沙盒写出的每份清单都带有`configVersion: 22`，表示其`config`是按哪一版配置规则写的。没有这个字段的清单出自postext 1.4或更早版本，当时有十九处设定与现在不同：
+随着排版引擎不断演进，旧版软件生成的书籍在重新打开时仍需要保持与当年完全一致的分页效果。为此，`createBundle` 和沙盒写出的每一份清单都会带上 `configVersion: 22`，用来标记这份配置遵循哪一代排版规则。
 
-- **标题分页**（规则3）：1.4及以前，`headings`对象若没有给H1设置分页，H1就不分页（见[按级别覆盖](/zh/docs/configuration-headings#按级别覆盖)）。
-- **公式字号**（规则4）：1.4及以前，公式排出的大小是`fontSizeScale`所规定的1.131倍（见[公式字号](/zh/docs/configuration-lists-math#数学公式)）。
-- **行内资源下方的间距**（规则5）：1.4及以前，`placement.position: 'here'`的图或表之后，正文从下一条网格线接着排，下方没有浮动体间距（见[版式](/zh/docs/configuration-page-layout#版式)中的`layout.inlineResourceGap`）。
-- **框内行内资源周围的间距**（规则6）：1.4及以前，这类资源紧贴着所在框的文字（见[版式](/zh/docs/configuration-page-layout#版式)中的`layout.inlineResourceGapInBoxes`）。
-- **标题中的行内标记**（规则6）：1.4及以前，标题中`*italic*`、`**bold**`等标记的文字按标题本身的普通样式排出（见[标题](/zh/docs/configuration-headings#标题)中的`headings.inlineMarks`）。
-- **首字下沉的大小**（规则6）：1.4及以前，设计文本的`dropCap`若没有`fontSize`，其高度等于它跨越的全部行框之和，顶端高出第一行（见[文本元素](/zh/docs/configuration-headers-footers#文本元素)中的`dropCap`）。
-- **冒号行下方的空间**（规则6）：1.4及以前，`keepColonWithList`认为以冒号结尾的那一行下方留出一行空间就足以放列表，于是段首孤行和段末孤行规则要求保持完整的两行首项会单独移到下一栏，冒号行留在原处（见`bodyText.colonListRoom`）。
-- **框切分后留下的行数**（规则6）：1.4及以前，框若在其中某个段落或列表项内部拆开，只要框的两侧各自总共有`splitMinLines`行，就可能在某一侧只留下该段落的一行（见[版式](/zh/docs/configuration-page-layout#版式)中的`layout.boxChildSplitMinLines`）。
-- **破折号处断行**（规则7）：1.4及以前，Knuth-Plass从不在两词之间不留空格的长破折号或短破折号（`say—that’s`）之后断行，带格式文本的逐行断行器也只在两个字母之间的破折号之后断行（见[正文](/zh/docs/configuration-text#正文)中的`bodyText.breakAfterDashes`）。
-- **齐左文本**（规则7）：1.4及以前，齐左的正文逐行排版，排满一行再排下一行，不管`optimalLineBreaking`如何设置（见[正文](/zh/docs/configuration-text#正文)中的`bodyText.optimalRagged`）。
-- **标题下方的切分**（规则8）：1.4及以前，位于栏底的标题下面的段落，能在该栏放下几行就留几行，不管移到下一栏的有多少行（见[标题](/zh/docs/configuration-headings#标题)中的`headings.keepWithNextSplit`）。
-- **`:::paragraphs`容器下方的间距**（规则8）：1.4及以前，样式的间距在网格对齐之前加在最后一段下方，下一个块的上方间距（如标题的`marginTop`）又叠加在其下，而正文的段间距没有计入（见[正文](/zh/docs/configuration-text#正文)中的`bodyText.paragraphContainerSpacing`）。
-- **复合词连字符处断行**（规则8）：1.4及以前，在不含行内格式的段落中，Knuth-Plass从不在两个字母之间的连字符（`well-known`）之后结束两端对齐的行，而在含格式的段落中却会（见[正文](/zh/docs/configuration-text#正文)中的`bodyText.breakAfterHyphens`）。
-- **无分隔符的诗**（规则9）：1.22及以前，各行不含`||`的`:::verse`诗按单独的半句排，每行居中（见[诗歌](/zh/docs/configuration-text#诗歌)下的`bodyText.verse.layout`）。
-- **首行缩进与悬挂缩进并用**（规则9）：1.22及以前，段落样式的`hangingIndent`取代其`firstLineIndent`，首行从`indent`开始（见[段落样式](/zh/docs/configuration-styles#段落样式)）。
-- **行末的反斜杠**（规则9）：1.22及以前，段落、引文或列表项中行末的反斜杠，以及后跟空格的`\\`，都照样印出，各行用空格连接（见[正文](/zh/docs/configuration-text#正文)下的`bodyText.hardLineBreaks`）。
-- **代码围栏**（规则9）：1.22及以前，```` ``` ````或`~~~`围栏及其中的行按Markdown读取：各行合并成段落，以`#`开头的行变成标题，围栏照样印出（见[代码清单](/zh/docs/configuration-styles#代码清单)下的`codeStyle.blocks`）。
-- **诗行转行**（规则10）：在1.23中，逐行排的诗里比版心宽的诗行一律以自然词距转行，哪怕只超出一点（见[诗歌](/zh/docs/configuration-text#诗歌)下的`bodyText.verse.tighten`）。
-- **放不下的设计文字**（规则10）：1.23及以前，标题设计或篇页设计中没有设置`overflow`的文本元素，超出时在末尾用省略号截断，而现在会折成多行（见[文本元素](/zh/docs/configuration-headers-footers#文本元素)下的`overflow`）。
+没有 `configVersion` 字段的清单出自 postext 1.4 或更早版本，当时的默认行为有十九处与现在不同：
 
-`openBundle`和`readBundle`读取这类清单的`config`以及每种语言的`localized`配置时，会经过`migrateConfig`：它把1.4排出的分页明确写出来，并把公式缩放乘以1.131（其以`em`为单位的公式外边距则除以1.131）。标记为`3`到`7`的清单出自1.5的预发布版本，只会补上其标记之后那些规则的固定值。标记为`3`时，固定公式字号、行内间距、规则6的五项、规则7的两项和规则8的三项；为`4`时，固定行内间距以及规则6、7、8的各项；为`5`时，固定规则6、7、8的各项；为`6`时，固定规则7和8的各项；为`7`时，只固定规则8的各项。
+- **标题分页**（规则 3）：1.4 及以前，`headings` 对象若没有显式配置 H1 分页，就默认不分页（见[按级别覆盖](/zh/docs/configuration-headings#按级别覆盖)）。
+- **公式字号**（规则 4）：1.4 及以前，公式实际排出的字号是 `fontSizeScale` 规定值的 1.131 倍（见[公式字号](/zh/docs/configuration-lists-math#数学公式)）。
+- **行内资源下方的间距**（规则 5）：1.4 及以前，`placement.position: 'here'` 的插图或表格之后，正文直接从下一条网格线接续，下方不留浮动体间距（见[版式](/zh/docs/configuration-page-layout#版式)中的 `layout.inlineResourceGap`）。
+- **框内行内资源周围的间距**（规则 6）：1.4 及以前，框内的行内资源紧贴周围文字排列（见[版式](/zh/docs/configuration-page-layout#版式)中的 `layout.inlineResourceGapInBoxes`）。
+- **标题中的行内标记**（规则 6）：1.4 及以前，标题中的 `*italic*`、`**bold**` 等标记会被忽略，文字按标题自身的普通样式排出（见[标题](/zh/docs/configuration-headings#标题)中的 `headings.inlineMarks`）。
+- **首字下沉的大小**（规则 6）：1.4 及以前，设计文本的 `dropCap` 若未指定 `fontSize`，其高度等于所跨全部行框之和，顶端会高出第一行（见[文本元素](/zh/docs/configuration-headers-footers#文本元素)中的 `dropCap`）。
+- **冒号行下方的空间**（规则 6）：1.4 及以前，`keepColonWithList` 认为冒号行下方只要空出一行就足以接续列表，导致受孤寡行规则保护的两行首项单独跳往下一栏，只把冒号行留在原地（见 `bodyText.colonListRoom`）。
+- **框切分后留下的行数**（规则 6）：1.4 及以前，当框在某个段落或列表项内部跨栏切分时，只要框的两侧总行数各自达到 `splitMinLines`，就可能在某一侧只剩该段落的一行（见[版式](/zh/docs/configuration-page-layout#版式)中的 `layout.boxChildSplitMinLines`）。
+- **破折号处断行**（规则 7）：1.4 及以前，Knuth-Plass 从不在两词紧贴的长短破折号（`say—that’s`）之后断行，带格式文本的逐行断行器也仅在两个字母之间的破折号后断行（见[正文](/zh/docs/configuration-text#正文)中的 `bodyText.breakAfterDashes`）。
+- **齐左文本**（规则 7）：1.4 及以前，齐左的正文一律采用逐行填满再换行的贪心算法，不受 `optimalLineBreaking` 影响（见[正文](/zh/docs/configuration-text#正文)中的 `bodyText.optimalRagged`）。
+- **标题下方的切分**（规则 8）：1.4 及以前，位于栏底的标题下方的段落，能在当前栏塞进几行就留几行，不管后半段移到下一栏还剩多少行（见[标题](/zh/docs/configuration-headings#标题)中的 `headings.keepWithNextSplit`）。
+- **`:::paragraphs` 容器下方的间距**（规则 8）：1.4 及以前，容器样式的间距会在网格对齐前直接加在最后一段下方，并与下一块的上方间距（如标题的 `marginTop`）叠加，而未计入常规段间距（见[正文](/zh/docs/configuration-text#正文)中的 `bodyText.paragraphContainerSpacing`）。
+- **复合词连字符处断行**（规则 8）：1.4 及以前，在不含行内格式的段落中，Knuth-Plass 从不在字母间的连字符（`well-known`）后结束两端对齐的行，而在带格式的段落中却允许断开（见[正文](/zh/docs/configuration-text#正文)中的 `bodyText.breakAfterHyphens`）。
+- **无分隔符的诗**（规则 9）：1.22 及以前，不含 `||` 分隔符的 `:::verse` 诗行按居中的单个半行排出（见[诗歌](/zh/docs/configuration-text#诗歌)下的 `bodyText.verse.layout`）。
+- **首行缩进与悬挂缩进并用**（规则 9）：1.22 及以前，段落样式的 `hangingIndent` 会覆盖 `firstLineIndent`，首行从 `indent` 位置起排（见[段落样式](/zh/docs/configuration-styles#段落样式)）。
+- **行末的反斜杠**（规则 9）：1.22 及以前，段落、引文或列表项行末的反斜杠以及后跟空格的 `\\` 会按字面印出，并用空格把相邻行连接起来（见[正文](/zh/docs/configuration-text#正文)下的 `bodyText.hardLineBreaks`）。
+- **代码围栏**（规则 9）：1.22 及以前，```` ``` ```` 或 `~~~` 围栏会被当作普通 Markdown 处理：内部各行合并成段落，`#` 开头的行变成标题，围栏符号本身也会被印出（见[代码清单](/zh/docs/configuration-styles#代码清单)下的 `codeStyle.blocks`）。
+- **诗行转行**（规则 10）：在 1.23 中，逐行排的诗只要比版心宽，哪怕只超出一点，也会一律以自然词距折行（见[诗歌](/zh/docs/configuration-text#诗歌)下的 `bodyText.verse.tighten`）。
+- **放不下的设计文字**（规则 10）：1.23 及以前，标题或篇页设计中未设置 `overflow` 的文本元素超出时会在末尾用省略号截断，而现在则会折成多行（见[文本元素](/zh/docs/configuration-headers-footers#文本元素)下的 `overflow`）。
 
-标题下方的切分（`pinLegacyHeadingSplit`）写成`headings.keepWithNextSplit: 'fill'`，加在各层叠加后生效的`headings`上，条件是：读取的某一章有标题，配置本身没有给出值，`headings.keepWithNext`保持开启，且没有关闭`bodyText.avoidOrphans`。复合词断行（`pinLegacyHyphenBreaks`）写成`bodyText.breakAfterHyphens: false`，加在生效的`bodyText`上，条件是：读取的某一章在两个字母之间用了连字符，且配置既没有设置该项，也没有关闭`optimalLineBreaking`。容器下方的间距（`pinLegacyParagraphContainerSpacing`）写成`bodyText.paragraphContainerSpacing: 'add'`，加在生效的`bodyText`上，条件是：配置声明了段落样式（在`paragraphStyles`或HTML阅读器的覆盖项中），读取的某一章在单独一行打开了`:::paragraphs`容器，且配置没有设置该项。破折号断行（`pinLegacyDashBreaks`）写成`bodyText.breakAfterDashes: false`，加在生效的`bodyText`上，条件是：读取的某一章在两词之间不留空格地使用了长破折号或短破折号（前面是字母、数字或闭合标点，后面是字母、数字或开括号、开引号；前面是引号时，只要引号前是字母、数字、闭合标点或不间断空格也算，如`"no"—and`，而`said "—Hola`不算；紧贴破折号或引号的行内标记，如`**riddles.**—I`中的`**`，在哪一侧都算），且配置没有设置该项。齐左断行（`pinLegacyRaggedBreaking`）写成`bodyText.optimalRagged: false`，加在生效的`bodyText`上，条件是：配置把某些正文设为齐左（正文、段落样式、框体、篇的正文或章节样式的正文（`headingStyles[].bodyStyle`）的`textAlign`不是`'justify'`，或在HTML阅读器的覆盖项中如此设置），没有设置该项，也没有关闭`optimalLineBreaking`。框内间距（`pinLegacyBoxResourceGap`）写成`layout.inlineResourceGapInBoxes: false`，加在生效的`layout`上，条件是：读取的章节中，某个`:::callout`内有单独一行嵌入的资源，且配置没有设置该项。框的切分（`pinLegacyBoxChildCut`）写成`layout.boxChildSplitMinLines: 1`，加在生效的`layout`上，条件是：读取的某一章在单独一行打开了`:::callout`，且配置没有设置该项。标题标记（`pinLegacyHeadingMarks`）写成`headings.inlineMarks: false`，加在各层叠加后生效的`headings`上，条件是：读取的章节中某个标题带有标记（标题中有`*`、`_`、`^`、`~`、`:smallcaps[`或链接），且配置本身没有给出值。首字下沉（`pinLegacyDropCapSize`）不论位于何处，都把1.4时的大小写成`dropCap.fontSize`：元素的行距是长度时用行距的单位，否则用其字号的单位。冒号行下方的空间（`pinLegacyColonListRoom`）写成`bodyText.colonListRoom: 'line'`，加在生效的`bodyText`上，条件是：读取的章节中有列表紧跟在以冒号结尾的行之后（中间允许有空行），且配置既没有指定空间，也没有关闭`keepColonWithList`。行内间距（`pinLegacyInlineGap`）写成`layout.inlineResourceGap: 'above'`，加在各层叠加后生效的`layout`上，条件是：读取的章节中有一行嵌入了资源（按解析器的读法，`::resource{id="…"}`单独占一行；正文或代码片段中提及不算），且配置本身没有给出间距。公式字号固定在各层叠加后生效的`math`上（某种语言自己的`math`会取代共享的那个），而且只在读取的章节中有`$`时才这样做：没有公式的文件包保持其`config`原样。若清单和语言都没有给出`math`，生效的就是`readBundle`的`baseConfig`（读取方自己的配置），它也会被固定，因为1.4就是按这个字号排文件包里的公式的：基础配置的`fontSizeScale: 1.5`读出来是1.5 × 1.1312。基础配置的标题分页保持原样。
+当 `openBundle` 和 `readBundle` 读取旧清单的 `config` 与各语言的 `localized` 配置时，会将其送入 `migrateConfig`，把旧版本的默认行为显式固化为配置值。带有 `3` 到 `7` 标记的清单来自 1.5 的预发布版本，只会补全其版本号**之后**引入的规则：`3` 补全公式字号、行内间距以及规则 6–8；`4` 补全行内间距与规则 6–8；`5` 补全规则 6–8；`6` 补全规则 7–8；`7` 则只补全规则 8。
 
-因此，旧文件包会保留这些规则排出的效果，`bundle.config`会显示排版时所用的分页、公式字号、各项间距、标题标记、首字下沉大小、冒号行下方空间、框的切分、破折号断行、复合词断行、齐左断行、标题下方的切分和容器下方的间距。1.5的版面修正没有对应的固定值，对它和对其他书一样生效，所以受影响的页面仍可能有变化（清单见[公式字号](/zh/docs/configuration-lists-math#数学公式)）。为现行规则手写的`preset.json`应设置`"configVersion": 22`；给旧文件包的清单加上这个标记，也是用现行规则读取它的一行做法（此时没有版本号的文件包也会失去标题分页的固定值）。
+<strong>规则 3–8（无版本号至 `configVersion: 7`）</strong>会在章节确实用到相关特性、且配置本身尚未指定该键时，把旧行为锁定到生效层上：
 
-标为`8`的清单（由postext 1.5至1.22写出）只得到规则9的四项固定，更早的清单也会得到：诗的排法（`pinLegacyVerseLayout`）写成生效的`bodyText`上的`bodyText.verse.layout: 'bayt'`，条件是读取的章节中有开始标记未指定排法、各行不带半句分隔符的`:::verse`诗，且配置尚未设置该项；成对的缩进（`pinLegacyPairedIndents`）去掉同时设置了非零`hangingIndent`的每个段落样式（在`paragraphStyles`或HTML阅读器的覆盖设置中）的`firstLineIndent`；强制换行（`pinLegacyHardBreaks`）写成生效的`bodyText`上的`bodyText.hardLineBreaks: false`，条件是读取的章节中有段落、引文或列表项的某行以反斜杠结尾且该块在下一行继续，或有后跟空格和其他文字的`\\`（行内代码和公式、独立公式、标题和`:::verse`诗除外），且配置尚未设置该项；代码围栏（`pinLegacyCodeBlocks`）写成`codeStyle.blocks: false`，条件是读取的章节中打开了```` ``` ````或`~~~`围栏（三个或更多字符，最多缩进三个空格），且配置尚未设置该项。
+- **标题分页与公式字号**（`pinLegacyHeadingBreaks`、`pinLegacyMathSize`）：无版本号的清单会显式写出 1.4 的标题分页设定（读取方的 `baseConfig` 标题分页则保持原样）。仅当读取的章节出现 `$` 时，才把生效层 `math`（各语言自身的 `math` 会取代共享设定）的缩放系数乘以 `1.131`，同时将其 `em` 单位的公式外边距除以 `1.131`；没有公式的文件包保持原样。若清单和语言均未指定 `math`，`readBundle` 的 `baseConfig` 也会按此系数缩放（例如基础配置的 `fontSizeScale: 1.5` 读出为 `1.5 × 1.1312`），以复现 1.4 当时的实际大小。
+- **行内与框内资源间距**（`pinLegacyInlineGap`、`pinLegacyBoxResourceGap`）：章节中存在独占一行的 `::resource{id="…"}` 时（正文或代码片段中提及不算），在生效的 `layout` 上写入 `layout.inlineResourceGap: 'above'`；某个 `:::callout` 内含有独占一行的资源时，写入 `layout.inlineResourceGapInBoxes: false`。
+- **框的切分**（`pinLegacyBoxChildCut`）：章节中在单独一行打开了 `:::callout` 时，写入 `layout.boxChildSplitMinLines: 1`。
+- **标题标记与下方切分**（`pinLegacyHeadingMarks`、`pinLegacyHeadingSplit`）：章节中某个标题带有 `*`、`_`、`^`、`~`、`:smallcaps[` 或链接时，在生效的 `headings` 上写入 `headings.inlineMarks: false`；章节有标题、且 `headings.keepWithNext` 开启且未关闭 `bodyText.avoidOrphans` 时，写入 `headings.keepWithNextSplit: 'fill'`。
+- **首字下沉大小**（`pinLegacyDropCapSize`）：无论位于何处，都将 1.4 的实际尺寸写入 `dropCap.fontSize`（元素 `lineHeight` 为长度值时沿用行距单位，否则使用其字号单位）。
+- **冒号行下方空间**（`pinLegacyColonListRoom`）：章节中有列表紧跟在以冒号结尾的行之后（中间允许空行），且未关闭 `keepColonWithList` 时，写入 `bodyText.colonListRoom: 'line'`。
+- **破折号与连字符断行**（`pinLegacyDashBreaks`、`pinLegacyHyphenBreaks`）：章节中出现两词间不留空格的长或短破折号（前接字母、数字、闭合标点或符合相同前接条件及不间断空格的引号，如 `"no"—and` 算而 `said "—Hola` 不算；后接字母、数字、开括号或开引号；紧贴任一侧的行内标记如 `**riddles.**—I` 中的 `**` 也算）时，写入 `bodyText.breakAfterDashes: false`。章节中出现两个字母间的连字符且未关闭 `optimalLineBreaking` 时，写入 `bodyText.breakAfterHyphens: false`。
+- **齐左断行**（`pinLegacyRaggedBreaking`）：当未关闭 `optimalLineBreaking`，且配置（正文、段落样式、框体、篇正文、章节样式正文 `headingStyles[].bodyStyle` 或 HTML 阅读器覆盖项）将任一运行文本的 `textAlign` 设为非 `'justify'` 时，写入 `bodyText.optimalRagged: false`。
+- **`:::paragraphs` 容器间距**（`pinLegacyParagraphContainerSpacing`）：当配置（`paragraphStyles` 或 HTML 阅读器覆盖项）声明了段落样式，且章节在单独一行打开了 `:::paragraphs` 容器时，写入 `bodyText.paragraphContainerSpacing: 'add'`。
 
-标为`9`的清单（由postext 1.23写出）只得到规则10的两项固定，更早的清单也都会得到。诗行转行（`pinLegacyVerseTightening`）写成生效的`bodyText`上的`bodyText.verse.tighten: false`，条件是读取的章节中有逐行排的诗（`:::verse`开始标记写明`layout=lines`，或未写排法且各行没有半句分隔符，而配置并未把这类诗排成双半句），且配置尚未设置该项。设计文字（`pinLegacyDesignOverflow`）不论章节内容如何，都会在`headings.levels`、`headingStyles`、`parts.design`和`parts.versoDesign`的设计中，以及HTML阅读器覆盖项里的同样这些设计中，给每个没有设置`overflow`的文本元素写上`overflow: 'ellipsis-end'`。书眉、页码和目录中的篇行默认就用省略号，所以保持原样。
+经过这样处理，旧文件包能忠实再现原有的版面，`bundle.config` 也会把锁定后的各项设置清晰展示出来。需要注意的是，1.5 修复的通用版面错误没有对应的兼容锁，对所有书籍同样生效（清单见[公式字号](/zh/docs/configuration-lists-math#数学公式)）。手写新版 `preset.json` 时建议加上 `"configVersion": 22`；如果想让旧文件包改用现行排版规则，也只需在清单里加上这一行字段即可（原本没有版本号的清单会同时解除标题分页锁定）。
 
-标为`10`的清单（由postext 1.24写出）只得到规则11的固定值，更早的清单也都会得到：字符网格的齐底（`pinLegacyGridBalancing`）写成生效的`headings`上的`headings.balancing.enabled: true`，条件是合并后的配置在横排中设置了`cjk.grid.enabled`，且本身没有设置`enabled`，因为1.24默认会对这样的页面做齐底。规则11还使书名不在第一个字之后断开、带圈数字按汉字排、CJK设计文字按正文规则排版（#637）：标为`10`或更早的清单，若读取的章节含有书名（《、〈或`:book[`），会在生效的`cjk`上得到`cjk.titleMinChars: 1`（`pinLegacyTitleBreaks`）；若含有带圈数字（U+2460—U+24FF、U+2776—U+2793），得到`cjk.circledNumbers: 'western'`（`pinLegacyCircledNumbers`）；若读取的章节或配置本身含有CJK文字，得到`cjk.composeDesignText: false`（`pinLegacyDesignText`）。以上各项都只在配置尚未设置该项时写入。规则11还会切开行内表，并在正文中排`:::columns`（#634）：标为`10`或更早的清单，若读取的章节嵌入了资源，会在生效的`tableStyle`上得到`tableStyle.splitInline: false`（`pinLegacyInlineTableSplit`）；若读取的章节在单独一行上开启`:::columns`围栏，会在生效的`layout`上得到`layout.flowColumns: false`（`pinLegacyFlowColumns`）。两项都只在配置尚未设置该项时写入。规则11还允许把浮动体放在`span: 'page'`开篇标题所在那一栏的栏首（#639）：标为`10`或更早的清单，若合并后的配置设有`span: 'page'`的标题级别或标题样式，且读取的章节含有标题，会在生效的`layout`上得到`layout.floatsUnderOpener: false`（`pinLegacyOpenerHeadFloats`），同样只在配置尚未设置该项时写入。
+**规则 9（`configVersion: 8`，postext 1.5–1.22 及更早版本）：**
+- **诗的排法**（`pinLegacyVerseLayout`）：章节中的 `:::verse` 开始标记未指定排法且各行不含半句分隔符时，写入 `bodyText.verse.layout: 'bayt'`。
+- **成对缩进**（`pinLegacyPairedIndents`）：去掉同时设置了非零 `hangingIndent` 的各段落样式（在 `paragraphStyles` 或 HTML 阅读器覆盖设置中）的 `firstLineIndent`。
+- **强制换行**（`pinLegacyHardBreaks`）：章节的段落、引文或列表项中出现以反斜杠结尾且下一行续接的内容，或出现后跟空格与其他文字的 `\\` 时（行内代码、公式、独立公式、标题与 `:::verse` 除外），写入 `bodyText.hardLineBreaks: false`。
+- **代码围栏**（`pinLegacyCodeBlocks`）：章节中打开了 ```` ``` ```` 或 `~~~` 围栏（三个及以上字符，最多缩进三个空格）时，写入 `codeStyle.blocks: false`。
 
-规则12让字符网格上的页面排满应有的行数（#717）：标为`11`或更早的清单，若合并后的配置开启了`cjk.grid.enabled`，会在生效的`bodyText`上得到`bodyText.avoidWidows: true`，在`japan`地区还会得到`bodyText.avoidOrphans: true`（`pinLegacyGridBreakRules`），每一项都只在配置尚未设置时写入。这些规则还让双行夹注在断行处两侧各留两个字（#720）：这样的清单，若读取的章节含有`:warichu[`夹注，或合并后的配置设有`citations.notes: 'warichu'`，会在生效的`cjk`上得到`cjk.warichu.minChars: 1`（`pinLegacyNoteBreaks`），同样只在配置尚未设置该项时写入。在日本地区，西文单词即使紧挨着自己的括号和符号，也加上汉字与西文之间的间距（#721）：标为`11`或更早的清单，若合并后的配置属于日本地区，且读取的章节含有假名或汉字，会在生效的`cjk`上得到`cjk.latinSpacingEdge: 'letters'`（`pinLegacyLatinSpacingEdge`），同样只在配置尚未设置该项时写入。随文放置的资源也像栏内浮动体那样采用`placement.captionSide`（#729）：标为`11`或更早的清单，若合并后的配置设置了`layout.layoutType: 'oneAndHalf'`，且读取的章节嵌入了资源，会得到`layout.inlineCaptionSide: false`（`pinLegacyInlineCaptionSide`），同样只在配置尚未设置该项时写入。
+**规则 10（`configVersion: 9`，postext 1.23 及更早版本）：**
+- **诗行转行**（`pinLegacyVerseTightening`）：章节中含有逐行排的诗（`:::verse` 写明 `layout=lines`，或未写排法、不含半句分隔符且配置未将其排成双半句）时，写入 `bodyText.verse.tighten: false`。
+- **设计文字溢出**（`pinLegacyDesignOverflow`）：无论章节内容如何，均会给 `headings.levels`、`headingStyles`、`parts.design`、`parts.versoDesign` 以及 HTML 阅读器对应覆盖项中未设置 `overflow` 的文本元素补上 `overflow: 'ellipsis-end'`；书眉、页码与目录中的篇行本就默认省略截断，保持不变。
 
-规则12还改变了短栏的齐底方式，标为`11`或更早的清单保持它原来排版时的做法。各手段的顺序（#707）：若读取的章节含有标题，且合并后的配置对各栏做齐底、允许一个标题加两行以上、又尚未设置该项，清单会在生效的`headings`上得到`headings.balancing.maxLinesBeforeLoose`，其值取自己的`maxLinesPerHeading`，未设置时为`4`（`pinLegacyLooseOrder`）。跨栏图下方的加行（#708）：若读取的章节嵌入或引用了资源，或让一个框浮动，且合并后的配置对各栏做齐底、没有关闭`stretchAfterFloats`、又尚未设置该项，清单会在生效的`headings`上得到`headings.balancing.stretchAfterWideFloats: 'always'`（`pinLegacyWideFloatStretch`）。索引各组内部的换栏（#712）：若读取的章节有独占一行的`:::index`围栏，且配置尚未设置该项，清单会在生效的`index`上得到`index.groups.splitMinEntries: 1`（`pinLegacyIndexGroupSplit`）。截平的单位（#711）：若读取的章节可能排出不在正文行距上的文字（`:::`围栏、代码围栏、引文、列表、独立公式或文献引用），且合并后的配置对各栏做齐底、保留`trailing`或`beforeSpan`、又尚未设置该项，清单会在生效的`headings`上得到`headings.balancing.trailingStep: 'grid'`（`pinLegacyTrailingStep`）。
+**规则 11（`configVersion: 10`，postext 1.24 及更早版本）：**
+- **字符网格齐底**（`pinLegacyGridBalancing`）：合并后的配置在横排中启用了 `cjk.grid.enabled` 且未明确设置 `headings.balancing.enabled` 时，写入 `headings.balancing.enabled: true`（1.24 默认会对这类页面做齐底）。
+- **CJK 排版细节**（#637）：章节含有书名（《、〈 或 `:book[`）时写入 `cjk.titleMinChars: 1`（`pinLegacyTitleBreaks`）；含有带圈数字（U+2460—U+24FF、U+2776—U+2793）时写入 `cjk.circledNumbers: 'western'`（`pinLegacyCircledNumbers`）；章节或配置含有 CJK 文字时写入 `cjk.composeDesignText: false`（`pinLegacyDesignText`）。以上均仅在未配置时写入。
+- **行内表切分与正文中排 `:::columns`**（#634）：章节嵌入资源时写入 `tableStyle.splitInline: false`（`pinLegacyInlineTableSplit`）；章节在单独一行打开 `:::columns` 围栏时写入 `layout.flowColumns: false`（`pinLegacyFlowColumns`）。
+- **通栏开篇标题栏首放置浮动体**（#639）：合并配置设有 `span: 'page'` 的标题级别或样式、且章节含有标题时，写入 `layout.floatsUnderOpener: false`（`pinLegacyOpenerHeadFloats`）。
 
-规则12允许由词语组成的交叉引用文字在空格处断行（#702）。若读取的章节含有引用（`:ref{…}`、`\ref{…}`、`\eqref{…}`或pandoc-crossref的`@id`），且配置没有设置该项，标为`11`或更早的清单会在生效的`crossRefs`上得到`crossRefs.breakLabels: false`（`pinLegacyRefLabelBreaks`）：每个引用文字仍像当初排版时那样作为一个整体，不在中间断开。
+**规则 12（`configVersion: 11` 及更早版本）：**
+- **字符网格的孤寡行控制**（#717）：开启 `cjk.grid.enabled` 时，写入 `bodyText.avoidWidows: true`，在 `japan` 地区还会写入 `bodyText.avoidOrphans: true`（`pinLegacyGridBreakRules`），确保字符网格上的页面排满应有行数。
+- **双行夹注断行**（#720）：章节含有 `:warichu[` 夹注或配置设有 `citations.notes: 'warichu'` 时，写入 `cjk.warichu.minChars: 1`（`pinLegacyNoteBreaks`），保持旧版不强行在两侧各留两字的行为。
+- **日本地区汉西间距边界**（#721）：属于 `japan` 地区且章节含有假名或汉字时，写入 `cjk.latinSpacingEdge: 'letters'`（`pinLegacyLatinSpacingEdge`），使紧邻括号和符号的西文单词仍加间距。
+- **一栏半版式的行内题注位置**（#729）：设置 `layout.layoutType: 'oneAndHalf'` 且章节嵌入资源时，写入 `layout.inlineCaptionSide: false`（`pinLegacyInlineCaptionSide`）。
+- **短栏齐底与索引分组细节**（#707、#708、#712、#711）：
+  - `pinLegacyLooseOrder`：章节含标题、开启齐底、允许单标题加两行以上且未设置该项时，写入 `headings.balancing.maxLinesBeforeLoose`（取 `maxLinesPerHeading`，未设置时取 `4`）。
+  - `pinLegacyWideFloatStretch`：章节嵌入/引用资源或让框浮动、开启齐底且未关闭 `stretchAfterFloats` 时，写入 `headings.balancing.stretchAfterWideFloats: 'always'`。
+  - `pinLegacyIndexGroupSplit`：章节存在独占一行的 `:::index` 围栏时，写入 `index.groups.splitMinEntries: 1`。
+  - `pinLegacyTrailingStep`：章节可能包含不在正文行距上的块（`:::` 围栏、代码围栏、引文、列表、独立公式或文献引用），且齐底配置保留 `trailing` 或 `beforeSpan` 时，写入 `headings.balancing.trailingStep: 'grid'`。
+- **交叉引用标签断行**（#702）：章节含有引用（`:ref{…}`、`\ref{…}`、`\eqref{…}` 或 pandoc-crossref 的 `@id`）时，写入 `crossRefs.breakLabels: false`（`pinLegacyRefLabelBreaks`），保持多词引用文字整体不断开。
+- **漫画对白框避让拆词**（#728）：章节在单独一行打开 `:::page` 或 `:::strip` 围栏时，写入 `comics.lettering.strictPlacement: false`（`pinLegacyBalloonPlacement`），允许变形对白框像以前一样拆开中文词语（见[嵌字](/zh/docs/configuration-comics#嵌字)）。
+- **无字母词的书写系统上下文**（#725）：只要未写明该项，无论章节内容如何，均写入 `bodyText.scriptContext: false`（`pinLegacyScriptContext`），让 `46.`、`1367)` 等符号串仍独立成形。由于读取清单时尚不知晓全书加载了哪些字体（该规则仅作用于按书写系统切换标点字形的字体），故无条件锁定。
 
-规则12让为了放进分格而改变形状的漫画对白框不拆开中文词语（#728）。若读取的章节在单独一行上打开`:::page`或`:::strip`围栏，且配置没有写明这项设置，标为`11`或更早的清单会在生效的`comics`上得到`comics.lettering.strictPlacement: false`（`pinLegacyBalloonPlacement`）：这样的对白框可以拆开词语，与当初排版时一样（见[嵌字](/zh/docs/configuration-comics#嵌字)）。
-
-规则12让没有字母的词（`46.`、`1367)`）按周围文字的书写系统成形（#725）。标为`11`或更早的清单，只要配置没有写明这项设置，不论章节内容如何，都会在生效的`bodyText`上得到`bodyText.scriptContext: false`（`pinLegacyScriptContext`）：这类词仍然单独成形，与当初排版时一样。这条规则只对按书写系统绘制标点的字体起作用，而读取清单时并不知道这本书加载哪些字体。
-
-规则13把文字成形所用的语言做成一项设置（#764），规则14把文档自己的语言定为它的默认值（#770）。标为`13`或更早的清单，只要配置没有写明这项设置，不论章节内容如何，都会在生效的`bodyText`上得到`bodyText.shapingLanguage: 'host'`（`pinLegacyShapingLanguage`）；写明了值的清单保持它的值。这样，文字按承载排版的宿主页面的语言来测量（在工作线程里则不指定语言），与当初排版时一样。标为`13`的清单由postext 1.29写出。1.29.1和1.29.2对没有写明这个值的书按宿主的语言排版，与固定值的效果相同。1.29.0的默认值是`'document'`，按文档的语言排这样的书，但它的Canvas和PDF输出没有采用这种测量，所以它写出的清单同样按`'host'`读取。标为`14`而没有写明这个值的清单，按文档的语言排版。
-
-规则13还改由引擎绘制任务项（`- [ ]`、`- [x]`）的方框：一个方形，任务完成时带一个勾，并在列表项文字之前占有自己的宽度（#765）。标为`12`或更早的清单，只要有章节含有任务项而配置没有写明这项设置，就会在生效的`unorderedLists`上得到`unorderedLists.taskBox: 'character'`（`pinLegacyTaskBox`）。它的方框仍是按列表字体排出的字符`☐`或`☑`，列表项的文字从这个字符的宽度之后开始，与当初排版时一样。这个宽度来自含有该字符的字体，多数书里是系统的某个字体，而读取清单时并不知道它。
-
-标为`14`的清单由postext 1.30至1.33写出。规则15（postext 1.34，#853）为[模板页](/zh/docs/composed-pages)增加了页面模板（`pageTemplates`）和标签样式（`labelStyles`）。它们不改变旧配置所写的任何内容，所以标为`14`的清单按原样读取，没有固定值。这个编号表示配置里可能有模板，按14或更低版本读取的程序会忽略它们。
-
-标为`15`或`16`的清单由 postext 1.34 至 1.51 写出（规则16，#1056，为模板的装饰加入连接线，不固定任何旧行为）。规则17（#1119）让段落样式未设置的字体、字号、行距、字重和颜色取自它所在框的正文，而到 1.51 为止取自文档正文。标为`16`或更早的清单，在合并后的配置声明了段落样式且未写明该设置时，会在生效的`bodyText`上得到`bodyText.paragraphStylesInBoxes: 'document'`（`pinLegacyBoxParagraphStyles`）。
-
-规则19（#1164）允许带格式的文字在两个词之间的斜杠后断行，放不进一行的词也先从这里拆开；1.51及以前，带格式的行只在网址里的斜杠后断开。标为`18`或更早的清单，如果配置没有写这项设置，无论章节内容如何，都会在生效的`bodyText`上得到`bodyText.breakAfterSlashes: false`（`pinLegacySlashBreaks`）：这样的斜杠可能出现在图注、表格单元格或参考文献里，而读取的章节看不到这些。
-
-规则21（#1209）改变了多语言文件包保存各语言设置的方式（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）：`localized[…].config`逐字段合并到共享的`config`之上；到postext 1.57为止，它的每个顶层键都整体取代共享的同名键。这一规则不固定任何旧行为。标为`20`或更早的清单仍按旧方式逐键读取，每个版本的排版保持不变；再次写出时，各语言的设置按规则21写成覆盖。
-
-规则22（#1400）让HTML阅读器（屏幕版）默认用Knuth–Plass断行（`htmlViewer.optimalLineBreaking: true`），与Canvas和PDF的断行相同；到postext 1.67为止，除非配置开启，阅读器都是逐行填满再换下一行。标为`21`或更早的清单，若配置没有写明这一设置，无论章节内容如何，都会在生效的`htmlViewer`上得到`htmlViewer.optimalLineBreaking: false`（`pinLegacyHtmlViewerBreaking`），屏幕版的断行保持原样。Canvas和PDF不受影响。
+**规则 13–22（`configVersion: 12` 至 `21`）：**
+- **任务列表复选框**（规则 13，#765）：标为 `12` 或更早的清单，只要章节包含任务项（`- [ ]`、`- [x]`）且未设置该项，即写入 `unorderedLists.taskBox: 'character'`（`pinLegacyTaskBox`），沿用字体字符 `☐` / `☑` 及其自身宽度排版（该字符常回落到系统字体），而非由引擎绘制矢量方框。
+- **文字成形语言**（规则 13–14，#764、#770）：标为 `13` 或更早的清单，只要未设置该项，无论章节内容如何，均写入 `bodyText.shapingLanguage: 'host'`（`pinLegacyShapingLanguage`），沿用宿主页面语言（工作线程中不指定）测量文本。标为 `13` 的清单由 postext 1.29 写出：1.29.1 和 1.29.2 本就按宿主语言排版；1.29.0 虽以 `'document'` 为默认值但 Canvas 和 PDF 输出未采纳该测量，故同样锁定为 `'host'`。自 `configVersion: 14` 起默认按文档语言排版。
+- **模板页与连接线**（规则 15–16，#853、#1056）：标为 `14` 的清单由 postext 1.30 至 1.33 写出。postext 1.34（规则 15）为[模板页](/zh/docs/composed-pages)引入了页面模板（`pageTemplates`）与标签样式（`labelStyles`），postext 1.34 至 1.51 期间（规则 16）又为模板装饰加入了连接线。两者均不改变既有配置行为，因此标为 `14`–`16` 的清单无需额外锁定（按 `14` 及更低版本读取的程序会直接忽略模板字段）。
+- **框内段落样式继承**（规则 17，#1119）：从 1.52 起，段落样式未指定的字体、字号、行距、字重和颜色改从所在框的正文继承，而非文档正文。标为 `16` 或更早的清单若声明了段落样式且未写明该项，会写入 `bodyText.paragraphStylesInBoxes: 'document'`（`pinLegacyBoxParagraphStyles`）。
+- **斜杠后断行**（规则 19，#1164）：带格式文本现在允许在两词间的斜杠后断行，过长词语也会优先从这里拆开（1.51 及以前仅允许在网址内的斜杠后断开）。由于斜杠可能藏在章节之外的图注、表格或参考文献里，标为 `18` 或更早的清单若未设置该项，会无条件写入 `bodyText.breakAfterSlashes: false`（`pinLegacySlashBreaks`）。
+- **字段级多语言覆盖**（规则 21，#1209）：`localized[…].config` 现在改为逐字段合并到共享 `config` 之上，而不再像 postext 1.57 及以前那样由顶层键整块覆盖（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）。这一变化不写入兼容锁：标为 `20` 或更早的清单直接沿用旧版整键替换规则读取，重新保存时再按规则 21 写出。
+- **HTML 阅读器启用 Knuth-Plass 断行**（规则 22，#1400）：HTML 屏幕版自此默认开启 `htmlViewer.optimalLineBreaking: true`，与 Canvas 和 PDF 保持一致（postext 1.67 及以前默认逐行填满）。标为 `21` 或更早的清单若未显式设置，无论章节内容如何，均写入 `htmlViewer.optimalLineBreaking: false`（`pinLegacyHtmlViewerBreaking`），以维持屏幕版原有断行；Canvas 与 PDF 不受影响。
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
@@ -152,17 +179,19 @@ migrateConfig({ bodyText: { fontFamily: 'Georgia' } }, 7, { content: 'A well-kno
 migrateConfig(config, CONFIG_VERSION); // 现行规则：返回`config`本身
 ```
 
-`content`是该配置要排版的Markdown（一个字符串或一组章节）。不提供它时，只要开启了公式就固定公式字号，只要配置声明了段落样式就固定容器下方的间距，而两项间距、标题标记、冒号行下方空间、框的切分、破折号断行、标题下方的切分和复合词断行总是固定，因为引擎无法判断书中是否有公式、`:::paragraphs`容器、行内图、带标记的标题、冒号引出的列表、框、不留空格的破折号、标题或复合词。齐左断行只看配置决定是否固定，与有无内容无关。存储的配置只迁移一次，然后以`CONFIG_VERSION`重新存储：公式的固定值会乘以缩放，迁移两次就会放大两次。不提供`content`时，诗的排法和代码围栏也会被固定，因为书中可能有不带分隔符的`:::verse`诗或围栏；成对的缩进则只看配置本身。1.23的诗行转行也会被固定，因为书中可能有逐行排的诗。设计文字的溢出方式只看配置决定是否固定，与有无内容无关。
+`content` 参数用来传入这份配置所要排版的 Markdown（单个字符串或一组章节）。若省略 `content`，引擎无法判断书中是否实际用到了某些语法，因此会按保守策略处理：只要开启了公式就锁定公式字号，只要配置声明了段落样式就锁定容器下方的间距；此外，两项资源间距、标题标记、冒号行下方空间、框的切分、破折号断行、标题下方的切分以及复合词断行都会一并锁定（诗的排法、代码围栏和 1.23 的诗行转行也会锁定，因为文中可能含有不带分隔符的 `:::verse` 诗、围栏或逐行排的诗）。相比之下，齐左断行、成对缩进以及设计文字的溢出方式只取决于配置本身，与有无 `content` 无关。
+
+注意：已存储的配置只需迁移一次，并在迁移后连同 `CONFIG_VERSION` 一起重新保存——公式字号的兼容修正会乘以缩放系数，若重复迁移两次就会被放大两次。
 
 ### 排版和渲染文件包
 
-有四个辅助函数把打开的文件包接到引擎和各个后端上：
+文件包解开后，可以通过以下几组辅助函数直接接入排版引擎与各路渲染后端：
 
-- <strong>`loadBundleFonts(bundle)`</strong>把文件包的字面注册到`document.fonts`，并把它们的字节注册到引擎的字体注册表，供SVG图片使用（`registerFontBytes`）。排版前要等它完成，因为排版时是用浏览器已有的字体测量文字的。文件包中提到但没有携带的字体族（Google Fonts）仍需你自己加载，和其他文档一样。`loadBundleFonts(bundle, fontSet, { fallback })`还能处理写了`fallback`的字体族（自postext 1.42起）：家族中缺少文件的每种倾斜（正体或斜体），都以该家族自己的名称注册常规体和粗体两个字面；字面先取文件包中后备字体的字面，没有时再调用`fallback(family, weight, style)`，它返回该字面的字节，或者返回null。
-- <strong>`registerBundleImages(bundle)`</strong>为Canvas后端（`renderPage`、`renderToCanvas`）解码图片，包括视频封面。<strong>`bundleImageUrl(bundle)`</strong>是`renderToHtml`的`resourceImageUrl`解析器，<strong>`bundleVideoUrl(bundle)`</strong>则是它的`resourceVideoUrl`解析器，用于文件包携带的视频文件。开启`diagramStyle.singleInk`时，两者都会对SVG图重新着色一次：它们改写标记本身并给图片打上标记，任何后端都不会再次着色（见[Canvas与HTML中的单色模式](/zh/docs/configuration-resources#canvas与html中的单色模式)）。两者还会在每个SVG中嵌入其文字指定的字面，先取文件包自己的字体，再取向引擎注册的字体（见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)）；`registerBundleImages(bundle, { onWarning })`和`bundleImageUrl(bundle, { onWarning })`会报告没有字面可用的字体族。
-- <strong>`buildBundle(bundle)`</strong>按顺序排版各章，每章返回一个`VDTDocument`。每一章都接续前一章：标题和资源的计数器、当前所在的篇、页的奇偶和页码。印出目录（`:::toc`）或索引（`:::index`）的章会拿到整本书的大纲。它接受与`buildDocument`相同的选项，另加用来覆盖文件包配置的`config`、共享测量缓存的`cache`、`metadata`（见下文）、每排完一章就调用的`onChapter(index, doc)`，以及`layoutCache`。把`createBundleLayoutCache()`创建的`layoutCache`交给同一本书的每次构建，就只重排输入有变化的章节，其余章节取自上一次构建；它的`stats.laidOut`列出重排了哪些章节（自postext 1.32起）。字体不在它比较的范围内：字体有变化时，把它和测量缓存一起丢弃。跳到靠后章节文件里某一页的文章（`overflow.continueIn: 'page:<id>'`，见[模板页 › 跳转到后面的页面](/zh/docs/composed-pages#跳转到后面的页面)）会在章节之间交接：每个章节排版时都知道它后面各章的页面id（`laterPageIds`），它送出的文章回到它的文档上（`pendingJumps`），有该页的章节接收它们（`continuation.jumps`），`resolveJumpMarks`再把页码写进指向另一章页面的标记（自postext 1.41起）。逐章排版的宿主用`pageFenceIds`和`laterPageIdsOf`做同样的事。
-- <strong>`bundleResourceBytes(bundle)`</strong>和<strong>`bundleFontProvider(bundle, { decodeWoff2, fallback })`</strong>分别对应`postext-pdf`的`renderToPdf`的`resourceBytes`和`fontProvider`选项。字体提供器从文件包中为所请求的样式挑选最接近的字重。对`.woff2`字面，它需要`decompressWoff2`；对文件包没有携带的字体族，它以渲染器传来的参数（包括`request`）调用`fallback`，并原样转交其返回值。如果后备函数只获取某个家族的`latin`文件，文件包没有嵌入的中文字体就会印成空方框；如果它按分片应答，例如[中文、日文和韩文字体](/zh/docs/configuration-pdf-output#中文日文和韩文字体)中的`sliceFontProvider`，就能完整印出。对于写了`fallback`的字体族（自postext 1.42起），缺少文件的那种倾斜所需的字面，先取文件包中后备字体的字面，没有时再以后备字体的名称调用`fallback`，因此PDF会以授权字体族的名义嵌入开放字体。
-- <strong>`bundlePreviewBytes(bundle)`</strong>是`previewBytes`选项：每张带有 TIFF 或 Photoshop 原稿的图片的 PNG 预览图，原稿无法解码时用它印刷。
+- <strong>`loadBundleFonts(bundle)`</strong>：将文件包自带的字面注册到浏览器的 `document.fonts`，同时把字体的原始字节注册进引擎的字体注册表，供 SVG 插图使用（`registerFontBytes`）。排版测量依赖浏览器中已就绪的字体，因此排版前务必 `await` 它完成。包内引用但未随包携带的字体族（例如 Google Fonts）仍需按常规方式自行加载。自 postext 1.42 起，`loadBundleFonts(bundle, fontSet, { fallback })` 还支持处理带有 `fallback` 的字体族：对于家族中缺少字体文件的倾斜样式（正体或斜体），它会以原家族名称注册常规体与粗体两个字面，先尝试从文件包内提取后备字体的字面，找不到时再调用 `fallback(family, weight, style)` 获取字面字节（或返回 `null`）。
+- <strong>`registerBundleImages(bundle)`</strong>、<strong>`bundleImageUrl(bundle)`</strong> 与 <strong>`bundleVideoUrl(bundle)`</strong>：`registerBundleImages` 负责为 Canvas 后端（`renderPage`、`renderToCanvas`）预解码图片及视频封面；`bundleImageUrl` 与 `bundleVideoUrl` 则分别作为 `renderToHtml` 的 `resourceImageUrl` 和 `resourceVideoUrl` 解析器，处理包内的图片和视频文件。当开启 `diagramStyle.singleInk` 时，它们只会对每张 SVG 图重新着色一次——在改写标记的同时打上已着色标记，避免后续任何后端重复着色（见[Canvas与HTML中的单色模式](/zh/docs/configuration-resources#canvas与html中的单色模式)）。此外，它们还会在 SVG 内部嵌入文本所需的字体字面，优先查找文件包自带字体，其次查找向引擎注册的字体（见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)）；通过 `registerBundleImages(bundle, { onWarning })` 和 `bundleImageUrl(bundle, { onWarning })` 可以捕获缺失可用字面的字体族警告。
+- <strong>`buildBundle(bundle)`</strong>：按顺序排版全书各章，为每章返回一个 `VDTDocument`。各章之间自动延续标题与资源计数器、当前所处的“篇”、页面奇偶性以及连续页码；包含目录（`:::toc`）或索引（`:::index`）的章节也会自动获取整本书的大纲。它接收与 `buildDocument` 相同的选项，并额外支持用于覆盖配置的 `config`、共享测量缓存的 `cache`、`metadata`（见下文）、每章排完后的回调 `onChapter(index, doc)`，以及增量缓存 `layoutCache`。把 `createBundleLayoutCache()` 创建的缓存传给同一本书的历次构建，就只会重排输入发生变动的章节，其余章节直接复用上次结果，并通过 `stats.laidOut` 列出本次重排的章节列表（自 postext 1.32 起）；注意字体变化不在缓存对比范围内，若字体有变，请将其与测量缓存一并丢弃。自 postext 1.41 起，对于跨章跳转到后续页面的文章（`overflow.continueIn: 'page:<id>'`，见[模板页 › 跳转到后面的页面](/zh/docs/composed-pages#跳转到后面的页面)），章节之间会自动完成交接：各章在排版时知晓后续章节的页面 ID（`laterPageIds`），送出的文章会挂在当前文档的 `pendingJumps` 上，目标章通过 `continuation.jumps` 接手，再由 `resolveJumpMarks` 把实际页码回填进跨章跳转标记；逐章自行排版的宿主程序可利用 `pageFenceIds` 和 `laterPageIdsOf` 实现同样的衔接。
+- <strong>`bundleResourceBytes(bundle)`</strong> 与 <strong>`bundleFontProvider(bundle, { decodeWoff2, fallback })`</strong>：分别对接 `postext-pdf` 中 `renderToPdf` 的 `resourceBytes` 和 `fontProvider` 选项。字体提供器会在文件包内为所请求的样式匹配最接近的字重；遇到 `.woff2` 字面时，需要传入 `decompressWoff2` 解压。对于未随包附带的字体族，它会把渲染器传入的参数（含 `request`）转交给 `fallback` 并原样返回结果。注意：如果 `fallback` 只拉取某个家族的 `latin` 分片，未嵌入包内的中文字体在 PDF 中就会印成空方框；若改用按分片应答的提供器（例如[中文、日文和韩文字体](/zh/docs/configuration-pdf-output#中文日文和韩文字体)中的 `sliceFontProvider`），就能完整印出所有字符。针对带有 `fallback` 的字体族（自 postext 1.42 起），缺少文件的倾斜样式会先尝试读取包内后备字体的字面，找不到时再以后备字体的名称调用 `fallback`，从而把开放字体以授权字体的名义妥善嵌入 PDF。
+- <strong>`bundlePreviewBytes(bundle)`</strong>：对应 `previewBytes` 选项，为带有 TIFF 或 Photoshop 原稿的图片提供 PNG 预览图，以便在原稿无法解码时作为印刷替代。
 
 ```ts
 import { openBundle, loadBundleFonts, registerBundleImages, buildBundle, renderPage,
@@ -183,16 +212,18 @@ const pdf = await renderToPdf(docs, {                    // 整本书
 });
 ```
 
-如果要自己排某一章，把`bundle.chapters[i].markdown`、`bundle.resources`和`bundle.config`传给`buildDocument`，和其他文档一样。
+如果只需单独排版某一章，只需像常规文档那样把 `bundle.chapters[i].markdown`、`bundle.resources` 和 `bundle.config` 传给 `buildDocument` 即可。
 
-**书的元数据**。和沙盒一样，第一章的前置元数据就是整本书的元数据：`buildBundle`把其中的`title`、`author`等传给每一章，所以`{title}`和`{author}`书眉在每一页都有效，每章的`doc.metadata`也都带有这些值。后面各章开头的前置元数据块会被忽略：它按`---`行识别，不经解析直接清空，所以解析器无法接受的YAML也不会造成问题。`options.metadata`提供前置元数据没有设置的值（以前置元数据为准）。整本书的页数也会传到每一章：`{bookTotalPages}`印出它，而`{totalPages}`只计本章（见[全书页数](/zh/docs/configuration-headers-footers#全书页数)）。
+**书的元数据**。与沙盒的规则一致，第一章的前置元数据（frontmatter）代表整本书的元数据：`buildBundle` 会把其中的 `title`、`author` 等信息传递给每一章，确保 `{title}` 和 `{author}` 书眉在每一页都能正确显示，每章生成的 `doc.metadata` 也都包含这些字段。后续各章开头若带有前置元数据块，引擎会按 `---` 分隔线识别并直接略去而不做解析，因此即便存在不规范的 YAML 也不会中断构建。如果前置元数据未定义某些字段，可通过 `options.metadata` 补充默认值（若两者均有定义，以前置元数据为准）。整本书的总页数同样会同步给各章：`{bookTotalPages}` 输出全书总页数，而 `{totalPages}` 只统计当前章节（见[全书页数](/zh/docs/configuration-headers-footers#全书页数)）。
 
 ```ts
 const docs = buildBundle(bundle, { metadata: { author: 'A. Author' } });
 docs[3].metadata.title;   // 第一章的`title:`
 ```
 
-**书从哪里开始**。一个文件包可以只含一部更长出版物的一部分：某期刊物的第58到61页，某本教材的第4章。它的`start`说明前面有什么，用的是`buildDocument`的`continuation`的字段：第一页之前的页数（`pageIndexOffset`，它决定第1页落在哪一面，对称页边距和奇偶页的书眉也随之而定）、当前生效的页码编排（`pageNumbering`）、标题计数器（`headings`）、尚未结束的篇（`part`），以及资源、编号条目、脚注和行号的计数器。`createBundle`把它写成`preset.json`的`start`，`openBundle`通过`bundle.start`返回它，`buildBundle`用它排第一章，结果与`buildDocument({ markdown, continuation: start }, config)`相同，后面的各章从这里接着排；`{bookTotalPages}`也把书之前的页数算在内。没有`start`的清单照旧读取，不认识这个字段的读取程序会忽略它。`bookPageCount`不在其中：页数由读取方来数。在多语言的文件包里，`localized[…].start`可以给某个版本单独指定起点。
+**书从哪里开始**。一个 `.postext` 文件包并不必是一本完整的书，它也可以只截取某部长篇出版物的其中一段——比如某期刊物的第 58 到 61 页，或某套教材的第 4 章。此时可通过 `start` 描述前面已经排过的内容，其字段结构与 `buildDocument` 中的 `continuation` 一致：首页之前的页数（`pageIndexOffset`，用来决定第 1 页落在单双哪一面，对称页边距与奇偶页书眉也据此判定）、当前生效的页码编排（`pageNumbering`）、标题计数器（`headings`）、尚未结束的“篇”（`part`），以及资源、编号条目、脚注和行号的起始计数。
+
+`createBundle` 会将它写入 `preset.json` 的 `start` 字段，`openBundle` 通过 `bundle.start` 返回它，`buildBundle` 则用它起排第一章，效果等同于 `buildDocument({ markdown, continuation: start }, config)`，随后各章再依此接续；`{bookTotalPages}` 也会把此前跳过的页数一并计入。没有 `start` 字段的清单照常从头排起，不识别该字段的旧版读取程序也会安全忽略它。注意 `bookPageCount` 不在 `start` 内：总页数由读取方自行统计。在多语言文件包中，还可以用 `localized[…].start` 为某一语言版本单独设定起点。
 
 ```ts
 const { bytes } = await createBundle({
@@ -210,13 +241,13 @@ doc.pages[0].pageLabel;       // '58'
 
 ### 在线示例：打开文件包
 
-这个pen从仓库加载一本两章的示例书（`lantern.postext`，带有自己的字体、一幅SVG图和一张表）。它注册文件包的字体和图片，用`buildBundle`排版全书并绘制每一页。*Make the PDF*用`postext-pdf`渲染同样的文档，并嵌入文件包中的字体。选择一个你自己的`.postext`文件（比如从沙盒导出的），也能以同样的方式查看。
+下面的演示加载了一本包含两章的示例书（`lantern.postext`，内置专属字体、一幅 SVG 插图和一张表格）。它会注册文件包里的字体与图片，调用 `buildBundle` 完成全书排版并逐页绘制到画布上；点击 *Make the PDF* 则会使用 `postext-pdf` 并嵌入包内字体生成 PDF。你也可以直接选取本地的 `.postext` 文件（例如从沙盒导出的书籍）来体验同样的渲染流程。
 
 <CodePenExample name="open-bundle" title="Postext · 打开.postext文件包" description="用postext打开.postext文件，排版全书并渲染到Canvas和PDF。" height={640} />
 
 ### 创建文件包
 
-`createBundle`根据一份文档写出`.postext`文件：包括它的章节、配置、资源以及资源引用的数据文件。
+`createBundle` 用于将文档的章节、配置、资源及关联的数据文件打包成一个标准的 `.postext` 压缩包：
 
 ```ts
 import { createBundle } from 'postext';
@@ -243,29 +274,29 @@ const { bytes, manifest, warnings } = await createBundle({
     <tr><th>输入</th><th>含义</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>name</code>、<code>id</code>、<code>description</code>、<code>locale</code></td><td>清单的元数据。<code>id</code>默认取<code>name</code>的slug。</td></tr>
-    <tr><td><code>chapters</code>或<code>markdown</code></td><td>书的内容，每章一个<code>&#123; title?, markdown &#125;</code>，或者单个文档。</td></tr>
-    <tr><td><code>config</code></td><td><code>PostextConfig</code>。与默认值相同的值不写入清单。</td></tr>
-    <tr><td><code>resources</code></td><td>各个资源。图片通过<code>bitmap.fileId</code> / <code>svg.fileId</code>指明其数据文件（印刷母版用<code>svg.pdfFileId</code>；<code>bitmap.fileId</code>为PNG预览的图片，其TIFF或Photoshop原稿用<code>bitmap.printFileId</code>，存为<code>resources/&lt;名称&gt;.tif</code>或<code>.psd</code>）。</td></tr>
-    <tr><td><code>files</code></td><td>按<code>fileId</code>给出的数据文件（对象或<code>Map</code>）：资源引用的图片，以及<code>config.customFonts</code>各变体引用的字体文件。值可以是<code>Uint8Array</code>、<code>ArrayBuffer</code>、<code>Blob</code>或字符串（SVG标记）。</td></tr>
-    <tr><td><code>thumbnail</code></td><td><code>&#123; data, mime &#125;</code>：封面图片（PNG、JPEG、WebP、GIF或SVG）。</td></tr>
-    <tr><td><code>canvasScope</code></td><td><code>'book'</code>要求查看器把整本书排成一张画布。</td></tr>
-    <tr><td><code>start</code></td><td>文件包只含一本更长的书的一部分时，这本书从哪里开始：也就是单独构建一份文档时会传入的<code>continuation</code>。写入清单的<code>start</code>。</td></tr>
-    <tr><td><code>mtime</code></td><td>写在压缩包每个文件上的修改日期（<code>Date</code>、时间戳或日期字符串）。省略时取调用时刻，因此相同输入的两次调用会得到不同的字节。传入固定日期，相同输入就得到相同字节，可以用来计算哈希或比较。zip记录的日期和时间不带时区，以两秒为步长，范围是1980年到2099年，并按本机的本地时间写入。要在所有机器上得到相同的字节，请用本地字段构造日期，例如<code>new Date(1980, 0, 1)</code>：时间戳或以<code>Z</code>结尾的字符串表示一个绝对时刻，在不同时区对应不同的本地时间（<code>'1980-01-01T00:00:00Z'</code>在UTC以西仍是1979年）。按本地时间落在这些年份之外的日期会抛出异常。</td></tr>
-    <tr><td><code>localized</code></td><td>同一本书的其他语言，以语言标签为键：<code>&#123; es: &#123; name?, description?, chapters?, config?, resources? &#125; &#125;</code>。此时上面的输入就是<code>locale</code>语言的内容，而<code>locale</code>变为必填。见<a href="#双语文件包">双语文件包</a>。</td></tr>
+    <tr><td><code>name</code>、<code>id</code>、<code>description</code>、<code>locale</code></td><td>清单的元数据。<code>id</code> 默认取 <code>name</code> 的 slug。</td></tr>
+    <tr><td><code>chapters</code> 或 <code>markdown</code></td><td>全书正文，可传章节数组（每章 <code>&#123; title?, markdown &#125;</code>）或单篇文档。</td></tr>
+    <tr><td><code>config</code></td><td><code>PostextConfig</code> 配置对象。与默认值相同的字段会自动省去，不写入清单。</td></tr>
+    <tr><td><code>resources</code></td><td>资源列表。图片通过 <code>bitmap.fileId</code> / <code>svg.fileId</code> 关联数据文件（PDF 印刷母版用 <code>svg.pdfFileId</code>；当 <code>bitmap.fileId</code> 为 PNG 预览图时，对应的 TIFF 或 Photoshop 原稿用 <code>bitmap.printFileId</code>，存为 <code>resources/&lt;名称&gt;.tif</code> 或 <code>.psd</code>）。</td></tr>
+    <tr><td><code>files</code></td><td>按 <code>fileId</code> 索引的数据文件（普通对象或 <code>Map</code>），涵盖资源图片与 <code>config.customFonts</code> 引用的字体文件。值支持 <code>Uint8Array</code>、<code>ArrayBuffer</code>、<code>Blob</code> 或 SVG 字符串。</td></tr>
+    <tr><td><code>thumbnail</code></td><td><code>&#123; data, mime &#125;</code>：封面缩略图（支持 PNG、JPEG、WebP、GIF 或 SVG）。</td></tr>
+    <tr><td><code>canvasScope</code></td><td>设为 <code>'book'</code> 时，提示查看器将整本书排布在同一张画布中。</td></tr>
+    <tr><td><code>start</code></td><td>文件包只包含长篇书籍的某一段时，指定本书从何处续接（即单独构建文档时传入的 <code>continuation</code>），并写入清单的 <code>start</code> 字段。</td></tr>
+    <tr><td><code>mtime</code></td><td>写入 ZIP 内每个文件条目的修改时间（<code>Date</code>、时间戳或日期字符串）。省略时使用当前调用时刻，因此相同输入两次打包生成的字节会略有不同；若传入固定日期，即可得到完全可复现的字节流，便于哈希校验或版本比对。注意 ZIP 格式以 2 秒为步长、按本地时间存储 1980–2099 年间无时区信息的日期：为保证不同时区的机器生成一致字节，请使用本地时间构造日期，例如 <code>new Date(1980, 0, 1)</code>——纯时间戳或带 <code>Z</code> 的 ISO 字符串代表绝对时刻，在 UTC 以西时区会落回 1979 年并触发越界异常。</td></tr>
+    <tr><td><code>localized</code></td><td>同一本书的其他语言版本，以语言代码为键：<code>&#123; es: &#123; name?, description?, chapters?, config?, resources? &#125; &#125;</code>。启用此项时，顶层输入代表主要语言的内容，且 <code>locale</code> 变为必填。详见<a href="#双语文件包">双语文件包</a>。</td></tr>
   </tbody>
 </table>
 
-它返回压缩包的`bytes`、写成`preset.json`的`manifest`、以`files`给出的所有文件（路径 → 字节），以及一个`warnings`列表。文件按资源id（`resources/lantern.svg`）或字体文件名（`fonts/…`）命名，章节按编号和标题命名（`chapters/01-dusk.md`）。编号是排版给该章的编号，即一级标题的`{startAt=N}`，或前一个编号章节加一，所以作为文件包中第三个文件的第九章写成`chapters/09-….md`；没有编号标题的章节沿用前一章的编号（`00-cover.md`）。读取文件包从不依赖文件名：顺序由清单的`chapters`给出。字体声明在清单的`fonts`中，从不放在`config.customFonts`里。以下内容会被略去，并各给出一条警告：
-- 数据文件不在`files`中的资源或字面
-- `.woff`字面（PDF后端无法嵌入）
-- 标记为`redistributable: false`的字体族（写了`fallback`时，它的`fonts`条目保留，带着这个名称而不带文件；自postext 1.42起）
+该函数返回压缩包字节 `bytes`、写入 `preset.json` 的清单对象 `manifest`、所有已归档文件（`files`：路径 → 字节），以及 `warnings` 列表。压缩包内的资源按资源 ID 命名（`resources/lantern.svg`），字体沿用原文件名（`fonts/…`），章节则按编号与标题命名（`chapters/01-dusk.md`）。这里的章编号遵循排版实际计数——即一级标题的 `{startAt=N}` 或上一编号章加一，因此包内第 3 个文件若为第 9 章，文件名便是 `chapters/09-….md`；没有编号标题的章节则沿用前一章的编号（`00-cover.md`）。不过，读取文件包从不依赖文件名，真实顺序始终以清单的 `chapters` 数组为准。字体集中声明在清单的 `fonts` 字段中，不会写入 `config.customFonts`。以下情况会被略过并各自生成一条警告：
+- 找不到对应 `files` 数据的资源或字体字面；
+- `.woff` 字面（PDF 后端无法嵌入）；
+- 标记为 `redistributable: false` 的受限字体族（若配置了 `fallback`，自 postext 1.42 起仍会保留其 `fonts` 条目并记录后备名称，但不携带字体文件）。
 
-在浏览器中，把`bytes`交给下载链接：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`。在Node中，用`fs.writeFile`写出。`createBundle`和`openBundle`不需要DOM。纯Node环境可以直接导入发布包，不需要打包工具，也不需要解析钩子（自postext 1.52起，模块路径都以`.js`结尾）。仓库中的`docs/examples/open-bundle/build-sample.mjs`就是这样生成bundle的。
+在浏览器端，可以将 `bytes` 封装为下载链接：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`；在 Node 环境中直接用 `fs.writeFile` 写出即可。`createBundle` 与 `openBundle` 均不依赖 DOM，自 postext 1.52 起所有模块路径均以 `.js` 结尾，纯 Node 环境无需打包工具或模块解析钩子即可直接导入发布包（仓库中的 `docs/examples/open-bundle/build-sample.mjs` 就是这样构建示例包的）。
 
 ### 双语文件包
 
-一个`.postext`文件可以包含一本书的多种语言版本，`openBundle(bytes, { locale })`可以按其中任何一种读取。`createBundle`根据`localized`写出这种文件：每种额外语言一项，每项只写与主要内容（`locale`输入）不同的部分：
+一个 `.postext` 文件包可以容纳一本书的多个语言版本，读取时只需通过 `openBundle(bytes, { locale })` 指定所需语种即可。用 `createBundle` 创建多语种文件包时，通过 `localized` 字段传入其他语种的内容，其中只需列出与主版本（由顶层 `locale` 指定）有所差异的部分：
 
 ```ts
 const { bytes, manifest } = await createBundle({
@@ -291,38 +322,38 @@ const { bytes, manifest } = await createBundle({
 const es = await openBundle(bytes, { locale: 'es' });   // 西班牙语的章节、配置和题注
 ```
 
-- **`chapters`**：该语言的书。章节文件按语言分文件夹存放（`chapters/en/01-dusk.md`、`chapters/es/01-anochecer.md`），清单的`chapters`变成语言 → 章节的映射。没有`chapters`的语言读取主要语言的章节；如果没有任何语言有自己的章节，它们就仍是单一列表。
-- **`config`**：该语言的配置。传入的每个顶层键在该语言中取代共享的同名键，所以上例中的`headings`会取代整个`headings`对象。省略的键或与共享值相同的键视为共享，因此传入该语言的完整配置和只传入少数改动的键效果一样。清单只保存差异：`localized[…].config`只包含该语言与共享`config`不同的字段，读取文件包时逐字段合并到共享配置之上（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）。如果某个键设为默认值而共享的键不是（`layout: {}`），就会在该语言中重置共享值。字体是共享的：某种语言`customFonts`中的字体族会并入文件包的`fonts`。
-- **`resources`**：共享资源的文字，按`id`对应：`caption`、`note`、`altText`以及表格的`table`。含有文字的图片可以有自己的图稿：`bitmap.fileId`或`svg.fileId`（以及`svg.pdfFileId`或`bitmap.printFileId`）指向`files`中的另一个数据文件，写为`resources/es/lantern.svg`。其他字段，如类型或位置，都是共享的。不在`resources`中的id会被略去并给出警告；缺少某种语言的图片时，该语言沿用共享的图片，同样给出警告。
-- **`name`**、**`description`**：该语言版本的书名和简介，与共享的不同时写为`localized[…].name`和`description`。以该语言读取时，`openBundle`把它们作为`bundle.name`和`bundle.description`返回；沙盒在导入时和书库中以这个书名列出该版本；`postext info`和`postext check`也会打印它们。预设源`index.json`中的条目可以把它们复制到`localized`（`localized.ca.name`），书库在打开之前就能用各版本自己的书名列出它们。没有给出的语言沿用清单的`name`和`description`。
+- **`chapters`**：该语言版本的书稿。章节文件会按语言归入各自的子目录（如 `chapters/en/01-dusk.md`、`chapters/es/01-anochecer.md`），清单的 `chapters` 字段也相应变成“语言 → 章节列表”的映射。如果某种语言未提供自己的 `chapters`，会自动沿用主语言的章节；若没有任何语言单独提供章节，则仍保留为单一列表。
+- **`config`**：该语言版本的配置。未写出的键或与共享值相同的键会自动共享，因此你既可以传入该语言的完整配置，也可以只传入少数有差异的键，效果完全一致。清单只会持久化其中的差异部分：`localized[…].config` 仅保存该语言与共享 `config` 不同的字段，读取文件包时再逐字段合并到共享配置之上（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）。若某项在共享配置中为非默认值，而在该语言中设回默认值（如 `layout: {}`），则会在该版本中重置该配置。字体资源由全书共享：任一语言的 `customFonts` 都会合并收进文件包的 `fonts` 目录中。
+- **`resources`**：按 `id` 对应的资源本地化文案，包括 `caption`、`note`、`altText` 以及表格资源中的 `table`。如果插图内含文字需要单独出图，也可通过 `bitmap.fileId` 或 `svg.fileId`（以及印刷版 `svg.pdfFileId`、`bitmap.printFileId`）指向 `files` 中的本地化文件，打包路径形如 `resources/es/lantern.svg`。其余布局字段（如资源类型、位置等）由所有版本共享。若传入了主版本 `resources` 中不存在的 `id`，该条目会被略去并给出警告；若某种语言缺少对应的本地化图片，则回退沿用共享图片并给出警告。
+- **`name`**、**`description`**：该语言版本的书名与简介，仅当与主版本不同时才写入 `localized[…].name` 与 `description`。按该语言读取时，`openBundle` 会把它们返回到 `bundle.name` 与 `bundle.description`；沙盒在导入提示与书库列表中会优先展示对应语言的书名，`postext info` 与 `postext check` 也会打印它们；预设源 `index.json` 还可把它们同步复制到 `localized`（如 `localized.ca.name`），让书库在尚未解包前就能直接展示各语种原名。未单独命名的语言沿用清单的默认 `name` 与 `description`。
 
-清单在`locales`中列出所有语言（`['en', 'es']`），把主要语言保存为`locale`，其余的保存在`localized`下。不指定语言时，`openBundle`读取主要语言。
+清单会在 `locales` 中列出全书包含的所有语种（例如 `['en', 'es']`），将主语种保存在 `locale`，其余语种放在 `localized` 下。调用 `openBundle` 时若不指定语言，默认读取主语种。
 
-**读者得到哪种语言**。`openBundle(bytes, { locale })`先提供完全匹配的语言，其次是其基础语言（`es-MX`读取`es`），最后是主要语言，`bundle.locale`说明实际提供的是哪一种。章节和文字总是来自同一种语言。即使`localized`带有主要语言的某个地区变体，主要语言也保留共享的文字：一个`pt-PT`文件包带有`pt-BR`项时，只有`pt-BR`读到巴西葡萄牙语的题注，`pt-PT`和`pt`读到的都是共享题注。
+**读者会匹配到哪种语言**。`openBundle(bytes, { locale })` 按“精确匹配 → 基础语言匹配（如请求 `es-MX` 时匹配 `es`）→ 主语言回退”的顺序解析，并在 `bundle.locale` 中返回最终生效的语种；章节文稿与资源文案始终取自同一语种，不会混拼。需要留意的是，即使 `localized` 中包含了主语言的某个地区变体，主语言自身仍保留共享文本——例如一个 `pt-PT` 文件包内含 `pt-BR` 分支时，只有请求 `pt-BR` 才会读到巴西葡萄牙语的题注，请求 `pt-PT` 或 `pt` 读到的依然是共享题注。
 
 ### 通用设置与各语言覆盖
 
-一本书的多种语言版本，设计通常大部分相同：版面、网格、框样式、调色板。只有少数设置属于某一种语言：适合其文字的字体、取决于文字方向的设置、标签的措辞。按配置规则21写出的文件包（`configVersion: 21`）把两者分开存放。清单的`config`保存**通用设置**，每个版本都读取它；`localized[<lang>].config`保存该语言的**覆盖**，只包含它与通用设置不同的字段。改动一项通用设置，会作用于所有没有自行设置同一字段的版本。
+同一本书的不同语言版本，版式骨架往往高度一致：相同的开本与版心网格、相同的框体样式与调色板。真正因语种而异的，通常只有契合对应文字的字体、随书写方向翻转的对齐与装订，以及标签用语的措辞。遵循配置规则 21 及以上版本（`configVersion: 21`+）的文件包把这两部分清楚分开：清单根部的 `config` 存放全书共用的**通用设置**，每个版本都会继承它；`localized[<lang>].config` 则只记录该语言独有的**覆盖**项。日后调整通用设置中的版面参数时，所有未单独覆写该字段的语言版本都会同步更新。
 
 <YouTubeVideo film="everyLanguage" />
 
-覆盖逐字段合并到通用设置之上：
+覆盖层会逐字段精准合并到通用设置之上：
 
 <table>
   <thead>
     <tr><th>覆盖中的内容</th><th>合并方式</th></tr>
   </thead>
   <tbody>
-    <tr><td>对象（<code>bodyText</code>、<code>page.margins</code>）</td><td>逐键合并，直到单个字段。<code>&#123; "bodyText": &#123; "fontFamily": "Amiri" &#125; &#125;</code>只换字体，保留通用设置的字号、行距和对齐方式。</td></tr>
-    <tr><td>颜色（<code>&#123; "hex", "model" &#125;</code>）或长度（<code>&#123; "value", "unit" &#125;</code>）</td><td>整体取代。</td></tr>
-    <tr><td>条目带有<code>id</code>的列表（<code>calloutStyles</code>、<code>headingStyles</code>、<code>chipStyles</code>、<code>colorPalette</code>、<code>resourceTypes</code>、模板的框）</td><td>按<code>id</code>对应，逐条合并。<code>levels</code>列表（标题、列表、目录）按<code>level</code>对应，<code>customFonts</code>按<code>name</code>对应。通用列表中没有的条目添加在其条目之后。</td></tr>
-    <tr><td><code>&#123; "id": "note", "$remove": true &#125;</code></td><td>去掉通用列表中带有该键的条目，只对这种语言生效。顺序不同的列表写成：先移除所有通用条目，再按该语言自己的顺序列出它的列表。</td></tr>
-    <tr><td>其他列表（字体的后备栈、制表位）</td><td>整体取代。</td></tr>
-    <tr><td><code>null</code></td><td>去掉通用值：该字段读取这种语言的默认值，如同两层都没有设置它。</td></tr>
+    <tr><td>普通对象（如 <code>bodyText</code>、<code>page.margins</code>）</td><td>递归逐键合并到单个字段。例如 <code>&#123; "bodyText": &#123; "fontFamily": "Amiri" &#125; &#125;</code> 只替换正文字体，完整保留通用设置中的字号、行距与对齐方式。</td></tr>
+    <tr><td>颜色（<code>&#123; "hex", "model" &#125;</code>）或长度（<code>&#123; "value", "unit" &#125;</code>）</td><td>作为一个原子值整体取代。</td></tr>
+    <tr><td>带 <code>id</code> 的条目列表（<code>calloutStyles</code>、<code>headingStyles</code>、<code>chipStyles</code>、<code>colorPalette</code>、<code>resourceTypes</code>、模板框）</td><td>按 <code>id</code> 匹配并逐条合并（<code>levels</code> 列表按 <code>level</code> 匹配，<code>customFonts</code> 按 <code>name</code> 匹配）。通用列表中没有的新条目会追加到末尾。</td></tr>
+    <tr><td><code>&#123; "id": "note", "$remove": true &#125;</code></td><td>仅在当前语言版本中从通用列表里移除该键对应的条目。若需要重排列表顺序，可先移除所有通用条目，再按当前语言的顺序列出全部条目。</td></tr>
+    <tr><td>其他普通列表（字体后备栈、制表位）</td><td>整体取代。</td></tr>
+    <tr><td><code>null</code></td><td>清除通用值，使该字段回落到当前语言的默认规则，效果等同于两层都未设置。</td></tr>
   </tbody>
 </table>
 
-同一本书的西班牙语版和阿拉伯语版共用版面、西班牙语设计的正文字号，以及一个沙色底的注释框。阿拉伯语版设置自己的字体和字号，并把框的色条移到右侧，即从右向左的行开始的一侧：
+以下面这本西阿双语书为例：西班牙语版与阿拉伯语版共享相同的页面版式、西文正文字号以及沙色底的注释框；阿拉伯语版仅替换了更适合阿拉伯字母的字体与字号，并把注释框的装饰色条移到了行首所在的右侧：
 
 ```jsonc
 {
@@ -366,13 +397,13 @@ const es = await openBundle(bytes, { locale: 'es' });   // 西班牙语的章节
 }
 ```
 
-以阿拉伯语读取时，正文用Amiri排成11 pt，仍然两端对齐；注释框保留通用的底色、色条宽度和色条颜色，色条在右侧。文字方向、装订和数字都保持*自动*，因此跟随`locale`：从右向左、右侧装订、阿拉伯-印度数字。按文字方向指定一侧的设置根本不需要覆盖：通用设置中写`"side": "start"`，色条在西班牙语中位于左侧，在阿拉伯语中位于右侧。
+按阿拉伯语读取时，正文会以 11 pt 的 Amiri 字体呈现，同时依然继承通用层中的两端对齐；注释框也完整沿用通用的底色、色条宽度与色条颜色，仅将色条位置切换到右侧。由于文字方向、装订边与数字格式都保持为*自动*，它们会自然跟随 `locale` 变为从右向左排、右侧装订与阿拉伯-印度数字。更进一步地，只要用逻辑方位替代物理方位，连色条的覆盖项都可以省去——在通用设置中写 `"side": "start"`，色条便会在西班牙语中自动居左、在阿拉伯语中自动居右。
 
-希望每个版本都跟随改动的设置，放进通用设置：版面和网格、颜色、框样式和标题样式、间距。属于语言本身的设置，放进覆盖：适合其文字的字体、正文字号、断词和断行规则、以左或右表示的一侧或对齐方式、标签和书眉的措辞。内置资源类型（*Figure*、*Figura*）的名称和编号无需覆盖，自动取自各版本的语言。
+一般而言，建议把全书共享的版面骨架放进通用设置：开本与网格、调色板、间距以及框体和标题的基础样式；把因语种而异的细节放进覆盖层：契合文字的字体、字号微调、断词与断行习惯、物理左右对齐，以及标签与书眉文案。像内置资源类型（*Figure*、*Figura*）的标签名称与编号样式本就会随语言自动本地化，无需重复编写覆盖。
 
-**旧文件包**。标为`20`或更早的清单按以前的规则读取：`localized[…].config`的每个顶层键整体取代共享的同名键，所以那里的`{ "bodyText": { "fontFamily": "Amiri" } }`会丢掉共享配置中`bodyText`的其他所有字段。`createBundle`和沙盒总是写出21。要把手写的清单改为21，先写出每种语言的完整配置，再用下面的函数只保留差异。
+**旧文件包**。标为 `20` 或更早版本的清单仍遵循旧版合并规则：`localized[…].config` 里的每个顶层键会整块替换共享层中的同名键，因此只写 `{ "bodyText": { "fontFamily": "Amiri" } }` 会把共享层 `bodyText` 下的字号等其他字段一并抹掉。`createBundle` 与沙盒始终会写出规则 21+ 的结构；如果要把早年手写的清单升级到新版，只需用下方这组层叠辅助函数整理出各语言的差异即可。
 
-**在代码中**。`postext`包导出了文件包编解码器和沙盒所用的函数：
+**在代码中操作配置层**。`postext` 导出了与文件包编解码器及沙盒同源的纯函数：
 
 ```ts
 import { mergeConfigLayers, diffConfigLayers, leastConfigOverride, commonConfig, overridePaths, stripConfigDefaults } from 'postext';
@@ -387,28 +418,32 @@ const shared = commonConfig([spanish, arabic]);        // 两个版本一致的�
 const own = leastConfigOverride(shared, arabic, stripConfigDefaults);
 ```
 
-- **`mergeConfigLayers(general, override)`**：按上表的规则得出某个版本排版所用的配置。两个输入都不会被修改；没有覆盖时直接返回`general`本身。
-- **`diffConfigLayers(general, own)`**：把`general`变成`own`的覆盖。`general`设置了而`own`没有的字段写为`null`，顺序不同的带键列表写成先移除、再列出列表。`mergeConfigLayers(general, diffConfigLayers(general, own))`等于`own`，键的顺序除外。
-- **`leastConfigOverride(general, own, normalize)`**：同样的覆盖，但去掉那些在`normalize`（例如`stripConfigDefaults`）处理之后不起作用的`null`和移除项，即通用值恰好也是`own`所属语言默认值的情况。文件包写出程序使用的就是它。
-- **`commonConfig(configs)`**：所有配置都设为相同值的字段，对象逐字段比较，带键列表逐条比较。对于各自保存了完整配置的几个版本，它给出通用设置，再由`diffConfigLayers`给出每个版本的覆盖。
-- **`overridePaths(override)`**：覆盖设置的每个字段，以路径表示，列表条目用其键命名（`headings.levels[level=2].fontSize`）。`null`和被移除的条目也算字段。`sandbox_get_config`列为`ownFields`的就是这些路径。
-- **`REMOVE_ENTRY`**：`"$remove"`键。
-- **`ConfigOverride`**：覆盖的类型。
+- **`mergeConfigLayers(general, override)`**：按上表规则合成某语种最终生效的配置。两个入参均不会被就地修改；若没有覆盖项，直接返回 `general` 本身。
+- **`diffConfigLayers(general, own)`**：计算出从 `general` 变更为 `own` 所需的最小覆盖对象。`general` 有值而 `own` 清空的字段记为 `null`，顺序不同的带键列表会生成“先移除再重列”的指令。`mergeConfigLayers(general, diffConfigLayers(general, own))` 在结构上等价于 `own`（键顺序除外）。
+- **`leastConfigOverride(general, own, normalize)`**：同样生成覆盖对象，但会进一步剔除经 `normalize`（如 `stripConfigDefaults`）处理后不起作用的 `null` 与移除项——例如通用值恰好就等于 `own` 所在语言的默认值的场景。文件包写出器内部正是调用的这个函数。
+- **`commonConfig(configs)`**：提取多份完整配置之间完全一致的交集（对象逐字段比较，带键列表逐条比较），适合把原本各自独立的几套多语配置拆分为“通用设置 + `diffConfigLayers` 覆盖”。
+- **`overridePaths(override)`**：将覆盖对象改动过的所有路径展开为字符串列表（列表项以键名定位，如 `headings.levels[level=2].fontSize`），包含 `null` 与移除条目；`sandbox_get_config` 返回的 `ownFields` 正是这份列表。
+- **`REMOVE_ENTRY`**：导出 `"$remove"` 键名常量。
+- **`ConfigOverride`**：覆盖对象的 TypeScript 类型定义。
 
-`openBundle`返回所提供版本合并后的`config`。对于带有`localized`项的文件包，`readBundle`还返回`sharedConfig`，即按同样规则、用同样字体读取的通用设置。`planBundle`在其内容中接受`sharedConfig`：此时清单的`config`由它写出，每个版本（包括主要版本）都作为覆盖写入`localized`。
+`openBundle` 返回当前所选语种合并完成后的 `config`；对于包含 `localized` 的多语文件包，`readBundle` 还会额外返回 `sharedConfig`（已完成迁移和字体加载的通用设置）。而在写出时，只要把 `sharedConfig` 传给 `planBundle`，根部的 `config` 就会按 `sharedConfig` 写出，每个语言版本（包括主语言自身）则全部以覆盖层的形式存进 `localized`。
 
 ### 设计文件
 
-设计文件是没有章节的包：一种设计，即一本书的样子，不含书的内容。它的清单用`design: { parts: [...] }`和空的`chapters`标记，`config`只保存这些部分的设置，并像任何包一样带上设置引用的字体文件（`fonts/`）和颜色配置文件（`profiles/`）；标记为`redistributable: false`的字族不包含在内。沙盒的版面设计面板和`postext design`写入这些文件，读取时使用与书相同的读取器，包括`configVersion`迁移。postext 1.78 的 Sandbox 把设计保存为模板（`.postext-template.json`），而不是包；现在的 Sandbox 将其作为设计读取。
+设计文件是一种不包含章节正文的 `.postext` 压缩包，专门用来封装整本书的视觉风格（版面设计本身）。它的清单带有 `design: { parts: [...] }` 标记以及空的 `chapters` 数组，只在 `config` 中保存所选设计模块的设置，并像普通文件包一样携带引用到的字体文件（`fonts/`）与 ICC 色彩配置文件（`profiles/`）——标记为 `redistributable: false` 的受限字族除外。沙盒的版面设计面板和 `postext design` 命令都会生成这类文件，读取时也走同一套读取管线（包含 `configVersion` 迁移）。postext 1.78 曾将设计保存为模板文件（`.postext-template.json`），如今的沙盒会自动将其作为设计文件读入。
 
-部分就是版面设计面板的分组，列在`DESIGN_PARTS`中：`page`、`writing`、`colors`、`text`、`composition`、`headings`、`lists`、`figures`、`callouts`、`exercises`、`comics`、`running`、`parts`、`output`、`folio`、`advanced`。`DESIGN_PART_KEYS`说明每个部分包含哪些设置。多个分组共享的设置按字段拆分：`page.binding`和`layout.writingMode`归`writing`，`page.cutLines`归`output`，`page.baselineGrid`归`advanced`，`page`和`layout`的其余部分归`page`。`bodyText`也会拆分（自postext 1.80起）：其中的排版规则，即`hyphenation`的字段`minWordLength`、`leftMin`、`rightMin`、`capitalized`、`fewerHyphens`、`ladders`、`maxConsecutive`、`ladderPenalty`、`lastWord`和`lastWordPenalty`，以及`hyphenateAcrossColumns`、`stacks`、`stackMinCharacters`、`stackPenalty`、`citationBreaks`、`citationBreakPenalty`、`operatorBreaks`和`operatorBreakPenalty`，归`composition`，其余归`text`。应用一个设计的字体排印不会改动书的排版规则，应用它的规则也不会改动字体排印。postext 1.79及更早版本的设计文件，如果其`text`含有其中一些规则，读取时会把`composition`算作它的部分之一，所以这些规则仍会生效。各部分使用的自定义字体以及裁剪到这些部分的章样式会一并带上。属于整本书的设置（`BOOK_OWN_KEYS`：语言、书写方向、数字、资源类型、检查、调试）从不属于设计；类型保证`PostextConfig`的每个键都属于某个部分或这个列表。
+各个设计模块对应版面设计面板的分组，全部列在 `DESIGN_PARTS` 中：`page`、`writing`、`colors`、`text`、`composition`、`headings`、`lists`、`figures`、`callouts`、`exercises`、`comics`、`running`、`parts`、`output`、`folio` 和 `advanced`，具体映射关系由 `DESIGN_PART_KEYS` 规定。跨多个设计关切的配置对象会按字段精细切分：
+- `page.binding` 和 `layout.writingMode` 归入 `writing`，`page.cutLines` 归入 `output`，`page.baselineGrid` 归入 `advanced`，`page` 与 `layout` 的其余字段归入 `page`。
+- 自 postext 1.80 起，`bodyText` 也做了拆分：其中的排版规则——包括 `hyphenation` 下的 `minWordLength`、`leftMin`、`rightMin`、`capitalized`、`fewerHyphens`、`ladders`、`maxConsecutive`、`ladderPenalty`、`lastWord`、`lastWordPenalty`，以及 `hyphenateAcrossColumns`、`stacks`、`stackMinCharacters`、`stackPenalty`、`citationBreaks`、`citationBreakPenalty`、`operatorBreaks` 和 `operatorBreakPenalty`——划归 `composition`，而字族、字号与间距留在 `text`。这样一来，套用一套设计的字体排印时不会覆盖掉书原本的断词断行惯例，反之亦然；若读取 postext 1.79 及更早版本的设计文件且其 `text` 内含有上述规则，读取器会自动把 `composition` 一并纳入，确保规则继续生效。
 
-- `extractDesign(config, parts?)`取出一本书的设计，去掉默认值。
-- `applyDesign(config, design, parts?)`把书设为该设计：设计未设置的项回到默认值，命名样式按id合并（书中的其他样式保留），字体按字族合并，设计引用的调色板颜色一并带入。
-- `revertDesign(current, before, applied)`再把它去掉，只恢复它替换掉的设置。
-- `COMPOSITION_CONVENTIONS`（自postext 1.80起）列出排版惯例：每种惯例是一个排版传统的规则，只以`composition`部分的设置表示，有西班牙语（`composition-es`）、美国英语和英国英语（`composition-en-us`、`composition-en-gb`）、法语（`composition-fr`）和德语（`composition-de`）。见[排版惯例](/zh/docs/configuration-text#排版惯例)。`compositionConventionFor(tag)`查找某个语言标签对应的惯例（不带地区的英语，或地区不是GB、UK、IE、AU、NZ的英语，按美国英语处理），`compositionConventionDesign(convention)`把它作为设计交给`applyDesign`，`followsCompositionConvention(config, convention)`判断一本书的规则是否已经与该惯例一致。
-- `designMissingStyles(chapters, before, after, resources)`列出正文用到而设计没有定义的样式id。
-- `createDesignBundle({ name, design, files, locale, localized })`写入设计文件；`openDesignBundle(bytes, { locale, maxBytes })`读取设计文件（默认压缩和解压后都不超过64 MB；清单之外只能有字体和配置文件），或读取整本书的包中的设计（`fromBook: true`）。
+所选模块用到的自定义字体以及按模块裁剪后的章样式都会随设计一并打包。而属于书稿本身的设置（`BOOK_OWN_KEYS`：语言、书写方向、数字系统、资源类型、检查项、调试选项）永远不会进入设计文件；TypeScript 类型系统严格保证了 `PostextConfig` 的每一个键要么归属某个设计模块，要么落在 `BOOK_OWN_KEYS` 中。
+
+- `extractDesign(config, parts?)`：从整本书的配置中提取指定模块的设计，并剔除默认值。
+- `applyDesign(config, design, parts?)`：把设计应用到目标书籍——设计未指定的字段回退为默认值，命名样式按 `id` 合并（保留书中原有的其他样式），字体按字族合并，设计引用的调色板颜色也会一并带入。
+- `revertDesign(current, before, applied)`：撤销此前应用的设计，仅恢复被它替换掉的设置项。
+- `COMPOSITION_CONVENTIONS`（自 postext 1.80 起）：内置主要排版传统的规则预设，仅通过 `composition` 模块的设置表达，涵盖西班牙语（`composition-es`）、美式英语与英式英语（`composition-en-us`、`composition-en-gb`）、法语（`composition-fr`）以及德语（`composition-de`），详见[排版惯例](/zh/docs/configuration-text#排版惯例)。配套函数 `compositionConventionFor(tag)` 可按语言标签匹配对应惯例（不带地区的 `en`，或除 `GB`、`UK`、`IE`、`AU`、`NZ` 以外的英语地区均按美式英语处理），`compositionConventionDesign(convention)` 将其包装为可传给 `applyDesign` 的设计对象，`followsCompositionConvention(config, convention)` 则用于检测书籍当前规则是否已符合该惯例。
+- `designMissingStyles(chapters, before, after, resources)`：检查正文里用到了哪些样式 ID、而新套用的设计中尚未定义，避免出现样式悬空。
+- `createDesignBundle({ name, design, files, locale, localized })` 用于写出设计文件；`openDesignBundle(bytes, { locale, maxBytes })` 用于读取设计文件（默认压缩包与解压后体积均限制在 64 MB 以内，除清单外只允许包含字体与配置文件），也可传入 `fromBook: true` 直接从整本书的文件包里抽取设计。
 
 ```ts
 import { DESIGN_PARTS, applyDesign, extractDesign } from "postext";
@@ -425,20 +460,20 @@ const config = applyDesign(otherBook.config, opened.design);
 
 ### 在线示例：创建文件包
 
-这个pen构建一本带有一幅SVG图的两章书，列出`createBundle`写出的文件以及清单。它提供压缩包下载，然后用`openBundle`重新打开并绘制第一页：几行代码走完整个往返过程。把下载的文件导入沙盒，就可以在那里继续编辑。
+下面的演示用 `createBundle` 组装了一本带有一幅 SVG 插图的两章小书，并实时展示生成的压缩包文件列表与 `preset.json` 清单。你可以直接下载这个 `.postext` 压缩包，再用 `openBundle` 重新打开并渲染出第 1 页——几行代码即可跑通打包到读取的完整往返流程；把下载的文件拖进沙盒，也能继续可视化编辑。
 
 <CodePenExample name="create-bundle" title="Postext · 创建.postext文件包" description="用postext的createBundle写出.postext文件，下载后再重新打开。" height={640} />
 
 ### 使用文件包
 
-沙盒、智能体技能和`postext`包读写的是同一种文件，所以`.postext`文件很适合在工具之间传递一本书：
+因为沙盒、智能体技能和 `postext` 核心库读写的都是同一种 `.postext` 格式，你可以让同一本书在可视化编辑、自动化流水线与自定义代码之间无缝流转：
 
-- **从文件包开始**。用[智能体技能](/zh/docs/skill)移植一本现有出版物，或者在[沙盒](/zh/sandbox)中设计一本书并导出（在书库面板中该书那一行的⋯菜单里选<strong>下载（.postext）</strong>）。在你的程序中用`openBundle`加载文件，渲染到Canvas、HTML或PDF。把这个文件当作书的源文件：在代码中编辑章节、配置或资源，再用`createBundle`写回；或者在文件变动时重新加载即可。
-- **在沙盒中调试和微调**。当程序的输出有地方需要调整时（某幅图落错了页、某个标题样式、各栏齐底），用`createBundle`把程序排版的内容导出。在沙盒中导入该文件（*书库 → 新建 → 打开.postext文件…*），借助实时预览、检查面板和PDF视图修改文字、设计或图，然后再次导出。你的程序随后用`openBundle`加载修正后的文件。也可以把改动抄回代码：清单的`config`只包含与默认值不同的值，读起来就像一份简短的diff。
+- **以文件包为起点**。先用[智能体技能](/zh/docs/skill)将现有出版物迁移过来，或者直接在[沙盒](/zh/sandbox)里完成版式设计并导出（点击书库面板中对应书籍行的 `⋯` 菜单，选择<strong>下载（.postext）</strong>）。接着在你的程序中用 `openBundle` 载入文件，渲染成 Canvas、HTML 或 PDF。此后即可把这个 `.postext` 文件当作书籍源文件：在代码里修改章节、配置或资源，再用 `createBundle` 写回；或者监听文件变动自动重载。
+- **回到沙盒调试与精修**。当程序输出出现版面瑕疵（比如某张插图落页位置不够理想、标题样式或齐底效果需要微调）时，可用 `createBundle` 将当前产物导出为文件包，再导入沙盒（*书库 → 新建 → 打开.postext文件…*）。借助沙盒的实时预览、版面检查面板与 PDF 视图把文字、设计或插图调整到位后重新导出，你的程序再用 `openBundle` 载入修订版即可。你也可以直接把沙盒所做的修改抄回代码：清单的 `config` 只保存偏离默认值的设置，读起来就像一份简明清晰的 diff。
 
 ### 并入书的一部分
 
-分开制作的书（单独转换或排版的章节，各自导出为一个`.postext`）可以用`joinBundleFiles`重新合并。`postext join`和沙盒的**导入章节**背后都是这个函数（自postext 1.99起）：
+若一本书是分章制作、分批转换或各自导出为独立 `.postext` 文件的，自 postext 1.99 起可以通过 `joinBundleFiles` 将它们重新合并为完整书籍——这也是 `postext join` 命令与沙盒中**导入章节**功能背后的实现函数：
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -452,16 +487,20 @@ const joined = await joinBundleFiles(book, part, { renames: { 'fig-1-1': 'fig-9-
 const bytes = zipBundle(Object.fromEntries(joined.files));
 ```
 
-`choices`（并入部分每章一个`{ action: 'add' | 'replace' | 'skip', number }`）和`renames`可以更改建议，`locale`选择多语言图书的版本。行不通的选择或名称会抛出异常，`inspectBundleJoin`会事先以`problems`和`badNames`列出它们。书的清单是被编辑，而不是重新写出：合并没有触及的内容逐字节保持不变。规则与沙盒相同。章节用`chapterNumbers(chapters, config, start)`计数，与排版的计数方式一致。只有当书仍在使用自己的同名资源（在某章、书的设计或其他资源中）时，资源才会改名；字体只取本书缺少的字体族。用自己的记录保存图书的宿主，可以从`planPartJoin(book, part, choices, renames)`得到同样的计划数据：步骤、改名的资源和字体，不触动任何文件。没有编号的章节（封面、前言、参考文献）默认不导入；`proposeChoices(book, part, { placeUnnumbered: true })`（Sandbox 的**导入章节**和 `postext join` 都使用它）用 `at` 放置这类章节：替换书中该位置的无编号章节，或放在它之后（`-1`：放在最前）。编号在书中最后一章之后的新章节放在后置页之前（postext 1.116 起）。由多个文件汇集的部分在 `numbers` 中给出每章的编号，在 `places` 中给出每个无编号章节的位置。`inspectBundleJoin` 和 `joinBundleFiles` 也接受部分的列表：`.postext` 用 `{ name, files }`，Markdown 章节用 `{ name, markdown }`，由 `gatherParts` 按 Sandbox 和 `postext join` 的方式汇集，每个资源带着自己文件中的图片（postext 1.116 起）；`placeUnnumbered: true` 放置其中没有编号的章节。
+如需调整合并方案，可通过 `choices`（为待并入部分的每章传入 `{ action: 'add' | 'replace' | 'skip', number }`）和 `renames` 修改默认建议，并用 `locale` 指定多语言书籍中的对应版本。若传入了不可行的操作或冲突名称，合并函数会抛出异常，`inspectBundleJoin` 也会事先在 `problems` 和 `badNames` 中将它们列出。合并过程采用增量编辑清单的方式，而非整份重写，因此未触及的文件内容会逐字节保持原样。
+
+合并规则与沙盒完全一致：章节序号按 `chapterNumbers(chapters, config, start)` 统计，与排版引擎保持同步；只有当原书仍在正文中、设计里或其他资源里使用同名 ID 时，新并入的资源才会改名；字体则只补充原书尚缺的字体族。如果宿主应用自行管理书籍存储记录，还可以直接调用 `planPartJoin(book, part, choices, renames)` 获取同一份合并计划（步骤、资源改名表与新增字体），而无需直接改动任何文件。
+
+默认情况下，没有编号的章节（如封面、前言、参考文献）不会被导入；调用 `proposeChoices(book, part, { placeUnnumbered: true })`（沙盒的**导入章节**与 `postext join` 底层均使用此调用）则会借助 `at` 为这类章节安排位置——替换书中该位置的无编号章节，或插入到其后（`-1` 表示置于全书最前）。自 postext 1.116 起，编号大于书中最后一章的新章节会插在后置部分之前。由多个文件汇集而成的部分会在 `numbers` 中标明每章编号，并在 `places` 中记录每个无编号章节的位置。此外，`inspectBundleJoin` 与 `joinBundleFiles` 也支持直接传入部分列表：`.postext` 项写作 `{ name, files }`，Markdown 章节项写作 `{ name, markdown }`，由 `gatherParts` 按沙盒与 `postext join` 的规则统一汇集，且每个资源都携带原文件中的图片（自 postext 1.116 起）；传入 `placeUnnumbered: true` 即可一并放置其中的无编号章节。
 
 ### 底层API
 
-`postext/bundle`还导出了`openBundle`和`createBundle`背后的构建模块，供以自己的方式存储或提供文件包的宿主使用（例如通过HTTP提供的解压目录、数据库中的记录）：
+如果你的宿主环境以自定义方式存储或分发文件包（例如通过 HTTP 提供解压后的静态目录，或将章节保存在数据库中），`postext/bundle` 还直接导出了 `openBundle` 与 `createBundle` 底层的原子模块：
 
-- **`openBundleZip(bytes)` / `zipBundle(files, { mtime })`**：压缩包层。打开时允许有一个顶层文件夹，并忽略`__MACOSX`条目和点文件。会拒绝逃出文件包范围的路径。`mtime`给文件标注日期的方式与`createBundle`的同名输入相同。
-- <strong>`readBundle(manifest, readFile, options)`</strong>根据清单和一个`readFile(path)`回调读出章节、配置、资源、图片和字体；对于多语言文件包，还把通用设置读作`sharedConfig`。`options`设置语言、文件id的命名方式（`ids`）、基础配置（`baseConfig`，位于清单配置之下；默认是文件包语言下`bundleBaseConfig`的调色板和资源类型，该语言由`resolveBundleConfigLocale(manifest, locale)`返回，传入自己的`baseConfig`的宿主应把它本地化为该语言；清单早于`CONFIG_VERSION`时，其版本号要求的固定值也作用于基础配置中清单和语言没有覆盖、仍然生效的键，标题分页除外，见[postext 1.4及更早版本写出的文件包](#postext-14及更早版本写出的文件包)），以及固有尺寸的测量方式。`readResolution`从文件读取每张位图的分辨率，写入`bitmap.fileResolution`；文件包设了`layout.bitmapResolution: 'file'`时默认为true。
-- **`planBundle(meta, content)` / `resolveBundleFiles(plan, sources)`**：写出的一侧，分为一个纯粹的计划（文件名和清单）和通过`readBlob` / `readFont`回调解析字节两步。`content.sharedConfig`把通用设置与主要版本分开写出（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）。
-- **`isBundleManifest(value)`**、语言选择函数（`pickChapterSpecs`、`pickLocaleOverrides`、`pickBundleView`、`resolveBundleLocale`、`resolveBundleConfigLocale`）、`svgSize` / `bitmapSize` / `bitmapInfo`（位图的像素及其文件标明的分辨率），以及格式类型（`BundleManifest`、`BundleResourceSpec`、`BundleFontFamilySpec`……）。
-- **`CONFIG_VERSION`、`migrateConfig(config, configVersion, { content })`、`pinLegacyHeadingBreaks(config)`、`pinLegacyMathSize(config)`、`pinLegacyInlineGap(config)`、`pinLegacyBoxResourceGap(config)`、`pinLegacyHeadingMarks(config)`、`pinLegacyDropCapSize(config)`、`pinLegacyColonListRoom(config)`、`pinLegacyBoxChildCut(config)`、`pinLegacyDashBreaks(config)`、`pinLegacyRaggedBreaking(config)`、`pinLegacyHeadingSplit(config)`、`pinLegacyParagraphContainerSpacing(config)`、`pinLegacyHyphenBreaks(config)`、`pinLegacyVerseLayout(config)`、`pinLegacyPairedIndents(config)`、`pinLegacyHardBreaks(config)`、`pinLegacyCodeBlocks(config)`、`pinLegacyVerseTightening(config)`、`pinLegacyDesignOverflow(config)`、`pinLegacyGridBalancing(config)`、`pinLegacyTitleBreaks(config)`、`pinLegacyCircledNumbers(config)`、`pinLegacyDesignText(config)`、`pinLegacyInlineTableSplit(config)`、`pinLegacyFlowColumns(config)`、`pinLegacyOpenerHeadFloats(config)`、`pinLegacyLooseOrder(config)`、`pinLegacyWideFloatStretch(config)`、`pinLegacyTrailingStep(config)`、`pinLegacyIndexGroupSplit(config)`、`pinLegacyGridBreakRules(config)`、`pinLegacyNoteBreaks(config)`、`pinLegacyLatinSpacingEdge(config)`、`pinLegacyInlineCaptionSide(config)`、`pinLegacyRefLabelBreaks(config)`、`pinLegacyBalloonPlacement(config)`、`pinLegacyScriptContext(config)`、`pinLegacyShapingLanguage(config)`、`pinLegacyTaskBox(config)`和`LEGACY_MATH_SIZE`**（0.5 ÷ 0.442）：把存储的配置转换为现行规则的表述（见[postext 1.4及更早版本写出的文件包](#postext-14及更早版本写出的文件包)）。`readBundle`会应用它们；以自己的方式存储配置的宿主也可以使用，每份存储的副本用一次。
+- **`openBundleZip(bytes)` / `zipBundle(files, { mtime })`**：负责 ZIP 压缩包层。解包时允许存在单一顶层文件夹，自动忽略 `__MACOSX` 元数据目录与隐藏点文件，并拦截试图越出包根目录的路径穿越；打包时的 `mtime` 用法与 `createBundle` 完全相同。
+- <strong>`readBundle(manifest, readFile, options)`</strong>：根据清单与自定义的 `readFile(path)` 回调读取章节、配置、资源、图片及字体；对于多语种文件包，还会额外解析出通用配置 `sharedConfig`。`options` 支持指定目标语言、文件 ID 命名规则（`ids`）、基础配置（`baseConfig`，铺在清单配置之下；默认取 `resolveBundleConfigLocale(manifest, locale)` 返回语种对应的 `bundleBaseConfig` 调色板与资源类型，若宿主自行传入 `baseConfig` 也应先按该语种本地化；当清单版本早于 `CONFIG_VERSION` 时，兼容锁定规则同样会作用于基础配置中未被清单和语言层覆盖的生效字段，标题分页除外，见[postext 1.4及更早版本写出的文件包](#postext-14及更早版本写出的文件包)），以及固有尺寸测量策略。其中 `readResolution` 会直接从图像文件读取物理分辨率并写入 `bitmap.fileResolution`（当文件包设置了 `layout.bitmapResolution: 'file'` 时默认开启）。
+- **`planBundle(meta, content)` / `resolveBundleFiles(plan, sources)`**：对应写出流程的两阶段拆分——先由纯函数规划输出文件名与清单，再通过 `readBlob` / `readFont` 回调解析实际字节。传入 `content.sharedConfig` 可将通用设置与主语言覆盖分开写出（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）。
+- **`isBundleManifest(value)`**、语言解析工具（`pickChapterSpecs`、`pickLocaleOverrides`、`pickBundleView`、`resolveBundleLocale`、`resolveBundleConfigLocale`）、尺寸与分辨率探测函数（`svgSize` / `bitmapSize` / `bitmapInfo`，读取位图像素与文件内嵌 DPI），以及各类清单 TypeScript 类型（`BundleManifest`、`BundleResourceSpec`、`BundleFontFamilySpec`……）。
+- **`CONFIG_VERSION`、`migrateConfig(config, configVersion, { content })`、全部 `pinLegacy…` 兼容锁定函数（`pinLegacyHeadingBreaks(config)`、`pinLegacyMathSize(config)`、`pinLegacyInlineGap(config)`、`pinLegacyBoxResourceGap(config)`、`pinLegacyHeadingMarks(config)`、`pinLegacyDropCapSize(config)`、`pinLegacyColonListRoom(config)`、`pinLegacyBoxChildCut(config)`、`pinLegacyDashBreaks(config)`、`pinLegacyRaggedBreaking(config)`、`pinLegacyHeadingSplit(config)`、`pinLegacyParagraphContainerSpacing(config)`、`pinLegacyHyphenBreaks(config)`、`pinLegacyVerseLayout(config)`、`pinLegacyPairedIndents(config)`、`pinLegacyHardBreaks(config)`、`pinLegacyCodeBlocks(config)`、`pinLegacyVerseTightening(config)`、`pinLegacyDesignOverflow(config)`、`pinLegacyGridBalancing(config)`、`pinLegacyTitleBreaks(config)`、`pinLegacyCircledNumbers(config)`、`pinLegacyDesignText(config)`、`pinLegacyInlineTableSplit(config)`、`pinLegacyFlowColumns(config)`、`pinLegacyOpenerHeadFloats(config)`、`pinLegacyLooseOrder(config)`、`pinLegacyWideFloatStretch(config)`、`pinLegacyTrailingStep(config)`、`pinLegacyIndexGroupSplit(config)`、`pinLegacyGridBreakRules(config)`、`pinLegacyNoteBreaks(config)`、`pinLegacyLatinSpacingEdge(config)`、`pinLegacyInlineCaptionSide(config)`、`pinLegacyRefLabelBreaks(config)`、`pinLegacyBalloonPlacement(config)`、`pinLegacyScriptContext(config)`、`pinLegacyShapingLanguage(config)`、`pinLegacyTaskBox(config)`）以及 `LEGACY_MATH_SIZE`**（0.5 ÷ 0.442）：用于将旧版本存储的配置平滑转换到现行规则（见[postext 1.4及更早版本写出的文件包](#postext-14及更早版本写出的文件包)）。`readBundle` 会自动调用它们；自行持久化配置的宿主也可以直接调用（注意每份旧配置仅需迁移一次）。
 
-沙盒就建立在这些函数之上，另外加上它自己的存储id和`layouts.json`页数记录。
+沙盒本身就是在这套底层函数之上搭建起来的，只是额外加上了自有的存储 ID 与 `layouts.json` 分页缓存。

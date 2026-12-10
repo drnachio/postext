@@ -3,21 +3,25 @@
 export const metadata = {
   title: '設定：スタイルと部',
   sidebarTitle: 'スタイルと部',
-  description: '段落、チップ、ハイライト、コードリスト、見出しの名前付きスタイルと、各部の扉ページ',
+  description: '段落・チップ・文字・ハイライト・コードリスト・見出しの名前付きスタイルと、章スタイルおよび部扉ページの設計',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '45分',
   order: 15,
   parent: 'configuration',
-  plainSummary: "このページでは、一度決めれば何度でも使える名前付きスタイルを説明します。段落スタイルは、参考文献や用語集のような種類の文章の組み方を決めます。チップスタイルは行の中に小さなラベルを描き、ハイライトスタイルは語句の後ろに色の帯を敷くか、語句の下や語句を貫いて線を引きます。文字スタイルは数語を別の書体、サイズ、色で組み、それに添えるハイライトスタイルを指定することもできます。コードリストには専用のフォント、枠、色があります。本の各部の最初に置くページと特別な見出しのスタイルも扱い、囲みは別のページで説明します。",
+  plainSummary: "このページでは、設定ファイルに一度定義しておけば本全体で繰り返し使える名前付きスタイルを解説します。段落スタイル、インラインのチップ、文字スタイル、ハイライト、コードリスト、そして特別な見出しまで、用途に応じたスタイルの組み方を順に見ていきます。さらに、複数の章を束ねる部扉のページや、章ごとに段組み・余白・文字組みを切り替えられる章スタイルも扱います。見た目のルールを設定ファイルにまとめておけば、Markdownの原稿をすっきり保ったまま、版ごとのデザイン変更にも柔軟に対応できます。なお、注記やヒントなどを囲む囲みスタイルについては、専用のページで詳しく説明しています。",
 };
 
 # 設定：スタイルと部
 
+<Illustration name="CalloutAnatomy" data='{"title":"囲み・チップ・スパン・段落のための名前付きスタイル","desc":"設定にスタイルを一度定義しておけば、Markdownから:chip、:span、:::paragraphsで繰り返し適用できます。","caption":"Markdownでの意味づけと、設定ファイルでの見た目の指定をきれいに分離できます。","calloutTitle":"独自スタイルの囲み","accentBar":"罫線、背景、内側余白","headerTab":"任意のタイトルタブ","bodyCopy":"継承または独自の文字組み","inlineTitle":"名前付きスタイルの活用例","chipLabel":"バッジや語句のチップ","spanLabel":"文字単位の装飾スパン","paraStyleLabel":"書式付きの段落ブロック"}' />
+
 
 ## 段落スタイル
 
-`paragraphStyles`プロパティは名前付きのスタイルを宣言し、文書は`:::paragraphs{style="…"}`コンテナーで一連の段落にそれを適用します。参考文献、用語集、注記など、独自の書体、ウェイト、傾き、サイズ、行送り、大文字、スモールキャピタル、ぶら下げインデントを必要とする項目のまとまりに使います。文字組みのフィールドはどれも省略でき、未設定のときは本文の値を継承するため、スタイルには通常の本文と異なる点だけを書けば済みます。
+一冊の本が、すべて同じ本文組版だけで成り立つことはめったにありません。参考文献リストにはぶら下げインデントが欠かせず、用語集は文字を少し詰めて組みたいところですし、戯曲のト書きはイタリック、配役表はスモールキャピタルが映えます。`paragraphStyles`プロパティを使うと、こうした段落ブロック用の名前付きスタイルを設定ファイルに一度定義し、Markdown側では`:::paragraphs{style="…"}`コンテナーで必要な箇所へ繰り返し適用できます。
+
+書体やサイズなどの文字組みプロパティはすべて省略可能で、未指定の項目は`bodyText`の値をそのまま継承します。そのため、通常の本文と変えたい項目だけを簡潔に記述できます。
 
 ```ts
 const config: PostextConfig = {
@@ -66,19 +70,19 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前です（エディターのUIでのみ使います）。</td>
+      <td>エディターのUI上に表示するわかりやすい名称です。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>本文のフォント</td>
-      <td>フォントファミリーです。ウェイトは下の<code>fontWeight</code> / <code>boldFontWeight</code>で指定します（未設定のときは本文の値）。</td>
+      <td>使用するフォントファミリーです。ウェイトは下の<code>fontWeight</code>と<code>boldFontWeight</code>で指定します（未設定時は本文の値を継承）。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
-      <td>ファミリーの数字</td>
-      <td>スタイルの数字。日付や時刻の一覧には<code>'lining-tabular'</code>。未設定なら本文のファミリーとともに本文の数字を受け継ぎます。独自の<code>fontFamily</code>を指定したスタイルはそのフォントの既定の数字になります。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照。</td>
+      <td>ファミリー既定の数字</td>
+      <td>このスタイルで使う数字の字形です（日付や時刻の一覧には<code>'lining-tabular'</code>など）。未設定の場合、本文フォントを使うスタイルは本文の数字設定を受け継ぎ、独自の<code>fontFamily</code>を指定したスタイルはその書体既定の数字を使います。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照してください。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -89,169 +93,169 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
-      <td>本文の行の高さ</td>
-      <td>行送りです。<code>em</code>/<code>rem</code>はスタイル自身のフォントサイズに対する値なので、継承した<code>1.5em</code>はサイズが小さくなるとそれに合わせて詰まります。</td>
+      <td>本文の行送り</td>
+      <td>行送りです。<code>em</code>や<code>rem</code>はこのスタイル自身の<code>fontSize</code>を基準に計算されるため、継承した<code>1.5em</code>もサイズを小さくすればそれに応じて詰まります。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>本文の色</td>
-      <td>文字色です。太字とイタリックの範囲は、<code>boldColor</code> / <code>italicColor</code>でスタイル独自の色を設定しない限り、本文の強調の色を保ちます。</td>
+      <td>本文の文字色</td>
+      <td>基本の文字色です。太字やイタリックの部分は、スタイルに<code>boldColor</code>や<code>italicColor</code>を明示しない限り本文側の強調色を引き継ぎます。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
-      <td>本文のそろえ</td>
-      <td>水平方向のそろえです。<code>'center'</code>と<code>'right'</code>は、すべての行を反対側から不ぞろいに組みます（献辞、署名欄）。右から左の段落では、<code>'left'</code>はその開始側、つまり右になります。</td>
+      <td>本文の行揃え</td>
+      <td>行の揃え方（水平方向）です。献辞や署名欄のように行長をそろえず組む場合は<code>'center'</code>や<code>'right'</code>を使います。右から左へ組む（RTL）段落では、<code>'left'</code>が行頭側（右側）揃えになります。</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.boldColor</code></td>
-      <td>太字の範囲の色です（著者の一覧で名前をハウスカラーにするなど）。</td>
+      <td>太字部分の色です。著者一覧で氏名をテーマカラーにしたい場合などに役立ちます。</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.italicColor</code></td>
-      <td>イタリック（<code>*…*</code>）の範囲の色です。<code>italic</code>のスタイルでは、正体に戻る範囲の色になります。<code>color</code>には従わないため、イタリックもスタイルの色のままにしたい色付きのスタイルでは両方を設定します。</td>
+      <td>イタリック（<code>*…*</code>）部分の色です（<code>italic</code>を有効にしたスタイルでは正体に戻る部分の色になります）。<code>color</code>からは継承されないため、色付きスタイルでイタリックも同じ色相に保ちたいときは両方を指定してください。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.fontWeight</code></td>
-      <td>通常のテキストのウェイト（100–900）です。ワークシートのセミボールドの設問、ライトの題辞などに使います。</td>
+      <td>標準テキストのウェイト（100〜900）です。問題集の設問をセミボールドにしたり、題辞をライトで組んだりする際に使います。</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.boldFontWeight</code></td>
-      <td>太字（<code>**…**</code>）の範囲のウェイトです。</td>
+      <td>太字（<code>**…**</code>）部分のウェイトです。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>段落をイタリックで組みます（ト書き、題辞）。中にあるイタリックの<code>*…*</code>の範囲は、引用ブロックと同じく正体に戻ります。</td>
+      <td>段落全体をイタリックで組みます（ト書きや題辞に最適）。内部に<code>*…*</code>があると、引用ブロックと同様に自動で正体へ戻ります。</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>段落をスモールキャピタルで組みます。小文字はサイズの70%の大文字に、大文字はそのままのサイズになり、どのバックエンドでも同じように描かれます（<a href="/ja/docs/document-format-inline#スモールキャピタル">スモールキャピタル</a>を参照）。配役表や用語集の見出し語に使います。</td>
+      <td>段落をスモールキャピタルで組みます。小文字が70%サイズの大文字に、大文字はそのままのサイズになり、どの出力バックエンドでも一貫して描画されます（<a href="/ja/docs/document-format-inline#スモールキャピタル">スモールキャピタル</a>を参照）。配役表や用語集の見出し語に向いています。</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td>本文のハイフネーション</td>
-      <td>両端そろえのときにハイフネーションを行います（文書のロケールを使います）。</td>
+      <td>両端揃え時に文書のロケールに従ってハイフネーションを有効にします。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>段の左端（または段落を収めるボックスの左端）からのすべての行のインデントです。<code>em</code>はスタイル自身のサイズです。1行目のインデントとぶら下げインデントはこの位置から測るため、字下げした詩の行は、折り返し部分を行の開始位置より深くぶら下げられます。<code>indent: 1.5em</code>と<code>hangingIndent: 2.5em</code>では、行は1.5 em、折り返しは4 emの位置になります。負の値は<code>0</code>として扱います。</td>
+      <td>段の左端（または周囲のボックスの左端）からすべての行に設ける基本インデントです（<code>em</code>はスタイル自身のフォントサイズ基準）。<code>firstLineIndent</code>と<code>hangingIndent</code>はこの位置を基準に測られるため、字下げした詩行の折り返しをさらに深くぶら下げられます。たとえば<code>indent: 1.5em</code>と<code>hangingIndent: 2.5em</code>を組み合わせると、行頭は1.5 em、折り返し行は4 emの位置に揃います。負の値は<code>0</code>に丸められます。</td>
     </tr>
     <tr>
       <td><code>endIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>行末側（横組みの行の右、縦組みの行の下）からのすべての行のインデントです。<code>em</code>はスタイル自身のサイズです。<code>textAlign: 'end'</code>と組み合わせると、日本語の手紙の日付や署名の地からN字上げのように、行を末尾から何字か上げて組めます。postext 1.16から使えます。</td>
+      <td>行末側（横組みでは右端、縦組みでは下端）からすべての行に設けるインデントです（<code>em</code>はスタイル自身のフォントサイズ基準）。<code>textAlign: 'end'</code>と組み合わせると、和文の手紙の日付や署名で行う「地からN字上げ」をそのまま表現できます。postext 1.16以降で利用可能です。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td>本文の1行目のインデント</td>
-      <td>1行目の字下げで、<code>indent</code>から測ります。<code>hangingIndent</code>が0でないときは、スタイル自身が決めた場合だけ使われます。1行目は<code>indent + firstLineIndent</code>から、2行目以降は<code>indent + hangingIndent</code>から始まるので、詩の行を1 em下げて折り返しを3 emぶら下げられます。本文から受け継いだ値はぶら下げインデントに譲り、1行目は<code>indent</code>から始まります（postext 1.22までと同じ。それ以前に保存された設定では、そうしたスタイルの明示的な値が外されます）。</td>
+      <td>本文の1行目字下げ</td>
+      <td>1行目の字下げ量で、<code>indent</code>からの距離として測ります。0以外の<code>hangingIndent</code>が併用されている場合、<code>firstLineIndent</code>はスタイル自身に明示されたときだけ有効になります。1行目は<code>indent + firstLineIndent</code>、2行目以降は<code>indent + hangingIndent</code>から始まるため、詩の1行目を1 em下げつつ折り返しを3 emぶら下げるといった組み方が可能です。本文から継承された字下げはぶら下げインデントに譲り、1行目は<code>indent</code>から始まります（postext 1.22以前の保存済み設定では、ぶら下げインデント付きスタイル上の明示的な1行目字下げは外されます）。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>1行目以外のすべての行に適用するインデントで、<code>indent</code>から測ります。参考文献や用語集の典型的な形で、詩の行の折り返しにも使います。1行目は<code>indent</code>から、スタイル自身が<code>firstLineIndent</code>を決めていればその位置から始まります。</td>
+      <td>2行目以降に適用するぶら下げインデントで、<code>indent</code>を基準に測ります。参考文献や用語集、詩行の折り返しで定番の形式です。1行目は<code>indent</code>（スタイル独自の<code>firstLineIndent</code>があれば<code>indent + firstLineIndent</code>）から始まります。</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>コンテナー内で続く段落の間の垂直方向のアキです。<code>0</code>では項目が接します。</td>
+      <td>コンテナー内で連続する段落同士の間の空きです。<code>0</code>にすると項目が隙間なく並びます。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>コンテナーの最初の段落の上のアキです。ほかのアキと同じく、保留中のアキと相殺され、段の頭では消えます。</td>
+      <td>コンテナー内の最初の段落の上のアキです。通常の上マージンと同じく直前の空きと相殺され、段頭にきたときは消えます。</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>コンテナーの最後の段落の下の最小のアキです。コンテナーの次のブロックのアキとの関係は<code>bodyText.paragraphContainerSpacing</code>で決まります。</td>
+      <td>コンテナー内の最後の段落の下に確保する最小のアキです。後続ブロックの上マージンとの統合ルールは<code>bodyText.paragraphContainerSpacing</code>で決まります。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>コンテナーの下で流れをベースライングリッドに戻します。下のアキは最小値になります。<code>false</code>では正確なアキを保ち、コンテナーの後のテキストは、次にグリッドに合わせるブロック（見出し、リストの終わり、別行立ての数式）までグリッドから外れたままになります。グリッドに沿わない文書や、独自の行送りで組むまとまりに使います。グリッドのない囲みの中では何も変わりません。</td>
+      <td>コンテナーが閉じたあとにテキストの流れをベースライングリッドへ戻します（下のアキは最小値として扱われます）。<code>false</code>にすると正確な下マージンを保ったまま次のスナップ対象ブロック（見出し、リスト末尾、別行立て数式など）までグリッドに乗らないため、グリッドを使わない版面や独自の行送りで組むブロックに適しています。グリッドのない囲みの中では無効です。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>前のブロックがどこで終わっても、コンテナの最初の段落をグリッド線から始めます。<code>marginTop</code>は最小値になります。オフのときは、段落は前のブロックが残した位置から始まります。Sandboxでは<strong>グリッド線から始める</strong>です。</td>
+      <td>直前のブロックがどこで終わっていても、コンテナーの最初の段落を必ずベースライングリッド線から始めます（<code>marginTop</code>は最小値になります）。オフのときは前のブロックが終わった位置からそのまま続きます。Sandboxでの表示名は<strong>グリッド線から始める</strong>です。</td>
     </tr>
     <tr>
       <td><code>containerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td>未設定</td>
-      <td>このスタイルのコンテナーの下のアキに使う規則です。本文でも囲みの中でも働き、<code>bodyText.paragraphContainerSpacing</code>の2つの値のどちらかを、このスタイルを指定したコンテナーにだけ当てます。未設定なら文書に従います。<code>'add'</code>にすると、このスタイルのグループはスタイル自身のアキで終わり、段落間のアキ1行分は加わりません。文書のほかの部分は<code>'collapse'</code>のままです。postext 1.28以降。</td>
+      <td>このスタイルを使うコンテナーの下側の空きルールを個別に指定します。本文・囲みのどちらでも有効で、文書全体の<code>bodyText.paragraphContainerSpacing</code>を上書きします。未設定時は文書設定に従います。<code>'add'</code>を指定すると、文書の他の部分が<code>'collapse'</code>のままでも、このスタイルのグループだけは本文の段落間アキ1行分を加えず自身のアキで終わります。postext 1.28以降。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>段落の大文字・小文字です。<code>'uppercase'</code>は段落を大文字で組み（配役表、ト書きの1行）、チップの語や<code>:ref</code>のラベルも対象になります。文字数は変わらないため、エディターのソースマップは1対1のままです。大文字にすると長くなる文字（<code>ß</code>）は書かれたとおりに残ります。数式はそのままで、段落をマークとして読む柱（<code>&#123;firstMark.<em>style</em>&#125;</code>）は書かれたとおりのテキストを取ります。柱を大文字にするには、デザインのテキスト自身の<code>textTransform</code>を使います。</td>
+      <td>大文字・小文字の変換です。<code>'uppercase'</code>にするとチップや<code>:ref</code>ラベルを含め段落全体を大文字で組みます（配役表やト書き向け）。1対1の文字対応を保つためエディターのソースマップがずれず、大文字化で文字数が増える文字（<code>ß</code>など）は元のまま残ります。数式は変換されず、柱で段落を参照するマーク（<code>&#123;firstMark.<em>style</em>&#125;</code>）にも元の表記が渡ります。柱も大文字にしたい場合は、柱側のデザインテキストに<code>textTransform</code>を設定してください。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>段落の各文字の後に加える字間で、CSSの<code>letter-spacing</code>と同じです。正の値は文字を広げ（大文字のページタイトルなら<code>&#123; value: 0.015, unit: 'em' &#125;</code>で+15/1000 em）、負の値は大きなサイズを詰めます。<code>em</code>の値はスタイル自身の<code>fontSize</code>を基準にします。行の幅の計算に含まれるので、字間を空けた段落は広がった語の位置で改行します。両端そろえの行はその上で語間を配分し、組版が短い最終行をなくすために詰める行（<code>bodyText.maxRuntTracking</code>）もこの値から詰めます。canvas、HTML、PDF、EPUBで同じように描かれ、Wordに書き出すとスタイルの字間になります。連結する文字（アラビア文字、シリア文字、ンコ文字）の語には字間を加えず、<code>joiningScriptLetterSpacing</code>の警告を出します。postext 1.37以降。</td>
+      <td>各文字の後に加える字間（トラッキング）で、CSSの<code>letter-spacing</code>と同じ働きをします。正の値は大文字の見出しなどをゆったり広げ（たとえば<code>&#123; value: 0.015, unit: 'em' &#125;</code>で+15/1000 em）、負の値は大きな文字を引き締めます。<code>em</code>はこのスタイル自身の<code>fontSize</code>基準です。行幅計算に組み込まれるため、広がった幅のまま自然な位置で改行され、両端揃えではその上から語間が配分されます。最終行の孤立文字を防ぐ詰め処理（<code>bodyText.maxRuntTracking</code>）もこの値を基準に調整されます。canvas・HTML・PDF・EPUBで同一に描画され、Word書き出しでも文字間隔として出力されます。アラビア文字やシリア文字、ンコ文字などの連結文字には適用されず、<code>joiningScriptLetterSpacing</code>警告が発生します。postext 1.37以降。</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>段落の行が、中国語・日本語・韓国語の文字の間のどこで改行できるかです（<code>cjk.wordBreak</code>を参照）。通常の文章の本の中で引用する、分かち書きのかなの入門書には<code>'keep-all'</code>を、その逆には<code>'normal'</code>を使います。こうした文字の段落にも、ラテン文字の段落が引用する文字にも働きます。postext 1.16から使えます。</td>
+      <td>中国語・日本語・韓国語（CJK）の文字間での改行挙動を制御します（<code>cjk.wordBreak</code>を参照）。通常の和文中で分かち書きの仮名文を引用するときは<code>'keep-all'</code>、その逆には<code>'normal'</code>を指定します。CJK文字だけの段落だけでなく、欧文段落に引用されたCJK箇所にも適用されます。postext 1.16以降。</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td>未設定</td>
-      <td><a href="/ja/docs/configuration-notes-references#行番号">行番号</a>で段落の行を数えるかどうかです。未設定：<code>lineNumbers.count</code>が<code>'all'</code>のときと、詩の行を数えるときにこのスタイルで組んだ詩で数えます。<code>true</code>：<code>'verse'</code>でも数え、囲みの中でも数えます（囲みのテキストは、そうでなければ決して数えません）。<code>false</code>：決して数えません。postext 1.23から使えます。</td>
+      <td><a href="/ja/docs/configuration-notes-references#行番号">行番号</a>で段落の行を数えるかどうかを指定します。未設定時は<code>lineNumbers.count</code>が<code>'all'</code>の場合、または詩行カウント時にこのスタイルで組んだ詩の行が対象になります。<code>true</code>にすると<code>'verse'</code>モードや通常除外される囲み内でも数えられ、<code>false</code>にすると常に除外されます。postext 1.23以降。</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td><code>bodyText.tabStops</code></td>
-      <td>スタイルの段落のタブ位置で（<a href="/ja/docs/configuration-text#タブ位置">タブ位置</a>を参照）、スタイルの<code>indent</code>から測ります。段落のテキスト中のタブ文字は、スタイル自身または本文にタブ位置か間隔があればタブになります。未設定なら本文のものを使い、空のリストはタブ位置を1つも設定しません。postext 1.23から使えます。</td>
+      <td>このスタイル専用のタブ位置です（<a href="/ja/docs/configuration-text#タブ位置">タブ位置</a>を参照）。スタイルの<code>indent</code>を基準に測ります。スタイル自身または本文にタブ位置・タブ間隔が定義されていれば、文章中のタブ文字がタブとして機能します。未設定なら本文から継承し、空配列を指定するとタブ位置をすべて解除します。postext 1.23以降。</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td><code>bodyText.tabInterval</code></td>
-      <td><code>tabStops</code>の最後のタブ位置より先の既定のタブ位置です。未設定なら本文のものを使います。postext 1.23から使えます。</td>
+      <td><code>tabStops</code>の最後の位置より先で繰り返す既定のタブ間隔です。未設定時は本文の値を継承します。postext 1.23以降。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap</code></td>
       <td>なし</td>
-      <td>このスタイルの各<code>:::paragraphs</code>グループの最初の段落を、<code>each: true</code>ならすべての段落を始めるドロップキャップです（<a href="/ja/docs/configuration-text#ドロップキャップ">ドロップキャップ</a>を参照）。グループの開始行に<code>&#123;dropcap=false&#125;</code>と書くと解除し、<code>&#123;dropcap=2&#125;</code>と書くと行数を指定します。postext 1.23から使えます。</td>
+      <td>このスタイルの各<code>:::paragraphs</code>ブロックの最初の段落（<code>each: true</code>ならすべての段落）をドロップキャップで始めます（<a href="/ja/docs/configuration-text#ドロップキャップ">ドロップキャップ</a>を参照）。ブロック単位で無効にするには開始行に<code>&#123;dropcap=false&#125;</code>、行数を指定するには<code>&#123;dropcap=2&#125;</code>と書きます。postext 1.23以降。</td>
     </tr>
   </tbody>
 </table>
 
-戯曲では、ト書きをイタリックで、配役表をスモールキャピタルで組みます。
+たとえば戯曲の台本では、ト書きをイタリックで、配役表を中央揃えのスモールキャピタルで組めます。
 
 ```ts
 paragraphStyles: [
@@ -266,9 +270,9 @@ Elsinore. A platform before the castle. *Francisco* at his post.
 :::
 ```
 
-ト書きはイタリックで、その中の名前は正体で印字されます。スタイルのウェイト、`italic`、`smallCaps`は囲みの中でも適用されます。
+ト書き全体がイタリックで印字され、その中に含めた人物名だけがきれいに正体へ切り替わります。ウェイト、`italic`、`smallCaps`の指定は囲みの中でも同じように効きます。
 
-詩集では、一部の行を字下げし、行長に収まらない長い行の折り返しを、行そのものより深くぶら下げます。`indent`は段落のすべての行を内側に寄せ、ぶら下げインデントはそこから数えます。
+詩集では、一部の行を字下げしつつ、行長に収まらない折り返し行をさらに深くぶら下げたいことがあります。`hangingIndent`は`indent`からの相対距離で測られるため、行頭がずれていても折り返し位置を美しく揃えられます。
 
 ```ts
 paragraphStyles: [
@@ -277,9 +281,9 @@ paragraphStyles: [
 ],
 ```
 
-`verse-indented`の行は1.5 emから始まり、折り返しは4 emから始まるため、`verse`の行の折り返しとそろいます。`indent`がなければ、スタイルは1行目を字下げするか、ほかの行をぶら下げるかのどちらかしかできません。`hangingIndent`を設定すると`firstLineIndent`は無視されます。
+`verse-indented`の行は1.5 emから始まり、折り返し部分は4 emの位置に落ちて`verse`の折り返し位置とぴったり揃います。なお、`indent`（またはスタイル自身の`firstLineIndent`）を設定せず`hangingIndent`だけを指定した場合、本文から継承した`firstLineIndent`は無視される点にご注意ください。
 
-メニューでは、各料理の値段を点のリーダーの後に置き、行長の終わりにそろえます。
+メニューや価格表なら、行末揃えのタブ位置と点線リーダーを組み合わせるのが定石です。
 
 ```ts
 paragraphStyles: [
@@ -300,23 +304,27 @@ paragraphStyles: [
 :::
 ```
 
-どの行の点も、値段の二分手前で終わります（`leaderGap`）。行に収まらない長い料理名は折り返し、その最終行がリーダーと値段を保ちます。値段が最後の語の隣に収まらないときは、その語も一緒に次の行へ送られます。
+点線リーダーは価格の0.5 em手前（`leaderGap`）で品よく止まります。1行に収まらない長い料理名は自然に折り返し、最終行にリーダーと価格が付きます。最後の単語の横に価格が収まりきらない場合は、その単語も一緒に次の行へ送られます。
 
 ### `:::paragraphs`コンテナー
 
-`:::paragraphs{style="<id>"}`の行でコンテナーを開き、`:::`だけの行で閉じます。間にあるすべての段落は名前付きのスタイルを取り、中にある見出し、リスト、その他のブロックは通常のスタイルを保ちます。コンテナーは、ほかのコロンで囲んだコンテナーの中に入れ子にできます。不明な`style`のidはエラーにならず、段落は通常の本文として描画されます。Sandboxはそのidを警告します。
+段落のまとまりを`:::paragraphs{style="<id>"}`の行で開き、`:::`だけの行で閉じます。内側にある段落はすべてその名前付きスタイルで組まれ、見出しやリストなど他のブロック要素はそれぞれの通常スタイルを保ちます。コンテナーは他のコロン区切りコンテナーの中に入れ子にすることもできます。存在しない`style`のidを指定してもエラーで止まることはなく、通常の本文として組版されたうえでSandboxが警告を出してくれます。
 
-開始行には、スタイルの有無にかかわらず`align`（`start`、`end`、`left`、`right`、`center`、`justify`）、`indent`、`endIndent`（単位のない数値はem）も書けます。スタイルがあればそれを上書きし、なければ外側のコンテナーのスタイル、またはブロックを置いた場所のテキストのスタイル（本文、部、スタイル付きの節、囲み）の上に適用されます。`:::paragraphs{align=end}`はブロックを行末にそろえて組み（地付き）、`:::paragraphs{align=end endIndent=1}`はそこから1字上げて組みます。postext 1.16から使えます。
+開始行には、スタイル指定の有無を問わず`align`（`start`、`end`、`left`、`right`、`center`、`justify`）、`indent`、`endIndent`（単位を省いた数値は`em`扱い）を直接書き添えられます。スタイルと併用すればそのスタイルを上書きし、単独で使えば外側のコンテナーや周囲のテキスト（本文、部、スタイル付きの節、囲み）の設定の上に重なります。たとえば`:::paragraphs{align=end}`でブロック全体を行末揃え（地付き）に、`:::paragraphs{align=end endIndent=1}`で地から1字上げに組めます（postext 1.16以降）。
 
-コンテナーの中では流れがベースライングリッドから外れます（7ptで行送り1.2emの項目は、8pt/1.5emのグリッドには乗りません）。最後の段落で流れはグリッドに戻ります（グリッドが優先され、下のアキは最小値になります。見出しと同じ規則です）。項目は本文の段落と同じく段やページをまたいで分割され、オーファンとウィドウの保護も同じです。コンテナーの直前の見出しは、その最初の段落と離れないように保たれます。
+**ベースライングリッドと改ページ**。コンテナーの内側では流れがいったんベースライングリッドから外れます（7 pt・行送り1.2 emの参考文献は、8 pt・1.5 emの本文グリッドには乗らないためです）。最後の段落が終わると流れは再びグリッドへ戻り、見出しと同じくグリッド位置が優先され、設定した下のアキは最小値として働きます。項目は本文段落と同じ規則（オーファンやウィドウの保護を含む）で段やページをまたいで分割され、コンテナー直前の見出しは最初の段落と切り離されないよう保持されます。
 
-コンテナーの下のアキは、スタイルの`spaceBetween`と`marginBottom`、そして周囲のテキストの段落間のアキ（`bodyText.paragraphSpacing`がオンなら1行）のうち最も大きいものになり、2つの本文の段落の間のアキと同じく、次のブロックが自身の上に取るアキと統合されます。参考文献の後の見出しは、最後の項目から自身の`marginTop`だけ下に置かれ（スタイルのアキのほうが大きければそちら）、詰めた項目のまとまりの後の段落は、テキストの段落間のアキを保ちます。流れはまずテキストの下でグリッドに戻り、グリッドに戻すことで埋まらなかった分はグリッドの行単位で持ち越されるため、コンテナーの後のテキストはグリッドに乗ります。postext 1.4までは、スタイルのアキはグリッドに戻る前に最後の行の下に置かれ、その下に次のブロックの上のアキが加えられ、段落間のアキは含まれませんでした。`bodyText.paragraphContainerSpacing: 'add'`はこの規則を保ち、この設定より前に保存された設定はこの規則で読み込まれます。`snapToGrid: false`のスタイルはグリッドに戻りません。コンテナーの後のテキストはその正確なアキだけ下に置かれ、次にグリッドに合わせるブロックまでグリッドから外れます。リストで終わるコンテナーは、どちらの規則でも1.4と同じに組まれます。リストは自身の下のアキを保ち、`marginBottom`はそのアキの後に続いて、次のブロックのアキと統合されます。
+**コンテナーの下のアキ**。既定値（`'collapse'`）では、コンテナーの下の空きは「スタイルの`spaceBetween`」「`marginBottom`」「周囲の本文の段落間アキ（`bodyText.paragraphSpacing`が有効なら1行分）」の最大値となり、通常の段落同士と同じように次のブロックの上マージンと相殺されます。そのため、参考文献の直後に続く見出しは自身の`marginTop`の位置に（スタイルの空きの方が大きければその位置に）置かれ、後に続く本文段落も通常の段落間アキを保ちます。
 
-スタイルは`containerSpacing`で自分のコンテナーの規則を決められます。大きな数字や参考文献リストのスタイルに`'add'`を指定すると、そのグループは本文でも囲みの中でもスタイル自身のアキで終わり、文書のほかのコンテナーは`'collapse'`のままです。`'add'`で読まれる文書では、スタイルに`'collapse'`を指定すると逆になります。スタイルを指定しないコンテナーは文書に従います。
+最終行の下では、まずベースライングリッドへ戻る調整が先に行われ、それで吸収しきれなかった空きがグリッドの行単位で繰り越されるため、後続テキストも確実にグリッドへ乗ります。この挙動は必要に応じて次の方法で切り替えられます。
 
-`:::callout`の中でも、コンテナーはスタイルの上下のアキを同じように取ります。`marginTop`と`marginBottom`は前後のブロックのアキと相殺され（負の値は前後を近づけます）、囲みの先頭にあるコンテナーは、段の頭と同じく上のアキを取りません。囲みには戻る先のベースライングリッドがないため、最後の段落の下のアキは、`marginBottom`、`spaceBetween`、囲み自身の段落間のアキ（その`body.paragraphSpacing`、つまり囲みのテキスト1行分。`paragraphContainerSpacing: 'add'`では含まれません）のうち最も大きいもの、または次のブロック自身の上のアキのほうがさらに大きければそれになります。負の`marginBottom`は、代わりに次のブロックを引き上げます（postext 1.4までは、囲みの中のコンテナーはどちらのアキも無視していました）。
+- **加算方式**（`'add'`）：postext 1.4までは、グリッドへ戻る前にスタイルのアキを最終行のすぐ下に置き、その下へ次のブロックの上マージンをそのまま足していました（本文の段落間アキは含まれません）。`bodyText.paragraphContainerSpacing: 'add'`を指定するとこの旧規則を保てます（1.4以前で保存された設定はこのモードで読み込まれます）。なお、コンテナーの末尾がリストで終わる場合は、どちらのモードでも1.4と同じ規則（リストが自身の下のアキを保ち、その後に`marginBottom`が続いて次ブロックのアキと統合）になります。
+- **スタイル単位の切り替え**（`containerSpacing`）：個々のスタイルに`containerSpacing`を指定すると、1冊の本の中でモードを混在させられます。たとえば目立たせたい数値ブロックや参考文献スタイルだけに`'add'`を指定すれば、本文中でも囲みの中でもスタイル自身のアキでぴたりと終わり、本全体の他のコンテナーは`'collapse'`のまま保てます（逆に`'add'`の文書内で特定のスタイルだけ`'collapse'`にすることも可能です）。スタイル未指定のコンテナーは文書設定に従います。
+- **グリッドに戻さない**（`snapToGrid: false`）：後のグリッド合わせを完全に無効にし、正確な下マージンを保ったまま次のスナップ対象ブロックまでオフグリッドで組み続けます。
 
-囲みの中では、スタイルが指定していない文字組みの項目を囲みから取ります（postext 1.52 から）。スタイルが本文に任せた書体・サイズ・行送り・ウェイト・色は囲みの本文のものになるので、`textAlign: 'center'`だけを指定したスタイルの`:::paragraphs{style="centred"}`は、ある囲みではゴシックで、別の囲みでは明朝で組まれます。スタイルが指定した項目はそのままです。`bodyText.paragraphStylesInBoxes: 'document'`にすると、postext 1.51 までと同じく文書の本文から取ります。
+**囲みの中での振る舞い**。`:::callout`の中でも`marginTop`と`marginBottom`は前後のブロックと通常どおり相殺され（負の値なら引き寄せます）、囲みの先頭にあるコンテナーは段頭と同じく上マージンを取りません。囲み内にはベースライングリッドがないため、最終段落の下の空きは「`marginBottom`」「`spaceBetween`」「囲み自身の`body.paragraphSpacing`（`'add'`時は除外）」「次のブロックの上マージン」の最大値になります（ただし負の`marginBottom`は次ブロックを引き上げます。postext 1.4までは囲み内のコンテナーでは両マージンが無視されていました）。
+
+またpostext 1.52以降、囲みの中で使う段落スタイルは、スタイル側で明示していない文字組み項目を文書の本文ではなく「その囲みの本文」から継承します。これにより、`textAlign: 'center'`だけを指定した`:::paragraphs{style="centred"}`を、ある囲みではゴシック体、別の囲みでは明朝体として自然に馴染ませられます（スタイルに明記した項目はそのまま保たれます）。従来どおり文書の本文から継承させたい場合は、`bodyText.paragraphStylesInBoxes: 'document'`を設定してください。
 
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
@@ -329,7 +337,9 @@ const minimal  = stripParagraphStylesDefaults(config.paragraphStyles);
 
 ## チップスタイル
 
-`chipStyles`プロパティは、インラインの`:chip[text]{style="…"}`の名前付きスタイルを宣言します。単語リストや、キーボードのキー、タグに使う、角を丸めた色付きのボックスです（構文と改行の規則は文書形式のリファレンスにあります）。既定では`chip`というスタイルが1つ用意されています（淡い青の塗りに、メインカラーのヘアラインの枠、わずかな角丸、テキストは周囲の語と同じ）。そのため`:chip[…]`は設定なしで使えます。`chipStyles`を宣言すると、この既定のリストが置き換えられます。`style`のないチップや、どのスタイルも宣言していないidを指定したチップは、最初のスタイルになります（Sandboxは不明なidを警告します）。
+語彙リストの単語、キーボードのショートカットキー、小さなタグ、書き取り用の空欄など、インラインの角丸バッジがあると、読者は問題集や技術マニュアルの要点をひと目で拾えるようになります。`chipStyles`プロパティは、こうしたインライン要素を記述する`:chip[text]{style="…"}`ディレクティブの名前付きスタイルを定義します（構文と改行の規則は文書形式のリファレンスをご覧ください）。
+
+既定では`chip`というスタイルが1つ組み込まれているため（淡い青の塗りに、メインカラーの細い枠線、わずかな角丸、周囲と同じ文字組み）、設定を書かなくても`:chip[…]`をすぐに使い始められます。`chipStyles`を宣言するとこの既定リストが置き換わります。`style`属性を省略したチップや未定義のidを指定したチップには先頭のスタイルが適用され、不明なidについてはSandboxが警告を表示します。
 
 ```ts
 const config: PostextConfig = {
@@ -373,19 +383,19 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前です（エディターのUIでのみ使います）。</td>
+      <td>エディターのUI上に表示するわかりやすい名称です。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>チップの枠を塗ります。</td>
+      <td>ボックスの背景を塗るかどうかを指定します。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#e8eef7</code></td>
-      <td>枠の塗りです（パレットに連動できます）。</td>
+      <td>ボックスの塗り色です（パレットに連動できます）。</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
@@ -397,94 +407,96 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>枠線の太さです。<code>0</code>では枠線を描きません。枠線は枠の縁の内側に引かれます。</td>
+      <td>枠線の太さです。<code>0</code>にすると枠線を描きません。線はボックスの縁の内側に引かれます。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>角の半径です。枠の高さの半分までに制限されます（大きな値にすると錠剤形になります）。</td>
+      <td>角丸の半径です。ボックスの高さの半分を上限として丸められるため、大きな値を指定するとカプセル型（錠剤形）になります。</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>枠線とテキストの間の左右の内側余白です。チップの送り幅に含まれます。</td>
+      <td>枠線とテキストの間の左右の内側余白です。チップ全体の送り幅に含まれます。</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.1em</code></td>
-      <td>テキストの帯の上下の内側余白です。行のボックスの外側に描かれ、行の高さは変わりません。</td>
+      <td>文字帯の上下の内側余白です。行ボックスの外側に描かれるため、行送りは変わりません。</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>、<code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>テキストの帯の上または下の内側余白で、それぞれ<code>paddingY</code>の代わりに使われます。帯はベースラインの0.8 em上から0.25 em下までなので、その中央はベースラインの0.275 em上にあり、大文字の中央（たいていの書体で約0.35 em）より低くなります。そのため、丸いチップ（<code>borderRadius: 1em</code>）の中の大文字や数字は高く見えます。上の内側余白を下の内側余白より、その差の2倍だけ大きくすると中央にそろいます。大文字の高さが0.7 emの書体なら、<code>paddingTop: 0.2em</code>と<code>paddingBottom: 0.05em</code>です。</td>
+      <td>上側・下側の内側余白を個別に指定し、<code>paddingY</code>を上書きします。文字帯はベースライン上0.8 emから下0.25 emまで広がるため、幾何学的な中心はベースライン上0.275 emになり、大文字の視覚的な中心（多くの書体で約0.35 em）より少し低くなります。そのため、丸いチップ（<code>borderRadius: 1em</code>）では大文字や数字がやや上寄りに見えることがあります。上の余白を下の余白よりその差の2倍だけ広く取ると視覚的に中央へ揃います（たとえばキャップハイトが0.7 emの書体なら<code>paddingTop: 0.2em</code>、<code>paddingBottom: 0.05em</code>）。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>周囲のテキスト</td>
-      <td>チップのテキストのフォントファミリーです。ウェイトは周囲のテキストに従います。</td>
+      <td>チップ内のフォントファミリーです。ウェイトは周囲のテキストに従います。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>周囲のテキスト</td>
-      <td>チップのテキストのサイズです。<code>em</code>は周囲のテキストに対する値です。</td>
+      <td>チップ内の文字サイズです。<code>em</code>は周囲のテキストを基準とします。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>周囲のテキスト</td>
-      <td>チップのテキストの色です。未設定のときは、太字とイタリックの範囲は強調の色を保ちます。</td>
+      <td>チップ内の文字色です。未設定の場合、太字やイタリックの部分は周囲の強調色を引き継ぎます。</td>
     </tr>
     <tr>
       <td><code>bold</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>チップのテキストを、それ自身の書式に加えて太字にします。</td>
+      <td>内部の書式に加えて、チップのテキストを太字にします。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>チップのテキストを、それ自身の書式に加えてイタリックにします。</td>
+      <td>内部の書式に加えて、チップのテキストをイタリックにします。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25em</code></td>
-      <td>語間のスペースを挟んで隣り合う語やチップと枠との間に確保する最小の間隔です。それより狭いスペースはチップの送り幅の内側で補われるため、両端そろえで削られることはありません。行の端や、詰めて組む約物に接する側には何も加えません。</td>
+      <td>語間スペースを挟んで隣り合う語や他のチップと、このチップの枠線との間に保つ最小の間隔です。語間がこれより狭い場合は不足分がチップの送り幅に組み込まれるため、両端揃えで詰められても間隔が消えません。行端や、詰めて組む約物に接する側には追加されません。</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>チップの文字を、なぞるための点の列として描きます。デザインのテキストの<a href="/ja/docs/configuration-headers-footers#インラインの書式記号と輪郭線"><code>dotted</code></a>と同じで、em単位の長さはチップのテキストに対する値です。背景、枠線、パディングがなければ、チップは行の中の点で描いた語になります。例：<code>:chip[gato]&#123;style="dots"&#125;</code></td>
+      <td>チップの文字を、なぞり書き用の点線文字として描きます。デザインテキストの<a href="/ja/docs/configuration-headers-footers#インラインの書式記号と輪郭線"><code>dotted</code></a>と同様の仕組みで、<code>em</code>単位はチップの文字サイズ基準です。背景・枠線・余白を外せば、行の中に直接なぞり練習用の語を埋め込めます（例：<code>:chip[gato]&#123;style="dots"&#125;</code>）。</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td><code>'solid' | 'dotted' | 'dashed'</code></td>
       <td>—</td>
-      <td>枠線をボックスの周りではなく、テキストの下の線だけで描きます。太さは<code>borderWidth</code>、色は<code>borderColor</code>です。書き込む空欄になります。未設定のときは枠線全体を描きます。</td>
+      <td>ボックスの周囲を囲む代わりに、テキストの下だけに<code>borderWidth</code>の太さ・<code>borderColor</code>の色で線を引き、書き取り用の空欄にします。未設定時は通常の枠線全体を描きます。</td>
     </tr>
     <tr>
       <td><code>minWidth</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>枠線と内側余白を含めたボックスの最小の幅です。テキストが短ければ、その中央に置かれます。練習問題の空欄や、印を付ける四角に使われます。未設定のときはテキストの幅になります。</td>
+      <td>枠線と内側余白を含めたボックスの最小幅です。テキストが短い場合は中央に配置されるため、問題集の記入欄やチェック用の四角形に向いています。未設定時はテキスト幅に合わせます。</td>
     </tr>
   </tbody>
 </table>
 
-枠のemの長さ（`paddingX`、`paddingY`、`borderRadius`、`borderWidth`、`gap`）は、チップ自身のフォントサイズに対する値です。枠はベースラインの0.8 em上から0.25 em下までの帯で、`paddingY`と枠線の分だけ大きくなります。行のボックスの外側に描かれ、行送りを変えることはないため、ベースライングリッドは保たれます。枠が行送りより高くなると、チップが上下の行のチップに重なることがあります。異なる行の2つのチップが重なると、Sandboxは重なりをポイントで示した**チップが隣の行に接触**の警告を表示します。`paddingY`、枠線、`fontSize`を小さくして対処してください。上下にチップのない背の高いチップは報告されません。
+**ボックスの寸法と行同士の接触**。ボックス形状に関わる`em`単位の長さ（`paddingX`、`paddingY`、`borderRadius`、`borderWidth`、`gap`）は、すべてチップ自身のフォントサイズを基準に計算されます。ボックスはベースラインの上0.8 emから下0.25 emまでの帯に`paddingY`と枠線幅を加えた範囲を占めますが、行ボックスの外側に描かれるため行送りを乱さず、ベースライングリッドもそのまま保たれます。
 
-`field`属性を持つチップは、PDFでは入力できるフォームフィールドに、IDML書き出しではInDesignのフォームフィールドになります。フィールドの見た目はチップのスタイルで決まり、入力欄の幅は`minWidth`で確保します（[PDF出力 › フォームフィールド](/ja/docs/configuration-pdf-output#フォームフィールド)を参照）。
+ただし、ボックスが行送りより背が高くなると、上下の行にあるチップ同士が接触することがあります。異なる行の2つのチップが重なると、Sandboxは重なり量をポイント単位で示した**チップが隣の行に接触**の警告を出しますので、`paddingY`や枠線、あるいは`fontSize`を控えめに調整してください。上下に別のチップがない場合は背が高くても警告は出ません。
 
-VDTでは、チップは`kind: 'chip'`の行のセグメントで、その`chip`フィールドには、テキストのラン（それぞれにフォント文字列と幅が付きます）、枠のジオメトリー（`boxWidth`、`ascent`、`descent`、`paddingX`、`borderWidth`、`borderRadius`、間隔のアキ）、色が入ります。セグメントの`text`は1文字のプレースホルダーなので、プレーンテキストのオフセットとソースマップではチップは1文字として数えられます。
+**入力可能なフォームフィールド**。チップに`field`属性を付けると、PDFでは入力可能なフォームフィールドに、IDML書き出しではInDesignのフォームフィールドに変換されます。見た目はチップのスタイルで決まり、入力欄の幅は`minWidth`で確保します（[PDF出力 › フォームフィールド](/ja/docs/configuration-pdf-output#フォームフィールド)を参照）。
+
+**VDTでの表現**。VDT上では、チップは`kind: 'chip'`の行セグメントとして表され、`chip`フィールドにテキストラン（それぞれフォント文字列と幅を保持）、ボックスのジオメトリー（`boxWidth`、`ascent`、`descent`、`paddingX`、`borderWidth`、`borderRadius`、間隔マージン）、および色が格納されます。セグメントの`text`は1文字分のプレースホルダーになっているため、プレーンテキストのオフセットやソースマップ上でもチップは1文字として扱われます。
 
 ```ts
 const resolved = resolveChipStylesConfig(config.chipStyles);
@@ -500,7 +512,9 @@ const style = pickChipStyle(resolved, 'key');
 
 ## 文字スタイル
 
-`characterStyles`プロパティは、語句に付ける名前付きスタイルを宣言します。語句にスタイルを付けるには`:span`ディレクティブを使い、`:span[some words]{style="id"}`と書きます。語句に名前付きスタイルを付ける方法はこれだけです。文字スタイルが決めるのは文字そのもの、つまり書体（ファミリー、サイズ、ウェイト、傾き）、色、字間、大文字またはスモールキャピタルです。語の後ろの帯や、語の下や語を貫く線は[ハイライトのスタイル](#ハイライトのスタイル)の役目で、文字スタイルは`mark`でそれを指定します。チップと違い、スタイルを付けた語句は周りの文章と同じように行をまたいで改行され、ハイフネーションされます。既定のスタイルはなく、本で宣言するまで文字スタイルはひとつもありません。どのスタイルも宣言していないidの語句は周りの文章と同じに組まれ、検査パネルがそれを報告します（*不明な文字スタイル*）。
+医学書の薬剤名やUIのラベル、重要語句、誤答の打ち消し表現など、本文中で特定の語句を繰り返し区別して見せたいときは、名前付きの文字スタイルを定義しておくと原稿の意味づけと組版の一貫性を両立できます。`characterStyles`プロパティはそのスタイルを宣言するもので、Markdownでは`:span[some words]{style="id"}`という構文だけで適用します。
+
+文字スタイルが担うのは、書体（ファミリー、サイズ、ウェイト、傾き）、色、字間、大文字・スモールキャピタルといった「文字そのもの」の組版です。背後に引く色帯や下線・取り消し線は[ハイライトのスタイル](#ハイライトのスタイル)が担当し、文字スタイルからは`mark`で組み合わせて呼び出せます。チップと違って、文字スタイルを付けた語句は周囲の文章と一体になって行をまたいで折り返し、ハイフネーションも自然に行われます。既定の文字スタイルは用意されていないため、設定で宣言したものだけが使えます。未定義のidを指定した場合は周囲の文章と同じ見た目で組まれ、検査パネルが*不明な文字スタイル*として通知します。
 
 ```ts
 const config: PostextConfig = {
@@ -535,7 +549,7 @@ const config: PostextConfig = {
 The :span[first line of treatment]{style="marker"} is :span[metformin]{style="drug"}, never :span[insulin first]{style="wrong"}.
 ```
 
-プロパティ（未設定のものは周囲のテキストの値を保ちます）：
+`id`以外のプロパティはすべて省略でき、未設定時は周囲のテキストの値を継承します。
 
 <table>
   <thead>
@@ -551,80 +565,77 @@ The :span[first line of treatment]{style="marker"} is :span[metformin]{style="dr
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>ディレクティブに書く識別子です：<code>:span[…]&#123;style="id"&#125;</code>。英字、数字、<code>-</code>、<code>_</code>を使えます。</td>
+      <td><code>:span[…]&#123;style="id"&#125;</code>で指定する識別子です。英字、数字、<code>-</code>、<code>_</code>が使えます。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前です（エディターのUIでのみ使います）。</td>
+      <td>エディターのUI上に表示するわかりやすい名称です。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>周囲のテキスト</td>
-      <td>語句のフォントファミリー。</td>
+      <td>このスパンに使うフォントファミリーです。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>周囲のテキスト</td>
-      <td>語句のサイズ。<code>em</code>は周囲のテキストに対する値です。サイズを大きくしても行送りは変わりません。行はグリッドを保つので、ずっと大きなサイズでは上の行に触れることがあります。</td>
+      <td>文字サイズです（<code>em</code>は周囲のテキスト基準）。サイズを大きくしても行送りは変わらずベースライングリッドが保たれるため、極端に大きくすると上の行に触れることがあります。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>周囲のテキスト</td>
-      <td>語句のうち標準の語のウェイト（100〜900、100単位に丸めます）。太字の語は太字のままです。</td>
+      <td>スパン内の標準テキストのウェイト（100〜900、100単位に丸められます）です。内部に太字マークアップがある場合は太字のまま保たれます。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>語句をイタリックで組みます。</td>
+      <td>スパンをイタリックで組みます。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>周囲のテキスト</td>
-      <td>語句の色。太字とイタリックの語にも適用されます。描画だけに効き、組版は変えません。自分の文字色を持つハイライト（スタイルの<code>mark</code>、または語句を囲む<code>:mark[…]</code>）があれば、そちらが優先されます。</td>
+      <td>スパン内の文字色です（内部の太字やイタリックにも適用されます）。描画色のみを変えるため行分割には影響しません。ただし、スタイル側の<code>mark</code>や外側を囲む<code>:mark[…]</code>で文字色が指定されている場合は、ハイライト側の色が優先されます。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>なし</td>
-      <td>語句の各文字のあとに加えるトラッキング（周囲のテキストの<code>em</code>。負の値で詰めます）。語句と一緒に測るので、行は描かれるとおりの位置で改行されます。</td>
+      <td>スパン内の各文字の後に加える字間（周囲のテキストの<code>em</code>基準、負の値で詰め）です。行幅計算にも組み込まれるため、見た目どおりの位置で改行されます。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td><code>uppercase</code>は語句を、その言語の規則に従って大文字で組みます（トルコ語の<em>i</em>は<em>İ</em>になり、ギリシャ語の大文字はアクセントを外します）。ソースは元の文字を保つので、検索とソースマップでは書かれたとおりに読まれます。PDFは大文字に書かれた語をテキストとして持たせる（<code>/ActualText</code>）ので、コピーすると入力したとおりの語になります。HTMLとEPUBには大文字そのものが入ります。</td>
+      <td><code>uppercase</code>にすると、文書の言語規則に従って大文字で組みます（トルコ語の<em>i</em>は<em>İ</em>になり、ギリシャ語の大文字はアクセント記号が外れます）。元のテキスト自体は保持されるため検索やソースマップは入力どおりに機能し、PDFには<code>/ActualText</code>として元の表記が埋め込まれるためコピーしても元の文字列が得られます。HTMLとEPUBには大文字変換後の文字が出力されます。</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>:smallcaps[…]</code>と同じように、語句をスモールキャピタルで組みます。</td>
+      <td><code>:smallcaps[…]</code>と同様に、スパンをスモールキャピタルで組みます。</td>
     </tr>
     <tr>
       <td><code>mark</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>語句とともに描く<a href="#ハイライトのスタイル">ハイライトのスタイル</a>のidです。その帯、線、文字色が描かれます。どのハイライトのスタイルも宣言していないidは捨てられ、語句にはハイライトが付きません。</td>
+      <td>スパンと合わせて描画する<a href="#ハイライトのスタイル">ハイライトのスタイル</a>のidです。その帯・線・文字色が適用されます。宣言されていないidを指定した場合は無視され、ハイライトは付きません。</td>
     </tr>
   </tbody>
 </table>
 
-**ひとつのことにひとつのしくみ。** 文字スタイルは文字を決め、ハイライトのスタイルはそれに添えるもの、つまり帯や線を、`:mark[…]`と同じように描きます。単なる下線は今までどおり`:underline[…]`、単なる取り消し線は`~~…~~`、単なるハイライトは`:mark[…]`です。文字スタイルは、本が名前を付けて繰り返し使う見た目のためのものです。ほかのツールが使う角かっこと縦棒の書き方（`[words]|id|`）はPostextの構文ではなく、書いたとおりのテキストのままです。
+- **ひとつの役割にひとつの仕組み**：文字スタイルは文字そのものの組版を担い、ハイライトスタイルは`:mark[…]`と同じエンジンを使って背後の帯や線を描画します。その場限りの下線なら`:underline[…]`、取り消し線なら`~~…~~`、単発のハイライトなら`:mark[…]`をそのまま使い、本の中で繰り返し使う名前付きの表現に文字スタイルを活用してください。なお、他ツールで見かける角括弧と縦棒の記法（`[words]|id|`）はPostextの構文ではないため、文字どおりそのまま印字されます。
+- **入れ子**：`:span`の中には他のインライン記法（`:span[a **bold** word]{style="marker"}`、リンク、相互参照、数式）や別の`:span`を入れ子にでき、その場合は最も内側のスタイルが優先されます（`:span[a :span[b]{style="drug"} c]{style="marker"}`）。段落をまたいでスパンを開くことはできません。
+- **使用できる場所**：本文段落、リスト項目、引用、囲み、脚注、キャプション、注記、表のセルに加え、`headings.inlineMarks`が有効なら見出しの中でも使えます。柱、目次、索引項目ではスタイルが外れ、テキストだけが取り出されます。縦組みの和文・中文ページでは周囲の文章と同じ流れで組まれ、添えられたハイライトの線は文字の右側に傍線として引かれます。
+- **出力フォーマット**：キャンバス、PDF、HTML、ベクター出力（SVG、IDML）では、添えられたハイライトをすべての`:mark[…]`と同じジオメトリーで描画します。EPUBでは各スタイルをクラス（`pt-cs-<id>`）として出力し、書体・サイズ・ウェイト・傾き・色・字間・スモールキャピタルを反映します（`:mark[…]`と同様にハイライトは描きません）。Word書き出しでは*Postext Style: …*という名前のWord文字スタイルに変換され、帯は網かけ、線はWordで最も近い下線または取り消し線に対応付けられます。Wordからの読み込み時は、本のスタイルと同名の文字スタイルや、UI言語を問わず*Postext Style: …*の文字スタイルが元のスタイルへ戻されます。
 
-**入れ子。** 語句には、ほかのインラインの記法（`:span[a **bold** word]{style="marker"}`、リンク、参照、数式）や別の語句を含められます。いちばん内側のスタイルが優先されます（`:span[a :span[b]{style="drug"} c]{style="marker"}`）。語句が段落をまたぐことはできません。
-
-**使える場所。** 段落、リスト項目、引用、囲み、脚注、キャプション、注、表のセルで使え、見出しでも`headings.inlineMarks`がオンのあいだは使えます。柱、目次、索引の項目は、スタイルを付けずに語だけを使います。縦組みのページ（縦組みの中国語と日本語の本）では、語句は周りの文章と同じように組まれ、そのハイライトの線は文字の右側に傍線として引かれます。
-
-**出力。** キャンバス、PDF、HTML、ベクター出力（SVG、IDML）は、スタイルが指定するハイライトを、すべての`:mark[…]`と同じジオメトリーから描きます。EPUBは各スタイルをクラス（`pt-cs-<id>`）として、書体、サイズ、ウェイト、傾き、色、字間、スモールキャピタルを付けて組みます。`:mark[…]`を描かないのと同じく、ハイライトは描きません。Wordに書き出すと、各スタイルは*Postext Style: …*という名前のWordの文字スタイルになり、ハイライトの帯は網かけに、線はWordでいちばん近い下線か取り消し線になります。Wordから読み込むと、本のスタイルと同じ名前の文字スタイル、またはサイトのどの言語で書かれた*Postext Style: …*の文字スタイルも、そのスタイルに戻ります。
-
-VDTでは、スタイルを付けたセグメントは`charStyle: { id, style }`（語句と、そのスタイルのid）を持ちます。書体とトラッキングはすでに`fontString`と`tracking`に、色は`color`に入っており、スタイルで大文字にしたセグメントは書かれたテキストを`sourceText`に持ちます。
+VDTでは、スタイル付きセグメントが`charStyle: { id, style }`を保持します。解決済みの書体とトラッキングは`fontString`と`tracking`に、色は`color`にそれぞれ反映されており、大文字変換されたセグメントは元の表記を`sourceText`に持ちます。
 
 ```ts
 const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
@@ -639,7 +650,9 @@ const style = pickCharacterStyle(resolved, 'drug');
 
 ## ハイライトのスタイル
 
-`markStyles`プロパティは、インラインの`:mark[テキスト]{style="…"}`（と、文字スタイルが`mark`で指定するハイライト）の名前付きスタイルを宣言します。教科書がキーワードに線を引くように語句の後ろに敷く色の帯と、語句の下や語句を貫く線です（構文と改行の規則は文書形式のリファレンスにあります）。既定では`mark`というスタイルが1つあります（語句から少しはみ出す淡い黄色の帯で、両端は角のまま、文字は自分の色のまま）。そのため設定なしで`:mark[…]`が使えます。`markStyles`を宣言すると、この既定のリストを置き換えます。`style`のないマーク、またはどのスタイルにも宣言されていないidのマークは、最初のスタイルになります（Sandboxは不明なidを警告します）。
+教科書や学習ガイド、注釈付きの書籍では、単なる黄色のマーカー1色だけでなく、重要定義は淡い緑、注意事項は柔らかい赤、あるいは手引きの蛍光ペン風や色付き下線など、意味ごとに使い分けたい場面が多くあります。`markStyles`プロパティは、インラインの`:mark[テキスト]{style="…"}`や文字スタイルの`mark`から呼び出す名前付きハイライトを定義します（構文と改行規則は文書形式のリファレンスをご参照ください）。
+
+設定なしでもすぐ使えるよう、既定では`mark`というスタイルが1つ用意されています（文字色を保ったまま語句から少し左右にはみ出す、角が四角い淡い黄色の帯）。`markStyles`を定義するとこの既定リストが置き換わります。`style`属性のない`:mark`や未定義のidを指定したマークには先頭のスタイルが適用され、不明なidについてはSandboxが警告します。
 
 ```ts
 const config: PostextConfig = {
@@ -681,78 +694,78 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前です（エディターのUIでのみ使います）。</td>
+      <td>エディターのUI上に表示するわかりやすい名称です。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff0a0</code></td>
-      <td>帯の色です（パレットにリンクできます）。</td>
+      <td>帯の背景色です（パレットにリンクできます）。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>本文の色</td>
-      <td>マークした語の色です。</td>
+      <td>本文の文字色</td>
+      <td>マークした語句の文字色です。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>帯の両端の角の半径です。帯の高さの半分までに制限されます。 角のままの端が印刷の標準です。postext 1.51 までの既定値は <code>0.2em</code> でした。その頃に保存され、本文にマークがある設定は、半径を指定していない各スタイルに <code>0.2em</code> を書き込んで読み込まれます。</td>
+      <td>帯の両端の角丸半径です（帯の高さの半分まで）。印刷では角を立てた端（<code>0</code>）が標準です。postext 1.51までは既定値が<code>0.2em</code>だったため、その頃に保存された設定で本文にマークがあるものは、<code>borderRadius</code>未指定の各スタイルに自動で<code>0.2em</code>を補って読み込みます。</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>語句の最初と最後の文字から帯がはみ出して、隣の空白にかかる長さです。</td>
+      <td>語句の最初と最後の文字から帯が左右にはみ出し、隣の空白へかかる長さです。</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>文字の帯の上下の内側余白です。</td>
+      <td>文字帯の上下の内側余白です。</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>上と下の内側余白です。それぞれ<code>paddingY</code>の代わりになります。どちらも負の値にできます。負の<code>paddingTop</code>は帯の上端を文字の中まで下げ（<code>-0.35em</code>ほどで、マーカーで引いたように文字の下半分を覆います）、負の<code>paddingBottom</code>は帯の下端をディセンダーより上に上げます。高さがなくなった帯は描かれません。</td>
+      <td>上側・下側の内側余白で、それぞれ<code>paddingY</code>を上書きします。どちらも負の値を指定できます。負の<code>paddingTop</code>は帯の上端を文字の中ほどまで下げ（<code>-0.35em</code>ほどにすると蛍光ペンで引いたように文字の下半分だけを塗ります）、負の<code>paddingBottom</code>は下端をディセンダーより上に引き上げます。高さが0以下になると帯は描かれません。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>帯を塗ります。<code>false</code>にするとスタイルには線と文字色だけが残り、下線や取り消し線だけを引くマークになります。</td>
+      <td>帯を塗るかどうかを指定します。<code>false</code>にすると線と文字色だけが残り、下線や取り消し線専用のマークスタイルを作れます。</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>100</code></td>
-      <td>帯の不透明度（パーセント、0〜100）。帯は文字の後ろに塗られるので、文字の色は変わりません。後述の透明についての説明を参照してください。</td>
+      <td>帯の不透明度（0〜100%）です。帯は文字の背後に塗られるため文字色自体は変わりません。印刷プロファイルごとの扱いは後述の「透明と印刷プロファイル」をご覧ください。</td>
     </tr>
     <tr>
       <td><code>rough</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>0〜100。<code>0</code>はきれいな帯です。値を上げると上下の縁が揺れ、端が斜めに切れて、手で引いたマーカーのようになります。揺れはマークとその位置から取ったシードに従うので、どの描画でも同じで、キャンバス、PDF、HTML、ベクター出力でも同じです。Wordはきれいな帯を描きます。</td>
+      <td>0〜100のゆらぎ度合いです。<code>0</code>なら定規で引いたような整った帯になり、値を上げるほど上下の縁が揺れて端が斜めに切れ、手書きのマーカーのような表情になります。ゆらぎはマーク内容と位置をシードにして生成されるため、再描画やキャンバス・PDF・HTML・ベクター出力間で常に同一の見た目になります（Word書き出し時は整った帯になります）。</td>
     </tr>
     <tr>
       <td><code>line</code></td>
       <td><code>MarkLineConfig</code></td>
       <td>なし</td>
-      <td>マークとともに、語の下または語を貫いて引く線（下記を参照）。</td>
+      <td>語句の下または語句を貫く線を追加します（下記の表を参照）。</td>
     </tr>
     <tr>
       <td><code>decorationBreak</code></td>
       <td><code>'slice' | 'clone'</code></td>
       <td><code>'slice'</code></td>
-      <td>語句が次の行に送られたときの帯の切り方（CSS の <code>box-decoration-break</code> と同じ）。<code>'slice'</code>：一本の帯として改行位置で角を立てて切り、余白と丸い角は語句の本当の始まりと終わりにだけ付く。<code>'clone'</code>：各行の部分にそれぞれ完全な帯を付け、両端に <code>paddingX</code> と丸い角を付ける。行ごとに切った色帯の上に組む見出しに使う。どちらでも組版は変わらない。</td>
+      <td>語句が次の行へ折り返したときの帯の切り方です（CSSの<code>box-decoration-break</code>と同等）。<code>'slice'</code>は1本の帯を改行位置で直角に切り分け、<code>paddingX</code>と角丸は語句全体の最初と最後にだけ付きます。<code>'clone'</code>は各行の断片それぞれを独立した帯として描き、各行の両端に<code>paddingX</code>と角丸を付けます（行ごとに切り出した色帯の上に組む見出しなどで有効です）。どちらを選んでも組版や改行位置は変わりません。</td>
     </tr>
   </tbody>
 </table>
 
-`line`（em単位の長さはマークしたテキストの文字サイズが基準です）：
+`line`オブジェクトの各プロパティです（`em`単位の長さはマーク対象テキストの文字サイズ基準）：
 
 <table>
   <thead>
@@ -768,34 +781,36 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>position</code></td>
       <td><code>'under' | 'through'</code></td>
       <td><code>'under'</code></td>
-      <td>語の下、つまり書体が下線を置く位置か、語を貫いて、書体が取り消し線を置く位置か。中国語と日本語のテキストでは、貫く線は仮想ボディの中心線上を通ります。縦組みのページでは、下の線は文字の右側に傍線として引かれます。</td>
+      <td>語の下（書体が下線を置く位置）に引くか、語を貫いて（書体が取り消し線を置く位置）引くかを指定します。和文や中文の横組みでは貫く線が仮想ボディの中央を通ります。縦組みページでは、下の線が文字の右側に傍線として引かれます。</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>'solid' | 'double' | 'dotted' | 'dashed' | 'wavy'</code></td>
       <td><code>'solid'</code></td>
-      <td>線の描き方。二重線は2本目を文字から離れる側に置きます。点、破線、波の大きさは線の太さと文字サイズから決まります。</td>
+      <td>線種です。二重線では2本目が文字から遠い側に配置されます。点線・破線・波線のピッチや振幅は線の太さと文字サイズから決まります。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>マークしたテキストの色</td>
-      <td>線の色。</td>
+      <td>線の色です。</td>
     </tr>
     <tr>
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
-      <td>書体の値</td>
-      <td>線の幅。未設定のときは書体自身の下線または取り消し線の太さです。</td>
+      <td>書体の既定値</td>
+      <td>線の太さです。未設定時は書体自身が持つ下線または取り消し線の太さを使います。</td>
     </tr>
   </tbody>
 </table>
 
-線は語句の中の語間の下も途切れずに引かれ、語句が次の行に続くところでは、その行の最後の文字で止まります。`:underline[…]`と`~~…~~`が引くのと同じ線を使うので、マークの線はそれらと同じ位置に来ます。
+ハイライトの線は語句内のスペースの下でも途切れず連続して引かれ、行をまたぐときはその行の最後の文字でぴたりと止まります。`:underline[…]`や`~~…~~`と同じ描画ジオメトリーを共有しているため、ページ内の他の装飾線と高さや太さがきれいに揃います。
 
-**透明。** 不透明度が100 %未満の帯は、透明を扱えるキャンバス、HTML、デジタル用のPDF、PDF/X-4では半透明になります。PDF/X-1aは透明を扱えないので、帯は白い紙に刷られたときの見た目で、つまりその色の淡い色として（特色ならそのインキ専用の版に）組まれます。Wordへの書き出しとベクター出力（SVG、IDML）も同じように白の上で設定します。色の付いたページや画像の上では、この淡い色は半透明の帯とは違って見えます。
+**透明と印刷プロファイル**。`opacity`が100%未満の帯は、透明効果に対応したキャンバス、HTML、デジタル向けPDF、PDF/X-4では半透明として描画されます。一方、透明オブジェクトを扱えないPDF/X-1aでは、白い紙に刷ったときの見た目に合わせて淡い網点色（特色インキならその版上の網点）へ平坦化されます。Word書き出しやベクター出力（SVG、IDML）も同じく白地を前提に平坦化するため、地色付きのページや画像の上に載せた場合は半透明描画とは色味が異なる点にご留意ください。
 
-em単位の長さ（`paddingX`、`paddingY`、`paddingTop`、`paddingBottom`、`borderRadius`）は、マークしたテキストの文字サイズが基準です。帯は場所を取りません。テキストはマークがないときと同じに組まれ、帯はその下に描かれ、内側余白は語間と行間にかかります。VDTでは、マークした語のセグメントには`mark`（`{ style, id, start?, end?, from?, to? }`）が付き、各行は帯を`highlights`（`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`。行の`bbox.x`とベースラインからの相対値）に保持します。キャンバス、PDF、HTMLのバックエンドは、行の文字より先にそれを描きます。線は`markLine`の印を付けて行の`marks`に入り、文字のあとに描かれます。
+**組版とVDTでの表現**。`em`単位の長さ（`paddingX`、`paddingY`、`paddingTop`、`paddingBottom`、`borderRadius`）はマークしたテキストの文字サイズ基準で計算されます。帯自体は水平・垂直いずれの空間も占有しないため、ハイライトを付け外ししても段落の再組版（リフロー）は一切起きず、内側余白だけが隣の語間や行間へ張り出します。
+
+VDT上では、マークされた語のセグメントに`mark`（`{ style, id, start?, end?, from?, to? }`）が付き、各行の帯は`highlights`（`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`、行の`bbox.x`とベースラインからの相対座標）として保持されて文字より先に描かれます。線は`markLine`フラグ付きで行の`marks`に入り、文字の後に描画されます。
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
@@ -811,7 +826,9 @@ const style = pickMarkStyle(resolved, 'key');
 
 ## コードリスト
 
-`codeStyle`プロパティは、コードリストの見た目を設定します。対象はテキストの```` ``` ````と`~~~`のフェンス（[文書形式 › コードブロック](/ja/docs/document-format#コードブロック)を参照）と、コードの書体を求めるときのインラインコードです。コードリストは等幅の書体で、書いたとおり1行ずつ枠の中に組まれます。どの行もハイフネーションや両端そろえをせず、スペースはどれも幅を保ち、タブは次のタブ位置まで進みます。枠は`:::callout`と同じ仕組みで作られるので、コードリストは行と行の間で分かれて段やページをまたぎ、各部分がそれぞれの枠に入ります。囲みの中のフェンスは、その中に入れ子になった枠です。どのプロパティも省略できます。postext 1.23以降。
+技術書やチュートリアル、APIリファレンスでは、インデントを正確に保ち、桁を美しく揃えたまま、ページをまたいでも読みやすく折り返せるソースコード表示が欠かせません。`codeStyle`プロパティは、テキスト中の```` ``` ````や`~~~`のコードフェンス（[文書形式 › コードブロック](/ja/docs/document-format#コードブロック)を参照）と、インラインコードの見た目をまとめて設定します。
+
+コードリストは等幅書体を使い、1行ずつそのまま枠の中に組まれます。ハイフネーションや両端揃えは行われず、すべてのスペースは元の幅を保ち、タブ文字は次のタブ位置まで進みます。枠自体は`:::callout`と同じ仕組みで組版されるため、長いコードリストは行と行の間で自然に分割されて段やページをまたぎ、分割された各部分がそれぞれ独立した枠に収まります（囲みの中のコードフェンスも入れ子として正しく組まれます）。プロパティはすべて省略可能で、postext 1.23以降で利用できます。
 
 ```ts
 const config: PostextConfig = {
@@ -847,226 +864,228 @@ const config: PostextConfig = {
       <td><code>blocks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>フェンスをコードブロックとして読みます。<code>false</code>にすると、postext 1.22と同じく、フェンスとその中の行をMarkdownとして読みます。1.23より前に保存された設定で、テキストにフェンスがあるものはこの値になります（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
+      <td>コードフェンスをコードブロックとして解釈します。<code>false</code>にすると、postext 1.22までと同様にフェンスとその中身を通常のMarkdownとして読み込みます。1.23より前に保存された設定で、原稿にコードフェンスが含まれる場合は自動的に<code>false</code>で読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>indentedCode</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>空行の後に4桁（4つのスペースかタブ）字下げした行の並びも、コードリストとして読みます。各行から4桁を取り除きます。既定はオフです。Postextのテキストはしばしばスペースで字下げし、入れ子のリスト項目も行頭のスペースを読むためです。</td>
+      <td>空行の後に4桁分（半角スペース4つまたはタブ）字下げされた連続行もコードリストとして解釈し、各行から4桁分の字下げを取り除きます。Postextの原稿では見た目のために行頭をスペースで字下げしたり、入れ子リストで行頭スペースを解釈したりすることが多いため、既定ではオフになっています。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Source Code Pro'</code></td>
-      <td>コードの書体です。等幅の書体なら桁がそろいます。中国語や日本語のコメントには、漢字を収めた書体（BIZ UDゴシック）を使います。全角文字は2桁分を占めます。</td>
+      <td>コードに使う書体です。桁を揃えるため等幅書体を選んでください。日本語や中国語のコメントを含む場合は、漢字を収録した等幅書体（BIZ UDゴシックなど）を使うと全角文字が2桁分にきれいに収まります。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.85em</code></td>
-      <td><code>em</code>は本文のサイズです。</td>
+      <td>コードの文字サイズです（<code>em</code>は本文サイズ基準）。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code> / <code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code> / <code>700</code></td>
-      <td>コードと、太字の字句のウェイトです。</td>
+      <td>通常トークンと太字トークンのウェイトです。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
-      <td>本文のグリッドの行</td>
-      <td>コードの行の行送りです。<code>em</code>はコードのサイズです。未設定なら、行はベースライングリッドに乗ります。</td>
+      <td>本文のグリッド行</td>
+      <td>コードの行送りです（<code>em</code>はコードの文字サイズ基準）。未設定のときは行が本文のベースライングリッドに乗ります。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>コードリストの後のテキストはベースライングリッドに戻ります。<code>false</code>にすると、囲みと同じく正確な<code>marginBottom</code>を保ちます。</td>
+      <td>コードリストの直後に続く本文をベースライングリッドへ戻します。<code>false</code>にすると囲みと同様に正確な<code>marginBottom</code>を保ちます。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>本文の色</td>
-      <td>コードの色です。独自の色が指定されていない字句はこの色になります。</td>
+      <td>本文の文字色</td>
+      <td>基本の文字色です。個別の色が割り当てられていないトークンはこの色で描かれます。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>枠の塗りです。</td>
+      <td>背景塗りの有無と色を指定します。</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width &#125;</code></td>
       <td>オフ、<code>#cccccc</code>、<code>0.5pt</code></td>
-      <td>枠の枠線です。</td>
+      <td>枠線の有無、色、太さを指定します。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>角の丸みです。分割されたコードリストの各部分も、分割された囲みと同じく丸い角を保ちます。</td>
+      <td>枠の角丸の半径です。ページをまたいで分割された各枠でも、囲みと同じように角丸が引き継がれます。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
-      <td>それぞれ<code>0.6em</code></td>
-      <td><code>em</code>はコードのサイズです。</td>
+      <td>各辺<code>0.6em</code></td>
+      <td>枠内の余白です（<code>em</code>はコードの文字サイズ基準）。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>枠の上と下のアキです。</td>
+      <td>枠の上下に取るアキです。</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>ページ幅のコードリストは、<code>span: 'page'</code>の囲みと同じく、段組みのページのすべての段にまたがります。フェンスごとに<code>span=page</code>で指定できます。</td>
+      <td>段組みページで1段内に収めるか、<code>span: 'page'</code>の囲みと同じように全段にまたがらせるかを指定します。フェンスごとに<code>span=page</code>で上書きすることもできます。</td>
     </tr>
     <tr>
       <td><code>tabSize</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>タブは、この文字桁数の次の倍数まで進みます（全角文字は2桁と数えます）。タブはタブのまま残り、コピーしたテキストにも含まれます。</td>
+      <td>タブ文字で進む文字桁数の区切りです（全角文字は2桁として数えます）。タブ文字自体は保持されるため、コピーしたコードにも元のタブが残ります。</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'shrink' | 'clip'</code></td>
       <td><code>'wrap'</code></td>
-      <td>枠より長い行の扱いです。<code>'wrap'</code>：収まる最後の空白か約物の後で改行し（どちらもなければ2文字の間で改行し）、続きを次の行に、<code>wrapIndent</code>桁字下げして<code>wrapMarker</code>の後に組みます。分割されたコードリストの部分は、ほかの切れ目が収まるなら、こうした続きで始まることはありません。<code>'shrink'</code>：最も長い行が収まるまでコードリスト全体を<code>minFontScale</code>まで小さくし、それでも収まらない部分は折り返します。<code>'clip'</code>：行は枠の内側の端で止まり、はみ出した文字は印刷されません。いずれも<code>codeOverflow</code>警告を出します。</td>
+      <td>枠の幅に収まらない長い行の扱い方を指定します。<code>'wrap'</code>は収まる範囲で最後の空白または約物の後ろで改行し（該当がなければ文字間で分割）、折り返し行を<code>wrapMarker</code>付きで<code>wrapIndent</code>桁字下げして組みます（ページ分割時は他の切れ目が収まる限り折り返し行から始まらないようにします）。<code>'shrink'</code>は最も長い行が収まるまでリスト全体を最大<code>minFontScale</code>まで縮小し、それでも収まらない部分を折り返します。<code>'clip'</code>は枠の内端で切り落とし、はみ出した文字を描画しません。いずれのモードが発動した場合も<code>codeOverflow</code>警告が出ます。</td>
     </tr>
     <tr>
       <td><code>wrapIndent</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>折り返した行の続きの字下げを、文字桁数で指定します。</td>
+      <td>折り返した続き行の字下げ幅を文字桁数で指定します。</td>
     </tr>
     <tr>
       <td><code>wrapMarker</code></td>
       <td><code>string</code></td>
       <td><code>'»'</code></td>
-      <td>その字下げの中に行番号の色で置く記号です。テキストの一部ではありません（コピーには含まれず、タグ付きPDFではアーティファクトとして描かれます）。<code>''</code>なら何も置きません。<code>↪</code>はたいていのコードの書体になく、空の四角として印字されます。</td>
+      <td>折り返し字下げの位置に<code>lineNumberColor</code>で表示する記号です。テキスト本文には含まれないためコピーされず、タグ付きPDFではアーティファクトとして扱われます。非表示にするには<code>''</code>を指定してください（なお<code>↪</code>は多くの等幅フォントに収録されておらず、豆腐表示になることがあります）。</td>
     </tr>
     <tr>
       <td><code>minFontScale</code></td>
       <td><code>number</code></td>
       <td><code>0.8</code></td>
-      <td><code>'shrink'</code>のとき、コードリストを組む最小のサイズを<code>fontSize</code>に対する割合で指定します。</td>
+      <td><code>overflow: 'shrink'</code>が有効なときに、<code>fontSize</code>をどこまで縮小できるかの最小倍率です。</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>すべてのコードリストの行に、コードの前の余白で番号を付けます。フェンスごとに<code>lineNumbers</code>、<code>lineNumbers=false</code>、<code>start=N</code>で指定できます。折り返した行の続きには番号が付きません。番号はテキストの中ではなく横に組まれます。HTMLビューアーは番号を選択と支援技術から隠し、タグ付きPDFはアーティファクトとして描きます。</td>
+      <td>コード左側のガターに行番号を表示します。フェンス単位で<code>lineNumbers</code>、<code>lineNumbers=false</code>、<code>start=N</code>を指定できます。折り返した続き行には番号を振りません。行番号は本文ストリームの外に組まれるため、HTMLビューアーでは範囲選択や支援技術から除外され、タグ付きPDFではアーティファクトとして記録されます。</td>
     </tr>
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#8a8a8a</code></td>
-      <td>番号の色です（折り返しの記号もこの色になります）。</td>
+      <td>行番号および折り返し記号の色です。</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>最も幅の広い番号とコードの間のアキです。<code>em</code>はコードのサイズです。</td>
+      <td>最も桁数の多い行番号とコード本文との間の水平アキです（<code>em</code>はコードの文字サイズ基準）。</td>
     </tr>
     <tr>
       <td><code>highlightBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff4c2</code></td>
-      <td>フェンスが<code>highlight="3,5-7"</code>で指定した行の背後に、枠の幅いっぱいに敷く色です。</td>
+      <td>フェンスに<code>highlight="3,5-7"</code>のように指定された行の背後に、枠幅いっぱいに敷く強調色です。</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>囲みスタイルと同じです。<code>false</code>なら、残りの高さより長いコードリストを行と行の間で分割します。<code>true</code>なら丸ごと送り、1段より長いときだけ分割します。</td>
+      <td>囲みスタイルと同じ振る舞いです。<code>false</code>なら残りの段高に収まらないコードリストを行間で分割し、<code>true</code>なら丸ごと次の段・ページへ送ります（1段より長い場合のみ分割します）。</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>分割の前後それぞれに残す最小の行数です。1行だけの部分ができないようにします。</td>
+      <td>分割の前後にそれぞれ最低限残す行数で、1行だけの孤立を防ぎます。</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>各部分の先頭で、文書の言語の「（続き）」の接尾辞を付けてタイトルを繰り返します。</td>
+      <td>分割された2つ目以降の枠の先頭で、文書言語に応じた「（続き）」を添えてタイトルを再表示します。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code> / <code>continuesMarker</code></td>
       <td><code>boolean</code> / <code>string</code></td>
-      <td><code>false</code> / 文書の言語の「続く」</td>
-      <td>続きのある部分の最終行の下に置く目印です。</td>
+      <td><code>false</code> / 文書言語の「続く」</td>
+      <td>次の段・ページへ続く枠の最終行の下に表示する継続サインです。</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>CalloutTitleStyleConfig</code></td>
-      <td>コードの書体、太字、そのサイズの0.9倍</td>
-      <td>フェンスの<code>title</code>を印字するタイトル行です（フィールドは<a href="/ja/docs/configuration-callouts#囲みスタイル">囲みスタイル</a>を参照）。</td>
+      <td>コード書体・太字・0.9倍サイズ</td>
+      <td>フェンスで<code>title</code>を指定したときに表示するタイトル行の書式です（設定項目は<a href="/ja/docs/configuration-callouts#囲みスタイル">囲みスタイル</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>CalloutLabelConfig</code></td>
       <td>なし</td>
-      <td>設定すると、タイトルは代わりに枠の上辺のラベルタブに印字されます（ラベルが独自に指定しない限り、コードの書体とサイズで組みます）。</td>
+      <td>設定すると、タイトルが枠の上辺に乗るラベルタブとして描かれます（ラベル側で指定しない限りコード書体・サイズを継承）。</td>
     </tr>
     <tr>
       <td><code>highlight</code></td>
       <td><code>'builtin' | 'none'</code></td>
       <td><code>'builtin'</code></td>
-      <td>組み込みの字句解析器（と登録したハイライター）で字句に色を付けます。<code>'none'</code>なら、どのコードリストも<code>color</code>で組みます。</td>
+      <td>組み込みの字句解析器（および登録されたカスタムハイライター）による構文の色分けを有効にします。<code>'none'</code>にすると、すべてのコードを単一の<code>color</code>で組みます。</td>
     </tr>
     <tr>
       <td><code>tokens</code></td>
       <td><code>Partial&lt;Record&lt;CodeTokenKind, &#123; color?, bold?, italic? &#125;&gt;&gt;</code></td>
-      <td>落ち着いた配色</td>
-      <td>字句の種類ごとの見た目で、種類ごとに既定値に重ねます（後述）。パレットに結びつけた色は、<code>colorPalette</code>と部のパレットに従います。</td>
+      <td>落ち着いた標準配色</td>
+      <td>トークン種別ごとの書式を既定値へ選択的に上書きします（下記参照）。パレットに紐づけた色は<code>colorPalette</code>や部のパレットに自動で追従します。</td>
     </tr>
     <tr>
       <td><code>inline</code></td>
       <td><code>InlineCodeStyleConfig</code></td>
       <td>未設定</td>
-      <td>インラインコードをコードの書体で組みます（後述）。未設定なら、1.23より前と同じく、インラインコードは本文の書体で組みます。</td>
+      <td>バッククォートで囲んだインラインコードを等幅書体で組みます（下記参照）。未設定時はpostext 1.23以前と同じく周囲の本文書体で組まれます。</td>
     </tr>
   </tbody>
 </table>
 
 ### 構文の色分け
 
-エンジンに組み込まれた小さな字句解析器が、`js`と`ts`（`javascript`、`jsx`、`typescript`、`tsx`）、`json`、`python`、`bash`（`sh`、`zsh`、`shell`）、`console`（シェルのセッション）、`css`、`html`と`xml`（`svg`）、`markdown`、`sql`の字句を見分けます。そのほかの言語のコードリストと、言語のないコードリストは`color`で組まれます。字句解析器はコードリスト全体を読むので、複数の行にわたるコメントや文字列も1つの字句のままです。`console`のコードリストでは、プロンプト（`$ `、`% `、`# `、`> `、`>>> `、`PS …> `）で始まる行はユーザーが入力したもの（`prompt`）で、それ以外の行はプログラムが出力したもの（`output`）です。
+エンジンには軽量な字句解析器が組み込まれており、`js`・`ts`（`javascript`、`jsx`、`typescript`、`tsx`）、`json`、`python`、`bash`（`sh`、`zsh`、`shell`）、`console`（ターミナルの入出力）、`css`、`html`・`xml`（`svg`）、`markdown`、`sql`を識別して色分けします。これ以外の言語タグやタグなしのコードリストは通常の`color`で組まれます。
+
+字句解析器は1行ごとではなくコードブロック全体を走査するため、複数行にまたがるブロックコメントや文字列リテラルも途切れず正確に色分けされます。`console`リストでは、シェルプロンプト（`$ `、`% `、`# `、`> `、`>>> `、`PS …> `）で始まる行がユーザー入力（`prompt`）、それ以外の行がプログラム出力（`output`）として扱われます。
 
 <table>
   <thead>
     <tr>
       <th>種類</th>
       <th>既定値</th>
-      <th>対象</th>
+      <th>対象となる要素</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>予約語：<code>const</code>、<code>def</code>、<code>if</code>、<code>SELECT</code>、HTMLのタグ名、CSSのアットルール。</td></tr>
-    <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>文字列、テンプレートリテラル、属性値。</td></tr>
-    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>数値と定数（<code>true</code>、<code>None</code>、<code>null</code>）、色、文字参照。</td></tr>
-    <tr><td><code>comment</code></td><td><code>#7a7f87</code>、イタリック</td><td>コメント。</td></tr>
-    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>括弧が後に続く名前、シェルの組み込みコマンド。</td></tr>
-    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>型と大文字で始まるクラス名、CSSのセレクター。</td></tr>
-    <tr><td><code>operator</code></td><td>コードの色</td><td>演算子、シェルのパイプとリダイレクト。</td></tr>
-    <tr><td><code>punctuation</code></td><td>コードの色</td><td>括弧、区切り記号。</td></tr>
-    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>シェルの変数、JSONのキー、CSSのプロパティ、HTMLの属性、<code>self</code>。</td></tr>
-    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>デコレーター、コマンドラインのオプション（<code>-l</code>、<code>--all</code>）、doctype。</td></tr>
-    <tr><td><code>prompt</code></td><td>コードの色、太字</td><td>シェルのセッションで入力した行。</td></tr>
-    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>プログラムが出力したもの。</td></tr>
+    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>予約語（<code>const</code>、<code>def</code>、<code>if</code>、<code>SELECT</code>など）、HTMLタグ名、CSSのアットルール。</td></tr>
+    <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>文字列リテラル、テンプレートリテラル、属性値。</td></tr>
+    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>数値、定数（<code>true</code>、<code>None</code>、<code>null</code>）、色値、文字参照。</td></tr>
+    <tr><td><code>comment</code></td><td><code>#7a7f87</code>、イタリック</td><td>単一行コメントおよびブロックコメント。</td></tr>
+    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>括弧が続く関数呼び出し、シェルの組み込みコマンド。</td></tr>
+    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>型注釈、大文字始まりのクラス名、CSSセレクター。</td></tr>
+    <tr><td><code>operator</code></td><td>コードの基本色</td><td>演算子、シェルのパイプやリダイレクト。</td></tr>
+    <tr><td><code>punctuation</code></td><td>コードの基本色</td><td>括弧類、区切り記号。</td></tr>
+    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>シェル変数、JSONのキー、CSSプロパティ、HTML属性、<code>self</code>。</td></tr>
+    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>デコレーター、コマンドラインオプション（<code>-l</code>、<code>--all</code>）、doctype宣言。</td></tr>
+    <tr><td><code>prompt</code></td><td>コードの基本色、太字</td><td><code>console</code>セッションでユーザーが入力した行。</td></tr>
+    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td><code>console</code>セッションでプログラムが出力した行。</td></tr>
   </tbody>
 </table>
 
-ホストは`registerCodeHighlighter`で独自のハイライター（Shiki、Prism、highlight.js）を組み込めます。設定はシリアライズできるデータなので、関数は`codeStyle`に書かず、エンジンに登録します。
+組み込み以外の言語に対応したい場合や、Shiki・Prism・highlight.jsといった外部ハイライターを組み込みたい場合は、`registerCodeHighlighter`を使います。Postextの設定ファイルはシリアライズ可能なデータのみで構成するため、関数は`codeStyle`には書かず、実行時にエンジンへ登録する仕組みになっています。
 
 ```ts
 import { registerCodeHighlighter } from 'postext';
@@ -1078,11 +1097,11 @@ registerCodeHighlighter('rust', (code) => code.split('\n').map((line) => [
 registerCodeHighlighter('*', null); // remove the one registered for every language
 ```
 
-ある言語に登録したハイライターは`'*'`に登録したものより優先され、`'*'`に登録したものは組み込みの字句解析器より優先されます。ランは`token`の種類（`tokens`で色が付きます）か、独自の`color`（CSSの16進数）を指定します。`undefined`を返すハイライター、例外を投げるハイライター、つなげてもコードリスト自身の行にならない行を返すハイライターは使われません。レイアウトはコードリストを組むときに登録簿を読みます。ビルドの前に登録し、Web Workerの中で組むとき（Sandboxはそうしています）はWorkerの中で登録してください。
+優先順位は具体的なものから順に決まり、特定言語向けの登録がワイルドカード`'*'`より優先され、`'*'`は組み込みの字句解析器を上書きします。各ランには`token`種別（`tokens`の設定で着色）または直接のCSS 16進カラー`color`を指定できます。ハイライターが`undefined`を返した場合、例外を投げた場合、あるいは連結しても元のソース行と一致しない行を返した場合は安全にスキップされます。登録は組版を実行する前に済ませてください（SandboxのようにWeb Worker内で組版する場合は、そのWorkerの中で登録します）。
 
 ### インラインコード
 
-`codeStyle.inline`は、バッククォートで囲んだテキストをコードの書体で、チップと同じ枠に入れて組みます。行はコードの中のスペースか、文字または数字と文字のあいだのハイフンの後ろで分かれることがあり、そのとき枠は2つに切れて、何も足されません。コードの中のスペースはコードの書体の幅を保ち、行の両端そろえでも広がりません。未設定なら、インラインコードは本文の書体のままです。
+`codeStyle.inline`を設定すると、バッククォートで囲んだインラインコードを等幅書体と任意のバッジ風ボックスで組めます。チップとは異なり、インラインコードは内部のスペースや「英数字＋ハイフン＋英字」の箇所で自然に改行でき、その際は余計な記号を付けずにボックスが前後2つに分かれます。インラインコード内のスペースは等幅書体本来の幅を保ち、両端揃えの行でも引き伸ばされません。`codeStyle.inline`を省略した場合は、これまでどおり周囲の本文と同じ書体で組まれます。
 
 <table>
   <thead>
@@ -1094,28 +1113,30 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>書体です。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td><code>em</code>は周囲のテキストのサイズです。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>周囲のテキストの色</td><td></td></tr>
-    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>テキスト自身の書式に重ねます（太字の中のコードは太字になります）。</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>なし</td><td>範囲の背後に敷く塗りです。</td></tr>
-    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>なし / <code>0.5pt</code></td><td>枠線です。</td></tr>
-    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td><code>em</code>は範囲のサイズです。</td></tr>
-    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td>塗りか枠線があれば<code>0.2em</code>、なければ<code>0</code> / <code>0.1em</code></td><td>塗りの内側のアキです。上下のアキは行のボックスの外側に描かれます。</td></tr>
-    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>コードの中のアラビア文字、ヘブライ文字、CJKの文字の書体です。本文の書体（<code>'text'</code>）で組むか（それらの文字を収めたコードの書体は多くありません）、コードの書体（<code>'code'</code>）で組みます。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>インラインコードの書体です。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td>文字サイズです（<code>em</code>は周囲のテキスト基準）。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>周囲の文字色</td><td>インラインコードの文字色です。</td></tr>
+    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>周囲の強調書式に重ねて太字・イタリックを適用します（太字の中のコードは太字のままになります）。</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>なし</td><td>背後に敷く背景塗りです。</td></tr>
+    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>なし / <code>0.5pt</code></td><td>枠線の色と太さです。</td></tr>
+    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td>角丸の半径です（<code>em</code>はインラインコードの文字サイズ基準）。</td></tr>
+    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td>塗り・枠線ありなら<code>0.2em</code>、なしなら<code>0</code> / <code>0.1em</code></td><td>ボックス内側の余白です。上下の余白は行ボックスの外側に描かれるため行送りに影響しません。</td></tr>
+    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>インラインコード内のアラビア文字・ヘブライ文字・CJK文字に使う書体です。それらを収録した等幅フォントは少ないため既定の<code>'text'</code>では本文書体を借りて組み、コード書体がグリフを網羅している場合は<code>'code'</code>を選べます。</td></tr>
   </tbody>
 </table>
 
 ### コードリストの組み方
 
-- **元の1行を1行に**：行は段落の改行処理ではなく、コードの書体自身の送り幅から組み立てます。スペースは幅を保ち、連続したスペースもそのまま残り、行頭のスペースは字下げになります。右から左の本のコードリストは左から右に読み、左から右の引用と同じく行を枠の終端の側から組み、番号は行の左の余白に置きます。縦組みの本では、コードリストは縦の流れに従い（ラテン文字は縦組みのテキストと同じく横倒しになります）、行番号は付きません。
-- **分割**：残りの高さより長いコードリストは、行と行の間で分かれて段やページをまたぎ、各部分がそれぞれの枠に収まります。どちらの側にも`splitMinLines`行未満を残すことはありません。折り返した行の続きは、ほかの切れ目が収まるなら元の行と離れません。
-- **出力**：キャンバス、HTMLビューアー、PDFは、組んだとおりに行と枠を描きます。HTMLビューアーはスペースを保つ（`white-space: pre`）ので、選択するとコードリストが字下げごと、元の各行の後に改行を入れてコピーされ、番号と折り返しの記号は含まれません。タグ付きPDFは各コードリストを`Code`要素を含む段落とし、本物のスペースのグリフを置き、番号と折り返しの記号はアーティファクトにします。リフロー型のEPUBは、字句の色を付けた`<pre><code class="language-…">`と、`codeStyle`から作ったスタイルシートを書き出します。固定レイアウトのEPUBは印刷版のとおりです。
-- **フォント**：Sandboxと`configFontFamilies`は、テキストにフェンスがあるとき（または設定に`codeStyle`の項目があるとき）、コードの書体をレギュラーとボールド、正体とイタリックで読み込みます。PDFは行が使う書体を埋め込みます。
+- **ソースの1行をそのまま1行に**：コード行は通常の段落の行分割処理ではなく、コード書体自身の送り幅から直接計測して組みます。連続するスペースや行頭の字下げもそのまま保持されます。右から左へ組む本でもコードリスト自体は左から右へ読み、LTR引用と同様に枠の終端側を基準に組んで左側のガターに行番号を置きます。縦組みの本では縦の流れに沿って組まれ（欧文文字は縦組み本文と同様に横倒しになります）、行番号は付きません。
+- **段やページをまたぐ分割**：残りの高さより長いコードリストは行と行の間で分割され、それぞれの枠に収まります。分割されたどちらの側にも`splitMinLines`行未満が残らないよう調整され、他の切れ目が収まる限り、折り返し行の続きだけが次の枠の先頭へ切り離されることはありません。
+- **出力ごとの扱い**：キャンバス、HTMLビューアー、PDFでは組版どおりの行と枠を描画します。HTMLビューアーは空白を保持する（`white-space: pre`）ため、選択してコピーすると行番号や折り返し記号を含まない元のインデントと改行のまま取得できます。タグ付きPDFでは各コードリストを`Code`構造要素として実在のスペースグリフで記録し、ガターの行番号と折り返し記号はアーティファクトに分類します。リフロー型EPUBは`codeStyle`の配色をスタイルシート化した`<pre><code class="language-…">`を出力し、固定レイアウトEPUBは印刷版と同一の見た目になります。
+- **フォントの読み込み**：原稿にコードフェンスが含まれるか、設定に`codeStyle`が指定されていると、Sandboxと`configFontFamilies`がコード書体のレギュラー・ボールド・イタリックを自動で読み込みます。PDF書き出しでは実際に使われた書体が埋め込まれます。
 
 ## 部
 
-`parts`プロパティは、文書が`:::part{number="…" title="…"}`コンテナーで開く部扉のページを設定します。章のまとまりを束ねる「Part I — Foundations」のページです。部は常に独立したページを占めます。コンテナーは設定した奇偶の新しいページへ改ページし、そのページを`parts.margins`で本文領域を決める1段のページに変え、部扉のデザインをページ全体に重ね、終了行の後でもう一度改ページします。こうして次の章（自身の`breakBefore.parity`に従います）はきれいに始まります。H1の既定の設定では、奇数ページの部扉、白の偶数ページ、次の奇数ページに章、という古典的な構成になります。
+長編の書籍では、関連する複数の章を「部（パート）」として束ね、その冒頭に「Part I — Foundations」のような専用の扉ページを設けることがよくあります。`parts`プロパティは、`:::part{number="…" title="…"}`コンテナーによって開かれる部扉のページ全体を設計するための設定です。
+
+部は常に独立した1ページを占めます。コンテナーを開くと、指定された奇偶に合う新しいページへ改ページし、そのページを`parts.margins`に基づく1段組の版面へ切り替えたうえで、`design`をページ全体に重ね、閉じタグ`:::`の後でもう一度改ページして次の章へ移ります。H1の既定の改ページ設定と組み合わせると、「奇数ページに部扉、白の偶数ページ（ウラ面）、次の奇数ページから章」という古典的で端正な書籍構成が自然に出来上がります。
 
 ```ts
 const config: PostextConfig = {
@@ -1166,89 +1187,96 @@ const config: PostextConfig = {
       <td><code>page</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>:::part</code>が部扉のページを開くかどうかです。<code>false</code>ではページを開かず、ブロックの中身も組みません。部の番号、タイトル、パレットは、それ自体の改ページなしに、次の内容から効力を持ちます。典型的な使い方は<code>htmlViewer.overrides.parts.page: false</code>で、部扉のない画面用の版にします。</td>
+      <td><code>:::part</code>で独立した部扉ページを作るかどうかを指定します。<code>false</code>にすると部扉ページを開かずコンテナーの中身も出力しませんが、部の番号・タイトル・パレットは強制改ページなしで後続の本文から有効になります。Web画面向けの版で部扉を省きたい場合（<code>htmlViewer.overrides.parts.page: false</code>）などに便利です。</td>
     </tr>
     <tr>
       <td><code>breakBefore.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'odd'</code></td>
-      <td>部が始まるページの奇偶です。値と白ページの帰属の規則は見出しの<a href="/ja/docs/configuration-headings#前で改ページ">breakBefore</a>と同じです。奇偶を合わせるために挿入した白ページは部に属し（その<code>{'{partTitle}'}</code>はすでに新しい部を指します）、<code>'always-*'</code>の必須の区切りページは前の内容に属します。</td>
+      <td>部扉をどの奇偶のページから始めるかを指定します。取り得る値と白ページの帰属ルールは見出しの<a href="/ja/docs/configuration-headings#前で改ページ">breakBefore</a>と同じです。奇偶を揃えるために挟まれた白ページは新しい部に属し（そのページの<code>{'{partTitle}'}</code>もすでに新しい部を指します）、<code>'always-*'</code>による強制区切りの白ページは前の内容に属します。</td>
     </tr>
     <tr>
       <td><code>breakAfter.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>終了行の後の内容を新しいページに送ります。<code>false</code>のときは、部扉のページの1段の中で続きます。</td>
+      <td>閉じ行の後の内容を新しいページへ送ります。<code>false</code>にすると、部扉ページの1段組の中に続けて組まれます。</td>
     </tr>
     <tr>
       <td><code>breakAfter.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'any'</code></td>
-      <td>その新しいページの奇偶です。<code>'any'</code>のままにして、白の偶数ページを入れるかどうかは次の章自身の<code>breakBefore.parity</code>に決めさせます。改ページは次のブロックを配置するときに適用されるので、文書の最後にある部の後に空のページは残りません。</td>
+      <td>部扉の後に続くページの奇偶です。既定の<code>'any'</code>のままにしておけば、白の偶数ページを入れるかどうかの判断を次の章自身の<code>breakBefore.parity</code>に委ねられます。この改ページは後続のブロックを配置する際にのみ働くため、本の末尾に部を置いても余分な白ページは残りません。</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>ページの余白</td>
-      <td>部扉のページの本文領域で、<code>:::part</code>の中のブロックが流れる1段です。各辺は、未設定ならページの余白を継承します。<code>mirror</code>は、ページの余白とまったく同じように偶数ページでのどと小口を入れ替えます。</td>
+      <td>部扉ページの本文領域（<code>:::part</code>内のブロックが流れる1段組）の余白です。未指定の辺はページの余白を継承し、<code>mirror</code>も通常ページと同じように偶数ページでのどと小口を入れ替えます。</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>DesignSlot</code></td>
       <td>空</td>
-      <td>部扉のデザインです。コンテナーはページの<strong>仕上がり枠</strong>なので、コンテナーのアンカーと<code>'page'</code>のアンカーは一致し、トンボを表示しているときは<code>'bleed'</code>が裁ち落としまで届きます。装飾専用で、本文の場所を確保することはありません。本文と重ならないようにするには<code>margins.top</code>を大きくしてください。空のときは、本文領域の左上に既定の<code>{'{number} {titleText}'}</code>のテキストをH1の文字組みで生成し、番号とタイトルの間にH1の<code>numberSeparator</code>を入れます。</td>
+      <td>部扉ページのデザインです。コンテナーはページの<strong>仕上がり枠</strong>（トリムボックス）全体となるため、コンテナー基準のアンカーは<code>'page'</code>基準と一致し、トンボ有効時は<code>'bleed'</code>が裁ち落としまで届きます。装飾専用であり本文領域を押し下げないため、見出しデザインと本文が重ならないよう必要に応じて<code>margins.top</code>を広めに取ってください。空のままにすると、H1の文字組みとH1の<code>numberSeparator</code>を使って本文領域の左上に既定の<code>{'{number} {titleText}'}</code>を自動生成します。</td>
     </tr>
     <tr>
       <td><code>versoDesign</code></td>
       <td><code>DesignSlot</code></td>
       <td>空</td>
-      <td>部扉のページの後に続く白の偶数ページ（部扉の丁の裏）のデザインです。コンテナーとプレースホルダーは<code>design</code>と同じです。何もない裏ページにするには空のままにします。部扉の次のページが白のまま残るときにだけ描画され、それには奇偶を指定した改ページが必要です。後述の<a href="#部扉裏のデザイン">部扉裏のデザイン</a>を参照してください。</td>
+      <td>部扉ページの直後に白の偶数ページ（部扉の丁の裏面）ができた場合に描くデザインです。基準枠とプレースホルダーは<code>design</code>と共通です。何も描かない白裏にするには空のままにしてください。奇偶指定の改ページによってその裏面が白のまま残るときだけ描画されます（詳しくは後述の<a href="#部扉裏のデザイン">部扉裏のデザイン</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>color</code>, <code>textAlign</code></td>
       <td><code>bodyText</code>と同じ</td>
       <td><code>bodyText</code>を継承</td>
-      <td><code>:::part</code>の中の段落、引用、リスト項目の文字組みです。ウェイト、強調の色、ハイフネーションは本文テキストから取ります。</td>
+      <td><code>:::part</code>内の段落、引用、リスト項目の文字組みです。ウェイト・強調色・ハイフネーションは<code>bodyText</code>から継承されます。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.bulletColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>unorderedLists.color</code></td>
-      <td>部の中の箇条書きリストの行頭記号の色です。</td>
+      <td>部内の箇条書きリストの行頭記号の色です。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.numberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>orderedLists.color</code></td>
-      <td>部の中の番号付きリストの番号の色です。番号は常に本文の太字のウェイトで組むので、章のリストは目次のように読めます。</td>
+      <td>部内の番号付きリストの番号の色です。番号は常に本文の太字ウェイトで組まれるため、収録章一覧を目次のような佇まいで見せられます。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.unorderedLists</code></td>
       <td><code>UnorderedListsConfig</code></td>
       <td>—</td>
-      <td>部の中で、<code>bulletColor</code>の後に文書の<code>unorderedLists</code>に重ねて適用する部分的な上書きです。リスト全体の値は、それを継承していたレベルに伝わります。<code>levels</code>の要素はそのレベルにだけ適用されます。</td>
+      <td>部内で文書の<code>unorderedLists</code>に重ねて適用する部分上書きです（<code>bulletColor</code>の後に適用）。リスト全体の設定は継承する各レベルへ伝わり、<code>levels</code>内の項目はそのレベルにのみ効きます。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.orderedLists</code></td>
       <td><code>OrderedListsConfig</code></td>
       <td>—</td>
-      <td>部の中で、<code>numberColor</code>と太字のウェイトの後に文書の<code>orderedLists</code>に重ねて適用する部分的な上書きです。たとえば部扉の章のリストに、独自の<code>separatorFontFamily</code>と<code>separatorColor</code>を指定した<code>'•'</code>の<code>separator</code>を使えます。</td>
+      <td>部内で文書の<code>orderedLists</code>に重ねて適用する部分上書きです（<code>numberColor</code>および太字化の後に適用）。たとえば部扉の章リストで、独自の<code>separatorFontFamily</code>や<code>separatorColor</code>を持つ<code>'•'</code>を<code>separator</code>にするといった調整ができます。</td>
     </tr>
   </tbody>
 </table>
 
 ### 部扉デザインのプレースホルダー
 
-デザインスロットでは、見出しのプレースホルダーが部自身の値になります。`{titleText}`は`:::part`の`title`、`{number}`は書いたとおりの`number`です。`{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`はそれを書式化し直します。番号は10進数、ローマ数字、漢数字として、それを囲む語の有無にかかわらず解析され（`"IV"`、`"iv"`、`"4"`、`"４"`、`"四"`、`"卷四"`、`"第四卷"`はどれも`{numberDecimal}`＝`4`になります）、それ以外は`''`になります。`{partTitle}`/`{partNumber}`、`{chapterTitle}`/`{chapterNumber}`（部の前の章）、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、メタデータのプレースホルダーも使えます。`{attr.<key>}`は現在の章のH1の属性を読みます。
+部扉のデザインスロットでは、標準の見出しプレースホルダーが部自身の属性を参照します。
+
+- `{titleText}`：`:::part`の`title`属性の値です。
+- `{number}`：書かれたままの生の`number`属性です。
+- `{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`：`number`を書式化し直した値です。算用数字・ローマ数字・漢数字は前後に語が付いていても解析されるため（`"IV"`、`"iv"`、`"4"`、`"４"`、`"四"`、`"卷四"`、`"第四卷"`はいずれも`{numberDecimal}`が`4`になります）、解釈できない表記の場合は空文字`''`になります。
+- `{partTitle}`、`{partNumber}`、`{chapterTitle}`、`{chapterNumber}`（部の直前の章を指します）、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、文書メタデータのプレースホルダー、および現在の章のH1属性を読む`{attr.<key>}`も利用できます。
 
 ### 部扉裏のデザイン
 
-`versoDesign`は、部扉の直後のページに内容がないとき、そのページ、つまり部扉の丁の裏を飾ります。部そのものがそのページを白のまま残すことはありません。`breakAfter.parity`の既定は`'any'`なので、何かが奇偶を求めない限り、`:::part`の後の内容はすぐ次のページから始まります。
+`versoDesign`を使うと、部扉の直後に白の偶数ページが生まれたとき、その裏面（部扉の丁の裏）に全面ベタ塗りや題辞枠、控えめな装飾などを施せます。
 
-- **次の章の見出し**。H1の既定の`breakBefore`は`'always-odd'`で、奇数ページの部扉の後では`'odd'`も同じ結果になります。章は次の奇数ページに移り、偶数ページは白のまま残ります。部扉裏のデザインが描画されます。
-- **`parts.breakAfter: { enabled: true, parity: 'odd' }`**。次の見出しの設定にかかわらず、部自身が次の奇数ページを求めます。章が左右どちらのページからでも始まるとき（`breakBefore.parity: 'any'`、または`breakBefore.enabled: false`）に使います。
+`breakAfter.parity`の既定値は`'any'`であるため、部コンテナー単体では裏面を白ページのまま残しません。`versoDesign`が描画されるのは、次のどちらかによって次の章が奇数ページへ送られた場合だけです。
 
-どちらもなければ、章は偶数ページから始まり、部扉裏のデザインは描画されません。`breakAfter.enabled: false`のときは、内容は部扉のページそのものに続きます。部扉裏は部のパレットに従うので、`:::part`の`palette="band=#…"`は部扉裏の色も変えます。
+- **次の章の見出しによる改ページ**：H1の既定の`breakBefore`は`'always-odd'`（奇数ページの部扉の後では`'odd'`も同じ結果）なので、次の章が次の奇数ページへ移り、間の偶数ページが白で残って`versoDesign`が描画されます。
+- **`parts.breakAfter`での強制指定**：`{ enabled: true, parity: 'odd' }`を設定すると、次の見出しの設定にかかわらず部自身が次の奇数ページを要求します。普段は章が左右どちらのページからでも始まる設定（`breakBefore.parity: 'any'`や`breakBefore.enabled: false`）にしている場合に便利です。
+
+どちらも指定されていない場合、次の章はそのまま偶数ページから始まるため`versoDesign`は描画されません（`breakAfter.enabled: false`の場合は部扉のページ自体に内容が続きます）。なお、部扉裏にもその部のパレットが引き継がれるため、`:::part`の`palette="band=#…"`を変更すれば裏面の色も自動で連動します。
 
 ```ts
 parts: {
@@ -1264,25 +1292,36 @@ parts: {
 }
 ```
 
-**章を締めくくる部**。章ごとにレイアウトする本（Sandbox、`buildBundle`）では、`:::part`のブロックはそれだけで1つの章にも、章の終わりにもなります。このとき部扉のページは章の最後のページになり、部がまだ果たしていないことを次の章が引き継ぎます。最初のブロックの前に`breakAfter`を適用し、最初のページが白のまま残るときはそこに`versoDesign`を描画します。ページは、本全体を1つの文書で組んだときと同じになります。ブロックの後に置けるのは、何も配置しないディレクティブ（`:::numbering`、`:::space`）だけです。それ以外は章の内容となり、その場合は章自身が改ページします。部の直後の空の章は独立した1ページになり、そのページが部扉裏になります。章を自分でレイアウトするホストは、これを`continuationAfter()`から得られます。部で終わる章に対して`afterPartPage: true`を返すので、それを次の章の`continuation`に渡してください。
+**章ファイルの末尾に部を置く場合**。Sandboxや`buildBundle`のように章ファイル単位で組版する書籍では、`:::part`ブロックを単独の章ファイルにしたり、章ファイルの末尾に置いたりすることができます。部扉ページがそのファイルの最終ページになる場合、次の章ファイルが部の残した改ページ条件を自動で引き継ぎ、最初のブロックの前に`breakAfter`を適用して、最初のページが白のまま残るときはそこに`versoDesign`を描画します。本全体を1ファイルで組んだときと完全に同じページ割りになります。
+
+閉じ行`:::`の後に書けるのは、版面に何も置かないディレクティブ（`:::numbering`、`:::space`）だけです。それ以外の要素を置くと現在の章の内容とみなされ、その場で改ページが消化されます。部の直後に空の章ファイルを置いた場合は、その章自体が独立した1ページの部扉裏になります。独自ホストで章を個別に組版している場合は、`continuationAfter()`が返す`afterPartPage: true`を受け取り、次の章の`continuation`へ渡してください。
 
 ### `:::part`コンテナー
 
-`:::part{number="…" title="…"}`の行で部を開き、`:::`だけの行で閉じます。どちらの属性も省略できます（既定は`''`）。間のブロック（典型的には章のリスト）は、部扉のページの1段の中を`bodyStyle`で、`margins.top`から流れます。ページに収まらない本体は通常のページに続きます。このページは`role: 'part'`に分類され（`VDTPage.partInfo`に番号とタイトルが入ります）、ヘッダーとフッターの要素は`pages: 'part'`/`pages: 'body'`でこのページを対象にしたり除外したりできます。PDFバックエンドは、しおりの中で部をその章の上に加えます。本体が空のもの（`:::part{…}`の直後に`:::`）がよくある形で、これでもページは作られます。続けて書いた部が1ページを共有することはありません。部の中に入れ子にした`:::part`は外側の部にまとめられます。
+`:::part{number="…" title="…"}`で部を開き、`:::`だけの行で閉じます。`number`と`title`はどちらも省略可能です（既定値は`''`）。コンテナー内に書いたブロック（典型的には章の導入文や番号付き章一覧）は、部扉ページの1段組に`bodyStyle`で`margins.top`から流れ込み、1ページに収まらない場合は通常のページへ続きます。
 
-部の章に効く属性はほかに2つあります。`style="<id>"`は、部の章を本の章スタイルの1つで組みます（後述の「部を章スタイルで組む」を参照）。`page=false`（`no`、`0`、`off`も可）は、この部の部扉を出しません。`parts.page: false`がすべての部に対して行うのと同じです。コンテナーの中身は組まれず、部の番号、タイトル、パレット、スタイルは、改ページを伴わずに次の内容から有効になります。ほかの部には部扉がある本の後付けのように、扉なしで続く部に向いています。この属性で消せるのはページだけで、`parts.page`が`false`のときは、どの`:::part`行も部扉を開きません。
+中身が空の形式（`:::part{…}`の直後に`:::`）もよく使われ、この場合も独立した部扉ページが作られます。連続して記述した部が1ページに同居することはなく、入れ子にした`:::part`は外側の部へ統合されます。部扉ページは`role: 'part'`（`VDTPage.partInfo`に番号とタイトルを保持）として分類されるため、ヘッダー・フッター側の`pages: 'part'`や`pages: 'body'`で出し分けられます。PDF出力では、しおり（アウトライン）の中でその部の章を束ねる上位ノードとして追加されます。
 
-3つ目の属性`palette="<id>=<hex>[, <id>=<hex>…]"`は、部に独自の色を与えます。部扉のページと、その後の次の部までのすべてのページで、これらのパレットidのいずれかにリンクしたデザインの色（ヘッダー、フッター、章扉の帯、部扉と部扉裏のデザイン）は、文書のパレットの値の代わりに部の値を取ります。こうして、本の各部が2つ目のデザインなしに、角のタブ、柱の点、章扉の帯の色を変えられます。例：`:::part{number="II" title="…" palette="band=#f6c297"}`。テキストの流れも従います。同じページで、上書きしたパレットの要素の基本値と等しい流れの色はすべて部の値を取ります。対象は、見出し、太字、イタリック、参照の色、行頭記号とリストの番号、キャプションのラベルとキャプションのバー、表のテキスト、罫線、塗り（ヘッダー、本体、縞模様の行、セル自身の塗り）、囲み（背景、枠線、帯、タイトル）、チップ（塗り、輪郭、テキスト）です。そのため`band`にリンクした`headings.levels[1].color`は、各部の見出しをその部の色で組みます。インラインのスウォッチは書かれた色のままです。組は、カンマ、セミコロン、スペースで区切り、`=`または`:`でidと色をつなぎます。`#`は省略できます。部はブロックが閉じた後も効力を持ち続けます。`{partTitle}`、`{partNumber}`、パレットは流れに沿ってその後の章へ引き継がれ、さらに`continuationAfter()`が返す`continuation.part`を通じて、個別にレイアウトする章にも引き継がれます。そのため、ある部の2つ目の章も、1つ目の章とまったく同じように柱にその部を表示します。
+**部ごとの振る舞いを調整する属性**。次の2つの属性を追加して、部単位でレイアウトを切り替えられます。
 
-2つのパレットの要素が同じ基本値を持っていても、部が一方だけを上書きしたり、異なる色を与えたりすれば、部の中では異なる値を取ることがあります。値だけでは流れの色がどの要素から来たのかわからないので、流れの各色は、それが由来しうる設定と照合され、それらの設定がリンクする値を取ります。次のものは区別されます。
+- **`style="<id>"`**：その部に属するすべての章を、指定した章スタイルで組みます（詳しくは末尾の「部を章スタイルで組む」を参照）。
+- **`page=false`**（`no`、`0`、`off`も可）：この部だけ部扉ページを出しません（局所的に`parts.page: false`を指定するのと同じ動きです）。コンテナーの中身は組まれず、部の番号・タイトル・パレット・章スタイルだけが改ページなしで後続の内容から有効になります。他の部には扉があり、後付けだけ扉なしで続けたいときなどに便利です。なお、この属性でできるのは扉の抑止だけで、設定側の`parts.page`が`false`になっているときにコンテナー側から扉を有効にすることはできません。
 
-- ブロックのテキストの色：テキストの色、太字・イタリック・参照の色、リストの記号（行頭記号または番号）、番号の後の区切り。`bodyText.color`を`ink`に、`bodyText.boldColor`を`accent`にリンクし、どちらも`#1a1a1a`のとき、`palette="accent=#b8413d"`の部は太字の部分の色を変え、テキストはそのままにします。代わりに`unorderedLists.color`を`accent`にリンクすると、行頭記号の色を変え、項目のテキストはそのままにします。
-- 見出しの各レベルと、色を設定する各見出しスタイル
-- 目次の行のテキスト、番号、ページ番号と副題
-- 各囲みスタイルの塗り（背景、帯、ラベルタブ）、枠線、罫線（マーカーとラベル）、テキスト（タイトル、アイコン、マーカーのグリフ、ラベル）
-- 各表スタイル、チップスタイル、キャプションスタイルのそれぞれの色。名前付きの表スタイルは`tableStyle`とは区別され、リソースの種類のキャプションスタイルは`captionStyle`とは区別されます。セル自身の塗りは、そのセル自身のリンクに従います。
+**部ごとのカラーパレット**（`palette`）。`palette="<id>=<hex>[, <id>=<hex>…]"`を指定すると（例：`:::part{number="II" title="…" palette="band=#f6c297"}`）、その部に独自の配色を与えられます。ペアの区切りはカンマ・セミコロン・スペースのいずれでもよく、idと色の間は`=`または`:`でつなぎ、`#`は省略可能です。
 
-1つのケースだけは、まだ値で決まります。異なる場所にある設定が、ブロックの同じ色を設定する場合です。たとえば`bodyText.color`、`bodyText.blockquote.color`、段落スタイルの`color`、囲みスタイルの`body.color`は、どれもブロックのテキストの色を設定します。そのうち2つが同じ基本値を持つ要素にリンクし、部がそれらを別の値にするとき、色は上書きを取ります（両方とも上書きされていれば、最後に書いたもの）。そうした要素には、それぞれ独自の基本値を与えてください。
+部扉ページから次の部が現れるまでのすべてのページで、上書きされたパレットidにリンクしているデザイン要素の色（柱、ノンブル周り、章扉の帯、部扉・部扉裏デザイン）が、テンプレートを複製することなく部の色へ切り替わります。本文の流れもこれに追従し、上書きされたパレット項目の基本値と一致する色（見出し、太字・イタリック・参照の色、行頭記号やリスト番号、キャプションのラベルやバー、表の文字・罫線・塗り（ヘッダー／本体／縞模様／セル単位の塗り）、囲み（背景／枠線／帯／タイトル）、チップ（塗り／輪郭／文字））がすべて部の色に変わります。そのため`band`にリンクした`headings.levels[1].color`なら各部の章見出しが自動的に部の色で組まれます（一方、インラインのカラースウォッチは書かれた色のまま保たれます）。
+
+部はコンテナーを閉じた後も有効であり続けるため、`{partTitle}`・`{partNumber}`・パレットは次の章へと引き継がれ、章単位のビルドでも`continuationAfter()`が返す`continuation.part`を通じて次の章へ渡されます。これにより、同じ部の2章目・3章目でも1章目とまったく同じ柱や配色が保たれます。
+
+**2つのパレット項目が同じ基本色を持つ場合**。2つのパレット項目が同じ16進値（たとえば`#1a1a1a`）で定義されていても、部でどちらか一方だけを上書きしたり別々の色を与えたりしたときに、大半の箇所では正しく区別して色分けされます。Postextがどの設定から生じた色かを役割ごとに追跡しているためです。
+
+- **ブロック内のテキスト役割**：本文文字色、太字色、イタリック色、参照色、リスト記号（行頭記号または番号）、番号の区切り文字を個別に識別します。たとえば`bodyText.color`を`ink`に、`bodyText.boldColor`を`accent`にリンクして両方の基本色が`#1a1a1a`のとき、`palette="accent=#b8413d"`を指定すれば太字部分だけが変わり、本文は元の色を保ちます。`unorderedLists.color`を`accent`にリンクすれば行頭記号だけが変わります。
+- **見出し**：見出しレベルごと、および独自の色を持つ見出しスタイルごとに区別されます。
+- **目次**：項目の文字、番号、ページ番号、副題がそれぞれ区別されます。
+- **囲み**：各囲みスタイル内で、塗り（背景、帯、ラベルタブ）、枠線、罫線（マーカーとラベル）、テキスト（タイトル、アイコン、マーカー記号、ラベル）がすべて別々に扱われます。
+- **表・チップ・キャプション**：名前付き表スタイル（既定の`tableStyle`とは別）、チップスタイル、リソース種別ごとのキャプションスタイル（既定の`captionStyle`とは別）がそれぞれ独立して解決され、セル個別の塗りも自身のリンクに従います。
+
+例外として色値ベースで判定されるのは、異なる設定箇所が「同じブロックテキスト役割」を受け持つ場合です（たとえば`bodyText.color`、`bodyText.blockquote.color`、段落スタイルの`color`、囲みスタイルの`body.color`は、いずれもブロックのテキスト色を設定します）。これらが同じ基本色の別々のパレット項目にリンクし、部で異なる色に分けられた場合は上書きされた値（両方上書きなら後述の値）が優先されるため、きれいに色を分けたい場合はパレット側の基本色にわずかに異なる値を設定しておいてください。
 
 ```ts
 const resolved = resolvePartsConfig(config.parts, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1295,7 +1334,14 @@ const minimal = stripPartsDefaults(config.parts);
 
 ## 見出しスタイル
 
-`headingStyles`プロパティは、文書が`# Title {style="<id>"}`で見出しに適用する名前付きスタイルを宣言します。スタイルは2つのことをします。1つは、見出しのレベルの文字組み、デザイン、番号付けを上書きすることです。レベルの要素の`level`以外のすべてのフィールド（フォント、サイズ、色、`breakBefore`、`span`、`advancedDesign`、`textTransform`、`hidden`、`numberingTemplate`…）が対象です。もう1つは、見出しが開く**節**を制御することです。節のページ（同じかそれより上のレベルの次の見出しまで。`sectionEnd: 'heading'`ならレベルを問わず次の見出しまで）は、スタイルの柱、ページのジオメトリー、本文の文字組み、パレットを取ります。こうして、2つ目の設定なしに、10進数で番号を振った2段組みのマニュアルの中に、本の前付け（ローマ数字のノンブルと青い帯の付いた、1段の広い段で組んだ序文）を収められます。
+1冊の本の中でも、すべての大見出しが通常の「章」と同じ振る舞いをするとは限りません。2段組みのマニュアルの中で序文だけを広い1段組・ローマ数字ノンブル・青の帯で組みたい場合や、付録にアルファベット番号を振りたい場合、章の途中に挟む全面図版や地図が柱を乗っ取らないようにしたい場合もあります。`headingStyles`プロパティは、Markdownの見出し行に`# Title {style="<id>"}`と書くことで適用できる名前付きスタイルを宣言します。
+
+見出しスタイルは、次の2つの層を同時に制御します。
+
+1. **見出しそのものの見た目と番号**：`level`以外のあらゆるレベル設定（書体、サイズ、色、`breakBefore`、`span`、`advancedDesign`、`textTransform`、`hidden`、`numberingTemplate`など）を上書きします。
+2. **その見出しが開く「節」の版面**：同レベル以上の次の見出し（`sectionEnd: 'heading'`指定時はレベルを問わず次の見出し）が現れるまでのページ全体に対し、柱・余白・段組み・本文の文字組み・パレットを切り替えます。
+
+これにより、設定ファイルを別に用意しなくても、本の前付け・本文・付録を1つの設定の中で自在に組み分けられます。
 
 ```ts
 const config: PostextConfig = {
@@ -1334,84 +1380,86 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>見出しの行の<code>{'{style="…"}'}</code>から参照する識別子です。未知のidの見出しはそのままです。</td>
+      <td>見出し行の<code>{'{style="…"}'}</code>から参照する識別子です。未定義のidを指定した見出しは通常どおり組まれます。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前です（エディターのUIでのみ使います）。</td>
+      <td>エディターのUI上に表示するわかりやすい名称です。</td>
     </tr>
     <tr>
       <td><code>numbered</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>見出しを数えるかどうかです。数える見出しは、そのレベルのカウンター（<code>numberingTemplate</code>の番号、リソース番号の<code>{'{h1}'}</code>）、<code>{'{chapterNumber}'}</code>の元になる章の序数、目次に印字する番号を進めます。序文、執筆者一覧、索引には<code>false</code>を使います。その後の最初の番号付きの章は章1のままで、それらのページでは<code>{'{chapterNumber}'}</code>は空になります。</td>
+      <td>この見出しでレベルカウンター（<code>numberingTemplate</code>の番号、<code>{'{h1}'}</code>などのリソース番号、<code>{'{chapterNumber}'}</code>の元になる章序数、目次の番号）を進めるかどうかを指定します。序文・執筆者一覧・索引などには<code>false</code>を指定すると、最初の本編の章がきちんと「第1章」から始まり、前付けのページでは<code>{'{chapterNumber}'}</code>が空になります。</td>
     </tr>
     <tr>
       <td><code>toc</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>:::toc</code>が見出しを載せるかどうかです。見出しは<code>{'{toc="false"}'}</code>/<code>{'{toc="true"}'}</code>で上書きできます。</td>
+      <td><code>:::toc</code>の目次に載せるかどうかを指定します。見出しごとに<code>{'{toc="false"}'}</code>や<code>{'{toc="true"}'}</code>で個別に上書きできます。</td>
     </tr>
     <tr>
       <td><code>runningChapter</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>このスタイルのレベル1の見出しを、柱の章にするかどうかです。柱の章とは、そのページとそれ以降のページで<code>{'{chapterTitle}'}</code>、<code>{'{chapterNumber}'}</code>、<code>{'{attr.<key>}'}</code>とそれらの<code>…AtTop</code>形が指す章です。章の中にH1として組んだ図版ページ、地図、表紙には<code>false</code>を使います。柱はその見出しを飛ばし（その見出し自身のページでも）、割り込まれた章を指し続けます。<code>h1</code>のガイドワード（guide word）も設定しません。<code>numbered</code>なら見出しはなお数えられ（自身のデザインは自身の<code>{'{chapterNumber}'}</code>を読みます）、<code>toc</code>なら<code>:::toc</code>になお載ります。さらに<code>toc: false</code>にするとPDFのしおりも作られないので、章扉の前のページに置いた章の図版ページは、しおりを章に任せます。ほかのレベルの見出しはこの設定を無視します。既定のままでは、図版ページの後のページは図版ページのタイトルを印字します。<code>numbered: false</code>の序文や序章は、なお独立した章なので既定のままにします。このオプションが変えるのは、プレースホルダーがどの章を指すかだけです。スタイルはすべての見出しスタイルと同じく独自の節を開くので、次のレベル1の見出しまで、ページは図版ページのスタイルの柱のスロット、余白、段組み、本文スタイル、パレット（スタイルが設定しないものは文書の値）を取ります。割り込まれた章が開いたスタイル付きの節の値ではありません。章ごとにレイアウトする本では、柱は章のファイルから次のファイルへ引き継がれないので、ファイルの先頭にある図版ページでは、そのファイルの最初の章見出しまで章のプレースホルダーは空になります。</td>
+      <td>このスタイルのレベル1見出しを、そのページ以降の柱（<code>{'{chapterTitle}'}</code>、<code>{'{chapterNumber}'}</code>、<code>{'{attr.<key>}'}</code>およびその<code>…AtTop</code>版）が参照する「現在の章」にするかどうかを指定します。章の途中でH1として組む図版ページ・地図・差し込みページには<code>false</code>を使います。すると柱はその見出し自身のページも含めてスキップし、中断前の章を指し続け（<code>h1</code>のガイドワードも設定しません）、<code>numbered</code>が有効なら番号自体はカウントされ（自身のデザインでは自身の<code>{'{chapterNumber}'}</code>を読めます）、<code>toc</code>が有効なら目次にも載ります（<code>toc: false</code>も併用すればPDFのしおりからも外れ、しおりは直後の章に譲れます）。レベル2以降では無視されます。なお<code>numbered: false</code>の序文やプロローグは独立した章なので既定の<code>true</code>のままにしてください。このオプションが変わるのは章プレースホルダーの参照先だけであり、見出しスタイル自体は独自の節を開くため、次のレベル1見出しまでのページにはこのスタイルの柱・余白・段組み・本文スタイル・パレット（未設定項目は文書既定値）が使われます。また、章ファイル単位で組版する本では柱がファイルをまたいで引き継がれないため、ファイル先頭に置いた図版ページでは最初の章見出しまで章プレースホルダーが空になります。</td>
     </tr>
     <tr>
       <td><code>sectionEnd</code></td>
       <td><code>'level' | 'heading'</code></td>
       <td><code>'level'</code></td>
-      <td>スタイルが開く節の終わる位置です。<code>'level'</code>は、同じかそれより上のレベルの次の見出しで終わります。<code>'heading'</code>は、レベルを問わず次の見出しで終わります。本の唯一のレベル1見出しとして組み、章をレベル2に置いた表紙や扉には<code>'heading'</code>を使います。そうすると、その柱（空のことが多い）、マージン、段組み、本文のスタイル、パレットが、本全体に及ぶことなく最初の章で止まります。見出し自身のデザイン、番号、柱の章は変わりません。この表の下の例を参照してください。postext 1.45 から。</td>
+      <td>このスタイルが開く節をどこで閉じるかを指定します。<code>'level'</code>は同じかそれより上のレベルの次の見出しで閉じ、<code>'heading'</code>はレベルを問わず次の見出しが来た時点で閉じます。本全体で唯一のレベル1見出しとして組む表紙・扉ページの配下にレベル2の章が続く構成では<code>'heading'</code>を指定すると、空の柱や余白・段組み・パレットが本全体へ波及せず最初の章で止まります。見出し自身のデザインや番号・柱の章には影響しません（下記の例も参照）。postext 1.45以降。</td>
     </tr>
     <tr>
       <td>レベルのフィールド</td>
       <td><code>headings.levels[]</code>と同じ</td>
       <td>そのレベルの値</td>
-      <td><code>fontFamily</code>、<code>figureStyle</code>、<code>fontSize</code>、<code>lineHeight</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>marginTop</code>、<code>marginBottom</code>、<code>snapToGrid</code>、<code>regainGrid</code>、<code>snapTopToGrid</code>、<code>numberSeparator</code>、<code>numberPosition</code>、<code>breakBefore</code>、<code>span</code>、<code>spanBreak</code>、<code>advancedDesign</code>、<code>textTransform</code>、<code>letterSpacing</code>、<code>lineSpan</code>、<code>indent</code>、<code>firstLineIndent</code>、<code>jidori</code>、<code>dropCap</code>、<code>hidden</code>：設定したものはそれぞれ、このスタイルの見出しについて見出しのレベルの値を置き換えます（<code>dropCap: false</code>はレベルのドロップキャップを外します）。<code>breakBefore</code>はレベルの値にフィールドごとにマージされます。<code>parity</code>だけを設定したスタイルはレベルの<code>enabled</code>を保ち、<code>enabled: true</code>だけを設定したスタイルはレベルの奇偶を保ちます（postext 1.4までは、欠けたフィールドは改ページなしの既定値から取られていました）。ここで指定した<code>figureStyle</code>は、そのスタイルを使うレベルのファミリーにかかります（[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照）。</td>
+      <td><code>fontFamily</code>、<code>figureStyle</code>、<code>fontSize</code>、<code>lineHeight</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>marginTop</code>、<code>marginBottom</code>、<code>snapToGrid</code>、<code>regainGrid</code>、<code>snapTopToGrid</code>、<code>numberSeparator</code>、<code>numberPosition</code>、<code>breakBefore</code>、<code>span</code>、<code>spanBreak</code>、<code>advancedDesign</code>、<code>textTransform</code>、<code>letterSpacing</code>、<code>lineSpan</code>、<code>indent</code>、<code>firstLineIndent</code>、<code>jidori</code>、<code>dropCap</code>、<code>hidden</code>の各項目を設定でき、指定したものが見出しレベルの既定値を上書きします（<code>dropCap: false</code>でレベルのドロップキャップを無効化可能）。<code>breakBefore</code>はフィールド単位でマージされるため、<code>parity</code>だけ書けばレベルの<code>enabled</code>が保たれ、<code>enabled: true</code>だけ書けばレベルの奇偶が保たれます（postext 1.4以前は未指定フィールドが改ページなしの既定値に戻っていました）。ここで指定した<code>figureStyle</code>は、そのスタイルが使われるレベルのフォントファミリーに適用されます（[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照）。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td>そのレベルの値</td>
-      <td>このスタイルの見出しを、レベルのテンプレートの代わりに番号付けするテンプレートです（トークンは<a href="/ja/docs/configuration-headings#レベルごとの上書き"><code>levels[].numberingTemplate</code></a>と同じです）。カウンターはレベルのものなので、5つの章の後で<code>'Appendix {'{1:A}'}'</code>を使う付録のスタイルは<em>Appendix F</em>と印字します。最初の付録で<code>{'{startAt=1}'}</code>を付けて数え直してください。<code>''</code>は番号を印字しませんが、見出しはなお数えられます。テンプレートのないレベル1の見出しで目次と<code>{'{chapterNumber}'}</code>が表示する章の序数も印字しません。番号は、流れの中、スタイルのデザインの<code>{'{number}'}</code>、目次、<code>{'{chapterNumber}'}</code>に表示されます。</td>
+      <td>レベルのテンプレートに代えて使う番号テンプレートです（トークンは<a href="/ja/docs/configuration-headings#レベルごとの上書き"><code>levels[].numberingTemplate</code></a>と共通）。カウンター自体はレベルと共有されるため、5章の後に<code>'Appendix {'{1:A}'}'</code>を適用すると<em>Appendix F</em>となります。最初の付録見出しに<code>{'{startAt=1}'}</code>を付けてリセットしてください。空文字<code>''</code>を指定するとカウントは進めつつ印字だけを抑止します（テンプレートなしのレベル1見出しで目次や<code>{'{chapterNumber}'}</code>に表示される章序数も出なくなります）。整形された番号は本文中のほか、デザインの<code>{'{number}'}</code>、<code>:::toc</code>、<code>{'{chapterNumber}'}</code>に反映されます。</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot</code></td>
       <td>文書の値</td>
-      <td>節のページの柱で、そこでは<code>header</code>/<code>footer</code>を置き換えます（要素の<code>parity</code>と<code>pages</code>のフィルターは引き続き適用されます）。空のスロットにすると柱をなくします。</td>
+      <td>この節のページに適用する柱で、文書の<code>header</code>／<code>footer</code>を置き換えます（要素単位の<code>parity</code>や<code>pages</code>フィルターは引き続き有効です）。空のスロット（<code>&#123; elements: [] &#125;</code>）を渡すと柱を消せます。</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>ページの余白</td>
-      <td>節のページの本文領域です。各辺は、未設定ならページの余白を継承します（<code>mirror</code>も含みます）。効力を持つのは節が開くページなので、<code>breakBefore</code>と組み合わせて使います。</td>
+      <td>この節のページの本文領域です。未指定の辺は<code>page.margins</code>を継承します（<code>mirror</code>も同様）。ページ単位で効くため、通常は<code>breakBefore</code>と組み合わせて使います。</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>LayoutConfig</code></td>
       <td><code>layout</code></td>
-      <td>節のページの段組み（<code>layoutType</code>、<code>gutterWidth</code>…）です。2段組みの本で序文を1段の広い段で組む場合などに使います。その<code>columnRule</code>は節のページに描かれ、未設定のフィールドは文書の<code>layout.columnRule</code>の値を取るので、段組みだけを変える節は文書の罫線を保ちます（<a href="/ja/docs/configuration-page-layout#段間罫">段間罫</a>を参照）。</td>
+      <td>この節のページの段組み（<code>layoutType</code>、<code>gutterWidth</code>など）を上書きします。2段組みの本で序文だけ広い1段組にしたい場合などに便利です。<code>columnRule</code>もこの節のページに描かれ、未指定のサブフィールドは文書の<code>layout.columnRule</code>を継承するため、段数だけ変えても段間罫の見た目を保てます（<a href="/ja/docs/configuration-page-layout#段間罫">段間罫</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>PartsBodyStyleConfig</code></td>
       <td><code>bodyText</code>を継承</td>
-      <td>節の中の段落、引用、リストの文字組みです。フィールドは<a href="#部">parts.bodyStyle</a>と同じです。</td>
+      <td>この節内の段落、引用、リストの文字組みです。指定できる項目は<a href="#部">parts.bodyStyle</a>と同じです。</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>Record&lt;string, string&gt;</code></td>
       <td><code>{'{}'}</code></td>
-      <td>節のページのパレットの上書き（id → 16進数）で、現在の部の上書きに重ねて適用します。部の<code>palette</code>属性と同じしくみで、及ぶ範囲も同じです。それらのページに組まれるデザインスロット（柱、章扉の帯。上書きしたidにリンクしたすべての色）だけでなく、テキストの流れにも値で及びます。上書きした要素の基本値と等しい流れの色（見出し、太字、イタリック、参照の色、行頭記号とリストの番号、キャプションのラベルとキャプションのバー、表のテキスト、罫線、塗り、囲み（背景、枠線、帯、タイトル）、チップ（塗り、輪郭、テキスト））はすべて、部の下と同じように節の値を取ります。同じ基本値を持つ2つの要素についての規則も同じです（<a href="#partコンテナー"><code>:::part</code>コンテナー</a>を参照）。インラインのスウォッチは書かれた色のままです。ページの地色も変わります。<code>page.backgroundColor</code>が上書きされた項目にリンクしている（またはリンクなしでその基本値を持つ）とき、節のページは節の値で塗られます。新聞の経済面がサーモンピンクの紙に刷られ、ほかの面は白のままになるのはこのためです。postext 1.18以降。項目にリンクしたページの地色は、その項目だけに従います。同じ基本値を持つ別の項目を節が上書きしても、紙の色は変わりません（postext 1.82.1以降）。</td>
+      <td>現在の部のパレットの上に重ねる、節単位のパレット上書き（id → 16進数）です。部の<code>palette</code>属性と同じ仕組み・同じ適用範囲で動作し、デザインスロット（柱や章扉の帯）だけでなく、見出し・太字・イタリック・参照色・リスト記号・キャプション・表・囲み・チップなど一致する本文中の色も自動で切り替わります（同じ基本色を持つ場合の判別規則も<a href="#partコンテナー"><code>:::part</code>コンテナー</a>と共通、インラインスウォッチは元の色のまま）。さらに用紙の地色も追従し、<code>page.backgroundColor</code>が上書き項目にリンクしている（または未リンクで同じ基本色を持つ）場合は、新聞の経済面だけサーモンピンクの紙にするように、節のページだけ紙色を変えられます（postext 1.18以降）。なお、<code>page.backgroundColor</code>が特定のパレット項目へ明示的にリンクされている場合はその項目だけに追従し、偶然同じ基本色を持つ別項目が上書きされても紙色は変わりません（postext 1.82.1以降）。</td>
     </tr>
   </tbody>
 </table>
 
-節は、同じかそれより上のレベルの次の見出しで閉じます。スタイル付きの見出しの後にあるスタイルなしの`#`は、文書の柱とジオメトリーに戻ります。スタイル付きの見出しは独自の節を開きます。節が奇偶を合わせるために白のまま残したページは、章のタイトルと同じく、その節に属します。`sectionEnd: 'heading'`にすると、節はレベルを問わず次の見出しで閉じます。本の唯一のレベル1見出しとして組んだ表紙には、これが必要です。
+**節をきれいに閉じる**。通常、スタイル付きの見出しが開いた節は、同じかそれより上のレベルの次の見出しが現れた時点で閉じます。スタイルなしの`#`が来れば文書の既定設定に戻り、別のスタイル付き`#`が来れば新しい節が始まります。奇偶合わせのために挿入された白ページも、章タイトルと同様にその節の設定を引き継ぎます。
+
+表紙ページだけをレベル1見出しにし、各章をレベル2（`##`）にする構成では、`sectionEnd: 'heading'`を設定して最初の章が始まった瞬間に表紙の節を閉じてください。
 
 ```ts
 headingStyles: [
@@ -1427,9 +1475,11 @@ headingStyles: [
 …
 ```
 
-表紙のページには柱が印字されず、「ランプの部屋」からのページは再び文書のヘッダーとフッターを取ります。既定値の`'level'`では、表紙の節は次のレベル1見出しまで続きますが、この本にはそれがないため、どのページにも柱が付きません。
+こうしておくと、表紙ページだけ柱が出ず、「ランプの部屋」からは再び文書のヘッダーとフッターが表示されます。既定値`'level'`のままだと次のレベル1見出しが現れるまで表紙の節が続くため、本全体から柱が消えてしまいます。
 
-**改ページは見出し自身の改ページの代わりにはなりません**。スタイルはレベルの`breakBefore`を継承し（レベル1の既定値は`{ enabled: true, parity: 'always-odd' }`）、見出しはどこにあってもそれを適用します。`:::pagebreak`の直後でも同じです。改ページで新しいページが開き、見出しはそれでもなお見開きの自分の側を求めます。`parity: 'odd'`では、偶数ページで終わる改ページの後に白ページが入り、見出しは次の奇数ページから始まります。`'always-odd'`では区切りの白ページも入り、改ページは何も変えません。見出しはいずれにしてもそのページを開いていたからです。タイトルページの後の目次のページのように、手動の改ページが開いたページから始めたいスタイルは、自分の改ページをオフにします。
+**手動の改ページと`breakBefore`の関係**。見出しスタイルはレベルの`breakBefore`（レベル1の既定値は`{ enabled: true, parity: 'always-odd' }`）を継承し、たとえ`:::pagebreak`の直後であっても見出し自身の改ページ規則を適用します。つまり、まず手動改ページで新しいページへ進んだあと、見出しがさらに自分の奇偶条件を要求するため、`'odd'`指定で偶数ページに当たれば白ページが挟まり、`'always-odd'`なら手動改ページ自体が意味を持たなくなります。
+
+タイトルページの直後に`:::pagebreak`で開いた目次ページのように、直前の手動改ページが用意したページからそのまま始めたい場合は、`breakBefore`をオフにしておきます。
 
 ```ts
 headingStyles: [
@@ -1438,9 +1488,11 @@ headingStyles: [
 ],
 ```
 
-左右を選ばずに独立したページを保つには、代わりに`breakBefore: { parity: 'any' }`を設定し、`:::pagebreak`は省きます。
+逆に、奇偶を問わず常に独立した新しいページから始めたい場合は、`:::pagebreak`を書かずに`breakBefore: { parity: 'any' }`を指定するのがすっきりした方法です。
 
-**ページがどの節に属するか**。柱とパレットは、見出しごとではなくページごとに選ばれます。ページは、そのページ上の最後の節の切り替わりの後に有効な節を取ります。同じページで1つの節が終わって別の節が始まるとき（たとえば辞書の短い2つの文字の項）、ページは2つ目の節の柱とパレットを使います。スタイル付きの節がページの途中でスタイルなしの見出しによって終わるときは、ページは文書の値に戻ります。`{chapterTitle}`も同じ規則に従い、2つの章が出会うページは後の章のタイトルを表示します。白ページは[章のタイトル](/ja/docs/configuration-headings#白ページの帰属)の規則に従います。奇偶を合わせる白ページ（`blankForParity`）はその後に開く節に属し、`'always-odd'`/`'always-even'`の改ページが加える区切り（`blankForForce`）はその前の節に属します。部扉は開いている節を閉じます。
+**各ページがどの節に属するか**。柱やパレットは、見出し単位ではなくページ単位で決まります。そのページ上で「最後に起きた節の切り替え」のあとに有効になっている節の設定が、そのページ全体に適用されます。辞書の短い文字見出しのように1ページ内で節が切り替わった場合は後ろの節の柱・パレットが使われ、ページの途中でスタイルなしの見出しが出て節が閉じれば文書の既定値に戻ります（`{chapterTitle}`も同じ規則で、ページ上で後から開いた章のタイトルを表示します）。
+
+白ページの帰属も[章のタイトル](/ja/docs/configuration-headings#白ページの帰属)と同じ規則です。奇偶を揃える白ページ（`blankForParity`）はこれから開く節に属し、`'always-odd'`／`'always-even'`が挟む強制区切りの白ページ（`blankForForce`）はその前の節に属します。また、部扉が現れると開いていた節はすべて閉じられます。
 
 ```md
 # A {style="letter"}
@@ -1452,9 +1504,9 @@ Aardvark, abacus.
 Babble, badger… (runs on to the next page)
 ```
 
-どちらの文字もページ1から始まるので、ページ1は`B`の節の柱を取ります。スタイルのヘッダーに置いた爪見出しはそこで「B」になり、「A」の爪見出しが付くページはありません。どの節にも爪見出しが必要なら、各節に独立したページ（`breakBefore`）を与えてください。
+この例では`A`も`B`も1ページ目から始まるため、1ページ目は`B`の節の柱を使います。したがってヘッダーに爪見出し（インデックス・タブ）を置いても「B」が表示され、「A」の爪見出しが付くページはできません。見出しごとに必ずページと爪見出しを分けたい場合は、スタイルに`breakBefore`を設定してください。
 
-番号付きの章の後のアルファベット付きの付録と、目次とPDFのしおりには載るがページ上にはタイトルを出さない献辞のページの例です。
+番号付きの章のあとにアルファベット番号の付録を続けたり、本文にはタイトルを出さずに目次とPDFしおり・柱だけへ見出しを載せる献辞ページを作ったりすることもできます。
 
 ```ts
 headingStyles: [
@@ -1477,7 +1529,7 @@ For M., who read every draft.
 # Raw data {style="appendix"}
 ```
 
-レベル1に`numberingTemplate: '{1}.'`を設定すると、章は*1.*、*2.*…、付録は*Appendix A*と*Appendix B*と印字されます。献辞は自分のページを開き（そのレベルの`breakBefore`）、段落だけを印字しますが、`:::toc`、`{chapterTitle}`の柱、PDFのしおりには*Dedication*として表示されます。目次から外すには、スタイルに`toc: false`を加えます。章の途中にH1として組んだ図版ページや地図は、献辞とは逆のことを求めます。`runningChapter: false`のスタイル（通常は`numbered: false`と`toc: false`も付けます）は、柱を割り込まれた章のまま保ちます。
+レベル1に`numberingTemplate: '{1}.'`を設定していれば、通常の章は*1.*、*2.*…となり、付録は*Appendix A*、*Appendix B*と番号が振られます。献辞はレベル1の`breakBefore`で独立ページを開き、本文だけを印字しつつ`:::toc`・`{chapterTitle}`・PDFのしおりには*Dedication*として載ります（目次から外す場合は`toc: false`を追加します）。反対に、章の途中でH1として組む図版ページや地図には`runningChapter: false`（通常は`numbered: false`と`toc: false`も併用）を指定し、柱が割り込まれた元の章を指し続けるようにします。
 
 ```ts
 const resolved = resolveHeadingStylesConfig(config.headingStyles, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1489,7 +1541,7 @@ const minimal = stripHeadingStylesDefaults(config.headingStyles);
 
 ## 章スタイル
 
-章がすべて同じ見た目ではない本（2段組みで文字を小さくした付録、別の色で刷る部、独自の柱を持つ用語集）は**章スタイル**を宣言し、章はフロントマターでその名前を書いて1つを取ります。
+1冊の本の中でも章ごとに組版を大きく変えたいケースは珍しくありません。2段組みで級数を落とした付録、別色で刷るリファレンス編、専用の柱を持つ用語集などです。こうした章単位のレイアウト差を**章スタイル**として定義しておき、各章のYAMLフロントマターでその名前を指定して適用できます。
 
 ```ts
 interface ChapterStyleConfig {
@@ -1521,17 +1573,21 @@ chapterStyle: appendix
 # Appendix A
 ```
 
-スタイルの`config`は、言語の層と同じように本の設定の上にマージされます（`mergeConfigLayers`を参照）。オブジェクトはキーごとに、色や長さは丸ごと、スタイルのリストは`id`で対応づけて項目ごとにマージし、`null`は本の値を取り除きます。そのため、段と余白、文字組みと段落・見出し・ボックスのスタイル、色とインキ、柱とノンブルの書式は章ごとに変えられ、スタイルが指定しないものは本の設定のままです。本全体で共有するものは本の設定のままです。`page`の判型・解像度・トンボ・綴じ、言語と書字方向、数字、登録フォントと記号フォント、リソースの種類、印刷の設定、PDFの生成、ビューアー、チェックがこれに当たります。スタイルがそれらを指定しても、その部分は無視され、設定の警告に`chapterStyleBookSetting`として出ます。Sandboxでスタイルの編集中にこれらの設定を変えると、変更は本に入ります。
+**上書きのマージ規則**。章スタイルの`config`は、多言語本の言語レイヤーと同じルールで本の基本設定の上に重ねられます（`mergeConfigLayers`を参照）。オブジェクトはキーごとにマージされ、色や長さの値は丸ごと置き換わり、名前付きスタイルの配列は`id`で突き合わせて項目ごとにマージされ、`null`を指定すると本の設定を取り消せます。スタイルで触れていない項目はすべて本の設定を継承します。
 
-ノンブル、カウンター、注、目次は、ほかの章と同じくその章を通して続きます。どの出力もこのスタイルを読みます。canvas、PDF、EPUB、HTML、`buildBundle`で組んだバンドルのほか、`buildDocument`で単独で組んだ章も同じです。エンジンが、本文で指定されたスタイルを適用するからです。本の中では、最初の章のフロントマターだけが本のものになります。2章目以降のフロントマターは、`chapterStyle:`の行を除いて空白に置き換えられます。見出しの`{style="…"}`は、引き続き章スタイルの上に重なり、1つの節に効きます。
+そのため、段組みや余白、本文組版、段落・見出し・囲みのスタイル、色とインキ、柱やノンブルの書式まで章ごとに自在に変えられます。一方で、本全体で統一すべき設定——`page`の判型・解像度・トンボ・綴じ方向、文書言語と書字方向、数字設定、登録フォントと記号フォント、リソース種別、印刷設定、PDF出力設定、ビューアー設定、プリフライトチェック——は本の基本設定に固定されます。章スタイル側にこれらを書いた場合は無視され、`chapterStyleBookSetting`警告が報告されます（Sandboxでスタイル編集中にこれらの項目を操作すると、本側の設定へ直接保存されます）。
 
-Wordへの書き出しもこれを読みます。組版どおりの文書では、各章がWordのセクションになり、そのスタイルの余白、段組、ノンブルを持ちます。章スタイルが本文の見た目を変える段落スタイルや文字スタイルには、そのスタイルの名前を付けた専用の版（*Normal (Appendix)*）ができ、Wordとの往復でも保たれます。`chapterStyle:`の行と`:::part`の行は、Wordから元のまま戻ります。セマンティックの文書は簡素なA4のページのままで、簡素なデザインでもなお組み方が変わるスタイルだけを別名にします。Sandboxでは、本全体を読むHTMLビューアーも各章をそのスタイルで組みます。本全体を一つの文書として組むプログラムは、各章の位置を`content.chapters`で渡します。エンジンは同じスタイルの章をまとめて組み、次のスタイルの章は新しいページから組みます。
+**ページ番号と各種出力**。ノンブル、見出しカウンター、脚注、目次は章スタイルをまたいでも途切れなく連続します。エンジンが本文中の指定を読み取って適用するため、キャンバス・PDF・EPUB・HTML・`buildBundle`によるバンドル出力はもちろん、`buildDocument`で章単体を組むときも同じように反映されます。複数章からなる本では先頭章のフロントマターだけが本のメタデータとなり、2章目以降のフロントマターは`chapterStyle:`行を除いて空白に置き換わります。見出し行の`{style="…"}`による節スタイルも、引き続き章スタイルの上に重ねて適用できます。
 
-Sandboxでは、デザインパネル上部の章スタイルのメニュー（複数の言語で書かれた本では言語の切り替えの隣）で、パネルが何を編集するかを選びます。本か、そのスタイルの1つです。スタイルを選んでいる間、パネルはそのスタイルを本の上に重ねて表示し、変更した内容は本との差分としてスタイルに保存されます。メニューの下の行でスタイルの名前の変更と削除、本への切り替えができ、メニューの<strong>新しい章スタイル</strong>で新しいスタイルを作れます。章のスタイルは章パネルにあるその章のメニューから選び、メニューが`chapterStyle:`の行を書き込みます。章の行にはスタイルの名前が表示されます。スタイルの編集中は、そのスタイルが設定しているフィールドに印が付き、その印のメニューで本の値に戻すか、スタイルの値を本の値にできます。複数の言語がある本では、スタイルはパネルが編集している層に保存されます。すべての言語の設定か、表示中の版です。部のスタイルで組まれる章は、行にそのスタイルを表示し、メニューの最初の項目は「部のスタイル：…」になります。
+Word書き出しにも対応しています。組版再現モード（formatted）の`.docx`では各章がWordのセクションとなり、章スタイルの余白・段組み・ノンブル書式を引き継ぎます。章スタイルによって見た目が変わる段落スタイル・文字スタイルには、スタイル名を添えた専用バリアント（*Normal (Appendix)*など）が生成されるため、Wordとの往復（インポート／エクスポート）でも`chapterStyle:`行と`:::part`行が損なわれずに戻ります。セマンティック`.docx`出力では簡素なA4ページのまま、見た目の設計が分岐するスタイルだけを別名にします。Sandboxの本全体HTMLビューアーも各章をそれぞれのスタイルで描画し、本全体を1文書として組版するホストは`content.chapters`で章の区切りを渡すことで、同じスタイルの章を連続させつつスタイルが変わる箇所で自然に改ページさせられます。
+
+**Sandboxでの章スタイル操作**。デザインパネル上部の章スタイルメニュー（多言語の本では言語切り替えの隣）から、本全体と個別の章スタイルのどちらを編集するかを選べます。スタイル選択中は本の設定の上にスタイルを重ねた状態でプレビューでき、変更した箇所だけが差分としてそのスタイルへ保存されます。メニュー直下の操作でスタイルのリネーム・削除・本への復帰ができ、メニュー内の<strong>新しい章スタイル</strong>から新規作成も行えます。
+
+各章への割り当ては章パネルの章メニューから行い、選択すると自動で`chapterStyle:`行が書き込まれて章リストの行にスタイル名が表示されます（部のスタイルを継承している章ではそのスタイル名が表示され、メニュー先頭が「部のスタイル：…」になります）。スタイル編集中は上書きされたフィールドに印が付き、そのメニューから本の値へ戻したり、逆にスタイルの値を本の基本設定へ昇格させたりできます。多言語の本では、その時点でパネルが開いているレイヤー（全言語共通または表示中の言語版）にスタイルが保存されます。
 
 ### 部を章スタイルで組む
 
-部は、その章すべてを1つのスタイルで組めます。`:::part`の行で`style`にスタイルを指定すると、その行が開く章と、次の部までのすべての章がそのスタイルで組まれます。
+部の中のすべての章に同じ章スタイルを当てたい場合は、各章のフロントマターに書く代わりに、部を開く`:::part`行へ`style`属性を添えます。これで、その行が開く章から次の部が現れるまでのすべての章が指定スタイルで組まれます。
 
 ```markdown
 :::part{number="IV" title="付録" style="appendix"}
@@ -1540,4 +1596,6 @@ Sandboxでは、デザインパネル上部の章スタイルのメニュー（�
 # 付録A
 ```
 
-章自身の`chapterStyle:`は部のスタイルより優先され、スタイルを指定しない部では、章は本の設定で組まれます。`:::part`の行は、部を開く章の先頭、見出しの前に置きます。章の本文が始まってからスタイルを指定すると`partStyleMidChapter`の警告が出て、スタイルは次の章から適用されます。単独で組む章は、部のタイトルやパレットと同じく、部のスタイルを継続情報（`continuationAfter()`が返す`continuation.part.style`）から受け取ります。`chapterStyles`にないスタイルを`chapterStyle:`や部が指定すると`chapterStyleUnknown`の警告が出て、その章は本の設定で組まれます。postext 1.78 で章の途中でスタイルを切り替えていた`::section{style="…"}`行は、もう読まれません。その本文は章の設定のまま章の中に残り、行には`partStyleMidChapter`警告が出ます。その本文を、そのスタイルの部の中の独立した章にするか、`chapterStyle:`を指定してください。
+章側に独自の`chapterStyle:`がある場合は部の指定より優先され、`style`を持たない部が来ると章は本の基本設定に戻ります。
+
+`:::part`行は、部を開く章の先頭・見出しよりも前に置いてください。章の本文が始まってからスタイルを指定すると`partStyleMidChapter`警告が発生し、そのスタイルは次の章からの適用に回されます。単独ビルドされる章でも、部のタイトルやパレットと同様に、直前の章の`continuationAfter()`が返す継続情報（`continuation.part.style`）を通じて部のスタイルを引き継げます。`chapterStyles`に未登録のidを`chapterStyle:`や部で指定した場合は`chapterStyleUnknown`警告が出て、本の基本設定で組まれます。なお、postext 1.78まで章の途中でスタイルを切り替えるために使われていた`::section{style="…"}`行は廃止され、現在は読み込まれません（本文は現在の章スタイルのまま残り、`partStyleMidChapter`警告が出ます）。章の途中でスタイルを切り替えたい箇所は、スタイル付き部の中の独立した章に分けるか、`chapterStyle:`を付けた章として切り出してください。

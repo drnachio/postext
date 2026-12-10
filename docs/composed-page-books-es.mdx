@@ -3,55 +3,61 @@
 export const metadata = {
   title: 'Libros de páginas compuestas',
   sidebarTitle: 'Libros de páginas compuestas',
-  description: 'Recorrido por el Sandbox con un libro de texto escolar hecho de páginas compuestas: cómo crear una plantilla de página, rellenarla desde el Markdown, rotular un mapa, traducir la página, arreglar el texto que no cabe y seleccionar tanto en la página como en el texto; después, dibujar un árbol con conectores, notas sobre un mapa con señaladores y leyenda, una rejilla de tarjetas con fotos y una biblioteca de módulos para una colección',
+  description: 'Tutorial práctico en el Sandbox sobre un libro de texto escolar hecho con páginas compuestas: diseña una plantilla, rellénala en Markdown, rotula un mapa, traduce la unidad, resuelve desbordamientos y construye árboles con conectores, mapas con notas, rejillas de fotos y bibliotecas de módulos.',
   lang: 'es',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "Esta página enseña, paso a paso, a hacer en el Sandbox una página de libro de texto escolar, con una banda de título, un texto y cajas de colores. Partes de un libro de ejemplo ya terminado y le añades una página. Primero dibujas la página como plantilla, después viertes en ella el texto desde el Markdown, y luego pones nombre a los lugares de un mapa y traduces la página a otro idioma. Después ves qué hacer cuando un texto es demasiado largo para su caja y cómo saltar entre la página y su texto. Los últimos pasos dibujan un árbol de cajas unidas por líneas, notas que señalan lugares de un mapa, una página de tarjetas con fotos y un juego de bloques que pueden compartir los libros de una colección.",
+  plainSummary: "En este recorrido práctico aprenderás a maquetar en el Sandbox una unidad de libro de texto escolar con banda de título, texto principal y cajas de colores. Partirás de un libro de ejemplo ya terminado para añadirle nuevas páginas paso a paso. Primero crearás una plantilla, la rellenarás desde Markdown, rotularás un mapa y prepararás una traducción comprobando qué ocurre cuando un texto no cabe en su caja. En la segunda parte llevarás el diseño más lejos con esquemas en árbol unidos por conectores, notas que señalan puntos de un mapa, rejillas de tarjetas fotográficas y una biblioteca de módulos reutilizable para toda una colección.",
 };
 
 # Libros de páginas compuestas
 
-**Construyes una página de un libro de texto a partir de una plantilla, la rellenas con texto del Markdown, rotulas un mapa, traduces la página y arreglas lo que no cabe; después añades un árbol, notas sobre un mapa, una página de tarjetas con fotos y una biblioteca de módulos.**
+**Diseña una página de libro de texto a partir de una plantilla, llénala desde Markdown, rotula un mapa, traduce la unidad y resuelve desbordamientos; después añade un árbol con conectores, notas sobre un mapa, una rejilla de fotos y una biblioteca de módulos.**
 
-La página de un libro de texto escolar es un conjunto de cajas: una banda de título, un texto, una caja para una definición, otra para una actividad, un mapa. Postext maqueta una página así a partir de una **plantilla de página** que contiene las cajas (sus marcos), y el Markdown solo dice qué palabras van en cada marco. Esta página recorre todo el trabajo en el Sandbox, sobre un libro que ya existe, al que se añade una página. Las páginas de referencia explican qué hace cada campo y cada línea de Markdown; aquí haces cada cosa una vez, por orden, y ves qué cambia. [Páginas compuestas](/es/docs/composed-pages) trata del Markdown; [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages), de la plantilla, y [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages), de las pantallas.
+Si abres un libro de texto escolar verás que casi ninguna página es una columna uniforme de texto: son composiciones de cajas con una banda de título, un texto principal, un recuadro de definición, una actividad o un mapa. En Postext, ese diseño se apoya en una **plantilla de página** que define las cajas (los marcos), mientras que tu Markdown se limita a indicar qué texto entra en cada marco.
 
-Solo necesitas un navegador. Todo ocurre en el Sandbox, y lo que cambies se queda en tu navegador.
+Este tutorial te guía paso a paso dentro del Sandbox usando un libro ya montado al que irás añadiendo páginas nuevas. Mientras que las páginas de referencia documentan cada opción al detalle —[Páginas compuestas](/es/docs/composed-pages) para el Markdown, [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages) para la plantilla y [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages) para la interfaz—, aquí practicas cada flujo una vez, en orden, viendo el resultado en directo.
+
+Solo necesitas un navegador: todo sucede en el Sandbox y tus cambios se guardan localmente en tu equipo.
 
 ## 1. Abre el libro
 
-El libro es *Nuestro río*, una unidad de un libro de texto de tercero de primaria que el [Recetario](/es/cookbook/children-textbook-pages) publica como la receta n.º 156. El río, los pueblos y las imágenes se inventaron para esa receta. Tiene nueve páginas, con un mapa pintado que ocupa dos páginas enfrentadas, y está en español, catalán e inglés.
+Vamos a trabajar con *Nuestro río*, una unidad de tercero de primaria publicada en el [Recetario](/es/cookbook/children-textbook-pages) como receta n.º 156 (tanto el río como los pueblos y las ilustraciones están creados expresamente para este ejemplo). Consta de nueve páginas —incluido un mapa pintado a doble página— y está disponible en español, catalán e inglés.
 
-[Ábrelo en el Sandbox](/es/sandbox#recipe=children-textbook-pages&lang=es). La primera vez se añade a **Libros** como un libro tuyo, así que puedes cambiarlo con libertad; si pones `lang=ca` o `lang=en` en el enlace, se abren las otras ediciones. Si más adelante vuelves a entrar por el mismo enlace, el Sandbox te pregunta si quieres abrir tu copia o sustituirla por la publicada.
+[Ábrelo en el Sandbox](/es/sandbox#recipe=children-textbook-pages&lang=es). La primera vez se añade a tu lista de **Libros** como copia personal para que puedas experimentar sin miedo; si cambias el parámetro a `lang=ca` o `lang=en`, abrirás las otras ediciones. Si vuelves más adelante al mismo enlace, el Sandbox te preguntará si deseas retomar tu copia o empezar de cero desde la receta publicada.
 
-Antes de tocar nada, conviene saber dos cosas:
+<Illustration name="ComposedSpread" data='{"title":"Estructura de una doble página en un libro de páginas compuestas","desc":"Página izquierda y derecha con sangrado exterior, banda continua sobre el lomo y columnas alineadas.","caption":"Así se organiza una doble página en un libro compuesto: el diseño respira de borde a borde.","verso":"Página par","recto":"Página impar","spine":"Lomo","bleedBand":"Cabecera continua a doble página","innerMargin":"Margen interior","outerMargin":"Margen exterior"}' />
 
-- La barra que hay sobre la vista previa tiene un conmutador con **Contenido** y **Diseño**. En el modo Contenido editas las palabras, en el panel **Texto** o sobre la página. En el modo Diseño editas las plantillas de página y los estilos, y el texto es de solo lectura. **Alt+Mayús+M** (**⌥⇧M** en un Mac) pasa de un modo a otro.
-- El panel **Texto** muestra el Markdown de un capítulo. Cada página compuesta es un bloque que empieza con `::::page{template="…"}` y termina con una línea `::::`. Si haces clic en unas palabras de una página de la vista previa, el cursor salta a ellas en el Markdown.
+Antes de hacer tu primer cambio, ten presentes dos ideas clave de la interfaz:
+
+- **Contenido frente a Diseño.** En la barra superior de la vista previa verás un conmutador entre **Contenido** y **Diseño**. En **Contenido** redactas y corriges texto (en el panel **Texto** o haciendo clic directamente en la página). En **Diseño** creas y modificas plantillas y estilos mientras el texto queda protegido como solo lectura. Puedes alternar entre ambos modos con **Alt+Mayús+M** (**⌥⇧M** en Mac).
+- **Conexión directa con el Markdown.** El panel **Texto** muestra el Markdown del capítulo. Cada página compuesta es un bloque delimitado por `::::page{template="…"}` y `::::`. Si haces clic en cualquier frase de la vista previa, el cursor salta al instante a esa misma línea en el Markdown.
 
 ## 2. Crea una plantilla de página
 
-La página nueva será una página de repaso: una banda de título, un texto corto debajo y dos cajas, una para recordar lo aprendido y otra para ponerlo en práctica. Hace falta una plantilla con cuatro marcos.
+Vamos a diseñar una página de repaso con cuatro elementos: una banda superior para el título, una breve introducción debajo y dos cajas —una para recordar lo aprendido y otra para practicar—. Para ello necesitaremos una plantilla con cuatro marcos.
 
-1. Pasa a **Diseño** y abre el panel **Diseño**, a la izquierda. Elige **Página y columnas** y después **Plantillas de página**. La lista muestra cada plantilla del libro con un dibujo de sus marcos.
-2. Pulsa **Nueva**. Se abre una plantilla llamada *Plantilla nueva*. Dale el **Id** `review` (el nombre que usará el Markdown) y el **Nombre** `Página de repaso` (el que muestra este panel). El id solo admite letras minúsculas, cifras y guiones.
-3. La plantilla empieza con un marco, `text`, que tiene activado **Recibe el texto suelto de la página**. Conviértelo en la banda de título: en **Nombre (ranura)**, escribe `title`; en **Estilo de marco**, elige `portada`, la banda azul que el libro ya usa para sus títulos; desactiva **Recibe el texto suelto de la página**, y en **Recibe** elige *Nivel 1*, para que este marco reciba el primer encabezado `#` de la página.
-4. Pulsa **Añadir marco**. El marco nuevo se abre debajo de la lista de marcos. En **Nombre (ranura)**, escribe `text` y activa **Recibe el texto suelto de la página**: todo lo que la página escriba fuera de un marco irá aquí.
-5. Añade otro marco. **Nombre (ranura)**: `remember`. **Estilo de marco**: `dato`, una caja con fondo de color y pestaña. **Alto mínimo**: 30 mm, para que la caja no se quede pequeña cuando su texto sea corto.
-6. Añade un último marco. **Nombre (ranura)**: `try`. **Estilo de marco**: `actividad`, una caja con una franja en un lado. **Alto mínimo**: 30 mm.
-7. En `text`, `remember` y `try`, pon **Ancho** en *Hasta el borde* y **Alto** en *Su contenido*: así ocupan todo el ancho de la página y tienen la altura de su texto.
-8. En **Grupos**, pulsa **Añadir grupo**. Llámalo `column`, déjalo en *Apilados* y pon **Espacio entre marcos** en 6 mm. En **Marcos del grupo, en el orden de la página**, marca los cuatro marcos en el orden en que van, con el título primero: la lista numera los marcos y las flechas suben o bajan cada uno un puesto. Un grupo coloca sus marcos uno debajo de otro y desplaza los de abajo cuando uno crece; por eso, si el texto de la primera caja se alarga, la segunda baja en lugar de quedar tapada.
+1. Cambia al modo **Diseño** y abre el panel **Diseño** a la izquierda. Entra en **Página y columnas** y luego en **Plantillas de página**: verás todas las plantillas del libro con una miniatura de sus marcos.
+2. Pulsa **Nueva**. Se creará una plantilla titulada *Plantilla nueva*. Pon `review` en **Id** (el identificador interno que usará el Markdown; solo admite minúsculas, cifras y guiones) y `Página de repaso` en **Nombre** (la etiqueta visible en el panel).
+3. La plantilla nace con un primer marco llamado `text` que tiene marcada la opción **Recibe el texto suelto de la página**. Vamos a transformarlo en la banda de título: cambia **Nombre (ranura)** a `title`, elige `portada` en **Estilo de marco** (la banda azul que ya usa el libro), desactiva **Recibe el texto suelto de la página** y selecciona *Nivel 1* en **Recibe**, para que capture automáticamente el encabezado `#` de la página.
+4. Pulsa **Añadir marco**. Aparecerá debajo en la lista. Llámalo `text` en **Nombre (ranura)** y activa **Recibe el texto suelto de la página**: todo lo que escribas fuera de un marco explícito fluirá aquí.
+5. Añade otro marco con **Nombre (ranura)** `remember`, **Estilo de marco** `dato` (una caja de color con pestaña) y **Alto mínimo** de 30 mm para que mantenga presencia visual incluso con textos breves.
+6. Añade el cuarto marco: **Nombre (ranura)** `try`, **Estilo de marco** `actividad` (una caja con franja lateral) y **Alto mínimo** de 30 mm.
+7. En `text`, `remember` y `try`, ajusta **Ancho** a *Hasta el borde* y **Alto** a *Su contenido*: así ocuparán toda la anchura útil y se adaptarán a la altura de su texto.
+8. En **Grupos**, pulsa **Añadir grupo**. Llámalo `column`, déjalo en *Apilados* y pon **Espacio entre marcos** en 6 mm. En **Marcos del grupo, en el orden de la página**, marca los cuatro marcos colocando `title` arriba (las flechas permiten subir o bajar cada uno). Agrupar los marcos en pila garantiza que, si la primera caja crece al alargarse un texto, la caja inferior se desplace hacia abajo limpiamente en lugar de solaparse.
 
 <Screenshot src="/docs-shots/es/template.webp" alt="El panel Diseño en Plantillas de página con la plantilla Página de repaso: sus cuatro marcos, y los mismos marcos dibujados con contorno discontinuo sobre la página." caption="La plantilla: cuatro marcos y un grupo. En la página, las cajas discontinuas son los marcos, y las etiquetas verdes indican cómo se dimensiona cada uno." />
 
-La plantilla no contiene palabras. Nada de lo que has puesto dice cuál es el título ni qué contienen las cajas: el estilo de caja da su aspecto a cada marco, y el grupo, su orden. Hay otros caminos para llegar a la misma plantilla. En el modo Diseño puedes dibujar un marco con el ratón en una zona vacía de una página compuesta, y mover los marcos que ya tienes o cambiar su tamaño (véase [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages#plantillas-de-página)); **Duplicar** copia una plantilla para modificarla, y **Guardar maqueta como plantilla** convierte en una plantilla nueva una página compuesta que te guste.
+Fíjate en un detalle esencial: la plantilla no guarda ni una sola palabra del contenido. Solo define el estilo visual de cada marco y cómo se apilan. Además, no siempre hace falta construirla desde cero en el panel: en modo Diseño puedes dibujar marcos directamente con el ratón sobre una zona vacía, arrastrar o redimensionar los existentes (consulta [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages#plantillas-de-página)), usar **Duplicar** para partir de otra plantilla o pulsar **Guardar maqueta como plantilla** para convertir en plantilla una página que ya te guste.
 
 ## 3. Rellena la página desde el Markdown
 
-1. Pasa a **Contenido**, abre el panel **Texto** y pulsa **Ctrl+Fin** (**Cmd+↓** en un Mac) para ir al final del capítulo.
-2. Pulsa **Página compuesta** en la barra de herramientas del panel Texto. Se abre un selector con las plantillas de página del libro, cada una dibujada con sus marcos vacíos. Elige *Página de repaso*.
-3. El Sandbox escribe la página por ti, con un marco vacío por cada ranura, y selecciona la palabra `title` del encabezado. Escribe el título encima.
+Ahora que tenemos el esqueleto visual, toca ponerle texto.
+
+1. Cambia a **Contenido**, abre el panel **Texto** y pulsa **Ctrl+Fin** (**Cmd+↓** en Mac) para ir al final del capítulo.
+2. En la barra de herramientas del panel Texto, pulsa **Página compuesta**. Se abrirá un selector visual con las plantillas del libro; elige *Página de repaso*.
+3. El Sandbox inserta por ti la estructura completa con un marco vacío por ranura y selecciona el texto provisional `title` del encabezado para que escribas encima directamente.
 
 ```md
 ::::page{template="review"}
@@ -69,15 +75,15 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 ::::
 ```
 
-El encabezado va al marco que recibe el nivel 1; el párrafo que lo sigue, al marco que recibe el texto suelto, y cada `:::frame`, al marco que indica su `slot`. El `label` es el texto de la pestaña de una caja. La página aparece en el canvas como página 10, después de las nueve de la unidad: una página compuesta siempre empieza una página nueva.
+El encabezado `#` cae automáticamente en el marco de nivel 1; el párrafo introductorio fluye al marco de texto suelto, y cada `:::frame` rellena su ranura usando `label` como texto de pestaña. En el canvas verás aparecer la nueva página 10 justo detrás de las nueve de la unidad, porque toda página compuesta abre página nueva.
 
 <Screenshot src="/docs-shots/es/fill.webp" alt="El panel Texto con el Markdown de la página nueva y, a su lado, la página terminada con un título azul, un párrafo y dos cajas con pestaña." caption="La página en el Markdown y en el canvas." />
 
-Fíjate en lo que el Markdown no dice: ni una posición, ni un tamaño, ni un color. Todo eso es cosa de la plantilla, y el mismo Markdown maquetado con otra plantilla tendría otro aspecto.
+Observa lo limpio que queda el Markdown: ni una coordenada, ni una medida, ni un código de color. Todo eso vive en la plantilla, así que cambiar de plantilla transforma al instante el aspecto sin tocar el texto.
 
 ## 4. Rotula el mapa
 
-En las páginas 6 y 7 hay un mapa pintado que ocupa toda la doble página. Sus palabras no forman parte de la imagen: cada nombre es una línea del Markdown, dentro del `:::figure` del mapa.
+Si vas a las páginas 6 y 7 verás un gran mapa ilustrado que ocupa la doble página entera. Ninguno de los nombres que aparecen encima está pintado en la imagen: cada uno es una línea `::label` dentro del bloque `:::figure` del mapa.
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,25 +93,27 @@ En las páginas 6 y 7 hay un mapa pintado que ocupa toda la doble página. Sus p
 :::
 ```
 
-`at` remite a un **ancla**: un punto con nombre de la imagen, que se define una sola vez en el recurso de la imagen y que comparten todos los idiomas. Para añadir el puente de piedra de Molinar:
+El atributo `at` apunta a un **ancla**: una coordenada con nombre guardada en el recurso de la imagen y compartida por todos los idiomas del libro. Probemos a añadir un rótulo nuevo para el puente de piedra de Molinar:
 
-1. En el panel Texto, ve a la figura del mapa (busca `at="bajo"`) y añade una línea debajo del último rótulo: `::label[Puente de piedra]{at="bridge"}`.
-2. Abre **Revisión**. En la lista aparece un aviso *Rótulo en un ancla que no existe* para la página 6: la imagen no tiene ningún ancla llamada `bridge`. Pulsa el botón de la chincheta del aviso, *Colocar el ancla bridge en la imagen*.
-3. Se abre un cuadro de diálogo con el mapa y las anclas que tiene. El nombre `bridge` aparece seleccionado en *Rótulos sin ancla*. Haz clic en la imagen, en el punto donde está el puente.
-4. Pon el **Estilo de rótulo** del ancla nueva en `pueblo`, el estilo de los pueblos, y pulsa **Guardar**.
+1. En el panel **Texto**, localiza la figura del mapa (busca `at="bajo"`) y añade debajo esta línea: `::label[Puente de piedra]{at="bridge"}`.
+2. Abre **Revisión**. Verás aparecer al momento el aviso *Rótulo en un ancla que no existe* en la página 6, porque la imagen aún no conoce el ancla `bridge`. Pulsa el botón de la chincheta del aviso (*Colocar el ancla bridge en la imagen*).
+3. Se abrirá el editor de anclas con el mapa y `bridge` ya preseleccionado en *Rótulos sin ancla*. Haz clic directamente sobre el puente en la ilustración.
+4. Selecciona `pueblo` en **Estilo de rótulo** para que comparta la tipografía de los demás pueblos y pulsa **Guardar**.
 
 <Screenshot src="/docs-shots/es/anchor.webp" alt="El cuadro Anclas: el mapa con sus puntos, el ancla nueva llamada bridge seleccionada y su campo de estilo de rótulo." caption="Para crear el ancla basta con hacer clic en la imagen; su estilo de rótulo hace que se parezca a los nombres de los pueblos." />
 
 <Screenshot src="/docs-shots/es/map.webp" alt="El mapa que ocupa las páginas 6 y 7 con el rótulo nuevo Puente de piedra sobre el puente, junto a los rótulos de los pueblos." caption="El rótulo queda en el punto en que hiciste clic, con las fuentes del propio libro." />
 
-Las palabras *Puente de piedra* son Markdown; el punto forma parte de la imagen. Cuando traduzcas la página, la misma ancla recibirá otras palabras.
+Así queda todo separado limpiamente: el texto *Puente de piedra* vive en el Markdown y la posición en el recurso de imagen. Al traducir el libro, ese mismo punto recibirá automáticamente su nombre en el nuevo idioma.
 
 ## 5. Traduce la página
 
-Una traducción es la misma plantilla con otras palabras. El Sandbox la guarda como otra edición del mismo libro: una barra de herramientas en el borde izquierdo del canvas permite pasar de una edición a otra, y el panel Revisión las revisa todas (véase [Ediciones de un libro](/es/docs/sandbox-previews#ediciones-de-un-libro)). Esa barra aparece cuando el puntero llega al borde, y su botón de fijar la deja abierta. Para crearla:
+Traducir un libro de páginas compuestas consiste en aplicar la misma plantilla a un texto nuevo. El Sandbox gestiona cada idioma como una edición independiente del libro: acercando el puntero al borde izquierdo del canvas despliegas la barra de ediciones (puedes fijarla abierta con su botón) y el panel **Revisión** controla todas las ediciones a la vez (consulta [Ediciones de un libro](/es/docs/sandbox-previews#ediciones-de-un-libro)).
 
-1. Abre **Libros**, pulsa **⋯** en tu libro y elige **Añadir un idioma…**. Elige el idioma y pulsa **Añadir y abrir**. El Sandbox copia la edición que hay en pantalla en una nueva, pone su **Idioma del documento** en el idioma elegido y la abre. La separación silábica, las comillas y las palabras que escribe el propio motor (como *Continued* en el corte de una caja) siguen ese idioma. El texto sigue siendo el del original.
-2. En el panel **Texto**, traduce las palabras y deja lo demás.
+Para crear una nueva edición:
+
+1. Abre **Libros**, pulsa el botón **⋯** junto a tu libro y elige **Añadir un idioma…**. Selecciona el idioma que prefieras y pulsa **Añadir y abrir**. El Sandbox duplica la edición actual cambiando su **Idioma del documento**: desde ese momento, la separación silábica, las comillas y los textos automáticos del motor (como *Continued* cuando una caja continúa) seguirán el nuevo idioma, conservando el texto original listo para traducir.
+2. En el panel **Texto**, traduce únicamente el contenido visible y deja intacta la estructura.
 
 <table>
   <thead>
@@ -117,20 +125,20 @@ Una traducción es la misma plantilla con otras palabras. El Sandbox la guarda c
   <tbody>
     <tr>
       <td>El texto de los encabezados, los párrafos y las listas</td>
-      <td>Los cuatro signos de dos puntos, la palabra <code>page</code> y el <code>template="…"</code> de la línea de apertura</td>
+      <td>Los cuatro signos de dos puntos, la palabra <code>page</code> y el atributo <code>template="…"</code></td>
     </tr>
     <tr>
-      <td>El <code>label="…"</code> de un marco</td>
-      <td>El <code>slot="…"</code> de un marco</td>
+      <td>El texto de la pestaña en <code>label="…"</code></td>
+      <td>El identificador de ranura en <code>slot="…"</code></td>
     </tr>
     <tr>
       <td>El texto entre corchetes de <code>::label[…]</code>, <code>::alt[…]</code> y <code>::caption[…]</code></td>
-      <td>El <code>at="…"</code> de un rótulo y el <code>resource="…"</code> de una figura</td>
+      <td>Los nombres de ancla <code>at="…"</code> y de recurso <code>resource="…"</code></td>
     </tr>
   </tbody>
 </table>
 
-Las imágenes, las anclas, las cajas y sus colores pasan a la copia sin que tengas que hacer nada. Una copia de la página de repaso en inglés queda así:
+Imágenes, anclas, marcos y paletas se heredan sin hacer nada más. Así quedaría nuestra página de repaso traducida al inglés:
 
 ```md
 ::::page{template="review"}
@@ -152,19 +160,19 @@ Draw a river from its spring to the sea. Write the names of the three courses on
 
 ## 6. Revisa lo que no cabe
 
-Las palabras no miden lo mismo en todos los idiomas, y en una caja donde cabía el texto de un idioma puede no caber el de otro. El panel Revisión encuentra esos marcos. Para ver uno, pega tres o cuatro párrafos más de cualquier texto en el marco `remember` de la página traducida, de modo que tenga más texto del que cabe en la página.
+Un mismo párrafo rara vez ocupa exactamente lo mismo en dos idiomas: una caja holgada en español puede desbordar en alemán o en inglés. El panel **Revisión** localiza enseguida esos marcos. Para verlo en acción, pega tres o cuatro párrafos largos dentro del marco `remember` en la edición traducida hasta que la página no dé abasto.
 
-Ahora la página muestra el marco con un contorno rojo y, bajo su pie, una banda que indica cuánto falta (*faltan 14,9 mm*). En **Revisión**, bajo *Páginas compuestas*, el aviso *El texto no cabe en su marco* explica qué intentó la maquetación antes de darse por vencida (tomar sitio de los marcos vecinos y, después, reducir el texto) y ofrece las soluciones en forma de botones:
+Al instante verás el marco rodeado por un contorno rojo con una banda inferior indicando cuánto sobresale (*faltan 14,9 mm*). Si abres **Revisión › Páginas compuestas**, el aviso *El texto no cabe en su marco* resume qué intentos hizo el motor antes de rendirse (pedir espacio a los marcos vecinos, reducir el cuerpo del texto) y te ofrece soluciones calculadas en botones listos para pulsar:
 
-- *deja que el texto baje al 82,5 % (fit.minScale)* permite que el texto de este marco se reduzca hasta ese tamaño. Es lo indicado cuando sobran pocas líneas.
-- *haz que siga en la página siguiente (overflow.continueIn)* envía lo que no cabe a una página que se añade detrás de esta. Es lo indicado para un texto más largo.
-- *recorta unos 303 caracteres* no cambia nada: selecciona el texto del marco y te dice cuánto debes quitar.
+- *deja que el texto baje al 82,5 % (fit.minScale)*: autoriza a este marco a reducir su tipografía hasta ese porcentaje; ideal cuando solo sobran un par de líneas.
+- *haz que siga en la página siguiente (overflow.continueIn)*: envía el sobrante a una página añadida automáticamente detrás; la mejor opción para textos extensos.
+- *recorta unos 303 caracteres*: no altera la plantilla; selecciona el texto en el editor y te orienta sobre cuánto conviene resumir.
 
-Un botón que cambia la plantilla (y, con ella, todas las páginas que la usan) pide confirmación antes e indica qué ajuste va a cambiar. Pulsa **Cambiar**. La página se vuelve a maquetar, la caja termina con la palabra que marca el corte (*Continued*) y el resto continúa al principio de una página añadida. **Cmd/Ctrl+Z** deshace el cambio. **Reajuste**, en esa misma barra del borde del canvas, abre *Qué se ha movido y por qué*: los marcos cuyo tamaño o posición ha cambiado la maquetación para que quepa su contenido, con el motivo explicado en palabras.
+Cuando un botón modifica la plantilla —lo cual afecta a todas las páginas que la comparten—, el Sandbox te pide confirmación especificando el ajuste exacto. Pulsa **Cambiar**: la página se recompone, la caja añade la marca de corte (*Continued*) y el texto restante arranca arriba en una página nueva. Puedes deshacerlo en cualquier momento con **Cmd/Ctrl+Z**. Además, el botón **Reajuste** en la barra lateral del canvas abre el panel *Qué se ha movido y por qué*, explicando en lenguaje claro qué marcos se desplazaron o encogieron para hacer sitio.
 
 <Screenshot src="/docs-shots/es/checks.webp" alt="El panel Revisión con el aviso El texto no cabe en su marco y tres botones con soluciones, y la página con su primera caja marcada con un contorno rojo y una banda que dice faltan 14,9 mm." caption="Un marco en el que no cabe el texto, y las soluciones que ha calculado la maquetación." />
 
-No todas las marcas del canvas son errores. Un marco cuyo texto o cuyas imágenes la maquetación ha reducido, dentro de lo que permite su plantilla, lleva un contorno ámbar discontinuo y un distintivo como *texto al 90 %*: es información. Los problemas se dibujan en rojo (un marco en el que no cabe su contenido) y en violeta (un aspecto que el diseño no tiene). **Marcas de ajuste**, en la misma barra que **Reajuste**, pasa por tres opciones:
+No todas las marcas visuales del canvas indican un error. Si Postext ha reducido ligeramente un texto o una imagen dentro de los límites permitidos por la plantilla, lo señala con un borde ámbar discontinuo y un distintivo informativo como *texto al 90 %*. Los verdaderos problemas se muestran en rojo (contenido desbordado) y en violeta (un aspecto `look` inexistente). Desde **Marcas de ajuste** —en la misma barra que **Reajuste**— puedes elegir qué nivel de detalle ver:
 
 <table>
   <thead>
@@ -176,44 +184,46 @@ No todas las marcas del canvas son errores. Un marco cuyo texto o cuyas imágene
   <tbody>
     <tr>
       <td>Todas</td>
-      <td>Todas las marcas: marcos que no caben, aspectos desconocidos, texto e imágenes reducidos</td>
+      <td>Todas las marcas: marcos desbordados, aspectos desconocidos y avisos de texto o imágenes escalados</td>
     </tr>
     <tr>
       <td>Solo problemas</td>
-      <td>Los marcos que no caben y los aspectos desconocidos</td>
+      <td>Únicamente los marcos desbordados y los aspectos desconocidos</td>
     </tr>
     <tr>
       <td>Ninguna</td>
-      <td>Ninguna marca de ajuste</td>
+      <td>Oculta por completo las marcas de ajuste</td>
     </tr>
   </tbody>
 </table>
 
-Un libro que no fija nada empieza en **Solo problemas**: los distintivos de escala aparecen al elegir **Todas**. El Sandbox recuerda tu elección en este navegador. El libro puede fijarla para quien no haya elegido: `debug.fitMarks` (`"all"`, `"problems"` o `"none"`) y `debug.fitMarksMinScale`, que quita el distintivo a un marco compuesto a esa escala o mayor (con `0.95` solo se marca lo que queda por debajo del 95 %). Estas marcas son del canvas: el PDF, el visor HTML, el EPUB y el Folio no las dibujan nunca. Desde postext 1.52.
+Por defecto, un libro arranca en **Solo problemas** (los distintivos ámbar de escala aparecen al seleccionar **Todas**), y el Sandbox recuerda tu preferencia en el navegador. También puedes fijar un valor predeterminado en la configuración del libro con `debug.fitMarks` (`"all"`, `"problems"` o `"none"`) y filtrar distintivos leves mediante `debug.fitMarksMinScale` (por ejemplo, `0.95` solo muestra los marcos por debajo del 95 %). Estas ayudas solo existen en el canvas del editor: jamás salen en el PDF, el visor HTML, el EPUB ni Folio. Disponible desde postext 1.52.
 
-Una caja con fotos y sus pies (marcos anclados dentro de ella, un pie `below` cada foto) no crece sola cuando una traducción alarga los pies: se salen de la caja y caen sobre lo que hay debajo. Abre el marco de la caja en el editor de plantillas y pon **Crece con los marcos de dentro** en *Los marcos anclados dentro* (`growWith: "children"` en la plantilla). La caja llega entonces hasta el pie del pie de foto más bajo más su relleno inferior, su fondo, su borde y su pestaña la siguen, y los marcos de debajo bajan. *Los marcos elegidos* toma en su lugar una lista de nombres. Cuentan los marcos anclados a un punto del lado superior de la caja y los anclados a ellos; un marco anclado al pie o al centro de la caja no, y una caja girada no crece. Desde postext 1.52.
+Un último caso práctico: imagina una caja que contiene fotografías con pies anclados en su interior (cada pie situado `below` su foto). Si una traducción alarga los pies, la caja exterior no se estira sola y los pies acaban invadiendo el bloque de abajo. Para evitarlo, abre el marco contenedor en el editor de plantillas y configura **Crece con los marcos de dentro** en *Los marcos anclados dentro* (`growWith: "children"`). La caja pasará a ajustarse hasta el pie más bajo más su relleno inferior, arrastrando su fondo, borde y pestaña y empujando hacia abajo los marcos siguientes. Si quieres limitar qué submarcos cuentan, usa *Los marcos elegidos* con una lista de nombres. Se tienen en cuenta los marcos anclados al borde superior de la caja y sus descendientes (no los anclados al centro o al pie, ni cajas giradas). Disponible desde postext 1.52.
 
 ## 7. Selecciona sobre la página y en el texto
 
-La página y su Markdown van siempre a la par.
+La vista previa y el editor Markdown trabajan siempre sincronizados en doble dirección:
 
-- **De la página al texto.** Haz clic en las palabras de un marco: el cursor salta a ese párrafo en el panel Texto, y una ruta bajo la vista previa indica dónde estás (*Página 10 › column › try › párrafo 1*). En el modo Diseño, ese mismo clic selecciona el marco en el editor de plantillas.
-- **Del texto a la página.** Pon el cursor en un párrafo: en la página se marcan con un contorno el párrafo y el marco que lo contiene, y la misma ruta indica dónde están.
-- **Desde un aviso.** Haz clic en un aviso del panel Revisión y el Sandbox te lleva a la página, selecciona el marco y pone el cursor en su texto. En un libro con varias ediciones, pasa a la edición que tiene el problema.
+- **De la página al texto.** Haz clic en cualquier palabra dentro de un marco: el cursor salta al instante a ese párrafo en el panel **Texto**, y una miga de pan bajo la vista previa te orienta (*Página 10 › column › try › párrafo 1*). Si estás en modo **Diseño**, ese mismo clic selecciona el marco en el editor de plantillas.
+- **Del texto a la página.** Sitúa el cursor en cualquier línea del Markdown: el canvas resalta con un contorno tanto el párrafo como su marco, actualizando la misma ruta inferior.
+- **Desde un aviso.** Haz clic en cualquier alerta del panel **Revisión** para ir directo a la página, seleccionar el marco y colocar el cursor sobre el texto afectado. En libros multilingües, el Sandbox cambia incluso a la edición donde ocurre el aviso.
 
 <Screenshot src="/docs-shots/es/select.webp" alt="La página con la segunda caja marcada con un contorno naranja y el panel Texto, que muestra en el Markdown el marco seleccionado." caption="Un clic en la página pone el cursor en su Markdown, y la ruta bajo la vista previa indica de qué marco se trata." />
 
 ## 8. Dibuja un árbol con conectores
 
-Un árbol de ideas, un organigrama y una línea del tiempo son cajas unidas por líneas. En Postext las cajas son marcos y las líneas son **conectores**: líneas de la decoración de la plantilla que unen marcos. Un conector se dibuja cuando los marcos ya tienen su caja definitiva, así que sigue a una caja que crece con un texto más largo o con las palabras de otro idioma, y la plantilla no necesita una imagen de las líneas. El árbol se dibuja una sola vez, como **módulo** (un bloque de marcos que puede llevar cualquier página compuesta), y el Markdown dice cuántas ramas tiene.
+Los mapas conceptuales, organigramas y líneas del tiempo comparten una misma anatomía: cajas enlazadas mediante líneas. En Postext, las cajas son marcos y las líneas son **conectores** declarados en la decoración de la plantilla. Como los conectores se trazan después de resolver el tamaño real de cada caja, acompañan automáticamente cualquier cambio de altura o traducción sin necesidad de retocar una imagen de fondo.
 
-1. En **Diseño**, abre **Página y columnas › Módulos** y pulsa **Módulo nuevo**. A la lista se añade un módulo llamado *Módulo* con un marco, `text`. Pulsa su lápiz (*Editar el módulo Módulo*): el editor de plantillas se abre ahí mismo, con el interruptor **Módulo** activado.
-2. Dale el **Id** `tree` y el **Nombre** `Árbol de ideas`. Elige el marco `text` y conviértelo en la parte de arriba del árbol: **Nombre (ranura)** `root`, **Estilo de marco** `dato`, **Ancho** *Hasta el borde*, **Alto** *Su contenido*, y desactiva **Recibe el texto suelto de la página**.
-3. Pulsa **Añadir marco**. **Nombre (ranura)**: `branch`; **Estilo de marco**: `dato`; **Alto mínimo**: 20 mm.
-4. En **Grupos**, pulsa **Añadir grupo**. Llámalo `branches` y elige **Rejilla**: **Columnas** 3, **Espacio entre columnas** y **Espacio entre filas** 6 mm. En **Repetir un conjunto de marcos**, elige `branch` como **Marco principal**: la rejilla coloca un `branch` por cada elemento que le da la página. Pon **Caja propia** en *Marco root*, **Posición relativa** en *Debajo de* y **Desplazamiento Y** en 12 mm, para que la rejilla empiece bajo la raíz sea cual sea su altura.
-5. En **Decoración**, pulsa **Añadir conector**. En su tarjeta, pon **Empieza en** en *Marco root* y, en **Va a**, pulsa *Cada branch* (los extremos de la línea son los botones pulsados). Pon **Trazado** en *Árbol*, **Radio de los codos** en 2 mm, **Grosor de la línea** en 1,5 pt y **Marca final** en *Flecha*. **Elegir en la página** hace lo mismo con el ratón, en el modo Diseño: haz clic en el marco del que sale la línea y después en cada marco al que va; un segundo clic quita un extremo, y Escape termina la elección.
+Si construyes el árbol como un **módulo** (un bloque reutilizable de marcos), podrás insertarlo en cualquier página compuesta y decidir en el Markdown cuántas ramas tiene cada vez.
 
-Ahora, las palabras. Pasa a **Contenido** y pon el cursor en la página de repaso de la sección 3, en el panel **Texto**. De vuelta en **Módulos**, la lista **Página donde insertarlo** muestra esa página; pulsa el botón de insertar de *Árbol de ideas*. El Sandbox escribe un bloque `:::module{template="tree"}` antes de la línea que cierra la página, con un marco vacío por cada ranura, y añade a la plantilla `review`, bajo su último marco, un grupo que recibe módulos, porque no tenía ninguno. Escribe las palabras en los marcos vacíos:
+1. En modo **Diseño**, ve a **Página y columnas › Módulos** y pulsa **Módulo nuevo**. Se creará un módulo con un marco `text`. Pulsa su icono de lápiz (*Editar el módulo Módulo*) para abrirlo en el editor de plantillas con el interruptor **Módulo** activado.
+2. Pon `tree` en **Id** y `Árbol de ideas` en **Nombre**. Selecciona el marco `text` para convertirlo en la raíz del árbol: cambia **Nombre (ranura)** a `root`, **Estilo de marco** a `dato`, **Ancho** a *Hasta el borde*, **Alto** a *Su contenido*, y desactiva **Recibe el texto suelto de la página**.
+3. Pulsa **Añadir marco** con **Nombre (ranura)** `branch`, **Estilo de marco** `dato` y **Alto mínimo** 20 mm.
+4. En **Grupos**, pulsa **Añadir grupo**. Llámalo `branches` y selecciona **Rejilla** con 3 **Columnas** y 6 mm en **Espacio entre columnas** y **Espacio entre filas**. Dentro de **Repetir un conjunto de marcos**, elige `branch` como **Marco principal** para que se genere una caja por cada rama que escribas. Configura **Caja propia** en *Marco root*, **Posición relativa** en *Debajo de* y **Desplazamiento Y** en 12 mm: así la fila de ramas arranca siempre debajo de la raíz mida lo que mida.
+5. En **Decoración**, pulsa **Añadir conector**. Fija **Empieza en** en *Marco root* y, en **Va a**, activa *Cada branch*. Selecciona **Trazado** *Árbol*, **Radio de los codos** 2 mm, **Grosor de la línea** 1,5 pt y **Marca final** *Flecha*. Si prefieres hacerlo visualmente en modo Diseño, pulsa **Elegir en la página**: haz clic en el marco de origen y luego en los destinos (un segundo clic desmarca un extremo y Escape cierra el modo).
+
+Ahora pasemos al contenido. Cambia a **Contenido**, coloca el cursor dentro de tu página de repaso de la sección 3 en el panel **Texto** y vuelve a **Módulos**. Comprueba que **Página donde insertarlo** señala esa página y pulsa el botón de insertar de *Árbol de ideas*. El Sandbox añadirá automáticamente un grupo receptor de módulos al final de la plantilla `review` (ya que no tenía ninguno) e insertará el bloque `:::module{template="tree"}` con sus ranuras listas para rellenar:
 
 ```md
 :::module{template="tree"}
@@ -232,20 +242,20 @@ Un sitio para jugar y remar
 :::
 ```
 
-Cada `:::frame{slot="branch"}` es una rama. Si copias una, la página tiene cuatro cajas y cuatro líneas; si quitas una, tiene dos. El conector apunta a `branch[*]`, todas las ramas que tenga la página, así que las líneas siguen al Markdown sin tocar el módulo.
+Cada `:::frame{slot="branch"}` crea una rama nueva. Duplica uno y tendrás cuatro cajas con cuatro flechas; borra uno y quedarán dos. Como el conector apunta a `branch[*]`, se adapta al instante a las ramas que haya en el Markdown sin tocar el módulo.
 
 <Screenshot src="/docs-shots/es/tree.webp" alt="El panel Diseño con el módulo Árbol de ideas abierto en la tarjeta de su conector, y la página de repaso con una caja arriba unida por líneas con flecha a tres cajas de abajo." caption="El árbol: una raíz, una rejilla que repite la rama y un conector a cada rama." />
 
-Un organigrama es el mismo módulo con otros marcos: una tarjeta para quien dirige el equipo, una rejilla que repite una foto y un nombre, y un conector en árbol a cada tarjeta. Una línea del tiempo pone **Posición de la barra** en 0: sin barra, una bajada desde la tira de fechas hasta cada tarjeta.
+Con esta misma técnica puedes montar un organigrama (sustituyendo la rama por una tarjeta con foto y nombre) o una línea del tiempo (poniendo **Posición de la barra** a `0` para trazar líneas directas desde la banda de fechas hasta cada tarjeta).
 
 ## 9. Notas sobre un mapa, con señaladores y leyenda
 
-Una página de notas alrededor de un mapa: cada nota tiene una línea hasta el lugar del que habla, el mapa tiene una leyenda con sus signos, y un nombre está apartado de su punto, con una línea que lleva hasta él. Ninguna de esas líneas forma parte de la pintura.
+Ahora construiremos una página didáctica con notas alrededor de un mapa: cada nota lanzará una línea señaladora hacia el lugar exacto del mapa al que se refiere, el mapa llevará una leyenda alineada con símbolos y uno de los nombres irá apartado de su punto con una línea guía. Ninguna de esas líneas está dibujada en el archivo de imagen.
 
-El libro tiene la pintura dos veces: `mapa`, con los nombres de las páginas 6 y 7, y `rio`, la misma imagen sin anclas, en pequeño en la página del índice. Esta página usa `rio`, así que los puntos que le añadas no mueven ningún nombre de la doble página.
+El libro de ejemplo incluye la ilustración en dos recursos distintos: `mapa` (con las anclas de las páginas 6 y 7) y `rio` (la misma pintura limpia sin anclas, usada en pequeño en el índice). Usaremos `rio` para experimentar sin alterar la doble página anterior.
 
-1. Crea una plantilla de página como en la sección 2. **Id** `map-notes`, **Nombre** `Mapa con notas`. Sus marcos: `title` (**Estilo de marco** `portada`, **Recibe** *Nivel 1*), `text` (**Recibe el texto suelto de la página**), `map` (**Ancho** *Hasta el borde*), y `note-1`, `note-2` y `note-3` (**Estilo de marco** `dato`, **Ancho** 56 mm, **Alto mínimo** 26 mm). Apila `title`, `text` y `map` en un grupo `column` con 6 mm entre marcos, y pon las notas en un grupo `notes` *En fila* con 8 mm entre ellas. Cuelga `note-1` de *Marco map*, *Debajo de*, 14 mm más abajo.
-2. Escribe la página al final del capítulo:
+1. Crea una nueva plantilla de página siguiendo la sección 2 con **Id** `map-notes` y **Nombre** `Mapa con notas`. Añade estos marcos: `title` (**Estilo de marco** `portada`, **Recibe** *Nivel 1*), `text` (**Recibe el texto suelto de la página**), `map` (**Ancho** *Hasta el borde*), y las tres notas `note-1`, `note-2` y `note-3` (**Estilo de marco** `dato`, **Ancho** 56 mm, **Alto mínimo** 26 mm). Apila `title`, `text` y `map` en un grupo `column` (6 mm de separación) y agrupa las tres notas en un grupo `notes` *En fila* (8 mm entre ellas), anclando `note-1` *Debajo de* *Marco map* con 14 mm de separación.
+2. Añade la página al final del capítulo en el panel **Texto**:
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +286,24 @@ En Aldamar el río llega al mar. Las barcas de pesca salen del puerto cada maña
 ::::
 ```
 
-`:::label{at="key" style="key"}` es un rótulo de varias líneas: cada línea es una fila de la leyenda. `:icon[…]{…}` es un símbolo en la línea: un glifo, una muestra de línea o una imagen del libro. El botón **Símbolo para un rótulo** de la barra de herramientas del panel Texto escribe uno en el cursor, con su color y su tamaño; los corchetes contienen lo que dice de él un lector de pantalla, y unos corchetes vacíos indican que ya lo dicen todo las palabras de al lado.
-3. Da su aspecto a la leyenda. En **Diseño › Figuras y tablas › Estilos de rótulo**, pulsa **Añadir estilo de rótulo**, pon `key` como id, la fuente Fredoka a 10,5 pt, un **Fondo** blanco con un **Margen interior del fondo** de 2,5 mm, un **Contorno** y un **Radio de las esquinas** de 1,5 mm, y en **Líneas y leyenda** activa **Leyenda**. Así los símbolos quedan en una columna propia y las palabras de todas las filas empiezan en el mismo borde.
-4. Coloca los puntos. **Revisión** muestra *Rótulo en un ancla que no existe* para `spring` y para `key`. Pulsa el botón de la chincheta de uno de ellos: se abre el cuadro Anclas de `rio`, con los dos nombres en *Rótulos sin ancla*. Haz clic en la cascada, arriba a la izquierda de la pintura, para `spring`, y en la esquina inferior izquierda para `key`; pon la **Alineación** de la leyenda en *Inicio* y su **Alineación vertical** en *Abajo*, para que crezca hacia arriba y a la derecha de su punto. Después haz clic en la presa, en el molino y en el puerto, y llama a las tres anclas nuevas `dam`, `mill` y `harbour` en sus filas.
-5. Aparta el nombre del nacimiento de su punto. Elige `spring` y, en **Rótulo y línea guía**, activa **Lejos de su punto**. Arrastra el tirador del rótulo hacia arriba, hasta el cielo, y pon **Línea guía** en *Sí*: la línea que va del rótulo a la cascada se dibuja mientras arrastras. Pulsa **Guardar**.
-6. Dibuja los señaladores. En el modo **Diseño**, elige `note-1` en la página: aparece un asa redonda junto al centro de su lado derecho. Arrástrala hasta la presa; mientras arrastras se ven las anclas del mapa, y al soltar se escribe un conector de la nota al ancla `dam` con un punto en su extremo. Haz lo mismo de `note-2` a `mill` y de `note-3` a `harbour`. El grupo **Señaladores** del marco los enumera, y es el camino para añadir o cambiar uno con el teclado.
+El bloque `:::label{at="key" style="key"}` es un rótulo multilínea donde cada línea forma una fila de la leyenda, y `:icon[…]{…}` inserta un glifo, un trazo de línea o una imagen en miniatura (también puedes insertarlo con el botón **Símbolo para un rótulo** de la barra de herramientas). Los corchetes contienen el texto alternativo para lectores de pantalla; dejarlos vacíos indica que el texto contiguo ya lo explica.
+3. Crea el aspecto de la leyenda en **Diseño › Figuras y tablas › Estilos de rótulo**: pulsa **Añadir estilo de rótulo**, pon `key` como id, fuente Fredoka a 10,5 pt, **Fondo** blanco con **Margen interior del fondo** de 2,5 mm, **Contorno** y **Radio de las esquinas** de 1,5 mm, y activa **Leyenda** dentro de **Líneas y leyenda** para que todos los símbolos formen una columna alineada.
+4. Coloca las anclas sobre la imagen. En **Revisión** verás dos avisos de *Rótulo en un ancla que no existe* (`spring` y `key`). Pulsa el botón de la chincheta de cualquiera de ellos para abrir el cuadro Anclas de `rio`: haz clic en la cascada (arriba a la izquierda) para `spring` y en la esquina inferior izquierda para `key`. En `key`, ajusta **Alineación** a *Inicio* y **Alineación vertical** a *Abajo* para que la caja crezca hacia arriba y hacia la derecha sin salirse del borde. Aprovecha para hacer clic también en la presa, el molino y el puerto, nombrando esas tres nuevas anclas `dam`, `mill` y `harbour`.
+5. Separa el rótulo *Nacimiento* de su punto para despejar la cascada: selecciona `spring`, abre **Rótulo y línea guía**, activa **Lejos de su punto**, arrastra el tirador del texto hacia el cielo y pon **Línea guía** en *Sí*. Verás dibujarse la línea guía en tiempo real. Pulsa **Guardar**.
+6. Traza los señaladores desde cada nota. En modo **Diseño**, haz clic sobre `note-1` en la página: verás un asa redonda en el centro de su borde derecho. Arrástrala hasta la presa (las anclas del mapa se iluminarán mientras arrastras) y suelta sobre `dam` para crear un conector con punto final. Repite el gesto de `note-2` a `mill` y de `note-3` a `harbour`. Si prefieres trabajar con teclado, puedes gestionar los mismos enlaces en el apartado **Señaladores** del marco.
 
 <Screenshot src="/docs-shots/es/map-notes.webp" alt="La página A lo largo del río en el modo Diseño: el mapa con una leyenda en su esquina inferior izquierda, tres notas debajo con una línea de cada una a un lugar del mapa, y el grupo Señaladores de la segunda nota en el panel Diseño." caption="Cada nota señala un ancla de la imagen; la leyenda y los nombres son líneas del Markdown." />
 
-Un señalador termina en el punto del ancla de la imagen, teniendo en cuenta su recorte y su escala, así que sigue encontrando el molino cuando el mapa se pone más pequeño o se recorta a su zona segura. Se pinta sobre los marcos, de modo que se ve encima de la imagen. Si en cambio una nota se coloca encima del mapa, sin sitio propio, Revisión la muestra como *Marco tapado por otro marco*, con las soluciones (véase [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages#solapamientos-y-glifos-en-la-pestaña)).
+Como cada señalador apunta a un ancla del recurso, sigue acertando exactamente en el molino aunque el mapa se escale o se recorte, y se pinta por encima de los marcos para quedar siempre visible. Si por error una nota llegara a montarse sobre el mapa, **Revisión** te avisaría con *Marco tapado por otro marco* y propuestas para despejarlo (consulta [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages#solapamientos-y-glifos-en-la-pestaña)).
 
 ## 10. Una página de tarjetas con fotos
 
-Una página de tarjetas (fotos con un pie debajo de cada una, retratos con un nombre) es una misma tarjeta dibujada muchas veces. Una **rejilla que repite un juego de marcos** dibuja la tarjeta una sola vez, y la página tiene tantas tarjetas como escriba su Markdown.
+Cuando una página repite la misma tarjeta varias veces —galerías fotográficas con pie, fichas biográficas, catálogos—, no conviene crear seis o doce marcos idénticos. Con una **rejilla que repite un juego de marcos** diseñas la tarjeta una sola vez y dejas que el Markdown genere tantas como necesite cada edición.
 
-1. Crea una plantilla `photos` (**Nombre** `Tarjetas con fotos`) con `title` (`portada`, *Nivel 1*) y `text` (el texto suelto) apilados en un grupo `column`, a 6 mm uno de otro.
-2. Añade un marco `photo`: **Estilo de marco** `foto`, colgado de *Marco text*, *Debajo de*, 6 mm más abajo. Añade un marco `caption`: **Estilo de marco** `dato`, **Ancho** *Su contenido*, colgado de *Marco photo*, *Debajo de*, 2 mm más abajo.
-3. Añade un grupo `cards`: **Rejilla**, **Columnas** 3, **Espacio entre columnas** 6 mm, **Espacio entre filas** 12 mm. En **Repetir un conjunto de marcos**, **Marco principal** `photo`, y marca `caption` en **Marcos que lo acompañan**. El marco principal toma el ancho de una celda; el pie cuelga de él tal como lo dibuja la plantilla.
-4. Escribe la página:
+1. Crea una plantilla `photos` (**Nombre** `Tarjetas con fotos`) con `title` (`portada`, *Nivel 1*) y `text` (texto suelto) apilados en un grupo `column` con 6 mm de espacio.
+2. Añade un marco `photo` con **Estilo de marco** `foto`, anclado *Debajo de* *Marco text* a 6 mm. Añade después un marco `caption` con **Estilo de marco** `dato`, **Ancho** *Su contenido*, anclado *Debajo de* *Marco photo* a 2 mm.
+3. Crea un grupo `cards` de tipo **Rejilla** con 3 **Columnas**, 6 mm de **Espacio entre columnas** y 12 mm de **Espacio entre filas**. En **Repetir un conjunto de marcos**, elige `photo` como **Marco principal** y marca `caption` en **Marcos que lo acompañan**. Así `photo` adopta el ancho de cada celda y `caption` lo acompaña en la posición relativa definida.
+4. Escribe el contenido de la página en Markdown:
 
 ```md
 ::::page{template="photos"}
@@ -335,29 +345,29 @@ Limpiar las orillas
 ::::
 ```
 
-Cada `:::frame{slot="photo"}` es una tarjeta, y el `:::frame{slot="caption"}` que lleva dentro va al pie de esa tarjeta. Las tarjetas llenan las filas desde el lado en que empieza una línea, así que la cuarta abre una segunda fila. En el modo Diseño, los marcos se nombran por su tarjeta: `photo[2]` y `caption[2]` son la segunda.
+Cada `:::frame{slot="photo"}` genera una tarjeta completa y su `:::frame{slot="caption"}` interno rellena el pie correspondiente. Las tarjetas se disponen siguiendo el sentido de lectura, así que la cuarta abre automáticamente la segunda fila. En modo **Diseño**, cada copia se identifica por su índice: `photo[2]` y `caption[2]` corresponden a la segunda tarjeta.
 
 <Screenshot src="/docs-shots/es/grid.webp" alt="La página La gente y el río con cuatro fotos en una rejilla de tres columnas y un pie bajo cada una, y el panel Diseño con el grupo cards en Rejilla, tres columnas y Repetir un conjunto de marcos." caption="La tarjeta se dibuja una vez; el Markdown da cuatro, y la rejilla coloca cuatro." />
 
-Una quinta foto ocupa la celda siguiente; una séptima empieza una tercera fila. Una edición en otro idioma puede tener más tarjetas o menos con la misma plantilla. **Máximo de elementos** pone un tope a la rejilla (lo que pasa de él va al texto suelto, y Revisión muestra *Más elementos de los que caben en la rejilla*), y **El contenido que no cabe va a** *Una página añadida después de esta*, en el marco principal, lleva enteras a una página añadida las filas que no caben.
+Añadir una quinta o una séptima foto amplía la rejilla al vuelo sin tocar la plantilla, e incluso distintas traducciones pueden llevar un número distinto de tarjetas. Si quieres limitar la cantidad por página, fija **Máximo de elementos** (las tarjetas extra pasan al flujo con el aviso *Más elementos de los que caben en la rejilla*); si prefieres paginar automáticamente las filas sobrantes, configura **El contenido que no cabe va a** en *Una página añadida después de esta* sobre el marco principal.
 
 ## 11. Una biblioteca de módulos para una colección
 
-**Página y columnas › Módulos** es la biblioteca de módulos del libro. Cada módulo aparece dibujado con sus marcos y con su id, junto con cuántos bloques del Markdown lo usan y en cuántas páginas (*1 bloque en 1 página* para el árbol), un lápiz que lo abre en el editor de plantillas y el botón que lo inserta en la página elegida en **Página donde insertarlo**. **Módulo nuevo** crea otro. Si cambias el nombre de un módulo, cambia en cada bloque `:::module` que lo nombra.
+En **Página y columnas › Módulos** tienes centralizada la biblioteca de módulos del libro. Cada tarjeta muestra una miniatura de sus marcos, su identificador, un contador de uso real (*1 bloque en 1 página* en nuestro árbol), un icono de lápiz para editarlo y el botón para insertarlo directamente en la página elegida en **Página donde insertarlo**. Con **Módulo nuevo** creas piezas adicionales y, si renombras un módulo, Postext actualiza automáticamente todos los bloques `:::module` que lo utilizan.
 
 <Screenshot src="/docs-shots/es/modules.webp" alt="La sección Módulos del panel Diseño: la lista Página donde insertarlo, el módulo Árbol de ideas con las palabras 1 bloque en 1 página y el botón Módulo nuevo." caption="La biblioteca: cada módulo, dónde lo usa el libro y cómo insertarlo en una página." />
 
-Una página recibe módulos en un grupo con **Recibe los módulos de la página** activado, uno debajo de otro en el orden del Markdown. Así, la página siguiente puede llevar un árbol bajo una caja, o dos árboles, sin plantilla nueva: el Markdown dice qué bloques van y en qué orden, y los módulos los dibujan.
+Cualquier página que cuente con un grupo marcado con **Recibe los módulos de la página** apila los módulos en el orden exacto de su Markdown. Así puedes combinar un recuadro con un árbol en una página y dos árboles seguidos en la siguiente sin multiplicar las plantillas.
 
-Los módulos también pueden ir uno al lado de otro. Pon **Marcos** del grupo de módulos en **En fila** o en **Rejilla**, o añade un segundo grupo con **Recibe los módulos de la página** activado, elige el primero en **Dentro del grupo** y marca sus **Módulos que recibe**: cada tanda seguida de esos módulos en el Markdown forma una fila de la pila. El **Ancho en su grupo** de un módulo, que se pone en su editor, aparece bajo su nombre en la biblioteca.
+Los módulos tampoco tienen por qué ir siempre uno debajo de otro: puedes cambiar **Marcos** del grupo a **En fila** o **Rejilla**, o crear un subgrupo receptor de módulos eligiendo el principal en **Dentro del grupo** y seleccionando en **Módulos que recibe** qué tipos deben agruparse juntos en una fila cuando aparezcan seguidos en el Markdown. El ajuste **Ancho en su grupo** de cada módulo aparece resumido bajo su nombre en la biblioteca.
 
-Los libros de una colección (*Nuestro río* para tercero, *Nuestra costa* para cuarto) comparten sus módulos al compartir el diseño:
+Cuando trabajas en toda una colección —por ejemplo, *Nuestro río* para tercero y *Nuestra costa* para cuarto—, compartir los módulos ahorra muchísimo trabajo y asegura coherencia visual:
 
-- **En el Sandbox.** Empieza el libro siguiente como copia de este (**Libros**, **⋯** en el libro, **Duplicar**) y escribe sus capítulos; las plantillas, los módulos y los estilos pasan con la copia. Para un libro que ya existe, **Exportar**, en la cabecera del panel Diseño, guarda el diseño, e **Importar**, en el otro libro, lo pone en lugar del diseño de ese libro.
-- **Desde el código.** Guarda las plantillas de módulo en un archivo y añádelas a los `pageTemplates` de cada libro de la colección:
+- **Desde el Sandbox.** Para arrancar el siguiente título, duplica el libro (**Libros › ⋯ › Duplicar**) y sustituye sus capítulos: conservarás intactas todas las plantillas, módulos y estilos. Si el segundo libro ya existe, usa **Exportar** en la cabecera del panel Diseño para guardar el sistema visual e **Importar** en el otro libro.
+- **Desde código.** Agrupa las plantillas de módulo en un archivo compartido e impórtalas en los `pageTemplates` de cada volumen:
 
 ```ts
-// series/modules.js: the tree and the other modules of the series
+// series/modules.js: el árbol y el resto de módulos de la colección
 export const seriesModules = [
   { id: 'tree', name: 'Tree of ideas', role: 'module', frames: [/* root, branch */], groups: [/* branches */],
     decoration: { elements: [{ kind: 'connector', id: 'connector-1', routing: 'tree', from: { to: '#root' }, to: [{ to: '#branch[*]' }] }] } },
@@ -368,15 +378,17 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-Un cambio en un módulo (una línea más gruesa, otro estilo de caja) llega entonces a todas las páginas de todos los libros que lo usan la próxima vez que se maqueta cada libro, y las palabras se quedan en el Markdown de cada uno.
+Cualquier mejora posterior en un módulo —ajustar un grosor de línea o actualizar el color de una pestaña— se propagará a todos los libros de la colección en la siguiente compilación, sin tocar una coma del Markdown de cada título.
 
 ## Lo que dice el Markdown y lo que dibuja el diseño
 
-Las páginas de las secciones 8 a 11 siguen una misma regla. El Markdown dice **qué** va en la página y **cuántos**: las palabras de cada caja, cuántas ramas, notas, tarjetas y filas de la leyenda, qué módulo va primero. El diseño dibuja cada cosa **una vez**: las cajas, su sitio, las líneas que las unen, el aspecto de la leyenda, el tamaño de una celda. Por eso una traducción no necesita una plantilla propia, una página con cinco fotos usa la plantilla de una página con cuatro, y una colección puede compartir sus módulos. Una plantilla nunca contiene las palabras de una página, y el Markdown nunca contiene una posición ni un color.
+Todo lo que has construido entre las secciones 8 y 11 responde a una misma filosofía de trabajo. El Markdown expresa **qué** contenido entra y **cuántas** piezas hay: los textos, el número de ramas, notas, tarjetas o filas de leyenda y el orden de los módulos. El diseño define cada forma **una sola vez**: cajas, posiciones, conectores, estilo de leyenda y dimensiones de celda.
+
+Gracias a esa frontera clara, una traducción no necesita jamás una plantilla nueva, una página con cinco fotos comparte la misma plantilla que otra con cuatro, y una editorial entera puede reutilizar sus módulos de un libro a otro. La regla de oro es sencilla: nunca guardes texto en una plantilla ni coordenadas o colores en el Markdown.
 
 ## Dónde seguir
 
-- [Pasar un libro a páginas compuestas](/es/docs/migrating-to-composed-pages): si un libro guarda el texto de sus páginas en sus estilos, ese texto se puede pasar al Markdown.
-- [Páginas compuestas](/es/docs/composed-pages): todos los atributos del bloque de página (el que se abre con cuatro signos de dos puntos), de la figura y de las líneas de rótulo; cómo se compone una página, y todos los avisos con su solución.
-- [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages): todos los campos de una plantilla, de un marco y de un grupo; la herencia y las dobles páginas.
-- [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages): las pantallas de las plantillas y de los estilos de marco, la revisión de todas las ediciones y las soluciones.
+- [Pasar un libro a páginas compuestas](/es/docs/migrating-to-composed-pages): migra libros antiguos que aún guardan el texto de sus páginas dentro de estilos de encabezado.
+- [Páginas compuestas](/es/docs/composed-pages): referencia completa del bloque `::::page`, las figuras, los rótulos, las reglas de maquetación y todos los avisos con su solución.
+- [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages): documentación detallada de cada propiedad de plantilla, marco, grupo, herencia y doble página.
+- [Sandbox: las páginas compuestas](/es/docs/sandbox-composed-pages): recorrido por las pantallas de plantillas, estilos de marco, revisión multilingüe y propuestas automáticas.

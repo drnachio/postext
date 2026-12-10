@@ -3,23 +3,24 @@
 export const metadata = {
   title: '配置：孤行与各栏齐底',
   sidebarTitle: '孤行与各栏齐底',
-  description: '换栏时不让行和块被拆散的规则，以及让各栏底部平齐的各种调整手段',
+  description: '换栏与分页时防止段落和标题被拆散的流控规则，以及让各栏底部平齐的排版微调手段',
   lang: 'zh',
   lastUpdated: '2026-10-24',
   readingTime: '15分钟',
   order: 10,
   parent: 'configuration',
-  plainSummary: "本页讲Postext怎样决定一栏或一页在哪里结束。一个段落不应只留一行在栏顶或栏底，标题也不应和它下面的正文分开。这些规则可能让某一栏比其他栏短。这时Postext会按固定的顺序做一些小调整，让每一栏在同一高度结束。本页列出每条规则和每种调整，以及怎样查看用了哪一种。",
+  plainSummary: "本页讲解Postext如何决定一栏或一页在何处结束。排版时，段落不应只留单行落在栏顶或栏底，标题也不该与下方的正文分离，短小的末行更会破坏段落收尾的节奏。避开这些别扭断点的规则，有时会让某一栏略短于相邻栏；这时Postext会按出版级优先顺序自动做几步温和微调，让每一栏都在同一高度齐底收尾。下文将逐一列出所有流控规则与齐底手段，并说明如何在输出的几何数据中查看具体触发了哪一项。",
 };
 
 # 配置：孤行与各栏齐底
 
+<Illustration name="PageFlowRules" data='{"title":"启用孤行控制与各栏齐底前后的对比","desc":"未启用排版规则时会出现悬挂标题、孤立单行与参差栏底；Postext自动保持关联块不拆分并齐平栏高。","caption":"无需手动插入分页符，Postext自动避免悬挂标题、孤行与参差不齐的栏底。","beforeTitle":"未启用流控规则","afterTitle":"启用Postext规则后","widowBadge":"顶部段末孤行","orphanBadge":"底部悬挂标题","unbalancedBadge":"各栏高度不齐","balancedBadge":"各栏齐底均衡","keepBadge":"标题与首段同页"}' />
 
 ## 段首孤行、段末孤行、孤字与不拆分规则
 
-这些缺陷值背后的机制见[断词与两端对齐](/zh/docs/justification)。本节列出控制它们的`bodyText`配置键。
+分栏和分页时，最影响阅读观感的往往不是字距，而是“断在错误的位置”——段落的最后一行被孤零零甩到下一页顶部，或是一段话刚起个头就换到下一栏，又或者列表和引出它的冒号被硬生生拆开。
 
-除了断词和间距上下限，正文配置还提供一组软规则，用来防止在结构上别扭的地方拆开段落。它们都以缺陷值（demerits）的形式交给Knuth-Plass断行算法：引导版面选择干净的断点，但从不当作硬性规则强制执行。把某个`*Penalty`值设为`0`，就相当于关闭对应的规则。
+在Postext中，这组控制项并不作为“一刀切”的硬性禁令来执行，而是以**缺陷值**（demerits）的形式交由Knuth-Plass断行与分栏算法统筹权衡：它们引导版面避开结构别扭的断点，但在实在无法两全时绝不把版面卡死。将任一`*Penalty`设为`0`，即可关闭对应的惩罚项；有关缺陷值机制的底层原理，见[断词与两端对齐](/zh/docs/justification)。
 
 <table>
   <thead>
@@ -35,164 +36,164 @@ export const metadata = {
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>避免段落在下一栏顶部只剩不足<code>orphanMinLines</code>行就结束。在<code>japan</code>地区的字符网格（<code>cjk.grid</code>）上默认为<code>false</code>。</td>
+      <td>避免段落在下一栏顶部只剩不足<code>orphanMinLines</code>行便结束（即段末孤行）。在<code>japan</code>地区的字符网格（<code>cjk.grid</code>）上默认为<code>false</code>。</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>段落被拆开时，下一栏顶部至少要有的行数。仅在<code>avoidOrphans</code>为<code>true</code>时起作用。</td>
+      <td>段落跨栏拆分时，下一栏顶部至少保留的行数。仅在<code>avoidOrphans</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>违反段末孤行（orphan）约束时加上的缺陷值。值越高，算法越强烈地避免段末孤行；<code>0</code>关闭该惩罚。</td>
+      <td>违反段末孤行（orphan）约束时附加的缺陷值。数值越高，算法越倾向于避开段末孤行；设为<code>0</code>则关闭该项惩罚。</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为<code>true</code>时，列表项也受段末孤行保护（不只是段落）。仅在<code>avoidOrphans</code>为<code>true</code>时有效。</td>
+      <td>为<code>true</code>时，列表项同样受段末孤行保护，不仅限于普通段落。仅在<code>avoidOrphans</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>避免段落在当前栏底部只有不足<code>widowMinLines</code>行就开始。在字符网格（<code>cjk.grid</code>）上默认为<code>false</code>：页面排满网格所数的行数。</td>
+      <td>避免段落在当前栏底部只排了不足<code>widowMinLines</code>行便被迫换栏（即段首孤行）。在字符网格（<code>cjk.grid</code>）上默认为<code>false</code>，以铺满网格规定的整页行数。</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>段落被拆开时，当前栏底部至少要有的行数。仅在<code>avoidWidows</code>为<code>true</code>时起作用。</td>
+      <td>段落跨栏拆分时，当前栏底部至少保留的行数。仅在<code>avoidWidows</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>违反段首孤行（widow）约束时加上的缺陷值。<code>0</code>关闭该惩罚。</td>
+      <td>违反段首孤行（widow）约束时附加的缺陷值。设为<code>0</code>可关闭该项惩罚。</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为<code>true</code>时，列表项也受段首孤行保护。仅在<code>avoidWidows</code>为<code>true</code>时有效。</td>
+      <td>为<code>true</code>时，列表项同样受段首孤行保护。仅在<code>avoidWidows</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>短列表被拆在两栏或两页之间：正文中不超过<code>shortListMaxItems</code>项的列表，例如三项的列表排成1 + 2。<code>avoidOrphansInLists</code>和<code>avoidWidowsInLists</code>让同一列表项的各行不被拆开，这条规则则让同一列表的各项不被拆开。<code>'allow'</code>：这类列表和其他列表一样，在栏结束处拆开。<code>'warn'</code>：排法相同，并报告每个被拆开的列表（一条<code>shortListSplit</code>警告，见<a href="/zh/docs/configuration-programmatic-usage#文档中的警告">文档中的警告</a>）。<code>'avoid'</code>：列表整体排出；栏中已有内容的下方放不下时，它移到下一栏，紧挨在它上面的标题和引出它的冒号行（<code>keepColonWithList</code>）随它一起移走。比空栏还高的列表和其他列表一样拆开，并报告。<code>:::callout</code>内的列表遵循框自己的拆分规则，<code>:::toc</code>和<code>:::index</code>的条目不算列表。postext 1.28起。</td>
+      <td>控制正文中条目数不超过<code>shortListMaxItems</code>的短列表是否允许跨栏或跨页拆分（例如把三项拆成1 + 2）。<code>avoidOrphansInLists</code>与<code>avoidWidowsInLists</code>保护单个列表项内部不断开，本设置保护的则是整个短列表不被拆散。<code>'allow'</code>：与普通列表一样在栏底正常拆分。<code>'warn'</code>：排法不变，但对每个被拆分的短列表发出一条<code>shortListSplit</code>警告（见<a href="/zh/docs/configuration-programmatic-usage#文档中的警告">文档中的警告</a>）。<code>'avoid'</code>：将短列表视作整体；当前栏下方空间不足时整体移至下一栏，紧邻其上的标题与引出列表的冒号行（<code>keepColonWithList</code>）也一并跟走。若短列表本身比一整栏还要高，则仍按普通列表拆分并发出警告。<code>:::callout</code>内的列表遵循标注框自身的拆分规则；<code>:::toc</code>与<code>:::index</code>条目不计入列表。自postext 1.28起。</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>对<code>shortListSplit</code>而言，列表最多有多少项才算短列表，嵌套列表的项也计算在内。取整数，至少为1。postext 1.28起。</td>
+      <td>对<code>shortListSplit</code>而言，“短列表”最多包含的条目数（嵌套列表的条目一并计入）。取整数，最小为1。自postext 1.28起。</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>避免段落以很短的末行结束，即<em>孤字</em>，例如单独一个短词。开启<code>optimalRagged</code>时，齐左排的文字也适用。中文、日文或韩文段落不会以只有一个字符（单独或连同其后的收尾标点）的行结束（孤字）：只要上一行在字距上限之内仍能两端对齐，就把最后一个字符让给这一行。左对齐、右对齐或居中的行同样让出这个字，因此少一个字；设置<code>cjk.grid.fullLines</code>（稿纸）后，这样的行每个格子都填满，段落可以以一个字结尾。</td>
+      <td>避免段落以过短的末行（<em>孤字</em>，例如单独一个短词）收尾；开启<code>optimalRagged</code>后，齐左排文本同样适用。对于中文、日文或韩文段落，则避免末行只落单一个汉字或假名（单独或连同收尾标点）：只要上一行在字距上限内仍能两端对齐，就会把最后一个字让给末行；左对齐、右对齐或居中对齐的段落也会同样让出这个字（上一行少一字）。但在启用<code>cjk.grid.fullLines</code>（原稿纸模式）时，每行必须填满所有字格，因此允许段落以单个字结尾。</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>段落末行的阈值，以词间空格而不是字母计数：末行宽度小于<code>runtMinCharacters × normalSpaceWidth</code>像素时即为孤字。在大多数正文字体中，一个词间空格是四分之一到三分之一em，约为半个小写字母宽，所以默认值20捕捉的是短于4到7 em的末行，大约8到12个字母。如果想捕捉短于约N个字母的末行，把它设为2 × N左右。</td>
+      <td>判定孤字的末行宽度阈值，按“词间空格宽度”而非字符数计算：当末行实际宽度小于<code>runtMinCharacters × normalSpaceWidth</code>像素时，视为孤字。多数正文字体的一个词间空格约为1/4到1/3 em（大约相当于半个小写字母宽），因此默认值20大约对应4到7 em、约8至12个字母的短行。若希望拦截短于大约N个字母的末行，可将该值设为2 × N左右。</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>注入Knuth–Plass平方缺陷值公式中的等效劣度（与行的<em>劣度</em>同一尺度，劣度在10000处饱和）。<code>0</code>关闭该惩罚。</td>
+      <td>注入Knuth–Plass平方缺陷值公式中的等效劣度（与单行<em>劣度</em>同尺度，劣度上限在10000处饱和）。设为<code>0</code>则关闭该项惩罚。</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>按末行短了多少来缩放孤字惩罚：宽度为<em>w</em>、低于阈值<em>t</em>的末行，代价是<code>runtPenalty × (1 − w / t)</code>，而不是整个惩罚值。这样两个词的结尾比一个词的代价低，当上面某一行能匀出一个词时，断行器会把它拉下来（'…sallies of' / 'our minds.'，而不是'…sallies of our' / 'minds.'）。默认关闭：每个孤字代价相同，断行器保留上面较紧的行。</td>
+      <td>按末行短缺的程度分级计算孤字惩罚：对于宽度为<em>w</em>且低于阈值<em>t</em>的末行，惩罚记为<code>runtPenalty × (1 − w / t)</code>，而非一律扣除全额惩罚。开启后，两个词结尾的代价比单个词更低，只要上方某行能匀出一个词，断行器就会顺势拉下来（例如排成'…sallies of' / 'our minds.'，而非'…sallies of our' / 'minds.'）。默认关闭：所有孤字代价相同，断行器会优先维持上方各行较紧凑的间距。</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为<code>true</code>时，列表项也计入孤字惩罚。仅在<code>avoidRunts</code>为<code>true</code>时有效。</td>
+      <td>为<code>true</code>时，列表项同样计入孤字惩罚。仅在<code>avoidRunts</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>惩罚无法避免孤字时，改为把段落排短一行：词间距收紧（不低于<code>minWordSpacing</code>），如果单靠这一点还挤不下，再加上少量负字距。以下情况拒绝排短，孤字保留：会把一行两端对齐的文字拉伸到超过<code>maxWordSpacing</code>，或段落中已有更松的两端对齐行时超过那一行；或者会让更多的行因词间距超过正常空格的3倍而改为齐左排。齐左排的文字词间距保持原宽，所以只有字距参与调整。需要开启<code>optimalLineBreaking</code>和<code>avoidRunts</code>（齐左排的文字还需要<code>optimalRagged</code>）。</td>
+      <td>当惩罚机制仍无法避免孤字时，尝试收紧段落以减少一行：先将词间距向<code>minWordSpacing</code>收拢，若仍差一点，再施加轻微的负字距。以下情况会放弃收紧、保留孤字：收紧后导致某行两端对齐文字的词间距超出<code>maxWordSpacing</code>（或段落里已有更松的行时超出该行），或者会导致更多行因词间距超过正常空格3倍而退回齐左排。齐左排段落的词间距固定不变，此时仅通过负字距微调。需要同时开启<code>optimalLineBreaking</code>与<code>avoidRunts</code>（齐左排还需开启<code>optimalRagged</code>）。</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>修正孤字时最多可以使用的字距，单位为千分之一em（InDesign的单位：10 = 每个字符0.01 em），以收紧的方式施加。<code>0</code>表示只靠词间距来修正。</td>
+      <td>消除孤字时允许施加的最大收紧字距，单位为千分之一em（与InDesign相同：10 = 每字符缩窄0.01 em）。设为<code>0</code>表示仅靠调整词间距来消除孤字。</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>施加在“未用栏空间”平方代价上的权重。值越高，版面越倾向于把栏填满；<code>0</code>完全取消空白压力。</td>
+      <td>施加在“未用栏空间”平方代价上的权重。数值越高，版面越倾向于尽量填满当前栏；设为<code>0</code>则完全取消填充压力。</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>段落以直接引出列表的冒号结尾时，不让带冒号的末行与列表分开：如果放下这个段落后，第一个列表项没有空间在同一栏或同一页开始，就把末行（段落只有一行时则是整个段落）连同列表移到下一栏。多少空间才算够由<code>colonListRoom</code>决定。当这条规则要把整个段落推走，而栏中紧挨在它前面的是一串标题时，这些标题也会一起移走，以便<code>headings.keepWithNext</code>继续成立。</td>
+      <td>当段落以直接引出列表的冒号结尾时，防止冒号行与列表被栏尾拆开：若排完该段后当前栏或页已放不下列表的第一项，便把末行（若该段只有一行，则连同整段）一并移至下一栏，具体所需空间由<code>colonListRoom</code>决定。若整段被推走且其上方紧邻一串标题，这些标题也会同步下移，确保<code>headings.keepWithNext</code>依然成立。</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td><code>keepColonWithList</code>要求在冒号行下面留出的空间。<code>'item'</code>：按列表的段首孤行和段末孤行规则，第一个列表项能在栏底留多少，就要求多少空间：允许在那里拆开时为一行，规则要求它保持完整时（比如两行的列表项）则为整个列表项。<code>'line'</code>：一行，与postext 1.4及更早版本相同；这时被那些规则保持完整的第一个列表项会单独移到下一栏，把冒号行留在栏底。在<code>configVersion</code> 6之前保存、且书中有以冒号引出的列表的配置，读取时采用<code>'line'</code>（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。其他任何值都按<code>'item'</code>读取。</td>
+      <td><code>keepColonWithList</code>要求在冒号行下方预留的最小空间。<code>'item'</code>：依据列表的段首与段末孤行规则决定——若首项允许拆开则预留一行，若规则要求首项完整保留（例如两行高的列表项）则预留整项高度。<code>'line'</code>：固定预留一行，与postext 1.4及更早版本一致；此时需要保持完整的首项会独自移到下一栏，把冒号行留在栏底。对于在<code>configVersion</code> 6之前保存且包含冒号引出列表的配置，读取时会保持<code>'line'</code>（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）；其余任意值按<code>'item'</code>处理。</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>允许一栏或一页以断词结束（InDesign的<em>Hyphenate Across Column</em>）。设为<code>false</code>时，跨越分栏处的段落会重新断行，使它在本栏的最后一行以完整的词结束；差额由上面各行的词间距在<code>maxWordSpacing</code>和<code>minWordSpacing</code>范围内吸收。这是一种偏好：如果在这些范围内找不到能避免断词的断点，连字符就保留。它会尝试段落的每一个分栏点：第一个分栏点，以及之后落在整栏结束处的分栏点，在一次重新断行中处理；之后落在其他位置的分栏点（为避免段首孤行而提前换栏处、截平的区段）则从那一栏开始另做一次重新断行，前面各栏已排好的行保持原有断点，只重排其余部分。<code>'withinPage'</code>只守护结束一页的那些行，别的行不管：一个词可以断在同一页的两栏之间，而一页的最后一行只要范围允许就以完整的词结束。它改动的行比<code>false</code>少，这在三栏及以上的版式里有分量，因为每三个栏尾中有两个在页内；单栏时两个值排出的行相同。如果一页中某栏之后再没有接收文字的栏，这一栏就算结束它所在的页：专放浮动体的侧栏不接收文字，被表格或图片占满的栏也不接收。框的正文不受影响。开启<code>optimalRagged</code>时，齐左排的段落也同样重新断行：它的词间距保持原宽，所以只有行尾移动。每次重新断行都要再测量一遍段落，因此栏尾断词很多的书排版会稍慢一些。需要开启<code>optimalLineBreaking</code>，齐左排的文字还需要<code>optimalRagged</code>。</td>
+      <td>控制是否允许一栏或一页以断词连字符结尾（对应InDesign的<em>Hyphenate Across Column</em>）。设为<code>false</code>时，跨栏段落会重新断行，力求本栏末行以完整单词结束，多出或缺少的宽度由上方各行在<code>maxWordSpacing</code>与<code>minWordSpacing</code>之间消化；这仍是一项软偏好，若范围内找不到可行断点，连字符依然保留。引擎会逐一处理段落的每个分栏点：首个分栏点及之后落在整栏末尾的分栏点在一次重排中完成；若后续出现因避让段首孤行而提前换栏或被截平的分栏点，则从该栏起另做一次重排，前面各栏已定型的断点保持不动。<code>'withinPage'</code>仅守护每页的最后一栏——同一页内的栏间仍可断词，只要范围允许，页尾行则尽量以完整单词收尾；这在三栏及以上版式中尤为实用（因为三分之二的栏尾都在页内），单栏版式下二者效果相同。若某栏之后同页内再无承接正文的栏（例如右侧仅为浮动体侧栏或被整栏图表占满），该栏即视为页尾栏。标注框内的正文不受此项影响。开启<code>optimalRagged</code>时，齐左排段落也会重排，因其词间距固定，重排只移动行尾。每次重排都需重新测量段落，因此栏尾断词频繁的书稿排版耗时可能会略增。需开启<code>optimalLineBreaking</code>（齐左排还需<code>optimalRagged</code>）。</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>以段落收尾的<code>:::paragraphs</code>容器下方、即该段落与其后块之间的间距（见<a href="/zh/docs/configuration-styles#paragraphs容器"><code>:::paragraphs</code>容器</a>）。<code>'collapse'</code>：取样式的<code>spaceBetween</code>和<code>marginBottom</code>以及容器周围文字的段间距（开启<code>paragraphSpacing</code>时为一行；在框内则取框的段间距）中的较大者，再与下一个块自己在上方保留的间距合并，与连续正文中两个段落之间的处理相同：参考文献下面的标题与它相距自己的<code>marginTop</code>，而不是这个外边距再加上条目的间距。<code>'add'</code>：与postext 1.4及更早版本相同，在网格对齐前只在最后一行下面放样式自身的间距，再加上下一个块自己的上方间距，不计段间距，所以容器之后的段落可能比其他任何段落都更贴近它。在<code>configVersion</code> 8之前保存、声明了段落样式、且书中含有这种容器的配置，读取时采用<code>'add'</code>（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。无论哪种方式，负的<code>marginBottom</code>都会把下一个块往上拉。段落样式可以为自己的容器另定规则（<code>containerSpacing</code>，自postext 1.28起）。</td>
+      <td>控制以段落收尾的<code>:::paragraphs</code>容器与其后方文本块之间的间距合并方式（见<a href="/zh/docs/configuration-styles#paragraphs容器"><code>:::paragraphs</code>容器</a>）。<code>'collapse'</code>：取样式的<code>spaceBetween</code>、<code>marginBottom</code>与周围正文段间距（开启<code>paragraphSpacing</code>时为一行，框内则取框的段间距）三者中的最大值，再与下方块自身的上方间距折叠合并——这与普通正文两段之间的行为完全一致（例如参考文献后的标题只隔着自身的<code>marginTop</code>，不会额外叠加条目间距）。<code>'add'</code>：沿用postext 1.4及更早版本的行为，在网格对齐前仅将样式自身间距与下方块上方间距简单相加、不计段间距，有时会让后续段落贴得过近。对于在<code>configVersion</code> 8之前保存、声明了段落样式且书中用到此类容器的配置，读取时采用<code>'add'</code>（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。无论采用哪种模式，负值<code>marginBottom</code>都会向上拉近后续块。段落样式也可通过<code>containerSpacing</code>单独指定（自postext 1.28起）。</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>段落样式未设置的字体、字号、行距、字重和颜色在框内取自何处（postext 1.52 起，#1119）。<code>'box'</code>：取框的正文，因此只设<code>textAlign</code>的样式既可用于衬线体的框，也可用于无衬线体的框；样式自己设定的字段保持不变。<code>'document'</code>：取文档的正文，与 postext 1.51 及以前相同。在<code>configVersion</code> 17 之前保存且声明了段落样式的配置按<code>'document'</code>读取（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
+      <td>当段落样式位于标注框内且未显式设定字体、字号、行距、字重或颜色时，从何处继承这些属性（自postext 1.52起，#1119）。<code>'box'</code>：继承当前框的正文样式，因此一个仅设定<code>textAlign</code>的样式可以同时通用于衬线体框和无衬线体框，样式自身已指定的属性保持不变。<code>'document'</code>：继承文档全局正文，与postext 1.51及以前版本一致。在<code>configVersion</code> 17之前保存且声明了段落样式的配置，读取时采用<code>'document'</code>（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
     </tr>
   </tbody>
 </table>
 
-**关于孤字**。孤字是指段落的末行太短，不像一行正常的文字，通常是一两个短词孤零零地落在段落末尾。由于判断依据是这一行的像素长度与正常空格宽度之比，`runtMinCharacters`会自动适应当前字号。视觉宽度超过`runtMinCharacters × spaceWidth`的短词没有问题；比这窄（或真正单独一个）的词会招来孤字惩罚。阈值以词间空格计数，而词间空格约为字母宽度的一半：默认值20相当于大约8到12个字母的末行。每个孤字都承担完整的惩罚值，所以在两个都低于阈值的结尾之间，断行器会保留上面较紧的行；`gradedRuntPenalty`则按短缺程度给每个结尾定价，较长的结尾胜出。给对数学感兴趣的读者：在默认的`runtPenalty`为1000时，避免孤字的优先级高于任何需要大约r≈2.15以内词间距拉伸的其他断点组合。
+**关于孤字**。所谓“孤字”，是指段落最后一行太短，在视觉上不像完整的一行——常见情形是一两个短词孤零零地挂在段末。由于判定标准看的是末行像素宽度与正常空格宽度之比，`runtMinCharacters`会自动适应正文字号的变化。视觉宽度超过`runtMinCharacters × spaceWidth`的短词可以放心放行；窄于该阈值（或真正落单）的词才会触发惩罚。以词间空格为单位计算，而一个空格约占字母宽度的一半，因此默认值20大致对应8到12个字母的末行。默认情况下所有孤字承担相同的惩罚值，因此在两个都低于阈值的收尾方案之间，断行器会保留上方更紧凑的那一行；而开启`gradedRuntPenalty`后，惩罚会随短缺程度递减，较长的末行会胜出。如果你关心背后的数学尺度：在默认`runtPenalty`为1000时，避开孤字的优先级高于任何词间距拉伸幅度在r ≈ 2.15以内的替代断行方案。
 
-<strong>软规则，不是硬规则。</strong>这些规则都不能*阻止*某个断点，引擎总会给出一个版面。它们是缺陷值：算法在一次全局优化中权衡劣度、断词代价、适配等级的平滑度和这些结构性惩罚，选出总代价最低的断点组合。如果需要更硬的保证，就提高惩罚值；如果某篇文档放宽惩罚后读起来更好，就降低它。
+<strong>软规则，不是硬规则。</strong>上述任何一项都不会强行<em>封死</em>断点，引擎始终保证能够排出页面。它们本质上是缺陷值：算法在全局优化中同时权衡单行劣度、断词代价、适配等级的平滑度以及这些结构性惩罚，从而挑出总代价最低的方案。如果你需要更严格的把关，不妨调高对应惩罚值；如果某类版面放宽约束反而更舒展，也可以适当调低。
 
 
 ## 各栏齐底
 
-出版方要求每一栏都从页面顶部开始、在页面底部平齐结束。分页规则（段首孤行和段末孤行保护、标题与正文不分离、不可拆分的图）自然会留下短栏，即栏底空着一个或多个基线网格行。启用齐底后，引擎会像排版工人那样处理，按书刊编辑的优先顺序依次使用以下手段：
+专业书刊出版通常要求跨页上的每一栏都在顶线平齐起排，并在底线齐平收尾。但分页保护规则（防段首与段末孤行、标题不与正文分离、禁止拆分的插图）难免会留下短栏——栏底空出一个或多个基线网格行。开启各栏齐底后，引擎会像经验丰富的排版编辑那样，严格依照下列优先顺序逐项微调，将各栏拉平：
 
-1. **收尾的框**：结束一个短栏的标注框整体下移，下移量正好等于其底部下方的空余，使它的下边缘落在页面最后一个网格位置上，与相邻栏的最后一行平齐。即使空余不足一行，只要没有内容移入另一栏，它也会占满这段空余。默认情况下这一手段先于其他所有手段执行，并占用整段空余，所以为上方段落作注的框，最后可能离那个段落好几行远；`closingBox: 'last'`让标题、列表结尾和其他间距手段先占用整行，框只占它们剩下的部分；`closingBox: 'off'`则从不移动它。
-2. **有安全区的图片**：设了安全区（`Resource.safeArea`，见[文档格式 › 安全区](/zh/docs/document-format-resources#安全区)）的图片，如果以行内方式排在短栏里，或者作为只占这一栏的浮动体排在栏顶或栏底，就按整数个网格行增高，在安全区以内裁切，直到这一栏排满，或者裁切到了安全区为止。图片变高不会在页面上留下空洞，所以这一手段在增加任何空白之前执行；在栏首要保持平齐的页面或区段上（见下文），位于栏顶的浮动体不会增高。记录为`flexFigure`。这一手段没有单独的设置：只有资源标出了安全区的图片才会增高。
-3. **标题**：在短栏内各标题的上外边距中增加整数个网格行。需要多行且栏内有多个标题时，这些行分配给各个标题，最重要的标题总是分得最多（`h2`比`h3`多）。位于栏顶的标题从不加空，因此各栏始终从页面顶部开始。唯一的例外是：在文字流继续到下一页的页面上，紧接在栏首图或表下方的标题，空间会加在这个标题上方、图的下方。一个标题这样最多先加`maxLinesBeforeLoose`行（默认两行），然后轮到后面的手段；只有它们再也补不了时，标题才继续加行，直到`maxLinesPerHeading`。
-4. **列表结尾**：标题无法吸收全部空余时，在列表或编号列表结束处增加一个网格行（列表后的空白读起来很自然），每个列表结尾所加的行数有上限。
-5. **公式、框和图的下方**：接着，在独立公式或标注框之下、文字接续之处增加一个网格行（`stretchAfterDisplays`；看起来就像该元素自己的边距），再在栏首的图或表之下增加（`stretchAfterFloats`，上限为`maxLinesAfterFloat`）。
-6. **放松段落**：作为最后手段，把栏内某一段重新断行，使其多出一行（即TeX的`\looseness=+1`），并选最长的段落，让增加的词间距分散得看不出来。只有每一行都保持在<strong>`bodyText.maxWordSpacing`以下</strong>时，放松后的方案才会被采用，文字灰度绝不超出你已配置的限度。需要启用`bodyText.optimalLineBreaking`。
+1. **收尾的框**：当标注框恰好落在短栏末尾时，将它整体下移，下移量等于其底部下方多余的空隙，使底边稳稳落在页面最后一个网格线上，与邻栏末行齐平。哪怕空隙不足一整行，只要不把后续内容挤入下一栏，它也能贴底收齐。默认情况下这一步最先执行，并且会一次吸干全部空余——如果上方空出好几行，原本为上方段落作注的框就会被拉远；设为`closingBox: 'last'`可让标题、列表结尾和其他手段先吃掉整行空隙，框只补足最后不足一行的零头；设为`closingBox: 'off'`则完全不移动该框。
+2. **有安全区的图片**：如果图片资源标注了安全区（`Resource.safeArea`，见[文档格式 › 安全区](/zh/docs/document-format-resources#安全区)），并且正以行内形式或单栏顶部/底部浮动体的形式留在短栏中，引擎会按整数个网格行将其略微增高、在安全区范围内智能裁切，直到填满本栏或触及安全区边界为止。由于图片长高不会在版心制造额外白洞，这一步排在所有“加空白”的手段之前；不过在要求各栏顶部平齐的页面或区段上（见下文），栏首的浮动体不会增高。这一操作记录为`flexFigure`，无需额外配置，只对声明了安全区的图片生效。
+3. **标题**：在短栏内各标题的上方外边距中补入整数个网格行。如果需要多行且栏内不止一个标题，增量会按重要程度分配，`h2`总是比`h3`分得更多。位于栏顶的标题绝不加空，以保证各栏始终顶格齐头；唯一的例外是：当文字流顺延至下一页时，若标题紧接在栏首图或表下方，空白会加在标题上方、图表的下方。默认每处标题先分担`maxLinesBeforeLoose`行（默认两行），随后把机会让给后面的手段；只有后面的手段仍补不满时，标题才继续加空至`maxLinesPerHeading`。
+4. **列表结尾**：标题吸收不完时，在无序或有序列表结束处补入一个网格行（列表后的留白本身非常符合阅读直觉），具体上限由配置控制。
+5. **公式、框和图的下方**：接着，依次尝试在独立公式或标注框下方与正文的衔接处加一个网格行（`stretchAfterDisplays`，视觉上等同于元素自身的下边距），再在栏首图或表下方加空（`stretchAfterFloats`，上限为`maxLinesAfterFloat`）。
+6. **放松段落**：作为最后手段，选取栏内最长的一段话重新断行，让它多排出一行（即TeX中的`\looseness=+1`），使增加的词间距平摊在最多行里、几不可察。只有当全段每一行都保持在<code>bodyText.maxWordSpacing</code><strong>上限以内</strong>时，放松方案才会被采纳，绝不破坏你设定的版面灰度上限。此项需开启`bodyText.optimalLineBreaking`。
 
-在字符网格上（`cjk.grid`，见[中文排版 › 字符网格](/zh/docs/chinese-layout#字符网格)），每个字占一个1 em宽的格子，行与行按网格的行距排列，这个行距同时也就是基线网格。和竖排一样，网格上默认不做齐底：在网格上逐行排的页面，就像GB/T 9704按每页22行、每行28字计数那样，短栏就让它短着。配置中设了`enabled: true`时，使用的是保持网格的手段：标题、列表结尾、行间公式和图都按整数个网格行加空，其下的文字整行下移；对于没有空行可让的标准，`gridLines: 'off'`把这些手段排除在外。中文或日文段落只有在任意两个字之间的间距都不超过`maxTracking`时才多排一行，也不对其中的字符另加字距：少一个字的行要把一个em分摊到各个字间，远超默认的0.01 em，所以在由整格组成的网格上，放松段落的手段通常找不到可用的段落。结束一栏的框和有安全区的图片本来就不受网格约束，在这里与在别处一样起作用。
+在字符网格（`cjk.grid`，见[中文排版 › 字符网格](/zh/docs/chinese-layout#字符网格)）上，每个汉字稳居一个1 em方格，行距本身就是基线网格。与竖排模式一样，字符网格默认不启用各栏齐底——严格按格计数的页面（例如GB/T 9704规定的每页22行、每行28字）往往宁可让短栏自然短一截。若你主动设`enabled: true`，引擎只会选用不破坏字格的手段：标题、列表结尾、行间公式与图均按整数个网格行加空，其下文字整行顺延；若某份标准连整行空行都不允许添加，可通过`gridLines: 'off'`关掉它们。至于放松段落，中日韩段落只有在每两个字之间都不超过`maxTracking`且不强行塞入额外字距的前提下才会多排一行：由于少排一字需要把整整1 em的余量分摊到各字间，远超默认的0.01 em，因此在整格网格上通常不会触发放松段落。收尾框与有安全区的图片则不受字格约束，行为与普通版式相同。
 
-只有当页面自然延续到下一页时，才会对该页最后一栏做齐底；一章的末页本来就可以短一截。这样的页面，以及由`trailing`截平的收尾区段，还会让各栏的栏首保持平齐：栏首为图或表时，不会在其下方加行（浮动体后手段）；在这样的图下方开栏的标题或框，无论`stretchAfterFloats`如何设置，都留在栏首；紧接在`span: 'page'`章首标题之下、与它同处一栏的标题也是如此。这样就不会为了让栏底对齐而让某一栏比旁边一栏起得更低。
+各栏齐底仅作用于文字自然延续到下一页的页面——章节末页本来就允许留白。在这些延续页以及由`trailing`截平的收尾区段上，引擎还会守住各栏的“齐头”底线：栏首若有图或表，绝不在其下方加行（跳过浮动体后拉伸）；紧贴栏首图表下方开栏的标题或标注框（无论`stretchAfterFloats`如何设置），以及紧接在`span: 'page'`章首标题下方同栏的标题，都会稳稳留在栏首，绝不为了凑平栏底而让某一栏的起头比邻栏矮上一截。
 
-这些设置位于`headings.balancing`下。
+以上控制项均位于`headings.balancing`配置节点下：
 
 <table>
   <thead>
@@ -208,138 +209,138 @@ export const metadata = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>是否让各栏底部平齐。在竖排（<code>layout.writingMode: 'vertical-rl'</code>）和字符网格（<code>cjk.grid.enabled</code>，postext 1.25起）上默认关闭；设为<code>true</code>时在那里也会开启。</td>
+      <td>是否启用各栏齐底。在竖排模式（<code>layout.writingMode: 'vertical-rl'</code>）和字符网格（<code>cjk.grid.enabled</code>，自postext 1.25起）上默认关闭；显式设为<code>true</code>即可在对应模式下开启。</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>单个标题上方最多可增加的网格行数。</td>
+      <td>单个标题上方最多允许增加的网格行数。</td>
     </tr>
     <tr>
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>在尝试后面的手段（列表结尾、公式和框、图、放松段落）之前，一个标题上方最多先加的网格行数。只有这些手段再也补不了时，标题才继续加行，直到<code>maxLinesPerHeading</code>；这样，只有一个标题的页面不会在段落还能多排一行时就在标题上方空出四行。取值不小于<code>maxLinesPerHeading</code>时，标题先加满全部行，与postext 1.27及之前相同；<code>0</code>表示先试其他手段，再在标题上方加行。自postext 1.28起；此前保存的文档保持原来的顺序（<code>pinLegacyLooseOrder</code>）。</td>
+      <td>在尝试后续手段（列表结尾、公式与框、图、放松段落）之前，单个标题上方最多先试探性增加的网格行数。只有后续手段仍补不满时，标题才继续加行直至<code>maxLinesPerHeading</code>，从而避免段落明明还能多排一行，标题上方却平白多出四行大空白。若该值不小于<code>maxLinesPerHeading</code>，标题会先一次性用满额度（与postext 1.27及之前一致）；设为<code>0</code>则先尝试其他手段，最后才由标题加行。自postext 1.28起；此前保存的文档保留旧顺序（<code>pinLegacyLooseOrder</code>）。</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>标题无法吸收全部空余时，允许在列表结束处增加网格行。</td>
+      <td>标题无法吸收全部空余时，是否允许在列表结束处补入网格行。</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>单个列表结尾之后最多增加的网格行数。</td>
+      <td>单个列表结束处最多允许增加的网格行数。</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在列表结尾手段之后，允许在短栏内的独立公式之下、标注框之下各增加一个网格行：其后的块下移一行。设为<code>false</code>时，公式和框下方的空白只由它们自己的边距决定；空余交给后面的手段，若仍补不满，该栏就短一截结束。自postext 1.28起。</td>
+      <td>在列表结尾手段之后，是否允许在短栏内的独立公式或标注框下方各增加一个网格行（使其后的块下移一行）。设为<code>false</code>时，公式和框下方的间距完全忠实于自身边距，剩余空隙交由后续手段处理；若仍补不满，该栏便短一截结束。自postext 1.28起。</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在列表结尾手段之后，允许在短栏栏首的图或表（顶部浮动体）下方增加网格行，让其下的文字下移，而不是让该栏短一截结束。在不延续到下一页的页面（一章的末页）上，以及由<code>trailing</code>截平的收尾区段中，从不这样做：那里各栏栏首保持平齐，最后一栏可以短一行结束。图下方的第一个块可能是前一页开始的段落的余下部分：它同样会下移，下移量是分页规则在栏底留出的那一行（段首孤行（widow）规则留空的一行，或者一个段落间距，其后已放不下文字）。设为<code>false</code>可让文字紧贴在图下方。浮动体跨多栏时，其下各栏要么一起下移，要么都不动，见<code>stretchAfterWideFloats</code>。</td>
+      <td>在列表结尾手段之后，是否允许在短栏栏首的图或表（顶部浮动体）下方增加网格行，将下方文字下移而非让该栏短一截结束。在不延续到下一页的页面（如章末页）及<code>trailing</code>截平的收尾区段上绝不触发——这些页面要守住各栏齐头，宁可最后一栏短一行结束。图表下方的首个块若是前一页段落的延续部分，同样会一起下移，下移量通常恰好是分页规则留在栏底的那一行（因段首孤行规则空出的一行，或因仅剩一个段间距而排不下下一行）。设为<code>false</code>可让文字紧贴图表下方。若浮动体跨多栏，各栏要么同步下移，要么一齐不动，详见<code>stretchAfterWideFloats</code>。</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>单个顶部浮动体下方最多增加的网格行数。</td>
+      <td>单个顶部浮动体下方最多允许增加的网格行数。</td>
     </tr>
     <tr>
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>用于跨两个及以上文字栏的图或表之下。取<code>'flush'</code>时，只有该浮动体下方的每个文字栏都加上同样的行数（各栏栏首因此保持平齐），或者所加的行正好补满该栏时，才让一栏下移；会让某一栏栏首下移、而该栏仍然短一截的行不会加上，空余交给放松段落。<code>'always'</code>把这样的栏当作任何浮动体下方的栏来处理，与postext 1.27及之前相同。其他取值都按<code>'flush'</code>处理。自postext 1.28起；此前保存的文档保持<code>'always'</code>（<code>pinLegacyWideFloatStretch</code>）。</td>
+      <td>针对跨越两栏及以上正文的图或表。取<code>'flush'</code>时，只有当该浮动体下方的所有文字栏都能加上相同行数（各栏起头依旧齐平），或者所加行数刚好补满某一栏时，才允许下移——绝不让某一栏头顶凹陷下去却依然短一截，此时空余改由放松段落吸收。取<code>'always'</code>时按普通顶部浮动体处理，与postext 1.27及之前一致。其余任意值均按<code>'flush'</code>处理。自postext 1.28起；此前保存的文档保留<code>'always'</code>（<code>pinLegacyWideFloatStretch</code>）。</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>最后手段：在<code>bodyText.maxWordSpacing</code>范围内，把短栏中的段落重新断行，放松一行（每段多一行）。</td>
+      <td>最后手段：在<code>bodyText.maxWordSpacing</code>限度内将短栏内的段落重新断行，放松增加一行。</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>同一短栏中最多可以有几个段落多排一行，从最长的段落开始。</td>
+      <td>同一短栏中最多允许多少个段落多排一行，按段落长度由长到短依次选取。</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>单靠词间距无法多出一行时，放松的段落还可以采用恰好能多出这一行的最小正字距。</td>
+      <td>当单靠拉大词间距仍不足以多排一行时，允许放松段落使用恰好能挤出该行的最小正字距。</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>该字距的上限，单位是每个字符千分之一em（10 = 0.01 em）。</td>
+      <td>上述正字距的上限，单位为每个字符千分之一em（10 = 0.01 em）。</td>
     </tr>
     <tr>
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>用本栏自己的段落填满被孤行、寡行规则留短一行的栏：不齐右的段落也可以多排一行；两端对齐的段落每一行的字间距都不超过 <code>bodyText.maxWordSpacing</code> 或该段原本最松的一行；若没有段落能多排一行，就把其中一段少排一行，让其后的断栏接住这一行。只有当页面的短栏因此变少时才保留。</td>
+      <td>尝试用本栏自身的段落填补因孤行、寡行规则而短了一行的栏：齐左排段落也可多排一行；两端对齐段落的每行词间距均不超过<code>bodyText.maxWordSpacing</code>或该段原有最松行；若无段落能多排一行，则尝试把其中一段收紧少排一行，好让后面待换栏的文本顺势接上来。只有当整页短栏总数确实因此减少时才会保留调整。</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>当某栏最后一个列表项距离再容纳一行只差不到一行时，收回该栏中列表不在基线网格上的间距：先收回列表的上边距，再平均收回条目之间的间距，只收回这一行所需的量，且仅在孤行与寡行规则保留这一行时生效。条目的行中引用了脚注、栏中有文字绕排，或列表从网格线开始（<code>snapTopToGrid</code>）时不起作用。默认关闭，已排好的文档页面保持不变。</td>
+      <td>当某栏最后一个列表项距离多容纳一行只差不到一行高度时，微幅收回该栏列表中未落在基线网格上的多余间距：先收回列表上边距，再平均收回条目间距，且只收回刚好够排入该行的量，仅在孤行与寡行规则允许保留这一行时生效。若列表行内含脚注引用、栏内存在文字绕排，或列表本身从网格线起排（<code>snapTopToGrid</code>）则不触发。默认关闭，以保持既有文档页码不变。</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>截平一章和整个文档的收尾区段：当文字流在页面排满之前结束（遇到章首页、<code>:::part</code>、结束一章的<code>placement: 'fixed'</code>框或文档结尾），且各栏长短不齐时，把它们截成一样高。区段上限为<code>ceil(Σ used / N / grid)</code>行，在上述手段处理完前面各页之后才计算。这样，一份较短的参考文献在每一栏都结束于同一高度，而不是排满第一栏、让最后一栏空一半。截平时遵守未截平区段所遵守的规则：如果一个不能跨越截线拆分的块（段首孤行和段末孤行最小行数要求保持完整的段落尾部、不可拆分的框）会越过截线（而渲染器会按栏框裁切，于是丢掉最后几行），或者某个标题会落在栏末而其正文却在下一栏开头（启用<code>headings.keepWithNext</code>时，即默认情况），截线就下移一行，最多下移三次，仍不行就放弃截平。如果某个块无法在栏首图下方截线留出的行中开始（段落在那里需要满足段末孤行（orphan）最小行数），它会转入该区段的下一栏，与未截平的栏一样，图则单独占一栏。栏底相差不超过一个网格行的各栏保持原样：最后一栏短一行结束是常见的收尾，截平只会挪动一行。截平作用于测量时所在的区段，页中由通栏框要求的截平也一样。postext 1.4及以前，如果末页的第一段文字曾先被分配给一个放不下它的区段（被浮动体整页占据的页面，或通栏框在前一页底部留下的窄区段），截平就耗在那个区段上，末页的所有行都留在第一栏。宽度不同的栏（两栏都有文字的一栏半版式）按面积截平，每栏的高度按其宽度加权，因为窄栏的一行容纳的文字更少。仅在<code>enabled</code>为true时生效。</td>
+      <td>截平一章或全书收尾区段的各栏高度：当文字流在页面尚未铺满前结束（遇到章首页、<code>:::part</code>、结束章节的<code>placement: 'fixed'</code>框或文档末尾）且各栏长短参差时，将它们拉平到同一高度。区段高度上限为<code>ceil(Σ used / N / grid)</code>行，并在前面各页完成齐底之后再做计算——例如一份简短的参考文献会优雅地平铺在各栏顶部，而非挤满第一栏却让最后一栏空着大半。截平严格遵守正文流控规则：若不能跨截线拆分的块（受孤行最小行数约束的段尾或不可拆分标注框）会越过截线导致渲染裁切，或某个标题将孤立留在栏末（默认<code>headings.keepWithNext</code>开启时），截线便下移一行，最多尝试三次，仍不妥则放弃截平。若栏首图下方留出的行数不够某个块起头（例如段落需要满足段末孤行最小行数），该块会顺延至下一栏，图则单独留在一栏，行为与未截平区段一致。各栏底部相差不超过一个网格行时保持原样（最后一栏略短一行属于自然收尾）。截平作用于最终排定文字的区段（页面中部的通栏打断区段同样适用）；在postext 1.4及以前，若末页首段曾先试排在一个放不下它的窄区段上，截平机会会被白白消耗在那个区段上，导致末页文字全挤在第一栏。对于栏宽不等的版式（如两栏均有文字的一栏半版式），引擎按面积对各栏高度加权截平，因为窄栏每行容纳的字数更少。仅在<code>enabled</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td><code>trailing</code>截平收尾区段时所用的单位（<code>beforeSpan</code>在移到下一页的框后面截平时也用它）。<code>'lines'</code>：文字采用自身行距的区段（索引、参考文献表、小字号的容器）按该行距的整行截平和重试；这个行距取区段内多数行共有的行高，不计标题和框。这样各栏最多相差一行，与正文区段一样。正文区段，以及两种行距各占一半的区段，仍像以前一样截在基线网格上。行高相同、行与行却相隔不足整行的区段（条目之间留空的参考文献、手工设了边距的索引分组）也是如此：每栏要有五分之四的行彼此相隔整数行。<code>'grid'</code>：每次截平都是整数个基线网格行，与postext 1.27及之前相同；那时截在网格上会让不在网格上的区段某一栏多进一行，截平失败后下移的距离又超过该区段的一行（各栏最多相差三行）。其他取值都按<code>'lines'</code>处理。自postext 1.28起；此前保存的文档保持<code>'grid'</code>（<code>pinLegacyTrailingStep</code>）。</td>
+      <td><code>trailing</code>截平收尾区段（以及<code>beforeSpan</code>在移至下一页的通栏框前截平）时使用的步进单位。<code>'lines'</code>：对于使用自身行距的区段（如索引、参考文献表或小字号容器），按该区段多数行共有的行高（不计标题与框）逐行截平和重试，保证各栏最多只差一行，与正文区段一致；普通正文区段、两种行距各占一半的区段，或行间未满整行间隔且每栏整行相连不足五分之四的区段（如条目间留空的参考文献、手工设边距的索引分组），仍按基线网格截平。<code>'grid'</code>：每次均按整数个基线网格行截平，与postext 1.27及之前一致（那时非网格区段截在网格上可能多出一行，重试下移又会超过一行，导致各栏最多相差三行）。其余任意值均按<code>'lines'</code>处理。自postext 1.28起；此前保存的文档保留<code>'grid'</code>（<code>pinLegacyTrailingStep</code>）。</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>截平通栏块前面留下的区段：当<code>span: 'page'</code>标注框即使经过截平仍放不进当前各栏下方，必须移到下一页或拆分（<code>calloutStyles[].keepTogether: false</code>）时，被它打断的各栏会被截成一样高（与收尾区段采用相同的截平上限），而不是第一栏排满页面、最后一栏短一截。该页作为显式分页处理，以免上述手段把最后一栏重新拉伸到页面底部；框或其放得下的部分随后位于截平后的各栏下方。仅在<code>enabled</code>为true时生效。</td>
+      <td>截平通栏块之前留下的区段：当<code>span: 'page'</code>标注框即使在前面各栏截平后仍放不进本页下方、必须整块移到下一页或拆开（<code>calloutStyles[].keepTogether: false</code>）时，先把框前被打断的各栏拉齐到同一高度（采用与收尾区段相同的上限），免得第一栏排到底而最后一栏短一截。该页随后按显式分页处理，避免前面的齐底手段把最后一栏重新拉回页底；标注框或其可容纳部分则接在截平后的各栏下方。仅在<code>enabled</code>为<code>true</code>时生效。</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>结束短栏的框何时占用其底部下方的空余（手段1，记录为<code>trailingCallout</code>）。<code>'first'</code>：先于其他所有手段，与postext 1.4及以前相同。框占用整段空余，即使有好几行，其上方的标题一行也分不到。<code>'last'</code>：在标题、列表结尾、行间公式和浮动体手段之后执行，它们先占用整行；框随上方的文字一起下移，然后只占用它们剩下的部分，通常不足一行，这样框底仍对齐最后一个网格位置，框也仍靠近它所注释的文字。<code>'off'</code>：从不执行；框保留其底部下方的空余，但其他手段在框上方加空时，仍可以把它整行下移，框下剩余的不足一行的空间保持不变。在末页上，框是唯一能让其底部与相邻栏对齐的手段，<code>'off'</code>让它留在文字流放置的位置。其他任何值都按<code>'first'</code>处理。区段中唯一一栏文字以框结尾时（单栏页面提前结束、下一个块另起下一页），该框不会移动：旁边没有可对齐的栏（postext 1.19起）。</td>
+      <td>结束短栏的标注框何时吸纳底部空余（对应手段1，记录为<code>trailingCallout</code>）。<code>'first'</code>：最先执行，与postext 1.4及以前一致——由框独占全部空余，哪怕高出好几行，上方的标题也一行不分。<code>'last'</code>：留到标题、列表结尾、行间公式和浮动体手段之后执行，让它们先用整行补齐，框随上方文字顺延下移后，仅吸收最后剩下的零头（通常不足一行），既让框底对齐最后一个网格点，又避免框离它所注释的正文太远。<code>'off'</code>：不主动挪动该框，但上方其他手段加空时仍会顺带把框整行下推，框下原本不足一行的零头保持不变；在末页上，框是唯一能让其底部与邻栏对齐的手段，设为<code>'off'</code>则让它停在文字流原本落定的位置。其余任意值均按<code>'first'</code>处理。此外，当区段中仅有一栏文字并以框收尾（如单栏提前结束并换页）时，由于旁边没有可对齐的栏，该框不会移动（自postext 1.19起）。</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>用于字符网格：是否允许按整数个网格行加空的手段（标题上方、列表结束处、行间公式或框下方、栏首图下方）运行。这些手段让每个字都留在自己的格子里；<code>'off'</code>适合按页计算行数的标准，让该栏短一截结束。不在网格上时不起作用。其他任何值都按<code>'allow'</code>处理。自postext 1.25起。</td>
+      <td>专用于字符网格：决定是否允许按整数个网格行加空的手段（标题上方、列表结尾、行间公式或框下方、栏首图下方）运行。这些手段能确保每个汉字稳居字格内；设为<code>'off'</code>则会关闭它们，适配严禁插入额外空行的按页计行规范，让短栏自然短一截结束。非字符网格模式下不起作用。其余任意值均按<code>'allow'</code>处理。自postext 1.25起。</td>
     </tr>
   </tbody>
 </table>
 
 ### 哪个手段起了作用
 
-排版引擎把用过的每个手段记录在它所作用的块上，即`buildDocument`返回的VDT中的`block.balancing`。校样、测试或报告可以据此说明某一栏为何平齐，以及哪些栏没有任何手段能补齐。齐底没有处理的块不带`balancing`，用`enabled: false`构建的文档则完全没有。
+每次排版完成后，引擎都会把实际用到的齐底手段记在对应元素的`block.balancing`字段上（位于`buildDocument`返回的VDT数据中）。无论是生成校样报告、编写自动化测试还是排查某栏为何未能拉平，都可以直接读取这组记录；未经齐底处理的块不会携带`balancing`字段，而`enabled: false`的文档则完全没有该字段。
 
-在字符网格上，文档会说明某一栏为何可能短一截：页面在网格上、配置又没有开启齐底，因而齐底关闭时，`doc.gridBalancing`为`{ off: true }`；齐底运行但不带整行手段时，它为`{ gridLines: 'off' }`。仍然偏短的栏带有`column.gridRefused`，即网格不允许它使用的手段（段落只有把字匀开到格子之外才能多排一行时为`'looseParagraph'`，在`gridLines: 'off'`下则是各个整行手段）。不在网格上时两者都不存在。
+在字符网格模式下，文档还会明确交代某一栏未能齐底的原因：若页面启用了网格且未显式打开齐底，`doc.gridBalancing`为`{ off: true }`；若开启了齐底但关闭了整行加空手段，则为`{ gridLines: 'off' }`。最终仍偏短的栏还会带有`column.gridRefused`，标明网格拒绝使用的手段（当段落必须把字拉出格子外才能多排一行时记为`'looseParagraph'`，在`gridLines: 'off'`下则记录对应的整行手段）。非字符网格文档中这两项均不存在。
 
 ```ts
 interface VDTBalancing {
-  levers: BalanceLever[]; // 通常只有一个：列表后的段落可能既占用列表结尾那一行，又多排一行
-  spaceAbove: number;     // 间距手段在块上方增加的px（只有looseParagraph或flexFigure起作用时为0）
-  bodyGrowth?: number;    // flexFigure：图片增高的px，在安全区以内裁切
-  extraLines?: number;    // looseParagraph：段落多出的行数
-  tracking?: number;      // looseParagraph：多出这些行所用的字距，单位为千分之一em（0 = 仅靠词间距）
+  levers: BalanceLever[]; // 通常只有一项；例如列表后的段落可能既用了 listEnd 又触发了 looseParagraph
+  spaceAbove: number;     // 间距手段在块上方增加的像素（仅触发 looseParagraph 或 flexFigure 时为 0）
+  bodyGrowth?: number;    // flexFigure：图片在安全区内裁切并增高的像素值
+  extraLines?: number;    // looseParagraph：段落多排出的行数
+  tracking?: number;      // looseParagraph：多出这些行所需的字距，单位为千分之一 em（0 = 仅靠词间距）
 }
 type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
 ```
@@ -356,42 +357,42 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
     <tr>
       <td><code>trailingCallout</code></td>
       <td>标注框的外框块</td>
-      <td>结束该栏的框下移，下移量正好等于其底部下方的空余（<code>spaceAbove</code>；不足一行也可以）。</td>
+      <td>位于栏尾的标注框整体下移，精确吸纳底部空余（记录在<code>spaceAbove</code>中；不足一行同样生效）。</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
-      <td>图片的块（行内）或浮动体</td>
-      <td>设了安全区的图片按整数个网格行增高了<code>bodyGrowth</code> px，在安全区以内裁切。资源块的<code>bodySource</code>是显示出来的部分，<code>bodyFlex.delta</code>是同一增量。</td>
+      <td>行内图片块或浮动体</td>
+      <td>带有安全区的图片按整数个网格行增高<code>bodyGrowth</code> px，并在安全区内完成裁切。资源块的<code>bodySource</code>为实际裁出区域，<code>bodyFlex.delta</code>为同一高度增量。</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
       <td>标题</td>
-      <td>在标题上方增加整数个网格行，最多<code>maxLinesPerHeading</code>行。</td>
+      <td>在标题上方增加整数个网格行，最多不超过<code>maxLinesPerHeading</code>行。</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
-      <td>列表之后的第一个块</td>
-      <td>在列表结束处增加一个网格行，最多<code>maxLinesAfterList</code>行。</td>
+      <td>列表后的首个块</td>
+      <td>在列表结束处补入网格行，最多不超过<code>maxLinesAfterList</code>行。</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
-      <td>公式或框之后的块</td>
+      <td>公式或框后的块</td>
       <td>在行间公式或标注框下方增加一个网格行。</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
-      <td>该栏的第一个块</td>
-      <td>在栏首的浮动体区段与其下文字之间增加一个网格行，最多<code>maxLinesAfterFloat</code>行。</td>
+      <td>该栏的首个块</td>
+      <td>在栏首浮动体区段与下方正文之间增加网格行，最多不超过<code>maxLinesAfterFloat</code>行。</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
       <td>段落</td>
-      <td>段落重新断行后多出<code>extraLines</code>行，所用的是能做到这一点的最小字距（<code>tracking</code>；<code>block.letterSpacing</code>是以px表示的同一数值）。</td>
+      <td>将段落重新断行以多排出<code>extraLines</code>行，采用能满足条件的最轻微正字距（<code>tracking</code>；<code>block.letterSpacing</code>为换算成px的同一数值）。</td>
     </tr>
   </tbody>
 </table>
 
-截平记录在被截的栏上：每个被截平的栏（通栏框留下的区段、收尾区段）上`column.bandCapped`都为true，`column.trailingCap`还额外标出一章或整个文档的收尾区段（`trailing`）。
+对于发生截平的栏，记录同样清晰可查：凡是被截平的栏（包括通栏框打断区段与收尾区段），其`column.bandCapped`均为`true`；属于一章或全书收尾区段（`trailing`）的栏，还会额外标出`column.trailingCap`。
 
 ```ts
 import { buildDocument } from 'postext';

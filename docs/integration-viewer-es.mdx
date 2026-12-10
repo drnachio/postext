@@ -3,23 +3,20 @@
 export const metadata = {
   title: 'Integración: el visor de páginas',
   sidebarTitle: 'Visor de páginas',
-  description: 'Una guía de postext-viewer: createViewer en una página del sistema, su tamaño dentro de la composición del sistema, la ventana pintada y su memoria, las opciones y los eventos principales, maquetaciones nuevas con setDocument, páginas enfrentadas, una selección que controla el sistema, capas del sistema, teclado y lectores de pantalla, estilos, el componente de React y otros frameworks',
+  description: 'Guía práctica de postext-viewer: cómo incrustar createViewer en tu aplicación, darle tamaño en el layout, controlar la memoria de la ventana pintada, trabajar con opciones y eventos, actualizar maquetaciones con setDocument, activar páginas enfrentadas, gestionar la selección, añadir capas personalizadas, cuidar la accesibilidad, personalizar estilos e integrarlo en React u otros frameworks.',
   lang: 'es',
   lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
-  plainSummary: "Esta página es para desarrolladores. Presenta un visor ya hecho que coloca las páginas de un libro dentro de una página web con una sola llamada. Se puede desplazar, ampliar y seleccionar palabras, y el sistema sabe qué palabras del texto se han elegido. El sistema puede dibujar sus marcas en las páginas y poner encima sus propios botones. El visor también funciona con el teclado y con lectores de pantalla.",
+  plainSummary: "Esta guía está dirigida a desarrolladores que quieren incrustar páginas maquetadas dentro de una aplicación web. Presenta postext-viewer, un visor listo para usar que gestiona desplazamiento, zoom, selección de texto, marcas de anotación y capas personalizadas con una sola llamada. Además, comunica cada interacción directamente como rangos del Markdown original e incluye soporte completo para teclado y lectores de pantalla. Al final encontrarás cómo usarlo en React y otros frameworks.",
 };
 
 # El visor de páginas
 
-**`postext-viewer` muestra las páginas de un documento maquetado y lo comunica todo en rangos del Markdown: qué se ha seleccionado, qué se ha pulsado, dónde va una marca.**
+**`postext-viewer` muestra las páginas de un documento maquetado y traduce cada interacción a rangos del Markdown: qué texto se ha seleccionado, sobre qué palabra se ha hecho clic o dónde se dibuja una marca.**
 
-Esta página es la guía: cómo poner el visor en una página del sistema y
-cómo funcionan sus partes. La [Referencia del visor](/es/docs/integration-viewer-reference)
-enumera cada opción, evento, método y tipo. Para empezar desde un proyecto
-vacío, sigue el [Inicio rápido](/es/docs/integration-quick-start).
+Esta guía explica cómo integrar el visor en tu interfaz y cómo encajan sus piezas. Si buscas el listado exhaustivo de opciones, eventos, métodos y tipos, consulta la [Referencia del visor](/es/docs/integration-viewer-reference). Para arrancar desde cero con un proyecto mínimo, sigue el [Inicio rápido](/es/docs/integration-quick-start).
 
 ```sh
 npm install postext postext-viewer
@@ -37,252 +34,128 @@ viewer.on('select', ({ range, text }) => {
 });
 ```
 
-`createViewer(container, options)` añade un elemento al contenedor y
-devuelve al instante el control del visor. Las primeras páginas se pintan en
-el siguiente fotograma de animación, así que los manejadores que se añaden
-justo después de la llamada reciben el primer `render`, el primer
-`zoomchange` y el primer `pagechange`.
+`createViewer(container, options)` monta el visor dentro del contenedor y te devuelve al instante su controlador. El primer pintado se planifica para el siguiente fotograma de animación, así que los escuchadores que registres justo después de crear el visor recibirán sin perderse el primer `render`, el primer `zoomchange` y el primer `pagechange`.
 
-El visor pinta con `renderPageToCanvas` de `postext`. Como con cualquier
-pintura, carga las fuentes y registra las imágenes que usa el documento
-antes de que el visor pinte (`document.fonts.load`, `registerResourceImage`,
-o `loadBundleFonts` y `registerBundleImages` para un paquete). Una imagen o
-una fuente que llega después se pinta con `viewer.repaint()`.
-[Cargar libros](/es/docs/integration-books#fuentes-e-imágenes) trata este
-paso.
+Internamente, el visor dibuja cada página con `renderPageToCanvas` de `postext`. Como en cualquier renderizado, asegúrate de cargar las fuentes y registrar las imágenes del documento antes de pintar (`document.fonts.load`, `registerResourceImage`, o bien `loadBundleFonts` y `registerBundleImages` si trabajas con un paquete). Si alguna fuente o imagen llega más tarde, llama a `viewer.repaint()` para refrescar la vista. Encontrarás todos los detalles en [Cargar libros](/es/docs/integration-books#fuentes-e-imágenes).
 
-El visor no guarda registros. Las marcas que pinta, la selección que
-muestra y el texto a partir del cual se maquetó los da el sistema, y el
-sistema decide qué significa una selección o una pulsación.
+Por diseño, el visor no mantiene estado de negocio: tu aplicación le entrega el Markdown, las marcas y la selección que desea mostrar, y decide qué significa cada selección o cada clic del usuario.
 
 <CodePenExample name="viewer-basics" title="Postext · un visor de páginas incrustable" description="Selecciona texto en las páginas, añade un resaltado o una nota y haz una lista con ellos, con postext-viewer." height={640} />
 
 ## Tamaño y lugar
 
-El visor ocupa todo su contenedor. Su elemento (`.postext-viewer`) tiene
-`width: 100%` y `height: 100%`, y las páginas se desplazan dentro de él, así
-que el contenedor necesita una altura que le dé la composición del sistema.
-Un contenedor cuya altura sale solo de su contenido no tiene altura
-ninguna, y el visor no muestra nada.
+El visor se adapta por completo a su contenedor: su elemento raíz (`.postext-viewer`) ocupa `width: 100%` y `height: 100%`, y el desplazamiento de páginas ocurre en su interior. Por eso el contenedor **debe tener una altura definida** por tu diseño CSS; si su altura dependiera solo de su contenido, colapsaría a cero y no verías ninguna página.
 
-Tres composiciones habituales:
+Tres patrones habituales de maquetación CSS:
 
 ```css
-/* Una zona fija de la página */
+/* Un bloque de altura fija dentro de la página */
 #pages { height: 80vh; }
 
-/* Una barra de herramientas encima de las páginas, y las páginas ocupan el resto de la ventana */
+/* Barra de herramientas fija arriba y páginas ocupando el resto de la ventana */
 .proofs { display: flex; flex-direction: column; height: 100vh; }
 .proofs > .toolbar { flex: none; }
 .proofs > #pages { flex: 1; min-height: 0; }
 
-/* Un panel lateral junto a las páginas, en una rejilla */
+/* Páginas junto a un panel lateral en CSS Grid */
 .desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
 .desk > #pages { min-height: 0; }
 ```
 
-`min-height: 0` es importante en una columna flex y en una rejilla: sin él,
-el elemento crece hasta su contenido y el desplazamiento propio del visor
-nunca empieza.
+No olvides `min-height: 0` en hijos flex o grid: sin esa regla, el contenedor intenta expandirse al tamaño total de sus páginas y el scroll interno del visor nunca entra en acción.
 
-El visor vigila el tamaño de su caja. Con `zoom: 'fit-width'` (por defecto)
-o `'fit-page'`, las páginas siguen a la caja cuando cambia de tamaño: el
-zoom cambia, `zoomchange` se dispara con `source: 'resize'`, y el texto que
-está en lo alto de la vista se queda ahí. Un zoom numérico mantiene las
-páginas a su tamaño, y las páginas más anchas que la caja se desplazan en
-horizontal. `'fit-width'` ajusta la página más ancha, menos el `gap` (16 px
-CSS por defecto) a cada lado; `'fit-page'` ajusta además la página más alta
-entera.
+El visor observa automáticamente los cambios de tamaño de su caja. Con `zoom: 'fit-width'` (valor por defecto) o `'fit-page'`, las páginas se reajustan solas al redimensionar el panel: el zoom se recalcula, se emite `zoomchange` con `source: 'resize'` y el texto que asomaba en la parte superior permanece en el mismo sitio. En cambio, un zoom numérico mantiene el tamaño fijo de las páginas y habilita el desplazamiento horizontal cuando superan el ancho disponible. `'fit-width'` ajusta la página más ancha dejando un margen igual a `gap` (16 px CSS por defecto) a cada lado; `'fit-page'` asegura además que la página más alta quepa completa en altura.
 
-Las páginas se desplazan dentro del visor, no la página del sistema:
-`viewer.scrollElement` es el elemento que se desplaza. Su desplazamiento no
-pasa a la página del sistema cuando llega a sus extremos
-(`overscroll-behavior: contain`). El evento `scroll` y `scrollPosition`
-dicen dónde está la vista (consulta
-[la referencia](/es/docs/integration-viewer-reference#métodos-y-propiedades)).
+El desplazamiento se produce dentro de `viewer.scrollElement`, no en la página principal, y lleva `overscroll-behavior: contain` para no arrastrar el scroll exterior al llegar al principio o al final. Si necesitas leer o sincronizar la posición actual, usa el evento `scroll` y la propiedad `scrollPosition` (consulta [la referencia](/es/docs/integration-viewer-reference#métodos-y-propiedades)).
 
-Da al visor un contenedor propio: el visor añade su elemento detrás de lo
-que contenga el contenedor. `viewer.destroy()` quita el elemento y libera
-todos los canvas; un sistema que quita el contenedor de su página lo llama
-antes.
+Reserva un contenedor exclusivo para el visor, ya que añade su propio nodo al final del elemento que le pases. Antes de eliminar ese contenedor del DOM, llama siempre a `viewer.destroy()` para retirar el elemento y liberar todos los canvas.
 
 ## La ventana pintada
 
-Un libro largo ocuparía más memoria de la que un navegador da a una pestaña
-si se pintaran todas sus páginas. El visor solo pinta las páginas cercanas
-a la vista: las visibles, y `overscan` páginas (2 por defecto) a cada lado.
-Una página que sale de esa ventana devuelve sus canvas y lo que las capas
-del sistema montaron en ella. Un libro de 600 páginas cuesta la misma
-memoria de canvas que un capítulo de 6 páginas.
+Pintar todas las páginas de un libro extenso agotaría la memoria que el navegador asigna a una pestaña. Para evitarlo, el visor solo mantiene pintadas las páginas visibles más un margen de `overscan` páginas a cada lado (`2` por defecto). En cuanto una página sale de esa ventana, libera sus canvas y desmonta lo que hayan creado tus capas en ella. Gracias a esto, un libro de 600 páginas consume la misma memoria de canvas que un capítulo de 6.
 
-Cada página pintada tiene dos canvas del tamaño al que se muestra,
-multiplicado por la densidad de píxeles de la pantalla: la pintura, y las
-marcas con la selección y las capas `paint` del sistema. Un canvas cuesta 4
-bytes por píxel de dispositivo. Una página mostrada a 800 px CSS de ancho y
-1.130 px CSS de alto en una pantalla con densidad de píxeles 2 tiene dos
-canvas de 1.600 × 2.260 px de dispositivo, unos 14,5 MB cada uno. Con dos
-páginas a la vista y `overscan: 2` se pintan seis páginas: unos 170 MB.
-Ampliar lo hace crecer con el cuadrado del zoom.
+Cada página activa usa dos canvas del tamaño visible multiplicado por la densidad de píxeles de la pantalla (`devicePixelRatio`): uno para el contenido de la página y otro para la selección, las marcas y las capas `paint`. Como cada píxel de dispositivo ocupa 4 bytes, una página mostrada a 800 × 1.130 px CSS en una pantalla 2× genera dos canvas de 1.600 × 2.260 px (unos 14,5 MB cada uno). Con dos páginas visibles y `overscan: 2`, son seis páginas pintadas: unos 170 MB en total. Ten en cuenta que, al ampliar, el consumo crece con el cuadrado del zoom.
 
-Para gastar menos:
+Si necesitas reducir el consumo de memoria:
 
-- `overscan: 1` o `0` pinta menos páginas más allá de la vista. Las páginas
-  que entran en la vista al desplazarse se pintan entonces cuando llegan,
-  y un desplazamiento rápido puede verlas en blanco durante un fotograma.
-- `zoom: 'fit-width'` en una caja estrecha mantiene pequeños los canvas; un
-  sistema que ofrece un zoom alto puede bajar `maxZoom` (8 por defecto).
-- `setOptions({ overscan })` cambia la ventana en un visor en marcha.
+- Baja `overscan` a `1` o `0` para pintar menos páginas fuera de pantalla. El compromiso es que, al hacer scroll muy rápido, una página recién entrada puede mostrarse en blanco durante un fotograma mientras se dibuja.
+- Usa `zoom: 'fit-width'` en contenedores estrechos y limita `maxZoom` (8 por defecto) si tu aplicación no necesita ampliaciones extremas.
+- Puedes ajustar `overscan` sobre la marcha en cualquier momento con `setOptions({ overscan })`.
 
-El orden de pintado sigue lo que ve la persona. En cada fotograma se pintan
-primero las páginas visibles (antes que ellas, la página en la que termina
-la selección), y luego las páginas más allá de la vista mientras duren unos
-8 ms del fotograma; las demás esperan a los fotogramas siguientes. Tras un
-zoom, las páginas visibles se pintan al instante al tamaño nuevo, y las
-demás en los fotogramas siguientes. En las mediciones del repositorio
-(Chrome 158, Apple M4), una página cambiada de un capítulo de 27 páginas se
-pintó en 1,1 ms; los [tiempos](/es/docs/integration-page-editor#tiempos)
-enumeran los demás.
+El planificador prioriza siempre lo que el usuario está mirando. En cada fotograma se pintan primero las páginas visibles —dando prioridad máxima a la página donde termina la selección— y después se aprovechan unos 8 ms del fotograma para adelantar páginas del margen; el resto espera a los fotogramas siguientes. Al cambiar el zoom, las páginas visibles se repintan de inmediato al nuevo tamaño y las adyacentes a continuación. En las mediciones del repositorio (Chrome 158 en Apple M4), repintar una página modificada en un capítulo de 27 páginas llevó 1,1 ms; puedes consultar el resto de cifras en [tiempos](/es/docs/integration-page-editor#tiempos).
 
 ## Opciones
 
-`createViewer` recibe un objeto de opciones. Las que un sistema pone más a
-menudo:
+`createViewer` acepta un objeto de configuración. Estas son las opciones que usarás con más frecuencia:
 
-- `document` y `markdown`: el documento maquetado y el Markdown a partir del
-  cual se maquetó. Sin el Markdown el visor sigue mostrando las páginas,
-  pero un doble clic no selecciona ninguna palabra, los eventos llevan un
-  `text` vacío y una copia no pone nada en el portapapeles.
-- `annotations`: las marcas que hay que pintar, de `postext/annotate`
-  (consulta [Marcas de anotación](/es/docs/integration-marks)).
-- `zoom` (`'fit-width'`, `'fit-page'` o un número de px CSS por px de
-  página), `minZoom` y `maxZoom` (0,1 y 8), `gap` (16) y `trim` (páginas
-  mostradas sin sangrado ni marcas de corte; las coordenadas siguen siendo
-  las del pliego).
-- `spread: 'facing'` para las dobles páginas del libro (consulta
-  [Páginas enfrentadas](#páginas-enfrentadas)).
-- `selectable` (true), `caret` (false), `controlledSelection` (false): qué
-  hacen con la selección un arrastre, un clic y las teclas.
-- `editable`: las páginas reciben texto, comunicado como eventos `edit`
-  (consulta [Editar en la página](/es/docs/integration-editing)).
-- `layers`: las capas propias del sistema sobre cada página (consulta
-  [Capas del sistema](#capas-del-sistema)).
-- `labels`: lo que el visor nombra y anuncia, en el idioma del sistema.
-- `render`, `marks` y `geometry`: opciones que se pasan a
-  `renderPageToCanvas`, a `layoutAnnotations` y a las llamadas de
-  geometría. `geometry: { ownChapter }` es para un capítulo de un libro
-  cuyas páginas llevan texto de los capítulos que lo rodean (consulta
-  [Capítulos de un libro](/es/docs/integration-books#capítulos-de-un-libro)).
-- `injectStyles` y `nonce`: cómo entra la hoja de estilos en la página
-  (consulta [Aspecto](#aspecto)).
+- `document` y `markdown`: el documento maquetado y el Markdown original. Aunque el visor puede mostrar páginas sin `markdown`, lo necesita para seleccionar palabras con doble clic, rellenar `text` en los eventos y copiar texto al portapapeles.
+- `annotations`: las marcas de `postext/annotate` que se pintan sobre las páginas (consulta [Marcas de anotación](/es/docs/integration-marks)).
+- `zoom` (`'fit-width'`, `'fit-page'` o un factor numérico en px CSS por px de página), `minZoom` y `maxZoom` (0,1 y 8), `gap` (16) y `trim` (muestra las páginas guillotinadas sin sangrado ni marcas de corte, manteniendo intactas las coordenadas del pliego).
+- `spread: 'facing'` para visualizar dobles páginas enfrentadas como en un libro abierto (consulta [Páginas enfrentadas](#páginas-enfrentadas)).
+- `selectable` (`true`), `caret` (`false`) y `controlledSelection` (`false`): controlan cómo responden el ratón y el teclado al seleccionar o situar el cursor.
+- `editable`: habilita la escritura directa sobre las páginas y emite cada acción como evento `edit` (consulta [Editar en la página](/es/docs/integration-editing)).
+- `layers`: capas personalizadas que tu aplicación dibuja o monta sobre cada página (consulta [Capas del sistema](#capas-del-sistema)).
+- `labels`: textos visibles y anuncios de accesibilidad traducidos al idioma de tu aplicación.
+- `render`, `marks` y `geometry`: opciones reenviadas respectivamente a `renderPageToCanvas`, `layoutAnnotations` y las funciones de geometría. En libros divididos por capítulos, `geometry: { ownChapter }` distingue el texto del capítulo actual del procedente de capítulos vecinos (consulta [Capítulos de un libro](/es/docs/integration-books#capítulos-de-un-libro)).
+- `injectStyles` y `nonce`: controlan cómo se carga la hoja de estilos del visor (consulta [Aspecto](#aspecto)).
 
-La mayoría de las opciones cambian en un visor en marcha con
-`viewer.setOptions(options)`, que solo rehace lo que el cambio necesita:
-`render`, `paintPage` y `paintsPage` vuelven a pintar las páginas; `trim`, `gap`,
-`minZoom`, `maxZoom` y `spread` vuelven a disponer las páginas y conservan
-el punto que está a la vista; `geometry` y `marks` vuelven a colocar las
-marcas y la selección. Una opción que se da con el valor que ya tiene no
-hace nada, y `render`, `labels`, `geometry` y `marks` se comparan por
-contenido, así que un sistema puede pasar un objeto nuevo cada vez. El
-documento, el Markdown, las marcas, el zoom y las capas tienen métodos
-propios (`setDocument`, `setMarkdown`, `setAnnotations`, `setZoom`,
-`addLayer`). `inputSurface`, `injectStyles` y `nonce` se leen una sola vez,
-al crear el visor.
+La mayoría de estas opciones pueden cambiarse en caliente mediante `viewer.setOptions(options)`, que solo recalcula lo estrictamente necesario: cambiar `render`, `paintPage` o `paintsPage` repinta las páginas; cambiar `trim`, `gap`, `minZoom`, `maxZoom` o `spread` redisponen las páginas conservando el punto de lectura visible; cambiar `geometry` o `marks` recoloca marcas y selección. Pasar el mismo valor que ya estaba activo no produce trabajo extra, y `render`, `labels`, `geometry` y `marks` se comparan por contenido, así que puedes pasar objetos nuevos sin penalización. El documento, el Markdown, las marcas, el zoom y las capas se actualizan con sus propios métodos (`setDocument`, `setMarkdown`, `setAnnotations`, `setZoom`, `addLayer`). Solo `inputSurface`, `injectStyles` y `nonce` se leen una única vez al crear el visor.
 
-La [referencia](/es/docs/integration-viewer-reference#opciones) da cada
-opción con su tipo, su valor por defecto y si la admite `setOptions`.
+Tienes el detalle completo de cada opción —tipo, valor por defecto y si admite `setOptions`— en la [referencia](/es/docs/integration-viewer-reference#opciones).
 
 ## Eventos
 
-`viewer.on(type, handler)` añade un manejador y devuelve una función que lo
-quita. Los eventos que más escucha un sistema:
+`viewer.on(type, handler)` registra un escuchador y devuelve una función para cancelarlo. Los eventos principales son:
 
-- `select`: se ha hecho una selección (se soltó el puntero, doble clic en
-  una palabra, Mayús con una flecha) o se ha borrado. Lleva `range` (o
-  `null`), `text`, `rects` en las páginas, `anchor` y `focus`, y `source`:
-  `'pointer'`, `'keyboard'`, o `'api'` cuando la provocó el propio
-  `setSelection` del sistema.
-- `selectionchange`: cada cambio de la selección, también durante un
-  arrastre.
-- `click` y `hover`: una pulsación soltada a menos de `clickDistance` (4 px
-  CSS), y el puntero que pasa a otro bloque o a otras marcas. Los dos llevan
-  la página, el punto en px de página, el `offset` del Markdown que hay
-  debajo, el `blockId`, los ids de las marcas que hay debajo y
-  `nearestOffset` para un punto fuera del texto.
-- `annotationclick`: se ha pulsado una marca, con el puntero o con Intro o
-  Espacio en su parada del teclado. Lleva el `id` de la marca y la marca.
-- `pagechange` y `zoomchange`: para el contador de páginas y el campo de
-  zoom de una barra de herramientas.
-- `documentchange`: lo que hizo un `setDocument` con cada página.
-- `error`: el pintado de una página o una capa han lanzado un error. La
-  página se queda en blanco, las demás páginas y capas siguen, y
-  `repaint(pageIndex)` lo vuelve a intentar.
+- `select`: se dispara cuando una selección se completa (al soltar el puntero, hacer doble clic en una palabra o usar Mayús con flechas) o se borra. Incluye `range` (o `null`), `text`, `rects` sobre las páginas, `anchor`, `focus` y `source` (`'pointer'`, `'keyboard'`, o `'api'` si proviene de tu propia llamada a `setSelection`).
+- `selectionchange`: se emite con cada variación intermedia de la selección, incluso mientras el usuario arrastra el ratón.
+- `click` y `hover`: `click` se dispara al soltar una pulsación a menos de `clickDistance` (4 px CSS) del punto inicial; `hover` se dispara cuando el puntero cambia de página, bloque o conjunto de marcas. Ambos indican la página, las coordenadas en px de página, el `offset` del Markdown bajo el puntero, `blockId`, los IDs de las marcas alcanzadas y `nearestOffset` cuando el puntero cae fuera del texto.
+- `annotationclick`: el usuario activó una marca con el puntero o pulsando Intro o Espacio desde el teclado. Entrega el `id` y el objeto de la marca.
+- `pagechange` y `zoomchange`: ideales para mantener sincronizados el contador de páginas y el selector de zoom de tu barra de herramientas.
+- `documentchange`: informa qué páginas se conservaron, repintaron, añadieron o eliminaron tras `setDocument`.
+- `error`: se produjo un error al pintar una página o ejecutar una capa. Esa página queda en blanco sin interrumpir el resto, y puedes reintentarla llamando a `repaint(pageIndex)`.
 
-Una selección convertida en comentario, todo el lado del sistema:
+Veamos un flujo completo para convertir una selección del usuario en un comentario guardado:
 
 ```js
 import { textAnchor } from 'postext/annotate';
 
 viewer.on('select', async ({ range, source }) => {
-  if (!range || source === 'api') return; // nada seleccionado, o la propia llamada del sistema
+  if (!range || source === 'api') return; // ignora selecciones vacías o disparadas por código
   const body = prompt('Comentario');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
-  const saved = await api.createComment({ chapter, anchor, body }); // la API propia del sistema
+  const saved = await api.createComment({ chapter, anchor, body }); // API de tu aplicación
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id)); // el panel propio del sistema
+viewer.on('annotationclick', ({ id }) => openThread(id)); // abre el hilo en tu panel lateral
 ```
 
-`viewer.setSelection(null)` vuelve a disparar `select`, con `range: null` y
-`source: 'api'`; la primera línea del manejador lo deja pasar.
+Fíjate en que `viewer.setSelection(null)` vuelve a disparar `select` con `range: null` y `source: 'api'`; la guarda de la primera línea evita entrar en un bucle.
 
-La [referencia](/es/docs/integration-viewer-reference#eventos) enumera
-cada evento con cada campo de su contenido, y dice cuáles se pueden
-rechazar con `preventDefault()`.
+La [referencia](/es/docs/integration-viewer-reference#eventos) detalla cada evento, todos sus campos y cuáles admiten `preventDefault()`.
 
 ## Una maquetación nueva
 
-Después de una edición el sistema vuelve a maquetar el texto y entrega el
-documento. El visor lo compara con el que muestra, página a página:
+Tras editar el texto, vuelves a maquetar el capítulo y entregas el documento resultante con `setDocument`. El visor lo compara página por página con el documento actual:
 
 ```js
 viewer.setDocument(doc, {
-  markdown,          // el texto a partir del cual se maquetó
-  caret: 418,        // o selection: { start, end }; si falta, las posiciones siguen como están
-  annotations,       // si faltan, las marcas siguen como están
+  markdown,          // Markdown con el que se maquetó el documento
+  caret: 418,        // o selection: { start, end }; si se omite, se conservan las posiciones actuales
+  annotations,       // si se omite, se mantienen las marcas actuales
   reveal: 'caret',   // 'keep' (por defecto), 'page' o 'caret'
 });
 ```
 
-Una página que no ha cambiado conserva su caja, su pintado, sus marcas y lo
-que las capas del sistema montaron en ella. Una página que ha cambiado se
-pinta en un canvas propio y entra en el lugar de la anterior, así que el
-pintado antiguo se ve hasta que el nuevo está listo y ningún fotograma queda
-en blanco. El Markdown, la selección y las marcas que se dan con el
-documento se aplican en la misma pasada y se pintan una sola vez.
+Las páginas que no han cambiado conservan su contenedor, su canvas pintado, sus marcas y el DOM de tus capas sin parpadeos. Las páginas modificadas se pintan en un canvas independiente y sustituyen al anterior solo cuando están listas, evitando cualquier fotograma en blanco. Además, el Markdown, la selección y las marcas entregados en la misma llamada se aplican de forma atómica en una única pasada de pintado.
 
-El desplazamiento se queda donde estaba: el mismo punto de la misma página
-bajo el mismo píxel y, cuando se han añadido o quitado páginas por encima de
-la vista, el texto que estaba en lo alto de ella. `reveal: 'caret'` desplaza
-después lo mínimo para que se vea la línea del cursor; `'page'` va a lo alto
-de la página más visible, como hacía el visor antes de la versión 0.3.
+El scroll también permanece estable: mantiene exactamente el mismo punto de la misma página bajo el mismo píxel y, si se han insertado o eliminado páginas por encima de la vista, ancla el desplazamiento al texto que encabezaba el área visible. Con `reveal: 'caret'`, después desplaza lo mínimo imprescindible para que la línea del cursor sea visible; con `reveal: 'page'`, vuelve a la parte superior de la página más visible (el comportamiento clásico anterior a la versión 0.3).
 
-Una maquetación del worker con un `tapesKey` responde con los mismos
-objetos de página para las páginas que una edición no ha tocado, y el visor
-las conserva sin mirar dentro (consulta
-[Maquetación en un worker](/es/docs/integration-books#maquetación-en-un-worker)).
-Un sistema que construye documentos enteros obtiene el mismo resultado con
-una comparación de contenidos, 3,0 ms para 27 páginas en los mismos
-tiempos. `keep: 'same'` se salta esa comparación y `keep: 'none'` vuelve a
-pintar todas las páginas. `documentchange` dice qué ha sido de cada página.
-Un sistema que maqueta un párrafo por adelantado con `createLayoutAhead`
-pasa las áreas que este devuelve como `paint`: las páginas que nombran se
-repintan en esas áreas, y las demás se quedan como están, sin comparación.
+Si maquetas en un worker usando `tapesKey`, Postext devuelve exactamente las mismas referencias de objeto para las páginas intactas, y el visor las reutiliza al instante sin inspeccionar su contenido (consulta [Maquetación en un worker](/es/docs/integration-books#maquetación-en-un-worker)). Si reconstruyes el documento completo desde cero, el visor consigue el mismo resultado comparando contenidos (unos 3,0 ms para 27 páginas en las mismas mediciones). Puedes saltar esa comparación con `keep: 'same'` o forzar un repintado total con `keep: 'none'`. El evento `documentchange` te informa de qué ocurrió con cada página. Por último, si utilizas composición anticipada por párrafo con `createLayoutAhead`, pasa las regiones devueltas en `paint`: el visor repintará solo esas áreas sin comparar el resto de páginas.
 
-La llamada antigua, `setDocument(doc, markdown)`, sigue funcionando. Si
-recibe el documento que el visor ya muestra, vuelve a pintar todas las
-páginas.
+La firma clásica `setDocument(doc, markdown)` sigue disponible por compatibilidad; si le pasas la misma instancia de documento que ya está cargada, repinta todas las páginas.
 
 ## Páginas enfrentadas
 
@@ -290,64 +163,43 @@ páginas.
 createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
 ```
 
-`spread: 'facing'` muestra las dobles páginas del libro, las dos páginas
-enfrentadas una al lado de la otra y sin espacio en el lomo. La primera
-página queda sola en su lado, según se encuaderna el libro: en un libro
-encuadernado por la derecha (árabe, japonés vertical) la página impar es la
-izquierda. Un documento que empieza a mitad de un libro (`pageIndexOffset`)
-empareja sus páginas como lo hace el libro, y una última página sin pareja
-queda sola. `'fit-width'` y `'fit-page'` ajustan una doble página, Re Pág y
-Av Pág avanzan por dobles páginas, y el elemento de cada página lleva
-`data-side` (`left` o `right`). Con `trim`, las páginas cortadas se juntan
-en el lomo; sin él, se juntan los pliegos enteros. La selección, el cursor,
-`goToPage`, las llamadas para mostrar y las coordenadas funcionan por
-página, como en una columna. `viewer.setOptions({ spread })` lo cambia en un
-visor en marcha y conserva el punto que está a la vista.
+`spread: 'facing'` dispone las páginas por pares enfrentados, pegadas al lomo sin hueco intermedio. La primera página aparece sola en el lado que dicta la encuadernación del libro: en ediciones con encuadernación a la derecha (árabe o japonés vertical), la página impar se sitúa a la izquierda. Si el documento arranca a mitad de un libro (`pageIndexOffset`), respeta el emparejamiento real del volumen, y una última página sin pareja queda sola.
+
+En este modo, `'fit-width'` y `'fit-page'` ajustan el pliego completo de dos páginas, Re Pág y Av Pág avanzan de doble página en doble página, y cada elemento de página recibe el atributo `data-side` (`left` o `right`). Con `trim` activo, las páginas guillotinadas se unen exactamente por el lomo; sin él, se adosan los pliegos completos. Todo lo demás —selección, cursor, `goToPage`, coordenadas y funciones de revelado— sigue funcionando por página individual. Además, puedes alternar entre columna simple y doble página en cualquier momento mediante `viewer.setOptions({ spread })` sin perder el punto de lectura actual.
 
 ## La selección en manos del sistema
 
-Un sistema puede rechazar lo que piden el puntero y las teclas, o hacerse
-cargo de ello. Cada cambio de la selección es primero un `selectionrequest`,
-con el `anchor`, el `focus` y el `range` que se piden; `preventDefault()` lo
-rechaza. Con `controlledSelection: true` el visor nunca cambia la selección
-por su cuenta, y el sistema responde a cada petición:
+Tu aplicación puede filtrar cualquier intento de selección o asumir su control por completo. Antes de modificar la selección tras un gesto de ratón o teclado, el visor emite `selectionrequest` con `anchor`, `focus` y `range`; si llamas a `preventDefault()`, el cambio se cancela. Si prefieres gobernar cada selección desde tu propio estado, activa `controlledSelection: true`: el visor dejará de alterar la selección por sí solo y esperará a que respondas en `selectionrequest`:
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // regla propia del sistema: no se selecciona nada
+  if (isLocked(e.focus)) return;      // regla de tu aplicación: bloquea la selección
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
-`pointerdown` y `dblclick` llegan antes de que el visor actúe sobre una
-pulsación. `preventDefault()` en `pointerdown` hace que la pulsación sea
-solo del sistema: el visor no empieza ninguna selección ni coloca ningún
-cursor. En `dblclick` deja la selección como está en lugar de tomar la
-palabra. `setSelection(range, { silent: true })` vuelve a poner una
-selección propia del sistema sin ningún evento.
+Los eventos `pointerdown` y `dblclick` también se disparan antes de que el visor actúe. Llamar a `preventDefault()` en `pointerdown` reserva ese clic exclusivamente para tu aplicación (el visor no inicia selección ni mueve el cursor), y hacerlo en `dblclick` conserva la selección actual en lugar de seleccionar la palabra. Por su parte, `setSelection(range, { silent: true })` te permite sincronizar una selección desde código sin emitir eventos.
 
 ## Capas del sistema
 
-Una capa dibuja sobre las páginas lo que pertenece al sistema: chinchetas de
-comentarios, el cursor de un colaborador, las cajas de una coincidencia de
-la memoria de traducción.
+Las capas permiten superponer sobre cada página elementos propios de tu aplicación: chinchetas de comentarios, cursores de colaboradores en tiempo real o recuadros de coincidencias de una memoria de traducción.
 
 ```jsx
 import { createRoot } from 'react-dom/client';
 
 viewer.addLayer({
   id: 'pins',
-  // En un canvas en px de página, encima de las marcas
+  // Dibujo en canvas en píxeles de página, por encima de las marcas
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) { // los datos propios del sistema
+    for (const c of commentsOn(pageIndex)) { // datos de tu aplicación
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
       ctx.fill();
     }
   },
-  // DOM sobre la página; sus px CSS son px de página
+  // DOM superpuesto a la página; 1 px CSS equivale a 1 px de página
   mount(el, { pageIndex }) {
     const root = createRoot(el);
     root.render(<Avatars page={pageIndex} />);
@@ -356,33 +208,22 @@ viewer.addLayer({
 });
 ```
 
-`mount` se ejecuta cuando una página entra en la ventana pintada, y la
-función que devuelve, cuando sale, así que un libro largo nunca tiene más
-que unas pocas páginas de DOM del sistema. `refreshLayers()` vuelve a pintar
-y a montar las capas cuando han cambiado los datos del sistema. `addLayer`
-devuelve una función que quita la capa; una capa añadida con el `id` de
-otra la sustituye.
+`mount` se invoca únicamente cuando una página entra en la ventana pintada, y su función de limpieza se ejecuta al salir. Así garantizas que, incluso en un libro muy extenso, solo existan unas pocas páginas de DOM personalizado en memoria. Cuando cambien tus datos externos, llama a `refreshLayers()` para repintar y actualizar las capas activas. `addLayer` devuelve una función para retirar la capa, y registrar una nueva capa con un `id` existente sustituye a la anterior.
 
-Una capa con una función `update(element, info)` se monta una sola vez por
-página: donde el visor la montaría de nuevo (una página que ha cambiado,
-marcas nuevas, `refreshLayers()`, un zoom) llama a `update` con el mismo
-elemento, y lo que la capa construyó ahí conserva su estado y el foco del
-teclado. `space: 'screen'` da un montaje cuyos px CSS son px de pantalla,
-para marcas de tamaño fijo; coloca lo que haya en él con `info.zoom` e
-`info.inset`. Una pulsación sobre lo que montó una capa es solo de la capa,
-y el visor no empieza ninguna selección a partir de ella, salvo que la capa
-diga `passPointer: true`.
+Si tu capa incluye un método `update(element, info)`, se montará una sola vez por página: ante cambios de contenido, marcas nuevas, `refreshLayers()` o variaciones de zoom, el visor llamará a `update` reutilizando el mismo nodo DOM para preservar el estado interno y el foco del teclado. Si necesitas controles con tamaño constante en pantalla —independiente del zoom—, usa `space: 'screen'` y calcula su posición a partir de `info.zoom` e `info.inset`. Por defecto, los clics sobre elementos montados en una capa pertenecen a la capa y no inician selecciones en el visor, salvo que configures `passPointer: true`.
 
 ## Teclado y lectores de pantalla
 
-- El visor es una región que puede recibir el foco, con el nombre que da `labels.viewer`; cada página se llama «Página 3 de 41».
-- Re Pág y Av Pág van una página atrás y adelante (una doble página con páginas enfrentadas); Inicio y Fin, a la primera y la última página; Ctrl o ⌘ con + y − amplían por 1,25 y reducen por 0,8 (`zoomKeys`).
-- Con `caret` o `editable` las teclas mueven el cursor como en un campo de texto; consulta [Editar en la página](/es/docs/integration-editing#el-cursor-y-sus-teclas).
-- Esc reduce la selección a su foco; Mayús + ← y → mueven su final un carácter.
-- Cada marca es un botón sobre sus palabras, con un nombre como «Sustitución: young bees», en el orden de tabulación; Intro o Espacio disparan `annotationclick`.
-- Una selección se anuncia en una región viva («13 caracteres seleccionados»).
+El visor nace preparado para navegación por teclado y tecnologías de asistencia:
 
-`labels` lo traduce todo:
+- Actúa como una región enfocable etiquetada con `labels.viewer`, y cada página anuncia su posición («Página 3 de 41»).
+- Re Pág y Av Pág avanzan y retroceden de página en página (o de doble página en modo `facing`); Inicio y Fin saltan a la primera y la última; Ctrl o ⌘ junto con `+` y `−` amplían por 1,25 y reducen por 0,8 (`zoomKeys`).
+- Con `caret` o `editable` activos, las flechas y atajos mueven el cursor como en un campo de texto nativo; consulta [Editar en la página](/es/docs/integration-editing#el-cursor-y-sus-teclas).
+- Esc colapsa la selección sobre su foco, y Mayús + ← o → ajustan su extremo carácter a carácter.
+- Cada marca se expone como un botón alcanzable con Tab, con un nombre descriptivo como «Sustitución: young bees»; pulsar Intro o Espacio dispara `annotationclick`.
+- Cada selección se anuncia en una región viva ARIA («13 caracteres seleccionados»).
+
+Puedes traducir y adaptar todos estos textos mediante `labels`:
 
 ```js
 createViewer(el, {
@@ -398,19 +239,11 @@ createViewer(el, {
 });
 ```
 
-Un sistema que pone el visor dentro de una región propia pone
-`landmark: false`, y uno con su propio orden de foco pone
-`focusable: false`: una pulsación sigue dando el foco al visor, y las marcas
-siguen siendo paradas de la tecla Tab. `zoomKeys: false` deja al navegador
-Ctrl o ⌘ con + y −; `zoomWheel: true` amplía alrededor del puntero con Ctrl
-o ⌘ y la rueda, o con un pellizco en un trackpad.
-[Producción](/es/docs/integration-production#accesibilidad) tiene una lista
-de comprobación para toda la página del sistema.
+Si el visor ya vive dentro de una región semántica propia, desactiva su rol con `landmark: false`. Si gestionas tu propio orden de foco, pasa `focusable: false`: el visor seguirá recibiendo foco al hacer clic y las marcas mantendrán sus paradas de Tab. Con `zoomKeys: false` devuelves Ctrl/⌘ + `+`/`−` al navegador, y con `zoomWheel: true` activas el zoom hacia el puntero usando Ctrl/⌘ + rueda o el gesto de pellizco en trackpad. En [Producción](/es/docs/integration-production#accesibilidad) tienes una lista de verificación completa para toda tu página.
 
 ## Aspecto
 
-El visor añade una hoja de estilos pequeña. Define estas propiedades
-personalizadas en el contenedor o en cualquiera de sus antecesores:
+El visor inyecta una hoja de estilos mínima y expone estas variables CSS que puedes sobrescribir en el contenedor o en cualquier elemento padre:
 
 <table>
   <thead>
@@ -447,20 +280,9 @@ personalizadas en el contenedor o en cualquiera de sus antecesores:
   </tbody>
 </table>
 
-La hoja de estilos entra en la página como un elemento `<style>` la primera
-vez que se crea un visor en ella. Una página cuya política de seguridad de
-contenidos pide un nonce para los estilos lo pasa como `nonce`. Un sistema
-que carga él mismo sus estilos pone `injectStyles: false` e importa
-`postext-viewer/styles.css`, o añade el mismo texto a partir de la
-exportación `viewerStyles`. Las clases y los atributos que el visor pone en
-sus elementos (`pv-page`, `data-side`, `pv-off` en un cursor que no se
-dibuja) se enumeran en
-[Estilos](/es/docs/integration-viewer-reference#estilos).
+La hoja de estilos se inserta automáticamente como una etiqueta `<style>` la primera vez que creas un visor en el documento. Si tu política de seguridad de contenidos (CSP) exige un nonce para estilos en línea, pásalo en la opción `nonce`. Si prefieres empaquetar los estilos tú mismo, pon `injectStyles: false` e importa `postext-viewer/styles.css` (o inyecta directamente la cadena exportada en `viewerStyles`). El listado completo de clases y atributos del DOM (`pv-page`, `data-side`, `pv-off`, etc.) está en [Estilos](/es/docs/integration-viewer-reference#estilos).
 
-`pageAttributes(page, index)` da al elemento de una página clases y
-atributos del sistema, que se conservan de un documento a otro, para una
-página a la que el sistema da estilo por su cuenta (una página bloqueada
-para revisión, una página con comentarios).
+Cuando necesites estilizar páginas concretas desde tu aplicación —por ejemplo, destacar una página bloqueada para revisión o indicar cuáles tienen comentarios—, usa `pageAttributes(page, index)` para asignar clases y atributos personalizados que se mantienen al día entre maquetaciones.
 
 ## React
 
@@ -469,7 +291,7 @@ import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null); // el control del visor, con todos sus métodos
+  const viewer = useRef(null); // instancia del visor con todos sus métodos
   return (
     <PostextViewer
       ref={viewer}
@@ -484,37 +306,17 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-Las props siguen las opciones y los eventos (`onSelect` para `select`,
-`onDoubleClick` para `dblclick`, y así sucesivamente). Una prop `document`
-nueva se entrega al visor con las props `markdown`, `annotations` y
-`selection` del mismo renderizado, en un solo `setDocument`. Las demás
-opciones que admite `setOptions` se aplican cuando cambian; también `zoom`
-y `layers`. Los manejadores pueden ser funciones nuevas en cada
-renderizado. Mantén estables `paintPage` y el array `layers`: una función
-nueva vuelve a pintar las páginas, y un array nuevo vuelve a montar las
-capas. Las opciones que se leen una sola vez (`inputSurface`,
-`injectStyles`, `nonce`) son las del primer renderizado. El componente del
-editor de páginas es `<PageEditor>`, de `postext-viewer/editor/react`
-(consulta [El editor de páginas](/es/docs/integration-page-editor#react)).
+Las props siguen de forma directa las opciones y eventos del visor (`onSelect` para `select`, `onDoubleClick` para `dblclick`, etc.). Cuando llega una nueva prop `document`, el componente la entrega junto con `markdown`, `annotations` y `selection` de ese mismo renderizado en una sola llamada a `setDocument`. El resto de opciones admitidas por `setOptions` —junto con `zoom` y `layers`— se sincronizan automáticamente al cambiar.
+
+Puedes pasar funciones inline para los manejadores de eventos sin preocuparte, pero mantén estables la referencia de `paintPage` y el array `layers` (por ejemplo con `useCallback` y `useMemo`), ya que una nueva función `paintPage` repinta las páginas y un array `layers` distinto desmonta y vuelve a montar las capas. Las opciones de inicialización única (`inputSurface`, `injectStyles`, `nonce`) solo se leen en el primer renderizado. Si además necesitas edición integrada con historial y worker, usa `<PageEditor>` desde `postext-viewer/editor/react` (consulta [El editor de páginas](/es/docs/integration-page-editor#react)).
 
 ## Otros frameworks
 
-El visor es DOM sin más, así que cualquier framework lo monta de la misma
-manera: créalo en el hook que se ejecuta cuando el contenedor ya está en la
-página, pásale documentos y marcas nuevos desde el estado del framework, y
-llama a `destroy()` en el hook que se ejecuta al desmontar.
-[Inicio rápido](/es/docs/integration-quick-start#otros-frameworks) lo
-muestra para Vue, Svelte y Angular.
+Como `postext-viewer` trabaja directamente sobre el DOM estándar, se integra igual en cualquier framework: instáncialo en el hook de montaje cuando el contenedor ya exista en el documento, propaga documentos y marcas nuevas al cambiar el estado y llama a `destroy()` al desmontar el componente. En [Inicio rápido](/es/docs/integration-quick-start#otros-frameworks) tienes ejemplos listos para Vue, Svelte y Angular.
 
 ## Sin el visor
 
-Un sistema que ya muestra las páginas a su manera (un canvas que ya pinta,
-imágenes de página, un libro en 3D) no necesita el visor:
-[El texto en la página](/es/docs/integration-geometry) y
-[Marcas de anotación](/es/docs/integration-marks) dan la misma geometría y
-las mismas marcas como llamadas, y
-[Aplicaciones de lectura y otros visores](/es/docs/integration-readers#en-un-visor-propio)
-las muestra en un visor propio de la aplicación.
+Si tu aplicación ya tiene su propio visor —un lienzo personalizado, imágenes pregeneradas o un libro en 3D—, no hace falta que adoptes `postext-viewer`. [El texto en la página](/es/docs/integration-geometry) y [Marcas de anotación](/es/docs/integration-marks) ofrecen exactamente las mismas funciones de geometría y marcas como API independiente, y [Aplicaciones de lectura y otros visores](/es/docs/integration-readers#en-un-visor-propio) muestra cómo encajarlas en tu propio renderizador.
 
 ## En el Recetario
 
@@ -522,25 +324,25 @@ las muestra en un visor propio de la aplicación.
   <thead>
     <tr>
       <th>Receta</th>
-      <th>Muestra</th>
+      <th>Qué demuestra</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><a href="/es/cookbook/book-in-a-page-viewer">Un libro en un visor de páginas: páginas, zoom, navegación</a></td>
-      <td>Una barra de herramientas del sistema con zoom y un contador de páginas alimentados por <code>zoomchange</code> y <code>pagechange</code>, con etiquetas en dos idiomas</td>
+      <td>Barra de herramientas con controles de zoom y contador de páginas sincronizados con <code>zoomchange</code> y <code>pagechange</code>, y etiquetas bilingües.</td>
     </tr>
     <tr>
       <td><a href="/es/cookbook/selection-as-markdown-range">Seleccionar en la página y leer el rango y el texto del Markdown</a></td>
-      <td>Lo que da <code>select</code>, mostrado junto al archivo Markdown</td>
+      <td>Qué devuelve el evento <code>select</code>, mostrado en paralelo junto al archivo Markdown fuente.</td>
     </tr>
     <tr>
       <td><a href="/es/cookbook/margin-notes-with-popovers">Notas en el margen, con una ventana emergente a partir de coordenadas de página</a></td>
-      <td>Marcas de nota y una tarjeta colocada con <code>rangeRects</code> y <code>pageToClient</code></td>
+      <td>Banderas de nota combinadas con una tarjeta emergente posicionada mediante <code>rangeRects</code> y <code>pageToClient</code>.</td>
     </tr>
     <tr>
       <td><a href="/es/cookbook/two-carets-on-one-page">Dos cursores en una página</a></td>
-      <td>El cursor de otra persona que escribe, dibujado por una capa del sistema</td>
+      <td>Cómo dibujar el cursor de otro colaborador sobre la página usando una capa personalizada.</td>
     </tr>
   </tbody>
 </table>

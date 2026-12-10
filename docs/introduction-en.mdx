@@ -3,121 +3,76 @@
 export const metadata = {
   title: 'Introduction to Postext',
   sidebarTitle: 'Introduction',
-  description: 'What Postext is, why it exists, and the problem it solves',
+  description: 'What Postext is, why editorial layout has been missing from the web, and how the engine works',
   lang: 'en',
   lastUpdated: '2026-10-26',
   readingTime: '6 min',
   order: 1,
-  plainSummary: "Postext is free software that lays out the pages of books, magazines and reports on the web. Printed books have followed careful layout rules for centuries, such as keeping columns even and pictures close to the text that mentions them. Web pages never had these rules, and Postext adds them. You write the text, and Postext places every line, picture and note on the page for you. This page tells why the project exists and how it began.",
+  plainSummary: "Postext is free software that lays out books, magazines, and reports for both the web and print. Printed books follow centuries of careful craft, such as balancing columns and keeping figures close to the text that cites them. Web browsers never built in those editorial rules, so Postext provides them. You write the content, and Postext places every line, figure, and note on the page automatically. This page introduces what Postext does, why it exists, and how it started.",
 };
 
 # Introduction to Postext
 
 **A programmable typesetter for the web.**
 
-Open any beautifully typeset book. Notice how the text sits on the page: columns perfectly balanced,
-images nestled into the flow, no awkward gaps, no lonely lines stranded at the top of a column.
-Centuries of craft went into making that feel effortless.
+Open a finely typeset book and look at how the text rests on the page. Columns end level, figures settle naturally into the flow, spacing breathes without awkward gaps, and no stray single line is left stranded across a column break. Five centuries of typographic craft go into making that feel effortless.
 
-Now open a webpage. Even the best ones feel different. Text slams into images. Columns overflow or
-sit half-empty. Footnotes vanish to the bottom of the page instead of staying near the words that
-reference them. The web gave us responsive layout — but it never gave us *editorial* layout.
+Now open a typical webpage. Even careful web designs hit hard limits: text collides with images, columns overflow or hang half-empty, and footnotes get pushed to the bottom of the entire document instead of staying with the passages that cite them. The web mastered responsive layout — screens of every size, fluid grids, flexible boxes — yet it never gained *editorial* layout.
 
-Postext closes that gap. It is a layout engine that takes your content — markdown prose plus
-declared resources (bitmap images, SVG diagrams, tables and videos) incorporated by reference — and
-applies the same rules a professional typesetter would: orphan and widow prevention, column
-balancing, text flowing around obstacles, deliberate spacing. The output is publication-grade
-layout geometry, rendered to canvas, HTML, PDF, EPUB or a 3D book.
+Postext closes that gap. Give it Markdown prose alongside declared resources (bitmap images, SVG diagrams, tables, and videos) cited inline, and it applies the same judgment a skilled book typesetter uses: orphan and widow control, balanced columns, text flowing cleanly around obstacles, and consistent vertical rhythm. The result is publication-grade layout geometry that renders to canvas, HTML, PDF, EPUB, or an interactive 3D book.
 
-It is built on [`@chenglou/pretext`](https://github.com/chenglou/pretext), which measures text
-without the DOM at speeds that make all of this possible.
+Under the hood, Postext builds on [`@chenglou/pretext`](https://github.com/chenglou/pretext), which measures text outside the DOM fast enough to make iterative editorial layout practical in real time.
 
 
 ## The Gap Between Print and Web
 
-For centuries, typesetters have followed rules that make text pleasant to read. These are not
-aesthetic preferences — they are hard-won principles refined across generations of printed books,
-newspapers, and magazines:
+Print typesetters follow a body of rules honed across generations of books, newspapers, and journals. They are not arbitrary ornaments; they exist to help the eye travel comfortably from line to line and page to page:
 
-- No orphans (a single line of a paragraph stranded at the top of a column).
-- No widows (a single line of a paragraph left behind at the bottom).
-- Balanced columns (roughly equal height across columns on a spread).
-- Text flowing around figures, pull quotes, and inset images.
-- Proper placement of footnotes at the bottom of the column where they are referenced.
-- Margin notes aligned with the paragraph that cites them.
-- Consistent and deliberate spacing around headings, block quotes, and figures.
-- Hyphenation that avoids rivers and excessive rag.
+- **No orphans** — never leave the final line of a paragraph stranded alone at the top of the next column.
+- **No widows** — never leave the opening line of a paragraph isolated at the foot of a column.
+- **Balanced columns** — keep adjacent columns on a spread finishing at roughly the same height.
+- **Text wrap** — flow prose smoothly around figures, pull quotes, and inset artwork.
+- **Local footnotes** — place each footnote at the foot of the column where it is cited.
+- **Aligned margin notes** — anchor side notes beside the exact paragraph that references them.
+- **Deliberate rhythm** — maintain consistent, proportional space around headings, block quotes, and figures.
+- **Disciplined hyphenation** — break words cleanly to avoid loose rivers of white space and ragged edges.
 
-Beyond these rules, two concrete, measurable dimensions show how far the web drifts from print:
+Two measurable fundamentals show just how wide the gap between print and web remains:
 
-- **Line measure.** Bringhurst puts the comfortable range at **45–75 characters** per line in a
-  single column (and **40–50** in multi-column); the
-  [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) accessibility
-  guideline caps it at 80. Most websites let lines stretch to 100, 120, or more — well past the
-  point where the eye can track a line without losing its place.
-- **Leading.** Tradition recommends **1.3–1.5 times the font size**, and
-  [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) requires content
-  to remain functional at 1.5× or more. But the right value depends on the measure: leading that
-  reads well at 50 characters feels tight at 90. Typesetters tune one against the other; CSS
-  offers no automatic way to do it.
+- **Line measure.** Robert Bringhurst places a comfortable measure at **45–75 characters** per line in a single column (and **40–50** in multi-column spreads); [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) caps readable width at 80 characters. Many websites still let lines run to 100 or 120 characters, well past the point where the eye can return to the next line without losing its place.
+- **Leading.** Typographic tradition favors **1.3–1.5× the font size**, and [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) requires layouts to remain functional at 1.5× or above. The right leading also depends on measure: line spacing that reads easily at 50 characters feels cramped at 90. Typesetters balance the two together, whereas CSS offers no way to couple them automatically.
 
-And here CSS runs out: you get `column-count`, and little else. No control over resource
-placement, no overflow awareness, no cross-column orphan or widow prevention, no native way to
-flow text around an arbitrary obstacle. Multi-column editorial layouts on the web remain
-hand-crafted — static designs that break the moment the screen size changes.
+Standard CSS multi-column layout stops almost where it begins. You get `column-count`, and very little else: no awareness of overflow, no resource placement, no cross-column orphan or widow refinement, and no native flow around arbitrary obstacles. As a result, multi-column editorial designs on the web are almost always hand-crafted layouts that break the moment a viewport changes.
 
-The web has had responsive layout for over a decade — flexbox, grid, containers that adapt to any
-screen. What it has never had is responsive *editorial* layout: the kind where content reflows
-intelligently through columns, around images, past footnotes, obeying the rules that make text
-*pleasant to read*.
+For more than a decade, CSS has given us responsive containers through flexbox and grid. What has been missing is responsive *editorial* layout — prose that reflows intelligently through columns, around figures, and alongside footnotes while honoring the rules that make long-form reading a pleasure.
 
 <Illustration name="CssGapVsEditorial" data='{"title": "The gap between CSS multi-column and editorial layout", "desc": "CSS offers column-count and little else; editorial layout needs orphan and widow control, flow around obstacles, column balancing, footnote placement, and convergence-based refinement.", "caption": "What CSS gives you versus what editorial layout actually requires.", "cssTitle": "What CSS gives you", "cssLead": "column-count", "cssMore": "...and that&#39;s about it.", "cssCons": ["No orphan/widow control", "No flow around obstacles", "No column balancing", "No footnote placement", "No convergence/refinement"], "gap": "the gap", "editorialTitle": "What editorial layout needs", "editorialPros": ["Orphan &amp; widow prevention", "Text flow around resources", "Balanced columns", "Footnote placement", "Hyphenation control", "Convergence-based refinement"], "equals": "= Postext"}' />
 
 
 ## A Decade Looking for the Missing Piece
 
-The [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
-project started in 2014 as an early attempt to bring editorial layout quality to the web.
-Column-based layouts, text flow experiments, successive prototypes — and always the same wall:
-**you cannot make good layout decisions without knowing exactly how much space text will
-occupy.**
+Back in 2014, the [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293) project set out to bring genuine editorial layout to the web. Prototype after prototype explored multi-column flows and figure placement — and every single one ran into the same wall: **you cannot make sound layout decisions without knowing exactly how much space your text will occupy.**
 
-That sounds simple, but it is the whole problem. Every time you ask the browser "how tall is this
-paragraph at this width?", you trigger a full layout reflow. Do that a few hundred times for a
-complex multi-column document and the page freezes. The browser was never designed for this kind
-of speculative measurement — trying ten different column widths to find the best one, testing where
-to break a paragraph, checking if an image fits here or needs to move to the next column.
+That sounds straightforward, yet it is the core engineering challenge. Ask a browser "how tall is this paragraph at this width?" and you trigger a DOM layout reflow. Ask a few hundred times while composing a multi-column chapter, and the page grinds to a halt. Browsers were never built for speculative typesetting — trying ten column widths to pick the cleanest fit, testing candidate paragraph breaks, or checking whether a figure fits here or should float to the next column.
 
-What was missing was a way to measure text fast enough to experiment freely, without locking up
-the main thread. For a decade, that tool did not exist.
+What was missing was a way to measure text quickly enough to explore layouts freely without freezing the main thread. For ten years, no such tool existed.
 
 
 ## The Missing Piece
 
-In 2025, Cheng Lou released [`Pretext`](https://github.com/chenglou/pretext): a DOM-free text
-measurement library, 300 to 600 times faster than browser reflow and pixel-perfect across Chrome,
-Safari and Firefox. It uses canvas font metrics and pure arithmetic to compute text height and
-line breaks without ever touching the DOM.
+In 2025, Cheng Lou released [`Pretext`](https://github.com/chenglou/pretext): a DOM-free text measurement library that runs 300 to 600 times faster than browser reflow while staying pixel-accurate across Chrome, Safari, and Firefox. Using canvas font metrics and pure arithmetic, it computes exact line breaks and block heights without touching the DOM.
 
-With Pretext, the bottleneck that blocked this work for ten years disappears. Measure thousands
-of text blocks in milliseconds, try ten different column configurations and keep the best, run
-the entire layout algorithm on every window resize without blocking the main thread.
+That single breakthrough removes the decade-old bottleneck. You can now measure thousands of text blocks in milliseconds, compare multiple column configurations and keep the best one, or rerun an entire editorial layout as a window resizes — all without blocking the main thread.
 
-Postext is what happens next.
+Postext is what becomes possible next.
 
 
 ## Pretext + Postext
 
-The naming is intentional: two halves of the same operation. Keeping them separate matters because
-they are distinct responsibilities — one measures, the other decides — and isolating measurement
-lets any backend consume it without coupling to editorial rules.
+The two names describe two halves of a single craft. Keeping measurement separate from layout decisions is deliberate: one layer calculates geometry, the other applies typographic judgment, so any rendering backend can share the same measurements without coupling to editorial rules.
 
-**Pretext** is what happens *before* text is placed: measuring how much space it will need.
-DOM-free, canvas-based, operating on pure numbers.
-
-**Postext** is what happens *after* measurement: the editorial decisions. Given exact dimensions
-for every text block at any width, the engine decides where each element goes — which column, at
-what position, flowing around which resources, obeying which typographic rules.
+- **Pretext** runs *before* placement: it measures how much space text needs, DOM-free and canvas-based, working purely on numbers.
+- **Postext** runs *after* measurement: given exact dimensions for every block at any width, it decides where everything belongs — which column, what coordinates, how prose wraps around resources, and which typographic rules govern each break.
 
 ```ts
 import { prepare, layout } from '@chenglou/pretext';
@@ -140,7 +95,7 @@ const html = renderToHtml(vdt);                             // selectable DOM fo
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 ```
 
-Pretext gives you the measurements. Postext gives you the layout.
+Pretext supplies the measurements; Postext composes the page.
 
 <Illustration name="PretextPostextPipeline" data='{"title": "Pretext measures, Postext decides", "desc": "Pretext measures text on a canvas, without the DOM. Postext uses those exact dimensions to decide each block’s column and position, the flow around resources, and the orphan, widow and balancing rules.", "caption": "Two halves of the same operation: Pretext before, Postext after.", "pretextTitle": "Pretext", "pretextSubtitle": "measure", "pretextBullets": ["DOM-free, canvas-based", "300-600x faster than reflow", "pixel-perfect line breaks"], "bridge": ["exact", "dimensions"], "postextTitle": "Postext", "postextSubtitle": "decide", "postextBullets": ["Which column, what position", "Flow around resources", "Orphans, widows, balancing"]}' />
 
@@ -149,58 +104,29 @@ Pretext gives you the measurements. Postext gives you the layout.
 
 ## How It Works
 
-The process has three stages:
+A Postext publication moves through three stages:
 
-1. **You provide the content.** Markdown prose plus declared resources — bitmap images, SVG
-   diagrams, tables and videos. An inline `:ref{id="..."}` both numbers a resource and floats it to a top
-   or bottom band near its first reference, the way a print typesetter places figures. The content
-   stays purely semantic: it describes *what* to present, not *how*; layout decisions are never
-   hardcoded into the source. The Resources section of the
-   [Document format](/en/docs/document-format) doc covers the full syntax.
+1. **Write semantic content.** You author Markdown prose alongside declared resources — bitmap images, SVG diagrams, tables, and videos. Writing an inline `:ref{id="..."}` both numbers a resource and floats it into a top or bottom band near its first citation, just as a print typesetter places figures. Because your source describes *what* to say rather than *where* to put it, layout choices never pollute the manuscript. See the Resources section of the [Document format](/en/docs/document-format) guide for the complete syntax.
 
-2. **The engine makes the decisions.** Postext parses the content, calls Pretext for pixel-perfect
-   text measurement without touching the DOM, and then runs a multi-pass layout pipeline: balancing
-   columns, numbering and floating resources, preventing widows and orphans, aligning baselines,
-   refining spacing. Every decision is driven by configuration — page and layout geometry, body
-   text and headings, plus `tableStyle` for table cell typography, `captionStyle` for figure
-   captions, and `diagramStyle` with `singleInk`, which recolors SVG diagrams to luminance-mapped
-   tints of a single ink for single-spot-color printing. You control the rules, the engine applies
-   them.
+2. **Let the engine compose the pages.** Postext parses your manuscript, asks Pretext for pixel-accurate DOM-free measurements, and runs a multi-pass layout pipeline: balancing columns, numbering and floating resources, preventing widows and orphans, locking lines to the baseline grid, and refining spacing. Every choice follows your configuration — page and column geometry, body copy and headings, `tableStyle` for table typography, `captionStyle` for figure captions, and `diagramStyle` with `singleInk` (which remaps SVG diagrams to luminance-based tints of one color for single-spot-ink printing). You set the house style; the engine carries it out.
 
-3. **You get a complete layout.** Precise coordinates and dimensions for every element on every
-   page. Renderers translate this geometry to the target format — **canvas** for a pixel-accurate
-   bitmap preview (`renderToCanvas`, `renderPage`), **HTML** for selectable, resize-aware typography
-   on the web (`renderToHtml`, `renderToHtmlIndexed`), **PDF** for print-ready output with
-   embedded fonts (`renderToPdf`, from the `postext-pdf` package), **EPUB 3** for e-book readers
-   (`renderToEpub`, from `postext-epub`), **SCORM** packages whose exercises report to a learning
-   platform (`renderToScorm`, from `postext-scorm`), and a **3D book** whose leaves turn in the
-   browser (`createFolioFromDocument`, from `postext-folio`). Every output is drawn from the same
-   layout.
+3. **Render to any target from one layout.** The engine outputs exact coordinates and dimensions for every element on every page, and dedicated renderers translate that same geometry to each medium:
+   - **Canvas** (`renderToCanvas`, `renderPage`) for pixel-accurate page previews
+   - **HTML** (`renderToHtml`, `renderToHtmlIndexed`) for selectable, resize-aware reading on the web
+   - **PDF** (`renderToPdf` in `postext-pdf`) for print-ready output with embedded fonts
+   - **EPUB 3** (`renderToEpub` in `postext-epub`) for e-book readers
+   - **SCORM** (`renderToScorm` in `postext-scorm`) for interactive learning packages whose exercises report to an LMS
+   - **3D book** (`createFolioFromDocument` in `postext-folio`) for turning pages directly in the browser
 
 <Illustration name="LayoutProcess" data='{"title": "Three-stage layout process", "desc": "Enriched markdown and its configuration go into the engine, which measures the text with Pretext, lays it out over several passes and outputs HTML or PDF.", "caption": "Content in, geometry out — then rendered to the target format.", "inputTitle": "Enriched Markdown", "inputSubtitle": "+ config", "parse": "parse", "engineTitle": "Postext engine", "engineSub1": "Pretext measurement inside", "engineSub2": "multi-pass layout", "render": "render", "outputTitle": "HTML / PDF", "outputSubtitle": "rendered output"}' />
 
-For a detailed look at the engine internals — the Virtual Document Tree, the multi-pass pipeline,
-and the convergence loop — see the [Architecture](/en/docs/architecture) document. For a complete
-reference of every configuration option — from page geometry to table, caption, and diagram
-styling — see the [Configuration](/en/docs/configuration) page. And to try everything live — a
-chapter text editor, a Resources panel with a table editor and image/SVG upload, a Design panel
-that browses every setting in editorial terms, live canvas, PDF, Folio (3D), HTML and EPUB previews, and a SCORM export — open
-the [Sandbox](/en/docs/sandbox).
+Ready to go deeper? Read [Architecture](/en/docs/architecture) to explore the Virtual Document Tree, the multi-pass pipeline, and the convergence loop, or browse [Configuration](/en/docs/configuration) for every setting from page geometry to tables, captions, and diagrams. To experiment right away, open the [Sandbox](/en/docs/sandbox) — it pairs a live chapter editor, a Resources panel with a table editor and image/SVG upload, and a Design panel organized in editorial terms with instant canvas, PDF, Folio (3D), HTML, and EPUB previews plus SCORM export.
 
 
 ## Acknowledgments
 
-**[Pretext](https://github.com/chenglou/pretext)** by Cheng Lou — the foundational text measurement
-library that makes Postext possible. Without DOM-free, pixel-perfect measurement at sub-millisecond
-speed, none of this would be practical.
+**[Pretext](https://github.com/chenglou/pretext)** by Cheng Lou — the text measurement library that makes Postext possible. Without DOM-free, pixel-accurate measurement at sub-millisecond speed, none of this would be practical.
 
-**Content First** (~2014) — the original exploration into high-quality editorial layout on the web.
-A decade of running into walls, learning what does not work, and building the conviction that this
-problem deserves a real solution.
+**Content First** (~2014) — the earlier exploration into true editorial layout on the web: a decade of testing ideas, hitting browser limits, and building the conviction that the web deserves real typesetting.
 
-Postext stands on centuries of typographic tradition. The rules it implements are not invented — they
-are inherited from the work of typesetters, typographers, and designers who refined the art of
-making text readable long before screens existed. From Gutenberg's movable type to Tschichold's
-asymmetric typography to Bringhurst's *Elements of Typographic Style*, the craft of arranging text
-on a page has been evolving for over five hundred years. Postext brings that accumulated wisdom to
-the web, where it has been conspicuously absent.
+Above all, Postext rests on five centuries of typographic tradition. None of these rules were invented from scratch — they descend from generations of punchcutters, compositors, and book designers who spent lifetimes making the printed word clear and inviting. From Gutenberg's movable type to Jan Tschichold's asymmetric typography and Robert Bringhurst's *Elements of Typographic Style*, the craft of arranging text on a page has matured over half a millennium. Postext brings that quiet, hard-won discipline to the web.

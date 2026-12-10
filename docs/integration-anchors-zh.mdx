@@ -3,22 +3,24 @@
 export const metadata = {
   title: '集成：锚点与修改',
   sidebarTitle: '锚点与修改',
-  description: 'textAnchor和resolveAnchor在Markdown被改写时让评论留在它所指的文字上（exact、moved、ambiguous、orphaned）；applyEdits和mapOffset把修改写进Markdown，并连带移动其他锚点；类型TextAnchor、AnchorResolution、TextEdit、OffsetMap和EditResult，供宿主系统使用的存储结构，以及处理非宿主系统做出的修订和书中各章的策略',
+  description: '使用 textAnchor、resolveAnchor、applyEdits 与 mapOffset 在文稿修订后稳固锚定批注与选区，并附数据库表结构与跨章策略',
   lang: 'zh',
   lastUpdated: '2026-12-07',
   readingTime: '11分钟',
   order: 60,
   parent: 'integration',
-  plainSummary: "本页写给开发者。一条评论指向几个词，可是作者一直在改文字，这些词的位置也跟着变。本页说明怎样保存评论：连同它覆盖的词，以及两侧的几个词。之后系统能再次找到这些词，找不到时也会明确说出来。本页还说明怎样把修改写进文字，同时让其他评论留在原处，以及怎样设计在数据库中保存这一切的数据表。",
+  plainSummary: "本篇面向在应用中集成批注、高亮和修订功能的开发者。作者持续修改文稿时，单纯记录字符位置很快就会失效错位。为此，你可以将每条批注存为文本锚点，把选中的原文连同前后上下文一起保存，让 Postext 在后续版本中重新精准定位，并在出现多处匹配或原文被删时明确反馈。文中还说明了如何在应用已采纳的修订时自动顺移其余锚点，并给出适用于多章节图书的数据库表设计与跨章策略。",
 };
 
 # 锚点与修改
 
-**存锚点，不要存偏移量：评论所指的文字加上一些上下文，在下一版文字中重新找到。**
+**存锚点，而非裸偏移量**：把批注所指的文字连同上下文一并保存，才能在文稿一次次修订后准确找回原处。
 
-偏移量只对取得它的那份文字有效。作者在章首加一句话，下面的每条评论就都往前错了80个字符。内容系统必须让评论跟着每一次修订走，`postext/annotate`为此提供了这些调用。
+字符偏移量只对生成它的那一版文本有效。只要作者在章首添上一句 80 个字符的话，下方所有批注的位置就会全盘错位。任何编辑或批注系统都必须让注释跟着修订走，`postext/annotate` 为此提供了一组简洁可靠的基础能力。
 
-它们只做字符串处理：不排版，不需要页面，也不需要DOM。浏览器、worker和服务器在同样的文字上做同样的查找，找到同样的位置，所以宿主系统可以在保存锚点的地方解析它们。偏移量是章节Markdown文件中的UTF-16索引，计入front matter，与[`rangeRects`](/zh/docs/integration-geometry)和查看器的选区计法相同。
+这些函数纯在字符串层面运作：无需启动排版引擎，也不依赖页面模型或 DOM。浏览器、Web Worker 与后端服务端执行的是完全一致的匹配逻辑，结果分毫不差，因此宿主应用可以在存储锚点的位置就地完成解析。所有偏移量均以章节 Markdown 字符串（计入 front matter）的 UTF-16 码元索引为准，与 [`rangeRects`](/zh/docs/integration-geometry) 及阅读器的选区接口保持一致。
+
+<Illustration name="GeometryAnchorsMarks" data='{"title":"版面变化时锚点如何保持有效","desc":"锚点指向文档中的逻辑文本，即使页边距或字体改变，也能重新投影到当前页面的真实坐标上。","caption":"按语义锚点保存书签与选区：即使页码发生变化依然精准定位。","sourceTitle":"内容中的稳定锚点","anchorLabel":"AnchorRef（与版式无关）","pageTitle":"当前页面上的投影","hitTestLabel":"选区 → 锚点","markLayerLabel":"锚点 → 当前位置"}' />
 
 ```js
 import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
@@ -29,15 +31,15 @@ import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annota
 ```js
 import { textAnchor } from 'postext/annotate';
 
-const range = { start: 32, end: 41 }; // 来自查看器中的选区
+const range = { start: 32, end: 41 }; // 来自阅读器中的选区
 const anchor = textAnchor(markdown, range);
 // { start: 32, end: 41, text: 'the hives',
 //   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
-锚点保存范围、范围覆盖的文字，以及两侧各最多32个字符（`DEFAULT_ANCHOR_CONTEXT`；要更多，用`{ context: 64 }`，不要上下文则用`0`）。它是普通的JSON，原样存进评论那一行即可。反向的范围会被调正，超出文件末尾的偏移量会截到文件末尾。上下文从不拆开代理对，所以emoji和基本多文种平面以外的字符在数据库里存取一遍也不会损坏。
+`textAnchor` 会记录选区范围、覆盖的精确文本片段，以及两侧各最多 32 个字符的上下文（`DEFAULT_ANCHOR_CONTEXT`；传入 `{ context: 64 }` 可扩大范围，传 `0` 则不保留上下文）。返回结果是纯 JSON 对象，可直接随批注记录一并入库。即使传入起止倒置的范围，函数也会自动调正；超出文件末尾的偏移量则会自动截断。切片时绝不会拆开 UTF-16 代理对，因此 emoji 和基本多文种平面之外的字符在数据库里存取往返后依然完好。
 
-插入点是`start === end`且`text`为空的锚点：只靠上下文来查找。
+光标插入点是 `start === end` 且 `text` 为空的特殊锚点，后续将完全依靠两侧的 `before` 与 `after` 上下文来重新定位。
 
 ## 重新找到它：`resolveAnchor`
 
@@ -46,95 +48,97 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* found.start、found.end：同样的偏移量，同样的文字 */ break;
-  case 'moved':     /* found.start、found.end：唯一符合的位置 */ break;
-  case 'ambiguous': /* found.candidates：有几个位置，请人来选 */ break;
-  case 'orphaned':  /* 文字已经不在了 */ break;
+  case 'exact':     /* found.start、found.end：偏移量未变，文本一致 */ break;
+  case 'moved':     /* found.start、found.end：找到的唯一匹配位置 */ break;
+  case 'ambiguous': /* found.candidates：存在多处候选，需由人确认 */ break;
+  case 'orphaned':  /* 原锚定文本已不存在 */ break;
 }
 ```
 
-查找从严到宽，在第一个找到文字的步骤停下：
+`resolveAnchor` 按照从严到宽的顺序逐级检索，一旦在某一层级找到匹配便立即停止：
 
-1. 原位：文字和完整的上下文仍在所存的偏移量处。`exact`。
-2. 在整个文件中查找文字加完整上下文。
-3. 同上，但缩短上下文，每次减半，只要每侧仍不少于`minContext`个字符（默认4）：对于32个字符，依次是16、8和4。
-4. 只查找文字本身（插入点不做这一步）。
+1. **原位匹配**：在原偏移量处，文本内容与完整上下文依然完全吻合（返回 `exact`）。
+2. **全文完整上下文匹配**：在整份文件中搜索“锚定文本 + 完整前后上下文”。
+3. **逐级缩短上下文**：同上，但每轮将两侧上下文长度减半，直到短于 `minContext`（默认 `4`；例如 32 个字符会依次尝试 16、8 和 4 个字符）。
+4. **仅按文本匹配**：只查找锚定文本本身（空插入点跳过此步）。
 
-在第2到第4步中，只找到一处时，它在所存的偏移量处就给出`exact`，在别处就给出`moved`。所以`exact`表示偏移量相同、文字相同；它周围的上下文可能已经变了（范围之后几个字符处的一个词改了）。找到两处或更多，就返回`ambiguous`并附上候选位置，查找就此停止。`resolveAnchor`从不在两个同样符合的位置之间猜测：如果一章里“the queen”出现了六次，针对“the queen”的评论会一直是ambiguous，直到上下文能把它们区分开。没有一步找到文字时，回答是`orphaned`。
+在第 2 至第 4 步中，若全篇仅有一处唯一匹配：位置仍在原偏移量处则返回 `exact`，位置已变动则返回 `moved`。这意味着 `exact` 保证偏移量与选区文字双双不变，哪怕紧邻选区外侧的某个词已被修改。
 
-`moved`不说明是哪一步找到的位置。只靠文字本身、一点上下文都没对上就找到的锚点，和上下文全部对上的锚点一样都是`moved`。只想要相近匹配的宿主系统，自己把新范围周围的文字与`anchor.before`和`anchor.after`比较，剩下的太少时就请人来看。较高的`minContext`会让缩短上下文的步骤更早结束；但对每个有文字的锚点，只查找文字本身这一步仍会进行。
+若存在两处或更多同样符合条件的位置，函数会立刻停止并返回 `ambiguous` 及所有候选位置 `candidates`。`resolveAnchor` 从不在相似度相当的位置间贸然猜测：如果一章里出现了六次 `"the queen"`，指向其中一个的批注就会保持 `ambiguous`，直到周围上下文足以将它们区分开来。如果所有层级都未找到匹配，则返回 `orphaned`。
 
-每种回答怎样处理，由宿主系统决定。常见的做法：
+需要注意，`moved` 并不会区分是在哪一步命中的——靠完整上下文找到的唯一位置与仅靠文本本身找到的唯一位置，都会报告 `moved`。若你的应用对匹配置信度要求较高，可以自行比对新位置前后的文本与 `anchor.before`、`anchor.after`；当保留的上下文过少时，提示人工复核。调高 `minContext` 可以让缩短上下文的循环提前结束，但只要锚点包含非空文本，最后“仅按文本匹配”的兜底步骤仍会执行。
+
+对于四种状态各自该如何响应，由宿主应用决定。以下是常见的处理方式：
 
 <table>
   <thead>
     <tr>
       <th>状态</th>
-      <th>典型的宿主系统</th>
+      <th>宿主应用的常见做法</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>显示评论；上下文变了时，存下<code>textAnchor(newMarkdown, found)</code>。</td>
+      <td>正常展示批注；若周围上下文有变，顺手用 <code>textAnchor(newMarkdown, found)</code> 刷新保存的锚点。</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>在新范围处显示，并存下新锚点（<code>textAnchor(newMarkdown, found)</code>）。</td>
+      <td>在新位置展示批注，并保存更新后的锚点（<code>textAnchor(newMarkdown, found)</code>）。</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>列为“待定位”，并高亮各个候选位置，在有人选定之前保留旧锚点。</td>
+      <td>标记为“待确认位置”并高亮所有候选范围；在人工选定之前保留旧锚点不动。</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>保留在讨论串中，标为已与文字脱离，并附上当初加评论时的文字（<code>anchor.text</code>）。</td>
+      <td>保留在批注列表或讨论串中，标注为“已脱离原文”，并附上当初划选的文字（<code>anchor.text</code>）。</td>
     </tr>
   </tbody>
 </table>
 
-[经过一次修订的锚点](/zh/cookbook/anchors-through-a-revision)这道食谱在同一章的两份草稿上展示了这四种回答。
+参见示例[经过一次修订的锚点](/zh/cookbook/anchors-through-a-revision)，其中在同一章的两版草稿上完整演示了这四种状态。
 
 ## 写入修改：`applyEdits`
 
-宿主系统接受修改并把它们写进Markdown时，其他评论的锚点随文字一起移动，不需要查找：
+当你的应用自己接管修订、将审定后的修改写入 Markdown 时，每处改动的坐标都是已知的。此时直接调用 `applyEdits`，就能在写入修改的同时确定性地顺移其余锚点，无需重新检索字符串：
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 const edits = [
-  { start: 87, end: 92, text: 'young bees' },  // 替换“brood”
-  { start: 140, end: 140, text: ' gently' },   // 插入
+  { start: 87, end: 92, text: 'young bees' },  // 将“brood”替换为“young bees”
+  { start: 140, end: 140, text: ' gently' },   // 插入文本
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
-// anchors[i] = { anchor, touched }：storedAnchors[i]在`next`中的偏移量、文字和上下文；
-// 有修改改动了它自己的文字时，touched为真
+// anchors[i] = { anchor, touched }：storedAnchors[i] 在 `next` 中的新偏移量、文本与上下文；
+// 若有修改改到了该锚点自身的文字，touched 为 true
 ```
 
-- 修改用所有修改之前那份文字的偏移量给出，顺序无关紧要。同一位置的两处插入按给出的顺序插入。
-- 重叠的修改会抛出`RangeError`，超出文件范围的修改也会。两处重叠的修改需要由人来选择，或者必须一个接一个地应用（第二个的偏移量用`mapOffset`经过第一个换算）。
-- 位于所有修改之前或之后的锚点保留原来的文字，只按修改增删的长度移动。
-- 有修改改动了它自己的文字的锚点标为`touched`：它会覆盖整段改动过的文字，`text`是那里现在的内容。评论是否仍然适用，由宿主系统判断。
-- 正好插在锚点边缘的文字留在锚点之外。插入点留在插在它那里的文字之前。
-- 移动后的锚点保留原有的上下文长度（两侧中较长的那一侧），在新文字上重新生成。
-- `anchors`可以不给；这时回答中是一个空列表。
+- **坐标与顺序无关**：所有修改的起止偏移量均以改动前的原始 Markdown 为准，传入顺序不影响结果。若同一位置有两处插入，则按传入顺序依次插入。
+- **严防静默覆盖**：相互重叠的修改或越界的偏移量会直接抛出 `RangeError`。遇到两处冲突修订时，应交由人工裁决，或按先后顺序依次应用（先完成第一批，再用 `mapOffset` 将第二批修改的偏移量换算到新文本上）。
+- **未受波及的锚点平滑顺移**：完全位于某次修改之前或之后的锚点，文字内容丝毫不变，仅按增删字符的净长度调整偏移量。
+- **被改动的锚点会明确标出**：若有修改波及了锚点内部文字，该锚点会标上 `touched: true`，范围随之扩展以覆盖整段变动后的内容，`text` 也更新为新文字。原批注是否依然成立，由宿主应用判断。
+- **边界规则**：恰好插在锚点起止边缘的文字留在锚点之外；而插入点（`start === end`）会停留在同一位置新插入文字的前方。
+- **上下文自动重建**：顺移后的锚点会保留原有的上下文长度（取 `before` 与 `after` 中较长一侧的长度），基于新 Markdown 重新截取上下文。
+- **锚点列表可选**：若省略 `anchors` 参数，返回结果中的 `anchors` 为空数组。
 
-`map`把旧文字中的任何其他偏移量换算成新的偏移量：
+返回的 `map` 可用于将旧文本中的任意独立偏移量换算到新文本中：
 
 ```js
 import { mapOffset } from 'postext/annotate';
-mapOffset(map, 200);           // 偏移量200现在的位置
-mapOffset(map, 140, 'before'); // 在插入点处：位于插入文字之前
+mapOffset(map, 200);           // 偏移量 200 在修改后的新位置
+mapOffset(map, 140, 'before'); // 位于插入点时：停留在插入文字之前
 ```
 
-- 在插入点处，`'after'`（默认）把偏移量放到插入文字之后，`'before'`放到它之前。
-- 位于被替换的一段之内的偏移量（包括它的第一个字符），移到替换文字的末尾（`'after'`）或开头（`'before'`）。位于被替换的一段末尾的偏移量，移到替换文字的末尾。
+- 在插入点处，`'after'`（默认值）会将偏移量推到新插入文字之后，`'before'` 则使其留在插入文字之前。
+- 落在被替换区间内部（含首字符）的偏移量，会移至替换文本的末尾（`'after'`）或开头（`'before'`）；而恰好位于被替换区间末尾的偏移量，始终移至替换文本的末尾。
 
-查看器的选区、读者读到的位置、宿主系统画的光标，或锚点以外保存的偏移量，都可以用它换算。一个`map`只对生成它的那份文字有效：每次修订一个map，按顺序依次换算偏移量。
+阅读器选区、阅读进度书签、自定义光标，或任何独立于锚点之外保存的偏移量，都可以用 `mapOffset` 跟踪换算。注意每个 `OffsetMap` 只对应它所生成的那一次版本跃迁；跨越多次宿主修订时，需按修订顺序依次传入各次 `map` 进行换算。
 
 ## 类型
 
-以下类型都从`postext/annotate`导出。
+以下类型与常量均从 `postext/annotate` 导出：
 
 <table>
   <thead>
@@ -146,35 +150,35 @@ mapOffset(map, 140, 'before'); // 在插入点处：位于插入文字之前
   <tbody>
     <tr>
       <td><code>AnchorRange</code></td>
-      <td><code>&#123; start, end &#125;</code>：一个Markdown文件中的范围，不含<code>end</code>。</td>
+      <td><code>&#123; start, end &#125;</code>：Markdown 文件中的半开区间（不含 <code>end</code>）。</td>
     </tr>
     <tr>
       <td><code>TextAnchor</code></td>
-      <td><code>AnchorRange</code>加上<code>text</code>（生成锚点时范围中的Markdown）、<code>before</code>和<code>after</code>（两侧各最多<code>context</code>个字符）。</td>
+      <td>在 <code>AnchorRange</code> 基础上增加 <code>text</code>（建锚时选中的 Markdown 片段）以及 <code>before</code> 和 <code>after</code>（两侧各最多 <code>context</code> 个字符）。</td>
     </tr>
     <tr>
       <td><code>TextAnchorOptions</code></td>
-      <td><code>context?</code>：每侧保留的字符数。默认为<code>DEFAULT_ANCHOR_CONTEXT</code>。</td>
+      <td><code>context?</code>：每侧保留的上下文字符数，默认为 <code>DEFAULT_ANCHOR_CONTEXT</code>。</td>
     </tr>
     <tr>
       <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
-      <td>数字<code>32</code>。</td>
+      <td>常量数字 <code>32</code>。</td>
     </tr>
     <tr>
       <td><code>AnchorResolution</code></td>
-      <td><code>&#123; status: 'exact', start, end &#125;</code>、<code>&#123; status: 'moved', start, end &#125;</code>、<code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code>或<code>&#123; status: 'orphaned' &#125;</code>。在TypeScript中，对<code>status</code>做switch即可收窄它的类型。</td>
+      <td>可辨识联合类型：<code>&#123; status: 'exact', start, end &#125;</code>、<code>&#123; status: 'moved', start, end &#125;</code>、<code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> 或 <code>&#123; status: 'orphaned' &#125;</code>。在 TypeScript 中对 <code>status</code> 做 <code>switch</code> 即可自动收窄类型。</td>
     </tr>
     <tr>
       <td><code>ResolveAnchorOptions</code></td>
-      <td><code>minContext?</code>：在只查找文字本身之前尝试的最短上下文，按每侧计。默认为4。</td>
+      <td><code>minContext?</code>：在退回“仅按文本匹配”之前尝试的最短单侧上下文长度，默认为 <code>4</code>。</td>
     </tr>
     <tr>
       <td><code>TextEdit</code></td>
-      <td><code>AnchorRange</code>加上<code>text</code>：用<code>text</code>替换<code>[start, end)</code>。<code>start === end</code>时是插入，<code>text</code>为空时是删除。</td>
+      <td>在 <code>AnchorRange</code> 基础上增加 <code>text</code>：用 <code>text</code> 替换 <code>[start, end)</code>。<code>start === end</code> 表示插入，<code>text</code> 为空字符串表示删除。</td>
     </tr>
     <tr>
       <td><code>OffsetMap</code></td>
-      <td><code>&#123; steps &#125;</code>：应用过的修改，按文字顺序，每个为<code>&#123; start, oldLength, newLength &#125;</code>。普通的JSON：宿主系统可以把它和它所通向的修订版保存在一起。</td>
+      <td><code>&#123; steps &#125;</code>：按文档顺序排列的已应用修改步骤，每项为 <code>&#123; start, oldLength, newLength &#125;</code>。纯 JSON 结构，可直接与目标修订版一并持久化。</td>
     </tr>
     <tr>
       <td><code>OffsetBias</code></td>
@@ -186,7 +190,7 @@ mapOffset(map, 140, 'before'); // 在插入点处：位于插入文字之前
     </tr>
     <tr>
       <td><code>EditResult</code></td>
-      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>，锚点按给出的顺序排列。</td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>，其中的 <code>anchors</code> 按传入顺序原样对应返回。</td>
     </tr>
   </tbody>
 </table>
@@ -202,94 +206,96 @@ mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
 
 ## 开销
 
-- `textAnchor`复制范围及其上下文：锚点的大小是文字的长度加上最多两倍的上下文。
-- `resolveAnchor`先检查所存的位置，只需几次简短的比较。文字移动了时，这一步及其后的每一步都是在文件上做一遍`indexOf`：使用默认的32个字符时，最多五遍（32、16、8和4个字符的上下文，然后是文字本身）。它最多计数64个位置，所以`candidates`最多有64个范围。
-- `applyEdits`一遍生成新文字，并让每个锚点经过各处修改移动。
-- `mapOffset`沿map中的修改一直走到该偏移量为止。
+- `textAnchor` 仅截取目标范围及其上下文：单个锚点的存储大小约为选中文本长度加上最多两倍上下文的长度。
+- `resolveAnchor` 先核对原偏移量，只涉及几次短字符串比对。若文本位置发生了移动，后续每一级检索都是在整份文件上执行一次 `indexOf` 扫描：按默认 32 个字符的上下文计算，最多扫描 5 遍（依次为 32、16、8、4 个字符上下文，最后是纯文本）。扫描最多记录 64 个匹配点，因此 `candidates` 最多包含 64 个范围。
+- `applyEdits` 在单次线性遍历中拼接出新文本，并顺带更新所有传入的锚点。
+- `mapOffset` 沿 `map` 中的修改步骤顺序推进，直到目标偏移量处即可结束。
 
 ## 保存锚点
 
-宿主系统保存自己的记录（一条评论、一处修改、一条读者附注），并在每条记录旁边存下锚点，以及生成锚点时这一章的修订版。下面是一个关系数据库的存储结构，章节文字按修订版保存：
+宿主应用自身管理着批注、修订建议或读者笔记等业务记录，只需在每条记录旁一并存下锚点及其对应的章节修订版号。下面是一套按修订版存储章节文本的关系型数据库表设计：
 
 ```sql
 create table chapter_revision (
   id          uuid primary key,
   chapter_id  uuid not null references chapter(id),
-  parent_id   uuid references chapter_revision(id),  -- 它所基于的修订版
-  markdown    text not null,                         -- 与传给Postext的完全相同
-  edit_map    jsonb,                                 -- 从parent_id而来的OffsetMap，由宿主系统生成时才有
-  made_by     text not null,                         -- 'host'（applyEdits）或'outside'（导入、合并）
+  parent_id   uuid references chapter_revision(id),  -- 该版本所基于的父修订版
+  markdown    text not null,                         -- 与传给 Postext 的原文完全一致
+  edit_map    jsonb,                                 -- 由宿主应用生成时记录从 parent_id 而来的 OffsetMap
+  made_by     text not null,                         -- 'host'（applyEdits）或 'outside'（外部导入、合并）
   created_at  timestamptz not null default now()
 );
 
 create table chapter (
   id          uuid primary key,
   book_id     uuid not null,
-  position    int not null,                          -- 它在书中的位置，用于ownChapter
+  position    int not null,                          -- 在全书中的章节顺位，供 ownChapter 使用
   current_id  uuid references chapter_revision(id)
 );
 
 create table comment_anchor (
-  comment_id  uuid primary key references comment(id), -- 宿主系统自己的记录
+  comment_id  uuid primary key references comment(id), -- 宿主应用自身的业务记录
   chapter_id  uuid not null references chapter(id),
-  revision_id uuid not null references chapter_revision(id), -- 锚点在这个修订版上有效
+  revision_id uuid not null references chapter_revision(id), -- 该锚点在哪一版文本上有效
   anchor      jsonb not null,      -- TextAnchor：{ start, end, text, before, after }
   state       text not null default 'placed', -- placed | touched | ambiguous | detached
-  candidates  jsonb                -- 处于ambiguous状态时的AnchorRange[]
+  candidates  jsonb                -- 处于 ambiguous 状态时的候选 AnchorRange[]
 );
 create index on comment_anchor (chapter_id, revision_id);
 ```
 
-同样的字段也适用于文档数据库：每条记录一个文档，带有`chapterId`、`revisionId`、`anchor`、`state`和`candidates`。
+同样的字段结构也完全适用于文档数据库：每条业务记录对应一个文档，保存 `chapterId`、`revisionId`、`anchor`、`state` 和 `candidates` 即可。
 
-- 把Markdown按排版和生成锚点时的原样保存。宿主系统如果在两者之间改动了行尾（CRLF改为LF）、修剪了文件或去掉了front matter，每个偏移量都会移动。
-- `revision_id`说明所存的偏移量按哪一份文字计算。`revision_id`就是这一章当前修订版的锚点，原样画出，不用查找。
-- 保留`anchor.text`：锚点脱离之后，当初加评论时的文字就只剩下它了。
-- 偏移量以UTF-16单位计。用按码位（Python）或按字节（Rust、Go）计数的语言编写的服务器，不要用它们去截取保存的Markdown；应该用Postext（Node、Bun、Deno）解析锚点，或者先做换算。
+养成以下四个习惯，可以避开绝大多数棘手的偏移量问题：
 
-宿主系统对每种状态的处理：
+- **原样保存传给排版引擎的 Markdown**：务必持久化送去排版和建锚的那份精确字符串。若在存库与排版之间做过换行符规范化（如 CRLF 转 LF）、裁剪空白或剥离 front matter，所有偏移量都会随之错位。
+- **为每个锚点标明 `revision_id`**：明确它的偏移量是在哪份快照上算出来的。凡是 `revision_id` 恰好等于章节当前版本的锚点，无需任何检索即可直接渲染。
+- **始终保留 `anchor.text`**：一旦某个锚点与正文脱离，这几个保存下来的词就是当初批注内容的唯一见证。
+- **遵循 UTF-16 索引**：偏移量按 UTF-16 码元计数。如果服务端使用按 Unicode 码位（Python）或按 UTF-8 字节（Rust、Go）索引的语言，切勿直接用这些数字截取 Markdown 字符串——请交由 Postext（Node、Bun、Deno）解析锚点，或提前做好索引换算。
+
+宿主应用对各锚点状态的更新流转如下：
 
 <table>
   <thead>
     <tr>
       <th>状态</th>
-      <th>何时设置</th>
-      <th>然后</th>
+      <th>触发时机</th>
+      <th>宿主应用的操作</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>placed</code></td>
-      <td><code>exact</code>或<code>moved</code>，或者<code>applyEdits</code>移动后未被改动的锚点</td>
-      <td>存下<code>textAnchor(markdown, found)</code>和当前修订版。画出它。</td>
+      <td><code>resolveAnchor</code> 返回 <code>exact</code> 或 <code>moved</code>，或 <code>applyEdits</code> 顺移后锚点未被改动</td>
+      <td>保存更新后的 <code>textAnchor(markdown, found)</code> 与当前修订版 ID，并在页面上画出标记。</td>
     </tr>
     <tr>
       <td><code>touched</code></td>
-      <td><code>applyEdits</code>给出<code>touched: true</code></td>
-      <td>存下移动后的锚点和新的修订版。画出它，并把记录显示为“下面的文字已改动”，直到有人保留或关闭它。</td>
+      <td><code>applyEdits</code> 返回 <code>touched: true</code></td>
+      <td>保存顺移后的锚点与新修订版 ID；画出标记，并向用户提示“批注对应的原文已改动”，直到有人确认保留或关闭。</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td><code>ambiguous</code></td>
-      <td>保留旧锚点及其旧修订版；存下<code>candidates</code>。有人选定一个之后，存下<code>textAnchor(markdown, picked)</code>和当前修订版。</td>
+      <td><code>resolveAnchor</code> 返回 <code>ambiguous</code></td>
+      <td>保留原锚点及其旧修订版 ID，同时存下 <code>candidates</code>；待用户从候选中选定一处后，再将 <code>textAnchor(markdown, picked)</code> 保存到当前修订版。</td>
     </tr>
     <tr>
       <td><code>detached</code></td>
-      <td><code>orphaned</code></td>
-      <td>保留旧锚点及其旧修订版。在文字旁边显示这条记录，附上<code>anchor.text</code>。可以由人用新的选区重新放置它。</td>
+      <td><code>resolveAnchor</code> 返回 <code>orphaned</code></td>
+      <td>保留原锚点及其旧修订版 ID；在页面旁展示这条批注并附上 <code>anchor.text</code> 原文，允许用户通过重新划选为其重新定位。</td>
     </tr>
   </tbody>
 </table>
 
-为`ambiguous`和`detached`的记录保留旧锚点很重要：后来的修订版可能把那些文字又带回来（一次撤销、一次被撤回的合并），所存的上下文仍能在那里找到它们。
+让 `ambiguous` 和 `detached` 状态的记录继续保留旧锚点非常值得：如果后续修订又把删掉的段落恢复回来（例如撤销编辑或回滚合并），原本保存的文字和上下文就能立刻将其自动找回。
 
-宿主系统接受的一处修改，与其他锚点在同一个事务中写入：
+下面演示宿主应用如何在一个数据库事务内，将采纳的修订连同所有受影响的活跃锚点一并落库：
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 async function acceptCorrection(chapterId, correction) {
-  const chapter = await db.chapters.get(chapterId);              // 宿主系统自己的API
+  const chapter = await db.chapters.get(chapterId);              // 宿主应用自身的 API
   const current = await db.revisions.get(chapter.currentId);
   const rows = await db.anchors.list({ chapterId, revisionId: current.id });
 
@@ -312,24 +318,24 @@ async function acceptCorrection(chapterId, correction) {
       });
     }
   });
-  return markdown; // 重新排版，再重新排布标记
+  return markdown; // 随后重新排版并刷新批注标记
 }
 ```
 
-只有当前修订版上的锚点经过`applyEdits`。留在较旧修订版上的锚点（ambiguous或detached的那些）保留它们的旧文字，下次显示时再重新解析。
+注意，只有停留在当前修订版上的锚点才会经过 `applyEdits`。滞留在更早版本上的锚点（`ambiguous` 或 `detached`）保留其旧版本文本，等下次打开章节再重新解析即可。
 
-[写入已接受的修改](/zh/cookbook/applying-accepted-edits)这道食谱就是这样写入修改的。
+示例[写入已接受的修改](/zh/cookbook/applying-accepted-edits)完整演示了这一流程。
 
 ## 不是由宿主系统做出的修订
 
-`applyEdits`用于宿主系统自己写入的修改。Markdown在别处被改过时（作者的编辑器、一次Git合并、一次导入、一个翻译工具），没有修改列表：对每个已存的锚点，用新文字调用`resolveAnchor`。
+`applyEdits` 适用于修改操作由宿主应用自己发起并落盘的场景。一旦 Markdown 是在外部改写的——例如作者在本地编辑器中修改、经历了一次 Git 合并、从 CMS 重新导入或经过翻译工具处理——系统手里便没有修改列表。此时，请直接拿新文本对已有锚点调用 `resolveAnchor`：
 
 ```js
 import { resolveAnchor, textAnchor } from 'postext/annotate';
 
 function reanchor(markdown, revisionId, rows) {
   return rows.map((row) => {
-    if (row.revisionId === revisionId) return row;            // 已经在这份文字上
+    if (row.revisionId === revisionId) return row;            // 已锚定在当前修订版上
     const found = resolveAnchor(markdown, row.anchor);
     switch (found.status) {
       case 'exact':
@@ -344,26 +350,26 @@ function reanchor(markdown, revisionId, rows) {
 }
 ```
 
-处理这类修订的策略：
+应对外部修订的几条实用策略：
 
-- **何时解析**。锚点不多的章节，在每个新修订版出现时解析；锚点很多的章节，在打开这一章时解析，这样旧修订版的记录在有人查看之前保持不动。无论哪种做法，每条记录都说明它的偏移量按哪个修订版计算。
-- **从哪份文字出发**。直接针对当前文字，凭锚点所存的文字和上下文解析。落后好几个修订版的锚点一步就能解析；它不需要中间的那些修订版。
-- **混合的历史**。有些修订版是宿主系统做的（带有`edit_map`），有些不是时，锚点以外保存的偏移量（读者读到的位置）可以用`mapOffset`按顺序经过宿主系统那些修订版的map；遇到第一个在外部做出的修订版，它就变成一次查找，需要一个锚点。可能遇到外部修订的宿主系统，对于凡是以后必须再找到的东西，都存锚点，不要只存偏移量。
-- **改动很大的修订版**（一章被重写、翻译或重新排列）会让许多锚点变成`orphaned`或`ambiguous`。把它们列成清单，由人重新放置；不要在代码里把它们移到最近的候选位置。
-- **绝不丢弃脱离的记录**。评论是宿主系统的；锚点只说明它画在哪里。
+- **即时解析与按需解析**：批注不多的章节，可以在每次产生新修订版时顺便全部重锚；若单章有成百上千个锚点，不妨延迟到有人打开该章时再解析——因为每条记录都标明了 `revision_id`，在被查看前旧数据依然安全可用。
+- **直达最新版本**：直接用锚点保存的文字和上下文对照当前最新文本解析即可。即便一个锚点落后了好几个修订版，也能一步到位完成重锚，不必逐个重放中间版本。
+- **混合修订历史**：如果历史中既有宿主生成的修订版（带 `edit_map`），又有外部改写产生的版本，像阅读器进度这类裸偏移量可以先用 `mapOffset` 依次穿过宿主修订的 map；一旦遇到首个外部修订版，偏移量就必须退化为一次基于锚点的检索。因此，只要系统允许外部修订，凡是以后还要找回的位置，都应该存锚点而不是裸偏移量。
+- **大幅改写的章节**：若整章经历过重写、翻译或大幅调序，大批锚点会变成 `orphaned` 或 `ambiguous`。将它们集中列入复核清单由人手动安置，切忌在代码里自动吸附到最近似的候选位置。
+- **绝不删丢脱离的记录**：批注本身属于你的业务数据，锚点只是记录“画在哪里”的坐标而已。
 
 ## 跨章
 
-锚点按一章的Markdown计数。为整本书保存评论的宿主系统，在每个锚点旁边存下章节，并在那一章的文件中解析它。
+每个锚点都以单章 Markdown 为基准进行索引。对于管理整部书的宿主应用，应在每个锚点旁同时存下所属章节，并在对应章节的文件内完成解析。
 
-- **用id而不是位置来指明章节**。几何调用和查看器把`chapter`和`ownChapter`当作书中的位置（见[页面上的文字](/zh/docs/integration-geometry#章与书)）。把宿主系统的章节id和锚点存在一起，在排这本书时再把它换成位置，这样一章在书中挪了位置，评论也跟着它。
-- **带过来的文字**。查看器显示的章节里带有另一章的文字时，`caretAt`和选区中的`chapter`说明偏移量属于哪个文件。在那里生成的锚点，与那一章的id一起保存，而不是与屏幕上的这一章一起。
-- **移到另一章的文字**。Postext一次只在一个文件中查找：从第3章剪下、贴进第5章的段落，会让它的锚点在第3章中变成`orphaned`。想找回它们的宿主系统，可以在书的其他各章上调用`resolveAnchor`，如果恰好有一章给出`exact`或`moved`，就提请人来确认这次移动。
-- **拆分或合并的章节**。把每个新文件当作一个独立的修订版：在每个新文件中解析旧章节的锚点，任何一个新文件都放不下的记录保留为脱离状态。
+- **用稳定的章节 ID 而非序号位置**：几何接口与阅读器把 `chapter` 和 `ownChapter` 视为章节在书中的顺位序号（见[页面上的文字](/zh/docs/integration-geometry#章与书)）。数据库里请随锚点保存宿主自己的稳定章节 ID，排版时再映射为当前序号，这样调整全书章节顺序时才不会把批注张冠李戴。
+- **跨章流转而来的文本**：当阅读器当前显示的一章里承接了来自另一章的文本时，`caretAt` 和选区对象中的 `chapter` 字段会指明偏移量真正归属的文件。此时新建的锚点应当挂在那个源章节的 ID 下，而非当前屏幕所在的章。
+- **段落被整段移到别章**：Postext 每次只在单个文件内检索，因此将第 3 章的一段文字剪切粘贴到第 5 章，会导致第 3 章里对应的锚点变为 `orphaned`。若希望找回这类批注，可以对全书其他章节依次调用 `resolveAnchor`；如果恰好仅有一章返回 `exact` 或 `moved`，便可在界面上提示用户确认是否将其迁往该章。
+- **拆分或合并章节**：将拆分或合并后的每个新文件都视作一个全新的修订版，用旧章的锚点分别去对接各个新文件；在任何新文件中都无从安放的记录，则保持 `detached` 状态。
 
 ## 排版食谱中的示例
 
 - [经过一次修订的锚点：moved、ambiguous、orphaned](/zh/cookbook/anchors-through-a-revision)
 - [写入已接受的修改并连带移动其他附注](/zh/cookbook/applying-accepted-edits)
-- [同一页上的两个光标](/zh/cookbook/two-carets-on-one-page)：用`mapOffset`让光标经过每一次修改。
+- [同一页上的两个光标](/zh/cookbook/two-carets-on-one-page)：使用 `mapOffset` 让光标稳稳穿过每一次修改。
 - [把页面上的修改写进自己的模型](/zh/cookbook/edits-into-your-own-model)

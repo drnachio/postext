@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'الإعدادات: التمارين',
   sidebarTitle: 'إعدادات التمارين',
-  description: 'أنماط التمارين (exerciseStyles) وإعدادات التمارين في الكتاب (exercises): شارات الأرقام، وخط التعليمة، وتسميات الخيارات وعلامات التأشير، والفراغات، وإجابات صح أو خطأ، والتوصيل، وبنوك الكلمات، ومساحات الكتابة، والشبكات، والقسمة المطوّلة، وعلامات الصعوبة، والأيقونات، ولون الإجابات، وموضع طباعة الحلول، وطبعة المعلم، وطبعات الشاشة',
+  description: 'مرجع شامل لأنماط التمارين (exerciseStyles) وإعدادات الكتاب (exercises): من شارات الترقيم والخيارات والفراغات والشبكات والعمليات الحسابية إلى طبعة المعلم، وموضع الحلول، والتمارين التفاعلية على الشاشة.',
   lang: 'ar',
   lastUpdated: '2026-10-25',
   readingTime: '12 دقيقة',
   order: 17,
   parent: 'configuration',
-  plainSummary: "تسرد هذه الصفحة كل إعدادات مظهر التمارين. يحدد نمط التمرين كيف يُطبع الرقم، وكيف تُسمّى الخيارات، وما شكل الفراغ الذي يُملأ، وكيف تُسطَّر الأسطر التي يُكتب عليها، وكيف تُرسم الشبكات والعمليات الحسابية. وتحدد إعدادات الكتاب أين تُطبع الحلول، وهل الكتاب طبعة التلميذ أم طبعة المعلم. وتحدد أيضًا كيف يجيب القراء عن التمارين على الشاشة. أما طريقة كتابة التمارين نفسها فتشرحها صفحة التمارين.",
+  plainSummary: "تجمع هذه الصفحة كل الإعدادات التي تتحكم في مظهر التمارين وسلوكها داخل كتابك. يضبط نمط التمرين التفاصيل البصرية لكل سؤال، من شارة الرقم وتسميات الخيارات وشكل الفراغات إلى أسطر الكتابة والشبكات والعمليات الحسابية. أما إعدادات الكتاب فتحدّد أين تُطبع الحلول، وما إذا كانت النسخة موجّهة للتلميذ أم للمعلم، وكيف يعمل التقييم التفاعلي على الشاشة. وللتعرّف على صياغة التمارين نفسها في Markdown، راجع صفحة التمارين.",
 };
 
 # الإعدادات: التمارين
 
+<Illustration name="ExercisesVariants" data='{"title":"كيف يتغيّر الإخراج بحسب طبعة التمارين المضبوطة","desc":"يقرّر إعداد واحد هل تخرج التمارين فارغة للتلميذ أم محلولة مع مفاتيح الإجابة للمعلم.","caption":"بدّل إعداد طبعة واحدًا للانتقال من كتاب التلميذ إلى كتاب المعلم.","sourceTitle":"المخطوطة نفسها","sourceSub":"exercises.md","studentTitle":"وضع التلميذ","studentLines":["• مساحات كتابة وخانات إجابة فارغة","• شبكة كلمات وتقاطع حروف دون حل","• جاهز للطباعة أو النسخ أو الشاشة"],"teacherTitle":"وضع المعلم","teacherLines":["• إجابات مبرزة فوق كل فراغ","• مفاتيح التصحيح ظاهرة فورًا","• بلا أي خطر لاختلاف النسختين"]}' />
 
 ## أنماط التمارين
 
-تعرّف الخاصية `exerciseStyles` الأنماط المسمّاة التي يختارها التمرين بـ`:::exercise{style="…"}`. النمط شكلُ عائلة من التمارين؛ أما الأسئلة والإجابات فتبقى في Markdown (انظر [التمارين](/ar/docs/exercises)). يأتي افتراضيًا نمط واحد هو `exercise`، فتعمل الحاوية دون أي إعداد؛ وتعريف `exerciseStyles` يستبدله، وأول نمط مُعرَّف هو الذي يأخذه التمرين الذي لا `style` له. كل الحقول اختيارية، والقيم الافتراضية تتبع لغة المستند حيث تختلف المدارس: تسميات الخيارات، وعلامتا صح وخطأ، وطريقة كتابة القسمة المطوّلة، والكلمات المطبوعة.
+تُعرِّف الخاصية `exerciseStyles` الأنماط المسمّاة التي تستدعيها في نص الكتاب عبر `:::exercise{style="…"}`. يحدّد النمط الهوية البصرية لعائلة كاملة من التمارين — من أسلوب الترقيم إلى شكل الفراغات ومساحات الكتابة — بينما تبقى الأسئلة والإجابات نفسها منفصلةً ونظيفةً في Markdown (انظر [التمارين](/ar/docs/exercises)).
+
+يأتي Postext افتراضيًا بنمط مدمج واحد يُدعى `exercise`، ما يتيح لك استخدام حاوية التمارين فورًا دون أي تهيئة مسبقة. وعند تعريف `exerciseStyles` في ملف الإعدادات، تحلّ قائمتك محل النمط الافتراضي، ويصبح أول نمط في القائمة هو المرجع التلقائي لكل تمرين لم يُحدَّد له `style`. جميع الحقول اختيارية، وتُضبط القيم الافتراضية تلقائيًا وفقًا للأعراف المدرسية ولغة المستند — مثل تسميات الخيارات، وعلامتَي «صح» و«خطأ»، وطريقة رسم القسمة المطوّلة، والعناوين المطبوعة.
 
 ```ts
 const config: PostextConfig = {
@@ -48,34 +51,34 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>المعرّف الذي يختاره <code>:::exercise&#123;style="…"&#125;</code>. والمعرّف غير المعروف يعود إلى أول نمط ويُبلَّغ عنه (<code>exerciseUnknownStyle</code>).</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>اسم مقروء للبشر (لواجهة المحرّر فقط).</td></tr>
-    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>معرّف النمط الذي يُبنى عليه هذا النمط. تُدمج كل مجموعة (<code>number</code>، <code>options</code>، <code>blank</code>…) حقلًا حقلًا، و<code>icons</code> معرّفًا معرّفًا.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>معرّف في <a href="/ar/docs/configuration-callouts#أنماط-الإطارات"><code>calloutStyles</code></a> لإطار التمرين: الخلفية والحدّ والشريط والحشوة الداخلية والموضع والانقسام. وإن لم يُحدَّد صُفّ التمرين في النص الجاري بلا إطار، وبقي كاملًا في صفحة واحدة.</td></tr>
-    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>كيف يُطبع الرقم. انظر <a href="#الرقم">الرقم</a>.</td></tr>
-    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>خط التعليمة. انظر <a href="#التعليمة">التعليمة</a>.</td></tr>
-    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>خيارات سؤال الاختيار. انظر <a href="#الخيارات">الخيارات</a>.</td></tr>
-    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>كيف يُطبع <code>[[…]]</code>. انظر <a href="#الفراغات">الفراغات</a>.</td></tr>
-    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>إجابتا عبارة صح أو خطأ. انظر <a href="#صح-أو-خطأ">صح أو خطأ</a>.</td></tr>
-    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>عمودان يُوصل بينهما. انظر <a href="#التوصيل">التوصيل</a>.</td></tr>
-    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>بنك الكلمات. انظر <a href="#بنك-الكلمات">بنك الكلمات</a>.</td></tr>
-    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>مساحات الكتابة. انظر <a href="#مساحة-الكتابة">مساحة الكتابة</a>.</td></tr>
-    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>خانات البحث عن الكلمات والكلمات المتقاطعة والعمليات. انظر <a href="#الشبكات">الشبكات</a>.</td></tr>
-    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>العمليات في أعمدة. انظر <a href="#العمليات-الحسابية">العمليات الحسابية</a>.</td></tr>
-    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>علامات الصعوبة. انظر <a href="#الصعوبة">الصعوبة</a>.</td></tr>
-    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>أيقونات النشاط بمعرّفاتها، تسمّيها <code>icon</code> في الحاوية. انظر <a href="#الأيقونات">الأيقونات</a>.</td></tr>
-    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>كيف تُطبع الإجابات في طبعة المعلم وفي البند النموذجي وفي الحلول. انظر <a href="#الإجابات">الإجابات</a>.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td><a href="#الحلول"><code>exercises.solutions</code></a> الخاصة بالكتاب، لتمارين هذا النمط: لا يتغير إلا ما يُحدَّد هنا من حقول.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>ألوان طبعات الشاشة. انظر <a href="#ألوان-الشاشة">ألوان الشاشة</a>.</td></tr>
-    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>المساحة فوق التمرين الذي لا <code>box</code> له.</td></tr>
-    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>المساحة تحت التمرين الذي لا <code>box</code> له.</td></tr>
-    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>المساحة بين بندين: الخيارات والأسئلة والعبارات والأزواج.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>المعرّف الذي تستدعيه في الحاوية عبر <code>:::exercise&#123;style="…"&#125;</code>. وإذا لم يُعثر على المعرّف، يعود المحرّك إلى أول نمط معرَّف ويُسجّل تنبيهًا (<code>exerciseUnknownStyle</code>).</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>اسم واضح يظهر للمؤلفين والمصمّمين داخل واجهة المحرّر فقط.</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>معرّف نمط أساس يُبنى عليه هذا النمط لتجنّب التكرار. تُدمج كل مجموعة فرعية (<code>number</code> و<code>options</code> و<code>blank</code> وغيرها) حقلًا حقلًا، وتُدمج <code>icons</code> معرّفًا معرّفًا.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>معرّف نمط إطار من <a href="/ar/docs/configuration-callouts#أنماط-الإطارات"><code>calloutStyles</code></a> يحيط بالتمرين ويضبط خلفيته وحدوده وشريطه وحشوته الداخلية وموضعه وقابليته للانقسام. وإن تُرك فارغًا، نُضِّد التمرين ضمن النص الجاري بلا إطار وبقي متماسكًا في صفحة واحدة.</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>هيئة رقم التمرين وعدّاده. انظر <a href="#الرقم">الرقم</a>.</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>تنضيد فقرات التعليمة الافتتاحية. انظر <a href="#التعليمة">التعليمة</a>.</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>تنظيم خيارات أسئلة الاختيار من متعدد. انظر <a href="#الخيارات">الخيارات</a>.</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>شكل فراغات الإجابة <code>[[…]]</code>. انظر <a href="#الفراغات">الفراغات</a>.</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>تسميتا وموضع خيارَي «صح» أو «خطأ». انظر <a href="#صح-أو-خطأ">صح أو خطأ</a>.</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>تنسيق عمودَي التوصيل بين الأزواج. انظر <a href="#التوصيل">التوصيل</a>.</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>صندوق بنك الكلمات وترتيبه. انظر <a href="#بنك-الكلمات">بنك الكلمات</a>.</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>تسطير مساحات الكتابة المفتوحة وعدد أسطرها. انظر <a href="#مساحة-الكتابة">مساحة الكتابة</a>.</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>أبعاد وخطوط شبكات البحث عن الكلمات والكلمات المتقاطعة والعمليات العمودية. انظر <a href="#الشبكات">الشبكات</a>.</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>قواعد تنضيد العمليات الحسابية العمودية. انظر <a href="#العمليات-الحسابية">العمليات الحسابية</a>.</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>مؤشّرات مستوى الصعوبة بجانب الرقم. انظر <a href="#الصعوبة">الصعوبة</a>.</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>مكتبة أيقونات الأنشطة بمعرّفاتها، تُستدعى عبر السمة <code>icon</code> في الحاوية. انظر <a href="#الأيقونات">الأيقونات</a>.</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>مظهر الإجابات في طبعة المعلم والبند النموذجي ومفاتيح الحلول. انظر <a href="#الإجابات">الإجابات</a>.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>تخصيص لإعدادات <a href="#الحلول"><code>exercises.solutions</code></a> على مستوى هذا النمط وحده؛ فلا يتغيّر إلا ما تحدّده هنا من حقول.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>ألوان التغذية الراجعة وضوابط التقييم في الطبعات التفاعلية على الشاشة. انظر <a href="#ألوان-الشاشة">ألوان الشاشة</a>.</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>المسافة العلوية الفاصلة فوق التمرين عندما لا يحيط به إطار <code>box</code>.</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>المسافة السفلية الفاصلة تحت التمرين عندما لا يحيط به إطار <code>box</code>.</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>المسافة الفاصلة بين كل بند وآخر داخل التمرين (الخيارات، والأسئلة الفرعية، والعبارات، والأزواج).</td></tr>
   </tbody>
 </table>
 
 ### الرقم
 
-تضبط `number` رقم التمرين. الرقم المجرد عريض، باللون الرئيسي، تليه نقطة؛ والرقم داخل شكل أبيض في قرص أو مربع أو مربع مستدير الزوايا باللون الرئيسي، ولا يليه شيء.
+تتحكم الخاصية `number` في مظهر رقم التمرين وآلية عدّه. في الوضع الافتراضي، يظهر الرقم المجرد بخط عريض باللون الرئيسي متبوعًا بنقطة؛ أما عند وضعه داخل شارة (قرص أو مربع أو مربع مستدير الزوايا)، فيُنضَّد الرقم بالأبيض فوق تعبئة باللون الرئيسي دون أي لاحقة بعده.
 
 <table>
   <thead>
@@ -87,25 +90,25 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يطبع الرقم. ويستمر العدّ في الحالتين.</td></tr>
-    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>كلمة قبل الرقم: <code>true</code> تأخذ كلمة لغة المستند (تمرين، Exercise، Ejercicio، Exercice، Übung، 练习، 練習…)، والنص هو الكلمة نفسها (<code>'نشاط'</code>).</td></tr>
-    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>الشكل الذي يُصفّ فيه الرقم.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>الأبيض داخل الشكل، وإلا اللون الرئيسي</td><td>لون الرقم.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>اللون الرئيسي</td><td>تعبئة الشكل.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>النص المحيط</td><td>عائلة خط الرقم.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>حجم الرقم، والـem هنا em التعليمة.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>القيمة 600 فأكثر تجعله عريضًا.</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>، ولا شيء مع الشكل</td><td>ما يُطبع بعد الرقم المجرد وكلمته: <code>'.'</code>، <code>')'</code>، <code>'、'</code>.</td></tr>
-    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>ما يُكتب في الرقم: <code>&#123;n&#125;</code> عدد التمرين، و<code>&#123;h1&#125;</code> و<code>&#123;h2&#125;</code> رقما الفصل والقسم (<code>'&#123;h1&#125;.&#123;n&#125;'</code> تطبع 3.4).</td></tr>
-    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>مستوى العنوان الذي يبدأ عنده العدّ من جديد؛ و<code>'never'</code> تعدّ عبر الكتاب كله.</td></tr>
-    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>العدّاد الذي يزيده النمط. الأنماط التي تسمّي عدّادًا واحدًا تتشاركه؛ والنمط الذي له عدّاد خاص (<code>'review'</code>) يرقّم تمارينه على حدة.</td></tr>
-    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>أرقام <code>&#123;n&#125;</code>، كما في عدّاد الموارد: <code>'arabic-indic'</code> (١، ٢)، و<code>'roman-upper'</code>، و<code>'alpha-lower'</code>، و<code>'simp-chinese-informal'</code> (一، 二)، و<code>'circled-decimal'</code> (①، ②)…</td></tr>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يُظهر رقم التمرين أو يخفيه. ويستمر العدّاد في التزايد في الحالتين حفاظًا على انتظام الترقيم.</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>تسمية تسبق الرقم: القيمة <code>true</code> تعتمد الكلمة الافتراضية للغة المستند (تمرين، Exercise، Ejercicio، Exercice، Übung، 练习، 練習…)، بينما يطبع النص الحرفي الكلمة التي تختارها بعينها (مثل <code>'نشاط'</code>).</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>الشارة الهندسية التي تحتضن الرقم: بلا شكل، أو قرص دائري، أو مربع، أو مربع بزوايا مستديرة.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>الأبيض داخل الشكل، وإلا اللون الرئيسي</td><td>لون حبر الرقم.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>اللون الرئيسي</td><td>لون تعبئة الشارة المحيطة بالرقم.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>النص المحيط</td><td>عائلة الخط المستعملة في كتابة الرقم.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>حجم الرقم؛ وتُقاس وحدة <code>em</code> هنا نسبةً إلى حجم خط التعليمة.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>وزن الخط؛ وتُبرز القيم من 600 فأكثر الرقم بخط عريض.</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>، ولا شيء مع الشكل</td><td>العلامة اللاحقة للرقم المجرد وكلمته، مثل <code>'.'</code> أو <code>')'</code> أو <code>'、'</code>.</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>قالب صياغة الرقم: يمثّل <code>&#123;n&#125;</code> رقم التمرين، بينما يمثّل <code>&#123;h1&#125;</code> و<code>&#123;h2&#125;</code> رقمَي الفصل والقسم (فالقالب <code>'&#123;h1&#125;.&#123;n&#125;'</code> يطبع 3.4).</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>مستوى العنوان الذي يُعيد العدّاد إلى 1 عند بلوغه؛ وتجعل <code>'never'</code> الترقيم متصلًا على امتداد الكتاب كله.</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>اسم العدّاد الذي يغذّيه هذا النمط. تشترك الأنماط ذات العدّاد الواحد في تسلسل واحد، بينما يحافظ النمط ذو العدّاد المستقل (مثل <code>'review'</code>) على ترقيم خاص بتمارينه.</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>نظام الأرقام المستعمل في <code>&#123;n&#125;</code>، تمامًا كما في عدّاد الموارد: مثل <code>'arabic-indic'</code> (١، ٢)، و<code>'roman-upper'</code>، و<code>'alpha-lower'</code>، و<code>'simp-chinese-informal'</code> (一، 二)، و<code>'circled-decimal'</code> (①، ②)…</td></tr>
   </tbody>
 </table>
 
 ### التعليمة
 
-تضبط `instruction` الفقرات التي يبدأ بها التمرين. والحقول غير المحددة تأخذ قيم النص الأساسي.
+تتحكم الخاصية `instruction` في تنضيد الفقرات الافتتاحية التي تشرح للتلميذ ما المطلوب منه، مما يميّز رأس التمرين بصريًا عن متنه. وترث كل خاصية تُترك دون ضبط خصائصَ نص المتن تلقائيًا.
 
 <table>
   <thead>
@@ -117,17 +120,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>تُصفّ التعليمة بالعريض.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>تُصفّ بالمائل. ويبقى رقم التمرين قائمًا.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>لون النص</td><td>لونها، ومعه المقاطع العريضة.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>خط النص</td><td>عائلة خطها: تعليمة بخط كوفي أو بخط بلا زوائد فوق نص بخط النسخ شائعة في الكتب المدرسية.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>حجم النص</td><td>حجمها.</td></tr>
+    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يُنضَّد نص التعليمة بالوزن العريض لإبراز المطلوب من النظرة الأولى.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>يُنضَّد نص التعليمة بالمائل، بينما يظل رقم التمرين قائمًا.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>لون النص</td><td>لون نص التعليمة، ويشمل المقاطع العريضة بداخلها.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>خط النص</td><td>عائلة خط التعليمة؛ ومن المألوف في الكتب المدرسية اختيار خط كوفي أو خط بلا زوائد للتعليمة فوق متن منضَّد بخط النسخ.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>حجم النص</td><td>حجم خط التعليمة.</td></tr>
   </tbody>
 </table>
 
 ### الخيارات
 
-تضبط `options` خيارات سؤال الاختيار (<code>- [ ] …</code>).
+تضبط الخاصية `options` تنضيد خيارات أسئلة الاختيار من متعدد (<code>- [ ] …</code>) وترقيمها وتوزيعها على السطر أو في أعمدة.
 
 <table>
   <thead>
@@ -139,21 +142,21 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>بحسب اللغة</td><td>كيف تُعَدّ الخيارات: <code>'abjad'</code> في العربية (أ، ب، ج)، و<code>'alpha-lower'</code> (a، b، c)، و<code>'alpha-upper'</code> في الصينية (A، B، C)، و<code>'katakana'</code> في اليابانية (ア، イ، ウ). وأيضًا <code>'decimal'</code>، و<code>'katakana-iroha'</code>، و<code>'circled-decimal'</code>… و<code>'none'</code> لا تطبع تسمية.</td></tr>
-    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>قبل التسمية: <code>'('</code> لكتابة (أ).</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>؛ و<code>'.'</code> في الصينية، ولا شيء في اليابانية</td><td>بعد التسمية.</td></tr>
-    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>مربع أو دائرة قبل كل خيار، للتأشير. ومع <code>'none'</code> يضع القارئ دائرة حول التسمية.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>: خيار في كل سطر، وأسطره التالية معلّقة تحت نصه. <code>'row'</code>: الخيارات متجاورة. و<code>columns=n</code> في الحاوية تصفّها صفوفًا أيضًا.</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td>كلها</td><td>عدد الخيارات في الصف مع التخطيط <code>'row'</code> (حتى 6).</td></tr>
-    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>تُطبع الخيارات بترتيب مخلوط، هو نفسه في كل المخرجات وفي المفتاح.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>إزاحة الخيارات عن حافة النص، في السؤال الذي لا رأس له.</td></tr>
-    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>قوسان <code>（　）</code> في آخر رأس كل سؤال يُكتب فيهما الحرف، كما تطبعهما الاختبارات الصينية واليابانية. وتكتب طبعة المعلم الحرف فيهما.</td></tr>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>بحسب اللغة</td><td>نظام تسمية الخيارات: <code>'abjad'</code> في العربية (أ، ب، ج)، و<code>'alpha-lower'</code> في اللغات اللاتينية (a، b، c)، و<code>'alpha-upper'</code> في الصينية (A، B، C)، و<code>'katakana'</code> في اليابانية (ア، イ، ウ). كما تُقبل قيم مثل <code>'decimal'</code> و<code>'katakana-iroha'</code> و<code>'circled-decimal'</code>… وتخفي القيمة <code>'none'</code> التسمية تمامًا.</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>رمز يسبق التسمية، مثل <code>'('</code> لإخراجها على هيئة (أ).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>؛ و<code>'.'</code> في الصينية، ولا شيء في اليابانية</td><td>الرمز الذي يلي التسمية مباشرةً.</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>مربع أو دائرة تُرسم قبل كل خيار للتأشير عليها. وعند اختيار <code>'none'</code>، يُحيط التلميذ التسمية نفسها بدائرة.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code> تضع كل خيار في سطر مستقل مع إزاحة معلّقة لأسطره التالية تحت بداية نصه، بينما ترصّ <code>'row'</code> الخيارات متجاورةً في صفوف. ويمكن كذلك تحديد <code>columns=n</code> في الحاوية لتنضيدها في صفوف.</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>كلها</td><td>عدد الخيارات في الصف الواحد عند استخدام التخطيط <code>'row'</code> (حتى 6 أعمدة كحد أقصى).</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>يعرض الخيارات بترتيب مخلوط حتميًا، بحيث يتطابق الترتيب نفسه عبر الطباعة والشاشة ومفتاح الحلول.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>إزاحة الخيارات عن هامش النص في الأسئلة التي لا تتصدّرها عبارة تمهيدية.</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>يضيف قوسين <code>（　）</code> في ختام رأس كل سؤال ليكتب التلميذ فيهما حرف الإجابة، وفق العُرف المتّبع في الاختبارات الصينية واليابانية؛ وتملأهما طبعة المعلم بالحرف الصحيح تلقائيًا.</td></tr>
   </tbody>
 </table>
 
 ### الفراغات
 
-تضبط `blank` كيف يُطبع <code>[[…]]</code> في نص التلميذ: مساحة بقدر الإجابة عليها خط أو نقاط أو مربع، ولا تُرسم الإجابة نفسها.
+تتحكم الخاصية `blank` في هيئة فراغات الإجابة <code>[[…]]</code> داخل نسخة التلميذ: مساحة محسوبة على مقاس الإجابة، يُرسم عليها خطٌ أو نقاطٌ أو مربع للكتابة، مع إخفاء الإجابة نفسها.
 
 <table>
   <thead>
@@ -165,18 +168,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>خط يُكتب عليه، أو خط منقّط، أو مربع، أو مساحة فارغة.</td></tr>
-    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>: كل فراغات التمرين بعرض أطول إجاباته، فلا يكشف فراغ إجابته. <code>'answer'</code>: كل فراغ بعرض إجابته. والطول: هذا العرض للجميع. و<code>&#123;width=N&#125;</code> في الفراغ مقدَّمة عليه.</td></tr>
-    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>مساحة تُضاف إلى عرض الإجابة، بوحدات em كاملة.</td></tr>
-    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>أضيق فراغ.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>الأسود</td><td>لون الخط أو النقاط أو المربع. وإن حُدِّد لوّن أيضًا مربعات التأشير ودوائره وأطر كلمات البنك، وهي باللون الرئيسي إن لم يُحدَّد.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>سماكة الخط.</td></tr>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>شكل الفراغ: خط متصل للكتابة عليه، أو خط منقّط، أو مربع محيط، أو مساحة بيضاء خالية.</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code> توحّد عرض جميع فراغات التمرين على مقاس أطول إجابة فيه، كي لا يشي طول الفراغ بالإجابة المطلوبة؛ و<code>'answer'</code> تضبط كل فراغ على قدر إجابته؛ كما يمكنك تحديد طول ثابت يعمّ الجميع. وتتقدّم السمة <code>&#123;width=N&#125;</code> المكتوبة على فراغ بعينه على هذا الإعداد.</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>هامش راحة إضافي يُزاد فوق عرض الإجابة ليتمكن التلميذ من الكتابة بخط اليد بسهولة، بوحدات em كاملة.</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>الحد الأدنى لعرض أي فراغ، حتى للإجابات القصيرة جدًا.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>الأسود</td><td>لون الخط أو النقاط أو المربع. وعند تعيينه هنا، يمتد هذا اللون أيضًا إلى مربعات التأشير ودوائره وأُطر كلمات البنك؛ وإلا فإنها تتبع اللون الرئيسي للكتاب.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>سماكة خط الفراغ أو إطاره.</td></tr>
   </tbody>
 </table>
 
 ### صح أو خطأ
 
-تضبط `trueFalse` الإجابتين في آخر العبارة أو قبلها.
+تضبط الخاصية `trueFalse` تسميتَي الإجابة وموضعهما في تمارين الصواب والخطأ، سواء في نهاية العبارة أو في مطلعها.
 
 <table>
   <thead>
@@ -188,15 +191,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>بحسب اللغة</td><td>الإجابتان: <code>['صح', 'خطأ']</code> في العربية؛ وT F في الإنجليزية؛ وV F في الإسبانية والكتالونية والفرنسية والإيطالية والبرتغالية؛ وR F في الألمانية؛ و√ × في الصينية؛ و○ × في اليابانية؛ وΣ Λ في اليونانية؛ وВ Н في الروسية؛ ولسائر اللغات السلافية المكتوبة بالسيريلية إجابتاها.</td></tr>
-    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>: لكل علامة مربع للتأشير، في آخر السطر. <code>'bracket'</code>: فراغ واحد تُكتب فيه الإجابة.</td></tr>
-    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>موضع المربعات أو القوسين: <code>'end'</code> في آخر السطر، و<code>'start'</code> قبل العبارة كما تطبعها الكتب البرازيلية <code>( ) frase</code>.</td></tr>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>بحسب اللغة</td><td>تسميتا الصواب والخطأ: <code>['صح', 'خطأ']</code> في العربية؛ وT F في الإنجليزية؛ وV F في الإسبانية والكتالونية والفرنسية والإيطالية والبرتغالية؛ وR F في الألمانية؛ و√ × في الصينية؛ و○ × في اليابانية؛ وΣ Λ في اليونانية؛ وВ Н في الروسية؛ ولكل لغة سلافية مكتوبة بالسيريلية تسميتاها المألوفتان.</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code> ترسم مربع تأشير مستقلًا لكل تسمية في آخر السطر؛ بينما توفّر <code>'bracket'</code> فراغًا واحدًا يكتب فيه التلميذ الحرف أو الكلمة المناسبة.</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>موضع المربعات أو القوسين: <code>'end'</code> في نهاية السطر، أو <code>'start'</code> قبل العبارة كما جرت العادة في الكتب الدراسية البرازيلية (<code>( ) frase</code>).</td></tr>
   </tbody>
 </table>
 
 ### التوصيل
 
-تضبط `match` تمرين الأزواج.
+تضبط الخاصية `match` شكل تمارين المزاوجة والتوصيل بين عمودين.
 
 <table>
   <thead>
@@ -208,16 +211,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>: عمودان بجانب كل بند فيهما نقطة، يُوصل بينها بخط. <code>'letters'</code>: بنود العمود الثاني بحروف، وبجانب كل بند في العمود الأول فراغ للحرف.</td></tr>
-    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>المسافة بين العمودين.</td></tr>
-    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>قطر النقاط.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>اللون الرئيسي</td><td>النقاط، وإطار بنك الكلمات.</td></tr>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code> تعرض عمودين متقابلين بجوار كل بند فيهما نقطة ليصل التلميذ بينها بخط؛ أما <code>'letters'</code> فترقّم بنود العمود الثاني بحروف، وتضع بجانب كل بند في العمود الأول فراغًا لكتابة الحرف المقابل.</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>الفجوة الأفقية الفاصلة بين العمودين لترك مساحة مريحة لخطوط التوصيل.</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>قطر نقاط التوصيل.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>اللون الرئيسي</td><td>لون نقاط التوصيل، ويُستخدم كذلك لونًا افتراضيًا لإطار بنك الكلمات.</td></tr>
   </tbody>
 </table>
 
 ### بنك الكلمات
 
-تضبط `bank` إطار الكلمات في تمرين الفراغات الذي فيه <code>bank</code> أو <code>::bank[…]</code>، وفي كل تمرين تصنيف. ويُطبع الإطار حيث كُتب السطر `::bank`، وإلا فتحت التعليمة.
+تضبط الخاصية `bank` صندوق الكلمات المساعدة في تمارين الفراغات المزوّدة بـ<code>bank</code> أو <code>::bank[…]</code>، وكذلك في جميع تمارين التصنيف. يُطبع الصندوق في الموضع الذي يرد فيه السطر `::bank`، وإلا فإنه يظهر تلقائيًا أسفل التعليمة مباشرةً.
 
 <table>
   <thead>
@@ -229,15 +232,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>إطار بلون التوصيل</td><td>معرّف في <code>calloutStyles</code> لإطار البنك.</td></tr>
-    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>الكلمات مخلوطة (ببذرة)، أو بالترتيب الألفبائي للغة المستند، أو كما كُتبت.</td></tr>
-    <tr><td><code>separator</code></td><td><code>string</code></td><td>مسافة em</td><td>ما بين كلمتين. وتُصفّ كل كلمة في شارة بإطار رفيع.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>إطار بلون التوصيل</td><td>معرّف نمط إطار من <code>calloutStyles</code> يحيط بصندوق بنك الكلمات.</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>ترتيب الكلمات داخل البنك: مخلوطة حتميًا وفق البذرة، أو مرتّبة ألفبائيًا بحسب لغة المستند، أو كما وردت في المخطوطة.</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>مسافة em</td><td>الفاصل بين كل كلمة والتي تليها، مع تنضيد كل كلمة داخل شارة ذات إطار رفيع.</td></tr>
   </tbody>
 </table>
 
 ### مساحة الكتابة
 
-تضبط `area` المساحة تحت السؤال المفتوح، وتحت الجملة المبعثرة، وفي أعمدة تمرين التصنيف.
+تضبط الخاصية `area` الحيز المخصّص لكتابة إجابة التلميذ أسفل الأسئلة المفتوحة، وتحت الجمل المبعثرة، وداخل أعمدة تمارين التصنيف.
 
 <table>
   <thead>
@@ -249,17 +252,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>أسطر، أو صف من النقاط، أو ورق مربعات، أو تسطير Seyès الفرنسي، أو مربعات 田字格، أو إطار فارغ، أو مساحة خالية. و<code>area</code> في الحاوية مقدَّمة عليها.</td></tr>
-    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>الارتفاع بعدد الأسطر. و<code>lines</code> في الحاوية مقدَّمة عليها.</td></tr>
-    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1.35 من ارتفاع سطر النص (1.2 للشبكات)</td><td>المسافة بين سطرين.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>رمادي فاتح</td><td>لون التسطير.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>سماكة التسطير.</td></tr>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>نمط التسطير: أسطر أفقية، أو صفوف نقاط، أو ورق مربعات، أو تسطير Seyès الفرنسي المدرسي، أو مربعات 田字格 للتدريب على المحارف الصينية، أو إطار فارغ، أو مساحة بيضاء خالية. وتتقدّم السمة <code>area</code> المحدّدة في الحاوية على هذا الإعداد.</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>ارتفاع مساحة الكتابة مقيسًا بعدد الأسطر. وتتقدّم السمة <code>lines</code> في الحاوية على هذا الإعداد.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1.35 من ارتفاع سطر النص (1.2 للشبكات)</td><td>المسافة العمودية بين كل سطر والذي يليه، مع إتاحة فراغ أوسع يناسب خط اليد.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>رمادي فاتح</td><td>لون خطوط التسطير، بحيث تظل هادئةً ولا تطغى على كتابة التلميذ.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>سماكة خطوط التسطير.</td></tr>
   </tbody>
 </table>
 
 ### الشبكات
 
-تضبط `grid` خانات البحث عن الكلمات والكلمات المتقاطعة والعمليات في أعمدة.
+تضبط الخاصية `grid` مقاسات الخانات وخطوطها في شبكات البحث عن الكلمات، والكلمات المتقاطعة، والعمليات الحسابية العمودية.
 
 <table>
   <thead>
@@ -271,20 +274,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>ضلع الخانة. وخانات العمليات العمودية 0.8 منه.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>خط النص</td><td>عائلة خط الحروف والأرقام. وهي أيضًا عائلة خط عناصر تمرين الوصل بالنقاط.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0.58 من ضلع الخانة</td><td>حجم الحروف والأرقام، والـem هو em النص.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>لون النص</td><td>لون الحروف والأرقام.</td></tr>
-    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>رمادي متوسط</td><td>خطوط الخانات.</td></tr>
-    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>سماكتها.</td></tr>
-    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>تعبئة خانات شبكة الكلمات المتقاطعة التي لا تشغلها كلمة. ومن دونها لا تُطبع إلا خانات الكلمات.</td></tr>
-    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>تُكتب حروف البحث عن الكلمات والكلمات المتقاطعة كبيرة، بقواعد الحالة في لغة المستند. ولا أثر لها في الحروف العربية.</td></tr>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>طول ضلع الخانة المربعة؛ وتُنضَّد خانات العمليات العمودية تلقائيًا بمقياس 0.8 من هذه القيمة.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>خط النص</td><td>عائلة الخط للحروف والأرقام داخل الشبكة، وتُستخدم أيضًا لأرقام عناصر تمرين الوصل بالنقاط.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0.58 من ضلع الخانة</td><td>حجم الحروف والأرقام، وتُقاس وحدة <code>em</code> هنا نسبةً إلى حجم نص المتن.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>لون النص</td><td>لون الحروف والأرقام داخل الخانات.</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>رمادي متوسط</td><td>لون خطوط الشبكة الفاصلة بين الخانات.</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>سماكة خطوط الشبكة.</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>لون تعبئة الخانات الخالية في شبكة الكلمات المتقاطعة؛ وعند تركه فارغًا لا تُرسم سوى خانات الكلمات فقط.</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يحوّل حروف البحث عن الكلمات والكلمات المتقاطعة إلى أحرف كبيرة وفق قواعد لغة المستند. ولا يؤثر هذا الخيار في الحروف العربية.</td></tr>
   </tbody>
 </table>
 
 ### العمليات الحسابية
 
-تضبط `arithmetic` العمليات في أعمدة.
+تضبط الخاصية `arithmetic` أسلوب تنضيد العمليات الحسابية المرتّبة في أعمدة، مراعيةً اختلاف التقاليد المدرسية حول العالم.
 
 <table>
   <thead>
@@ -296,16 +299,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>بحسب اللغة</td><td>القسمة المطوّلة. <code>'bracket'</code>: المقسوم عليه على يسار المقسوم، وفوق المقسوم قوس، وخارج القسمة في الأعلى (العربية والإنجليزية والصينية واليابانية، وكل لغة ليس لها عرف خاص). <code>'potence'</code>: المقسوم عليه على يمين المقسوم تحت زاوية على شكل L، وخارج القسمة تحت المقسوم عليه (الإسبانية والكتالونية والفرنسية والإيطالية والبرتغالية). <code>'inline'</code>: <code>864 : 4 =</code> وخارج القسمة في السطر والخطوات تحته (الألمانية).</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>عدد العمليات في الصف، وأقل منه حين يضيق العمود.</td></tr>
-    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>الضرب في عدد من رقمين أو أكثر يطبع سطرًا لكل ناتج جزئي، سطرًا لكل رقم غير الصفر من المضروب فيه، كل سطر منزلةً إلى اليسار، ثم الناتج تحت خط ثانٍ. <code>false</code> يترك الناتج وحده.</td></tr>
-    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>بحسب اللغة</td><td>الأسطر المتروكة تحت القسمة المطوّلة لخطواتها. <code>'products'</code>: ناتج كل خطوة وما يتبقى، سطران لكل خطوة. <code>'remainders'</code>: ما يتبقى فقط مع الطرح ذهنيًّا، سطر لكل خطوة (الإسبانية والكتالونية والإيطالية). الخطوة التي رقم خارج القسمة فيها 0 لا تأخذ سطرًا.</td></tr>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>بحسب اللغة</td><td>أسلوب رسم القسمة المطوّلة: <code>'bracket'</code> تضع المقسوم عليه يسار المقسوم مع قوس فوق المقسوم وخارج القسمة في الأعلى (العربية والإنجليزية والصينية واليابانية، وكل لغة بلا عُرف مغاير)؛ و<code>'potence'</code> تضع المقسوم عليه يمين المقسوم داخل زاوية على شكل L وخارج القسمة تحته (الإسبانية والكتالونية والفرنسية والإيطالية والبرتغالية)؛ و<code>'inline'</code> تطبعها سطريًا على صورة <code>864 : 4 =</code> مع خارج القسمة في السطر نفسه وخطوات الحل تحته (الألمانية).</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>عدد العمليات المتجاورة في الصف الواحد، وينخفض تلقائيًا إذا ضاق عرض العمود.</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>في الضرب بعدد من رقمين فأكثر، يُخصَّص سطر لكل ناتج جزئي يقابل كل رقم غير صفري من المضروب فيه، مزاحًا منزلةً إلى اليسار في كل خطوة، ثم يُكتب الناتج النهائي تحت خط ثانٍ. أما القيمة <code>false</code> فتكتفي بإظهار الناتج النهائي وحده.</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>بحسب اللغة</td><td>الأسطر المخصّصة لخطوات الحل تحت القسمة المطوّلة: <code>'products'</code> تُفرد سطرين لكل خطوة (ناتج الضرب ثم الباقي)، بينما تكتفي <code>'remainders'</code> بسطر واحد للباقي مع افتراض الطرح ذهنيًا (كما في الإسبانية والكتالونية والإيطالية). ولا تُخصَّص أسطر للخطوة التي يكون رقمها في خارج القسمة صفرًا.</td></tr>
   </tbody>
 </table>
 
 ### الصعوبة
 
-تضبط `level` العلامات التي تطبعها <code>level</code> في الحاوية بعد الرقم، بحجم أصغر.
+تضبط الخاصية `level` رموز التدرّج في الصعوبة التي تُطبع بحجم أصغر بجانب رقم التمرين عند استخدام السمة <code>level</code> في الحاوية.
 
 <table>
   <thead>
@@ -317,16 +320,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>مستوى بُلغ: <code>'★'</code>، <code>'■'</code>.</td></tr>
-    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>مستوى لم يُبلغ؛ و<code>''</code> لا تطبع شيئًا.</td></tr>
-    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>أعلى مستوى: <code>level=2</code> مع <code>max: 3</code> تطبع ●●○.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>اللون الرئيسي</td><td>لون العلامات.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>الرمز الدال على مستوى مُفعَّل، مثل <code>'★'</code> أو <code>'■'</code>.</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>الرمز الدال على مستوى غير مُفعَّل؛ وتمنع السلسلة الفارغة <code>''</code> طباعة أي رمز للدرجات المتبقية.</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>الحد الأقصى للدرجات: فالقيمة <code>level=2</code> مع <code>max: 3</code> تُخرج ●●○.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>اللون الرئيسي</td><td>لون رموز الصعوبة.</td></tr>
   </tbody>
 </table>
 
 ### الأيقونات
 
-تربط `icons` معرّفًا بأيقونة نشاط (شفهي، كتابي، عمل في ثنائيات، استماع، آلة حاسبة)، تُطبع بعد الرقم حين تسمّيها الحاوية: <code>icon="pair"</code>.
+تربط الخاصية `icons` كل معرّف بأيقونة تدلّ على طبيعة النشاط — مثل العمل الشفهي أو الكتابي أو الثنائي أو الاستماع أو استخدام الآلة الحاسبة — فتُطبع مباشرةً بعد رقم التمرين حين تستدعيها الحاوية عبر السمة <code>icon="pair"</code>.
 
 <table>
   <thead>
@@ -338,20 +341,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>محرف يُطبع: <code>'✎'</code>، <code>'🎧'</code>، أو رسم من خط أيقونات.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>عائلة خط الأيقونات.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>محرف نصي يُطبع مباشرةً، مثل <code>'✎'</code> أو <code>'🎧'</code>، أو رمز من خط أيقونات مخصّص.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>عائلة خط الأيقونات المستعملة مع <code>glyph</code>.</td></tr>
     <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>لون الأيقونة.</td></tr>
-    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>مورد صورة نقطية أو SVG للأيقونة.</td></tr>
-    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>ما تدل عليه الأيقونة، لقارئات الشاشة وملف PDF الموسوم.</td></tr>
-    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>ارتفاع الأيقونة بوحدة em من التعليمة: افتراضيًا ارتفاع الحرف الكبير. بجوار رقم داخل شكل (<code>number.shape</code>) تأخذ الأيقونة ارتفاع الشكل وتقع في الشريط نفسه؛ وإن كان لها حجم خاص تتوسّطه.</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>معرّف مورد صورة نقطية أو رسم SVG بديل عن المحرف النصي.</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>نص بديل يصف دلالة الأيقونة لقارئات الشاشة وملفات PDF الموسومة.</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>ارتفاع الأيقونة بوحدة em من خط التعليمة (يعادل افتراضيًا ارتفاع الحرف الكبير). وإذا جاورَت الأيقونة رقمًا داخل شارة (<code>number.shape</code>)، فإنها تأخذ ارتفاع الشارة على الخط نفسه، أو تتوسّطها عموديًا إن حُدِّد لها حجم مستقل.</td></tr>
   </tbody>
 </table>
 
-تُطبع الأيقونة رمزًا داخل السطر بعد الرقم: صورة `resourceId` إن سمّت واحدة، وإلا فـ`glyph` بخط `fontFamily` وبلون `color` (لون النص إن لم يُحدَّد). تقف على خط أساس التعليمة بارتفاع `size` em، ويُقرأ `alt` في موضعها.
+تُنضَّد الأيقونة عنصرًا داخل السطر عقب الرقم مباشرةً: فتُعرض صورة `resourceId` إن كانت محدّدة، وإلا فالمحرف `glyph` بخط `fontFamily` ولون `color` (أو بلون النص إن لم يُعيَّن لون). وتستقر الأيقونة على خط أساس التعليمة بارتفاع `size` em، مع قراءة نص `alt` في موضعها لدى تقنيات إتاحة الوصول.
 
 ### الإجابات
 
-تضبط `answers` الإجابات حيثما ظهرت: في طبعة المعلم، وفي البند النموذجي لتمرين `example`، والدوائر والمربعات الممتلئة، والخطوط المرسومة بين الأزواج، والحروف والأرقام في الشبكات.
+تتحكم الخاصية `answers` في المظهر الموحّد للإجابات أينما ظهرت: في طبعة المعلم، وفي البند النموذجي لتمارين `example`، وفي الدوائر والمربعات المظلّلة، وخطوط التوصيل المرسومة بين الأزواج، وكذلك الحروف والأرقام المملوءة داخل الشبكات.
 
 <table>
   <thead>
@@ -363,15 +366,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>، أحمر أرجواني</td><td>لون الإجابات، كما يطبعها كتاب المعلم فوق النص.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>خط النص</td><td>خط للإجابات: خط يشبه الكتابة باليد شائع.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>تُصفّ الإجابات داخل الفراغات بالمائل.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>، أحمر أرجواني</td><td>لون الإجابات المميّز، على غرار كتب المعلم التي تطبع الحلول بلون بارز فوق النص الأصلي.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>خط النص</td><td>عائلة خط الإجابات؛ وكثيرًا ما يختار المصمّمون خطًا يحاكي الكتابة اليدوية لإبرازها.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>يُنضَّد نص الإجابات داخل الفراغات بالخط المائل.</td></tr>
   </tbody>
 </table>
 
 ### ألوان الشاشة
 
-تضبط `digital` كيف يعرض عارض HTML وكتب EPUB وحزم SCORM الإجابة بعد فحصها، وحدود المحاولة لتمارين النمط، فوق إعدادات الكتاب (انظر [التقييم](#التقييم)).
+تضبط الخاصية `digital` على مستوى النمط ألوانَ التمييز التي يعرضها عارض HTML وكتب EPUB وحزم SCORM عقب فحص الإجابة، كما تتيح فرض ضوابط محاولات خاصة بتمارين هذا النمط تتجاوز إعدادات الكتاب العامة (انظر [التقييم](#التقييم)).
 
 <table>
   <thead>
@@ -383,15 +386,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>أخضر (<code>#1e8e3e</code>)</td><td>الإجابة الصحيحة.</td></tr>
-    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>أحمر (<code>#c5221f</code>)</td><td>الإجابة الخاطئة.</td></tr>
-    <tr><td><code>maxChecks</code>، <code>reset</code>، <code>maxResets</code>، <code>showSolution</code></td><td></td><td>ما في الكتاب</td><td>حدود المحاولة لتمارين النمط: نمط لاختبار بجانب تمارين الكتاب التدريبية. انظر <a href="#التقييم">التقييم</a>.</td></tr>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>أخضر (<code>#1e8e3e</code>)</td><td>لون تمييز الإجابة الصحيحة.</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>أحمر (<code>#c5221f</code>)</td><td>لون تمييز الإجابة الخاطئة.</td></tr>
+    <tr><td><code>maxChecks</code>، <code>reset</code>، <code>maxResets</code>، <code>showSolution</code></td><td></td><td>ما في الكتاب</td><td>ضوابط المحاولات الخاصة بتمارين هذا النمط، مما يمكّنك من تخصيص نمط للاختبارات إلى جانب التمارين التدريبية في الكتاب نفسه. انظر <a href="#التقييم">التقييم</a>.</td></tr>
   </tbody>
 </table>
 
 ## إعدادات الكتاب
 
-تحمل الخاصية `exercises` إعدادات الكتاب كله: الطبعة، وموضع طباعة الحلول، والبذرة التي يُخلط منها كل شيء، وطبعات الشاشة. والكتاب الذي لا يحدد `exercises` ولا `exerciseStyles` يُصفّ ويُحسب بصمته كما كان.
+تجمع الخاصية `exercises` القرارات التحريرية الشاملة للكتاب بأكمله: أي طبعة تُخرَج (التلميذ أم المعلم)، وأين تُجمع الحلول، وما البذرة التي تضمن ثبات الخلط، وكيف تتفاعل التمارين على الشاشة. وإذا لم يضبط الكتاب `exercises` ولا `exerciseStyles`، فإنه يُنضَّد ويُنتج بصمته الرقمية تمامًا كما كان دون أي أثر جانبي.
 
 ```ts
 const config: PostextConfig = {
@@ -414,16 +417,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code> تطبع كل إجابة في موضعها بلون <code>answers</code>: كتاب المعلم من نص التلميذ.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>أين تُطبع الحلول وكيف. انظر <a href="#الحلول">الحلول</a>.</td></tr>
-    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>ما يُستمد منه كل خلط: الخيارات، والأعمدة الثانية، وبنود الترتيب، والكلمات المبعثرة، والبنوك، وحروف الحشو في البحث عن الكلمات. غيّرها لنسخة أخرى من الاختبار؛ وتبقى الطباعة والشاشة والمفتاح متطابقة.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>عارض HTML وكتب EPUB. انظر <a href="#الطبعات-على-الشاشة">الطبعات على الشاشة</a>.</td></tr>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td>تُخرج القيمة <code>'teacher'</code> طبعة المعلم من المخطوطة نفسها، فتطبع كل إجابة في موضعها بلون <code>answers</code> دون الحاجة إلى صيانة نسختين منفصلتين.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>تحديد موضع طباعة الحلول وهيئتها. انظر <a href="#الحلول">الحلول</a>.</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>البذرة الرقمية التي يُبنى عليها كل خلط حتمي في الكتاب: الخيارات، والأعمدة الثانية، وبنود الترتيب، والكلمات المبعثرة، وبنوك الكلمات، وحروف الحشو في البحث عن الكلمات. يكفي تغيير هذا الرقم لإصدار نموذج اختبار جديد، مع بقاء الطباعة والشاشة ومفتاح الحلول متطابقةً تمامًا.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>سلوك التمارين التفاعلية في عارض HTML وكتب EPUB وحزم SCORM. انظر <a href="#الطبعات-على-الشاشة">الطبعات على الشاشة</a>.</td></tr>
   </tbody>
 </table>
 
 ### الحلول
 
-`exercises.solutions`، وفوقها `solutions` في النمط لتمارين ذلك النمط.
+تضبط `exercises.solutions` طريقة تجميع الحلول وطباعتها في الكتاب، ويمكن لأي نمط تمرين تجاوزها لتمارينه عبر حقل `solutions` الخاص به.
 
 <table>
   <thead>
@@ -435,16 +438,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>: لا حلول في الطباعة. <code>'after'</code>: بعد كل تمرين، بخط أصغر. <code>'inverted'</code>: بعد كل تمرين، مقلوبة رأسًا على عقب. <code>'chapterEnd'</code>: في آخر الفصل، تحت <code>heading</code>. <code>'directive'</code>: حيث يوجد سطر <code>:::solutions</code>.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>إطار بلا حدود بخط أصغر</td><td>معرّف في <code>calloutStyles</code> لإطار الحل، ولقائمة حلول الفصل.</td></tr>
-    <tr><td><code>heading</code></td><td><code>string</code></td><td>كلمة لغة المستند</td><td>عنوان الحلول في آخر الفصل: الحلول، Solutions، Soluciones، Solucions، Corrigés، Lösungen، Soluzioni، Gabarito، 参考答案، 解答. وسطر <code>:::solutions&#123;title="…"&#125;</code> يحدد عنوانه بنفسه.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>: الإجابات وحدها (1 ب · 2 الماء). <code>'full'</code>: المفتاح، ثم <code>:::solution</code> الخاص بالتمرين.</td></tr>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code> تُخفي الحلول من الطباعة؛ و<code>'after'</code> تطبعها مباشرةً عقب كل تمرين بحجم خط أصغر؛ و<code>'inverted'</code> تطبعها عقب كل تمرين مقلوبةً رأسًا على عقب؛ و<code>'chapterEnd'</code> تجمعها في خاتمة الفصل تحت عنوان <code>heading</code>؛ و<code>'directive'</code> تضعها في الموضع الذي يرد فيه التوجيه <code>:::solutions</code>.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>إطار بلا حدود بخط أصغر</td><td>معرّف نمط إطار من <code>calloutStyles</code> يُطبَّق على إطار الحل الفردي وعلى قائمة حلول الفصل.</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>كلمة لغة المستند</td><td>عنوان قسم الحلول في ختام الفصل، ويُضبط تلقائيًا بحسب اللغة (الحلول، Solutions، Soluciones، Solucions، Corrigés، Lösungen، Soluzioni، Gabarito، 参考答案، 解答). ويمكن للتوجيه <code>:::solutions&#123;title="…"&#125;</code> تحديد عنوان خاص به.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code> تقتصر على مفتاح الإجابات المختصر (مثل: 1 ب · 2 الماء)؛ بينما تعرض <code>'full'</code> المفتاح متبوعًا بمحتوى كتلة <code>:::solution</code> الشارحة للتمرين.</td></tr>
   </tbody>
 </table>
 
 ### الطبعات على الشاشة
 
-تضبط `exercises.digital` سلوك التمارين في عارض HTML وكتب EPUB وحزم SCORM.
+تضبط الخاصية `exercises.digital` كيفية تفاعل القارئ مع التمارين وتصحيحها في عارض HTML وكتب EPUB وحزم SCORM.
 
 <table>
   <thead>
@@ -456,18 +459,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>تمارين يجيب عنها القارئ. و<code>false</code> تعرضها كما طُبعت.</td></tr>
-    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>تُحفظ إجابات القارئ في المتصفح، لكل كتاب على حدة.</td></tr>
-    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>: تُفحص الإجابات حين يطلب القارئ ذلك. <code>'instant'</code>: تُفحص كل إجابة لحظة كتابتها.</td></tr>
-    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>مرات الضغط على «تحقّق» التي تسمح بها المحاولة. <code>0</code>: بلا حد. انظر <a href="#التقييم">التقييم</a>.</td></tr>
-    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يُعرض «أعد المحاولة»، الذي يمسح الإجابات ويبدأ محاولة جديدة.</td></tr>
-    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>عدد مرات «أعد المحاولة» المسموح بها. <code>0</code>: بلا حد.</td></tr>
-    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>متى يعرض الشريط الحل.</td></tr>
-    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>النسبة المئوية للإجابات المقيَّمة الصحيحة التي يتحقق بها النجاح؛ وبالقياس إليها تُبلغ حزمة SCORM عن النجاح أو الرسوب. <code>0</code>: لا شيء.</td></tr>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يجعل التمارين قابلةً للإجابة المباشرة من القارئ؛ بينما تعرضها القيمة <code>false</code> ثابتةً بهيئتها المطبوعة.</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يحفظ إجابات القارئ تلقائيًا في تخزين المتصفح، مع عزل بيانات كل كتاب على حدة.</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code> تؤجّل التصحيح حتى يضغط القارئ زر «تحقّق»، بينما تفحص <code>'instant'</code> كل إجابة لحظة إدخالها.</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>عدد مرات الضغط المسموح بها على زر «تحقّق» في المحاولة الواحدة؛ والقيمة <code>0</code> تعني بلا حد. انظر <a href="#التقييم">التقييم</a>.</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يُظهر زر «أعد المحاولة» لمسح الإجابات وبدء محاولة جديدة.</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>الحد الأقصى لعدد مرات استخدام «أعد المحاولة»؛ والقيمة <code>0</code> تعني بلا حد.</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>يحدّد متى يُتاح في شريط التمرين زر عرض الحل.</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>النسبة المئوية الدنيا من الإجابات المقيَّمة الصحيحة اللازمة لاجتياز التقييم، وبناءً عليها تُبلغ حزمة SCORM نظامَ إدارة التعلم بالنجاح أو الرسوب. والقيمة <code>0</code> تُعطّل العتبة.</td></tr>
   </tbody>
 </table>
 
-ويمكن أن تكون للشاشة إعدادات تمارين خاصة بها: تأخذ `htmlViewer.overrides` أيضًا `exercises` و`exerciseStyles`، وتُدمجان فوق إعدادات الكتاب قبل أن يصفّ عارض HTML صفحاته. فتحتفظ الطباعة بحلولها في آخر الفصل وتخفيها الشاشة، أو تحذف الشاشة مساحات الكتابة التي لا حاجة للقارئ بها.
+ولأن قراءة الشاشة تختلف عن الكتابة على الورق، تتيح لك الخاصية `htmlViewer.overrides` تخصيص `exercises` و`exerciseStyles` للعرض الرقمي وحده؛ إذ تُدمج هذه التعديلات فوق إعدادات الكتاب قبل أن يُنضّد عارض HTML صفحاته. وبذلك يمكنك مثلًا الإبقاء على الحلول في آخر الفصل داخل النسخة المطبوعة وإخفائها على الشاشة، أو إلغاء مساحات التسطير اليدوي التي لا يحتاج إليها قارئ الويب.
 
 ```ts
 const config: PostextConfig = {
@@ -482,7 +485,7 @@ const config: PostextConfig = {
 
 ### التقييم
 
-التمرين في الوضع الافتراضي تدريب: يتحقق القارئ من إجاباته متى شاء، ويبدأ من جديد، ويطّلع على الحل. وتجعله أربعة إعدادات اختبارًا، للكتاب في `exercises.digital`، وللنمط في `digital` الخاصة به، وهي التي تسري على تمارين ذلك النمط:
+تعمل التمارين افتراضيًا بأسلوب التدريب المفتوح: يجيب القارئ، ويتحقق من إجاباته متى شاء، ويعيد المحاولة، ويطّلع على الحل بحرية. وعندما تريد تحويل بعض الأنشطة — أو الكتاب كله — إلى اختبار مُحكَم، تتولى أربعة إعدادات ذلك؛ إما على مستوى الكتاب في `exercises.digital`، أو لنمط بعينه في `digital` الخاصة به، وهي التي تسود على تمارين ذلك النمط:
 
 ```ts
 const config: PostextConfig = {
@@ -494,9 +497,9 @@ const config: PostextConfig = {
 };
 ```
 
-- **`maxChecks`** تعدّ مرات الضغط على «تحقّق» في المحاولة. ويذكر الزر كم بقي منها («تحقّق (بقي 2)»)؛ وحين تنفد يصير «لم يبقَ تحقّق»، وتُقفل الإجابات، وتبقى الدرجة على الشريط.
-- **`reset`** و<strong>`maxResets`</strong>: يمسح «أعد المحاولة» الإجابات ويبدأ محاولة جديدة تعود معها مرات التحقق. و`maxResets: 1` تسمح ببداية جديدة واحدة، أي بمحاولتين في المجموع، ويذكر الزر كم بقي منها؛ و`reset: false` تزيل الزر.
-- **`showSolution`**: `'always'`؛ و`'afterCheck'`، بعد التحقق من المحاولة؛ و`'noChecksLeft'`، حين تنفد مرات التحقق أو تكون الإجابات كلها صحيحة؛ و`'never'`. وما دامت مرات التحقق محدودة فإن عرض الحل ينهي المحاولة.
-- **`passingScore`** هي ما تُبلغ حزمة SCORM عن النجاح أو الرسوب بالقياس إليه (انظر [حزم SCORM](/ar/docs/configuration-html-folio-epub#حزم-scorm-postext-scorm)).
+- **`maxChecks`**: يضبط عدد مرات الضغط المسموح بها على زر «تحقّق» خلال المحاولة الواحدة. ويعرض الزر الرصيد المتبقي («تحقّق (بقي 2)»)، فإذا استُنفد تحوّل إلى «لم يبقَ تحقّق»، وأُقفلت الإجابات مع بقاء الدرجة ظاهرةً على الشريط.
+- **`reset`** و<strong>`maxResets`</strong>: يمسح زر «أعد المحاولة» الإجابات ويفتح محاولة جديدة يُعاد فيها رصيد التحقق كاملًا. فالقيمة `maxResets: 1` تتيح إعادةً واحدة (أي محاولتين في المجموع) مع إظهار المتبقي على الزر؛ أما `reset: false` فتخفي الزر نهائيًا.
+- **`showSolution`**: يتحكم في توقيت إتاحة الحل: `'always'` في أي لحظة، و`'afterCheck'` بعد أول تحقق في المحاولة، و`'noChecksLeft'` عند استنفاد مرات التحقق أو الإجابة الصحيحة عن كل البنود، و`'never'` لمنع إظهاره كليًا. وعندما يكون عدد مرات التحقق محدودًا، فإن عرض الحل يُنهي المحاولة الجارية فورًا.
+- **`passingScore`**: درجة النجاح المئوية التي تُبلغ حزمة SCORM نظامَ إدارة التعلم على أساسها بالنجاح أو الرسوب (انظر [حزم SCORM](/ar/docs/configuration-html-folio-epub#حزم-scorm-postext-scorm)).
 
-وتتبع كلمات الأزرار لغة المستند. ومع `check: 'instant'` لا يوجد زر «تحقّق»، فلا تنطبق `maxChecks`؛ أما الإعدادات الأخرى فتنطبق. وتُحفظ مرات التحقق والبدايات الجديدة المستعملة مع الإجابات: في نظام إدارة التعلم تحفظها حزمة SCORM فيه، فتسري على أي جهاز؛ وفي صفحة HTML أو كتاب EPUB تبقى في متصفح القارئ، ومن يمسح تخزين متصفحه يبدأ من جديد.
+تتكيّف تسميات الأزرار تلقائيًا مع لغة المستند. ومع تفعيل `check: 'instant'` يختفي زر «تحقّق»، فلا تنطبق `maxChecks`، بينما تظل بقية ضوابط التقييم ساريةً كالمعتاد. ويُحتفظ بعدد مرات التحقق والإعادة المستهلكة إلى جانب الإجابات: فداخل نظام إدارة التعلم تتولى حزمة SCORM حفظها مركزيًا لتعمل عبر أي جهاز، أما في صفحات HTML وكتب EPUB فتُحفظ محليًا في متصفح القارئ، ومن يمسح تخزين متصفحه يبدأ من جديد.

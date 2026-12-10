@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Architecture: the layout pipeline',
   sidebarTitle: 'The layout pipeline',
-  description: 'The placement pass and its rounds: how the engine places lines, floats, notes and columns, and repeats until the layout settles',
+  description: 'How Postext lays out a document: the five-stage placement pass, multi-round convergence hints, floats, break and keep rules, and per-segment column balancing',
   lang: 'en',
   lastUpdated: '2026-12-07',
   readingTime: '26 min',
   order: 3,
   parent: 'architecture',
-  plainSummary: "This page is for programmers who want to know how Postext places things on the page. It goes through the text from start to end and puts every line, picture, table, note and box in its place. When a later step changes something earlier, such as a page number in a reference, it starts the pass again. It stops when nothing moves any more. The page lists each step, what it decides and how many times it can run.",
+  plainSummary: "This page walks engineers through how Postext turns raw content into laid-out pages. A single placement pass reads the document from start to finish, measuring lines, assigning columns, floating figures and tables, and enforcing break and keep rules as each block lands. When a later layout decision affects something earlier—such as table-of-contents page numbers, band cuts, or column balancing—the driver re-runs the pass with hints gathered from the previous attempt. The loop stops once every round settles or reaches its retry cap. Below, you will find each stage's inputs, responsibilities, and iteration bounds.",
 };
 
 # Architecture: the layout pipeline
@@ -17,32 +17,34 @@ export const metadata = {
 
 ## Layout Pipeline
 
-One placement pass, run as many times as the layout needs. That is the entire layout pipeline.
+One placement pass, re-run only as many times as needed to settle. That is the entire Postext layout pipeline.
 
-The pass (`placeDocumentPass`, in `packages/postext/src/pipeline/build/pass.ts`) walks the content from the first block to the last. For each block it does everything it takes to set it: measure it at the width of the column it is about to enter, see whether it fits, split it or move it on under the break and keep rules, offer the floats it cites a slot, and put the flow back on the baseline grid (see [Vertical Rhythm System](/en/docs/architecture#vertical-rhythm-system)). Floats, widows and the grid have no pass of their own: they are settled as each block lands.
+Inside `packages/postext/src/pipeline/build/pass.ts`, `placeDocumentPass` walks the document from its first block to its last. As each block arrives, the pass handles everything required to set it: measuring lines at the current column's width, checking remaining height, splitting or deferring the block under break and keep rules, offering slots to any floats it cites, and snapping the cursor back onto the baseline grid (see [Vertical Rhythm System](/en/docs/architecture#vertical-rhythm-system)). Floats, widows, and grid alignment do not run as separate post-processing phases—they settle inline as each block lands.
 
-Some decisions cannot be taken inside one walk, because they depend on where the walk ends up: the page numbers a table of contents prints, the height at which a page-span box (one set across the full width of the page) cuts the columns above it, the lines a short column still needs. For those, `buildDocument` runs the pass again with *hints* taken from the result of the pass before. The five stages below follow a block through the pass; [The Pass Driver](#the-pass-driver) and [Column Balancing](#column-balancing) cover the re-runs.
+A handful of decisions cannot be resolved in a single forward pass because they depend on where later pages land: page numbers printed inside a table of contents, the exact cut height where a page-span box levels the columns above it, or the extra grid lines a short column needs to balance. For those cases, `buildDocument` re-runs the full placement pass with *hints* derived from the previous pass. The five stages below trace a block through a single pass; [The Pass Driver](#the-pass-driver) and [Column Balancing](#column-balancing) explain how re-runs converge.
 
 ### Stage 1: Content Structuring
 
 - **Input:** Raw `PostextContent`
-- **Action:** Parse the markdown into content blocks, resolve resource references against `resources[]` by ID, take the footnote definitions (`[^id]:`) out of the flow and number their markers in citation order, give external links a note when `links.print` is `'notes'` (or their address in parentheses with `'inline'`), number the headings, and plan the floats: which resources float, and after which block (`notes[]` is not read)
-- **Output:** A flat list of content blocks (typed and content-filled, but with no page or column assignment) and the float plan
-- **Runs:** at the start of every placement pass. The parse is read from its memo after the first pass; the rest is worked out again
+- **Action:** Parses Markdown into typed content blocks, resolves resource references against `resources[]` by ID, extracts footnote definitions (`[^id]:`) from the flow and numbers markers in citation order, converts external links to notes when `links.print` is `'notes'` (or parenthesized URLs when `'inline'`), numbers headings, and builds the float plan—mapping which resources float and which block triggers them (`notes[]` is ignored)
+- **Output:** A flat list of structured content blocks (with no page or column assignment yet) plus the float plan
+- **Runs:** At the start of every placement pass. Markdown parsing is memoized after the first pass; everything else recomputes cleanly from current hints
 
 ### Stage 2: Text Measurement
 
-- **Input:** A content block with text, and the width of the column it is about to enter
-- **Action:** Measure the block's lines at that width through the dedicated **measure module** (`packages/postext/src/measure/`), which layers hyphenation, justification, rich inline runs, and Knuth-Plass line breaking on top of Pretext. The result is the block's `VDTLine[]` and its total height
-- **Key detail:** Measurement is cached. `cachedMeasureBlock` / `cachedMeasureRichBlock` (in `measure/cache.ts`) key on the text, fonts, width, and every layout-affecting option, so re-measuring an unchanged paragraph is a map lookup
-- **Output:** The block's lines, with precise pixel dimensions
-- **Runs:** as the walk reaches the block, not ahead of it, because the width depends on where the block lands: a column beside a side column, the lines beside a wrapped figure, the sub-columns of a `:::columns` group. A block that moves on to a column of another width is measured again at that width
+- **Input:** A text-bearing content block and the width of the column it is about to enter
+- **Action:** Measures the block's lines at that exact width through the **measure module** (`packages/postext/src/measure/`), which layers hyphenation, justification, rich inline spans, and Knuth–Plass line breaking on top of Pretext to produce `VDTLine[]` and total block height
+- **Key detail:** Measurement results are cached. `cachedMeasureBlock` and `cachedMeasureRichBlock` (in `measure/cache.ts`) key on text, font stack, width, and every layout-affecting option, turning repeated measurements of unchanged paragraphs into instant map lookups
+- **Output:** Positioned `VDTLine[]` with exact pixel dimensions
+- **Runs:** Just-in-time as the placement walk reaches each block—never upfront—because the target measure depends on where the block lands (a main column beside a side column, lines narrowing beside a wrapped figure, or sub-columns inside `:::columns`). Whenever a block spills into a column of a different width, it re-measures automatically
 
-The module splits cleanly by responsibility: `plain.ts` measures plain runs, `rich.ts` measures mixed bold/italic/math spans, `font.ts` builds font strings and owns cache lifecycle, and `canvas.ts` wraps the raw canvas text-width primitives. One lifecycle detail matters in practice: glyph widths measured against a fallback font must not outlive the real font's arrival. `canvas.ts` keeps its widths per font string and a measurement generation; `evictFontFamilies` (called by `watchFonts`, `prepareFonts` and `loadBundleFonts` when a build finds that a family's faces changed) drops the widths of those families and clears Pretext's cache. A `MeasurementCache` filled under an older generation then drops its blocks in those families at its next lookup. `clearMeasurementCache()` does the same for every family. The faces themselves are loaded before layout by `fonts/prepare.ts` (`prepareFonts`), and `fonts/faces.ts` reads back the faces a laid-out document used, for the `fontFallback` warnings.
+The measure module separates cleanly by responsibility: `plain.ts` handles uniform runs, `rich.ts` handles mixed bold, italic, and math spans, `font.ts` constructs canvas font strings and manages cache lifecycle, and `canvas.ts` wraps raw text-width measurements. One subtle lifecycle guarantee prevents stale metrics: widths measured against a fallback font must never outlive the real webfont's arrival. `canvas.ts` tracks widths by font string and a monotonic generation counter; when `watchFonts`, `prepareFonts`, or `loadBundleFonts` detects updated faces, `evictFontFamilies` drops those families' widths and clears Pretext's cache, causing any `MeasurementCache` entry from an older generation to miss cleanly on its next lookup (`clearMeasurementCache()` evicts everything). Font faces load upfront via `fonts/prepare.ts` (`prepareFonts`), and `fonts/faces.ts` inspects the faces actually consumed during layout to report `fontFallback` warnings.
 
-Chinese, Japanese and Korean paragraphs take another route through the same module. A paragraph with more CJK characters than word spaces goes to the **CJK composer** (`cjkCompose.ts`). It cuts the text into units (a character, a run of Latin text, a two-em dash or ellipsis, an atomic box such as a chip or a note marker), measures each unit once, and fills the lines first-fit under the line-start and line-end rules of `cjkClasses.ts`. When a mark may not open the next line, the line makes room for it by giving up punctuation blank space (`cjkPunctuation.ts`) before it carries a character down. A justified line is then spread between its characters. The output is ordinary `VDTLine`s whose segments carry what the renderers need to paint them exactly as measured: `tracking` (pixels after each character, already in the segment's width), `inkOffset` for a mark that gave up blank, `hangs`, the Han–Latin spaces as `autospace` segments, and the marks, ruby readings and warichu rows of Chinese annotations. In a Japanese document the same composer follows JLReq: the kinsoku classes of the Japanese levels are read from the edge characters of each unit at break time, the punctuation blanks are compressed and given back in the JLReq order, furigana are laid out by `rubyJis.ts` (1:2:1 spacing, overhang onto kana, jukugo words), and kanbun marks widen the unit of their character. The cost is linear in the paragraph's length: chapter 1 of 紅樓夢 (6,949 characters) is set by measuring 1,298 characters, each distinct character once, where measuring prefixes of the paragraph took 636,948. See [Chinese layout](/en/docs/chinese-layout).
+**CJK composition.** Paragraphs with more Chinese, Japanese, or Korean characters than word spaces branch into the **CJK composer** (`cjkCompose.ts`). It tokenizes text into atomic units (individual Han/kana characters, Latin words or numbers, two-em dashes and ellipses, chips, note markers), measures each distinct unit once, and packs lines first-fit under the line-start and line-end rules of `cjkClasses.ts`. Whenever a prohibited mark would open the next line, the composer attempts punctuation compression (`cjkPunctuation.ts`) before pushing a character down, then spreads justified lines across inter-character gaps. The output is standard `VDTLine`s carrying exact paint metadata—`tracking` (per-character spacing already folded into segment width), `inkOffset` for compressed marks, `hangs`, Han–Latin `autospace` segments, and Chinese emphasis marks, ruby, and warichu rows.
 
-Underneath, this is where Pretext earns its keep. The `prepare()` call is the expensive part — it analyzes the text using the canvas font engine and caches the result. But the `layout()` call? Pure arithmetic, nearly free. That split is everything. Once text is prepared, the engine can break it again at negligible cost: at another width, for a paragraph that continues in a narrower column, or one line longer, for a paragraph that column balancing loosens. Prepare once, layout as many times as you need.
+For Japanese documents, the same composer switches to JLReq rules: reading kinsoku classes from unit edges at break time, compressing and restoring punctuation in JLReq priority order, laying out furigana via `rubyJis.ts` (1:2:1 spacing, kana overhang, and jukugo ruby), and widening units for kanbun marks. Complexity stays strictly linear in paragraph length: Chapter 1 of *紅樓夢* (6,949 characters) requires just 1,298 unique character measurements instead of 636,948 prefix measurements. See [Chinese layout](/en/docs/chinese-layout).
+
+Under the hood, Pretext's two-phase split makes iterative re-layout fast. Calling `prepare()` does the heavy lifting—analyzing text through the canvas font engine and caching glyph data—while `layout()` is pure arithmetic and nearly free. Once prepared, breaking a paragraph again at a narrower width or loosening it by one line during column balancing costs almost nothing: prepare once, layout as often as needed.
 
 ```typescript
 // Simplified: how the measure module uses pretext internally
@@ -54,26 +56,42 @@ const { height } = layout(prepared, columnWidth, 24); // 24px line-height
 ### Stage 3: Page and Column Placement
 
 - **Input:** A measured block
-- **Action:** Set the block in the current column. Create `VDTPage` and `VDTColumn` nodes as the flow needs them. Track `availableHeight` per column. When a block does not fit, split it (Stage 5) or advance to the next column or page
-- **Strategy:** Greedy first-fit placement. Column and page breaks follow the simplest valid assignment
-- **Output:** The block has `pageIndex`, `columnIndex`, and `bbox` assigned
+- **Action:** Places the block into the active column, creating `VDTPage` and `VDTColumn` nodes on demand while tracking `availableHeight` per column. When a block overflows, splits it (Stage 5) or advances to the next column or page
+- **Strategy:** Greedy first-fit placement, picking the earliest valid slot
+- **Output:** Each placed block gains its `pageIndex`, `columnIndex`, and `bbox`
 
-This is the moment the VDT becomes a real document. Before this stage a block is an entry in a flat list, with no address. Placement assigns each one to a page and column, like pouring water into a grid of containers: fill column 1 until it overflows, spill into column 2, when the page is full start a new one.
+This is where a flat list of blocks becomes a real paginated document. Placement pours content into a grid of columns like water into containers: fill column 1 until full, spill into column 2, and open a new page when the last column fills.
 
-Before any content blocks land on a page, the pass reserves space for structural elements — running headers and footers (laid out as design slots from `config.header` / `config.footer`) and any float bands already pending for the freshly opened page. These reservations reduce the `availableHeight` of each column, so when content blocks start flowing in, the engine already knows exactly how much room is available.
+Before any prose lands on a freshly opened page, the pass reserves structural regions—running headers and footers (built from `config.header` and `config.footer` design slots) plus any float bands queued for that page. Those reservations shrink each column's `availableHeight` upfront so content flows into the exact remaining geometry.
 
-**Column bands and span columns.** `page.columns` is a flat array in reading order, but a page is not always a single row of columns. In a multi-column layout a page-span inline block cuts the page into stacked *bands*. Four things count as one: a `:::callout` whose style or fence sets `span: 'page'`, a `:::columns{span="page"}` group in the running text, an inline `::resource` whose placement resolves to `{ position: 'here', span: 'page' }`, and a comic strip set across the page where it is written (`:::strip{span=page}`). The last three are wrapped in a frameless page-span box before placement (`pipeline/columns/flowColumns.ts`, `pipeline/floats/spanEmbeds.ts`), so one mechanism sets all four. At the cut, three things happen: the text columns of the current band are closed at the cut line (their height clamped, `availableHeight` zero); the block gets its own full-width column with `kind: 'span'`; and a fresh band of text columns (`band + 1`, same x and width, same bottom as the band it replaces) is appended below it. Columns are only ever appended, so `columnIndex` keeps addressing `page.columns[i]`, and renderers need no special drawing: each column clips to its own bbox (widened by `columnClipRect` — 2pt for glyph ink plus however far the column's design overlays, such as a heading tab or a callout badge, hang past its sides, and however far a heading's design reaches above its top; its foot stays the edge — the same rectangle in the canvas and PDF backends), and the column rule is drawn per band between adjacent text columns, starting under the band a page-span heading holds at the head of the page (`columnRuleSegments`), in the page's own rule when a styled section sets one (`VDTPage.columnRule`, read through `pageColumnRule`). Column balancing ignores span columns, side columns and zero-height bands. A span block cuts directly where the band is level (page top, right after an opener heading, another span block or a top float band). When it arrives in an uneven band, it proposes a *band cap* instead (`packages/postext/src/pipeline/columns/bandCaps.ts`): the columns of the band that opens with a given content block are shortened to `ceil(Σ used / N / grid)` lines. `buildDocument` then re-runs the placement pass with the cap. If the capped band overflows, the cap grows one line at a time, up to `MAX_BAND_CAP_RETRIES` = 3 times, and is then dropped, so the block falls back to the top of the next page. With the cap in force, the text fills the shortened columns under every placement rule and ends level at the cut, and the closed columns keep whatever slack remains as `availableHeight` for balancing to absorb. The same mechanism levels the *closing* band of a chapter and of the document (`headings.balancing.trailing`): when the pass reaches a chapter opener, a `:::part`, a chapter-closing `placement: 'fixed'` callout or the end of the document while the current band's columns are uneven, that boundary proposes a `kind: 'trailing'` cap, keyed by the boundary block. A cap is keyed by the block that opens its band, and that block moves whenever an earlier page absorbs extra balancing lines. So trailing caps are resolved *after* column balancing has settled, with the balancing hints frozen, and a short polish round then lets the levers fill what the cut left short. `placement: 'fixed'` callouts leave the flow. The box is anchored to the page content area, trim box or bleed box; the text columns it covers give up that zone (cut from the bottom or the top like a float band, moving to the next page on a conflict); and the frame and its children go to `page.floats`.
+**Column bands and page-span blocks.** Although `page.columns` is stored as a flat array in reading order, a multi-column page is not always a single horizontal row of columns. Whenever a full-width inline element appears mid-page, it slices the page horizontally into stacked *bands*. Four constructs trigger this mechanism:
+- A `:::callout` with `span: 'page'` (via style or fence attribute)
+- A `:::columns{span="page"}` group inside running text
+- An inline `::resource` resolving to `{ position: 'here', span: 'page' }`
+- A comic strip set inline across the page (`:::strip{span=page}`)
 
-**Vertical pages.** With `layout.writingMode: 'vertical-rl'` the pass lays out a horizontal page turned a quarter turn clockwise. On such a page the content area, columns, blocks, lines, floats and footnote areas are in **flow coordinates**, and `VDTPage.flow` carries the rotation that takes them to the sheet: a flow point (x, y) lands at (page width − y, x). Nothing downstream needs to know: breaking, floats, keep-together rules and balancing work in the flow frame as on any page, a column of the flow is a tier on the sheet, and each backend applies the rotation when it paints (`flowToPage` and `pageToFlow` map points both ways). Running heads, folios, crop marks and the background stay in sheet coordinates. Figures and tables are laid out as upright blocks turned back inside the frame, and characters that stand upright are turned back one by one at paint time.
+The last three wrap internally in a frameless page-span box (`pipeline/columns/flowColumns.ts`, `pipeline/floats/spanEmbeds.ts`) so one unified code path handles all four. At the cut line, three things happen: the current band's columns close at the cut (`availableHeight` becomes zero), the span block receives its own full-width `kind: 'span'` column, and a fresh band of text columns (`band + 1`, preserving `x`, width, and page bottom) appends below it. Because columns are strictly append-only, every existing `columnIndex` stays valid.
 
-**Comic and composed pages.** Two kinds of page are not filled by the column flow; their columns stay empty. A comic page (`:::page`, `role: 'comic'`) is cut into panels by its split expression, each panel's picture is cropped to its cell, and the balloons, captions and sound effects are lettered from the script (`comics/layoutPage.ts`); the result is `VDTPage.comic`. A composed page (`::::page{template="…"}`, `role: 'composed'`) is set from a template of `pageTemplates` by `layoutComposedPage` (`pipeline/composedPages/composedLayout.ts`): it places the template's frames, pours the content each frame receives into it with the box typesetter and, when a frame's content does not fit, climbs a reflow ladder (free space, the frame's group, smaller pictures, smaller text, continuation on another page), laying the whole page again at each step. Content that still does not fit is clipped and reported as `frameOverflow`. The frames are `VDTPage.composed`, and their boxes and content go to `page.floats`. The running text before and after such a page flows on the pages around it. See [Composed pages](/en/docs/composed-pages) and [Comics](/en/docs/comics).
+Renderers need zero special cases for bands: each column clips to its `columnClipRect` (widened by 2 pt for glyph ink plus any overhanging column design overlays such as heading tabs or callout badges, and upward overhang for heading designs, while leaving the bottom edge flush—identical in canvas and PDF). Column rules draw per band between adjacent text columns (`columnRuleSegments`), beginning beneath any top page-span heading and respecting section overrides (`VDTPage.columnRule`, read via `pageColumnRule`). Column balancing skips span columns, side columns, and zero-height bands.
+
+**Band caps and trailing cuts.** If a page-span block arrives when the current band is already level (at page top, or right below an opener heading, another span block, or a top float band), it cuts directly. When columns above it are uneven, the pass instead proposes a *band cap* (`packages/postext/src/pipeline/columns/bandCaps.ts`): shortening the band's columns (keyed by the band's opening block) to `ceil(Σ used / N / grid)` lines and triggering a re-run in `buildDocument`. If the capped band overflows, the cap expands one line at a time—up to `MAX_BAND_CAP_RETRIES` = 3 retries—before dropping out so the span block moves cleanly to the next page top. When the cap succeeds, normal placement rules fill the shortened columns level at the cut, leaving any small residual slack as `availableHeight` for balancing.
+
+The exact same cap mechanism levels the *closing* band of a chapter or document under `headings.balancing.trailing`: reaching a chapter opener, `:::part`, chapter-closing `placement: 'fixed'` callout, or document end with uneven columns proposes a `kind: 'trailing'` cap keyed by that boundary block. Because earlier balancing changes can shift which block opens a band, trailing caps run *after* main column balancing settles (with balancing hints frozen), followed by a quick polish round to absorb whatever slack the cut leaves behind. Meanwhile, `placement: 'fixed'` callouts detach from column flow altogether—anchoring to the content, trim, or bleed box, carving their footprint out of underlying columns (from top or bottom like a float band, advancing a page on conflict), and storing their frame and children in `page.floats`.
+
+**Vertical pages.** Under `layout.writingMode: 'vertical-rl'`, the pass lays out a standard horizontal page rotated 90° clockwise. Content areas, columns, blocks, lines, floats, and footnotes all live in **flow coordinates**, with `VDTPage.flow` carrying the rotation back to physical sheet coordinates: flow point `(x, y)` maps to `(page width − y, x)`. Downstream logic stays completely writing-mode-agnostic—breaking, floats, keep rules, and balancing work unchanged, each flow column becomes a horizontal tier on the sheet, and renderers apply the transform at paint time (`flowToPage` and `pageToFlow` convert both directions). Running heads, folios, crop marks, and page backgrounds stay in sheet coordinates; figures and tables set upright inside the rotated frame, and upright CJK characters rotate back individually during painting.
+
+**Comic and composed pages.** Two specialized page types bypass column flow completely, leaving their `columns` array empty:
+- **Comic pages** (`:::page`, `role: 'comic'`) partition the page into panels via their split expression, crop panel artwork to each cell, and letter balloons, captions, and sound effects from the script (`comics/layoutPage.ts`), outputting `VDTPage.comic`.
+- **Composed pages** (`::::page{template="…"}`, `role: 'composed'`) instantiate a `pageTemplates` blueprint via `layoutComposedPage` (`pipeline/composedPages/composedLayout.ts`), pouring each frame's assigned content through the box typesetter. When a frame overflows, it steps up a reflow ladder—reclaiming slack, expanding within the frame's group, shrinking images, tightening type, or continuing onto another page—re-laying the page at each step before clipping any residual overflow and reporting `frameOverflow`. Frame geometry lands in `VDTPage.composed`, and frame contents land in `page.floats`.
+
+Surrounding running prose flows seamlessly on the pages before and after comic and composed pages. See [Composed pages](/en/docs/composed-pages) and [Comics](/en/docs/comics).
 
 ### Stage 4: Resource Placement
 
-- **Input:** The float plan of Stage 1, and the pages as placed so far
-- **Action:** Float each referenced resource into the first free slot after its first reference — the bottom of the referencing column, the top / bottom of the next empty column, or a band of the next page (`packages/postext/src/pipeline/floats/floatPlacement.ts` plans the floats, `pipeline/floats/floatSlots.ts` enumerates and measures the slots; the placement pass reserves the bands as it walks)
-- **Runs:** as soon as the block holding the first reference has landed, inside the same walk; the text placed after that flows past the band
-- **Placement resolution:** Per resource, the engine resolves `resource.placement` → the type's `resourceType.defaultPlacement` → the built-in default `{ position: 'auto', span: 'column' }`
+- **Input:** Stage 1's float plan and the pages placed so far
+- **Action:** Assigns each referenced float to the first open slot after its citation—the bottom of the citing column, the top or bottom of the next empty column, or a band on the following page (`packages/postext/src/pipeline/floats/floatPlacement.ts` plans floats; `pipeline/floats/floatSlots.ts` enumerates and measures candidate slots; the placement pass reserves winning bands inline)
+- **Runs:** Immediately after the citing block lands during the same walk, so subsequent text flows cleanly around the reserved band
+- **Placement resolution:** Resolves `resource.placement` → `resourceType.defaultPlacement` → built-in default `{ position: 'auto', span: 'column' }`
 
 <table>
   <thead>
@@ -85,103 +103,101 @@ Before any content blocks land on a page, the pass reserves space for structural
   <tbody>
     <tr>
       <td><code>position: 'auto'</code></td>
-      <td>The resource takes the first free slot after its reference, top or bottom — the default</td>
+      <td>Claims the first available slot after the reference, top or bottom (the default)</td>
     </tr>
     <tr>
       <td><code>position: 'top'</code></td>
-      <td>Only top slots: a band at the top of the next empty column or page, pushing the column content below it</td>
+      <td>Accepts top slots only: a band at the head of the next empty column or page, shifting text below it</td>
     </tr>
     <tr>
       <td><code>position: 'bottom'</code></td>
-      <td>Only bottom slots: a band at the bottom of a column or page, shortening the column above it</td>
+      <td>Accepts bottom slots only: a band at the foot of a column or page, shortening the column above it</td>
     </tr>
     <tr>
       <td><code>position: 'here'</code></td>
-      <td>Opts out of floating: the resource embeds inline at its <code>::resource</code> directive, exactly where it appears in the flow</td>
+      <td>Opts out of floating and embeds inline at the <code>::resource</code> directive right in the flow</td>
     </tr>
     <tr>
       <td><code>span: 'column'</code></td>
-      <td>The band occupies a single column (on a freshly opened page the engine picks the column with the most room left)</td>
+      <td>Occupies a single column (on a freshly opened page, the engine selects the column with the most available room)</td>
     </tr>
     <tr>
       <td><code>span: 'page'</code></td>
-      <td>The band spans the full content width across all columns, breaking the column flow — full-width bands are reserved first, so column-span floats nest inside the remaining space</td>
+      <td>Spans the full content width across all columns—full-width bands reserve first so column-span floats nest cleanly inside the remaining space</td>
     </tr>
     <tr>
       <td><code>span: 'side'</code></td>
-      <td>The resource is set in the side column of a one-and-a-half layout that keeps that column for floats (<code>layout.sideColumnRole: 'floats'</code>), stacked beside the paragraph that first cites it. On a page without such a column it behaves as <code>'column'</code></td>
+      <td>Places the resource in the dedicated float side column of a one-and-a-half layout (<code>layout.sideColumnRole: 'floats'</code>), stacked beside the citing paragraph; falls back to <code>'column'</code> on pages without a float side column</td>
     </tr>
   </tbody>
 </table>
 
-`ResourcePlacement` has more fields than these two: `rotate`, `width`, `align`, `columns`, `captionSide`, `shrink`, `minScale`, `captionMeasure`, `wrap`, `wrapGap` and `citingPage`. [Configuration → Resource types](/en/docs/configuration-resources#resource-types) and [Document format › Placement](/en/docs/document-format-resources#placement) say what each one does.
+`ResourcePlacement` also supports `rotate`, `width`, `align`, `columns`, `captionSide`, `shrink`, `minScale`, `captionMeasure`, `wrap`, `wrapGap`, and `citingPage`—see [Configuration → Resource types](/en/docs/configuration-resources#resource-types) and [Document format › Placement](/en/docs/document-format-resources#placement) for details.
 
-- **Deferred placement:** A float that fits in no slot of the current page waits for the next page the flow opens and, at a chapter boundary, is drained onto pages opened ahead of the boundary. A picture keeps its size unless `placement.shrink` (or the document's `layout.floatShrink`) lets it scale down to the room a slot has. A table too tall for a fresh page is cut between rows and continues on the following pages with its header rows repeated (`tableStyle.overflow: 'split'`, the default)
-- **Output:** Resources positioned in page bands (`page.floats`), with the affected columns' heights reduced so text flows around the bands
+- **Deferred placement:** Any float that cannot fit on the current page waits for the next page opened by the flow, and flushes ahead of chapter boundaries. Pictures keep natural size unless `placement.shrink` (or `layout.floatShrink`) allows scaling; tables taller than a fresh page split cleanly across rows with repeated headers (`tableStyle.overflow: 'split'`, default)
+- **Output:** Positioned bands added to `page.floats`, with affected column heights trimmed so running text flows uninterrupted around them
 
-Resource placement is where things get interesting, because floats do not just occupy space — they reshape the space around them. Once the block holding a reference has landed, the pending float is offered the free slots of the current page that come after it: the bottom of that column, then the top and bottom of the next empty column (for a page-span float, the page bottom, when every column still has room). A float that fits nowhere waits for the next page, where pending floats claim their bands before any text flows in. Floats that end up at the foot of the same column stand in their order: when one joins the foot, the column's foot floats are laid out again from the foot, the latest lowest, so figure 1 stays above figure 2 (`pipeline/build/pass/floats/footStack.ts`). A band under a cap, beside a side column, with text wrapping round it, rotated, or a box anchored to a cap keeps its place. The columns shrink to fit between the bands, the text flows through the narrowed columns uninterrupted, and the reader sees the figure near (but not exactly at) the point where it is mentioned. This is standard practice in professional typesetting; books do it constantly.
+Float placement is where pagination gets dynamic, because floats do not merely consume space—they actively reshape the columns around them. As soon as a citing block lands, the pass offers its pending float each remaining open slot on the current page: the bottom of the citing column, then the top and bottom of subsequent empty columns (or, for page-span floats, the page foot if every column has room). Unplaced floats wait for the next page and claim their bands before body text enters.
 
-**Placement rules.** Beyond the placement dispatch, floats follow strict editorial constraints:
+When multiple floats stack at the bottom of the same column, `pipeline/build/pass/floats/footStack.ts` re-lays that column's foot stack from the bottom up so reference order stays intuitive—Figure 1 sitting above Figure 2. Bands sitting under a cap, beside a side column, wrapped by text, rotated, or anchored to a cap stay fixed in place. Columns trim to fit between bands, prose flows uninterrupted, and readers find every figure close to its mention—standard bookmaking craft automated.
 
-- **After-reference rule.** A float lands in the first free slot *after* its first reference in the text, never before it. The reader encounters the reference first, then sees the resource. If a float does not fit, it defers forward to a later slot or page, never backward.
-- **Reference order within a sequence.** Pending floats are offered each slot in first-reference order, and one that fits nowhere holds up the ones behind it in its numbering sequence: table 3 never lands after table 4, figure 12 never before figure 11. The sequences do not hold each other up — a waiting table lets a later figure through. So that a long table need not wait for a fresh page, one offered the head of an empty column is cut to that column and continues in the next slot (the column beside it, or the next page's bands), with its header rows repeated.
-- **Chapter barrier.** Floats never escape their chapter. At a chapter opener (a heading level with `breakBefore` or `span: 'page'`), a `:::part`, a callout style with `floatBarrier: true` and the end of the document, every pending float is placed first — in the page's free slots, then on pages opened ahead of the boundary (each force-placing at least one float) — before the boundary's own page break. Before opening such a page, a figure or table still pending is offered the current page's free slots once more whatever its `position` — a head-of-page float cited on a chapter's closing page takes the foot of that page, under the balanced columns, rather than a page of its own (floated callouts keep their placement). A `:::pagebreak` sends pending floats to the page that follows it, after any parity padding.
-- **Minimum text room.** On a freshly opened page a band is only reserved if at least 3 body lines of text still fit in the affected columns — with one exception: an oversized float may be force-placed into a band that is still all-text, so a dominating figure cannot stall the queue forever. A slot on the current page must fit in the column's remaining height; the 3-line rule applies there only next to another float band.
-- **Breathing room.** One body-line-height gap separates a band from the text beside it.
-- **Baseline-grid alignment.** Top bands are rounded *up* to a multiple of the baseline grid (growing the gap below the float), so every displaced line still lands on the grid. Bottom floats are anchored so the caption's last baseline sits on the grid — the caption shares its baseline with the last text line of the neighbouring columns, and pages end at the same height across columns and facing pages.
+**Placement rules.** Beyond slot dispatch, every float obeys six editorial invariants:
 
-**Typed first-reference numbering.** Resources are *not* numbered in the markdown. `pipeline/resources/resourceNumbering.ts` assigns each resource its number the first time it is referenced in reading order, using the resource's `ResourceType`: the `numberingTemplate` combines the per-type counter `{n}` with the heading counters `{h1}`..`{h6}` in effect at the reference (e.g. `'{h1}.{n}'` → "1.7"), `resetOn` controls when the counter restarts (`'never'` or at any heading level), and `counterFormat` picks decimal, roman, or alphabetic numerals. The built-in *Figure* and *Table* types come from `defaultResourceTypes(locale)`, localized to the document's language. Because numbering follows first-reference order, inserting a new figure mid-document renumbers everything after it automatically — no source edits required.
+- **After-reference rule.** A float takes the first open slot *after* its first citation, never before it. If space is tight, it defers forward—never backward.
+- **Per-sequence reference order.** Pending floats evaluate slots in citation order, and an unplaced float holds back later floats in the *same* numbering sequence—so Table 3 never precedes Table 2 and Figure 12 never precedes Figure 11. Separate sequences stay independent, so a waiting table never blocks a figure. To avoid stalling the queue, long tables offered the top of an empty column split immediately and continue in the next column or page with repeated headers.
+- **Chapter barrier.** Floats never cross into the next chapter. At a chapter opener (`breakBefore` or `span: 'page'` heading), `:::part`, `floatBarrier: true` callout, or document end, all pending floats flush first—filling open slots on the current page, then opening dedicated pages ahead of the boundary (each force-placing at least one float). Before opening an extra page, any pending figure or table gets one final pass across open slots on the closing page regardless of `position`, letting a `top` float settle beneath the closing page's balanced columns instead of spawning a sparse trailing page (floated callouts still honour their configured position). A manual `:::pagebreak` simply carries pending floats onto the page following the break (after parity padding).
+- **Minimum text room.** On a freshly opened page, a float band reserves only if at least 3 body lines still fit in the affected columns—with one safety valve: an oversized float may force-place into an all-text band so it cannot deadlock the queue. On the citing page itself, a slot simply needs to fit remaining column height (the 3-line minimum applies there only beside an existing float band).
+- **Breathing room.** One body-line-height gap separates every float band from adjacent text.
+- **Baseline-grid alignment.** Top float bands round their height *up* to a multiple of the baseline grid (expanding the bottom gap slightly) so displaced lines stay locked to the grid. Bottom floats anchor so the final caption line shares a baseline with the last text line of neighbouring columns, keeping spreads flush at the foot.
+
+**Typed first-reference numbering.** Authors never hand-number figures in Markdown. `pipeline/resources/resourceNumbering.ts` numbers each resource on first mention in reading order according to its `ResourceType`: `numberingTemplate` pairs the type counter `{n}` with active heading counters `{h1}`..`{h6}` (e.g., `'{h1}.{n}'` → `"1.7"`), `resetOn` sets the reset scope (`'never'` or any heading level), and `counterFormat` chooses decimal, Roman, or alphabetic numerals. Built-in *Figure* and *Table* types come localized from `defaultResourceTypes(locale)`. Insert a new figure in Chapter 1, and every downstream reference renumbers itself automatically.
 
 ### Stage 5: Breaks and Keep Rules
 
-This is the stage that separates a layout engine from a text dumper. It enforces the editorial quality rules that professional typesetters have applied by hand for centuries — and that naive text rendering completely ignores.
+This stage separates a real book typesetter from a naive text renderer. It automates the micro-typographic rules human compositors have guarded for centuries—eliminating stranded lines and severed headings without manual hacks.
 
-Three mechanisms share the work, each acting where the information it needs exists: a **runt penalty** inside the line breaker, a **scored split** where a paragraph meets the end of a column, and **structural keep-together rules** between blocks.
+Three coordinated mechanisms share the work, each running where the information it needs actually lives: a **runt penalty** inside line breaking, a **scored split** at column bottoms, and **structural keep-together rules** across adjacent blocks.
 
 #### Widows, orphans and runts
 
-**Widows and orphans** are the most visible signs of amateur typesetting:
+Three subtle flaws immediately betray unpolished pagination:
 
-- A **widow** is a single line of a paragraph left alone at the bottom of a column. The paragraph
-  continues in the next column, but that lone line looks stranded (as if the column ended
-  prematurely).
-- An **orphan** is a single line of a paragraph stranded at the top of a column. The bulk of the
-  paragraph is in the previous column, but one line spilled over (it looks disconnected from its
-  context).
-- A **runt** is a paragraph whose last line is a single short word (or two) — visually far too short to feel like a proper line of text. Less structurally severe than a widow, but just as jarring to a careful reader.
+- A **widow** is a lone opening line of a paragraph stranded at the bottom of a column while the rest of the paragraph continues in the next column.
+- An **orphan** is a lone closing line of a paragraph stranded at the top of a column, detached from the body of its paragraph behind it.
+- A **runt** is an awkwardly tiny closing line—just a short word or two—leaving a jarring visual notch at the end of a paragraph.
 
-**Runts are settled in the line breaker.** A runt belongs to the paragraph alone: its last line is as short wherever the paragraph lands. So it is the one rule of the three that the Knuth-Plass line breaker sees. When a set of breaks would end the paragraph on a line whose content is narrower than `runtMinCharacters × normalSpaceWidth` (default `runtMinCharacters` 20: twenty word spaces of content, about 8 to 12 letters), the breaker adds `runtPenalty` (default 1000) to that line's badness inside the squared demerit formula, so it competes on the same scale as line badness (which saturates at 10000) rather than being dwarfed by it. The penalty sits alongside the usual demerits (badness, hyphenation cost, fitness-class mismatch) in a single global optimisation, and the breaker almost always finds a set of breaks without a runt. Where it does not, `bodyText.tightenRunts` sets the paragraph one line shorter when its word spaces, and a little negative tracking, can take up the difference. The measure module hands the penalty to the breaker (`measure/plain.ts`, `measure/rich.ts`) and `knuthPlass/breakpoints.ts` applies it.
+**Runts resolve during line breaking.** Because a paragraph's last line depends purely on measure and line breaks—not on page position—the Knuth–Plass breaker handles runts directly. Whenever a candidate break sequence would produce a final line narrower than `runtMinCharacters × normalSpaceWidth` (default `runtMinCharacters` = 20 word spaces, roughly 8–12 letters), the breaker adds `runtPenalty` (default `1000`) to that line's badness inside the squared demerit sum, putting it on the same competitive scale as line badness (capped at `10000`). Optimized globally alongside word spacing, hyphenation, and fitness classes, Knuth–Plass nearly always finds a runt-free break automatically. If it cannot, `bodyText.tightenRunts` tries pulling the paragraph one line shorter using tight word spaces and subtle negative tracking. `measure/plain.ts` and `measure/rich.ts` pass the penalty into `knuthPlass/breakpoints.ts`.
 
-**Widows and orphans are settled at the column end.** The line breaker breaks a paragraph for a width. It does not know where on the page the paragraph will sit, so it cannot know which of its lines will close a column. The placement pass does. When the lines of a paragraph do not all fit in what is left of the column, `chooseParagraphSplit` (in `pipeline/blocks/orphanWidow.ts`) tries every split `k` of the lines already broken, from 0 to the number that fit: `k` lines stay and the rest open the next column. Each candidate is scored:
+**Widows and orphans resolve at the column boundary.** Line breaking has no visibility into where a paragraph will land on the page, so the placement pass handles vertical splits. When a paragraph overflows the remaining column height, `chooseParagraphSplit` (`pipeline/blocks/orphanWidow.ts`) evaluates every split point `k` from `0` up to the number of fitting lines (`k` lines stay, the rest open the next column) and scores each candidate:
 
-- `slackWeight · slack²` for the lines it leaves empty at the foot of the column, `slack` being the lines that fit minus `k` (default `slackWeight` 10);
-- plus `widowPenalty` (default 1000) when it leaves fewer than `widowMinLines` lines at the bottom of the column;
-- plus `orphanPenalty` (default 1000) when it carries fewer than `orphanMinLines` lines to the top of the next one.
+- `slackWeight · slack²` for the empty lines left at the foot of the column, where `slack` = fitting lines minus `k` (default `slackWeight` = `10`);
+- plus `widowPenalty` (default `1000`) if fewer than `widowMinLines` lines stay at the bottom;
+- plus `orphanPenalty` (default `1000`) if fewer than `orphanMinLines` lines carry onto the top of the next column.
 
-The split with the lowest score wins, and `k = 0` moves the paragraph whole. The rules are soft, and the numbers say how soft: a penalty of 1000 is the slack cost of ten empty lines (10 · 10² = 1000), so with the defaults a split that honours both rules wins whenever it leaves fewer than ten lines of the column empty. Past that, a widow or an orphan can be the cheaper choice. The split chooses among the lines the line breaker already made; it does not break the paragraph again. List items go through the same split via `avoidOrphansInLists` and `avoidWidowsInLists`, and take the runt penalty via `avoidRuntsInLists` (all `true` by default).
+The lowest score wins (`k = 0` pushes the whole paragraph forward). Because the rules are soft, the math expresses exact trade-offs: a penalty of `1000` equals the slack cost of ten blank lines (`10 · 10² = 1000`), so default settings avoid widows and orphans unless preventing them would leave ten or more empty lines. `chooseParagraphSplit` partitions already-broken lines without re-breaking the paragraph. List items go through the same scoring via `avoidOrphansInLists` and `avoidWidowsInLists`, and receive the runt penalty via `avoidRuntsInLists` (all `true` by default).
 
-All of this is tunable on `BodyTextConfig` — see [Configuration → Orphans, widows, runts, and keep-together rules](/en/docs/configuration-page-flow#orphans-widows-runts-and-keep-together-rules). Setting any `*Penalty` to `0` effectively disables that rule.
+Every weight and threshold is configurable on `BodyTextConfig`—see [Configuration → Orphans, widows, runts, and keep-together rules](/en/docs/configuration-page-flow#orphans-widows-runts-and-keep-together-rules). Setting any `*Penalty` to `0` disables that rule cleanly.
 
 #### Structural keep-together rules
 
-Some groupings are bigger than a single paragraph — they span adjacent blocks and cannot be addressed by line-breaking alone. The placement pass enforces these as each block lands, moving entire groups forward when they would otherwise split across a column or page break:
+Some editorial bonds span multiple blocks and cannot be enforced inside a single paragraph. As each block lands, the placement pass guards these multi-block groups, pushing the entire unit forward rather than severing it across a column or page break:
 
-- **Heading with its first paragraph.** A heading must never appear at the bottom of a column if the paragraph it introduces would start in the next column. Enforced by `headings.keepWithNext` (default `true`): if there is not room for the heading *plus* the body's widow minimum (`bodyText.widowMinLines`, default `2`) of the next block — or just one line when `avoidWidows` is off — the heading is pushed forward to travel with its text.
-- **Consecutive headings.** When multiple headings appear in sequence (e.g., an h2 followed by an h3 followed by a paragraph), the entire group must stay together. None of the headings can be left stranded at the bottom of a column without the content they introduce.
-- **Colon-introduced lists.** When a paragraph ends with a colon that directly introduces a list, the colon-bearing line must stay with the start of the list. Enforced by `bodyText.keepColonWithList` (default `true`): if placing the paragraph would leave no room for the first list item to start (all of it when the orphan and widow rules for lists keep it whole; one line with `bodyText.colonListRoom: 'line'`, as up to postext 1.4), the colon-bearing last line (or the whole paragraph, if it is one line) moves forward together with the list. Whenever this rule has to push the whole paragraph and a run of headings immediately precedes it in the column, those headings are pulled forward too so `keepWithNext` is not silently violated; the only exception is when the column contains just the heading(s) that an earlier move already brought forward, in which case the engine keeps the paragraph with the heading and accepts the softer colon/list separation to avoid looping.
-- **Figure with its caption.** A figure and its caption are an inseparable unit. They always move together.
+- **Heading with its opening text.** Under `headings.keepWithNext` (default `true`), a heading never sits stranded at the bottom of a column. If the remaining height cannot fit the heading *plus* the body's widow minimum (`bodyText.widowMinLines`, default `2`, or `1` when `avoidWidows` is off), the heading moves forward alongside its opening text.
+- **Consecutive headings.** Stacked headings (such as an H2 directly followed by an H3 and an opening paragraph) move as one indivisible chain so no intermediate heading is left orphaned.
+- **Colon-introduced lists.** Under `bodyText.keepColonWithList` (default `true`), a paragraph ending in a colon stays attached to the opening of the list it introduces. If no room remains for the first list item (the entire item when list orphan/widow rules keep it whole, or a single line under `bodyText.colonListRoom: 'line'`, matching postext 1.4), the colon-bearing line (or whole one-line paragraph) travels forward with the list. If pushing the whole paragraph would strand preceding headings in that column, those headings come along too—except when the column holds *only* headings already pushed from a prior move, where Postext preserves `keepWithNext` and tolerates the softer colon break to prevent infinite loops.
+- **Figure with its caption.** A figure and its caption always travel as one atomic unit.
 
-When a keep-together violation is detected, the engine pushes the entire group to the next column or page. The column it left then ends short, by the lines the group would have taken. Filling it is the job of [Column Balancing](#column-balancing).
+Whenever a keep rule pushes a group forward, the column behind it finishes short by the height of that group. Closing those subtle gaps is the job of [Column Balancing](#column-balancing).
 
-These corrections are invisible when done well (a reader should never notice them). But their *absence* is immediately obvious to anyone who reads carefully: that awkward single line at the top of a column, those uneven gaps where the engine gave up trying to make text fit. Professional publishers have entire style guides about preventing exactly these problems. Postext automates them.
+Good break rules are invisible to the reader; bad ones jump off the page immediately. Postext automates the house-style rules professional publishers enforce by hand.
 
 ### The Pass Driver
 
 <Illustration name="ConvergenceLoop" data='{"title": "The placement pass and its re-runs", "desc": "One placement pass takes the content through five stages: structure, measure, place, floats, and breaks and keep rules. buildDocument runs the whole pass again with hints from the previous pass: a band cap, balancing levers, a closing-band cut, settled page labels or note numbers.", "caption": "One pass places the whole document. buildDocument runs it again with hints until each round settles or reaches its limit.", "passBadges": [{"num": "Stage 1", "name": "structure"}, {"num": "Stage 2", "name": "measure"}, {"num": "Stage 3", "name": "place"}, {"num": "Stage 4", "name": "floats"}, {"num": "Stage 5", "name": "breaks, keep rules"}], "loopBadge": "one placement pass", "loopCondition": "run again with hints: band caps, balancing levers, closing-band cuts"}' />
 
-`buildDocument` is a driver around the placement pass (`buildDocumentGen` and `buildDocumentBalanced`, in `pipeline/build.ts`). It runs the pass once. Then it reads what the pass reported, and where a decision needs a second look it runs the pass again, whole, with hints (`PassHints`): the caps, extra lines and numbers the next pass is to apply. When none of the conditions in the table below arises, that first pass is the whole build.
+`buildDocument` orchestrates the placement pass through `buildDocumentGen` and `buildDocumentBalanced` (`pipeline/build.ts`). It executes one full pass, inspects what that pass reported, and—whenever a cross-page dependency needs another look—re-runs the entire pass with structured hints (`PassHints`) carrying band caps, balancing adjustments, or resolved numbers. If none of the conditions below triggers, that very first pass is the complete build.
 
-The re-runs come in rounds, one kind of decision each, in this order:
+Re-runs execute in up to eight ordered rounds, each isolating a single concern:
 
 <table>
   <thead>
@@ -195,85 +211,85 @@ The re-runs come in rounds, one kind of decision each, in this order:
   <tbody>
     <tr>
       <td><strong>1. Contents</strong></td>
-      <td>The document prints page numbers the host did not supply: a <code>:::toc</code> or an <code>:::index</code> with no <code>outline</code> in the content, or a reference that prints the page of an anchor</td>
-      <td>The outline with the page labels of the build before</td>
-      <td><code>MAX_TOC_ROUNDS</code>: 3 builds beyond the first</td>
+      <td>The document prints computed page numbers not supplied by the host: a <code>:::toc</code> or <code>:::index</code> without a pre-supplied <code>outline</code>, or an anchor page reference</td>
+      <td>The outline populated with page labels from the previous build</td>
+      <td><code>MAX_TOC_ROUNDS</code>: up to 3 extra builds</td>
     </tr>
     <tr>
       <td><strong>2. Note numbers</strong></td>
-      <td><code>footnotes.numbering</code> is <code>'page'</code>, <code>'column'</code> or <code>'spread'</code> and the notes stand at the foot of the column or of the spread, so the number of a note depends on where the layout sets it</td>
-      <td>The number each note got in the build before (<code>footnoteNumbers</code>)</td>
-      <td><code>MAX_FOOTNOTE_ROUNDS</code>: 3 builds beyond the first</td>
+      <td><code>footnotes.numbering</code> is <code>'page'</code>, <code>'column'</code>, or <code>'spread'</code> and notes sit at the column or spread foot, so each note's number depends on pagination</td>
+      <td>Each note's assigned number from the previous build (<code>footnoteNumbers</code>)</td>
+      <td><code>MAX_FOOTNOTE_ROUNDS</code>: up to 3 extra builds</td>
     </tr>
     <tr>
       <td><strong>3. Side captions</strong></td>
-      <td>A side box or a side float ran over the caption a figure set in the side column (<code>placement.captionSide</code>)</td>
-      <td>Those captions go under their figures (<code>captionUnder</code>)</td>
+      <td>A side box or side float collided with a figure's side-column caption (<code>placement.captionSide</code>)</td>
+      <td>Move those colliding captions back beneath their figures (<code>captionUnder</code>)</td>
       <td>3 passes</td>
     </tr>
     <tr>
       <td><strong>4. Floats at the citing page</strong></td>
-      <td>A float with <code>placement.citingPage</code> landed on a page or column after the line that cites it</td>
-      <td>That page, or column, opens with the float at its head (<code>citingPageFloats</code>)</td>
-      <td><code>MAX_CITING_PAGE_ROUNDS</code>: 3 rounds of proposals, then a pass for each batch of floats a pass could not keep there</td>
+      <td>A <code>placement.citingPage</code> float landed on a later page or column than its citing line</td>
+      <td>Pre-reserve that page or column head for the float (<code>citingPageFloats</code>)</td>
+      <td><code>MAX_CITING_PAGE_ROUNDS</code>: 3 proposal rounds, plus a verification pass for any rejected batch</td>
     </tr>
     <tr>
       <td><strong>5. Band caps</strong></td>
-      <td>A page-span block arrived in a band whose columns are uneven (see <a href="#stage-3-page-and-column-placement">Stage 3</a>)</td>
-      <td>The height to cut that band at (<code>bandCaps</code>)</td>
-      <td><code>MAX_BAND_PASSES</code>: 4 passes of proposals and retries. A cap grows by a line up to 3 times (<code>MAX_BAND_CAP_RETRIES</code>), then it is dropped</td>
+      <td>A page-span block encountered uneven columns (see <a href="#stage-3-page-and-column-placement">Stage 3</a>)</td>
+      <td>The target cut height for that band (<code>bandCaps</code>)</td>
+      <td><code>MAX_BAND_PASSES</code>: 4 passes of proposals and retries; each cap grows by 1 line up to 3 times (<code>MAX_BAND_CAP_RETRIES</code>) before dropping</td>
     </tr>
     <tr>
       <td><strong>6. Column balancing</strong></td>
-      <td><code>headings.balancing.enabled</code> is on and a balanceable column ends short</td>
-      <td>Extra grid lines per block and the paragraphs to break a line longer (<code>balanceExtraPx</code>, <code>balanceLooseness</code>)</td>
-      <td><code>MAX_BALANCING_PASSES</code>: 10 attempts per segment. <code>MAX_BALANCING_PASSES_PER_DOCUMENT</code>: 30 passes per document</td>
+      <td><code>headings.balancing.enabled</code> is on and at least one balanceable column ends short</td>
+      <td>Extra grid lines per block and paragraphs to loosen by one line (<code>balanceExtraPx</code>, <code>balanceLooseness</code>)</td>
+      <td><code>MAX_BALANCING_PASSES</code>: 10 attempts per segment; <code>MAX_BALANCING_PASSES_PER_DOCUMENT</code>: 30 passes total</td>
     </tr>
     <tr>
       <td><strong>7. Closing bands</strong></td>
-      <td>Balancing is on with <code>headings.balancing.trailing</code>, and a chapter or the document ends in a band whose columns are uneven</td>
-      <td>A trailing cap for that band, with the balancing hints frozen</td>
-      <td><code>MAX_BAND_PASSES</code>: 4 passes of proposals and retries, each cap with its 3 retries</td>
+      <td>Balancing is active with <code>headings.balancing.trailing</code> and a chapter or document ends in an uneven band</td>
+      <td>A trailing cap for that closing band, with balancing hints frozen</td>
+      <td><code>MAX_BAND_PASSES</code>: 4 passes of proposals and retries (up to 3 retries per cap)</td>
     </tr>
     <tr>
       <td><strong>8. Polish</strong></td>
-      <td>Round 7 kept a trailing cap</td>
-      <td>Column balancing once more, on the capped layout, with new segments</td>
-      <td>10 attempts per segment and 30 passes, counted afresh</td>
+      <td>Round 7 kept at least one trailing cap</td>
+      <td>Run column balancing once more over the capped layout with fresh segment boundaries</td>
+      <td>10 attempts per segment and 30 passes total, counted afresh</td>
     </tr>
   </tbody>
 </table>
 
-Rounds 3 to 8 run one after another inside one build (`buildDocumentBalanced`). Rounds 1 and 2 are outside it: a contents round or a note-number round is a whole build, with its own rounds 3 to 8. There is no limit on a build as a whole, only these.
+Rounds 3 through 8 run sequentially inside a single `buildDocumentBalanced` call. Rounds 1 and 2 wrap outside it: each contents or note-number iteration triggers a full inner build (complete with rounds 3–8). There is no separate global pass cap beyond these per-round bounds.
 
-**Every re-run is a full placement.** A hint does not patch the tree of the pass before. The pass places the document again with the hint in force, so a heading with two more lines above it, or a band cut six lines up, goes through the same break and keep rules as everything else. The driver then checks the result: a band cap whose box did not land on the cut is grown or dropped, and a balancing pass that did not improve a segment is discarded for that segment. What the driver returns is made of pages that a pass placed: the whole of one pass, or, after column balancing, the pages of each segment from the best pass that segment had.
+**Every re-run is a full placement.** Hints never mutate or patch a previous VDT in place. Instead, the next pass lays out the document cleanly from the top with those hints active—so a heading with two extra lines above it, or a band shortened by six lines, passes through every break, keep, and float rule identically. After each pass, the driver validates the outcome: a band cap whose span block failed to hit the cut grows or drops, and any balancing pass that regresses a segment is discarded for that segment. The returned document is always composed strictly of pages produced by valid placement passes—either a single pass wholesale or, after balancing, each segment's pages taken from that segment's best pass.
 
-**What the document reports.** `doc.iterationCount` counts the placement passes behind the returned layout: the first one and those of the band-cap, balancing and closing-band rounds. The side-caption and citing-page passes are not in it, and neither are the earlier builds of a contents or note-number round; `BuildDocumentOptions.onPass` is called for every pass, with its wall time. `doc.converged` is about column balancing alone. It is `true` when every segment ended with no empty line in its balanceable columns or with no lever left to propose, and `false` when a segment stopped on a pass that did not improve it, or ran out of attempts, with a gap still open. With balancing off it is `true`. A document with `converged: false` is complete: it holds the best layout the driver found, and some column of it ends short.
+**Build diagnostics.** `doc.iterationCount` reports how many placement passes contributed to the final layout—counting the initial pass plus band-cap, balancing, and closing-band passes (excluding side-caption, citing-page, and outer contents/note-number builds). If you need full telemetry, `BuildDocumentOptions.onPass` fires on *every* pass with its wall-clock duration. `doc.converged` reflects column balancing specifically: `true` when balancing is disabled, or when every segment either closed all balanceable column gaps or exhausted every available lever; `false` when a segment stopped on a non-improving pass or hit its attempt cap with gaps still open. Even when `converged` is `false`, the returned document is completely valid—it simply contains the best layout found, with one or more columns ending slightly short.
 
 ### Column Balancing
 
-- **Runs:** as rounds 6 and 8 of the driver (on by default; `headings.balancing.enabled: false` turns it off, and it is off by default in vertical text and on a character grid, see [Configuration → Column balancing](/en/docs/configuration-page-flow#column-balancing))
-- **Input:** The best layout so far and the empty grid lines at the foot of each balanceable column (`collectColumnGaps`, in `pipeline/columns/columnBalancing.ts`)
-- **Action:** Propose levers that fill each short column in place, run the placement pass with them, and keep the result for a segment when its gap score fell
-- **Output:** Columns that end on the last grid line of the page, with every lever recorded on the block it was applied to (`VDTBlock.balancing`)
+- **Runs:** Rounds 6 and 8 of the driver (enabled by default; disable with `headings.balancing.enabled: false`; off by default in vertical text and on a character grid—see [Configuration → Column balancing](/en/docs/configuration-page-flow#column-balancing))
+- **Input:** The best layout so far and the trailing empty grid lines in every balanceable column (`collectColumnGaps` in `pipeline/columns/columnBalancing.ts`)
+- **Action:** Proposes local levers to fill each short column in place, re-runs placement, and accepts a segment's new pages whenever its gap score decreases
+- **Output:** Columns ending cleanly on the bottom grid line, with every applied adjustment recorded on its target block (`VDTBlock.balancing`)
 
-You notice unbalanced columns immediately. Break rules leave them all the time: a heading moved on to stay with its text, a paragraph moved whole to avoid a widow, a figure that did not fit. A column that stops two lines above the one beside it looks unfinished — like the layout gave up halfway through.
+Unbalanced columns catch a careful reader's eye immediately. Keep-together rules, widow guards, and unplaceable floats constantly leave columns one or two lines short, making a spread look unfinished.
 
-No block changes column to fix that. A column break is bound to the element that did not fit: the block that opens the next column was too tall for the room that was left, and it is still too tall for a smaller room. So a short column can be filled from inside, by at most its gap, and nothing crosses into the next column. The adjustment is local, which is what a compositor does by hand: add a line of space where the eye accepts it. A column is balanceable when content flowed past it into a later column of the same page, or, for the last column of a page, when the page flows on into the next one. The last page of a chapter may end short; its closing band is cut level by a trailing cap instead (see [Stage 3](#stage-3-page-and-column-placement)).
+Crucially, balancing never solves this by pulling blocks across column breaks. Every column break happened for a reason—the block opening the next column did not fit in the remaining room, and shrinking that room would not make it fit either. Instead, balancing absorbs the shortfall *inside* the short column, up to at most its gap, mimicking a human compositor who opens space subtly where the eye naturally expects it. A column counts as balanceable whenever content flows onward into another column on the same page, or (for the page's last column) onto the next page. Chapter-ending pages may finish naturally short—their closing multi-column band levels via a trailing cap instead (see [Stage 3](#stage-3-page-and-column-placement)).
 
-For each gap the levers are proposed in editorial priority order, the same order [Configuration → Column balancing](/en/docs/configuration-page-flow#column-balancing) gives them:
+For each column gap, Postext applies levers in strict editorial priority—matching [Configuration → Column balancing](/en/docs/configuration-page-flow#column-balancing):
 
-1. **A box closing the column** takes the room under its foot as space above it, so its foot lands on the last grid line of the page, level with the last line of the column beside it. Recorded as `trailingCallout`.
-2. **A picture with a safe area** (`Resource.safeArea`), set inline in the column or floated at its head or foot over that column alone, grows by whole grid lines, cropped within its safe area. A taller picture leaves no hole on the page, so this runs before any space is added. Recorded as `flexFigure`.
-3. **Headings** take whole grid lines above them, one line at a time in turn, the most important heading (the lowest level) first, so it gets the largest share. A heading at the very top of a column takes none, so columns keep starting at the page top. A heading takes only its first lines this way before the levers below are tried, and more, up to its cap, when those have nothing left to give. Recorded as `heading`.
-4. **List ends** take a grid line where a list ends. Recorded as `listEnd`.
-5. **Formulas, boxes and top floats** take a grid line under them: under a display formula or a callout box the text resumes after (`afterDisplay`), and between a figure or table at the head of the column and the text under it (`afterFloat`).
-6. **Loose paragraphs** are the last resort. Paragraphs of the column, the longest first, are each broken one line longer (TeX's `\looseness=+1`, through the `looseness` option of the Knuth-Plass breaker), and the longer setting is accepted only while every line stays within `bodyText.maxWordSpacing`. When word spacing alone cannot gain the line, the paragraph may also take the smallest positive tracking that does, under a cap. Recorded as `looseParagraph`.
+1. **Trailing callout box (`trailingCallout`):** A callout closing the column absorbs the empty lines beneath it as extra space above it, dropping its bottom edge flush onto the page's final grid line.
+2. **Flexible figure (`flexFigure`):** A picture with a `Resource.safeArea`—set inline or floated across that single column—expands by whole grid lines within its safe-area crop range. Because slightly taller imagery adds zero visible whitespace, this runs ahead of spacing levers.
+3. **Headings (`heading`):** Headings take whole grid lines above them one line at a time, starting with the highest-hierarchy heading (lowest level number) so major divisions receive the most breathing room. A heading flush at the top of a column never moves down. Headings take only an initial allocation before lower-priority levers try, taking further lines up to their cap only if those levers run dry.
+4. **List ends (`listEnd`):** Adds a grid line after the end of a list.
+5. **Displays and top floats (`afterDisplay`, `afterFloat`):** Adds a grid line after a display formula or callout box where prose resumes (`afterDisplay`), or between a column-top figure/table and the text underneath (`afterFloat`).
+6. **Loose paragraphs (`looseParagraph`):** The last resort. Starting with the longest paragraph in the column, Knuth–Plass re-breaks paragraphs one line longer (TeX's `\looseness=+1`), accepting the longer setting only if every line stays within `bodyText.maxWordSpacing`—or, if word spacing alone falls short, adding the smallest positive tracking within cap.
 
-The caps, the switches and the exceptions (a character grid, the closing pages, a float over several columns) are keys of `headings.balancing`. The Configuration page lists them and is kept up to date with them; this page does not repeat them.
+All lever caps, toggles, and exceptions (character grids, closing pages, multi-column floats) live under `headings.balancing` in the Configuration reference.
 
-A proposal is checked by placing it. The pass that applies the levers is a full placement, and now and then a lever does move content across a column break after all: a split paragraph whose head no longer fits, a float that lost its slot. The pages after that point flow differently and gaps open elsewhere. The driver sees it in the score, discards the pass for that segment, and blacklists the levers newly applied in the first column that changed, so the next proposal keeps the levers that worked and leaves out the one that cascaded.
+**Safeguards against cascades.** Every proposed set of levers is verified by a full placement pass. Occasionally, expanding space inside a column causes an unexpected ripple—a split paragraph's opening lines no longer fit, or a float loses its slot—shifting downstream pages and opening new gaps elsewhere. When a segment's gap score worsens, the driver rejects that pass for that segment and blacklists the newly introduced levers in the first column that shifted, so the next retry retains the safe adjustments and skips the trigger.
 
-**Balancing converges per segment.** The pages between explicit breaks — a chapter opener, a `:::pagebreak` — are laid out independently of one another: nothing flows across such a break, so a balancing lever inside one run of pages can never move a line of another. The column-balancing loop therefore judges every such *segment* on its own. Its gap score is the number of empty grid lines at the foot of its balanceable columns. A pass still places the whole document, but each segment keeps or rejects its share of the levers by its own gap score, blacklists its own cascades, plateaus on its own and spends its own budget of attempts; a segment whose retry regressed gets its pages back from the best pass it had while the others move on. A book of thirty chapters thus balances exactly as its chapters would one by one — the whole-book PDF and the single-chapter PDF of the same chapter are identical — instead of one cascade anywhere costing every page of the book a pass.
+**Per-segment convergence.** Explicit breaks—chapter openers and `:::pagebreak`—isolate pagination completely: no text crosses them, so a balancing adjustment in Chapter 3 can never disturb Chapter 4. The balancing driver therefore evaluates each *segment* independently using its own gap score (total empty grid lines across its balanceable columns). Each pass still lays out the full document, but every segment keeps or discards levers, blacklists its own cascades, plateaus, and spends its attempt budget on its own. As a result, a 30-chapter book balances identically whether built whole or chapter by chapter—one stubborn cascade in Chapter 2 never wastes attempts on the rest of the book.
 
-The limits are a safety valve. Some columns cannot be closed: one that holds only short paragraphs has no lever to pull, and one whose levers each push a block across the column break has none that can be kept. The engine keeps the best layout it found and leaves that column short. Because the levers are recorded on the blocks, a proof sheet or a test can list the columns that nothing closed (see [Configuration → Which lever fired](/en/docs/configuration-page-flow#which-lever-fired)).
+Attempt limits act purely as a safety valve. Some columns simply cannot close—a column holding only two short paragraphs may have no viable lever, or every candidate lever may trigger a cascade. When that happens, Postext keeps the best layout it achieved and leaves the column slightly short. Because every applied lever records itself on `VDTBlock.balancing`, proofs and automated tests can inspect exactly which columns remained open and why (see [Configuration → Which lever fired](/en/docs/configuration-page-flow#which-lever-fired)).

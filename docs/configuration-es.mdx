@@ -3,19 +3,21 @@
 export const metadata = {
   title: 'Configuración de Postext',
   sidebarTitle: 'Configuración',
-  description: 'Qué es una configuración de Postext y en cuál de las veinte páginas de la referencia se explica cada grupo de ajustes',
+  description: 'Cómo funciona la configuración de Postext y en cuál de las veinte páginas de esta referencia encontrarás cada grupo de ajustes.',
   lang: 'es',
   lastUpdated: '2026-11-10',
   readingTime: '5 min',
   order: 4,
-  plainSummary: "Esta página abre la referencia de todos los ajustes que deciden el aspecto de tus páginas. Un solo grupo de ajustes reúne todas las decisiones: tamaño de página, número de columnas, tipos de letra, tamaño del texto, títulos, recuadros, colores y mucho más. Solo escribes los ajustes que quieres cambiar, porque cada uno tiene ya un valor razonable. La referencia está repartida en veinte páginas. La lista de esta página enlaza todas las secciones, así que puedes ir directamente a la parte que necesitas.",
+  plainSummary: "Esta página es la puerta de entrada a todos los ajustes que definen el diseño de tu publicación. Un único objeto de configuración centraliza decisiones como el tamaño de página, el número de columnas, la tipografía, los encabezados, los recuadros o los colores de impresión. Como cada propiedad incluye ya un valor predeterminado sensato, solo tienes que declarar aquello que quieras cambiar. La referencia se divide en veinte páginas temáticas cuyo índice tienes más abajo para ir directamente a lo que necesitas.",
 };
 
 # Configuración
 
-**En Postext, todas las decisiones de maquetación dependen de un único objeto de configuración.**
+**En Postext, todas las decisiones de diseño y maquetación viven en un único objeto de configuración.**
 
-`PostextConfig` controla las dimensiones de la página, la disposición de las columnas, la tipografía del texto base, los estilos de los encabezados, el idioma del documento (`locale`) y mucho más. Todas las propiedades son opcionales: Postext trae valores por defecto razonables, inspirados en la tipografía tradicional del libro. Solo tienes que indicar lo que quieras cambiar.
+Con `PostextConfig` defines las dimensiones de la página, la retícula de columnas, la tipografía del texto corrido, la jerarquía de encabezados, el idioma del libro (`locale`) y los parámetros de salida. Gracias a este enfoque unificado, configuras tu publicación una sola vez y el motor calcula una geometría idéntica tanto para la pantalla como para la imprenta.
+
+Todas las propiedades son opcionales: Postext parte de valores predeterminados equilibrados, inspirados en la tipografía editorial clásica. Solo tienes que especificar lo que quieras adaptar a tu proyecto:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -23,133 +25,134 @@ import { buildDocument } from 'postext';
 const document = buildDocument(content, {
   page: { sizePreset: '21x28', dpi: 300 },
   layout: { layoutType: 'double', gutterWidth: { value: 0.5, unit: 'cm' } },
-  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt sobrescribe el valor por defecto de 8 pt
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt sustituye al valor por defecto de 8 pt
   headings: { fontFamily: 'Open Sans' },
 });
 ```
 
-Para ver en conjunto cómo procesa el motor esta configuración, consulta la página [Arquitectura](/es/docs/architecture).
+Si quieres ver una panorámica de cómo transforma el motor esta configuración en páginas listas para leer o imprimir, echa un vistazo a [Arquitectura](/es/docs/architecture).
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"Una sola configuración genera las cinco salidas de Postext","desc":"Un único PostextConfig calcula la geometría del documento (VDT) y alimenta Canvas, HTML, PDF de imprenta, EPUB 3 y el visor 3D Folio.","caption":"Configuras el libro una sola vez y Postext lo renderiza con idéntico criterio en pantalla y en papel.","vdtTitle":"Tu libro (VDT)","vdtSub":"Una sola geometría","targets":[{"name":"Canvas","sub":"Vista previa exacta al píxel en el navegador","tag":"En vivo"},{"name":"HTML","sub":"Texto seleccionable y accesible para web","tag":"DOM"},{"name":"PDF de imprenta","sub":"CMYK, sangrados, marcas y PDF/UA etiquetado","tag":"Imprenta"},{"name":"EPUB 3","sub":"Libro electrónico fijo o adaptable","tag":"eBook"},{"name":"Folio 3D","sub":"Lectura interactiva pasando páginas en 3D","tag":"WebGL"}]}' />
 
 ## Índice
 
-La referencia está repartida en veinte páginas. Cada grupo de esta lista es una página, seguida de las secciones que contiene.
+La referencia completa está organizada en veinte páginas. Cada bloque de esta lista corresponde a una página y resume las secciones que abarca.
 
 **[Página y disposición](/es/docs/configuration-page-layout)**
 
-- [Página](/es/docs/configuration-page-layout#página): tamaño, márgenes, rejilla base, marcas de corte, [numeración](/es/docs/configuration-page-layout#numeración) y [encuadernación](/es/docs/configuration-page-layout#encuadernación).
-- [Disposición](/es/docs/configuration-page-layout#disposición): número de columnas, medianiles, filetes y [escritura vertical](/es/docs/configuration-page-layout#escritura-vertical).
-- [Troqueles](/es/docs/special-inks-die-cuts#troqueles): `dieCuts`, huecos que atraviesan una o varias hojas, esquinas redondeadas y libros con forma, con el texto apartado de cada hueco. La guía es [Tintas especiales y troqueles](/es/docs/special-inks-die-cuts), que trata también los acabados de las tintas planas (`finish`) y la línea de troquel (`print.dieLine`).
-- [Cubiertas para imprenta](/es/docs/print-covers): `production`, las versiones en que se imprime un libro, cada una con su encuadernación, su ISBN y su lomo, y los perfiles de encuadernación y de papel de la imprenta; `cover`, el diseño del pliego de cubierta, sus cajas de texto y sus acabados.
+- [Página](/es/docs/configuration-page-layout#página): formato, márgenes, rejilla base, marcas de corte, [numeración](/es/docs/configuration-page-layout#numeración) y [encuadernación](/es/docs/configuration-page-layout#encuadernación).
+- [Disposición](/es/docs/configuration-page-layout#disposición): columnas, medianiles, filetes separadores y [escritura vertical](/es/docs/configuration-page-layout#escritura-vertical).
+- [Troqueles](/es/docs/special-inks-die-cuts#troqueles): `dieCuts` para crear ventanas o huecos que atraviesan una o varias hojas, esquinas redondeadas y libros troquelados, con recorrido automático del texto alrededor de cada corte. Encontrarás la guía completa en [Tintas especiales y troqueles](/es/docs/special-inks-die-cuts), donde también se explican los acabados de tintas planas (`finish`) y la línea de troquel (`print.dieLine`).
+- [Cubiertas para imprenta](/es/docs/print-covers): `production` para gestionar las distintas ediciones de un libro (encuadernación, ISBN, cálculo de lomo y perfiles de papel de imprenta) y `cover` para diseñar el pliego de cubierta, sus cajas de texto y sus acabados.
 
 **[Cabeceras y pies de página](/es/docs/configuration-headers-footers)**
 
-- [Cabeceras y pies](/es/docs/configuration-headers-footers#cabeceras-y-pies): los elementos de texto, filetes, cajas e imágenes de cada página, con marcadores de posición, paridad, tipos de página y colocación.
+- [Cabeceras y pies](/es/docs/configuration-headers-footers#cabeceras-y-pies): textos dinámicos con marcadores, filetes, cajas, imágenes y trazados vectoriales en cada página, con reglas de paridad, tipos de página y anclaje preciso.
 
 **[Texto base](/es/docs/configuration-text)**
 
-- [Texto base](/es/docs/configuration-text#texto-base): tipografía, justificación y corte de líneas, [citas](/es/docs/configuration-text#citas), [verso](/es/docs/configuration-text#verso), [tabulaciones](/es/docs/configuration-text#tabulaciones) y [letras capitulares](/es/docs/configuration-text#letras-capitulares).
+- [Texto base](/es/docs/configuration-text#texto-base): fuente, cuerpo, interlineado, justificación, partición de líneas, [citas](/es/docs/configuration-text#citas), [verso](/es/docs/configuration-text#verso), [tabulaciones](/es/docs/configuration-text#tabulaciones) y [letras capitulares](/es/docs/configuration-text#letras-capitulares).
 
 **[Separación silábica e idioma](/es/docs/configuration-language)**
 
-- [Separación silábica](/es/docs/configuration-language#separación-silábica): patrones de separación, palabras que no se parten y texto en bandera.
-- [Idioma del documento](/es/docs/configuration-language#idioma-del-documento): el `locale` de primer nivel, que fija el idioma de respaldo de la separación silábica, los tipos de recurso integrados, los textos de continuación de las tablas y de los recuadros partidos y el idioma que se declara en un PDF accesible; las [cifras](/es/docs/configuration-language#cifras-del-documento) (`numerals`) y la [dirección del texto](/es/docs/configuration-language#dirección-del-texto) (`direction`) que se deducen de él, y los [idiomas y escrituras](/es/docs/configuration-language#idiomas-y-escrituras) que Postext compone. La guía de los libros de derecha a izquierda es [Composición árabe](/es/docs/arabic-layout), y la del ruso y los demás idiomas escritos en cirílico, [Composición en cirílico](/es/docs/cyrillic-layout).
-- [Idiomas y escrituras](/es/docs/configuration-language#idiomas-y-escrituras): los sistemas de escritura que compone Postext y las páginas que explican cada uno.
-- [Texto árabe](/es/docs/configuration-language#texto-árabe): formas contextuales de las letras, kashida, signos vocálicos y cifras del texto árabe.
+- [Separación silábica](/es/docs/configuration-language#separación-silábica): patrones de partición por idioma, excepciones para palabras indivisibles y ajustes del texto en bandera.
+- [Idioma del documento](/es/docs/configuration-language#idioma-del-documento): la propiedad raíz `locale`, que establece el idioma de respaldo para la partición silábica, los nombres predeterminados de recursos, los avisos de continuación en tablas y recuadros divididos y el idioma declarado en PDFs accesibles. De ella se derivan también las [cifras](/es/docs/configuration-language#cifras-del-documento) (`numerals`), la [dirección del texto](/es/docs/configuration-language#dirección-del-texto) (`direction`) y los [idiomas y escrituras](/es/docs/configuration-language#idiomas-y-escrituras) admitidos. Para profundizar en ediciones de derecha a izquierda consulta [Composición árabe](/es/docs/arabic-layout); para el ruso y otras lenguas cirílicas, [Composición en cirílico](/es/docs/cyrillic-layout).
+- [Idiomas y escrituras](/es/docs/configuration-language#idiomas-y-escrituras): mapa general de los sistemas de escritura que compone Postext y enlaces a la guía de cada uno.
+- [Texto árabe](/es/docs/configuration-language#texto-árabe): formas contextuales de las letras, alargamiento con cachida (*kashida*), signos vocálicos y estilo de cifras en árabe.
 
 **[Encabezados](/es/docs/configuration-headings)**
 
-- [Encabezados](/es/docs/configuration-headings#encabezados): valores comunes a todos los niveles y valores propios de cada uno, de H1 a H6.
+- [Encabezados](/es/docs/configuration-headings#encabezados): ajustes compartidos por toda la jerarquía y reglas específicas para cada nivel, de H1 a H6.
 
 **[Viudas, huérfanas y equilibrado](/es/docs/configuration-page-flow)**
 
-- [Huérfanas, viudas, líneas cortas y reglas de cohesión](/es/docs/configuration-page-flow#huérfanas-viudas-líneas-cortas-y-reglas-de-cohesión): las claves de `bodyText` que mantienen juntas líneas y bloques cuando hay un salto de columna.
-- [Equilibrado de columnas](/es/docs/configuration-page-flow#equilibrado-de-columnas): los recursos que hacen que todas las columnas terminen a la misma altura, aplicados por orden de prioridad editorial.
+- [Huérfanas, viudas, líneas cortas y reglas de cohesión](/es/docs/configuration-page-flow#huérfanas-viudas-líneas-cortas-y-reglas-de-cohesión): las opciones de `bodyText` que evitan cortes incómodos y mantienen unidos líneas y bloques entre columnas o páginas.
+- [Equilibrado de columnas](/es/docs/configuration-page-flow#equilibrado-de-columnas): los mecanismos editoriales que igualan la altura de todas las columnas siguiendo un orden de prioridad tipográfica.
 
 **[Listas y matemáticas](/es/docs/configuration-lists-math)**
 
-- [Listas no ordenadas](/es/docs/configuration-lists-math#listas-no-ordenadas) y [Listas ordenadas](/es/docs/configuration-lists-math#listas-ordenadas): viñetas, numeración y anidamiento.
-- [Matemáticas](/es/docs/configuration-lists-math#matemáticas): cómo se dibujan las fórmulas LaTeX (escala, color y márgenes).
+- [Listas no ordenadas](/es/docs/configuration-lists-math#listas-no-ordenadas) y [Listas ordenadas](/es/docs/configuration-lists-math#listas-ordenadas): viñetas, formatos de numeración y niveles de anidamiento.
+- [Matemáticas](/es/docs/configuration-lists-math#matemáticas): escala, color y márgenes para renderizar fórmulas escritas en LaTeX.
 
 **[Notas y referencias](/es/docs/configuration-notes-references)**
 
-- [Notas al pie](/es/docs/configuration-notes-references#notas-al-pie) (`footnotes`): adónde van las notas citadas con `[^id]`, cómo se numeran y qué aspecto tienen.
-- [Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas) (`lineNumbers`): un número en el margen cada cinco líneas de verso, o de texto; qué se cuenta, dónde vuelve a empezar la cuenta y en qué lado van los números.
-- [Referencias cruzadas](/es/docs/configuration-notes-references#referencias-cruzadas) (`crossRefs`): las palabras que se imprimen alrededor del número o de la página de un `:ref`, y su estilo por defecto.
-- [Citas](/es/docs/configuration-notes-references#citas) (`citations`): el estilo de cita y el aspecto de las citas y de la bibliografía.
-- [Enlaces en papel](/es/docs/configuration-notes-references#enlaces-en-papel) (`links`): qué muestra la página impresa de la dirección de un enlace: nada, la dirección entre paréntesis o una nota con la dirección y un código QR; y el color y el subrayado de los enlaces en las salidas que elijas.
-- [Índice general](/es/docs/configuration-notes-references#índice-general): qué imprime `:::toc` (tipografía de las entradas, líneas de puntos, números de página, líneas de autor y filas de parte).
-- [Índice analítico](/es/docs/configuration-notes-references#índice-analítico): qué imprime `:::index` (tipografía de las entradas, sangrías, separadores e intervalos de páginas, grupos por letra inicial e idioma de ordenación).
+- [Notas al pie](/es/docs/configuration-notes-references#notas-al-pie) (`footnotes`): ubicación, numeración y diseño de las notas invocadas con `[^id]`.
+- [Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas) (`lineNumbers`): numeración periódica en el margen para verso o prosa, con control sobre qué se cuenta, dónde se reinicia y en qué margen aparece.
+- [Referencias cruzadas](/es/docs/configuration-notes-references#referencias-cruzadas) (`crossRefs`): el texto y el estilo predeterminado que envuelven el número o la página de una referencia `:ref`.
+- [Citas](/es/docs/configuration-notes-references#citas) (`citations`): estilo bibliográfico y formato de las citas en el texto y de la bibliografía final.
+- [Enlaces en papel](/es/docs/configuration-notes-references#enlaces-en-papel) (`links`): cómo traducir enlaces web a la página impresa (ocultarlos, mostrar la URL entre paréntesis o añadir una nota con código QR), además de su color y subrayado en cada formato de salida.
+- [Índice general](/es/docs/configuration-notes-references#índice-general): apariencia de `:::toc`, incluyendo tipografía de entradas, líneas guía de puntos, números de página, líneas de autor y separadores de parte.
+- [Índice analítico](/es/docs/configuration-notes-references#índice-analítico): formato de `:::index`, con sangrías, separadores, rangos de páginas, encabezados alfabéticos e idioma de ordenación.
 
 **[Tipografía de Asia oriental](/es/docs/configuration-east-asian)**
 
-- [Tipografía de Asia oriental](/es/docs/configuration-east-asian#tipografía-de-asia-oriental) (`cjk`): las convenciones regionales y el corte de líneas del texto chino, japonés y coreano; cómo se reparte el espacio en sus líneas justificadas; el ancho de la puntuación y la puntuación colgada; el espacio entre caracteres chinos y latinos; la retícula de caracteres; los números que van de pie en el texto vertical, y las marcas de énfasis, el ruby, las notas warichu y las marcas de kanbun. Las guías completas son [Composición china](/es/docs/chinese-layout) y [Composición japonesa](/es/docs/japanese-layout).
+- [Tipografía de Asia oriental](/es/docs/configuration-east-asian#tipografía-de-asia-oriental) (`cjk`): convenciones regionales y reglas de partición para chino, japonés y coreano; reparto del espacio en líneas justificadas, anchos y colgado de la puntuación, espaciado entre caracteres CJK y latinos, retícula de caracteres, cifras erguidas en composición vertical, marcas de énfasis, *ruby*, notas *warichu* y anotaciones *kanbun*. Las guías dedicadas están en [Composición china](/es/docs/chinese-layout) y [Composición japonesa](/es/docs/japanese-layout).
 
 **[Recursos y tablas](/es/docs/configuration-resources)**
 
-- [Tipos de recurso](/es/docs/configuration-resources#tipos-de-recurso): numeración propia de cada tipo, para figuras, tablas y tipos personalizados.
-- [Estilo de tablas](/es/docs/configuration-resources#estilo-de-tablas) (con [estilos de tabla con nombre](/es/docs/configuration-resources#estilos-de-tabla-con-nombre)) y [Estilo de pies de recurso](/es/docs/configuration-resources#estilo-de-pies-de-recurso): tipografía y decoración de las tablas y de sus pies.
-- [Estilo de diagramas](/es/docs/configuration-resources#estilo-de-diagramas): cómo se recolorean a una sola tinta los diagramas SVG insertados, para imprimir con tinta directa.
-- [Estilo de partitura](/es/docs/configuration-resources#estilo-de-partitura) (`scoreStyle` y `scoreStyles`): tamaño del pentagrama, fuente musical, espaciado y números de compás de todas las partituras.
-- [Estilo de vídeo](/es/docs/configuration-resources#estilo-de-vídeo) (`videoStyle`): la marca de reproducción y el código QR que se imprimen sobre el póster de un vídeo, y lo que ofrecen sus reproductores en el visor HTML y en EPUB.
+- [Tipos de recurso](/es/docs/configuration-resources#tipos-de-recurso): contadores y formatos independientes para figuras, tablas y cualquier tipo de recurso personalizado.
+- [Estilo de tablas](/es/docs/configuration-resources#estilo-de-tablas) (incluidos los [estilos de tabla con nombre](/es/docs/configuration-resources#estilos-de-tabla-con-nombre)) y [Estilo de pies de recurso](/es/docs/configuration-resources#estilo-de-pies-de-recurso): tipografía, filetes y diseño de tablas y leyendas.
+- [Estilo de diagramas](/es/docs/configuration-resources#estilo-de-diagramas): recoloreado automático a una sola tinta de diagramas SVG para impresión con tinta directa.
+- [Estilo de partitura](/es/docs/configuration-resources#estilo-de-partitura) (`scoreStyle` y `scoreStyles`): tamaño de pentagrama, tipografía musical, espaciado y números de compás.
+- [Estilo de vídeo](/es/docs/configuration-resources#estilo-de-vídeo) (`videoStyle`): icono de reproducción y código QR impresos sobre el fotograma del vídeo, además de las opciones del reproductor en HTML y EPUB.
 
 **[Estilos y partes](/es/docs/configuration-styles)**
 
-- [Estilos de párrafo](/es/docs/configuration-styles#estilos-de-párrafo): estilos con nombre para los contenedores `:::paragraphs` (bibliografías, glosarios, notas).
-- [Estilos de chip](/es/docs/configuration-styles#estilos-de-chip) (`chipStyles`): estilos con nombre para el `:chip[…]` en línea, como la caja de un banco de palabras, una tecla o una etiqueta.
-- [Estilos de carácter](/es/docs/configuration-styles#estilos-de-carácter) (`characterStyles`): aspectos con nombre para un tramo de palabras escrito `:span[…]{style="id"}`: una letra, un cuerpo, un color, espaciado entre letras, mayúsculas y un estilo de resaltado que los acompañe.
-- [Estilos de resaltado](/es/docs/configuration-styles#estilos-de-resaltado) (`markStyles`): estilos con nombre para el `:mark[…]` en línea, es decir, la franja que hay detrás de una frase resaltada y que la acompaña cuando pasa a la línea siguiente, y una línea por debajo de ella o que la atraviesa.
-- [Listados de código](/es/docs/configuration-styles#listados-de-código) (`codeStyle`): la letra, la caja, el ancho del tabulador, las líneas largas, los números de línea y los colores de los elementos sintácticos de los listados ```` ``` ````; el coloreado de sintaxis y su enganche para resaltadores externos, y el código en línea con letra de código.
-- [Partes](/es/docs/configuration-styles#partes): las páginas que separan las partes en los contenedores `:::part` (paridad, caja de texto, diseño de la apertura y tipografía del texto).
-- [Estilos de encabezado](/es/docs/configuration-styles#estilos-de-encabezado): estilos con nombre para los encabezados con `{style="…"}`, como los capítulos sin numerar o los preliminares con sus propios titulillos; su geometría y su paleta.
-- [Estilos de capítulo](/es/docs/configuration-styles#estilos-de-capítulo): `chapterStyles`, un diseño entero (página, tipografía, colores y titulillos) que un capítulo toma al nombrarlo en su preámbulo (`chapterStyle:`), o que una parte da a todos sus capítulos (`:::part{style="…"}`).
+- [Estilos de párrafo](/es/docs/configuration-styles#estilos-de-párrafo): estilos reutilizables para contenedores `:::paragraphs` (glosarios, bibliografías, notas extensas).
+- [Estilos de chip](/es/docs/configuration-styles#estilos-de-chip) (`chipStyles`): estilos en línea para `:chip[…]`, ideales para bancos de palabras, atajos de teclado o etiquetas visuales.
+- [Estilos de carácter](/es/docs/configuration-styles#estilos-de-carácter) (`characterStyles`): estilos en línea con nombre para `:span[…]{style="id"}`, con control sobre fuente, cuerpo, color, espaciado, mayúsculas y resaltado.
+- [Estilos de resaltado](/es/docs/configuration-styles#estilos-de-resaltado) (`markStyles`): estilos para `:mark[…]`, tanto bandas de color de fondo que acompañan el salto de línea como subrayados y tachados.
+- [Listados de código](/es/docs/configuration-styles#listados-de-código) (`codeStyle`): tipografía, caja, ancho de tabulación, ajuste de líneas largas, numeración de líneas y resaltado de sintaxis para bloques ```` ``` ```` (incluido el punto de extensión para resaltadores externos) y código en línea.
+- [Partes](/es/docs/configuration-styles#partes): diseño de las portadillas de parte generadas con `:::part` (paridad, caja de texto, composición de apertura y tipografía).
+- [Estilos de encabezado](/es/docs/configuration-styles#estilos-de-encabezado): variantes con nombre para encabezados con `{style="…"}`, útiles para capítulos sin numerar o preliminares con geometría, paleta y titulillos propios.
+- [Estilos de capítulo](/es/docs/configuration-styles#estilos-de-capítulo): `chapterStyles` permite aplicar un diseño completo (página, tipografía, paleta y titulillos) a un capítulo mediante `chapterStyle:` en su preámbulo, o a todos los capítulos de una parte con `:::part{style="…"}`.
 
 **[Recuadros](/es/docs/configuration-callouts)**
 
-- [Estilos de recuadro](/es/docs/configuration-callouts#estilos-de-recuadro): notas, consejos y objetivos en recuadro para los contenedores `:::callout`.
+- [Estilos de recuadro](/es/docs/configuration-callouts#estilos-de-recuadro): diseño de notas destacadas, consejos y objetivos dentro de bloques `:::callout`.
 
 **[Ajustes de ejercicios](/es/docs/configuration-exercises)**
 
-- [Estilos de ejercicio](/es/docs/configuration-exercises#estilos-de-ejercicio) (`exerciseStyles`): el número, la letra del enunciado, las letras de las opciones, los huecos, los espacios para escribir, las cuadrículas, la división y el color de las respuestas de los bloques `:::exercise`. [Ajustes del libro](/es/docs/configuration-exercises#ajustes-del-libro) (`exercises`): la edición del profesor, dónde se imprimen las soluciones, la semilla del desorden y las ediciones en pantalla. La guía es [Ejercicios](/es/docs/exercises).
+- [Estilos de ejercicio](/es/docs/configuration-exercises#estilos-de-ejercicio) (`exerciseStyles`): formato de numeración, enunciados, opciones, huecos, líneas de escritura, cuadrículas, partición y color de respuestas para bloques `:::exercise`. [Ajustes del libro](/es/docs/configuration-exercises#ajustes-del-libro) (`exercises`): edición del profesor, ubicación del solucionario, semilla de aleatorización y comportamiento en pantalla. Consulta la guía completa en [Ejercicios](/es/docs/exercises).
 
 **[Ajustes de cómics](/es/docs/configuration-comics)**
 
-- [Cómics](/es/docs/configuration-comics#cómics) (`comics`): el marco y las calles de las páginas de cómic, los estilos de viñeta, la rotulación, los estilos de bocadillo y el reparto. La guía es [Cómics](/es/docs/comics).
+- [Cómics](/es/docs/configuration-comics#cómics) (`comics`): márgenes y calles de página, estilos de viñeta, rotulación, bocadillos y reparto de personajes. Consulta la guía en [Cómics](/es/docs/comics).
 
 **[Ajustes de páginas compuestas](/es/docs/configuration-composed-pages)**
 
-- [Plantillas de página](/es/docs/configuration-composed-pages#plantillas-de-página) (`pageTemplates`): los marcos, grupos y decoración de una página compuesta, la herencia entre plantillas y las variantes para páginas impares y pares. [Estilos de rótulo](/es/docs/configuration-composed-pages#estilos-de-rótulo) (`labelStyles`): el aspecto de los rótulos que se colocan sobre las anclas de una imagen. [Aspectos de marco](/es/docs/configuration-composed-pages#aspectos-de-marco) (`frameLooks`): juegos de colores con nombre que un trozo de una página compuesta lleva con `look="…"`. Todos los problemas que puede tener una plantilla se enumeran en [Avisos de las plantillas de página](/es/docs/configuration-composed-pages#avisos-de-las-plantillas-de-página).
+- [Plantillas de página](/es/docs/configuration-composed-pages#plantillas-de-página) (`pageTemplates`): marcos, grupos y decoración de páginas fijas, herencia entre plantillas y variantes para páginas pares e impares. [Estilos de rótulo](/es/docs/configuration-composed-pages#estilos-de-rótulo) (`labelStyles`): diseño de etiquetas ancladas sobre imágenes. [Aspectos de marco](/es/docs/configuration-composed-pages#aspectos-de-marco) (`frameLooks`): esquemas de color con nombre aplicables mediante `look="…"`. Los posibles errores de definición se detallan en [Avisos de las plantillas de página](/es/docs/configuration-composed-pages#avisos-de-las-plantillas-de-página).
 
 **[Fuentes, colores y salida](/es/docs/configuration-fonts-colors-viewers)**
 
-- [Unidades y colores](/es/docs/configuration-fonts-colors-viewers#unidades-y-colores) y [Paleta de colores](/es/docs/configuration-fonts-colors-viewers#paleta-de-colores): `Dimension`, `ColorValue` y los colores con nombre.
-- [Fuentes personalizadas](/es/docs/configuration-fonts-colors-viewers#fuentes-personalizadas): cómo declarar las familias tipográficas que sube el usuario, junto a las de Google Fonts.
-- [Estilos de cifras](/es/docs/configuration-fonts-colors-viewers#estilos-de-cifras): `figureStyle`, cifras elzevirianas, alineadas, tabulares o proporcionales en cada estilo de texto, con las funciones OpenType de la fuente.
-- [Visor HTML](/es/docs/configuration-fonts-colors-viewers#visor-html): el ancho de columna deseado y el corte de líneas de la salida HTML.
-- [Visor Canvas](/es/docs/configuration-fonts-colors-viewers#visor-canvas) (`canvasViewer`): el espacio entre las dos páginas de un par y entre una fila y la siguiente en el Canvas del Sandbox.
-- [Generación de PDF (configuración)](/es/docs/configuration-fonts-colors-viewers#generación-de-pdf-configuración): marcadores del documento (outlines), salida accesible (etiquetada) y espacio de color forzado en la salida PDF.
-- [Producción para imprenta (configuración)](/es/docs/configuration-fonts-colors-viewers#producción-para-imprenta-configuración) (`print`): PDF/X-1a y PDF/X-4, los perfiles ICC de salida, el negro (grises solo en K, sobreimpresión, negro enriquecido), los colores definidos en CMYK, la verificación previa (preflight) y la simulación de impresión.
-- [Comprobación del contraste (configuración)](/es/docs/configuration-fonts-colors-viewers#comprobación-del-contraste-configuración) (`contrast`): el contraste del texto con su fondo según los niveles AA o AAA de WCAG, en pantalla y sobre el papel del perfil de salida, y el texto calado demasiado fino para la imprenta.
-- [Comprobación del contenido (configuración)](/es/docs/configuration-fonts-colors-viewers#comprobación-del-contenido-configuración) (`checks.contentInConfig`): avisa de los textos del diseño que contienen el propio texto del libro en lugar de marcadores de posición, con una lista de frases permitidas para el título y la editorial.
-- [Visor Folio (configuración)](/es/docs/configuration-fonts-colors-viewers#visor-folio-configuración): papel, encuadernación, superficie y luz del visor del libro en 3D.
-- [Depuración](/es/docs/configuration-fonts-colors-viewers#depuración): superposiciones visuales y avisos de autoría para el editor.
+- [Unidades y colores](/es/docs/configuration-fonts-colors-viewers#unidades-y-colores) y [Paleta de colores](/es/docs/configuration-fonts-colors-viewers#paleta-de-colores): tipos `Dimension` y `ColorValue`, junto con los colores semánticos de la paleta.
+- [Fuentes personalizadas](/es/docs/configuration-fonts-colors-viewers#fuentes-personalizadas): cómo registrar familias propias además de las disponibles en Google Fonts.
+- [Estilos de cifras](/es/docs/configuration-fonts-colors-viewers#estilos-de-cifras): `figureStyle` para alternar entre cifras elzevirianas, alineadas, tabulares o proporcionales mediante funciones OpenType.
+- [Visor HTML](/es/docs/configuration-fonts-colors-viewers#visor-html): ancho de columna objetivo y partición de líneas en la salida web.
+- [Visor Canvas](/es/docs/configuration-fonts-colors-viewers#visor-canvas) (`canvasViewer`): separación horizontal entre páginas de una doble página y distancia entre filas en el visor Canvas del Sandbox.
+- [Generación de PDF (configuración)](/es/docs/configuration-fonts-colors-viewers#generación-de-pdf-configuración): marcadores de navegación (*outlines*), etiquetado de accesibilidad (PDF/UA) y espacio de color forzado.
+- [Producción para imprenta (configuración)](/es/docs/configuration-fonts-colors-viewers#producción-para-imprenta-configuración) (`print`): estándares PDF/X-1a y PDF/X-4, perfiles ICC, gestión del negro (grises solo en K, sobreimpresión y negro enriquecido), tintas CMYK, verificación previa (*preflight*) y simulación de impresión.
+- [Comprobación del contraste (configuración)](/es/docs/configuration-fonts-colors-viewers#comprobación-del-contraste-configuración) (`contrast`): auditoría WCAG AA/AAA en pantalla y sobre el papel del perfil de salida, además de alertas sobre texto calado demasiado fino para imprenta.
+- [Comprobación del contenido (configuración)](/es/docs/configuration-fonts-colors-viewers#comprobación-del-contenido-configuración) (`checks.contentInConfig`): detecta textos fijos del libro colados accidentalmente en el diseño en lugar de usar marcadores, con una lista de excepciones para el título o el sello editorial.
+- [Visor Folio (configuración)](/es/docs/configuration-fonts-colors-viewers#visor-folio-configuración): textura del papel, encuadernación, superficie e iluminación del libro interactivo en 3D.
+- [Depuración](/es/docs/configuration-fonts-colors-viewers#depuración): capas visuales de diagnóstico y avisos de autoría para el editor.
 
 **[Uso programático](/es/docs/configuration-programmatic-usage)**
 
-- [Uso programático](/es/docs/configuration-programmatic-usage#uso-programático): `buildDocument`, los avisos que devuelve, los resolvers y las cachés.
-- [Ejecutar la composición en un Web Worker](/es/docs/configuration-programmatic-usage#ejecutar-la-composición-en-un-web-worker): la composición fuera del hilo principal, con posibilidad de cancelarla.
+- [Uso programático](/es/docs/configuration-programmatic-usage#uso-programático): uso de `buildDocument`, gestión de avisos, *resolvers* y cachés.
+- [Ejecutar la composición en un Web Worker](/es/docs/configuration-programmatic-usage#ejecutar-la-composición-en-un-web-worker): cómo maquetar fuera del hilo principal y cancelar trabajos en curso.
 
 **[Archivos PDF](/es/docs/configuration-pdf-output)**
 
-- [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf) (`postext-pdf`): proveedores de fuentes, fuentes CJK, workers y archivos listos para imprenta.
+- [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf) (`postext-pdf`): proveedores de fuentes, tipografías CJK, *workers* y exportación lista para imprenta.
 
 **[HTML, Folio, EPUB y SCORM](/es/docs/configuration-html-folio-epub)**
 
-- [Integrar el visor HTML](/es/docs/configuration-html-folio-epub#integrar-el-visor-html) y [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf): recetas completas, de principio a fin.
-- [Un libro en 3D (`postext-folio`)](/es/docs/configuration-html-folio-epub#un-libro-en-3d-postext-folio): el documento maquetado como un libro impreso abierto sobre una mesa, con hojas que el lector puede pasar.
-- [Libros EPUB](/es/docs/configuration-html-folio-epub#libros-epub-postext-epub): archivos EPUB 3 de maquetación fija y de maquetación fluida generados a partir de la misma composición, y cómo validarlos con EPUBCheck.
-- [Paquetes SCORM](/es/docs/configuration-html-folio-epub#paquetes-scorm-postext-scorm): capítulos y secciones como SCO para un sistema de gestión del aprendizaje, con ejercicios que envían sus puntuaciones.
+- [Integrar el visor HTML](/es/docs/configuration-html-folio-epub#integrar-el-visor-html) y [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf): guías prácticas paso a paso.
+- [Un libro en 3D (`postext-folio`)](/es/docs/configuration-html-folio-epub#un-libro-en-3d-postext-folio): presenta tu obra maquetada como un libro físico abierto sobre una mesa con paso de páginas interactivo.
+- [Libros EPUB](/es/docs/configuration-html-folio-epub#libros-epub-postext-epub): generación de libros electrónicos EPUB 3 (de maquetación fija o fluida) desde la misma fuente, y validación con EPUBCheck.
+- [Paquetes SCORM](/es/docs/configuration-html-folio-epub#paquetes-scorm-postext-scorm): exportación de capítulos y secciones como SCO para plataformas de aprendizaje, con envío de calificaciones de ejercicios.
 
 **[Paquetes .postext](/es/docs/configuration-bundles)**
 
-- [Paquetes (archivos `.postext`)](/es/docs/configuration-bundles#paquetes-archivos-postext): un libro entero en un solo archivo; cómo crear, abrir y compilar archivos `.postext` desde el código.
+- [Paquetes (archivos `.postext`)](/es/docs/configuration-bundles#paquetes-archivos-postext): empaqueta un libro entero en un único archivo; aprende a crear, abrir y compilar archivos `.postext` desde código.

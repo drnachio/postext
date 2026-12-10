@@ -3,18 +3,18 @@
 export const metadata = {
   title: 'Intégration : l’édition sur la page',
   sidebarTitle: 'Édition sur la page',
-  description: 'Écrire sur la page mise en page avec postext-viewer : la mise en page d’édition (PostextContent.editing) et les espaces qu’elle garde, le curseur et ses touches, l’endroit où se tient le curseur, la surface de saisie et l’événement edit, les compositions, le presse-papiers, setPendingSelection, applyEdit et ses échappements, les puces et les banques de mots, un modèle propre à l’hôte, et ce que fait chaque navigateur',
+  description: 'Saisir et modifier le texte directement sur la page composée avec postext-viewer : mode d’édition (PostextContent.editing), gestion des espaces et paragraphes vides, curseur et raccourcis, surface de saisie et événement edit, compositions IME, presse-papiers, setPendingSelection, applyEdit, puces, modèles hôtes et particularités des navigateurs.',
   lang: 'fr',
   lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
-  plainSummary: "Cette page s’adresse aux développeurs. Elle explique comment on peut écrire directement sur les pages d’un livre affiché dans un autre programme, comme dans un traitement de texte. On clique sur une page, un trait clignotant montre où l’on se trouve, et ce que l’on tape apparaît à cet endroit. La visionneuse dit au programme ce que la personne a fait, et le programme change sa propre copie du texte. La page explique aussi comment sont traités les espaces, les accents et le presse-papiers, et ce que chaque navigateur web fait différemment.",
+  plainSummary: "Ce guide s’adresse aux développeurs qui souhaitent permettre à leurs utilisateurs d’écrire directement sur les pages d’un livre, comme dans un traitement de texte. On clique dans une page, un curseur clignotant indique la position d’insertion, et chaque frappe s’affiche aussitôt à sa place typographique exacte. La visionneuse capte les actions du clavier et les transmet à l’application hôte, qui reste seule maîtresse de son texte avant de renvoyer la composition mise à jour. Vous y découvrirez également la gestion des espaces, des compositions d’accents, du presse-papiers et les subtilités propres à chaque navigateur.",
 };
 
 # L’édition sur la page
 
-**Une personne clique dans une page du livre et y écrit. La visionneuse prend les touches et dit ce qui a été demandé, sous forme de modification du Markdown ; l’hôte change son texte et donne à la visionneuse la mise en page suivante.**
+**L’utilisateur clique sur une page du livre et saisit son texte directement dans la mise en page. La visionneuse intercepte les frappes et les traduit en intentions d’édition sur le Markdown ; l’application hôte met à jour sa source et renvoie la composition suivante.**
 
 ```sh
 npm install postext postext-viewer
@@ -25,7 +25,7 @@ import { buildDocument } from 'postext';
 import { createViewer } from 'postext-viewer';
 import { applyEdit } from 'postext-viewer/markdown';
 
-let markdown = chapter; // le texte propre de l’hôte
+let markdown = chapter; // le texte source géré par l’hôte
 const layOut = (md) => buildDocument({ markdown: md, editing: true }, config);
 
 const viewer = createViewer(document.getElementById('pages'), {
@@ -36,62 +36,52 @@ const viewer = createViewer(document.getElementById('pages'), {
 
 viewer.on('edit', (e) => {
   const done = applyEdit(markdown, e);
-  if (!done) return; // rien à changer, ou une annulation à laquelle l’hôte répond lui-même
+  if (!done) return; // rien à modifier, ou annulation gérée directement par l’hôte
   markdown = done.markdown;
   viewer.setDocument(layOut(markdown), { markdown, caret: done.selection, reveal: 'caret' });
 });
 ```
 
-Cette boucle est tout le mécanisme : la visionneuse signale une modification
-sous forme de plage du Markdown, `applyEdit` l’écrit dans le texte, et la
-mise en page suivante revient à la visionneuse avec le curseur là où la
-modification l’a laissé. La visionneuse ne change jamais le texte elle-même.
+Toute la mécanique repose sur cette boucle : la visionneuse signale l’intention d’édition sous forme d’une plage dans le Markdown, `applyEdit` l’applique au texte source, puis la nouvelle composition revient à la visionneuse avec le curseur replacé là où l’opération l’a laissé. La visionneuse ne modifie jamais le texte elle-même.
 
-Un hôte qui garde son document en Markdown et veut qu’on fasse la boucle à
-sa place, avec un worker de mise en page, un historique d’annulation et les
-touches mises en page par anticipation, prend [l’éditeur de
-pages](/fr/docs/integration-page-editor). Cette page décrit les pièces qui
-sont dessous.
+Si votre application stocke déjà son document en Markdown et préfère déléguer cette boucle — worker de composition, historique d’annulation et mise en page anticipée des frappes — utilisez directement [l’éditeur de pages](/fr/docs/integration-page-editor). Cette page détaille les briques de bas niveau sur lesquelles il repose.
 
 ## Trois façons d’entrer
 
-Un hôte prend ce que son propre modèle lui permet de prendre.
+Chaque application choisit le niveau d’intégration adapté à son modèle de données :
 
 <table>
   <thead>
     <tr>
-      <th>L’hôte garde</th>
-      <th>Il utilise</th>
-      <th>Il écrit lui-même</th>
+      <th>Ce que conserve l’hôte</th>
+      <th>Ce qu’il utilise</th>
+      <th>Ce qu’il implémente</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Du Markdown, et veut un éditeur</td>
+      <td>Du Markdown, avec besoin d’un éditeur clé en main</td>
       <td><a href="/fr/docs/integration-page-editor"><code>createPageEditor</code></a> ou <code>&lt;PageEditor&gt;</code></td>
-      <td>L’enregistrement, et ce qu’il affiche autour des pages</td>
+      <td>La sauvegarde, et l’interface affichée autour des pages</td>
     </tr>
     <tr>
-      <td>Du Markdown, avec sa propre boucle (son worker, son historique)</td>
+      <td>Du Markdown, avec sa propre boucle (worker, historique)</td>
       <td>La visionneuse avec <code>editable</code>, et <a href="#écrire-une-modification-dans-le-markdown-applyedit"><code>applyEdit</code></a></td>
-      <td>La mise en page après chaque modification et l’historique d’annulation (<a href="/fr/docs/integration-page-editor#historique"><code>createHistory</code></a> est là pour cela)</td>
+      <td>La recomposition après chaque frappe et l’historique d’annulation (<a href="/fr/docs/integration-page-editor#historique"><code>createHistory</code></a> est fourni à cet effet)</td>
     </tr>
     <tr>
-      <td>Un arbre, des lignes de base de données, un document partagé</td>
+      <td>Un arbre syntaxique, des enregistrements en base ou un document collaboratif</td>
       <td>La visionneuse avec <code>editable</code> et ses <a href="#la-surface-de-saisie-et-lévénement-edit">événements <code>edit</code></a></td>
-      <td>Chaque modification comme une opération sur son modèle, et le Markdown à partir du modèle</td>
+      <td>La traduction de chaque <code>edit</code> en opération sur son propre modèle, puis la sérialisation en Markdown</td>
     </tr>
   </tbody>
 </table>
 
-Les trois utilisent la même mise en page du texte, décrite ci-dessous.
+Les trois approches s’appuient sur la même composition dédiée à la saisie, détaillée ci-dessous.
 
 ## Ce qui est tapé a une place : la mise en page d’édition
 
-La mise en page d’un livre écarte ce que l’impression ne montre pas : l’espace
-en fin de paragraphe, la seconde de deux espaces, un paragraphe vide.
-Quelqu’un qui les tape s’attend à voir le curseur avancer. Un document mis en
-page pour l’édition les garde :
+Pour l’impression, le moteur écarte tout ce qui ne s’imprime pas : une espace en fin de paragraphe, les espaces consécutives ou un paragraphe vide. Or, en cours de saisie, l’utilisateur s’attend à voir son curseur avancer lorsqu’il appuie sur Espace ou Entrée. Un document composé pour l’édition préserve ces éléments :
 
 ```js
 const doc = buildDocument({ markdown, editing: true }, config);
@@ -99,51 +89,22 @@ const doc = buildDocument({ markdown, editing: true }, config);
 const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
 ```
 
-`editing` est un champ du contenu (`PostextContent.editing`), à côté de
-`markdown`. Le document construit dit que l’option était active
-(`doc.editing === true`). Le worker garde les deux mises en page d’un texte
-sous deux clés : un hôte n’ajoute donc pas l’option à son propre `cacheKey`,
-et l’option peut changer entre deux constructions sous le même `tapesKey`.
+`editing` est une option de `PostextContent` (`PostextContent.editing`), au même niveau que `markdown`. Le document produit indique si le mode était actif (`doc.editing === true`). Le worker met en cache séparément les deux compositions d’un même texte : inutile d’ajouter cet indicateur à votre propre `cacheKey`, et vous pouvez basculer `editing` entre deux appels sous un même `tapesKey`.
 
 Avec `editing: true` :
 
-- Chaque espace d’un paragraphe, d’un titre, d’un élément de liste et d’une
-  citation garde sa position et sa largeur. Une suite d’espaces à
-  l’intérieur d’une ligne prend la place de chaque espace.
-- Les espaces qui suivent le dernier caractère d’une ligne (en fin de
-  paragraphe, avant un saut de ligne forcé, là où le texte passe à la ligne)
-  débordent de la justification. La ligne est coupée et justifiée comme si
-  elles n’étaient pas là, si bien qu’une espace tapée en fin de paragraphe ne
-  déplace aucune de ses lignes. `VDTLine.hangingSpaces` dit combien débordent
-  et de combien.
-- Le bloc d’attributs d’un titre (`# Title {lead="…"}`) prend pour
-  séparateur la seule espace placée juste avant son `{`. Les espaces tapées
-  avant celle-là l’ont été à la fin du titre et appartiennent au titre, si
-  bien qu’elles débordent comme dans un titre sans attributs. L’impression
-  les supprime.
-- Une espace tapée à la fin d’une note de bas de page, d’un vers
-  (`:::verse`), de l’énoncé ou d’une option d’un exercice, d’une paire à
-  relier ou du dernier mot d’une banque de mots déborde aussi, et le curseur
-  se place après elle. Une banque dispose ses mots dans un ordre qui lui est
-  propre, si bien que ses espaces débordent à la fin de sa ligne.
-  L’impression les supprime.
-- Un paragraphe vide est une ligne où le curseur peut se poser, de même que
-  la ligne qui suit un saut de ligne forcé en fin de paragraphe et une ligne
-  vide d’un poème. Une partie vide d’un exercice (un paragraphe de son
-  énoncé, une option, une paire, un mot de sa banque) a aussi une place et un
-  curseur.
-- `caretRect`, `caretAt`, `rangeRects` et `blockAt` en tiennent tous compte.
+- Chaque espace d’un paragraphe, d’un titre, d’un élément de liste ou d’une citation conserve sa position et sa chasse. Une suite d’espaces à l’intérieur d’une ligne occupe bien la largeur de chaque espace saisie.
+- Les espaces situées après le dernier caractère visible d’une ligne (en fin de paragraphe, avant un saut de ligne forcé ou en bout de ligne) débordent hors de la justification (*hanging spaces*). La ligne reste coupée et justifiée comme si elles n’existaient pas, de sorte que taper une espace en fin de paragraphe ne fait jamais sauter la justification des lignes précédentes. `VDTLine.hangingSpaces` indique le nombre d’espaces en débordement et leur largeur.
+- Le bloc d’attributs d’un titre (`# Title {lead="…"}`) ne prend pour séparateur que l’unique espace placée juste avant `{`. Toute espace saisie avant celle-ci appartient à la fin du titre et déborde comme dans un titre sans attributs ; l’impression les supprime.
+- Toute espace en fin de note de bas de page, de vers (`:::verse`), d’énoncé ou d’option d’exercice, de paire à relier ou après le dernier mot d’une banque de mots déborde également, avec le curseur placé juste après elle. Comme une banque réordonne ses mots selon sa propre logique, ses espaces débordent en bout de ligne. L’impression les supprime.
+- Un paragraphe vide offre une ligne où poser le curseur, tout comme la ligne suivant un saut de ligne forcé en fin de paragraphe ou une ligne vide d’un poème. Chaque partie vide d’un exercice (paragraphe d’énoncé, option, paire, mot de banque) reçoit elle aussi un emplacement et un curseur dédié.
+- `caretRect`, `caretAt`, `rangeRects` et `blockAt` tiennent tous compte de ces positions.
 
-Rien d’autre ne bouge. Un texte sans ces espaces ni ces paragraphes vides se
-met en page exactement comme il s’imprime, et la sortie pour l’impression, le
-PDF et l’EPUB se construit sans l’option.
+Tout le reste demeure inchangé. Un texte exempt de ces espaces et paragraphes vides se compose au pixel près comme à l’impression — et bien sûr, l’export final pour l’impression, le PDF ou l’EPUB se lance sans `editing: true`.
 
 ### Paragraphes vides
 
-Les paragraphes sont joints par une ligne blanche (deux sauts de ligne), et
-ce qui se trouve entre deux jointures peut être vide. Entrée en fin de
-paragraphe écrit deux sauts de ligne, et la position entre les deux
-jointures est celle du paragraphe vide.
+En Markdown, les paragraphes sont séparés par une ligne blanche (deux sauts de ligne), et l’intervalle entre deux séparateurs peut rester vide. Appuyer sur Entrée en fin de paragraphe insère deux sauts de ligne, ouvrant un paragraphe vide entre les deux :
 
 <table>
   <thead>
@@ -176,63 +137,24 @@ jointures est celle du paragraphe vide.
   </tbody>
 </table>
 
-Un élément de liste sans texte (`- ` et rien après) est mis en page avec sa
-puce et une ligne vide. Les lignes blanches entre les éléments restent des
-séparateurs d’éléments : une liste ne contient pas de paragraphes vides. Une
-ligne de citation sans texte (`>`) est une ligne vide de la citation.
+Un élément de liste sans texte (`- ` suivi de rien) est composé avec sa puce et une ligne vide. Les lignes blanches séparant deux éléments restent de simples séparateurs : une liste ne renferme jamais de paragraphes vides. Une ligne de citation vide (`>`) produit une ligne vide à l’intérieur de la citation.
 
 ### Parties vides d’un exercice
 
-Entrée dans un exercice laisse une partie vide où les mots suivants sont
-tapés. Avec `editing: true`, chacune est mise en page à sa place, et sa
-position (là où vont ses mots) a un curseur à elle, sur une ligne ou une puce
-plus loin que la fin de la partie qui la précède :
+Appuyer sur Entrée dans un exercice crée une partie vide prête à accueillir la suite de la saisie. Avec `editing: true`, chaque partie vide est composée à sa place et reçoit un arrêt de curseur dédié, une ligne ou une pastille après la partie précédente :
 
-- **Un paragraphe de l’énoncé.** Un paragraphe vide après l’énoncé (2N + 1
-  lignes blanches, comme dans le texte courant) est une ligne de l’énoncé,
-  dans le style de paragraphe de l’énoncé.
-- **Une option** sans texte (`- [ ] `) garde sa ligne, et son curseur se tient
-  là où son texte commence, après sa case et sa lettre. Il en va de même pour
-  un énoncé vide d’un exercice vrai ou faux et pour un élément vide à
-  ordonner.
-- **Une paire à relier.** Un élément encore sans flèche, vide (`- `) ou avec
-  des mots (`- PDF`), est une paire en cours d’écriture, et ses mots sont son
-  côté gauche. Il est mis en page sur une rangée à lui après toutes les
-  rangées des paires, dessinées ou en rangées, et son curseur se tient là où
-  ses mots commencent. La colonne de droite est mélangée, si bien que le côté
-  droit de la paire précédente peut se trouver sur n’importe quelle rangée :
-  la nouvelle rangée est sous toutes, et la colonne garde son ordre jusqu’à ce
-  que la flèche soit tapée. Un côté sans mots (`- -> `, `- PDF ->`,
-  `- -> The printer`) garde sa place dans sa colonne, avec son curseur là où
-  ses mots commencent. Une paire dont le côté gauche est vide garde aussi sa
-  rangée, que l’impression ne donne à aucune : son côté droit y est un
-  distracteur.
-- **Un mot de la banque** sans rien d’écrit (`::bank[margin |  | column]`,
-  `::bank[margin | column | ]`) est une puce vide après le mot écrit avant
-  lui, ou la première puce quand aucun mot n’est écrit avant lui, avec son
-  curseur à l’intérieur. Sa position se trouve après l’espace qui suit la
-  barre d’avant, ou juste après cette barre quand aucune espace ne la suit.
+- **Un paragraphe d’énoncé.** Un paragraphe vide suivant l’énoncé (`2N + 1` lignes blanches, comme dans le texte courant) forme une ligne dans le style de paragraphe de l’énoncé.
+- **Une option** sans texte (`- [ ] `) conserve sa ligne, avec le curseur positionné au début de son contenu, juste après la case et la lettre d’option. Il en va de même pour une affirmation vide d’un exercice vrai/faux ou un élément vide à ordonner.
+- **Une paire à relier.** Un élément encore dépourvu de flèche — vide (`- `) ou amorcé (`- PDF`) — représente une paire en cours de saisie, dont le texte forme le membre de gauche. Il occupe sa propre rangée sous toutes les rangées existantes (en boîtes reliées ou en texte aligné), avec le curseur au début de son libellé. Comme la colonne de droite est mélangée, la nouvelle rangée reste en bas et la colonne garde son ordre tant que la flèche n’est pas saisie. Un membre vide (`- -> `, `- PDF ->`, `- -> The printer`) conserve sa place dans sa colonne avec son curseur ; une paire dont le membre gauche est vide garde sa rangée (que l’impression ne dessine pas), son membre droit jouant le rôle de distracteur.
+- **Un mot d’une banque** encore vide (`::bank[margin |  | column]`, `::bank[margin | column | ]`) forme une pastille vide après le mot précédent — ou en tête si aucun mot ne le précède — avec le curseur à l’intérieur. Sa position dans le Markdown se situe juste après l’espace suivant le `|`, ou immédiatement après le `|` s’il n’y a pas d’espace.
 
-L’impression reste la même et ne donne de place à aucune d’elles : un mot vide
-d’une banque et un élément sans texte parmi les paires sont laissés de côté.
-Une touche qui en écrit ou en retire une est mise en page par une construction
-du chapitre entier, comme toute touche dans un exercice.
+L’impression ignore ces parties vides et ne leur réserve aucune place (un mot vide dans une banque ou une paire inachevée sont écartés). Comme toute frappe dans un exercice, l’ajout ou la suppression d’une partie vide déclenche une recomposition complète du chapitre.
 
 ### Espaces au début d’un bloc
 
-Les espaces par lesquelles commence un paragraphe, un titre, un élément de
-liste ou une citation sont conservées aussi, avec un arrêt du curseur pour
-chaque caractère du Markdown. Une espace tapée là où commence un paragraphe,
-ou dans un paragraphe vide, déplace le texte et le curseur d’une espace. Les
-espaces forment une suite à part, chacune aussi large qu’une espace de la
-police du bloc, si bien que le curseur placé après la dernière se tient
-devant la première lettre. Dans un paragraphe de droite à gauche, la suite
-se tient à droite.
+Les espaces saisies au début d’un paragraphe, d’un titre, d’un élément de liste ou d’une citation sont elles aussi préservées, avec un arrêt du curseur par caractère dans le Markdown. Taper une espace en tête de paragraphe, ou dans un paragraphe vide, décale le texte et le curseur d’autant. Ces espaces forment une suite dédiée, chacune mesurée à la chasse de l’espace de la police du bloc, de sorte que le curseur après la dernière espace se place exactement devant la première lettre (à droite dans un paragraphe composé de droite à gauche).
 
-L’impression lit ces espaces comme un retrait et les supprime. Seules
-l’espace, la tabulation et l’espace idéographique (U+3000) sont un retrait ;
-toute autre espace est du texte où qu’elle se trouve, avec l’option comme
-sans elle.
+À l’impression, ces espaces initiales sont interprétées comme un simple retrait syntaxique et supprimées. Seules l’espace ordinaire, la tabulation et l’espace idéographique (`U+3000`) jouent ce rôle d’indentation ; toute autre espace fixe reste du texte imprimé à part entière, avec ou sans `editing: true`.
 
 <table>
   <thead>
@@ -256,7 +178,7 @@ sans elle.
     <tr>
       <td><code>#␠␠Title</code>, <code>-␠␠item</code>, <code>&gt;␠␠quoted</code></td>
       <td><code>Title</code>, <code>item</code>, <code>quoted</code></td>
-      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (la marque en prend une)</td>
+      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (le marqueur en consomme une)</td>
     </tr>
     <tr>
       <td>Une espace insécable (U+00A0), un cadratin (U+2003), une espace fine (U+2009) au début ou à la fin d’un bloc</td>
@@ -271,20 +193,11 @@ sans elle.
   </tbody>
 </table>
 
-Une espace tapée là où commence un paragraphe s’écrit donc comme une espace
-ordinaire, et une espace qui doit s’imprimer à cet endroit s’écrit comme une
-espace insécable. Une tabulation parmi les espaces du début termine le
-retrait : ce qui se trouve jusqu’à la dernière tabulation est un retrait, et
-les espaces qui la suivent sont du texte tapé. (Jusqu’à postext 1.107, la
-mise en page d’édition supprimait les espaces par lesquelles commence un
-bloc, et une espace insécable à l’une ou l’autre extrémité d’un bloc était
-supprimée avec l’option comme sans elle.)
+Une espace tapée en début de paragraphe s’écrit donc comme une espace ordinaire, tandis qu’une espace destinée à être imprimée à cet endroit s’écrit en espace insécable. Si une tabulation figure parmi les espaces initiales, tout ce qui précède la dernière tabulation reste ignoré comme retrait, et seules les espaces qui suivent deviennent du texte saisi. (Jusqu’à postext 1.107, le mode d’édition supprimait les espaces de début de bloc, et toute espace insécable aux extrémités d’un bloc était éliminée dans tous les modes.)
 
 ### Espaces après un saut de ligne forcé
 
-Les espaces tapées là où commence la ligne qui suit un saut de ligne forcé
-sont aussi du texte tapé, chacune avec sa position, sa largeur et son arrêt
-du curseur. L’impression les lit comme une partie du saut.
+Les espaces saisies au tout début de la ligne qui suit un saut de ligne forcé sont également traitées comme du texte saisi, dotées chacune de leur position, de leur chasse et d’un arrêt de curseur, alors que l’impression les assimile au saut lui-même.
 
 <table>
   <thead>
@@ -309,54 +222,22 @@ du curseur. L’impression les lit comme une partie du saut.
   </tbody>
 </table>
 
-Après une barre oblique inverse qui termine une ligne, toutes les espaces
-par lesquelles commence la ligne suivante sont du texte. Après `\\`, la
-première espace clôt le saut, comme à l’impression, et seules les espaces qui
-la suivent sont du texte. Un texte sans espace tapée après ses sauts se met
-donc en page de la même façon avec l’option et sans elle. Une ligne entre
-deux sauts qui ne contient que des espaces les montre une par une. (Jusqu’à
-postext 1.108, la mise en page d’édition supprimait ces espaces.)
+Après une barre oblique inverse en fin de ligne, toutes les espaces ouvrant la ligne suivante comptent comme du texte. Après `\\`, la première espace clôt la syntaxe du saut (comme à l’impression), et seules les espaces suivantes deviennent du texte. Un texte sans espace après ses sauts se compose donc à l’identique dans les deux modes, et une ligne composée uniquement d’espaces entre deux sauts les affiche une à une. (Jusqu’à postext 1.108, la mise en page d’édition supprimait ces espaces.)
 
 ### Lignes qu’ouvre un saut de ligne forcé
 
-Avec l’option, chaque saut de ligne forcé a sa ligne : dans un paragraphe,
-une citation, un élément de liste, un titre composé dans le texte, un titre
-peint par un design (le bandeau qui ouvre un chapitre compris) et, dans un
-exercice, son énoncé, ses options, ses affirmations vrai ou faux et les deux
-côtés d’une paire à relier. Au milieu d’un texte, les mots qui suivent le
-saut commencent la ligne suivante. À la fin, le saut ouvre une ligne vide,
-et le curseur qui le suit s’y tient. Ce que la mise en page écrit après le
-texte (les cases d’une affirmation, les options suivantes d’une rangée)
-passe avec lui sur cette ligne.
+En mode `editing`, chaque saut de ligne forcé ouvre effectivement une ligne : dans les paragraphes, citations, éléments de liste, titres composés dans le flux, titres peints par un design (bandeau d’ouverture de chapitre inclus) ainsi que dans l’énoncé, les options, les affirmations vrai/faux et les deux colonnes d’une paire à relier. Au milieu d’un bloc, le texte suivant repart à la ligne ; en fin de bloc, le saut ouvre une ligne vide où se pose le curseur, entraînant avec lui tout élément placé par la mise en page en fin de texte (cases vrai/faux, options suivantes sur une rangée).
 
-- Un titre composé dans le texte coupe sa ligne à `\\`. À l’impression, il
-  y reste une espace.
-- Une référence, un appel de note ou une citation qui termine le texte avant
-  un saut laisse le saut après elle.
-- Les espaces tapées avant un saut débordent de la ligne, comme à la fin
-  d’un paragraphe, si bien que la ligne n’est pas coupée sur elles. Dans une
-  paire qu’un cadre dessine, elles vont avec le saut, comme dans un titre.
-- Un saut au bord d’un côté d’une paire, contre la flèche ou au début de
-  l’élément, reste avec son côté : celui qui ouvre un côté laisse une ligne
-  vide avant ses mots, et celui qui termine le côté gauche une ligne vide
-  après eux, chacune avec son curseur.
-- Dans les paires composées en rangées de texte (`match.look: 'letters'`, sur
-  une page horizontale), les mots qui suivent un saut dans un côté droit
-  commencent la ligne suivante dans la colonne de droite. Un saut à la fin du
-  côté ouvre sa ligne vide au début de la rangée.
-- Les mots d’un exercice qui les place dans un ordre à lui ou dans une
-  grille (morceaux mélangés, mots à chercher, réponses de mots croisés)
-  n’ont pas de ligne pour un saut, pas plus que les vers, qui composent
-  chaque ligne telle qu’elle est écrite.
+- Un titre composé dans le texte passe à la ligne à `\\`, là où l’impression conserve une simple espace.
+- Lorsqu’une référence, un appel de note ou une citation termine la ligne avant le saut, le saut reste positionné après elle.
+- Les espaces saisies juste avant un saut débordent de la ligne, comme en fin de paragraphe, afin de ne pas provoquer de coupure artificielle. Dans une paire dessinée dans un cadre, elles suivent le saut comme dans un titre.
+- Un saut placé en bordure d’un membre d’une paire (contre la flèche ou en tête d’élément) reste attaché à son membre : en début de membre, il ouvre une ligne vide au-dessus du texte ; en fin de membre gauche, une ligne vide au-dessous, chacune avec son propre curseur.
+- Dans les paires composées en colonnes alignées (`match.look: 'letters'`, sur page horizontale), la suite d’un saut dans le membre de droite passe à la ligne dans la colonne de droite ; un saut en fin de membre ouvre sa ligne vide en début de rangée.
+- Les exercices dont le moteur réorganise les mots ou construit une grille (mots mêlés, mots à remettre en ordre, mots croisés) n’ouvrent pas de ligne pour un saut, pas plus que les blocs de vers, qui composent déjà chaque ligne telle qu’elle est écrite.
 
 ### Lignes vides d’un poème
 
-Un poème composé vers à vers (`:::verse`) lit chaque ligne comme un vers et
-une ligne blanche comme la fin d’une strophe : une ligne vide d’un poème a
-donc une forme à elle, une barre oblique inverse seule sur sa ligne. Une
-seule barre oblique inverse en fin de vers le termine, comme un saut de ligne
-forcé termine une ligne de paragraphe, et ne s’imprime pas : `Un\` est le
-vers `Un`.
+Dans un poème composé vers à vers (`:::verse`), chaque ligne correspond à un vers et chaque ligne blanche marque une fin de strophe. Une ligne vide à l’intérieur d’une strophe adopte donc une syntaxe dédiée : une barre oblique inverse isolée sur sa ligne. De même, une barre oblique inverse unique en fin de vers termine ce vers (à la manière d’un saut de ligne forcé) sans s’imprimer : `Un\` produit simplement le vers `Un`.
 
 ```md
 :::verse
@@ -369,40 +250,22 @@ And grace my fears relieved
 :::
 ```
 
-Ce poème a deux strophes : une ligne vide, un vers, une ligne vide et un
-vers ; puis une strophe d’une seule ligne vide.
+Ce poème compte deux strophes : d’abord une ligne vide, un vers, une ligne vide et un vers ; puis une strophe réduite à une ligne vide.
 
-- La ligne vide est une ligne de sa strophe, sans texte. Elle garde le
-  retrait écrit avant sa barre oblique inverse, `+ \` est une ligne en
-  escalier vide, et elle ne prend pas de numéro de ligne.
-- Son curseur se tient à sa barre oblique inverse. Après le texte d’un vers
-  qui finit par une barre oblique inverse, le curseur se tient à cette
-  barre : ce qu’on y tape donne `x\`, le vers `x`.
-- Une strophe dont le dernier vers finit par une barre oblique inverse a la
-  fin de son texte à cette barre (`breakEnd` du bloc). Son étendue couvre
-  toujours tous ses vers : elle passe la barre et, dans la dernière strophe
-  d'un poème, va jusqu'à la fin du `:::` fermant, comme celle d'une strophe
-  dont le dernier vers finit par du texte. Jusqu'à postext 1.114.5 une telle
-  strophe finissait à la barre, et une ligne vide finale et la clôture
-  fermante restaient hors de tout bloc.
-- Deux barres obliques inverses ou plus en fin de vers sont du texte, et une
-  ligne blanche ou une ligne d’espaces termine une strophe, comme avant.
-- Le texte se lit de la même façon avec `editing` et sans : l’impression
-  compose aussi la ligne vide.
+- La ligne vide occupe une ligne de la strophe sans texte, conserve le retrait qui précède sa barre oblique inverse (`+ \` crée une ligne vide en escalier) et ne reçoit pas de numéro de vers.
+- Son curseur se place sur cette barre oblique inverse. À la fin d’un vers terminé par `\`, le curseur se tient également devant cette barre : toute frappe s’insère avant elle (`x\`, composé `x`).
+- Une strophe dont le dernier vers s’achève par `\` arrête la fin de son texte à cette barre (`breakEnd` du bloc). Son étendue couvre néanmoins l’ensemble de ses vers — elle englobe la barre et, pour la dernière strophe, s’étend jusqu’au `:::` de fermeture, exactement comme une strophe terminée par du texte. (Jusqu’à postext 1.114.5, une telle strophe s’arrêtait à la barre, laissant une ligne vide finale et la clôture `:::` hors de tout bloc.)
+- Deux barres obliques inverses ou plus en fin de vers s’impriment comme du texte, et une ligne blanche ou uniquement composée d’espaces continue de séparer deux strophes.
+- Ce balisage s’interprète à l’identique avec ou sans `editing` : l’impression compose elle aussi ces lignes vides.
 
-Un système hôte écrit Entrée dans un poème (et Maj + Entrée, la même touche
-en vers) comme un saut de ligne au curseur. Une barre oblique inverse se
-place avant le saut quand aucun texte ne précède le curseur sur sa ligne, et
-une autre après quand rien du tout ne suit le curseur sur sa ligne, pas même
-une barre oblique inverse qui la termine. Le curseur se place après le saut
-de ligne.
+Lors de la frappe, l’application hôte traduit Entrée dans un poème (tout comme Maj + Entrée, équivalent en poésie) en un saut de ligne au curseur. Elle ajoute une barre oblique inverse avant le saut si aucun texte ne précède le curseur sur la ligne, et une barre après le saut si rien ne suit le curseur (pas même une barre finale), puis place le curseur après le saut.
 
 <table>
   <thead>
     <tr>
-      <th>Où est le curseur</th>
+      <th>Position du curseur</th>
       <th>Ce qu’écrit l’hôte</th>
-      <th>Les lignes qui en résultent</th>
+      <th>Résultat composé</th>
     </tr>
   </thead>
   <tbody>
@@ -434,56 +297,24 @@ de ligne.
   </tbody>
 </table>
 
-Retour arrière au début d’une ligne efface le saut de ligne qui la précède
-et, quand la ligne du dessus finit par une barre oblique inverse, cette
-barre aussi. Une nouvelle strophe d’une seule ligne vide est une ligne
-blanche et `\` après le dernier vers de la strophe. (Jusqu’à postext 1.114,
-la barre oblique inverse qui terminait un vers s’imprimait, et un poème
-n’avait pas de ligne vide.)
+Retour arrière en début de ligne supprime le saut de ligne précédent — ainsi que la barre oblique inverse finale éventuelle de la ligne du dessus. Pour ouvrir une nouvelle strophe composée d’une seule ligne vide, on insère une ligne blanche suivie de `\` après le dernier vers. (Jusqu’à postext 1.114, la barre oblique inverse finale s’imprimait et un poème ne comportait pas de lignes vides.)
 
 ### Titres peints par un design
 
-Un titre peint par un design (le bandeau qui ouvre un chapitre, la page d’une
-partie, un titre dessiné avec son propre design) garde les espaces tapées là
-où il commence et après son saut de ligne forcé, chacune à sa place, en texte
-horizontal comme vertical. Un texte de design justifié les garde à leur
-largeur naturelle, si bien que seules les espaces entre les mots s’étirent.
-Un titre chinois ou japonais composé par le compositeur CJK les garde aussi.
-Sous une lettrine, elles restent à l’écart.
+Un titre peint par un design (bandeau d’ouverture de chapitre, page de partie ou titre doté de son propre habillage) préserve également les espaces initiales et celles suivant un saut de ligne forcé, en composition horizontale comme verticale. Lorsque le texte d’un design est justifié, ces espaces gardent leur chasse naturelle afin que seules les espaces entre mots s’étirent. Un titre chinois ou japonais traité par le compositeur CJK les conserve de la même façon ; sous une lettrine, en revanche, elles restent à l’écart.
 
-Un titre trop long pour son bandeau, comme celui que laisse Retour arrière
-au début du premier paragraphe d’un chapitre, est composé en entier, à la
-taille que lui donne le design : toutes ses lignes, avec un curseur sur sa
-ligne à chaque position. Le bandeau grandit avec le titre ; un titre plus
-haut que la page se poursuit au-delà de son pied. Un texte de design dont
-l’`overflow` coupe le titre à une ligne à l’impression (`'ellipsis-end'`,
-`'clip'`) le répartit en lignes à sa largeur pendant l’édition, et la coupe
-reste signalée (`designTextTruncated`). Une référence (`:ref{…}`) ou un
-appel de note du titre est une seule place : le curseur se tient avant son
-libellé ou après. L’impression compose le titre comme avant. (Jusqu’à
-postext 1.114, un titre qui contenait une référence perdait ses curseurs,
-qui se tenaient tous au bord du bandeau.)
+Si un titre devient trop long pour son bandeau — par exemple après un Retour arrière fusionnant le début du premier paragraphe avec le titre du chapitre — il est composé intégralement au corps du design, sur autant de lignes que nécessaire, avec un curseur valide à chaque position. Le bandeau s’adapte à cette hauteur, dépassant au besoin le pied de page. Lorsqu’un texte de design configuré avec `overflow` sur `'ellipsis-end'` ou `'clip'` devrait être tronqué sur une seule ligne à l’impression, il passe à la ligne à sa largeur pendant l’édition tout en continuant d’émettre l’avertissement `designTextTruncated`. Une référence (`:ref{…}`) ou un appel de note dans le titre forme un bloc atomique : le curseur se pose juste avant ou juste après son libellé. L’impression reste inchangée. (Jusqu’à postext 1.114, un titre contenant une référence perdait ses curseurs, tous rabattus sur le bord du bandeau.)
 
 ### Ce que l’option laisse de côté
 
-- Les cellules des tableaux. Un tableau est une ressource, pas du texte du
-  Markdown du chapitre, et le curseur ne se pose pas dans ses cellules.
-- Un livre entier mis en page comme un seul document avec plusieurs styles de
-  chapitre (`PostextContent.chapters`) est mis en page sans l’option. Mettez
-  en page à part le chapitre en cours d’écriture.
+- **Les cellules de tableau.** Un tableau étant une ressource externe et non du Markdown de chapitre, le curseur ne pénètre pas dans ses cellules.
+- **Les livres entiers multi-styles (`PostextContent.chapters`).** Un livre composé d’un seul tenant avec plusieurs styles de chapitre s’exécute toujours sans `editing` ; composez isolément le chapitre en cours de rédaction.
 
 ## Le curseur et ses touches
 
-`caret: true` dessine un curseur sur les pages de n’importe quelle
-visionneuse ; `editable: true` l’inclut. Les deux ont besoin de `markdown` et
-sont sans effet avec `selectable: false`. Un clic place le curseur, Maj +
-clic et un glissé étendent la sélection à partir de lui, un double clic
-prend un mot et un triple clic un paragraphe ; un glissé qui suit l’un ou
-l’autre continue par mots ou par paragraphes.
+`caret: true` active le dessin du curseur sur les pages dans n’importe quelle visionneuse, et `editable: true` l’inclut automatiquement. Ces deux options requièrent `markdown` et restent inopérantes si `selectable: false` est activé. Un clic pose le curseur ; Maj + clic ou un cliquer-glisser étendent la sélection depuis ce point ; un double clic sélectionne un mot et un triple clic un paragraphe (un glisser consécutif prolonge la sélection mot par mot ou paragraphe par paragraphe).
 
-Les flèches veulent dire ce qu’elles montrent sur la feuille. Sur une page
-composée de droite à gauche, ← avance dans le texte ; sur une page verticale,
-↑ et ↓ parcourent la ligne et ← et → changent de ligne.
+Les touches directionnelles respectent toujours le sens visuel sur la page. Dans une composition de droite à gauche, ← fait avancer dans la lecture ; dans une composition verticale, ↑ et ↓ suivent la colonne tandis que ← et → passent d’une ligne à l’autre.
 
 <table>
   <thead>
@@ -495,139 +326,70 @@ composée de droite à gauche, ← avance dans le texte ; sur une page vertica
   <tbody>
     <tr>
       <td>← → ↑ ↓</td>
-      <td>Un caractère le long de la ligne ou une ligne en travers, tels que l’œil les voit : d’une colonne et d’une page à l’autre, y compris dans un texte de droite à gauche ou vertical. Une suite de ↑ et de ↓ garde sa place le long de la ligne. Avec une sélection, une flèche le long de la ligne va à l’extrémité de la sélection de ce côté.</td>
+      <td>Déplace d’un caractère le long de la ligne ou d’une ligne à l’autre selon l’orientation visuelle — en traversant colonnes et pages, y compris en texte arabe ou vertical. Une série de ↑ / ↓ mémorise la position horizontale (ou verticale) sur la ligne. En présence d’une sélection, une flèche dans le sens de la ligne la réduit à son bord correspondant.</td>
     </tr>
     <tr>
       <td>Option (macOS) ou Ctrl (Windows, Linux) avec ← →</td>
-      <td>Un mot. Vers l’avant, il s’arrête à la fin du mot sur macOS et au début du mot suivant ailleurs, comme le fait chaque système.</td>
+      <td>Saute d’un mot. Vers l’avant, le curseur s’arrête en fin de mot sur macOS et au début du mot suivant sur les autres systèmes, conformément aux usages de chaque OS.</td>
     </tr>
     <tr>
       <td>Option ou Ctrl avec ↑ ↓</td>
-      <td>Le début ou la fin du paragraphe ; si l’on appuie de nouveau à cet endroit, ceux du paragraphe précédent ou suivant</td>
+      <td>Atteint le début ou la fin du paragraphe ; un second appui à cette extrémité passe à la limite du paragraphe précédent ou suivant.</td>
     </tr>
     <tr>
       <td>⌘ avec ← → (macOS), Début, Fin</td>
-      <td>Les bords de la ligne telle que la page la coupe</td>
+      <td>Rejoint le bord de la ligne visuelle telle que coupée sur la page</td>
     </tr>
     <tr>
       <td>⌘ avec ↑ ↓ (macOS), Ctrl avec Début ou Fin (Windows, Linux)</td>
-      <td>Le début ou la fin du texte</td>
+      <td>Rejoint le début ou la fin du texte</td>
     </tr>
     <tr>
       <td>Page précédente, Page suivante</td>
-      <td>Une vue ; une double page avec des pages en vis-à-vis</td>
+      <td>Avance ou recule d’une vue (ou d’une double page en affichage en vis-à-vis)</td>
     </tr>
     <tr>
-      <td>Maj avec n’importe laquelle de ces touches</td>
-      <td>Étend la sélection</td>
+      <td>Maj combinée à l’une de ces touches</td>
+      <td>Étend ou ajuste la sélection</td>
     </tr>
     <tr>
       <td>⌘ A ou Ctrl A</td>
-      <td>Le texte entier</td>
+      <td>Sélectionne tout le texte</td>
     </tr>
     <tr>
       <td>Échap</td>
-      <td>La sélection se réduit à son focus</td>
+      <td>Réduit la sélection à son extrémité active (<code>focus</code>)</td>
     </tr>
   </tbody>
 </table>
 
-La première touche qui déplace le curseur, avant tout clic, le pose au
-premier endroit de la page affichée. Les touches que le système se réserve
-(Ctrl avec une flèche sur macOS, Alt ou la touche Windows ailleurs) lui sont
-laissées.
+Avant tout clic, la première touche de navigation place le curseur à la première position de la page affichée. Les raccourcis réservés au système d’exploitation (Ctrl + flèches sur macOS, Alt ou touche Windows ailleurs) lui sont laissés intacts.
 
-`viewer.caret` vaut `{ anchor, focus, affinity }`, des positions dans le
-Markdown. `affinity` dit à quelle ligne le curseur reste attaché quand une
-ligne se coupe à sa position (`'upstream'` la fin de la ligne,
-`'downstream'` le début de la suivante). `setCaret(offset)` ou
-`setCaret({ anchor, focus })` le place depuis le code, et `caretchange`
-signale chaque déplacement avec `caret`, `source` et `rect` (l’endroit où le
-curseur est dessiné, tel que `caretRect` y répond). La visionneuse ne défile
-que du strict nécessaire pour garder visible la ligne du curseur. Quand le
-curseur arrive sur une autre ligne, un lecteur d’écran entend cette ligne
-(`labels.caretLine`).
+`viewer.caret` expose `{ anchor, focus, affinity }`, exprimés en décalages dans le Markdown. `affinity` précise à quelle ligne visuelle s’attache le curseur lorsque le décalage tombe exactement sur un saut de ligne (`'upstream'` pour la fin de la ligne, `'downstream'` pour le début de la suivante). `setCaret(offset)` ou `setCaret({ anchor, focus })` positionne le curseur par programme, et l’événement `caretchange` signale chaque mouvement avec `caret`, `source` et `rect` (le rectangle de dessin retourné par `caretRect`). La visionneuse ne fait défiler la vue que du strict nécessaire pour garder la ligne active à l’écran. À chaque changement de ligne, les lecteurs d’écran annoncent la nouvelle ligne via `labels.caretLine`.
 
-Le curseur n’est dessiné que pendant que la visionneuse a le focus et que
-rien n’est sélectionné. Il clignote par une minuterie, non par une animation
-CSS, et porte la classe `pv-off` tant qu’il n’est pas dessiné ; une personne
-qui a demandé moins de mouvement le voit fixe. `--pv-caret` et
-`--pv-caret-width` règlent son apparence.
+Le curseur n’est tracé que lorsque la visionneuse détient le focus et qu’aucune plage n’est sélectionnée. Il clignote à l’aide d’un minuteur JavaScript — plutôt que d’une animation CSS — en alternant la classe `pv-off`, et reste fixe si l’utilisateur a activé la préférence système de réduction des mouvements. Les variables CSS `--pv-caret` et `--pv-caret-width` personnalisent sa couleur et son épaisseur.
 
 ### Où se tient le curseur
 
-Chaque position du Markdown a un curseur, et parcourir les positions dans
-l’ordre ne le fait jamais reculer le long d’une ligne. Les positions situées
-dans une syntaxe qui ne peint rien (`**`, l’adresse d’un lien) partagent la
-place du caractère peint le plus proche. Ces règles valent à l’impression
-comme dans la mise en page d’édition :
+Toute position du Markdown possède un emplacement sur la page, et avancer de façon monotone dans le texte ne fait jamais reculer le curseur le long d’une ligne. Les décalages situés à l’intérieur d’une syntaxe invisible (`**`, URL d’un lien) partagent la position du glyphe imprimé le plus proche. Ces principes valent autant pour l’impression que pour le mode d’édition :
 
-- **À l’intérieur d’un mot**, le curseur se tient au bord de chaque lettre,
-  mesuré dans la police, le corps, l’interlettrage et les capitales avec
-  lesquels le mot est peint. `caretAt` sur la première moitié d’une lettre
-  répond par la position qui la précède, sur la seconde moitié par celle qui
-  la suit. Un trait d’union conditionnel ou une espace sans chasse qui
-  n’imprime rien ne prend pas de place : les positions qui le précèdent et le
-  suivent se tiennent au même endroit.
-- **Dans un exposant ou un indice**, le curseur prend la boîte de l’exposant
-  ou de l’indice, si bien que la ligne par laquelle `caretRect` répond en a
-  la hauteur et se tient à son niveau. Là où un indice est placé sous un
-  exposant (`x~i~^2^`), les deux commencent au même point de la ligne et
-  chacun a ses arrêts : `caretAt` les distingue par la hauteur du point.
-- **Sans `affinity`**, `caretRect` répond par l’un des deux côtés de la
-  position : la place `'downstream'` partout sauf là où une ligne se coupe,
-  et là, la fin de la ligne. Là où un paragraphe se poursuit dans la colonne
-  ou la page suivante, la position après le dernier caractère de la colonne
-  se tient à la fin de la dernière ligne de cette colonne.
-- **Un titre peint par un design** reçoit le curseur sur sa propre ligne, au
-  caractère, et les touches le parcourent comme un paragraphe. Le numéro et
-  le libellé que le design écrit à côté n’ont pas d’arrêt. Dans une écriture
-  qui lie ses lettres (arabe, syriaque), chaque lettre a sa propre place,
-  mesurée dans la forme qu’elle prend à l’intérieur de son mot, et les
-  lettres qu’une police compose en un seul glyphe s’en partagent la largeur.
-- **Une puce** (`:chip[…]`) reçoit le curseur parmi ses lettres, chacune au
-  bord que peint la page. Les positions avant et après la puce se tiennent
-  des deux côtés de sa boîte. Une puce composée de droite à gauche se lit à
-  partir de sa droite.
-- **Un exercice** a un arrêt du curseur à chaque caractère qu’une personne a
-  écrit : son énoncé, ses options, les deux côtés d’une paire à relier, les
-  éléments à ordonner ou à classer et les mots de sa banque, dans l’ordre où
-  l’exercice les imprime. Ce que la mise en page écrit (le numéro, les
-  lettres des options, un blanc) n’a pas d’arrêt, et ce qu’un exercice
-  dessine à partir de ses mots (la grille de mots croisés ou de mots mêlés,
-  une opération posée en colonnes) n’est pas un endroit pour un curseur. Le
-  curseur placé avant la première lettre d’un mot d’une banque se tient à
-  cette lettre, à l’intérieur de la boîte. Une partie vide a un arrêt, là où
-  ses mots commencent.
-- **Une position à l’intérieur des marques avec lesquelles une boîte est
-  écrite** (la ligne qui ouvre un exercice, la flèche d’une paire, la barre
-  d’une banque, un `:::` de fermeture) n’a pas de caractère sur la page.
-  `caretRect` répond par le plus proche entre la fin du texte qui précède et
-  le début de celui qui suit, à l’intérieur de la boîte.
-- **Une marque qui n’imprime rien** (`:index{…}`) au début ou à la fin d’un
-  paragraphe fait partie du paragraphe : ses positions se placent au début de
-  la première ligne du paragraphe, ou à la fin de la dernière.
-- **Une note que la mise en page écrit** (un lien imprimé sous forme de note)
-  ne prend jamais le curseur d’une position du paragraphe qui l’appelle.
-- **Un signe suspendu au-delà de la fin d’une ligne**
-  (`cjk.hangingPunctuation`) se tient hors de la boîte de son bloc, et un
-  point sur lui répond par le curseur qui le suit.
-- **Sur une page qui contient une bande dessinée en strip**, `caretAt` ne
-  répond par une bulle que pour un point du strip : la bulle qui se trouve
-  sous le point, ou le lettrage du strip le plus proche de lui. Tout autre
-  point de la page répond par le texte qui se trouve dessous, et le curseur
-  d’une position des mots d’une bulle se tient dans la bulle.
+- **À l’intérieur d’un mot**, le curseur s’arrête au bord de chaque lettre, mesuré avec la police, le corps, l’interlettrage et les petites ou grandes capitales réellement peints. `caretAt` interrogé sur la première moitié d’un glyphe renvoie le décalage qui précède la lettre, et sur la seconde moitié celui qui la suit. Une césure conditionnelle ou une espace sans chasse qui ne s’imprime pas n’occupe aucune largeur : les positions avant et après coïncident.
+- **Dans un exposant ou un indice**, le curseur adopte la boîte de l’exposant ou de l’indice : la ligne retournée par `caretRect` en épouse la hauteur et l’alignement vertical. Lorsqu’un indice est empilé sous un exposant (`x~i~^2^`), les deux partagent la même abscisse de départ mais conservent chacun leurs arrêts, que `caretAt` distingue d’après la hauteur du pointeur.
+- **Sans `affinity` explicite**, `caretRect` choisit la position `'downstream'` partout, sauf à l’endroit exact où la ligne se coupe, où il préfère la fin de la ligne. Lorsqu’un paragraphe se poursuit dans la colonne ou la page suivante, la position après le dernier caractère de la colonne reste accrochée en fin de dernière ligne de cette colonne.
+- **Un titre peint par un design** place le curseur directement sur sa ligne, caractère par caractère, avec la même navigation qu’un paragraphe ; le numéro et l’étiquette ajoutés par le design restent inaccessibles au curseur. Dans une écriture cursive à ligatures (arabe, syriaque), chaque lettre dispose de sa position dans sa forme contextuelle réelle, et les lettres fondues en une ligature par la fonte se partagent équitablement la largeur du glyphe.
+- **Une puce** (`:chip[…]`) accueille le curseur lettre par lettre dans son rendu sur la page, tandis que les décalages précédant et suivant la puce encadrent sa boîte extérieure. Une puce composée de droite à gauche se parcourt à partir de la droite.
+- **Un exercice** propose un arrêt à chaque caractère saisi par l’auteur — énoncé, options, deux colonnes d’une paire à relier, éléments à classer ou à ordonner, mots de banque dans leur ordre d’affichage. Tout élément généré par la composition (numérotation, lettres des options, blancs) est ignoré, et les tracés géométriques dérivés des mots (grilles de mots croisés ou mêlés, opérations posées) ne reçoivent pas de curseur. Avant la première lettre d’un mot de banque, le curseur se pose sur cette première lettre à l’intérieur de la pastille ; toute partie vide dispose d’un arrêt là où son texte débutera.
+- **Les décalages situés dans les délimiteurs d’un bloc** (ligne d’ouverture d’exercice, flèche d’une paire, barre `|` d’une banque, `:::` de fermeture) n’ayant pas de glyphe sur la page, `caretRect` les rabat sur le bord visible le plus proche — fin du texte précédent ou début du texte suivant à l’intérieur de la boîte.
+- **Une marque invisible** (`:index{…}`) en tête ou en fin de paragraphe appartient au paragraphe : ses positions pointent au tout début de la première ligne ou à la fin de la dernière.
+- **Une note générée par la mise en page** (tel un lien converti en note de bas de page) ne capte jamais le curseur d’une position du paragraphe d’appel.
+- **Une ponctuation suspendue en marge** (`cjk.hangingPunctuation`) déborde hors de la boîte du bloc ; pointer dessus renvoie le curseur situé juste après le signe.
+- **Sur une page contenant un strip de bande dessinée**, `caretAt` ne vise les bulles que lorsque le pointeur tombe sur le strip : il sélectionne la bulle sous le curseur ou le lettrage le plus proche. Partout ailleurs sur la page, il cible le texte courant sous-jacent, et le curseur d’un texte de bulle reste bien à l’intérieur de sa bulle.
 
-Ce sont les réponses de la géométrie du moteur, que la visionneuse dessine.
-Un hôte qui dessine son propre curseur lit les mêmes réponses
-([Le texte sur la page](/fr/docs/integration-geometry)).
+Cette géométrie provient directement du moteur de composition, que la visionneuse se contente de tracer. Si vous dessinez votre propre curseur, vous interrogez exactement les mêmes fonctions ([Le texte sur la page](/fr/docs/integration-geometry)).
 
 ### Un hôte qui approuve chaque déplacement
 
-Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
-sélection partagée avec d’autres) écoute `selectionrequest`, ou active
-`controlledSelection` et répond à chaque demande par `setSelection` ; voir
-[la visionneuse de pages](/fr/docs/integration-viewer#la-sélection-aux-mains-de-lhôte).
+Si l’application hôte doit filtrer ou arbitrer chaque déplacement du curseur (zone verrouillée, sélection collaborative), elle écoute `selectionrequest` ou active `controlledSelection` et valide chaque requête via `setSelection` ; voir [la visionneuse de pages](/fr/docs/integration-viewer#la-sélection-aux-mains-de-lhôte).
 
 ## La surface de saisie et l’événement `edit`
 
@@ -639,22 +401,11 @@ viewer.on('edit', (e) => {
 });
 ```
 
-Avec `editable`, la visionneuse garde le focus du clavier dans une surface de
-saisie qu’elle maintient au curseur : la fenêtre de l’IME, le menu des accents
-et la bulle de dictée s’ouvrent donc là où la personne écrit. La surface
-contient le texte du paragraphe du curseur tel qu’il se lit : c’est de lui
-qu’un IME repart pour reconvertir, qu’un clavier tire ses prédictions, et
-c’est lui que prononce un lecteur d’écran. Parmi les lettres d’une puce, elle
-contient les mots de la puce. `labels.input` la nomme (par défaut
-`'Page text'`). Donner le focus à l’élément de la visionneuse
-(`viewer.element.focus()`) le donne à la surface.
+Lorsque `editable` est activé, la visionneuse maintient le focus clavier dans une surface de saisie qu’elle repositionne au niveau du curseur : la fenêtre de l’IME, le sélecteur d’accents et la bulle de dictée s’ouvrent ainsi exactement à l’endroit où l’on écrit. Cette surface contient le texte en clair du paragraphe courant — c’est sur lui que s’appuient l’IME pour la reconversion, le clavier pour ses suggestions prédictives et le lecteur d’écran pour la lecture vocale. À l’intérieur d’une puce, elle ne contient que les mots de cette puce. `labels.input` lui donne son libellé accessible (`'Page text'` par défaut). Donner le focus à la visionneuse (`viewer.element.focus()`) le transmet directement à cette surface.
 
-`editable` change sur une visionneuse en place : `setOptions({ editable: false })`
-désactive l’écriture et laisse les pages telles qu’elles sont.
-`viewer.editable` dit si les pages reçoivent du texte en ce moment.
+L’option `editable` peut basculer à chaud : `setOptions({ editable: false })` fige la saisie sans altérer les pages affichées, et `viewer.editable` indique si les pages acceptent actuellement la frappe.
 
-La visionneuse ne change rien au texte. Elle dit ce que la personne a fait,
-et les pages changent quand l’hôte lui remet le document suivant.
+Rappelons que la visionneuse ne touche jamais au texte : elle se borne à décrire l’action de l’utilisateur, et les pages ne se mettent à jour que lorsque l’hôte lui confie la nouvelle composition.
 
 <table>
   <thead>
@@ -666,41 +417,40 @@ et les pages changent quand l’hôte lui remet le document suivant.
   <tbody>
     <tr>
       <td><code>inputType</code></td>
-      <td>Le nom que la spécification Input Events donne à la modification : <code>insertText</code>, <code>insertReplacementText</code> (une correction orthographique), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> et leurs jumeaux <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code>, et tout ce que le navigateur envoie d’autre</td>
+      <td>Le nom normalisé issu de la spécification Input Events : <code>insertText</code>, <code>insertReplacementText</code> (correction orthographique), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> ainsi que leurs équivalents <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code>, et tout autre type émis par le navigateur.</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>Le Markdown que la modification remplace : la sélection ; à partir du curseur, l’unité qu’emporte une suppression (un caractère, un mot, la ligne telle que la page la coupe) ; ou le texte qu’une composition a mis jusque-là</td>
+      <td>La plage du Markdown à remplacer : la sélection active ; depuis le curseur, l’unité visée par une suppression (caractère, mot ou fin/début de ligne visuelle) ; ou le fragment déjà inséré par une composition en cours.</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td>Le texte tapé ou composé. Absent quand la modification n’en apporte pas, et pour un collage ou un dépôt.</td>
+      <td>Le texte saisi ou composé. Absent pour les suppressions, les collages et les dépôts.</td>
     </tr>
     <tr>
       <td><code>dataTransfer</code></td>
-      <td>Les données du presse-papiers ou du glisser, pour un collage ou un dépôt. Lisez-les dans le gestionnaire : le navigateur les vide ensuite.</td>
+      <td>Les données du presse-papiers ou du glisser-déposer pour un collage ou un dépôt. Lisez-les de façon synchrone dans le gestionnaire, car le navigateur les purge juste après.</td>
     </tr>
     <tr>
       <td><code>composing</code></td>
-      <td>Une composition est en cours et ceci en est un état, que le suivant remplacera</td>
+      <td><code>true</code> lorsqu’une composition est en cours et que cet état sera remplacé par le suivant.</td>
     </tr>
     <tr>
       <td><code>selection</code>, <code>pending</code></td>
-      <td>La sélection à partir de laquelle la plage a été calculée, et si c’était celle de l’hôte (voir <a href="#une-mise-en-page-plus-lente-quune-touche">Une mise en page plus lente qu’une touche</a>)</td>
+      <td>La sélection utilisée pour calculer <code>range</code>, et un booléen indiquant si elle provient de l’hôte (voir <a href="#une-mise-en-page-plus-lente-quune-touche">Une mise en page plus lente qu’une touche</a>).</td>
     </tr>
     <tr>
       <td><code>originalEvent</code></td>
-      <td>L’événement du navigateur, quand il y en a un</td>
+      <td>L’événement DOM d’origine, lorsqu’il existe.</td>
     </tr>
     <tr>
       <td><code>preventDefault()</code>, <code>defaultPrevented</code></td>
-      <td>L’hôte refuse la modification : la commande Couper laisse alors le presse-papiers intact et une composition prend fin</td>
+      <td>Permet à l’hôte de refuser la modification : un Couper annulé laisse alors le presse-papiers intact et une composition en cours est interrompue.</td>
     </tr>
   </tbody>
 </table>
 
-L’événement a la forme que prend `applyEdit` : un hôte le transmet donc tel
-quel.
+L’objet événement respecte exactement la signature attendue par `applyEdit` : l’hôte peut donc le lui transmettre tel quel.
 
 ### Les touches qui modifient
 
@@ -739,36 +489,17 @@ quel.
   </tbody>
 </table>
 
-Aucun navigateur n’envoie un événement de saisie pour chacune de ces actions
-(gras, italique, annuler, rétablir), ni pour une Entrée ou un Retour arrière
-sur lesquels l’élément n’a pas de prise. La visionneuse les signale d’après
-les touches : un hôte reçoit donc la même liste de modifications dans tous
-les navigateurs.
+Les navigateurs n’émettent pas tous un événement de saisie pour chacun de ces raccourcis (gras, italique, annuler, rétablir), ni pour une touche Entrée ou un Retour arrière lorsque l’élément sous-jacent ne gère pas la structure. La visionneuse les synthétise donc à partir des touches pressées, garantissant à l’hôte une séquence d’événements uniforme d’un navigateur à l’autre.
 
 ### Les compositions
 
-Un IME, une touche morte et le menu des accents composent le texte par
-étapes. Avec `composition: 'steps'` (la valeur par défaut), chaque état
-arrive comme un `edit` avec `composing: true` : le premier remplace la
-sélection, chacun des suivants remplace ce que le précédent a mis, et le
-dernier est `insertFromComposition` avec `composing: false`. La page montre
-le texte composé mis en page là où il se tiendra, souligné. Avec
-`composition: 'commit'`, seule la fin est signalée, en une seule
-modification, et entre-temps la visionneuse dessine elle-même le texte
-composé au curseur (l’élément `.pv-composition`). Un hôte qui partage son
-texte avec d’autres rédacteurs prend `'commit'`, pour qu’un mot à moitié
-composé ne leur parvienne jamais. `composition` change sur une visionneuse
-en place.
+Les méthodes de saisie (IME), touches mortes et menus d’accents élaborent le texte en plusieurs étapes. Avec `composition: 'steps'` (comportement par défaut), chaque étape émet un événement `edit` avec `composing: true` — le premier remplace la sélection, les suivants remplacent le fragment précédent, et le dernier arrive en `insertFromComposition` avec `composing: false`. La page affiche en temps réel le texte composé à sa place typographique, souligné.
+
+Avec `composition: 'commit'`, seule la validation finale est émise en une opération unique ; pendant la frappe, la visionneuse dessine elle-même le texte provisoire au curseur via l’élément `.pv-composition`. Ce mode est tout indiqué pour l’édition collaborative, afin de ne jamais diffuser un mot en cours de composition aux autres participants. L’option `composition` peut être modifiée à chaud sur une visionneuse active.
 
 ### Le presse-papiers
 
-Copier et Couper écrivent la sélection telle qu’elle se lit (`text/plain`)
-et en Markdown (`text/markdown`). L’option `copyText` de la visionneuse
-remplace le texte brut. Couper est d’abord signalé comme `deleteByCut` ; un
-hôte qui le refuse laisse le presse-papiers tel qu’il était. Un collage
-arrive comme `insertFromPaste` avec le `dataTransfer` du presse-papiers. Le
-texte copié depuis une page de Postext emporte son Markdown, si bien qu’un
-hôte peut le coller avec ses marques :
+Copier et Couper placent dans le presse-papiers la sélection en texte brut (`text/plain`) et en Markdown (`text/markdown`), l’option `copyText` permettant de personnaliser la version texte brut. Couper émet d’abord `deleteByCut` : si l’hôte l’annule avec `preventDefault()`, le presse-papiers reste inchangé. Un collage émet `insertFromPaste` accompagné du `dataTransfer` correspondant. Comme toute copie depuis Postext emporte son Markdown, l’hôte peut recoller le contenu avec son balisage :
 
 ```js
 viewer.on('edit', (e) => {
@@ -782,21 +513,13 @@ viewer.on('edit', (e) => {
 
 ### Une mise en page plus lente qu’une touche
 
-Un hôte dont la mise en page tourne dans un worker a appliqué la
-modification à son texte avant que les pages ne la montrent. Il le dit à la
-visionneuse avec `setPendingSelection(selection)`, la sélection dans son
-propre texte. Jusqu’au `setDocument` suivant (ou à
-`setPendingSelection(null)`) :
+Lorsque la recomposition tourne dans un worker, l’hôte applique la frappe à son texte avant que les pages mises à jour ne reviennent. Il en avertit aussitôt la visionneuse via `setPendingSelection(selection)`, qui indique la nouvelle position du curseur dans son texte. Jusqu’au prochain `setDocument` (ou `setPendingSelection(null)`) :
 
-- les modifications sont signalées par rapport à cette sélection, avec
-  `pending: true` ;
-- une suppression sans sélection ne porte que le curseur, puisque des pages
-  en retard ne permettent pas de connaître l’unité, et `applyEdit` la tire du
-  texte ;
-- les touches qui déplacent le curseur attendent les pages sur lesquelles
-  elles le déplacent.
+- les frappes suivantes sont émises par rapport à cette sélection anticipée, avec `pending: true` ;
+- une suppression sans sélection étendue ne transmet que la position du curseur (puisque les pages en retard ne connaissent pas encore l’unité visuelle à effacer), laissant à `applyEdit` le soin de la résoudre depuis le texte source ;
+- les touches de navigation au curseur patientent jusqu’à réception des pages sur lesquelles s’appuyer.
 
-Des touches tapées en rafale gardent ainsi leur ordre.
+Même en cas de frappe rapide, les événements conservent ainsi leur ordre exact.
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
@@ -806,7 +529,7 @@ import { applyEdit } from 'postext-viewer/markdown';
 const worker = createLayoutWorker();
 const layOut = (md) => worker.build({ markdown: md, editing: true }, config, { tapesKey: 'chapter-3' });
 
-let markdown = chapter; // le texte propre de l’hôte
+let markdown = chapter; // le texte source géré par l’hôte
 const viewer = createViewer(el, { document: await layOut(markdown), markdown, editable: true });
 
 let asked = 0;
@@ -814,21 +537,15 @@ viewer.on('edit', async (e) => {
   const done = applyEdit(markdown, e);
   if (!done) return;
   markdown = done.markdown;
-  viewer.setPendingSelection(done.selection); // le texte de l’hôte est en avance sur les pages
+  viewer.setPendingSelection(done.selection); // le texte de l’hôte devance les pages affichées
   const mine = ++asked;
   const doc = await layOut(markdown);
-  if (mine !== asked) return; // une modification plus récente a sa propre mise en page en route
+  if (mine !== asked) return; // une frappe plus récente a déjà lancé sa propre composition
   viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
 });
 ```
 
-Un hôte dont la mise en page répond dans la même tâche (`buildDocument` sur
-la page) n’a pas besoin de `setPendingSelection`. Le `tapesKey` permet au
-worker de faire partir chaque construction de la précédente ; voir
-[Charger des livres](/fr/docs/integration-books#la-mise-en-page-dans-un-worker).
-La façon dont un nouveau document remplace les pages sans image blanche est
-décrite dans [la visionneuse de
-pages](/fr/docs/integration-viewer#une-nouvelle-mise-en-page).
+Si la composition est synchrone sur le fil principal (`buildDocument` direct), `setPendingSelection` est inutile. Passer un `tapesKey` permet au worker de réutiliser les calculs de la passe précédente ; voir [Charger des livres](/fr/docs/integration-books#la-mise-en-page-dans-un-worker). Le remplacement progressif des pages sans flash blanc est détaillé dans [la visionneuse de pages](/fr/docs/integration-viewer#une-nouvelle-mise-en-page).
 
 ## Écrire une modification dans le Markdown : `applyEdit`
 
@@ -839,26 +556,16 @@ const done = applyEdit(markdown, edit, options);
 // done : { markdown, selection, edits, map }, ou null
 ```
 
-`applyEdit(markdown, edit, options?)` écrit une modification dans le Markdown
-comme le ferait un traitement de texte. C’est une fonction pure sur des
-chaînes, qui n’a besoin ni de visionneuse ni de navigateur. Elle répond par :
+`applyEdit(markdown, edit, options?)` applique une intention d’édition au Markdown à la manière d’un traitement de texte. Pure fonction sur chaînes de caractères, elle ne dépend ni de la visionneuse ni du navigateur et retourne :
 
-- `markdown`, le texte après la modification ;
-- `selection`, `{ anchor, focus, affinity }`, l’endroit où se tient le
-  curseur ensuite, sous la forme que prend le `caret` de `setDocument` ;
-- `edits`, le changement sous forme de remplacements du texte d’avant, dans
-  l’ordre ;
-- `map`, qui convertit n’importe quelle autre position de l’ancien texte en
-  position du nouveau avec `mapOffset` de `postext/annotate`
-  ([Ancres et modifications](/fr/docs/integration-anchors)).
+- `markdown` : le texte mis à jour ;
+- `selection` : `{ anchor, focus, affinity }`, prêt à être transmis comme `caret` à `setDocument` ;
+- `edits` : la liste ordonnée des remplacements effectués sur la chaîne d’origine ;
+- `map` : la carte de correspondance permettant de projeter n’importe quel autre décalage vers le nouveau texte avec `mapOffset` de `postext/annotate` ([Ancres et modifications](/fr/docs/integration-anchors)).
 
-Elle répond par null quand la modification ne change rien : un Retour
-arrière au début du texte, une saisie qui ne change pas le texte
-(`historyUndo`, `historyRedo`).
+La fonction retourne `null` si l’opération est sans effet (Retour arrière au tout début du texte, `historyUndo`, `historyRedo`, etc.).
 
-`edit` vaut `{ inputType, range, text?, dataTransfer? }`, la forme de
-l’événement de la visionneuse. Un bouton propre à l’hôte envoie la même :
-`applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`.
+`edit` suit la structure `{ inputType, range, text?, dataTransfer? }` de l’événement visionneuse. Un bouton de votre barre d’outils peut forger le même objet : `applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`.
 
 <table>
   <thead>
@@ -870,44 +577,42 @@ l’événement de la visionneuse. Un bouton propre à l’hôte envoie la même
   <tbody>
     <tr>
       <td><code>syntax</code></td>
-      <td><code>'text'</code> (par défaut) : le texte tapé et collé est fait des caractères qui le composent, échappés partout où le Markdown les lirait comme de la syntaxe. <code>'markdown'</code> : écrit dans le fichier tel qu’il arrive, pour des rédacteurs qui tapent eux-mêmes la syntaxe.</td>
+      <td><code>'text'</code> (par défaut) : traite le texte saisi ou collé de manière littérale, en échappant tout caractère qui déclencherait une syntaxe Markdown. <code>'markdown'</code> : insère le texte tel quel, pour les auteurs écrivant directement en Markdown.</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
-      <td>La façon dont la mise en page de l’hôte lit le Markdown, là où elle diffère des valeurs par défaut (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). La mise en page d’édition est toujours supposée.</td>
+      <td>Décrit les options d’analyse Markdown de l’hôte lorsqu’elles s’écartent des valeurs par défaut (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). La mise en page d’édition est toujours présupposée.</td>
     </tr>
   </tbody>
 </table>
 
-`applyEdit` lit le texte avec l’analyseur du moteur lui-même et vérifie
-chaque résultat en le relisant, si bien que les blocs qui suivent une
-modification sont ceux qu’une personne attend.
+`applyEdit` s’appuie sur l’analyseur du moteur lui-même et ré-analyse systématiquement le résultat pour garantir que la structure produite correspond exactement à l’attente de l’utilisateur.
 
 ### Entrée et le saut de ligne
 
 <table>
   <thead>
     <tr>
-      <th>Où se trouve le curseur</th>
-      <th>Ce que fait Entrée</th>
+      <th>Contexte du curseur</th>
+      <th>Action de la touche Entrée</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Un paragraphe</td>
-      <td>Le coupe en deux ; à sa fin, ouvre un paragraphe vide</td>
+      <td>Scinde le paragraphe en deux ; en fin de paragraphe, ouvre un paragraphe vide</td>
     </tr>
     <tr>
       <td>Un titre</td>
-      <td>Le titre garde ce qui précède le curseur ; un paragraphe prend le reste</td>
+      <td>Conserve dans le titre ce qui précède le curseur et place la suite dans un paragraphe</td>
     </tr>
     <tr>
       <td>Un élément de liste</td>
-      <td>Ouvre l’élément suivant, numéroté ; un élément vide sort de la liste</td>
+      <td>Ouvre l’élément suivant (avec incrément si numéroté) ; sur un élément vide, sort de la liste</td>
     </tr>
     <tr>
       <td>Une citation</td>
-      <td>La coupe en deux ; une citation vide devient un paragraphe</td>
+      <td>Scinde la citation en deux ; sur une citation vide, revient à un paragraphe</td>
     </tr>
     <tr>
       <td>Le dernier paragraphe, vide, d’un encadré</td>
@@ -915,85 +620,46 @@ modification sont ceux qu’une personne attend.
     </tr>
     <tr>
       <td>Un bloc de code</td>
-      <td>Ajoute une ligne</td>
+      <td>Insère une nouvelle ligne</td>
     </tr>
     <tr>
-      <td>Parmi les lettres d’une puce</td>
-      <td>Ouvre un paragraphe après la puce</td>
+      <td>À l’intérieur d’une puce</td>
+      <td>Ouvre un nouveau paragraphe après la puce</td>
     </tr>
     <tr>
       <td>Dans un mot de la banque d’un exercice</td>
-      <td>Rien</td>
+      <td>Aucune action</td>
     </tr>
   </tbody>
 </table>
 
-Les espaces qui ouvriraient le nouveau bloc après Entrée s’en vont, comme le
-ferait un retrait. Entrée sur la première lettre d’un paragraphe qui
-commence par une marque d’index place le paragraphe vide avant la marque.
+Les espaces qui se retrouveraient en tête du nouveau bloc après Entrée sont supprimées automatiquement pour ne pas créer de retrait indésirable. Appuyer sur Entrée sur la première lettre d’un paragraphe débutant par une marque d’index insère le paragraphe vide avant cette marque.
 
-Maj + Entrée (`insertLineBreak`) est un saut qui reste dans le bloc : une
-barre oblique inverse en fin de ligne dans un paragraphe ou une citation,
-deux barres obliques inverses et une espace dans un titre ou un élément de
-liste (qui tiennent sur une seule ligne du fichier), une ligne dans un bloc
-de code. Le curseur se tient après eux, si bien que l’Espace suivante est le
-premier caractère de la nouvelle ligne.
+Maj + Entrée (`insertLineBreak`) insère un saut de ligne à l’intérieur même du bloc : une barre oblique inverse en fin de ligne dans un paragraphe ou une citation, deux barres obliques inverses suivies d’une espace dans un titre ou un élément de liste (qui tiennent sur une ligne unique dans le Markdown), ou un simple retour à la ligne dans un bloc de code. Le curseur se place juste après, de sorte qu’une Espace tapée ensuite devienne le premier caractère de la nouvelle ligne.
 
 ### Entrée dans un poème
 
-Dans un poème composé ligne à ligne (`:::verse`), `applyEdit` écrit les
-touches comme le dit [Lignes vides d’un poème](#lignes-vides-dun-poème) :
+Dans un poème vers à vers (`:::verse`), `applyEdit` respecte exactement les conventions décrites dans [Lignes vides d’un poème](#lignes-vides-dun-poème) :
 
-- Entrée écrit un saut de ligne au curseur, avec une barre oblique inverse
-  avant lui au début d’une ligne ou sur une ligne vide, et après lui à la
-  fin d’une ligne. Au début d’une ligne, la nouvelle ligne vide se place
-  avant le retrait et l’escalier de la ligne, que celle-ci garde. À
-  l’intérieur d’une ligne, les espaces qui suivent le curseur disparaissent.
-- Une deuxième Entrée, sur la dernière ligne vide d’une strophe, met une
-  ligne blanche devant elle : la ligne vide ouvre la strophe suivante.
-- Une troisième, sur la ligne vide qui forme à elle seule la dernière
-  strophe du poème, retire cette strophe et ouvre un paragraphe vide après
-  le poème. Quand c’est la seule ligne du poème, un paragraphe vide prend
-  sa place.
-- Maj + Entrée écrit seulement la ligne, sur une dernière ligne vide aussi.
-- Retour arrière au début d’une ligne retire le saut de ligne, avec la
-  barre oblique inverse qui terminait la ligne précédente et avec le
-  retrait et l’escalier de la ligne ; sur une ligne vide, il retire la
-  ligne. Au début d’une strophe, il retire la ligne blanche et joint la
-  strophe à la précédente, ses lignes gardées telles quelles. Suppr à la
-  fin d’une strophe joint la suivante. Aucun des deux ne franchit les
-  clôtures du poème.
+- Entrée insère un saut de ligne au curseur, précédé de `\` en début de ligne ou sur une ligne vide, et suivi de `\` en fin de ligne. En début de vers, la nouvelle ligne vide s’insère avant l’éventuel retrait ou escalier du vers, que celui-ci conserve. À l’intérieur d’un vers, les espaces suivant immédiatement le curseur sont supprimées.
+- Une deuxième touche Entrée sur la dernière ligne vide d’une strophe insère une ligne blanche devant elle : cette ligne vide ouvre alors la strophe suivante.
+- Une troisième touche Entrée sur une ligne vide constituant à elle seule la dernière strophe supprime cette strophe et ouvre un paragraphe vide après le poème (ou remplace tout le poème par un paragraphe vide s’il ne contenait que cette ligne).
+- Maj + Entrée n’insère que la ligne, même sur une dernière ligne vide.
+- Retour arrière en début de ligne retire le saut de ligne précédent avec la barre `\` terminant éventuellement le vers du dessus, ainsi que le retrait et l’escalier du vers ; sur une ligne vide, il supprime la ligne. En tête de strophe, il supprime la ligne blanche séparatrice pour réunir les deux strophes sans toucher à leurs vers. À l’inverse, Suppr en fin de strophe attire la strophe suivante. Ni l’un ni l’autre ne franchissent les délimiteurs `:::` du poème.
 
 ### Supprimer
 
-Une suppression retire sa plage, laisse fermées les marques qui l’entourent,
-et joint ce qui reste de son dernier bloc à son premier. Une plage réduite au
-curseur (le texte de l’hôte en avance sur les pages) tire du texte l’unité
-que nomme la saisie : un caractère tel qu’une personne les compte, un mot
-avec les espaces qui le séparent du curseur, ou jusqu’à un saut ou au bord
-du bloc.
+Une suppression retire la plage sélectionnée, referme proprement les balises qui l’encadrent et fusionne le reliquat du dernier bloc dans le premier. Lorsque la plage est réduite au curseur (frappe anticipée avant recomposition), `applyEdit` détermine l’unité à supprimer directement dans la chaîne : un graphème tel que le perçoit le lecteur, un mot avec les espaces attenantes, ou la distance jusqu’au saut ou au bord du bloc.
 
-Au début d’un bloc, un Retour arrière qui n’emporte pas de texte transforme
-d’abord un élément de liste, un titre ou une citation en paragraphe, puis
-joint le paragraphe au bloc de texte qui le précède. Suppr à la fin d’un bloc
-joint le suivant. Entrée puis Retour arrière à la fin du dernier paragraphe
-d’un encadré laissent la clôture sous le texte.
+En début de bloc, un Retour arrière sans sélection convertit d’abord un élément de liste, un titre ou une citation en paragraphe ordinaire, puis une seconde frappe le fusionne avec le bloc précédent. Suppr en fin de bloc fusionne de même avec le bloc suivant. Taper Entrée puis Retour arrière à la fin du dernier paragraphe d’un encadré laisse le `:::` de fermeture sous le texte.
 
 ### Formats et texte collé
 
-`formatBold` et `formatItalic` posent la marque sur la plage, ou la retirent
-quand toute la plage la porte. Un collage est du texte brut, sauf si
-`{ syntax: 'markdown' }` dit que le texte est du Markdown ; chaque fin de
-ligne d’un texte collé est une Entrée, et un long texte collé entre deux
-paragraphes entre sous forme de paragraphes.
+`formatBold` et `formatItalic` appliquent le balisage sur la plage sélectionnée, ou le retirent dès lors que toute la sélection est déjà mise en forme. Tout collage est interprété comme du texte brut, à moins de passer `{ syntax: 'markdown' }` ; chaque retour à la ligne collé agit comme Entrée, et un texte multi-paragraphes collé entre deux paragraphes s’insère sous forme de paragraphes distincts.
 
 ### Échappements
 
-Avec `syntax: 'text'`, `applyEdit` écrit ce qui est tapé de façon qu’il se
-lise comme ce texte : un astérisque tapé est un astérisque sur la page, et
-une ligne qui commence par `#` ou `1.` reste un paragraphe. Une barre oblique
-inverse ne se place devant un caractère que là où le moteur lirait un
-balisage, et le résultat est relu pour le vérifier.
+En mode `syntax: 'text'`, `applyEdit` garantit que tout caractère tapé reste littéral sur la page : saisir un astérisque produit bien un astérisque imprimé, et débuter une ligne par `#` ou `1.` conserve un paragraphe ordinaire. Des barres obliques inverses ne sont ajoutées qu’aux endroits où le moteur reconnaîtrait autrement une syntaxe, et le résultat est vérifié par ré-analyse.
 
 <table>
   <thead>
@@ -1007,22 +673,22 @@ balisage, et le résultat est relu pour le vérifier.
     <tr>
       <td><code>*b*</code> dans une ligne</td>
       <td><code>{'\\*b\\*'}</code></td>
-      <td>Ce serait de l’italique</td>
+      <td>Déclencherait autrement de l’italique</td>
     </tr>
     <tr>
       <td><code>[a](b)</code></td>
       <td><code>{'\\[a\\](b)'}</code></td>
-      <td>Ce serait un lien ; un crochet échappé n’ouvre rien</td>
+      <td>Formerait un lien ; un crochet échappé n’ouvre rien</td>
     </tr>
     <tr>
       <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> là où commence un paragraphe</td>
       <td><code>{'\\# x'}</code>, <code>{'\\- x'}</code>, <code>{'\\> x'}</code></td>
-      <td>Ce serait un titre, un élément de liste, une citation</td>
+      <td>Deviendrait un titre, une liste ou une citation</td>
     </tr>
     <tr>
       <td><code>1. x</code> là où commence un paragraphe</td>
       <td><code>{'1\\. x'}</code></td>
-      <td>Ce serait un élément numéroté</td>
+      <td>Ouvrirait une liste numérotée</td>
     </tr>
     <tr>
       <td><code>:index[x]</code></td>
@@ -1032,128 +698,65 @@ balisage, et le résultat est relu pour le vérifier.
     <tr>
       <td><code>![x](y)</code></td>
       <td><code>{'!\\[x\\](y)'}</code></td>
-      <td>Ce serait une image</td>
+      <td>Appellerait une image</td>
     </tr>
     <tr>
       <td>Une barre oblique inverse à la fin d’un paragraphe</td>
       <td><code>{'end\\\\\\'}</code> quand un paragraphe suit</td>
-      <td>La paire est la barre oblique inverse, et la troisième dit que ce n’est pas un saut</td>
+      <td>La paire encode la barre littérale et la troisième empêche le saut de ligne</td>
     </tr>
   </tbody>
 </table>
 
-Les barres obliques inverses voisines du curseur sont réécrites quand ce qui
-les suit change : une lettre tapée après `end\\\` laisse `end\a`, et une
-suppression qui amène une marque contre une barre oblique inverse la double.
-`escapeText(text)` écrit ainsi un morceau de ligne et `escapeLine(text)` un
-paragraphe à part entière, pour un hôte qui assemble lui-même du Markdown.
-Les règles que lit le moteur sont dans [Format du
-document](/fr/docs/document-format#conventions-de-rédaction) ; les
-échappements des crochets, des deux-points de directive, de la marque
-d’image et de la barre oblique inverse sont lus à partir de postext 1.106.
+Les barres obliques inverses voisines du curseur s’ajustent dynamiquement au fil de la saisie : taper une lettre après `end\\\` le simplifie en `end\a`, tandis qu’une suppression rapprochant un caractère syntaxique d’une barre l’échappe automatiquement. Si votre application assemble elle-même du Markdown, `escapeText(text)` échappe un fragment en ligne et `escapeLine(text)` un paragraphe complet. Les règles syntaxiques complètes figurent dans [Format du document](/fr/docs/document-format#conventions-de-rédaction) (l’échappement des crochets, des deux-points de directive, du marqueur d’image et de la barre oblique inverse est pris en charge depuis postext 1.106).
 
 ### Les puces et les mots d’une banque
 
-Parmi les lettres d’une puce (`:chip[…]`) et d’un mot de la banque d’un
-exercice (`::bank[…]`), le texte entre dans les crochets au curseur et en
-sort lettre par lettre.
+À l’intérieur d’une puce (`:chip[…]`) ou d’un mot d’une banque d’exercice (`::bank[…]`), la saisie opère lettre par lettre entre les crochets :
 
-- Une lettre tapée, collée ou composée entre au curseur, échappée comme dans
-  un paragraphe (un crochet fermant aussi). Un texte collé de plusieurs
-  lignes entre comme une seule ligne, chaque fin de ligne devenant une
-  espace.
-- Un texte tapé sur des lettres sélectionnées prend leur place en un seul
-  changement, si bien qu’une puce dont toutes les lettres sont sélectionnées
-  garde sa boîte et son style.
-- Le bord de la boîte d’une puce n’est pas un caractère. Un Retour arrière
-  juste après la boîte emporte la dernière lettre de la puce, et un autre sur
-  sa première lettre emporte ce qui se trouve avant la boîte ; Suppr fait de
-  même dans l’autre sens. Une puce s’en va avec sa dernière lettre, ses
-  crochets et ses attributs aussi.
-- Les mots d’une banque restent séparés. Une suppression là où commence un
-  mot n’emporte rien ; un mot s’en va avec sa dernière lettre, ainsi que la
-  barre qui le borde. Une barre tapée dans une banque est une barre : le mot
-  devient deux.
-- `formatBold` et `formatItalic` sur une sélection à l’intérieur d’une puce
-  ne font rien, et sur une sélection qui traverse la boîte, ils prennent la
-  puce entière.
+- Tout caractère tapé, collé ou composé s’insère au curseur avec les mêmes règles d’échappement que dans un paragraphe (y compris le crochet fermant). Un texte multi-lignes collé est aplati sur une seule ligne, chaque saut devenant une espace.
+- Saisir sur une sélection interne remplace les lettres visées en une seule passe ; si tout le libellé d’une puce est sélectionné, la puce conserve ainsi sa boîte et son style.
+- Les bords de la puce ne comptent pas comme des caractères. Retour arrière juste après la boîte efface la dernière lettre de la puce, et sur sa première lettre efface ce qui précède la boîte (Suppr agit symétriquement). Supprimer la dernière lettre d’une puce retire également ses crochets et ses attributs.
+- Les mots d’une banque restent isolés les uns des autres : une suppression en début de mot n’a aucun effet, supprimer sa dernière lettre retire la barre `|` qui le borde, et taper une barre `|` scinde le mot en deux.
+- `formatBold` et `formatItalic` restent sans effet sur une sélection contenue dans une puce, et englobent toute la puce si la sélection en franchit les bords.
 
 ### Limites
 
-- Un Retour arrière ne retire pas une image, un tableau ou une formule placés
-  entre deux paragraphes. Un hôte retire le bloc depuis ses propres
-  commandes.
-- Une barre oblique inverse juste avant une fin de ligne souple à l’intérieur
-  d’un paragraphe est un saut forcé. Dans un titre, une légende ou une
-  cellule, `\\` est le saut où qu’il se trouve, si bien qu’une barre oblique
-  inverse devant une marque ne peut pas s’y écrire comme du texte.
-- Les formats autres que le gras et l’italique sont à la charge de l’hôte,
-  avec ses propres modifications du Markdown.
+- Retour arrière ne supprime pas une image, un tableau ou une formule placés entre deux paragraphes ; l’hôte gère la suppression de ces blocs via ses propres commandes.
+- Dans un paragraphe, une barre oblique inverse suivie d’une fin de ligne souple forme un saut de ligne forcé. Dans un titre, une légende ou une cellule, `\\` marque ce saut à n’importe quel emplacement, ce qui empêche d’y saisir une barre oblique inverse littérale juste avant un autre balisage.
+- La gestion de styles au-delà du gras et de l’italique incombe à l’hôte, via ses propres transformations du Markdown.
 
 ## L’éditeur de pages
 
-`createPageEditor` de `postext-viewer/editor` et `<PageEditor>` de
-`postext-viewer/editor/react` font tourner la boucle de cette page pour un
-hôte qui garde du Markdown : une visionneuse avec `editable`, un worker de
-mise en page, `applyEdit`, un historique d’annulation et les touches mises
-en page par anticipation. Leurs options, événements et méthodes,
-l’enregistrement et les temps mesurés sont dans
-[L’éditeur de pages](/fr/docs/integration-page-editor).
+`createPageEditor` (`postext-viewer/editor`) et `<PageEditor>` (`postext-viewer/editor/react`) orchestrent toute cette boucle pour les applications qui stockent du Markdown : visionneuse en mode `editable`, worker de composition, `applyEdit`, historique d’annulation et composition anticipée des frappes. Leurs options, événements, méthodes, gestion de la sauvegarde et mesures de latence sont détaillés dans [L’éditeur de pages](/fr/docs/integration-page-editor).
 
 ## Ce qui reste chez l’hôte
 
-Comme dans le reste de l’[API d’intégration](/fr/docs/integration), Postext
-fournit la mécanique et ne garde aucun enregistrement.
+Comme dans le reste de l’[API d’intégration](/fr/docs/integration), Postext fournit le moteur d’interaction tout en vous laissant l’entière maîtrise des données et des droits :
 
-- **Le document.** La visionneuse ne change jamais le texte. Même l’éditeur
-  de pages ne fait que tenir le Markdown que l’hôte lui a donné et signaler
-  chaque changement.
-- **Qui peut modifier, et quoi.** Il n’y a pas de rôles ici. Un hôte refuse
-  une modification avec `preventDefault()` (dans le `onEdit` de l’éditeur de
-  pages ou sur l’`edit` de la visionneuse), et désactive l’écriture pour un
-  lecteur avec `setOptions({ editable: false })`.
-- **L’annulation.** `historyUndo` et `historyRedo` sont des modifications
-  comme les autres. L’éditeur de pages y répond depuis son propre
-  historique ; un hôte qui a son propre modèle y répond depuis l’historique
-  de ce modèle.
-- **Suggestions, commentaires, enregistrement.** Un mot barré, une note en
-  marge et une modification suivie sont des
-  [marques](/fr/docs/integration-marks) que l’hôte dessine à partir de ses
-  propres enregistrements.
+- **La source de vérité.** La visionneuse ne modifie jamais le document. Même l’éditeur de pages se limite à héberger le Markdown transmis par l’hôte et à notifier chaque changement.
+- **Permissions et verrouillage.** Aucun système de rôles n’est imposé. L’hôte rejette ponctuellement une action avec `preventDefault()` (dans `onEdit` ou sur `edit`), ou désactive complètement la saisie pour un lecteur avec `setOptions({ editable: false })`.
+- **L’historique d’annulation.** `historyUndo` et `historyRedo` arrivent comme des événements `edit` ordinaires. L’éditeur de pages les relie à son propre historique ; une application dotée de son propre modèle les branche sur son gestionnaire d’annulation.
+- **Suggestions, commentaires et suivi des modifications.** Mots barrés, notes en marge et révisions suivies sont rendus au moyen de [marques](/fr/docs/integration-marks) dessinées par l’hôte à partir de ses propres données.
 
 ## Un arbre ou un document partagé pour modèle
 
-Un hôte dont le document est un arbre de nœuds ou des lignes de base de
-données le garde. Il écrit le Markdown à partir du modèle, retient où
-commence le texte de chaque nœud dans ce Markdown, et relit chaque `edit` à
-travers cette table :
+Si votre application s’appuie sur un arbre syntaxique ou des lignes de base de données, elle conserve son modèle propre : il suffit de sérialiser ce modèle en Markdown, de noter l’offset de départ de chaque nœud, puis de traduire chaque événement `edit` à l’aide de cette table de correspondance :
 
 ```js
 viewer.on('edit', (e) => {
   const from = locate(e.range.start); // { node, offset } dans le modèle de l’hôte
   const to = locate(e.range.end);
   if (!mayEdit(from.node, to.node)) return e.preventDefault();
-  model.replace(from, to, e); // couper, joindre ou changer des nœuds : les opérations propres de l’hôte
+  model.replace(from, to, e); // découper, fusionner ou mettre à jour des nœuds selon les opérations de l’hôte
   const markdown = write(model);
   viewer.setDocument(layOut(markdown), { markdown, caret: caretOf(model), reveal: 'caret' });
 });
 ```
 
-Dans un nœud dont le texte est du Markdown en ligne, `applyEdit` appliqué au
-texte de ce nœud se charge de l’échappement, des formats et de l’unité d’une
-suppression. Prenez `composition: 'commit'` pour que chaque mot composé soit
-une seule opération.
+Pour un nœud dont le contenu est du Markdown en ligne, appeler `applyEdit` directement sur le texte du nœud gère automatiquement les échappements, le gras/italique et le calcul d’unité de suppression. Activez `composition: 'commit'` afin que chaque mot issu d’un IME produise une opération atomique unique.
 
-Pour un document que plusieurs personnes écrivent (un CRDT, des
-transformations opérationnelles), le document partagé reste la référence et
-l’éditeur de pages en est la vue. Les modifications locales partent de
-`change`, ou de `onEdit` quand l’hôte les applique lui-même. Les
-modifications distantes entrent par
-`setMarkdown(next, { history: 'keep' })`, qui garde le curseur local à sa
-place à travers le changement. Chaque `change` a une `map` : les curseurs des
-autres rédacteurs suivent donc avec `mapOffset`, et un
-[calque de l’hôte](/fr/docs/integration-viewer#calques-de-lhôte) les dessine
-avec `caretRect`.
+Dans un environnement collaboratif (CRDT ou OT), le document partagé reste la référence et l’éditeur de pages en offre la vue typographique. Les frappes locales partent depuis `change` (ou `onEdit` si l’hôte les applique lui-même) ; les mises à jour distantes arrivent via `setMarkdown(next, { history: 'keep' })`, qui préserve la position du curseur local. Chaque événement `change` fournit une `map` permettant de déplacer les curseurs des autres participants avec `mapOffset` et de les afficher dans un [calque de l’hôte](/fr/docs/integration-viewer#calques-de-lhôte) grâce à `caretRect`.
 
 ## Navigateurs
 
@@ -1161,44 +764,35 @@ avec `caretRect`.
   <thead>
     <tr>
       <th>Navigateur</th>
-      <th>La surface</th>
-      <th>Ce qui diffère</th>
+      <th>Surface de saisie</th>
+      <th>Particularités</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Chrome et Edge, à partir de la version 121</td>
-      <td>Un <code>EditContext</code> : aucun élément éditable dans la page</td>
-      <td>Le texte arrive du contexte sans événement de saisie ; la visionneuse dit au navigateur où se trouvent le curseur et le texte composé, pour la fenêtre de l’IME.</td>
+      <td>Un <code>EditContext</code> : aucun élément éditable dans le DOM de la page</td>
+      <td>Les saisies proviennent du contexte sans événement DOM d’édition ; la visionneuse communique au navigateur les coordonnées du curseur et du texte composé pour positionner la fenêtre IME.</td>
     </tr>
     <tr>
       <td>Firefox</td>
-      <td>Un élément éditable hors de vue, au curseur</td>
-      <td>L’élément contient le paragraphe du curseur, et les événements de saisie du navigateur sont signalés comme des modifications au lieu de lui être appliqués.</td>
+      <td>Un élément éditable hors champ, suivi au niveau du curseur</td>
+      <td>L’élément renferme le paragraphe courant ; la visionneuse intercepte les événements de saisie et les convertit en <code>edit</code> sans laisser l’élément se modifier.</td>
     </tr>
     <tr>
       <td>Safari</td>
-      <td>Le même élément</td>
-      <td>Il envoie les événements de saisie d’une composition après la fin de celle-ci ; la visionneuse écarte ce qui ne dit rien de nouveau.</td>
+      <td>Le même élément éditable</td>
+      <td>Émet parfois les événements d’une composition après sa validation finale ; la visionneuse filtre automatiquement ces doublons tardifs.</td>
     </tr>
   </tbody>
 </table>
 
-Aucun navigateur n’envoie un événement de saisie pour chacune de ces actions
-(gras, italique, annuler, rétablir), ni pour une Entrée ou un Retour arrière
-sur lesquels l’élément n’a pas de prise. La visionneuse les signale d’après
-les touches : un hôte reçoit donc la même liste de modifications dans les
-trois navigateurs.
+Aucun navigateur n’émet d’événement de saisie natif pour toutes ces actions (gras, italique, annuler, rétablir, ou Entrée/Retour arrière hors contrôle natif). La visionneuse les synthétise à partir du clavier pour offrir un comportement identique dans les trois moteurs.
 
-`inputSurface: 'element'` demande l’élément partout (`'auto'` est la valeur
-par défaut). Chrome 158 a été vérifié sur les deux chemins avec des touches,
-des touches mortes, un IME japonais et le presse-papiers. Firefox 158 a été
-vérifié au pointeur et au clavier : placer le curseur, taper, Entrée, Retour
-arrière et les flèches. L’ordre des événements de Safari est couvert par les
-tests de tri du paquet, et Safari lui-même n’a pas été piloté.
+L’option `inputSurface: 'element'` force l’usage de l’élément éditable sur tous les navigateurs (`'auto'` par défaut). Sous Chrome 158, les deux modes ont été vérifiés avec saisie directe, touches mortes, IME japonais et presse-papiers. Sous Firefox 158, les tests couvrent le pointeur et le clavier (placement du curseur, saisie, Entrée, Retour arrière et flèches). L’ordonnancement spécifique à Safari est vérifié par la suite de tests du paquet, sans pilotage direct du navigateur lui-même.
 
 ## Dans les Recettes
 
-- [Écrire sur la page](/fr/cookbook/writing-on-the-page) : un éditeur de pages avec la barre d’outils d’un hôte.
-- [Les modifications de la page dans votre propre modèle](/fr/cookbook/edits-into-your-own-model) : des lignes de base de données qui tiennent lieu de document.
-- [Deux curseurs sur une page](/fr/cookbook/two-carets-on-one-page) : le curseur d’un autre rédacteur, qui suit chaque modification.
+- [Écrire sur la page](/fr/cookbook/writing-on-the-page) : un éditeur de pages relié à la barre d’outils d’une application hôte.
+- [Les modifications de la page dans votre propre modèle](/fr/cookbook/edits-into-your-own-model) : un document adossé à des lignes de base de données.
+- [Deux curseurs sur une page](/fr/cookbook/two-carets-on-one-page) : suivre en direct le curseur d’un second rédacteur à travers chaque modification.

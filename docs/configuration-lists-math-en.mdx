@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: lists and maths',
   sidebarTitle: 'Lists and maths',
-  description: 'Bulleted and numbered lists, their markers, indents and nesting, task lists, and the size, colour and spacing of mathematical formulas',
+  description: 'Configure bulleted, numbered, and task lists—including markers, indents, nesting, and baseline alignment—plus sizing, colour, spacing, and equation numbering for LaTeX maths',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '17 min',
   order: 11,
   parent: 'configuration',
-  plainSummary: "This page covers lists and formulas. A bulleted list marks each item with a symbol, and a numbered list counts its items with numbers or letters. You set the marker, the indent and the space of each list, and change them for lists inside lists. Task lists draw a box that can be ticked. The last section sets the size, the colour and the space around mathematical formulas.",
+  plainSummary: "This reference covers every configuration option for lists and mathematical formulas. You can customise bullet markers, numbering systems, indents, and baseline-grid snapping across up to five nested levels, as well as drawn checkboxes for task lists. For mathematical typography, it explains how to scale, tint, space, and automatically number LaTeX formulas rendered with MathJax. You will also find guidance on loading the math engine on demand and preserving legacy sizing for older publications.",
 };
 
 # Configuration: lists and maths
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Unordered Lists
 
-The `unorderedLists` property controls how bullet lists (`-`, `*`, `+`) and GFM task lists (`- [ ]`, `- [x]`) are rendered. Up to five levels of nesting are supported.
+The `unorderedLists` property controls how bulleted lists (`-`, `*`, `+`) and GitHub Flavored Markdown (GFM) task lists (`- [ ]`, `- [x]`) are typeset. Postext supports up to five levels of nesting, with independent typography and cascading indents at every depth.
 
 ### Unordered list defaults
 
@@ -35,25 +35,25 @@ The `unorderedLists` property controls how bullet lists (`-`, `*`, `+`) and GFM 
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>inherits <code>bodyText.fontFamily</code></td>
-      <td>Font used for the item text.</td>
+      <td>Typeface used for list item text.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Main Color (<code>#295AA3</code>)</td>
-      <td>Text and bullet color for items. Bound to the default palette's <code>main-color</code> entry.</td>
+      <td>Colour of both item text and bullet markers, linked by default to the palette's <code>main-color</code> entry.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Weight for item text (100–900). Bullets inherit this weight unless overridden per-level.</td>
+      <td>Weight for item text (100–900). Bullets inherit this weight unless overridden per level.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Render item text in italic.</td>
+      <td>Set item text in italic.</td>
     </tr>
     <tr>
       <td><code>bulletChar</code></td>
@@ -71,43 +71,43 @@ The `unorderedLists` property controls how bullet lists (`-`, `*`, `+`) and GFM 
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Horizontal space between the bullet and the item text.</td>
+      <td>Horizontal space between the bullet and the start of the item text.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Base indent for level 1. Deeper levels cascade from the parent's text-start unless overridden (see below).</td>
+      <td>Base indent for level 1. Deeper levels cascade automatically from their parent's text-start unless overridden (see below).</td>
     </tr>
     <tr>
       <td><code>bulletVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Fine-tune bullet vertical position. Negative values move the bullet up, positive values move it down.</td>
+      <td>Vertical optical adjustment for the bullet marker. Negative values nudge it up; positive values nudge it down.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Space before and after the list as a whole.</td>
+      <td>Vertical space before and after the list as a whole.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Extra vertical space inserted between items on top of the line height. Around a list nested in an item of another, the outer list's spacing applies on both sides, before the nested list's first item and after its last (up to postext 1.4 the item after a nested list took the nested list's spacing).</td>
+      <td>Extra vertical space added between items on top of the line height. When a sublist is nested inside an outer item, the outer list's spacing applies on both sides—before the sublist's first item and after its last. (Up to postext 1.4, the item following a nested list inherited the sublist's spacing.)</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Round the space above the list up so its first bullet sits on the baseline grid, as the text under a heading does; <code>marginTop</code> is then a minimum. The end of a list snaps the flow back onto the grid either way, so with <code>itemSpacing</code> at 0 every item lines up with the text in the column beside it. Off by default, as up to postext 1.4: a <code>marginTop</code> that is not a whole number of lines leaves the items off the grid until the list ends. Lists inside callout boxes, whose interiors are off the grid, are not affected.</td>
+      <td>Round the space above the list up so the first bullet lands on the baseline grid, treating <code>marginTop</code> as a minimum (just as text under a heading does). Because the end of a list snaps back to the grid either way, setting <code>snapTopToGrid: true</code> with <code>itemSpacing: 0</code> aligns every list item cleanly with text in an adjacent column. Off by default (matching postext 1.4 and earlier), where a non-integer-line <code>marginTop</code> leaves items off-grid until the list ends. Lists inside callout boxes are unaffected because box interiors do not use the baseline grid.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When enabled, wrapped lines align with the first text character rather than under the bullet.</td>
+      <td>When enabled, wrapped turnover lines align with the first character of the item text rather than underneath the bullet.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
@@ -120,7 +120,9 @@ The `unorderedLists` property controls how bullet lists (`-`, `*`, `+`) and GFM 
 
 ### Task list extensions
 
-GFM task items (`- [ ] …`, `- [x] …`) are rendered as unordered items with a checkbox in place of the bullet. The engine draws the box itself, a square outline with a tick when the item is done: no font is asked for it, so it is the same on every machine, on the canvas, in the PDF, in the HTML and in the EPUB, and assistive technology reads `☐` or `☑`. Its side is 0.6 em at the marker's size (`bulletFontSize`, or the level's `fontSize`), and that is also the room it takes before the `gap`; at the text's size it sits on the baseline of the item's first line. Its stroke follows the marker's `fontWeight` and its colour the marker's `color`. The following fields only apply to task items:
+GFM task items (`- [ ] …`, `- [x] …`) render as unordered list items with a checkbox replacing the bullet. Rather than relying on a font glyph that may vary across operating systems or be missing altogether, the engine draws the checkbox directly—a crisp square outline, filled with a tick when completed. This guarantees identical rendering across the Canvas, PDF, HTML, and EPUB outputs while remaining accessible to screen readers as `☐` or `☑`.
+
+Each drawn box measures 0.6 em at the marker's font size (`bulletFontSize` or the level's `fontSize`), occupies that same width before `gap`, sits on the baseline of the item's first line, and inherits its stroke weight from `fontWeight` and its colour from `color`. The properties below apply only to task items:
 
 <table>
   <thead>
@@ -136,38 +138,38 @@ GFM task items (`- [ ] …`, `- [x] …`) are rendered as unordered items with a
       <td><code>taskCheckboxChar</code></td>
       <td><code>string</code></td>
       <td><code>'☐'</code></td>
-      <td>Character of an unchecked task. The default is not set as text: the engine draws the box. Any other character is set as text in the list's face, which then has to hold it.</td>
+      <td>Marker for an unchecked task. The default value triggers the engine's vector-drawn box; any custom character is typeset in the list's font, which must contain that glyph.</td>
     </tr>
     <tr>
       <td><code>taskCheckedChar</code></td>
       <td><code>string</code></td>
       <td><code>'☑'</code></td>
-      <td>Character of a completed task. The default is drawn too, as a box with a tick; any other character is set as text in the list's face.</td>
+      <td>Marker for a completed task. The default value triggers the engine's vector-drawn ticked box; any custom character is typeset in the list's font.</td>
     </tr>
     <tr>
       <td><code>taskBox</code></td>
       <td><code>'drawn' | 'character'</code></td>
       <td><code>'drawn'</code></td>
-      <td>How the two default characters are set. <code>'drawn'</code>: the engine draws the box. <code>'character'</code>: <code>☐</code> and <code>☑</code> are text in the list's face, as up to postext 1.28; in a face that lacks them the browser picks a font of the system, and the item's text starts after the width that font gives. A configuration stored before <code>configVersion</code> 13 reads with <code>'character'</code> (<code>pinLegacyTaskBox</code>), so its lines stay where they were.</td>
+      <td>Controls how the two default markers render. <code>'drawn'</code> uses the engine's built-in vector box. <code>'character'</code> typesets <code>☐</code> and <code>☑</code> as text in the list's font (the pre-1.28 behaviour, where missing glyphs fall back to a system font and shift the text start by that font's width). Configurations saved before <code>configVersion</code> 13 automatically read as <code>'character'</code> (<code>pinLegacyTaskBox</code>) to preserve existing line breaks.</td>
     </tr>
     <tr>
       <td><code>taskCompletedStrikethrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Draw a strikethrough line across the text of completed tasks.</td>
+      <td>Draw a strikethrough line through completed task text.</td>
     </tr>
     <tr>
       <td><code>taskCompletedColor</code></td>
       <td><code>ColorValue</code></td>
       <td>inherits item color</td>
-      <td>Optional color applied to completed task text. When omitted, the regular item color is used.</td>
+      <td>Optional colour for completed task text. When omitted, the regular item colour is used.</td>
     </tr>
   </tbody>
 </table>
 
 ### Unordered per-level overrides
 
-Each entry in `levels` targets one depth (1–5) and can override any of the following:
+Each entry in `levels` targets a specific nesting depth (`level: 1`–`5`) and can override any of the properties below:
 
 <table>
   <thead>
@@ -179,17 +181,17 @@ Each entry in `levels` targets one depth (1–5) and can override any of the fol
   </thead>
   <tbody>
     <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Bullet glyph for this depth.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Item font family for this depth.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Item typeface for this depth.</td></tr>
     <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Bullet glyph size for this depth.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Item color.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Item weight.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Italic toggle.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Explicit indent for the bullet at this depth. See the cascade rule below.</td></tr>
-    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Vertical fine-tune for the bullet at this depth.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Item and bullet colour.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Item weight (100–900).</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Italic toggle for item text.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Explicit bullet indent for this depth. See the cascade rule below.</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Vertical optical offset for the bullet at this depth.</td></tr>
   </tbody>
 </table>
 
-**Indent cascade.** Level 1 always starts at the general `indent` value (by default `0 em` — bullets are pinned to the column edge). For levels 2–5, if you leave `indent` undefined the engine places the bullet at the *previous* level's text-start (parent indent + bullet width + `gap`). Set an explicit `indent` on a level to break the cascade and pin that depth anywhere you like.
+**How indents cascade.** Level 1 always starts at the list's base `indent` (default `0 em`, aligning bullets flush with the column margin). For levels 2–5, leaving `indent` undefined places each bullet directly under the *parent* level's text-start (`parent indent + bullet width + gap`). Provide an explicit `indent` on any level to break the cascade and pin that depth wherever your grid demands.
 
 ```ts
 unorderedLists: {
@@ -206,7 +208,7 @@ unorderedLists: {
 
 ## Ordered Lists
 
-The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to five levels of nesting are supported and each depth can use a different number format.
+The `orderedLists` property governs numbered lists (`1.`, `2)`, and so on) across up to five nesting levels. Each depth can carry its own numbering system, prefix, separator styling, and alignment.
 
 ### Ordered list defaults
 
@@ -224,13 +226,13 @@ The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to fi
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>inherits <code>bodyText.fontFamily</code></td>
-      <td>Font used for the item text and the number marker.</td>
+      <td>Typeface used for item text and number markers.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Main Color (<code>#295AA3</code>)</td>
-      <td>Text and number-marker color for items. Bound to the default palette's <code>main-color</code> entry.</td>
+      <td>Colour of item text and number markers, linked by default to the palette's <code>main-color</code> entry.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
@@ -242,31 +244,31 @@ The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to fi
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Render item text in italic.</td>
+      <td>Set item text in italic.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>OrderedListNumberFormat</code></td>
       <td><code>'arabic'</code></td>
-      <td>Number style: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, and the East Asian and Arabic-script styles (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…) and the Cyrillic letters (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code>…). The other settings' spellings work too (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; see <a href="/en/docs/configuration-page-layout#numbering-format-spellings">Numbering format spellings</a>); an unknown value numbers in arabic and is reported.</td>
+      <td>Numeral style: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, East Asian and Arabic-script formats (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…), and Cyrillic letters (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code>…). Alias spellings used elsewhere in the configuration also work (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; see <a href="/en/docs/configuration-page-layout#numbering-format-spellings">Numbering format spellings</a>). Unrecognised values fall back to Arabic numerals and trigger a warning.</td>
     </tr>
     <tr>
       <td><code>prefix</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Text set before the number, in the separator's style: with <code>'（'</code> here and <code>'）'</code> as the separator a Chinese list reads （一）, （二）. When the separator is drawn as its own run, the prefix is one too, just before the number.</td>
+      <td>Characters placed before the number, styled like the separator. Setting <code>prefix: '（'</code> and <code>separator: '）'</code> yields traditional Chinese markers such as （一）, （二）. When the separator uses its own styled run, the prefix is drawn in a matching run immediately before the number.</td>
     </tr>
     <tr>
       <td><code>separator</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Character placed between the number and the text — typically <code>'.'</code> or <code>')'</code>.</td>
+      <td>Character placed between the number and the item text—most commonly <code>'.'</code> or <code>')'</code>.</td>
     </tr>
     <tr>
       <td><code>separatorFontFamily</code></td>
       <td><code>string</code></td>
       <td>inherits <code>fontFamily</code></td>
-      <td>Font of the separator. When any separator style differs from the number's, the separator is drawn as its own run after the (right-aligned) number — e.g. <code>1</code> in Optima Bold black followed by <code>•</code> in DIN Pro Bold blue.</td>
+      <td>Typeface for the separator. Whenever any separator property differs from the number's styling, the separator is typeset as its own run right after the aligned number—for example, <code>1</code> in Optima Bold black followed by <code>•</code> in DIN Pro Bold blue.</td>
     </tr>
     <tr>
       <td><code>separatorFontWeight</code></td>
@@ -278,19 +280,19 @@ The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to fi
       <td><code>separatorItalic</code></td>
       <td><code>boolean</code></td>
       <td>inherits <code>italic</code></td>
-      <td>Render the separator in italic.</td>
+      <td>Set the separator in italic.</td>
     </tr>
     <tr>
       <td><code>separatorColor</code></td>
       <td><code>ColorValue</code></td>
       <td>inherits <code>color</code></td>
-      <td>Colour of the separator. Palette references are honoured.</td>
+      <td>Colour of the separator. Palette references are supported.</td>
     </tr>
     <tr>
       <td><code>separatorGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Space between the number and the separator. The item text still starts <code>gap</code> after the separator.</td>
+      <td>Extra horizontal space between the number and the separator. Item text still starts <code>gap</code> after the separator.</td>
     </tr>
     <tr>
       <td><code>numberFontSize</code></td>
@@ -302,55 +304,55 @@ The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to fi
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Horizontal space between the number and the item text.</td>
+      <td>Horizontal space between the number (plus separator) and the item text.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Base indent for level 1; deeper levels cascade from the parent's text-start unless overridden.</td>
+      <td>Base indent for level 1; deeper levels cascade from their parent's text-start unless overridden.</td>
     </tr>
     <tr>
       <td><code>numberVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Fine-tune the vertical position of the number marker.</td>
+      <td>Vertical optical adjustment for the number marker.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Space before and after the list as a whole.</td>
+      <td>Vertical space before and after the list as a whole.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Extra vertical space between items. Around a list nested in an item of another, the outer list's spacing applies on both sides, before the nested list's first item and after its last (up to postext 1.4 the item after a nested list took the nested list's spacing).</td>
+      <td>Extra vertical space between items. Around a nested sublist, the outer list's spacing applies on both sides—before the sublist's first item and after its last. (Up to postext 1.4, the item after a nested list inherited the sublist's spacing.)</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Round the space above the list up so its first number sits on the baseline grid, as the text under a heading does; <code>marginTop</code> is then a minimum. The end of a list snaps the flow back onto the grid either way, so with <code>itemSpacing</code> at 0 every item lines up with the text in the column beside it. Off by default, as up to postext 1.4: a <code>marginTop</code> that is not a whole number of lines leaves the items off the grid until the list ends. Lists inside callout boxes, whose interiors are off the grid, are not affected.</td>
+      <td>Round the space above the list up so its first number sits on the baseline grid, treating <code>marginTop</code> as a minimum. Because the end of a list snaps back onto the grid either way, setting this to <code>true</code> with <code>itemSpacing: 0</code> aligns every item with the neighbouring column. Off by default (matching postext 1.4 and earlier), where a non-integer-line <code>marginTop</code> leaves items off-grid until the list ends. Lists inside callout boxes are unaffected.</td>
     </tr>
     <tr>
       <td><code>numberWidth</code></td>
       <td><code>'run' | 'level' | 'item'</code></td>
       <td><code>'run'</code></td>
-      <td>How wide the number column of an item is, which sets where its text starts; the numbers are set flush right in it. <code>'run'</code>: the widest number in the item's own run (the items of one depth with nothing but deeper items between them). A figure, a paragraph or a box between two items starts a new run, so <code>ii)</code> after a table can start its text a little further right than <code>i)</code> before it, and a list of nine items sets its text left of a list of twelve. <code>'level'</code>: the widest number at the item's depth in the whole document (the chapter, in a book), so every list, and every part of an interrupted one, starts its text at the same place, as the indents of the deeper levels already do. <code>'item'</code>: the item's own number, so the text of each item starts one <code>gap</code> after its own label: <span lang="ja" className="font-body">第九條</span> and <span lang="ja" className="font-body">第十一條</span> are each followed by the same space and their texts start at different places, as the Japanese Official Gazette prints the articles of a law. Turnover lines follow <code>hangingIndent</code>: <code>false</code> returns them to the list's indent, <code>true</code> hangs them under the item's own text. The indent of a deeper level stays one value per level. Since postext 1.28.</td>
+      <td>Determines the width reserved for the number column (and therefore where item text starts). <code>'run'</code> measures the widest marker in the current contiguous run at that depth; an intervening figure, paragraph, or callout begins a new run, so <code>ii)</code> after a table may sit slightly further right than <code>i)</code> before it, and a 9-item list indents less than a 12-item list. <code>'level'</code> measures the widest marker at that depth across the entire document (or chapter in a book), keeping text starts uniform across interrupted and separate lists. <code>'item'</code> sizes each column to its own marker so text always starts exactly one <code>gap</code> after its label—matching Japanese statutory typography where <span lang="ja" className="font-body">第九條</span> and <span lang="ja" className="font-body">第十一條</span> share the same trailing gap while their text starts shift naturally. Turnover lines still follow <code>hangingIndent</code> (<code>false</code> returns to the list indent; <code>true</code> hangs under each item's own text start), while deeper levels keep a single shared indent per depth. (Since postext 1.28.)</td>
     </tr>
     <tr>
       <td><code>numberAlign</code></td>
       <td><code>'end' | 'start'</code></td>
       <td><code>'end'</code></td>
-      <td>How a number sits in its column. <code>'end'</code>: against the text, so the numbers of a run end together and <code>9.</code> and <code>10.</code> line up on their full stops. <code>'start'</code>: at the start of the column (the left on a left-to-right page, the right on a right-to-left one, the head of the line in vertical text), so labels of different lengths begin together, as the articles of a statute do (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). The column keeps the width <code>numberWidth</code> gives it, so the text of the items starts at the same place either way; with a separator in a style of its own, the separator follows its number. Since postext 1.26. Under <code>numberWidth: 'item'</code> the column is the number itself, so both values set the same list.</td>
+      <td>Alignment of each number inside its reserved column. <code>'end'</code> aligns markers flush against the text so <code>9.</code> and <code>10.</code> line up neatly on their full stops. <code>'start'</code> aligns markers at the leading edge of the column (left in LTR, right in RTL, top in vertical text), so variable-length labels such as <span lang="ja" className="font-body">第九條</span> and <span lang="ja" className="font-body">第十一條</span> begin on the same vertical axis while keeping item text aligned to the width set by <code>numberWidth</code> (a separately styled separator follows immediately after its number). Under <code>numberWidth: 'item'</code>, the column matches the marker itself, so both values produce identical output. (Since postext 1.26.)</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Wrapped lines align with the first text character rather than under the number.</td>
+      <td>Align wrapped lines with the first character of the item text rather than underneath the number.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
@@ -363,9 +365,9 @@ The `orderedLists` property controls numbered lists (`1.`, `2)`, etc.). Up to fi
 
 ### Ordered per-level overrides
 
-Each entry in `levels` can override `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` and the separator style (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`) — the same indent cascade as unordered lists applies. A level's separator style inherits its own number style unless the list-wide separator setting is given.
+Each entry in `levels` can override `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset`, and every separator styling property (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`). Indents follow the same parent-cascade rule as unordered lists. If you do not specify a list-wide separator style, a level's separator inherits that level's own number styling.
 
-**Right alignment.** The pipeline measures the widest formatted number within a run and indents all items in that run so the number markers line up on their right edge. A list of ten items rendered as `1.` – `10.` has the single-digit numbers right-padded so the separator stays in the same column.
+**Right-aligned numbers by default.** In standard book typography, list numerals align on their decimal point or separator rather than on their left edge. Postext measures the widest formatted marker in each run and right-aligns narrower numbers inside that column—so in a ten-item list (`1.` through `10.`), single-digit numbers sit flush right and every period lines up cleanly.
 
 ```ts
 orderedLists: {
@@ -378,7 +380,7 @@ orderedLists: {
 }
 ```
 
-This yields the classic nested mix:
+This configuration produces a classic three-level hierarchy:
 
 ```
 1. First item
@@ -388,7 +390,7 @@ This yields the classic nested mix:
 2. Second item
 ```
 
-The hierarchy of Chinese documents (GB/T 15834—2011, Annex B.3) takes five levels, 一、 then （一） then 1. then （1） then ①:
+You can also express official multi-script conventions directly. For example, the five-level Chinese hierarchy defined by GB/T 15834—2011 (Annex B.3)—一、 → （一） → 1. → （1） → ①—takes just five lines:
 
 ```ts
 orderedLists: {
@@ -405,23 +407,23 @@ orderedLists: {
 
 ## Math
 
-The `math` property controls how LaTeX formulas inside `$...$` (inline) and `$$...$$` (display) delimiters are parsed and rendered. The underlying engine is MathJax (the `mathjax-full` package) in SVG output mode, rasterised to the canvas and embedded as scalable glyphs in the PDF.
+The `math` property configures how LaTeX formulas wrapped in `$...$` (inline) and `$$...$$` (display) delimiters are parsed and typeset. Postext renders formulas via MathJax (`mathjax-full`) in SVG mode—rasterising crisp equations onto the Canvas and embedding scalable vector glyphs directly into the PDF.
 
 ```ts
 interface MathConfig {
   enabled?: boolean;        // Render LaTeX. When false, spans pass through as literal TeX.
-  fontSizeScale?: number;   // × the surrounding text's size (the body size for display maths).
+  fontSizeScale?: number;   // Multiplier relative to surrounding text size (body size for display maths).
   color?: ColorValue;       // Formula colour; inherits body colour if omitted.
   marginTop?: Dimension;    // Space above display math blocks.
   marginBottom?: Dimension; // Minimum space below; baseline grid snap may enlarge it.
   indentAfterDisplay?: boolean; // Indent a paragraph that follows a display formula.
   keepWithLeadIn?: boolean; // Keep a display formula with the line that leads into it.
-  equationNumbering?: {      // Number the display formulas that carry a \label.
+  equationNumbering?: {      // Number display formulas that carry a \label.
     enabled?: boolean;           // default true
     numberingTemplate?: string;  // '{n}'; '{h1}.{n}' numbers by chapter
     resetOn?: ResourceCounterReset; // 'never' | 'h1' … 'h6'
     counterFormat?: ResourceCounterFormat; // 'decimal'
-    format?: string;             // '({n})': what the formula and \eqref print
+    format?: string;             // '({n})': how the formula and \eqref print the number
   };
 }
 ```
@@ -440,61 +442,61 @@ interface MathConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When false, `$...$` and `$$...$$` spans are still parsed (so unclosed-delimiter warnings still fire) but are rendered as their literal TeX source. Useful when the content intentionally contains dollar signs or when you want to disable math rendering entirely.</td>
+      <td>When <code>false</code>, <code>$...$</code> and <code>$$...$$</code> spans are still parsed (so unclosed-delimiter warnings still report) but render as literal TeX source. Useful for prose heavy with literal dollar signs or when disabling math rendering altogether.</td>
     </tr>
     <tr>
       <td><code>fontSizeScale</code></td>
       <td><code>number</code></td>
       <td><code>1.0</code></td>
-      <td>Multiplier applied to the size of the surrounding text before rendering: one em of the formula's TeX font is that size × `fontSizeScale` — `bodyText.fontSize` for a display formula and for inline maths in body text, the enclosing block's size for inline maths in a heading, a paragraph style, a caption or a callout body. 1.0 matches the surrounding text; values in the 0.9–1.1 range are typical when the math font looks slightly larger or smaller than the prose font. **Changed in postext 1.5:** up to 1.4 formulas came out about 13% larger than this (see below).</td>
+      <td>Scale factor applied to the surrounding text size before rendering: one em of the formula's TeX font equals that size × <code>fontSizeScale</code>—using <code>bodyText.fontSize</code> for display equations and body inline maths, or the enclosing block's size inside headings, paragraph styles, captions, and callouts. <code>1.0</code> matches the surrounding prose; values between <code>0.9</code> and <code>1.1</code> are handy for optical balancing against a particular text typeface. <strong>Changed in postext 1.5:</strong> up to 1.4, formulas rendered roughly 13% larger (see below).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>inherits body colour</td>
-      <td>Colour of the rendered formula. Omit to inherit `bodyText.color`. Set explicitly when you want formulas tinted differently from prose — e.g. matching a heading accent.</td>
+      <td>Colour of rendered formulas. Omit to inherit <code>bodyText.color</code>, or set an explicit tint (for example, to echo a heading accent colour).</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Space above a display math block. Ignored for inline math.</td>
+      <td>Space above a display math block. Ignored for inline maths.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Space below a display math block. It is a **minimum**: the grid snap may extend it so the next baseline falls on a grid line (whether or not <code>page.baselineGrid</code> draws the grid).</td>
+      <td>Space below a display math block. Treated as a <strong>minimum</strong> when grid snapping is active: the engine may expand it so the following line lands cleanly on a baseline grid line (whether or not <code>page.baselineGrid</code> is visibly drawn).</td>
     </tr>
     <tr>
       <td><code>indentAfterDisplay</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Indent the first line of a paragraph that follows a display formula, as any other paragraph. <code>false</code> sets every paragraph right after a display formula flush, as the continuation of the sentence the formula interrupted ("where <em>L</em> is…"). A formula written inside a paragraph — with no blank line above it nor below it — is always followed flush: the text under its closing <code>$$</code> continues that paragraph and is never indented (see <a href="/en/docs/document-format-inline#mathematical-formulas">Mathematical formulas</a>).</td>
+      <td>Controls whether a new paragraph after a display equation receives a first-line indent. Set to <code>false</code> to keep every post-display paragraph flush left—ideal for mathematical prose that continues a sentence ("where <em>L</em> is…"). Note that a display block written inside a single paragraph (with no blank lines around it) always continues flush left after its closing <code>$$</code> without starting a new paragraph (see <a href="/en/docs/document-format-inline#mathematical-formulas">Mathematical formulas</a>).</td>
     </tr>
     <tr>
       <td><code>keepWithLeadIn</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Keep a display formula in the column of the line that leads into it — TeX's predisplay penalty. When the formula does not fit under the last line of the paragraph before it, that line goes to the next column or page with the formula; when the lines left behind would be fewer than <code>bodyText.widowMinLines</code> (fewer than one when <code>bodyText.avoidWidows</code> is off), a paragraph that opens in that column moves on whole (with the headings closing the column above it, under <code>headings.keepWithNext</code>). The line carried over stands alone at the head of the next column, whatever the orphan rule asks. With <code>false</code> the formula alone moves on, and the line that introduces it can close the column above, or sit above a figure at the head of the next one.</td>
+      <td>Keeps a display formula in the same column as the line introducing it (the equivalent of TeX's predisplay penalty). When the formula cannot fit below the previous paragraph's final line, that lead-in line moves to the next column or page alongside the formula. If pulling that line away would leave fewer lines behind than <code>bodyText.widowMinLines</code> (or fewer than one when <code>bodyText.avoidWidows</code> is off), a paragraph starting in that column moves over whole—bringing any preceding headings guarded by <code>headings.keepWithNext</code> with it. A carried lead-in line stands alone at the top of the next column regardless of orphan rules. When <code>false</code>, only the equation breaks across, allowing the lead-in line to end the column or sit above a top float.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether a display formula sits on the baseline grid: the flow snaps back onto it under the formula. <code>false</code> keeps its exact margins. In the Sandbox: <strong>Snap back to the grid after formulas</strong>.</td>
+      <td>Snaps the running text back onto the baseline grid after a display equation. Set to <code>false</code> to preserve exact vertical margins. In the Sandbox: <strong>Snap back to the grid after formulas</strong>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Open a display formula on a grid line: the space above it is rounded up to the next one, however the block before it ended. Off by default. In the Sandbox: <strong>Open formulas on a grid line</strong>.</td>
+      <td>Starts every display equation on a baseline grid line by rounding its top spacing up, regardless of where the preceding block ended. In the Sandbox: <strong>Open formulas on a grid line</strong>.</td>
     </tr>
     <tr>
       <td><code>equationNumbering</code></td>
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
-      <td>How the display formulas that carry a <code>\label</code> are numbered (see <em>Numbered equations</em> below). <code>numberingTemplate</code>, <code>resetOn</code> and <code>counterFormat</code> work as a resource type's: <code>'&#123;h1&#125;.&#123;n&#125;'</code> with <code>resetOn: 'h1'</code> numbers (2.1), (2.2)… by chapter, <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> with <code>'h2'</code> by section. <code>format</code> is the number as the formula and <code>\eqref</code> print it, <code>&#123;n&#125;</code> standing for the number: <code>'[&#123;n&#125;]'</code> sets [3]. <code>enabled: false</code> numbers nothing: a <code>\label</code> is dropped and a reference to it prints its page. A token takes a style after a colon too (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>: (A.1) in a lettered appendix).</td>
+      <td>Controls automatic numbering for display formulas that include a <code>\label</code> (see <em>Numbered equations</em> below). <code>numberingTemplate</code>, <code>resetOn</code>, and <code>counterFormat</code> mirror resource counters: <code>'&#123;h1&#125;.&#123;n&#125;'</code> with <code>resetOn: 'h1'</code> produces (2.1), (2.2)… per chapter, while <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> with <code>'h2'</code> numbers by section. <code>format</code> wraps the rendered number on both the equation and <code>\eqref</code> (for instance, <code>'[&#123;n&#125;]'</code> renders [3]). Tokens accept a format suffix after a colon, such as <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> for (A.1) in lettered appendices. Setting <code>enabled: false</code> disables numbering: <code>\label</code> tags are ignored and references print the equation's page number instead.</td>
     </tr>
   </tbody>
 </table>
@@ -509,43 +511,59 @@ math: {
 }
 ```
 
-**Formula size, changed in postext 1.5.** MathJax gives a formula's box in `ex`, and one `ex` of its TeX font is 0.442 em. Up to postext 1.4 the engine took it as half an em, so every formula was set about 13% larger than `bodyText.fontSize × fontSizeScale`. Formulas now come out at the documented size, and lines and pages with maths reflow. A configuration written in code for 1.4 keeps the 1.4 formula size by passing through `pinLegacyMathSize` from `postext/bundle`, once, as written:
+**Formula sizing change in postext 1.5.** MathJax reports formula bounding boxes in `ex` units, and one `ex` in its TeX font equals 0.442 em. Through postext 1.4, the engine approximated 1 ex as 0.5 em, causing formulas to render roughly 13% larger than `bodyText.fontSize × fontSizeScale`. Starting in 1.5, formulas match their documented size accurately, which can reflow pages containing maths.
+
+If you maintain a configuration written in code for 1.4 and want to lock in the older formula size, pass it once through `pinLegacyMathSize` from `postext/bundle`:
 
 ```ts
 import { pinLegacyMathSize } from 'postext/bundle';
 
-config = pinLegacyMathSize(config); // formulas, and the space around display formulas, as 1.4 set them
+config = pinLegacyMathSize(config); // keeps 1.4 formula sizing and display margins
 ```
 
-Other rule changes in 1.5 can also move its pages: the heading breaks, the space around an inline figure (in the running text and in boxes), the inline marks of its headings, the size of its drop caps, the room kept under a line ending in a colon for the list it introduces, the lines of a paragraph or list item that a cut in a box leaves, the line breaks after a dash, the breaking of ragged text, the split of a paragraph under a heading, the line breaks after a compound's hyphen and the space under a `:::paragraphs` container. `migrateConfig`, run once with the markdown that the configuration lays out, pins the ones that text needs, the formula size included (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)):
+Because version 1.5 also refined several other layout rules—heading breaks, inline figure spacing (in running text and callouts), inline marks in headings, drop-cap sizing, keep-with-next space after a colon introducing a list, fragment line rules inside split callouts, line breaks after dashes and compound hyphens, ragged-edge line breaking, paragraph splits below headings, and trailing space under `:::paragraphs` containers—you can run `migrateConfig` once with your manuscript's Markdown to pin whichever legacy rules that text actually exercises, formula size included (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)):
 
 ```ts
 import { migrateConfig } from 'postext/bundle';
 
-config = migrateConfig(config, undefined, { content: markdown }); // heading breaks, formulas, inline gaps, heading marks, drop caps, colon lines, box cuts, dash breaks, compound breaks, ragged breaking, splits under a heading and container space as 1.4 set them
+config = migrateConfig(config, undefined, { content: markdown }); // pins 1.4 rules exercised by this manuscript
 ```
 
-That holds back what these rule changes would move, but it does not keep every 1.4 page. Version 1.5 also fixes layout bugs, and a fix has no pin: an old configuration gets it as a new one does, so a page it touches can still move. Among them: a page-span heading without a design of its own is measured across the page and set in its level's leading; nothing is reserved under a drop cap's baseline in a heading design; a drop cap takes the section's palette colour, and is set even on a design text whose `overflow` is not `'wrap'`, which then wraps; a paragraph in a box paints the tracking it was measured with; a split box keeps its icon column on every fragment; a box line that would stretch its spaces past 3× is set ragged, as in running text; the loose-paragraph lever never sets a justified line wider than `maxWordSpacing` allows; a floated box keeps a `marginBottom` (in a top band) or `marginTop` (in a bottom band) wider than the float gap; a centred or right-aligned design text with tracking (a running head, an opener title) is placed by its letters, without the tracking after the last one; under a page-span opener, the text that opens the second column starts where text right under the opener would, also when a heading follows the opener; the contents' dots stop before the page number in a face that kerns a run of dots apart; a running head reads a heading as written, with no space where one of its lines ends after a hyphen or a dash or inside a word cut for width (`MEDIOAMBIENTALES`, not `MEDIOAMBIENTALE S`), and a heading design's `{titleText}` reads it the same way (`thousand-colour`, not `thousand- colour`); a text anchored to the foot or the middle of a heading design's band keeps the band tall enough to hold it, so it no longer rises over the text above the heading; a word wider than its line, cut next to a hyphen it carries, is cut after that hyphen and gets no second one; the item after a list nested in another takes its own list's `itemSpacing`, not the nested list's; and the rest of a word cut for being wider than its line keeps its own break points, so a web address goes on breaking at its joints and a compound at its hyphens instead of at the dictionary's syllables.
+Keep in mind that pinning preserves rule changes, not bugs. Version 1.5 also shipped layout bug fixes that apply unconditionally to both old and new configurations, so pages affected by any of the fixes below may still shift:
 
-`pinLegacyMathSize` multiplies the scale by 1.1312 (0.5 ÷ 0.442) and divides the display margins in `em` by the same factor. The scale alone is not enough for a book with display formulas: their margins are lengths of the formula's own size, so they would grow by the same 13% and push the text below them down. Written out for the default margins, the three values are:
+- Page-span headings without a custom design now measure across the full page width and use their own level's leading.
+- Heading designs no longer reserve phantom space beneath a drop cap's baseline; drop caps inherit the section palette colour and render even on design text whose `overflow` is not `'wrap'` (which now wraps cleanly).
+- Paragraphs inside callout boxes paint with the exact tracking they were measured with, split callouts preserve their icon column on every fragment, and callout lines that would stretch spaces beyond 3× fall back to ragged setting just like body text.
+- The loose-paragraph adjustment never stretches a justified line beyond `maxWordSpacing`, and floated boxes honour a `marginBottom` (top band) or `marginTop` (bottom band) larger than the float gap.
+- Centred or right-aligned tracked design text (running heads, opener titles) aligns purely on its glyph bounds without counting trailing tracking after the final character.
+- Below a page-span opener, the second column now starts at the same baseline as text directly under the opener, even when a heading immediately follows the opener.
+- Table-of-contents dot leaders stop cleanly before the page number even in fonts with wide kerning between consecutive dots.
+- Running heads and heading-design `{titleText}` tokens reconstruct wrapped heading lines without inserting stray spaces after hyphens, dashes, or mid-word breaks (`MEDIOAMBIENTALES`, not `MEDIOAMBIENTALE S`; `thousand-colour`, not `thousand- colour`).
+- Design text anchored to the middle or bottom of a heading band expands the band height as needed so it never climbs into preceding body text.
+- Overlong words broken near an existing hyphen split cleanly after that hyphen without adding a duplicate hyphen, and the remainder keeps its natural break points (splitting URLs at slashes/dots and compounds at hyphens instead of dictionary syllables).
+- Items following a nested sublist now take the outer list's `itemSpacing` rather than the nested list's.
+
+Under the hood, `pinLegacyMathSize` multiplies `fontSizeScale` by 1.1312 (`0.5 ÷ 0.442`) and divides `em`-based display margins by the same factor. Scaling the font alone is not enough for display equations, because `em` margins scale with the formula's own font size and would otherwise grow by 13%, pushing subsequent prose downward. With default margins, the pinned values are:
 
 ```ts
 math: {
   fontSizeScale: 1.131,
   marginTop: { value: 0.7072, unit: 'em' },
   marginBottom: { value: 0.7072, unit: 'em' },
-} // formulas as large as 1.4 set them, with the space 1.4 left around them
+} // matches 1.4 formula size and display spacing
 ```
 
-When the configuration comes from storage, the engine can tell it is old and does this for you: `openBundle` / `readBundle` for a `.postext` bundle written before 1.5 (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)), and the Sandbox for the books, working copy and `postext-config.json` files saved then (see **Sandbox → Persistence**). They are read through `migrateConfig`, which pins the size (`pinLegacyMathSize`): `fontSizeScale` becomes the stored scale (1 when unset) × 1.1312, and a display margin in `em` or `rem` — a length of the formula's own size — is divided by the same factor, so the space around a display formula stays as 1.4 left it (the default 0.8 em becomes 0.7072 em). A margin in a page unit (`pt`, `mm`…) is left as it is, and so is a configuration with `enabled: false` or one whose book has no `$`. The old book then lays out as 1.4 laid it out, and its `math` section shows the size it is set at. To set such a book at today's size instead, reset those values — **Formulas → Size scale**, *Display margin top* and *Display margin bottom* in the Sandbox, or in code:
+When loading saved publications, Postext handles this automatically: `openBundle` and `readBundle` detect `.postext` bundles saved before 1.5 (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)), and the Sandbox does the same for stored books, working copies, and `postext-config.json` files (see **Sandbox → Persistence**). Each runs through `migrateConfig`, scaling `fontSizeScale` (from `1` if unset) by `1.1312` and dividing `em`/`rem` display margins by `1.1312` (turning the default `0.8 em` into `0.7072 em`). Margins in absolute page units (`pt`, `mm`, etc.) remain untouched, as do configurations with `enabled: false` or manuscripts without `$`. To upgrade a migrated book to modern sizing, simply reset **Formulas → Size scale**, *Display margin top*, and *Display margin bottom* in the Sandbox, or reset them in code:
 
 ```ts
-math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // today's size and margins
+math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // modern size and margins
 ```
 
-**Numbered equations.** A display formula with a number spans its measure (the column, or the inner width of the callout it sits in): the equation is centred and its number set flush right on the equation's line, on every numbered row of an `align`. A number comes from a `\label{eq:x}` (since postext 1.19): the labelled formulas, and the labelled rows of an `align`, `gather`, `alignat`, `flalign` or `eqnarray`, are numbered in reading order with `equationNumbering`, unless a row says `\nonumber` or `\notag`. Environments such as `equation` are not numbered by themselves: a formula without a label has no number. `\tag{…}` prints the label you give it, in parentheses, and `\tag*{…}` as written; neither is counted, and a `\label` beside one gives it a name that references can use. A numbered equation wider than its measure overflows to the right, like any display formula. (Up to postext 1.4 a formula with `\tag` was not drawn at all; up to 1.18 only `\tag` numbered one.)
+**Numbered equations.** Any numbered display equation spans the full available measure (the column width, or the interior width of its enclosing callout): the formula itself stays centred while its number sits flush right on the equation's baseline—and on every labelled row of a multi-line `align`.
 
-`\eqref{eq:x}` in the text prints the number in its `format`, (3), and `\ref{eq:x}` the bare number; so do `:ref{id="eq:x"}` and `@eq:x` (see [Cross-references](/en/docs/document-format-notes-references#cross-references-and-anchors)), and inside a formula `\eqref` prints it as text. In a book laid out chapter by chapter the counter goes on from the previous chapter: `continuationAfter` carries it in `LayoutContinuation.statementCounters` (`equation`), and the book outline gives every label its number (`OutlineEntry.numberLabel`), so a reference to an equation of another chapter prints it.
+Since postext 1.19, automatic numbering is triggered by `\label{eq:x}`: every labelled display formula—and every labelled row inside `align`, `gather`, `alignat`, `flalign`, or `eqnarray`—receives a sequential number from `equationNumbering` in reading order unless suppressed with `\nonumber` or `\notag`. Environments such as `equation` are not numbered automatically; an unlabelled equation carries no number. Use `\tag{…}` to print a custom label in parentheses or `\tag*{…}` to print it verbatim; neither advances the counter, and pairing a `\label` with a tag lets you cross-reference it normally. If a numbered equation exceeds the measure, it overflows to the right just like an unnumbered display block. (Up to postext 1.4, `\tag` formulas did not render; up to 1.18, only `\tag` produced numbers.)
+
+In running prose, `\eqref{eq:x}` prints the formatted number such as `(3)` while `\ref{eq:x}` prints the bare numeral—matching `:ref{id="eq:x"}` and `@eq:x` (see [Cross-references](/en/docs/document-format-notes-references#cross-references-and-anchors)). `\eqref` also works inside formulas as text. In multi-chapter books laid out chapter by chapter, equation counters continue seamlessly across files: `continuationAfter` passes the count through `LayoutContinuation.statementCounters` (`equation`), and the book outline stores each label's formatted number in `OutlineEntry.numberLabel` so cross-chapter references resolve cleanly.
 
 ```ts
 math: {
@@ -553,7 +571,7 @@ math: {
 }
 ```
 
-The resolver and the stripper work like those of the other sections:
+As with every other configuration section, Postext exports default constants along with resolver and stripper helpers:
 
 ```ts
 import {
@@ -568,21 +586,21 @@ const minimal  = stripMathDefaults(config.math);
 
 ### Starting the math engine
 
-MathJax is loaded on demand, not with the rest of the engine. When you lay out on the main thread, start it before building a document that has formulas:
+To keep initial bundle loads light for books without formulas, MathJax is loaded lazily on demand. When running layout on the main thread, initialise it once before building any document containing maths:
 
 ```ts
 import { buildDocument, initMathEngine, renderPage } from 'postext';
 
-await initMathEngine(); // loads MathJax once; later calls resolve at once
+await initMathEngine(); // loads MathJax once; subsequent calls resolve immediately
 const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
 document.body.append(renderPage(doc.pages[0], doc));
 ```
 
-- **Until the engine runs, formulas are placeholders.** Each one is laid out as a grey box of an estimated size. If a document with math is laid out before `initMathEngine()` was ever called, the console shows one warning saying so.
-- **The layout worker starts it for you.** A build in `postext/worker` calls `initMathEngine()` itself when the markdown contains a `$`.
-- **Lay out now, again when it is ready.** `isMathReady()` tells whether the engine is running. `onMathReady(fn)` calls `fn` once it is (at once if it already is) and returns a function that cancels the call. An editor can show placeholders right away and lay out again when MathJax arrives; no warning is printed while `initMathEngine()` is in flight.
-- **Failure.** `initMathEngine()` rejects when MathJax cannot be loaded, and a later call tries again.
-- **Any bundler, Node or a CDN.** MathJax ships inside the package as one pre-bundled module (about 1.8 MB before compression, fetched only by `initMathEngine`). The plain `import { initMathEngine } from 'https://esm.sh/postext'` works; no `?bundle` is needed. The `mathjax-full` package is only needed to build postext, so installing postext does not install it. MathJax and the mhchem parser it bundles are Apache-2.0 licensed: their notices and the licence text ship next to the module, as `dist/math/THIRD_PARTY_LICENSES.txt`.
-- **One engine per page.** The engine and its cache of rendered formulas are shared by everything that imports `postext` in the same JavaScript realm (see [Global state shared in one page](/en/docs/configuration-programmatic-usage#global-state-shared-in-one-page)).
+- **Placeholders before initialisation.** If you lay out a document with maths before `initMathEngine()` finishes, each formula renders as an estimated-size grey placeholder box. If `initMathEngine()` has never been called at all, Postext logs a single console warning to remind you.
+- **Automatic in the layout worker.** Builds running inside `postext/worker` call `initMathEngine()` automatically whenever the Markdown contains a `$`.
+- **Progressive rendering in editors.** Use `isMathReady()` to check readiness, or register a callback with `onMathReady(fn)` (which fires immediately if already ready and returns an unsubscribe function). This lets interactive editors display placeholders immediately and trigger a crisp re-layout the moment MathJax arrives—with no warning logged while `initMathEngine()` is in flight.
+- **Error recovery.** If MathJax fails to load, `initMathEngine()` rejects, and any subsequent call retries cleanly.
+- **Zero-config across bundlers, Node, and CDNs.** MathJax ships inside `postext` as a single pre-bundled module (roughly 1.8 MB uncompressed, fetched only when `initMathEngine()` runs). A bare CDN import such as `import { initMathEngine } from 'https://esm.sh/postext'` works out of the box—no `?bundle` flag required—and `mathjax-full` is only a build-time dependency, not installed with `postext`. MathJax and its bundled `mhchem` chemistry parser are Apache-2.0 licensed, with notices shipped alongside the module at `dist/math/THIRD_PARTY_LICENSES.txt`.
+- **One shared engine per realm.** The MathJax instance and its rendered-formula cache are shared across all imports of `postext` in the same JavaScript realm (see [Global state shared in one page](/en/docs/configuration-programmatic-usage#global-state-shared-in-one-page)).
 
-For the document-side grammar (`$...$`, `$$...$$`, escaping a literal dollar), see [Document format](/en/docs/document-format-inline#mathematical-formulas).
+For the Markdown syntax—inline `$...$`, display `$$...$$`, and escaping literal dollar signs—see [Document format](/en/docs/document-format-inline#mathematical-formulas).

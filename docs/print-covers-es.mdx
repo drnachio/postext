@@ -3,43 +3,47 @@
 export const metadata = {
   title: 'Cubiertas para imprenta',
   sidebarTitle: 'Cubiertas para imprenta',
-  description: 'Las versiones impresas de un libro, cada una con su encuadernación, su ISBN y su lomo; los perfiles de encuadernación y de papel de la imprenta; el pliego de cubierta con sus solapas, la sobrecubierta, las tapas y las guardas; el diseño de la cubierta y sus acabados; su texto en Markdown; y la cubierta desde el Sandbox, la línea de comandos y el código',
+  description: 'Cómo preparar cubiertas listas para imprenta en Postext: versiones impresas con su encuadernación, ISBN y lomo calculado; perfiles de encuadernación, papel e impresión bajo demanda; pliegos con solapas, sobrecubierta, tapas y guardas; diseño, acabados y texto en Markdown desde el Sandbox, la CLI y el código.',
   lang: 'es',
   lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
-  plainSummary: "Esta página trata de la cubierta de un libro impreso: el pliego que envuelve las páginas, con la contracubierta, el lomo y la cubierta, y a veces solapas, una sobrecubierta o guardas. Un libro puede imprimirse en varias versiones, por ejemplo en rústica y en cartoné, y cada versión tiene su encuadernación y su ISBN. Postext calcula el ancho del lomo a partir del número de páginas y del papel, y monta el pliego al tamaño que pide la imprenta, con el sangrado y las marcas de plegado. El diseño de la cubierta está en los ajustes y sus textos en un documento Markdown, y el título y el autor salen de los datos del propio libro. La página explica cómo hacer todo esto en el Sandbox, desde la línea de comandos y desde el código.",
+  plainSummary: "Con Postext puedes generar el pliego completo de cubierta para imprenta —contracubierta, lomo, cubierta, solapas, sobrecubierta o guardas— directamente a partir de tu libro. Cada obra puede tener varias versiones impresas, como una edición en rústica y otra en cartoné, cada una con su propia encuadernación, medidas e ISBN. El motor calcula automáticamente el ancho exacto del lomo según el número de páginas y el papel elegido, y prepara el PDF final con sangrado, marcas de plegado y comprobaciones para imprentas tradicionales o plataformas bajo demanda. En esta guía aprenderás a definir perfiles de producción, diseñar los pliegos, redactar los textos en Markdown y exportar la cubierta desde el Sandbox, la línea de comandos o tu propio código.",
 };
 
 # Cubiertas para imprenta
 
-**Las versiones impresas de un libro están en sus ajustes `production`; el diseño de la cubierta es el ajuste `cover`; su texto es un documento Markdown del libro.**
+**Las versiones impresas de un libro viven en `production`; el diseño gráfico de la cubierta se define en `cover`; sus textos se escriben en un archivo Markdown del propio proyecto.**
 
-Las páginas de un libro son una cosa y el pliego que las envuelve es otra. El pliego de cubierta es más ancho que dos páginas: lleva la contracubierta, el lomo y la cubierta uno al lado del otro, a veces solapas, y cambia con cada reimpresión que cambie el número de páginas o el papel. Postext lo monta a partir de tres partes del libro:
+Maquetar la tripa de un libro y montar el pliego que lo envuelve son dos tareas distintas. El pliego de cubierta despliega en una sola pieza la contracubierta, el lomo, la cubierta y —si los lleva— las solapas o la sobrecubierta. Además, sus medidas no son fijas: basta con que una corrección añada un pliego o cambie el gramaje del papel para que el lomo crezca y todo el pliego deba reajustarse.
 
-- **La producción**: las versiones en que se imprime el libro (una rústica, un cartoné), cada una con su encuadernación, su ISBN y su lomo. Pertenece al libro, no a su diseño, y la maquetación de las páginas no la lee en ningún momento.
-- **El diseño de la cubierta**: fondos, imágenes, cajas, logotipos, cajas de texto y acabados, colocados sobre las zonas del pliego. Forma parte del diseño, y lo comparten todas las versiones del libro y los libros de una colección.
-- **El texto de la cubierta**: un documento Markdown con un bloque por zona. La cubierta y el lomo que deja vacíos toman el título, el subtítulo y el autor de los metadatos del libro cada vez que se compone, así que un título corregido llega a la cubierta sin copiarlo.
+Para que ese ajuste sea automático y sin errores, Postext organiza la cubierta en tres capas independientes:
 
-Con estas tres partes, el mismo motor que compone las páginas compone la cubierta, y el PDF va a la imprenta con el sangrado y las marcas de plegado del pliego.
+- **Producción (`production`)**: declara las ediciones impresas del libro (por ejemplo, rústica y cartoné), cada una con su sistema de encuadernación, su ISBN y sus reglas de lomo. Pertenece a la edición concreta del libro, nunca a su diseño visual, y la maquetación interior no la lee.
+- **Diseño de cubierta (`cover`)**: reúne fondos, imágenes, cajas, formas, logotipos, cajas de texto y acabados especiales anclados a cada zona del pliego. Como forma parte del diseño, puedes compartirlo entre varias versiones de un mismo libro o entre todos los títulos de una colección.
+- **Texto de la cubierta**: un documento Markdown con un bloque por zona. Si dejas la cubierta o el lomo sin texto propio, Postext toma automáticamente el título, el subtítulo y el autor de los metadatos del libro en cada compilación; si corriges una errata en el título, se actualiza sola en la cubierta.
+
+Con estas tres piezas, el mismo motor que maqueta tus páginas compone el pliego entero y exporta un PDF listo para imprenta, con su sangrado, sus áreas seguras y sus marcas de hendido y plegado.
+
+<Illustration name="PrintCoverSpread" data='{"title":"Anatomía de un pliego de cubierta listo para imprenta","desc":"Un pliego desplegado incluye sangrado exterior, solapas, contracubierta con ISBN, lomo calculado a partir de las páginas y cubierta frontal.","caption":"Postext calcula el ancho exacto del lomo según el número de páginas y el papel, y genera el pliego completo con marcas.","bleed":"Sangrado exterior (3–5 mm) y marcas de hendido","backFlap":"Solapa trasera","backCover":"Contracubierta","spine":"Lomo","spineFormula":"lomo = hojas × espesor del papel + tolerancia","frontCover":"Cubierta","frontFlap":"Solapa frontal","isbn":"ISBN"}' />
 
 <YouTubeVideo film="printCovers" />
 
 ## Una cubierta, paso a paso
 
-El orden que lleva de un libro a un pliego para la imprenta. Cada paso tiene su apartado más abajo.
+Este es el recorrido habitual desde un libro ya maquetado hasta el PDF final para imprenta. Cada paso se detalla en las secciones siguientes:
 
-1. **Dale al libro su papel.** `folio.paper` lleva el gramaje y la mano del papel en que se imprimen las páginas. El lomo se calcula con él, así que un papel equivocado da un lomo equivocado.
-2. **Añade una versión.** Una entrada en `production.versions` con un `id`, un `name` y un `binding`: `perfect` para una rústica encolada, `case-flat` para un cartoné. Su `isbn` imprime el código de barras, y `flaps: true` añade solapas, o una sobrecubierta en un cartoné.
-3. **Mira el pliego.** `postext cover libro.postext -o cubierta.pdf`, o el panel Cubierta del Sandbox, lo componen. El título, el subtítulo y el autor ya están en la cubierta y en el lomo, leídos del frontmatter del primer capítulo del libro.
-4. **Escribe los textos.** El texto de la contracubierta y las solapas van en el Markdown de la cubierta, un `:::frame{slot="…"}` por zona. Una cubierta o un lomo que deban decir otra cosa llevan también su marco.
-5. **Diséñala.** Los fondos, la imagen y los elementos colocados sobre las zonas van en `cover`. Un texto que necesita un sitio propio dentro de una zona lleva una caja de texto.
-6. **Añade los acabados** que la imprenta aplica después de las tintas: barniz, estampación, relieve.
-7. **Lee las revisiones**, corrige lo que señalan y envía el PDF. Cuando la imprenta dé sus propias medidas, ponlas en un perfil de encuadernación y vuelve a hacer el pliego.
+1. **Define el papel interior.** Indica en `folio.paper` el gramaje y la mano del papel en que se imprimirá el libro. El cálculo del lomo parte de ahí: un papel impreciso produce un lomo erróneo.
+2. **Crea una versión impresa.** Añade una entrada en `production.versions` con su `id`, su `name` y su `binding` (`perfect` para rústica fresada, `case-flat` para cartoné de lomo recto). Si incluyes un `isbn`, Postext genera el código de barras; con `flaps: true` añade solapas en rústica o una sobrecubierta en tapa dura.
+3. **Previsualiza el pliego.** Ejecuta `postext cover libro.postext -o cubierta.pdf` o abre el panel **Cubierta** en el Sandbox. Verás de inmediato el título, el subtítulo y el autor colocados en la cubierta y en el lomo a partir del frontmatter del primer capítulo.
+4. **Redacta los textos de cubierta.** Escribe la sinopsis de la contracubierta y la biografía de las solapas en el Markdown de cubierta, usando un bloque `:::frame{slot="…"}` por zona. Si quieres personalizar el texto de la cubierta o el lomo, añade también sus bloques.
+5. **Diseña el pliego.** Configura en `cover` los fondos, la ilustración, las bandas, los logotipos y cualquier caja de texto independiente que necesites dentro de una zona.
+6. **Añade los acabados.** Si el libro lleva barniz con reserva, estampación metálica o golpe seco, decláralos para generar sus planchas técnicas y tintas planas.
+7. **Comprueba las revisiones y ajusta a tu imprenta.** Revisa los avisos antes de exportar el PDF. En cuanto la imprenta te pase sus especificaciones definitivas, guárdalas en un perfil de encuadernación y vuelve a generar el pliego.
 
 ## Versiones de un libro
 
-Una versión es el libro tal como lo hace una encuadernación. Una novela publicada en rústica y en cartoné tiene dos versiones sobre las mismas páginas: cada una tiene su encuadernación, su ISBN y su pliego de cubierta.
+Una versión representa una edición física concreta del mismo contenido. Si publicas una novela en rústica y en cartoné, ambas comparten exactamente las mismas páginas interiores, pero cada versión tiene su encuadernación, su ISBN y su propio juego de pliegos.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -61,20 +65,20 @@ const config: PostextConfig = {
 };
 ```
 
-Cada versión nombra su encuadernación por el id de un perfil, o lleva el perfil completo. Los campos:
+Cada versión referencia un perfil de encuadernación por su `id` (o lo incluye en línea). Estos son sus campos:
 
-- `id` y `name`: cómo se elige la versión (el `--print-version` de la línea de comandos) y cómo se muestra.
-- `binding`: un perfil de encuadernación (más abajo).
-- `isbn`: el ISBN de esta versión, ISBN-10 o ISBN-13, con o sin guiones. Cada encuadernación de un libro tiene el suyo. Si es válido, se imprime como código de barras en la contracubierta del pliego más exterior: la sobrecubierta de una tapa dura que la lleve; si no, el forro de tapas o la cubierta de rústica.
-- `isbnAddOn`: cinco cifras impresas tras el código de barras. En España no lleva precio: la Agencia del ISBN solo lo admite empezando por 9, para uso propio del editor (`90000` significa sin precio).
-- `workIsbn`: el ISBN de la obra completa, para un volumen de una colección o de una obra en varios volúmenes. El código de barras lleva el `isbn` del volumen; este se imprime como texto a su lado. Si falta, se imprime ahí el `isbn` de la colección.
-- `flaps`: en rústica, solapas; en tapa dura, una sobrecubierta.
-- `caseMaterial`: en tapa dura, `printed` (la cubierta impresa y plastificada sobre los cartones, el valor predeterminado) o `cloth` (tela con estampación, normalmente bajo una sobrecubierta).
-- `overrides`: medidas en mm que esta versión fija para sí por encima de las de su perfil, cuando la imprenta pide un cajo distinto para este libro concreto.
-- `spineOverride`: el lomo en mm que da la imprenta, en lugar del calculado.
-- `spineText`: cómo se rotula el lomo: `direction` descendente (`topToBottom`, como lo fija la norma ISO 6357 y el valor predeterminado, que se lee derecho con el libro boca arriba) o ascendente (`bottomToTop`, la costumbre española más antigua, y el valor predeterminado de un libro en una lengua escrita en cirílico, desde postext 1.100), y `minSpine`, el lomo más estrecho que admite texto (6 mm por defecto). El sentido descendente es el predeterminado desde postext 1.93; en la 1.92 un lomo sin sentido indicado subía, así que un libro hecho entonces que deba conservar su lomo ascendente indica `bottomToTop`.
+- `id` y `name`: el identificador interno (el que pasas con `--print-version` en la CLI) y el nombre legible en la interfaz.
+- `binding`: el perfil de encuadernación (véase el apartado siguiente).
+- `isbn`: el ISBN-10 o ISBN-13 de esta edición, con o sin guiones (recuerda que cada encuadernación requiere un ISBN distinto). Si es válido, Postext genera el código de barras en la contracubierta del pliego más exterior: la sobrecubierta si existe, o las tapas/cubierta en caso contrario.
+- `isbnAddOn`: código complementario de cinco cifras junto al código de barras. En España no codifica precio: la Agencia del ISBN solo admite códigos que empiecen por 9 para uso interno del editor (`90000` indica sin precio).
+- `workIsbn`: ISBN de la obra completa cuando el libro es un tomo de una colección u obra multivolumen. El código de barras sigue codificando el `isbn` del volumen, mientras `workIsbn` se imprime como texto junto a él (si falta, se toma el `isbn` de la colección).
+- `flaps`: activa las solapas en rústica o añade una sobrecubierta en tapa dura.
+- `caseMaterial`: en cartoné, elige entre `printed` (forro impreso y plastificado sobre el cartón, valor por defecto) o `cloth` (tela con estampación, habitualmente bajo sobrecubierta).
+- `overrides`: medidas en milímetros que sobrescriben puntualmente las del perfil para esta edición —útil si la imprenta te pide un cajo distinto en un título concreto—.
+- `spineOverride`: fija manualmente el ancho del lomo en milímetros cuando la imprenta te entrega la medida exacta de una maqueta en blanco.
+- `spineText`: controla la rotulación del lomo mediante `direction` —descendente (`topToBottom`, conforme a la norma ISO 6357 y valor por defecto desde postext 1.93, legible con el libro tumbado boca arriba) o ascendente (`bottomToTop`, tradición clásica española y valor por defecto en idiomas cirílicos desde postext 1.100; si conservas un libro creado con 1.92 que dependía del sentido ascendente, indícalo aquí)— y `minSpine`, el grosor mínimo del lomo necesario para rotularlo (6 mm por defecto).
 
-`production.collection` nombra la colección o la obra en varios volúmenes a la que pertenece el libro:
+Si el libro forma parte de una serie u obra en varios volúmenes, decláralo en `production.collection`:
 
 ```ts
 production: {
@@ -91,28 +95,28 @@ production: {
 },
 ```
 
-- `name`: el nombre de la colección.
-- `isbn`: el ISBN de la obra completa, impreso como texto junto al código de barras de una versión que no da un `workIsbn` propio.
-- `catalogue`: los títulos de la colección por orden, cada uno con un `id`, un `title` y una imagen opcional (`resource`, normalmente su cubierta). `::catalogue` en el texto de la cubierta los compone como líneas, y un elemento `catalogue` del diseño como imágenes, en las guardas o en la contracubierta.
-- `volume`: el `id` de la entrada del catálogo que es este libro, que se destaca allí donde se compone el catálogo. Las revisiones de la configuración señalan un `volume` que no nombra ninguna entrada.
+- `name`: nombre de la colección.
+- `isbn`: ISBN de la obra completa, impreso junto al código de barras cuando la versión no define su propio `workIsbn`.
+- `catalogue`: lista ordenada de títulos de la colección, cada uno con `id`, `title` y una imagen opcional (`resource`, normalmente su portada). Puedes componerla como texto con `::catalogue` en el Markdown o como mosaico de portadas con un elemento `catalogue` en las guardas o la contracubierta.
+- `volume`: el `id` del título que corresponde al libro actual, que se destaca automáticamente donde aparezca el catálogo (las comprobaciones de configuración avisan si el `id` no existe).
 
 ### Perfiles de encuadernación
 
-Un perfil de encuadernación describe cómo encuaderna una imprenta: un estilo, sus medidas y lo que es capaz de hacer. Postext trae un perfil genérico por estilo, sobre pliegos de 16 páginas:
+Un perfil de encuadernación recoge cómo trabaja una imprenta concreta: el sistema de encuadernación, sus tolerancias y los límites de maquinaria. Postext incluye de serie cuatro perfiles genéricos basados en pliegos de 16 páginas:
 
 <table>
   <thead>
     <tr><th>Id</th><th>Estilo</th><th>Qué es</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>Una rústica encolada por el lomo (PUR o hotmelt). Admite lomos de 3 a 50 mm.</td></tr>
-    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>Una rústica sobre pliegos cosidos.</td></tr>
-    <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>Un cartoné de lomo recto.</td></tr>
-    <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>Un cartoné de lomo redondo.</td></tr>
+    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>Rústica fresada y encolada por el lomo (PUR o <em>hotmelt</em>). Admite lomos de 3 a 50 mm.</td></tr>
+    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>Rústica cosida con hilo por pliegos.</td></tr>
+    <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>Cartoné (tapa dura) de lomo recto.</td></tr>
+    <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>Cartoné (tapa dura) de lomo redondo.</td></tr>
   </tbody>
 </table>
 
-Las medidas de estos perfiles salen de las especificaciones que publican imprentas y encuadernadores; donde no coinciden, se toma el valor que da la mayoría. Son un punto de partida. Las de una imprenta concreta van en un perfil del libro, en `production.bindings`, que viaja con el libro para que un paquete abierto en otro sitio lo siga encontrando:
+Las medidas integradas provienen de especificaciones publicadas por imprentas y encuadernadores (eligiendo el valor mayoritario donde difieren), pensadas como un buen punto de partida. Cuando trabajes con una imprenta real, define su perfil propio en `production.bindings`; así viaja dentro del proyecto y cualquiera que abra el libro conservará las medidas exactas:
 
 ```ts
 production: {
@@ -130,58 +134,60 @@ production: {
 ```
 
 - `style`: `perfect`, `sewnSoftcover`, `caseFlat` o `caseRound`.
-- `signature`: páginas por pliego. Para el lomo, el número de páginas se redondea hacia arriba a pliegos completos, y la revisión dice cuántas páginas en blanco añade eso.
-- `measures`: las que se omiten toman los valores del estilo.
-- `accepts`: el formato más pequeño y el más grande (`trim.min`, `trim.max`, cada uno con `width` y `height` en mm) y el lomo más fino y el más grueso (`spine.min`, `spine.max`) que la imprenta puede encuadernar. Un libro fuera de esos límites recibe una revisión en lugar de una cubierta que nadie puede encuadernar.
+- `signature`: número de páginas por pliego. Para calcular el lomo, el total de páginas se redondea hacia arriba a pliegos completos y la revisión te informa de cuántas páginas en blanco implica ese redondeo.
+- `measures`: las cotas que personalices; las que omitas heredan los valores del estilo base.
+- `accepts`: los formatos mínimo y máximo (`trim.min`, `trim.max`, con `width` y `height` en mm) y el rango de lomos (`spine.min`, `spine.max`) que admite la maquinaria. Si tu libro se sale de rango, recibirás una advertencia antes de enviar un pliego imposible de encuadernar.
 
-Todas las medidas van en mm y se escriben de una de estas tres formas, para que un mismo perfil sirva para cualquier formato:
+Para que un mismo perfil sirva para formatos pequeños y grandes, cualquier medida (en milímetros) puede expresarse de tres maneras:
 
-- **Un número**: igual para cualquier formato (un cuadrado de 3 mm).
-- **Escalones**: una lista de `{ upTo: { width, height }, mm }`; se usa el primer escalón en cuyo `upTo` cabe el formato, y el último, sin `upTo`, para cualquier formato mayor. Así lo escribe una imprenta que engruesa el cartón en los libros grandes.
-- **Una proporción del formato**: `{ ratio, of, min, max }`, una fracción del ancho (`width`, el valor predeterminado) o del alto (`height`) del formato, mantenida entre `min` y `max`. Las solapas suelen escribirse así.
+- **Un número fijo**: igual para todos los tamaños (por ejemplo, una ceja de `3` mm).
+- **Escalones por formato**: una lista de `{ upTo: { width, height }, mm }`; se aplica el primer escalón donde quepa el libro, y una entrada final sin `upTo` cubre formatos mayores (muy habitual para engrosar el cartón en libros grandes).
+- **Una proporción del formato**: `{ ratio, of, min, max }`, calculada sobre el ancho (`width`, por defecto) o el alto (`height`) y acotada entre `min` y `max`, ideal para el ancho de las solapas.
 
 <table>
   <thead>
     <tr><th>Medida</th><th>Se aplica a</th><th>Qué es</th><th>Valor predeterminado</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>spineAllowance</code></td><td>todas</td><td>Se suma al grosor de las páginas: la cola, el cosido y, en rústica, la cartulina de la cubierta que lo rodea.</td><td>0,5</td></tr>
-    <tr><td><code>bleed</code></td><td>rústica</td><td>Sangrado alrededor del pliego de cubierta.</td><td>3</td></tr>
-    <tr><td><code>hingeScore</code></td><td>rústica</td><td>Distancia de los hendidos de bisagra a cada pliegue del lomo (0: solo hendido en el lomo).</td><td>6</td></tr>
+    <tr><td><code>spineAllowance</code></td><td>todas</td><td>Holgura sumada al grosor de las hojas por la cola, el hilo del cosido y la cartulina de cubierta en rústica.</td><td>0,5</td></tr>
+    <tr><td><code>bleed</code></td><td>rústica</td><td>Sangrado perimetral del pliego de cubierta.</td><td>3</td></tr>
+    <tr><td><code>hingeScore</code></td><td>rústica</td><td>Distancia de los hendidos de cortesía (bisagra) respecto a cada pliegue del lomo (0: solo hendido en el lomo).</td><td>6</td></tr>
     <tr><td><code>flapWidth</code></td><td>rústica</td><td>Ancho de cada solapa.</td><td>2/3 del ancho, 65 como mínimo</td></tr>
-    <tr><td><code>flapFoldInset</code></td><td>rústica</td><td>Cuánto más estrecho que el formato se hace cada panel de cubierta, para que la solapa pliegue justo por dentro del corte delantero.</td><td>2</td></tr>
-    <tr><td><code>board</code></td><td>tapa dura</td><td>Grosor del cartón.</td><td>2 hasta 150 × 230, 2,5 hasta 216 × 280, 3 por encima</td></tr>
-    <tr><td><code>square</code></td><td>tapa dura</td><td>Cuánto sobresalen los cartones de las páginas por cabeza, pie y corte delantero (la ceja).</td><td>3</td></tr>
-    <tr><td><code>joint</code></td><td>tapa dura</td><td>El cajo, la separación entre cada cartón y el lomo.</td><td>7</td></tr>
-    <tr><td><code>turnIn</code></td><td>tapa dura</td><td>La vuelta del material de cubierta alrededor de los cartones.</td><td>15</td></tr>
-    <tr><td><code>boardSetback</code></td><td>tapa dura</td><td>Cuánto más estrecho que el formato se corta cada cartón por el lado del lomo, antes de sumar la ceja en el corte delantero.</td><td>7</td></tr>
-    <tr><td><code>caseSpineAllowance</code></td><td>tapa dura</td><td>Se suma a las páginas y a los dos cartones para el ancho del cartón del lomo.</td><td>0</td></tr>
-    <tr><td><code>roundSpineAllowance</code></td><td>tapa dura de lomo redondo</td><td>Se suma al lomo recto para el redondeo.</td><td>3</td></tr>
-    <tr><td><code>jacketFoldAllowance</code></td><td>sobrecubierta</td><td>Ancho de más en cada pliegue del corte delantero, por el cartón que envuelve.</td><td>3</td></tr>
+    <tr><td><code>flapFoldInset</code></td><td>rústica</td><td>Retranqueo del panel de cubierta respecto al formato para que la solapa doble justo por dentro del corte delantero.</td><td>2</td></tr>
+    <tr><td><code>board</code></td><td>tapa dura</td><td>Grosor del cartón de las tapas.</td><td>2 hasta 150 × 230, 2,5 hasta 216 × 280, 3 por encima</td></tr>
+    <tr><td><code>square</code></td><td>tapa dura</td><td>Ceja: cuánto sobresalen las tapas del bloque de páginas en cabeza, pie y corte delantero.</td><td>3</td></tr>
+    <tr><td><code>joint</code></td><td>tapa dura</td><td>Cajo: separación flexible entre cada cartón y el lomo.</td><td>7</td></tr>
+    <tr><td><code>turnIn</code></td><td>tapa dura</td><td>Vuelta del forro que abraza el interior de los cartones.</td><td>15</td></tr>
+    <tr><td><code>boardSetback</code></td><td>tapa dura</td><td>Reducción del cartón por el lado del lomo respecto al formato interior antes de sumar la ceja delantera.</td><td>7</td></tr>
+    <tr><td><code>caseSpineAllowance</code></td><td>tapa dura</td><td>Holgura añadida a las páginas y a los dos cartones para calcular el cartón del lomo.</td><td>0</td></tr>
+    <tr><td><code>roundSpineAllowance</code></td><td>tapa dura de lomo redondo</td><td>Holgura adicional sobre el lomo recto para compensar la curvatura.</td><td>3</td></tr>
+    <tr><td><code>jacketFoldAllowance</code></td><td>sobrecubierta</td><td>Margen extra en cada doblez delantero para rodear el grosor del cartón.</td><td>3</td></tr>
     <tr><td><code>jacketFlapWidth</code></td><td>sobrecubierta</td><td>Ancho de cada solapa de la sobrecubierta.</td><td>2/3 del ancho, 80 como mínimo</td></tr>
-    <tr><td><code>jacketBleed</code></td><td>sobrecubierta</td><td>Sangrado alrededor de la sobrecubierta.</td><td>3</td></tr>
-    <tr><td><code>endpaperGlueStrip</code></td><td>guardas</td><td>Franja de cola a lo largo del pliegue, pegada a las páginas.</td><td>5</td></tr>
-    <tr><td><code>endpaperBleed</code></td><td>guardas</td><td>Sangrado en cabeza, pie y corte delantero (ninguno en el pliegue).</td><td>3</td></tr>
-    <tr><td><code>safeMargin</code></td><td>todas</td><td>Zona sin texto por dentro de cada pliegue, hendido, cajo y corte.</td><td>5</td></tr>
-    <tr><td><code>designMargin</code></td><td>todas</td><td>Hasta dónde pasado el corte se dibuja el diseño antes de que empiece el sangrado en espejo (más abajo).</td><td>5</td></tr>
+    <tr><td><code>jacketBleed</code></td><td>sobrecubierta</td><td>Sangrado perimetral de la sobrecubierta.</td><td>3</td></tr>
+    <tr><td><code>endpaperGlueStrip</code></td><td>guardas</td><td>Franja de encolado junto al pliegue, adherida al primer y último pliego.</td><td>5</td></tr>
+    <tr><td><code>endpaperBleed</code></td><td>guardas</td><td>Sangrado en cabeza, pie y corte delantero (nunca en el pliegue).</td><td>3</td></tr>
+    <tr><td><code>safeMargin</code></td><td>todas</td><td>Margen de seguridad sin texto por dentro de cada pliegue, hendido, cajo y corte.</td><td>5</td></tr>
+    <tr><td><code>designMargin</code></td><td>todas</td><td>Distancia más allá del corte que se dibuja normalmente antes de iniciar el sangrado en espejo (véase más abajo).</td><td>5</td></tr>
   </tbody>
 </table>
 
 ### El papel y el lomo
 
-El lomo es el grosor de las páginas más la holgura de la encuadernación. Una hoja (dos páginas) es tan gruesa como el gramaje de su papel por su mano, en micras: 90 g/m² con una mano de 1,3 dan una hoja de 0,117 mm. Las páginas son las del libro tal como está maquetado, redondeadas a pliegos completos. Cada página cuenta con su propio papel: el papel del libro es `folio.paper`, y una tanda de páginas en otro papel (un bloque `:::paper`, un pliego de láminas en estucado) cuenta con el suyo, con la misma regla con que [Folio](/es/docs/configuration-html-folio-epub) muestra el libro.
+El grosor del lomo equivale a la suma de todas las hojas del libro más la holgura de encuadernación. Cada hoja (dos páginas) mide en micras el resultado de multiplicar el gramaje por la mano del papel: por ejemplo, un papel de 90 g/m² con mano 1,3 produce una hoja de 0,117 mm. Postext toma el recuento real de páginas maquetadas y lo redondea a pliegos completos.
 
-Así, el lomo sigue al libro. Cuando una corrección añade un pliego, el lomo crece, el pliego de cubierta se ensancha y cada elemento colocado en la cubierta o en la contracubierta se desplaza con su zona. Cuando la imprenta mide una maqueta en blanco y da una cifra, `spineOverride` la fija, y la revisión anota los dos números. Un lomo por debajo de `spineText.minSpine` no lleva texto.
+Además, respeta los cambios de papel dentro del libro: el cuerpo usa `folio.paper`, pero si incluyes cuadernillos en otro soporte —como un pliego de láminas estucadas mediante `:::paper`—, cada bloque aporta su propio grosor siguiendo la misma regla que [Folio](/es/docs/configuration-html-folio-epub).
 
-Un papel del libro también puede guardarse como perfil, en `production.papers`: el papel que conoce Folio (`type`, `grammage`, `bulk`, su acabado y su tono) con un `id`, un `name`, su proveedor (`supplier`) y su nombre comercial (`commercialName`).
+Gracias a este vínculo directo, el lomo evoluciona con el libro: si una revisión añade páginas y salta de pliego, el lomo se ensancha y todos los elementos de cubierta y contracubierta se reubican automáticamente con sus zonas. Si al final la imprenta mide una maqueta en blanco y te da una cifra definitiva, fíjala con `spineOverride` (la revisión te mostrará tanto el ancho calculado como el fijado). Por debajo de `spineText.minSpine`, Postext deja el lomo sin texto para evitar que se monte sobre los pliegues.
+
+También puedes catalogar los papeles de tu editorial en `production.papers`, añadiendo a los datos físicos que entiende Folio (`type`, `grammage`, `bulk`, acabado y tono) un `id`, un `name`, el proveedor (`supplier`) y el nombre comercial (`commercialName`).
 
 ### Perfiles de un libro a otro
 
-Los perfiles de encuadernación y de papel pasan de un libro a otro, y de una persona a otra, en un archivo `.postext-production.json`. `exportProductionProfiles(papers, bindings)` lo escribe, e `importProductionProfiles(data)` lo vuelve a leer y devuelve los problemas de las entradas que ha dejado fuera. El panel Cubierta del Sandbox tiene los dos como botones.
+No tienes que reescribir las especificaciones de tu imprenta en cada proyecto. Puedes compartir perfiles de encuadernación y de papel entre libros —o con el resto de tu equipo— en archivos `.postext-production.json`. Desde código dispones de `exportProductionProfiles(papers, bindings)` e `importProductionProfiles(data)` (que además reporta cualquier entrada descartada), y en el Sandbox tienes ambos como botones directos en el panel **Cubierta**.
 
 ## El pliego y sus zonas
 
-El pliego está hecho de paneles, llamados zonas, uno al lado de otro, cada uno con lo que esa parte del pliego será una vez plegado:
+Cada pliego se divide horizontalmente en paneles contiguos —llamados **zonas**— que corresponden a las caras físicas del libro una vez doblado y encuadernado:
 
 <table>
   <thead>
@@ -189,19 +195,19 @@ El pliego está hecho de paneles, llamados zonas, uno al lado de otro, cada uno 
   </thead>
   <tbody>
     <tr><td>Rústica</td><td><code>flapBack</code> (con solapas), <code>back</code>, <code>spine</code>, <code>front</code>, <code>flapFront</code> (con solapas)</td></tr>
-    <tr><td>Tapa dura</td><td><code>back</code>, <code>jointBack</code>, <code>spine</code>, <code>jointFront</code>, <code>front</code>, con la vuelta alrededor</td></tr>
+    <tr><td>Tapa dura</td><td><code>back</code>, <code>jointBack</code>, <code>spine</code>, <code>jointFront</code>, <code>front</code>, rodeados por la vuelta</td></tr>
     <tr><td>Sobrecubierta</td><td><code>flapBack</code>, <code>back</code>, <code>spine</code>, <code>front</code>, <code>flapFront</code></td></tr>
     <tr><td>Guarda</td><td><code>pastedown</code>, <code>hinge</code>, <code>flyleaf</code></td></tr>
   </tbody>
 </table>
 
-Una versión en rústica tiene un pliego, su cubierta. Una tapa dura tiene su forro de tapas, una sobrecubierta cuando `flaps` está activado, y una guarda delantera y otra trasera. Un libro compuesto de derecha a izquierda (o encuadernado por la derecha: un libro chino o japonés vertical, o con `page.binding: 'right'`) tiene el pliego en espejo: la cubierta a la izquierda y la contracubierta a la derecha. En un libro vertical, el texto de cada zona se compone en líneas verticales; el del lomo baja por él sin girar, así que `spineText.direction` no se aplica.
+Una edición en rústica consta de un único pliego (su cubierta). Una tapa dura puede generar hasta cuatro: el forro de tapas, la sobrecubierta (cuando activas `flaps`), la guarda delantera y la guarda trasera. En libros de derecha a izquierda o encuadernados por la derecha —árabe, japonés o chino vertical, o con `page.binding: 'right'`—, el pliego se construye en espejo, situando la cubierta a la izquierda y la contracubierta a la derecha. En libros de escritura vertical, el texto de cada zona se compone en columnas verticales y el lomo cae de arriba abajo sin rotarse, por lo que `spineText.direction` no interviene.
 
-Cada zona tiene dentro un área segura, a `safeMargin` de cada pliegue y cada corte, y el lomo tiene a lo ancho su propio margen, más estrecho. El Sandbox dibuja sobre el pliego los pliegues, los hendidos y las áreas seguras; el PDF dibuja las marcas de plegado en la zona de información, fuera del sangrado.
+Dentro de cada zona se reserva un área segura a `safeMargin` de cada corte o pliegue (el lomo emplea su propio margen estrecho a lo ancho). En el Sandbox puedes ver superpuestos todos los pliegues, hendidos y áreas seguras; en el PDF final, las marcas de plegado se imprimen limpiamente fuera del sangrado, en la zona de información.
 
 ## El diseño de la cubierta
 
-El ajuste `cover` es el diseño de la cubierta. Como el resto del diseño, no dice qué pone la cubierta, solo qué aspecto tiene, y no cambia la maquetación de las páginas:
+El objeto `cover` define la identidad gráfica de la cubierta sin mezclarse con los textos del libro ni alterar la maquetación de sus páginas:
 
 ```ts
 cover: {
@@ -214,19 +220,19 @@ cover: {
 },
 ```
 
-- `background`: el fondo de todo el pliego.
-- `image`: un recurso de mapa de bits o SVG del libro que llena todo el pliego (`area: 'sheet'`, el valor predeterminado) o solo la cubierta (`'front'`), recortado para cubrirla alrededor de `focus` (fracciones de la imagen).
-- `zones`: un fondo por zona, sobre el fondo del pliego y su imagen.
-- `verticalAlign`: dónde se sitúa el texto de cada zona: `top` (el valor predeterminado), `middle` o `bottom`. El texto del lomo siempre va centrado a lo ancho.
-- `barcodeMagnification`: el tamaño del código de barras respecto al nominal, de 0,8 a 2 (por defecto 1). Por debajo de 0,8 se pone a 0,8 y la revisión lo indica.
-- `barcode`: dónde va el código de barras: `zone` (por defecto `back`), `edge`, el punto del área segura de la zona al que se fija ese mismo punto suyo (por defecto `bottom-right`, la esquina junto al lomo y al pie), y `x`, `y` para moverlo desde ahí, en mm. `{ edge: 'bottom-left', y: -30 }` lo pone junto al corte, 30 mm por encima del pie, en cualquier formato. En un libro encuadernado por la derecha los bordes se leen como queda el pliego: su contracubierta está a la derecha del lomo, así que la esquina junto al lomo es `bottom-left`. Un lugar que se sale del área segura de la zona se respeta, y la revisión lo indica.
-- `mirrorMargin`: el sangrado en espejo (más abajo).
+- `background`: color de fondo base de todo el pliego.
+- `image`: imagen de mapa de bits o SVG que cubre todo el pliego (`area: 'sheet'`, valor por defecto) o solo la cubierta frontal (`'front'`), encuadrada alrededor del punto `focus` (en fracciones de la imagen).
+- `zones`: colores de fondo específicos para zonas concretas, pintados sobre el fondo general y la imagen.
+- `verticalAlign`: alineación vertical del texto en cada zona (`top` por defecto, `middle` o `bottom`). El lomo centra siempre su texto a lo ancho.
+- `barcodeMagnification`: factor de escala del código de barras EAN-13, entre `0.8` y `2` (por defecto `1`). Si bajas de `0.8`, se corrige automáticamente al mínimo legal del 80 % con un aviso en la revisión.
+- `barcode`: controla la colocación del código de barras mediante `zone` (`back` por defecto), `edge` —el vértice o borde del área segura donde se alinea ese mismo punto del código (`bottom-right` por defecto, junto al lomo y al pie)— y los desplazamientos `x` e `y` en mm. Por ejemplo, `{ edge: 'bottom-left', y: -30 }` lo sitúa junto al corte exterior, 30 mm por encima del pie, independientemente del formato. En libros encuadernados por la derecha los bordes siguen la geometría real del pliego desplegado (como la contracubierta está a la derecha del lomo, la esquina junto al lomo es `bottom-left`). Si lo colocas fuera del área segura, Postext respeta tu posición pero te avisa en la revisión.
+- `mirrorMargin`: activa el sangrado en espejo (véase más abajo).
 
 ### Elementos, efectos y logotipos
 
-Sobre los fondos, el diseño coloca tres listas de elementos, cada una dibujada de atrás hacia delante: `elements` bajo el texto, `effects` sobre él y `logos` encima de todo. Un elemento es una imagen (`kind: 'image'` con un `resourceId`), una caja de color (`'box'`), una forma de color (`'shape'`) o el catálogo de la colección (`'catalogue'`, más abajo), y tiene un `id` de letras, cifras, `-` y `_`.
+Sobre los fondos puedes apilar elementos gráficos en tres planos ordenados de atrás hacia delante: `elements` (por debajo del texto), `effects` (por encima del texto) y `logos` (siempre arriba del todo). Cada pieza tiene un `id` (letras, cifras, `-` y `_`) y puede ser una imagen (`kind: 'image'` con `resourceId`), un rectángulo de color (`'box'`), una forma vectorial (`'shape'`) o un mosaico del catálogo de la colección (`'catalogue'`).
 
-Un elemento se coloca respecto a la zona en la que está, así que se mueve con ella cuando crece el lomo o cambia la encuadernación:
+Como las coordenadas de cada elemento se miden respecto a su zona, todo el diseño se adapta sin romperse cuando cambia el grosor del lomo o la encuadernación:
 
 ```ts
 elements: [
@@ -240,20 +246,20 @@ logos: [{ id: 'publisher', kind: 'image', zone: 'spine', x: 1, y: 205, width: 8,
   resourceId: 'logo', clearance: 2 }],
 ```
 
-- `zone`, `x`, `y`, `width`, `height`: su caja, en mm desde la esquina superior izquierda de la zona. Puede salirse de la zona, hacia las siguientes o hacia el sangrado.
-- `basis`: el tamaño de su zona cuando se colocó. Si ahora la zona mide otra cosa, porque cambió el formato del libro o creció el lomo, el elemento se escala con ella: una caja o una forma en cada eje, una imagen por igual alrededor de su centro, sin perder sus proporciones. Sin `basis`, el elemento se queda como se colocó.
-- `to`: una caja o una forma que cruza zonas, como una banda de la contracubierta a la cubierta: su borde derecho, en mm desde la izquierda de la zona en la que termina (`to.zone`, `to.x`), y el ancho de esa zona cuando se colocó (`to.basis`). Así cada borde sigue a su propia zona.
-- `color` y `opacity`: el color de una caja o una forma, y la opacidad de cualquier elemento (de 0 a 1). Una imagen conserva su propia transparencia.
-- `fit`: cómo llena una imagen su caja: entera dentro de ella (`contain`, el valor predeterminado) o cubriéndola, recortada (`cover`).
-- `path`: una forma dibujada con nodos, en fracciones de su caja (0, 0 su esquina superior izquierda; 1, 1 la inferior derecha), de modo que la forma se estira con la caja. Cada parte tiene sus `nodes` y es cerrada (`closed`) o abierta; un nodo tiene `x` e `y`, y los tiradores de la curva que entra en él (`in`) y que sale de él (`out`).
-- `outline`: polígonos cerrados en fracciones de la caja, calcados de una imagen, para un velo o un acabado con su forma.
-- `clip`: una imagen recortada a un contorno, para que solo se vea dentro de la silueta de su ilustración.
-- `bleed`: pasado el margen de diseño de un sangrado en espejo, `mirror` (el valor predeterminado) refleja el elemento hacia fuera con el fondo; `own` lo pinta tal cual, por encima del reflejo.
-- `clearance` (logotipos): el espacio de respeto en mm alrededor del logotipo, en el que no debe entrar nada más.
+- `zone`, `x`, `y`, `width`, `height`: posición y tamaño en milímetros desde la esquina superior izquierda de la zona. Puede desbordar hacia zonas vecinas o entrar en el sangrado.
+- `basis`: dimensiones de referencia que tenía la zona cuando colocaste el elemento. Si cambian el formato o el lomo, el elemento se reescala proporcionalmente con ella (cajas y formas eje a eje; imágenes de forma uniforme desde su centro para no deformarse). Si omites `basis`, conserva su tamaño absoluto.
+- `to`: pensado para bandas o formas que atraviesan varias zonas (por ejemplo, de contracubierta a cubierta). Define el borde derecho respecto a la zona de destino (`to.zone`, `to.x` y su `to.basis` opcional), de modo que ambos extremos acompañen siempre a sus respectivas zonas.
+- `color` y `opacity`: relleno de cajas y formas, y opacidad general (de 0 a 1) para cualquier elemento; las imágenes conservan además su propio canal alfa.
+- `fit`: ajuste de una imagen dentro de su caja: entera (`contain`, por defecto) o cubriéndola con recorte (`cover`).
+- `path`: trazado vectorial definido mediante nodos en coordenadas normalizadas de la caja (de `0, 0` a `1, 1`), para que se adapte al redimensionar. Cada subtrazado declara `closed` y sus `nodes` con `x`, `y` y manejadores de curva `in` y `out`.
+- `outline`: polígonos cerrados normalizados (calcados de una silueta de imagen) para aplicar velos o acabados que sigan exactamente ese contorno.
+- `clip`: recorta una imagen a una silueta concreta.
+- `bleed`: cuando hay sangrado en espejo, `mirror` (por defecto) refleja el elemento hacia el borde junto con el fondo; `own` lo pinta sin reflejar por encima de la zona espejada.
+- `clearance` (solo en `logos`): zona de respeto en milímetros alrededor del logotipo que debe quedar libre de otros elementos.
 
-Una caja o una forma también pueden llevar los efectos que el estilo de recuadro de una página no dibuja: `radius` para esquinas redondeadas en mm, `stroke` para un borde (`color` y `width` en mm), `gradient` desde su color hasta `to` con un ángulo `angle` en grados (0: de izquierda a derecha; 90: de arriba abajo), y `shadow` (`color`, `opacity`, cuánto cae en `x` e `y` en mm y cuánto se difumina, `blur`). Un degradado o una sombra convierten el elemento en una imagen propia, dibujada a la resolución del PDF.
+Las cajas y formas admiten también recursos gráficos propios de cubierta: esquinas redondeadas (`radius` en mm), borde (`stroke` con `color` y `width` en mm), degradado lineal (`gradient` desde `color` hasta `to` con `angle` en grados; `0` corre de izquierda a derecha y `90` de arriba abajo) y sombra paralela (`shadow` con `color`, `opacity`, desplazamiento `x`/`y` en mm y desenfoque `blur`). Cuando usas degradados o sombras, Postext rasteriza ese elemento a la resolución de salida del PDF.
 
-Un elemento `catalogue` dispone las imágenes de los títulos de la colección en una cuadrícula dentro de su caja, para mostrar la serie en una guarda sin colocar cada cubierta a mano:
+Por último, el elemento `catalogue` monta automáticamente una cuadrícula con las portadas de tu colección (perfecta para las guardas o la contracubierta sin tener que alinear cada miniatura a mano):
 
 ```ts
 elements: [
@@ -262,21 +268,21 @@ elements: [
 ],
 ```
 
-- `columns`: imágenes por fila (por defecto, todos los títulos en una fila).
-- `gap`: el espacio entre las imágenes, en mm (3 por defecto).
-- `first` y `last`: el primer y el último título que se muestran, por su puesto en el catálogo contando desde 1, para repartir un catálogo largo entre dos páginas (por defecto, todos).
-- `fit`: cada imagen cubre su celda, recortada (`cover`, aquí el valor predeterminado), o cabe entera en ella (`contain`).
-- `stroke` y `radius`: el borde que rodea el título del propio libro (`collection.volume`). Sin `stroke` no se destaca.
+- `columns`: número de portadas por fila (por defecto, todas en una sola fila).
+- `gap`: separación entre celdas en mm (3 por defecto).
+- `first` y `last`: rango de títulos a mostrar (contando desde 1) para dividir una colección numerosa entre dos guardas o zonas.
+- `fit`: encuadre de cada portada en su celda (`cover` por defecto aquí, o `contain`).
+- `stroke` y `radius`: marco para resaltar el volumen actual (`collection.volume`); si omites `stroke`, no se añade destaque.
 
-Un título sin `resource` deja su celda vacía, y una colección sin catálogo no dibuja nada. Con un `basis`, las celdas se escalan con la zona igual que el elemento.
+Si un título del catálogo no tiene `resource`, su celda queda vacía; si la colección carece de catálogo, el elemento no dibuja nada. Con `basis`, la cuadrícula se escala junto con su zona.
 
 ### Sangrado en espejo
 
-El arte de una cubierta suele terminar en el corte, y la vuelta de un cartoné pasa 15 mm más allá, alrededor del cartón. Con `mirrorMargin`, el diseño se dibuja esos milímetros más allá del corte (2 como mínimo), y a partir de ahí el fondo y los elementos se reflejan en espejo hasta el borde del pliego, de modo que la vuelta y el sangrado continúan la imagen en lugar de mostrar una franja en blanco. El `designMargin` de un perfil da el margen que espera una imprenta. Un elemento marcado con `bleed: 'own'` no se refleja.
+Es muy frecuente recibir una ilustración de cubierta que termina justo en la línea de corte —o apenas 3 mm más allá—, mientras que la vuelta de un cartoné exige cubrir 15 mm alrededor del cartón. Para resolverlo sin estirar el arte ni dejar un filo blanco, activa `mirrorMargin`: Postext pinta el diseño normalmente hasta esa distancia pasado el corte (2 mm como mínimo; el perfil de imprenta sugiere el valor habitual en `designMargin`) y, a partir de ahí, refleja en espejo el fondo y los elementos hasta el borde exterior del pliego. Cualquier elemento marcado con `bleed: 'own'` queda exento del reflejo.
 
 ### Cajas de texto
 
-Cada zona es un marco de texto propio. `textBoxes` añade marcos colocados a mano, para una cita que cruza la cubierta, una línea al pie del lomo o un pie sobre una imagen:
+Aunque cada zona del pliego ya funciona como un marco de texto, a menudo querrás situar textos adicionales en puntos precisos: una faja con una cita, un pie de editorial al final del lomo o un rótulo sobre la ilustración. Para eso sirve `textBoxes`:
 
 ```ts
 textBoxes: [
@@ -285,12 +291,12 @@ textBoxes: [
 ],
 ```
 
-- `name`: letras, cifras, `-` y `_`, y que no sea el nombre de una zona. El Markdown de la cubierta rellena la caja por ese nombre.
-- `rect`: su sitio en el pliego, en mm desde la esquina del sangrado.
-- `rotate`: `-90` gira el texto un cuarto de vuelta para leerlo de abajo arriba en un lomo, `90` para leerlo de arriba abajo.
+- `name`: identificador compuesto por letras, cifras, `-` y `_` (distinto de los nombres de zona), que enlaza la caja con su bloque en el Markdown de cubierta.
+- `rect`: posición y tamaño en milímetros desde la esquina exterior del sangrado.
+- `rotate`: `-90` gira el texto para leerlo de abajo arriba en el lomo; `90`, de arriba abajo.
 - `verticalAlign`: `top`, `middle` o `bottom`.
 
-Una caja de texto es un marco de la página de la cubierta, con las capacidades de los [marcos de una página compuesta](/es/docs/composed-pages) (desde postext 1.93): varios textos en una zona, cada uno colocado respecto a una zona o a otra caja, texto que pasa de una caja a la siguiente, cajas que crecen con su texto y texto que se reduce para caber.
+Desde postext 1.93, cada caja de texto hereda toda la potencia de los [marcos de una página compuesta](/es/docs/composed-pages): puedes colocar varios bloques dentro de una misma zona, anclarlos a zonas o a otras cajas, encadenar el flujo entre cajas, dejar que crezcan con su contenido y activar la reducción automática si el texto desborda.
 
 ```ts
 textBoxes: [
@@ -300,16 +306,16 @@ textBoxes: [
 ],
 ```
 
-- `anchor`: coloca la caja respecto a una zona (su área segura) u otra caja de texto, como [un marco anclado a otro](/es/docs/composed-pages#colocar-los-marcos). `to` la nombra y `edge` da el punto: en una zona, uno de `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, que fija ahí el mismo punto de la caja; en una caja, también `below`, `above`, `right-of`, `left-of`. `x` e `y` la desplazan, en mm. De `rect` solo se lee entonces el tamaño. Una caja colgada bajo otra que crece baja con ella, y una caja anclada por su pie crece hacia arriba.
-- `next`: la caja de texto en la que sigue el texto cuando esta se llena, cortado entre líneas, como en los [marcos encadenados](/es/docs/composed-pages#encadenar-marcos). Esa caja no toma texto propio del Markdown.
-- `maxHeight`: la caja crece con su texto hasta esta altura, en mm, antes de reducir el texto. No en una caja girada. Una caja con `next` no crece: pasa el resto del texto a la siguiente.
-- `fit`: `shrinkText: false` deja el texto a su tamaño; `minScale` (`0.9` por omisión) es cuánto puede reducirse cuando aun así no cabe, el último paso de la [escalera de ajuste](/es/docs/composed-pages#cuando-aun-así-no-cabe).
+- `anchor`: posiciona la caja respecto al área segura de una zona o respecto a otra caja (igual que un [marco anclado](/es/docs/composed-pages#colocar-los-marcos)). `to` indica el destino, `edge` elige el punto de referencia (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` en zonas, más `below`, `above`, `right-of` y `left-of` en cajas), y `x`/`y` añaden el desplazamiento en mm (en ese caso, de `rect` solo se toma el tamaño). Si la caja superior crece, la colgada debajo desciende con ella; si está anclada por abajo, crece hacia arriba.
+- `next`: encadena el desbordamiento hacia otra caja de texto, cortando siempre entre líneas ([marcos encadenados](/es/docs/composed-pages#encadenar-marcos)). La caja receptora no admite texto propio desde Markdown.
+- `maxHeight`: altura máxima en mm hasta la que la caja puede expandirse antes de encoger la tipografía (no se aplica a cajas giradas ni a cajas que ya encadenan con `next`).
+- `fit`: desactiva la reducción de cuerpo con `shrinkText: false` o fija el suelo de escala con `minScale` (`0.9` por defecto), el último peldaño de la [escalera de ajuste](/es/docs/composed-pages#cuando-aun-así-no-cabe).
 
-Una caja girada, y una caja anclada a una girada, se queda donde la pone su ancla, a su propio tamaño.
+Ten en cuenta que una caja girada —o anclada a una girada— conserva siempre su tamaño fijo en la posición marcada por su ancla.
 
 ### Acabados y planchas técnicas
 
-`finishes` son lo que la imprenta añade después de las tintas, cada uno sobre una forma del diseño:
+Los tratamientos de posimpresión —barniz UVI selectivo, estampación en caliente o relieves— se declaran en `finishes`, vinculados a formas o elementos del diseño:
 
 ```ts
 finishes: [
@@ -319,16 +325,16 @@ finishes: [
 ],
 ```
 
-- `process`: `varnish` (barniz) o `foil` (estampación), impresos en una plancha de tinta plana propia (una tinta con [acabado](/es/docs/special-inks-die-cuts#acabados)); o `emboss` (relieve) o `deboss` (bajorrelieve), un grabado de relieve.
-- `ink`: la tinta plana del barniz o de la estampación. Por defecto, un barniz es `Varnish` y una estampación `Gold foil`.
-- `sheen`: `gloss` (brillante, el valor predeterminado), `satin`, `matte` o `softTouch` (tacto suave).
-- `shape`: lo que cubre el acabado: una caja propia (`{ box }`, colocada como un elemento), la forma de un elemento, efecto o logotipo (`{ element: id }`; el contorno de una imagen cuando su recurso lo tiene) o un contorno guardado en una caja propia (`{ outline, box }`).
+- `process`: `varnish` (barniz) o `foil` (estampación), que se exportan como planchas de tinta plana con [acabado](/es/docs/special-inks-die-cuts#acabados); o bien `emboss` (relieve) y `deboss` (bajorrelieve), destinados a fabricar clichés de golpe seco.
+- `ink`: nombre de la tinta plana para barnices o estampaciones (por defecto, `Varnish` y `Gold foil`).
+- `sheen`: grado de brillo —`gloss` (por defecto), `satin`, `matte` o `softTouch` (tacto suave)—.
+- `shape`: geometría que recibe el acabado, ya sea una caja directa (`{ box }`, con las mismas coordenadas que un elemento), la referencia a un elemento, efecto o logotipo (`{ element: id }`, usando el contorno del recurso si lo tiene) o un contorno personalizado dentro de una caja (`{ outline, box }`).
 
-Un relieve o un bajorrelieve no imprimen nada. Su forma va a la imprenta en una plancha técnica, junto a la [línea de troquel](/es/docs/special-inks-die-cuts#la-línea-de-troquel-en-el-pdf): una `Separation` llamada `Emboss` o `Deboss` que el preflight enumera y que ninguna prueba pinta. El encuadernador fabrica con ella el grabado de relieve.
+El relieve y el bajorrelieve no llevan tinta: Postext escribe su silueta en una plancha técnica `Separation` llamada `Emboss` o `Deboss` —al estilo de la [línea de troquel](/es/docs/special-inks-die-cuts#la-línea-de-troquel-en-el-pdf)—, que el preflight lista para el encuadernador sin manchar las pruebas de color.
 
 ### Un diseño para cada pliego
 
-Una tapa dura se compone de varios pliegos, y por defecto todos toman el diseño `cover` del libro. `sheets` da a un pliego un diseño propio, que sustituye al del libro en ese pliego:
+En un libro en cartoné intervienen varios pliegos distintos (forro de tapas, sobrecubierta y guardas). Por defecto todos heredan el diseño principal de `cover`, pero con `sheets` puedes asignar un diseño independiente a cada pliego:
 
 ```ts
 cover: {
@@ -347,18 +353,18 @@ cover: {
 },
 ```
 
-Los pliegos se llaman:
+Los nombres de pliego disponibles son:
 
-- `case`: el forro de tapas de un cartoné, como una tela estampada en oro bajo una sobrecubierta impresa.
+- `case`: el forro de tapas en cartoné (por ejemplo, tela lisa con estampación dorada bajo una sobrecubierta ilustrada).
 - `jacket`: la sobrecubierta.
-- `endpapers`: las dos guardas; `endpaperFront` y `endpaperBack`: una de ellas, por encima de `endpapers`.
-- `cover`: la cubierta de una rústica, o el forro de tapas de un cartoné que no tiene diseño `case`.
+- `endpapers`: diseño común para ambas guardas; `endpaperFront` y `endpaperBack` permiten personalizar cada una por separado por encima de `endpapers`.
+- `cover`: la cubierta de rústica, o las tapas de cartoné si no existe una entrada `case`.
 
-Cada uno es un diseño completo, con todos los campos de `cover` salvo `sheets`, y no toma nada del diseño del libro: en el ejemplo, el forro de tapas no muestra la imagen de la sobrecubierta. Un pliego sin diseño propio toma el del libro.
+Cada entrada de `sheets` funciona como un diseño completo (admite todos los campos de `cover` excepto `sheets`) y sustituye por completo al diseño general: en el ejemplo, las tapas no heredan la ilustración de la sobrecubierta. Cualquier pliego sin entrada propia utiliza el diseño base del libro.
 
 ## El texto de la cubierta
 
-El texto de la cubierta es un documento Markdown del libro, guardado junto a sus capítulos. Cada bloque rellena una zona o una caja de texto por su nombre:
+Los textos de la cubierta se guardan en un archivo Markdown del propio libro, junto a los capítulos. Cada bloque `:::frame` llena una zona del pliego o una caja de texto por su nombre:
 
 ```md
 :::frame{slot="back"}
@@ -378,28 +384,28 @@ Una ciudad que guarda sus libros bajo tierra, y la muchacha que los lee en voz a
 :::
 ```
 
-El texto se compone con la tipografía del libro: sus estilos de párrafo, sus estilos de carácter y sus fuentes. Seis estilos de párrafo son propios de la cubierta: `cover-title`, `cover-subtitle`, `cover-author` y `cover-spine`, y para el catálogo de la colección (más abajo) `cover-catalogue` y `cover-catalogue-current`.
+Todo este texto aprovecha la misma tipografía del libro: sus estilos de párrafo, sus estilos de carácter y sus fuentes. Además, existen seis estilos de párrafo reservados para la cubierta: `cover-title`, `cover-subtitle`, `cover-author` y `cover-spine`, junto a `cover-catalogue` y `cover-catalogue-current` para el catálogo de la colección.
 
 ### El título, el autor y el lomo
 
-La cubierta y el lomo que el Markdown deja vacíos toman su texto de los metadatos del libro, el `title`, el `subtitle` y el `author` del frontmatter de su primer capítulo, cada vez que se compone: nunca se copian al texto de la cubierta. La cubierta lleva los tres, un párrafo cada uno, en `cover-title`, `cover-subtitle` y `cover-author`. El lomo lleva el título y el autor en una línea, con un punto medio entre ambos, en `cover-spine`.
+Si no escribes marcos para la cubierta (`front`) ni para el lomo (`spine`), Postext los rellena automáticamente con los metadatos `title`, `subtitle` y `author` del frontmatter del primer capítulo en cada compilación, sin duplicar textos en otro archivo. En la cubierta compone cada dato en su propio párrafo con `cover-title`, `cover-subtitle` y `cover-author`; en el lomo combina título y autor en una sola línea separados por un punto medio, con `cover-spine`.
 
 <table>
   <thead>
     <tr><th>Estilo</th><th>Sin un estilo del libro</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>cover-title</code></td><td>2,4 veces el cuerpo del texto, en negrita, centrado</td></tr>
-    <tr><td><code>cover-subtitle</code></td><td>1,4 veces el cuerpo del texto, centrado</td></tr>
-    <tr><td><code>cover-author</code></td><td>1,2 veces el cuerpo del texto, centrado</td></tr>
-    <tr><td><code>cover-spine</code></td><td>El cuerpo del texto, centrado</td></tr>
-    <tr><td><code>cover-catalogue</code>, <code>cover-catalogue-current</code></td><td>El cuerpo del texto, alineado a la izquierda; el título del propio libro en negrita</td></tr>
+    <tr><td><code>cover-title</code></td><td>2,4 veces el cuerpo base, en negrita, centrado</td></tr>
+    <tr><td><code>cover-subtitle</code></td><td>1,4 veces el cuerpo base, centrado</td></tr>
+    <tr><td><code>cover-author</code></td><td>1,2 veces el cuerpo base, centrado</td></tr>
+    <tr><td><code>cover-spine</code></td><td>Cuerpo base, centrado</td></tr>
+    <tr><td><code>cover-catalogue</code>, <code>cover-catalogue-current</code></td><td>Cuerpo base, alineado a la izquierda; el título actual en negrita</td></tr>
   </tbody>
 </table>
 
-Ninguno se parte con guiones. Un estilo de párrafo del libro con uno de estos identificadores cambia los campos que fija y conserva el resto: un `cover-title` que solo indica una fuente y un color mantiene su tamaño y su centrado.
+Ninguno de estos estilos activa la partición de palabras con guiones. Si defines un estilo de párrafo con alguno de esos identificadores en tu libro, solo sobrescribes las propiedades que indiques y conservas el resto (por ejemplo, un `cover-title` que únicamente cambie fuente y color mantiene el tamaño y el centrado predeterminados).
 
-Un marco `front` o `spine` sustituye el texto de los metadatos por el suyo. El texto del marco es texto corriente de la cubierta, así que hay que indicar el estilo con que se compone, o se compone como texto base:
+Cuando quieras reemplazar el texto automático de `front` o `spine`, basta con escribir su marco correspondiente. Eso sí, al ser texto manual, indica explícitamente qué estilo de párrafo debe aplicarse; de lo contrario se compondrá como texto base:
 
 ```md
 :::frame{slot="spine"}
@@ -409,15 +415,15 @@ Postext · Open Source MIT License
 :::
 ```
 
-Un marco `front` o `spine` vacío deja esa zona sin texto. En el Sandbox, el interruptor **texto propio** de cada uno de los dos campos escribe este marco, partiendo del texto y los estilos que dan los metadatos.
+Un marco `front` o `spine` vacío deja intencionadamente esa zona sin texto. En el Sandbox, el interruptor **texto propio** de ambos campos genera automáticamente este bloque partiendo del contenido y los estilos heredados de los metadatos.
 
-Un marco para un hueco que el pliego no tiene (una solapa en un pliego sin solapas, una contracubierta en una guarda) se deja fuera, y la revisión lo indica; un segundo marco para el mismo hueco también se deja fuera. Escribe el texto de la cubierta con párrafos y estilos de párrafo: un título `#` toma el diseño que el libro da a los títulos de capítulo.
+Si declaras un marco para un hueco inexistente en el pliego actual (por ejemplo, una solapa en una edición sin solapas o una contracubierta en una guarda) o repites el mismo hueco dos veces, se omite con un aviso en la revisión. Recuerda dar formato al texto de cubierta usando párrafos y estilos de párrafo, nunca encabezados `#`, ya que estos heredan el diseño de apertura de capítulo del libro.
 
-Un mismo texto de cubierta sirve para todas las versiones y todos los pliegos. Un libro en varios idiomas puede dar a cada idioma el suyo.
+Un único Markdown de cubierta vale para todas las versiones y pliegos de un idioma; en libros multilingües puedes proporcionar un archivo distinto por idioma.
 
 ### Un texto para un solo pliego
 
-Un marco que nombra un pliego con `sheet` se compone solo en ese pliego, y allí ocupa su hueco por delante de un marco que no nombra ninguno. Así, un cartoné bajo sobrecubierta puede llevar en la tapa solo el nombre de la colección, mientras la cubierta de la sobrecubierta conserva el título de los metadatos:
+Con el atributo `sheet` puedes limitar un marco a un pliego concreto, teniendo preferencia allí sobre cualquier marco compartido. Así, un libro en cartoné con sobrecubierta puede llevar únicamente el nombre de la colección estampado en la tapa mientras la sobrecubierta muestra el título completo de los metadatos:
 
 ```md
 :::frame{slot="front" sheet="case"}
@@ -429,11 +435,11 @@ Un marco que nombra un pliego con `sheet` se compone solo en ese pliego, y allí
 :::
 ```
 
-`sheet` admite los nombres de `cover.sheets`, uno o varios separados por espacios (`sheet="case jacket"`). Un marco para `cover` llega también al forro de tapas de un cartoné, que responde tanto a `case` como a `cover`, mientras que uno para `case` llega solo a ese forro; uno para `endpapers` llega a las dos guardas. Un marco vacío para un pliego, cerrado en el acto (`:::frame{slot="back" sheet="case"}` seguido de `:::`), deja esa zona en blanco en ese pliego: quita el hueco al marco común a todos los pliegos y no pone nada en él. En la cubierta o el lomo impide además el título que pondrían los metadatos. Un nombre que no es de ningún pliego se señala (`coverFrameSheetUnknown`), y un marco que no nombra otro pliego se deja fuera.
+`sheet` acepta los mismos nombres que `cover.sheets`, solos o separados por espacios (`sheet="case jacket"`). Un marco dirigido a `cover` aplica tanto a la rústica como al forro de tapas en cartoné —que responde a `case` y a `cover`, mientras `case` solo afecta al forro—; `endpapers` se aplica a ambas guardas. Si quieres vaciar una zona solo en un pliego específico, añade un marco vacío (`:::frame{slot="back" sheet="case"}` cerrado al momento con `:::`): anula el marco compartido y, en `front` o `spine`, también suprime el texto automático de los metadatos. Un nombre de pliego desconocido genera `coverFrameSheetUnknown`, y cualquier marco destinado a otros pliegos simplemente se ignora.
 
 ### El catálogo de la colección
 
-`::catalogue`, en una línea propia dentro de un marco, compone por orden los títulos de `production.collection.catalogue`, un párrafo cada uno: su número, un espacio de medio cuadratín y el título. Los títulos van en `cover-catalogue`, al cuerpo del texto y alineados a la izquierda, y el del propio libro (`collection.volume`) en `cover-catalogue-current`, en negrita.
+Dentro de cualquier marco, escribe `::catalogue` en una línea aparte para insertar automáticamente la lista ordenada de títulos de `production.collection.catalogue`. Cada título se compone en un párrafo con su número, un espacio de medio cuadratín y el nombre, aplicando `cover-catalogue` (y `cover-catalogue-current`, en negrita, al título que coincide con `collection.volume`).
 
 ```md
 :::frame{slot="flyleaf" sheet="endpaperFront"}
@@ -447,14 +453,14 @@ Un marco que nombra un pliego con `sheet` se compone solo en ese pliego, y allí
 :::
 ```
 
-- `numbers`: el estilo de contador de los números: `1` (el predeterminado), `01`, `I`, `i`, `A`, `a`, o `none` para títulos sin número.
-- `first` y `last`: el primer y el último título que se componen, por su puesto contando desde 1, para repartir una lista larga entre las dos guardas. Cada título conserva el número de su puesto en la lista completa.
+- `numbers`: formato del contador —`1` (por defecto), `01`, `I`, `i`, `A`, `a`, o `none` para omitir los números—.
+- `first` y `last`: rango de títulos (empezando en 1) para repartir listas extensas entre ambas guardas, conservando siempre la numeración original de cada obra.
 
-Un libro cuya colección no tiene catálogo no recibe nada en su lugar.
+Si el libro no tiene catálogo declarado en su colección, la directiva no genera nada.
 
 ## Impresión bajo demanda
 
-Postext trae perfiles de encuadernación para tres plataformas de impresión bajo demanda. Cada uno lleva las reglas de la plataforma: cómo mide el lomo, cuántas páginas admite, dónde puede ir el texto y, en KDP, la caja de su código de barras y las reglas de la ficha de venta del libro. Una versión que nombra uno de estos perfiles compone su cubierta según la plantilla de la plataforma, sin copiar ninguna medida:
+Si publicas a través de plataformas de impresión bajo demanda (POD), Postext incluye perfiles preconfigurados para los tres servicios principales: Amazon KDP, IngramSpark y Lulu. Cada perfil incorpora las fórmulas de lomo, límites de paginación, márgenes de seguridad y —en el caso de KDP— la reserva del código de barras y la validación de la ficha comercial. Basta con asignar el perfil a tu versión para ajustarte a la plantilla de la plataforma sin transcribir ninguna medida a mano:
 
 ```ts
 production: {
@@ -467,61 +473,63 @@ production: {
     <tr><th>Perfiles</th><th>Lomo</th><th>Páginas</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Páginas × el grosor por página que da KDP (blanco 0,002252 in, crema 0,0025 in, prensa 0,00235 in, color estándar 0,002252 in, color prémium 0,002347 in).</td><td>24–828 en blanco y en color prémium, 24–776 en crema, 24–812 en prensa, 72–600 en color estándar.</td></tr>
-    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Páginas × el grosor por página, más 4,8 mm por los cartones. Cada cartón mide 5 mm más de ancho y 6 mm más de alto que el formato, con 15 mm de vuelta.</td><td>75–550.</td></tr>
-    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Una estimación a partir de las páginas por pulgada del papel (444 en crema, 512 en blanco de 50 lb, 377 en blanco de 70 lb): IngramSpark no publica ninguna fórmula.</td><td>18–1050 en crema, 18–1200 en blanco, 18–900 en blanco de 70 lb.</td></tr>
-    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>La misma estimación más los cartones.</td><td>18–840.</td></tr>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Páginas × grosor unitario oficial de KDP (blanco 0,002252 in, crema 0,0025 in, prensa 0,00235 in, color estándar 0,002252 in, color prémium 0,002347 in).</td><td>24–828 en blanco y color prémium, 24–776 en crema, 24–812 en prensa, 72–600 en color estándar.</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Páginas × grosor por página más 4,8 mm por los cartones. Cada tapa mide 5 mm más de ancho y 6 mm más de alto que el formato interior, con 15 mm de vuelta.</td><td>75–550.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Estimación a partir de las páginas por pulgada (444 en crema, 512 en blanco de 50 lb, 377 en blanco de 70 lb), ya que IngramSpark no publica fórmula exacta.</td><td>18–1050 en crema, 18–1200 en blanco, 18–900 en blanco de 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>La misma estimación más el grosor de los cartones.</td><td>18–840.</td></tr>
     <tr><td><code>lulu-paperback</code></td><td>Páginas ÷ 444 + 0,06 in.</td><td>Cualquiera.</td></tr>
-    <tr><td><code>lulu-casewrap</code></td><td>La tabla de Lulu por número de páginas, de 0,25 in hasta 84 páginas a 2,0625 in hasta 800.</td><td>24–800.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>Tabla oficial por tramos de Lulu, de 0,25 in (hasta 84 páginas) a 2,0625 in (hasta 800).</td><td>24–800.</td></tr>
   </tbody>
 </table>
 
-Los valores salen de las páginas de ayuda de cada plataforma, consultadas en diciembre de 2026. Las plataformas los cambian de vez en cuando, y manda siempre la plantilla de la propia plataforma. El número de páginas solo se redondea a par, así que no se añaden páginas en blanco para completar pliegos.
+Estas cifras se extrajeron de la documentación oficial de cada plataforma en diciembre de 2026. Como los proveedores ajustan sus papeles ocasionalmente, verifica siempre el pliego contra la plantilla oficial que te proporcione la plataforma. En impresión bajo demanda, la paginación se redondea únicamente a número par, sin añadir páginas en blanco para completar pliegos de imprenta offset.
 
-Las revisiones siguen las reglas de la plataforma:
+Las comprobaciones automáticas se adaptan también a cada servicio:
 
-- **Páginas fuera de rango**: un libro con menos o más páginas de las que admite el perfil (`accepts.pages`) recibe `pagesOutOfRange`.
-- **Sin texto en el lomo de los libros finos**: KDP no admite texto en el lomo por debajo de 79 páginas, e IngramSpark por debajo de 48 (`spineText.minPages`). El lomo queda en blanco y la revisión `spineTextTooFewPages` explica por qué. El `spineText.minPages` de la propia versión manda sobre el del perfil.
-- **Un lomo estimado**: en los perfiles de IngramSpark, la revisión `spineEstimated` da el ancho usado. Descarga la plantilla de la plataforma y, si su lomo es otro, escríbelo en el `spineOverride` de la versión.
+- **Páginas fuera de rango**: avisa con `pagesOutOfRange` si tu libro queda por debajo del mínimo o por encima del máximo de `accepts.pages`.
+- **Sin rotulación en lomos muy finos**: KDP prohíbe texto en el lomo por debajo de 79 páginas e IngramSpark por debajo de 48 (`spineText.minPages`). Postext deja el lomo en blanco y lo explica con `spineTextTooFewPages` (el valor `spineText.minPages` de tu versión prevalece si decides sobrescribirlo).
+- **Lomo estimado**: en IngramSpark aparece el aviso `spineEstimated` con el ancho calculado; descarga su plantilla oficial y, si difiere, fija la cifra exacta en `spineOverride`.
 
 ### La caja del código de barras
 
-KDP imprime su propio código de barras en una caja blanca de la contracubierta, de 2 × 1,2 in, a 0,25 in del pliegue del lomo y del pie (en un cartoné, a 0,25 in del cajo). El `barcodeBox` del perfil la describe: `width`, `height`, `fromSpine` y `fromFoot`, en mm, medidos desde el borde de la contracubierta que da al lomo y desde el pie, de modo que en un libro de derecha a izquierda queda al otro lado. El `barcodeBy` de la versión dice quién la rellena:
+En KDP, la plataforma reserva una caja blanca fija en la contracubierta de 2 × 1,2 pulgadas, situada a 0,25 pulgadas del lomo y del pie (o a 0,25 pulgadas del cajo en tapa dura). El perfil modela esta reserva en `barcodeBox` (`width`, `height`, `fromSpine` y `fromFoot` en mm, medidos desde el lado del lomo y desde el pie para adaptarse automáticamente a libros RTL). Con `barcodeBy` decides quién ocupa esa caja:
 
-- `'book'`: en la caja va el código de barras del propio libro, a partir del `isbn` de la versión. Es el valor predeterminado cuando la versión tiene ISBN.
-- `'printer'`: la caja queda libre para el código de barras de la plataforma. Es el valor predeterminado sin ISBN.
+- `'book'`: Postext imprime tu propio código de barras a partir del `isbn` de la versión (opción por defecto cuando hay ISBN).
+- `'printer'`: la caja queda despejada para que la plataforma estampe su código de barras (opción por defecto sin ISBN).
 
-En los dos casos, el marco de texto de la contracubierta termina por encima de la caja, y lo que el diseño coloque dentro (una imagen, una caja, un logotipo, una caja de texto) se señala como `coverBarcodeZoneBusy`, porque la caja blanca de la plataforma lo taparía.
+En ambos casos, el marco de texto de la contracubierta se recorta automáticamente por encima de la reserva, y cualquier elemento gráfico que invada esa zona (imagen, banda, logotipo o caja de texto) dispara `coverBarcodeZoneBusy` para advertirte de que quedará tapado por la caja blanca.
 
 ### Campos del perfil para una plataforma
 
-Un perfil del propio libro puede llevar las mismas reglas. Son opcionales, y la copia de uno de los perfiles que trae Postext las conserva:
+Si necesitas definir un perfil personalizado para otra plataforma o imprenta digital, dispones de exactamente los mismos campos opcionales (y si duplicas un perfil integrado, se conservan tal cual):
 
-- `pageCaliper`: el grosor de una página, en mm. Si se indica, el lomo es páginas × este valor, y el papel del libro no cuenta.
-- `spineTable`: el lomo por número de páginas, una lista de `{ upToPages, mm }`. Se usa el primer escalón en que cabe el número de páginas, y el último sirve para cualquier número mayor.
-- `spineEstimated`: el lomo es una estimación, y la revisión lo dice.
-- `spineText`: `minPages` y `minSpine`, la regla de la plataforma para rotular el lomo; la de la versión manda sobre ella.
-- `accepts.pages`: el número de páginas mínimo (`min`) y máximo (`max`), después del redondeo.
-- `barcodeBox`: la caja de más arriba.
-- `measures.spineSafe`: cuánto se aparta el texto de los pliegues del lomo, cuando la plataforma da una cifra (KDP: 0,0625 in). Sin este campo, el margen de seguridad depende del ancho del lomo.
-- `measures.hingeClear`: una franja junto al lomo que queda sin texto (cartoné de KDP: 10 mm).
-- `listing`: las reglas de la plataforma para la ficha de venta, más abajo.
+- `pageCaliper`: grosor de una sola página en mm; cuando está presente, el lomo se calcula como páginas × `pageCaliper`, ignorando el papel del libro.
+- `spineTable`: tabla de lomos por tramos de páginas (`{ upToPages, mm }`), eligiendo el primer tramo que alcance el total (y el último para cualquier libro más extenso).
+- `spineEstimated`: marca el lomo como estimado para activar el aviso correspondiente.
+- `spineText`: reglas `minPages` y `minSpine` de la plataforma (siempre sobrescribibles desde la versión).
+- `accepts.pages`: mínimo (`min`) y máximo (`max`) de páginas tras el redondeo.
+- `barcodeBox`: coordenadas de la reserva del código de barras descrita arriba.
+- `measures.spineSafe`: margen de seguridad específico junto a los pliegues del lomo (en KDP, 0,0625 in); sin él, el margen se calcula según el grosor del lomo.
+- `measures.hingeClear`: franja libre de texto junto a la bisagra del lomo (10 mm en cartoné de KDP).
+- `listing`: reglas de validación de la ficha comercial de la tienda (véase más abajo).
 
 ### Las medidas del pliego, las guías y una prueba
 
-La sección **Pliego** del panel Cubierta da las medidas del pliego como una calculadora de impresión bajo demanda: el número de páginas, el pliego entero, el lomo y cada zona, en milímetros, pulgadas o píxeles a 300 ppp. **Mostrar guías** dibuja sobre el pliego el corte, los pliegues y los bordes de las zonas, las áreas seguras y la caja del código de barras, cada familia con su propio interruptor, para comprobar el diseño contra la plantilla de la plataforma sin tener abierto el diseñador. Un quinto interruptor, **Borde del sangrado**, dibuja el borde exterior del pliego, donde termina el sangrado. Está apagado hasta que se activa, así que el pliego y la prueba muestran las otras cuatro familias salvo que se pida.
+Dentro del panel **Cubierta**, el bloque **Pliego** actúa como una calculadora completa de producción: muestra el total de páginas, las dimensiones exactas del pliego, el lomo y cada zona en milímetros, pulgadas o píxeles a 300 ppp.
 
-**Prueba PNG**, en **Archivos para la imprenta**, escribe el pliego entero a 300 ppp con las guías activadas dibujadas encima. Ponla junto a la plantilla de la plataforma para compararlas. La línea de comandos escribe la misma prueba con `--guides`:
+Al activar **Mostrar guías**, puedes encender o apagar por separado cuatro familias de guías —corte, pliegues y límites de zona, áreas seguras y caja del código de barras— para cotejar tu diseño con la plantilla de la plataforma sin abrir el editor visual. Existe además un quinto interruptor, **Borde del sangrado** (apagado por defecto), que traza el perímetro exterior del sangrado cuando lo necesitas.
+
+En **Archivos para la imprenta**, el botón **Prueba PNG** exporta el pliego completo a 300 ppp con las guías activas dibujadas encima, listo para superponerlo a la plantilla de KDP o IngramSpark. Desde la terminal obtienes la misma prueba añadiendo `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
 
-Con `--bleed-guide` la prueba lleva además el borde del sangrado.
+Si quieres incluir también el contorno exterior del sangrado en la imagen, añade `--bleed-guide`.
 
 ### La ficha de venta
 
-Los perfiles de KDP revisan también la ficha del libro en la tienda, que se toma del front matter del primer capítulo:
+Los perfiles de KDP validan además los metadatos comerciales de tu libro leyendo directamente el frontmatter del primer capítulo:
 
 ```yaml
 ---
@@ -535,77 +543,77 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 ---
 ```
 
-`keywords` es una lista, o una sola línea que se parte por `;` (o por `,` si no lleva ningún `;`). `description` es texto con algunas etiquetas HTML. Las revisiones señalan:
+Puedes escribir `keywords` como lista YAML o en una sola línea separada por `;` (o por `,` si no contiene punto y coma), y `description` como texto con el subconjunto de etiquetas HTML que admite la tienda. Las comprobaciones detectan al instante:
 
-- Más palabras clave de las que admite la plataforma (KDP: 7), y una palabra clave que pasa de su tamaño en bytes UTF-8 (KDP: 50). Una letra con tilde ocupa dos bytes, y un carácter chino o japonés, tres.
-- Una palabra clave que repite otra (para la tienda, un plural o una mayúscula no la hacen distinta), una que solo repite palabras del título o del autor, y una con una promesa o el nombre de un programa que la plataforma no permite (`bestseller`, `#1`, `Kindle Unlimited`…).
-- Una descripción que pasa de su longitud (KDP: 4000 caracteres, etiquetas incluidas), una etiqueta que la plataforma no admite (KDP admite `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) y una dirección web o de correo.
+- Exceso de palabras clave sobre el límite de la plataforma (7 en KDP) o frases que superan el tope de bytes UTF-8 (50 en KDP; recuerda que las letras acentuadas ocupan 2 bytes y los caracteres chinos o japoneses, 3).
+- Palabras clave duplicadas (los plurales y las mayúsculas no cuentan como términos distintos), palabras que repiten términos ya presentes en el título o el autor, y reclamos o nombres de programas prohibidos (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Descripciones demasiado largas (4000 caracteres en KDP, etiquetas incluidas), etiquetas HTML no soportadas (KDP permite `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u` y `ul`) o enlaces web y correos electrónicos.
 
-La sección **Ficha de venta** del panel Cubierta muestra las palabras clave con su tamaño en bytes, y la descripción con lo que se ve en un móvil antes del enlace **Leer más**. Las palabras clave pasan también al EPUB, cada una en un `dc:subject`. Un perfil del libro puede llevar sus propias reglas en `listing`: `platform` (el nombre que dan las revisiones), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) y `bannedTerms`.
+En el Sandbox, la sección **Ficha de venta** del panel **Cubierta** muestra cada palabra clave con su contador de bytes y previsualiza exactamente qué parte de la descripción verá un lector en el móvil antes del corte **Leer más**. Además, tus palabras clave se exportan automáticamente al EPUB como elementos `dc:subject`. Cualquier perfil personalizado puede declarar sus propias reglas en `listing`: `platform`, `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) y `bannedTerms`.
 
-IngramSpark y Lulu también publican reglas para la ficha, y `postext/production` las tiene en `INGRAM_LISTING` y `LULU_LISTING`. IngramSpark cuenta las palabras clave como una sola línea unida con punto y coma, de 500 caracteres como máximo (`keywords.maxLineChars`), y admite una descripción completa de 4000 bytes (`description.maxBytes`) con las etiquetas `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` y `ul`. Lulu admite palabras clave de menos de 50 caracteres (`keywords.maxChars`: 49), una descripción de 50 caracteres como mínimo sin contar los espacios (`description.minChars`) y ninguna etiqueta HTML. Las cifras se leyeron en las páginas de ayuda de cada plataforma en diciembre de 2026. Los perfiles de IngramSpark y Lulu que trae Postext no llevan estas reglas, de modo que un libro que ya se revisaba recibe las mismas revisiones: ponlas en el `listing` de un perfil del libro, o pídelas desde el código con `listingRulesOf(profile)`.
+Si publicas en IngramSpark o Lulu, el módulo `postext/production` ofrece también sus reglas oficiales en `INGRAM_LISTING` y `LULU_LISTING` (consultadas en diciembre de 2026). IngramSpark evalúa las palabras clave como una única cadena separada por punto y coma de hasta 500 caracteres (`keywords.maxLineChars`) y permite descripciones de hasta 4000 bytes (`description.maxBytes`) con las etiquetas `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` y `ul`. Lulu exige palabras clave de menos de 50 caracteres (`keywords.maxChars`: 49), una descripción de al menos 50 caracteres sin contar espacios (`description.minChars`) y nada de HTML. Para no introducir avisos inesperados en proyectos existentes, los perfiles integrados de IngramSpark y Lulu no activan estas reglas por defecto: añádelas en el campo `listing` de tu perfil o consúltalas desde código con `listingRulesOf(profile)`.
 
 ## Las revisiones
 
-Al componer una cubierta se informa de lo que no se ha podido hacer como se pedía. El Sandbox lo muestra en las **Revisiones** del panel Cubierta, la línea de comandos lo imprime y `buildCover` lo devuelve en `issues`:
+Cada vez que Postext compone una cubierta, te informa de cualquier discrepancia o ajuste automático. Las verás en el apartado **Revisiones** del panel Cubierta, en la salida de la CLI y en la propiedad `issues` que devuelve `buildCover`:
 
 <table>
   <thead>
     <tr><th>Tipo</th><th>Qué ha pasado</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>bindingProfileMissing</code></td><td>La versión nombra un perfil de encuadernación que el libro no tiene.</td></tr>
-    <tr><td><code>profileOutOfRange</code></td><td>El formato o el lomo quedan fuera de lo que admite el <code>accepts</code> del perfil.</td></tr>
-    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>El ISBN no es válido: su longitud o su dígito de control están mal. La cubierta va sin código de barras.</td></tr>
-    <tr><td><code>spineOverridden</code></td><td>El lomo se fijó a mano; se dan el ancho calculado y el usado.</td></tr>
-    <tr><td><code>signatureBlanks</code></td><td>El redondeo a pliegos completos añade páginas en blanco.</td></tr>
-    <tr><td><code>spineTooThinForText</code></td><td>El lomo mide menos de <code>minSpine</code> y va sin texto. En una tapa dura cuenta el lomo del forro de tapas, dos cartones más ancho que las páginas.</td></tr>
-    <tr><td><code>coverTextBoxName</code></td><td>Una caja de texto tiene un nombre que la cubierta no admite.</td></tr>
-    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Una caja de texto está anclada a algo que el pliego no tiene, a sí misma, en un bucle o a un punto que una zona no tiene, y se queda en su <code>rect</code>; o su texto sigue en ninguna otra caja, o vuelve a su propia cadena, y se detiene ahí.</td></tr>
-    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>El texto de la cubierta rellena un hueco que el pliego no tiene, o el mismo hueco dos veces.</td></tr>
-    <tr><td><code>coverFrameSheetUnknown</code></td><td>Un marco del texto de la cubierta nombra un pliego que no existe (<code>sheet="…"</code>).</td></tr>
-    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>El sangrado en espejo dejó fuera imágenes que no pudo leer, o no llega al borde del pliego.</td></tr>
-    <tr><td><code>coverClipSkipped</code></td><td>Las imágenes recortadas a un contorno se dibujaron enteras.</td></tr>
-    <tr><td><code>coverBarcodeSize</code></td><td>El código de barras se pidió por debajo del 80 % y va al 80 %.</td></tr>
-    <tr><td><code>coverBarcodeOutside</code></td><td>El código de barras se sale del área segura de su zona (<code>cover.barcode</code>): puede quedar cortado o caer en un pliegue. Se queda donde se puso.</td></tr>
-    <tr><td><code>pagesOutOfRange</code></td><td>El número de páginas queda fuera de lo que admite el <code>accepts.pages</code> del perfil.</td></tr>
-    <tr><td><code>spineTextTooFewPages</code></td><td>El libro tiene menos páginas de las que pide la regla de la plataforma para el texto del lomo (<code>spineText.minPages</code>): el lomo queda en blanco.</td></tr>
-    <tr><td><code>spineEstimated</code></td><td>El lomo del perfil es una estimación: compáralo con la plantilla de la plataforma.</td></tr>
-    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hay elementos del diseño dentro de la caja del código de barras de la plataforma, que los tapará.</td></tr>
-    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Las palabras clave de la ficha incumplen las reglas de la plataforma (<a href="#la-ficha-de-venta">La ficha de venta</a>).</td></tr>
-    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripción de la ficha es demasiado larga, usa una etiqueta que la plataforma no admite o contiene una dirección.</td></tr>
-    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>En una plataforma que cuenta así: una palabra clave que pasa de su tamaño en caracteres, las palabras clave en una línea que pasan del suyo, una descripción que pasa de su tamaño en bytes o que no llega a su longitud mínima.</td></tr>
-    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El libro no tiene esa versión, o la versión no tiene ese pliego.</td></tr>
+    <tr><td><code>bindingProfileMissing</code></td><td>La versión referencia un perfil de encuadernación que no existe en el libro.</td></tr>
+    <tr><td><code>profileOutOfRange</code></td><td>El formato o el lomo salen de los límites permitidos por <code>accepts</code> en el perfil.</td></tr>
+    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>El ISBN es incorrecto (longitud o dígito de control inválidos); la cubierta se genera sin código de barras.</td></tr>
+    <tr><td><code>spineOverridden</code></td><td>Se usó un ancho de lomo manual; el aviso muestra tanto el valor calculado como el fijado.</td></tr>
+    <tr><td><code>signatureBlanks</code></td><td>El redondeo a pliegos completos añade páginas en blanco al bloque.</td></tr>
+    <tr><td><code>spineTooThinForText</code></td><td>El lomo queda por debajo de <code>minSpine</code> y se omite su texto (en tapa dura cuenta el lomo exterior de las tapas, dos cartones más ancho que la tripa).</td></tr>
+    <tr><td><code>coverTextBoxName</code></td><td>Una caja de texto usa un nombre inválido o reservado.</td></tr>
+    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Una caja de texto está anclada a un destino inexistente, a sí misma, en ciclo o a un borde inválido (se mantiene en su <code>rect</code>); o su encadenamiento <code>next</code> apunta a una caja inexistente o cierra un bucle (el flujo se detiene ahí).</td></tr>
+    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>El Markdown de cubierta apunta a una zona inexistente en este pliego o rellena la misma zona más de una vez.</td></tr>
+    <tr><td><code>coverFrameSheetUnknown</code></td><td>Un marco del Markdown especifica en <code>sheet="…"</code> un nombre de pliego desconocido.</td></tr>
+    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>El sangrado en espejo omitió imágenes ilegibles o no alcanzó hasta el borde exterior del pliego.</td></tr>
+    <tr><td><code>coverClipSkipped</code></td><td>Las imágenes con recorte de silueta se dibujaron enteras.</td></tr>
+    <tr><td><code>coverBarcodeSize</code></td><td>Se pidió un código de barras por debajo del 80 % y se ajustó al mínimo del 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>El código de barras rebasa el área segura (<code>cover.barcode</code>) y podría cortarse o caer en un pliegue; se respeta tu posición.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>El recuento de páginas sale de los límites <code>accepts.pages</code> del perfil.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>El libro no alcanza el mínimo de páginas de la plataforma para rotular el lomo (<code>spineText.minPages</code>), por lo que queda vacío.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>El lomo del perfil es estimado: compruébalo con la plantilla oficial de la plataforma.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hay elementos de diseño dentro de la caja reservada para el código de barras de la plataforma, que los cubrirá.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Las palabras clave incumplen alguna regla de la plataforma (<a href="#la-ficha-de-venta">La ficha de venta</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripción supera el máximo permitido, emplea una etiqueta HTML no admitida o incluye un enlace o correo.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>En plataformas que validan por estas métricas: palabra clave demasiado larga en caracteres, línea conjunta excedida, descripción por encima del límite de bytes o por debajo del mínimo de caracteres.</td></tr>
+    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>La versión solicitada no existe en el libro o no dispone de ese pliego.</td></tr>
   </tbody>
 </table>
 
-Las revisiones de la configuración también leen `production` y `cover` como cualquier otro ajuste: una clave desconocida, un valor del tipo equivocado o un ISBN que no es válido se señalan con su ruta. Cada diseño de `cover.sheets` se revisa como el de la propia cubierta, y también se señalan un nombre de pliego que no es ninguno de los seis, unos `columns`, `first` y `last` de un elemento de catálogo que no son números enteros desde 1, un `gap` negativo y un `collection.volume` que no nombra ningún título del catálogo.
+Además, el validador de configuración revisa `production` y `cover` igual que el resto de opciones, señalando claves desconocidas, tipos erróneos o ISBN inválidos con su ruta exacta. También inspecciona cada entrada de `cover.sheets`, avisa de nombres de pliego desconocidos, valida que `columns`, `first` y `last` en elementos de catálogo sean enteros positivos (y que `gap` no sea negativo) y comprueba que `collection.volume` corresponda a un título real del catálogo.
 
-El PDF de la cubierta pasa por el mismo [preflight](/es/docs/configuration-pdf-output) que el del libro: la resolución de sus imágenes, el negro, la cobertura de tinta, sus acabados y sus planchas técnicas.
+Al exportar a PDF, el pliego pasa por el mismo [preflight](/es/docs/configuration-pdf-output) profesional que el interior del libro: resolución efectiva de imágenes, tintas negras, cobertura total de tinta, acabados y planchas técnicas.
 
 ## En el Sandbox
 
-El panel **Cubierta**, en la barra lateral, reúne las versiones impresas y su cubierta:
+El panel **Cubierta** de la barra lateral centraliza todo el flujo de producción sin salir del navegador:
 
-- **Versiones**: **Añadir rústica** o **Añadir cartoné**, y luego el nombre de cada versión, su encuadernación, su ISBN, el complemento y el ISBN de la obra, sus solapas o su sobrecubierta, el material de las tapas, el lomo que da la imprenta, el sentido del texto del lomo y el lomo más estrecho que lo admite. **Medidas de esta versión** sustituye las del perfil solo para esa versión.
-- **Pliego**: qué pliego se muestra (cubierta o tapas, sobrecubierta, guarda delantera o trasera), con sus páginas, su lomo, su tamaño y cada zona en milímetros, pulgadas o píxeles, y **Mostrar guías** con un interruptor por familia de guías. En los pliegos de un cartoné, **Diseño de este pliego** elige entre el diseño de cubierta del libro y un diseño propio (`cover.sheets`), para las dos guardas o para una sola. Un diseño propio empieza como copia del diseño del libro.
-- **Textos**: un editor de Markdown por zona y por caja de texto. La cubierta y el lomo muestran lo que toman del frontmatter del primer capítulo hasta que se activa **texto propio**, y entonces guardan el texto de un marco como los demás. En las tapas, la sobrecubierta y las guardas de un cartoné, **texto solo para este pliego** escribe el campo como un marco para ese pliego (`sheet="…"`), que allí ocupa el lugar del texto compartido. Una caja que recoge el resto del texto de otra lo indica en lugar de mostrar un editor.
-- **Diseño sobre el pliego**: **Editar sobre el pliego** convierte el pliego en el diseñador. Las cajas de texto, las cajas de color, los velos, los catálogos, las imágenes, los logotipos y los acabados se añaden desde su barra y se arrastran y redimensionan sobre el pliego, ajustándose a los pliegues, a las áreas seguras y entre sí (Alt desactiva el ajuste). Las flechas mueven el elemento seleccionado 1 mm, y 10 mm con Mayúsculas. **Capas** enumera los elementos bajo el texto, las cajas de texto, los elementos sobre el texto, los logotipos y los acabados, y los ordena. Los campos del elemento seleccionado fijan su posición, su color, su opacidad, cómo llena una imagen su caja, el radio de sus esquinas, su borde, su degradado y su sombra, qué hace pasado un sangrado en espejo, si se escala con su zona, y su trazado, su contorno o su recorte. Al cambiar el nombre de una caja de texto, su texto se mueve con ella en el Markdown de la cubierta. Una caja de texto seleccionada puede anclarse a una zona o a otra caja (**Anclada a**, el punto y el desplazamiento), seguir su texto en otra caja (**El texto sigue en**), crecer con su texto hasta una altura y reducir su texto hasta un tamaño mínimo.
-- **Colección**: el nombre y el ISBN de la colección, y su **Catálogo**: los títulos en orden, cada uno con su identificador y su imagen, y **Este libro en el catálogo** para el título que es este libro (`collection.volume`).
-- **Archivos para la imprenta**: **Descargar PDF del pliego**, escrito con los ajustes de PDF del libro (espacio de color, perfil de salida, PDF/X); **Descargar la cubierta** como imagen; y **Prueba PNG**, el pliego entero con sus guías.
-- **Ficha de venta**: en un perfil de plataforma con reglas para la ficha, las palabras clave y la descripción del front matter.
-- **Revisiones**: las revisiones de más arriba.
-- **Perfiles de imprenta**: perfiles de encuadernación copiados de uno de los que trae Postext y ajustados a las medidas de una imprenta, cada medida en milímetros, como proporción del formato o por escalones de formato, con lo que resulta para este libro; perfiles de papel con su proveedor y su nombre comercial; y **Exportar perfiles** e **Importar perfiles** para el archivo `.postext-production.json`.
+- **Versiones**: botones **Añadir rústica** y **Añadir cartoné** para crear ediciones, con controles para nombre, encuadernación, ISBN, complemento, ISBN de obra, solapas o sobrecubierta, material de tapas, lomo manual, sentido del lomo y grosor mínimo de texto. Con **Medidas de esta versión** puedes sobrescribir medidas concretas del perfil solo para esa edición.
+- **Pliego**: selector de pliego (cubierta o tapas, sobrecubierta, guarda delantera o trasera), resumen de cotas en milímetros, pulgadas o píxeles y el panel **Mostrar guías** con interruptores independientes. En cartoné, **Diseño de este pliego** permite alternar entre el diseño general y un diseño independiente (`cover.sheets`) que parte como copia del principal.
+- **Textos**: editor Markdown dedicado para cada zona y caja de texto. Cubierta y lomo muestran los metadatos del primer capítulo hasta que activas **texto propio**. En pliegos de cartoné, **texto solo para este pliego** guarda el bloque con `sheet="…"`, mientras que las cajas encadenadas que reciben flujo de otra lo indican automáticamente en lugar de abrir editor.
+- **Diseño sobre el pliego**: pulsa **Editar sobre el pliego** para abrir el diseñador visual directo. Desde su barra añades cajas de texto, cajas de color, velos, catálogos, imágenes, logotipos y acabados; los arrastras y redimensionas con imán hacia pliegues, áreas seguras y otros objetos (mantén Alt para desactivar el imán) y los desplazas con flechas de 1 mm en 1 mm (10 mm con Mayús). El panel **Capas** ordena todos los planos; el inspector ajusta posición, color, opacidad, recorte, radio, borde, degradado, sombra, comportamiento ante sangrado en espejo, escalado con la zona y siluetas. Al renombrar una caja de texto, su contenido se actualiza automáticamente en el Markdown; también puedes configurar anclajes (**Anclada a**), encadenamientos (**El texto sigue en**), altura máxima y reducción de cuerpo.
+- **Colección**: gestiona el nombre y el ISBN de la colección, la lista ordenada de títulos del **Catálogo** (con su `id` y portada) y **Este libro en el catálogo** (`collection.volume`).
+- **Archivos para la imprenta**: **Descargar PDF del pliego** (respetando el espacio de color, perfil de salida y estándar PDF/X del libro), **Descargar la cubierta** como imagen lista para tiendas y **Prueba PNG** con las guías superpuestas.
+- **Ficha de venta**: en perfiles de plataformas con validación comercial, revisa palabras clave y descripción directamente sobre el frontmatter.
+- **Revisiones**: listado en vivo de todas las advertencias anteriores.
+- **Perfiles de imprenta**: crea perfiles propios clonando cualquiera de los integrados, edita medidas fijas, proporcionales o escalonadas viendo al instante el valor calculado para tu libro, registra tus papeles y utiliza **Exportar perfiles** e **Importar perfiles** con archivos `.postext-production.json`.
 
-Mientras el panel Cubierta está abierto, la vista Canvas muestra el pliego en lugar de las páginas: abrir el panel selecciona el Canvas, y elegir otra vista (PDF, Folio, HTML, EPUB) cierra el panel y vuelve al libro.
+Mientras tengas abierto el panel **Cubierta**, la vista Canvas pasa a mostrar el pliego de cubierta en lugar de las páginas interiores; en cuanto cambies a otra vista (PDF, Folio, HTML o EPUB), el panel se cierra y vuelves al libro.
 
-El grupo **Diseño de cubierta** del panel Diseño reúne los fondos, la imagen, la alineación del texto de las zonas, el tamaño y el lugar del código de barras (zona, punto, desplazamiento horizontal y vertical) y el sangrado en espejo. Cada cambio en el panel Cubierta es un paso del historial de deshacer.
+Por su parte, el bloque **Diseño de cubierta** dentro del panel **Diseño** agrupa los ajustes globales de fondos, imagen principal, alineación vertical por zona, posición y escala del código de barras y sangrado en espejo. Cada acción en el panel Cubierta se integra en el historial de deshacer.
 
-Las imágenes de una cubierta suelen llegar como archivos de imprenta. El panel Recursos lee un PDF, o un archivo de Illustrator guardado con compatibilidad PDF, como una imagen por página a 300 ppp sobre fondo transparente, y los archivos TIFF y PSD a su tamaño completo. Un archivo EPS no se lee: el panel pide que se guarde como PDF.
+Como los artes finales de cubierta suelen venir de herramientas de preimpresión, el panel **Recursos** importa directamente archivos PDF e Illustrator (guardados con compatibilidad PDF) rasterizando cada página a 300 ppp sobre fondo transparente, así como TIFF y PSD a resolución completa. Si intentas subir un EPS, el panel te indicará que lo guardes antes como PDF.
 
 ## Desde la línea de comandos
 
-`postext cover` compone un pliego de una versión:
+El comando `postext cover` genera el PDF o la imagen de cualquier versión y pliego desde la terminal:
 
 ```bash
 postext cover book.postext -o cover.pdf
@@ -613,11 +621,13 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` elige la versión (la primera por defecto) y `--sheet` el pliego (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Una ruta que termina en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lugar del PDF: la cubierta, salvo que `--zone` nombre otra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` para el pliego entero). Las opciones del PDF (`--color-space`, `--pdfx`, `--profile` y las demás) se aplican como en `postext pdf`. Con `--json`, el resultado lleva una entrada `cover` con la versión, el pliego y sus medidas en mm (`widthMm`, `heightMm`, `spineMm`), para comparar el lomo calculado con el de la imprenta. `--guides` pinta el pliego entero al `--dpi` indicado con su corte, sus pliegues, sus áreas seguras y la caja del código de barras, como prueba. `--bleed-guide` pinta esa prueba con el borde del sangrado además. Véase [Línea de comandos](/es/docs/command-line).
+Con `--print-version` eliges la versión (por defecto, la primera) y con `--sheet` seleccionas el pliego (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Si la ruta de salida termina en `.png`, `.jpg` o `.webp` —o pasas `--format`—, se renderiza una imagen de la cubierta frontal (o de la zona indicada con `--zone`: `back`, `spine`, `flapFront`, `flapBack`, o `sheet` para el pliego entero). Todas las opciones habituales de PDF (`--color-space`, `--pdfx`, `--profile`, etc.) funcionan igual que en `postext pdf`.
+
+Añadir `--json` devuelve un objeto `cover` con la versión, el pliego y sus cotas exactas en milímetros (`widthMm`, `heightMm`, `spineMm`), muy práctico para verificar el lomo en flujos automatizados. Para generar una prueba visual con guías usa `--guides` (al `--dpi` que indiques) y añade `--bleed-guide` si deseas incluir el perímetro del sangrado. Consulta todas las banderas en [Línea de comandos](/es/docs/command-line).
 
 ## Desde el código
 
-`postext/production` reúne toda la cadena de la cubierta. `buildCover` recibe la configuración del libro, una versión, las páginas maquetadas (para el lomo), el Markdown de la cubierta, los metadatos y los recursos, y devuelve la cubierta como un documento de una página:
+Toda la API de producción y cubiertas reside en `postext/production`. La función principal `buildCover` toma la configuración del libro, el identificador de versión, las páginas ya maquetadas (para calcular el lomo), el Markdown de cubierta, los metadatos y los recursos, y devuelve un documento listo para renderizar:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -643,30 +653,30 @@ const pdf = await renderToPdf([doc], {
 });
 ```
 
-`cover.sheet` da el tamaño del pliego y sus zonas en mm, `cover.sheets` todos los pliegos de la versión con su lomo y `cover.issues` las revisiones. `pages` también puede ser un número de páginas, todas en el papel del libro.
+El resultado incluye `cover.sheet` (dimensiones y zonas del pliego actual en mm), `cover.sheets` (todos los pliegos de la versión y su cálculo de lomo) y `cover.issues` (las revisiones). Si todavía no has maquetado el interior, puedes pasar simplemente un número de páginas en `pages`, asumiendo que todas emplean el papel base del libro.
 
-El resto del módulo expone cada paso:
+Además, el módulo exporta las piezas de bajo nivel por si quieres construir herramientas propias:
 
-- **ISBN**: `parseIsbn` lee y comprueba un ISBN, `isbnBarcodeSvg` dibuja su código de barras EAN-13 con complemento, y `ean13CheckDigit` e `isbnCaption` hacen el resto.
-- **Medidas y pliegos**: `resolveBindingMeasures` calcula las medidas de un perfil para un formato, `resolveLength` una medida y `checkProfileAccepts` los límites; `spineFromRuns`, `pageRunsOf`, `signaturePages` y `leafMm` el lomo; `softcoverSheet`, `caseSheet`, `jacketSheet` y `endpaperSheet` cada pliego, y `versionSheets` los de una versión.
-- **El diseño**: `coverPage` compone la plantilla de página de un pliego, `coverSource` el Markdown con que se maqueta, `coverZoneBox` la caja de una zona, `placeCoverElement` y `coverElementRect` la posición de un elemento, y `basicShape`, `pathData` y `flattenCoverPath` sus formas; `coverSheetNames` y `coverDesignFor` el diseño que toma un pliego, y `withCatalogue` y `expandCatalogueText` las imágenes y las líneas del catálogo.
-- **Perfiles y ajustes**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` y `readProductionConfig`, que lee un bloque `production` de datos no fiables e informa de lo que ha descartado.
-- **Folio**: `folioOfBook` da los ajustes de Folio con la encuadernación de la primera versión, y `productionFolioBinding` y `folioVersionOf` los de una versión elegida.
-- **Impresión bajo demanda**: `versionSheets(…).spine.source`, que una cubierta construida lleva en `cover.sheets.spine.source`, dice de dónde salió el lomo: `'override'` (el `spineOverride` de la versión), `'estimate'` (un perfil con `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (el papel del libro). `isPrintOnDemandProfile` dice si un perfil es de una plataforma: uno de los que trae Postext, o una copia del libro con otro id, que se reconoce por los campos de plataforma que conserva (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` da las guías de un pliego en mm y `paintGuides` las dibuja en un canvas. Las familias son `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Una llamada que no nombra ninguna recibe `DEFAULT_GUIDE_FAMILIES`, las cuatro primeras: `bleed`, el borde exterior del pliego, solo se dibuja cuando se pide. `lintListing` revisa una ficha con las reglas de un perfil, y `listingReading` devuelve lo que contaron esas revisiones: cada palabra clave con sus bytes, sus caracteres y sus límites, la descripción con sus cuentas y la parte que se ve antes del corte, y cada revisión sobre una palabra clave con el `index` de esa palabra.
+- **ISBN**: `parseIsbn` valida y analiza el código, `isbnBarcodeSvg` genera el SVG del EAN-13 con complemento, y `ean13CheckDigit` e `isbnCaption` completan las utilidades.
+- **Medidas y geometría de pliegos**: `resolveBindingMeasures`, `resolveLength` y `checkProfileAccepts` resuelven cotas y límites; `spineFromRuns`, `pageRunsOf`, `signaturePages` y `leafMm` calculan el lomo; `softcoverSheet`, `caseSheet`, `jacketSheet`, `endpaperSheet` y `versionSheets` construyen los pliegos.
+- **Composición del diseño**: `coverPage`, `coverSource`, `coverZoneBox`, `placeCoverElement`, `coverElementRect`, `basicShape`, `pathData`, `flattenCoverPath`, `coverSheetNames`, `coverDesignFor`, `withCatalogue` y `expandCatalogueText`.
+- **Perfiles y validación**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` y `readProductionConfig` (que sanea bloques `production` de origen no confiable informando de lo descartado).
+- **Folio**: `folioOfBook` deriva la configuración 3D de Folio de la primera versión, mientras `productionFolioBinding` y `folioVersionOf` permiten seleccionar cualquier versión.
+- **Impresión bajo demanda**: `versionSheets(…).spine.source` (disponible también en `cover.sheets.spine.source`) indica el origen del cálculo del lomo (`'override'`, `'estimate'`, `'pageCaliper'`, `'spineTable'` o `'paper'`). `isPrintOnDemandProfile` detecta perfiles de plataforma (tanto los integrados como copias personalizadas que conserven `pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` y `paintGuides` generan y dibujan las guías agrupadas en `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`; sin especificar familias se usan las cuatro primeras, `DEFAULT_GUIDE_FAMILIES`). Por último, `lintListing` valida la ficha comercial y `listingReading` devuelve las métricas detalladas (bytes y caracteres por palabra clave, corte móvil de la descripción y el `index` de cada palabra clave afectada).
 
 ## En un archivo `.postext`
 
-Un paquete lleva los ajustes `production` y `cover` en su configuración y el texto de la cubierta como `cover.md`, junto a los capítulos. Un idioma con texto de cubierta propio lo lleva como `cover/<idioma>.md`. `openBundle` (de `postext/bundle`) lo devuelve como `coverMarkdown`, y `createBundle` lo recibe del mismo modo. Véase [Paquetes](/es/docs/configuration-bundles).
+Dentro de un paquete `.postext`, los ajustes `production` y `cover` se almacenan en la configuración y el texto de cubierta se guarda como `cover.md` junto a los capítulos (o en `cover/<idioma>.md` para ediciones traducidas). Las funciones `openBundle` y `createBundle` de `postext/bundle` leen y escriben este archivo bajo la propiedad `coverMarkdown`. Véase [Paquetes](/es/docs/configuration-bundles).
 
 ## Folio y EPUB
 
-La vista Folio encuaderna el libro como su primera versión: una rústica fresada o cosida como rústica, una tapa dura como cartoné, con el lomo de la cubierta pintado en el lomo. Un EPUB escrito desde la línea de comandos o desde el Sandbox toma la cubierta impresa como imagen de cubierta cuando el libro tiene una versión impresa y no indica otra.
+La vista 3D de **Folio** refleja fielmente tu primera versión impresa: encuaderna la rústica (fresada o cosida) en tapa blanda y el cartoné en tapa dura, pintando el lomo real de la cubierta. Del mismo modo, al exportar a **EPUB** desde la CLI o el Sandbox, Postext utiliza automáticamente la cubierta frontal generada como portada digital si el libro tiene una versión impresa y no has asignado otra imagen.
 
-En el Sandbox, la vista Folio también imprime la portada y la contraportada de la cubierta en las tapas, así que el libro aparece cerrado sobre su cubierta y se abre desde ella. Un libro cuyas propias primera y última páginas son sus cubiertas (`binding.cover: 'pages'`) las conserva.
+En el Sandbox, Folio viste además las tapas delantera y trasera con la portada y contracubierta reales, de manera que ves el libro cerrado tal como saldrá de imprenta y puedes abrirlo desde su cubierta (salvo en libros configurados con `binding.cover: 'pages'`, que conservan su primera y última página como tapas).
 
 ## Límites
 
-- El lomo cuenta las páginas tal como están maquetadas. Si las páginas de un libro cambian después de hacer la cubierta, hay que volver a hacerla; el lomo y todas las zonas se ajustan solos.
-- Las medidas predeterminadas son un punto de partida sacado de especificaciones publicadas. Pide a la imprenta las suyas y guárdalas en un perfil.
-- Solo se escriben el PDF y los formatos de imagen. No se escribe un paquete IDML del pliego de cubierta.
-- Un título `#` en el texto de la cubierta toma el diseño de los títulos de capítulo del libro; compón los títulos de la cubierta con estilos de párrafo.
+- **Dependencia del paginado real.** Como el lomo se calcula sobre el libro ya maquetado, cualquier cambio que altere el número de páginas exige regenerar la cubierta —el lomo y todas las zonas se reajustan solos al hacerlo—.
+- **Medidas orientativas.** Los perfiles genéricos parten de valores habituales del sector; pide siempre las medidas definitivas a tu imprenta y guárdalas en un perfil propio.
+- **Formatos de salida.** Las cubiertas se exportan a PDF y formatos de imagen, pero no como paquetes IDML.
+- **Encabezados en el texto de cubierta.** Un título `#` dentro de `cover.md` hereda el estilo de apertura de capítulo del libro; utiliza estilos de párrafo dedicados (`cover-title`, etc.) para componer los textos de portada.

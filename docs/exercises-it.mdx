@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Esercizi',
   sidebarTitle: 'Esercizi',
-  description: 'Come Postext compone gli esercizi di un libro di testo o di un quaderno operativo: il blocco :::exercise, i suoi dodici tipi dalla scelta multipla alla divisione in colonna, le risposte scritte nel Markdown, la numerazione, le soluzioni dopo l’esercizio, capovolte, a fine capitolo o a fine libro, la guida per l’insegnante, le verifiche, gli esercizi risolti a schermo in HTML ed EPUB, i limiti per un test e i risultati inviati a un LMS in un pacchetto SCORM',
+  description: 'Come Postext impagina gli esercizi di un libro di testo o di un quaderno operativo: il blocco :::exercise, i dodici tipi dalla scelta multipla alla divisione in colonna, le risposte nel Markdown, la numerazione, le soluzioni dopo l’esercizio, capovolte, a fine capitolo o a fine libro, la guida per l’insegnante, le verifiche, gli esercizi interattivi in HTML ed EPUB, i limiti per i test e il tracciamento in un pacchetto SCORM',
   lang: 'it',
   lastUpdated: '2026-10-25',
   readingTime: '16 min',
   order: 38,
-  plainSummary: "Questa pagina spiega come scrivere gli esercizi in un libro Postext: domande con opzioni da scegliere, affermazioni vere o false, frasi da completare, coppie da collegare, parole da trovare in uno schema, operazioni da eseguire e altro ancora. Ogni esercizio si scrive con le sue risposte nel testo del capitolo, e Postext lo stampa nella forma giusta, con il numero, le opzioni e gli spazi da riempire. Le risposte si possono stampare dopo l’esercizio, capovolte, alla fine del capitolo o per niente. Dallo stesso testo si ottiene anche una guida per l’insegnante con tutte le risposte già scritte. A schermo, nel visualizzatore HTML e nei libri EPUB, il lettore può risolvere gli esercizi e controllarli, e un pacchetto SCORM invia i risultati alla piattaforma di apprendimento di una scuola o di un’azienda.",
+  plainSummary: "Questa guida spiega come inserire e impaginare gli esercizi in un libro Postext: scelta multipla, vero o falso, completamenti, collegamenti, ricerca di parole, operazioni in colonna e molto altro. Scrivi ciascun esercizio con le relative risposte una sola volta nel Markdown del capitolo, e Postext lo compone automaticamente con il numero, le opzioni e gli spazi pronti per chi studia. Puoi stampare le soluzioni subito dopo l’esercizio, capovolte, a fine capitolo, oppure ometterle del tutto, e dallo stesso sorgente generare la guida per l’insegnante con tutte le risposte già compilate. Nel visualizzatore HTML e negli EPUB gli esercizi diventano interattivi con verifica immediata, mentre un pacchetto SCORM invia punteggi e progressi alla piattaforma didattica della scuola o dell’azienda.",
 };
 
 # Esercizi
 
-**Le domande e le risposte stanno nel Markdown; il modo in cui si stampano è uno stile di esercizio.**
+**Domande e risposte vivono insieme nel Markdown; l’aspetto che assumono sulla pagina dipende dallo stile dell’esercizio.**
 
-Un esercizio è un blocco del capitolo scritto tra `:::exercise` e `:::`. Dentro ci sono la consegna, le domande, le opzioni, gli spazi da completare con le loro risposte e, se c’è, una soluzione svolta. Postext legge le risposte dal testo e stampa l’esercizio per l’alunno: righe vuote, caselle vuote, elementi in ordine sparso. Con le stesse risposte costruisce la chiave e colloca le soluzioni dove il libro le vuole. Il numero, le lettere delle opzioni, l’aspetto di uno spazio da completare e la rigatura di un’area di scrittura vengono da [`exerciseStyles`](/it/docs/configuration-exercises#stili-degli-esercizi); la posizione delle soluzioni e l’edizione da stampare vengono da [`exercises`](/it/docs/configuration-exercises#impostazioni-del-libro). Dallo stesso Markdown escono così il libro dell’alunno, la guida per l’insegnante e un’edizione interattiva a schermo.
+Ogni esercizio nasce da un blocco delimitato da `:::exercise` e `:::` dentro il testo del capitolo. Lì scrivi la consegna, le domande, gli spazi da completare con le risposte esatte e, quando serve, uno svolgimento commentato. A partire da quell’unico sorgente, Postext impagina il quaderno per chi studia — con righe vuote, caselle da barrare ed elementi mescolati — e contemporaneamente ricava la chiave per stampare le soluzioni nel punto scelto per il libro.
 
-Un esercizio si compone come un riquadro di paragrafi ordinari, chip e disegni: si colloca, si divide tra colonne e pagine, si tagga in un PDF accessibile e si disegna in ogni output come qualsiasi altro riquadro. Un libro senza `:::exercise` si impagina come prima.
+Numerazione, lettere delle opzioni, aspetto dei campi da riempire e rigatura delle aree di scrittura arrivano da [`exerciseStyles`](/it/docs/configuration-exercises#stili-degli-esercizi), mentre collocazione delle soluzioni ed edizione da generare si controllano con [`exercises`](/it/docs/configuration-exercises#impostazioni-del-libro). Con un solo file Markdown ottieni così il volume per lo studente, la guida per l’insegnante e un’edizione interattiva per lo schermo.
+
+<Illustration name="ExercisesVariants" data='{"title":"Un solo file Markdown genera l’edizione per l’alunno e quella per l’insegnante","desc":"Dai blocchi :::exercise e :::solution, Postext compone da un lato il quaderno in bianco e dall’altro l’edizione risolta con le chiavi.","caption":"Scrivi l’esercizio una volta sola e ottieni subito il quaderno per la classe e il fascicolo soluzioni.","sourceTitle":"Un unico Markdown","sourceSub":"quaderno.md","studentTitle":"Edizione alunno","studentLines":["• Mostra spazi vuoti e righe pulite per rispondere","• Nasconde soluzioni e note didattiche","• Numerazione e punteggi pronti per la stampa"],"teacherTitle":"Edizione insegnante","teacherLines":["• Compila automaticamente le risposte esatte","• Include spiegazioni e note didattiche a colori","• Genera il fascicolo soluzioni senza duplicati"]}' />
+
+Dal punto di vista tipografico, un esercizio si comporta come un riquadro composto da paragrafi ordinari, chip e disegni: si inserisce nel flusso, si divide tra colonne e pagine, viene etichettato nei PDF accessibili e reso in ogni formato d’uscita. I libri privi di blocchi `:::exercise` continuano a impaginarsi esattamente come prima.
 
 <YouTubeVideo film="exercises" />
 
@@ -33,7 +37,7 @@ Cerchia la risposta giusta.
 :::
 ```
 
-I paragrafi all’inizio dell’esercizio, fino al primo elenco, al primo spazio da completare o al primo riquadro di parole, sono la **consegna**. Si compongono nel carattere della consegna dello stile (grassetto, se non si indica altro) dopo il numero dell’esercizio. Tutto ciò che segue è il corpo, cioè quello che l’esercizio chiede.
+I paragrafi iniziali del blocco — fino al primo elenco, al primo spazio da completare o al primo riquadro di parole — costituiscono la **consegna**, composta subito dopo il numero dell’esercizio con il carattere previsto dallo stile (in neretto per impostazione predefinita). Tutto ciò che segue forma il corpo dell’attività.
 
 Il blocco accetta questi attributi:
 
@@ -45,35 +49,35 @@ Il blocco accetta questi attributi:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>type</code></td><td>Il tipo di esercizio (vedi sotto). Si può omettere quando lo dice il contenuto: un elenco di attività è <code>choice</code>, un elenco di coppie con <code>-&gt;</code> è <code>match</code>, un testo con <code>[[…]]</code> è <code>gaps</code>, tutto il resto è <code>open</code>. Si leggono anche alcune grafie alternative (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
-    <tr><td><code>style</code></td><td>L’id di uno stile di esercizio. Se manca o è sconosciuto, vale il primo stile di <code>exerciseStyles</code>.</td></tr>
+    <tr><td><code>type</code></td><td>Il tipo di esercizio (vedi sotto). Puoi ometterlo quando è già chiaro dal contenuto: un elenco di caselle diventa <code>choice</code>, un elenco di coppie con <code>-&gt;</code> diventa <code>match</code>, un testo con <code>[[…]]</code> diventa <code>gaps</code>, tutto il resto <code>open</code>. Sono accettate anche alcune sigle alternative (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
+    <tr><td><code>style</code></td><td>L’id di uno stile di esercizio. Se manca o è sconosciuto, Postext usa il primo stile definito in <code>exerciseStyles</code>.</td></tr>
     <tr><td><code>title</code></td><td>Un titolo stampato in grassetto dopo il numero.</td></tr>
-    <tr><td><code>#id</code></td><td>Un’ancora, come in un riquadro: <code>:::exercise&#123;#vulcani&#125;</code>.</td></tr>
-    <tr><td><code>n</code></td><td>Un numero fisso, per mantenere la numerazione di un’edizione a stampa. Gli esercizi successivi contano a partire da lì.</td></tr>
-    <tr><td><code>level</code></td><td>La difficoltà, da 1 al massimo dello stile (3 se non si indica altro), stampata come segni dopo il numero: <code>level=2</code> stampa ●●○.</td></tr>
+    <tr><td><code>#id</code></td><td>Un’ancora per i rimandi, come nei riquadri: <code>:::exercise&#123;#vulcani&#125;</code>.</td></tr>
+    <tr><td><code>n</code></td><td>Un numero fisso per rispettare la numerazione di un’edizione a stampa; gli esercizi successivi riprendono a contare da lì.</td></tr>
+    <tr><td><code>level</code></td><td>La difficoltà, da 1 al massimo dello stile (3 per default), mostrata come pallini dopo il numero: <code>level=2</code> stampa ●●○.</td></tr>
     <tr><td><code>icon</code></td><td>Gli id delle icone di attività definite dallo stile, separati da spazi: <code>icon="pencil pair"</code>.</td></tr>
-    <tr><td><code>example</code></td><td>Il primo elemento si stampa già svolto, come modello, e non viene chiesto.</td></tr>
-    <tr><td><code>columns</code></td><td>Scelta multipla: le opzioni affiancate, tante per riga quante ne indica.</td></tr>
-    <tr><td><code>select</code></td><td>Scelta multipla: <code>one</code> o <code>many</code>, quante opzioni il lettore può segnare a schermo. Più di un <code>[x]</code> vale già <code>many</code>.</td></tr>
-    <tr><td><code>shuffle=false</code></td><td>Collegamento e ordinamento: stampa gli elementi nell’ordine in cui sono scritti invece di mescolarli.</td></tr>
-    <tr><td><code>bank</code></td><td>Completamento: stampa le risposte in un riquadro di parole.</td></tr>
-    <tr><td><code>lines</code>, <code>area</code></td><td>Risposta aperta: quante righe per scrivere e la rigatura dello spazio.</td></tr>
-    <tr><td><code>mark</code></td><td>Parole da segnare: come la risposta segna una parola: <code>circle</code> (il valore predefinito), <code>box</code>, <code>underline</code> o <code>highlight</code>.</td></tr>
-    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Cerca parole: il lato dello schema, le direzioni in cui corrono le parole e nessun elenco di parole sotto lo schema.</td></tr>
+    <tr><td><code>example</code></td><td>Stampa il primo elemento già svolto come modello ed evita di chiederlo allo studente.</td></tr>
+    <tr><td><code>columns</code></td><td>Scelta multipla: dispone le opzioni affiancate, tante per riga quante ne indichi.</td></tr>
+    <tr><td><code>select</code></td><td>Scelta multipla: <code>one</code> o <code>many</code>, indica quante opzioni si possono segnare a schermo. Più di un <code>[x]</code> attiva automaticamente <code>many</code>.</td></tr>
+    <tr><td><code>shuffle=false</code></td><td>Collegamento e ordinamento: mantiene gli elementi nell’ordine scritto nel Markdown invece di mescolarli.</td></tr>
+    <tr><td><code>bank</code></td><td>Completamento: raccoglie le risposte in un riquadro di parole.</td></tr>
+    <tr><td><code>lines</code>, <code>area</code></td><td>Risposta aperta: numero di righe e tipo di rigatura dello spazio di scrittura.</td></tr>
+    <tr><td><code>mark</code></td><td>Parole da segnare: come la chiave evidenzia le parole giuste: <code>circle</code> (predefinito), <code>box</code>, <code>underline</code> o <code>highlight</code>.</td></tr>
+    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Cerca parole: lato della griglia, direzioni consentite e soppressione dell’elenco parole sotto lo schema.</td></tr>
   </tbody>
 </table>
 
-Dentro un esercizio vanno due blocchi. `:::solution` … `:::` contiene una soluzione svolta o una risposta modello in Markdown qualsiasi; non si stampa mai dentro l’esercizio e finisce dove vanno le [soluzioni](#soluzioni). `:::hint` … `:::` contiene un suggerimento che le edizioni a schermo mostrano su richiesta; la stampa lo tralascia.
+All’interno di un esercizio puoi annidare due sotto-blocchi. `:::solution` … `:::` ospita una risposta modello o uno svolgimento completo in Markdown qualsiasi: non viene mai stampato dentro l’esercizio e confluisce dove hai previsto le [soluzioni](#soluzioni). `:::hint` … `:::` contiene invece un suggerimento che le edizioni digitali mostrano su richiesta, mentre la stampa lo omette.
 
 ## Tipi di esercizio
 
-Il mescolamento parte da un seme: un esercizio esce mescolato allo stesso modo nel canvas, nel PDF, nel visualizzatore HTML, nell’EPUB e nella chiave delle risposte. Cambiando `exercises.seed` si stampa un’altra versione di una verifica.
+Ogni mescolamento è deterministico a partire da un seme: lo stesso esercizio compare mescolato nello stesso identico modo in canvas, PDF, visualizzatore HTML, EPUB e chiave delle risposte. Per generare una fila diversa di una verifica basta cambiare `exercises.seed`.
 
 ### Scelta multipla e vero o falso
 
 #### Scelta multipla
 
-Un elenco di attività con le opzioni giuste segnate:
+Scrivi un elenco di caselle contrassegnando con `[x]` le opzioni esatte:
 
 ```md
 :::exercise
@@ -85,7 +89,7 @@ Quanti lati ha un esagono?
 :::
 ```
 
-Le opzioni si stampano una per riga, con le lettere a), b), c), e le righe di continuazione rientrate sotto il testo. Più domande nello stesso esercizio formano un elenco numerato i cui elementi sono le domande, ciascuna con il suo elenco di attività rientrato sotto; le domande prendono i numeri 1., 2. e le opzioni si compongono sotto di esse:
+Le opzioni vengono stampate una per riga con le lettere `a)`, `b)`, `c)` e le righe successive rientrate sotto il testo. Per raggruppare più quesiti nello stesso esercizio usa un elenco numerato in cui ogni voce contiene il proprio elenco di opzioni rientrato: le domande ricevono i numeri `1.`, `2.` e le opzioni si dispongono sotto ciascuna:
 
 ```md
 :::exercise{columns=3}
@@ -102,7 +106,7 @@ Cerchia la risposta giusta.
 :::
 ```
 
-`columns=3` mette le opzioni tre per riga. Le lettere e il segno che le segue dipendono dalla lingua del documento: a) in italiano, in inglese e nelle altre lingue romanze, A. in cinese, ア イ ウ in giapponese, أ) ب) ج) in arabo. Uno stile può aggiungere una casella o un cerchietto da barrare prima di ogni opzione (`options.marker`) oppure, come nelle verifiche cinesi e giapponesi, una parentesi （　） dopo la domanda in cui scrivere la lettera (`options.bracket`).
+`columns=3` affianca le opzioni tre per riga. Lettere e separatori seguono la lingua del documento: `a)` in italiano, inglese e nelle altre lingue romanze, `A.` in cinese, `ア イ ウ` in giapponese, `أ) ب) ج)` in arabo. Lo stile può aggiungere una casella o un cerchietto davanti a ogni opzione (`options.marker`) oppure, come nei test cinesi e giapponesi, una parentesi `（　）` dopo la domanda in cui scrivere la lettera (`options.bracket`).
 
 #### Vero o falso
 
@@ -115,11 +119,11 @@ Segna V se l’affermazione è vera, F se è falsa.
 :::
 ```
 
-Ogni affermazione è numerata e termina con le due risposte in fondo alla riga, ciascuna con la sua casella: V □ F □. Un elemento segnato è vero. Le lettere dipendono dalla lingua: V/F in italiano, spagnolo, catalano, francese e portoghese, T/F in inglese, R/F in tedesco, √/× in cinese, ○/× in giapponese, صح/خطأ in arabo, Σ/Λ in greco, В/Н in russo. Uno stile può stampare invece un solo spazio in cui scrivere la risposta (`trueFalse.look: 'bracket'`).
+Ogni affermazione viene numerata e chiude la riga con le due caselle di risposta: `V □ F □`, dove `[x]` indica gli enunciati veri. Anche qui le lettere si adattano alla lingua: V/F in italiano, spagnolo, catalano, francese e portoghese, T/F in inglese, R/F in tedesco, √/× in cinese, ○/× in giapponese, صح/خطأ in arabo, Σ/Λ in greco, В/Н in russo. Con `trueFalse.look: 'bracket'` lo stile può sostituire le due caselle con un unico spazio in cui scrivere la lettera.
 
 ### Completamento e riquadro di parole
 
-`[[risposta]]` è uno spazio da completare, stampato come una riga su cui scrivere:
+Racchiudi tra `[[…]]` ogni parola da sostituire con uno spazio vuoto su cui scrivere:
 
 ```md
 :::exercise{bank}
@@ -133,15 +137,15 @@ Completa le frasi con le parole del riquadro.
 :::
 ```
 
-- `[[obiettivo | obbiettivo]]`: uno spazio con più risposte accettate. La chiave stampa la prima.
-- `[[è | (sono) | era]]`: una **scelta in linea**. Le opzioni si stampano nella riga, `(è / sono / era)`, e quella tra parentesi è la giusta: il lettore la cerchia.
-- `[[andò]]{width=6}`: uno spazio largo sei em.
-- `[[{春天|chūn tiān}]]`: un ruby in uno spazio stampa la sua lettura sopra lo spazio, anche nel libro dell’alunno, che scrive i caratteri sotto il loro pinyin (看拼音写词语) o il loro kana (漢字の書き取り).
-- `\|` è una barra letterale dentro una risposta, e `\[[` una coppia di parentesi quadre letterale.
+- `[[obiettivo | obbiettivo]]`: uno spazio con più risposte valide; la chiave stampa la prima.
+- `[[è | (sono) | era]]`: una **scelta in linea**. Le opzioni compaiono nella frase come `(è / sono / era)` e quella tra parentesi è la risposta giusta da cerchiare.
+- `[[andò]]{width=6}`: uno spazio largo esattamente sei em.
+- `[[{春天|chūn tiān}]]`: inserendo un ruby dentro lo spazio, la lettura resta stampata sopra la riga vuota anche nell’edizione studente, per esercizi di scrittura sotto pinyin (看拼音写词语) o kana (漢字の書き取り).
+- `\|` e `\[[` producono rispettivamente una barra e una coppia di parentesi quadre letterali dentro la risposta.
 
-Tutti gli spazi di un esercizio sono larghi quanto la risposta più lunga più 1,5 em, così la lunghezza di una riga non suggerisce la risposta (`blank.width` cambia questa regola). `bank` stampa le risposte in un riquadro di parole incorniciato, in ordine sparso, sotto la consegna. Una riga `::bank[pietre | nuvole]` mette il riquadro nel punto in cui è scritta e vi aggiunge le sue parole come parole di disturbo; da sola chiede già il riquadro. `[[…]]` si legge soltanto dentro un esercizio: altrove nel libro due parentesi quadre restano come sono scritte.
+Per impostazione predefinita tutti gli spazi di un esercizio condividono la larghezza della risposta più lunga più 1,5 em, evitando che la lunghezza della riga suggerisca la parola (`blank.width` cambia questo comportamento). L’attributo `bank` raccoglie tutte le risposte in un riquadro incorniciato e mescolato subito sotto la consegna; la direttiva `::bank[pietre | nuvole]` posiziona invece il riquadro esattamente nel punto in cui appare e aggiunge eventuali parole di disturbo (e attiva già di per sé il riquadro). La sintassi `[[…]]` viene interpretata solo dentro i blocchi di esercizio: nel resto del libro resta testo letterale.
 
-Un esercizio che comincia direttamente con il testo, senza consegna, fa entrare il suo numero nel primo paragrafo:
+Se un esercizio inizia subito con il testo da completare, senza consegna, il numero entra automaticamente all’inizio del primo paragrafo:
 
 ```md
 :::exercise
@@ -153,7 +157,7 @@ Sette giorni formano una [[settimana]] e dodici mesi formano un [[anno]].
 
 #### Collegamento
 
-Coppie scritte con `->` (o `→`):
+Scrivi le coppie da associare separandole con `->` (o `→`):
 
 ```md
 :::exercise
@@ -167,7 +171,7 @@ Collega ogni animale alla sua casa.
 :::
 ```
 
-La colonna di sinistra si stampa nell’ordine scritto, quella di destra mescolata, con un pallino accanto a ogni elemento da unire con una linea. `- -> Cuccia` aggiunge alla colonna di destra un elemento che non corrisponde a nulla. Con `match.look: 'letters'` la colonna di destra porta delle lettere e ogni elemento di sinistra ha una parentesi in cui scrivere la lettera. `shuffle=false` lascia la colonna di destra come è scritta.
+La colonna di sinistra mantiene l’ordine scritto mentre quella di destra viene mescolata, ciascuna voce affiancata da un pallino da unire con una linea. Una riga come `- -> Cuccia` inserisce a destra un distrattore privo di corrispondenza. Impostando `match.look: 'letters'`, la colonna di destra riceve le lettere e quella di sinistra mostra una parentesi in cui trascriverle; `shuffle=false` conserva l’ordine originale a destra.
 
 #### Classificazione
 
@@ -181,7 +185,7 @@ Classifica gli alimenti secondo la parte della pianta da cui provengono.
 :::
 ```
 
-Tutti gli elementi finiscono, mescolati, in un riquadro di parole, e ogni categoria riceve una colonna (fino a quattro) con il suo nome e righe sotto. Gli elementi si possono separare con virgole, punti e virgola, `、`, `，` o `،`.
+Tutte le voci confluiscono mescolate in un riquadro di parole, mentre sotto compaiono le categorie in colonne affiancate (fino a quattro), ciascuna con le righe per trascrivere gli elementi. Puoi separare le voci con virgole, punti e virgola, `、`, `，` oppure `،`.
 
 ### Riordinare
 
@@ -198,7 +202,7 @@ Metti in ordine le fasi.
 :::
 ```
 
-L’elenco si scrive nell’ordine giusto e si stampa mescolato, ogni elemento con una casella per il suo numero.
+Scrivi l’elenco nella sequenza corretta: Postext lo stampa in ordine mescolato affiancando a ogni voce una casella per il numero d’ordine.
 
 #### Frasi da riordinare
 
@@ -211,7 +215,7 @@ Riordina le parole e scrivi la frase.
 :::
 ```
 
-Ogni frase si taglia alle barre (agli spazi quando non ne ha), i pezzi si stampano mescolati con barre tra loro, e sotto c’è una riga su cui scrivere la frase.
+Ogni frase viene spezzata in corrispondenza delle barre `/` (oppure sugli spazi se non ce ne sono): i blocchi compaiono mescolati separati da barre, seguiti da una riga vuota su cui riscrivere la frase completa.
 
 ### Parole da segnare
 
@@ -221,7 +225,7 @@ Cerchia i verbi: La bambina [[innaffia]] le piante e il Sole le [[scalda]].
 :::
 ```
 
-Il testo si stampa così com’è; le parole tra `[[…]]` sono quelle da segnare. Nelle risposte appaiono cerchiate, oppure in un riquadro, sottolineate o evidenziate con `mark=box|underline|highlight` sul blocco, o una parola alla volta con `[[innaffia]]{mark=underline}`. Sullo schermo si può segnare qualsiasi parola del testo, e una parola segnata per errore conta come risposta sbagliata.
+Il testo appare pulito così com’è, mentre le parole racchiuse tra `[[…]]` rappresentano i bersagli. Nelle soluzioni compaiono cerchiate oppure incorniciate, sottolineate o evidenziate scegliendo `mark=box|underline|highlight` sul blocco o su singole parole (`[[innaffia]]{mark=underline}`). A schermo lo studente può fare clic su qualunque parola del testo, e una parola segnata per errore viene conteggiata come sbagliata.
 
 ### Domande aperte e spazi per scrivere
 
@@ -235,9 +239,11 @@ La usano per produrre il proprio nutrimento con la fotosintesi.
 :::
 ```
 
-Dopo la consegna vengono le righe su cui scrivere: tre se non si indica altro, qui `lines=4`. Quando il corpo è un elenco, ogni elemento ha le sue righe. `area` cambia la rigatura: `lines` (righe), `dots` (puntini), `grid` (il quaderno a quadretti), `seyes` (la rigatura scolastica francese), `tianzige` (田字格, i quadrati in cui gli alunni cinesi scrivono i caratteri), `box` (una cornice vuota, per un disegno) o `none`. Il `:::solution` è la risposta modello, stampata con le soluzioni e scritta sulle righe nella guida per l’insegnante. Sullo schermo, `area=none` sul blocco non lascia nulla in cui scrivere: serve per un esercizio da fare a voce o con un compagno. Uno stile con `area.kind` a `none` disegna soltanto la zona senza rigatura.
+Sotto la consegna compare uno spazio di scrittura rigato: tre righe per impostazione predefinita, qui quattro grazie a `lines=4`; se il corpo contiene un elenco, ogni voce riceve il proprio spazio. L’attributo `area` sceglie il tipo di rigatura: `lines` (righe), `dots` (puntini), `grid` (quadretti), `seyes` (rigatura scolastica francese), `tianzige` (田字格, i quadrati usati per esercitarsi sui caratteri cinesi), `box` (riquadro bianco per disegni) o `none`.
 
-`cells` dà ai quadretti (`grid` o `tianzige`, carta a quadretti quando lo stile traccia righe) quel numero di caselle: `cells=4`. Più numeri mettono gruppi affiancati, a un quadretto di distanza, uno per parola, che vanno a capo alla fine della riga: `cells="2 2 3"`. L’edizione dell’insegnante scrive la risposta modello un carattere per quadretto, gruppo dopo gruppo.
+L’eventuale `:::solution` funge da risposta modello nelle soluzioni e viene stampata direttamente sulle righe nell’edizione per l’insegnante. Impostando `area=none` sul blocco non appare alcuna area di scrittura né a stampa né a schermo (utile per attività orali o a coppie), mentre impostando `area.kind` su `none` nello stile viene tracciata soltanto la cornice senza rigatura interna.
+
+Con le rigature `grid` o `tianzige` (e sulla carta a quadretti configurata nello stile), `cells` fissa il numero esatto di caselle: `cells=4` disegna quattro quadretti. Passando più numeri separati da spazi, come `cells="2 2 3"`, ottieni gruppi affiancati separati da un quadretto di stacco — uno per parola — che vanno a capo al margine; nell’edizione per l’insegnante la risposta modello si dispone un carattere per quadretto.
 
 ### Cerca parole e cruciverba
 
@@ -254,7 +260,7 @@ Trova nello schema queste parole.
 :::
 ```
 
-Le parole si collocano in uno schema di lettere e l’elenco si stampa sotto (`hidden` lo toglie). Lo schema cresce fino a contenere la parola più lunga; `size` ne fissa il lato. `directions` accetta `across`, `down`, `diagonal` e `backwards`; se non si indica altro valgono orizzontale, verticale e diagonale. Le lettere si compongono in maiuscolo, salvo diversa indicazione dello stile. Una parola che non trova posto viene segnalata.
+Le parole vengono inserite in una griglia di lettere e l’elenco compare subito sotto (`hidden` lo nasconde). Lo schema si adatta automaticamente almeno alla lunghezza della parola più lunga, mentre `size` impone la dimensione del lato. `directions` accetta `across`, `down`, `diagonal` e `backwards` (per default sono attive orizzontale, verticale e diagonale). Le lettere si compongono in maiuscolo salvo diversa indicazione dello stile; se una parola non riesce a entrare nello schema, il motore emette un avviso.
 
 #### Cruciverba
 
@@ -269,7 +275,7 @@ Risolvi il cruciverba.
 :::
 ```
 
-Ogni voce è una parola con la sua definizione. Il motore costruisce lo schema, numera la prima casella di ogni parola e stampa sotto le definizioni in due elenchi intitolati nella lingua del documento: Orizzontali e Verticali in italiano, Across e Down in inglese, ヨコのカギ e タテのカギ in giapponese.
+Ogni riga associa una parola alla sua definizione. Postext genera l’incrocio, numera le caselle iniziali e stampa le definizioni in due elenchi titolati nella lingua del documento: *Orizzontali* e *Verticali* in italiano, *Across* e *Down* in inglese, *ヨコのカギ* e *タテのカギ* in giapponese.
 
 ### Operazioni in colonna
 
@@ -284,33 +290,35 @@ Esegui in colonna.
 :::
 ```
 
-Ogni operazione si compone in caselle, come la scrive un alunno: le cifre in colonna, il segno a sinistra, una linea e le caselle vuote per il risultato, fino a quattro operazioni per riga. In una pagina da destra a sinistra ogni operazione conserva le cifre da sinistra a destra, e le operazioni si susseguono da destra a sinistra. I segni riconosciuti sono `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` e `/`, con numeri interi o decimali (`12,5 + 3,75`): in un’addizione o una sottrazione le virgole stanno in colonna, e una divisione per un decimale non viene letta. La divisione segue l’uso scolastico della lingua del documento, e `arithmetic.division` ne sceglie un altro:
+Ogni operazione viene impaginata su una griglia di quadretti pronta per essere svolta dall’alunno — cifre incolonnate, operatore a sinistra, filetto e caselle vuote per il risultato — affiancando fino a quattro operazioni per riga. Nelle pagine da destra a sinistra le cifre di ciascun calcolo restano da sinistra a destra mentre le operazioni si susseguono da destra a sinistra.
 
-- `bracket`: il divisore a sinistra, il dividendo sotto una parentesi, il quoziente sopra. Libri inglesi, cinesi, giapponesi e arabi.
-- `potence`: il dividendo a sinistra, il divisore a destra dentro una L, il quoziente sotto il divisore, il resto in fondo. È la divisione in colonna dei libri italiani, spagnoli, catalani, francesi e portoghesi.
-- `inline`: `864 : 4 =` e le caselle del quoziente sulla stessa riga, con i passaggi scritti sotto. Libri tedeschi.
+Sono riconosciuti gli operatori `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` e `/`, con numeri interi o decimali (`12,5 + 3,75`): in addizioni e sottrazioni le virgole restano incolonnate, mentre la divisione con divisore decimale non è supportata. La forma grafica della divisione segue la tradizione scolastica della lingua del documento, ma `arithmetic.division` consente di sceglierne un’altra:
 
-Una moltiplicazione per un numero di due o più cifre stampa una riga per ogni prodotto parziale, ciascuna un posto più a sinistra, e il risultato sotto una seconda riga (`arithmetic.partialProducts: false` lascia solo il risultato). Sotto una divisione in colonna lo stile lascia righe per i calcoli: il prodotto di ogni passo e ciò che resta, o solo ciò che resta quando la sottrazione si fa a mente, come nei libri italiani, spagnoli e catalani (`arithmetic.working`).
+- `bracket`: divisore a sinistra, dividendo sotto una parentesi, quoziente sopra (uso inglese, cinese, giapponese e arabo).
+- `potence`: dividendo a sinistra, divisore a destra dentro una L, quoziente sotto il divisore, resto a sinistra (la divisione in colonna della scuola italiana, spagnola, catalana, francese e portoghese).
+- `inline`: `864 : 4 =` con le caselle del quoziente sulla stessa riga e i passaggi sotto (uso tedesco).
+
+Nelle moltiplicazioni con moltiplicatore di due o più cifre compaiono le righe per tutti i prodotti parziali scalati verso sinistra prima della somma finale (`arithmetic.partialProducts: false` mostra solo il risultato). Nelle divisioni in colonna lo stile prevede le righe per i calcoli intermedi: sia il prodotto sia il resto di ogni passo, oppure il solo resto quando la sottrazione si esegue a mente come nella scuola italiana, spagnola e catalana (`arithmetic.working`).
 
 ### Un primo elemento svolto
 
-`example` stampa il primo elemento già risolto, nel colore delle risposte: il primo spazio completato, l’opzione giusta della prima domanda cerchiata, la prima coppia collegata, la prima frase scritta per intero. A schermo quell’elemento non viene chiesto, e la sua risposta resta fuori dal riquadro di parole.
+L’attributo `example` stampa il primo elemento già risolto nel colore delle risposte: il primo spazio completato, l’opzione giusta della prima domanda cerchiata, la prima coppia già collegata, la prima frase trascritta per intero. Nelle edizioni a schermo quell’elemento non viene chiesto e la sua risposta resta esclusa dal riquadro di parole.
 
 ## Numeri, rimandi e difficoltà
 
-Gli esercizi si numerano 1, 2, 3 in ogni capitolo. Il resto lo decide lo stile: un numero semplice in grassetto seguito da un punto (il valore predefinito) oppure dentro un cerchio, un quadrato o un quadrato arrotondato (`number.shape`), una parola davanti («Esercizio 3» con `number.label: true`, nella lingua del documento), le cifre (`number.format`, per esempio i numerali cinesi 一、二、), un modello che aggiunge il capitolo (`'{h1}.{n}'`) e il punto in cui il conteggio riparte (`number.resetOn`: a ogni capitolo, a ogni sezione o mai). Gli stili che indicano lo stesso `number.counter` condividono un unico conteggio, e un libro lo porta avanti da un capitolo all’altro.
+Per impostazione predefinita gli esercizi si numerano `1`, `2`, `3` all’interno di ogni capitolo, mentre tutto il resto dipende dallo stile: cifra semplice in grassetto con punto finale oppure racchiusa in un cerchio, un quadrato o un quadrato arrotondato (`number.shape`); un prefisso testuale nella lingua del libro come «Esercizio 3» (`number.label: true`); il formato numerico (`number.format`, ad esempio i numerali cinesi 一、二、); un modello che include il numero di capitolo (`'{h1}.{n}'`); e il criterio di azzeramento (`number.resetOn`: per capitolo, per sezione o mai). Gli stili che dichiarano lo stesso `number.counter` condividono un’unica sequenza continua, che prosegue anche da un capitolo all’altro.
 
-`n=12` su un blocco dà a quell’esercizio il numero 12, e i successivi proseguono da 13. `#id` rende l’esercizio un bersaglio di `:ref`, che ne stampa il nome, «Esercizio 3» (la parola di `number.label` se lo stile ne fissa una, altrimenti quella della lingua del documento). `style=number` stampa 3, `style=title` il `title` del blocco (o il nome se non ce l’ha) e `style=page` la pagina. Un rimando raggiunge anche gli esercizi di altri capitoli del libro. `level` e `icon` si stampano dopo il numero: i segni di difficoltà e le icone di attività definite dallo stile.
+Su un singolo blocco, `n=12` fissa il numero a 12 facendo ripartire il conteggio da 13 per quelli seguenti. Con `#id` trasformi l’esercizio in un bersaglio per `:ref`, che stampa l’etichetta completa «Esercizio 3» (usando la parola di `number.label` o quella della lingua del documento); le varianti `style=number`, `style=title` e `style=page` mostrano rispettivamente il solo numero, il `title` del blocco (o l’etichetta in assenza di titolo) e il numero di pagina, funzionando anche tra capitoli diversi. Gli attributi `level` e `icon` compaiono subito dopo il numero con i segni di difficoltà e le icone di attività definite dallo stile.
 
 ## Soluzioni
 
 ### La chiave delle risposte
 
-Ogni esercizio con risposte da valutare ha una chiave ricavata dalle risposte stesse: l’opzione giusta (`b) 6`), gli spazi in ordine (`1 acqua · 2 nutrimento · 3 api`), V o F per ogni affermazione, le coppie, l’ordine, le frasi, le parole del cruciverba con i loro numeri, i risultati delle operazioni. Con il layout `full` (il valore predefinito) la chiave è seguita dal `:::solution` dell’esercizio. Un esercizio a risposta aperta non ha chiave: la sua risposta modello è la soluzione.
+Ogni esercizio verificabile genera automaticamente una chiave a partire dalle risposte dichiarate: l’opzione esatta (`b) 6`), le parole degli spazi in sequenza (`1 acqua · 2 nutrimento · 3 api`), V o F per ciascuna affermazione, le coppie, la sequenza ordinata, le frasi ricostruite, le parole del cruciverba con i rispettivi numeri e i risultati delle operazioni. Con il layout `full` (predefinito), alla chiave segue il contenuto di `:::solution`. Le domande aperte non hanno chiave: la loro soluzione coincide con la risposta modello.
 
 ### Dove si stampano le soluzioni
 
-Lo decide `exercises.solutions.placement` per tutto il libro; uno stile può cambiarlo per i propri esercizi.
+La collocazione per l’intero libro si imposta in `exercises.solutions.placement`, ma ogni stile può ridefinirla per i propri esercizi:
 
 <table>
   <thead>
@@ -320,15 +328,15 @@ Lo decide `exercises.solutions.placement` per tutto il libro; uno stile può cam
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>Nessuna soluzione a stampa (il valore predefinito). Le edizioni a schermo le hanno comunque.</td></tr>
-    <tr><td><code>after</code></td><td>La soluzione subito dopo il suo esercizio, in corpo minore.</td></tr>
-    <tr><td><code>inverted</code></td><td>Lo stesso riquadro capovolto, come lo stampano le riviste di enigmistica e i giornalini per ragazzi.</td></tr>
-    <tr><td><code>chapterEnd</code></td><td>Tutte le soluzioni del capitolo alla sua fine, sotto un titolo nella lingua del documento (Soluzioni, Solutions, Soluciones, Lösungen, 参考答案…), ciascuna dopo il numero del suo esercizio.</td></tr>
-    <tr><td><code>directive</code></td><td>Solo dove il capitolo scrive <code>:::solutions</code>.</td></tr>
+    <tr><td><code>none</code></td><td>Nessuna soluzione a stampa (valore predefinito). Le edizioni a schermo le includono comunque.</td></tr>
+    <tr><td><code>after</code></td><td>La soluzione subito sotto l’esercizio, in corpo minore.</td></tr>
+    <tr><td><code>inverted</code></td><td>Lo stesso riquadro stampato capovolto, come sulle riviste di enigmistica e i giornalini per ragazzi.</td></tr>
+    <tr><td><code>chapterEnd</code></td><td>Tutte le soluzioni raccolte a fine capitolo sotto un titolo nella lingua del libro (Soluzioni, Solutions, Soluciones, Lösungen, 参考答案…), precedute dal numero dell’esercizio.</td></tr>
+    <tr><td><code>directive</code></td><td>Solo dove inserisci esplicitamente <code>:::solutions</code> nel capitolo.</td></tr>
   </tbody>
 </table>
 
-Con `directive`, una riga `:::solutions` stampa le soluzioni degli esercizi precedenti non ancora stampate; `title="…"` ne cambia il titolo. `:::solutions{scope="book"}`, in un capitolo a sé alla fine, stampa la chiave e le soluzioni di tutti gli esercizi del libro, capitolo per capitolo:
+In modalità `directive`, `:::solutions` raccoglie e stampa le soluzioni di tutti gli esercizi precedenti non ancora emesse, con `title="…"` per personalizzarne l’intestazione. In un capitolo conclusivo dedicato alle chiavi del volume puoi invece inserire `:::solutions{scope="book"}` per stampare l’intero fascicolo soluzioni organizzato capitolo per capitolo:
 
 ```md
 # Soluzioni degli esercizi
@@ -342,27 +350,29 @@ Con `directive`, una riga `:::solutions` stampa le soluzioni degli esercizi prec
 { "exercises": { "edition": "teacher" } }
 ```
 
-stampa ogni risposta al suo posto, nel colore delle risposte (un rosso magenta, a meno che lo stile non imposti `answers.color`): gli spazi completati, le opzioni giuste cerchiate o con la casella piena, la casella V o F piena, le linee dei collegamenti tracciate, i numeri nelle caselle dell’ordinamento, le frasi e le parole classificate sulle loro righe, la risposta modello di una domanda aperta sulle sue righe, le parole del cruciverba e i risultati delle operazioni nelle loro caselle.
+Con questa impostazione ogni risposta viene stampata al suo posto nel colore delle risposte (un rosso magenta, personalizzabile tramite `answers.color`): spazi già completati, opzioni esatte cerchiate o caselle piene, caselle V/F segnate, linee dei collegamenti già tracciate, numeri nelle caselle di ordinamento, frasi e parole classificate sulle righe, risposta modello riportata nelle righe delle domande aperte, schemi del cruciverba compilati e risultati delle operazioni nelle rispettive caselle.
 
 ## Verifiche
 
-Il pannello **Verifiche** della Sandbox e `collectContentWarnings` segnalano ciò che il motore non riesce a leggere:
+Il pannello **Verifiche** della Sandbox e `collectContentWarnings` segnalano subito tutto ciò che il motore non riesce a interpretare:
 
-- `exerciseUnknownType`: un `type` che non è uno dei dodici.
-- `exerciseUnknownStyle`: uno `style` che non corrisponde a nessuno stile di esercizio (si usa il primo).
-- `exerciseNoAnswer`: un esercizio da valutare senza niente da valutare: una domanda senza opzione segnata, un completamento senza `[[…]]`, un collegamento senza coppie.
-- `exerciseUnreadItem`: un elemento dell’elenco che il suo tipo non sa leggere, come un elemento di collegamento senza `->` o un’operazione che non è fatta di due numeri interi e un segno.
-- `exerciseWordUnplaced`: una parola che un cerca parole o un cruciverba non è riuscito a collocare.
-- `exerciseNested`: un esercizio dentro un altro.
-- `solutionOutside`: un `:::solution` o un `:::hint` fuori da un esercizio. Non stampa nulla.
+- `exerciseUnknownType`: valore di `type` estraneo ai dodici tipi supportati.
+- `exerciseUnknownStyle`: `style` inesistente (viene applicato il primo stile configurato).
+- `exerciseNoAnswer`: esercizio verificabile privo di risposte — ad esempio una scelta multipla senza `[x]`, un completamento senza `[[…]]` o un collegamento senza coppie.
+- `exerciseUnreadItem`: voce di elenco incompatibile con il tipo dell’esercizio, come un collegamento senza `->` o un’operazione che non contiene due numeri e un operatore valido.
+- `exerciseWordUnplaced`: parola che il generatore di cerca parole o cruciverba non è riuscito a collocare nello schema.
+- `exerciseNested`: un blocco esercizio annidato dentro un altro.
+- `solutionOutside`: un blocco `:::solution` o `:::hint` scritto fuori da un esercizio (non produce nulla in stampa).
 
 ## Esercizi in HTML ed EPUB
 
-Nel visualizzatore HTML e nei libri EPUB gli esercizi si possono risolvere. Il lettore scrive negli spazi e fa clic su opzioni, affermazioni, pallini da collegare e caselle di uno schema; poi controlla le risposte con **Verifica**, mostra la soluzione o ricomincia. Le risposte giuste e sbagliate si distinguono per un colore e un segno (`digital.correctColor`, `digital.wrongColor`) e vengono annunciate agli screen reader. Le risposte restano nel browser, libro per libro, così il lettore le ritrova alla visita successiva (`exercises.digital.persist`). `exercises.digital.check: 'instant'` controlla ogni risposta appena viene data; `exercises.digital.interactive: false` lascia le pagine come a stampa. La chiave delle risposte è sempre presente in un EPUB, qualunque sia la posizione scelta per la stampa, così anche un sistema di lettura che non esegue script ha le risposte. In un EPUB a layout fluido le griglie e le aree di scrittura crescono con il testo del lettore, e su una pagina da destra a sinistra le caselle da riempire seguono la griglia rispecchiata. Le coppie si uniscono facendo clic su un punto e poi sull’altro, o trascinando dall’uno all’altro; le parole di un esercizio di classificazione si trascinano nella loro colonna o si scelgono da un menu. La barra mostra solo i pulsanti che servono: niente «Verifica» quando non c’è nulla da verificare, niente «Mostra la soluzione» senza soluzione e nessuna barra quando non c’è niente a cui rispondere.
+Nel visualizzatore HTML e negli EPUB gli esercizi diventano interattivi: chi legge può digitare negli spazi, selezionare opzioni e vero/falso, unire i pallini con un clic o trascinando, ordinare e classificare (per trascinamento o tramite menu a tendina) e infine controllare i risultati con **Verifica**, mostrare la soluzione o ricominciare. Le risposte giuste e sbagliate sono distinte per colore e simbolo (`digital.correctColor`, `digital.wrongColor`) e annunciate agli screen reader.
 
-Per un test, il libro o uno stile di esercizio può limitare un tentativo: quante volte si verifica (`digital.maxChecks`), se e quante volte si ricomincia (`digital.reset`, `digital.maxResets`) e quando compare la soluzione (`digital.showSolution`). I pulsanti dicono quante verifiche restano e quante volte si può ancora ricominciare. Vedi [Valutazione](/it/docs/configuration-exercises#valutazione).
+Le risposte restano salvate nel browser libro per libro così lo studente le ritrova alla sessione successiva (`exercises.digital.persist`). Impostando `exercises.digital.check: 'instant'` ogni risposta viene controllata all’istante, mentre `exercises.digital.interactive: false` restituisce pagine statiche come nella stampa. Negli EPUB la chiave è sempre incorporata indipendentemente dalle scelte di stampa, così funziona anche sui lettori privi di JavaScript; nei libri a layout fluido griglie e spazi di scrittura si adattano al corpo scelto dal lettore, e nei volumi da destra a sinistra le caselle seguono la griglia rispecchiata. La barra di controllo mostra solo i pulsanti pertinenti: nessun «Verifica» se non ci sono risposte valutabili, nessun «Mostra la soluzione» se non esiste una soluzione, e nessuna barra negli esercizi puramente espressivi.
 
-Lo schermo può dare agli esercizi una forma propria con `htmlViewer.overrides`, che si sovrappone alla configurazione del libro prima che il visualizzatore HTML impagini. La stampa mantiene la sua:
+Per verifiche ed esami puoi limitare ogni tentativo a livello di libro o di singolo stile, controllando quante verifiche sono consentite (`digital.maxChecks`), se e quante volte si può riprovare (`digital.reset`, `digital.maxResets`) e quando sbloccare la soluzione (`digital.showSolution`). I pulsanti mostrano dinamicamente quanti tentativi restano; consulta [Valutazione](/it/docs/configuration-exercises#valutazione).
+
+Puoi inoltre differenziare la resa su schermo rispetto alla stampa tramite `htmlViewer.overrides`, che si applica sopra la configurazione del libro solo nel visualizzatore HTML lasciando intatta l’edizione cartacea:
 
 ```ts
 const config: PostextConfig = {
@@ -380,7 +390,9 @@ const config: PostextConfig = {
 
 ## Esercizi in un pacchetto SCORM
 
-Un pacchetto SCORM (la scheda **SCORM** della Sandbox, o `postext-scorm` dal codice) contiene gli esercizi come il visualizzatore HTML e ne invia i risultati al sistema di gestione dell’apprendimento in cui il pacchetto viene eseguito. Ogni parte del libro che l’LMS segue comunica un punteggio (le risposte valutate giuste sul totale delle risposte valutate, dall’ultima verifica di ogni esercizio), se è completata (ogni pagina vista e ogni esercizio verificato) e, con `exercises.digital.passingScore`, se è superata. Ogni verifica viene anche scritta come interazione, con la risposta del lettore e quella giusta. Le risposte e le verifiche usate si conservano nell’LMS, così i limiti di un tentativo valgono da una visita all’altra e da un dispositivo all’altro. Vedi [Pacchetti SCORM](/it/docs/configuration-html-folio-epub#pacchetti-scorm-postext-scorm).
+L’esportazione SCORM (scheda **SCORM** della Sandbox o `postext-scorm` da codice) include gli stessi esercizi interattivi del visualizzatore HTML e dialoga direttamente con il sistema di gestione dell’apprendimento (LMS) che la ospita. Ogni unità tracciata comunica il punteggio calcolato sulle ultime verifiche di ciascun esercizio, lo stato di completamento (tutte le pagine visitate e tutti gli esercizi verificati) e, con `exercises.digital.passingScore`, il superamento della soglia.
+
+Ogni verifica registra inoltre l’interazione completa con la risposta data dallo studente e quella attesa. Risposte e numero di verifiche già consumate vengono salvati nell’LMS, così i limiti sui tentativi restano validi tra una sessione e l’altra e su dispositivi diversi; vedi [Pacchetti SCORM](/it/docs/configuration-html-folio-epub#pacchetti-scorm-postext-scorm).
 
 ## Stili degli esercizi
 
@@ -398,4 +410,4 @@ const config: PostextConfig = {
 };
 ```
 
-Tutti i campi di uno stile, con il loro tipo e il loro valore predefinito, sono in [Configurazione › Esercizi](/it/docs/configuration-exercises). Uno stile prende la cornice da uno [stile di riquadro](/it/docs/configuration-callouts) (`box`), quindi un esercizio può stare in un riquadro colorato con una banda come qualsiasi altro riquadro del libro. La [skill postext-port](/it/docs/skill) segue gli stessi passi quando porta in Postext gli esercizi di un libro di testo o di un quaderno operativo.
+Tutti i campi di configurazione, con i tipi e i valori predefiniti, sono raccolti in [Configurazione › Esercizi](/it/docs/configuration-exercises). Ogni stile può appoggiarsi a uno [stile di riquadro](/it/docs/configuration-callouts) tramite `box`, per incorniciare gli esercizi con sfondi colorati o bande laterali esattamente come gli altri riquadri del libro. La [skill postext-port](/it/docs/skill) segue queste stesse convenzioni quando converte in Postext gli esercizi di un libro di testo o di un quaderno operativo esistenti.

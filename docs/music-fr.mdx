@@ -3,21 +3,23 @@
 export const metadata = {
   title: 'Notation musicale',
   sidebarTitle: 'Notation musicale',
-  description: 'Comment Postext compose de la musique dans un livre : une notation écrite comme du texte en ABC, MusicXML, MEI ou Humdrum, gravée à la largeur de la colonne et coupée en systèmes qui continuent sur les colonnes et les pages, des exemples musicaux numérotés comme ressources, le style de partition, les sorties, et la façon dont un éditeur de musique apporte ses partitions',
+  description: 'Composer des partitions dans un livre Postext à partir de notation texte (ABC, MusicXML, MEI ou Humdrum) : gravure vectorielle à la justification de la colonne, découpage en systèmes sur plusieurs pages, exemples musicaux numérotés, style de partition, exports et flux de travail avec un éditeur musical.',
   lang: 'fr',
   lastUpdated: '2026-10-22',
   readingTime: '12 min',
   order: 37,
-  plainSummary: "Cette page explique comment mettre de la musique dans un livre Postext. La musique s’écrit comme du texte, dans l’un des formats que les musiciens et les logiciels de notation utilisent déjà, et Postext en dessine les portées, les notes et les paroles. Un morceau long est coupé en lignes de musique qui continuent dans la colonne ou la page suivante, comme un paragraphe. Un exemple musical peut aussi être numéroté et légendé comme une figure. L’aspect de toutes les partitions (la taille des portées, la police musicale, les numéros de mesure) se règle une fois dans la configuration. La page se termine par la façon dont un éditeur de musique peut travailler avec Postext et les limites qui restent.",
+  plainSummary: "Cette page vous montre comment intégrer des partitions musicales dans un livre Postext. Plutôt que d’importer des captures figées, vous écrivez la musique en texte brut dans un format déjà familier aux musiciens et aux logiciels de gravure, et Postext se charge de tracer les portées, les notes et les paroles. Lorsqu’un morceau dépasse la hauteur disponible, il se découpe proprement entre deux systèmes pour se poursuivre dans la colonne ou la page suivante, à la manière d’un paragraphe. Vous pouvez aussi numéroter et légender un extrait comme une figure, puis régler d’un seul geste la taille des portées, la police musicale ou la numérotation des mesures. Vous verrez enfin comment articuler Postext avec un logiciel de notation et quelles limites s’appliquent aujourd’hui.",
 };
 
 # Notation musicale
 
-**La musique est du texte dans le livre ; son aspect est un réglage.**
+**La musique s’écrit comme du texte au sein du livre ; sa mise en page relève d’un simple réglage.**
 
-Dans Postext, une partition s’écrit comme une notation, elle ne se dessine pas. Un bloc délimité du chapitre contient la musique dans l’un de quatre formats texte, et le moteur la grave avec [Verovio](https://www.verovio.org), la bibliothèque de gravure de la Music Encoding Initiative. La partition est gravée à la largeur de sa colonne et coupée en **systèmes**, les lignes de musique que le lecteur suit de gauche à droite. Chaque système est placé comme un bloc à part : une partition plus longue que la place restant sur une page continue en tête de la colonne suivante, et elle n’est jamais coupée à l’intérieur d’un système. La taille de la portée, la police musicale, les numéros de mesure et l’espacement viennent de la [section `scoreStyle` de la configuration](/fr/docs/configuration-resources#style-de-partition) : tout un livre change d’aspect en changeant un réglage.
+Dans Postext, vous ne figez pas vos partitions sous forme d’images importées : vous les saisissez directement en notation textuelle. Un bloc délimité dans votre chapitre accueille la musique dans l’un des quatre formats pris en charge, et le moteur la grave à la volée grâce à [Verovio](https://www.verovio.org), la bibliothèque de gravure de la Music Encoding Initiative. Chaque partition est composée exactement à la justification de sa colonne et découpée en **systèmes**, ces portées groupées que l’œil parcourt de gauche à droite. Chaque système devient un bloc autonome : un morceau trop long pour le bas d’une page reprend en tête de la colonne suivante sans jamais être scindé en plein système. Taille de portée, police musicale, numéros de mesure et espacements sont pilotés depuis la [section `scoreStyle` de la configuration](/fr/docs/configuration-resources#style-de-partition) : modifier un seul paramètre harmonise instantanément tout l’ouvrage.
 
-La musique est facultative : un document sans bloc de notation se compose comme avant, et le graveur (environ 3,7 Mo) n’est chargé que par les livres qui contiennent de la musique.
+<Illustration name="MusicNotationFlow" data='{"title":"De la notation musicale en texte à la partition gravée sur la page","desc":"Postext lit du code ABC, MusicXML, MEI ou Humdrum, le grave en vecteurs nets et l’intègre au texte et aux paroles du livre.","caption":"Écrivez la musique en texte brut et Postext la grave et l’intègre à vos pages avec une netteté vectorielle.","sourceTitle":"1. Notation en texte","sourceFormats":"ABC · MusicXML · MEI","engraveTitle":"2. Gravure vectorielle","engraveSub":"Portées et mesures nettes","pageTitle":"3. Intégrée au livre","pageSub":"Suit le texte et les paroles"}' />
+
+La notation musicale reste entièrement optionnelle : un livre qui n’en contient pas se compose comme d’habitude, et le graveur (environ 3,7 Mo) n’est chargé que lorsque le document renferme au moins une partition.
 
 <YouTubeVideo film="music" />
 
@@ -28,18 +30,18 @@ La musique est facultative : un document sans bloc de notation se compose comme 
     <tr>
       <th>Bloc</th>
       <th>Format</th>
-      <th>Idéal pour</th>
+      <th>Usage privilégié</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Mélodies et exemples à une voix, chansons avec les paroles sous les notes. Compact et facile à écrire à la main. Le graveur lit <strong>une voix</strong> d’un air ABC : écrivez les parties dans l’un des autres formats.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Tout ce qui sort de Dorico, Sibelius, Finale ou MuseScore. Long : mieux vaut le garder dans un fichier de ressource.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Éditions critiques et savantes, musique ancienne.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Chorals et harmonie à quatre voix, exemples d’analyse : une colonne séparée par des tabulations par voix, la plus grave d’abord.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Mélodies et exemples monodiques, chansons avec paroles sous les notes. Léger et agréable à saisir au clavier. Le graveur ne lit qu’<strong>une seule voix</strong> par air ABC ; passez à l’un des formats suivants dès qu’un extrait comporte plusieurs parties.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Tout ce qui s’exporte depuis Dorico, Sibelius, Finale ou MuseScore. Comme ces fichiers sont souvent volumineux, mieux vaut les stocker dans des ressources externes.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Éditions critiques ou musicologiques, musique ancienne.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Chorals, harmonie à quatre voix et exemples d’analyse : une colonne tabulée par voix, en partant de la plus grave.</td></tr>
   </tbody>
 </table>
 
-Un bloc <code>&#96;&#96;&#96;xml</code> reste un listing de code. Un bloc de notation avec `{listing}` reste aussi un listing, pour montrer la source d’un air dans un tutoriel.
+Un bloc <code>&#96;&#96;&#96;xml</code> reste traité comme un simple extrait de code. De même, ajouter `{listing}` à un bloc de notation empêche sa gravure afin d’afficher la source brute dans un manuel ou un tutoriel.
 
 ## Une partition dans le texte
 
@@ -62,7 +64,7 @@ La cadence parfaite conclut sur la tonique à la voix supérieure :
 La demi-cadence s’arrête au contraire sur la dominante.
 ````
 
-Une mélodie avec paroles, en ABC :
+Voici une mélodie accompagnée de ses paroles, en notation ABC :
 
 ````md
 ```abc
@@ -76,16 +78,16 @@ w: Le jour va fi-nir, la nuit est tout près, l’om-bre du soir cou-vre tout le
 ```
 ````
 
-Le bloc accepte deux attributs :
+Ce bloc accepte deux attributs :
 
-- `alt="…"` : ce qu’est la partition, pour les lecteurs d’écran, le PDF balisé et l’EPUB. Sans lui, on lit le titre et le compositeur écrits dans la notation (`T:` et `C:` en ABC ; `<work-title>` et `<creator type="composer">` en MusicXML). Le titre n’est pas imprimé : donnez-le dans le texte ou dans une légende.
-- `style="…"` : un style de partition nommé du livre (`scoreStyles`), par exemple avec des portées plus petites pour les exemples d’un encadré.
+- `alt="…"` : décrit la partition pour les lecteurs d’écran, le PDF balisé et l’EPUB. En son absence, Postext reprend le titre et le compositeur déclarés dans la source (`T:` et `C:` en ABC ; `<work-title>` et `<creator type="composer">` en MusicXML). Ce titre n’est jamais imprimé automatiquement : mentionnez-le dans le texte ou dans une légende.
+- `style="…"` : applique un style de partition nommé du livre (`scoreStyles`), pratique par exemple pour réduire le corps des portées à l’intérieur d’un encadré.
 
-Une partition dans le texte n’est ni numérotée ni légendée, comme une formule centrée. Elle prend les marges de son style au-dessus et au-dessous, l’espace entre systèmes entre deux systèmes, et le texte qui la suit revient sur la grille des lignes de base.
+Insérée directement dans le texte, une partition n’est ni numérotée ni légendée, à la manière d’une formule mathématique centrée. Elle reçoit les marges haute et basse de son style, respecte l’écart défini entre deux systèmes et recale le paragraphe suivant sur la grille de lignes de base.
 
 ## Exemples musicaux numérotés
 
-Un exemple musical que le texte cite (« voir l’exemple 3.2 ») est une ressource de genre `score`, composée comme une figure : numérotée, légendée, flottante ou placée là où elle se trouve, et citée avec `:ref`.
+Dès que votre texte renvoie à un passage précis (« voir l’exemple 3.2 »), déclarez la partition comme une ressource de genre `score`. Elle se comporte alors exactement comme une figure : numérotée, légendée, flottante ou posée dans le flux, et appelable via `:ref`.
 
 ```json
 {
@@ -103,19 +105,19 @@ La cadence de :ref{id="ex-cadence"} conclut la phrase.
 ::resource{id="ex-cadence"}
 ```
 
-Une ressource de type `example` est numérotée avec le type **Exemple** fourni par Postext, dans la langue du document : Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. Le type est ajouté aux [types de ressources](/fr/docs/configuration-resources#types-de-ressources) du livre dès qu’une ressource l’utilise ; définissez votre propre type pour un autre nom. Dans un paquet (`preset.json`), la ressource peut pointer vers un fichier de notation au lieu de porter son texte :
+Toute ressource de `typeId: 'example'` adopte le libellé **Exemple** intégré à Postext, traduit selon la langue du document : Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. Ce type s’ajoute automatiquement aux [types de ressources](/fr/docs/configuration-resources#types-de-ressources) dès qu’une ressource l’emploie ; vous restez libre de définir votre propre type si vous préférez un autre intitulé. Dans un paquet (`preset.json`), la ressource peut renvoyer à un fichier externe plutôt que d’embarquer la source en ligne :
 
 ```json
 { "id": "ex-cadence", "typeId": "example", "kind": "score", "file": "resources/ex-cadence.musicxml" }
 ```
 
-Un fichier terminé par `.abc`, `.musicxml`, `.mei` ou `.krn` est lu comme une partition quel que soit son `kind`. La [ligne de commande](/fr/docs/command-line) lit ces mêmes fichiers dans un dossier `--resources` comme exemples musicaux, et le panneau Ressources du Sandbox en crée un avec **Nouveau › Nouvelle partition** ou à partir d’un fichier déposé.
+Tout fichier portant l’extension `.abc`, `.musicxml`, `.mei` ou `.krn` est reconnu comme partition quel que soit son `kind`. La [ligne de commande](/fr/docs/command-line) importe d’ailleurs ces fichiers depuis un dossier `--resources` en tant qu’exemples musicaux, et le panneau **Ressources** du Sandbox permet d’en créer via **Nouveau › Nouvelle partition** ou par simple glisser-déposer.
 
-Une ressource de partition reste entière : elle flotte ou se place comme un seul bloc. Un morceau plus long qu’une page va dans un bloc de notation, qui se coupe entre les systèmes.
+Gardez simplement à l’esprit qu’une ressource de partition forme un bloc insécable : elle flotte ou reste solidaire d’un seul tenant. Si un morceau dépasse la hauteur d’une page, placez-le plutôt dans un bloc de notation en ligne, qui saura se découper entre les systèmes.
 
 ## L’aspect d’une partition
 
-Toutes les partitions suivent `scoreStyle` ; un style nommé posé par-dessus ne change que ce qu’il définit :
+L’ensemble des partitions suit les réglages globaux de `scoreStyle` ; un style nommé ne vient surcharger que les propriétés qu’il redéfinit :
 
 ```ts
 const config: PostextConfig = {
@@ -131,35 +133,35 @@ const config: PostextConfig = {
 };
 ```
 
-- **Taille de la portée** : la hauteur des cinq lignes. Les livres scolaires utilisent 6 à 7 mm ; les manuels et les méthodes, 5 à 6 mm ; les exemples dans le texte courant, 4 à 5 mm.
-- **Police musicale** : Bravura (l’aspect gravé traditionnel), Leland (plus légère), Petaluma (manuscrite), Leipzig et Gootville.
-- **Police du texte** : paroles, indications de tempo et d’expression, dans la police du texte courant sauf réglage contraire. Un mot plus large dans cette police que dans la Times du graveur est composé plus petit, si bien que les syllabes ne se chevauchent jamais.
+- **Taille de la portée** : la hauteur totale des cinq lignes. Comptez de 6 à 7 mm pour un livre scolaire, de 5 à 6 mm pour un manuel ou une méthode instrumentale, et de 4 à 5 mm pour de courts exemples mêlés au texte courant.
+- **Police musicale** : Bravura (gravure classique de référence), Leland (tracé plus délié), Petaluma (style manuscrit), Leipzig et Gootville.
+- **Police du texte** : paroles, nuances et indications de tempo empruntent par défaut la police du texte courant. Si un mot s’avère plus large dans cette police que dans la Times interne du graveur, son corps est légèrement réduit afin d’éviter tout chevauchement entre syllabes.
 - **Espacement**, **numéros de mesure**, **espace entre systèmes**, **marges** et **encre**.
-- **Systèmes gardés ensemble** (`minSystemsAtBreak`) : le nombre minimal de systèmes qu’une partition laisse en pied de colonne ou reporte à la suivante. Avec 2, un système n’est jamais laissé seul ; une partition de moins de quatre systèmes passe entière.
+- **Systèmes gardés ensemble** (`minSystemsAtBreak`) : fixe le nombre minimal de systèmes laissés au pied d’une colonne ou reportés en tête de la suivante. Avec `2`, aucun système ne se retrouve orphelin ou veuf ; toute partition comptant moins de quatre systèmes passe alors en bloc.
 
-Chaque champ, avec son type et sa valeur par défaut, figure dans [Configuration › Style de partition](/fr/docs/configuration-resources#style-de-partition). Le Sandbox les modifie dans **Maquette › Figures et tableaux › Partitions** et **Styles de partition**.
+Retrouvez l’ensemble des propriétés, leurs types et leurs valeurs par défaut dans [Configuration › Style de partition](/fr/docs/configuration-resources#style-de-partition). Dans le Sandbox, ces réglages sont accessibles sous **Maquette › Figures et tableaux › Partitions** et **Styles de partition**.
 
 ## Dans toutes les sorties
 
-- **Canvas et HTML** : chaque système est peint en tracés vectoriels et en texte dans l’encre de la partition ; la visionneuse HTML nomme la partition par son texte alternatif.
-- **PDF** : des dessins vectoriels, le texte dans les polices incorporées du livre. Dans un PDF balisé, chaque partition est une `Figure` avec son texte alternatif.
-- **EPUB** : un EPUB recomposable montre les systèmes en SVG en ligne, aussi larges que la colonne de lecture et lus comme une seule image ; un EPUB à mise en page fixe garde les pages imprimées.
-- **Word** : un document exporté garde le bloc de notation tel qu’il est écrit, comme un listing de code, et la partition revient quand on importe à nouveau le document.
+- **Canvas et HTML** : chaque système est restitué en tracés vectoriels et en texte dans l’encre de la partition ; la visionneuse HTML expose le texte alternatif de chaque extrait.
+- **PDF** : dessin vectoriel pur et polices incorporées du livre. Dans un PDF balisé, chaque partition reçoit un nœud `Figure` doté de son texte alternatif.
+- **EPUB** : en version recomposable, les systèmes s’affichent en SVG en ligne, ajustés à la largeur de la colonne de lecture et présentés comme une image unique aux aides techniques ; en mise en page fixe, l’EPUB reproduit fidèlement les pages composées.
+- **Word** : l’export conserve le bloc de notation sous forme de texte source, comme un extrait de code, ce qui permet de restituer intacte la partition lors d’une réimportation.
 
 ## Travailler avec un éditeur de musique
 
-Postext compose le livre autour de la musique ; le logiciel de notation reste l’endroit où la musique s’écrit.
+Postext se charge de la composition éditoriale autour de vos partitions ; votre logiciel de gravure reste l’outil maître pour saisir et corriger la musique.
 
-1. Gravez ou corrigez la musique dans Dorico, Sibelius, Finale ou MuseScore, et exportez chaque exemple en MusicXML (`.musicxml`, non compressé).
-2. Placez les fichiers parmi les ressources du livre avec le type `example`. Les exemples courts à une voix peuvent s’écrire en ABC directement dans le chapitre.
-3. Mesurez la taille de la portée et retrouvez la police musicale de la maison dans `scoreStyle` ; les exemples des encadrés ou des marges reçoivent un style nommé.
-4. Composez le livre et vérifiez les sauts de page. Le nombre de mesures par système dépend de la largeur de la colonne, de la taille de la portée et de l’espacement.
+1. Saisissez ou révisez la musique dans Dorico, Sibelius, Finale ou MuseScore, puis exportez chaque extrait en MusicXML non compressé (`.musicxml`).
+2. Déposez ces fichiers dans les ressources du livre avec le type `example`. Pour les mélodies courtes à une voix, vous pouvez tout aussi bien écrire directement du code ABC dans le chapitre.
+3. Relevez la hauteur de portée et choisissez la police musicale de votre maison d’édition dans `scoreStyle` ; créez un style nommé distinct pour les exemples placés en encadré ou en marge.
+4. Composez l’ouvrage et contrôlez les coupures de page. Le nombre de mesures par système s’ajuste automatiquement selon la justification de la colonne, la taille des portées et l’espacement choisi.
 
-La [compétence postext-port](/fr/docs/skill) suit ces mêmes étapes quand elle adapte un manuel de musique, une méthode ou un recueil de chants.
+La [compétence postext-port](/fr/docs/skill) applique exactement cette démarche lorsqu’elle transpose un manuel de solfège, une méthode ou un recueil de chants.
 
 ## Limites
 
-- Les systèmes sont remplis jusqu’à la largeur de la colonne : les sauts de système écrits dans la notation ne sont pas encore respectés.
-- Le lecteur ABC ne prend qu’une voix.
-- Le MusicXML compressé (`.mxl`) doit d’abord être décompressé.
-- L’édition complète d’une partition (partition d’orchestre, parties séparées, tournes de page prévues mesure par mesure) relève d’un logiciel de notation, pas d’un compositeur de livres.
+- Les systèmes s’étirent pour remplir la justification de la colonne : les sauts de système forcés dans le fichier source ne sont pas encore pris en compte.
+- L’interpréteur ABC ne traite qu’une seule voix.
+- Les archives MusicXML compressées (`.mxl`) doivent d’abord être décompressées en `.musicxml`.
+- L’édition musicale de grand format (conducteurs d’orchestre, matériels séparés, tournes de page calculées mesure par mesure) reste du ressort d’un logiciel de gravure spécialisé, et non d’un moteur de mise en page de livres.

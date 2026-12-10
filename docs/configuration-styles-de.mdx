@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Konfiguration: Stile und Teile',
   sidebarTitle: 'Stile und Teile',
-  description: 'Benannte Stile für Absätze, Chips, Hervorhebungen, Code-Listings und Überschriften sowie die Seiten, die jeden Teil eröffnen',
+  description: 'Wiederverwendbare Stile für Absätze, Chips, Zeichen, Hervorhebungen, Code-Listings, Überschriften und Kapitel sowie die Gestaltung von Teiltitelseiten',
   lang: 'de',
   lastUpdated: '2026-11-10',
   readingTime: '43 min',
   order: 15,
   parent: 'configuration',
-  plainSummary: "Diese Seite behandelt die benannten Stile, die Sie einmal festlegen und vielfach verwenden. Ein Absatzformat legt eine Textart fest, etwa ein Literaturverzeichnis oder ein Glossar. Ein Chip-Stil zeichnet ein kleines Etikett in eine Zeile, ein Hervorhebungsstil ein Farbband hinter eine Wortgruppe oder eine Linie darunter oder hindurch; ein Zeichenformat setzt einige Wörter in einer anderen Schrift, Größe oder Farbe und kann einen Hervorhebungsstil nennen, der zu ihnen gehört. Code-Listings haben ihre eigene Schrift, ihren eigenen Kasten und ihre eigenen Farben. Außerdem behandelt die Seite die Seiten, die jeden Teil eines Buchs eröffnen, und die Stile für besondere Überschriften. Kästen haben eine eigene Seite.",
+  plainSummary: "Auf dieser Seite definieren Sie benannte Stile einmal zentral in der Konfiguration und wenden sie im gesamten Werk konsistent an. Absatz- und Zeichenformate regeln die Typografie wiederkehrender Textsorten wie Glossare, Fachbegriffe oder Literaturverzeichnisse, während Chips und Hervorhebungen Wortgruppen als Etikett, Farbband oder Unterstreichung absetzen. Für Codeblöcke und Inline-Code legen Sie Schrift, Rahmen, Zeilennummerierung und Syntaxfarben fest. Darüber hinaus steuern Sie hier Teiltitelseiten für Buchabschnitte sowie abweichende Gestaltungen für besondere Überschriften und ganze Kapitel. Die Einstellungen für abgesetzte Kästen finden Sie auf einer eigenen Seite.",
 };
 
 # Konfiguration: Stile und Teile
 
+<Illustration name="CalloutAnatomy" data='{"title":"Benannte Stile für Kästen, Chips, Zeichen und Absätze","desc":"Definieren Sie Stile einmal in der Konfiguration und wenden Sie sie im Markdown mit :chip, :span oder :::paragraphs an.","caption":"Trennen Sie die semantische Bedeutung im Markdown vom visuellen Erscheinungsbild in der Konfiguration.","calloutTitle":"Kasten mit eigenem Stil","accentBar":"Rahmen, Hintergrund, Abstand","headerTab":"Optionaler Titel","bodyCopy":"Geerbte oder eigene Typografie","inlineTitle":"Benannte Stile im Einsatz","chipLabel":"Chips und Wortbänke","spanLabel":"Abschnitte mit Zeichenformat","paraStyleLabel":"Formatierte Absatzblöcke"}' />
 
 ## Absatzformate
 
-Die Eigenschaft `paragraphStyles` legt benannte Stile fest, die ein Dokument mit einem Container `:::paragraphs{style="…"}` auf eine Folge von Absätzen anwendet – Literaturverzeichnisse, Glossare, Anmerkungen, jeder Block von Einträgen, der eine eigene Schrift, Schriftstärke, Neigung, Größe, einen eigenen Zeilenabstand, Versalien, Kapitälchen oder einen hängenden Einzug verlangt. Jedes typografische Feld ist optional und erbt, wenn nicht gesetzt, den Wert des Fließtexts; ein Stil nennt also nur, was vom Fließtext abweicht.
+In fast jedem Buch oder Lehrwerk gibt es wiederkehrende Textsorten – Literaturverzeichnisse, Glossare, Regieanweisungen oder Gedichtzeilen –, die eine eigene Schriftgröße, einen engeren Durchschuss, Kapitälchen oder einen hängenden Einzug verlangen. Über `paragraphStyles` definieren Sie solche Formate einmal in der Konfiguration und wenden sie im Markdown beliebig oft per Container `:::paragraphs{style="…"}` an. Jedes typografische Feld ist optional: Alles, was ein Stil offenlässt, übernimmt er automatisch vom Fließtext – Sie geben also nur das an, was tatsächlich abweichen soll.
 
 ```ts
 const config: PostextConfig = {
@@ -66,19 +67,19 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Lesbarer Name, nur für Editor-Oberflächen.</td>
+      <td>Lesbarer Name für die Anzeige in Editor-Oberflächen.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>Schrift des Fließtexts</td>
-      <td>Schriftfamilie. Ihre Schriftstärken sind <code>fontWeight</code> / <code>boldFontWeight</code> weiter unten (die des Fließtexts, wenn nicht gesetzt).</td>
+      <td>Schriftfamilie des Formats. Die zugehörigen Strichstärken stammen aus <code>fontWeight</code> und <code>boldFontWeight</code> (oder, falls ungesetzt, vom Fließtext).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>die ihrer Familie</td>
-      <td>Die Ziffern des Formats: <code>'lining-tabular'</code> für eine Liste von Daten oder Uhrzeiten. Ungesetzt übernimmt das Format mit der Familie des Grundtexts auch dessen Ziffern; ein Format, das eine eigene <code>fontFamily</code> nennt, setzt die Standardziffern dieser Schrift. Siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten).</td>
+      <td>Ziffernform des Absatzformats, etwa <code>'lining-tabular'</code> für Listen mit Daten oder Uhrzeiten. Ohne eigene Angabe übernimmt ein Format mit der Grundtext-Familie deren Ziffern; gibt es eine eigene <code>fontFamily</code> an, gelten die Standardziffern dieser Schrift. Siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -90,168 +91,168 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>Zeilenabstand des Fließtexts</td>
-      <td>Zeilenabstand. <code>em</code>/<code>rem</code> beziehen sich auf die eigene Schriftgröße des Stils, ein geerbtes <code>1.5em</code> wird also mit einer kleineren Schrift enger.</td>
+      <td>Zeilenabstand (Durchschuss). Relative Angaben in <code>em</code> oder <code>rem</code> beziehen sich auf die eigene Schriftgröße des Stils – ein geerbtes <code>1.5em</code> fällt bei kleinerer Schrift also entsprechend enger aus.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Farbe des Fließtexts</td>
-      <td>Textfarbe. Fetter und kursiver Text behält die Auszeichnungsfarben des Fließtexts, sofern <code>boldColor</code> / <code>italicColor</code> nicht eigene des Stils setzen.</td>
+      <td>Textfarbe. Fetter und kursiver Text behält die Auszeichnungsfarben des Fließtexts, solange <code>boldColor</code> bzw. <code>italicColor</code> nichts Eigenes festlegen.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td>Ausrichtung des Fließtexts</td>
-      <td>Waagerechte Ausrichtung. <code>'center'</code> und <code>'right'</code> setzen jede Zeile auch von der anderen Seite im Flattersatz – eine Widmung, ein Unterschriftenblock. In einem Absatz mit Leserichtung von rechts nach links ist <code>'left'</code> seine Anfangsseite, also rechts.</td>
+      <td>Horizontale Ausrichtung. <code>'center'</code> und <code>'right'</code> setzen jede Zeile im Flattersatz – ideal für eine Widmung oder einen Unterschriftenblock. In einem Absatz mit Rechts-nach-links-Leserichtung entspricht <code>'left'</code> der Anfangsseite (also rechts).</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.boldColor</code></td>
-      <td>Farbe fetten Texts (eine Autorenliste mit den Namen in der Hausfarbe).</td>
+      <td>Farbe für fetten Text (etwa für Autorennamen in der Hausfarbe).</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.italicColor</code></td>
-      <td>Farbe kursiven Texts (<code>*…*</code>) – in einem Stil mit <code>italic</code> die der Textstellen, die aufrecht werden. Sie folgt <code>color</code> nicht: Ein farbiger Stil, dessen Kursive in seiner Farbe bleiben soll, setzt beide.</td>
+      <td>Farbe für kursiven Text (<code>*…*</code>) – oder in einem Stil mit <code>italic: true</code> für die aufrecht gestellten Textstellen. Diese Farbe folgt nicht automatisch <code>color</code>: Soll die Kursive in einem farbigen Stil dieselbe Farbe tragen, setzen Sie beide Felder.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.fontWeight</code></td>
-      <td>Schriftstärke des normalen Texts (100–900) – eine halbfette Frage auf einem Arbeitsblatt, ein leichtes Motto.</td>
+      <td>Strichstärke für normalen Text (100–900) – etwa halbfett für Aufgabenstellungen oder leicht für ein Motto.</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.boldFontWeight</code></td>
-      <td>Schriftstärke fetten Texts (<code>**…**</code>).</td>
+      <td>Strichstärke für fetten Text (<code>**…**</code>).</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Die Absätze kursiv setzen – Regieanweisungen, ein Motto. Kursiver Text (<code>*…*</code>) darin wird aufrecht, wie in einem Zitatblock.</td>
+      <td>Setzt die Absätze durchgängig kursiv, etwa für Regieanweisungen oder ein Motto. Ausgezeichneter Text (<code>*…*</code>) darin wird – wie in einem Blockzitat – wieder aufrecht gestellt.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Die Absätze in Kapitälchen setzen: Kleinbuchstaben als Versalien in 70 % der Größe, Versalien in voller Größe, in jeder Ausgabe gleich gezeichnet (siehe <a href="/de/docs/document-format-inline#kapitälchen">Kapitälchen</a>) – ein Personenverzeichnis, die Stichwörter eines Glossars.</td>
+      <td>Setzt die Absätze in Kapitälchen: Kleinbuchstaben erscheinen als Versalien in 70 % Größe, Großbuchstaben in voller Größe, in allen Ausgabeformaten identisch gezeichnet (siehe <a href="/de/docs/document-format-inline#kapitälchen">Kapitälchen</a>) – passend für ein Personenverzeichnis oder die Stichwörter eines Glossars.</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td>Silbentrennung des Fließtexts</td>
-      <td>Im Blocksatz trennen (verwendet die Sprache des Dokuments).</td>
+      <td>Aktiviert die Silbentrennung im Blocksatz (entsprechend der Dokumentsprache).</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Einzug jeder Zeile vom linken Rand der Spalte (oder des Kastens, in dem die Absätze stehen); <code>em</code> ist die eigene Größe des Stils. Erstzeileneinzug und hängender Einzug werden davon aus gemessen, sodass eine eingerückte Verszeile ihre Folgezeile tiefer einrücken kann als ihren eigenen Anfang: <code>indent: 1.5em</code> mit <code>hangingIndent: 2.5em</code> setzt die Zeile auf 1,5 em und ihre Folgezeile auf 4 em. Ein negativer Wert zählt als <code>0</code>.</td>
+      <td>Einzug aller Zeilen vom linken Rand der Spalte oder des Kastens; <code>em</code> bezieht sich auf die Schriftgröße des Stils. Erstzeilen- und hängender Einzug werden ab diesem Punkt gemessen. So rückt <code>indent: 1.5em</code> zusammen mit <code>hangingIndent: 2.5em</code> die erste Zeile auf 1,5 em und alle Folgezeilen einer umbrochenen Verszeile auf 4 em ein. Negative Werte werden als <code>0</code> behandelt.</td>
     </tr>
     <tr>
       <td><code>endIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Einzug jeder Zeile von der Endseite (rechts bei einer waagerechten Zeile, unten bei einer senkrechten); <code>em</code> ist die eigene Größe des Stils. Mit <code>textAlign: 'end'</code> setzt er eine Zeile einige Zeichen über dem Fuß, das 地からN字上げ von Datum oder Unterschrift eines japanischen Briefs. Seit postext 1.16.</td>
+      <td>Einzug aller Zeilen vom Zeilenende (rechts bei horizontalem Satz, unten bei vertikalem Satz); <code>em</code> bezieht sich auf die Schriftgröße des Stils. In Kombination mit <code>textAlign: 'end'</code> rückt dies etwa Datum oder Unterschrift eines japanischen Briefs um einige Zeichen ein (地からN字上げ). Seit postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>Erstzeileneinzug des Fließtexts</td>
-      <td>Einzug der ersten Zeile, ab <code>indent</code>. Mit einem von null verschiedenen <code>hangingIndent</code> gilt er nur, wenn der Stil ihn selbst setzt: Die erste Zeile beginnt bei <code>indent + firstLineIndent</code> und die Folgezeilen bei <code>indent + hangingIndent</code>, sodass eine Verszeile 1 em eingerückt beginnen und ihre Folgezeile 3 em hängend einrücken kann. Ist er vom Fließtext geerbt, weicht er dem hängenden Einzug, und die erste Zeile beginnt bei <code>indent</code>, wie bis postext 1.22 (einer zuvor gespeicherten Konfiguration wird ein ausdrücklicher Wert aus einem solchen Stil entfernt).</td>
+      <td>Einzug der ersten Zeile, gemessen ab <code>indent</code>. Ist <code>hangingIndent</code> ungleich null, greift der Erstzeileneinzug nur, wenn der Stil ihn ausdrücklich selbst setzt: Die erste Zeile startet dann bei <code>indent + firstLineIndent</code>, alle Folgezeilen bei <code>indent + hangingIndent</code> (etwa 1 em Einzug für Versbeginne, 3 em hängend für Umbrüche). Wird der Wert nur vom Fließtext geerbt, weicht er dem hängenden Einzug und die erste Zeile beginnt bei <code>indent</code> – wie bis postext 1.22 (beim Laden älterer Konfigurationen wird ein dort gespeicherter expliziter Wert aus solchen Stilen entfernt).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Einzug jeder Zeile außer der ersten, ab <code>indent</code> – die klassische Form eines Literaturverzeichnisses oder Glossars und die Folgezeile einer Verszeile. Die erste Zeile beginnt bei <code>indent</code> oder beim eigenen <code>firstLineIndent</code> des Stils, wenn er einen setzt.</td>
+      <td>Einzug aller Folgezeilen ab der zweiten Zeile, gemessen ab <code>indent</code> – die klassische Form für Literaturverzeichnisse, Glossare oder überlange Verszeilen. Die erste Zeile beginnt bei <code>indent</code> oder beim eigenen <code>firstLineIndent</code> des Stils, falls gesetzt.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Senkrechter Abstand zwischen aufeinanderfolgenden Absätzen im Container. <code>0</code> lässt die Einträge aneinanderstoßen.</td>
+      <td>Vertikaler Abstand zwischen aufeinanderfolgenden Absätzen innerhalb desselben Containers. Bei <code>0</code> stehen die Einträge direkt untereinander.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Abstand über dem ersten Absatz des Containers. Fällt mit dem bereits anstehenden Abstand zusammen und entfällt am Kopf einer Spalte, wie jeder andere Außenabstand.</td>
+      <td>Abstand über dem ersten Absatz des Containers. Er verschmilzt mit dem bereits vorhandenen Abstand des vorherigen Blocks und entfällt am Kopf einer Spalte – genau wie jeder andere Außenabstand.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Mindestabstand unter dem letzten Absatz des Containers. Wie er mit dem Abstand des Blocks nach dem Container zusammentrifft, regelt <code>bodyText.paragraphContainerSpacing</code>.</td>
+      <td>Mindestabstand unter dem letzten Absatz des Containers. Wie er mit dem oberen Abstand des nachfolgenden Blocks zusammentrifft, steuert <code>bodyText.paragraphContainerSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Den Textfluss unter dem Container wieder auf das Grundlinienraster einrasten, wobei der Abstand darunter ein Mindestwert ist. <code>false</code> behält den genauen Abstand: Der Text nach dem Container bleibt bis zum nächsten einrastenden Block (eine Überschrift, das Ende einer Liste, abgesetzte Formeln) außerhalb des Rasters, für ein Dokument ohne Raster oder eine Gruppe mit eigenem Zeilenabstand. In einem Kasten, der kein Raster hat, ändert es nichts.</td>
+      <td>Richtet den Textfluss nach dem Container wieder am Grundlinienraster aus; der Abstand darunter wirkt dabei als Mindestwert. <code>false</code> erhält den exakten Abstand: Der nachfolgende Text läuft bis zum nächsten einrastenden Block (Überschrift, Listenende, abgesetzte Formel) außerhalb des Rasters – nützlich für Dokumente ohne Raster oder Gruppen mit eigenem Durchschuss. In Kästen ohne Grundlinienraster hat diese Option keine Wirkung.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lässt den ersten Absatz des Containers auf einer Rasterlinie beginnen, wie auch immer der Block davor endete; <code>marginTop</code> ist dann ein Mindestwert. Aus beginnt der Absatz dort, wo der Block davor ihn ließ. Im Sandbox: <strong>Auf einer Rasterlinie beginnen</strong>.</td>
+      <td>Lässt den ersten Absatz des Containers stets auf einer Grundlinie beginnen, unabhängig davon, wo der Block davor geendet hat; <code>marginTop</code> gilt dann als Mindestwert. Bei <code>false</code> setzt der Absatz unmittelbar an der erreichten Position an. In der Sandbox: <strong>Auf einer Rasterlinie beginnen</strong>.</td>
     </tr>
     <tr>
       <td><code>containerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td>nicht gesetzt</td>
-      <td>Die Regel für den Abstand unter den Containern dieses Stils, im Fließtext und in einem Kasten: einer der beiden Werte von <code>bodyText.paragraphContainerSpacing</code>, für die Container, die den Stil nennen. Nicht gesetzt: Sie folgen dem Dokument. Mit <code>'add'</code> enden die Gruppen des Stils mit dessen eigenem Abstand, ohne hinzugefügte Zeile Absatzabstand, während der Rest des Dokuments <code>'collapse'</code> behält. Seit postext 1.28.</td>
+      <td>Abstandsregel unter den Containern dieses Stils, sowohl im Fließtext als auch in Kästen: übernimmt einen der beiden Werte von <code>bodyText.paragraphContainerSpacing</code> gezielt für Container dieses Stils. Bleibt die Option ungesetzt, gilt die Dokumentregel. Mit <code>'add'</code> enden die Gruppen dieses Stils mit seinem eigenen Abstand ohne zusätzliche Leerzeile Absatzabstand, während der Rest des Dokuments bei <code>'collapse'</code> bleibt. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Groß- und Kleinschreibung der Absätze: <code>'uppercase'</code> setzt sie in Versalien (ein Personenverzeichnis, eine Zeile Bühnenhandlung), einschließlich der Wörter eines Chips und der Bezeichnung eines <code>:ref</code>. Jeder Buchstabe wird durch genau einen Großbuchstaben ersetzt, damit die Quellenzuordnung des Editors eins zu eins bleibt: Ein Buchstabe, dessen Großbuchstabe länger ist (<code>ß</code>), bleibt, wie er geschrieben ist. Formeln bleiben unberührt, und ein Kolumnentitel, der den Absatz als Marke liest (<code>&#123;firstMark.<em>style</em>&#125;</code>), übernimmt den Text so, wie er geschrieben ist; das eigene <code>textTransform</code> eines Gestaltungstexts setzt ihn in Versalien.</td>
+      <td>Groß- und Kleinschreibung der Absätze: <code>'uppercase'</code> setzt den Text in Versalien (etwa für ein Personenverzeichnis oder eine Bühnenanweisung), einschließlich der Wörter in Chips und der Bezeichnungen von <code>:ref</code>. Damit die Quellenzuordnung im Editor eins zu eins erhalten bleibt, wird jeder Buchstabe durch genau einen Großbuchstaben ersetzt: Buchstaben mit längerer Versalform wie <code>ß</code> bleiben unverändert. Formeln bleiben unberührt. Kolumnentitel, die den Absatz als Marke lesen (<code>&#123;firstMark.<em>style</em>&#125;</code>), übernehmen den geschriebenen Text; für Versalien sorgt dort das eigene <code>textTransform</code> des Gestaltungstexts.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Laufweite nach jedem Buchstaben der Absätze, wie <code>letter-spacing</code> in CSS: Positive Werte sperren die Buchstaben (ein Seitentitel in Versalien, <code>&#123; value: 0.015, unit: 'em' &#125;</code> für +15/1000 em), negative verengen einen Schaugrad. Ein Wert in <code>em</code> bezieht sich auf den <code>fontSize</code> des Stils selbst. Die Laufweite geht in die Zeilenmessung ein: Ein gesperrter Absatz bricht dort um, wo seine breiteren Wörter es verlangen; Blocksatzzeilen verteilen ihre Wortabstände zusätzlich, und eine kurze Ausgangszeile, die der Satz verengt (<code>bodyText.maxRuntTracking</code>), geht von diesem Wert aus. Canvas, HTML, PDF und EPUB zeichnen sie gleich, ein Word-Export schreibt sie als Zeichenabstand des Stils. Wörter einer verbundenen Schrift (Arabisch, Syrisch, N'Ko) bleiben ungesperrt und lösen <code>joiningScriptLetterSpacing</code> aus. Seit postext 1.37.</td>
+      <td>Zusätzliche Laufweite nach jedem Buchstaben (analog zu <code>letter-spacing</code> in CSS): Positive Werte sperren die Zeichen (etwa <code>&#123; value: 0.015, unit: 'em' &#125;</code> für +15/1000 Geviert bei Versaltiteln), negative verringern den Abstand bei Schaugrößen. Angaben in <code>em</code> beziehen sich auf den <code>fontSize</code> des Stils. Die Laufweite fließt direkt in die Zeilenmessung ein: Gesperrte Absätze brechen entsprechend ihrer breiteren Wörter um, Blocksatzzeilen verteilen ihre Wortzwischenräume darauf aufbauend, und eine Verengung kurzer Ausgangszeilen (<code>bodyText.maxRuntTracking</code>) geht von diesem Ausgangswert aus. Canvas, HTML, PDF und EPUB rendern identisch; der Word-Export überträgt den Wert als Zeichenabstand des Stils. Verbundene Schriften (Arabisch, Syrisch, N’Ko) bleiben ungesperrt und lösen die Warnung <code>joiningScriptLetterSpacing</code> aus. Seit postext 1.37.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>Wo die Zeilen der Absätze zwischen chinesischen, japanischen und koreanischen Zeichen umbrechen (siehe <code>cjk.wordBreak</code>): <code>'keep-all'</code> für eine Fibel in Kana mit Phrasenabständen, zitiert in einem Buch gewöhnlicher Prosa, <code>'normal'</code> für den umgekehrten Fall. Es gilt für einen Absatz solchen Texts und für die Zeichen, die ein lateinischer Absatz zitiert. Seit postext 1.16.</td>
+      <td>Steuert den Zeilenumbruch zwischen chinesischen, japanischen und koreanischen Zeichen (siehe <code>cjk.wordBreak</code>): <code>'keep-all'</code> eignet sich etwa für eine Kana-Fibel mit Phrasenabständen innerhalb eines gewöhnlichen Prosabands, <code>'normal'</code> für den umgekehrten Fall. Wirkt sowohl auf ganze Absätze als auch auf CJK-Zitate in lateinischen Absätzen. Seit postext 1.16.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td>nicht gesetzt</td>
-      <td>Ob <a href="/de/docs/configuration-notes-references#zeilennummern">Zeilennummern</a> die Zeilen der Absätze zählen. Nicht gesetzt: gezählt, wenn <code>lineNumbers.count</code> den Wert <code>'all'</code> hat, und in einem im Stil gesetzten Gedicht, wenn Verse gezählt werden. <code>true</code>: auch unter <code>'verse'</code> gezählt, und in einem Kasten, dessen Text sonst nie gezählt wird. <code>false</code>: nie gezählt. Seit postext 1.23.</td>
+      <td>Legt fest, ob <a href="/de/docs/configuration-notes-references#zeilennummern">Zeilennummern</a> die Zeilen dieser Absätze mitzählen. Ungesetzt wird gezählt, sobald <code>lineNumbers.count</code> auf <code>'all'</code> steht – sowie bei Gedichten im Stil, wenn Verse gezählt werden. <code>true</code> zählt auch bei Einstellung <code>'verse'</code> mit, selbst in einem Kasten (dessen Inhalt sonst nie gezählt wird). <code>false</code> schließt die Zeilen stets aus. Seit postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td><code>bodyText.tabStops</code></td>
-      <td>Tabulatoren der Absätze des Stils (siehe <a href="/de/docs/configuration-text#tabulatoren">Tabulatoren</a>), gemessen ab dem <code>indent</code> des Stils. Ein Tabulatorzeichen in ihrem Text ist ein Tabulator, wenn der Stil Tabstopps oder ein Intervall hat, eigene oder die des Fließtexts. Nicht gesetzt: die des Fließtexts; eine leere Liste setzt keine. Seit postext 1.23.</td>
+      <td>Tabulatoren für die Absätze dieses Stils (siehe <a href="/de/docs/configuration-text#tabulatoren">Tabulatoren</a>), gemessen ab <code>indent</code>. Ein Tabulator im Text greift, sobald der Stil – oder der Fließtext – Tabstopps oder ein Intervall definiert. Ungesetzt gelten die Werte des Fließtexts; eine leere Liste entfernt alle Tabstopps. Seit postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td><code>bodyText.tabInterval</code></td>
-      <td>Standard-Tabstopps nach dem letzten von <code>tabStops</code>. Nicht gesetzt: die des Fließtexts. Seit postext 1.23.</td>
+      <td>Regelmäßige Standard-Tabstopps nach dem letzten Eintrag in <code>tabStops</code>. Ungesetzt gelten die Werte des Fließtexts. Seit postext 1.23.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap</code></td>
       <td>keine</td>
-      <td>Eine Initiale, die den ersten Absatz jeder Gruppe <code>:::paragraphs</code> im Stil eröffnet, oder jeden Absatz mit <code>each: true</code> (siehe <a href="/de/docs/configuration-text#initialen">Initialen</a>). <code>&#123;dropcap=false&#125;</code> in der öffnenden Zeile einer Gruppe schaltet sie aus, <code>&#123;dropcap=2&#125;</code> legt ihre Zeilen fest. Seit postext 1.23.</td>
+      <td>Initiale zu Beginn des ersten Absatzes jeder <code>:::paragraphs</code>-Gruppe in diesem Stil – oder, mit <code>each: true</code>, zu Beginn jedes Absatzes (siehe <a href="/de/docs/configuration-text#initialen">Initialen</a>). Im Markdown schaltet <code>&#123;dropcap=false&#125;</code> in der öffnenden Container-Zeile die Initiale ab, und <code>&#123;dropcap=2&#125;</code> legt ihre Höhe in Zeilen fest. Seit postext 1.23.</td>
     </tr>
   </tbody>
 </table>
 
-Ein Theaterstück setzt seine Regieanweisungen kursiv und sein Personenverzeichnis in Kapitälchen:
+Ein Theaterstück beispielsweise setzt Regieanweisungen kursiv und das Personenverzeichnis zentriert in Kapitälchen:
 
 ```ts
 paragraphStyles: [
@@ -266,9 +267,9 @@ Elsinore. A platform before the castle. *Francisco* at his post.
 :::
 ```
 
-Die Anweisung erscheint kursiv, der Name darin aufrecht; Schriftstärken, `italic` und `smallCaps` eines Stils gelten auch in Kästen.
+Die Regieanweisung erscheint kursiv, der darin ausgezeichnete Name *Francisco* aufrecht. Strichstärken, `italic` und `smallCaps` eines Absatzformats greifen ebenso innerhalb von Kästen.
 
-Ein Gedichtband rückt manche Zeilen ein und rückt die Folgezeile einer für die Satzbreite zu langen Zeile tiefer ein als die Zeile selbst. `indent` rückt jede Zeile des Absatzes ein, und der hängende Einzug zählt von dort aus:
+Ein Gedichtband rückt manche Verse ein und zieht umbrochene Folgezeilen noch weiter ein als die eigentliche Verszeile. Da `indent` für alle Zeilen des Absatzes gilt und `hangingIndent` darauf aufbaut, lassen sich beide präzise kombinieren:
 
 ```ts
 paragraphStyles: [
@@ -277,9 +278,9 @@ paragraphStyles: [
 ],
 ```
 
-Eine Zeile in `verse-indented` beginnt bei 1,5 em und ihre Folgezeile bei 4 em, bündig mit den Folgezeilen der Zeilen in `verse`. Ohne `indent` kann ein Stil die erste Zeile einrücken oder die übrigen hängend einrücken, nicht beides: `firstLineIndent` wird ignoriert, sobald `hangingIndent` gesetzt ist.
+Ein Vers in `verse-indented` beginnt bei 1,5 em, seine umbrochene Fortsetzung bei 4 em – genau bündig mit den Folgezeilen des Stils `verse`. Beachten Sie: Ohne `indent` lässt sich entweder die erste Zeile einrücken oder die Folgezeilen hängend setzen, nicht beides zugleich, da `firstLineIndent` bei gesetztem `hangingIndent` ignoriert wird.
 
-Eine Speisekarte setzt jeden Preis bündig an das Ende der Satzbreite, hinter eine Punktlinie:
+Auf einer Speisekarte richtet ein rechtsbündiger Tabulator mit Füllpunkten jeden Preis sauber am rechten Rand der Satzbreite aus:
 
 ```ts
 paragraphStyles: [
@@ -300,23 +301,23 @@ Grilled sea bream with fennel and lemon :tab 21.00
 :::
 ```
 
-Die Punkte jeder Zeile enden ein halbes Geviert vor dem Preis (`leaderGap`). Ein Gericht, das für seine Zeile zu lang ist, wird umbrochen, und seine letzte Zeile behält Punktlinie und Preis; passt der Preis nicht neben das letzte Wort, geht dieses Wort mit ihm in die nächste Zeile.
+Die Füllpunkte enden ein halbes Geviert vor dem Preis (`leaderGap`). Passt ein Gericht nicht in eine einzige Zeile, bricht der Text um, und die letzte Zeile übernimmt Punktlinie und Preis; findet der Preis neben dem letzten Wort keinen Platz mehr, wandert dieses Wort gemeinsam mit dem Preis in die nächste Zeile.
 
 ### Der Container `:::paragraphs`
 
-Eine Zeile `:::paragraphs{style="<id>"}` öffnet den Container, eine bloße Zeile `:::` schließt ihn; jeder Absatz dazwischen erhält den benannten Stil, während Überschriften, Listen und andere Blöcke darin ihre übliche Gestaltung behalten. Container dürfen in anderen Containern verschachtelt werden. Eine unbekannte `style`-ID ist kein Fehler: Die Absätze erscheinen als schlichter Fließtext, und die Sandbox meldet die ID.
+Eine Zeile mit `:::paragraphs{style="<id>"}` öffnet den Container, ein allein stehendes `:::` schließt ihn. Alle Absätze dazwischen erhalten das angegebene Format, während eingebettete Überschriften, Listen und andere Blöcke ihre gewohnte Gestaltung behalten. Container lassen sich auch ineinander verschachteln. Eine unbekannte `style`-ID führt nicht zum Abbruch: Die Absätze erscheinen im regulären Fließtext, und die Sandbox weist auf die fehlende ID hin.
 
-Die öffnende Zeile nimmt außerdem `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` und `endIndent` (bloße Zahlen sind Geviert) an, mit oder ohne Stil: Mit Stil überschreiben sie ihn; ohne gelten sie über dem Stil des umschließenden Containers oder über dem Textstil an der Stelle des Blocks (der Fließtext, ein Teil, ein gestalteter Abschnitt oder ein Kasten). `:::paragraphs{align=end}` setzt einen Block bündig an das Zeilenende (地付き) und `:::paragraphs{align=end endIndent=1}` ein Zeichen davor. Seit postext 1.16.
+Seit postext 1.16 akzeptiert die öffnende Zeile zusätzlich `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` und `endIndent` (reine Zahlenwerte gelten als Geviert) – sowohl mit als auch ohne `style`. Zusammen mit einem Stil überschreiben sie dessen Werte; allein stehend überlagern sie den umschließenden Container oder den an dieser Stelle aktiven Textstil (Fließtext, Teil, gestalteter Abschnitt oder Kasten). So setzt `:::paragraphs{align=end}` einen Block rechts- bzw. endbündig (地付き), und `:::paragraphs{align=end endIndent=1}` rückt ihn ein Zeichen vor das Zeilenende.
 
-Im Container verlässt der Textfluss das Grundlinienraster – ein Eintrag in 7 pt mit 1,2 em Zeilenabstand passt nicht auf ein Raster von 8 pt/1,5 em –, und der letzte Absatz rastet den Fluss wieder darauf ein (das Raster hat Vorrang; der Abstand darunter ist ein Mindestwert, dieselbe Konvention, der Überschriften folgen). Einträge teilen sich über Spalten und Seiten wie Absätze des Fließtexts, mit demselben Schutz vor Witwen und Waisen; eine Überschrift unmittelbar vor dem Container bleibt bei dessen erstem Absatz.
+**Grundlinienraster und Seitenumbruch.** Innerhalb des Containers darf der Textfluss das Grundlinienraster verlassen – ein Literaturverzeichnis in 7 pt mit 1,2 em Durchschuss fügt sich kaum in ein Raster von 8 pt bei 1,5 em –, und erst der letzte Absatz führt den Fluss wieder auf das Raster zurück. Das Raster hat dabei Vorrang; der untere Abstand wirkt als Mindestmaß, genau wie bei Überschriften. Einträge teilen sich über Spalten und Seiten wie gewöhnliche Absätze mit demselben Schutz vor Witwen und Waisen; eine unmittelbar vorangehende Überschrift bleibt mit dem ersten Absatz des Containers verbunden.
 
-Der Abstand unter dem Container ist der größere von `spaceBetween` und `marginBottom` des Stils und dem Absatzabstand des umgebenden Texts (eine Zeile, wenn `bodyText.paragraphSpacing` eingeschaltet ist), und er verschmilzt mit dem Abstand, den der nächste Block über sich hält, wie es der Abstand zwischen zwei Absätzen des Fließtexts tut: Eine Überschrift nach einem Literaturverzeichnis steht um ihr eigenes `marginTop` unter dem letzten Eintrag (oder um den Abstand des Stils, wenn dieser größer ist), und ein Absatz nach einer Gruppe engerer Einträge behält den Absatzabstand des Texts. Der Fluss rastet zuerst unter dem Text wieder auf das Raster ein, und was das Einrasten nicht abgedeckt hat, wird in ganzen Rasterzeilen weitergeführt, sodass der Text nach dem Container auf dem Raster steht. Bis postext 1.4 wurde der Abstand des Stils vor dem Einrasten unter die letzte Zeile gesetzt und der obere Abstand des nächsten Blocks darunter addiert, und der Absatzabstand blieb außen vor; `bodyText.paragraphContainerSpacing: 'add'` behält diese Regel, und vorher gespeicherte Konfigurationen werden damit gelesen. Ein Stil mit `snapToGrid: false` rastet nicht ein: Der Text nach dem Container steht um den genauen Abstand darunter, außerhalb des Rasters bis zum nächsten einrastenden Block. Ein Container, der mit einer Liste schließt, wird unter beiden Regeln wie in 1.4 gesetzt: Die Liste behält ihren eigenen Abstand darunter, und `marginBottom` folgt diesem Abstand und verschmilzt mit dem des nächsten Blocks.
+**Abstände nach dem Container.** Der Abstand unter dem Container entspricht dem größten Wert aus `spaceBetween`, `marginBottom` des Stils und dem Absatzabstand des umgebenden Texts (eine Leerzeile bei aktivem `bodyText.paragraphSpacing`). Er verschmilzt mit dem oberen Abstand des nächsten Blocks wie zwei reguläre Absätze: Eine folgende Überschrift steht um ihr eigenes `marginTop` unter dem letzten Eintrag (oder um den Stilabstand, falls dieser größer ist), und ein anschließender Fließtextabsatz behält den normalen Absatzabstand. Zuerst rastet der Fluss unter dem Container wieder auf das Raster ein; was davon noch nicht abgedeckt ist, ergänzt der Satz in ganzen Rasterzeilen. Bis postext 1.4 wurde stattdessen der Stilabstand noch vor dem Einrasten angefügt, der obere Abstand des nächsten Blocks hinzuaddiert und der Absatzabstand ignoriert – genau dieses Verhalten konserviert `bodyText.paragraphContainerSpacing: 'add'` für ältere Konfigurationen. Mit `snapToGrid: false` rastet der Container gar nicht ein, und der folgende Block rückt exakt um den Abstand nach unten, bis der nächste einrastende Block das Raster wieder aufnimmt. Endet ein Container mit einer Liste, gilt unter beiden Regeln das Verhalten von 1.4: Die Liste behält ihren eigenen unteren Abstand, und `marginBottom` verschmilzt anschließend mit dem nächsten Block.
 
-Ein Stil kann die Regel für seine eigenen Container mit `containerSpacing` festlegen: `'add'` am Stil einer großen Kennzahl (einer groß gesetzten Zahl) oder eines Literaturverzeichnisses beendet seine Gruppen mit dem eigenen Abstand des Stils, im Text und in einem Kasten, während jeder andere Container des Dokuments `'collapse'` behält; `'collapse'` an einem Stil bewirkt das Umgekehrte in einem Dokument, das mit `'add'` gelesen wird. Ein Container, der keinen Stil nennt, folgt dem Dokument.
+Über `containerSpacing` steuert ein Stil diese Regel gezielt für seine eigenen Container: Setzt etwa der Stil einer großen Kennzahl oder eines Literaturverzeichnisses `containerSpacing: 'add'`, schließen seine Gruppen im Fließtext wie in Kästen mit dem eigenen Abstand ab, während das übrige Dokument bei `'collapse'` bleibt. Umgekehrt bewirkt `'collapse'` an einem Stil das Gegenteil in einem Dokument mit `'add'`. Container ohne eigene Stilangabe folgen stets der Dokumentregel.
 
-In einem `:::callout` übernimmt der Container die Außenabstände seines Stils auf dieselbe Weise: `marginTop` und `marginBottom` fallen mit dem Abstand der umgebenden Blöcke zusammen (ein negativer Wert zieht sie näher heran), und ein Container, der den Kasten eröffnet, erhält keinen oberen Außenabstand, wie am Kopf einer Spalte. Ein Kasten hat kein Grundlinienraster zum Einrasten, daher ist der Abstand unter dem letzten Absatz der größte von `marginBottom`, `spaceBetween` und dem eigenen Absatzabstand des Kastens (sein `body.paragraphSpacing`, eine Zeile seines Texts; entfällt mit `paragraphContainerSpacing: 'add'`), oder der eigene obere Außenabstand des nächsten Blocks, wenn dieser noch größer ist; ein negatives `marginBottom` zieht stattdessen den nächsten Block nach oben. (Bis postext 1.4 ignorierte ein Container in einem Kasten beide Außenabstände.)
+**Verhalten in Kästen.** Innerhalb eines `:::callout` übernimmt der Container `marginTop` und `marginBottom` nach demselben Prinzip: Beide verschmelzen mit benachbarten Blockabständen (negative Werte ziehen Blöcke enger zusammen), und ein Container zu Beginn eines Kastens erhält keinen oberen Außenabstand – genau wie am Kopf einer Spalte. Da Kästen kein Grundlinienraster besitzen, entspricht der Abstand unter dem letzten Absatz dem Maximum aus `marginBottom`, `spaceBetween`, dem eigenen Absatzabstand des Kastens (`body.paragraphSpacing`, entfällt bei `paragraphContainerSpacing: 'add'`) sowie dem oberen Außenabstand des nächsten Blocks; ein negatives `marginBottom` zieht den folgenden Block entsprechend hoch. (Bis postext 1.4 blieben beide Außenabstände in Kästen wirkungslos.)
 
-Im Kasten kommen die Satzfelder, die ein Stil offen lässt, aus dem Kasten (seit postext 1.52): Schrift, Größe, Zeilenabstand, Stärken und Farbe, die der Stil dem Text überlässt, sind die des Kastentexts, sodass `:::paragraphs{style="centred"}` mit einem Stil, der nur `textAlign: 'center'` setzt, im einen Kasten in der Grotesk und im anderen in der Antiqua steht. Felder, die der Stil setzt, bleiben. `bodyText.paragraphStylesInBoxes: 'document'` behält stattdessen den Text des Dokuments, wie bis postext 1.51.
+Alle typografischen Felder, die der Stil offenlässt, übernimmt er in einem Kasten seit postext 1.52 direkt vom Kasten selbst: Schriftfamilie, Größe, Zeilenabstand, Strichstärken und Farbe stammen dann aus dem Kastentext. So erscheint etwa `:::paragraphs{style="centred"}` mit reinem `textAlign: 'center'` in einem Grotesk-Kasten in der Grotesk und in einem Antiqua-Kasten in der Antiqua. Vom Stil explizit gesetzte Felder bleiben unangetastet. Mit `bodyText.paragraphStylesInBoxes: 'document'` bleibt stattdessen der Dokumenttext maßgeblich, wie bis postext 1.51.
 
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
@@ -329,7 +330,7 @@ const minimal  = stripParagraphStylesDefaults(config.paragraphStyles);
 
 ## Chip-Stile
 
-Die Eigenschaft `chipStyles` deklariert die benannten Stile des Inline-Elements `:chip[text]{style="…"}` – die abgerundeten, getönten Kästchen eines Wortspeichers, einer Tastaturtaste, eines Schlagworts (Syntax und Umbruchregeln stehen in der Referenz zum Dokumentformat). Ein Stil, `chip`, ist standardmäßig dabei (eine blassblaue Fläche mit einer Haarlinie in der Hauptfarbe, leicht abgerundet, der Text wie die umgebenden Wörter), sodass `:chip[…]` ohne jede Konfiguration funktioniert; wer `chipStyles` deklariert, ersetzt diese Standardliste. Ein Chip ohne `style` oder mit einer ID, die kein Stil deklariert, erhält den ersten Stil (die Sandbox meldet die unbekannte ID).
+Mit `chipStyles` gestalten Sie die benannten Stile für das Inline-Element `:chip[text]{style="…"}` – jene abgerundeten, leicht getönten Kästchen, wie man sie aus Wortspeichern, Tastenkombinationen oder Schlagwortlisten kennt (Syntax und Umbruchregeln beschreibt die Referenz zum Dokumentformat). Der Standardstil `chip` ist bereits eingebaut (blassblaue Fläche, Haarlinie in der Hauptfarbe, dezent abgerundete Ecken, Text im umgebenden Satz), sodass `:chip[…]` auch ohne Konfiguration sofort funktioniert. Sobald Sie eigene `chipStyles` definieren, ersetzen Sie diese Voreinstellung. Fehlt das `style`-Attribut oder ist die ID unbekannt, greift der erste definierte Stil, und die Sandbox meldet die unbekannte ID.
 
 ```ts
 const config: PostextConfig = {
@@ -373,61 +374,61 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Lesbarer Name, nur für Editor-Oberflächen.</td>
+      <td>Lesbarer Name für Editor-Oberflächen.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Die Fläche des Kästchens zeichnen.</td>
+      <td>Legt fest, ob die Hintergrundfläche gezeichnet wird.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#e8eef7</code></td>
-      <td>Fläche des Kästchens (an die Palette bindbar).</td>
+      <td>Füllfarbe des Kästchens (an die Farbpalette bindbar).</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Hauptfarbe der Palette</td>
-      <td>Farbe der Umrisslinie.</td>
+      <td>Farbe der Rahmenlinie.</td>
     </tr>
     <tr>
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Stärke der Umrisslinie; <code>0</code> zeichnet keine. Die Umrisslinie wird innerhalb der Kästchenkante gezeichnet.</td>
+      <td>Linienstärke des Rahmens; <code>0</code> blendet ihn aus. Die Kontur wird nach innen innerhalb der Kästchenkante gezeichnet.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Eckenradius, begrenzt auf die halbe Höhe des Kästchens (ein großer Wert ergibt eine Pillenform).</td>
+      <td>Eckenradius, nach oben begrenzt auf die halbe Kästchenhöhe (große Werte erzeugen eine Pillenform).</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Raum zwischen Umrisslinie und Text, links und rechts. Teil der Dickte des Chips.</td>
+      <td>Horizontaler Innenabstand zwischen Rahmen und Text; fließt in die Gesamtbreite (Dickte) des Chips ein.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.1em</code></td>
-      <td>Raum über und unter dem Textband. Wird außerhalb des Zeilenkastens gezeichnet: Er ändert nie die Zeilenhöhe.</td>
+      <td>Vertikaler Innenabstand über und unter dem Textband. Da er außerhalb des Zeilenkastens liegt, verändert er nie die Zeilenhöhe.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Raum über bzw. unter dem Textband, jeweils anstelle von <code>paddingY</code>. Das Band reicht 0,8 em über die Grundlinie und 0,25 em darunter, seine Mitte liegt also 0,275 em über der Grundlinie, tiefer als die Mitte eines Versals (in den meisten Schriften etwa 0,35 em): Ein Versal oder eine Ziffer in einem runden Chip (<code>borderRadius: 1em</code>) wirkt zu hoch. Ein oberer Innenabstand, der um das Doppelte der Differenz größer ist als der untere, zentriert ihn: <code>paddingTop: 0.2em</code> mit <code>paddingBottom: 0.05em</code> für eine Schrift mit 0,7 em hohen Versalien.</td>
+      <td>Individueller Innenabstand oben bzw. unten anstelle von <code>paddingY</code>. Das Textband erstreckt sich von 0,8 em über bis 0,25 em unter der Grundlinie; seine geometrische Mitte liegt damit bei 0,275 em – tiefer als die optische Mitte eines Versals (in den meisten Schriften bei rund 0,35 em). Ein einzelner Großbuchstabe oder eine Ziffer in einem runden Chip (<code>borderRadius: 1em</code>) sitzt deshalb leicht zu hoch. Ein oberer Innenabstand, der um das Doppelte dieser Differenz größer ist als der untere, zentriert ihn optisch: etwa <code>paddingTop: 0.2em</code> mit <code>paddingBottom: 0.05em</code> bei 0,7 em Versalhöhe.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>umgebender Text</td>
-      <td>Schriftfamilie des Chip-Texts. Die Schriftstärken folgen dem umgebenden Text.</td>
+      <td>Schriftfamilie des Chip-Texts. Die Strichstärken übernimmt er vom umgebenden Text.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -439,52 +440,52 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>umgebender Text</td>
-      <td>Farbe des Chip-Texts. Ist sie nicht gesetzt, behält fetter und kursiver Text die Auszeichnungsfarben.</td>
+      <td>Textfarbe des Chips. Bleibt sie ungesetzt, behalten fette und kursive Auszeichnungen im Chip ihre jeweiligen Farben.</td>
     </tr>
     <tr>
       <td><code>bold</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Den Chip-Text fett setzen, zusätzlich zu seiner eigenen Auszeichnung.</td>
+      <td>Setzt den Chip-Text zusätzlich fett.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Den Chip-Text kursiv setzen, zusätzlich zu seiner eigenen Auszeichnung.</td>
+      <td>Setzt den Chip-Text zusätzlich kursiv.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25em</code></td>
-      <td>Mindestraum zwischen dem Kästchen und einem benachbarten Wort oder Chip über einen Wortzwischenraum hinweg; ein schmalerer Zwischenraum wird innerhalb der Dickte des Chips aufgefüllt, sodass der Blocksatz ihn nie aufzehrt. Am Zeilenrand oder an angehängter Interpunktion wird nichts hinzugefügt.</td>
+      <td>Mindestabstand zwischen dem Kästchen und einem benachbarten Wort oder Chip über ein Leerzeichen hinweg. Ein schmalerer Wortzwischenraum wird innerhalb der Chip-Dickte aufgefüllt, sodass selbst stark komprimierter Blocksatz diesen Abstand nie unterschreitet. Am Zeilenrand oder vor direkt anschließender Interpunktion wird kein zusätzlicher Raum ergänzt.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Zeichnet die Buchstaben des Chips als Punktreihen zum Nachspuren, wie <a href="/de/docs/configuration-headers-footers#inline-auszeichnungen-und-konturen"><code>dotted</code></a> bei einem Gestaltungstext, mit em-Längen relativ zum Chiptext. Ohne Hintergrund, Umrisslinie und Innenabstand ist der Chip ein gepunktetes Wort in der Zeile: <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
+      <td>Zeichnet die Buchstaben des Chips als gepunktete Linien zum Nachspuren – analog zu <a href="/de/docs/configuration-headers-footers#inline-auszeichnungen-und-konturen"><code>dotted</code></a> bei Gestaltungstexten, mit <code>em</code>-Maßen relativ zum Chip-Text. Ohne Hintergrund, Rahmen und Innenabstand entsteht ein gepunktetes Wort direkt in der Zeile: <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td><code>'solid' | 'dotted' | 'dashed'</code></td>
       <td>—</td>
-      <td>Zeichnet die Umrisslinie nur als Linie unter dem Text, <code>borderWidth</code> stark in <code>borderColor</code>, statt rund um das Kästchen: eine Lücke zum Hineinschreiben. Nicht gesetzt: die ganze Umrisslinie.</td>
+      <td>Zeichnet statt eines geschlossenen Rahmens nur eine Linie unter dem Text in Stärke <code>borderWidth</code> und Farbe <code>borderColor</code> – ideal als Schreiblinie für Lückentexte. Ungesetzt bleibt der volle Rahmen aktiv.</td>
     </tr>
     <tr>
       <td><code>minWidth</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>Die kleinste Breite des Kästchens, Umrisslinie und Innenabstand eingeschlossen; ein kürzerer Text wird darin zentriert. Lücken in Übungen und die Kästchen zum Ankreuzen nutzen sie. Nicht gesetzt: so breit wie der Text.</td>
+      <td>Mindestbreite des Kästchens einschließlich Rahmen und Innenabstand; kürzere Texte werden zentriert. Typischer Einsatz sind Übungslücken und Ankreuzkästchen. Ungesetzt passt sich die Breite dem Text an.</td>
     </tr>
   </tbody>
 </table>
 
-Em-Längen des Kästchens (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) beziehen sich auf die eigene Schriftgröße des Chips. Das Kästchen ist ein Band 0,8 em über und 0,25 em unter der Grundlinie, vergrößert um `paddingY` und die Umrisslinie; es wird außerhalb des Zeilenkastens gezeichnet und ändert nie den Zeilenabstand, sodass das Grundlinienraster hält. Wird das Kästchen höher als der Zeilenabstand, kann ein Chip in einen Chip auf der Zeile darüber oder darunter hineinragen – die Sandbox zeigt die Warnung „Chips berühren die nächste Zeile“, wenn sich zwei Chips auf verschiedenen Zeilen überlappen, mit der Überlappung in Punkt, sodass sich `paddingY`, die Umrisslinie oder `fontSize` verringern lassen. Ein hoher Chip ohne Chip darüber oder darunter wird nicht gemeldet.
+Alle `em`-Maße des Kästchens (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) beziehen sich auf die eigene Schriftgröße des Chips. Das Kästchen umfasst ein Band von 0,8 em über bis 0,25 em unter der Grundlinie, erweitert um `paddingY` und die Rahmenstärke. Da es außerhalb des Zeilenkastens gezeichnet wird, verändert es nie den Durchschuss und hält das Grundlinienraster stabil. Übersteigt die Kästchenhöhe jedoch den Zeilenabstand, können Chips in benachbarte Zeilen hineinragen: Berühren sich zwei Chips direkt über- oder untereinander, meldet die Sandbox die Warnung „Chips berühren die nächste Zeile“ samt Überlappung in Punkt, damit Sie `paddingY`, Rahmenstärke oder `fontSize` nachjustieren können. Ein einzelner hoher Chip ohne direkt benachbarten Chip darüber oder darunter löst keine Warnung aus.
 
-Ein Chip mit dem Attribut `field` ist im PDF ein ausfüllbares Formularfeld und im IDML-Export ein InDesign-Formularfeld. Sein Stil gibt dem Feld das Aussehen, `minWidth` den Platz zum Eintippen (siehe [PDF-Ausgabe › Formularfelder](/de/docs/configuration-pdf-output#formularfelder)).
+Trägt ein Chip das Attribut `field`, erzeugt Postext im PDF ein interaktives Formularfeld und im IDML-Export ein InDesign-Formularfeld. Der Stil bestimmt das visuelle Erscheinungsbild, `minWidth` die Breite des Eingabefelds (siehe [PDF-Ausgabe › Formularfelder](/de/docs/configuration-pdf-output#formularfelder)).
 
-Im VDT ist ein Chip ein Zeilensegment mit `kind: 'chip'`, dessen Feld `chip` die Textläufe (jeder mit seiner Schriftangabe und Breite), die Geometrie des Kästchens (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius`, die Abstandsränder) und seine Farben enthält; der `text` des Segments ist ein Platzhalter aus einem Zeichen, sodass Klartext-Offsets und Quellenzuordnungen einen Chip als ein Zeichen zählen.
+Im VDT erscheint ein Chip als Zeilensegment mit `kind: 'chip'`. Sein Feld `chip` liefert die Textläufe (jeweils mit Schriftangabe und Breite), die Geometrie des Kästchens (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius` sowie die Abstände) und die Farben. Der `text` des Segments besteht aus einem einzeichigen Platzhalter, sodass Klartext-Offsets und Quellenzuordnungen einen Chip genau wie ein einzelnes Zeichen zählen.
 
 ```ts
 const resolved = resolveChipStylesConfig(config.chipStyles);
@@ -500,7 +501,7 @@ const style = pickChipStyle(resolved, 'key');
 
 ## Zeichenformate
 
-Die Eigenschaft `characterStyles` legt die benannten Formate einer Wortfolge fest. Eine Folge erhält eines mit der Direktive `:span`, `:span[einige Wörter]{style="id"}`; nur so bekommt eine Folge ein benanntes Format. Ein Zeichenformat bestimmt den Text: eine Schrift (Familie, Größe, Strichstärke, Neigung), eine Farbe, eine Laufweite, Versalien oder Kapitälchen. Ein Band hinter den Wörtern oder eine Linie unter oder durch sie gehört zu einem [Hervorhebungsstil](#hervorhebungsstile), den das Zeichenformat mit `mark` nennt. Anders als ein Chip bricht eine formatierte Folge um und wird getrennt wie der umgebende Text. Kein Format ist voreingestellt; ein Buch hat keines, bis es welche festlegt. Eine Folge, deren id kein Format angibt, wird wie der umgebende Text gesetzt, und der Prüfbereich meldet sie (*Unbekanntes Zeichenformat*).
+Mit `characterStyles` definieren Sie benannte Formate für beliebige Wortfolgen im Fließtext. Angewendet werden sie über die Direktive `:span[einige Wörter]{style="id"}`. Während ein Absatzformat ganze Blöcke prägt, steuert ein Zeichenformat gezielt die Typografie einzelner Ausdrücke innerhalb eines Satzes: Schriftfamilie, Größe, Strichstärke, Neigung, Farbe, Laufweite sowie Versalien oder Kapitälchen. Soll zusätzlich ein Farbband hinter den Wörtern oder eine Linie darunter bzw. hindurch erscheinen, verweist das Zeichenformat über `mark` auf einen [Hervorhebungsstil](#hervorhebungsstile). Anders als Chips brechen formatierte Wortfolgen ganz normal am Zeilenende um und folgen der Silbentrennung des umgebenden Texts. Standardmäßig sind keine Zeichenformate vordefiniert – Sie legen bei Bedarf eigene an. Verweist eine Direktive auf eine unbekannte ID, setzt Postext die Wörter im umgebenden Textstil und meldet den Fund in der Sandbox (*Unbekanntes Zeichenformat*).
 
 ```ts
 const config: PostextConfig = {
@@ -535,7 +536,7 @@ const config: PostextConfig = {
 Die :span[Therapie der ersten Wahl]{style="marker"} ist :span[Metformin]{style="drug"}, nie :span[gleich Insulin]{style="wrong"}.
 ```
 
-Eigenschaften (nicht gesetzte übernehmen die des Texts):
+Eigenschaften (nicht gesetzte Felder übernehmen die Werte des umgebenden Texts):
 
 <table>
   <thead>
@@ -551,31 +552,31 @@ Eigenschaften (nicht gesetzte übernehmen die des Texts):
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>Pflichtfeld</td>
-      <td>Kennung in der Direktive: <code>:span[…]&#123;style="id"&#125;</code>. Buchstaben, Ziffern, <code>-</code> und <code>_</code>.</td>
+      <td>Kennung für die Direktive <code>:span[…]&#123;style="id"&#125;</code>. Erlaubt sind Buchstaben, Ziffern, <code>-</code> und <code>_</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Lesbarer Name, nur für Editor-Oberflächen.</td>
+      <td>Lesbarer Name für die Anzeige in Editor-Oberflächen.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>die des Texts</td>
-      <td>Schriftfamilie der Folge.</td>
+      <td>Schriftfamilie für die ausgezeichnete Wortfolge.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>die des Texts</td>
-      <td>Schriftgröße der Folge; <code>em</code> bezieht sich auf den umgebenden Text. Eine größere Schrift ändert nie den Zeilenabstand: Die Zeilen bleiben im Raster, sodass eine viel größere Schrift die Zeile darüber berühren kann.</td>
+      <td>Schriftgröße der Folge; <code>em</code> bezieht sich auf den umgebenden Text. Auch eine größere Schrift ändert nie den Durchschuss: Die Zeilen bleiben im Grundlinienraster, sodass deutlich größere Zeichen die Zeile darüber berühren können.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>die des Texts</td>
-      <td>Strichstärke der normalen Wörter der Folge (100–900, auf Hunderter gerundet); ihre fetten Wörter bleiben fett.</td>
+      <td>Strichstärke für reguläre Wörter der Folge (100–900, auf Hunderter gerundet); bereits fett ausgezeichnete Wörter bleiben fett.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
@@ -587,44 +588,44 @@ Eigenschaften (nicht gesetzte übernehmen die des Texts):
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>die des Texts</td>
-      <td>Farbe der Folge, fette und kursive Wörter eingeschlossen. Nur Farbe: Sie ändert nie den Satz. Eine Hervorhebung mit eigener Textfarbe (das <code>mark</code> des Formats oder ein <code>:mark[…]</code> um die Folge) hat Vorrang vor ihr.</td>
+      <td>Textfarbe für die gesamte Folge, einschließlich fetter und kursiver Wörter. Da dies eine reine Farbzuweisung ist, bleibt der Umbruch unverändert. Besitzt eine zugewiesene Hervorhebung (über <code>mark</code> oder ein umschließendes <code>:mark[…]</code>) eine eigene Textfarbe, hat diese Vorrang.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>keine</td>
-      <td>Laufweite, die nach jedem Zeichen der Folge hinzukommt (in <code>em</code> des umgebenden Texts; negativ verengt sie). Mit der Folge gemessen, sodass die Zeile dort umbricht, wo sie gemalt wird.</td>
+      <td>Zusätzliche Laufweite nach jedem Zeichen (in <code>em</code> des umgebenden Texts; negative Werte verengen den Satz). Die Laufweite fließt in die Zeilenmessung ein, sodass der Umbruch exakt mit der Darstellung übereinstimmt.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td><code>uppercase</code> setzt die Folge in Versalien nach den Regeln ihrer Sprache (ein türkisches <em>i</em> wird zu <em>İ</em>, griechische Versalien verlieren ihre Akzente). Die Quelle behält ihre Buchstaben: Suche und Quellenzuordnung lesen sie, wie sie geschrieben ist, und das PDF gibt den Versalien das geschriebene Wort als Text mit (<code>/ActualText</code>), sodass man beim Kopieren die Wörter so erhält, wie sie getippt wurden. HTML und EPUB enthalten die Versalien selbst.</td>
+      <td><code>uppercase</code> wandelt die Folge sprachspezifisch in Versalien um (ein türkisches <em>i</em> wird zu <em>İ</em>, griechische Versalien verlieren ihre Akzente). Der Quelltext bleibt unangetastet: Suche und Quellenzuordnung lesen die ursprünglich getippten Buchstaben, und im PDF hinterlegt <code>/ActualText</code> den Originalwortlaut, sodass beim Kopieren der ursprüngliche Text erhalten bleibt. HTML und EPUB geben direkt die Großbuchstaben aus.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt die Folge in Kapitälchen, wie <code>:smallcaps[…]</code>.</td>
+      <td>Setzt die Folge in Kapitälchen, genau wie <code>:smallcaps[…]</code>.</td>
     </tr>
     <tr>
       <td><code>mark</code></td>
       <td><code>string</code></td>
       <td>keiner</td>
-      <td>Die id eines <a href="#hervorhebungsstile">Hervorhebungsstils</a>, der mit der Folge gezeichnet wird: sein Band, seine Linie, seine Textfarbe. Eine id, die kein Hervorhebungsstil angibt, entfällt, und die Folge erhält keine Hervorhebung.</td>
+      <td>ID eines <a href="#hervorhebungsstile">Hervorhebungsstils</a>, der gemeinsam mit der Wortfolge gezeichnet wird (Farbband, Linie, Textfarbe). Existiert die angegebene ID nicht, entfällt die Hervorhebung ersatzlos.</td>
     </tr>
   </tbody>
 </table>
 
-**Ein Mechanismus für jede Sache.** Ein Zeichenformat bestimmt die Buchstaben; ein Hervorhebungsstil zeichnet, was zu ihnen gehört, ein Band oder eine Linie, genau wie bei `:mark[…]`. Eine einfache Unterstreichung bleibt `:underline[…]`, eine einfache Durchstreichung `~~…~~` und eine einfache Hervorhebung `:mark[…]`; ein Zeichenformat ist für ein Aussehen gedacht, das das Buch benennt und wiederverwendet. Die Form mit eckigen Klammern und senkrechten Strichen, die manche andere Werkzeuge verwenden (`[Wörter]|id|`), ist keine Postext-Syntax: Sie bleibt Text, so wie sie geschrieben ist.
+**Klare Aufgabenteilung.** Ein Zeichenformat steuert die Buchstaben; ein Hervorhebungsstil zeichnet Band oder Linie dahinter bzw. darüber – nach derselben Mechanik wie `:mark[…]`. Für schlichte Einzelauszeichnungen nutzen Sie weiterhin `:underline[…]` (Unterstreichung), `~~…~~` (Durchstreichung) oder `:mark[…]` (einfache Hervorhebung); Zeichenformate sind für benannte, im ganzen Buch wiederverwendete Auszeichnungsarten gedacht. Die in manchen anderen Werkzeugen übliche Klammer-Pipe-Syntax (`[Wörter]|id|`) gehört nicht zu Postext und erscheint unverändert als normaler Text.
 
-**Verschachtelung.** Eine Folge kann andere Inline-Auszeichnungen enthalten (`:span[ein **fettes** Wort]{style="marker"}`, einen Link, einen Verweis, eine Formel) und andere Folgen: Das innerste Format gewinnt (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Eine Folge kann keinen Absatz überspannen.
+**Verschachtelung.** Eine `:span`-Folge kann weitere Inline-Auszeichnungen (`:span[ein **fettes** Wort]{style="marker"}`, Links, Querverweise, Formeln) und selbst weitere `:span`-Elemente enthalten; dabei setzt sich stets das innerste Format durch (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Über Absatzgrenzen hinweg lässt sich eine Folge nicht spannen.
 
-**Wo.** Absätze, Listenpunkte, Zitate, Kästen, Fußnoten, Bildunterschriften, Anmerkungen und Tabellenzellen sowie Überschriften, solange `headings.inlineMarks` eingeschaltet ist. Kolumnentitel, das Inhaltsverzeichnis und Registereinträge übernehmen die Wörter ohne das Format. Auf einer vertikalen Seite (senkrecht gesetzte chinesische und japanische Bücher) wird die Folge wie der umgebende Text gesetzt, und die Linie ihrer Hervorhebung läuft rechts der Zeichen, als Seitenlinie.
+**Einsatzorte.** Zeichenformate wirken in Absätzen, Listeneinträgen, Blockzitaten, Kästen, Fußnoten, Bildunterschriften, Anmerkungen und Tabellenzellen – sowie in Überschriften, sofern `headings.inlineMarks` aktiviert ist. Kolumnentitel, Inhaltsverzeichnis und Registereinträge übernehmen den reinen Wortlaut ohne Format. Im Vertikalsatz (chinesische und japanische Bücher) folgt der Text dem vertikalen Fluss, während die zugehörige Hervorhebungslinie rechts neben den Zeichen als Seitenlinie mitläuft.
 
-**Ausgabe.** Canvas, PDF, HTML und die Vektorausgaben (SVG, IDML) zeichnen die Hervorhebung, die ein Format nennt, aus derselben Geometrie wie jedes `:mark[…]`. Das EPUB setzt jedes Format als Klasse (`pt-cs-<id>`) mit Schrift, Größe, Strichstärke, Neigung, Farbe, Laufweite und Kapitälchen; es zeichnet keine Hervorhebung, wie es auch kein `:mark[…]` zeichnet. Ein Word-Export macht jedes Format zu einer Word-Zeichenformatvorlage namens *Postext Style: …*, das Band der Hervorhebung zu einer Schattierung und ihre Linie zur nächstliegenden Unterstreichung von Word oder zu einer Durchstreichung, und ein Word-Import ordnet eine Zeichenformatvorlage, die wie ein Format des Buchs heißt oder in einer der Sprachen der Website *Postext Style: …*, diesem wieder zu.
+**Ausgabeformate.** Canvas, PDF, HTML und die Vektorexporte (SVG, IDML) zeichnen eine verknüpfte Hervorhebung nach derselben Geometrie wie `:mark[…]`. Im EPUB erscheint jedes Zeichenformat als CSS-Klasse (`pt-cs-<id>`) mit Schriftfamilie, Größe, Strichstärke, Neigung, Farbe, Laufweite und Kapitälchen; Hervorhebungen werden dort – genau wie `:mark[…]` – nicht gezeichnet. Der Word-Export legt für jedes Format eine Zeichenformatvorlage namens *Postext Style: …* an, überträgt ein Farbband als Schattierung und eine Linie als nächstpassende Word-Unterstreichung bzw. Durchstreichung. Beim Word-Import ordnet Postext eine Zeichenformatvorlage wieder zu, sobald sie denselben Namen trägt wie ein Buchformat oder in einer der unterstützten Seitensprachen mit *Postext Style: …* beginnt.
 
-Im VDT trägt ein formatiertes Segment `charStyle: { id, style }` (die Folge und die id des Formats); Schrift und Laufweite stehen bereits in `fontString` und `tracking`, die Farbe in `color`, und ein Segment, das das Format in Versalien gesetzt hat, trägt den geschriebenen Text in `sourceText`.
+Im VDT trägt jedes formatierte Segment `charStyle: { id, style }` mit der ID und den aufgelösten Stildaten. Schrift und Laufweite stehen bereits fertig berechnet in `fontString` und `tracking`, die Farbe in `color`, und bei durch das Format in Versalien gesetzten Segmenten bewahrt `sourceText` die ursprüngliche Schreibweise.
 
 ```ts
 const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
@@ -639,7 +640,7 @@ const style = pickCharacterStyle(resolved, 'drug');
 
 ## Hervorhebungsstile
 
-Die Eigenschaft `markStyles` deklariert die benannten Stile des Inline-`:mark[Text]{style="…"}` (und der Hervorhebungen, die Zeichenformate mit `mark` nennen): das farbige Band hinter einer Wendung und eine Linie darunter oder hindurch, so wie ein Schulbuch seine Schlüsselwörter hervorhebt (die Syntax und ihre Umbruchregeln stehen in der Referenz zum Dokumentformat). Ein Stil, `mark`, ist vorgegeben (ein blassgelbes Band, das ein wenig über die Wendung hinausreicht, mit geraden Enden, der Text in seiner eigenen Farbe), sodass `:mark[…]` ohne jede Konfiguration funktioniert; wer `markStyles` deklariert, ersetzt diese Liste. Eine Markierung ohne `style` oder mit einer ID, die kein Stil deklariert, nimmt den ersten Stil (die Sandbox meldet die unbekannte ID).
+Die Eigenschaft `markStyles` definiert benannte Stile für `:mark[Text]{style="…"}` – sowie für Hervorhebungen, auf die ein Zeichenformat über `mark` verweist. Wie in einem Lehrbuch entstehen so farbige Textmarker-Bänder hinter Schlüsselbegriffen oder Linien darunter bzw. hindurch (Syntax und Umbruchregeln beschreibt die Referenz zum Dokumentformat). Der Standardstil `mark` ist fest eingebaut (ein blassgelbes Band mit geraden Enden, das seitlich leicht übersteht und die Textfarbe beibehält), sodass `:mark[…]` sofort einsatzbereit ist. Sobald Sie eigene `markStyles` festlegen, ersetzen Sie diese Voreinstellung. Fehlt das `style`-Attribut oder existiert die angegebene ID nicht, greift der erste Stil in der Liste (und die Sandbox meldet die unbekannte ID).
 
 ```ts
 const config: PostextConfig = {
@@ -674,85 +675,85 @@ The sun warms the sea and :mark[water rises into the air as vapour].
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
-      <td>erforderlich</td>
+      <td>Pflichtfeld</td>
       <td>Kennung, auf die <code>:mark[…]&#123;style="…"&#125;</code> verweist.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Lesbarer Name, nur für die Editoroberfläche.</td>
+      <td>Lesbarer Name für Editor-Oberflächen.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff0a0</code></td>
-      <td>Farbe des Bandes (an die Palette koppelbar).</td>
+      <td>Farbe des Farbbands (an die Farbpalette koppelbar).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>die des Textes</td>
-      <td>Farbe der markierten Wörter.</td>
+      <td>Textfarbe der markierten Wörter.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Radius der beiden Enden des Bandes, begrenzt auf seine halbe Höhe. Gerade Enden sind im Druck die Regel. Bis postext 1.51 war der Standard <code>0.2em</code>; eine damals gespeicherte Konfiguration, deren Text eine Markierung setzt, wird mit <code>0.2em</code> in jedem Stil ohne eigenen Radius gelesen.</td>
+      <td>Eckenradius an beiden Enden des Bands, begrenzt auf seine halbe Höhe. Im Buchdruck sind gerade Enden (<code>0</code>) die Regel. Bis postext 1.51 lag der Standard bei <code>0.2em</code>; beim Laden älterer Konfigurationen mit Markierungen im Text erhalten Stile ohne eigenen Radius automatisch diesen Wert.</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Wie weit das Band über den ersten und den letzten Buchstaben der Wendung in den Zwischenraum daneben reicht.</td>
+      <td>Seitlicher Überstand des Bands über den ersten und letzten Buchstaben hinaus in den angrenzenden Zwischenraum.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>Raum über und unter dem Textband.</td>
+      <td>Vertikaler Abstand über und unter dem Textband.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Raum oben und unten, jeweils anstelle von <code>paddingY</code>. Beide dürfen negativ sein: Ein negatives <code>paddingTop</code> zieht die Oberkante des Bandes in die Buchstaben hinein (etwa <code>-0.35em</code> deckt ihre untere Hälfte, wie ein Strich mit dem Textmarker), ein negatives <code>paddingBottom</code> hebt seine Unterkante über die Unterlängen. Ein Band ohne verbleibende Höhe wird nicht gezeichnet.</td>
+      <td>Individueller Abstand oben bzw. unten anstelle von <code>paddingY</code>. Negative Werte sind zulässig: Ein negatives <code>paddingTop</code> (etwa <code>-0.35em</code>) senkt die Oberkante des Bands bis in die Mittellängen ab – wie der Strich eines Textmarkers; ein negatives <code>paddingBottom</code> hebt die Unterkante über die Unterlängen an. Sinkt die Gesamthöhe auf null oder darunter, entfällt das Band.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Malt das Band. <code>false</code> lässt dem Stil seine Linie und seine Textfarbe, für eine Markierung, die nur unterstreicht oder durchstreicht.</td>
+      <td>Zeichnet das Farbband. Mit <code>false</code> bleiben nur Linie und Textfarbe aktiv – ideal für reine Unter- oder Durchstreichungen.</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>100</code></td>
-      <td>Deckkraft des Bandes in Prozent (0–100). Das Band wird hinter den Text gemalt, sodass die Buchstaben ihre Farbe behalten. Siehe den Hinweis zur Transparenz weiter unten.</td>
+      <td>Deckkraft des Bands in Prozent (0–100). Da das Band hinter dem Text liegt, bleiben die Buchstaben stets klar und farbgetreu. Beachten Sie den Hinweis zur Transparenz weiter unten.</td>
     </tr>
     <tr>
       <td><code>rough</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>0–100: <code>0</code> ein sauberes Band; höhere Werte lassen seine Ober- und Unterkante wackeln und schneiden seine Enden schräg ab, wie ein von Hand geführter Textmarker. Das Wackeln folgt einem Startwert aus der Markierung und ihrer Stelle, sodass es bei jedem Rendern gleich ist, im Canvas, im PDF, im HTML und in den Vektorausgaben. Word zeichnet ein sauberes Band.</td>
+      <td>Werte von 0 bis 100: <code>0</code> erzeugt ein glattes Band; höhere Werte geben der Ober- und Unterkante eine leichte Unruhe und schrägen die Enden an, wie von Hand mit dem Textmarker gezogen. Da der Zufallswert deterministisch aus Markierung und Textposition abgeleitet wird, fällt das Ergebnis in Canvas, PDF, HTML und Vektorexporten bei jedem Rendern identisch aus. Word zeichnet stets ein glattes Band.</td>
     </tr>
     <tr>
       <td><code>line</code></td>
       <td><code>MarkLineConfig</code></td>
       <td>keine</td>
-      <td>Eine Linie, die mit der Markierung gezeichnet wird, unter den Wörtern oder durch sie (siehe unten).</td>
+      <td>Eine zusätzliche Linie unter oder durch den markierten Text (siehe nächste Tabelle).</td>
     </tr>
     <tr>
       <td><code>decorationBreak</code></td>
       <td><code>'slice' | 'clone'</code></td>
       <td><code>'slice'</code></td>
-      <td>Wie das Band einer Wendung, die in die nächste Zeile läuft, geteilt wird, wie <code>box-decoration-break</code> in CSS. <code>'slice'</code>: ein Band, am Zeilenumbruch gerade abgeschnitten, Innenabstand und runde Ecken nur am echten Anfang und Ende der Wendung. <code>'clone'</code>: Jedes Zeilenstück bekommt ein ganzes Band, mit <code>paddingX</code> und den Ecken an beiden Enden, für eine Überschrift auf einem zeilenweise geteilten Farbband. Der Satz ist in beiden Fällen derselbe.</td>
+      <td>Steuert, wie das Farbband bei einem Zeilenumbruch geteilt wird (analog zu <code>box-decoration-break</code> in CSS). <code>'slice'</code> schneidet das Band an der Umbruchstelle glatt ab; Überstand und Eckenrundung erscheinen nur am echten Anfang und Ende der Markierung. <code>'clone'</code> stattet jedes Zeilenstück einzeln mit <code>paddingX</code> und abgerundeten Ecken aus – passend etwa für zeilenweise abgesetzte Überschriften auf Farbbalken. Der Zeilenumbruch bleibt in beiden Fällen unverändert.</td>
     </tr>
   </tbody>
 </table>
 
-`line` (Em-Längen beziehen sich auf die Größe des markierten Textes):
+Eigenschaften von `line` (`em`-Angaben beziehen sich auf die Größe des markierten Texts):
 
 <table>
   <thead>
@@ -768,13 +769,13 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>position</code></td>
       <td><code>'under' | 'through'</code></td>
       <td><code>'under'</code></td>
-      <td>Unter den Wörtern, wo die Schrift ihre Unterstreichung setzt, oder durch sie, wo sie ihre Durchstreichung setzt. In chinesischem und japanischem Text läuft eine Linie hindurch auf der Mittelachse des Geviertes; auf einer vertikalen Seite läuft eine Linie darunter rechts der Zeichen, als Seitenlinie.</td>
+      <td>Unter den Wörtern (an der Unterstreichungsposition der Schrift) oder mitten hindurch (an der Durchstreichungsposition). Im chinesischen und japanischen Satz läuft eine Durchstreichung über die Mittelachse des Gevierts; im Vertikalsatz verläuft eine Unterstreichung rechts neben den Zeichen als Seitenlinie.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>'solid' | 'double' | 'dotted' | 'dashed' | 'wavy'</code></td>
       <td><code>'solid'</code></td>
-      <td>Wie die Linie gezeichnet wird. Eine Doppellinie setzt ihren zweiten Strich von den Buchstaben weg; Punkte, Striche und Wellen richten sich nach der Stärke und der Größe des Textes.</td>
+      <td>Linienart. Eine Doppellinie setzt den zweiten Strich vom Text weg nach außen; Punkte, Striche und Wellen skalieren mit Linienstärke und Schriftgröße.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -786,16 +787,16 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td>die der Schrift</td>
-      <td>Strichstärke; ohne Angabe die eigene Unterstreichungs- oder Durchstreichungsstärke der Schrift.</td>
+      <td>Strichstärke; ohne Angabe greift die von der Schrift vorgesehene Stärke für Unter- oder Durchstreichungen.</td>
     </tr>
   </tbody>
 </table>
 
-Die Linie läuft unter den Wortzwischenräumen der Wendung weiter und endet an ihrem letzten Buchstaben, wo die Wendung in die nächste Zeile umbricht. Es sind dieselben Linien, die `:underline[…]` und `~~…~~` zeichnen, sodass eine Markierungslinie dort sitzt, wo auch diese sitzen.
+Die Linie läuft durchgehend unter den Wortzwischenräumen mit und endet exakt am letzten Buchstaben vor einem Zeilenumbruch. Da intern dieselbe Zeichenmechanik wie bei `:underline[…]` und `~~…~~` arbeitet, sitzen alle Linien typografisch an derselben Position.
 
-**Transparenz.** Ein Band unter 100 % Deckkraft ist durchscheinend im Canvas, im HTML, in einem digitalen PDF und in einem PDF/X-4, die Transparenz erlauben. Ein PDF/X-1a erlaubt keine: Dort wird das Band so gesetzt, wie es auf weißem Papier druckt, als Tonwert seiner Farbe, auf der Platte seiner Druckfarbe, wenn es eine Sonderfarbe ist. Der Word-Export und die Vektorausgaben (SVG, IDML) setzen es ebenso, auf Weiß; auf einer farbigen Seite oder über einem Bild weicht dieser Tonwert vom durchscheinenden Band ab.
+**Transparenz im Druck und Export.** Eine Deckkraft unter 100 % erscheint in Canvas, HTML, digitalem PDF und PDF/X-4 wie erwartet durchscheinend. PDF/X-1a unterstützt keine Transparenz: Hier wird das Band als entsprechend aufgehellter Tonwert für weißen Bedruckstoff berechnet – bei Sonderfarben als Rasterton auf der jeweiligen Druckplatte. Word-Export und Vektorformate (SVG, IDML) verfahren ebenso auf Weiß; auf getöntem Papier oder über Bildern weicht dieser Tonwert daher von echter Transparenz ab.
 
-Em-Längen (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) beziehen sich auf die Größe des markierten Textes. Das Band nimmt keinen Platz ein: Der Text wird gesetzt wie ohne Markierung, das Band darunter gezeichnet, und sein Innenabstand reicht in die Wortzwischenräume und den Zeilenzwischenraum. Im VDT tragen die Segmente der markierten Wörter ein `mark` (`{ style, id, start?, end?, from?, to? }`), und jede Zeile enthält ihre Bänder in `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relativ zu `bbox.x` und Grundlinie der Zeile), die das Canvas-, PDF- und HTML-Backend vor dem Text der Zeile zeichnen; die Linien kommen in die `marks` der Zeile, mit `markLine` gekennzeichnet, und werden nach ihm gezeichnet.
+Alle `em`-Maße (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) beziehen sich auf die Größe des markierten Texts. Das Farbband nimmt keinen eigenen Satzraum ein: Der Text bricht identisch wie ohne Markierung um, während der Innenabstand in Wort- und Zeilenzwischenräume greift. Im VDT tragen markierte Segmente ein Feld `mark` (`{ style, id, start?, end?, from?, to? }`). Jede Zeile sammelt ihre Bänder in `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relativ zu `bbox.x` und der Zeilengrundlinie), sodass Canvas, PDF und HTML sie vor dem Text zeichnen; die Linien landen mit `markLine` in `marks` und werden nach dem Text gezeichnet.
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
@@ -811,7 +812,7 @@ const style = pickMarkStyle(resolved, 'key');
 
 ## Code-Listings
 
-Die Eigenschaft `codeStyle` legt fest, wie Code-Listings aussehen: die mit ```` ``` ```` und `~~~` abgegrenzten Codeblöcke des Texts (siehe [Dokumentformat › Codeblöcke](/de/docs/document-format#codeblöcke)) und Inline-Code, wenn er eine Code-Schrift verlangt. Ein Listing wird Zeile für Zeile so gesetzt, wie es geschrieben ist, in einer dicktengleichen Schrift, in einem Kasten: Keine Zeile wird getrennt oder im Blocksatz gesetzt, jedes Leerzeichen behält seine Breite, und ein Tabulator springt zum nächsten Tabstopp. Der Kasten stammt aus derselben Mechanik wie ein `:::callout`, sodass sich ein Listing zwischen Zeilen über Spalten und Seiten teilt, jeder Teil in einem eigenen Kasten, und ein Codeblock in einem Kasten ein darin verschachtelter Kasten ist. Jede Eigenschaft ist optional. Seit postext 1.23.
+Mit `codeStyle` gestalten Sie Code-Listings – also Codeblöcke mit ```` ``` ```` oder `~~~` (siehe [Dokumentformat › Codeblöcke](/de/docs/document-format#codeblöcke)) sowie optional Inline-Code im Fließtext. Ein Listing wird Zeile für Zeile originalgetreu in einer Monospace-Schrift innerhalb eines Kastens gesetzt: keine Silbentrennung, kein Blocksatz, jedes Leerzeichen behält seine feste Breite, und Tabulatoren springen zum nächsten Tabstopp. Da der Kasten dieselbe Engine-Mechanik wie `:::callout` nutzt, teilt sich ein langes Listing sauber zwischen zwei Zeilen über Spalten oder Seiten hinweg, und Codeblöcke innerhalb eines Kastens werden entsprechend verschachtelt gerahmt. Jede Eigenschaft ist optional. Seit postext 1.23.
 
 ```ts
 const config: PostextConfig = {
@@ -847,226 +848,226 @@ const config: PostextConfig = {
       <td><code>blocks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Abgegrenzte Blöcke als Codeblöcke lesen. <code>false</code> liest einen solchen Block und seine Zeilen als Markdown, wie postext 1.22; eine vor 1.23 gespeicherte Konfiguration, deren Text einen Codeblock enthält, erhält diesen Wert (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
+      <td>Interpretiert abgegrenzte Blöcke als Codeblöcke. Mit <code>false</code> werden sie wie in postext 1.22 als reguläres Markdown gelesen – ältere Konfigurationen (vor 1.23), deren Text Codeblöcke enthält, bekommen diesen Wert automatisch (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
     </tr>
     <tr>
       <td><code>indentedCode</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Auch eine Folge von Zeilen, die um vier Spalten eingerückt sind (vier Leerzeichen oder ein Tabulator), nach einer Leerzeile als Listing lesen; von jeder Zeile werden vier Spalten abgezogen. Standardmäßig aus: Postext-Text rückt oft mit Leerzeichen ein, und verschachtelte Listeneinträge lesen führende Leerzeichen.</td>
+      <td>Erkennt nach einer Leerzeile auch Blöcke aus um vier Spalten eingerückten Zeilen (vier Leerzeichen oder ein Tabulator) als Listing und entfernt diese vier Einrückungsspalten. Standardmäßig aus, da Postext-Texte häufig einrücken und verschachtelte Listen führende Leerzeichen nutzen.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Source Code Pro'</code></td>
-      <td>Die Code-Schrift. Eine dicktengleiche Schrift hält die Spalten bündig; für chinesische oder japanische Kommentare eine mit Kanji (BIZ UDGothic), deren Zeichen voller Breite zwei Zellen einnehmen.</td>
+      <td>Die Monospace-Schrift. Eine dicktengleiche Schrift hält Spalten exakt untereinander; für chinesische oder japanische Kommentare empfiehlt sich eine Schrift mit Kanji-Unterstützung (etwa BIZ UDGothic), deren Vollbreiten-Zeichen zwei Zellen belegen.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.85em</code></td>
-      <td><code>em</code> ist die Größe des Fließtexts.</td>
+      <td>Schriftgröße des Codes; <code>em</code> bezieht sich auf die Größe des Fließtexts.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code> / <code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code> / <code>700</code></td>
-      <td>Die Schriftstärken des Codes und fetter Token.</td>
+      <td>Strichstärken für regulären Code und fett hervorgehobene Token.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>die Rasterzeile des Fließtexts</td>
-      <td>Der Zeilenabstand der Codezeilen; <code>em</code> ist die Code-Größe. Ist er nicht gesetzt, stehen die Zeilen auf dem Grundlinienraster.</td>
+      <td>Zeilenabstand im Listing; <code>em</code> bezieht sich auf die Code-Schriftgröße. Ungesetzt stehen die Codezeilen direkt auf dem Grundlinienraster.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Der Text nach einem Listing kehrt auf das Grundlinienraster zurück; <code>false</code> behält das genaue <code>marginBottom</code>, wie bei einem Kasten.</td>
+      <td>Führt den nachfolgenden Text nach dem Listing wieder auf das Grundlinienraster zurück; <code>false</code> behält exakt <code>marginBottom</code> bei (wie bei Kästen).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>die Farbe des Fließtexts</td>
-      <td>Die Farbe des Codes, die Token ohne eigene Farbe behalten.</td>
+      <td>Grundfarbe des Codes für alle Token ohne eigene Farbvorgabe.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Die Fläche des Kastens.</td>
+      <td>Steuert die Hintergrundfläche des Code-Kastens.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width &#125;</code></td>
       <td>aus, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Die Umrisslinie des Kastens.</td>
+      <td>Rahmenlinie des Code-Kastens.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Abgerundete Ecken; ein Teil eines geteilten Listings behält sie, wie ein geteilter Kasten.</td>
+      <td>Eckenradius; jeder Abschnitt eines über Seiten geteilten Listings übernimmt diese Rundung, genau wie ein geteilter Kasten.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td>je <code>0.6em</code></td>
-      <td><code>em</code> ist die Code-Größe.</td>
+      <td>Innenabstand im Kasten; <code>em</code> bezieht sich auf die Code-Schriftgröße.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>Der Abstand über und unter dem Kasten.</td>
+      <td>Außenabstand über und unter dem Listing.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>Ein Listing über die ganze Seitenbreite überquert jede Spalte einer mehrspaltigen Seite, wie ein Kasten mit <code>span: 'page'</code>. Ein Codeblock setzt seinen eigenen Wert mit <code>span=page</code>.</td>
+      <td>Mit <code>'page'</code> erstreckt sich das Listing auf mehrspaltigen Seiten über die gesamte Satzbreite, wie ein Kasten mit <code>span: 'page'</code>. Einzelne Codeblöcke überschreiben dies direkt mit <code>span=page</code>.</td>
     </tr>
     <tr>
       <td><code>tabSize</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Ein Tabulator springt zum nächsten Vielfachen dieser Anzahl Zeichenzellen (ein Zeichen voller Breite zählt zwei). Er bleibt ein Tabulator: Kopierter Text behält ihn.</td>
+      <td>Ein Tabulator springt zum nächsten Vielfachen dieser Zellenanzahl (ein Vollbreiten-Zeichen zählt als zwei Zellen). Das Zeichen bleibt intern ein echter Tabulator, sodass er beim Kopieren erhalten bleibt.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'shrink' | 'clip'</code></td>
       <td><code>'wrap'</code></td>
-      <td>Eine Zeile, die breiter als der Kasten ist. <code>'wrap'</code>: Sie bricht nach dem letzten passenden Leerzeichen oder Satzzeichen um (zwischen zwei Zeichen, wenn keines passt), und der Rest geht darunter weiter, um <code>wrapIndent</code> Zellen eingerückt, hinter <code>wrapMarker</code>; ein Teil eines geteilten Listings beginnt nie mit einem solchen Rest, wenn ein anderer Schnitt passt. <code>'shrink'</code>: Das ganze Listing wird kleiner gesetzt, bis seine breiteste Zeile passt, bis hinab zu <code>minFontScale</code>, und was dann noch nicht passt, wird umbrochen. <code>'clip'</code>: Die Zeile endet an der Innenkante des Kastens; die Zeichen dahinter werden nicht ausgegeben. Jeder Fall löst eine Warnung <code>codeOverflow</code> aus.</td>
+      <td>Umgang mit überlangen Zeilen. <code>'wrap'</code> bricht am letzten passenden Leer- oder Satzzeichen um (oder zwischen zwei Zeichen, falls nötig) und rückt den Überhang um <code>wrapIndent</code> Zellen hinter <code>wrapMarker</code> ein; ein umbrochener Teil eines geteilten Listings beginnt nie isoliert eine neue Spalte oder Seite, solange ein anderer Schnitt möglich ist. <code>'shrink'</code> verkleinert das gesamte Listing stufenlos bis hinab zu <code>minFontScale</code>, bis die längste Zeile passt, und bricht erst dann um. <code>'clip'</code> schneidet überstehende Zeichen an der Innenkante des Kastens ab. In allen drei Fällen meldet Postext die Warnung <code>codeOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>wrapIndent</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Der Einzug des Rests einer umbrochenen Zeile, in Zeichenzellen.</td>
+      <td>Einrückung umbrochener Folgezeilen in Zeichenzellen.</td>
     </tr>
     <tr>
       <td><code>wrapMarker</code></td>
       <td><code>string</code></td>
       <td><code>'»'</code></td>
-      <td>Steht in diesem Einzug, in der Farbe der Zeilennummern, und gehört nicht zum Text (Kopien lassen das Zeichen weg, ein getaggtes PDF zeichnet es als Artefakt). <code>''</code> setzt keines. <code>↪</code> fehlt in den meisten Code-Schriften und erscheint dort als leeres Kästchen.</td>
+      <td>Umbruchzeichen im Einzug, dargestellt in der Farbe der Zeilennummern. Es gehört nicht zum eigentlichen Code (beim Kopieren entfällt es, im getaggten PDF wird es als Artefakt markiert). <code>''</code> deaktiviert das Zeichen. Beachten Sie, dass <code>↪</code> in vielen Code-Schriften fehlt und dort als leeres Ersatzkästchen erscheint.</td>
     </tr>
     <tr>
       <td><code>minFontScale</code></td>
       <td><code>number</code></td>
       <td><code>0.8</code></td>
-      <td>Mit <code>'shrink'</code> der kleinste Anteil von <code>fontSize</code>, in dem ein Listing gesetzt wird.</td>
+      <td>Untergrenze der Schriftgrößen-Skalierung (Anteil von <code>fontSize</code>) bei <code>overflow: 'shrink'</code>.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Die Zeilen jedes Listings nummerieren, in einer Leiste vor dem Code. Ein Codeblock setzt seinen eigenen Wert mit <code>lineNumbers</code>, <code>lineNumbers=false</code> und <code>start=N</code>. Der Rest einer umbrochenen Zeile hat keine Nummer. Die Nummern werden neben den Text gesetzt, nicht in ihn: Der HTML-Betrachter verbirgt sie vor einer Auswahl und vor assistiven Technologien, ein getaggtes PDF zeichnet sie als Artefakte.</td>
+      <td>Aktiviert eine eigene Spalte für Zeilennummern vor dem Code. Einzelne Blöcke überschreiben dies über <code>lineNumbers</code>, <code>lineNumbers=false</code> und <code>start=N</code>. Umgebrochene Folgezeilen erhalten keine eigene Nummer. Da die Nummern neben und nicht im Text stehen, bleiben sie im HTML-Betrachter von Textauswahl und Screenreadern ausgeschlossen und werden im getaggten PDF als Artefakte behandelt.</td>
     </tr>
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#8a8a8a</code></td>
-      <td>Die Farbe der Nummern (und des Umbruchzeichens).</td>
+      <td>Farbe für Zeilennummern und Umbruchzeichen.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Der Raum zwischen der breitesten Nummer und dem Code; <code>em</code> ist die Code-Größe.</td>
+      <td>Abstand zwischen der breitesten Zeilennummer und dem Code; <code>em</code> bezieht sich auf die Code-Schriftgröße.</td>
     </tr>
     <tr>
       <td><code>highlightBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff4c2</code></td>
-      <td>Das Band hinter den Zeilen, die ein Codeblock mit <code>highlight="3,5-7"</code> angibt, über die Breite des Kastens.</td>
+      <td>Hintergrundfarbe für Zeilen, die im Codeblock über <code>highlight="3,5-7"</code> hervorgehoben sind (über die gesamte Kastenbreite).</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Wie bei einem Kastenstil: <code>false</code> teilt ein Listing, das höher als der verbleibende Raum ist, zwischen Zeilen; <code>true</code> verschiebt es ganz und teilt es nur, wenn es höher als eine Spalte ist.</td>
+      <td>Verhält sich wie bei Kästen: <code>false</code> teilt zu hohe Listings zwischen den Zeilen; <code>true</code> verschiebt das Listing als Ganzes und teilt erst, wenn es eine ganze Spalte übersteigt.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Die Mindestzahl an Zeilen auf jeder Seite einer Teilung, damit kein Teil eine einzelne Zeile enthält.</td>
+      <td>Mindestanzahl an Zeilen vor und nach einer Teilung, damit keine einzelnen Zeilen abgetrennt stehen bleiben.</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Den Titel am Kopf jedes Teils wiederholen, mit dem Suffix „(cont.)“ in der Sprache des Dokuments.</td>
+      <td>Wiederholt den Blocktitel am Kopf jedes fortgesetzten Teils mit dem sprachspezifischen Zusatz „(cont.)“.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code> / <code>continuesMarker</code></td>
       <td><code>boolean</code> / <code>string</code></td>
       <td><code>false</code> / „Continued“</td>
-      <td>Ein Vermerk unter der letzten Zeile eines Teils, der weitergeht.</td>
+      <td>Fügt unter der letzten Zeile eines geteilten Teils einen Fortsetzungsvermerk ein.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>CalloutTitleStyleConfig</code></td>
       <td>die Code-Schrift, fett, 0,9 ihrer Größe</td>
-      <td>Die Titelzeile, die der <code>title</code> eines Codeblocks ausgibt (siehe <a href="/de/docs/configuration-callouts#kastenstile">Kastenstile</a> für die Felder).</td>
+      <td>Gestaltung der Titelzeile für Codeblöcke mit <code>title</code> (die verfügbaren Felder entsprechen denen der <a href="/de/docs/configuration-callouts#kastenstile">Kastenstile</a>).</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>CalloutLabelConfig</code></td>
       <td>keines</td>
-      <td>Wenn gesetzt, erscheint der Titel stattdessen in einem Etikett an der Oberkante des Kastens (in Code-Schrift und -Größe, sofern das Etikett keine eigenen angibt).</td>
+      <td>Setzt den Titel stattdessen als Reiter auf die Oberkante des Kastens (in Code-Schrift und -Größe, sofern das Etikett nichts anderes angibt).</td>
     </tr>
     <tr>
       <td><code>highlight</code></td>
       <td><code>'builtin' | 'none'</code></td>
       <td><code>'builtin'</code></td>
-      <td>Die Token mit dem eingebauten Tokenizer (und einem registrierten Highlighter) einfärben; <code>'none'</code> setzt jedes Listing in <code>color</code>.</td>
+      <td>Färbt Token über den eingebauten Tokenizer sowie registrierte Highlighter ein; <code>'none'</code> setzt jedes Listing einfarbig in <code>color</code>.</td>
     </tr>
     <tr>
       <td><code>tokens</code></td>
       <td><code>Partial&lt;Record&lt;CodeTokenKind, &#123; color?, bold?, italic? &#125;&gt;&gt;</code></td>
-      <td>eine ruhige Palette</td>
-      <td>Das Aussehen jeder Token-Art, Art für Art mit den Standardwerten zusammengeführt (siehe unten). Eine an die Palette gebundene Farbe folgt <code>colorPalette</code> und der Palette eines Teils.</td>
+      <td>eine dezente Standardpalette</td>
+      <td>Aussehen jeder einzelnen Token-Art, jeweils einzeln mit der dezenten Standardpalette zusammengeführt (siehe nächste Tabelle). An die Palette gebundene Farben reagieren automatisch auf <code>colorPalette</code> und Teilpaletten.</td>
     </tr>
     <tr>
       <td><code>inline</code></td>
       <td><code>InlineCodeStyleConfig</code></td>
       <td>nicht gesetzt</td>
-      <td>Inline-Code in einer Code-Schrift (siehe unten). Ist es nicht gesetzt, wird Inline-Code in der Schrift des Texts gesetzt, wie vor 1.23.</td>
+      <td>Gestaltet Inline-Code in einer Monospace-Schrift (siehe Tabelle unten). Bleibt dies ungesetzt, erscheint Inline-Code wie vor postext 1.23 in der Schrift des Fließtexts.</td>
     </tr>
   </tbody>
 </table>
 
 ### Syntaxhervorhebung
 
-Ein kleiner, in die Engine eingebauter Tokenizer benennt die Token von `js` und `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (eine Shell-Sitzung), `css`, `html` und `xml` (`svg`), `markdown` und `sql`; ein Listing in jeder anderen Sprache oder ohne Sprache wird in `color` gesetzt. Er liest das ganze Listing, sodass ein Kommentar oder eine Zeichenkette, die über Zeilen läuft, ein Token bleibt. In einem Listing `console` ist eine Zeile, die mit einem Prompt beginnt (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `), das, was der Benutzer eingegeben hat (`prompt`), und jede andere Zeile das, was die Programme ausgegeben haben (`output`).
+Der eingebaute, kompakte Tokenizer erkennt `js` und `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (Shell-Sitzungen), `css`, `html` und `xml` (`svg`), `markdown` sowie `sql`. Andere oder nicht benannte Sprachen werden einfarbig in `color` gesetzt. Da der Tokenizer stets das gesamte Listing liest, bleiben mehrzeilige Kommentare und Zeichenketten konsistent als ein Token erhalten. In `console`-Listings gelten Zeilen mit einem Prompt (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) als Benutzereingabe (`prompt`) und alle übrigen Zeilen als Programmausgabe (`output`).
 
 <table>
   <thead>
     <tr>
       <th>Art</th>
       <th>Standard</th>
-      <th>Was sie benennt</th>
+      <th>Bedeutung</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>Reservierte Wörter: <code>const</code>, <code>def</code>, <code>if</code>, <code>SELECT</code>, ein HTML-Tag-Name, eine CSS-At-Regel.</td></tr>
+    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>Reservierte Wörter: <code>const</code>, <code>def</code>, <code>if</code>, <code>SELECT</code>, HTML-Tag-Namen, CSS-At-Regeln.</td></tr>
     <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>Zeichenketten, Template-Literale, Attributwerte.</td></tr>
-    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>Zahlen und Konstanten (<code>true</code>, <code>None</code>, <code>null</code>), Farben, Entitäten.</td></tr>
+    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>Zahlen und Konstanten (<code>true</code>, <code>None</code>, <code>null</code>), Farbwerte, Entitäten.</td></tr>
     <tr><td><code>comment</code></td><td><code>#7a7f87</code>, kursiv</td><td>Kommentare.</td></tr>
-    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>Ein Name, gefolgt von einer Klammer; Shell-Builtins.</td></tr>
+    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>Funktionsnamen vor einer Klammer sowie Shell-Builtins.</td></tr>
     <tr><td><code>type</code></td><td><code>#99540a</code></td><td>Typen und großgeschriebene Klassennamen, CSS-Selektoren.</td></tr>
-    <tr><td><code>operator</code></td><td>die Farbe des Codes</td><td>Operatoren, Shell-Pipes und -Umleitungen.</td></tr>
-    <tr><td><code>punctuation</code></td><td>die Farbe des Codes</td><td>Klammern, Trennzeichen.</td></tr>
+    <tr><td><code>operator</code></td><td>die Farbe des Codes</td><td>Operatoren sowie Shell-Pipes und -Umleitungen.</td></tr>
+    <tr><td><code>punctuation</code></td><td>die Farbe des Codes</td><td>Klammern und Trennzeichen.</td></tr>
     <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>Shell-Variablen, JSON-Schlüssel, CSS-Eigenschaften, HTML-Attribute, <code>self</code>.</td></tr>
-    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>Dekoratoren, Kommandozeilenoptionen (<code>-l</code>, <code>--all</code>), ein Doctype.</td></tr>
-    <tr><td><code>prompt</code></td><td>die Farbe des Codes, fett</td><td>Die eingegebene Zeile einer Shell-Sitzung.</td></tr>
-    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>Was die Programme ausgegeben haben.</td></tr>
+    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>Dekoratoren, Kommandozeilenoptionen (<code>-l</code>, <code>--all</code>), Doctype-Angaben.</td></tr>
+    <tr><td><code>prompt</code></td><td>die Farbe des Codes, fett</td><td>Eingabezeilen in einer Shell-Sitzung.</td></tr>
+    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>Ausgabezeilen von Programmen.</td></tr>
   </tbody>
 </table>
 
-Ein Host bindet mit `registerCodeHighlighter` seinen eigenen Highlighter ein (Shiki, Prism, highlight.js). Konfigurationen sind serialisierbare Daten, daher wird die Funktion bei der Engine registriert, nicht in `codeStyle` geschrieben:
+Für weitere Sprachen oder feinere Grammatiken bindet eine Host-Anwendung über `registerCodeHighlighter` eigene Highlighter ein (etwa Shiki, Prism oder highlight.js). Da Konfigurationen rein serialisierbare Daten bleiben müssen, wird die Funktion direkt bei der Engine registriert und nicht in `codeStyle` gespeichert:
 
 ```ts
 import { registerCodeHighlighter } from 'postext';
@@ -1078,11 +1079,11 @@ registerCodeHighlighter('rust', (code) => code.split('\n').map((line) => [
 registerCodeHighlighter('*', null); // remove the one registered for every language
 ```
 
-Ein für eine Sprache registrierter Highlighter hat Vorrang vor einem für `'*'` registrierten, der wiederum Vorrang vor dem eingebauten Tokenizer hat. Ein Textlauf nennt eine Token-Art `token` (eingefärbt über `tokens`) oder eine eigene `color` (ein CSS-Hexwert). Ein Highlighter, der `undefined` liefert, eine Ausnahme wirft oder Zeilen liefert, die sich nicht zu denen des Listings zusammenfügen, wird übergangen. Das Layout liest das Register, wenn es ein Listing setzt: Registrieren Sie vor dem Build, und in einem Web Worker (die Sandbox setzt in einem) registrieren Sie innerhalb des Workers.
+Ein sprachspezifisch registrierter Highlighter hat Vorrang vor einem global für `'*'` registrierten, dieser wiederum vor dem eingebauten Tokenizer. Jeder zurückgegebene Textlauf benennt entweder eine Token-Art `token` (eingefärbt über `tokens`) oder eine direkte `color` als CSS-Hexwert. Liefert ein Highlighter `undefined`, wirft er einen Fehler oder ergeben seine Zeilen zusammen nicht den exakten Quelltext, fällt Postext still auf den nächsten Highlighter zurück. Da das Layout beim Setzen auf diese Registrierung zugreift, sollten Sie Highlighter vor dem Build registrieren – und bei Ausführung im Web Worker (wie in der Sandbox) direkt innerhalb des Workers.
 
 ### Inline-Code
 
-`codeStyle.inline` setzt Text zwischen Backticks in einer Code-Schrift, in einem Kästchen wie einen Chip. Eine Zeile darf den Code an einem Leerzeichen umbrechen oder nach einem Bindestrich zwischen einem Buchstaben oder einer Ziffer und einem Buchstaben: Der Kasten wird dort geteilt, und nichts wird hinzugefügt. Die Leerzeichen im Code behalten die Breite der Code-Schrift, und der Blocksatz der Zeile dehnt sie nicht. Ist es nicht gesetzt, behält Inline-Code die Schrift des Texts.
+`codeStyle.inline` setzt in Backticks eingeschlossenen Text in eine Code-Schrift und optional in ein kleines Kästchen – ähnlich einem Chip. Zeilenumbrüche sind an Leerzeichen sowie nach einem Bindestrich zwischen Buchstabe oder Ziffer und einem nachfolgenden Buchstaben erlaubt; der Rahmen bricht dort sauber mit um, ohne dass etwas hinzugefügt wird. Leerzeichen behalten die Breite der Code-Schrift und werden im Blocksatz nicht gedehnt. Bleibt `inline` ungesetzt, übernimmt Inline-Code schlicht die Schrift des umgebenden Texts.
 
 <table>
   <thead>
@@ -1094,28 +1095,28 @@ Ein für eine Sprache registrierter Highlighter hat Vorrang vor einem für `'*'`
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>Die Schrift.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td><code>em</code> ist die Größe des umgebenden Texts.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>die des Texts</td><td></td></tr>
-    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Zusätzlich zu den eigenen Auszeichnungen des Texts (Code in fettem Text ist fett).</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>keine</td><td>Eine Fläche hinter dem Abschnitt.</td></tr>
-    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>keine / <code>0.5pt</code></td><td>Eine Umrisslinie.</td></tr>
-    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td><code>em</code> ist die Größe des Abschnitts.</td></tr>
-    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> mit Fläche oder Umrisslinie, sonst <code>0</code> / <code>0.1em</code></td><td>Raum innerhalb der Fläche; der senkrechte Innenabstand wird außerhalb des Zeilenkastens gezeichnet.</td></tr>
-    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>Die Schrift der arabischen, hebräischen und CJK-Zeichen im Code: die des Texts (<code>'text'</code>), weil nur wenige Code-Schriften sie haben, oder die Code-Schrift (<code>'code'</code>), wenn sie sie hat.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>Schriftfamilie für Inline-Code.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td>Schriftgröße; <code>em</code> bezieht sich auf den umgebenden Text.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>die des Texts</td><td>Textfarbe des Inline-Codes.</td></tr>
+    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Zusätzlich zu den Auszeichnungen des umgebenden Texts (Code in fettem Text bleibt fett).</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>keine</td><td>Hintergrundfläche hinter dem Inline-Code.</td></tr>
+    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>keine / <code>0.5pt</code></td><td>Rahmenlinie um den Inline-Code.</td></tr>
+    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td>Eckenradius; <code>em</code> bezieht sich auf die Größe des Inline-Codes.</td></tr>
+    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> mit Fläche oder Rahmen, sonst <code>0</code> / <code>0.1em</code></td><td>Innenabstand; der vertikale Innenabstand liegt außerhalb des Zeilenkastens und verändert den Durchschuss nicht.</td></tr>
+    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>Schrift für arabische, hebräische und CJK-Zeichen im Code: die des Texts (<code>'text'</code>), da die meisten Code-Schriften diese Zeichen nicht enthalten, oder die Code-Schrift selbst (<code>'code'</code>), falls sie sie abdeckt.</td></tr>
   </tbody>
 </table>
 
 ### Wie ein Listing gesetzt wird
 
-- **Eine Zeile pro Quellzeile.** Die Zeilen werden aus den eigenen Dickten der Code-Schrift gebildet, nicht vom Absatzumbruch: Leerzeichen behalten ihre Breite, eine Folge davon bleibt erhalten, führende Leerzeichen rücken ein. Ein Listing in einem Buch mit Leserichtung von rechts nach links liest sich von links nach rechts, seine Zeilen werden von der gegenüberliegenden Seite des Kastens aus gesetzt, wie ein Zitat mit Leserichtung von links nach rechts, seine Nummern stehen in der Leiste links davon. In einem vertikal gesetzten Buch folgt ein Listing dem vertikalen Fluss (sein lateinischer Text seitlich gedreht, wie ihn vertikaler Text setzt) und erhält keine Zeilennummern.
-- **Teilung.** Ein Listing, das höher als der verbleibende Raum ist, teilt sich zwischen Zeilen über Spalten und Seiten, jeder Teil als eigener Kasten gerahmt, und lässt nie weniger als `splitMinLines` Zeilen auf einer Seite; der Rest einer umbrochenen Zeile bleibt bei ihr, wenn ein anderer Schnitt passt.
-- **Ausgabeformate.** Canvas, HTML-Betrachter und PDF zeichnen die Zeilen und den Kasten so, wie sie gesetzt sind. Der HTML-Betrachter behält die Leerzeichen (`white-space: pre`), sodass eine Auswahl das Listing mit seiner Einrückung und einem Zeilenvorschub nach jeder Quellzeile kopiert, ohne Nummern oder Umbruchzeichen. Ein getaggtes PDF setzt jedes Listing als Absatz mit einem Element `Code`, mit echten Leerzeichen-Glyphen, seine Nummern und Umbruchzeichen als Artefakte. Das umfließende EPUB schreibt `<pre><code class="language-…">` mit den Farben der Token und einem Stylesheet aus `codeStyle`; das EPUB mit festem Layout entspricht dem Druck.
-- **Schriften.** Die Sandbox und `configFontFamilies` laden die Code-Schrift, wenn der Text einen Codeblock enthält (oder die Konfiguration einen Abschnitt `codeStyle` hat), in ihren normalen und fetten Schnitten, aufrecht und kursiv; das PDF bettet die Schnitte ein, die die Zeilen verwenden.
+- **Eine Zeile pro Quellzeile.** Die Zeilen werden direkt über die Dickten der Code-Schrift gesetzt, nicht über den regulären Absatzumbruch: Leerzeichen behalten ihre feste Breite, aufeinanderfolgende Leerzeichen bleiben erhalten, führende Leerzeichen rücken ein. In einem Buch mit Rechts-nach-links-Leserichtung liest sich ein Listing dennoch von links nach rechts und beginnt von der gegenüberliegenden Seite des Kastens (wie ein LTR-Blockzitat); Zeilennummern stehen links daneben. Im Vertikalsatz folgt das Listing dem vertikalen Fluss (mit seitlich gedrehtem lateinischem Text) und erhält keine Zeilennummern.
+- **Teilung.** Übersteigt ein Listing den verfügbaren Platz, wird es zwischen zwei Zeilen über Spalten oder Seiten geteilt. Jeder Teil erhält einen eigenen Rahmen, und auf keiner Seite verbleiben weniger als `splitMinLines` Zeilen; umbrochene Restzeilen bleiben möglichst bei ihrer Ausgangszeile.
+- **Ausgabeformate.** Canvas, HTML-Betrachter und PDF zeichnen Zeilen und Rahmen originalgetreu. Der HTML-Betrachter erhält Leerzeichen per `white-space: pre`, sodass kopierter Text exakt Einrückung und Zeilenumbrüche bewahrt – ohne Zeilennummern oder Umbruchzeichen. Ein getaggtes PDF legt jedes Listing als Absatz mit `Code`-Element und echten Leerzeichen-Glyphen an; Nummern und Umbruchzeichen werden als Artefakte markiert. Das umfließende EPUB erzeugt `<pre><code class="language-…">` samt Tokenfarben und Stylesheet aus `codeStyle`; EPUB mit festem Layout entspricht der Druckausgabe.
+- **Schriften.** Die Sandbox und `configFontFamilies` laden bei vorhandenen Codeblöcken (oder gesetztem `codeStyle`) automatisch die Code-Schrift in normaler und fetter Stärke, jeweils aufrecht und kursiv. Das PDF bettet genau die tatsächlich verwendeten Schnitte ein.
 
 ## Teile
 
-Die Eigenschaft `parts` konfiguriert die Teiltitelseiten, die ein Dokument mit einem Container `:::part{number="…" title="…"}` eröffnet – die Seite „Teil I – Grundlagen“, die eine Folge von Kapiteln zusammenfasst. Ein Teil belegt immer eine eigene Seite: Der Container beginnt eine neue Seite der konfigurierten Parität, wandelt sie in eine einspaltige Seite um, deren Textbereich aus `parts.margins` stammt, legt die Auftaktgestaltung über die ganze Seite und erzwingt nach der schließenden Zeile erneut einen Seitenumbruch, sodass das nächste Kapitel (mit seinem eigenen `breakBefore.parity`) sauber beginnt – mit den Standardeinstellungen für H1 ergibt das die klassische Teiltitelseite rechts, eine leere linke Seite und das Kapitel auf der nächsten rechten Seite.
+Mit `parts` gestalten Sie Teiltitelseiten – jene eigenständigen Auftaktseiten wie „Teil I – Grundlagen“, die über `:::part{number="…" title="…"}` eine Gruppe von Kapiteln bündeln. Ein Teil beansprucht immer mindestens eine eigene Seite: Der Container beginnt eine neue Seite mit der gewünschten Parität, wechselt für sie auf ein einspaltiges Layout mit den Rändern aus `parts.margins`, legt die Auftaktgestaltung über die gesamte Seite und fügt nach der schließenden `:::`-Zeile einen weiteren Seitenumbruch ein. Mit den H1-Standardeinstellungen ergibt das klassisch eine rechte Teiltitelseite, eine leere linke Rückseite (Vakatseite) und den Beginn des ersten Kapitels auf der nächsten rechten Seite.
 
 ```ts
 const config: PostextConfig = {
@@ -1166,89 +1167,89 @@ const config: PostextConfig = {
       <td><code>page</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob ein <code>:::part</code> eine Teiltitelseite eröffnet. Mit <code>false</code> wird keine Seite eröffnet und der Inhalt des Blocks nicht gesetzt: Nummer, Titel und Palette des Teils gelten ab dem nächsten Inhalt, ohne eigenen Umbruch. Typischer Einsatz: <code>htmlViewer.overrides.parts.page: false</code>, eine Bildschirmausgabe ohne Teiltitelseiten.</td>
+      <td>Steuert, ob <code>:::part</code> eine eigene Teiltitelseite erzeugt. Mit <code>false</code> entfällt die Seite samt Blockinhalt: Nummer, Titel und Palette des Teils gelten einfach ab dem nächsten Inhalt ohne zusätzlichen Umbruch – typisch etwa als <code>htmlViewer.overrides.parts.page: false</code> für Bildschirmausgaben ohne Trennseiten.</td>
     </tr>
     <tr>
       <td><code>breakBefore.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'odd'</code></td>
-      <td>Parität der Seite, auf der der Teil beginnt. Dieselben Werte und Regeln für die Zugehörigkeit leerer Seiten wie beim <a href="/de/docs/configuration-headings#umbruch-davor">breakBefore</a> der Überschriften: Eine Vakatseite, die eingefügt wird, um die Parität zu erreichen, gehört zum Teil (ihr <code>{'{partTitle}'}</code> ergibt bereits den neuen Teil); die vorgeschriebene Trennseite von <code>'always-*'</code> gehört zum vorigen Inhalt.</td>
+      <td>Seitenparität, auf der der Teil startet. Es gelten dieselben Werte und Zugehörigkeitsregeln für Leerseiten wie bei <a href="/de/docs/configuration-headings#umbruch-davor">breakBefore</a> für Überschriften: Eine zum Erreichen der Parität eingefügte Vakatseite zählt bereits zum neuen Teil (ihr <code>{'{partTitle}'}</code> zeigt den neuen Teil), während eine durch <code>'always-*'</code> erzwungene Trennseite noch zum vorherigen Inhalt gehört.</td>
     </tr>
     <tr>
       <td><code>breakAfter.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Den Inhalt nach der schließenden Zeile auf eine neue Seite verschieben. Mit <code>false</code> geht er in der einzigen Spalte der Teiltitelseite weiter.</td>
+      <td>Leitet den Text nach der schließenden Zeile auf eine neue Seite. Mit <code>false</code> fließt er in der einzigen Spalte der Teiltitelseite weiter.</td>
     </tr>
     <tr>
       <td><code>breakAfter.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'any'</code></td>
-      <td>Parität dieser neuen Seite. Belassen Sie sie bei <code>'any'</code>, und lassen Sie das eigene <code>breakBefore.parity</code> des nächsten Kapitels entscheiden, ob eine leere linke Seite folgt. Der Umbruch wird angewandt, wenn der nächste Block platziert wird, sodass ein Teil, der das Dokument abschließt, keine leere Seite am Ende hinterlässt.</td>
+      <td>Seitenparität dieser nachfolgenden Seite. Belassen Sie diesen Wert auf <code>'any'</code>, wenn das eigene <code>breakBefore.parity</code> des folgenden Kapitels entscheiden soll, ob eine leere linke Seite dazwischen liegt. Der Umbruch greift erst beim nächsten Block, sodass ein Teil am Ende eines Dokuments keine leere Schlussseite hinterlässt.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>Seitenränder</td>
-      <td>Textbereich der Teiltitelseite – die einzige Spalte, in der die Blöcke innerhalb des Teilblocks fließen. Jede Seite erbt, wenn nicht gesetzt, den Seitenrand; <code>mirror</code> vertauscht Bund- und Außensteg auf geraden Seiten genau wie die Seitenränder.</td>
+      <td>Satzspiegel der Teiltitelseite – jene einzige Spalte, in der die Blöcke innerhalb von <code>:::part</code> fließen. Ungesetzte Seiten übernehmen die Dokumentränder; <code>mirror</code> spiegelt Bund- und Außensteg auf geraden Seiten analog zu den Seitenrändern.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>DesignSlot</code></td>
       <td>leer</td>
-      <td>Auftaktgestaltung. Ihr Container ist das <strong>Endformat</strong> der Seite, sodass Container-Anker und <code>'page'</code>-Anker zusammenfallen und <code>'bleed'</code> bei eingeschalteten Schnittmarken bis in den Anschnitt reicht. Rein dekorativ: Sie reserviert nie Textraum – erhöhen Sie <code>margins.top</code>, um den Text von ihr freizuhalten. Ist sie leer, wird oben links im Textbereich ein Standardtext <code>{'{number} {titleText}'}</code> in der Typografie von H1 erzeugt, mit dem <code>numberSeparator</code> von H1 zwischen Nummer und Titel.</td>
+      <td>Freie Auftaktgestaltung. Ihr Bezugsrahmen ist das <strong>Endformat</strong> der Seite, sodass Container-Anker und <code>'page'</code>-Anker identisch sind und <code>'bleed'</code> bei aktiven Schnittmarken bis in den Anschnitt reicht. Die Gestaltung ist rein dekorativ und verdrängt keinen Text – vergrößern Sie <code>margins.top</code>, um ausreichend Freiraum für den Spaltentext zu schaffen. Bleibt <code>design</code> leer, setzt Postext oben links im Satzspiegel einen Standardtitel <code>{'{number} {titleText}'}</code> in der H1-Typografie samt dem H1-<code>numberSeparator</code>.</td>
     </tr>
     <tr>
       <td><code>versoDesign</code></td>
       <td><code>DesignSlot</code></td>
       <td>leer</td>
-      <td>Gestaltung der leeren linken Seite, die auf eine Teiltitelseite folgt (die Rückseite des Teiltitelblatts): derselbe Container und dieselben Platzhalter wie bei <code>design</code>. Für eine schlichte linke Seite leer lassen. Sie wird nur gezeichnet, wenn die Seite nach der Teiltitelseite leer bleibt, was einen Umbruch mit Parität erfordert: siehe <a href="#die-gestaltung-der-linken-seite">Die Gestaltung der linken Seite</a> unten.</td>
+      <td>Gestaltung für die leere linke Rückseite (Verso) direkt nach einer Teiltitelseite: nutzt denselben Bezugsrahmen und dieselben Platzhalter wie <code>design</code>. Für eine unbedruckte Vakatseite bleibt das Feld leer. Sie wird nur gezeichnet, wenn die folgende Seite tatsächlich leer bleibt – also ein Paritätsumbruch greift (siehe <a href="#die-gestaltung-der-linken-seite">Die Gestaltung der linken Seite</a> unten).</td>
     </tr>
     <tr>
       <td><code>bodyStyle.fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>color</code>, <code>textAlign</code></td>
       <td>wie in <code>bodyText</code></td>
       <td>erben <code>bodyText</code></td>
-      <td>Typografie der Absätze, Zitatblöcke und Listeneinträge im Teilblock. Schriftstärken, Auszeichnungsfarben und Silbentrennung stammen aus dem Fließtext.</td>
+      <td>Typografie für Absätze, Blockzitate und Listeneinträge innerhalb des Teilblocks. Strichstärken, Auszeichnungsfarben und Silbentrennung stammen weiterhin vom Fließtext.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.bulletColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>unorderedLists.color</code></td>
-      <td>Farbe der Aufzählungszeichen in Aufzählungen innerhalb des Teils.</td>
+      <td>Farbe der Aufzählungszeichen in ungeordneten Listen innerhalb des Teils.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.numberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>orderedLists.color</code></td>
-      <td>Farbe der Nummern in nummerierten Listen innerhalb des Teils. Nummern werden immer in der fetten Schriftstärke des Fließtexts gesetzt, sodass sich eine Kapitelliste wie ein Inhaltsverzeichnis liest.</td>
+      <td>Farbe der Ziffern in nummerierten Listen innerhalb des Teils. Die Nummern werden stets in der fetten Strichstärke des Fließtexts gesetzt, sodass sich eine Kapitelliste wie ein Inhaltsverzeichnis liest.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.unorderedLists</code></td>
       <td><code>UnorderedListsConfig</code></td>
       <td>—</td>
-      <td>Teilweise Überschreibungen, die innerhalb des Teils nach <code>bulletColor</code> über die <code>unorderedLists</code> des Dokuments gelegt werden. Listenweite Werte gehen auf die Ebenen über, die sie geerbt haben; Einträge in <code>levels</code> gelten nur für ihre Ebene.</td>
+      <td>Partielle Überschreibungen der Dokument-Einstellung <code>unorderedLists</code> innerhalb des Teils (greifen nach <code>bulletColor</code>). Listenweite Werte vererben sich an alle Ebenen ohne eigene Vorgabe; Einträge in <code>levels</code> gelten gezielt für ihre jeweilige Ebene.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.orderedLists</code></td>
       <td><code>OrderedListsConfig</code></td>
       <td>—</td>
-      <td>Teilweise Überschreibungen, die innerhalb des Teils nach <code>numberColor</code> und der fetten Schriftstärke über die <code>orderedLists</code> des Dokuments gelegt werden – z. B. ein <code>separator</code> <code>'•'</code> mit eigenem <code>separatorFontFamily</code> und <code>separatorColor</code> für die Kapitelliste eines Teilauftakts.</td>
+      <td>Partielle Überschreibungen der Dokument-Einstellung <code>orderedLists</code> innerhalb des Teils (greifen nach <code>numberColor</code> und der fetten Strichstärke) – etwa ein <code>separator</code> <code>'•'</code> mit eigenem <code>separatorFontFamily</code> und <code>separatorColor</code> für die Kapitelliste.</td>
     </tr>
   </tbody>
 </table>
 
 ### Platzhalter der Teilgestaltung
 
-Das Gestaltungsfeld löst die Platzhalter der Überschriften mit den eigenen Werten des Teils auf: `{titleText}` ist der `title` der öffnenden Zeile; `{number}` die `number` genau so, wie sie geschrieben ist; `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}` formatieren sie um – die Nummer wird als Dezimalzahl, römische Zahl oder chinesische Zahlzeichen gelesen, mit oder ohne die Wörter, die sie einrahmen (`"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` und `"第四卷"` ergeben alle `{numberDecimal}` = `4`), und ergeben bei allem anderen `''`. `{partTitle}` / `{partNumber}`, `{chapterTitle}` / `{chapterNumber}` (das Kapitel vor dem Teil), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}` und die Metadaten-Platzhalter stehen ebenfalls zur Verfügung. `{attr.<key>}` liest die Attribute der H1 des aktuellen Kapitels.
+Im Gestaltungsfeld stehen die bekannten Überschriften-Platzhalter mit den Werten des Teils zur Verfügung: `{titleText}` liefert das `title`-Attribut der öffnenden Zeile, `{number}` den Wert von `number` exakt wie notiert. `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}` und `{numberAlphaLower}` formatieren die Nummer um – sie erkennen Dezimalzahlen, römische Ziffern und chinesische Zahlzeichen auch mit umrahmenden Wörtern (aus `"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` und `"第四卷"` wird jeweils `{numberDecimal}` = `4`, bei allen anderen Eingaben `''`). Ebenfalls verfügbar sind `{partTitle}`, `{partNumber}`, `{chapterTitle}`, `{chapterNumber}` (bezogen auf das vorhergehende Kapitel), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}` sowie sämtliche Metadaten-Platzhalter. `{attr.<key>}` liest Attribute der H1 des aktuellen Kapitels aus.
 
 ### Die Gestaltung der linken Seite
 
-`versoDesign` schmückt die Seite direkt nach einer Teiltitelseite, wenn diese Seite keinen Inhalt hat: die Rückseite des Teiltitelblatts. Der Teil selbst lässt diese Seite nie leer. `breakAfter.parity` ist standardmäßig `'any'`, sodass der Inhalt nach dem Teilblock auf der unmittelbar folgenden Seite beginnt, sofern nicht etwas eine Parität verlangt:
+`versoDesign` gestaltet die leere Rückseite direkt nach einer Teiltitelseite – allerdings nur, wenn diese Seite tatsächlich ohne Inhalt bleibt. Von sich aus erzwingt ein Teil keine Leerseite, da `breakAfter.parity` standardmäßig auf `'any'` steht. Eine leere linke Seite entsteht erst durch eine der folgenden beiden Vorgaben:
 
-- **Die Überschrift des nächsten Kapitels.** Das Standard-`breakBefore` von H1 ist `'always-odd'`, und `'odd'` bewirkt nach einer rechten Teiltitelseite dasselbe: Das Kapitel wandert auf die nächste rechte Seite, und die linke bleibt leer. Die Gestaltung der linken Seite wird gezeichnet.
-- **`parts.breakAfter: { enabled: true, parity: 'odd' }`.** Der Teil verlangt selbst die nächste rechte Seite, was immer die nächste Überschrift tut. Verwenden Sie es, wenn Kapitel auf beiden Seiten beginnen dürfen (`breakBefore.parity: 'any'` oder `breakBefore.enabled: false`).
+- **Die folgende Kapitelüberschrift.** Standardmäßig nutzt H1 `breakBefore: 'always-odd'` (auch `'odd'` wirkt nach einer rechten Teiltitelseite identisch): Das Kapitel rückt auf die nächste rechte Seite vor, die linke bleibt frei und erhält `versoDesign`.
+- **`parts.breakAfter: { enabled: true, parity: 'odd' }`.** Hier fordert der Teil selbst die nächste rechte Seite ein, unabhängig vom nachfolgenden Kapitel – sinnvoll, wenn Kapitel sonst auf jeder Seite beginnen dürfen (`breakBefore.parity: 'any'` oder `breakBefore.enabled: false`).
 
-Mit keinem von beiden beginnt das Kapitel auf der linken Seite, und es wird keine Gestaltung der linken Seite gezeichnet. Mit `breakAfter.enabled: false` geht der Inhalt auf der Teiltitelseite selbst weiter. Die linke Seite übernimmt die Palette des Teils, sodass ein `palette="band=#…"` in der öffnenden Zeile auch sie umfärbt.
+Ohne eine dieser beiden Regeln beginnt das nächste Kapitel direkt auf der linken Seite, und `versoDesign` kommt nicht zum Einsatz. Bei `breakAfter.enabled: false` läuft der nachfolgende Text direkt auf der Teiltitelseite weiter. Die linke Rückseite übernimmt übrigens die Palette des Teils, sodass ein `palette="band=#…"` in der öffnenden Zeile auch sie umfärbt.
 
 ```ts
 parts: {
@@ -1264,25 +1265,27 @@ parts: {
 }
 ```
 
-**Ein Teil, der sein Kapitel abschließt.** In einem Buch, das Kapitel für Kapitel gesetzt wird (die Sandbox, `buildBundle`), kann ein `:::part`-Block ein eigenes Kapitel sein oder das Ende eines Kapitels. Seine Teiltitelseite ist dann die letzte Seite des Kapitels, und das nächste Kapitel übernimmt, was der Teil noch schuldet: Es wendet `breakAfter` vor seinem ersten Block an und zeichnet `versoDesign` auf seiner ersten Seite, wenn diese leer bleibt. Die Seiten fallen so aus, wie sie es mit dem ganzen Buch in einem Dokument täten. Nur Direktiven, die nichts platzieren (`:::numbering`, `:::space`), dürfen dem Block folgen; alles andere ist Inhalt des Kapitels, das dann den Umbruch selbst übernimmt. Ein leeres Kapitel direkt nach dem Teil ist eine eigene Seite: Diese Seite ist die linke Seite. Ein Host, der Kapitel selbst setzt, erhält dies von `continuationAfter()`, das für ein Kapitel, das mit einem Teil endet, `afterPartPage: true` meldet; geben Sie es in der `continuation` des nächsten Kapitels weiter.
+**Wenn ein Teil am Ende eines Kapitels steht.** Wird ein Buch kapitelweise gesetzt (etwa in der Sandbox oder über `buildBundle`), kann ein `:::part`-Block entweder als eigene Datei stehen oder das Ende einer Kapiteldatei bilden. Seine Teiltitelseite schließt dann dieses Kapitel ab, und das folgende Kapitel übernimmt den noch ausstehenden Seitenumbruch: Es wendet `breakAfter` vor seinem ersten Block an und zeichnet `versoDesign` auf seiner ersten Seite, falls diese leer bleibt. Das Seitenschema entspricht damit exakt dem eines am Stück gesetzten Buchs. Dem `:::part`-Block dürfen am Kapitelende nur nicht-platzierende Direktiven folgen (`:::numbering`, `:::space`); jeder echte Inhalt verbraucht den Umbruch noch im selben Kapitel. Ein leeres Kapitel direkt nach dem Teil belegt genau eine Seite – die damit zur linken Rückseite wird. Hosts, die Kapitel einzeln setzen, erhalten diese Information über `continuationAfter()`, das bei einem Kapitelende auf einer Teilseite `afterPartPage: true` meldet; geben Sie diesen Wert einfach in `continuation` an das nächste Kapitel weiter.
 
 ### Der Container `:::part`
 
-Eine Zeile `:::part{number="…" title="…"}` öffnet den Teil, ein bloßes `:::` schließt ihn; beide Attribute sind optional (Standard ist `''`). Die Blöcke dazwischen – typischerweise die Kapitelliste – fließen mit `bodyStyle` in der einzigen Spalte der Teiltitelseite, beginnend bei `margins.top`; ein Inhalt, der länger als die Seite ist, geht auf gewöhnlichen Seiten weiter. Die Seite wird als `role: 'part'` eingestuft (`VDTPage.partInfo` enthält Nummer und Titel), sodass Elemente der Kopf- und Fußzeile sie mit `pages: 'part'` / `pages: 'body'` ansteuern oder auslassen können; die PDF-Ausgabe fügt den Teil der Gliederung über seinen Kapiteln hinzu. Ein leerer Inhalt (`:::part{…}` direkt gefolgt von `:::`) ist der übliche Fall und erzeugt trotzdem die Seite – aufeinanderfolgende Teile teilen sich nie eine. Ein in einem anderen Teil verschachteltes `:::part` wird in den äußeren eingeebnet.
+Eine Zeile mit `:::part{number="…" title="…"}` eröffnet den Teil, ein bloßes `:::` schließt ihn; beide Attribute sind optional (Standard: `''`). Alle Blöcke dazwischen – typischerweise eine Kapitelliste – fließen ab `margins.top` in der einzigen Spalte der Teiltitelseite mit den Vorgaben aus `bodyStyle`; übersteigt der Inhalt eine Seite, läuft er auf regulären Folgeseiten weiter. Die Seite trägt die Rolle `role: 'part'` (samt Nummer und Titel in `VDTPage.partInfo`), sodass Kopf- und Fußzeilen sie über `pages: 'part'` oder `pages: 'body'` gezielt ansprechen oder ausblenden können. Im PDF erscheint der Teil als eigene Gliederungsebene über seinen Kapiteln. Ein leerer Block (`:::part{…}` direkt gefolgt von `:::`) ist der Regelfall und erzeugt dennoch eine eigene Seite – zwei Teile teilen sich niemals eine Seite. Verschachtelte `:::part`-Blöcke werden in den äußeren Teil eingeebnet.
 
-Zwei weitere Attribute wirken auf die Kapitel des Teils. `style="<id>"` setzt sie in einem der Kapitelstile des Buches (siehe *Ein Teil in einem Kapitelstil* weiter unten). `page=false` (auch `no`, `0` oder `off`) druckt für diesen Teil keine Teilseite, wie es `parts.page: false` für alle Teile tut: Der Inhalt des Containers wird nicht gesetzt, und Nummer, Titel, Palette und Stil des Teils gelten ab dem nächsten Inhalt, ohne eigenen Umbruch. Das passt zu einem Teil, der ohne Trennseite weiterläuft, etwa dem Anhang eines Buches, dessen andere Teile eine haben. Das Attribut kann die Seite nur abschalten: Ist `parts.page` `false`, öffnet keine `:::part`-Zeile eine.
+Zwei weitere Attribute steuern die Kapitel des Teils: `style="<id>"` weist allen Kapiteln bis zum nächsten Teil einen benannten Kapitelstil zu (siehe *Ein Teil in einem Kapitelstil* weiter unten). `page=false` (ebenso `no`, `0` oder `off`) unterdrückt die Teiltitelseite gezielt für diesen einen Teil – analog zu `parts.page: false` für das gesamte Buch: Der Blockinhalt wird nicht gesetzt, während Nummer, Titel, Palette und Stil ab dem nächsten Inhalt ohne eigenen Umbruch greifen. Das eignet sich etwa für einen Anhang, der nahtlos anschließen soll, während frühere Buchteile eigene Trennseiten besitzen. Das Attribut kann Seiten nur abschalten: Steht `parts.page` bereits auf `false`, öffnet keine `:::part`-Zeile eine Seite.
 
-Ein drittes Attribut, `palette="<id>=<hex>[, <id>=<hex>…]"`, gibt dem Teil eigene Farben: Auf der Teiltitelseite und auf jeder folgenden Seite – bis zum nächsten Teil – nimmt jede Gestaltungsfarbe (Kopfzeile, Fußzeile, Auftaktband, Teil- und Rückseitengestaltung), die an eine dieser Paletten-IDs gebunden ist, den Wert des Teils statt den der Dokumentpalette an. So färben die Abschnitte eines Buchs das Etikett in der Ecke, den Punkt im Kolumnentitel und das Band des Kapitelauftakts ohne zweite Gestaltung um: `:::part{number="II" title="…" palette="band=#f6c297"}`. Der Textfluss folgt ebenfalls: Auf denselben Seiten nimmt jede Flussfarbe, die dem Grundwert eines überschriebenen Paletteneintrags gleicht – Farben von Überschriften, Fettem, Kursivem und Verweisen, Aufzählungszeichen und Listennummern, Legendenbezeichnungen und Legendenbalken, Tabellentext, Tabellenlinien und -flächen (Kopf, Inhalt, Zebrastreifen und die eigene Fläche einer Zelle), Kästen (Hintergrund, Kontur, Streifen, Titel) und Chips (Fläche, Umrisslinie und Text) –, den Wert des Teils an, sodass ein an `band` gebundenes `headings.levels[1].color` die Überschriften jedes Abschnitts in dessen eigener Farbe setzt. Inline-Farbfelder behalten die in ihnen geschriebene Farbe. Paare werden durch Kommas, Semikolons oder Leerzeichen getrennt, `=` oder `:` verbindet ID und Farbe, das `#` ist optional. Ein Teil bleibt wirksam, nachdem sein Block geschlossen ist: `{partTitle}`, `{partNumber}` und die Palette folgen dem Fluss in die Kapitel danach und – über `continuation.part`, das `continuationAfter()` meldet – in einzeln gesetzte Kapitel, sodass das zweite Kapitel eines Abschnitts den Abschnitt in seinen Kolumnentiteln genau wie das erste zeigt.
+**Eigene Farben je Teil.** Über `palette="<id>=<hex>[, <id>=<hex>…]"` erhält jeder Teil eine eigene Farbgebung. Auf der Teiltitelseite und allen Folgeseiten bis zum nächsten Teil übernimmt jede Gestaltungsfarbe (Kopf- und Fußzeilen, Auftaktband, Teil- und Rückseitengestaltung), die an eine der genannten Paletten-IDs gebunden ist, den Teilwert statt der Dokumentpalette. So färben Sie Eck-Etiketten, Akzentpunkte im Kolumnentitel oder Auftaktbänder ohne zweite Gestaltungsvariante um: `:::part{number="II" title="…" palette="band=#f6c297"}`.
 
-Zwei Paletteneinträge können denselben Grundwert haben und in einem Teil dennoch unterschiedliche Werte annehmen, wenn der Teil den einen überschreibt und den anderen nicht oder ihnen verschiedene Farben gibt. Der Wert allein sagt nicht, aus welchem Eintrag eine Flussfarbe stammt; daher wird jede Farbe des Flusses mit den Einstellungen abgeglichen, aus denen sie stammen kann, und nimmt den Wert an, an den diese Einstellungen gebunden sind. Unterschieden werden:
+Auch der Textfluss zieht auf denselben Seiten nach: Jede Flussfarbe, die dem Grundwert eines überschriebenen Paletteneintrags entspricht, übernimmt automatisch die Teilfarbe – das betrifft Überschriften, fette/kursive Auszeichnungen und Verweise, Listennummern und Aufzählungszeichen, Legenden (Bezeichnungen und Balken), Tabellentexte, -linien und -flächen (Kopf, Inhalt, Zebrastreifen und eigene Zellflächen), Kästen (Hintergrund, Rahmen, Streifen, Titel) sowie Chips (Fläche, Rahmen, Text). Ist etwa `headings.levels[1].color` an `band` gebunden, erscheinen die Kapitelüberschriften jedes Buchteils in der passenden Teilfarbe. Direkt im Text notierte Inline-Farbfelder behalten hingegen ihre feste Farbe. Mehrere Paare trennen Sie durch Kommas, Semikolons oder Leerzeichen, ID und Farbe durch `=` oder `:` (das `#` ist optional). Nach dem Schließen des Containers bleiben `{partTitle}`, `{partNumber}` und die Palette für alle nachfolgenden Kapitel wirksam – auch beim kapitelweisen Setzen über `continuation.part` aus `continuationAfter()`, sodass spätere Kapitel im selben Buchteil identische Kolumnentitel erhalten.
 
-- die Farben des Texts eines Blocks: die Textfarbe, die Farben von Fettem, Kursivem und Verweisen, das Listenzeichen (ein Aufzählungszeichen oder eine Nummer) und das Trennzeichen nach einer Nummer. Mit `bodyText.color` an `ink` und `bodyText.boldColor` an `accent` gebunden, beide `#1a1a1a`, färbt ein Teil mit `palette="accent=#b8413d"` den fetten Text um und lässt den übrigen Text unverändert; ist stattdessen `unorderedLists.color` an `accent` gebunden, färbt er die Aufzählungszeichen um und lässt den Text der Einträge unverändert;
-- jede Überschriftenebene und jeder Überschriftenstil, der eine Farbe setzt;
-- der Text einer Zeile des Inhaltsverzeichnisses, ihre Nummer sowie ihre Seitenzahl und ihr Untertitel;
-- in jedem Kastenstil die Flächen (Hintergrund, Streifen, Etikett), die Kontur, die Linien (Marke und Etikett) und der Text (Titel, Symbol, Zeichen der Marke, Etikett);
-- jede Farbe jedes Tabellen-, Chip- und Legendenstils. Ein benannter Tabellenstil ist von `tableStyle` getrennt, der Legendenstil eines Ressourcentyps von `captionStyle`. Die eigene Fläche einer Zelle folgt ihrer eigenen Bindung.
+Teilen sich zwei Paletteneinträge denselben Grundwert, überschreibt ein Teil aber nur einen von beiden (oder weist beiden verschiedene Farben zu), reicht der reine Farbwert nicht zur Unterscheidung aus. Postext gleicht daher jede Flussfarbe gezielt mit den Einstellungen ab, aus denen sie stammt, und übernimmt die zugehörige Bindung:
 
-Ein Fall wird weiterhin nach dem Wert entschieden: Einstellungen an verschiedenen Stellen, die dieselbe Farbe eines Blocks setzen. `bodyText.color`, `bodyText.blockquote.color`, das `color` eines Absatzformats und das `body.color` eines Kastenstils setzen beispielsweise alle die Textfarbe eines Blocks. Sind zwei davon an Einträge mit demselben Grundwert gebunden und unterscheidet der Teil sie, nimmt die Farbe die Überschreibung an (die zuletzt geschriebene, wenn beide überschrieben sind). Geben Sie solchen Einträgen eigene Grundwerte.
+- Textfarben innerhalb eines Blocks: Grundtext, Fett, Kursiv, Verweise, Listenzeichen (Aufzählungszeichen oder Nummer) und das Trennzeichen nach einer Nummer. Sind beispielsweise `bodyText.color` an `ink` und `bodyText.boldColor` an `accent` gebunden (beide `#1a1a1a`), färbt `palette="accent=#b8413d"` gezielt den fetten Text um und lässt den Fließtext unangetastet; ist stattdessen `unorderedLists.color` an `accent` gebunden, wechseln nur die Aufzählungszeichen die Farbe;
+- jede Überschriftenebene und jeder Überschriftenstil mit eigener Farbangabe;
+- die Bestandteile einer Zeile im Inhaltsverzeichnis (Text, Nummer, Seitenzahl und Untertitel);
+- in jedem Kastenstil alle Flächen (Hintergrund, Streifen, Etikett), die Kontur, Linien (Marke und Etikett) und Texte (Titel, Symbol, Zeichen der Marke, Etikett);
+- jede Farbe eines Tabellen-, Chip- oder Legendenstils. Benannte Tabellenstile werden unabhängig von `tableStyle` aufgelöst, Legendenstile eines Ressourcentyps unabhängig von `captionStyle`, und die eigene Füllung einer Tabellenzelle folgt ihrer eigenen Bindung.
+
+Nur in einem Fall entscheidet weiterhin der reine Grundwert: wenn unterschiedliche Einstellungen exakt dieselbe Eigenschaft eines Blocks bestimmen – etwa `bodyText.color`, `bodyText.blockquote.color`, das `color` eines Absatzformats und `body.color` eines Kastenstils, die allesamt die Textfarbe eines Blocks setzen. Teilen sich zwei davon Einträge mit demselben Grundwert und unterscheidet ein Teil zwischen ihnen, gewinnt die Überschreibung (oder bei zwei Überschreibungen die zuletzt notierte). Geben Sie solchen Paletteneinträgen am besten eigene Grundwerte.
 
 ```ts
 const resolved = resolvePartsConfig(config.parts, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1294,7 +1297,7 @@ const minimal = stripPartsDefaults(config.parts);
 
 ## Überschriftenstile
 
-Die Eigenschaft `headingStyles` deklariert benannte Stile, die ein Dokument mit `# Title {style="<id>"}` auf eine Überschrift anwendet. Ein Stil leistet zweierlei. Er überschreibt Typografie, Gestaltung und Nummerierung der Überschriftenebene – jedes Feld eines Ebeneneintrags außer `level` (Schrift, Größe, Farbe, `breakBefore`, `span`, `advancedDesign`, `textTransform`, `hidden`, `numberingTemplate` …) –, und er bestimmt den **Abschnitt**, den die Überschrift eröffnet: Dessen Seiten, bis zur nächsten Überschrift derselben oder einer höheren Ebene (jeder Ebene mit `sectionEnd: 'heading'`), übernehmen Kolumnentitel, Seitengeometrie, Texttypografie und Palette des Stils. So steht die Titelei eines Buchs (ein Vorwort in einer einzigen breiten Spalte mit römischen Seitenzahlen und blauen Bändern) in einem zweispaltigen, dezimal nummerierten Handbuch, ohne dass es eine zweite Konfiguration braucht.
+Mit `headingStyles` definieren Sie benannte Überschriftenstile, die im Markdown über `# Title {style="<id>"}` angewendet werden. Jeder Stil erfüllt dabei zwei Aufgaben zugleich: Erstens überschreibt er Typografie, Gestaltung und Nummerierung der jeweiligen Ebene – also jedes Feld eines Ebeneneintrags außer `level` (Schrift, Größe, Farbe, `breakBefore`, `span`, `advancedDesign`, `textTransform`, `hidden`, `numberingTemplate` usw.). Zweitens eröffnet die Überschrift einen eigenen **Abschnitt**: Alle Seiten bis zur nächsten Überschrift derselben oder einer höheren Ebene (bzw. bis zur nächsten beliebigen Überschrift bei `sectionEnd: 'heading'`) übernehmen die Kolumnentitel, Seitengeometrie, Texttypografie und Farbpalette des Stils. So fügen Sie beispielsweise ein einspaltiges, römisch nummeriertes Vorwort mit blauen Akzentbändern nahtlos in ein zweispaltiges, dezimal nummeriertes Handbuch ein – alles in einer einzigen Konfiguration.
 
 ```ts
 const config: PostextConfig = {
@@ -1333,7 +1336,7 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Bezeichner, auf den <code>{'{style="…"}'}</code> in einer Überschriftenzeile verweist. Eine unbekannte ID lässt die Überschrift, wie sie ist.</td>
+      <td>Bezeichner, auf den <code>{'{style="…"}'}</code> in einer Überschriftenzeile verweist. Eine unbekannte ID belässt die Überschrift im Standardstil.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
@@ -1345,72 +1348,72 @@ const config: PostextConfig = {
       <td><code>numbered</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob die Überschrift zählt: Sie erhöht den Zähler ihrer Ebene (die Nummern von <code>numberingTemplate</code>, das <code>{'{h1}'}</code> der Ressourcennummern), die Kapitelordnungszahl hinter <code>{'{chapterNumber}'}</code> und die im Inhaltsverzeichnis angezeigte Nummer. <code>false</code> für ein Vorwort, ein Autorenverzeichnis, ein Register: Das erste nummerierte Kapitel danach ist weiterhin Kapitel 1, und <code>{'{chapterNumber}'}</code> ist auf ihren Seiten leer.</td>
+      <td>Legt fest, ob die Überschrift mitzählt – also den Ebenenzähler (für <code>numberingTemplate</code> und das <code>{'{h1}'}</code> in Ressourcennummern), die Kapitelordnungszahl hinter <code>{'{chapterNumber}'}</code> sowie die Anzeige im Inhaltsverzeichnis erhöht. <code>false</code> eignet sich für Vorworte, Autorenverzeichnisse oder Register: Das erste reguläre Kapitel danach zählt weiterhin als Kapitel 1, und <code>{'{chapterNumber}'}</code> bleibt auf den unnummerierten Seiten leer.</td>
     </tr>
     <tr>
       <td><code>toc</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob <code>:::toc</code> die Überschrift aufführt. Eine Überschrift überschreibt das mit <code>{'{toc="false"}'}</code> / <code>{'{toc="true"}'}</code>.</td>
+      <td>Steuert, ob <code>:::toc</code> die Überschrift aufnimmt. Einzelne Überschriften im Dokument überschreiben dies mit <code>{'{toc="false"}'}</code> bzw. <code>{'{toc="true"}'}</code>.</td>
     </tr>
     <tr>
       <td><code>runningChapter</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob eine Überschrift der Ebene 1 in diesem Stil zum laufenden Kapitel wird: dem Kapitel, das <code>{'{chapterTitle}'}</code>, <code>{'{chapterNumber}'}</code>, <code>{'{attr.<key>}'}</code> und ihre Formen <code>…AtTop</code> auf ihrer Seite und den folgenden nennen. <code>false</code> für eine Tafel, eine Karte oder einen Umschlag, die als H1 in einem Kapitel gesetzt sind: Die Kolumnentitel übergehen sie, auch auf ihrer eigenen Seite, und nennen weiter das Kapitel, das sie unterbricht; sie setzt auch kein Leitwort <code>h1</code>. Die Überschrift zählt weiterhin, wenn <code>numbered</code> gilt (ihre eigene Gestaltung liest ihr eigenes <code>{'{chapterNumber}'}</code>), und wird weiterhin von <code>:::toc</code> aufgeführt, wenn <code>toc</code> gilt. Mit zusätzlich <code>toc: false</code> erhält sie kein PDF-Lesezeichen: Die Tafel eines Kapitels auf der Seite vor dessen Auftakt überlässt die Lesezeichen den Kapiteln. Überschriften anderer Ebenen ignorieren die Option. Mit dem Standard zeigen die Seiten nach einer Tafel deren Titel. Ein Vorwort oder ein Prolog mit <code>numbered: false</code> ist weiterhin ein eigenes Kapitel und behält den Standard. Die Option ändert nur, welches Kapitel die Platzhalter nennen: Der Stil eröffnet weiterhin einen eigenen Abschnitt, wie jeder Überschriftenstil, sodass die Seiten bis zur nächsten Überschrift der Ebene 1 die Kolumnentitelfelder, Ränder, Spalten, den Textstil und die Palette des Tafelstils übernehmen (die des Dokuments, wo der Stil keine setzt), nicht die eines gestalteten Abschnitts, den das unterbrochene Kapitel eröffnet hat. In einem Buch, das Kapitel für Kapitel gesetzt wird, gehen die Kolumnentitel nicht von einer Kapiteldatei in die nächste über, sodass eine Tafel, die eine Datei eröffnet, bis zur ersten Kapitelüberschrift der Datei leere Kapitelplatzhalter zeigt.</td>
+      <td>Legt fest, ob eine H1 in diesem Stil zum laufenden Kapitel wird – also von Platzhaltern wie <code>{'{chapterTitle}'}</code>, <code>{'{chapterNumber}'}</code>, <code>{'{attr.<key>}'}</code> und ihren <code>…AtTop</code>-Varianten auf der eigenen Seite und den Folgeseiten angezeigt wird. Mit <code>false</code> eignen sich H1-Überschriften etwa für eingeschobene Tafeln, Karten oder Umschläge mitten in einem Kapitel: Die Kolumnentitel übergehen sie (auch auf ihrer eigenen Seite) und zeigen weiterhin das laufende Kapitel; zudem wird kein Leitwort <code>h1</code> gesetzt. Ist <code>numbered</code> aktiv, zählt die Überschrift dennoch mit (ihre eigene Gestaltung liest ihr eigenes <code>{'{chapterNumber}'}</code>), und mit <code>toc</code> bleibt sie im Inhaltsverzeichnis – setzen Sie zusätzlich <code>toc: false</code>, entfällt auch das PDF-Lesezeichen. Überschriften ab Ebene 2 ignorieren diese Option. Vorworte oder Prologe mit <code>numbered: false</code> behalten den Standardwert <code>true</code>, da sie eigene Kapitel bilden. Wichtig: <code>runningChapter: false</code> ändert lediglich den Inhalt der Kapitel-Platzhalter; der Stil eröffnet dennoch einen eigenen Abschnitt (bis zur nächsten H1 gelten Kolumnentitel, Ränder, Spalten, Textstil und Palette dieses Stils statt des unterbrochenen Kapitels). Beim kapitelweisen Setzen werden Kolumnentitel nicht über Dateigrenzen hinweg fortgeführt, sodass eine Tafel zu Beginn einer neuen Kapiteldatei bis zur ersten echten Kapitelüberschrift leere Kapitel-Platzhalter zeigt.</td>
     </tr>
     <tr>
       <td><code>sectionEnd</code></td>
       <td><code>'level' | 'heading'</code></td>
       <td><code>'level'</code></td>
-      <td>Wo der Abschnitt endet, den der Stil eröffnet. <code>'level'</code>: an der nächsten Überschrift derselben oder einer höheren Ebene. <code>'heading'</code>: an der nächsten Überschrift jeder Ebene. Ein Umschlag oder eine Titelseite, die als einzige Überschrift der Ebene 1 im Buch gesetzt ist, mit den Kapiteln auf Ebene 2, nimmt <code>'heading'</code>: Ihre Kolumnentitel (oft leer), Ränder, Spalten, ihr Textstil und ihre Palette enden am ersten Kapitel, statt über das ganze Buch zu laufen. Gestaltung, Nummerierung und laufendes Kapitel der Überschrift selbst ändern sich nicht. Siehe das Beispiel unter dieser Tabelle. Seit postext 1.45.</td>
+      <td>Bestimmt das Ende des durch den Stil eröffneten Abschnitts. <code>'level'</code> endet an der nächsten Überschrift derselben oder einer höheren Ebene. <code>'heading'</code> endet bereits an der nächsten Überschrift beliebiger Ebene – ideal für einen Umschlag oder eine Titelseite als einzige H1 im Buch, wenn die Kapitel auf Ebene 2 liegen: So bleiben Kopf- und Fußzeilen, Ränder, Spalten, Textstil und Palette auf diese erste Seite begrenzt (siehe Beispiel unten). Gestaltung, Nummerierung und laufendes Kapitel der Überschrift selbst bleiben davon unberührt. Seit postext 1.45.</td>
     </tr>
     <tr>
       <td>Ebenenfelder</td>
       <td>wie in <code>headings.levels[]</code></td>
       <td>die Werte der Ebene</td>
-      <td><code>fontFamily</code>, <code>figureStyle</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>marginTop</code>, <code>marginBottom</code>, <code>snapToGrid</code>, <code>regainGrid</code>, <code>snapTopToGrid</code>, <code>numberSeparator</code>, <code>numberPosition</code>, <code>breakBefore</code>, <code>span</code>, <code>spanBreak</code>, <code>advancedDesign</code>, <code>textTransform</code>, <code>letterSpacing</code>, <code>lineSpan</code>, <code>indent</code>, <code>firstLineIndent</code>, <code>jidori</code>, <code>dropCap</code>, <code>hidden</code>: Jedes gesetzte Feld ersetzt für Überschriften dieses Stils den Wert der Überschriftenebene (<code>dropCap: false</code> entfernt die Initiale der Ebene). <code>breakBefore</code> wird Feld für Feld mit dem der Ebene zusammengeführt: Ein Stil, der nur <code>parity</code> setzt, behält das <code>enabled</code> der Ebene, und einer, der nur <code>enabled: true</code> setzt, behält ihre Parität (bis postext 1.4 kam das fehlende Feld stattdessen aus dem Standard ohne Umbruch). Ein hier gesetztes <code>figureStyle</code> gilt für die Familie der Ebene, auf der der Stil verwendet wird (siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten)).</td>
+      <td><code>fontFamily</code>, <code>figureStyle</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>marginTop</code>, <code>marginBottom</code>, <code>snapToGrid</code>, <code>regainGrid</code>, <code>snapTopToGrid</code>, <code>numberSeparator</code>, <code>numberPosition</code>, <code>breakBefore</code>, <code>span</code>, <code>spanBreak</code>, <code>advancedDesign</code>, <code>textTransform</code>, <code>letterSpacing</code>, <code>lineSpan</code>, <code>indent</code>, <code>firstLineIndent</code>, <code>jidori</code>, <code>dropCap</code>, <code>hidden</code>: Jedes gesetzte Feld überschreibt die entsprechende Vorgabe der Überschriftenebene (<code>dropCap: false</code> entfernt die Initiale der Ebene). <code>breakBefore</code> wird feldweise zusammengeführt: Setzt ein Stil nur <code>parity</code>, behält er das <code>enabled</code> der Ebene; setzt er nur <code>enabled: true</code>, bleibt ihre Parität erhalten (bis postext 1.4 galt für das fehlende Feld der umbruchfreie Standard). Ein hier gesetztes <code>figureStyle</code> gilt für die Schriftfamilie der verwendeten Ebene (siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten)).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td>die der Ebene</td>
-      <td>Vorlage, mit der die Überschriften des Stils nummeriert werden, anstelle der ihrer Ebene (dieselben Platzhalter wie <a href="/de/docs/configuration-headings#überschreibungen-pro-ebene"><code>levels[].numberingTemplate</code></a>). Der Zähler bleibt der der Ebene: Ein Anhangsstil mit <code>'Appendix {'{1:A}'}'</code> nach fünf Kapiteln ergäbe <em>Appendix F</em>; starten Sie die Zählung daher mit <code>{'{startAt=1}'}</code> beim ersten Anhang neu. <code>''</code> gibt keine Nummer aus, während die Überschrift weiterhin zählt: nicht einmal die Kapitelordnungszahl, die Inhaltsverzeichnis und <code>{'{chapterNumber}'}</code> für eine Überschrift der Ebene 1 ohne Vorlage zeigen. Die Nummer erscheint im Fluss, im <code>{'{number}'}</code> der Gestaltung des Stils, im Inhaltsverzeichnis und in <code>{'{chapterNumber}'}</code>.</td>
+      <td>Eigene Nummerierungsvorlage für Überschriften dieses Stils anstelle der Ebenenvorlage (mit denselben Platzhaltern wie <a href="/de/docs/configuration-headings#überschreibungen-pro-ebene"><code>levels[].numberingTemplate</code></a>). Da der Zähler derselbe bleibt, würde ein Anhangsstil mit <code>'Appendix {'{1:A}'}'</code> nach fünf Kapiteln mit <em>Appendix F</em> starten – setzen Sie beim ersten Anhang daher <code>{'{startAt=1}'}</code>. Ein leerer String <code>''</code> unterdrückt die sichtbare Nummer im Fluss, in der Gestaltung (<code>{'{number}'}</code>), im Inhaltsverzeichnis und in <code>{'{chapterNumber}'}</code>, während die Überschrift intern weiterhin mitzählt.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot</code></td>
       <td>die des Dokuments</td>
-      <td>Kolumnentitel der Seiten des Abschnitts, die dort <code>header</code> / <code>footer</code> ersetzen (die Filter <code>parity</code> und <code>pages</code> der Elemente gelten weiterhin). Ein leerer Platz entfernt sie.</td>
+      <td>Eigene Kolumnentitel für die Seiten des Abschnitts (ersetzen dort das dokumentweite <code>header</code> und <code>footer</code>; die Elementfilter <code>parity</code> und <code>pages</code> greifen weiterhin). Ein leeres Element-Array blendet sie vollständig aus.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>Seitenränder</td>
-      <td>Textbereich der Seiten des Abschnitts; jede Seite erbt, wenn nicht gesetzt, den Seitenrand, <code>mirror</code> eingeschlossen. Wirkt auf den Seiten, die der Abschnitt eröffnet – kombinieren Sie es mit <code>breakBefore</code>.</td>
+      <td>Satzspiegel für die Seiten des Abschnitts; nicht gesetzte Ränder erben die Dokumentränder (einschließlich <code>mirror</code>). Da sich Ränder auf die vom Abschnitt eröffneten Seiten beziehen, empfiehlt sich die Kombination mit <code>breakBefore</code>.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>LayoutConfig</code></td>
       <td><code>layout</code></td>
-      <td>Spaltenlayout der Seiten des Abschnitts (<code>layoutType</code>, <code>gutterWidth</code> …): eine einzige breite Spalte für ein Vorwort in einem zweispaltigen Buch. Seine <code>columnRule</code> wird auf den Seiten des Abschnitts gezeichnet, und jedes Feld, das es nicht setzt, übernimmt den Wert von <code>layout.columnRule</code> des Dokuments, sodass ein Abschnitt, der nur seine Spalten ändert, die Spaltenlinie des Dokuments behält (siehe <a href="/de/docs/configuration-page-layout#spaltenlinie">Spaltenlinie</a>).</td>
+      <td>Spaltenlayout für den Abschnitt (<code>layoutType</code>, <code>gutterWidth</code> usw.) – etwa einspaltig für das Vorwort in einem zweispaltigen Buch. Eine angegebene <code>columnRule</code> wird gezeichnet; offen gelassene Felder stammen aus dem <code>layout.columnRule</code> des Dokuments, sodass ein reiner Spaltenwechsel die Spaltenlinie des Buchs beibehält (siehe <a href="/de/docs/configuration-page-layout#spaltenlinie">Spaltenlinie</a>).</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>PartsBodyStyleConfig</code></td>
       <td>erbt <code>bodyText</code></td>
-      <td>Typografie der Absätze, Zitatblöcke und Listen im Abschnitt – dieselben Felder wie <a href="#teile">parts.bodyStyle</a>.</td>
+      <td>Typografie für Absätze, Blockzitate und Listen im Abschnitt – exakt dieselben Felder wie unter <a href="#teile">parts.bodyStyle</a>.</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>Record&lt;string, string&gt;</code></td>
       <td><code>{'{}'}</code></td>
-      <td>Überschreibungen der Palette (ID → Hex) für die Seiten des Abschnitts, über denen des aktuellen Teils – derselbe Mechanismus wie das Attribut <code>palette</code> eines Teils und mit derselben Reichweite: nicht nur die auf diesen Seiten gesetzten Gestaltungsfelder (Kolumnentitel, das Auftaktband – jede an eine überschriebene ID gebundene Farbe), sondern auch der Textfluss, nach Wert: Jede Flussfarbe, die dem Grundwert eines überschriebenen Eintrags gleicht – Farben von Überschriften, Fettem, Kursivem und Verweisen, Aufzählungszeichen und Listennummern, Legendenbezeichnungen und Legendenbalken, Tabellentext, Tabellenlinien und -flächen, Kästen (Hintergrund, Kontur, Streifen, Titel) und Chips (Fläche, Umrisslinie und Text) –, nimmt den Wert des Abschnitts an, wie unter einem Teil, einschließlich der Regel für zwei Einträge mit demselben Grundwert (siehe <a href="#der-container-part">Der Container <code>:::part</code></a>). Inline-Farbfelder behalten die in ihnen geschriebene Farbe. Auch die Seitenfarbe folgt: Ist <code>page.backgroundColor</code> an einen überschriebenen Eintrag gebunden (oder hat es, ungebunden, dessen Grundwert), werden die Seiten des Abschnitts im Wert des Abschnitts gefärbt, sodass die Wirtschaftsseiten einer Zeitung auf Lachsrosa gedruckt werden, während die übrigen weiß bleiben. Seit postext 1.18. Eine mit einem Eintrag verknüpfte Seitenfarbe folgt nur diesem Eintrag: Überschreibt der Abschnitt einen anderen Eintrag mit demselben Grundwert, bleibt das Papier, wie es ist (seit postext 1.82.1).</td>
+      <td>Überschreibungen der Farbpalette (ID → Hex) für die Seiten des Abschnitts, aufgesetzt auf eventuelle Teil-Überschreibungen. Der Mechanismus entspricht dem Attribut <code>palette</code> von <code>:::part</code> mit identischer Reichweite: Erfasst werden sowohl Gestaltungsfarben (Kolumnentitel, Auftaktbänder) als auch nach Grundwert zugeordnete Flussfarben (Überschriften, Auszeichnungen, Verweise, Listen, Legenden, Tabellen, Kästen, Chips – samt der Regel für geteilte Grundwerte, siehe <a href="#der-container-part">Der Container <code>:::part</code></a>). Inline-Farbfelder behalten ihre feste Farbe. Auch die Papierfarbe zieht nach: Ist <code>page.backgroundColor</code> an eine überschriebene ID gebunden (oder trägt ungebunden deren Grundwert), werden die Abschnittsseiten entsprechend eingefärbt – etwa die Wirtschaftsseiten einer Zeitung auf Lachsrosa. Seit postext 1.18. Ist die Seitenfarbe explizit an einen bestimmten Eintrag gekoppelt, reagiert sie ausschließlich auf genau diesen Eintrag: Überschreibt der Abschnitt einen anderen Eintrag mit demselben Grundwert, bleibt das Papier unverändert (seit postext 1.82.1).</td>
     </tr>
   </tbody>
 </table>
 
-Ein Abschnitt endet an der nächsten Überschrift derselben oder einer höheren Ebene: Ein ungestaltetes `#` nach einem gestalteten kehrt zu Kolumnentiteln und Geometrie des Dokuments zurück; ein gestaltetes eröffnet seinen eigenen Abschnitt. Seiten, die der Abschnitt für die Parität leer gelassen hat, gehören zu ihm, wie es bei Kapiteltiteln der Fall ist. Mit `sectionEnd: 'heading'` endet der Abschnitt an der nächsten Überschrift jeder Ebene, wie es ein Umschlag braucht, der als einzige Überschrift der Ebene 1 im Buch gesetzt ist:
+Ein Abschnitt endet regulär an der nächsten Überschrift derselben oder einer höheren Ebene: Eine ungestaltete `#`-Überschrift kehrt zur Geometrie und den Kolumnentiteln des Dokuments zurück, eine gestaltete eröffnet ihren eigenen Abschnitt. Vakatseiten, die ein Stil für die Parität einfügt, zählen dabei bereits zum Abschnitt (wie bei regulären Kapiteln). Mit `sectionEnd: 'heading'` endet der Abschnitt bereits an der nächsten Überschrift beliebiger Ebene – ideal etwa für eine Titelseite als einzige H1 im Buch:
 
 ```ts
 headingStyles: [
@@ -1426,9 +1429,9 @@ headingStyles: [
 …
 ```
 
-Die Seite des Umschlags druckt keine Kolumnentitel, und ab *Die Laternenstube* übernehmen die Seiten wieder Kopf- und Fußzeile des Dokuments. Mit dem Standardwert `'level'` dauerte der Abschnitt des Umschlags bis zur nächsten Überschrift der Ebene 1, die dieses Buch nicht hat, und keine seiner Seiten trüge einen Kolumnentitel.
+Die Umschlagseite bleibt frei von Kolumnentiteln, und ab *Die Laternenstube* greifen wieder Kopf- und Fußzeile des Dokuments. Mit dem Standardwert `'level'` hätte sich der Umschlag-Abschnitt bis zur nächsten H1 – also mangels weiterer H1 über das gesamte Buch – erstreckt.
 
-**Ein Seitenumbruch ersetzt nicht den eigenen Umbruch der Überschrift.** Ein Stil erbt das `breakBefore` seiner Ebene (der Standard für Ebene 1 ist `{ enabled: true, parity: 'always-odd' }`), und eine Überschrift wendet es an, wo immer sie steht, auch direkt nach einem `:::pagebreak`. Der Seitenumbruch eröffnet eine neue Seite, und die Überschrift verlangt dann trotzdem ihre Seite der Doppelseite. Mit `parity: 'odd'` folgt auf einen Umbruch, der auf eine linke Seite fällt, eine Vakatseite, sodass die Überschrift auf der nächsten rechten Seite beginnt. Mit `'always-odd'` kommt auch die trennende Vakatseite hinzu, und der Seitenumbruch ändert nichts, da die Überschrift diese Seite ohnehin eröffnet hätte. Ein Stil, der auf der Seite beginnen soll, die ein manueller Umbruch eröffnet, etwa eine Inhaltsseite nach der Titelseite, schaltet seinen eigenen Umbruch aus:
+**Ein manueller `:::pagebreak` ersetzt nicht den Umbruch der Überschrift.** Ein Stil erbt das `breakBefore` seiner Ebene (für Ebene 1 standardmäßig `{ enabled: true, parity: 'always-odd' }`), und die Überschrift wendet diese Regel unabhängig von einem vorangegangenen `:::pagebreak` an. Fällt der manuelle Seitenumbruch bei `parity: 'odd'` auf eine linke Seite, schiebt die Überschrift noch eine Vakatseite ein, um rechts zu starten; bei `'always-odd'` entsteht ohnehin die erzwungene Trennseite, sodass ein zusätzlicher `:::pagebreak` wirkungslos bleibt. Soll ein Stil hingegen genau auf der durch einen manuellen Umbruch begonnenen Seite starten (etwa ein Inhaltsverzeichnis nach dem Titelblatt), schalten Sie seinen eigenen Umbruch ab:
 
 ```ts
 headingStyles: [
@@ -1437,9 +1440,9 @@ headingStyles: [
 ],
 ```
 
-Um eine eigene Seite zu behalten, ohne eine Seite der Doppelseite zu wählen, setzen Sie stattdessen `breakBefore: { parity: 'any' }` und lassen das `:::pagebreak` weg.
+Soll die Überschrift immer eine neue Seite beginnen, ohne sich auf links oder rechts festzulegen, setzen Sie stattdessen `breakBefore: { parity: 'any' }` und lassen den `:::pagebreak` weg.
 
-**Zu welchem Abschnitt eine Seite gehört.** Kolumnentitel und Palette werden pro Seite gewählt, nicht pro Überschrift. Eine Seite übernimmt den Abschnitt, der nach dem letzten Abschnittswechsel auf ihr gilt: Wo ein Abschnitt auf derselben Seite endet und ein anderer beginnt – etwa zwei kurze Buchstaben eines Wörterbuchs –, trägt die Seite Kolumnentitel und Palette des zweiten; wo ein gestalteter Abschnitt mitten auf der Seite an einer ungestalteten Überschrift endet, kehrt die Seite zu denen des Dokuments zurück. `{chapterTitle}` folgt derselben Regel: Eine Seite, auf der zwei Kapitel zusammentreffen, zeigt den Titel des späteren. Leere Seiten folgen der Regel für [Kapiteltitel](/de/docs/configuration-headings#zugehörigkeit-leerer-seiten): Eine Vakatseite für die Parität (`blankForParity`) gehört zum Abschnitt, der nach ihr beginnt, und die Trennseite, die ein Umbruch `'always-odd'` / `'always-even'` hinzufügt (`blankForForce`), zum Abschnitt davor. Ein Teiltitel schließt den offenen Abschnitt.
+**Welchem Abschnitt eine Seite gehört.** Kolumnentitel und Palette werden immer seitenweise ausgewählt, nicht pro einzelner Überschrift. Maßgeblich ist der Zustand nach dem letzten Abschnittswechsel auf dieser Seite: Endet ein Abschnitt auf derselben Seite und beginnt ein zweiter (etwa zwei kurze Buchstaben eines Wörterbuchs), trägt die Seite Kolumnentitel und Palette des zweiten Abschnitts. Endet ein gestalteter Abschnitt mitten auf der Seite an einer ungestalteten Überschrift, kehrt die Seite zur Dokumentgestaltung zurück. `{chapterTitle}` folgt derselben Logik: Treffen zwei Kapitel auf einer Seite zusammen, zeigt der Kolumnentitel das spätere. Für Leerseiten gilt dieselbe Regel wie bei [Kapiteltiteln](/de/docs/configuration-headings#zugehörigkeit-leerer-seiten): Eine für die Parität eingefügte Vakatseite (`blankForParity`) gehört zum nachfolgenden Abschnitt, die durch `'always-odd'` / `'always-even'` erzwungene Trennseite (`blankForForce`) zum vorangehenden. Ein `:::part` beendet jeden offenen Abschnitt.
 
 ```md
 # A {style="letter"}
@@ -1451,9 +1454,9 @@ Aardvark, abacus.
 Babble, badger… (runs on to the next page)
 ```
 
-Beide Buchstaben beginnen auf Seite 1, also übernimmt Seite 1 die Kolumnentitel des Abschnitts `B`: Ein im Kopf des Stils gesetztes Daumenregister zeigt dort „B“, und keine Seite trägt das Register für „A“. Geben Sie jedem Abschnitt eine eigene Seite (`breakBefore`), wenn jeder sein Daumenregister braucht.
+Beide Einträge beginnen auf Seite 1, sodass Seite 1 die Kolumnentitel von Abschnitt `B` übernimmt: Ein im Stil gesetztes Daumenregister zeigt hier „B“, während „A“ gar nicht im Register erscheint. Sollen beide ein eigenes Daumenregister erhalten, weisen Sie jedem Abschnitt über `breakBefore` eine eigene Seite zu.
 
-Mit Buchstaben gezählte Anhänge nach nummerierten Kapiteln und eine Widmungsseite, die Inhaltsverzeichnis und PDF-Lesezeichen aufführen, die Seite selbst aber nicht betitelt:
+Zwei typische Anwendungsfälle in einem Beispiel – alphabetisch gezählte Anhänge nach nummerierten Kapiteln sowie eine Widmungsseite, die zwar im Inhaltsverzeichnis und in den PDF-Lesezeichen auftaucht, auf der Seite selbst aber ohne sichtbare Überschrift bleibt:
 
 ```ts
 headingStyles: [
@@ -1476,7 +1479,7 @@ For M., who read every draft.
 # Raw data {style="appendix"}
 ```
 
-Mit `numberingTemplate: '{1}.'` auf Ebene 1 erscheinen die Kapitel als *1.*, *2.* …, die Anhänge als *Appendix A* und *Appendix B*. Die Widmung eröffnet ihre Seite (das `breakBefore` ihrer Ebene), zeigt nur ihren Absatz und erscheint trotzdem als *Dedication* in `:::toc`, in Kolumnentiteln mit `{chapterTitle}` und in der PDF-Gliederung – fügen Sie dem Stil `toc: false` hinzu, um sie aus dem Inhaltsverzeichnis herauszuhalten. Eine Tafel oder Karte, die mitten in einem Kapitel als H1 gesetzt ist, verlangt das Gegenteil der Widmung: Ein Stil mit `runningChapter: false` (meist mit `numbered: false` und `toc: false`) hält die Kolumnentitel bei dem Kapitel, das sie unterbricht.
+Zusammen mit `numberingTemplate: '{1}.'` auf Ebene 1 erscheinen die Kapitel als *1.*, *2.* … und die Anhänge als *Appendix A* und *Appendix B*. Die Widmung beginnt dank `breakBefore` auf einer eigenen Seite, druckt dort nur ihren Textabsatz und erscheint dennoch als *Dedication* in `:::toc`, im `{chapterTitle}` und in der PDF-Gliederung (mit zusätzlichem `toc: false` bliebe sie auch dem Inhaltsverzeichnis fern). Eine als H1 mitten im Kapitel gesetzte Tafel oder Karte braucht das genaue Gegenstück: Mit `runningChapter: false` (meist ergänzt um `numbered: false` und `toc: false`) verbleiben die Kolumnentitel beim unterbrochenen Kapitel.
 
 ```ts
 const resolved = resolveHeadingStylesConfig(config.headingStyles, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1488,7 +1491,7 @@ const minimal = stripHeadingStylesDefaults(config.headingStyles);
 
 ## Kapitelstile
 
-Ein Buch, dessen Kapitel nicht alle gleich aussehen (Anhänge zweispaltig in kleinerer Schrift, ein Teil in einer anderen Farbe gedruckt, ein Glossar mit eigenen Kolumnentiteln), deklariert **Kapitelstile**, und ein Kapitel übernimmt einen davon, indem es ihn in seinem Frontmatter nennt:
+Weichen einzelne Kapitel eines Buchs im Grundlayout deutlich vom Rest ab – etwa zweispaltige Anhänge in kleinerer Schrift, ein andersfarbig gedruckter Buchteil oder ein Glossar mit eigenen Kolumnentiteln –, definieren Sie dafür **Kapitelstile**. Im Frontmatter eines Kapitels genügt dann ein Verweis auf die passende ID:
 
 ```ts
 interface ChapterStyleConfig {
@@ -1520,17 +1523,17 @@ chapterStyle: appendix
 # Appendix A
 ```
 
-Das `config` eines Stils wird über die Konfiguration des Buches gelegt wie die Ebene einer Sprache (siehe `mergeConfigLayers`): Objekte Schlüssel für Schlüssel, eine Farbe oder eine Länge als Ganzes, Listen von Stilen Eintrag für Eintrag über ihre `id`, und `null` nimmt einen Wert des Buches heraus. So können Spalten und Ränder, Typografie sowie Absatz-, Überschriften- und Kastenstile, Farben und Druckfarben, Kolumnentitel und Formate der Seitenzahlen von einem Kapitel zum nächsten wechseln, während alles, was der Stil nicht nennt, beim Buch bleibt. Was das ganze Buch teilt, bleibt beim Buch: von `page` Format, Auflösung, Schnittmarken und Bindung, dazu Sprache und Schreibrichtung, Ziffern, registrierte Schriften und Symbolschrift, Ressourcentypen, Druckvorstufe, PDF-Erzeugung, Viewer und Prüfungen. Ein Stil, der eine dieser Einstellungen setzt, wird darin ignoriert, und die Konfigurationswarnungen melden es als `chapterStyleBookSetting`. In der Sandbox geht eine Änderung an einer dieser Einstellungen, die beim Bearbeiten eines Stils gemacht wird, an das Buch.
+**Vererbung und Grenzen.** Das `config`-Objekt eines Kapitelstils legt sich wie eine Sprachschicht über die Buchkonfiguration (siehe `mergeConfigLayers`): Objekte werden schlüsselweise zusammengeführt, Farben und Längen als Ganzes ersetzt, Stillisten anhand ihrer `id` Eintrag für Eintrag abgeglichen, und `null` hebt einen Buchwert auf. So wechseln Spalten, Ränder, Grundtypografie, Absatz-, Überschriften- und Kastenstile, Farben, Druckfarben, Kolumnentitel und Seitenzahlenformate mühelos von Kapitel zu Kapitel, während alle übrigen Werte vom Buch erhalten bleiben. Einstellungen, die für das gesamte Buch einheitlich gelten, bleiben jedoch stets auf Buchebene: Seitenformat, Auflösung, Schnittmarken und Bindung aus `page`, Sprache und Schreibrichtung, Ziffernform, registrierte Schriften und Symbolschrift, Ressourcentypen, Druckvorstufe, PDF-Erzeugung, Viewer sowie Prüfungen. Setzt ein Kapitelstil dennoch eines dieser Felder, wird es ignoriert und als Warnung `chapterStyleBookSetting` gemeldet. Ändern Sie eine dieser globalen Optionen in der Sandbox während der Stilbearbeitung, greift die Änderung direkt für das ganze Buch.
 
-Seitennummerierung, Zähler, Anmerkungen und Inhaltsverzeichnis laufen durch das Kapitel weiter wie durch jedes andere. Jede Ausgabe liest ihn: das Canvas, das PDF, das EPUB, das HTML und ein mit `buildBundle` gesetztes Paket, und auch ein einzeln mit `buildDocument` gesetztes Kapitel, denn die Engine wendet den Stil an, den sein Text nennt. In einem Buch ist nur das Frontmatter des ersten Kapitels das des Buches; das eines späteren Kapitels wird bis auf seine Zeile `chapterStyle:` geleert. Das `{style="…"}` einer Überschrift legt sich weiterhin über den Stil des Kapitels, für einen Abschnitt.
+**Durchgängige Zählung und Ausgaben.** Seitennummerierung, Zähler, Anmerkungen und Inhaltsverzeichnis laufen über Kapitelstile hinweg nahtlos weiter. Alle Ausgabeziele werten sie aus: Canvas, PDF, EPUB, HTML, mit `buildBundle` erzeugte Pakete und auch einzelne über `buildDocument` gesetzte Kapitel, da die Engine den im Text genannten Stil direkt anwendet. Innerhalb eines mehrteiligen Buchs liefert nur das Frontmatter des ersten Kapitels die Buch-Metadaten; bei nachfolgenden Kapiteln bleibt davon nur die Zeile `chapterStyle:` aktiv. Überschriftenstile über `{style="…"}` legen sich bei Bedarf zusätzlich über den aktuellen Kapitelstil.
 
-Auch der Word-Export liest ihn. Im gesetzten Dokument ist jedes Kapitel ein Word-Abschnitt mit den Rändern, Spalten und der Seitennummerierung seines Stils, und jede Absatz- oder Zeichenformatvorlage, deren Text der Kapitelstil ändert, bekommt eine eigene Fassung, die nach ihm benannt ist (*Normal (Appendix)*) und eine Rundreise durch Word übersteht; die `chapterStyle:`-Zeilen und die `:::part`-Zeilen kommen aus Word zurück, wie sie waren. Das semantische Dokument behält seine schlichte A4-Seite und benennt nur die Formatvorlagen gesondert, die das schlichte Design weiterhin anders setzt. In der Sandbox setzt auch der HTML-Betrachter, wenn er das ganze Buch liest, jedes Kapitel in seinem Stil. Ein Programm, das ein ganzes Buch als ein Dokument setzt, gibt an, wo jedes Kapitel liegt (`content.chapters`): Die Engine setzt die Kapitel eines Stils zusammen und die des nächsten Stils ab einer neuen Seite.
+**Word-Export und Programmschnittstelle.** Auch der Word-Export berücksichtigt Kapitelstile: Im gesetzten Word-Dokument bildet jedes Kapitel einen eigenen Abschnitt mit den zugehörigen Rändern, Spalten und Seitenzahlen; jede vom Kapitelstil veränderte Absatz- oder Zeichenformatvorlage erhält eine eigene, nach dem Stil benannte Variante (etwa *Normal (Appendix)*), die auch einen Re-Import aus Word unbeschadet übersteht. Ebenso kehren `chapterStyle:`- und `:::part`-Zeilen unverändert aus Word zurück. Das semantische Word-Dokument belässt es beim schlichten A4-Format und trennt lediglich die Formatvorlagen nach Namen auf. In der Sandbox wendet auch der HTML-Betrachter im Gesamtmodus jeden Kapitelstil passend an. Programme, die ein ganzes Buch als ein einziges Dokument setzen, geben die Kapitelgrenzen über `content.chapters` vor: Die Engine fasst aufeinanderfolgende Kapitel desselben Stils zusammen und beginnt bei einem Stilwechsel jeweils eine neue Seite.
 
-In der Sandbox wählt das Kapitelstil-Menü oben im Bedienfeld Gestaltung (in einem Buch in mehreren Sprachen neben dem Sprachschalter), was das Bedienfeld bearbeitet: das Buch oder einen seiner Stile. Ist ein Stil gewählt, zeigt das Bedienfeld ihn über dem Buch, und was Sie ändern, wird im Stil als sein Unterschied zum Buch gespeichert; eine Zeile unter dem Menü benennt den Stil um, löscht ihn und kehrt zum Buch zurück, und **Neuer Kapitelstil** im Menü legt einen neuen an. Ein Kapitel erhält einen Stil über sein Menü im Bedienfeld Kapitel, das die Zeile `chapterStyle:` für es schreibt; sein Eintrag zeigt den Namen des Stils. Während ein Stil bearbeitet wird, trägt ein Feld, das der Stil festlegt, seine Markierung, deren Menü den Wert des Buches zurückholt oder den Wert des Stils zu dem des Buches macht. In einem Buch in mehreren Sprachen werden die Stile in der Ebene gespeichert, die das Bedienfeld bearbeitet: in den Einstellungen aller Sprachen oder in der angezeigten Ausgabe. Ein Kapitel im Stil seines Teils zeigt diesen Stil in seiner Zeile, und der erste Eintrag seines Menüs lautet „Stil des Teils: …“.
+**Bedienung in der Sandbox.** Oben im Bedienfeld *Gestaltung* (bei mehrsprachigen Büchern direkt neben dem Sprachschalter) wählen Sie über das Kapitelstil-Menü, ob Sie das Gesamtbuch oder einen bestimmten Stil bearbeiten. Ist ein Stil aktiv, blendet das Bedienfeld seine Werte über den Buchvorgaben ein und speichert jede Änderung gezielt als Abweichung im Stil. Eine Leiste direkt unter dem Menü ermöglicht das Umbenennen, Löschen oder Zurückkehren zum Buch; über **Neuer Kapitelstil** legen Sie weitere Stile an. Um einem Kapitel einen Stil zuzuweisen, nutzen Sie dessen Menü im Bedienfeld *Kapitel*, das die `chapterStyle:`-Zeile automatisch einfügt und den Stilnamen in der Kapitelzeile anzeigt. Während der Stilbearbeitung tragen überschriebene Felder eine Markierung, über deren Kontextmenü Sie den Buchwert wiederherstellen oder den Stilwert auf das ganze Buch übertragen können. Bei mehrsprachigen Büchern speichert die Sandbox Stile stets in der gerade bearbeiteten Ebene (entweder sprachübergreifend oder sprachspezifisch). Folgt ein Kapitel dem Stil seines Teils, zeigt die Kapitelzeile diesen Stil an, und der erste Menüeintrag lautet „Stil des Teils: …“.
 
 ### Ein Teil in einem Kapitelstil
 
-Ein Teil kann alle seine Kapitel in einem Stil setzen: Die Zeile `:::part` nennt ihn mit `style`, und das Kapitel, das diese Zeile eröffnet, und alle folgenden bis zum nächsten Teil werden darin gesetzt.
+Ein `:::part` kann sämtliche Kapitel seines Buchteils automatisch in einem Kapitelstil setzen. Nennen Sie den gewünschten Stil über `style` in der öffnenden Zeile – dann gilt er für das so eröffnete Kapitel und alle nachfolgenden bis zum nächsten Teil:
 
 ```markdown
 :::part{number="IV" title="Anhänge" style="appendix"}
@@ -1539,4 +1542,4 @@ Ein Teil kann alle seine Kapitel in einem Stil setzen: Die Zeile `:::part` nennt
 # Anhang A
 ```
 
-Das eigene `chapterStyle:` eines Kapitels hat Vorrang vor dem seines Teils, und ein Teil, der keinen Stil nennt, setzt seine Kapitel in den Einstellungen des Buches. Die Zeile `:::part` steht am Anfang des Kapitels, das den Teil eröffnet, vor seiner Überschrift: Nennt sie einen Stil, nachdem der Text des Kapitels begonnen hat, gibt es eine Warnung `partStyleMidChapter`, und der Stil beginnt mit dem nächsten Kapitel. Ein für sich gesetztes Kapitel übernimmt den Stil seines Teils aus der Fortsetzung (`continuation.part.style`, die `continuationAfter()` liefert), wie Titel und Palette des Teils. Ein Stil, den `chapterStyles` nicht hat und den `chapterStyle:` oder ein Teil nennt, gibt eine Warnung `chapterStyleUnknown`, und das Kapitel wird in den Einstellungen des Buches gesetzt. Die Zeile `::section{style="…"}` aus postext 1.78, die den Stil innerhalb eines Kapitels wechselte, wird nicht mehr gelesen: Ihr Text bleibt im Kapitel, mit dessen Einstellungen, und die Zeile löst eine Warnung `partStyleMidChapter` aus; machen Sie diesen Text zu einem eigenen Kapitel in einem Teil mit diesem Stil, oder geben Sie ihm `chapterStyle:`.
+Ein eigenes `chapterStyle:` im Frontmatter eines Kapitels hat Vorrang vor dem Teil-Stil; nennt ein Teil keinen Stil, gelten für seine Kapitel die Buchvorgaben. Platzieren Sie die `:::part`-Zeile stets am Anfang des ersten Kapitels noch vor der Überschrift: Taucht sie mit einem `style` erst mitten im Kapiteltext auf, meldet Postext die Warnung `partStyleMidChapter` und wendet den Stil erst ab dem nächsten Kapitel an. Ein einzeln gesetztes Kapitel übernimmt den Teilstil aus `continuation.part.style` (geliefert von `continuationAfter()`), genau wie Titel und Palette des Teils. Verweist `chapterStyle:` oder ein Teil auf einen nicht in `chapterStyles` definierten Stil, erscheint die Warnung `chapterStyleUnknown`, und das Kapitel fällt auf die Bucheinstellungen zurück. Die in postext 1.78 eingeführte Anweisung `::section{style="…"}` zum Stilwechsel innerhalb eines Kapitels wird nicht mehr ausgewertet: Ihr Text verbleibt im laufenden Kapitel, und die Zeile löst `partStyleMidChapter` aus – lagern Sie solche Passagen stattdessen als eigenes Kapitel in einem entsprechend gestalteten Teil oder mit eigenem `chapterStyle:` aus.

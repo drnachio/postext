@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：漫画',
   sidebarTitle: '漫画设置',
-  description: 'comics属性的各项设置：漫画页的画框和格间距、分格样式、嵌字、对白框样式和角色表',
+  description: '配置 comics 对象的各项参数：漫画版心与格间距、分格边框样式、全书嵌字规范、对白框外观以及角色设定表',
   lang: 'zh',
   lastUpdated: '2026-10-19',
   readingTime: '6分钟',
   order: 18,
   parent: 'configuration',
-  plainSummary: "本页讲漫画页的设置。你可以设定页面的画框，以及分格之间留多宽的间隔。嵌字用什么字体、多大字号，也在这里选。对白框、旁白框和拟声词画成什么样子，同样在这里规定。你还可以列出角色，让每个角色用自己的样式说话。至于漫画页本身怎样写，请看漫画指南。",
+  plainSummary: "本参考页详细介绍漫画页、漫画条和跨页的所有配置选项。你可以设定漫画版心边距、分格之间的留白间距，以及分格边框和背景的绘制方式。全书统一的嵌字字体、字号行距，以及对白框、旁白框和拟声词的视觉样式，也都在这里集中管理。你还可以建立一份角色表，为不同人物指定专属的对白框风格、色彩或字体。如果你想了解如何在正文中编写分格与对白标记，请参阅漫画指南。",
 };
 
 # 配置：漫画
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## 漫画
 
-`comics`属性配置漫画页（`:::page`）、漫画条（`:::strip`）和跨页，包括画框和格间距（分格就从画框中切出）、分格样式、嵌字、对白框样式以及角色表。只有含漫画的文档才读取它：没有漫画的文档，排版结果与以前完全相同；有漫画但没有`comics`一节的文档，采用该语言的默认值。漫画的标记写法和嵌字方式见[漫画](/zh/docs/comics)。
+`comics` 属性用于统一配置漫画页（`:::page`）、漫画条（`:::strip`）与跨页版面，涵盖版心画框与格间距（分格即从该区域切分而来）、分格样式、嵌字规范、对白框造型以及角色表。
+
+只有包含漫画内容的文档才会读取这一配置节；普通正文书籍会完全忽略它。如果一本漫画书没有显式配置 `comics`，Postext 会根据文档语言自动采用一套合理的默认值。关于漫画分格与嵌字标记的具体写法，请参阅[漫画](/zh/docs/comics)指南。
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>一行中各分格的顺序。<code>'auto'</code>在从右到左的文档、竖排文档以及日文和繁体中文中从右往左读，否则按<code>artDirection</code>的方向读（简体中文和韩文也是如此）。页面的<code>direction</code>属性可以覆盖它。<code>page.binding: 'auto'</code>时，漫画从右往左读的书采用右翻（右侧装订）。</td>
+      <td>每一行中分格的阅读顺序。设为 <code>'auto'</code> 时，从右向左阅读的文档、竖排文档以及日文和繁体中文文档采用从右往左读，其余语言（包括简体中文与韩文）则跟随 <code>artDirection</code> 的方向。单页的 <code>direction</code> 属性可覆盖此项；当 <code>page.binding</code> 为 <code>'auto'</code> 时，从右往左阅读的漫画书会自动采用右侧装订（右翻）。</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>画稿绘制时设想的阅读方向：日本漫画为<code>'rtl'</code>。</td>
+      <td>画稿绘制时预设的阅读方向：例如日本漫画应设为 <code>'rtl'</code>。</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把阅读方向与<code>artDirection</code>相反的页面上的画面左右翻转。分格写<code>mirror=false</code>时保持原画。</td>
+      <td>当页面的阅读方向与 <code>artDirection</code> 相反时，自动将该页分格中的画面左右镜像翻转。若某分格不希望翻转，可单独标注 <code>mirror=false</code>。</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>页面的页边距</td>
-      <td>漫画页自己的页边距（<code>top</code>、<code>bottom</code>、<code>left</code>、<code>right</code>、<code>mirror</code>）。分格从这些页边距以内的区域切出；未设置时，从页面的版心切出。</td>
+      <td>漫画页专属的页边距（<code>top</code>、<code>bottom</code>、<code>left</code>、<code>right</code>、<code>mirror</code>）。分格从这些边距围成的区域内切出；未设置时，直接沿用页面的常规版心。</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>行与行之间的距离。页面的<code>gutter</code>属性可以覆盖它。</td>
+      <td>横向格缝（上下行之间的间隔距离）。可被单页的 <code>gutter</code> 属性覆盖。</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>同一行中左右相邻的分格之间的距离。</td>
+      <td>纵向格缝（同一行内左右相邻分格之间的间隔距离）。</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>见下文</td>
-      <td>默认的分格样式。</td>
+      <td>全书所有分格的默认基础样式。</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>命名分格样式，用<code>:::page&#123;style=…&#125;</code>或<code>::panel&#123;style=…&#125;</code>选取。每个样式有一个<code>id</code>、一个可选的<code>name</code>（只用于编辑器界面）和分格样式的各个字段；未设置的字段沿用<code>panel</code>。</td>
+      <td>命名分格样式列表，可通过 <code>:::page&#123;style=…&#125;</code> 或 <code>::panel&#123;style=…&#125;</code> 调用。每项包含必填的 <code>id</code>、可选的 <code>name</code>（仅用于编辑器界面）以及任意分格样式字段；未填字段自动沿用 <code>panel</code>。</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>见下文</td>
-      <td>全书所有对白框的字体、字号和嵌字规范。</td>
+      <td>全书所有对白框共用的字体、字号与嵌字排版规范。</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>九种内置样式</td>
-      <td>按种类划分的对白框样式。内置样式始终存在；id与内置样式相同的条目修改该样式，新id的条目添加一个以<code>speech</code>为基础的样式。</td>
+      <td>按种类定义的对白框样式数组。九种内置样式始终可用：使用与内置样式相同的 <code>id</code> 即可覆写调整该样式，传入新 <code>id</code> 则会基于 <code>speech</code> 派生出一种全新样式。</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>角色（见<a href="#角色表">角色表</a>）。</td>
+      <td>书中登场的角色列表（参见<a href="#角色表">角色表</a>）。</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在漫画页上印书眉和页码。关闭时，漫画页上只有分格，但页码照样计数。</td>
+      <td>是否在漫画页上印出书眉与页码。关闭时，漫画页画面仅显示分格，但页码仍正常递增计数。</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>未设置</td>
-      <td>用于页面不是纸页的宿主：把漫画页排在一张印刷纸页上（<code>width</code>、<code>height</code>、<code>margins</code>），缩放到<code>fitWidth</code> px宽（高度最多<code>fitHeight</code> px），放在页面顶部。沙盒的HTML阅读器会设置它；它从不随文档保存。</td>
+      <td>供非印刷纸页型宿主环境使用：将漫画页排在一张虚拟印刷纸页上（<code>width</code>、<code>height</code>、<code>margins</code>），等比缩放到 <code>fitWidth</code> px 宽（高度不超过 <code>fitHeight</code> px）置于页面顶部。沙盒的 HTML 阅读器会自动设置这一项；该配置不会随文档保存。</td>
     </tr>
   </tbody>
 </table>
 
 ### 分格样式
 
-`comics.panel`以及`comics.panelStyles`的每个条目：
+`comics.panel` 为全书分格确立默认外观；`comics.panelStyles` 中的每一项则用于定义可复用的变体样式（例如回忆段落、夜景或无边框出血格），未指定的字段都会自动沿用默认分格样式。
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>边框粗细；<code>0</code>表示不画边框。边框沿分格的轮廓描画。</td>
+      <td>沿分格轮廓描画的边框粗细；设为 <code>0</code> 则不画边框。</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>黑色</td>
-      <td>边框颜色（可链接调色板）。</td>
+      <td>边框颜色（支持关联调色板条目）。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>矩形分格的圆角半径，最大为较短边的一半。被斜线切出的分格保持尖角。</td>
+      <td>矩形分格的圆角半径，上限为较短边的一半。由斜切格缝切出的分格始终保持尖角。</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>干净的直线、略带抖动的手绘线（以分格为种子生成，所以每次排版都一样），或者不画。</td>
+      <td>绘制干净利落的直线、略带抖动的手绘质感线条（以分格为种子生成，每次排版结果完全一致），或者不画边框。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>白色</td>
-      <td>画面底下的底色，也就是空分格的颜色，以及画面完整显示时四周空出的色带的颜色。</td>
+      <td>画稿底下的衬底颜色——在空白分格中可见，也会显示在以 <code>contain</code> 模式完整放置画面后四周留出的色带处。</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code>裁切画面以填满分格，但绝不切进安全区；<code>contain</code>完整显示画面。</td>
+      <td><code>cover</code> 会缩放并裁切画面以填满分格，但绝不切入画稿的安全区；<code>contain</code> 则完整呈现整幅画面而不做裁切。</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>使用这个样式的分格，在每条贴着画框的边上越过画框，延伸到裁切线和出血位。</td>
+      <td>应用此样式的分格，在每一条贴合画框边界的边上都会越出画框，直抵裁切线与出血位。</td>
     </tr>
   </tbody>
 </table>
 
 ### 嵌字
 
-`comics.lettering`设定全书所有对白框的嵌字。全书只有一个字号：对白框样式可以按比例缩放它（`fontScale`），但文字从不为了放进对白框而缩小。
+统一稳定的字号与字体尺度，是漫画页面读起来顺畅自然的关键。`comics.lettering` 为全书对白框设定了一套基准字号与嵌字风格：各对白框样式可通过 `fontScale` 按比例缩放字号，但 Postext 绝不会为了把台词硬塞进狭窄的对白框而擅自缩小字号。
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>按语言</td>
-      <td>嵌字字体。未设置时为<code>Comic Neue</code>；日文为<code>Zen Antique</code>，简体中文为<code>Noto Sans SC</code>，繁体中文为<code>LXGW WenKai TC</code>，阿拉伯文、波斯文和乌尔都文为<code>Playpen Sans Arabic</code>，希腊文和西里尔文为<code>Comic Relief</code>（<code>defaultComicFont(locale)</code>）。</td>
+      <td>基础嵌字字体。留空时，Postext 会通过 <code>defaultComicFont(locale)</code> 按文档语言挑选合适字体：拉丁文字为 <code>Comic Neue</code>，日文为 <code>Zen Antique</code>，简体中文为 <code>Noto Sans SC</code>，繁体中文为 <code>LXGW WenKai TC</code>，阿拉伯文、波斯文与乌尔都文为 <code>Playpen Sans Arabic</code>，希腊文与西里尔文为 <code>Comic Relief</code>。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>对白框文字的字号。印刷页面上的漫画嵌字通常在7到9 pt之间。</td>
+      <td>对白框文字的基准字号。印刷漫画的常规嵌字通常在 7 到 9 pt 之间。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>行与行之间的距离，以字号的倍数表示。保持默认值时，竖排以及中文和日文的对白框取1.5，阿拉伯文取1.45。</td>
+      <td>行距，以字号的倍数表示。保持默认值时，竖排以及中文、日文对白框会自动放宽至 1.5 倍行距，阿拉伯文则采用 1.45 倍。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>黑色</td>
-      <td>文字颜色。</td>
+      <td>全书对白框的默认文字颜色。</td>
     </tr>
     <tr>
       <td><code>bold</code>、<code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把全部嵌字排成粗体或斜体。中文、日文和阿拉伯文的嵌字从不倾斜。</td>
+      <td>将全部嵌字设为粗体或斜体。中文、日文与阿拉伯文的嵌字从不做斜体倾斜处理。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>字与字之间额外增加的距离；<code>em</code>相对于文字字号。阿拉伯文从不加字距。字距不改变字形：合字保留。</td>
+      <td>字与字之间额外增加的间距；以 <code>em</code> 为单位时相对于当前对白框字号计算。阿拉伯文不应用字距，且字距调整不会拆断既有的连字（ligature）。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code>让日文、繁体中文以及所有竖排的文档竖排嵌字，其他一律横排。台词行加上<code>vertical</code>或<code>horizontal</code>标记，可以让这一行单独改用另一种排法（见<a href="/zh/docs/comics#嵌字">漫画 › 嵌字</a>）。</td>
+      <td>设为 <code>'auto'</code> 时，日文、繁体中文以及所有竖排文档采用竖排嵌字，其余一律横排。单条台词可通过 <code>vertical</code> 或 <code>horizontal</code> 标记单独改写排法（参见<a href="/zh/docs/comics#嵌字">漫画 › 嵌字</a>）。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>全部大写，这是美式和欧式嵌字的传统样式。没有大小写之分的文字保持原样。</td>
+      <td>将对白设为全大写字母——这是美式与欧式漫画的传统嵌字样式。没有大小写之分的文字保持原样。</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>省略对白框末尾的句号（日本漫画中的<code>。</code>）。<code>'auto'</code>：只用于日文和中文。</td>
+      <td>省略对白框末尾的句号（如日本漫画惯例中的 <code>。</code>）。设为 <code>'auto'</code> 时仅对日文与中文生效。</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把破折号嵌成<code>--</code>，这是美式嵌字的习惯。</td>
+      <td>将长破折号排作 <code>--</code>，遵循传统美式漫画嵌字习惯。</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>对白框与所在分格边框之间保留的距离。紧贴边框的旁白框不受它限制。</td>
+      <td>对白框外沿与所在分格边框之间保留的安全内距。紧贴边框摆放的旁白框（<code>butt: true</code>）不受此约束。</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>同一说话人连续的两个对白框：框体合成一条轮廓，用一段细颈相连，或者保持分开。台词行可以用<code>join</code>或<code>join=false</code>单独指定。</td>
+      <td>同一说话人连续两个对白框的衔接方式：框体合成一条轮廓（<code>'butt'</code>）、用一段细颈相连（<code>'connector'</code>），或各自保持分开（<code>'none'</code>）。单条台词可通过 <code>join</code> 或 <code>join=false</code> 单独覆盖。</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>竖排嵌字时，对白框中一列最多的字数。拟声词五个字后换列。</td>
+      <td>竖排嵌字时，对白框内每一纵栏最多容纳的字数。拟声词每满五个字换栏。</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>对白框为了放进分格而改变形状时，不会因此拆开中文词语：首选形状里完整的词，新的分行每拆开一个，代价都高于一个读序错乱的对白框，所以排版会先移动对白框或调整顺序。日文嵌字按文节断行，不受影响。设为<code>false</code>时按postext 1.27的方式嵌字；1.28之前保存、含有漫画的文档按<code>false</code>读取。</td>
+      <td>防止对白框为了挤进分格而改变形状时把中文词语从中间生硬拆散。如果在首选框形里原本完整的词语因换形而被拆开，每次拆词的惩罚代价都高于读序调整，因此排版会优先移动对白框位置或调换候选方案。按文节断行的日文嵌字不受此影响。设为 <code>false</code> 可恢复 postext 1.27 的嵌字方式；1.28 之前保存且含漫画的文档在读取时默认按 <code>false</code> 处理。</td>
     </tr>
   </tbody>
 </table>
 
 ### 对白框样式
 
-`comics.balloonStyles`的每个条目叠加在id相同的内置样式（`speech`、`thought`、`whisper`、`shout`、`radio`、`caption`、`inner`、`note`、`sfx`）之上；id是新的时，叠加在`speech`之上。下表的默认值是`speech`的；每种内置样式改变了哪些值，见[漫画](/zh/docs/comics#对白框样式)页。以`em`为单位的长度相对于对白框文字的字号。
+`comics.balloonStyles` 中的每一项都会叠加在对应 `id` 的九种内置样式（`speech`、`thought`、`whisper`、`shout`、`radio`、`caption`、`inner`、`note`、`sfx`）之上；如果传入的是全新的 `id`，则会以 `speech` 为基础进行派生。下表列出的默认值对应 `speech`；各内置样式具体修改了哪些属性，请参阅[漫画](/zh/docs/comics#对白框样式)页面。所有以 `em` 为单位的长度均相对于当前对白框自身的文字字号计算。
 
 <table>
   <thead>
@@ -302,67 +304,67 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必填</td>
-      <td>台词行用来指定这个样式的词：<code>ben&#123;whisper&#125;: …</code>或<code>style=whisper</code>。</td>
+      <td>台词行用来引用该样式的标识符，例如 <code>ben&#123;whisper&#125;: …</code> 或 <code>style=whisper</code>。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称，只用于编辑器界面。</td>
+      <td>便于阅读的名称，仅在编辑器界面中显示。</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>围绕文字的轮廓。<code>'none'</code>把文字直接排在画面上。</td>
+      <td>围绕文字的框体轮廓形状。<code>'none'</code> 会把文字直接排在画面上方。</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>白色</td>
-      <td>对白框的填充色。</td>
+      <td>对白框内部的填充色。</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>黑色</td>
-      <td>轮廓颜色。</td>
+      <td>轮廓描边颜色。</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>轮廓粗细。</td>
+      <td>轮廓描边粗细。</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>虚线轮廓（耳语）。</td>
+      <td>使用虚线轮廓（常见于耳语对白）。</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>双线轮廓。</td>
+      <td>使用双线轮廓。</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>轮廓像手绘线那样抖动的程度，取0到1；抖动以对白框为种子生成，所以每次排版都一样。</td>
+      <td>轮廓呈现手绘抖动感的程度，取值 0 到 1；抖动以对白框为种子生成，因此每次排版结果完全一致。</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td><code>'oval'</code>所用超椭圆的指数：2是标准椭圆，数值越大越接近方形。</td>
+      <td><code>'oval'</code> 所用超椭圆的指数：2 为标准椭圆，数值越大，边角越趋向方形。</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>爆炸形的尖刺数；<code>0</code>表示按周长计算。</td>
+      <td>爆炸形轮廓的尖刺数量；设为 <code>0</code> 时根据周长自动计算。</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
@@ -374,122 +376,122 @@ const config: PostextConfig = {
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>文字与轮廓之间的空白。</td>
+      <td>文字块与框体轮廓之间的内边距留白。</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>断行时文字块力求达到的宽高比（横排嵌字）。</td>
+      <td>横排嵌字断行时，文字块力求接近的目标宽高比。</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>尾巴。</td>
+      <td>指向说话人的对白尾巴样式。</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>尾巴从轮廓伸出处的宽度。</td>
+      <td>尾巴从轮廓边缘伸出处的根部宽度。</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>尾巴伸向说话人的长度，以从轮廓到嘴的距离的比例表示。</td>
+      <td>尾巴伸向说话人的长度，以轮廓到目标锚点距离的比例表示。</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>尾巴指向哪里：锚点的嘴，或者它的头（心声对白框）。</td>
+      <td>尾巴指向的说话人锚点：<code>'mouth'</code> 指向嘴部（口述对白），<code>'head'</code> 指向头部（心声气泡）。</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>台词行没有固定位置时对白框放在哪里：由嵌字安排，或者放在分格的某个角或某条边上。</td>
+      <td>当台词行未固定坐标时的默认落位：由嵌字引擎自动安排，或停靠到分格的指定角落或边沿。</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把放在角上或边上的对白框紧贴分格边框（旁白框）。</td>
+      <td>让停靠在角落或边沿的对白框紧贴分格边框摆放（旁白框常用）。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>嵌字字体</td>
-      <td>这个样式的字体。<code>sfx</code>默认使用该语言的拟声词字体：<code>Bangers</code>，日文、希腊文和西里尔文为<code>Dela Gothic One</code>，简体中文为<code>ZCOOL KuaiLe</code>，繁体中文为<code>LXGW WenKai TC</code>，阿拉伯文为<code>Lalezar</code>（<code>defaultComicSfxFont(locale)</code>）。</td>
+      <td>该样式使用的字体。内置的 <code>sfx</code> 样式会通过 <code>defaultComicSfxFont(locale)</code> 自动选用对应语言的拟声词展示字体：拉丁文字为 <code>Bangers</code>，日文、希腊文与西里尔文为 <code>Dela Gothic One</code>，简体中文为 <code>ZCOOL KuaiLe</code>，繁体中文为 <code>LXGW WenKai TC</code>，阿拉伯文为 <code>Lalezar</code>。</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>文字字号，以嵌字字号的倍数表示。</td>
+      <td>文字字号倍率，相对于 <code>comics.lettering.fontSize</code> 计算。</td>
     </tr>
     <tr>
       <td><code>bold</code>、<code>italic</code></td>
       <td><code>boolean</code></td>
       <td>同嵌字设置</td>
-      <td>粗体或斜体文字。</td>
+      <td>覆盖该对白框样式的粗体或斜体设置。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>同嵌字设置</td>
-      <td>文字颜色。</td>
+      <td>该样式的文字颜色。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>同嵌字设置</td>
-      <td>这个样式全部大写。</td>
+      <td>为该样式启用全大写转换。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>同嵌字设置</td>
-      <td>字与字之间额外增加的距离。</td>
+      <td>该样式额外增加的字距。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>对白框内文字行的对齐方式。</td>
+      <td>对白框内部各行文字的水平对齐方式。</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>无</td>
-      <td>围绕字形画出的描边的宽度，让文字压在画面上也能看清（拟声词）。</td>
+      <td>围绕字形外围绘制的保护性描边宽度，让拟声词或无框文字压在精细画稿上依然清晰醒目。</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>白色</td>
-      <td>描边的颜色。</td>
+      <td>文字保护描边的颜色。</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>按顺时针旋转的角度。台词行的<code>rotate</code>属性优先。</td>
+      <td>顺时针旋转角度（单位：度）。台词行自身的 <code>rotate</code> 属性优先级更高。</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>字母倾斜的角度，在<code>rotate</code>之前应用：正值向前倾，如斜体；负值向后倾。透视中的物体（招牌、书的封面）上写的字，用<code>rotate</code>贴合其上边，用<code>skew</code>贴合其两侧。台词行的<code>skew</code>属性优先。</td>
+      <td>字符倾角（单位：度，在 <code>rotate</code> 之前应用）：正值向前倾（类似斜体），负值向后倾。在倾斜透视的物体（如招牌、书封）上嵌字时，可用 <code>rotate</code> 贴合其顶边，再用 <code>skew</code> 贴合其两侧边线。台词行自身的 <code>skew</code> 属性优先。</td>
     </tr>
   </tbody>
 </table>
 
 ### 角色表
 
-`comics.cast`的每个条目描述一个角色：
+在 `comics.cast` 中登记角色后，剧本里的每个说话人键就能关联到一个规范的显示名称（用于 HTML 导出、流式 EPUB 导出以及编辑器界面），同时还能为特定人物定制专属的对白框样式、字色、底色或字体。
 
 <table>
   <thead>
@@ -505,50 +507,50 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必填</td>
-      <td>脚本和画面锚点所用的说话人键。</td>
+      <td>漫画剧本与画面锚点中使用的说话人键。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>HTML输出和流式EPUB在该角色的台词前印出的名字，编辑器里也显示它。</td>
+      <td>HTML 与流式 EPUB 输出时印在该角色台词前的显示名称，同时也会显示在编辑器界面中。</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>该角色未指定样式的台词所用的样式。</td>
+      <td>该角色未显式指定样式的台词所默认使用的对白框样式。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>同样式设置</td>
-      <td>该角色对白框的文字颜色。</td>
+      <td>该角色对白框的默认文字颜色。</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>同样式设置</td>
-      <td>该角色对白框的填充色。</td>
+      <td>该角色对白框的默认背景填充色。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>同样式设置</td>
-      <td>该角色对白框的字体。</td>
+      <td>该角色对白框的默认字体。</td>
     </tr>
   </tbody>
 </table>
 
-台词行自己的`color`和`font`优先于角色表，角色表又优先于对白框样式。漫画中的每种颜色都可以取自调色板条目，像其他链接到调色板的颜色一样随调色板变化。
+样式覆盖遵循“局部优先”的层叠规则：单条台词自身的 `color` 与 `font` 会覆盖角色表设定，而角色表设定又会覆盖对白框样式。漫画中的所有颜色字段都支持绑定调色板条目，只要调整整本书的调色板，所有关联颜色都会同步更新。
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => 每个字段都已填好；字体为Zen Antique和Dela Gothic One
+// => 已补全全部字段；字体自动选用 Zen Antique 与 Dela Gothic One
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => 全部是默认值时为undefined
+// => 所有值均为语言默认值时返回 undefined
 
-const shout = pickBalloonStyle(resolved, 'shout'); // 内置的shout，加上本书的修改
-const night = pickPanelStyle(resolved, 'night');   // 命名分格样式，没有时为默认分格
+const shout = pickBalloonStyle(resolved, 'shout'); // 内置 shout 样式叠加本书自定义修改
+const night = pickPanelStyle(resolved, 'night');   // 命名分格样式，找不到时回退至默认分格
 ```

@@ -8,6 +8,7 @@ import { TutorialVideo } from "./TutorialVideo";
 import { YouTubeVideo } from "./YouTubeVideo";
 import { Screenshot } from "./Screenshot";
 import { TableFit } from "./TableFit";
+import { DocsPre } from "./DocsPre";
 import { literalStringExpressions } from "@/lib/mdx/mdxStrings";
 import { NewTabNote } from "@/components/ui/NewTabNote";
 
@@ -65,6 +66,7 @@ const components = {
   h2: createHeading(2),
   h3: createHeading(3),
   a: MdxLink,
+  pre: DocsPre,
   ...illustrations,
   CodePenExample,
   TutorialVideo,

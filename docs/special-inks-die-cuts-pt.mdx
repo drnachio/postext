@@ -3,27 +3,29 @@
 export const metadata = {
   title: 'Tintas especiais e facas',
   sidebarTitle: 'Tintas especiais e facas',
-  description: 'Quintas cores, tintas metálicas e fluorescentes, hot stamping, branco opaco e verniz como cores especiais com acabamento, e facas especiais: furos que atravessam uma ou mais folhas, cantos arredondados e livros recortados, a linha de faca no PDF, o preflight e como cada visualizador os mostra',
+  description: 'Quintas cores e acabamentos especiais (tintas metálicas, fluorescentes, hot stamping, branco opaco e verniz) e facas especiais (furos passantes, cantos arredondados e livros recortados): geração de chapas em PDF, preflight e renderização em cada visualizador.',
   lang: 'pt',
   lastUpdated: '2026-11-14',
   readingTime: '14 min',
   order: 41,
-  plainSummary: 'Esta página trata dos extras que uma gráfica acrescenta a um livro além das quatro tintas de sempre. Uma quinta cor pode ser uma cor de marca exata, uma tinta ouro ou prata, um hot stamping brilhante, uma tinta fluorescente muito viva, um branco para papel kraft ou colorido, ou um verniz transparente. Cada uma é uma cor do livro marcada com o que ela é, e o PDF dá a cada uma a sua própria chapa para a gráfica. Uma faca especial corta um furo através das páginas, arredonda os cantos ou recorta o livro numa forma. Os furos são definidos nas configurações, o texto os contorna e o PDF desenha a linha que a faca segue.',
+  plainSummary: 'Esta página mostra como configurar acabamentos gráficos especiais que vão além das quatro tintas tradicionais. Você pode definir uma quinta cor exata de marca, tintas metálicas, hot stamping, cores fluorescentes, branco opaco para papéis escuros ou verniz localizado, garantindo que cada um saia na sua própria chapa no PDF. Também explica como criar facas especiais para abrir janelas e furos através das páginas, arredondar cantos ou recortar o livro em um formato personalizado. Nos textos corridos, as linhas contornam esses cortes automaticamente, enquanto o PDF traça a linha exata da faca para a gráfica.',
 };
 
 # Tintas especiais e facas
 
-**Uma tinta especial é uma cor especial com um acabamento. Uma faca especial é uma forma das configurações que corta as folhas.**
+**Uma tinta especial é uma cor especial combinada a um acabamento. Uma faca especial é uma forma configurada no projeto para cortar as folhas.**
 
-As duas fazem parte da forma do livro, por isso as duas ficam nas configurações. Um acabamento nunca move uma linha: a diagramação vê uma cor, o PDF vê uma tinta numa chapa própria, e os visualizadores decidem como mostrá-la. Uma faca muda a página, porque o texto se afasta do furo, mas o Markdown só nomeia a faca onde o conteúdo precisa dela.
+Como definem a materialidade e o formato físico do livro, ambas ficam centralizadas nas configurações. Um acabamento nunca altera a paginação nem desloca uma linha sequer: o motor de diagramação vê apenas uma cor, o PDF a separa em uma chapa própria para a gráfica e cada visualizador escolhe a melhor forma de simulá-la. Já a faca interfere diretamente na mancha gráfica, porque o texto contorna o furo — no Markdown, basta indicar o nome da faca apenas nos trechos em que o conteúdo pede esse recorte.
+
+<Illustration name="SpecialInksDieCuts" data='{"title":"Chapas de tintas especiais e contorno de texto em facas","desc":"O PDF separa CMYK, cores especiais, vernizes ou hot stamping e a linha de faca; o motor ainda contorna automaticamente qualquer furo.","caption":"Separe tintas especiais para a gráfica e deixe o texto contornar as facas sem jamais invadir o corte.","platesTitle":"Separação de chapas e acabamentos","cmykPlate":"Quadricromia base do livro","spotPlate":"Cor especial Pantone / corporativa","varnishPlate":"Verniz localizado ou hot stamping","dieLinePlate":"Traço vetorial de corte e vinco","cutoutTitle":"Faca com fluxo inteligente","cutoutSub":"dieCuts + área de respiro","dieHole":"Furo","textWrap":"O texto contorna a faca automaticamente"}' />
 
 <YouTubeVideo film="specialInks" />
 
 ## Quintas cores
 
-Uma quinta cor é qualquer tinta que o trabalho imprime além do ciano, do magenta, do amarelo e do preto: um Pantone que precisa bater exatamente, uma cor corporativa preparada pelo fabricante de tintas ou uma das tintas especiais descritas abaixo. No Postext ela é uma cor especial, uma cor com `model: 'spot'` cujo `spot` nomeia a tinta, dá a aparência dela a 100 % em CMYK (o equivalente que uma prova mostra) e a retícula. Um arquivo CMYK ou PDF/X a imprime numa chapa `Separation` com o nome da tinta; a tela e um arquivo RGB pintam o `hex` dela. [Cores especiais](/pt/docs/configuration-pdf-output#cores-especiais) explica o modelo por inteiro.
+Na produção gráfica, uma quinta cor é qualquer tinta impressa além da quadricromia tradicional (ciano, magenta, amarelo e preto): um Pantone que exige fidelidade absoluta, uma tinta corporativa formulada sob medida ou uma das tintas especiais descritas a seguir. No Postext, ela é configurada como uma cor especial (`model: 'spot'`), cujo objeto `spot` informa o nome da tinta, seu equivalente a 100 % em CMYK (usado em provas de cor) e a retícula. Em arquivos CMYK ou PDF/X, ela sai em uma chapa `Separation` dedicada com o nome da tinta; na tela e em arquivos RGB, usa-se o valor `hex`. Confira todos os detalhes do modelo em [Cores especiais](/pt/docs/configuration-pdf-output#cores-especiais).
 
-A [tabela de tintas](/pt/docs/configuration-pdf-output#a-tabela-de-tintas) (`print.inks`) é onde uma tinta é descrita tal como a gráfica vai recebê-la, seja qual for o nome que as cores, as imagens SVG e os arquivos importados lhe dão: o nome da chapa, os aliases, se ela imprime em quadricromia, o equivalente, a sobreimpressão e, para uma tinta especial, o acabamento.
+A [tabela de tintas](/pt/docs/configuration-pdf-output#a-tabela-de-tintas) (`print.inks`) centraliza como cada tinta deve ser entregue à gráfica, independentemente do nome que a paleta, os arquivos SVG ou os documentos importados lhe dão: o nome oficial da chapa, seus apelidos (*aliases*), se ela imprime em quadricromia, o equivalente CMYK, a sobreimpressão e, para tintas especiais, o acabamento.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -42,7 +44,7 @@ const config: PostextConfig = {
 
 ## Acabamentos
 
-Uma cor especial sem acabamento é uma tinta comum. Com um, é uma tinta especial:
+Uma cor especial sem acabamento funciona como uma tinta comum. Ao associar um acabamento a ela, você passa a ter uma tinta especial:
 
 <table>
   <thead>
@@ -53,22 +55,22 @@ Uma cor especial sem acabamento é uma tinta comum. Com um, é uma tinta especia
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>metallic</code></td><td>Uma tinta com pigmento metálico: ouro, prata, cobre (Pantone 871–877 C, as séries 8000 e 10000).</td><td><code>satin</code> por padrão, ou <code>gloss</code> ou <code>matte</code></td></tr>
-    <tr><td><code>foil</code></td><td>Hot stamping: uma película aplicada na folha por um clichê aquecido depois da impressão. A chapa é a arte da qual se faz o clichê.</td><td><code>gloss</code> por padrão, ou <code>satin</code> ou <code>matte</code></td></tr>
-    <tr><td><code>fluorescent</code></td><td>Uma tinta mais viva que qualquer mistura de quadricromia (Pantone 801–814 C).</td><td>nenhum</td></tr>
-    <tr><td><code>white</code></td><td>Um branco opaco, para papel kraft, papel colorido ou filme, em geral aplicado sob as cores.</td><td>nenhum</td></tr>
-    <tr><td><code>varnish</code></td><td>Uma camada transparente em áreas escolhidas (verniz UV localizado, um verniz fosco ou soft touch).</td><td><code>gloss</code> por padrão, ou <code>satin</code>, <code>matte</code> ou <code>softTouch</code></td></tr>
+    <tr><td><code>metallic</code></td><td>Tinta com pigmento metálico, como ouro, prata ou cobre (Pantone 871–877 C e séries 8000 e 10000).</td><td><code>satin</code> por padrão, ou <code>gloss</code> ou <code>matte</code></td></tr>
+    <tr><td><code>foil</code></td><td>Hot stamping: película aplicada à folha por um clichê aquecido após a impressão. A chapa corresponde à arte usada para gravar o clichê.</td><td><code>gloss</code> por padrão, ou <code>satin</code> ou <code>matte</code></td></tr>
+    <tr><td><code>fluorescent</code></td><td>Tinta de altíssima vivacidade, impossível de reproduzir na mistura de quadricromia (Pantone 801–814 C).</td><td>nenhum</td></tr>
+    <tr><td><code>white</code></td><td>Branco opaco para papel kraft, papéis coloridos ou filme, geralmente aplicado como base sob as demais cores.</td><td>nenhum</td></tr>
+    <tr><td><code>varnish</code></td><td>Camada transparente aplicada em áreas selecionadas (verniz UV localizado, verniz fosco ou soft touch).</td><td><code>gloss</code> por padrão, ou <code>satin</code>, <code>matte</code> ou <code>softTouch</code></td></tr>
   </tbody>
 </table>
 
 ```ts
 interface InkFinish {
   kind: 'metallic' | 'foil' | 'fluorescent' | 'white' | 'varnish';
-  sheen?: 'gloss' | 'satin' | 'matte' | 'softTouch';   // Ignorado nas tintas fluorescentes e brancas.
+  sheen?: 'gloss' | 'satin' | 'matte' | 'softTouch';   // Ignorado em tintas fluorescentes e brancas.
 }
 ```
 
-O acabamento fica na cor especial (`spot.finish`) ou na entrada da tinta na tabela de tintas (`print.inks[].finish`); a da tabela prevalece. A tabela é o lugar de uma tinta que as cores não definem: um SVG ou um arquivo importado que nomeia `Gold` recebe ali o seu acabamento metálico. Um tipo que o Postext não conhece é descartado, assim como um brilho que não se aplica: nenhum numa tinta fluorescente ou branca, e soft touch só num verniz.
+Você pode declarar o acabamento na própria cor especial (`spot.finish`) ou na entrada correspondente da tabela de tintas (`print.inks[].finish`); quando ambos estiverem preenchidos, a tabela prevalece. Ela também é o lugar ideal para caracterizar tintas que não vêm da paleta do livro — um SVG ou arquivo importado que use `Gold`, por exemplo, recebe ali o seu acabamento metálico. Valores de `kind` desconhecidos pelo Postext são descartados, assim como opções de brilho incompatíveis: tintas fluorescentes e brancas não aceitam brilho, e `softTouch` aplica-se exclusivamente a vernizes.
 
 ```ts
 const config: PostextConfig = {
@@ -91,44 +93,44 @@ const config: PostextConfig = {
 
 ### Como uma tinta especial é impressa
 
-- **Uma chapa própria.** Cada tinta especial é impressa na sua própria `Separation`, com o nome de chapa que a tabela de tintas lhe dá (`pdfName`, senão o nome dela). Ela nunca passa para quadricromia, a menos que a sua entrada na tabela de tintas diga `output: 'process'`.
-- **Sobreimpressão.** Um branco e um verniz sobreimprimem, a menos que `overprint: false` diga o contrário, na cor ou na tabela de tintas: o branco fica sob as cores e o verniz sobre elas, e nenhum dos dois deve vazar as chapas. Nada do que é pintado depois vaza também uma chapa de branco ou de verniz, imagens incluídas: o branco fica sob a fotografia inteira, e os fólios ou o texto pintados depois de um verniz o deixam inteiro, como na impressora, onde o branco entra primeiro e o verniz por último. Só um branco com `overprint: false` vaza a cor que tem embaixo, para texto branco sobre um fundo colorido. As tintas metálicas, o hot stamping e as fluorescentes vazam como qualquer cor especial.
-- **Ordem na máquina.** O arquivo contém chapas, não uma ordem. O branco imprime primeiro e o verniz por último; o preflight lista os dois (`inkPressOrder`) para você informar a gráfica, que define a ordem na máquina. Onde dois vernizes se encontram, como um soft touch sobre a página inteira e um verniz brilho localizado sobre as fotografias, a máscara de acabamentos os aplica na ordem da tabela de tintas, assim como as vistas *com brilho* e *mapa de acabamentos* e o Folio: uma entrada posterior fica sobre uma anterior, e um verniz que a tabela não lista fica sobre os que ela lista. Coloque primeiro o soft touch e depois o brilho, na ordem em que entram na máquina.
-- **Trabalhos com poucas chapas.** Num trabalho com [`print.plates`](/pt/docs/configuration-pdf-output#impressão-a-duas-tintas), um branco ou um verniz que o trabalho não nomeia fica de fora, não é projetado sobre as chapas de cor, e o render avisa (`finishInkDropped`). As tintas metálicas, o hot stamping e as fluorescentes são projetados como qualquer outra cor especial.
-- **Arquivos RGB e em tons de cinza.** Um verniz não põe nada na página; os outros acabamentos pintam o seu `hex`.
+- **Chapa exclusiva.** Cada tinta especial sai em sua própria chapa `Separation`, usando o nome definido na tabela de tintas (`pdfName` ou, na falta dele, o nome da tinta). Ela nunca é convertida para quadricromia, a menos que a entrada na tabela especifique `output: 'process'`.
+- **Sobreimpressão.** Tintas brancas e vernizes sobreimprimem por padrão, salvo se `overprint: false` for configurado na cor ou na tabela de tintas: o branco serve de base sob as cores e o verniz vai por cima delas, de modo que nenhum dos dois deve vazar as demais chapas. Elementos desenhados posteriormente também não vazam a chapa de branco ou de verniz — inclusive imagens: o branco cobre toda a base sob a fotografia, e fólios ou textos aplicados sobre um verniz mantêm a camada de verniz contínua, exatamente como na impressora, onde o branco entra primeiro e o verniz por último. Um branco só vaza a cor inferior quando recebe `overprint: false`, como no caso de texto branco vazado sobre fundo colorido. Já as tintas metálicas, o hot stamping e as fluorescentes vazam normalmente como qualquer cor especial.
+- **Ordem na máquina.** O PDF entrega chapas separadas, não a sequência de entrada em máquina. Por convenção, o branco imprime primeiro e o verniz por último; o preflight registra ambos (`inkPressOrder`) para que você repasse essa instrução à gráfica, responsável pela ordem física na impressora. Quando dois vernizes se sobrepõem — como um soft touch de página inteira combinado a um verniz brilho localizado nas fotografias —, a máscara de acabamentos, as vistas *com brilho* e *mapa de acabamentos* e o Folio aplicam-nos na ordem da tabela de tintas: entradas posteriores ficam sobre as anteriores, e um verniz ausente da tabela fica acima dos que constam nela. Liste o soft touch antes do verniz brilho, seguindo a ordem real de máquina.
+- **Trabalhos com poucas chapas.** Em projetos configurados com [`print.plates`](/pt/docs/configuration-pdf-output#impressão-a-duas-tintas), qualquer branco ou verniz que não seja listado explicitamente fica de fora (sem projeção sobre as chapas de cor), e o renderizador emite o aviso `finishInkDropped`. Tintas metálicas, hot stamping e fluorescentes são projetados como qualquer outra cor especial.
+- **Arquivos RGB e em tons de cinza.** Vernizes não deixam marca visível na página; os demais acabamentos imprimem usando o próprio valor `hex`.
 
 ### Na tela
 
-O canvas, o visualizador HTML e o EPUB pintam cada tinta especial com o seu `hex`, exceto o verniz, que é transparente e não pinta nada. Mesmo assim, dê ao verniz um hex próprio, porque um render de impressão distingue as tintas pelo hex.
+O canvas, o visualizador HTML e o EPUB exibem cada tinta especial pelo seu `hex`, com exceção do verniz, que é transparente e não acrescenta cor. Ainda assim, atribua um `hex` distinto a cada verniz, pois o motor de impressão usa esse valor para diferenciar as tintas.
 
-`RenderPageOptions.finishes` mostra os acabamentos no canvas:
+A opção `RenderPageOptions.finishes` controla como os acabamentos aparecem no canvas:
 
-- `'flat'` (o padrão): o hex de cada tinta, e nada para o verniz.
-- `'sheen'`: uma faixa de luz que varre a página acende a tinta metálica e o hot stamping (mais quanto mais brilhante for o acabamento), um brilho realça a tinta fluorescente e um reflexo mostra onde está o verniz.
-- `'map'`: as chapas especiais em cor falsa sobre uma página esmaecida, como uma prova de impressão as marca: metálica e hot stamping em âmbar, fluorescente em rosa, verniz em ciano, branco opaco em azul.
+- `'flat'` (padrão): exibe o `hex` de cada tinta e omite o verniz.
+- `'sheen'`: simula um feixe de luz percorrendo a página para acender tintas metálicas e hot stamping (com intensidade proporcional ao brilho), realça as tintas fluorescentes e cria um reflexo especular sobre as áreas de verniz.
+- `'map'`: exibe as chapas especiais em cores falsas sobre uma página esmaecida, à maneira de uma prova de acabamento: metálica e hot stamping em âmbar, fluorescente em rosa, verniz em ciano e branco opaco em azul.
 
-As duas visualizações leem a **máscara de acabamentos** da página. `renderFinishMask(page, doc, { scale })` a devolve, ou `undefined` para uma página que não pinta nenhuma tinta especial, que assim não custa nada. É um bitmap RGBA: o vermelho é o metal (tinta metálica e hot stamping), o verde é o brilho (brilho 1, acetinado 0,7, fosco 0,4, soft touch 0,2), o azul é a fluorescência e o alfa é o branco opaco, cada um multiplicado pela retícula da tinta. Um hospedeiro que ilumina as próprias páginas, como o Folio, a lê diretamente. Tudo o que é impresso sobre uma tinta metálica, um hot stamping ou uma tinta fluorescente a retira da máscara (as imagens, pela silhueta), a menos que sobreimprima; o branco e o verniz ficam inteiros sob o que é pintado depois.
+As duas últimas visualizações leem a **máscara de acabamentos** da página. Você pode obtê-la diretamente com `renderFinishMask(page, doc, { scale })`, que retorna `undefined` sem custo algum caso a página não contenha tintas especiais. Trata-se de um bitmap RGBA em que cada canal codifica uma propriedade multiplicada pela retícula da tinta: o vermelho guarda o efeito metálico (tinta metálica e hot stamping); o verde, o nível de brilho (1 para brilho, 0,7 para acetinado, 0,4 para fosco e 0,2 para soft touch); o azul, a fluorescência; e o canal alfa, o branco opaco. Visualizadores que iluminam as páginas em tempo real, como o Folio, consomem essa máscara diretamente. Tudo o que é impresso sobre tinta metálica, hot stamping ou tinta fluorescente recorta a área correspondente na máscara (no caso de imagens, pela silhueta), salvo se estiver em sobreimpressão; já o branco e o verniz permanecem intactos sob elementos aplicados depois.
 
 ```ts
 import { renderFinishMask, renderPageToCanvas } from 'postext';
 
 renderPageToCanvas(page, doc, canvas, { scale: 2, finishes: 'sheen' });
-const mask = renderFinishMask(page, doc, { scale: 0.5 });   // undefined sem tintas especiais
+const mask = renderFinishMask(page, doc, { scale: 0.5 });   // undefined quando não há tintas especiais
 ```
 
 ### No Folio
 
-O Folio ilumina as tintas especiais como o papel as mostraria sob as suas luzes. A tinta metálica e o hot stamping refletem o ambiente como um metal tingido pela cor da tinta, o hot stamping quase como um espelho. A tinta fluorescente se destaca mais que o papel. O branco opaco cobre o tom do papel, e por isso aparece sobre kraft ou papel colorido. Um verniz brilho pega os reflexos quando uma folha vira, um verniz fosco os apaga e o soft touch os elimina. Sob um verniz brilho, o impresso ganha o reflexo nítido da camada em vez do brilho mais difuso do próprio papel. Só as páginas que levam uma tinta especial recebem uma máscara, com metade da resolução da página, e assim um livro sem tintas especiais é desenhado como antes.
+O Folio simula a iluminação das tintas especiais como se o livro estivesse sob luz real. Tintas metálicas e hot stamping refletem o ambiente com o matiz da tinta — o hot stamping quase como um espelho. As tintas fluorescentes se destacam acima do brilho natural do papel, enquanto o branco opaco cobre o tom do suporte, sobressaindo-se sobre papel kraft ou colorido. Ao virar uma folha, o verniz brilho capta reflexos nítidos em vez da reflexão difusa do papel; o verniz fosco atenua esses brilhos e o soft touch os elimina. Para preservar o desempenho, apenas as páginas que recebem ao menos uma tinta especial geram uma máscara (na metade da resolução da página); livros sem tintas especiais são renderizados exatamente como antes.
 
 ### O que o preflight diz sobre as tintas
 
-Num trabalho de impressão (um padrão PDF/X, ou CMYK), o preflight acrescenta:
+Em trabalhos preparados para impressão (padrão PDF/X ou espaço CMYK), o preflight acrescenta três verificações específicas:
 
-- `spotInkFinish` (informação): cada tinta especial que as páginas usam, com o acabamento e o brilho, para que o pedido à gráfica nomeie todas.
-- `inkPressOrder` (informação): os brancos que imprimem primeiro e os vernizes que imprimem por último.
-- `whiteInkOnWhite` (aviso): um branco numa página cujo papel é branco ou não definido, onde ele não aparece. Defina a cor do papel (`page.backgroundColor`) como a do suporte em que se imprime.
+- `spotInkFinish` (informação): lista cada tinta especial usada nas páginas, com seu acabamento e brilho, ajudando a conferir o pedido enviado à gráfica.
+- `inkPressOrder` (informação): destaca os brancos (que entram primeiro na impressora) e os vernizes (que entram por último).
+- `whiteInkOnWhite` (aviso): alerta quando há tinta branca em uma página cujo papel está configurado como branco ou não definido, situação em que ela desapareceria. Ajuste `page.backgroundColor` para a cor real do papel usado na impressão.
 
-Um branco ou um verniz nunca geram `overprintWhite`: eles não depositam cor de propósito.
+Tintas brancas e vernizes nunca disparam o aviso `overprintWhite`, pois a sobreimpressão neles é intencional e não deposita cor indesejada.
 
 ## Deduzir o acabamento pelo nome
 
@@ -141,15 +143,15 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` lê o nome que uma amostra, uma separação ou uma tabela de tintas dá a uma tinta e devolve o acabamento que ele sugere, ou `undefined`. Conhece as palavras de cada acabamento e brilho nos onze idiomas do site e nos nomes usados pelos catálogos de cores, e os números da Pantone: de 801 a 814 são fluorescentes, de 871 a 877, as séries 8000 e 10000, metálicos. Uma palavra de verniz ou de hot stamping prevalece sobre uma de cor (`Gold foil` é um hot stamping, `Barniz oro` um verniz), uma de fluorescente sobre o branco, e um metal sobre o branco (`白金`, platina). O francês `or` fica de fora, porque também é a conjunção inglesa; `Or métallisé` continua sendo lido como metálico pela segunda palavra.
+A função `guessInkFinish(name)` analisa o nome de uma tinta — vindo de uma amostra, chapa de separação ou tabela de tintas — e infere o acabamento provável, retornando `undefined` caso não reconheça nenhum padrão. Ela reconhece os termos de cada acabamento e brilho nos onze idiomas do site e nos catálogos gráficos padrão, além das faixas da Pantone: códigos de 801 a 814 são identificados como fluorescentes, e de 871 a 877, além das séries 8000 e 10000, como metálicos. Termos de verniz ou hot stamping têm prioridade sobre nomes de cor (`Gold foil` resulta em hot stamping; `Barniz oro`, em verniz), termos fluorescentes prevalecem sobre branco, e metais prevalecem sobre branco (`白金`, platina). A palavra francesa `or` é ignorada isoladamente porque coincide com a conjunção inglesa; já `Or métallisé` continua sendo reconhecido como metálico pelo segundo termo.
 
-É uma sugestão, e nada a aplica em silêncio: o Sandbox a oferece como um botão, e o skill de portabilidade a informa no relatório.
+Trata-se apenas de uma sugestão que nunca é aplicada em silêncio: no Sandbox, ela aparece como um botão opcional; na skill de portabilidade, vem documentada no relatório.
 
-O [importador de IDML](/pt/docs/indesign) também a usa, para uma amostra de cor especial cujo acabamento nenhuma exportação do Postext anotou, e lista cada suposição no relatório.
+O [importador de IDML](/pt/docs/indesign) também recorre a essa heurística para amostras de cor especial sem metadados de acabamento gravados pelo Postext, registrando todas as suposições feitas no relatório de importação.
 
 ## Facas especiais
 
-Uma faca especial é o trabalho de uma faca de aço depois da impressão: uma janela numa capa, um furo que atravessa um livro cartonado, os recortes de índice no corte da frente, cantos arredondados, um livro recortado no formato de uma casa. A propriedade `dieCuts` descreve as facas do livro; o texto se afasta de um furo em todas as páginas que ele corta.
+Uma faca especial representa o corte realizado por uma faca de aço após a impressão: uma janela na capa, um furo que atravessa um livro cartonado, recortes de índice no corte da frente, cantos arredondados ou um livro inteiro recortado em uma silhueta, como uma casa. A propriedade `dieCuts` descreve essas formas na configuração do projeto, e o motor faz o texto contornar qualquer furo em todas as páginas que ele atravessa.
 
 ```ts
 interface DieCutsConfig {
@@ -162,7 +164,7 @@ interface DieCutsConfig {
 
 ### Formas de faca
 
-Uma forma de faca é posicionada a partir do canto superior esquerdo do refile da página em que é colocada.
+Cada forma de faca é posicionada a partir do canto superior esquerdo do refile da página onde é aplicada.
 
 <table>
   <thead>
@@ -174,22 +176,22 @@ Uma forma de faca é posicionada a partir do canto superior esquerdo do refile d
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>obrigatório</td><td>O nome pelo qual as colocações e <code>:::diecut</code> a chamam.</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td>nenhum</td><td>Um nome para pessoas; o Sandbox o mostra.</td></tr>
-    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>obrigatório</td><td>Um círculo é o maior que cabe na caixa, centrado nela; uma elipse preenche a caixa.</td></tr>
-    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>obrigatório</td><td>A partir das bordas esquerda e superior do refile.</td></tr>
-    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>obrigatório</td><td>A caixa que a forma preenche.</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Os cantos de um <code>roundRect</code>.</td></tr>
-    <tr><td><code>d</code></td><td><code>string</code></td><td>nenhum</td><td>Dados de traçado SVG de um <code>path</code> (<code>M L H V C S Q T A Z</code>), esticados da <code>viewBox</code> até a caixa.</td></tr>
-    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>A largura e a altura do espaço em que <code>d</code> está escrito.</td></tr>
-    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Quantas folhas o furo atravessa: aquela em que é colocado e as seguintes.</td></tr>
-    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>O texto fica a <code>gap</code> do furo; <code>false</code> o deixa passar sob o furo e sair junto com o recorte.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>obrigatório</td><td>Identificador usado pelas colocações e por <code>:::diecut</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>nenhum</td><td>Nome legível exibido na interface do Sandbox.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>obrigatório</td><td>O círculo é inscrito e centralizado na caixa delimitadora; a elipse preenche toda a caixa.</td></tr>
+    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>obrigatório</td><td>Distância a partir das bordas esquerda e superior do refile.</td></tr>
+    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>obrigatório</td><td>Dimensões da caixa que a forma preenche.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Raio dos cantos em uma forma <code>roundRect</code>.</td></tr>
+    <tr><td><code>d</code></td><td><code>string</code></td><td>nenhum</td><td>Dados de traçado SVG de um <code>path</code> (<code>M L H V C S Q T A Z</code>), escalonados da <code>viewBox</code> até a caixa.</td></tr>
+    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>Largura e altura do sistema de coordenadas em que <code>d</code> foi escrito.</td></tr>
+    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Número de folhas que o furo atravessa, contando a página inicial e as seguintes.</td></tr>
+    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>Mantém o texto afastado em <code>gap</code> do furo; com <code>false</code>, o texto passa por baixo da faca e sai junto com o recorte.</td></tr>
   </tbody>
 </table>
 
 ### Três maneiras de posicionar uma faca
 
-**Pelo número da página.** `dieCuts.pages` coloca uma forma numa lista de páginas: `'5'`, `'3-12'`, `'3,7,11-13'`. Os números contam as páginas do livro pela posição, sendo 1 a primeira, não pelos fólios impressos. Num livro de vários capítulos eles contam desde o início do livro, de modo que um capítulo diagramado sozinho continua cortando a página certa.
+**Pelo número da página.** Em `dieCuts.pages`, você associa uma forma a uma ou mais páginas usando expressões como `'5'`, `'3-12'` ou `'3,7,11-13'`. Os números seguem a posição física das páginas no livro (a partir de 1), e não os fólios impressos. Em obras com vários capítulos, a contagem começa sempre na primeira página do livro, garantindo que um capítulo diagramado isoladamente continue recebendo o corte na página correta.
 
 ```ts
 const config: PostextConfig = {
@@ -213,7 +215,7 @@ const config: PostextConfig = {
 };
 ```
 
-**Onde o conteúdo decide.** Um contêiner `:::diecut` corta todas as páginas em que o seu conteúdo cai, como [`:::paper`](/pt/docs/document-format-directives#paper) troca o papel. O conteúdo começa numa página nova, e o que vem depois do `:::` de fechamento também. Um contêiner dentro de outro corta a sua própria forma; uma forma que `dieCuts.shapes` não tem é informada (**Forma de faca desconhecida**, `dieCutUnknown`), e essas páginas são compostas à parte e não são cortadas. Veja [`:::diecut`](/pt/docs/document-format-directives#diecut).
+**Onde o conteúdo decide.** Um contêiner `:::diecut` aplica o corte a todas as páginas ocupadas pelo seu conteúdo, de modo semelhante ao que [`:::paper`](/pt/docs/document-format-directives#paper) faz com o papel. O conteúdo inicia uma nova página, e o bloco seguinte ao fechamento `:::` também. É possível aninhar um contêiner em outro para aplicar sua própria forma; se o nome informado não existir em `dieCuts.shapes`, o motor emite o aviso **Forma de faca desconhecida** (`dieCutUnknown`) e compõe essas páginas normalmente, sem corte. Veja [`:::diecut`](/pt/docs/document-format-directives#diecut).
 
 ```md
 :::diecut{die=window}
@@ -222,28 +224,28 @@ A janela emoldura a folha de rosto logo abaixo.
 :::
 ```
 
-**Num modelo de página.** Numa página composta, um elemento de decoração do tipo `'cut'` posiciona um furo como qualquer elemento de caminho, com `when` e `unless` para limitá-lo às páginas que o pedem. Veja [Elementos de corte num modelo de página](#elementos-de-corte-num-modelo-de-página).
+**Num modelo de página.** Em páginas compostas, um elemento de decoração do tipo `'cut'` posiciona um furo como qualquer elemento de caminho, podendo usar `when` e `unless` para aparecer apenas nas páginas desejadas. Veja [Elementos de corte num modelo de página](#elementos-de-corte-num-modelo-de-página).
 
 ### Elementos de corte num modelo de página
 
-Um elemento de decoração do tipo `'cut'` é um furo que a faca corta na folha de cada página composta em que a decoração do modelo é colocada: uma janela num modelo de capa, um recorte de índice nas aberturas de uma obra de referência. Ele é posicionado e dimensionado como um [elemento de caminho](/pt/docs/configuration-headers-footers#elementos-de-caminho), com `when`, `unless`, `parity` e `pin` como qualquer elemento de decoração, e nunca é pintado: a diagramação o tira da decoração e o coloca nas facas da página, espelhado no outro lado da folha.
+Um elemento de decoração do tipo `'cut'` define um furo de faca na folha de toda página composta em que a decoração do modelo é aplicada — ideal para uma janela na capa ou recortes de índice nas aberturas de uma obra de referência. Ele se posiciona e se dimensiona exatamente como um [elemento de caminho](/pt/docs/configuration-headers-footers#elementos-de-caminho), aceita os mesmos filtros (`when`, `unless`, `parity` e `pin`) e nunca é desenhado como tinta: o motor o extrai da camada visual da decoração e o transfere para as facas da página, já espelhado no outro lado da folha.
 
 ```ts
 interface DesignCutElement {
   kind: 'cut';
   id: string;
-  placement: ElementPlacement;       // Onde fica o furo e a caixa dele.
-  die?: string;                      // Uma forma de dieCuts.shapes, esticada até a caixa.
-  d?: string;                        // Senão, dados de traçado SVG, em unidades da viewBox.
+  placement: ElementPlacement;        // Posição e caixa delimitadora do furo.
+  die?: string;                       // Forma de dieCuts.shapes, ajustada à caixa.
+  d?: string;                         // Alternativa: traçado SVG nas unidades da viewBox.
   viewBox?: [number, number];
   preserveAspectRatio?: 'none' | 'meet';
-  leaves?: number;                   // Padrão: o da forma; senão, 1.
+  leaves?: number;                    // Padrão: o da forma; senão, 1.
   wrap?: false | { gap?: Dimension }; // Padrão: o da forma; senão, 3 mm.
   when?: string; unless?: string; parity?: PageParity; pages?: PageRoleFilter; pin?: boolean;
 }
 ```
 
-O contorno do furo é a forma de faca que `die` nomeia, esticada até a caixa do elemento (a forma dá o tipo, o raio dos cantos, os dados de traçado, `leaves` e `wrap`, mas não a própria caixa); sem `die`, os dados de traçado `d`; sem nenhum dos dois, a própria caixa. Os `leaves` e o `wrap` do próprio elemento prevalecem sobre os da forma.
+O contorno do corte vem da forma indicada em `die` e é ajustado à caixa do elemento (a forma fornece o tipo, o raio dos cantos, o traçado, `leaves` e `wrap`, mas não a própria caixa). Sem `die`, o motor usa o traçado `d`; sem nenhum dos dois, corta a própria caixa. Valores de `leaves` e `wrap` definidos no próprio elemento têm prioridade sobre os da forma.
 
 ```ts
 decoration: { elements: [
@@ -254,42 +256,42 @@ decoration: { elements: [
 ] }
 ```
 
-O texto nos blocos de uma página composta ainda não contorna um furo: posicione os blocos longe dele e leia o `dieCutText` do preflight. Num modelo de página dupla, um elemento de corte não é dividido entre as duas páginas. O restante dos [modelos de página](/pt/docs/configuration-composed-pages#modelos-de-página) está na referência de configuração.
+Nos blocos de uma página composta, o texto ainda não contorna os furos automaticamente: posicione os blocos fora da área de corte e confira o aviso `dieCutText` no preflight. Além disso, em modelos de página dupla, um elemento de corte não é dividido entre as duas páginas. O restante da referência está em [modelos de página](/pt/docs/configuration-composed-pages#modelos-de-página).
 
 ### Folhas e espelhamento
 
-Um furo atravessa o papel, por isso corta os dois lados de uma folha. A página 1 é um recto, o verso dela é a página 2 da mesma folha, e assim por diante; um capítulo que começa mais adiante no livro conta a partir da primeira página do livro. Uma forma colocada numa página corta também o outro lado da folha, espelhada em relação ao refile: uma janela a 40 mm da borda esquerda de um recto fica a 40 mm da borda direita do verso. Com `leaves: 6` o furo continua pelas cinco folhas seguintes, no mesmo lugar da pilha, e assim fica onde você o colocou em todas as páginas daquele lado e espelhado em todas as do outro.
+Como uma faca atravessa fisicamente o papel, o corte atinge os dois lados da folha. A página 1 é um *recto* (frente da primeira folha), a página 2 é o seu verso, e assim por diante; mesmo quando um capítulo mais adiante é aberto sozinho, a contagem parte da primeira página do livro. Uma forma aplicada a uma página corta também o outro lado da mesma folha, espelhada horizontalmente em relação ao refile: uma janela a 40 mm da borda esquerda do recto aparecerá a 40 mm da borda direita do verso. Com `leaves: 6`, o furo atravessa seis folhas seguidas na mesma posição da pilha — mantendo a posição original nas páginas daquele lado e a posição espelhada no verso de todas elas.
 
 ### Cantos arredondados e livros recortados
 
-`corners` arredonda todas as folhas: por padrão só os cantos do corte da frente (à direita num recto, à esquerda num verso, ao contrário num livro com encadernação à direita), com a lombada em ângulo reto; `edges: 'all'` arredonda os quatro. `outline` recorta todas as folhas num contorno: dados de traçado SVG em unidades da `viewBox`, esticados até o refile de um recto e espelhados nos versos. Quando os dois estão definidos, o contorno prevalece.
+A opção `corners` arredonda todas as folhas do livro: por padrão, apenas os cantos do corte da frente (à direita no recto e à esquerda no verso, ou o inverso em livros com encadernação à direita), preservando a lombada em ângulo reto; com `edges: 'all'`, os quatro cantos são arredondados. Já `outline` recorta todas as folhas segundo um contorno definido por um traçado SVG nas unidades da `viewBox`, esticado até o refile do recto e espelhado nos versos. Quando `corners` e `outline` são usados juntos, o contorno prevalece.
 
 ```ts
 dieCuts: {
-  outline: { d: 'M0 0.35 L0.5 0 L1 0.35 L1 1 L0 1 Z', viewBox: [1, 1] },   // uma casa
+  outline: { d: 'M0 0.35 L0.5 0 L1 0.35 L1 1 L0 1 Z', viewBox: [1, 1] },   // silhueta de uma casa
 }
 ```
 
 ### O texto ao redor do furo
 
-Cada furo, ampliado pelo seu `wrap.gap`, é um obstáculo que o texto contorna dos dois lados de cada folha que ele corta, nas páginas de texto corrido: as linhas encurtam ao lado dele, como ao lado de uma imagem contornada pelo texto. Uma forma com `wrap: false` deixa o texto onde está, e o que fica sob o furo sai junto com o recorte.
+Nas páginas de texto corrido, todo furo ampliado pela sua margem `wrap.gap` atua como um obstáculo que o texto contorna dos dois lados de cada folha cortada: as linhas encurtam ao lado do recorte, exatamente como acontece ao redor de uma figura com contorno. Se a forma tiver `wrap: false`, o texto segue seu curso normal e qualquer trecho sob o furo será removido junto com o papel recortado.
 
 ### A linha de faca no PDF
 
-O fabricante de facas trabalha a partir da linha de faca: o contorno de cada furo e da folha, quando ela é recortada ou tem cantos arredondados, numa chapa que a máquina nunca entinta. `print.dieLine` a define.
+Para produzir a ferramenta de corte, o fabricante de facas precisa de uma linha de faca: o contorno de cada furo e da folha inteira (quando há cantos arredondados ou recorte especial), isolado em uma chapa que a impressora nunca entinta. Essa saída é configurada em `print.dieLine`.
 
 ```ts
 interface PrintDieLineConfig {
-  output?: 'page' | 'none';   // 'page' (padrão): desenhada em cada página com faca.
-  ink?: string;               // O nome da chapa. Padrão: 'Die'.
-  cmyk?: CmykPercent;         // O equivalente da chapa, como as provas a mostram. Padrão: 100 % magenta.
+  output?: 'page' | 'none';   // 'page' (padrão): traçada em toda página que recebe faca.
+  ink?: string;               // Nome da chapa. Padrão: 'Die'.
+  cmyk?: CmykPercent;         // Equivalente visual usado nas provas. Padrão: 100 % magenta.
   width?: Dimension;          // Espessura do traço. Padrão: 0,25 pt.
 }
 ```
 
-A linha é traçada depois das marcas de corte numa chapa `Separation` própria, com pontas e junções arredondadas, e sobreimprime, de modo que nunca vaza uma linha branca nas chapas de baixo. Num PDF com tags ela é um artefato. Fora do PDF/X-1a, que não admite conteúdo opcional, ela fica num grupo de conteúdo opcional chamado **Die line**, que o leitor pode ocultar. A chapa aparece junto com as tintas do trabalho (`inspectPrintPdf` a coloca em `color.spots`), e um trabalho com [`print.plates`](/pt/docs/configuration-pdf-output#impressão-a-duas-tintas) nunca a projeta sobre as suas chapas. Pergunte ao fabricante de facas que nome a chapa deve ter: `Die`, `CutContour`, `Dieline` e `Troquel` são todos usados.
+A linha de faca é desenhada depois das marcas de corte em uma chapa `Separation` exclusiva, com pontas e junções arredondadas e em sobreimpressão, evitando vazamentos brancos nas chapas inferiores. Em PDFs com tags, ela é marcada como artefato; fora do padrão PDF/X-1a (que não aceita conteúdo opcional), ela é colocada em um grupo de conteúdo opcional chamado **Die line**, permitindo ao leitor ocultá-la. A chapa consta entre as tintas do trabalho (`inspectPrintPdf` a inclui em `color.spots`), e projetos com [`print.plates`](/pt/docs/configuration-pdf-output#impressão-a-duas-tintas) nunca a projetam sobre as chapas de impressão. Confirme com o fornecedor qual nome de chapa ele espera: `Die`, `CutContour`, `Dieline` e `Troquel` são todos comuns no mercado.
 
-A página em si é impressa inteira: o PDF não recorta o furo. O que estiver composto dentro dele é impresso e sai junto com o papel.
+Vale lembrar que o PDF entrega a página impressa por inteiro — ele não recorta o furo no arquivo. Tudo o que estiver composto dentro da área da faca é impresso normalmente e eliminado apenas no acabamento físico.
 
 ```ts
 print: {
@@ -298,9 +300,9 @@ print: {
 },
 ```
 
-Na linha de comando, `postext pdf --die-line page|none` substitui `output` numa execução (veja [`pdf`](/pt/docs/command-line#pdf)).
+Na linha de comando, a opção `postext pdf --die-line page|none` permite sobrescrever `output` em uma execução pontual (veja [`pdf`](/pt/docs/command-line#pdf)).
 
-No InDesign, a linha de faca é uma camada. A [exportação IDML](/pt/docs/indesign) põe os furos e as bordas recortadas numa camada bloqueada chamada **Die line**, com o traço da amostra da faca e em sobreimpressão, e o importador lê de volta uma camada assim, ou os traçados cujo traço usa uma amostra `CutContour`, `Die`, `Dieline` ou `Troquel`, como `dieCuts`.
+No InDesign, a linha de faca costuma ficar em uma camada separada. A [exportação IDML](/pt/docs/indesign) envia os furos e contornos de folha para uma camada bloqueada chamada **Die line**, com traço na amostra da faca e sobreimpressão ativada; na volta, o importador reconhece essa camada — ou quaisquer traçados cujo contorno use uma amostra `CutContour`, `Die`, `Dieline` ou `Troquel` — e os converte em `dieCuts`.
 
 ### O que o preflight diz sobre as facas
 
@@ -313,47 +315,47 @@ No InDesign, a linha de faca é uma camada. A [exportação IDML](/pt/docs/indes
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>dieCutText</code></td><td>aviso</td><td>Texto dentro do espaço de afastamento de um furo, ou sob um furo que o texto não contorna, com a distância da borda do corte em milímetros. Um por furo e página.</td></tr>
-    <tr><td><code>dieCutTrim</code></td><td>aviso, ou crítico</td><td>Um furo a menos de 3 mm do refile, onde a faca rasga a borda; crítico quando passa do refile.</td></tr>
-    <tr><td><code>dieCutGutter</code></td><td>crítico</td><td>Um furo a menos de 3 mm da dobra da lombada, onde as folhas são costuradas ou coladas.</td></tr>
-    <tr><td><code>dieCutUnknown</code></td><td>aviso</td><td>Uma colocação ou um <code>:::diecut</code> que nomeia uma forma que <code>dieCuts.shapes</code> não tem.</td></tr>
+    <tr><td><code>dieCutText</code></td><td>aviso</td><td>Há texto dentro da margem de respiro de um furo ou sob uma faca sem contorno de texto, informando a distância até o corte em milímetros (um aviso por furo e página).</td></tr>
+    <tr><td><code>dieCutTrim</code></td><td>aviso, ou crítico</td><td>Um furo está a menos de 3 mm do refile, com risco de rasgar a borda; torna-se crítico se ultrapassar o refile.</td></tr>
+    <tr><td><code>dieCutGutter</code></td><td>crítico</td><td>Um furo está a menos de 3 mm da dobra da lombada, comprometendo a área de costura ou colagem.</td></tr>
+    <tr><td><code>dieCutUnknown</code></td><td>aviso</td><td>Uma colocação ou um bloco <code>:::diecut</code> referencia uma forma ausente em <code>dieCuts.shapes</code>.</td></tr>
   </tbody>
 </table>
 
-Essas verificações rodam sempre que o preflight está ligado, num trabalho de impressão ou não. Os avisos de configuração informam uma colocação cuja forma não existe (com o id mais parecido como sugestão), uma lista de páginas sem nenhum número, uma forma que o motor descarta (sem id, com um `shape` desconhecido, sem tamanho ou sem traçado) e dados de traçado que ele não consegue ler; nesse caso, a forma corta a sua caixa.
+Essas verificações rodam sempre que o preflight está ativo, mesmo fora de trabalhos de impressão. Os avisos de configuração também detectam colocações que apontam para formas inexistentes (sugerindo o `id` mais próximo), listas de páginas sem nenhum número válido, formas descartadas pelo motor (sem `id`, com `shape` desconhecido, sem dimensões ou sem traçado) e dados de traçado ilegíveis — caso em que a faca corta a própria caixa delimitadora.
 
 ## Nos visualizadores
 
-**Canvas.** `renderPageToCanvas` recorta da página cada furo, e o papel fora de uma folha recortada ou de cantos arredondados, de modo que eles mostram o que está atrás do canvas. Com a opção `beneath`, uma função que devolve o canvas pintado de qualquer página pelo índice, ela desenha dentro de cada furo as páginas que um leitor veria através dele, até onde os furos se alinham: cada página recortada pelos furos de todas as que estão acima dela, uma sombra suave ao longo de cada borda cortada e uma linha fina para a espessura do papel, e um cinza-escuro de papelão depois do fim do livro (a opção `background` de `composeThrough` o muda). `composeThrough(doc, pageIndex, source, target, scale)` desenha a mesma composição num canvas seu.
+**Canvas.** A função `renderPageToCanvas` recorta cada furo da página, além do papel excedente em livros recortados ou com cantos arredondados, revelando o que houver atrás do canvas. Se você passar a função `beneath`, que devolve o canvas já pintado de qualquer página pelo índice, ela desenha através dos furos todas as camadas visíveis até onde os cortes se alinham: cada página subjacente é recortada pelos furos das folhas acima dela, recebe uma sombra suave ao longo da borda cortada e um fio fino simulando a espessura do papel, terminando em um cinza-escuro de papelão após a última folha do livro (personalizável pela opção `background` de `composeThrough`). Você também pode chamar `composeThrough(doc, pageIndex, source, target, scale)` diretamente para compor esse efeito em outro canvas.
 
 ```ts
 import { renderPageToCanvas } from 'postext';
 
-const painted = new Map<number, HTMLCanvasElement>();   // páginas já desenhadas, pelo índice
+const painted = new Map<number, HTMLCanvasElement>();   // páginas já renderizadas, por índice
 renderPageToCanvas(doc.pages[0]!, doc, canvas, { scale: 2, beneath: (i) => painted.get(i) });
 ```
 
-**Visualizador HTML.** Uma página com faca é recortada com `clip-path: path(evenodd, …)`, a caixa de sangria (ou o contorno da folha) menos os furos. Na folha de impressão, uma página composta desenha dentro de cada furo as páginas que estão por baixo, até onde os furos se alinham, com uma sombra suave e uma linha fina para a espessura do papel ao longo de cada borda cortada; essas cópias ficam ocultas para leitores de tela e não recebem cliques. No layout de tela as páginas não são as de impressão, então ali um furo mostra o fundo do visualizador.
+**Visualizador HTML.** Páginas com faca recebem um recorte via `clip-path: path(evenodd, …)`, subtraindo os furos da caixa de sangria (ou do contorno da folha). Na folha de impressão, páginas compostas exibem dentro de cada furo as páginas inferiores alinhadas, com sombra suave e um fio fino para a espessura do papel nas bordas do corte; essas cópias ficam ocultas para leitores de tela e não interceptam cliques. Já no layout de tela, como a paginação não corresponde às folhas físicas de impressão, o furo mostra apenas o fundo do visualizador.
 
-**Folio.** O Folio mostra um furo como ele aparece com o livro na mão. Numa página aberta, o furo mostra as páginas de baixo, até onde os furos se alinham (um livro-túnel pode mostrar uma página vinte folhas abaixo), com as paredes de papel do corte e uma paralaxe que acompanha a vista. Uma folha que vira tem um furo de verdade, e as sombras passam por ele até a página de baixo. O furo continua aberto durante toda a virada e depois que a folha assenta, também numa capa ou numa folha de papelão. Depois do fim do livro, um furo mostra o papelão da capa; num livro sem capa dura, cujas próprias páginas impressas são as capas (`covers`) ou feito de folhas dobradas (`binding.type: 'folded'`), ele mostra a mesa, e a luz passa por ele até ela. Os cantos arredondados e o contorno de um livro recortado são cortados em todas as folhas.
+**Folio.** O Folio reproduz o comportamento físico do corte com o livro em mãos. Em uma página aberta, o furo revela as folhas de baixo até onde os recortes coincidem (um livro-túnel pode mostrar uma página vinte folhas abaixo), incluindo as paredes de papel do corte e efeito de paralaxe ao inclinar a vista. Durante a virada, a folha mantém o furo aberto o tempo todo — inclusive em capas e folhas de papelão —, deixando as sombras atravessarem até a página inferior. Após a última página do livro, o furo mostra o papelão da capa; em livros sem capa dura, cujas páginas impressas servem de capa (`covers`) ou em encadernação dobrada (`binding.type: 'folded'`), o corte revela diretamente a mesa, com passagem de luz. Cantos arredondados e contornos recortados são aplicados a todas as folhas.
 
-**O seu próprio visualizador.** Cada página diagramada leva as suas facas em `VDTPage.dieCut`: `holes` e `outline` como caminhos em pixels da página, `sources` (a forma de cada furo) e `wrapGapPx`. `leafSide(doc, i)` diz se uma página é um recto ou um verso, `pageBeneath(doc, i)` qual página está embaixo dela (`-1` depois do fim do livro), `seeThrough(doc, i)` a pilha inteira que um furo mostra, com o recorte de cada camada, e `dieCutPath2D(cut)` transforma o corte num `Path2D`.
+**O seu próprio visualizador.** Cada página diagramada expõe suas facas em `VDTPage.dieCut`: `holes` e `outline` como caminhos em pixels da página, além de `sources` (a forma de cada furo) e `wrapGapPx`. Os utilitários `leafSide(doc, i)` indicam se a página é recto ou verso, `pageBeneath(doc, i)` informa qual página está logo abaixo (`-1` após o fim do livro), `seeThrough(doc, i)` devolve a pilha completa visível através do furo com o recorte de cada camada, e `dieCutPath2D(cut)` converte o corte em um `Path2D`.
 
 ## No Sandbox
 
-- **Cores.** A aba **Especial** do seletor de cor tem **Acabamento** e **Brilho**, e oferece o acabamento que o nome da tinta sugere (**Definir o acabamento: …**). O menu **Adicionar uma tinta especial** da paleta acrescenta uma pronta: ouro, prata ou cobre metálico, hot stamping ouro ou prata, quatro fluorescentes, branco opaco e verniz brilho, fosco ou soft touch.
-- **Tabela de tintas.** Cada tinta tem **Acabamento** e **Brilho**, e **Tintas usadas pelas cores** mostra o acabamento de cada uma.
-- **Facas especiais.** **Design › Página e colunas › Facas especiais** reúne as formas de faca, cada uma com um desenho do contorno, as páginas que elas cortam, os cantos arredondados e o contorno de um livro recortado. **Design › Exportação › Preparação para impressão › Linha de faca** define a chapa. A decoração de um modelo de página tem **Adicionar furo de faca**, cujo cartão escolhe a forma de faca, ou dados de traçado, e define as folhas, a distância do texto, a caixa e o lugar.
-- **Canvas.** Num livro com facas, a barra de ferramentas tem **Linhas de faca**, que desenha cada faca como uma linha tracejada sobre a página; num livro com tintas especiais, tem **Tintas especiais**, que passa por *planas*, *com brilho* e *mapa de acabamentos*. O navegador lembra os dois. Um furo mostra as páginas de baixo, até onde os furos se alinham; ao mudar uma página mais abaixo, as páginas que dão para ela são repintadas.
-- **Verificações.** Os problemas do preflight descritos acima aparecem em **Verificações** com os seus títulos: **Tinta especial**, **Ordem das tintas especiais na impressão**, **Tinta branca em papel branco**, **Texto sob uma faca**, **Faca perto do refile**, **Faca na medianiz**, **Forma de faca desconhecida**.
+- **Cores.** A aba **Especial** do seletor de cor oferece **Acabamento** e **Brilho**, além de sugerir o acabamento detectado pelo nome (**Definir o acabamento: …**). Na paleta, o menu **Adicionar uma tinta especial** cria opções prontas para uso: ouro, prata ou cobre metálico, hot stamping ouro ou prata, quatro tintas fluorescentes, branco opaco e verniz brilho, fosco ou soft touch.
+- **Tabela de tintas.** Cada linha traz os campos **Acabamento** e **Brilho**, e **Tintas usadas pelas cores** lista as tintas da paleta com o respectivo acabamento.
+- **Facas especiais.** Em **Design › Página e colunas › Facas especiais**, você gerencia as formas de faca (cada uma com prévia do contorno), as páginas cortadas, os cantos arredondados e o contorno de livros recortados. Já **Design › Exportação › Preparação para impressão › Linha de faca** configura a chapa de corte. Na decoração de um modelo de página, **Adicionar furo de faca** cria um cartão para escolher a forma (ou traçado SVG) e definir folhas atravessadas, distância do texto, dimensões e posição.
+- **Canvas.** Em livros com facas, a barra de ferramentas exibe **Linhas de faca**, sobrepondo o traçado tracejado da faca à página; em livros com tintas especiais, aparece **Tintas especiais**, alternando entre *planas*, *com brilho* e *mapa de acabamentos* (o navegador memoriza ambas as escolhas). Cada furo revela as páginas inferiores alinhadas, e editar uma página mais abaixo atualiza automaticamente as páginas acima que enxergam através dela.
+- **Verificações.** Os alertas do preflight aparecem no painel **Verificações** com seus respectivos títulos: **Tinta especial**, **Ordem das tintas especiais na impressão**, **Tinta branca em papel branco**, **Texto sob uma faca**, **Faca perto do refile**, **Faca na medianiz** e **Forma de faca desconhecida**.
 
-[Os painéis Design e Verificações](/pt/docs/sandbox-design-checks) e [As visualizações](/pt/docs/sandbox-previews#aba-canvas) descrevem os painéis por inteiro.
+Para conhecer todos os detalhes da interface, consulte [Os painéis Design e Verificações](/pt/docs/sandbox-design-checks) e [As visualizações](/pt/docs/sandbox-previews#aba-canvas).
 
 ## Limites
 
-- A máscara de acabamentos não vê tudo. Uma fórmula desenhada como imagem numa tinta especial vaza em vez de mostrar a tinta, as paradas de um degradê em tintas especiais não são mapeadas, e um SVG que usa uma tinta de verniz continua pintando o seu hex na tela, a menos que seja recolorido. Um branco cujo hex de tela é exatamente `#ffffff` não se distingue do papel: dê a ele um hex um pouco mais escuro.
-- O texto nos blocos de uma página composta ainda não contorna um furo: só o texto corrido faz isso. Verifique as páginas compostas com `dieCutText`.
-- Um elemento de corte num modelo de página dupla não é dividido entre as duas páginas.
-- O visualizador HTML desenha as páginas por baixo de um furo só nas páginas compostas da folha de impressão. No Folio, as bordas do miolo continuam retas sob os cantos arredondados das páginas.
-- Quando o Sandbox mostra um único capítulo, um furo nas últimas folhas do capítulo mostra a capa em vez do capítulo seguinte: mude para o livro inteiro para vê-lo.
-- O PDF imprime a página inteira e desenha a linha de faca: o furo é trabalho do fabricante de facas.
+- A máscara de acabamentos tem algumas limitações: fórmulas renderizadas como imagem em tinta especial vazam o fundo em vez de exibir a tinta, paradas de degradês em tintas especiais não são mapeadas, e elementos SVG que usam verniz continuam exibindo o `hex` na tela se não forem recoloridos. Além disso, um branco cujo `hex` de tela seja exatamente `#ffffff` não se distingue visualmente do papel; use um tom ligeiramente mais escuro para visualizá-lo melhor.
+- O contorno automático de texto em torno de furos vale apenas para o texto corrido — blocos de páginas compostas ainda não contornam recortes, portanto valide-os sempre pelo aviso `dieCutText`.
+- Elementos de corte em modelos de página dupla não são divididos entre as duas páginas.
+- O visualizador HTML só compõe as páginas visíveis através de um furo nas páginas compostas da folha de impressão. No Folio, as bordas do miolo permanecem retas sob os cantos arredondados das páginas.
+- Quando o Sandbox exibe um único capítulo isoladamente, qualquer furo nas últimas folhas do capítulo mostra a capa em vez do capítulo seguinte; mude para a visualização do livro inteiro para conferir a transparência completa.
+- O PDF imprime a página inteira e traça apenas a linha de faca; o recorte físico do furo fica a cargo da facaria na gráfica.

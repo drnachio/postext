@@ -3,55 +3,59 @@
 export const metadata = {
   title: 'Livres de pages composées',
   sidebarTitle: 'Livres de pages composées',
-  description: 'Visite guidée du Sandbox avec un manuel scolaire en pages composées : créer un gabarit de page, le remplir depuis le Markdown, étiqueter une carte, traduire la page, corriger le texte qui ne tient pas, sélectionner sur la page et dans le texte, puis dessiner un arbre avec des connecteurs, des notes sur une carte avec des renvois et une légende, une grille de cartes avec photos et une bibliothèque de modules pour une collection',
+  description: 'Visite guidée du Sandbox autour d’un manuel scolaire en pages composées : concevoir un gabarit de page, l’alimenter depuis le Markdown, poser des étiquettes sur une carte, traduire la page, résoudre les débordements, puis créer un arbre à connecteurs, des renvois cartographiques, une grille de fiches photo et une bibliothèque de modules partagés',
   lang: 'fr',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "Cette page montre pas à pas comment créer une page de manuel scolaire dans le Sandbox : un bandeau de titre, un peu de texte et des boîtes de couleur. Vous partez d’un livre d’exemple déjà terminé et vous lui ajoutez une page. Vous dessinez d’abord la page sous forme de gabarit, puis vous y versez le texte depuis le Markdown ; ensuite, vous écrivez les noms des lieux d’une carte et vous traduisez la page dans une autre langue. Vous voyez ensuite quoi faire quand un texte est trop long pour sa boîte, et comment passer de la page à son texte. Les dernières étapes dessinent un arbre de boîtes reliées par des lignes, des notes qui désignent des endroits d’une carte, une page de cartes avec photos et un jeu de blocs que les livres d’une collection peuvent partager.",
+  plainSummary: "Ce tutoriel vous accompagne pas à pas dans le Sandbox pour composer une véritable page de manuel scolaire dotée d’un bandeau de titre, d’un texte introductif et d’encadrés de couleur. En partant d’un ouvrage d’exemple complet, vous créez un nouveau gabarit de page, y versez son contenu en Markdown, étiquetez une carte géographique, puis traduisez le tout dans une autre langue. Vous apprendrez ensuite à diagnostiquer et corriger un texte qui déborde de son bloc, ainsi qu’à naviguer instantanément entre la page et sa source. Les dernières étapes vous montrent comment bâtir des schémas à connecteurs, relier des notes à une carte, monter une grille de fiches illustrées et partager des modules à l’échelle d’une collection.",
 };
 
 # Livres de pages composées
 
-**Vous construisez une page de manuel à partir d’un gabarit, vous la remplissez avec le texte du Markdown, vous étiquetez une carte, vous traduisez la page et vous corrigez ce qui ne tient pas ; vous ajoutez ensuite un arbre, des notes sur une carte, une page de cartes avec photos et une bibliothèque de modules.**
+**Pas à pas, vous allez concevoir un gabarit de page de manuel, l’alimenter depuis le Markdown, étiqueter une carte, traduire l’ouvrage et résoudre les débordements — avant d’ajouter un arbre à connecteurs, des notes cartographiques, une grille de photos et une bibliothèque de modules.**
 
-Une page de manuel scolaire est un assemblage de boîtes : un bandeau de titre, un texte, une boîte pour une définition, une autre pour une activité, une carte. Postext compose une telle page d’après un **gabarit de page** qui contient ces boîtes (ses blocs) ; le Markdown indique seulement quels mots vont dans quel bloc. Ce tutoriel fait tout le travail dans le Sandbox, sur un livre existant, auquel il ajoute une page. Les pages de référence expliquent ce que fait chaque champ et chaque ligne de Markdown ; ici, vous faites chaque chose une fois, dans l’ordre, et vous voyez ce qu’elle change : [Pages composées](/fr/docs/composed-pages) pour le Markdown, [Configuration › Pages composées](/fr/docs/configuration-composed-pages) pour le gabarit, [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages) pour les écrans.
+Une page de manuel scolaire assemble des zones bien distinctes : un bandeau de titre, un paragraphe d’ouverture, un encadré pour retenir l’essentiel, un autre pour les exercices, ou encore une carte illustrée. Postext orchestre ce type de maquette à l’aide d’un **gabarit de page** qui fixe la géométrie des blocs, tandis que le Markdown se borne à indiquer quel texte rejoint quel emplacement.
 
-Il vous faut un navigateur, rien d’autre. Tout se passe dans le Sandbox, et ce que vous modifiez reste dans votre navigateur.
+Dans ce tutoriel, tout s’effectue directement dans le Sandbox sur un livre existant auquel vous allez ajouter une page. Les guides de référence détaillent chaque option individuellement ; ici, vous mettez immédiatement la main à la pâte pour observer l’effet de chaque geste en direct : [Pages composées](/fr/docs/composed-pages) pour la syntaxe Markdown, [Configuration › Pages composées](/fr/docs/configuration-composed-pages) pour l’anatomie des gabarits, et [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages) pour l’interface.
+
+Un simple navigateur suffit : toutes vos modifications demeurent enregistrées localement dans votre session.
 
 ## 1. Ouvrir le livre
 
-Le livre s’appelle *Our river*. C’est une unité d’un manuel de CE2, publiée comme recette nº 156 dans le [livre de recettes](/fr/cookbook/children-textbook-pages). La rivière, les villages et les images ont été inventés pour l’occasion. Il compte neuf pages, avec une carte peinte sur deux pages en regard, et il existe en espagnol, en catalan et en anglais.
+Le livre s’intitule *Our river*. Il s’agit d’une unité complète d’un manuel de CE2, publiée comme recette n° 156 dans le [livre de recettes](/fr/cookbook/children-textbook-pages). Rivière, villages et illustrations ont été créés sur mesure pour la démonstration. L’ouvrage compte neuf pages — dont une carte peinte en pleine double page — et existe en anglais, en espagnol et en catalan.
 
-[Ouvrez-le dans le Sandbox](/fr/sandbox#recipe=children-textbook-pages&lang=en). À la première visite, il s’ajoute à **Livres** comme un livre à vous, que vous pouvez modifier à votre guise ; avec `lang=es` ou `lang=ca` dans le lien, vous obtenez les autres éditions. Si vous revenez plus tard au même lien, le Sandbox demande s’il faut ouvrir votre copie ou la remplacer par la version publiée.
+[Ouvrez-le dans le Sandbox](/fr/sandbox#recipe=children-textbook-pages&lang=en). À la première ouverture, une copie personnelle s’ajoute à **Livres** pour que vous puissiez l’éditer librement (remplacez `lang=en` par `lang=es` ou `lang=ca` pour consulter les autres éditions). Si vous revenez plus tard par le même lien, le Sandbox vous proposera au choix de reprendre votre copie ou de repartir de la version publiée.
 
-Deux choses à savoir avant de toucher à quoi que ce soit :
+<Illustration name="ComposedSpread" data='{"title":"Structure d’une double page dans un livre de pages composées","desc":"Pages de gauche et de droite avec fond perdu extérieur, bandeau continu sur le dos et colonnes alignées.","caption":"Voici comment s’organise une double page composée : la maquette respire d’un bord à l’autre.","verso":"Page paire","recto":"Page impaire","spine":"Dos","bleedBand":"Bandeau continu en double page","innerMargin":"Marge intérieure","outerMargin":"Marge extérieure"}' />
 
-- La barre au-dessus de l’aperçu comporte un sélecteur à deux positions, **Contenu** et **Maquette**. En mode Contenu, vous modifiez les mots, dans le panneau **Texte** ou sur la page. En mode Maquette, vous modifiez les gabarits de page et les styles, et le texte est en lecture seule. **Alt+Maj+M** (**⌥⇧M** sur un Mac) passe de l’un à l’autre.
-- Le panneau **Texte** montre un chapitre de Markdown. Chaque page composée est un passage qui commence par `::::page{template="…"}` et se termine par une ligne de quatre deux-points. Cliquez sur des mots d’une page dans l’aperçu : le curseur se place sur eux dans le Markdown.
+Avant de commencer, retenez deux réflexes essentiels :
+
+- Au-dessus de l’aperçu figure un commutateur à deux modes : **Contenu** et **Maquette**. En mode Contenu, vous éditez les textes directement sur la page ou dans le panneau **Texte**. En mode Maquette, le texte passe en lecture seule pour vous laisser façonner les gabarits et les styles. Le raccourci **Alt+Maj+M** (**⌥⇧M** sur Mac) bascule instantanément de l’un à l’autre.
+- Le panneau **Texte** affiche le Markdown du chapitre. Chaque page composée est délimitée par `::::page{template="…"}` à l’ouverture et par quatre deux-points seuls `::::` à la fermeture. Cliquez sur n’importe quel mot dans l’aperçu pour placer aussitôt le curseur au bon endroit dans le Markdown.
 
 ## 2. Faire un gabarit de page
 
-La nouvelle page sera une page de révision : un bandeau de titre, un court texte dessous et deux boîtes, l’une pour se rappeler ce qu’on a appris et l’autre pour s’exercer. Il lui faut un gabarit de quatre blocs.
+Votre nouvelle page sera une fiche de révision structurée en quatre blocs : un bandeau de titre, un bref paragraphe de consigne, un encadré de synthèse pour retenir la leçon et un encadré d’activité pour s’exercer.
 
-1. Passez en **Maquette** et ouvrez le panneau **Maquette** à gauche. Choisissez **Page et colonnes**, puis **Gabarits de page**. La liste montre chaque gabarit du livre avec un dessin de ses blocs.
-2. Appuyez sur **Nouveau**. Un gabarit nommé *Nouveau gabarit* s’ouvre. Donnez-lui l’**ID** `review` (le nom qu’emploiera le Markdown) et le **Nom** `Review page` (le nom qu’affiche ce panneau). L’ID n’accepte que des minuscules, des chiffres et des tirets.
-3. Le gabarit commence avec un seul bloc, `text`, qui **Reçoit le texte libre de la page**. Faites-en le bandeau de titre : **Nom (emplacement)** : `title` ; **Style de bloc** : `portada`, le bandeau bleu que le livre utilise déjà pour ses titres ; désactivez **Reçoit le texte libre de la page** ; **Reçoit le premier titre** : *Niveau 1*, pour que ce bloc reçoive le premier titre `#` de la page.
-4. Appuyez sur **Ajouter un bloc**. Le nouveau bloc s’ouvre sous la liste des blocs. **Nom (emplacement)** : `text`, et activez **Reçoit le texte libre de la page** : tout ce que la page contient hors d’un bloc arrive ici.
-5. Ajoutez un bloc. **Nom (emplacement)** : `remember`. **Style de bloc** : `dato`, une boîte teintée avec un onglet. **Hauteur minimale** : 30 mm, pour que la boîte garde une bonne taille quand son texte est court.
-6. Ajoutez un dernier bloc. **Nom (emplacement)** : `try`. **Style de bloc** : `actividad`, une boîte avec une bande sur le côté. **Hauteur minimale** : 30 mm.
-7. Dans `text`, `remember` et `try`, réglez **Largeur** sur *Jusqu’au bord* et **Hauteur** sur *Son contenu* : ils occupent alors toute la largeur de la page et ont la hauteur de leur texte.
-8. Sous **Groupes**, appuyez sur **Ajouter un groupe**. Nommez-le `column`, laissez-le *Empilés* et réglez **Espace entre les blocs** sur 6 mm. Sous **Blocs du groupe, dans l’ordre de la page**, cochez les quatre blocs. Cochez-les dans l’ordre où ils se succèdent, le titre d’abord : la liste numérote les blocs, et les flèches font monter ou descendre l’un d’eux d’un rang. Un groupe place ses blocs les uns sous les autres et fait descendre ceux du dessous quand un bloc grandit : un texte plus long dans la première boîte pousse donc la deuxième vers le bas au lieu de déborder sur elle.
+1. Passez en mode **Maquette** et ouvrez le panneau **Maquette** à gauche. Rendez-vous dans **Page et colonnes › Gabarits de page** : la liste présente chaque gabarit du livre accompagné d’une vignette de ses blocs.
+2. Cliquez sur **Nouveau**. Un modèle nommé *Nouveau gabarit* s’ouvre. Attribuez-lui l’**ID** `review` (identifiant appelé par le Markdown, limité aux minuscules, chiffres et tirets) et le **Nom** `Review page` (libellé affiché dans l’interface).
+3. Tout gabarit naît avec un premier bloc `text` configuré sur **Reçoit le texte libre de la page**. Transformez-le en bandeau de titre : réglez **Nom (emplacement)** sur `title`, **Style de bloc** sur `portada` (le bandeau bleu déjà utilisé dans le manuel), décochez **Reçoit le texte libre de la page** et choisissez *Niveau 1* pour **Reçoit le premier titre**, afin qu’il capte le titre `#` d’ouverture.
+4. Cliquez sur **Ajouter un bloc**, puis dépliez sa fiche sous la liste. Donnez-lui le **Nom (emplacement)** `text` et cochez **Reçoit le texte libre de la page** : tout contenu placé hors d’un bloc nommé viendra s’y couler.
+5. Ajoutez un troisième bloc : **Nom (emplacement)** `remember`, **Style de bloc** `dato` (un encadré teinté muni d’un onglet) et **Hauteur minimale** `30` mm pour préserver son assise visuelle même avec un texte bref.
+6. Ajoutez le quatrième bloc : **Nom (emplacement)** `try`, **Style de bloc** `actividad` (encadré bordé d’un filet latéral) et **Hauteur minimale** `30` mm.
+7. Sur `text`, `remember` et `try`, réglez **Largeur** sur *Jusqu’au bord* et **Hauteur** sur *Son contenu* : ils épouseront ainsi toute la justification et s’ajusteront exactement à la hauteur de leur texte.
+8. Sous **Groupes**, cliquez sur **Ajouter un groupe**. Nommez-le `column`, conservez la disposition *Empilés* et fixez **Espace entre les blocs** à `6` mm. Sous **Blocs du groupe, dans l’ordre de la page**, cochez les quatre blocs dans leur ordre d’apparition, en commençant par le titre (les flèches permettent au besoin d’ajuster le rang). Cet empilement rend les blocs solidaires : si le premier encadré s’allonge, il repousse naturellement le suivant vers le bas sans jamais le chevaucher.
 
 <Screenshot src="/docs-shots/fr/template.webp" alt="Le panneau Maquette sur Gabarits de page avec le gabarit Review page : ses quatre blocs, et les mêmes blocs tracés en pointillés sur la page." caption="Le gabarit : quatre blocs et un groupe. Sur la page, les boîtes en pointillés sont les blocs, et les étiquettes vertes indiquent comment chacun est dimensionné." />
 
-Le gabarit ne contient aucun mot. Rien de ce que vous avez réglé n’indique quel est le titre ni ce que contiennent les boîtes : le style de boîte donne son aspect à un bloc, et le groupe fixe l’ordre des blocs. On peut aussi arriver au même gabarit par d’autres chemins. En mode Maquette, vous pouvez tracer un bloc à la souris sur un endroit vide d’une page composée, et déplacer ou redimensionner ceux qui existent (voir [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages#gabarits-de-page)) ; **Dupliquer** copie un gabarit pour le modifier ; **Enregistrer la mise en page comme gabarit** fait d’une page composée qui vous plaît un nouveau gabarit.
+Ce gabarit ne renferme encore aucun mot. Rien dans ses réglages ne dicte le contenu éditorial : le style de bloc habille l’encadré, et le groupe orchestre l’ordre d’empilement. Notez que vous pouvez parvenir au même résultat par d’autres voies : en mode Maquette, il est tout à fait possible de tracer de nouveaux blocs directement à la souris sur la page, de déplacer ou redimensionner les blocs existants ([Sandbox : les pages composées](/fr/docs/sandbox-composed-pages#gabarits-de-page)), de cliquer sur **Dupliquer** pour adapter un modèle existant, ou encore d’utiliser **Enregistrer la mise en page comme gabarit** depuis une page réussie.
 
 ## 3. Remplir la page depuis le Markdown
 
-1. Passez en **Contenu**, ouvrez le panneau **Texte** et appuyez sur **Ctrl+Fin** (**Cmd+↓** sur un Mac) pour aller à la fin du chapitre.
-2. Appuyez sur **Page composée** dans la barre d’outils du panneau Texte. Un sélecteur liste les gabarits de page du livre, chacun dessiné avec ses blocs vides. Choisissez *Review page*.
-3. Le Sandbox écrit la page à votre place, avec un bloc vide par emplacement, et sélectionne le mot `title` du titre. Tapez votre titre par-dessus.
+1. Repassez en mode **Contenu**, ouvrez le panneau **Texte** et atteignez la toute fin du chapitre avec **Ctrl+Fin** (**Cmd+↓** sur Mac).
+2. Dans la barre d’outils du panneau Texte, cliquez sur **Page composée**. Un sélecteur affiche tous les gabarits du livre sous forme de schémas : choisissez *Review page*.
+3. Le Sandbox génère aussitôt le squelette de la page avec un bloc par emplacement et présélectionne `title` : saisissez directement votre titre, puis complétez le texte libre et les deux encadrés :
 
 ```md
 ::::page{template="review"}
@@ -69,15 +73,15 @@ Draw a river from its spring to the sea. Write the names of the three courses on
 ::::
 ```
 
-Le titre va dans le bloc qui reçoit le niveau 1, le paragraphe qui le suit dans le bloc qui reçoit le texte libre, et chaque `:::frame` dans le bloc de son `slot`. Le `label` est le texte de l’onglet d’une boîte. La page apparaît dans l’onglet Canvas en page 10, après les neuf pages de l’unité : une page composée commence toujours sur une nouvelle page.
+Le titre rejoint automatiquement le bloc configuré pour le niveau 1, le paragraphe libre rejoint `text`, et chaque `:::frame` remplit le bloc correspondant à son `slot` (l’attribut `label` fournissant le libellé de son onglet). La nouvelle page apparaît dans l’onglet Canvas en page 10, juste après les neuf pages de l’unité : une page composée démarre toujours sur une page neuve.
 
 <Screenshot src="/docs-shots/fr/fill.webp" alt="Le panneau Texte avec le Markdown de la nouvelle page, et à côté la page terminée avec un titre bleu, un paragraphe et deux boîtes à onglet." caption="La page dans le Markdown et dans l’onglet Canvas." />
 
-Remarquez ce que le Markdown n’indique pas : aucune position, aucune taille, aucune couleur. Tout cela appartient au gabarit, et le même Markdown mis en page avec un autre gabarit aurait un autre aspect.
+Notez tout ce dont le Markdown s’affranchit : aucune coordonnée, aucune largeur, aucune couleur. Toute la géométrie appartient au gabarit — appliquez un autre gabarit à ce même Markdown, et la page changera instantanément de visage.
 
 ## 4. Étiqueter la carte
 
-Les pages 6 et 7 contiennent une carte peinte qui s’étend sur la double page. Ses mots ne font pas partie de l’image : chaque nom est une ligne du Markdown, à l’intérieur du `:::figure` de la carte :
+Les pages 6 et 7 présentent une carte peinte s’étendant sur toute la double page. Ses légendes géographiques ne sont pas figées dans l’image : chaque toponyme est une ligne Markdown déclarée dans le `:::figure` de la carte :
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,25 +91,25 @@ Les pages 6 et 7 contiennent une carte peinte qui s’étend sur la double page.
 :::
 ```
 
-`at` désigne une **ancre** : un point de l’image, défini une seule fois dans la ressource de l’image et commun à toutes les langues. Pour ajouter le pont de pierre de Molinar :
+L’attribut `at` désigne une **ancre**, c’est-à-dire un repère de coordonnées enregistré une seule fois dans la ressource de l’image et partagé entre toutes les langues. Pour ajouter le pont de pierre de Molinar :
 
-1. Dans le panneau Texte, allez à la figure de la carte (cherchez `at="bajo"`) et ajoutez une ligne sous la dernière étiquette : `::label[Stone bridge]{at="bridge"}`.
-2. Ouvrez **Vérifications**. La liste contient une entrée *Étiquette sur une ancre inconnue* pour la page 6 : l’image n’a pas d’ancre nommée `bridge`. Appuyez sur le bouton en forme d’épingle de cette entrée, *Poser l’ancre bridge sur l’image*.
-3. Une fenêtre montre la carte et ses ancres. Le nom `bridge` est déjà sélectionné sous *Étiquettes sans ancre (1)*. Cliquez sur l’image à l’endroit où se trouve le pont.
-4. Réglez le **Style d’étiquette** de la nouvelle ancre sur `pueblo`, le style des villages, et appuyez sur **Enregistrer**.
+1. Dans le panneau **Texte**, localisez la figure de la carte (recherchez `at="bajo"`) et insérez cette ligne sous la dernière étiquette : `::label[Stone bridge]{at="bridge"}`.
+2. Ouvrez le panneau **Vérifications**. Un avertissement *Étiquette sur une ancre inconnue* s’affiche pour la page 6, car l’illustration ne connaît pas encore l’ancre `bridge`. Cliquez sur son bouton en forme d’épingle, *Poser l’ancre bridge sur l’image*.
+3. Une fenêtre s’ouvre sur la carte et ses ancres existantes, avec `bridge` déjà sélectionné sous *Étiquettes sans ancre (1)*. Cliquez simplement sur le pont à l’emplacement voulu.
+4. Choisissez `pueblo` comme **Style d’étiquette** (le style des noms de villages), puis validez avec **Enregistrer**.
 
 <Screenshot src="/docs-shots/fr/anchor.webp" alt="La fenêtre Ancres : la carte avec ses points, la nouvelle ancre nommée bridge sélectionnée et son champ de style d’étiquette." caption="Un clic sur l’image suffit à créer l’ancre ; son style d’étiquette lui donne l’aspect des noms de villages." />
 
 <Screenshot src="/docs-shots/fr/map.webp" alt="La carte sur les pages 6 et 7 avec la nouvelle étiquette Stone bridge sur le pont, à côté des étiquettes des villages." caption="L’étiquette est posée au point où vous avez cliqué, dans les polices du livre." />
 
-Le mot *Stone bridge* est du Markdown ; le point fait partie de l’image. Quand vous traduisez la page, la même ancre reçoit un autre mot.
+Le libellé *Stone bridge* vit dans le Markdown, tandis que le point d’ancrage appartient à la ressource graphique. Lorsque vous traduirez l’ouvrage, la nouvelle édition pointera vers la même ancre pour y afficher son propre mot.
 
 ## 5. Traduire la page
 
-Une traduction, c’est le même gabarit avec d’autres mots. Le Sandbox la conserve comme une autre édition du même livre : une barre d’outils sur le bord gauche de l’aperçu permet de passer d’une édition à l’autre, et le panneau Vérifications les examine toutes (voir [Éditions d’un livre](/fr/docs/sandbox-previews#éditions-dun-livre)). Cette barre apparaît quand le pointeur atteint ce bord, et son bouton d’épingle la garde ouverte. Pour en créer une :
+Traduire un livre en pages composées, c’est réutiliser exactement le même gabarit pour y injecter de nouveaux mots. Le Sandbox conserve chaque langue comme une édition distincte d’un même ouvrage : une barre latérale escamotable au bord gauche de l’aperçu (que vous pouvez fixer avec son bouton d’épingle) permet de basculer d’une édition à l’autre, et **Vérifications** les contrôle toutes simultanément (voir [Éditions d’un livre](/fr/docs/sandbox-previews#éditions-dun-livre)).
 
-1. Ouvrez **Livres**, appuyez sur **⋯** à côté de votre livre et choisissez **Ajouter une langue…**. Choisissez la langue et appuyez sur **Ajouter et ouvrir**. Le Sandbox copie l’édition affichée dans une nouvelle édition, règle sa **Langue du document** sur la langue choisie et l’ouvre. La césure, les guillemets et les mots que le moteur écrit lui-même (comme *Continued* à l’endroit où une boîte est coupée) suivent cette langue. Le texte, lui, est encore celui de l’original.
-2. Dans le panneau **Texte**, traduisez les mots et laissez le reste.
+1. Ouvrez **Livres**, cliquez sur **⋯** en face de votre livre et sélectionnez **Ajouter une langue…**. Choisissez la langue cible puis cliquez sur **Ajouter et ouvrir**. Le Sandbox duplique l’édition active, règle automatiquement sa **Langue du document** (pour la césure, les guillemets typographiques et les mentions générées par le moteur comme *Continued* en cas de renvoi sur la page suivante), puis l’ouvre avec le texte d’origine prêt à être traduit.
+2. Dans le panneau **Texte**, traduisez uniquement le contenu éditorial en laissant intactes les balises de structure :
 
 <table>
   <thead>
@@ -130,7 +134,7 @@ Une traduction, c’est le même gabarit avec d’autres mots. Le Sandbox la con
   </tbody>
 </table>
 
-Les images, les ancres, les boîtes et leurs couleurs sont copiées avec le reste et ne demandent aucun travail. Voici à quoi ressemble la page de révision en espagnol :
+Les illustrations, les ancres cartographiques, la géométrie des blocs et leurs couleurs suivent automatiquement sans aucune retouche. Voici par exemple la page de révision traduite en espagnol :
 
 ```md
 ::::page{template="review"}
@@ -152,19 +156,19 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 
 ## 6. Vérifier ce qui ne tient pas
 
-Les mots n’ont pas la même longueur d’une langue à l’autre : une boîte assez grande pour le texte anglais peut être trop petite pour le texte espagnol. Le panneau Vérifications repère ces blocs. Pour en voir un, collez trois ou quatre paragraphes de n’importe quel texte dans le bloc `remember` de la page traduite, de façon qu’il contienne plus de texte que la page ne peut en accueillir.
+D’une langue à l’autre, le foisonnement du texte varie sensiblement : un encadré confortable en anglais peut devenir trop exigu en espagnol ou en français. Le panneau **Vérifications** repère aussitôt ces tensions. Pour provoquer un débordement et observer comment Postext vous aide à le résoudre, collez trois ou quatre paragraphes quelconques dans le bloc `remember` de la page traduite.
 
-La page montre alors le bloc entouré de rouge, avec sous son bord inférieur une bande qui indique la place qui manque (*26 mm de trop*). Dans **Vérifications**, sous *Pages composées*, l’entrée *Le texte déborde de son bloc* indique ce que la mise en page a tenté avant de renoncer (prendre de la place aux blocs voisins, puis réduire le texte) et propose les solutions sous forme de boutons :
+Sur l’aperçu, le bloc incriminé se cerne de rouge et affiche sous son pied l’excédent exact (*26 mm de trop*). Dans **Vérifications › Pages composées**, l’alerte *Le texte déborde de son bloc* récapitule ce que le moteur a déjà tenté avant de renoncer (emprunter de l’espace aux blocs voisins, puis resserrer le corps) et vous propose trois pistes d’action en un clic :
 
-- *laissez le texte descendre à 82,5 % (fit.minScale)* autorise le texte de ce bloc à réduire jusqu’à cette taille. C’est la solution pour quelques lignes de trop.
-- *faites-le continuer sur la page suivante (overflow.continueIn)* envoie ce qui ne tient pas sur une page ajoutée après celle-ci. C’est la solution pour un texte plus long.
-- *coupez environ 495 caractères* ne change rien : il sélectionne le texte du bloc et vous dit combien de caractères retirer.
+- *laissez le texte descendre à 82,5 % (fit.minScale)* autorise une réduction de corps jusqu’à ce seuil — idéal lorsqu’il ne manque que quelques lignes.
+- *faites-le continuer sur la page suivante (overflow.continueIn)* crée une page de suite pour y déverser le surplus — parfait pour un texte nettement plus abondant.
+- *coupez environ 495 caractères* laisse le gabarit intact, sélectionne le texte du bloc et vous indique l’ampleur de la coupe éditoriale requise.
 
-Un bouton qui modifie le gabarit (et donc toutes les pages composées avec lui) demande d’abord confirmation et précise le réglage concerné. Appuyez sur **Modifier**. La page est recomposée : la boîte se termine par le mot qui signale la coupure (*Continúa*) et la suite reprend en haut d’une page ajoutée. **Cmd/Ctrl+Z** annule la modification. Le bouton **Recomposition**, dans la même barre d’outils au bord de l’aperçu, ouvre *Ce qui a bougé, et pourquoi* : la liste des blocs dont la mise en page a changé la taille ou la position pour y faire tenir leur contenu, avec la raison expliquée en clair.
+Comme modifier un gabarit affecte toutes les pages qui l’utilisent, tout bouton agissant sur le gabarit vous demande confirmation en précisant le paramètre touché. Cliquez sur **Modifier** : la page se recompose aussitôt, l’encadré s’achève par le mot de suite (*Continúa*) et le reste reprend en tête d’une page insérée à la suite (**Cmd/Ctrl+Z** annule l’opération). Dans la même barre latérale, le bouton **Recomposition** ouvre *Ce qui a bougé, et pourquoi*, qui détaille en langage clair chaque bloc dont la mise en page a ajusté la taille ou la position.
 
 <Screenshot src="/docs-shots/fr/checks.webp" alt="Le panneau Vérifications avec l’entrée Le texte déborde de son bloc et trois boutons de solution, et la page dont la première boîte est entourée de rouge avec une bande qui indique 26 mm de trop." caption="Un bloc qui ne tient pas, et les corrections que la mise en page a calculées pour lui." />
 
-Tous les repères du canvas ne sont pas des erreurs. Un bloc dont la mise en page a réduit le texte ou les images, dans les limites de son gabarit, porte un contour ambre en tirets et une pastille comme *texte à 90 %* : c’est une information. Les problèmes sont tracés en rouge (un bloc dont le contenu ne tient pas) et en violet (une apparence que la maquette n’a pas). **Repères d’ajustement**, dans la même barre que **Recomposition**, passe par trois réglages :
+Tous les repères dessinés sur le canvas ne signalent pas une erreur. Lorsqu’un bloc a simplement réduit son texte ou ses images dans les bornes autorisées par le gabarit, un contour ambre en tirets et une pastille informative (par exemple *texte à 90 %*) vous le signalent. Les véritables anomalies s’affichent en rouge (contenu en débordement) ou en violet (style introuvable dans la maquette). Le menu **Repères d’ajustement**, voisin de **Recomposition**, propose trois niveaux d’affichage :
 
 <table>
   <thead>
@@ -176,44 +180,44 @@ Tous les repères du canvas ne sont pas des erreurs. Un bloc dont la mise en pag
   <tbody>
     <tr>
       <td>Tous</td>
-      <td>Tous les repères : blocs trop pleins, apparences inconnues, texte et images réduits</td>
+      <td>Tous les repères : blocs trop pleins, apparences inconnues, textes et images réduits</td>
     </tr>
     <tr>
       <td>Problèmes seulement</td>
-      <td>Les blocs trop pleins et les apparences inconnues</td>
+      <td>Uniquement les blocs en débordement et les apparences inconnues</td>
     </tr>
     <tr>
       <td>Aucun</td>
-      <td>Aucun repère d’ajustement</td>
+      <td>Masque tous les repères d’ajustement</td>
     </tr>
   </tbody>
 </table>
 
-Un livre qui ne fixe rien commence sur **Problèmes seulement** : les pastilles d’échelle apparaissent quand vous choisissez **Tous**. Le Sandbox garde votre choix dans ce navigateur. Le livre peut le fixer pour qui n’a pas choisi : `debug.fitMarks` (`"all"`, `"problems"` ou `"none"`) et `debug.fitMarksMinScale`, qui retire la pastille d’un bloc composé à cette échelle ou plus (avec `0.95`, seul ce qui passe sous 95 % est signalé). Ces repères appartiennent au canvas : le PDF, la visionneuse HTML, l’EPUB et le Folio ne les tracent jamais. Depuis postext 1.52.
+Par défaut, l’affichage démarre sur **Problèmes seulement** (basculer sur **Tous** révèle les pastilles d’échelle), et le Sandbox mémorise votre préférence dans votre navigateur. L’ouvrage peut également définir un défaut via `debug.fitMarks` (`"all"`, `"problems"` ou `"none"`) et filtrer les pastilles anodines avec `debug.fitMarksMinScale` (par exemple `0.95` pour ne signaler que ce qui descend sous 95 %). Ces repères restent strictement limités au canvas : le PDF, la visionneuse HTML, l’EPUB et Folio ne les impriment jamais. Depuis postext 1.52.
 
-Une boîte avec des photos et leurs légendes (des blocs ancrés à l’intérieur, une légende `below` chaque photo) ne s’agrandit pas d’elle-même quand une traduction allonge les légendes : elles sortent de la boîte et passent sur ce qui se trouve dessous. Ouvrez le bloc de la boîte dans l’éditeur de gabarits et réglez **S’agrandit avec les blocs intérieurs** sur *Les blocs ancrés à l’intérieur* (`growWith: "children"` dans le gabarit). La boîte descend alors jusqu’au pied de la légende la plus basse plus sa marge intérieure du bas, son fond, sa bordure et son onglet suivent, et les blocs du dessous descendent. *Les blocs choisis* prend à la place une liste de noms. Comptent les blocs ancrés à un point du bord supérieur de la boîte et ceux qui sont ancrés à eux ; un bloc ancré au pied ou au milieu de la boîte ne compte pas, et une boîte tournée ne s’agrandit pas. Depuis postext 1.52.
+Notez enfin le cas d’un encadré contenant des photos accompagnées de légendes (des blocs ancrés à l’intérieur, chaque légende calée `below` sa photo) : si une traduction allonge les légendes, la boîte parente ne s’étire pas spontanément et les légendes risquent de mordre sur les blocs du dessous. Ouvrez ce bloc parent dans l’éditeur de gabarits et réglez **S’agrandit avec les blocs intérieurs** sur *Les blocs ancrés à l’intérieur* (`growWith: "children"`). La boîte s’allonge alors jusqu’au pied de la légende la plus basse augmenté de sa marge intérieure basse, son fond, sa bordure et son onglet suivent, et les blocs inférieurs coulissent d’autant. L’option *Les blocs choisis* accepte quant à elle une liste explicite de noms. Seuls sont pris en compte les blocs ancrés au bord supérieur de la boîte (ainsi que ceux ancrés à eux en cascade) ; un bloc ancré en pied ou au milieu est ignoré, et une boîte ayant subi une rotation ne s’agrandit pas. Depuis postext 1.52.
 
 ## 7. Sélectionner sur la page et dans le texte
 
-La page et son Markdown restent synchronisés.
+Dans le Sandbox, la page mise en page et sa source Markdown demeurent constamment synchronisées :
 
-- **De la page au texte.** Cliquez sur les mots d’un bloc : le curseur se place sur ce paragraphe dans le panneau Texte, et un chemin sous l’aperçu indique où vous êtes (*Page 10 › column › try › paragraphe 1*). En mode Maquette, le même clic sélectionne plutôt le bloc dans l’éditeur de gabarits.
-- **Du texte à la page.** Mettez le curseur dans un paragraphe : le paragraphe et le bloc qui le contient sont entourés sur la page, et le même chemin indique où ils se trouvent.
-- **D’une vérification.** Cliquez sur une entrée du panneau Vérifications : le Sandbox vous mène à la page, sélectionne le bloc et place le curseur dans son texte. Dans un livre à plusieurs éditions, il passe à l’édition où se trouve le problème.
+- **De la page vers le texte.** Cliquez sur les mots d’un bloc : le curseur saute au paragraphe correspondant dans le panneau **Texte**, tandis qu’un fil d’Ariane sous l’aperçu affiche le chemin exact (*Page 10 › column › try › paragraphe 1*). En mode Maquette, ce même clic sélectionne le bloc dans l’éditeur de gabarits.
+- **Du texte vers la page.** Placez le curseur dans un paragraphe du panneau Texte : le bloc et le paragraphe concernés s’encadrent aussitôt sur l’aperçu, accompagnés du même chemin.
+- **Depuis une vérification.** Cliquez sur une entrée de **Vérifications** : le Sandbox affiche la page, sélectionne le bloc et place le curseur dans son texte — en changeant même d’édition si l’anomalie touche une autre langue.
 
 <Screenshot src="/docs-shots/fr/select.webp" alt="La page dont la deuxième boîte est entourée d’orange, et le panneau Texte qui montre le bloc sélectionné dans son Markdown." caption="Un clic sur la page place le curseur dans son Markdown, et le chemin sous l’aperçu indique de quel bloc il s’agit." />
 
 ## 8. Dessiner un arbre avec des connecteurs
 
-Un arbre d’idées, un organigramme ou une frise chronologique sont des boîtes reliées par des lignes. Dans Postext, les boîtes sont des blocs et les lignes sont des **connecteurs** : des lignes du décor du gabarit qui relient des blocs. Un connecteur est dessiné une fois que les blocs ont leur boîte définitive : il suit donc une boîte qui grandit avec un texte plus long ou avec les mots d’une autre langue, et le gabarit n’a besoin d’aucune image des lignes. Vous dessinez l’arbre une seule fois, sous forme de **module** (un ensemble de blocs que n’importe quelle page composée peut contenir), et le Markdown indique combien il a de branches.
+Un arbre conceptuel, un organigramme ou une frise chronologique reposent tous sur un même principe : des encadrés reliés par des traits. Dans Postext, les encadrés sont de simples blocs et les traits sont des **connecteurs** issus du décor du gabarit. Comme chaque connecteur est tracé après le calcul géométrique des blocs, il suit fidèlement une boîte qui s’allonge d’une langue à l’autre, sans nécessiter la moindre image vectorielle figée. Vous modélisez l’arbre une seule fois sous forme de **module** réutilisable sur n’importe quelle page composée, puis le Markdown dicte librement le nombre de branches.
 
-1. Dans **Maquette**, ouvrez **Page et colonnes › Modules** et appuyez sur **Nouveau module**. Un module nommé *Module* s’ajoute à la liste avec un seul bloc, `text`. Appuyez sur son crayon (*Modifier le module Module*) : l’éditeur de gabarits s’ouvre sur place, avec l’interrupteur **Module** activé.
-2. Donnez-lui l’**ID** `tree` et le **Nom** `Tree of ideas`. Choisissez le bloc `text` et faites-en le haut de l’arbre : **Nom (emplacement)** `root`, **Style de bloc** `dato`, **Largeur** *Jusqu’au bord*, **Hauteur** *Son contenu*, et désactivez **Reçoit le texte libre de la page**.
-3. Appuyez sur **Ajouter un bloc**. **Nom (emplacement)** : `branch` ; **Style de bloc** : `dato` ; **Hauteur minimale** : 20 mm.
-4. Sous **Groupes**, appuyez sur **Ajouter un groupe**. Nommez-le `branches` et choisissez **Grille** : **Colonnes** 3, **Espace entre les colonnes** et **Espace entre les rangées** 6 mm. Sous **Répéter un ensemble de blocs**, choisissez `branch` comme **Bloc principal** : la grille pose un `branch` pour chaque élément que la page lui donne. Réglez **Boîte propre** sur *Bloc root*, **Position relative** sur *En dessous* et **Décalage Y** sur 12 mm : la grille commence ainsi sous la racine, quelle que soit la hauteur de celle-ci.
-5. Sous **Décor**, appuyez sur **Ajouter un connecteur**. Dans sa fiche, réglez **Part de** sur *Bloc root* et, sous **Va vers**, appuyez sur *Chaque branch* (les extrémités d’une ligne sont les boutons enfoncés). Réglez **Tracé** sur *Arbre*, **Rayon des coudes** sur 2 mm, **Épaisseur de la ligne** sur 1,5 pt et **Marque d'arrivée** sur *Flèche*. **Choisir sur la page** fait la même chose à la souris, en mode Maquette : cliquez sur le bloc d’où part la ligne, puis sur chaque bloc vers lequel elle va ; un second clic retire une extrémité, et Échap met fin au choix.
+1. En mode **Maquette**, ouvrez **Page et colonnes › Modules** et cliquez sur **Nouveau module**. Un module nommé *Module* apparaît avec un bloc `text`. Cliquez sur son icône de crayon (*Modifier le module Module*) pour ouvrir l’éditeur avec l’option **Module** déjà active.
+2. Attribuez-lui l’**ID** `tree` et le **Nom** `Tree of ideas`. Sélectionnez le bloc `text` pour en faire la racine : **Nom (emplacement)** `root`, **Style de bloc** `dato`, **Largeur** *Jusqu’au bord*, **Hauteur** *Son contenu*, et désactivez **Reçoit le texte libre de la page**.
+3. Cliquez sur **Ajouter un bloc**, puis configurez **Nom (emplacement)** `branch`, **Style de bloc** `dato` et **Hauteur minimale** `20` mm.
+4. Sous **Groupes**, ajoutez un groupe nommé `branches` de type **Grille** à `3` **Colonnes**, avec `6` mm d’**Espace entre les colonnes** et **Espace entre les rangées**. Sous **Répéter un ensemble de blocs**, désignez `branch` comme **Bloc principal** afin que la grille génère une case par élément fourni par le Markdown. Réglez enfin **Boîte propre** sur *Bloc root*, **Position relative** sur *En dessous* et **Décalage Y** sur `12` mm pour caler la grille sous la racine, quelle que soit la hauteur de celle-ci.
+5. Sous **Décor**, cliquez sur **Ajouter un connecteur**. Réglez **Part de** sur *Bloc root* et activez *Chaque branch* sous **Va vers** (chaque bouton enfoncé désigne une extrémité du lien). Choisissez un **Tracé** *Arbre*, un **Rayon des coudes** de `2` mm, une **Épaisseur de la ligne** de `1,5` pt et une **Marque d’arrivée** *Flèche*. Vous pouvez aussi utiliser **Choisir sur la page** directement à la souris sur l’aperçu (cliquez sur le bloc de départ, puis sur chaque bloc d’arrivée ; un second clic retire une cible, et Échap termine la sélection).
 
-Passons aux mots. Passez en **Contenu** et placez le curseur sur la page de révision de la section 3, dans le panneau **Texte**. De retour dans **Modules**, la liste **Page où l’insérer** indique cette page ; appuyez sur le bouton d’insertion de *Tree of ideas*. Le Sandbox écrit un bloc `:::module{template="tree"}` avant la ligne qui ferme la page, avec un bloc vide par emplacement, et, comme le gabarit `review` n’en avait pas, il lui ajoute sous son dernier bloc un groupe qui reçoit les modules. Écrivez les mots dans les blocs vides :
+Passons maintenant au contenu. Repassez en mode **Contenu** et placez le curseur dans la page de révision de la section 3. Dans **Modules**, la liste **Page où l’insérer** pointe désormais sur cette page : cliquez sur le bouton d’insertion de *Tree of ideas*. Le Sandbox insère un bloc `:::module{template="tree"}` juste avant le `::::` final, muni des emplacements vides — et ajoute automatiquement au gabarit `review` un groupe recevant les modules sous son dernier bloc. Saisissez ensuite les textes :
 
 ```md
 :::module{template="tree"}
@@ -232,20 +236,20 @@ A place to play and to paddle
 :::
 ```
 
-Chaque `:::frame{slot="branch"}` est une branche. Copiez-en un et la page a quatre boîtes et quatre lignes ; retirez-en un et elle en a deux. Le connecteur désigne `branch[*]`, toutes les branches de la page : les lignes suivent donc le Markdown sans que le module change.
+Chaque `:::frame{slot="branch"}` génère une branche. Ajoutez-en un pour obtenir quatre boîtes et quatre flèches, ou supprimez-en un pour n’en garder que deux. Comme le connecteur cible `branch[*]`, l’ensemble des branches de la page, les traits suivent automatiquement le Markdown sans jamais retoucher au module.
 
 <Screenshot src="/docs-shots/fr/tree.webp" alt="Le panneau Maquette avec le module Tree of ideas ouvert sur la fiche de son connecteur, et la page de révision avec une boîte en haut reliée par des lignes fléchées à trois boîtes en dessous." caption="L’arbre : une racine, une grille qui répète la branche, et un connecteur vers chaque branche." />
 
-Un organigramme est le même module avec d’autres blocs : une carte pour la personne qui dirige l’équipe, une grille qui répète une photo et un nom, et un connecteur en arbre vers chaque carte. Une frise chronologique règle **Position de la barre** sur 0 : pas de barre, mais une descente depuis la bande des dates jusqu’à chaque carte.
+Un organigramme suit exactement la même logique (une fiche de direction au sommet, une grille de fiches individuelles, et un connecteur en arbre vers chacune). Pour une frise chronologique, réglez simplement **Position de la barre** sur `0` : aucune barre horizontale n’est tracée, chaque fiche se raccordant directement à la bande des dates.
 
 ## 9. Des notes sur une carte, avec des renvois et une légende
 
-Une page de notes autour d’une carte : chaque note a une ligne vers l’endroit dont elle parle, la carte a une légende pour ses signes, et un nom se tient à l’écart de son point, relié à lui par une ligne. Aucune de ces lignes ne fait partie de la peinture.
+Imaginons maintenant une page documentaire centrée sur une carte : chaque note explicative est reliée par une ligne à un point précis du paysage, la carte affiche une légende structurée de ses symboles, et un nom trop à l’étroit s’écarte de son repère tout en restant rattaché par une ligne de rappel. Aucun de ces traits n’est figé dans l’illustration.
 
-Le livre contient la peinture deux fois : `mapa`, avec les noms des pages 6 et 7, et `rio`, la même image sans ancres, posée en petit sur la page de sommaire. Cette page utilise `rio` : les points que vous y ajoutez ne déplacent donc aucun nom de la double page.
+Le livre embarque l’illustration à deux reprises : `mapa`, qui porte les toponymes des pages 6 et 7, et `rio`, une copie vierge d’ancres utilisée en vignette au sommaire. Nous allons exploiter `rio` afin que les repères ajoutés ici n’interfèrent pas avec ceux de la double page.
 
-1. Faites un gabarit de page comme à la section 2. **ID** `map-notes`, **Nom** `Map with notes`. Ses blocs : `title` (**Style de bloc** `portada`, **Reçoit** *Niveau 1*), `text` (**Reçoit le texte libre de la page**), `map` (**Largeur** *Jusqu’au bord*), et `note-1`, `note-2` et `note-3` (**Style de bloc** `dato`, **Largeur** 56 mm, **Hauteur minimale** 26 mm). Empilez `title`, `text` et `map` dans un groupe `column` avec 6 mm entre les blocs, et placez les notes dans un groupe `notes` *En rang*, à 8 mm l’une de l’autre. Accrochez `note-1` à *Bloc map*, *En dessous*, 14 mm plus bas.
-2. Écrivez la page à la fin du chapitre :
+1. Créez un gabarit de page comme à l’étape 2 : **ID** `map-notes`, **Nom** `Map with notes`. Déclarez les blocs `title` (**Style de bloc** `portada`, **Reçoit** *Niveau 1*), `text` (**Reçoit le texte libre de la page**), `map` (**Largeur** *Jusqu’au bord*), puis `note-1`, `note-2` et `note-3` (**Style de bloc** `dato`, **Largeur** `56` mm, **Hauteur minimale** `26` mm). Empilez `title`, `text` et `map` dans un groupe `column` espacé de `6` mm, puis rassemblez les trois notes dans un groupe `notes` *En rang* espacé de `8` mm, accroché à *Bloc map*, *En dessous*, avec `14` mm d’écart.
+2. Ajoutez la page en fin de chapitre :
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +280,24 @@ At Aldamar the river meets the sea. Fishing boats leave the harbour every mornin
 ::::
 ```
 
-`:::label{at="key" style="key"}` est une étiquette de plusieurs lignes : chaque ligne est une rangée de la légende. `:icon[…]{…}` est un symbole dans la ligne : un glyphe, un échantillon de trait ou une image du livre. Le bouton **Symbole pour une étiquette** de la barre d’outils du panneau Texte en écrit un au curseur, avec sa couleur et sa taille ; les crochets contiennent ce qu’en lit un lecteur d’écran, et des crochets vides indiquent que les mots voisins suffisent.
-3. Donnez son aspect à la légende. Dans **Maquette › Figures et tableaux › Styles d’étiquette**, appuyez sur **Ajouter un style d’étiquette**, donnez-lui l’identifiant `key`, la police Fredoka en 10,5 pt, un **Fond** blanc avec une **Marge intérieure du fond** de 2,5 mm, un **Contour** et un **Rayon des coins** de 1,5 mm, puis, sous **Lignes et légende**, activez **Légende**. Les symboles se rangent alors dans une colonne à part et les mots de chaque rangée commencent sur un même bord.
-4. Placez les points. **Vérifications** liste *Étiquette sur une ancre inconnue* pour `spring` et `key`. Appuyez sur le bouton en forme d’épingle de l’une de ces entrées : la fenêtre Ancres de `rio` s’ouvre avec les deux noms sous *Étiquettes sans ancre*. Cliquez sur la cascade en haut à gauche de la peinture pour `spring`, et sur le coin inférieur gauche pour `key` ; réglez l’**Alignement** de la légende sur *Début* et son **Alignement vertical** sur *Bas*, pour qu’elle grandisse vers le haut et vers la droite depuis son point. Cliquez ensuite sur le barrage, le moulin et le port, et nommez les trois nouvelles ancres `dam`, `mill` et `harbour` dans leurs lignes.
-5. Écartez le nom de la source de son point. Choisissez `spring` et, sous **Étiquette et ligne de rappel**, activez **Loin de son point**. Faites glisser la poignée de l’étiquette vers le haut, dans le ciel, et réglez **Ligne de rappel** sur *Oui* : la ligne qui va de l’étiquette à la cascade se dessine pendant que vous faites glisser. Appuyez sur **Enregistrer**.
-6. Tracez les renvois. En mode **Maquette**, choisissez `note-1` sur la page : une poignée ronde apparaît près du milieu de son côté droit. Faites-la glisser sur le barrage ; les ancres de la carte s’affichent pendant le glissé, et le dépôt écrit un connecteur de la note vers l’ancre `dam`, avec un point à son extrémité. Faites de même de `note-2` vers `mill` et de `note-3` vers `harbour`. Le groupe **Renvois** du bloc les liste ; c’est par lui qu’on en ajoute ou qu’on en modifie un au clavier.
+La directive `:::label{at="key" style="key"}` est une étiquette multiligne dont chaque ligne forme une entrée de la légende. À l’intérieur, `:icon[…]{…}` insère un symbole graphique (glyphe, échantillon de filet ou image du livre) : le bouton **Symbole pour une étiquette** de la barre d’outils vous aide à l’écrire au curseur avec sa couleur et sa taille. Le texte entre crochets fournit l’équivalent vocal pour les lecteurs d’écran — laissez-le vide lorsque les mots voisins suffisent.
+3. Mettez la légende en forme. Dans **Maquette › Figures et tableaux › Styles d’étiquette**, cliquez sur **Ajouter un style d’étiquette**, donnez-lui l’identifiant `key`, choisissez la police Fredoka en `10,5` pt, un **Fond** blanc avec `2,5` mm de **Marge intérieure du fond**, un **Contour** et un **Rayon des coins** de `1,5` mm, puis cochez **Légende** sous **Lignes et légende** pour aligner tous les symboles dans une colonne dédiée et caler les libellés sur un même axe.
+4. Posez les ancres sur la carte. **Vérifications** signale *Étiquette sur une ancre inconnue* pour `spring` et `key` : cliquez sur l’épingle de l’une d’elles pour ouvrir la fenêtre Ancres de `rio`. Sous *Étiquettes sans ancre*, sélectionnez `spring` et cliquez sur la cascade en haut à gauche, puis placez `key` dans le coin inférieur gauche (réglez son **Alignement** sur *Début* et son **Alignement vertical** sur *Bas* pour qu’elle s’étende vers le haut et vers la droite depuis son point). Posez enfin trois nouvelles ancres sur le barrage, le moulin et le port, en les nommant respectivement `dam`, `mill` et `harbour`.
+5. Déportez le nom de la source pour gagner en lisibilité. Sélectionnez `spring`, activez **Loin de son point** sous **Étiquette et ligne de rappel**, faites glisser la poignée de l’étiquette dans le ciel au-dessus, et passez **Ligne de rappel** sur *Oui* pour tracer le trait de raccordement en direct. Cliquez sur **Enregistrer**.
+6. Tracez enfin les renvois des notes. En mode **Maquette**, cliquez sur `note-1` sur l’aperçu et saisissez la poignée ronde au milieu de son bord droit : tirez-la jusque sur le barrage. Les ancres de la carte apparaissent en surbrillance et le dépôt crée aussitôt un connecteur vers `dam` terminé par un point. Répétez l’opération de `note-2` vers `mill` et de `note-3` vers `harbour`. Le groupe **Renvois** du panneau Maquette les recense pour vous permettre de les ajuster ou d’en créer au clavier.
 
 <Screenshot src="/docs-shots/fr/map-notes.webp" alt="La page Along the river en mode Maquette : la carte avec une légende dans son coin inférieur gauche, trois notes dessous, chacune reliée par une ligne à un endroit de la carte, et le groupe Renvois de la deuxième note dans le panneau Maquette." caption="Chaque note renvoie à une ancre de l’image ; la légende et les noms sont des lignes du Markdown." />
 
-Un renvoi aboutit au point de l’ancre dans l’image, recadrage et échelle compris : il trouve donc encore le moulin quand la carte est réduite ou coupée à sa zone de sécurité. Il est peint par-dessus les blocs, et se voit donc sur l’image. Une note posée sur la carte elle-même, sans place à elle, est signalée par Vérifications comme *Bloc caché par un autre bloc*, avec les corrections (voir [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages#chevauchements-et-onglets-à-glyphe)).
+Chaque renvoi cible exactement la coordonnée de son ancre dans l’illustration, recadrage et mise à l’échelle compris : il continuera donc de pointer juste sur le moulin même si la carte est redimensionnée ou rognée à sa zone de sécurité. Dessinés par-dessus les blocs, ces traits restent parfaitement lisibles sur l’image. Si une note était posée directement sur la carte sans réserve propre, **Vérifications** la signalerait comme *Bloc caché par un autre bloc* avec les correctifs associés (voir [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages#chevauchements-et-onglets-à-glyphe)).
 
 ## 10. Une page de cartes avec photos
 
-Une page de cartes (des photos avec une légende sous chacune, des portraits avec un nom) est une seule carte dessinée plusieurs fois. Une **grille qui répète un jeu de blocs** dessine la carte une fois, et la page a autant de cartes que son Markdown en écrit.
+Une galerie de fiches illustrées (photographies légendées, trombinoscope avec noms) répète une même cellule autant de fois que nécessaire. Grâce à une **grille qui répète un jeu de blocs**, vous ne dessinez la fiche type qu’une seule fois dans le gabarit, et le Markdown alimente librement le nombre de fiches souhaité.
 
-1. Faites un gabarit `photos` (**Nom** `Photo cards`) avec `title` (`portada`, *Niveau 1*) et `text` (le texte libre) empilés dans un groupe `column`, à 6 mm l’un de l’autre.
-2. Ajoutez un bloc `photo` : **Style de bloc** `foto`, accroché à *Bloc text*, *En dessous*, 6 mm plus bas. Ajoutez un bloc `caption` : **Style de bloc** `dato`, **Largeur** *Son contenu*, accroché à *Bloc photo*, *En dessous*, 2 mm plus bas.
-3. Ajoutez un groupe `cards` : **Grille**, **Colonnes** 3, **Espace entre les colonnes** 6 mm, **Espace entre les rangées** 12 mm. Sous **Répéter un ensemble de blocs**, **Bloc principal** `photo`, et cochez `caption` sous **Blocs qui l’accompagnent**. Le bloc principal prend la largeur d’une cellule ; la légende s’y accroche comme le gabarit la dessine.
-4. Écrivez la page :
+1. Créez un gabarit `photos` (**Nom** `Photo cards`) réunissant `title` (`portada`, *Niveau 1*) et `text` (texte libre) empilés dans un groupe `column` espacé de `6` mm.
+2. Ajoutez un bloc `photo` (**Style de bloc** `foto`, positionné *En dessous* de *Bloc text* à `6` mm) suivi d’un bloc `caption` (**Style de bloc** `dato`, **Largeur** *Son contenu*, positionné *En dessous* de *Bloc photo* à `2` mm).
+3. Créez un groupe `cards` de type **Grille** à `3` **Colonnes**, avec `6` mm d’**Espace entre les colonnes** et `12` mm d’**Espace entre les rangées**. Sous **Répéter un ensemble de blocs**, indiquez `photo` comme **Bloc principal** et cochez `caption` sous **Blocs qui l’accompagnent**. Chaque bloc principal prend ainsi la largeur d’une colonne et entraîne sa légende dans son sillage.
+4. Rédigez la page en Markdown :
 
 ```md
 ::::page{template="photos"}
@@ -335,26 +339,26 @@ Cleaning the banks
 ::::
 ```
 
-Chaque `:::frame{slot="photo"}` est une carte, et le `:::frame{slot="caption"}` qu’il contient va dans la légende de cette carte. Les cartes remplissent les rangées depuis le côté où commence une ligne : la quatrième ouvre donc une deuxième rangée. En mode Maquette, les blocs sont nommés d’après leur carte : `photo[2]` et `caption[2]` forment la deuxième carte.
+Chaque `:::frame{slot="photo"}` instancie une fiche complète, avec son `:::frame{slot="caption"}` niché juste au-dessous. Les fiches garnissent les rangées depuis le côté de départ du texte : la quatrième amorce ainsi automatiquement une deuxième ligne. En mode Maquette, vous pouvez inspecter chaque occurrence par son indice (`photo[2]` et `caption[2]` pour la deuxième fiche).
 
 <Screenshot src="/docs-shots/fr/grid.webp" alt="La page People and the river avec quatre photos dans une grille de trois colonnes et une légende sous chacune, et le panneau Maquette qui montre le groupe cards avec Grille, trois colonnes et Répéter un ensemble de blocs." caption="La carte est dessinée une fois ; le Markdown en donne quatre, et la grille en pose quatre." />
 
-Une cinquième photo prend la cellule suivante ; une septième ouvre une troisième rangée. Une édition dans une autre langue peut avoir plus ou moins de cartes avec le même gabarit. **Nombre maximal d’éléments** plafonne la grille (ce qui dépasse va dans le texte libre, et Vérifications signale *Plus d’éléments que la grille n’en contient*), et **Le contenu qui ne tient pas va vers** *Une page ajoutée après celle-ci*, réglé sur le bloc principal, envoie entières sur une page ajoutée les rangées qui ne tiennent pas.
+Ajoutez une cinquième photo, elle prend la cellule suivante ; une septième, et une troisième rangée se crée. Le gabarit accueille ainsi sans sourciller les variantes d’une édition à l’autre. Vous pouvez également plafonner la grille avec **Nombre maximal d’éléments** (le surplus bascule en texte libre en émettant *Plus d’éléments que la grille n’en contient*), ou régler **Le contenu qui ne tient pas va vers** sur *Une page ajoutée après celle-ci* au niveau du bloc principal pour renvoyer automatiquement les rangées excédentaires sur une page de suite.
 
 ## 11. Une bibliothèque de modules pour une collection
 
-**Page et colonnes › Modules** est la bibliothèque de modules du livre. Chaque module y est dessiné avec ses blocs et nommé par son identifiant, avec le nombre de blocs du Markdown qui l’utilisent et le nombre de pages où ils se trouvent (*1 bloc sur 1 page* pour l’arbre), un crayon qui l’ouvre dans l’éditeur de gabarits, et le bouton qui l’insère dans la page choisie dans **Page où l’insérer**. **Nouveau module** en commence un autre. Renommer un module réécrit chaque bloc `:::module` qui le désigne.
+La section **Page et colonnes › Modules** rassemble la bibliothèque des modules du livre. Chaque entrée affiche une vignette de ses blocs, son identifiant, son taux d’utilisation dans le livre (*1 bloc sur 1 page* pour notre arbre), un crayon pour l’éditer, et un bouton pour l’insérer directement dans la page sélectionnée sous **Page où l’insérer**. Le bouton **Nouveau module** lance une création vierge, et renommer un module met automatiquement à jour tous les blocs `:::module` du Markdown.
 
 <Screenshot src="/docs-shots/fr/modules.webp" alt="La section Modules du panneau Maquette : la liste Page où l’insérer, le module Tree of ideas avec la mention 1 bloc sur 1 page, et le bouton Nouveau module." caption="La bibliothèque : chaque module, l’endroit où le livre l’utilise, et le moyen de l’insérer dans une page." />
 
-Une page reçoit des modules dans un groupe où **Reçoit les modules de la page** est activé, l’un sous l’autre dans l’ordre du Markdown. La page suivante peut donc contenir un arbre sous une boîte, ou deux arbres, sans nouveau gabarit : le Markdown dit quels blocs et dans quel ordre, les modules les dessinent.
+Toute page dotée d’un groupe où **Reçoit les modules de la page** est coché empile les modules à la suite, dans l’ordre exact de leur écriture en Markdown. Vous pouvez ainsi placer un arbre sous un encadré, ou enchaîner deux schémas sur la page suivante sans concevoir un nouveau gabarit : le Markdown orchestre le contenu et l’ordre, les modules se chargent du dessin.
 
-Les modules peuvent aussi se placer côte à côte. Mettez **Blocs** du groupe de modules sur **En rang** ou **Grille**, ou ajoutez un second groupe avec **Reçoit les modules de la page** activé, choisissez le premier dans **Dans le groupe** et cochez ses **Modules qu’il reçoit** : chaque suite de ces modules dans le Markdown forme une rangée de la pile. La **Largeur dans son groupe** d’un module, réglée dans son éditeur, s’affiche sous son nom dans la bibliothèque.
+Les modules savent aussi se ranger côte à côte. Il suffit pour cela de passer l’option **Blocs** du groupe récepteur sur **En rang** ou **Grille**, ou bien d’ajouter un second groupe avec **Reçoit les modules de la page** actif, de le relier au premier via **Dans le groupe** et d’y cocher les **Modules qu’il reçoit** : chaque suite de ces modules dans le Markdown forme alors une rangée dans la pile. La **Largeur dans son groupe**, définie dans l’éditeur du module, apparaît juste sous son nom dans la bibliothèque.
 
-Les livres d’une collection (*Our river* pour le CE2, *Our coast* pour le CM1) partagent leurs modules en partageant leur maquette :
+Les différents titres d’une même collection (*Our river* pour le CE2, *Our coast* pour le CM1…) peuvent aisément partager leurs modules en mutualisant leur maquette :
 
-- **Dans le Sandbox.** Commencez le livre suivant comme une copie de celui-ci (**Livres**, **⋯** sur le livre, **Dupliquer**) et écrivez ses chapitres ; les gabarits, les modules et les styles viennent avec la copie. Pour un livre qui existe déjà, **Exporter**, dans l’en-tête du panneau Maquette, enregistre la maquette, et **Importer**, dans l’autre livre, la met à la place de la maquette de ce livre.
-- **Depuis le code.** Gardez les gabarits de module dans un seul fichier et ajoutez-les aux `pageTemplates` de chaque livre de la collection :
+- **Dans le Sandbox.** Créez le tome suivant par duplication (**Livres › ⋯ › Dupliquer**), puis rédigez ses nouveaux chapitres : gabarits, modules et styles suivent automatiquement. Pour un ouvrage déjà entamé, cliquez sur **Exporter** dans l’en-tête du panneau Maquette, puis utilisez **Importer** dans le livre cible pour y déployer la maquette commune.
+- **Depuis le code.** Centralisez les définitions de modules dans un fichier partagé et importez-les dans les `pageTemplates` de chaque livre :
 
 ```ts
 // series/modules.js: the tree and the other modules of the series
@@ -368,15 +372,17 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-Une modification d’un module (une ligne plus épaisse, un autre style de bloc) atteint alors chaque page de chaque livre qui l’utilise à la prochaine mise en page du livre, et les mots restent dans le Markdown de chaque livre.
+Dès qu’un module évolue — un trait épaissi, un nouvel habillage d’encadré — la retouche se propage instantanément à toutes les pages de tous les ouvrages concernés dès la mise en page suivante, sans jamais toucher au Markdown éditorial.
 
 ## Ce que dit le Markdown et ce que dessine la maquette
 
-Les pages des sections 8 à 11 suivent une même règle. Le Markdown dit **ce qui** va sur la page et **combien** : les mots de chaque boîte, le nombre de branches, de notes, de cartes et de rangées de la légende, le module qui vient en premier. La maquette dessine chaque chose **une seule fois** : les boîtes, leur place, les lignes qui les relient, l’aspect de la légende, la taille d’une cellule. C’est pourquoi une traduction n’a pas besoin de son propre gabarit, pourquoi une page de cinq photos utilise le gabarit d’une page de quatre, et pourquoi une collection peut partager ses modules. Un gabarit ne contient jamais les mots d’une page, et le Markdown ne contient ni position ni couleur.
+Des schémas aux grilles de photos, toutes les réalisations des sections 8 à 11 reposent sur une séparation nette des rôles. Le Markdown exprime **quoi** et **combien** : la teneur des textes, le nombre de branches, de notes, de fiches ou d’entrées de légende, ainsi que l’ordre d’appel des modules. La maquette définit **comment**, une fois pour toutes : géométrie des blocs, espacements, tracé des connecteurs, alignement de la légende et gabarit des cellules.
+
+C’est précisément ce découplage qui évite de créer un gabarit par traduction, qui permet d’afficher cinq photos avec une maquette pensée pour quatre, et qui rend une collection entière cohérente au premier coup d’œil : pas un mot de texte dans le gabarit, pas une coordonnée dans le Markdown.
 
 ## Pour aller plus loin
 
-- [Passer un livre aux pages composées](/fr/docs/migrating-to-composed-pages) : le texte qu’un livre garde dans ses styles peut être déplacé dans le Markdown.
-- [Pages composées](/fr/docs/composed-pages) : tous les attributs du délimiteur de page (la ligne `::::page`), de la figure et des lignes d’étiquette, la façon dont une page est composée, et chaque avertissement avec sa correction.
-- [Configuration › Pages composées](/fr/docs/configuration-composed-pages) : tous les champs d’un gabarit, d’un bloc et d’un groupe, l’héritage et les doubles pages.
-- [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages) : les écrans des gabarits, des styles de bloc, des vérifications dans toutes les éditions et des corrections.
+- [Passer un livre aux pages composées](/fr/docs/migrating-to-composed-pages) : extraire les libellés restés dans vos styles vers le Markdown pour préparer la traduction.
+- [Pages composées](/fr/docs/composed-pages) : référence complète de `::::page`, des figures et étiquettes, des règles de composition et des avertissements.
+- [Configuration › Pages composées](/fr/docs/configuration-composed-pages) : tous les paramètres des gabarits, blocs, groupes, héritages et doubles pages.
+- [Sandbox : les pages composées](/fr/docs/sandbox-composed-pages) : tour d’horizon de l’éditeur visuel de gabarits, des styles de bloc et de la validation multi-éditions.

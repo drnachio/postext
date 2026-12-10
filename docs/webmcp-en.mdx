@@ -3,64 +3,48 @@
 export const metadata = {
   title: 'WebMCP: an agent at work in the Sandbox',
   sidebarTitle: 'WebMCP',
-  description: 'What an AI agent in the browser can do with the Sandbox through its 71 WebMCP tools — look at the pages, change any setting, edit the text, add pictures, tables and fonts, run the checks, export — and how to call each one, with real arguments and answers',
+  description: 'Connect an AI agent to the live Postext Sandbox through its 71 WebMCP tools to inspect pages, adjust typography, edit text, manage resources and covers, run checks, and export.',
   lang: 'en',
   lastUpdated: '2026-11-27',
   readingTime: '12 min',
   order: 55,
-  plainSummary: "This page is for people who want an AI helper to work on a book in the Sandbox for them. While the Sandbox is open, it gives the helper a set of tools: to look at any page, change the design, edit the text, add pictures and tables, find problems and save files. You ask in your own words, for example \"make the text a little larger and check the book still fits in 40 pages\", and the helper uses the tools and shows you the pages. Everything stays in your browser. The page explains how to connect a helper, what it can do and how each tool is called.",
+  plainSummary: "This page explains how to let an AI assistant work directly on a book open in the Postext Sandbox. While the Sandbox is open, it exposes a structured set of browser tools so the assistant can inspect any page, adjust design settings, edit chapters, add images and tables, run layout checks, and export files. You simply describe what you want in plain language—such as increasing the body font size while staying under 40 pages—and watch the assistant make and verify the changes live. Everything runs locally inside your browser without sending your library to an external server. The guide shows how to connect an agent, walks through common workflows, and documents each tool.",
 };
 
 # WebMCP
 
-**An agent in your browser works on the book open in the Sandbox: it looks at the pages, changes them and looks again.**
+**Let an AI agent work directly on the book open in your Sandbox: inspecting rendered pages, editing settings or prose, and verifying every change in real time.**
 
-The [Sandbox](/en/docs/sandbox) gives an agent its own tools through
-[WebMCP](https://webmachinelearning.github.io/webmcp/), a draft web standard
-that lets a page hand tools to the AI model the browser talks to. With them the
-agent does not click through the interface: it reads the book, asks for a
-picture of page 12, sets `bodyText.fontSize` to 10.5 pt, sees that the chapter
-went from 18 to 19 pages, and puts it back. It does what you do by eye, and
-it does it with your book, in your browser.
+The [Sandbox](/en/docs/sandbox) exposes its capabilities through [WebMCP](https://webmachinelearning.github.io/webmcp/), a draft web standard that lets web applications register structured tools directly for browser-hosted AI agents. Instead of clicking blindly through menus, an agent can read your book's structure, request a rendered image of page 12, adjust `bodyText.fontSize` to `10.5pt`, see that the chapter grew from 18 to 19 pages, and roll the change back—working with the same visual feedback loop a book designer uses, entirely inside your browser.
 
-There are 71 tools whose names start with `sandbox_`, registered while the
-Sandbox is on screen, and 8 tools of the site, `site_*`, on every page of
-postext.dev. This page sorts them by what you would ask an agent to do, and
-gives the call for each one.
+Postext registers 71 `sandbox_*` tools whenever the Sandbox is active, plus 8 `site_*` tools available on every page of postext.dev. Below, they are grouped by task with concrete arguments and responses.
+
+<Illustration name="WebMcpArchitecture" data='{"title":"How an AI agent interacts with Postext through WebMCP","desc":"The agent discovers structured tools right on the page, queries docs or opens projects in the Sandbox, and receives clean JSON.","caption":"WebMCP turns the browser into a direct, safe bridge between AI agents and the Postext engine.","agentTitle":"AI agent","agentSub":"In the browser","toolsTitle":"WebMCP tools","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"Site & Sandbox","siteSub":"Live Postext engine","reqLabel":"call","resLabel":"JSON"}' />
 
 ## Connect an agent
 
 ### In a browser with WebMCP
 
-The tools are registered with `document.modelContext` when the Sandbox mounts
-and taken back when you leave it. Any agent that the browser gives page tools to
-finds them there. Nothing has to be installed or set up on the Postext side.
+When the Sandbox mounts, it registers its tools on `document.modelContext` and automatically unregisters them when you navigate away. Any browser-integrated agent that reads page tools discovers them immediately—no installation or configuration is required on the Postext side.
 
-WebMCP is still a draft. Chrome offers it as an origin trial, and behind the
-flag `chrome://flags/#enable-webmcp-testing`. The tools follow the page: on
-the home page or in the docs the agent has the `site_*` tools; once the
-Sandbox is on screen, the 71 `sandbox_*` tools appear as well.
+Because WebMCP is still a draft standard, Chrome currently offers it through an origin trial or behind the `chrome://flags/#enable-webmcp-testing` flag. Available tools match the active route: the home page and documentation expose the 8 `site_*` tools, and opening the Sandbox adds all 71 `sandbox_*` tools.
 
 ### In any other browser: `window.postextWebMcp`
 
-The page also puts the same tools on `window.postextWebMcp`, with or without
-WebMCP. Any agent that can run script in the page can use them: an
-automation tool such as Puppeteer or Playwright, an MCP server that drives the
-browser and evaluates script (Chrome DevTools MCP), a browser extension, or
-you, in the developer console:
+Postext also mirrors the exact same tools onto `window.postextWebMcp`, whether or not the browser supports WebMCP natively. Any automation environment or script that can execute JavaScript in the page—Puppeteer, Playwright, a browser-driving MCP server like Chrome DevTools MCP, a browser extension, or your own browser DevTools console—can call them directly:
 
 ```js
-// What is on this page
+// List the tools registered on this page
 postextWebMcp.listTools().map((t) => t.name);
 
-// Run one tool: the name, then an object with its arguments
+// Call a tool with its name and an arguments object
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-The same from a Puppeteer script, which saves a page as a picture:
+Here is the same bridge driven from Puppeteer to render and save a page as a PNG:
 
 ```js
 import fs from 'node:fs';
@@ -80,14 +64,11 @@ fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
 await browser.close();
 ```
 
-A fresh browser profile has its own storage, so it starts from the samples,
-not from your projects. To work on your own books, use the browser you made
-them in.
+Keep in mind that a fresh browser profile starts with empty local storage, so it will see only the built-in samples. To work on your own saved projects, attach to the browser profile where you created them.
 
 ### What every answer looks like
 
-A tool answers with a JSON object. `ok: true` and what was asked, or `ok:
-false` and an `error` that says what was wrong and what to ask instead:
+Every tool returns a JSON object with `ok: true` and its payload, or `ok: false` along with a descriptive `error` explaining what failed and how to fix the call:
 
 ```json
 {
@@ -96,29 +77,18 @@ false` and an `error` that says what was wrong and what to ask instead:
 }
 ```
 
-The arguments are checked against the tool's schema before anything runs, so
-a misspelt parameter is refused with the list of the right ones. A tool that
-returns pictures (`sandbox_render_page`) answers in the MCP shape, `{
-content: [...] }`: a text part with JSON describing the pages, then one image
-part per page, base64-encoded.
+Arguments are validated against each tool's schema before execution, so misspelled parameters are rejected immediately with the list of valid keys. Tools that return rendered images (`sandbox_render_page`) use the standard MCP content array `{ content: [...] }`: a text part with JSON page metadata followed by one base64-encoded image part per page.
 
 ## The working loop
 
-Every tool that changes the book waits for the layout to follow before it
-answers, and says how many pages each chapter came to. So the next look is
-always at the new pages, and the agent can work as a designer does:
+Every mutating tool waits for the layout engine to finish re-paginating before resolving, and returns updated page counts per chapter. That guarantees the agent always inspects fresh pages and can iterate just like a human typographer:
 
-1. **See where things stand**: `sandbox_get_state` gives the book, its
-   chapters with their pages, the chapter and page on screen and the open
-   panel.
-2. **Look**: `sandbox_render_page` paints a page, `sandbox_inspect_pages`
-   describes it as data, `sandbox_get_warnings` lists what the checks found.
-3. **Change**: `sandbox_set_config`, `sandbox_edit_text`,
-   `sandbox_save_resource`…
-4. **Look again**, and keep the change or take it back.
+1. **Orient:** call `sandbox_get_state` to read the active book, chapter titles and page counts, current viewport, and open panel.
+2. **Inspect:** call `sandbox_render_page` to view rendered pages, `sandbox_inspect_pages` to examine structured block and line metrics, or `sandbox_get_warnings` to list preflight and typesetting findings.
+3. **Edit:** apply targeted changes with `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource`, and related tools.
+4. **Verify:** re-inspect the updated layout, then keep the change or undo it.
 
-A page is laid out and painted for the tool whatever viewer is on screen, so
-the agent can look at chapter 7 while you read chapter 2.
+Tools lay out and paint any requested chapter independently of what is currently visible on screen, so an agent can inspect chapter 7 while you read chapter 2.
 
 ## What you can ask for, and how it is done
 
@@ -145,43 +115,32 @@ the agent can look at chapter 7 while you read chapter 2.
 }
 ```
 
-`ready: false` comes with `waitingFor`, which says why (a book still loading).
-`question` and `notice` appear when the Sandbox is waiting on you; see
-[Questions and notices](#questions-and-notices).
+If `ready` is `false`, `waitingFor` explains why (for example, a book still loading). When the Sandbox needs a decision or is showing a banner, `question` and `notice` appear in the response; see [Questions and notices](#questions-and-notices).
 
-Every tool that takes a `chapter` accepts its position in the book (from 1),
-its title or its id. Left out, it is the chapter on screen.
+Across all tools that accept a `chapter` parameter, you can pass its 1-based position, its title, or its ID. Omitting `chapter` defaults to the chapter currently on screen.
 
 ### Look at a page
 
-**A picture.** "Show me the opening of chapter 3", "how does the spread on
-pages 24 and 25 look?":
+**Rendered images.** Great for visual reviews such as *"Show me the opening of chapter 3"* or *"How does the spread on pages 24–25 look?"*:
 
 ```jsonc
-// sandbox_render_page: a spread, 1200 px wide per page
+// sandbox_render_page: render a facing spread at 1200 px wide per page
 { "chapter": 3, "page": 24, "count": 2, "width": 1200 }
 ```
 
-`page` is the number printed on the page; `position` is the page's place
-among the chapter's pages (from 1), for pages without a number. Without
-either, it is the page on screen. `crop` magnifies a part of the page, in
-fractions of its width and height from the top left corner, to judge type and
-spacing up close:
+Use `page` to address a page by its printed folio number, or `position` (1-based within the chapter) for unnumbered pages; omit both to render the active page. To zoom in on type color or spacing, pass `crop` with fractional coordinates (`0–1`) from the top-left corner:
 
 ```jsonc
-// sandbox_render_page: the bottom right quarter, magnified
+// sandbox_render_page: magnify the bottom-right quarter
 { "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
 ```
 
-`printPreview: true` paints the soft proof of the print profile with the trim,
-bleed and safe-zone guides; `trimmed: true` leaves out the margin with the
-crop marks.
+Pass `printPreview: true` to soft-proof the print profile with trim, bleed, and safe-zone guides; add `trimmed: true` to omit the crop-mark margin.
 
-**The same page as data.** "Which lines on this page are loose?", "is the
-second column full?":
+**Structured layout data.** Ideal for quantitative checks like *"Which lines on this page are loose?"* or *"How full is the second column?"*:
 
 ```jsonc
-// sandbox_inspect_pages: without a page, one line per page of the chapter
+// sandbox_inspect_pages: omit page/position for a one-line summary per page
 { "chapter": 1 }
 ```
 
@@ -195,31 +154,22 @@ second column full?":
 }
 ```
 
-With `page` or `position` it lists every block of the page: its type, column,
-text, number of lines, the lines that end in a hyphen and the loose justified
-lines with how wide their spaces are, its box on the page, plus how full each
-column is (`fill: 0.99`).
+Passing `page` or `position` returns every block on that page—type, column, text, line count, hyphenated line endings, loose justified lines with space widths, bounding boxes, and per-column fill ratio (`fill: 0.99`).
 
-**What is at a point.** When the agent sees something in a picture, it asks
-what it is with the same fractions it used for the crop:
+**Point inspection.** When an agent spots an issue in a rendered image, it can hit-test that exact spot using the same `0–1` fractional coordinates:
 
 ```jsonc
 // sandbox_inspect_point
 { "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
 ```
 
-The answer gives the block, the line and column of the Markdown source there
-(and the word), a link and the page it leads to, the table cell or caption of
-a resource. With `select: true` it also does what a click does: the
-Text panel opens with the caret at that place (`word: true` selects the
-word, `to` selects up to a second point).
+The response identifies the block, Markdown line/column and word, any link and its target page, or a resource's table cell or caption. Adding `select: true` mirrors a click in the UI, opening the Text panel with the caret placed at that spot (`word: true` selects the word; `to` selects through a second point).
 
-The answer also lists `elements`: what lies at the point, innermost first, in the order in which a click on the page picks them and each further click or Esc moves up through them (a glyph, its paragraph, the box round it, the frame of a composed page, its group, the page and its template; or a design element and its slot). Each comes with its stable id, its source (a Markdown range, a config path, an attribute, a resource) and its name in the path the Sandbox shows (`path`). With `select: true`, `level` (`block`, `frame`, `template`, `design`…) picks one of them as a person would: Content mode selects its Markdown, Design mode opens its frame, style or template. `sandbox_get_state` reports the element picked as `pageSelection`.
+`sandbox_inspect_point` also returns an `elements` stack ordered innermost-first—matching the hierarchy traversed by repeated clicks or Esc on the page (glyph, paragraph, enclosing box, composed-page frame, group, page, template; or design element and slot). Each entry carries a stable ID, its source (Markdown range, config path, attribute, or resource), and its breadcrumb label (`path`). With `select: true`, passing `level` (`block`, `frame`, `template`, `design`, and so on) selects at that specific tier—highlighting Markdown in Content mode or opening the frame, style, or template in Design mode. `sandbox_get_state` exposes the active selection as `pageSelection`.
 
 ### Change the design
 
-Any setting of the [configuration](/en/docs/configuration) can be changed by
-its path. An agent rarely knows the path at first, so it looks for it:
+Every [configuration](/en/docs/configuration) option can be read and updated by dot path. When an agent does not know the exact path, it starts with a search:
 
 ```jsonc
 // sandbox_find_setting
@@ -237,19 +187,14 @@ its path. An agent rarely knows the path at first, so it looks for it:
 }
 ```
 
-`sandbox_get_config` reads a setting or a whole section: `set` is what the book
-stores, `effective` what it comes to with the defaults filled in, which also
-shows every setting the section has.
+`sandbox_get_config` reads a single option or an entire section, returning both `set` (what the book explicitly stores) and `effective` (the resolved values with defaults filled in, useful for discovering every key in a section):
 
 ```jsonc
 // sandbox_get_config
 { "path": "headings.levels[level=2]" }
 ```
 
-A path picks an item of a list by the field that tells it apart:
-`headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`,
-`calloutStyles[id=note].title`. Then `sandbox_set_config` changes as many
-settings as you like in one call:
+Array items are addressed by their identifying field, such as `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`, or `calloutStyles[id=note].title`. Once you have the paths, `sandbox_set_config` applies multiple updates atomically:
 
 ```jsonc
 // sandbox_set_config
@@ -263,10 +208,7 @@ settings as you like in one call:
 }
 ```
 
-A length is `"2.5cm"`, `{ "value": 2.5, "unit": "cm" }` or a number in the
-setting's unit; a colour is `"#1f3a5f"`. A `null` value removes the setting, so
-the design's value comes back. The answer tells the agent how to judge the change
-and how to take it back:
+Lengths accept `"2.5cm"`, `{ "value": 2.5, "unit": "cm" }`, or a bare number in the setting's unit; colors accept strings like `"#1f3a5f"`. Passing `null` clears an explicit override so the design default takes over again. The response gives the agent everything needed to evaluate—or reverse—the edit:
 
 ```json
 {
@@ -289,29 +231,13 @@ and how to take it back:
 }
 ```
 
-`from` is the stored value before (here `null`: the book did not set it), so
-the same call with `from` as the value undoes it. `followed` lists the
-settings that depend on this one and moved with it. A `note` appears when the
-engine resolved something other than what was asked (a limit, a setting that
-depends on another), and a value of the wrong shape, or a configuration the
-engine cannot resolve, is refused with nothing changed.
+`from` records the previous stored value (`null` here, meaning unset), so re-submitting `from` cleanly reverts it. `followed` lists dependent settings that shifted automatically. When the engine clamps or adjusts a requested value (for instance, due to a bound or dependent field), a `note` explains what happened; invalid shapes or unresolvable configs are rejected with zero side effects.
 
-Each call is one step of the Sandbox's history: `sandbox_undo` takes it back, as Cmd/Ctrl+Z does for a change made in the Design panel.
+Each call is recorded as a single history step, so `sandbox_undo` reverts it just like Cmd/Ctrl+Z in the Design panel.
 
-For larger changes, `patch` merges an object into the configuration (objects
-merge, `null` removes, lists are replaced whole) and `replace` puts a whole
-configuration in place of the book's, such as a `postext-config.json` export.
-`sandbox_reset_to_original` with `part: "config"` puts back the design the
-book started from.
+For bulk edits, `patch` deep-merges an object into the configuration (objects merge, `null` removes keys, arrays replace wholesale), while `replace` swaps in an entire configuration such as a `postext-config.json` export. Calling `sandbox_reset_to_original` with `part: "config"` restores the book's starting design.
 
-A book in several languages has general settings that every edition reads, and
-each edition keeps the fields it sets itself (see [General settings and
-per-language overrides](/en/docs/configuration-bundles#general-settings-and-per-language-overrides)).
-`sandbox_get_config` and `sandbox_set_config` take `scope`: `"all"` reads or
-writes the general settings, `"edition"` the edition on screen. Left out, it
-is the scope the Design panel is in. In such a book `sandbox_get_config`
-answers with `scope` and `ownFields`, the paths the edition on screen sets
-itself:
+**Multilingual editions.** Books with multiple languages separate shared general settings from per-edition overrides (see [General settings and per-language overrides](/en/docs/configuration-bundles#general-settings-and-per-language-overrides)). Pass `scope: "all"` to `sandbox_get_config` or `sandbox_set_config` to target shared settings, or `scope: "edition"` for the active edition (omitting `scope` follows the Design panel's current toggle). In a multilingual book, `sandbox_get_config` also returns `scope` and `ownFields` (the paths overridden by the active edition):
 
 ```jsonc
 // sandbox_set_config
@@ -322,48 +248,34 @@ itself:
 { "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
 ```
 
-A write to the general settings reaches every edition that does not set the
-field itself. `keptBy` names the languages that do, and keep their value. To
-change them too, open each one (`sandbox_open_book` with `language`) and write
-the path with `scope: "edition"`: a value equal to the general one stops being
-the edition's own. In a book in one language `scope: "all"` is refused, since
-all its settings are its own.
+Writing to `"all"` updates every edition that has not overridden that path; `keptBy` lists editions that retain their own value. To update those too, switch to each edition (`sandbox_open_book` with `language`) and write with `scope: "edition"`—setting a value equal to the general value removes the edition override. On single-language books, `scope: "all"` is rejected because all settings belong to that single edition.
 
-The other tools that change the design take no `scope`: they write where the Design panel is. They are `sandbox_edit_labels` with `action: "pointer"`, `sandbox_set_view` with `guides`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` and `sandbox_apply_proposal`. With the panel on every language, the change goes into the general settings and the edition on screen takes it, also where it had a value of its own; the edition's language stays its own. In a book in several languages their answers carry `scope`.
+Other design-mutating tools do not take `scope`; they automatically write to whichever scope the Design panel currently targets. These are `sandbox_edit_labels` (`action: "pointer"`), `sandbox_set_view` (`guides`), `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, and `sandbox_apply_proposal`. When the panel targets all languages, changes write to general settings and update the active edition even where it previously had an override (while preserving the edition's own `locale`). In multilingual books, their responses include `scope`.
 
-A book whose chapters do not all look alike has [chapter styles](/en/docs/configuration-styles#chapter-styles). `sandbox_chapter_styles` lists them with the settings each one changes and the chapters set in it, and says where each chapter's style comes from: its front matter (`chapter`), the `:::part` line it opens with (`part`) or the part it belongs to (`partBefore`). It also makes, renames and removes a style. `sandbox_get_config` and `sandbox_set_config` take `chapterStyle`: with it they read and write that style's settings, as the Design panel does while the style is chosen. A path the whole book shares (`page.width`, `locale`, the fonts, print) is written to the book, and `notes` says so. `sandbox_set_chapter_style` gives a chapter its style by writing its `chapterStyle:` line, and `style: null` takes the line out. To set every chapter of a part in a style, write `style="…"` on the part's `:::part` line with `sandbox_edit_text`.
+**Chapter styles.** For books whose chapters vary in layout (see [chapter styles](/en/docs/configuration-styles#chapter-styles)), `sandbox_chapter_styles` lists every style alongside its overridden settings, assigned chapters, and inheritance source (`chapter` front matter, opening `:::part` line as `part`, or an earlier part as `partBefore`). It also creates, renames, and deletes styles. Pass `chapterStyle` to `sandbox_get_config` or `sandbox_set_config` to read or edit a style's settings—book-wide paths (`page.width`, `locale`, fonts, print) automatically route to the book config with an explanatory entry in `notes`. Use `sandbox_set_chapter_style` to write or clear (`style: null`) a chapter's `chapterStyle:` front-matter line; to style an entire part, add `style="…"` to its `:::part` line via `sandbox_edit_text`.
 
-Fonts are settings too: `sandbox_list_fonts` with `search: "Garamond"` finds
-families in the open catalogue, and writing the name into a `fontFamily`
-setting loads it.
+**Fonts and box styles.** Call `sandbox_list_fonts` (for example, `{ "search": "Garamond" }`) to browse the open font catalog, then write the family name into any `fontFamily` setting to load it. For callout and frame styles, `sandbox_frame_styles` inventories every style, shows where it is used (template frames, composed pages, and `:::callout` blocks per chapter), and suggests merges for near-duplicates—matching Design › Boxes › Frame styles. `sandbox_merge_styles` accepts `groups` (`{ keep, merge }`) or `all: true` and rewrites every affected frame and fence. Setting `lookOnly: true` compares visual appearance even when boxes occupy different positions; those styles keep only their position and `extends` the kept style (reported in `keptForTheirPlace`), unless `keepPlaces: false` merges them completely and moves their boxes. Its response reports `undoSteps` (one per rewritten chapter plus one for the styles, undone styles-first via `sandbox_undo`).
 
-Box styles have a library of their own: `sandbox_frame_styles` lists every
-callout style with where the book uses it (template frames, composed pages,
-`:::callout` boxes per chapter) and the merges of near-identical styles it
-suggests, the same as Design › Boxes › Frame styles. `sandbox_merge_styles`
-takes `groups` (`{ keep, merge }`) or `all: true` and rewrites every frame and
-fence that used a merged style. `lookOnly: true` also compares styles whose
-boxes stand in different places. A style of that kind then keeps only its
-position and extends the kept style (`extends`), so its boxes stay where they
-are; the answer lists it as `keptForTheirPlace`. `keepPlaces: false` merges it
-away, and its boxes move.
-Its answer gives `undoSteps`: one per chapter rewritten and one for the styles, which `sandbox_undo` takes back, the styles first.
+**Safe renames, removals, and presets.** Because renaming or deleting a named design asset affects references across the manuscript, dedicated tools mirror the Design panel's cleanup logic:
 
-Renaming or removing a named item changes more than its own entry, so these actions have tools of their own that work the way the Design panel does. `sandbox_rename_design_item` gives a style, a look, a page template, a frame or group of a template, or a comics balloon style, cast member or panel style a new id. Everything that names the item follows: `:::callout` fences, `::::page` fences, the slot names of the pages, picture anchors and `::label` lines, the tables and scores that use a style, and the cast. `sandbox_remove_design_item` removes an item the way the panel does: the styles based on a removed box style take its look, and the settings that used a palette colour keep that colour, no longer linked to the palette. `sandbox_language_defaults` lists the Chinese, Japanese or Arabic defaults of Design › Text, and applies them with `apply: true`. `sandbox_print_profile` uploads or removes the custom ICC profile of the Print section. `sandbox_save_layout_as_template` turns a laid composed page into a new page template. Setting `layout.bitmapResolution` to `"file"` also reads the resolution stored in each existing bitmap file.
+- `sandbox_rename_design_item` renames a style, look, page template, template frame or group, or comics balloon/cast/panel style and updates every reference (`:::callout` and `::::page` fences, page slots, picture anchors, `::label` lines, tables, music scores, and cast lists).
+- `sandbox_remove_design_item` deletes an item safely: child box styles inherit the removed style's appearance, and settings referencing a deleted palette color keep the resolved color value unlinked from the palette.
+- `sandbox_language_defaults` previews—and with `apply: true`, applies—the Chinese, Japanese, or Arabic defaults from Design › Text.
+- `sandbox_print_profile` uploads or removes a custom ICC profile in the Print section.
+- `sandbox_save_layout_as_template` saves a composed page layout as a reusable page template.
+- Setting `layout.bitmapResolution` to `"file"` also reads the embedded resolution from each existing bitmap asset.
 
 ### Edit the text
 
-The text of each chapter is Markdown with Postext's extensions (see
-[Document format](/en/docs/document-format)). The agent reads it with line
-numbers, finds a passage, and replaces exact passages:
+Each chapter is stored as Postext-flavored Markdown (see [Document format](/en/docs/document-format)). An agent can read numbered lines, locate passages, and make exact replacements:
 
 ```jsonc
-// sandbox_read_text: lines 40 to 80 of chapter 2
+// sandbox_read_text: read lines 40 to 80 of chapter 2
 { "chapter": 2, "fromLine": 40, "toLine": 80 }
 ```
 
 ```jsonc
-// sandbox_search_text: where a passage occurs, and on which page
+// sandbox_search_text: locate every match and report its rendered page
 { "query": "baseline grid", "pages": true }
 ```
 
@@ -378,57 +290,40 @@ numbers, finds a passage, and replaces exact passages:
 }
 ```
 
-Each `find` must match the source exactly and occur once, unless `all` is
-set. Either every edit applies or none does: a passage that is not there is
-refused with the advice to read the chapter again. The whole call is one step
-for `sandbox_undo_text`, which takes it back (`redo: true` puts it back).
-`sandbox_write_text` replaces a whole chapter, from `markdown` or from a `.md`
-file.
+Every `find` string must match the chapter source verbatim and be unique unless `all: true` is set. Edits apply atomically: if any match fails, nothing changes and the tool prompts the agent to re-read the chapter. The entire call forms one undo step for `sandbox_undo_text` (pass `redo: true` to reapply). To replace a whole chapter at once from a string or `.md` file, use `sandbox_write_text`.
 
-For a change that runs through a chapter or the whole book, `sandbox_replace_text`
-does what Replace all does in the Text panel's find bar, with the same options
-(`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). With `dryRun` it lists
-each replacement, before and after, and changes nothing. In regex mode the
-replacement reads `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t` and `\\`, and
-writes everything else as given. Applied, the replacements are one step of the
-history, which `sandbox_undo` takes back. `sandbox_search_text` takes the same
-options and finds what the bar finds.
+For broader find-and-replace across a chapter or the whole book, `sandbox_replace_text` mirrors *Replace all* in the Text panel's find bar (`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). Pass `dryRun: true` to preview every before/after match without modifying the book. In regex mode, replacement strings interpret `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t`, and `\\`, writing all other characters literally. Applied replacements form a single `sandbox_undo` step. `sandbox_search_text` accepts the same search options.
 
 ```jsonc
-// sandbox_replace_text: decimal points to commas in the whole book, previewed
+// sandbox_replace_text: preview converting decimal points to commas across the book
 { "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
 ```
 
-To show you a place in the text, `sandbox_select_text` opens the Text
-panel with that passage selected (by `text`, `line` or `offset`), as a click on
-a finding of the Checks panel does.
+To highlight a specific passage for the user, call `sandbox_select_text` (by `text`, `line`, or `offset`), which opens the Text panel with that range selected—just like clicking a finding in the Checks panel.
 
 ### Organise the chapters
 
-`sandbox_manage_chapters` adds, renames, moves, splits, merges and shows
-chapters:
+`sandbox_manage_chapters` handles adding, renaming, reordering, splitting, merging, and switching chapters:
 
 ```jsonc
-// add a chapter in third place
+// Insert a new chapter at position 3
 { "action": "add", "title": "Epilogue", "markdown": "# Epilogue\n\nThe end.\n", "position": 3 }
 
-// split a chapter where a passage starts
+// Split a chapter right before a specific passage
 { "action": "split", "chapter": "Opening", "before": "## Second part" }
 
-// one chapter per level-1 heading
+// Split into one chapter per level-1 heading
 { "action": "split_at_headings", "chapter": 1 }
 ```
 
-`sandbox_remove_chapter` deletes one, which cannot be undone.
+`sandbox_remove_chapter` permanently deletes a chapter (cannot be undone).
 
 ### Add pictures, tables, videos and fonts
 
-`sandbox_save_resource` adds a resource or changes one, as the Resources panel
-does. A file comes by `url` (an `https:` address the page can fetch, or a
-`data:` URL) or as `base64`:
+`sandbox_save_resource` creates or updates images, tables, SVGs, and videos just like the Resources panel. Files can be supplied via `url` (an `https:` URL reachable from the page or a `data:` URL) or raw `base64`:
 
 ```jsonc
-// a picture with its caption and alternative text
+// Add an image with caption, alt text, and float placement
 {
   "id": "harbour",
   "image": { "url": "https://example.org/harbour.jpg" },
@@ -439,7 +334,7 @@ does. A file comes by `url` (an `https:` address the page can fetch, or a
 ```
 
 ```jsonc
-// a table from rows of text; the first row is the header
+// Add a table from text rows (first row becomes the header)
 {
   "id": "prices",
   "caption": "Prices in 1850",
@@ -448,38 +343,25 @@ does. A file comes by `url` (an `https:` address the page can fetch, or a
 ```
 
 ```jsonc
-// a YouTube video: its poster, frame size and title are fetched
+// Add a YouTube video (poster image, dimensions, and title are fetched automatically)
 { "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "The author at work" }
 ```
 
-The answer gives the stored record and the line that places it,
-`::resource{id="prices"}`, which the agent then writes into the text with
-`sandbox_edit_text`. Given an existing `id`, the call changes only what it passes:
-a caption, a table's cells, the placement, a picture's safe area. `newId`
-renames a resource and, by default, every reference to it in the book.
-`sandbox_list_resources` lists them, and with an `id` gives one in full (a
-table's cells with their formatting, an SVG's source).
+The response returns the saved record along with its placement directive (`::resource{id="prices"}`), which the agent inserts into a chapter with `sandbox_edit_text`. Calling `sandbox_save_resource` with an existing `id` updates only the fields you include—caption, table cells, placement, safe area, and so on—and passing `newId` renames the resource and updates all references across the book by default. Use `sandbox_list_resources` to list all assets, or pass an `id` to inspect one in full (including formatted table cells or raw SVG source).
 
-A picture's crop goes in `marks.crop` (`{ x, y, width, height }`, fractions of
-the whole picture, as the safe area; `null` shows the whole picture again): it
-works on a bitmap, an SVG and a video's poster, and the answer notes a safe area
-that reaches outside the crop. `placement.pin` (`{ page, column?, slot }`, `page`
-from 0 to 3) sets a float by hand and `null` gives it back to automatic
-placement; the tool's description says why pins are not recommended and names
-`position`, `citingPage`, `keepTogether` and `shrink` instead (see
-[Document format › Pins are not recommended](/en/docs/document-format-resources#pins-are-not-recommended)).
+To crop a bitmap, SVG, or video poster, set `marks.crop` to `{ x, y, width, height }` in `0–1` image fractions (the same coordinate space as safe areas; pass `null` to restore the full image). The response warns if a safe area extends outside the crop. You can also set manual float placement via `placement.pin` (`{ page, column?, slot }`, with `page` from `0` to `3`, or `null` to return to automatic placement), though the tool notes why pinning is discouraged in favor of `position`, `citingPage`, `keepTogether`, and `shrink` (see [Document format › Pins are not recommended](/en/docs/document-format-resources#pins-are-not-recommended)).
 
-A picture's `marks` also carry its anchors. For a map or a diagram they are the points its `::label` lines stand at: an `id`, `x` and `y` (fractions of the whole picture) and the label fields that a label placed there takes (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). The answer notes a label style the design lacks, and new marks on a resource are a step of the history (`sandbox_undo` answers `kind: "resource"`). On an SVG, `marks.svgSymbols` (`idPrefix`, `className`) adds an avoid zone over each element of the drawing it names, on top of the zones the call gives or the picture already has (since postext 1.43).
+`marks` also manages map and diagram anchors (`marks.anchors`)—named points (`id`, fractional `x` and `y`, plus label defaults `style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`) targeted by `::label` directives. The response flags any label style missing from the design, and mark edits push a history step (`sandbox_undo` returns `kind: "resource"`). On SVGs, `marks.svgSymbols` (`idPrefix`, `className`) adds automatic avoid zones over matching SVG elements on top of any explicit or existing zones (added in postext 1.43).
 
 ```jsonc
-// two anchors of a map, with their label styles
+// Define two map anchors with their label styles
 { "id": "map", "marks": { "anchors": [
   { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
   { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
 ] } }
 ```
 
-Fonts uploaded into the book go through `sandbox_save_font`:
+Upload custom font files into the book with `sandbox_save_font`:
 
 ```json
 { "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
@@ -488,16 +370,11 @@ Fonts uploaded into the book go through `sandbox_save_font`:
 ### Check the book
 
 ```jsonc
-// sandbox_get_warnings: every chapter
+// sandbox_get_warnings: audit every chapter
 { "scope": "book" }
 ```
 
-The answer is what the Checks panel says, for any chapter or the whole book,
-whatever is on screen: missing fonts and pictures, markup the engine could not
-read, design elements that do not fit, text too faint for its background,
-loose lines, widows, overflowing boxes and the print preflight. Each warning
-has its category, chapter, line and offsets, its page, and the setting or
-resource it names:
+This returns the exact findings shown in the Checks panel for any chapter or the entire book, regardless of what is on screen: missing fonts or images, invalid markup, overflowing design elements, low-contrast text, loose justified lines, widows, overflowing boxes, and print preflight issues. Each warning reports its category, chapter, source line and offsets, rendered page, and referenced setting or resource:
 
 ```json
 {
@@ -516,96 +393,56 @@ resource it names:
 }
 ```
 
-From a warning the agent can go to its place (`sandbox_select_text` with
-`offset` and `toOffset`, or `sandbox_go_to_page`), look at the page, and
-change the text or the setting. `category` narrows the list; on a long book
-`scope: "book"` lays every chapter out and takes a while.
+From any warning, the agent can jump straight to the source (`sandbox_select_text` with `offset` and `toOffset`, or `sandbox_go_to_page`), inspect the rendered page, and fix the text or configuration. Pass `category` to filter findings; note that `scope: "book"` lays out every chapter and may take a moment on long books.
 
-A book that carries several editions (a sample's bundle or a project imported from one) has its composed-page checks in every language too: `sandbox_get_composed_checks` lays each edition out and lists the checks by language, chapter, page and frame, as the Checks panel does under *Composed pages*, with `language` to keep one (since postext 1.40). `sandbox_get_warnings` still checks one chapter of the language on screen.
+For multilingual projects (sample bundles or imported multi-edition projects), `sandbox_get_composed_checks` lays out every edition and reports composed-page checks grouped by language, chapter, page, and frame—matching the *Composed pages* section of the Checks panel (filter to one edition with `language`; added in postext 1.40). `sandbox_get_warnings` continues to inspect the active language on screen.
 
 ### Show the reader
 
-What the agent changes, you see. To point you at something:
+Everything the agent changes updates live on your screen. To guide your attention to a particular spread or diagnostic overlay, the agent can control the viewport directly:
 
 ```jsonc
-// sandbox_set_view: the Canvas with facing pages and loose lines highlighted
+// sandbox_set_view: open facing Canvas spreads with loose-line and baseline-grid guides
 { "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
 ```
 
 ```jsonc
-// sandbox_go_to_page: where a figure is set
+// sandbox_go_to_page: jump directly to a figure
 { "anchor": "harbour" }
 ```
 
-`sandbox_set_view` also chooses the viewer (`canvas`, `pdf`, `folio`, `html`,
-`epub`, `scorm`), the Content or Design mode (`mode`), the side panel, chapter or whole book, zoom, the reader's type size,
-the print preview, the Canvas's die lines (`dieLines`) and special-ink view (`finishes`: `flat`, `sheen` or `map`), the Design panel's group or a section of it (`settingsSection`), and on the SCORM tab the
-content (`scormLayout`), the version (`scormVersion`) and the chapters and
-sections the package takes (`scormPick`, ids from the tab's `contents`). `sandbox_go_to_page` turns
-pages by `step`, `page`, `position`, a `text` passage, an `anchor` or an
-EPUB's `contents` entry. `sandbox_run_viewer` presses a toolbar button:
-`regenerate` writes the PDF, EPUB or SCORM package again and waits for it, `print` opens the
-print dialog for you to confirm, `check` reads the PDF on screen back as **Check for print** does and answers with its verdict, items and findings, `download` saves the PDF, the EPUB or a fresh SCORM package, and
-`play_video` and `stop_video` play and stop a video on a page.
+`sandbox_set_view` switches viewers (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`), toggles Content or Design `mode`, opens side panels, chooses chapter or full-book scope, adjusts zoom and reader font size, toggles print preview, Canvas `dieLines`, and special-ink `finishes` (`flat`, `sheen`, or `map`), navigates to a Design panel group or `settingsSection`, and configures the SCORM tab (`scormLayout`, `scormVersion`, and `scormPick` using IDs from the tab's `contents`).
+
+`sandbox_go_to_page` navigates by `step`, `page`, `position`, matching `text`, `anchor`, or an EPUB `contents` entry. `sandbox_run_viewer` triggers toolbar actions: `regenerate` rebuilds the PDF, EPUB, or SCORM package and waits for completion; `print` opens the browser print dialog for your confirmation; `check` runs **Check for print** on the active PDF and returns its verdict, items, and findings; `download` saves the PDF, EPUB, or a fresh SCORM package; and `play_video` / `stop_video` control embedded video playback.
 
 ### Comic pages
 
-`sandbox_inspect_comic` gives the panels, split lines and balloons of a comic
-page with their positions; `sandbox_edit_comic` makes the edits a person makes
-with the pointer, written into the source:
+`sandbox_inspect_comic` returns every panel, gutter split line, and speech balloon on a comic page along with its coordinates, and `sandbox_edit_comic` applies direct-manipulation edits back into the Markdown source:
 
 ```jsonc
-// move a balloon's centre to a point of its panel's picture, in percent
+// Move balloon 2's center to percentage coordinates within its panel's artwork
 { "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
 
-// move the first split line to 45 % of its cell
+// Move the first split line to 45% of its cell
 { "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
 ```
 
-The answer warns when a balloon lands on a face or runs out of its panel. See
-[Comics](/en/docs/comics) for the format.
+The response warns immediately if a balloon covers a detected face or clips outside its panel. See [Comics](/en/docs/comics) for full format details.
 
 ### Books, files and Word
 
-- **Open and keep books.** `sandbox_list_books` lists the samples and your
-  projects; `sandbox_open_book` opens one (`{ "kind": "sample", "id": "postext-guide",
-  "language": "es" }`); `sandbox_save_book` with `action: "copy_current"` keeps
-  the book on screen as your own project, `new_blank` starts an empty one.
-  On a project, `add_language` with `language` (`"fr"`, `"zh-Hant"`) copies
-  the language on screen into a new edition in that language and opens it, and
-  `rename` with `thisLanguageOnly: true` names the language on screen alone;
-  `set_cover` and `remove_cover` give it a cover or take it away.
-- **Export.** `sandbox_export` writes `pdf`, `epub`, `postext`, `docx`,
-  `idml`, `markdown` or `config`. By default the browser downloads the file; with
-  `deliver: "data"` a PDF, an EPUB, a Word file or an IDML package comes back
-  base64-encoded to the agent. For `idml`, `idmlLines` (`keep` or `reflow`),
-  `idmlSpreads` (`facing` or `single`), `idmlImages` (`embed` or `link`) and
-  `idmlFonts` are the options of the export dialog; with linked pictures or
-  fonts the file is a `.zip`. For `docx`, `variant` chooses `formatted` (the default: editable
-  text with the book's design, fonts embedded) or `semantic` (the content alone,
-  in plain Word styles):
+- **Manage books and editions.** `sandbox_list_books` lists built-in samples and your saved projects; `sandbox_open_book` opens one (e.g., `{ "kind": "sample", "id": "postext-guide", "language": "es" }`); `sandbox_save_book` saves the current book as a project (`action: "copy_current"`) or creates an empty one (`"new_blank"`). On a project, `add_language` (`"fr"`, `"zh-Hant"`) clones the active edition into a new language and opens it; `rename` with `thisLanguageOnly: true` renames only the active edition; and `set_cover` / `remove_cover` manage its cover image.
+- **Export publications.** `sandbox_export` outputs `pdf`, `epub`, `postext`, `docx`, `idml`, `markdown`, or `config`. By default the browser downloads the file; pass `deliver: "data"` to return a PDF, EPUB, Word document, or IDML package as base64 directly to the agent. For `idml`, pass the export dialog options `idmlLines` (`keep` or `reflow`), `idmlSpreads` (`facing` or `single`), `idmlImages` (`embed` or `link`), and `idmlFonts` (linked assets produce a `.zip`). For `docx`, `variant` selects `formatted` (default: editable text preserving your book's design and embedded fonts) or `semantic` (content only in plain Word styles):
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
-- **A book from the Books panel.** `sandbox_export` with `format` `pdf`, `epub` or `html` and `book: { "kind": "project", "id": "…", "language": "en" }` writes a project as its row's **Download as …** does (since postext 1.81): the whole book in that language, laid out apart from the book on screen, which is saved first and left as it is. `html` without `book` writes the project on screen. The answer gives the file, its pages, the language written and the warnings; `epubLayout` chooses the rendition of an EPUB.
-- **Import a `.postext` file** with `sandbox_import_book` (`inspect: true` says
-  which languages it carries without importing it).
-- **Import chapters** from `.postext` books (a part of the book made apart) and Markdown files, several at once (`files`), with `sandbox_import_chapters`. Each chapter keeps the number the layout gives it (`{startAt=N}`, else the one after the numbered chapter before; a Markdown file's `03-…` name when its heading states none): it replaces the book's chapter with that number or is added at its place. A chapter with no number goes by position (`at`, the book's chapter it replaces or follows, counted from 1; `0` puts it first): in place of the book's unnumbered chapter of the same title, else where its file puts it (since postext 1.116). With `inspect: true` it changes nothing and answers with what it proposes for each chapter and the resources whose names clash, with the name each would take; `chapters` and `renames` change that. The design stays the book's.
-- **Make a book from an InDesign document** with `sandbox_import_idml`. With
-  `dryRun: true` it creates nothing and answers with what the `.idml` holds and
-  the import report: the layout it would take and why, the verdict, the
-  findings, the fonts the book needs and the linked pictures still missing.
-  `layout` chooses `pages` or `flow`, and `links` hands over the linked
-  pictures, each matched by its `fileName`. `file` may also be a zipped
-  InDesign package: its linked pictures and fonts go into the book
-  (`linksFromPackage`, `fontsFromPackage`), and `document` names the IDML to
-  import when it holds several (`documents` in the answer lists them).
-- **Bring in a Word manuscript** with `sandbox_import_word`. Run it first with
-  `dryRun: true`: it changes nothing and answers with the quality report, each
-  Word style with what it would become, and the chapters and resources it
-  would make. Then correct the mapping and run it for real:
+- **Export another project directly.** Since postext 1.81, passing `format` (`pdf`, `epub`, or `html`) with `book: { "kind": "project", "id": "…", "language": "en" }` exports that project just like **Download as …** in the Books panel—laying it out in that language without disturbing the book on screen (which is saved first). Calling `html` without `book` exports the active project. The response returns the file, page count, language, and warnings; pass `epubLayout` to choose the EPUB rendition.
+- **Import `.postext` bundles.** Use `sandbox_import_book` to load a `.postext` file (`inspect: true` previews the languages inside without importing).
+- **Import chapters from `.postext` books and Markdown files.** Use `sandbox_import_chapters` to merge independently produced chapters from `.postext` books and Markdown files—multiple at once via `files`—into the current book. Each incoming chapter keeps its layout number (`{startAt=N}`, the next sequential number, or a Markdown file's `03-…` filename prefix when its heading states none) and either replaces the matching chapter number or inserts in order, while keeping your book's design. Unnumbered chapters are placed by position via `at` (the 1-based index of the book's chapter it replaces or follows, or `0` to place it first)—replacing the book's unnumbered chapter of the same title, or landing where its file places it (since postext 1.116). Run with `inspect: true` first to preview proposed chapter placement and colliding resource names without modifying the book, then refine with `chapters` and `renames`.
+- **Import InDesign documents (`.idml`).** Call `sandbox_import_idml` with `dryRun: true` first to inspect the `.idml` contents and import report—proposed layout mode and rationale, verdict, findings, required fonts, and missing linked images. Then pass `layout` (`pages` or `flow`) and any `links` (matched by `fileName`). `file` also accepts a zipped InDesign package whose linked images and fonts import automatically (`linksFromPackage`, `fontsFromPackage`); if a package contains multiple IDML files (`documents` lists them), pick one with `document`.
+- **Import Word manuscripts (`.docx`).** Start with `sandbox_import_word` using `dryRun: true` to review the quality report, style mappings, and proposed chapters and resources without changing the book. Refine `mapping` and run the import:
 
   ```json
   {
@@ -616,161 +453,73 @@ The answer warns when a balloon lands on a face or runs out of its panel. See
   }
   ```
 
-  With `characterSpacing` (since postext 1.40; on by default when the Word styles
-  have letter spacing to carry over), the letter spacing of the Word styles in use
-  is copied, in em, to the book's paragraph styles, heading styles, heading levels
-  and callout titles they map to, wherever the book sets none. The dry run lists it under
-  `characterSpacing`.
+  With `characterSpacing` (added in postext 1.40; enabled automatically when used Word styles define letter spacing), Postext copies Word tracking values in `em` to mapped paragraph styles, heading styles, heading levels, and callout titles wherever the book leaves them unset—also previewed under `characterSpacing` during a dry run. Manage reusable import mappings with `sandbox_word_templates`.
 
-  `sandbox_word_templates` lists, reads, saves and deletes the saved
-  mappings of the Word import.
-
-- **Bring back the corrections** made in a Word file exported from the book
-  with `sandbox_apply_word_edits`. With `dryRun: true` it changes nothing and
-  lists every change found, `applied`, `conflict` (the same text also changed
-  in the book since the export, or is gone) or `rejected` (a number, a label or
-  other text the book makes itself) with its reason, and the comments left in
-  Word. Without it, the applied changes go into the chapters and resources as
-  one step that `sandbox_undo` takes back whole. `sandbox_import_word` refuses
-  such a file and names this tool. Since postext 1.68.
-
-- **Designs.** `sandbox_list_designs` lists the gallery of the Design panel (saved designs, the ones the Sandbox ships and the sample books' designs) with their parts. `sandbox_save_design` saves the design of a book, `sandbox_try_design` tries one on the book on screen and `sandbox_end_design_trial` keeps or discards it (Discard brings back only what the design replaced), `sandbox_apply_design` applies one at once or as a chapter style, `sandbox_import_design` and `sandbox_export_design` read and write design files, and `sandbox_delete_design` deletes a saved one. Each takes `parts`, the Design panel's groups, and answers with the styles the text names that the design lacks.
+- **Round-trip Word edits.** Since postext 1.68, `sandbox_apply_word_edits` imports corrections made in a `.docx` previously exported from the same book. Run with `dryRun: true` to inspect Word comments and every detected change categorized as `applied`, `conflict` (the passage changed or vanished in the book since export), or `rejected` (auto-generated numbers, labels, or book-computed text, with reasons). Running for real applies all clean edits across chapters and resources as a single `sandbox_undo` step. Calling `sandbox_import_word` on an exported book file automatically refuses it and points you to this tool.
+- **Design gallery.** Browse saved, built-in, and sample designs with `sandbox_list_designs`; save the current book's design with `sandbox_save_design`; preview one non-destructively via `sandbox_try_design` and keep or revert it with `sandbox_end_design_trial` (discarding restores only what the trial touched); apply a design immediately or as a chapter style with `sandbox_apply_design`; exchange files via `sandbox_import_design` and `sandbox_export_design`; and remove saved designs with `sandbox_delete_design`. Each accepts `parts` (Design panel groups) and reports any styles referenced by the text that the target design lacks.
 
 ### Print covers
 
-The print versions and the cover's design are settings: `sandbox_set_config`
-writes `production.versions`, `production.collection` and `cover`
-(`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Six tools read, write and export the rest, as the Cover panel does:
+Print versions and cover layout settings live in the configuration, so `sandbox_set_config` updates `production.versions`, `production.collection`, and `cover` (`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`, and so on). Six dedicated tools mirror the rest of the Cover panel:
 
-- `sandbox_cover_get` reads the cover of a version (`version`, the first by
-  default) and one of its sheets (`sheet`: `cover`, `jacket`,
-  `endpaperFront` or `endpaperBack`): the versions, the sheet's size and spine
-  in mm with the pages they come from, each panel's rectangle, the slots the
-  cover's text goes in with the text each has (and `sheetText`, the text a
-  case, jacket or endpaper has for itself alone), the design the sheet is
-  drawn with (`design.uses`: `book` or the name of its own in `cover.sheets`;
-  `design.choices`: the designs of its own it may take), the design's items
-  placed on the sheet, the `collection`, and the checks.
-- `sandbox_cover_write_text` writes the Markdown of one slot, a panel or a text
-  box by its name; `text: null` takes it away, and the front and the spine go
-  back to the title, subtitle and author of the metadata. One text serves
-  every version and sheet; with `thisSheetOnly: true` it is written for a
-  case, a jacket or an endpaper alone and takes the shared text's place
-  there. It is one step of the undo history.
-- `sandbox_cover_export` writes the sheet as a PDF for the printer
-  (`format: "pdf"`, with the preflight's findings), one panel as a JPEG
-  (`format: "jpeg"`, `zone`, `longSide`), or a proof of the whole sheet at
-  300 DPI with its guides painted (`format: "proof"`, `guides`: `trim`,
-  `folds`, `safe`, `barcode`, and `bleed`, the sheet's bleed edge, drawn only when named), downloaded or, with `deliver: "data"`,
-  handed back base64-encoded.
-- `sandbox_cover_sheet_design` chooses the design a sheet of a hardcover is
-  drawn with, as "Design of this sheet" does: `design: "book"` (the book's
-  cover design), `"own"` (the case's or the jacket's, or this endpaper's
-  alone) or `"endpapers"` (one for both endpapers), started as a copy of the
-  book's. `patch` then sets fields of that design (`background`, `image`,
-  `elements`, `textBoxes`…; `null` removes one). One step of the undo history.
-- `sandbox_cover_set_collection` writes the collection the book belongs to:
-  `name`, `isbn`, `catalogue` (the titles in order, each `{ id, title,
-  resource? }`, replacing the whole list) and `volume` (the catalogue id that
-  is this book, `null` for none). A field left out stays as it is.
-  `::catalogue` in the cover's text sets the titles as a list, and a cover
-  element of kind `catalogue` lays out their pictures. One step of the undo
-  history.
-- `sandbox_cover_text_box` adds or changes a text box of the design the sheet
-  is drawn with, by `name`: its `rect`, its `anchor` to a panel or another box
-  (`to`, `edge`, `x`, `y`), the box its text continues in (`next`), the
-  height it grows to (`maxHeight`), how its text shrinks (`fit`), `rotate`
-  and `verticalAlign`; `null` removes a field and `remove: true` the box.
-  It answers with the box, where it stands on the sheet and the checks. One
-  step of the undo history.
+- `sandbox_cover_get` inspects a version (`version`, defaulting to the first) and sheet (`sheet`: `cover`, `jacket`, `endpaperFront`, or `endpaperBack`). It returns available versions, sheet and spine dimensions in millimeters with source page counts, panel rectangles, text slots and their content (including `sheetText` overrides specific to a case, jacket, or endpaper), the active sheet design (`design.uses`: `book` or a custom name in `cover.sheets`; `design.choices`: available options), placed design items, `collection`, and preflight checks.
+- `sandbox_cover_write_text` writes Markdown into a named panel or text-box slot (`text: null` clears it, reverting front and spine slots to book metadata). By default text is shared across versions and sheets; pass `thisSheetOnly: true` to override just a case, jacket, or endpaper. Recorded as one undo step.
+- `sandbox_cover_export` exports a press-ready PDF (`format: "pdf"`, with preflight findings), a single-panel JPEG (`format: "jpeg"`, `zone`, `longSide`), or a 300 DPI proof of the full sheet with painted guides (`format: "proof"`, `guides`: `trim`, `folds`, `safe`, `barcode`, plus `bleed` when explicitly named). Downloads by default, or returns base64 with `deliver: "data"`.
+- `sandbox_cover_sheet_design` selects the design for a hardcover sheet (matching *Design of this sheet*): `design: "book"` (shared cover design), `"own"` (dedicated to this case, jacket, or endpaper), or `"endpapers"` (shared across both endpapers), initialized from the book's cover design. Pass `patch` to edit fields on that design (`background`, `image`, `elements`, `textBoxes`, and so on; `null` removes a field). One undo step.
+- `sandbox_cover_set_collection` updates collection metadata: `name`, `isbn`, `catalogue` (ordered list of `{ id, title, resource? }`, replacing the list), and `volume` (the catalogue ID for this book, or `null`). Omitted fields remain unchanged. `::catalogue` in cover text renders the list, and a `catalogue` cover element displays its cover thumbnails. One undo step.
+- `sandbox_cover_text_box` creates, updates, or removes (`remove: true`) a named text box on the active sheet's design: `rect`, `anchor` (`to`, `edge`, `x`, `y`), continuation box (`next`), growth cap (`maxHeight`), auto-shrinking (`fit`), `rotate`, and `verticalAlign` (`null` clears a field). Returns the updated box, its sheet position, and checks as one undo step.
 
 ```json
 { "slot": "back", "text": "A city that keeps its books underground.\n\nAnd the girl who reads them aloud." }
 ```
 
-See [Print covers](/en/docs/print-covers).
+See [Print covers](/en/docs/print-covers) for full details.
 
 ### Questions and notices
 
-When a link opens a book you already have your own version of, the Sandbox
-asks whether to replace your copy, and `sandbox_get_state` reports it as
-`question` with `ready: false`. `sandbox_answer` answers it: `replaceCopy:
-false` keeps yours, `true` replaces it with the published book and deletes
-your copy. `dismissNotice: true` clears the message of the Books panel.
+When a shared link opens a book that collides with your own saved copy, the Sandbox prompts whether to replace your copy, and `sandbox_get_state` reports `ready: false` alongside `question`. Call `sandbox_answer` to resolve it: `replaceCopy: false` preserves your copy, while `true` replaces it with the published version and deletes yours. Pass `dismissNotice: true` to clear a Books panel notification.
 
 ## Three sessions from start to finish
 
 **"Make the text a little larger, but keep the book under 220 pages."**
-`sandbox_get_state` (212 pages) → `sandbox_set_config` with
-`bodyText.fontSize` at `"10.5pt"` (219 pages) → `sandbox_render_page` on a
-dense page to judge it → `sandbox_get_warnings` with `category:
-"typesetting"` for new widows → if something went wrong, `sandbox_set_config`
-again with the `from` values of the first answer.
+`sandbox_get_state` (212 pages) → `sandbox_set_config` setting `bodyText.fontSize` to `"10.5pt"` (219 pages) → `sandbox_render_page` on a dense spread to judge color and rhythm → `sandbox_get_warnings` with `category: "typesetting"` to check for new widows → if anything regresses, call `sandbox_set_config` with the `from` values returned in step 2.
 
-**"Fix what the checks found in chapter 4."** `sandbox_get_warnings` with
-`chapter: 4` → for each warning, `sandbox_read_text` around its `line` and
-`sandbox_render_page` of its `page` → `sandbox_edit_text` or
-`sandbox_set_config` → `sandbox_get_warnings` again until it comes back empty.
-A frame of a composed page that does not fit comes with its fixes (`proposals`): `sandbox_apply_proposal` with its `frame` and a fix's number makes it, lays the chapter out again and answers `fits`.
+**"Fix what the checks found in chapter 4."**
+`sandbox_get_warnings` (`chapter: 4`) → for each finding, call `sandbox_read_text` around its `line` and `sandbox_render_page` on its `page` → fix with `sandbox_edit_text` or `sandbox_set_config` → re-run `sandbox_get_warnings` until clean. For overflowing composed-page frames that return suggested `proposals`, call `sandbox_apply_proposal` with the `frame` and proposal number to apply the fix, re-lay out the chapter, and check `fits`.
 
-**"Make a book from this Word file and give me the PDF."** `sandbox_save_book`
-with `action: "new_blank"` → `sandbox_import_word` with `dryRun: true` →
-corrected `mapping`, then the real import with `destination: "book"` →
-`sandbox_get_warnings` with `scope: "book"` → `sandbox_export` with `format:
-"pdf"` and `scope: "book"`.
+**"Turn this Word manuscript into a book and export the PDF."**
+`sandbox_save_book` (`action: "new_blank"`) → `sandbox_import_word` (`dryRun: true`) → refine `mapping` and run the import (`destination: "book"`) → `sandbox_get_warnings` (`scope: "book"`) → `sandbox_export` (`format: "pdf"`, `scope: "book"`).
 
 ## What asks for your consent
 
-Seven tools do things that cannot be undone, and are marked as consequential
-(`consequentialHint`), so the browser can ask you before they run:
-`sandbox_remove_chapter`, `sandbox_delete_resource`, `sandbox_delete_book`,
-`sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (it can replace the whole
-book) and `sandbox_answer` (it can delete your copy of a book). Ask the agent
-to export a `.postext` copy first when in doubt.
+Seven tools perform irreversible actions and are tagged with `consequentialHint` so browsers can prompt for confirmation before running them: `sandbox_remove_chapter`, `sandbox_delete_resource`, `sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (which can replace the whole book), and `sandbox_answer` (which can delete your copy of a book). When in doubt, ask the agent to export a `.postext` backup first.
 
-Tools that only read are marked `readOnlyHint`, and those whose answer carries
-text the page did not write (the book's own text, a fetched file) are marked
-`untrustedContentHint`, so the browser can keep that text from being taken for
-instructions.
+Read-only tools carry `readOnlyHint`, and tools returning user-authored or externally fetched data (chapter text, imported files) carry `untrustedContentHint` so browsers can prevent prompt injection.
 
 ## Limits
 
-- **Everything stays in your browser.** The tools reach nothing that the Sandbox
-  itself cannot: your books are in this browser's storage, and a file given
-  by `url` is fetched by the page, so its server must allow it (CORS). A
-  `data:` URL or `base64` always works.
-- **Long work takes time.** A tool waits for the layout before it answers;
-  `wait: false` answers at once. A PDF or EPUB of a long book takes minutes.
-- **Undo**: `sandbox_undo` takes back the last change, to the text or to the design, in the order the changes were made, as Cmd/Ctrl+Z does in the Sandbox: text typed in the Text panel, the edits of the tools and those made on the previews, settings changed by `sandbox_set_config` or in the Design panel, frames dragged. `redo: true` puts a change back. `sandbox_undo_text` takes back only a text edit, and says so when the last change was to the design. Chapters added, removed or moved, resources and fonts are not in the history; opening another book empties it, and so does a reload. `sandbox_get_state` says what each would take back (`history`).
-- **The book on screen.** The tools work on the open book. Only
-  `sandbox_export` of a `.postext` file, `sandbox_save_book` with
-  `duplicate`, `rename` or a cover, `sandbox_delete_book` and
-  `sandbox_reset_to_original` with `sample` reach another book without
-  opening it.
+- **Everything stays local in your browser.** Tools have no access beyond what the Sandbox itself can reach: books live in your browser's local storage, and remote `url` fetches must allow CORS from the page (`data:` URLs and `base64` always work).
+- **Heavy operations take time.** Mutating tools wait for layout by default (pass `wait: false` to return immediately), and exporting a full-book PDF or EPUB can take minutes on long books.
+- **Undo scope.** `sandbox_undo` reverses the most recent text or design change in chronological order—matching Cmd/Ctrl+Z across typed text, tool edits, live preview edits, Design panel tweaks, `sandbox_set_config`, and dragged frames (`redo: true` reapplies). `sandbox_undo_text` undoes only text edits and reports if the latest step was a design change. Adding, deleting, or reordering chapters, resources, and fonts are outside the undo stack, and switching books or reloading clears history. `sandbox_get_state` reports what undo/redo will act on under `history`.
+- **Active-book scope.** Most tools operate on the open book. Only exporting a `.postext` or project book via `sandbox_export`, duplicating/renaming/setting a cover via `sandbox_save_book`, deleting via `sandbox_delete_book`, and resetting a sample via `sandbox_reset_to_original` can target another book without opening it first.
 
 ## The tools of the site
 
-On every page of postext.dev, Sandbox included:
+Available on every page of postext.dev, including the Sandbox:
 
-- `site_get_context`: the page on screen, its language and theme, the
-  sections and every page of the documentation.
-- `site_search`: the docs and the Cookbook, by words, setting names
-  (`bodyText.avoidOrphans`) or directives (`::resource`).
-- `site_read_page`: a page of the site as Markdown, without leaving the page
-  on screen.
-- `site_open_page`: show a page, with `#heading` to land on a section.
-- `site_list_recipes` and `site_open_recipe_in_sandbox`: find a Cookbook
-  recipe and open it in the Sandbox as a book you can edit.
-- `site_lookup_term`: a term of the glossary (widow, kerning, kinsoku…).
-- `site_set_preferences`: the site's language and theme.
+- `site_get_context`: current route, language, theme, navigation sections, and full documentation index.
+- `site_search`: searches the docs and Cookbook by keywords, config paths (`bodyText.avoidOrphans`), or directives (`::resource`).
+- `site_read_page`: fetches any documentation page as Markdown without navigating away.
+- `site_open_page`: navigates to a page (optionally jumping to a `#heading`).
+- `site_list_recipes` and `site_open_recipe_in_sandbox`: browses Cookbook recipes and opens any recipe directly in the Sandbox as an editable book.
+- `site_lookup_term`: looks up typography glossary terms (`widow`, `kerning`, `kinsoku`, and more).
+- `site_set_preferences`: switches site language and theme.
 
-An agent that starts on the home page can therefore search the Cookbook, open
-a recipe in the Sandbox and go on there with the `sandbox_*` tools.
+An agent starting on the home page can search the Cookbook, open a matching recipe in the Sandbox, and immediately continue working on it with the `sandbox_*` tools.
 
 ## Every tool
 
-Grouped as the Sandbox registers them. The full description and schema of
-each one come with `postextWebMcp.listTools()`.
+Listed by registration group. Call `postextWebMcp.listTools()` for the complete descriptions and JSON schemas.
 
 - **What is open**: `sandbox_get_state`.
 - **The pages**: `sandbox_render_page`, `sandbox_inspect_pages`,
@@ -802,9 +551,7 @@ each one come with `postextWebMcp.listTools()`.
 
 ## When you embed the Sandbox
 
-`<PostextSandbox>` registers the tools while it is mounted; `webmcp={false}`
-leaves them out (see [Props](/en/docs/sandbox-embedding#props)). A host page can add
-tools of its own through the same module:
+`<PostextSandbox>` registers its WebMCP tools automatically while mounted; pass `webmcp={false}` to opt out (see [Props](/en/docs/sandbox-embedding#props)). Host applications can also register their own custom tools through the same bridge:
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -819,15 +566,14 @@ registerWebMcpTools([
     execute: async () => ({ titles: await fetchTitles() }),
   },
 ], controller.signal);
-// controller.abort() takes them back
+// Call controller.abort() to unregister these tools
 ```
 
-They are registered with WebMCP where the browser offers it and always on
-`window.postextWebMcp`, with their arguments checked against `inputSchema`.
+Custom tools register with native WebMCP whenever the browser supports it, always appear on `window.postextWebMcp`, and have their arguments validated automatically against `inputSchema`.
 
 ## Reviews a person accepts (`postext/review`)
 
-The `postext/review` subpath gives what the Sandbox's Writing system and Frame styles sections propose, as pure functions of a configuration (and the chapters' Markdown), with no DOM and no Sandbox state: the settings a Chinese, Japanese or Arabic book is usually set with, and the box styles that look alike, merged into the one kept. Another host, an agent among them, can show the result and apply it when a person accepts. Since postext 1.102.
+Added in postext 1.102, the `postext/review` subpath exposes the Sandbox's Writing system presets and Frame styles deduplication as pure, stateless functions over a configuration and chapter Markdown—requiring no DOM and no Sandbox runtime. Any host application or AI agent can generate a structured review, show the proposed changes to a user, and apply them upon approval.
 
 ```ts
 import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
@@ -846,8 +592,8 @@ const merged = mergeFrameStyles(config, chapters, library.suggestions);
 // merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** and **`arabicDefaults(config, options)`** return `{ changes, config }` (the Chinese one also the `locale` the book gets). Each change has its `id`, its value now (`from`) and the one it would take (`to`), typed (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, a length, an alignment…), and whether it is `required` (always applied), `customised` (the author's own value, left out unless `include` names it) and `applied`. `include` lists the optional rows to apply; unset, every row the author has not customised.
-- The rows carry ids, not words: the host names them in its own interface. `japaneseDefaults` and `arabicDefaults` take `fontSubsets(family)`, the subsets of a family, instead of fetching them; without it only the engine's own faces count as lacking the script. **`undoDefaults(current, before, after)`** takes an application back, except the settings changed since.
-- **`frameStyleLibrary(config, chapters, options)`** gives the book's box styles (`styles`, `resolved`), where each is used (`usage`), the merges it suggests (`suggestions`: the style to keep, those to merge, the settings they differ in) and the styles that only differ in colour or extend another (`kinds`). `maxFields` (default 2) is how many settings two styles may differ in; `ignorePosition` also compares boxes that stand at different places, on their look alone.
-- **`mergeFrameStyles(config, chapters, groups, options)`** folds each group's `merge` styles into its `keep` style: it rewrites the `:::callout` fences, the template frames and the exercise settings that name them, and returns the new `config` and the `chapters` it rewrote (`{ id, markdown }`). With `ignorePosition`, `keepPlaces` (default true) keeps a style for where its boxes stand, based on the kept one, so no box moves. A style the book does not have throws.
-- A host that writes through a history of its own can take the plan instead: **`planMerges`**, **`placesToKeep`** and **`rewrittenTexts`** give each chapter's edits as `TextChange` ranges, as the Sandbox applies them.
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`**, and **`arabicDefaults(config, options)`** return `{ changes, config }` (with `chineseDefaults` also returning the resolved `locale`). Each change item provides its `id`, typed `from` and `to` values (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, length, alignment, and so on), and flags indicating whether it is `required` (always applied), `customised` (previously customized by the author, skipped unless listed in `include`), and `applied`. Pass `include` to specify optional rows explicitly; when omitted, every non-customized row is applied.
+- Rows return stable IDs rather than localized labels so your host UI can render its own copy. `japaneseDefaults` and `arabicDefaults` accept a synchronous `fontSubsets(family)` callback instead of fetching font metadata over the network (without it, only built-in engine fonts are checked for script coverage). Call **`undoDefaults(current, before, after)`** to revert an applied preset while preserving any fields modified afterward.
+- **`frameStyleLibrary(config, chapters, options)`** returns all box styles (`styles`, `resolved`), where each is used (`usage`), deduplication `suggestions` (kept style, merged styles, and differing fields), and styles that differ only in color or extend another (`kinds`). `maxFields` (default `2`) caps how many settings two styles may differ by; `ignorePosition` compares visual styling even when boxes sit in different positions.
+- **`mergeFrameStyles(config, chapters, groups, options)`** folds each group's `merge` styles into its `keep` style, rewriting `:::callout` fences, template frames, and exercise settings, and returns the updated `config` plus only the rewritten `chapters` (`{ id, markdown }`). With `ignorePosition`, `keepPlaces` (default `true`) retains a lightweight positioning style extending the kept style so boxes stay put. Passing an unknown style throws an error.
+- For hosts maintaining their own edit history, **`planMerges`**, **`placesToKeep`**, and **`rewrittenTexts`** return chapter updates as `TextChange` ranges matching the Sandbox's edit format.

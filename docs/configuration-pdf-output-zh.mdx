@@ -3,13 +3,13 @@
 export const metadata = {
   title: '以编程方式使用：PDF文件',
   sidebarTitle: 'PDF文件',
-  description: '用代码调用postext-pdf：安装、API、浏览器和Node中的字体提供函数、中日韩字体、资源字节、竖排文字、工作线程和可付印的文件',
+  description: '通过代码调用 postext-pdf 生成印刷级 PDF：涵盖安装、公共 API、浏览器与 Node 字体提供函数、中日韩分片字体、资源字节、竖排文字、Web Worker 渲染及可付印的印前配置',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '25分钟',
   order: 22,
   parent: 'configuration',
-  plainSummary: "本页写给写代码、想得到PDF文件的人。它说明怎样安装PDF包，并用几行代码把排好的书变成文件。这个包需要字体文件，所以本页说明在浏览器或服务器上怎样把字体交给它。本页还讲中文、日文和韩文字体，图片，从上往下排的文字，以及链接。最后给出一个完整的例子，以及可以直接交给印刷厂的文件。",
+  plainSummary: "本页面向通过代码集成 Postext 并希望导出 PDF 的开发者。文中介绍了如何安装 PDF 扩展包，仅需几行代码即可将排好的版面输出为 PDF 文件。由于生成 PDF 必须嵌入真实字体，本页详细说明了在浏览器与服务端提供字体文件的方法，并深入讲解了中日韩分片字体、图片与印刷母版、竖排文字、交互式表单域以及链接处理。最后还提供了完整的浏览器端示例、Web Worker 后台渲染方案，以及可直接交付印刷厂的 PDF/X 与印前检查配置。",
 };
 
 # 以编程方式使用：PDF文件
@@ -17,9 +17,11 @@ export const metadata = {
 
 ## 生成PDF
 
-PDF输出位于单独的包<strong>`postext-pdf`</strong>中，只面向Web的集成因此不必承担`pdf-lib`和`@pdf-lib/fontkit`的开销。PDF后端不会重新测量文字：它读取的正是你交给`renderToCanvas`或`renderToHtml`的同一个`VDTDocument`，并把其中的像素坐标换算成PDF的点。因此三种输出在断行、栏高和资源位置上必定一致。
+PDF 输出独立封装在 **`postext-pdf`** 包中，这样只需网页预览的集成方案就不必承担 `pdf-lib` 和 `@pdf-lib/fontkit` 的包体积开销。PDF 后端不会重新测量文字，而是直接读取你交给 `renderToCanvas` 或 `renderToHtml` 的同一份 `VDTDocument`，将页面中的像素坐标精确换算为 PDF 点（pt）。正因为共享同一份版面几何树，屏幕预览与最终印刷品在断行、栏高和插图位置上始终完全一致。
 
-> <strong>在浏览器中，请通过[Web Worker](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)构建VDT。</strong>VDT一旦存在，`renderToPdf`本身很快，耗时的是生成VDT的排版流水线。在工作线程上运行这条流水线，界面能保持响应，PDF导出也能复用实时预览已经预热好的测量缓存。推荐的流程见[从工作线程驱动PDF导出](/zh/docs/configuration-programmatic-usage#从工作线程驱动pdf导出)。下面在主线程上的示例用来说明*各参数的含义*；在界面代码中，先在工作线程里构建VDT，再直接调用`renderToPdf`。
+<Illustration name="OutputTargetsMatrix" data='{"title":"同一份文档树生成印刷PDF与其他全部输出","desc":"引擎只计算一次页面布局；PDF后端在其上叠加出血、裁切线、CMYK特性文件与PDF/UA无障碍标签。","caption":"PDF输出直接读取屏幕预览所用的同一版面几何，并补全印刷与无障碍标准。","vdtTitle":"VDT几何树","vdtSub":"一次排版计算","targets":[{"name":"PDF/UA","sub":"带结构标签树与无障碍阅读顺序","tag":"无障碍"},{"name":"CMYK PDF","sub":"ICC色彩特性文件、出血与裁切线","tag":"印刷"},{"name":"Canvas","sub":"屏幕上的实时视觉校对","tag":"预览"},{"name":"HTML","sub":"文字可选中的网页发布","tag":"网页"},{"name":"EPUB 3","sub":"面向电子书阅读器分发","tag":"电子书"}]}' />
+
+> **在浏览器中，请通过 [Web Worker](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版) 构建 VDT**。一旦生成 VDT，调用 `renderToPdf` 本身非常迅速，真正耗时的是此前排版流水线的文本测量与断行计算。将排版放入后台工作线程，既能让界面始终流畅响应，也能在导出 PDF 时直接复用实时预览已经预热好的测量缓存。推荐的集成架构请参阅[从工作线程驱动PDF导出](/zh/docs/configuration-programmatic-usage#从工作线程驱动pdf导出)。下文出于演示目的在主线程展示*各参数的作用*；实际开发 UI 时，请先在工作线程中构建 VDT，再将结果传给 `renderToPdf`。
 
 ### 安装
 
@@ -27,21 +29,42 @@ PDF输出位于单独的包<strong>`postext-pdf`</strong>中，只面向Web的�
 npm install postext postext-pdf
 ```
 
-`postext`是`postext-pdf`的peer依赖。每个`postext-pdf`版本都需要与之一起发布的`postext`，或同一主版本中更新的版本（它的peer范围是该版本前加`^`，1.5.0对应`^1.5.0`），因为它会导入`postext`在那个版本中新增的辅助函数。两者要一起升级；使用CDN时，把它们固定到同一个版本。
+`postext` 是 `postext-pdf` 的对等依赖（peer dependency）。每个版本的 `postext-pdf` 都要求搭配同一版本（或同主版本下更新版本，例如 `1.5.0` 对应 `^1.5.0`）的 `postext`，因为它会调用对应版本新增的内部辅助函数。建议将两者同步升级；若通过 CDN 引入，请务必锁定为完全相同的版本号。
 
 ### 公共API
 
-这个包只有一个入口，外加几个类型：
+`postext-pdf` 的对外接口非常精简，主要包含以下函数与类型：
 
-- **`renderToPdf(doc, options): Promise<Uint8Array>`**：接收一个`VDTDocument`（或一本书各章组成的数组），返回原始的PDF字节。
-- **`PdfFontProvider`**：回调签名`(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`，`renderToPdf`需要嵌入新的family/weight/style组合时，用它请求字体字节。`request.codePoints`包含页面中用该字体排出的字符；返回值是一个文件，或者合起来构成该字体的多个文件（见[中文、日文和韩文字体](#中文日文和韩文字体)）。
-- **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**：一种字体的一个文件，并说明页面怎样声明它：它的`@font-face`规则的`unicode-range`，以及这条规则在声明顺序里的位置。`PdfFontFile`是带这两个可选属性的`Uint8Array`（见[中文、日文和韩文字体](#中文日文和韩文字体)）。postext-pdf 1.30起。
-- **`RenderToPdfOptions`**：`{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`。`forms`设定表单域怎样书写数字（货币符号、它放在哪一侧、分隔符），以及显示值所用的字体（`font`；见[表单域](#表单域)）。省略`outlines`、`accessible`和`colorSpace`时，取文档的`pdfGeneration`（见[PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)）。`resourceBytes`的说明见[资源字节与印刷母版](#资源字节与印刷母版)；`onWarning`见[向字体提供函数请求哪些字体](#向字体提供函数请求哪些字体)和[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)。`characterGrid: true`会把`cjk.grid.show`在屏幕上画的网格印进PDF，否则PDF不含这层网格（见[字符网格](/zh/docs/configuration-east-asian#字格)）。`harfbuzzWasm`指定含从右向左或连写文字的文档从哪里加载HarfBuzz的`harfbuzz.wasm`（URL，相对于页面；或文件字节）；省略时先找postext-pdf模块旁的副本，再依次找jsDelivr和esm.sh上同一版本的harfbuzzjs。`print`接收印刷输出设置（PDF/X标准、输出特性文件、黑色处理、印前检查），省略时取文档的`print`；设定PDF/X标准或`colorSpace: 'cmyk'`时，所有颜色都经ICC输出特性文件分色，其字节由`outputProfile`给出（否则从`profileBaseUrl`下载，默认是npm CDN上postext的`icc/`文件夹）。`date`（`Date`、毫秒时间戳或日期字符串，与`createBundle`的`mtime`同类型）是文件的创建日期和修改日期；在PDF/X文件中，它还是XMP数据包里的日期，文档标识也由它算出：同一份文档用同一个`date`生成两次，得到的字节完全相同。省略时，文件记下调用时的时间。日期无效时抛出错误。
-- **`PdfWarning`**：通过`onWarning`报告的非致命问题；按`kind`区分：`'fontFallback'`（`PdfFontFallbackWarning`），某个字体改用了同一家族的另一款字体；`'missingGlyph'`（`PdfMissingGlyphWarning`），字体的所有文件都没有字形的字符；`'variableFontDefaultInstance'`（`PdfVariableFontWarning`），以默认实例之外的字重请求可变字体；`'cffEmbeddedWhole'`（`PdfCffEmbeddedWholeWarning`），超过2 MB的CFF字体被整体嵌入；`'complexShapingUnavailable'`（`PdfComplexShapingWarning`），HarfBuzz未能加载（`reason`列出查找过的位置），从右向左或连写的文字没有经它成形，阿拉伯文的标音符号位置不对；`'outputProfileUnavailable'`（`PdfPrintWarning`），CMYK渲染无法加载输出特性文件，改用教科书公式换算；`'pageNegativeIgnored'`（`PdfPrintWarning`），PDF/X-1a文件中略去了页面负片；`'spotTintsExhausted'`（`PdfPrintWarning`），一次渲染用完了区分专色浓度的代码（约2500万个），其余浓度改以四色印刷；`'spotInkRenamed'`（`PdfPrintWarning`），某种油墨的印版以另一个名称写出（见[专色](#专色)）；`'imageProfileUnavailable'`（`PdfPrintWarning`），指派给 RGB 图片的特性文件无法加载，因而使用了图片自带的特性文件；`'pictureOriginalUnreadable'`（`PdfPrintWarning`），无法解码的 TIFF 或 Photoshop 原稿，改用其预览图（`previewBytes`）印刷，或绘制为占位框；`'plateMixesApproximated'`和`'artworkOffPlates'`（`PdfPrintWarning`），只印少数印版的作业（`print.plates`）用完了代码，把其余颜色印成已编码的最接近混合，或者置入的PDF页面、无法解码的图片保留了自己的油墨；或`'missingImage'`，没有字节、画成占位框的图像（只报告给你传入的`onWarning`；未传入时，字体类警告输出到`console.warn`）。
-- **`inspectPrintMaster(bytes): Promise<PrintMasterReport>`**：读取PDF印刷母版的第一页，报告它用到但没有嵌入的字体（`nonEmbeddedFonts`）、它是否用RGB绘制（`rgb`），以及是否使用透明（`transparency`），供[印前检查](/zh/docs/configuration-pdf-output#印前检查)使用。
-- **`inspectPrintPdf(bytes): Promise<PrintPdfReport>`**：像印刷厂的印前检查那样读回一个完成的PDF的全部页面：版本和页数、PDF/X标识与输出意图（及其配置文件是否嵌入）、成品尺寸和最小出血、成品尺寸不同、没有TrimBox或页面框不是四个数字的页面（`malformedBoxPages`，按缺失处理）、字体（`fonts`：名称、是否嵌入、类型；同一字体既有嵌入又有未嵌入的用法时，两种情况各列一次）、所用颜色（CMYK、灰度、按名称列出的专色、套准色，以及RGB：分为无配置文件的`deviceRgb`和有配置文件的`iccRgb`，各自再分`vector`矢量绘制和`images`图像）、透明、叠印、注释、交互式表单，以及是否带标签。除页面外，它还读取注释外观、表单的字段和默认资源、图案、Type 3字形和内联图像。它读取文件实际写了什么，而不是配置要求了什么，也不读取图像分辨率、总墨量、细线或陷印。它与`inspectPrintMaster`共用同一套页面遍历，后者还会报告渐变、图案和Type 3字形中的RGB。
-- **`decompressWoff2(bytes): Uint8Array`**：辅助函数，把WOFF2文件转成TTF字节，`pdf-lib`可以直接嵌入这种格式。
-- **`createPdfWorker(options?)`**，来自`postext-pdf/worker`：在Web Worker上进行同样的渲染；见[在工作线程上渲染PDF](#在工作线程上渲染pdf)。
+- **`renderToPdf(doc, options): Promise<Uint8Array>`**：接收单个 `VDTDocument`（或整本书各章文档组成的数组），返回原始 PDF 文件字节。
+- **`PdfFontProvider`**：字体加载回调函数，签名为 `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`。每当 `renderToPdf` 需要嵌入新的 `family | weight | style` 组合时，就会调用它获取字体字节。其中 `request.codePoints` 列出了页面上使用该字体排出的全部字符码位；返回值可以是单个字体文件，也可以是共同构成该字体的多个分片文件（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
+- **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**（自 postext-pdf 1.30 起）：为字体文件附带页面声明规则，即对应 `@font-face` 规则的 `unicode-range` 及其在声明列表中的顺序。`PdfFontFile` 本质上是附加了这两个可选属性的 `Uint8Array`（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
+- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`：
+  - `forms`：设定交互式表单域的数值格式（货币符号、符号位置、千分位与小数点分隔符）以及显示值所使用的字体（`font`；详见[表单域](#表单域)）。
+  - `outlines`、`accessible` 与 `colorSpace`：省略时自动继承文档配置中的 `pdfGeneration`（见[PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)）。
+  - `resourceBytes` 与 `previewBytes`：分别提供插图/印刷母版原始字节与低分辨率预览图字节（详见[资源字节与印刷母版](#资源字节与印刷母版)）。
+  - `onWarning`：接收非致命渲染警告（见[向字体提供函数请求哪些字体](#向字体提供函数请求哪些字体)及[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）。
+  - `characterGrid`：设为 `true` 时，将 `cjk.grid.show` 在屏幕上绘制的字符稿纸格线一并印入 PDF；默认不包含这层网格（见[字符网格](/zh/docs/configuration-east-asian#字格)）。
+  - `harfbuzzWasm`：为包含从右向左（RTL）或连写文字的文档指定 HarfBuzz `harfbuzz.wasm` 的加载路径（相对于页面的 URL 或原始字节）；省略时依次查找 `postext-pdf` 模块旁、jsDelivr 与 esm.sh 上同版本的 `harfbuzzjs`。
+  - `print`、`outputProfile` 与 `profileBaseUrl`：`print` 指定印刷标准（PDF/X）、输出特性文件、黑色处理与印前设置，省略时读取文档的 `print` 配置；当启用 PDF/X 标准或 `colorSpace: 'cmyk'` 时，所有颜色均经由 `outputProfile` 提供的 ICC 输出特性文件分色（若未提供，则从 `profileBaseUrl` 下载，默认为 npm CDN 上 `postext` 的 `icc/` 目录）。
+  - `date`：写入 PDF 的创建与修改日期（支持 `Date`、毫秒时间戳或日期字符串，与 `createBundle` 的 `mtime` 一致）。在 PDF/X 文件中，它同时作为 XMP 元数据包时间戳，并参与生成文档标识——对同一份文档传入相同的 `date` 多次渲染，可得到逐字节完全一致的 PDF；省略时默认取当前时间，日期无效则抛出异常。
+- **`PdfWarning`**：通过 `onWarning` 报告的非致命警告，按 `kind` 区分（若未传入 `onWarning`，字体类警告会输出至 `console.warn`）：
+  - `'fontFallback'`（`PdfFontFallbackWarning`）：某个字体无法提供，已回退到同一家族的另一款字体。
+  - `'missingGlyph'`（`PdfMissingGlyphWarning`）：该字体的所有文件均缺少某些字符的字形。
+  - `'variableFontDefaultInstance'`（`PdfVariableFontWarning`）：请求了可变字体默认实例以外的字重。
+  - `'cffEmbeddedWhole'`（`PdfCffEmbeddedWholeWarning`）：超过 2 MB 的 CFF 字体被整体嵌入。
+  - `'complexShapingUnavailable'`（`PdfComplexShapingWarning`）：未能加载 HarfBuzz（`reason` 列出了已尝试的路径），导致从右向左或连写文字未经塑形直接输出，阿拉伯文标音符号定位可能错位。
+  - `'outputProfileUnavailable'`（`PdfPrintWarning`）：CMYK 渲染未能加载 ICC 输出特性文件，已改用简化公式转换颜色。
+  - `'pageNegativeIgnored'`（`PdfPrintWarning`）：由于 PDF/X-1a 禁止使用相应混合模式，已忽略 `pageNegative` 选项。
+  - `'spotTintsExhausted'`（`PdfPrintWarning`）：单次渲染耗尽了区分专色网点浓度的编码配额（约 2500 万个），其余浓度已转为四色分色印刷。
+  - `'spotInkRenamed'`（`PdfPrintWarning`）：某块专色印版在 PDF 中以改写后的合规名称写出（见[专色](#专色)）。
+  - `'imageProfileUnavailable'`（`PdfPrintWarning`）：未能加载为 RGB 图片指定的 ICC 特性文件，已回退使用图片自带的特性文件。
+  - `'pictureOriginalUnreadable'`（`PdfPrintWarning`）：TIFF 或 Photoshop 原稿无法解码，已改用 `previewBytes` 预览图印刷或绘制为占位框。
+  - `'plateMixesApproximated'` 与 `'artworkOffPlates'`（`PdfPrintWarning`）：在限制印版的作业（`print.plates`）中，前者表示调色混合编码耗尽、其余颜色就近映射为已编码混合；后者表示置入的 PDF 页面或无法解码的图片保留了原有油墨。
+  - `'missingImage'`：图片缺少字节数据，已绘制为占位框。
+- **`inspectPrintMaster(bytes): Promise<PrintMasterReport>`**：检查 PDF 印刷母版的第一页，报告未嵌入的字体（`nonEmbeddedFonts`）、是否包含 RGB 绘制内容（`rgb`）以及是否使用了透明效果（`transparency`），供[印前检查](/zh/docs/configuration-pdf-output#印前检查)使用。
+- **`inspectPrintPdf(bytes): Promise<PrintPdfReport>`**：像印刷厂的商业印前工具一样通篇审校成品 PDF 的每一页，返回：PDF 版本与总页数、PDF/X 标识与输出意图（含 ICC 特性文件是否已嵌入）、成品尺寸与最小出血、成品尺寸不一致的页面、缺失 TrimBox 或页面框格式异常（非四个数值）的页面（`malformedBoxPages`，按缺失处理）、全部字体（`fonts`：名称、是否嵌入、类型；同一字体若同时存在嵌入与未嵌入两种用法会分别列出）、实际绘制的色彩空间（CMYK、灰度、具名专色、套准色，以及分为无特性文件的 `deviceRgb` 与带特性文件的 `iccRgb`，并各自分为矢量 `vector` 与图像 `images`）、透明效果、叠印、注释、交互式表单以及是否包含无障碍标签。遍历范围除页面正文外，还覆盖注释外观、表单字段与默认资源、图案（Pattern）、Type 3 字形及内联图像。它如实反映 PDF 内部写入的内容，而非配置预期，但不检查图像分辨率、总墨量、极细线或陷印。它与 `inspectPrintMaster` 共用同一套页面遍历逻辑，后者同样能检出渐变、图案与 Type 3 字形中的 RGB 色彩。
+- **`decompressWoff2(bytes): Uint8Array`**：辅助函数，将 WOFF2 字体解压为 `pdf-lib` 可直接嵌入的 TTF 字节。
+- **`createPdfWorker(options?)`**（从 `postext-pdf/worker` 导入）：在 Web Worker 中运行相同的 PDF 渲染流程；详见[在工作线程上渲染PDF](#在工作线程上渲染pdf)。
 
 ### 最简示例
 
@@ -54,20 +77,20 @@ const vdt = buildDocument(
   {
     page: { sizePreset: '17x24' },
     layout: { layoutType: 'double' },
-    bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt覆盖默认的8 pt
+    bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt 覆盖默认的 8 pt
   },
 );
 
 const pdfBytes = await renderToPdf(vdt, {
   fontProvider: async (family, weight, style) => {
-    // 返回这个family/weight/style对应的TTF字节。
-    // 真实的实现见下文的“字体提供函数”一节。
+    // 返回对应 family / weight / style 的 TTF 字节。
+    // 生产级别的完整写法见下文的“字体提供函数”一节。
     const res = await fetch(`/fonts/${family}-${weight}${style === 'italic' ? 'i' : ''}.ttf`);
     return new Uint8Array(await res.arrayBuffer());
   },
 });
 
-// `pdfBytes`是一个Uint8Array，可以保存、下载或以流的方式发送。
+// `pdfBytes` 是 Uint8Array，可直接保存、下载或流式传输。
 const blob = new Blob([pdfBytes], { type: 'application/pdf' });
 const url = URL.createObjectURL(blob);
 window.open(url);
@@ -75,29 +98,40 @@ window.open(url);
 
 ### 为什么需要字体提供函数？
 
-`pdf-lib`把真实的字体文件嵌入PDF：渲染时无法使用浏览器已安装的字体，而仅为屏幕测量加载的字体，本身也不足以生成自包含的PDF。`renderToPdf`扫描页面中绘制用到的每一种字体（每个`family|weight|style`组合一种，见[向字体提供函数请求哪些字体](#向字体提供函数请求哪些字体)），每个不同的组合调用一次你的提供函数。提供函数返回一个包含**TTF或OTF**字节的`Uint8Array`；如果字体由多个文件提供，则返回它们组成的列表（见[中文、日文和韩文字体](#中文日文和韩文字体)）。`pdf-lib`对TrueType轮廓做子集化，CFF（`.otf`）文件则整体嵌入。CFF字体按CFF声明，即一个`CIDFontType0`字体，CFF程序放在`FontFile3`（`CIDFontType0C`）中，`pdffonts`把它列为`CID Type 0C`，这也是印前检查所要求的形式。以CID为键的CFF字体（Source Han、Noto CJK的`.otf`文件）保留TrueType声明，因为它的字形编号与书写文本所用的编号不一致；用于印刷时，请使用这些家族的TrueType版本。提供函数用同一个文件回应的多种字体（例如某个家族缺少粗体，用常规体代替）共享一份嵌入字体。最终没有任何页面用来绘制的字体不会写进文件，例如SVG图作为图片绘制时，其中文字所用的字体。
+为了生成能在任何设备上原样打开、且通过印厂校验的自包含 PDF，`pdf-lib` 必须将真实的字体文件嵌入文档内部——它既无法直接调用系统或浏览器中已安装的字体，也不能仅凭屏幕测量阶段加载的字体完成写入。
 
-<strong>使用按字重分开的静态字体，而不是单个可变字体。</strong>Google Fonts通常为每个家族提供一个覆盖整个字重轴的可变WOFF2文件。`pdf-lib`只能嵌入可变文件的默认实例，于是粗体段落会以常规字重渲染。Fontsource发布按字重分开的静态WOFF2文件，可以干净地解决这个问题，沙盒用的就是这种方式。以默认实例之外的字重请求可变文件时，会报告`variableFontDefaultInstance`警告。
+`renderToPdf` 会扫描所有页面实际绘制用到的字体（每个 `family|weight|style` 组合计为一种，详见[向字体提供函数请求哪些字体](#向字体提供函数请求哪些字体)），并为每个不重复的组合调用一次你传入的 `fontProvider`：
 
-**文字中的每个词都落在排版确定的位置上**。在段落、列表项、引文、框和其他流动文字中，每个词都从VDT测得的位置开始，所以浏览器宽度与嵌入字体宽度之间的差异不会沿着一行累积。没有行内格式的行作为一个文本对象绘制，在词之间移动画笔；两端对齐的行、居中的行和带格式的行逐词绘制。字体中没有字形的字符，浏览器用另一种字体测量，PDF则画成该字体的缺字框，它不会移动后面的任何词，并且每种字体报告一次`missingGlyph`警告。字体缺少的空格，例如窄不换行空格或数字空格，取浏览器给出的宽度；词连接符、零宽空格等不可见字符不绘制。字体缺少的不换行连字符（U+2011）用该字体的连字符（U+2010）绘制，连字符也没有时用连字符减号，与浏览器的显示一致；Open Sans和Outfit等字体两者都缺。这两种情况都不算缺字。有两个例外。含有从右向左字母的行仍作为一整串绘制（见[语言与文字](/zh/docs/configuration-language#语言与文字)）。由版面设计放置的文字（书眉和页脚、章首页、框标题及其他设计元素）用嵌入字体自身的宽度排版，所以在那里字体缺少的字形仍会移动该行其余的文字。
+- **返回格式与嵌入方式**：提供函数需返回包含 **TTF 或 OTF** 字节的 `Uint8Array`；若单个字面由多个分片文件组成，则返回一个文件列表（见[中文、日文和韩文字体](#中文日文和韩文字体)）。`pdf-lib` 会对 TrueType 轮廓做子集化以减小文件体积，而 CFF（`.otf`）字体则会整体嵌入。
+- **CFF 字体的声明与 CID 字体注意**：CFF 字体以标准的 CFF 结构写入（即 `CIDFontType0` 字体，CFF 程序置于 `FontFile3` / `CIDFontType0C` 中），在 `pdffonts` 检查中显示为印刷级印前要求认可的 `CID Type 0C`。但需要注意，以 CID 为键的 CFF 字体（如思源字体、Noto CJK 的 `.otf` 版本）由于内部字形编号与书写编码不一致，仍会保留 TrueType 声明；用于正式印刷时，请选用这些家族的 TrueType 版本。
+- **去重与按需写入**：若提供函数为多个请求返回同一个文件（例如家族缺少粗体而用常规体替代），PDF 中只会共用同一份嵌入字体；最终未在任何页面参与实际绘制的字体（例如 SVG 作为位图栅格化时图内文字声明的字体），则根本不会写入文件。
+
+**使用按字重拆分的静态字体，而非单个可变字体**。Google Fonts 常为整个家族提供一个涵盖完整字重轴的可变 WOFF2 文件，而 `pdf-lib` 只能嵌入其中的默认实例，这会导致文档里的粗体段落依然按常规字重印出（并触发 `variableFontDefaultInstance` 警告）。Fontsource 会将每个字重拆分为独立的静态 WOFF2 文件，沙盒正是借此干净地解决了这一问题。
+
+**正文中的每个词都严丝合缝地落在排版既定坐标上**。在正文段落、列表项、引文与标注框等流动文本中，每个词都严格从 VDT 测得的坐标起点起笔，因此浏览器字体与嵌入字体之间哪怕存在细微宽度差，也不会沿整行不断累积错位：
+
+- 没有行内格式的行作为单一文本对象写出，仅在词间移动画笔；两端对齐、居中对齐以及包含行内格式的行则逐词定位绘制。
+- 若某个字符在字体中缺少字形，尽管浏览器在测量时借用了后备字体，PDF 仍会在原位绘出该字体的缺字框（同时每种字体仅报告一次 `missingGlyph` 警告），绝不会把后面的词顶偏。
+- 字体缺少的特殊空白（如窄不换行空格、数字空格）直接沿用浏览器给出的宽度；词连接符、零宽空格等不可见字符不予绘制；缺少不换行连字符（U+2011）时，依次回退到该字体的连字符（U+2010）或连字符减号（与浏览器一致，如 Open Sans 与 Outfit 均缺少前两者），这些情况都不算缺字。
+- **两类例外**：包含从右向左（RTL）字符的行仍作为整串文本绘制（见[语言与文字](/zh/docs/configuration-language#语言与文字)）；而书眉、页脚、章首页、框标题等由版面设计定位的文字直接按嵌入字体自身宽度排版，因此在这些位置缺字时，该行其余文字的横向位置仍会受到影响。
 
 ### 向字体提供函数请求哪些字体
 
-`renderToPdf`按绘制页面的方式遍历页面，只向提供函数请求实际绘制用到的字体：
+`renderToPdf` 会模拟页面绘制流程遍历全书，仅向 `fontProvider` 请求实际参与绘制的字体：
 
-- 排出任何一行的块所用的常规字体，以及实际以粗体、斜体或粗斜体排出的每一串文字所用的对应字体；
-- 行内标签的文字、列表标记，以及设计槽位中的文字（书眉、页码、章首页和篇的色带）；
+- 排出过至少一行内容的文本块所使用的常规字体，以及实际以粗体、斜体或粗斜体排出的行内文本对应的字面；
+- 行内标签文字、列表项目符号，以及版面设计槽位中的文字（书眉、页码、章首页与篇名色带）；
 - 每个资源的题注、注释和表格单元格文字；
-- 嵌入SVG图时，其`<text>`指定的字体。提供函数完全无法提供的家族，会依次落到SVG的`font-family`列表中的下一个家族。
+- 嵌入 SVG 矢量图时，其 `<text>` 元素指定的字体；若提供函数完全无法提供某个字体家族，则顺延尝试 SVG 的 `font-family` 列表中的下一个家族。
 
-所以，一个没有人设为斜体的标题家族永远不会被请求斜体，没有注释的图也永远不需要注释所用的字体。
+换言之，如果全书没有任何标题用到斜体，标题家族的斜体就永远不会被请求；如果全书没有图注，图注字体也永远不会被加载。
 
-提供函数拒绝某种字体时，渲染会继续。同一家族的另一种字体会嵌入代替它，并报告一条`PdfWarning`。替代字体是第一个加载成功的字体，按CSS字体匹配的顺序尝试九个标准字重（100到900），这也是浏览器在预览中显示的字体：
+当 `fontProvider` 拒绝（抛出异常）某种字体时，渲染并不会立刻中断，而是按照与浏览器预览一致的 CSS 字体匹配顺序，在九个标准字重（100 至 900）中寻找同一家族的替代字面并报告一条 `PdfWarning`：
 
-1. 先试同一样式。请求的字重在400到500之间时，先试不超过500的字重，然后从最近的开始往下试更细的字重，再从600开始往上试更粗的字重。请求的字重低于400时，先从最近的开始往下试更细的字重，再试更粗的字重。请求的字重高于500时，先试更粗的字重，再试更细的字重；
-2. 再试另一种样式，即直立体请求试斜体、斜体请求试直立体，先试请求的字重，其他字重按同样的顺序。
+1. **优先尝试同一样式**：请求的字重在 400–500 之间时，先尝试不超过 500 的字重，再由近及远向下尝试更细字重，随后从 600 起向上尝试更粗字重；请求低于 400 时，先由近及远向下试更细字重，再试更粗字重；请求高于 500 时，先试更粗字重，再试更细字重。
+2. **再尝试另一种样式**：直立与斜体互换（直立请求试斜体，斜体请求试直立），先试目标字重，再按上述顺序尝试其余字重。
 
-因此，没有斜体的家族把斜体文字排成直立体；只提供400和700的家族把600当作700；只有一款字体的家族全部用它排。提供函数按这个顺序一次只被请求一种字体，同一种字体不会被请求两次，所以没用到的字体永远不会被嵌入。提供函数完全无法提供的家族，要把这18种字体都请求一遍，渲染才会失败。
+这样一来，没有斜体的家族会自动以直立体排印斜体文字，只提供 400 和 700 字重的家族会把 600 映射为 700，而只有单一款字体的家族则会全程复用该款字体。提供函数严格按该顺序逐一试探，每种字体绝不会重复请求两次。只有在尝试完上述全部 18 种组合后依然无法取得该家族的任何字面时，渲染才会彻底报错失败（`postext-pdf: failed to load font(s): …`）。
 
 ```ts
 const bytes = await renderToPdf(doc, {
@@ -110,11 +144,11 @@ const bytes = await renderToPdf(doc, {
 });
 ```
 
-没有`onWarning`时，消息输出到`console.warn`。文字保持原来的位置，这些位置来自VDT，是用浏览器当时拥有的字体测得的，所以宽度不同的替代字体可能显得偏紧或偏松。提供真正的字体即可解决。只有当提供函数无法以任何标准字重提供某个家族的任何字体（直立或斜体）时，渲染才会失败（`postext-pdf: failed to load font(s): …`）。
+若未传入 `onWarning`，警告消息将直接输出到 `console.warn`。需要注意的是，替代字体的坐标依然沿用 VDT 中由浏览器实际加载字体测出的位置，因此当替代字体与原字体字宽差异较大时，行间可能会显得偏紧或偏松；提供匹配的真实字体即可消除这一偏差。
 
 ### 浏览器字体提供函数（Fontsource + WOFF2）
 
-沙盒附带`createPdfFontProvider()`（`packages/postext-sandbox/src/viewport/pdf/pdfFontProvider.ts`），你可以把它复制到任何浏览器应用中。核心部分如下：
+沙盒内置了 `createPdfFontProvider()`（源码见 `packages/postext-sandbox/src/viewport/pdf/pdfFontProvider.ts`），你可以直接将其复制到任何浏览器端应用中。其核心逻辑如下：
 
 ```ts
 import type { PdfFontProvider } from 'postext-pdf';
@@ -145,7 +179,7 @@ export function createPdfFontProvider(): PdfFontProvider {
       const url = fontsourceWoff2Url(family, weight, style);
       const res = await fetch(url, { mode: 'cors' });
       if (!res.ok) throw new Error(`font fetch failed: ${res.status} ${url}`);
-      // pdf-lib需要TTF字节，所以在客户端解开WOFF2封装。
+      // pdf-lib 需要原始 TTF 字节，因此在客户端将 WOFF2 解包。
       return decompressWoff2(new Uint8Array(await res.arrayBuffer()));
     })();
 
@@ -155,17 +189,19 @@ export function createPdfFontProvider(): PdfFontProvider {
 }
 ```
 
-用于生产的版本还应当：
+如果要在生产环境中使用，建议在此基础上补全三项优化：
 
-- **查询可用的字重**（通过`https://api.fontsource.org/v1/fonts/{id}`），把请求的字重对齐到该家族实际提供的最接近的字重，这样对只有`{400, 700}`的家族请求`weight: 600`也能成功。
-- **从斜体回退到正体**：某个家族在请求的字重下没有斜体时，回退而不是让整个渲染失败。
-- **跨渲染复用缓存**（把`bytesCache`放在模块作用域，而不是每次调用新建），这样修改配置后重新生成PDF几乎没有额外开销。
+- **查询实际可用的字重**：先通过 `https://api.fontsource.org/v1/fonts/{id}` 获取家族清单，将请求的字重就近对齐到实际存在的字重，这样对仅提供 `{400, 700}` 的家族请求 `weight: 600` 也能一次命中。
+- **从斜体平滑回退到直立**：当家族在目标字重下不提供斜体时主动回退，避免引发反复重试甚至整体失败。
+- **跨渲染复用缓存**：将 `bytesCache` 置于模块顶层作用域而非每次渲染新建，这样修改排版配置后重新生成 PDF 几乎没有额外字体下载开销。
 
 ### 中文、日文和韩文字体
 
-CJK字体不是一个小文件。Fontsource把Noto Serif SC的每个字重拆成约一百个文件，每个文件包含一部分字符，并在该家族的样式表（`@fontsource/noto-serif-sc/400.css`）中用`unicode-range`声明；浏览器只下载页面文字用到的文件。上面的提供函数获取的`latin`文件完全不含汉字，而命名的子集也不完整：Noto Serif SC的`chinese-simplified`缺少“釵”，Noto Serif TC的`chinese-traditional`则连（），！？：；这些全角标点一个也没有。
+CJK 字体体积庞大，无法像西文字体那样打包成单一小文件。以 Fontsource 的思源宋体简体（Noto Serif SC）为例，每个字重都被切分成约一百个分片文件，并在样式表（`@fontsource/noto-serif-sc/400.css`）中通过 `unicode-range` 各自声明覆盖范围，以便浏览器按需下载。前面示例中的 `latin` 子集完全不含汉字，即便命名子集也往往并不齐全——例如 Noto Serif SC 的 `chinese-simplified` 缺少“釵”，而 Noto Serif TC 的 `chinese-traditional` 甚至缺少（），！？：；这些常用全角标点。
 
-所以提供函数可以用多个文件回应一种字体。`renderToPdf`把页面中用该字体排出的字符（`request.codePoints`）传给它，这些字符在绘制任何内容之前就从所有章节收集好；提供函数按浏览器查找的顺序返回包含这些字符的文件。每个文件各自作为子集嵌入，每个字符取自第一个有其字形的文件：一章用到60个切片，就嵌入60个小子集。再次请求同一种字体时（比如为SVG图中的文字），只请求它的文件所缺的字符。返回单个`Uint8Array`的提供函数照常工作。沙盒的提供函数读取对应字重和样式的Fontsource样式表，获取范围覆盖文字的文件；核心代码如下：
+为此，`fontProvider` 可以针对同一种字体返回多个文件。在开始绘制任何页面前，`renderToPdf` 会先从全书各章收集该字体实际用到的全部字符码位，并通过 `request.codePoints` 传给提供函数。你只需按浏览器查找分片的顺序，返回覆盖这些字符的字体文件列表即可：每个文件都会各自作为子集嵌入，而每个字符将取自第一个包含其字形的文件（例如某章用到 60 个分片，PDF 中便嵌入 60 个精简子集；后续若为 SVG 图内文字再次请求同款字体，则只会追加请求此前文件所缺的字符）。当然，返回单个 `Uint8Array` 的常规写法仍然完全兼容。
+
+沙盒内置的提供函数正是通过读取 Fontsource 对应字重和样式的 CSS 样式表，筛选出 `unicode-range` 覆盖文本字符的分片；核心实现如下：
 
 ```ts
 import type { PdfFontProvider } from 'postext-pdf';
@@ -187,7 +223,7 @@ async function fontsourceSlices(family: string, weight: number, style: 'normal' 
 }
 
 export const sliceFontProvider: PdfFontProvider = async (family, weight, style, request) => {
-  // 范围重叠时，浏览器先尝试最后一条规则。
+  // 范围重叠时，浏览器优先匹配最后声明的一条规则。
   const slices = (await fontsourceSlices(family, weight, style)).reverse();
   const picked = new Set<Slice>();
   for (const cp of request?.codePoints ?? []) {
@@ -200,9 +236,11 @@ export const sliceFontProvider: PdfFontProvider = async (family, weight, style, 
 };
 ```
 
-拉丁字母家族也走同样的代码：英文文字只取`latin`文件，捷克文取`latin`和`latin-ext`。
+这套分片逻辑对拉丁字体同样适用：纯英文文章只会抓取 `latin` 文件，捷克语文本则会一并抓取 `latin` 与 `latin-ext`。
 
-浏览器并不是取第一个有字形的文件。`unicode-range`包含某个字符的文件里，它用最后声明的那一个排这个字符，而一个家族的文件互有重叠：Fontsource把Noto Serif JP的ASCII字母同时放在`latin`文件和各个编号切片里。分属两个文件的两个字符之间不调整字偶间距，所以用哪个文件决定了宽度：切片在`latin`之后声明时，Chrome 154把`Shift_JIS`排成4.25 em宽；只用`latin`文件时，`t_`和`_J`之间调整了字偶间距，宽4.32 em。postext-pdf 1.30起，提供函数可以说明页面怎样声明每个文件：`declaredFontFile(bytes, { unicodeRange, order })`返回同样的字节，并带上该文件规则的`unicode-range`（照CSS的写法）和这条规则在该字体各条规则中的位置，可以是随声明顺序增大的任何数字（最大的是最后声明的）。
+然而，<strong>浏览器的匹配机制并非“取第一个包含字形的文件”</strong>。当多个 `@font-face` 的 `unicode-range` 同时包含某个字符时，浏览器会采用**最后声明的那一条**；不同切片之间往往存在字符重叠，例如 Fontsource 在 Noto Serif JP 的 `latin` 文件和若干编号分片中同时收录了 ASCII 字母。更关键的是，<strong>跨越两个不同文件的相邻字符之间不会应用字偶间距（kerning）</strong>：当编号分片声明在 `latin` 之后时，Chrome 154 会把 `Shift_JIS` 排成 4.25 em 宽；而全部落在同一个 `latin` 文件时，`t_` 与 `_J` 之间触发了字偶间距调整，总宽为 4.32 em。
+
+自 postext-pdf 1.30 起，提供函数可以使用 `declaredFontFile(bytes, { unicodeRange, order })` 显式告知引擎每个文件在页面 CSS 中的声明信息——它会原样返回字节，并附上该文件规则的 `unicode-range`（遵循 CSS 语法）及声明序号 `order`（随声明顺序递增的任意数字，数值最大者即为最后声明的规则）：
 
 ```ts
 import { declaredFontFile } from 'postext-pdf';
@@ -210,26 +248,26 @@ import { declaredFontFile } from 'postext-pdf';
 declaredFontFile(bytes, { unicodeRange: 'U+0000-00FF,U+0131,U+0152-0153', order: 0 });
 ```
 
-一种字体的文件带有各自的范围时，在按自己的语言成形的文档里（[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)，默认值），每个字符取自范围包含它、又有其字形的文件中最后声明的那一个，与浏览器在`@font-face`规则之间的取法相同；字母和它的组合符号留在同一个文件里。没有哪个范围包含的字符，取自第一个有其字形的文件。不带这些信息的文件，以及使用`'host'`的文档里的所有文件，照旧按给出的顺序读取，所以说明了文件的提供函数仍然把最后声明的文件排在最前。这样说明的字体，会就此前没有请求过的每个字符再被请求一次，因为后声明的文件里可能有它。沙盒的提供函数会说明它的文件。
+当字体文件携带这些声明信息时，在按文档自身语言成形的模式（[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)，默认配置）下，每个字符都会从“范围覆盖它且拥有该字形”的文件中取**最后声明**的那一个，从而与浏览器解析 `@font-face` 的行为完全一致，基字符与其组合附加符号也会稳妥地留在同一文件内；没有任何范围覆盖的字符，则从第一个拥有其字形的文件选取。未附带声明信息的文件，以及使用 `'host'` 模式的文档中的所有文件，依然按数组传入顺序读取（因此提供函数仍应将最后声明的文件放在最前）。带有声明信息的字体若后续遇到此前未请求过的新字符，会再次向提供函数发起增量请求，因为新字符可能正落在后声明的切片里。沙盒的字体提供函数已默认附带了这些声明信息。
 
-字体的所有文件都没有字形的字符，画成字体的`.notdef`字形（多数字体中是一个空框），`renderToPdf`在绘制完页面后按字体各报告一次：
+如果某字符在该字体的所有文件中均找不到字形，PDF 会将其绘为字体的 `.notdef` 字形（多数情况下是一个空方框），并在页面绘制完成后按字体汇总报告一次：
 
 ```ts
 // { kind: 'missingGlyph', family: 'Noto Serif TC', weight: 400, style: 'normal',
 //   characters: ['，', '！', '？'], message: '…' }
 ```
 
-沙盒每生成一个PDF，就在检查面板中列出这些字符以及下面两种警告。书、书的设置或资源发生变化后，这些条目会标为来自之前的PDF，直到下一个PDF取代它们；打开另一本书会清除它们。
+在沙盒中，每次生成 PDF 都会把这类缺字警告连同下方列出的字体提示一起展示在“检查”面板里。若书籍正文、配置或资源随后发生修改，这些条目会标记为来自上一次生成的 PDF，直到下次导出刷新；打开新书时则会清空列表。
 
-- **粗体需要每个字重一个静态文件**。Fontsource把Noto Serif SC和TC的每个字重作为单独的静态文件提供，所以在沙盒中粗体可以正常使用。Google Fonts的文件（`NotoSerifSC[wght].ttf`，25 MB）是可变字体：pdf-lib嵌入其默认实例，700的字体会按400印出，`renderToPdf`将其报告为`variableFontDefaultInstance`。制作文件包时，用fontTools为每个字重切出一个静态实例（`fonttools varLib.instancer NotoSerifSC[wght].ttf wght=700`），再用`pyftsubset`把它子集化到书中用到的字符。
-- **使用TrueType版本**。思源宋体（Source Han Serif）和Noto Serif CJK的`.otf`文件是CFF轮廓，postext-pdf会整体嵌入，每个字重8到25 MB；超过2 MB的CFF字体会报告为`cffEmbeddedWhole`。TrueType版本（Google Fonts、Fontsource）会子集化到实际用到的字形。日文方面，Noto Serif JP和Noto Sans JP（Google Fonts，或Fontsource的编号分片）、Shippori Mincho、Zen Old Mincho和BIZ UDMincho都是TrueType；思源宋体日文版（Source Han Serif JP）和Noto Serif CJK的`JP` `.otf`文件是CFF。
-- **泛CJK字体中的日文字形**。同一个码位的汉字、标点或引号，在日本和中国可能写法不同，泛CJK字体（思源、Noto CJK）两种字形都有。PDF对日文文档（`locale: 'ja'`），以及任何文档中标为日文的隔离段（`:ltr[…]{lang=ja}`），按OpenType语言系统`JAN `成形，字体的`locl`特性因此印出日文字形，与画布和HTML通过`lang`印出的一致。日文书中标为其他语言的隔离段按该语言的字形成形（设为`'host'`时，中文即字体的默认字形），并标记为带`/Lang`的`Span`。设了[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)（postext 1.30起的默认值），每份文档和每个隔离段都按自己的语言成形（简体中文是`ZHS`），与排版测量时一致；设为`'host'`时，中文及其他文档仍按字体的默认字形成形，与以前相同。专为日文设计的字体（如Noto Serif JP）默认字形就是日文的；不过日文文字中的引号“ ”仍按`JAN `字形排出。
+- **粗体需要每个字重一个静态文件**。Fontsource 为 Noto Serif SC 与 TC 的每个字重分别提供了独立的静态文件，因此在沙盒中可以直接呈现真正的粗体。而 Google Fonts 官方提供的单文件（如 `NotoSerifSC[wght].ttf`，约 25 MB）属于可变字体：`pdf-lib` 只能嵌入其默认实例，导致 700 字重依然按 400 印出，并触发 `variableFontDefaultInstance` 警告。制作本地资源包时，可以用 `fontTools` 为所需字重导出静态实例（`fonttools varLib.instancer NotoSerifSC[wght].ttf wght=700`），再用 `pyftsubset` 按全书实际用字子集化。
+- **使用 TrueType 版本**。思源宋体（Source Han Serif）和 Noto Serif CJK 的 `.otf` 文件采用 CFF 轮廓，`postext-pdf` 会将其整包嵌入（每个字重 8 至 25 MB；超过 2 MB 时会报告 `cffEmbeddedWhole`）。相比之下，TrueType 版本（Google Fonts、Fontsource）会自动按书中实际出现的字形做子集裁剪。就日文字体而言，Noto Serif JP 与 Noto Sans JP（Google Fonts 或 Fontsource 编号分片）、Shippori Mincho、Zen Old Mincho 与 BIZ UDMincho 均为 TrueType；而思源宋体日文版（Source Han Serif JP）与 Noto Serif CJK 的 `JP` `.otf` 则是 CFF。
+- **泛 CJK 字体中的日文字形**。同一个 Unicode 码位的汉字、标点或引号，在中日两地的标准写法常有差异，而思源、Noto CJK 这类泛 CJK 字体同时内置了多套字形。生成 PDF 时，对日文文档（`locale: 'ja'`）以及任意文档中标为日文的隔离片段（`:ltr[…]{lang=ja}`），引擎会按 OpenType 语言系统 `JAN ` 进行字形成形，触发字体的 `locl` 特性从而印出地道日文字形，与画布和 HTML 中通过 `lang` 属性呈现的效果一致。日文书中夹杂的其他语言隔离片段也会按各自语言成形（在 `'host'` 模式下，中文片段使用字体默认字形），并标记为带 `/Lang` 的 `Span`。自 postext 1.30 起，默认的 [`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文) 会让每份文档及每个隔离片段均按自身语言成形（简体中文对应 `ZHS`），从而保证 PDF 与排版测量完全吻合；设为 `'host'` 时，中文及其他文档仍沿用字体默认字形。专为日文打造的字体（如 Noto Serif JP）本身默认即为日文字形，不过日文文本中的引号“ ”仍会按 `JAN ` 字形排出。
 
-一个家族缺少的字符不会从另一个家族借用：Noto Serif TC不会借用Noto Serif SC的字形。字符覆盖要在制作字体文件时解决；《红楼梦》示例就把TC子集缺少的字形从SC字体复制了过去。
+需要注意，一个字体家族缺失的字符不会自动从另一个家族借调：例如 Noto Serif TC 不会去借用 Noto Serif SC 的字形。缺字问题应当在准备字体文件时提前补全——《红楼梦》示例正是将 TC 子集缺少的字形预先从 SC 字体复制过来的。
 
 ### 服务端字体提供函数（Node，本地文件）
 
-在Node中可以完全跳过WOFF2这一步，直接从磁盘读取TTF/OTF文件：
+在 Node.js 服务端环境中，可以直接从本地磁盘读取 TTF/OTF 文件，完全省去 WOFF2 下载与解压步骤：
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -258,16 +296,16 @@ export const localFontProvider: PdfFontProvider = async (family, weight, style) 
 
 ### 资源字节与印刷母版
 
-`resourceBytes(fileId)`返回图片的原始字节，后端会识别其格式：
+向 `renderToPdf` 传入 `resourceBytes(fileId)` 回调以提供插图与资源的原始字节，PDF 后端会自动识别文件格式并分别处理：
 
-- PNG、JPEG、GIF和WebP作为图像嵌入；
-- SVG标记绘制为矢量路径，其中的`text`作为真正的文字，用文档嵌入的字体排出；如果用到矢量子集之外的特性，则在浏览器中以600 dpi栅格化。只含`@font-face`规则的`<style>`（作者嵌入的字体）会被跳过，图仍保持矢量（自postext-pdf 1.25起）；其他任何样式表都会使图成为栅格图，生成时从`fontProvider`取来其文字指定的字体嵌入（除非`diagramStyle.inlineFonts`或资源的`svg.inlineFonts`为`false`）；
-- TIFF和Photoshop文档（PSD、PSB）用自身的像素印刷：灰度、RGB或CMYK，8位或16位，带有其自带的ICC配置文件和分辨率。CMYK的保持其油墨不变；灰度和RGB遵循`print.imageColor`。Photoshop文档读取的是它以“最大兼容”保存的合成图像；不读取JPEG压缩的TIFF；
-- PDF的第一页原样嵌入，作为一个表单XObject。
+- **位图**（PNG、JPEG、GIF、WebP）：直接作为图像流嵌入 PDF。
+- **矢量图形**（SVG）：转换为 PDF 矢量路径绘制，其中的 `<text>` 作为真正的文字对象写出并嵌入对应字体；若用到矢量子集之外的 SVG 特性，则在浏览器端以 600 dpi 栅格化。自 postext-pdf 1.25 起，仅包含 `@font-face` 规则（用于作者内嵌字体）的 `<style>` 会被跳过，确保图形保持矢量；若含有其他 CSS 样式表，图形则会转为栅格图，并在生成时通过 `fontProvider` 嵌入其文本所声明的字体（除非将 `diagramStyle.inlineFonts` 或资源的 `svg.inlineFonts` 设为 `false`）。
+- **印刷级位图**（TIFF、Photoshop PSD/PSB）：保留原始像素与色彩数据直接印刷——支持灰度、RGB 与 CMYK，以及 8 位或 16 位色深，完整保留自带的 ICC 特性文件与物理分辨率。CMYK 原稿保留原有油墨分色；灰度与 RGB 则遵循 `print.imageColor` 规则。注意：Photoshop 文档读取的是启用“最大兼容”保存的合成图层图像；暂不支持 JPEG 压缩的 TIFF。
+- **置入 PDF**：直接将目标 PDF 的第一页作为表单 XObject 原样嵌入。
 
-每张图片在文件中只存一次，不论绘制多少次。绘制为矢量路径的SVG会成为一个表单XObject，由每一页绘制，所以一份三十页的文档，页面设计中的边框或标志只写入一次，而不是三十次；每多一页只增加几百字节。postext-pdf 1.4及以前，每一页都带着自己的一份路径。
+每份图像资源无论在全书出现多少次，都只在文件中写入一次。绘制为矢量路径的 SVG 同样会封装为共享的表单 XObject——因此三十页文档中的页框或徽标只会写入一次路径数据，每多一页仅增加几百字节（而在 postext-pdf 1.4 及更早版本中，每页都会重复复制一份路径）。
 
-SVG图可以在`svg.pdfFileId`中指定一个**印刷母版**：同一张图的单页PDF，通常就是导出该SVG的原稿。`renderToPdf`先向`resourceBytes`请求母版的id。只要SVG被绘制，无论是作为图、表格单元格中的图片（`TableCell.image`）、设计图像还是框的图标（包括它的`marker`），都会用母版的那一页代替SVG嵌入，其中的字体、渐变和色彩空间都完好保留。VDT在每一种用法上都带有母版的id（图的资源上是`svg.pdfFileId`，单元格图像和设计图像块上是`pdfFileId`），所以在一本书中每一章都能拿到母版。Canvas和HTML后端仍然绘制SVG。以下三种情况改用SVG自身的字节：母版缺失、母版不是PDF，或打开了单色模式（`diagramStyle.singleInk`只重新着色SVG标记）。
+**SVG 印刷母版**：当插图由专业矢量软件制作时，你可以在 SVG 资源的 `svg.pdfFileId` 中指定同一张图的单页 PDF 作为**印刷母版**（通常是导出该 SVG 的原始稿件）。`renderToPdf` 会优先向 `resourceBytes` 请求该母版 ID；只要该 SVG 参与绘制——无论是正文插图、表格单元格图像（`TableCell.image`）、版面设计图像还是标注框图标（含 `marker`）——PDF 后端都会直接嵌出母版那一页，完美保留其中的原生字体、渐变与色彩空间。由于 VDT 会在每一处引用上携带母版 ID（图资源为 `svg.pdfFileId`，单元格图像与设计图像块为 `pdfFileId`），整本书的所有章节都能正确取得母版；与此同时，Canvas 与 HTML 后端依然绘制轻量的 SVG。仅在母版缺失、母版并非合法 PDF 或开启了单色模式（`diagramStyle.singleInk` 只能直接重着色 SVG 标记）时，才回退使用 SVG 自身的字节。
 
 ```ts
 const resources: Resource[] = [{
@@ -281,29 +319,29 @@ const pdf = await renderToPdf(buildDocument({ markdown, resources }, config), {
 });
 ```
 
-宿主也可以像`bundleResourceBytes`那样，对SVG自己的id返回母版的字节；两种方式都可行。
+宿主也可以像 `bundleResourceBytes` 那样，在收到 SVG 自身的 `fileId` 时直接返回母版字节，两种接入方式完全等效。
 
-浏览器无法显示TIFF或Photoshop文档，所以由它们生成的位图资源保留两个文件：`bitmap.fileId`是PNG预览，Canvas、HTML和EPUB显示它；`bitmap.printFileId`（带`printFormat: 'tiff' | 'psd'`）是原稿。宿主对`bitmap.fileId`返回原稿的字节，`bundleResourceBytes`和Sandbox就是这样做的，PDF据此印刷。宿主还会以`previewBytes`传入预览图（包则用`bundlePreviewBytes`）：无法解码的原稿改用预览图印刷，并发出`pictureOriginalUnreadable`警告；没有预览图时则绘制占位框。`postext`中的`decodePrintRaster(bytes)`和`rasterToRgba(raster)`读取原稿并生成预览；Sandbox在导入文件时生成预览，文件包则把原稿以`resources/<名称>.tif`或`.psd`存放在预览旁边。
+**高色深原稿与预览图分离**：由于浏览器无法原生显示 TIFF 或 Photoshop 文档，由它们生成的位图资源会同时保存两份文件：`bitmap.fileId` 是供 Canvas、HTML 与 EPUB 显示的 PNG 预览图，而 `bitmap.printFileId`（带有 `printFormat: 'tiff' | 'psd'`）则是原始印刷文件。宿主（例如 `bundleResourceBytes` 与沙盒）针对 `bitmap.fileId` 返回原稿字节供 PDF 印刷，并通过 `previewBytes` 传入预览图（文件包使用 `bundlePreviewBytes`）：一旦原稿无法解码，引擎会自动改用预览图印刷并报告 `pictureOriginalUnreadable` 警告；若连预览图也未提供，则绘出占位框。`postext` 导出的 `decodePrintRaster(bytes)` 与 `rasterToRgba(raster)` 用于读取原稿并生成预览；沙盒会在导入时自动生成预览，而文件包则将原稿存放在预览图旁的 `resources/<名称>.tif` 或 `.psd` 路径下。
 
-用“创建PDF兼容文件”保存的Adobe Illustrator文件就是PDF，可以像其他PDF一样作为印刷母版（`.ai`）。它的色板就是它自己的印版：印前检查会列出油墨表改了名的、书中没有任何颜色定义的，以及在使用自有印版的作业（`print.plates`）中作业不印的，因为置入的文件按原样印刷。
+此外，在保存 Adobe Illustrator（`.ai`）文件时勾选“创建 PDF 兼容文件”，所得文件本身即是一份合法 PDF，可直接用作印刷母版。置入后，它的专色色板会保留为自身独立的印版：印前检查会相应列出经油墨表重命名的印版、书中尚未定义任何对应颜色的印版，以及在限定印版作业（`print.plates`）中因置入文件按原样印刷而保留的额外油墨。
 
 ### PDF中的竖排文字
 
-竖排页面（`layout.writingMode: 'vertical-rl'`）通过一个旋转四分之一圈的坐标系绘制，与Canvas的画法相同，文字沿栏向下排：
+启用竖排页面（`layout.writingMode: 'vertical-rl'`）时，PDF 后端通过将坐标系顺时针旋转四分之一圈来绘制页面，与 Canvas 渲染逻辑保持一致，文字自上而下沿栏排列、栏序从右向左推进：
 
-- **直立字符**通过同一个嵌入文件的第二个Type0字体显示：相同的CIDFont、宽度和ToUnicode映射，使用`Encoding /Identity-V`（竖排模式）。一串字符是一个文本对象，其字形自行沿栏向下每次推进一个em（`DW2 [880 −1000]`），所以阅读器把一栏作为一行来选取和提取。字形用OpenType的`vert`和`fwid`特性塑形，括号、引号、大陆的顿号、省略号和破折号由此得到竖排字形；本身就直立的字符保留横排字形。字体的任何部分都不会嵌入两次。
-- **拉丁单词和长数字**用横排字体侧转排出；**占一个字格的数字**直立，比em宽时横向压缩到一个em；字体中没有竖排字形的标点会旋转或移位，与Canvas上相同。
-- 字符之间的**字距**写成`TJ`中的数字，在竖排模式下它们沿栏向下移动画笔。
-- **每一个竖排行**都用`/ActualText`标出其文字，所以复制和文字提取按书写顺序读取。`pdftotext`和pdf.js从上到下、从右到左读取各栏；遇到占一个字格的数字时，pdf.js会另起一行。
-- **链接、书签和目标位置**映射到页面上：竖排行上的链接是一个又高又窄的矩形，书签打开页面时定位到其标题所在栏的顶端。
-- **带标签的PDF**在其`Document`元素上声明书写模式（Layout属性`WritingMode /TbRl`，所有元素都继承它）；竖排章节可以通过PDF/UA-1验证（veraPDF）。
-- **阅读器**：Acrobat、Preview、Chrome（PDFium）、pdf.js和Poppler都能渲染竖排字体。右翻（右侧装订）的书（`page.binding`）还会请求阅读器从右向左排列跨页（`/Direction /R2L`、`/PageLayout /TwoPageRight`）；Acrobat和Foxit照办，Chrome不会。
+- **直立字符**：复用同一个已嵌入字体文件，声明第二个 Type0 字体实例（共用同一套 CIDFont、字宽表与 ToUnicode 映射，仅将编码改为竖排模式 `Encoding /Identity-V`），因此绝不会将字体嵌入两次。每串字符作为一个文本对象写出，字形沿栏向下每次自动推进 1 em（`DW2 [880 −1000]`），确保 PDF 阅读器能按栏选中和提取文字。字形经由 OpenType 的 `vert` 与 `fwid` 特性塑形，括号、引号、大陆顿号、省略号与破折号均采用规范竖排字形；本身即直立的汉字则保留横排字形。
+- **西文词、数字与标点**：拉丁字母单词与多位数字使用横排字体侧转排出；占单个字格的短数字直立显示，若宽度超出 1 em 则横向压缩至 1 em 以内；字体缺少专用竖排字形的标点会按与 Canvas 相同的规则旋转或偏移。
+- **字偶间距与微调**：字符之间的字距调整写入 `TJ` 数组的数值中，在竖排模式下驱动画笔沿栏向下精确位移。
+- **可复制文本**：每一行竖排文字都附带 `/ActualText` 属性，使复制粘贴与文本提取始终遵循正确阅读顺序。`pdftotext` 与 `pdf.js` 均能从上到下、从右到左准确读取各栏（`pdf.js` 在遇到直立的单个字格数字时会另起一行）。
+- **链接、书签与跳转目标**：全部精确映射到竖排坐标系——竖排文字上的超链接区域呈细长竖条矩形，点击大纲书签时页面定位至目标标题所在栏的顶端。
+- **无障碍标签 PDF**：在根 `Document` 结构元素上声明书写模式（Layout 属性 `WritingMode /TbRl`，供所有子元素继承），竖排章节可直接通过 PDF/UA-1 验证（veraPDF）。
+- **阅读器兼容性**：Acrobat、macOS 预览、Chrome（PDFium）、`pdf.js` 与 Poppler 均能正确渲染竖排字体。对于右侧装订的右翻书（`page.binding`），PDF 还会向阅读器请求从右向左并列跨页（`/Direction /R2L`、`/PageLayout /TwoPageRight`），Acrobat 与 Foxit 会遵循该设置，Chrome 目前则忽略。
 
-一个用Noto Serif TC（书中用到的字符，TrueType）排的43页章节约为820 KB，其中大部分是两个字体子集。
+实测表明，一本采用 Noto Serif TC（按全书用字子集化的 TrueType 字体）排版的 43 页竖排章节，最终 PDF 体积仅约 820 KB，其中绝大多数空间用于存放横排与竖排共用的字体子集。
 
 ### 表单域
 
-带`field`属性的行内标签就是一个可填写的表单域（AcroForm）。它和其他行内标签一样排版、绘制底框：样式决定外观和最小宽度（`minWidth`），标签里的文字是表单域的默认值。PDF在底框上放一个交互式表单域；同一个名称用两次，就是一个表单域带两个控件（widget）。
+带有 `field` 属性的行内标签（`:chip`）在 PDF 中会转换为可交互填写的 AcroForm 表单域。在排版阶段，它像普通行内标签一样计算占位与绘制底框（外观与 `minWidth` 由样式决定，标签内的文字作为表单默认值）；写入 PDF 时，引擎会在底框上方叠加交互控件。如果同一个 `field` 名称在文档中出现两次，PDF 会将其组织为绑定两个控件（widget）的同一个表单域。
 
 ```md
 数量 :chip[ ]{style="field" field="pos.a.qty" kind="number"}
@@ -314,19 +352,21 @@ const pdf = await renderToPdf(buildDocument({ markdown, resources }, config), {
 尺码 :chip[M]{style="field" field="size" kind="choice" options="S|M|L"}
 ```
 
-- `kind`：`text`（默认）、`number`、`checkbox`、`choice`（配合`options`，选项之间用`|`分隔）。没有`kind`而带`format`或`calc`的行内标签是数字域。
-- `on`（复选框）：复选框选中状态的名称，也就是选中时脚本读到的值。设为`on="1"`时，选中的复选框在计算中算作1，所以`product(pkg.a, 161.75)`会在选中时加上一笔固定价格。默认值是`Yes`，计算时算作0。
-- `format`：`currency`、`decimal`（两位小数）、`integer`。写成Acrobat的`AFNumber_Format`和`AFNumber_Keystroke`，使用文档语言的分隔符（德语为`1.234,56`），除非`RenderToPdfOptions.forms.separatorStyle`另行指定；货币符号取`forms.currency`（默认`€`），放在数字前面，除非`forms.currencyBefore`为`false`。默认值绘制时已经过格式化。
-- `calc`：`sum(…)`、`product(…)`、`min(…)`、`max(…)`或`avg(…)`。参数可以是按名称引用的其他表单域、数字（小数点用英文句点，如`161.75`）和嵌套计算，例如`sum(pos.a.total, pos.b.total, product(pkg.a, 161.75))`。只涉及表单域的计算写成`AFSimple_Calculate`。含数字或嵌套计算的，则单独写成一段简短的Calculate脚本，它以同样的方式读取每个表单域（对其值调用`AFMakeNumber`；不是数字的算作0），并把结果舍入到六位小数。计算得出的表单域是只读的，计算顺序会照顾到它读取的所有表单域，嵌套计算里读取的也算在内。以下情况会给出`formField`警告：计算读取了未知的表单域（算作0）、循环引用、同一名称用于两种类型，以及计算中的复选框的`on`值不是数字（始终算作0）。
-- `readonly`、`required`、`multiline`、`tooltip`：含义如其名称。
+常用属性说明：
 
-表单域用其行内标签的字体（`forms.font: 'chip'`，默认）显示自己的值和用户输入的内容，也可以用`forms.font`指定的文档字体（`{ family, weight?, style? }`，和其他字体一样向`fontProvider`请求）。这个字体**整体**嵌入，而不是嵌入子集，因为子集里没有之后输入的字符的字形；不论多少个表单域使用它，都只嵌入一次，在表单的默认资源（`/DR`）和每个表单域的默认外观（`/DA`）中按名称引用，默认值也用它绘制。整体嵌入的字体会把完整文件加进PDF（拉丁文正文字体通常为50–300 KB，CJK字体为数MB），页面文字所用的子集另算。字体提供函数可以返回TrueType、OpenType或WOFF2（嵌入前解压）。字体无法整体嵌入时，表单域改用Helvetica，并给出`formField`警告。这包括：许可禁止嵌入（OS/2的`fsType`为受限或仅限位图）、提供函数把它分成多个文件返回（切片字体），或者格式是WOFF或字体集合。设为`forms.font: 'helvetica'`时使用Helvetica，不嵌入任何字体。有些阅读器（例如macOS的“预览”）用自己的字体绘制正在输入的文字；值本身不变。
+- **`kind`**：域类型，支持 `text`（默认）、`number`、`checkbox` 与 `choice`（需配合以 `|` 分隔选项的 `options`）。未指定 `kind` 但设置了 `format` 或 `calc` 的标签自动视为数字域。
+- **`on`**（复选框）：复选框处于选中状态时的导出值，也是计算脚本读取到的值。例如设为 `on="1"` 后，勾选状态在公式中代表 `1`，于是 `product(pkg.a, 161.75)` 即可实现“勾选即加收固定费用”；默认值为 `Yes`（参与数值计算时视为 `0`）。
+- **`format`**：支持 `currency`、`decimal`（保留两位小数）与 `integer`。生成的 Acrobat 脚本（`AFNumber_Format` 与 `AFNumber_Keystroke`）默认采用文档语言对应的数字分隔符（如德语为 `1.234,56`），除非通过 `RenderToPdfOptions.forms.separatorStyle` 显式覆盖；货币符号读取 `forms.currency`（默认 `€`），默认置于数字之前，除非将 `forms.currencyBefore` 设为 `false`。默认值在绘制时即已按规则预先格式化。
+- **`calc`**：支持 `sum(…)`、`product(…)`、`min(…)`、`max(…)` 与 `avg(…)`，参数可引用其他表单域名称、数字常量（小数点使用英文句点，如 `161.75`）以及嵌套表达式（如 `sum(pos.a.total, pos.b.total, product(pkg.a, 161.75))`）。纯字段引用会生成简洁的 `AFSimple_Calculate`；含常数或嵌套运算则生成精简的自定义 Calculate 脚本（通过 `AFMakeNumber` 读取字段值，非数值视为 `0`，结果保留六位小数）。计算域自动设为只读，引擎也会按依赖关系（含嵌套引用）排定计算顺序。遇到引用未知字段（按 `0` 计算）、循环依赖、同名多类型或计算中复选框的 `on` 值非数字（始终按 `0` 计算）时，会触发 `formField` 警告。
+- **`readonly`、`required`、`multiline`、`tooltip`**：分别对应只读、必填、多行输入与悬停提示文本。
 
-Acrobat、Foxit、pdf.js（Firefox）和大多数阅读器都会运行这些脚本。印刷标准（PDF/X）不允许交互式表单域，因此值作为文字绘制，数字表单域的值按表单中的显示方式绘制（已格式化，在样式自身的`paddingX`之内对齐到底框末端，使用行内标签的颜色）。
+**表单域字体**：表单域默认沿用所属行内标签的字体（`forms.font: 'chip'`）显示初始值及用户输入的内容，也可通过 `forms.font` 指定任意文档字体（`{ family, weight?, style? }`，同样经由 `fontProvider` 获取）。为了确保用户在导出后的 PDF 中键入任意字符都不会缺字，该字体必须**整体嵌入**而非子集化——不论有多少个表单域共用，都只嵌入一份完整字体文件，并在表单默认资源（`/DR`）与各字段默认外观（`/DA`）中按名称引用，同时用于绘制默认值。因此整体嵌入会带来完整字体文件体积的增量（拉丁正文字体通常为 50–300 KB，CJK 字体可达数 MB，且独立于正文子集之外）。`fontProvider` 可返回 TrueType、OpenType 或 WOFF2（嵌入前自动解压）。若字体因许可禁止嵌入（OS/2 `fsType` 为受限或仅限位图）、以多切片数组形式返回，或格式为 WOFF / 字体集合而无法整体嵌入，表单域会回退使用 Helvetica 并报告 `formField` 警告；你也可以直接设置 `forms.font: 'helvetica'` 来避免额外嵌入字体（部分阅读器如 macOS“预览”在输入焦点期间会暂用系统字体绘制输入内容，但字段值本身保持不变）。
 
-canvas以同样方式绘制数字表单域，因此预览与PDF一致：向`renderPageToCanvas`（或`renderPage`、`renderToCanvas`）传入与`renderToPdf`相同的`forms`选项；两者的分隔符默认都取自文档的`locale`（没有时取其断词语言）。数字在各处都按同一套规则书写，postext把它导出给其他输出格式使用：`formNumberStyle(forms, lang)`解析选项，`formatFieldNumber(value, format, style)`格式化一个值（不是数字的文本返回undefined），`numberFieldText(field, words, style)`给出绘制出的数字表单域显示的内容。显示列表把表单域放在行内标签的文字段上（`inline.field`，带有排版得出的`sizePx`和`padPx`）。
+Acrobat、Foxit 与 `pdf.js`（Firefox）等主流阅读器均可正常执行上述格式与计算脚本。由于印刷标准（PDF/X）禁止包含交互式表单域，导出 PDF/X 时各字段值会作为静态文字绘制，其中数字域按表单展示样式（含格式化结果，在样式的 `paddingX` 内边距内对齐至底框末端，采用行内标签配色）直接印出。
 
-书可以把这些选项放在配置里：`pdfGeneration.forms`接受同样的字段（`currency`、`currencyBefore`、`separatorStyle`、`font`）。`renderToPdf`和canvas的每个字段先取自自己的`forms`选项，再取自第一个文档的`pdfGeneration.forms`，最后取默认值。它不改变排版，只改变表单域的书写和绘制方式。在Sandbox中，它是PDF部分的**表单域**组。
+**与 Canvas 预览保持一致**：向 `renderPageToCanvas`（或 `renderPage`、`renderToCanvas`）传入与 `renderToPdf` 相同的 `forms` 选项，Canvas 便会以完全一致的规则绘制数字表单域，两者默认均从文档的 `locale`（缺失时取断词语言）推导数字分隔符。Postext 还将底层的格式化工具导出供其他渲染器复用：`formNumberStyle(forms, lang)` 解析格式选项，`formatFieldNumber(value, format, style)` 格式化数值（非数字返回 `undefined`），`numberFieldText(field, words, style)` 返回绘制出的表单域文本；显示列表则将表单信息挂在行内标签片段的 `inline.field` 上（附带排版测得的 `sizePx` 与 `padPx`）。
+
+你也可以将偏好直接写入书籍配置中：`pdfGeneration.forms` 接受相同的四个字段（`currency`、`currencyBefore`、`separatorStyle`、`font`）。`renderToPdf` 与 Canvas 渲染按“调用参数 `forms` › 首个文档的 `pdfGeneration.forms` › 默认值”的优先级取值，仅改变表单域的展示与写入方式，不影响版面排布。在沙盒中，这些选项位于 PDF 设置的**表单域**分组内。
 
 ```ts
 pdfGeneration: {
@@ -334,17 +374,17 @@ pdfGeneration: {
 }
 ```
 
-**在浏览器中通过 esm.sh 使用时**，请导入 `https://esm.sh/postext-pdf?bundle`。esm.sh 默认构建的 pdf-lib 把注释类放进单独的模块，pdf-lib 随后会拒绝每个字段的控件：PDF 里方框还在，但格式、计算和标记都会丢失，每个字段都有一条 `formField` 警告。`?bundle` 把 pdf-lib 构建成一个模块，`postext` 留在外面，与页面共用。打包工具（Vite、webpack、Next.js）和 Node 不受影响。
+**在浏览器中通过 esm.sh 引入时**，请务必使用 `https://esm.sh/postext-pdf?bundle`。`esm.sh` 的默认构建会把 `pdf-lib` 的注释类拆分到独立模块中，导致 `pdf-lib` 校验失败并拒绝所有表单控件——结果 PDF 里底框虽在，格式、计算与无障碍标签却全部丢失，且每个字段都会报出 `formField` 警告。加上 `?bundle` 参数可将 `pdf-lib` 合并为单模块，同时保持 `postext` 外置并与页面共享。使用打包工具（Vite、webpack、Next.js）或 Node.js 时不受此限制。
 
-IDML导出把同样的表单域写成InDesign表单域（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。
+IDML 导出功能同样支持将这些表单域写为原生的 InDesign 表单域（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。
 
 ### PDF中的链接
 
-Markdown链接中的词（见[文档格式 › 链接](/zh/docs/document-format-inline#链接)）成为URI链接注释，一行中每一串相连的链接词对应一个注释。每个注释覆盖行框，没有边框。在无障碍渲染中，每一串是一个`Link`元素，其`/Contents`为该串文字。只有绝对的`http:`、`https:`、`mailto:`、`tel:`和`ftp:`目标会生成链接，因为在PDF中相对URL没有基准地址。可打印ASCII以外的字符会做百分号编码。`:ref`引用和目录行保留指向文档内部的链接。
+Markdown 中的超链接词汇（见[文档格式 › 链接](/zh/docs/document-format-inline#链接)）会自动转换为无边框的 PDF URI 链接注释，同一行内连续的链接词合并为一个覆盖对应行框的注释区域；开启无障碍渲染时，每一段链接对应一个 `/Contents` 为链接文字的 `Link` 结构元素。由于 PDF 内部没有相对路径的基准地址，仅绝对地址的 `http:`、`https:`、`mailto:`、`tel:` 与 `ftp:` 协议会生成外部链接，且非可打印 ASCII 字符会自动进行百分号编码；`:ref` 交叉引用与目录项则保持为指向文档内部的页内跳转链接。
 
 ### 完整的浏览器示例：构建、渲染、下载
 
-把所有部分组合起来：构建VDT，渲染为PDF，并在浏览器中触发下载：
+将前面各环节串联起来——构建 VDT、渲染 PDF 并在浏览器中触发文件下载：
 
 ```tsx
 import { buildDocument, createMeasurementCache } from 'postext';
@@ -371,17 +411,17 @@ export async function downloadPdf(markdown: string, config: PostextConfig) {
 }
 ```
 
-**重要**：如果配置引用了Web字体，要在`buildDocument`*之前*调用`ensureConfigFontsLoaded(config)`（或等效的做法）。排版按浏览器当时拥有的该家族字体度量来测量；如果真正的字体还没到达，VDT就会按后备字体测量，PDF将与Canvas或HTML输出不一致。沙盒在每次渲染前都显式做了这一步（见`packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`）。
+**重要提示**：若配置中用到了 Web 字体，请务必在调用 `buildDocument` **之前**执行 `ensureConfigFontsLoaded(config)`（或等效的字体等待逻辑）。排版引擎只能按调用瞬间浏览器可用的字体度量测算字宽；如果目标字体尚未加载完毕，VDT 就会依据系统后备字体测量断行，从而导致最终嵌入真实字体的 PDF 与 Canvas 或 HTML 预览产生偏差。沙盒在每次渲染前都会显式等待字体就绪（参考 `packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`）。
 
 ### 在线示例：在浏览器中生成PDF
 
-上面的完整流程在浏览器中运行：这个CodePen示例从CDN导入`postext`和`postext-pdf`，加载Web字体，构建文档，通过字体提供函数嵌入Fontsource的字体，再把字节交给一个在新标签页中打开文件的链接和一个下载链接。得到的PDF与Canvas和HTML输出断行相同，嵌入了真实字体，并带有大纲书签。
+你可以在下面的 CodePen 示例中直接体验完整的浏览器端链路：它从 CDN 导入 `postext` 与 `postext-pdf`，先等待 Web 字体加载并构建文档，再通过字体提供函数拉取嵌入 Fontsource 字体，最后将生成的字节分别绑定到“新标签页打开”和“下载”链接上。导出的 PDF 与 Canvas、HTML 预览断行完全一致，且内嵌真实字体与大纲书签。
 
 <CodePenExample name="render-pdf" title="Postext · 在浏览器中生成PDF" description="用postext排版一篇Markdown文档，并用postext-pdf渲染为PDF。" height={600} />
 
 ### 在工作线程上渲染PDF
 
-`postext-pdf/worker`把`renderToPdf`移出主线程。工作线程写入文字、矢量图、结构树和文件本身。有两项工作需要页面，所以工作线程会请主线程来做：获取字体，以及通过`<img>`栅格化SVG。几百页的书要渲染好几秒，放在主线程上，页面就会卡住这么久；如果只有几页，直接调用`renderToPdf`更简单。
+`postext-pdf/worker` 将 `renderToPdf` 的繁重计算移至后台线程。工作线程负责写入文字、矢量路径、无障碍结构树与封装 PDF 二进制文件，仅在两件依赖浏览器 DOM 的任务上回调主线程：拉取字体，以及通过 `<img>` 栅格化复杂的 SVG。对于几百页的长书，PDF 生成往往耗时数秒，放在主线程会导致界面卡顿；若只有寥寥数页，直接调用 `renderToPdf` 则更为简洁。
 
 ```ts
 import { createPdfWorker } from 'postext-pdf/worker';
@@ -389,19 +429,19 @@ import { createPdfWorker } from 'postext-pdf/worker';
 const pdfWorker = createPdfWorker();
 const bytes = await pdfWorker.render(docs, {
   fontProvider,                                     // 在当前线程运行
-  resourceBytes: new Map([['map.svg', svgBytes]]),  // 一个Map；其中的buffer会转移给工作线程
+  resourceBytes: new Map([['map.svg', svgBytes]]),  // Map 中的 buffer 会转移给工作线程
   onProgress: ({ phase, pages, totalPages }) => showProgress(phase, pages, totalPages),
   onWarning: (w) => console.info(w.message),
 });
 pdfWorker.dispose();
 ```
 
-- `render(docs, options)`接收一个文档，或一本书各章文档组成的数组。它接受`renderToPdf`的选项，有两处不同。`resourceBytes`（以及`previewBytes`）是一个`Map<string, Uint8Array>`，其中的buffer会被转移，所以对你还要保留的字节，请传入副本。`rasterizeSvg`如果提供，在主线程上运行；默认由页面自己的`Image`和canvas完成这项工作。
-- 一个句柄一次渲染一个文档。`dispose()`终止工作线程，并以`AbortError`（`DOMException`）拒绝所有仍在进行的渲染，应把它当作取消来处理。`dispose()`之后提供函数才返回的字体或图片会被丢弃。
-- `inspect(bytes)`在工作线程中读回一个完成的PDF（`inspectPrintPdf`），并以其报告解析；字节无法作为PDF读取时为`undefined`。字节会被复制，你手中的仍可使用。不调用就不会读取任何内容。
-- `createPdfWorker({ worker })`接收你自己创建的`Worker`，适用于控制worker URL的构建工具。这个worker必须运行`postext-pdf/worker/entry`。
+- `render(docs, options)` 接收单份文档或全书各章文档组成的数组，支持 `renderToPdf` 的全部选项，仅两处存在差异：首先，`resourceBytes`（及 `previewBytes`）需传入 `Map<string, Uint8Array>`，其底层 buffer 会以零拷贝方式转移至工作线程——若主线程后续还需使用原始字节，请提前传入副本；其次，若传入自定义的 `rasterizeSvg`，它仍在主线程执行（默认由页面内置的 `Image` 与 canvas 完成）。
+- 每个 Worker 实例同一时间只能处理一次渲染任务。调用 `dispose()` 会立即终止工作线程，并以 `AbortError`（`DOMException`）拒绝所有进行中的渲染请求（调用方应将其按主动取消处理）；在 `dispose()` 之后才返回的字体或图片数据将被安全丢弃。
+- `inspect(bytes)` 可在工作线程中异步运行 `inspectPrintPdf` 校验已生成的 PDF，并返回诊断报告（若传入字节无法解析为 PDF 则返回 `undefined`）。传入的字节会被复制，原数组仍可继续使用；不调用该方法则不会触发校验。
+- `createPdfWorker({ worker })` 支持传入由你自行构造的 `Worker` 实例（方便自行托管 worker URL 的构建工具），该 worker 只需运行 `postext-pdf/worker/entry` 即可。
 
-**从CDN加载**。默认情况下，worker脚本从包自身的URL加载（`new URL('./pdf.worker.js', import.meta.url)`）。其他源上的页面可能无法启动它：从`esm.sh`导入时，`createPdfWorker()`会抛出`Failed to construct 'Worker': Script at 'https://esm.sh/postext-pdf@…/pdf.worker.js' cannot be accessed from origin …`。这时改为启动一个同源的模块worker，由它导入入口（如果固定了版本，两个URL要固定到同一个版本）：
+**从 CDN 加载 Worker**。默认情况下，worker 脚本按相对路径从模块自身 URL 加载（`new URL('./pdf.worker.js', import.meta.url)`），这在跨域引入（如 `esm.sh`）时会触发浏览器的同源限制而抛出 `Failed to construct 'Worker': Script at 'https://esm.sh/postext-pdf@…/pdf.worker.js' cannot be accessed from origin …`。此时只需通过同源的 `Blob` 创建一个模块 Worker 来导入入口脚本即可（若锁定版本号，请确保两个 URL 的版本完全一致）：
 
 ```js
 import { createPdfWorker } from 'https://esm.sh/postext-pdf/worker';
@@ -413,27 +453,27 @@ const entry = URL.createObjectURL(new Blob(
 const pdfWorker = createPdfWorker({ worker: new Worker(entry, { type: 'module' }) });
 ```
 
-`postext/worker`中的排版工作线程不需要这样做：不带选项时，`createLayoutWorker()`从esm.sh启动它自己的入口，从其他服务器启动则用它的`url`选项（见[从CDN加载工作线程](/zh/docs/configuration-programmatic-usage#从cdn加载工作线程)）。
+`postext/worker` 中的排版工作线程无需此类变通：不传参调用 `createLayoutWorker()` 时，它会自动从 `esm.sh` 启动自身入口；若部署在自建服务器，则可通过 `url` 选项指定地址（见[从CDN加载工作线程](/zh/docs/configuration-programmatic-usage#从cdn加载工作线程)）。
 
 ### 可付印的PDF
 
-用于正式印刷流程时，在渲染前调整以下配置选项：
+当作品准备交付专业印刷流程时，可在渲染前配置以下印前与分色参数：
 
-- **`page.cutLines.enabled: true`**：在成品尺寸周围加上出血区域和裁切线，并给每一页设置TrimBox和BleedBox。见[裁切线](/zh/docs/configuration-page-layout#裁切线)。
-- **`print: { standard: 'pdfx4', outputProfile: 'fogra51' }`**（或`'pdfx1a'`）：写出PDF/X文件，带有印厂会检查的输出意图、标识和页面框；所有颜色和RGB图片都经ICC特性文件分色，100% K叠印，大面积黑色用复合黑。见[印刷输出（配置）](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)。
-- **`colorSpace: 'cmyk'`**（或`pdfGeneration: { forceColorSpace: true, colorSpace: 'cmyk' }`）：同样的分色，但没有PDF/X标识（裁切线始终用套准色）。PDF印刷母版原样嵌入。
-- **`page.dpi: 300`**：排版的每英寸像素数；没有自身分辨率的位图按自然尺寸以这个分辨率印刷。[印前检查](/zh/docs/configuration-pdf-output#印前检查)会报告印刷尺寸下不足300 ppi的图片。
-- **`ColorValue.cmyk`**：以CMYK定义的颜色按其准确数值印刷。
-- `RenderToPdfOptions`中的<strong>`{ pageNegative: true }`</strong>：用Difference混合模式反转成品区域（裁切线不反转）。适合对浅底深字的排版做印前检查。
-- **`print.dieLine`**：有模切的书的模切线，描在一块印刷机从不上墨的单独印版上（默认名为`Die`，PDF/X-1a以外放在可选内容组中）。见[PDF中的模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)。
+- **`page.cutLines.enabled: true`**：在成品尺寸（Trim）外围自动扩展出血区域并绘制裁切线，同时为每一页写入规范的 TrimBox 与 BleedBox 页面框（见[裁切线](/zh/docs/configuration-page-layout#裁切线)）。
+- **`print: { standard: 'pdfx4', outputProfile: 'fogra51' }`**（或 `'pdfx1a'`）：输出符合 PDF/X 印刷标准的交付文件，包含印厂必查的输出意图（Output Intent）、PDF/X 标识与标准页面框。所有颜色及 RGB 图像均经由 ICC 特性文件分色，100% K 黑色文字自动叠印，大面积黑色则转为复合黑（见[印刷输出（配置）](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)）。
+- **`colorSpace: 'cmyk'`**（或 `pdfGeneration: { forceColorSpace: true, colorSpace: 'cmyk' }`）：执行同样的 CMYK 分色转换，但不写入 PDF/X 标识（裁切线依然使用套准色）；置入的 PDF 印刷母版保持原样嵌入。
+- **`page.dpi: 300`**：设定排版坐标换算的基准像素密度；未自带物理分辨率的位图会按自然像素尺寸以该分辨率印刷。[印前检查](/zh/docs/configuration-pdf-output#印前检查)会自动排查印刷尺寸下有效分辨率低于 300 ppi 的图像。
+- **`ColorValue.cmyk`**：显式以 CMYK 百分比定义的颜色，在印刷输出中严格按设定数值保留。
+- **`RenderToPdfOptions` 中的 `{ pageNegative: true }`**：通过 `Difference` 混合模式将成品区域反相输出（裁切线不反相），便于对浅底深字版面做印前打样核查。
+- **`print.dieLine`**：为需要模切的书籍绘制模切刀线，置于印刷机不上墨的独立专色印版上（默认名为 `Die`，在非 PDF/X-1a 文件中放入可选内容组）。详见[PDF中的模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)。
 
 ### 专色
 
-专色（Pantone、企业专用油墨、光油等）在单独的印版上印刷。`model: 'spot'` 的颜色在 `ColorValue.spot` 中携带其油墨：`name` 是印刷厂所用的印版名称，`cmyk` 是油墨在100 %时的外观（没有该油墨时PDF使用的替代值），`tint` 是百分比网点浓度（默认100），`overprint` 让油墨像光油一样叠印在下方内容上而不是镂空，`finish` 说明特种油墨是什么：金属、烫金、荧光、不透明白或上光油。`hex` 是其屏幕显示色。[特种油墨与模切](/zh/docs/special-inks-die-cuts#工艺)说明每种工艺如何印刷和显示。
+专色（如潘通 Pantone、企业品牌专色油墨或局部光油等）使用独立印版印刷。在 `model: 'spot'` 的颜色对象中，`ColorValue.spot` 描述了油墨属性：`name` 为印厂识别的印版名称；`cmyk` 是 100% 满版时的外观颜色（在缺少该油墨时作为 PDF 替代色）；`tint` 为百分比网点浓度（默认 100）；`overprint` 控制油墨是否像光油一样叠印在下方图文上而不将其镂空；`finish` 指明特种油墨工艺（金属、烫金、荧光、不透明白或上光油）；`hex` 则用于屏幕预览。各种工艺的印刷与显示效果详见[特种油墨与模切](/zh/docs/special-inks-die-cuts#工艺)。
 
-CMYK或PDF/X格式的PDF会把每种油墨写成以其命名的 `Separation` 色彩空间，并按各自的浓度绘制该油墨的每个颜色：`name` 相同的颜色共用一块印版。由此可覆盖常见的作业：双色（黑色加一种专色）、四色印刷中部分元素使用专色，以及在选定区域叠印光油。当 `diagramStyle.singleInk` 使用专色时，SVG图表以该印版的浓淡印刷。RGB格式的PDF和屏幕则以 `hex` 绘制。
+在 CMYK 或 PDF/X 模式下，每种专色油墨都会写出为以自身命名的 `Separation` 色彩空间，各色块按对应网点浓度绘制，所有 `name` 相同的颜色自动归并到同一块印版上——无论是“黑 + 单专色”双色书、四色印刷局部加专色，还是指定区域局部 UV 光油，都能轻松胜任。若 `diagramStyle.singleInk` 选用了专色，所有 SVG 图表也会直接以该专色印版的浓淡阶调印刷；而在 RGB PDF 与屏幕预览中，则以 `hex` 绘制。
 
-**SVG中的专色。** 见[单色模式的工作原理](/zh/docs/configuration-resources#单色模式的工作原理)。
+**SVG 中的专色**：工作原理详见[单色模式的工作原理](/zh/docs/configuration-resources#单色模式的工作原理)。
 
 ```ts
 colorPalette: [
@@ -444,31 +484,37 @@ colorPalette: [
 diagramStyle: { singleInk: true, inkColor: { hex: '#1f3f99', model: 'spot', paletteId: 'brand' } },
 ```
 
-印前检查把专色计为一种油墨，不计入总墨量上限，并列出作业中使用的专色（`spotInks`），包括SVG图片按名称指定的油墨。在以下情况发出警告：同一油墨以不同数值定义两次（`spotInkConflict`；PDF使用第一个定义）；SVG指定的油墨既没有调色板颜色定义，也没有带 `cmyk` 的油墨表条目定义（`spotInkUndefined`；它印在单独的印版上，以SVG颜色的CMYK为替代值，每个名称一块印版）；PDF必须改写某个印版名称（`spotInkName`，见下文）；两个印版名称仅在大小写或空格上不同（`spotInkSimilar`：`PANTONE 185 C` 和 `Pantone  185 C` 会成为两块印版）。`preflightDocument` 通过 `svgInks(fileId)` 得知SVG指定了哪些油墨，这个函数返回 `svgSpotInks(markup)` 在文件中找到的名称；Sandbox的**检查**面板和 `postext check` 都会传入它。
+**专色印前检查**：印前检查将每种专色计为一块独立油墨（不计入四色总墨量上限），并汇总作业使用的全部专色列表（`spotInks`），包括 SVG 插图按名称声明的油墨。遇到以下情况时会发出警告：
+- 同一油墨被赋予了两组冲突的数值（`spotInkConflict`，PDF 采用最先出现的定义）；
+- SVG 声明了既不在调色板、也不在油墨表带 `cmyk` 替代值中的油墨（`spotInkUndefined`，它仍会单独成版，但以其 SVG 颜色的 CMYK 值作为替代）；
+- PDF 不得不改写某块印版的合规名称（`spotInkName`，详见下文）；
+- 两个印版名称仅存在大小写或空格差异（`spotInkSimilar`，例如 `PANTONE 185 C` 与 `Pantone  185 C` 会误分成两块印版）。
 
-**印版名称。** 名称按输入原样写出：重音符号、符号和 `#` 以UTF-8写入PDF（`Rojo Médica` 写作 `/Rojo#20M#C3#A9dica`），Acrobat、RIP和印刷厂的印前检查都按此读取。印版无法使用的名称会改用另一个名称写出：`All`、`None`、`Cyan`、`Magenta`、`Yellow` 和 `Black`（不论大小写）后面加上单词 ink（`All ink`）；控制字符被删除；超过127个UTF-8字节的名称在字符边界处截断，并以一个短哈希结尾，因此开头相同的两个长名称仍是两块印版。印前检查的 `spotInkName` 说明原因（`problem`：`reserved`、`process`、`control` 或 `tooLong`）以及PDF写出的名称（`written`），渲染时每次改名都会通过 `onWarning` 报告（`spotInkRenamed`）。要自己选定名称，请在油墨表中为该油墨设置 `pdfName`。
+`preflightDocument` 通过 `svgInks(fileId)` 获取 SVG 使用的油墨清单（该函数返回 `svgSpotInks(markup)` 在源码中检出的名称）；沙盒的**检查**面板与命令行 `postext check` 均已自动接入。
 
-**一色一墨。** 印刷渲染以屏幕hex识别颜色，因此两个指定了印刷数值的颜色（两种油墨，或一种油墨和一个以CMYK定义的颜色）不能共用同一个hex。若共用，后一个会移到最近的空闲hex，只差一步，屏幕上看不出，各自印在自己的印版上。普通屏幕色（`model: 'hex'`）若与某专色hex相同，会按该专色印刷；将其链接到调色板条目即可明确这一点。被移动的颜色在屏幕上也会改变：在一个通道上差一步（1/255），先动蓝色通道，所有输出（Canvas、HTML、EPUB和RGB格式的PDF）都是如此。这远低于肉眼能分辨的差别，是印刷渲染按绘制出的hex读取油墨所付出的代价。保存的配置不会改变。
+**印版名称规范**：印版名称默认按输入原样写出，重音字母、符号及 `#` 以 UTF-8 编码写入 PDF（例如 `Rojo Médica` 写作 `/Rojo#20M#C3#A9dica`），Acrobat、RIP 与印厂印前系统均可直接识别。但若遇到 PDF 规范禁止作为印版名的标识符，引擎会自动改写：`All`、`None`、`Cyan`、`Magenta`、`Yellow` 与 `Black`（不区分大小写）会在末尾追加 ` ink`（如 `All ink`）；控制字符会被移除；超过 127 个 UTF-8 字节的名称会在完整字符边界处截断并附加短哈希后缀，避免前缀相同的长名称撞版。改名原因（`problem`：`reserved`、`process`、`control` 或 `tooLong`）与实际写入的名称（`written`）会在印前检查中以 `spotInkName` 报告，渲染时每次改名也会通过 `onWarning` 触发 `spotInkRenamed`。如需自行指定 PDF 中的印版名，可在油墨表中为该油墨设置 `pdfName`。
+
+**一色一墨**：印刷渲染器通过版面绘制出的屏幕 `hex` 来反查油墨身份，因此两个显式指定了印刷数值的颜色（例如两种不同油墨，或一种专色与一个 CMYK 定义色）绝不能共用同一个 `hex`。一旦发生冲突，引擎会自动把后一个颜色在某一个颜色通道（优先微调蓝色通道）上平移最小的一步（1/255），既让屏幕预览肉眼毫无察觉，又确保各自落入正确的印版；这细微的 1/255 偏移会同步反映在 Canvas、HTML、EPUB 与 RGB PDF 中，但不会修改保存的配置文件。此外，若普通屏幕色（`model: 'hex'`）恰好与某个专色的 `hex` 完全一致，它也会按该专色印刷；建议直接将此类颜色链接到调色板条目，使对应关系一目了然。
 
 #### 油墨表
 
-`print.inks` 规定作业中的油墨如何送到印刷厂，无论颜色、SVG和导入的文件如何称呼它们。表中未列出的油墨按其颜色的定义印刷。
+`print.inks` 统一规定整个作业中的油墨如何送印，无论书籍配色、SVG 源码还是置入文件原本如何命名它们。未列入表中的油墨则保留其颜色自身定义。
 
 ```ts
 interface PrintInk {
-  name: string;                    // spot.name或SVG所用的油墨名称。
-  aliases?: string[];              // 同一油墨的其他名称：印在此印版上。
-  pdfName?: string;                // PDF中的印版名称。默认为name。
-  output?: 'spot' | 'process';     // 'process'按替代值以CMYK印刷该油墨。
-  cmyk?: CmykPercent;              // 100 %时的替代值，优先于颜色自身的值。
-  overprint?: boolean;             // 优先于颜色自身的设置。
-  finish?: InkFinish;              // 金属、烫金、荧光、白墨或上光油，优先于颜色自身的设置。
+  name: string;                    // spot.name 或 SVG 所用的油墨名称。
+  aliases?: string[];              // 同一油墨的其他别名：统一归并到此印版。
+  pdfName?: string;                // 写入 PDF 的印版名称，默认为 name。
+  output?: 'spot' | 'process';     // 设为 'process' 时，按替代值转为四色 CMYK 印刷。
+  cmyk?: CmykPercent;              // 100% 满版替代值，优先于颜色自身定义。
+  overprint?: boolean;             // 优先于颜色自身的叠印设置。
+  finish?: InkFinish;              // 金属、烫金、荧光、白墨或上光油，优先于颜色自身设置。
 }
 ```
 
-名称和别名在比较时不区分大小写，也忽略连续的空格。无论多少颜色使用该油墨，重命名只需一行；别名把设计师色板、SVG（`data-spot`、`icc-named-color`）或旧调色板给同一油墨起的名称合并到一块印版上；当印刷机没有该油墨的色组时，`output: 'process'` 以CMYK印刷该油墨，所有网点浓度都包括在内；`finish` 让一种油墨无论名称来自哪里都成为特种油墨，包括用了`Gold`这个名称的SVG或导入文件。条目的顺序就是两种相遇的上光油的印刷顺序：在屏幕上和Folio中，靠后的条目压在靠前的条目上（见[工艺](/zh/docs/special-inks-die-cuts#工艺)）。
+油墨名称与别名在匹配时不区分大小写，且自动忽略连续空格。借助油墨表，你可以用短短一行完成全局映射：无论全书有多少处颜色引用该油墨，重命名只需修改 `pdfName`；`aliases` 可将设计师色板、SVG（`data-spot`、`icc-named-color`）或历史调色板对同一油墨的不同叫法合并为同一块印版；当印刷机缺少对应专色色组时，设置 `output: 'process'` 即可将包括所有网点浓度在内的该专色转为 CMYK 四色印刷；`finish` 则能让任意来源的油墨（哪怕是 SVG 或导入文件中仅名为 `Gold` 的普通专色）呈现真实的特种工艺。条目的排列顺序决定了两层上光油交叠时的压印次序：在屏幕预览与 3D 书本（Folio）中，靠后的条目覆盖在靠前的条目之上（见[工艺](/zh/docs/special-inks-die-cuts#工艺)）。
 
-在Sandbox中，该表位于**设计 › 导出 › 印前准备 › 油墨表**：每种油墨一张卡片，包括**油墨名称**、**别名**、**PDF中的印版名称**、**印刷方式**、**替代CMYK**、**叠印**、**工艺**和**光泽**。**颜色所用的油墨**列出书中颜色用到、而表中缺少的油墨，每种都附有一个添加按钮。
+在沙盒中，油墨表位于**设计 › 导出 › 印前准备 › 油墨表**，每种油墨以独立卡片展示**油墨名称**、**别名**、**PDF中的印版名称**、**印刷方式**、**替代CMYK**、**叠印**、**工艺**与**光泽**；下方的**颜色所用的油墨**列表还会自动揪出书中已使用但尚未录入表中的油墨，点击按钮即可一键加入。
 
 ```ts
 print: {
@@ -482,19 +528,21 @@ print: {
 
 #### 双色印刷
 
-`print.plates` 列出作业印刷所用的印版，其他印版一概不印：例如用黑色加一种专色、用两种专色或只用黑色印刷的书。四色印刷的印版名为 `Cyan`、`Magenta`、`Yellow` 和 `Black`；专色印版按PDF中的名称命名，或使用油墨表中的名称或别名。
+当书籍只需用有限几块印版印刷——例如“黑 + 单专色”双色书、双专色画册或纯黑版单色书——可以通过 `print.plates` 限定允许上机的印版列表，其余印版一概不予输出。其中四色印版的标准名称为 `Cyan`、`Magenta`、`Yellow` 和 `Black`；专色印版则使用其在 PDF 中的印版名，或油墨表中定义的名称与别名。
 
 ```ts
 interface PrintPlatesConfig {
-  inks?: string[];                                // 印版。为空：照常使用所有印版。
-  images?: string[];                              // 图像所用的印版：一块或两块。
-  curves?: Record<string, Array<[number, number]>>; // 图像印版的曲线：[阶调, 油墨]，百分比。
+  inks?: string[];                                // 允许印刷的印版列表；留空则按常规输出全部印版。
+  images?: string[];                              // 图像使用的印版：指定一块（单色调）或两块（双色调）。
+  curves?: Record<string, Array<[number, number]>>; // 图像印版的网点曲线：[阶调, 油墨]，单位为百分比。
 }
 ```
 
-- 作业所印油墨的颜色，或通道全都由作业印出的CMYK颜色，原样输出。
-- 其他颜色都会被投射：以一块或两块印版的混合来印刷，取经输出特性文件后外观与它最接近的组合。两种油墨的混合在PDF中是 `DeviceN` 色彩空间，灰色只留在 `Black` 上。除非作业印刷全部四种四色印刷油墨，否则不使用复合黑。
-- 图像在一块印版上印成单色调，在两块印版上印成双色调：每个像素的阶调（明度）经过每块印版的曲线。`images` 默认为 `Black`，作业不印黑色时为第一块印版。单色调的曲线是一条直线；双色调把第一块印版放在暗调，第二块放在中间调。`curves` 可替换其中任意一条。
+在限定印版模式下，引擎按以下规则处理全书色彩与图像：
+
+- **版内色彩原样保留**：使用允许印版列表内油墨的颜色，以及仅由允许通道构成的 CMYK 颜色，均原样输出。
+- **版外色彩就近投影**：其余颜色会经由输出特性文件评估视觉外观，自动投影并合成为一块或两块允许印版上最接近的油墨混合（两种油墨混合在 PDF 中写为 `DeviceN` 色彩空间；纯灰色始终只留在 `Black` 版上）。除非四色印版全部开启，否则不会生成复合黑。
+- **图像转为单色调或双色调**：位图依据每块允许图像印版的阶调曲线将像素明度映射为单色调（1 块印版）或双色调（2 块印版）。`images` 默认取 `Black`（若作业不印黑色则取第一块印版）。默认曲线方面，单色调为线性直线，双色调将第一块印版主控暗调、第二块印版主控中间调；通过 `curves` 可覆盖任意印版的映射曲线。
 
 ```ts
 print: {
@@ -507,27 +555,27 @@ print: {
 },
 ```
 
-印前检查列出作业的印版，以及投射所移动的每种颜色。作业不印的专色或CMYK颜色，若其混合与原色相差在ΔE 6以内，记为提示；超过ΔE 6，或输出特性文件尚未加载时，记为警告（`offPlateInk`、`offPlateCmyk`）。相差超过ΔE 6的屏幕颜色也是警告（`offPlateColor`）。没有任何颜色、也没有任何油墨表条目定义的专色印版会引发警告：它以黑色印刷和打样。在这样的作业中，插图的印刷原稿被搁置，改将其SVG印在印版上；置入的PDF页面或无法解码的图片保留自己的油墨，渲染时会发出警告（`artworkOffPlates`）。在Sandbox中，印版在“印前准备 → 印版”中设置。它的预览和印刷预览按书中定义显示颜色，而不是按印版印出的样子：请查看PDF，印刷检查会列出其中使用的油墨。
+**印前核对提示**：印前检查会完整列出本次作业的印版清单，以及被投影映射的每种颜色。对于版外专色或 CMYK 颜色，若近似混合与原色色差在 ΔE 6 以内，记为普通提示；色差超过 ΔE 6 或输出特性文件尚未加载时，则报出警告（`offPlateInk`、`offPlateCmyk`）；色差超过 ΔE 6 的屏幕色同样报告警告（`offPlateColor`）。若指定了一块在全书颜色和油墨表中均未定义的专色印版，引擎会发出警告并暂以黑色印刷和打样。注意：在限定印版作业中，SVG 插图的 PDF 印刷母版会被搁置，改由系统直接将 SVG 本身印在指定印版上；而直接置入的 PDF 页面或无法解码的图片则会保留原有油墨并触发 `artworkOffPlates` 警告。在沙盒中，这些选项位于**印前准备 › 印版**。由于屏幕预览和“印刷预览”依然按书籍原始定义显示色彩而非实际分版油墨，请务必导出 PDF 并通过“印刷检查”核对实际使用的印版。
 
 ### 图片的颜色
 
-图片从它制作时所用的颜色分色。`print.imageColor`规定如何读取它的像素：
+图片在导出印刷 PDF 时如何分色，取决于它们当初制作时的色彩空间。`print.imageColor` 决定了引擎如何读取图像像素：
 
 ```ts
 interface PrintImageColorConfig {
-  embeddedProfile?: 'use' | 'ignore';                  // 图片自带的ICC特性文件。默认'ignore'。
-  assignedRgbProfile?: { name: string; fileId: string }; // 改用这个.icc读取所有RGB图片。
-  grayDotGain?: 'profile' | 'none' | number;           // 灰度图片只印在黑版上。默认'none'。
-  cmykProfile?: 'convert' | 'keep';                    // 另一台印刷机的CMYK图片。默认'keep'。
+  embeddedProfile?: 'use' | 'ignore';                  // 是否使用图片内嵌的 ICC 特性文件，默认 'ignore'。
+  assignedRgbProfile?: { name: string; fileId: string }; // 改用指定的 .icc 文件读取所有 RGB 图片。
+  grayDotGain?: 'profile' | 'none' | number;           // 灰度图片仅印在黑版上并补偿网点扩大，默认 'none'。
+  cmykProfile?: 'convert' | 'keep';                    // 如何处理针对另一台印刷机分色的 CMYK 图片，默认 'keep'。
 }
 ```
 
-默认值让图片保持旧版本的印刷方式：所有 RGB 图片都按 sRGB 读取（`'ignore'`），灰度图片像其他图片一样分色（`'none'`），CMYK 图片保留其数值（`'keep'`）。下面的每种行为都由相应字段开启。
+默认配置与旧版本保持完全兼容：所有 RGB 图片均视作 sRGB 读取（`'ignore'`），灰度图片随常规路径分色（`'none'`），CMYK 图片原样保留数值（`'keep'`）。按需开启对应字段即可启用精细的印刷色彩管理：
 
-- **图片自带的特性文件。** 嵌入了特性文件的PNG（`iCCP`）或JPEG（`ICC_PROFILE`）通过该特性文件读取，因此Adobe RGB或Display P3的照片按它看上去的样子分色，而不是当作sRGB。没有特性文件或标为sRGB的图片仍按sRGB读取，与以前相同。`'ignore'`把所有图片都按sRGB读取。
-- **指定的特性文件。** `assignedRgbProfile`指定一个已存储的`.icc`，所有RGB图片无论嵌入了什么都通过它读取：例如一批丢失了特性文件的照片。它的字节来自`resourceBytes`；缺少时使用图片自带的特性文件，并给出`imageProfileUnavailable`警告。
-- **留给RIP。** 在PDF/X-4中，`convertImages: false`时，特性文件不是sRGB的图片按其自身的颜色写出，以该特性文件标为`ICCBased`，由印厂的RIP转换。
-- **灰度。** 灰度图片（灰色的PNG或JPEG，或带灰度特性文件的图片）只用黑墨印刷，绝不印成四色灰。它的阶调通过自带的特性文件读取（没有时按屏幕显示的样子），并与印刷机匹配：`'profile'`通过输出特性文件的黑色，其网点扩大已包含在印刷条件中；数值是印刷机在50 %阶调处的网点扩大，以百分比表示（通常为10–30），改为对它进行补偿；`'none'`按原样写出数值，与以前相同。
+- **尊重图片自带的特性文件**：设为 `'use'` 时，带有嵌入式特性文件的 PNG（`iCCP`）或 JPEG（`ICC_PROFILE`）会通过其自身特性文件解读色彩——这样 Adobe RGB 或 Display P3 的摄影作品就会按其真实外观准确分色，而非被误当成 sRGB 导致偏色；未嵌入或标为 sRGB 的图片仍按 sRGB 处理。设为 `'ignore'` 则统一按 sRGB 读取。
+- **批量指定外挂特性文件**：对于一批缺失特性文件的照片，可通过 `assignedRgbProfile` 指定一个已存入资源的 `.icc` 文件，强制所有 RGB 图片经它读取。其字节通过 `resourceBytes` 加载；若文件缺失，引擎会回退到图片自带的特性文件并触发 `imageProfileUnavailable` 警告。
+- **交由印厂 RIP 转换**：在 PDF/X-4 模式下，若设置 `convertImages: false`，非 sRGB 的图片会保留原始色彩数据，并以 `ICCBased` 标明其特性文件写入 PDF，交由印刷厂的 RIP 进行最终分色。
+- **灰度图像专印黑版**：启用 `grayDotGain` 后，灰度图像（灰度 PNG/JPEG 或携带灰度特性文件的图片）仅以黑墨印刷，绝不混入四色黑。图像阶调会先经自带特性文件读取（缺失时按屏幕显示读取），再按印刷机条件适配：设为 `'profile'` 时直接通过输出特性文件的黑版通道（印刷条件本身已含网点扩大）；传入数值（代表印刷机在 50% 阶调处的网点扩大百分比，常见为 `10`–`30`）则按该数值进行反向补偿；设为 `'none'` 时保持原有写法不变。
 
 ```ts
 print: {
@@ -536,9 +584,9 @@ print: {
 },
 ```
 
-- **另一台印刷机的CMYK图片。** 自带特性文件是另一种印刷条件的CMYK图片（例如为FOGRA印刷的书中一张按SWOP或新闻纸分色的照片）按输出的印刷条件重新分色（`cmykProfile: 'convert'`），只用黑墨的部分仍只用黑墨：TIFF或Photoshop图片从其像素重新分色；CMYK的JPEG不解码像素，在PDF/X-4中以自带的特性文件标为`ICCBased`，由RIP转换，在不允许这种标记的PDF/X-1a中则原样通过；此时若宿主向印前检查提供了图片的特性文件（`imageProfile`），印前检查会发出警告（`cmykImageForeign`）。在PDF/X-4中，`convertImages: false`时，TIFF或Photoshop图片也同样标记。`'keep'`按原样印出所有CMYK图片的值。
+- **跨印刷条件的 CMYK 图片转换**：当 CMYK 图片内嵌了面向其他印刷标准的特性文件（例如要在 FOGRA 标准下印刷的书中，置入了一张按 SWOP 或新闻纸标准分色的照片），设置 `cmykProfile: 'convert'` 会将其重新分色到目标输出特性文件，同时纯黑墨部分依然保持只用黑墨。具体而言，TIFF 与 Photoshop 图片会在像素级直接重新分色；CMYK JPEG 不会解码像素，在 PDF/X-4 下以自带特性文件标为 `ICCBased` 交由 RIP 转换，在禁止 `ICCBased` 的 PDF/X-1a 下则原样透传（此时若宿主向印前检查传入了 `imageProfile`，检查会报出 `cmykImageForeign` 警告）。在 PDF/X-4 中若同时设了 `convertImages: false`，TIFF 与 Photoshop 图片也会同样标为 `ICCBased`。设为 `'keep'` 则无条件保留所有 CMYK 图片的原始通道数值。
 
-**单张图片的设置。** 资源的`printColor`接受与书的`print.imageColor`相同的字段，只作用于这张图片：一张需要忽略其特性文件的照片、一张通过指定的特性文件读取的照片、一张网点扩大不同的灰度图片。在Sandbox中，图片的卡片决定是否通过它自带的特性文件读取（“印刷颜色”）、它的灰度如何适配印刷机（“印刷时的灰度”），以及为它指定的特性文件（“指定的特性文件”，一个`.icc`文件）；文件包把指定的特性文件，包括书的和图片的，放在它的`profiles/`文件夹中。全书的设置位于“印前准备 → 图片”。
+**为单张图片单独覆盖**：在资源对象上设置 `printColor`（字段与全书的 `print.imageColor` 完全相同），即可针对个别特殊图片进行覆盖——例如某张需忽略错误内嵌特性文件的老照片、需绑定特定 ICC 的扫描件，或网点扩大不同的黑白插画。在沙盒中，每张图片的卡片上可直接调节是否使用内嵌特性文件（**印刷颜色**）、灰度适配方式（**印刷时的灰度**）以及指定特性文件（**指定的特性文件**，选择 `.icc` 文件）；文件包则将全书与单张图片引用的特性文件统一存放在 `profiles/` 目录中。全书级的默认设置位于**印前准备 › 图片**。
 
 ```ts
 { id: 'archive-photo', kind: 'bitmap', bitmap: { fileId: 'photo.jpg', format: 'jpeg', width: 2400, height: 1600 },
@@ -548,7 +596,7 @@ print: {
 
 ### 以CMYK定义的颜色
 
-用CMYK写的颜色保留准确的数值：印刷渲染原样使用`ColorValue.cmyk`（百分比），`hex`是它在屏幕上的呈现。以CMYK定义的调色板条目，作用于所有链接到它的颜色。
+显式使用 CMYK 定义的颜色在印刷导出中会原样保留设定的数值：PDF 后端直接使用 `ColorValue.cmyk` 的百分比，`hex` 仅用于屏幕端预览。若将 CMYK 颜色定义为调色板条目，所有链接到该条目的文字与图形元素都会自动继承这套精确数值。
 
 ```ts
 colorPalette: [
@@ -558,7 +606,7 @@ colorPalette: [
 
 ### 叠印的颜色
 
-在印刷渲染中，任何颜色都可以叠印：在`ColorValue`上设置`overprint: true`，用它绘制的一切（文字、线条、框、底色）都会印在下方内容之上，而不是将其镂空。印刷色按其分色方式写出，并处于叠印的图形状态之下；专色在其油墨的印版上叠印，即使同一油墨在另一种颜色中是镂空的。叠印的100% K黑色保留黑色的处理：大面积仍然用复合黑（`black.richBlack`）。RGB PDF和屏幕会忽略它。把它设在调色板条目上，所有链接到该条目的颜色都会叠印，包括它的色调；链接的颜色采用条目的设置，自己没有单独的设置。篇或章节的调色板会保留它：用篇的颜色排的文字也会叠印。
+在印刷输出中，任意颜色都可以启用叠印：只需在 `ColorValue` 上设置 `overprint: true`，用它绘制的所有文字、线条、边框与底色都会直接压印在下方图文之上，而不会把底色镂空。其中四色印刷色在叠印图形状态下按正常分色写出；专色则在自身印版上叠印，即便同一专色油墨在书中其他颜色里被设为镂空也不受影响。叠印的 100% K 黑色依然适用黑色增强规则（大面积区域仍遵循 `black.richBlack` 转为复合黑）。RGB 格式 PDF 与屏幕预览会忽略叠印设置。若在调色板条目上启用 `overprint: true`，所有链接到该条目的颜色及其不同浓淡色调都会继承叠印属性（链接色自身不提供单独覆盖开关）；篇或章的局部调色板同样会保留叠印，使篇名等排版元素一并生效。
 
 ```ts
 colorPalette: [
@@ -566,14 +614,14 @@ colorPalette: [
 ],
 ```
 
-印刷渲染按版面绘制的hex识别颜色，所以叠印的颜色绝不会与镂空的颜色共用一个hex。两者相同时，叠印的那个移动一步（在一个通道上移动1/255），专色也是这样处理的；叠印条目的篇颜色也以同样方式避开书中任何镂空的颜色。叠印而又不着墨的颜色（纸白、0%的油墨）在印刷时会消失：印前检查把它报告为严重（`overprintWhite`）。一次渲染中不同颜色的数量超过可用编码（约2500万个）时，其余颜色改为镂空，并发出警告（`overprintsExhausted`）。在Sandbox中，由取色器的“印刷时叠印”开关设置。
+由于印刷渲染根据页面绘制的 `hex` 区分颜色属性，叠印颜色绝不会与镂空颜色共用同一个 `hex`：若两者恰好撞色，叠印颜色（包括专色以及继承了叠印的篇配色）会自动在某一个通道上偏移 1/255，确保印版信息互不干扰。需要特别留意，若将不着墨的颜色（如纸白或 0% 浓度油墨）设为叠印，印刷时会彻底消失不见——印前检查会将其标记为严重错误（`overprintWhite`）。如果单次渲染中不同叠印色的数量超出了内部编码上限（约 2500 万个），超出的颜色将回退为镂空并触发 `overprintsExhausted` 警告。在沙盒中，该选项对应取色器中的**印刷时叠印**开关。
 
 ### 印前检查
 
 ```ts
 interface PrintPreflightConfig {
   enabled?: boolean;
-  minImageResolution?: number;       // 印刷尺寸下的ppi。
+  minImageResolution?: number;       // 印刷尺寸下的最低 ppi。
   criticalImageResolution?: number;
   minRuleWidth?: Dimension;
   smallTextSize?: Dimension;
@@ -593,18 +641,20 @@ interface PrintPreflightConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>运行检查。</td></tr>
-    <tr><td><code>minImageResolution</code></td><td><code>number</code></td><td><code>300</code></td><td>放置的位图在印刷尺寸下（含裁剪）每英寸像素数低于此值时给出警告，包括图、表格单元格中的图片、版面设计图像和漫画分格。没有自身分辨率的位图按自然尺寸以`page.dpi`印刷，所以以150 dpi排版的页面上，每张这样的图片都以150 ppi印刷；设了分辨率（`bitmap.resolution`、`layout.bitmapResolution`）的位图按自然尺寸以该分辨率印刷。</td></tr>
-    <tr><td><code>criticalImageResolution</code></td><td><code>number</code></td><td><code>150</code></td><td>低于此值时，警告为严重。不会高于`minImageResolution`。</td></tr>
-    <tr><td><code>minRuleWidth</code></td><td><code>Dimension</code></td><td><code>0.25pt</code></td><td>比此值更细的线条、边框、栏线、表格线和漫画分格边框。</td></tr>
-    <tr><td><code>smallTextSize</code></td><td><code>Dimension</code></td><td><code>9pt</code></td><td>小于此字号、用多于一种墨印刷的文字（印刷色、复合黑）：印版偏移时会发虚。只用K的黑色文字从不计入。</td></tr>
-    <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>离裁切线比此值更近的文字，裁切时可能被切掉。</td></tr>
-    <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>停在离裁切线这么近处、却没有延伸到出血的方框或图片：要么延伸到出血，要么内移。</td></tr>
-    <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>报告置入的PDF中未嵌入的字体（沙盒用`inspectPrintMaster`检查每个印刷母版）。Postext自己排的字体都会嵌入。</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否启用印前检查。</td></tr>
+    <tr><td><code>minImageResolution</code></td><td><code>number</code></td><td><code>300</code></td><td>当放置的位图在印刷尺寸下（含裁剪）有效分辨率低于该 ppi 值时发出警告，检查范围涵盖插图、表格单元格图片、版面设计图像与漫画分格。未指定自带分辨率的位图按自然像素尺寸以 <code>page.dpi</code> 印刷（例如按 150 dpi 排版的页面即以 150 ppi 印刷）；显式设置了分辨率（<code>bitmap.resolution</code>、<code>layout.bitmapResolution</code>）的位图则按设定值计算。</td></tr>
+    <tr><td><code>criticalImageResolution</code></td><td><code>number</code></td><td><code>150</code></td><td>低于此 ppi 时将警告升级为严重错误（不会高于 <code>minImageResolution</code>）。</td></tr>
+    <tr><td><code>minRuleWidth</code></td><td><code>Dimension</code></td><td><code>0.25pt</code></td><td>检出细于该阈值的线条、边框、栏间线、表格线与漫画分格边框，避免印刷断线。</td></tr>
+    <tr><td><code>smallTextSize</code></td><td><code>Dimension</code></td><td><code>9pt</code></td><td>检查小于该字号且使用多色套印（四色印刷色、复合黑）的文字：印版轻微套准偏移即会导致文字发虚；仅用单色 K 印刷的文字不计入。</td></tr>
+    <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>检出距离裁切线过近的文字，防止装订裁切时被意外切掉。</td></tr>
+    <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>检出停在裁切线附近却未真正延伸至出血线的方框或图片——这类元素要么应拖满出血，要么应退回安全区以内。</td></tr>
+    <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>检查置入的 PDF 中是否存在未嵌入字体（沙盒会调用 <code>inspectPrintMaster</code> 逐一检查每个印刷母版）；由 Postext 自身排版的字体均会自动嵌入。</td></tr>
   </tbody>
 </table>
 
-`preflightDocument(doc, options)`对排好的文档运行这些检查，返回一个问题列表。每个问题带有`kind`、`severity`（`'critical'`、`'warning'`或`'info'`）、全书范围的页序`pageIndex`、出问题的`rect`（页面px），以及元素有源码范围时的源码范围。`kind`有`lowImageResolution`、`declaredPixelsMismatch`、`rgbImage`、`thinRule`、`smallProcessText`、`inkLimit`、`safeZone`和`nearTrim`。没有`transform`时，中性色算一种墨，其他颜色算三种，也不检查总墨量；给出`transform`时，墨数和总墨量都是准确的。图片的分辨率按资源声明的像素计算；`imageSize(fileId)`给出文件本身的像素时（对字节调用`bitmapInfo`，或取自解码后的图像），则按文件的像素计算：声明与文件相差超过一个像素时，报告一次`declaredPixelsMismatch`；如果声明的像素多于文件实有的像素，它的级别为警告。`placedImageResolutions(doc, { resources, imageSize })`列出每张放置的位图及其有效ppi，不论印前检查是否开启。图中的标注在`smallProcessText`、`inkLimit`和`safeZone`中按文字计算。
+调用 `preflightDocument(doc, options)` 可对排好的 `VDTDocument` 执行上述全套检查，返回结构化的问题列表——每条问题均包含 `kind`、`severity`（`'critical'`、`'warning'` 或 `'info'`）、全书范围的页码索引 `pageIndex`、问题所在的页面坐标矩形 `rect`（单位 px），以及关联元素对应的源码位置范围（若存在）。
+
+主要问题类型（`kind`）包括 `lowImageResolution`、`declaredPixelsMismatch`、`rgbImage`、`thinRule`、`smallProcessText`、`inkLimit`、`safeZone` 与 `nearTrim`。未传入色彩转换器 `transform` 时，中性色按 1 种油墨估算、其他颜色按 3 种油墨估算且跳过总墨量检查；传入 `transform` 后，用墨种数与总墨量均按真实分色精确计算。图像分辨率默认依据资源声明的像素尺寸测算；若传入 `imageSize(fileId)` 返回文件实际像素（可直接对字节调用 `bitmapInfo` 或读取解码后图像尺寸），则改按实际像素计算，并在声明像素与实际像素相差超过 1 像素时报告 `declaredPixelsMismatch`（若声明像素虚高大于文件实有像素，级别为警告）。无论印前检查是否开启，调用 `placedImageResolutions(doc, { resources, imageSize })` 都可以直接列出全书每张已放置位图及其有效 ppi。此外，插图内的标注文字在 `smallProcessText`、`inkLimit` 与 `safeZone` 中同样按正文文字纳入检查。
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';
@@ -615,8 +665,8 @@ const transform = outputTransform(parseIccProfile(fogra51Bytes), { intent: print
 const issues = preflightDocument(doc, {
   print,
   transform,
-  resources,                                    // 位图的像素尺寸
-  imageSize: (fileId) => bitmapInfo(bytesOf(fileId)),  // 文件的实际像素
+  resources,                                    // 资源的声明像素尺寸
+  imageSize: (fileId) => bitmapInfo(bytesOf(fileId)),  // 图像文件的真实像素
   imageColor: (fileId) => colourOf(fileId),     // 'rgb' | 'cmyk' | 'gray'，取自文件
 });
 if (issues.some((i) => i.severity === 'critical')) process.exit(1);
@@ -627,4 +677,4 @@ const master = await inspectPrintMaster(masterBytes);
 
 ### 参考实现
 
-沙盒的`PdfViewport`组件（`packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`）把上述各部分接成一个实时预览，带有重新生成、下载和打印按钮，是任何浏览器内PDF集成的良好起点。它通过共享的排版工作线程构建VDT（见[在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)），所以点击*重新生成*时，流水线运行期间界面不会卡住；主线程只负责`renderToPdf`（VDT一旦存在，它已经很快）。
+沙盒中的 `PdfViewport` 组件（源码位于 `packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`）将上述全部能力整合为一套完整的实时预览工作流，内置重新生成、下载与打印功能，是开发浏览器端 PDF 集成的绝佳起点。它依托共享的排版工作线程构建 VDT（见[在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)），因此在点击*重新生成*后整个排版流水线运行期间界面始终丝滑不卡顿，主线程只需承接耗时极短的 `renderToPdf` 导出收尾工作。

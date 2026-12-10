@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Konfiguration: Comics',
   sidebarTitle: 'Comic-Einstellungen',
-  description: 'Die Comic-Einstellungen: Rahmen und Zwischenräume von Comicseiten, Panelstile, Lettering, Sprechblasenstile und die Figurenliste',
+  description: 'Comicseiten, Strips und Doppelseiten konfigurieren: Satzrahmen, Stege, Panelstile, Lettering-Regeln, Sprechblasenstile und Figurenliste',
   lang: 'de',
   lastUpdated: '2026-10-19',
   readingTime: '7 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "Diese Seite behandelt die Einstellungen für Comicseiten. Sie legen den Rahmen der Seite und den Abstand zwischen den Panels fest. Sie wählen Schrift und Größe des Letterings. Sie bestimmen, wie Sprechblasen, Textkästen und Soundeffekte gezeichnet werden. Außerdem können Sie die Figuren auflisten, damit jede in ihrem eigenen Stil spricht. Der Leitfaden zu Comics erklärt, wie Sie die Seiten selbst schreiben.",
+  plainSummary: "Diese Referenz beschreibt alle Konfigurationsoptionen für Comicseiten, Strips und Doppelseiten. Sie legen den Seitenrahmen, die Stege zwischen den Panels sowie Umriss und Hintergrund einzelner Bildfelder fest. Darüber hinaus steuern Sie hier die buchweiten Regeln für das Lettering sowie das Aussehen von Sprechblasen, Erzählkästen und Soundeffekten. Über die Figurenliste verleihen Sie jedem Charakter eine eigene Stimme samt passender Schrift, Farbe oder Blasenform; wie Sie Seiten und Skripte im Markdown verfassen, zeigt der Leitfaden zu Comics.",
 };
 
 # Konfiguration: Comics
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## Comics
 
-Die Eigenschaft `comics` konfiguriert Comicseiten (`:::page`), Strips (`:::strip`) und Doppelseiten: den Rahmen der Comicseite (die Fläche innerhalb der Ränder) und die Zwischenräume, aus denen die Panels geschnitten werden, die Panelstile, das Lettering, die Sprechblasenstile und die Figurenliste. Nur Dokumente mit Comics lesen sie; ein Dokument ohne Comics wird genau wie zuvor gesetzt, und ein Dokument mit Comics und ohne Abschnitt `comics` übernimmt die Standardwerte seiner Sprache. Die Auszeichnung und die Art, wie Seiten gelettert werden, erklärt [Comics](/de/docs/comics).
+Das Konfigurationsobjekt `comics` steuert alles, was speziell für Comicseiten (`:::page`), Strips (`:::strip`) und Doppelseiten gilt: vom Satzrahmen und den Panelstegen über Panelstile und buchweite Lettering-Regeln bis hin zu Sprechblasenstilen und der Figurenliste.
+
+Nur Dokumente, die tatsächlich Comicblöcke enthalten, werten diesen Abschnitt aus. Klassische Prosabücher ignorieren ihn vollständig, und ein Comicbuch ohne eigenen `comics`-Abschnitt übernimmt automatisch sinnvolle Standardwerte für die eingestellte Dokumentsprache. Wie Sie Seiten, Panels und Dialoge im Markdown auszeichnen, erklärt der Leitfaden [Comics](/de/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>Die Reihenfolge der Panels in einer Reihe. <code>'auto'</code> liest von rechts nach links in einem Dokument mit Schreibrichtung von rechts nach links, in einem senkrechten Dokument sowie im Japanischen und im Chinesischen mit Langzeichen, sonst in der Richtung von <code>artDirection</code> (einschließlich Chinesisch mit Kurzzeichen und Koreanisch). Das Attribut <code>direction</code> einer Seite überschreibt das. Mit <code>page.binding: 'auto'</code> wird ein Buch, dessen Comics von rechts nach links lesen, rechts gebunden.</td>
+      <td>Lesereihenfolge der Panels innerhalb einer Reihe. Bei <code>'auto'</code> liest Postext in Rechts-nach-links-Dokumenten, bei Vertikalsatz sowie im Japanischen und traditionellen Chinesisch von rechts nach links; in allen übrigen Fällen (einschließlich Kurzzeichen-Chinesisch und Koreanisch) folgt die Richtung <code>artDirection</code>. Das Attribut <code>direction</code> einer einzelnen Seite hat Vorrang. Steht <code>page.binding</code> auf <code>'auto'</code>, wird ein Buch mit Rechts-nach-links-Comics automatisch am rechten Bund gebunden.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>Die Leserichtung, für die die Bilder gezeichnet wurden: <code>'rtl'</code> für Manga.</td>
+      <td>Leserichtung, für die die Zeichnungen angelegt wurden – etwa <code>'rtl'</code> für Manga.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Die Bilder einer Seite spiegeln, die in der anderen Richtung als <code>artDirection</code> gelesen wird. Mit <code>mirror=false</code> behält ein Panel sein Bild wie gezeichnet.</td>
+      <td>Spiegelt Panel-Illustrationen horizontal auf Seiten, deren Leserichtung von <code>artDirection</code> abweicht. Mit <code>mirror=false</code> an einem einzelnen Panel bleibt dessen Motiv ungespiegelt.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>die Seitenränder</td>
-      <td>Eigene Ränder für Comicseiten (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Die Panels werden aus der Fläche geschnitten, die diese Ränder freilassen; ohne Angabe aus dem Satzspiegel der Seite.</td>
+      <td>Eigene Seitenränder für Comicseiten (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Die Panels werden aus dem Rahmen innerhalb dieser Ränder geschnitten; fehlt die Angabe, nutzt Postext den regulären Satzspiegel.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>Der Zwischenraum zwischen den Reihen. Das Attribut <code>gutter</code> einer Seite überschreibt ihn.</td>
+      <td>Stegbreite (Zwischenraum) zwischen übereinanderliegenden Panelreihen. Wird durch das Attribut <code>gutter</code> einer Seite überschrieben.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>Der Zwischenraum zwischen nebeneinanderstehenden Panels einer Reihe.</td>
+      <td>Stegbreite zwischen nebeneinanderliegenden Panels innerhalb derselben Reihe.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>siehe unten</td>
-      <td>Der Standard-Panelstil.</td>
+      <td>Standardstil für alle Panels des Buchs.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Benannte Panelstile, gewählt mit <code>:::page&#123;style=…&#125;</code> oder <code>::panel&#123;style=…&#125;</code>. Jeder hat eine <code>id</code>, einen optionalen <code>name</code> (nur für Editor-Oberflächen) und die Felder eines Panelstils; nicht gesetzte Felder folgen <code>panel</code>.</td>
+      <td>Benannte Panelstile, die Sie über <code>:::page&#123;style=…&#125;</code> oder <code>::panel&#123;style=…&#125;</code> zuweisen. Jeder Eintrag benötigt eine <code>id</code>, nimmt optional einen <code>name</code> (nur für Editor-Oberflächen) entgegen und akzeptiert alle Felder eines Panelstils; weggelassene Felder erben von <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>siehe unten</td>
-      <td>Schrift, Größe und Hausregeln jeder Sprechblase des Buchs.</td>
+      <td>Buchweite Schrift, Schriftgröße und typografische Regeln für alle Sprechblasen.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>die neun eingebauten Stile</td>
-      <td>Sprechblasenstile nach Art. Die eingebauten sind immer vorhanden; ein Eintrag mit einer ihrer IDs verändert den betreffenden, ein Eintrag mit einer neuen ID fügt einen Stil hinzu, der über <code>speech</code> gelegt wird.</td>
+      <td>Sprechblasenstile nach ID. Die neun eingebauten Stile stehen immer bereit: Eine bekannte ID passt den jeweiligen Stil an, während eine neue ID einen eigenen Stil auf Basis von <code>speech</code> definiert.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>Die Figuren (siehe <a href="#figurenliste">Figurenliste</a>).</td>
+      <td>Figurenliste für das Buch (siehe <a href="#figurenliste">Figurenliste</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Kolumnentitel und Paginas auf Comicseiten anzeigen. Ist die Option ausgeschaltet, enthält eine Comicseite nur Panels, und ihre Seitenzahl zählt trotzdem mit.</td>
+      <td>Zeigt Kolumnentitel und Seitenzahlen (Paginas) auch auf Comicseiten. Ist die Option deaktiviert, erscheinen auf Comicseiten ausschließlich Panels – ihre Seitenzahlen laufen dennoch weiter.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>nicht gesetzt</td>
-      <td>Für Hosts, deren Seiten keine Blätter sind: setzt Comicseiten auf ein Druckblatt (<code>width</code>, <code>height</code>, <code>margins</code>), skaliert auf <code>fitWidth</code> px (und höchstens <code>fitHeight</code> px hoch), oben auf der Seite. Der HTML-Betrachter der Sandbox setzt es; es wird nie mit einem Dokument gespeichert.</td>
+      <td>Für Host-Umgebungen ohne physische Druckseiten: platziert Comicseiten auf einem virtuellen Druckblatt (<code>width</code>, <code>height</code>, <code>margins</code>), oben auf der Seite auf <code>fitWidth</code> px Breite (und maximal <code>fitHeight</code> px Höhe) skaliert. Wird vom HTML-Betrachter der Sandbox automatisch gesetzt und niemals im Dokument gespeichert.</td>
     </tr>
   </tbody>
 </table>
 
 ### Panelstile
 
-`comics.panel` und jeder Eintrag von `comics.panelStyles`:
+`comics.panel` legt das Grundaussehen für jedes Panel im Buch fest. Jeder Eintrag unter `comics.panelStyles` definiert eine wiederverwendbare Variante – etwa für Rückblenden, Nachtszenen oder randabfallende Panels – und erbt alle Felder, die Sie offenlassen, vom Standardstil:
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Breite der Randlinie; <code>0</code> zeichnet keine. Die Randlinie wird auf dem Umriss des Panels gezogen.</td>
+      <td>Strichstärke der Rahmenlinie auf dem Panelumriss; der Wert <code>0</code> zeichnet keinen Rahmen.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>schwarz</td>
-      <td>Farbe der Randlinie (an die Palette koppelbar).</td>
+      <td>Farbe der Rahmenlinie (lässt sich mit einem Eintrag der Farbpalette verknüpfen).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Eckenradius eines rechteckigen Panels, begrenzt auf die Hälfte seiner kürzeren Seite. Ein von einer schrägen Linie geschnittenes Panel behält spitze Ecken.</td>
+      <td>Eckenradius für rechteckige Panels, begrenzt auf die Hälfte der kürzeren Seite. Schräg geschnittene Panels behalten stets spitze Ecken.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>Eine saubere Linie, eine handgezeichnete Linie, die leicht wackelt (aus dem Panel abgeleitet, also bei jedem Build gleich), oder keine.</td>
+      <td>Zeichnet wahlweise eine präzise geometrische Linie (<code>'solid'</code>), einen leicht unregelmäßigen Handstrich (<code>'rough'</code>, deterministisch pro Panel erzeugt) oder gar keinen Rahmen (<code>'none'</code>).</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>weiß</td>
-      <td>Die Füllung unter dem Bild: die Farbe eines leeren Panels und der Streifen um ein ganz gezeigtes Bild.</td>
+      <td>Hintergrundfüllung unter dem Motiv – sichtbar in leeren Panels sowie als Streifen rund um ein Motiv im Modus <code>contain</code>.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> schneidet das Bild so zu, dass es das Panel füllt, nie in seinen Sicherheitsbereich hinein; <code>contain</code> zeigt es ganz.</td>
+      <td><code>cover</code> skaliert und beschneidet das Bild flächenfüllend, ohne den geschützten Sicherheitsbereich zu verletzen; <code>contain</code> zeigt das gesamte Motiv unbeschnitten.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Panels in diesem Stil laufen auf jeder Seite, die den Rahmen berührt, über den Rahmen hinaus bis zum Endformat und in den Anschnitt.</td>
+      <td>Lässt Panels dieses Stils an jeder Seite, die an den Satzrahmen stößt, bis zum Endformat und weiter in den Anschnitt laufen.</td>
     </tr>
   </tbody>
 </table>
 
 ### Lettering
 
-`comics.lettering` legt jede Sprechblase des Buchs fest. Es gibt eine einzige Größe: Ein Sprechblasenstil kann sie skalieren (`fontScale`), und Text wird nie verkleinert, damit er in eine Sprechblase passt.
+Ein einheitlicher Schriftgrad verleiht einer Comicseite Ruhe und Lesbarkeit. Über `comics.lettering` bestimmen Sie Grundschrift, Schriftgröße und Hausregeln für das gesamte Buch: Einzelne Sprechblasenstile können diese Größe über `fontScale` proportional anpassen, doch Postext schrumpft Text niemals eigenmächtig, um ihn in eine zu enge Blase zu zwängen.
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>nach Sprache</td>
-      <td>Die Lettering-Schrift. Ohne Angabe: <code>Comic Neue</code>; <code>Zen Antique</code> im Japanischen, <code>Noto Sans SC</code> im Chinesischen mit Kurzzeichen, <code>LXGW WenKai TC</code> im Chinesischen mit Langzeichen, <code>Playpen Sans Arabic</code> im Arabischen, Persischen und Urdu, <code>Comic Relief</code> im Griechischen und im Kyrillischen (<code>defaultComicFont(locale)</code>).</td>
+      <td>Basisschrift für das Lettering. Ohne Angabe wählt Postext über <code>defaultComicFont(locale)</code> eine passende Standardschrift für die Dokumentsprache: <code>Comic Neue</code> für lateinische Schriften, <code>Zen Antique</code> im Japanischen, <code>Noto Sans SC</code> im Kurzzeichen-Chinesisch, <code>LXGW WenKai TC</code> im Langzeichen-Chinesisch, <code>Playpen Sans Arabic</code> im Arabischen, Persischen und Urdu sowie <code>Comic Relief</code> im Griechischen und Kyrillischen.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>Die Größe des Sprechblasentexts. Comics werden auf der gedruckten Seite meist in 7 bis 9 pt gelettert.</td>
+      <td>Grundgröße des Sprechblasentexts. Gedruckte Comics werden üblicherweise in 7 bis 9 pt gelettert.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Abstand zwischen den Zeilen, ein Vielfaches der Größe. Beim Standardwert erhalten senkrechte, chinesische und japanische Sprechblasen 1,5 und arabische 1,45.</td>
+      <td>Zeilenabstand (Durchschuss) als Vielfaches von <code>fontSize</code>. Bleibt der Standardwert unverändert, erweitert er sich bei vertikalem Lettering sowie im Chinesischen und Japanischen automatisch auf 1,5 und im Arabischen auf 1,45.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>schwarz</td>
-      <td>Textfarbe.</td>
+      <td>Standard-Textfarbe für alle Sprechblasen.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Das gesamte Lettering fett oder kursiv setzen. Chinesisches, japanisches und arabisches Lettering wird nie geneigt.</td>
+      <td>Setzt das gesamte Lettering fett oder kursiv. Chinesisches, japanisches und arabisches Lettering wird niemals schräg gestellt.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Zusätzlicher Raum zwischen den Buchstaben; <code>em</code> bezieht sich auf die Textgröße. Nie auf Arabisch angewendet. Die Glyphen ändern sich nicht: Ligaturen bleiben erhalten.</td>
+      <td>Zusätzliche Laufweite zwischen den Buchstaben; Angaben in <code>em</code> beziehen sich auf die Schriftgröße der Blase. Wird im Arabischen nie angewandt und bewahrt vorhandene Ligaturen.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> lettert Japanisch und Chinesisch mit Langzeichen sowie jedes senkrecht gesetzte Dokument in senkrechten Spalten und alles andere waagerecht. Die Markierung <code>vertical</code> oder <code>horizontal</code> einer Skriptzeile setzt diese Zeile anders (siehe <a href="/de/docs/comics#lettering">Comics › Lettering</a>).</td>
+      <td><code>'auto'</code> setzt Japanisch, Langzeichen-Chinesisch und vertikal angelegte Dokumente in senkrechten Spalten, alle übrigen Sprachen waagerecht. Einzelne Skriptzeilen können dies mit <code>vertical</code> oder <code>horizontal</code> überschreiben (siehe <a href="/de/docs/comics#lettering">Comics › Lettering</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Nur Versalien, das klassische Aussehen des amerikanischen und europäischen Letterings. Schriften ohne Groß- und Kleinschreibung bleiben, wie sie sind.</td>
+      <td>Setzt Dialoge durchgängig in Versalien – das klassische Schriftbild amerikanischer und europäischer Comics. Schriften ohne Groß- und Kleinschreibung bleiben unverändert.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Den Punkt am Ende einer Sprechblase weglassen (<code>。</code> in Manga). <code>'auto'</code>: nur im Japanischen und Chinesischen.</td>
+      <td>Lässt einen schließenden Satzpunkt am Ende einer Sprechblase weg (etwa <code>。</code> im Manga). <code>'auto'</code> aktiviert diese Regel ausschließlich für Japanisch und Chinesisch.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Einen Geviertstrich als <code>--</code> lettern, eine Gewohnheit des amerikanischen Letterings.</td>
+      <td>Setzt Geviertstriche als doppelten Bindestrich (<code>--</code>), entsprechend amerikanischer Lettering-Tradition.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Abstand zwischen einer Sprechblase und der Randlinie ihres Panels. Ein Textkasten, der an die Randlinie stößt, ignoriert ihn.</td>
+      <td>Mindestabstand zwischen einer Sprechblase und dem Panelrahmen. Bündig an der Rahmenlinie sitzende Erzählkästen (<code>butt: true</code>) ignorieren diesen Abstand.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Zwei aufeinanderfolgende Sprechblasen desselben Sprechers: Körper zu einem Umriss verschmolzen, durch einen schmalen Hals verbunden oder getrennt gehalten. Eine Skriptzeile verlangt mit <code>join</code> oder <code>join=false</code> ihr eigenes Verhalten.</td>
+      <td>Steuert, wie direkt aufeinanderfolgende Blasen derselben Figur verbunden werden: direkt zu einem gemeinsamen Umriss verschmolzen (<code>'butt'</code>), über einen schmalen Steg verknüpft (<code>'connector'</code>) oder getrennt geführt (<code>'none'</code>). Einzelne Skriptzeilen können per <code>join</code> oder <code>join=false</code> abweichen.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Senkrechtes Lettering: die höchste Zahl von Zeichen in einer Spalte einer Sprechblase. Soundeffekte brechen nach fünf um.</td>
+      <td>Höchstzahl an Zeichen pro Spalte im vertikalen Lettering. Soundeffekte brechen bereits nach fünf Zeichen um.</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Eine Sprechblase, die umgeformt wird, damit sie in ihr Panel passt, trennt dafür kein chinesisches Wort: Jedes Wort, das ihre neuen Zeilen zerschneiden und das ihre bevorzugte Form ganz lässt, kostet mehr als eine außer der Reihe gelesene Sprechblase, also verschiebt die Platzierung zuerst die Sprechblase oder ändert die Reihenfolge. Japanisches Lettering, das nach Phrasen umbrochen wird, bleibt unberührt. <code>false</code> lettert wie postext 1.27; ein vor 1.28 gespeichertes Dokument mit einem Comic wird damit gelesen.</td>
+      <td>Verhindert, dass umgeformte Blasen chinesische Wörter trennen, nur um sich in ein enges Panel zu fügen. Jede Trennung, die ein in der Wunschform zusammengehaltenes Wort zerschneidet, wiegt schwerer als die Lesereihenfolge – Postext verschiebt daher zunächst die Blase oder prüft alternative Positionen. Japanisches Lettering (das ohnehin nach Phrasen umbricht) bleibt unberührt. Mit <code>false</code> greift wieder das Verhalten von postext 1.27; ältere Comic-Dokumente (vor 1.28 gespeichert) laden standardmäßig mit <code>false</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Sprechblasenstile
 
-Jeder Eintrag von `comics.balloonStyles` wird über den eingebauten Stil mit derselben ID gelegt (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) oder bei einer neuen ID über `speech`. Die Standardwerte unten sind die von `speech`; die [Seite Comics](/de/docs/comics#sprechblasenstile) führt auf, was jeder eingebaute Stil ändert. Längen in `em` beziehen sich auf die Textgröße der Sprechblase.
+Jeder Eintrag in `comics.balloonStyles` ergänzt oder überschreibt einen der neun eingebauten Stile (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), sofern Sie dessen `id` verwenden; eine neue `id` leitet dagegen einen eigenen Stil von `speech` ab. Die Standardwerte in der Tabelle gehören zu `speech` – wie sich die übrigen eingebauten Stile davon unterscheiden, zeigt die [Seite Comics](/de/docs/comics#sprechblasenstile). Alle Längenangaben in `em` skalieren relativ zur Schriftgröße der jeweiligen Blase.
 
 <table>
   <thead>
@@ -302,194 +304,194 @@ Jeder Eintrag von `comics.balloonStyles` wird über den eingebauten Stil mit der
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>erforderlich</td>
-      <td>Das Wort, mit dem eine Skriptzeile den Stil benennt: <code>ben&#123;whisper&#125;: …</code> oder <code>style=whisper</code>.</td>
+      <td>Bezeichner für das Skript, aufgerufen als <code>ben&#123;whisper&#125;: …</code> oder <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Lesbarer Name, nur für Editor-Oberflächen.</td>
+      <td>Sprechender Anzeigename, ausschließlich für Editor-Oberflächen.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>Der Umriss um den Text. <code>'none'</code> setzt den Text direkt auf das Bild.</td>
+      <td>Umrissform um den Text. <code>'none'</code> setzt das Lettering ohne Blase direkt auf die Zeichnung.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>weiß</td>
-      <td>Füllung der Sprechblase.</td>
+      <td>Innenfüllung der Sprechblase.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>schwarz</td>
-      <td>Farbe des Umrisses.</td>
+      <td>Linienfarbe des Blasenumrisses.</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>Breite des Umrisses.</td>
+      <td>Strichstärke des Blasenumrisses.</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Ein gestrichelter Umriss (ein Flüstern).</td>
+      <td>Zeichnet einen gestrichelten Umriss, typisch für Flüsterblasen.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Ein doppelter Umriss.</td>
+      <td>Zeichnet einen doppelten Umriss.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Handgezeichnetes Zittern des Umrisses, 0 bis 1, aus der Sprechblase abgeleitet, sodass es sich zwischen Builds nie ändert.</td>
+      <td>Handgezeichnete Unruhe auf dem Umriss von 0 bis 1 – deterministisch aus der Blase abgeleitet, sodass jeder Build exakt gleich ausfällt.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>Der Exponent der Superellipse eines Ovals: 2 ist eine Ellipse, höhere Werte sind eckiger.</td>
+      <td>Superellipsen-Exponent für ovale Blasen: 2 ergibt eine reine Ellipse, höhere Werte strecken die Seiten eckiger aus.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>Die Zacken einer Zackenblase; <code>0</code> ermittelt ihre Zahl aus dem Umfang.</td>
+      <td>Anzahl der Zacken bei einer Explosionsblase (<code>burst</code>); bei <code>0</code> berechnet Postext die Zackenzahl automatisch aus dem Umfang.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>Die Tiefe der Zacken einer Zackenblase, ein Bruchteil des Radius des Körpers.</td>
+      <td>Tiefe der Zacken als Anteil am Radius des Blasenkorpus.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>Die Luft zwischen Text und Umriss.</td>
+      <td>Innenabstand zwischen Textblock und Blasenumriss.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>Das Verhältnis von Breite zu Höhe, das der Zeilenumbruch für den Textblock anstrebt (waagerechtes Lettering).</td>
+      <td>Angestrebtes Verhältnis von Breite zu Höhe beim Zeilenumbruch im waagerechten Lettering.</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>Der Dorn.</td>
+      <td>Form des Blasendorns, der auf die sprechende Figur weist.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>Die Breite des Dorns dort, wo er den Umriss verlässt.</td>
+      <td>Ansatzbreite des Dorns am Übergang zum Blasenumriss.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>Wie weit der Dorn zu seinem Sprecher reicht, ein Bruchteil des Abstands vom Umriss zum Mund.</td>
+      <td>Reichweite des Dorns in Richtung Figur, als Anteil an der Gesamtstrecke vom Umriss bis zum Ankerpunkt.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>Worauf der Dorn zeigt: auf den Mund des Ankers oder auf seinen Kopf (Gedankenblasen).</td>
+      <td>Zielpunkt des Dorns: <code>'mouth'</code> für gesprochenen Dialog, <code>'head'</code> für Gedankenblasen.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>Wohin die Sprechblase kommt, wenn ihre Zeile keine feste Position angibt: vom Lettering platziert oder an eine Ecke oder Kante des Panels.</td>
+      <td>Standardposition, wenn die Skriptzeile keine Koordinaten vorgibt: automatisch durch das Lettering platziert oder an einer Ecke beziehungsweise Kante des Panels verankert.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Eine Sprechblase an einer Ecke oder Kante bündig an die Randlinie des Panels stoßen (Textkästen).</td>
+      <td>Setzt eine an Ecke oder Kante verankerte Blase bündig an die Panel-Rahmenlinie – der Klassiker für Erzählkästen.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>die Lettering-Schrift</td>
-      <td>Die Schrift dieses Stils. <code>sfx</code> verwendet standardmäßig die Soundeffekt-Schrift der Sprache: <code>Bangers</code>, <code>Dela Gothic One</code> im Japanischen, Griechischen und Kyrillischen, <code>ZCOOL KuaiLe</code> im Chinesischen mit Kurzzeichen, <code>LXGW WenKai TC</code> im Chinesischen mit Langzeichen, <code>Lalezar</code> im Arabischen (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>Schriftart dieses Stils. Der eingebaute Stil <code>sfx</code> wählt über <code>defaultComicSfxFont(locale)</code> automatisch eine sprachgerechte Displayschrift: <code>Bangers</code> für lateinische Schriften, <code>Dela Gothic One</code> im Japanischen, Griechischen und Kyrillischen, <code>ZCOOL KuaiLe</code> im Kurzzeichen-Chinesisch, <code>LXGW WenKai TC</code> im Langzeichen-Chinesisch sowie <code>Lalezar</code> im Arabischen.</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Die Textgröße, ein Vielfaches der Lettering-Größe.</td>
+      <td>Skalierungsfaktor relativ zu <code>comics.lettering.fontSize</code>.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>die des Letterings</td>
-      <td>Fetter oder kursiver Text.</td>
+      <td>Überschreibt Fett- oder Kursivauszeichnung gezielt für diesen Blasenstil.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>die des Letterings</td>
-      <td>Textfarbe.</td>
+      <td>Textfarbe für diesen Stil.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>die des Letterings</td>
-      <td>Nur Versalien für diesen Stil.</td>
+      <td>Erzwingt Versalsatz für diesen Stil.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>die des Letterings</td>
-      <td>Zusätzlicher Raum zwischen den Buchstaben.</td>
+      <td>Zusätzliche Laufweite zwischen den Buchstaben für diesen Stil.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>Zeilenausrichtung in der Sprechblase.</td>
+      <td>Horizontale Ausrichtung der Zeilen innerhalb der Sprechblase.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>keiner</td>
-      <td>Die Breite eines um die Buchstaben gezeichneten Umrisses, damit sich der Text über dem Bild lesen lässt (Soundeffekte).</td>
+      <td>Breite eines schützenden Kontursaums hinter den Buchstaben, damit Soundeffekte und freistehendes Lettering vor unruhigen Zeichnungen lesbar bleiben.</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>weiß</td>
-      <td>Die Farbe des Lichthofs.</td>
+      <td>Farbe des Kontursaums.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Drehung in Grad, im Uhrzeigersinn. Das Attribut <code>rotate</code> einer Zeile hat Vorrang.</td>
+      <td>Drehung im Uhrzeigersinn in Grad. Ein eigenes <code>rotate</code>-Attribut an der Skriptzeile hat Vorrang.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Neigung der Buchstaben in Grad, vor <code>rotate</code> angewandt: positiv nach vorn wie kursiv, negativ nach hinten. Schrift auf einem perspektivisch gesehenen Gegenstand (ein Schild, ein Buchumschlag) folgt mit <code>rotate</code> seiner Oberkante und mit <code>skew</code> seinen Seiten. Das Attribut <code>skew</code> einer Zeile hat Vorrang.</td>
+      <td>Neigungswinkel in Grad, angewandt vor <code>rotate</code>: positive Werte neigen nach vorn (ähnlich einer Kursiven), negative nach hinten. Bei perspektivisch gezeichneten Objekten wie Schildern oder Buchdeckeln richten Sie die Oberkante mit <code>rotate</code> und die Seitenkanten mit <code>skew</code> aus. Ein <code>skew</code>-Attribut an der Skriptzeile hat Vorrang.</td>
     </tr>
   </tbody>
 </table>
 
 ### Figurenliste
 
-Jeder Eintrag von `comics.cast` beschreibt eine Figur:
+Über `comics.cast` verknüpfen Sie jeden Sprecherschlüssel Ihres Skripts mit einem Anzeigenamen – genutzt in der HTML-Ausgabe, in umfließenden EPUBs und in Editoren – und geben wiederkehrenden Figuren auf Wunsch eigene Sprechblasenstile, Farben, Füllungen oder Schriften mit auf den Weg:
 
 <table>
   <thead>
@@ -505,42 +507,42 @@ Jeder Eintrag von `comics.cast` beschreibt eine Figur:
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>erforderlich</td>
-      <td>Der Sprecherschlüssel des Skripts und der Anker der Bilder.</td>
+      <td>Sprecherschlüssel für das Comic-Skript und die Figurenanker in den Zeichnungen.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Der Name, den die HTML-Ausgabe und das umfließende EPUB vor die Zeilen der Figur setzen und den Editoren anzeigen.</td>
+      <td>Anzeigename, der im HTML- und umfließenden EPUB-Export vor den Dialogzeilen der Figur steht und in Editoren erscheint.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>Der Stil der Zeilen der Figur, die keinen eigenen angeben.</td>
+      <td>Standard-Blasenstil für Zeilen dieser Figur, die keinen eigenen Stil angeben.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>die des Stils</td>
-      <td>Textfarbe der Sprechblasen der Figur.</td>
+      <td>Standard-Textfarbe für die Sprechblasen dieser Figur.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>die des Stils</td>
-      <td>Füllung der Sprechblasen der Figur.</td>
+      <td>Standard-Füllfarbe für die Sprechblasen dieser Figur.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>die des Stils</td>
-      <td>Die Schrift der Sprechblasen der Figur.</td>
+      <td>Standard-Schriftart für die Sprechblasen dieser Figur.</td>
     </tr>
   </tbody>
 </table>
 
-Das eigene `color` und `font` einer Zeile haben Vorrang vor der Figurenliste und die Figurenliste vor dem Sprechblasenstil. Jede Comic-Farbe kann ein Paletteneintrag sein, der wie jede gekoppelte Farbe der Palette folgt.
+Überschreibungen greifen vom Spezifischen zum Allgemeinen: Eigene Werte für `color` und `font` an einer Skriptzeile stechen die Figurenliste, und die Figurenliste sticht den Sprechblasenstil. Jede Comic-Farbe akzeptiert einen Paletteneintrag und passt sich automatisch an, sobald Sie die Farbpalette des Buchs ändern.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');

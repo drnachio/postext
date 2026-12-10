@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：見出し',
   sidebarTitle: '見出し',
-  description: '見出しの共通の既定値、レベルごとの上書き、見出しの前の改ページ、ページ幅いっぱいの章の書き出し、語で綴る番号',
+  description: '見出しの共通設定、レベル別の上書き、見出し前の改ページ、版面幅いっぱいの章扉デザイン、語で綴る番号付けの仕様',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '32分',
   order: 9,
   parent: 'configuration',
-  plainSummary: "このページでは、見出しの設定を説明します。すべての見出しに共通のフォント、大きさ、色を決め、章の題名のような1つのレベルだけを変えることもできます。見出しから新しいページを始めるかどうか、そのページを左右どちらにするかを決めます。章の題名は、独自のデザインでページの幅いっぱいに組めます。見出しの番号は、「第一章」のように文字で書くこともできます。",
+  plainSummary: "このページでは、書籍や文書における見出し（H1〜H6）の組版設定を解説します。全レベル共通の書体や文字色・行送りを整えたうえで、章見出しなど特定のレベルだけを上書きできます。見出しの前で改ページするかどうかや、奇数・偶数ページのどちらから始めるかも指定可能です。さらに、版面全幅を使った章扉のレイアウトや、「第一章」「Chapter One」のように番号を語で綴る仕組みも紹介します。",
 };
 
 # 設定：見出し
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 見出し
 
-`headings`プロパティは、すべての見出しレベル（H1〜H6）の文字組みを制御します。全レベルに適用される共通の既定値を設定し、そのうえで特定のプロパティをレベルごとに上書きできます。
+見出しは文書の骨格を示し、読み手にページのリズムを伝える大切な要素です。`headings`プロパティでは、すべての見出しレベル（H1〜H6）に共通する基本の文字組みを設定したうえで、章見出しや節見出しといった特定のレベルだけを柔軟に上書きできます。
 
 ### 共通の既定値
 
@@ -35,108 +35,108 @@ export const metadata = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Open Sans'</code></td>
-      <td>すべての見出しのフォントファミリー。</td>
+      <td>すべての見出しレベルで共通して使うフォントファミリーです。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>フォント本来の数字</td>
-      <td>全レベルの数字。オールドスタイル数字の本文と並べるなら<code>'lining'</code>。レベル独自の<code>figureStyle</code>が優先します。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照。</td>
+      <td>全レベルに適用される数字のスタイルです。オールドスタイル数字の本文と合わせるなら<code>'lining'</code>（ライニング数字）を指定すると引き締まります。各レベル独自の<code>figureStyle</code>がある場合はそちらが優先されます（[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照）。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.2 em</code></td>
-      <td>見出しの行送り。本文より詰めた値です。</td>
+      <td>見出しの行送りです。本文よりもやや詰めた値に設定されています。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>見出しの文字色。既定のパレットの<code>main-color</code>項目に結び付いているため、パレットの色を差し替えるとすべての見出しの色が変わります。</td>
+      <td>見出しの文字色です。既定パレットの<code>main-color</code>に連動しているため、パレット側の色を変更するとすべての見出しの色が一括で切り替わります。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>すべての見出しレベルに共通のそろえ方です（レベルごとの値はありません）。左そろえ（行末不ぞろい）、両端そろえ、中央そろえ、右そろえ（行頭不ぞろい）から選びます。両端そろえの見出しは段落と同じく最終行を左端にそろえるので、1行の見出しは<code>'left'</code>と同じに見えます。Canvas、HTML、PDFは、番号の接頭辞も含めて同じ位置に行を置きます。詳細デザインのない<code>span: 'page'</code>見出しの既定の章扉もこの値に従います（両端そろえは左端にそろえます）。詳細デザインでは、各テキスト要素が自身の<code>align</code>でそろえられます。</td>
+      <td>全見出しレベルに共通の文字揃えです（レベルごとの個別設定はありません）。左揃え（行末不揃い）、両端揃え、中央揃え、右揃え（行頭不揃い）から選びます。両端揃えの見出しは本文段落と同じく最終行を左端に揃えるため、1行の見出しは<code>'left'</code>と同じ見た目になります。番号の接頭辞も含め、Canvas・HTML・PDFのすべてで同じ位置に配置されます。詳細デザインを使わない<code>span: 'page'</code>見出しの既定の章扉もこの値に従います（両端揃えの場合は左端揃えになります）。詳細デザインを使う場合は、各テキスト要素自身の<code>align</code>設定が適用されます。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>見出しのフォントウェイト（100〜900）。</td>
+      <td>見出しのウェイト（太さ、100〜900）です。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>見出しの上のアキ。段の頭に来る見出しでは取り除かれます（<code>columnHeadSpace</code>を参照）。</td>
+      <td>見出しの上に入るアキです。段の先頭に置かれる見出しでは取り除かれます（<code>columnHeadSpace</code>を参照）。</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>見出しの下のアキ。</td>
+      <td>見出しの下に入るアキです。</td>
     </tr>
     <tr>
       <td><code>keepWithNext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>true</code>のとき、見出しが段やページの最後の要素として置かれることはありません。続くブロックが見出しの後に少なくとも<code>bodyText.widowMinLines</code>行（<code>bodyText.avoidWidows</code>が<code>false</code>のときは1行）の余地を得られない場合、見出しは本文から離れないよう先へ送られます。<code>bodyText.keepColonWithList</code>と連動し、この規則がコロンで終わる段落をまるごと送る場合、段の末尾にある見出しも取り残されずに一緒に移ります。段組みで組むグループ（<code>columns</code>を指定したテンプレートページの枠、<code>:::columns</code>のグループ）でも、見出しの直後で段が終わることはありません。見出しは次の要素と一緒に移ります。</td>
+      <td><code>true</code>にすると、見出しだけが段やページの末尾に取り残される（泣き別れ）のを防ぎます。後続ブロックを見出しの後に最低<code>bodyText.widowMinLines</code>行（<code>bodyText.avoidWidows</code>が<code>false</code>の場合は1行）配置できる余地がなければ、見出しごと次の段・ページへ送られます。<code>bodyText.keepColonWithList</code>とも連動しており、コロンで終わる導入段落が次のリストと離れないよう送られる際には、その直前の見出しも一緒に移ります。<code>columns</code>を指定したテンプレートページの枠や<code>:::columns</code>の段組みグループ内でも同様に見出しの直後で段を切らず、次の要素とともに次段へ送ります。</td>
     </tr>
     <tr>
       <td><code>keepWithNextSpread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>keepWithNext</code>が有効でも、偶数ページの最後の本文の段を見出しで終えることは許します。その本文は同じ見開きの向かいの奇数ページで始まるからです（JLReq §4.1.7）。見開きは1ページ目が単独、続いて2〜3ページ、4〜5ページ…と、<code>pageIndexOffset</code>を加味して数えます。左綴じ・右綴じのどちらの本でも同じです（postext 1.16以降）。</td>
+      <td><code>keepWithNext</code>が有効なときでも、偶数ページの最終本文段を見出しで終えることを許可します。続く本文が同じ見開きの向かい側（奇数ページ）の先頭から始まるためです（JLReq §4.1.7）。見開きは1ページ目を単独とし、2〜3ページ、4〜5ページ…の組として<code>pageIndexOffset</code>を加味して判定します。左綴じ・右綴じのどちらでも同様に動作します（postext 1.16以降）。</td>
     </tr>
     <tr>
       <td><code>keepWithNextSplit</code></td>
       <td><code>'rules' | 'fill'</code></td>
       <td><code>'rules'</code></td>
-      <td>見出しが段の末尾に来て、段落をまるごと送ると見出しが取り残される場合に、見出しの下の段落をどう分割するか。<code>'rules'</code>：収まるだけの行を置きます。ただし、見出しの下に少なくとも<code>bodyText.widowMinLines</code>行、次の段に少なくとも<code>bodyText.orphanMinLines</code>行が残ることが条件です。両方を満たす分割がなければ見出しは段落とともに先へ移り、空いた余地は段末そろえが埋めます。<code>'fill'</code>：次へ送る行がどれほど少なくても、収まるだけの行を置きます。3行分の余地がある4行の段落は3 + 1に分かれます。postext 1.4まではすべての見出しがこの方法で分割していました。<code>configVersion</code> 8より前に保存された設定はこの動作を保ちます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。<code>avoidWidows</code>または<code>avoidOrphans</code>がオフのときは、規則のその側を外します。</td>
+      <td>段末の見出しについて、後続段落をまるごと送ると見出しが孤立する場合の段落分割ルールです。<code>'rules'</code>では、見出しの下に最低<code>bodyText.widowMinLines</code>行、次の段に最低<code>bodyText.orphanMinLines</code>行が残る場合にのみ入るだけの行を置きます。両方を満たす分割がなければ見出しと段落を一緒に送り、空いた余地は段末そろえで吸収します。<code>'fill'</code>では送られる行数を問わず入るだけの行を残します（たとえば3行分の余地に4行の段落があれば3 + 1に分かれます）。postext 1.4まではすべての見出しがこの方法で分割しており、<code>configVersion</code> 8より前に保存された設定はこの動作を維持します（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。<code>avoidWidows</code>または<code>avoidOrphans</code>がオフのときは、対応する側の制約が外れます。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>見出しの下で流れをベースライングリッドに戻すかどうか。<code>true</code>では見出しの<code>marginBottom</code>をグリッドの行単位に切り上げます。<code>false</code>では指定どおりのアキを保ち、見出しの下の本文は次の吸着点（リストの終わり、<code>:::paragraphs</code>の末尾、別行立て数式）までグリッドから外れることがあります。見出しの下に1行半を空ける、多くの本に見られる組み方です。レベル（<code>levels[].snapToGrid</code>）や見出しスタイルは独自の値を持てます。ここでの値は、それらが継承する値です。</td>
+      <td>見出しのあとで本文をベースライングリッドに揃え直すかどうかを指定します。<code>true</code>では<code>marginBottom</code>をグリッドの行単位に切り上げます。<code>false</code>にすると指定どおりのアキがそのまま保たれ、見出しの下の本文は次の吸着点（リストの終わり、<code>:::paragraphs</code>の末尾、別行立て数式）までグリッドから外れた状態で組まれます。小見出しの下に1行半のアキを取るなど、書籍でよく使われる組み方に対応できます。レベルごと（<code>levels[].snapToGrid</code>）や見出しスタイルでも上書きでき、この値はその継承元になります。</td>
     </tr>
     <tr>
       <td><code>regainGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>snapToGrid</code>が<code>false</code>のときだけ読まれます。見出しは正確な余白と自身の行送りを保ち、その後のブロック（本文、リスト、本文中の図や表、囲み）は次のグリッド線から始まるので、段は次の揃え位置までグリッドから外れたままにならず、そこでグリッドに戻ります。見出しを後続行と一緒に保つ判定はこの切り上げを含めて行い、段の均等化は見出しの上に行を足すことがあります。レベル（<code>levels[].regainGrid</code>）や見出しスタイルで個別に設定できます。Sandboxでは、グリッドのスイッチの下の<strong>本文でグリッドに戻す</strong>です。</td>
+      <td><code>snapToGrid</code>が<code>false</code>のときだけ有効です。見出し自体は正確な余白と行送りを保ったまま、すぐ次のブロック（本文、リスト、インラインの図表、囲み）を次のグリッド線から始めます。段の残りが次の吸着点までずっとグリッドから外れるのを防ぎ、その場ですぐグリッドへ戻せます。見出しを後続行と一緒に保つ判定にはこの切り上げが織り込まれ、段末そろえで見出しの上に行が足される場合もあります。レベル（<code>levels[].regainGrid</code>）や見出しスタイルで個別に設定できます。Sandboxではグリッドスイッチの下にある<strong>本文でグリッドに戻す</strong>に対応します。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>見出しをグリッド線から始めます。前のブロックがどこで終わっても、上の間隔を次のグリッド線まで切り上げ、<code>marginTop</code>は最小値になります。既定ではオフです。レベル（<code>levels[].snapTopToGrid</code>）や見出しスタイルで個別に設定でき、ここでの値がその既定値になります。Sandboxでは<strong>見出しをグリッド線から始める</strong>です。</td>
+      <td>見出し自体をベースライングリッド線から始めます。直前のブロックがどの位置で終わっても、見出しの上のアキを次のグリッド線まで切り上げ、<code>marginTop</code>は最小値として扱われます。既定ではオフです。レベル（<code>levels[].snapTopToGrid</code>）や見出しスタイルで個別に設定でき、この値はその継承元になります。Sandboxでは<strong>見出しをグリッド線から始める</strong>に対応します。</td>
     </tr>
     <tr>
       <td><code>columnHeadSpace</code></td>
       <td><code>'none' | 'remainder'</code></td>
       <td><code>'none'</code></td>
-      <td>グリッドにそろえる見出しが段の頭（ページの頭、または段の頭にある図や表の下）に来たとき、上のアキをどれだけ残すかを決めます。<code>'none'</code>では、アキをすべて取り除き、見出しを段の1行目に置いて隣の段の頭とそろえます。グリッドにそろえるために必要な1行未満のアキは見出しの下に入るので、本文は段落の後の見出しより離れることがあります。<code>'remainder'</code>では、グリッド行単位のアキだけを取り除き、残った1行未満のアキを見出しの上に残します。本文は段落の後の見出しと同じ距離で始まります。見出しは段の頭より少し下から始まり、本文の行は動きません。隣に比べる段の頭がない1段組みの本に向いています。それ以外の値は<code>'none'</code>として扱います。ページ幅の章扉の下の段、<code>span: 'page'</code>の見出し、<code>lineSpan</code>のある見出し、非表示の見出し、デザイン（<code>advancedDesign</code>）で描く見出しには適用しません（postext 1.28以降）。</td>
+      <td>グリッドに揃える見出しが段頭（ページの先頭、または段頭の図表の直後）に来たとき、上側のアキをどれだけ残すかを決めます。<code>'none'</code>ではアキをすべて取り除き、見出しを段の1行目に置いて隣の段の頭と天を揃えます。グリッド合わせに必要な1行未満の端数は見出しの下に入るため、本文との間が段落の後の見出しより少し広くなることがあります。<code>'remainder'</code>ではグリッド行の整数倍分だけを取り除き、1行未満の端数を見出しの上に残します。見出し自体は段頭よりわずかに下がりますが、本文の開始行は動かず、見出しと本文の距離を段途中の見出しと揃えられます。隣に天を揃える段がない1段組みの書籍に向いています。これら以外の値は<code>'none'</code>として扱います。ページ幅の章扉の下の段、<code>span: 'page'</code>の見出し、<code>lineSpan</code>付きの見出し、非表示見出し、詳細デザイン（<code>advancedDesign</code>）の見出しには適用されません（postext 1.28以降）。</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>見出しが段落と同じように文字書式の記号を読むかどうか。対象は<code>*italic*</code>、<code>**bold**</code>、<code>^superscript^</code>、<code>~subscript~</code>、<code>:smallcaps[…]</code>、リンクです。イタリックの範囲は見出しの傾きを反転させるため、イタリックの見出しの中では正体（ローマン）になります。太字の範囲は<code>bodyText.boldFontWeight</code>を使い、見出し自身のウェイトのほうが重ければそちらを使います。目次にも太字とイタリックの範囲が反映されます。柱とPDFのしおりには文字だけが出ます。<code>false</code>では記号を取り除き、postext 1.4までと同様に、語を見出し自身のスタイルで組みます。デザインのない<code>span: 'page'</code>見出しの既定の章扉も、太字・イタリック・上付き・下付きの範囲を組みます。見出しのデザイン（デザインした章扉の帯、または段内の<code>advancedDesign</code>）は、どちらの場合も<code>{'{titleText}'}</code>をプレーンテキストとして出力します。ただし、そのテキスト要素がインラインの書式記号を読む場合（<code>inlineMarks: true</code>）は、<code>{'{titleText}'}</code>が見出しの太字・イタリック・上付き・下付きの範囲を保ちます（postext 1.19以降）。それ以前に保存された設定のうち見出しに記号を含むものは、<code>false</code>として読み込みます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
+      <td>見出しの中でも段落と同じく文字書式記号を解釈するかどうかです。対象は<code>*italic*</code>、<code>**bold**</code>、<code>^superscript^</code>、<code>~subscript~</code>、<code>:smallcaps[…]</code>、リンクです。イタリックの範囲は見出しの傾きを反転させるため、イタリック体の見出しの中では正体（ローマン）になります。太字は<code>bodyText.boldFontWeight</code>を使いますが、見出し自身のウェイトのほうが重ければそちらを優先します。目次にも太字とイタリックが反映され、柱とPDFのしおりはプレーンテキストになります。<code>false</code>にすると記号を取り除き、postext 1.4までと同じく見出し自身のスタイルで均一に組みます。詳細デザインのない<code>span: 'page'</code>見出しの既定の章扉も、太字・イタリック・上付き・下付きを反映します。一方、見出しデザイン（章扉の帯や段内の<code>advancedDesign</code>）では、テキスト要素側で<code>inlineMarks: true</code>を有効にしない限り<code>{'{titleText}'}</code>はプレーンテキストとして出力されます（postext 1.19以降）。それ以前のバージョンで保存された設定のうち見出しに書式記号を含むものは、既定で<code>false</code>として読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>balancing</code></td>
       <td><code>ColumnBalancingConfig</code></td>
       <td>有効（縦組みと文字グリッドでは無効）</td>
-      <td>縦方向の段末そろえ。段がページの下端にそろって終わるよう、見出しの上にアキを足します。<a href="/ja/docs/configuration-page-flow#段末そろえ">段末そろえ</a>を参照してください。</td>
+      <td>縦方向の段末そろえです。段の末尾が版面の下端に揃うよう、見出しの上に余白を足します。詳しくは<a href="/ja/docs/configuration-page-flow#段末そろえ">段末そろえ</a>を参照してください。</td>
     </tr>
   </tbody>
 </table>
 
-デザインスロットを使わずに、詩や戯曲の各幕の見出しを中央にそろえる例です：
+デザインスロットを組まずに、詩集や戯曲の各幕の見出しを中央揃えにする例です。
 
 ```ts
 headings: {
@@ -145,11 +145,11 @@ headings: {
 }
 ```
 
-`headings`オブジェクトを渡しても、改めて指定しなかったレベルの既定値はすべて保たれます。H1の改ページも同じです（[レベルごとの上書き](#レベルごとの上書き)を参照）。
+部分的な`headings`オブジェクトを渡しても、上書きしなかったレベルの既定値はすべて維持されます。H1の自動改ページもそのまま保たれます（[レベルごとの上書き](#レベルごとの上書き)を参照）。
 
 ### レベルごとの上書き
 
-各見出しレベルは、`levels`配列で共通の既定値を上書きできます。既定で異なるのは`fontSize`（と、後述するH1の`breakBefore`）だけで、ほかのプロパティはすべて見出しの共通設定を継承します。
+各見出しレベルは`levels`配列で個別にカスタマイズできます。既定でレベルごとに異なるのは`fontSize`（および後述するH1の`breakBefore`）だけで、それ以外のプロパティはすべて共通の既定値を継承します。
 
 <table>
   <thead>
@@ -169,9 +169,9 @@ headings: {
   </tbody>
 </table>
 
-H1の既定値は書籍の章立てを模したものです。最上位の見出しはすべて新しい右ページ（奇数ページ）から始まり、前の章との間に必ず白ページを1ページはさみます。書籍ほど階層のない文書では、`levels[0].breakBefore`で上書きしてください。
+H1の既定値は、伝統的な書籍の章立てにならっています。最上位の見出しは必ず新しい奇数（右）ページから始まり、前の章との間に少なくとも1ページの白ページをはさみます。論文やレポートなど、章ごとに改ページしない文書を組む場合は、`levels[0].breakBefore`を上書きしてください。
 
-レベルの`breakBefore`はこの既定値にフィールド単位でマージされ、それに触れない`headings`オブジェクトは既定値を保ちます。H1に`{ parity: 'odd' }`を指定すると改ページを保ったまま奇偶だけが変わり、`{ enabled: false }`にすると章が続けて組まれます：
+`breakBefore`はレベルの既定値に対してフィールド単位でマージされるため、触れない項目はそのまま残ります。H1に`{ parity: 'odd' }`を指定すれば改ページは維持したまま左右の制約だけを緩められ、`{ enabled: false }`を指定すれば章を続けて流し込めます。
 
 ```ts
 headings: {
@@ -182,15 +182,22 @@ headings: {
 headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // chapters run on
 ```
 
-**postext 1.5での変更**。postext 1.4までは、`headings`オブジェクトを渡すと`levels[0].breakBefore`を改めて指定しない限りH1の改ページが無効になり、一部だけ指定した`breakBefore`は欠けたフィールドを改ページなしの既定値で補っていました。そのため、`headings`オブジェクトがあってH1の改ページを指定していない、1.4向けにコードで書いた設定では、いまはどの章も新しい奇数ページから始まり、必要に応じて白の偶数ページが入ります。章を続けて組むには、`levels`のH1の項目にフィールドを1つ与えます：
+**postext 1.5での変更**。postext 1.4までは、`headings`オブジェクトを渡した時点で`levels[0].breakBefore`を再指定しない限りH1の改ページが無効になり、部分的な`breakBefore`も不足フィールドが「改ページなし」の既定値で補われていました。そのため、1.4向けに書いた設定で`headings`を定義しつつH1の改ページを明示していなかったものは、現在では章ごとに新しい奇数ページから始まり、必要に応じて白の偶数ページが入ります。1.4と同様に章を続けて組みたい場合は、`levels`のH1に次の1行を添えてください。
 
 ```ts
 headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // as 1.4 laid it out
 ```
 
-設定が保存されたものであれば、エンジンがそれを見分けて代わりに処理します。Sandboxは当時保存した本と設定について（**Sandbox › 作業内容の保存**を参照）、`openBundle` / `readBundle`はpostext 1.4以前で書き出された`.postext`バンドルについて（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）処理します。自分で保存した設定は、`postext/bundle`の`migrateConfig(config)`に通せます。これは1.4が組んだ改ページを明示的に書き出します（`pinLegacyHeadingBreaks`）。改ページのなかったH1には`enabled: false`を、H1と見出しスタイルで奇偶を指定していない`enabled: true`には`parity: 'any'`を添えます。さらに次の項目も1.4の設定どおりに固定します：数式のサイズ、インライン図の周りのアキ（囲みの中も）、見出しの文字書式、ドロップキャップのサイズ、リストを導くコロンの行の下の余地、囲みの切断が段落やリスト項目に残す行数、ダッシュでの改行、行末不ぞろいの本文の1行ずつの改行、見出しの下の段落の分割、複合語のハイフンでの改行、`:::paragraphs`コンテナーの下のアキ。第3引数として本のMarkdownを`{ content }`で渡すと、不要な固定を省きます。本文に`$`がなければ数式の固定を、リソースを埋め込む行がなければアキの固定を（囲みの中になければ囲み内のアキの固定を）、記号を含む見出しがなければ見出しの文字書式の固定を、コロンで終わる行の後にリストが続かなければコロン行の固定を、本文が`:::callout`を開かなければ囲みの切断の固定を、語の間に詰めて置かれたダッシュがなければダッシュの固定を、本文に見出しがなければ見出し下の分割の固定を、本文が`:::paragraphs`コンテナーを開かなければコンテナーの固定を、2つの文字の間にハイフンがなければ複合語の固定を省きます。行末不ぞろいの改行の固定は本文の一部を行末不ぞろいに組む設定にだけ、コンテナーの固定は段落スタイルを宣言する設定にだけ加えます（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。改ページだけを固定するには`pinLegacyHeadingBreaks(config)`を呼び出します。
+保存済みの古い設定を読み込むときは、Postextが形式を自動判別して従来の組版を再現します。Sandboxでは当時保存した書籍・設定に対して（**Sandbox › 作業内容の保存**を参照）、`openBundle` / `readBundle`ではpostext 1.4以前で書き出された`.postext`バンドルに対して（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）自動的に処理されます。
 
-レベルごとの上書きには、共通の既定値と同じプロパティ（`fontSize`、`lineHeight`、`fontFamily`、`figureStyle`、`color`、`fontWeight`、`marginTop`、`marginBottom`、`snapToGrid`）に加え、次のレベル専用のフィールドを使えます（[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)でも使えます）：
+独自のバックエンドに保存している設定を移行するには、`postext/bundle`の`migrateConfig(config)`に通してください。1.4相当の既定値が明示的に固定されます。
+
+- **見出しの改ページ**（`pinLegacyHeadingBreaks`）：改ページがなかったH1に`enabled: false`を補い、H1と見出しスタイルで`enabled: true`のまま奇偶が未指定だった箇所に`parity: 'any'`を補います。改ページだけを固定したい場合は`pinLegacyHeadingBreaks(config)`を直接呼び出せます。
+- **組版・レイアウトの既定値**：数式のサイズ、インライン図周りのアキ（囲み内を含む）、見出しの文字書式、ドロップキャップのサイズ、リストを導くコロン行の下のアキ、囲み分割時に段落やリスト項目に残す行数、語間に詰めて置かれたダッシュでの改行、行末不揃え本文の1行ごとの改行、見出し下の段落分割、複合語のハイフン改行、`:::paragraphs`コンテナー末尾のアキを固定します。
+
+第3引数に書籍のMarkdownを`{ content }`として渡すと、文書内で実際に使われていない項目への不要な固定を省けます。具体的には、本文に`$`がなければ数式、リソース埋め込み行がなければ図のアキ（囲み内にない場合は囲み内のアキ）、書式記号を含む見出しがなければ見出しの文字書式、コロン行の直後にリストがなければコロン行、本文に`:::callout`がなければ囲み分割、語間に詰めたダッシュがなければダッシュ、見出しがなければ見出し下の分割、`:::paragraphs`がなければコンテナー、2文字をつなぐハイフンがなければ複合語の各固定がスキップされます。また、行末不揃えの改行は本文の一部を行末不揃えにする設定にのみ、`:::paragraphs`コンテナーの固定は段落スタイルを宣言する設定にのみ追加されます（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。
+
+`levels`の各項目では、共通の既定値（`fontSize`、`lineHeight`、`fontFamily`、`figureStyle`、`color`、`fontWeight`、`marginTop`、`marginBottom`、`snapToGrid`）に加えて、次のレベル専用プロパティを指定できます（[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)でも同じプロパティが使えます）。
 
 <table>
   <thead>
@@ -206,79 +213,79 @@ headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enab
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>見出しをイタリックで描画します。<code>fontWeight</code>に重ねて適用します。</td>
+      <td>見出しをイタリックで描画します。<code>fontWeight</code>と組み合わせて適用されます。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>見出しのタイトルを大文字にします（番号の接頭辞は書いたとおりに残り、タイトル中のチップや<code>:ref</code>のラベルも同様です）。エディターのソースマップを1対1に保つため文字数を変えないので、大文字にすると長くなる文字（<code>ß</code> → <code>SS</code>）はそのままです。変換後のタイトルは、詳細デザインと章扉の<code>&#123;titleText&#125;</code>プレースホルダーにも渡ります。PDFのしおりはタイトルを書いたとおりに保ちます（<em>AUTHOR CONTRIBUTIONS</em>ではなく<em>Author contributions</em>）。CSSの<code>text-transform</code>が文字列そのものを変えないのと同じです（postext 1.4までは大文字になっていました）。</td>
+      <td>見出しタイトルを大文字に変換します（番号の接頭辞やタイトル内のチップ、<code>:ref</code>ラベルは元のまま残ります）。エディターのソースマップを1対1に保つため文字列長は変えず、大文字化で文字数が増える文字（<code>ß</code> → <code>SS</code>など）は変換されません。変換後の文字列は詳細デザインや章扉の<code>&#123;titleText&#125;</code>プレースホルダーにも渡されます。PDFのしおりは元の文字種を保持するため（<em>AUTHOR CONTRIBUTIONS</em>ではなく<em>Author contributions</em>）、CSSの<code>text-transform</code>と同じ挙動になります（postext 1.4まではしおりも大文字化されていました）。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>見出しのすべてのグリフの後に入るトラッキングで、スペースと番号の接頭辞も含みます。CSSの<code>letter-spacing</code>と同じです。正の値は字間を広げ（<code>textTransform: 'uppercase'</code>で組んだ大文字には少し広げるのが普通です：<code>&#123; value: 0.12, unit: 'em' &#125;</code>）、負の値は大きな表示サイズを詰めます。<code>em</code>の値はそのレベルの<code>fontSize</code>に対する相対値です。見出しの行はこの値込みで測るので、字間を付けた文字列の終わりで折り返し、Canvas、HTML、PDFは同じように描画します。字間を付けてもグリフは変わりません。フォントの合字（fi、fl）はどの出力でも保たれます。中央そろえや右そろえの行は文字の範囲で配置します。デザインのテキストと同様に最後のグリフの後のトラッキングは除くので、中央そろえの見出しは<code>span: 'page'</code>見出しの既定の章扉とそろいます。<code>advancedDesign</code>から描画するレベルは、ここにあるほかの文字組みのフィールドと同様にこの値を無視します。デザインの各テキスト要素がそれぞれ<code>letterSpacing</code>を持っているからです。<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>でも、そのスタイルを使う見出しに対して設定できます。postext 1.4までは見出しにトラッキングがなく、このキーは何の通知もなく無視されていました。</td>
+      <td>スペースや番号の接頭辞を含む、見出しのすべてのグリフの後ろに入るトラッキング（字間）で、CSSの<code>letter-spacing</code>に相当します。正の値は字間を広げ（<code>textTransform: 'uppercase'</code>の大文字見出しでは<code>&#123; value: 0.12, unit: 'em' &#125;</code>程度に少し広げると読みやすくなります）、負の値は大きな表示見出しを引き締めます。<code>em</code>単位はそのレベルの<code>fontSize</code>に対する相対値です。行折り返しの計算にも字間が含まれ、Canvas・HTML・PDFのすべてで同じ位置に描画されます（<code>fi</code>や<code>fl</code>などの合字も保たれます）。中央揃えや右揃えの行では最終グリフの後ろの余白を除くため、中央揃え見出しが<code>span: 'page'</code>の既定の章扉ときれいに揃います。<code>advancedDesign</code>が有効な場合はデザインの各テキスト要素自身の<code>letterSpacing</code>が使われるため、この値は無視されます。<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>でも設定可能です。postext 1.4までは見出しのトラッキングが未対応で、このキーは警告なしに無視されていました。</td>
     </tr>
     <tr>
       <td><code>lineSpan</code></td>
       <td><code>number</code></td>
       <td>未設定</td>
-      <td>行取り（JLReq §4.1.6）。見出しを本文のこの行数分の帯に組み、文字をその中央に置きます。<code>marginTop</code>と<code>marginBottom</code>の代わりに使います。<code>3</code>なら3行取りの見出しです。見出しがグリッドに吸着するとき帯は本文の行の位置から始まり、その後の本文もグリッドに乗ったままです。縦組み・横組みのどちらでも、<code>cjk.grid</code>を使っていても同じです。行数が足りない見出しは、次の整数の行数を取ります。中央とは文字の中央（ベースラインから書体の仮想ボディの中心までを引いた位置）で、JLReqの測り方に従います。行の矩形の中央ではありません。章扉（<code>span: 'page'</code>）、<code>advancedDesign</code>から描画する見出し、非表示の見出し、囲みの中の見出しには適用しません。見出しスタイルで<code>0</code>を指定すると、そのレベルの行取りを解除できます（postext 1.16以降）。</td>
+      <td>行取り（JLReq §4.1.6）です。<code>marginTop</code>と<code>marginBottom</code>の代わりに、本文のこの行数分の帯を確保し、その中央に見出しを配置します（<code>3</code>なら3行取りの見出しになります）。グリッド吸着が有効なときは、帯の開始位置が本文の行位置に揃うため、縦組み・横組みのどちらでも、<code>cjk.grid</code>が有効な場合でも後続の本文がグリッドから外れません。折り返しなどで指定行数を超える見出しは、次の整数行分の帯へ広がります。中央合わせは行ボックスではなく、JLReqに準拠した仮想ボディの中心（ベースラインから書体の仮想ボディ中心までの位置）で行います。章扉（<code>span: 'page'</code>）、<code>advancedDesign</code>の見出し、非表示見出し、囲み内の見出しには適用されません。見出しスタイル側で<code>0</code>を指定すると、レベルの行取りを解除できます（postext 1.16以降）。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>見出しの行頭からの字下げ。<code>em</code>は<strong>本文</strong>のサイズで、日本の書籍が見出しの字下げを本文の字数で数えるのに合わせています（JLReq §4.1.3）。<code>&#123; value: 6, unit: 'em' &#125;</code>は、見出しのサイズにかかわらず6字下げです。行長はその分狭くなり、中央そろえの見出しは残りの幅の中央に置かれます（postext 1.16以降）。</td>
+      <td>見出し全体の行頭からの字下げです。日本の書籍組版で見出しの字下げを本文の文字数で指定する慣習に合わせ（JLReq §4.1.3）、<code>em</code>は<strong>本文</strong>のフォントサイズを基準にします。<code>&#123; value: 6, unit: 'em' &#125;</code>とすれば、見出しの大きさにかかわらず常に6字下げになります。その分だけ行長は短くなり、中央揃えの見出しは残りの幅の中央に配置されます（postext 1.16以降）。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>見出しの1行目だけの字下げ。<code>indent</code>の位置から測り、<code>indent</code>と同じく<strong>本文</strong>のemで数えます。長い見出しの2行目以降は<code>indent</code>の位置（未設定なら行頭）から始まります。GB/T 9704は各レベルの見出しを2字下げ、折り返した行を行頭に戻して組みます：<code>&#123; value: 2, unit: 'em' &#125;</code>。<code>cjk.grid</code>が有効なら、本文の2 emはグリッドの2マスです。番号付きの見出しは字下げのあとに番号を置くので、番号テンプレートに全角スペースを入れる必要はありません（入れると目次とPDFのしおりにも出力されます）。縦組み（行頭から）、CJKコンポーザー（見出しの先頭の始め括弧は段落と同じく行頭の規則に従います）、Knuth–Plassで働きます。中央そろえの見出しは中央そろえの段落と同じ扱いで、1行目を字下げのあとに残る幅の中央に置きます。見出しのタイトルのあとに<code>&#123;firstLineIndent=N&#125;</code>と書くとその見出しだけに指定でき、<code>&#123;firstLineIndent=0&#125;</code>はレベルの指定を外します（postext 1.24以降）。</td>
+      <td>見出しの1行目だけの字下げで、<code>indent</code>の位置を起点に<strong>本文</strong>のemで測ります。長い見出しで折り返した2行目以降は<code>indent</code>の位置（未設定なら行頭）に戻ります。GB/T 9704の各見出しのように1行目だけを2字下げて折り返し行を行頭に揃える場合は<code>&#123; value: 2, unit: 'em' &#125;</code>と指定します（<code>cjk.grid</code>が有効ならグリッドの2マス分になります）。番号付き見出しは字下げの後に番号を置くため、番号テンプレートに全角スペースを混ぜて目次やPDFしおりを汚す必要がありません。縦組み（天からの字下げ）、CJKコンポーザー（行頭の始め括弧は段落と同じ約物処理に従います）、Knuth–Plassのいずれでも機能し、中央揃えでは字下げ後の残りの幅の中央に1行目を置きます。見出し行の末尾に<code>&#123;firstLineIndent=N&#125;</code>と書くとその見出しだけ上書きでき、<code>&#123;firstLineIndent=0&#125;</code>でレベルの指定を解除できます（postext 1.24以降）。</td>
     </tr>
     <tr>
       <td><code>jidori</code></td>
       <td><code>number</code></td>
       <td>未設定</td>
-      <td>字取り。見出し<strong>自身の</strong>emでこの数より狭い1行の見出しを、ちょうどその幅になるよう均等に割り付けます。<code>3</code>なら序章を序　章と組みます。それより広いタイトルや複数行の見出しはそのままです。見出しのタイトルの後に<code>&#123;jidori=N&#125;</code>と書くとその見出しだけに指定でき、<code>&#123;jidori=0&#125;</code>でそのレベルの字取りを解除します（postext 1.16以降）。</td>
+      <td>字取りです。1行の見出し幅が見出し<strong>自身</strong>のemでこの数より狭いとき、ちょうどこの字数分の幅になるよう均等に割り付けます。たとえば<code>3</code>を指定すると「序章」が「序　章」のように組まれます。指定幅より広いタイトルや複数行の見出しはそのままです。見出しの末尾に<code>&#123;jidori=N&#125;</code>と書くと個別に上書きでき、<code>&#123;jidori=0&#125;</code>でその見出しの字取りを解除します（postext 1.16以降）。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap | false</code></td>
       <td>なし</td>
-      <td>このレベルの見出しの後の最初の本文の段落を始めるドロップキャップです（<a href="/ja/docs/configuration-text#ドロップキャップ">ドロップキャップ</a>を参照）。1つの設定で、すべての章に頭文字が付きます。見出しに<code>&#123;dropcap=false&#125;</code>と書くと解除し、<code>&#123;dropcap=2&#125;</code>と書くと行数を指定します（postext 1.23以降）。</td>
+      <td>このレベルの見出しの直後に続く最初の本文段落にドロップキャップを付けます（<a href="/ja/docs/configuration-text#ドロップキャップ">ドロップキャップ</a>を参照）。章の書き出しすべてに一括で頭文字飾りを入れたいときに便利です。個別の見出しに<code>&#123;dropcap=false&#125;</code>と書くと無効化、<code>&#123;dropcap=2&#125;</code>と書くと行数を指定できます（postext 1.23以降）。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>そのレベルの自動番号のテンプレート。<code>{'{1}'}</code>〜<code>{'{6}'}</code>のトークンはその見出しレベルの通し番号を出力し、接尾辞で書式を指定できます。<code>{'{1:I}'}</code>は大文字のローマ数字、<code>{'{1:i}'}</code>は小文字のローマ数字、<code>{'{1:A}'}</code> / <code>{'{1:a}'}</code>はアルファベット、<code>{'{1:01}'}</code>はゼロ埋め、<code>{'{1:words}'}</code>は語で綴る数（<em>twenty-one</em>）、<code>{'{1:ordinal}'}</code>は序数（<em>twenty-first</em>）、<code>{'{1:一}'}</code>は漢数字（日本語の文書では日本式：第百一章）、<code>{'{1:〇}'}</code>は1桁ずつの漢数字、<code>{'{1:壹}'}</code>は大字、<code>{'{1:①}'}</code>は丸数字です。<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>にある名前も使えます。それ以外の文字はそのまま出力します（<code>'Chapter {'{1}'}. '</code>、<code>'{'{1}'}.{'{2}'}'</code>、第一百二十回なら<code>'第{'{1:一}'}回'</code>。バックスラッシュで波括弧そのものを書けます）。カウンターがまだ空のトークンは、隣接する区切りとともに消えます。空（既定）なら自動番号は付きません。生成された番号は流れの中でタイトルの前に付き、詳細デザインのスロットでは<code>{'{number}'}</code>プレースホルダーに渡り（そこでは接頭辞自体は付きません）、目次にも出力されます。語での綴り方は<a href="#語で綴る番号">語で綴る番号</a>を、レベルの一部の見出しに独自のテンプレートを与えるには<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>を参照してください。</td>
+      <td>このレベルの自動番号テンプレートです。<code>{'{1}'}</code>〜<code>{'{6}'}</code>のトークンで該当見出しレベルの通し番号を出力し、コロンに続けて書式接尾辞を指定できます。<code>{'{1:I}'}</code>（大文字ローマ数字）、<code>{'{1:i}'}</code>（小文字ローマ数字）、<code>{'{1:A}'}</code> / <code>{'{1:a}'}</code>（アルファベット）、<code>{'{1:01}'}</code>（ゼロ埋め）、<code>{'{1:words}'}</code>（基数の語：<em>twenty-one</em>）、<code>{'{1:ordinal}'}</code>（序数の語：<em>twenty-first</em>）、<code>{'{1:一}'}</code>（漢数字。日本語文書では日本式：第百一章）、<code>{'{1:〇}'}</code>（1桁ずつの漢数字）、<code>{'{1:壹}'}</code>（大字）、<code>{'{1:①}'}</code>（丸数字）のほか、<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>にあるすべての名称を使えます。トークン以外はそのままの文字として出力されます（<code>'Chapter {'{1}'}. '</code>、<code>'{'{1}'}.{'{2}'}'</code>、第一百二十回なら<code>'第{'{1:一}'}回'</code>。波括弧自体はバックスラッシュでエスケープ）。カウンターがまだ空のトークンは隣接する区切り記号ごと消えます。空文字列（既定）なら番号は付きません。生成された番号は本文の流れではタイトルの前に置かれ、詳細デザインでは<code>{'{number}'}</code>プレースホルダーに格納され（接頭辞としては重複しません）、目次にも出力されます。語での綴り方は<a href="#語で綴る番号">語で綴る番号</a>、一部の見出しだけ書式を変える方法は<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>numberSeparator</code></td>
       <td><code>string</code></td>
       <td><code>' '</code></td>
-      <td>番号とタイトルの間に入るもの。段の中、<code>span: 'page'</code>レベルの既定の章扉、見出しの行を出力する柱、PDFのしおりで使われます。レベル1の区切りは、既定の部扉と、目次の既定の部の行で、部の番号とタイトルをつなぐのにも使います。中国語の章見出しには全角スペースを入れるか、何も入れません（<code>'　'</code>：第一回　甄士隱夢幻識通靈）。目次には独自の番号の列があります（<code>toc.levels[].numberGap</code>）。<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>は独自の値を設定できます。中国の小説の対句の回目のようにタイトルを<code>{'\\\\'}</code>で2つに分けた場合、1行で示す形（段の中、目次、柱）では、両側が中国語または日本語の文字なら全角スペースで、そうでなければ半角スペースで、2つの半分をつなぎます。</td>
+      <td>番号とタイトルの間に入る区切り文字です。段内の見出し、<code>span: 'page'</code>の既定の章扉、柱の見出し行、PDFのしおりで共通して使われます。レベル1の区切りは、既定の部扉や目次内の部見出し行で部番号とタイトルをつなぐ際にも使用されます。中国語の章見出しなどでは全角スペース（<code>'　'</code>：第一回　甄士隱夢幻識通靈）や空文字列がよく使われます。目次側の番号列の間隔は<code>toc.levels[].numberGap</code>で別に管理します。<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>で個別の上書きも可能です。なお、伝統的な中国小説の対句タイトルのように<code>{'\\\\'}</code>でタイトルを2分割した場合、1行で出力する場面（段内、目次、柱）では、前後がともに中国語または日本語の文字なら全角スペースで、そうでなければ半角スペースでつなぎます。</td>
     </tr>
     <tr>
       <td><code>numberPosition</code></td>
       <td><code>'before' | 'replace'</code></td>
       <td><code>'before'</code></td>
-      <td>生成された番号を置く位置。<code>'before'</code>：タイトルの前に置き、<code>numberSeparator</code>でつなぎます。<code>'replace'</code>：番号がタイトル全体になり、ソースに書いたタイトルは出力しません。たとえば<code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code>のもとで<code># Night</code>はالليلة الثانيةと出力されます。目次は番号を項目のタイトルとして示し（番号の列はなし）、柱（<code>&#123;chapterTitle&#125;</code>、<code>&#123;titleText&#125;</code>）とPDFのしおりもそれを読みます。このような見出しでは<code>&#123;number&#125;</code>は空です。テンプレート（レベルのもの、またはスタイルのもの）のある番号付きの見出しにだけ適用し、それ以外はタイトルを保ちます。<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>は独自の値を設定でき、<code>'before'</code>にすると、レベルが置き換えるはずのタイトルを残せます。</td>
+      <td>生成された番号の置き方です。<code>'before'</code>ではタイトルの前に番号を置き、<code>numberSeparator</code>でつなぎます。<code>'replace'</code>では生成された番号そのものをタイトル全体として出力し、Markdownに書いた見出し文字列は出しません。たとえば<code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code>のとき、<code># Night</code>はالليلة الثانيةとして組まれます。この場合、目次は番号をそのまま項目タイトルとして表示し（別の番号列は出しません）、柱（<code>&#123;chapterTitle&#125;</code>、<code>&#123;titleText&#125;</code>）とPDFのしおりにもその文字列が使われ、<code>&#123;number&#125;</code>は空になります。テンプレートを持つ番号付き見出しにのみ適用され、テンプレートのない見出しは元のタイトルを保ちます。<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>側で<code>'before'</code>を指定すれば、レベルの<code>'replace'</code>指定を上書きして元のタイトルを残すこともできます。</td>
     </tr>
     <tr>
       <td><code>breakBefore</code></td>
       <td><code>HeadingBreakBeforeConfig</code></td>
       <td>H1: <code>&#123; enabled: true, parity: 'always-odd' &#125;</code><br/>H2–H6: <code>&#123; enabled: false, parity: 'any' &#125;</code></td>
-      <td>このレベルのすべての見出しの前で改ページします。<code>parity: 'odd'</code> / <code>'even'</code>は、見出しが見開きのどちら側から始まるかをさらに制約します。必要に応じて埋め合わせの白ページを挿入します（ページ番号には数えます）。<code>'always-odd'</code> / <code>'always-even'</code>は、さらに前の内容と新しい見出しの間に、少なくとも1ページの必須の区切りの白ページを保証します（区切りのページは前の章に属し、奇偶合わせのための追加のページは新しい章に属します）。見出しが文書の最初のブロックで、1ページ目がまだ空のときは奇偶の強制を行わず、見出しは書いたとおり1ページ目に置かれます。指定しないフィールドはレベルの既定値を保つので、H1に<code>&#123; parity: 'odd' &#125;</code>だけを指定しても改ページは行われます。</td>
+      <td>このレベルのすべての見出しの直前で改ページを行います。<code>parity</code>を<code>'odd'</code>または<code>'even'</code>にすると、見開きの左右どちらから始めるかを指定でき、必要に応じて白ページを補います（白ページもノンブルには数えます）。<code>'always-odd'</code>と<code>'always-even'</code>は、前の内容と新しい見出しの間に少なくとも1ページの必須の白ページをはさんだうえで奇数・偶数ページに揃えます（区切りの白ページは前の章に、奇偶合わせの追加ページは新しい章に属します）。文書の最初のブロックがまだ空の1ページ目に置かれる見出しである場合は、奇偶の強制をスキップして1ページ目からすっきり始めます。未指定のフィールドはレベルの既定値を継承するため、H1に<code>&#123; parity: 'odd' &#125;</code>だけを渡しても改ページ自体は有効なままです。</td>
     </tr>
     <tr>
       <td><code>hidden</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>構造上の見出し。何も出力せず、段の中でも囲みの中でも場所を取りません（本文もアキも章扉の帯もありません）が、見出しとしてのほかの働きはすべて行います。<code>breakBefore</code>はページを始め、スタイルのセクションを開き、番号に数えられ（スタイルが<code>numbered: false</code>の場合を除く）、<code>:::toc</code>の一覧に載り、<code>{'{chapterTitle}'}</code>の柱に名前が出て、PDFのしおりにも入ります。目次や読者のしおりには必要でも、ページには表示しない献辞、エピグラフのページ、奥付に使います。レベル全体ではなく<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>に設定してください。個々の見出しでは<code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>で上書きできます。</td>
+      <td>紙面には一切出力しない構造上の見出しにします。段内でも囲み内でも文字・アキ・章扉の帯をまったく置きませんが、<code>breakBefore</code>による改ページ、スタイルのセクション開始、番号のカウント（<code>numbered: false</code>のスタイルを除く）、<code>:::toc</code>への掲載、<code>{'{chapterTitle}'}</code>の柱への反映、PDFしおりへの登録といった非視覚的な働きはすべて有効です。見出し文字を刷らずに目次やしおりにだけ載せたい献辞、エピグラフ、奥付などに適しています。レベル全体ではなく<a href="/ja/docs/configuration-styles#見出しスタイル">見出しスタイル</a>に設定するのが一般的で、個々の見出しで<code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>により上書きもできます。</td>
     </tr>
   </tbody>
 </table>
@@ -294,7 +301,7 @@ headings: {
 }
 ```
 
-`snapToGrid`はレベルごとにも働きます。指定しなければレベルは`headings.snapToGrid`に従い、指定すればそれを上書きします。そのため1つの文書の中で、H2では本文との間に1行半を空けて次の吸着点までグリッドから外し、H3では下のアキをグリッドの行単位に切り上げる、といった組み方ができます。見出しスタイルでも、そのスタイルを使う見出しに対して設定できます。
+`snapToGrid`もレベルごと（または見出しスタイルごと）に切り替えられます。省略すれば`headings.snapToGrid`を継承し、明示すればそのレベルだけ上書きできるため、H2小見出しの下は1行半の自由なアキを取りつつ、H3はベースライングリッドにきっちり乗せるといった組み分けが可能です。
 
 ```ts
 headings: {
@@ -308,9 +315,9 @@ headings: {
 
 ### 前で改ページ
 
-`breakBefore`は番号付けの制御とは独立しています。有効にすると改ページを強制しますが、番号のカウンターがリセットされるのは`:::numbering`ディレクティブを明示的に挿入したときだけです。奇偶合わせの白ページも実際のページとして数え、通常の奇数・偶数の規則に従ってヘッダーとフッターが付きます。
+改ページとページ番号の制御は独立しています。`breakBefore`を有効にすると見出しが新しいページへ送られますが、ノンブルのカウンターがリセットされるのは`:::numbering`ディレクティブを明示したときだけです。奇偶調整のために挿入された白ページも実際のページとして数えられ、通常の奇数・偶数ページの規則に従って柱やノンブルが付きます。
 
-このような見出しの直前に`:::pagebreak`を置いても、見出しの改ページの代わりにはなりません。見出しはディレクティブが始めたページの後でも奇偶を適用するため、白ページが加わることがあります。手動の改ページの直後から始めたい見出しについては、[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を参照してください。
+`breakBefore`が有効な見出しの直前に手動の`:::pagebreak`を置いても、見出し側の奇偶規則は打ち消されません。ディレクティブで進んだページに対しても奇偶判定が働くため、白ページが1枚多く入る場合があります。手動改ページの直後からそのまま始めたい見出しの組み方は、[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を参照してください。
 
 #### 奇偶の値
 
@@ -324,43 +331,43 @@ headings: {
   <tbody>
     <tr>
       <td><code>'any'</code>（既定）</td>
-      <td>奇偶の制約はありません。見出しは単に次のページから始まります。</td>
+      <td>奇偶の制約を設けず、見出しを単純に次のページから始めます。</td>
     </tr>
     <tr>
       <td><code>'odd'</code></td>
-      <td>見出しが奇数（右）ページから始まるようにします。白ページを1ページ挿入するのは、自然な次のページが偶数ページのときだけです。</td>
+      <td>奇数（右／表）ページから始めます。自然な次のページが偶数ページのときにだけ白ページを1ページはさみます。</td>
     </tr>
     <tr>
       <td><code>'even'</code></td>
-      <td>同様に、偶数（左）ページから始めます。</td>
+      <td>偶数（左／裏）ページから始めます。自然な次のページが奇数ページのときにだけ白ページを1ページはさみます。</td>
     </tr>
     <tr>
       <td><code>'always-odd'</code></td>
-      <td>前の内容と新しい見出しの間に<strong>少なくとも1ページの必須の区切りの白ページ</strong>を保証し、そのうえで奇数ページにそろえます。どの章も新しい見開きから始めたいときに使います。</td>
+      <td>前の内容と新しい見出しの間に<strong>少なくとも1ページの必須の白ページ</strong>を確実にはさんだうえで、奇数ページに揃えます。すべての章をまったく新しい見開きから起こしたい場合に使います。</td>
     </tr>
     <tr>
       <td><code>'always-even'</code></td>
-      <td>同様に、偶数ページにそろえます。</td>
+      <td>少なくとも1ページの必須の白ページをはさんだうえで、偶数ページに揃えます。</td>
     </tr>
   </tbody>
 </table>
 
 #### 白ページの帰属
 
-`breakBefore`が挿入した白ページには、挿入された*理由*に応じて、章タイトルの柱が付きます：
+`breakBefore`によって白ページが挿入されたとき、そのページの柱（`{chapterTitle}`）は、白ページが挿入された*理由*に応じてどちらの章に属するかが決まります。
 
-- 奇偶の制約（`'odd'`、`'even'`、または`'always-*'`の奇偶合わせの部分）を満たすために挿入したページは、**これから始まる**章に属します。柱の`{chapterTitle}`プレースホルダーは新しい章のタイトルになります。その白ページは、新しい章を正しい奇偶のページへ送るためだけにあるからです。
-- `'always-odd'` / `'always-even'`が先頭に挿入する必須の区切りは、**前の**章に属します。章の終わりに意図して置く間なので、柱の`{chapterTitle}`プレースホルダーには前の章のタイトルが出たままです。
+- **奇偶調整のための白ページ**（`'odd'`、`'even'`、または`'always-*'`の奇偶合わせ分で挿入されたページ）は、**これから始まる章**に属します。新しい章を正しい側のページへ導くためのページなので、`{chapterTitle}`には新しい章のタイトルが表示されます。
+- **必須の区切り白ページ**（`'always-odd'` / `'always-even'`が先頭に必ず挿入する白ページ）は、**前の章**に属します。章の終わりに意図して置く「余韻の間」とみなされるため、`{chapterTitle}`には前の章のタイトルが残ります。
 
-スタイルを設定したセクション（[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を参照）の柱とパレットも、白ページでは同じ2つの規則に従います。
+スタイル付きセクションの柱やカラーパレットも、白ページでは同じ規則に従います（[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を参照）。
 
 #### 文書冒頭の例外
 
-文書の最初のブロックが`breakBefore`を有効にした見出しである場合、またはソースが`:::pagebreak`で始まる場合、1ページ目がまだ空のあいだは奇偶の強制を行いません。設定した奇偶にかかわらず見出しは書いたとおり1ページ目に置かれるので、`parity: 'odd'`を設定した`# Chapter 1`で始まる文書の先頭に、余計な白ページが入ることはありません。何か内容が置かれた後は、奇偶の強制は通常どおり働きます。
+文書の先頭ブロックが`breakBefore`付きの見出しである場合や、ソースが`:::pagebreak`で始まる場合は、1ページ目がまだ空である間は奇偶の強制がスキップされます。設定した奇偶にかかわらず1ページ目にそのまま配置されるため、`parity: 'odd'`を指定した`# Chapter 1`の前に余計な白ページが入ることはありません。いったんページに何らかの内容が置かれた後からは、通常の奇偶規則が働きます。
 
 ### 幅と詳細デザイン
 
-各見出しレベルには、見出しをページ幅いっぱいの章扉として描画する方法を制御するフィールドが、さらに2つあります。
+章扉や部扉、あるいは表紙のように、見出しを1段の幅にとどめず版面の全幅に広げたり、自由配置のデザインスロットで表現したりできます。各見出しレベルには、次のレイアウト・デザイン用プロパティが用意されています。
 
 <table>
   <thead>
@@ -376,32 +383,34 @@ headings: {
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td><code>'page'</code>のとき、見出しは章扉として扱われ、その詳細デザイン（有効な場合）は本文の上の章扉の帯としてページに付きます。章扉が確実に新しいページから始まるよう、<code>breakBefore.enabled: true</code>と組み合わせてください。独自のデザインがない場合、タイトルは既定の章扉が版面の全幅にわたって描きます。レベルの文字組みと行送りを使い、太字・イタリック・上付き下付きの範囲（<code>headings.inlineMarks</code>）も反映し、帯はその幅で測ります。帯は章扉が描くすべての行を収めます。章扉が見出し自身の行長より多くの行を使う場合（語間を詰めれば1行に収まってしまう両端そろえのタイトル、強制改行<code>{'\\\\'}</code>）も、帯はその行数を取ります。postext 1.4までは帯を段の幅で折り返したタイトルで測っていたため、版面の幅なら1行に収まるタイトルが2行分の高さの帯を取り、その中央に1行が置かれていました。ほかの段も、見出し自身の段と同じく帯の下から始まります。それらの段の冒頭の本文は、章扉自身の段で何が続くかにかかわらず、章扉の直下の本文が始まる位置から始まります。つまり、タイトルまたはデザインの下に章扉の<code>marginBottom</code>を取り、レベルが吸着するときは次のグリッド行まで進めた位置です。それらの段を見出し、別行立て数式、目次の行で始める場合は、章扉の下にある最初の見出しや別行立て数式と同じ高さに、そこでのアキも含めて置きます。章扉の段がそれ以外の内容で続く場合は、その本文が始まる位置から始まります。章扉の下の非表示の見出しは数に入らず、<a href="/ja/docs/configuration-page-flow#段末そろえ">段末そろえ</a>が章扉の下の見出しの上に足したアキは、ほかの段では繰り返しません。これらの段がグリッドに吸着させるものは、ページのグリッドに乗ります。postext 1.4までは、それらの段の最初のブロックは帯の下端に置かれていました。帯が2行の間で終わればグリッドから外れ、章扉の後に見出しが続くとアキなしで帯に接していました（帯がグリッド上で終わる場合は現在より1行上）。また、そこにある見出しは、最初の段の見出しが保っていた上のアキも失っていました。</td>
+      <td><code>'page'</code>を指定すると、見出しはすべての段にまたがる版面全幅の章扉帯として組まれます。確実に新しいページから始めたいときは<code>breakBefore.enabled: true</code>と組み合わせてください。<code>advancedDesign</code>がない場合は、そのレベルの文字組み・行送り・インライン書式（<code>headings.inlineMarks</code>）を使って版面幅いっぱいに既定の章扉を描き、すべての表示行（両端揃えのタイトルや強制改行<code>{'\\\\'}</code>を含む）が収まる高さで帯を確保します。postext 1.4までは帯の高さを1段の幅で折り返して測っていたため、版面幅なら1行で収まるタイトルでも2行分の高さを確保してしまうことがありました。章扉の下にある2段目以降も、1段目と同じベースライングリッド上に揃えて開始します。本文が続くなら<code>marginBottom</code>（吸着時は次のグリッド線まで切り上げ）の位置から始まり、見出し・別行立て数式・目次行で始まる段は、章扉直下にある最初の見出しや数式とアキを含めて同じ高さに並びます（章扉直下の非表示見出しは数えず、<a href="/ja/docs/configuration-page-flow#段末そろえ">段末そろえ</a>が足した余白も他段へは複製しません）。postext 1.4までは2段目以降が帯の下端に密着して始まり、グリッドから外れたり見出し上のアキが消えたりすることがありました。</td>
     </tr>
     <tr>
       <td><code>spanBreak</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>span: 'page'</code>の見出しが新しいページから始まるかどうかです。<code>true</code>は次のページを開きます（左右は<code>breakBefore</code>で決まります）。<code>false</code>で<code>breakBefore.enabled: false</code>のときは、ページ幅の囲みと同じく、本文が届いた位置で見出しを開きます。上の段は高さをそろえて終わり（<code>headings.balancing.trailing</code>が有効なら帯を均等化します）、見出しのデザインまたは既定の章扉がその下に版面の幅いっぱいに組まれ、本文はその下のすべての段で続きます。会報で2本目の記事を1本目の終わりの下から始める場合などです。残りの余白に見出しとその下の最小行数（ウィドウ）が収まらないときは、<code>true</code>と同じく次のページを開きます。ページの役割は最初のブロックで決まるままです。<code>span: 'column'</code>の見出しには効きません。見出しスタイルでも指定できます（postext 1.19以降）。</td>
+      <td><code>span: 'page'</code>の見出しで必ず改ページするかどうかを決めます。<code>true</code>では次のページを開きます（左右は<code>breakBefore</code>に従います）。<code>false</code>かつ<code>breakBefore.enabled: false</code>にすると、版面全幅の囲みと同じくページの途中から章扉を挿入できます。見出しより上の段は高さを揃えて締め（<code>headings.balancing.trailing</code>が有効なら段末を均等化）、版面幅の章扉の下で再び多段組が流れます。会報や広報誌で2本目の記事をページの途中から始めたい場合などに便利です。残りの空きに見出しとウィドウ最小行数が収まらないときは<code>true</code>と同じく次ページへ送られます。ページの役割は元のまま保たれます。<code>span: 'column'</code>の見出しには影響しません。見出しスタイルでも設定できます（postext 1.19以降）。</td>
     </tr>
     <tr>
       <td><code>advancedDesign</code></td>
       <td><code>HeadingAdvancedDesignConfig</code></td>
       <td><code>{'{ enabled: false, slot: { elements: [] } }'}</code></td>
-      <td>このレベルの自由配置のデザインスロット。<code>enabled</code>のとき、スロットの要素が章扉を構成します。テキスト要素の中で<code>{'{titleText}'}</code>を使うと見出しのタイトル文字列を描画し、<code>{'{number}'}</code>、<code>{'{numberRoman}'}</code>などで書式付きの見出し番号を挿入します。</td>
+      <td>このレベル専用の自由配置デザインスロットです。<code>enabled</code>が<code>true</code>のとき、スロット内の要素が通常の見出しに代わって章扉を構成します。テキスト要素の中で<code>{'{titleText}'}</code>を使うと見出しタイトルが、<code>{'{number}'}</code>や<code>{'{numberRoman}'}</code>などを使うと書式化された番号が差し込まれます。</td>
     </tr>
     <tr>
       <td><code>advancedDesign.minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>段の流れの中で見出しに確保する最小の高さ。見出しは<code>max(design content bottom, minHeight)</code>を取り、その下に見出しの<code>marginBottom</code>（見出しスタイル、レベル、または<code>headings.marginBottom</code>から。既定では見出しのサイズの0.5 em）を加え、見出しが吸着する場合はその合計をベースライングリッドに切り上げます。そのため章扉は、要素が短い場合や、見出しより上でページ枠・塗り足し枠に固定されている場合でも、本文を押し下げる（あるいはページ全体を占める）ことができます。帯をちょうど<code>minHeight</code>の高さにするには、その<code>marginBottom</code>を0にし、<code>minHeight</code>をグリッドの行の整数倍にします。スロットが空でも、<code>enabled</code>がtrueなら常に適用します。デザインの内容の下端に何が含まれるかは、<a href="#確保する高さ">確保する高さ</a>を参照してください。</td>
+      <td>本文の流れの中で確保する最小の高さです。エンジンは<code>max(design content bottom, minHeight)</code>に見出しの<code>marginBottom</code>（見出しスタイル・レベル・<code>headings.marginBottom</code>から継承、既定<code>0.5 em</code>）を加え、吸着時はベースライングリッドに切り上げた高さを確保します。これにより、視覚要素が小さい場合やページ端・塗り足し端に固定されている場合でも、本文を押し下げたりページ全体を占めたりできます。帯の高さをちょうど<code>minHeight</code>に揃えたいときは<code>marginBottom</code>を<code>0</code>にし、グリッド行の整数倍を指定してください。<code>enabled</code>が<code>true</code>ならスロットが空でも適用されます。デザイン下端の算出方法は<a href="#確保する高さ">確保する高さ</a>を参照してください。</td>
     </tr>
   </tbody>
 </table>
 
-**ページと同じ高さの章扉**。確保する高さが段の末尾を越える場合（`minHeight`がページの高さに等しい表紙や、ページまたは塗り足しに固定されて仕上がり線まで伸びる画像や囲み）、章扉はページの残りを占めます。その後の本文は、2段組みでも1段半レイアウトでも、どの段でも次のページから始まります。したがって表紙の後に`:::pagebreak`は不要です（置いても害はなく、白ページは加わりません）。段内の見出し（`span: 'column'`）のデザインが段より高い場合はその段を占め、本文は次の段の頭から始まります。見出しのブロックは占めた段の末尾まで伸び、デザインはその帯に対してレイアウトされます。上端に固定した要素は固定位置にとどまり、帯に従う要素（帯の中央や下端に固定したもの、または高さが`'fill'`のもの）は、高さが収まるときに確保した高さに収まるのと同じように、見出しが占める範囲に収まります（postext 1.4までは、ブロックは本文の高さのままだったので、それらの要素はタイトル1つ分の高さの帯に対してレイアウトされ、その後の本文はデザインの下へ続いていました）。ページを占めるべきでないページの装飾（ページ全体にわたる小口側の帯、ページ下端の飾り）は、ヘッダーかフッターのデザインに入れてください。`'page'`または`'bleed'`に固定し、`pages: 'opener'`で表示すれば、章扉のページに描かれ、本文の場所は確保しません。
+**ページと同じ高さの章扉**。確保する高さが段の末尾を越える場合（ページ高さと同じ`minHeight`を指定した表紙や、仕上がり線まで伸びる裁ち落とし画像・枠など）、その見出しはページの残りをすべて占有します。後続の本文は、2段組でも1段半レイアウトでもすべての段が次のページから始まるため、表紙の直後に`:::pagebreak`を書く必要はありません（書いても空ページでの改ページは無視されるため、白ページが増えることはありません）。
 
-例：タイトルの上に「Chapter N」を表示する簡素な章扉です。
+同様に、段内の見出し（`span: 'column'`）のデザインが段の高さより大きい場合は、その段の残りを占有して次の段頭から本文が始まります。どちらの場合も、見出しブロックは占有した段の末尾まで伸びるため、帯の中央や下端に固定した要素や`'fill'`高さの要素は、確保した範囲全体に対して正しく配置されます（postext 1.4まではブロックが本文高さのままだったため、本文とデザインが重なることがありました）。なお、小口側のカラー帯やページ下端の飾りなど、本文領域を押し下げるべきではない装飾は、見出しではなくヘッダー／フッターの装飾として`'page'`や`'bleed'`に固定し、`pages: 'opener'`で配置してください。
+
+タイトルの上に「Chapter N」を添えるシンプルな章扉の例です。
 
 ```json
 {
@@ -452,20 +461,20 @@ headings: {
 }
 ```
 
-レベルのデザインスロットで使える見出しのプレースホルダー：
+見出しレベルのデザインスロットでは、次のプレースホルダーを利用できます。
 
-- `{titleText}`：見出しのプレーンテキスト（番号の接頭辞を除く）。タイトル中の強制改行（`\\`）は、章扉の帯でも段内のデザインでも、ここでは改行になります（postext 1.4までは、段内のデザインではスペースを出力し、高さは改行込みで測っていました）。非表示の見出しが段の中で折り返した行は、書いたとおりのタイトルに戻してつなぎます。語自身のハイフンの後で折り返した語はハイフンを残して後にスペースを入れず、段が分割した語は改行で加わったハイフンを除いて元の1語に戻します。段より広く、ノーブレークスペースの位置で分けられたまとまりはノーブレークスペースを取り戻し（`CapítuloXVIII`ではなく`Capítulo XVIII`）、それ以外の改行はスペース1つに戻します。postext 1.4までは改行がすべてスペースになったので、ハイフンで折り返したタイトルは`Word- Book`と出力され、そのようなタイトルの強制改行は失われていました。
-- `{number}`：レベルの`numberingTemplate`に従って書式化した番号。
-- `{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`：見出しのカウンター（テンプレートが何を出力するかにかかわらず、そのレベルの通し番号）を、ほかの数字の書式で表したもの。3番目の章なら`3`、`III`、`iii`、`C`、`c`となり、`numberingTemplate`の有無は問いません。番号を付けない見出し（`numbered: false`のスタイル）では空になります。
-- `{numberWords}`、`{numberWordsLower}`、`{numberOrdinalWords}`、`{numberOrdinalWordsLower}`：同じカウンターを語で綴ったもの。先頭を大文字にするか、すべて小文字にするかを選べます：*Three* / *three*、*Third* / *third*（[語で綴る番号](#語で綴る番号)を参照）。
-- `{numberHan}`：同じカウンターを、文書の`locale`の字体の漢数字で表したもの。`第{numberHan}回`と設定した章扉は12番目の章で第十二回と出力し、目次には`12`と載ります。
-- `{chapterNumber}`、`{chapterTitle}`、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、`{title}`、`{subtitle}`、`{author}`、`{publishDate}`：共通のメタデータのプレースホルダー。
-- `{attr.<key>}`：見出しの行そのものに書いた属性（`# Title {author="I. Zango Martín"}`）。なければ現在の章のH1の属性を使います。存在しない属性は、警告なしで空文字列になります。
-- `{boxText}`、`{boxText.<n>}`：囲みの内容。読むのは囲みスタイルのデザインだけです（[囲み › 囲みのデザイン](/ja/docs/configuration-callouts#囲みのデザイン)を参照）。見出しのデザインでは何も印字されません。
+- `{titleText}`：番号の接頭辞を除いた、見出しのプレーンテキストです。タイトル内の強制改行（`\\`）は、章扉の帯でも段内のデザインでも実際の改行として描画されます（postext 1.4までは、段内のデザインでは高さ計測に改行を含めつつ文字出力ではスペースに潰れていました）。段内で折り返された見出しを再構成する際は、元の表記が忠実に復元されます。語本来のハイフンで折り返した箇所は余分なスペースを入れずにハイフンを保ち、自動ハイフネーションで切れた語は結合し、ノーブレークスペースで折り返した箇所はノーブレークスペースに戻し（`CapítuloXVIII`ではなく`Capítulo XVIII`）、通常の折り返しは半角スペース1つに戻します（postext 1.4まではすべての折り返しがスペースになり、ハイフン折り返し部分が`Word- Book`になったり強制改行が失われたりしていました）。
+- `{number}`：レベルの`numberingTemplate`で生成された書式付きの番号です。
+- `{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`：`numberingTemplate`の有無にかかわらず、そのレベルの通し番号を別の数字体系で表します。第3章であれば`3`、`III`、`iii`、`C`、`c`になります（`numbered: false`の無番号見出しでは空文字になります）。
+- `{numberWords}`、`{numberWordsLower}`、`{numberOrdinalWords}`、`{numberOrdinalWordsLower}`：同じカウンターを語で綴ります。先頭大文字・すべて小文字のどちらも選べます（*Three* / *three*、*Third* / *third*。[語で綴る番号](#語で綴る番号)を参照）。
+- `{numberHan}`：文書の`locale`の字体に合わせた漢数字で表します。たとえば`第{numberHan}回`とした章扉は12番目の章で「第十二回」と出力し、目次には`12`と載ります。
+- `{chapterNumber}`、`{chapterTitle}`、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、`{title}`、`{subtitle}`、`{author}`、`{publishDate}`：共通の文書・ページメタデータです。
+- `{attr.<key>}`：見出し行に付けた属性（`# Title {author="I. Zango Martín"}`）を参照します。見出し自身に属性がなければ現在の章のH1の属性へフォールバックし、未定義の属性は警告なしで空文字になります。
+- `{boxText}`、`{boxText.<n>}`：囲みスタイル専用のプレースホルダーです（[囲み › 囲みのデザイン](/ja/docs/configuration-callouts#囲みのデザイン)を参照）。見出しのデザイン内では空文字になります。
 
-`{chapterNumber}`は、柱がその章について出力するものと同じ値を出力します。H1のレベル（またはスタイル）に`numberingTemplate`があればH1の番号、なければ章の序数（`1`、`2`…で、この章より前に組んだ章から続きます）で、番号を付けない章や、テンプレートが`''`のスタイルでは何も出力しません。見出しのデザインは、その見出しが属する章を読みます。レベル1の見出しは自身の章を、下位の見出しはその前にある最後のレベル1見出しの章を読みます。2つの章が1ページで接する場合も同じで、そのページの柱は後の章を出力します。章扉が確保する高さも、同じ値で測ります。postext 1.4までは見出しの番号の接頭辞（テンプレートがなければ空）で測っていたため、高さが`{chapterNumber}`に依存するデザインは確保した場所より高く描かれることがありました。また、デザインはページの章を出力していたので、1ページを共有する2つの章のうち最初の章に、2番目の章の番号が出ていました。
+`{chapterNumber}`は柱に出力される章番号と一致します。H1（またはそのスタイル）に`numberingTemplate`があれば書式化されたH1番号を、なければ章の通し番号（複数章をまたぐ書籍では`1`、`2`…）を出力し、無番号の章やテンプレートが`''`のスタイルでは空になります。見出しのデザインは自身の属する章を参照し（H1は自分自身、下位レベルは直前のH1を参照）、2つの章が1ページに同居する場合でも各章扉は正しく自分の章番号を読み取ります（ページの柱には後の章が出ます）。章扉の予約高さもこの正確な値で測られます。postext 1.4までは番号の接頭辞（テンプレートなしでは空）で高さを測り、ページ最終章の番号を読んでいたため、同居ページで高さのずれや番号の取り違えが起きることがありました。
 
-カウンターのプレースホルダーは、1章ずつ組んだ章をまたいで本全体に従います（`continuationAfter()`が引き継ぐカウンター）。見出しの`startAt`属性でリセットされます（**文書形式 › 見出しの属性**を参照）。流れと目次では`3.`と番号が付いたタイトルの上に、*Chapter III*と表示する章扉の例です：
+カウンターのプレースホルダーは、`continuationAfter()`で1章ずつ組む場合も書籍全体を通して引き継がれ、見出しの`startAt`属性によるリセットも反映されます（**文書形式 › 見出しの属性**を参照）。次の例では、本文や目次で`3.`と番号付けした見出しに対し、章扉ではタイトルの上に*Chapter III*と表示します。
 
 ```ts
 {
@@ -486,20 +495,20 @@ headings: {
 
 #### 確保する高さ
 
-詳細デザインを設定した見出しは、ほかのブロックと同じように段の中で場所を取り、その後の本文はその下から始まります。その場所は次の3つの高さのうち最も高いもので、いずれも見出しの上端（ページの最初に来る章扉では版面の上端）から下へ測ります：
+`advancedDesign`を持つ見出しは、ほかのブロック要素と同様に段内で縦方向の高さを確保し、後続の本文をその下に配置します。確保される高さは、見出しの上端（ページ先頭の章扉では版面の上端）から下向きに測った次の3つの値のうち最大のものです。
 
-1. レベルの文字組みで組んだ見出し自身の本文（デザインの下に隠れますが、行は保ちます）。
-2. デザインの内容の下端：数に入る要素（後述）のうち、最も低い下辺。
+1. レベルの文字組みで組んだ見出し本来のテキスト高さ（デザインの下に隠れますが、最小行数として高さを支えます）。
+2. デザイン内容の下端（後述の「高さに数えられる要素」のうち最も低い下辺）。
 3. `advancedDesign.minHeight`。
 
-その後に見出しの`marginBottom`（見出しスタイル、レベル、または`headings.marginBottom`から。既定は0.5 em）を加え、見出しが吸着する場合はベースライングリッドに切り上げます。章扉（`span: 'page'`）では、同じ帯をページのすべての段で空けておきます。段に収まる段内の見出しでは、デザインはちょうどその高さの見出しの矩形の中にレイアウトされます。
+さらに見出しの`marginBottom`（見出しスタイル・レベル・`headings.marginBottom`から継承、既定`0.5 em`）を加え、吸着が有効ならベースライングリッドに切り上げます。章扉（`span: 'page'`）ではこの帯がすべての段にわたり確保され、段内に収まる`span: 'column'`見出しではその正確な高さの矩形の中でデザインが組まれます。
 
-**数に入る要素**。デザインの要素は、テキスト、罫線、ボックス、画像のいずれもすべて数に入ります（postext 1.4までは`image`要素は数に入らなかったので、`minHeight`で押さえない限り、本文が帯の画像に重なって始まることがありました）。ただし、次のものは除きます：
+**数に入る要素**。テキスト、罫線、ボックス、画像など、デザイン内の要素は原則としてすべて高さの計算に含まれます（postext 1.4までは`image`要素が含まれず、`minHeight`がないと本文が帯画像に重なることがありました）。例外は次の2種類だけです。
 
-- **`reserve: false`の要素**：本文の下に敷いてよい装飾。
-- **帯そのものに従う要素**：コンテナーの中段（`left`、`center`、`right`）または下段（`bottom-left`、`bottom`、`bottom-right`）に固定した要素、高さをコンテナーに対する`'fill'`とした要素（高さのないボックスや縦罫線は既定でコンテナーを満たします）、およびそれらに固定した要素。コンテナーは確保した帯なので、これらは帯の下端に置かれるか、帯全体にわたります。帯の下の罫線や、タイトルの背後の色付きのパネルなどです。高さに従うだけで、高さを決めることはありません。ただし、そのうち自身の高さを保つテキストには、それでも場所が必要です。帯の下端に固定したタイトルは帯を少なくともタイトルの高さにするので、タイトルが見出しの上端より上から始まることはありません。`minHeight: 36mm`でタイトルを`bottom-left`に固定すると、見出しの矩形は36 mmに`marginBottom`を加え、グリッドに切り上げた高さになり、タイトルはそのボックスの下端、つまり続く本文のすぐ上に置かれます。`minHeight`がなければ、見出し自身の本文より多くの行を使うタイトルは、帯をタイトルの深さまで広げます。postext 1.4までは、このようなタイトルは見出しの上にある本文に重ねて上方向に描かれていました。帯に従うボックス、罫線、画像にはこのような下限はないので、下端に固定したパネルが見出しより上まで届くことがあります。
+- **`reserve: false`を付けた要素**：本文の背後に敷く装飾として扱い、場所を確保しません。
+- **帯の高さに追従する要素**：コンテナーの中段（`left`、`center`、`right`）や下段（`bottom-left`、`bottom`、`bottom-right`）に固定した要素、高さをコンテナーに対する`'fill'`にした要素（高さ未指定のボックスや縦罫線の既定値）、およびそれらをアンカーにして配置した要素です。コンテナー自身が「確保された帯」にあたるため、帯の下の区切り罫やタイトル背面の塗りパネルなどは帯を決めるのではなく、帯の高さに追従します。ただしテキスト要素だけは自身の高さ分の下限を持つため、下端に固定したタイトルが見出し上端より上にはみ出して先行する本文に重なることはありません。たとえば`minHeight: 36mm`でタイトルを`bottom-left`に置くと、帯は36 mmに`marginBottom`を足してグリッドに切り上げた高さになり、タイトルはその下端（本文のすぐ上）に収まります。`minHeight`を省いた場合も、複数行のタイトルならタイトルの高さ分だけ帯が広がります（postext 1.4までは下端固定のタイトルが上方向にはみ出して先行テキストに重なることがありました）。一方、テキスト以外の追従要素（ボックス・罫線・画像）には下限がないため、下端固定の背景パネルを意図的に見出しの上端より高く伸ばすこともできます。
 
-ページと塗り足しに固定した要素は、見出しの上端より下へどれだけ届くかで数えます。見出しより上で終わるページ上部の帯は何も数えず、見出しを越えて伸びる塗り足しいっぱいの画像は、本文をその下辺まで押し下げます。ページの低い位置にあるものも同じです。ページの下端から25 mm上にある印章、ページ全高にわたる側面の帯、枠などはページをその下辺まで確保するので、本文はたいてい次のページから始まります。このような装飾には`reserve: false`を付け（描画はされ、ほかの要素はそれに固定できます）、見出しに必要な場所はテキスト要素か`minHeight`で与えてください：
+`'page'`や`'bleed'`に固定した要素は、見出しの上端より下にどれだけ張り出しているかで数えます。見出しより上で完結するページ上部の飾りは高さに加算されませんが、見出しを越えて下に伸びる裁ち落とし画像は、その下端まで本文を押し下げます。ページ下端から25 mm上の印章やページ全高の飾り帯・外枠なども同様で、そのままではページ全体を確保して本文を次ページへ送ってしまいます。こうしたページ装飾には`reserve: false`を指定し（描画や他要素のアンカー参照は引き続き機能します）、見出しに必要なスペースはテキスト要素か`minHeight`で確保してください。
 
 ```json
 {
@@ -512,17 +521,21 @@ headings: {
 }
 ```
 
-確保しない要素に固定した要素は、それ自身にも印を付けない限り数に入ります（印章に付けたキャプションには、それ自身の`reserve: false`が必要です）。
+`reserve: false`はアンカー先の子要素へは伝播しません。印章に付けたキャプションも場所を確保させたくない場合は、キャプション側にも`reserve: false`を指定してください。
 
-**描画される位置**。章扉のデザイン（`span: 'page'`）は本文より先に描画されるので、何も確保しない装飾は本文の下に敷かれます。段内の見出しのデザインは見出しのブロックとともに描画され、段の中で先行するブロックより手前、後続のブロックより奥に描かれます。段の末尾より上であれば、左右の余白、天の余白、塗り足し、隣の段のどこに置いてもかまいません。流れはそこで終わるので、CanvasでもPDFでも段の末尾で切れます（後述の**段より高い場合**を参照）。postext 1.4までは、CanvasとPDFは段の上端でも切っていたため、ページや塗り足しの上端に固定した帯は左右の余白には伸びても、天の余白で止まっていました。ページの下端に固定する装飾は、章扉か、`pages: 'opener'`を指定したフッターのデザインに入れてください。
+**描画順とクリッピング**。章扉のデザイン（`span: 'page'`）は本文より先に描かれるため、場所を確保しない装飾は自然に本文の背景へ回ります。段内の見出しデザインは流れの順序どおり、先行ブロックより手前・後続ブロックより奥に描かれ、段末より上であれば左右余白・天余白・塗り足し・隣段のどこへでも張り出せます。段末より下はCanvas・PDFともにクリッピングされます（後述の**段より高い場合**を参照。postext 1.4までは段頭でもクリップされていたため、天余白へ伸ばした帯が途中で切れていました）。ページ下端に固定する装飾は、章扉または`pages: 'opener'`を指定したフッターのデザインに配置してください。
 
-**段より高い場合**。確保する高さが段の末尾を越える場合（ページと同じ高さの`minHeight`、仕上がり線まで伸びる画像や枠）、見出しはページ（章扉ではすべての段）または段（段内の見出し）の残りを占め、その後の本文は次のページまたは段から始まります。見出しのブロックは段の末尾まで伸び、本文の高さに切り詰められることはないので、デザインがレイアウトされる帯は占めた範囲そのものです（`minHeight`も含め、末尾まで）。ページそのものより高いデザイン（小さな画面用ページの長いリードなど）は、それでもページの末尾で切れます（段内のデザインは段の末尾で切れます）。Sandboxはこれを**検査**パネルで**見出しのデザインの欠け**として示します。レイアウト自体は警告を出しません。ページを占める表紙はよくある使い方で、失うものもないからです。ただし、どのホストでも組み上がったレイアウトに同じ検査を行えます。`collectHeadingDesignCuts(doc)`は、デザインのテキストがページの仕上がりの末尾（`where: 'page'`、章扉）または段の末尾（`where: 'column'`）を越えている見出しごとに`{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }`を1つ返し、`formatWarning`がそれぞれを説明します。[幅と詳細デザイン](#幅と詳細デザイン)の**ページと同じ高さの章扉**を参照してください。
+**段より高い場合**。確保する高さが段末を越える場合（ページ高と同じ`minHeight`や全面画像・外枠など）、見出しはページ（章扉なら全段）または段（段内見出し）の残りをすべて占有し、後続の本文は次のページまたは段から始まります。見出しブロックは占有した段末まで拡張されるため、帯追従の要素もその末尾までを使って配置されます。
 
-**段いっぱいを占める見出し。** 段内の見出し（`span: 'column'`）が確保する高さが段の下端まで届き、そのため見出しのあとの本文が次の段か次のページから始まるとき、内容の警告`headingClaimsColumn`（`level`、`element`）が出ます。`element`は最も下まで届くデザイン要素のidで、高さを`minHeight`が決めている場合はありません。その要素が飾りなら`reserve: false`を指定し、`minHeight`を下げるか、ページが見出しのものになる意図ならそのレベルに`span: 'page'`を指定してください。ページ幅の章扉は意図してページを占めるので対象外です。1段組みのページでは段がそのままページなので、そこにある見出しも、明示的な区切り（`:::pagebreak`、`breakBefore`、改段）が続く見出しも対象外です。Sandboxはこれを**検査**パネルで**見出しのデザインが段全体を占めている**として示します（postext 1.43以降）。
+デザインのテキスト自体がページや段の高さすら超えてしまう場合（小型画面向けページの長文リードなど）は、Canvas・PDFの描画時に仕上がり線や段末で切り取られます。レイアウト自体はエラーにしませんが（表紙など意図してページを満たす用途が多いため）、Sandboxでは**検査**パネルに**見出しのデザインの欠け**として表示されます。ホスト側でも組み上がり後の文書に`collectHeadingDesignCuts(doc)`を実行すれば、溢れた見出しごとに`{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }`（`where`は章扉が`'page'`、段内見出しが`'column'`）を取得し、`formatWarning`で整形できます（[幅と詳細デザイン](#幅と詳細デザイン)の**ページと同じ高さの章扉**も参照）。
 
-**サイド段**。サイド段がフロートを受け持つ（`sideColumnRole: 'floats'`）1段半レイアウトでは、段内の見出しのデザインのうちサイド段に立つ要素（教科書の章扉で、小口側の余白の段にページ基準で固定した章番号など）が、サイド段に積まれるフロートを遠ざけます。見出しの後にそのページが置く`span: 'side'`の図、表、囲みは、そのような要素からフロートの間隔1つ分を空けます。積み重ねで決まる位置で要素より上に収まればそこにとどまり、収まらなければ要素の下へ回り、サイド段の残りにそこで収まらなければ次のページを待ちます。そのため、サイド段の頭にある章番号は積み重ね全体をその下に置き、ページの下のほうにある見出しの脇の余白に掛けた節番号は、サイド段の頭をそのページが引用する図に譲ります（余白の図は引き続きページの上端に置かれます）。見出しを置く時点でサイド段がすでに持っているものは動かしません。ページの前のほうで積まれ、見出しの要素まで届く図はそのまま要素の下に残るので、ページの途中でサイド段に要素が立つデザインでは、図を見出しの後で引用してください。`reserve: false`の要素は、本文に対してと同じくサイド段も空けたままにします。章扉（`span: 'page'`）ではこのような配慮は不要です。その帯はサイド段を含むすべての段で確保されるからです。postext 1.4までは、このような章扉で引用したサイドの図は、サイド段の頭、章番号の上に置かれていました。
+**段いっぱいを占める見出し**。段内の見出し（`span: 'column'`）が段の残りをすべて使い切り、続く本文を次の段またはページへ押し出すと、内容警告`headingClaimsColumn`（`level`と、最も下へ伸びた要素の`element` ID。`minHeight`が原因の場合は省略）が出ます。飾り要素なら`reserve: false`を付けるか`minHeight`を下げ、見出しでページ全体を占有させたい意図であれば`span: 'page'`に切り替えてください。意図してページを取る`span: 'page'`の章扉、段とページが同じである1段組みページ、直後に明示的な区切り（`:::pagebreak`、`breakBefore`、改段）が続く見出しは警告の対象外です。Sandboxでは**検査**パネルに**見出しのデザインが段全体を占めている**と表示されます（postext 1.43以降）。
 
-**表紙**。ページを埋める表紙の見出し（ページと同じ高さの`minHeight`、またはデザイン内のページ全面の画像）は、こうして1段組みでも多段組みでも、それだけで後の本文を次のページへ送ります。直後の`:::pagebreak`は任意で、害もありません。まだ空のページでの改ページは何もしないので、白ページが加わることはありません。必要になるのは、表紙のデザインがページの末尾まで届かず、それでも本文を新しいページから始めたい場合だけです。
+**サイド段との関わり**。サイド段にフロートを置く1段半レイアウト（`sideColumnRole: 'floats'`）では、段内見出しのデザインのうちサイド段へ張り出す要素（教科書の章扉で小口側の余白段に置いた大きな章番号など）が、サイド段のフロートを自動で避けます。見出しの後ろでそのページに配置される`span: 'side'`の図・表・囲みは、そのデザイン要素からフロート間隔1つ分を空けて配置され、要素の上に収まればそこへ、収まらなければ要素の下へ、残りが足りなければ次ページへと送られます。
+
+したがって、サイド段の天に置いた章番号はフロートの積み上げ全体をその下へ押し下げ、ページ中ほどの見出し脇に置いた節番号は、先に引用された図にサイド段の上端を譲ります。見出しの時点で既に置かれたフロートは遡って動かさないため、ページ途中のサイド要素と組み合わせる場合は、図を見出しの後ろで引用するのが効果的です。`reserve: false`を付けた要素はサイド段にも影響せず、`span: 'page'`の章扉では全段が帯として確保されるため個別の配慮は不要です（postext 1.4までは、こうした章扉で引用したサイド図が章番号の上に重なることがありました）。
+
+**表紙**。ページを満たす表紙見出し（ページ高の`minHeight`や全面画像）は、1段組でも多段組でもそれだけで後続の本文を次ページへ送ります。直後に`:::pagebreak`を添えても害はありません（空ページでの改ページは何もしないため白ページは増えません）が、本当に必要なのは表紙デザインがページ下端まで届かないのに本文を次ページから始めたいときだけです。
 
 ```md
 # Annual report 2026 {style="cover"}
@@ -532,19 +545,19 @@ headings: {
 # Letter from the chair
 ```
 
-本文に組んだ目次ページで、タイトルを見出しデザインで描く場合にも、同じことが起こります。塗り足しに固定して仕上がり線まで届くボックスは、段の全体を確保してしまい、目次の最初の項目が次のページに送られて、ページが空になります。そのボックスには`reserve: false`を付けてください。目次に紙面全体の地が必要なら、[テンプレートページ](/ja/docs/composed-pages)の枠に組むほうが向いています。テンプレートの装飾は文字の下に描かれ、目次が使うどのページにもあります。
+本文の流れの中に組む目次ページで見出しデザインを使う場合も同様です。塗り足しまで伸ばした背景ボックスに`reserve: false`を付け忘れると、見出しだけで段全体が占有され、目次の最初の項目が次ページへ飛ばされて最初のページが空になってしまいます。複数ページにまたがる目次すべてに共通の背景を敷きたい場合は、見出しデザインではなく[テンプレートページ](/ja/docs/composed-pages)の枠に目次を組むほうが適しています。テンプレートの背景装飾は文字の下に描かれ、目次が使うすべてのページに自動で適用されます。
 
 #### 囲みと枠の中の見出し
 
-囲み（`:::callout`）や[テンプレートページ](/ja/docs/composed-pages)の枠の中にある見出しも、そのデザインで描かれます。レベルまたは見出しスタイルの`advancedDesign`が、見出しの行の代わりにタブ、帯、罫、`{titleText}`を置くのは、ページの段の中と同じです。デザインは見出し自身の矩形を基準に組まれ、その幅は囲みの本文の幅です。囲みはデザインが必要とする高さを確保します。見出しの文字、デザインの内容の下端、`minHeight`のうち最も高いものです（[確保する高さ](#確保する高さ)）。囲みにはベースライングリッドがないので、この高さはグリッドの行に切り上げられません。その後に見出しの`marginBottom`が続くのは、囲みの中のほかの見出しと同じです。負のオフセットでコンテナーに固定した要素は見出しの矩形からはみ出し、囲みの内側余白やタブの上に重なります。囲みはそれを切りませんが、枠の内容が枠の下端を越える場合は別で、あふれた枠は中身をすべて切り取ります。`'page'`や`'bleed'`に固定した要素は、引き続きページを基準にします。
+囲み（`:::callout`）や[テンプレートページ](/ja/docs/composed-pages)の枠の中にある見出しでも、レベルまたは見出しスタイルの`advancedDesign`がそのまま機能し、通常の見出し行の代わりにタブ・帯・罫・`{titleText}`を描画します。デザインは見出し自身の矩形（幅は囲み本文の幅）を基準に組まれ、囲みは見出し文字の高さ・デザイン下端・`minHeight`のうち最大の高さ（[確保する高さ](#確保する高さ)）に`marginBottom`を加えた場所を確保します。囲み内にはベースライングリッドがないため、グリッドへの切り上げは行われません。コンテナー基準で負のオフセットを指定した要素は囲みの内側余白やタブの上にはみ出して描かれます（枠の内容が枠高を越えて溢れた場合のみクリップされます）。`'page'`や`'bleed'`基準の要素は引き続きページ全体を基準に配置されます。
 
-囲みの中の`span: 'page'`見出しは、段の見出しと同じように囲みの幅で組まれます。囲みはページも扉の帯も開きません。見出しスタイルは引き続き見た目を決めますが、囲みの中の見出しはスタイル付きの節を始めません。柱、ページの役割、章の`{attr.…}`の値は、これまでどおり本文の流れの見出しから取られます。デザインで描かれる見出しの行と行の間で、囲みが分割されることはありません。
+囲みの中では`span: 'page'`見出しも段見出しと同じく囲みの幅で組まれ、改ページや章扉の帯、スタイル付きセクションは開きません。柱、ページの役割、章の`{attr.…}`は引き続き本文の流れの見出しが担当します。なお、デザインで描画された見出しの途中で囲みが分割されることはありません。
 
-再調整の段階（`fit.minScale`）で文字が縮小される枠では、デザインも文字と一緒に縮小され、ページに固定した要素はページの角に留まり、そのオフセットも同じ比率になります。回転した枠ではデザインも一緒に回転します。見開きでは、向かいのページに見える枠の半分にもデザインが描かれます。デザインが印字したタイトルをクリックすると、見出しのMarkdownに移ります（`sourceAt`）。postext 1.36までは、囲みの見出しはデザインなしで組まれていました。固定・フロート・テンプレートページの囲みはデザインを描かず、見出しスタイルのデザインはどの囲みにも描かれず、レベルのデザインは段の中の囲みで見出しの文字の高さに押し込まれ、後に続く内容に重なっていました。現在の動作はpostext 1.37以降のものです。
+再調整段階（`fit.minScale`）で文字が縮小される枠では見出しデザインも同率で縮小され、ページ固定の要素はページの角にとどまったままオフセットだけ同じ倍率で縮みます。回転した枠ではデザインも回転し、見開きをまたぐ分割枠では反対側のページにもデザインが引き継がれます。デザイン上のタイトルをクリックすれば、元のMarkdown見出し（`sourceAt`）へ移動できます。postext 1.36までは囲み内の見出しにデザインが適用されず、段内囲みでは文字高さに潰れて後続要素と重なっていました（現在の動作はpostext 1.37以降）。
 
 ### 語で綴る番号
 
-番号付けテンプレートの2つの接尾辞は、カウンターを文書の言語（最上位の`locale`、なければハイフネーションのロケール。[文書の言語](/ja/docs/configuration-language#文書の言語)を参照）の語で書きます。基数には`words`、序数には`ordinal`を使います。文字の`A` / `a`と同じく、接尾辞の大文字・小文字が語の大文字・小文字を決めます：
+番号テンプレートには、見出しカウンターを文書の言語（最上位の`locale`、未設定時はハイフネーションのロケール。[文書の言語](/ja/docs/configuration-language#文書の言語)を参照）の「語」で綴る2つの接尾辞があります。基数には`words`、序数には`ordinal`を使い、アルファベットの`A` / `a`と同様に、接尾辞の大文字・小文字の表記が出力の大文字・小文字を決めます。
 
 <table>
   <thead>
@@ -565,15 +578,21 @@ headings: {
   </tbody>
 </table>
 
-英語、スペイン語、フランス語、イタリア語、ドイツ語、カタルーニャ語、ポルトガル語、ギリシャ語、ロシア語、ウクライナ語、ベラルーシ語、ブルガリア語、セルビア語、マケドニア語、中国語、日本語、アラビア語は語で綴ります。ほかの言語は、組み込みの表の続き文字列と同じく英語の語を使います。中国語は`locale`の字体に従い、`simp-chinese-informal`または`trad-chinese-informal`の通常の漢数字（一万 / 一萬）で書き、序数の前に第を付けます。漢字には大文字・小文字がないので、接尾辞の3つの書き方は同じ結果になります。英語はアメリカ式です（*one hundred five*、*and*なし）。スペイン語は、*capítulo*や*libro*に番号を付けるときと同じく既定では男性形を使い（*capítulo primero*、*tercero*、*veintiuno*）、13から29の序数はRAEが推奨するとおり1語で書きます（*decimotercero*、*vigesimoprimero*）。ギリシャ語は単調表記で、*κεφάλαιο*に番号を付けるときと同じく既定では中性を使います（*Κεφάλαιο πρώτο*、*είκοσι ένα*）。`-feminine`と`-masculine`は*ενότητα*や*τόμος*に一致させ（*πρώτη*、*πρώτος*）、大文字ではアクセントを落とし（*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*）、古代ギリシャ語（`grc`）も同じ語を使います。スラブ系の6言語は、章を表すそれぞれの名詞に語を一致させます。ロシア語とブルガリア語では女性（*Глава первая*、*Глава двадесет и първа*）、ウクライナ語とベラルーシ語では男性（*Розділ перший*、*Раздзел першы*）、セルビア語とマケドニア語では中性（*Поглавље прво*、*Поглавје прво*）で、`-masculine`、`-feminine`、`-neuter`は別の名詞に一致させます（*Том первый*）。基数は999 999まで、スペイン語・カタルーニャ語・ポルトガル語・ギリシャ語・スラブ系言語の序数は999まで語で綴り、それより大きい数は数字で出力します。
+Postextは次の17言語で数詞の綴りに対応しています：英語、スペイン語、フランス語、イタリア語、ドイツ語、カタルーニャ語、ポルトガル語、ギリシャ語、ロシア語、ウクライナ語、ベラルーシ語、ブルガリア語、セルビア語、マケドニア語、中国語、日本語、アラビア語。それ以外のロケールでは（組み込みの表の続きラベルと同様に）英語の語を用い、対応範囲を超える大きな数はアラビア数字で出力します。
 
-フランス語は伝統的な綴りで書き（*vingt et un*、*soixante et onze*、*quatre-vingts*、*deux cent un*）、1の序数は*premier*です（*Chapitre premier*。ただし*vingt et unième*）。イタリア語は数を1語で書き（*ventuno*、*ventitré*、*duemilaventiquattro*。*primo*、*ventunesimo*）、ドイツ語も同様です（*einundzwanzig*、*hunderteins*。*erste*、*einundzwanzigste*）。スイスのドイツ語（`de-CH`）では*ß*を*ss*と書きます。カタルーニャ語はIECに従い（*vint-i-u*、*dos-cents*。*primer*、*cinquè*、*vint-i-unè*）、ポルトガル語は`locale`がほかの地域を示さない限りブラジル式で（*dezesseis*。`pt-PT`では*dezasseis*）、序数はラテン系の形です（*vigésimo primeiro*）。カタルーニャ語とポルトガル語の序数は、スペイン語と同じく999まで綴ります。
+- **英語**：アメリカ英語の表記（*one hundred five*、*and*なし）に従います。基数は999 999まで対応します。
+- **スペイン語**：*capítulo*や*libro*に合わせる男性形が既定です（*capítulo primero*、*tercero*、*veintiuno*）。13〜29の序数はRAEの推奨どおり1語で綴ります（*decimotercero*、*vigesimoprimero*）。基数は999 999まで、序数は999まで対応します。
+- **フランス語**：伝統的な正書法（*vingt et un*、*soixante et onze*、*quatre-vingts*、*deux cent un*）を用い、1の序数は*premier*になります（*Chapitre premier*、ただし*vingt et unième*）。
+- **イタリア語**：合成数を1語で綴ります（*ventuno*、*ventitré*、*duemilaventiquattro*。序数は*primo*、*ventunesimo*）。
+- **カタルーニャ語・ポルトガル語**：カタルーニャ語はIEC正書法に従います（*vint-i-u*、*dos-cents*。序数は*primer*、*cinquè*、*vint-i-unè*）。ポルトガル語は`locale`で地域が指定されない限りブラジル式（*dezesseis*、`pt-PT`では*dezasseis*）となり、序数はラテン系の形（*vigésimo primeiro*）を用います。どちらも序数は999まで対応します。
+- **ロマンス諸語の性修飾子**：女性名詞に合わせるには`-feminine`（または`-f`）を付けます（イタリア語の`Parte {1:ordinal-f}` → *Parte prima*、フランス語の`{1:Ordinal-f} partie` → *Première partie*。ほかに*veintiuna*、*vint-i-una*、*duzentas*）。既定は男性形（`-masculine` / `-m`）です。
+- **ドイツ語**：合成数を結合して書き（*einundzwanzig*、*hunderteins*。序数は*erste*、*einundzwanzigste*）、スイスドイツ語（`de-CH`）および全大文字（`{1:WORDS}`）では*ß*を*ss* / *SS*に置き換えます。基数は無変化で言語規則どおり小文字始まり（`Kapitel {1:words}` → *Kapitel eins*。文頭大文字には`{1:Words}`を使用）です。序数は修飾子なしでは定冠詞後の弱変化語尾を取り（`Das {1:ordinal} Kapitel` → *Das erste Kapitel*）、無冠詞名詞の前では`-masculine`（*Erster Teil*）、`-feminine`（*Erste Lektion*）、`-neuter`（`-n`、*Erstes Kapitel*）で語尾を切り替えます。
+- **ギリシャ語**：既定では*κεφάλαιο*に合わせた単調表記の中性形を用い（*Κεφάλαιο πρώτο*、*είκοσι ένα*）、全大文字ではアクセントを落とします（*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*）。*ενότητα*や*τόμος*には`-feminine` / `-masculine`（*πρώτη*、*πρώτος*）を使い分けます。古代ギリシャ語（`grc`）も同じ語形を用います。序数は999まで対応します。
+- **スラブ系言語**：各言語で「章」を表す名詞の性に既定値が一致します。ロシア語・ブルガリア語は女性（*Глава первая*、*Глава двадесет и първа*）、ウクライナ語・ベラルーシ語は男性（*Розділ перший*、*Раздзел першы*）、セルビア語・マケドニア語は中性（*Поглавље прво*、*Поглавје прво*）です。別の名詞に合わせるときは`-masculine`、`-feminine`、`-neuter`を指定します（*Том первый*）。基数は999 999まで、序数は999まで対応します。
+- **中国語・日本語**：中国語は`locale`の字体に応じて`simp-chinese-informal`または`trad-chinese-informal`の漢数字（一万 / 一萬）を用い、序数には「第」を冠します。漢字には大小文字の区別がないため、接尾辞の3パターンの書き分けは同じ結果になります。
+- **アラビア語**：数える名詞の性に合わせ、`-feminine`（`-f`）または`-masculine`（`-m`、既定）を指定します。`-classical`を添えると、ブーラーク版や多くのエジプト刊本にならい、百を現代のمئةではなくمائةと綴ります（修飾子は`{1:ordinal-f-classical}`のように組み合わせ可能）。`{1:ordinal}`は見出し用の限定・主格の序数を出力し（`الفصل {1:ordinal}` → *الفصل الأول*、*الفصل الحادي عشر*、*الفصل الحادي والعشرون*、`الليلة {1:ordinal-feminine}` → *الليلة الأولى*、*الليلة الحادية عشرة*、*الليلة الحادية والعشرون*、*الليلة المئتان*）、100を超えると古典的な「〜の後の」構文になります（*الليلة الخامسة والأربعون بعد الثلاثمئة*、*الليلة الحادية بعد الألف*）。`{1:words}`は基数を出力します（واحد وعشرون。女性形はإحدى عشرة、واحدة وعشرون）。序数は9 999まで、基数は99 999まで対応し、大文字・小文字の区別がないため接尾辞の大小文字では変化しません（`-classical`は他言語では無視され、性修飾子はロマンス諸語・ドイツ語・ギリシャ語・スラブ系言語・アラビア語以外では無視されます）。なお、デザインのプレースホルダー`{numberWords}`と`{numberOrdinalWords}`は常に男性形を出力するため、女性形のアラビア語章扉を作る際はレベルの`numberingTemplate`に序数を書き、`{number}`で出力してください。
 
-ロマンス諸語は性の修飾子を読みます。`-feminine`（または`-f`）は語を女性名詞に一致させ（`Parte {1:ordinal-f}`はイタリア語で*Parte prima*、`{1:Ordinal-f} partie`はフランス語で*Première partie*。同様に*veintiuna*、*vint-i-una*、*duzentas*）、`-masculine`（`-m`）が既定です。ドイツ語の基数は変化しません（*Kapitel eins*）が、序数は変化します。修飾子がなければ冠詞の後の語尾で、3つの性で同じ形です（`Das {1:ordinal} Kapitel`は*Das erste Kapitel*）。冠詞のない名詞の前では、`-masculine`が*Erster Teil*、`-feminine`が*Erste Lektion*、`-neuter`（`-n`）が*Erstes Kapitel*になります。ドイツ語の数詞は言語の規則どおり小文字で書きます（`Kapitel {1:words}`は*Kapitel eins*）。`{1:Words}`は見出しの先頭に来る語のために頭文字を大文字にし、`{1:WORDS}`はßをSSと書きます。
-
-アラビア語の数は数える名詞と性が一致するので、接尾辞に修飾子を付けます。女性名詞には`-feminine`（または`-f`）、男性名詞には`-masculine`（`-m`、既定）を使います。`-classical`は、ブーラーク版や多くのエジプトの刊本と同じく、百を現代のمئةではなくمائةと綴ります。`{1:ordinal}`は、見出しで使う限定・主格の序数を書きます。`الفصل {1:ordinal}`は*الفصل الأول*、*الفصل الحادي عشر*、*الفصل الحادي والعشرون*となり、`الليلة {1:ordinal-feminine}`は*الليلة الأولى*、*الليلة الحادية عشرة*、*الليلة الحادية والعشرون*、*الليلة المئتان*となります。100を超えると、古典的な「〜の後の」の定型になります：*الليلة الخامسة والأربعون بعد الثلاثمئة*、*الليلة الحادية بعد الألف*。`{1:words}`は基数を書きます（واحد وعشرون。女性形はإحدى عشرة、واحدة وعشرون）。序数は9 999まで、基数は99 999まで語で綴ります。修飾子は組み合わせられます（`{1:ordinal-f-classical}`）。ロマンス諸語とドイツ語は性の修飾子だけを読み（上記参照）、ほかの言語では無視されます。アラビア語には大文字がないので、接尾辞の大文字・小文字は何も変えません。デザインのプレースホルダー`{numberWords}`と`{numberOrdinalWords}`は男性形を書きます。女性形の章扉では、レベルのテンプレートに序数を入れて`{number}`で出力してください。
-
-見出しのデザインでは、`{numberWords}` / `{numberWordsLower}`と`{numberOrdinalWords}` / `{numberOrdinalWordsLower}`が見出しのカウンターを同じように綴るので、目次には`1`と載せたまま、章扉には*Chapter One*と表示できます。大文字にするには、テキスト要素の`textTransform: 'uppercase'`を使います：
+デザインスロットの中でも、`{numberWords}` / `{numberWordsLower}`と`{numberOrdinalWords}` / `{numberOrdinalWordsLower}`は同じ規則で番号を綴ります。これにより、目次ではコンパクトに`1`と示しつつ、章扉では*Chapter One*と大きく見せる表現が可能です。すべて大文字にするには、テキスト要素に`textTransform: 'uppercase'`を指定します。
 
 ```ts
 // Spanish novel: "CAPÍTULO PRIMERO" above the title, "1." in the contents.

@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：本文',
   sidebarTitle: '本文',
-  description: '本文の文字組み：フォント、サイズと行送り、色、インデント、引用ブロック、詩、タブ位置、ドロップキャップ',
+  description: '本文の文字組みと版面の基礎：書体、文字サイズと行送り、文字色、字下げと段落間隔、両端揃えと改行規則、引用ブロック、詩、タブ位置、ドロップキャップ',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '28分',
   order: 7,
   parent: 'configuration',
-  plainSummary: "このページでは、本の本文の設定を説明します。本文のフォント、文字の大きさ、行の間隔と、太字やイタリックの語の色を選びます。行の初めの字下げと、段落と段落のあいだの空きを決めます。本文から離して組む引用、詩、列をそろえて並べる文字のためのタブ位置、章の初めに置く大きな最初の文字も扱います。ハイフネーション、見出し、リストは、それぞれ別のページで説明します。",
+  plainSummary: "このページでは、書籍や出版物の骨格となる本文（`bodyText`）の文字組み設定を解説します。書体や文字サイズ、行送り、太字・イタリック・相互参照に使う配色といった基本から、字下げや段落間隔、両端揃えの調整、さらには語間や行末を美しく整える細かな組版ルールまでを網羅しています。あわせて、引用ブロックや1行ずつ組む詩、桁揃えに便利なタブ位置、章頭に設けるドロップキャップの仕様も各セクションで詳しく取り上げます。ハイフネーション、見出し、リストの設定については、それぞれ専用のページを参照してください。",
 };
 
 # 設定：本文
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 本文
 
-`bodyText`プロパティは、すべての段落テキストの文字組みを制御します。
+`bodyText`セクションは、出版物の土台となる本文全体の文字組みを定義します。書体、文字サイズ、行送りといった基本設計から、字下げ、両端揃えの許容範囲、行末や語間の細かな組版ルールまで、ここで一括して制御します。
 
 <Illustration name="TypographyScale" data='{"title": "文字サイズの階層", "desc": "H1から小さな文字まで、見出し、本文、キャプションの相対的なサイズを示す文字サイズの階層。", "caption": "一貫したサイズの階層があれば、構造がひと目で読み取れます。", "rows": [{"role": "H1", "sample": "見出し1", "size": "32px"}, {"role": "H2", "sample": "見出し2", "size": "24px"}, {"role": "H3", "sample": "見出し3", "size": "20px"}, {"role": "本文", "sample": "本文テキスト", "size": "16px"}, {"role": "小", "sample": "キャプション、注", "size": "13px"}]}' />
 
@@ -37,320 +37,320 @@ export const metadata = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>本文のフォントファミリー。Google Fontsのフォント、システムフォント、[`customFonts`](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)で宣言した独自のファミリーのいずれでも指定できます。指定するのは1つのファミリーで、CSSのフォントスタックではありません（後述）。</td>
+      <td>本文の基本となるフォントファミリーです。Google Fontsの書体、ローカルのシステムフォント、または[`customFonts`](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)で登録したカスタム書体のいずれかを指定します。CSSのようなフォントスタックではなく、必ず1つのファミリー名だけを指定してください（後述）。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>フォント本来の数字</td>
-      <td>本文の数字。書籍の本文には<code>'oldstyle'</code>。本文のファミリーを受け継ぐ段落スタイル、表、キャプション、リスト、囲みの本文にも届きます。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照。</td>
+      <td>本文中に現れる数字の字形スタイルです。たとえば書籍の本文には、小文字の高さに馴染む<code>'oldstyle'</code>（オールドスタイル数字）が適しています。本文の書体を受け継ぐ段落スタイル、表、キャプション、リスト、囲み記事の本文にもこの設定が引き継がれます。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照してください。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>8 pt</code></td>
-      <td>本文の基本の文字サイズ。</td>
+      <td>本文の基本となる文字サイズです。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>行送り（行から次の行までの縦方向の距離）。相対単位（em、rem）は文字サイズに合わせて伸縮します。</td>
+      <td>行送り（ベースライン間の縦方向の距離）です。<code>em</code>や<code>rem</code>などの相対単位を使うと、文字サイズに応じて自動で伸縮します。</td>
     </tr>
     <tr>
       <td><code>paragraphSpacing</code></td>
       <td><code>boolean | Dimension</code></td>
       <td><code>false</code></td>
-      <td>段落と段落の間のアキです。<code>true</code>は空行（<code>lineHeight</code>と同じ高さ）を挟み、出版物で見られるように段落を区切ります。<code>&#123; value: 2, unit: 'mm' &#125;</code>のような長さや本文サイズに対する<code>0.33em</code>を指定すると、本文でも囲みでも組版ページのフレームでも、その量どおりに入ります。行の整数倍でない長さでは段落がベースライングリッドから外れ、次にグリッドに揃うブロック（見出し、箇条書きの最後の項目、別行立ての数式）で本文はグリッドに戻ります。<code>paragraphStyles[].spaceBetween</code>と同じアキで、<code>:::paragraphs</code>コンテナーの中ではそちらが代わりに使われます。囲みは<code>calloutStyles[].body.paragraphSpacing</code>で独自の値を持てます。</td>
+      <td>連続する段落と段落のあいだに入れる縦のアキです。<code>true</code>にすると1行分（<code>lineHeight</code>と同じ高さ）の空行が入り、欧文ビジネス書やウェブ記事のように段落を明確に区切れます。<code>&#123; value: 2, unit: 'mm' &#125;</code>のような絶対長や、文字サイズに対する<code>0.33em</code>などを指定すると、本文・囲み記事・組版ページの各フレームにその量どおりのアキが入ります。行送りの整数倍でない値を指定した場合、段落はいったんベースライングリッドから外れますが、次にグリッドへ揃うブロック（見出し、リストの末尾、別行立ての数式など）が現れた時点でグリッドに復帰します。なお、<code>:::paragraphs</code>コンテナ内では<code>paragraphStyles[].spaceBetween</code>が優先され、囲み記事には専用の<code>calloutStyles[].body.paragraphSpacing</code>を設定できます。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>本文の各段落と引用をグリッド線から始めます。前のブロックがどこで終わっても（グリッドから外れた見出し、正確な余白の囲みや図）、上の間隔を次のグリッド線まで切り上げます。<code>false</code>では、段落は前のブロックが残した位置に置かれます。<code>:::paragraphs</code>コンテナ内の段落は代わりにそのスタイルの<code>snapTopToGrid</code>に従い、詩行はその段落スタイルの設定に、段落スタイルがなければこの設定に従います。グリッドから外れた見出しの下だけでグリッドに戻すには、その見出しの<code>regainGrid</code>を使います。Sandboxでは<strong>段落をグリッド線から始める</strong>です。</td>
+      <td>すべての本文段落と引用ブロックを、必ずベースライングリッドの線から書き始めます。直前のブロックがグリッドから外れた位置（グリッドに揃わない見出し、任意の余白を持つ囲みや図版など）で終わっていても、段落の上のアキを次のグリッド線まで切り上げて揃えます。<code>false</code>の場合は前のブロックの直後からそのまま続きます。<code>:::paragraphs</code>内の段落はそのスタイルの<code>snapTopToGrid</code>に従い、詩は自身の段落スタイル（未指定時はこの設定）に従います。グリッドから外れた見出しの直後だけでグリッドに復帰させたい場合は、見出し側の<code>regainGrid</code>を使ってください。Sandboxでは<strong>段落をグリッド線から始める</strong>に対応します。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>文字の色。</td>
+      <td>本文の基本の文字色です。</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>太字（strong）の範囲に適用する色。既定のパレットの<code>main-color</code>エントリーの値を取るため、パレットの色を変えると文書中のすべての太字の色が変わります。</td>
+      <td>太字（strong）に適用する文字色です。既定ではカラーパレットの<code>main-color</code>に連動しているため、メインカラーを変更すると文書全体の太字の色も自動で切り替わります。</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>イタリック（強調）の範囲に適用する色。既定値は<code>boldColor</code>と同じくパレットに連動します。</td>
+      <td>イタリック（強調）に適用する文字色です。<code>boldColor</code>と同じく、既定値はメインカラーに連動します。</td>
     </tr>
     <tr>
       <td><code>referenceColor</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>インラインの<code>:ref</code>ラベル（リソースへの参照）に適用する色。既定値は<code>boldColor</code>と同じくパレットに連動します。パレットに従うのはpostext 1.5以降で、1.4まではメインカラーにかかわらず<code>#295AA3</code>のままでした。</td>
+      <td>インラインの相互参照ラベル（<code>:ref</code>）に適用する色です。postext 1.5以降、<code>boldColor</code>と同様にパレットのメインカラーに連動するようになりました（1.4まではメインカラーにかかわらず<code>#295AA3</code>で固定されていました）。</td>
     </tr>
     <tr>
       <td><code>referenceBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>インラインの<code>:ref</code>ラベルを太字のフォントで描画します。参照は周囲のテキストの強調を引き継ぎます（<code>***…***</code>の中ではどちらの値でも太字イタリックのまま）。このオプションは太字を上乗せするだけです。</td>
+      <td>インラインの<code>:ref</code>ラベルを太字で組みます。参照は周囲の強調状態を引き継ぐため、<code>***…***</code>の内部ではこの設定にかかわらず太字イタリックになります。太字がまだ適用されていない箇所にだけ太字を加えます。</td>
     </tr>
     <tr>
       <td><code>referenceItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>インラインの<code>:ref</code>ラベルをイタリックで描画します。イタリックのテキスト中の参照は、どちらの値でもイタリックのままです。</td>
+      <td>インラインの<code>:ref</code>ラベルをイタリックで組みます。すでにイタリックになっている文脈の中では、この値にかかわらずイタリックのまま保たれます。</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'bold' | 'color' | 'overline'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>*…*</code>の組み方。イタリック、太字の書体と<code>boldColor</code>、<code>italicColor</code>で色を付けた正体、語の上に線を引いた正体のいずれかです。<code>'auto'</code>は、アラビア文字で書かれた文書では<code>'bold'</code>、それ以外では<code>'italic'</code>になります。<a href="/ja/docs/configuration-language#アラビア文字のテキスト">アラビア文字のテキスト</a>を参照してください。</td>
+      <td><code>*…*</code>で囲んだ強調の表現方法です。イタリック、<code>boldColor</code>を伴う太字、<code>italicColor</code>を付けた正体、文字の上に線を引く正体（オーバーライン）から選びます。<code>'auto'</code>にすると、アラビア文字の文書では<code>'bold'</code>、それ以外の言語では<code>'italic'</code>が選ばれます。<a href="/ja/docs/configuration-language#アラビア文字のテキスト">アラビア文字のテキスト</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>tashkil</code></td>
       <td><code>'keep' | 'strip' | 'strip-vowels'</code></td>
       <td><code>'keep'</code></td>
-      <td>アラビア語の母音記号。書かれたとおりに組むか、すべて取り除くか、シャッダ以外を取り除くかを選びます。<a href="/ja/docs/configuration-language#アラビア文字のテキスト">アラビア文字のテキスト</a>を参照してください。</td>
+      <td>アラビア語の母音記号（タシュキール）の扱いです。原稿どおりに組む（<code>'keep'</code>）、すべて省く（<code>'strip'</code>）、シャッダだけ残して母音記号を省く（<code>'strip-vowels'</code>）のいずれかを指定します。<a href="/ja/docs/configuration-language#アラビア文字のテキスト">アラビア文字のテキスト</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'justify'</code></td>
-      <td>行そろえ。<code>'left'</code>（または<code>'start'</code>）は行が始まる側を指し、右から左に組む段落では右になります（<a href="/ja/docs/configuration-language#テキストの方向">テキストの方向</a>を参照）。<code>'right'</code>（または<code>'end'</code>）は行が終わる側で、<code>'center'</code>は各行を中央にそろえます。両端そろえでは、各行の間隔を配分して両端をそろえます。両端そろえの段落の最終行は自然な幅のまま行末不ぞろいで描画します。ただし、Knuth-Plassがグルーの縮みを前提に詰まりすぎの最終行を採用した場合は例外で、語間を詰めて行長にちょうど収めます（TeXのグルー設定の意味論で、Canvas、HTML、PDFの各バックエンドで同じように適用します）。</td>
+      <td>行の水平方向の揃え方です。<code>'left'</code>と<code>'start'</code>は読み始め側の端（右から左へ書く段落では右端。<a href="/ja/docs/configuration-language#テキストの方向">テキストの方向</a>を参照）、<code>'right'</code>と<code>'end'</code>は読み終わり側の端に揃え、<code>'center'</code>は各行を中央揃えにします。<code>'justify'</code>（両端揃え）は、各行の語間スペースを調整して左右の端を揃えます。両端揃えの最終行は自然な幅のまま行末不揃いになりますが、Knuth-Plassアルゴリズムがグルー（伸縮スペース）の縮小を前提にわずかに詰まった最終行を採用した場合だけは例外で、語間を詰めて行長ぴったりに組まれます（TeXのグルー計算と同じ仕様で、Canvas・HTML・PDFのすべてで同一に描画されます）。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code></td>
-      <td>通常のテキストのウェイト（100〜900）。</td>
+      <td>通常の本文に使うフォントの太さ（100〜900）です。</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>太字（strong）のテキストのウェイト（100〜900）。</td>
+      <td>太字（strong）に使うフォントの太さ（100〜900）です。</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>HyphenationConfig</code></td>
       <td>有効、<code>'en-us'</code></td>
-      <td>自動ハイフネーションの設定。後述します。</td>
+      <td>自動ハイフネーションの設定です。詳細はハイフネーションのページを参照してください。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>各段落の1行目に適用する字下げ（ぶら下げインデントが有効なときは1行目以外のすべての行に適用）。</td>
+      <td>各段落の1行目に適用する字下げ量です（<code>hangingIndent</code>が有効な場合は、1行目を除く2行目以降に適用されます）。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>有効にすると、字下げを1行目以外のすべての行に適用します（ぶら下げインデント）。</td>
+      <td>有効にすると<code>firstLineIndent</code>の向きを反転させ、1行目を行頭に揃えて2行目以降を字下げする「ぶら下げインデント」にします。</td>
     </tr>
     <tr>
       <td><code>indentAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>false</code>にすると、見出しの直後の段落を1行目の字下げなしで描画します。科学系の出版物や多くの書籍のスタイルでよく使われる組版の慣習です。<a href="/ja/docs/document-format-directives#space"><code>:::space</code></a>の行の直後の段落にも同じ扱いを適用します。その間にあっても本文の外に置かれる囲み（サイド段<code>span: 'side'</code>に置いたもの、ページの天や地にフロートとして配置したもの、固定したもの）とフロートの図は飛ばして判定します。その段の中では段落は見出しに続いているものとみなされ、字下げなしで組まれます。本文中に置いた囲み（<code>placement: 'here'</code>）は数に入り、その後の段落は字下げされます。<code>hangingIndent</code>が有効なときは効果がありません。</td>
+      <td><code>false</code>にすると、見出しの直後に続く最初の段落を字下げなし（天付き）で組みます。欧文書籍や学術論文で広く使われる組版慣習で、<a href="/ja/docs/document-format-directives#space"><code>:::space</code></a>の直後の段落にも同様に適用されます。見出しと段落のあいだに本文の流れから外れた要素（サイド段<code>span: 'side'</code>の囲み、ページ上下へのフロートや固定配置の囲み、フロートの図版）が挟まっていても、それらを飛び越えて「見出し直後」と判定します。一方、本文中に置いた囲み（<code>placement: 'here'</code>）が挟まった場合は直後とみなされず、続く段落は通常どおり字下げされます。<code>hangingIndent</code>が有効なときは効果がありません。</td>
     </tr>
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>両端そろえのテキストの語間の上限。通常のスペース幅に対する倍率で表します。Knuth-Plassは、段落が許す限りすべての行をこの範囲に収め、そのためにまず語をハイフネーションするか、余りを隣の行に振り分けます。どの改行位置の組み合わせでも収まらない行は上限を超えて伸び、通常のスペースの3倍を超える行は行末不ぞろいで組みます。この比率を超えた行は「ゆるい行」とみなします。<a href="/ja/docs/justification#行分割で埋めきれない行">行分割で埋めきれない行</a>を参照してください。代わりに少しトラッキングを加えたい場合は<code>maxJustifyTracking</code>を使います。</td>
+      <td>両端揃えの本文における語間スペースの最大許容倍率です（通常のスペース幅に対する倍率）。Knuth-Plassは可能な限りすべての行をこの範囲に収めようとし、必要に応じて先にハイフネーションや前後の行の再配分を行います。どの改行候補を選んでも収まらない場合は上限を超えて広がり、通常のスペースの3倍を超えた行は強制的に行末不揃いで組まれます。この上限を超えた行は「ゆるい行」とみなされます（<a href="/ja/docs/justification#行分割で埋めきれない行">行分割で埋めきれない行</a>を参照）。語間の伸びを字間で逃がしたい場合は<code>maxJustifyTracking</code>を併用してください。</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>両端そろえのテキストの語間の下限。通常のスペース幅に対する倍率で表します。上限と下限はどちらも、それぞれのスペースが自分の幅からどれだけ変わるかを、正体のスペースを単位に数えて縛ります。イタリックや太字のスペースは正体のスペースより狭かったり広かったりするので、それを含む行は、分割のときに守った限度をスペース幅の100分のいくつかだけ下回るか上回る幅で描かれます。<code>lineWordSpacing(line)</code>は上限と下限が縛る値を返します。<a href="/ja/docs/justification#postextの実装">ハイフネーションと両端そろえ</a>を参照してください。</td>
+      <td>両端揃えの本文における語間スペースの最小許容倍率です（通常のスペース幅に対する倍率）。上下限はいずれも「正体フォントのスペース幅」を基準に各スペースの伸縮量を制約するため、イタリックや太字のスペース幅が異なる書体では、実際の描画結果が基準値からスペース幅の数百分の一だけ前後する場合があります。行の実測値は<code>lineWordSpacing(line)</code>で確認できます。<a href="/ja/docs/justification#postextの実装">ハイフネーションと両端そろえ</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>maxJustifyTracking</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>語間だけでは<code>maxWordSpacing</code>を超えて伸びるか<code>minWordSpacing</code>を超えて縮む両端そろえの行が取れるトラッキングの最大量。1/1000em単位で、伸ばす方向にも詰める方向にも働きます（InDesignの単位で、10は1文字あたり0.01em）。上限を超えた分の調整を文字間に回すので、ゆるい行の語間は<code>maxWordSpacing</code>まで戻り、詰まった行は<code>minWordSpacing</code>で収まります。Knuth-Plassは改行位置を選ぶときにこれを考慮しますが、対象は語間だけでは上限・下限を超えてしまう行に限られます。それ以外の行、段落の最終行（はみ出す場合を除く）、1語だけの行、チップを含む行にはトラッキングを加えません。行はこれを<code>letterSpacing</code>として記録し、Canvas、HTML、PDFが描画します。<code>optimalLineBreaking</code>が必要です。<code>0</code>で無効になります。<a href="/ja/docs/justification#最後の手段としてのトラッキング">最後の手段としてのトラッキング</a>を参照してください。</td>
+      <td>語間スペースの伸縮だけでは<code>maxWordSpacing</code>や<code>minWordSpacing</code>を超えてしまう行に限り、文字間（トラッキング）で補える最大調整量です。単位は1/1000 em（InDesignと同じ尺度で、<code>10</code>なら1文字あたり<code>0.01em</code>）で、正負どちらの方向にも働きます。上限を超過した分だけを文字間に分散させるため、ゆるい行は<code>maxWordSpacing</code>に、詰まった行は<code>minWordSpacing</code>に引き戻されます。Knuth-Plassは改行位置の選定時にこの調整を考慮しますが、適用されるのは語間だけでは収まらない行のみです（ゆとりのある行、段落の最終行、1語だけの行、チップを含む行には適用されません）。計算結果は行の<code>letterSpacing</code>として保持され、Canvas・HTML・PDFすべてで正確に反映されます。<code>optimalLineBreaking</code>が必須で、<code>0</code>を指定すると無効になります。<a href="/ja/docs/justification#最後の手段としてのトラッキング">最後の手段としてのトラッキング</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>kashida</code></td>
       <td><code>'auto' | 'none'</code></td>
       <td>アラビア文字の文書では<code>'auto'</code>、それ以外は<code>'none'</code></td>
-      <td>カシーダ（kashida）による両端そろえ。アラビア文字のテキストの両端そろえの行は、余りをまず語間（その幅の4分の1まで）で吸収し、次にカシーダで吸収します。カシーダは、つながった2文字の間に挿入するタトウィール（U+0640）1文字単位の伸長で、字間を広げることはありません。Knuth-Plassは各語の伸長を伸びとして数えます。ラテン文字の語、数字、見出し、行末不ぞろいの行、段落の最終行には使いません。タトウィールは描画されますが、プレーンテキストやコピーしたテキストには含まれません。<a href="/ja/docs/justification#アラビア文字のカシーダ">アラビア文字のテキストのカシーダ</a>を参照してください。</td>
+      <td>アラビア文字の両端揃えでカシーダ（連結線の伸長）を有効にします。余白をまず語間スペース（幅の25%まで）で吸収し、残りを文字間の連結部にタトウィール（U+0640）を1文字単位で補うことで揃えます（字間トラッキングは使いません）。Knuth-Plassは各語の伸長可能量を考慮して改行を計算します。ラテン文字の語、数字、見出し、成り行き行、段落最終行には適用されず、描画上のみ現れてプレーンテキストやコピー結果には残りません。<a href="/ja/docs/justification#アラビア文字のカシーダ">アラビア文字のテキストのカシーダ</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>kashidaPatterns</code></td>
       <td><code>'auto' | 'naskh' | 'simple' | 'nastaliq'</code></td>
       <td><code>'auto'</code></td>
-      <td>どの連結部にどの順でカシーダを入れるか。古典的なナスフ体（Naskh）の規則、Microsoftの優先順位、ナスタアリーク体（Nastaʿlīq）向けに調整したナスフ体の規則（raqim-kashidaに倣ったもの）から選びます。<code>'auto'</code>は本文のフォントから判断します。ルクア体（Ruqʿa）やディーワーニー体（Dīwānī）の書体（Aref Ruqaa）ではなし、ナスタアリーク体の書体ではナスタアリーク体の規則、それ以外ではナスフ体の規則です。</td>
+      <td>どの文字連結部にどの優先順位でカシーダを入れるかを選びます。古典的なナスフ体（Naskh）の規則、Microsoft方式の優先順位（<code>'simple'</code>）、ナスタアリーク体（Nastaʿlīq）向けに調整した規則（raqim-kashida準拠）から指定できます。<code>'auto'</code>では本文書体から自動判定し、ルクア体（Ruqʿa）やディーワーニー体（Dīwānī）の書体（Aref Ruqaaなど）では無効、ナスタアリーク体の書体ではナスタアリーク規則、それ以外ではナスフ規則を使います。</td>
     </tr>
     <tr>
       <td><code>kashidaPerWord</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>1語あたりの伸長の最大数。</td>
+      <td>1つの単語内で許可されるカシーダ伸長箇所の最大数です。</td>
     </tr>
     <tr>
       <td><code>kashidaMaxLength</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>1か所の連結部での伸長の最大長（em単位）。収まるだけのタトウィールを1文字単位で入れます。</td>
+      <td>1か所の連結部で許容する伸長の最大長（em単位）です。この範囲に収まる数だけタトウィールを挿入します。</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>先頭から順に詰める貪欲法ではなく、Knuth-Plassの最適改行を使います。段落全体で語間がより均一になります。中国語・日本語・韓国語の段落（<a href="/ja/docs/configuration-east-asian#東アジアの組版">東アジアの組版</a>を参照）や、段幅より広い語を含む段落は、引き続き1行ずつ組みます。いくつかのCJKの語を引用するラテン文字の段落では最適改行を使い続けます。<code>optimalRagged</code>を使うと、行末不ぞろいのテキストにも適用されます。<a href="/ja/docs/justification">ハイフネーションと両端そろえ</a>を参照してください。</td>
+      <td>行頭から順に詰める貪欲法ではなく、段落全体を見渡して語間を均一化するKnuth-Plassの最適改行アルゴリズムを使用します。中国語・日本語・韓国語の段落（<a href="/ja/docs/configuration-east-asian#東アジアの組版">東アジアの組版</a>を参照）と、段幅より長い単語を含む段落は引き続き1行ずつ処理されますが、数語のCJK文字を引用した欧文段落では最適改行が維持されます。<code>optimalRagged</code>を併用すると行末不揃いのテキストにも適用されます。<a href="/ja/docs/justification">ハイフネーションと両端そろえ</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>optimalRagged</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>行末不ぞろいの本文テキストもKnuth-Plassで改行します。対象は、左そろえ・右そろえ・中央そろえの本文、引用ブロック、リスト項目と、行末不ぞろいの段落スタイル、囲みの本文、部や節のスタイルの本文です。語間の幅は変えません。改行処理は各行が行長にどれだけ足りないかを評価し（3em足りない行は、<code>maxWordSpacing</code>の語間の両端そろえの行と同じコスト）、各行を埋めてから次の行に進む代わりに行末の不ぞろいをならします。ラントの規則（<code>avoidRunts</code>、<code>tightenRunts</code>）と<code>hyphenateAcrossColumns</code>も、両端そろえのテキストと同様に行末不ぞろいのテキストに働きます。<code>hyphenation.ragged</code>を使う場合も、どの音節で行を終えてよいかはゾーンが決めます（<a href="/ja/docs/configuration-language#行末不ぞろいのテキスト">行末不ぞろいのテキスト</a>を参照）。行末不ぞろいの見出し、キャプション、注、表のセル、目次は引き続き1行ずつ組みます。<code>optimalLineBreaking</code>が必要です。<code>false</code>にすると、postext 1.4までと同様に行末不ぞろいのテキストを1行ずつ組みます。それ以前に保存した設定のうち、本文テキストの一部を行末不ぞろいにしているものは、この値で読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
+      <td>左揃え・右揃え・中央揃えといった行末不揃い（成り行き組み）の本文にもKnuth-Plassの最適改行を適用します。対象は本文段落、引用ブロック、リスト項目、段落スタイル、囲みの本文、部・節の本文です。語間の幅は自然なまま変えず、各行の行長に対する不足量（3emの不足は<code>maxWordSpacing</code>に達した両端揃え行と同等のコスト）を評価することで、行末の凹凸が滑らかな美しいシルエットを作ります。ラント防止ルール（<code>avoidRunts</code>、<code>tightenRunts</code>）や<code>hyphenateAcrossColumns</code>も同様に機能し、<code>hyphenation.ragged</code>使用時はハイフネーションゾーンが分割可能な音節を制御します（<a href="/ja/docs/configuration-language#行末不ぞろいのテキスト">行末不ぞろいのテキスト</a>を参照）。見出し、キャプション、注、表セル、目次は引き続き1行ずつ組まれます。利用には<code>optimalLineBreaking</code>が必要で、<code>false</code>にするとpostext 1.4以前の1行ずつの改行に戻ります（行末不揃いの本文を含む1.4以前の設定は<code>false</code>で読み込まれます。<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>breakAfterDashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>語と語の間に前後を詰めて置いたemダッシュやenダッシュの後で改行できるようにします。<code>say—that’s</code>、<code>riddles.—I</code>、<code>Hamburg–Berlin</code>のほか、ダッシュの後の語が別のスタイルで組まれている場合（<code>see—*and*</code>）も対象です。Knuth-Plassはこれを語間と同じように扱い、行はダッシュで終わって何も追加されません。次の場合はダッシュの後で改行しません。挿入句や台詞の行を始めるダッシュ（<code>—dijo</code>、<code>said "—Hola</code>、<code>sagte »—Ich</code>のように、ダッシュの前にスペースか、スペースと引用符があるもの。ただし<code>"no"—and</code>、ドイツ語の<code>„nein“—und</code>、フランス語の<code>« non »—et</code>のように語を閉じる引用符の後なら改行できます）、約物の前（<code>él—,</code>）、引用符や括弧の前（<code>thinking—" and</code>、<code>says—“no”</code>、<code>says—(no)</code>。ダッシュの後の引用符は、ダッシュで中断した発話を閉じることが多いため）、ダッシュの連続の中、enダッシュで示した数の範囲の中（<code>1914–1918</code>）。<code>false</code>にすると1.4の改行に戻ります。Knuth-Plassはダッシュの後では決して改行せず、書式付きのテキストやハイフネーションする行末不ぞろいのテキストを1行ずつ組む改行処理は2文字の間でだけ改行します。それ以前に保存した設定のうち、テキストにそうしたダッシュを含むものは、この値で読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。本文テキスト、見出し、リスト、引用ブロック、囲みに適用されます。キャプション、注、表のセル、目次は1.4の改行のままで、1行ずつ組む書式なしの行末不ぞろいの段落は、いずれの場合もpretext自身の規則に従います。</td>
+      <td>語間に前後を詰めて置かれたemダッシュやenダッシュの直後での改行を許可します（例：<code>say—that’s</code>、<code>riddles.—I</code>、<code>Hamburg–Berlin</code>、書式切替を挟む<code>see—*and*</code>）。Knuth-Plassはここを語間と同等に扱い、行末をダッシュで終えて追加記号は入れません。ただし、挿入句や会話の冒頭ダッシュ（<code>—dijo</code>、<code>said "—Hola</code>、<code>sagte »—Ich</code>のように直前にスペースやスペース＋引用符がある場合。<code>"no"—and</code>、ドイツ語<code>„nein“—und</code>、フランス語<code>« non »—et</code>のような閉じ引用符の後は改行可）、約物の直前（<code>él—,</code>）、引用符や括弧の直前（<code>thinking—" and</code>、<code>says—“no”</code>、<code>says—(no)</code>。中断された発話を閉じる引用符が多いため）、ダッシュの連続内、およびenダッシュによる数値範囲（<code>1914–1918</code>）の途中では改行しません。<code>false</code>にするとpostext 1.4の挙動に戻ります（Knuth-Plassはダッシュ後で一切改行せず、1行ずつ組む書式付き・ハイフネーション付き成り行き文のみ文字間で改行；該当ダッシュを含む過去の設定はこの値で固定されます。<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。本文、見出し、リスト、引用、囲みに適用され、キャプション・注・表セル・目次は1.4の挙動、書式なしの1行ずつ組む成り行き文は常にpretext自身の規則に従います。</td>
     </tr>
     <tr>
       <td><code>breakAfterHyphens</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Knuth-Plassで改行するすべての段落で、複合語のハイフン、つまり2文字の間のハイフンの後で改行できるようにします（<code>well-</code> · <code>known</code>、<code>vencer-</code> · <code>se</code>）。行はハイフンで終わり、何も追加されません。この改行は音節での分割と同じコストで評価します。数字や記号に隣接するハイフンの後では改行しません（<code>COVID-19</code>、<code>-5 °C</code>）。インライン書式のない両端そろえの段落では、ハイフンの前後にそれぞれ2文字以上ある場合にだけ改行するので、<code>e-mail</code>の<code>e-</code>で終わる行はできません。<code>false</code>にすると1.4の改行に戻ります。インライン書式のない両端そろえの段落ではそこで改行しませんが、同じ段落でもどこかに1語でもイタリックがある場合や、行末不ぞろいの段落、1行ずつ組む段落では改行します。それ以前に保存した設定のうち、テキストに複合語を含むものは、この値で読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。本文テキスト、見出し、リスト、引用ブロック、囲みに適用されます。<a href="/ja/docs/justification#複合語">複合語</a>を参照してください。</td>
+      <td>Knuth-Plassで改行するすべての段落において、2つの文字に挟まれた複合語のハイフン直後での改行を許可します（例：<code>well-</code> · <code>known</code>、<code>vencer-</code> · <code>se</code>）。既存のハイフンのまま行を終え、コストは音節ハイフネーションと同等として評価します。数字や記号に隣り合うハイフン（<code>COVID-19</code>、<code>-5 °C</code>）の後ろでは改行しません。インライン書式のない両端揃え段落では、前後にそれぞれ2文字以上ある場合に限り改行するため、<code>e-mail</code>が<code>e-</code>で孤立することはありません。<code>false</code>にするとpostext 1.4の挙動に戻ります（書式なし両端揃え段落では複合語ハイフンで改行せず、イタリック等を含む段落・成り行き段落・1行ずつ組む段落では改行；複合語を含む過去の設定はこの値で固定されます。<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。本文、見出し、リスト、引用、囲みに適用されます。<a href="/ja/docs/justification#複合語">複合語</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>breakAfterSlashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>書式付きの文字の行を、2つの語のあいだのスラッシュの後で終えてよいとします（<code>input/</code> · <code>output</code>、<code>ACC/</code> · <code>AHA</code>）。両側にそれぞれ3文字以上続く文字か数字が必要で、両側とも数字の場合は除くので、<code>km/h</code>、<code>kg/m³</code>、<code>and/or</code>、<code>1/2</code>、<code>10/03/2026</code>は分けません。行はスラッシュで終わり、何も足しません。行より広い語は、まずスラッシュの後で分けます。書式付きの文字を組むすべての箇所に適用します。本文、キャプション、表のセル、注、参考文献です。行内書式のない段落は、どちらの場合もどのスラッシュの後でも改行します。<code>false</code>はpostext 1.51の改行を保ち、ウェブアドレスの中のスラッシュの後でだけ改行します。<code>configVersion</code> 19より前に保存した設定はこの値で読みます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。<a href="/ja/docs/justification#ハイフネーションとknuth-plassの連携">ハイフネーションとKnuth-Plassの連携</a>も参照してください。</td>
+      <td>書式付きのテキストで、前後に3文字以上の英数字があるスラッシュの直後での改行を許可します（例：<code>input/</code> · <code>output</code>、<code>ACC/</code> · <code>AHA</code>）。ただし両側が数字のみの場合は除外されるため、<code>km/h</code>、<code>kg/m³</code>、<code>and/or</code>、<code>1/2</code>、<code>10/03/2026</code>などが不用意に分断されません。行末はスラッシュで終わり何も追加されず、行長を超える長い語はまずスラッシュの位置で分割されます。本文、キャプション、表セル、注、参考文献など書式付きテキストを組むすべての箇所に適用されます（書式なしの段落は従来どおりどのスラッシュでも改行します）。<code>false</code>はpostext 1.51の挙動（URL内のスラッシュのみ改行）を維持し、<code>configVersion</code> 19より前の設定はこの値で読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。<a href="/ja/docs/justification#ハイフネーションとknuth-plassの連携">ハイフネーションとKnuth-Plassの連携</a>も参照してください。</td>
     </tr>
     <tr>
       <td><code>repeatHyphen</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>複合語のハイフンで改行したとき、次の行の頭にもハイフンを置きます。ポルトガル語の正書法が求める<code>vencer-</code> · <code>-se</code>や、2010年以降のスペイン王立アカデミーの規則が求める<code>léxico-</code> · <code>-semántico</code>の形です。繰り返したハイフンはその行の一部として計測・描画され、行はそれを<code>repeatedHyphen</code>として記録します。行の<code>plainStart</code>と<code>sourceStart</code>はハイフンの後を指すので、リンク、柱、Sandboxは語を書かれたとおりに読みます。PDFはこのハイフンを、それを除いた<code>/ActualText</code>の下で描画するので、PDFからコピーまたは抽出したテキストでは語は1回だけ現れます。Webアドレスには付けません。本文テキスト、見出し、リスト、引用ブロック、囲みに適用されます。複合語を含む書式なしの段落は、このとき書式付きのテキストを組む改行処理で改行されます。</td>
+      <td>複合語のハイフン位置で改行した際、次行の行頭にもハイフンを繰り返して表示します。ポルトガル語の正書法（<code>vencer-</code> · <code>-se</code>）や、2010年以降のスペイン王立アカデミーの規範（<code>léxico-</code> · <code>-semántico</code>）に準拠する組版です。繰り返されたハイフンは行の一部として計測・描画され（<code>repeatedHyphen</code>フラグが付与）、<code>plainStart</code>や<code>sourceStart</code>はそのハイフンの後ろを指すため、リンク・柱・Sandbox上の検索やカーソル移動では元の語がそのまま認識されます。PDF出力では<code>/ActualText</code>で包むため、コピーやテキスト抽出でハイフンが重複することはありません。URLには適用されません。本文、見出し、リスト、引用、囲みに適用され、有効にすると複合語を含む書式なし段落も書式付き改行エンジンで処理されます。</td>
     </tr>
     <tr>
       <td><code>stacks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>行頭・行末の重複です。段落の同じ段にある連続した2行が、同じ語、または同じ末尾の<code>stackMinCharacters</code>文字（スペースを含む）で終わること（<code>-ment</code> / <code>-ment</code>、<code>of the</code> / <code>in the</code>）、あるいは同じ語や同じ先頭の文字で始まること（<code>of the</code> / <code>of a</code>）を指します。<code>'allow'</code>は改行処理が見つけたとおりに行を組み、何も報告しません。<code>'warn'</code>は同じように組み、重複を1つずつコンテンツ警告<code>stack</code>として報告します。Sandboxはこれを「確認」に挙げ、ページに印を付けます。<code>'avoid'</code>は重複ごとに<code>stackPenalty</code>をデメリットに加え、語間の許す範囲で段落を別の組み方にさせ、残した重複を報告します。アクセントと大文字・小文字は区別しません（「sól」は「sol」）。語を比べるのは単語をスペースで区切る文字体系だけで、中国語、日本語、タイ語、ラオ語、クメール語、ビルマ語、チベット語の文には重複がありません。行の端にある数式、チップ、色見本は比べません。<code>'avoid'</code>のとき、キャプション、注、表のセルは、揃えでも成り行きでも、規則に従うためKnuth–Plassで全体をまとめて改行します。コンポーズドページのフレームは規則なしで本文を組みます。この規則は、折り返す詩行と、複数行になる目次・索引の項目にも同じ方法で適用され、<code>optimalRagged</code>なしの成り行き組みの本文にも適用されます。Knuth–Plassが行長内に組めない段落（段より幅の広い語があるもの）と、<code>optimalLineBreaking</code>をオフにしたすべての文は1行ずつ組まれます。この改行処理は、上の行と同じ語や文字で行が終わってしまう場合、短くなる行の語間が<code>maxWordSpacing</code>の範囲内に収まる限り（成り行き組みでは行長の半分以上）、それより前の語間で改行します。<code>'warn'</code>と<code>'avoid'</code>は、キャプション、注、表のセルの重複も、そのリソースと箇所を示して報告します。本を移植するときは<code>'allow'</code>のままにするか、校正用に<code>'warn'</code>を使います。移植は原本の改行を再現するためです。</td>
+      <td>同一段の連続する2行で、行末または行頭に同じ語や同じ文字列が縦に揃ってしまう「スタック（重複）」を制御します。対象は同じ単語の繰り返し、または末尾／先頭の<code>stackMinCharacters</code>文字以上（スペース含む）の一致（例：行末の<code>-ment</code> / <code>-ment</code>や<code>in the</code> / <code>of the</code>、行頭の<code>of the</code> / <code>of a</code>）です。<code>'allow'</code>は何もせず許容します。<code>'warn'</code>は組版を変えずに内容警告<code>stack</code>を出し、Sandboxの「確認」タブへの一覧表示とページ上のハイライトを行います。<code>'avoid'</code>は重複ごとに<code>stackPenalty</code>のペナルティを加え、語間が許す範囲でKnuth-Plassに段落を組み直させたうえで、解消できなかった箇所だけを報告します。大文字・小文字やアクセント記号の違いは無視され（「sól」と「sol」は一致と判定）、比較はスペースで語を区切る文字体系のみで行われるため、中国語・日本語・タイ語・ラオ語・クメール語・ビルマ語・チベット語には適用されません（行端の数式・チップ・色見本も除外）。<code>'avoid'</code>を有効にすると、キャプション、注、表セル、折り返しのある詩行、複数行の目次・索引項目、および<code>optimalRagged</code>オフの成り行き本文もルール適用のためKnuth-Plassで組まれます（組版ページのフレームは対象外）。段幅より長い語や<code>optimalLineBreaking: false</code>により1行ずつ組まれる段落では、短い行が<code>maxWordSpacing</code>以内（成り行き組みでは行長の半分以上）に収まる範囲で手前の語間に引き戻して行末重複を回避します。<code>'warn'</code>と<code>'avoid'</code>はいずれも、キャプション・注・表セルでの重複もリソース名と箇所付きで報告します。なお、既存の印刷書籍を忠実に移植する際は、元の改行位置を崩さないよう<code>'allow'</code>のままにするか、校正チェック用として<code>'warn'</code>を使うことをおすすめします。</td>
     </tr>
     <tr>
       <td><code>stackMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>連続する2行の同じ側の端が、重複とみなされる（<code>stacks</code>）ために共有する文字数（スペースを含む）。端にある約物は数えません。同じ語は常に重複とみなします。</td>
+      <td><code>stacks</code>で重複と判定する連続2行の同一端の一致文字数（スペース含む）の最小値です。行端の約物はカウントから除外され、同じ単語の完全一致は文字数にかかわらず常に重複とみなされます。</td>
     </tr>
     <tr>
       <td><code>stackPenalty</code></td>
       <td><code>number</code></td>
       <td><code>3000</code></td>
-      <td><code>stacks: 'avoid'</code>のとき、重複1つが改行処理に加えるデメリット（段落のデメリットに加算）。尺度は<code>consecutiveHyphenDemerit</code>と同じです（ハイフンで終わる行が2行続くと3000）。繰り返される単音節語（ラテン文字、ギリシア文字、キリル文字の母音で数えます）は2倍になります。値を上げると行が緩むかわりに重複が減り、0ではすべて残ります。</td>
+      <td><code>stacks: 'avoid'</code>のときに重複1件あたりに加算するデメリット値です。尺度は<code>consecutiveHyphenDemerit</code>と同じ（2行連続のハイフン行末が<code>3000</code>）で、単音節語（ラテン・ギリシア・キリル文字の母音数で判定）の繰り返しには2倍のペナルティが掛かります。値を大きくすると語間が緩む代わりに重複が減り、<code>0</code>にすると回避を行いません。</td>
     </tr>
     <tr>
       <td><code>citationBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>語の後に置かれた角かっこや丸かっこの番号付き引用、またはその一部で始まる行です（<code>authors [12]</code>、<code>[14, 16]</code>、<code>(12–15)</code>、番号式のスタイルが <code>[@key]</code> に付ける番号 <code>[3, p. 12]</code> も含みます）。数字の後は対象外で、<code>2016 (3)</code> は年と号です。<code>'allow'</code> は改行処理が見つけたとおりに行を組み、何も報告しません。<code>'warn'</code> は同じように組み、該当する改行を内容警告 <code>citationBreak</code> として報告します。Sandbox は「確認」に挙げます。<code>'avoid'</code> は引用の前のスペースや引用の中での改行のデメリットに <code>citationBreakPenalty</code> を加え、語間の範囲内で段落を組み直させ、残った改行を報告します。スペースは語間のままで、ほかの語間と同じように伸びます。本文は変わりません。横組みの段落、リスト、引用、ボックス、注、キャプション、表のセルが対象です。引用はそれぞれ周りの文字体系で読み、右から左に書く文と CJK の文はそのままです。<code>'avoid'</code> のとき、不揃い組み、キャプション、注、セルも Knuth–Plass で組み、規則に従います。組版ページのフレームはこの規則なしで組みます。この規則は、折り返す詩行と、複数行になる目次・索引の項目にも同じ方法で適用されます。Knuth–Plassが行長内に組めない段落（段より幅の広い語があるもの）と、<code>optimalLineBreaking</code>をオフにしたすべての文は1行ずつ組まれます。この改行処理は、引用番号や孤立した演算子が行の端に来てしまう場合、短くなる行の語間が<code>maxWordSpacing</code>の範囲内に収まる限り（成り行き組みでは行長の半分以上）、それより前の語間で改行します。<code>'warn'</code>と<code>'avoid'</code>は、キャプション、注、表のセルでのこうした改行も、そのリソースと箇所を示して報告します。規則にかかわらず特定の2語を離したくないときは、ノーブレークスペースを入力してください。</td>
+      <td>単語の後ろに続く角括弧・丸括弧の番号付き引用の直前で改行したり、引用の途中で行が割れたりするのを防ぎます（例：<code>authors [12]</code>、<code>[14, 16]</code>、<code>(12–15)</code>、<code>[@key]</code>から生成される<code>[3, p. 12]</code>）。数字の直後は対象外となるため、<code>2016 (3)</code>（年と号）のような並びは自然に改行されます。<code>'allow'</code>はそのまま組版し、<code>'warn'</code>は各箇所を内容警告<code>citationBreak</code>としてSandboxの「確認」タブに報告します。<code>'avoid'</code>は引用の直前や内部のスペースに<code>citationBreakPenalty</code>のペナルティを課してKnuth-Plassに結合を促し、避けられなかった箇所のみ報告します（スペース自体は伸縮可能な通常の語間のままで、本文テキストも変更されません）。横組みの段落、リスト、引用、囲み、注、キャプション、表セル、折り返しのある詩行、複数行の目次・索引項目が対象で、RTLおよびCJKテキストには影響しません。<code>'avoid'</code>時には成り行き文・キャプション・注・セルもルール遵守のためKnuth-Plassで組まれ（組版ページのフレームは対象外）、1行ずつ組むフォールバック時は許容語間（または成り行き時の行長半分以上）の範囲で手前のスペースへ戻して回避します。<code>'warn'</code>・<code>'avoid'</code>ともにキャプション・注・セルの箇所をリソース名付きで報告します。特定の2語を例外なく固定したい場合は、原稿にノーブレークスペースを入力してください。</td>
     </tr>
     <tr>
       <td><code>citationBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td><code>citationBreaks: 'avoid'</code> のとき、引用の前や中での改行1つが改行処理に加えるデメリット（段落に加算）。既定値は語間の上限まで伸ばした1行と同じで、引用を前の語に付けるために上限を超える行を組むことはありません。値を上げると行が緩むかわりに引用が離れにくくなり、0ではすべての改行を通します。</td>
+      <td><code>citationBreaks: 'avoid'</code>のとき、引用の直前や途中で改行した場合に加算されるデメリット値です。既定値の<code>10000</code>は語間上限まで伸びた1行分に相当し、語間許容範囲を超えてまで無理に結合することはありません。値を上げると引用が離れにくくなる代わりに語間が緩み、<code>0</code>ではすべての改行を許容します。</td>
     </tr>
     <tr>
       <td><code>operatorBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>スペースで囲まれた関係記号や演算記号（<code>=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>≤</code>、<code>≥</code>、<code>±</code>、<code>×</code>、<code>≈</code>、<code>≠</code>、<code>÷</code>、<code>−</code>、<code>+</code>、<code>·</code>、<code>→</code>）で終わる行、または始まる行です（<code>LR+ = 18.29</code>、<code>p &lt; 0.05</code>）。段階は <code>citationBreaks</code> と同じで、警告は <code>operatorBreak</code>（行末か行頭かを示します）、<code>'avoid'</code> は同じブロックで記号の両側のスペースにコストを付けます。postext 1.78 の設定にある <code>bindCitations: true</code>、<code>bindOperators: true</code> は、対応する規則の <code>'avoid'</code> として読まれます。</td>
+      <td>前後にスペースを伴う数学・論理演算子（<code>=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>≤</code>、<code>≥</code>、<code>±</code>、<code>×</code>、<code>≈</code>、<code>≠</code>、<code>÷</code>、<code>−</code>、<code>+</code>、<code>·</code>、<code>→</code>）が行末や行頭に孤立する改行を検出・回避します（例：<code>LR+ = 18.29</code>、<code>p &lt; 0.05</code>）。<code>citationBreaks</code>と同じ3段階で設定でき、<code>operatorBreak</code>警告（行頭・行末の別付き）を出力します。<code>'avoid'</code>では同じ対象ブロック群において演算子両側のスペースにコストを課します。postext 1.78の旧設定<code>bindCitations: true</code>および<code>bindOperators: true</code>は、それぞれ対応するルールの<code>'avoid'</code>として読み込まれます。</td>
     </tr>
     <tr>
       <td><code>operatorBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td><code>operatorBreaks: 'avoid'</code> のとき、単独の記号の隣での改行1つが改行処理に加えるデメリット（段落に加算）。尺度は <code>citationBreakPenalty</code> と同じです。</td>
+      <td><code>operatorBreaks: 'avoid'</code>のとき、単独の演算子の隣で改行した場合に加算されるデメリット値です。尺度は<code>citationBreakPenalty</code>と同じです。</td>
     </tr>
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>locale</code>がキリル文字の文書では<code>'avoid'</code>、それ以外では<code>'allow'</code></td>
-      <td>そうした言語が続けて組む語です。短い前置詞、接続詞、小詞と次の語（<code>в лесу</code>）、後接の小詞と前の語（<code>сказал бы</code>）、イニシャルと姓、数と単位、<code>№</code>や<code>§</code>や略語とそれが示すもの、<code>и т. д.</code>の各部分、大きな数の桁の組、ダッシュと前の語です。段階は <code>citationBreaks</code> と同じで、警告は <code>wordTie</code> です（<code>'avoid'</code> では、行末に残った短い語は報告しません）。見出し、キャプション、注、セルも対象です。<code>'avoid'</code> では、会話の行を始めるダッシュの後のスペースが本来の幅を保ちます。ほかの言語には影響しません。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください。postext 1.100以降。</td>
+      <td>キリル文字の組版伝統における「切り離さない語句」のルールを適用します。短い前置詞・接続詞・小詞と後続語（<code>в лесу</code>）、後接小詞と先行語（<code>сказал бы</code>）、イニシャルと姓、数値と単位、<code>№</code>・<code>§</code>・略語と後続語、<code>и т. д.</code>の各要素、大きな数の桁区切り、ダッシュと前の語などが対象です。段階設定は<code>citationBreaks</code>と同様で、警告名は<code>wordTie</code>です（<code>'avoid'</code>指定時、やむを得ず行末に残った短い語は警告しません）。見出し・キャプション・注・表セルにも適用され、<code>'avoid'</code>時は会話冒頭のダッシュ直後のスペースが伸縮しない固定幅に保たれます。キリル文字以外の言語には影響しません。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください（postext 1.100以降）。</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
       <td><code>number</code></td>
       <td><code>50000</code></td>
-      <td><code>wordTies: 'avoid'</code> のとき、そうした2語の間での改行1つが改行処理に加えるデメリット（段落に加算）。尺度は <code>citationBreakPenalty</code> と同じで、短い語はその半分です。</td>
+      <td><code>wordTies: 'avoid'</code>のとき、結び付いた語句のあいだで改行した場合に加算されるデメリット値です。尺度は<code>citationBreakPenalty</code>と同じで、短い前置詞・接続詞には半分のペナルティが適用されます。</td>
     </tr>
     <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>原稿の行末のバックスラッシュと、後ろにスペースのある<code>{'\\\\'}</code>を、段落・引用・リスト項目の中の強制改行（CommonMarkのハードブレーク）として読みます。続く語は同じ段落の新しい行から始まり、改行の前の行は最終行と同じく自然な幅で組みます。段落の末尾のバックスラッシュはそのまま印字され、行末の2つのスペースは改行になりません（<a href="/ja/docs/document-format-directives#段落内の改行">文書形式 › 段落内の改行</a>を参照）。<code>false</code>にすると1.22の読み方になり、バックスラッシュはそのまま印字され、行はスペースを挟んでつながります。それより前に保存され、文章にこのようなバックスラッシュを含む設定はこの値で読まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。見出し、キャプション、注、表のセルは、どちらの場合も<code>{'\\\\'}</code>で改行します。</td>
+      <td>原稿の行末に置かれたバックスラッシュ、またはスペースを伴う<code>{'\\\\'}</code>を、段落・引用・リスト項目内の強制改行（CommonMarkのハードブレーク）として解釈します。続く語句は同一段落内の新しい行から始まり、直前の行は段落の最終行と同じく自然な幅で組まれます。なお、段落自体の末尾のバックスラッシュは文字どおり印字され、行末のスペース2個だけでは強制改行になりません（<a href="/ja/docs/document-format-directives#段落内の改行">文書形式 › 段落内の改行</a>を参照）。<code>false</code>にするとpostext 1.22の解釈（バックスラッシュをそのまま印字し行間はスペースで連結）になり、こうしたバックスラッシュを含む過去の設定は<code>false</code>で読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。見出し・キャプション・注・表セルでは、この設定にかかわらず常に<code>{'\\\\'}</code>で改行します。</td>
     </tr>
     <tr>
       <td><code>justifyHardBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>両端そろえの文章で、強制改行の前の行も両端をそろえます。レイアウトソフトと同じ扱いです。その行はエンジンが折り返した行と同じく行長いっぱいに組み、自然な幅で組むのは段落の最終行だけです。行がほかの場所で決められた本（元の改行を保つ読み込み、印刷版を1行ずつたどる移植）はこれで正しく組めます。語間が足りないほど短い行は行末をそろえずに警告します。エンジンが埋められなかった両端そろえの行と同じです。タブ位置のある行は幅を保ちます。行末をそろえない文章と、字間でそろえる文章（中国語、日本語）は、この設定がないときと同じに組みます。postext 1.76以降。</td>
+      <td>両端揃えの段落において、強制改行の直前の行も一般のDTPソフトと同様に左右の端まで均等に揃え、自然な幅で残すのは段落の真の最終行だけにします。あらかじめ改行位置が決められたテキストを取り込む場合や、既存の印刷版を1行単位で忠実に移植する場合に欠かせません。語間を広げても行長を満たせないほど短い行は行末不揃いに戻して警告を出し、タブ位置を含む行は指定幅を維持します。成り行き組みの文章や、字間で揃えるCJK（中国語・日本語）の文章には影響しません（postext 1.76以降）。</td>
     </tr>
     <tr>
       <td><code>plusUnderline</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>++text++</code> を下線付きのテキストとして読みます。<code>:underline[text]</code> は常に読まれます。両側にプラス記号を2つずつ書いた組はすべて下線になり、<code>use ++i rather than i++</code> も同じです。<code>{'\\+\\+'}</code> と書けば記号の組をそのまま組み、記号に英字や数字が続く場合は文字のまま残ります（<code>C++</code>、<code>g++</code>）。インラインコードとコードブロックには下線を引きません。インライン記法を読むすべての場所、つまり本文、見出し、リスト、キャプション、表のセル、注、チップに適用されます。<code>false</code> ではプラス記号がそのまま印字されます。<a href="/ja/docs/document-format-inline#下線">ドキュメント形式 › 下線</a>を参照。</td>
+      <td>常時有効な<code>:underline[text]</code>に加えて、<code>++text++</code>の記法でも下線を引けるようにします。スペース等で区切られた二重プラスのペアがすべて下線対象になるため（<code>use ++i rather than i++</code>なども含む）、文字として出したいときは<code>{'\\+\\+'}</code>とエスケープしてください。英数字に隣接するプラス記号（<code>C++</code>、<code>g++</code>）や、インラインコード・コードブロック内は下線にならずそのまま残ります。本文、見出し、リスト、キャプション、表セル、注、チップなどインライン記法を解析するすべての箇所に適用され、<code>false</code>ではプラス記号がそのまま出力されます。<a href="/ja/docs/document-format-inline#下線">ドキュメント形式 › 下線</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>scriptContext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>文字を含まない語（<code>46.</code>、<code>1367)</code>、<code>».</code>：数字、約物、記号だけの語）を、周りの文字の文字体系で組みます。フォントはこうした記号を文字体系ごとに描き分けることがあり（Amiriはラテン文字の文中ではラテン字形のピリオドと括弧を、それ以外ではアラビア字形を、別の幅で組みます）、語を単独で渡されたシェーパーは独自の規則で文字体系を選ぶため、ブラウザーのバージョンやPDFによって結果が違います。オンにすると、その語は分離範囲の中で直前にある最も近い文字（なければ直後）の文字体系を、右から左へ描くときは最も近い右から左の文字の文字体系を、近くに文字がなければ文書の言語の文字体系を取ります。レイアウトはその文字体系で語を測り、Canvas、HTML、固定レイアウトのEPUB、PDFはその字形をその幅で描きます。ラテン文字、ギリシャ文字、キリル文字、アラビア文字、ヘブライ文字の文脈で、約物や数字が文字体系によって変わるフォントでだけ働きます。アラビア文字として組む語には字間を付けません。文字を含む語のうち文字のない部分（区切りで行を終えるDOIの<code>10.1006/</code>や<code>.2001</code>）は、語の中での文字体系を取ります。中国語または日本語の文書では、ほかの文字体系の文の中で引用された2つ続きのリーダーとダッシュ（<code>……</code>、<code>——</code>）は漢字の文の字形を保ちます。リストのマーカー、相互参照のラベル、デザインのテキスト、漫画の写植、CJKコンポーザーが組む段落は対象外です。<code>false</code>にすると、postext 1.27までと同じく語を単独で組みます。<code>configVersion</code> 12より前に保存した設定はこの値で読み込まれます（<code>pinLegacyScriptContext</code>）。<a href="/ja/docs/arabic-layout#文字を含まない語">文字を含まない語</a>を参照してください。</td>
+      <td>数字・約物・記号のみで構成された「文字を含まない語」（<code>46.</code>、<code>1367)</code>、<code>».</code>など）を、前後の文章の文字体系（スクリプト）に合わせてシェーピングします。書体によっては文字体系ごとに句読点や数字の字形と幅が異なるため（たとえばAmiriではラテン文字中とアラビア文字中でピリオドや括弧の形状・幅が変わります）、トークンを単独でシェーパーに渡すとブラウザーやPDF生成系ごとの経験則で字形がばらついてしまいます。有効にすると、同一bidi分離範囲内で直前にある最も近い文字（なければ直後、RTL描画時は最も近いRTL文字、周囲に文字がなければ文書言語）の文字体系を引き継ぎ、Canvas・HTML・固定レイアウトEPUB・PDFのすべてで同一の字形と幅が保証されます。ラテン・ギリシア・キリル・アラビア・ヘブライ文字の文脈で、文字体系により字形が変わるフォントに対して機能し、アラビア文字として組まれる語には字間を付けません。行末で分かれたDOI（<code>10.1006/</code>や<code>.2001</code>）など単語の一部の断片は元の単語の文字体系を維持し、中国語・日本語の文書では他言語の文中に引用された2倍ダーシ・2倍リーダー（<code>——</code>、<code>……</code>）も漢字圏の字形を保ちます。リスト記号、相互参照ラベル、デザインテキスト、漫画の写植、CJKコンポーザーが組む段落は対象外です。<code>false</code>にするとpostext 1.27までの単独シェーピングに戻ります（<code>configVersion</code> 12より前の設定は<code>pinLegacyScriptContext</code>によりこの値で固定されます）。<a href="/ja/docs/arabic-layout#文字を含まない語">文字を含まない語</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>shapingLanguage</code></td>
       <td><code>'document' | 'host'</code></td>
       <td><code>'document'</code></td>
-      <td>テキストを組む言語です。計測も、描画も、埋め込みもこの言語で行います。フォントは言語によって別の字形を返します（OpenTypeの<code>locl</code>）。Noto Serif SCは中国語では数字を別の字形で組み、カタルーニャ語の字形を持つフォントは<code>l·l</code>を別の形で描き、トルコ語の規則を持つフォントは<code>fi</code>を合字にしません。<code>'document'</code>（postext 1.30以降の既定値）：文書自身の言語です（<code>locale</code>、なければハイフネーションの言語。どちらも指定していない文書は英語の<code>en-US</code>で、<code>locale</code>が言語タグでない文書は言語なしで組みます）。言語を指定した部分は、その言語になります（<code>:ltr[…]&#123;lang=en&#125;</code>）。レイアウトは計測に使うすべてのコンテキストにこの言語を設定するので、文書の改行は、どの言語のページでもレイアウトワーカーでも同じになります。Canvasはこの言語で描画し、HTMLビューアーとEPUBは文書と各ページにこの言語を宣言し、PDFはその言語のOpenTypeの言語システムでシェーピングします。postext 1.30以降、この値ではテキストを描画するとおりに計測します。1つの文字列の幅は、その前に何を計測していても1つです。Chromeはシェーピングした語を保持していて、Noto Serif SCの<code>2026</code>は、U+00FFより上の文字がない文字列では幅2.20em、ある文字列では幅2.23emになるため、この2種類の文字列は別々のコンテキストで計測します。右から左の語は、どのフォントでも右から左に計測します。書式の有無にかかわらずどの段落でも、行分割で切れることのある語（音節の切れ目かハイフンの位置で切れます）は語全体を計測し、1行に収まった語は、Canvasでも、HTMLビューアーでも、PDFでも語全体をまとめて組みます。これはpostext 1.31以降の動作です。1.30.1までは書式のない段落でこうした語の断片を1つずつ計測していたため、フォントがハイフネーションの位置をまたいで描くもの（EB Garamondの<code>of·fice</code>の<code>ff</code>、Crimson Proのカタルーニャ語<code>l·l</code>の幅の広い中点）は、イタリックを含む段落の語には現れ、書式のない段落の同じ語には現れませんでした。<code>'host'</code>では、書式のない段落は今もこうした語の断片を1つずつ計測します。行末で分割された語は、どちらの部分も描画するテキストとして計測します。次の行の先頭に来る部分は独立したテキストとして、カタルーニャ語の<code>col·lecció</code>の前の部分は<code>col-</code>として計測します。デザインのテキスト（柱、章扉、見出しのデザイン）はランごとに、それぞれ描画する方向で計測します。PDFはブラウザーのCanvasと同じく語ごとにシェーピングし（語は空白、タブ、U+3000、U+200Bで終わり、漢字の前でも切れます）、レイアウトが1文字ずつ計測した中国語と日本語の文字は1文字ずつ組みます。フォントプロバイダーがどのフォントファイルかを伝えていれば、各文字はブラウザーが使ったのと同じファイルから取ります（<a href="/ja/docs/configuration-pdf-output#中国語日本語韓国語のフォント">中国語・日本語・韓国語のフォント</a>を参照）。<code>'host'</code>：postext 1.28までと同じく、レイアウトは自分をホストしているページの言語で計測し（ワーカーでは言語なし）、Canvasも同じ言語で描画します。HTMLビューアーは、中国語、日本語、韓国語、右から左の文書の言語を宣言します。<code>'host'</code>の文書の幅とPDFは、これまでと変わりません。書式のある段落で1行に収まった語は、CanvasとHTMLビューアーがこの値でも語全体をまとめて組みます（postext 1.29.2までは断片ごとに描画していました）。この値では、分割された語のうち次の行の先頭に来る部分の幅を、語全体から前の部分を引いた値として計測します。そのため、言語用の字形が切れ目の両側の文字を必要とするフォント（Crimson Proのカタルーニャ語の<code>l·l</code>は、2つの<code>l</code>の間にだけ置かれる幅の広い中点です）では、その言語のページで、語の残りの部分の後ろに隙間ができます。このフォントでは全角の3分の1です。既定値が<code>'document'</code>だったのは、これまではpostext 1.29.0だけで、そのCanvasとPDFは計測に従っていませんでした。1.29.1と1.29.2では<code>'host'</code>で、1.30.0から再び<code>'document'</code>です。<code>configVersion</code> 14より前に保存した設定がこの項目を指定していなければ、<code>'host'</code>が書き込まれます（<code>pinLegacyShapingLanguage</code>）。そのため、保存済みの文書の改行は変わりません。値を指定している設定は、その値のままです。Canvasに<code>lang</code>がないブラウザー（136より前のChromeと、<code>lang</code>がないFirefoxとSafari）には言語が渡らず、字形はこれまで計測してきたものと同じです。コマンドラインは常に<code>'host'</code>でレイアウトします（<a href="/ja/docs/command-line#sandboxとの違い">Sandboxとの違い</a>を参照）。</td>
+      <td>テキストの計測・描画・フォント埋め込み時にOpenTypeへ渡す言語コンテキストです。多くの書体はOpenTypeの<code>locl</code>機能によって言語ごとに字形を切り替えます（Noto Serif SCの中国語向け数字、カタルーニャ語対応フォントの<code>l·l</code>、トルコ語規則での<code>fi</code>合字抑制など）。<code>'document'</code>（postext 1.30以降の既定値）では、文書の<code>locale</code>（未指定時はハイフネーション言語、どちらもなければ<code>en-US</code>、非言語タグなら言語指定なし）と<code>:ltr[…]&#123;lang=en&#125;</code>などの部分指定を用いてシェーピングします。すべての計測コンテキストに同一言語を設定するため、実行環境のブラウザー言語やWeb Worker環境にかかわらず改行結果が完全に一致し、Canvas描画・HTML/EPUBの言語宣言・PDFのOpenType言語システムもすべて連動します。さらにpostext 1.30以降は計測精度と描画の一致も徹底されており、U+00FF超の文字の有無で別コンテキストに分けて計測することでChromeの単語キャッシュによる幅のズレ（Noto Serif SCの<code>2026</code>が純ラテン文字列では2.20em、非ラテン混在では2.23emになる現象）を防ぎ、RTL語は常にRTLで計測します。また、ハイフネーション可能な語も1行に収まる場合は語全体をまとめて計測・描画するため、書式なし段落でも音節をまたぐ合字（EB Garamondの<code>of·fice</code>の<code>ff</code>やCrimson Proのカタルーニャ語<code>l·l</code>など）が正しく現れます（postext 1.31以降。1.30.1までは書式なし段落で音節片ごとに計測していました）。行末で分割された語は、それぞれの断片を描画どおりの形（たとえば<code>col·lecció</code>の前半は<code>col-</code>、後半は独立テキスト）で計測し、デザインテキストも描画方向のランごとに計測します。PDFではCanvasと同じく語単位（空白、タブ、U+3000、U+200B、および漢字の前で区切り）でシェーピングし、レイアウトが1文字単位で測ったCJK文字は1文字ずつ組み、フォントプロバイダーから渡されたブラウザーと同一のフォントファイルから字形を取得します（<a href="/ja/docs/configuration-pdf-output#中国語日本語韓国語のフォント">中国語・日本語・韓国語のフォント</a>を参照）。一方、<code>'host'</code>を選ぶとpostext 1.28以前の互換挙動になり、ホストページの言語（Workerでは言語なし）で計測・描画され、HTMLの言語宣言もCJK・RTL文書のみに限定されます。このモードでは書式なし段落のハイフネーション片を個別に計測し、分割語の後半幅を全体幅からの引き算で求めるため、前後両側の文脈に依存する字形（Crimson Proの<code>l·l</code>など）では後半の後ろに約1/3 emの隙間が生じる場合があります（書式付き段落の非分割語はpostext 1.29.2以前とは異なり全体描画されます）。なお、<code>'document'</code>は1.29.0で一度既定値となったのち1.29.1–1.29.2で<code>'host'</code>へ戻され、1.30.0から正式な既定値となりました。<code>configVersion</code> 14より前で明示指定のない設定は<code>'host'</code>に固定されます（<code>pinLegacyShapingLanguage</code>）。Canvasの<code>lang</code>非対応ブラウザー（Chrome 136未満、および非対応のFirefox/Safari）では言語指定なしで処理され、CLIは常に<code>'host'</code>でレイアウトします（<a href="/ja/docs/command-line#sandboxとの違い">Sandboxとの違い</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td>未設定</td>
-      <td>すべての段落、リスト項目、引用のタブ位置です。タブ（<code>:tab</code>、または本文中のタブ文字）が、その後の語を送る先です。独自のタブ位置を設定した段落スタイルや囲みの本文では、そちらに置き換わります。未設定なら、タブ文字は従来どおり語間スペースで、行き先のタブ位置がない<code>:tab</code>も語間スペースになります。<a href="#タブ位置">タブ位置</a>を参照してください。postext 1.23以降で使えます。</td>
+      <td>文書内のすべての段落、リスト項目、引用ブロックに適用するタブ位置の定義です。原稿内の<code>:tab</code>マーカーやタブ文字で送られたテキストの整列先を決めます。段落スタイル独自の<code>tabStops</code>や囲みスタイルの<code>body.tabStops</code>がある場合はそちらで上書きされます。未指定の場合、タブ文字や対応するタブ位置のない<code>:tab</code>は通常の語間スペースとして扱われます。<a href="#タブ位置">タブ位置</a>を参照してください（postext 1.23以降）。</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td>未設定</td>
-      <td><code>tabStops</code>の最後のタブ位置より先に、行長の始端から一定の間隔で置く既定のタブ位置です。未設定なら、最後のタブ位置より先のタブは語間スペースになります。postext 1.23以降で使えます。</td>
+      <td><code>tabStops</code>の最後の位置より先で、行長の始端から一定間隔で自動生成する既定のタブ位置です。未指定の場合、最後のタブ位置を超えたタブは語間スペースになります（postext 1.23以降）。</td>
     </tr>
     <tr>
       <td><code>blockquote</code></td>
       <td><code>BlockquoteConfig</code></td>
       <td>後述</td>
-      <td>Markdownの引用ブロック（<code>&gt; …</code>）の組み方。色、イタリック、インデントを指定します。<a href="#引用ブロック">引用ブロック</a>を参照してください。</td>
+      <td>Markdownの引用ブロック（<code>&gt; …</code>）の書式設定です。文字色、イタリック、インデントを指定します。<a href="#引用ブロック">引用ブロック</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>verse</code></td>
       <td><code>VerseConfig</code></td>
       <td>後述</td>
-      <td>1行ずつ組む<code>:::verse</code>の詩の組み方。字下げ、収まらない行の送り、連の間隔、分けずに保つ連を指定します。<a href="#詩">詩</a>を参照してください。</td>
+      <td>1行ずつ組む<code>:::verse</code>ブロック（詩）の既定設定です。字下げ、折り返しの処理、連（スタンザ）の間隔、連の分割禁止などを指定します。<a href="#詩">詩</a>を参照してください。</td>
     </tr>
   </tbody>
 </table>
 
 ### 組版の慣習
 
-`bodyText`の組版規則（ハイフネーションの規則、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`と、それぞれの上限とペナルティ）は既定ではオフです。ただし、キリル文字で書く言語の`wordTies`は例外です。ある組版の伝統に従う本は、これらをまとめて設定できます。エンジンは6つの伝統の規則を組版の慣習として備えています（postext 1.80以降）。慣習は`composition`パーツだけを持つデザインです（[デザインファイル](/ja/docs/configuration-bundles#デザインファイル)を参照）。どの慣習も、伝統が定めている規則だけを設定します。ほかの規則は既定値のままで、ペナルティはエンジンの値です。
+`bodyText`に含まれる細かな組版規則（ハイフネーションの連続制限や最終語制限、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`と各ペナルティ）は、キリル文字言語の`wordTies`を除き、既定ではすべてオフになっています。特定の組版伝統に沿った本を作りたい場合は、それらの設定をひとつずつ手で並べる代わりに、あらかじめ用意された**組版の慣習**（postext 1.80以降）をワンステップで適用できます。各慣習は`composition`パートだけを含むデザインバンドル（[デザインファイル](/ja/docs/configuration-bundles#デザインファイル)を参照）として提供されており、その伝統が定める規則だけを有効にし、それ以外の規則やペナルティはエンジンの既定値に保ちます。
 
 <table>
   <thead>
@@ -366,11 +366,11 @@ export const metadata = {
   </tbody>
 </table>
 
-慣習はそれだけでは何も変えません。Sandboxでは6つともデザインのギャラリーにあり、組版規則グループが本の言語の慣習を示します（[デザインパネル](/ja/docs/sandbox-design-checks)を参照）。コマンドラインでは`--composition`で設定します（[コマンドライン](/ja/docs/command-line#design)を参照）。コードでは`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`です。慣習を適用すると、その規則が設定され、ほかの組版規則は既定値に戻ります。文字組み、ハイフネーションの言語、単語の例外はそのままです。カタルーニャ語、イタリア語、ポルトガル語の慣習はまだありません。
+組版の慣習は自動では有効にならず、明示的に選択したときだけ適用されます。Sandboxではデザインギャラリーに6種類すべてが並んでおり、組版規則グループが文書の言語に合った慣習を案内します（[デザインパネル](/ja/docs/sandbox-design-checks)を参照）。コマンドラインからは`--composition`オプション（[コマンドライン](/ja/docs/command-line#design)を参照）、コードからは`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`で適用できます。慣習を適用すると該当する規則が設定され、それ以外の組版規則は既定値へリセットされますが、書体やハイフネーション言語、単語例外の設定はそのまま保持されます。なお、カタルーニャ語、イタリア語、ポルトガル語向けの慣習バンドルはまだ用意されていません。
 
 ### 引用ブロック
 
-引用ブロック（`>`で始まる行）は、本文のフォントファミリー、サイズ、行送り、ウェイト、行そろえ、ハイフネーションを引き継ぎます。それ以外は`bodyText.blockquote`で設定します。設定しない場合、引用ブロックはpostext 1.4までと同じ見た目になります。灰色のイタリックで、本文の1行目の字下げを使い、左右のインデントはありません。
+Markdownの引用ブロック（`>`で始まる行）は、本文からフォントファミリー、文字サイズ、行送り、ウェイト、行揃え、ハイフネーションを自動で引き継ぎます。そのうえで本文と見た目を変えたい部分だけを`bodyText.blockquote`で指定します。未設定の場合、引用ブロックはpostext 1.4までと同じクラシックな体裁——やや抑えたグレーのイタリック体で、左右インデントはなく本文と同じ1行目字下げを持つスタイル——で組まれます。
 
 <table>
   <thead>
@@ -386,25 +386,25 @@ export const metadata = {
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#666666</code></td>
-      <td>文字の色。パレットのエントリーに連動させた色（<code>paletteId</code>）は、ほかの場所と同様にそのエントリーに従います。本文の太字・イタリック・参照の色は引用ブロックの中には適用されません。</td>
+      <td>引用文の文字色です。パレットのエントリーに連動させた色（<code>paletteId</code>）は他と同様にパレット変更に追従します。なお、本文側の<code>boldColor</code>・<code>italicColor</code>・<code>referenceColor</code>は引用ブロック内には適用されません。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>テキストをイタリックで組みます。中にある<code>*…*</code>の範囲は正体に戻ります。<code>false</code>の場合は、段落と同じようにイタリックになります。</td>
+      <td>引用文全体をイタリックで組みます。この状態で内部に<code>*…*</code>を使うと正体に戻り、<code>false</code>（正体）の場合は通常の段落と同じように<code>*…*</code>がイタリックになります。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>段または囲みの左端からの、すべての行のインデント。行長はその分だけ狭くなるので、両端そろえの行は右端で終わります。<code>em</code>は本文のサイズです。</td>
+      <td>段または囲みの始端（左端）からすべての行に適用するインデント量です。行長がその分だけ狭くなるため、両端揃えの行でも反対側の端にきちんと揃います。<code>em</code>は本文の文字サイズを基準にします。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>本文の値</td>
-      <td>引用した各段落の1行目の字下げで、<code>indent</code>から数えます（本文の<code>hangingIndent</code>が有効なら、1行目以外のすべての行のインデント）。未設定の場合は<code>bodyText.firstLineIndent</code>です。</td>
+      <td>引用内の各段落の1行目に適用する字下げ量で、<code>indent</code>の位置から内側に測ります（本文の<code>hangingIndent</code>が有効な場合は2行目以降に適用されます）。未設定時は<code>bodyText.firstLineIndent</code>が使われます。</td>
     </tr>
   </tbody>
 </table>
@@ -412,16 +412,16 @@ export const metadata = {
 ```ts
 bodyText: {
   firstLineIndent: { value: 1.5, unit: 'em' },
-  // Upright verse in the body colour, set in by 2 em, no first-line indent.
+  // 本文色で正体のまま左から2em字下げし、1行目の字下げはなしにする例
   blockquote: { color: { hex: '#241f26', model: 'hex' }, italic: false, indent: { value: 2, unit: 'em' }, firstLineIndent: { value: 0, unit: 'em' } },
 }
 ```
 
-Sandboxでは、これらは**本文**セクションの**引用ブロック**グループにあります。
+Sandboxでは、これらの設定は**本文**セクションの**引用ブロック**グループにあります。
 
 ### 詩
 
-行に半句の区切りがない`:::verse`の詩は行ごとに組みます（[文書形式 › `:::verse`](/ja/docs/document-format-directives#verse)を参照）。`bodyText.verse`はそうした詩の既定値を決め、詩の開始行に同じ名前の属性を書くと、その詩だけの値になります。
+行内に半句の区切り（`||`）を含まない`:::verse`ブロックは、1行単位の詩として組まれます（記法は[文書形式 › `:::verse`](/ja/docs/document-format-directives#verse)を参照してください）。`bodyText.verse`ではこうした詩の文書全体の既定値を設定でき、詩の開始行に同じ名前の属性を書けばその詩だけ個別に上書きできます。
 
 <table>
   <thead>
@@ -437,68 +437,68 @@ Sandboxでは、これらは**本文**セクションの**引用ブロック**�
       <td><code>layout</code></td>
       <td><code>'auto' | 'bayt'</code></td>
       <td><code>'auto'</code></td>
-      <td>開始行で組み方を指定していない詩の組み方。<code>'auto'</code>：区切り（<code>||</code>）のある行があれば対句として、なければ行ごとに組みます。<code>'bayt'</code>：常に対句として組み、区切りのない詩は各行を1つの半句として中央に置きます（postext 1.22までの組み方）。</td>
+      <td>開始行でレイアウトを明示しない詩の組み方です。<code>'auto'</code>は、<code>||</code>を含む行が1つでもあれば対句（バイト）組みに、なければ1行ずつ組む形式にします。<code>'bayt'</code>は常に対句組みを使い、区切りのない詩も各行を1つの半句として中央に配置します（postext 1.22までの挙動）。</td>
     </tr>
     <tr>
       <td><code>indentStep</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>詩の行頭の空白1つの幅（タブは4つ、全角スペースは2つと数えます）。<code>em</code>は詩のサイズです。</td>
+      <td>詩の行頭に書かれた半角スペース1個あたりの字下げ幅です（タブはスペース4個分、全角スペースは2個分として数えます）。<code>em</code>は詩の文字サイズを基準にします。</td>
     </tr>
     <tr>
       <td><code>turnover</code></td>
       <td><code>'hang' | 'right'</code></td>
       <td><code>'hang'</code></td>
-      <td>行長より長い詩の行の折り返し方。次の行にぶら下げるか、<code>turnoverMark</code>の後ろに置いて行末側に寄せます。</td>
+      <td>行長に収まりきらない長い詩行の折り返し方法です。<code>'hang'</code>は行頭からさらに下げてぶら下げ、<code>'right'</code>は<code>turnoverMark</code>を添えて行末側に寄せて組む形式にします。</td>
     </tr>
     <tr>
       <td><code>hang</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>詩の段落スタイルが<code>hangingIndent</code>を決めていないとき、ぶら下げた折り返しを行頭から下げる量。</td>
+      <td>詩の段落スタイル側で<code>hangingIndent</code>が未指定のときに使う、ぶら下げ折り返し時の行頭からの下げ量です。</td>
     </tr>
     <tr>
       <td><code>turnoverMark</code></td>
       <td><code>string</code></td>
       <td><code>'['</code></td>
-      <td>行末側に寄せた折り返しの前の記号。</td>
+      <td>行末側へ寄せて折り返す行（<code>turnover: 'right'</code>）の手前に置く記号です。</td>
     </tr>
     <tr>
       <td><code>stanzaSpace</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>連と連のアキで、詩の行送りを単位にします。ベースライングリッド上では整数行になり、<code>snapToGrid: false</code>の段落スタイルでは正確な量を保ちます。</td>
+      <td>連（スタンザ）と連のあいだに入れるアキで、詩の行送りを1単位として数えます。ベースライングリッドが有効な場合は整数行分に丸められ、<code>snapToGrid: false</code>の段落スタイルでは指定した値がそのまま保たれます。</td>
     </tr>
     <tr>
       <td><code>keepStanzas</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>この行数以下の連は1つの段に収めます。<code>0</code>はオフです。</td>
+      <td>指定した行数以下の短い連を、段やページをまたいで分割しないように保ちます。<code>0</code>を指定すると無効になります。</td>
     </tr>
     <tr>
       <td><code>tighten</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>行長よりわずかに長い詩行の語間を、自然な幅の<code>bodyText.minWordSpacing</code>まで詰めて1行に収めます。詰めても収まらない行だけを折り返します。このために字間は変えません。<code>false</code>では行長より長い行をすべて折り返します（postext 1.23と同じ）。リフロー型EPUBは行分割をリーディングシステムに任せるので詰めません。</td>
+      <td>行長をわずかに超える詩行に限り、語間スペースを自然な幅から<code>bodyText.minWordSpacing</code>まで少しずつ詰めて1行に収めます。それでも収まらない行だけを折り返します（字間のトラッキングは変更しません）。<code>false</code>にすると行長を超えるすべての行を折り返します（postext 1.23の挙動）。リフロー型EPUBでは行分割をリーダー側に委ねるため、この詰め処理は行いません。</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 bodyText: {
-  // 折り返しは角括弧付きで行末側へ。短歌は分けない。
+  // 折り返しは角括弧付きで行末側へ寄せ、5行の短歌などは分割しない
   verse: { turnover: 'right', keepStanzas: 5 },
 }
 ```
 
-これらの設定より前に保存された設定（`configVersion`が8以前）で、区切りのない詩を組んでいるものは`layout: 'bayt'`として読まれ、詩はpostext 1.22で組まれたとおり中央に置かれます。postext 1.23で保存された設定（`configVersion`が9）で、1行ずつ組む詩を含むものは`tighten: false`として読まれ、詩行は1.23で折り返した位置で折り返します。
+互換性は自動で保たれます。これらの設定が導入される前（`configVersion` 8以前）に保存され、区切りなしの詩を含む設定は`layout: 'bayt'`として読み込まれ、postext 1.22当時の中央揃えが維持されます。またpostext 1.23（`configVersion` 9）で保存され、1行ずつ組む詩を含む設定は`tighten: false`として読み込まれ、当時と同じ位置で折り返します。
 
-Sandboxでは、これらは**本文**セクションの**詩**グループにあります。
+Sandboxでは、これらの設定は**本文**セクションの**詩**グループにあります。
 
 
 ### タブ位置
 
-`bodyText.tabStops`は、タブ（`:tab`、またはタブ位置のある段落の中のタブ文字）の行き先となるタブ位置を並べます（記法と行の組み方は[文書形式 › タブとタブ位置](/ja/docs/document-format-inline#タブとタブ位置)を参照）。段落スタイルの`tabStops`はそのスタイルの段落について、囲みスタイルの`body.tabStops`は囲みの中で、これを置き換えます。空のリストはタブ位置を1つも設定しません。各タブ位置は`TabStop`です。
+`bodyText.tabStops`を使うと、段落、リスト項目、引用ブロック内の`:tab`マーカー（および入力されたタブ文字）で行を水平方向に揃えるタブ位置を定義できます（原稿の書き方は[文書形式 › タブとタブ位置](/ja/docs/document-format-inline#タブとタブ位置)を参照してください）。段落スタイルの`tabStops`や囲みスタイルの`body.tabStops`が指定されている場合は、その範囲内で本文の定義を置き換えます（空配列`[]`を渡すとタブ位置を無効化できます）。各要素は`TabStop`オブジェクトで指定します。
 
 ```ts
 bodyText: {
@@ -524,46 +524,46 @@ bodyText: {
       <td><code>position</code></td>
       <td><code>{"Dimension | 'end' | `${number}%`"}</code></td>
       <td>必須</td>
-      <td>タブ位置の場所で、段落の行長の始端から測ります（段落スタイルの<code>indent</code>の後から。<code>em</code>は段落自身の文字サイズです）。長さ、行長の終端を表す<code>'end'</code>、または行長に対する割合（<code>'50%'</code>）です。右から左のテキストでは、始端は右端です。</td>
+      <td>段落の行長の始端（段落スタイルの<code>indent</code>を除いた開始位置。<code>em</code>はその段落自身の文字サイズ基準）から測ったタブ位置です。具体的な長さ、行末を表す<code>'end'</code>、または行長に対する割合（例：<code>'50%'</code>）を指定します。右から左へ書く言語では始端が右端になります。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'end' | 'center' | 'decimal'</code></td>
       <td><code>'start'</code></td>
-      <td>タブの後のテキストをタブ位置にどう置くかです。そこから始めるか、そこで終えるか（次のタブまたは段落の終わりまでのテキスト）、そこを中心に置くか、小数点をそこに合わせるか（小数点のないテキストはそこで終わります）です。</td>
+      <td>タブの後に続くテキストをタブ位置に対してどう揃えるかを指定します。タブ位置から書き始める（<code>'start'</code>）、次のタブまたは段落末までをタブ位置で終える（<code>'end'</code>）、タブ位置を中心に揃える（<code>'center'</code>）、小数点の位置を合わせる（<code>'decimal'</code>、小数点がない値はタブ位置で終える）から選びます。</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>タブ位置の手前の空きに繰り返す文字列です。<code>'.'</code>、<code>'. '</code>、<code>'·'</code>、<code>'_'</code>、<code>'-'</code>、または任意の短い文字列で、段落の書体と色で組みます。<code>'rule'</code>はベースラインの少し下に線を引きます。リーダーは空きの終わりにそろえて終わるので、複数の行のリーダーは縦にそろいます。目次の行のリーダーと同じく、ひと続きの文字列として計測します。</td>
+      <td>タブ位置の手前の空きを埋めるように繰り返す文字列です。<code>'.'</code>、<code>'. '</code>、<code>'·'</code>、<code>'_'</code>、<code>'-'</code>などの短い文字列を指定すると段落と同じ書体・色で描画され、<code>'rule'</code>を指定するとベースラインの少し下に連続線を引きます。リーダーは空きの終端に揃えて終了するため複数行にわたっても縦の並びが崩れず、目次リーダーと同様にひとつの連続文字列として計測されます。</td>
     </tr>
     <tr>
       <td><code>leaderGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>リーダーと両側のテキストとのあいだに確保するアキで、目次の<code>leader.gap</code>にあたります。タブが行頭にあるときはリーダーの前に、後に何も続かないときはリーダーの後にアキを入れません。</td>
+      <td>リーダーと前後のテキストのあいだに確保するアキです（目次の<code>leader.gap</code>に相当）。タブが行頭にある場合はリーダーの手前、後続テキストがない場合はリーダーの後ろのアキを省きます。</td>
     </tr>
     <tr>
       <td><code>decimalChar</code></td>
       <td><code>string</code></td>
       <td>文書の言語のもの</td>
-      <td><code>'decimal'</code>のタブ位置がそろえる小数点の文字です。英語、中国語、日本語、アラビア語では<code>.</code>、スペイン語、カタルーニャ語、ポルトガル語、フランス語、ドイツ語などでは<code>,</code>です。</td>
+      <td><code>'decimal'</code>揃えで基準にする小数点文字です。英語・中国語・日本語・アラビア語では<code>.</code>、スペイン語・カタルーニャ語・ポルトガル語・フランス語・ドイツ語などでは<code>,</code>が既定値になります。</td>
     </tr>
   </tbody>
 </table>
 
-`tabInterval`は、リストの最後のタブ位置より先に、行長の始端から一定の間隔でタブ位置を加えます。これがなければ、最後のタブ位置より先のタブは語間スペースになります。本文に入力したタブ文字は、スタイル（そのスタイル自身または本文）にタブ位置か間隔がある段落でだけタブになります。それ以外の場所では従来どおり語間スペースなので、保存済みの文書はこれまでと同じに組まれ、固定の必要はありません。
+`tabInterval`を指定すると、配列の最後の`tabStops`より先についても、行長の始端から一定間隔でタブ位置を自動生成します。これが未設定の場合、最後のタブ位置を超えたタブは通常の語間スペースになります。なお、Markdown原稿に直接入力したタブ文字がタブとして働くのは、適用されるスタイル（段落スタイルまたは本文）に`tabStops`または`tabInterval`が設定されている段落だけです。それ以外の段落では従来どおり語間スペースとして扱われるため、既存の文書で意図せずレイアウトがずれる心配はありません。
 
-タブ位置は設定のほかの部分と一緒に検査されます（[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)を参照）。タブ位置の不明なキー（`leaders`）は`unknownConfigKey`として、最も近いキーとともに報告されます。4つのどれでもない`align`は`unknownConfigValue`として報告され、タブ位置は`'start'`として組まれます。長さでも`'end'`でも割合でもない`position`は`used: 'none'`の`unknownConfigValue`として報告され、そのタブ位置は除外されます。
+タブ位置の指定も他の設定とあわせて検証されます（[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)を参照）。`leaders`のような未知のキーは最も近い候補名とともに`unknownConfigKey`として報告され、4種類以外の`align`には`unknownConfigValue`を出して`'start'`として組まれます。また、長さ・`'end'`・割合のいずれでもない`position`には`used: 'none'`の`unknownConfigValue`が報告され、そのタブ位置は無視されます。
 
-リーダーの色と書体は段落のものです。リーダー専用の設定はまだありません。
+リーダーの文字色と書体は段落の設定を引き継ぎます。現時点ではリーダー専用の装飾設定はありません。
 
 ### ドロップキャップ
 
-本文の段落は、ドロップキャップで始めることができます。最初の文字を最初の数行の横に大きく組み、それらの行は文字の幅とアキの分だけ短くなって、ほかの行と同じく組まれます（Knuth-Plassで改行し、両端そろえとハイフネーションを行います）。段落スタイルは、そのスタイルの各`:::paragraphs`グループの最初の段落にドロップキャップを付けます（`each: true`ならすべての段落に付けるので、項目の並ぶカタログに使えます）。見出しのレベルや見出しスタイルは、見出しの後の最初の本文の段落に付けます（[レベルごとの上書き](/ja/docs/configuration-headings#レベルごとの上書き)、[段落スタイル](/ja/docs/configuration-styles#段落スタイル)、[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)の`dropCap`フィールドを参照）。見出しの後の段落は、`indentAfterHeading`と同じく、コンテナーの開始行、ディレクティブ、本文の外に置かれた囲み、フロートの図を飛ばして探します。囲み、リスト項目、引用、詩、注の中の段落には付きません。テキストでは、見出しの行や`:::paragraphs`の開始行に`{dropcap}`、`{dropcap=false}`、`{dropcap=N}`と書くと、その章やグループについてドロップキャップを有効にし、解除し、またはその行数を指定できます（[文書形式 › ドロップキャップ](/ja/docs/document-format#ドロップキャップ)を参照）。ドロップキャップはpostext 1.23以降で使えます。
+段落の冒頭を飾るドロップキャップ（頭文字の大型組み）を設定できます。先頭の文字を最初の数行分の高さで大きく組み、それに続く数行は頭文字の幅と余白の分だけ短くして、通常の行と同じくKnuth-Plassの改行・両端揃え・ハイフネーションで組み上げます。ドロップキャップは見出しレベルや見出しスタイルに設定して「見出し直後の最初の本文段落」に付けられるほか、段落スタイルに設定して各`:::paragraphs`グループの先頭段落（`each: true`ならカタログや辞典のようにグループ内の全段落）に適用することもできます（[レベルごとの上書き](/ja/docs/configuration-headings#レベルごとの上書き)、[段落スタイル](/ja/docs/configuration-styles#段落スタイル)、[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)の各`dropCap`フィールドを参照してください）。見出し直後の段落を探す際は`indentAfterHeading`と同様、コンテナの開始行、ディレクティブ、本文外の囲み記事、フロートの図版を飛び越えて判定します。なお、囲み記事、リスト項目、引用、詩、注の中の段落にはドロップキャップは付きません。原稿側の見出し行や`:::paragraphs`の開始行に`{dropcap}`、`{dropcap=false}`、`{dropcap=N}`と書けば、その章やグループ単位で有効・無効・行数を直接指定することも可能です（[文書形式 › ドロップキャップ](/ja/docs/document-format#ドロップキャップ)を参照）。postext 1.23以降で利用できます。
 
-テンプレートページの枠は囲みではなく本文です。その段落は流れの段落と同じく、`:::paragraphs`のグループ、段落スタイル、同じ枠にある見出しのレベルによってドロップキャップを付けます（テンプレートが`takes: 'h1'`で見出しを別の枠に送る場合、Markdownでその見出しの直後にある段落が流し込み枠の本文の先頭になるなら、その段落に見出しのレベルのドロップキャップが付きます。postext 1.39以降）。`:::callout`の囲みの中でドロップキャップを求めるグループは、ドロップキャップなしで組まれ、`dropCap`の警告（`inBox`）が出ます（postext 1.38以降）。ドロップキャップの付いた段落は、枠の連結（`next`）でも別のページに続く枠でも、流れの中と同じく、イニシャルの最終行より前では切りません。段落ごと次へ送り、その行数に足りない低い枠の先頭に来たときだけそこで切って、`dropCap`の警告（`split`）を出します（postext 1.39以降）。
+組版ページのフレームは囲みではなく通常の本文として扱われるため、`:::paragraphs`グループ、段落スタイル、同じフレーム内の見出しレベルから同じルールでドロップキャップが付きます（さらにpostext 1.39以降では、`takes: 'h1'`で見出しを別フレームへ振り分けた場合でも、Markdown上でその見出しの直後に続く段落が流し込みフレームの先頭になるなら見出しレベルのドロップキャップが適用されます）。一方、`:::callout`の囲みの中でドロップキャップが指定された場合はイニシャルを省いて組まれ、`dropCap`の警告（`inBox`、postext 1.38以降）が出ます。連結フレーム（`next`）やページまたぎの継続フレームでも通常段と同じく、ドロップキャップの最終行より前で段落が分断されることはありません。段落ごと次のフレームへ送られ、指定行数を収められない低いフレームの先頭に来た場合に限ってそこで分割され、`dropCap`の警告（`split`、postext 1.39以降）が出ます。
 
 ```ts
 headings: {
@@ -587,89 +587,89 @@ headings: {
       <td><code>lines</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>頭文字がまたがる行数で、大文字の上端からベースラインまでを数えます。<code>1</code>にして<code>fontSize</code>を大きくすると、1行目のベースラインに立つ突き出した頭文字（レイズドキャップ）になります。</td>
+      <td>頭文字がまたがる行数です（大文字の上端からベースラインまでを基準に計算）。<code>1</code>にして<code>fontSize</code>を大きくすると、1行目のベースラインから上へ突き出す「レイズドキャップ（立ち上げ頭文字）」になります。</td>
     </tr>
     <tr>
       <td><code>sink</code></td>
       <td><code>number</code></td>
       <td><code>lines</code></td>
-      <td>頭文字がテキストの中へ沈む行数です。頭文字は<code>sink</code>行目のベースラインに立ち、それらの行が短くなります。<code>lines</code>より少なくすると、頭文字は1行目より上に突き出します。</td>
+      <td>頭文字が段落内へ沈み込む行数です。頭文字は<code>sink</code>行目のベースラインに座り、その行までが短く組まれます。<code>lines</code>より小さい値を指定すると、頭文字の上部が1行目より上に突き出します。</td>
     </tr>
     <tr>
       <td><code>characters</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>大きく組む書記素クラスターの数です。<em>É</em>、結合記号の付いた文字、基本多言語面の外の文字は1つと数えます。最初の語を越えることはありません。</td>
+      <td>大きく組む書記素クラスターの数です。<em>É</em>や結合記号付きの文字、BMP外（サロゲートペア領域）の文字も1文字として数えられます。ただし、最初の単語を超えて広がることはありません。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code>, <code>italic</code></td>
       <td><code>string</code>, <code>number</code>, <code>boolean</code></td>
       <td>段落のもの、<code>false</code></td>
-      <td>頭文字の書体です。文書のほかの書体と一緒に読み込まれ、埋め込まれます。</td>
+      <td>頭文字の書体・ウェイト・イタリック指定です。文書の他の書体と同様に自動で読み込まれ埋め込まれます。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>下記を参照</td>
-      <td>頭文字のサイズです。未設定なら、<code>lines</code>行下がった位置に立つときに、大文字の上端が1行目の大文字の高さとそろうサイズになります。</td>
+      <td>頭文字の文字サイズです。省略すると、<code>lines</code>行下に立つときに大文字の上端が1行目の大文字の高さとぴったり揃うサイズが自動計算されます。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>段落のもの</td>
-      <td>パレットにリンクした色は、部と節のパレットに従います。</td>
+      <td>頭文字の文字色です。パレットに連動させた色は、部・節ごとのパレット切り替わりにも追従します。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>頭文字と短くした行とのあいだのアキで、<code>em</code>はテキストのサイズです。</td>
+      <td>頭文字と短くした行のあいだに空ける水平方向のアキです（<code>em</code>は本文サイズ基準）。</td>
     </tr>
     <tr>
       <td><code>punctuation</code></td>
       <td><code>'with-cap' | 'hang' | 'text'</code></td>
       <td><code>'with-cap'</code></td>
-      <td>文字の前にある始め引用符、<code>¿</code>、<code>¡</code>、始め括弧の扱いです。頭文字の一部として大きく組むか、テキストのサイズで頭文字の前の行長の外にぶら下げるか、テキストのサイズで1行目の先頭、頭文字の後に組むかのいずれかです。</td>
+      <td>頭文字の前にある始め引用符、<code>¿</code>、<code>¡</code>、始め括弧などの約物の扱いです。頭文字の一部として一緒に大きく組む（<code>'with-cap'</code>）、本文サイズのまま頭文字の左側の余白へぶら下げる（<code>'hang'</code>）、本文サイズで1行目の先頭（頭文字の後ろ）に置く（<code>'text'</code>）から選びます。</td>
     </tr>
     <tr>
       <td><code>leadIn</code></td>
       <td><code>&#123; words, smallCaps, uppercase &#125;</code></td>
       <td>なし</td>
-      <td>頭文字の後の最初の<code>words</code>語を、スモールキャピタル（既定）または大文字（<code>uppercase: true</code>）で組みます。<code>words: 'line'</code>は1行目の語を対象にします。1行目のリードインは、1回目の組版で語を数え、2回目で組みます。スモールキャピタルではその行にもう1語入ることがあり、その語は書かれたとおりに組まれます。</td>
+      <td>頭文字に続く冒頭の<code>words</code>語を、スモールキャピタル（既定）または大文字（<code>uppercase: true</code>）で組みます。<code>words: 'line'</code>にすると1行目全体を対象にします（1回目の組版で語数を数え、2回目で適用します。スモールキャピタル化により行にもう1語入った場合、その追加の語は元の表記のまま組まれます）。</td>
     </tr>
     <tr>
       <td><code>shortParagraph</code></td>
       <td><code>'reserve' | 'shrink' | 'skip'</code></td>
       <td><code>'reserve'</code></td>
-      <td><code>sink</code>より行数の少ない段落の扱いです。次のブロックが頭文字にかからないようにブロックを<code>sink</code>行の高さに保つか、段落自身の行数に合わせて頭文字を組むか、ドロップキャップなしで段落を組むかのいずれかです。どの場合もコンテンツ警告<code>dropCap</code>が出ます。</td>
+      <td>段落の行数が<code>sink</code>に満たない場合の処理です。後続のブロックが頭文字に重ならないようブロックの高さを<code>sink</code>行分に保つ（<code>'reserve'</code>）、段落の実際の行数に合わせて頭文字を縮小する（<code>'shrink'</code>）、ドロップキャップを付けずに組む（<code>'skip'</code>）から選びます。いずれの場合も内容警告<code>dropCap</code>が出力されます。</td>
     </tr>
     <tr>
       <td><code>each</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>段落スタイルのみ。最初の段落だけでなく、グループのすべての段落をドロップキャップで始めます。</td>
+      <td>段落スタイル専用オプションです。グループの最初の段落だけでなく、<code>:::paragraphs</code>内のすべての段落をドロップキャップで始めます。</td>
     </tr>
   </tbody>
 </table>
 
-文字は次のように組まれます。
+ドロップキャップの内部処理は次のルールに従って行われます。
 
-- **サイズ**：テキストと頭文字の2つの大文字の高さは、どちらも書体から計測します（`H`のインクの高さ。中国語や日本語のテキストでは頭文字そのもののインクの高さ）。インクの計量値を持たない書体では、大文字をサイズの0.72とみなします。既定のサイズはどの書体の組み合わせにも合うので、書体ごとの補正は要りません。デザインテキストの`dropCap`は固定の0.72のままです（[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)を参照）。
-- **文字とその語**：頭文字は書記素クラスターを丸ごと取ります。最初の語の残りはスペースなしでその後に続きます。1文字の語（*A*、*Y*）は、1行目の先頭に語間スペースを保ちます。段落自身の1行目の字下げは取り除かれます。コピー、検索、ソースマップ、Sandboxのキャレットは、段落を書かれたとおりに読みます。ブロックのプレーンテキストは頭文字を含み、1行目の`plainStart`は頭文字の後から数え、1行目を含む断片の`VDTBlock.dropCap`には、頭文字の範囲と配置が入ります。
-- **突き出した頭文字**（`lines: 1`で`fontSize`を大きくしたもの、または`sink`を`lines`より小さくしたもの）は1行目より上に出ます。段落はその分の空きをグリッドの行単位で上に確保するので、上のテキストに重なりません。
-- **分割**：段落は`sink`行目より前では分割されません。代わりに全体が次の段やページへ移ります。ただし、その行数を収められない空の段に単独で置かれた場合は、そのまま分割して`dropCap`の警告を出します。本文とともに保たれる見出しは、それらの行を自分の下に保ちます。次の段へ続く部分には頭文字がなく、行は全幅になります。幅の異なる段のために再び分割された場合も、最初の数行は字下げを保ちます。段の高さそろえは、ほかの段落と同じくこの段落をゆるく、またはきつく組むことがありますが、短くした行のあいだにアキを加えることはありません。
-- **用字**：行は始端側で短くなります。ラテン文字のテキストでは左、アラビア文字とヘブライ文字では右です。次の文字と連結する文字（アラビア文字、シリア文字、ンコ文字）は切り離さず、段落は`dropCap`の警告を出します。横組みの中国語と日本語は1文字の頭文字（首字下沉）を取ります。縦組みのテキストには付きません（警告）。文字や数字で始まらない段落（参照、数式、注の印）にも付きません（警告）。
-- **出力**：Canvas、HTMLビューアー、固定レイアウトのEPUBは、頭文字を行の横に描きます。HTMLは頭文字を1行目のテキストの直前に、あいだに何も入れずに書くので、スクリーンリーダーは語をひと続きに読みます。タグ付きPDFでは、頭文字は段落の`P`の一部になり、語の残りとともに、その語を`/ActualText`に入れた`Span`になります。テキストを抽出すると*L ong before*ではなく*Long before*と読めます。リフロー型のEPUBではCSSの`initial-letter`（行数、沈む行数）で組み、リーディングシステムがこれに対応していない場合はフロートにします。
+- **サイズ**：本文書体と頭文字書体のキャップハイト（大文字の高さ）は、ともに実際のグリフのインク領域（欧文では`H`の高さ、中国語・日本語では頭文字そのものの高さ）から計測します。インク計測情報を持たないフォントでは文字サイズの`0.72`倍とみなします。実測値に基づくため、異なる書体を組み合わせても手作業の補正なしで綺麗に頭が揃います（なお、デザインテキスト要素の`dropCap`は固定比率`0.72`のままです。[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)を参照してください）。
+- **単語の連続性と選択範囲**：頭文字は書記素クラスター単位で切り出され、最初の語の残りはスペースなしで直後に続きます（*A*や*Y*のような1文字の語では、1行目の先頭に語間スペースが保たれます）。段落自身の1行目字下げは自動で取り除かれます。テキストのコピー、検索、ソースマップ、Sandbox上のキャレット移動では元の文章どおりに扱われ、ブロックのプレーンテキストには頭文字が含まれ、1行目の`plainStart`はその直後を指し、先頭断片の`VDTBlock.dropCap`に頭文字の範囲と配置情報が格納されます。
+- **突き出した頭文字**（`lines: 1`で`fontSize`を大きくした場合や、`sink`を`lines`より小さくした場合）：1行目より上に飛び出す分の空きをベースライングリッドの行単位に切り上げて段落の上側に確保するため、直前の行と重なることはありません。
+- **段・ページ分割**：ドロップキャップ付きの段落は`sink`行目より前では分割されず、段落ごと次の段やページへ送られます。ただし、その行数を収められない空の段の先頭に単独で置かれた場合に限って分割し、`dropCap`警告を出します。見出しと「次の段落と保つ」が設定されている場合は、`sink`行目までが見出しに追従します。次の段へ続いた断片には頭文字が付かず全幅に戻り、異なる段幅に合わせて再分割された場合も冒頭数行のインデントは維持されます。段の高さ揃えでは通常の段落と同様に緩めたり詰めたりしますが、頭文字横の短縮行同士のあいだに余分な行間を挟むことはありません。
+- **文字体系ごとの振る舞い**：短縮されるのは各行の読み始め側（ラテン文字等では左、アラビア・ヘブライ文字では右）です。アラビア文字、シリア文字、ンコ文字など前後と連結する文字は切り離さず、`dropCap`警告を出して見送ります。横組みの中国語・日本語では1文字のドロップキャップ（首字下沉）に対応しますが、縦組みでは警告を出して適用しません。参照、数式、脚注記号など、文字や数字以外で始まる段落も警告付きでスキップされます。
+- **各種出力**：Canvas、HTMLビューアー、固定レイアウトEPUBでは頭文字を行の横に描画します。HTMLでは頭文字を1行目のテキストの直前に空白なしで配置するため、スクリーンリーダーも1つの語として自然に読み上げます。タグ付きPDFでは段落の`P`構造内に収め、語の残りとまとめて`/ActualText`付きの`Span`で包むため、テキスト抽出時にも*L ong before*ではなく*Long before*として正しく取り出せます。リフロー型EPUBではCSSの`initial-letter`（行数、沈む行数）を出力し、非対応のリーダー向けにはCSSフロートへフォールバックします。
 
-設定は設定のほかの部分と一緒に検査されます（[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)を参照）。ドロップキャップやそのリードインの不明なキーは`unknownConfigKey`として報告されます。どの語にも当たらない`punctuation`や`shortParagraph`、1以上の整数でない`lines`、`sink`、`characters`は`unknownConfigValue`として報告され、既定値が使われます。ドロップキャップは既定で無効なので、保存済みの文書は変わりません。
+ドロップキャップの各項目も他の設定と同じく検証されます（[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)を参照）。`dropCap`や`leadIn`内の不明なキーは`unknownConfigKey`として、不正な`punctuation`・`shortParagraph`、および1以上の整数でない`lines`・`sink`・`characters`は`unknownConfigValue`として報告され、既定値が適用されます。ドロップキャップは既定で無効なため、既存の保存済み文書には影響しません。
 
 ### `fontFamily`には1つのファミリー
 
-`fontFamily`は、ここでもほかのフォントファミリーの項目（`headings.fontFamily`、`tableStyle.bodyFontFamily`、`separatorFontFamily`、チップスタイルやデザイン要素の`fontFamily`など）でも、**1つの**ファミリーを指定します。Canvas、HTML出力、PDFは同じ書体で組む必要があり、PDFはフォールバックの連鎖なしにファミリーごとに1つのフォントを埋め込むため、CSSのフォントスタックが代替として使えるものはありません。スタックを指定すると最初のファミリーで組まれ、[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)として報告されます。
+`fontFamily`には、ここだけでなく他の書体指定フィールド（`headings.fontFamily`、`tableStyle.bodyFontFamily`、`separatorFontFamily`、チップスタイルやデザイン要素の`fontFamily`など）でも、**1つだけ**フォントファミリーを指定してください。Canvas、HTML出力、PDFのすべてで文字のメトリクスを完全に一致させる必要があり、PDFにはフォールバックの連鎖なしでファミリーごとに1つのフォントファイルを埋め込むため、CSSのフォントスタックのような代替指定は機能しません。カンマ区切りのスタックを書いた場合は先頭のファミリーだけが採用され、[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)が出力されます。
 
 ```ts
-bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
+bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけで組まれます
 ```
 
-レイアウトの前にそのファミリーを読み込んでください（[カスタムフォント](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)と、[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)のフォントプロバイダーを参照）。読み込まれていないと、スタックのほかの指定にかかわらず、ブラウザーは既定のフォントで計測します。引用符の中のカンマは名前の一部です（`'"Foo, Bar"'`は1つのファミリーです）。
+レイアウトを実行する前に、指定したファミリーを確実に読み込んでおいてください（[カスタムフォント](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)および[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)のフォントプロバイダーを参照）。未読み込みのままだと、スタックの後ろに別の書体を書いていてもブラウザーの既定フォントで計測されてしまいます。なお、引用符で囲まれた中のカンマはファミリー名の一部としてそのまま扱われます（たとえば`'"Foo, Bar"'`は1つのファミリーです）。
 

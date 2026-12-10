@@ -3,21 +3,23 @@
 export const metadata = {
   title: 'Configuração: boxes',
   sidebarTitle: 'Boxes',
-  description: 'Como definir estilos nomeados para os boxes :::callout (moldura, fundo, faixa, título, ícone, marcador e aba de rótulo), dar ao boxe uma forma com raios por canto, bordas por lado e abas unidas, numerar enunciados, escolher a tipografia dentro do boxe, marcar os boxes divididos entre páginas e desenhar designs dentro de um boxe',
+  description: 'Defina estilos nomeados para boxes :::callout (moldura, fundo, faixa, título, ícone, marcador e aba de rótulo), personalize cantos, lados da borda e abas unidas, numere enunciados, ajuste a tipografia interna, marque quebras entre páginas e desenhe composições dentro do boxe',
   lang: 'pt',
   lastUpdated: '2026-11-10',
   readingTime: '28 min',
   order: 16,
   parent: 'configuration',
-  plainSummary: "Esta página trata dos boxes que separam do texto uma nota, uma dica, um alerta ou uma lista de objetivos. Você dá a cada tipo de boxe um nome e uma aparência: o fundo, a borda, uma faixa colorida, um título e um ícone. Um boxe pode ter um número, como um teorema ou um exemplo num livro didático. Você escolhe as fontes dentro do boxe. Quando um boxe longo continua na página seguinte, você escolhe o que marca a quebra.",
+  plainSummary: "Esta página explica como estilizar boxes que destacam notas, dicas, alertas ou listas de objetivos fora do texto corrido. Você escolhe um nome e define a aparência de cada tipo: fundo, moldura, faixa lateral, título, ícone e aba de rótulo. Também pode numerar enunciados — como teoremas ou exemplos didáticos — e controlar a tipografia interna de parágrafos e listas. Quando um boxe longo atravessa uma quebra de página, você decide se ele se divide e como essa continuação é sinalizada ao leitor.",
 };
 
 # Configuração: boxes
 
+<Illustration name="CalloutAnatomy" data='{"title":"Partes de um boxe e estilos rápidos em linha","desc":"Um boxe combina faixa lateral, aba de título e corpo; há também estilos para chips, trechos de caractere e blocos de parágrafo.","caption":"Anatomia visual de um boxe ao lado dos estilos reutilizáveis de chip, caractere e parágrafo.","calloutTitle":"Anatomia de um boxe (:::callout)","accentBar":"Faixa e cor do estilo","headerTab":"Aba / Título","bodyCopy":"Conteúdo com Markdown completo","inlineTitle":"Outros estilos reutilizáveis","chipLabel":"Etiquetas, teclas e conceitos","spanLabel":"Cor, versaletes ou destaque","paraStyleLabel":"Bibliografias, glossários ou notas"}' />
+
 
 ## Estilos de boxe
 
-A propriedade `calloutStyles` declara os estilos de boxe nomeados que um documento aplica com um contêiner `:::callout{type="…"}`: notas, dicas, avisos, objetivos de aprendizagem, qualquer conteúdo separado do texto corrido em um boxe com fundo ou contorno. Um estilo neutro, `note`, vem por padrão (fundo cinza-claro, sem contorno, sem faixa, sem ícone, sem título), de modo que `:::callout` funciona sem nenhuma configuração; declarar `calloutStyles` substitui essa lista padrão.
+Sempre que você precisa destacar uma nota, uma dica, um aviso ou uma lista de objetivos fora do fluxo principal de leitura, o Postext oferece o contêiner `:::callout{type="…"}`. A propriedade `calloutStyles` declara os estilos nomeados disponíveis no documento. Por padrão, o motor traz um estilo neutro chamado `note` (fundo cinza-claro, sem contorno, faixa, ícone ou título), de modo que `:::callout` funciona sem exigir nenhuma configuração prévia. Ao declarar `calloutStyles`, você substitui essa lista padrão pelos seus próprios estilos.
 
 ```ts
 const config: PostextConfig = {
@@ -69,233 +71,233 @@ The glass stays hot for an hour after the flame is out.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identificador escolhido por <code>:::callout&#123;type="…"&#125;</code>. Um delimitador com <code>type</code> desconhecido ou ausente usa o primeiro estilo configurado (o Sandbox sinaliza os tipos desconhecidos).</td>
+      <td>Identificador usado em <code>:::callout&#123;type="…"&#125;</code>. Se o delimitador omitir <code>type</code> ou usar um nome desconhecido, o boxe assume o primeiro estilo configurado (o Sandbox aponta tipos desconhecidos com um aviso).</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível (só na interface do editor).</td>
+      <td>Nome legível exibido apenas na interface do editor.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>O id de outro estilo em que este se baseia: todo campo que ele deixa sem valor vem desse estilo. Veja <a href="#estilos-baseados-em-outro">Estilos baseados em outro</a>.</td>
+      <td>Identificador de outro estilo usado como base: qualquer campo deixado sem valor é herdado dele. Veja <a href="#estilos-baseados-em-outro">Estilos baseados em outro</a>.</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Texto padrão do título; vazio significa sem título. O atributo <code>title</code> do delimitador o substitui em cada ocorrência.</td>
+      <td>Título padrão do boxe (vazio para omitir). Pode ser sobrescrito em cada ocorrência pelo atributo <code>title</code> do delimitador.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>Extensão horizontal: a coluna, a largura total do conteúdo ou a coluna lateral reservada a flutuantes de um layout de coluna e meia (<code>layout.sideColumnRole: 'floats'</code>); nesse caso o boxe sai do fluxo e se empilha nessa coluna, ao lado do texto que interrompe. Pode ser substituído em cada ocorrência pelo atributo <code>span</code>. Em layouts de várias colunas, um boxe <code>'page'</code> vira um <em>bloco de largura de página</em>: divide a página em faixas de colunas e ocupa uma coluna própria de largura total (veja a seção sobre o contêiner, abaixo). Um boxe lateral que não cabe na coluna lateral da página dele ocupa a da página seguinte; se o capítulo (ou o documento) termina antes, cada boxe ainda à espera é composto na coluna lateral de uma página depois do texto, na ordem dos delimitadores, e a diagramação avisa (<code>afterText</code>; até o postext 1.24 os boxes depois da primeira dessas páginas se perdiam).</td>
+      <td>Largura horizontal do boxe: a coluna atual, a largura total da mancha gráfica (<code>'page'</code>) ou a coluna lateral reservada a flutuantes em layouts de uma coluna e meia (<code>layout.sideColumnRole: 'floats'</code>), caso em que o boxe sai do fluxo e se empilha nessa coluna ao lado do trecho que interrompe. Pode ser sobrescrito por ocorrência com o atributo <code>span</code>. Em layouts de várias colunas, um boxe <code>'page'</code> vira um <em>bloco de largura de página</em>: ele divide a página em faixas de colunas e ocupa uma faixa própria de ponta a ponta (veja a seção sobre o contêiner abaixo). Já um boxe lateral que não cabe na coluna lateral da sua página passa para a da página seguinte; se o capítulo ou documento terminar antes, cada boxe pendente é composto na coluna lateral de uma página extra após o texto, na ordem dos delimitadores, gerando o aviso <code>afterText</code> (até o postext 1.24, os boxes posteriores à primeira dessas páginas extras se perdiam).</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Quantas colunas adjacentes um boxe flutuante (<code>placement</code> <code>'auto'</code>, <code>'top'</code> ou <code>'bottom'</code>, com <code>span: 'column'</code>) ocupa, como faz <code>placement.columns</code> para uma figura: o boxe de uma matéria em três das cinco colunas de um jornal. Tantas colunas quantas a página tiver, ou mais, fazem dele um boxe da largura da página. Um boxe composto no fluxo (<code>'here'</code>) fica na própria coluna. Pode ser substituído em cada ocorrência pelo atributo <code>columns</code>. Desde o postext 1.18.</td>
+      <td>Quantidade de colunas adjacentes que um boxe flutuante (<code>placement</code> <code>'auto'</code>, <code>'top'</code> ou <code>'bottom'</code>, com <code>span: 'column'</code>) abrange — funcionando como <code>placement.columns</code> em uma figura, por exemplo para um destaque que cruza três das cinco colunas de um jornal. Um valor igual ou maior que o total de colunas da página faz o boxe ocupar toda a largura. Um boxe composto no fluxo (<code>'here'</code>) permanece em uma única coluna. Pode ser sobrescrito por ocorrência com o atributo <code>columns</code>. Desde o postext 1.18.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>Onde o boxe fica. <code>'here'</code> o compõe em linha, no fluxo; <code>'top'</code> / <code>'bottom'</code> o fazem <strong>flutuar</strong> como um recurso (<code>'auto'</code> toma a faixa que ficar livre primeiro, no alto ou no pé): ele sai do fluxo onde aparece e toma a primeira faixa livre a partir desse ponto (o pé da página atual, ou o alto / o pé da próxima página que o fluxo abrir), e o texto que vem depois preenche a página em volta dele; <code>'fixed'</code> o ancora em coordenadas da página por meio de <code>fixed</code>, abaixo, fora do fluxo das colunas. Os detalhes estão na seção sobre o contêiner. Pode ser substituído em cada ocorrência pelo atributo <code>placement</code>.</td>
+      <td>Posicionamento do boxe na página. <code>'here'</code> o mantém em linha no fluxo do texto; <code>'top'</code> e <code>'bottom'</code> o fazem <strong>flutuar</strong> como um recurso (<code>'auto'</code> escolhe a primeira faixa livre entre topo e pé): o boxe sai do fluxo onde aparece para ocupar o primeiro espaço disponível a partir daquele ponto (o pé da página atual, ou o topo/pé da próxima página aberta pelo fluxo), deixando o texto seguinte preencher a página ao redor; <code>'fixed'</code> ancora o boxe em coordenadas da página usando <code>fixed</code>, fora do fluxo das colunas. Veja os detalhes na seção sobre o contêiner. Pode ser sobrescrito por ocorrência com o atributo <code>placement</code>.</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>Onde fica um boxe lateral (<code>span: 'side'</code>) quando o texto depois do delimitador dele não continua na mesma coluna: a coluna não tem mais espaço para ele, ou as regras de quebra o mandam adiante (um parágrafo que as regras de viúvas e órfãs movem inteiro, um título mantido com o texto). <code>'before'</code> o mantém junto ao delimitador, nessa página, ao lado do texto anterior, subindo a partir do pé da coluna quando não cabe abaixo do delimitador: o lugar de uma glosa escrita depois do trecho que explica. <code>'after'</code> o alinha com a primeira linha do texto depois do delimitador, na coluna lateral da página em que esse texto continua: o lugar de um número de linha ou de um título marginal escrito antes da linha correspondente. Quando o texto continua na mesma coluna, os dois põem o boxe junto ao delimitador. Um boxe que não é seguido de nada no capítulo fica com o texto anterior em qualquer caso, e boxes laterais delimitados um depois do outro mantêm a ordem. Até o postext 1.4 todo boxe lateral se comportava como <code>'before'</code>, que continua sendo o padrão: um estilo para glosas mantém os boxes dele na página do trecho que explicam.</td>
+      <td>Define o lugar de um boxe lateral (<code>span: 'side'</code>) quando o texto posterior ao delimitador não continua na mesma coluna — seja por falta de espaço, seja por regras de paginação (um parágrafo movido inteiro por viúvas e órfãs, ou um título mantido com o próximo bloco). <code>'before'</code> mantém o boxe na mesma página, ao lado do texto anterior, subindo a partir do pé da coluna se não couber abaixo do delimitador — ideal para glosas escritas após o trecho que explicam. <code>'after'</code> alinha o boxe à primeira linha do texto seguinte, já na coluna lateral da página em que esse texto continua — ideal para numeração de linhas ou títulos marginais antes do trecho correspondente. Quando o texto segue na mesma coluna, ambas as opções mantêm o boxe junto ao delimitador. Um boxe sem nada após ele no capítulo fica sempre com o texto anterior, e boxes laterais consecutivos preservam a ordem. Até o postext 1.4, todo boxe lateral se comportava como <code>'before'</code>, que segue como padrão para manter glosas na página do trecho explicado.</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td>Posição de um boxe <code>'fixed'</code>: um <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> = a área de conteúdo da página, espelhada nas páginas pares; <code>'page'</code> = a caixa de refile; <code>'bleed'</code> = a caixa de sangria; <code>edge</code>: uma das nove bordas do contêiner) mais um <code>offset</code> opcional (dimensões <code>x</code> / <code>y</code>).</td>
+      <td>Posição de um boxe <code>'fixed'</code>: um <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> = mancha gráfica da página, espelhada nas páginas pares; <code>'page'</code> = caixa de refile; <code>'bleed'</code> = caixa de sangria; <code>edge</code>: uma das nove bordas de ancoragem) somado a um <code>offset</code> opcional (dimensões <code>x</code> / <code>y</code>).</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Torna o boxe uma barreira de flutuantes: toda figura ou tabela referenciada antes dele é colocada antes dele (nos espaços livres da página ou, se não houver, em páginas abertas antes do boxe), de modo que nenhum flutuante escapa para depois do boxe que fecha um capítulo (normalmente um resumo de “pontos-chave”). Aberturas de capítulo, <code>:::part</code> e o fim do documento são sempre barreiras.</td>
+      <td>Transforma o boxe em uma barreira de flutuantes: qualquer figura ou tabela referenciada antes dele precisa ser posicionada antes dele (nos espaços livres da página ou, se não houver, em páginas abertas antes do boxe). Assim, nenhum flutuante escapa para depois de um boxe que encerra o capítulo (como um quadro de “pontos-chave”). Aberturas de capítulo, <code>:::part</code> e o fim do documento atuam sempre como barreiras.</td>
     </tr>
     <tr>
-      <td colSpan="4">Um boxe <code>span: 'page'</code> em uma página de várias colunas corta a faixa sob o texto que ele segue; uma figura de largura total referenciada antes dele fica com esse corte primeiro: o texto é nivelado, a figura se assenta logo onde ele terminou e o boxe continua abaixo dela (ou na página seguinte, quando já não cabe). Uma figura alta demais para vir depois do texto nivelado abre a página seguinte, com o boxe depois dela, e a faixa que ela deixou termina nivelada mesmo assim. Um boxe divisível (<code>keepTogether: false</code>) começa sob o texto e a figura com tantos itens quantos couberem, e o resto continua na página seguinte.</td>
+      <td colSpan="4">Em páginas de várias colunas, um boxe <code>span: 'page'</code> corta a faixa logo abaixo do texto anterior. Se houver uma figura de largura total referenciada antes dele, ela assume esse corte primeiro: as colunas de texto são niveladas, a figura se acomoda logo abaixo e o boxe continua em seguida (ou na página seguinte, caso não caiba). Se a figura for alta demais para entrar após o texto nivelado, ela abre a página seguinte com o boxe logo abaixo, mantendo a faixa anterior nivelada. Já um boxe divisível (<code>keepTogether: false</code>) começa sob o texto e a figura com tantos itens quantos couberem e continua na página seguinte.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code> ocupa a largura disponível; <code>'auto'</code> se ajusta ao título (uso como selo) e ignora os filhos.</td>
+      <td><code>'fill'</code> ocupa toda a largura disponível; <code>'auto'</code> ajusta a largura apenas ao título (útil para selos e etiquetas) e ignora os blocos filhos.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Preenchimento do boxe.</td>
+      <td>Ativa e define a cor de preenchimento do boxe.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Contorno do boxe, traçado por dentro da borda do boxe, como a borda de um elemento de caixa (veja <a href="/pt/docs/configuration-headers-footers#elementos-de-caixa">Elementos de caixa</a>). Desde o postext 1.48, <code>sides</code> dá a cada lado (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) o próprio <code>&#123; enabled?, color?, width? &#125;</code> sobre os valores da borda inteira: um fio só em cima do boxe, um pé mais grosso (veja <a href="#cantos-lados-e-abas-unidas">Cantos, lados e abas unidas</a>).</td>
+      <td>Contorno do boxe, traçado pelo lado interno da borda, como em um elemento de caixa (veja <a href="/pt/docs/configuration-headers-footers#elementos-de-caixa">Elementos de caixa</a>). Desde o postext 1.48, <code>sides</code> permite configurar cada lado (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) com seu próprio <code>&#123; enabled?, color?, width? &#125;</code> sobre os valores gerais — por exemplo, um filete apenas no topo ou uma base mais espessa (veja <a href="#cantos-lados-e-abas-unidas">Cantos, lados e abas unidas</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>Raio dos cantos do fundo / do contorno (limitado à metade da largura e da altura do boxe). A faixa o acompanha: em um boxe arredondado, a faixa é recortada pela moldura arredondada, como o CSS recorta um <code>border-left</code> pelo <code>border-radius</code>. A aba <code>label</code> mantém os cantos retos, a não ser que esteja unida ao boxe. Desde o postext 1.48 aceita um raio por canto, e um canto que fica fora do objeto é reto: um boxe arredondado só nos dois cantos de cima.</td>
+      <td>Raio de arredondamento do fundo e do contorno (limitado à metade da largura e da altura do boxe). Em boxes arredondados, a faixa lateral acompanha o recorte da moldura, assim como o CSS recorta um <code>border-left</code> pelo <code>border-radius</code>. A aba <code>label</code> mantém cantos retos, salvo quando unida ao boxe. Desde o postext 1.48, aceita raios individuais por canto (um canto omitido permanece reto), permitindo arredondar apenas os dois cantos superiores.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.75em</code> cada</td>
-      <td>Recuo entre a borda do boxe e o conteúdo. Os valores em <code>em</code> são relativos ao corpo do texto do boxe.</td>
+      <td>Espaçamento interno entre a borda do boxe e seu conteúdo. Valores em <code>em</code> tomam como referência o tamanho do corpo do texto dentro do boxe.</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
       <td><code>false</code>, <code>'left'</code>, <code>1.5em</code>, cor principal</td>
-      <td>Faixa sólida ao longo de uma borda. Uma faixa <code>'left'</code> / <code>'right'</code> estreita o conteúdo; uma faixa <code>'top'</code> o empurra para baixo. <code>'left'</code> e <code>'right'</code> são lados do fluxo do corpo (em um livro da direita para a esquerda, <code>'left'</code> é o lado direito da folha); <code>'start'</code> e <code>'end'</code> seguem a direção do próprio boxe, de modo que um <code>:::callout&#123;dir=ltr&#125;</code> em um livro árabe põe uma faixa <code>'start'</code> à esquerda. Em um boxe com <code>borderRadius</code>, os cantos externos da faixa acompanham o arredondamento da moldura (até o postext 1.4 ficavam retos e passavam do arredondamento).</td>
+      <td>Faixa sólida ao longo de uma borda. Uma faixa em <code>'left'</code> ou <code>'right'</code> estreita a área útil do conteúdo; em <code>'top'</code>, empurra-o para baixo. <code>'left'</code> e <code>'right'</code> seguem o fluxo do corpo do livro (em uma obra da direita para a esquerda, <code>'left'</code> equivale ao lado direito da folha); já <code>'start'</code> e <code>'end'</code> seguem a direção do próprio boxe, fazendo com que <code>:::callout&#123;dir=ltr&#125;</code> em um livro árabe coloque a faixa <code>'start'</code> à esquerda. Em boxes com <code>borderRadius</code>, os cantos externos da faixa acompanham o arredondamento da moldura (até o postext 1.4, ficavam retos e ultrapassavam a curva).</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, fonte dos títulos, <code>400</code>, <code>1.5em</code>, cor principal, <code>'top'</code>, <code>'inline'</code>, <code>'right'</code></td>
-      <td>Um glifo de texto (<code>kind: 'glyph'</code>) ou um recurso bitmap / SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) ao lado do conteúdo. Com uma faixa lateral, o ícone é centralizado sobre a faixa; caso contrário, reserva uma coluna própria (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> o centraliza verticalmente em relação ao conteúdo. Uma imagem de recurso é ajustada dentro do quadrado mantendo a proporção, ou dentro de uma caixa <code>width</code> × <code>size</code> quando <code>width</code> está definido (uma tira larga de ícones); um ícone mais alto que o conteúdo faz o boxe crescer para contê-lo (e, com <code>align: 'center'</code>, centraliza o conteúdo nele). <code>position: 'corner'</code> pendura o ícone em um canto superior como um selo, com metade dele para fora da borda, sem tirar espaço do conteúdo; um ícone largo (<code>width</code>) é centralizado no canto pela largura com que é desenhado, e no canto esquerdo o título começa depois da metade interna dele (até o postext 1.4 era posicionado pela altura, de modo que uma tira larga ficava pendurada para fora do boxe e sobre o título); <code>cornerSide</code> escolhe o canto: <code>'right'</code> / <code>'left'</code>; <code>'outer'</code> / <code>'inner'</code>, que seguem a paridade da página das margens espelhadas (externo = direita em uma página ímpar, esquerda em uma par); ou <code>'start'</code> / <code>'end'</code>, que seguem a direção do próprio boxe, como os da faixa. Desde o postext 1.52, <code>kind: 'shape'</code> desenha o ícone: um <code>shape: 'ring'</code> (anel, padrão) ou <code>'dot'</code> (ponto) de <code>size</code> de diâmetro em <code>color</code>, com a linha do anel de <code>strokeWidth</code> (um oitavo de <code>size</code> por padrão), sem fonte nem imagem e igual em todas as saídas. <code>tint</code> pinta uma imagem de recurso em uma só cor: <code>true</code> em <code>color</code>, ou uma cor própria (uma cor da paleta segue a paleta), assim uma imagem de anel serve para todas as cores de um livro. Um ícone não precisa de rótulo nem de título: um boxe com <code>icon</code> e sem <code>label</code> o mostra na sua coluna ou, com <code>position: 'corner'</code>, como selo no canto.</td>
+      <td>Exibe um glifo tipográfico (<code>kind: 'glyph'</code>) ou um recurso bitmap/SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) junto ao conteúdo. Quando há faixa lateral, o ícone fica centralizado sobre ela; caso contrário, reserva uma coluna própria (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> centraliza o ícone verticalmente em relação ao conteúdo. Imagens de recurso são ajustadas proporcionalmente dentro do quadrado — ou dentro da caixa <code>width</code> × <code>size</code> quando <code>width</code> é informado (útil para tiras largas de ícones); se o ícone for mais alto que o conteúdo, o boxe cresce para abrigá-lo (e, com <code>align: 'center'</code>, centraliza o texto). <code>position: 'corner'</code> pendura o ícone em um canto superior como um selo, com metade para fora da borda, sem roubar espaço do conteúdo; um ícone largo (<code>width</code>) é centralizado no canto pela sua largura real e, no canto esquerdo, o título começa após a metade interna dele (até o postext 1.4, era posicionado pela altura, fazendo tiras largas vazarem sobre o título). <code>cornerSide</code> define o canto: <code>'right'</code> / <code>'left'</code>; <code>'outer'</code> / <code>'inner'</code> (seguindo a paridade das margens espelhadas: externo = direita em página ímpar, esquerda em par); ou <code>'start'</code> / <code>'end'</code> (seguindo a direção do próprio boxe). Desde o postext 1.52, <code>kind: 'shape'</code> desenha o ícone vetorialmente sem depender de fonte nem imagem: <code>shape: 'ring'</code> (anel, padrão) ou <code>'dot'</code> (ponto) com diâmetro <code>size</code> em <code>color</code> e espessura <code>strokeWidth</code> (um oitavo de <code>size</code> por padrão), idêntico em todas as saídas. <code>tint</code> recolore uma imagem de recurso em tom único (<code>true</code> usa <code>color</code>, ou informe uma cor própria que acompanhe a paleta), permitindo reutilizar o mesmo anel em todas as cores do livro. O ícone funciona mesmo sem <code>label</code> nem <code>title</code>, na própria coluna ou como selo no canto (<code>position: 'corner'</code>).</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, fonte dos títulos, <code>400</code>, <code>1.5em</code>, cor principal, <code>'center'</code>, <code>0.5em</code>, fio desligado (<code>0.5pt</code>, cor principal, comprimento <code>0</code>)</td>
-      <td>Um segundo ícone desenhado <em>fora</em> do boxe, em uma coluna à esquerda dele, com um <code>rule</code> (fio vertical) opcional entre ele e o boxe: a mãozinha de “toque aqui” ao lado de um selo de autoavaliação. A moldura passa a ser <code>[marker][rule][gap][box]</code>, com a altura do mais alto dos três; <code>align</code> os centraliza entre si ou os alinha pelo alto. <code>rule.length</code> é um mínimo: o fio sempre cobre pelo menos a altura do boxe. O marcador aceita <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> e <code>tint</code> como o ícone.</td>
+      <td>Um segundo ícone desenhado <em>fora</em> do boxe, em uma coluna à esquerda, com um filete vertical opcional (<code>rule</code>) entre ele e o boxe — como uma mãozinha de “atenção” ao lado de um selo de autoavaliação. A composição passa a ser <code>[marker][rule][gap][box]</code>, assumindo a altura do elemento mais alto; <code>align</code> os alinha pelo topo ou os centraliza entre si. <code>rule.length</code> define apenas o comprimento mínimo, pois o filete sempre acompanha ao menos a altura do boxe. Assim como <code>icon</code>, aceita <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> e <code>tint</code>.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
       <td>fonte dos títulos, tamanho do corpo, <code>700</code>, <code>false</code>, cor principal, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
-      <td>Tipografia do título. <code>gap</code> é o espaço entre o título e o primeiro filho (e o espaço da coluna do ícone). <code>lineHeight</code> é a entrelinha das linhas do título, com o <code>em</code> relativo ao corpo do próprio título; a linha de base fica a 0,8 dela abaixo do topo de cada linha, como no texto corrido, de modo que um título na entrelinha do corpo (<code>lineHeight: 12pt</code> sobre uma grade de 12 pt) mantém o boxe com um número inteiro de linhas e o título na grade, enquanto o padrão de 1,2 em acrescenta uma fração de linha a cada boxe. <code>textTransform: 'uppercase'</code> preserva o comprimento. <code>letterSpacing</code> aplica tracking ao título (<code>letterSpacing</code> do canvas / <code>Tc</code> do PDF); <code>indent</code> o afasta para a direita da borda interna do boxe. Um selo de canto pendurado do lado do título (o canto esquerdo) reserva primeiro o próprio espaço (a metade interna do selo mais <code>gap</code>), para que o título não o toque em qualquer página em que caia; <code>indent</code> só soma além disso. Um <code>letterSpacing</code> negativo aperta o título, e o boxe o mede assim; um título em escrita cursiva ligada (o árabe) fica sem espacejamento.</td>
+      <td>Tipografia do título do boxe. <code>gap</code> define o espaço entre o título e o primeiro bloco filho (além da folga da coluna do ícone). <code>lineHeight</code> define a entrelinha do título, com <code>em</code> relativo ao próprio corpo do título; a linha de base fica a 0,8 desse valor abaixo do topo da linha, como no texto corrido — assim, usar a mesma entrelinha do corpo (<code>lineHeight: 12pt</code> sobre uma grade de 12 pt) mantém o boxe com um número inteiro de linhas e o título alinhado à grade, enquanto o padrão de <code>1.2em</code> soma uma fração de linha. <code>textTransform: 'uppercase'</code> preserva a extensão. <code>letterSpacing</code> aplica espacejamento ao título (<code>letterSpacing</code> no canvas / <code>Tc</code> no PDF; valores negativos apertam o texto e entram na medição, enquanto escritas cursivas ligadas, como o árabe, permanecem sem espacejamento). <code>indent</code> desloca o título para a direita a partir da borda interna; se houver um selo pendurado no canto esquerdo, ele reserva seu espaço primeiro (metade interna do selo + <code>gap</code>) para evitar colisões em qualquer página, somando <code>indent</code> em seguida.</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
       <td>herda <code>bodyText</code>; <code>italic</code> / <code>smallCaps</code> <code>false</code></td>
-      <td>Tipografia dos parágrafos e itens de lista dentro do boxe. Todo campo não definido herda o texto do corpo; <code>italicColor</code> define a cor dos trechos em itálico (uma citação em destaque em itálico na cor do boxe). <code>fontWeight</code> / <code>boldFontWeight</code> definem os pesos dos trechos regulares e em negrito; <code>italic</code> compõe o boxe em itálico, com os trechos <code>*…*</code> voltando ao redondo; <code>smallCaps</code> o compõe em versaletes; <code>tabStops</code> e <code>tabInterval</code> substituem os do corpo dentro do boxe (veja <a href="/pt/docs/configuration-text#paradas-de-tabulação">Paradas de tabulação</a>). Veja <a href="#tipografia-dentro-de-um-boxe">Tipografia dentro de um boxe</a> para o que mais o texto do boxe recebe. Desde o postext 1.42, <code>letterSpacing</code> espaça os parágrafos e os itens de lista do boxe. Em <code>em</code>, é relativo ao corpo do texto, e um valor negativo aperta. Entra na medição das linhas; assim, um boxe com tracking alguns por cento mais apertado quebra as linhas onde o original as quebra; um parágrafo num contêiner <code>:::paragraphs</code> mantém o tracking do próprio estilo. Um bloco de modelo com este estilo também o recebe. Desde o postext 1.71, <code>hangingIndent</code> aplica recuo deslocado aos parágrafos do boxe (veja <a href="#tipografia-dentro-de-um-boxe">Tipografia dentro de um boxe</a>): um comprimento leva as linhas seguintes a essa distância, como o <code>hangingIndent</code> de um estilo de parágrafo, e <code>true</code> lê <code>firstLineIndent</code> como o recuo de todas as linhas menos a primeira, como faz <code>bodyText.hangingIndent</code>.</td>
+      <td>Tipografia dos parágrafos e itens de lista dentro do boxe. Qualquer campo omitido herda de <code>bodyText</code>; <code>italicColor</code> define a cor dos trechos em itálico (útil para uma citação destacada na cor do boxe). <code>fontWeight</code> e <code>boldFontWeight</code> controlam os pesos regular e negrito; <code>italic</code> compõe todo o boxe em itálico, fazendo com que trechos entre <code>*…*</code> voltem ao redondo; <code>smallCaps</code> ativa versaletes; <code>tabStops</code> e <code>tabInterval</code> substituem as paradas do corpo dentro do boxe (veja <a href="/pt/docs/configuration-text#paradas-de-tabulação">Paradas de tabulação</a>). Confira detalhes adicionais em <a href="#tipografia-dentro-de-um-boxe">Tipografia dentro de um boxe</a>. Desde o postext 1.42, <code>letterSpacing</code> ajusta o espacejamento de parágrafos e listas no boxe (em <code>em</code> relativo ao corpo do boxe; valores negativos apertam o texto e afetam a quebra de linhas, permitindo casar quebras de linha com o original, enquanto blocos <code>:::paragraphs</code> preservam o espacejamento do próprio estilo e blocos de modelo herdam esse ajuste). Desde o postext 1.71, <code>hangingIndent</code> aplica recuo deslocado aos parágrafos do boxe (veja <a href="#tipografia-dentro-de-um-boxe">Tipografia dentro de um boxe</a>): um comprimento desloca as linhas seguintes àquela distância, e <code>true</code> usa <code>firstLineIndent</code> para todas as linhas após a primeira, como em <code>bodyText.hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td>herda <code>unorderedLists</code></td>
-      <td>Tipografia das listas dentro do boxe (<code>color</code>, <code>indent</code>, <code>gap</code> e <code>itemSpacing</code> também valem para as listas numeradas). <code>bulletFontSize</code> / <code>bulletFontWeight</code> compõem o glifo do marcador na fonte do corpo do boxe nesse tamanho e peso (um marcador colorido e pesado). <code>bulletFontFamily</code> compõe os marcadores numa fonte própria, como uma de símbolos. Sem valor, uma lista com fonte própria (<code>unorderedLists.fontFamily</code> ou o <code>fontFamily</code> de um nível) a mantém também para os marcadores dentro do boxe. <code>marginTop</code> / <code>marginBottom</code> definem o espaço antes e depois das listas do boxe, também das numeradas; sem valor, valem as margens de lista do documento.</td>
+      <td>Tipografia das listas dentro do boxe (<code>color</code>, <code>indent</code>, <code>gap</code> e <code>itemSpacing</code> também valem para listas numeradas). <code>bulletFontSize</code> e <code>bulletFontWeight</code> compõem o marcador na fonte do corpo do boxe com o tamanho e peso indicados (por exemplo, um ponto colorido mais encorpado). <code>bulletFontFamily</code> escolhe uma fonte própria para os marcadores, como uma família de símbolos; quando omitido, uma lista que já tenha fonte própria (<code>unorderedLists.fontFamily</code> ou <code>fontFamily</code> de um nível) a preserva dentro do boxe. <code>marginTop</code> e <code>marginBottom</code> definem o espaço antes e depois das listas (inclusive numeradas), usando as margens de lista do documento quando omitidos.</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>não definido (sem aba)</td>
-      <td>Uma aba na borda superior do boxe que imprime o atributo <code>label</code> do delimitador: o número de um boxe numerado (“BOXE 1-1”). Ela encosta no canto indicado por <code>position</code> (<code>'top-right'</code> / <code>'top-left'</code>, ou <code>'top-start'</code> / <code>'top-end'</code> na direção do próprio boxe, como <code>'start'</code> / <code>'end'</code> na faixa), recuada em <code>inset</code>, sobe <code>offset</code> acima do topo do boxe (esse espaço faz parte do bloco, somado a <code>marginTop</code>, para que a aba o mantenha também no alto de uma coluna), tem <code>height</code> de altura com <code>paddingX</code> de cada lado do texto e pode levar um recurso <code>icon</code> ao lado (<code>&#123; resourceId, width, gap &#125;</code>, do lado oposto ao canto) e um <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) ao longo da borda superior, do canto oposto até ela. Padrões: fonte dos títulos, tamanho do corpo, <code>700</code>, branco sobre a cor principal, <code>1.4em</code> de altura, <code>0.6em</code> de margem interna, sem deslocamento nem recuo, e uma imagem de <code>1em</code> de largura a <code>0.3em</code> do texto. A aba é uma forma própria apoiada sobre a moldura, por isso mantém os cantos retos qualquer que seja o <code>borderRadius</code> do boxe; com <code>joined: true</code> (desde o postext 1.48), a aba e o boxe passam a ser um só contorno, e <code>fillet</code> arredonda os cantos internos onde eles se encontram. As posições <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> e <code>bottom-end</code> (desde o postext 1.48) penduram a aba no pé do boxe, com o <code>rule</code> ao longo do pé. Desde o postext 1.48 o ícone também pode ser um caractere de uma fonte, <code>icon.kind: 'glyph'</code> (veja <a href="#um-glifo-na-aba">Um glifo na aba</a>). Desde o postext 1.42, <code>icon.placement: 'inside'</code> põe a imagem dentro da aba, no início, antes das palavras (na extremidade direita num boxe composto da direita para a esquerda), a uma distância <code>gap</code> delas: a aba tem a largura da imagem, do espaço, das palavras e do preenchimento, e a imagem, ajustada a <code>icon.width</code> e à altura da aba, fica centralizada nela. A imagem mantém as próprias cores; por isso, um anel branco sobre uma aba colorida e um anel colorido sobre uma branca são dois recursos, um em cada estilo. <code>'beside'</code>, o padrão, põe a imagem além da borda da aba. Desde o postext 1.43, <code>icon.tint: true</code> pinta a imagem com a <code>color</code> da aba em vez das cores próprias: só a forma dela é pintada, na cor das palavras, e assim um mesmo anel serve a todas as cores de um livro. Uma imagem sem transparência vira um retângulo liso. No PDF um SVG mantém as bordas e um bitmap é recortado onde é meio transparente; o original de impressão (<code>svg.pdfFileId</code>) não é usado, porque uma página PDF não pode ser recolorida. Desde o postext 1.52 o ícone da aba também pode ser desenhado, <code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> (ou <code>'dot'</code>), do tamanho de um glifo a <code>scale</code> do tamanho das palavras, na sua <code>color</code> (a das palavras por padrão), ao lado da aba ou dentro; e <code>icon.tint</code> aceita uma cor própria além de <code>true</code>, assim um anel colorido vem antes de palavras em preto.</td>
+      <td>Aba na borda superior ou inferior do boxe que imprime o atributo <code>label</code> do delimitador (como “BOXE 1-1” em boxes numerados). Ela encosta no canto escolhido em <code>position</code> (<code>'top-right'</code>, <code>'top-left'</code>, <code>'top-start'</code>, <code>'top-end'</code> — onde <code>'start'</code> e <code>'end'</code> seguem a direção do boxe, como na faixa), recuada em <code>inset</code> e projetada <code>offset</code> acima do topo (esse ressalto integra a altura do bloco junto a <code>marginTop</code>, mantendo a aba visível mesmo no alto de uma coluna). Possui altura <code>height</code>, preenchimento lateral <code>paddingX</code> e aceita um ícone <code>icon</code> (<code>&#123; resourceId, width, gap &#125;</code>, no lado oposto ao canto) e um filete <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) até o canto oposto. Padrões: fonte dos títulos, tamanho do corpo, peso <code>700</code>, texto branco sobre a cor principal, altura <code>1.4em</code>, preenchimento <code>0.6em</code>, sem deslocamento nem recuo, e imagem de <code>1em</code> de largura a <code>0.3em</code> do texto. Por padrão, a aba é uma forma independente com cantos retos, qualquer que seja o <code>borderRadius</code> do boxe; com <code>joined: true</code> (desde o postext 1.48), aba e boxe formam um único contorno, com <code>fillet</code> arredondando os cantos internos de encontro. As posições <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> e <code>bottom-end</code> (desde o postext 1.48) fixam a aba na base do boxe com o <code>rule</code> acompanhando o pé. Desde o postext 1.48, o ícone pode ser um caractere tipográfico com <code>icon.kind: 'glyph'</code> (veja <a href="#um-glifo-na-aba">Um glifo na aba</a>). Desde o postext 1.42, <code>icon.placement: 'inside'</code> coloca a imagem dentro da aba, antes do texto (à direita em boxes da direita para a esquerda), a uma distância <code>gap</code>: a aba cresce para acomodar imagem, espaço, texto e preenchimento, com a imagem ajustada a <code>icon.width</code> e à altura da aba (ao contrário de <code>'beside'</code>, o padrão, que a posiciona fora da aba). Como a imagem preserva suas cores originais, use recursos distintos se precisar de variantes de cor — ou ative <code>icon.tint: true</code> (desde o postext 1.43) para tingir a silhueta da imagem com a <code>color</code> da aba (ou com uma cor própria, desde o postext 1.52). Note que imagens sem transparência viram um retângulo sólido; no PDF, SVGs mantêm o recorte vetorial e bitmaps são recortados nas áreas semitransparentes (sem usar o original <code>svg.pdfFileId</code>, pois páginas PDF não podem ser recoloridas). Desde o postext 1.52, o ícone também pode ser desenhado diretamente com <code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> (ou <code>'dot'</code>), escalado por <code>scale</code> em relação ao texto da aba e na própria <code>color</code>.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Espaço entre as colunas de um grupo <code>:::columns</code> dentro do boxe (veja a seção sobre o contêiner, abaixo).</td>
+      <td>Espaço entre as colunas internas de um grupo <code>:::columns</code> dentro do boxe (veja a seção sobre o contêiner abaixo).</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code> / <code>0.75em</code></td>
-      <td>Espaço acima do boxe (funde-se com a margem do bloco anterior) e espaço mínimo abaixo dele (o espaço exato com <code>snapToGrid: false</code>). Um boxe flutuante (<code>placement: 'top'</code>, <code>'bottom'</code> ou <code>'auto'</code>) mantém o espaço de flutuante, uma linha do corpo, entre a faixa dele e o texto; um <code>marginBottom</code> maior que isso define o espaço sob um boxe em uma faixa superior, e um <code>marginTop</code> maior, o espaço sobre um boxe em uma faixa inferior, arredondado para cima até a grade junto com a faixa. Até o postext 1.4, um boxe flutuante ignorava as margens.</td>
+      <td>Espaço acima do boxe (que colapsa com a margem inferior do bloco anterior) e espaço mínimo abaixo dele (exato quando <code>snapToGrid: false</code>). Boxes flutuantes (<code>placement: 'top'</code>, <code>'bottom'</code> ou <code>'auto'</code>) preservam o recuo padrão de flutuantes (uma linha do corpo) entre sua borda e o texto; um <code>marginBottom</code> maior define o espaço sob um boxe no topo, e um <code>marginTop</code> maior define o espaço sobre um boxe no pé, arredondados para cima até a grade junto com a faixa. Até o postext 1.4, boxes flutuantes ignoravam essas margens.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com <code>true</code>, o fluxo depois do boxe volta a se encaixar na grade de linhas de base, de modo que o espaço sob ele é <code>marginBottom</code> arredondado para cima até linhas inteiras da grade. Com <code>false</code>, o boxe mantém o <code>marginBottom</code> exato, que se funde com a margem superior do bloco seguinte (dois boxes seguidos de um estilo assim ficam exatamente a <code>max(marginBottom, marginTop)</code> um do outro), e o texto depois dele pode ficar fora da grade até o próximo ponto de encaixe (um título, o fim de uma lista), como depois de um título com <code>headings.snapToGrid: false</code>. Pensado para documentos feitos de boxes empilhados (fichas de exercícios, formulários). Vale para os boxes no fluxo; os boxes de largura de página em um layout de várias colunas e os boxes flutuantes, fixos e laterais mantêm a grade, porque as faixas de colunas e as zonas de flutuantes são dispostas sobre ela. As alavancas de equilíbrio de colunas não mudam: um boxe que fecha uma coluna continua sendo empurrado até a última posição da grade da coluna.</td>
+      <td>Quando <code>true</code>, o fluxo após o boxe volta a se alinhar à grade de linhas de base, arredondando <code>marginBottom</code> para cima até fechar linhas inteiras da grade. Com <code>false</code>, o boxe preserva o <code>marginBottom</code> exato — que se funde à margem superior do próximo bloco, mantendo dois boxes seguidos a exatos <code>max(marginBottom, marginTop)</code> de distância — e o texto seguinte pode correr fora da grade até o próximo ponto de encaixe (um título ou fim de lista), assim como após títulos com <code>headings.snapToGrid: false</code>. É ideal para materiais compostos por cartões empilhados, como fichas de exercícios e formulários. Vale apenas para boxes no fluxo: boxes de largura de página em várias colunas, flutuantes, fixos e laterais permanecem na grade porque suas faixas e zonas são dispostas sobre ela. Alavancas de equilíbrio entre colunas continuam válidas: um boxe que fecha uma coluna ainda é alinhado à última linha da grade.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Começa o quadro numa linha da grade: o espaço acima é arredondado até a próxima, seja qual for o fim do bloco anterior, e o quadro é ajustado à coluna contando esse espaço. Desligado por padrão. Vale para os quadros no fluxo; os flutuantes, os fixos e os laterais ficam em faixas que já são dispostas sobre a grade. No Sandbox: <strong>Começar numa linha da grade</strong>.</td>
+      <td>Alinha o topo do boxe a uma linha da grade: o espaço acima dele é arredondado até a próxima linha da grade, qualquer que seja o término do bloco anterior, e o boxe é encaixado na coluna considerando esse recuo. Desligado por padrão. Aplica-se apenas a boxes no fluxo (flutuantes, fixos e laterais já ocupam faixas alinhadas à grade). No Sandbox: <strong>Começar numa linha da grade</strong>.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com <code>true</code>, o boxe é mantido inteiro: um boxe que não cabe no espaço restante passa inteiro para a coluna ou página seguinte. Só um boxe mais alto que uma coluna vazia e completa (uma página inteira para um boxe <code>span: 'page'</code>) não pode ser mantido inteiro: ele se divide pelas regras de <code>false</code> abaixo em vez de transbordar, começando onde aparece, e uma continuação que caiba em uma coluna passa inteira adiante; um boxe flutuante (<code>placement: 'top' | 'bottom' | 'auto'</code>) com essa altura não flutua, fica no fluxo onde aparece. Com <code>false</code>, qualquer boxe pode quebrar entre os blocos filhos ou entre as linhas de um parágrafo ou item de lista: o corte mais fundo que couber fecha a coluna atual (ou, para um boxe <code>span: 'page'</code>, a página, rente ao pé das colunas) e o resto continua no alto da seguinte, em um boxe próprio (mesma moldura e mesma faixa, sem ícone e sem título, a menos que <code>repeatTitle</code> o repita), dividindo-se de novo se ainda for alto demais. Cada fragmento mantém vazia a coluna que um ícone em linha ocupa no primeiro trecho, para que o boxe tenha uma única medida em todas as páginas. Um corte dentro de um item de lista deixa o marcador com o primeiro trecho. A moldura de cada fragmento compartilha o <code>contentIndex</code> / <code>containerId</code> do delimitador e registra <code>callout.part</code> / <code>callout.continued</code>. Use-o em um boxe longo de “pontos-chave” no fim do capítulo junto com <code>headings.balancing.beforeSpan</code>, ou em um estilo de nota cujos boxes nunca devem empurrar uma figura para fora da página. Um boxe aninhado (um <code>:::callout</code> dentro de outro) é um filho do boxe pai: um corte pode cair antes ou depois dele, e dentro dele só quando o próprio estilo permite a divisão (<code>keepTogether: false</code>, ou mais alto que uma coluna completa), segundo o próprio <code>splitMinLines</code>. Desde o postext 1.39 o corte segue as regras do texto corrido, como o de um bloco de uma página composta: um título nunca fecha um fragmento (<code>headings.keepWithNext</code>), um corte entre os itens de uma lista deixa pelo menos dois de cada lado (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>; um quando desligados) e uma lista de até <code>bodyText.shortListMaxItems</code> itens com <code>shortListSplit: 'avoid'</code> não é cortada entre itens. Quando nenhum corte o permite, o fragmento termina antes do título ou da lista, ou dentro de um dos itens dela.</td>
+      <td>Quando <code>true</code>, mantém o boxe inteiro em uma só coluna ou página: se não couber no espaço restante, ele passa inteiro para a próxima. Apenas um boxe mais alto que uma coluna vazia completa (ou uma página inteira para <code>span: 'page'</code>) foge à regra e se divide pelas normas de <code>false</code> abaixo em vez de transbordar (se for flutuante com essa altura, ele perde a flutuação e entra no fluxo onde aparece). Com <code>false</code>, o boxe pode quebrar entre blocos filhos ou entre linhas de parágrafos e itens de lista: o corte mais profundo que couber encerra a coluna atual (ou a página, rente ao pé das colunas, para <code>span: 'page'</code>) e o restante abre a próxima coluna/página em um novo fragmento (com mesma moldura e faixa, sem ícone nem título — salvo se <code>repeatTitle</code> estiver ativo), podendo dividir-se novamente se continuar alto demais. Cada continuação preserva o recuo reservado ao ícone em linha no primeiro trecho, mantendo a medida interna uniforme em todas as páginas; em cortes dentro de um item de lista, o marcador permanece no primeiro trecho. A moldura de cada fragmento compartilha <code>contentIndex</code> e <code>containerId</code> do delimitador e registra <code>callout.part</code> e <code>callout.continued</code>. É útil em longos quadros de “pontos-chave” ao fim do capítulo (junto com <code>headings.balancing.beforeSpan</code>) ou em estilos de nota que não devem expulsar figuras da página. Um boxe aninhado (<code>:::callout</code> dentro de outro) funciona como bloco filho: a quebra pode ocorrer antes ou depois dele, ou dentro dele se seu próprio estilo permitir divisão, respeitando seu <code>splitMinLines</code>. Desde o postext 1.39, o corte obedece às regras do texto corrido: um título nunca fecha um fragmento (<code>headings.keepWithNext</code>), quebras entre itens de lista mantêm pelo menos dois itens de cada lado (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>; ou um quando desligados) e listas curtas até <code>bodyText.shortListMaxItems</code> com <code>shortListSplit: 'avoid'</code> evitam quebrar entre itens — recorrendo a antes do título/lista ou dentro de um item quando nenhum outro corte funciona.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Número mínimo de linhas de texto que um fragmento de um boxe dividido (<code>keepTogether: false</code>, ou um boxe indivisível mais alto que uma coluna completa) mantém de cada lado do corte. Ele protege apenas o texto: um lado que contenha pelo menos uma figura, tabela, fórmula em destaque ou boxe aninhado é aceitável qualquer que seja o número de linhas, de modo que um boxe de imagens pode deixar uma só em uma página. Um corte dentro de um parágrafo ou item de lista continua contando todas as linhas de cada lado (uma figura ou fórmula ali conta como uma linha) e também deixa pelo menos <code>layout.boxChildSplitMinLines</code> linhas desse parágrafo ou item de cada lado (duas por padrão; este mínimo quando for menor, de modo que 1 permite uma). Com os padrões, um item de duas ou três linhas nunca é dividido, e um de quatro só se divide em duas e duas. Com o padrão, nenhum boxe quebra deixando uma linha de texto solitária no pé de uma coluna ou no alto da seguinte; quando nenhum corte satisfaz o mínimo, o boxe passa inteiro. (Antes do postext 1.5, um corte dentro de um parágrafo verificava só as linhas do lado inteiro, de modo que um item de duas linhas podia se dividir em uma e uma quando outras linhas do boxe completavam o mínimo.)</td>
+      <td>Quantidade mínima de linhas de texto preservada de cada lado quando um boxe se divide (<code>keepTogether: false</code>, ou boxe indivisível maior que uma coluna completa). A exigência protege apenas texto: qualquer lado que contenha ao menos uma figura, tabela, fórmula em destaque ou boxe aninhado é aceito independentemente do número de linhas — permitindo, por exemplo, que um boxe de imagens deixe apenas uma figura na página. Cortes dentro de um parágrafo ou item de lista contam todas as linhas de cada lado (uma figura ou fórmula ali conta como uma linha) e ainda mantêm ao menos <code>layout.boxChildSplitMinLines</code> linhas daquele bloco em cada lado (2 por padrão, ou este valor se for menor, de modo que <code>1</code> libera cortes de uma linha). Com os padrões, um item de duas ou três linhas nunca se parte, e um de quatro divide-se apenas ao meio (duas e duas), evitando linhas solitárias no pé ou no topo da coluna; se nenhum corte cumprir o mínimo, o boxe passa inteiro adiante. (Antes do postext 1.5, cortes dentro de parágrafos verificavam apenas o total de linhas do lado inteiro, permitindo partir itens de duas linhas em uma e uma quando outros blocos completavam o mínimo.)</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Repete o título no alto de cada continuação de um boxe dividido, seguido de <code>continuedSuffix</code> (“Pontos-chave (cont.)”). A repetição usa o estilo do título. Um boxe sem título não repete nada. Veja <a href="#marcas-em-um-boxe-dividido">Marcas em um boxe dividido</a>.</td>
+      <td>Repete o título no alto de cada continuação de um boxe dividido, seguido por <code>continuedSuffix</code> (como “Pontos-chave (cont.)”), aplicando o estilo <code>titleStyle</code>. Boxes sem título não repetem nada. Veja <a href="#marcas-em-um-boxe-dividido">Marcas em um boxe dividido</a>.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>Texto depois do título repetido, no idioma do documento (<code>locale</code> ou, na falta dele, o idioma de hifenização), como o de uma tabela dividida, e unido ao título como o de uma tabela.</td>
+      <td>Sufixo exibido após o título repetido, localizado no idioma do documento (<code>locale</code> ou, na ausência deste, o idioma de hifenização) e unido ao título da mesma forma que em tabelas divididas.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Põe <code>continuesMarker</code> sob a última linha de cada parte de um boxe dividido que continua, dentro do boxe.</td>
+      <td>Insere <code>continuesMarker</code> sob a última linha de cada fragmento de um boxe dividido que continua na página ou coluna seguinte.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>Texto dessa marca (o “(MORE)” de um roteiro), na fonte e no tamanho do corpo do boxe. O padrão fica no idioma do documento, como o de uma tabela dividida: <code>'Continua'</code> em português, <code>'Continúa'</code> em espanhol.</td>
+      <td>Texto exibido na marca de continuação (como o “(MORE)” de um roteiro), composto na fonte e no corpo do boxe. O padrão acompanha o idioma do documento, como nas tabelas divididas: <code>'Continua'</code> em português, <code>'Continúa'</code> em espanhol.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>Onde a marca fica na largura interna do boxe.</td>
+      <td>Alinhamento horizontal da marca dentro da largura interna do boxe.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compõe a marca em itálico.</td>
+      <td>Compõe a marca de continuação em itálico.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>não definido</td>
-      <td>Conta os boxes deste estilo como enunciados numerados: teoremas, lemas, definições. Veja <a href="#enunciados-numerados-e-demonstrações">Enunciados numerados e demonstrações</a>.</td>
+      <td>Numera os boxes deste estilo como enunciados formais (teoremas, lemas, definições). Veja <a href="#enunciados-numerados-e-demonstrações">Enunciados numerados e demonstrações</a>.</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Uma marca alinhada à direita no fim da última linha do boxe, como uma demonstração termina com <code>'∎'</code> ou <code>'□'</code>: na última linha quando cabe depois de um espaço, senão em uma linha própria. Um boxe que termina em uma fórmula em destaque sem número a recebe como etiqueta da fórmula. Com a matemática ativada, os quadrados (∎ □ ■ ▪ ◻ ▫) são desenhados com os glifos do próprio TeX, de modo que uma fonte que não os tenha (os arquivos latin da Fontsource) também os imprime; com a matemática desativada, são compostos na fonte do corpo do boxe.</td>
+      <td>Símbolo alinhado à direita ao final da última linha do boxe, como o <code>'∎'</code> ou <code>'□'</code> que encerra uma demonstração: entra na mesma linha se couber após um espaço, ou desce para uma linha própria. Quando o boxe termina com uma fórmula em destaque sem número, a marca atua como etiqueta da fórmula. Com a composição matemática ativada, os quadrados (∎ □ ■ ▪ ◻ ▫) usam glifos do próprio TeX — imprimindo corretamente mesmo em fontes que não possuem esses caracteres (como os subconjuntos latinos da Fontsource); sem matemática, usam a fonte do corpo do boxe.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>não definido</td>
-      <td>Um design numa faixa sob o título do boxe, em toda a largura interna: os elementos do design de um título (textos, imagens, fios, caixas), que podem imprimir o conteúdo do próprio boxe. Veja <a href="#designs-de-boxe">Designs de boxe</a>.</td>
+      <td>Adiciona uma faixa de composição gráfica abaixo do título do boxe, em toda a largura interna, usando os mesmos elementos do design de títulos (textos, imagens, filetes e caixas), inclusive podendo renderizar o próprio conteúdo do boxe. Veja <a href="#designs-de-boxe">Designs de boxe</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Cantos, lados e abas unidas
 
-Um boxe não precisa ser um retângulo com quatro cantos iguais e uma só borda. Desde o postext 1.48, um estilo pode arredondar alguns cantos e outros não, traçar a borda só em alguns lados e fazer a aba sair do boxe como uma única forma: o cartão de um livro didático cuja aba de título e cujo corpo são um só contorno, desenhado pelo estilo e não pintado numa imagem atrás da página.
+Um boxe não precisa ser um retângulo rígido de quatro cantos iguais e contorno uniforme. Desde o postext 1.48, o mesmo estilo permite arredondar apenas alguns cantos, traçar a borda em lados específicos e fundir a aba de título ao corpo do boxe em um único contorno — como os cartões de livros didáticos desenhados diretamente pelo estilo, sem depender de imagens coladas atrás do texto.
 
 ```ts
 calloutStyles: [
@@ -312,17 +314,17 @@ calloutStyles: [
 ]
 ```
 
-- **Cantos.** `borderRadius` é um comprimento para os quatro cantos, ou `{ topLeft, topRight, bottomRight, bottomLeft }`. Um canto que fica fora do objeto é reto. Os cantos são os da folha. Dois cantos nunca tomam mais do que o lado entre eles; cada um cede na proporção.
-- **Lados.** `border.sides.top`, `right`, `bottom` e `left` recebem `enabled`, `color` e `width`, e cada campo omitido é o da borda inteira. Um boxe com borda só em cima é `border: { enabled: false, sides: { top: { enabled: true } } }`, ou `enabled: true` com os outros três lados desligados. A borda interna de um lado acompanha a largura dele; assim, um canto arredondado entre um lado fino e um grosso faz a curva como o CSS a desenha.
-- **Aba unida.** Com `label.joined: true`, a aba e o boxe são um só contorno, um só fundo (o `background` do boxe; o `background` próprio da aba não é pintado) e uma só borda que dá a volta na aba. A aba fica sobre a borda, fora do boxe na medida da altura dela: o `offset` dela tem de ser `0` (outro valor é apontado como `unknownConfigValue` e lido como `0`). Os cantos externos dela tomam o raio do canto do boxe em que ela encosta, e os cantos internos, onde ela encontra o boxe, são arredondados por `fillet` (padrão: esse raio). Uma aba rente ao lado do boxe (um `inset` de menos de meio pixel) sobe reta a partir desse lado. Dê às palavras uma cor que se leia sobre o fundo do boxe (`label.color`), porque a aba já não tem fundo próprio. Com `label.ownBackground: true`, uma aba unida é pintada com o `background` do próprio rótulo, sobre o preenchimento do boxe e sob a borda, de modo que uma aba branca pode ficar sobre um boxe tingido, ou uma aba colorida sobre um boxe sem preenchimento.
-- **Cantos da aba.** `label.borderRadius` dá à aba cantos próprios: um comprimento, ou `{ topLeft, topRight, bottomRight, bottomLeft }` nos cantos da folha, como o `borderRadius` do boxe. Uma aba separada do boxe é reta se não os definir. Uma aba unida arredonda com ele os dois cantos externos (`topLeft` e `topRight` numa aba no alto, `bottomLeft` e `bottomRight` no pé); sem valor, tomam o raio do canto do boxe. As concordâncias mantêm `fillet` nos dois casos.
-- **Abas embaixo.** `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` ou `'bottom-end'` pendura a aba no pé do boxe, simples ou unida: é a aba de cima virada, `offset` abaixo do pé, com o `rule` ao longo do pé. Não há abas laterais: as palavras de uma aba correm na horizontal.
+- **Cantos.** `borderRadius` aceita uma medida única para os quatro cantos ou o objeto `{ topLeft, topRight, bottomRight, bottomLeft }`. Cantos omitidos ficam retos, sempre referenciados aos cantos físicos da folha. Se dois raios vizinhos somarem mais do que o comprimento do lado entre eles, ambos cedem proporcionalmente.
+- **Lados.** `border.sides.top`, `right`, `bottom` e `left` aceitam `enabled`, `color` e `width`, herdando da borda principal qualquer campo omitido. Para desenhar borda apenas no topo, use `border: { enabled: false, sides: { top: { enabled: true } } }`, ou ative `enabled: true` e desligue os outros três lados. A face interna de cada lado acompanha sua espessura, de modo que um canto arredondado entre um filete fino e uma barra grossa faz uma transição curva idêntica à do CSS.
+- **Aba unida.** Com `label.joined: true`, a aba e o corpo formam um único contorno vetorial, compartilhando o `background` do boxe (o `background` da aba é ignorado) e recebendo uma borda contínua ao redor da junção. A aba se projeta para fora da borda na sua própria altura, exigindo `offset: 0` (outro valor dispara `unknownConfigValue` e é tratado como `0`). Os cantos externos da aba assumem o raio do canto correspondente do boxe, enquanto os cantos internos de encontro recebem o arredondamento de `fillet` (por padrão, esse mesmo raio). Se a aba estiver rente à lateral do boxe (`inset` menor que meio pixel), ela sobe reta em alinhamento com a borda lateral. Como não há mais fundo próprio na aba, escolha em `label.color` uma cor legível sobre o fundo do boxe — ou ative `label.ownBackground: true` para preencher a aba unida com o `background` próprio do rótulo, pintado sobre o fundo do boxe e sob a borda (útil para uma aba branca em boxe colorido ou uma aba colorida em boxe vazado).
+- **Cantos da aba.** `label.borderRadius` define raios exclusivos para a aba — seja um valor único, seja `{ topLeft, topRight, bottomRight, bottomLeft }` nos cantos da folha, como no `borderRadius` do boxe. Uma aba separada permanece reta se esse campo for omitido; já uma aba unida usa esses raios nos dois cantos externos (`topLeft` e `topRight` no topo, `bottomLeft` e `bottomRight` na base) ou herda o raio do boxe quando omitidos. Em ambos os casos, os cantos internos seguem `fillet`.
+- **Abas na base.** `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` ou `'bottom-end'` fixa a aba (simples ou unida) no pé do boxe, como um espelho invertido da aba superior, projetada `offset` abaixo da base e com o `rule` acompanhando o pé. Não existem abas laterais verticais: o texto da aba sempre corre na horizontal.
 
-Todas as saídas desenham essas formas: o canvas e o PDF como contornos vetoriais, o visualizador HTML e o EPUB de layout fixo com CSS por canto e por lado. O EPUB refluível escreve os cantos e os lados no CSS dele e compõe uma aba unida como uma aba simples. O `look.border.color` de um bloco recolore todos os lados, e a paleta de uma parte recolore cada um deles. Um estilo com todos os cantos e lados iguais é diagramado como antes.
+Todas as saídas reproduzem essas geometrias com fidelidade: o canvas e o PDF geram traçados vetoriais, enquanto o visualizador HTML e o EPUB de layout fixo aplicam CSS por canto e por lado. O EPUB refluível aplica cantos e lados no CSS e renderiza abas unidas como abas simples. O `look.border.color` de um bloco recolore todos os lados, e a paleta de uma parte recolore cada lado individualmente. Estilos com quatro cantos e lados uniformes seguem o fluxo tradicional sem custo extra.
 
 ### Um glifo na aba
 
-`label.icon` pode pôr um caractere de uma fonte em vez de uma imagem: `kind: 'glyph'` com `glyph: '◉'`. A aba não precisa de um recurso de imagem, e o glifo toma a cor das palavras, a não ser que defina a sua; assim, um só estilo serve a todas as cores de um livro. Desde o postext 1.48.
+Em vez de depender de uma imagem externa, `label.icon` pode exibir um glifo tipográfico com `kind: 'glyph'` e `glyph: '◉'`. Assim você dispensa arquivos extras e o símbolo herda automaticamente a cor do texto da aba (salvo se definir outra), permitindo reaproveitar um único estilo em todas as cores do livro. Desde o postext 1.48.
 
 ```ts
 label: {
@@ -345,46 +347,46 @@ label: {
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
       <td>veja a descrição</td>
-      <td><code>'resource'</code> quando <code>resourceId</code> está definido, <code>'glyph'</code> quando só <code>glyph</code> está. Se for escrito, <code>kind</code> prevalece: <code>kind: 'glyph'</code> põe o glifo, diga o que disser <code>resourceId</code>.</td>
+      <td>Assume <code>'resource'</code> quando <code>resourceId</code> é informado, ou <code>'glyph'</code> quando apenas <code>glyph</code> está presente. Se declarado explicitamente, <code>kind</code> sempre prevalece (<code>kind: 'glyph'</code> desenha o glifo mesmo que haja um <code>resourceId</code>).</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>nenhum</td>
-      <td>O caractere posto como ícone (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
+      <td>Caractere exibido como ícone (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>number</code></td>
       <td>os do rótulo</td>
-      <td>A fonte e o peso do glifo: os do próprio rótulo, senão a fonte dos títulos e <code>700</code>. Uma fonte que não tem o caractere recorre a outra como faz o navegador; o PDF gera <code>missingGlyph</code>.</td>
+      <td>Fonte e peso do glifo: usam os valores do próprio rótulo ou, na ausência deles, a fonte dos títulos com peso <code>700</code>. Se a fonte não contiver o caractere, o navegador recorre a uma fonte substituta, enquanto o PDF emite o aviso <code>missingGlyph</code>.</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>O tamanho do glifo como fator do tamanho do texto da aba. Em <code>1</code>, compartilha a linha de base das palavras; em outros tamanhos, fica centralizado na aba.</td>
+      <td>Fator de escala do glifo em relação ao tamanho do texto da aba. Em <code>1</code>, ele compartilha a linha de base do texto; em outros fatores, é centralizado verticalmente na aba.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>a <code>color</code> do rótulo</td>
-      <td>A cor do glifo. Sem valor, acompanha as palavras, e o <code>look.label.color</code> de um bloco recolore os dois.</td>
+      <td>Cor do glifo. Quando omitida, acompanha o texto da aba — e <code>look.label.color</code> de um bloco recolore ambos em conjunto.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>gap</code></td>
       <td><code>'beside' | 'inside'</code>, <code>Dimension</code></td>
       <td><code>'beside'</code>, <code>0.3em</code></td>
-      <td>Como para uma imagem: <code>'inside'</code> põe o glifo dentro da aba, antes das palavras, e a aba cresce na largura dele e do espaço; <code>'beside'</code> o põe além da borda da aba. O <code>width</code> e o <code>tint</code> de uma imagem não se aplicam.</td>
+      <td>Segue a mesma lógica das imagens: <code>'inside'</code> coloca o glifo dentro da aba, antes do texto, alargando a aba para comportar o símbolo e o espaço; <code>'beside'</code> o posiciona fora da borda da aba. Os campos <code>width</code> e <code>tint</code> de imagens não se aplicam aqui.</td>
     </tr>
   </tbody>
 </table>
 
-O glifo é decoração: um artefato de layout num PDF marcado, escondido das tecnologias assistivas no HTML e deixado de fora do título do boxe no EPUB refluível; assim, a aba é lida só pelas palavras.
+Como o glifo tem papel puramente decorativo, ele é marcado como artefato de paginação no PDF acessível, ocultado das tecnologias assistivas no HTML e omitido do título do boxe no EPUB refluível — garantindo que leitores de tela anunciem apenas o texto da aba.
 
 ### Estilos baseados em outro
 
-`extends` indica outro estilo de `calloutStyles`, e todo campo que o estilo deixa sem valor vem dele. Objetos como `padding`, `border`, `titleStyle` ou `fixed` são combinados chave a chave; por isso, um estilo pode mudar só um lado do preenchimento ou só `fixed.offset`; uma cor ou um comprimento vêm inteiros; `id` e `name` nunca são herdados. Um estilo base pode, por sua vez, basear-se em outro. Um livro com boxes em muitos lugares guarda um estilo para a aparência e um estilo mínimo por lugar:
+Quando um livro usa vários boxes com a mesma identidade visual, mas posicionamentos diferentes, você não precisa repetir a definição inteira. Com `extends`, um estilo aponta para outro item de `calloutStyles` e herda todo campo que deixar sem valor. Objetos aninhados como `padding`, `border`, `titleStyle` ou `fixed` são mesclados chave a chave — permitindo alterar apenas um lado do espaçamento ou só `fixed.offset` —, enquanto cores e medidas simples são substituídas por inteiro. Os campos `id` e `name` nunca são herdados, e a herança pode ser encadeada em vários níveis:
 
 ```ts
 calloutStyles: [
@@ -398,38 +400,40 @@ calloutStyles: [
 ]
 ```
 
-Mude a aparência de `caja` e todos os boxes acompanham, cada um onde está. Um `extends` que não indica nenhum estilo existente gera `calloutStyleExtendsUnknown` (o aviso sugere o id mais próximo, e o estilo fica sozinho, com os valores padrão), e estilos baseados uns nos outros em círculo geram `calloutStyleExtendsCycle` (ficam sozinhos até que um se baseie num estilo fora do círculo). No Sandbox, o campo **Baseado em** de um estilo de boxe define isso; apagar um estilo em que outros se baseiam grava as configurações dele nesses estilos, e os boxes deles não mudam. Na seção **Estilos de bloco**, ao fundir com **Comparar só a aparência**, se **Deixar cada boxe onde está** estiver ativado (o padrão), um estilo cujos boxes ficam em outro lugar é mantido como um desses estilos mínimos, e nenhum boxe se move. Desde o postext 1.39.
+Altere a aparência de `caja` e todos os boxes derivados acompanham automaticamente, cada um na sua posição. Se `extends` apontar para um estilo inexistente, o motor emite `calloutStyleExtendsUnknown` (sugerindo o identificador mais próximo e deixando o estilo isolado com valores padrão); ciclos de herança geram `calloutStyleExtendsCycle` (mantendo os estilos isolados até que um deles herde de fora do ciclo). No Sandbox, você configura isso no campo **Baseado em**; ao excluir um estilo que serve de base a outros, suas propriedades são copiadas para os estilos derivados para que nenhum boxe mude de visual. Na seção **Estilos de bloco**, ao mesclar com **Comparar só a aparência** e **Deixar cada boxe onde está** ativado (padrão), um estilo com boxes posicionados em outro lugar é preservado como um desses estilos mínimos, mantendo tudo no lugar. Desde o postext 1.39.
 
 ### O contêiner `:::callout`
 
-Uma linha `:::callout{type="<id>"}` abre o boxe e uma linha `:::` sozinha o fecha. O delimitador aceita cinco atributos, `type` (o id do estilo), `title` (substitui o título do estilo), `span`, `placement` e `columns` (substituem os valores do estilo), e o conteúdo entre as duas linhas é composto dentro do boxe: um título opcional e depois os parágrafos, listas, citações, fórmulas ou recursos incorporados, cada um com a tipografia `body` / `lists` do estilo (os títulos mantêm os estilos habituais). As margens entre os filhos se fundem como no texto corrido; o interior sai da grade de linhas de base, e o fluxo volta a ela depois do boxe com pelo menos `marginBottom` abaixo (a grade prevalece; a margem é um mínimo, a mesma convenção que os recursos seguem). Um estilo com `snapToGrid: false` mantém, em vez disso, o `marginBottom` exato, e o texto depois do boxe fica fora da grade até o próximo título ou fim de lista. Um título imediatamente antes de um boxe fica junto dele.
+No Markdown, uma linha `:::callout{type="<id>"}` abre o boxe e uma linha `:::` isolada o fecha. O delimitador aceita seis atributos — `type` (identificador do estilo), `title` (sobrescreve o título do estilo), `span`, `placement`, `columns` (sobrescrevem as opções equivalentes do estilo) e `label` (texto exibido na aba do estilo) — e todo o conteúdo entre as duas linhas é composto dentro do boxe.
 
-Limites desta versão:
+Por dentro, o boxe recebe um título opcional seguido de parágrafos, listas, citações, fórmulas ou recursos incorporados, usando a tipografia `body` e `lists` do estilo (títulos internos preservam os estilos normais do documento). As margens entre filhos colapsam como no texto corrido. Embora o interior não siga a grade de linhas de base, o fluxo principal retoma a grade logo após o boxe com pelo menos `marginBottom` abaixo (a grade prevalece, usando a margem como mínimo, assim como nas figuras). Se o estilo usar `snapToGrid: false`, mantém-se o `marginBottom` exato e o texto seguinte permanece fora da grade até o próximo título ou fim de lista. Um título posicionado imediatamente antes de um boxe mantém-se ligado a ele.
 
-- Um boxe é mantido inteiro, a menos que o estilo dele defina `keepTogether: false`. Quando não cabe no espaço restante da coluna, passa inteiro para a coluna ou página seguinte, inclusive saindo de uma coluna vazia que as faixas de flutuantes ou um limite de faixa encurtaram, desde que uma coluna completa o comportasse. Um boxe mais alto que uma coluna completa se divide em vez disso, como um divisível; só aquele que nenhum corte consegue dividir (uma figura ou tabela mais alta que a coluna, ou um `splitMinLines` que nenhum corte satisfaz) é colocado mesmo assim e transborda; o layout registra então um aviso `calloutOverflow` (`VDTDocument.warnings`), que o Sandbox lista. Um grupo `:::columns` é cortado como o boxe que o envolve, entre as subcolunas (desde o postext 1.25); ele só fica inteiro, e pode transbordar do mesmo modo, com `layout.flowColumns: false` ou dentro de um boxe aninhado. Um boxe divisível deixa para trás a parte que cabe (filhos inteiros, ou as linhas de um parágrafo até `splitMinLines` de cada lado; uma figura, tabela ou fórmula em destaque sozinha basta para um lado) e continua em um boxe sem ícone na coluna ou página seguinte, sem o título a menos que o estilo o repita e, opcionalmente, com uma marca sob a parte que deixa (veja [Marcas em um boxe dividido](#marcas-em-um-boxe-dividido)).
-- Os flutuantes cedem a um boxe indivisível. Quando o bloco logo depois da referência a uma figura é um boxe `keepTogether`, um espaço que deixaria o boxe sem nenhuma coluna da faixa atual onde cair (a coluna da referência ou uma vazia depois dela, que o comportava antes do flutuante) não é tomado: a figura passa para o próximo espaço disponível, normalmente a página seguinte, e o boxe continua no fluxo, como um compositor o comporia, em vez de empurrar o boxe para fora da página e deixar a coluna só com a figura.
-- `span: 'page'` em um layout de várias colunas faz do boxe um **bloco de largura de página**: ele é composto na largura total do conteúdo e divide a página em faixas de colunas. As colunas de texto acima dele são fechadas na linha de corte, o boxe ocupa uma coluna própria de largura total e uma nova faixa de colunas de texto se abre abaixo dele, de modo que o fluxo continua sob o boxe em todas as colunas. Onde as colunas estão *niveladas* (no alto de uma página, logo abaixo de um título de abertura `span: 'page'`, logo abaixo de outro bloco de largura de página ou logo abaixo de uma faixa de flutuantes superior), o boxe simplesmente corta ali. Chegando no meio da página, com as colunas desiguais, ele é composto como um compositor faria: o texto acima é cortado nivelado em todas as colunas (o motor refaz a colocação com as colunas da faixa encurtadas para o mesmo número de linhas da grade, de modo que o texto passa de coluna em coluna naturalmente e todas as regras de órfãs, viúvas e manter com o seguinte continuam valendo), o boxe ocupa a largura da página e as colunas continuam abaixo dele. O corte custa algumas passadas extras de colocação; quando a linha de corte não deixaria espaço para o boxe mais o mínimo de linhas do corpo para viúvas abaixo dele, ou nenhuma disposição cabe depois de algumas tentativas, o boxe passa para o alto da página seguinte. O texto acima respeita o corte: um parágrafo que não consegue começar nas poucas linhas que uma coluna mantém acima, sob uma figura, passa para a coluna seguinte (a figura fica então sozinha na coluna), e quando um bloco ainda ultrapassaria o corte, o corte é feito uma linha abaixo em vez de onde esse bloco termina. Um boxe dividido que abre a faixa também é cortado ali, de modo que o resto dele nunca ultrapassa o corte. Com `headings.balancing.beforeSpan` (o padrão), a faixa que ele deixa é cortada nivelada atrás dele, como a faixa de fechamento de um capítulo, e, quando o estilo permite a divisão (`keepTogether: false`), a parte do boxe que cabe sob as colunas niveladas fecha a página e o resto abre a seguinte; com `beforeSpan: false`, a página que ele deixa é simplesmente equilibrada como de costume, sem forçar uma quebra de página. Um título logo antes de um bloco de largura de página não o acompanha. Em layouts de uma coluna, `span: 'page'` é simplesmente em linha.
-- `placement: 'fixed'` tira o boxe do fluxo: ele é composto (`width: 'auto'` se ajusta ao título; `'fill'` toma a largura da coluna de texto sob o ponto de ancoragem) e fixado na página em que aparece no fluxo, na posição descrita por `fixed.anchor` / `fixed.offset` (por padrão, o canto inferior esquerdo da área de conteúdo). As colunas de texto que ele cobre cedem essa zona (cortada por baixo, ou por cima quando a coluna ainda está vazia), exatamente como uma faixa de flutuantes; quando a zona já contém texto, um flutuante ou um bloco de largura de página, o boxe passa para a página seguinte. Um boxe fixo que fecha o capítulo (o bloco seguinte é uma abertura de capítulo, um `:::part`, um boxe barreira de flutuantes ou o fim do documento) primeiro nivela as colunas acima dele (`headings.balancing.trailing`), de modo que uma página final curta termina nivelada, com o selo embaixo. A moldura e os filhos ficam em `page.floats` e são renderizados fora do recorte das colunas em todos os renderizadores.
-- `placement: 'top' | 'bottom'` faz o boxe **flutuar** como um recurso: ele sai do fluxo onde aparece e toma a primeira faixa livre depois desse ponto, isto é, o pé da página atual (`'bottom'`) ou o alto / o pé da próxima página que o fluxo abrir, na largura da coluna (`span: 'column'`) ou na largura total do conteúdo (`span: 'page'`); o texto que vem depois preenche a página que ele deixou. A moldura e os filhos dele vão para `page.floats`, como os de um boxe fixo. Um boxe flutuante no alto de uma página nova é colocado antes das figuras que esperam por essa página, e uma figura citada em uma página anterior que então caiba sob ele fica com o resto da página, mesmo que restem menos de três linhas de texto (uma página de galeria: boxe mais figura, sem texto entre eles). Um boxe `span: 'side'` nunca flutua: ele se empilha ao lado do texto, qualquer que seja o posicionamento. Com `columns` acima de 1 (no estilo ou como atributo do delimitador, desde o postext 1.18), um boxe `span: 'column'` ocupa esse número de colunas adjacentes: o alto de uma sequência de colunas vazias que começam niveladas, ou o pé da coluna atual e das vazias depois dela, como em `:::callout{placement="top" columns="2"}`.
-- `width: 'auto'` se ajusta só ao título; os filhos são ignorados.
-- Um `:::callout` aninhado dentro de outro boxe é um boxe próprio: é composto com o próprio estilo (fundo, contorno, raio, margem interna, faixa, título, ícone, marcador, aba, tipografia) na largura interna total do pai e se empilha como um filho dele, com o `marginTop` / `marginBottom` se fundindo com os vizinhos. O `span` e o `placement` dele (do delimitador ou do estilo) são ignorados (um boxe aninhado sempre flui dentro do pai), assim como `floatBarrier` e `snapToGrid`. Os boxes se aninham em qualquer profundidade e podem ficar dentro de um grupo `:::columns` (cada um inteiro, em uma coluna). Quando o pai se divide, o corte cai antes ou depois de um boxe aninhado, ou dentro dele quando o estilo aninhado permite a divisão; cada fragmento redesenha as molduras que atravessa, e um boxe aninhado que continua do fragmento anterior perde o título e o ícone, como uma continuação de primeiro nível.
-- Um grupo `:::columns{count=N}` … `:::` entre os filhos compõe esses filhos em `N` colunas de mesma largura, separadas por `columnGap`, dentro do boxe: a sequência é cortada nos limites de bloco ou de linha que melhor nivelam as colunas (um parágrafo ou item de lista cortado no meio continua no alto da coluna seguinte sem o marcador), cada coluna começa no alto do grupo e o grupo tem a altura da coluna mais alta; os filhos depois dele voltam à largura total. Um boxe que se divide (`keepTogether: false`, ou mais alto que uma coluna) também corta dentro de um grupo, entre as colunas dele: um grupo em serpentina (`snake`) preenche as colunas uma após a outra e continua no fragmento seguinte, e um paralelo (`breaks`) continua fluxo por fluxo (desde o postext 1.25; veja [Formato do documento › `:::columns`](/pt/docs/document-format-directives#columns)). Um `gap` no delimitador substitui `columnGap` para esse grupo, e `rule` traça um fio ao longo de cada medianiz. Use-o para um resumo de pontos-chave em duas colunas, ou para as tabelas de um boxe largo postas lado a lado.
-- O sexto atributo do delimitador, `label`, é impresso na aba de rótulo do estilo (veja `label` acima): `:::callout{type="box" label="BOX 1-1" title="The octet rule"}`; sem um estilo `label`, o atributo é ignorado.
+Como o contêiner se comporta na paginação:
 
-No VDT, o boxe é um bloco de moldura `type: 'callout'` cuja decoração (fundo, faixa, ícone, título) fica em `designOverlay`, seguido dos blocos filhos na mesma coluna; a moldura e cada filho levam o `containerId` do delimitador. Um boxe aninhado é uma moldura `type: 'callout'` própria entre os filhos, seguida dos blocos dele; eles mantêm o `containerId` do delimitador de primeiro nível (a colocação e o equilíbrio continuam vendo uma só unidade) e acrescentam `calloutPath`, os ids de contêiner dos delimitadores aninhados em volta deles, do mais externo para o mais interno (o id da própria moldura aninhada é a última entrada). O PDF marcado dá a cada boxe aninhado um `Div` dentro daquele do pai. As imagens de ícone são resolvidas como as imagens de recursos: o registro de imagens do canvas, a opção `resourceImageUrl` do HTML e o provedor `resourceBytes` do PDF. O EPUB refluível escreve o ícone em primeiro lugar no boxe, escondido das tecnologias assistivas, e o flutua onde a página o desenha: sobre uma faixa lateral, numa coluna própria ou num canto superior; um livro vertical o coloca ao longo das linhas. Uma imagem pintada numa só cor (`tint`, uma cor `#rrggbb`) entra no livro como uma cópia do SVG nessa cor; um bitmap mantém ali as próprias cores.
+- **Quebras e divisão (`keepTogether`).** Por padrão, o boxe permanece inteiro e salta para a coluna ou página seguinte caso não caiba no espaço restante — inclusive saindo de uma coluna vazia encurtada por faixas de flutuantes, desde que uma coluna inteira o comporte. Apenas boxes mais altos do que uma coluna completa se dividem automaticamente (se nem assim houver corte válido — por exemplo, uma figura maior que a coluna ou um `splitMinLines` impossível — o boxe permanece no lugar, transborda e registra o aviso `calloutOverflow` em `VDTDocument.warnings`). Um grupo `:::columns` interno também se divide entre as subcolunas (desde o postext 1.25), ficando inteiro apenas com `layout.flowColumns: false` ou dentro de um boxe aninhado. Quando o boxe é divisível (`keepTogether: false`), ele deixa na página atual o que couber (blocos inteiros ou linhas até `splitMinLines` por lado; uma figura, tabela ou fórmula em destaque sozinha já valida um lado) e continua na coluna ou página seguinte sem ícone, sem título (salvo com `repeatTitle`) e com marca opcional de continuação (veja [Marcas em um boxe dividido](#marcas-em-um-boxe-dividido)).
+- **Prioridade sobre flutuantes.** Flutuantes cedem lugar a boxes indivisíveis. Se o bloco logo após a referência a uma figura for um boxe `keepTogether` e um flutuante deixasse o boxe sem espaço na coluna atual ou na vazia seguinte (onde ele caberia antes), a figura é adiada para o próximo espaço livre e o boxe segue no fluxo, evitando empurrar o boxe para fora da página.
+- **Largura total em várias colunas (`span: 'page'`).** Em layouts de várias colunas, um boxe `span: 'page'` corta a página em faixas de colunas: as colunas acima se fecham niveladas, o boxe ocupa uma faixa própria de largura total e o texto retoma em todas as colunas abaixo dele. Se o boxe aparecer no alto da página, sob um título `span: 'page'`, sob outro bloco de largura de página ou sob uma faixa superior de flutuantes, o corte é imediato. No meio da página, com colunas desiguais, o motor nivela o texto acima em linhas exatas da grade (mantendo regras de órfãs, viúvas e manter-com-o-próximo) e posiciona o boxe abaixo — ou o envia ao topo da próxima página se não sobrar espaço para o boxe e as viúvas mínimas do corpo abaixo dele. Um parágrafo acima que não caiba nas poucas linhas sob uma figura passa para a coluna seguinte, e um boxe dividido que abre a faixa também é cortado no limite nivelado. Com `headings.balancing.beforeSpan` (padrão), a faixa anterior é nivelada como em um fechamento de capítulo e um boxe `keepTogether: false` começa ali com o que couber; com `false`, a página anterior é apenas equilibrada normalmente. Títulos imediatamente anteriores a um bloco `span: 'page'` não o acompanham. Em layouts de uma coluna, `span: 'page'` comporta-se como em linha.
+- **Boxes fixos (`placement: 'fixed'`).** Um boxe fixo sai do fluxo (`width: 'auto'` ajusta-se ao título; `'fill'` assume a largura da coluna de texto sob a âncora) e fixa-se na página onde foi chamado, conforme `fixed.anchor` e `fixed.offset` (padrão: canto inferior esquerdo da mancha gráfica). As colunas cobertas cedem espaço como em uma faixa de flutuantes; se a zona já contiver texto, flutuante ou bloco de largura de página, o boxe vai para a página seguinte. Um boxe fixo que encerra o capítulo (seguido de abertura de capítulo, `:::part`, barreira de flutuantes ou fim do documento) nivela primeiro as colunas acima (`headings.balancing.trailing`), deixando a página final equilibrada com o selo na base. Moldura e filhos vão para `page.floats` e escapam do recorte de coluna em todos os renderizadores.
+- **Boxes flutuantes (`placement: 'top' | 'bottom'`).** O boxe sai do fluxo onde aparece e ocupa a primeira faixa livre — no pé da página atual (`'bottom'`) ou no topo/pé da próxima página aberta — em largura de coluna (`span: 'column'`) ou de página (`span: 'page'`), enquanto o texto seguinte preenche o restante da página. Sua moldura e filhos também ficam em `page.floats`. Um boxe flutuante no topo de uma nova página tem prioridade sobre figuras pendentes; já uma figura citada antes que caiba abaixo dele ocupa o restante da página mesmo que restem menos de três linhas de texto (formando uma página de galeria sem texto entre os dois). Boxes `span: 'side'` nunca flutuam, empilhando-se sempre na coluna lateral. Com `columns` maior que 1 (no estilo ou no delimitador, desde o postext 1.18), um boxe `span: 'column'` abrange várias colunas adjacentes, como `:::callout{placement="top" columns="2"}`.
+- **Boxes com largura automática (`width: 'auto'`).** A moldura encolhe para envolver apenas o título e ignora todos os filhos internos.
+- **Boxes aninhados.** Um `:::callout` dentro de outro boxe comporta-se como um bloco filho independente, usando seu próprio estilo (fundo, borda, raio, recuos, faixa, título, ícone, marcador, aba e tipografia) na largura interna do pai, com `marginTop` e `marginBottom` colapsando com os vizinhos. Seus atributos `span`, `placement`, `floatBarrier` e `snapToGrid` são ignorados — boxes aninhados sempre fluem dentro do pai. Você pode aninhar em qualquer profundidade ou até colocá-los dentro de grupos `:::columns` (inteiros em cada subcoluna). Quando o boxe pai se divide, a quebra ocorre antes ou depois do filho, ou dentro dele se seu estilo permitir; cada fragmento redesenha as molduras atravessadas e continuações perdem título e ícone.
+- **Colunas internas (`:::columns`).** Um bloco `:::columns{count=N}` … `:::` distribui seus filhos em `N` colunas iguais separadas por `columnGap`, escolhendo os pontos de quebra que melhor equilibram a altura das colunas (parágrafos e itens de lista partidos continuam na coluna seguinte sem repetir o marcador). O fluxo após `:::` retoma a largura total do boxe. Se o boxe se dividir, o corte ocorre também entre as subcolunas: grupos em serpentina (`snake`) preenchem as colunas em sequência e continuam no fragmento seguinte, enquanto grupos paralelos (`breaks`) continuam fluxo a fluxo (desde o postext 1.25; veja [Formato do documento › `:::columns`](/pt/docs/document-format-directives#columns)). Você pode usar `gap` no delimitador para substituir `columnGap` e `rule` para traçar filetes nas medianizes — excelente para resumos em duas colunas ou tabelas lado a lado.
+- **Aba de rótulo (`label`).** O atributo `label` no delimitador alimenta a aba do estilo, como em `:::callout{type="box" label="BOX 1-1" title="The octet rule"}`; se o estilo não definir `label`, o atributo é ignorado.
+
+No VDT, o boxe gera um bloco de moldura `type: 'callout'` cuja decoração (fundo, faixa, ícone e título) fica em `designOverlay`, seguido pelos blocos filhos na mesma coluna e marcados com o `containerId` do delimitador. Boxes aninhados geram suas próprias molduras `type: 'callout'` entre os filhos, preservando o `containerId` raiz (para que paginação e equilíbrio os vejam como uma unidade) e adicionando `calloutPath` com a cadeia de `containerId` do mais externo ao mais interno. No PDF marcado, cada boxe aninhado recebe um elemento `Div` dentro do `Div` do pai. Ícones em imagem são resolvidos pelos mesmos mecanismos de recursos: registro de imagens do canvas, `resourceImageUrl` no HTML e `resourceBytes` no PDF. No EPUB refluível, o ícone é inserido no início do boxe (oculto das tecnologias assistivas) e flutuado conforme o layout da página (sobre a faixa, em coluna própria ou no canto superior; em livros verticais, ao longo das linhas). Imagens com `tint` em `#rrggbb` entram no EPUB como cópia recolorida do SVG, enquanto bitmaps preservam suas cores originais.
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
-// => todo campo herdado é preenchido a partir das seções resolvidas; o locale
-//    opcional escolhe o idioma das strings de continuação
+// => preenche cada campo herdado a partir das seções resolvidas; o locale
+//    opcional define o idioma dos textos de continuação
 
 const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
-// => undefined para o padrão `note` embutido; os padrões estáticos são removidos
+// => undefined para o estilo `note` padrão; remove os padrões estáticos
 ```
 
 ### Enunciados numerados e demonstrações
 
-Um estilo com `numbering` conta os boxes, como o `amsthm` do LaTeX conta os ambientes de teorema (desde o postext 1.19). Cada boxe imprime o rótulo e o número (“**Theorem 2.**” abrindo o primeiro parágrafo), e o `title` do delimitador vem depois do número, entre parênteses: `:::callout{type="theorem" title="Bradley–Terry"}` começa com “**Theorem 2** (Bradley–Terry)**.**”. Um boxe aberto com um identificador (`{#thm:main}`) é alvo de referências cruzadas, que imprimem “Theorem 2” (`:ref{id="thm:main"}`), e `\ref{thm:main}` ou `style=number` imprime 2.
+Para livros científicos, matemáticos ou jurídicos, um estilo com `numbering` numera os boxes automaticamente, no espírito do pacote `amsthm` do LaTeX (desde o postext 1.19). Cada boxe imprime o rótulo e o número na abertura do primeiro parágrafo (“**Theorem 2.**”), exibindo o `title` do delimitador entre parênteses logo após o número: `:::callout{type="theorem" title="Bradley–Terry"}` começa com “**Theorem 2** (Bradley–Terry)**.**”. Ao abrir um boxe com identificador (`{#thm:main}`), você pode apontar referências cruzadas para ele: `:ref{id="thm:main"}` imprime “Theorem 2”, enquanto `\ref{thm:main}` ou `style=number` imprime apenas `2`.
 
 <table>
   <thead>
@@ -445,42 +449,42 @@ Um estilo com `numbering` conta os boxes, como o `amsthm` do LaTeX conta os ambi
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>A palavra antes do número: <code>'Theorem'</code>, <code>'Lemma'</code>, <code>'Definición'</code>.</td>
+      <td>Palavra exibida antes do número: <code>'Theorem'</code>, <code>'Lemma'</code>, <code>'Definición'</code>.</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
       <td>o <code>id</code> do estilo</td>
-      <td>O contador que os boxes incrementam. Estilos que indicam o mesmo contador o compartilham, como faz <code>\newtheorem&#123;lemma&#125;[theorem]</code>: Teorema 1, Lema 2, Teorema 3. <code>'equation'</code> conta junto com as equações rotuladas. <code>false</code> imprime o rótulo sem número (o “<em>Demonstração.</em>” de uma demonstração).</td>
+      <td>Nome do contador incrementado pelos boxes. Estilos que usam o mesmo nome compartilham a sequência, como <code>\newtheorem&#123;lemma&#125;[theorem]</code> (Teorema 1, Lema 2, Teorema 3). O valor <code>'equation'</code> compartilha o contador com equações numeradas, e <code>false</code> imprime o rótulo sem número (como o “<em>Demonstração.</em>” de uma prova).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>Como os de um tipo de recurso: <code>'&#123;h1&#125;.&#123;n&#125;'</code> com <code>resetOn: 'h1'</code> numera Teorema 2.1, 2.2… por capítulo; <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> com <code>'h2'</code>, por seção. Um contador compartilhado por vários estilos conta sobre o que os modelos deles imprimirem. Um token aceita um estilo depois de dois-pontos, como o de um tipo de recurso: <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> imprime <em>Teorema A.1</em> num apêndice identificado por letra.</td>
+      <td>Funciona como nos tipos de recurso: <code>'&#123;h1&#125;.&#123;n&#125;'</code> com <code>resetOn: 'h1'</code> numera por capítulo (Teorema 2.1, 2.2…); <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> com <code>'h2'</code>, por seção. Quando vários estilos compartilham um contador, a contagem acompanha o que seus modelos imprimirem. Os marcadores aceitam formato após dois-pontos, como <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> para gerar <em>Teorema A.1</em> em apêndices identificados por letra.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code> abre o primeiro parágrafo do boxe com o rótulo (um boxe que começa com uma lista, uma fórmula ou outro boxe ganha um parágrafo para ele); <code>'title'</code> faz do rótulo o título do boxe, no <code>titleStyle</code> dele: “Theorem 2 (Bradley–Terry)”.</td>
+      <td><code>'runIn'</code> insere o rótulo no início do primeiro parágrafo (se o boxe começar com lista, fórmula ou outro boxe, um parágrafo é criado para ele); <code>'title'</code> transforma o rótulo no título do boxe com <code>titleStyle</code>: “Theorem 2 (Bradley–Terry)”.</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>O estilo do rótulo em linha e do sufixo, qualquer que seja o corpo do boxe: um corpo em itálico (<code>body.italic</code>) mantém redondo um rótulo redondo. O título entre parênteses é composto em redondo, no peso regular.</td>
+      <td>Estilo aplicado ao rótulo em linha e ao sufixo, independentemente do corpo do boxe — um corpo em itálico (<code>body.italic</code>) mantém um rótulo redondo em redondo. O título entre parênteses sempre usa redondo de peso regular.</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Colocado depois do rótulo em linha e do título.</td>
+      <td>Pontuação inserida após o rótulo em linha e o título.</td>
     </tr>
   </tbody>
 </table>
 
-Uma demonstração é um estilo com um rótulo sem número e uma marca final:
+Veja como configurar teoremas, lemas compartilhando o mesmo contador, definições e demonstrações com marca final:
 
 ```ts
 calloutStyles: [
@@ -492,29 +496,29 @@ calloutStyles: [
 ]
 ```
 
-Em um livro diagramado capítulo por capítulo, os contadores continuam a partir do capítulo anterior (`LayoutContinuation.statementCounters`, que `continuationAfter` preenche), e o esboço do livro dá à âncora de cada boxe numerado o rótulo correspondente (`OutlineEntry.numberLabel`), para que uma referência vinda de outro capítulo o imprima.
+Em livros diagramados capítulo por capítulo, os contadores avançam a partir do capítulo anterior (`LayoutContinuation.statementCounters`, preenchido por `continuationAfter`), e o sumário estrutural armazena o rótulo na âncora de cada boxe numerado (`OutlineEntry.numberLabel`), garantindo que referências cruzadas de outros capítulos o imprimam corretamente.
 
 ### Tipografia dentro de um boxe
 
-Um boxe compõe o conteúdo com a própria tipografia `body` e `lists`; todo o resto mantém os estilos do documento:
+O boxe redefine apenas a tipografia de `body` e `lists`; todos os demais elementos mantêm os estilos globais do documento:
 
-- **Parágrafos** recebem o `body` do boxe: fonte, tamanho, entrelinha, cor, cores de ênfase, pesos, `italic`, `smallCaps`, alinhamento, hifenização, recuo e espaçamento entre parágrafos. Um campo não definido herda `bodyText`. Uma cor de ênfase herdada mantém o vínculo com a paleta, de modo que o negrito, o itálico e os rótulos de `:ref` em um boxe mudam com `colorPalette` como mudam fora dele. (Até o postext 1.4, o negrito em um boxe ficava `#295AA3` qualquer que fosse a cor principal.)
-- **Listas com marcadores** recebem o `lists` do boxe (caractere do marcador, cor, tamanho, peso e fonte do glifo, recuo, espaço, espaçamento entre itens, margens) por cima de `unorderedLists`, e o texto delas é o texto do corpo do boxe. Um `lists.bulletChar` ou `lists.color` diferente do documento (`unorderedLists`) substitui o marcador ou a cor de todos os níveis; um que o repita, ou que fique sem definir, deixa a cada nível o seu (`unorderedLists.levels`), de modo que os travessões aninhados se mantêm no boxe.
-- **Listas numeradas** recebem `lists.indent`, `gap` e `itemSpacing`, e `lists.color` sempre que o estilo a define, inclusive quando é a cor dos marcadores do documento; um estilo que a deixa sem definir mantém os números em `orderedLists.color`. (Até o postext 1.4, a cor só chegava aos números quando era diferente de `unorderedLists.color`, de modo que defini-la com essa mesma cor não fazia nada.) O número em si (fonte, corpo e separador) vem do `orderedLists` global, já que `lists` só tem campos de marcador: estilize ali os números de um boxe.
-- **`:::paragraphs` dentro de um boxe** usam o próprio estilo de parágrafo, também em boxes aninhados. Os campos que o estilo deixa sem definir herdam o `bodyText` do documento, não o `body` do boxe (nem o itálico ou os versaletes dele).
-- **Grupos `:::columns`** não têm estilo próprio: todas as colunas compartilham a tipografia de corpo e de listas do boxe, e `columnGap` define o espaço entre elas.
-- **Citações** recebem a fonte, o tamanho e os pesos do corpo do boxe (em itálico e cinza, como no texto corrido), e os versaletes dele. **Títulos** mantêm os estilos de título; **fórmulas em destaque**, as configurações de matemática.
-- **Figuras e tabelas** mantêm os estilos de legenda e de tabela do documento, na largura interna do boxe; os pesos regular e negrito delas seguem os pesos do `body` do boxe.
-- **Chips** mantêm o estilo de chip; um tamanho em `em` é medido sobre o tamanho do corpo do boxe.
-- **`:::space`** é medido em linhas do corpo do boxe (veja [`:::space`](/pt/docs/document-format-directives#space) para saber onde ele é descartado).
-- **Um boxe aninhado** recebe o próprio estilo por inteiro; o `span`, o `placement`, o `floatBarrier` e o `snapToGrid` dele são ignorados.
+- **Parágrafos** recebem o objeto `body` do boxe: família, tamanho, entrelinha, cor, cores de ênfase, pesos, `italic`, `smallCaps`, alinhamento, hifenização, recuo e espaçamento entre parágrafos. Campos omitidos herdam de `bodyText`, mantendo vínculos com a paleta — ou seja, negrito, itálico e rótulos `:ref` acompanham `colorPalette` dentro do boxe assim como fora dele (até o postext 1.4, o negrito interno ficava fixo em `#295AA3`).
+- **Listas com marcadores** aplicam `lists` (caractere, cor, tamanho, peso e fonte do marcador, recuo, espaço, espaçamento entre itens e margens) sobre `unorderedLists`, compondo o texto com o `body` do boxe. Definir `lists.bulletChar` ou `lists.color` diferente do documento substitui todos os níveis; se forem iguais ao global ou omitidos, cada nível preserva seu marcador e cor originais (`unorderedLists.levels`), mantendo travessões aninhados intactos.
+- **Listas numeradas** herdam `lists.indent`, `gap` e `itemSpacing`, além de `lists.color` sempre que definido no estilo (mesmo que coincida com a cor dos marcadores do documento; até o postext 1.4, só chegava aos números quando era diferente de `unorderedLists.color`). Sem definição, preservam `orderedLists.color`. A fonte, o tamanho e o separador dos números vêm do `orderedLists` global.
+- **`:::paragraphs` dentro de um boxe** usam o próprio estilo de parágrafo (inclusive em boxes aninhados) e herdam campos omitidos diretamente do `bodyText` do documento, não do `body` do boxe.
+- **Grupos `:::columns`** compartilham a tipografia de corpo e listas do boxe, separados por `columnGap`.
+- **Citações** usam a fonte, o tamanho, os pesos e os versaletes do corpo do boxe (em itálico e cinza, como no texto corrido). **Títulos** preservam os estilos de título do documento, e **fórmulas em destaque** seguem as definições de matemática.
+- **Figuras e tabelas** mantêm os estilos globais de legenda e tabela ajustados à largura interna do boxe, herdando os pesos regular e negrito do `body` do boxe.
+- **Chips** mantêm o estilo global de chip; medidas em `em` são proporcionais ao corpo do boxe.
+- **`:::space`** mede em linhas do corpo do boxe (veja [`:::space`](/pt/docs/document-format-directives#space) para saber onde o espaço é descartado).
+- **Boxes aninhados** aplicam integralmente seu próprio estilo, ignorando `span`, `placement`, `floatBarrier` e `snapToGrid`.
 
-**Notas com recuo deslocado.** As notas sob uma tabela, uma legenda numerada ou uma lista de fontes deixam a marca pendurada à frente do texto: a marca na borda interna do boxe, e o texto e todas as linhas seguintes um pouco mais para dentro. `body.hangingIndent` (desde o postext 1.71) faz isso em todos os parágrafos de um boxe ou de um bloco de modelo com esse estilo:
+**Notas com recuo deslocado.** Em notas sob tabelas, legendas numeradas ou listas de fontes, é comum deixar a marca (como `*` ou `**`) alinhada à borda esquerda do boxe enquanto todo o texto corre recuado à frente. Desde o postext 1.71, `body.hangingIndent` aplica esse recuo deslocado aos parágrafos do boxe ou de blocos de modelo vinculados ao estilo:
 
-- **Um comprimento** coloca todas as linhas menos a primeira a essa distância da borda interna do boxe, como o `hangingIndent` de um estilo de parágrafo (veja [Estilos de parágrafo](/pt/docs/configuration-styles#estilos-de-parágrafo)). A primeira linha começa na borda, ou em `body.firstLineIndent` quando o próprio estilo o define; um recuo de primeira linha herdado de `bodyText` deixa de valer.
-- **`true`** lê `body.firstLineIndent` como o recuo de todas as linhas menos a primeira, como `bodyText.hangingIndent` faz no texto corrido; `false` compõe o boxe sem recuo deslocado num livro cujo corpo do texto o usa. Sem valor, o boxe segue `bodyText.hangingIndent`.
+- **Um comprimento** posiciona todas as linhas após a primeira a essa distância da borda interna do boxe, exatamente como o `hangingIndent` de um estilo de parágrafo (veja [Estilos de parágrafo](/pt/docs/configuration-styles#estilos-de-parágrafo)). A primeira linha começa na borda (ou em `body.firstLineIndent`, se definido no estilo; recuos de primeira linha herdados de `bodyText` são ignorados).
+- **`true`** utiliza `body.firstLineIndent` como recuo das linhas seguintes (como `bodyText.hangingIndent` faz no texto corrido), enquanto `false` desativa o recuo deslocado mesmo quando ativo no livro. Quando omitido, o boxe segue `bodyText.hangingIndent`.
 
-Uma parada de tabulação na mesma posição leva o texto depois da marca até a borda das linhas seguintes, qualquer que seja a largura da marca:
+Combinar `hangingIndent` com uma parada de tabulação na mesma medida alinha perfeitamente o início do texto após qualquer marca:
 
 ```ts
 calloutStyles: [{
@@ -536,14 +540,14 @@ calloutStyles: [{
 :::
 ```
 
-Cada nota é um parágrafo próprio; entre a marca e o texto vai um caractere de tabulação ou `:tab`. O asterisco vai escapado, porque `*` seguido de uma tabulação no início de uma linha abre um item de lista. As linhas são medidas assim, de modo que o canvas, o PDF, a lista de exibição e o EPUB (com `padding-inline-start` e um `text-indent` negativo) as compõem igual, e uma exportação para o Word escreve o mesmo recuo. Os itens de lista mantêm o próprio recuo (`lists.indent`, `lists.gap`), e um parágrafo num contêiner `:::paragraphs`, o do seu estilo. Um `firstLineIndent` negativo continua contando como `0`: a primeira linha não pode começar dentro do espaçamento interno do boxe. Uma citação dentro de um boxe acompanha o recuo deslocado do boxe quando `hangingIndent` é `true`; com um comprimento, só os parágrafos do próprio boxe recebem o recuo.
+Cada nota forma um parágrafo separado, com uma tabulação real ou `:tab` entre a marca e o texto (o asterisco inicial precisa ser escapado com `\` para não virar item de lista). Canvas, PDF, lista de exibição, EPUB (via `padding-inline-start` e `text-indent` negativo) e exportação para Word reproduzem esse recuo de forma idêntica. Itens de lista mantêm seu próprio recuo (`lists.indent`, `lists.gap`), e blocos `:::paragraphs` seguem o próprio estilo. Um `firstLineIndent` negativo continua valendo como `0` para não invadir a margem interna. Citações internas acompanham o recuo apenas quando `hangingIndent` é `true`; quando configurado como comprimento, ele se aplica somente aos parágrafos do próprio boxe.
 
 ### Marcas em um boxe dividido
 
-Quando um boxe se divide entre colunas ou páginas (`keepTogether: false`, ou um boxe mais alto que uma coluna), cada parte depois da primeira começa sem o título e sem o ícone e, por padrão, nada avisa o leitor de que o boxe continua. Duas opções acrescentam as marcas que um livro ou um roteiro usa:
+Quando um boxe atravessa colunas ou páginas (`keepTogether: false` ou altura superior a uma coluna), as partes seguintes começam sem ícone nem título e, por padrão, sem nenhum aviso visual de continuação. Duas opções permitem adicionar os sinais tradicionais de livros e roteiros:
 
-- **`repeatTitle: true`** repete o título no alto de cada continuação, seguido de `continuedSuffix` (“Pontos-chave (cont.)” por padrão). A repetição usa o estilo do título, de modo que, com `textTransform: 'uppercase'`, ela dá o “HAMLET (CONT'D)” de um roteiro. O ícone e a aba de rótulo ficam na primeira parte.
-- **`continuesMarkerEnabled: true`** põe `continuesMarker` (“Continued”, ou “Continúa” em um documento em espanhol) sob a última linha de cada parte que continua, dentro do boxe, na fonte e no tamanho do corpo do boxe: em itálico a menos que `continuesMarkerItalic` seja `false`, alinhado à direita a menos que `continuesMarkerAlign` diga `'left'` ou `'center'`. A marca ocupa espaço na parte que fecha, e o corte é escolhido de modo que ela caiba.
+- **`repeatTitle: true`** repete o título no topo de cada continuação com `titleStyle`, acrescentando `continuedSuffix` (“Pontos-chave (cont.)” por padrão). Com `textTransform: 'uppercase'`, você obtém o clássico “HAMLET (CONT'D)” dos roteiros. O ícone e a aba de rótulo permanecem apenas na primeira parte.
+- **`continuesMarkerEnabled: true`** exibe `continuesMarker` (“Continued” por padrão; “Continua” em português) sob a última linha de cada trecho que continua, usando a fonte e o tamanho do corpo do boxe (em itálico, salvo `continuesMarkerItalic: false`, e alinhado à direita, salvo `continuesMarkerAlign: 'left'` ou `'center'`). A marca reserva seu próprio espaço na base do fragmento, garantindo que o corte ocorra antes de transbordar.
 
 ```ts
 calloutStyles: [{
@@ -565,11 +569,11 @@ A speech long enough to run over the foot of the page…
 :::
 ```
 
-A parte que fecha a página termina com “(MORE)”, e a página seguinte começa com “HAMLET (CONT'D)”. As duas são elementos de paginação: em um PDF acessível são artefatos e no HTML ficam ocultas para as tecnologias assistivas, de modo que o título é lido uma só vez. No VDT são blocos de texto de `designOverlay` marcados com `artifact: true`.
+A primeira parte encerra a página com “(MORE)” e a página seguinte retoma com “HAMLET (CONT'D)”. Ambas as indicações são tratadas como elementos puramente de paginação: tornam-se artefatos no PDF acessível e ficam ocultas para tecnologias assistivas no HTML, evitando que leitores de tela repitam o título. No VDT, são gravadas como blocos em `designOverlay` com `artifact: true`.
 
 ### Designs de boxe
 
-`design` dispõe os elementos do design de um título (textos, imagens, fios, caixas; veja [Largura e design avançado](/pt/docs/configuration-headings#largura-e-design-avançado)) numa faixa sob o título do boxe, em toda a sua largura interna. O conteúdo do boxe vem depois da faixa, com o espaço do título entre os dois. Um boxe dividido entre colunas ou páginas desenha a faixa só na primeira parte. Desde o postext 1.45.
+Com `design`, você pode inserir uma faixa de composição gráfica livre logo abaixo do título do boxe, ocupando toda a largura interna com os mesmos elementos do design de títulos (textos, imagens, filetes e caixas; veja [Largura e design avançado](/pt/docs/configuration-headings#largura-e-design-avançado)). O conteúdo do boxe flui logo abaixo dessa faixa com o espaçamento de `titleStyle.gap`. Em boxes divididos entre colunas ou páginas, o design é desenhado apenas na primeira parte. Desde o postext 1.45.
 
 <table>
   <thead>
@@ -585,40 +589,40 @@ A parte que fecha a página termina com “(MORE)”, e a página seguinte come�
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Um design fica ativo assim que é definido; <code>false</code> o mantém no estilo sem desenhar a faixa.</td>
+      <td>O design entra em vigor assim que é declarado; defina <code>false</code> para mantê-lo salvo no estilo sem desenhá-lo.</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>Os elementos, dispostos em relação à faixa: <code>anchor.to: 'container'</code> é a faixa, de baixo do título e em toda a largura interna. As âncoras <code>'page'</code> e <code>'bleed'</code> não são lidas num boxe.</td>
+      <td>Elementos posicionados em relação à faixa: <code>anchor.to: 'container'</code> referencia a própria faixa abaixo do título, em toda a largura interna. As âncoras <code>'page'</code> e <code>'bleed'</code> não são suportadas dentro de boxes.</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>não definido</td>
-      <td>A altura mínima da faixa. Sem ela, a faixa tem a altura que os seus elementos alcançam; os que têm <code>reserve: false</code> e os ancorados no meio ou no pé da faixa não contam.</td>
+      <td>Altura mínima da faixa. Quando omitida, a faixa assume a altura ocupada pelos elementos (exceto os que têm <code>reserve: false</code> ou âncora no meio ou no pé da faixa).</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>O design imprime o conteúdo do boxe (<code>&#123;boxText&#125;</code>) e o boxe não o compõe de novo sob a faixa. Um boxe cujo design imprime o conteúdo nunca se divide: passa inteiro para a coluna ou a página seguinte.</td>
+      <td>Faz o próprio design imprimir o conteúdo do boxe (via <code>&#123;boxText&#125;</code>), evitando que o texto seja composto novamente abaixo da faixa. Boxes com <code>setsContent: true</code> nunca se dividem entre páginas.</td>
     </tr>
   </tbody>
 </table>
 
-Os textos do design leem estes marcadores:
+Os textos dentro de um design aceitam os seguintes marcadores dinâmicos:
 
-- `{titleText}`: o título que o boxe imprime, o `title` do delimitador ou, na falta dele, o do estilo.
-- `{boxText}`: o conteúdo do boxe como texto simples, um parágrafo ou item de lista por linha. Os vazios ficam de fora.
-- `{boxText.<n>}`: o parágrafo ou item de lista de número `n`, contado a partir de 1; vazio quando o boxe tem menos.
-- `{attr.<key>}`: um atributo escrito no delimitador. Qualquer nome serve, além dos que o próprio delimitador lê: `:::callout{type="card" kicker="Nota"}` dá a `{attr.kicker}` o valor `Nota`. Um atributo ausente não imprime nada.
-- os marcadores do documento `{title}`, `{subtitle}`, `{author}` e `{publishDate}`.
+- `{titleText}`: o título efetivo do boxe (do delimitador ou do estilo).
+- `{boxText}`: o conteúdo do boxe em texto simples, com um parágrafo ou item de lista por linha (linhas vazias são omitidas).
+- `{boxText.<n>}`: o parágrafo ou item de número `n` (contando a partir de 1; vazio se houver menos itens).
+- `{attr.<key>}`: qualquer atributo personalizado passado no delimitador — por exemplo, `:::callout{type="card" kicker="Nota"}` preenche `{attr.kicker}` com `Nota` (atributos ausentes ficam vazios).
+- Os marcadores globais do documento: `{title}`, `{subtitle}`, `{author}` e `{publishDate}`.
 
-O `resourceId` de uma imagem aceita os mesmos marcadores, de modo que cada boxe pode desenhar um recurso próprio. Só o design de um boxe lê `{boxText}`; o design de um título não imprime nada no lugar dele.
+O campo `resourceId` das imagens também lê esses marcadores, permitindo exibir ilustrações específicas por boxe. Note que `{boxText}` funciona apenas em designs de boxe; em designs de título, ele não imprime nada.
 
-Com `setsContent: true` um único estilo serve a todos os boxes da mesma forma, cada um com as suas palavras. Num caderno de caligrafia cada linha de exercício é um boxe cujo conteúdo é a palavra a copiar: o design imprime a palavra numa letra escolar e depois a repete em pontos para cobrir (`dotted`), quantas vezes couberem na linha (`repeat`; veja [Marcas em linha e contornos](/pt/docs/configuration-headers-footers#marcas-em-linha-e-contornos)).
+Quando `setsContent: true` está ativo, um único estilo pode produzir dezenas de fichas ou exercícios distintos a partir do texto no Markdown. Em um caderno de caligrafia, por exemplo, cada linha de treino pode ser um boxe contendo apenas a palavra a copiar: o design imprime a palavra-modelo e preenche o restante da linha com cópias pontilhadas (`dotted` + `repeat`; veja [Marcas em linha e contornos](/pt/docs/configuration-headers-footers#marcas-em-linha-e-contornos)):
 
 ```ts
 calloutStyles: [{
@@ -649,6 +653,6 @@ lua
 :::
 ```
 
-A primeira linha imprime *gato* seguido de uma fileira de cópias pontilhadas de *gato*, a segunda faz o mesmo com *lua*, e nenhuma das duas palavras é composta de novo sob a sua faixa. Mudar a palavra no Markdown muda o modelo e todas as cópias. Com `setsContent` em `false` o design lê `{boxText}` do mesmo jeito, e o conteúdo é composto sob a faixa.
+A primeira linha imprime *gato* seguido de uma fileira de cópias pontilhadas de *gato*, e a segunda faz o mesmo com *lua*, sem repetir as palavras abaixo da faixa. Basta alterar a palavra no Markdown para atualizar o modelo e todas as cópias. Com `setsContent: false`, o design continua lendo `{boxText}`, mas o conteúdo normal ainda é composto abaixo da faixa.
 
-No VDT os elementos da faixa são blocos de design no `designOverlay` do quadro, ao lado do título.
+No VDT, todos os elementos dessa faixa são gravados como blocos de design dentro de `designOverlay` do quadro, junto ao título.

@@ -3,26 +3,26 @@
 export const metadata = {
   title: 'Format du document',
   sidebarTitle: 'Format du document',
-  description: 'Le sous-ensemble de Markdown que lit Postext : en-tête YAML, titres, listes et blocs de code, ce qu’il ignore, et les règles à suivre pour rédiger les documents source',
+  description: 'Le dialecte Markdown lu par Postext : en-tête YAML, blocs de prose, attributs de titre, lettrines, blocs de code, fonctions volontairement exclues et bonnes pratiques de rédaction.',
   lang: 'fr',
   lastUpdated: '2026-10-19',
   readingTime: '16 min',
   order: 26,
-  plainSummary: "Cette page explique comment écrire un texte que Postext sait mettre en page. Vous écrivez en Markdown, une façon simple d’écrire où quelques symboles marquent les titres, les listes, les mots en gras et les liens. Cette page traite des lignes en tête de fichier, des titres, des listes, du code et des marques que Postext ignore. Quatre autres pages traitent des blocs comme les encadrés et les colonnes, des marques dans une ligne, des notes et des renvois, et des images et des tableaux. La page se termine par des conseils pour écrire un texte facile à lire.",
+  plainSummary: "Cette page explique comment rédiger des manuscrits que Postext sait composer et mettre en page. Vous écrivez dans un dialecte Markdown épuré et prévisible, où quelques signes suffisent pour baliser titres, listes, emphase, formules mathématiques et liens. Vous y découvrirez le fonctionnement de l’en-tête YAML, des blocs de texte, des attributs de titre, des lettrines et des blocs de code, ainsi que les syntaxes volontairement écartées. Quatre pages complémentaires détaillent les directives, les marques en ligne, les notes et renvois, puis les figures et tableaux, avant de conclure sur des habitudes de rédaction éprouvées.",
 };
 
 # Format du document
 
-**Postext lit un dialecte Markdown volontairement restreint.**
+**Postext s’appuie sur un dialecte Markdown volontairement sobre et prévisible.**
 
-L’analyse repose sur un analyseur lexical écrit à la main, et non sur une implémentation complète de CommonMark : le format source est donc restreint et prévisible. Le but est double : garder le moteur petit et rapide, et rendre les documents faciles à échanger entre Postext et n’importe quel autre lecteur CommonMark (Obsidian, Pandoc, VS Code…). Tout ce qui ne figure pas sur cette page est traité comme du texte brut ou retiré du flux en ligne.
+Plutôt que d’embarquer un analyseur CommonMark complet et lourd, Postext utilise un analyseur lexical écrit à la main. Ce choix répond à un double objectif : garder le moteur de composition rapide et léger, et garantir la portabilité de vos sources entre Postext et vos éditeurs habituels (Obsidian, Pandoc, VS Code…). Tout élément syntaxique qui ne figure pas sur cette page — ou sur les pages associées — est soit imprimé tel quel en texte brut, soit retiré du flux en ligne.
 
-Si vous construisez un document par programme, la fonction `parseMarkdown` (voir [Configuration › Analyse](/fr/docs/configuration-programmatic-usage#analyse)) vous donne exactement la structure de blocs que consomme le moteur de mise en page.
+Si vous générez des documents par programme, la fonction `parseMarkdown` (voir [Configuration › Analyse](/fr/docs/configuration-programmatic-usage#analyse)) renvoie exactement la suite de blocs structurés que consomme le moteur de mise en page.
 
 
 ## En-tête YAML
 
-Un document peut commencer par un en-tête YAML facultatif, délimité par des lignes `---` :
+Un manuscrit peut s’ouvrir sur un en-tête YAML facultatif, encadré par deux lignes `---` :
 
 ```md
 ---
@@ -36,24 +36,24 @@ publishDate: 2026-04-15
 The story begins here…
 ```
 
-Appelez `extractFrontmatter(source)` pour séparer l’en-tête YAML du corps du document. L’objet de métadonnées analysé est renvoyé avec le Markdown restant et la position (en caractères) où commence le corps : c’est utile si vous devez faire correspondre des erreurs ou des positions du curseur à la source d’origine.
+Appelez `extractFrontmatter(source)` pour isoler les métadonnées du corps du texte. La fonction renvoie l’objet analysé, le reste du Markdown et la position (en caractères) où débute le corps — pratique pour recaler un avertissement ou la position d’un curseur sur le fichier source.
 
-L’en-tête YAML est analysé avec [`gray-matter`](https://github.com/jonschlinkert/gray-matter), qui accepte du YAML de n’importe quelle forme. Postext lui-même ne regarde que `title`, `subtitle`, `author` et `publishDate` ; les autres clés sont conservées dans `PostextContent.metadata` et vous pouvez en faire ce que vous voulez.
+L’analyse repose sur [`gray-matter`](https://github.com/jonschlinkert/gray-matter), compatible avec toute structure YAML valide. Postext exploite directement quatre champs standards — `title`, `subtitle`, `author` et `publishDate` — tout en conservant l’ensemble des autres clés dans `PostextContent.metadata` pour vos propres gabarits ou scripts.
 
-Un bloc qui n’est pas du YAML valide (un guillemet non fermé, du texte après une valeur entre guillemets) n’arrête pas la mise en page : `extractFrontmatter` ne renvoie aucune métadonnée, le texte situé après le `---` de fermeture comme corps, et la raison donnée par l’analyseur dans `error`. Le document est composé sans ses métadonnées, et la construction ajoute une entrée `invalidFrontmatter` à `contentWarnings` (le Sandbox l’affiche sous le nom **En-tête YAML non valide**).
+Un en-tête YAML mal formé (guillemet non fermé, texte parasite après une valeur entre guillemets) n’interrompt jamais la composition. À la place, `extractFrontmatter` ignore les métadonnées, renvoie le texte situé après le `---` de fermeture comme corps du document, consigne le diagnostic dans `error` et ajoute une entrée `invalidFrontmatter` dans `contentWarnings` (affichée sous le libellé **En-tête YAML non valide** dans le Sandbox).
 
-YAML donne un type à ses valeurs : `1984` est un nombre, `2026-04-15` une date, `[Ana Gil, Luis Paz]` une liste. Postext imprime chacun de ces quatre champs comme du texte, quel que soit son type :
+Comme YAML type automatiquement les valeurs non protégées par des guillemets — faisant de `1984` un nombre, de `2026-04-15` une date et de `[Ana Gil, Luis Paz]` une liste —, Postext convertit chacun des quatre champs standards en texte imprimable selon des règles précises :
 
-- un nombre sous sa forme décimale simple, et un booléen sous la forme `true` ou `false` (`title: 1984` imprime *1984*). YAML lit un nombre comme une valeur, pas chiffre par chiffre : `1.50` imprime *1.5*, `017` (octal) *15*, `1:30` (base 60) *90* ;
-- une date sous la forme de son jour du calendrier, écrit dans la langue du document (le réglage `locale`, à défaut la langue de césure) : `publishDate: 2026-04-15` imprime *April 15, 2026* en anglais, *15 de abril de 2026* en espagnol, *15. April 2026* en allemand. Les dates arabes suivent le calendrier grégorien, sauf si l’étiquette de langue en indique un autre (`ar-u-ca-islamic` imprime la date de l’hégire), avec les chiffres qu’implique l’étiquette (`ar-EG` : ١٥ أبريل ٢٠٢٦ ; `ar-u-nu-latn` : 15 أبريل 2026). Une date accompagnée d’une heure imprime le jour de son heure UTC et omet l’heure : `2026-09-24T23:30:00-05:00` correspond à 04:30 UTC le 25 et imprime *September 25, 2026* ;
-- une liste sous la forme de ses éléments séparés par des virgules (`author: [Ana Gil, Luis Paz]` imprime *Ana Gil, Luis Paz*).
+- **Nombres et booléens** : ils s’affichent en décimal simple (`title: 1984` imprime *1984*) ou sous la forme `true` / `false`. Rappelez-vous que YAML évalue un nombre non cité par sa valeur et non chiffre par chiffre : `1.50` devient *1.5*, `017` (octal) devient *15*, et `1:30` (base 60) devient *90*.
+- **Dates** : elles sont formatées en date calendaire complète dans la langue du document (`locale`, ou à défaut la langue de césure). Ainsi, `publishDate: 2026-04-15` produit *April 15, 2026* en anglais, *15 de abril de 2026* en espagnol et *15. April 2026* en allemand. En arabe, le calendrier grégorien s’applique par défaut sauf mention contraire dans l’étiquette de langue (`ar-u-ca-islamic` compose la date hégirienne), avec les chiffres propres à la variante (`ar-EG` : ١٥ أبريل ٢٠٢٦ ; `ar-u-nu-latn` : 15 أبريل 2026). Lorsqu’une heure est précisée, seule la date calendaire en UTC est retenue : `2026-09-24T23:30:00-05:00` (soit 04:30 UTC le 25) imprime *September 25, 2026*.
+- **Listes** : leurs éléments sont reliés par des virgules (`author: [Ana Gil, Luis Paz]` imprime *Ana Gil, Luis Paz*).
 
-Mettez une valeur entre guillemets pour l’imprimer exactement telle qu’elle est écrite : un nombre qui doit garder ses chiffres, une date qui doit garder son jour, `publishDate: "15/04/2026"`, `title: "1984"`. Le texte arrive dans `doc.metadata`, dans les variables (`{title}`, `{publishDate}`…) et dans le titre et l’auteur du PDF. Si l’un des quatre champs n’a pas de forme texte (une table imbriquée, un `title:` vide), il est omis de `doc.metadata`. `extractFrontmatter` renvoie toujours les valeurs avec le type que YAML leur a donné ; `metadataText(value, locale)` donne le texte que Postext imprime pour l’une d’elles.
+Encadrez toute valeur de guillemets dès que vous souhaitez l’imprimer au caractère près — par exemple `publishDate: "15/04/2026"` ou `title: "1984"`. Le texte obtenu alimente `doc.metadata`, les variables de titres courants (`{title}`, `{publishDate}`…) ainsi que les métadonnées du PDF. Tout champ standard dépourvu de forme textuelle (une table imbriquée ou un `title:` vide) est omis de `doc.metadata`. Enfin, alors qu’`extractFrontmatter` conserve les types YAML d’origine, `metadataText(value, locale)` renvoie la chaîne exacte imprimée par Postext.
 
 
 ## Types de blocs
 
-Postext reconnaît sept types de blocs de texte et les listings de code, en plus des [directives](/fr/docs/document-format-directives) et des [insertions de ressources](/fr/docs/document-format-resources), décrites sur leurs propres pages. Un bloc se termine toujours par une ligne vide ou par le début d’un autre bloc.
+Postext reconnaît sept types de blocs de prose ainsi que les blocs de code délimités, en plus des [directives](/fr/docs/document-format-directives) et des [insertions de ressources](/fr/docs/document-format-resources) présentées sur leurs pages dédiées. Tout bloc s’achève devant une ligne vide ou à l’ouverture d’un autre bloc.
 
 <Illustration name="BlockTypesGallery" data='{"title": "Les types de blocs de texte en un coup d’œil", "desc": "Les sept types de blocs de texte que reconnaît Postext : titre, paragraphe, citation, liste à puces, liste numérotée, liste de tâches et formule hors texte, chacun avec sa syntaxe Markdown. Les directives et les insertions de ressources sont traitées à part.", "caption": "Chaque type de bloc de texte et sa syntaxe Markdown.", "blocks": [{"name": "Titre", "syntax": "# Title", "color": "blue"}, {"name": "Paragraphe", "syntax": "Lignes de texte brut", "color": "orange"}, {"name": "Citation", "syntax": "> quoted text", "color": "green"}, {"name": "Liste à puces", "syntax": "- item", "color": "purple"}, {"name": "Liste numérotée", "syntax": "1. item", "color": "pink"}, {"name": "Liste de tâches", "syntax": "- [x] done", "color": "teal"}, {"name": "Formule hors texte", "syntax": "$$ \\int f(x) $$", "color": "blue"}]}' />
 
@@ -69,65 +69,70 @@ Postext reconnaît sept types de blocs de texte et les listings de code, en plus
     <tr>
       <td>Titre</td>
       <td><code># Title</code> … <code>###### H6</code></td>
-      <td>Un à six caractères <code>#</code> suivis d’une espace et du texte du titre. Les niveaux 1 à 6 correspondent directement à la configuration <code>headings.levels</code>.</td>
+      <td>Un à six <code>#</code> suivis d’une espace et de l’intitulé. Les niveaux 1 à 6 correspondent directement à <code>headings.levels</code>.</td>
     </tr>
     <tr>
       <td>Paragraphe</td>
       <td>Texte brut sur une ou plusieurs lignes</td>
-      <td>Les lignes consécutives non vides et non spéciales sont jointes par une seule espace et forment un paragraphe. Entre deux caractères chinois ou japonais (idéogrammes, kana, ponctuation pleine chasse, et guillemets typographiques, tirets ou points de suspension placés à côté), la fin de ligne est au contraire supprimée, comme le fait CSS : un paragraphe chinois peut donc être coupé n’importe où dans la source. Entre deux de ces signes (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>), ce sont les caractères au-delà qui décident : la fin de ligne disparaît quand l’un d’eux est chinois ou japonais, et <code>“hello”⏎“bye”</code> garde son espace. Le coréen garde son espace. Un saut de ligne tapé dans la source n’est pas conservé, sauf si la ligne se termine par une barre oblique inverse (un saut de ligne forcé, voir <a href="/fr/docs/document-format-directives#sauts-de-ligne">Sauts de ligne</a>) ; une ligne vide commence un nouveau paragraphe. Une tabulation tapée dans le texte est elle aussi une espace entre mots, sauf si le style du paragraphe définit des taquets de tabulation ; <code>:tab</code> est toujours une tabulation (voir <a href="/fr/docs/document-format-inline#tabulations-et-taquets">Tabulations et taquets</a>). Un poème, dont les vers doivent rester tels qu’ils sont écrits, se place dans un bloc <a href="/fr/docs/document-format-directives#verse"><code>:::verse</code></a>.</td>
+      <td>Les lignes consécutives non vides et non spéciales sont réunies par une espace en un seul paragraphe. Entre deux caractères chinois ou japonais (sinogrammes, kana, ponctuation pleine chasse, ainsi que guillemets typographiques, tirets ou points de suspension adjacents), le saut de ligne est au contraire supprimé sans espace — comme en CSS — afin que vous puissiez couper vos lignes librement dans la source. Entre deux signes de ponctuation appariés (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>), l’écriture qui les entoure tranche : la coupure disparaît dès qu’un côté est chinois ou japonais, tandis que <code>“hello”⏎“bye”</code> conserve son espace. Le coréen conserve toujours son espace. Un retour à la ligne dans la source n’est pas conservé, sauf si la ligne s’achève par une barre oblique inverse (saut de ligne forcé, voir <a href="/fr/docs/document-format-directives#sauts-de-ligne">Sauts de ligne</a>) ; une ligne vide ouvre un nouveau paragraphe. Une tabulation littérale équivaut à une espace entre mots tant que le style de paragraphe ne définit pas de taquets, alors que <code>:tab</code> passe toujours au taquet suivant (voir <a href="/fr/docs/document-format-inline#tabulations-et-taquets">Tabulations et taquets</a>). Pour composer un poème en respectant chaque retour à la ligne, utilisez un bloc <a href="/fr/docs/document-format-directives#verse"><code>:::verse</code></a>.</td>
     </tr>
     <tr>
       <td>Citation</td>
       <td><code>&gt; quoted text</code></td>
-      <td>Chaque ligne de la citation doit commencer par <code>&gt;</code> (suivi d’une espace facultative). Les lignes de citation consécutives se fondent en un seul bloc de citation, jointes comme les lignes d’un paragraphe. La citation est composée selon <code>bodyText.blockquote</code> : en italique gris, avec le retrait de première ligne du texte courant, sauf si vous modifiez ces réglages (voir <a href="/fr/docs/configuration-text#citations">Configuration › Citations</a>).</td>
+      <td>Chaque ligne commence par <code>&gt;</code> (suivi d’une espace facultative). Les lignes consécutives fusionnent en un bloc unique, sur le modèle du paragraphe. La mise en forme suit <code>bodyText.blockquote</code> : par défaut en italique gris, avec le retrait de première ligne du texte courant (voir <a href="/fr/docs/configuration-text#citations">Configuration › Citations</a>).</td>
     </tr>
     <tr>
       <td>Liste à puces</td>
       <td><code>- item</code>, <code>* item</code>, <code>+ item</code></td>
-      <td>Les trois marqueurs de puce sont acceptés. Un élément s’imbrique sous l’élément du dessus quand son marqueur est en retrait d’au moins deux colonnes par rapport au marqueur de cet élément : deux espaces sous <code>-</code>, deux ou trois sous <code>1.</code> (la colonne de son texte, comme dans CommonMark), jusqu’à une profondeur maximale de 5.</td>
+      <td>Les trois marqueurs standards sont reconnus. Un élément s’imbrique sous le précédent dès que son marqueur est en retrait d’au moins deux colonnes par rapport au marqueur parent — deux espaces sous <code>-</code>, deux ou trois sous <code>1.</code> (à l’aplomb du texte parent, comme en CommonMark) — jusqu’à une profondeur maximale de 5 niveaux.</td>
     </tr>
     <tr>
       <td>Liste numérotée</td>
       <td><code>1. item</code>, <code>2) item</code></td>
-      <td>Des chiffres suivis de <code>.</code> ou de <code>)</code> : chiffres européens, ou les chiffres indo-arabes (<code>١.</code>) et persans (<code>۱.</code>) que tape un clavier arabe ou persan. Le numéro de départ est conservé (une liste peut donc commencer à 5, ou à 0). Le séparateur affiché dans la sortie vient de <code>orderedLists.separator</code>, pas de la source.</td>
+      <td>Des chiffres suivis de <code>.</code> ou de <code>)</code>, en chiffres européens comme en chiffres indo-arabes (<code>١.</code>) ou persans (<code>۱.</code>). Le numéro initial est respecté (une liste peut démarrer à 5 ou à 0), mais le séparateur imprimé provient de <code>orderedLists.separator</code>, et non de la source.</td>
     </tr>
     <tr>
       <td>Liste de tâches (GFM)</td>
       <td><code>- [ ] todo</code>, <code>- [x] done</code></td>
-      <td>Un élément à puce avec une case à cocher entre crochets. Accepte <code>x</code> minuscule ou <code>X</code> majuscule. Le moteur dessine la case, cochée quand la tâche est faite ; un caractère indiqué dans <code>taskCheckboxChar</code> / <code>taskCheckedChar</code> est composé comme texte à sa place.</td>
+      <td>Un élément à puce ouvert par une case à cocher entre crochets (accepte <code>x</code> ou <code>X</code>). Le moteur trace une case vectorielle cochée lorsque la tâche est terminée, ou compose les glyphes définis par <code>taskCheckboxChar</code> et <code>taskCheckedChar</code>.</td>
     </tr>
     <tr>
       <td>Formule centrée</td>
       <td><code>$$ … $$</code></td>
-      <td>Une formule LaTeX composée comme un bloc à part entière. Rendue centrée dans la colonne, calée sur la grille de ligne de base comme un titre, et conservée en vectoriel dans la sortie PDF. Les formes sur une ligne et sur plusieurs lignes entre délimiteurs sont décrites sous <a href="/fr/docs/document-format-inline#formules-mathématiques">Formules mathématiques</a>.</td>
+      <td>Une équation LaTeX composée hors texte, centrée dans la colonne, calée sur la grille de ligne de base comme un titre et tracée en vectoriel dans le PDF. Voir <a href="/fr/docs/document-format-inline#formules-mathématiques">Formules mathématiques</a> pour les syntaxes sur une ou plusieurs lignes.</td>
     </tr>
     <tr>
       <td>Bloc de code</td>
       <td><code>```js</code> … <code>```</code>, <code>~~~</code> … <code>~~~</code></td>
-      <td>Un listing, conservé tel qu’il est écrit : chaque espace, tabulation et saut de ligne, rien n’étant lu comme du Markdown. Composé ligne par ligne dans le caractère du code, dans un encadré. Voir <a href="#blocs-de-code">Blocs de code</a>.</td>
+      <td>Un listing conservé à l’identique — espaces, tabulations et sauts de ligne compris — sans aucune interprétation Markdown, composé ligne à ligne dans la police du code au sein d’un cadre dédié. Voir <a href="#blocs-de-code">Blocs de code</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Une seule ligne vide entre deux éléments de liste est tolérée : la liste reste d’un seul tenant. Deux lignes vides ou plus terminent la liste.
+Une ligne vide isolée entre deux éléments de liste préserve la continuité de la liste ; deux lignes vides ou davantage la clôturent.
 
-Les listes de types différents à la même profondeur sont acceptées (vous pouvez passer d’une liste à puces à une liste numérotée en cours de route), mais le moteur traite ces suites comme distinctes pour la numérotation. En pratique, gardez un seul type par profondeur, sauf si vous avez une raison de les mélanger.
+Il est possible d’alterner puces et numéros à une même profondeur, mais le moteur tient un compteur distinct pour chaque suite. En pratique, mieux vaut conserver un type homogène par niveau pour garder des manuscrits lisibles.
 
 <Illustration name="ListNesting" data='{"title": "Profondeur d’imbrication des listes", "desc": "Un élément de liste s’imbrique sous l’élément du dessus quand il est en retrait au-delà du marqueur de cet élément : deux espaces sous une puce, jusqu’à une profondeur maximale de cinq. Chaque niveau est plus en retrait et peut utiliser un autre style de puce.", "caption": "Deux espaces par niveau sous une puce. Profondeur maximale : cinq.", "level1": "Niveau 1", "level2": "Niveau 2 : retrait de deux espaces", "level3": "Niveau 3 : retrait de quatre espaces", "indentNote": "Deux espaces de retrait sous une puce, trois sous 1. Profondeur maximale : 5."}' />
 
 ### Attributs de titre
 
-Une ligne de titre peut se terminer par un bloc d’attributs entre accolades, avec la même syntaxe `key="value"` que celle des directives :
+Une ligne de titre peut s’achever par un bloc d’attributs entre accolades, selon la même syntaxe `key="value"` que les directives :
 
 ```markdown
 # The Long Road {author="I. Zango Martín" year=1998}
 ```
 
-Les accolades et leur contenu sont retirés du texte du titre (le titre ci-dessus s’affiche *The Long Road*) et stockés sur le titre sous `attrs`. Ils sont accessibles aux zones de maquette sous forme de variables `{attr.<key>}` : dans la zone de maquette avancée du titre lui-même, et dans les en-têtes et pieds de page, où ils sont résolus à partir du H1 du chapitre en cours. Seul un bloc équilibré, sans accolade interne, placé tout à la fin de la ligne est reconnu, après une espace ou, puisque les titres chinois s’écrivent sans espace, juste après un caractère chinois ou japonais (`# 回目{style="x"}`). Le bloc n’est pris que si la syntaxe d’attributs décrite ci-dessous le lit en entier : `{x, y}`, `{紅樓|hóng lóu}` et un `{}` isolé restent dans le titre, de même que des attributs sans valeur isolés, collés au titre (`# 第一回{draft}`). Les attributs sont séparés par des espaces : un bloc avec des virgules (`{a="1", b="2"}`) et le `{.class}` de Pandoc restent donc eux aussi dans le titre. L’identifiant `{#id}` de Pandoc est lu : il équivaut à `id="…"` et identifie le titre pour les [renvois](/fr/docs/document-format-notes-references#renvois-et-ancres). Une clé écrite dans une autre écriture est lue puis écartée avec un avertissement (voir plus bas) : `# 回目{style="x" 作者=曹雪芹}` prend donc quand même `style`. Voir **Configuration → En-têtes et pieds de page**.
+Postext retire ce bloc du titre affiché (l’exemple ci-dessus compose simplement *The Long Road*) et rattache les paires lues au titre sous `attrs`. Ces valeurs deviennent aussitôt exploitables via `{attr.<key>}` dans la zone de maquette avancée du titre lui-même, ainsi que dans les en-têtes et pieds de page, où elles sont résolues à partir du H1 du chapitre actif (voir **Configuration → En-têtes et pieds de page**).
 
-Une valeur imprimée par un texte de maquette peut s’étendre sur plusieurs lignes : les deux caractères `\n` y commencent une nouvelle ligne, quel que soit le `overflow` de l’élément (`to="Firma X\nStrasse 1\n10115 Berlin"` imprime une adresse sur trois lignes). Avec `inlineMarks` sur l’élément, les marques en ligne de la valeur s’appliquent aussi : `authors="Ana Ruiz^1^, Luis Gil^2^"` compose les numéros d’affiliation en exposant. Cet échappement est propre aux valeurs d’attribut (et aux modèles de la maquette elle-même) : les caractères `\n` dans le texte d’un titre, par exemple dans du code en ligne, s’impriment tels quels.
+Pour éviter toute confusion avec des accolades littérales dans un titre, seul un bloc équilibré, dépourvu d’accolade imbriquée et placé tout en fin de ligne, est reconnu — précédé d’une espace, ou collé directement à un sinogramme ou un kana en écriture chinoise ou japonaise (`# 回目{style="x"}`). L’ensemble du bloc doit obéir à la syntaxe d’attributs : `{x, y}`, `{紅樓|hóng lóu}`, `{}` vide, les attributs séparés par des virgules (`{a="1", b="2"}`), les classes Pandoc (`{.class}`) ou les drapeaux isolés collés à un titre CJC (`# 第一回{draft}`) restent donc du texte littéral. L’identifiant `{#id}` à la Pandoc est en revanche reconnu comme équivalent à `id="…"` pour cibler le titre dans les [renvois](/fr/docs/document-format-notes-references#renvois-et-ancres). Une clé écrite hors ASCII est ignorée avec un avertissement tout en conservant les attributs voisins valides (`# 回目{style="x" 作者=曹雪芹}` applique bien `style`).
 
-Deux attributs ont un sens particulier. `style="<id>"` applique au titre un [style de titre](/fr/docs/configuration-styles#styles-de-titre) nommé : une préface ou une liste d’auteurs avec sa propre maquette d’ouverture, ses titres courants, sa géométrie de page et la typographie de son texte courant, et sans numéro de chapitre quand le style indique `numbered: false`. `toc="false"` (ou `"true"`) détermine, pour ce seul titre, s’il figure dans la liste produite par `:::toc` :
+Dans un élément de texte de maquette, la séquence `\n` au sein d’une valeur d’attribut force un passage à la ligne, quel que soit le réglage `overflow` (`to="Firma X\nStrasse 1\n10115 Berlin"` produit une adresse sur trois lignes). Si l’élément active `inlineMarks`, les marques en ligne s’appliquent aussi à la valeur (`authors="Ana Ruiz^1^, Luis Gil^2^"` met les affiliations en exposant). Notez que cet échappement est propre aux valeurs d’attribut et aux modèles de maquette : dans le texte même d’un titre (par exemple dans du code en ligne), `\n` s’imprime tel quel.
+
+Plusieurs attributs prédéfinis pilotent directement le style, l’espacement, l’affichage et la numérotation du titre :
+
+- **`style="<id>"`** : applique au titre un [style de titre](/fr/docs/configuration-styles#styles-de-titre) nommé — idéal pour une préface, une notice biographique ou une annexe exigeant une maquette d’ouverture, des titres courants, un empagement, une typographie courante propres, ou l’absence de numérotation (`numbered: false`).
+- **`toc="false"`** (ou `"true"`) : exclut ou inclut ce titre précis dans les tables des matières générées par `:::toc` :
 
 ```markdown
 # Preface {style="front-matter"}
@@ -135,7 +140,11 @@ Deux attributs ont un sens particulier. `style="<id>"` applique au titre un [sty
 # Contents {style="front-matter" toc="false"}
 ```
 
-Deux autres changent ce qu’imprime un titre et la façon dont il compte. `hidden="true"` (ou `"false"`) remplace le `hidden` du niveau ou du style du titre : un titre masqué n’imprime rien et ne prend aucune place (dans le flux comme dans un encadré `:::callout`), mais il ouvre quand même sa page, compte dans la numérotation et figure dans la table des matières, dans les titres courants `{chapterTitle}` et dans les signets du PDF. `jidori=N` espace régulièrement un titre d’une ligne sur la largeur de `N` de ses propres caractères (字取り : `# 序章 {jidori=3}` imprime 序　章), et `jidori=0` désactive l’espacement régulier que définit son niveau ou son style (voir [Configuration › Réglages par niveau](/fr/docs/configuration-headings#réglages-par-niveau)). `indent=N` décale un seul titre de `N` caractères du texte courant depuis le début de la ligne (字下げ : `## 一 {indent=5}`), en remplaçant l’`indent` de son niveau ou de son style ; un nombre seul s’exprime en cadratins du texte courant, `0` place le titre en début de ligne, et cela fonctionne de la même façon en texte vertical et horizontal. `firstLineIndent=N` met en retrait la première ligne d’un seul titre, en remplaçant le `firstLineIndent` de son niveau ou de son style, ses autres lignes commençant là où les place `indent` (les intitulés de la norme GB/T 9704 : `## 关于加强管理的通知 {firstLineIndent=2}`) ; il accepte les mêmes longueurs que `indent`, et `0` désactive celui du niveau. `startAt=N`, un entier positif, fixe le compteur du niveau du titre à `N` au lieu de l’incrémenter ; les titres suivants comptent à partir de là, y compris dans les chapitres suivants, et les niveaux inférieurs repartent de zéro sous lui comme d’habitude. Avec un style de titre qui numérote les annexes par des lettres (`numberingTemplate: 'Appendix {1:A}'`), la première annexe relance le compte pour se lire *Appendix A* au lieu de prolonger la numérotation des chapitres :
+- **`hidden="true"`** (ou `"false"`) : supplante le réglage `hidden` du niveau ou du style. Un titre masqué n’imprime rien et n’occupe aucun espace vertical — tant dans le flux courant que dans un encadré `:::callout` —, mais déclenche tout de même son saut de page, incrémente la numérotation, alimente `{chapterTitle}` et figure au sommaire comme dans les signets du PDF.
+- **`jidori=N`** : répartit uniformément un titre d’une ligne sur la chasse de `N` de ses caractères (字取り : `# 序章 {jidori=3}` compose `序　章`) ; `jidori=0` désactive le `jidori` hérité du niveau ou du style (voir [Configuration › Réglages par niveau](/fr/docs/configuration-headings#réglages-par-niveau)).
+- **`indent=N`** : décale ce titre de `N` cadratins du texte courant depuis le début de la ligne (字下げ : `## 一 {indent=5}`), en surchargeant l’`indent` du niveau ou du style. Un nombre nu s’exprime en cadratins du texte courant, `0` ramène le titre au fer, et le réglage opère à l’identique en composition horizontale et verticale.
+- **`firstLineIndent=N`** : met en retrait uniquement la première ligne du titre, les lignes suivantes revenant au repère `indent` (selon l’usage des documents officiels GB/T 9704 : `## 关于加强管理的通知 {firstLineIndent=2}`). Accepte les mêmes unités qu’`indent` ; `0` annule le retrait du niveau.
+- **`startAt=N`** (entier positif) : fixe le compteur de ce niveau à `N` au lieu de l’incrémenter. Les titres suivants — y compris dans les chapitres ultérieurs — poursuivent le compte à partir de `N`, tandis que les niveaux inférieurs repartent à zéro comme d’ordinaire. Associé à un style d’annexe alphabétique (`numberingTemplate: 'Appendix {1:A}'`), `startAt=1` démarre la première annexe sur *Appendix A* au lieu de continuer la numérotation des chapitres :
 
 ```markdown
 # To my mother {hidden="true" toc="false"}
@@ -147,7 +156,7 @@ Deux autres changent ce qu’imprime un titre et la façon dont il compte. `hidd
 
 ### Lettrines
 
-Un paragraphe s’ouvre sur une lettrine quand le niveau ou le style de son titre, ou le style de paragraphe de son groupe `:::paragraphs`, en définit une (voir [Configuration › Lettrines](/fr/docs/configuration-text#lettrines)) : la première lettre est composée en grand à côté des premières lignes, qui sont raccourcies autour d’elle. Il n’y a aucun balisage dans le paragraphe lui-même ; le texte s’écrit comme d’habitude, et la lettre reste dans son mot pour la copie, la recherche et la carte des sources. Un attribut `dropcap` l’active ou la désactive pour un chapitre ou un groupe :
+Un paragraphe s’ouvre par une lettrine dès que le niveau ou le style du titre qui le précède — ou le style de paragraphe de son conteneur `:::paragraphs` — en définit une (voir [Configuration › Lettrines](/fr/docs/configuration-text#lettrines)). La lettre initiale est alors agrandie dans la marge intérieure des premières lignes, qui raccourcissent d’autant. L’auteur rédige une prose parfaitement standard, sans aucun balisage en ligne, si bien que l’initiale reste rattachée à son mot pour le copier-coller, la recherche et la carte des sources. L’attribut `dropcap` permet d’ajuster ou de neutraliser ce comportement au cas par cas :
 
 ```markdown
 # Lost {dropcap=false}
@@ -159,13 +168,13 @@ The lamp of the first entry opens with an initial.
 :::
 ```
 
-Sur une ligne de titre, `dropcap=false` laisse le paragraphe qui suit ce titre sans la lettrine que définit son niveau ou son style, `dropcap=N` la compose sur `N` lignes, et un `dropcap` seul en donne une à ce paragraphe (sur trois lignes, dans le caractère du paragraphe) quand le niveau n’en définit pas. Sur un délimiteur `:::paragraphs`, l’attribut fait de même pour le premier paragraphe du groupe, ou pour chaque paragraphe quand le style indique `each: true`. Le paragraphe qui suit un titre est cherché au-delà des délimiteurs, des directives, des encadrés sortis du flux et des figures flottantes ; un paragraphe placé dans un encadré, un élément de liste, une citation ou un poème ne prend jamais de lettrine. Depuis postext 1.23.
+Sur une ligne de titre, `dropcap=false` supprime la lettrine prévue par le niveau ou le style, `dropcap=N` l’étire sur `N` lignes, et l’attribut `dropcap` seul active une lettrine par défaut sur trois lignes dans la police du paragraphe. Sur un bloc `:::paragraphs`, le même attribut s’applique au premier paragraphe du groupe — ou à chaque paragraphe si le style active `each: true`. Pour trouver le premier paragraphe après un titre, Postext traverse les délimiteurs, directives, encadrés hors flux et figures flottantes ; en revanche, les paragraphes situés dans un encadré, un élément de liste, une citation ou un poème ne prennent jamais de lettrine. (Depuis postext 1.23.)
 
-Dans une page composée, les blocs sont du texte courant : `:::paragraphs{style="ouverture" dropcap}` dans un bloc ouvre son premier paragraphe par la lettrine. Dans un encadré `:::callout`, les paragraphes n’en prennent pas, et en demander une déclenche un avertissement `dropCap`.
+Dans une page composée, les blocs se comportent comme du texte courant : `:::paragraphs{style="ouverture" dropcap}` ouvre ainsi son premier paragraphe par une lettrine. Dans un encadré `:::callout`, demander une lettrine est ignoré et lève un avertissement `dropCap`.
 
 ### Blocs de code
 
-Un listing se place entre deux délimiteurs de trois accents graves ou plus (ou de trois tildes ou plus), chacun sur sa propre ligne, avec au plus trois espaces de retrait. Tout ce qui se trouve entre eux est conservé tel quel : espaces en début de ligne et suites d’espaces, tabulations, lignes vides, et lignes qui commencent par `#`, `-`, `1.`, `>`, `$` ou `:::`. Rien à l’intérieur n’est lu comme du Markdown : ni emphase, ni `:ref`, ni formules, ni pastilles, ni directives, ni titres. Le délimiteur de fermeture utilise le caractère de celui d’ouverture et est au moins aussi long ; un listing qui montre un délimiteur se place donc dans un délimiteur plus long ou en tildes :
+Encadrez un listing par deux lignes de trois accents graves (`` ``` ``) ou trois tildes (`~~~`) au moins, avec au plus trois espaces en tête de ligne. Tout le contenu intérieur est préservé à l’identique — indentation, espaces multiples, tabulations, lignes vides et lignes ouvrant par `#`, `-`, `1.`, `>`, `$` ou `:::`. Aucune syntaxe Markdown (emphase, `:ref`, formules, pastilles, directives ou titres) n’y est interprétée. La ligne de fermeture doit employer le même caractère et être au moins aussi longue que celle d’ouverture, ce qui permet d’inclure un exemple de bloc délimité à l’intérieur d’une clôture plus longue ou en tildes :
 
 ~~~markdown
 ```bash {title="backup.sh" lineNumbers start=12 highlight="3,5-7"}
@@ -176,7 +185,7 @@ echo "done: $(date)"
 ```
 ~~~
 
-La chaîne d’information qui suit le délimiteur d’ouverture indique le langage (son premier mot : `js`, `ts`, `python`, `bash`, `console`, `json`…), et le reste est lu comme des attributs selon la [syntaxe d’attributs](/fr/docs/document-format-directives#valeurs-dattribut), entre accolades ou non (`title="app.js" lineNumbers`). Tout autre texte après le langage est le titre : ```` ```console Terminal ```` et ```` ```python normalize.py ```` impriment *Terminal* et *normalize.py* au-dessus du listing.
+Le premier mot après l’ouverture désigne le langage (`js`, `ts`, `python`, `bash`, `console`, `json`…). Le reste de la ligne est analysé selon la [syntaxe d’attributs](/fr/docs/document-format-directives#valeurs-dattribut), avec ou sans accolades (`title="app.js" lineNumbers`). Tout texte brut restant après le langage tient lieu de titre : ```` ```console Terminal ```` et ```` ```python normalize.py ```` affichent respectivement *Terminal* et *normalize.py* au-dessus du listing.
 
 <table>
   <thead>
@@ -188,79 +197,79 @@ La chaîne d’information qui suit le délimiteur d’ouverture indique le lang
   <tbody>
     <tr>
       <td><code>title="…"</code></td>
-      <td>Un titre au-dessus du listing, dans une ligne de titre (ou dans un onglet d’étiquette sur le bord de l’encadré quand <code>codeStyle.label</code> est défini).</td>
+      <td>Affiche un intitulé au-dessus du bloc dans une barre de titre (ou dans un onglet de bordure si <code>codeStyle.label</code> est configuré).</td>
     </tr>
     <tr>
       <td><code>label="…"</code></td>
-      <td>Le texte de l’onglet d’étiquette de l’encadré, comme celui d’un <code>:::callout</code> (avec <code>codeStyle.label</code>).</td>
+      <td>Définit le libellé de l’onglet de l’encadré, à la manière d’un <code>:::callout</code> lorsque <code>codeStyle.label</code> est actif.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code>, <code>lineNumbers=false</code></td>
-      <td>Numérote (ou non) les lignes de ce listing, quelle que soit la valeur de <code>codeStyle.lineNumbers</code>. Les numéros se placent dans une gouttière avant le code et ne sont pas copiés avec lui.</td>
+      <td>Active ou masque les numéros de ligne pour ce listing précis, indépendamment de <code>codeStyle.lineNumbers</code>. Placés dans une gouttière dédiée, les numéros ne sont pas copiés avec le code.</td>
     </tr>
     <tr>
       <td><code>start=N</code></td>
-      <td>Le numéro de la première ligne (numérote le listing quand rien d’autre ne le fait).</td>
+      <td>Fixe le numéro de la première ligne (et active automatiquement la numérotation si elle était désactivée).</td>
     </tr>
     <tr>
       <td><code>highlight="3,5-7"</code></td>
-      <td>Teinte les lignes indiquées (comptées à partir de la première ligne du listing, en commençant à 1) : lignes isolées et plages, séparées par des virgules.</td>
+      <td>Met en évidence les lignes indiquées (numérotées à partir de 1 depuis le début du listing) : numéros isolés et plages séparés par des virgules.</td>
     </tr>
     <tr>
       <td><code>span=page</code></td>
-      <td>Sur une page à plusieurs colonnes, le listing s’étend sur toutes.</td>
+      <td>Sur une page multicolonne, étend le listing sur toute la largeur de l’empagement.</td>
     </tr>
     <tr>
       <td><code>placement=top</code>, <code>placement=bottom</code></td>
-      <td>Fait flotter le listing jusqu’à la première bande libre en tête ou en pied de colonne, comme un <code>:::callout</code> flottant.</td>
+      <td>Fait flotter le listing vers la première bande libre en tête ou en pied de colonne, comme un <code>:::callout</code> flottant.</td>
     </tr>
   </tbody>
 </table>
 
-Un délimiteur termine le paragraphe situé au-dessus de lui, avec ou sans ligne vide, et le texte qui suit le délimiteur de fermeture commence un nouveau paragraphe. Un délimiteur laissé ouvert court jusqu’à la fin du texte et est signalé (`unclosedCodeBlock`). Un délimiteur placé dans un `:::callout` est un encadré imbriqué dans celui-ci ; dans `:::paragraphs`, le listing garde le style du code, pas le style de paragraphe. Postext n’a pas de continuation d’élément de liste : un délimiteur qui suit un élément de liste ferme donc la liste. Les marques d’index et les ancres écrites dans un listing restent telles quelles.
+Un bloc de code interrompt aussitôt le paragraphe précédent, même sans ligne vide, et le texte suivant sa fermeture ouvre un nouveau paragraphe. Un bloc non refermé court jusqu’à la fin du fichier et déclenche un avertissement `unclosedCodeBlock`. Placé dans un `:::callout`, le listing forme un encadré imbriqué ; dans `:::paragraphs`, il conserve `codeStyle` au lieu d’hériter du style de paragraphe. Postext ne gérant pas les suites multi-blocs d’élément de liste, un listing suivant un élément de liste clôt celle-ci. Enfin, les entrées d’index et ancres écrites dans un bloc de code restent du texte brut.
 
-Le code en retrait (quatre espaces ou une tabulation, après une ligne vide) n’est lu comme un listing que si `codeStyle.indentedCode` est activé : le texte Postext est souvent mis en retrait avec des espaces, et ce sont les espaces en début de ligne qui imbriquent les éléments de liste.
+Les blocs mis en retrait de quatre espaces ou d’une tabulation (après une ligne vide) ne sont reconnus comme du code que si `codeStyle.indentedCode` est explicitement activé, car les manuscrits Postext emploient couramment l’indentation pour l’imbrication des listes et les vers.
 
-L’aspect d’un listing (son caractère, son encadré, la largeur des tabulations, ce qui arrive à une ligne plus large que l’encadré, les numéros de ligne, les couleurs de ses jetons) est défini par `codeStyle` ; voir [Configuration › Listings de code](/fr/docs/configuration-styles#listings-de-code). Le code en ligne (`` `x` ``) reste dans le caractère du texte, sauf si `codeStyle.inline` lui en donne un. Dans un livre enregistré avant postext 1.23, les délimiteurs du texte sont lus comme à l’époque, c’est-à-dire comme du Markdown (`codeStyle.blocks: false`). Depuis postext 1.23.
+Réglez la police, le cadre, la largeur de tabulation, le passage à la ligne des lignes longues, la numérotation et la coloration syntaxique dans `codeStyle` (voir [Configuration › Listings de code](/fr/docs/configuration-styles#listings-de-code)). Le code en ligne (`` `x` ``) conserve la police du texte environnant tant que `codeStyle.inline` ne lui en assigne pas une. Par rétrocompatibilité, les livres enregistrés avant postext 1.23 dont le texte contient des clôtures continuent de les interpréter comme du Markdown ordinaire (`codeStyle.blocks: false`). (Depuis postext 1.23.)
 
 ## Ce qui n’est PAS pris en charge
 
-Postext ne reconnaît pas les fonctionnalités CommonMark suivantes. Elles sont soit traitées comme du texte brut (et apparaissent donc telles quelles dans la sortie), soit ignorées sans avertissement :
+Postext laisse volontairement de côté les syntaxes CommonMark ci-dessous, qui ressortent littéralement ou sont ignorées sans avertissement :
 
-- **Titres de style Setext** : la forme soulignée par `===` / `---`. Utilisez des titres ATX (`#`).
-- **HTML brut** : les balises `<tags>` brutes ne sont pas interprétées. Les balises de style MDX ne sont pas prises en charge non plus ; la source Postext est du Markdown pur.
+- **Titres Setext** : les soulignements `===` et `---`. Utilisez toujours des titres ATX (`#`).
+- **HTML brut et MDX** : les balises `<tags>` ne sont jamais interprétées ; la source Postext reste du Markdown pur.
 - **Filets horizontaux** : `---`, `***`, `___`.
-- **Tableaux** : les tableaux à barres verticales ne sont pas analysés. Les tableaux sont modélisés comme des ressources structurées dans `PostextContent.resources`.
-- **Liens par référence** : `[text][id]` accompagné d’un bloc de définition.
+- **Tableaux Markdown** : les tableaux à barres verticales ne sont pas analysés ici ; les tableaux sont modélisés comme des ressources structurées dans `PostextContent.resources` afin de maîtriser largeurs de colonnes, fusions et en-têtes.
+- **Liens par référence** : `[text][id]` avec bloc de définition séparé.
 - **Liens automatiques** : `<https://example.com>`.
-- **Sauts de ligne forcés par deux espaces en fin de ligne** : les espaces sont supprimées. Terminez plutôt la ligne par une barre oblique inverse (voir [Sauts de ligne](/fr/docs/document-format-directives#sauts-de-ligne)).
-- **Notes marginales** : non implémentées, et `PostextContent.notes`, que les types acceptent, est ignoré par le moteur. Les notes de bas de page et les notes de fin de chapitre s’écrivent avec `[^id]` (voir [Notes de bas de page](/fr/docs/document-format-notes-references#notes-de-bas-de-page)) ; jusqu’à postext 1.5, il fallait les composer comme du texte.
+- **Sauts de ligne par deux espaces finales** : les espaces en fin de ligne sont supprimées. Terminez plutôt la ligne par une barre oblique inverse (voir [Sauts de ligne](/fr/docs/document-format-directives#sauts-de-ligne)).
+- **Notes marginales** : non implémentées ; l’ancien tableau `PostextContent.notes` est ignoré par le moteur. Rédigez vos notes de bas de page et de fin de chapitre avec `[^id]` (voir [Notes de bas de page](/fr/docs/document-format-notes-references#notes-de-bas-de-page) ; jusqu’à postext 1.5, il fallait les saisir comme du texte brut).
 
-Cette liste raccourcira avec le temps. D’ici là, tout ce qui n’est pas explicitement listé dans la partie consacrée aux éléments pris en charge doit être considéré comme du texte littéral.
+Cette liste s’allège au fil des versions. Tant qu’une construction ne figure pas dans la documentation de référence, considérez qu’elle s’imprime comme du texte littéral.
 
-Au-delà de la syntaxe, l’arabe et les autres écritures de droite à gauche sont composés de droite à gauche, avec l’algorithme bidirectionnel et une reliure à droite (voir [Mise en page de l’arabe](/fr/docs/arabic-layout)). Le chinois est composé horizontalement et verticalement, avec la coupure des lignes, les chasses de ponctuation, la justification entre les caractères, les marques, le ruby et le warichu qu’attend sa région (voir [Composition du chinois](/fr/docs/chinese-layout)). Le japonais est composé selon ses propres règles : kinsoku, espacement des yakumono, furigana, points d’emphase, marques kanbun et notes (voir [Mise en page japonaise](/fr/docs/japanese-layout)) ; le coréen passe par le même compositeur avec les règles du chinois continental. Le russe et les autres langues écrites en cyrillique prennent les usages de leur propre imprimerie (voir [Mise en page du cyrillique](/fr/docs/cyrillic-layout)). Des motifs de césure sont fournis pour vingt et une langues, dont le grec et douze langues écrites en cyrillique, et des libellés intégrés pour ces langues, le chinois, le japonais et l’arabe. Voir [Langues et écritures](/fr/docs/configuration-language#langues-et-écritures).
+Au-delà de la syntaxe Markdown, Postext embarque des moteurs de composition dédiés aux écritures du monde : l’arabe et l’hébreu de droite à gauche avec algorithme bidirectionnel et reliure à droite (voir [Mise en page de l’arabe](/fr/docs/arabic-layout)) ; le chinois horizontal et vertical avec coupure de ligne régionale, resserrement des ponctuations, justification entre caractères, ruby et warichu (voir [Composition du chinois](/fr/docs/chinese-layout)) ; le japonais avec règles *kinsoku*, espacement des *yakumono*, furigana, points d’emphase et marques *kanbun* (voir [Mise en page japonaise](/fr/docs/japanese-layout), le coréen passant par ce même compositeur selon les règles du chinois continental) ; et enfin les usages éditoriaux du cyrillique pour le russe et les langues apparentées (voir [Mise en page du cyrillique](/fr/docs/cyrillic-layout)). Des motifs de césure sont fournis pour vingt et une langues — dont le grec et douze langues en cyrillique — ainsi que des libellés traduits pour ces langues, le chinois, le japonais et l’arabe. Voir [Langues et écritures](/fr/docs/configuration-language#langues-et-écritures).
 
 
 ## Conventions de rédaction
 
-Quelques conventions font la différence entre un document qui s’analyse proprement et un document qui vous réserve des surprises :
+Quelques habitudes simples garantissent des manuscrits nets, prévisibles et sans avertissement :
 
-- **Laissez une ligne vide entre les blocs.** Deux paragraphes séparés par une ligne vide sont deux paragraphes. Deux paragraphes sur des lignes consécutives n’en font qu’un : chaque ligne se fond dans le paragraphe précédent.
-- **Les lignes vides supplémentaires n’ajoutent pas d’espace.** Trois lignes vides séparent deux blocs exactement comme une seule. Pour plus d’espace entre eux, écrivez une ligne [`:::space`](/fr/docs/document-format-directives#space).
-- **Alignez un élément imbriqué sur le texte de l’élément du dessus.** Deux espaces sous une puce (`- `), trois sous `1. `, quatre sous `10. `, comme CommonMark imbrique les listes ; deux espaces sous `1.` imbriquent aussi. Un élément s’imbrique sous l’élément ouvert le plus proche dont le marqueur se trouve au moins deux colonnes à sa gauche ; une seule espace n’imbrique donc rien et aucun niveau n’est jamais sauté, quel que soit le pas (jusqu’à postext 1.15, la profondeur valait `floor(spaces / 2) + 1`, et un `      1.` sous `   1.` se retrouvait au niveau 4). Une tabulation va jusqu’au multiple de quatre colonnes suivant. La profondeur est plafonnée à 5.
-- **Ne mettez pas en retrait le premier élément d’une liste.** Les éléments de niveau 1 commencent à la colonne 0. Le premier élément d’une liste ouvre le niveau 1 quel que soit son retrait (jusqu’à postext 1.15, ses espaces de tête augmentaient la profondeur) ; pour imbriquer, il faut donc un élément au-dessus sous lequel s’imbriquer.
-- **Les marqueurs de tâche s’écrivent entre crochets avec une seule espace.** `[ ]`, `[x]`, `[X]`, sans variante. `[*]` ou `[-]` ne sont pas des marqueurs de tâche ; ils s’affichent comme du texte littéral.
-- **Les citations dans les listes ne sont pas prises en charge.** Commencez la citation à la colonne 0, hors de la liste.
-- **Les images et les tableaux se déclarent dans `resources`.** Le `![alt](src)` en ligne est supprimé, justement parce que les images en ligne empêchent un placement qui tienne compte des colonnes. Déclarez chaque image comme une ressource et désignez-la par son identifiant : le moteur décide alors si elle flotte, interrompt la colonne ou passe en haut de la page suivante.
-- **Échappez le signe dollar avec `\$` quand il ne s’agit pas d’une formule.** Postext interprète `$…$` comme du LaTeX en ligne ; un `$` brut dans la prose ouvre donc une formule. Les prix, les invites de shell et tout ce qui comporte un signe dollar isolé doivent s’écrire `\$`.
-- **Mettez une barre oblique inverse devant un marqueur que vous voulez comme texte.** Une ligne qui commence par `- `, `# `, `> ` ou `1. ` est un élément de liste, un titre ou une citation. Écrite `\- `, `\# `, `\> ` ou `1\. ` (ou `1\)`), c’est un paragraphe qui commence par ces caractères, comme dans CommonMark. `\*` et `\+` font de même pour les deux autres marqueurs de liste, `\:::` pour les deux-points d’un délimiteur, `` \``` `` et `\~~~` pour le délimiteur d’un bloc de code. L’échappement est lu au début de chaque ligne d’un paragraphe et là où commence le texte d’un élément de liste, d’une ligne de citation ou d’un titre (`- \- x`, `# \# x`). Partout ailleurs la barre est imprimée, de même que devant un caractère qui n’ouvre aucun bloc (`\|`). (Jusqu’à postext 1.104, la barre était imprimée devant `-`, `#`, `>`, les deux-points et le point ou la parenthèse d’un numéro.)
-- **Mettez une barre oblique inverse devant un crochet, le deux-points d’une directive ou une barre oblique inverse que vous voulez comme texte.** `\[` et `\]` sont les crochets eux-mêmes : `\[a\](b)` imprime `[a](b)` sans rien lier, et `x\[^1\]` n’appelle aucune note. `\!` devant un crochet est un point d’exclamation qui ne fait pas une image du lien qui suit, et `\:` devant une lettre est un deux-points qui n’ouvre aucune directive en ligne (`\:index[x]` imprime `:index[x]`). Là où une barre échapperait le caractère suivant, deux barres en valent une : `\\*mot*` est une barre et le mot en italique, `\\\*` une barre et un astérisque. Devant une espace ou en fin de ligne, deux barres restent le [saut de ligne](/fr/docs/document-format-directives#sauts-de-ligne), et une suite plus longue se lit par paires jusqu’à elles : `a\\\\ b` est une barre et un saut, et un paragraphe qui finit par une barre oblique inverse peut s’écrire `fin\\\`. Dans un titre, une légende ou une cellule, `\\` est le saut où qu’il se trouve. La barre devant tout autre caractère s’imprime, et le code en ligne, les formules, les destinations des liens et les attributs des directives gardent les leurs telles qu’elles sont écrites. (Jusqu’à postext 1.105, la barre devant un crochet ou le deux-points d’une directive s’imprimait, et `\\*mot*` composait une barre et les astérisques.)
-- **Tapez le balisage en ASCII, y compris dans un texte chinois ou japonais.** Une méthode de saisie chinoise ou japonaise produit des formes pleine chasse : `：：：` pour un délimiteur, `＃` pour un titre, `［＾1］` pour un appel de note, `｛…｝` pour des attributs, `＊＊` pour le gras. Elles s’impriment comme du texte, et la construction signale la ligne par un avertissement `fullwidthMarkup` qui indique la forme ASCII à taper. Les valeurs d’attribut peuvent être dans n’importe quelle écriture et entre `“…”` ou `「…」` ; les clés restent en ASCII.
+- **Séparez chaque bloc par une ligne vide.** Deux paragraphes séparés par une ligne vide restent distincts ; des lignes consécutives sans ligne vide fusionnent en un seul paragraphe.
+- **Les lignes vides supplémentaires n’ajoutent aucun blanc vertical.** Trois lignes vides produisent exactement le même espacement qu’une seule. Pour ménager un blanc délibéré entre deux blocs, insérez une directive [`:::space`](/fr/docs/document-format-directives#space).
+- **Alignez les éléments imbriqués sur le texte de l’élément parent.** Décalez de deux espaces sous une puce (`- `), de trois sous `1. ` et de quatre sous `10. `, selon la règle CommonMark (deux espaces sous `1.` imbriquent également). Un élément s’imbrique sous l’élément ouvert le plus proche dont le marqueur se trouve au moins deux colonnes à sa gauche : une seule espace n’imbrique jamais, et aucun niveau n’est sauté quel que soit le retrait (jusqu’à postext 1.15, la profondeur suivait `floor(spaces / 2) + 1`, envoyant `      1.` sous `   1.` directement au niveau 4). Une tabulation avance au multiple de quatre colonnes suivant, et l’imbrication est plafonnée à 5 niveaux.
+- **Commencez le premier élément d’une liste en colonne 0.** Le premier élément ouvre toujours le niveau 1, quel que soit son retrait initial (jusqu’à postext 1.15, des espaces de tête augmentaient sa profondeur) : pour imbriquer, il faut donc d’abord un élément parent au-dessus.
+- **Respectez la syntaxe exacte des cases à cocher GFM.** Écrivez `[ ]`, `[x]` ou `[X]` avec un unique caractère entre crochets. Des variantes telles que `[*]` ou `[-]` s’impriment littéralement.
+- **Placez toujours les citations hors des listes.** Les citations imbriquées dans un élément de liste ne sont pas prises en charge : ouvrez chaque citation en colonne 0.
+- **Déclarez images et tableaux dans `resources`.** La syntaxe en ligne `![alt](src)` est ignorée, car une image figée dans le flux contrarie la pagination en colonnes. Déclarez chaque figure ou tableau dans `resources` et citez-le par son identifiant (`:ref`) pour que le moteur puisse le faire flotter, l’étendre ou le reporter proprement.
+- **Échappez tout signe dollar littéral en `\$`.** Postext interprétant `$…$` comme une formule LaTeX en ligne, un `$` isolé ouvre une équation. Prix, invites de terminal et tout dollar non mathématique doivent donc s’écrire `\$`.
+- **Échappez d’une barre oblique inverse les marqueurs d’ouverture de bloc.** Toute ligne débutant par `- `, `# `, `> ` ou `1. ` ouvre un élément de liste, un titre ou une citation. Préfixez-les — `\- `, `\# `, `\> `, `1\. ` (ou `1\)`), ainsi que `\*`, `\+`, `\:::`, `` \``` `` et `\~~~` — pour qu’ils restent du texte littéral, comme en CommonMark. Cet échappement fonctionne au début de toute ligne de paragraphe et juste après le marqueur d’une liste, d’une citation ou d’un titre (`- \- x`, `# \# x`). Ailleurs, ou devant un caractère qui n’ouvre aucun bloc (`\|`), la barre s’imprime telle quelle. (Jusqu’à postext 1.104, la barre s’imprimait devant `-`, `#`, `>`, les deux-points ainsi que le point ou la parenthèse d’un numéro.)
+- **Échappez crochets, deux-points de directive et barres obliques inverses littéraux.** Écrivez `\[` et `\]` pour des crochets littéraux (`\[a\](b)` imprime `[a](b)` sans lien ; `x\[^1\]` n’appelle pas de note), `\!` devant un crochet pour neutraliser la syntaxe d’image, et `\:` devant une lettre pour éviter une directive en ligne (`\:index[x]` imprime `:index[x]`). Partout où une barre simple échapperait le caractère suivant, doublez-la pour imprimer une barre littérale (`\\*mot*` produit une barre suivie de *mot* en italique ; `\\\*` produit une barre et un astérisque). Devant une espace ou en fin de ligne, `\\` conserve son rôle de [saut de ligne](/fr/docs/document-format-directives#sauts-de-ligne), et les suites plus longues se lisent par paires jusqu’à lui (`a\\\\ b` donne une barre puis un saut ; un paragraphe s’achevant par une barre littérale s’écrit `fin\\\`). Dans un titre, une légende ou une cellule, `\\` force toujours un saut de ligne. La barre devant tout autre caractère s’imprime, tandis que code en ligne, formules, cibles de liens et attributs de directives gardent leurs barres intactes. (Jusqu’à postext 1.105, la barre devant un crochet ou un deux-points de directive s’imprimait, et `\\*mot*` affichait une barre suivie d’astérisques littéraux.)
+- **Saisissez le balisage en ASCII, même dans un texte chinois ou japonais.** Les méthodes de saisie CJC produisent des signes pleine chasse — `：：：` pour une clôture, `＃` pour un titre, `［＾1］` pour un appel de note, `｛…｝` pour des attributs, `＊＊` pour le gras — qui s’impriment comme du texte brut et lèvent un avertissement `fullwidthMarkup` indiquant l’équivalent ASCII. Les valeurs d’attribut acceptent toute écriture et les guillemets `“…”` ou `「…」`, mais les clés doivent rester en ASCII.
 
 
 ## Exemple complet
 
-Un court document qui utilise chacune des constructions prises en charge :
+Voici un court manuscrit mettant en œuvre chaque construction de bloc de base :
 
 ```md
 ---
@@ -310,5 +319,5 @@ $$
 $$
 ```
 
-Ce même document, passé par le moteur de mise en page, produit un `VDTDocument` structuré dont les pages contiennent chacun de ces blocs sous forme d’entrées typées ; voir la page [Architecture](/fr/docs/architecture) pour comprendre comment les blocs deviennent de la géométrie.
+Passé au moteur de mise en page, ce manuscrit compile un objet `VDTDocument` structuré dont chaque bloc devient une géométrie placée au millimètre ; reportez-vous à la page [Architecture](/fr/docs/architecture) pour suivre comment les blocs deviennent des pages.
 

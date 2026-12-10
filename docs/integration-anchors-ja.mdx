@@ -3,22 +3,24 @@
 export const metadata = {
   title: '連携：アンカーと編集',
   sidebarTitle: 'アンカーと編集',
-  description: 'textAnchorとresolveAnchorは、Markdownが書き換えられてもコメントをその言葉に結びつけておく（exact、moved、ambiguous、orphaned）。applyEditsとmapOffsetは修正をMarkdownに書き込み、ほかのアンカーを一緒に動かす。TextAnchor、AnchorResolution、TextEdit、OffsetMap、EditResultの型、ホストのための保存のスキーマ、ホストが行っていない改訂と本の章についての方針',
+  description: 'textAnchor、resolveAnchor、applyEdits、mapOffsetを使って、原稿の改訂をまたいでコメントやハイライトを該当箇所に結びつけ続ける方法、データベーススキーマの設計例、複数章にわたる運用方針を解説します。',
   lang: 'ja',
   lastUpdated: '2026-12-07',
   readingTime: '11分',
   order: 60,
   parent: 'integration',
-  plainSummary: "このページは開発者向けです。コメントはいくつかの言葉を指していますが、著者がテキストを直し続けるので、その言葉の位置は動きます。このページでは、コメントを、それが指す言葉と前後の数語と一緒に保存する方法を示します。あとでシステムはその言葉を見つけ直し、見つからなければそうはっきり伝えます。ほかのコメントの位置を保ったまま修正をテキストに書き込む方法と、これらすべてをデータベースに保持するテーブルの作り方も示します。",
+  plainSummary: "このページは、独自のアプリや編集環境にコメント・ハイライト・修正機能を組み込む開発者向けのガイドです。執筆者が原稿を書き換えるたびに、文字位置だけの記録はすぐにずれてしまいます。そこで、対象の語句と前後の文脈を「アンカー」として保存し、改訂後の原稿から同じ箇所を確実に見つけ直す方法を紹介します。さらに、承認された修正を反映しながら他のアンカーを自動で追従させる手順や、複数章からなる書籍向けのデータベース設計も解説します。",
 };
 
 # アンカーと編集
 
-**保存するのはオフセットではなくアンカーです。コメントが指す言葉と前後の文脈を、次の版のテキストで見つけ直します。**
+**文字位置（オフセット）ではなく「アンカー」を保存しましょう**。コメント対象の語句と前後の文脈を一緒に記録しておけば、原稿が改訂されても、次の版から同じ箇所を正確に見つけ直せます。
 
-オフセットが使えるのは、それを取ったテキストに対してだけです。著者が章の冒頭に一文を足すと、それより下のコメントはすべて80文字手前を指してしまいます。コンテンツシステムは、版が変わるたびにコメントを引き継がなければならず、`postext/annotate`がそのための呼び出しを提供します。
+文字オフセットが有効なのは、それを取得したときのテキストのスナップショットに対してだけです。執筆者が章の冒頭に80文字ほどの一文を書き加えただけで、それ以降にあるコメントの位置はすべて80文字手前へずれてしまいます。編集・校正システムでは版を重ねてもコメントを見失わずに引き継ぐ必要があり、`postext/annotate`はそのためのプリミティブを提供します。
 
-これらは純粋な文字列の処理で、レイアウトもページもDOMも使いません。ブラウザー、ワーカー、サーバーが、同じテキストに対して同じ探索を行い、同じ場所を見つけます。そのため、ホストはアンカーを保存している場所で解決できます。オフセットは章のMarkdownファイル内のUTF-16のインデックスで、front matterも数えます。[`rangeRects`](/ja/docs/integration-geometry)やビューアーの選択と同じ数え方です。
+これらは組版エンジンもページ構造もDOMも使わない、純粋な文字列処理です。ブラウザー、Web Worker、バックエンドサーバーのいずれで動かしても同じ照合ロジックが走り、まったく同じ位置を特定できるため、アンカーを保存しているサーバー側でそのまま位置を解決できます。ここでのオフセットは、章のMarkdown文字列（フロントマターを含む）におけるUTF-16コード単位のインデックスであり、[`rangeRects`](/ja/docs/integration-geometry)やビューアーの選択APIと同一の基準です。
+
+<Illustration name="GeometryAnchorsMarks" data='{"title":"レイアウトが変わってもアンカーが維持されるしくみ","desc":"アンカーは文書内の論理的な語句と文脈を指すため、余白や書体が変わっても現在のページの座標へ正確に投影されます。","caption":"コメントや選択範囲をアンカーで保存しておけば、ページ番号が変わっても位置を見失いません。","sourceTitle":"本文に紐づく安定したアンカー","anchorLabel":"AnchorRef（レイアウト非依存）","pageTitle":"現在のページへの投影","hitTestLabel":"選択範囲 → アンカー","markLayerLabel":"アンカー → 現在座標"}' />
 
 ```js
 import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
@@ -29,15 +31,15 @@ import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annota
 ```js
 import { textAnchor } from 'postext/annotate';
 
-const range = { start: 32, end: 41 }; // ビューアーでの選択から
+const range = { start: 32, end: 41 }; // ビューアーの選択範囲から取得
 const anchor = textAnchor(markdown, range);
 // { start: 32, end: 41, text: 'the hives',
 //   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
-アンカーは、範囲、範囲が覆っていたテキスト、前後それぞれ最大32文字の文脈を持ちます（`DEFAULT_ANCHOR_CONTEXT`。もっと欲しければ`{ context: 64 }`、要らなければ`0`）。ただのJSONなので、コメントの行にそのまま保存できます。逆向きの範囲は正しい向きに直され、ファイルの終わりを越えるオフセットはファイルの終わりで切り詰められます。文脈がサロゲートペアを分断することはないので、絵文字や基本多言語面の外の文字も、データベースを往復して壊れません。
+`textAnchor`は、選択範囲・対象の部分文字列・前後それぞれ最大32文字の文脈を記録します（既定値は`DEFAULT_ANCHOR_CONTEXT`。広めに残したい場合は`{ context: 64 }`、不要な場合は`0`を指定します）。戻り値はプレーンなJSONオブジェクトなので、コメントのレコードにそのまま格納できます。`start > end`のような逆向きの範囲は自動で正規化され、ファイル末尾を超えるオフセットは末尾位置で切り詰められます。また、文脈の切り出し時にUTF-16のサロゲートペアを分断しないため、絵文字や基本多言語面（BMP）外の文字もデータベースとの往復で壊れる心配がありません。
 
-挿入位置は、`start === end`で`text`が空のアンカーです。文脈だけを手がかりに探されます。
+挿入位置（カーソル点）を表す場合は、`start === end`で`text`が空のアンカーを作ります。この場合、再配置は前後の`before`と`after`の文脈だけを手がかりに行われます。
 
 ## 見つけ直す：`resolveAnchor`
 
@@ -46,135 +48,137 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* found.start、found.end：同じオフセット、同じテキスト */ break;
-  case 'moved':     /* found.start、found.end：当てはまる唯一の場所 */ break;
-  case 'ambiguous': /* found.candidates：複数の場所。人に尋ねる */ break;
-  case 'orphaned':  /* テキストがなくなった */ break;
+  case 'exact':     /* found.start, found.end：オフセットも語句もそのまま一致 */ break;
+  case 'moved':     /* found.start, found.end：一意に見つかった新しい位置 */ break;
+  case 'ambiguous': /* found.candidates：候補が複数あるためユーザーに確認する */ break;
+  case 'orphaned':  /* 対象の語句が見つからない */ break;
 }
 ```
 
-探索は厳しい条件から緩い条件へと進み、テキストが見つかった最初の段階で止まります。
+`resolveAnchor`は厳しい条件から緩やかな条件へと段階的に探索し、最初に見つかった段階で確定します。
 
-1. 元の位置：テキストと文脈全体が、保存したオフセットにまだある。`exact`。
-2. テキストと文脈全体を、ファイルのどこからでも探す。
-3. 同じことを文脈を短くして行う。文脈は、片側`minContext`文字（既定は4）以上である間、毎回半分にする。32文字なら16、8、4。
-4. テキストだけを探す（挿入位置では行わない）。
+1. **元の位置**：保存されたオフセットに、対象の語句と前後の完全な文脈がそのまま残っている（`exact`）。
+2. **完全な文脈でファイル全体から探索**：対象の語句と`before`・`after`の完全な文脈の組み合わせを、ファイル全体から探す。
+3. **文脈を段階的に縮めて探索**：片側の文脈長を半分ずつ縮めながら同じ探索を繰り返す（最小長`minContext`、既定値`4`を下回るまで。たとえば32文字なら16、8、4文字の順に試します）。
+4. **語句のみで探索**：対象の文字列だけで探す（空の挿入位置アンカーではこの段階をスキップします）。
 
-段階2から4では、見つかった場所が1か所で、それが保存したオフセットにあれば`exact`、別の場所にあれば`moved`です。つまり`exact`は、オフセットとテキストが同じであることを意味し、周りの文脈は変わっているかもしれません（範囲の数文字後ろで語が変わった場合など）。2か所以上見つかれば候補を添えた`ambiguous`を返し、探索はそこで止まります。`resolveAnchor`は、同じくらい当てはまる2か所のどちらかを推測で選ぶことはしません。「the queen」が6回出てくる章で「the queen」に付けたコメントは、文脈で見分けがつくまでambiguousのままです。どの段階でもテキストが見つからなければ、答えは`orphaned`です。
+段階2〜4では、見つかった箇所が1つだけで、なおかつ元のオフセットと一致していれば`exact`、別の位置に移っていれば`moved`を返します。つまり`exact`とは「オフセットも対象の語句も変わらないこと」を意味しており、範囲の数文字外側にある前後の単語が少し書き換わった程度であれば`exact`のまま保たれます。
 
-`moved`は、どの段階で場所が見つかったかを伝えません。文脈をまったく使わずにテキストだけで見つかったアンカーも、文脈全体で見つかったアンカーと同じく`moved`です。近い一致だけを求めるホストは、新しい範囲の周りのテキストを自分で`anchor.before`、`anchor.after`と比べ、残っている部分が少なすぎるときは人に確認を求めます。`minContext`を大きくすると、文脈を短くする段階が早く打ち切られます。テキストだけの段階は、テキストを持つすべてのアンカーについて行われます。
+同じ条件で2か所以上が見つかった場合、`resolveAnchor`はすべての候補（`candidates`）を添えて`ambiguous`を返し、その場で探索を打ち切ります。もっともらしい箇所を勝手に推測して1つに決めることはしません。たとえば「the queen」が6回登場する章で「the queen」に付けたコメントは、周辺の文脈で見分けがつくまで`ambiguous`として扱われます。どの段階でも一致が見つからなければ、結果は`orphaned`になります。
 
-それぞれの答えをどう扱うかは、ホストが決めます。よくある扱いは次のとおりです。
+なお、`moved`は「どの段階で一致したか」までは区別しません。完全な文脈で移動先が見つかった場合も、語句だけで見つかった場合も同じ`moved`です。厳密な一致だけを自動採用したい場合は、新しい範囲の前後のテキストを`anchor.before`・`anchor.after`と独自に比較し、一致する文脈が少なすぎるときは確認を求めるようにしてください。`minContext`を大きくすると文脈を縮めるループを早めに切り上げられますが、空でないテキストを持つアンカーに対しては、最後の「語句のみ」の段階は引き続き実行されます。
+
+返されたステータスに応じた振る舞いはホスト側の設計次第ですが、一般的には次のように処理します。
 
 <table>
   <thead>
     <tr>
-      <th>状態</th>
-      <th>一般的なホスト</th>
+      <th>ステータス</th>
+      <th>ホスト側の典型的な処理</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>コメントを表示する。文脈が変わっていれば<code>textAnchor(newMarkdown, found)</code>を保存する。</td>
+      <td>コメントをそのまま表示します。周辺の文脈が変わっていれば<code>textAnchor(newMarkdown, found)</code>でアンカーを更新して保存します。</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>新しい範囲に表示し、新しいアンカー（<code>textAnchor(newMarkdown, found)</code>）を保存する。</td>
+      <td>新しい範囲にコメントを表示し、更新されたアンカー（<code>textAnchor(newMarkdown, found)</code>）を保存します。</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>「位置の確認が必要」として一覧に出し、候補をハイライトする。人がどれかを選ぶまで、古いアンカーを保持する。</td>
+      <td>「位置の確認が必要」として一覧に表示し、候補箇所をハイライトします。ユーザーが正しい位置を選ぶまで、以前のアンカーを保持します。</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>スレッドには残し、テキストから外れたことを、もとの言葉（<code>anchor.text</code>）と一緒に示す。</td>
+      <td>コメント自体はスレッドに残したまま「テキストから外れた」状態として扱い、元の語句（<code>anchor.text</code>）を添えて表示します。</td>
     </tr>
   </tbody>
 </table>
 
-レシピ[改稿をまたぐアンカー](/ja/cookbook/anchors-through-a-revision)は、1つの章の二つの草稿で四つの答えを示しています。
+レシピ[改稿をまたぐアンカー](/ja/cookbook/anchors-through-a-revision)では、1つの章の2つの稿を例に、これら4種類の判定結果が実際にどう返るかを確認できます。
 
 ## 変更を書き込む：`applyEdits`
 
-ホストが修正を受け入れてMarkdownに書き込むときは、ほかのコメントのアンカーがテキストと一緒に動くので、探索はいりません。
+承認された修正をアプリケーション自身がMarkdownに書き込む場合は、変更箇所の正確な座標がすでにわかっています。`applyEdits`を使えば、文字列探索を行うことなく、修正の反映と同時に他のアンカー位置を決定論的に追従させられます。
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 const edits = [
-  { start: 87, end: 92, text: 'young bees' },  // 「brood」を置き換える
-  { start: 140, end: 140, text: ' gently' },   // 挿入
+  { start: 87, end: 92, text: 'young bees' },  // "brood" を置換
+  { start: 140, end: 140, text: ' gently' },   // テキストを挿入
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
-// anchors[i] = { anchor, touched }：storedAnchors[i]のオフセット、テキスト、文脈を
-// `next`での値にしたもの。編集がそのテキスト自体を変えたときはtouched
+// anchors[i] = { anchor, touched }：storedAnchors[i] を `next` に合わせて更新した結果。
+// 編集がアンカー自身のテキストを変更した場合は touched が true になる
 ```
 
-- 編集は、どれも適用する前のテキストのオフセットで指定します。順番は問いません。同じ位置への二つの挿入は、与えた順に入ります。
-- 重なる編集は`RangeError`を投げ、ファイルの外にかかる編集も同じです。重なり合う二つの修正は、人が選ぶか、順番に適用する（2つ目のオフセットを`mapOffset`で1つ目の向こうへ運ぶ）必要があります。
-- すべての編集より前、または後ろにあるアンカーは、同じ言葉を保ち、編集で増減した長さだけ動きます。
-- 編集がそのテキスト自体を変えたアンカーは`touched`になります。そのアンカーは変更された部分全体を覆い、`text`はそこにある現在のテキストになります。コメントがまだ当てはまるかどうかは、ホストが判断します。
-- アンカーのちょうど端への挿入は、アンカーの外側に置かれます。挿入位置のアンカーは、そこに挿入されたテキストの前にとどまります。
-- 運ばれたアンカーは、それまでの文脈の長さ（両側のうち長いほう）を保ち、新しいテキストで作り直されます。
-- `anchors`は省いてもかまいません。そのとき答えは空のリストを持ちます。
+- **順序に依存しないオフセット指定**：すべての編集は、変更を適用する前の「元のMarkdown」に対するオフセットで指定します。配列内の順序は問いません。同じ位置に複数の挿入を指定した場合は、渡した順に挿入されます。
+- **重なりや範囲外は明示的にエラー**：互いに重なり合う編集やファイル範囲外のオフセットは`RangeError`を投げます。2つの修正案が衝突した場合は、編集者に選んでもらうか、1つ目を適用したあとで2つ目のオフセットを`mapOffset`で変換してから順に適用してください。
+- **影響を受けないアンカーはそのまま移動**：すべての編集箇所より前または後ろにあるアンカーは、元の語句を保ったまま、編集による文字数の増減分だけオフセットが移動します。
+- **本文が書き換わったアンカーにはフラグが付く**：編集がアンカーの内部に触れた場合、そのアンカーは`touched: true`となり、変更された範囲全体を覆うように広がって`text`も新しい文字列に更新されます。元のコメントがまだ有効かどうかはホスト側で判断します。
+- **境界の扱い**：アンカーのちょうど開始端や終了端への挿入は、アンカーの外側に置かれます。また、挿入位置アンカー（`start === end`）は、同じ位置に挿入されたテキストの手前にとどまります。
+- **文脈長の維持**：移動されたアンカーは、それまで保持していた文脈長（`before`と`after`のうち長いほう）を保ったまま、新しいMarkdownから前後文脈を再取得して作られます。
+- **アンカー配列は省略可能**：`anchors`を省略した場合、戻り値の`anchors`は空の配列になります。
 
-`map`は、古いテキストのほかのオフセットを新しいオフセットに変換します。
+同時に返される`map`を使うと、旧テキスト上の任意のオフセットを新テキスト上の位置へ変換できます。
 
 ```js
 import { mapOffset } from 'postext/annotate';
-mapOffset(map, 200);           // オフセット200の現在の位置
-mapOffset(map, 140, 'before'); // 挿入位置では、挿入されたテキストの前
+mapOffset(map, 200);           // 編集後のオフセット 200 の移動先
+mapOffset(map, 140, 'before'); // 挿入位置では、挿入されたテキストの手前にとどめる
 ```
 
-- 挿入位置では、`'after'`（既定値）はオフセットを挿入されたテキストの後ろに、`'before'`は前に置きます。
-- 置き換えた部分の中のオフセット（その最初の文字も含む）は、置き換えたテキストの終わり（`'after'`）か始まり（`'before'`）へ行きます。置き換えた部分の終わりにあるオフセットは、置き換えたテキストの終わりへ行きます。
+- 挿入位置にあるオフセットは、既定の`'after'`では挿入テキストの後ろへ進み、`'before'`では手前にとどまります。
+- 置換された範囲の内部にあるオフセット（先頭文字を含む）は、`'after'`なら置換後テキストの末尾、`'before'`なら先頭へ移ります。置換範囲のちょうど末尾にあるオフセットは、常に置換後テキストの末尾へ移動します。
 
-ビューアーの選択範囲、読者が読んでいる位置、ホストが描くキャレット、アンカーの外で保持しているオフセットに使います。`map`は、それを作ったもとのテキストに対してだけ有効です。オフセットは、改訂ごとに1つのmapを、順に通して運んでください。
+`mapOffset`は、ビューアーの選択範囲や読者のしおり、ホストが管理するキャレットなど、アンカー以外の形で保持しているオフセットの追従に便利です。なお、`OffsetMap`は1回の改訂分だけを橋渡しするため、複数のホスト改訂をまたぐ場合は、各改訂の`map`に順番に通してください。
 
 ## 型
 
-すべて`postext/annotate`からエクスポートされます。
+以下の型と定数はすべて`postext/annotate`からエクスポートされています。
 
 <table>
   <thead>
     <tr>
       <th>名前</th>
-      <th>内容</th>
+      <th>概要</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>AnchorRange</code></td>
-      <td><code>&#123; start, end &#125;</code>：Markdownファイルの範囲。<code>end</code>は含まない。</td>
+      <td><code>&#123; start, end &#125;</code>：Markdownファイル内の半開区間（<code>end</code>は含みません）。</td>
     </tr>
     <tr>
       <td><code>TextAnchor</code></td>
-      <td><code>AnchorRange</code>と、<code>text</code>（アンカーを作ったときの範囲のMarkdown）、<code>before</code>と<code>after</code>（前後それぞれ最大<code>context</code>文字）。</td>
+      <td><code>AnchorRange</code>に<code>text</code>（作成時に選択していたMarkdown文字列）と<code>before</code>・<code>after</code>（前後それぞれ最大<code>context</code>文字）を加えた型です。</td>
     </tr>
     <tr>
       <td><code>TextAnchorOptions</code></td>
-      <td><code>context?</code>：前後それぞれに保持する文字数。既定は<code>DEFAULT_ANCHOR_CONTEXT</code>。</td>
+      <td><code>context?</code>：前後それぞれに保持する文脈の文字数。既定値は<code>DEFAULT_ANCHOR_CONTEXT</code>です。</td>
     </tr>
     <tr>
       <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
-      <td>数値<code>32</code>。</td>
+      <td>定数<code>32</code>。</td>
     </tr>
     <tr>
       <td><code>AnchorResolution</code></td>
-      <td><code>&#123; status: 'exact', start, end &#125;</code>、<code>&#123; status: 'moved', start, end &#125;</code>、<code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code>、<code>&#123; status: 'orphaned' &#125;</code>のいずれか。TypeScriptでは<code>status</code>によるswitchで型が絞り込まれる。</td>
+      <td><code>&#123; status: 'exact', start, end &#125;</code>、<code>&#123; status: 'moved', start, end &#125;</code>、<code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code>、<code>&#123; status: 'orphaned' &#125;</code>のいずれかを表す判別共用体です。TypeScriptでは<code>status</code>の<code>switch</code>で型が絞り込まれます。</td>
     </tr>
     <tr>
       <td><code>ResolveAnchorOptions</code></td>
-      <td><code>minContext?</code>：テキストだけで探す前に試す、片側あたりの最短の文脈。既定は4。</td>
+      <td><code>minContext?</code>：語句のみの探索にフォールバックする前に試す、片側あたりの最小文脈長。既定値は<code>4</code>です。</td>
     </tr>
     <tr>
       <td><code>TextEdit</code></td>
-      <td><code>AnchorRange</code>と<code>text</code>：<code>[start, end)</code>を<code>text</code>で置き換える。<code>start === end</code>なら挿入、<code>text</code>が空なら削除。</td>
+      <td><code>AnchorRange</code>に<code>text</code>を加えた型で、<code>[start, end)</code>を<code>text</code>で置き換えます。<code>start === end</code>なら挿入、<code>text</code>が空文字列なら削除を表します。</td>
     </tr>
     <tr>
       <td><code>OffsetMap</code></td>
-      <td><code>&#123; steps &#125;</code>：適用した編集を、テキストの順に、それぞれ<code>&#123; start, oldLength, newLength &#125;</code>として持つ。ただのJSONなので、ホストはそれが導く改訂の隣に保存できる。</td>
+      <td><code>&#123; steps &#125;</code>：適用済みの編集を文書順に並べたステップ（各要素は<code>&#123; start, oldLength, newLength &#125;</code>）。プレーンなJSONなので、生成元の改訂と並べてそのまま保存できます。</td>
     </tr>
     <tr>
       <td><code>OffsetBias</code></td>
@@ -186,12 +190,12 @@ mapOffset(map, 140, 'before'); // 挿入位置では、挿入されたテキス�
     </tr>
     <tr>
       <td><code>EditResult</code></td>
-      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>。アンカーは与えた順。</td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>。<code>anchors</code>は渡した配列と同じ順序で返ります。</td>
     </tr>
   </tbody>
 </table>
 
-シグネチャは次のとおりです。
+関数のシグネチャは次のとおりです。
 
 ```ts
 textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
@@ -202,22 +206,22 @@ mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
 
 ## コスト
 
-- `textAnchor`は範囲とその文脈をコピーします。アンカーの大きさは、テキストの長さに文脈の最大2倍を足したものです。
-- `resolveAnchor`は、まず保存した場所を確かめます。これは短い比較を数回行う程度の手間です。テキストが動いていれば、各段階はファイルを`indexOf`で1回走査します。既定の32文字なら、走査は最大5回です（文脈32、16、8、4文字、そしてテキストだけ）。数える場所は最大64か所なので、`candidates`が持つ範囲も最大64です。
-- `applyEdits`は新しいテキストを1回の走査で作り、各アンカーを編集の向こうへ運びます。
-- `mapOffset`は、mapの編集をオフセットのところまでたどります。
+- `textAnchor`は対象範囲と前後の文脈を切り出すだけです。データサイズは、対象テキストの長さに文脈長の最大2倍を加えた程度になります。
+- `resolveAnchor`は最初に保存済みのオフセットを確かめるため、位置が変わっていなければごく短い文字列比較が数回走るだけです。移動している場合でも、各段階はファイル全体に対して`indexOf`を1回走査するのみで、既定の32文字文脈では最大5回（文脈32・16・8・4文字、および語句のみ）で済みます。一致の収集は最大64件で打ち切られるため、`candidates`が64件を超えることはありません。
+- `applyEdits`は1回の線形走査で新しいMarkdownを組み立てつつ、渡されたすべてのアンカーを同時に更新します。
+- `mapOffset`は、対象のオフセットに到達するまで`map`内のステップを順にたどるだけです。
 
 ## アンカーの保存
 
-ホストは自分のレコード（コメント、修正、読者のメモ）を保持し、それぞれの隣に、アンカーと、それを作ったときの章の改訂を保存します。章のテキストを改訂ごとに保持する、リレーショナルデータベースのスキーマの例です。
+コメント・修正提案・読者メモといった編集レコードはホスト側が所有し、それぞれのレコードにアンカーと「そのアンカーを作成した章の改訂ID」を紐づけて保存します。章ごとのMarkdownを版管理するリレーショナルデータベースのスキーマ例を見てみましょう。
 
 ```sql
 create table chapter_revision (
   id          uuid primary key,
   chapter_id  uuid not null references chapter(id),
-  parent_id   uuid references chapter_revision(id),  -- もとになった改訂
-  markdown    text not null,                         -- Postextに渡したとおりのもの
-  edit_map    jsonb,                                 -- parent_idからのOffsetMap。ホストが作った改訂のとき
+  parent_id   uuid references chapter_revision(id),  -- 派生元の改訂
+  markdown    text not null,                         -- Postextに渡したとおりのMarkdown
+  edit_map    jsonb,                                 -- ホストが作成した改訂の場合、parent_idからのOffsetMap
   made_by     text not null,                         -- 'host'（applyEdits）または'outside'（取り込み、マージ）
   created_at  timestamptz not null default now()
 );
@@ -225,65 +229,67 @@ create table chapter_revision (
 create table chapter (
   id          uuid primary key,
   book_id     uuid not null,
-  position    int not null,                          -- 本の中での位置。ownChapterのため
+  position    int not null,                          -- 書籍内での章の並び順（ownChapter用）
   current_id  uuid references chapter_revision(id)
 );
 
 create table comment_anchor (
-  comment_id  uuid primary key references comment(id), -- ホスト自身のレコード
+  comment_id  uuid primary key references comment(id), -- ホスト自身のコメントレコード
   chapter_id  uuid not null references chapter(id),
-  revision_id uuid not null references chapter_revision(id), -- アンカーはこの改訂で有効
-  anchor      jsonb not null,      -- TextAnchor：{ start, end, text, before, after }
+  revision_id uuid not null references chapter_revision(id), -- このアンカーが有効な改訂
+  anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
   state       text not null default 'placed', -- placed | touched | ambiguous | detached
-  candidates  jsonb                -- ambiguousの間のAnchorRange[]
+  candidates  jsonb                -- ambiguous の間に保持する AnchorRange[]
 );
 create index on comment_anchor (chapter_id, revision_id);
 ```
 
-同じフィールドはドキュメントストアにも合います。レコードごとに1つのドキュメントで、`chapterId`、`revisionId`、`anchor`、`state`、`candidates`を持たせます。
+同じフィールド構成はドキュメント指向データベースにもそのまま当てはまります。レコードごとに1つのドキュメントを用意し、`chapterId`、`revisionId`、`anchor`、`state`、`candidates`を持たせてください。
 
-- Markdownは、組んでアンカーを付けたときのとおりに保存してください。その間に改行コードを変える（CRLFからLFへ）、ファイルの前後を削る、front matterを落とすホストは、すべてのオフセットを動かしてしまいます。
-- `revision_id`は、保存したオフセットがどのテキストで数えられているかを示します。`revision_id`が章の現在の改訂であるアンカーは、探索せずにそのまま描きます。
-- `anchor.text`は残してください。アンカーが外れたとき、コメントを付けた言葉のうち残るのはそれだけです。
-- オフセットはUTF-16の単位です。コードポイントで数える言語（Python）やバイトで数える言語（Rust、Go）のサーバーは、保存したMarkdownをそのオフセットで切り出してはいけません。Postext（Node、Bun、Deno）でアンカーを解決するか、変換してください。
+オフセットのズレを防ぐために、次の4つの運用ルールを守ると安心です。
 
-それぞれの状態でホストが行うことです。
+- **組版時とまったく同じMarkdownを保存する**：レイアウトやアンカー作成に渡した原文をそのまま永続化してください。保存と組版の間で改行コードを変換したり（CRLFからLFへ）、前後の空白を削ったり、フロントマターを取り除いたりすると、すべてのオフセットがずれてしまいます。
+- **すべてのアンカーに`revision_id`を紐づける**：これにより、保存されたオフセットがどの版で数えられたものかが明確になります。`revision_id`が章の最新改訂と一致しているアンカーは、再探索なしでそのまま描画できます。
+- **`anchor.text`を消さずに残す**：万が一アンカーが外れてしまったとき、コメント対象だった元の語句を知る手がかりはこれだけになります。
+- **UTF-16単位のインデックスとして扱う**：オフセットはUTF-16コード単位です。Unicodeコードポイント単位（Python）やUTF-8バイト単位（Rust、Go）で文字列を扱うサーバー側で、このオフセットを使ってMarkdownを直接スライスしてはいけません。アンカーの解決はPostext（Node、Bun、Deno）で行うか、インデックス単位を明示的に変換してください。
+
+各状態におけるホスト側の更新処理は次のとおりです。
 
 <table>
   <thead>
     <tr>
       <th>状態</th>
-      <th>設定するとき</th>
-      <th>その後</th>
+      <th>設定するタイミング</th>
+      <th>ホスト側の処理</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>placed</code></td>
-      <td><code>exact</code>か<code>moved</code>、または<code>applyEdits</code>がtouchedにせずに運んだアンカー</td>
-      <td><code>textAnchor(markdown, found)</code>と現在の改訂を保存する。描く。</td>
+      <td><code>resolveAnchor</code>が<code>exact</code>または<code>moved</code>を返したとき、あるいは<code>applyEdits</code>が<code>touched: false</code>のまま運んだとき</td>
+      <td><code>textAnchor(markdown, found)</code>と現在の改訂IDを保存し、マークを描画します。</td>
     </tr>
     <tr>
       <td><code>touched</code></td>
-      <td><code>applyEdits</code>が<code>touched: true</code>を返した</td>
-      <td>運ばれたアンカーと新しい改訂を保存する。描き、人が残すか閉じるまで、レコードを「下のテキストが変わった」として表示する。</td>
+      <td><code>applyEdits</code>が<code>touched: true</code>を返したとき</td>
+      <td>更新されたアンカーと新しい改訂IDを保存します。マークを描画したうえで、誰かが確認または解決するまで「対象のテキストが変更されました」といった印を付けておきます。</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td><code>ambiguous</code></td>
-      <td>古いアンカーとその古い改訂を保持し、<code>candidates</code>を保存する。人がどれかを選んだら、<code>textAnchor(markdown, picked)</code>と現在の改訂を保存する。</td>
+      <td><code>resolveAnchor</code>が<code>ambiguous</code>を返したとき</td>
+      <td>以前のアンカーと元の改訂IDを保ったまま、<code>candidates</code>を保存します。ユーザーが候補の1つを選んだら、<code>textAnchor(markdown, picked)</code>と現在の改訂IDを保存します。</td>
     </tr>
     <tr>
       <td><code>detached</code></td>
-      <td><code>orphaned</code></td>
-      <td>古いアンカーとその古い改訂を保持する。レコードを<code>anchor.text</code>と一緒にテキストの横に表示する。人が新しい選択で置き直してもよい。</td>
+      <td><code>resolveAnchor</code>が<code>orphaned</code>を返したとき</td>
+      <td>以前のアンカーと元の改訂IDをそのまま保持します。レコードには<code>anchor.text</code>を添えてページの横に表示し、必要に応じてユーザーが新しい選択範囲へ付け直せるようにします。</td>
     </tr>
   </tbody>
 </table>
 
-`ambiguous`と`detached`のレコードで古いアンカーを保持することには意味があります。後の改訂でその言葉が戻ってくることがあり（取り消し、マージの差し戻し）、保存した文脈があればそこで見つけられるからです。
+`ambiguous`や`detached`のレコードで古いアンカーを捨てずに残しておくことには大きな意味があります。後の改訂で（編集の取り消しやマージの差し戻しなどにより）元の文章が復活したとき、保存してある語句と文脈によって自動的に元の位置へ再接続できるからです。
 
-ホストが受け入れた修正を、ほかのアンカーと一緒に1つのトランザクションで書き込む例です。
+承認された修正をMarkdownに反映し、現在の改訂上のアンカーを一括で更新するトランザクションの例を見てみましょう。
 
 ```js
 import { applyEdits } from 'postext/annotate';
@@ -312,24 +318,24 @@ async function acceptCorrection(chapterId, correction) {
       });
     }
   });
-  return markdown; // 組み直し、それからマークを配置し直す
+  return markdown; // 組み直しを行ったあと、注釈マークを再配置する
 }
 ```
 
-`applyEdits`を通るのは、現在の改訂にあるアンカーだけです。古い改訂に残ったアンカー（ambiguousやdetachedのもの）は古いテキストを保ち、次に表示するときにもう一度解決されます。
+ここで`applyEdits`を通しているのは、現在の改訂上にあるアンカーだけです。過去の改訂にとどまっているアンカー（`ambiguous`や`detached`のもの）は元のスナップショットを保持したまま、次に章が開かれたタイミングで再度解決を試みます。
 
-レシピ[承認した変更を反映し、ほかのメモも一緒に移す](/ja/cookbook/applying-accepted-edits)は、この方法で修正を書き込んでいます。
+レシピ[承認した変更を反映し、ほかのメモも一緒に移す](/ja/cookbook/applying-accepted-edits)で、この一連のフローを実際に動く形で紹介しています。
 
 ## ホストが行っていない改訂
 
-`applyEdits`は、ホストが書き込む変更のためのものです。Markdownがほかの場所で変わったとき（著者のエディター、Gitのマージ、取り込み、翻訳ツール）には、編集のリストがありません。保存しているすべてのアンカーについて、新しいテキストに対して`resolveAnchor`を呼びます。
+`applyEdits`はホスト自身が編集を書き込む場合に適しています。一方、執筆者のローカルエディター、Gitマージ、CMSからのインポート、翻訳ツールなど、ホストの外側でMarkdownが更新された場合は、編集操作のリストが手元にありません。その場合は、保存しているアンカーに対して新しいテキストへ`resolveAnchor`を実行します。
 
 ```js
 import { resolveAnchor, textAnchor } from 'postext/annotate';
 
 function reanchor(markdown, revisionId, rows) {
   return rows.map((row) => {
-    if (row.revisionId === revisionId) return row;            // すでにこのテキストにある
+    if (row.revisionId === revisionId) return row;            // すでにこの改訂に配置済み
     const found = resolveAnchor(markdown, row.anchor);
     switch (found.status) {
       case 'exact':
@@ -344,26 +350,26 @@ function reanchor(markdown, revisionId, rows) {
 }
 ```
 
-こうした改訂についての方針です。
+外部からの改訂を扱う際は、次の方針をおすすめします。
 
-- **いつ解決するか**。アンカーが少ない章なら、新しい改訂のたびに。多い章なら、章を開いたときに。そうすれば、誰かが見るまで古い改訂の行には手を付けずに済みます。どちらの場合も、行はオフセットがどの改訂で数えられているかを示しています。
-- **どのテキストから**。保存した言葉と文脈から、現在のテキストに対して直接解決します。何改訂も遅れたアンカーも1回で解決でき、その間の改訂は要りません。
-- **混ざった履歴**。ホストが作った改訂（`edit_map`あり）とそうでない改訂が混ざっているとき、アンカーの外で保持しているオフセット（読者が読んでいる位置）は、ホストの改訂のmapを順に`mapOffset`で通せます。外で作られた最初の改訂で、それは探索になり、アンカーが必要になります。外の改訂に出会う可能性のあるホストは、見つけ直す必要があるものすべてについて、オフセットそのものではなくアンカーを保存します。
-- **大きく変わる改訂**（章の書き直し、翻訳、並べ替え）では、多くのアンカーが`orphaned`か`ambiguous`になります。それらを一覧にして人に置き直してもらいます。コードでいちばん近い候補に移してはいけません。
-- **外れたレコードを捨てない**。コメントはホストのものです。アンカーは、それをどこに描くかを示すだけです。
+- **即時解決か遅延解決か**：コメント数が少ない章であれば新しい改訂のたびに解決し、数百件ものアンカーがある章では、誰かがその章を開いたときに遅延解決すると効率的です。各レコードが自身の`revision_id`を持っているため、開かれるまで古い改訂の行に触れずに済みます。
+- **途中の版を飛ばして最新版へ直接解決する**：保存されている語句と文脈をもとに、現在の最新テキストに対して直接`resolveAnchor`を呼び出してください。5版遅れているアンカーであっても、中間の改訂を順番に再生する必要はなく1回で解決できます。
+- **ホスト改訂と外部改訂が混在する履歴**：ホストが作った改訂（`edit_map`あり）と外部からの改訂が混在する場合、アンカー以外のオフセット（読者のしおりなど）は、ホスト改訂のあいだは`mapOffset`を順にたどって進められます。しかし外部改訂を1つでもまたぐと文字列探索が必要になるため、外部編集があり得るシステムでは、残したい位置情報はすべて裸のオフセットではなくアンカーとして保存しておくのが確実です。
+- **大幅な書き換えへの対応**：章の全面的な書き直し、翻訳、構成の組み替えなどが行われたときは、多くのアンカーが`orphaned`や`ambiguous`になります。これらは一覧にまとめて人が手動で付け直せるようにし、コード側で「いちばん近そうな候補」へ自動的に推測移動させるのは避けてください。
+- **外れたレコードを削除しない**：コメントそのものはアプリケーションの大事なデータです。アンカーは、あくまで「ページのどこに描画するか」を示す位置情報に過ぎません。
 
 ## 章をまたぐ
 
-アンカーは1つの章のMarkdownで数えます。本全体のコメントを持つホストは、各アンカーの隣に章を保存し、その章のファイルに対して解決します。
+アンカーのオフセットは1つの章のMarkdownファイル内で数えられます。書籍全体にわたるコメントを管理する場合は、各アンカーに章の識別子を併せて保存し、必ずその章のファイルに対して解決を行ってください。
 
-- **章は位置ではなくidで指す**。ジオメトリの呼び出しとビューアーは、`chapter`と`ownChapter`を本の中での位置として受け取ります（[ページ上のテキスト](/ja/docs/integration-geometry#章と本)を参照）。アンカーにはホストの章のidを保存し、本を組むときにそれを位置に変えます。そうすれば、本の中で移動した章もコメントを保てます。
-- **運ばれてきたテキスト**。ビューアーが表示している章に別の章のテキストが含まれるときは、`caretAt`と選択範囲の`chapter`が、オフセットがどのファイルのものかを示します。そこで作ったアンカーは、画面上の章ではなく、その章のidで保存します。
-- **別の章に移ったテキスト**。Postextは一度に1つのファイルを探します。第3章から切り取って第5章に貼り付けた段落は、そのアンカーを第3章で`orphaned`にします。それを見つけたいホストは、本のほかの章に対して`resolveAnchor`を呼び、ちょうど1つの章が`exact`か`moved`を返したら、その移動を人に提案できます。
-- **分割や結合をした章**。新しいファイルをそれぞれ独立した改訂として扱います。古い章のアンカーを新しい各ファイルに対して解決し、どれにも置けなかった行はdetachedとして保持します。
+- **章は配列の並び順ではなく不変のIDで管理する**：ジオメトリ関数やビューアーは、`chapter`や`ownChapter`を「書籍内での数値インデックス」として受け取ります（[ページ上のテキスト](/ja/docs/integration-geometry#章と本)を参照）。アンカーのレコードにはホスト側の安定した章IDを保存しておき、組版時にそれを書籍内の位置へ変換してください。こうしておけば、章の順番を入れ替えてもコメントが迷子になりません。
+- **他の章から繰り越されてきたテキスト**：ビューアーが表示中のページに別の章のテキストが流し込まれている場合、`caretAt`や選択イベントが返す`chapter`プロパティが、そのオフセットが属する元のファイルを教えてくれます。そこで作成したアンカーは、表示中の章ではなく、`chapter`が指す元の章IDに紐づけて保存してください。
+- **別の章へ移動された文章**：Postextは一度に1つのファイルしか探索しません。第3章から切り取って第5章へ貼り付けた段落では、第3章側のアンカーは`orphaned`になります。章をまたいで復元したい場合は、書籍内の他の章に対して`resolveAnchor`を試し、ただ1つの章だけが`exact`または`moved`を返したときに「第5章へ移動しますか」とユーザーに提案できます。
+- **章の分割と結合**：分割や結合で生まれた新しいファイルは、それぞれ独立した改訂として扱います。旧章のアンカーを新しい各ファイルに対して解決し、どのファイルにも置けなかったレコードは`detached`として保持してください。
 
 ## レシピ集では
 
 - [改稿をまたぐアンカー：一致・移動・あいまい・孤立](/ja/cookbook/anchors-through-a-revision)
 - [承認した変更を反映し、ほかのメモも一緒に移す](/ja/cookbook/applying-accepted-edits)
-- [1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page)：`mapOffset`ですべての変更の向こうへ運ばれるキャレット。
+- [1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page)：`mapOffset`を使って、あらゆる編集の向こうへキャレットを運び続ける例です。
 - [ページでの編集を自分のモデルへ](/ja/cookbook/edits-into-your-own-model)

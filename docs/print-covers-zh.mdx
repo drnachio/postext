@@ -3,43 +3,45 @@
 export const metadata = {
   title: '印刷封面',
   sidebarTitle: '印刷封面',
-  description: '书的各个印刷版本，各有装订、ISBN和书脊；印厂的装订配置和纸张配置；带勒口、护封、书壳和环衬的封面版面；封面的设计与工艺；封面的Markdown文字；以及在沙盒、命令行和代码中制作封面',
+  description: '图书的印刷版本与装订、ISBN、书脊计算、印厂装订与纸张配置、平装/精装/护封/环衬展开版面、封面设计与工艺、封面文案、按需印刷模板，以及在沙盒、命令行和代码中的完整输出流程',
   lang: 'zh',
   lastUpdated: '2026-12-04',
   readingTime: '21 分钟',
   order: 42,
-  plainSummary: "本页介绍印刷书的封面：包住书页的那张纸，上面有封底、书脊和封面，有时还有勒口、护封或环衬。一本书可以印成几个版本，比如平装和精装，每个版本有自己的装订和自己的ISBN。Postext根据页数和纸张算出书脊的宽度，按印厂需要的尺寸做出整张版面，带出血和折线标记。封面的设计放在设置里，文字放在一篇Markdown文档里，书名和作者取自书本身的信息。本页说明如何在沙盒中、在命令行中和在代码中完成这些工作。",
+  plainSummary: "本页介绍如何为印刷图书设计与导出可直接付印的整张封面版面，涵盖封底、书脊、封面、前后勒口、护封、精装书壳与环衬。同一套内文书页可以对应平装、精装等多个印刷版本，各自拥有独立的装订规格、ISBN 与书脊厚度。Postext 会依据排定后的总页数和纸张克重与松厚度精确算出书脊宽度，并生成带有出血与折线标记的完整展开版面。封面视觉设计写入配置，封底简介与勒口文案放在一篇 Markdown 文档中，书名与作者则自动同步自书稿元数据，无论在沙盒、命令行还是代码中都能一气呵成。",
 };
 
 # 印刷封面
 
-**书的印刷版本写在它的`production`设置中；封面的设计是`cover`设置；封面的文字是书中的一篇Markdown文档。**
+**印刷版本写在 `production` 设置中，封面视觉设计写在 `cover` 设置中，封面文案则是与各章同存的一篇 Markdown 文档**。
 
-书页是一回事，包住书页的那张纸是另一回事。封面版面比两个页面还宽：封底、书脊和封面并排在上面，有时还有勒口；每次重印只要页数或纸张变了，它也跟着变。Postext用书的三个部分来做它：
+把内文书页排好只是印前工作的一半，制作包裹书芯的那张印刷封面，则是另一套截然不同的版面尺寸逻辑。整张封面展开后比两个内页宽得多——封底、书脊和正面封面并排印在同一张纸上，有时还带有勒口或书壳包边；只要后续修订增减了一个印张或更换了纸张，书脊宽度和整张版面尺寸就会随之联动。Postext 将封面拆解为三个职责清晰的部分来协同完成：
 
-- **生产信息**：书印成的各个版本（平装、精装），每个版本有自己的装订、ISBN和书脊。它属于书，不属于书的设计，书页的排版完全不读它。
-- **封面的设计**：底色、图片、色块、标志、文本框和工艺，放在版面的各个区域上。它是设计的一部分，书的所有版本共用，同一丛书的各本书也可以共用。
-- **封面的文字**：一篇Markdown文档，每个区域一个块。它留空的封面和书脊，在每次生成时取书的元数据中的书名、副标题和作者，所以改正书名后封面自动更新，不用复制。
+- **生产规格**（`production`）：登记本书的各个印刷版本（如平装、精装或按需印刷版），各自绑定装订方式、ISBN 与书脊参数。它属于印制工艺信息而非版式设计，内文书页排版时不会读取它。
+- **封面设计**（`cover`）：放置于各区域上的底色、插图、色块、几何形状、标志、文本框与印后工艺。它归属设计层，因此同一套封面设计既能复用在多个装订版本上，也能套用到整套丛书的各分册中。
+- **封面文案**：一篇普通的 Markdown 文档，按区域划分块内容。只要将正面封面和书脊留空，引擎每次构建时都会直接从书稿元数据读取书名、副标题与作者——定稿前改动书名时封面会自动更新，无需手动复制粘贴。
 
-封面由排书页的同一个引擎按这三部分排出，PDF带着版面的出血和折线标记交给印厂。
+最终，排内文的同一个引擎会依据这三部分信息组出整张封面，并导出带有标准出血与折线标记的印刷级 PDF 交付印厂。
 
 <YouTubeVideo film="printCovers" />
 
+<Illustration name="PrintCoverSpread" data='{"title":"可直接付印的整张封面展开版面结构","desc":"展开版面包含外侧出血、前后勒口、带ISBN的封底、依页数与纸厚算出的书脊以及正面封面。","caption":"Postext根据页数与纸张自动计算精确书脊宽度，并输出带折线与裁切标记的完整版面。","bleed":"外侧出血（3–5 mm）与折线标记","backFlap":"后勒口","backCover":"封底","spine":"书脊","spineFormula":"书脊 = 纸张张数 × 纸厚 + 余量","frontCover":"封面","frontFlap":"前勒口","isbn":"ISBN"}' />
+
 ## 一步一步做封面
 
-从一本书到交给印厂的版面，按下面的顺序做。每一步在下文都有对应的一节。
+从内文书稿到可交付印厂的封面 PDF，按以下七步推进。下文各节会展开讲解每一步的细节。
 
-1. **给书设定纸张**。在`folio.paper`中写上印书页所用纸张的克重和松厚度。书脊按它计算，纸张写错，书脊也跟着错。
-2. **添加一个版本**。在`production.versions`中加一项，带`id`、`name`和`binding`：无线胶装的平装用`perfect`，精装用`case-flat`。它的`isbn`印出条码；`flaps: true`加上勒口，在精装书上则是护封。
-3. **看版面**。`postext cover book.postext -o cover.pdf`或沙盒的封面面板把它排出来。书名、副标题和作者已经在封面和书脊上，取自书的第一章的前置元数据。
-4. **写文字**。封底的简介和勒口的文字写在封面的Markdown中，每个区域一个`:::frame{slot="…"}`。封面或书脊要写别的内容时，也给它一个框。
-5. **设计封面**。底色、图片和放在各区域上的项目写在`cover`中。要在区域内单独占一个位置的文字，用文本框。
-6. **添加工艺**，即印厂在印完油墨后加上的上光、烫印、凸印或凹印。
-7. **看检查**，改正它们报告的问题，然后把PDF发给印厂。印厂给出自己的尺寸时，把它们写进一个装订配置，再重新生成版面。
+1. **设定内文纸张**：在 `folio.paper` 中填好内文用纸的克重与松厚度。书脊宽度完全据此计算——纸张参数准确，书脊才不会出错。
+2. **添加印刷版本**：在 `production.versions` 中新增版本条目，填写 `id`、`name` 与 `binding`（无线胶装平装用 `perfect`，平脊精装用 `case-flat`）。填入 `isbn` 即可自动生成条码；设置 `flaps: true` 则为平装加上勒口，或为精装加上护封。
+3. **预览整张版面**：运行 `postext cover book.postext -o cover.pdf` 或打开沙盒的**封面**面板即可查看效果。此时书名、副标题与作者已经自动排上了正面封面和书脊，直接取自第一章的前置元数据。
+4. **撰写封面文案**：在封面 Markdown 文档中用 `:::frame{slot="…"}` 为封底简介和勒口填入文案。只有需要覆盖元数据默认排法时，才需为正面封面或书脊单独写框。
+5. **设计视觉版面**：在 `cover` 中配置底色、主视觉图、装饰元素以及需要精确定位的文本框。
+6. **添加印后工艺**：指定印刷完成后追加的局部上光、烫印、凸印或凹印。
+7. **核对检查项**：修正所有检查提示后导出 PDF。若印厂发来了自己的装订尺寸表，将其存为装订配置并重新生成即可。
 
 ## 书的版本
 
-一个版本就是某一种装订做出来的书。一部小说同时出平装和精装，就是同一套书页上的两个版本：各有自己的装订、ISBN和封面版面。
+一个印刷版本对应图书的一种实体装订形态。例如一部小说同时发行平装版与精装版，它们共享同一套内文书页，只需在 `production.versions` 中各建一条记录，分别拥有自己的装订方式、ISBN 与封面版面。
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -61,20 +63,20 @@ const config: PostextConfig = {
 };
 ```
 
-每个版本用配置的id指定装订，也可以直接带上配置本身。各个字段：
+每个版本既可以通过 `id` 引用装订配置，也可以直接内联配置对象。各字段含义如下：
 
-- `id`和`name`：如何选择这个版本（命令行的`--print-version`）以及显示的名称。
-- `binding`：装订配置（见下文）。
-- `isbn`：这个版本的ISBN，ISBN-10或ISBN-13，带不带连字符都可以。一本书的每种装订各有一个ISBN。有效的ISBN会以条码印在最外层版面的封底上：精装带护封时印在护封上，否则印在书壳或平装封面上。
-- `isbnAddOn`：印在条码后面的五位数字。西班牙的附加码不带价格：ISBN机构只允许以9开头的附加码，供出版社自用（`90000`表示无价格）。
-- `workIsbn`：整部作品的ISBN，用于丛书中的一卷或多卷本作品的一卷。条码用这一卷的`isbn`，这个ISBN以文字印在条码旁边。没有设它时，那里印丛书的`isbn`。
-- `flaps`：平装书上是勒口；精装书上是护封。
-- `caseMaterial`：精装书壳的材料，`printed`（印好的封面覆膜后裱在纸板上，默认）或`cloth`（布面烫印，通常外加护封）。
-- `overrides`：这个版本自己设定、覆盖配置的尺寸（mm），用于印厂对这一本书要求不同中缝等情况。
-- `spineOverride`：印厂给出的书脊宽度（mm），代替计算值。
-- `spineText`：书脊文字的排法：`direction`为由上往下（`topToBottom`，ISO 6357规定的方向，也是默认值，书封面朝上平放时读来是正的）或由下往上（`bottomToTop`，西班牙较老的做法，也是用西里尔字母书写的语言的书的默认值，postext 1.100起）；`minSpine`是能印文字的最窄书脊（默认6 mm）。由上往下的方向自postext 1.93起成为默认值；在1.92中，没有设方向的书脊由下往上排，所以那时做的书要保留由下往上的书脊，就写明`bottomToTop`。
+- `id` 与 `name`：版本标识符（用于命令行 `--print-version`）及界面显示名称。
+- `binding`：所采用的装订配置（见下文）。
+- `isbn`：该版本的 ISBN-10 或 ISBN-13（是否带连字符均可）。每种装订形态应有独立 ISBN。有效的 ISBN 会自动生成可扫描条码并印在最外层版面的封底上：精装带护封时印在护封封底，否则印在书壳或平装封底。
+- `isbnAddOn`：紧跟在主条码后的五位附加码。按西班牙 ISBN 机构规范，附加码不标定价，仅允许出版社使用 `9` 开头的编码（`90000` 表示无定价）。
+- `workIsbn`：全套作品的共用 ISBN，适用于丛书分册或多卷本中的某一卷。条码本身编码本卷的 `isbn`，而 `workIsbn` 会以文字形式印在条码旁；若未设置，则回退印出丛书的 `isbn`。
+- `flaps`：在平装书上启用前后勒口；在精装书上则为书壳外加护封。
+- `caseMaterial`：精装书壳包材，可选 `printed`（印好的面纸覆膜后裱在纸板上，默认）或 `cloth`（布面烫印，通常外包护封）。
+- `overrides`：仅对该版本生效的毫米尺寸覆盖，适合印厂对特定单书要求调整中缝宽度等情形。
+- `spineOverride`：直接填入印厂实测给出的书脊宽度（mm），取代自动计算值。
+- `spineText`：书脊文字排法。`direction` 支持由上往下（`topToBottom`，符合 ISO 6357 国际标准，封面朝上平放时文字正读，自 postext 1.93 起为默认值）和由下往上（`bottomToTop`，西班牙传统做法，亦是自 postext 1.100 起西里尔字母图书的默认值）；`minSpine` 设定允许印字的最小书脊宽度（默认 6 mm）。由于 postext 1.92 曾以由下往上为默认方向，若需保持当时旧书的书脊朝向，请显式写明 `bottomToTop`。
 
-`production.collection`指定书所属的丛书或多卷本作品：
+`production.collection` 用于声明图书所属的丛书或多卷本系列：
 
 ```ts
 production: {
@@ -91,28 +93,28 @@ production: {
 },
 ```
 
-- `name`：丛书的名称。
-- `isbn`：整部作品的ISBN；版本没有自己的`workIsbn`时，以文字印在该版本的条码旁边。
-- `catalogue`：丛书的书目，按顺序排列，每一项有`id`、`title`和可选的图片`resource`（通常是那本书的封面）。封面文字中的`::catalogue`把书目排成文字行，设计中的`catalogue`元素把它们排成图片，放在环衬或封底上。
-- `volume`：书目中就是本书的那一项的`id`，书目排在哪里，这一项就在哪里突出显示。`volume`不对应任何一项时，配置检查会报告。
+- `name`：丛书名称。
+- `isbn`：全套丛书或作品的总 ISBN；当单个版本未填写 `workIsbn` 时，会以文字印在条码旁。
+- `catalogue`：按顺序列出丛书书目，每项包含 `id`、`title` 以及可选的封面图片 `resource`。在封面 Markdown 中写入 `::catalogue` 可将其排成书目列表；在设计层添加 `catalogue` 元素则能把各分册封面排成缩略图网格，印在环衬或封底上。
+- `volume`：指明当前这本书在书目中对应的 `id`，凡是排印书目的位置都会高亮标出本卷。若 `volume` 找不到对应条目，配置检查会发出提示。
 
 ### 装订配置
 
-装订配置描述一家印厂如何装订：一种装订样式、它的尺寸以及能做什么。Postext为每种样式自带一个通用配置，按16页一个印张计算：
+装订配置描述一家印厂具体的装订工艺、默认公差尺寸以及设备可承印的尺寸范围。Postext 为四种主流装订方式内置了通用预设，均按每印张 16 页计算：
 
 <table>
   <thead>
     <tr><th>Id</th><th>样式</th><th>说明</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>书脊上胶的平装（PUR胶或热熔胶），即无线胶装。书脊宽度3至50 mm。</td></tr>
-    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>锁线平装。</td></tr>
+    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>无线胶装平装（PUR 胶或热熔胶），适用书脊宽度 3–50 mm。</td></tr>
+    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>锁线平装（锁线胶订）。</td></tr>
     <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>平脊精装。</td></tr>
     <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>圆脊精装。</td></tr>
   </tbody>
 </table>
 
-这些配置的尺寸取自印厂和装订厂公开的规格；各家说法不一时，取多数给出的数值。它们只是起点。印厂自己的数据放在书的配置中，即`production.bindings`，它随书一起走，文件包在别处打开时也能找到：
+这些预设尺寸综合自多家印厂与装订厂的公开规范（各家有差异时取业界主流数值），它们是良好的起点；真正要付印时，建议将合作印厂提供的参数写入图书配置的 `production.bindings` 中，这样参数会随 `.postext` 文件包一同流转，无论在何处打开都能直接复用：
 
 ```ts
 production: {
@@ -129,59 +131,59 @@ production: {
 },
 ```
 
-- `style`：`perfect`、`sewnSoftcover`、`caseFlat`或`caseRound`。
-- `signature`：每个印张的页数。计算书脊时页数向上补足为整数个印张，检查会说明因此增加了多少空白页。
-- `measures`：没写的尺寸取该样式的默认值。
-- `accepts`：印厂能装订的最小和最大成品尺寸（`trim.min`、`trim.max`，各有以mm计的`width`和`height`），以及最窄和最宽的书脊（`spine.min`、`spine.max`）。超出范围的书会得到一条检查，而不是一个没人能装订的封面。
+- `style`：`perfect`、`sewnSoftcover`、`caseFlat` 或 `caseRound`。
+- `signature`：每个印张包含的页数。计算书脊时总页数会向上补足为整数个印张，检查面板也会提示因此多出的空白页数。
+- `measures`：未显式填写的尺寸会自动沿用对应装订样式的默认值。
+- `accepts`：印厂设备能装订的成品开本上下限（`trim.min`、`trim.max`，均以 mm 指定 `width` 与 `height`）以及书脊厚度范围（`spine.min`、`spine.max`）。一旦超出范围，检查面板会及时报警，避免做出印厂无法装订的版面。
 
-所有尺寸都以mm计，有三种写法，好让一个配置适用于各种开本：
+所有尺寸均以毫米（mm）计，并支持三种表达方式，让一套配置能适配不同开本：
 
-- **一个数**：任何开本都一样（例如3 mm的飘口）。
-- **分档**：一个`{ upTo: { width, height }, mm }`列表，取成品尺寸能放进其`upTo`的第一档；最后一档不写`upTo`，用于更大的开本。大开本书要加厚纸板的印厂就这样写。
-- **成品尺寸的比例**：`{ ratio, of, min, max }`，成品`width`（默认）或`height`的一个比例，限制在`min`和`max`之间。勒口通常这样写。
+- **固定数值**：无论开本大小始终采用同一毫米数（例如 3 mm 的飘口）。
+- **分档取值**：一个 `{ upTo: { width, height }, mm }` 列表，选取能容纳当前成品尺寸的第一档；最后一档省略 `upTo` 用来兜底更大开本。印厂按开本大小选用不同厚度纸板时正适合这种写法。
+- **按成品尺寸比例**：`{ ratio, of, min, max }`，取成品 `width`（默认）或 `height` 的指定比例，并钳制在 `min` 与 `max` 之间。勒口宽度通常这样设定。
 
 <table>
   <thead>
     <tr><th>尺寸</th><th>适用于</th><th>说明</th><th>默认值</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>spineAllowance</code></td><td>全部</td><td>加在书页厚度上的量：胶、锁线，平装书还有绕过书脊的封面卡纸。</td><td>0.5</td></tr>
-    <tr><td><code>bleed</code></td><td>平装</td><td>封面版面四周的出血。</td><td>3</td></tr>
-    <tr><td><code>hingeScore</code></td><td>平装</td><td>铰链压痕到书脊每条折线的距离（0：只在书脊处压痕）。</td><td>6</td></tr>
-    <tr><td><code>flapWidth</code></td><td>平装</td><td>每个勒口的宽度。</td><td>宽度的2/3，至少65</td></tr>
-    <tr><td><code>flapFoldInset</code></td><td>平装</td><td>每块封面比成品窄多少，使勒口正好折在书口内侧。</td><td>2</td></tr>
-    <tr><td><code>board</code></td><td>精装</td><td>纸板厚度。</td><td>150 × 230以内为2，216 × 280以内为2.5，更大为3</td></tr>
-    <tr><td><code>square</code></td><td>精装</td><td>纸板在天头、地脚和书口处超出书页的宽度（飘口）。</td><td>3</td></tr>
-    <tr><td><code>joint</code></td><td>精装</td><td>每块纸板与书脊之间的中缝。</td><td>7</td></tr>
-    <tr><td><code>turnIn</code></td><td>精装</td><td>封面材料绕纸板向内折的包边。</td><td>15</td></tr>
-    <tr><td><code>boardSetback</code></td><td>精装</td><td>每块纸板在书脊一侧比成品窄多少，然后在书口处加上飘口。</td><td>7</td></tr>
-    <tr><td><code>caseSpineAllowance</code></td><td>精装</td><td>书脊纸板宽度在书页和两块纸板之外再加的量。</td><td>0</td></tr>
-    <tr><td><code>roundSpineAllowance</code></td><td>圆脊精装</td><td>为圆脊在平脊书壳书脊上加的量。</td><td>3</td></tr>
-    <tr><td><code>jacketFoldAllowance</code></td><td>护封</td><td>每个书口折处多出的宽度，用来包住纸板。</td><td>3</td></tr>
-    <tr><td><code>jacketFlapWidth</code></td><td>护封</td><td>护封每个勒口的宽度。</td><td>宽度的2/3，至少80</td></tr>
-    <tr><td><code>jacketBleed</code></td><td>护封</td><td>护封四周的出血。</td><td>3</td></tr>
-    <tr><td><code>endpaperGlueStrip</code></td><td>环衬</td><td>沿折线粘在书页上的胶条。</td><td>5</td></tr>
-    <tr><td><code>endpaperBleed</code></td><td>环衬</td><td>天头、地脚和书口处的出血（折线处没有）。</td><td>3</td></tr>
-    <tr><td><code>safeMargin</code></td><td>全部</td><td>每条折线、压痕、中缝和裁切线内侧不放文字的距离。</td><td>5</td></tr>
-    <tr><td><code>designMargin</code></td><td>全部</td><td>设计超出裁切线绘制多远，再往外由镜像出血接手（见下文）。</td><td>5</td></tr>
+    <tr><td><code>spineAllowance</code></td><td>全部</td><td>叠加在书芯厚度上的工艺余量：胶层、锁线，以及平装书绕过书脊的封面卡纸厚度。</td><td>0.5</td></tr>
+    <tr><td><code>bleed</code></td><td>平装</td><td>封面版面四周预留的出血宽度。</td><td>3</td></tr>
+    <tr><td><code>hingeScore</code></td><td>平装</td><td>书脊两侧的侧压痕距书脊折线的距离（设为 0 表示仅在书脊折线处压痕）。</td><td>6</td></tr>
+    <tr><td><code>flapWidth</code></td><td>平装</td><td>前后勒口各自的宽度。</td><td>成品宽度的 2/3，至少 65</td></tr>
+    <tr><td><code>flapFoldInset</code></td><td>平装</td><td>前后封面比成品略微收窄的量，好让勒口折进后不至于在切口露边。</td><td>2</td></tr>
+    <tr><td><code>board</code></td><td>精装</td><td>灰纸板厚度。</td><td>150 × 230 以内为 2，216 × 280 以内为 2.5，更大为 3</td></tr>
+    <tr><td><code>square</code></td><td>精装</td><td>纸板在天头、地脚与书口三边超出书芯的飘口宽度。</td><td>3</td></tr>
+    <tr><td><code>joint</code></td><td>精装</td><td>每块纸板与书脊之间预留的中缝（槽沟）宽度。</td><td>7</td></tr>
+    <tr><td><code>turnIn</code></td><td>精装</td><td>封面面纸或布料绕过纸板边缘折向内侧的包边宽度。</td><td>15</td></tr>
+    <tr><td><code>boardSetback</code></td><td>精装</td><td>每块纸板在靠书脊一侧相对成品裁切线的缩进量，同时在书口加上飘口。</td><td>7</td></tr>
+    <tr><td><code>caseSpineAllowance</code></td><td>精装</td><td>书脊纸板（中径条）在书芯厚度与两块纸板之外额外增加的余量。</td><td>0</td></tr>
+    <tr><td><code>roundSpineAllowance</code></td><td>圆脊精装</td><td>圆脊书壳在平脊计算宽度基础上为弧度增加的余量。</td><td>3</td></tr>
+    <tr><td><code>jacketFoldAllowance</code></td><td>护封</td><td>护封在切口折弯处多出的宽度，用于包裹纸板厚度。</td><td>3</td></tr>
+    <tr><td><code>jacketFlapWidth</code></td><td>护封</td><td>护封前后勒口各自的宽度。</td><td>成品宽度的 2/3，至少 80</td></tr>
+    <tr><td><code>jacketBleed</code></td><td>护封</td><td>护封四周预留的出血宽度。</td><td>3</td></tr>
+    <tr><td><code>endpaperGlueStrip</code></td><td>环衬</td><td>沿折线涂胶粘在书芯首尾页上的胶条宽度。</td><td>5</td></tr>
+    <tr><td><code>endpaperBleed</code></td><td>环衬</td><td>环衬天头、地脚与书口处的出血（中缝折线处不设出血）。</td><td>3</td></tr>
+    <tr><td><code>safeMargin</code></td><td>全部</td><td>折线、压痕、中缝与裁切线内侧不建议放置文字的安全边距。</td><td>5</td></tr>
+    <tr><td><code>designMargin</code></td><td>全部</td><td>设计画面需绘制到裁切线外多远，再往外则由镜像出血接手延伸（见下文）。</td><td>5</td></tr>
   </tbody>
 </table>
 
 ### 纸张与书脊
 
-书脊等于书页的厚度加上装订的余量。一张纸（两页）的厚度是纸张克重乘以松厚度，单位为微米：90 g/m²、松厚度1.3的纸，一张厚0.117 mm。页数是排好的书的页数，向上补足为整数个印张。每一页按它自己的纸张计算：书的纸张是`folio.paper`，用另一种纸的一段页面（`:::paper`块、一组铜版纸插页）按自己的纸张计算，规则与[Folio](/zh/docs/configuration-html-folio-epub)显示书本时相同。
+书脊宽度等于内文书芯厚度加上装订工艺余量。单张纸（正反两页）的厚度（微米）等于克重乘以松厚度：例如 90 g/m²、松厚度 1.3 的纸，一张纸厚 0.117 mm。计算时以排定后的书稿页数向上补足为整数个印张，且每一页都按其实际用纸计算——全书默认采用 `folio.paper`，而中途切换纸张的区段（如 `:::paper` 块或一组铜版纸彩插）则各自按对应纸张计厚，规则与 [Folio](/zh/docs/configuration-html-folio-epub) 渲染立面书本时完全一致。
 
-所以书脊跟着书走。一次修改增加了一个印张，书脊就变宽，版面也变宽，放在封面或封底上的每个元素都随所在区域移动。印厂量了样书给出数字时，用`spineOverride`设定它，检查会同时记下两个数。书脊窄于`spineText.minSpine`时不印文字。
+因此，书脊宽度会随内文动态变化：一旦修改增减了一个印张，书脊与整张展开版面就会自动加宽或收窄，摆放在封面和封底上的各个设计元素也会跟随所在区域同步平移。如果印厂打样后实测给出了更准的数值，在版本的 `spineOverride` 中填入即可，检查面板会同时列出计算值与实测值供核对。若书脊窄于 `spineText.minSpine`，书脊上将不会印出文字。
 
-书用到的纸张也可以保存为配置，放在`production.papers`中：Folio认识的纸种（`type`、`grammage`、`bulk`，以及表面和色调），加上`id`、`name`、供应商`supplier`和商品名`commercialName`。
+书中用到的纸张规格也可以登记到 `production.papers` 中复用：除 Folio 识别的纸张属性（`type`、`grammage`、`bulk`，以及表面和色调）外，还可附带 `id`、`name`、供应商 `supplier` 与商品名 `commercialName`。
 
 ### 在书之间传递配置
 
-装订配置和纸张配置可以在书之间、在人之间传递，形式是一个`.postext-production.json`文件。`exportProductionProfiles(papers, bindings)`写出这个文件，`importProductionProfiles(data)`把它读回来，并报告略过了哪些条目及原因。沙盒的封面面板有这两个按钮。
+装订配置与纸张配置可以导出为 `.postext-production.json` 文件，方便在不同的书稿或团队成员之间流转共享。代码中可用 `exportProductionProfiles(papers, bindings)` 导出、用 `importProductionProfiles(data)` 导入（导入结果会报告哪些条目因重复或无效被略过及原因）；在沙盒的封面面板里也直接提供了导入与导出按钮。
 
 ## 版面及其区域
 
-版面由并排的几块区域（zone）组成，每块就是版面折好后的某个部分：
+整张封面版面由若干并排的区域（zone）拼合而成，每个区域对应折叠或裱糊后书本的一个面：
 
 <table>
   <thead>
@@ -195,13 +197,13 @@ production: {
   </tbody>
 </table>
 
-平装版本只有一张版面，就是封面。精装有书壳；`flaps`打开时还有护封；另有前环衬和后环衬。从右到左排的书（以及右侧装订的书：竖排的中文或日文书，或设了`page.binding: 'right'`的书）版面是镜像的：封面在左，封底在右。竖排书的各区文字竖排，书脊文字顺着书脊向下排，不旋转，因此`spineText.direction`不起作用。
+平装版只有一张展开封面；精装版则包含书壳、前后环衬，开启 `flaps` 时还会多出一张护封。对于从右向左阅读的书，以及右侧装订的书（如竖排中文或日文书，或显式设置 `page.binding: 'right'` 的书），展开版面会整体镜像：正面封面在左，封底在右；竖排书各区域的文字均按竖排处理，书脊文字顺着书脊由上而下直排且不旋转，此时 `spineText.direction` 不会生效。
 
-每个区域内有安全区，距每条折线和裁切线`safeMargin`，书脊横向另有更窄的边距。沙盒在版面上画出折线、压痕和安全区；PDF在出血外的辅助区画出折线标记。
+每个区域内部都划有安全区，距每条折线和裁切线留出 `safeMargin`（书脊横向另有更窄的边距）。沙盒会在版面上直观画出折线、压痕线与安全区；导出 PDF 时，折线标记会落在出血之外的辅助区中。
 
 ## 封面的设计
 
-`cover`设置是封面的设计。和设计的其他部分一样，它不规定封面上写什么，只规定封面的样子，也不改变书页的排版：
+`cover` 配置负责封面的视觉呈现。与配置中的其他设计属性一样，它只管“怎么好看”、不管“写什么文字”，也不会反过来影响内文书页的排版：
 
 ```ts
 cover: {
@@ -214,19 +216,19 @@ cover: {
 },
 ```
 
-- `background`：整张版面的底色。
-- `image`：书中的一张位图或SVG资源，铺满整张版面（`area: 'sheet'`，默认）或只铺满封面（`'front'`），以`focus`（图片的比例坐标）为中心裁切。
-- `zones`：每个区域的底色，叠在版面的底色和图片之上。
-- `verticalAlign`：每个区域的文字在区域中的位置：`top`（默认）、`middle`或`bottom`。书脊的文字总是横向居中。
-- `barcodeMagnification`：条码相对于标准尺寸的大小，0.8至2（默认1）。低于0.8时按0.8设置，检查会说明。
-- `barcode`：条码的位置：`zone`（默认 `back`）、`edge`（条码的同名点固定在该区域安全区的哪个点上，默认 `bottom-right`，即靠书脊和底边的角），以及从那里移动的 `x`、`y`（毫米）。`{ edge: 'bottom-left', y: -30 }` 把它放在切口一侧、底边以上 30 毫米处，任何开本都一样。 右翻书的边按版面平放时的方向读取：封底在书脊右侧，所以靠书脊的角是 `bottom-left`。超出区域安全区的位置会保留，检查会说明。
-- `mirrorMargin`：镜像出血（见下文）。
+- `background`：整张版面的底层底色。
+- `image`：选用书内的一张位图或 SVG 资源，默认铺满整张版面（`area: 'sheet'`），也可设为仅铺满正面封面（`'front'`），并以 `focus`（按图片宽高比例指定的焦点坐标）为中心自动裁切。
+- `zones`：为特定区域单独覆写底色，叠在整张底色与主视觉图之上。
+- `verticalAlign`：各区域内文字的垂直对齐方式，可选 `top`（默认）、`middle` 或 `bottom`。书脊文字始终保持横向居中。
+- `barcodeMagnification`：条码相对标准尺寸的缩放倍率，允许范围 0.8 至 2（默认 1）。低于 0.8 时会自动钳制到 0.8 并在检查面板中提示。
+- `barcode`：精细控制条码位置，包括 `zone`（默认 `back`）、`edge`（条码的对应角点对齐该区域安全区的哪个角点，默认 `bottom-right`，即紧靠书脊与底边的角落）以及偏移量 `x`、`y`（毫米）。例如 `{ edge: 'bottom-left', y: -30 }` 在任何开本下都会把条码摆在切口一侧、底边以上 30 毫米处。右翻书的方向按版面平放时的视觉左右读取——此时封底位于书脊右侧，因此靠书脊的底角是 `bottom-left`。若把条码移出区域安全区，引擎会保留你的设置并给出一条提示。
+- `mirrorMargin`：镜像出血边距（见下文）。
 
 ### 元素、效果和标志
 
-在底色之上，设计放置三个项目列表，每个列表从后往前画：`elements`在文字下方，`effects`在文字上方，`logos`在最上面。一个项目是一张图片（`kind: 'image'`，带`resourceId`）、一个色块（`'box'`）、一个色形（`'shape'`）或丛书的书目（`'catalogue'`，见下文），并有一个由字母、数字、`-`和`_`组成的`id`。
+在底色之上，设计层按顺序叠放三个项目列表，每个列表内部从后往前绘制：`elements` 位于文字下方，`effects` 覆盖在文字上方，`logos` 处于最顶层。每个项目可以是一张图片（`kind: 'image'`，关联 `resourceId`）、矩形色块（`'box'`）、矢量形状（`'shape'`）或丛书书目网格（`'catalogue'`，见下文），并通过由字母、数字、`-` 与 `_` 组成的 `id` 唯一标识。
 
-项目按所在区域定位，所以书脊变宽或装订改变时，它随区域移动：
+项目坐标锚定在所属区域上，因此当书脊变宽或换用不同装订时，它们会跟着各自所在的区域自动位移：
 
 ```ts
 elements: [
@@ -240,20 +242,20 @@ logos: [{ id: 'publisher', kind: 'image', zone: 'spine', x: 1, y: 205, width: 8,
   resourceId: 'logo', clearance: 2 }],
 ```
 
-- `zone`、`x`、`y`、`width`、`height`：它的框，以mm计，从区域左上角算起。它可以超出区域，伸到相邻区域或出血里。
-- `basis`：放置它时所在区域的尺寸。书的开本变了或书脊变宽，区域尺寸不同时，项目随之缩放：色块和色形在两个方向上分别缩放，图片以中心为基准等比缩放。不写时，项目保持放置时的样子。
-- `to`：跨区域的色块或色形，比如从封底贯穿到封面的色带：它的右边缘，以mm计，从它结束的区域的左边算起（`to.zone`、`to.x`），以及放置时那个区域的宽度（`to.basis`）。这样两条边各自跟随自己的区域。
-- `color`和`opacity`：色块或色形的颜色，以及任何项目的不透明度（0至1）。图片保留自己的透明度。
-- `fit`：图片如何填充它的框：完整放在框内（`contain`，默认）或铺满框并裁切（`cover`）。
-- `path`：由节点画出的形状，坐标是框的比例（0, 0为左上角；1, 1为右下角），所以形状随框伸缩。每一部分有自己的`nodes`，是闭合的（`closed`）或开放的；节点有`x`和`y`，以及进入它的曲线控制柄（`in`）和离开它的控制柄（`out`）。
-- `outline`：从图片描出的闭合多边形，坐标是框的比例，用于做成图片形状的半透明层或工艺。
-- `clip`：按轮廓裁切的图片，使图片只在插图自身的形状内显示。
-- `bleed`：超出镜像出血的设计边距之后，`mirror`（默认）让项目随底色镜像出去；`own`按原样绘制，盖在镜像之上。
-- `clearance`（标志）：标志四周不许别的东西进入的空白，以mm计。
+- `zone`、`x`、`y`、`width`、`height`：元素外框，以 mm 为单位，从所属区域左上角起算。允许越出当前区域边缘，延伸到邻近区域或出血区内。
+- `basis`：摆放该元素时所参照的区域原始宽高。如果后续书稿更换了开本或书脊宽度变化，元素会按比例同步缩放——色块和色形在横纵两个方向分别缩放，图片则以中心为基准等比缩放。不设置时保持绝对毫米尺寸不变。
+- `to`：用于贯穿多个区域的色带或形状（例如从封底横跨书脊延伸到封面的腰封色带）。用 `to.zone`、`to.x`（以及可选的 `to.basis`）指定右边缘在目标区域内的位置，这样色带的左右两边就能各自紧随对应区域伸缩。
+- `color` 与 `opacity`：色块或色形的颜色，以及任意元素的不透明度（0 至 1；图片自身带有的透明通道也会保留）。
+- `fit`：图片填充外框的方式，可选完整嵌入框内留白（`contain`，默认）或等比撑满外框并裁切多余部分（`cover`）。
+- `path`：自定义矢量节点路径，坐标采用外框比例（`0, 0` 为左上角，`1, 1` 为右下角），从而能随外框自适应伸缩。每段子路径可设是否闭合（`closed`），节点数组 `nodes` 中每个节点包含 `x`、`y` 以及入线/出线贝塞尔控制柄（`in`、`out`）。
+- `outline`：从图片轮廓提取出的闭合多边形（同样以框比例表示），常用于制作贴合插图轮廓的半透明垫底或局部工艺范围。
+- `clip`：按轮廓裁切图片，使图片只显示在主体轮廓内部。
+- `bleed`：超过镜像出血的设计边距后，默认（`mirror`）会随底色一同向外镜像延伸；设为 `own` 则原样绘制，叠在镜像层之上。
+- `clearance`（仅标志）：标志四周要求留出的最小净空距离（mm），避免其他图文贴得太近。
 
-色块或色形还可以带上页面框样式画不出的效果：`radius`是圆角半径（mm），`stroke`是边框（`color`和以mm计的`width`），`gradient`是从它的颜色渐变到`to`，角度为`angle`度（0：从左到右；90：从上到下），`shadow`是阴影（`color`、`opacity`、以mm计的偏移`x`和`y`，以及柔和程度`blur`）。有渐变或阴影的项目会变成单独的一张图片，按PDF的分辨率绘制。
+色块与色形还支持页面框样式无法实现的视觉修饰：`radius`（圆角半径，mm）、`stroke`（描边，含 `color` 和毫米 `width`）、`gradient`（从当前 `color` 渐变到 `to`，角度 `angle` 为 `0` 表示从左到右、`90` 表示从上到下）以及 `shadow`（投影，含 `color`、`opacity`、毫米偏移 `x`/`y` 与羽化半径 `blur`）。带有渐变或投影的元素在导出时会按 PDF 输出分辨率栅格化为独立图像。
 
-`catalogue`项目把丛书各书的图片排成网格，放在自己的框内，这样不必逐一摆放封面，就能在环衬上展示整套丛书：
+`catalogue` 元素能将丛书所有分册的封面自动排进一个网格框内，省去逐张摆图的繁琐，非常适合印在环衬或封底宣传整套丛书：
 
 ```ts
 elements: [
@@ -262,21 +264,21 @@ elements: [
 ],
 ```
 
-- `columns`：每行的图片数（默认所有书排成一行）。
-- `gap`：图片之间的间距，以mm计（默认3）。
-- `first`和`last`：显示的第一本和最后一本，按它们在书目中的位置从1数起，用来把很长的书目分到两页上（默认全部）。
-- `fit`：每张图片裁切后铺满自己的格子（`cover`，这里的默认值），或者完整放进格子里（`contain`）。
-- `stroke`和`radius`：围住本书（`collection.volume`）的边框。没有`stroke`时不加标记。
+- `columns`：每行摆放的分册数（默认全部排成单行）。
+- `gap`：网格间距，以 mm 计（默认 3）。
+- `first` 与 `last`：起始与结束展示的书目序号（按 `catalogue` 顺序从 1 起算），方便把很长的书目拆分排在前后两张环衬上（默认展示全部）。
+- `fit`：单本封面缩略图如何填充网格单元，在此默认撑满裁切（`cover`），也可设为完整显示（`contain`）。
+- `stroke` 与 `radius`：用于框出“本书”（`collection.volume`）的高亮边框；未设 `stroke` 时不加高亮框。
 
-没有`resource`的书留下空格子，没有书目的丛书什么也不画。带`basis`时，各格子和项目本身一样随区域缩放。
+书目中未提供 `resource` 的分册会留出空白格位；若丛书本身没有书目则不绘制任何内容。当设置 `basis` 时，整个网格和内部格位都会随所属区域等比缩放。
 
 ### 镜像出血
 
-封面的画面通常止于裁切线，而精装书壳的包边要越过裁切线15 mm，绕到纸板背面。设置`mirrorMargin`后，设计画到裁切线外这么多mm（至少2），再往外，底色和元素以镜像方式延伸到版面边缘，这样包边和出血接续画面，而不是露出一条空白。配置中的`designMargin`给出印厂期望的边距。标为`bleed: 'own'`的元素不做镜像。
+插画与底色通常习惯画到裁切线为止，但精装书壳的包边需要越过裁切线 15 mm 折到纸板背面。只要设置 `mirrorMargin`（至少 2 mm），画面就会先正常画到裁切线外这么多毫米，再往外则将底色和元素以镜像翻转的方式无缝延伸到版面最外缘，确保包边和出血处衔接自然、不露白边。印厂期望的扩展边距对应装订配置中的 `designMargin`；若某元素标记了 `bleed: 'own'`，则不会参与镜像。
 
 ### 文本框
 
-每个区域本身就是一个文本框。`textBoxes`添加手动放置的框，用于封面上的一段引语、书脊底部的一行字或图片上的说明：
+每个区域自身即是一个天然的文本槽位。此外，`textBoxes` 允许你在版面上手动增设自由文本框——用来放封面的媒体推荐语、书脊底部的出版社名或插图旁的简短说明：
 
 ```ts
 textBoxes: [
@@ -285,12 +287,12 @@ textBoxes: [
 ],
 ```
 
-- `name`：字母、数字、`-`和`_`，不能与区域同名。封面的Markdown按这个名称填充文本框。
-- `rect`：它在版面上的位置，以mm计，从出血的角算起。
-- `rotate`：`-90`把文字转四分之一圈，沿书脊由下往上读；`90`由上往下读。
-- `verticalAlign`：`top`、`middle`或`bottom`。
+- `name`：由字母、数字、`-` 和 `_` 组成，且不可与内置区域重名。封面 Markdown 文档即通过这个名称向框内填字。
+- `rect`：在展开版面上的位置与尺寸（mm），从含出血的左上角起算。
+- `rotate`：旋转角度。`-90` 将文字逆时针转四分之一圈，沿书脊由下往上读；`90` 则顺时针转四分之一圈，由上往下读。
+- `verticalAlign`：垂直对齐，可选 `top`、`middle` 或 `bottom`。
 
-文本框是封面页上的一个框，具备[模板页中框](/zh/docs/composed-pages)的能力（自postext 1.93起）：一个区域里可放多段文字，每段相对某个区域或另一个框放置；文字可从一个框续排到下一个框；框可随文字增高，文字可缩小以适应。
+自 postext 1.93 起，封面文本框实质上就是封面页上的版框，全面继承了[模板页中框](/zh/docs/composed-pages)的排版能力：同一区域内可以摆放多个分段文本框，彼此之间或相对于区域边角锚定；文字排满一框后可自动续排到下一框；框也能随文字增高或自动微缩字号以容纳内容。
 
 ```ts
 textBoxes: [
@@ -300,16 +302,16 @@ textBoxes: [
 ],
 ```
 
-- `anchor`：将框相对某个区域（其安全区）或另一个文本框放置，与[锚定到另一个框的框](/zh/docs/composed-pages#放置框)相同。`to`指明对象，`edge`指明锚点：对区域，可取`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`之一，框上相同的点固定在那里；对框，还可取`below`, `above`, `right-of`, `left-of`。`x`和`y`以mm为单位偏移。此时只从`rect`读取大小。挂在会增高的框下方的框会随之下移，以底边锚定的框向上增高。
-- `next`：本框排满后文字续排进去的文本框，在行与行之间断开，与[串接框](/zh/docs/composed-pages#串接框)相同。那个框不再从Markdown取自己的文字。
-- `maxHeight`：在缩小文字之前，框随文字增高到这个高度（mm）。旋转的框不适用。有 `next` 的框不会增高，而是把余下的文字交给下一个框。
-- `fit`：`shrinkText: false`保持文字大小；`minScale`（默认`0.9`）是仍放不下时可缩小到的程度，即[调整步骤](/zh/docs/composed-pages#仍然放不下时)的最后一步。
+- `anchor`：把文本框锚定到某个区域（以其安全区为基准）或另一个文本框，机制与[锚定到另一个框的框](/zh/docs/composed-pages#放置框)一致。`to` 指定目标对象，`edge` 指定锚点——针对区域可取 `top-left`、`top`、`top-right`、`left`、`center`、`right`、`bottom-left`、`bottom`、`bottom-right`（框上的同名角点会固定到该锚点）；针对另一个框还可取 `below`、`above`、`right-of`、`left-of`。`x` 和 `y` 为毫米偏移量；启用锚定后，系统仅从 `rect` 读取宽高。挂在动态增高框下方的框会自动下移避让，以底边锚定的框则会向上生长。
+- `next`：指定文字溢出后自动接续排入的下一个文本框，在行间断开，机制与[串接框](/zh/docs/composed-pages#串接框)一致。目标框不再从 Markdown 读取自身独立文本。
+- `maxHeight`：在启动缩字前，允许文本框随内容向下增高的最大高度（mm，不适用于旋转框）。配置了 `next` 的框不会增高，而是直接将溢出文字流向下游框。
+- `fit`：设置 `shrinkText: false` 可禁止自动缩字；`minScale`（默认 `0.9`）指定放不下时允许缩小的最低比例，即[调整步骤](/zh/docs/composed-pages#仍然放不下时)的最终兜底步。
 
-旋转的框，以及锚定到旋转框的框，停在锚点确定的位置，保持自身大小。
+旋转的文本框以及锚定在旋转框上的文本框，均固定在锚点决定的坐标并保持原有尺寸。
 
 ### 工艺与技术印版
 
-`finishes`是印厂在印完油墨后加上的工艺，每一项作用在设计中的一个形状上：
+`finishes` 用于定义油墨印刷完成后由印厂追加的印后表面工艺，每一项都关联设计中的一个范围或图形：
 
 ```ts
 finishes: [
@@ -319,16 +321,16 @@ finishes: [
 ],
 ```
 
-- `process`：`varnish`（上光）或`foil`（烫印），印在单独的专色印版上（带[工艺](/zh/docs/special-inks-die-cuts#工艺)的油墨）；或者`emboss`（凸印）或`deboss`（凹印），用压凸版。
-- `ink`：上光或烫印的专色。默认上光为`Varnish`，烫印为`Gold foil`。
-- `sheen`：`gloss`（亮光，默认）、`satin`、`matte`或`softTouch`。
-- `shape`：工艺覆盖的范围：一个单独的框（`{ box }`，与元素的放法相同），某个元素、效果或标志的形状（`{ element: id }`；资源有轮廓时就是图片的轮廓），或者放在单独框中的已保存轮廓（`{ outline, box }`）。
+- `process`：`varnish`（局部上光/UV）或 `foil`（烫印），导出时输出到独立的专色印版（即带[工艺](/zh/docs/special-inks-die-cuts#工艺)属性的油墨）；或 `emboss`（凸印/激凸）与 `deboss`（凹印/压凹），用于制作压凸模版。
+- `ink`：上光或烫印使用的专色名称，上光默认为 `Varnish`，烫印默认为 `Gold foil`。
+- `sheen`：光泽度，可选 `gloss`（亮光，默认）、`satin`（半哑/丝光）、`matte`（哑光）或 `softTouch`（触感膜）。
+- `shape`：工艺作用的几何范围——可以是单独划定的框（`{ box }`，写法同元素定位），也可以直接引用某个元素、效果或标志（`{ element: id }`；若该图片带有轮廓，则自动取其轮廓），或将已保存的轮廓放进指定框内（`{ outline, box }`）。
 
-凸印和凹印不印任何东西。它的形状放在一块技术印版上交给印厂，和[模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)放在一起：一个名为`Emboss`或`Deboss`的`Separation`，印前检查会列出它，任何打样都不绘制它。装订厂据此制作压凸版。
+凸印与凹印本身不携带印刷油墨，它们的形状会同[模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)一样置于专用的技术印版上：生成名为 `Emboss` 或 `Deboss` 的 `Separation` 专色通道，印前检查会专门列出它，而在常规视觉打样中不会将其当作油墨绘出，专供装订厂据此制作凹凸金属模版。
 
 ### 每张版面各自的设计
 
-精装书由几张版面组成，默认都用书的`cover`设计。`sheets`给某张版面一个自己的设计，在那张版面上代替书的设计：
+一套精装书通常包含多张展开版面，默认情况下它们共用书本的 `cover` 设计；若想让其中某张版面呈现完全不同的视觉风格，可在 `sheets` 中为它单独指定一套设计：
 
 ```ts
 cover: {
@@ -347,18 +349,18 @@ cover: {
 },
 ```
 
-各张版面的名称：
+可选的版面名称如下：
 
-- `case`：精装的书壳，例如护封下面烫金的布面书壳。
-- `jacket`：护封。
-- `endpapers`：前后两张环衬；`endpaperFront`和`endpaperBack`：其中一张，优先于`endpapers`。
-- `cover`：平装的封面，或没有`case`设计的精装书壳。
+- `case`：精装书壳（例如包在护封内部的烫金布面书壳）。
+- `jacket`：外包护封。
+- `endpapers`：同时作用于前后两张环衬；`endpaperFront` 与 `endpaperBack` 则分别对应前、后环衬，优先级高于 `endpapers`。
+- `cover`：平装封面，或未单设 `case` 时的精装书壳。
 
-每个都是完整的设计，具有`cover`除`sheets`以外的所有字段，不从书的设计继承任何东西：在上例中，书壳不显示护封的图片。没有自己设计的版面使用书的设计。
+`sheets` 里的每一项都是完整独立的设计对象（包含 `cover` 除 `sheets` 外的所有字段），不会从外层 `cover` 继承任何字段——如上例所示，精装书壳不会叠印护封上的插图。未在 `sheets` 中单独指定的版面，则继续使用外层的 `cover` 设计。
 
 ## 封面的文字
 
-封面的文字是书中的一篇Markdown文档，和各章放在一起。每个块按名称填充一个区域或一个文本框：
+封面文案就是书稿目录中一篇普通的 Markdown 文档，和内文章节存放在一起。文档中的每一个块按名称对应并填充一个版面区域或自定义文本框：
 
 ```md
 :::frame{slot="back"}
@@ -378,28 +380,28 @@ cover: {
 :::
 ```
 
-文字按书的字体排印设置排出：书的段落样式、字符样式和字体。有六个段落样式是封面专用的：`cover-title`、`cover-subtitle`、`cover-author`和`cover-spine`，以及用于丛书书目（见下文）的`cover-catalogue`和`cover-catalogue-current`。
+封面文案会直接调用全书的字体排印配置（包括段落样式、字符样式和注册字体）。Postext 专门为封面预留了六个内置段落样式名：`cover-title`、`cover-subtitle`、`cover-author` 与 `cover-spine`，以及用于丛书书目（见下文）的 `cover-catalogue` 与 `cover-catalogue-current`。
 
 ### 书名、作者和书脊
 
-Markdown留空的封面和书脊，每次生成时从书的元数据取文字，即第一章前置元数据中的`title`、`subtitle`和`author`：它们从不复制到封面的文字中。封面排这三项，每项一段，分别用`cover-title`、`cover-subtitle`和`cover-author`。书脊把书名和作者排在一行，中间隔一个间隔号，用`cover-spine`。
+如果在封面 Markdown 中把 `front` 和 `spine` 留空，每次生成封面时引擎都会直接从书稿第一章的前置元数据提取 `title`、`subtitle` 与 `author`，而不会把它们硬编码复制到封面文档中。正面封面会分三段排出这三项并依次套用 `cover-title`、`cover-subtitle` 与 `cover-author`；书脊则将书名和作者排在一行之内（中间以间隔号分隔），套用 `cover-spine` 样式。
 
 <table>
   <thead>
     <tr><th>样式</th><th>书没有定义该样式时</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>cover-title</code></td><td>正文字号的2.4倍，粗体，居中</td></tr>
-    <tr><td><code>cover-subtitle</code></td><td>正文字号的1.4倍，居中</td></tr>
-    <tr><td><code>cover-author</code></td><td>正文字号的1.2倍，居中</td></tr>
+    <tr><td><code>cover-title</code></td><td>正文字号的 2.4 倍，粗体，居中</td></tr>
+    <tr><td><code>cover-subtitle</code></td><td>正文字号的 1.4 倍，居中</td></tr>
+    <tr><td><code>cover-author</code></td><td>正文字号的 1.2 倍，居中</td></tr>
     <tr><td><code>cover-spine</code></td><td>正文字号，居中</td></tr>
-    <tr><td><code>cover-catalogue</code>、<code>cover-catalogue-current</code></td><td>正文字号，左对齐；本书的书名用粗体</td></tr>
+    <tr><td><code>cover-catalogue</code>、<code>cover-catalogue-current</code></td><td>正文字号，左对齐；当前本书对应的书名加粗</td></tr>
   </tbody>
 </table>
 
-这些样式都不断词。书中id与其中之一相同的段落样式，只改它设了的字段，其余保持不变：只指定字体和颜色的`cover-title`，字号和居中都不变。
+这些封面样式默认均不开启断词。你在配置中定义同名的段落样式时，只会覆盖你显式写出的字段，其余部分仍沿用上述默认值——例如只改了 `cover-title` 的字体和颜色，它的 2.4 倍字号与居中对齐依然保留。
 
-`front`或`spine`框用自己的文字代替元数据的文字。框里的文字是普通的封面文字，所以要写明它用哪个样式排，否则按正文排：
+如果在封面 Markdown 里显式写了 `front` 或 `spine` 框，里面的文本就会取代元数据默认内容。注意框内文本默认按常规正文样式排印，因此通常需要自行套用对应的封面样式：
 
 ```md
 :::frame{slot="spine"}
@@ -409,15 +411,15 @@ Postext · Open Source MIT License
 :::
 ```
 
-空的`front`或`spine`框让那个区域不排文字。在沙盒中，这两个字段各有一个**自定文字**开关，打开后写出这个框，初始内容是元数据给出的文字和样式。
+若想让正面封面或书脊完全不印任何文字，只需留一个空的 `front` 或 `spine` 框即可。在沙盒中，这两个槽位都配有**自定文字**开关——打开后会自动生成对应的 `:::frame` 框，并预填入当前的元数据文本和默认样式。
 
-版面上没有的槽位（没有勒口的版面上的勒口、环衬上的封底）的框会被略去，检查会说明；同一个槽位的第二个框也会被略去。封面的文字请用段落和段落样式来写：`#`标题会套用书给章标题的设计。
+当文案指向当前版面不存在的槽位（如在没有勒口的平装封面上写了 `flapFront`，或在环衬上写了 `back`），或者同一个槽位写了两个框时，多余的框会被自动略过，检查面板也会给出提示。此外，封面文案请务必使用普通段落配合段落样式来排版：若直接写 `#` 标题，它会套用内文书页给章标题设计的样式。
 
-一份封面文字适用于所有版本和所有版面。多语言的书可以给每种语言各写一份。
+通常一份封面文案即可通用于所有版本和版面；如果书稿面向多语言出版，也可以为每种语言各自维护一份封面文字。
 
 ### 只用于一张版面的文字
 
-用`sheet`指定了版面的框只排在那张版面上，并且在那里优先于没有指定版面的框占用槽位。这样，护封下的精装书壳正面可以只印丛书名，而护封的封面仍取元数据中的书名：
+当精装书同时有护封和布面书壳时，你往往希望护封显示完整书名、作者，而里层的书壳正面只印丛书名或完全留白。只要在 `:::frame` 上加上 `sheet` 属性，该框就只会排在指定的版面上，并在该版面上优先于不限版面的通用框占用对应槽位：
 
 ```md
 :::frame{slot="front" sheet="case"}
@@ -429,11 +431,11 @@ Postext · Open Source MIT License
 :::
 ```
 
-`sheet`取`cover.sheets`中的名称，可以是一个，也可以是用空格隔开的几个（`sheet="case jacket"`）。精装书壳既对应`case`也对应`cover`，所以`cover`的框也会排到书壳上，而`case`的框只排到书壳上；`endpapers`的框排到前后两张环衬上。只用于一张版面的空框，打开后立即关闭（`:::frame{slot="back" sheet="case"}`后面紧跟`:::`），会让那张版面上的这个区域留空：它从所有版面共用的框那里拿走槽位，却什么也不放。放在封面或书脊上时，它还会挡住元数据本来要排的书名。不属于任何版面的名称会报告（`coverFrameSheetUnknown`），没有指定其他版面的框会被略去。
+`sheet` 的取值与 `cover.sheets` 一致，既可写单个版面名，也可用空格隔开写多个（如 `sheet="case jacket"`）。精装书壳同时响应 `case` 与 `cover`，因此标为 `cover` 的框也会排到书壳上，而 `case` 框则专属于书壳；`endpapers` 框会同时排在前后两张环衬上。如果写一个只用于某张版面的空框（打开 `:::frame{slot="back" sheet="case"}` 后紧跟 `:::`），就能精准把那张版面上的该区域留空——它抢占了通用框的槽位却不放任何内容；如果放在 `front` 或 `spine` 上，还会阻止元数据自动排上书名。使用了未知的版面名会触发警告（`coverFrameSheetUnknown`），指定给其他版面的框则在当前版面被略过。
 
 ### 丛书书目
 
-框内单独一行的`::catalogue`按顺序排出`production.collection.catalogue`中的书名，每本一段：序号、一个二分空格和书名。书名用`cover-catalogue`，正文字号，左对齐；本书（`collection.volume`）用`cover-catalogue-current`，粗体。
+在框内单独另起一行写上 `::catalogue`，即可按顺序将 `production.collection.catalogue` 中的书名逐段排出——每本占一段，结构为“序号 + 一个二分空格 + 书名”。普通分册套用 `cover-catalogue`（正文字号、左对齐），而当前本书（`collection.volume`）套用 `cover-catalogue-current`（粗体）：
 
 ```md
 :::frame{slot="flyleaf" sheet="endpaperFront"}
@@ -447,14 +449,14 @@ Postext · Open Source MIT License
 :::
 ```
 
-- `numbers`：序号的计数样式：`1`（默认）、`01`、`I`、`i`、`A`、`a`，或`none`表示不加序号。
-- `first`和`last`：排出的第一本和最后一本，按位置从1数起，用来把很长的书目分到前后两张环衬上。每本书保留它在完整书目中的序号。
+- `numbers`：序号格式，支持 `1`（默认）、`01`、`I`、`i`、`A`、`a`，或设为 `none` 隐藏序号。
+- `first` 与 `last`：起止书目序号（按完整书目从 1 计数），适合将长书目拆分排到前后两张环衬。分拆后每本书依然保留它在完整书目中的真实序号。
 
-丛书没有书目的书，在这里什么也不排。
+若丛书未配置 `catalogue`，此处不会输出任何内容。
 
 ## 按需印刷
 
-Postext为三个按需印刷平台内置了装订配置。每个配置都带着平台的规则：书脊怎么量、接受多少页、文字可以放在哪里，在KDP上还有条码框和图书销售页面的规则。版本指定其中一个配置后，封面就按平台的模板排版，不用抄任何尺寸：
+Postext 内置了三大按需印刷（POD）平台的装订预设。每个预设都封装了对应平台的硬性规范——书脊算法、页数上下限、安全留白距离，针对 KDP 还内置了条码框位置与商店销售页面的校验规则。只需在版本中选用对应配置，展开版面就会严丝合缝地贴合平台官方模板，无需自己换算抄写尺寸：
 
 ```ts
 production: {
@@ -467,61 +469,61 @@ production: {
     <tr><th>配置</th><th>书脊</th><th>页数</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>kdp-paperback-white</code>、<code>-cream</code>、<code>-groundwood</code>、<code>-standard-color</code>、<code>-premium-color</code></td><td>页数 × KDP的每页厚度（白纸0.002252英寸，米色纸0.0025英寸，新闻纸0.00235英寸，标准彩色0.002252英寸，高级彩色0.002347英寸）。</td><td>白纸和高级彩色24–828，米色纸24–776，新闻纸24–812，标准彩色72–600。</td></tr>
-    <tr><td><code>kdp-hardcover-white</code>、<code>-cream</code>、<code>-premium-color</code></td><td>页数 × 每页厚度，再加4.8 mm纸板。每块纸板比成品宽5 mm、高6 mm，包边15 mm。</td><td>75–550。</td></tr>
-    <tr><td><code>ingramspark-paperback-creme</code>、<code>-white</code>、<code>-white-70</code></td><td>按纸张每英寸页数估算（米色444，白纸50 lb 512，白纸70 lb 377）：IngramSpark不公布公式。</td><td>米色18–1,050，白纸18–1,200，白纸70 lb 18–900。</td></tr>
-    <tr><td><code>ingramspark-hardcover-creme</code>、<code>-white</code>、<code>-white-70</code></td><td>同样的估算再加纸板。</td><td>18–840。</td></tr>
-    <tr><td><code>lulu-paperback</code></td><td>页数 ÷ 444 + 0.06英寸。</td><td>不限。</td></tr>
-    <tr><td><code>lulu-casewrap</code></td><td>Lulu按页数列出的表，从84页以内的0.25英寸到800页以内的2.0625英寸。</td><td>24–800。</td></tr>
+    <tr><td><code>kdp-paperback-white</code>、<code>-cream</code>、<code>-groundwood</code>、<code>-standard-color</code>、<code>-premium-color</code></td><td>页数 × KDP 单页厚度（白纸 0.002252 英寸，米色纸 0.0025 英寸，新闻纸 0.00235 英寸，标准彩色 0.002252 英寸，高级彩色 0.002347 英寸）。</td><td>白纸和高级彩色 24–828，米色纸 24–776，新闻纸 24–812，标准彩色 72–600。</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>、<code>-cream</code>、<code>-premium-color</code></td><td>页数 × 单页厚度，再加 4.8 mm 纸板。每块纸板比成品宽 5 mm、高 6 mm，包边 15 mm。</td><td>75–550。</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>、<code>-white</code>、<code>-white-70</code></td><td>按纸张每英寸页数（PPI）估算（米色 444，白纸 50 lb 512，白纸 70 lb 377）：IngramSpark 未公开精确公式。</td><td>米色 18–1,050，白纸 18–1,200，白纸 70 lb 18–900。</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>、<code>-white</code>、<code>-white-70</code></td><td>同上估算值再加纸板厚度。</td><td>18–840。</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>页数 ÷ 444 + 0.06 英寸。</td><td>不限。</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>遵循 Lulu 官方页数对照表，从 84 页以内的 0.25 英寸到 800 页以内的 2.0625 英寸。</td><td>24–800。</td></tr>
   </tbody>
 </table>
 
-这些数值取自各平台的帮助页面，读取于2026年12月。平台会不时修改，以平台自己的模板为准。页数只向上补足为偶数，所以不会为印张添加空白页。
+以上规格采样自各平台 2026 年 12 月发布的官方帮助文档。若平台日后调整参数，请以平台实际下载模板为准。POD 印制时页数仅向上补足为偶数，不会像传统印厂那样按印张补齐空白页。
 
-检查按平台的规则进行：
+针对平台规范的专项检查如下：
 
-- **页数超出范围**：页数少于或多于配置所接受的范围（`accepts.pages`）时，报告`pagesOutOfRange`。
-- **薄书的书脊不印文字**：KDP不接受79页以下的书脊文字，IngramSpark不接受48页以下的（`spineText.minPages`）。书脊留空，检查`spineTextTooFewPages`说明原因。版本自己的`spineText.minPages`优先于配置中的值。
-- **估算的书脊**：在IngramSpark的配置上，检查`spineEstimated`给出所用的宽度。下载平台的模板，如果其书脊不同，就把它写进版本的`spineOverride`。
+- **页数超出范围**：总页数低于或高于 `accepts.pages` 限制时，报告 `pagesOutOfRange`。
+- **薄书书脊留空**：KDP 要求至少 79 页、IngramSpark 要求至少 48 页才允许印书脊文字（`spineText.minPages`）。低于该页数时书脊自动留空，并报告 `spineTextTooFewPages` 说明原因。版本自身的 `spineText.minPages` 优先级高于装订配置。
+- **书脊为估算值**：使用 IngramSpark 预设时，检查会发出 `spineEstimated` 提示当前使用的估算宽度。建议去平台下载对应模板，若官方模板书脊略有出入，将模板数值填入版本的 `spineOverride` 即可。
 
 ### 条码框
 
-KDP在封底的一个白框中印上自己的条码，框为2 × 1.2英寸，距书脊折线和底边各0.25英寸（精装书距中缝0.25英寸）。配置的`barcodeBox`保存这个框：`width`、`height`、`fromSpine`和`fromFoot`，单位mm，从封底靠书脊的一边和底边量起，所以从右往左翻的书框在另一侧。版本的`barcodeBy`决定由谁来填这个框：
+KDP 会在封底固定位置印出条码白框——尺寸为 2 × 1.2 英寸，距书脊折线和底边各 0.25 英寸（精装书距中缝 0.25 英寸）。配置中的 `barcodeBox` 用毫米记录了这个矩形区域（`width`、`height`、`fromSpine`、`fromFoot`），量测起点为封底靠书脊侧和底边，因此右翻书的条码框会自动镜像到另一侧。版本的 `barcodeBy` 决定了谁来填充该区域：
 
-- `'book'`：用版本的`isbn`生成本书自己的条码，放进框里。版本有ISBN时的默认值。
-- `'printer'`：框留空，给平台的条码。没有ISBN时的默认值。
+- `'book'`：使用版本自身的 `isbn` 生成条码填入框内（版本已填写 ISBN 时的默认值）。
+- `'printer'`：把框留空，交由平台印制条码（版本未填 ISBN 时的默认值）。
 
-无论哪种，封底的文字框都在条码框上方结束；设计放在框里的任何东西（图片、色块、标志、文本框）都报告为`coverBarcodeZoneBusy`，因为平台的白框会盖住它。
+无论采用哪种方式，封底文本框都会自动避让、在条码框上方收束；若封面设计中的图片、色块、标志或文本框落进了这个条码框，系统会报告 `coverBarcodeZoneBusy`，提醒你它将被平台的白框遮盖。
 
 ### 配置中的平台字段
 
-书自己的配置也可以带同样的规则。它们都是可选的，复制内置配置时会一并保留：
+你在书籍配置中自定义的装订方案同样可以使用这些平台规范字段（从内置 POD 预设复制微调时它们也会一并保留）：
 
-- `pageCaliper`：一页的厚度，mm。设定后书脊等于页数 × 此值，不再使用书的纸张。
-- `spineTable`：按页数给出的书脊，一个`{ upToPages, mm }`列表。使用第一个能容纳页数的档，最后一档用于超出它的任何页数。
-- `spineEstimated`：书脊是估算值，检查会说明这一点。
-- `spineText`：`minPages`和`minSpine`，平台关于书脊文字的规则，版本自己的值优先。
-- `accepts.pages`：补足后页数的`min`和`max`。
-- `barcodeBox`：上面说的框。
-- `measures.spineSafe`：平台给出数值时，文字离书脊折线的距离（KDP：0.0625英寸）。不设时，安全边距取决于书脊的宽度。
-- `measures.hingeClear`：书脊旁边不放文字的一条（KDP精装：10 mm）。
-- `listing`：平台对图书销售页面的规则，见下文。
+- `pageCaliper`：单页厚度（mm）。设定后直接以“页数 × 此值”计算书脊，忽略书稿的 `folio.paper`。
+- `spineTable`：分档页数书脊表，即 `{ upToPages, mm }` 数组，匹配第一档能容纳当前页数的数值（最后一档兼作兜底）。
+- `spineEstimated`：标记书脊宽度为估算值，触发提醒检查。
+- `spineText`：平台对书脊文字的限制（`minPages` 与 `minSpine`），版本自身的设定优先。
+- `accepts.pages`：补齐偶数页后允许的 `min` 和 `max` 页数。
+- `barcodeBox`：上述保留条码框的尺寸与边距。
+- `measures.spineSafe`：平台规定的书脊文字安全边距（例如 KDP 为 0.0625 英寸）；未设时引擎按书脊宽窄自动推算。
+- `measures.hingeClear`：紧邻书脊旁禁止放置文字的铰链留白区（例如 KDP 精装为 10 mm）。
+- `listing`：平台对商店图书销售页面的校验规则，见下文。
 
 ### 展开尺寸、参考线和校样
 
-封面面板的**版面**部分像按需印刷的计算器那样给出整张的尺寸：页数、整张、书脊和每个区域，单位可选毫米、英寸或300 DPI像素。**显示参考线**在版面上画出裁切线、折线和区域边界、安全区以及条码框，每类各有开关，不打开平台的设计工具也能对照模板检查设计。第五个开关**出血边缘**画出版面的外边缘，也就是出血结束的地方。它在打开之前是关着的，所以不特意要求时，版面和校样只显示另外四类。
+沙盒封面面板的**版面**栏会像按需印刷尺寸计算器一样，实时显示页数、整张展开宽高、书脊以及各区域的精确尺寸，支持在毫米、英寸和 300 DPI 像素之间切换。**显示参考线**开关组可在版面上叠加裁切线、折线与区域边界、安全区以及条码框，每类参考线均可独立开关，不用打开平台在线设计器就能直观对位。第五个开关**出血边缘**用于标示整张版面的最外沿（即出血终点），默认关闭，只在手动开启时显示。
 
-**印厂文件**中的**校样 PNG**以300 DPI写出整张版面，并在上面画出已打开的参考线。把它和平台的模板放在一起对比。命令行用`--guides`写出同样的校样：
+在**印厂文件**中点击**校样 PNG**，即可导出 300 DPI 的整张展开版面，并将当前开启的所有参考线直接画在图上，方便叠放在平台模板上核对。命令行加上 `--guides` 也能生成同样的校样图：
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
 
-加上`--bleed-guide`，校样上还会画出出血边缘。
+如需一并绘出最外侧的出血边缘，只需再追加 `--bleed-guide`。详见[命令行](/zh/docs/command-line)。
 
 ### 图书的销售页面
 
-KDP的配置还检查商店里的图书销售页面，其内容写在第一章的前置元数据中：
+选用 KDP 预设时，引擎还会帮你提前校验商店图书销售页面的元数据。这些信息直接写在第一章的前置元数据中：
 
 ```yaml
 ---
@@ -535,77 +537,77 @@ description: <p>岛上只有一条路、一盏灯，守灯人却不见了。</p>
 ---
 ```
 
-`keywords`是一个列表，或者是按`;`分开的一行（没有`;`时按`,`分开）。`description`是可以用少量HTML标签的文字。检查会报告：
+`keywords` 既可以写成 YAML 列表，也可以写成以 `;` 分隔的单行字符串（无 `;` 时按 `,` 分隔）；`description` 为支持受限 HTML 标签的简介文本。校验会自动排查以下问题：
 
-- 关键词多于平台接受的数量（KDP：7个），以及按UTF-8字节数超长的关键词（KDP：50字节）。带重音的字母占两个字节，一个汉字或日文字符占三个字节。
-- 重复另一个关键词的关键词（商店把复数和大小写视为相同）、只重复书名或作者中的词的关键词，以及含有平台不允许的宣传语或项目名称的关键词（`bestseller`、`#1`、`Kindle Unlimited`……）。
-- 超过长度上限的简介（KDP：4,000个字符，含标签）、平台不接受的标签（KDP接受`b`、`br`、`em`、`h4`–`h6`、`i`、`li`、`ol`、`p`、`strong`、`u`、`ul`），以及网址或电子邮件地址。
+- 关键词数量超出平台上限（KDP 为 7 个），或单个关键词按 UTF-8 字节数超长（KDP 为 50 字节——注意带变音符号的拉丁字母占 2 字节，一个汉字或日文字符占 3 字节）。
+- 重复其他关键词的词条（商店不区分单复数与大小写）、单纯重复书名或作者名的词条，以及包含平台禁用宣传语或项目名称的词条（如 `bestseller`、`#1`、`Kindle Unlimited` 等）。
+- 超出字符长度限制的简介（KDP 为 4,000 字符，含 HTML 标签）、使用了平台不支持的标签（KDP 仅支持 `b`、`br`、`em`、`h4`–`h6`、`i`、`li`、`ol`、`p`、`strong`、`u`、`ul`），以及正文中混入了网址或电子邮件地址。
 
-封面面板的**销售页面**部分列出关键词及其字节数，并显示简介在手机上“阅读更多”链接之前露出的部分。关键词也写进EPUB，每个一条`dc:subject`。书的配置可以在`listing`中带自己的规则：`platform`（检查中显示的名称）、`keywords`（`max`、`maxBytes`、`maxChars`、`maxLineChars`）、`description`（`maxChars`、`maxBytes`、`minChars`、`tags`）和`bannedTerms`。
+在沙盒封面面板的**销售页面**栏中，可以直观查看每个关键词的字节占用，以及简介在手机端被“阅读更多”折叠前实际能露出的内容；导出 EPUB 时，这些关键词也会自动写入 `dc:subject` 元数据。你也可以在自定义配置的 `listing` 中编写自己的校验规则，包括 `platform`（检查信息中显示的平台名）、`keywords`（`max`、`maxBytes`、`maxChars`、`maxLineChars`）、`description`（`maxChars`、`maxBytes`、`minChars`、`tags`）和 `bannedTerms`。
 
-IngramSpark和Lulu也公布了销售页面的规则，`postext/production`把它们放在`INGRAM_LISTING`和`LULU_LISTING`里。IngramSpark把关键词算作用分号连成的一行，最多500个字符（`keywords.maxLineChars`），完整简介最多4,000字节（`description.maxBytes`），可用的标签是`b`、`br`、`em`、`i`、`li`、`ol`、`p`、`strong`和`ul`。Lulu接受少于50个字符的关键词（`keywords.maxChars`：49），简介不计空格至少50个字符（`description.minChars`），不接受任何HTML标签。这些数字于2026年12月取自各平台的帮助页面。内置的IngramSpark和Lulu配置不带这些规则，所以原来已在检查的书得到的检查不变：把它们写进书自己配置的`listing`，或在代码中用`listingRulesOf(profile)`取得。
+IngramSpark 和 Lulu 同样公布了销售页面规则，`postext/production` 将其内置为 `INGRAM_LISTING` 与 `LULU_LISTING`：IngramSpark 将关键词拼为分号分隔的单行校验，总长上限 500 字符（`keywords.maxLineChars`），完整简介上限 4,000 字节（`description.maxBytes`），允许 `b`、`br`、`em`、`i`、`li`、`ol`、`p`、`strong`、`ul` 标签；Lulu 要求每个关键词少于 50 字符（`keywords.maxChars`：49），简介不含空格至少 50 字符（`description.minChars`），且不支持任何 HTML 标签（上述参数均采样自 2026 年 12 月平台帮助文档）。为免改变已有书稿的检查结果，内置的 IngramSpark 与 Lulu 装订预设默认未挂载这两套销售页规则；如需启用，可将其写入书籍配置的 `listing` 中，或在代码中调用 `listingRulesOf(profile)` 获取。
 
 ## 检查
 
-生成封面时，凡是没能按要求做到的，都会报告出来。沙盒在封面面板的**检查**中显示，命令行打印出来，`buildCover`在`issues`中返回：
+生成封面时未能满足要求的所有状况都会被捕捉并报告：在沙盒的**检查**栏高亮列出，在命令行打印到终端，或在 `buildCover` 返回对象的 `issues` 数组中提供：
 
 <table>
   <thead>
     <tr><th>类型</th><th>发生了什么</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>bindingProfileMissing</code></td><td>版本指定了书中没有的装订配置。</td></tr>
-    <tr><td><code>profileOutOfRange</code></td><td>成品尺寸或书脊超出配置的<code>accepts</code>允许的范围。</td></tr>
-    <tr><td><code>isbnInvalid</code>、<code>coverIsbnInvalid</code></td><td>ISBN无效：长度或校验位不对。封面不印条码。</td></tr>
-    <tr><td><code>spineOverridden</code></td><td>书脊是手动设定的；同时给出计算宽度和实际使用的宽度。</td></tr>
-    <tr><td><code>signatureBlanks</code></td><td>补足为整数个印张后增加了空白页。</td></tr>
-    <tr><td><code>spineTooThinForText</code></td><td>书脊窄于<code>minSpine</code>，不印文字。精装书以书壳的书脊为准，它比书页宽出两块纸板。</td></tr>
-    <tr><td><code>coverTextBoxName</code></td><td>有文本框的名称封面无法使用。</td></tr>
-    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>文本框锚定到版面上没有的对象、自身、形成循环，或区域没有的锚点，于是留在其<code>rect</code>处；或者其文字续排到的不是另一个框，或回到自身的链中，于是在那里停止。</td></tr>
-    <tr><td><code>coverSlotUnknown</code>、<code>coverSlotRepeated</code></td><td>封面文字填充了版面没有的槽位，或者把一个槽位填了两次。</td></tr>
-    <tr><td><code>coverFrameSheetUnknown</code></td><td>封面文字的某个框指定了不存在的版面（<code>sheet="…"</code>）。</td></tr>
-    <tr><td><code>coverMirrorSkipped</code>、<code>coverMirrorCapped</code></td><td>镜像出血略去了无法读取的图片，或者没有延伸到版面边缘。</td></tr>
-    <tr><td><code>coverClipSkipped</code></td><td>按轮廓裁切的图片按整图绘制。</td></tr>
-    <tr><td><code>coverBarcodeSize</code></td><td>条码要求小于80 %，已按80 %设置。</td></tr>
-    <tr><td><code>coverBarcodeOutside</code></td><td>条码超出所在区域的安全区（<code>cover.barcode</code>）：可能被裁切或落在折痕上。条码仍留在指定位置。</td></tr>
-    <tr><td><code>pagesOutOfRange</code></td><td>页数超出配置的<code>accepts.pages</code>允许的范围。</td></tr>
-    <tr><td><code>spineTextTooFewPages</code></td><td>书的页数少于平台对书脊文字的规定（<code>spineText.minPages</code>）：书脊留空。</td></tr>
-    <tr><td><code>spineEstimated</code></td><td>配置中的书脊是估算值：请与平台的模板对比。</td></tr>
-    <tr><td><code>coverBarcodeZoneBusy</code></td><td>设计中的项目落在平台的条码框内，会被条码框盖住。</td></tr>
-    <tr><td><code>listingKeywordsTooMany</code>、<code>listingKeywordTooLong</code>、<code>listingKeywordRepeated</code>、<code>listingKeywordInTitle</code>、<code>listingKeywordBanned</code></td><td>销售页面的关键词违反平台的规则（<a href="#图书的销售页面">图书的销售页面</a>）。</td></tr>
-    <tr><td><code>listingDescriptionTooLong</code>、<code>listingDescriptionTag</code>、<code>listingDescriptionLink</code></td><td>销售页面的简介太长、用了平台不接受的标签，或含有地址。</td></tr>
-    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>在这样计数的平台上：关键词超过按字符计的长度、连成一行的关键词超过该行的长度、简介超过按字节计的长度，或短于最短长度。</td></tr>
-    <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>书中没有这个版本，或者版本没有这张版面。</td></tr>
+    <tr><td><code>bindingProfileMissing</code></td><td>版本引用了配置中并不存在的装订配置。</td></tr>
+    <tr><td><code>profileOutOfRange</code></td><td>成品尺寸或书脊宽度超出了装订配置 <code>accepts</code> 的承印范围。</td></tr>
+    <tr><td><code>isbnInvalid</code>、<code>coverIsbnInvalid</code></td><td>ISBN 格式有误（位数或校验位不正确），封面将不会印出条码。</td></tr>
+    <tr><td><code>spineOverridden</code></td><td>使用了手动指定的书脊宽度；检查信息会同时列出自动计算值与实测覆盖值。</td></tr>
+    <tr><td><code>signatureBlanks</code></td><td>按印张页数向上补足整数个印张后增加了空白页。</td></tr>
+    <tr><td><code>spineTooThinForText</code></td><td>书脊窄于 <code>minSpine</code>，书脊留空不印字。精装书以书壳书脊宽度为准（因计入了两块纸板厚度而比内芯略宽）。</td></tr>
+    <tr><td><code>coverTextBoxName</code></td><td>存在命名不合规范或与区域重名的文本框。</td></tr>
+    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>文本框锚定到了不存在的对象、自身、形成了循环依赖，或使用了区域不支持的锚点（此时框停留在自身 <code>rect</code> 位置）；或文字串接指向了无效目标及回环（此时串接在断点处中止）。</td></tr>
+    <tr><td><code>coverSlotUnknown</code>、<code>coverSlotRepeated</code></td><td>封面文案填入了当前版面不存在的槽位，或同一槽位被重复定义了两次。</td></tr>
+    <tr><td><code>coverFrameSheetUnknown</code></td><td>封面文案的某个框通过 <code>sheet="…"</code> 指定了不存在的版面名称。</td></tr>
+    <tr><td><code>coverMirrorSkipped</code>、<code>coverMirrorCapped</code></td><td>镜像出血时因无法读取图像像素而跳过，或未能完全延伸到版面外边缘。</td></tr>
+    <tr><td><code>coverClipSkipped</code></td><td>按轮廓裁切未能生效，图片仍按完整矩形绘制。</td></tr>
+    <tr><td><code>coverBarcodeSize</code></td><td>设置的条码缩放小于 80%，已自动按 80% 下限处理。</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>条码位置超出了所在区域的安全区（<code>cover.barcode</code>），存在被裁切或压到折痕的风险；条码仍保留在指定位置。</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>页数超出了装订配置 <code>accepts.pages</code> 允许的范围。</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>全书页数少于平台要求的书脊印字最低页数（<code>spineText.minPages</code>），书脊留空。</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>当前装订配置中的书脊宽度为估算值，请与平台官方模板仔细核对。</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>设计层元素落进了平台的保留条码框内，实际印制时会被平台白框遮盖。</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>、<code>listingKeywordTooLong</code>、<code>listingKeywordRepeated</code>、<code>listingKeywordInTitle</code>、<code>listingKeywordBanned</code></td><td>销售页面关键词违反了平台规则（见<a href="#图书的销售页面">图书的销售页面</a>）。</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>、<code>listingDescriptionTag</code>、<code>listingDescriptionLink</code></td><td>销售页面简介字数超限、使用了平台不允许的 HTML 标签，或包含了网址与邮箱地址。</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>按字符数、单行总长或字节数计数的平台上出现越界：单个关键词字符超长、合并关键词行超长、简介字节数超限或短于最低字数要求。</td></tr>
+    <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>书稿中没有指定的印刷版本，或该版本不包含请求的这张展开版面。</td></tr>
   </tbody>
 </table>
 
-配置检查也像读其他设置一样读`production`和`cover`：未知的键、类型不对的值或无效的ISBN都会连同路径一起报告。`cover.sheets`中的每个设计都像封面本身的设计一样检查；此外还会报告不属于六个名称的版面名、书目元素中不是从1起的整数的`columns`、`first`和`last`、负的`gap`，以及不对应书目中任何一本的`collection.volume`。
+配置校验器也会像检查其他配置一样扫描 `production` 与 `cover`：未知键名、错误类型或无效 ISBN 都会连同准确路径一并报出。`cover.sheets` 下的每套独立设计都会按常规封面设计逐一校验；此外还会检查是否出现了六个合法名称以外的版面名、书目元素的 `columns`/`first`/`last` 是否为正整数、`gap` 是否为负值，以及 `collection.volume` 是否能在书目中找到对应条目。
 
-封面的PDF经过和书的PDF相同的[印前检查](/zh/docs/configuration-pdf-output)：图片分辨率、黑色、油墨总量、工艺和技术印版。
+导出封面 PDF 时，同样会运行与内文一致的[印前检查](/zh/docs/configuration-pdf-output)，全面核查图片分辨率、纯黑设置、总墨量覆盖率、表面工艺与技术印版。
 
 ## 在沙盒中
 
-侧栏中的**封面**面板管理印刷版本及其封面：
+侧栏中的**封面**面板集中管理印刷版本与整张封面设计：
 
-- **版本**：**添加平装**或**添加精装**，然后是每个版本的名称、装订、ISBN、附加码和全套ISBN，勒口或护封，书壳的材料，印厂给定的书脊，书脊文字的方向以及能印文字的最窄书脊。**此版本的尺寸**只为这个版本覆盖配置中的尺寸。
-- **版面**：显示哪张版面（封面或封壳、护封、前环衬或后环衬），以及它的页数、书脊、尺寸和以毫米、英寸或像素表示的各区域尺寸，还有每类参考线各带一个开关的**显示参考线**。在精装书的各张版面上，**本版面的设计**选择用书的封面设计，还是用它自己的设计（`cover.sheets`）；环衬可以前后两张共用一个设计，也可以只给其中一张。自己的设计一开始是书的设计的副本。
-- **文字**：每个区域和每个文本框一个Markdown编辑器。封面和书脊显示它们从第一章的前置元数据取来的内容，直到打开**自定文字**为止，此后和其他字段一样保存一个框的文字。在精装书的书壳、护封和环衬上，**仅本版面的文字**把这个字段写成只用于那张版面的框（`sheet="…"`），在那里代替共用的文字。接排另一个框其余文字的框会显示这一点，而不是编辑器。
-- **在版面上设计**：**在版面上编辑**把版面变成设计器。文本框、色块、半透明层、书目、图片、标志和工艺从它的工具栏添加，在版面上拖动和调整大小，吸附到折线、安全区和彼此（按住Alt关闭吸附）。方向键把所选项目移动1 mm，按住Shift移动10 mm。**图层**列出文字下方的项目、文本框、文字上方的项目、标志和工艺，并调整它们的顺序。所选项目的字段设置它的位置、颜色、不透明度、图片如何填充框、圆角半径、边框、渐变和阴影、超出镜像出血后的处理、是否随区域缩放，以及它的路径、轮廓或裁切。给文本框改名时，它在封面Markdown中的文字随之移动。选中的文本框可以锚定到某个区域或另一个框（**锚定到**、锚点和偏移），把文字续排到另一个框（**文字续排到**），随文字增高到某个高度，并把文字缩小到最小尺寸。
-- **丛书**：丛书的名称和ISBN，以及它的**书目**：按顺序排列的各本书，每本有id和图片；**本书在书目中**指定就是本书的那一项（`collection.volume`）。
-- **印厂文件**：**下载版面PDF**，按书的PDF设置（色彩空间、输出配置文件、PDF/X）写出；**下载封面图**，以图片形式下载封面；**校样 PNG**，带参考线的整张版面。
-- **销售页面**：在带销售页面规则的平台配置上，显示前置元数据中的关键词和简介。
-- **检查**：上面列出的检查。
-- **印厂配置**：从内置配置复制并按印厂尺寸调整的装订配置，每个尺寸可以按毫米、按成品尺寸的比例或按开本分档设定，并显示对这本书的实际数值；带供应商和商品名的纸张配置；以及用于`.postext-production.json`文件的**导出配置**和**导入配置**。
+- **版本**：通过**添加平装**或**添加精装**新建版本，依次调整版本名称、装订配置、ISBN、附加码与全套 ISBN、勒口或护封、书壳包材、实测书脊宽度，以及书脊文字方向与最窄印字阈值；**此版本的尺寸**可为当前版本单独覆写装订尺寸。
+- **版面**：切换预览不同的展开版面（封面或书壳、护封、前环衬、后环衬），查看当前总页数、书脊宽度以及以毫米、英寸或像素表示的各区尺寸；**显示参考线**提供各类辅助线的独立开关。处理精装版面时，可通过**本版面的设计**选择沿用全书封面设计或创建该版面专属设计（`cover.sheets`，支持前后环衬共用或各自独立；新建专属设计时会自动复制一份当前设计作为起点）。
+- **文字**：为每个区域和文本框提供独立的 Markdown 编辑器。正面封面与书脊在打开**自定文字**开关前会实时显示从第一章前置元数据读取的内容，打开后则像其他槽位一样保存自定义文案。在精装书壳、护封与环衬上，勾选**仅本版面的文字**即可把当前编辑器写成专属于该版面的框（`sheet="…"`），覆盖通用文案。作为串接下游的文本框会在此处标注承接来源，而非显示独立编辑器。
+- **在版面上设计**：点击**在版面上编辑**即可把预览画布变为所见即所得的封面设计器。从工具栏添加文本框、色块、渐变垫层、丛书书目、图片、标志与表面工艺后，可直接在版面上拖拽定位与缩放，自动吸附到折线、安全区及其他元素边缘（按住 Alt 可临时关闭吸附）；用方向键以 1 mm 步长微调，按住 Shift 步长为 10 mm。**图层**列表清楚呈现底层元素、文本框、顶层效果、标志与工艺的叠放层级并支持重排；选中任一项目即可修改坐标、配色、透明度、图片填充方式、圆角、描边、渐变、投影、镜像出血策略、区域比例缩放以及矢量路径、轮廓或裁切。重命名文本框时，封面 Markdown 中对应槽位的文案也会同步迁移；选中文本框还能配置锚点（**锚定到**、锚点位置与偏移量）、文字串接（**文字续排到**）、最大增高以及最小缩字比例。
+- **丛书**：填写丛书名称与总 ISBN，按顺序编排**书目**各分册的 `id` 与封面资源，并在**本书在书目中**选定当前书卷（`collection.volume`）。
+- **印厂文件**：**下载版面PDF**按全书 PDF 设定（色彩空间、输出特性文件、PDF/X 标准）导出印刷级文件；**下载封面图**导出单张封面图片；**校样 PNG**则导出叠加了当前参考线的整张版面校样图。
+- **销售页面**：选用带有销售页校验规则的平台预设时，在此直接预览前置元数据中的关键词字节数及简介呈现效果。
+- **检查**：集中列出前文所述的所有验证报告。
+- **印厂配置**：可基于内置配置复制并按合作印厂规格定制装订方案（每项尺寸支持固定毫米、成品比例或分档，并实时显示套用到本书后的实际计算值），管理带供应商与商品名的纸张档案，或通过**导出配置**与**导入配置**读写 `.postext-production.json` 共享文件。
 
-封面面板打开时，Canvas视图显示版面而不是书页：打开面板会选中Canvas，选择其他视图（PDF、Folio、HTML、EPUB）会关闭面板并回到书。
+只要打开封面面板，画布会自动切入封面版面预览模式；切换到其他视图（PDF、Folio、HTML、EPUB）时面板会自动收起并回到内文书页。
 
-版面设计面板的**封面设计**分组包含底色、图片、各区域文字的对齐方式、条码的大小和位置（区域、定位点、水平和垂直位移）和镜像出血。封面面板中的每次修改都是撤销历史中的一步。
+此外，版面设计面板的**封面设计**分组里也汇总了底色、主视觉图、各区文字垂直对齐、条码缩放与定位（区域、锚点、水平与垂直偏移）及镜像出血等常用参数。封面面板中的所有调整都会记入撤销历史，随时可撤销重做。
 
-封面用的图片常常是印刷文件。资源面板把PDF或以PDF兼容方式保存的Illustrator文件读成每页一张图片，300 ppi，透明背景；TIFF和PSD文件保持原始尺寸。EPS文件无法读取：面板会提示把它另存为PDF。
+印刷封面常会用到专业印前素材：资源面板支持直接导入 PDF 或勾选了“PDF 兼容”保存的 Illustrator 文件，按每页 300 ppi 透明背景栅格化读取；TIFF 与 PSD 文件则会保留原始尺寸直接加载；暂不支持直接读取 EPS 文件（面板会提示你先另存为 PDF）。
 
 ## 在命令行中
 
-`postext cover`排出一个版本的一张版面：
+使用 `postext cover` 可从终端直接排出指定版本与版面的封面：
 
 ```bash
 postext cover book.postext -o cover.pdf
@@ -613,11 +615,11 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version`选择版本（默认第一个），`--sheet`选择版面（`cover`、`jacket`、`endpaper-front`或`endpaper-back`）。路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定别的区域（`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`）。PDF选项（`--color-space`、`--pdfx`、`--profile`等）的用法与`postext pdf`相同。加上`--json`时，结果中有一个`cover`条目，带版本、版面及其以mm计的尺寸（`widthMm`、`heightMm`、`spineMm`），用来把计算出的书脊和印厂给的书脊对比。`--guides`按给定的`--dpi`画出整张版面及其裁切线、折线、安全区和条码框，作为校样。`--bleed-guide`画同样的校样，并加上出血边缘。见[命令行](/zh/docs/command-line)。
+通过 `--print-version` 指定印刷版本（默认首个版本），通过 `--sheet` 选择目标版面（`cover`、`jacket`、`endpaper-front` 或 `endpaper-back`）。当输出路径以 `.png`、`.jpg`、`.webp` 结尾或指定 `--format` 时，命令会渲染栅格图像而非 PDF——默认仅渲染正面封面，除非用 `--zone` 指定其他区域（`back`、`spine`、`flapFront`、`flapBack`，或渲染整张展开版面的 `sheet`）。所有 PDF 输出选项（如 `--color-space`、`--pdfx`、`--profile` 等）均与 `postext pdf` 完全一致。加上 `--json` 时，输出元数据中的 `cover` 字段会附带版本、版面及以毫米计的实际尺寸（`widthMm`、`heightMm`、`spineMm`），便于脚本自动对比计算书脊与印厂规格。传入 `--guides` 可按指定 `--dpi` 输出含裁切线、折线、安全区与条码框的整张校样图；改用 `--bleed-guide` 则会额外绘出最外侧的出血边缘。详见[命令行](/zh/docs/command-line)。
 
 ## 在代码中
 
-`postext/production`包含封面的整条流程。`buildCover`接受书的配置、一个版本、排好的书页（用于计算书脊）、封面的Markdown、元数据和资源，返回一个只有一页的文档形式的封面：
+`postext/production` 模块公开了整套封面生产流水线。核心函数 `buildCover` 接收书稿配置、目标版本、已排内文书页（用于计算书脊）、封面 Markdown、元数据及资源表，返回可直接交给渲染器的单页文档：
 
 ```ts
 import { buildDocument } from 'postext';
@@ -643,30 +645,30 @@ const pdf = await renderToPdf([doc], {
 });
 ```
 
-`cover.sheet`给出版面的尺寸和各区域（mm），`cover.sheets`给出这个版本的每张版面及其书脊，`cover.issues`给出检查结果。`pages`也可以是一个页数，全部按书的纸张计算。
+返回的 `cover.sheet` 包含当前版面的精确宽高与各区域坐标（mm），`cover.sheets` 列出该版本全部展开版面及其书脊信息，`cover.issues` 则返回检查结果。若手头只有总页数，也可直接向 `pages` 传入数字，引擎会统一按本书的默认纸张计算书脊。
 
-模块的其余部分开放了每一步：
+模块还导出了构成流水线的底层原语，便于按需集成：
 
-- **ISBN**：`parseIsbn`读取并校验ISBN，`isbnBarcodeSvg`画出带附加码的EAN-13条码，`ean13CheckDigit`和`isbnCaption`负责其余部分。
-- **尺寸与版面**：`resolveBindingMeasures`算出配置在某个成品尺寸下的各项尺寸，`resolveLength`算出单项尺寸，`checkProfileAccepts`检查限制；`spineFromRuns`、`pageRunsOf`、`signaturePages`和`leafMm`计算书脊；`softcoverSheet`、`caseSheet`、`jacketSheet`和`endpaperSheet`生成各种版面，`versionSheets`生成一个版本的全部版面。
-- **设计**：`coverPage`组成版面的页面模板，`coverSource`生成用来排版的Markdown，`coverZoneBox`给出区域的框，`placeCoverElement`和`coverElementRect`给出项目的位置，`basicShape`、`pathData`和`flattenCoverPath`处理它的形状；`coverSheetNames`和`coverDesignFor`给出一张版面使用的设计，`withCatalogue`和`expandCatalogueText`给出书目的图片和文字行。
-- **配置与设置**：`BUILT_IN_BINDING_PROFILES`、`DEFAULT_BINDING_MEASURES`、`DEFAULT_SPINE_TEXT`、`exportProductionProfiles`、`importProductionProfiles`和`readProductionConfig`；最后这个从不可信的数据中读取`production`块，并报告丢弃了什么。
-- **Folio**：`folioOfBook`给出带第一个版本装订方式的Folio设置，`productionFolioBinding`和`folioVersionOf`给出所选版本的设置。
-- **按需印刷**：`versionSheets(…).spine.source`说明书脊从哪里来，已生成的封面在`cover.sheets.spine.source`中带着它：`'override'`（版本的`spineOverride`）、`'estimate'`（带`spineEstimated`的配置）、`'pageCaliper'`、`'spineTable'`或`'paper'`（书的纸张）。`isPrintOnDemandProfile`说明一个配置是否属于某个平台：内置的平台配置，或书里换了id的副本，后者靠它保留的平台字段（`pageCaliper`、`spineTable`、`spineEstimated`、`barcodeBox`或`listing`）来识别。`coverGuideShapes`以mm给出一张版面的参考线，`paintGuides`把它们画到canvas上。参考线的类别在`GUIDE_FAMILIES`中（`trim`、`folds`、`safe`、`barcode`、`bleed`）。不指定类别的调用得到`DEFAULT_GUIDE_FAMILIES`，即前四类：`bleed`是版面的外边缘，只在要求时才画。`lintListing`按配置的规则检查销售页面，`listingReading`返回这些检查所数的内容：每个关键词的字节数、字符数和上限，简介的各项计数和折叠之前露出的部分，以及针对某个关键词的每条检查结果连同该关键词的`index`。
+- **ISBN 工具**：`parseIsbn` 负责解析与校验，`isbnBarcodeSvg` 生成带附加码的 EAN-13 矢量条码，`ean13CheckDigit` 与 `isbnCaption` 处理校验位和底部题注。
+- **尺寸与版面计算**：`resolveBindingMeasures` 根据成品开本解析整套装订尺寸，`resolveLength` 解析单项尺寸规则，`checkProfileAccepts` 校验开本与书脊限制；`spineFromRuns`、`pageRunsOf`、`signaturePages` 与 `leafMm` 负责纸张与书脊计算；`softcoverSheet`、`caseSheet`、`jacketSheet`、`endpaperSheet` 与 `versionSheets` 用于生成展开版面结构。
+- **封面设计与文本编排**：`coverPage` 构建版面页模板，`coverSource` 拼装待排 Markdown，`coverZoneBox` 获取区域边界，`placeCoverElement` 与 `coverElementRect` 计算元素布局，`basicShape`、`pathData` 与 `flattenCoverPath` 处理矢量轮廓；`coverSheetNames` 与 `coverDesignFor` 解析各版面生效的设计，`withCatalogue` 与 `expandCatalogueText` 展开丛书书目网格和文本行。
+- **预设与配置读写**：提供 `BUILT_IN_BINDING_PROFILES`、`DEFAULT_BINDING_MEASURES`、`DEFAULT_SPINE_TEXT`、`exportProductionProfiles`、`importProductionProfiles` 以及 `readProductionConfig`（后者可安全读取不可信数据中的 `production` 配置并报告被丢弃的无效字段）。
+- **Folio 联动**：`folioOfBook` 依据首个版本生成 Folio 立体书参数，`productionFolioBinding` 与 `folioVersionOf` 返回指定版本的装订配置。
+- **按需印刷辅助**：`versionSheets(…).spine.source`（以及已生成结果中的 `cover.sheets.spine.source`）标明了书脊数据的来源——`'override'`（版本 `spineOverride`）、`'estimate'`（带 `spineEstimated` 的预设）、`'pageCaliper'`、`'spineTable'` 或 `'paper'`（内文纸张）。`isPrintOnDemandProfile` 可识别某个配置是否源自 POD 平台（包括内置预设以及修改了 `id` 但保留 `pageCaliper`、`spineTable`、`spineEstimated`、`barcodeBox` 或 `listing` 字段的副本）。`coverGuideShapes` 返回毫米单位的参考线几何形状，可用 `paintGuides` 绘制到 canvas 上；参考线类别定义在 `GUIDE_FAMILIES` 中（`trim`、`folds`、`safe`、`barcode`、`bleed`），默认返回 `DEFAULT_GUIDE_FAMILIES`（即前四类，外沿 `bleed` 仅在显式请求时绘制）。`lintListing` 按规则校验销售页面，`listingReading` 则返回详尽统计：各关键词的字节数、字符数与上限、简介各项计数与手机端折叠前露出文本，以及关联到具体关键词 `index` 的检查结果。
 
 ## 在`.postext`文件中
 
-文件包在配置中带有`production`和`cover`设置，封面的文字作为`cover.md`放在各章旁边。某种语言有自己的封面文字时，存为`cover/<language>.md`。`openBundle`（来自`postext/bundle`）以`coverMarkdown`返回它，`createBundle`也以同样的方式接收。见[文件包](/zh/docs/configuration-bundles)。
+`.postext` 文件包将 `production` 与 `cover` 设置保存在配置中，封面文案则以 `cover.md` 存放在章节目录旁；多语言图书若为特定语言单独编写了封面文案，则存为 `cover/<language>.md`。来自 `postext/bundle` 的 `openBundle` 会以 `coverMarkdown` 字段返回该文件，`createBundle` 也通过同名字段写入。详见[文件包](/zh/docs/configuration-bundles)。
 
 ## Folio与EPUB
 
-Folio视图按书的第一个版本装订：无线胶装或锁线平装显示为平装，书壳显示为精装，书脊上画着封面的书脊。命令行或沙盒写出的EPUB，在书有印刷版本且没有指定其他封面图片时，用印刷封面的封面部分作为封面图片。
+Folio 视图会自动采用首个印刷版本的装订样式：无线胶装与锁线平装呈现为平装形态，精装则呈现为精装硬壳并在书脊印出对应的书脊设计。无论是通过命令行还是沙盒导出 EPUB，只要书稿定义了印刷版本且未另行指定封面图，系统都会自动截取印刷封面的正面区域作为电子书封面。
 
-在Sandbox中，书页视图还会把封面和封底印在封面板上，所以书合着时露出封面，从封面翻开。以自身第一页和最后一页作封面的书（`binding.cover: 'pages'`）保留原样。
+在沙盒中，书页视图同样会把封面和封底图案渲染在立面封面板上，让书本合拢时展示正面封面并可从封面翻开。如果图书本身配置了以首页和末页作为封面（`binding.cover: 'pages'`），则会保持原有效果不变。
 
 ## 限制
 
-- 书脊按排好的页数计算。封面做好之后书页又有变化，就要重新生成封面；书脊和各个区域会自动跟上。
-- 默认尺寸是取自公开规格的起点。请向印厂要他们的数据，并保存在配置中。
-- 只写出PDF和图片格式，不写出封面版面的IDML包。
-- 封面文字中的`#`标题会套用书的章标题设计；封面上的标题请用段落样式。
+- 书脊宽度严格依据当前排定页数计算。若封面完成后内文又发生增删改页，请重新生成封面，书脊与各区域位置会自动随之调整。
+- 内置装订尺寸仅作参考起点，正式付印前请务必向印厂索取实测工艺参数并保存至配置。
+- 封面版面目前仅支持导出为 PDF 及位图格式，暂不支持导出 IDML 包。
+- 封面 Markdown 中写入的 `#` 标题会套用内文书稿的章标题样式，因此请始终使用段落与封面专用段落样式来排印封面标题。

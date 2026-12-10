@@ -3,19 +3,19 @@
 export const metadata = {
   title: 'Configuration de Postext',
   sidebarTitle: 'Configuration',
-  description: 'Ce qu’est une configuration Postext, et la page de la référence (sur vingt) où chaque groupe de réglages est expliqué',
+  description: 'Comment PostextConfig pilote chaque choix typographique et de mise en page, avec l’index complet des vingt pages de la référence.',
   lang: 'fr',
   lastUpdated: '2026-11-10',
   readingTime: '5 min',
   order: 4,
-  plainSummary: "Cette page ouvre la référence de tous les réglages qui décident de l’aspect de vos pages. Un seul groupe de réglages réunit tous les choix : format de la page, nombre de colonnes, polices, taille du texte, titres, encadrés, couleurs et bien plus. Vous n’écrivez que les réglages que vous voulez changer, car chacun part d’une valeur raisonnable. La référence est répartie sur vingt pages. La liste de cette page renvoie à chaque section : allez directement à la partie qui vous intéresse.",
+  plainSummary: "Cette page ouvre la référence de tous les réglages qui façonnent l’apparence et le comportement de votre ouvrage. Un seul objet de configuration réunit le format de la page, les colonnes, la typographie, les titres, les encadrés, la palette de couleurs et les paramètres d’export. Comme chaque option dispose d’une valeur par défaut soignée, vous ne renseignez que ce que vous souhaitez adapter à votre publication. L’index ci-dessous répartit la référence sur vingt pages thématiques pour vous permettre d’accéder directement à la section utile.",
 };
 
 # Configuration
 
-**Chaque décision de mise en page dans Postext dépend d’un seul objet de configuration.**
+**Un unique objet de configuration orchestre chaque choix typographique et de mise en page dans Postext.**
 
-`PostextConfig` règle les dimensions de la page, la disposition des colonnes, la typographie du texte courant, les styles de titre, la langue du document (`locale`), et plus encore. Toutes les propriétés sont facultatives : Postext fournit des valeurs par défaut raisonnables, inspirées de la typographie traditionnelle du livre. Vous n’indiquez que ce que vous voulez changer.
+`PostextConfig` rassemble en une seule structure déclarative le format rogné, la géométrie des colonnes, la typographie du texte courant, la hiérarchie des titres, la langue du document (`locale`), la palette de couleurs et les options d’export. Toutes ses propriétés sont facultatives : Postext s’appuie sur des valeurs par défaut issues de la typographie traditionnelle du livre, si bien que vous ne précisez que les réglages propres à votre édition.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -23,133 +23,134 @@ import { buildDocument } from 'postext';
 const document = buildDocument(content, {
   page: { sizePreset: '21x28', dpi: 300 },
   layout: { layoutType: 'double', gutterWidth: { value: 0.5, unit: 'cm' } },
-  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt overrides the 8 pt default
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt remplace le corps par défaut de 8 pt
   headings: { fontFamily: 'Open Sans' },
 });
 ```
 
-Pour une vue d’ensemble de la façon dont le moteur traite cette configuration, consultez la page [Architecture](/fr/docs/architecture).
+Pour découvrir comment le moteur transforme cette configuration en pages composées, consultez [Architecture](/fr/docs/architecture).
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"Une seule configuration génère les cinq sorties de Postext","desc":"Un unique PostextConfig calcule la géométrie du document (VDT) et alimente Canvas, HTML, PDF d’impression, EPUB 3 et la visionneuse 3D Folio.","caption":"Vous configurez le livre une seule fois et Postext le rend de façon identique à l’écran comme sur papier.","vdtTitle":"Votre livre (VDT)","vdtSub":"Une seule géométrie","targets":[{"name":"Canvas","sub":"Aperçu fidèle au pixel près dans le navigateur","tag":"En direct"},{"name":"HTML","sub":"Texte sélectionnable et accessible pour le web","tag":"DOM"},{"name":"PDF impression","sub":"CMJN, fond perdu, repères et PDF/UA balisé","tag":"Imprimé"},{"name":"EPUB 3","sub":"Livre numérique fixe ou fluide","tag":"eBook"},{"name":"Folio 3D","sub":"Lecture interactive avec tourné de pages 3D","tag":"WebGL"}]}' />
 
 ## Index
 
-La référence est répartie sur vingt pages. Chaque groupe ci-dessous correspond à une page, suivie des sections qu’elle contient.
+La référence de configuration se déploie sur vingt pages ciblées. Chaque rubrique ci-dessous ouvre une page de référence, suivie des sections qu’elle rassemble.
 
 **[Page et mise en page](/fr/docs/configuration-page-layout)**
 
-- [Page](/fr/docs/configuration-page-layout#page) — format, marges, grille de ligne de base, traits de coupe, [numérotation](/fr/docs/configuration-page-layout#numérotation), [reliure](/fr/docs/configuration-page-layout#reliure).
-- [Disposition](/fr/docs/configuration-page-layout#mise-en-page) — nombre de colonnes, gouttières, filets, [écriture verticale](/fr/docs/configuration-page-layout#écriture-verticale).
-- [Découpes](/fr/docs/special-inks-die-cuts#découpes) — `dieCuts` : des trous qui traversent un ou plusieurs feuillets, des coins arrondis et des livres découpés en forme, le texte s’écartant de chaque trou. Le guide est [Encres spéciales et découpes](/fr/docs/special-inks-die-cuts), qui traite aussi des finitions des tons directs (`finish`) et du tracé de découpe (`print.dieLine`).
-- [Couvertures imprimées](/fr/docs/print-covers) — `production` : les versions sous lesquelles un livre s’imprime, chacune avec sa reliure, son ISBN et son dos, et les profils de reliure et de papier de l’imprimeur ; `cover` : la maquette de la feuille de couverture, ses blocs de texte et ses finitions.
+- [Page](/fr/docs/configuration-page-layout#page) — format rogné, marges, grille de ligne de base, traits de coupe, [numérotation](/fr/docs/configuration-page-layout#numérotation) et [reliure](/fr/docs/configuration-page-layout#reliure).
+- [Disposition](/fr/docs/configuration-page-layout#mise-en-page) — nombre de colonnes, gouttières, filets séparateurs et [écriture verticale](/fr/docs/configuration-page-layout#écriture-verticale).
+- [Découpes](/fr/docs/special-inks-die-cuts#découpes) — `dieCuts` : ouvertures traversant un ou plusieurs feuillets, coins arrondis et livres découpés à la forme, avec habillage automatique du texte autour de chaque découpe. Consultez [Encres spéciales et découpes](/fr/docs/special-inks-die-cuts) pour les finitions en ton direct (`finish`) et les tracés de forme (`print.dieLine`).
+- [Couvertures imprimées](/fr/docs/print-covers) — `production` pour les éditions imprimées (reliure, ISBN, épaisseur du dos, profils de papier et de façonnage) et `cover` pour la maquette de la couverture, ses blocs de texte et ses finitions.
 
 **[En-têtes et pieds de page](/fr/docs/configuration-headers-footers)**
 
-- [En-têtes et pieds de page](/fr/docs/configuration-headers-footers#en-têtes-et-pieds-de-page) — éléments de texte, de filet, de boîte et d’image par page, avec variables, parité, rôles de page et placement.
+- [En-têtes et pieds de page](/fr/docs/configuration-headers-footers#en-têtes-et-pieds-de-page) — textes, filets, cadres et images placés sur chaque page selon les variables, la parité recto/verso, les rôles de page et le positionnement.
 
 **[Texte courant](/fr/docs/configuration-text)**
 
-- [Texte courant](/fr/docs/configuration-text#texte-courant) — typographie, justification et coupure des lignes, [citations](/fr/docs/configuration-text#citations), [vers](/fr/docs/configuration-text#vers), [taquets de tabulation](/fr/docs/configuration-text#taquets-de-tabulation) et [lettrines](/fr/docs/configuration-text#lettrines).
+- [Texte courant](/fr/docs/configuration-text#texte-courant) — composition typographique, justification et coupure des lignes, [citations](/fr/docs/configuration-text#citations), [vers](/fr/docs/configuration-text#vers), [taquets de tabulation](/fr/docs/configuration-text#taquets-de-tabulation) et [lettrines](/fr/docs/configuration-text#lettrines).
 
 **[Césure et langue](/fr/docs/configuration-language)**
 
-- [Césure](/fr/docs/configuration-language#césure) — motifs de césure, mots gardés entiers, texte en drapeau.
-- [Langue du document](/fr/docs/configuration-language#langue-du-document) — la clé de premier niveau `locale`, qui fixe la césure de repli, les types de ressources intégrés, les mentions de suite des tableaux et des encadrés coupés, et la langue déclarée dans un PDF accessible ; les [chiffres](/fr/docs/configuration-language#chiffres-du-document) (`numerals`) et le [sens d’écriture](/fr/docs/configuration-language#sens-du-texte) (`direction`) qui en découlent ; et les [langues et écritures](/fr/docs/configuration-language#langues-et-écritures) que Postext compose. Le guide des livres de droite à gauche est [Mise en page arabe](/fr/docs/arabic-layout), et celui du russe et des autres langues en cyrillique [Mise en page du cyrillique](/fr/docs/cyrillic-layout).
-- [Langues et écritures](/fr/docs/configuration-language#langues-et-écritures) — les écritures que compose Postext, et les pages qui expliquent chacune.
-- [Texte arabe](/fr/docs/configuration-language#texte-arabe) — mise en forme, kashida, signes vocaliques et chiffres du texte arabe.
+- [Césure](/fr/docs/configuration-language#césure) — dictionnaires de césure, mots protégés contre la coupure et réglages du texte en drapeau.
+- [Langue du document](/fr/docs/configuration-language#langue-du-document) — la clé racine `locale`, qui pilote la césure de repli, les libellés de ressources intégrés, les mentions de suite des tableaux et encadrés scindés, la balise de langue d’un PDF accessible, les [chiffres](/fr/docs/configuration-language#chiffres-du-document) (`numerals`) et le [sens d’écriture](/fr/docs/configuration-language#sens-du-texte) (`direction`) associés, ainsi que les [langues et écritures](/fr/docs/configuration-language#langues-et-écritures) prises en charge. Pour les écritures spécifiques, voyez [Mise en page arabe](/fr/docs/arabic-layout) et [Mise en page du cyrillique](/fr/docs/cyrillic-layout).
+- [Langues et écritures](/fr/docs/configuration-language#langues-et-écritures) — panorama de tous les systèmes d’écriture pris en charge par Postext, avec les guides dédiés à chacun.
+- [Texte arabe](/fr/docs/configuration-language#texte-arabe) — mise en forme contextuelle, justification par kashida, signes vocaliques et systèmes de chiffres arabes.
 
 **[Titres](/fr/docs/configuration-headings)**
 
-- [Titres](/fr/docs/configuration-headings#titres) — valeurs communes et réglages propres à H1–H6.
+- [Titres](/fr/docs/configuration-headings#titres) — réglages communs de titrage et surcharges propres à chaque niveau H1–H6.
 
 **[Veuves, orphelines et équilibrage](/fr/docs/configuration-page-flow)**
 
-- [Orphelines, veuves, lignes creuses et règles de maintien](/fr/docs/configuration-page-flow#orphelines-veuves-lignes-creuses-et-règles-de-maintien) — les clés de `bodyText` qui gardent ensemble les lignes et les blocs de part et d’autre d’un saut de colonne.
-- [Équilibrage des colonnes](/fr/docs/configuration-page-flow#équilibrage-des-colonnes) — les leviers qui font finir chaque colonne au même niveau, par ordre de priorité éditoriale.
+- [Orphelines, veuves, lignes creuses et règles de maintien](/fr/docs/configuration-page-flow#orphelines-veuves-lignes-creuses-et-règles-de-maintien) — les clés de `bodyText` qui maintiennent solidaires lignes et blocs associés de part et d’autre d’un saut de colonne ou de page.
+- [Équilibrage des colonnes](/fr/docs/configuration-page-flow#équilibrage-des-colonnes) — les leviers éditoriaux qui égalisent le bas des colonnes, appliqués par ordre de priorité.
 
 **[Listes et mathématiques](/fr/docs/configuration-lists-math)**
 
-- [Listes à puces](/fr/docs/configuration-lists-math#listes-à-puces) et [Listes numérotées](/fr/docs/configuration-lists-math#listes-numérotées) — puces, numérotation, imbrication.
-- [Mathématiques](/fr/docs/configuration-lists-math#mathématiques) — rendu LaTeX, échelle, couleur, marges.
+- [Listes à puces](/fr/docs/configuration-lists-math#listes-à-puces) et [Listes numérotées](/fr/docs/configuration-lists-math#listes-numérotées) — styles de puces, schémas de numérotation et imbrication.
+- [Mathématiques](/fr/docs/configuration-lists-math#mathématiques) — rendu LaTeX, échelle, couleur et marges verticales.
 
 **[Notes et références](/fr/docs/configuration-notes-references)**
 
-- [Notes de bas de page](/fr/docs/configuration-notes-references#notes-de-bas-de-page) — `footnotes` : où vont les notes appelées par `[^id]`, comment elles sont numérotées et quel aspect elles ont.
-- [Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne) — `lineNumbers` : le numéro d’une ligne sur cinq, de vers ou de texte, dans la marge ; ce qui est compté, où le compte reprend, de quel côté se placent les numéros.
-- [Renvois](/fr/docs/configuration-notes-references#renvois) — `crossRefs` : les mots imprimés autour du numéro ou de la page d’un `:ref`, et son style par défaut.
-- [Citations](/fr/docs/configuration-notes-references#citations) — `citations` : le style de citation, et l’aspect des citations et de la bibliographie.
-- [Liens sur papier](/fr/docs/configuration-notes-references#liens-sur-papier) — `links` : ce que la page imprimée montre de l’adresse d’un lien : rien, l’adresse entre parenthèses, ou une note avec l’adresse et un code QR.
-- [Table des matières](/fr/docs/configuration-notes-references#table-des-matières) — ce qu’imprime `:::toc` : typographie des entrées, points de conduite, numéros de page, lignes d’auteur, lignes de partie.
-- [Index](/fr/docs/configuration-notes-references#index) — ce qu’imprime `:::index` : typographie des entrées, retraits, séparateurs et intervalles de numéros de page, groupes de lettres, langue de tri.
+- [Notes de bas de page](/fr/docs/configuration-notes-references#notes-de-bas-de-page) — `footnotes` : emplacement, numérotation et mise en forme des notes appelées par `[^id]`.
+- [Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne) — `lineNumbers` : numérotation marginale (par exemple toutes les cinq lignes en poésie ou en prose), portée du compteur, réinitialisation et côté de placement.
+- [Renvois](/fr/docs/configuration-notes-references#renvois) — `crossRefs` : libellés imprimés autour du numéro ou du folio d’un `:ref` et style par défaut.
+- [Citations](/fr/docs/configuration-notes-references#citations) — `citations` : style bibliographique et typographie des appels dans le texte et de la bibliographie.
+- [Liens sur papier](/fr/docs/configuration-notes-references#liens-sur-papier) — `links` : restitution des URL sur papier (masquées, entre parenthèses ou en note avec adresse et code QR), couleur et soulignement selon la sortie.
+- [Table des matières](/fr/docs/configuration-notes-references#table-des-matières) — typographie, points de conduite, folios, lignes d’auteur et entrées de partie générés par `:::toc`.
+- [Index](/fr/docs/configuration-notes-references#index) — typographie des entrées de `:::index`, retraits, séparateurs et plages de pages, vedettes alphabétiques et langue de tri.
 
 **[Typographie d’Asie de l’Est](/fr/docs/configuration-east-asian)**
 
-- [Typographie d’Asie de l’Est](/fr/docs/configuration-east-asian#typographie-dasie-de-lest) — `cjk` : les conventions régionales et la coupure des lignes du chinois, du japonais et du coréen, la façon dont leurs lignes justifiées sont espacées, la chasse et le débord de la ponctuation, l’espace entre caractères han et latins, la grille de caractères, les nombres debout en texte vertical, ainsi que les signes, le ruby, les notes warichu et les signes kanbun. Tout cela est expliqué en détail dans [Mise en page chinoise](/fr/docs/chinese-layout) et [Mise en page japonaise](/fr/docs/japanese-layout).
+- [Typographie d’Asie de l’Est](/fr/docs/configuration-east-asian#typographie-dasie-de-lest) — `cjk` : usages régionaux et coupure de ligne pour le chinois, le japonais et le coréen ; espacement de justification, chasse et débord de la ponctuation, approche han–latin, grille de caractères, chiffres droits en écriture verticale, marques d’emphase, ruby, notes *warichu* et signes *kanbun*. Les guides complets se trouvent dans [Mise en page chinoise](/fr/docs/chinese-layout) et [Mise en page japonaise](/fr/docs/japanese-layout).
 
 **[Ressources et tableaux](/fr/docs/configuration-resources)**
 
-- [Types de ressources](/fr/docs/configuration-resources#types-de-ressources) — numérotation par type des figures, des tableaux et des types personnalisés.
-- [Style de tableau](/fr/docs/configuration-resources#style-de-tableau) (avec les [styles de tableau nommés](/fr/docs/configuration-resources#styles-de-tableau-nommés)) et [Style de légende](/fr/docs/configuration-resources#style-de-légende) — typographie et décor des ressources de type tableau et de leurs légendes.
-- [Style des diagrammes](/fr/docs/configuration-resources#style-des-diagrammes) — recoloration en une seule encre des diagrammes SVG insérés, pour l’impression en ton direct.
-- [Style de partition](/fr/docs/configuration-resources#style-de-partition) — `scoreStyle` et `scoreStyles` : taille de la portée, police musicale, espacement et numéros de mesure de toutes les partitions.
-- [Style des vidéos](/fr/docs/configuration-resources#style-des-vidéos) — `videoStyle` : le signe de lecture et le code QR imprimés sur l’image d’aperçu d’une vidéo, et ce que proposent ses lecteurs dans la visionneuse HTML et en EPUB.
+- [Types de ressources](/fr/docs/configuration-resources#types-de-ressources) — séquences de numérotation indépendantes pour les figures, les tableaux et les types personnalisés.
+- [Style de tableau](/fr/docs/configuration-resources#style-de-tableau) (avec les [styles de tableau nommés](/fr/docs/configuration-resources#styles-de-tableau-nommés)) et [Style de légende](/fr/docs/configuration-resources#style-de-légende) — typographie, filets et légendes des ressources tabulaires.
+- [Style des diagrammes](/fr/docs/configuration-resources#style-des-diagrammes) — recoloration monochrome des diagrammes SVG intégrés pour l’impression en ton direct.
+- [Style de partition](/fr/docs/configuration-resources#style-de-partition) — `scoreStyle` et `scoreStyles` : corps de la portée, police musicale, espacement et numéros de mesure des partitions.
+- [Style des vidéos](/fr/docs/configuration-resources#style-des-vidéos) — `videoStyle` : icône de lecture et code QR imprimés sur la vignette d’aperçu d’une vidéo, et commandes du lecteur en HTML et en EPUB.
 
 **[Styles et parties](/fr/docs/configuration-styles)**
 
-- [Styles de paragraphe](/fr/docs/configuration-styles#styles-de-paragraphe) — styles nommés pour les conteneurs `:::paragraphs` : bibliographies, glossaires, notes.
-- [Styles de pastille](/fr/docs/configuration-styles#styles-de-pastille) — `chipStyles` : styles nommés pour la pastille en ligne `:chip[…]` : la boîte d’une banque de mots, une touche de clavier, une étiquette.
-- [Styles de caractère](/fr/docs/configuration-styles#styles-de-caractère) — `characterStyles` : apparences nommées pour une suite de mots écrite `:span[…]{style="id"}` : une police, un corps, une couleur, une approche, des capitales, et un style de surlignage qui les accompagne.
-- [Styles de surlignage](/fr/docs/configuration-styles#styles-de-surlignage) — `markStyles` : styles nommés pour le surlignage en ligne `:mark[…]` : la bande derrière une phrase surlignée qui passe à la ligne, et un trait sous elle ou à travers elle.
-- [Listings de code](/fr/docs/configuration-styles#listings-de-code) — `codeStyle` : la police, la boîte, la largeur de tabulation, les lignes longues, les numéros de ligne et les couleurs des jetons des listings ```` ``` ````, la coloration syntaxique et son point d’extension pour un surligneur, et le code en ligne composé dans une police de code.
-- [Parties](/fr/docs/configuration-styles#parties) — pages de partie pour les conteneurs `:::part` : parité, zone de contenu, maquette d’ouverture, typographie du texte courant.
-- [Styles de titre](/fr/docs/configuration-styles#styles-de-titre) — styles nommés pour les titres `{style="…"}` : chapitres non numérotés, pages liminaires avec leurs propres titres courants, géométrie et palette.
-- [Styles de chapitre](/fr/docs/configuration-styles#styles-de-chapitre) — `chapterStyles` : une maquette entière (page, typographie, couleurs, titres courants) qu'un chapitre prend en la nommant dans son en-tête (`chapterStyle:`), ou qu’une partie donne à tous ses chapitres (`:::part{style="…"}`).
+- [Styles de paragraphe](/fr/docs/configuration-styles#styles-de-paragraphe) — styles nommés pour les conteneurs `:::paragraphs` tels que bibliographies, glossaires et notes.
+- [Styles de pastille](/fr/docs/configuration-styles#styles-de-pastille) — `chipStyles` : styles nommés pour les pastilles en ligne `:chip[…]` (banques de mots, touches de clavier, étiquettes).
+- [Styles de caractère](/fr/docs/configuration-styles#styles-de-caractère) — `characterStyles` : mises en forme réutilisables pour `:span[…]{style="id"}` (police, corps, couleur, approche, capitales et style de surlignage associé).
+- [Styles de surlignage](/fr/docs/configuration-styles#styles-de-surlignage) — `markStyles` : styles nommés pour `:mark[…]`, gérant proprement les retours à la ligne, le soulignement et le biffage.
+- [Listings de code](/fr/docs/configuration-styles#listings-de-code) — `codeStyle` : police à chasse fixe, habillage de l’encadré, largeur de tabulation, renvoi des lignes longues, numéros de ligne, couleurs de jetons, points d’extension pour la coloration syntaxique et code en ligne pour les blocs ```` ``` ````.
+- [Parties](/fr/docs/configuration-styles#parties) — pages de séparation pour les conteneurs `:::part` : parité, empagement, maquette d’ouverture et typographie du texte courant.
+- [Styles de titre](/fr/docs/configuration-styles#styles-de-titre) — styles nommés pour les titres `{style="…"}`, comme les chapitres non numérotés ou les pages liminaires dotées de leurs propres titres courants, géométrie et palette.
+- [Styles de chapitre](/fr/docs/configuration-styles#styles-de-chapitre) — `chapterStyles` : maquettes complètes (géométrie de page, typographie, couleurs et titres courants) appliquées à un chapitre via son en-tête (`chapterStyle:`) ou à toute une partie (`:::part{style="…"}`).
 
 **[Encadrés](/fr/docs/configuration-callouts)**
 
-- [Styles d’encadré](/fr/docs/configuration-callouts#styles-dencadré) — notes, astuces et objectifs encadrés pour les conteneurs `:::callout`.
+- [Styles d’encadré](/fr/docs/configuration-callouts#styles-dencadré) — notes, conseils et objectifs pédagogiques encadrés pour les conteneurs `:::callout`.
 
 **[Réglages des exercices](/fr/docs/configuration-exercises)**
 
-- [Styles d’exercice](/fr/docs/configuration-exercises#styles-dexercice) — `exerciseStyles` : la pastille du numéro, le caractère de la consigne, les lettres des propositions, les trous, les zones d’écriture, les grilles, la division posée et la couleur des réponses des blocs `:::exercise`. [Réglages du livre](/fr/docs/configuration-exercises#réglages-du-livre) — `exercises` : le livre du professeur, l’emplacement des solutions, la graine des mélanges et les éditions à l’écran. Le guide est [Exercices](/fr/docs/exercises).
+- [Styles d’exercice](/fr/docs/configuration-exercises#styles-dexercice) — `exerciseStyles` : pastille de numéro, typographie de la consigne, étiquettes des choix, blancs à compléter, zones d’écriture, grilles, divisions posées et couleur des réponses dans `:::exercise`. [Réglages du livre](/fr/docs/configuration-exercises#réglages-du-livre) — `exercises` : édition enseignant, emplacement des corrigés, graine de mélange et éditions à l’écran. Consultez le guide [Exercices](/fr/docs/exercises).
 
 **[Réglages de bande dessinée](/fr/docs/configuration-comics)**
 
-- [Bande dessinée](/fr/docs/configuration-comics#bande-dessinée) — `comics` : le cadre et les gouttières des planches, les styles de case, le lettrage, les styles de bulle et les personnages. Le guide est [Bande dessinée](/fr/docs/comics).
+- [Bande dessinée](/fr/docs/configuration-comics#bande-dessinée) — `comics` : cadre des planches, gouttières entre cases, styles de case, lettrage, bulles et personnages. Consultez le guide [Bande dessinée](/fr/docs/comics).
 
 **[Réglages des pages composées](/fr/docs/configuration-composed-pages)**
 
-- [Gabarits de page](/fr/docs/configuration-composed-pages#gabarits-de-page) — `pageTemplates` : les blocs, groupes et décors d’une page composée, l’héritage entre gabarits et les variantes de belle page et de fausse page. [Styles d’étiquette](/fr/docs/configuration-composed-pages#styles-détiquette) — `labelStyles` : l’aspect des étiquettes placées sur les ancres d’une image. [Apparences de bloc](/fr/docs/configuration-composed-pages#apparences-de-bloc) — `frameLooks` : des couleurs nommées que porte un morceau d’une page composée avec `look="…"`. Tous les problèmes qu’un gabarit peut poser sont listés dans [Avertissements des gabarits de page](/fr/docs/configuration-composed-pages#avertissements-des-gabarits-de-page).
+- [Gabarits de page](/fr/docs/configuration-composed-pages#gabarits-de-page) — `pageTemplates` : blocs, groupes, décors de page, héritage entre gabarits et variantes belle page / fausse page. [Styles d’étiquette](/fr/docs/configuration-composed-pages#styles-détiquette) — `labelStyles` : apparence des étiquettes ancrées sur une illustration. [Apparences de bloc](/fr/docs/configuration-composed-pages#apparences-de-bloc) — `frameLooks` : jeux de couleurs réutilisables appliqués avec `look="…"`. Tous les diagnostics sont recensés dans [Avertissements des gabarits de page](/fr/docs/configuration-composed-pages#avertissements-des-gabarits-de-page).
 
 **[Polices, couleurs et sortie](/fr/docs/configuration-fonts-colors-viewers)**
 
-- [Unités et couleurs](/fr/docs/configuration-fonts-colors-viewers#unités-et-couleurs) + [Palette de couleurs](/fr/docs/configuration-fonts-colors-viewers#palette-de-couleurs) — `Dimension`, `ColorValue`, couleurs nommées.
-- [Polices personnalisées](/fr/docs/configuration-fonts-colors-viewers#polices-personnalisées) — déclarer des familles de polices téléversées par l’utilisateur à côté de Google Fonts.
-- [Styles de chiffres](/fr/docs/configuration-fonts-colors-viewers#styles-de-chiffres) — `figureStyle` : chiffres elzéviriens, alignés, tabulaires ou proportionnels par style de texte, par les fonctionnalités OpenType de la police.
-- [Visionneuse HTML](/fr/docs/configuration-fonts-colors-viewers#visionneuse-html) — largeur de colonne visée et coupure des lignes pour le moteur de rendu HTML.
-- [Visionneuse Canvas](/fr/docs/configuration-fonts-colors-viewers#visionneuse-canvas) — `canvasViewer` : l’écart entre les deux pages d’une paire et entre une rangée et la suivante dans le Canvas du Sandbox.
-- [Génération de PDF (configuration)](/fr/docs/configuration-fonts-colors-viewers#génération-pdf-configuration) — signets, sortie accessible (balisée), espace colorimétrique imposé pour le moteur de rendu PDF.
-- [Production pour l’impression (configuration)](/fr/docs/configuration-fonts-colors-viewers#production-pour-limpression-configuration) — `print` : PDF/X-1a et PDF/X-4, les profils ICC de sortie, le noir (gris en noir seul, surimpression, noir enrichi), les couleurs définies en CMJN, le contrôle en amont et l’aperçu d’impression.
-- [Contrôle du contraste (configuration)](/fr/docs/configuration-fonts-colors-viewers#contrôle-du-contraste-configuration) — `contrast` : le texte face à son fond, au niveau WCAG AA ou AAA, à l’écran et sur le papier du profil de sortie, et le texte en réserve trop fin pour la presse.
-- [Contrôle du contenu (configuration)](/fr/docs/configuration-fonts-colors-viewers#contrôle-du-contenu-configuration) — `checks.contentInConfig` : signale les textes de maquette qui contiennent le texte même du livre au lieu de variables, avec une liste d’exceptions pour le titre et l’éditeur.
-- [Visionneuse Folio (configuration)](/fr/docs/configuration-fonts-colors-viewers#visionneuse-folio-configuration) — papier, reliure, surface et lumière de la visionneuse de livre en 3D.
-- [Débogage](/fr/docs/configuration-fonts-colors-viewers#débogage) — superpositions visuelles et avertissements de rédaction pour l’éditeur.
+- [Unités et couleurs](/fr/docs/configuration-fonts-colors-viewers#unités-et-couleurs) + [Palette de couleurs](/fr/docs/configuration-fonts-colors-viewers#palette-de-couleurs) — `Dimension`, `ColorValue` et couleurs nommées réutilisables.
+- [Polices personnalisées](/fr/docs/configuration-fonts-colors-viewers#polices-personnalisées) — déclaration de familles de polices importées par vos soins en complément de Google Fonts.
+- [Styles de chiffres](/fr/docs/configuration-fonts-colors-viewers#styles-de-chiffres) — `figureStyle` : chiffres elzéviriens, alignés, tabulaires ou proportionnels réglés par style de texte via les fonctionnalités OpenType.
+- [Visionneuse HTML](/fr/docs/configuration-fonts-colors-viewers#visionneuse-html) — largeur de colonne visée et comportement de coupure de ligne pour le moteur HTML.
+- [Visionneuse Canvas](/fr/docs/configuration-fonts-colors-viewers#visionneuse-canvas) — `canvasViewer` : écartement entre les deux pages d’une double page et entre les rangées dans le Canvas du Sandbox.
+- [Génération de PDF (configuration)](/fr/docs/configuration-fonts-colors-viewers#génération-pdf-configuration) — signets du document, sortie accessible balisée et espace colorimétrique imposé pour l’export PDF.
+- [Production pour l’impression (configuration)](/fr/docs/configuration-fonts-colors-viewers#production-pour-limpression-configuration) — `print` : normes PDF/X-1a et PDF/X-4, profils de sortie ICC, gestion du noir (gris en noir pur, surimpression, noir enrichi), couleurs définies en CMJN, contrôle en amont et aperçu d’impression.
+- [Contrôle du contraste (configuration)](/fr/docs/configuration-fonts-colors-viewers#contrôle-du-contraste-configuration) — `contrast` : vérifications de contraste WCAG AA ou AAA à l’écran et sur le papier du profil de sortie, et repérage du texte en réserve trop fin pour la presse.
+- [Contrôle du contenu (configuration)](/fr/docs/configuration-fonts-colors-viewers#contrôle-du-contenu-configuration) — `checks.contentInConfig` : signale les réglages de maquette contenant du texte éditorial en dur plutôt que des variables, avec une liste d’exceptions pour le titre et l’éditeur.
+- [Visionneuse Folio (configuration)](/fr/docs/configuration-fonts-colors-viewers#visionneuse-folio-configuration) — papier, reliure, surface de table et éclairage pour la visionneuse 3D.
+- [Débogage](/fr/docs/configuration-fonts-colors-viewers#débogage) — calques de contrôle visuel et avertissements rédactionnels.
 
 **[Utilisation programmatique](/fr/docs/configuration-programmatic-usage)**
 
-- [Utilisation par programme](/fr/docs/configuration-programmatic-usage#utilisation-programmatique) — `buildDocument`, les avertissements qu’il signale, les résolveurs, les caches.
-- [Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker) — mise en page calculée hors du fil principal, avec annulation.
+- [Utilisation par programme](/fr/docs/configuration-programmatic-usage#utilisation-programmatique) — `buildDocument`, diagnostics signalés, résolveurs de ressources et caches.
+- [Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker) — calcul de la mise en page hors du fil principal, avec prise en charge de l’annulation.
 
 **[Fichiers PDF](/fr/docs/configuration-pdf-output)**
 
-- [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf) — `postext-pdf` : fournisseurs de polices, polices CJK, workers et PDF prêts pour l’impression.
+- [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf) — `postext-pdf` : fournisseurs de polices, fontes CJK, workers et production de PDF prêts pour l’imprimeur.
 
 **[HTML, Folio, EPUB et SCORM](/fr/docs/configuration-html-folio-epub)**
 
-- [Intégrer la visionneuse HTML](/fr/docs/configuration-html-folio-epub#intégrer-la-visionneuse-html) et [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf) — exemples complets de bout en bout.
-- [Un livre en 3D (`postext-folio`)](/fr/docs/configuration-html-folio-epub#un-livre-en-3d-postext-folio) — le document mis en page sous la forme d’un livre imprimé ouvert sur un bureau, dont le lecteur tourne les feuillets.
-- [Livres EPUB](/fr/docs/configuration-html-folio-epub#livres-epub-postext-epub) — fichiers EPUB 3 à mise en page fixe et recomposables issus de la même mise en page, et leur vérification avec EPUBCheck.
-- [Paquets SCORM](/fr/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm) — chapitres et sections sous forme de SCO pour un système de gestion de l’apprentissage, avec des exercices qui transmettent leurs scores.
+- [Intégrer la visionneuse HTML](/fr/docs/configuration-html-folio-epub#intégrer-la-visionneuse-html) et [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf) — exemples complets d’intégration de bout en bout.
+- [Un livre en 3D (`postext-folio`)](/fr/docs/configuration-html-folio-epub#un-livre-en-3d-postext-folio) — présentation de l’ouvrage composé sous la forme d’un livre ouvert dont le lecteur tourne les feuillets.
+- [Livres EPUB](/fr/docs/configuration-html-folio-epub#livres-epub-postext-epub) — export EPUB 3 à mise en page fixe ou recomposable à partir d’une même composition, et validation par EPUBCheck.
+- [Paquets SCORM](/fr/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm) — conditionnement des chapitres et sections en objets SCO pour une plateforme LMS, avec remontée des scores d’exercices.
 
 **[Paquets .postext](/fr/docs/configuration-bundles)**
 
-- [Paquets (fichiers `.postext`)](/fr/docs/configuration-bundles#paquets-fichiers-postext) — un livre entier dans un seul fichier : créer, ouvrir et construire des archives `.postext` depuis le code.
+- [Paquets (fichiers `.postext`)](/fr/docs/configuration-bundles#paquets-fichiers-postext) — empaqueter tout un ouvrage dans un seul fichier : créer, ouvrir et générer des archives `.postext` par programme.

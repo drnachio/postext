@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuração: títulos',
   sidebarTitle: 'Títulos',
-  description: 'Os padrões dos títulos, os valores próprios de cada nível, as quebras de página antes de um título, as aberturas de capítulo na largura da página e os números por extenso',
+  description: 'Padrões gerais dos títulos, ajustes individuais por nível, quebras de página e paridade, aberturas de capítulo na largura da página com design avançado e numeração por extenso',
   lang: 'pt',
   lastUpdated: '2026-11-10',
   readingTime: '34 min',
   order: 9,
   parent: 'configuration',
-  plainSummary: "Esta página reúne os ajustes dos títulos. Você define uma fonte, um tamanho e uma cor para todos eles, e muda qualquer um desses valores para um só nível, como os títulos de capítulo. Decide se um título começa uma página nova e se essa página deve ficar à esquerda ou à direita. Um título de capítulo pode abrir ocupando toda a largura da página, com um design próprio. Os números dos títulos podem ser escritos por extenso, como em Capítulo três.",
+  plainSummary: "Esta página reúne todas as opções de configuração para os títulos do livro. Você define uma fonte, um tamanho e uma cor como base para todos os níveis e depois ajusta cada nível isoladamente, como os títulos de capítulo. Também escolhe se um título deve iniciar uma página nova e em qual lado da página dupla ele abre. Capítulos podem receber aberturas na largura inteira da página com diagramação personalizada. Além disso, os números dos títulos podem ser escritos por extenso, como em Capítulo três.",
 };
 
 # Configuração: títulos
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Títulos
 
-A propriedade `headings` controla a tipografia de todos os níveis de título (H1–H6). Você pode definir padrões gerais que valem para todos os níveis e depois dar a cada nível valores próprios para as propriedades que quiser.
+A propriedade `headings` governa a tipografia e o comportamento de quebra dos seis níveis de título (H1–H6). A ideia é simples: você estabelece uma base visual única nos padrões gerais e, sempre que um nível pedir destaque próprio — como um H1 de abertura de capítulo ou um H2 em itálico —, sobrescreve apenas os campos necessários.
 
 ### Padrões gerais
 
@@ -35,31 +35,31 @@ A propriedade `headings` controla a tipografia de todos os níveis de título (H
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Open Sans'</code></td>
-      <td>Família tipográfica de todos os títulos.</td>
+      <td>Família tipográfica padrão para todos os títulos.</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>os da fonte</td>
-      <td>Os algarismos de todos os níveis: <code>'lining'</code> ao lado de um texto em algarismos de estilo antigo. O <code>figureStyle</code> próprio de um nível prevalece. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
+      <td>Estilo dos algarismos em todos os níveis: por exemplo, <code>'lining'</code> para destacar títulos alinhados em meio a um texto com algarismos antigos. Um <code>figureStyle</code> definido no nível prevalece. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.2 em</code></td>
-      <td>Entrelinha dos títulos. Mais apertada que a do texto do corpo.</td>
+      <td>Entrelinha dos títulos, naturalmente mais fechada que a do texto corrido.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Cor principal (<code>#295AA3</code>)</td>
-      <td>Cor do texto dos títulos. Vinculada à entrada <code>main-color</code> da paleta padrão; por isso, trocar a cor da paleta muda a cor de todos os títulos.</td>
+      <td>Cor do texto dos títulos. Vincula-se à entrada <code>main-color</code> da paleta padrão; trocar essa cor na paleta atualiza todos os títulos automaticamente.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alinhamento de todos os níveis de título (não há valor por nível): alinhado à esquerda, justificado, centralizado ou alinhado à direita. Um título justificado põe a última linha alinhada à esquerda, como um parágrafo; por isso, um título de uma linha fica como <code>'left'</code>. Canvas, HTML e PDF posicionam as linhas da mesma forma, inclusive o prefixo numérico. A abertura padrão de um título <code>span: 'page'</code> sem design avançado também segue este valor (justificado fica alinhado à esquerda); um design avançado alinha os próprios elementos de texto com o <code>align</code> deles.</td>
+      <td>Alinhamento aplicado a todos os níveis de título (não aceita ajuste por nível): à esquerda, justificado, centralizado ou à direita. Títulos justificados deixam a última linha à esquerda como num parágrafo comum, de modo que um título de uma linha equivale a <code>'left'</code>. Canvas, HTML e PDF posicionam as linhas da mesma maneira, inclusive o prefixo numérico. A abertura padrão de um título <code>span: 'page'</code> sem design avançado também respeita esse valor (com justificado tratado como à esquerda); já no design avançado, cada elemento de texto usa o próprio <code>align</code>.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
@@ -71,7 +71,7 @@ A propriedade `headings` controla a tipografia de todos os níveis de título (H
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espaço acima dos títulos. É retirado em um título que abre uma coluna (veja <code>columnHeadSpace</code>).</td>
+      <td>Espaço acima dos títulos. É suprimido quando o título abre uma coluna (veja <code>columnHeadSpace</code>).</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
@@ -83,60 +83,60 @@ A propriedade `headings` controla a tipografia de todos os níveis de título (H
       <td><code>keepWithNext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com <code>true</code>, um título nunca é o último elemento de uma coluna ou página. Se o bloco seguinte não tiver espaço para pelo menos <code>bodyText.widowMinLines</code> linhas depois do título (ou uma linha quando <code>bodyText.avoidWidows</code> é <code>false</code>), o título é levado adiante para continuar junto do texto que o segue. Interage com <code>bodyText.keepColonWithList</code>: se essa regra precisar empurrar inteiro um parágrafo com dois-pontos, os títulos que o antecedem no fim da coluna vão junto em vez de ficarem isolados. Num grupo composto em colunas (um bloco de página composta com <code>columns</code>, um grupo <code>:::columns</code>) uma coluna também nunca termina logo depois de um título: o título segue com o item que vem depois dele.</td>
+      <td>Quando <code>true</code>, evita que um título fique órfão no pé de uma coluna ou página. Se o bloco seguinte não couber com pelo menos <code>bodyText.widowMinLines</code> linhas abaixo do título (ou uma linha se <code>bodyText.avoidWidows</code> for <code>false</code>), o título avança junto com o texto. Interage com <code>bodyText.keepColonWithList</code>: se essa regra empurrar inteiro um parágrafo terminado em dois-pontos, os títulos que o antecedem no fim da coluna vão junto. Em blocos em colunas (grupos de página composta com <code>columns</code> ou <code>:::columns</code>), nenhuma coluna termina logo após um título.</td>
     </tr>
     <tr>
       <td><code>keepWithNextSpread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Com <code>keepWithNext</code>, ainda permite que um título feche a última coluna de texto de uma página par, já que o texto dele abre então a página ímpar em frente, da mesma página dupla (JLReq §4.1.7). As páginas duplas são a página 1 sozinha, depois 2–3, 4–5…, contadas com <code>pageIndexOffset</code>, em livros encadernados pela esquerda e pela direita. Desde o postext 1.16.</td>
+      <td>Junto a <code>keepWithNext</code>, permite que um título feche a última coluna de uma página par (verso), pois o texto seguinte abre logo em frente na página ímpar da mesma página dupla (JLReq §4.1.7). As páginas duplas formam 1 sozinha, depois 2–3, 4–5…, contadas com <code>pageIndexOffset</code>, em livros com encadernação à esquerda ou à direita. Desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>keepWithNextSplit</code></td>
       <td><code>'rules' | 'fill'</code></td>
       <td><code>'rules'</code></td>
-      <td>Como o parágrafo sob um título se divide quando o título acaba no pé de uma coluna e empurrar o parágrafo inteiro deixaria o título para trás. <code>'rules'</code>: o máximo de linhas que cabem, desde que fiquem pelo menos <code>bodyText.widowMinLines</code> sob o título e pelo menos <code>bodyText.orphanMinLines</code> passem para a coluna seguinte; quando nenhuma divisão respeita as duas, o título segue com o parágrafo, e o equilíbrio de colunas preenche o espaço que ele deixa. <code>'fill'</code>: tantas linhas quantas couberem, por menos que passem adiante; assim, um parágrafo de quatro linhas com espaço para três se divide em 3 + 1. Até o postext 1.4 todo título se dividia assim, e as configurações salvas antes do <code>configVersion</code> 8 mantêm esse comportamento (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Com <code>avoidWidows</code> ou <code>avoidOrphans</code> desligado, esse lado da regra deixa de valer.</td>
+      <td>Controla como o parágrafo seguinte se divide quando o título cai perto do pé da coluna e empurrar o parágrafo inteiro deixaria o título sozinho. <code>'rules'</code> encaixa o máximo de linhas possível desde que restem ao menos <code>bodyText.widowMinLines</code> linhas sob o título e ao menos <code>bodyText.orphanMinLines</code> sigam para a coluna seguinte; se nenhuma divisão atender às duas regras, o título acompanha o parágrafo e o equilíbrio de colunas compensa a folga. <code>'fill'</code> preenche o espaço até a última linha disponível, mesmo que sobre apenas uma linha na coluna seguinte. Até o postext 1.4 todo título se dividia assim, comportamento preservado em configurações anteriores à <code>configVersion</code> 8 (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Se <code>avoidWidows</code> ou <code>avoidOrphans</code> estiver desligado, a respectiva restrição não é aplicada.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se o fluxo volta a se ajustar à grade de linhas de base sob um título. Com <code>true</code>, o <code>marginBottom</code> do título é arredondado para cima até linhas inteiras da grade; com <code>false</code>, a margem exata é mantida e o texto sob o título pode ficar fora da grade até o próximo ponto de ajuste (o fim de uma lista, a cauda de um <code>:::paragraphs</code>, uma fórmula em destaque), como muitos livros fazem com uma linha e meia sob um título. Um nível (<code>levels[].snapToGrid</code>) ou um estilo de título pode definir o próprio valor; este é o que eles herdam.</td>
+      <td>Define se o fluxo volta à grade de linhas de base logo abaixo do título. Com <code>true</code>, <code>marginBottom</code> é arredondado para cima até linhas inteiras da grade; com <code>false</code>, a margem exata é mantida e o texto seguinte pode correr fora da grade até o próximo ponto de realinhamento (fim de lista, cauda de <code>:::paragraphs</code>, fórmula em destaque), recurso clássico de livros que pedem uma linha e meia sob o título. Níveis (<code>levels[].snapToGrid</code>) e estilos de título podem sobrescrever este padrão.</td>
     </tr>
     <tr>
       <td><code>regainGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Só é lido quando <code>snapToGrid</code> é <code>false</code>: o título mantém as margens exatas e a própria entrelinha, e o bloco que o segue (texto, uma lista, uma figura ou tabela no texto, um quadro) começa na próxima linha da grade, de modo que a coluna recupera ali a grade em vez de ficar fora dela até o próximo ponto de ajuste. Manter o título com as linhas seguintes conta esse arredondamento, e o balanceamento de colunas ainda pode acrescentar linhas acima do título. Um nível (<code>levels[].regainGrid</code>) ou um estilo de título pode definir seu próprio valor. No Sandbox: <strong>Recuperar a grade no texto</strong>, abaixo do interruptor da grade.</td>
+      <td>Atua apenas quando <code>snapToGrid</code> é <code>false</code>: o título preserva suas margens exatas e sua entrelinha, mas o bloco imediatamente seguinte (parágrafo, lista, figura, tabela ou boxe) começa na próxima linha da grade, recuperando o alinhamento ali em vez de esperar o próximo ponto de realinhamento. O cálculo de manter o título com o texto seguinte considera esse arredondamento, e o equilíbrio de colunas ainda pode somar linhas acima do título. Pode ser ajustado por nível (<code>levels[].regainGrid</code>) ou estilo de título. No Sandbox: <strong>Recuperar a grade no texto</strong>, logo abaixo do seletor da grade.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Começa o título numa linha da grade: o espaço acima é arredondado até a próxima, seja qual for o fim do bloco anterior; <code>marginTop</code> passa a ser um mínimo. Desligado por padrão. Um nível (<code>levels[].snapTopToGrid</code>) ou um estilo de título pode definir seu próprio valor; este é o que herdam. No Sandbox: <strong>Começar os títulos numa linha da grade</strong>.</td>
+      <td>Inicia o título sempre em uma linha da grade: o espaço superior é arredondado para cima até a linha seguinte, qualquer que tenha sido o fim do bloco anterior, tratando <code>marginTop</code> como valor mínimo. Desligado por padrão; pode ser sobrescrito por <code>levels[].snapTopToGrid</code> ou por um estilo de título. No Sandbox: <strong>Começar os títulos numa linha da grade</strong>.</td>
     </tr>
     <tr>
       <td><code>columnHeadSpace</code></td>
       <td><code>'none' | 'remainder'</code></td>
       <td><code>'none'</code></td>
-      <td>O que um título que se ajusta à grade conserva do espaço acima dele quando abre uma coluna, no alto da página ou sob uma figura ou tabela que encabeça a coluna. <code>'none'</code>: o espaço todo é retirado e o título fica na primeira linha da coluna, nivelado com a coluna vizinha; o ajuste à grade põe então sob o título a fração de linha de que ele precisa, de modo que o texto pode ficar mais longe dele do que depois de um parágrafo. <code>'remainder'</code>: o espaço é retirado só em linhas inteiras da grade e a fração de linha que sobra fica acima do título, de modo que o texto começa sob ele à distância em que começa depois de um parágrafo; o título começa um pouco abaixo do alto da coluna e nenhuma linha de texto se move. Convém a um livro em uma coluna, onde nenhuma cabeça de coluna vizinha mostra a diferença. Qualquer outro valor é lido como <code>'none'</code>. Não se aplica sob uma abertura na largura da página nem a um título <code>span: 'page'</code>, com <code>lineSpan</code>, oculto ou com design (<code>advancedDesign</code>). Desde o postext 1.28.</td>
+      <td>Define quanto do espaço superior de um título ajustado à grade permanece quando ele abre uma coluna — no topo da página ou logo abaixo de uma figura ou tabela no alto da coluna. <code>'none'</code> remove todo o espaço e assenta o título na primeira linha da coluna, nivelado à coluna vizinha; o ajuste à grade coloca então sob o título a fração de linha necessária, o que pode afastar o texto um pouco mais do que após um parágrafo comum. <code>'remainder'</code> remove apenas linhas inteiras da grade e mantém a fração restante acima do título, garantindo que o texto comece abaixo dele à distância exata da entrelinha do corpo (o título desce ligeiramente no topo, sem deslocar nenhuma linha de texto) — excelente em livros de uma só coluna, onde não há coluna vizinha para comparar o topo. Qualquer outro valor equivale a <code>'none'</code>. Não se aplica sob aberturas na largura da página nem a títulos <code>span: 'page'</code>, com <code>lineSpan</code>, ocultos ou com <code>advancedDesign</code>. Desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se um título lê as marcas na linha como um parágrafo lê: <code>*italic*</code>, <code>**bold**</code>, <code>^superscript^</code>, <code>~subscript~</code>, <code>:smallcaps[…]</code> e links. Um trecho em itálico inverte a inclinação do título; por isso, sai em redondo num título em itálico; um trecho em negrito usa <code>bodyText.boldFontWeight</code>, ou o peso do próprio título quando este for mais pesado. O sumário também mostra os trechos em negrito e itálico; os cabeços e os marcadores do PDF imprimem só o texto. Com <code>false</code>, os marcadores são descartados e as palavras saem no estilo do próprio título, como até o postext 1.4. A abertura padrão de um título <code>span: 'page'</code> sem design também compõe os trechos em negrito, itálico, sobrescrito e subscrito; um design de título (uma faixa de abertura com design ou um <code>advancedDesign</code> na coluna) imprime <code>{'{titleText}'}</code> como texto simples de qualquer forma, a não ser que o elemento de texto leia marcas na linha (<code>inlineMarks: true</code>): aí <code>{'{titleText}'}</code> mantém os trechos em negrito, itálico, sobrescrito e subscrito do título (desde o postext 1.19). As configurações salvas antes disso cujos títulos têm marcas são lidas com <code>false</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>).</td>
+      <td>Indica se o título interpreta marcações na linha como um parágrafo: <code>*italic*</code>, <code>**bold**</code>, <code>^superscript^</code>, <code>~subscript~</code>, <code>:smallcaps[…]</code> e links. Trechos em itálico invertem a inclinação do título (saindo em redondo dentro de um título em itálico), e trechos em negrito usam <code>bodyText.boldFontWeight</code> — ou o peso do título se este já for maior. O sumário exibe negrito e itálico; cabeços e marcadores do PDF usam apenas texto simples. Com <code>false</code>, as marcas são descartadas e tudo sai no estilo do título, como até o postext 1.4. A abertura padrão de títulos <code>span: 'page'</code> sem design avançado também preserva negrito, itálico, sobrescrito e subscrito; já em designs de título (faixas de abertura ou <code>advancedDesign</code> na coluna), <code>{'{titleText}'}</code> sai como texto simples a menos que o elemento de texto defina <code>inlineMarks: true</code> (desde o postext 1.19). Configurações salvas anteriormente cujos títulos continham marcas são lidas com <code>false</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>).</td>
     </tr>
     <tr>
       <td><code>balancing</code></td>
       <td><code>ColumnBalancingConfig</code></td>
-      <td>ativado (desativado em texto vertical e numa grade de caracteres)</td>
-      <td>Equilíbrio vertical de colunas: espaço extra acima dos títulos para que as colunas terminem alinhadas com o pé da página. Veja <a href="/pt/docs/configuration-page-flow#equilíbrio-de-colunas">Equilíbrio de colunas</a>.</td>
+      <td>ativado (desativado em texto vertical e em grade de caracteres)</td>
+      <td>Equilíbrio vertical de colunas: distribui folga extra acima dos títulos para que as colunas terminem niveladas ao pé da página. Veja <a href="/pt/docs/configuration-page-flow#equilíbrio-de-colunas">Equilíbrio de colunas</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Títulos centralizados para poemas ou os atos de uma peça, sem posição de design:
+Por exemplo, títulos centralizados para poemas ou atos de uma peça, sem precisar de design avançado:
 
 ```ts
 headings: {
@@ -145,12 +145,12 @@ headings: {
 }
 ```
 
-Passar um objeto `headings` mantém todos os padrões de nível que você não repetir, inclusive a quebra de página do H1 (veja [Valores por nível](#valores-por-nível)).
+Passar um objeto `headings` preserva todos os padrões de nível não informados, inclusive a quebra de página do H1 (veja [Valores por nível](#valores-por-nível)).
 
 
 ### Valores por nível
 
-Cada nível de título pode substituir os padrões gerais por valores próprios no array `levels`. Só `fontSize` (além do `breakBefore` do H1, comentado abaixo) muda por padrão; todas as outras propriedades herdam dos ajustes gerais de título.
+Cada nível de título pode sobrescrever os padrões gerais por meio do array `levels`. Por padrão, apenas `fontSize` (e o `breakBefore` do H1, detalhado adiante) varia entre níveis; todas as demais propriedades herdam dos padrões gerais.
 
 <table>
   <thead>
@@ -170,28 +170,30 @@ Cada nível de título pode substituir os padrões gerais por valores próprios 
   </tbody>
 </table>
 
-O padrão do H1 reproduz a diagramação de capítulos de um livro: todo título de nível superior abre numa página nova à direita (ímpar), com uma página em branco separadora obrigatória depois do capítulo anterior. Substitua-o em `levels[0].breakBefore` se o seu documento for mais simples que um livro.
+O padrão do H1 segue a tradição editorial dos livros impressos: todo título de nível superior abre em uma página nova à direita (ímpar, ou *recto*), inserindo obrigatoriamente uma página em branco separadora após o capítulo anterior. Se você estiver diagramando um relatório, artigo ou publicação contínua, ajuste `levels[0].breakBefore`.
 
-O `breakBefore` de um nível é mesclado campo a campo sobre esse padrão, e um objeto `headings` que não o menciona o mantém. `{ parity: 'odd' }` no H1 mantém a quebra e muda só a paridade; `{ enabled: false }` deixa os capítulos seguirem em sequência:
+O campo `breakBefore` de cada nível é mesclado propriedade a propriedade sobre esse padrão, e omiti-lo dentro de `headings` mantém a regra original. Definir `{ parity: 'odd' }` no H1 mantém a quebra de página e altera apenas a paridade; já `{ enabled: false }` coloca os capítulos em fluxo contínuo:
 
 ```ts
 headings: {
   fontFamily: 'Merriweather',                               // o H1 continua quebrando para um recto novo (always-odd)
-  levels: [{ level: 1, breakBefore: { parity: 'odd' } }],    // …ou: um recto, sem página em branco obrigatória
+  levels: [{ level: 1, breakBefore: { parity: 'odd' } }],    // …ou: abre em página ímpar, sem página em branco obrigatória
 }
 
-headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // capítulos em sequência
+headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // capítulos em sequência contínua
 ```
 
-**Mudou no postext 1.5.** Até o postext 1.4, qualquer objeto `headings` desligava a quebra do H1 a menos que `levels[0].breakBefore` fosse repetido, e um `breakBefore` parcial completava o campo que faltava com o padrão sem quebra. Por isso, uma configuração escrita em código para a 1.4 com um objeto `headings` e sem quebra no H1 agora abre todo capítulo num recto novo, com versos em branco onde for preciso. Para manter os capítulos em sequência, dê um campo à entrada H1 de `levels`:
+**Mudança no postext 1.5.** Até o postext 1.4, declarar qualquer objeto `headings` desativava a quebra automática do H1 a menos que `levels[0].breakBefore` fosse explicitamente repetido, e um `breakBefore` parcial completava os campos omitidos com o padrão sem quebra. Por isso, configurações escritas na 1.4 que definiam `headings` sem quebra explícita no H1 passaram a abrir cada capítulo em um recto novo, inserindo páginas em branco entre eles. Para manter capítulos contínuos como antes, basta desativar a quebra na entrada H1 de `levels`:
 
 ```ts
-headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // como a 1.4 diagramava
+headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // comportamento da 1.4
 ```
 
-Quando a configuração vem de um armazenamento, o motor reconhece que ela é antiga e faz isso por você: o Sandbox, nos livros e configurações que salvou na época (veja **Sandbox → Persistência**), e `openBundle` / `readBundle`, num pacote `.postext` gravado pelo postext 1.4 ou anterior (veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Uma configuração que você mesmo salvou pode passar por `migrateConfig(config)` de `postext/bundle`, que grava as quebras como a 1.4 as diagramava (`pinLegacyHeadingBreaks`): `enabled: false` num H1 que não tinha quebra, e `parity: 'any'` ao lado de um `enabled: true` que não indicava paridade, no H1 e nos estilos de título. Ele também fixa o tamanho das fórmulas, o espaço em volta das figuras na linha (também nos boxes), as marcas na linha dos títulos, o tamanho das capitulares, o espaço sob uma linha com dois-pontos que introduz uma lista, as linhas que o corte de um boxe deixa de um parágrafo ou de um item de lista, as quebras de linha em travessões, a quebra linha a linha do texto alinhado à esquerda, a divisão de um parágrafo sob um título, as quebras de linha no hífen de uma palavra composta e o espaço sob os contêineres `:::paragraphs`, como a 1.4 os compunha. Passe o Markdown do livro como terceiro argumento, `{ content }`, e ele deixa de fora a fixação das fórmulas quando o texto não tem nenhum `$`, as das lacunas quando nenhuma linha insere um recurso (a da lacuna nos boxes quando nenhuma o faz dentro de um boxe), a das marcas quando nenhum título tem marcas, a dos dois-pontos quando nenhuma lista vem depois de uma linha terminada em dois-pontos, a do corte de boxes quando o texto não abre nenhum `:::callout`, a dos travessões quando nenhum travessão está colado entre palavras, a da divisão sob título quando o texto não tem títulos, a dos contêineres quando o texto não abre nenhum contêiner `:::paragraphs`, e a das palavras compostas quando nenhum hífen está entre duas letras; a da quebra do texto alinhado à esquerda só vai para uma configuração que deixa algum texto corrido alinhado à esquerda, e a dos contêineres só para uma que declara um estilo de parágrafo (veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Para fixar só as quebras, chame `pinLegacyHeadingBreaks(config)`.
+Para projetos antigos salvos em disco, o motor detecta a versão e aplica a compatibilidade automaticamente — tanto no Sandbox para livros e configurações daquela época (veja **Sandbox → Persistência**), quanto em `openBundle` / `readBundle` ao abrir pacotes `.postext` gravados até a 1.4 (veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Se você tiver uma configuração guardada fora de um pacote, passe-a por `migrateConfig(config)` de `postext/bundle`, que fixa as quebras da 1.4 via `pinLegacyHeadingBreaks` (`enabled: false` no H1 sem quebra e `parity: 'any'` junto a `enabled: true` sem paridade no H1 e nos estilos de título).
 
-Os valores por nível aceitam as mesmas propriedades que os padrões gerais (`fontSize`, `lineHeight`, `fontFamily`, `figureStyle`, `color`, `fontWeight`, `marginTop`, `marginBottom`, `snapToGrid`) e mais estes campos exclusivos de nível (um [estilo de título](/pt/docs/configuration-styles#estilos-de-título) também os aceita):
+A mesma função `migrateConfig` também preserva o comportamento da 1.4 para tamanho de fórmulas, folga ao redor de figuras na linha (inclusive em boxes), marcas na linha em títulos, tamanho de capitulares, espaço sob parágrafos terminados em dois-pontos antes de listas, linhas preservadas ao cortar boxes, quebras em travessões, composição linha a linha em texto alinhado à esquerda, divisão de parágrafos sob títulos, quebras em hifens compostos e espaço sob contêineres `:::paragraphs`. Passe o Markdown do livro no terceiro argumento (`{ content }`) para que ela omita ajustes desnecessários conforme o conteúdo real — ignorando fórmulas se não houver `$`, figuras se não houver recursos, marcas se os títulos forem limpos, dois-pontos sem listas seguintes, corte de boxes sem `:::callout`, travessões não colados, divisão sob título sem títulos, contêineres sem `:::paragraphs` e hifens compostos sem hífen entre letras (aplicando a regra de alinhamento à esquerda apenas se houver texto alinhado à esquerda, e a de contêineres apenas se houver estilo de parágrafo; veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Para ajustar somente as quebras de título, chame `pinLegacyHeadingBreaks(config)` diretamente.
+
+Além dos padrões gerais (`fontSize`, `lineHeight`, `fontFamily`, `figureStyle`, `color`, `fontWeight`, `marginTop`, `marginBottom`, `snapToGrid`), cada nível — assim como qualquer [estilo de título](/pt/docs/configuration-styles#estilos-de-título) — aceita as seguintes propriedades exclusivas:
 
 <table>
   <thead>
@@ -207,79 +209,79 @@ Os valores por nível aceitam as mesmas propriedades que os padrões gerais (`fo
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe o título em itálico. Aplicado por cima de <code>fontWeight</code>.</td>
+      <td>Compõe o título em itálico, combinando com <code>fontWeight</code>.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Põe o título em maiúsculas (um prefixo de numeração fica como foi escrito, assim como um chip e o rótulo de um <code>:ref</code> nele). Preserva o comprimento para que o mapa de origem do editor continue 1:1: caracteres cuja forma maiúscula se expande (<code>ß</code> → <code>SS</code>) ficam como estão. O título transformado também alimenta o marcador <code>&#123;titleText&#125;</code> dos designs avançados e das aberturas de capítulo. Os marcadores do PDF mantêm o título como foi escrito (<em>Author contributions</em>, não <em>AUTHOR CONTRIBUTIONS</em>), do jeito que o <code>text-transform</code> do CSS não mexe no próprio texto (até o postext 1.4 eles pegavam as maiúsculas).</td>
+      <td>Converte o título para caixa alta (mantendo intactos o prefixo numérico, eventuais chips e rótulos de <code>:ref</code>). Preserva o comprimento da string para manter o mapeamento 1:1 no editor: letras cuja caixa alta se expande (<code>ß</code> → <code>SS</code>) ficam como estão. A forma transformada também alimenta o marcador <code>&#123;titleText&#125;</code> dos designs avançados e aberturas de capítulo. Já os marcadores do PDF preservam a capitalização original (<em>Author contributions</em> em vez de <em>AUTHOR CONTRIBUTIONS</em>), exatamente como o <code>text-transform</code> do CSS não altera o texto subjacente (até o postext 1.4 eles herdavam as maiúsculas).</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Tracking depois de cada glifo do título, inclusive os espaços e o prefixo de numeração, como o <code>letter-spacing</code> do CSS. Um valor positivo espaça as letras (maiúsculas compostas com <code>textTransform: 'uppercase'</code> costumam pedir um pouco: <code>&#123; value: 0.12, unit: 'em' &#125;</code>), um negativo aperta um corpo de destaque. Um valor em <code>em</code> é relativo ao <code>fontSize</code> do nível. As linhas do título são medidas com ele; por isso, quebram onde termina o texto espaçado, e canvas, HTML e PDF o pintam igual. O tracking nunca muda os glifos: as ligaduras da fonte (fi, fl) ficam, em todas as saídas. Uma linha centralizada ou alinhada à direita é posicionada pelas letras: o tracking depois do último glifo fica de fora, como no texto de design, para que um título centralizado se alinhe com a abertura padrão de um título <code>span: 'page'</code>. Um nível desenhado pelo próprio <code>advancedDesign</code> o ignora, como os outros campos tipográficos daqui: cada elemento de texto do design tem o próprio <code>letterSpacing</code>. Um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> também o define, para os títulos que o usam. Até o postext 1.4 os títulos não tinham tracking, e a chave era descartada sem aviso.</td>
+      <td>Aplica tracking após cada glifo do título — incluindo espaços e o prefixo numérico —, de forma idêntica ao <code>letter-spacing</code> do CSS. Valores positivos abrem o entreletramento (títulos em caixa alta com <code>textTransform: 'uppercase'</code> costumam pedir um leve respiro, como <code>&#123; value: 0.12, unit: 'em' &#125;</code>); valores negativos fecham corpos grandes de destaque. Unidades em <code>em</code> são relativas ao <code>fontSize</code> do nível. As quebras de linha consideram o texto já espaçado, garantindo renderização idêntica no canvas, HTML e PDF, sem alterar os glifos nem quebrar ligaduras (fi, fl). Em títulos centralizados ou à direita, o alinhamento visual exclui o tracking após o último glifo — igual ao texto de design — para manter alinhamento perfeito com aberturas padrão <code>span: 'page'</code>. Níveis que usam <code>advancedDesign</code> ignoram este campo (cada elemento de texto do design possui o próprio <code>letterSpacing</code>). Um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> também pode defini-lo. Até o postext 1.4, a propriedade era ignorada sem aviso.</td>
     </tr>
     <tr>
       <td><code>lineSpan</code></td>
       <td><code>number</code></td>
       <td>não definido</td>
-      <td>Linhas ocupadas (行取り, JLReq §4.1.6): o título é composto numa faixa com esse número de linhas do corpo, com os caracteres centralizados nela, no lugar de <code>marginTop</code> e <code>marginBottom</code>; <code>3</code> é um título 3行取り. A faixa começa numa linha do corpo quando o título se ajusta à grade, e o texto depois dele continua na grade, nos dois modos de escrita e com <code>cjk.grid</code>; um título cujas linhas precisem de mais ocupa o número inteiro seguinte. O centro é o dos caracteres (a linha de base menos o centro ideográfico da fonte), como a JLReq o mede, não o das caixas de linha. Não se aplica a aberturas (<code>span: 'page'</code>), títulos desenhados por um <code>advancedDesign</code>, títulos ocultos nem títulos dentro de boxes. Um estilo de título pode definir <code>0</code> para desligar o do nível dele. Desde o postext 1.16.</td>
+      <td>Faixa de linhas ocupadas (行取り, JLReq §4.1.6): compõe o título dentro de uma banda com este número de linhas do corpo de texto, centralizando os caracteres nela no lugar de <code>marginTop</code> e <code>marginBottom</code> (<code>3</code> produz um título 3行取り). A banda inicia em uma linha do corpo quando o título se ajusta à grade, mantendo o texto seguinte alinhado à grade em ambos os modos de escrita e com <code>cjk.grid</code>; títulos que excedam a altura ocupam o próximo múltiplo inteiro. A centralização baseia-se no centro óptico dos caracteres (linha de base menos o centro ideográfico da fonte), seguindo a JLReq. Não se aplica a aberturas (<code>span: 'page'</code>), títulos com <code>advancedDesign</code>, títulos ocultos nem títulos dentro de boxes. Um estilo de título pode passar <code>0</code> para desativar o valor herdado do nível. Desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Recuo do título a partir do início da linha (字下げ), sendo <code>em</code> o corpo do <strong>texto</strong>, como os livros japoneses contam os recuos de títulos em caracteres do corpo (JLReq §4.1.3): <code>&#123; value: 6, unit: 'em' &#125;</code> é 6字下げ qualquer que seja o corpo do título. A medida diminui na mesma quantidade, e um título centralizado se centraliza no restante. Desde o postext 1.16.</td>
+      <td>Recuo do título a partir do início da linha (字下げ), com <code>em</code> medido no corpo do <strong>texto</strong> (seguindo a convenção japonesa de contar recuos em caracteres do corpo, JLReq §4.1.3): <code>&#123; value: 6, unit: 'em' &#125;</code> equivale a 6字下げ, qualquer que seja o corpo do título. A mancha útil diminui na mesma medida, e títulos centralizados centralizam-se no espaço restante. Desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Recuo apenas da primeira linha do título, contado a partir de <code>indent</code> e, como ele, em ems do <strong>corpo</strong>: as linhas seguintes de um título longo começam em <code>indent</code> (no início da linha quando não está definido), como a GB/T 9704 compõe todos os níveis de título dois caracteres para dentro com as linhas seguintes na margem: <code>&#123; value: 2, unit: 'em' &#125;</code>. Com <code>cjk.grid</code> ativado, dois ems do corpo são duas células da grade. Um título numerado imprime o número depois do recuo; por isso, o modelo de numeração não precisa de espaços ideográficos, que também sairiam no sumário e nos marcadores do PDF. Funciona em texto vertical (a partir do topo da linha), com o compositor CJK (um parêntese de abertura no início do título segue as regras de início de linha, como num parágrafo) e com Knuth–Plass. Um título centralizado o recebe como um parágrafo centralizado: a primeira linha se centraliza no espaço que sobra depois do recuo. <code>&#123;firstLineIndent=N&#125;</code> depois do texto de um título define o recuo desse título, e <code>&#123;firstLineIndent=0&#125;</code> tira o do nível. Desde o postext 1.24.</td>
+      <td>Recuo apenas da primeira linha do título, somado a <code>indent</code> e também medido em ems do <strong>corpo</strong>: as linhas seguintes de um título longo retornam a <code>indent</code> (ou à margem inicial), padrão usado na norma GB/T 9704 ao recuar títulos dois caracteres deixando as continuações na margem (<code>&#123; value: 2, unit: 'em' &#125;</code>). Com <code>cjk.grid</code> ativo, dois ems do corpo correspondem a duas células da grade. Em títulos numerados, o número é impresso após o recuo, dispensando espaços ideográficos manuais no modelo de numeração (que sujariam o sumário e os marcadores do PDF). Funciona em texto vertical (a partir do topo da linha), com o compositor CJK (parênteses de abertura respeitam regras de início de linha) e com Knuth–Plass. Em títulos centralizados, apenas a primeira linha se centraliza no espaço restante após o recuo. Na linha do título, <code>&#123;firstLineIndent=N&#125;</code> sobrescreve o recuo pontualmente, e <code>&#123;firstLineIndent=0&#125;</code> zera o do nível. Desde o postext 1.24.</td>
     </tr>
     <tr>
       <td><code>jidori</code></td>
       <td><code>number</code></td>
       <td>não definido</td>
-      <td>Espaçamento uniforme (字取り): um título de uma linha mais estreito que esse número de emes do <strong>próprio</strong> corpo é espaçado por igual até exatamente essa largura; assim, <code>3</code> compõe 序章 como 序　章. Títulos mais largos e títulos de várias linhas ficam como estão. <code>&#123;jidori=N&#125;</code> depois do texto de um título define um título só, e <code>&#123;jidori=0&#125;</code> desliga o do nível. Desde o postext 1.16.</td>
+      <td>Espaçamento uniforme (字取り): se um título de linha única for mais estreito que este número de ems do <strong>próprio</strong> corpo, suas letras são distribuídas igualmente até preencher exatamente essa largura (por exemplo, <code>3</code> compõe 序章 como 序　章). Títulos mais largos ou com várias linhas não são alterados. Use <code>&#123;jidori=N&#125;</code> após o texto de um título específico ou <code>&#123;jidori=0&#125;</code> para desativar o do nível. Desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap | false</code></td>
       <td>nenhuma</td>
-      <td>Uma capitular que abre o primeiro parágrafo do corpo depois de um título deste nível (veja <a href="/pt/docs/configuration-text#capitulares">Capitulares</a>): um só ajuste dá a cada capítulo a sua inicial. Um título a desativa com <code>&#123;dropcap=false&#125;</code> ou define o número de linhas dela com <code>&#123;dropcap=2&#125;</code>. Desde o postext 1.23.</td>
+      <td>Insere automaticamente uma capitular abrindo o primeiro parágrafo logo abaixo de qualquer título deste nível (veja <a href="/pt/docs/configuration-text#capitulares">Capitulares</a>), garantindo uma inicial uniforme em todos os capítulos. Um título avulso pode desativá-la com <code>&#123;dropcap=false&#125;</code> ou ajustar a altura em linhas com <code>&#123;dropcap=2&#125;</code>. Desde o postext 1.23.</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Modelo do número automático do nível. Um token <code>{'{1}'}</code> … <code>{'{6}'}</code> imprime o contador corrente desse nível de título, opcionalmente formatado por um sufixo (<code>{'{1:I}'}</code> romano maiúsculo, <code>{'{1:i}'}</code> romano minúsculo, <code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> alfabético, <code>{'{1:01}'}</code> com zeros à esquerda, <code>{'{1:words}'}</code> por extenso (<em>vinte e um</em>), <code>{'{1:ordinal}'}</code> como ordinal (<em>vigésimo primeiro</em>), <code>{'{1:一}'}</code> em numerais chineses (japoneses num documento em japonês: 第百一章), <code>{'{1:〇}'}</code> algarismo por algarismo, <code>{'{1:壹}'}</code> em numerais financeiros e <code>{'{1:①}'}</code> circulado, ou qualquer nome de <a href="/pt/docs/configuration-page-layout#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>), e qualquer outro texto é literal (<code>'Chapter {'{1}'}. '</code>, <code>'{'{1}'}.{'{2}'}'</code>, <code>'第{'{1:一}'}回'</code> para 第一百二十回; uma barra invertida escapa uma chave literal). Um token cujo contador ainda está vazio desaparece junto com o separador vizinho. Vazio (o padrão) significa sem número automático. O número gerado é anteposto ao título no fluxo, alimenta o marcador <code>{'{number}'}</code> de uma posição de design avançado (onde o prefixo em si não é anteposto) e é impresso no sumário. Veja <a href="#números-por-extenso">Números por extenso</a> para as palavras, e <a href="/pt/docs/configuration-styles#estilos-de-título">Estilos de título</a> para um modelo próprio em alguns títulos de um nível.</td>
+      <td>Modelo para numeração automática do nível. Tokens como <code>{'{1}'}</code> … <code>{'{6}'}</code> exibem o contador atual do respectivo nível, com formatação opcional via sufixo: <code>{'{1:I}'}</code> romano maiúsculo, <code>{'{1:i}'}</code> romano minúsculo, <code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> alfabético, <code>{'{1:01}'}</code> com zeros à esquerda, <code>{'{1:words}'}</code> por extenso (<em>vinte e um</em>), <code>{'{1:ordinal}'}</code> ordinal (<em>vigésimo primeiro</em>), <code>{'{1:一}'}</code> numerais chineses (ou japoneses em documentos em japonês: 第百一章), <code>{'{1:〇}'}</code> dígito a dígito, <code>{'{1:壹}'}</code> numerais financeiros e <code>{'{1:①}'}</code> circulado — ou qualquer nome em <a href="/pt/docs/configuration-page-layout#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>. Todo texto fora dos tokens é impresso literalmente (<code>'Chapter {'{1}'}. '</code>, <code>'{'{1}'}.{'{2}'}'</code>, <code>'第{'{1:一}'}回'</code> para 第一百二十回; escape chaves literais com barra invertida). Tokens cujo contador ainda esteja vazio desaparecem junto ao separador adjacente. Vazio (padrão) desativa a numeração automática. O número gerado precede o título no fluxo, aparece no sumário e alimenta <code>{'{number}'}</code> em designs avançados (sem prefixar o texto automaticamente). Veja <a href="#números-por-extenso">Números por extenso</a> para detalhes de idioma e <a href="/pt/docs/configuration-styles#estilos-de-título">Estilos de título</a> para variar o modelo dentro do mesmo nível.</td>
     </tr>
     <tr>
       <td><code>numberSeparator</code></td>
       <td><code>string</code></td>
       <td><code>' '</code></td>
-      <td>O que fica entre o número e o título: na coluna, na abertura padrão de um nível <code>span: 'page'</code>, nos cabeços que imprimem a linha do título e nos marcadores do PDF. O separador do nível 1 também une o número e o título de uma parte na página de parte padrão e na linha de parte padrão do sumário. Os títulos de capítulo chineses usam um espaço ideográfico ou nada (<code>'　'</code>: 第一回　甄士隱夢幻識通靈). O sumário mantém a própria coluna de número (<code>toc.levels[].numberGap</code>). Um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> pode definir um separador próprio. Quando um título é partido em dois com <code>{'\\\\'}</code>, como os títulos em dístico dos romances chineses, as formas de uma linha só (a coluna, o sumário, os cabeços) unem as metades com um espaço ideográfico quando os dois lados são caracteres chineses ou japoneses, e com um espaço nos demais casos.</td>
+      <td>Texto ou espaço inserido entre o número e o título na coluna, na abertura padrão <code>span: 'page'</code>, nos cabeços e nos marcadores do PDF. O separador do nível 1 também une número e título na página padrão de parte e na sua entrada no sumário. Em capítulos chineses costuma-se usar espaço ideográfico ou nenhum (<code>'　'</code>: 第一回　甄士隱夢幻識通靈). O sumário mantém a própria coluna numérica (<code>toc.levels[].numberGap</code>). Um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> pode sobrescrevê-lo. Quando um título é dividido em duas linhas com <code>{'\\\\'}</code> — como nos dísticos de romances chineses —, as versões de linha única (coluna, sumário, cabeços) unem as partes com espaço ideográfico se ambos os lados forem caracteres CJK, e com espaço comum nos demais casos.</td>
     </tr>
     <tr>
       <td><code>numberPosition</code></td>
       <td><code>'before' | 'replace'</code></td>
       <td><code>'before'</code></td>
-      <td>Onde fica o número gerado. <code>'before'</code>: antes do título, unido por <code>numberSeparator</code>. <code>'replace'</code>: o número é o título inteiro e o título escrito no texto de origem não é impresso; assim, <code># Night</code> com <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> imprime الليلة الثانية. O sumário lista o número como título da entrada (sem coluna de número), e os cabeços (<code>&#123;chapterTitle&#125;</code>, <code>&#123;titleText&#125;</code>) e os marcadores do PDF também o leem; <code>&#123;number&#125;</code> fica vazio num título assim. Só para títulos numerados com modelo (o do nível ou o do estilo deles); qualquer outro mantém o título. Um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> pode definir um valor próprio, <code>'before'</code> para manter os títulos que o nível substituiria.</td>
+      <td>Define onde o número gerado aparece. <code>'before'</code> coloca-o antes do título, separado por <code>numberSeparator</code>. <code>'replace'</code> usa o número formatado como o próprio título, omitindo o texto original do Markdown — assim, <code># Night</code> com <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> imprime الليلة الثانية. O sumário, os cabeços (<code>&#123;chapterTitle&#125;</code>, <code>&#123;titleText&#125;</code>) e os marcadores do PDF passam a exibir esse texto (sem coluna numérica separada), enquanto <code>&#123;number&#125;</code> fica vazio. Aplica-se apenas a títulos com modelo de numeração; os demais mantêm seu texto. Um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> pode usar <code>'before'</code> para preservar o texto em títulos específicos.</td>
     </tr>
     <tr>
       <td><code>breakBefore</code></td>
       <td><code>HeadingBreakBeforeConfig</code></td>
       <td>H1: <code>&#123; enabled: true, parity: 'always-odd' &#125;</code><br/>H2–H6: <code>&#123; enabled: false, parity: 'any' &#125;</code></td>
-      <td>Força uma quebra de página antes de todo título deste nível. <code>parity: 'odd'</code> / <code>'even'</code> restringe também o lado da página dupla em que o título abre: uma página em branco de preenchimento é inserida quando necessário (e continua contando na numeração das páginas). <code>'always-odd'</code> / <code>'always-even'</code> garantem além disso pelo menos uma página em branco separadora obrigatória entre o conteúdo anterior e o novo título (a separadora pertence ao capítulo anterior; qualquer preenchimento de paridade a mais pertence ao novo). Quando o título é o primeiríssimo bloco do documento e a primeira página ainda está vazia, a paridade não é aplicada: o título cai na página 1, como escrito. Um campo não definido mantém o padrão do nível: o <code>&#123; parity: 'odd' &#125;</code> do H1 continua quebrando.</td>
+      <td>Força uma quebra de página antes de cada título deste nível. Com <code>parity: 'odd'</code> ou <code>'even'</code>, também impõe o lado da página dupla em que o título abre, inserindo uma página em branco quando necessário (que entra normalmente na paginação). <code>'always-odd'</code> e <code>'always-even'</code> garantem ainda ao menos uma página em branco separadora obrigatória entre o fim do conteúdo anterior e o novo título (a separadora pertence ao capítulo anterior; eventual página extra de paridade pertence ao novo). Se o título for o primeiro bloco do livro e a primeira página estiver vazia, a restrição de paridade é ignorada e ele abre direto na página 1. Campos omitidos preservam o padrão do nível: passar <code>&#123; parity: 'odd' &#125;</code> no H1 mantém a quebra ativada.</td>
     </tr>
     <tr>
       <td><code>hidden</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Um título estrutural: não imprime nada nem ocupa espaço na coluna ou num boxe (nem texto, nem margens, nem faixa de abertura), mas faz todo o resto que um título faz. O <code>breakBefore</code> dele continua abrindo página, ele abre a seção do estilo dele, conta (a menos que o estilo diga <code>numbered: false</code>) e é listado por <code>:::toc</code>, nomeado pelos cabeços <code>{'{chapterTitle}'}</code> e vira marcador no PDF. Serve para uma dedicatória, uma página de epígrafe ou um colofão de que o sumário e os marcadores do leitor precisam, mas que a página não mostra. Defina-o num <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a> em vez de num nível inteiro; um título o substitui com <code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>.</td>
+      <td>Cria um título estrutural invisível: não imprime texto nem ocupa espaço na coluna ou em boxes (sem margens nem faixa de abertura), mas preserva todo o comportamento estrutural. Seu <code>breakBefore</code> continua quebrando página, abre sua seção estilizada, incrementa contadores (salvo <code>numbered: false</code>), entra em <code>:::toc</code>, alimenta cabeços <code>{'{chapterTitle}'}</code> e gera marcador no PDF. Ideal para dedicatórias, páginas de epígrafe ou colofões que precisam constar no sumário e nos marcadores sem título impresso na mancha. Prefira defini-lo em um <a href="/pt/docs/configuration-styles#estilos-de-título">estilo de título</a>; pontualmente, um título aceita <code>{'{hidden="true"}'}</code> ou <code>{'{hidden="false"}'}</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -288,20 +290,20 @@ Os valores por nível aceitam as mesmas propriedades que os padrões gerais (`fo
 headings: {
   fontFamily: 'Merriweather',
   levels: [
-    // Predefinição canônica de livro: capítulos numa página à direita (ímpar).
+    // Padrão editorial de livro: capítulos sempre em página ímpar (recto).
     { level: 1, fontSize: { value: 24, unit: 'pt' }, breakBefore: { enabled: true, parity: 'odd' } },
     { level: 2, fontSize: { value: 18, unit: 'pt' }, italic: true },
   ]
 }
 ```
 
-`snapToGrid` também funciona por nível. Sem definição, um nível segue `headings.snapToGrid`; definido, o substitui. Assim, um documento pode pôr os H2 a uma linha e meia do texto, fora da grade até o próximo ponto de ajuste, enquanto os H3 arredondam o espaço sob eles para linhas inteiras da grade. Um estilo de título também pode defini-lo, para os títulos que o usam.
+A opção `snapToGrid` também aceita configuração por nível: quando omitida, herda `headings.snapToGrid`; quando informada, vale apenas para aquele nível. Assim, você pode deixar os H2 a exata uma linha e meia do texto (fora da grade até o próximo ponto de realinhamento) enquanto os H3 mantêm o arredondamento na grade. Estilos de título também podem defini-la individualmente.
 
 ```ts
 headings: {
   marginBottom: { value: 1.5, unit: 'em' },
   levels: [
-    { level: 2, snapToGrid: false }, // exatamente 1,5 em sob cada H2
+    { level: 2, snapToGrid: false }, // exatamente 1,5 em abaixo de cada H2
     { level: 3 },                    // herda headings.snapToGrid: true
   ],
 }
@@ -309,9 +311,9 @@ headings: {
 
 ### Quebra antes
 
-`breakBefore` é independente dos controles de numeração: ativá-lo força uma quebra de página, mas o contador numérico só recomeça quando você insere explicitamente uma diretiva `:::numbering`. As páginas em branco de paridade contam como páginas reais na sequência e recebem cabeçalhos e rodapés segundo as regras normais de par e ímpar.
+O comportamento de `breakBefore` é independente da numeração: ativá-lo cria uma quebra de página, mas os contadores só reiniciam quando você usa explicitamente `:::numbering`. Páginas em branco inseridas por paridade entram na contagem normal da paginação e exibem cabeçalhos e rodapés seguindo as regras habituais de página par e ímpar.
 
-Um `:::pagebreak` logo antes de um título assim não substitui a quebra dele: o título continua aplicando a paridade depois da página que a diretiva abriu, o que pode somar uma página em branco. Veja [Estilos de título](/pt/docs/configuration-styles#estilos-de-título) para um título que deve começar logo depois de uma quebra manual.
+Note que inserir `:::pagebreak` imediatamente antes de um título com quebra configurada não substitui sua regra: o título ainda aplicará a paridade sobre a página recém-aberta, podendo adicionar mais uma página em branco. Consulte [Estilos de título](/pt/docs/configuration-styles#estilos-de-título) se precisar de títulos que comecem logo após uma quebra manual sem forçar paridade.
 
 #### Valores de paridade
 
@@ -325,44 +327,44 @@ Um `:::pagebreak` logo antes de um título assim não substitui a quebra dele: o
   <tbody>
     <tr>
       <td><code>'any'</code> (padrão)</td>
-      <td>Sem restrição de paridade. O título simplesmente abre na página seguinte.</td>
+      <td>Sem restrição de paridade: o título abre simplesmente na próxima página disponível.</td>
     </tr>
     <tr>
       <td><code>'odd'</code></td>
-      <td>Garante que o título abra numa página ímpar (à direita). Uma única página em branco só é inserida quando a página seguinte natural é par.</td>
+      <td>Garante abertura em página ímpar (à direita). Uma página em branco é inserida apenas se a página seguinte natural for par.</td>
     </tr>
     <tr>
       <td><code>'even'</code></td>
-      <td>O mesmo, mas para uma página par (à esquerda).</td>
+      <td>O mesmo critério, porém forçando abertura em página par (à esquerda).</td>
     </tr>
     <tr>
       <td><code>'always-odd'</code></td>
-      <td>Garante <strong>pelo menos uma página em branco separadora obrigatória</strong> entre o conteúdo anterior e o novo título e depois garante a paridade ímpar. Útil quando todo capítulo deve começar numa página dupla nova.</td>
+      <td>Insere <strong>ao menos uma página em branco separadora obrigatória</strong> após o conteúdo anterior e, em seguida, garante a paridade ímpar. Ideal quando cada capítulo deve inaugurar uma página dupla inteiramente nova.</td>
     </tr>
     <tr>
       <td><code>'always-even'</code></td>
-      <td>O mesmo, mas para uma página par.</td>
+      <td>O mesmo comportamento, garantindo abertura em página par.</td>
     </tr>
   </tbody>
 </table>
 
 #### A quem pertencem as páginas em branco
 
-As páginas em branco inseridas por `breakBefore` levam cabeços com o título do capítulo conforme o *motivo* pelo qual foram inseridas:
+Quando `breakBefore` insere páginas em branco, o cabeço (incluindo `{chapterTitle}`) varia conforme o *motivo* de cada página:
 
-- As páginas inseridas para cumprir uma restrição de paridade (`'odd'`, `'even'` ou a parte de paridade de `'always-*'`) pertencem ao capítulo **seguinte**. O marcador `{chapterTitle}` do cabeço delas resolve para o título do novo capítulo, porque a página em branco só existe para levar o novo capítulo à paridade certa.
-- A separadora obrigatória inicial inserida por `'always-odd'` / `'always-even'` pertence ao capítulo **anterior**. É uma pausa deliberada de fim de capítulo; por isso, o cabeço `{chapterTitle}` ainda mostra o título do capítulo antigo.
+- Páginas adicionadas para atingir a paridade (`'odd'`, `'even'` ou o ajuste de paridade de `'always-*'`) pertencem ao capítulo **seguinte**. Nelas, `{chapterTitle}` já exibe o novo capítulo, pois a folha existe apenas para posicioná-lo do lado certo.
+- A separadora obrigatória inicial criada por `'always-odd'` / `'always-even'` pertence ao capítulo **anterior**. Como se trata de uma pausa deliberada de encerramento, `{chapterTitle}` ainda mostra o título do capítulo anterior.
 
-Os cabeços e a paleta de uma seção com estilo (veja [Estilos de título](/pt/docs/configuration-styles#estilos-de-título)) seguem as mesmas duas regras nas páginas em branco.
+Cabeços e paletas de seções estilizadas (veja [Estilos de título](/pt/docs/configuration-styles#estilos-de-título)) seguem exatamente essa mesma divisão.
 
 #### Exceção do início do documento
 
-Quando o primeiríssimo bloco do documento é um título com `breakBefore` ativado (ou o texto de origem abre com `:::pagebreak`), a paridade não é aplicada enquanto a primeira página ainda está vazia. O título cai na página 1, como escrito, qualquer que seja a paridade configurada, de modo que um documento que começa com um `# Chapter 1` configurado com `parity: 'odd'` não herda uma página em branco inicial espúria. Depois que algum conteúdo foi colocado, a paridade é aplicada normalmente.
+Se o primeiro bloco do livro já for um título com `breakBefore` ativado (ou se o arquivo abrir com `:::pagebreak`), a paridade é ignorada enquanto a primeira página ainda estiver vazia. O título cai diretamente na página 1, evitando uma folha em branco espúria antes de um `# Chapter 1` configurado com `parity: 'odd'`. Assim que houver qualquer conteúdo diagramado, a regra de paridade passa a valer normalmente.
 
 
 ### Largura e design avançado
 
-Cada nível de título aceita dois campos adicionais que controlam como o título é renderizado como abertura de capítulo na largura da página inteira.
+Cada nível de título traz ainda propriedades voltadas à criação de aberturas de capítulo na largura inteira da página e composições personalizadas.
 
 <table>
   <thead>
@@ -378,32 +380,34 @@ Cada nível de título aceita dois campos adicionais que controlam como o títul
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>Com <code>'page'</code>, o título é tratado como abertura de capítulo, e o design avançado dele (se ativado) é ligado à página como uma faixa de abertura acima do corpo. Combine com <code>breakBefore.enabled: true</code> para que a abertura sempre comece uma página nova. Sem um design próprio, o título é pintado por uma abertura padrão em toda a área de conteúdo, na tipografia e na entrelinha do nível, com os trechos em negrito, itálico e sobrescrito ou subscrito (<code>headings.inlineMarks</code>), e a faixa é medida nessa largura. A faixa comporta todas as linhas que a abertura pinta: quando a abertura ocupa mais linhas que a medida do próprio título (um título justificado cujos espaços se encolheriam para caber numa linha, uma quebra forçada <code>{'\\\\'}</code>), a faixa também as ocupa. Até o postext 1.4 a faixa era medida com o título quebrado na largura da coluna, de modo que um título que cabe numa linha da área de conteúdo ocupava uma faixa de duas linhas de altura, com a linha centralizada nela. As outras colunas começam abaixo da faixa, como a coluna do próprio título. O texto que abre uma delas começa onde começaria o texto logo abaixo da abertura, independentemente do que siga a abertura na coluna dela: a <code>marginBottom</code> da abertura abaixo do título ou do design dela, levada à próxima linha da grade quando o nível se ajusta a ela. Um título, uma fórmula em destaque ou uma linha do sumário que abre uma delas fica alinhado com o primeiro título ou a primeira fórmula em destaque abaixo da abertura, margens incluídas como lá; quando a coluna da abertura continua com outra coisa, começa onde começa esse texto. Um título oculto abaixo da abertura não conta, e o espaço que o <a href="/pt/docs/configuration-page-flow#equilíbrio-de-colunas">equilíbrio de colunas</a> acrescenta acima do título abaixo da abertura não se repete nas outras colunas. O que essas colunas ajustam à grade cai na grade da página. Até o postext 1.4 o primeiro bloco delas ficava no pé da faixa: fora da grade quando a faixa terminava entre duas linhas, e colado à faixa, sem margem, quando um título seguia a abertura (uma linha mais alto que agora quando a faixa terminava na grade); um título ali também perdia a margem superior que o título da primeira coluna mantinha.</td>
+      <td>Com <code>'page'</code>, o título atua como abertura de capítulo na largura inteira da mancha: seu design avançado (quando ativo) forma uma faixa de abertura acima do texto. Combine com <code>breakBefore.enabled: true</code> para iniciar sempre uma página nova. Sem design próprio, uma abertura padrão compõe o título na largura total da área de conteúdo usando a tipografia e a entrelinha do nível (com negrito, itálico, sobrescrito e subscrito via <code>headings.inlineMarks</code>), dimensionando a faixa para comportar todas as linhas — inclusive quebras forçadas <code>{'\\\\'}</code> ou títulos justificados cujos espaços se ajustariam à largura. Até o postext 1.4, a faixa era medida na largura de uma coluna, fazendo títulos que cabiam em uma linha da página ocuparem altura dupla. Todas as colunas seguintes começam abaixo da faixa, alinhadas à mesma altura inicial — definida pela <code>marginBottom</code> da abertura ou do design, arredondada à grade quando ativo —, independentemente do bloco que segue o título na primeira coluna. Um título, fórmula em destaque ou linha de sumário no topo de uma coluna vizinha alinha-se ao primeiro equivalente abaixo da abertura (com margens incluídas); títulos ocultos não contam, e folgas adicionadas pelo <a href="/pt/docs/configuration-page-flow#equilíbrio-de-colunas">equilíbrio de colunas</a> na primeira coluna não se repetem nas demais. Itens ajustados à grade obedecem à grade da página. Até o postext 1.4, o primeiro bloco dessas colunas encostava direto no pé da faixa, fora da grade e sem margem superior.</td>
     </tr>
     <tr>
       <td><code>spanBreak</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se um título <code>span: 'page'</code> começa uma página nova. <code>true</code> abre a página seguinte (o lado é escolhido por <code>breakBefore</code>). <code>false</code>, com <code>breakBefore.enabled: false</code>, abre o título onde o texto chega, como faz um boxe na largura da página: as colunas acima dele terminam niveladas (a faixa é equilibrada quando <code>headings.balancing.trailing</code> está ativado), o design do título ou a abertura padrão é composto na área de conteúdo abaixo delas, e o texto continua em todas as colunas abaixo: um segundo artigo de um boletim sob o fim do primeiro. Quando o espaço restante não comporta o título e o mínimo de linhas contra viúvas abaixo dele, o título abre a página seguinte, como com <code>true</code>. O papel da página continua sendo o que lhe dá o primeiro bloco dela. Sem efeito sobre um título <code>span: 'column'</code>. Também num estilo de título. Desde o postext 1.19.</td>
+      <td>Define se um título <code>span: 'page'</code> força uma página nova. Com <code>true</code>, abre sempre na próxima página (seguindo a paridade de <code>breakBefore</code>). Com <code>false</code> (e <code>breakBefore.enabled: false</code>), o título abre no meio da página onde o fluxo chegar, como um boxe na largura da página: as colunas acima são niveladas (equilibradas se <code>headings.balancing.trailing</code> estiver ativo), a faixa de abertura é composta em toda a largura disponível e o texto retoma abaixo em todas as colunas — recurso típico de boletins com um segundo artigo logo após o fim do primeiro. Se não restar espaço suficiente para o título mais o mínimo de linhas contra viúvas abaixo dele, o título salta para a página seguinte. O papel da página continua determinado pelo seu primeiro bloco. Não tem efeito em títulos <code>span: 'column'</code>. Também disponível em estilos de título. Desde o postext 1.19.</td>
     </tr>
     <tr>
       <td><code>advancedDesign</code></td>
       <td><code>HeadingAdvancedDesignConfig</code></td>
       <td><code>{'{ enabled: false, slot: { elements: [] } }'}</code></td>
-      <td>Espaço de composição livre para este nível. Com <code>enabled</code>, os elementos do espaço compõem a abertura. Use <code>{'{titleText}'}</code> dentro de um elemento de texto para renderizar o texto do título; use <code>{'{number}'}</code>, <code>{'{numberRoman}'}</code> etc. para inserir o número formatado do título.</td>
+      <td>Espaço de composição livre para o nível. Com <code>enabled: true</code>, os elementos declarados em <code>slot.elements</code> desenham a abertura no lugar do título comum. Use <code>{'{titleText}'}</code> em um elemento de texto para inserir o título, e marcadores como <code>{'{number}'}</code> ou <code>{'{numberRoman}'}</code> para o número formatado.</td>
     </tr>
     <tr>
       <td><code>advancedDesign.minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>Altura mínima reservada para o título no fluxo da coluna. O título ocupa <code>max(design content bottom, minHeight)</code>, depois a <code>marginBottom</code> do título abaixo dele (do estilo de título, do nível ou de <code>headings.marginBottom</code>; 0,5 em do tamanho do título por padrão), e a soma é arredondada para cima até a grade de linhas de base quando os títulos se ajustam a ela. Assim, uma abertura pode empurrar o texto do corpo para baixo (ou tomar a página inteira) mesmo quando os elementos dela são baixos ou estão ancorados à página ou à sangria acima do título. Para uma faixa com exatamente <code>minHeight</code> de altura, defina essa <code>marginBottom</code> como 0 e faça de <code>minHeight</code> um número inteiro de linhas da grade. Vale sempre que <code>enabled</code> for true, mesmo com o espaço vazio. Veja em <a href="#altura-reservada">Altura reservada</a> o que conta como base do conteúdo do design.</td>
+      <td>Altura mínima reservada para o título no fluxo. A altura total soma <code>max(design content bottom, minHeight)</code> mais a <code>marginBottom</code> do título (do estilo, do nível ou de <code>headings.marginBottom</code>; 0,5 em do corpo do título por padrão), arredondando para cima até a grade de linhas de base quando ativo. Permite empurrar o corpo de texto para baixo — ou reservar a página inteira para uma capa — mesmo quando os elementos visuais são pequenos ou ficam ancorados à página/sangria. Para obter uma faixa com altura exata igual a <code>minHeight</code>, zere a <code>marginBottom</code> e defina <code>minHeight</code> como múltiplo inteiro da grade. Atua sempre que <code>enabled</code> for <code>true</code>, mesmo com <code>elements</code> vazio. Veja <a href="#altura-reservada">Altura reservada</a> para saber quais elementos entram no cálculo.</td>
     </tr>
   </tbody>
 </table>
 
-**Uma abertura tão alta quanto a página.** Quando a altura reservada passa do pé da coluna (uma capa cuja `minHeight` é a altura da página, uma imagem ou um boxe ancorado na página ou na sangria que desce até o refile), a abertura toma o resto da página: o texto que vem depois dela começa na página seguinte, em todas as colunas, tanto numa diagramação de duas colunas quanto numa de coluna e meia. Por isso uma capa não precisa de um `:::pagebreak` depois dela (um não faz mal: não acrescenta página em branco). Um título de coluna (`span: 'column'`) cujo design é mais alto que a coluna toma essa coluna, e o texto começa no topo da seguinte. O bloco do título desce então até o pé da coluna que ele toma, e o design é composto contra essa faixa: os elementos ancorados no topo ficam onde estão ancorados, e os que acompanham a faixa (ancorados no meio ou no pé dela, ou com altura `'fill'`) se limitam ao espaço que o título toma, como se limitam à altura reservada quando ela cabe (até o postext 1.4 o bloco mantinha a altura do texto, de modo que esses elementos eram compostos contra uma faixa da altura de um título, e o texto seguinte continuava por baixo do design). Elementos fixos da página que não devem tomar a página (uma tarja na margem externa ao longo de toda a página, um ornamento no pé da página) ficam melhor no design do cabeço ou do rodapé: ancorados em `'page'` ou `'bleed'` e exibidos com `pages: 'opener'`, são pintados na página de abertura e não reservam espaço no corpo.
+**Uma abertura tão alta quanto a página.** Sempre que a altura reservada ultrapassa o pé da coluna — por exemplo, uma capa com `minHeight` igual à altura da página, ou uma imagem/caixa ancorada à página ou sangria que desce até o refile —, a abertura ocupa a página inteira e o texto seguinte começa na próxima página, em todas as colunas (inclusive em layouts de duas colunas ou coluna e meia). Por isso, uma capa não exige um `:::pagebreak` logo após o título (embora adicioná-lo seja inofensivo e não crie página em branco).
 
-Exemplo: uma abertura de capítulo minimalista que mostra “Chapter N” acima do título:
+Da mesma forma, um título de coluna (`span: 'column'`) cujo design supere a altura da coluna ocupa aquela coluna por completo, enviando o texto para o topo da seguinte. Nesses casos, o bloco do título estende-se até o pé da coluna, servindo de referência para o layout interno do design: elementos ancorados no topo permanecem lá, enquanto elementos vinculados ao meio, ao pé ou com altura `'fill'` acompanham essa faixa estendida (até o postext 1.4, o bloco preservava apenas a altura do texto do título, permitindo que o texto seguinte vazasse por baixo da arte). Já ornamentos fixos da página que não devem ocupar espaço no fluxo — como uma tarja lateral contínua ou um filete no rodapé — devem ir no design do cabeço ou rodapé, ancorados em `'page'` ou `'bleed'` com `pages: 'opener'`.
+
+Exemplo de abertura minimalista que imprime “Chapter N” acima do título:
 
 ```json
 {
@@ -454,20 +458,20 @@ Exemplo: uma abertura de capítulo minimalista que mostra “Chapter N” acima 
 }
 ```
 
-Marcadores de título disponíveis dentro do espaço de design de um nível:
+Marcadores disponíveis dentro do espaço de design de um título:
 
-- `{titleText}`: o texto simples do título (sem o prefixo de numeração). Uma quebra forçada no título (`\\`) é aqui uma quebra de linha, tanto numa faixa de abertura quanto num design de coluna (até o postext 1.4 um design de coluna imprimia um espaço ali, embora a altura dele fosse medida com a quebra). As linhas em que o título oculto se quebra na coluna são reunidas de novo no título tal como foi escrito: uma palavra quebrada depois do próprio hífen mantém o hífen, sem espaço depois dele; uma palavra que a coluna dividiu volta a ficar inteira, sem o hífen que a quebra acrescentou; um grupo unido por um espaço inseparável que era mais largo que a coluna e foi separado nesse espaço recupera o espaço inseparável (`Capítulo XVIII`, não `CapítuloXVIII`); e cada uma das outras quebras volta a ser um espaço. Até o postext 1.4 toda quebra de linha virava um espaço, de modo que um título quebrado num hífen imprimia `Word- Book`, e uma quebra forçada num título assim se perdia.
-- `{number}`: o número formatado segundo o `numberingTemplate` do nível.
-- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}`: o contador do título (a contagem corrente do nível, independentemente do que o modelo imprima) em outros formatos de numeral: o terceiro capítulo dá `3`, `III`, `iii`, `C`, `c`, com ou sem `numberingTemplate`. Um título não numerado (um estilo com `numbered: false`) os deixa vazios.
-- `{numberWords}`, `{numberWordsLower}`, `{numberOrdinalWords}`, `{numberOrdinalWordsLower}`: o mesmo contador por extenso, com maiúscula inicial ou em minúsculas: *Três* / *três*, *Terceiro* / *terceiro* (veja [Números por extenso](#números-por-extenso)).
-- `{numberHan}`: o mesmo contador em numerais chineses, na escrita do `locale` do documento: uma abertura composta com `第{numberHan}回` imprime 第十二回 no décimo segundo capítulo, enquanto o sumário mostra `12`.
-- `{chapterNumber}`, `{chapterTitle}`, `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: marcadores de metadados compartilhados.
-- `{attr.<key>}`: um atributo escrito na própria linha do título (`# Title {author="I. Zango Martín"}`), que recorre ao atributo do H1 do capítulo atual. Atributos ausentes resultam numa string vazia, sem aviso.
-- `{boxText}`, `{boxText.<n>}`: o conteúdo de um boxe, que só o design de um estilo de boxe lê (veja [Boxes › Designs de boxe](/pt/docs/configuration-callouts#designs-de-boxe)); o design de um título não imprime nada no lugar deles.
+- `{titleText}`: o texto do título (sem prefixo numérico). Quebras forçadas (`\\`) funcionam como quebras de linha tanto em aberturas quanto em designs de coluna (até o postext 1.4, designs de coluna convertiam `\\` em espaço, embora medissem a altura com a quebra). Quebras automáticas de linha ocorridas no título oculto da coluna são recompostas fielmente ao texto original: palavras partidas em hífen próprio mantêm o hífen sem espaço após ele; hifens de hifenização são removidos juntando a palavra; grupos ligados por espaço inseparável recuperam o espaço inseparável (`Capítulo XVIII`, não `CapítuloXVIII`); e demais quebras viram espaços simples (até o postext 1.4, qualquer quebra virava espaço simples, gerando `Word- Book` e perdendo quebras forçadas).
+- `{number}`: o número formatado conforme `numberingTemplate` do nível.
+- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}`: o contador atual do nível em formatos variados, mesmo sem `numberingTemplate` definido — por exemplo, no terceiro capítulo produzem `3`, `III`, `iii`, `C`, `c`. Ficam vazios em títulos não numerados (estilos com `numbered: false`).
+- `{numberWords}`, `{numberWordsLower}`, `{numberOrdinalWords}`, `{numberOrdinalWordsLower}`: o mesmo contador por extenso, com inicial maiúscula ou em minúsculas: *Três* / *três*, *Terceiro* / *terceiro* (veja [Números por extenso](#números-por-extenso)).
+- `{numberHan}`: o contador em numerais chineses segundo a escrita do `locale` do documento — por exemplo, `第{numberHan}回` imprime 第十二回 no décimo segundo capítulo enquanto o sumário exibe `12`.
+- `{chapterNumber}`, `{chapterTitle}`, `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: marcadores compartilhados de metadados e paginação.
+- `{attr.<key>}`: atributo definido na linha do próprio título (`# Title {author="I. Zango Martín"}`), herdando o atributo do H1 do capítulo atual se não estiver presente (ou string vazia se ausente, sem aviso).
+- `{boxText}`, `{boxText.<n>}`: exclusivos de designs de boxe (veja [Boxes › Designs de boxe](/pt/docs/configuration-callouts#designs-de-boxe)); não imprimem nada em designs de título.
 
-`{chapterNumber}` imprime o que os cabeços imprimem para o capítulo: o número do H1 quando o nível (ou o estilo) dele tem um `numberingTemplate`; caso contrário, o ordinal do capítulo (`1`, `2`…, continuando depois dos capítulos diagramados antes deste); e nada num capítulo não numerado ou num estilo cujo modelo é `''`. O design de um título lê o capítulo ao qual o título pertence: um título de nível 1, o próprio; um título inferior, o último título de nível 1 antes dele. Isso vale também quando dois capítulos se encontram numa mesma página, embora os cabeços dessa página imprimam o capítulo posterior. A altura que uma abertura reserva é medida com esse mesmo valor. Até o postext 1.4 ela era medida com o prefixo de número do título (vazio sem modelo), de modo que um design cuja altura dependesse de `{chapterNumber}` podia ser pintado mais alto que o espaço que ocupava; e o design imprimia o capítulo da página, de modo que o primeiro de dois capítulos que dividiam uma página mostrava o número do segundo.
+O marcador `{chapterNumber}` segue exatamente o que os cabeços exibem para o capítulo: o número do H1 quando o nível ou estilo tem `numberingTemplate`, o ordinal sequencial do capítulo (`1`, `2`…) quando não tem, e vazio em capítulos não numerados ou estilos com modelo `''`. Cada design lê o capítulo ao qual o título pertence (o próprio H1, ou o H1 anterior no caso de subtítulos), mesmo quando dois capítulos dividem a mesma página e os cabeços da folha já mostram o capítulo seguinte — e a altura da abertura é medida com esse mesmo valor (até o postext 1.4, media-se com o prefixo do título e usava-se o capítulo da página, gerando desalinhamentos e números trocados quando dois capítulos compartilhavam uma folha).
 
-Os marcadores de contador acompanham o livro através de capítulos diagramados um de cada vez (os contadores que `continuationAfter()` repassa), e o atributo `startAt` de um título os reinicia (veja **Formato do documento → Atributos de título**). Uma abertura que diz *Chapter III* acima de um título numerado `3.` no fluxo e no sumário:
+Os contadores atravessam capítulos compilados separadamente (via `continuationAfter()`) e podem ser reiniciados com o atributo `startAt` do título (veja **Formato do documento → Atributos de título**). Exemplo de abertura exibindo *Chapter III* sobre um título numerado como `3.` no texto e no sumário:
 
 ```ts
 {
@@ -488,20 +492,20 @@ Os marcadores de contador acompanham o livro através de capítulos diagramados 
 
 #### Altura reservada
 
-Um título com design avançado ocupa espaço na coluna como qualquer bloco: o texto do corpo que vem depois dele começa abaixo desse espaço. O espaço é a maior de três alturas, todas medidas para baixo a partir do topo do título (o topo da área de conteúdo, numa abertura que começa a página):
+Um título com design avançado ocupa um espaço próprio na coluna antes do corpo do texto. Essa altura reservada corresponde à maior de três medidas tomadas de cima para baixo a partir do topo do título (ou do topo da área de conteúdo em aberturas `span: 'page'`):
 
-1. o próprio texto do título, composto na tipografia do nível (fica oculto sob o design, mas mantém as linhas);
-2. a base do conteúdo do design: a borda inferior mais baixa entre os elementos que contam (veja abaixo);
+1. o próprio texto do título na tipografia do nível (mantido oculto sob o design, preservando suas linhas);
+2. a borda inferior mais baixa entre os elementos do design que contam (veja abaixo);
 3. `advancedDesign.minHeight`.
 
-A `marginBottom` do título é somada depois (do estilo de título, do nível ou de `headings.marginBottom`; 0,5 em por padrão), e o resultado é arredondado para cima até a grade de linhas de base quando os títulos se ajustam a ela. Numa abertura (`span: 'page'`), a mesma faixa fica livre em todas as colunas da página. Num título de coluna que cabe na coluna, o design é composto na caixa do título, que tem exatamente essa altura.
+A essa altura soma-se a `marginBottom` do título (do estilo, do nível ou de `headings.marginBottom`; 0,5 em por padrão), arredondando o total para cima até a grade de linhas de base quando ativo. Em aberturas `span: 'page'`, a faixa inteira fica livre em todas as colunas da página; em títulos de coluna que cabem nela, o design é composto dentro da caixa exata do título.
 
-**Quais elementos contam.** Todos os elementos do design contam (textos, fios, caixas e imagens; até o postext 1.4 um elemento `image` nunca contava, de modo que o texto podia começar por cima de uma imagem da faixa, a menos que `minHeight` o afastasse), exceto:
+**Quais elementos contam.** Todos os elementos do design — textos, fios, caixas e imagens (até o postext 1.4, elementos `image` não contavam, permitindo que o texto seguinte invadisse a imagem se `minHeight` não o impedisse) — entram no cálculo, exceto:
 
-- **os elementos com `reserve: false`**: decoração que pode ficar sob o texto;
-- **os elementos que acompanham a própria faixa**: ancorados na linha do meio do contêiner (`left`, `center`, `right`) ou na linha de baixo (`bottom-left`, `bottom`, `bottom-right`), com altura `'fill'` em relação ao contêiner (uma caixa ou um fio vertical sem altura o preenche por padrão), e qualquer elemento ancorado num deles. O contêiner é a faixa reservada; por isso, esses elementos ficam no pé dela ou a atravessam: um fio sob a faixa, um painel colorido atrás do título. Eles acompanham a altura; nunca a definem. Um texto entre eles que mantém a própria altura ainda precisa de espaço: um título ancorado no pé da faixa deixa a faixa pelo menos tão alta quanto o título, de modo que o título nunca começa acima do topo do título oculto. Com `minHeight: 36mm` e o título ancorado em `bottom-left`, a caixa do título tem 36 mm mais a `marginBottom`, arredondada para cima até a grade, e o título fica no pé dessa caixa, logo acima do texto que vem depois; sem `minHeight`, um título que ocupa mais linhas que o texto oculto deixa a faixa tão funda quanto o título. Até o postext 1.4 um título assim era pintado para cima, sobre o texto acima do título oculto. Caixas, fios e imagens que acompanham a faixa não impõem esse piso; por isso, um painel ancorado no pé pode subir acima do título.
+- **elementos com `reserve: false`**: ornamentos e fundos que podem ficar sob o texto;
+- **elementos dependentes da faixa**: ancorados no meio (`left`, `center`, `right`) ou no pé (`bottom-left`, `bottom`, `bottom-right`) do contêiner, com altura `'fill'` em relação ao contêiner (caixas e fios verticais sem altura explícita assumem `'fill'` por padrão), ou qualquer elemento ancorado neles. Esses elementos servem para desenhar fios de base ou fundos atrás da faixa e apenas acompanham a altura calculada sem defini-la. Ainda assim, elementos de texto entre eles garantem altura suficiente para si próprios — um título ancorado ao pé da faixa assegura que a faixa nunca fique menor que o próprio texto (com `minHeight: 36mm` e texto ancorado em `bottom-left`, a faixa mede 36 mm + `marginBottom` arredondados à grade e o texto assenta-se no pé; sem `minHeight`, títulos multilinhas expandem a faixa para baixo em vez de invadir o texto anterior como ocorria até o postext 1.4). Caixas, fios e imagens que acompanham a faixa não impõem esse piso mínimo, permitindo que um painel ancorado no pé se estenda para cima além do texto.
 
-Os elementos ancorados na página e na sangria contam pelo quanto descem abaixo do topo do título. Uma faixa no alto da página que termina acima do título não conta nada; uma imagem sangrada que passa dele empurra o texto até a borda inferior dela. O mesmo acontece com tudo o que fica baixo na página: um selo a 25 mm do pé da página, uma faixa lateral de altura inteira ou uma moldura reservam a página até a borda inferior delas, e o texto em geral começa na página seguinte. Marque essa decoração com `reserve: false` (ela continua sendo pintada e outros elementos ainda podem se ancorar nela) e dê ao título o espaço de que ele precisa com os elementos de texto ou com `minHeight`:
+Elementos ancorados a `'page'` ou `'bleed'` contam conforme o quanto avançam abaixo do topo do título: uma faixa no cabeçalho acima do título conta zero, ao passo que uma imagem sangrada que desce além dele empurra o texto até sua borda inferior. O mesmo vale para itens baixos na página — um selo a 25 mm do rodapé, uma faixa lateral integral ou uma moldura reservam a página até sua base, jogando o texto para a folha seguinte. Para evitar isso, marque a decoração com `reserve: false` (ela continua sendo desenhada e aceita âncoras normalmente) e controle o espaço do título pelos elementos de texto ou por `minHeight`:
 
 ```json
 {
@@ -514,17 +518,17 @@ Os elementos ancorados na página e na sangria contam pelo quanto descem abaixo 
 }
 ```
 
-Um elemento ancorado num elemento que não reserva espaço continua contando, a menos que também seja marcado (uma legenda colocada no selo precisa do próprio `reserve: false`).
+Lembre-se de que um elemento ancorado a outro com `reserve: false` continua contando no cálculo a menos que também receba `reserve: false` (por exemplo, uma legenda presa a esse selo).
 
-**Onde é pintado.** O design de uma abertura (`span: 'page'`) é desenhado antes do corpo; por isso, a decoração que não reserva nada fica sob o texto. O design de um título de coluna é desenhado junto com o bloco do título (por cima dos blocos acima dele na coluna, por baixo dos que vêm depois) onde quer que esteja posicionado acima do pé da coluna: também nas margens laterais, na margem superior, na sangria e nas colunas vizinhas. O pé da coluna o corta, no canvas e no PDF, porque o fluxo termina ali (veja **Mais alto que a coluna**, abaixo). Até o postext 1.4 o canvas e o PDF também o cortavam no topo da coluna, de modo que uma faixa ancorada no topo da página ou da sangria entrava nas margens laterais, mas parava na margem superior. Decoração ancorada no pé da página fica melhor numa abertura, ou no design do rodapé com `pages: 'opener'`.
+**Onde é pintado.** O design de uma abertura (`span: 'page'`) é desenhado antes do corpo, mantendo decorações sem reserva por baixo do texto. Já o design de um título de coluna é desenhado junto ao bloco do título (acima dos blocos anteriores e abaixo dos seguintes) em qualquer posição acima do pé da coluna — alcançando margens laterais, margem superior, sangria e colunas vizinhas, com recorte apenas no pé da coluna no canvas e no PDF (até o postext 1.4, havia recorte também no topo da coluna, barrando elementos na margem superior). Para decoração ancorada ao pé da página, prefira aberturas ou designs de rodapé com `pages: 'opener'`.
 
-**Mais alto que a coluna.** Quando o espaço passa do pé da coluna (uma `minHeight` tão alta quanto a página, uma imagem ou uma moldura que desce até o refile), o título toma o resto da página (uma abertura, em todas as colunas) ou da coluna (um título de coluna), e o texto que vem depois dele começa na página ou na coluna seguinte. O bloco dele vai então até o pé da coluna, nunca reduzido à altura do texto, de modo que a faixa contra a qual o design é composto é o espaço que ele toma (`minHeight` incluída, até o pé). Um design mais alto que a própria página (uma linha fina longa numa página de tela pequena) continua sendo cortado no pé da página (um design de coluna, no da coluna): o Sandbox o lista no painel **Verificações** como *Design do título cortado*. A diagramação não emite aviso por isso (uma capa que toma a página é o caso comum e não perde nada), mas qualquer aplicação pode fazer a mesma verificação na diagramação pronta: `collectHeadingDesignCuts(doc)` devolve um `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }` para cada título cujo texto de design fica além do pé do refile da página (`where: 'page'`, uma abertura) ou da coluna (`where: 'column'`), e `formatWarning` descreve cada um. Veja **Uma abertura tão alta quanto a página** em [Largura e design avançado](#largura-e-design-avançado).
+**Mais alto que a coluna.** Se o espaço reservado ultrapassar o pé da coluna (por exemplo, `minHeight` de página inteira ou uma moldura até o refile), o título assume todo o restante da página (em aberturas) ou da coluna (em títulos de coluna), empurrando o texto seguinte para a próxima página ou coluna. A caixa do título estende-se até o pé para compor o design contra esse espaço cheio (`minHeight` incluída). Caso o texto do próprio design exceda o limite do refile da página (`where: 'page'`) ou da coluna (`where: 'column'`), ele é recortado e o Sandbox exibe *Design do título cortado* no painel **Verificações**; programaticamente, `collectHeadingDesignCuts(doc)` retorna `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }` e `formatWarning` formata a mensagem. Veja também **Uma abertura tão alta quanto a página** em [Largura e design avançado](#largura-e-design-avançado).
 
-**Um título que preenche a coluna.** Um título dentro da coluna (`span: 'column'`) cuja altura reservada chega ao pé da coluna, de modo que o texto seguinte começa na coluna ou na página seguinte, emite o aviso de conteúdo `headingClaimsColumn` (`level`, `element`). `element` é o id do elemento do design que desce mais; fica ausente quando `minHeight` fixa a altura. Ponha `reserve: false` no elemento se for enfeite, reduza `minHeight`, ou dê ao nível `span: 'page'` se a página deve ser do título. Uma abertura de página inteira toma a página de propósito e não é avisada; nem um título numa página de uma só coluna, onde a coluna é a página, nem um seguido de uma quebra explícita (`:::pagebreak`, um `breakBefore`, uma quebra de coluna). O Sandbox o lista no painel **Verificações** como *O design do título preenche a coluna*. Desde o postext 1.43.
+**Um título que preenche a coluna.** Quando um título de coluna (`span: 'column'`) atinge o pé da coluna e força o texto seguinte para a próxima coluna ou página, o motor emite o aviso de conteúdo `headingClaimsColumn` (`level`, `element`, listando o id do elemento mais baixo ou omitindo-o quando `minHeight` fixa a altura; exibido no Sandbox em **Verificações** como *O design do título preenche a coluna*). Use `reserve: false` se for apenas ornamento, reduza `minHeight` ou mude o nível para `span: 'page'` se a página for dedicada ao título. Aberturas `span: 'page'`, páginas de uma só coluna e títulos seguidos de quebra explícita (`:::pagebreak`, `breakBefore`, quebra de coluna) não geram esse aviso. Desde o postext 1.43.
 
-**A coluna lateral.** Numa diagramação de coluna e meia cuja coluna lateral recebe flutuantes (`sideColumnRole: 'floats'`), um elemento do design de um título de coluna que fica na coluna lateral (um numeral de capítulo ancorado na página, na coluna da margem externa da abertura de um livro didático) mantém a pilha lateral longe dele. Cada figura, tabela ou boxe `span: 'side'` que a página compõe depois do título mantém um espaço entre flutuantes livre em relação a cada um desses elementos: fica onde a pilha o coloca quando cabe acima do elemento e, caso contrário, vai para baixo dele, ou espera a página seguinte quando o resto da coluna lateral não o comporta ali. Assim, um numeral no alto do canal mantém a pilha inteira abaixo dele, enquanto um número de seção pendurado na margem ao lado de um título mais abaixo na página deixa o alto do canal para as figuras que a página cita (a figura marginal continua no topo da página). O que a coluna lateral já contém quando o título é posicionado não se move: uma figura empilhada antes na página que desce até o elemento do título fica onde está, sob o elemento; por isso, um design cujo elemento fica na coluna lateral no meio da página pede que as figuras sejam citadas depois do título. Os elementos com `reserve: false` deixam a coluna lateral livre, como deixam o texto. Uma abertura (`span: 'page'`) não precisa de nada disso: a faixa dela é reservada em todas as colunas, inclusive na lateral. Até o postext 1.4 uma figura lateral citada numa abertura assim era composta no alto da coluna lateral, por cima do numeral.
+**A coluna lateral.** Em layouts de coluna e meia com flutuantes na coluna lateral (`sideColumnRole: 'floats'`), qualquer elemento de um título de coluna posicionado sobre a coluna lateral — como um numeral de capítulo ancorado à margem externa em livros didáticos — mantém a pilha de flutuantes afastada. Figuras, tabelas e boxes `span: 'side'` colocados depois do título preservam a folga padrão acima ou abaixo do elemento (ou passam à página seguinte se não couberem). Assim, um numeral no topo da coluna lateral empurra toda a pilha para baixo, enquanto um número marginal junto a um subtítulo no meio da página deixa o topo livre para figuras anteriores. Flutuantes já posicionados antes do título não se movem retroativamente; portanto, se o elemento lateral do título ficar no meio da página, cite as figuras após o título. Elementos marcados com `reserve: false` não bloqueiam a coluna lateral, e aberturas `span: 'page'` já reservam automaticamente todas as colunas, incluindo a lateral (até o postext 1.4, figuras laterais podiam sobrepor o numeral de abertura).
 
-**Capas.** Um título de capa que preenche a página (`minHeight` tão alta quanto a página, ou uma imagem de página inteira no design) manda, portanto, o texto que vem depois dele para a página seguinte por si só, em layouts de uma ou de várias colunas. Um `:::pagebreak` logo depois dele é opcional e não faz mal: uma quebra de página numa página ainda vazia não faz nada e, por isso, nunca acrescenta uma página em branco. Ele só é necessário quando o design da capa para antes do pé da página e o texto ainda assim deve começar numa página nova.
+**Capas.** Um título de capa que preenche a página inteira (por `minHeight` ou por uma imagem de página cheia) já empurra naturalmente o conteúdo seguinte para a página 2, tanto em layouts de uma quanto de várias colunas. Um `:::pagebreak` em seguida é opcional e inofensivo (quebras em página vazia são ignoradas e nunca geram folha em branco extra), sendo necessário apenas se a arte da capa parar antes do pé da página:
 
 ```md
 # Annual report 2026 {style="cover"}
@@ -534,19 +538,19 @@ Um elemento ancorado num elemento que não reserva espaço continua contando, a 
 # Letter from the chair
 ```
 
-Uma página de sumário composta no texto corrido, com o título num design de título, mostra o mesmo: uma caixa ancorada à sangria que desce até o corte reserva a coluna inteira, e a primeira entrada do sumário vai para a página seguinte, deixando a página vazia. Marque a caixa com `reserve: false`. Se o sumário precisa de um fundo sob a folha inteira, componha-o de preferência num bloco de uma [página composta](/pt/docs/composed-pages): a decoração do modelo é pintada sob o texto, em cada página que o sumário ocupa.
+O mesmo vale para páginas de sumário no texto corrido: uma caixa de fundo ancorada à sangria até o refile reservaria a coluna inteira, jogando todas as entradas do sumário para a página seguinte. Marque esse fundo com `reserve: false` — ou, melhor ainda, componha o sumário dentro de um bloco de [página composta](/pt/docs/composed-pages), onde a decoração do modelo é desenhada sob o fluxo em todas as páginas necessárias.
 
 #### Em boxes e blocos
 
-Um título dentro de uma caixa (`:::callout`) ou de um bloco de uma [página composta](/pt/docs/composed-pages) também é desenhado pelo design dele: o `advancedDesign` do nível ou do estilo de título põe a aba, a faixa, os fios e `{titleText}` no lugar das linhas do título, como numa coluna da página. O design é composto sobre a própria caixa do título, tão larga quanto o texto da caixa, e a caixa reserva o espaço que o design ocupa: o mais alto entre o texto do título, o pé do conteúdo do design e `minHeight` ([Altura reservada](#altura-reservada)). Uma caixa não tem grade de linhas de base; por isso, esse espaço não é arredondado para uma linha; depois vem o `marginBottom` do título, como depois de qualquer título da caixa. Um elemento ancorado ao contêiner com um deslocamento negativo sai da caixa do título, por cima do preenchimento ou da aba da caixa; a caixa não o corta, a não ser que o conteúdo de um bloco passe do pé dele (um bloco que transborda recorta tudo o que contém). Os elementos ancorados a `'page'` ou `'bleed'` continuam referidos à página.
+Títulos dentro de um boxe (`:::callout`) ou de um bloco de [página composta](/pt/docs/composed-pages) também aplicam seu `advancedDesign` (do nível ou estilo de título), desenhando abas, faixas, fios e `{titleText}` sobre a caixa do título na largura do texto interno. A altura reservada segue a mesma regra ([Altura reservada](#altura-reservada)), sem arredondamento à grade (já que boxes não têm grade de linhas de base), seguida pela `marginBottom` do título. Deslocamentos negativos em âncoras ao contêiner permitem que o design avance sobre o preenchimento do boxe (sem recorte, exceto em blocos que transbordam e recortam seu conteúdo), enquanto âncoras a `'page'` e `'bleed'` continuam referenciadas à página.
 
-Um título `span: 'page'` dentro de uma caixa é composto como um de coluna, na largura da caixa: uma caixa não abre página nem faixa de abertura. O estilo de título continua dando a ele a aparência, mas um título dentro de uma caixa não abre uma seção com estilo: os cabeços, o papel da página e os valores `{attr.…}` do capítulo continuam vindo dos títulos do fluxo. Uma caixa nunca é cortada entre as linhas de um título que o design dele desenha.
+Dentro de um boxe, um título `span: 'page'` comporta-se como título de coluna na largura do boxe — sem quebrar página nem criar faixa na página inteira — e tampouco abre seção estilizada (cabeços, papel e `{attr.…}` continuam vindo do fluxo principal). Um boxe nunca sofre quebra de página no meio das linhas de um título com design.
 
-Num bloco cujo texto a escada de ajuste reduz (`fit.minScale`), o design é reduzido junto com o texto e um elemento ancorado à página fica no canto da página, com os deslocamentos na mesma escala; um bloco girado gira o design junto; numa página dupla, a metade de um bloco mostrada na página da frente também mostra o design. Um clique no título que o design imprime leva ao Markdown do título (`sourceAt`). Até o postext 1.36 os títulos das caixas eram compostos sem design: uma caixa fixa, flutuante ou de página composta não desenhava nenhum, o design de um estilo de título não era desenhado em nenhuma caixa, e o de um nível, numa caixa da coluna, ficava espremido na altura do texto do título, por cima do que vinha depois. Desde o postext 1.37.
+Quando um bloco tem o texto reduzido por `fit.minScale`, o design escala proporcionalmente (mantendo elementos ancorados à página no canto com deslocamentos escalados); blocos girados giram o design junto; em páginas duplas, a metade visível na página oposta também renderiza seu design; e clicar no título desenhado navega até o Markdown original (`sourceAt`). Até o postext 1.36, boxes ignoravam ou espremiam esses designs. Desde o postext 1.37.
 
 ### Números por extenso
 
-Dois sufixos de modelo de numeração escrevem um contador por extenso, no idioma do documento (o `locale` de nível superior ou, na falta dele, o idioma de hifenização; veja [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)): `words` para o cardinal e `ordinal` para o ordinal. A caixa do sufixo define a caixa das palavras, como `A` / `a` faz com as letras:
+Dois sufixos de modelo de numeração escrevem o contador por extenso no idioma do documento (definido pelo `locale` raiz ou pelo idioma de hifenização; veja [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)): `words` para cardinais e `ordinal` para ordinais. A capitalização do sufixo define o formato das palavras, exatamente como ocorre com `A` / `a`:
 
 <table>
   <thead>
@@ -567,15 +571,17 @@ Dois sufixos de modelo de numeração escrevem um contador por extenso, no idiom
   </tbody>
 </table>
 
-Inglês, espanhol, francês, italiano, alemão, catalão, português, grego, russo, ucraniano, bielorrusso, búlgaro, sérvio, macedônio, chinês, japonês e árabe são escritos por extenso; qualquer outro idioma usa as palavras em inglês, como fazem as strings de continuação de tabela embutidas. O chinês escreve os numerais informais de `simp-chinese-informal` ou `trad-chinese-informal`, conforme a escrita do `locale` (一万 / 一萬), com 第 antes de um ordinal; os caracteres Han não têm caixa; por isso, as três grafias de um sufixo imprimem o mesmo. O inglês segue o uso americano (*one hundred five*, sem *and*). O espanhol usa por padrão formas masculinas, como se numera um *capítulo* ou um *libro* (*capítulo primero*, *tercero*, *veintiuno*), e escreve os ordinais de 13 a 29 numa só palavra, como prefere a RAE (*decimotercero*, *vigesimoprimero*). O grego é monotônico e fica no neutro por padrão, como se numera um *κεφάλαιο* (*Κεφάλαιο πρώτο*, *είκοσι ένα*); `-feminine` e `-masculine` o concordam com uma *ενότητα* ou um *τόμος* (*πρώτη*, *πρώτος*), as maiúsculas perdem os acentos (*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*) e o grego antigo (`grc`) usa as mesmas palavras. As seis línguas eslavas concordam as palavras com o nome que um capítulo tem em cada uma: no feminino em russo e búlgaro (*Глава первая*, *Глава двадесет и първа*), no masculino em ucraniano e bielorrusso (*Розділ перший*, *Раздзел першы*) e no neutro em sérvio e macedônio (*Поглавље прво*, *Поглавје прво*); `-masculine`, `-feminine` ou `-neuter` as concordam com outro (*Том первый*). Os cardinais são escritos por extenso até 999 999, e os ordinais em espanhol, catalão, português, grego e nas línguas eslavas até 999; números maiores saem em algarismos.
+O Postext escreve números por extenso em inglês, espanhol, francês, italiano, alemão, catalão, português, grego, russo, ucraniano, bielorrusso, búlgaro, sérvio, macedônio, chinês, japonês e árabe (qualquer outro idioma recorre ao inglês, como nas legendas de continuação de tabela). O chinês adota os numerais informais `simp-chinese-informal` ou `trad-chinese-informal` conforme a escrita do `locale` (一万 / 一萬), com 第 nos ordinais e sem variação de caixa. O inglês segue o padrão americano (*one hundred five*, sem *and*). O espanhol usa o masculino por padrão (*capítulo primero*, *tercero*, *veintiuno*), grafando os ordinais de 13 a 29 em uma só palavra segundo a RAE (*decimotercero*, *vigesimoprimero*).
 
-O francês segue a grafia tradicional (*vingt et un*, *soixante et onze*, *quatre-vingts*, *deux cent un*) e escreve *premier* para o um (*Chapitre premier*, mas *vingt et unième*); o italiano escreve cada número numa só palavra (*ventuno*, *ventitré*, *duemilaventiquattro*; *primo*, *ventunesimo*), e o alemão também (*einundzwanzig*, *hunderteins*; *erste*, *einundzwanzigste*), com *ss* no lugar de *ß* no alemão da Suíça (`de-CH`); o catalão segue o IEC (*vint-i-u*, *dos-cents*; *primer*, *cinquè*, *vint-i-unè*), e o português é o do Brasil (*dezesseis*, *mil duzentos e trinta*), a menos que o `locale` indique outra região (`pt-PT`: *dezasseis*), com os ordinais latinos (*vigésimo primeiro*). Os ordinais em catalão e em português, como os em espanhol, são escritos até 999.
+O grego utiliza ortografia monotônica e gênero neutro por padrão (*Κεφάλαιο πρώτο*, *είκοσι ένα*), aceitando `-feminine` e `-masculine` (*πρώτη*, *πρώτος*), removendo acentos em caixa alta (*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*) e compartilhando as formas com o grego antigo (`grc`). As seis línguas eslavas concordam com o substantivo usual de capítulo em cada idioma — feminino em russo e búlgaro (*Глава первая*, *Глава двадесет и първа*), masculino em ucraniano e bielorrusso (*Розділ перший*, *Раздзел першы*) e neutro em sérvio e macedônio (*Поглавље прво*, *Поглавје прво*) — e aceitam `-masculine`, `-feminine` ou `-neuter` (*Том первый*). Cardinais vão por extenso até 999 999, e os ordinais em espanhol, catalão, português, grego e línguas eslavas vão até 999 (acima disso, saem em algarismos).
 
-As línguas românicas leem o modificador de gênero: `-feminine` (ou `-f`) faz as palavras concordarem com um substantivo feminino (`Lição {1:ordinal-f}` dá *Lição primeira*, `{1:Ordinal-f} partie` dá em francês *Première partie*; e assim *vinte e uma*, *duzentas*, *veintiuna*, *vint-i-una*), e `-masculine` (`-m`) é o padrão. Em alemão o cardinal não muda (*Kapitel eins*), mas o ordinal muda: sem modificador, leva a terminação que tem depois do artigo, igual nos três gêneros (`Das {1:ordinal} Kapitel` dá *Das erste Kapitel*); antes de um substantivo sem artigo, `-masculine` dá *Erster Teil*, `-feminine` *Erste Lektion* e `-neuter` (`-n`) *Erstes Kapitel*. Os números em alemão são escritos em minúsculas, como a língua os escreve (`Kapitel {1:words}` dá *Kapitel eins*); `{1:Words}` põe a inicial em maiúscula, para a palavra que abre o título, e `{1:WORDS}` escreve ß como SS.
+No restante da Europa Ocidental: o francês adota a grafia tradicional (*vingt et un*, *soixante et onze*, *quatre-vingts*, *deux cent un*; *Chapitre premier*, depois *vingt et unième*); o italiano grafa em palavra única (*ventuno*, *ventitré*, *duemilaventiquattro*; *primo*, *ventunesimo*); o alemão também une os compostos (*einundzwanzig*, *hunderteins*; *erste*, *einundzwanzigste*), usando *ss* no lugar de *ß* em `de-CH`; o catalão segue o IEC (*vint-i-u*, *dos-cents*; *primer*, *cinquè*, *vint-i-unè*); e o português segue a norma brasileira por padrão (*dezesseis*, *mil duzentos e trinta*), alternando para a europeia com `pt-PT` (*dezasseis*), com ordinais eruditos até 999 (*vigésimo primeiro*).
 
-Os números em árabe concordam em gênero com o substantivo que contam; por isso, o sufixo aceita um modificador: `-feminine` (ou `-f`) para um substantivo feminino, `-masculine` (`-m`, o padrão) para um masculino; `-classical` escreve as centenas مائة, como fazem Bulaq e a maioria das edições egípcias, em vez do moderno مئة. `{1:ordinal}` escreve o ordinal definido no nominativo que um título usa: `الفصل {1:ordinal}` dá *الفصل الأول*, *الفصل الحادي عشر*, *الفصل الحادي والعشرون*; `الليلة {1:ordinal-feminine}` dá *الليلة الأولى*, *الليلة الحادية عشرة*, *الليلة الحادية والعشرون*, *الليلة المئتان*, e acima de cem a fórmula clássica de “depois”: *الليلة الخامسة والأربعون بعد الثلاثمئة*, *الليلة الحادية بعد الألف*. `{1:words}` escreve o cardinal (واحد وعشرون; feminino إحدى عشرة, واحدة وعشرون). Os ordinais são escritos por extenso até 9 999 e os cardinais até 99 999; os modificadores se combinam (`{1:ordinal-f-classical}`); as línguas românicas e o alemão leem só o gênero (veja acima), e os outros idiomas os ignoram. O árabe não tem maiúsculas; por isso, a caixa do sufixo não muda nada. Os marcadores de design `{numberWords}` e `{numberOrdinalWords}` escrevem as formas masculinas; para uma abertura no feminino, ponha o ordinal no modelo do nível e imprima-o com `{number}`.
+As línguas românicas aceitam modificadores de gênero: `-feminine` (`-f`) faz a concordância feminina (`Lição {1:ordinal-f}` → *Lição primeira*, `{1:Ordinal-f} partie` → *Première partie*, além de *vinte e uma*, *duzentas*, *veintiuna*, *vint-i-una*), enquanto `-masculine` (`-m`) é o padrão. Em alemão, os cardinais são invariáveis (*Kapitel eins*), mas os ordinais mudam conforme o contexto: sem modificador, usam a terminação fraca após artigo (`Das {1:ordinal} Kapitel` → *Das erste Kapitel*); sem artigo, `-masculine` gera *Erster Teil*, `-feminine` gera *Erste Lektion* e `-neuter` (`-n`) gera *Erstes Kapitel*. Como o alemão escreve números em minúsculas (*Kapitel eins*), `{1:Words}` capitaliza a inicial no início do título e `{1:WORDS}` converte ß em SS.
 
-Num design de título, `{numberWords}` / `{numberWordsLower}` e `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` escrevem o contador do título da mesma forma, de modo que a abertura pode dizer *Chapter One* enquanto o sumário mostra `1`. O `textTransform: 'uppercase'` de um elemento de texto dá as maiúsculas:
+Em árabe, os numerais concordam em gênero e admitem `-feminine` (`-f`), `-masculine` (`-m`, padrão) e `-classical` (para grafar centenas como مائة no estilo de Bulaq e edições egípcias clássicas, em vez do moderno مئة). O sufixo `{1:ordinal}` gera o ordinal definido no nominativo (`الفصل {1:ordinal}` → *الفصل الأول*, *الفصل الحادي عشر*, *الفصل الحادي والعشرون*; `الليلة {1:ordinal-feminine}` → *الليلة الأولى*, *الليلة الحادية عشرة*, *الليلة الحادية والعشرون*, *الليلة المئتان*, e acima de cem na fórmula clássica com “depois”: *الليلة الخامسة والأربعون بعد الثلاثمئة*, *الليلة الحادية بعد الألف*); já `{1:words}` gera o cardinal (واحد وعشرون; feminino إحدى عشرة, واحدة وعشرون). Ordinais alcançam 9 999 e cardinais 99 999, e os modificadores podem ser combinados (`{1:ordinal-f-classical}`). Como o árabe não tem caixa alta/baixa, o sufixo ignora capitalização; e como `{numberWords}` e `{numberOrdinalWords}` produzem formas masculinas, para aberturas no feminino basta pôr o ordinal no `numberingTemplate` do nível e exibi-lo com `{number}`.
+
+Em um design de título, `{numberWords}` / `{numberWordsLower}` e `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` escrevem o contador por extenso para que a abertura diga *Chapter One* enquanto o sumário mostra `1`, podendo combinar com `textTransform: 'uppercase'` no elemento de texto:
 
 ```ts
 // Romance em espanhol: "CAPÍTULO PRIMERO" acima do título, "1." no sumário.

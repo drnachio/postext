@@ -3,42 +3,48 @@
 export const metadata = {
   title: 'Composição chinesa',
   sidebarTitle: 'Composição chinesa',
-  description: 'Como o Postext compõe o chinês, na horizontal e na vertical: regiões, quebra de linhas, largura da pontuação, justificação entre caracteres, a grade de caracteres, livros encadernados pela direita, números em pé, marcas, rubi, warichu, numerais chineses e fontes',
+  description: 'Como o Postext diagrama textos em chinês na horizontal e na vertical: regras regionais, quebra de linha, largura da pontuação, justificação entre caracteres, grade tipográfica, encadernação pela direita, números em pé, marcas de ênfase, rubi, warichu, numerais e fontes.',
   lang: 'pt',
   lastUpdated: '2026-10-19',
   readingTime: '36 min',
   order: 32,
-  plainSummary: "Esta página explica como o Postext compõe texto em chinês. O chinês pode correr pela página em linhas, ou de cima para baixo em colunas lidas da direita para a esquerda. A China continental, Taiwan e Hong Kong usam regras um pouco diferentes para a pontuação e para a quebra de linhas, e o Postext segue cada uma delas. A página trata também dos números dentro do texto vertical, das guias de pronúncia impressas ao lado dos caracteres, das notas em letra pequena e das fontes que convém usar. No fim há dois exemplos completos e os limites que ainda existem.",
+  plainSummary: "Esta página mostra como o Postext diagrama livros e documentos em chinês. O texto pode correr em linhas horizontais, da esquerda para a direita, ou em colunas verticais lidas de cima para baixo e da direita para a esquerda. Como a China continental, Taiwan e Hong Kong seguem regras próprias de pontuação e quebra de linha, o Postext aplica automaticamente as convenções de cada região a partir do idioma do documento. Você também vai conhecer o funcionamento dos números em pé no texto vertical, das guias de pronúncia, das notas em linha dupla e da escolha das fontes adequadas. Para fechar, a página traz dois exemplos completos de configuração e resume os limites atuais do motor.",
 };
 
 # Composição chinesa
 
-**Uma página chinesa é uma grade de células quadradas, e as regras que a preenchem dependem de onde o livro é impresso.**
+**Uma página em chinês é uma grade de células quadradas, e a arte de preenchê-la varia conforme o lugar onde o livro é publicado.**
 
-O Postext compõe o chinês na horizontal e na vertical, a partir de um único Markdown e de uma única configuração. O mesmo motor coloca a pontuação de um romance da China continental onde a GB/T 15834 a coloca e a de uma edição de Taiwan onde o manual do Ministério da Educação a coloca, quebra as linhas de cada um segundo as regras da sua região, ajusta o branco dentro de cada sinal, distribui uma linha justificada entre os caracteres, põe em pé os números curtos numa coluna vertical e vira as páginas duplas de um livro para que ele abra pela direita. Esta página explica o que o motor faz e quais configurações o controlam. A [referência de configuração](/pt/docs/configuration-east-asian#tipografia-do-leste-asiático) lista cada chave com o valor padrão, e o [formato de documento](/pt/docs/document-format-inline#marcas-chinesas-rubi-e-warichu) descreve a marcação.
+A partir de um único arquivo Markdown e de uma única configuração, o Postext compõe chinês tanto na horizontal quanto na vertical. O mesmo motor posiciona a pontuação de um romance da China continental segundo a norma GB/T 15834 e a de uma edição de Taiwan segundo o manual do Ministério da Educação, aplica as regras de quebra de linha de cada região e ajusta o espaço interno de cada sinal. Ele também distribui a justificação entre os caracteres, coloca números curtos em pé nas colunas verticais e inverte o sentido das páginas duplas para que o livro abra pela direita.
 
-As regras seguem os *Requirements for Chinese Text Layout* do W3C ([clreq](https://www.w3.org/TR/clreq/)), citados abaixo por seção, e as normas nacionais em que eles se apoiam. As fontes estão listadas no final.
+Este guia explica o que o motor faz por trás dessa composição e quais opções você pode ajustar. Para consultar todas as chaves e valores padrão, acesse a [referência de configuração](/pt/docs/configuration-east-asian#tipografia-do-leste-asiático); para a sintaxe de marcação no texto, veja o [formato de documento](/pt/docs/document-format-inline#marcas-chinesas-rubi-e-warichu).
+
+As regras seguem os *Requirements for Chinese Text Layout* do W3C ([clreq](https://www.w3.org/TR/clreq/)), citados por seção ao longo do texto, além das normas nacionais listadas no final.
 
 <YouTubeVideo film="everyScript" />
 
 ## Células, grades e regiões
 
-Um caractere han ocupa um quadrado de um em de largura por um em de altura, e o mesmo vale para todo sinal de pontuação de largura completa: meio em de glifo e meio em de branco. Compostos sem espaçamento extra, os caracteres se alinham tanto ao longo da linha quanto de cima a baixo da página. Por isso a mancha de um livro chinês é especificada em caracteres e linhas, e não em milímetros: corpo do texto, caracteres por linha, linhas por página, o espaço entre linhas e, com duas colunas, a medianiz (clreq §7.1.1). Uma linha de 28 caracteres em 10,5 pt tem 294 pt de largura, e todas as linhas justificadas do livro terminam na mesma célula.
+Cada caractere han ocupa uma célula quadrada de 1 em de largura por 1 em de altura. O mesmo vale para qualquer sinal de pontuação de largura completa: metade da célula é ocupada pelo glifo e a outra metade, por espaço em branco. Compostos sem espaçamento extra, os caracteres se alinham com a mesma precisão tanto ao longo da linha quanto de cima a baixo na página.
 
-Uma página horizontal corre as linhas da esquerda para a direita, de cima para baixo, e é encadernada pela esquerda, como um livro ocidental. Uma página vertical corre os caracteres de cima para baixo e as linhas da borda direita para a esquerda; o livro é encadernado pela direita, de modo que a primeira página dele é uma página da esquerda e as páginas duplas são lidas da direita para a esquerda (clreq §7.1.1.1).
+É por isso que a mancha gráfica de um livro chinês costuma ser definida em caracteres e linhas, e não em milímetros: corpo do texto, caracteres por linha, linhas por página, entrelinha e, em layouts de duas colunas, a largura da medianiz (clreq §7.1.1). Uma linha de 28 caracteres em corpo 10,5 pt tem exatamente 294 pt de largura, e todas as linhas justificadas terminam alinhadas na mesma célula final.
+
+Na composição horizontal, as linhas correm da esquerda para a direita, empilhadas de cima para baixo, com encadernação à esquerda como em um livro ocidental. Na composição vertical, os caracteres descem de cima para baixo em colunas que avançam da borda direita para a esquerda; o livro é encadernado pela direita, fazendo da primeira página uma página à esquerda e conduzindo a leitura de cada página dupla da direita para a esquerda (clreq §7.1.1.1).
 
 <Illustration name="ChinesePageModels" data='{"title": "Páginas chinesas horizontais e verticais", "desc": "Duas páginas duplas. O livro horizontal é encadernado pela esquerda: a página 2 à esquerda, a página 3 à direita, as linhas correndo da esquerda para a direita e empilhadas a partir do topo. O livro vertical é encadernado pela direita: a página 2 à direita, a página 3 à esquerda, os caracteres correndo de cima para baixo em colunas que avançam da borda direita para a esquerda.", "caption": "O mesmo texto, composto na horizontal e encadernado pela esquerda, ou na vertical e encadernado pela direita.", "horizontalTitle": "Horizontal, encadernado pela esquerda", "verticalTitle": "Vertical, encadernado pela direita", "spine": "lombada", "lineDirection": "linhas da esquerda para a direita", "columnDirection": "colunas a partir da direita", "pageOrder": "página seguinte", "sample": "此開卷第一回也作者自云因曾歷過一番夢幻之後故將真事隱去"}' />
 
 ### A região antes da escrita
 
-Os caracteres simplificados e tradicionais são uma questão de ortografia. As regras tipográficas seguem o lugar da impressão: um clássico em caracteres tradicionais impresso em Pequim segue a norma da China continental, e um romance de Taiwan segue a de Taiwan. A clreq recomenda que o software “distinga as regras tipográficas por ‘região’, e não por ‘tradicional ou simplificado’” ([§1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script)), e o Postext lê as duas coisas a partir do idioma do documento, `config.locale`:
+Caracteres simplificados e tradicionais dizem respeito à ortografia, não à tradição tipográfica. Quem dita as regras de diagramação é a região de publicação: um clássico em caracteres tradicionais impresso em Pequim segue o padrão da China continental, enquanto um romance de Taiwan segue as normas taiwanesas. Atendendo à recomendação da clreq de “distinguir as regras tipográficas por ‘região’, e não por ‘tradicional ou simplificado’” ([§1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script)), o Postext lê essas duas dimensões de forma independente a partir de `config.locale`:
 
-- A **escrita** escolhe as palavras incorporadas: 图 ou 圖 para as figuras, （续） ou （續） depois da legenda de uma tabela que continua, 见 ou 見 no índice remissivo, e os numerais que um modelo de título escreve. `zh`, `zh-Hans`, `zh-CN` e `zh-SG` são simplificados; `zh-Hant`, `zh-TW`, `zh-HK` e `zh-MO` são tradicionais.
-- A **região** escolhe os padrões tipográficos da chave `cjk`. CN, SG e MY são a China continental, TW é Taiwan, HK e MO são Hong Kong, e uma etiqueta sem região segue a escrita: `zh-Hant` é lido como Taiwan, `zh` e `zh-Hans` como a China continental. `cjk.region` substitui essa escolha.
+- **A escrita** define os termos automáticos do livro: 图 ou 圖 para figuras, （续） ou （續） nas legendas de tabelas continuadas, 见 ou 見 no índice remissivo e os numerais gerados nos modelos de título. `zh`, `zh-Hans`, `zh-CN` e `zh-SG` ativam a escrita simplificada; `zh-Hant`, `zh-TW`, `zh-HK` e `zh-MO` ativam a tradicional.
+- **A região** escolhe os padrões tipográficos sob a chave `cjk`. `CN`, `SG` e `MY` usam as regras da China continental; `TW` usa as de Taiwan; `HK` e `MO` usam as de Hong Kong. Quando a etiqueta omite a região, o Postext a deduz pela escrita (`zh-Hant` assume Taiwan; `zh` e `zh-Hans` assumem a China continental). Se precisar, você pode sobrescrever essa escolha com `cjk.region`.
 
-Escreva a etiqueta completa: `zh-Hans` ou `zh-Hant`, e a região quando você a souber (`zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`). A mesma etiqueta é declarada no HTML (`lang` no documento) e no PDF (`/Lang`), e o navegador e o leitor de PDF a usam para escolher as formas dos glifos da região: o Unicode dá a 骨 um único ponto de código, e uma fonte da China continental e uma de Taiwan o desenham de forma diferente. Num documento chinês, a hifenização fica desligada, a menos que você a ative para as palavras latinas.
+Sempre que souber a procedência da edição, informe a etiqueta completa: `zh-Hans` ou `zh-Hant` acompanhada da região (`zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`). O Postext repassa essa mesma etiqueta para o HTML (`lang`) e para o PDF (`/Lang`), permitindo que navegadores e leitores de PDF selecionem as formas regionais corretas dos glifos — o Unicode atribui um único ponto de código a 骨, por exemplo, mas fontes da China continental e de Taiwan o desenham de modos distintos. Em documentos chineses, a hifenização fica desativada por padrão, salvo se você a ativar para palavras latinas no meio do texto.
 
-O idioma também é aquele em que o texto é composto. Uma fonte chinesa responde com outros glifos conforme o idioma: a Noto Serif SC compõe um algarismo com 0,47 em de largura em chinês e com 0,55 em num idioma para o qual não tem formas. A diagramação mede no idioma do documento em todos os contextos; por isso, um livro chinês quebra as linhas do mesmo jeito numa página chinesa, numa página em inglês que o mostra e num worker de layout; o canvas pinta nele, o HTML e o EPUB o declaram, e o PDF dá forma ao texto com o sistema de idioma OpenType correspondente (`ZHS` para `zh-Hans`, `zh-CN` e `zh-SG`; `ZHT` para `zh-Hant` e `zh-TW`; `ZHH` para `zh-HK`); um trecho em outro idioma indica o próprio idioma (`:ltr[…]` com `lang=en`) e é medido nele. É o [`bodyText.shapingLanguage: 'document'`](/pt/docs/configuration-text#texto-do-corpo), o padrão desde o postext 1.30. Com `'host'`, que um livro salvo antes do 1.30 mantém, a diagramação mede no idioma da página que a hospeda, e um livro chinês pode quebrar as linhas de um jeito numa página chinesa e de outro numa página em inglês que o mostra ou num worker de layout.
+**Consistência de idioma no OpenType.** As fontes chinesas também variam a métrica conforme o idioma ativo: a Noto Serif SC compõe um algarismo com 0,47 em de largura em chinês, contra 0,55 em em um idioma sem formas dedicadas. Para garantir que um livro quebre linhas exatamente igual em uma página chinesa, em uma página em inglês que o incorpore ou em um worker de diagramação, o Postext mede e molda o texto no idioma do próprio documento — é a opção [`bodyText.shapingLanguage: 'document'`](/pt/docs/configuration-text#texto-do-corpo), padrão desde o postext 1.30.
+
+O canvas pinta nesse idioma, o HTML e o EPUB o declaram, e o PDF aplica a marcação de idioma OpenType correspondente (`ZHS` para `zh-Hans`, `zh-CN` e `zh-SG`; `ZHT` para `zh-Hant` e `zh-TW`; `ZHH` para `zh-HK`). Trechos em outro idioma (como `:ltr[…]` com `lang=en`) continuam sendo medidos em seu idioma original. Livros salvos antes da versão 1.30 mantêm `'host'`, que herda o idioma da página anfitriã e pode deslocar quebras de linha entre ambientes.
 
 <table>
   <thead>
@@ -50,14 +56,14 @@ O idioma também é aquele em que o texto é composto. Uma fonte chinesa respond
     </tr>
   </thead>
   <tbody>
-    <tr><td>Quebra de linhas (<code>lineBreak</code>)</td><td><code>gb</code></td><td><code>basic</code></td><td><code>basic</code></td></tr>
+    <tr><td>Quebra de linha (<code>lineBreak</code>)</td><td><code>gb</code></td><td><code>basic</code></td><td><code>basic</code></td></tr>
     <tr><td>Largura da pontuação (<code>punctuationWidth</code>)</td><td><code>kaiming</code></td><td><code>fullwidth</code></td><td><code>fullwidth</code></td></tr>
-    <tr><td>Dois sinais que se encontram ocupam 1,5 em (<code>compressAdjacent</code>)</td><td>sim</td><td>não</td><td>sim</td></tr>
-    <tr><td>Parênteses e aspas aparados nas bordas da linha (<code>trimLineStart</code>)</td><td>sim</td><td>não</td><td>sim</td></tr>
-    <tr><td>、，。 na horizontal</td><td>canto inferior esquerdo da célula</td><td>centrados</td><td>centrados</td></tr>
-    <tr><td>、，。 na vertical</td><td>canto superior direito da célula</td><td>centrados</td><td>centrados</td></tr>
-    <tr><td>Ponto médio ·</td><td>meio em</td><td>um em</td><td>um em</td></tr>
-    <tr><td>Sinais que podem pendurar, com <code>hangingPunctuation</code> ativado</td><td>、，。．；：？！</td><td>、，。．, na horizontal só com <code>'force'</code></td><td>、，。．, na horizontal só com <code>'force'</code></td></tr>
+    <tr><td>Dois sinais adjacentes ocupam 1,5 em (<code>compressAdjacent</code>)</td><td>sim</td><td>não</td><td>sim</td></tr>
+    <tr><td>Parênteses e aspas aparados nas extremidades da linha (<code>trimLineStart</code>)</td><td>sim</td><td>não</td><td>sim</td></tr>
+    <tr><td>Posição de 、，。 na horizontal</td><td>canto inferior esquerdo da célula</td><td>centrados</td><td>centrados</td></tr>
+    <tr><td>Posição de 、，。 na vertical</td><td>canto superior direito da célula</td><td>centrados</td><td>centrados</td></tr>
+    <tr><td>Ponto médio ·</td><td>meio em</td><td>1 em</td><td>1 em</td></tr>
+    <tr><td>Sinais que podem ficar pendentes, com <code>hangingPunctuation</code> ativado</td><td>、，。．；：？！</td><td>、，。．, na horizontal só com <code>'force'</code></td><td>、，。．, na horizontal só com <code>'force'</code></td></tr>
     <tr><td><code>:book[…]</code> (<code>bookTitleMark</code>)</td><td>《》 em volta do título</td><td>linha ondulada</td><td>linha ondulada</td></tr>
     <tr><td><code>&#42;…&#42;</code> sobre caracteres chineses (<code>emphasis</code>)</td><td>pontos de ênfase</td><td>pontos de ênfase</td><td>pontos de ênfase</td></tr>
     <tr><td>Figura, tabela continuada, ver</td><td>图, （续）, 见</td><td>圖, （續）, 見</td><td>圖, （續）, 見</td></tr>
@@ -65,30 +71,34 @@ O idioma também é aquele em que o texto é composto. Uma fonte chinesa respond
   </tbody>
 </table>
 
-As duas últimas linhas seguem a escrita, não a região. Um clássico em caracteres tradicionais impresso em Pequim (`zh-Hant-CN`) recebe a quebra de linhas e a pontuação da China continental, e 圖, （續）, 見 e os grupos por número de traços; um livro simplificado etiquetado para Hong Kong (`zh-Hans-HK`) recebe 图 e os grupos por pinyin.
+Observe que as duas últimas linhas seguem a **escrita**, e não a região. Um clássico em caracteres tradicionais publicado em Pequim (`zh-Hant-CN`) recebe a quebra de linha e a pontuação da China continental, mas usa 圖, （續）, 見 e agrupamento por número de traços. Da mesma forma, uma edição em chinês simplificado marcada para Hong Kong (`zh-Hans-HK`) usa 图 e agrupamento por pinyin.
 
-Os documentos japoneses têm uma região própria, `japan`, desde o postext 1.16: veja [Composição japonesa](/pt/docs/japanese-layout). Os documentos coreanos recebem a regra de não hifenizar e o compositor CJK, mas ainda não têm regras próprias: são compostos com os padrões da China continental, e um parágrafo em hangul mantém as aspas e os travessões da própria fonte.
+Desde o postext 1.16, o japonês conta com uma região própria, `japan` — confira os detalhes em [Composição japonesa](/pt/docs/japanese-layout). Já o coreano utiliza o compositor CJK sem hifenização e adota por ora os padrões da China continental, preservando as aspas e os travessões nativos da fonte em parágrafos em hangul.
 
 ### O Markdown de um capítulo em chinês
 
-O texto chinês é escrito no mesmo Markdown que qualquer outro. Algumas regras o tornam confortável:
+Você escreve capítulos em chinês no mesmo Markdown usado para qualquer outro idioma, com alguns cuidados do parser pensados para facilitar a digitação no dia a dia:
 
-- **Quebre as linhas onde quiser.** Uma quebra de linha entre dois caracteres chineses é descartada, como o CSS a descarta, de modo que um editor que quebra em 80 colunas não acrescenta espaços ao texto. Entre dois sinais (`”⏎“`), decidem os caracteres que estão além deles. Um espaço digitado dentro de uma linha permanece.
-- **Faça o recuo com a configuração.** O recuo de primeira linha de dois caracteres é `bodyText.firstLineIndent: { value: 2, unit: 'em' }`; o analisador descarta os espaços ideográficos (U+3000) com que um parágrafo começa.
-- **Recue também os títulos com a configuração.** Um título recuado dois caracteres com as linhas seguintes na margem, como a GB/T 9704 os compõe, é `headings.levels[n].firstLineIndent: { value: 2, unit: 'em' }` (desde o postext 1.24). Espaços ideográficos digitados num `numberingTemplate` passariam a fazer parte do número do título e sairiam também no sumário e nos marcadores do PDF.
-- **Digite a marcação em ASCII.** Um método de entrada chinês produz `：：：`, `＃`, `［＾1］`, `｛…｝` e `＊＊`; eles saem impressos como texto, e o build informa cada linha como `fullwidthMarkup`, com a forma ASCII a digitar. Os valores de atributos podem vir entre “…” ou 「…」 e podem usar `＝`, e os atributos de um título podem vir colados ao título, sem espaço: `# 第一回{style="hui"}`. As chaves continuam em ASCII; uma chave em chinês (`作者=曹雪芹`) é descartada com um aviso `attributeKeyInvalid`.
-- **Ênfase e intervalos.** `_` e `__` funcionam entre caracteres chineses (`中文_斜体_中文`). Um `~` entre dois dígitos ou duas palavras chinesas é um intervalo e fica como foi digitado (`3~5天`, `周一~周五`).
-- **Ids e nomes de arquivo** mantêm as letras chinesas: um capítulo intitulado 第一回 é guardado como `chapters/001-第一回.md`.
+- **Quebre linhas de código-fonte à vontade.** Toda quebra de linha entre dois caracteres chineses é eliminada (assim como no CSS), permitindo que você quebre linhas em 80 colunas no editor sem criar espaços indesejados no texto. Quando a quebra ocorre entre dois sinais de pontuação (`”⏎“`), o motor decide com base nos caracteres vizinhos. Espaços digitados dentro de uma linha são preservados.
+- **Defina o recuo na configuração, não no texto.** Para o tradicional recuo de primeira linha de dois caracteres, configure `bodyText.firstLineIndent: { value: 2, unit: 'em' }`; o parser remove automaticamente os espaços ideográficos (U+3000) no início dos parágrafos.
+- **Recue títulos pela configuração também.** Para compor títulos com recuo de dois caracteres na primeira linha e linhas seguintes alinhadas à margem (como pede a GB/T 9704), use `headings.levels[n].firstLineIndent: { value: 2, unit: 'em' }` (disponível desde o postext 1.24). Evite colocar espaços ideográficos dentro de `numberingTemplate`, pois eles acabariam aparecendo no sumário e nos marcadores do PDF.
+- **Digite a sintaxe de marcação em ASCII.** Métodos de entrada chineses (IMEs) costumam inserir caracteres de largura completa como `：：：`, `＃`, `［＾1］`, `｛…｝` e `＊＊`. O Postext os imprime como texto comum e emite o aviso `fullwidthMarkup` apontando a forma ASCII correta. Valores de atributos, por outro lado, aceitam aspas chinesas “…” ou 「…」 e sinal `＝`, e atributos de títulos podem vir colados ao texto sem espaço (`# 第一回{style="hui"}`). As chaves dos atributos precisam permanecer em ASCII — uma chave em chinês (`作者=曹雪芹`) é ignorada com o aviso `attributeKeyInvalid`.
+- **Ênfase e intervalos numéricos.** Sublinhados simples e duplos (`_` e `__`) funcionam normalmente colados a caracteres chineses (`中文_斜体_中文`). Já o til `~` entre dois dígitos ou duas palavras chinesas é mantido como indicador de intervalo (`3~5天`, `周一~周五`), sem abrir tachado.
+- **Identificadores e nomes de arquivo.** Os slugs preservam caracteres chineses, de modo que um capítulo intitulado 第一回 é salvo naturalmente como `chapters/001-第一回.md`.
 
-As diretivas para as marcas chinesas, o rubi, o warichu e a orientação são descritas [mais abaixo](#marcas-e-anotações) e no [formato de documento](/pt/docs/document-format-inline#marcas-chinesas-rubi-e-warichu).
+As diretivas para marcas chinesas, rubi, warichu e orientação de texto estão detalhadas [mais abaixo](#marcas-e-anotações) e em [formato de documento](/pt/docs/document-format-inline#marcas-chinesas-rubi-e-warichu).
 
 ## Composição horizontal
 
-Um parágrafo que tem mais caracteres chineses, japoneses ou coreanos do que espaços entre palavras é composto pelo compositor CJK. Só um espaço entre duas palavras latinas, números ou sinais conta como espaço entre palavras: os espaços que o texto da web digita em volta de palavras latinas e números (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) não contam, de modo que uma frase assim é composta como a grafia sem eles. O compositor corta o texto em unidades (uma por caractere, uma por palavra latina ou número, uma por travessão duplo ou reticências), mede cada uma uma vez e preenche as linhas uma após a outra. Não há nada para uma busca ótima como a de Knuth–Plass ponderar: quase todo intervalo entre dois caracteres é um ponto de quebra, e as regras abaixo eliminam os poucos que não são. Um parágrafo latino que cita um título chinês mantém o Knuth–Plass e pode quebrar junto aos caracteres chineses segundo as mesmas regras. Legendas, células de tabela, notas de rodapé e boxes também quebram no nível do documento.
+Todo parágrafo que tem mais caracteres chineses, japoneses ou coreanos do que espaços entre palavras passa pelo **compositor CJK**. Apenas espaços que separam palavras latinas, números ou sinais contam como espaços entre palavras — os espaços que autores de texto web costumam digitar ao redor de trechos latinos ou datas (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) são ignorados nessa conta, garantindo que a frase seja composta como prosa chinesa autêntica.
+
+O compositor divide o parágrafo em unidades indivisíveis (uma por caractere han, uma por palavra latina ou número, uma por travessão duplo ou reticências), mede cada unidade uma única vez e preenche as linhas sequencialmente. Como quase toda fronteira entre caracteres admite quebra, uma busca global como Knuth–Plass não se faz necessária: basta filtrar os poucos pontos proibidos pelas regras a seguir.
+
+Já um parágrafo em alfabeto latino que cita um título chinês continua usando o algoritmo Knuth–Plass, mas aplica as mesmas regras de proibição junto aos caracteres chineses. Legendas, células de tabela, notas de rodapé e boxes também obedecem ao nível de quebra de linha do documento.
 
 ### Quebra de linhas
 
-As regras de início e fim de linha (避头尾) definem quais sinais não podem abrir uma linha e quais não podem fechá-la. `cjk.lineBreak` escolhe um dos quatro níveis da [clreq §6.1.1](https://www.w3.org/TR/clreq/#x6-1-1-prohibition-rules-for-line-start-and-line-end):
+As regras de início e fim de linha (避头尾) impedem que sinais de pontuação fiquem órfãos nas extremidades da linha. A chave `cjk.lineBreak` seleciona um dos quatro níveis descritos na [clreq §6.1.1](https://www.w3.org/TR/clreq/#x6-1-1-prohibition-rules-for-line-start-and-line-end):
 
 <table>
   <thead>
@@ -99,28 +109,30 @@ As regras de início e fim de linha (避头尾) definem quais sinais não podem 
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>Nada: os jornais de Taiwan e Hong Kong quebram em qualquer lugar.</td><td>Nada.</td></tr>
+    <tr><td><code>none</code></td><td>Nada (como nos jornais de Taiwan e Hong Kong, que quebram em qualquer ponto).</td><td>Nada.</td></tr>
     <tr><td><code>basic</code></td><td>Sinais de pausa e de fim 、，；：。！？, aspas e parênteses de fechamento ”’」』）〕］》〉, os conectores ～ e um — simples, os pontos médios ·‧・, os sinais de repetição 々, as unidades % ‰ ° ℃.</td><td>Aspas e parênteses de abertura “‘「『（〔［《〈, os símbolos de moeda ¥ $ €.</td></tr>
     <tr><td><code>gb</code></td><td><code>basic</code> e a barra ／ (GB/T 15834—2011 §5.1.9).</td><td><code>basic</code> e a barra.</td></tr>
     <tr><td><code>strict</code></td><td><code>gb</code> e os sinais de dois em —— ⸺ …… ⋯⋯.</td><td><code>gb</code>.</td></tr>
   </tbody>
 </table>
 
-Em todos os níveis, uma linha nunca divide o travessão duplo —— nem as reticências ……, um número e o símbolo ou a unidade dele (¥5,999, 50%, 120㎡, −3 ℃), uma palavra latina ou um número escrito em dígitos de largura completa (１２：３０); uma chamada de nota de rodapé, um `:ref` e um sobrescrito ficam com o caractere que os precede; e uma linha nunca quebra antes de um espaço ideográfico. A única exceção é uma palavra latina ou um endereço da web mais largo que a linha inteira: a palavra é dividida numa sílaba, e o endereço numa das junções.
+Em qualquer nível, o Postext mantém indivisíveis o travessão duplo (`——`), as reticências (`……`), números acompanhados de símbolos ou unidades (`¥5,999`, `50%`, `120㎡`, `−3 ℃`), palavras latinas e números escritos em dígitos de largura completa (`１２：３０`). Chamadas de nota de rodapé, `:ref` e sobrescritos permanecem ligados ao caractere anterior, e nenhuma linha quebra antes de um espaço ideográfico. A única exceção acontece quando uma palavra latina ou URL é mais larga do que a coluna inteira: nesse caso, a palavra se divide por sílaba e a URL, em uma de suas junções.
 
-Um título de obra não é partido depois do primeiro caractere nem antes do último: dentro de `《…》` e `〈…〉` (digitados, ou acrescentados em volta de um título `:book[…]`) uma linha só é quebrada onde ficam dois caracteres do título de cada lado, de modo que nenhuma linha termina em `《說` com `文》` no começo da seguinte, e um título de dois ou três caracteres fica inteiro. `cjk.titleMinChars` define o número (com `1` a quebra cai onde o nível permitir). Uma linha sem outra quebra possível é partida dentro do título em vez de passar da medida.
+**Títulos de obras inteiros.** Dentro de `《…》` e `〈…〉` (digitados diretamente ou gerados por `:book[…]`), a linha não se parte depois do primeiro caractere nem antes do último. É preciso manter pelo menos dois caracteres de cada lado, evitando quebras feias como `《說` no fim da linha e `文》` na seguinte, e preservando intactos títulos de dois ou três caracteres. Você pode ajustar esse mínimo com `cjk.titleMinChars` (o valor `1` desativa a trava). Se não houver outro ponto de quebra na linha, o motor ainda parte o título para não estourar a medida.
 
-Os números em círculo ① a ⑳ (e ⑴, ⒈, ⓐ, ❶ e seus afins) são caracteres chineses no texto chinês: cada um ocupa uma célula sem espaço entre han e latim em volta, e nenhuma linha termina num deles, porque ele numera a acepção ou o item que vem depois (em todos os níveis menos `none`). Um verbete de dicionário escreve `**①**天也` sem nada entre o número e o texto. `cjk.circledNumbers: 'western'` os compõe como letras latinas, como o postext fazia até a 1.24.
+**Números em círculo.** Símbolos numerados como ① a ⑳ (além de ⑴, ⒈, ⓐ, ❶ e equivalentes) comportam-se como caracteres chineses no texto chinês: cada um ocupa uma célula sem espaço han–latim ao redor e nunca fecha uma linha (exceto em `none`), já que introduz a acepção ou o item seguinte. Assim, um verbete de dicionário escrito como `**①**天也` compõe-se de forma compacta, sem folga indesejada. Se precisar do comportamento anterior à versão 1.25 (tratamento como caracteres latinos), defina `cjk.circledNumbers: 'western'`.
 
-Quando o caractere seguinte não cabe, o compositor o examina. Se ele pode abrir uma linha, desce, e a linha justificada é distribuída. Se não pode (uma vírgula, um parêntese de fechamento, o caractere depois de um de abertura), a linha primeiro tenta absorvê-lo cedendo branco da pontuação, o recolhimento (push-in) da [clreq §6.2.2.3](https://www.w3.org/TR/clreq/#x6-2-2-3-procedures-for-inter-character-spacing-reduction); só quando esse branco não cobre o excesso a linha termina antes e leva para baixo, junto com o sinal, o caractere que o precede. O recolhimento vem primeiro porque mantém juntos os caracteres da linha; o empurrão para a linha seguinte (push-out) é o último recurso.
+**Recolhimento antes do empurrão.** Quando o próximo caractere não cabe na linha, o compositor verifica se ele pode abrir a linha seguinte. Se puder, ele desce e a linha atual é justificada para preencher a medida. Se for proibido no início da linha (como uma vírgula, um parêntese de fechamento ou o caractere posterior a uma abertura), o motor tenta primeiro o **recolhimento** (*push-in*, [clreq §6.2.2.3](https://www.w3.org/TR/clreq/#x6-2-2-3-procedures-for-inter-character-spacing-reduction)), comprimindo o espaço em branco disponível na pontuação da linha. Só quando essa compressão não basta para absorver o excesso é que a linha recua e empurra o caractere anterior para baixo junto com o sinal (*push-out*). O recolhimento tem prioridade porque preserva o ritmo regular das linhas; o empurrão fica como último recurso.
 
 ### Largura da pontuação
 
-Um sinal de largura completa é meio em de glifo e meio em de branco, e o que as configurações ajustam é o branco, nunca o glifo ([clreq §6.3.2](https://www.w3.org/TR/clreq/#x6-3-2-punctuation-width-adjustment)). Onde fica esse branco depende da região. A China continental compõe os sinais de pausa e de fim num canto da célula; por isso, o branco vem depois do glifo; Taiwan e Hong Kong os centralizam, com um quarto de em de cada lado. Parênteses e aspas de abertura levam o branco antes do glifo, e os de fechamento depois dele, em todas as regiões.
+Todo sinal de pontuação de largura completa é composto por meio em de glifo e meio em de espaço em branco. As opções de largura atuam exclusivamente sobre esse espaço em branco — jamais distorcem o desenho do glifo ([clreq §6.3.2](https://www.w3.org/TR/clreq/#x6-3-2-punctuation-width-adjustment)).
+
+A posição desse espaço varia conforme a tradição regional. A China continental encosta os sinais de pausa e de fim em um canto da célula, deixando o espaço em branco depois do glifo; já Taiwan e Hong Kong centralizam esses sinais, repartindo um quarto de em de cada lado. Em todas as regiões, parênteses e aspas de abertura levam o branco antes do glifo, e os de fechamento, depois dele.
 
 <Illustration name="PunctuationPositions" data='{"title": "Onde os sinais de pausa e de fim ficam na célula", "desc": "Quatro faixas de células com os caracteres 甲 乙 丙 丁 seguidos de um ponto final, uma vírgula, uma vírgula enumerativa e dois-pontos. O texto horizontal da China continental põe os sinais no canto inferior esquerdo da célula; o texto vertical da China continental os põe no canto superior direito. O texto de Taiwan e Hong Kong os centraliza nas duas direções.", "caption": "O glifo ocupa metade da célula; a região decide qual metade.", "mainland": "China continental", "taiwan": "Taiwan e Hong Kong", "horizontal": "na horizontal", "vertical": "na vertical", "sample": "甲乙丙丁"}' />
 
-`cjk.punctuationWidth` escolhe quanto branco um sinal conserva:
+A chave `cjk.punctuationWidth` define quanto desse branco cada sinal conserva:
 
 <table>
   <thead>
@@ -132,65 +144,86 @@ Um sinal de largura completa é meio em de glifo e meio em de branco, e o que as
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fullwidth</code> 全角式</td><td>Todo sinal com um em.</td><td>Um em.</td><td>Livros de Taiwan e Hong Kong; a maior parte do texto da web.</td></tr>
-    <tr><td><code>kaiming</code> 开明式</td><td>。．？！ com um em; ，、；：, parênteses, aspas e pontos médios com meio em.</td><td>Todo sinal com meio em.</td><td>A maioria dos livros da China continental; o padrão do 方正书版.</td></tr>
-    <tr><td><code>lineEndHalf</code> 行末半角</td><td>Todo sinal com um em.</td><td>Todo sinal com meio em.</td><td>A GB/T 15834—2011 §5.1.10 lida ao pé da letra.</td></tr>
-    <tr><td><code>halfwidth</code> 半角式</td><td>Todo sinal com meio em.</td><td>Meio em.</td><td>Dicionários.</td></tr>
+    <tr><td><code>fullwidth</code> 全角式</td><td>Todo sinal ocupa 1 em.</td><td>1 em.</td><td>Livros de Taiwan e Hong Kong; a maior parte dos textos na web.</td></tr>
+    <tr><td><code>kaiming</code> 开明式</td><td>。．？！ ocupam 1 em; ，、；：, parênteses, aspas e pontos médios ocupam meio em.</td><td>Todo sinal ocupa meio em.</td><td>A maioria dos livros da China continental; padrão do 方正书版.</td></tr>
+    <tr><td><code>lineEndHalf</code> 行末半角</td><td>Todo sinal ocupa 1 em.</td><td>Todo sinal ocupa meio em.</td><td>Aplicação literal da norma GB/T 15834—2011 §5.1.10.</td></tr>
+    <tr><td><code>halfwidth</code> 半角式</td><td>Todo sinal ocupa meio em.</td><td>Meio em.</td><td>Dicionários e obras de referência densas.</td></tr>
   </tbody>
 </table>
 
-Outras duas configurações atuam sobre os sinais em qualquer estilo. Com `compressAdjacent`, dois sinais que se encontram cedem o branco entre eles, de modo que `。」`, `》（` ou `，「` ocupam um em e meio em vez de dois. Um `。` ou `，` centrado, como os compõem Taiwan e Hong Kong, conserva o em inteiro antes de um parêntese de fechamento, de modo que ali `。」` continua com dois em de largura; `》（`, `」，` e `，「` continuam se aproximando. Com `trimLineStart`, um parêntese de abertura que começa uma linha cede a metade inicial, para que a tinta se alinhe com a borda do texto, e um parêntese de fechamento que termina uma linha cede a metade final. As duas ficam ativadas para a China continental e Hong Kong e desativadas para Taiwan, cujos livros mantêm cada sinal na própria célula.
+Duas opções complementares refinam o espaçamento em qualquer estilo:
+
+- `compressAdjacent` reduz o branco redundante quando dois sinais se encontram, fazendo pares como `。」`, `》（` ou `，「` ocuparem 1,5 em em vez de 2 em. Como Taiwan e Hong Kong centralizam `。` e `，`, um sinal centrado mantém 1 em inteiro antes de um parêntese de fechamento (`。」` permanece com 2 em), enquanto `》（`, `」，` e `，「` continuam sendo comprimidos.
+- `trimLineStart` apara a metade inicial de um parêntese ou aspa de abertura no começo da linha — alinhando a tinta exatamente à margem — e a metade final de um fechamento no fim da linha.
+
+Ambas vêm ativadas por padrão para a China continental e Hong Kong, e desativadas para Taiwan, onde a tradição editorial preserva o alinhamento estrito da grade de células.
 
 <Illustration name="PunctuationWidths" data='{"title": "Pontuação de largura completa e Kaiming", "desc": "A linha 曹雪芹著《红楼梦》（又名《石头记》）。 composta duas vezes. Em largura completa, cada sinal ocupa um em e a linha tem 19 em de comprimento; a metade em branco de cada sinal aparece tingida. No estilo Kaiming, os parênteses ocupam meio em cada um e o ponto final no fim da linha meio em, e a mesma linha tem 15,5 em de comprimento.", "caption": "A mesma linha em largura completa (19 em) e no estilo Kaiming (15,5 em).", "fullwidth": "Largura completa (全角式)", "kaiming": "Kaiming (开明式)", "blank": "branco cedido", "sample": "曹雪芹著《红楼梦》（又名《石头记》）。", "ems": "em"}' />
 
-As aspas, as reticências, o travessão e o ponto médio são compartilhados com o texto latino, e uma fonte latina os desenha estreitos. No texto chinês (o caractere mais próximo de cada lado é chinês), eles assumem a caixa de um sinal chinês, seja qual for o avanço da fonte: “ e ” com um em cada (meio em no Kaiming), …… com dois em, centradas, · com meio em na China continental e um em nas demais regiões. Um 破折号 (——) sai impresso como um único fio contínuo ao longo dos dois em, elevado até o meio dos caracteres. Ao lado de palavras latinas, os mesmos sinais conservam as larguras da fonte, de modo que `他说：He said “yes” and left.` compõe as aspas inglesas como inglesas. Citados numa frase de outra escrita, como faz um colofão em inglês (`Cuts are marked …….`), as reticências dobradas e o travessão dobrado continuam sendo os sinais do documento num livro chinês ou japonês: o par mantém as formas han e o ponto que o segue as da frase ([Palavras sem letras](/pt/docs/arabic-layout#palavras-sem-letras)).
+**Pontuação compartilhada com o alfabeto latino.** Aspas, reticências, travessões e pontos médios dividem pontos de código com o texto latino, em que fontes proporcionais os desenham estreitos. Quando o caractere vizinho mais próximo é chinês, o Postext aplica automaticamente as medidas chinesas independentemente do avanço original da fonte: “ e ” ocupam 1 em (0,5 em no estilo Kaiming), `……` fica centrado em 2 em, e · ocupa 0,5 em na China continental ou 1 em nas demais regiões. O travessão chinês (`——`, 破折号) é traçado como um único fio contínuo de 2 em na altura média dos caracteres.
 
-Componha um livro com uma fonte da região dele: Noto Serif SC ou Source Han Serif SC para a China continental, TC para Taiwan, HK para Hong Kong. A diagramação decide de que lado de um sinal fica o branco a partir da região, não da fonte, e uma fonte tradicional sob uma etiqueta da China continental comprime o lado errado dos sinais centrados.
+Ao lado de palavras latinas, esses mesmos sinais recuperam as larguras latinas — por isso, `他说：He said “yes” and left.` compõe as aspas inglesas à maneira inglesa. Quando citados dentro de outra escrita em um livro chinês ou japonês (por exemplo, um colofão em inglês com `Cuts are marked …….`), as reticências dobradas e o travessão dobrado mantêm o formato han, enquanto o ponto que os acompanha segue a escrita da frase ([Palavras sem letras](/pt/docs/arabic-layout#palavras-sem-letras)).
+
+Escolha sempre uma fonte da mesma região do livro: Noto Serif SC ou Source Han Serif SC para a China continental, TC para Taiwan e HK para Hong Kong. Como a diagramação deduz de que lado da célula fica o espaço em branco pela região configurada — e não inspecionando os contornos do glifo —, usar uma fonte tradicional com localidade da China continental acabará comprimindo o lado errado dos sinais centrados.
 
 ### Pontuação pendente
 
-Com `hangingPunctuation: 'allow'`, uma vírgula ou um ponto final que, de outro modo, abriria a linha seguinte, e que o recolhimento não consegue absorver, pode pendurar além do fim da linha ([clreq §6.1.3](https://www.w3.org/TR/clreq/#x6-1-3-hanging-punctuation-at-line-end)). `'force'` pendura um sinal assim sempre que ele termina uma linha. No máximo um sinal fica pendurado, e nunca um que encoste em outro sinal (`。」`). Com `'allow'`, nenhum pendura no texto horizontal de Taiwan ou Hong Kong, cujos sinais centrados pareceriam cortados; `'force'` também os pendura ali. A maioria dos livros chineses não pendura a pontuação; a clreq a recomenda com uma grade de caracteres. O padrão é `'none'`.
+Com `hangingPunctuation: 'allow'`, uma vírgula ou um ponto final que não couber na linha nem puder ser absorvido pelo recolhimento pode ficar pendente além da margem final ([clreq §6.1.3](https://www.w3.org/TR/clreq/#x6-1-3-hanging-punctuation-at-line-end)). Já `'force'` pendura esses sinais sempre que encerrarem uma linha.
+
+No máximo um sinal fica pendente por linha, e nunca quando encosta em outro sinal (`。」`). Sob `'allow'`, textos horizontais de Taiwan e Hong Kong não deixam sinais pendentes, pois sinais centrados pareceriam cortados na borda da mancha; `'force'` permite contornar essa trava. A maioria dos livros chineses mantém o padrão `'none'`, embora a clreq recomende a pontuação pendente quando se trabalha sobre uma grade rígida de caracteres.
 
 ### Justificação entre caracteres
 
-O texto corrido chinês é justificado, e uma linha justificada é distribuída entre os caracteres. Uma linha que não é a última do parágrafo é preenchida na ordem da [clreq §6.2.2.4](https://www.w3.org/TR/clreq/#x6-2-2-4-procedures-for-inter-character-space-expansion):
+A prosa chinesa é justificada repartindo a folga da linha entre os caracteres, e não apenas entre espaços de palavras. Toda linha intermediária de um parágrafo expande-se na ordem exata definida pela [clreq §6.2.2.4](https://www.w3.org/TR/clreq/#x6-2-2-4-procedures-for-inter-character-space-expansion):
 
 1. Os espaços entre palavras latinas, até meio em cada um.
-2. Os espaços entre han e latim (próxima seção), até meio em cada um.
-3. Todos os intervalos entre caracteres, por igual: entre dois caracteres han, entre um caractere e um sinal, entre han e uma palavra latina. Nunca dentro de uma palavra latina, de um número ou de um sinal de dois em, e nunca ao lado de um conector (～, um — simples) ou de uma barra.
+2. Os espaços automáticos entre han e latim (veja a próxima seção), até meio em cada um.
+3. Todos os demais intervalos entre caracteres, em partes iguais: entre dois caracteres han, entre um caractere e um sinal, e entre um han e uma palavra latina. Nunca se abre espaço dentro de uma palavra latina, de um número ou de um sinal de 2 em, nem ao lado de um conector (～, um — simples) ou de uma barra.
 
-Uma linha que precisaria de mais de meio em entre os caracteres (ou de mais que `bodyText.maxJustifyTracking`, quando definido) recebe esse máximo e termina antes da medida; o build a informa como um aviso de conteúdo `cjkLooseLine`, que o Sandbox chama de **Linha CJK aquém da medida**. A causa habitual é uma palavra latina longa ou um endereço da web que não consegue subir. A última linha de um parágrafo é composta sem espaçamento extra. [Hifenização e justificação](/pt/docs/justification#chinês-japonês-e-coreano) traz os detalhes, entre eles como uma linha CJK conta para o destaque de linhas frouxas e como o equilíbrio de colunas alonga um parágrafo chinês em uma linha.
+Se justificar uma linha exigir mais de meio em entre caracteres (ou mais do que `bodyText.maxJustifyTracking`, se definido), o Postext limita a abertura ao teto configurado e deixa a linha aquém da medida. O build registra então o aviso `cjkLooseLine`, exibido no Sandbox como **Linha CJK aquém da medida** — quase sempre provocado por uma URL longa ou uma palavra latina indivisível que desceu para a linha seguinte. A última linha de um parágrafo é sempre composta sem espaçamento extra. Veja [Hifenização e justificação](/pt/docs/justification#chinês-japonês-e-coreano) para saber como essas linhas aparecem no destaque de linhas frouxas e como o equilíbrio de colunas pode alongar um parágrafo chinês.
 
-Um parágrafo não termina numa linha que contém um único caractere, sozinho ou com os sinais que o fecham (孤字, como em `後。`). A linha de cima cede o último caractere, com qualquer sinal que deva ficar com ele, e é distribuída até a medida; quando isso exigiria mais que o limite de tracking, o caractere fica sozinho. Isso segue `bodyText.avoidRunts`, ativado por padrão, nos dois modos de escrita; o equilíbrio de colunas também nunca cria uma linha assim. Um parágrafo não justificado também cede o caractere, com grade de caracteres ou sem ela, e a linha anterior fica um caractere mais curta. O papel de manuscrito é a exceção: com `cjk.grid.fullLines` essa linha mantém todas as casas e o parágrafo pode terminar em um só caractere.
+**Sem caractere solto no fim do parágrafo (孤字).** Um parágrafo nunca termina em uma linha contendo um único caractere (sozinho ou seguido apenas dos sinais de fechamento, como em `後。`). Por padrão (`bodyText.avoidRunts`, ativo nos dois modos de escrita), a linha anterior cede seu último caractere — com os sinais presos a ele — e é justificada até a medida, só mantendo o caractere isolado se isso violar o limite de tracking. O equilíbrio de colunas também nunca cria uma linha final de um só caractere. Em parágrafos alinhados à esquerda (não justificados), com ou sem grade, a linha anterior apenas fica um caractere mais curta. A única exceção é o modo de papel de manuscrito (`cjk.grid.fullLines`), no qual todas as casas permanecem preenchidas e o parágrafo pode terminar com um único caractere.
 
 ### Espaço entre han e latim
 
-`cjk.latinSpacing` define um quarto de em entre um caractere han e uma letra ou um dígito latino a seu lado ([clreq §6.3.3](https://www.w3.org/TR/clreq/#x6-3-3-mixed-text-composition-in-horizontal-writing-mode)): `1999年的iPhone 15售价为¥5,999。` sai impresso com um intervalo depois de 1999, antes e depois de iPhone 15, e nenhum antes de ¥, que é um símbolo. Não há espaço no início nem no fim de uma linha, nem entre uma palavra latina e um sinal chinês (`用iPhone，`), nem dentro de parênteses chineses (`（iPhone）`). Um espaço que o autor digitou numa dessas fronteiras, como acontece em muito texto da web, é substituído pelo espaço han–latim, de modo que `用 iPhone 拍照` e `用iPhone拍照` saem iguais. Numa linha justificada, o espaço cresce até meio em antes que os caracteres sejam distribuídos, e uma linha que absorve mais um caractere o reduz a um oitavo. O espaço não é texto: a cópia, a busca e o texto extraído do PDF leem `用iPhone拍照` tal como foi escrito. `0` o desativa. Qual lado de uma palavra ocidental recebe o espaço depende de `cjk.latinSpacingEdge`: o texto chinês mantém `'letters'`, a regra descrita, e `'western'` o põe também junto aos parênteses e sinais de uma palavra ocidental, como faz o texto japonês.
+A chave `cjk.latinSpacing` (padrão de um quarto de em) insere um respiro discreto entre um caractere han e uma letra ou dígito latino adjacente ([clreq §6.3.3](https://www.w3.org/TR/clreq/#x6-3-3-mixed-text-composition-in-horizontal-writing-mode)). Em `1999年的iPhone 15售价为¥5,999。`, o espaço aparece depois de 1999 e antes e depois de iPhone 15, mas nunca antes de ¥ (que é símbolo), nunca nas extremidades da linha, nunca entre uma palavra latina e pontuação chinesa (`用iPhone，`) e nunca dentro de parênteses chineses (`（iPhone）`).
+
+Espaços digitados manualmente pelo autor nessas fronteiras são normalizados para o mesmo espaçamento automático, de modo que `用 iPhone 拍照` e `用iPhone拍照` produzem o mesmo resultado visual. Em uma linha justificada, esse intervalo pode crescer até meio em antes de os caracteres han se afastarem; em um recolhimento, pode encolher até um oitavo de em. Como se trata apenas de espaçamento tipográfico e não de um caractere no texto, a busca, a cópia e a extração de texto do PDF leem `用iPhone拍照` tal como foi escrito.
+
+Defina `0` para desativar esse respiro. Você também pode escolher em que borda de trechos ocidentais o espaço é inserido com `cjk.latinSpacingEdge`: o padrão chinês é `'letters'`, enquanto `'western'` adiciona espaço também junto a parênteses e sinais ocidentais, como se faz no japonês.
 
 ### A grade de caracteres
 
-`cjk.grid` especifica a mancha à maneira chinesa, em caracteres por linha e linhas por página:
+Com `cjk.grid`, você define a mancha gráfica à maneira chinesa tradicional — em caracteres por linha e linhas por página:
 
 ```ts
 cjk: { grid: { enabled: true, charsPerLine: 28, linesPerPage: 28, show: true } }
 ```
 
-Cada coluna passa a ter `charsPerLine` ems do corpo do texto, e a mancha, `linesPerPage` linhas da entrelinha do texto. As `page.margins` configuradas funcionam como mínimos: a mancha é centralizada no espaço que elas deixam, e cada margem cresce metade da diferença. Com duas colunas, a medianiz é arredondada para um número inteiro de ems. Um número maior do que cabe é reduzido e informado (`cjkGridClamped`); um não definido recebe tantos quantos couberem. `show` desenha a grade (稿纸) na tela, um quadrado por posição de caractere; o PDF a omite, a menos que `renderToPdf` receba `characterGrid: true`.
+Cada coluna passa a ter `charsPerLine` ems do corpo do texto, e a altura da mancha recebe `linesPerPage` vezes a entrelinha do texto. As margens em `page.margins` funcionam como limites mínimos: a grade é centralizada no espaço restante, dividindo a sobra igualmente entre margens opostas. Em layouts de duas colunas, a medianiz é arredondada para um número inteiro de ems. Se os números informados excederem a página, o motor os reduz automaticamente emitindo o aviso `cjkGridClamped`; se algum deles for omitido, preenche quantas células couberem. Com `show: true`, a grade (稿纸) aparece desenhada na tela; o PDF a omite, salvo se você passar `characterGrid: true` para `renderToPdf`.
 
-Uma página sobre a grade é preenchida linha a linha e não é equilibrada: uma coluna que termina curta, por exemplo porque um título passa com o texto que o segue para a página seguinte, fica curta, do mesmo modo que um documento GB/T 9704 conta as 22 linhas. `headings.balancing.enabled: true` ativa o equilíbrio com mecanismos que respeitam a grade: as linhas somadas acima dos títulos e abaixo das listas, das fórmulas em destaque e das figuras são linhas inteiras da grade, que `headings.balancing.gridLines: 'off'` deixa de fora, e um parágrafo ganha uma linha só quando os caracteres dele não se afastam mais que `headings.balancing.maxTracking`, o que, com o padrão, uma linha a que falta um caractere inteiro nunca consegue. Em ambos os casos cada caractere fica na própria célula. Veja [Configuração › Equilíbrio de colunas](/pt/docs/configuration-page-flow#equilíbrio-de-colunas).
+**Equilíbrio em páginas com grade.** Uma página sobre grade é preenchida linha a linha, sem equilíbrio automático de colunas: se um título passa para a página seguinte para acompanhar seu parágrafo, a coluna anterior permanece mais curta, respeitando contagens rígidas como as 22 linhas da norma GB/T 9704. Ao ativar `headings.balancing.enabled: true`, o equilíbrio passa a operar apenas com recursos compatíveis com a grade: os espaços extras acima de títulos ou abaixo de listas, fórmulas destacadas e figuras correspondem sempre a linhas inteiras da grade (desative com `headings.balancing.gridLines: 'off'`), e um parágrafo só ganha uma linha adicional se o espaçamento entre caracteres não ultrapassar `headings.balancing.maxTracking` — o que, nos valores padrão, nunca dispara quando falta um caractere inteiro. Em ambos os casos, cada caractere permanece encaixado em sua célula. Veja [Configuração › Equilíbrio de colunas](/pt/docs/configuration-page-flow#equilíbrio-de-colunas).
 
-As regras `avoidWidows` e `avoidOrphans` também seguem a grade. `bodyText.avoidWidows` fica desativada por padrão numa grade: um parágrafo pode começar com uma só linha no pé da página, e a página mantém o número de linhas. `bodyText.avoidOrphans` continua ativa: a última linha de um parágrafo não fica sozinha no alto de uma página (孤行, clreq §7.1.2), e a página anterior cede uma linha para acompanhá-la. Defina qualquer uma das duas chaves para decidir de outro modo.
+As regras de viúvas e órfãs também seguem a grade. `bodyText.avoidWidows` vem desativada por padrão em páginas com grade, permitindo que um parágrafo comece em uma única linha no pé da página sem alterar a contagem total de linhas. Já `bodyText.avoidOrphans` permanece ativa para impedir que a última linha de um parágrafo fique isolada no topo da página seguinte (孤行, clreq §7.1.2). Você pode alterar qualquer uma das duas chaves explicitamente.
 
-Os livros habituais, em 五号 (10,5 pt) com 6 pt de espaço entre linhas, ou seja, uma entrelinha de 16,5 pt:
+Proporções clássicas de livros chineses, em corpo 五号 (10,5 pt) com 6 pt de espaço entre linhas (entrelinha de 16,5 pt):
 
-- 大32开, 140 × 203 mm, 28 × 28 caracteres: uma medida de 103,7 mm e uma mancha de 163 mm.
-- 16开, 184 × 260 mm, duas colunas de 23 caracteres em 小五 (9 pt, linhas de 13,5 pt) com uma medianiz de dois caracteres.
+- **大32开 (140 × 203 mm):** grade de 28 × 28 caracteres, resultando em mancha de 103,7 × 163 mm.
+- **16开 (184 × 260 mm):** duas colunas de 23 caracteres em corpo 小五 (9 pt em entrelinha de 13,5 pt) com medianiz de dois caracteres.
 
-A clreq recomenda linhas de 17 a 40 caracteres, no máximo 48 na horizontal e 55 na vertical, e um espaço entre linhas de meio a um caractere ([clreq §7.1.1.5](https://www.w3.org/TR/clreq/#x7-1-1-5-considerations-when-designing-the-type-area)). Os corpos chineses têm nome: 五号 de 10,5 pt é o texto de livro, 小五 de 9 pt o de jornais e notas, 小四 12 pt, 四号 14 pt, 三号 16 pt, 二号 22 pt. O Postext recebe os corpos em pontos; escreva o corpo 号 pelo seu valor em pontos.
+A clreq recomenda de 17 a 40 caracteres por linha — no máximo 48 na horizontal e 55 na vertical — e um espaço entre linhas de meio a um caractere ([clreq §7.1.1.5](https://www.w3.org/TR/clreq/#x7-1-1-5-considerations-when-designing-the-type-area)). Os tamanhos tradicionais correspondem em pontos a: 五号 = 10,5 pt (texto corrido), 小五 = 9 pt (jornais e notas), 小四 = 12 pt, 四号 = 14 pt, 三号 = 16 pt e 二号 = 22 pt. Como o Postext trabalha em pontos, basta converter o corpo 号 para o valor equivalente em `pt`.
 
 ## Numeração
 
-Todas as configurações de numeração aceitam os estilos de numerais chineses do CSS Counter Styles: números de página, listas numeradas, contadores de figuras, modelos de título, partes e rótulos de página do PDF. `simp-chinese-informal` escreve 一, 十二, 一百零一; `trad-chinese-informal` o mesmo, com 萬 e 億; `cjk-decimal` 二〇二六; `simp-chinese-formal` e `trad-chinese-formal` os numerais financeiros 壹贰叁; `circled-decimal` ①; e há ainda os troncos celestes 甲乙丙 e os ramos terrestres 子丑寅. Num modelo, `一` designa os numerais informais da escrita do documento, de modo que um único modelo serve às duas edições:
+Todos os contadores do Postext — números de página, listas numeradas, legendas de figuras e tabelas, modelos de título, divisões de parte e rótulos de página do PDF — aceitam os estilos de numerais chineses do CSS Counter Styles:
+
+- `simp-chinese-informal` (一, 十二, 一百零一) e `trad-chinese-informal` (o mesmo padrão com 萬 e 億);
+- `cjk-decimal` (二〇二六);
+- `simp-chinese-formal` e `trad-chinese-formal` (numerais financeiros: 壹贰叁);
+- `circled-decimal` (①);
+- troncos celestes (甲乙丙) e ramos terrestres (子丑寅).
+
+Nos modelos de título, o atalho `一` resolve automaticamente para os numerais informais da escrita do documento, permitindo usar a mesma configuração em edições simplificadas e tradicionais:
 
 ```ts
 headings: {
@@ -198,9 +231,15 @@ headings: {
 },
 ```
 
-Isso produz de 第一回 a 第一百二十回, seguidos de um espaço ideográfico antes do título. Um dístico 回目 é escrito com uma quebra de linha no título, `# 甄士隱夢幻識通靈 \\ 賈雨村風塵懷閨秀`. Um design de título imprime `{titleText}` em duas linhas, uma metade em cada: uma faixa de abertura, ou um `advancedDesign` dentro da coluna, no nível ou num estilo de título (veja [Largura e design avançado](/pt/docs/configuration-headings#largura-e-design-avançado)). Em todos os outros lugares as metades são unidas com um espaço ideográfico: no sumário, nos cabeços e nos marcadores do PDF, e num título composto na coluna sem design, onde o título unido quebra então onde termina a medida, muitas vezes dentro da segunda metade. Uma quebra entre um caractere chinês e um dígito ou uma palavra latina (`# 示例市出版协会关于举办 \\ 2026年中文排版实务培训班的通知`) é composta como o espaço han–latim na coluna, no sumário e nos cabeços, e os marcadores do PDF e o título do documento a unem sem nada. Nenhum dos dois exemplos acima tem design; por isso, dê um ao título quando o dístico tiver de ficar em duas linhas. `{1:words}` escreve o número por extenso em chinês num documento chinês (十二), e `{1:ordinal}` com 第 (第十二). Uma parte numerada `:::part{number="卷三"}` é lida como 3 pelos marcadores que precisam de um número.
+Esse modelo numera os capítulos de 第一回 até 第一百二十回, separando o número do título por um espaço ideográfico.
 
-As listas numeradas seguem a hierarquia da GB/T 15834—2011 (一、 （一） 1. （1） ①) com um `prefix` antes do número:
+**Títulos em dístico (回目).** Você pode escrever um dístico de capítulo em duas linhas usando uma quebra forçada no título: `# 甄士隱夢幻識通靈 \\ 賈雨村風塵懷閨秀`. Quando o título utiliza um modelo visual — uma faixa de abertura ou um `advancedDesign` na coluna, no nível ou em um estilo de título (veja [Largura e design avançado](/pt/docs/configuration-headings#largura-e-design-avançado)) —, `{titleText}` é impresso exatamente em duas linhas, uma metade em cada. Em qualquer outro lugar (sumário, cabeços, marcadores do PDF e títulos de coluna sem design), as duas metades são unidas por um espaço ideográfico, quebrando naturalmente no fim da medida.
+
+Quando uma quebra forçada ocorre entre um caractere chinês e um dígito ou palavra latina (`# 示例市出版协会关于举办 \\ 2026年中文排版实务培训班的通知`), a coluna, o sumário e os cabeços aplicam o espaço han–latim, enquanto os marcadores do PDF e o título do documento os unem sem espaço. Como os dois exemplos completos mais adiante não usam faixa de abertura personalizada, lembre-se de adicionar um design ao título sempre que quiser manter o dístico em duas linhas.
+
+Em documentos chineses, `{1:words}` escreve o número por extenso (十二) e `{1:ordinal}` acrescenta 第 (第十二). Uma parte numerada como `:::part{number="卷三"}` é interpretada como `3` pelos marcadores que esperam um valor numérico.
+
+As listas numeradas reproduzem facilmente a hierarquia de cinco níveis da GB/T 15834—2011 (`一、` `（一）` `1.` `（1）` `①`) combinando `prefix` e `separator`:
 
 ```ts
 orderedLists: {
@@ -214,82 +253,98 @@ orderedLists: {
 },
 ```
 
-Os tipos de figura e de tabela chineses incorporados numeram por capítulo com um hífen (图1-1, 表3-2). As legendas chinesas não põem espaço entre o rótulo e o número, e põem um espaço ideográfico antes do texto: `captionStyle: { labelNumberGap: '', labelSeparator: '　' }` produz 图1-1　大观园图, e um `:ref` é lido como 图1-1. O PDF grava rótulos de página chineses, de modo que a caixa de página do leitor mostra 一, 二, 三 onde a página os imprime.
+Os tipos internos chineses de figura e tabela numeram por capítulo com hífen (图1-1, 表3-2). Como as legendas chinesas dispensam espaço entre o rótulo e o número e colocam um espaço ideográfico antes do texto, configurar `captionStyle: { labelNumberGap: '', labelSeparator: '　' }` gera `图1-1　大观园图`, enquanto `:ref` imprime `图1-1`. Na exportação em PDF, o Postext grava rótulos de página chineses para que o leitor exiba 一, 二, 三 no seletor de páginas.
 
-O índice remissivo de um livro chinês agrupa as entradas pela inicial do pinyin (simplificado) ou pelo número de traços (tradicional), a partir dos dados do próprio collator (`index.groupBy`, `'auto'` por padrão). Um caractere com várias leituras é arquivado sob a leitura habitual do collator; dê a uma entrada assim uma chave `sort` em caracteres que se leiam como se pretende: `:index[重阳]{sort="崇阳"}`. Veja [Índice remissivo](/pt/docs/configuration-notes-references#índice-remissivo).
+No índice remissivo de fim de livro, o agrupamento automático (`index.groupBy: 'auto'`) organiza as entradas pela inicial do pinyin em edições simplificadas ou pelo número de traços em edições tradicionais, usando os dados do collator do sistema. Se um caractere polifônico cair na leitura errada, defina uma chave `sort` com caracteres homófonos que tenham a pronúncia desejada: `:index[重阳]{sort="崇阳"}`. Veja [Índice remissivo](/pt/docs/configuration-notes-references#índice-remissivo).
 
 ### Notas de rodapé
 
-Um livro da China continental numera as notas (页下注) com números circulados que recomeçam em cada página: ① é a primeira nota de cada página, composta na linha de base no texto e no início da nota. A maioria dos livros de Taiwan e Hong Kong faz o mesmo.
+Livros da China continental — e a maioria das edições de Taiwan e Hong Kong — numeram as notas de rodapé (页下注) com algarismos circulados reiniciados a cada página: ① marca a primeira nota da página, composta na linha de base tanto no corpo quanto no início da nota.
 
 ```ts
 footnotes: { numberFormat: 'circled-decimal', numbering: 'page' },
 ```
 
-Com `circled-decimal`, a chamada é composta na linha por padrão (`markerPosition: 'auto'`); `markerSize: { value: 0.75, unit: 'em' }` a deixa menor que o texto. Os números acima de 50 não têm forma circulada e são escritos em decimal. O número de uma nota depende da página em que ela cai; por isso, um documento numerado por página é primeiro diagramado por capítulo, numerado conforme onde as notas caíram e diagramado de novo. Uma chamada circulada tem a mesma largura qualquer que seja o número; por isso, o segundo build não move nenhuma linha. `numbering: 'column'` recomeça em cada coluna, para livros que compõem as notas coluna a coluna. Como um sobrescrito, a chamada fica com o caractere que a precede e nunca abre uma linha, e no texto vertical fica em pé numa célula própria. **Padrões para chinês**, no Sandbox, lista esses ajustes entre as alterações que propõe. Veja [Notas de rodapé](/pt/docs/configuration-notes-references#notas-de-rodapé).
+Com `circled-decimal`, a chamada é composta automaticamente na linha (`markerPosition: 'auto'`); se quiser reduzi-la em relação ao texto, defina `markerSize: { value: 0.75, unit: 'em' }`. Acima de 50, os números passam a usar algarismos decimais comuns.
+
+Como o número de cada nota depende da página em que ela cai, o documento é primeiro diagramado por capítulo, recebe a numeração correspondente às páginas e passa por uma segunda diagramação — e como todos os numerais circulados têm exatamente a mesma largura, essa segunda passada nunca desloca nenhuma quebra de linha. Para livros com várias colunas que reiniciam a numeração em cada coluna, use `numbering: 'column'`. Assim como um sobrescrito, a chamada fica presa ao caractere anterior e nunca abre uma linha; no texto vertical, permanece em pé em sua própria célula. O ajuste **Padrões para chinês**, no Sandbox, aplica essa configuração automaticamente. Veja [Notas de rodapé](/pt/docs/configuration-notes-references#notas-de-rodapé).
 
 ## Escrita vertical
 
-`layout.writingMode: 'vertical-rl'` compõe o livro de cima para baixo. Toda a composição descrita acima se aplica sem mudanças, ao longo da linha vertical em vez da horizontal; o que muda é a página em volta e a maneira como cada caractere se apresenta.
+Definir `layout.writingMode: 'vertical-rl'` faz o livro fluir de cima para baixo em colunas verticais. Todas as regras descritas acima — quebra de linha, largura da pontuação, justificação e espaço han–latim — continuam valendo ao longo da coluna vertical da mesma forma que na linha horizontal. O que muda é a orientação da página ao redor e a posição de cada caractere na célula.
 
 ### A página girada um quarto de volta
 
-Uma página vertical é diagramada como uma página horizontal girada um quarto de volta no sentido horário. As linhas dela são as colunas do texto vertical, lidas a partir da direita, e tudo o que o motor faz com linhas (quebra, justificação, flutuantes, notas de rodapé, regras de coesão, equilíbrio) funciona nesse referencial girado. Na folha:
+Conceitualmente, o Postext diagrama uma página vertical como uma página horizontal girada 90° no sentido horário. As linhas do fluxo tornam-se colunas verticais lidas da direita para a esquerda, permitindo que quebra de linha, justificação, flutuantes, notas de rodapé, regras de coesão e equilíbrio operem nesse sistema de coordenadas girado. Na folha física:
 
-- Uma coluna da diagramação é um **andar** (栏). `layoutType: 'double'` produz dois andares empilhados de cima para baixo, preenchidos a partir do canto superior direito, com o fio entre colunas transformado num fio horizontal entre eles. Os andares não são equilibrados no fim de um capítulo ([clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)).
-- O topo do fluxo é a borda **direita** da folha: uma abertura de capítulo é uma faixa que desce pela direita da página, um flutuante superior fica à direita, um inferior à esquerda, e as notas de rodapé vão para a ponta esquerda de cada andar.
-- As `page.margins` mantêm os nomes na folha. Cabeços, fólios, marcas de corte e o fundo também ficam na folha.
-- Um estilo de título pode definir um modo de escrita próprio, de modo que um apêndice ou um índice remissivo horizontal pode vir depois de um livro vertical.
+- Cada coluna da diagramação passa a ser um **andar** (栏). `layoutType: 'double'` cria dois andares empilhados de cima para baixo, preenchidos a partir do canto superior direito, com o fio divisório disposto na horizontal entre eles. Os andares não são equilibrados no fim do capítulo ([clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)).
+- O início do fluxo fica na borda **direita** da folha: aberturas de capítulo descem em faixa pela lateral direita, flutuantes superiores ficam à direita, flutuantes inferiores à esquerda e notas de rodapé acumulam-se na extremidade esquerda de cada andar.
+- As margens de `page.margins` (`top`, `bottom`, `left`, `right`) conservam seus nomes físicos na folha. Cabeços, fólios, marcas de corte e fundos de página também permanecem ancorados na folha.
+- Estilos individuais de título podem sobrescrever `writingMode`, facilitando incluir um apêndice ou índice remissivo horizontal ao final de um livro vertical.
 
-Um hospedeiro que lê a diagramação encontra `VDTPage.flow` numa página vertical, e funções auxiliares (`flowToPage`, `pageToFlow`, `flowRectToPage`) para converter entre o fluxo e a folha. Veja [Escrita vertical](/pt/docs/configuration-page-layout#escrita-vertical) na referência de configuração.
+Quem integra o motor pelo VDT pode ler `VDTPage.flow` nas páginas verticais e converter coordenadas entre o fluxo e a folha usando `flowToPage`, `pageToFlow` e `flowRectToPage`. Veja [Escrita vertical](/pt/docs/configuration-page-layout#escrita-vertical) na referência de configuração.
 
 ### Encadernação pela direita
 
-`page.binding` é `'auto'` por padrão, e auto significa a borda direita num livro vertical. A página 1 continua sendo ímpar e continua sendo o recto; por isso, os ajustes de paridade, `:::pagebreak{parity="odd"}` e as contagens de páginas mantêm o significado; o que muda é o lado em que fica o recto, a página esquerda da página dupla (clreq §7.1.3.3). Com margens espelhadas, as páginas ímpares levam a margem interna à direita. O Sandbox mostra as páginas duplas como 3 | 2, com a página 1 sozinha à esquerda da lombada, e o visualizador HTML dele corre as páginas da direita para a esquerda. O PDF pede o mesmo aos visualizadores (`/Direction /R2L` e `/PageLayout /TwoPageRight`); o Acrobat e o Foxit obedecem, o visualizador embutido do Chrome não. Um livro horizontal também pode ser encadernado pela direita. Veja [Encadernação](/pt/docs/configuration-page-layout#encadernação).
+Por padrão, `page.binding` vem definido como `'auto'`, o que encaderna automaticamente livros verticais pela borda direita. A página 1 continua sendo ímpar e continua sendo o recto — preservando o comportamento de paridade, `:::pagebreak{parity="odd"}` e contagens de página —, com a diferença de que o recto agora fica do lado **esquerdo** da página dupla (clreq §7.1.3.3). Com margens espelhadas, as páginas ímpares colocam sua margem interna (de lombada) à direita.
+
+O Sandbox exibe as páginas duplas na ordem `3 | 2`, com a página 1 isolada à esquerda da lombada, e o visualizador HTML avança da direita para a esquerda. O PDF exportado inclui `/Direction /R2L` e `/PageLayout /TwoPageRight`, comandos respeitados pelo Adobe Acrobat e pelo Foxit (embora o visualizador nativo do Chrome os ignore). Livros horizontais também podem optar pela encadernação pela direita. Veja [Encadernação](/pt/docs/configuration-page-layout#encadernação).
 
 ### Como cada caractere se apresenta
 
-Quais caracteres ficam em pé e quais são girados segue a propriedade de orientação vertical do Unicode ([UAX #50](https://www.unicode.org/reports/tr50/)), com as convenções chinesas do apêndice A da clreq por cima:
+A orientação dos caracteres segue a propriedade de orientação vertical do Unicode ([UAX #50](https://www.unicode.org/reports/tr50/)), ajustada pelas convenções chinesas do apêndice A da clreq:
 
-- Os caracteres han, os kana, o bopomofo e as letras de largura completa ficam em pé, com um em cada.
-- As palavras latinas e os números mais longos que o limite para ficar em pé (próxima seção) são girados um quarto de volta no sentido horário e mantêm as larguras horizontais.
-- Parênteses e aspas assumem as formas verticais (﹁﹂﹃﹄︵︶). No texto da China continental, “ ” ‘ ’ são lidos como 『』「」, como prescreve a GB/T 15834—2011 §5.2.3.
-- Os sinais de pausa e de fim nunca são girados, embora o UAX #50 gire ：； para o japonês. Uma fonte da China continental põe 、，。． no canto superior direito da célula e ！？：； na metade direita (GB/T 15834—2011 §5.2.1); as fontes de Taiwan e Hong Kong os centralizam.
-- Travessões, reticências e o til ondulado correm ao longo da coluna; um 破折号 é um único fio ao longo do eixo dos caracteres.
-- Os sinais que o Unicode põe em pé (× © ± § ℃ ①) ficam numa célula própria, também dentro de um número: `30×40` é 30, × e 40, todos em pé.
+- Caracteres han, kana, bopomofo e letras de largura completa ficam em pé, ocupando células de 1 em.
+- Palavras latinas e números acima do limite de dígitos em pé (veja a seguir) giram 90° no sentido horário, mantendo suas larguras horizontais.
+- Parênteses e aspas adotam suas formas verticais (`﹁﹂﹃﹄︵︶`). Em textos da China continental, `“ ”` e `‘ ’` são convertidos em `『』` e `「」`, conforme a GB/T 15834—2011 §5.2.3.
+- Sinais de pausa e de fim permanecem sempre em pé (embora o UAX #50 gire `：；` para o japonês). Fontes da China continental posicionam `、，。．` no canto superior direito da célula e `！？：；` na metade direita (GB/T 15834—2011 §5.2.1); fontes de Taiwan e Hong Kong os centralizam.
+- Travessões, reticências e o til ondulado acompanham a direção vertical da coluna; um 破折号 desenha-se como um único fio contínuo pelo eixo central dos caracteres.
+- Símbolos que o Unicode mantém em pé (`× © ± § ℃ ①`) ficam em células próprias, mesmo dentro de expressões numéricas: `30×40` compõe `30`, `×` e `40` todos em pé.
 
-A largura da pontuação, a compressão, a pontuação pendente e o espaço han–latim funcionam ao longo da linha vertical como funcionam na horizontal: um 、 Kaiming ocupa meia célula, `」「` ocupam uma e meia, e `：；？！` conservam uma célula inteira em todas as regiões.
+Largura da pontuação, compressão adjacente, pontuação pendente e espaço han–latim funcionam na vertical exatamente como na horizontal: um `、` Kaiming ocupa meia célula, `」「` comprimem-se para 1,5 célula e `：；？！` conservam uma célula inteira em qualquer região.
 
 ### Números em pé
 
-Um número curto se lê melhor em pé numa célula do que deitado de lado: é o tate-chu-yoko (縱中橫, [clreq §2.1.3](https://www.w3.org/TR/clreq/#x2-1-3-mixed-text-composition-in-vertical-writing-mode)). `cjk.uprightDigits` define quantos dígitos um número assim pode ter: `2` por padrão, `3` ou `4`, ou `0` para nenhum. Ou o número inteiro fica em pé na célula, ou nenhuma parte dele; por isso, com o padrão, `2026年9月28日` compõe 2026 de lado, 9 em pé e 28 lado a lado numa só célula; `A4`, `3.14` e `10,000` ficam de lado com as letras e os separadores. Um número dentro de uma frase em inglês a acompanha de lado: em `chapters 49 and 32`, os dois números correm com as palavras em volta, enquanto um número ao lado de um caractere chinês fica em pé (`第 3 回`, `用iPhone 15拍攝`), e o mesmo acontece com os números de uma hora, de um placar ou de uma data no texto chinês, cujos dois-pontos e hífens levam a caracteres chineses (`上午12:30开会`, `比分3:2`). Três marcas permitem decidir à mão, no lugar do ajuste:
+Números curtos ficam muito mais legíveis em pé dentro de uma única célula do que deitados de lado — é a técnica conhecida como *tate-chu-yoko* (縱中橫, [clreq §2.1.3](https://www.w3.org/TR/clreq/#x2-1-3-mixed-text-composition-in-vertical-writing-mode)). A chave `cjk.uprightDigits` define quantos dígitos um número pode ter para ficar em pé: `2` por padrão, ou `3`, `4` e `0` para desativar.
+
+A regra vale para o número inteiro ou para nenhuma parte dele. Com o padrão `2`, `2026年9月28日` coloca `2026` deitado, `9` em pé e `28` lado a lado em uma única célula, enquanto `A4`, `3.14` e `10,000` ficam deitados com suas letras e separadores. Números inseridos em frases em inglês acompanham as palavras de lado (`chapters 49 and 32`), ao passo que números vizinhos de caracteres chineses ficam em pé (`第 3 回`, `用iPhone 15拍攝`), assim como horários, placares e datas cujos dois-pontos ou hífens se ligam ao texto chinês (`上午12:30开会`, `比分3:2`).
+
+Quando quiser controlar a orientação manualmente no texto, use estas três diretivas em linha:
 
 ```markdown
 第:tcy[120]回，:upright[GDP]增長:sideways[12]倍。
 ```
 
-`:tcy[…]` compõe o texto numa única célula em pé, comprimido até o em quando for mais largo; `:upright[…]` põe cada caractere em pé numa célula própria, para uma sigla lida letra por letra; `:sideways[…]` gira o trecho. No texto horizontal, elas não mudam nada. Os textos literários costumam escrever os números com numerais chineses, que não precisam de nada disso.
+- `:tcy[…]` agrupa o conteúdo em uma única célula em pé, comprimindo-o suavemente até 1 em se passar da largura.
+- `:upright[…]` coloca cada caractere em pé em uma célula separada — ideal para siglas lidas letra por letra.
+- `:sideways[…]` força o trecho a girar 90° no sentido horário.
+
+No texto horizontal, essas diretivas não alteram nada. Obras literárias clássicas costumam grafar quantidades com numerais chineses, dispensando qualquer ajuste de orientação.
 
 ### Figuras, tabelas e legendas
 
-Figuras e tabelas ficam em pé num livro vertical. Uma figura ocupa a altura do andar até onde a legenda permite, e a largura que ela toma na folha é o espaço que usa no fluxo; a legenda é composta na horizontal embaixo dela, assim como as células de uma tabela (a clreq observa que legendas, tabelas e números de página costumam manter a escrita horizontal, §2.1.1). Uma tabela mais alta que o andar tem as linhas cortadas entre os andares. Um `placement.rotate` é ignorado onde uma figura é citada pela primeira vez em texto vertical, com um aviso `rotateIgnoredVertical`.
+Figuras e tabelas permanecem em pé dentro de um livro vertical. A figura aproveita a altura disponível no andar (descontada a legenda) e avança horizontalmente conforme a largura que ocupa no fluxo. Tanto a legenda quanto as células da tabela são compostas na horizontal — seguindo a observação da clreq §2.1.1 de que legendas, tabelas e fólios costumam manter o sentido horizontal. Tabelas mais altas do que um andar têm suas linhas divididas entre andares consecutivos. Caso um recurso citado pela primeira vez em texto vertical tenha `placement.rotate`, a rotação é ignorada com o aviso `rotateIgnoredVertical`.
 
 ### Cabeços e fólios
 
-Os cabeços e os fólios ficam na folha e são compostos na horizontal, como na maioria dos livros verticais (clreq §7.2). Duas outras convenções são comuns, e para elas um elemento de texto pode ser composto na vertical (`writingMode: 'vertical-rl'`) e ancorado na margem externa da página (`anchor.to: 'outer'`):
+Por padrão, cabeços e fólios ficam na horizontal sobre a folha, como na maioria dos livros verticais modernos (clreq §7.2). Para compor layouts tradicionais ou regionais, você pode orientar elementos de cabeçalho ou rodapé na vertical (`writingMode: 'vertical-rl'`) e ancorá-los na margem externa (`anchor.to: 'outer'`):
 
-- **Cabeços na margem externa**: o título do capítulo descendo pela margem externa, começando cerca de quatro caracteres abaixo do topo da mancha, e o fólio terminando cerca de cinco caracteres acima do pé da mancha, em numerais chineses, com cerca de 80 % do corpo do texto. O Sandbox os acrescenta num só passo (**Cabeçalho › Cabeços na margem externa (vertical)**).
-- **Fólio no canto inferior externo**, como pedem as regras de Taiwan para livros verticais: um elemento horizontal no rodapé, embaixo à esquerda nas páginas ímpares e embaixo à direita nas páginas pares de um livro encadernado pela direita.
+- **Cabeços na margem externa:** o título do capítulo desce pela margem externa (cerca de quatro caracteres abaixo do topo da mancha) e o fólio termina cerca de cinco caracteres acima do pé da mancha, em numerais chineses com cerca de 80 % do corpo do texto. O Sandbox aplica esse arranjo em um clique em **Cabeçalho › Cabeços na margem externa (vertical)**.
+- **Fólio no canto inferior externo:** comum em livros verticais de Taiwan, usa um elemento horizontal no rodapé posicionado embaixo à esquerda nas páginas ímpares e embaixo à direita nas páginas pares de um livro encadernado pela direita.
 
-O modelo está na referência de configuração, em [Elementos de texto verticais](/pt/docs/configuration-headers-footers#elementos-de-texto-verticais).
+Confira o modelo completo em [Elementos de texto verticais](/pt/docs/configuration-headers-footers#elementos-de-texto-verticais).
 
 ### O texto vertical em cada saída
 
-O canvas pinta ele mesmo uma página vertical, cada caractere em pé girado de volta em torno do centro da célula. Para usar as formas verticais da própria fonte para a pontuação, um hospedeiro no navegador carrega uma gêmea de cada família com o recurso OpenType `vert` ativado (`loadVerticalAlternates`); o Sandbox faz isso para todas as famílias de um livro vertical, e sem a gêmea o motor gira ou desloca os sinais por conta própria. O PDF mostra os caracteres em pé por meio de um segundo dicionário de fonte, em modo vertical (`Identity-V`), sobre o mesmo arquivo incorporado, com shaping por `vert`, de modo que os leitores selecionam e copiam uma coluna como uma única linha e nada é incorporado duas vezes; um PDF marcado declara `WritingMode /TbRl`. O HTML compõe cada linha como uma caixa com `writing-mode: vertical-rl` e `text-combine-upright` para os números numa só célula. As três saídas colocam cada caractere a poucos centésimos de em do layout vertical do HarfBuzz.
+Todas as três saídas mantêm o posicionamento dos caracteres alinhado a poucos centésimos de em do layout vertical do HarfBuzz:
+
+- **Canvas:** gira cada caractere em pé de volta ao redor do centro da célula. Para usar as variantes verticais nativas de pontuação da fonte no navegador, a aplicação anfitriã carrega uma versão gêmea com o recurso OpenType `vert` via `loadVerticalAlternates` (o Sandbox faz isso automaticamente; sem essa etapa, o motor gira ou desloca os sinais por conta própria).
+- **PDF:** cria um segundo dicionário de fonte em modo vertical (`Identity-V`) apontando para o mesmo arquivo incorporado, com shaping via `vert` — assim nada é incorporado em duplicidade e o leitor consegue selecionar e copiar colunas verticais de forma contínua. PDFs marcados declaram `WritingMode /TbRl`.
+- **HTML:** compõe cada linha como uma caixa com `writing-mode: vertical-rl` e `text-combine-upright` para números agrupados em uma célula.
 
 ## Marcas e anotações
 
-As edições chinesas marcam o texto entre as linhas em vez de usar itálico ou sublinhado, glosam os caracteres com as leituras e compõem comentários dentro da linha. Cinco diretivas cobrem esses casos. Cada uma mantém o texto no parágrafo, de modo que a busca, o sumário, as âncoras do índice remissivo e o texto copiado leem os caracteres como foram escritos, e só o que é desenhado em volta deles depende da configuração.
+Em vez de itálico ou sublinhado, a tradição editorial chinesa destaca trechos com marcas nas entrelinhas, anota a pronúncia junto aos caracteres e insere comentários em duas fileiras no meio da linha. O Postext oferece cinco diretivas para esses recursos. Como cada diretiva preserva o texto original intacto no parágrafo, a busca, o sumário, as âncoras do índice remissivo e a cópia de texto leem exatamente os caracteres digitados — cabendo à configuração definir apenas o que é desenhado ao redor deles.
 
 ```markdown
 此事:dots[不可]輕忽。:name[賈寶玉]與:name[林黛玉]讀:book[西廂記]。
@@ -301,41 +356,49 @@ As edições chinesas marcam o texto entre as linhas em vez de usar itálico ou 
 
 ### Pontos de ênfase
 
-`:dots[…]` põe um ponto de ênfase (着重号) embaixo de cada caractere no texto horizontal e à direita dele no vertical, nenhum na pontuação (clreq §5.3.1; GB/T 15834—2011 §4.12, e §5.2.5 para o texto vertical). `style` escolhe um ponto, um círculo vazado ou um ponto de gergelim. A ênfase do Markdown faz o mesmo num documento chinês: ali `cjk.emphasis` é `'dots'` por padrão; por isso, `*不可*` imprime pontos, já que uma fonte chinesa não tem itálico a que recorrer. As letras latinas dentro da mesma ênfase mantêm o itálico.
+`:dots[…]` posiciona um ponto de ênfase (着重号) sob cada caractere no texto horizontal e à direita dele no vertical, pulando a pontuação automaticamente (clreq §5.3.1; GB/T 15834—2011 §4.12 e §5.2.5). O atributo `style` permite escolher entre ponto cheio, círculo vazado ou ponto de gergelim.
+
+A ênfase padrão do Markdown segue a mesma convenção em documentos chineses: como `cjk.emphasis` vem definido como `'dots'` por padrão, `*不可*` imprime pontos de ênfase em vez de inclinar artificialmente os glifos chineses, enquanto letras latinas dentro do mesmo trecho continuam em itálico.
 
 ### Marcas de nome próprio e de título de obra
 
-`:name[…]` desenha a linha de nome próprio (专名号) embaixo do texto, ou à esquerda dele no texto vertical. `:book[…]` imprime a marca de título de obra (书名号) como `cjk.bookTitleMark` indicar: 《》 em volta do título, como escrevem os livros modernos da China continental (〈〉 para um título dentro de outro), a linha ondulada embaixo dele das edições clássicas e de Taiwan, ou nada. Uma única fonte serve, assim, a uma edição moderna da China continental e a uma clássica. Onde dois nomes ou dois títulos se encontram, cada linha cede um oitavo de em na junção, de modo que `:name[賈寶玉]:name[林黛玉]` é lido como dois nomes.
+`:name[…]` traça a linha de nome próprio (专名号) sob o texto horizontal ou ao longo da borda esquerda no texto vertical. Já `:book[…]` formata títulos de obras (书名号) conforme o valor de `cjk.bookTitleMark`: aspas angulares `《》` (com `〈〉` para títulos aninhados) nos livros modernos da China continental, linha ondulada nas edições clássicas e de Taiwan, ou texto simples. Dessa forma, um único manuscrito atende tanto a uma edição moderna quanto a uma edição clássica. Quando dois nomes ou dois títulos ficam lado a lado, cada fio recua um oitavo de em na junção para que `:name[賈寶玉]:name[林黛玉]` se leia claramente como dois nomes distintos.
 
 ### Rubi: pinyin e zhuyin
 
-`:ruby[紅樓]{rt="hóng lóu"}` põe uma leitura sobre cada caractere; com tantas leituras quanto caracteres, uma linha pode quebrar entre eles, e `group` põe uma única leitura sobre a palavra inteira. A forma compacta `{紅樓|hóng|lóu}` funciona igual quando a base contém caracteres chineses, de modo que `{x|x>0}` na prosa latina continua sendo texto. As leituras em bopomofo (zhuyin) ficam numa coluna à direita de cada caractere, com o sinal de tom ao lado da coluna e metade da tinta acima do último símbolo (clreq §5.5.3.3); o pinyin vai sobre o texto na horizontal e à direita dele na vertical. Uma leitura mais larga que a base alarga a caixa da base, descontado um quarto do corpo do rubi, que ela pode avançar sobre um vizinho sem leitura. `cjk.ruby` define a fonte, o corpo (metade do texto por padrão), a cor e o lado padrão.
+`:ruby[紅樓]{rt="hóng lóu"}` posiciona a leitura fonética sobre cada caractere (ou à direita no texto vertical). Quando há uma leitura por caractere, a linha pode quebrar entre eles; adicione `group` para aplicar uma única leitura sobre a palavra inteira. A notação compacta `{紅樓|hóng|lóu}` funciona da mesma forma sempre que a base contém caracteres chineses — mantendo intactas expressões matemáticas latinas como `{x|x>0}`.
+
+Leituras em bopomofo (zhuyin) formam uma coluna vertical à direita de cada caractere, com a marca de tom ao lado da coluna e metade do glifo acima do último símbolo (clreq §5.5.3.3). Se a leitura for mais larga do que o caractere de base, o Postext permite que ela avance até um quarto do corpo do rubi sobre um vizinho sem anotação antes de alargar a célula de base. Use `cjk.ruby` para configurar fonte, corpo (metade do texto por padrão), cor e lado padrão.
 
 ### Warichu
 
-`:warichu[…]` compõe uma nota em duas fileiras de meio corpo dentro da linha (双行夹注), a forma do comentário nas edições clássicas. A fileira de cima fica com pelo menos metade de cada trecho, de modo que a de baixo não é a mais longa, e um sinal que não pode abrir uma linha nunca abre a fileira de baixo; quando as únicas dobras que respeitam essa regra caem antes da metade (`本名。`), toma-se a mais próxima e a fileira de baixo é a mais longa (`本` sobre `名。`). Uma nota longa preenche o que resta da linha e continua na linha, coluna ou página seguinte, deixando pelo menos dois dos caracteres dela de cada lado da quebra (`cjk.warichu.minChars`), e os parênteses ficam só antes da primeira fileira e depois da última. No texto vertical, a subcoluna da direita é lida primeiro. `cjk.warichu` define o corpo, a cor e os parênteses padrão.
+`:warichu[…]` compõe comentários em linha divididos em duas fileiras de meio corpo (双行夹注), formato típico de edições clássicas comentadas. O motor reparte o texto para que a fileira superior receba pelo menos metade de cada trecho (sem deixar a de baixo mais longa) e impede que sinais proibidos abram a fileira inferior — só cedendo quando todas as quebras válidas caem antes da metade (caso de `本名。`, que dobra em `本` sobre `名。`).
+
+Notas longas preenchem o restante da linha e continuam na linha, coluna ou página seguinte, preservando pelo menos dois caracteres de cada lado da quebra (`cjk.warichu.minChars`), com os parênteses exibidos apenas no início e no fim da nota inteira. No texto vertical, lê-se primeiro a subcoluna da direita. As opções padrão de corpo, cor e parênteses ficam em `cjk.warichu`.
 
 ### Espaço na entrelinha
 
-O passo entre linhas nunca muda: pontos, linhas e leituras vivem no espaço entre as linhas. O build avisa quando o espaço de um parágrafo é estreito demais para o que ele carrega: menos de meio em com marcas de um lado, cinco oitavos com marcas dos dois lados (clreq §5.6.1), informado como `cjkMarksExceedLeading`, e `rubyExceedsLeading` para leituras mais altas que o espaço. Dê aos parágrafos anotados um estilo de parágrafo com mais entrelinha. As marcas e as leituras são desenhadas em parágrafos, títulos, itens de lista, citações e boxes, e em legendas, células de tabela e notas, cujos espaços são verificados da mesma forma; os cabeços imprimem o texto sem elas.
+As anotações nunca alteram o passo vertical do texto: pontos, fios e rubi acomodam-se dentro do espaço existente entre as linhas. Se a entrelinha de um parágrafo for estreita demais — menos de meio em para marcas de um lado ou cinco oitavos de em para marcas nos dois lados (clreq §5.6.1) —, o build emite `cjkMarksExceedLeading` (ou `rubyExceedsLeading` quando o rubi excede o espaço).
+
+Para trechos muito anotados, atribua um estilo de parágrafo com entrelinha mais generosa. Marcas e leituras são desenhadas e validadas em parágrafos, títulos, itens de lista, citações, boxes, legendas, células de tabela e notas; apenas os cabeços imprimem o texto limpo, sem anotações.
 
 ## Fontes
 
-O Postext compõe cada estilo com uma única família e não recorre a outra família para um caractere que falta: a Noto Serif TC não toma emprestado da Noto Serif SC. A fonte precisa cobrir todos os caracteres que o livro imprime, inclusive a pontuação.
+O Postext compõe cada estilo com uma única família tipográfica, sem recorrer silenciosamente a outra fonte quando falta um caractere — a Noto Serif TC nunca toma glifos emprestados da Noto Serif SC. Por isso, a fonte escolhida precisa cobrir todos os caracteres e sinais de pontuação usados no livro.
 
-- **No navegador e no Sandbox**, uma família chinesa vem do Fontsource em cerca de cem arquivos por peso, cada um com uma parte dos caracteres e declarado com o respectivo `unicode-range`; o navegador carrega os arquivos que o texto usa. A aba PDF do Sandbox faz o mesmo: o provedor de fontes dela lê a folha de estilos da família e entrega a `renderToPdf` as fatias que as páginas usam, cada uma incorporada como subconjunto. Os subconjuntos nomeados do Fontsource são incompletos (o `chinese-traditional` da Noto Serif TC não tem ，！？ de largura completa); por isso, use as fatias numeradas.
-- **Num pacote**, distribua as fontes reduzidas aos caracteres do próprio livro, incluindo a pontuação e as formas verticais. Extraia um arquivo estático por peso de uma fonte variável: o pdf-lib incorpora a instância padrão de uma fonte variável, de modo que um título em negrito sairia impresso no peso padrão (`variableFontDefaultInstance`). Prefira as versões TrueType (Google Fonts, Fontsource) aos arquivos `.otf` CFF, que o postext-pdf incorpora inteiros, até 25 MB por peso (`cffEmbeddedWhole`). Mantenha os recursos de layout (`vert`, `vrt2`) e as métricas verticais (`vhea`, `vmtx`) ao criar o subconjunto: a pontuação vertical vem deles.
-- **Glifos ausentes** saem impressos como a caixa vazia da fonte. `renderToPdf` os informa por fonte (`missingGlyph`), e o Sandbox os lista no painel Verificações depois de cada PDF.
-- **A fonte da região.** A Noto Serif SC, a TC e a HK desenham os mesmos pontos de código com as formas da própria região, e põem os sinais de pausa e de fim onde essa região os põe. A fonte de um livro e o idioma dele devem concordar.
-- **Sem itálico.** As fontes chinesas não têm itálico; o navegador e o PDF inclinariam os glifos. Componha a ênfase com pontos, com uma fonte Kai (楷体, como a LXGW WenKai) ou com negrito.
+- **No navegador e no Sandbox:** as famílias chinesas do Fontsource são distribuídas em cerca de cem arquivos por peso, cada um declarado com seu próprio `unicode-range`, de modo que o navegador baixa apenas as fatias usadas no texto. A aba PDF do Sandbox lê essa mesma folha de estilos e entrega a `renderToPdf` apenas as fatias ativas, incorporando-as como subconjuntos. Evite os subconjuntos nomeados do Fontsource (o `chinese-traditional` da Noto Serif TC omite `，！？` de largura completa) e prefira sempre as fatias numeradas.
+- **Em pacotes autônomos:** crie subconjuntos contendo todos os caracteres do livro, sem esquecer a pontuação e as tabelas verticais (`vert`, `vrt2`, `vhea`, `vmtx`). Extraia arquivos estáticos de peso a partir de fontes variáveis, pois o `pdf-lib` incorpora somente a instância padrão — o que faria títulos em negrito saírem com peso regular (`variableFontDefaultInstance`). Prefira fontes TrueType (`.ttf`, como as do Google Fonts ou Fontsource) a arquivos `.otf` CFF, que o `postext-pdf` precisa incorporar inteiros, chegando a 25 MB por peso (`cffEmbeddedWhole`).
+- **Glifos ausentes:** caracteres não cobertos pela fonte aparecem como caixas vazias. `renderToPdf` lista cada ausência por fonte (`missingGlyph`), e o Sandbox exibe o alerta no painel Verificações após gerar cada PDF.
+- **Alinhamento entre fonte e região:** Noto Serif SC, TC e HK desenham os mesmos pontos de código com traços e posições de pontuação próprios de cada região. Combine sempre a fonte com o idioma correspondente.
+- **Sem itálico sintético:** fontes chinesas não têm corte itálico verdadeiro, e inclinar glifos han compromete sua estrutura. Para destacar trechos, use pontos de ênfase, negrito ou uma fonte Kai (楷体, como a LXGW WenKai).
 
-As vozes tradicionais de um livro chinês correspondem a famílias: Song (宋体, Noto Serif) para o texto, Hei (黑体, Noto Sans) para títulos e rótulos, Kai (楷体) para citações, versos e prefácios, Fangsong (仿宋) para documentos oficiais. [Fontes chinesas, japonesas e coreanas](/pt/docs/configuration-pdf-output#fontes-chinesas-japonesas-e-coreanas), na referência de configuração, traz o código do provedor de fontes.
+As famílias tradicionais da tipografia chinesa mapeiam-se diretamente para famílias modernas: **Song** (宋体, como Noto Serif) para texto corrido, **Hei** (黑体, como Noto Sans) para títulos e rótulos, **Kai** (楷体) para citações, versos e prefácios, e **Fangsong** (仿宋) para documentos oficiais. Consulte [Fontes chinesas, japonesas e coreanas](/pt/docs/configuration-pdf-output#fontes-chinesas-japonesas-e-coreanas) para ver o código do provedor de fontes.
 
 ## Duas configurações completas
 
 ### Um romance da China continental, composto na horizontal
 
-Um livro 大32开, 28 × 28 caracteres em Noto Serif SC de 10,5 pt, capítulos numerados 第一章, notas numeradas ① em cada página, pontuação Kaiming e quebra de linhas GB a partir do idioma:
+Um volume no formato clássico 大32开 (140 × 203 mm), grade de 28 × 28 caracteres em Noto Serif SC de 10,5 pt, capítulos numerados como 第一章 e notas circuladas ① reiniciadas a cada página — herdando a pontuação Kaiming e a quebra de linha GB diretamente de `zh-Hans-CN`:
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -374,11 +437,11 @@ const config: PostextConfig = {
 };
 ```
 
-A chave `cjk` define só a grade: a região, a quebra de linhas, a largura da pontuação, a compressão e o espaço han–latim seguem `zh-Hans-CN`. Os capítulos abrem em qualquer página, como na maioria dos romances da China continental (另页起).
+Repare como o bloco `cjk` define apenas a grade: região, quebra de linha, pontuação Kaiming, compressão adjacente e espaço han–latim vêm automaticamente de `zh-Hans-CN`. A opção `parity: 'any'` permite que os capítulos abram em qualquer página (另页起), como na maioria dos romances da China continental.
 
 ### Um romance de Taiwan, composto na vertical e encadernado pela direita
 
-Um livro 25開 (148 × 210 mm) em Noto Serif TC, 38 caracteres por coluna, capítulos numerados 第一回, cabeços na margem externa e fólios chineses; a pontuação centrada e de largura completa de Taiwan e a quebra de linhas básica vêm de `zh-Hant-TW`, e a encadernação pela direita vem do modo de escrita:
+Uma edição comercial 25開 (148 × 210 mm) em Noto Serif TC, com 38 caracteres por coluna vertical, capítulos numerados como 第一回, cabeços na margem externa e fólios em numerais chineses. A pontuação centrada de largura completa e a quebra básica vêm de `zh-Hant-TW`, enquanto a encadernação pela direita decorre automaticamente de `vertical-rl`:
 
 ```ts
 const config: PostextConfig = {
@@ -414,27 +477,31 @@ const config: PostextConfig = {
 };
 ```
 
-`parity: 'odd'` abre cada capítulo num recto, que neste livro é uma página da esquerda. `linesPerPage` fica de fora; por isso, a página recebe tantas colunas quanto a largura dela comporta. Os cabeços na margem externa descem pela margem esquerda das páginas ímpares e pela margem direita das pares, e `{pageNumber}` imprime 一百零三 na página 103.
+Aqui, `parity: 'odd'` abre cada capítulo em um recto — a página esquerda das páginas duplas encadernadas pela direita. Ao omitir `linesPerPage`, a página acomoda tantas colunas quantas couberem dentro das margens. Os cabeços descem pela margem externa esquerda nas páginas ímpares e pela direita nas pares, e `{pageNumber}` imprime `一百零三` na página 103.
 
 ## No Sandbox e nas Receitas
 
-No Sandbox, **Design › Sistema de escrita** reúne o idioma do documento, o modo de escrita, a encadernação e todas as configurações `cjk`, e **Padrões para chinês › Revisar…** prepara um livro para o chinês num só passo, listando antes cada alteração (veja [Sandbox](/pt/docs/sandbox-design-checks#painel-design)). Uma edição em chinês acrescentada a um livro com **Adicionar um idioma…** recebe as mesmas alterações, exceto as configurações que o livro já tinha definido por conta própria, e mantém o modo de escrita do livro (veja [Sandbox: livros, arquivos do Word e salvamento](/pt/docs/sandbox-books-saving)). A estante de exemplos tem *O sonho do pavilhão vermelho* (紅樓夢, 程乙本 de 1792) em três edições: [tradicional, vertical e encadernada pela direita](/pt/sandbox#preset=hongloumeng&lang=zh-Hant), [simplificada e horizontal](/pt/sandbox#preset=hongloumeng&lang=zh-Hans), e os primeiros 56 capítulos na tradução inglesa de H. Bencraft Joly. O guia do próprio Sandbox tem [uma edição chinesa](/pt/sandbox#preset=postext-guide&lang=zh-Hans) composta do mesmo jeito: vertical e encadernada pela direita, em dois andares, com faixas de capítulo descendo pela borda direita, cabeços descendo pela margem externa e fólios em numerais chineses. As [Receitas](/pt/cookbook?col=chinese-layout) reúnem as receitas chinesas na coleção *Composição chinesa*, cada uma com uma página ou uma página dupla e o script que a compõe.
+No Sandbox, o painel **Design › Sistema de escrita** reúne idioma do documento, modo de escrita, encadernação e todas as opções de `cjk`. Para configurar um livro em chinês em um só clique, use **Padrões para chinês › Revisar…** e confira cada alteração antes de aplicá-la (veja [Sandbox](/pt/docs/sandbox-design-checks#painel-design)). Ao acrescentar uma edição chinesa via **Adicionar um idioma…**, o Postext aplica os mesmos padrões sem sobrescrever ajustes que você já tenha personalizado e preservando o modo de escrita do livro (veja [Sandbox: livros, arquivos do Word e salvamento](/pt/docs/sandbox-books-saving)).
+
+Na estante de exemplos, você encontra *O sonho do pavilhão vermelho* (紅樓夢, edição 程乙本 de 1792) em três versões paralelas: [tradicional, vertical e encadernada pela direita](/pt/sandbox#preset=hongloumeng&lang=zh-Hant), [simplificada e horizontal](/pt/sandbox#preset=hongloumeng&lang=zh-Hans), além dos primeiros 56 capítulos na tradução inglesa de H. Bencraft Joly. O próprio guia do Sandbox também conta com [uma edição chinesa](/pt/sandbox#preset=postext-guide&lang=zh-Hans) composta na vertical em dois andares, encadernada pela direita, com faixas de capítulo na borda direita, cabeços na margem externa e fólios em numerais chineses.
+
+Para exemplos pontuais acompanhados do código que os gera, explore a coleção *Composição chinesa* nas [Receitas](/pt/cookbook?col=chinese-layout).
 
 ## Limites conhecidos
 
-- **O coreano** é composto com os padrões da China continental; as regras próprias dele (KLREQ) não estão implementadas. O japonês segue as suas próprias regras desde o postext 1.16 ([Composição japonesa](/pt/docs/japanese-layout)).
-- **O texto do design** (cabeços, aberturas, títulos de boxe, páginas de parte) segue as regras de início e fim de linha, as larguras da pontuação e o espaço entre han e latim do corpo (`cjk.composeDesignText`, desde o postext 1.25), mas as linhas dele ficam irregulares: não se distribuem entre caracteres.
-- **Um modo de escrita por página.** Um boxe horizontal dentro de uma página vertical, tabelas verticais nativas com a linha de cabeçalho à direita e legendas ao lado de uma figura em pé não estão disponíveis. As fórmulas na linha, os chips e as amostras de cor são girados de lado numa linha vertical.
-- **Números de linha**: não são impressos em texto vertical; um livro vertical que liga `lineNumbers` não recebe nenhum, com um aviso de configuração `lineNumbersUnsupported`. Os livros horizontais numeram as linhas como qualquer outro ([Configuração › Numeração de linhas](/pt/docs/configuration-notes-references#numeração-de-linhas)).
-- **Contorno de texto.** Na escrita horizontal uma imagem ou caixa pode ficar de um lado da coluna com o texto ao lado (veja [Contorno de texto](/pt/docs/document-format-resources#contorno-de-texto)); com a grade de caracteres o espaço que ela ocupa é um número inteiro de caracteres, de modo que as linhas ao lado seguem a grade. A escrita vertical não compõe texto ao lado de uma figura: uma figura contornada mantém a faixa, com um aviso `textWrap` (`wrapUnsupported` para o padrão de um tipo de recurso).
-- **Tabulações.** Um parágrafo horizontal que contém uma tabulação (`:tab`, ou um caractere de tabulação sob um estilo com paradas de tabulação) é composto linha a linha: quebrado entre caracteres segundo as regras de quebra de linha do documento, mas sem compressão da pontuação nem justificação entre caracteres. No texto vertical não há paradas de tabulação: uma tabulação é um espaço entre palavras, e um `:tab` gera o aviso de conteúdo `tabInVerticalText`. Um parágrafo com rubi ou warichu também compõe as tabulações como espaços entre palavras. Veja [Tabulações e paradas de tabulação](/pt/docs/document-format-inline#tabulações-e-paradas-de-tabulação).
-- **Capitulares.** Um parágrafo horizontal pode abrir com uma capitular de um caractere (首字下沉), definida por um estilo de parágrafo ou por um nível de título (veja [Capitulares](/pt/docs/configuration-text#capitulares)): o tamanho dela toma a altura do próprio caractere em relação à do texto, e o compositor compõe as linhas encurtadas com a compressão e a justificação de sempre. O texto vertical não tem capitulares: um parágrafo que abriria com uma é composto sem ela e gera o aviso de conteúdo `dropCap`.
-- **Corpos em pontos.** Não há unidades 号 nem Q.
-- **Métricas verticais.** Todo caractere em pé avança um em; as métricas verticais proporcionais (`vpal`) e o kerning vertical não são usados.
-- **Rubi e warichu**: não há rubi dos dois lados, nem leituras automáticas, nem notas de uma só fileira; as notas e as leituras no texto do design saem impressas como texto simples.
-- **Fontes**: não há substituição de uma família por outra, as fontes chinesas não têm itálico, e as fontes CFF são incorporadas inteiras.
-- **Índice remissivo**: um caractere com várias leituras recebe a leitura habitual do collator, a menos que a entrada dele tenha uma chave `sort`; a ordem por radicais não está disponível.
-- **Listagens de código.** Uma listagem horizontal é composta linha a linha na fonte de código; numa fonte monoespaçada com caracteres Han, um caractere de largura total ocupa duas células, de modo que as colunas ficam alinhadas, e uma tabulação o conta como dois. No texto vertical, uma listagem segue o fluxo vertical, com o texto latino girado de lado, como o texto vertical o compõe, e não leva números de linha. O código em linha compõe seus caracteres Han na fonte do texto ao redor (`codeStyle.inline.otherScripts: 'text'`, o padrão), porque poucas fontes de código os têm. Veja [Listagens de código](/pt/docs/configuration-styles#listagens-de-código).
+- **Coreano:** usa por enquanto os padrões da China continental; as regras específicas do padrão coreano (KLREQ) ainda não foram implementadas. O japonês conta com regras próprias desde o postext 1.16 ([Composição japonesa](/pt/docs/japanese-layout)).
+- **Texto de design:** cabeços, aberturas, títulos de boxes e páginas de parte aplicam quebra de linha, largura da pontuação e espaço han–latim do corpo (`cjk.composeDesignText`, desde o postext 1.25), mas permanecem alinhados sem justificação entre caracteres.
+- **Um modo de escrita por página:** ainda não há suporte para boxes horizontais dentro de páginas verticais, tabelas verticais nativas com cabeçalho à direita ou legendas laterais junto a figuras em pé. Fórmulas em linha, chips e amostras de cor giram de lado em linhas verticais.
+- **Números de linha:** funcionam normalmente em livros horizontais ([Configuração › Numeração de linhas](/pt/docs/configuration-notes-references#numeração-de-linhas)), mas são ignorados no texto vertical com o aviso `lineNumbersUnsupported`.
+- **Contorno de texto:** na escrita horizontal, imagens e boxes podem contornar texto ao lado ([Contorno de texto](/pt/docs/document-format-resources#contorno-de-texto)), ajustando o recuo a múltiplos inteiros de caracteres quando há grade ativa. Na escrita vertical, o contorno não é suportado: o elemento mantém a faixa inteira e gera o aviso `textWrap` (`wrapUnsupported` em padrões de tipo de recurso).
+- **Tabulações:** parágrafos horizontais com `:tab` ou caracteres de tabulação aplicam as regras de quebra de linha CJK, porém sem compressão de pontuação nem justificação entre caracteres. No texto vertical não existem paradas de tabulação: cada tabulação vira espaço entre palavras e `:tab` emite `tabInVerticalText`. Parágrafos com rubi ou warichu também convertem tabulações em espaços simples. Veja [Tabulações e paradas de tabulação](/pt/docs/document-format-inline#tabulações-e-paradas-de-tabulação).
+- **Capitulares:** parágrafos horizontais aceitam capitular de um caractere (首字下沉) por estilo de parágrafo ou nível de título ([Capitulares](/pt/docs/configuration-text#capitulares)), mantendo a compressão e a justificação nas linhas encurtadas. O texto vertical omite capitulares e registra o aviso `dropCap`.
+- **Corpos em pontos:** os tamanhos de fonte são sempre informados em pontos (`pt`), sem unidades tradicionais 号 ou Q.
+- **Métricas verticais:** todo caractere em pé avança exatamente 1 em; métricas verticais proporcionais (`vpal`) e kerning vertical ainda não são usados.
+- **Rubi e warichu:** não há suporte a rubi nos dois lados, leitura fonética automática nem notas em linha única; dentro de textos de design, rubi e warichu são impressos como texto simples.
+- **Fontes:** não há substituição automática entre famílias, não há itálico sintético para chinês e fontes `.otf` CFF são incorporadas inteiras.
+- **Índice remissivo:** caracteres com múltiplas leituras seguem a leitura principal do collator, a menos que você informe uma chave `sort`; a ordenação por radicais e traços não está disponível.
+- **Listagens de código:** blocos de código horizontais são compostos linha a linha na fonte monoespaçada, tratando cada caractere han de largura completa como duas células (inclusive no alinhamento de tabulações). No texto vertical, seguem o fluxo vertical sem números de linha e com o código latino girado de lado. Em código em linha, caracteres han usam a fonte do texto ao redor por padrão (`codeStyle.inline.otherScripts: 'text'`), já que poucas fontes de código trazem glifos CJK. Veja [Listagens de código](/pt/docs/configuration-styles#listagens-de-código).
 
 ## Referências
 

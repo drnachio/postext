@@ -3,130 +3,76 @@
 export const metadata = {
   title: 'Introducció a Postext',
   sidebarTitle: 'Introducció',
-  description: 'Què és Postext, per què existeix i quin problema resol',
+  description: 'Descobreix què és Postext, per què neix per tancar la bretxa entre la tipografia editorial i el web, i com converteix Markdown en pàgines compostes amb rigor tipogràfic.',
   lang: 'ca',
   lastUpdated: '2026-10-26',
   readingTime: '7 min',
   order: 1,
-  plainSummary: "Postext és un programa lliure i gratuït que compon les pàgines de llibres, revistes i informes al web. Els llibres impresos segueixen des de fa segles regles de maquetació molt acurades, com igualar les columnes o posar cada imatge a prop del text que l'esmenta. Les pàgines web no han tingut mai aquestes regles, i Postext les hi afegeix. Tu escrius el text i Postext col·loca a la pàgina cada línia, imatge i nota. Aquesta pàgina explica per què existeix el projecte i com va començar.",
+  plainSummary: "Postext és un motor lliure i gratuït que porta les regles clàssiques de la composició editorial al web per maquetar llibres, revistes i informes. Al món imprès fa segles que s'equilibren les columnes, s'eviten les línies soltes i es col·loca cada imatge a prop del text que hi remet, però els navegadors mai no han incorporat aquests criteris. Amb Postext, tu et centres a escriure el contingut i el motor decideix la posició exacta de cada línia, figura i nota per generar sortides en pantalla o en paper. Aquesta introducció explica quin problema resol el projecte, com s'articula amb Pretext i com funciona el procés de composició.",
 };
 
 # Introducció a Postext
 
-**Un compositor tipogràfic programable per al web.**
+**Un compositor tipogràfic programable per al web**.
 
-Obre qualsevol llibre ben maquetat. Fixa't en com s'assenta el text a la pàgina: columnes
-perfectament equilibrades, imatges encaixades en el flux, cap forat maldestre, cap línia solitària
-perduda al capdamunt d'una columna. Que tot això sembli tan natural és fruit de segles d'ofici.
+Obre qualsevol llibre ben editat i fixa't en com reposa el text sobre el paper: columnes harmònicament equilibrades, imatges integrades dins el flux de lectura, absència de forats molestos i ni una sola línia solitària perduda al capdamunt d'una pàgina. Aquesta sensació de naturalitat no és atzar, sinó segles d'ofici tipogràfic.
 
-Ara obre una pàgina web. Fins i tot les millors fan una altra impressió. El text topa amb les
-imatges. Les columnes es desborden o queden mig buides. Les notes a peu de pàgina se'n van al
-final de la pàgina en lloc de quedar-se a prop de les paraules que hi remeten. El web ens va
-donar la maquetació responsiva, però mai no ens ha donat la maquetació *editorial*.
+Ara obre una pàgina web. Fins i tot les més cuidades transmeten una altra cosa: el text xoca amb les imatges, les columnes es desborden o queden a mig omplir i les notes a peu de pàgina acaben desterrades al final de l'article en lloc d'acompanyar el paràgraf que les cita. El web ens va portar el disseny responsiu, però mai no ens ha donat una maquetació *editorial*.
 
-Postext omple aquest buit. És un motor de composició que rep el teu contingut (text en
-Markdown i recursos declarats, com imatges de mapa de bits, diagrames SVG, taules i vídeos, que s'hi
-incorporen per referència) i hi aplica les mateixes regles que un tipògraf professional: evita
-òrfenes i vídues, equilibra les columnes, fa córrer el text al voltant dels obstacles i cuida
-l'espaiat. El resultat és una geometria de pàgina de qualitat editorial, que es dibuixa en canvas,
-HTML, PDF, EPUB o com a llibre en 3D.
+Postext neix per cobrir aquest buit. És un motor de composició que pren el teu contingut —text en Markdown i recursos declarats per referència, com imatges de mapa de bits, diagrames SVG, taules i vídeos— i hi aplica els criteris d'un tipògraf professional: evita òrfenes i vídues, equilibra columnes, fa córrer el text al voltant d'obstacles i afina cada espaiat. El resultat és una geometria de pàgina amb rigor editorial que pots renderitzar en canvas, HTML, PDF, EPUB o fins i tot com un llibre interactiu en 3D.
 
-Es basa en [`@chenglou/pretext`](https://github.com/chenglou/pretext), que mesura el text sense
-el DOM a una velocitat que fa possible tot això.
+Al cor del motor hi batega [`@chenglou/pretext`](https://github.com/chenglou/pretext), una biblioteca capaç de mesurar text fora del DOM a una velocitat que fa viable tot aquest càlcul en temps real.
 
 
 ## La bretxa entre la impremta i el web
 
-Durant segles, els tipògrafs han seguit regles que fan que el text sigui agradable de llegir. No
-són preferències estètiques: són principis forjats al llarg de generacions de llibres impresos,
-diaris i revistes.
+Durant segles, els tipògrafs han refinat un conjunt de regles pensades per fer la lectura còmoda i descansada. No són capricis estètics, sinó principis contrastats al llarg de generacions de llibres, diaris i revistes:
 
 - Cap òrfena (una sola línia d'un paràgraf aïllada al capdamunt d'una columna).
 - Cap vídua (una sola línia d'un paràgraf abandonada al peu d'una columna).
-- Columnes equilibrades (d'una alçada semblant a tota la doble pàgina).
-- Text que envolta les figures, les cites destacades i les imatges inserides.
-- Notes a peu de pàgina ben col·locades, al final de la columna on se citen.
-- Notes al marge alineades amb el paràgraf que les cita.
-- Espaiat coherent i deliberat al voltant d'encapçalaments, cites i figures.
-- Partició de mots que evita rius d'espai en blanc i vores irregulars.
+- Columnes equilibrades, amb una alçada homogènia a tota la doble pàgina.
+- Text que ressegueix el contorn de figures, cites destacades i imatges inserides.
+- Notes a peu de pàgina col·locades al final de la columna on apareixen citades.
+- Notes al marge alineades amb el paràgraf corresponent.
+- Espaiat coherent i mesurat al voltant d'encapçalaments, cites i figures.
+- Partició de mots acurada que evita rius d'espai en blanc i marges dentats.
 
-Més enllà d'aquestes regles, dues dimensions concretes i mesurables mostren fins a quin punt el
-web s'allunya de la impremta:
+Més enllà d'aquestes regles clàssiques, dues magnituds mesurables deixen veure fins a quin punt el web s'ha distanciat de la impremta:
 
-- **Amplada de línia.** Bringhurst situa l'interval còmode entre **45 i 75 caràcters** per a una
-  columna (i entre **40 i 50** en multicolumna); la guia d'accessibilitat
-  [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) fixa el
-  límit en 80. La majoria de webs deixen que la línia s'estiri fins a 100, 120 o més, molt per
-  sobre del punt en què l'ull la pot seguir sense perdre's.
-- **Interlineat.** La tradició recomana **1,3–1,5 vegades la mida de la font**, i
-  [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) exigeix que el
-  contingut continuï funcionant amb almenys 1,5. Però el valor adequat depèn de l'amplada de línia: un
-  interlineat que es llegeix bé a 50 caràcters es queda curt a 90. Els tipògrafs ajusten l'un en
-  funció de l'altre; CSS no ofereix cap manera automàtica de fer-ho.
+- **Amplada de línia**: Robert Bringhurst situa l'interval òptim entre **45 i 75 caràcters** en una sola columna (i entre **40 i 50** en dissenys multicolumna), mentre que les pautes d'accessibilitat [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) n'estableixen el sostre en 80. Tot i això, la majoria de webs deixen que les línies s'estirin fins a 100 o 120 caràcters, molt més enllà del punt on l'ull pot saltar d'una línia a la següent sense perdre el fil.
+- **Interlineat**: la tradició tipogràfica recomana entre **1,3 i 1,5 vegades la mida de la font**, i [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) exigeix que la lectura continuï sent íntegra almenys a 1,5. A més, l'interlineat ideal depèn directament de l'amplada de la línia: una separació que respira bé a 50 caràcters resulta asfixiant a 90. Els tipògrafs equilibren tots dos valors conjuntament; CSS no ofereix cap mecanisme automàtic per fer-ho.
 
-I aquí s'acaba el que dona CSS: `column-count` i poca cosa més. No permet controlar on van els
-recursos, no sap quan hi ha desbordament, no evita òrfenes ni vídues d'una columna a l'altra i no
-té cap manera nativa de fer córrer el text al voltant d'un obstacle qualsevol. Les maquetacions
-editorials en diverses columnes continuen sent artesanals: dissenys estàtics que es trenquen tan
-bon punt canvia la mida de la pantalla.
+I és que CSS s'atura de seguida: `column-count` i ben poca cosa més. No permet decidir on van les figures, no detecta quan un bloc es desborda, no controla òrfenes ni vídues entre columnes i no disposa de cap eina nativa per fer fluir el text al voltant d'un obstacle arbitrari. Per això les maquetacions editorials en diverses columnes continuen sent peces artesanals i rígides que s'esberlen tan bon punt varia la mida de la pantalla.
 
-El web fa més d'una dècada que té maquetació responsiva: flexbox, grid, contenidors que
-s'adapten a qualsevol pantalla. El que no ha tingut mai és una maquetació *editorial* responsiva,
-aquella en què el contingut es redistribueix amb intel·ligència per les columnes, al voltant de
-les imatges i entre les notes a peu de pàgina, seguint les regles que fan que el text sigui
-*agradable de llegir*.
+El web fa més d'una dècada que domina la maquetació responsiva —flexbox, grid i contenidors fluids—, però mai no ha tingut una maquetació *editorial* responsiva: aquella en què el contingut es redistribueix amb criteri per columnes, figures i notes a peu de pàgina, respectant sempre les regles que fan que llegir sigui un plaer.
 
 <Illustration name="CssGapVsEditorial" data='{"title": "La bretxa entre les columnes de CSS i la maquetació editorial", "desc": "CSS ofereix column-count i poca cosa més; la maquetació editorial necessita control d’òrfenes i vídues, flux al voltant d’obstacles, equilibratge de columnes, col·locació de notes a peu de pàgina i refinament per convergència.", "caption": "El que ofereix CSS davant del que realment necessita la maquetació editorial.", "cssTitle": "El que ofereix CSS", "cssLead": "column-count", "cssMore": "…i poca cosa més.", "cssCons": ["Sense control d’òrfenes/vídues", "Sense flux al voltant d’obstacles", "Sense equilibratge de columnes", "Sense col·locació de notes a peu de pàgina", "Sense convergència/refinament"], "gap": "la bretxa", "editorialTitle": "El que necessita la maquetació editorial", "editorialPros": ["Prevenció d’òrfenes i vídues", "Flux de text al voltant de recursos", "Columnes equilibrades", "Col·locació de notes a peu de pàgina", "Control de la partició de mots", "Refinament per convergència"], "equals": "= Postext"}' />
 
 
 ## Una dècada buscant la peça que faltava
 
-El projecte
-[Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
-va arrencar el 2014 com un intent primerenc de portar la qualitat de la composició editorial al
-web. Maquetacions en columnes, experiments de flux de text, un prototip rere l'altre, i sempre el
-mateix mur: **no pots prendre bones decisions de composició sense saber exactament quant espai
-ocuparà el text.**
+El projecte [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293) va néixer el 2014 com un primer intent de portar el rigor de la composició editorial al navegador. Disseny rere disseny, proves de columnes i prototips de flux de text, tot topava sempre contra el mateix mur: **no pots prendre bones decisions de composició si no saps exactament quant espai ocuparà cada bloc de text**.
 
-Sembla senzill, però aquí hi ha tot el problema. Cada vegada que preguntes al navegador «quant mesura
-aquest paràgraf a aquesta amplada?», obligues el navegador a recalcular tota la maquetació (un *reflow*). Fes-ho
-uns quants centenars de vegades en un document complex de diverses columnes i la pàgina es
-congela. El navegador no es va dissenyar per a aquesta mena de mesura especulativa: provar deu
-amplades de columna per trobar la millor, mirar on convé tallar un paràgraf, comprovar si una
-imatge hi cap o s'ha de passar a la columna següent.
+Sembla un detall menor, però és el nucli del problema. Cada cop que preguntes al navegador «quina alçada fa aquest paràgraf amb aquesta amplada?», l'obligues a recalcular tota la pàgina (un *reflow*). Repeteix aquesta consulta uns quants centenars de vegades en un document complex en diverses columnes i la interfície es congela. Els navegadors no es van dissenyar per fer mesures especulatives: provar deu amplades de columna per trobar la més equilibrada, buscar el tall més net d'un paràgraf o comprovar si una figura encaixa o convé desplaçar-la a la columna següent.
 
-Faltava una manera de mesurar text prou ràpida per experimentar lliurement, sense bloquejar el
-fil principal. Durant una dècada, aquesta eina no va existir.
+Faltava una manera de mesurar text prou veloç per experimentar lliurement sense bloquejar el fil principal. Durant deu anys, aquesta peça simplement no va existir.
 
 
 ## La peça que faltava
 
-El 2025, Cheng Lou va publicar [`Pretext`](https://github.com/chenglou/pretext): una biblioteca que
-mesura text sense el DOM, entre 300 i 600 vegades més ràpida que el *reflow* del navegador i
-exacta al píxel a Chrome, Safari i Firefox. Calcula l'alçada del text i els salts de línia amb
-les mètriques de font del canvas i aritmètica pura, sense tocar mai el DOM.
+El 2025, Cheng Lou va publicar [`Pretext`](https://github.com/chenglou/pretext): una biblioteca que mesura text sense tocar el DOM, entre 300 i 600 vegades més ràpida que el *reflow* del navegador i exacta al píxel a Chrome, Safari i Firefox. Calcula l'alçada dels paràgrafs i els salts de línia combinant les mètriques de font del canvas amb aritmètica pura.
 
-Amb Pretext desapareix el coll d'ampolla que havia aturat aquest treball durant deu anys. Es
-poden mesurar milers de blocs de text en mil·lisegons, provar deu configuracions de columnes i
-quedar-se amb la millor, o executar tot l'algorisme de composició cada vegada que canvia la mida
-de la finestra, sense bloquejar el fil principal.
+Amb Pretext desapareix el coll d'ampolla que havia frenat aquest camí durant una dècada. Ara podem mesurar milers de blocs de text en qüestió de mil·lisegons, comparar deu configuracions de columnes per quedar-nos amb la millor o tornar a compondre el document sencer cada cop que l'usuari redimensiona la finestra, sense cap entrebanc al fil principal.
 
-Postext és el que ve després.
+Postext és el pas següent.
 
 
 ## Pretext + Postext
 
-Els noms són intencionats: són dues meitats de la mateixa operació. Separar-les és important
-perquè fan feines diferents (una mesura, l'altra decideix), i tenir la mesura a part permet
-fer-la servir des de qualsevol backend sense lligar-la a les regles editorials.
+Els dos noms no són casuals: representen les dues meitats d'una mateixa operació. Mantenir-les separades té tot el sentit perquè resolen problemes diferents —una mesura, l'altra decideix—, i aquesta separació permet reutilitzar el motor de mesura des de qualsevol entorn sense lligar-lo a unes regles editorials concretes.
 
-**Pretext** és el que passa *abans* de col·locar el text: mesurar quant espai necessitarà. No fa
-servir el DOM; treballa amb el canvas i amb nombres purs.
-
-**Postext** és el que passa *després* de la mesura: les decisions editorials. A partir de les
-dimensions exactes de cada bloc de text a qualsevol amplada, el motor decideix on va cada
-element: a quina columna, en quina posició, al voltant de quins recursos ha de córrer i quines
-regles tipogràfiques ha de complir.
+- **Pretext** actua *abans* de col·locar el text: calcula quant espai ocuparà cada bloc treballant amb el canvas i aritmètica pura, sense tocar mai el DOM.
+- **Postext** entra en acció *després* de la mesura: pren les decisions editorials. Amb les dimensions exactes de cada fragment a qualsevol amplada, determina en quina columna i posició va cada element, al voltant de quins recursos ha de fluir el text i quines regles tipogràfiques s'han de complir.
 
 ```ts
 import { prepare, layout } from '@chenglou/pretext';
@@ -149,72 +95,41 @@ const html = renderToHtml(vdt);                             // DOM seleccionable
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // PDF a punt per imprimir
 ```
 
-Pretext proporciona les mesures. Postext proporciona la composició.
+Pretext aporta les mesures; Postext hi posa el criteri editorial.
 
 <Illustration name="PretextPostextPipeline" data='{"title": "Pretext mesura, Postext decideix", "desc": "Pretext mesura el text sense el DOM, a partir del canvas. Postext fa servir aquestes dimensions exactes per decidir la columna, la posició, el flux al voltant dels recursos i les regles d’òrfenes, vídues i equilibratge.", "caption": "Dues meitats de la mateixa operació: Pretext abans, Postext després.", "pretextTitle": "Pretext", "pretextSubtitle": "mesurar", "pretextBullets": ["Sense DOM, basat en canvas", "300-600x més ràpid que el reflow", "Talls de línia exactes al píxel"], "bridge": ["dimensions", "exactes"], "postextTitle": "Postext", "postextSubtitle": "decidir", "postextBullets": ["Quina columna, quina posició", "Flux al voltant de recursos", "Òrfenes, vídues, equilibratge"]}' />
 
-*Pretext el va crear [Cheng Lou](https://github.com/chenglou). Postext s'hi basa.*
+*Pretext és creació de [Cheng Lou](https://github.com/chenglou), i Postext s'hi recolza.*
 
 
 ## Com funciona
 
-El procés té tres etapes:
+El flux de composició es divideix en tres etapes:
 
-1. **Tu proporciones el contingut.** Text en Markdown i recursos declarats: imatges de mapa
-   de bits, diagrames SVG, taules i vídeos. Una referència en línia `:ref{id="..."}` numera el recurs i,
-   alhora, el fa flotar fins a una banda superior o inferior prop de la primera referència, tal
-   com un tipògraf d'impremta col·loca les figures. El contingut continua sent purament semàntic:
-   descriu *què* cal presentar, no *com*, i les decisions de composició no queden mai fixades
-   al document d'origen. La secció de Recursos del
-   [format de document](/ca/docs/document-format) recull la sintaxi completa.
+1. **Aportes el contingut**: escrius el text en Markdown i hi declares els recursos —imatges de mapa de bits, diagrames SVG, taules o vídeos—. Una referència en línia `:ref{id="..."}` numera automàticament el recurs i el fa flotar cap a una banda superior o inferior a prop de la primera menció, tal com faria un compaginador d'impremta. El document d'origen es manté purament semàntic: expressa *què* vols explicar, mai *com* s'ha de col·locar, sense incrustar decisions visuals al text. Pots consultar la sintaxi completa a la secció de Recursos del [format de document](/ca/docs/document-format).
 
-2. **El motor pren les decisions.** Postext analitza el contingut, demana a Pretext una mesura
-   del text exacta al píxel sense tocar el DOM i després executa un pipeline de composició de
-   diverses passades: equilibra les columnes, numera i fa flotar els recursos, evita vídues
-   i òrfenes, alinea les línies de base i afina l'espaiat. Totes les decisions depenen de la
-   configuració: geometria de la pàgina i de la maquetació, text de cos i encapçalaments, i també
-   `tableStyle` per a la tipografia de les cel·les de taula, `captionStyle` per als peus de figura
-   i `diagramStyle` amb `singleInk`, que torna a pintar els diagrames SVG amb matisos d'una sola
-   tinta segons la luminància, per imprimir amb un únic color directe. Tu defineixes
-   les regles i el motor les aplica.
+2. **El motor pren les decisions**: Postext analitza el contingut, obté de Pretext mesures exactes al píxel sense tocar el DOM i executa un pipeline de composició en diverses passades. Equilibra les columnes, numera i posiciona les figures flotants, evita vídues i òrfenes, alinea les línies de base i ajusta l'espaiat. Tot plegat obeeix la teva configuració: des de la geometria de la pàgina, el cos de text i els encapçalaments fins a `tableStyle` per a les cel·les de taula, `captionStyle` per als peus de figura o `diagramStyle` amb `singleInk`, que recolora els diagrames SVG amb matisos d'una sola tinta segons la luminància per imprimir a un únic color directe. Tu marques les regles; el motor les executa.
 
-3. **Obtens una composició completa.** Coordenades i dimensions precises de cada element a
-   cada pàgina. Els renderitzadors tradueixen aquesta geometria al format de destinació:
-   **canvas** per a una previsualització en mapa de bits exacta al píxel (`renderToCanvas`, `renderPage`),
-   **HTML** per a una tipografia seleccionable al web que s'adapta quan canvia la mida
-   (`renderToHtml`, `renderToHtmlIndexed`), **PDF** per a una sortida a punt per imprimir amb
-   les fonts incrustades (`renderToPdf`, del paquet `postext-pdf`), **EPUB 3** per als lectors de
-   llibres electrònics (`renderToEpub`, de `postext-epub`), paquets **SCORM** amb exercicis que
-   envien els resultats a una plataforma d'aprenentatge (`renderToScorm`, de `postext-scorm`) i un
-   **llibre en 3D** que es fulleja al navegador (`createFolioFromDocument`, de `postext-folio`).
-   Totes les sortides es dibuixen a partir de la mateixa composició.
+3. **Obtens una composició llesta per a qualsevol suport**: el resultat és la geometria exacta de cada element en cada pàgina, que els renderitzadors tradueixen al format que necessitis, sempre a partir de la mateixa composició:
+   - **Canvas**: previsualització en mapa de bits exacta al píxel (`renderToCanvas`, `renderPage`).
+   - **HTML**: tipografia seleccionable al web que es recompon quan canvia la mida de la pantalla (`renderToHtml`, `renderToHtmlIndexed`).
+   - **PDF**: edició a punt per a impremta amb fonts incrustades (`renderToPdf`, al paquet `postext-pdf`).
+   - **EPUB 3**: llibres electrònics preparats per a lectors digitals (`renderToEpub`, a `postext-epub`).
+   - **SCORM**: paquets formatius amb exercicis que envien els resultats a una plataforma d'aprenentatge (`renderToScorm`, a `postext-scorm`).
+   - **Llibre en 3D**: una experiència interactiva per fullejar l'obra directament al navegador (`createFolioFromDocument`, a `postext-folio`).
 
 <Illustration name="LayoutProcess" data='{"title": "Procés de composició en tres etapes", "desc": "El Markdown enriquit i la configuració entren al motor, que compon en diverses passades amb la mesura de Pretext integrada i genera HTML o PDF renderitzat.", "caption": "Hi entra contingut i en surt geometria, que després es renderitza al format de destinació.", "inputTitle": "Markdown enriquit", "inputSubtitle": "+ configuració", "parse": "analitzar", "engineTitle": "Motor de Postext", "engineSub1": "mesura amb Pretext", "engineSub2": "composició en diverses passades", "render": "renderitzar", "outputTitle": "HTML / PDF", "outputSubtitle": "sortida renderitzada"}' />
 
-Per veure en detall com funciona el motor per dins (l'Arbre Virtual del Document, el pipeline
-de diverses passades i el bucle de convergència), consulta el document
-d'[Arquitectura](/ca/docs/architecture). Per a la referència completa de les opcions de
-configuració, des de la geometria de la pàgina fins als estils de les taules, dels peus de figura
-i dels diagrames, consulta la pàgina de [Configuració](/ca/docs/configuration). I per provar-ho
-tot en viu, obre el [Sandbox](/ca/docs/sandbox): hi trobaràs un editor per al text de cada
-capítol, un tauler Recursos amb editor de taules i pujada d'imatges i SVG, un tauler Disseny que
-presenta tots els paràmetres en termes editorials, previsualitzacions en viu en canvas, PDF,
-Folio (3D), HTML i EPUB, i una exportació a SCORM.
+Si vols saber com treballa el motor per dins —l'Arbre Virtual del Document, el pipeline de diverses passades i el bucle de convergència—, continua per [Arquitectura](/ca/docs/architecture). Per explorar totes les opcions de disseny, des de la geometria de pàgina fins als estils de taules, peus i diagrames, consulta [Configuració](/ca/docs/configuration).
+
+I si prefereixes provar-ho directament al navegador, obre el [Sandbox](/ca/docs/sandbox): hi tens un editor per capítols, un tauler **Recursos** amb editor de taules i pujada d'imatges i SVG, un tauler **Disseny** expressat en termes editorials, previsualització en viu en canvas, PDF, Folio (3D), HTML i EPUB, i exportació a SCORM.
 
 
 ## Reconeixements
 
-**[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou: la biblioteca de mesura de
-text sobre la qual s'aixeca Postext. Sense una mesura exacta al píxel, sense el DOM i en menys
-d'un mil·lisegon, res d'això no seria viable.
+Aquest projecte es recolza en peces i tradicions que en fan possible l'existència:
 
-**Content First** (~2014): la primera exploració de la composició editorial d'alta qualitat al
-web. Una dècada topant amb murs, aprenent què no funciona i convencent-se que aquest
-problema mereix una solució de debò.
+- **[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou: la biblioteca de mesura de text sobre la qual s'aixeca Postext. Sense una mesura exacta al píxel, fora del DOM i en menys d'un mil·lisegon, res d'això no seria viable.
+- **Content First** (~2014): la primera exploració per portar la composició editorial d'alta qualitat al web. Una dècada xocant contra límits tècnics, aprenent què falla i refermant la convicció que aquest problema mereixia una solució de debò.
 
-Postext es recolza en segles de tradició tipogràfica. Les regles que aplica no són
-inventades: les ha heretat de la feina de tipògrafs, dissenyadors i compositors que van refinar
-l'ofici de fer el text llegible molt abans que existissin les pantalles. Des dels tipus mòbils de
-Gutenberg fins a la tipografia asimètrica de Tschichold, passant pels *Elements de l'estil
-tipogràfic* de Bringhurst, l'ofici de disposar text sobre una pàgina fa més de cinc-cents anys
-que evoluciona. Postext porta aquesta saviesa acumulada al web, on ha brillat per la seva absència.
+Per damunt de tot, Postext beu de segles de tradició tipogràfica. Les regles que aplica no són invents recents: són l'herència de tipògrafs, dissenyadors i compaginadors que van polir l'art de fer llegible la paraula escrita molt abans que existissin les pantalles. Dels tipus mòbils de Gutenberg a la tipografia asimètrica de Jan Tschichold, passant pels *Elements de l'estil tipogràfic* de Robert Bringhurst, l'ofici de disposar text sobre una pàgina fa més de cinc-cents anys que evoluciona. Postext trasllada aquesta saviesa acumulada al web, allà on més faltava.

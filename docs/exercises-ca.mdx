@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Exercicis',
   sidebarTitle: 'Exercicis',
-  description: "Com compon Postext els exercicis d'un llibre de text o d'un quadern d'activitats: el bloc :::exercise i els seus dotze tipus, de l'opció múltiple a la divisió, les respostes escrites al Markdown, la numeració, les solucions després de l'exercici, capgirades, al final del capítol o al final del llibre, l'edició del professorat, les comprovacions, els exercicis que es responen en pantalla en HTML i EPUB, els límits per a un examen i els resultats que s'envien a un LMS en un paquet SCORM",
+  description: "Com compon Postext els exercicis de llibres de text i quaderns d'activitats: el bloc :::exercise i els seus dotze tipus, respostes al Markdown, numeració, solucions, edició del professorat, exercicis interactius en HTML i EPUB, modes d'examen i paquets SCORM",
   lang: 'ca',
   lastUpdated: '2026-10-25',
   readingTime: '16 min',
   order: 38,
-  plainSummary: "Aquesta pàgina explica com s'escriuen exercicis en un llibre de Postext: preguntes amb opcions per triar, afirmacions vertaderes o falses, frases amb buits, parelles per relacionar, paraules per trobar en una sopa de lletres, operacions per resoldre i més. Cada exercici i les seves respostes s'escriuen al text del capítol, i Postext l'imprimeix amb la forma que li toca: el número, les opcions, les línies per omplir. Les respostes es poden imprimir després de l'exercici, capgirades, al final del capítol o no imprimir-les gens, i el mateix text dona una edició del professorat amb totes les respostes posades. En pantalla, al visor HTML i als llibres EPUB, els lectors poden respondre els exercicis i comprovar-los, i un paquet SCORM envia els resultats a la plataforma d'aprenentatge d'una escola o d'una empresa.",
+  plainSummary: "Aquesta guia explica com escriure exercicis en un llibre de Postext, des de preguntes d'opció múltiple, vertader o fals i frases amb buits fins a sopes de lletres, mots encreuats i operacions en vertical. Només cal escriure cada activitat i les seves respostes dins del Markdown, i Postext s'encarrega de compondre la numeració, les opcions, les caselles i les pautes per escriure. A partir del mateix text pots situar les solucions després de cada exercici, capgirades o al final del capítol, i generar una edició del professorat amb totes les respostes ja resoltes. A les edicions digitals —HTML i EPUB— els lectors poden respondre i corregir-se en pantalla, mentre que un paquet SCORM envia les puntuacions directament a la plataforma educativa del centre.",
 };
 
 # Exercicis
 
-**Les preguntes i les respostes són al Markdown; com s'imprimeixen ho decideix un estil d'exercici.**
+**Tu escrius les preguntes i les respostes al Markdown; l'estil d'exercici decideix com cobren vida sobre la pàgina.**
 
-Un exercici és un bloc del capítol escrit entre `:::exercise` i `:::`. A dins hi ha l'enunciat, les preguntes, les opcions, els buits amb les seves respostes i, si n'hi ha, una solució desenvolupada. Postext llegeix les respostes del text, imprimeix l'exercici per a l'alumne (línies en blanc, caselles buides, elements barrejats), en construeix la clau de respostes i col·loca les solucions on el llibre les vol. El número, les etiquetes de les opcions, l'aspecte d'un buit i la pauta d'un espai per escriure surten d'[`exerciseStyles`](/ca/docs/configuration-exercises#estils-dexercici); on van les solucions i quina edició s'imprimeix ho decideix [`exercises`](/ca/docs/configuration-exercises#paràmetres-del-llibre). Per això un mateix Markdown dona el llibre de l'alumne, el del professorat i una edició interactiva en pantalla.
+En un llibre de text o un quadern d'activitats, mantenir sincronitzats el llibre de l'alumne, el solucionari i l'edició del professorat sol implicar duplicar fitxers i multiplicar els errors. A Postext tot neix d'una sola font: un bloc delimitat per `:::exercise` i `:::`. A dins hi poses l'enunciat, les preguntes, les opcions, els buits amb les respostes i, si convé, una solució desenvolupada.
 
-Un exercici es compon com un requadre de paràgrafs corrents, xips i dibuixos. Es col·loca, es parteix entre columnes i pàgines, s'etiqueta en un PDF accessible i es pinta a totes les sortides igual que qualsevol altre requadre. Un llibre sense cap `:::exercise` es compon com abans.
+Postext llegeix les respostes directament del text, compon la versió per a l'alumne (amb línies en blanc, caselles buides o elements barrejats), genera automàticament la clau de respostes i col·loca les solucions allà on indiquis. La numeració, les etiquetes de les opcions, l'aspecte dels buits i la pauta d'escriptura venen d'[`exerciseStyles`](/ca/docs/configuration-exercises#estils-dexercici), mentre que [`exercises`](/ca/docs/configuration-exercises#paràmetres-del-llibre) tria on van les solucions i quina edició s'imprimeix. D'aquesta manera, un mateix Markdown produeix el quadern de l'alumne, el llibre del professorat i una edició interactiva en pantalla.
+
+<Illustration name="ExercisesVariants" data='{"title":"Un sol fitxer Markdown genera l’edició de l’alumne i la del professor","desc":"A partir dels blocs :::exercise i :::solution, Postext compon d’una banda el quadern en blanc i de l’altra l’edició resolta amb claus.","caption":"Escriu l’exercici una vegada i obtén a l’instant el quadern per a l’aula i el solucionari docent.","sourceTitle":"Un únic Markdown","sourceSub":"quadern.md","studentTitle":"Edició de l’alumne","studentLines":["• Mostra buits i línies netes per respondre","• Oculta solucions i notes pedagògiques","• Numeració i puntuació llestes per imprimir"],"teacherTitle":"Edició del professor","teacherLines":["• Omple automàticament les respostes correctes","• Inclou explicacions i notes didàctiques en color","• Genera el solucionari final sense duplicar fitxers"]}' />
+
+Internament, cada exercici es compon com un requadre format per paràgrafs corrents, xips i dibuixos: es parteix amb naturalitat entre columnes i pàgines, s'etiqueta en un PDF accessible i funciona a totes les sortides exactament com qualsevol altre requadre. Si el teu llibre no inclou cap bloc `:::exercise`, res no canvia.
 
 <YouTubeVideo film="exercises" />
 
@@ -33,9 +37,9 @@ Encercla la capital de Portugal.
 :::
 ```
 
-Els paràgrafs del començament de l'exercici, fins a la primera llista, el primer buit o el primer banc de paraules, són l'**enunciat**. Es componen amb la lletra d'enunciat de l'estil (negreta per defecte) després del número de l'exercici. El que ve a continuació és el cos, és a dir, el que l'exercici demana.
+Els paràgrafs inicials —fins a la primera llista, el primer buit o el primer banc de paraules— formen l'**enunciat** i es componen amb la tipografia d'enunciat de l'estil (en negreta per defecte), tot seguit del número d'exercici. La resta del bloc constitueix el cos de l'activitat.
 
-El bloc accepta aquests atributs:
+Pots ajustar cada exercici amb aquests atributs:
 
 <table>
   <thead>
@@ -45,35 +49,35 @@ El bloc accepta aquests atributs:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>type</code></td><td>El tipus d'exercici (vegeu més avall). Es pot ometre quan el contingut ja ho indica: una llista de tasques és <code>choice</code>, una llista de parelles amb <code>-&gt;</code> és <code>match</code>, un text amb <code>[[…]]</code> és <code>gaps</code> i qualsevol altra cosa és <code>open</code>. També s'accepten algunes altres grafies (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
-    <tr><td><code>style</code></td><td>L'id d'un estil d'exercici. Si no hi és o no existeix, s'aplica el primer estil d'<code>exerciseStyles</code>.</td></tr>
-    <tr><td><code>title</code></td><td>Un títol que s'imprimeix en negreta després del número.</td></tr>
-    <tr><td><code>#id</code></td><td>Una àncora, com en un requadre: <code>:::exercise&#123;#volcans&#125;</code>.</td></tr>
-    <tr><td><code>n</code></td><td>Un número fix, per conservar la numeració d'una edició impresa. Els exercicis següents continuen comptant a partir d'aquest.</td></tr>
-    <tr><td><code>level</code></td><td>La dificultat, de 1 fins al màxim de l'estil (3 per defecte), impresa com a marques després del número: <code>level=2</code> imprimeix ●●○.</td></tr>
-    <tr><td><code>icon</code></td><td>Els id de les icones d'activitat que defineix l'estil, separats per espais: <code>icon="pencil pair"</code>.</td></tr>
-    <tr><td><code>example</code></td><td>El primer element s'imprimeix resolt, com a model, i no es pregunta.</td></tr>
-    <tr><td><code>columns</code></td><td>Opció múltiple: les opcions una al costat de l'altra, tantes per fila com indica el número.</td></tr>
-    <tr><td><code>select</code></td><td>Opció múltiple: <code>one</code> o <code>many</code>, quantes opcions pot marcar el lector en pantalla. Més d'un <code>[x]</code> ja vol dir <code>many</code>.</td></tr>
-    <tr><td><code>shuffle=false</code></td><td>Relacionar i ordenar: els elements s'imprimeixen en l'ordre escrit, sense barrejar-los.</td></tr>
-    <tr><td><code>bank</code></td><td>Buits: les respostes s'imprimeixen en un banc de paraules.</td></tr>
-    <tr><td><code>lines</code>, <code>area</code></td><td>Resposta oberta: quantes línies hi ha per escriure i quina pauta té l'espai.</td></tr>
-    <tr><td><code>mark</code></td><td>Marcar: com es marca una paraula a la resposta: <code>circle</code> (per defecte), <code>box</code>, <code>underline</code> o <code>highlight</code>.</td></tr>
-    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Sopa de lletres: el costat de la graella, les direccions en què van les paraules, i la graella sense la llista de paraules a sota.</td></tr>
+    <tr><td><code>type</code></td><td>Defineix el tipus d'exercici (detallats més avall). Sovint el pots ometre perquè el contingut ja el revela: una llista de tasques és <code>choice</code>, parelles amb <code>-&gt;</code> són <code>match</code>, un text amb <code>[[…]]</code> és <code>gaps</code> i qualsevol altre contingut és <code>open</code>. També s'accepten àlies habituals (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
+    <tr><td><code>style</code></td><td>Identificador d'un estil d'exercici. Si s'omet o no existeix, s'aplica el primer estil d'<code>exerciseStyles</code>.</td></tr>
+    <tr><td><code>title</code></td><td>Títol opcional que s'imprimeix en negreta just després del número.</td></tr>
+    <tr><td><code>#id</code></td><td>Àncora per poder referenciar l'exercici, com en un requadre: <code>:::exercise&#123;#volcans&#125;</code>.</td></tr>
+    <tr><td><code>n</code></td><td>Número fix per respectar la numeració d'una edició impresa; els exercicis següents continuen comptant des d'aquest valor.</td></tr>
+    <tr><td><code>level</code></td><td>Grau de dificultat, d'1 fins al màxim de l'estil (3 per defecte), mostrat amb marques després del número: <code>level=2</code> imprimeix ●●○.</td></tr>
+    <tr><td><code>icon</code></td><td>Identificadors de les icones d'activitat definides a l'estil, separats per espais: <code>icon="pencil pair"</code>.</td></tr>
+    <tr><td><code>example</code></td><td>Imprimeix el primer element ja resolt a manera de model i el deixa fora de les preguntes.</td></tr>
+    <tr><td><code>columns</code></td><td>En opció múltiple, disposa les opcions en horitzontal amb tantes columnes per fila com indiqui el número.</td></tr>
+    <tr><td><code>select</code></td><td>En opció múltiple, tria <code>one</code> o <code>many</code> per indicar quantes opcions pot marcar el lector en pantalla. Si hi ha més d'un <code>[x]</code>, s'assumeix <code>many</code>.</td></tr>
+    <tr><td><code>shuffle=false</code></td><td>En exercicis de relacionar i ordenar, manté els elements en l'ordre exacte en què s'han escrit, sense barrejar-los.</td></tr>
+    <tr><td><code>bank</code></td><td>En exercicis de buits, mostra les respostes barrejades dins d'un banc de paraules.</td></tr>
+    <tr><td><code>lines</code>, <code>area</code></td><td>En resposta oberta, determina quantes línies es reserven per escriure i quina pauta té l'espai.</td></tr>
+    <tr><td><code>mark</code></td><td>En exercicis de marcar paraules, tria com se senyala la resposta: <code>circle</code> (per defecte), <code>box</code>, <code>underline</code> o <code>highlight</code>.</td></tr>
+    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>En sopes de lletres, controla la mida de la graella, les direccions admeses i si s'amaga la llista de paraules de sota.</td></tr>
   </tbody>
 </table>
 
-Dins d'un exercici hi poden anar dos blocs més. `:::solution` … `:::` conté una solució desenvolupada o una resposta model, en qualsevol Markdown; no s'imprimeix mai dins de l'exercici i va allà on van les [solucions](#solucions). `:::hint` … `:::` conté una pista que les edicions en pantalla ofereixen quan el lector la demana; a la impressió no hi surt.
+A més, dins d'un exercici hi pots niar dos blocs auxiliars: `:::solution` … `:::` desa una solució desenvolupada o una resposta model en qualsevol Markdown —mai no s'imprimeix dins l'exercici, sinó al lloc triat per a les [solucions](#solucions)—; i `:::hint` … `:::` afegeix una pista que només apareix a les edicions digitals quan el lector la demana (en paper no s'imprimeix).
 
 ## Tipus d'exercici
 
-Les barreges parteixen d'una llavor: un exercici es barreja de la mateixa manera al canvas, al PDF, al visor HTML, a l'EPUB i a la clau de respostes. Si canvies `exercises.seed`, s'imprimeix una altra versió d'un examen.
+Totes les barreges són deterministes a partir d'una llavor: un mateix exercici es barreja idènticament al canvas, al PDF, al visor HTML, a l'EPUB i a la clau de respostes. Si canvies `exercises.seed`, obtens a l'instant una versió diferent d'un examen.
 
 ### Opció múltiple i vertader o fals
 
 #### Opció múltiple
 
-Una llista de tasques amb les opcions correctes marcades:
+Només cal escriure una llista de tasques marcant les opcions correctes amb `[x]`:
 
 ```md
 :::exercise
@@ -85,7 +89,7 @@ Quin és el planeta més proper al Sol?
 :::
 ```
 
-Les opcions s'imprimeixen una per línia, amb les etiquetes a), b), c), i quan una opció ocupa més d'una línia, la resta queda alineada sota el text. Per posar diverses preguntes en un sol exercici es fa una llista numerada: cada element és una pregunta, amb la seva llista de tasques sagnada a sota. Les preguntes es numeren 1., 2. i les opcions es componen sota cadascuna:
+Per defecte cada opció ocupa una línia amb l'etiqueta `a)`, `b)`, `c)`, i si una opció s'allarga més d'una línia, la continuació queda alineada sota el text. Per agrupar diverses preguntes dins del mateix exercici, crea una llista numerada amb la llista de tasques sagnada sota cada pregunta:
 
 ```md
 :::exercise{columns=3}
@@ -102,7 +106,7 @@ Encercla la resposta correcta.
 :::
 ```
 
-`columns=3` posa les opcions de tres en tres per fila. Les etiquetes i el signe que les segueix depenen de la llengua del document: a) en català, en anglès i en les altres llengües romàniques, A. en xinès, ア イ ウ en japonès, أ) ب) ج) en àrab. Un estil pot afegir davant de cada opció una casella o un cercle per marcar (`options.marker`) o, com als exàmens xinesos i japonesos, un parèntesi （　） després de la pregunta per escriure-hi la lletra (`options.bracket`).
+Amb `columns=3`, les opcions es col·loquen de tres en tres per fila. Les etiquetes s'adapten a la llengua del document: `a)` en català, anglès i la resta de llengües romàniques, `A.` en xinès, `ア イ ウ` en japonès i `أ) ب) ج)` en àrab. Des de l'estil també pots posar una casella o un cercle davant de cada opció (`options.marker`) o un parèntesi `（　）` rere la pregunta perquè l'alumne hi escrigui la lletra (`options.bracket`), com als exàmens xinesos i japonesos.
 
 #### Vertader o fals
 
@@ -115,11 +119,11 @@ Vertader o fals?
 :::
 ```
 
-Cada afirmació va numerada i acaba amb les dues respostes al final de la línia, cadascuna amb una casella: V □ F □. Un element marcat és vertader. Les lletres depenen de la llengua: V/F en català, castellà, francès, italià i portuguès, T/F en anglès, R/F en alemany, √/× en xinès, ○/× en japonès, صح/خطأ en àrab, Σ/Λ en grec i В/Н en rus. Un estil pot imprimir en lloc de les caselles un sol buit per escriure-hi la resposta (`trueFalse.look: 'bracket'`).
+Cada afirmació es numera i mostra al final de la línia les dues caselles corresponents (`V □ F □`), on un element marcat `[x]` indica que l'afirmació és certa. Les inicials segueixen l'idioma del llibre: `V`/`F` en català, castellà, francès, italià i portuguès, `T`/`F` en anglès, `R`/`F` en alemany, `√`/`×` en xinès, `○`/`×` en japonès, `صح`/`خطأ` en àrab, `Σ`/`Λ` en grec i `В`/`Н` en rus. Si l'estil defineix `trueFalse.look: 'bracket'`, en comptes de dues caselles imprimeix un sol espai entre parèntesis per escriure-hi la resposta.
 
 ### Buits i banc de paraules
 
-`[[resposta]]` és un buit, que s'imprimeix com una línia per escriure-hi:
+Qualsevol text tancat entre dobles claudàtors (`[[resposta]]`) es converteix en un buit sobre una línia per omplir:
 
 ```md
 :::exercise{bank}
@@ -133,15 +137,15 @@ Completa les frases amb les paraules del requadre.
 :::
 ```
 
-- `[[nou | 9]]`: un buit que accepta diverses respostes. La primera és la que imprimeix la clau.
-- `[[canto | (canta) | cantem]]`: una **tria dins de la línia**. Les opcions s'imprimeixen enmig del text, `(canto / canta / cantem)`, i la que va entre parèntesis és la correcta: el lector l'encercla.
-- `[[vaig]]{width=6}`: un buit de sis em d'amplada.
-- `[[{春天|chūn tiān}]]`: un ruby dins d'un buit imprimeix la lectura sobre el buit, també al llibre de l'alumne, que escriu els caràcters sota el pinyin (看拼音写词语) o el kana (漢字の書き取り).
-- `\|` és una barra literal dins d'una resposta, i `\[[`, dos claudàtors literals.
+- `[[nou | 9]]`: accepta diverses respostes vàlides; la primera és la que surt a la clau.
+- `[[canto | (canta) | cantem]]`: **tria dins de la línia**, que imprimeix `(canto / canta / cantem)` dins la frase i considera correcta l'opció entre parèntesis perquè el lector l'encercli.
+- `[[vaig]]{width=6}`: fixa l'amplada d'aquest buit a sis *em*.
+- `[[{春天|chūn tiān}]]`: un *ruby* dins d'un buit manté visible la lectura sobre la línia també a l'edició de l'alumne, pensat perquè escrigui els caràcters sota el pinyin (看拼音写词语) o el kana (漢字の書き取り).
+- `\|` i `\[[`: permeten escriure una barra vertical o uns dobles claudàtors literals.
 
-Tots els buits d'un exercici fan l'amplada de la resposta més llarga més 1,5 em, perquè la llargada de la línia no delati la resposta (`blank.width` ho canvia). `bank` imprimeix les respostes barrejades en un banc de paraules emmarcat, sota l'enunciat. Una línia `::bank[pedres | vent]` col·loca el banc allà on és escrita i hi afegeix les seves paraules, que no van a cap buit; la línia sola ja demana el banc. `[[…]]` només es llegeix dins d'un exercici: dos claudàtors en qualsevol altre lloc del llibre es queden tal com s'han escrit.
+Perquè la longitud de la ratlla no doni pistes, tots els buits d'un mateix exercici adopten l'amplada de la resposta més llarga més 1,5 *em* (ajustable amb `blank.width`). L'atribut `bank` afegeix un banc de paraules emmarcat amb totes les respostes barrejades sota l'enunciat; si escrius la línia `::bank[pedres | vent]`, el banc es col·loca en aquell punt exacte i incorpora aquestes paraules com a distractors (no cal repetir l'atribut `bank`). Tingues present que `[[…]]` només s'interpreta dins d'un exercici: a la resta del llibre queda com a text literal.
 
-Un exercici que comença directament amb el text, sense enunciat, posa el número al principi del primer paràgraf:
+Si un exercici comença directament amb el text, sense enunciat previ, el número es col·loca a l'inici del primer paràgraf:
 
 ```md
 :::exercise
@@ -153,7 +157,7 @@ Set dies fan una [[setmana]], i dotze mesos fan un [[any]].
 
 #### Relacionar
 
-Parelles escrites amb `->` (o `→`):
+Escriu cada parella amb `->` (o `→`):
 
 ```md
 :::exercise
@@ -167,7 +171,7 @@ Relaciona cada animal amb el lloc on viu.
 :::
 ```
 
-La columna de l'esquerra s'imprimeix en l'ordre escrit i la de la dreta barrejada, amb un punt al costat de cada element per unir-los amb una línia. `- -> Estable` afegeix a la columna de la dreta un element que no fa parella amb cap altre. Amb `match.look: 'letters'` la columna de la dreta porta lletres i cada element de l'esquerra té un parèntesi per escriure-hi la lletra. `shuffle=false` deixa la columna de la dreta tal com s'ha escrit.
+La columna esquerra manté l'ordre escrit i la dreta surt barrejada, amb un punt a cada element per unir-los amb un traç. Una línia sense element esquerre (`- -> Estable`) afegeix un distractor a la columna dreta. Amb `match.look: 'letters'`, la columna dreta es retola amb lletres i cada element de l'esquerra porta un parèntesi per apuntar-hi la lletra corresponent. Si no vols barrejar la columna dreta, afegeix `shuffle=false`.
 
 #### Classificar
 
@@ -181,7 +185,7 @@ Classifica els aliments segons la part de la planta d'on surten.
 :::
 ```
 
-Tots els elements van barrejats a un banc de paraules, i cada categoria té una columna (fins a quatre) amb el nom a dalt i línies pautades a sota. Els elements es poden separar amb comes, punts i comes, `、`, `，` o `،`.
+Tots els elements passen barrejats a un banc de paraules superior, i cada categoria rep la seva pròpia columna (fins a quatre) amb encapçalament i línies pautades a sota. Pots separar els elements amb comes, punts i comes, `、`, `，` o `،`.
 
 ### Ordenació
 
@@ -198,7 +202,7 @@ Ordena les etapes.
 :::
 ```
 
-La llista s'escriu en l'ordre correcte i s'imprimeix barrejada, cada element amb una casella per al seu número.
+Escriu la llista en l'ordre correcte; Postext la barreja automàticament i col·loca una casella al costat de cada element perquè l'alumne hi anoti la posició.
 
 #### Frases desordenades
 
@@ -211,7 +215,7 @@ Ordena les paraules per formar frases.
 :::
 ```
 
-Cada frase es talla per les barres (o pels espais, si no en té), els trossos s'imprimeixen barrejats amb barres entre ells, i a sota hi ha una línia per escriure-hi la frase.
+Cada frase es divideix per les barres `/` (o pels espais si no n'hi ha), els fragments es barregen separats per barres i a sota s'imprimeix una línia per reescriure la frase ordenada.
 
 ### Marcar paraules
 
@@ -221,7 +225,7 @@ Encercla els verbs: La nena [[rega]] les plantes i el Sol les [[escalfa]].
 :::
 ```
 
-El text s'imprimeix tal com és; les paraules entre `[[…]]` són les que cal marcar. A les respostes surten encerclades, o bé emmarcades, subratllades o ressaltades amb `mark=box|underline|highlight` al bloc, o paraula per paraula amb `[[rega]]{mark=underline}`. En pantalla es pot marcar qualsevol paraula del text, i una paraula marcada per error compta com a resposta incorrecta.
+El paràgraf s'imprimeix tal qual, i les paraules envoltades per `[[…]]` marquen els objectius que cal identificar. A les respostes apareixen encerclades per defecte, o bé emmarcades, subratllades o ressaltades si especifiques `mark=box|underline|highlight` al bloc —o paraula a paraula amb `[[rega]]{mark=underline}`. A les edicions en pantalla el lector pot clicar qualsevol paraula del text, i marcar-ne una d'equivocada penalitza com a error.
 
 ### Preguntes obertes i espai per escriure
 
@@ -235,9 +239,9 @@ La fan servir per fabricar el seu aliment.
 :::
 ```
 
-Després de l'enunciat hi ha línies pautades per escriure: tres per defecte, quatre en aquest cas amb `lines=4`. Si el cos és una llista, cada element té les seves línies. `area` canvia la pauta: `lines`, `dots`, `grid` (paper quadriculat), `seyes` (la pauta escolar francesa), `tianzige` (田字格, els quadrats on els alumnes xinesos escriuen els caràcters), `box` (un marc buit, per fer-hi un dibuix) o `none`. El `:::solution` és la resposta model: s'imprimeix amb les solucions i, en una edició del professorat, s'escriu sobre les línies. En pantalla, `area=none` al bloc no deixa on escriure: serveix per a un exercici que es fa en veu alta o amb un company. Un estil amb `area.kind` a `none` només dibuixa la zona sense pautar.
+Sota l'enunciat s'imprimeixen tres línies pautades per defecte (quatre en aquest exemple amb `lines=4`); si el cos és una llista, cada element rep les seves pròpies línies. L'atribut `area` permet escollir la pauta: `lines`, `dots`, `grid` (quadrícula), `seyes` (pauta escolar francesa), `tianzige` (田字格, els quadres d'escriptura xinesa), `box` (marc buit per dibuixar) o `none`. El bloc `:::solution` fa de resposta model: apareix al solucionari i, a l'edició del professorat, s'imprimeix directament sobre les línies. En pantalla, posar `area=none` al bloc amaga el camp d'escriptura (ideal per a activitats orals o en parella), mentre que definir `area.kind` a `none` dins l'estil simplement dibuixa la zona sense pauta.
 
-`cells` dona als quadres (`grid` o `tianzige`, quadrícula quan l'estil ratlla línies) aquest nombre de caselles: `cells=4`. Diversos nombres posen grups l'un al costat de l'altre, a un quadre de distància, un per paraula, que passen a la línia següent en arribar al final: `cells="2 2 3"`. L'edició del professor escriu la resposta model un caràcter per quadre, grup rere grup.
+L'atribut `cells` fixa el nombre exacte de caselles en pautes de quadres (`grid` o `tianzige`, i quadrícula quan l'estil ratlla línies), per exemple `cells=4`. Si indiques diversos nombres (`cells="2 2 3"`), es formen grups separats per un quadre —un per paraula— que salten de línia en arribar al marge; a l'edició del professorat, la resposta model s'hi escriu caràcter per casella, grup rere grup.
 
 ### Sopes de lletres i mots encreuats
 
@@ -254,7 +258,7 @@ Troba aquestes paraules.
 :::
 ```
 
-Les paraules es col·loquen en una graella de lletres i la llista s'imprimeix a sota (`hidden` la treu). La graella creix fins que hi cap la paraula més llarga; `size` en fixa el costat. `directions` accepta `across`, `down`, `diagonal` i `backwards`; per defecte, les paraules van en horitzontal, en vertical i en diagonal. Les lletres es componen en majúscules si l'estil no diu el contrari. Si una paraula no es pot col·locar, surt un avís.
+Les paraules s'amaguen dins d'una graella de lletres amb la llista a sota (afegeix `hidden` per ocultar-la). La graella s'amplia automàticament fins a encabir-hi la paraula més llarga, però amb `size` en fixes el costat exacte. `directions` admet `across`, `down`, `diagonal` i `backwards` (per defecte horitzontal, vertical i diagonal). Les lletres van en majúscules llevat que l'estil indiqui el contrari, i si alguna paraula no hi cap, el motor emet un avís.
 
 #### Mots encreuats
 
@@ -269,7 +273,7 @@ Resol els mots encreuats.
 :::
 ```
 
-Cada entrada és una paraula i la seva definició. El motor construeix la graella, numera la primera casella de cada paraula i imprimeix les definicions a sota en dues llistes encapçalades en la llengua del document (Horitzontals i Verticals en català, Across i Down en anglès, ヨコのカギ i タテのカギ en japonès).
+Només has de donar cada paraula seguida de la seva definició. Postext construeix la graella, numera les caselles inicials i separa les definicions en dues llistes amb títols en l'idioma del document (*Horitzontals* i *Verticals* en català, *Across* i *Down* en anglès, `ヨコのカギ` i `タテのカギ` en japonès).
 
 ### Operacions en vertical
 
@@ -284,33 +288,35 @@ Calcula.
 :::
 ```
 
-Cada operació es compon en caselles, tal com l'escriu un alumne: les xifres en columnes, el signe a l'esquerra, una ratlla i caselles buides per al resultat, amb un màxim de quatre operacions per fila. En una pàgina de dreta a esquerra, cada operació conserva les xifres d'esquerra a dreta i les operacions se succeeixen de dreta a esquerra. Els signes que es llegeixen són `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` i `/`, amb nombres enters o decimals (`12,5 + 3,75`): en una suma o una resta les comes queden una sota l'altra, i una divisió per un decimal no es llegeix. La divisió segueix la convenció escolar de la llengua del document, i `arithmetic.division` en tria una altra:
+Cada operació es compon dins d'una quadrícula exactament com l'escriuria un alumne: xifres encolumnades, signe a l'esquerra, ratlla i caselles buides per al resultat, amb fins a quatre operacions per fila. En pàgines de dreta a esquerra, els dígits mantenen l'ordre d'esquerra a dreta mentre que les operacions se succeeixen de dreta a esquerra. El motor reconeix `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` i `/`, amb nombres enters o decimals (`12,5 + 3,75`): en sumes i restes alinea les comes una sota l'altra (la divisió per un divisor decimal no s'admet).
 
-- `potence`: el dividend a l'esquerra, el divisor a la dreta dins d'un angle en forma de L, el quocient sota el divisor i el residu a baix de tot. Llibres en català, castellà, francès, italià i portuguès.
-- `bracket`: el divisor a l'esquerra, el dividend sota una clau i el quocient a sobre. Llibres en anglès, xinès, japonès i àrab.
-- `inline`: `864 : 4 =` i les caselles del quocient a la mateixa línia, amb els passos a sota. Llibres en alemany.
+La caixa de la divisió adopta per defecte la convenció escolar de la llengua del document, i la pots canviar amb `arithmetic.division`:
 
-Una multiplicació per un nombre de dues xifres o més imprimeix una fila per cada producte parcial, cadascuna un lloc més a l'esquerra, i el resultat sota una segona ratlla (`arithmetic.partialProducts: false` deixa només el resultat). Sota una divisió l'estil deixa files per als càlculs: el producte de cada pas i el que queda, o només el que queda quan la resta es fa de cap, com s'escriu als llibres catalans, castellans i italians (`arithmetic.working`).
+- `potence`: dividend a l'esquerra, divisor a la dreta dins d'un angle en L, quocient sota el divisor i residu a baix (tradició catalana, castellana, francesa, italiana i portuguesa).
+- `bracket`: divisor a l'esquerra, dividend sota una clau i quocient a sobre (tradició anglesa, xinesa, japonesa i àrab).
+- `inline`: `864 : 4 =` amb les caselles del quocient a la mateixa línia i els passos a sota (tradició alemanya).
+
+En multiplicacions amb un factor de dues o més xifres s'afegeix una fila per a cada producte parcial, desplaçada cap a l'esquerra, i el resultat sota una segona ratlla (`arithmetic.partialProducts: false` mostra només el resultat). En divisions, `arithmetic.working` reserva files per als passos intermedis: tant el producte i el residu de cada pas com únicament els residus quan la resta es fa mentalment, tal com s'ensenya als llibres catalans, castellans i italians.
 
 ### Un primer exemple resolt
 
-`example` imprimeix resolt el primer element, en el color de les respostes: el primer buit omplert, l'opció correcta de la primera pregunta encerclada, la primera parella unida, la primera frase escrita. En pantalla, aquest element no es pregunta, i la seva resposta no entra al banc de paraules.
+Afegint l'atribut `example`, el primer element apareix resolt en el color de les respostes (el primer buit omplert, la primera opció encerclada, la primera parella enllaçada o la primera frase escrita). A les edicions digitals aquest element no es qualifica i la seva resposta queda fora del banc de paraules.
 
 ## Numeració, referències i dificultat
 
-Els exercicis es numeren 1, 2, 3 dins de cada capítol. La resta depèn de l'estil: un número sol en negreta seguit de punt (per defecte) o dins d'un cercle, un quadrat o un quadrat arrodonit (`number.shape`), una paraula al davant («Exercici 3» amb `number.label: true`, en la llengua del document), el sistema de numerals (`number.format`, per exemple els xinesos 一、二、), una plantilla que hi afegeix el capítol (`'{h1}.{n}'`) i el punt on el compte torna a començar (`number.resetOn`: a cada capítol, a cada secció o mai). Els estils que tenen el mateix `number.counter` comparteixen el compte, i un llibre el continua d'un capítol a l'altre.
+Per defecte els exercicis es numeren 1, 2, 3 dins de cada capítol, però l'estil et permet ajustar-ho tot: el número sol en negreta amb punt, tancat dins d'un cercle, un quadrat o un quadrat arrodonit (`number.shape`), precedit d'una etiqueta en la llengua del document com «Exercici 3» (`number.label: true`), en altres sistemes de numerals (`number.format`, com els xinesos `一、二、`), amb una plantilla que inclogui el capítol (`'{h1}.{n}'`) o triant quan es reinicia el comptador (`number.resetOn`: a cada capítol, a cada secció o mai). Els estils que comparteixen `number.counter` comparteixen numeració, i en un llibre el comptador continua d'un capítol al següent.
 
-`n=12` en un bloc dona el número 12 a aquell exercici, i els següents continuen pel 13. `#id` fa que l'exercici es pugui citar amb `:ref`, que n'imprimeix el nom, «Exercici 3» (la paraula de `number.label` si l'estil la defineix; si no, la de la llengua del document). `style=number` imprimeix 3, `style=title` el `title` del bloc (o el nom si no en té) i `style=page` la pàgina. La referència arriba també als exercicis d'altres capítols del llibre. `level` i `icon` s'imprimeixen després del número: són les marques de dificultat i les icones d'activitat que defineix l'estil.
+Si vols forçar un número concret en un bloc, escriu `n=12` i els següents seguiran pel 13. Amb un identificador `#id` podràs citar l'exercici des de qualsevol capítol amb `:ref`: imprimeix el nom complet («Exercici 3», usant `number.label` o l'etiqueta de la llengua), o bé només el número (`style=number`), el `title` (`style=title`) o la pàgina (`style=page`). Els atributs `level` i `icon` dibuixen rere el número les marques de dificultat i les icones d'activitat definides a l'estil.
 
 ## Solucions
 
 ### La clau de respostes
 
-Cada exercici de resposta tancada té una clau feta amb les seves respostes: l'opció correcta (`b) Mercuri`), els buits per ordre (`1 aigua · 2 aliment · 3 insectes`), V o F per a cada afirmació, les parelles, l'ordre, les frases, les paraules dels mots encreuats amb els seus números i els resultats de les operacions. Amb el format `full` (el per defecte), després de la clau ve el `:::solution` de l'exercici. Un exercici de resposta oberta no té clau: la seva solució és la resposta model.
+Tots els exercicis de resposta tancada generen automàticament la seva clau: l'opció correcta (`b) Mercuri`), els buits ordenats (`1 aigua · 2 aliment · 3 insectes`), `V` o `F` per afirmació, les parelles, l'ordre, les frases, les paraules numerades dels mots encreuats o els resultats de les operacions. Amb el format `full` (per defecte), qualsevol `:::solution` s'imprimeix tot seguit de la clau. Els exercicis de resposta oberta, en canvi, mostren directament la resposta model.
 
 ### On s'imprimeixen les solucions
 
-Ho decideix `exercises.solutions.placement` per a tot el llibre, i un estil ho pot canviar per als seus exercicis.
+El paràmetre `exercises.solutions.placement` decideix la ubicació global al llibre, tot i que qualsevol estil la pot sobreescriure per als seus exercicis:
 
 <table>
   <thead>
@@ -320,15 +326,15 @@ Ho decideix `exercises.solutions.placement` per a tot el llibre, i un estil ho p
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>Cap solució impresa (per defecte). Les edicions en pantalla sí que les tenen.</td></tr>
-    <tr><td><code>after</code></td><td>La solució just després del seu exercici, amb un cos de lletra més petit.</td></tr>
-    <tr><td><code>inverted</code></td><td>El mateix requadre, capgirat, com fan els llibres de passatemps i les revistes infantils.</td></tr>
-    <tr><td><code>chapterEnd</code></td><td>Totes les solucions del capítol al final, sota un títol en la llengua del document (Solucions, Solutions, Soluciones, Lösungen, 参考答案…), cadascuna després del número del seu exercici.</td></tr>
-    <tr><td><code>directive</code></td><td>Només allà on el capítol escriu <code>:::solutions</code>.</td></tr>
+    <tr><td><code>none</code></td><td>No imprimeix solucions en paper (valor per defecte). Les edicions digitals continuen tenint-les disponibles.</td></tr>
+    <tr><td><code>after</code></td><td>Col·loca la solució immediatament després de l'exercici, en un cos de lletra més petit.</td></tr>
+    <tr><td><code>inverted</code></td><td>El mateix bloc, girat cap per avall, a l'estil dels quaderns de passatemps i revistes infantils.</td></tr>
+    <tr><td><code>chapterEnd</code></td><td>Agrupa totes les solucions al final del capítol sota un encapçalament en l'idioma del document (<em>Solucions</em>, <em>Solutions</em>, <em>Soluciones</em>, <em>Lösungen</em>, <em>参考答案</em>…), cadascuna precedida pel seu número.</td></tr>
+    <tr><td><code>directive</code></td><td>Imprimeix les solucions únicament allà on escriguis <code>:::solutions</code>.</td></tr>
   </tbody>
 </table>
 
-Amb `directive`, una línia `:::solutions` imprimeix les solucions dels exercicis anteriors que encara no s'han imprès; `title="…"` en canvia el títol. `:::solutions{scope="book"}`, en un capítol propi al final del llibre, imprimeix la clau i les solucions de tots els exercicis, capítol per capítol:
+En mode `directive`, cada `:::solutions` recull les solucions dels exercicis anteriors encara no impresos (amb `title="…"` en canvies l'encapçalament). Si vols un solucionari global en un capítol final, fes servir `:::solutions{scope="book"}`, que llista totes les claus i solucions capítol a capítol:
 
 ```md
 # Respostes
@@ -342,27 +348,31 @@ Amb `directive`, una línia `:::solutions` imprimeix les solucions dels exercici
 { "exercises": { "edition": "teacher" } }
 ```
 
-Amb aquest ajust, cada resposta s'imprimeix al seu lloc en el color de les respostes (un vermell magenta si l'estil no fixa `answers.color`): els buits omplerts, les opcions correctes encerclades o amb la casella plena, la casella V o F plena, les línies de les parelles dibuixades, els números a les caselles d'ordenar, les frases i les paraules classificades sobre les seves línies, la resposta model d'una pregunta oberta sobre les línies, i les paraules dels mots encreuats i els resultats de les operacions a les seves caselles.
+Activar l'edició del professorat imprimeix cada resposta directament al seu lloc i destacada amb el color de respostes (un vermell magenta per defecte, personalitzable amb `answers.color`): buits omplerts, opcions correctes encerclades o marcades, caselles `V`/`F` plenes, línies d'unió dibuixades, números dins les caselles d'ordenar, frases i paraules classificades sobre les seves línies, respostes model escrites a les pautes obertes, paraules dins dels mots encreuats i resultats als càlculs en vertical.
 
 ## Comprovacions
 
-El tauler **Revisió** del Sandbox i `collectContentWarnings` informen del que el motor no pot llegir:
+El tauler **Revisió** del Sandbox i la funció `collectContentWarnings` t'avisen de qualsevol bloc que el motor no pugui interpretar:
 
-- `exerciseUnknownType`: un `type` que no és cap dels dotze.
-- `exerciseUnknownStyle`: un `style` que no correspon a cap estil d'exercici (s'aplica el primer estil).
-- `exerciseNoAnswer`: un exercici de resposta tancada sense res per corregir: una pregunta sense cap opció marcada, buits sense `[[…]]`, un exercici de relacionar sense parelles.
-- `exerciseUnreadItem`: un element de llista que el tipus de l'exercici no sap llegir, com un element de relacionar sense `->` o una operació que no consta de dos nombres enters i un signe.
-- `exerciseWordUnplaced`: una paraula que no s'ha pogut col·locar en una sopa de lletres o en uns mots encreuats.
-- `exerciseNested`: un exercici dins d'un altre.
-- `solutionOutside`: un `:::solution` o un `:::hint` fora d'un exercici. No imprimeix res.
+- `exerciseUnknownType`: un `type` que no correspon a cap dels dotze tipus admesos.
+- `exerciseUnknownStyle`: un `style` inexistent (el motor aplica el primer estil disponible).
+- `exerciseNoAnswer`: un exercici tancat sense res a corregir (una pregunta sense `[x]`, buits sense `[[…]]` o un exercici de relacionar sense parelles).
+- `exerciseUnreadItem`: un element de llista mal format per al tipus triat, com una línia de relacionar sense `->` o una operació que no té dos nombres i un signe reconegut.
+- `exerciseWordUnplaced`: una paraula que no ha pogut encaixar en una sopa de lletres o en uns mots encreuats.
+- `exerciseNested`: un exercici niat dins d'un altre.
+- `solutionOutside`: un bloc `:::solution` o `:::hint` escrit fora d'un exercici (no s'imprimeix).
 
 ## Exercicis en HTML i EPUB
 
-Al visor HTML i als llibres EPUB els exercicis es poden respondre. El lector escriu als buits i fa clic a les opcions, a les afirmacions, als punts per unir i a les caselles d'una graella; després pot comprovar les respostes, veure la solució o tornar a començar. Les respostes correctes i les incorrectes es mostren amb un color i una marca (`digital.correctColor`, `digital.wrongColor`) i s'anuncien als lectors de pantalla. Les respostes es desen al navegador, per a cada llibre, i el lector les retroba a la visita següent (`exercises.digital.persist`). Amb `exercises.digital.check: 'instant'` cada resposta es comprova tan bon punt s'escriu; amb `exercises.digital.interactive: false` les pàgines queden com les impreses. Un EPUB porta sempre la clau de respostes, sigui quina sigui la ubicació de les solucions a la impressió, perquè un sistema de lectura que no executa scripts també tingui les respostes. En un EPUB de maquetació fluida les quadrícules i les zones d'escriptura creixen amb el text del lector, i en una pàgina de dreta a esquerra les caselles que es responen segueixen la quadrícula reflectida. Les parelles s'uneixen fent clic en un punt i després en l'altre, o arrossegant de l'un a l'altre, i les paraules d'un exercici de classificar s'arrosseguen a la seva columna o es trien en un menú. La barra només porta els botons que fan alguna cosa: no surt «Comprova» si no hi ha res a comprovar, ni «Mostra la solució» si no hi ha solució, ni cap barra quan no hi ha res a respondre.
+Al visor HTML i als llibres EPUB, cada exercici cobra vida: el lector omple buits, clica opcions, marca afirmacions, uneix parelles (clicant un punt i l'altre o arrossegant), arrossega paraules a la seva columna o les tria en un menú, i omple caselles de graella. Després pot comprovar els encerts, consultar la solució o reiniciar l'activitat. La barra d'accions mostra només els botons útils en cada cas —no apareix «Comprova» si no hi ha res corregible, ni «Mostra la solució» si no n'hi ha cap, ni cap barra si no hi ha res a respondre.
 
-Per a un examen, el llibre o un estil d'exercici poden limitar un intent: quantes vegades es comprova (`digital.maxChecks`), si es pot tornar a començar i quantes vegades (`digital.reset`, `digital.maxResets`) i quan apareix la solució (`digital.showSolution`). Els botons diuen quantes comprovacions i quants reinicis queden. Vegeu [Avaluació](/ca/docs/configuration-exercises#avaluació).
+Els encerts i errors es destaquen amb color i marca (`digital.correctColor` i `digital.wrongColor`) i s'anuncien als lectors de pantalla. Les respostes es desen localment al navegador per a cada llibre (`exercises.digital.persist`) perquè el lector les retrobi en tornar. Amb `exercises.digital.check: 'instant'`, la correcció és immediata a mesura que escriu; amb `exercises.digital.interactive: false`, les pàgines es mostren estàtiques com en paper.
 
-La pantalla pot donar als exercicis una forma pròpia amb `htmlViewer.overrides`, que es fusiona amb la configuració del llibre abans que el visor HTML faci la maquetació. La impressió conserva la seva:
+Els EPUB inclouen sempre la clau de respostes —sigui quina sigui la configuració per a impressió— perquè qualsevol lector que no executi scripts continuï oferint les solucions. A més, en un EPUB de maquetació fluida les quadrícules i àrees d'escriptura s'expandeixen amb el text del lector, i en pàgines de dreta a esquerra les caselles interactives respecten la quadrícula reflectida.
+
+Si estàs preparant un examen, el llibre o l'estil poden limitar cada intent: màxim de comprovacions (`digital.maxChecks`), si es permet reiniciar i quantes vegades (`digital.reset`, `digital.maxResets`) i en quin moment es mostra la solució (`digital.showSolution`). Els botons indiquen quants intents queden disponibles (consulta [Avaluació](/ca/docs/configuration-exercises#avaluació)).
+
+També pots adaptar la presentació en pantalla sense tocar la versió impresa mitjançant `htmlViewer.overrides`, que es fusiona amb la configuració abans que el visor HTML compongui el llibre:
 
 ```ts
 const config: PostextConfig = {
@@ -380,7 +390,9 @@ const config: PostextConfig = {
 
 ## Exercicis en un paquet SCORM
 
-Un paquet SCORM (la pestanya **SCORM** del Sandbox, o `postext-scorm` des del codi) porta els exercicis com el visor HTML i n'envia els resultats al sistema de gestió de l'aprenentatge on s'executa. Cada part del llibre que segueix l'LMS informa d'una puntuació (les respostes qualificades correctes sobre el total, segons l'última comprovació de cada exercici), de si s'ha completat (totes les pàgines vistes i tots els exercicis comprovats) i, amb `exercises.digital.passingScore`, de si s'ha aprovat. Cada comprovació també s'escriu com una interacció, amb la resposta del lector i la correcta. Les respostes i les comprovacions gastades es desen a l'LMS, de manera que els límits d'un intent es mantenen d'una visita a l'altra i d'un dispositiu a l'altre. Vegeu [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm).
+Un paquet SCORM —generat des de la pestanya **SCORM** del Sandbox o amb `postext-scorm` des del codi— inclou els mateixos exercicis interactius que el visor HTML i n'envia automàticament els resultats a la plataforma d'aprenentatge (LMS). Cada mòdul que segueix l'LMS comunica la puntuació (respostes correctes sobre el total segons la darrera comprovació de cada exercici), l'estat de compleció (totes les pàgines visitades i tots els exercicis comprovats) i, si defineixes `exercises.digital.passingScore`, si l'alumne ha superat la prova.
+
+Cada comprovació queda registrada com a interacció amb la resposta de l'alumne i la resposta correcta. Com que tant les respostes com el comptador de comprovacions es desen directament a l'LMS, els límits d'intent es mantenen entre sessions i dispositius (consulta [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm)).
 
 ## Estils d'exercici
 
@@ -398,4 +410,4 @@ const config: PostextConfig = {
 };
 ```
 
-Tots els camps d'un estil, amb el tipus i el valor per defecte, són a [Configuració › Exercicis](/ca/docs/configuration-exercises). Un estil pren el marc d'un [estil de requadre](/ca/docs/configuration-callouts) (`box`), de manera que un exercici pot anar dins d'una caixa amb fons de color i una franja com qualsevol altre requadre del llibre. La [skill postext-port](/ca/docs/skill) segueix aquests mateixos passos quan porta a Postext els exercicis d'un llibre de text o d'un quadern d'activitats.
+Tens la llista completa de propietats, tipus i valors per defecte a [Configuració › Exercicis](/ca/docs/configuration-exercises). A més, qualsevol estil d'exercici pot heretar el marc d'un [estil de requadre](/ca/docs/configuration-callouts) (`box`) per vestir-lo amb fons de color, vores o franges com la resta de caixes del llibre. La [skill postext-port](/ca/docs/skill) aplica exactament aquesta mateixa arquitectura quan migra a Postext els exercicis d'un llibre de text o d'un quadern existent.

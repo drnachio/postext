@@ -3,27 +3,31 @@
 export const metadata = {
   title: 'Tintas especiales y troqueles',
   sidebarTitle: 'Tintas especiales y troqueles',
-  description: 'Quintas tintas, tintas metálicas y fluorescentes, estampación en caliente, blanco opaco y barniz como tintas planas con acabado, y troqueles: huecos que atraviesan una o varias hojas, esquinas redondeadas y libros con forma, la línea de troquel en el PDF, el preflight y cómo los muestra cada visor',
+  description: 'Cómo trabajar en Postext con tintas directas, metálicas, fluorescentes, blanco opaco, barniz selectivo, estampación en caliente y troqueles físicos: huecos a través de una o varias hojas, esquinas redondeadas, libros con silueta, separación de planchas en PDF, preflight y visualización en pantalla y Folio.',
   lang: 'es',
   lastUpdated: '2026-11-14',
   readingTime: '14 min',
   order: 41,
-  plainSummary: "Esta página trata de lo que la imprenta añade a un libro además de las cuatro tintas de siempre. Una quinta tinta puede ser un color corporativo exacto, un oro o una plata, una estampación brillante, una tinta fluorescente muy viva, un blanco para papel kraft o de color, o un barniz transparente. Cada una es un color del libro marcado con lo que es, y el PDF la entrega a la imprenta en su propia plancha. Un troquel corta un hueco en las hojas, redondea las esquinas o da al libro una forma. Los huecos se definen en la configuración, el texto los rodea y el PDF dibuja la línea que sigue el troquel.",
+  plainSummary: "Cuando un libro necesita ir más allá de la cuatricromía habitual, Postext te permite añadir tintas especiales y troqueles físicos sin salir de tu flujo editorial. Puedes declarar tintas directas Pantone, metálicas, fluorescentes, blanco opaco para papeles de color, barniz selectivo o estampación metálica, y cada una se exporta en su propia plancha lista para imprenta. También puedes definir ventanas, huecos que atraviesan varias hojas, esquinas redondeadas o libros con silueta propia: el motor hace que el texto rodee cada corte automáticamente y traza la línea de troquel en el PDF. Esta guía explica cómo configurar acabados y troqueles, cómo validarlos con el preflight y cómo previsualizarlos en el Sandbox y en Folio.",
 };
 
 # Tintas especiales y troqueles
 
-**Una tinta especial es una tinta plana con acabado. Un troquel es una forma de la configuración que se corta a través de las hojas.**
+**Una tinta especial es una tinta plana acompañada de un acabado. Un troquel es una forma definida en la configuración que la cuchilla corta a través de las hojas.**
 
-Los dos pertenecen a la forma del libro, así que los dos van en la configuración. Un acabado nunca mueve una línea: la maquetación ve un color, el PDF ve una tinta en su propia plancha y cada visor decide cómo mostrarla. Un troquel sí cambia la página, porque el texto se aparta del hueco, pero el Markdown solo nombra el troquel donde el contenido lo pide.
+Tanto las tintas especiales como los troqueles pertenecen al diseño físico del libro, por lo que se configuran en los ajustes del proyecto. Un acabado nunca altera la composición del texto: el maquetador solo ve un color, el PDF separa esa tinta en su propia plancha de imprenta y cada visor elige la mejor manera de representarla en pantalla. Un troquel, en cambio, sí interactúa con la maquetación —el texto corrido rodea automáticamente cada hueco—, aunque tu Markdown solo tiene que mencionarlo en los pasajes que piden una página troquelada.
+
+<Illustration name="SpecialInksDieCuts" data='{"title":"Planchas de tintas especiales y exclusión de texto en troqueles","desc":"El PDF separa CMYK, tintas planas, barnices o estampaciones y la línea de troquel; además, el motor rodea automáticamente cualquier hueco troquelado.","caption":"Separa tintas especiales para imprenta y deja que el texto rodee los troqueles sin chocar jamás con el corte.","platesTitle":"Separación de planchas y acabados","cmykPlate":"Cuatricromía base del libro","spotPlate":"Tinta directa Pantone / color corporativo","varnishPlate":"Barniz selectivo o estampación metálica","dieLinePlate":"Trazo vectorial de corte y hendido","cutoutTitle":"Troquel con flujo inteligente","cutoutSub":"dieCuts + área de respeto","dieHole":"Hueco","textWrap":"El texto rodea el troquel automáticamente"}' />
 
 <YouTubeVideo film="specialInks" />
 
 ## Quintas tintas
 
-Una quinta tinta es cualquier tinta que el trabajo imprime además del cian, el magenta, el amarillo y el negro: un Pantone que tiene que coincidir exactamente, un color corporativo que prepara el fabricante de tintas o una de las tintas especiales de más abajo. En Postext es una tinta plana, un color con `model: 'spot'` cuyo `spot` nombra la tinta, da su aspecto al 100 % en CMYK (el equivalente que muestra una prueba) y su tono. Un archivo CMYK o PDF/X la imprime en una plancha `Separation` con el nombre de la tinta; la pantalla y un archivo RGB pintan su `hex`. [Tintas planas](/es/docs/configuration-pdf-output#tintas-planas) explica el modelo completo.
+Llamamos quinta tinta a cualquier tinta adicional que entra en máquina aparte del cian, magenta, amarillo y negro: un Pantone corporativo que debe reproducirse con fidelidad exacta, una mezcla directa fabricada a medida o cualquiera de las tintas con acabado especial que veremos a continuación.
 
-La [tabla de tintas](/es/docs/configuration-pdf-output#la-tabla-de-tintas) (`print.inks`) describe cada tinta tal como la recibirá la imprenta, la llamen como la llamen los colores, las imágenes SVG y los archivos importados: el nombre de su plancha, sus alias, si se imprime en cuatricromía, su equivalente, su sobreimpresión y, en una tinta especial, su acabado.
+En Postext se declara como una tinta plana: un color con `model: 'spot'` cuyo objeto `spot` indica el nombre de la tinta, su equivalente al 100 % en CMYK (para pruebas) y su porcentaje de trama. Al exportar a CMYK o PDF/X, Postext genera su propia plancha `Separation` con el nombre de la tinta; en pantalla y en PDFs RGB se pinta su valor `hex`. Puedes consultar el modelo completo en [Tintas planas](/es/docs/configuration-pdf-output#tintas-planas).
+
+Por su parte, la [tabla de tintas](/es/docs/configuration-pdf-output#la-tabla-de-tintas) (`print.inks`) actúa como el inventario definitivo para la imprenta, unificando cómo se exportará cada tinta vengan de donde vengan las muestras (paleta, SVG o archivos importados): el nombre de la plancha, sus alias, si debe mantenerse directa o convertirse a cuatricromía, su equivalente CMYK, la sobreimpresión y su acabado especial.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -42,7 +46,7 @@ const config: PostextConfig = {
 
 ## Acabados
 
-Una tinta plana sin acabado es una tinta corriente. Con acabado, es una tinta especial:
+Una tinta plana sin `finish` es un color directo convencional. En cuanto le añades un acabado, pasa a comportarse como una tinta especial con reglas físicas propias:
 
 <table>
   <thead>
@@ -53,22 +57,22 @@ Una tinta plana sin acabado es una tinta corriente. Con acabado, es una tinta es
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>metallic</code></td><td>Una tinta con pigmento metálico: oro, plata, cobre (Pantone 871–877 C, las series 8000 y 10000).</td><td><code>satin</code> por defecto, o <code>gloss</code> o <code>matte</code></td></tr>
-    <tr><td><code>foil</code></td><td>Estampación en caliente: una lámina que un grabado caliente fija en el pliego después de imprimir. La plancha es el original con el que se hace el grabado.</td><td><code>gloss</code> por defecto, o <code>satin</code> o <code>matte</code></td></tr>
-    <tr><td><code>fluorescent</code></td><td>Una tinta más viva que cualquier mezcla de cuatricromía (Pantone 801–814 C).</td><td>ninguno</td></tr>
-    <tr><td><code>white</code></td><td>Un blanco opaco, para papel kraft, papel de color o film, normalmente debajo de los colores.</td><td>ninguno</td></tr>
-    <tr><td><code>varnish</code></td><td>Una capa transparente sobre zonas concretas (barniz UVI con reserva, un barniz mate o de tacto suave).</td><td><code>gloss</code> por defecto, o <code>satin</code>, <code>matte</code> o <code>softTouch</code></td></tr>
+    <tr><td><code>metallic</code></td><td>Tinta con pigmento metálico —oro, plata o cobre (Pantone 871–877 C y las series 8000 y 10000)—.</td><td><code>satin</code> por defecto, o bien <code>gloss</code> o <code>matte</code></td></tr>
+    <tr><td><code>foil</code></td><td>Estampación en caliente: lámina metálica o pigmentada fijada mediante un cliché térmico tras imprimir. La plancha sirve como arte final para grabar el cliché.</td><td><code>gloss</code> por defecto, o bien <code>satin</code> o <code>matte</code></td></tr>
+    <tr><td><code>fluorescent</code></td><td>Tinta de alta luminosidad fuera de la gama CMYK (Pantone 801–814 C).</td><td>ninguno</td></tr>
+    <tr><td><code>white</code></td><td>Blanco opaco para imprimir sobre papel kraft, soportes oscuros o film, habitualmente como cama bajo el resto de colores.</td><td>ninguno</td></tr>
+    <tr><td><code>varnish</code></td><td>Capa transparente aplicada con reserva sobre zonas concretas (barniz UVI brillo, mate o tacto suave).</td><td><code>gloss</code> por defecto, o bien <code>satin</code>, <code>matte</code> o <code>softTouch</code></td></tr>
   </tbody>
 </table>
 
 ```ts
 interface InkFinish {
   kind: 'metallic' | 'foil' | 'fluorescent' | 'white' | 'varnish';
-  sheen?: 'gloss' | 'satin' | 'matte' | 'softTouch';   // No cuenta en las tintas fluorescentes ni en el blanco.
+  sheen?: 'gloss' | 'satin' | 'matte' | 'softTouch';   // No se aplica a tintas fluorescentes ni al blanco.
 }
 ```
 
-El acabado se pone en la tinta plana (`spot.finish`) o en la entrada de la tinta en la tabla de tintas (`print.inks[].finish`); manda el de la tabla. La tabla es el sitio para una tinta que no definen los colores: un SVG o un archivo importado que nombra `Gold` recibe ahí su acabado metálico. Un tipo de acabado que Postext no conoce se descarta, y también un brillo que no corresponde: ninguno en una tinta fluorescente o blanca, y el tacto suave solo en un barniz.
+Puedes asignar el acabado directamente en la muestra de color (`spot.finish`) o centralizarlo en la tabla de tintas (`print.inks[].finish`), donde prevalece siempre lo indicado en la tabla. Esta última resulta imprescindible cuando el nombre de la tinta llega dentro de un SVG o un archivo importado (por ejemplo, una tinta llamada `Gold` a la que asignas acabado metálico). Si introduces un tipo de acabado desconocido —o un brillo incompatible, como cualquier brillo en blanco/fluorescente o `softTouch` fuera de un barniz—, Postext lo descarta de forma segura.
 
 ```ts
 const config: PostextConfig = {
@@ -91,44 +95,44 @@ const config: PostextConfig = {
 
 ### Cómo se imprime una tinta especial
 
-- **Una plancha propia.** Cada tinta especial se imprime en su propia `Separation`, con el nombre de plancha que le da la tabla de tintas (`pdfName` o, si no, su nombre). Nunca pasa a cuatricromía, salvo que su entrada en la tabla de tintas diga `output: 'process'`.
-- **Sobreimpresión.** El blanco y el barniz sobreimprimen salvo que `overprint: false` diga lo contrario, en el color o en la tabla de tintas: el blanco va debajo de los colores y el barniz encima, y ninguno de los dos debe vaciar las planchas. Nada de lo que se pinta después vacía tampoco una plancha de blanco o de barniz, imágenes incluidas: el blanco queda bajo toda una fotografía, y los folios o el texto pintados después de un barniz lo dejan entero, como en la prensa, donde el blanco se imprime primero y el barniz el último. Solo un blanco con `overprint: false` vacía el color que tiene debajo, para el texto en blanco sobre un fondo de color. Las tintas metálicas, las estampaciones y las fluorescentes vacían como cualquier tinta plana.
-- **Orden en máquina.** El archivo contiene planchas, no un orden. El blanco se imprime primero y el barniz al final; el preflight los enumera (`inkPressOrder`) para que se lo indiques a la imprenta, que es quien fija el orden en máquina. Donde se juntan dos barnices, como un tacto suave sobre toda la página y un barniz brillante con reserva sobre sus fotografías, la máscara de acabados los pone en el orden de la tabla de tintas, y lo mismo hacen las vistas *con brillo* y *mapa de acabados* y Folio: una entrada posterior va encima de una anterior, y un barniz que la tabla no recoge va encima de los que recoge. Pon primero el tacto suave y después el brillante, como se aplican en máquina.
-- **Trabajos a pocas planchas.** En un trabajo con [`print.plates`](/es/docs/configuration-pdf-output#impresión-a-dos-tintas), un blanco o un barniz que el trabajo no nombra se omite, en lugar de proyectarse sobre las planchas de color, y el render avisa (`finishInkDropped`). Las tintas metálicas, las estampaciones y las fluorescentes se proyectan como cualquier otra tinta plana.
-- **Archivos RGB y en grises.** Un barniz no pone nada en la página; los demás acabados pintan su `hex`.
+- **Plancha independiente.** Cada tinta especial se exporta en su propia `Separation` con el nombre definido en `print.inks` (`pdfName` o, si no se indica, `name`). Nunca se convierte a CMYK salvo que fuerces `output: 'process'` en la tabla de tintas.
+- **Sobreimpresión inteligente.** El blanco opaco y el barniz sobreimprimen automáticamente salvo que establezcas `overprint: false` en el color o en la tabla: el blanco actúa como base bajo las tintas y el barniz como capa final encima, por lo que ninguno debe calar las planchas de color. Tampoco lo que se dibuje después —incluidas fotografías, folios o textos— cala nunca la plancha de blanco o de barniz, reproduciendo el comportamiento real en prensa (el blanco entra primero y el barniz sale último). Solo un blanco con `overprint: false` cala el fondo inferior, útil para calar texto blanco sobre un fondo impreso. En cambio, las tintas metálicas, las estampaciones y las fluorescentes calan por defecto igual que cualquier tinta plana.
+- **Orden en máquina.** Un PDF entrega planchas separadas, no la secuencia de cuerpos de la prensa. Por eso el preflight incluye `inkPressOrder` para recordarte que indiques a la imprenta qué blancos van primero y qué barnices al final. Cuando coinciden dos barnices en una misma página —como un laminado o barniz tacto suave general con un UVI brillo con reserva sobre fotos—, la máscara de acabados, las vistas *con brillo* y *mapa de acabados* y Folio siguen el orden de la tabla de tintas: cada entrada se superpone a la anterior, y un barniz ausente de la tabla queda arriba del todo. Declara primero el tacto suave y después el brillo, tal como se aplican en producción.
+- **Trabajos a pocas tintas.** Si limitas las planchas con [`print.plates`](/es/docs/configuration-pdf-output#impresión-a-dos-tintas), cualquier blanco o barniz no incluido en la lista se omite en lugar de proyectarse sobre las planchas de color —lanzando el aviso `finishInkDropped`—, mientras que metálicas, estampaciones y fluorescentes se proyectan como tintas planas normales.
+- **Exportación RGB y escala de grises.** El barniz es invisible y no se dibuja; el resto de acabados se pintan usando su color `hex`.
 
 ### En pantalla
 
-El canvas, el visor HTML y el EPUB pintan cada tinta especial con su `hex`, salvo el barniz, que es transparente y no pinta nada. Aun así, da al barniz un hex propio, porque un render de impresión distingue las tintas por su hex.
+En el canvas estándar, el visor HTML y el EPUB, cada tinta especial se muestra con su `hex` de pantalla, salvo el barniz transparente, que no añade color. Aun así, asigna siempre un `hex` único al barniz, ya que el motor de impresión distingue las tintas por su valor `hex`.
 
-`RenderPageOptions.finishes` muestra los acabados en el canvas:
+Si quieres inspeccionar los acabados en el canvas, usa la opción `RenderPageOptions.finishes`:
 
-- `'flat'` (por defecto): el hex de cada tinta, y nada para el barniz.
-- `'sheen'`: un barrido de luz cruza la página y hace brillar la tinta metálica y la estampación (más cuanto más brillante sea el acabado), un resplandor realza la tinta fluorescente y un reflejo muestra dónde está el barniz.
-- `'map'`: las planchas especiales en falso color sobre la página atenuada, como las señala una prueba de separaciones: metálicas y estampaciones en ámbar, fluorescentes en rosa, barniz en cian, blanco opaco en azul.
+- `'flat'` (por defecto): renderizado plano con el `hex` de cada tinta y barniz invisible.
+- `'sheen'`: simula un barrido de luz sobre la página para revelar el destello de tintas metálicas y estampaciones (más intenso cuanto mayor es el brillo), el resplandor de las fluorescentes y los reflejos del barniz selectivo.
+- `'map'`: superpone las planchas especiales en falso color sobre la página atenuada, al estilo de una previsualización de separaciones: ámbar para metálicas y estampaciones, rosa para fluorescentes, cian para barniz y azul para blanco opaco.
 
-Las dos vistas leen la **máscara de acabados** de la página. `renderFinishMask(page, doc, { scale })` la devuelve, o devuelve `undefined` en una página que no pinta ninguna tinta especial, que así no cuesta nada. Es un mapa de bits RGBA: el rojo es el metal (tinta metálica y estampación), el verde el brillo (brillo 1, satinado 0,7, mate 0,4, tacto suave 0,2), el azul la fluorescencia y el alfa el blanco opaco, cada uno multiplicado por el tono de la tinta. Un anfitrión que ilumina sus propias páginas, como Folio, la lee directamente. Todo lo que se imprime encima de una tinta metálica, una estampación o una tinta fluorescente la vacía en la máscara, las imágenes por su silueta, salvo que sobreimprima; el blanco y el barniz quedan enteros bajo lo que se pinta después.
+Ambas previsualizaciones leen la **máscara de acabados** generada por `renderFinishMask(page, doc, { scale })` (que devuelve `undefined` sin coste adicional si la página no usa tintas especiales). Se trata de un mapa de bits RGBA cuyos canales codifican cada efecto multiplicado por la densidad de tinta: rojo para metal y estampación, verde para brillo (`gloss` 1, `satin` 0,7, `matte` 0,4, `softTouch` 0,2), azul para fluorescencia y alfa para blanco opaco. Cualquier visor con iluminación propia, como Folio, la consume directamente. En esta máscara, todo lo que se pinta encima de una tinta metálica, una estampación o una fluorescente la cala (las imágenes respetando su silueta), salvo si sobreimprime; blanco y barniz permanecen intactos.
 
 ```ts
 import { renderFinishMask, renderPageToCanvas } from 'postext';
 
 renderPageToCanvas(page, doc, canvas, { scale: 2, finishes: 'sheen' });
-const mask = renderFinishMask(page, doc, { scale: 0.5 });   // undefined sin tintas especiales
+const mask = renderFinishMask(page, doc, { scale: 0.5 });   // undefined si no hay tintas especiales
 ```
 
 ### En Folio
 
-Folio ilumina las tintas especiales como las mostraría el papel bajo sus lámparas. La tinta metálica y la estampación reflejan la habitación como un metal teñido del color de la tinta, la estampación casi como un espejo. La tinta fluorescente destaca más luminosa que el papel. El blanco opaco tapa el tono del papel, así que se lee sobre kraft o papel de color. Un barniz brillante recoge los reflejos cuando pasa la hoja, uno mate los apaga y el tacto suave los elimina. Bajo un barniz brillante, lo impreso toma el reflejo nítido de la capa en lugar del brillo más difuso del propio papel. Solo llevan máscara las páginas con alguna tinta especial, a la mitad de la resolución de la página, así que un libro sin ellas se dibuja igual que antes.
+En la vista 3D de Folio, las tintas especiales reaccionan de forma realista a la iluminación de la escena al girar o pasar las páginas. Las metálicas y la estampación reflejan el entorno con el matiz de la tinta —la estampación casi con brillo especular de espejo—; las fluorescentes destacan con mayor luminosidad que el soporte; el blanco opaco cubre el color del papel para que pueda leerse sobre kraft o cartulinas oscuras; y el barniz modula los reflejos al inclinar la hoja (el brillo genera reflejos nítidos sobre la imagen subyacente, el mate los suaviza y el tacto suave los apaga por completo). Folio solo genera la máscara en las páginas que realmente contienen tintas especiales, a mitad de resolución, así que los libros convencionales no pagan ningún sobrecoste.
 
 ### Qué dice el preflight de las tintas
 
-En un trabajo de imprenta (una norma PDF/X, o CMYK), el preflight añade:
+En trabajos de imprenta (PDF/X o CMYK), el preflight añade tres comprobaciones específicas:
 
-- `spotInkFinish` (información): cada tinta especial que usan las páginas, con su acabado y su brillo, para que el pedido a la imprenta las nombre todas.
-- `inkPressOrder` (información): los blancos que se imprimen primero y los barnices que se imprimen al final.
-- `whiteInkOnWhite` (aviso): un blanco opaco en una página cuyo papel es blanco o no está definido, donde no se ve nada. Define el color del papel (`page.backgroundColor`) con el del soporte en que se imprime.
+- `spotInkFinish` (información): lista todas las tintas especiales utilizadas en el libro con su acabado y brillo, lista para adjuntar al pedido de imprenta.
+- `inkPressOrder` (información): señala los blancos opacos (primera pasada) y los barnices (última pasada) para acordar el orden en máquina.
+- `whiteInkOnWhite` (aviso): avisa cuando usas blanco opaco sobre un papel blanco o sin color definido, donde resultaría invisible; define `page.backgroundColor` con el tono real del soporte de impresión.
 
-Un blanco o un barniz nunca dan `overprintWhite`: no ponen color a propósito.
+Por diseño, ni el blanco opaco ni el barniz disparan el aviso clásico `overprintWhite`, ya que su sobreimpresión es deliberada.
 
 ## Deducir el acabado por el nombre
 
@@ -141,20 +145,20 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` lee el nombre que una muestra, una separación o una tabla de tintas da a una tinta y devuelve el acabado que sugiere, o `undefined`. Conoce las palabras de cada acabado y cada brillo en los once idiomas del sitio y en los nombres que usan las guías de color, y los números de Pantone: del 801 al 814 son fluorescentes; del 871 al 877, la serie 8000 y la 10000, metálicos. Una palabra de barniz o de estampación pesa más que una de color (`Gold foil` es una estampación, `Barniz oro` un barniz), una de fluorescente más que el blanco, y un metal más que el blanco (`白金`, platino). La palabra francesa `or` no se tiene en cuenta, porque es también la conjunción inglesa; `Or métallisé` se sigue leyendo como metálico por su segunda palabra.
+La función `guessInkFinish(name)` analiza el nombre de una muestra, una separación o una entrada de tabla de tintas y sugiere el acabado probable (o `undefined` si parece una tinta corriente). Reconoce terminología de acabados y brillos en los once idiomas del sitio, las convenciones de las guías gráficas y las numeraciones Pantone (801–814 para fluorescentes; 871–877 y series 8000 y 10000 para metálicas). También resuelve prioridades con criterio: barniz y estampación prevalecen sobre el color (`Gold foil` es estampación; `Barniz oro` es barniz), fluorescente prevalece sobre blanco, y metal sobre blanco (`白金`, platino). La palabra francesa `or` se omite para no confundirla con la conjunción inglesa, aunque `Or métallisé` sigue identificándose como metálica gracias a la segunda palabra.
 
-Es una sugerencia y nada la aplica sin avisar: el Sandbox la ofrece como un botón, y la [skill postext-port](/es/docs/skill) la menciona en su informe.
+Esta detección es siempre una sugerencia explícita y nunca se aplica en silencio: el Sandbox la propone en un botón de un clic y la [skill postext-port](/es/docs/skill) la documenta en su informe.
 
-El [importador de IDML](/es/docs/indesign) también la usa, para una muestra de tinta plana cuyo acabado no anotó ninguna exportación de Postext, y anota cada suposición en su informe.
+El [importador de IDML](/es/docs/indesign) también recurre a ella cuando importa una tinta plana externa sin metadatos de Postext, dejando constancia de cada deducción en el informe de importación.
 
 ## Troqueles
 
-Un troquel es el trabajo de una forma de cuchillas de fleje después de imprimir: una ventana en una cubierta, un hueco que atraviesa un libro de cartoné, unos uñeros, unas esquinas redondeadas, un libro cortado con el contorno de una casa. La propiedad `dieCuts` describe los troqueles del libro; el texto se aparta del hueco en cada página que corta.
+Un troquel es una forma cortada con cuchillas de fleje en posimpresión: desde una ventana en la cubierta o un hueco que atraviesa varias hojas en un libro de cartón hasta unos uñeros de índice, unas esquinas redondeadas o un libro infantil recortado con la silueta de una casa. En Postext, todo se declara bajo `dieCuts`, y el motor aparta automáticamente el texto alrededor de cada corte en todas las páginas afectadas.
 
 ```ts
 interface DieCutsConfig {
-  shapes?: DieShape[];                 // Las formas de troquel del libro.
-  pages?: DieCutPlacement[];           // Formas puestas en páginas por número.
+  shapes?: DieShape[];                 // Formas de troquel definidas en el libro.
+  pages?: DieCutPlacement[];           // Colocación de formas por número de página.
   corners?: { radius: Dimension; edges?: 'fore' | 'all' };
   outline?: { d: string; viewBox?: [number, number] };
 }
@@ -162,7 +166,7 @@ interface DieCutsConfig {
 
 ### Formas de troquel
 
-Una forma de troquel se coloca desde la esquina superior izquierda del corte de la página en la que se pone.
+Cada forma de troquel se posiciona tomando como origen la esquina superior izquierda de la línea de corte de la página:
 
 <table>
   <thead>
@@ -174,22 +178,22 @@ Una forma de troquel se coloca desde la esquina superior izquierda del corte de 
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>obligatorio</td><td>Cómo la llaman las colocaciones y <code>:::diecut</code>.</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td>ninguno</td><td>Un nombre para las personas; lo muestra el Sandbox.</td></tr>
-    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>obligatorio</td><td>Un círculo es el mayor que cabe en la caja, centrado en ella; una elipse llena la caja.</td></tr>
-    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>obligatorio</td><td>Desde los bordes izquierdo y superior del corte.</td></tr>
-    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>obligatorio</td><td>La caja que llena la forma.</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Las esquinas de un <code>roundRect</code>.</td></tr>
-    <tr><td><code>d</code></td><td><code>string</code></td><td>ninguno</td><td>Los datos de trazado SVG de un <code>path</code> (<code>M L H V C S Q T A Z</code>), estirados desde <code>viewBox</code> hasta la caja.</td></tr>
-    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>El ancho y el alto del espacio en que está escrito <code>d</code>.</td></tr>
-    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Cuántas hojas atraviesa el hueco: aquella en la que se pone y las siguientes.</td></tr>
-    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>El texto queda a <code>gap</code> del hueco; con <code>false</code> pasa por debajo del hueco y se pierde con él.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>obligatorio</td><td>Identificador con el que se referencia desde <code>pages</code>, plantillas y <code>:::diecut</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>ninguno</td><td>Nombre legible que se muestra en el Sandbox.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>obligatorio</td><td>Geometría del corte: <code>circle</code> dibuja el mayor círculo inscrito centrado en la caja; <code>ellipse</code> llena la caja entera.</td></tr>
+    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>obligatorio</td><td>Distancia desde los bordes izquierdo y superior de la línea de corte.</td></tr>
+    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>obligatorio</td><td>Dimensiones de la caja delimitadora de la forma.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Radio de las esquinas cuando <code>shape</code> es <code>roundRect</code>.</td></tr>
+    <tr><td><code>d</code></td><td><code>string</code></td><td>ninguno</td><td>Trazado SVG (<code>M L H V C S Q T A Z</code>) cuando <code>shape</code> es <code>path</code>, escalado desde <code>viewBox</code> hasta la caja.</td></tr>
+    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>Ancho y alto del sistema de coordenadas en el que está escrito <code>d</code>.</td></tr>
+    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Número de hojas consecutivas que perfora el hueco, contando aquella en la que empieza.</td></tr>
+    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>Margen de respeto que guarda el texto alrededor del hueco; con <code>false</code>, el texto no se desvía y queda cortado por el troquel.</td></tr>
   </tbody>
 </table>
 
 ### Tres maneras de colocar un troquel
 
-**Por número de página.** `dieCuts.pages` pone una forma en una lista de páginas: `'5'`, `'3-12'`, `'3,7,11-13'`. Los números cuentan las páginas del libro por su posición, siendo 1 la primera, no los folios impresos. En un libro de varios capítulos cuentan desde el principio del libro, así que un capítulo maquetado por separado sigue troquelando la página correcta.
+**1. Por número de página.** Usa `dieCuts.pages` para asignar una forma a páginas concretas o rangos: `'5'`, `'3-12'` o `'3,7,11-13'`. Los números corresponden siempre a la posición real dentro del libro completo (empezando en 1), no al folio impreso, de modo que aunque maquetes un capítulo suelto el troquel cae siempre en su página exacta.
 
 ```ts
 const config: PostextConfig = {
@@ -213,7 +217,7 @@ const config: PostextConfig = {
 };
 ```
 
-**Donde lo decide el contenido.** Un contenedor `:::diecut` troquela todas las páginas en las que cae su contenido, igual que [`:::paper`](/es/docs/document-format-directives#paper) cambia el papel. Su contenido empieza en una página nueva, y lo que sigue al `:::` de cierre también. Un contenedor dentro de otro troquela su propia forma; un troquel que no está en `dieCuts.shapes` se notifica (**Forma de troquel desconocida**, `dieCutUnknown`), y esas páginas se componen aparte pero no se troquelan. Véase [`:::diecut`](/es/docs/document-format-directives#diecut).
+**2. Donde lo pida el contenido.** Con el contenedor `:::diecut`, el troquel acompaña automáticamente a las páginas ocupadas por ese pasaje, de forma análoga a como [`:::paper`](/es/docs/document-format-directives#paper) cambia el soporte. Al abrirse empieza página nueva, y lo que va tras el cierre `:::` también salta de página. Si anidas un contenedor dentro de otro, el interior aplica su propia forma; si nombras un `id` ausente de `dieCuts.shapes`, recibirás el aviso **Forma de troquel desconocida** (`dieCutUnknown`) y esas páginas se compondrán sin troquel. Más detalles en [`:::diecut`](/es/docs/document-format-directives#diecut).
 
 ```md
 :::diecut{die=window}
@@ -222,28 +226,28 @@ La ventana enmarca la portadilla que hay debajo.
 :::
 ```
 
-**En una plantilla de página.** En una página compuesta, un elemento de decoración de tipo `'cut'` coloca un hueco como cualquier elemento de trazado, con `when` y `unless` para limitarlo a las páginas que lo piden. Véase [Elementos de corte en una plantilla de página](#elementos-de-corte-en-una-plantilla-de-página).
+**3. Dentro de una plantilla de página.** En páginas compuestas puedes añadir un elemento de decoración `kind: 'cut'`, controlando en qué páginas aparece mediante `when`, `unless` o `parity`. Véase [Elementos de corte en una plantilla de página](#elementos-de-corte-en-una-plantilla-de-página).
 
 ### Elementos de corte en una plantilla de página
 
-Un elemento de decoración de tipo `'cut'` es un hueco que el troquel corta en la hoja de cada página compuesta sobre la que se pone la decoración de la plantilla: una ventana en una plantilla de cubierta, un uñero en las aperturas de una obra de consulta. Se coloca y se dimensiona como un [elemento de trazado](/es/docs/configuration-headers-footers#elementos-de-trazado), con `when`, `unless`, `parity` y `pin` como cualquier elemento de decoración, y nunca se pinta: la maquetación lo saca de la decoración y lo pasa a los troqueles de la página, en espejo en la otra cara de la hoja.
+Un elemento de decoración con `kind: 'cut'` perfora automáticamente la hoja en toda página compuesta que lleve esa decoración —por ejemplo, una ventana en una plantilla de portada o uñeros en las aperturas de un diccionario—. Se coloca y dimensiona igual que cualquier [elemento de trazado](/es/docs/configuration-headers-footers#elementos-de-trazado), admitiendo `when`, `unless`, `parity` y `pin`. Sin embargo, nunca se dibuja como tinta: el motor lo extrae de la decoración y lo añade a los troqueles físicos de la página (y en espejo en el dorso de esa misma hoja).
 
 ```ts
 interface DesignCutElement {
   kind: 'cut';
   id: string;
-  placement: ElementPlacement;       // Dónde va el hueco y su caja.
-  die?: string;                      // Una forma de dieCuts.shapes, estirada hasta la caja.
-  d?: string;                        // Si no, datos de trazado SVG, en unidades de viewBox.
+  placement: ElementPlacement;       // Posición y caja del hueco.
+  die?: string;                      // Forma de dieCuts.shapes adaptada a esta caja.
+  d?: string;                        // Alternativa: trazado SVG en unidades de viewBox.
   viewBox?: [number, number];
   preserveAspectRatio?: 'none' | 'meet';
-  leaves?: number;                   // Por defecto, las del troquel o, si no, 1.
-  wrap?: false | { gap?: Dimension }; // Por defecto, el del troquel o, si no, 3 mm.
+  leaves?: number;                   // Por defecto hereda del troquel o vale 1.
+  wrap?: false | { gap?: Dimension }; // Por defecto hereda del troquel o vale 3 mm.
   when?: string; unless?: string; parity?: PageParity; pages?: PageRoleFilter; pin?: boolean;
 }
 ```
 
-El contorno del hueco es la forma de troquel que nombra `die`, estirada hasta la caja del elemento (el troquel aporta su tipo, el radio de las esquinas, los datos de trazado, `leaves` y `wrap`, pero no su propia caja); sin `die`, los datos de trazado `d`; sin ninguno de los dos, la propia caja. Los `leaves` y `wrap` del elemento mandan sobre los del troquel.
+La silueta del hueco se toma de la forma indicada en `die` escalada a la caja del elemento (heredando tipo, radio, trazado, `leaves` y `wrap`, pero no su caja original); si omites `die`, usa el trazado `d`; y si faltan ambos, corta la propia caja rectangular. Los valores `leaves` y `wrap` del elemento prevalecen sobre los de `die`.
 
 ```ts
 decoration: { elements: [
@@ -254,42 +258,47 @@ decoration: { elements: [
 ] }
 ```
 
-El texto de los marcos de una página compuesta todavía no rodea los huecos: coloca los marcos fuera de ellos y lee el `dieCutText` del preflight. En una plantilla de doble página, un elemento de corte no se reparte entre las dos páginas. El resto de las [plantillas de página](/es/docs/configuration-composed-pages#plantillas-de-página) está en la referencia de la configuración.
+Ten en cuenta que el texto de los marcos de una página compuesta todavía no rodea automáticamente los huecos: coloca tus marcos fuera del corte y verifica el resultado con el aviso `dieCutText` del preflight. Además, en plantillas de doble página, un elemento de corte no se divide entre ambas mitades. Puedes consultar la referencia completa en [Plantillas de página](/es/docs/configuration-composed-pages#plantillas-de-página).
 
 ### Las dos caras de la hoja
 
-Un hueco atraviesa el papel, así que corta las dos caras de la hoja. La página 1 es impar, y su dorso, la página 2, es la par de la misma hoja, y así sucesivamente; un capítulo que empieza más adelante en el libro cuenta desde la primera página del libro. Una forma puesta en una página corta también la otra cara de su hoja, en espejo respecto al corte: una ventana a 40 mm del borde izquierdo de una página impar queda a 40 mm del borde derecho de la par del dorso. Con `leaves: 6` el hueco atraviesa además las cinco hojas siguientes, en el mismo sitio de la pila, de modo que queda donde lo pusiste en todas las páginas de esa cara y en espejo en todas las de la otra.
+Un corte físico atraviesa el papel de lado a lado, así que afecta siempre a las dos caras de la hoja. La página 1 (impar) y su dorso, la página 2 (par), pertenecen a la misma hoja, y así sucesivamente a lo largo de todo el libro (aunque maqueteres un capítulo intermedio por separado, la cuenta parte siempre de la página 1 del libro).
+
+Por eso, cualquier hueco colocado en una página se refleja automáticamente en espejo respecto al eje horizontal en la otra cara de la hoja: una ventana a 40 mm del borde izquierdo de una página impar cae a 40 mm del borde derecho de su par trasera. Si además declaras `leaves: 6`, el hueco atraviesa esa hoja y las cinco siguientes en la misma posición de la pila: en su sitio exacto en todas las caras impares y en espejo en todas las pares.
 
 ### Esquinas redondeadas y libros con forma
 
-`corners` redondea todas las hojas: por defecto, solo las esquinas del corte delantero (a la derecha en una página impar y a la izquierda en una par, al revés en un libro encuadernado por la derecha), con el lomo en escuadra; `edges: 'all'` redondea las cuatro. `outline` corta todas las hojas con un contorno: datos de trazado SVG en unidades de `viewBox`, estirados hasta el corte de una página impar y en espejo en las pares. Si se definen los dos, manda el contorno.
+Si quieres dar forma al contorno exterior completo del libro en lugar de abrir ventanas internas, dispones de dos opciones:
+
+- `corners`: redondea las esquinas de todas las hojas. Por defecto redondea únicamente el corte delantero (lado derecho en impares, izquierdo en pares —o al revés en encuadernación por la derecha—) dejando el lomo en escuadra; con `edges: 'all'` redondea las cuatro esquinas.
+- `outline`: recorta todo el libro siguiendo un trazado SVG en unidades de `viewBox`, escalado a la línea de corte en páginas impares y reflejado en espejo en las pares. Si defines tanto `corners` como `outline`, manda `outline`.
 
 ```ts
 dieCuts: {
-  outline: { d: 'M0 0.35 L0.5 0 L1 0.35 L1 1 L0 1 Z', viewBox: [1, 1] },   // una casa
+  outline: { d: 'M0 0.35 L0.5 0 L1 0.35 L1 1 L0 1 Z', viewBox: [1, 1] },   // silueta de una casa
 }
 ```
 
 ### El texto alrededor de un hueco
 
-Cada hueco, ampliado con su `wrap.gap`, es un obstáculo que el texto rodea en las dos caras de cada hoja que corta, en las páginas de texto corrido: las líneas se acortan a su lado, como junto a una imagen con texto al lado. Una forma con `wrap: false` deja el texto donde está, y lo que quede debajo del hueco se pierde con el corte.
+En las páginas de texto corrido, cada hueco —ampliado con el margen `wrap.gap`— actúa como un obstáculo de exclusión en ambas caras de todas las hojas que perfora: las líneas de texto se acortan automáticamente a su alrededor, como junto a una figura flotante. Si quieres que una trama o un texto decorativo quede cortado deliberadamente por el troquel, indica `wrap: false`.
 
 ### La línea de troquel en el PDF
 
-El troquelador trabaja con la línea de troquel: el contorno de cada hueco y de la hoja cuando tiene forma o esquinas redondeadas, en una plancha que la máquina nunca entinta. `print.dieLine` la configura.
+En imprenta, el troquelador fabrica la matriz a partir de una línea vectorial de troquel trazada en una plancha técnica que nunca se entinta. Puedes configurarla en `print.dieLine`:
 
 ```ts
 interface PrintDieLineConfig {
-  output?: 'page' | 'none';   // 'page' (por defecto): se traza en cada página con troquel.
-  ink?: string;               // El nombre de la plancha. Por defecto, 'Die'.
-  cmyk?: CmykPercent;         // El equivalente de la plancha, cómo la muestran las pruebas. Por defecto, 100 % magenta.
-  width?: Dimension;          // El grosor del trazo. Por defecto, 0.25 pt.
+  output?: 'page' | 'none';   // 'page' (por defecto): dibuja el troquel en cada página afectada.
+  ink?: string;               // Nombre de la plancha técnica. Por defecto, 'Die'.
+  cmyk?: CmykPercent;         // Color de visualización en pruebas. Por defecto, 100 % magenta.
+  width?: Dimension;          // Grosor del trazo. Por defecto, 0.25 pt.
 }
 ```
 
-La línea se traza después de las marcas de corte, en una plancha `Separation` propia, con extremos y uniones redondeados, y sobreimprime, así que nunca deja una línea en blanco en las planchas de debajo. En un PDF etiquetado es un artefacto. Fuera de PDF/X-1a, que no admite contenido opcional, va en un grupo de contenido opcional llamado **Die line** que el lector puede ocultar. La plancha aparece con las tintas del trabajo (`inspectPrintPdf` la pone en `color.spots`), y un trabajo con [`print.plates`](/es/docs/configuration-pdf-output#impresión-a-dos-tintas) nunca la proyecta sobre sus planchas. Pregunta al troquelador cómo debe llamarse la plancha: se usan `Die`, `CutContour`, `Dieline` y `Troquel`.
+La línea se traza al final (después de las marcas de corte), en su propia plancha `Separation` con extremos y uniones redondeados y en sobreimpresión para no calar nunca las tintas subyacentes. En PDFs etiquetados se marca como artefacto, y en todos los estándares salvo PDF/X-1a (que no permite capas opcionales) se agrupa en una capa OCG llamada **Die line** que se puede ocultar al revisar la prueba. La plancha aparece registrada en `inspectPrintPdf` dentro de `color.spots`, y en trabajos con [`print.plates`](/es/docs/configuration-pdf-output#impresión-a-dos-tintas) jamás se proyecta sobre las planchas de impresión. Pregunta siempre a tu troquelador qué nombre exacto espera su flujo de preimpresión: los más habituales son `Die`, `CutContour`, `Dieline` y `Troquel`.
 
-La página se imprime entera: el PDF no recorta el hueco. Lo que haya dentro se imprime y se va con el papel que saca el troquel.
+Importante: el PDF imprime siempre la página entera sin recortar el hueco; todo lo que caiga dentro se imprime normalmente y se descarta cuando la cuchilla retira el retal.
 
 ```ts
 print: {
@@ -298,9 +307,9 @@ print: {
 },
 ```
 
-En la línea de comandos, `postext pdf --die-line page|none` sustituye a `output` en una ejecución (véase [`pdf`](/es/docs/command-line#pdf)).
+Desde la terminal, `postext pdf --die-line page|none` permite activar o suprimir la línea en una exportación concreta (véase [`pdf`](/es/docs/command-line#pdf)).
 
-En InDesign, la línea de troquel es una capa. La [exportación a IDML](/es/docs/indesign) pone los huecos y los bordes con forma en una capa bloqueada llamada **Die line**, con el trazo de la muestra del troquel y en sobreimpresión, y el importador lee esa capa, o los trazados con el trazo de una muestra `CutContour`, `Die`, `Dieline` o `Troquel`, de vuelta como `dieCuts`.
+Si trabajas también con Adobe InDesign, la [exportación a IDML](/es/docs/indesign) coloca todos los troqueles en una capa bloqueada llamada **Die line** con el trazo sobreimpreso en la muestra del troquel; al importar de vuelta un IDML, Postext reconoce tanto esa capa como cualquier trazado con muestra `CutContour`, `Die`, `Dieline` o `Troquel` y los recupera como `dieCuts`.
 
 ### Qué dice el preflight de los troqueles
 
@@ -313,18 +322,18 @@ En InDesign, la línea de troquel es una capa. La [exportación a IDML](/es/docs
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>dieCutText</code></td><td>aviso</td><td>Texto dentro de la separación de un hueco, o debajo de un hueco que no lo aparta, con su distancia al borde del corte en milímetros. Uno por hueco y página.</td></tr>
-    <tr><td><code>dieCutTrim</code></td><td>aviso, o crítico</td><td>Un hueco a menos de 3 mm del corte, donde el troquel rasga el borde; crítico cuando sobrepasa el corte.</td></tr>
-    <tr><td><code>dieCutGutter</code></td><td>crítico</td><td>Un hueco a menos de 3 mm del pliegue del lomo, donde las hojas se cosen o se encolan.</td></tr>
-    <tr><td><code>dieCutUnknown</code></td><td>aviso</td><td>Una colocación o un <code>:::diecut</code> que nombra un troquel que no está en <code>dieCuts.shapes</code>.</td></tr>
+    <tr><td><code>dieCutText</code></td><td>aviso</td><td>Hay texto dentro del área de respeto de un hueco, o directamente bajo un hueco sin exclusión, indicando su distancia al corte en milímetros (un aviso por hueco y página).</td></tr>
+    <tr><td><code>dieCutTrim</code></td><td>aviso o crítico</td><td>Un hueco queda a menos de 3 mm del corte exterior, con riesgo de rasgar el borde; pasa a crítico si atraviesa la línea de corte.</td></tr>
+    <tr><td><code>dieCutGutter</code></td><td>crítico</td><td>Un hueco queda a menos de 3 mm del pliegue del lomo, interfiriendo con el cosido o el encolado.</td></tr>
+    <tr><td><code>dieCutUnknown</code></td><td>aviso</td><td>Una colocación en <code>pages</code> o un bloque <code>:::diecut</code> referencia un <code>id</code> inexistente en <code>dieCuts.shapes</code>.</td></tr>
   </tbody>
 </table>
 
-Estas comprobaciones se hacen siempre que el preflight está activado, sea o no un trabajo de imprenta. Los avisos de configuración señalan una colocación cuyo troquel no existe (y sugieren el id más parecido), una lista de páginas sin ningún número, una forma que el motor descarta (sin id, con un `shape` desconocido, sin tamaño o sin trazado) y unos datos de trazado que no puede leer, en cuyo caso la forma corta su caja.
+Estas comprobaciones se ejecutan siempre que el preflight esté activo, incluso fuera de flujos de imprenta. Además, la validación de configuración señala referencias inexistentes (sugiriendo el `id` más cercano), rangos de páginas vacíos, formas descartadas por incompletas (sin `id`, `shape` desconocido, sin tamaño o sin trazado) y trazados SVG ilegibles (que caen de forma segura al rectángulo de su caja).
 
 ## En los visores
 
-**Canvas.** `renderPageToCanvas` recorta de la página cada hueco, y el papel que queda fuera de una hoja con forma o con esquinas redondeadas, así que se ve lo que hay detrás del canvas. Con la opción `beneath`, una función que devuelve el canvas ya pintado de cualquier página por su índice, dibuja en cada hueco las páginas que vería el lector a través de él, hasta donde coinciden los huecos: cada página recortada por los huecos de todas las que tiene encima, una sombra suave a lo largo de cada borde del corte, una línea fina para el canto del papel y, pasado el final del libro, un gris oscuro de cartón (la opción `background` de `composeThrough` lo cambia). `composeThrough(doc, pageIndex, source, target, scale)` dibuja esa misma composición en un canvas propio.
+**Canvas.** `renderPageToCanvas` recorta físicamente cada hueco y el sobrante exterior de esquinas redondeadas o libros con silueta, dejando transparente el fondo del canvas. Si proporcionas la opción `beneath` —una función que devuelve el canvas ya pintado de cualquier página según su índice—, Postext compone a través de cada abertura la pila real de páginas visibles por debajo hasta donde coincidan los huecos, añadiendo una sombra suave, un filo fino simulando el canto del papel y, tras la última página, un gris oscuro de cartón (personalizable mediante la opción `background` de `composeThrough`). La función `composeThrough(doc, pageIndex, source, target, scale)` te permite pintar esta misma vista superpuesta en tu propio canvas.
 
 ```ts
 import { renderPageToCanvas } from 'postext';
@@ -333,27 +342,27 @@ const painted = new Map<number, HTMLCanvasElement>();   // páginas ya pintadas,
 renderPageToCanvas(doc.pages[0]!, doc, canvas, { scale: 2, beneath: (i) => painted.get(i) });
 ```
 
-**Visor HTML.** Una página troquelada se recorta con `clip-path: path(evenodd, …)`, la caja de sangrado (o el contorno de la hoja) menos sus huecos. En la hoja de impresión, una página compuesta dibuja en cada hueco las páginas que tiene debajo, hasta donde coinciden los huecos, con una sombra suave y una línea fina para el canto del papel en cada borde del corte; esas copias quedan ocultas a los lectores de pantalla y no reciben clics. En la maquetación de pantalla las páginas no son las impresas, así que allí un hueco deja ver el fondo del visor.
+**Visor HTML.** Recorta cada página troquelada mediante `clip-path: path(evenodd, …)` restando los huecos a la caja de sangrado o al contorno de la hoja. En modo de hoja de impresión, compone a través de cada hueco las páginas inferiores con sombra y canto de papel (ocultas a lectores de pantalla y sin eventos de puntero). En modo pantalla fluido, como no existen páginas fijas, el hueco deja ver el fondo del visor.
 
-**Folio.** Folio muestra un hueco como se ve con el libro en la mano. En una página abierta, el hueco deja ver las páginas de debajo, hasta donde coinciden los huecos (un libro túnel puede mostrar una página veinte hojas más abajo), con los cantos del papel cortado y un paralaje que sigue a la vista. Una hoja que pasa tiene un hueco de verdad, y las sombras caen a través de él sobre la página de debajo. El hueco sigue abierto durante todo el paso de la hoja y cuando se posa, también en una tapa o en una hoja de cartón. Pasado el final del libro, un hueco muestra el cartón de la tapa; en un libro sin tapas, cuyas propias páginas impresas son las cubiertas (`covers`) o de pliegos doblados (`binding.type: 'folded'`), muestra la mesa, y la luz cae sobre ella a través del hueco. Las esquinas redondeadas y el contorno de un libro con forma se cortan en todas las hojas.
+**Folio.** Reproduce el efecto físico del libro en la mano: a través de un hueco verás las páginas reales de debajo —un libro túnel puede dejar ver veinte hojas más abajo— con el grosor de los cantos y paralaje real al mover la cámara. Al pasar la hoja, el hueco permanece abierto durante todo el giro y proyecta luz y sombra sobre la página inferior, tanto en hojas de papel como en tapas o cartón. Pasada la última página se ve el cartón de la tapa (o directamente la mesa con luz filtrándose por el hueco en libros sin tapas rígidas, como `covers` o `binding.type: 'folded'`). Las esquinas redondeadas y los contornos `outline` recortan todas las hojas.
 
-**Un visor propio.** Cada página maquetada lleva sus troqueles en `VDTPage.dieCut`: `holes` y `outline` como trazados en píxeles de la página, `sources` (el troquel de cada hueco) y `wrapGapPx`. `leafSide(doc, i)` dice si una página es impar o par, `pageBeneath(doc, i)` qué página queda debajo (`-1` pasado el final del libro), `seeThrough(doc, i)` toda la pila que deja ver un hueco, con el recorte de cada capa, y `dieCutPath2D(cut)` convierte el troquel en un `Path2D`.
+**Construir un visor propio.** Cada página maquetada expone sus troqueles en `VDTPage.dieCut` (`holes` y `outline` en píxeles, `sources` con el troquel de cada hueco y `wrapGapPx`). Además dispones de utilidades listas para usar: `leafSide(doc, i)` indica si una página es impar o par, `pageBeneath(doc, i)` devuelve el índice de la página inmediatamente debajo (`-1` tras el final), `seeThrough(doc, i)` calcula toda la pila visible con sus recortes y `dieCutPath2D(cut)` convierte el troquel directamente en un `Path2D`.
 
 ## En el Sandbox
 
-- **Colores.** La pestaña **Plana** del selector de color tiene **Acabado** y **Brillo**, y ofrece el acabado que sugiere el nombre de la tinta (**Poner el acabado: …**). El menú **Añadir una tinta especial** de la paleta añade una ya preparada: oro, plata o cobre metálicos, estampación oro o plata, cuatro fluorescentes, blanco opaco y barniz brillo, mate o de tacto suave.
-- **Tabla de tintas.** Cada tinta tiene **Acabado** y **Brillo**, y **Tintas que usan los colores** muestra el acabado de cada una.
-- **Troqueles.** **Diseño › Página y columnas › Troqueles** reúne las formas de troquel, cada una con un dibujo de su contorno, las páginas que cortan, las esquinas redondeadas y el contorno de un libro con forma. **Diseño › Exportación › Preparación para imprenta › Línea de troquel** configura la plancha. La decoración de una plantilla de página tiene **Añadir hueco troquelado**, cuya tarjeta elige la forma de troquel, o unos datos de trazado, y fija las hojas, la distancia del texto, la caja y el lugar.
-- **Canvas.** En un libro con troqueles, la barra de herramientas tiene **Líneas de troquel**, que dibuja cada troquel como una línea discontinua sobre la página; en un libro con tintas especiales tiene **Tintas especiales**, que pasa por *planas*, *con brillo* y *mapa de acabados*. El navegador recuerda los dos. Un hueco deja ver las páginas de debajo, hasta donde coinciden los huecos; si cambias una página más abajo, las páginas que dan a ella se repintan.
-- **Revisión.** Los resultados del preflight descritos arriba aparecen en **Revisión** con estos títulos: **Tinta especial**, **Orden de las tintas especiales en máquina**, **Tinta blanca sobre papel blanco**, **Texto bajo un troquel**, **Troquel cerca del corte**, **Troquel en el lomo**, **Forma de troquel desconocida**.
+- **Colores.** En la pestaña **Plana** del selector de color puedes elegir **Acabado** y **Brillo**, con detección automática en un clic (**Poner el acabado: …**). El menú **Añadir una tinta especial** de la paleta inserta muestras listas para usar: oro, plata y cobre metálicos; estampación oro y plata; cuatro fluorescentes; blanco opaco; y barniz brillo, mate o tacto suave.
+- **Tabla de tintas.** Permite configurar **Acabado** y **Brillo** en cada tinta, mientras **Tintas que usan los colores** resume el acabado de cada muestra en uso.
+- **Troqueles.** En **Diseño › Página y columnas › Troqueles** gestionas tus formas (con vista previa de su silueta), su asignación a páginas, las esquinas redondeadas y el contorno general. La plancha técnica se ajusta en **Diseño › Exportación › Preparación para imprenta › Línea de troquel**. En la decoración de una plantilla de página, **Añadir hueco troquelado** inserta elementos `cut` eligiendo forma o trazado, hojas, separación del texto y posición.
+- **Canvas.** Cuando tu libro incluye troqueles aparece el botón **Líneas de troquel** en la barra de herramientas para verlos como trazos discontinuos; si usa tintas especiales, aparece **Tintas especiales** para alternar entre *planas*, *con brillo* y *mapa de acabados* (el navegador recuerda tus preferencias). Al editar una página inferior, todas las páginas con ventanas que asomen a ella se actualizan automáticamente.
+- **Revisión.** Los avisos del preflight figuran en **Revisión** bajo estos títulos: **Tinta especial**, **Orden de las tintas especiales en máquina**, **Tinta blanca sobre papel blanco**, **Texto bajo un troquel**, **Troquel cerca del corte**, **Troquel en el lomo** y **Forma de troquel desconocida**.
 
-[Los paneles de diseño y de revisión](/es/docs/sandbox-design-checks) y [Las vistas previas](/es/docs/sandbox-previews#pestaña-canvas) describen los paneles en detalle.
+Tienes la descripción detallada de cada panel en [Los paneles de diseño y de revisión](/es/docs/sandbox-design-checks) y [Las vistas previas](/es/docs/sandbox-previews#pestaña-canvas).
 
 ## Límites
 
-- La máscara de acabados no lo ve todo. Una fórmula dibujada como imagen en una tinta especial vacía en lugar de mostrar su tinta, los puntos de un degradado en tintas especiales no se tienen en cuenta, y un SVG que usa una tinta de barniz sigue pintando su hex en pantalla salvo que se recoloree. Un blanco opaco cuyo hex de pantalla es exactamente `#ffffff` no se distingue del papel: dale un hex algo más oscuro.
-- El texto de los marcos de una página compuesta todavía no rodea los huecos: solo lo hace el texto corrido. Revisa las páginas compuestas con `dieCutText`.
-- Un elemento de corte en una plantilla de doble página no se reparte entre las dos páginas.
-- El visor HTML dibuja las páginas de debajo de un hueco solo en las páginas compuestas de la hoja de impresión. En Folio, los cantos del bloque de páginas siguen cuadrados bajo las esquinas redondeadas.
-- Si el Sandbox muestra un solo capítulo, un hueco en las últimas hojas del capítulo deja ver la tapa en lugar del capítulo siguiente: cambia al libro entero para verlo.
-- El PDF imprime la página entera y traza la línea de troquel: el hueco lo corta después el troquel.
+- **Cobertura de la máscara de acabados.** Las fórmulas renderizadas como imagen en una tinta especial calan en lugar de reflejar su tinta, los degradados con tintas especiales no se incorporan a la máscara y un SVG que utilice una tinta de barniz seguirá mostrando su `hex` en pantalla salvo que se recoloree. Además, un blanco opaco con `hex` `#ffffff` exacto no destacará en pantalla sobre el fondo del papel: dale un tono ligeramente grisáceo o hueso para distinguirlo.
+- **Páginas compuestas.** Por ahora, la exclusión automática de texto alrededor de huecos solo actúa sobre el texto corrido, no sobre los marcos de una página compuesta; revisa siempre esas páginas con `dieCutText`.
+- **Dobles páginas compuestas.** Un elemento de corte (`kind: 'cut'`) en una plantilla de doble página no se parte automáticamente entre ambas páginas.
+- **Visores.** El visor HTML solo muestra las páginas inferiores a través de un hueco en páginas compuestas dentro de la vista de impresión. En Folio, los cantos del bloque de páginas siguen viéndose rectos bajo esquinas redondeadas.
+- **Vista de capítulo único en el Sandbox.** Si solo estás previsualizando un capítulo, un hueco en sus últimas hojas mostrará la tapa en vez del capítulo siguiente; cambia a la vista de libro completo para ver la continuidad real.
+- **Impresión del PDF.** Recuerda que el PDF imprime la página íntegra y añade la línea de troquel encima: el vaciado físico del hueco siempre lo realiza la cuchilla en la imprenta.

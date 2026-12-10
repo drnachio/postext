@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：列表与数学公式',
   sidebarTitle: '列表与数学公式',
-  description: '无序列表和有序列表的标记、缩进与嵌套，任务列表，以及数学公式的大小、颜色和间距',
+  description: '配置无序列表、有序列表与任务列表的标记、缩进、嵌套与基线对齐，以及 LaTeX 数学公式的字号、配色、间距与自动编号',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '12分钟',
   order: 11,
   parent: 'configuration',
-  plainSummary: "本页讲列表和公式。无序列表用一个符号标出每一项，有序列表用数字或字母给各项计数。你可以设定每种列表的标记、缩进和间距，并为列表里的列表另行设定。任务列表会画一个可以打勾的方框。最后一节设定数学公式的大小、颜色和周围的空白。",
+  plainSummary: "本页介绍列表与数学公式的全部排版设置。你可以自定义无序列表的项目符号、有序列表的编号体系、各级缩进与基线网格对齐，并支持多达五层的列表嵌套及矢量绘制的任务复选框。对于数学排版，本页说明如何缩放、着色和间隔由 MathJax 渲染的 LaTeX 公式，以及如何按章或按节自动编号。此外，你还会了解如何按需加载公式引擎，以及如何为旧版出版物保留历史公式字号。",
 };
 
 # 配置：列表与数学公式
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 无序列表
 
-`unorderedLists`属性控制无序列表（`-`、`*`、`+`）和GFM任务列表（`- [ ]`、`- [x]`）的排法。最多支持五层嵌套。
+`unorderedLists` 属性用于控制项目符号列表（`-`、`*`、`+`）以及 GitHub 风格（GFM）任务列表（`- [ ]`、`- [x]`）的排版样式。Postext 支持多达五层嵌套，每一层都可以独立设定字形样式与级联缩进。
 
 ### 无序列表默认值
 
@@ -35,92 +35,94 @@ export const metadata = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>沿用<code>bodyText.fontFamily</code></td>
-      <td>列表项文字所用的字体。</td>
+      <td>列表项文字所用的字体族。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>主色（<code>#295AA3</code>）</td>
-      <td>列表项文字和项目符号的颜色。绑定到默认调色板的<code>main-color</code>条目。</td>
+      <td>列表项文字与项目符号的颜色，默认绑定到调色板的 <code>main-color</code> 色板。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>列表项文字的字重（100–900）。项目符号沿用这一字重，除非在某一层单独覆盖。</td>
+      <td>列表项文字字重（100–900）。项目符号默认沿用该字重，除非在某个层级中单独覆盖。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>用斜体排列表项文字。</td>
+      <td>是否以斜体排列表项文字。</td>
     </tr>
     <tr>
       <td><code>bulletChar</code></td>
       <td><code>string</code></td>
       <td><code>'•'</code></td>
-      <td>用作项目符号的字形。</td>
+      <td>用作项目符号的字符。</td>
     </tr>
     <tr>
       <td><code>bulletFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>项目符号字形的大小。相对单位随正文字号缩放。</td>
+      <td>项目符号字号。使用相对单位时按正文字号等比缩放。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>项目符号与列表项文字之间的水平间距。</td>
+      <td>项目符号与列表项文字起端之间的水平间距。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>第1层的基础缩进。更深的层级从上一层文字的起点开始级联，除非单独覆盖（见下文）。</td>
+      <td>第 1 层的基础缩进。更深层级默认从上一层文字的起点自动级联缩进，除非显式覆盖（见下文）。</td>
     </tr>
     <tr>
       <td><code>bulletVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>微调项目符号的垂直位置。负值把符号上移，正值下移。</td>
+      <td>微调项目符号的垂直视觉位置。负值上移，正值下移。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>整个列表前后的间距。</td>
+      <td>整个列表前后的垂直间距。</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>在行距之外、插在列表项之间的额外垂直间距。一个列表嵌套在另一个列表的某一项中时，嵌套列表两侧都用外层列表的间距：嵌套列表第一项之前和最后一项之后（postext 1.4及以前，嵌套列表之后的那一项用的是嵌套列表的间距）。</td>
+      <td>在行距之外，额外加在各列表项之间的垂直间距。当外层列表中嵌套了子列表时，子列表前后两侧均采用外层列表的间距——即紧邻子列表第一项之前与最后一项之后（postext 1.4 及以前，子列表之后的那一项曾错误沿用子列表自身的间距）。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把列表上方的间距向上取整，使第一个项目符号落在基线网格上，和标题下的正文一样；此时<code>marginTop</code>是最小值。无论是否开启，列表结束时版面流都会重新回到网格上，所以<code>itemSpacing</code>为0时，每一项都与旁边一栏的文字对齐。默认关闭，与postext 1.4及以前一致：<code>marginTop</code>不是整数行时，列表项会偏离网格，直到列表结束。标注框内部不在网格上，框内的列表不受影响。</td>
+      <td>将列表上方的间距向上取整，使第一个项目符号落在基线网格上（与标题下方的正文同理），此时的 <code>marginTop</code> 视为最小间距。无论是否开启，列表结束时版面流都会自动回到基线网格上——因此若设为 <code>true</code> 且 <code>itemSpacing</code> 为 0，每一项都能与相邻栏的文字齐平。默认关闭（与 postext 1.4 及以前一致），当 <code>marginTop</code> 不是整网格行时，列表项会短暂偏离网格直到列表结束。标注框内部不使用基线网格，框内列表不受影响。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>开启时，折行与第一个文字字符对齐，而不是排到项目符号下面。</td>
+      <td>开启时，列表项折行后的各行与首行第一个文字字符对齐（悬挂缩进），而不是退回项目符号下方。</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>UnorderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>第1–5层的逐层覆盖。见下文。</td>
+      <td>第 1–5 层的逐层覆盖配置，详见下文。</td>
     </tr>
   </tbody>
 </table>
 
 ### 任务列表扩展
 
-GFM任务项（`- [ ] …`、`- [x] …`）按无序列表项渲染，用复选框代替项目符号。方框由引擎自己绘制：一个方形轮廓，任务完成时加一个勾。它不向任何字体索取字形，所以在每台机器上，在画布、PDF、HTML和EPUB里都一样，辅助技术读出`☐`或`☑`。方框的边长是标记字号（`bulletFontSize`，或该层级的`fontSize`）的0.6 em，这也是它在`gap`之前所占的宽度；标记与正文同字号时，方框立在列表项首行的基线上。线条粗细随标记的`fontWeight`，颜色随标记的`color`。以下字段只作用于任务项：
+GFM 任务项（`- [ ] …`、`- [x] …`）按无序列表项排版，只是用复选框替代了项目符号。为了避免不同操作系统下字体缺字或字形样式不一，引擎会直接绘制矢量复选框：未完成时是一个利落的方框轮廓，完成时在框内添上对勾。这样无论在画布、PDF、HTML 还是 EPUB 中渲染都丝毫不差，同时读屏软件也能无障碍地将其朗读为 `☐` 或 `☑`。
+
+每个绘制方框的边长等于标记字号（`bulletFontSize` 或该层级的 `fontSize`）的 0.6 em，在 `gap` 之前也占据同等宽度；当标记与正文同字号时，方框稳稳立在列表项首行基线上。线宽随标记的 `fontWeight` 变化，颜色随 `color` 变化。以下字段专用于任务列表：
 
 <table>
   <thead>
@@ -136,38 +138,38 @@ GFM任务项（`- [ ] …`、`- [x] …`）按无序列表项渲染，用复选�
       <td><code>taskCheckboxChar</code></td>
       <td><code>string</code></td>
       <td><code>'☐'</code></td>
-      <td>未完成任务的字符。默认字符不作为文字排出：方框由引擎绘制。其他任何字符都按列表的字体作为文字排出，该字体须含有这个字符。</td>
+      <td>未完成任务的标记字符。使用默认值时由引擎绘制矢量方框；若改成其他字符，则按列表字体作为文字排出，所选字体须包含该字形。</td>
     </tr>
     <tr>
       <td><code>taskCheckedChar</code></td>
       <td><code>string</code></td>
       <td><code>'☑'</code></td>
-      <td>已完成任务的字符。默认字符同样由引擎绘制，是带勾的方框；其他任何字符都按列表的字体作为文字排出。</td>
+      <td>已完成任务的标记字符。使用默认值时同样由引擎绘制带勾方框；若改成其他字符，则按列表字体作为文字排出。</td>
     </tr>
     <tr>
       <td><code>taskBox</code></td>
       <td><code>'drawn' | 'character'</code></td>
       <td><code>'drawn'</code></td>
-      <td>两个默认字符的排法。<code>'drawn'</code>：方框由引擎绘制。<code>'character'</code>：<code>☐</code>和<code>☑</code>按列表的字体作为文字排出，与postext 1.28及更早版本一样；字体里没有这两个字符时，浏览器改用系统里的某个字体，列表项的文字就从那个字体给出的宽度之后开始。<code>configVersion</code> 13之前保存的配置按<code>'character'</code>读取（<code>pinLegacyTaskBox</code>），所以它的各行留在原处。</td>
+      <td>控制上述两个默认标记的渲染方式。<code>'drawn'</code>：由引擎绘制矢量方框。<code>'character'</code>：把 <code>☐</code> 和 <code>☑</code> 当作列表字体中的普通字符排出（即 postext 1.28 及更早版本的做法；若字体本身缺少这两个字形，浏览器会回退到系统字体，导致列表文字从回退字形的宽度之后起排）。<code>configVersion</code> 13 之前保存的配置会自动按 <code>'character'</code> 读取（<code>pinLegacyTaskBox</code>），以确保原有断行位置不变。</td>
     </tr>
     <tr>
       <td><code>taskCompletedStrikethrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在已完成任务的文字上画删除线。</td>
+      <td>是否在已完成任务的文字上添加删除线。</td>
     </tr>
     <tr>
       <td><code>taskCompletedColor</code></td>
       <td><code>ColorValue</code></td>
       <td>沿用列表项颜色</td>
-      <td>可选，用于已完成任务文字的颜色。省略时使用普通列表项的颜色。</td>
+      <td>可选的已完成任务文字颜色。省略时与普通列表项同色。</td>
     </tr>
   </tbody>
 </table>
 
 ### 无序列表的逐层覆盖
 
-`levels`中的每一项针对一个层级（1–5），可以覆盖以下任意字段：
+`levels` 数组中的每一项对应一个嵌套层级（`level: 1`–`5`），可覆盖以下任意字段：
 
 <table>
   <thead>
@@ -178,18 +180,18 @@ GFM任务项（`- [ ] …`、`- [x] …`）按无序列表项渲染，用复选�
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>该层的项目符号字形。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>该层列表项的字体。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>该层项目符号字形的大小。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>列表项颜色。</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>列表项字重。</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>斜体开关。</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>该层项目符号的显式缩进。见下文的级联规则。</td></tr>
-    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>该层项目符号的垂直微调。</td></tr>
+    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>该层级使用的项目符号字形。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>该层级列表项文字的字体族。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>该层级项目符号字号。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>该层级文字与符号颜色。</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>该层级字重（100–900）。</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>该层级斜体开关。</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>该层级项目符号的显式缩进，参见下文级联规则。</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>该层级项目符号的垂直视觉微调。</td></tr>
   </tbody>
 </table>
 
-**缩进级联**。第1层总是从通用的`indent`值开始（默认`0 em`，项目符号贴住栏的边缘）。对第2–5层，如果不设`indent`，引擎把项目符号放在*上一层*文字的起点（上一层缩进 + 项目符号宽度 + `gap`）。在某一层显式设置`indent`，就会打断级联，把这一层固定在你想要的任何位置。
+**缩进级联规则**：第 1 层始终从顶层的 `indent` 起算（默认 `0 em`，项目符号贴齐栏边缘）。到了第 2–5 层，只要不设 `indent`，引擎就会把项目符号放到*上一层*文字的起排位置（上一层缩进 + 符号宽度 + `gap`）。一旦在某一层显式指定了 `indent`，就会打断自动级联，将该层精准固定在你指定的版面位置。
 
 ```ts
 unorderedLists: {
@@ -206,7 +208,7 @@ unorderedLists: {
 
 ## 有序列表
 
-`orderedLists`属性控制有序列表（`1.`、`2)`等）。最多支持五层嵌套，每一层可以使用不同的编号格式。
+`orderedLists` 属性用于控制编号列表（`1.`、`2)` 等）的排版，同样支持多达五层嵌套。每一层都可以拥有独立的编号体系、前缀、分隔符样式以及对齐方式。
 
 ### 有序列表默认值
 
@@ -224,148 +226,148 @@ unorderedLists: {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>沿用<code>bodyText.fontFamily</code></td>
-      <td>列表项文字和编号所用的字体。</td>
+      <td>列表项文字与编号所用的字体族。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>主色（<code>#295AA3</code>）</td>
-      <td>列表项文字和编号的颜色。绑定到默认调色板的<code>main-color</code>条目。</td>
+      <td>列表项文字与编号的颜色，默认绑定到调色板的 <code>main-color</code> 色板。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>列表项文字和编号的字重（100–900）。</td>
+      <td>列表项文字与编号的字重（100–900）。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>用斜体排列表项文字。</td>
+      <td>是否以斜体排列表项文字。</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>OrderedListNumberFormat</code></td>
       <td><code>'arabic'</code></td>
-      <td>编号样式：<code>'arabic'</code>、<code>'lower-alpha'</code>、<code>'upper-alpha'</code>、<code>'lower-roman'</code>、<code>'upper-roman'</code>，以及东亚和阿拉伯文字的各种样式（<code>'simp-chinese-informal'</code>、<code>'circled-decimal'</code>、<code>'arabic-indic'</code>、<code>'abjad'</code>等）和西里尔字母（<code>'lower-russian'</code>、<code>'upper-ukrainian'</code>等）。其他设置里的写法也能用（<code>'decimal'</code>、<code>'roman-lower'</code>、<code>'i'</code>……；见<a href="/zh/docs/configuration-page-layout#编号格式的写法">编号格式的写法</a>）；无法识别的值按阿拉伯数字编号，并报告出来。</td>
+      <td>编号样式：支持 <code>'arabic'</code>、<code>'lower-alpha'</code>、<code>'upper-alpha'</code>、<code>'lower-roman'</code>、<code>'upper-roman'</code>，以及东亚和阿拉伯文字体系（如 <code>'simp-chinese-informal'</code>、<code>'circled-decimal'</code>、<code>'arabic-indic'</code>、<code>'abjad'</code> 等）与西里尔字母体系（<code>'lower-russian'</code>、<code>'upper-ukrainian'</code> 等）。也可使用配置其他位置通用的别名写法（如 <code>'decimal'</code>、<code>'roman-lower'</code>、<code>'i'</code> 等，参见<a href="/zh/docs/configuration-page-layout#编号格式的写法">编号格式的写法</a>）；无法识别的取值会回退为阿拉伯数字并给出警告。</td>
     </tr>
     <tr>
       <td><code>prefix</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>排在编号前面的文字，样式与分隔符相同：这里设<code>'（'</code>、分隔符设<code>'）'</code>，中文列表就排成（一）、（二）。分隔符单独绘制时，前缀也单独绘制，紧挨在编号之前。</td>
+      <td>置于编号前方的文字，样式与分隔符保持一致——例如设 <code>prefix: '（'</code>、<code>separator: '）'</code>，即可排出中文常见的（一）、（二）。当分隔符单独设定样式绘制时，前缀也会以相同样式紧挨在编号之前绘制。</td>
     </tr>
     <tr>
       <td><code>separator</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>放在编号和文字之间的字符，通常是<code>'.'</code>或<code>')'</code>。</td>
+      <td>放在编号与列表文字之间的分隔符，最常见的是 <code>'.'</code> 或 <code>')'</code>。</td>
     </tr>
     <tr>
       <td><code>separatorFontFamily</code></td>
       <td><code>string</code></td>
       <td>沿用<code>fontFamily</code></td>
-      <td>分隔符的字体。分隔符的任一样式与编号不同时，分隔符单独绘制在（右对齐的）编号之后，例如黑色Optima Bold的<code>1</code>后面跟一个蓝色DIN Pro Bold的<code>•</code>。</td>
+      <td>分隔符字体族。只要分隔符的任一样式属性与编号不同，分隔符就会作为独立文本段紧接在对齐后的编号之后排出——例如黑色 Optima Bold 的 <code>1</code> 后面紧跟蓝色 DIN Pro Bold 的 <code>•</code>。</td>
     </tr>
     <tr>
       <td><code>separatorFontWeight</code></td>
       <td><code>number</code></td>
       <td>沿用<code>fontWeight</code></td>
-      <td>分隔符的字重（100–900）。</td>
+      <td>分隔符字重（100–900）。</td>
     </tr>
     <tr>
       <td><code>separatorItalic</code></td>
       <td><code>boolean</code></td>
       <td>沿用<code>italic</code></td>
-      <td>用斜体排分隔符。</td>
+      <td>是否以斜体排出分隔符。</td>
     </tr>
     <tr>
       <td><code>separatorColor</code></td>
       <td><code>ColorValue</code></td>
       <td>沿用<code>color</code></td>
-      <td>分隔符的颜色。支持调色板引用。</td>
+      <td>分隔符颜色，支持调色板引用。</td>
     </tr>
     <tr>
       <td><code>separatorGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>编号与分隔符之间的间距。列表项文字仍在分隔符之后隔<code>gap</code>开始。</td>
+      <td>编号与分隔符之间的水平间距。列表项正文仍从分隔符之后隔一个 <code>gap</code> 起排。</td>
     </tr>
     <tr>
       <td><code>numberFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>编号的大小。</td>
+      <td>编号字号。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>编号与列表项文字之间的水平间距。</td>
+      <td>编号（含分隔符）与列表项文字之间的水平间距。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>第1层的基础缩进；更深的层级从上一层文字的起点开始级联，除非单独覆盖。</td>
+      <td>第 1 层的基础缩进；更深层级默认从上一层文字的起点自动级联缩进，除非单独覆盖。</td>
     </tr>
     <tr>
       <td><code>numberVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>微调编号的垂直位置。</td>
+      <td>微调编号的垂直视觉位置。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>整个列表前后的间距。</td>
+      <td>整个列表前后的垂直间距。</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>列表项之间的额外垂直间距。一个列表嵌套在另一个列表的某一项中时，嵌套列表两侧都用外层列表的间距：嵌套列表第一项之前和最后一项之后（postext 1.4及以前，嵌套列表之后的那一项用的是嵌套列表的间距）。</td>
+      <td>列表项之间的额外垂直间距。当外层列表中嵌套了子列表时，子列表前后两侧均采用外层列表的间距——即紧邻子列表第一项之前与最后一项之后（postext 1.4 及以前，子列表之后的那一项曾错误沿用子列表自身的间距）。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把列表上方的间距向上取整，使第一个编号落在基线网格上，和标题下的正文一样；此时<code>marginTop</code>是最小值。无论是否开启，列表结束时版面流都会重新回到网格上，所以<code>itemSpacing</code>为0时，每一项都与旁边一栏的文字对齐。默认关闭，与postext 1.4及以前一致：<code>marginTop</code>不是整数行时，列表项会偏离网格，直到列表结束。标注框内部不在网格上，框内的列表不受影响。</td>
+      <td>将列表上方的间距向上取整，使第一个编号落在基线网格上（与标题下方的正文同理），此时的 <code>marginTop</code> 视为最小间距。无论是否开启，列表结束时版面流都会自动回到网格上——因此若设为 <code>true</code> 且 <code>itemSpacing</code> 为 0，每一项都能与相邻栏的文字齐平。默认关闭（与 postext 1.4 及以前一致），当 <code>marginTop</code> 不是整网格行时，列表项会短暂偏离网格直到列表结束。标注框内的列表不受影响。</td>
     </tr>
     <tr>
       <td><code>numberWidth</code></td>
       <td><code>'run' | 'level' | 'item'</code></td>
       <td><code>'run'</code></td>
-      <td>列表项编号栏的宽度，它决定文字从哪里开始；编号在这一栏里右对齐。<code>'run'</code>：取该项所在连续段中最宽的编号。连续段指同一层级的若干项，它们之间只隔着更深层级的项。两项之间出现图、段落或框，就开始一个新的连续段，所以表后面的<code>ii)</code>的文字可能比表前面的<code>i)</code>稍微靠右，九项的列表的文字也比十二项的列表靠左。<code>'level'</code>：取整个文档（在书中是整章）里该层级最宽的编号，这样每个列表，以及被打断的列表的每一部分，文字都从同一位置开始，与更深层级的缩进已有的做法一致。<code>'item'</code>：取该项自己的编号，每项文字从自己的编号之后隔一个<code>gap</code>开始：<span lang="ja" className="font-body">第九條</span>和<span lang="ja" className="font-body">第十一條</span>后面的空白相同，文字的起点各不相同，日本《官报》刊印法律条文就是这样排的。转行遵循<code>hangingIndent</code>：<code>false</code>时回到列表的缩进，<code>true</code>时悬挂在该项自己的文字之下。更深层级的缩进仍然每级只有一个值。自postext 1.28起。</td>
+      <td>决定编号栏的预留宽度，从而决定列表文字从何处起排。<code>'run'</code>：取当前连续段中该层级最宽的编号（同一层级之间若插有插图、段落或标注框，便算作新的连续段——因此表格后面的 <code>ii)</code> 可能会比表格前面的 <code>i)</code> 稍靠右，九项列表的文字也比十二项列表靠左）。<code>'level'</code>：取整篇文档（图书中为整章）里该层级最宽的编号，使同一层级哪怕被插图或正文打断，各处文字起点仍保持统一。<code>'item'</code>：每一项按自身编号实际宽度定宽，文字永远紧跟在各自编号后隔一个 <code>gap</code> 起排——正如日本《官报》刊印法规条文时，<span lang="ja" className="font-body">第九條</span> 与 <span lang="ja" className="font-body">第十一條</span> 后保留相同空隙、文字起点自然顺延。折行遵循 <code>hangingIndent</code>（为 <code>false</code> 时退回列表缩进，为 <code>true</code> 时悬挂在各自文字起点之下），更深层级仍保持每级统一的缩进。自 postext 1.28 起支持。</td>
     </tr>
     <tr>
       <td><code>numberAlign</code></td>
       <td><code>'end' | 'start'</code></td>
       <td><code>'end'</code></td>
-      <td>编号在编号栏中的位置。<code>'end'</code>：靠正文一侧，同一连续段的编号末端对齐，<code>9.</code>与<code>10.</code>的圆点对齐。<code>'start'</code>：靠编号栏的起始一侧（从左到右的页面是左侧，从右到左的页面是右侧，竖排时是行首），长短不同的编号都从同一位置开始，如法规的条文编号（<span lang="ja" className="font-body">第九條</span>、<span lang="ja" className="font-body">第十一條</span>）。编号栏仍按<code>numberWidth</code>取宽度，所以两种情况下列表项的文字都从同一位置开始；分隔符另设样式时，分隔符紧跟在自己的编号之后。自postext 1.26起提供。设<code>numberWidth: 'item'</code>时，编号栏就是编号本身，两个值排出的列表相同。</td>
+      <td>控制编号在编号栏内的对齐方式。<code>'end'</code>：靠正文一侧对齐，同一连续段中的 <code>9.</code> 与 <code>10.</code> 会在圆点处上下对齐。<code>'start'</code>：靠编号栏的起始一侧对齐（横排从左到右时靠左、从右到左时靠右、竖排时靠行首），使长短不一的条文编号（如 <span lang="ja" className="font-body">第九條</span>、<span lang="ja" className="font-body">第十一條</span>）从同一轴线起排，而正文依然按 <code>numberWidth</code> 规定的宽度整齐起排；若分隔符另设了样式，分隔符紧跟在各自编号之后。自 postext 1.26 起支持。在 <code>numberWidth: 'item'</code> 下，编号栏本身即与编号等宽，两种对齐取值效果相同。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>折行与第一个文字字符对齐，而不是排到编号下面。</td>
+      <td>折行后的各行与首行第一个文字字符对齐，而非排到编号下方。</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>OrderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>第1–5层的逐层覆盖。</td>
+      <td>第 1–5 层的逐层覆盖配置。</td>
     </tr>
   </tbody>
 </table>
 
 ### 有序列表的逐层覆盖
 
-`levels`中的每一项可以覆盖`numberFormat`、`prefix`、`separator`、`fontFamily`、`fontSize`、`color`、`fontWeight`、`italic`、`indent`、`verticalOffset`以及分隔符样式（`separatorFontFamily`、`separatorFontWeight`、`separatorItalic`、`separatorColor`、`separatorGap`），缩进级联规则与无序列表相同。某一层的分隔符样式沿用该层自己的编号样式，除非给出了整个列表的分隔符设置。
+`levels` 中的每一项都可以覆盖 `numberFormat`、`prefix`、`separator`、`fontFamily`、`fontSize`、`color`、`fontWeight`、`italic`、`indent`、`verticalOffset` 以及全套分隔符样式（`separatorFontFamily`、`separatorFontWeight`、`separatorItalic`、`separatorColor`、`separatorGap`），缩进级联规则与无序列表相同。若未单独设定列表级的分隔符样式，各层级的分隔符会继承该层自身的编号样式。
 
-**右对齐**。排版流程会测量一个连续段中格式化后最宽的编号，并据此缩进该段的所有列表项，使编号的右边缘对齐。十项的列表渲染为`1.`–`10.`时，一位数编号的右侧会补齐，使分隔符保持在同一列。
+**默认编号右对齐**：按照书刊排版惯例，列表编号通常在小数点或句点处上下对齐，而不是左边缘对齐。排版引擎会自动测量每个连续段中最宽的格式化编号，并将较窄的编号在编号栏内右对齐——因此在排成 `1.` 到 `10.` 的十项列表中，个位数编号的左侧会自动留白，使十个句点稳稳落在同一条垂线上。
 
 ```ts
 orderedLists: {
@@ -378,7 +380,7 @@ orderedLists: {
 }
 ```
 
-得到的是经典的混合嵌套：
+这段配置会排出经典的三层混合列表：
 
 ```
 1. First item
@@ -388,7 +390,7 @@ orderedLists: {
 2. Second item
 ```
 
-中文公文的层次序数（GB/T 15834—2011，附录B.3）共五层，依次为“一、”“（一）”“1.”“（1）”“①”：
+你也可以直接套用出版规范的多体系编号。例如中国国家标准《标点符号用法》（GB/T 15834—2011 附录 B.3）规定的五级公文层次序数——“一、” → “（一）” → “1.” → “（1）” → “①”——只需五条配置即可精确排出：
 
 ```ts
 orderedLists: {
@@ -405,23 +407,23 @@ orderedLists: {
 
 ## 数学公式
 
-`math`属性控制如何解析和渲染写在`$...$`（行内）和`$$...$$`（独立）定界符之间的LaTeX公式。底层引擎是MathJax（`mathjax-full`包），以SVG模式输出，在Canvas上栅格化，在PDF中以可缩放的字形嵌入。
+`math` 属性控制如何解析和排版夹在 `$...$`（行内公式）与 `$$...$$`（独立公式）定界符之间的 LaTeX 数学表达式。Postext 底层采用 MathJax（`mathjax-full`）的 SVG 模式进行渲染——在 Canvas 预览中栅格化出锐利的公式图像，在 PDF 中则直接嵌入可无级缩放的矢量字形。
 
 ```ts
 interface MathConfig {
-  enabled?: boolean;        // 渲染LaTeX。为false时，公式片段按原样输出TeX源码。
-  fontSizeScale?: number;   // × 周围文字的字号（独立公式以正文字号为准）。
+  enabled?: boolean;        // 是否渲染 LaTeX。设为 false 时按 TeX 源码原样输出。
+  fontSizeScale?: number;   // 相对于周围文字字号的缩放倍率（独立公式以正文字号为准）。
   color?: ColorValue;       // 公式颜色；省略时沿用正文颜色。
   marginTop?: Dimension;    // 独立公式块上方的间距。
-  marginBottom?: Dimension; // 下方的最小间距；对齐基线网格时可能变大。
-  indentAfterDisplay?: boolean; // 独立公式之后的段落首行缩进。
-  keepWithLeadIn?: boolean; // 让独立公式与引出它的那一行在一起。
-  equationNumbering?: {      // 为带\label的独立公式编号。
-    enabled?: boolean;           // 默认true
-    numberingTemplate?: string;  // '{n}'；'{h1}.{n}'按章编号
+  marginBottom?: Dimension; // 独立公式块下方的最小间距；对齐基线网格时可能增大。
+  indentAfterDisplay?: boolean; // 独立公式之后的段落是否首行缩进。
+  keepWithLeadIn?: boolean; // 是否让独立公式与引出它的那一行同栏不拆分。
+  equationNumbering?: {      // 为带有 \label 的独立公式自动编号。
+    enabled?: boolean;           // 默认 true
+    numberingTemplate?: string;  // '{n}'；设为 '{h1}.{n}' 可按章编号
     resetOn?: ResourceCounterReset; // 'never' | 'h1' … 'h6'
     counterFormat?: ResourceCounterFormat; // 'decimal'
-    format?: string;             // '({n})'：公式和\eqref印出的形式
+    format?: string;             // '({n})'：公式末尾与 \eqref 输出的编号格式
   };
 }
 ```
@@ -440,19 +442,19 @@ interface MathConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为false时，`$...$`和`$$...$$`片段仍会解析（所以定界符未闭合的警告照样触发），但按TeX源码原样渲染。内容里本来就有美元符号，或者想完全关闭公式渲染时，这个选项很有用。</td>
+      <td>设为 <code>false</code> 时，<code>$...$</code> 与 <code>$$...$$</code> 依然会经过解析（未闭合定界符的警告仍会触发），但按 TeX 源码原样输出。当文稿本身包含大量美元符号，或希望暂时关闭公式渲染时非常有用。</td>
     </tr>
     <tr>
       <td><code>fontSizeScale</code></td>
       <td><code>number</code></td>
       <td><code>1.0</code></td>
-      <td>渲染前作用于周围文字字号的倍数：公式TeX字体的1 em等于该字号 × `fontSizeScale`。对独立公式和正文中的行内公式，该字号是`bodyText.fontSize`；对标题、段落样式、题注或标注框正文中的行内公式，是所在块的字号。1.0与周围文字一致；数学字体看上去比正文字体略大或略小时，常用0.9–1.1之间的值。**postext 1.5起有变化**：1.4及以前，公式比这个大小约大13%（见下文）。</td>
+      <td>渲染前乘在周围文字字号上的缩放倍率：公式 TeX 字体的 1 em 等于该字号 × <code>fontSizeScale</code>。对独立公式与正文中的行内公式而言，该字号取 <code>bodyText.fontSize</code>；对标题、段落样式、题注或标注框内的行内公式而言，取所在块的字号。<code>1.0</code> 与周围文字大小相称；当数学字体与某款正文字体搭配显得略大或略小时，常在 <code>0.9</code>–<code>1.1</code> 之间微调。<strong>postext 1.5 起有变化</strong>：1.4 及以前，公式比该字号大约 13%（见下文）。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>沿用正文颜色</td>
-      <td>渲染出的公式的颜色。省略则沿用`bodyText.color`。想让公式的颜色与正文不同时显式设置，例如与标题的强调色一致。</td>
+      <td>渲染公式的颜色。省略时沿用 <code>bodyText.color</code>；需要让公式视觉上更突出时可单独指定（例如与标题强调色呼应）。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
@@ -464,37 +466,37 @@ interface MathConfig {
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>独立公式块下方的间距。这是**最小值**：对齐网格时可能把它加大，使下一条基线落在网格线上（无论<code>page.baselineGrid</code>是否画出网格）。</td>
+      <td>独立公式块下方的间距。开启网格对齐时作为<strong>最小值</strong>处理：引擎可能会将其略微拉大，使下方下一行文字稳稳落回基线网格线（无论 <code>page.baselineGrid</code> 是否设为可见）。</td>
     </tr>
     <tr>
       <td><code>indentAfterDisplay</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>独立公式之后的段落像其他段落一样首行缩进。设为<code>false</code>时，紧跟在独立公式后面的每个段落都顶格排，作为被公式打断的那句话的延续（“其中<em>L</em>是……”）。写在段落内部的公式（上下都没有空行）后面总是顶格排：它的闭合<code>$$</code>下面的文字延续这个段落，从不缩进（见<a href="/zh/docs/document-format-inline#数学公式">数学公式</a>）。</td>
+      <td>独立公式之后另起的新段落是否按常规做首行缩进。设为 <code>false</code> 时，紧接独立公式之后的所有段落都会顶格起排——适合“其中 <em>L</em> 表示……”这类顺接前文的公式阐述。注意若公式直接写在段落内部（上下均无空行），则闭合的 <code>$$</code> 之后本就延续同一段落，绝不会缩进（参见<a href="/zh/docs/document-format-inline#数学公式">数学公式</a>）。</td>
     </tr>
     <tr>
       <td><code>keepWithLeadIn</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让独立公式与引出它的那一行留在同一栏，相当于TeX的predisplay penalty。公式在前一段最后一行下面排不下时，这一行和公式一起移到下一栏或下一页；如果留下的行少于<code>bodyText.widowMinLines</code>（<code>bodyText.avoidWidows</code>关闭时为少于一行），就把在该栏开始的段落整段移走（按<code>headings.keepWithNext</code>，连同该段上方收尾这一栏的标题）。带过去的那一行单独位于下一栏的栏顶，不论段末孤行（orphan）规则如何要求。设为<code>false</code>时只移走公式，引出它的那一行可能收尾上一栏，或者位于下一栏栏首的图的上方。</td>
+      <td>让独立公式与引出它的那一行留在同一栏内（相当于 TeX 的 predisplay penalty）。当上一段末行之下放不下该公式时，这一行引出句会随公式一起推入下一栏或下一页；如果抽走这一行后原栏留下的行数少于 <code>bodyText.widowMinLines</code>（关闭 <code>bodyText.avoidWidows</code> 时为少于 1 行），且该段恰好从该栏起排，则会把整段一并移走（连同按照 <code>headings.keepWithNext</code> 绑定在该段上方的栏末标题）。被带过去的那一行会单独落在下一栏栏顶，不受孤行规则限制。设为 <code>false</code> 时则仅推走公式本身，引出句可以留在栏底或排在下一栏栏顶插图的上方。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>独立公式是否落在基线网格上：公式下方的文字流回到网格。<code>false</code>保持其精确的间距。在Sandbox中：<strong>公式后回到网格</strong>。</td>
+      <td>独立公式之后的文字流是否重新对齐基线网格。设为 <code>false</code> 时保留精确的上下外边距。在沙盒中对应<strong>公式后回到网格</strong>。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让独立公式从网格线开始：无论前一个块在哪里结束，上方间距都向上取整到下一条网格线。默认关闭。在Sandbox中：<strong>公式从网格线开始</strong>。</td>
+      <td>让独立公式从基线网格线起排：无论前一个块在哪里收尾，公式上方的间距都会向上取整到下一条网格线。默认关闭。在沙盒中对应<strong>公式从网格线开始</strong>。</td>
     </tr>
     <tr>
       <td><code>equationNumbering</code></td>
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>、<code>'&#123;n&#125;'</code>、<code>'never'</code>、<code>'decimal'</code>、<code>'(&#123;n&#125;)'</code></td>
-      <td>带<code>\label</code>的独立公式如何编号（见下文的<em>带编号的公式</em>）。<code>numberingTemplate</code>、<code>resetOn</code>和<code>counterFormat</code>与资源类型中的同名字段作用相同：<code>'&#123;h1&#125;.&#123;n&#125;'</code>配合<code>resetOn: 'h1'</code>按章编号为(2.1)、(2.2)……，<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>配合<code>'h2'</code>按节编号。<code>format</code>是公式和<code>\eqref</code>印出编号的形式，其中<code>&#123;n&#125;</code>代表编号：<code>'[&#123;n&#125;]'</code>排出[3]。<code>enabled: false</code>时不为任何公式编号：<code>\label</code>被舍弃，对它的引用印出它所在的页码。标记同样可以在冒号后写样式（<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>：在字母编号的附录里是(A.1)）。</td>
+      <td>为带有 <code>\label</code> 的独立公式配置自动编号（参见下文的<em>带编号的公式</em>）。<code>numberingTemplate</code>、<code>resetOn</code> 与 <code>counterFormat</code> 的用法与资源计数器一致：例如 <code>'&#123;h1&#125;.&#123;n&#125;'</code> 配合 <code>resetOn: 'h1'</code> 可按章排出 (2.1)、(2.2)……，<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> 配合 <code>'h2'</code> 则按节编号。<code>format</code> 决定公式末尾与 <code>\eqref</code> 输出编号时的外框样式（例如 <code>'[&#123;n&#125;]'</code> 会排出 [3]）。标记冒号后也可附加格式后缀（如在字母编号的附录中用 <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> 排出 (A.1)）。设为 <code>enabled: false</code> 时关闭自动编号：<code>\label</code> 不再编排号，交叉引用改为显示公式所在的页码。</td>
     </tr>
   </tbody>
 </table>
@@ -509,43 +511,59 @@ math: {
 }
 ```
 
-<strong>公式大小，postext 1.5起有变化。</strong>MathJax以`ex`给出公式的框，而它的TeX字体的1 `ex`等于0.442 em。postext 1.4及以前，引擎把它当作半个em，所以每个公式都比`bodyText.fontSize × fontSizeScale`大约13%。现在公式按文档说明的大小排出，含公式的行和页面会重新排版。为1.4用代码写的配置，可以把它原样传给`postext/bundle`中的`pinLegacyMathSize`一次，保留1.4的公式大小：
+**postext 1.5 的公式字号调整**：MathJax 返回公式包围盒时使用 `ex` 单位，其 TeX 字体的 1 `ex` 实际等于 0.442 em。在 postext 1.4 及以前，引擎曾近似将 1 ex 当作 0.5 em 处理，使所有公式都比 `bodyText.fontSize × fontSizeScale` 大出约 13%。从 1.5 起，公式严格按文档规定的实际尺寸排版，因此含有公式的书页可能会重新断行与分页。
+
+如果你手中有一份为 1.4 编写的代码配置，希望原封不动地锁住旧版公式字号，只需将其传给 `postext/bundle` 的 `pinLegacyMathSize` 处理一次即可：
 
 ```ts
 import { pinLegacyMathSize } from 'postext/bundle';
 
-config = pinLegacyMathSize(config); // 公式及独立公式周围的间距，按1.4的排法
+config = pinLegacyMathSize(config); // 保留 1.4 的公式字号与独立公式间距
 ```
 
-1.5的其他规则变化也可能让页面移动：标题的断行、行内图周围的间距（正文中和框内）、标题的行内标记、首字下沉的大小、冒号行之下为它引出的列表保留的空间、框的切口在段落或列表项中留下的行数、破折号之后的断行、齐左文字的断行、标题下段落的拆分、复合词连字符之后的断行，以及`:::paragraphs`容器下方的间距。`migrateConfig`与配置所排的Markdown一起运行一次，就会固定这段文字需要的那些规则，公式大小也包括在内（见[postext 1.4及以前写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）：
+此外，1.5 还微调了其他几项排版规则——包括标题分页、行内图间距（正文与标注框内）、标题行内标记、首字下沉尺寸、冒号行下方为列表预留的衔接空间、截断标注框内残留的行数规则、破折号与复合词连字符处的断行、齐左文字断行、标题下段落拆分，以及 `:::paragraphs` 容器末尾的间距。若想一步固定该书稿实际用到的所有旧规则（包括公式字号），可将配置连同书稿 Markdown 一起传给 `migrateConfig` 运行一次（参见[postext 1.4及以前写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）：
 
 ```ts
 import { migrateConfig } from 'postext/bundle';
 
-config = migrateConfig(config, undefined, { content: markdown }); // 标题断行、公式、行内间距、标题标记、首字下沉、冒号行、框的切口、破折号断行、复合词断行、齐左断行、标题下的拆分和容器间距，按1.4的排法
+config = migrateConfig(config, undefined, { content: markdown }); // 固定这篇文稿实际触及的 1.4 排版规则
 ```
 
-这样能挡住这些规则变化会造成的移动，但不能保住1.4的每一页。1.5还修正了排版错误，而修正没有固定开关：旧配置和新配置一样会得到修正，所以受影响的页面仍可能移动。其中包括：没有自己版面设计的通栏标题按整页宽度测量，并用所在层级的行距排；标题版面设计中，首字下沉的基线下面不再预留空间；首字下沉采用该部分的调色板颜色，即使设计文字的`overflow`不是`'wrap'`也会排出，此时文字折行；框内的段落按测量时的字距绘制；拆分的框在每个片段上都保留图标栏；框内某一行如果要把空格拉宽到3倍以上，就改为齐左，与正文一样；松散段落的调节手段不会让两端对齐的行宽于`maxWordSpacing`所允许的宽度；浮动的框保留比浮动体间距更大的`marginBottom`（在顶部区域）或`marginTop`（在底部区域）；带字距的居中或右对齐设计文字（书眉、章首页标题）按字母定位，不计最后一个字母之后的字距；在通栏章首页之下，第二栏开头的文字从紧接章首页下方的文字所在位置开始，章首页后面跟着标题时也是如此；在会把连续圆点的字偶间距拉开的字体中，目录的引导点也停在页码之前；书眉按标题的原文读取，标题某一行在连字符或破折号之后结束、或结束在因宽度而切开的单词内部时，不留空格（`MEDIOAMBIENTALES`，而不是`MEDIOAMBIENTALE S`），标题版面设计的`{titleText}`也同样读取（`thousand-colour`，而不是`thousand- colour`）；锚定在标题版面设计色带底部或中部的文字，会让色带保持足够的高度来容纳它，不再压到标题上方的文字上；比所在行更宽、在自带的连字符旁被切开的单词，从这个连字符之后切开，不再加第二个连字符；嵌套在另一列表中的列表之后的那一项，用它自己所在列表的`itemSpacing`，而不是嵌套列表的；因比所在行更宽而被切开的单词，其余部分保留自己的断点，所以网址继续在连接处断开，复合词继续在连字符处断开，而不是按词典的音节断开。
+需要注意，固定开关只保留有意调整的规则，而不保留曾经的排版缺陷。1.5 同时修复了一批无条件生效的排版错误，因此无论新旧配置，受影响的页面仍有可能发生变动：
 
-`pinLegacyMathSize`把缩放比例乘以1.1312（0.5 ÷ 0.442），并把以`em`计的独立公式外边距除以同一系数。对含独立公式的书，只改缩放比例不够：它们的外边距是以公式自身大小计的长度，会同样增大13%，把下面的文字往下推。按默认外边距写出来，这三个值是：
+- 未配备自定义设计的通栏标题，现在按整页版心宽度测量，并使用该级别自身的行距。
+- 标题设计中不再在首字下沉基线下方预留多余空间；首字下沉继承所在部分的调色板颜色，且即便设计文本的 `overflow` 不是 `'wrap'` 也能正常渲染并折行。
+- 标注框内的段落严格按测量时使用的字距绘制；跨栏或跨页拆分的标注框在每个片段上都保留图标栏；当框内某行需要将词距拉伸到 3 倍以上时，会像正文一样自动回退为左对齐。
+- 松散段落调节不会再把两端对齐的行撑宽到超出 `maxWordSpacing`；浮动标注框在顶部区域会尊重比浮动体间距更大的 `marginBottom`，在底部区域会尊重更大的 `marginTop`。
+- 带字距的居中或右对齐设计文本（如书眉、章首页标题）纯按字形边界对齐，不计入最后一个字符之后的字距。
+- 在通栏章首页下方，第二栏开头的正文或标题会与章首页正下方的第一栏起点平齐，哪怕章首页后紧跟标题也不例外。
+- 即使字体在连续句点之间设有较宽的字偶间距，目录中的引导点也会准确停在页码前方。
+- 书眉与标题设计中的 `{titleText}` 会忠实还原折行前的标题原文，不再在连字符、破折号或因超宽而断词的位置多出空格（正确拼作 `MEDIOAMBIENTALES` 与 `thousand-colour`，而非 `MEDIOAMBIENTALE S` 或 `thousand- colour`）。
+- 锚定在标题设计区段中部或底部的文字会自动撑开足够的区段高度，不再向上压盖正文。
+- 因过长而在自带连字符附近断开的单词，会直接从该连字符后切开而不再叠插第二个连字符；断词后的余下部分保留原有的自然断点（网址继续在斜杠或点处断开，复合词继续在连字符处断开，而不是按词典音节拆分）。
+- 嵌套子列表之后紧跟的外层列表项，现在正确采用外层列表的 `itemSpacing`，不再误用子列表的间距。
+
+在底层实现上，`pinLegacyMathSize` 会将 `fontSizeScale` 乘以 1.1312（`0.5 ÷ 0.442`），同时将基于 `em` 的独立公式上下边距除以同一系数。对包含独立公式的书籍而言，只缩放字号是不够的——因为 `em` 边距是以公式自身的字号为单位计算的，如果不同步除回去，间距就会跟着膨胀 13%，把下方文字往下推。对于默认边距，固定后的数值如下：
 
 ```ts
 math: {
   fontSizeScale: 1.131,
   marginTop: { value: 0.7072, unit: 'em' },
   marginBottom: { value: 0.7072, unit: 'em' },
-} // 公式与1.4排出的一样大，周围留出1.4留的间距
+} // 与 1.4 的公式字号及独立公式间距完全一致
 ```
 
-对于已保存的配置，引擎能识别出来并替你完成这一步：`openBundle` / `readBundle`处理1.5之前写出的`.postext`文件包（见[postext 1.4及以前写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)），沙盒处理当时保存的书、工作副本和`postext-config.json`文件（见**沙盒 › 持久化**）。它们都经过`migrateConfig`读取，由它固定公式大小（`pinLegacyMathSize`）：`fontSizeScale`变为保存的缩放比例（未设置时为1）× 1.1312，以`em`或`rem`计的独立公式外边距（以公式自身大小计的长度）除以同一系数，所以独立公式周围的间距保持1.4的样子（默认的0.8 em变为0.7072 em）。以页面单位（`pt`、`mm`……）计的外边距保持不变，`enabled: false`的配置或书中没有`$`的配置也保持不变。这样旧书就按1.4的方式排版，它的`math`部分显示实际使用的大小。要按现在的大小排这样的书，就把这些值重置：在沙盒中是**公式 → 缩放比例**、*独立公式上边距*和*独立公式下边距*，在代码中是：
+加载已保存的出版物时，Postext 会自动替你处理妥当：`openBundle` / `readBundle` 会识别 1.5 之前保存的 `.postext` 文件包（参见[postext 1.4及以前写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)），沙盒也会自动识别当时保存的书稿、工作副本与 `postext-config.json`（见**沙盒 › 持久化**）。它们都会自动经过 `migrateConfig` 读取：把 `fontSizeScale`（未设置时默认为 1）乘以 `1.1312`，并把以 `em` 或 `rem` 计的独立公式边距除以 `1.1312`（默认的 `0.8 em` 变为 `0.7072 em`）。采用绝对页面单位（`pt`、`mm` 等）的边距，以及 `enabled: false` 或书稿中不含 `$` 的情况则保持不变。要将已迁移的旧书升级为新版尺寸，只需在沙盒中重置**公式 → 缩放比例**、*独立公式上边距*与*独立公式下边距*，或在代码中直接复位：
 
 ```ts
-math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // 现在的大小和外边距
+math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // 恢复现代字号与边距
 ```
 
-**带编号的公式**。带编号的独立公式占满它的行长（所在的栏，或所在标注框的内宽）：公式居中，编号右对齐排在公式所在的行上，`align`中每个带编号的行都是如此。编号来自`\label{eq:x}`（postext 1.19起）：带标签的公式，以及`align`、`gather`、`alignat`、`flalign`或`eqnarray`中带标签的行，按阅读顺序依`equationNumbering`编号，除非该行写了`\nonumber`或`\notag`。`equation`之类的环境本身不编号：没有标签的公式就没有编号。`\tag{…}`把你给的标签加上括号打印出来，`\tag*{…}`按原样打印；两者都不参与计数，与它并列的`\label`为它命名。比行长更宽的带编号公式向右超出行长，与其他独立公式一样。（postext 1.4及以前，带`\tag`的公式根本不会绘制；1.18及以前，只有`\tag`能为公式编号。）
+**带编号的公式**：带编号的独立公式会占满当前可用的行长（所在栏宽或所在标注框的内宽）：公式本体居中，编号右对齐于公式所在行的基线；在多行 `align` 环境中，每个带编号的行都各自在行末对齐编号。
 
-正文中的`\eqref{eq:x}`按`format`印出编号(3)，`\ref{eq:x}`印出不带括号的编号；`:ref{id="eq:x"}`和`@eq:x`也是如此（见[交叉引用](/zh/docs/document-format-notes-references#交叉引用与锚点)）。在公式内部，`\eqref`把编号作为文字印出。逐章排版的书中，计数器接着上一章继续：`continuationAfter`通过`LayoutContinuation.statementCounters`（`equation`）把它带过去，全书大纲为每个标签给出编号（`OutlineEntry.numberLabel`），所以对另一章中公式的引用也能印出编号。
+自 postext 1.19 起，自动编号由 `\label{eq:x}` 触发：凡是带有标签的独立公式——以及 `align`、`gather`、`alignat`、`flalign` 或 `eqnarray` 环境中带有标签的各行——都会按阅读顺序依据 `equationNumbering` 顺序编号，除非该行写了 `\nonumber` 或 `\notag`。`equation` 这类环境本身并不会自动编号，没有 `\label` 的公式就不带编号。使用 `\tag{…}` 会把你指定的标签加上括号印出，`\tag*{…}` 则按原样印出；两者都不会推进计数器，与它们同行的 `\label` 会自动把该自定义标签记为引用名称。若带编号的公式比行长更宽，它会与其他独立公式一样向右溢出。（postext 1.4 及以前，含 `\tag` 的公式完全不绘制；1.18 及以前则只有 `\tag` 才会产生编号。）
+
+在正文中，`\eqref{eq:x}` 会按 `format` 印出完整格式的编号，如 `(3)`；`\ref{eq:x}` 则印出不带括号的纯编号，与 `:ref{id="eq:x"}` 和 `@eq:x` 的效果一致（参见[交叉引用](/zh/docs/document-format-notes-references#交叉引用与锚点)）。`\eqref` 同样可以在公式内部作为文本使用。在逐章排版的多章书籍中，公式计数器会自动跨章节连续递增：`continuationAfter` 会通过 `LayoutContinuation.statementCounters`（`equation`）传递当前计数值，全书大纲也会在 `OutlineEntry.numberLabel` 中记录每个标签的格式化编号，因此跨章引用另一章的公式也能准确无误地印出编号。
 
 ```ts
 math: {
@@ -553,7 +571,7 @@ math: {
 }
 ```
 
-解析函数和精简函数与其他部分一致：
+与其他配置模块一样，Postext 也导出了默认配置常量以及解析、精简辅助函数：
 
 ```ts
 import {
@@ -568,21 +586,21 @@ const minimal  = stripMathDefaults(config.math);
 
 ### 启动公式引擎
 
-MathJax按需加载，不随引擎的其他部分一起加载。在主线程上排版时，要在构建含公式的文档之前启动它：
+为了让不含数学公式的书籍保持轻巧，MathJax 采用按需懒加载，不会随主引擎打包在一起。在主线程进行排版时，请先调用 `initMathEngine()` 启动公式引擎，再构建包含公式的文档：
 
 ```ts
 import { buildDocument, initMathEngine, renderPage } from 'postext';
 
-await initMathEngine(); // 只加载一次MathJax；之后的调用立即完成
+await initMathEngine(); // 仅首次加载 MathJax，后续调用会立即返回
 const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
 document.body.append(renderPage(doc.pages[0], doc));
 ```
 
-- <strong>引擎运行之前，公式是占位符。</strong>每个公式排成一个估计大小的灰色框。如果在从未调用`initMathEngine()`的情况下排版含公式的文档，控制台会显示一条警告说明这一点。
-- **排版工作线程会替你启动它。**`postext/worker`中的构建在Markdown包含`$`时会自行调用`initMathEngine()`。
-- **先排版，就绪后再排一次。**`isMathReady()`告诉你引擎是否在运行。`onMathReady(fn)`在引擎就绪后调用`fn`一次（已经就绪则立即调用），并返回一个取消这次调用的函数。编辑器可以先显示占位符，等MathJax加载完再重新排版；`initMathEngine()`加载期间不会打印警告。
-- **失败**。MathJax无法加载时，`initMathEngine()`返回的Promise会被拒绝，之后再次调用会重试。
-- <strong>任何打包工具、Node或CDN。</strong>MathJax作为一个预先打包的模块随包发布（压缩前约1.8 MB，只由`initMathEngine`获取）。直接写`import { initMathEngine } from 'https://esm.sh/postext'`就能用，不需要`?bundle`。`mathjax-full`包只在构建postext时需要，所以安装postext不会安装它。MathJax及其打包的mhchem解析器采用Apache-2.0许可证：它们的声明和许可证文本随模块一起发布，位于`dist/math/THIRD_PARTY_LICENSES.txt`。
-- **一个页面一个引擎**。同一JavaScript realm中所有导入`postext`的代码共享引擎及其已渲染公式的缓存（见[同一页面共享的全局状态](/zh/docs/configuration-programmatic-usage#同一页面中共享的全局状态)）。
+- **引擎就绪前的占位符**：如果在 `initMathEngine()` 完成之前就排版含公式的文档，每个公式会先以估算尺寸的灰色占位框显示；若从未调用过 `initMathEngine()`，控制台还会输出一条提示警告。
+- **排版工作线程自动启动**：在 `postext/worker` 中执行构建时，只要 Markdown 中包含 `$`，工作线程就会自动为你调用 `initMathEngine()`。
+- **编辑器渐进渲染**：`isMathReady()` 可查询引擎是否已就绪，`onMathReady(fn)` 则在引擎就绪后触发一次回调（若已就绪则立即调用，并返回一个取消订阅函数）。交互式编辑器可以先渲染占位框，待 MathJax 加载完毕后自动重排；在 `initMathEngine()` 加载过程中不会打印任何警告。
+- **加载失败重试**：若 MathJax 加载失败，`initMathEngine()` 返回的 Promise 会被拒绝，之后再次调用即可重新尝试加载。
+- **零配置兼容打包器、Node 与 CDN**：MathJax 作为一个预先打包好的独立模块随 `postext` 发布（未压缩约 1.8 MB，仅在调用 `initMathEngine()` 时才按需获取）。通过 CDN 直接写 `import { initMathEngine } from 'https://esm.sh/postext'` 即可使用，无需添加 `?bundle`。`mathjax-full` 仅作为构建期依赖，安装 `postext` 时不会附带安装。MathJax 及其内置的 `mhchem` 化学公式解析器采用 Apache-2.0 许可证，相关声明与许可证全文随模块一同置于 `dist/math/THIRD_PARTY_LICENSES.txt`。
+- **同一页面共享一个引擎**：同一 JavaScript realm 中所有导入 `postext` 的代码共享同一个 MathJax 实例与已渲染公式缓存（参见[同一页面共享的全局状态](/zh/docs/configuration-programmatic-usage#同一页面中共享的全局状态)）。
 
-文档一侧的语法（`$...$`、`$$...$$`、转义美元符号本身）见[文档格式](/zh/docs/document-format-inline#数学公式)。
+关于文档正文中书写公式的 Markdown 语法（行内 `$...$`、独立 `$$...$$` 以及转义字面美元符号），参见[文档格式](/zh/docs/document-format-inline#数学公式)。

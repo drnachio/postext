@@ -3,31 +3,24 @@
 export const metadata = {
   title: 'Integration: Anker und Änderungen',
   sidebarTitle: 'Anker und Änderungen',
-  description: 'textAnchor und resolveAnchor halten einen Kommentar bei seinen Wörtern, während das Markdown umgeschrieben wird (exakt, verschoben, mehrdeutig, verwaist); applyEdits und mapOffset schreiben Korrekturen ins Markdown und nehmen die übrigen Anker mit; die Typen TextAnchor, AnchorResolution, TextEdit, OffsetMap und EditResult, ein Speicherschema für den Host und das Vorgehen bei Überarbeitungen, die nicht vom Host stammen, und bei den Kapiteln eines Buchs',
+  description: 'Kommentare und Markierungen über Textänderungen hinweg stabil verankern: textAnchor und resolveAnchor, gezieltes Übertragen bei eigenen Korrekturen mit applyEdits und mapOffset, Typen, Datenbankschema und mehrkapitelige Bücher',
   lang: 'de',
   lastUpdated: '2026-12-07',
   readingTime: '11 min',
   order: 60,
   parent: 'integration',
-  plainSummary: "Diese Seite richtet sich an Entwickler. Ein Kommentar zeigt auf einige Wörter, aber der Autor ändert den Text immer wieder, und die Wörter wandern. Die Seite zeigt, wie man einen Kommentar zusammen mit den Wörtern speichert, die er abdeckt, und mit ein paar Wörtern auf jeder Seite. Später findet das System diese Wörter wieder oder sagt klar, dass es sie nicht findet. Sie zeigt auch, wie man Korrekturen in den Text schreibt, sodass die anderen Kommentare an ihrem Platz bleiben, und wie man die Tabellen anlegt, die all das in einer Datenbank aufbewahren.",
+  plainSummary: "Dieser Leitfaden richtet sich an Entwicklerinnen und Entwickler, die Kommentare, Markierungen und Korrekturvorschläge in eigene Anwendungen einbinden möchten. Da Autorinnen und Autoren laufend am Text arbeiten, veralten reine Zeichenpositionen schon nach dem ersten eingefügten Satz. Sie erfahren hier, wie Sie Kommentare zusammen mit den markierten Wörtern und etwas umgebendem Kontext als Textanker speichern, sodass Postext sie in späteren Fassungen zuverlässig wiederfindet oder Mehrdeutigkeiten sauber meldet. Außerdem zeigt die Seite, wie Sie angenommene Korrekturen direkt ins Markdown schreiben und alle übrigen Anker dabei automatisch mitverschieben – inklusive eines praxiserprobten Datenbankschemas für mehrteilige Bücher.",
 };
 
 # Anker und Änderungen
 
-**Speichern Sie einen Anker, keinen Offset: die Wörter eines Kommentars und etwas Kontext, in der nächsten Fassung des Textes wiedergefunden.**
+**Speichern Sie einen Textanker statt eines bloßen Offsets: Die kommentierten Wörter samt umgebendem Kontext finden ihren Platz auch in späteren Textfassungen wieder.**
 
-Ein Offset gilt nur für den Text, aus dem er stammt. Fügt der Autor am Anfang
-des Kapitels einen Satz ein, zeigt jeder Kommentar weiter unten 80 Zeichen zu
-früh. Ein Redaktionssystem muss seine Kommentare durch jede Überarbeitung
-tragen, und `postext/annotate` gibt ihm die Aufrufe dafür.
+Ein Zeichen-Offset gilt immer nur für genau jene Textfassung, aus der er stammt. Fügt jemand am Kapitelanfang einen 80 Zeichen langen Satz ein, sitzt jeder Kommentar weiter unten plötzlich um 80 Zeichen daneben. Jedes Redaktions- und Lektoratssystem muss Kommentare verlässlich über Überarbeitungen hinweg bewahren – genau dafür stellt `postext/annotate` die passenden Bausteine bereit.
 
-Sie arbeiten nur mit Strings: kein Layout, keine Seite und kein DOM. Ein
-Browser, ein Worker und ein Server führen auf demselben Text dieselbe Suche
-aus und finden dieselbe Stelle, sodass der Host Anker dort auflösen kann, wo
-er sie speichert. Offsets sind UTF-16-Indizes in die Markdown-Datei des
-Kapitels, Frontmatter mitgezählt, so wie
-[`rangeRects`](/de/docs/integration-geometry) und die Auswahl des Betrachters
-sie zählen.
+Alle Funktionen arbeiten ausschließlich auf Strings: ohne Layout-Engine, ohne Seitenmodell und ohne DOM. Browser, Web Worker und Backend-Server führen exakt dieselbe Suchlogik aus und kommen stets zum selben Ergebnis; Ihre Anwendung kann Anker also direkt dort auflösen, wo sie gespeichert sind. Sämtliche Offsets sind UTF-16-Code-Einheiten im Markdown-Quelltext des Kapitels einschließlich Frontmatter – genau wie bei [`rangeRects`](/de/docs/integration-geometry) und der Auswahl-API des Betrachters.
+
+<Illustration name="GeometryAnchorsMarks" data='{"title":"Wie Anker erhalten bleiben, wenn sich das Seitenlayout ändert","desc":"Anker zeigen auf den logischen Text im Dokument und werden auf die aktuellen Seitenkoordinaten projiziert, auch bei neuen Rändern oder Schriften.","caption":"Speichern Sie Lesezeichen und Markierungen über semantische Anker – sie funktionieren auch nach Umbruchänderungen.","sourceTitle":"Stabiler Anker im Inhalt","anchorLabel":"AnchorRef (layoutunabhängig)","pageTitle":"Projektion auf aktuelle Seite","hitTestLabel":"Auswahl → Anker","markLayerLabel":"Anker → aktuelle Position"}' />
 
 ```js
 import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
@@ -44,17 +37,9 @@ const anchor = textAnchor(markdown, range);
 //   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
-Der Anker behält den Bereich, den Text, den er abdeckte, und bis zu 32
-Zeichen auf jeder Seite (`DEFAULT_ANCHOR_CONTEXT`; `{ context: 64 }` für
-mehr, `0` für keinen). Er ist schlichtes JSON: Speichern Sie ihn unverändert
-in der Zeile des Kommentars. Ein umgekehrter Bereich wird richtig herum
-gedreht, und Offsets hinter dem Ende der Datei werden darauf gekürzt. Ein
-Kontext trennt nie ein Surrogatpaar, sodass Emoji und Zeichen außerhalb der
-Basic Multilingual Plane den Weg durch eine Datenbank und zurück unversehrt
-überstehen.
+`textAnchor` sichert den Bereich, den markierten Text selbst sowie bis zu 32 Zeichen Kontext auf beiden Seiten (`DEFAULT_ANCHOR_CONTEXT`; über `{ context: 64 }` wählen Sie mehr, mit `0` verzichten Sie darauf). Das Ergebnis ist reines JSON, das Sie direkt neben Ihrem Kommentar-Datensatz ablegen können. Umgekehrte Bereiche werden automatisch geordnet, Offsets jenseits des Dateiendes auf das Ende gekürzt. Kontextschnitte teilen niemals UTF-16-Surrogatpaare, sodass Emojis und Zeichen außerhalb der Basic Multilingual Plane jeden Datenbank-Roundtrip unbeschadet überstehen.
 
-Eine Einfügestelle ist ein Anker mit `start === end` und leerem `text`: Sie
-wird allein über ihren Kontext gefunden.
+Eine reine Einfügestelle ist ein Anker mit `start === end` und leerem `text`: Sie wird ausschließlich über ihren umgebenden `before`- und `after`-Kontext wiedergefunden.
 
 ## Ihn wiederfinden: `resolveAnchor`
 
@@ -63,76 +48,60 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* found.start, found.end: dieselben Offsets, mit demselben Text */ break;
-  case 'moved':     /* found.start, found.end: die einzige Stelle, an der er passt */ break;
-  case 'ambiguous': /* found.candidates: mehrere Stellen, einen Menschen fragen */ break;
-  case 'orphaned':  /* sein Text ist verschwunden */ break;
+  case 'exact':     /* found.start, found.end: dieselben Offsets und derselbe Text */ break;
+  case 'moved':     /* found.start, found.end: die einzige passende Stelle */ break;
+  case 'ambiguous': /* found.candidates: mehrere Treffer, Entscheidung erforderlich */ break;
+  case 'orphaned':  /* der verankerte Text existiert nicht mehr */ break;
 }
 ```
 
-Die Suche geht von streng zu locker und hält beim ersten Schritt an, der den
-Text findet:
+`resolveAnchor` sucht schrittweise von streng nach tolerant und bricht ab, sobald eine Stufe fündig wird:
 
-1. An Ort und Stelle: Der Text und sein ganzer Kontext stehen noch an den gespeicherten Offsets. `exact`.
-2. Der Text mit seinem ganzen Kontext, irgendwo in der Datei.
-3. Dasselbe mit kürzerem Kontext, jedes Mal halbiert, solange er mindestens `minContext` Zeichen pro Seite lang ist (Standard 4): bei 32 Zeichen 16, 8 und 4.
-4. Der Text allein (nicht bei einer Einfügestelle).
+1. **An derselben Stelle**: Sowohl der Text als auch sein vollständiger Kontext stehen weiterhin an den gespeicherten Offsets (`exact`).
+2. **Vollständiger Kontext irgendwo**: Der Text erscheint zusammen mit dem kompletten `before`- und `after`-Kontext an einer anderen Stelle der Datei.
+3. **Verkürzter Kontext**: Dieselbe Suche mit schrittweise halbiertem Kontext je Seite, bis die Länge unter `minContext` fällt (Standard: `4` – bei 32 Zeichen also 16, 8 und 4 Zeichen).
+4. **Nur der Text**: Der reine Wortlaut ohne Kontext (entfällt bei leeren Einfügestellen).
 
-In den Schritten 2 bis 4 ergibt eine Stelle `exact`, wenn sie an den
-gespeicherten Offsets liegt, und `moved`, wenn sie anderswo liegt. `exact`
-bedeutet also dieselben Offsets und denselben Text; der Kontext darum herum
-kann sich geändert haben (ein Wort, ein paar Zeichen nach dem Bereich
-geändert). Zwei oder mehr Stellen ergeben `ambiguous` mit den Kandidaten, und
-die Suche endet dort. `resolveAnchor` rät nie zwischen zwei Stellen, die
-gleich gut passen: Ein Kommentar zu „the queen“ in einem Kapitel, in dem „the
-queen“ sechsmal vorkommt, bleibt mehrdeutig, bis der Kontext die Stellen
-unterscheidet. Findet kein Schritt den Text, lautet die Antwort `orphaned`.
+In den Schritten 2 bis 4 ergibt ein eindeutiger Treffer `exact`, falls er noch auf den ursprünglichen Offsets liegt, und sonst `moved`. `exact` garantiert also identische Offsets und identischen Text – selbst wenn sich ein Wort wenige Zeichen außerhalb des Ankers geändert hat.
 
-`moved` sagt nicht, welcher Schritt die Stelle gefunden hat. Ein Anker, der
-allein über seinen Text gefunden wurde, ohne etwas von seinem Kontext, ist
-`moved` wie einer, der mit dem ganzen Kontext gefunden wurde. Ein Host, der
-nur enge Treffer will, vergleicht den Text um den neuen Bereich selbst mit
-`anchor.before` und `anchor.after` und bittet einen Menschen um einen Blick,
-wenn zu wenig davon übrig ist. Ein höheres `minContext` beendet die Schritte
-mit kürzerem Kontext früher; der Schritt mit dem Text allein wird trotzdem
-für jeden Anker versucht, der Text hat.
+Passen zwei oder mehr Stellen gleich gut, liefert `resolveAnchor` sofort `ambiguous` samt allen `candidates` und beendet die Suche. Die Funktion rät niemals zwischen gleichwertigen Treffern: Ein Kommentar zu „the queen“ in einem Kapitel, in dem „the queen“ sechsmal vorkommt, bleibt mehrdeutig, bis der Kontext eine Stelle eindeutig macht. Findet keine Stufe einen Treffer, lautet das Ergebnis `orphaned`.
 
-Was mit jeder Antwort geschieht, entscheidet der Host. Übliche Lösungen:
+Beachten Sie, dass `moved` nicht verrät, *welche* Stufe den Treffer geliefert hat: Ein Fund mit vollem Kontext meldet genauso `moved` wie ein Fund allein über den Text. Verlangt Ihre Anwendung hohe Treffsicherheit, vergleichen Sie den Text rund um den gefundenen Bereich selbst mit `anchor.before` und `anchor.after` und bitten Sie im Zweifel um manuelle Prüfung. Ein höherer `minContext`-Wert bricht die Kontextverkürzung früher ab; die abschließende Suche nach dem Text allein läuft für nicht-leere Anker dennoch.
+
+Wie Ihre Anwendung auf den jeweiligen Status reagiert, bestimmen Ihre Redaktionsabläufe. Typische Reaktionen:
 
 <table>
   <thead>
     <tr>
       <th>Status</th>
-      <th>Ein typischer Host</th>
+      <th>Typisches Verhalten des Hosts</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>Zeigt den Kommentar und speichert <code>textAnchor(newMarkdown, found)</code>, wenn sich der Kontext geändert hat.</td>
+      <td>Kommentar anzeigen und den Anker über <code>textAnchor(newMarkdown, found)</code> aktualisieren, falls sich der Kontext geändert hat.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Zeigt ihn am neuen Bereich und speichert den neuen Anker (<code>textAnchor(newMarkdown, found)</code>).</td>
+      <td>Kommentar am neuen Bereich anzeigen und den aktualisierten Anker (<code>textAnchor(newMarkdown, found)</code>) speichern.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>Führt ihn als „braucht eine Stelle“, mit hervorgehobenen Kandidaten, und behält den alten Anker, bis ein Mensch einen auswählt.</td>
+      <td>Kommentar als „Platzierung erforderlich“ markieren, alle Kandidaten hervorheben und den bisherigen Anker behalten, bis ein Mensch entscheidet.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>Behält ihn in der Diskussion, als vom Text gelöst gekennzeichnet, mit den Wörtern, zu denen er angelegt wurde (<code>anchor.text</code>).</td>
+      <td>Kommentar in der Diskussion sichtbar halten, als vom Text gelöst markieren und die ursprünglichen Wörter aus <code>anchor.text</code> einblenden.</td>
     </tr>
   </tbody>
 </table>
 
-Das Rezept [Anker durch eine Überarbeitung](/de/cookbook/anchors-through-a-revision)
-zeigt die vier Antworten an zwei Entwürfen eines Kapitels.
+Ein praktisches Beispiel aller vier Statuswerte über zwei Entwürfe eines Kapitels zeigt das Rezept [Anker durch eine Überarbeitung](/de/cookbook/anchors-through-a-revision).
 
 ## Änderungen schreiben: `applyEdits`
 
-Wenn der Host Korrekturen annimmt und ins Markdown schreibt, wandern die
-Anker der anderen Kommentare mit dem Text, und es ist keine Suche nötig:
+Übernimmt Ihre Anwendung akzeptierte Korrekturen selbst ins Markdown, sind die genauen Positionen bereits bekannt. `applyEdits` wendet die Änderungen an und verschiebt alle übrigen Anker deterministisch – ganz ohne Textsuche:
 
 ```js
 import { applyEdits } from 'postext/annotate';
@@ -142,78 +111,74 @@ const edits = [
   { start: 140, end: 140, text: ' gently' },   // Einfügung
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
-// anchors[i] = { anchor, touched }: storedAnchors[i] mit Offsets, Text und Kontext,
-// wie sie in `next` stehen; touched, wenn eine Änderung seinen eigenen Text geändert hat
+// anchors[i] = { anchor, touched }: storedAnchors[i] mit aktualisierten Offsets,
+// Text und Kontext in `next`; touched ist true, falls eine Änderung den Ankertext berührte
 ```
 
-- Änderungen werden in Offsets des Textes vor allen Änderungen angegeben; ihre Reihenfolge spielt keine Rolle. Zwei Einfügungen an einer Stelle kommen in der angegebenen Reihenfolge hinein.
-- Überlappende Änderungen werfen einen `RangeError`, ebenso eine Änderung außerhalb der Datei. Bei zwei überlappenden Korrekturen muss ein Mensch wählen, oder sie müssen nacheinander angewendet werden (die Offsets der zweiten mit `mapOffset` durch die erste getragen).
-- Ein Anker vor oder nach allen Änderungen behält seine Wörter und verschiebt sich um die Länge, die die Änderungen hinzugefügt oder entfernt haben.
-- Ein Anker, dessen eigenen Text eine Änderung ändert, ist `touched`: Er umfasst dann den ganzen geänderten Abschnitt, und sein `text` ist das, was jetzt dort steht. Der Host entscheidet, ob der Kommentar noch gilt.
-- Eine Einfügung genau am Rand eines Ankers bleibt außerhalb von ihm. Eine Einfügestelle bleibt vor dem Text, der an ihr eingefügt wird.
-- Die mitgenommenen Anker behalten die Kontextlänge, die sie hatten (die längere ihrer beiden Seiten), neu gebildet auf dem neuen Text.
-- `anchors` darf fehlen; die Antwort enthält dann eine leere Liste.
+- **Reihenfolgeunabhängige Offsets**: Geben Sie alle Änderungen bezogen auf das *ursprüngliche* Markdown vor jeder Bearbeitung an; ihre Reihenfolge im Array spielt keine Rolle. Zwei Einfügungen an derselben Position werden in der übergebenen Reihenfolge eingesetzt.
+- **Keine stillen Überschneidungen**: Überlappende Änderungen oder Offsets außerhalb der Datei lösen einen `RangeError` aus. Kollidieren zwei Korrekturen, sollte entweder ein Mensch entscheiden, oder Sie wenden sie nacheinander an und übertragen die Offsets der zweiten Änderung mit `mapOffset` durch die erste.
+- **Unberührte Anker wandern sauber mit**: Anker vor oder nach allen Änderungen behalten ihren genauen Wortlaut und verschieben sich um die Nettoanzahl eingefügter bzw. entfernter Zeichen.
+- **Berührte Anker werden markiert**: Verändert ein Edit den Text innerhalb eines Ankers, erhält dieser `touched: true`, erweitert seinen Bereich auf den gesamten geänderten Abschnitt und aktualisiert sein `text`-Feld auf den neuen Wortlaut. Ihre Anwendung entscheidet dann, ob der ursprüngliche Kommentar noch zutrifft.
+- **Grenzregeln**: Eine Einfügung genau am Anfangs- oder Endrand eines Ankers bleibt außerhalb des Ankers. Eine Einfügestelle (`start === end`) bleibt vor dem dort eingefügten Text.
+- **Kontext bleibt erhalten**: Mitgeführte Anker bilden `before` und `after` auf dem neuen Text neu und bewahren dabei ihre bisherige Kontextlänge (die längere der beiden Seiten).
+- **Anker sind optional**: Sie können das `anchors`-Argument weglassen; das Ergebnis enthält dann einfach ein leeres Array.
 
-`map` rechnet jeden anderen Offset des alten Textes in den neuen um:
+Die zurückgegebene `map` rechnet beliebige einzelne Offsets aus dem alten Text in den neuen um:
 
 ```js
 import { mapOffset } from 'postext/annotate';
-mapOffset(map, 200);           // wo Offset 200 jetzt liegt
-mapOffset(map, 140, 'before'); // an einer Einfügestelle: vor dem eingefügten Text
+mapOffset(map, 200);           // neue Position von Offset 200
+mapOffset(map, 140, 'before'); // an einer Einfügestelle: vor dem eingefügten Text bleiben
 ```
 
-- An einer Einfügestelle setzt `'after'` (der Standard) den Offset hinter den eingefügten Text und `'before'` davor.
-- Ein Offset innerhalb eines ersetzten Abschnitts, sein erstes Zeichen eingeschlossen, geht ans Ende der Ersetzung (`'after'`) oder an ihren Anfang (`'before'`). Ein Offset am Ende eines ersetzten Abschnitts geht ans Ende der Ersetzung.
+- An einer Einfügestelle schiebt `'after'` (Standard) den Offset hinter den eingefügten Text, `'before'` hält ihn davor.
+- Ein Offset innerhalb eines ersetzten Abschnitts (einschließlich des ersten Zeichens) wandert ans Ende (`'after'`) oder an den Anfang (`'before'`) der Ersetzung. Ein Offset genau am Ende eines ersetzten Abschnitts geht stets ans Ende der Ersetzung.
 
-Verwenden Sie es für die Auswahl im Betrachter, die Leseposition eines
-Lesers, einen vom Host gezeichneten Cursor oder Offsets, die außerhalb von
-Ankern aufbewahrt werden. Eine `map` gilt nur für den Text, aus dem sie
-entstanden ist: Tragen Sie einen Offset durch eine Map pro Überarbeitung, der
-Reihe nach.
+Nutzen Sie `mapOffset` für die aktuelle Textauswahl im Betrachter, Lesezeichen, einen eigenen Cursor oder andere Offsets außerhalb von Ankern. Beachten Sie, dass jede `OffsetMap` genau eine Überarbeitung überspannt – für mehrere Änderungen in Folge führen Sie den Offset schrittweise durch jede Map.
 
 ## Typen
 
-Alle werden von `postext/annotate` exportiert.
+Alle Typen und Konstanten werden von `postext/annotate` exportiert.
 
 <table>
   <thead>
     <tr>
       <th>Name</th>
-      <th>Was es ist</th>
+      <th>Bedeutung</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>AnchorRange</code></td>
-      <td><code>&#123; start, end &#125;</code>: ein Bereich einer Markdown-Datei, <code>end</code> ausgeschlossen.</td>
+      <td><code>&#123; start, end &#125;</code>: halboffener Bereich einer Markdown-Datei (<code>end</code> ist ausgeschlossen).</td>
     </tr>
     <tr>
       <td><code>TextAnchor</code></td>
-      <td><code>AnchorRange</code> und <code>text</code> (das Markdown im Bereich, als der Anker angelegt wurde), <code>before</code> und <code>after</code> (bis zu <code>context</code> Zeichen auf jeder Seite).</td>
+      <td>Erweitert <code>AnchorRange</code> um <code>text</code> (das erfasste Markdown beim Anlegen) sowie <code>before</code> und <code>after</code> (bis zu <code>context</code> Zeichen je Seite).</td>
     </tr>
     <tr>
       <td><code>TextAnchorOptions</code></td>
-      <td><code>context?</code>: Zeichen, die auf jeder Seite behalten werden. Standard <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
+      <td><code>context?</code>: Anzahl gespeicherter Kontextzeichen je Seite. Standardwert: <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
     </tr>
     <tr>
       <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
-      <td>Die Zahl <code>32</code>.</td>
+      <td>Die Konstante <code>32</code>.</td>
     </tr>
     <tr>
       <td><code>AnchorResolution</code></td>
-      <td><code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> oder <code>&#123; status: 'orphaned' &#125;</code>. Ein <code>switch</code> über <code>status</code> grenzt den Typ in TypeScript ein.</td>
+      <td>Diskriminierte Union aus <code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> und <code>&#123; status: 'orphaned' &#125;</code>. Ein <code>switch</code> über <code>status</code> grenzt den Typ in TypeScript automatisch ein.</td>
     </tr>
     <tr>
       <td><code>ResolveAnchorOptions</code></td>
-      <td><code>minContext?</code>: der kürzeste Kontext pro Seite, der vor dem Text allein versucht wird. Standard 4.</td>
+      <td><code>minContext?</code>: kürzeste Kontextlänge pro Seite vor dem reinen Text-Fallback. Standardwert: <code>4</code>.</td>
     </tr>
     <tr>
       <td><code>TextEdit</code></td>
-      <td><code>AnchorRange</code> und <code>text</code>: ersetzt <code>[start, end)</code> durch <code>text</code>. Eine Einfügung, wenn <code>start === end</code>, eine Löschung, wenn <code>text</code> leer ist.</td>
+      <td>Erweitert <code>AnchorRange</code> um <code>text</code>: ersetzt <code>[start, end)</code> durch <code>text</code>. Bei <code>start === end</code> eine Einfügung, bei leerem <code>text</code> eine Löschung.</td>
     </tr>
     <tr>
       <td><code>OffsetMap</code></td>
-      <td><code>&#123; steps &#125;</code>: die angewendeten Änderungen, in der Reihenfolge des Textes, jede <code>&#123; start, oldLength, newLength &#125;</code>. Schlichtes JSON: Ein Host kann sie neben der Überarbeitung speichern, zu der sie führt.</td>
+      <td><code>&#123; steps &#125;</code>: angewendete Änderungen in Textreihenfolge, jeweils als <code>&#123; start, oldLength, newLength &#125;</code>. Reines JSON – lässt sich direkt neben der erzeugten Überarbeitung speichern.</td>
     </tr>
     <tr>
       <td><code>OffsetBias</code></td>
@@ -225,12 +190,12 @@ Alle werden von `postext/annotate` exportiert.
     </tr>
     <tr>
       <td><code>EditResult</code></td>
-      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>, die Anker in der angegebenen Reihenfolge.</td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>; die mitgeführten Anker behalten die Eingabereihenfolge.</td>
     </tr>
   </tbody>
 </table>
 
-Die Signaturen:
+Die Signaturen im Überblick:
 
 ```ts
 textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
@@ -241,40 +206,37 @@ mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
 
 ## Kosten
 
-- `textAnchor` kopiert den Bereich und seinen Kontext: Der Anker ist so lang wie der Text plus bis zum Doppelten des Kontexts.
-- `resolveAnchor` prüft zuerst die gespeicherte Stelle, was ein paar kurze Vergleiche kostet. Ist der Text gewandert, kosten der nächste Schritt und jeder danach je einen `indexOf`-Durchlauf über die Datei: mit den standardmäßigen 32 Zeichen höchstens fünf Durchläufe (32, 16, 8 und 4 Zeichen Kontext, dann der Text allein). Es zählt höchstens 64 Stellen, sodass `candidates` höchstens 64 Bereiche enthält.
-- `applyEdits` baut den neuen Text in einem Durchlauf und trägt jeden Anker durch die Änderungen.
-- `mapOffset` geht die Änderungen der Map bis zum Offset durch.
+- `textAnchor` kopiert lediglich den markierten Ausschnitt samt Kontext: Der Speicherbedarf entspricht dem Text plus höchstens dem Doppelten der Kontextlänge.
+- `resolveAnchor` prüft zunächst die gespeicherte Position (wenige kurze Vergleiche). Ist der Text gewandert, kostet jede weitere Stufe einen `indexOf`-Durchlauf über die Datei – mit dem Standardkontext von 32 Zeichen also höchstens fünf Durchläufe (32, 16, 8, 4 Zeichen Kontext und schließlich der reine Text). Die Suche stoppt nach 64 Treffern, sodass `candidates` nie mehr als 64 Bereiche enthält.
+- `applyEdits` erzeugt den neuen Markdown-String in einem einzigen linearen Durchlauf und führt alle übergebenen Anker direkt mit.
+- `mapOffset` durchläuft die Schritte der Map bis zum Ziel-Offset.
 
 ## Anker speichern
 
-Der Host führt seine eigenen Datensätze (einen Kommentar, eine Korrektur, die
-Notiz einer Leserin) und speichert neben jedem den Anker, mit der
-Überarbeitung des Kapitels, auf der er angelegt wurde. Ein Schema für eine
-relationale Datenbank, mit dem Text des Kapitels nach Überarbeitung:
+Ihre Anwendung verwaltet die redaktionellen Datensätze (Kommentare, Änderungsvorschläge, Lesernotizen) und speichert jeden Anker zusammen mit der Kapitel-Überarbeitung, auf der er erstellt wurde. Ein praxisbewährtes relationales Schema mit versioniertem Kapitel-Markdown sieht so aus:
 
 ```sql
 create table chapter_revision (
   id          uuid primary key,
   chapter_id  uuid not null references chapter(id),
-  parent_id   uuid references chapter_revision(id),  -- die Überarbeitung, aus der sie entstand
-  markdown    text not null,                         -- genau so, wie es Postext übergeben wurde
-  edit_map    jsonb,                                 -- OffsetMap ab parent_id, wenn der Host sie erzeugt hat
-  made_by     text not null,                         -- 'host' (applyEdits) oder 'outside' (ein Import, ein Merge)
+  parent_id   uuid references chapter_revision(id),  -- Vorgänger-Überarbeitung
+  markdown    text not null,                         -- exakt das an Postext übergebene Markdown
+  edit_map    jsonb,                                 -- OffsetMap ab parent_id (falls vom Host erstellt)
+  made_by     text not null,                         -- 'host' (applyEdits) oder 'outside' (Import, Merge)
   created_at  timestamptz not null default now()
 );
 
 create table chapter (
   id          uuid primary key,
   book_id     uuid not null,
-  position    int not null,                          -- seine Stelle im Buch, für ownChapter
+  position    int not null,                          -- Position im Buch, für ownChapter
   current_id  uuid references chapter_revision(id)
 );
 
 create table comment_anchor (
-  comment_id  uuid primary key references comment(id), -- der eigene Datensatz des Hosts
+  comment_id  uuid primary key references comment(id), -- eigener Datensatz des Hosts
   chapter_id  uuid not null references chapter(id),
-  revision_id uuid not null references chapter_revision(id), -- auf dieser gilt der Anker
+  revision_id uuid not null references chapter_revision(id), -- für diese Fassung gilt der Anker
   anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
   state       text not null default 'placed', -- placed | touched | ambiguous | detached
   candidates  jsonb                -- AnchorRange[], solange mehrdeutig
@@ -282,61 +244,58 @@ create table comment_anchor (
 create index on comment_anchor (chapter_id, revision_id);
 ```
 
-Dieselben Felder passen in einen Dokumentspeicher: ein Dokument pro Datensatz
-mit `chapterId`, `revisionId`, `anchor`, `state` und `candidates`.
+Dieselben Felder lassen sich unverändert auf eine Dokumentdatenbank übertragen: ein Dokument pro Eintrag mit `chapterId`, `revisionId`, `anchor`, `state` und `candidates`.
 
-- Speichern Sie das Markdown genau so, wie es gesetzt und verankert wurde. Ein Host, der zwischen beidem Zeilenenden ändert (CRLF zu LF), die Datei trimmt oder ihr Frontmatter weglässt, verschiebt jeden Offset.
-- `revision_id` sagt, in welchem Text die gespeicherten Offsets zählen. Ein Anker, dessen `revision_id` die aktuelle des Kapitels ist, wird so gezeichnet, wie er ist, ohne Suche.
-- Behalten Sie `anchor.text`: Wenn ein Anker gelöst ist, ist es alles, was von den Wörtern übrig ist, zu denen der Kommentar angelegt wurde.
-- Offsets sind UTF-16-Einheiten. Ein Server in einer Sprache, die Codepoints (Python) oder Bytes (Rust, Go) zählt, schneidet das gespeicherte Markdown nicht damit; er löst Anker mit Postext auf (Node, Bun, Deno) oder rechnet um.
+Vier Grundregeln verhindern subtile Offset-Fehler:
 
-Was der Host mit jedem Zustand tut:
+- **Exaktes Markdown speichern**: Sichern Sie den Text byte- bzw. zeichengenau so, wie er gesetzt und verankert wurde. Wer zwischen Speicherung und Satz Zeilenenden umwandelt (CRLF nach LF), Leerzeichen trimmt oder das Frontmatter abschneidet, verschiebt sämtliche Offsets.
+- **Jeden Anker an eine `revision_id` binden**: So wissen Sie immer, zu welcher Textfassung seine Offsets gehören. Stimmt die `revision_id` mit der aktuellen Fassung des Kapitels überein, kann der Host den Anker sofort ohne Suche zeichnen.
+- **`anchor.text` niemals verwerfen**: Löst sich ein Anker irgendwann vom Text, sind diese gespeicherten Wörter die einzige Spur dessen, worauf sich der Kommentar ursprünglich bezog.
+- **UTF-16-Indizierung beachten**: Alle Offsets zählen UTF-16-Code-Einheiten. Ein Backend in einer Sprache, die nach Unicode-Codepoints (Python) oder UTF-8-Bytes (Rust, Go) indiziert, darf das Markdown nicht direkt mit diesen Indizes schneiden – lösen Sie Anker über Postext (Node, Bun, Deno) auf oder rechnen Sie die Indizes sauber um.
+
+So aktualisiert der Host die jeweiligen Zustände:
 
 <table>
   <thead>
     <tr>
       <th>Zustand</th>
       <th>Gesetzt, wenn</th>
-      <th>Dann</th>
+      <th>Folgeaktion</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>placed</code></td>
-      <td><code>exact</code> oder <code>moved</code>, oder ein Anker, den <code>applyEdits</code> unberührt mitgenommen hat</td>
-      <td><code>textAnchor(markdown, found)</code> und die aktuelle Überarbeitung speichern. Zeichnen.</td>
+      <td><code>resolveAnchor</code> liefert <code>exact</code> oder <code>moved</code>, oder <code>applyEdits</code> führt einen Anker unberührt mit</td>
+      <td><code>textAnchor(markdown, found)</code> und die aktuelle Überarbeitung speichern; Zeichen normal darstellen.</td>
     </tr>
     <tr>
       <td><code>touched</code></td>
-      <td><code>applyEdits</code> hat mit <code>touched: true</code> geantwortet</td>
-      <td>Den mitgenommenen Anker und die neue Überarbeitung speichern. Zeichnen und den Datensatz als „der Text darunter hat sich geändert“ zeigen, bis ein Mensch ihn behält oder schließt.</td>
+      <td><code>applyEdits</code> meldet <code>touched: true</code></td>
+      <td>Mitgeführten Anker und neue Überarbeitung speichern. Markierung zeichnen und Datensatz kennzeichnen („Text darunter geändert“), bis jemand ihn bestätigt oder schließt.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td><code>ambiguous</code></td>
-      <td>Den alten Anker und seine alte Überarbeitung behalten; <code>candidates</code> speichern. Wählt ein Mensch einen aus, <code>textAnchor(markdown, picked)</code> und die aktuelle Überarbeitung speichern.</td>
+      <td><code>resolveAnchor</code> liefert <code>ambiguous</code></td>
+      <td>Bisherigen Anker samt alter Überarbeitung behalten und <code>candidates</code> speichern. Sobald ein Mensch einen Kandidaten wählt, <code>textAnchor(markdown, picked)</code> auf der aktuellen Überarbeitung sichern.</td>
     </tr>
     <tr>
       <td><code>detached</code></td>
-      <td><code>orphaned</code></td>
-      <td>Den alten Anker und seine alte Überarbeitung behalten. Den Datensatz neben dem Text mit <code>anchor.text</code> zeigen. Ein Mensch kann ihn mit einer neuen Auswahl wieder platzieren.</td>
+      <td><code>resolveAnchor</code> liefert <code>orphaned</code></td>
+      <td>Bisherigen Anker samt alter Überarbeitung behalten. Kommentar neben dem Text mit <code>anchor.text</code> anzeigen und manuelle Neuverankerung ermöglichen.</td>
     </tr>
   </tbody>
 </table>
 
-Den alten Anker für `ambiguous`- und `detached`-Datensätze zu behalten ist
-wichtig: Eine spätere Überarbeitung kann die Wörter zurückbringen (ein
-Rückgängigmachen, ein zurückgenommener Merge), und der gespeicherte Kontext
-findet sie dort wieder.
+Den alten Anker bei `ambiguous`- und `detached`-Einträgen aufzubewahren, zahlt sich aus: Bringt eine spätere Fassung den gelöschten Absatz zurück (etwa durch Rückgängigmachen oder einen zurückgenommenen Merge), findet der gespeicherte Kontext die Stelle automatisch wieder.
 
-Eine Korrektur, die der Host annimmt, geschrieben mit ihren übrigen Ankern in
-einer Transaktion:
+So übernimmt Ihre Anwendung eine angenommene Korrektur samt allen aktiven Ankern in einer einzigen Datenbanktransaktion:
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 async function acceptCorrection(chapterId, correction) {
-  const chapter = await db.chapters.get(chapterId);              // die eigene API des Hosts
+  const chapter = await db.chapters.get(chapterId);              // eigene API des Hosts
   const current = await db.revisions.get(chapter.currentId);
   const rows = await db.anchors.list({ chapterId, revisionId: current.id });
 
@@ -359,32 +318,24 @@ async function acceptCorrection(chapterId, correction) {
       });
     }
   });
-  return markdown; // neu setzen, dann die Zeichen neu anordnen
+  return markdown; // neu setzen, danach die Anmerkungszeichen neu anordnen
 }
 ```
 
-Nur die Anker auf der aktuellen Überarbeitung gehen durch `applyEdits`. Anker,
-die auf älteren Überarbeitungen geblieben sind (mehrdeutige oder gelöste),
-behalten ihren alten Text und werden erneut aufgelöst, wenn sie das nächste
-Mal gezeigt werden.
+Beachten Sie, dass nur Anker der aktuellen Überarbeitung durch `applyEdits` laufen. Ältere, auf früheren Fassungen geparkte Anker (`ambiguous` oder `detached`) behalten ihren ursprünglichen Stand und werden erst beim nächsten Öffnen erneut geprüft.
 
-Das Rezept [angenommene Änderungen anwenden](/de/cookbook/applying-accepted-edits)
-schreibt Korrekturen auf diese Weise.
+Das Rezept [Angenommene Änderungen anwenden](/de/cookbook/applying-accepted-edits) zeigt diesen Ablauf vollständig in der Praxis.
 
 ## Überarbeitungen, die nicht vom Host stammen
 
-`applyEdits` ist für Änderungen gedacht, die der Host schreibt. Hat sich das
-Markdown anderswo geändert (im Editor eines Autors, durch einen Git-Merge,
-einen Import, ein Übersetzungswerkzeug), gibt es keine Liste von Änderungen:
-Rufen Sie `resolveAnchor` für jeden gespeicherten Anker mit dem neuen Text
-auf.
+`applyEdits` setzt voraus, dass Ihre Anwendung selbst die Änderung schreibt. Stammt eine neue Textfassung jedoch von außen – aus dem lokalen Editor eines Autors, einem Git-Merge, einem CMS-Import oder einem Übersetzungstool –, gibt es keine Änderungsliste. In diesem Fall rufen Sie für die gespeicherten Anker `resolveAnchor` gegen den neuen Text auf:
 
 ```js
 import { resolveAnchor, textAnchor } from 'postext/annotate';
 
 function reanchor(markdown, revisionId, rows) {
   return rows.map((row) => {
-    if (row.revisionId === revisionId) return row;            // schon auf diesem Text
+    if (row.revisionId === revisionId) return row;            // bereits auf dieser Fassung verankert
     const found = resolveAnchor(markdown, row.anchor);
     switch (found.status) {
       case 'exact':
@@ -399,24 +350,22 @@ function reanchor(markdown, revisionId, rows) {
 }
 ```
 
-Ein Vorgehen für diese Überarbeitungen:
+Bewährte Leitlinien für externe Überarbeitungen:
 
-- **Wann auflösen.** Bei jeder neuen Überarbeitung für ein Kapitel mit wenigen Ankern; beim Öffnen des Kapitels für eines mit vielen, was Zeilen alter Überarbeitungen unberührt lässt, bis jemand hinsieht. In beiden Fällen sagt eine Zeile, in welcher Überarbeitung ihre Offsets zählen.
-- **Ausgehend von welchem Text.** Lösen Sie direkt gegen den aktuellen Text auf, aus den gespeicherten Wörtern und dem Kontext des Ankers. Ein Anker, der mehrere Überarbeitungen zurückliegt, wird in einem Schritt aufgelöst; er braucht die Überarbeitungen dazwischen nicht.
-- **Gemischte Verläufe.** Stammen manche Überarbeitungen vom Host (mit einer `edit_map`) und andere nicht, kann ein Offset, der außerhalb eines Ankers aufbewahrt wird (eine Leseposition), der Reihe nach mit `mapOffset` durch die Maps der Überarbeitungen des Hosts gehen; bei der ersten Überarbeitung, die von außen kam, wird daraus eine Suche, und er braucht einen Anker. Ein Host, der auf Überarbeitungen von außen treffen kann, speichert für alles, was er wiederfinden muss, Anker statt bloßer Offsets.
-- **Eine Überarbeitung, die viel ändert** (ein umgeschriebenes, übersetztes oder umgestelltes Kapitel), lässt viele Anker `orphaned` oder `ambiguous` zurück. Zeigen Sie diese als Liste, damit ein Mensch sie wieder platziert; verschieben Sie sie nicht per Code zum nächstgelegenen Kandidaten.
-- **Löschen Sie nie einen gelösten Datensatz.** Der Kommentar gehört dem Host; der Anker sagt nur, wo er gezeichnet wird.
+- **Sofort oder erst bei Bedarf auflösen**: Bei Kapiteln mit wenigen Kommentaren lohnt sich das sofortige Auflösen bei jeder neuen Fassung. Bei Kapiteln mit hunderten Ankern lösen Sie sie erst beim Öffnen auf – da jede Zeile ihre `revision_id` kennt, bleiben ältere Einträge sauber nachvollziehbar, bis jemand das Kapitel aufruft.
+- **Direkt gegen die aktuelle Fassung springen**: Lösen Sie stets direkt gegen den aktuellen Text mithilfe der gespeicherten Wörter und Kontexte auf. Ein Anker, der fünf Fassungen zurückliegt, findet seinen Platz in einem einzigen Durchgang – Zwischenversionen müssen nicht nachgespielt werden.
+- **Gemischte Versionsverläufe**: Stammen manche Überarbeitungen vom Host (mit `edit_map`) und andere von außen, lässt sich ein einzelner Offset (wie eine Leseposition) schrittweise per `mapOffset` durch Host-Maps führen; sobald jedoch eine externe Überarbeitung dazwischenliegt, ist eine Ankersuche nötig. Erwartet eine Anwendung externe Änderungen, sollte sie für alles Wichtige Anker statt bloßer Offsets speichern.
+- **Tiefgreifende Überarbeitungen**: Wird ein Kapitel stark umgeschrieben, übersetzt oder umgestellt, landen viele Anker bei `orphaned` oder `ambiguous`. Präsentieren Sie diese übersichtlich zur manuellen Zuordnung – verschieben Sie sie niemals blind per Code auf den erstbesten Kandidaten.
+- **Gelöste Datensätze nie löschen**: Der Kommentar gehört dem Host; der Anker beschreibt lediglich seine Zeichenposition.
 
 ## Über Kapitelgrenzen hinweg
 
-Anker zählen im Markdown eines einzelnen Kapitels. Ein Host, der Kommentare
-für ein ganzes Buch verwaltet, speichert neben jedem Anker das Kapitel und
-löst ihn gegen die Datei dieses Kapitels auf.
+Jeder Anker bezieht sich auf die Markdown-Datei eines einzelnen Kapitels. Verwaltet Ihre Anwendung Kommentare für ein ganzes Buch, speichern Sie die Kapitelzugehörigkeit direkt beim Anker und lösen ihn gegen die jeweilige Kapiteldatei auf.
 
-- **Kapitel nach ID benennen, nicht nach Position.** Die Geometrieaufrufe und der Betrachter nehmen `chapter` und `ownChapter` als Positionen im Buch (siehe [Text auf der Seite](/de/docs/integration-geometry#kapitel-und-bücher)). Speichern Sie die Kapitel-ID des Hosts mit dem Anker und machen Sie daraus eine Position, wenn das Buch gesetzt wird, damit ein Kapitel, das innerhalb des Buchs verschoben wird, seine Kommentare behält.
-- **Mitgebrachter Text.** Zeigt der Betrachter ein Kapitel, das Text aus einem anderen trägt, sagt das `chapter` von `caretAt` und der Auswahl, in welcher Datei die Offsets liegen. Ein dort angelegter Anker wird mit der ID dieses Kapitels gespeichert, nicht mit der des Kapitels auf dem Bildschirm.
-- **Text, der in ein anderes Kapitel wandert.** Postext sucht jeweils in einer Datei: Ein Absatz, der aus Kapitel 3 ausgeschnitten und in Kapitel 5 eingefügt wird, lässt seine Anker in Kapitel 3 `orphaned` zurück. Ein Host, der sie finden will, kann `resolveAnchor` auf den anderen Kapiteln des Buchs aufrufen und, wenn genau eines `exact` oder `moved` ergibt, einem Menschen die Verschiebung anbieten.
-- **Geteilte oder zusammengeführte Kapitel.** Behandeln Sie jede neue Datei als eigene Überarbeitung: Lösen Sie die Anker der alten Kapitel gegen jede neue auf, und behalten Sie die Zeilen, die keine davon platziert, als gelöst.
+- **Kapitel per ID identifizieren, nicht per Position**: Geometriefunktionen und Betrachter erwarten `chapter` und `ownChapter` als numerische Position im Buch (siehe [Text auf der Seite](/de/docs/integration-geometry#kapitel-und-bücher)). Speichern Sie am Anker dennoch die stabile Kapitel-ID Ihres Hosts und übersetzen Sie diese erst beim Satz in die aktuelle Position – so behalten Kapitel ihre Kommentare auch dann, wenn sie im Buch verschoben werden.
+- **Übernommener Text aus anderen Kapiteln**: Zeigt der Betrachter ein Kapitel an, in das Text aus einem anderen Kapitel einfließt, nennt das Feld `chapter` von `caretAt` und der Auswahl genau jene Quelldatei, in der die Offsets zählen. Speichern Sie einen dort angelegten Anker unter der ID dieses Quellkapitels, nicht unter dem gerade angezeigten Kapitel.
+- **In ein anderes Kapitel verschobener Text**: Postext sucht stets innerhalb einer Datei: Wird ein Absatz aus Kapitel 3 ausgeschnitten und in Kapitel 5 eingefügt, werden seine Anker in Kapitel 3 `orphaned`. Möchte Ihr Host solche Fälle abfangen, kann er `resolveAnchor` über die anderen Kapitel des Buchs ausführen und – falls genau ein Kapitel `exact` oder `moved` liefert – dem Nutzer den Umzug des Kommentars vorschlagen.
+- **Geteilte oder zusammengeführte Kapitel**: Behandeln Sie jede neue Datei wie eine neue Überarbeitung: Lösen Sie die Anker der bisherigen Kapitel gegen jede neue Datei auf und führen Sie nicht mehr auffindbare Einträge als `detached` weiter.
 
 ## In den Rezepten
 

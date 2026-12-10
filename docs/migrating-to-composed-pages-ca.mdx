@@ -3,44 +3,51 @@
 export const metadata = {
   title: 'Passar un llibre a pàgines compostes',
   sidebarTitle: 'Passar a pàgines compostes',
-  description: "Com passar a plantilles de pàgina i a Markdown un llibre que té el text de les pàgines dins dels estils de títol, amb l'assistent «Passar el text al Markdown» del Sandbox o a mà, què cal comprovar després i com se substitueixen per connectors les línies fixades en una imatge i per graelles i mòduls els marcs dibuixats un per un",
+  description: "Guia pràctica per portar al Markdown i a plantilles de pàgina un llibre antic amb el text dins dels estils de títol: amb l'assistent del Sandbox, a mà, amb connectors dinàmics i amb graelles i mòduls reutilitzables.",
   lang: 'ca',
   lastUpdated: '2026-10-20',
   readingTime: '13 min',
   order: 51,
-  plainSummary: "Alguns llibres fets amb Postext abans de les pàgines compostes tenen les paraules de cada pàgina dins dels paràmetres del disseny, i no al text. Això fa que costi editar-los i que no es puguin traduir. Aquesta pàgina mostra com passar aquestes paraules al Markdown, on cada pàgina passa a ser un bloc amb una plantilla pròpia. El Sandbox fa la major part de la feina amb un sol botó, i tu en comproves el resultat pàgina per pàgina. També explica com fer el mateix a mà amb una sola pàgina. L'última part substitueix les línies pintades en una imatge per línies que dibuixa la maquetació, i els marcs dibuixats un per un per una graella o un mòdul.",
+  plainSummary: "Els llibres creats a Postext abans de l'arribada de les pàgines compostes sovint guarden el text de cada pàgina dins la configuració dels estils, cosa que dificulta corregir-lo o traduir-lo. Aquesta guia t'explica com traslladar aquests textos al Markdown, on cada pàgina pren forma mitjançant una plantilla reutilitzable. L'assistent del Sandbox s'encarrega de quasi tota la conversió amb un sol clic i et deixa verificar el resultat pàgina per pàgina, tot i que també veuràs com fer-ho manualment. Finalment, descobriràs com substituir les línies incrustades en imatges per connectors que s'adapten al text i com convertir marcs repetits en graelles o mòduls.",
 };
 
 # Passar un llibre a pàgines compostes
 
-**Si un llibre té el text de les pàgines dins dels estils, el pots passar al Markdown, on es pot editar i traduir.**
+**Si un llibre guarda el text de les pàgines dins dels estils, el pots portar al Markdown perquè torni a ser editable i traduïble**.
 
-Abans de les pàgines compostes, un llibre de text portat a Postext sovint guardava cada pàgina en un títol ocult: la capçalera d'aquest títol col·locava el text, les caixes i les imatges de la pàgina allà on eren a la pàgina impresa. Les pàgines quedaven bé, però les paraules vivien a la configuració: per corregir una errada calia obrir un estil, i per traduir calia copiar l'estil. Una pàgina composta fa la mateixa feina, però la forma és en una **plantilla de pàgina** i les paraules són al Markdown, com mostra [Llibres de pàgines compostes](/ca/docs/composed-page-books). Aquesta pàgina explica com passar-hi un llibre antic.
+Abans que existissin les pàgines compostes, quan es migrava un llibre de text a Postext era habitual amagar cada pàgina dins d'un títol ocult. La capçalera d'aquest títol situava les caixes, les imatges i els blocs de text en la posició exacta de l'edició impresa. Visualment el resultat era fidel, però el contingut quedava atrapat dins la configuració: corregir una simple errata obligava a tocar un estil, i traduir el llibre exigia duplicar-lo.
 
-Un llibre té la forma antiga quan el tauler **Revisió** mostra l'avís *Text desat a la configuració* (`contentInConfig`), amb una entrada per cada estil de títol que conté frases, i ofereix el botó **Passar el text al Markdown** al capdamunt de la llista.
+Les pàgines compostes separen aquests dos mons. L'estructura passa a viure en una **plantilla de pàgina**, mentre que les paraules tornen al Markdown —com s'explica a [Llibres de pàgines compostes](/ca/docs/composed-page-books)—, llestes per revisar-les o traduir-les com qualsevol altre capítol.
+
+Sabràs que un llibre fa servir el format antic si el tauler **Revisió** mostra l'avís *Text desat a la configuració* (`contentInConfig`), amb una entrada per cada estil de títol que conté frases, i un botó **Passar el text al Markdown** al capdamunt de la llista.
 
 ## El llibre per seguir-ho
 
-Els passos de sota fan servir un llibre petit fet per a aquesta pàgina, *Our World, before composed pages*: tres pàgines d'un llibre de text de 3r de primària. Cada pàgina és un estil de títol amb una capçalera que col·loca una imatge, una fitxa, un títol i tres blocs de text, i una paraula té una franja groga a sota. Les paraules i les imatges són inventades. [Descarrega el llibre](/docs-examples/our-world-before.postext) i, al Sandbox, obre **Llibres**, prem **Nou** i tria **Obrir un fitxer .postext…**.
+Per seguir els passos d'aquesta guia farem servir un petit llibre preparat expressament: *Our World, before composed pages*. Conté tres pàgines d'un manual de 3r de primària amb textos i imatges inventats. Cada pàgina depèn d'un estil de títol que col·loca una il·lustració, una fitxa, un encapçalament i tres blocs de text, amb una paraula destacada sobre una franja groga.
+
+[Descarrega el llibre](/docs-examples/our-world-before.postext) i obre'l al Sandbox: entra a **Llibres**, prem **Nou** i tria **Obrir un fitxer .postext…**.
 
 ## Amb l'assistent
 
-Quan importes un llibre amb text als estils, s'obre automàticament el quadre **Passar el text al Markdown**. Si l'has tancat, o el llibre ja era a la teva llista, obre **Revisió** i prem el botó del capdamunt de la llista. No canvia res fins que no prems **Passar el text**.
+Sempre que importes un llibre amb text incrustat als estils, el Sandbox obre automàticament el quadre **Passar el text al Markdown**. Si l'has tancat o el llibre ja formava part de la teva biblioteca, ves al tauler **Revisió** i prem el botó que apareix a dalt de tot. No s'aplica cap modificació fins que no confirmis amb **Passar el text**.
 
-1. Llegeix **Què canvia**. Per al llibre d'exemple diu que es mouran 16 textos (567 lletres), que s'escriuran 3 pàgines compostes, que els 3 estils de títol passen a ser 1, que 3 caixes de ressaltat es converteixen en xips i que els avisos *Text desat a la configuració* baixen de 3 a 0.
-2. Mira les opcions. **Les pàgines amb marcs als mateixos llocs comparteixen plantilla** dona una sola plantilla base a les pàgines que tenen la mateixa maquetació, i les altres l'estenen. **Una caixa de ressaltat sota paraules en negreta es converteix en xip** converteix la caixa de color dibuixada sota unes paraules en negreta en un xip amb l'estil de xip del llibre. **Les paraules sobre les imatges es converteixen en els seus rètols** s'ofereix quan el disseny antic posava paraules curtes sobre una imatge, com els noms d'un mapa: es converteixen en línies `::label` a les àncores de la imatge. Està desactivada fins que l'actives, perquè aquestes pàgines són les que canvien més.
-3. A **Abans i després** el Sandbox maqueta cada capítol dues vegades i dibuixa cada pàgina que canvia, la vella al costat de la nova. La llista diu quines pàgines es veuen diferents i per què, quan ho sap. **Marcar en vermell el que canvia** pinta els píxels que difereixen. Al llibre d'exemple, les tres pàgines queden marcades com a *Es veu igual*.
-4. Prem **Passar el text**.
+1. Llegeix el resum de **Què canvia**. En el llibre d'exemple t'avança que es mouran 16 textos (567 lletres), s'escriuran 3 pàgines compostes, els 3 estils de títol quedaran en 1, les 3 caixes de ressaltat passaran a ser xips i els avisos *Text desat a la configuració* baixaran de 3 a 0.
+2. Ajusta les tres opcions de conversió:
+   - **Les pàgines amb marcs als mateixos llocs comparteixen plantilla**: agrupa la maquetació comuna en una sola plantilla base que la resta de pàgines estenen.
+   - **Una caixa de ressaltat sota paraules en negreta es converteix en xip**: transforma les franges de color dibuixades sota paraules en negreta en xips reals que segueixen l'estil del llibre.
+   - **Les paraules sobre les imatges es converteixen en els seus rètols**: apareix quan el disseny original col·locava textos breus damunt d'una il·lustració (per exemple, els noms d'un mapa) i els passa a línies `::label` ancorades a la imatge. Ve desactivada per defecte perquè aquestes pàgines solen presentar més variacions visuals.
+3. Inspecciona la comparativa a **Abans i després**. El Sandbox compon cada capítol dues vegades i col·loca cara a cara la pàgina antiga i la nova sempre que detecta diferències, indicant-ne el motiu quan el pot determinar. Si actives **Marcar en vermell el que canvia**, ressalta píxel per píxel qualsevol desviació. Al llibre d'exemple, les tres pàgines apareixen com a *Es veu igual*.
+4. Prem **Passar el text** per aplicar la migració.
 
 <Screenshot src="/docs-shots/ca/move.webp" alt="El quadre Passar el text al Markdown amb la llista del que canvia i les tres opcions." caption="El quadre enumera el que farà abans de canviar res." />
 
 <Screenshot src="/docs-shots/ca/move-before-after.webp" alt="El final del quadre: la llista de pàgines marcades Es veu igual i, una al costat de l'altra, una pàgina abans i després del canvi." caption="Cada pàgina es maqueta amb el disseny antic i amb el nou, l'una al costat de l'altra." />
 
-El canvi queda registrat a l'historial del llibre: un pas per cada capítol reescrit i un altre per al disseny. **Desfer**, al quadre, ho desfà tot mentre no s'hagi canviat res més, i **Cmd/Ctrl+Z** ho desfà pas a pas. A més, el llibre tal com era es conserva fins que prems **Quedar-me amb el canvi** al tauler Revisió; mentre no ho facis, **Deixar el llibre com estava** hi torna a escriure el disseny i el text antics.
+Tota l'operació queda desada a l'historial del llibre: un pas per cada capítol reescrit i un altre per al disseny. Si no has fet cap edició posterior, el botó **Desfer** del mateix quadre ho reverteix tot d'un cop, i amb **Cmd/Ctrl+Z** pots recular pas a pas. A més, el Sandbox guarda una còpia intacta del llibre original fins que premis **Quedar-me amb el canvi** al tauler **Revisió**; mentrestant, **Deixar el llibre com estava** restaura el disseny i els textos antics sense deixar rastre.
 
 ## Què comprovar després
 
-Obre el tauler **Text**. Ara el capítol té un bloc per a cada pàgina:
+Obre el tauler **Text**. Veuràs que ara el capítol organitza cada pàgina dins del seu propi bloc:
 
 ```md
 ::::page{template="page-base" background="art-p1"}
@@ -55,52 +62,54 @@ Rivers and seas
 ::::
 ```
 
-Repassa el resultat en aquest ordre.
+Repassa el resultat seguint aquest ordre:
 
-- **Les pàgines que es veuen diferents.** La llista del quadre donava els motius que coneixia: la caixa, el contorn o la caplletra propis d'un text, una pàgina que no se sabia a quin costat anava, o el text corregut, que ara es compon al marc de flux de la plantilla. Compara aquestes pàgines al canvas.
-- **Les plantilles.** **Disseny › Pàgina i columnes › Plantilles de pàgina** llista una plantilla per cada disseny de pàgina, i `page-base` per als marcs que les pàgines comparteixen. Una pàgina que no hi afegeix res fa servir la base tal com és; les altres l'estenen. Els noms es formen a partir dels antics: posa a cada plantilla un nom que reconeguis (totes les pàgines que la fan servir agafen el nom nou).
-- **Els estils de paràgraf.** El tipus de lletra, la mida, el gruix, el color, l'alineació i l'interlineat de cada text han passat a ser un estil de paràgraf: un dels que ja tenia el llibre, si n'hi havia un d'idèntic, i si no un de nou que porta el nom del tipus de lletra i la mida (`nunito-11`). Mira **Disseny › Tipografia › Estils de paràgraf** i canvia el nom dels nous o fusiona'ls.
-- **Els títols.** Els estils de títol que han sortit iguals s'han fusionat i els títols han canviat de nom; els títols ocults que només servien per canviar la capçalera han desaparegut. Comprova l'índex general, si el llibre en té.
-- **El que queda a la configuració.** La llista *Queda a la configuració* del quadre enumera els textos que hi queden: un text que barreja paraules amb marcadors (`Page {pageNumber}`), un text penjat d'un altre element i el text del disseny d'un títol. No formen part del contingut de cap pàgina, i els avisos *Text desat a la configuració* que queden es refereixen a aquests textos.
-- **Els rètols.** Si has activat *Les paraules sobre les imatges es converteixen en els seus rètols*, mira cada mapa o diagrama: els rètols es componen de nou amb les fonts del llibre, i per això la mida i el lloc poden ser diferents dels de les pàgines antigues.
-- **El tauler Revisió.** Els marcs on ja no hi cap el text apareixen amb l'avís *El text no cap al seu marc*, amb les solucions que descriu [Llibres de pàgines compostes](/ca/docs/composed-page-books#6-revisa-el-que-no-hi-cap). Un llibre copiat de pàgines impreses té l'espai molt just, de manera que el primer text que s'allargui una mica s'haurà de retocar.
+- **Les pàgines que es veuen diferents**: el quadre ja t'haurà assenyalat les causes conegudes (un text amb caixa, contorn o caplletra propis, una pàgina sense costat definit, o text corregut que ara flueix pel marc principal de la plantilla). Compara-les amb calma al canvas.
+- **Les plantilles**: a **Disseny › Pàgina i columnes › Plantilles de pàgina** trobaràs una plantilla per a cada estructura de pàgina i una base `page-base` amb els marcs compartits. Les pàgines que no afegeixen res la fan servir directament; la resta l'estenen. Els noms es deriven dels antics, així que convé reanomenar-les amb etiquetes clares: totes les pàgines que les utilitzen s'actualitzen automàticament.
+- **Els estils de paràgraf**: la font, la mida, el gruix, el color, l'alineació i l'interlineat de cada text s'han convertit en un estil de paràgraf. Si el llibre ja en tenia un d'idèntic, s'ha reutilitzat; si no, se n'ha creat un de nou batejat amb la font i la mida (com `nunito-11`). Obre **Disseny › Tipografia › Estils de paràgraf** per posar-hi noms descriptius o fusionar els que sobrin.
+- **Els títols**: els estils de títol equivalents s'han fusionat —amb el consegüent canvi de nom— i els títols ocults que només existien per canviar la capçalera s'han eliminat. Si el llibre inclou índex general, fes-hi un cop d'ull per confirmar que tot surt al seu lloc.
+- **El que queda a la configuració**: la llista *Queda a la configuració* recull els textos que no s'han mogut al Markdown: cadenes que barregen paraules amb marcadors (`Page {pageNumber}`), textos ancorats a un altre element i textos propis del disseny d'un títol. No pertanyen al contingut d'una pàgina concreta, i els avisos *Text desat a la configuració* que persisteixin corresponen exactament a aquests casos.
+- **Els rètols**: si has activat *Les paraules sobre les imatges es converteixen en els seus rètols*, revisa tots els mapes i diagrames. Els rètols es recomponen amb les fonts del llibre, de manera que la mida i la col·locació poden variar lleugerament respecte a l'original.
+- **El tauler Revisió**: qualsevol marc on el text ja no càpiga apareixerà amb l'avís *El text no cap al seu marc*, juntament amb les solucions descrites a [Llibres de pàgines compostes](/ca/docs/composed-page-books#6-revisa-el-que-no-hi-cap). Els llibres adaptats d'edicions impreses solen tenir marges molt ajustats, així que convé retocar qualsevol text que s'hagi allargat una mica.
 
-Quan estiguis conforme, prem **Quedar-me amb el canvi**. Ara el llibre es pot traduir com qualsevol llibre de pàgines compostes.
+Quan tot estigui al teu gust, prem **Quedar-me amb el canvi**. A partir d'aquest moment podràs editar i traduir el llibre com qualsevol altre projecte de pàgines compostes.
 
 ## A mà
 
-Un llibre de poques pàgines es pot passar sense l'assistent, pàgina per pàgina.
+Si el llibre té poques pàgines, també el pots migrar sense l'assistent, avançant pàgina per pàgina:
 
-1. En mode **Disseny** fes la plantilla de pàgina. Dibuixa un marc per a cada text d'una pàgina composta del llibre, o segueix els passos de [Llibres de pàgines compostes](/ca/docs/composed-page-books#2-fes-una-plantilla-de-pàgina). Assigna a cada marc l'estil de caixa que li dona l'aspecte, i posa com a **Alçada mínima** l'alçada que tenia el text antic.
-2. En mode **Contingut** escriu la pàgina com un bloc `::::page{template="…"}` i passa cada text de l'antiga capçalera a un `:::frame{slot="…"}` del bloc nou. Conserva la negreta i la cursiva, i conserva els salts de línia del text antic amb una barra invertida al final de la línia.
-3. Suprimeix els elements de text de l'estil de títol, o l'estil de títol sencer quan no el necessita res més. L'avís *Text desat a la configuració* d'aquell estil desapareix.
-4. Compara la pàgina amb l'antiga i obre **Revisió**.
+1. En mode **Disseny**, crea la plantilla de pàgina. Dibuixa un marc per a cada bloc de text de la pàgina composta —o segueix la guia de [Llibres de pàgines compostes](/ca/docs/composed-page-books#2-fes-una-plantilla-de-pàgina)—, aplica-hi l'estil de caixa corresponent i fixa com a **Alçada mínima** l'alçada que ocupava el text original.
+2. En mode **Contingut**, escriu la pàgina dins d'un bloc `::::page{template="…"}` i trasllada cada text de la capçalera antiga al seu `:::frame{slot="…"}`. Mantén les negretes i les cursives, i conserva els salts de línia forçats posant una barra invertida al final de cada línia.
+3. Elimina els elements de text de l'estil de títol —o l'estil sencer si ja no l'utilitza cap altra pàgina—. L'avís *Text desat a la configuració* desapareixerà de seguida.
+4. Compara la pàgina nova amb l'antiga i repassa el tauler **Revisió**.
 
-La mateixa migració es pot fer des del codi amb `moveTextToMarkdown`, que retorna la configuració nova, els capítols i l'informe que mostra el quadre; vegeu [Pàgines compostes › Migrar un llibre amb el text als estils](/ca/docs/composed-pages#migrar-un-llibre-amb-el-text-als-estils). Tot el que fa el quadre es descriu a [Sandbox: les pàgines compostes › Passar el text al Markdown](/ca/docs/sandbox-composed-pages#passar-el-text-al-markdown).
+També pots automatitzar aquesta migració per codi amb `moveTextToMarkdown`, que retorna la configuració actualitzada, els capítols reescrits i el mateix informe que mostra l'assistent; consulta [Pàgines compostes › Migrar un llibre amb el text als estils](/ca/docs/composed-pages#migrar-un-llibre-amb-el-text-als-estils). Trobaràs el detall complet del funcionament de l'assistent a [Sandbox: les pàgines compostes › Passar el text al Markdown](/ca/docs/sandbox-composed-pages#passar-el-text-al-markdown).
 
 ## De línies en una imatge a connectors
 
-Un llibre portat fa temps sovint guarda les línies dels diagrames en una imatge: les branques d'un arbre, les caixes d'un organigrama, les línies que van d'una nota a un mapa, pintades en un fons sobre el qual hi ha les caixes. Aleshores les paraules només encaixen amb les línies en la llengua i a la mida per a les quals es va dibuixar la imatge: una paraula més llarga d'una traducció passa per sobre d'una línia, i una caixa que creix deixa enrere la seva línia. Els connectors dibuixen les mateixes línies a partir de les caixes dels marcs un cop maquetada la pàgina, de manera que segueixen el text.
+En molts llibres migrats antigament, les línies dels diagrames formen part de la imatge de fons: branques d'un arbre, enllaços d'un organigrama o ratlles que connecten una nota amb un punt d'un mapa, pintades directament sota les caixes. Aquest sistema només funciona en una llengua i amb una mida concreta: així que una traducció allarga una paraula o una caixa creix una mica, el text trepitja les línies o se separa de la seva fletxa.
 
-1. **Dibuixa les caixes com a marcs.** Cada caixa del diagrama passa a ser un marc de la plantilla, amb l'estil de caixa de la caixa antiga. Un joc de caixes iguals queda millor com una graella que repeteix un marc (secció següent).
-2. **Treu les línies de la imatge.** Fes servir la imatge sense les línies, o elimina-la si no contenia res més; un fons que es queda (paper, una superfície de color) passa a ser una caixa de la decoració o l'atribut `background` de la pàgina.
-3. **Afegeix un connector** per a cada joc de línies a la decoració de la plantilla (**Decoració › Afegeix un connector**). **Comença a** és la caixa mare; a **Va a** prem cada filla, o *Cada …* per a totes les targetes d'una graella. Un arbre de branques porta el **Traçat** *Arbre*; una línia entre dues caixes, *Colze* o *Recte*; les fletxes i els punts són la **Marca final**. Els passos són a [Llibres de pàgines compostes › Dibuixa un arbre amb connectors](/ca/docs/composed-page-books#8-dibuixa-un-arbre-amb-connectors).
-4. **Fes que les notes assenyalin la imatge.** Una línia d'una nota a un lloc d'un mapa passa a ser un assenyalador: posa una àncora a la imatge en aquell lloc (el diàleg Àncores), tria la nota en mode Disseny i arrossega la seva nansa rodona fins a l'àncora. La línia acaba en aquell punt de la imatge, sigui quin sigui el retall i l'escala; vegeu [Llibres de pàgines compostes › Notes sobre un mapa, amb assenyaladors i una llegenda](/ca/docs/composed-page-books#9-notes-sobre-un-mapa-amb-assenyaladors-i-una-llegenda).
-5. **Compara la pàgina** amb l'antiga, en cada llengua, i obre **Revisió**: un connector amb un extrem en un marc que la pàgina no mostra queda fora d'aquella pàgina, i el registre de reajustament ho indica.
+Els connectors resolen el problema d'arrel: dibuixen les línies dinàmicament a partir de les coordenades reals dels marcs un cop composta la pàgina, de manera que sempre acompanyen el text.
+
+1. **Dibuixa les caixes com a marcs**: converteix cada caixa del diagrama en un marc de la plantilla amb el seu estil de caixa original. Si tens un conjunt de caixes idèntiques, et convindrà més agrupar-les en una graella (com veuràs a la secció següent).
+2. **Retira les línies de la imatge**: substitueix el fons per una versió neta sense línies, o elimina la imatge si no aportava res més. Si vols conservar una textura de paper o un fons de color, passa'l a una caixa decorativa o a l'atribut `background` de la pàgina.
+3. **Afegeix un connector**: crea un connector per a cada grup de línies des de **Decoració › Afegeix un connector**. Tria la caixa mare a **Comença a** i selecciona cada caixa filla a **Va a** (o bé *Cada …* si apuntes a totes les targetes d'una graella). Per a un arbre ramificat, tria el **Traçat** *Arbre*; per a una línia entre dues caixes, *Colze* o *Recte*; i ajusta fletxes o punts a **Marca final**. Trobaràs el procediment detallat a [Llibres de pàgines compostes › Dibuixa un arbre amb connectors](/ca/docs/composed-page-books#8-dibuixa-un-arbre-amb-connectors).
+4. **Connecta les notes directament a la imatge**: una línia que apunta d'una nota a un indret d'un mapa passa a ser un assenyalador. Col·loca una àncora sobre aquell punt de la imatge (des del diàleg Àncores), selecciona la nota en mode **Disseny** i arrossega la seva nansa rodona fins a l'àncora. La línia sempre acabarà al punt exacte, encara que canviïn el retall o l'escala; consulta [Llibres de pàgines compostes › Notes sobre un mapa, amb assenyaladors i una llegenda](/ca/docs/composed-page-books#9-notes-sobre-un-mapa-amb-assenyaladors-i-una-llegenda).
+5. **Compara la pàgina** amb l'original en totes les llengües i comprova **Revisió**: si un connector apunta a un marc que no apareix en una pàgina concreta, s'omet automàticament en aquella pàgina i el registre de reajustament n'informa.
 
 ## D'una plantilla per pàgina a graelles i mòduls
 
-Un llibre portat marc a marc té una plantilla per cada disseny de pàgina, i la mateixa targeta o caixa dibuixada de nou a cadascuna: sis marcs de foto amb sis marcs de peu, una caixa amb la seva imatge copiada en tres plantilles. **Reorganitzar marcs**, a l'editor de plantilles, els converteix en una graella que repeteix una targeta i en un mòdul que pot contenir qualsevol pàgina, i reescriu cada pàgina composta amb la plantilla perquè es vegi com abans.
+Quan un llibre s'ha construït marc a marc, acaba acumulant una plantilla per cada pàgina i repetint les mateixes estructures una vegada i una altra: sis marcs de fotografia amb sis marcs de peu, o una mateixa fitxa amb imatge copiada en tres plantilles diferents. L'eina **Reorganitzar marcs** de l'editor de plantilles resol aquesta repetició: transforma un conjunt de targetes en una graella i converteix una caixa composta en un mòdul reutilitzable en qualsevol pàgina, reescrivint automàticament les pàgines existents perquè conservin exactament el mateix aspecte.
 
-El llibre per a aquests passos és *Places of the river, before grids*: una pàgina amb una plantilla que dibuixa sis targetes de fotos marc a marc (de `photo1` a `photo6`, cadascuna amb una etiqueta de peu, de `caption1` a `caption6`) i una caixa `fact` amb una imatge `fact-picture` al costat del text. Les paraules són inventades. [Descarrega el llibre](/docs-examples/river-places-before.postext) i, al Sandbox, obre **Llibres**, prem **Nou** i tria **Obrir un fitxer .postext…**.
+Per practicar-ho farem servir el llibre *Places of the river, before grids*, amb textos inventats. Té una sola pàgina basada en una plantilla que dibuixa sis targetes de foto una per una (de `photo1` a `photo6`, cadascuna amb el seu peu, de `caption1` a `caption6`) i una caixa `fact` acompanyada d'una imatge `fact-picture`. [Descarrega el llibre](/docs-examples/river-places-before.postext) i obre'l al Sandbox des de **Llibres › Nou › Obrir un fitxer .postext…**.
 
-1. Passa a **Disseny** i obre **Disseny › Pàgina i columnes › Plantilles de pàgina**. La plantilla *Places of the river* està oberta.
-2. A **Reorganitzar marcs** marca de `photo1` a `photo6` i de `caption1` a `caption6`, i prem **Convertir en graella**. El Sandbox llegeix les targetes de la pàgina: tres columnes a 8 mm l'una de l'altra, dues files. Escriu un grup `grid` que repeteix `photo` i `caption`, i diu *Graella grid creada: 3 columnes, 6 targetes. Pàgines reescrites: 1.* La pàgina es veu igual.
-3. Marca `fact` i `fact-picture`, escriu `fact` a **Nom del mòdul** i prem **Extreure un mòdul**. La caixa i la imatge passen a un mòdul `fact`; allà on eren, la plantilla té ara un grup que rep mòduls.
+1. Canvia al mode **Disseny** i obre **Disseny › Pàgina i columnes › Plantilles de pàgina**. Ja veuràs oberta la plantilla *Places of the river*.
+2. A **Reorganitzar marcs**, selecciona de `photo1` a `photo6` i de `caption1` a `caption6`, i prem **Convertir en graella**. El Sandbox analitza la disposició de les targetes —tres columnes separades per 8 mm en dues files—, crea un grup `grid` que repeteix el parell `photo` i `caption`, i mostra el missatge *Graella grid creada: 3 columnes, 6 targetes. Pàgines reescrites: 1.* L'aspecte de la pàgina no varia ni un mil·límetre.
+3. Ara marca `fact` i `fact-picture`, escriu `fact` a **Nom del mòdul** i prem **Extreure un mòdul**. La caixa i la imatge passen a formar el mòdul `fact`, i al lloc que ocupaven a la plantilla hi queda un grup preparat per rebre mòduls.
 
 <Screenshot src="/docs-shots/ca/reshape.webp" alt="L'editor de plantilles a Reorganitzar marcs amb els dotze marcs de foto i de peu marcats, i la pàgina de sis targetes de fotos i una caixa dibuixades amb contorns discontinus." caption="Els marcs triats per a la graella: sis targetes, cadascuna una foto amb el seu peu." />
 
-El Markdown canvia amb la plantilla. Abans, cada peça indicava el seu propi marc:
+El Markdown evoluciona al mateix ritme que la plantilla. Abans, cada element havia de referir-se explícitament al seu marc:
 
 ```md
 :::frame{slot="photo1"}
@@ -112,7 +121,7 @@ The spring
 :::
 ```
 
-Després, cada targeta és una peça `photo` amb el peu a dins, i la caixa és un mòdul:
+Després de la reorganització, cada targeta és una peça `photo` que inclou el seu peu, i la caixa passa a ser un mòdul:
 
 ```md
 :::frame{slot="photo"}
@@ -134,4 +143,6 @@ Volunteers clean the banks of the river every spring.
 :::
 ```
 
-Ara, una setena targeta és una peça `photo` més al Markdown, i una altra pàgina pot contenir la caixa `fact` sense tenir-ne els marcs: insereix-la des de **Disseny › Pàgina i columnes › Mòduls**. Les dues reorganitzacions són passos de l'historial (un per cada capítol reescrit i un per al disseny), i **Desfer**, a **Reorganitzar marcs**, les desfà mentre siguin els últims canvis. Quan una reorganització no es pot fer, n'explica el motiu: targetes d'amplades diferents, targetes que no són en una mateixa graella, marcs heretats d'una altra plantilla, una plantilla que ja té un grup de mòduls. Tots els camps que escriu la reorganització es descriuen a [Sandbox: les pàgines compostes › Graelles i mòduls](/ca/docs/sandbox-composed-pages#graelles-i-mòduls).
+A partir d'ara, afegir una setena targeta és tan senzill com escriure un altre bloc `photo` al Markdown, i qualsevol pàgina del llibre pot incloure la caixa `fact` sense haver-ne de dibuixar els marcs: només cal inserir-la des de **Disseny › Pàgina i columnes › Mòduls**.
+
+Totes dues operacions s'enregistren a l'historial (un pas per cada capítol reescrit i un per al disseny), i el botó **Desfer** de **Reorganitzar marcs** les reverteix sempre que siguin els darrers canvis. Si una reorganització no és viable, l'editor t'indica el motiu exacte: targetes amb amplades desiguals, targetes que no formen una graella regular, marcs heretats d'una altra plantilla o una plantilla que ja disposa d'un grup de mòduls. Trobaràs tots els camps que genera aquesta eina a [Sandbox: les pàgines compostes › Graelles i mòduls](/ca/docs/sandbox-composed-pages#graelles-i-mòduls).

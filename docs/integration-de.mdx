@@ -3,61 +3,37 @@
 export const metadata = {
   title: 'Integration: Postext in einem Redaktionssystem',
   sidebarTitle: 'Integration',
-  description: 'Der Entwicklerleitfaden für alles, was auf Postext aufbaut: Content-Management-, Redaktions- und Korrektursysteme und Lese-Apps, die gesetzte Seiten zeigen. Das Modell (das Markdown als Wahrheit, UTF-16-Bereiche, Layout, Seiten, Geometrie, Zeichen), jedes Paket und jeder Einstieg (postext, postext/geometry, postext/annotate, postext/worker, postext/bundle, postext-viewer und seine Einstiege), was beim Host bleibt, Lesewege nach Ziel und die Entwicklerrezepte',
+  description: 'Entwicklerleitfaden für die Einbettung von Postext in Redaktions-, Content-Management- und Korrektursysteme sowie Lese-Apps: das Markdown-zentrierte Modell, alle Pakete und Einstiegspunkte, die Aufgabenteilung mit dem Host, Lesewege nach Ziel und passende Rezepte',
   lang: 'de',
   lastUpdated: '2026-12-07',
   readingTime: '8 min',
   order: 56,
-  plainSummary: "Dieses Kapitel richtet sich an Entwickler, die Werkzeuge auf Postext bauen. Manche bauen ein System, in dem Autoren ein Buch schreiben und Lektoren es korrigieren. Andere bauen eine App, in der Menschen ein Buch lesen und sich Notizen machen. Diese Seite erklärt, wie die Teile zusammenpassen und welcher Teil was tut. Sie sagt auch, was Postext dem Werkzeug überlässt, etwa wer einen Text ändern darf. Am Ende steht, welche Seiten man für welche Arbeit liest.",
+  plainSummary: "Dieser Leitfaden richtet sich an Entwicklerinnen und Entwickler, die eigene Anwendungen auf Basis von Postext bauen. Ob Redaktionssystem zum Schreiben und Korrigieren von Büchern oder Lese-App mit Textmarkern und Randnotizen – beide greifen auf dieselben Pakete zurück. Auf dieser Seite erfahren Sie, wie die Module zusammenspielen, wie Markdown-Offsets jede gesetzte Seite mit dem Quelltext verknüpfen und welche Aufgaben bewusst in Ihrer Anwendung verbleiben. Über die Lesewege am Ende springen Sie direkt zu der Anleitung, die zu Ihrem Projekt passt.",
 };
 
 # Integration
 
-**Ein Redaktionssystem zeigt die echten Seiten des Buchs, lässt auf seine Wörter zeigen und zeichnet eigene Markierungen darauf. Postext erledigt die Arbeit an der Seite; der Arbeitsablauf bleibt beim System.**
+**Betten Sie echte, gesetzte Buchseiten direkt in Ihre Anwendung ein, führen Sie Interaktionen auf den Quelltext zurück und zeichnen Sie eigene Markierungen darüber. Postext übernimmt Satz und Seitengeometrie; die Hoheit über den Arbeitsablauf bleibt bei Ihrem System.**
 
-Dieses Kapitel richtet sich an Entwickler, die auf Postext aufbauen. Danach
-kann ein Host die Bücher, die er verwaltet, setzen, ihre Seiten zeigen, das,
-was Menschen auf einer Seite tun, in Bereiche des Textes übersetzen, Zeichen
-malen, sie über Überarbeitungen hinweg behalten und Menschen auf den Seiten
-schreiben lassen, ohne den Quellcode von Postext zu lesen.
+Dieses Kapitel vermittelt Ihnen alles, was Sie für die Integration von Postext in eine Host-Anwendung benötigen: gespeicherte Bücher umbrechen, Seiten rendern, Klicks und Textauswahlen in Markdown-Bereiche übersetzen, dauerhafte Anmerkungen zeichnen und direktes Bearbeiten auf der Seite ermöglichen – ohne dass Sie dafür den Quellcode von Postext studieren müssen.
+
+<Illustration name="IntegrationOverview" data='{"title":"Architektur zur Einbindung von Postext in Ihre Anwendung","desc":"Ihre Anwendung übergibt Inhalt und Konfiguration an buildDocument() und nutzt den VDT-Baum in Betrachtern, Editoren oder der PDF-Erzeugung.","caption":"Derselbe TypeScript-Kern speist interaktive Betrachter, visuelle Editoren und serverseitige PDF-Erzeugung.","appTitle":"Ihre Anwendung","appSub":"React, Vue, Node.js…","coreTitle":"Postext-Kern","coreSub":"postext","surfaces":[{"title":"Interaktiver Betrachter","pkg":"postext-viewer","desc":"Navigation, Zoom, Suche und flüssiges Lesen"},{"title":"Bearbeiten auf Seite","pkg":"postext-sandbox","desc":"Auswahl, Anmerkungen und Live-Bearbeitung"},{"title":"PDF-/EPUB-Ausgabe","pkg":"postext-pdf","desc":"Erzeugung auf dem Server oder im Client"}]}' />
 
 ## Zwei Arten von Host
 
-**Content-Management-, Redaktions- und Korrektursysteme.** Ein Team schreibt
-und korrigiert Bücher in einem Content-Management-System. Es möchte die
-Seiten so sehen, wie sie gedruckt werden, auf Seite 37 einen Satz markieren,
-einen Kommentar daran hängen, ein Wort streichen und die Korrektur zwischen
-die Zeilen schreiben, und diesen Kommentar wiederfinden, nachdem der Autor
-den Absatz umgeschrieben hat. Ein Übersetzungs- oder Prüfwerkzeug stellt
-dieselben Fragen. Jeder dieser Schritte muss wissen, wo ein Stück Text auf
-einer gesetzten Seite liegt, und genau das berechnet Postext.
+**Content-Management-, Redaktions- und Korrektursysteme.** Ein Verlagsteam verfasst, lektoriert und übersetzt Bücher direkt in einem CMS oder Redaktionsarbeitsplatz. Es möchte echte Druckseiten prüfen, auf Seite 37 einen Satz markieren und kommentieren, ein Wort streichen, die Korrektur zwischen den Zeilen vermerken – und denselben Kommentar auch dann noch wiederfinden, wenn die Autorin den Absatz inzwischen umformuliert hat. Übersetzungs- und Qualitätssicherungswerkzeuge bauen auf derselben Grundlage auf: Sie alle müssen exakt wissen, wo eine Textstelle auf der umbrochenen Seite landet – und genau das berechnet Postext.
 
-**Lese-Apps und Betrachter.** Eine Lese-App, ein E-Reader, eine
-Lernplattform oder der Online-Leser einer Bibliothek zeigt das fertige Buch.
-Die Lesenden markieren Passagen, schreiben Notizen an den Rand und finden
-sie in der nächsten Auflage wieder. Manche Apps zeichnen die Seiten selbst,
-auf einem eigenen Canvas, in 3D oder als Bilder. Die Aufrufe sind dieselben:
-Nichts in der Integrations-API weiß, wer die Seiten ansieht.
+**Lese-Apps und Betrachter.** E-Reader, Lernplattformen oder digitale Bibliotheken präsentieren fertige Publikationen, in denen Lesende Passagen anstreichen, Randnotizen festhalten und diese auch in der nächsten Auflage beibehalten möchten. Manche Anwendungen nutzen dafür den fertigen Betrachter von Postext, andere zeichnen die Seiten auf ein eigenes Canvas, in 3D oder als vorgerenderte Bilder. Die API-Aufrufe bleiben in allen Fällen gleich: Nichts in der Integrationsschnittstelle setzt voraus, wer die Seiten betrachtet.
 
-Beide Arten von Host verwenden dieselben Pakete. Die Seiten dieses Kapitels
-sprechen für beide vom „Host“.
+Beide Anwendungsarten stützen sich auf dieselben Pakete. Im gesamten Integrationskapitel steht der Begriff **Host** daher stellvertretend für das System, das Sie entwickeln.
 
 ## Das Modell
 
-**Das Markdown ist die Wahrheit.** Ein Buch besteht aus einer Markdown-Datei
-pro Kapitel, einer Konfiguration (seiner Gestaltung), Ressourcen (Abbildungen
-und Tabellen) und Schriften. Der Host verwahrt sie. Alles, was Postext
-zurückgibt, eine Seite, eine Auswahl, ein Zeichen, eine Änderung, ist in
-Begriffen dieses Markdowns ausgedrückt.
+**Das Markdown ist die Quelle der Wahrheit.** Ein Buch besteht aus einer Markdown-Datei pro Kapitel, einer Konfiguration für die Gestaltung, Ressourcen (Abbildungen und Tabellen) sowie Schriften – alles verwaltet vom Host. Jede Seite, jede Auswahl, jede Markierung und jede Änderung, die Postext zurückgibt, bezieht sich auf genau dieses Markdown.
 
-**Bereiche sind Offsets in der Datei eines Kapitels.** Ein Bereich ist
-`{ start, end }`: UTF-16-Codeeinheiten im Markdown-String des Kapitels, so
-wie er gesetzt wurde, das Frontmatter eingeschlossen, das Ende
-ausgeschlossen. `markdown.slice(start, end)` ist der Text des Bereichs. Ein
-Bereich eines Kapitels bedeutet in einem anderen nichts, deshalb speichert
-ein Host das Kapitel neben jedem Bereich, den er aufbewahrt.
+**Bereiche sind Offsets in der Datei eines Kapitels.** Ein Bereich hat die Form `{ start, end }`, gemessen in UTF-16-Codeeinheiten auf dem unveränderten Markdown-String des Kapitels einschließlich Frontmatter (`end` exklusiv). Damit liefert `markdown.slice(start, end)` jederzeit den exakten Quelltext. Da Offsets stets lokal für ein einzelnes Kapitel gelten, speichert der Host zu jedem Bereich immer auch die zugehörige Kapitelkennung.
 
-Die Arbeit verläuft in vier Schritten, jeder mit eigenen Aufrufen:
+Die Integration gliedert sich in vier Schritte mit jeweils eigenen Einstiegspunkten:
 
 <table>
   <thead>
@@ -71,46 +47,36 @@ Die Arbeit verläuft in vier Schritten, jeder mit eigenen Aufrufen:
   <tbody>
     <tr>
       <td>Layout</td>
-      <td>Markdown und Einstellungen</td>
-      <td>Ein <code>VDTDocument</code>: jede Seite, jede Zeile darauf und die Offsets, aus denen jede Zeile stammt</td>
+      <td>Markdown und Konfiguration</td>
+      <td>Ein <code>VDTDocument</code> mit jeder Seite, jeder Zeile und den exakten Quell-Offsets jeder Zeile</td>
       <td><code>buildDocument</code>, <code>createLayoutWorker().build</code>, <code>buildBundle</code></td>
     </tr>
     <tr>
       <td>Seiten</td>
       <td>Das Dokument</td>
-      <td>Pixel: ein Canvas pro Seite, ein Bild, ein PDF</td>
+      <td>Gerenderte Ausgabe: ein Canvas pro Seite, Rasterbilder oder ein PDF</td>
       <td><code>createViewer</code>, <code>renderPageToCanvas</code>, <code>renderPage</code></td>
     </tr>
     <tr>
       <td>Geometrie</td>
       <td>Ein Bereich oder ein Punkt auf einer Seite</td>
-      <td>Die Rechtecke, die der Bereich abdeckt, oder der Offset, das Wort und der Block unter dem Punkt</td>
+      <td>Die umschließenden Rechtecke des Bereichs oder Offset, Wort und Block unter dem Punkt</td>
       <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code></td>
     </tr>
     <tr>
-      <td>Zeichen</td>
-      <td>Bereiche mit einer Art (Hervorhebung, Streichung, Notiz…)</td>
-      <td>Formen im eigenen Bezugssystem des Textes, gemalt oder als SVG geschrieben</td>
+      <td>Markierungen</td>
+      <td>Bereiche samt Markierungsart (Hervorhebung, Streichung, Notiz…)</td>
+      <td>Formen im eigenen Koordinatensystem des Textes, direkt auf Canvas gezeichnet oder als SVG exportiert</td>
       <td><code>setAnnotations</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code></td>
     </tr>
   </tbody>
 </table>
 
-Zwei weitere Aufrufe halten die Bereiche richtig, während sich der Text
-ändert. Ein **Anker** (`textAnchor`) ist ein Bereich, gespeichert mit seinen
-Wörtern und etwas Kontext; `resolveAnchor` findet ihn in einer späteren
-Fassung des Textes oder sagt, dass es ihn nicht findet. Eine **Änderung**
-ist ein Bereich und der Text, der ihn ersetzt: Der Betrachter meldet, was
-jemand tippt, als Änderungen, `applyEdit` schreibt eine davon ins Markdown,
-und `applyEdits` schreibt die eigenen Änderungen des Hosts und nimmt jeden
-anderen Anker mit.
+Zwei weitere Grundbausteine halten Bereiche auch dann verlässlich, wenn der Text weiterbearbeitet wird. Ein **Anker** (`textAnchor`) speichert einen Bereich gemeinsam mit dem umschlossenen Wortlaut und etwas umgebendem Kontext; `resolveAnchor` findet die Stelle in einer späteren Fassung wieder oder meldet, wenn sich die Passage nicht mehr eindeutig zuordnen lässt. Eine **Änderung** (`edit`) koppelt einen Bereich mit seinem Ersatztext: Der Betrachter meldet Benutzereingaben als Änderungen, `applyEdit` schreibt eine einzelne Änderung sauber ins Markdown zurück, und `applyEdits` übernimmt ein ganzes Bündel von Host-Änderungen und führt alle übrigen Anker automatisch mit.
 
 ## Die Pakete
 
-`postext` und `postext-viewer` erscheinen gemeinsam. Dieses Kapitel
-beschreibt `postext` 1.112.0 und `postext-viewer` 0.10.0. Beide liegen auf
-npm und auf JSR (`@postext/postext`, `@postext/viewer`); siehe
-[Installation](/de/docs/integration-quick-start#installation).
+`postext` und `postext-viewer` erscheinen stets gemeinsam im Verbund. Dieses Kapitel dokumentiert `postext` 1.112.0 und `postext-viewer` 0.10.0. Beide Pakete sind auf npm sowie auf JSR (`@postext/postext`, `@postext/viewer`) verfügbar; siehe [Installation](/de/docs/integration-quick-start#installation).
 
 ```sh
 npm install postext postext-viewer
@@ -127,129 +93,112 @@ npm install postext postext-viewer
   <tbody>
     <tr>
       <td><code>postext</code></td>
-      <td>Ein Kapitel oder ein Buch setzen, Seiten malen, Schriften und Bilder laden, und die Geometrieaufrufe, die ein Host braucht</td>
+      <td>Kapitel oder ganze Bücher setzen, Seiten rendern, Schriften und Bilder laden sowie grundlegende Seitengeometrie abfragen</td>
       <td><code>buildDocument</code>, <code>buildDocumentWithFonts</code>, <code>prepareFonts</code>, <code>registerResourceImage</code>, <code>renderPageToCanvas</code>, <code>rangeRects</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, <code>sourceAt</code>, <code>continuationAfter</code>, <code>openBundle</code>, <code>buildBundle</code>, <code>createLayoutAhead</code></td>
     </tr>
     <tr>
       <td><code>postext/geometry</code></td>
-      <td>Die Geometrieaufrufe und die Teile, aus denen sie gebaut sind (Zeilenplatzierung, Rahmenmatrizen, Cursorbewegungen), für einen Host, der seinen eigenen Cursor oder seine eigene Auswahl malt</td>
+      <td>Geometrie-Helfer und Low-Level-Bausteine (Zeilenplatzierung, Rahmenmatrizen, Cursorbewegung) für Hosts, die Cursor oder Auswahl selbst zeichnen</td>
       <td><code>rangeRects</code>, <code>caretRect</code>, <code>moveCaret</code>, <code>blockFrameMatrix</code></td>
     </tr>
     <tr>
       <td><code>postext/annotate</code></td>
-      <td>Anker, Änderungen und Zeichen: reine Funktionen, die in einem Browser, einem Worker oder in Node laufen</td>
+      <td>Anker, Änderungen und Markierungen – reine Funktionen für Browser, Worker und Node</td>
       <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
     </tr>
     <tr>
       <td><code>postext/worker</code></td>
-      <td>Das Layout in einem Web Worker, damit die Seite bedienbar bleibt, während ein Kapitel gesetzt wird</td>
+      <td>Seitenumbruch im Web Worker, damit die Oberfläche beim Satz großer Kapitel reaktionsfähig bleibt</td>
       <td><code>createLayoutWorker</code>; an seinem Handle <code>build</code>, <code>prepareFonts</code>, <code>registerFonts</code>, <code>warm</code>, <code>dispose</code></td>
     </tr>
     <tr>
       <td><code>postext/bundle</code></td>
-      <td><code>.postext</code>-Dateien und gespeicherte Einstellungen: die Bundle-Aufrufe von <code>postext</code>, dazu der Codec der unteren Ebene und die Regelversionen</td>
+      <td><code>.postext</code>-Archive und gespeicherte Konfigurationen lesen und schreiben, inklusive Low-Level-Codec und Schemamigration</td>
       <td><code>openBundle</code>, <code>createBundle</code>, <code>buildBundle</code>, <code>layOutChapter</code>, <code>CONFIG_VERSION</code>, <code>migrateConfig</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer</code></td>
-      <td>Der Seitenbetrachter: Seiten in einer scrollenden Spalte, Auswahlen und Klicks als Markdown-Bereiche, Zeichen, Ebenen des Hosts, ein Cursor und Texteingabe</td>
+      <td>Scrollender Seitenbetrachter mit Abbildung von Auswahl und Klick auf Markdown-Bereiche, Markierungen, eigenen Host-Ebenen, Cursor und Texteingabe</td>
       <td><code>createViewer</code>, <code>DEFAULT_LABELS</code>, <code>viewerStyles</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/react</code></td>
-      <td>Der Betrachter als React-Komponente</td>
+      <td>Der Seitenbetrachter als React-Komponente</td>
       <td><code>&lt;PostextViewer&gt;</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/markdown</code></td>
-      <td>Eine Änderung der Seite, ins Markdown geschrieben, mit maskierter Markdown-Syntax; rein, ohne Browser</td>
+      <td>Reine Hilfsfunktionen ohne Browser-Abhängigkeit, um Seitenänderungen mit sauber maskierter Syntax ins Markdown zu schreiben</td>
       <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/editor</code></td>
-      <td>Der Seiteneditor für einen Host, der Markdown führt: ein Betrachter, ein Layout-Worker, <code>applyEdit</code> und ein Rückgängig-Verlauf in einem Aufruf</td>
+      <td>Kompletter Seiteneditor für Markdown-gestützte Hosts: Betrachter, Layout-Worker, <code>applyEdit</code> und Rückgängig-Verlauf in einem Aufruf</td>
       <td><code>createPageEditor</code>, <code>createHistory</code>, <code>groupOf</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/editor/react</code></td>
-      <td>Der Seiteneditor als React-Komponente, getrennt von <code>postext-viewer/react</code>, damit ein Host, der nur den Betrachter nutzt, keinen Layout-Worker lädt</td>
+      <td>React-Komponente des Seiteneditors, bewusst getrennt von <code>postext-viewer/react</code>, damit reine Lese-Viewer keinen Layout-Worker bündeln</td>
       <td><code>&lt;PageEditor&gt;</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/styles.css</code></td>
-      <td>Das Stylesheet des Betrachters als Datei, für eine Seite, deren Content Security Policy das <code>&lt;style&gt;</code>-Element ablehnt, das der Betrachter hinzufügt (nur npm)</td>
+      <td>Eigenständiges Stylesheet des Betrachters für strenge Content-Security-Policy-Regeln, die dynamische <code>&lt;style&gt;</code>-Tags verbieten (nur npm)</td>
       <td>geladen mit <code>injectStyles: false</code></td>
     </tr>
   </tbody>
 </table>
 
-Alles läuft im Browser. `postext`, `postext/geometry`, `postext/annotate`,
-`postext/bundle` und `postext-viewer/markdown` laufen auch in Node, Bun und
-Deno, sofern es für das Layout ein `OffscreenCanvas` wie `@napi-rs/canvas`
-gibt, sodass ein Server Seitenbilder mit ihren Zeichen oder ein PDF mit
-Kommentaren schreiben kann (siehe [Server und
-Pipelines](/de/docs/integration-server)).
+Alle Einstiegspunkte laufen im Browser. `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` und `postext-viewer/markdown` funktionieren ebenso unter Node, Bun und Deno, sobald eine `OffscreenCanvas`-Implementierung wie `@napi-rs/canvas` bereitsteht – so erzeugt ein Server nahtlos annotierte Seitenbilder oder Korrektur-PDFs (siehe [Server und Pipelines](/de/docs/integration-server)).
 
 ## Was beim Host bleibt
 
-Postext kennt weder Personen noch Rollen, Zustände oder Entscheidungen. In
-keinem dieser Pakete gibt es einen „Prüfer“, eine „ausstehende Änderung“ oder
-einen Knopf „Freigeben“, und es wird sie auch nicht geben. Ein
-Redaktionssystem hat bereits sein eigenes Modell dafür, wer was tun darf. Es
-speichert seine Kommentare und Vorschläge in seiner eigenen Datenbank. Es
-entscheidet, ob ein gestrichenes Wort ein Vorschlag, eine Anweisung oder eine
-bereits vorgenommene Änderung ist.
+Postext kennt bewusst weder Personen noch Rollen, Freigabezustände oder redaktionelle Entscheidungen. Sie suchen in diesen Paketen vergeblich nach einem „Prüfer“, einer „ausstehenden Änderung“ oder einer Schaltfläche „Freigeben“ – aus gutem Grund: Jedes Redaktionssystem bringt sein eigenes Berechtigungsmodell mit, speichert Kommentare und Änderungsvorschläge in seiner eigenen Datenbank und legt selbst fest, ob ein gestrichenes Wort ein Vorschlag, eine Korrekturanweisung oder eine bereits ausgeführte Änderung ist.
 
-Der Host bildet seine Datensätze auf das ab, was Postext versteht:
+Der Host übersetzt seine Fachobjekte schlicht in vier Postext-Grundelemente:
 
-- einen **Bereich** des Markdowns (`{ start, end }`, UTF-16-Offsets in der Datei des Kapitels, Frontmatter mitgezählt);
-- einen **Anker**, den Bereich mit dem Text, den er abdeckte, und etwas Kontext auf jeder Seite, zum Speichern neben dem Datensatz;
-- eine **Anmerkung**, einen Bereich mit einer Zeichenart (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) und optional einer Farbe, einer Beschriftung oder einem Text;
-- eine **Änderung**, einen Bereich und den Text, der ihn ersetzt.
+- einen **Bereich** im Markdown (`{ start, end }`, UTF-16-Offsets in der Kapiteldatei einschließlich Frontmatter);
+- einen **Anker**, der diesen Bereich samt Wortlaut und umgebendem Kontext festhält, um ihn neben Ihrem Datensatz zu speichern;
+- eine **Anmerkung**, die einen Bereich mit einer Markierungsart (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) sowie optional einer Farbe, einer Beschriftung oder einem Notiztext verknüpft;
+- eine **Änderung**, bestehend aus einem Bereich und seinem Ersatztext.
 
-Alles andere (Diskussionen, Autoren, Benachrichtigungen, einen Vorschlag
-annehmen und ins Markdown schreiben, Speichern, Berechtigungen) ist Code des
-Hosts. `applyEdits` schreibt das Markdown und verschiebt die übrigen Anker,
-aber ob es aufgerufen wird, entscheidet der Host. Der Betrachter lehnt von
-sich aus nichts ab: Ein Host, der einen Teil des Textes sperrt, lehnt die
-Auswahlen und Änderungen ab, die der Betrachter meldet (`preventDefault()`).
+Alles Übrige – Kommentarverläufe, Autorschaft, Benachrichtigungen, das Annehmen von Vorschlägen, Speichern und Zugriffsrechte – verbleibt im Code Ihres Hosts. `applyEdits` aktualisiert das Markdown und verschiebt alle noch gültigen Anker, doch wann dieser Aufruf erfolgt, entscheidet allein Ihre Anwendung. Ebenso sperrt der Betrachter von sich aus keine Textteile: Möchten Sie bestimmte Abschnitte schreibschützen, fangen Sie das jeweilige Auswahl- oder Bearbeitungsereignis ab und rufen `preventDefault()` auf.
 
 ## Wo Sie anfangen
 
-Jeder Weg nennt die Seiten in der Reihenfolge, in der Sie sie lesen.
+Wählen Sie das Szenario, das Ihrem Projekt am nächsten kommt, und arbeiten Sie die verlinkten Seiten in dieser Reihenfolge durch.
 
-**Die Seiten eines Buchs in einem CMS zeigen, mit Auswahlen und Zeichen.**
-1. [Schnellstart](/de/docs/integration-quick-start): ein Kapitel im Betrachter, eine Auswahl, die zur Hervorhebung wird und gespeichert wird.
-2. [Bücher laden](/de/docs/integration-books): vom Speicher des Hosts zu gesetzten Kapiteln, Schriften und Bilder, ein Worker, was gespeichert wird.
-3. [Der Seitenbetrachter](/de/docs/integration-viewer), dann die [Referenz des Betrachters](/de/docs/integration-viewer-reference) für jede Option, jedes Ereignis und jede Methode.
-4. [Anmerkungszeichen](/de/docs/integration-marks) für die Zeichenarten und ihr Aussehen.
+**Buchseiten mit Auswahl und Markierungen in ein CMS einbetten.**
+1. [Schnellstart](/de/docs/integration-quick-start): ein Kapitel im Betrachter darstellen, eine Textauswahl in eine Hervorhebung umwandeln und dauerhaft speichern.
+2. [Bücher laden](/de/docs/integration-books): vom eigenen Speicher zu umbrochenen Kapiteln, Schriften, Bildern, Layout-Worker und sinnvoller Datenhaltung.
+3. [Der Seitenbetrachter](/de/docs/integration-viewer), gefolgt von der [Referenz des Betrachters](/de/docs/integration-viewer-reference) für jede Option, jedes Ereignis und jede Methode.
+4. [Anmerkungszeichen](/de/docs/integration-marks) für sämtliche Markierungsarten und ihre Darstellung.
 
-**Kommentare an ihrem Platz halten, während sich der Text ändert.**
-1. [Anker und Änderungen](/de/docs/integration-anchors), bevor Sie die Tabellen entwerfen: Speichern Sie Anker, keine bloßen Offsets.
-2. [Bücher laden](/de/docs/integration-books#was-gespeichert-wird) für die Kapiteltexte, in denen die Anker zählen.
+**Kommentare über Textänderungen hinweg verankert halten.**
+1. [Anker und Änderungen](/de/docs/integration-anchors): lesen Sie diese Seite, bevor Sie Ihr Datenbankschema entwerfen, damit Sie Anker statt bloßer Offsets speichern.
+2. [Bücher laden](/de/docs/integration-books#was-gespeichert-wird): wie Sie genau jene Kapiteltexte ablegen, auf die sich die Anker beziehen.
 
-**Auf Seiten zeichnen, die der Host bereits zeigt** (Seitenbilder aus der Kommandozeile, der HTML-Renderer, ein eigenes Canvas).
-1. [Text auf der Seite](/de/docs/integration-geometry): wo ein Bereich liegt, was unter einem Punkt liegt.
-2. [Anmerkungszeichen](/de/docs/integration-marks): Zeichen auf einem Canvas oder als SVG über einem Bild.
+**Markierungen über Seiten legen, die Ihr Host bereits selbst ausgibt** (Seitenbilder aus der Kommandozeile, HTML-Renderer oder ein eigenes Canvas).
+1. [Text auf der Seite](/de/docs/integration-geometry): Bereiche auf Seitenrechtecke abbilden und Punkte auf der Seite zum Quelltext zurückverfolgen.
+2. [Anmerkungszeichen](/de/docs/integration-marks): Markierungen auf ein Canvas zeichnen oder als SVG über Seitenbilder legen.
 
-**Eine Lese-App bauen.**
+**Eine Lese-App entwickeln.**
 1. [Schnellstart](/de/docs/integration-quick-start).
-2. [Lese-Apps und andere Betrachter](/de/docs/integration-readers): ein Textmarker, ein Notizheft für Lesende und dieselben Zeichen in einem Betrachter, den die App selbst zeichnet.
+2. [Lese-Apps und andere Betrachter](/de/docs/integration-readers): ein Textmarker, ein persönliches Notizheft für Lesende und dieselben Markierungen in einem selbst gezeichneten Betrachter.
 
-**Menschen auf den Seiten schreiben lassen.**
-1. [Bearbeiten auf der Seite](/de/docs/integration-editing): der Cursor, die Tasten, die Eingabefläche, `edit`-Ereignisse und `applyEdit`; dazu ein Host, dessen Modell nicht Markdown ist.
-2. [Der Seiteneditor](/de/docs/integration-page-editor): der ganze Kreislauf in einem Aufruf für einen Host, der Markdown führt, mit Rückgängig, Speichern und den gemessenen Zeiten einer Taste.
+**Direkt auf der Seite schreiben und korrigieren lassen.**
+1. [Bearbeiten auf der Seite](/de/docs/integration-editing): Cursorführung, Tastatursteuerung, Eingabefläche, `edit`-Ereignisse, `applyEdit` sowie die Anbindung an Datenmodelle jenseits von Markdown.
+2. [Der Seiteneditor](/de/docs/integration-page-editor): die komplette Bearbeitungsschleife in einem Aufruf für Markdown-basierte Hosts – samt Rückgängig-Verlauf, Speichern und gemessener Eingabelatenz.
 
-**Postext auf einem Server oder in einer Content-Pipeline ausführen.**
-1. [Server und Pipelines](/de/docs/integration-server): Node, Seitenbilder mit ihren Zeichen, PDF, EPUB, Exporte für Word und InDesign, die Kommandozeile und Prüfungen.
+**Postext auf einem Server oder in einer Publikations-Pipeline betreiben.**
+1. [Server und Pipelines](/de/docs/integration-server): Einsatz unter Node, annotierte Seitenbilder, PDF-, EPUB-, Word- und InDesign-Exporte, Kommandozeile und automatische Prüfungen.
 
-**In Produktion gehen.**
-1. [Produktion](/de/docs/integration-production): Budgets für Leistung und Speicher, Sicherheit, Barrierefreiheit, Sprachen, Versionen, Tests und Fehlersuche.
+**Den Produktivbetrieb vorbereiten.**
+1. [Produktion](/de/docs/integration-production): Leistungs- und Speicherbudgets, Sicherheit, Barrierefreiheit, Mehrsprachigkeit, Versionierung, Tests und Fehlersuche.
 
 ## In den Rezepten
 
-Die [Rezepte](/de/cookbook) haben einen Teil für Entwickler: kleine
-lauffähige Beispiele für jeden Schritt, jedes mit eigenem CodePen.
+Der Entwicklerbereich der [Rezepte](/de/cookbook) bietet zu jedem Integrationsschritt ein kompaktes, lauffähiges Beispiel samt eigenem CodePen.
 
 <table>
   <thead>
@@ -260,24 +209,24 @@ lauffähige Beispiele für jeden Schritt, jedes mit eigenem CodePen.
   </thead>
   <tbody>
     <tr>
-      <td>Die Seiten zeigen</td>
-      <td><a href="/de/cookbook/book-in-a-page-viewer">Ein Buch in einem Seitenbetrachter</a>; <a href="/de/cookbook/own-canvas-page-view">Ihr eigenes Canvas, ohne den Betrachter</a></td>
+      <td>Seiten darstellen</td>
+      <td><a href="/de/cookbook/book-in-a-page-viewer">Ein Buch im Seitenbetrachter</a>; <a href="/de/cookbook/own-canvas-page-view">ein eigenes Canvas ohne den Betrachter</a></td>
     </tr>
     <tr>
-      <td>Lesen, worauf Menschen zeigen</td>
+      <td>Auslesen, worauf Nutzer zeigen</td>
       <td><a href="/de/cookbook/selection-as-markdown-range">Eine Auswahl als Markdown-Bereich</a>; <a href="/de/cookbook/click-to-markdown-source">ein Klick zurück zur Quelle</a></td>
     </tr>
     <tr>
-      <td>Zeichen malen</td>
-      <td><a href="/de/cookbook/highlights-from-ranges">Hervorhebungen aus einer Liste von Bereichen</a>; <a href="/de/cookbook/proofreading-marks-on-pages">Korrekturzeichen</a>; <a href="/de/cookbook/margin-notes-with-popovers">Notizen am Rand mit einem Popover</a>; <a href="/de/cookbook/search-results-on-pages">Suchtreffer auf den Seiten</a>; <a href="/de/cookbook/marks-on-rtl-and-vertical-pages">dieselben Zeichen auf Seiten von rechts nach links und vertikal</a></td>
+      <td>Markierungen zeichnen</td>
+      <td><a href="/de/cookbook/highlights-from-ranges">Hervorhebungen aus einer Liste von Bereichen</a>; <a href="/de/cookbook/proofreading-marks-on-pages">Korrekturzeichen auf den Seiten</a>; <a href="/de/cookbook/margin-notes-with-popovers">Randnotizen mit Popover</a>; <a href="/de/cookbook/search-results-on-pages">Suchtreffer auf den Seiten</a>; <a href="/de/cookbook/marks-on-rtl-and-vertical-pages">dieselben Markierungen auf Seiten von rechts nach links und im senkrechten Satz</a></td>
     </tr>
     <tr>
-      <td>Zeichen ohne den Betrachter</td>
-      <td><a href="/de/cookbook/marks-as-svg-over-pages">Zeichen als SVG über Seitenbildern, für einen Bericht</a></td>
+      <td>Markierungen ohne Betrachter</td>
+      <td><a href="/de/cookbook/marks-as-svg-over-pages">Markierungen als SVG über Seitenbildern für einen Bericht</a></td>
     </tr>
     <tr>
-      <td>Zeichen über Überarbeitungen hinweg behalten</td>
-      <td><a href="/de/cookbook/anchors-through-a-revision">Anker durch eine Überarbeitung</a>; <a href="/de/cookbook/applying-accepted-edits">angenommene Änderungen anwenden und die übrigen Notizen mitnehmen</a></td>
+      <td>Markierungen über Überarbeitungen bewahren</td>
+      <td><a href="/de/cookbook/anchors-through-a-revision">Anker über eine Überarbeitung hinweg</a>; <a href="/de/cookbook/applying-accepted-edits">angenommene Änderungen anwenden und übrige Notizen mitführen</a></td>
     </tr>
     <tr>
       <td>Lese-Apps</td>
@@ -285,7 +234,7 @@ lauffähige Beispiele für jeden Schritt, jedes mit eigenem CodePen.
     </tr>
     <tr>
       <td>Auf der Seite schreiben</td>
-      <td><a href="/de/cookbook/writing-on-the-page">Ein Seiteneditor in einem Aufruf</a>; <a href="/de/cookbook/edits-into-your-own-model">Änderungen ins eigene Modell</a>; <a href="/de/cookbook/two-carets-on-one-page">zwei Cursor auf einer Seite</a></td>
+      <td><a href="/de/cookbook/writing-on-the-page">Ein Seiteneditor in einem Aufruf</a>; <a href="/de/cookbook/edits-into-your-own-model">Änderungen ins eigene Datenmodell übernehmen</a>; <a href="/de/cookbook/two-carets-on-one-page">zwei Cursor auf einer Seite</a></td>
     </tr>
   </tbody>
 </table>

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration : bande dessinée',
   sidebarTitle: 'Réglages de bande dessinée',
-  description: 'Les réglages de bande dessinée : le cadre et les gouttières des planches, les styles de case, le lettrage, les styles de bulles et les personnages',
+  description: 'Configuration des planches de bande dessinée dans Postext : empagement et gouttières, styles de case, règles de lettrage, styles de bulles et distribution des personnages',
   lang: 'fr',
   lastUpdated: '2026-10-19',
   readingTime: '8 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "Cette page présente les réglages des planches de bande dessinée. Vous fixez le cadre de la page et l’espace entre les cases. Vous choisissez la police et la taille du lettrage. Vous définissez la façon dont sont dessinés les bulles, les récitatifs et les onomatopées. Vous pouvez aussi énumérer les personnages, pour que chacun parle dans son propre style. Le guide Bande dessinée explique comment écrire les planches elles-mêmes.",
+  plainSummary: "Cette page rassemble tous les réglages dédiés aux planches de bande dessinée et de manga. Vous y définissez le cadre de la planche, les gouttières entre les cases et l’apparence des bordures. Vous choisissez également la police et le corps du lettrage, ainsi que la forme et le style des bulles, des récitatifs et des onomatopées. Enfin, vous pouvez déclarer la distribution des personnages afin que chacun parle dans son propre style visuel. Pour la rédaction des planches elles-mêmes en Markdown, reportez-vous au guide Bande dessinée.",
 };
 
 # Configuration : bande dessinée
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Bande dessinée
 
-La propriété `comics` configure les planches (`:::page`), les strips (`:::strip`) et les doubles pages : le cadre et les gouttières dans lesquels les cases sont découpées, les styles de case, le lettrage, les styles de bulles et les personnages. Seuls les documents qui contiennent de la bande dessinée en tiennent compte ; un document sans BD se compose exactement comme avant, et un document avec BD mais sans section `comics` prend les valeurs par défaut de sa langue. Le balisage et la façon dont les planches sont lettrées sont expliqués dans [Bande dessinée](/fr/docs/comics).
+La section `comics` gouverne la mise en page des planches (`:::page`), des strips (`:::strip`) et des doubles pages : dimensions du cadre et gouttières séparant les cases, styles de bordure, conventions de lettrage, styles de bulles et distribution des personnages. Ces réglages n’entrent en jeu que lorsque l’ouvrage contient de la bande dessinée ; un livre classique se compose exactement comme à l’accoutumée, et une BD dépourvue de bloc `comics` adopte automatiquement les valeurs par défaut de sa langue. La syntaxe du script et les principes de lettrage sont détaillés dans le guide [Bande dessinée](/fr/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +47,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>L’ordre des cases dans une bande. <code>'auto'</code> lit de droite à gauche dans un document de droite à gauche, dans un document vertical et en japonais et en chinois traditionnel, et dans le sens d’<code>artDirection</code> sinon (chinois simplifié et coréen compris). L’attribut <code>direction</code> d’une planche a la priorité. Avec <code>page.binding: 'auto'</code>, un livre dont la BD se lit de droite à gauche est relié à droite.</td>
+      <td>Détermine l’ordre des cases dans une bande. La valeur <code>'auto'</code> enchaîne de droite à gauche dans un ouvrage de droite à gauche, en écriture verticale, ainsi qu’en japonais et en chinois traditionnel, et suit <code>artDirection</code> partout ailleurs (chinois simplifié et coréen compris). L’attribut <code>direction</code> d’une planche prime sur ce réglage. Avec <code>page.binding: 'auto'</code>, un album dont la BD se lit de droite à gauche est relié à droite.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>Le sens de lecture pour lequel le dessin a été fait : <code>'rtl'</code> pour le manga.</td>
+      <td>Le sens de lecture pour lequel les dessins ont été conçus : <code>'rtl'</code> pour le manga.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Retourner les dessins d’une planche lue dans le sens opposé à <code>artDirection</code>. Une case garde son dessin tel qu’il a été dessiné avec <code>mirror=false</code>.</td>
+      <td>Retourne horizontalement les illustrations d’une planche lue dans le sens opposé à <code>artDirection</code>. Une case conserve son orientation d’origine avec <code>mirror=false</code>.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>les marges de la page</td>
-      <td>Des marges propres aux planches (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Les cases sont découpées dans la boîte qu’elles laissent ; sans ce réglage, dans la zone de contenu de la page.</td>
+      <td>Des marges propres aux planches (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Les cases sont découpées à l’intérieur de cet empagement ; à défaut, elles occupent la zone de texte de la page.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>L’espace entre les bandes. L’attribut <code>gutter</code> d’une planche a la priorité.</td>
+      <td>L’espace horizontal entre les bandes superposées. L’attribut <code>gutter</code> d’une planche prime sur cette valeur.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>L’espace entre les cases côte à côte dans une bande.</td>
+      <td>L’espace vertical entre des cases juxtaposées au sein d’une même bande.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>voir ci-dessous</td>
-      <td>Le style de case par défaut.</td>
+      <td>Le style de case appliqué par défaut.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Des styles de case nommés, choisis avec <code>:::page&#123;style=…&#125;</code> ou <code>::panel&#123;style=…&#125;</code>. Chacun a un <code>id</code>, un <code>name</code> facultatif (pour les interfaces d’édition seulement) et les champs d’un style de case ; les champs non définis suivent <code>panel</code>.</td>
+      <td>Des styles de case nommés, appelés avec <code>:::page&#123;style=…&#125;</code> ou <code>::panel&#123;style=…&#125;</code>. Chacun possède un <code>id</code>, un <code>name</code> facultatif (affiché uniquement dans les éditeurs) et les propriétés d’un style de case ; tout champ omis hérite de <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>voir ci-dessous</td>
-      <td>Le caractère, le corps et les règles maison de toutes les bulles du livre.</td>
+      <td>La police, le corps et les conventions typographiques appliqués à toutes les bulles de l’ouvrage.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>les neuf styles prédéfinis</td>
-      <td>Les styles de bulles par type. Les styles prédéfinis sont toujours présents ; une entrée qui reprend l’identifiant de l’un d’eux le modifie, une entrée avec un nouvel identifiant ajoute un style fondé sur <code>speech</code>.</td>
+      <td>Les styles de bulles par catégorie. Les neuf styles prédéfinis restent toujours disponibles ; une entrée reprenant un identifiant existant le personnalise, tandis qu’un nouvel identifiant crée un style dérivé de <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>Les personnages (voir <a href="#personnages">Personnages</a>).</td>
+      <td>La distribution des personnages (voir <a href="#personnages">Personnages</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Imprimer les titres courants et les folios sur les planches. Désactivé, une planche n’est faite que de cases et son numéro compte quand même.</td>
+      <td>Imprime les titres courants et les folios sur les planches. Lorsqu’il est désactivé, la planche n’affiche que ses cases tout en gardant sa place dans la pagination.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>non défini</td>
-      <td>Pour les hôtes dont les pages ne sont pas des feuillets : met les planches en page sur un feuillet imprimé (<code>width</code>, <code>height</code>, <code>margins</code>) mis à l’échelle sur <code>fitWidth</code> px (et au plus <code>fitHeight</code> px de haut) en haut de la page. La visionneuse HTML du Sandbox le définit ; il n’est jamais enregistré avec un document.</td>
+      <td>Destiné aux hôtes dont l’affichage ne repose pas sur des feuillets : compose les planches sur un feuillet imprimé (<code>width</code>, <code>height</code>, <code>margins</code>) mis à l’échelle sur <code>fitWidth</code> px (et au plus <code>fitHeight</code> px de haut) en tête de page. La visionneuse HTML du Sandbox le renseigne automatiquement ; il n’est jamais enregistré avec le document.</td>
     </tr>
   </tbody>
 </table>
 
 ### Styles de case
 
-`comics.panel` et chaque entrée de `comics.panelStyles` :
+Réglages communs à `comics.panel` et à chaque entrée de `comics.panelStyles` :
 
 <table>
   <thead>
@@ -142,7 +142,7 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Épaisseur de la bordure ; <code>0</code> n’en trace aucune. La bordure est tracée sur le contour de la case.</td>
+      <td>Épaisseur du filet de bordure ; <code>0</code> supprime tout tracé. Le filet suit exactement le contour de la case.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
@@ -154,38 +154,38 @@ const config: PostextConfig = {
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Rayon des coins d’une case rectangulaire, limité à la moitié de son plus petit côté. Une case coupée par une ligne oblique garde des coins vifs.</td>
+      <td>Rayon d’arrondi des angles d’une case rectangulaire, plafonné à la moitié de son plus petit côté. Une case découpée par une ligne oblique conserve des angles vifs.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>Un trait net, un trait à main levée qui tremble un peu (tiré d’une graine propre à la case, donc identique à chaque génération), ou aucun trait.</td>
+      <td>Un filet continu et net, un trait tremblé à main levée (calculé à partir d’une graine propre à la case pour rester identique d’une génération à l’autre), ou aucun contour.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>blanc</td>
-      <td>Le fond sous le dessin : la couleur d’une case vide et des bandes autour d’un dessin montré en entier.</td>
+      <td>La couleur de fond sous le dessin, visible dans les cases vides et dans les bandes latérales lorsque le dessin est affiché en entier.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> recadre le dessin pour remplir la case, sans jamais entamer sa zone de sécurité ; <code>contain</code> le montre en entier.</td>
+      <td><code>cover</code> recadre l’illustration pour emplir la case sans jamais entamer sa zone de sécurité ; <code>contain</code> l’affiche en entier.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Les cases de ce style dépassent le cadre jusqu’au rognage et au fond perdu, de chaque côté qui touche le cadre.</td>
+      <td>Autorise les cases dotées de ce style à déborder du cadre jusqu’au trait de coupe et dans le fond perdu, sur chaque côté qui touche le cadre.</td>
     </tr>
   </tbody>
 </table>
 
 ### Lettrage
 
-`comics.lettering` règle toutes les bulles du livre. Il n’y a qu’un seul corps : un style de bulle peut le mettre à l’échelle (`fontScale`), et le texte n’est jamais réduit pour tenir dans une bulle.
+La sous-section `comics.lettering` régit l’ensemble des bulles du livre. Tout le lettrage repose sur un corps unique — qu’un style de bulle peut toutefois moduler via `fontScale` —, mais le moteur ne réduit jamais la taille des caractères pour forcer un texte à tenir dans une bulle.
 
 <table>
   <thead>
@@ -201,19 +201,19 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>selon la langue</td>
-      <td>Le caractère de lettrage. Par défaut : <code>Comic Neue</code> ; <code>Zen Antique</code> en japonais, <code>Noto Sans SC</code> en chinois simplifié, <code>LXGW WenKai TC</code> en chinois traditionnel, <code>Playpen Sans Arabic</code> en arabe, en persan et en ourdou, <code>Comic Relief</code> en grec et en cyrillique (<code>defaultComicFont(locale)</code>).</td>
+      <td>La police de lettrage. Par défaut : <code>Comic Neue</code> ; <code>Zen Antique</code> en japonais, <code>Noto Sans SC</code> en chinois simplifié, <code>LXGW WenKai TC</code> en chinois traditionnel, <code>Playpen Sans Arabic</code> en arabe, persan et ourdou, et <code>Comic Relief</code> en grec et cyrillique (<code>defaultComicFont(locale)</code>).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>Le corps du texte des bulles. La bande dessinée est en général lettrée entre 7 et 9 pt sur la page imprimée.</td>
+      <td>Le corps du texte dans les bulles. En édition imprimée, le lettrage se situe généralement entre 7 et 9 pt.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Distance entre les lignes, en multiple du corps. Laissée à sa valeur par défaut, les bulles verticales, chinoises et japonaises prennent 1,5 et les bulles arabes 1,45.</td>
+      <td>L’interlignage, exprimé en multiple du corps. Conservé par défaut, il passe à 1,5 pour les bulles verticales, chinoises et japonaises, et à 1,45 pour les bulles arabes.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -225,68 +225,68 @@ const config: PostextConfig = {
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Composer tout le lettrage en gras ou en italique. Le lettrage chinois, japonais et arabe n’est jamais incliné.</td>
+      <td>Compose tout le lettrage en gras ou en italique. Les écritures chinoise, japonaise et arabe ne sont jamais inclinées.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espace supplémentaire entre les lettres ; <code>em</code> est relatif au corps du texte. Jamais appliqué à l’arabe. Il ne modifie pas les glyphes : les ligatures restent.</td>
+      <td>Approche supplémentaire entre les lettres ; l’unité <code>em</code> est relative au corps du texte. Jamais appliquée à l’arabe ; elle préserve les glyphes et maintient les ligatures.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> lettre le japonais et le chinois traditionnel, ainsi que tout document composé en écriture verticale, en colonnes verticales, et tout le reste horizontalement. L’indicateur <code>vertical</code> ou <code>horizontal</code> d’une ligne de script compose cette ligne autrement (voir <a href="/fr/docs/comics#lettrage">Bande dessinée › Lettrage</a>).</td>
+      <td><code>'auto'</code> compose en colonnes verticales le japonais, le chinois traditionnel ainsi que tout document en écriture verticale, et compose les autres langues horizontalement. L’attribut <code>vertical</code> ou <code>horizontal</code> sur une ligne de script déroge ponctuellement à cette règle (voir <a href="/fr/docs/comics#lettrage">Bande dessinée › Lettrage</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Tout en capitales, l’aspect classique du lettrage américain et européen. Les écritures sans casse restent telles quelles.</td>
+      <td>Compose le lettrage en capitales, selon la tradition franco-belge et américaine. Sans effet sur les écritures unicamérales.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Omettre le point qui termine une bulle (<code>。</code> dans le manga). <code>'auto'</code> : en japonais et en chinois seulement.</td>
+      <td>Omet le point final en bout de bulle (<code>。</code> dans le manga). Avec <code>'auto'</code>, s’applique uniquement au japonais et au chinois.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lettrer un tiret cadratin en <code>--</code>, une habitude du lettrage américain.</td>
+      <td>Convertit tout tiret cadratin en double tiret <code>--</code>, conformément à un usage courant du lettrage américain.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Espace laissé entre une bulle et la bordure de sa case. Un récitatif collé contre la bordure l’ignore.</td>
+      <td>Marge de sécurité entre une bulle et le bord de sa case. Un récitatif collé contre la bordure n’en tient pas compte.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Deux bulles à la suite du même locuteur : corps fusionnés en un seul contour, reliés par un col étroit, ou gardés séparés. Une ligne de script demande son propre comportement avec <code>join</code> ou <code>join=false</code>.</td>
+      <td>Enchaînement de deux bulles consécutives d’un même locuteur : contours fusionnés, reliés par un col étroit, ou laissés séparés. Une ligne de script peut imposer son propre comportement avec <code>join</code> ou <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Lettrage vertical : le nombre maximal de caractères dans une colonne d’une bulle. Les onomatopées passent à la colonne suivante après cinq.</td>
+      <td>Lettrage vertical : nombre maximal de caractères par colonne dans une bulle (les onomatopées passent à la colonne suivante dès le cinquième).</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Une bulle redessinée pour tenir dans sa case ne sépare pas pour autant un mot chinois : chaque mot que coupent ses nouvelles lignes, et que sa forme préférée laisse entier, coûte plus cher qu’une bulle lue dans le désordre, de sorte que le placement déplace d’abord la bulle ou change l’ordre. Le lettrage japonais, coupé par groupes de mots, n’est pas concerné. <code>false</code> lettre comme le faisait postext 1.27 ; un document enregistré avant la 1.28 qui contient une BD est lu avec cette valeur.</td>
+      <td>Évite qu’une bulle remaniée pour tenir dans sa case ne coupe un mot chinois : chaque mot scindé par ces nouvelles coupures alors que la forme idéale le gardait entier reçoit une pénalité supérieure à celle d’un léger décalage de lecture, ce qui incite le moteur à déplacer d’abord la bulle ou à ajuster l’ordre. Le lettrage japonais, déjà découpé par groupes de mots, n’est pas concerné. La valeur <code>false</code> reproduit le comportement de Postext 1.27 (adoptée par défaut pour tout document de BD enregistré avant la 1.28).</td>
     </tr>
   </tbody>
 </table>
 
 ### Styles de bulles
 
-Chaque entrée de `comics.balloonStyles` s’applique par-dessus le style prédéfini de même identifiant (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), ou par-dessus `speech` pour un nouvel identifiant. Les valeurs par défaut ci-dessous sont celles de `speech` ; la [page Bande dessinée](/fr/docs/comics#styles-de-bulles) indique ce que change chaque style prédéfini. Les longueurs en `em` sont relatives au corps du texte de la bulle.
+Chaque entrée de `comics.balloonStyles` vient surcharger le style prédéfini de même identifiant (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), ou étend `speech` lorsqu’il s’agit d’un nouvel identifiant. Les valeurs par défaut ci-dessous correspondent à `speech` ; la [page Bande dessinée](/fr/docs/comics#styles-de-bulles) détaille les particularités de chaque style prédéfini. Les longueurs en `em` s’expriment relativement au corps du texte de la bulle.
 
 <table>
   <thead>
@@ -302,25 +302,25 @@ Chaque entrée de `comics.balloonStyles` s’applique par-dessus le style préd�
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatoire</td>
-      <td>Le mot par lequel une ligne de script désigne le style : <code>ben&#123;whisper&#125;: …</code> ou <code>style=whisper</code>.</td>
+      <td>Le mot-clé utilisé dans le script pour désigner le style : <code>ben&#123;whisper&#125;: …</code> ou <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible, pour les interfaces d’édition seulement.</td>
+      <td>Libellé lisible, affiché uniquement dans les interfaces d’édition.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>Le contour autour du texte. <code>'none'</code> compose le texte directement sur le dessin.</td>
+      <td>La silhouette du contour entourant le texte. <code>'none'</code> compose le texte directement sur le dessin, sans bulle.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>blanc</td>
-      <td>Remplissage de la bulle.</td>
+      <td>Couleur de remplissage de la bulle.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
@@ -338,103 +338,103 @@ Chaque entrée de `comics.balloonStyles` s’applique par-dessus le style préd�
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contour en tirets (un chuchotement).</td>
+      <td>Trace un contour en tirets (typique d’un chuchotement).</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contour double.</td>
+      <td>Trace un double contour.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Tremblement à main levée du contour, de 0 à 1, tiré d’une graine propre à la bulle pour ne jamais changer d’une génération à l’autre.</td>
+      <td>Amplitude du tremblement à main levée sur le contour, de 0 à 1, calculée d’après une graine propre à la bulle afin de rester stable d’une génération à l’autre.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>L’exposant de superellipse d’un ovale : 2 donne une ellipse, des valeurs plus élevées une forme plus carrée.</td>
+      <td>L’exposant de superellipse d’un ovale : 2 produit une ellipse pure ; des valeurs supérieures produisent une forme plus rectangulaire.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>Les pointes d’une explosion ; <code>0</code> les compte d’après le périmètre.</td>
+      <td>Nombre de pointes d’une bulle en explosion ; <code>0</code> le déduit automatiquement du périmètre.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>La profondeur des pointes d’une explosion, en fraction du rayon du corps.</td>
+      <td>Profondeur des pointes d’une explosion, en fraction du rayon du corps.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>Le blanc entre le texte et le contour.</td>
+      <td>Marge intérieure ménagée entre le texte et le contour.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>Le rapport largeur sur hauteur que vise la coupure des lignes pour le bloc de texte (lettrage horizontal).</td>
+      <td>Le rapport largeur/hauteur visé lors de la coupure des lignes du bloc de texte (en lettrage horizontal).</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>La queue.</td>
+      <td>La forme de l’appendice (la queue de la bulle).</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>La largeur de la queue là où elle quitte le contour.</td>
+      <td>La largeur de l’appendice à sa base, là où il quitte le contour.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>Jusqu’où la queue s’avance vers son locuteur, en fraction de l’écart entre le contour et la bouche.</td>
+      <td>La portée de l’appendice vers le locuteur, en fraction de la distance séparant le contour de la bouche.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>Ce que vise la queue : la bouche de l’ancre, ou sa tête (bulles de pensée).</td>
+      <td>Le point visé par l’appendice : la bouche du personnage ancré, ou sa tête (pour les bulles de pensée).</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>L’endroit où va la bulle quand la ligne ne l’épingle pas : placée par le lettrage, ou dans un coin ou contre un bord de la case.</td>
+      <td>Emplacement retenu lorsque la ligne ne désigne aucun locuteur : placé librement par le lettrage, ou ancré dans un coin ou contre un bord de la case.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Coller une bulle de coin ou de bord contre la bordure de la case (récitatifs).</td>
+      <td>Colle une bulle de coin ou de bord directement contre la bordure de la case (usage courant pour les récitatifs).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>le caractère de lettrage</td>
-      <td>Le caractère de ce style. <code>sfx</code> prend par défaut le caractère d’onomatopées de la langue : <code>Bangers</code>, <code>Dela Gothic One</code> en japonais, en grec et en cyrillique, <code>ZCOOL KuaiLe</code> en chinois simplifié, <code>LXGW WenKai TC</code> en chinois traditionnel, <code>Lalezar</code> en arabe (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>La police spécifique à ce style. Par défaut, <code>sfx</code> adopte la police d’onomatopées de la langue : <code>Bangers</code>, <code>Dela Gothic One</code> en japonais, grec et cyrillique, <code>ZCOOL KuaiLe</code> en chinois simplifié, <code>LXGW WenKai TC</code> en chinois traditionnel, et <code>Lalezar</code> en arabe (<code>defaultComicSfxFont(locale)</code>).</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Le corps du texte, en multiple du corps du lettrage.</td>
+      <td>Multiplicateur appliqué au corps du lettrage pour ce style.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>ceux du lettrage</td>
-      <td>Texte en gras ou en italique.</td>
+      <td>Force le gras ou l’italique sur ce style.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -446,50 +446,50 @@ Chaque entrée de `comics.balloonStyles` s’applique par-dessus le style préd�
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>celui du lettrage</td>
-      <td>Tout en capitales pour ce style.</td>
+      <td>Passage en capitales propre à ce style.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>celui du lettrage</td>
-      <td>Espace supplémentaire entre les lettres.</td>
+      <td>Approche supplémentaire entre les lettres.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>Alignement des lignes dans la bulle.</td>
+      <td>Alignement des lignes à l’intérieur de la bulle.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>aucun</td>
-      <td>L’épaisseur d’un contour tracé autour des lettres, pour que le texte reste lisible sur le dessin (onomatopées).</td>
+      <td>Épaisseur du halo dessiné autour des lettres pour garantir la lisibilité sur le dessin (idéal pour les onomatopées).</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>blanc</td>
-      <td>La couleur du halo.</td>
+      <td>Couleur du halo.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Rotation en degrés, dans le sens des aiguilles d’une montre. L’attribut <code>rotate</code> d’une ligne l’emporte.</td>
+      <td>Rotation horaire en degrés. L’attribut <code>rotate</code> d’une ligne de script l’emporte.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Inclinaison des lettres en degrés, appliquée avant <code>rotate</code> : positive vers l’avant comme l’italique, négative vers l’arrière. Un texte écrit sur un objet vu en perspective (une enseigne, une couverture de livre) en suit le bord supérieur avec <code>rotate</code> et les côtés avec <code>skew</code>. L’attribut <code>skew</code> d’une ligne l’emporte.</td>
+      <td>Cisaillement des lettres en degrés, appliqué avant <code>rotate</code> : positif vers l’avant (à la manière d’une italique), négatif vers l’arrière. Utile pour inscrire un texte sur un objet en perspective (enseigne, couverture de livre) en calant le bord supérieur avec <code>rotate</code> et les fuyantes avec <code>skew</code>. L’attribut <code>skew</code> d’une ligne l’emporte.</td>
     </tr>
   </tbody>
 </table>
 
 ### Personnages
 
-Chaque entrée de `comics.cast` décrit un personnage :
+Chaque entrée de `comics.cast` déclare un personnage de l’album :
 
 <table>
   <thead>
@@ -505,42 +505,42 @@ Chaque entrée de `comics.cast` décrit un personnage :
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatoire</td>
-      <td>La clé de locuteur du script et des ancres des dessins.</td>
+      <td>Identifiant du locuteur utilisé dans le script et sur les ancres des dessins.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Le nom que la sortie HTML et l’EPUB recomposable impriment avant les répliques du personnage, et que les éditeurs affichent.</td>
+      <td>Nom affiché devant les répliques du personnage en sortie HTML et EPUB recomposable, ainsi que dans les interfaces d’édition.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>Le style des répliques du personnage qui n’en indiquent aucun.</td>
+      <td>Style par défaut des répliques du personnage lorsqu’aucun style explicite n’est précisé.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>celle du style</td>
-      <td>Couleur du texte des bulles du personnage.</td>
+      <td>Couleur du texte dans les bulles de ce personnage.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>celui du style</td>
-      <td>Remplissage des bulles du personnage.</td>
+      <td>Couleur de remplissage des bulles de ce personnage.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>celui du style</td>
-      <td>Le caractère des bulles du personnage.</td>
+      <td>Police employée dans les bulles de ce personnage.</td>
     </tr>
   </tbody>
 </table>
 
-La `color` et la `font` propres à une ligne l’emportent sur la distribution, et la distribution sur le style de bulle. Toute couleur de BD peut être une entrée de la palette, qui suit alors la palette comme n’importe quelle couleur liée.
+La `color` et la `font` définies sur une ligne de script priment sur les réglages du personnage, lesquels priment à leur tour sur le style de bulle. Toute couleur de bande dessinée peut référencer une entrée de la palette et suit alors ses variations comme n’importe quelle couleur liée.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');

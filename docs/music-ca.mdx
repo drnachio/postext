@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Notació musical',
   sidebarTitle: 'Notació musical',
-  description: "Com compon Postext música dins d'un llibre: notació escrita com a text en ABC, MusicXML, MEI o Humdrum, gravada a l'amplada de la columna i dividida en sistemes que continuen per columnes i pàgines, exemples musicals numerats com a recursos, l'estil de partitura, les sortides i com hi porta les partitures una editorial de música",
+  description: "Com integrar notació musical en text (ABC, MusicXML, MEI o Humdrum) dins d'un llibre de Postext: gravat vectorial amb Verovio, exemples numerats, estils de partitura, sortides i flux de treball editorial.",
   lang: 'ca',
   lastUpdated: '2026-10-22',
   readingTime: '12 min',
   order: 37,
-  plainSummary: "Aquesta pàgina explica com posar música en un llibre de Postext. La música s'escriu com a text, en un dels formats que ja fan servir els músics i els programes de notació, i Postext en dibuixa els pentagrames, les notes i la lletra. Una peça llarga es talla en línies de música que continuen a la columna o la pàgina següent, com un paràgraf. Un exemple musical també es pot numerar i portar peu, com una figura. L'aspecte de totes les partitures (la mida del pentagrama, la font musical, els números de compàs) es fixa una sola vegada a la configuració. La pàgina acaba amb la manera de treballar d'una editorial de música amb Postext i els límits que queden.",
+  plainSummary: "Aquesta guia explica com incorporar partitures i exemples musicals dins d'un llibre fet amb Postext. Escrius la música en text pla —en formats estàndard com ABC, MusicXML, MEI o Humdrum— i el motor s'encarrega de gravar els pentagrames, les notes i la lletra amb nitidesa vectorial. Les peces llargues es reparteixen automàticament en sistemes que flueixen entre columnes i pàgines com qualsevol paràgraf, mentre que els exemples breus es poden numerar i acompanyar d'un peu com una figura. L'aparença global de totes les partitures es defineix una sola vegada a la configuració, i al final de la pàgina veuràs com adaptar un flux de treball d'editorial musical i quins límits convé tenir presents.",
 };
 
 # Notació musical
 
-**La música és text al llibre; el seu aspecte és un ajust.**
+**La música és text al llibre; el seu aspecte, un ajust de disseny**.
 
-A Postext una partitura s'escriu com a notació, no es dibuixa. Un bloc delimitat del capítol conté la música en un de quatre formats de text, i el motor la grava amb [Verovio](https://www.verovio.org), la biblioteca de gravat de la Music Encoding Initiative. La partitura es grava a l'amplada de la seva columna i es talla en **sistemes**, les línies de música que el lector segueix d'esquerra a dreta. Cada sistema es col·loca com un bloc propi: una partitura més llarga que l'espai que queda en una pàgina continua al començament de la columna següent, i mai no es talla dins d'un sistema. La mida del pentagrama, la font musical, els números de compàs i l'espaiat surten de la [secció `scoreStyle` de la configuració](/ca/docs/configuration-resources#estil-de-partitura), de manera que un llibre sencer canvia d'aspecte canviant un ajust.
+A Postext les partitures no s'insereixen com a imatges rígides, sinó que s'escriuen com a notació dins del mateix document. Només cal obrir un bloc delimitat al capítol en un dels quatre formats de text suportats i el motor grava la música amb [Verovio](https://www.verovio.org), la biblioteca de gravat de la Music Encoding Initiative.
 
-La música és opcional: un document sense blocs de notació es compon com abans, i el gravador (uns 3,7 MB) només el carreguen els llibres que tenen música.
+Cada partitura s'ajusta automàticament a l'amplada de la seva columna i es divideix en **sistemes**, les línies de música que el lector segueix d'esquerra a dreta. Com que cada sistema actua com un bloc independent, una peça més llarga que l'espai disponible continua suaument a la columna o a la pàgina següent, sense partir mai un sistema per la meitat. A més, la mida del pentagrama, la font musical, els números de compàs i l'espaiat es governen des de la [secció `scoreStyle` de la configuració](/ca/docs/configuration-resources#estil-de-partitura), de manera que un sol canvi actualitza l'aspecte de totes les partitures del llibre.
+
+<Illustration name="MusicNotationFlow" data='{"title":"De notació musical en text a partitura gravada a la pàgina","desc":"Postext pren codi ABC, MusicXML, MEI o Humdrum, el grava en vectors nítids i l’integra amb el text i les lletres del llibre.","caption":"Escriu música en text pla i Postext la grava i integra a les teves pàgines amb nitidesa vectorial.","sourceTitle":"1. Notació en text","sourceFormats":"ABC · MusicXML · MEI","engraveTitle":"2. Gravat vectorial","engraveSub":"Pentagrames i compassos nítids","pageTitle":"3. Integrada al llibre","pageSub":"Flueix amb el text i la lletra"}' />
+
+El suport musical és totalment opcional: si un llibre no inclou cap bloc de notació, es compon exactament igual que sempre i no carrega el gravador (d'uns 3,7 MB).
 
 <YouTubeVideo film="music" />
 
@@ -32,14 +36,14 @@ La música és opcional: un document sense blocs de notació es compon com abans
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodies i exemples a una veu, cançons amb la lletra sota les notes. Compacte i fàcil d'escriure a mà. El gravador llegeix <strong>una veu</strong> d'una peça en ABC: escriu les parts en un altre dels formats.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Qualsevol cosa exportada des de Dorico, Sibelius, Finale o MuseScore. És llarg, així que convé desar-lo en un fitxer de recurs.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Edicions crítiques i acadèmiques, música antiga.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Corals i harmonia a quatre veus, exemples d'anàlisi: una columna separada per tabuladors per veu, la més greu primer.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodies, exemples a una veu i cançons amb lletra sota les notes. Compacte i còmode d'escriure a mà. El gravador llegeix <strong>una sola veu</strong> en ABC; per a diverses parts, fes servir un altre format.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Qualsevol partitura exportada des de Dorico, Sibelius, Finale o MuseScore. Com que sol ser extens, convé desar-lo com a fitxer de recurs.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Edicions crítiques, publicacions acadèmiques i música antiga.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Corals, harmonia a quatre veus i exemples d'anàlisi: una columna separada per tabuladors per a cada veu, començant per la més greu.</td></tr>
   </tbody>
 </table>
 
-Un bloc <code>&#96;&#96;&#96;xml</code> continua sent un llistat de codi. Un bloc de notació amb `{listing}` també queda com a llistat, per mostrar el codi d'una peça en un tutorial.
+Un bloc <code>&#96;&#96;&#96;xml</code> continua renderitzant-se com un llistat de codi corrent. I si vols mostrar el codi font d'una peça musical en un tutorial sense gravar-la, afegeix `{listing}` a l'obertura del bloc de notació.
 
 ## Una partitura dins del text
 
@@ -62,7 +66,7 @@ La cadència perfecta tanca en la tònica a la veu superior:
 La semicadència, en canvi, s'atura a la dominant.
 ````
 
-Una melodia amb lletra, en ABC:
+I aquí tens una melodia amb lletra escrita en ABC:
 
 ````md
 ```abc
@@ -76,16 +80,16 @@ w: Ja se'n va la tar-da, ja ve cap a la nit, l'om-bra del cap-ves-pre co-breix t
 ```
 ````
 
-El bloc admet dos atributs:
+El bloc de notació admet dos atributs opcionals:
 
-- `alt="…"`: què és la partitura, per als lectors de pantalla, el PDF etiquetat i l'EPUB. Sense aquest atribut es llegeixen el títol i el compositor escrits a la notació (`T:` i `C:` en ABC; `<work-title>` i `<creator type="composer">` en MusicXML). El títol no s'imprimeix: posa'l al text o en un peu.
-- `style="…"`: un estil de partitura amb nom del llibre (`scoreStyles`), per exemple un de pentagrama més petit per als exemples d'un requadre.
+- `alt="…"`: descripció de la partitura per als lectors de pantalla, el PDF etiquetat i l'EPUB. Si l'omets, Postext aprofita el títol i el compositor declarats a la notació (`T:` i `C:` en ABC; `<work-title>` i `<creator type="composer">` en MusicXML). Tingues present que el títol intern no s'imprimeix damunt el pentagrama: si el vols visible, escriu-lo al text o en un peu.
+- `style="…"`: nom d'un estil de partitura definit al llibre (`scoreStyles`), útil per reduir el pentagrama en exemples dins d'un requadre o al marge.
 
-Una partitura dins del text no es numera ni porta peu, com una fórmula destacada. Pren els marges del seu estil a sobre i a sota, l'espai entre sistemes entre dos sistemes, i el text que la segueix torna a la retícula de línies base.
+Com una fórmula destacada, una partitura inserida dins del flux del text no porta numeració ni peu. Respecta els marges superior i inferior del seu estil, separa els sistemes segons l'espaiat configurat i, en acabar, retorna el text següent a la retícula de línies base.
 
 ## Exemples musicals numerats
 
-Un exemple musical que el text cita («vegeu l'exemple 3.2») és un recurs de tipus `score` que es compon com una figura: numerat, amb peu, flotant o al seu lloc, i citat amb `:ref`.
+Quan el text necessita citar un fragment —com ara «vegeu l'exemple 3.2»—, declara'l com un recurs de tipus `score`. Es comporta exactament com una figura: es numera automàticament, porta peu, pot flotar o quedar-se al seu lloc i es referencia amb `:ref`.
 
 ```json
 {
@@ -103,19 +107,21 @@ La cadència de :ref{id="ex-cadencia"} tanca la frase.
 ::resource{id="ex-cadencia"}
 ```
 
-Un recurs de tipus `example` es numera amb el tipus **Exemple** que porta Postext, en la llengua del document: Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. El tipus s'afegeix als [tipus de recurs](/ca/docs/configuration-resources#tipus-de-recurs) del llibre quan un recurs el fa servir; defineix-ne un de propi si vols un altre nom. En un paquet (`preset.json`), el recurs pot apuntar a un fitxer de notació en lloc de portar-ne el text:
+Els recursos amb `typeId: "example"` adopten el tipus predefinit **Exemple** en l'idioma del document (Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال). Postext l'afegeix automàticament als [tipus de recurs](/ca/docs/configuration-resources#tipus-de-recurs) del llibre tan bon punt el fas servir, tot i que pots definir-ne un de personalitzat si prefereixes una altra etiqueta.
+
+En un paquet (`preset.json`), en lloc d'incrustar tota la notació dins el JSON, el recurs pot apuntar directament a un fitxer extern:
 
 ```json
 { "id": "ex-cadencia", "typeId": "example", "kind": "score", "file": "resources/ex-cadencia.musicxml" }
 ```
 
-Un fitxer acabat en `.abc`, `.musicxml`, `.mei` o `.krn` es llegeix com a partitura digui el que digui `kind`. La [línia d'ordres](/ca/docs/command-line) llegeix aquests mateixos fitxers d'una carpeta `--resources` com a exemples musicals, i el tauler Recursos del Sandbox en crea un amb **Nou › Partitura nova** o a partir d'un fitxer que s'hi deixi anar.
+Qualsevol fitxer amb extensió `.abc`, `.musicxml`, `.mei` o `.krn` s'interpreta com a partitura independentment del valor de `kind`. La [línia d'ordres](/ca/docs/command-line) reconeix aquests fitxers dins la carpeta `--resources` com a exemples musicals, i al tauler **Recursos** del Sandbox en pots crear un des de **Nou › Partitura nova** o simplement arrossegant-hi el fitxer.
 
-Un recurs de partitura es manté sencer: flota o es col·loca com un sol bloc. Una peça més llarga que una pàgina va en un bloc de notació, que es talla entre sistemes.
+Tingues en compte que un recurs de partitura es tracta com una unitat indivisible: flota o es col·loca d'una sola peça. Si una obra ocupa més d'una pàgina, posa-la en un bloc de notació dins del capítol perquè es pugui dividir entre sistemes.
 
 ## L'aspecte d'una partitura
 
-Totes les partitures segueixen `scoreStyle`; un estil amb nom posat a sobre només canvia el que defineix:
+Totes les partitures del llibre hereten la configuració de `scoreStyle`. Quan hi apliques un estil amb nom, aquest només sobreescriu els camps que defineix explícitament:
 
 ```ts
 const config: PostextConfig = {
@@ -131,35 +137,39 @@ const config: PostextConfig = {
 };
 ```
 
-- **Mida del pentagrama**: l'alçada de les cinc línies. Els llibres escolars fan servir de 6 a 7 mm; els llibres de text i els mètodes, de 5 a 6 mm; els exemples dins del text, de 4 a 5 mm.
-- **Font musical**: Bravura (l'aspecte gravat tradicional), Leland (més lleugera), Petaluma (manuscrita), Leipzig i Gootville.
-- **Font del text**: lletra, indicacions de tempo i d'expressió, en la font del text principal si no se'n fixa una altra. Una paraula més ampla en aquesta font que en la Times del gravador es compon més petita, de manera que les síl·labes mai no es trepitgen.
-- **Espaiat**, **números de compàs**, **espai entre sistemes**, **marges** i **tinta**.
-- **Sistemes que van junts** (`minSystemsAtBreak`): el mínim de sistemes que una partitura deixa al peu d'una columna o passa a la següent. Amb 2, un sistema mai no queda sol; una partitura de menys de quatre sistemes passa sencera.
+- **Mida del pentagrama**: defineix l'alçada de les cinc línies. Com a referència, els llibres escolars solen moure's entre 6 i 7 mm; els manuals i mètodes, entre 5 i 6 mm; i els exemples integrats dins el text, entre 4 i 5 mm.
+- **Font musical**: pots triar entre Bravura (gravat tradicional), Leland (traç més lleuger), Petaluma (estil manuscrit), Leipzig i Gootville.
+- **Font del text**: s'aplica a la lletra i a les indicacions de tempo o d'expressió; si no n'indiques cap, hereta la font del cos del llibre. Si una paraula resulta més ampla en aquesta font que en la Times interna del gravador, es redueix lleugerament perquè les síl·labes no se solapin mai.
+- **Espaiat**, **números de compàs**, **espai entre sistemes**, **marges** i **tinta**: controlen la densitat, la referència visual i el color del gravat.
+- **Sistemes que van junts** (`minSystemsAtBreak`): estableix el nombre mínim de sistemes que han de quedar al peu d'una columna o passar a la següent. Amb un valor de `2`, cap sistema no queda mai orfe, i una partitura de menys de quatre sistemes passa sencera a la columna següent.
 
-Tots els camps, amb el tipus i el valor per defecte, són a [Configuració › Estil de partitura](/ca/docs/configuration-resources#estil-de-partitura). El Sandbox els edita a **Disseny › Figures i taules › Partitures** i **Estils de partitura**.
+Pots consultar tots els paràmetres, tipus i valors per defecte a [Configuració › Estil de partitura](/ca/docs/configuration-resources#estil-de-partitura). Al Sandbox trobaràs aquests controls a **Disseny › Figures i taules › Partitures** i **Estils de partitura**.
 
 ## A totes les sortides
 
-- **Canvas i HTML**: cada sistema es pinta com a traçats vectorials i text en la tinta de la partitura; el visor HTML anomena la partitura amb el text alternatiu.
-- **PDF**: dibuixos vectorials, amb el text en les fonts incrustades del llibre. En un PDF etiquetat cada partitura és una `Figure` amb el text alternatiu.
-- **EPUB**: un EPUB adaptable mostra els sistemes com a SVG en línia, tan amples com la columna de lectura, llegits com una sola imatge; un EPUB de maquetació fixa conserva les pàgines impreses.
-- **Word**: un document exportat conserva el bloc de notació tal com està escrit, igual que un llistat de codi, i la partitura torna quan es torna a importar el document.
+Cada format d'exportació conserva la nitidesa i l'accessibilitat de la partitura:
+
+- **Canvas i HTML**: cada sistema es dibuixa amb traçats vectorials i text en la tinta de la partitura; el visor HTML exposa el text alternatiu per a tecnologies d'assistència.
+- **PDF**: gravat purament vectorial amb les fonts del llibre incrustades. En els PDF etiquetats, cada partitura apareix com una `Figure` amb el seu text alternatiu.
+- **EPUB**: en maquetació adaptable, els sistemes s'insereixen com a SVG en línia ajustats a l'amplada de lectura i agrupats com una sola imatge; en maquetació fixa, es mantenen intactes les pàgines compostes.
+- **Word**: en exportar, el bloc de notació es conserva tal qual —com un llistat de codi—, de manera que la partitura reapareix automàticament si tornes a importar el document.
 
 ## Treballar amb una editorial de música
 
-Postext compon el llibre al voltant de la música; el programa de notació continua sent on s'escriu la música.
+Postext s'encarrega de maquetar el llibre al voltant de la música, mentre que el programa de notació continua sent l'eina on s'escriuen i s'editen les partitures:
 
-1. Grava o corregeix la música a Dorico, Sibelius, Finale o MuseScore i exporta cada exemple com a MusicXML (`.musicxml`, sense comprimir).
-2. Posa els fitxers entre els recursos del llibre i dona'ls el tipus `example`. Els exemples curts a una veu es poden escriure en ABC directament al capítol.
-3. Mesura la mida del pentagrama i ajusta la font musical de l'estil de la casa a `scoreStyle`; els exemples de requadres o marges porten un estil amb nom.
-4. Compon el llibre i revisa els salts de pàgina. Els compassos per sistema depenen de l'amplada de la columna, de la mida del pentagrama i de l'espaiat.
+1. Grava o corregeix cada peça a Dorico, Sibelius, Finale o MuseScore i exporta cada exemple en format MusicXML sense comprimir (`.musicxml`).
+2. Incorpora els fitxers com a recursos del llibre amb el tipus `example`. Per als exemples breus a una sola veu, pots escriure'ls directament en ABC dins el capítol.
+3. Defineix la mida del pentagrama i la font musical del llibre d'estil a `scoreStyle`, i reserva estils amb nom per als exemples de requadres o marges.
+4. Compon el llibre i revisa els salts de pàgina: el nombre de compassos per sistema s'ajusta segons l'amplada de columna, la mida del pentagrama i l'espaiat.
 
-L'[habilitat postext-port](/ca/docs/skill) segueix aquests mateixos passos quan adapta un llibre de text de música, un mètode o un cançoner.
+L'[habilitat postext-port](/ca/docs/skill) segueix aquest mateix flux de treball quan adapta un llibre de text musical, un mètode d'instrument o un cançoner.
 
 ## Límits
 
-- Els sistemes s'omplen fins a l'amplada de la columna: encara no es respecten els salts de sistema escrits a la notació.
-- El lector d'ABC pren una sola veu.
-- El MusicXML comprimit (`.mxl`) s'ha de descomprimir abans.
-- L'edició completa d'una partitura (una partitura d'orquestra, les particel·les, els passos de pàgina planificats compàs a compàs) és feina d'un programa de notació, no d'un compositor de llibres.
+Convé tenir en compte algunes limitacions actuals abans de planificar un projecte musical:
+
+- Els sistemes s'estiren fins a omplir l'amplada de la columna: de moment no es respecten els salts de sistema forçats dins la notació.
+- El lector d'ABC només processa una sola veu.
+- Els fitxers MusicXML comprimits (`.mxl`) s'han de descomprimir abans d'importar-los.
+- L'edició de partitures complexes —com una partitura d'orquestra, l'extracció de particel·les o els passos de pàgina planificats compàs a compàs— continua sent terreny propi d'un programa de notació, no d'un compositor de llibres.

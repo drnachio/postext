@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuração: quadrinhos',
   sidebarTitle: 'Ajustes de quadrinhos',
-  description: 'Como configurar os quadrinhos: a moldura e as sarjetas das páginas, os estilos de quadro e de balão, o letreiramento e o elenco',
+  description: 'Configure páginas de quadrinhos, tiras e páginas duplas: moldura da página, sarjetas, estilos de quadro, regras de letreiramento, estilos de balão e elenco de personagens.',
   lang: 'pt',
   lastUpdated: '2026-10-19',
   readingTime: '8 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "Esta página reúne os ajustes das páginas de quadrinhos. Você define a moldura da página e o espaço entre os quadros. Escolhe a fonte e o tamanho do letreiramento. Define como são desenhados os balões, os recordatórios e as onomatopeias. Também pode listar os personagens, para que cada um fale com seu próprio estilo. O guia de quadrinhos explica como escrever as páginas.",
+  plainSummary: "Esta referência reúne todas as opções de configuração para páginas de quadrinhos, tiras e páginas duplas. Você define a moldura da página, as sarjetas entre os quadros e a aparência das bordas e dos fundos de cada célula. Ela também controla as regras gerais de letreiramento do livro, além do desenho de balões, recordatórios e onomatopeias. Você pode cadastrar um elenco de personagens para que cada fala adote automaticamente sua voz, cor ou fonte própria. Para ver a sintaxe Markdown usada ao escrever páginas e roteiros, consulte o guia de Quadrinhos.",
 };
 
 # Configuração: quadrinhos
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## Quadrinhos
 
-A propriedade `comics` configura as páginas de quadrinhos (`:::page`), as tiras (`:::strip`) e as páginas duplas: a moldura e as sarjetas de onde os quadros são recortados, os estilos de quadro, o letreiramento, os estilos de balão e o elenco. Só os documentos com quadrinhos a leem; um documento sem eles é diagramado exatamente como antes, e um documento com quadrinhos e sem a seção `comics` usa os valores padrão do idioma dele. A marcação e a forma como as páginas são letreiradas estão explicadas em [Quadrinhos](/pt/docs/comics).
+A propriedade `comics` controla tudo o que diz respeito às páginas de quadrinhos (`:::page`), tiras (`:::strip`) e páginas duplas: a moldura da página e as sarjetas entre os quadros, as bordas e preenchimentos das células, as regras de letreiramento do livro, os estilos de balão e o elenco de personagens.
+
+Apenas documentos que realmente contêm blocos de quadrinhos leem esta seção. Livros comuns de prosa a ignoram por completo, e um documento com quadrinhos sem o bloco `comics` herda automaticamente padrões adequados ao seu idioma. Para aprender a sintaxe usada para escrever páginas, quadros e diálogos, consulte o guia [Quadrinhos](/pt/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>A ordem dos quadros numa fileira. <code>'auto'</code> lê da direita para a esquerda num documento da direita para a esquerda, num documento vertical e em japonês e chinês tradicional e, nos demais casos, no sentido de <code>artDirection</code> (incluídos o chinês simplificado e o coreano). O atributo <code>direction</code> de uma página tem prioridade. Com <code>page.binding: 'auto'</code>, um livro cujos quadrinhos são lidos da direita para a esquerda é encadernado à direita.</td>
+      <td>A ordem de leitura dos quadros em cada fileira. <code>'auto'</code> lê da direita para a esquerda em documentos RTL, documentos verticais e textos em japonês e chinês tradicional; nos demais casos, segue <code>artDirection</code> (incluindo chinês simplificado e coreano). O atributo <code>direction</code> de uma página tem prioridade. Com <code>page.binding: 'auto'</code>, um livro com quadrinhos lidos da direita para a esquerda é encadernado à direita.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>O sentido de leitura para o qual os desenhos foram feitos: <code>'rtl'</code> para mangá.</td>
+      <td>O sentido de leitura para o qual os desenhos foram criados — use <code>'rtl'</code> para mangá.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Espelha os desenhos de uma página lida no sentido contrário ao de <code>artDirection</code>. Um quadro mantém o desenho como foi feito com <code>mirror=false</code>.</td>
+      <td>Espelha horizontalmente os desenhos nas páginas cujo sentido de leitura é oposto ao de <code>artDirection</code>. Defina <code>mirror=false</code> em um quadro específico para manter sua arte sem espelhamento.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>as margens da página</td>
-      <td>Margens próprias para as páginas de quadrinhos (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Os quadros são recortados da caixa que elas deixam; sem valor, da área de texto da página.</td>
+      <td>Margens exclusivas para páginas de quadrinhos (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Os quadros são recortados a partir da moldura delimitada por essas margens; quando omitidas, usam a mancha gráfica normal da página.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>O espaço entre fileiras. O atributo <code>gutter</code> de uma página tem prioridade.</td>
+      <td>Sarjeta entre fileiras horizontais de quadros. O atributo <code>gutter</code> da página tem prioridade.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>O espaço entre quadros lado a lado numa fileira.</td>
+      <td>Sarjeta entre quadros lado a lado na mesma fileira.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>veja abaixo</td>
-      <td>O estilo de quadro padrão.</td>
+      <td>Estilo padrão aplicado a todos os quadros.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Estilos de quadro nomeados, escolhidos com <code>:::page&#123;style=…&#125;</code> ou <code>::panel&#123;style=…&#125;</code>. Cada um tem um <code>id</code>, um <code>name</code> opcional (só nas interfaces de edição) e os campos de um estilo de quadro; os campos sem valor seguem <code>panel</code>.</td>
+      <td>Estilos de quadro nomeados, aplicados com <code>:::page&#123;style=…&#125;</code> ou <code>::panel&#123;style=…&#125;</code>. Cada entrada exige um <code>id</code>, aceita um <code>name</code> opcional (usado apenas em interfaces de edição) e traz os campos de estilo de quadro; campos omitidos herdam de <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>veja abaixo</td>
-      <td>A fonte, o corpo e as regras da casa de todos os balões do livro.</td>
+      <td>Fonte, corpo e regras tipográficas da casa compartilhados por todos os balões do livro.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>os nove estilos integrados</td>
-      <td>Estilos de balão por tipo. Os integrados estão sempre presentes; uma entrada com o id de um deles o altera, e uma entrada com um id novo acrescenta um estilo aplicado sobre <code>speech</code>.</td>
+      <td>Definições de estilo de balão por ID. Os nove estilos integrados estão sempre disponíveis: reutilizar um <code>id</code> integrado personaliza esse estilo, enquanto um <code>id</code> novo cria um estilo herdando de <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>Os personagens (veja <a href="#elenco">Elenco</a>).</td>
+      <td>Cadastro de personagens do livro (veja <a href="#elenco">Elenco</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Imprime os cabeços e os fólios nas páginas de quadrinhos. Quando desativado, uma página de quadrinhos só tem quadros, mas o número dela continua contando.</td>
+      <td>Exibe cabeços e fólios nas páginas de quadrinhos. Quando <code>false</code>, essas páginas mostram apenas quadros, mas continuam entrando normalmente na contagem de páginas.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>sem valor</td>
-      <td>Para aplicativos hospedeiros cujas páginas não são folhas: diagrama as páginas de quadrinhos numa folha impressa (<code>width</code>, <code>height</code>, <code>margins</code>) escalada para <code>fitWidth</code> px (e no máximo <code>fitHeight</code> px de altura) no topo da página. O visualizador HTML do Sandbox a define; ela nunca é salva com um documento.</td>
+      <td>Para ambientes hospedeiros cujas páginas não são folhas impressas: diagrama as páginas de quadrinhos em uma folha virtual (<code>width</code>, <code>height</code>, <code>margins</code>) escalada para <code>fitWidth</code> px (e no máximo <code>fitHeight</code> px de altura) no topo da página. Definida automaticamente pelo visualizador HTML do Sandbox e nunca salva no documento.</td>
     </tr>
   </tbody>
 </table>
 
 ### Estilos de quadro
 
-`comics.panel` e cada entrada de `comics.panelStyles`:
+`comics.panel` define a aparência-base de todos os quadros do livro, enquanto cada entrada em `comics.panelStyles` cria uma variante reutilizável — para flashbacks, cenas noturnas ou sangrias sem borda — herdando os campos deixados sem valor.
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Espessura da borda; <code>0</code> não desenha nenhuma. A borda é traçada sobre o contorno do quadro.</td>
+      <td>Espessura do traço ao longo do contorno do quadro; use <code>0</code> para não desenhar borda.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>preto</td>
-      <td>Cor da borda (pode ser vinculada à paleta).</td>
+      <td>Cor da borda do quadro (pode ser vinculada a uma entrada da paleta).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Raio dos cantos de um quadro retangular, limitado à metade do lado menor. Um quadro cortado por uma linha inclinada mantém os cantos vivos.</td>
+      <td>Raio de arredondamento dos cantos em quadros retangulares, limitado à metade do lado menor. Quadros cortados por sarjetas inclinadas mantêm sempre os cantos vivos.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>Uma linha limpa, uma linha à mão que treme um pouco (com uma semente derivada do quadro, por isso sai igual em todas as gerações) ou nenhuma.</td>
+      <td>Traça uma linha geométrica limpa, um traço à mão sutilmente irregular (com semente fixa por quadro para manter as gerações determinísticas) ou nenhuma borda.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>branco</td>
-      <td>O preenchimento sob o desenho: a cor de um quadro vazio e das faixas em volta de um desenho mostrado inteiro.</td>
+      <td>Preenchimento de fundo sob a arte — visível em quadros vazios e nas faixas ao redor de imagens ajustadas com <code>contain</code>.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> recorta o desenho para preencher o quadro, sem nunca cortar a área segura; <code>contain</code> o mostra inteiro.</td>
+      <td><code>cover</code> redimensiona e recorta a imagem para preencher o quadro sem jamais invadir sua área segura; <code>contain</code> exibe a arte inteira sem recortes.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Os quadros deste estilo passam da moldura até o refile e a sangria em todos os lados que tocam a moldura.</td>
+      <td>Estende os quadros deste estilo para além da moldura, alcançando o refile e a área de sangria em todos os lados que encostam na moldura.</td>
     </tr>
   </tbody>
 </table>
 
 ### Letreiramento
 
-`comics.lettering` configura todos os balões do livro. Há um único corpo: um estilo de balão pode escalá-lo (`fontScale`), e o texto nunca é reduzido para caber num balão.
+Uma escala uniforme de letreiramento é o que garante leitura fluida em uma página de quadrinhos. `comics.lettering` define o corpo-base e o padrão editorial de todo o livro: estilos de balão individuais podem escalá-lo proporcionalmente via `fontScale`, e o Postext nunca encolhe o texto à força para encaixá-lo em um balão apertado.
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>conforme o idioma</td>
-      <td>A fonte do letreiramento. Sem valor: <code>Comic Neue</code>; <code>Zen Antique</code> em japonês, <code>Noto Sans SC</code> em chinês simplificado, <code>LXGW WenKai TC</code> em chinês tradicional, <code>Playpen Sans Arabic</code> em árabe, persa e urdu, <code>Comic Relief</code> em grego e em cirílico (<code>defaultComicFont(locale)</code>).</td>
+      <td>Fonte-base do letreiramento. Quando omitida, o Postext escolhe um padrão adequado ao idioma via <code>defaultComicFont(locale)</code>: <code>Comic Neue</code> para escritas latinas, <code>Zen Antique</code> para japonês, <code>Noto Sans SC</code> para chinês simplificado, <code>LXGW WenKai TC</code> para chinês tradicional, <code>Playpen Sans Arabic</code> para árabe, persa e urdu, e <code>Comic Relief</code> para grego e cirílico.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>O corpo do texto dos balões. Os quadrinhos costumam ser letreirados em 7 a 9 pt na página impressa.</td>
+      <td>Corpo-base do texto nos balões. Quadrinhos impressos costumam ser letreirados entre 7 e 9 pt.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Distância entre as linhas, um múltiplo do corpo. Se o valor padrão for mantido, os balões verticais, chineses e japoneses usam 1,5, e os árabes, 1,45.</td>
+      <td>Entrelinha expressa como múltiplo de <code>fontSize</code>. Quando mantida no padrão, balões verticais, chineses e japoneses passam automaticamente para 1,5, e balões árabes para 1,45.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>preto</td>
-      <td>Cor do texto.</td>
+      <td>Cor padrão do texto em todos os balões.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe todo o letreiramento em negrito ou em itálico. O letreiramento em chinês, japonês e árabe nunca é inclinado.</td>
+      <td>Compõe todo o letreiramento em negrito ou itálico. O letreiramento em chinês, japonês e árabe nunca é inclinado.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espaço extra entre as letras; <code>em</code> é relativo ao corpo do texto. Nunca se aplica ao árabe. Não muda os glifos: as ligaduras ficam.</td>
+      <td>Entreletramento extra; valores em <code>em</code> são relativos ao corpo do balão. Nunca se aplica ao árabe e nunca quebra ligaduras existentes.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> letreira o japonês e o chinês tradicional, e qualquer documento composto em escrita vertical, em colunas verticais, e todo o resto na horizontal. O atributo sem valor <code>vertical</code> ou <code>horizontal</code> de uma linha do roteiro letreira essa linha na outra orientação (veja <a href="/pt/docs/comics#letreiramento">Quadrinhos › Letreiramento</a>).</td>
+      <td><code>'auto'</code> compõe japonês, chinês tradicional e documentos verticais em colunas verticais, e todo o restante na horizontal. Linhas individuais do roteiro podem inverter isso com o atributo <code>vertical</code> ou <code>horizontal</code> (veja <a href="/pt/docs/comics#letreiramento">Quadrinhos › Letreiramento</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Tudo em maiúsculas, o visual clássico do letreiramento americano e europeu. As escritas sem caixa ficam como estão.</td>
+      <td>Compõe os diálogos em caixa alta — o visual clássico do letreiramento americano e europeu. Escrituras sem distinção de caixa permanecem intactas.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Omite o ponto final que fecha um balão (<code>。</code> no mangá). <code>'auto'</code>: só em japonês e chinês.</td>
+      <td>Omite o ponto final que encerra um balão (como <code>。</code> no mangá). <code>'auto'</code> ativa esse comportamento apenas em japonês e chinês.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Letreira um travessão como <code>--</code>, um costume do letreiramento americano.</td>
+      <td>Representa travessões como <code>--</code>, seguindo a tradição clássica do letreiramento americano.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Espaço mantido entre um balão e a borda do quadro. Um recordatório encostado na borda o ignora.</td>
+      <td>Folga mantida entre um balão e a borda do quadro. Recordatórios encostados na borda (<code>butt: true</code>) ignoram essa margem.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Dois balões seguidos do mesmo personagem: corpos fundidos num só contorno, ligados por um gargalo estreito, ou mantidos separados. Uma linha do roteiro pede outro comportamento com <code>join</code> ou <code>join=false</code>.</td>
+      <td>Define como balões consecutivos do mesmo personagem se conectam: fundidos em um único contorno (<code>'butt'</code>), ligados por um gargalo estreito (<code>'connector'</code>) ou mantidos separados (<code>'none'</code>). Uma linha do roteiro pode alterar isso com <code>join</code> ou <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Letreiramento vertical: o máximo de caracteres numa coluna de um balão. As onomatopeias quebram depois de cinco.</td>
+      <td>Número máximo de caracteres por coluna no letreiramento vertical. Onomatopeias quebram após cinco caracteres.</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Um balão que muda de forma para caber no quadro não divide uma palavra chinesa para isso: cada palavra que a forma preferida mantém inteira e que as novas linhas cortariam custa mais do que um balão lido fora de ordem; por isso, a colocação primeiro move o balão ou muda a ordem. O letreiramento japonês, quebrado por frases, não muda. Com <code>false</code>, letreira como o postext 1.27; um documento salvo antes da 1.28 que contenha quadrinhos é lido assim.</td>
+      <td>Impede que um balão redimensionado para caber no quadro parta uma palavra chinesa ao meio: qualquer quebra que divida uma palavra preservada inteira na forma preferida custa mais caro do que alterar a ordem de leitura, levando o motor a mover o balão ou reordenar os candidatos antes. O letreiramento japonês, quebrado por frases, não é afetado. Com <code>false</code>, restaura o comportamento do Postext 1.27; documentos com quadrinhos salvos antes da versão 1.28 usam <code>false</code> por padrão.</td>
     </tr>
   </tbody>
 </table>
 
 ### Estilos de balão
 
-Cada entrada de `comics.balloonStyles` se sobrepõe ao estilo integrado de mesmo id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), ou a `speech` quando o id é novo. Os valores padrão abaixo são os de `speech`; a [página de Quadrinhos](/pt/docs/comics#estilos-de-balão) lista o que cada estilo integrado muda. Os comprimentos em `em` são relativos ao corpo do texto do balão.
+Cada entrada em `comics.balloonStyles` sobrepõe um dos nove estilos integrados (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) quando você reutiliza o mesmo `id`, ou estende `speech` quando você cria um `id` novo. Os padrões abaixo correspondem a `speech`; veja a [página de Quadrinhos](/pt/docs/comics#estilos-de-balão) para conferir o que cada estilo integrado altera. Todas as medidas em `em` são proporcionais ao corpo do próprio balão.
 
 <table>
   <thead>
@@ -302,194 +304,194 @@ Cada entrada de `comics.balloonStyles` se sobrepõe ao estilo integrado de mesmo
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obrigatório</td>
-      <td>A palavra com que uma linha do roteiro indica o estilo: <code>ben&#123;whisper&#125;: …</code> ou <code>style=whisper</code>.</td>
+      <td>Identificador usado nas linhas do roteiro, como em <code>ben&#123;whisper&#125;: …</code> ou <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível, só para as interfaces de edição.</td>
+      <td>Rótulo legível exibido apenas em interfaces de edição.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>O contorno em volta do texto. <code>'none'</code> põe o texto direto sobre o desenho.</td>
+      <td>Contorno desenhado ao redor do texto. <code>'none'</code> coloca o letreiramento diretamente sobre a arte.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>branco</td>
-      <td>Preenchimento do balão.</td>
+      <td>Cor de preenchimento interno do balão.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>preto</td>
-      <td>Cor do contorno.</td>
+      <td>Cor do traço de contorno do balão.</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>Espessura do contorno.</td>
+      <td>Espessura da linha de contorno do balão.</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Um contorno tracejado (um sussurro).</td>
+      <td>Desenha um contorno tracejado, típico de sussurros.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Um contorno duplo.</td>
+      <td>Desenha um contorno com linha dupla.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Tremor de traço feito à mão no contorno, de 0 a 1, com uma semente tirada do balão para que nunca mude de uma composição para outra.</td>
+      <td>Irregularidade de traço feito à mão no contorno, de 0 a 1. Usa uma semente ligada ao balão para garantir resultados idênticos em todas as gerações.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>O expoente de superelipse de uma forma oval: 2 é uma elipse, e valores maiores o deixam mais quadrado.</td>
+      <td>Expoente de superelipse para balões ovais: 2 gera uma elipse pura, enquanto valores maiores deixam os lados mais quadrados.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>As pontas de uma explosão; <code>0</code> as conta a partir do perímetro.</td>
+      <td>Quantidade de pontas em um balão de explosão; <code>0</code> calcula o número de pontas automaticamente pelo perímetro.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>A profundidade das pontas de uma explosão, como fração do raio do corpo.</td>
+      <td>Profundidade das pontas da explosão, expressa como fração do raio do corpo do balão.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>O respiro entre o texto e o contorno.</td>
+      <td>Respiro interno entre o bloco de texto e o contorno do balão.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>A razão entre largura e altura que a quebra de linhas busca para o bloco de texto (letreiramento horizontal).</td>
+      <td>Proporção ideal entre largura e altura que a quebra de linhas busca para o bloco de texto (no letreiramento horizontal).</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>O rabicho.</td>
+      <td>Estilo do rabicho que liga o balão a quem fala.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>A largura do rabicho no ponto em que sai do contorno.</td>
+      <td>Largura da base do rabicho no ponto em que sai do contorno.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>Até onde o rabicho avança em direção a quem fala, como fração da distância entre o contorno e a boca.</td>
+      <td>Alcance do rabicho em direção ao personagem, como fração da distância entre o contorno do balão e a âncora de destino.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>Para onde o rabicho aponta: a boca da âncora ou a cabeça (balões de pensamento).</td>
+      <td>Qual âncora do personagem o rabicho mira: <code>'mouth'</code> para falas ou <code>'head'</code> para balões de pensamento.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>Onde fica o balão quando a linha não fixa nenhuma posição: onde o letreiramento o colocar, ou num canto ou numa borda do quadro.</td>
+      <td>Posicionamento padrão quando uma linha do roteiro não fixa coordenadas: encaixado automaticamente pelo letreirador ou ancorado a um canto ou borda do quadro.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Encosta na borda do quadro um balão de canto ou de borda (recordatórios).</td>
+      <td>Encosta um balão de canto ou borda rente à linha do quadro — o padrão clássico dos recordatórios.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>a fonte do letreiramento</td>
-      <td>A fonte deste estilo. <code>sfx</code> usa por padrão a fonte de onomatopeias do idioma: <code>Bangers</code>, <code>Dela Gothic One</code> em japonês, em grego e em cirílico, <code>ZCOOL KuaiLe</code> em chinês simplificado, <code>LXGW WenKai TC</code> em chinês tradicional, <code>Lalezar</code> em árabe (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>Fonte específica deste estilo. O estilo integrado <code>sfx</code> escolhe automaticamente uma fonte expressiva para o idioma via <code>defaultComicSfxFont(locale)</code>: <code>Bangers</code> para escritas latinas, <code>Dela Gothic One</code> para japonês, grego e cirílico, <code>ZCOOL KuaiLe</code> para chinês simplificado, <code>LXGW WenKai TC</code> para chinês tradicional e <code>Lalezar</code> para árabe.</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>O corpo do texto, como múltiplo do corpo do letreiramento.</td>
+      <td>Multiplicador de tamanho relativo a <code>comics.lettering.fontSize</code>.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>os do letreiramento</td>
-      <td>Texto em negrito ou em itálico.</td>
+      <td>Sobrescreve o uso de negrito ou itálico neste tipo de balão.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>a do letreiramento</td>
-      <td>Cor do texto.</td>
+      <td>Cor do texto para este estilo.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>o do letreiramento</td>
-      <td>Tudo em maiúsculas neste estilo.</td>
+      <td>Aplica caixa alta a este estilo.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>o do letreiramento</td>
-      <td>Espaço extra entre as letras.</td>
+      <td>Entreletramento extra para este estilo.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>Alinhamento das linhas dentro do balão.</td>
+      <td>Alinhamento horizontal das linhas dentro do balão.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>nenhum</td>
-      <td>Um contorno traçado em volta das letras, com essa espessura, para que o texto se leia sobre o desenho (onomatopeias).</td>
+      <td>Espessura de um contorno protetor traçado atrás das letras para manter onomatopeias e textos sem balão legíveis sobre desenhos detalhados.</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>branco</td>
-      <td>A cor do halo.</td>
+      <td>Cor do halo ao redor das letras.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Rotação em graus, no sentido horário. O atributo <code>rotate</code> da linha tem prioridade.</td>
+      <td>Rotação em graus no sentido horário. O atributo <code>rotate</code> da linha do roteiro tem prioridade.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Inclinação das letras em graus, aplicada antes de <code>rotate</code>: positiva para a frente, como o itálico, e negativa para trás. O texto escrito sobre um objeto visto em perspectiva (uma placa, a capa de um livro) acompanha a borda de cima com <code>rotate</code> e os lados com <code>skew</code>. O atributo <code>skew</code> da linha tem prioridade.</td>
+      <td>Inclinação das letras em graus, aplicada antes de <code>rotate</code>: positiva inclina para a frente como o itálico, negativa inclina para trás. Para acompanhar a perspectiva de uma placa ou capa de livro, alinhe a borda superior com <code>rotate</code> e as laterais com <code>skew</code>. O atributo <code>skew</code> da linha tem prioridade.</td>
     </tr>
   </tbody>
 </table>
 
 ### Elenco
 
-Cada entrada de `comics.cast` descreve um personagem:
+Cadastrar seus personagens em `comics.cast` conecta cada chave de falante no roteiro a um nome de exibição — usado na saída HTML, em EPUBs refluíveis e em editores — e permite atribuir a personagens específicos seu próprio estilo de balão, cor, preenchimento ou fonte.
 
 <table>
   <thead>
@@ -505,50 +507,50 @@ Cada entrada de `comics.cast` descreve um personagem:
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obrigatório</td>
-      <td>A chave de quem fala no roteiro e nas âncoras dos desenhos.</td>
+      <td>Chave do personagem usada no roteiro e nas âncoras das ilustrações.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>O nome que a saída HTML e o EPUB refluível imprimem antes das falas do personagem, e que os editores mostram.</td>
+      <td>Nome exibido antes das falas do personagem em exportações HTML e EPUB refluível, além de interfaces de edição.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>O estilo das falas do personagem que não indicam outro.</td>
+      <td>Estilo de balão padrão para falas deste personagem que não informarem outro explicitamente.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>a do estilo</td>
-      <td>Cor do texto dos balões do personagem.</td>
+      <td>Cor de texto padrão para os balões deste personagem.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>o do estilo</td>
-      <td>Preenchimento dos balões do personagem.</td>
+      <td>Cor de preenchimento padrão para os balões deste personagem.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>a do estilo</td>
-      <td>A fonte dos balões do personagem.</td>
+      <td>Fonte padrão para os balões deste personagem.</td>
     </tr>
   </tbody>
 </table>
 
-A `color` e a `font` próprias de uma linha têm prioridade sobre o elenco, e o elenco sobre o estilo de balão. Qualquer cor dos quadrinhos pode ser uma entrada da paleta e, nesse caso, acompanha a paleta como qualquer cor vinculada.
+A precedência vai do mais específico ao mais geral: os atributos `color` e `font` da própria linha do roteiro sobrescrevem o elenco, e o elenco sobrescreve o estilo de balão. Qualquer cor nos quadrinhos aceita uma referência à paleta do livro, atualizando-se automaticamente sempre que você mudar a paleta.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => todos os campos preenchidos; Zen Antique e Dela Gothic One como fontes
+// => todos os campos preenchidos; Zen Antique e Dela Gothic One escolhidas como fontes
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => undefined quando tudo está no valor padrão
+// => undefined quando todos os valores coincidem com os padrões do idioma
 
-const shout = pickBalloonStyle(resolved, 'shout'); // o grito embutido com as mudanças do livro
-const night = pickPanelStyle(resolved, 'night');   // um estilo de quadro com nome ou, se não houver, o quadro padrão
+const shout = pickBalloonStyle(resolved, 'shout'); // estilo integrado shout mesclado aos ajustes do livro
+const night = pickPanelStyle(resolved, 'night');   // estilo de quadro nomeado, recuando para o padrão se não existir
 ```

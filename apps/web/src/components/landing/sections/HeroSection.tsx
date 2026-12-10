@@ -21,18 +21,21 @@ export async function HeroSection() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -end-40 -top-40 -z-10 size-[42rem] rounded-full bg-blue/12 blur-[140px] dark:bg-blue/25"
+        className="pointer-events-none absolute -end-40 -top-40 -z-10 size-[44rem] rounded-full bg-blue/14 blur-[140px] dark:bg-blue/28"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-56 start-[-12rem] -z-10 size-[34rem] rounded-full bg-gold/15 blur-[140px] dark:bg-gold/10"
+        className="pointer-events-none absolute -bottom-56 start-[-12rem] -z-10 size-[36rem] rounded-full bg-gold/16 blur-[140px] dark:bg-gold/12"
       />
 
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pt-10 pb-14 md:pt-12 lg:grid-cols-12 lg:gap-8 lg:pb-16 2xl:max-w-7xl 2xl:px-8 4xl:max-w-[96rem] 4xl:px-12">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pt-12 pb-16 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20 2xl:max-w-7xl 2xl:px-8 4xl:max-w-[96rem] 4xl:px-12">
         <div className="lg:col-span-6">
-          <Kicker className="text-brand">
-            {t("kicker")} <span className="mx-1.5 opacity-50">·</span> v{version}
-          </Kicker>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Kicker className="text-brand">{t("kicker")}</Kicker>
+            <span className="inline-flex items-center rounded-full border border-rule-strong bg-surface px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold text-foreground/90">
+              v{version}
+            </span>
+          </div>
           <h1
             id="hero-heading"
             className="display hero-title mt-5 text-[clamp(1.9rem,calc((100vw_-_3rem)/8.2),2.6rem)] text-foreground dark:text-white sm:text-[3.2rem] lg:text-[3.5rem] xl:text-[3.9rem] 2xl:text-[4.1rem]"
@@ -42,26 +45,26 @@ export async function HeroSection() {
               em: (chunks) => <em className="hero-em">{chunks}</em>,
             })}
           </h1>
-          <span aria-hidden="true" className="mt-6 block h-[3px] w-14 bg-brand" />
-          <p className="mt-5 max-w-xl font-body text-base leading-relaxed text-foreground/75 italic lg:text-[1.05rem]">
+          <span aria-hidden="true" className="mt-6 block h-[3px] w-16 rounded-full bg-brand" />
+          <p className="mt-5 max-w-xl font-body text-base leading-[1.7] text-foreground/85 italic lg:text-[1.08rem]">
             {abbreviate(t("subtitle"), locale, ["html", "pdf"])}
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/sandbox"
-              className="group inline-flex items-center gap-2 rounded-md bg-brand px-5 py-2.5 font-sans text-sm font-semibold text-brand-contrast shadow-[0_10px_30px_-12px_var(--brand)] transition-all hover:-translate-y-0.5 hover:bg-brand-hover"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-5 py-2.5 font-sans text-sm font-semibold text-brand-contrast shadow-[0_12px_30px_-10px_var(--brand)] transition-all hover:-translate-y-0.5 hover:bg-brand-hover"
             >
               {t("openSandbox")}
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5">→</span>
             </Link>
             <a
               href="#install"
-              className="inline-flex items-center rounded-md border border-rule-strong px-5 py-2.5 font-sans text-sm font-semibold text-foreground transition-colors hover:border-foreground/50 hover:bg-foreground/5"
+              className="inline-flex min-h-11 items-center rounded-md border border-rule-strong bg-background/70 px-5 py-2.5 font-sans text-sm font-semibold text-foreground transition-colors hover:border-foreground/60 hover:bg-surface"
             >
               {t("getStarted")}
             </a>
           </div>
-          <InstallChip className="mt-5" />
+          <InstallChip className="mt-6" />
         </div>
 
         {/* The column bleeds by the art's own margin so the spread's edges

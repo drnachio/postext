@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：页面与版式',
   sidebarTitle: '页面与版式',
-  description: '页面尺寸、页边距和基线网格，页码的编排，以及分栏和栏间距',
+  description: '配置页面物理尺寸、对称页边距、装订边、基线网格、印刷裁切线、页码编号、分栏版式以及竖排文字',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '22分钟',
   order: 5,
   parent: 'configuration',
-  plainSummary: "本页讲纸页本身的设置。你可以选择页面大小、页边距、书在哪一边装订，以及文字行对齐的网格。你可以设定页码从几开始、用什么数字书写。你还可以设定一页分几栏、栏与栏之间留多宽，以及文字横排还是竖排。页眉和页脚另有一页专门介绍。",
+  plainSummary: "本页介绍物理纸页与版心分栏的各项配置。你可以设定成书裁切尺寸、左右页对称页边距、装订边方向、印刷出血与裁切线，以及保持各栏行高对齐的基线网格。页码支持阿拉伯数字、罗马数字，以及东亚、阿拉伯文与西里尔文等多种编号格式，并可中途重新起算。此外，本页还涵盖单栏、双栏、一栏半及多栏版式、浮动体排布规则与汉字竖排模式。",
 };
 
 # 配置：页面与版式
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 页面
 
-`page`属性控制页面的物理尺寸和外观。
+在文字真正落到纸面之前，`page` 对象先为整本书搭好物理纸页的骨架——包括成书尺寸、页边距、装订边、基线网格、印刷裁切标记与页码起始规则。
 
 <table>
   <thead>
@@ -33,68 +33,68 @@ export const metadata = {
       <td><code>sizePreset</code></td>
       <td><code>PageSizePreset</code></td>
       <td><code>'17x24'</code></td>
-      <td>预定义的页面尺寸。设为<code>'custom'</code>则使用明确给出的宽度和高度。</td>
+      <td>预定义的成书裁切尺寸。设为 <code>'custom'</code> 时使用显式指定的宽度与高度。</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension</code></td>
       <td><code>17 cm</code></td>
-      <td>页面宽度。省略时取自<code>sizePreset</code>；明确给出的值总是优先（完全自定义的尺寸请用<code>sizePreset: 'custom'</code>）。</td>
+      <td>页面宽度。省略时取自 <code>sizePreset</code>；显式给出的数值始终优先（完全自定义的开本请配合 <code>sizePreset: 'custom'</code>）。</td>
     </tr>
     <tr>
       <td><code>height</code></td>
       <td><code>Dimension</code></td>
       <td><code>24 cm</code></td>
-      <td>页面高度。省略时取自<code>sizePreset</code>；明确给出的值总是优先。</td>
+      <td>页面高度。省略时取自 <code>sizePreset</code>；显式给出的数值始终优先。</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
-      <td>上下<code>2 cm</code>，左右<code>1.5 cm</code></td>
-      <td>页面边缘与版心之间的空白。上、下、左、右四边各自独立设置。设了<code>mirror: true</code>时，这些页边距就成了左右页<em>对称</em>的页边距：<code>left</code>是内侧（订口一侧）页边距，<code>right</code>是外侧页边距；奇数页（第1页是奇数页）按原样使用，偶数页左右互换。这样版心就会在跨页中左右移动，其中的栏、浮动体横带、页眉页脚容器和章首横带也随之移动。默认为<code>false</code>。详见下文。</td>
+      <td>上下 <code>2 cm</code>，左右 <code>1.5 cm</code></td>
+      <td>纸张裁切边缘与版心之间的留白，上、下、左、右四边可独立配置。开启 <code>mirror: true</code> 后即转为左右页<em>对称</em>页边距：<code>left</code> 代表内侧（订口）边距，<code>right</code> 代表外侧（切口）边距；奇数页（第 1 页为奇数页）按原值套用，偶数页则左右互换，于是版心及其中所有栏、通栏浮动带、书眉页脚容器与章首横带都会随跨页自动平移。默认为 <code>mirror: false</code>。详见下文。</td>
     </tr>
     <tr>
       <td><code>backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>页面背景色。</td>
+      <td>页面纸张背景色。</td>
     </tr>
     <tr>
       <td><code>dpi</code></td>
       <td><code>number</code></td>
       <td><code>300</code></td>
-      <td>排版所用的每英寸像素数，即物理单位（cm、mm、in、pt）换算成排版像素的比例。没有自身分辨率的位图，每个图像像素占一个排版像素，所以印出来就是这么多ppi。用于印刷时请保持300，或者给图片设一个分辨率（<code>Resource.bitmap.resolution</code>、<code>layout.bitmapResolution</code>；见[文档格式 › 位图尺寸](/zh/docs/document-format-resources#位图尺寸)）。[印前检查](/zh/docs/configuration-pdf-output#印前检查)会检查每张图片的有效分辨率。</td>
+      <td>排版分辨率（每英寸像素数），用于把物理单位（cm、mm、in、pt）换算成排版像素。未自带分辨率的位图按 1 个图像像素对应 1 个排版像素排布，印刷时即以此 ppi 输出——印前请保持 <code>300</code>，或为图片单独指定分辨率（<code>Resource.bitmap.resolution</code>、<code>layout.bitmapResolution</code>；见<a href="/zh/docs/document-format-resources#位图尺寸">文档格式 › 位图尺寸</a>）。<a href="/zh/docs/configuration-pdf-output#印前检查">印前检查</a>会核验每张图片的实际有效分辨率。</td>
     </tr>
     <tr>
       <td><code>cutLines</code></td>
       <td><code>CutLinesConfig</code></td>
       <td>关闭</td>
-      <td>在页面四角显示裁切线，供印后裁切使用。启用后，画布会扩大，以容纳出血区域和裁切线。详见下文。</td>
+      <td>扩大纸面以容纳印刷出血，并在成品四角绘制裁切线。详见下文。</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>BaselineGridConfig</code></td>
       <td>关闭</td>
-      <td>在页面上画出基线网格，用来检查纵向节奏。无论画不画出来，版面都会对齐到网格。<code>pdfGeneration.baselineGrid: false</code>会让它不出现在PDF中。详见下文。</td>
+      <td>在渲染页面上叠加基线网格线，便于核对纵向节奏。无论是否显示网格线，版面都会自动对齐网格；设置 <code>pdfGeneration.baselineGrid: false</code> 可隐藏 PDF 中的参考线。详见下文。</td>
     </tr>
     <tr>
       <td><code>pageNumbering</code></td>
       <td><code>PageNumberingConfig</code></td>
       <td><code>format: 'decimal'</code>, <code>startAt: 1</code></td>
-      <td>页码标签的写法，以及计数从哪个数开始。详见<a href="#页码编号">页码编号</a>。</td>
+      <td>全书默认的页码数字样式与起始页码。详见<a href="#页码编号">页码编号</a>。</td>
     </tr>
     <tr>
       <td><code>binding</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td>书在哪一边装订。<code>layout.writingMode</code>为<code>'vertical-rl'</code>、文档从右向左书写（<a href="/zh/docs/configuration-language#文本方向"><code>direction</code></a>）或其<a href="/zh/docs/configuration-comics#漫画"><code>comics</code></a>部分从右往左读（日本漫画、西方漫画的日文版或繁体中文版）时，<code>'auto'</code>即<code>'right'</code>，否则为<code>'left'</code>。右侧装订的书从左页开始，页边距也反过来对称。这是全书级设置：标题样式自己的<code>layout</code>不会改变它。见<a href="#装订">装订</a>。</td>
+      <td>图书装订边。当 <code>layout.writingMode</code> 为 <code>'vertical-rl'</code>、文档从右向左书写（<a href="/zh/docs/configuration-language#文本方向"><code>direction</code></a>），或 <a href="/zh/docs/configuration-comics#漫画"><code>comics</code></a> 部分从右向左阅读（日本漫画，或西方漫画的日文、繁体中文版）时，<code>'auto'</code> 自动解析为 <code>'right'</code>；其余情况为 <code>'left'</code>。右装订书籍从左页翻开，对称页边距也会相应反转。此项为全书级配置，标题样式自带的 <code>layout</code> 无法覆盖。见<a href="#装订">装订</a>。</td>
     </tr>
   </tbody>
 </table>
 
 ### 对称页边距
 
-书是按跨页来读的，内侧页边距通常与外侧不同。`margins.mirror`让四边页边距按左右页对称设置：
+装订成册的书是按两页相对的跨页来阅读的，靠近书脊的订口页边距通常需要与外侧切口留出不同比例。只要设置 `margins.mirror: true`，四边页边距便会自动变为面对面的对称页边距：
 
 ```json
 {
@@ -110,22 +110,22 @@ export const metadata = {
 }
 ```
 
-按这份配置，每个奇数页左侧（订口）页边距为2.2 cm，右侧（切口）为1.4 cm；每个偶数页左侧（切口）为1.4 cm，右侧（订口）为2.2 cm。排好的每一页都在`VDTPage`上带有自己的`contentArea`，因此由它推导出来的一切，包括栏、整页宽的浮动体横带、页眉页脚容器以及`span: 'page'`章首横带，都会自动随对称后的页面几何变化。锚定到`'page'`/`'bleed'`的设计元素所用的页面框和出血框不受影响：它们描述的是实际纸张，而不是页边距。
+在这份配置下，所有奇数页左侧（订口）为 2.2 cm、右侧（切口）为 1.4 cm；而所有偶数页则左右对调，左侧（切口）为 1.4 cm、右侧（订口）为 2.2 cm。由于排好版的每一页（`VDTPage`）都携带自己算出的 `contentArea`，由它推导出的栏、通栏浮动带、页眉页脚容器及 `span: 'page'` 章首横带都会自动跨页对齐。相对地，锚定到 `'page'` 或 `'bleed'` 的设计元素则稳坐原位，因为它们量度的是物理纸张而非页边距。
 
 ### 装订
 
-“竖排的中文书籍在右侧装订，横排的书籍在左侧装订”（[clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)）。`page.binding: 'right'`按右侧装订来排书：
+按照中文排版习惯，“竖排的中文书籍在右侧装订，横排的书籍在左侧装订”（[clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)）。设定 `page.binding: 'right'` 即可将整部书的跨页几何切换为右装订：
 
-- 第1页仍是奇数页（recto），所以`breakBefore.parity`、`:::pagebreak{parity}`、带`parity`的设计元素以及各种页数计算的含义都不变。变的是奇数页所在的一侧：它成了跨页中左边的那一页。因此，要求从新的奇数页开始的章，开在左边一页上（[clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)）。
-- 设了`margins.mirror`时，`left`仍是内侧页边距，但左右互换的是奇数页：第1页的内侧页边距在右边，第2页在左边。位于`'outer'`/`'inner'`的`oneAndHalf`侧栏、贴着订口的旋转浮动体、篇名页的页边距，以及位于`'outer'`/`'inner'`的框角图标，都遵循同样的规则。
-- 文档本身会标明这一点（`VDTDocument.binding: 'right'`），所以宿主程序无须读取配置：沙盒把跨页显示为`[3 | 2]`，第1页单独位于订口左侧；它的HTML阅读器从右向左排列页面，从右端打开，左箭头翻到下一页。`renderToHtml`在multi模式下把一行页面从右向左排列。
-- 无论是否带标签，PDF都写入`/ViewerPreferences << /Direction /R2L >>`和`/PageLayout /TwoPageRight`（第1页单独，之后两两成对）。Acrobat和Foxit会遵循这两项设置，Chrome内置的查看器则两项都忽略。
+- **正反面与奇偶页**：第 1 页依然是奇数页（recto），因此 `breakBefore.parity`、`:::pagebreak{parity}`、按奇偶过滤的设计元素以及各种页数统计的语义保持不变。真正翻转的是奇数页在跨页中所处的一侧：在右装订书籍中，奇数页位于跨页左侧，于是要求另起奇数页开章的章节会开在左页上（[clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)）。
+- **对称几何**：开启 `margins.mirror` 时，`left` 仍然代表内侧（订口）边距，只是改为奇数页左右互换——第 1 页的内侧页边距落在右边，第 2 页落在左边。位于 `'outer'` / `'inner'` 的 `oneAndHalf` 侧栏、面向订口旋转的浮动体、篇名页页边距以及位于 `'outer'` / `'inner'` 的框角图标均遵循同一规则。
+- **阅读器行为**：排版结果会在文档本身标注 `VDTDocument.binding: 'right'`，宿主程序无需再读原始配置：Sandbox 会把跨页排成 `[3 | 2]`（第 1 页单独置于订口左侧）；HTML 阅读器从右向左排列书页，从右端打开，按左方向键翻到下一页；`renderToHtml` 在 `multi` 模式下同样从右向左排列整行页面。
+- **PDF 阅读器提示**：无论是否为带标签 PDF，导出的 PDF 都会写入 `/ViewerPreferences << /Direction /R2L >>` 与 `/PageLayout /TwoPageRight`（第 1 页单独显示，其后两两成对）。Acrobat 与 Foxit 会遵循这两项提示，Chrome 内置 PDF 查看器则会忽略。
 
-页码和书眉不会自动换边：如果模板把页码印在外侧角，就要按右侧装订分别设置奇数页和偶数页的元素（元素可以带`parity`）。
+需要注意的是，书眉与页码不会自动交换左右位置：如果版面模板把页码印在外侧页角，请使用 `parity` 为右装订书籍分别摆好奇数页与偶数页的页码元素。
 
-从右到左书写的书（阿拉伯文、波斯文、希伯来文等）也在右侧装订：文档的[`direction`](/zh/docs/configuration-language#文本方向)解析为`'rtl'`时，`'auto'`给出右侧。这样的书整个正文流也会左右镜像：第一栏在右边，缩进、列表标记、浮动体和注释都在右侧；页眉和页脚的槽位则按纸面上的实际位置，不随之镜像。见[阿拉伯文排版](/zh/docs/arabic-layout#页序与右侧装订)。
+从右向左书写的文字（阿拉伯文、波斯文、希伯来文等）同样采用右装订：当文档[`direction`](/zh/docs/configuration-language#文本方向)解析为 `'rtl'` 时，`'auto'` 自动取 `'right'`。此外，RTL 图书的正文流也会整体镜像——第一栏移至右边，缩进、列表标记、浮动体和注释全部靠右，而页眉与页脚槽位仍按纸面物理位置固定。详见[阿拉伯文排版](/zh/docs/arabic-layout#页序与右侧装订)。
 
-从右往左读的漫画书也在右侧装订：配置中有`comics`部分且其阅读方向解析为`'rtl'`时，`'auto'`给出右侧。日本漫画（`comics.artDirection: 'rtl'`）以及西方漫画的日文版或繁体中文版都是如此。这由`comics`部分为全书统一决定，某一章的`:::page`块改变不了。见[漫画](/zh/docs/comics#阅读方向)。
+从右向左翻阅的漫画书也在右侧装订：只要配置包含 `comics` 部分且阅读方向解析为 `'rtl'`（如 `comics.artDirection: 'rtl'` 的日本漫画，或西方漫画的日文、繁体中文版），`'auto'` 就会取 `'right'`。这由 `comics` 部分在全书层面统一决定，单个章节的 `:::page` 块无法改变。详见[漫画](/zh/docs/comics#阅读方向)。
 
 ### 页面尺寸预设
 
@@ -158,11 +158,13 @@ export const metadata = {
 
 <Illustration name="PageSizes" data='{"title": "页面尺寸预设", "desc": "按比例绘制的四种内置页面尺寸预设：口袋书11x17、平装书12x19、技术书17x24，以及接近A4的21x28 cm。", "caption": "各预设按比例绘制。", "sizes": [{"name": "11×17", "dims": "口袋书", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "平装书", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "教材", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-俄语印刷业的六种纸张开本（postext 1.100起）给出GOST 5773的裁切后页面；它们没有画在图中，postext 1.18新增的四种报纸开本也没有画，因为对开大报一页的面积将近21 × 28页面的四倍。它们通常用[`'multiple'`版式](#版式类型)排，对开大报常见六栏，小报常见五栏。
+这六种俄语传统开本（自 postext 1.100 起）对应 GOST 5773 标准的裁切后成品尺寸；它们以及 postext 1.18 新增的四种报纸开本均未绘入上方比例图——光是一张对开大报，面积就接近 `21x28` 页面的四倍。报纸开本通常配合 [`'multiple'` 版式](#版式类型)使用，常见排法是对开大报分六栏、小报分五栏。
 
 ### 基线网格
 
-基线网格体现正文的节奏：从版心顶端算起，每隔一个正文行距一条线。无论是否画出来，版面都会使用它：标题、列表末尾、框、图和行间公式之后，文字都会回到网格上（除非它们自己的`snapToGrid`关闭），所以相邻各栏的行保持对齐。`enabled`只负责在画布、PDF和沙盒视图中画出这些线，用来检查节奏；打开或关闭它不会移动任何东西。这些线只覆盖页面上实际有文字的部分，即从第一行文字到最后一行，所以浮动体带、为奇偶页补的空白页以及末尾未用的空间都不显示网格。
+基线网格撑起了全书纵向排版的节奏：从版心顶端算起，每隔一个正文行距排布一条水平参考线。无论是否把线画出来，排版引擎都会自动对齐这条网格——标题、列表末尾、标注框、插图与行间公式结束后，随后的正文都会重新落回网格上（除非它们自身的 `snapToGrid` 被关闭），从而确保相邻各栏的文字行始终齐平。
+
+打开 `enabled: true` 只是把这些参考线画在画布、PDF 与 Sandbox 视图上方便检视，开关本身绝不会挪动任何一个字符的位置。网格线也只覆盖页面上实际排有文字的纵向区间（从首行到末行），不会画到浮动带、为凑奇偶页而留的空白页或版末空余区域上。
 
 <table>
   <thead>
@@ -178,24 +180,24 @@ export const metadata = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>是否画出网格线（画布和PDF）。只影响绘制，版面不论开关都一样。</td>
+      <td>是否在画布与 PDF 中绘出网格线。纯属视觉辅助，开启与否不影响任何排版结果。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>网格线的颜色。</td>
+      <td>网格参考线的颜色。</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>网格线的粗细。</td>
+      <td>网格参考线的线宽。</td>
     </tr>
   </tbody>
 </table>
 
-块从哪里开始，由它的样式决定。每个可以从网格线开始的样式都有一个 `snapTopToGrid` 开关，默认关闭：`headings`（以及级别或标题样式）、`bodyText`、`paragraphStyles[]`、`calloutStyles[]`、列表、`math` 和 `resourceTypes[]`。打开后，无论前一个块在哪里结束，块上方的间距都会向上取整到下一条网格线。栏顶总在网格上。
+至于各个块自身的顶边是否对齐网格，则由各自样式上的 `snapTopToGrid` 控制（默认关闭）。该选项支持 `headings`（全局、各级别或标题样式）、`bodyText`、`paragraphStyles[]`、`calloutStyles[]`、列表、`math` 与 `resourceTypes[]`。开启后，无论上一个块落在何处，当前块上方的间距都会向上取整贴齐下一条网格线；而每一栏的最顶端本身就永远起于网格线。
 
 ```ts
 page: {
@@ -205,7 +207,7 @@ page: {
 
 ### 裁切线
 
-启用后，画布会扩大，以容纳出血区域，引擎还会在每个角画出裁切线，供印刷生产使用。PDF的每一页都带有TrimBox和BleedBox；[PDF/X](/zh/docs/configuration-fonts-colors-viewers#pdfx-1a与pdfx-4)文件即使没有裁切线也有这两个框。在沙盒中，这些在**导出 › 印前准备**中设置。
+准备交印商业印刷品时，开启 `cutLines` 会把物理纸张向外扩大以预留出血区域，并在成品四角的裁切位置绘制细裁切线。导出的 PDF 每页都会嵌入精确的 `TrimBox` 与 `BleedBox`（即便未开启裁切线，[PDF/X](/zh/docs/configuration-fonts-colors-viewers#pdfx-1a与pdfx-4) 文件也必定包含这两个边界框）。在 Sandbox 中，这些选项位于**导出 › 印前准备**面板下。
 
 <table>
   <thead>
@@ -221,13 +223,13 @@ page: {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>是否扩大画布以容纳出血，并画出裁切线。</td>
+      <td>是否扩大纸张预留出血，并在四角绘出裁切线。</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>页面四周用于印刷出血的额外区域。</td>
+      <td>成品裁切线之外用于印刷出血的额外延展宽度。</td>
     </tr>
     <tr>
       <td><code>markLength</code></td>
@@ -239,38 +241,38 @@ page: {
       <td><code>markOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>成品边缘与每条裁切线起点之间的距离。裁切线不会从出血区域内开始：<code>bleed</code>更宽时，裁切线从出血边缘开始。</td>
+      <td>成品边缘到裁切线内侧起点的距离。裁切线绝不会伸入出血区：若 <code>bleed</code> 宽于 <code>markOffset</code>，裁切线改从出血边缘外侧开始绘制。</td>
     </tr>
     <tr>
       <td><code>markWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25 pt</code></td>
-      <td>裁切线的粗细。</td>
+      <td>裁切线的线宽。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>画布（屏幕预览）上裁切线的颜色。PDF中裁切线始终用套准色绘制（见下文）。</td>
+      <td>画布屏幕预览上裁切线的颜色。PDF 导出始终使用套准色绘制（见下文）。</td>
     </tr>
     <tr>
       <td><code>foldMarks</code></td>
       <td><code>Dimension[]</code></td>
       <td>无</td>
-      <td>封面纸张的折叠或压痕位置，从裁切线左边缘量起：在每处纸张上方和下方、出血之外各画一条短标记，画法与裁切标记相同。封面纸张由 <code>coverPage</code> 设置。</td>
+      <td>封面展开纸张的折叠或压痕位置，从左裁切边缘量起：在出血区外侧的纸张上下缘各画一条同样式短标记。通常由 <code>coverPage</code> 自动设定。</td>
     </tr>
   </tbody>
 </table>
 
-纸张每一边扩大`bleed + markOffset + markLength`，裁切后的页面位于正中。成品的每个角有两条裁切线，各长`markLength`，分别与在该角相交的两条边之一对齐。裁切线从成品边缘外`markOffset`处开始；如果`bleed`比它宽，就从出血边缘开始，这样裁切线不会压在延伸到出血区域的图文上。按默认值（3 mm出血、3 mm偏移），裁切线位于成品外3到8 mm之间，外面还有一圈3 mm宽的空白带环绕纸张。`cropMarkSegments(page, doc.config.page, doc.trimOffset)`以页面像素返回一页的八条裁切线，也就是Canvas和PDF后端所画的那些。第三个参数是成品在纸张中的位置，PDF的`TrimBox`就是据此写出的；省略时按同样方式从`cutLines`算出。
+启用裁切线后，纸张四边各向外扩展 `bleed + markOffset + markLength`，裁切后的成品页面正居其中。成品四角各有两条相互垂直的裁切线，各长 `markLength`，对齐交会的两条裁切边，并从成品外 `max(markOffset, bleed)` 处起笔，确保标记永不压上出血区内的图文。按默认值（3 mm 出血、3 mm 偏移、5 mm 线长）计算，裁切线位于成品外 3–8 mm 之间，最外圈还有一圈 3 mm 宽的净白纸边。在代码集成中，`cropMarkSegments(page, doc.config.page, doc.trimOffset)` 会以页面像素为单位返回这八条线段，坐标与 Canvas 及 PDF 后端完全一致；第三个参数指定成品在纸张内的偏移量（对应 PDF 的 `TrimBox`），省略时按 `cutLines` 自动推算。
 
-出血区域之外，除了裁切线什么都不印。页面绘制的一切，包括锚定到`'page'`或`'bleed'`的设计元素，在Canvas、PDF和HTML输出中都会被裁到出血框以内，与桌面排版软件导出时的裁切一致：有意超出出血放置的色带或图片会在出血边缘被截断，反正裁切时那部分也会被切掉。postext 1.4及以前，这样的元素会越过标记一直延伸到纸张边缘。
+出血框之外除了裁切线外不印任何图文。所有页面内容——包括锚定到 `'page'` 或 `'bleed'` 的设计元素——在 Canvas、PDF 与 HTML 输出中都会干净地裁切到出血框边界，与桌面印前软件的导出规范一致：有意铺出出血区的底色或满版图会在出血线处利落截断，反正印后裁切也会把多余部分切掉。（在 postext 1.4 及更早版本中，这类元素曾越过裁切线一直铺到纸边。）
 
-在PDF（`postext-pdf`）中，每页的MediaBox是整张纸。页面还带有TrimBox（裁切后的成品页面）和BleedBox（成品加出血），供拼版和印前检查工具读取。裁切线用套准色（即`/All`分色）绘制，因此每块印版上都会印出。无论PDF以何种色彩空间写出（RGB、灰度或CMYK）都是如此：普通黑色到了印厂会变成四色叠黑，或只落在黑版上。`color`只用于画布。
+在 PDF 输出（`postext-pdf`）中，每页的 `MediaBox` 是整张扩大后的印张，`TrimBox` 标明成品尺寸，`BleedBox` 标明成品加出血尺寸，供拼版和印前检查软件读取。裁切线采用套准色（即 `/All` 专色通道）绘制，因此无论是 RGB、灰度还是 CMYK 色彩空间的 PDF，每块印版上都会印出裁切线——避免了普通黑色误变成四色套印黑或仅落单黑版的印前问题。`color` 属性仅作用于屏幕画布预览。
 
 ### 页码编号
 
-`page.pageNumbering`块控制页码标签的格式以及计数器的起始值。它只定义整个文档的默认设置。要在文档中途重新编号（例如前辅文用罗马数字，正文各章改用从1开始的阿拉伯数字），请使用`:::numbering`指令（见**文档格式 › 指令**）。
+`page.pageNumbering` 设定全书默认的页码格式与起始数值。如果需要在书中切换编号风格或重新起算——例如前辅文用小写罗马数字，正文第一章改用从 1 开始的阿拉伯数字——请在 Markdown 中插入 `:::numbering` 指令（见**文档格式 › 指令**）。
 
 <table>
   <thead>
@@ -284,24 +286,24 @@ page: {
   <tbody>
     <tr>
       <td><code>format</code></td>
-      <td><code>'decimal' | 'lower-roman' | 'upper-roman' | 'lower-alpha' | 'upper-alpha'</code>，或某种东亚样式</td>
+      <td><code>'decimal' | 'lower-roman' | 'upper-roman' | 'lower-alpha' | 'upper-alpha'</code>，或东亚/阿拉伯/西里尔样式</td>
       <td><code>'decimal'</code></td>
-      <td>页码标签所用的数字样式。东亚样式（<code>'trad-chinese-informal'</code>把页码编为一、二、三）列在<a href="#编号格式的写法">编号格式的写法</a>中。</td>
+      <td>页码标签的数字格式。东亚、阿拉伯及西里尔样式（如排成“一、二、三”的 <code>'trad-chinese-informal'</code>）详见<a href="#编号格式的写法">编号格式的写法</a>。</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>第一页的数值，与格式无关。<code>format: 'lower-roman', startAt: 1</code>得到<code>i, ii, iii, …</code>；<code>format: 'decimal', startAt: 17</code>得到<code>17, 18, 19, …</code>。</td>
+      <td>第一页的起始计数，与格式无关：<code>format: 'lower-roman', startAt: 1</code> 得到 <code>i, ii, iii, …</code>；<code>format: 'decimal', startAt: 17</code> 得到 <code>17, 18, 19, …</code>。</td>
     </tr>
   </tbody>
 </table>
 
-计算出的标签以`pageLabel`存放在每个`VDTPage`上，页眉页脚占位符<code>\{pageNumber\}</code>解析出的就是它。PDF会写出<code>/PageLabels</code>数字树，让“预览”/Acrobat的页码指示和“转到页面”导航与印出的标签完全一致。PDF没有对应代码的样式（中文数字、带圈数字和全角数字）会逐页写出，所以阅读器里同样显示一、二、三。
+每页算出的页码标签保存在 `VDTPage.pageLabel` 中，页眉页脚里的 <code>\{pageNumber\}</code> 占位符读取的正是这个值。PDF 导出会同步写入 `/PageLabels` 数字树，让 macOS“预览”和 Acrobat 中的页码栏与“转到页面”跳转和纸面印出的页码严丝合缝。遇到 PDF 规范没有原生代码支持的样式（中文数字、带圈数字、全角数字）时，引擎会逐页显式写出标签，使阅读器依然如实显示一、二、三。
 
 #### 编号格式的写法
 
-有三处设置可以选择编号格式，每处都有自己的写法：页码标签（`page.pageNumbering.format`和`:::numbering{format=…}`）写作`lower-roman`，有序列表（`orderedLists.numberFormat`）用`arabic`表示十进制，资源类型（`counterFormat`）写作`roman-lower`。这三处都接受下表中的所有写法，所以从一处复制过来的格式在另外两处同样可用。名称不区分大小写；单字符形式区分（`i`和`I`不同）。
+Postext 中有三处配置需要选择编号格式，各自承袭了不同的传统命名习惯：页码标签（`page.pageNumbering.format` 与 `:::numbering{format=…}`）写作 `lower-roman`，有序列表（`orderedLists.numberFormat`）用 `arabic` 表示十进制，资源类型（`counterFormat`）则写作 `roman-lower`。好在三处配置兼容下表列出的全部别名写法——从一处复制的格式名放到另外两处同样奏效。完整名称不区分大小写；单字符简写区分大小写（`i` 与 `I` 含义不同）。
 
 <table>
   <thead>
@@ -343,29 +345,29 @@ page: {
   </tbody>
 </table>
 
-东亚样式在三处设置中都沿用[CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese)中的名称。中文小写数字在10到19之间写作十，前面不加一（十二，但一百一十）；数中连续的零只写一个零（一百零一、一千零五十）；万位用万或萬，亿位用亿或億（一万零一十）。只有`cjk-decimal`使用〇，逐位书写，与年份的写法相同（二〇二六，GB/T 15835—2011）。天干到10为止，地支到12，带圈数字到50；超出后以阿拉伯数字输出。`一`和`壹`用简体还是繁体，由文档的`locale`决定：`zh-Hant`、`zh-TW`或`zh-HK`为繁体，其余为简体。有些较早的出版物把101写作一百一，不带零；Postext不输出这种形式。
+**中文样式**：在三处设置中统一沿用 [CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese) 的命名。中文小写数字在 10–19 之间省略开头的“一”（写作“十二”，而 110 写作“一百一十”）；数中连续的零只保留一个“零”（一百零一、一千零五十）；万位用“万/萬”，亿位用“亿/億”（一万零一十）。只有 `cjk-decimal` 采用 `〇` 按位逐字书写，符合 GB/T 15835—2011 的年份规范（二〇二六）。天干止于 10、地支止于 12、带圈数字止于 50，超出上限后自动回退为阿拉伯数字。简写 `一` 与 `壹` 采用简体还是繁体由文档 `locale` 决定：`zh-Hant`、`zh-TW` 与 `zh-HK` 输出繁体，其余为简体。（早期部分印本曾将 101 省写为“一百一”，Postext 不采用这种写法。）
 
-日文样式（从postext 1.16起）同样遵循CSS Counter Styles。`japanese-informal`写十时前面不加一，空位不写零（百一、千十）；`japanese-formal`写大字壱、弐、参、拾、百、阡，每个单位前都保留壱（壱拾、壱百）。CSS中两者都到9 999为止；Postext接着按四位一组，用万、億、兆（大写为萬、億、兆）往下写，每组在单位前保留一：一万一是10 001，一億一万是100 010 000。在日文文档（`ja`、`ja-JP`等）中，`一`表示`japanese-informal`，所以`第{1:一}章`在那里印作第百一章，在中文文档中印作第一百零一章；`壹`仍是中文大写数字。假名序列就是CSS中的列表：按五十音顺的48个假名（包括ゐ和ゑ）和按伊吕波歌顺序的47个假名；排到最后一个之后接着用两个假名（ああ、いい）；假名序列没有零，所以编号为0的项印作`0`。逐位的汉字数字（二〇二六）是`cjk-decimal`，年份和页码用这种写法。
+**日文样式**（自 postext 1.16 起）：同样采用 CSS Counter Styles 命名。`japanese-informal` 写“十”时不加前缀“一”，且空位不补“零”（百一、千十）；`japanese-formal` 使用大字 `壱、弐、参、拾、百、阡`，并在每个单位前保留 `壱`（壱拾、壱百）。CSS 规范仅定义至 9 999，Postext 进一步按四位一节扩展至 `万、億、兆`（大写为 `萬、億、兆`），每节单位前保留 `一`：`一万一` 即 10 001，`一億一万` 即 100 010 000。在日文文档（`ja`、`ja-JP` 等）中，`一` 解析为 `japanese-informal`，因此 `第{1:一}章` 在日文书中印作“第百一章”，在中文书中则印作“第一百零一章”；`壹` 始终代表中文大写数字。假名序列直接对应 CSS 列表——按五十音顺的 48 个假名（含 `ゐ`、`ゑ`）和按伊吕波歌顺的 47 个假名；用尽后双写顺延（`ああ`、`いい`），因假名无零，编号 0 印作 `0`。年份与页码使用的逐位汉字数字（二〇二六）同样选用 `cjk-decimal`。
 
-阿拉伯样式凡是CSS已有名称的，都沿用CSS的名称（`arabic-indic`、`persian`；W3C《Ready-made Counter Styles》中的`urdu`和`maghrebi-abjad`分别读作`persian`和`arabic-abjad-maghrebi`）。`arabic`仍表示欧洲数字。`arabic-abjad`输出古典阿拉伯语和抄本页码所用的累加式阿布贾德数字，数值大的在前：11为يا，1446为غتمو，千位的倍数写在غ之前（2000为بغ，1002为غب）；超过999 999时以数字输出。W3C的说明把这个名称用于一个28个字母的序列，其中11为ك；Postext把这个序列称为`abjad`，即按阿布贾德顺序给列表项编字母（أ، ب، ج، د، هـ），按字母表顺序的则是`hijai`（أ، ب، ت، ث）。两者都把第一个字母写成带hamza的أ，把单独出现的he写成带tatweel的هـ，以免被读作数字١和٥；超过28个后按`lower-alpha`的方式双写（أأ、أب）。马格里布数值依照口诀صعفض قرست ثخذ ظغش（ص为60，ض为90）；W3C的列表把ص与ض对调。单个أ无法区分两种字母序列，因此它们的记号是各自的前四个字母：`{1:أبجد}`、`{1:أبتث}`。文档本身的数字由[`numerals`](/zh/docs/configuration-language#文档数字)设定。
+**阿拉伯文样式**：CSS 规范中已有命名的样式沿用 CSS 名称（`arabic-indic`、`persian`；W3C《Ready-made Counter Styles》中的 `urdu` 与 `maghrebi-abjad` 分别映射到 `persian` 与 `arabic-abjad-maghrebi`），而 `arabic` 保留其原有含义即欧洲数字。`arabic-abjad` 输出古典阿拉伯语与手稿叶码所用的累加式阿布贾德数字，高位在前：11 写作 `يا`，1446 写作 `غتمو`，千位倍数写在 `غ` 之前（2000 为 `بغ`，1002 为 `غب`）；大于 999 999 时回退为阿拉伯数字。由于 W3C 文档把该名用于 28 个字母的序列表（其中第 11 项为 `ك`），Postext 将那套按阿布贾德顺序给列表编字母的样式命名为 `abjad`（أ、ب、ج、د、هـ），按字母表顺序的命名为 `hijai`（أ、ب、ت、ث）。两者均将首字母写作带 hamza 的 `أ`、独立出现的 he 写作带 tatweel 的 `هـ`，以免与数字 `١` 和 `٥` 混淆；超过 28 项后仿照 `lower-alpha` 双写（`أأ`、`أب`）。马格里布数值遵循传统口诀 `صعفض قرست ثخذ ظغش`（`ص` 为 60、`ض` 为 90；W3C 草案曾将两者对调）。由于单个 `أ` 无法区分这两套字母序列，其简写记号取各自前四个字母：`{1:أبجد}` 与 `{1:أبتث}`。要配置整部文档的数字系统，请参阅[`numerals`](/zh/docs/configuration-language#文档数字)。
 
-西里尔字母序列（postext 1.100起）取自W3C《Ready-made Counter Styles》，各自略去该语言列表中不用的字母（俄语为ё、й、ъ、ы、ь）。作为记号的字母`а`和`А`是西里尔字母，不是拉丁字母`a`和`A`。
+**西里尔文样式**（自 postext 1.100 起）：取自 W3C《Ready-made Counter Styles》，各自略去该语言列表习惯中不用的字母（俄语略去 `ё`、`й`、`ъ`、`ы`、`ь`）。用作简写的 `а` 与 `А` 为西里尔字母，切勿误用拉丁字母 `a` 与 `A`。
 
-其他写法是为不经类型检查的配置准备的，即JSON预设和纯JavaScript。TypeScript类型仍然只列出每处设置自己的写法，也就是沙盒写入、解析后的配置（`doc.config`）中的那种（东亚名称也包括在内），所以带类型的`PostextConfig`只能用这种写法，用别的写法需要类型断言。
+**TypeScript 与规范化**：跨位置的别名主要面向无类型检查的 JSON 预设和纯 JavaScript。TypeScript 的 `PostextConfig` 仅收录每项配置各自的规范拼写——即 Sandbox 写入以及解析后 `doc.config` 中留存的名称（东亚样式名称也包含在内），因此在 TypeScript 中使用别名需要类型断言。
 
 ```js
-// JavaScript或JSON预设（在TypeScript中，用每处设置自己的写法）
-orderedLists: { numberFormat: 'decimal' },          // 等同于'arabic'
-page: { pageNumbering: { format: 'roman-lower' } }, // 等同于'lower-roman'
-resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // 等同于'roman-upper'
+// JavaScript 或 JSON 预设（在 TypeScript 中请使用各自属性的规范拼写）
+orderedLists: { numberFormat: 'decimal' },          // 等同于 'arabic'
+page: { pageNumbering: { format: 'roman-lower' } }, // 等同于 'lower-roman'
+resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // 等同于 'roman-upper'
 ```
 
-解析配置（`doc.config`）时会把列表格式和页码格式转换成各自设置的写法：在`orderedLists`中`'decimal'`解析为`'arabic'`，在`page.pageNumbering`中`'roman-lower'`解析为`'lower-roman'`；`stripConfigDefaults`会去掉默认值的任一写法。无论配置用的是哪种写法，沙盒的面板都按三处设置各自的写法显示。其他任何值，如`roman`、`01`或拼写错误，都按十进制编号，不会印出`undefined`，并作为[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)报告。标题编号模板在冒号后接受同样的名称（`{1:roman-upper}`即`{1:I}`），此外还有它们自己的补零形式`{1:01}`。
+在配置解析（`doc.config`）阶段，列表与页码格式会自动规范化为各自属性的规范写法：`orderedLists` 中的 `'decimal'` 转为 `'arabic'`，`page.pageNumbering` 中的 `'roman-lower'` 转为 `'lower-roman'`；`stripConfigDefaults` 也会移除解析后等于默认值的任何别名。无论配置文件里写的是哪种别名，Sandbox 界面都按三处各自的规范名称显示。遇到无法识别的值（如 `roman`、`01` 或拼写错误）时，引擎会安全回退到十进制而不打印 `undefined`，并报告一条[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)。标题编号模板在冒号后同样支持上述所有名称（`{1:roman-upper}` 即 `{1:I}`），并额外支持 `{1:01}` 这类补零形式。
 
 
 ## 版式
 
-`layout`属性控制版心中的分栏方式。
+`layout` 对象掌控版心内如何划分栏位、图表与标注框在各栏中的排布行为，以及文字采用横排还是竖排。
 
 <Illustration name="ColumnGutter" data='{"title": "栏、栏间距与页边距", "desc": "分为三栏的页面：每一栏都是排文字的区域，栏间距是相邻两栏之间的竖向空白，页边距是页面边缘与第一栏之间的空白。", "caption": "栏容纳文字，栏间距把它们隔开，页边距围在版心四周。", "pageLabel": "页面", "gutterLabel": "栏间距", "columnLabel": "栏", "marginLabel": "页边距"}' />
 
@@ -385,179 +387,175 @@ resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // 等同�
       <td><code>layoutType</code></td>
       <td><code>'single' | 'double' | 'oneAndHalf' | 'multiple'</code></td>
       <td><code>'double'</code></td>
-      <td>分栏方式。各类型的详情见下文。</td>
+      <td>版心分栏方式。各版式的详情见<a href="#版式类型">版式类型</a>。</td>
     </tr>
     <tr>
       <td><code>columnCount</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td><code>'multiple'</code>版式把正文分成多少个等宽的栏：3到8之间的整数。超出这个范围或不是整数的值会被限制到范围内，并给出报告（见<a href="#版式类型">版式类型</a>）。标题样式自己的<code>'multiple'</code>版式沿用文档的栏数，除非它另设栏数。自postext 1.18起。</td>
+      <td><code>'multiple'</code> 版式把正文划分为多少个等宽栏，取 3 到 8 之间的整数。非整数或越界值会被限制到有效范围内并报告警告（见<a href="#版式类型">版式类型</a>）。套用 <code>'multiple'</code> 的标题样式默认继承文档栏数，除非自行指定。自 postext 1.18 起。</td>
     </tr>
     <tr>
       <td><code>gutterWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75 cm</code></td>
-      <td>栏与栏之间的水平距离。只适用于多栏版式。</td>
+      <td>相邻两栏之间的水平间距（栏间距）。仅适用于多栏版式。</td>
     </tr>
     <tr>
       <td><code>sideColumnPercent</code></td>
       <td><code>number</code></td>
       <td><code>33</code></td>
-      <td>侧栏宽度占版心的百分比。只要两栏都还有宽度，任何值都按原样使用；否则会被限制到可用范围，构建时予以报告（见<a href="#版式类型">版式类型</a>）。只适用于<code>'oneAndHalf'</code>版式。</td>
+      <td>在 <code>'oneAndHalf'</code> 版式中，侧栏宽度占版心总宽度的百分比。只要两栏都还能保有可用宽度，任何数值均按原样使用；极端值会被限制到有效范围并在构建时报告（见<a href="#版式类型">版式类型</a>）。</td>
     </tr>
     <tr>
       <td><code>sideColumnRole</code></td>
       <td><code>'text' | 'floats'</code></td>
       <td><code>'text'</code></td>
-      <td>侧栏承载什么：正文（主栏排满后流入侧栏），或者只放用<code>span: 'side'</code>放置的资源和标注框，即只放浮动体的页边栏。仅限<code>'oneAndHalf'</code>。设为<code>'text'</code>时，从一栏接排到另一栏的段落会按接排那一栏的宽度重新断行；postext 1.4及以前，它沿用起始那一栏的断行，为主栏排的行会超出侧栏，被裁掉。</td>
+      <td><code>'oneAndHalf'</code> 版式中侧栏的用途：设为 <code>'text'</code> 时，正文在主栏排满后自然流入侧栏；设为 <code>'floats'</code> 时，侧栏成为专门容纳 <code>span: 'side'</code> 资源与标注框的页边栏通道。选为 <code>'text'</code> 且段落跨栏接排时，引擎会按目标栏宽重新断行（postext 1.4 及以前曾沿用起始栏行宽导致超出裁剪）。</td>
     </tr>
     <tr>
       <td><code>sideColumnSide</code></td>
       <td><code>'right' | 'left' | 'outer' | 'inner'</code></td>
       <td><code>'right'</code></td>
-      <td>侧栏位于版心的哪一边。页边距左右对称时，<code>'outer'</code>/<code>'inner'</code>随页面奇偶变化（奇数页的外侧是右边，偶数页的外侧是左边）。仅限<code>'oneAndHalf'</code>。</td>
+      <td><code>'oneAndHalf'</code> 版式中侧栏位于版心的哪一侧。开启对称页边距后，<code>'outer'</code> 与 <code>'inner'</code> 会随页面奇偶自动切换（奇数页外侧在右，偶数页外侧在左）。</td>
     </tr>
     <tr>
       <td><code>columnRule</code></td>
       <td><code>ColumnRuleConfig</code></td>
       <td>关闭</td>
-      <td>可选的栏线，画在各栏之间。详见下文。</td>
+      <td>可选的细栏线，画在每道栏间距正中。详见<a href="#栏线">栏线</a>。</td>
     </tr>
     <tr>
       <td><code>fitFiguresToPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>图（位图或SVG）的图像、题注和附注加起来比版心还高时，把它缩小到放得下（设了安全区<code>Resource.safeArea</code>的图片先在安全区以内按原宽度裁切，仍然放不下时才缩小）；行内图比所在栏的剩余空间稍高时，也把它排小一些（最小到原宽度的一半，题注仍保持该栏的行长），使它不与相关文字分开。缩小后的图像按<code>placement.align</code>放在自己的位置里。HTML阅读器会打开这一项，因为它的页面只有屏幕那么高；印刷页面则在定尺寸时已经照顾到其中的图。</td>
+      <td>当图（位图或 SVG）连同题注与附注超过版心高度时，自动将其缩小至放得下（设了 <code>Resource.safeArea</code> 的图片先按原宽在安全区内裁切，仍太高时再缩放）；若行内图只比当前栏剩余高度略高，也会适度缩小（最小缩至原宽一半，题注仍保持栏宽），避免插图与上下文拆开。缩小后的图像按 <code>placement.align</code> 对齐。HTML 阅读器默认开启此项以适配视口高度；印刷版面则通常按图片实际尺寸来规划开本与页高。</td>
     </tr>
     <tr>
       <td><code>bitmapResolution</code></td>
       <td><code>'document' | 'file' | number</code></td>
       <td><code>'document'</code></td>
-      <td>没有自身<code>bitmap.resolution</code>的位图怎样确定自然印刷尺寸。<code>'document'</code>按<code>page.dpi</code>换算它的像素；数字是所有这类位图的ppi（<code>300</code>：2400 px的图片宽203.2 mm，与页面的dpi无关）；<code>'file'</code>使用文件标明的分辨率（<code>bitmap.fileResolution</code>），72和96算作未标明，未标明时用<code>page.dpi</code>。图片仍受栏宽限制，较小的图片从不放大。见<a href="/zh/docs/document-format-resources#位图尺寸">文档格式 › 位图尺寸</a>。自postext 1.24起。</td>
+      <td>决定未自带 <code>bitmap.resolution</code> 的位图如何计算自然印刷尺寸。<code>'document'</code> 按 <code>page.dpi</code> 换算；指定数字时对所有此类位图套用固定 ppi（例如 <code>300</code> 下，2400 px 图片印宽 203.2 mm，与页面 dpi 无关）；<code>'file'</code> 读取文件内嵌分辨率（<code>bitmap.fileResolution</code>），并将 72 与 96 ppi 视作未标明而回退至 <code>page.dpi</code>。图片仍受栏宽上限约束，且小图绝不放大。见<a href="/zh/docs/document-format-resources#位图尺寸">文档格式 › 位图尺寸</a>。自 postext 1.24 起。</td>
     </tr>
     <tr>
       <td><code>floatShrink</code></td>
       <td><code>FloatShrinkConfig</code></td>
       <td><code>mode: 'never'</code></td>
-      <td>浮动图片的<code>placement.shrink</code>（<code>mode</code>：<code>'never'</code>、<code>'page'</code>或<code>'slot'</code>）和<code>placement.minScale</code>（<code>minScale</code>，未设时为0.7）的文档级默认值：把图片按原比例缩小到所在位置放得下，而不是把它移到后面（见<a href="/zh/docs/document-format-resources#位置">文档格式 › 位置</a>）。资源自己的位置设置会覆盖它，其次是资源类型的<code>defaultPlacement</code>。<code>fitFiguresToPage</code>把所有图限制在版心之内；<code>floatShrink</code>看的是浮动体实际要占的横带，比如章首之下、其他浮动体旁边或脚注之上。自postext 1.24起。</td>
+      <td>浮动图片 <code>placement.shrink</code>（<code>mode</code>：<code>'never'</code>、<code>'page'</code> 或 <code>'slot'</code>）与 <code>placement.minScale</code>（<code>minScale</code>，默认 0.7）的文档级默认值：将图片按原比例缩小以贴合实际可用空间，而非推迟到后续页面（见<a href="/zh/docs/document-format-resources#位置">文档格式 › 位置</a>）。资源自身的设置优先级最高，其次是资源类型的 <code>defaultPlacement</code>。与面向整页版心的 <code>fitFiguresToPage</code> 不同，<code>floatShrink</code> 衡量的是浮动体实际分到的横带——如章首之下、其他浮动体旁或脚注之上。自 postext 1.24 起。</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>TextWrapConfig</code></td>
       <td><code>minTextWidth: 12em</code>, <code>minLinesBeside: 2</code>, <code>defaultWidth: 0.45</code></td>
-      <td>图片或框比栏窄时，正文排在它旁边（<code>placement.wrap</code>、框的<code>wrap</code>）：<code>gap</code>，对象与正文之间的距离（未设置时为一行正文）；<code>minTextWidth</code>，旁边正文的最小行长，可以是长度或栏宽的比例（空间更窄时，对象独占整条横带，并给出<code>textWrap</code>警告）；<code>minLinesBeside</code>，值得在旁边排的最少行数；<code>defaultWidth</code>，绕排对象未设<code>width</code>时所占栏宽的比例。见<a href="/zh/docs/document-format-resources#文字绕排">文档格式 › 文字绕排</a>。自postext 1.24起。</td>
+      <td>控制窄图或标注框旁边的文字绕排（<code>placement.wrap</code> 或框的 <code>wrap</code>）：<code>gap</code> 为对象与正文间距（默认一行正文）；<code>minTextWidth</code> 为旁侧正文的最小行宽，可填长度或栏宽比例（再窄则对象独占整条横带并报 <code>textWrap</code> 警告）；<code>minLinesBeside</code> 为值得绕排的最少行数；<code>defaultWidth</code> 为绕排对象未指定 <code>width</code> 时默认占用的栏宽比例。见<a href="/zh/docs/document-format-resources#文字绕排">文档格式 › 文字绕排</a>。自 postext 1.24 起。</td>
     </tr>
     <tr>
       <td><code>floatsAtCitingPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>placement.citingPage</code>的文档默认值：<code>'top'</code>或<code>'auto'</code>浮动体可以占据首次引用它的那一行所在页面（通栏浮动体）或栏（单栏浮动体）的顶部，而不是该行之后的第一个空位；引用处之上的文字移到它下方（参见<a href="/zh/docs/document-format-resources#位置">文档格式 › 位置</a>）。资源自身的位置设置会覆盖它，其次是其类型的<code>defaultPlacement</code>。自postext 1.25起。</td>
+      <td><code>placement.citingPage</code> 的文档级默认值。开启后，<code>'top'</code> 或 <code>'auto'</code> 浮动体可以直接占据首次引用它的那一行所在页面（通栏浮动体）或栏（单栏浮动体）的顶部，而不必等到引用行之后的空位；引用处之前的文字则顺延排到它下方（参见<a href="/zh/docs/document-format-resources#位置">文档格式 › 位置</a>）。资源自身的位置设置优先级最高，其次是资源类型的 <code>defaultPlacement</code>。自 postext 1.25 起。</td>
     </tr>
     <tr>
       <td><code>maxTopFraction</code></td>
       <td><code>number</code></td>
       <td><code>0.7</code></td>
-      <td>浮动体排在引用它的页面或栏的顶部时，连同那里已有的浮动体，最多能占栏高的多大比例（0到1），好让该页仍给正文留出位置（相当于LaTeX的<code>\topfraction</code>）。超过这一比例的浮动体排到它通常的位置。自postext 1.25起。</td>
+      <td>浮动体排在引用页或引用栏顶部时，连同该处已有浮动体在内，最多可占据栏高的多大比例（0 到 1），以确保该页仍给正文留出立足之地（相当于 LaTeX 的 <code>\topfraction</code>）。超出此上限的浮动体将移至常规的下一个空位。自 postext 1.25 起。</td>
     </tr>
     <tr>
       <td><code>hugClosingFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在章（以及文档）的最后一页，排在最后一段文字下方的整页宽图和表会上移，按原顺序叠放在文字下方，只隔一个浮动体间距，因为后面已没有别的内容。设为<code>false</code>则让它们留在原来的位置，于是<code>position: 'bottom'</code>浮动体在最后一页也像在其他各页一样止于页脚，比如数据手册的每页轮廓都要在同一高度结束。带侧栏的页面从不移动它们。</td>
+      <td>在章末（或全书末）最后一页，将位于最后一段文字下方的整页宽图表向上收拢，按原顺序紧随文字下方排列，中间只隔一个浮动体间距，避免末尾正文与图表之间裂开大片尴尬留白。设为 <code>false</code> 则让 <code>position: 'bottom'</code> 浮动体在末页也和其他页一样贴齐页脚（适合要求每页下缘轮廓整齐的数据手册）。带侧栏的页面忽略此项。</td>
     </tr>
     <tr>
       <td><code>footFloatRow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在多栏页面中把页脚处的浮动对象排成一行：当某栏底部已有一个图表时，在此处引用的图表放到下一个空栏的底部，其题注第一行与相邻题注齐平，而不是叠在它上面（排版中的页脚带）。有安全区的图片在安全区内向相邻图片的高度裁切。每次裁切都会在“检查”中列出。排成一行的浮动对象保持原位：之后放到其所在栏底部的浮动对象排在它上方。三栏或更多栏时，这一行延续到下一个底部为空的栏。沙盒中位于版式下的<em>页脚图表并排</em>。</td>
+      <td>在多栏页面中把页脚处的浮动对象横排成行（即排版中的页脚带）：当某栏底部已有图表时，随后引用的图表会排到下一个空栏的底部，其题注首行与邻栏题注齐平，而不是垂直叠在原图上方。带有安全区的图片会在安全区内向邻图高度裁切，每次裁切均在“检查”中列出。成行的浮动对象固定在栏底；其后落入该栏底部的其他浮动体则叠排在它上方。三栏及以上版面会依次延续到后续空栏。在 Sandbox 中位于“版式”下的<em>页脚图表并排</em>。</td>
     </tr>
     <tr>
       <td><code>alignFloatsAcrossColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让同一页中处于同一带区的图跨栏对齐：在相邻各栏的栏底，对齐题注的第一行（较短的题注在其下方留白）；在栏顶，对齐图片的下边缘（较矮的图片在其上方留白）。从栏顶起占满本栏、下方没有正文的图片，会把题注与旁边栏底的题注对齐。只对齐单独占一栏、直立且完整的图：跨多栏的、旋转的、题注在侧边的、表格的分段以及手动放置的图（<code>placement.pin</code>）都保持原位。留白按每张图所在的位置读取，并在排版最后一遍之后重新读取，因此移到别页的图不会为已不在旁边的图保留留白。排版最多在开头多进行两遍、在结尾多进行两遍。它与<code>footFloatRow</code>配合使用，后者已经会对齐加入下一栏栏底的浮动对象。沙盒中位于版式下的<em>跨栏对齐图片</em>。</td>
+      <td>对齐多栏页面中处于同一顶带或底带的独立单栏直立插图：位于栏底时对齐各题注首行（较短题注下方留白）；位于栏顶时对齐各图片下边缘（较矮图片上方留白）。从栏顶占满整栏、下方无正文的图，其题注会与邻栏底部的题注齐平。跨多栏、旋转、侧边题注、拆分表格以及手动钉住（<code>placement.pin</code>）的图均不参与对齐。留白按每张图的最终落位在最后一遍排版后重新计算，确保移至他页的图不会留下虚位；开启后首尾最多各增加两遍排版。常与 <code>footFloatRow</code> 搭配使用。在 Sandbox 中位于“版式”下的<em>跨栏对齐图片</em>。</td>
     </tr>
     <tr>
       <td><code>pullFloatsToCitation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>不推荐。把错过首次引用页、但差距不超过四行正文的浮动体拉回该页（按它在该页最佳位置上的实际宽度计量）。分两步进行，每一步只有在浮动体因此落在引用页、不多出一页、没有别的浮动体推后、此前已排齐的各栏仍然齐平、也没有丢掉任何占据引用页顶部的浮动体（<code>floatsAtCitingPage</code>）时才保留：先让引用页上位于引用处之前的段落少排一行（只收紧词间距，从不加字间距），收紧的行数以浮动体所缺为限，且只在浮动体回来的页面上保留；然后，带<a href="/zh/docs/document-format-resources#安全区">安全区</a>、仍未回到本页的图片在安全区内裁切，只裁到位置所需为止，每次裁切报告一条<code>floatCropped</code>警告。之后的各步（例如分栏平衡）会让拉回的浮动体留在引用页。这个选项与按规则放置相抵触：规则会把浮动体移到下一个位置，而它强行占住引用页，把段落排得比断行算法选定的更紧，还会裁切图片。要按规则让浮动体靠近引用处，请用<code>floatsAtCitingPage</code>或<a href="/zh/docs/document-format-resources#位置"><code>placement.citingPage</code></a>（浮动体占据引用行所在页的顶部，引用处之上的文字移到它下方）以及<code>placement.shrink: 'slot'</code>（图片按原比例缩小，留在引用它的页面上）。在 Sandbox 中为“版面”下的<em>将图拉回引用所在页</em>。</td>
+      <td>不推荐使用。尝试把错过首次引用页、且仅差四行正文以内就能放下的浮动体拉回引用页（按该页最佳空位实宽衡量）。分两步尝试，且仅在浮动体成功回到引用页、不增页数、不推迟其他浮动体、不破坏栏齐平、也不挤走 <code>floatsAtCitingPage</code> 顶部浮动体时才保留：第一步先通过收紧词间距（绝不改字间距）让引用处上方段落尽量少占几行，且仅在成功拉回的页面生效；第二步若仍差一点且图片设有<a href="/zh/docs/document-format-resources#安全区">安全区</a>，则在安全区内裁切到刚好放得下为止，并发出 <code>floatCropped</code> 警告。后续阶段（如各栏齐底）会保住拉回的浮动体。由于该项以压缩行文、裁切画面为代价强行违背规则排布，更推荐改用 <code>floatsAtCitingPage</code> / <a href="/zh/docs/document-format-resources#位置"><code>placement.citingPage</code></a> 与 <code>placement.shrink: 'slot'</code>。在 Sandbox 中位于“版式”下的<em>将图拉回引用所在页</em>。</td>
     </tr>
     <tr>
       <td><code>inlineResourceGap</code></td>
       <td><code>'around' | 'above'</code></td>
       <td><code>'around'</code></td>
-      <td>行内资源（<code>placement.position: 'here'</code>，用<code>::resource</code>嵌入）在哪里保留浮动体间距（一行）。<code>'around'</code>在资源上下都保留，其后的文字在该间距之下回到基线网格；如果紧跟其后的是标题、列表、框或另一个行内资源，它上方自身的空白与这段间距合并，取两者中较大的一个。<code>'above'</code>只在上方保留：资源之后的文字从下一条网格线接着排，不管那条线有多近，从零到一行都有可能，与postext 1.4及以前相同。早期版本存储的配置，如果其中的章嵌入了资源，读入时按<code>'above'</code>处理，所以页面不会移动（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4或更早版本写出的文件包</a>）。在代码中为1.4编写的配置，要保留旧的间距，可以自己设为<code>'above'</code>，或者使用<code>postext/bundle</code>中的<code>pinLegacyInlineGap</code>。</td>
+      <td>控制随文嵌入的行内资源（<code>placement.position: 'here'</code>，通过 <code>::resource</code> 插入）在何处保留一行浮动体间距。<code>'around'</code> 在资源上下两侧均留出间距，之后的正文落回基线网格；紧接其后的标题、列表、框或另一个行内资源会与这段间距合并，取两者较大值。<code>'above'</code> 仅在上方留白，资源后的文字从紧邻的下一条网格线起排（距资源零到一行不等），与 postext 1.4 行为一致。由早期版本保存且章内嵌有资源的文件包，读入时会自动按 <code>'above'</code> 处理以免走版（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4或更早版本写出的文件包</a>）；为 1.4 编写的代码配置可显式设为 <code>'above'</code>，或调用 <code>postext/bundle</code> 的 <code>pinLegacyInlineGap</code>。</td>
     </tr>
     <tr>
       <td><code>inlineResourceGapInBoxes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>框（<code>:::callout</code>）内的行内资源是否保留<code>inlineResourceGap</code>设定的间距，即框内文字的一行：资源上方保留，设为<code>'around'</code>时下方也保留，并取它与下一块自身空白中较大的一个。位于框（或拆分后框的某一段）顶部或底部时，由内边距把资源隔开，不再加间距。<code>false</code>把资源紧接在前面的文字之下，把后面的文字紧接在资源之下，与postext 1.4及以前相同。早期版本存储的配置，如果其中的章在框内嵌入了资源，读入时按<code>false</code>处理（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4或更早版本写出的文件包</a>）；在代码中，<code>postext/bundle</code>的<code>pinLegacyBoxResourceGap</code>起同样作用。</td>
+      <td>标注框（<code>:::callout</code>）内部的行内资源是否同样应用 <code>inlineResourceGap</code> 间距（以框内文字一行为准）：上方保留间距，设为 <code>'around'</code> 时下方也保留并与下一块自有间距合并取大值。若资源正位于标注框（或拆分后框段）的首尾，则由框内边距隔开，不再额外加距。设为 <code>false</code> 时资源紧贴上下文字，与 postext 1.4 相同。含框内嵌资源的早期文件包读入时自动按 <code>false</code> 处理（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4或更早版本写出的文件包</a>）；代码中可使用 <code>postext/bundle</code> 的 <code>pinLegacyBoxResourceGap</code>。</td>
     </tr>
     <tr>
       <td><code>inlineCaptionSide</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>随文放置的资源（<code>position: 'here'</code>）是否像栏内浮动体那样采用<code>placement.captionSide</code>。在侧栏专供浮动体使用的一栏半版式中（<code>sideColumnRole: 'floats'</code>），侧栏在资源旁边空着时，题注和附注排在侧栏，与主体顶边齐平，正文栏中的块只有主体那么高。侧栏已被占用或页面没有侧栏时，题注仍排在主体下方。设为<code>false</code>时只有栏内浮动体把题注放到侧栏，与postext 1.27及更早版本相同。自postext 1.28起。早期版本保存的<code>'oneAndHalf'</code>版式配置，如果其中的章嵌入了资源，读入时按<code>false</code>处理；在代码中，<code>postext/bundle</code>的<code>pinLegacyInlineCaptionSide</code>作用相同。</td>
+      <td>是否允许随文资源（<code>position: 'here'</code>）像栏内浮动体一样响应 <code>placement.captionSide</code>。在侧栏专供浮动体使用的一栏半版式（<code>sideColumnRole: 'floats'</code>）中，只要资源旁边的侧栏空着，题注与附注就会移到侧栏并与图像顶边齐平，正文栏高度随之只占图像本身；侧栏已被占用或无侧栏时，题注仍排在图像下方。设为 <code>false</code> 则只有栏内浮动体把题注放到侧栏，与 postext 1.27 及更早版本一致。自 postext 1.28 起。早期保存且章内嵌有资源的 <code>'oneAndHalf'</code> 配置读入时自动按 <code>false</code> 处理；代码中可用 <code>postext/bundle</code> 的 <code>pinLegacyInlineCaptionSide</code>。</td>
     </tr>
     <tr>
       <td><code>boxChildSplitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>框拆分时，在段落或列表项内部切开，切口两侧至少各留该段落或列表项的几行（<a href="/zh/docs/configuration-callouts#标注框样式">标注框样式</a>下的<code>splitMinLines</code>仍按切口两侧框内所有行来计数）。取整数，至少为1。按默认值，切口不会在栏底或下一栏顶端只留下段落或列表项的孤零零一行；如果框样式的<code>splitMinLines</code>更小，则以它为限。<code>1</code>允许切口在一侧只留段落或列表项的一行，与postext 1.4及以前相同。早期版本存储的配置，如果其中的章含有<code>:::callout</code>，读入时按<code>1</code>处理（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4或更早版本写出的文件包</a>）；在代码中，<code>postext/bundle</code>的<code>pinLegacyBoxChildCut</code>起同样作用。</td>
+      <td>标注框跨栏或跨页拆分时，若切口落在段落或列表项内部，切口两侧至少各保留几行（<a href="/zh/docs/configuration-callouts#标注框样式">标注框样式</a>中的 <code>splitMinLines</code> 仍约束切口两侧整个框内的最少总行数）。取整数，最小为 1。默认值 <code>2</code> 保证拆分不会在栏底或栏首甩下孤零零的一行段落或列表项；若框样式的 <code>splitMinLines</code> 更小，则以它为限。设为 <code>1</code> 恢复 postext 1.4 行为。含 <code>:::callout</code> 的早期配置读入时自动按 <code>1</code> 处理（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4或更早版本写出的文件包</a>）；代码中可用 <code>postext/bundle</code> 的 <code>pinLegacyBoxChildCut</code>。</td>
     </tr>
     <tr>
       <td><code>flowColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>框外的<code>:::columns</code>块把其中的各块排进正文栏内的若干子栏（用<code>span="page"</code>则横跨整页）；分栏组无论在框内还是正文中，放不下时都在子栏之间切开，接到下一栏或下一页（见<a href="/zh/docs/document-format-directives#columns">文档格式 › <code>:::columns</code></a>）。<code>false</code>忽略框外的这种块，也从不在组内切开，与postext 1.24及以前相同；早期版本存储的配置，如果其中的章含有<code>:::columns</code>块，读入时按<code>false</code>处理；在代码中，<code>postext/bundle</code>的<code>pinLegacyFlowColumns</code>起同样作用。套用标题样式的部分也沿用文档的值。自postext 1.25起。</td>
+      <td>允许在正文中直接编写 <code>:::columns</code> 块——把块内元素排进当前正文栏的子栏中（或加上 <code>span="page"</code> 横跨整页）——并允许正文或框内的分栏组在空间不足时于子栏之间断开、顺延到下一栏或下一页（见<a href="/zh/docs/document-format-directives#columns">文档格式 › <code>:::columns</code></a>）。设为 <code>false</code> 则忽略框外的 <code>:::columns</code> 块且组内不拆分，与 postext 1.24 一致；含 <code>:::columns</code> 的早期配置读入时按 <code>false</code> 处理，代码中可用 <code>postext/bundle</code> 的 <code>pinLegacyFlowColumns</code>。套用标题样式的部分继承文档值。自 postext 1.25 起。</td>
     </tr>
     <tr>
       <td><code>floatsUnderOpener</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>通栏的章首标题（<code>span: 'page'</code>的标题级别或标题样式）排在两栏或更多正文栏之上时，标题所在那一栏的栏首，也就是标题横带正下方的位置，是<code>'top'</code>或<code>'auto'</code>浮动体的一个空位，与其他各栏的栏首齐平：紧跟在标题后面的浮动框，或在那里嵌入的资源，排在第一栏的标题下方（带<code>columns</code>时从第一栏起跨多栏），该栏的正文从它下面开始。在正文中被引用的浮动体仍排在引用它的那一行之后。<code>false</code>不提供这个空位，这类浮动体从第二栏起排，与postext 1.24及以前相同；早期版本存储的配置，如果设有通栏标题，读入时按<code>false</code>处理；在代码中，<code>postext/bundle</code>的<code>pinLegacyOpenerHeadFloats</code>起同样作用。套用标题样式的部分也沿用文档的值。自postext 1.25起。</td>
+      <td>当通栏章首标题（<code>span: 'page'</code> 的标题级别或标题样式）横跨两栏及以上正文栏时，开启紧邻标题横带正下方的第一栏栏首作为 <code>'top'</code> 或 <code>'auto'</code> 浮动体的可用空位，与其他各栏栏首齐平：紧跟在标题后的浮动框或嵌入资源可排在第一栏标题正下方（指定 <code>columns</code> 时可从第一栏起跨多栏），该栏正文则顺延排在它下面；正文中较晚引用的浮动体仍排在引用行之后。设为 <code>false</code> 会关闭此空位，使这类浮动体从第二栏起排，与 postext 1.24 一致；含通栏标题的早期配置读入时按 <code>false</code> 处理，代码中可用 <code>postext/bundle</code> 的 <code>pinLegacyOpenerHeadFloats</code>。套用标题样式的部分继承文档值。自 postext 1.25 起。</td>
     </tr>
     <tr>
       <td><code>openerFloats</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>章首页上的浮动体。章首页指：篇名页，标题以自身的分页开启的页面（<code>breakBefore</code>，或另起一页的<code>span: 'page'</code>标题），以及以标题开头的文档的第一页。浮动体指浮动的图、表或漫画条，以及浮动到页首或页脚的<code>:::callout</code>，无论它占一栏、横跨整页还是排在侧栏；行内嵌入的资源（<code>'here'</code>）、<code>'fixed'</code>框和<code>span: 'side'</code>框不算。<code>'allow'</code>：浮动体在章首页上的排法与其他页面相同。<code>'warn'</code>：页面排法相同，并报告页上的每个浮动体（一条<code>openerFloat</code>警告，见<a href="/zh/docs/configuration-programmatic-usage#文档中的警告">文档中的警告</a>）。<code>'avoid'</code>：章首页不排浮动体，本应落在这一页的浮动体改排到其后的第一个空位，页上只有章首和正文。套用标题样式的部分也沿用文档的值。自postext 1.28起。</td>
+      <td>控制章首页上是否允许放置浮动体。章首页包括：篇名页、由自身分页规则开启的标题页（<code>breakBefore</code> 或另起一页的 <code>span: 'page'</code> 标题），以及以标题开篇的文档第 1 页。受控浮动体涵盖浮动的图、表、漫画条以及浮动到页首/页脚的 <code>:::callout</code>（无论单栏、通栏还是侧栏），不含随文资源（<code>'here'</code>）、<code>'fixed'</code> 框与 <code>span: 'side'</code> 框。<code>'allow'</code> 正常排布；<code>'warn'</code> 照常排布并发出 <code>openerFloat</code> 警告（见<a href="/zh/docs/configuration-programmatic-usage#文档中的警告">文档中的警告</a>）；<code>'avoid'</code> 将浮动体推迟到章首页之后的下一个空位，保持开篇跨页清爽纯粹。套用标题样式的部分继承文档值。自 postext 1.28 起。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>行的走向。<code>'vertical-rl'</code>把中文和日文排成竖排：字符从上到下，每一行位于前一行左边。标题样式的<code>layout</code>如果不另行设置，就继承它，所以竖排的书后面可以接一个横排的附录。见<a href="#竖排">竖排</a>。</td>
+      <td>文字行进方向。<code>'vertical-rl'</code> 将中文和日文排成传统竖排：字自上而下成列，列从右向左推进。标题样式中的 <code>layout</code> 若未另行指定，默认继承全书书写模式，因此你可以在竖排书籍末尾轻松附上一份横排附录。见<a href="#竖排">竖排</a>。</td>
     </tr>
   </tbody>
 </table>
 
 ### 竖排
 
-设了`writingMode: 'vertical-rl'`时，页面的排法相当于把一个横排页面顺时针转90度。正文流排在一个框架里，框架的宽度等于纸张的高度；框架中的行就是竖排文字的各个竖行，从右往左读，引擎对行所做的一切（断行、两端对齐、浮动体、脚注、不拆分规则）都在这个框架里进行。因此在纸面上：
+启用 `writingMode: 'vertical-rl'` 后，Postext 会把页面当作顺时针旋转 90° 的横排页面来排布：正文流在一个宽度等于纸张高度的坐标系中排开，其中的“每一行”对应纸面上自右向左推进的每一列竖行。正因为断行、两端对齐、浮动体、脚注与不拆分规则都原汁原味地运行在这个坐标系里，所有版面功能都能自然映射到竖排纸页上：
 
-- 版式中的一栏就是一**栏**（tier）：`layoutType: 'double'`得到上下叠放的两栏，从右上方开始填；`gutterWidth`是两栏之间的距离，栏线则是两栏之间的一条横线。章末各栏不做齐底（[clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)）：竖排文档中各栏齐底默认关闭，除非设置了`headings.balancing.enabled`。
-- 正文流所说的“顶部”是纸张的**右**边缘，阅读从这里开始：顶部浮动体位于页面右侧，底部浮动体位于左侧，通栏章首横带是沿右边缘向下的一条带，脚注落在每一栏的左端。锚定到页面顶部的设计元素（标题版面设计、固定框）锚定在右边缘。`sideColumnSide`为`'left'`时是上栏，`'right'`是下栏；`'outer'`和`'inner'`分别按`'right'`和`'left'`理解。
-- 正文流的页边距是纸张页边距旋转后的结果：右页边距是正文流的顶部，上页边距是它的左侧。`page.margins`在纸面上保持原来的名称。
-- 书眉、页码、裁切线和页面背景留在纸面上，横排，与clreq对竖排书籍的描述一致。
-- **图和表保持直立**。图在题注允许的范围内占满所在栏的高度，宽度最多与页面相同；它所占的宽度就是它在正文流中占用的空间。题注横排在图下方，表格的单元格也横排：两者都按横排文字度量。表格直立横贯页面，比栏高时按栏把各行分开排。`placement.align`把图放在所在栏的顶端（`'left'`）、中间或底端。如果图首次被引用的地方是竖排文字，`placement.rotate`不起作用：构建时会报告`rotateIgnoredVertical`内容警告。书中横排的部分（`layout`设为`'horizontal-tb'`的标题样式）会按要求旋转其中的图。
-- 版面设计中的图片（章首页的插图、篇名页的插图）同样直立。它在正文流中的框按宽高互换来确定尺寸，所以`size.width`是图片沿栏向下延伸的长度，它在纸面上的宽度则按比例得出。
-- 字符：汉字、假名和全角字符直立，各占一个全角；拉丁单词和数字侧转，保持其横排宽度；标点使用字体的竖排字形。点号从不旋转：中国大陆字体把、。，．放在字格右上角，！？：；放在字格右半部；台湾或香港字体则居中（`cjk.region`）。括号使用竖排字形，中国大陆文本中的“ ”‘ ’显示为『』「」。破折号、省略号和波浪线如果字体有竖排字形，就用竖排字形（Noto CJK把—的竖排字形与`fwid`一起放在`vert`下：字格中央一条竖线），否则旋转，使墨迹位于栏的中轴上。中文文本中的破折号（——）在栏中是一条连续的线：它的竖排字形会在每个字格两端留空，所以每个破折号随行旋转，并像横排时一样拉伸（见[标点宽度](/zh/docs/configuration-east-asian#标点宽度)）。不超过两位的数字直立占一个字格，除非它位于拉丁文句子中，这时与句中单词一样侧转（见[竖排中的数字](/zh/docs/configuration-east-asian#竖排中的数字)）。间隔号（·）在中国大陆文本中占半个字格，在台湾和香港文本中占一整个字格。Unicode规定直立的符号（× © ± § ℃ ①之类）单独占一个字格，在数字中间也是如此：`3×4`是侧转的3和4，中间夹一个直立的×。拉丁单词中两个字母之间的撇号或间隔号（`don’t`、`l·l`）留在单词里，一起侧转。竖排正文流中的拉丁文段落遵循同样的规则。行内公式、行内标签和色块随行侧转。
-- 每个字符都按绘制的方式度量：直立字符沿行向下前进一个字格，侧转的文字前进其横排宽度。在纸面上保持横排的文字（书眉、页码、题注、表格单元格）按横排度量。
-- [标点宽度](/zh/docs/configuration-east-asian#标点宽度)、[标点悬挂](/zh/docs/configuration-east-asian#标点悬挂)和[汉字与拉丁字母之间的空白](/zh/docs/configuration-east-asian#汉字与拉丁字母间距)沿竖行的作用与沿横行相同。字形前面的空白在它上方，后面的空白在它下方：开明式的“、”占半个字格，`」「`挤压为一个半字格，行首被挤压的开括号上移半个字格，悬挂的“。”位于所在行底端之下，侧转单词上下各有四分之一个全角的汉字与拉丁字母间空白。`：；？！`在竖排中无论哪个地区都占一整个字格。
-- [字符网格](/zh/docs/configuration-east-asian#字格)沿行计字符数，横跨页面计行数：`charsPerLine`决定一栏有多长，`linesPerPage`决定一页有多少行，`layoutType: 'double'`得到两栏，每栏都是整数个字，栏间距是整数个全角。
+- **分栏**（tier）：横排时的“栏”在竖排时变为上下叠放的**栏**（tier），从右上方起排；`layoutType: 'double'` 生成上下两栏，栏间距为 `gutterWidth`，栏线则是一条水平横线。遵循 [clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges) 的原则，竖排文档在章末默认不作各栏齐底，除非显式开启 `headings.balancing.enabled`。
+- **文字流边界**：阅读起始的“顶端”对应纸张的**右边缘**——于是顶部浮动体靠右、底部浮动体靠左、通栏章首横带沿右边缘纵向展开，脚注则落于每一栏的左端。锚定到页面顶端的设计元素（如标题版面设计、固定框）同样锚定在右边缘。对于 `sideColumnSide`，`'left'` 对应上栏，`'right'` 对应下栏，`'outer'` 与 `'inner'` 分别对应 `'right'` 与 `'left'`。
+- **页边距与书眉页脚**：正文流的页边距随坐标系旋转（纸张右页边距对应正文流顶部，上页边距对应正文流左侧），而 `page.margins` 仍保持物理纸张上的方位名称。书眉、页码、裁切线与页面背景均留在纸面保持横排，符合 clreq 对竖排书籍的规范。
+- **直立的图表与版面插图**：**图和表保持直立**。图片在留出题注空间后铺满所在栏的高度，宽度最多占满整页，所占宽度即其在正文流中推进的长度。题注在图下方横排，表格单元格同样横排，两者均按横排文本度量；高表格会顺着各栏跨行拆开。`placement.align` 将图片置于所在栏的顶端（`'left'`）、居中或底端。若图首次被引用的位置处于竖排文字中，`placement.rotate` 会被忽略并报告 `rotateIgnoredVertical` 内容警告（若书中附有 `writingMode: 'horizontal-tb'` 的横排部分，该部分仍会响应旋转）。章首页与篇名页上的设计插图同样直立；其正文流包围框宽高互换，因此 `size.width` 控制插图沿竖栏向下延伸的长度，纸面物理宽度则按比例得出。
+- **字符朝向与竖排标点**：汉字、假名与全角字符保持直立，各占一个 1 em 字格；拉丁单词、数字、行内公式、标签与色块则顺行侧转，保留其横排前进宽度。点号从不旋转：中国大陆字体把 `、。，．` 置于字格右上角、把 `！？：；` 置于字格右半部，而台湾与香港字体则将它们居中（由 `cjk.region` 决定）。括号选用竖排字形，中国大陆文本中的 `“ ” ‘ ’` 自动转排为 `『』「」`。破折号、省略号与波浪线若字体自带竖排字形（Noto CJK 在 `vert` 与 `fwid` 特性下将 `—` 绘为字格正中竖线），便直接选用竖排字形；否则旋转至栏中轴线上。中文的双破折号（`——`）在栏中连成一条不断开的竖线，方法是把每个破折号随行旋转并像横排一样适当拉伸（见[标点宽度](/zh/docs/configuration-east-asian#标点宽度)）。一至两位的数字直立置于单字格中（纵中横），除非它位于拉丁文句子内部——此时随句中单词一同侧转（见[竖排中的数字](/zh/docs/configuration-east-asian#竖排中的数字)）。间隔号（`·`）在大陆文本中占半个字格，在台湾和香港文本中占一个字格。Unicode 规定直立的符号（如 `×`、`©`、`±`、`§`、`℃`、`①`）各自独立直立占格，即使嵌在数字中也一样（`3×4` 排成侧转的 `3` 和 `4` 夹着直立的 `×`）；而拉丁词内部的撇号或间隔号（`don’t`、`l·l`）仍随单词侧转。竖排正文流中的整段拉丁文亦遵循上述全部规则。
+- **度量、标点规则与字格网格**：绘制与度量严格一致——直立字符沿栏向下前进一格，侧转文本前进其横排宽度，纸面横排元素（书眉、页码、题注、单元格）按横排度量。[标点宽度](/zh/docs/configuration-east-asian#标点宽度)、[标点悬挂](/zh/docs/configuration-east-asian#标点悬挂)与[汉字与拉丁字母间距](/zh/docs/configuration-east-asian#汉字与拉丁字母间距)均旋转至竖排轴向发挥作用：字形前留白在上方，后留白在下方——开明式顿号 `、` 占半个字格，`」「` 挤压为 1.5 格，行首开括号上移半格，悬挂句号 `。` 悬于栏底之下，侧转单词上下各留 0.25 em 混排间距，而 `：；？！` 在任何地区均占满一整格。[字符网格](/zh/docs/configuration-east-asian#字格)沿竖栏计字数（`charsPerLine`），横跨纸面计行数（`linesPerPage`）；此时 `layoutType: 'double'` 得到整数个字高的上下两栏，并以整数个全角为栏间距。
 
-供读取版面的宿主程序参考：竖排页面带有`VDTPage.flow`。它的`contentArea`、栏、块、行、浮动体、脚注区、章首横带和块级设计叠加层都使用正文流坐标；`width`、`height`、`header`和`footer`使用纸面坐标。`flowToPage`、`pageToFlow`、`flowRectToPage`和`pageRectToFlow`在两者之间换算，`verticalOrientation(char, region)`给出一个字符的朝向。`flow.centralBaselines`按字体族给出版面让直立字符居中所用的轴线：“中”字墨迹的中心。“中”字的长竖贯穿全角框的高度（在Noto Serif和Noto Sans中位于基线上方0.38 em，SC与TC相同），中文、日文和韩文字体都有这个字。每一行都以这条轴线居中：竖行的基线位于行框顶端之下半个行距再加该字体族的中心基线处（横行的基线在行距的0.8处），因此一列字符位于其行距的正中，而在两列之间按整行距画的线正好落在两者中间。竖排的设计文字在其自身的行中按同样方式排。
+**供宿主集成的几何数据**：竖排页面在 `VDTPage` 上提供 `flow` 对象，其 `contentArea`、栏、块、行、浮动体、脚注区、章首横带及块级叠加层均采用正文流坐标，而 `width`、`height`、`header` 与 `footer` 保持纸面物理坐标。宿主程序可调用 `flowToPage`、`pageToFlow`、`flowRectToPage` 与 `pageRectToFlow` 在两者间转换，并用 `verticalOrientation(char, region)` 查询单个字符的朝向。`flow.centralBaselines` 按字体族给出让直立字符居中的视觉中轴——即“中”字墨迹的中心（“中”字竖笔贯穿全角框，在 Noto Serif 与 Noto Sans 简体和繁体中均位于基线上方 0.38 em），所有中日韩字体皆备此字。竖行基线落于行框顶端之下半个行距再加上该中心基线处（对比横行位于行距 0.8 处），从而确保整列文字严格居中于行距正中，列间若按行距画线也恰好穿过两列正中。竖排设计文本同样依此对齐。
 
-画布自行绘制竖排页面；要用字体自带的竖排字形绘制标点，浏览器宿主程序需要为每个字体族加载一次打开了这些字形的孪生字体：`loadVerticalAlternates(family, faces)`，其中`faces`是该字体族的来源（URL或字节数据）和描述符。孪生字体只在浏览器会对Canvas文字应用该特性时保留（Chrome 140及以后）：它用孪生字体和一份不带该特性、按给定字重与样式加载的同一组字体各画一次「（《，墨迹不同时就保留孪生字体。如果某个字体族已经在用孪生字体，之后再为它的其他字体（比如常规体之后的粗体）调用，就会把这些字体加入孪生字体。沙盒对竖排文档的每个字体族都这样做。没有孪生字体时，括号绕其全角框旋转，中国大陆的点号在字格内移到字体竖排字形所在的位置：、。，．移到右上角（与Noto Serif SC的竖排字形相差不超过0.07 em），！？：；右移半个全角并稍稍上移（相差不超过0.02 em）。PDF和HTML排出的是同样的页面：见[PDF中的竖排文字](/zh/docs/configuration-pdf-output#pdf中的竖排文字)，以及[HTML输出与Canvas和PDF的区别](/zh/docs/configuration-html-folio-epub#html输出与canvas和pdf的区别)下的表格。
+**浏览器宿主中的竖排替代字形**：Canvas 后端会自行绘制竖排页面；若想直接调用字体自带的 OpenType 竖排标点字形，浏览器宿主需为每个字体族调用一次 `loadVerticalAlternates(family, faces)`（传入来源 URL 或字节数据及描述符）加载启用了竖排特性的孪生字体。仅当浏览器确实会在 Canvas 上应用该特性（Chrome 140 及以上）时才会保留孪生字体：系统会用它与普通对照字体分别绘制 `「（《`，确认墨迹存在差异后方才启用，随后加载的该族其他字重或样式也会自动并入。Sandbox 会为竖排书籍的每个字体族自动执行此步骤。若环境不支持孪生字体，Postext 会自动兜底——绕全角框旋转括号，并将大陆点号精确偏移至竖排字形位置（`、。，．` 移至右上角，与 Noto Serif SC 竖排字形偏差不超过 0.07 em；`！？：；` 右移半格并微升，偏差不超过 0.02 em）。PDF 与 HTML 导出同样呈现一致的版面，详见[PDF中的竖排文字](/zh/docs/configuration-pdf-output#pdf中的竖排文字)与[HTML输出与Canvas和PDF的区别](/zh/docs/configuration-html-folio-epub#html输出与canvas和pdf的区别)。
 
-以Noto Serif TC和SC逐字格与HarfBuzz（使用`vert`的竖排排版）比对，「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’……中的每个字符，在Canvas和PDF中偏差都在0.02 em以内，在HTML中在0.05 em以内（Chrome把旋转后的字形居中于字体上伸部与下伸部的中点，在Noto中比全角框中心高0.05 em）。`flow.dashAdvances`按字体族给出页面为填满字格而拉伸的每种横线（— – ― ⸺ ⸻ －）的横排前进宽度（以em计），供没有自身字体度量的渲染器使用：HTML按它拉伸横线，Canvas和PDF则按各自的度量拉伸。书眉和页码也可以竖排：见[竖排文字元素](/zh/docs/configuration-headers-footers#竖排文本元素)。
+以 Noto Serif TC 与 SC 逐格对照 HarfBuzz（`vert` 特性）校验，`「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’……` 中的每一个字符在 Canvas 与 PDF 中误差均在 0.02 em 以内，在 HTML 中在 0.05 em 以内（Chrome 将旋转字形居中于上伸部与下伸部中点，在 Noto 中比全角框中心高出 0.05 em）。对于像 HTML 这样不直接读取字体度量的渲染器，`flow.dashAdvances` 按字体族提供了需要拉伸填格的横线字符（`— – ― ⸺ ⸻ －`）的横排前进宽度（以 em 计），使 HTML 与 Canvas、PDF 保持一致。书眉与页码本身也可竖排，见[竖排文字元素](/zh/docs/configuration-headers-footers#竖排文本元素)。
 
 ### 栏线
 
-在栏间距中画一条细竖线，从视觉上分隔各栏。
+在多栏版式的栏间距正中绘制一条细线，从视觉上清晰分隔各栏。
 
 <table>
   <thead>
@@ -573,33 +571,39 @@ resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // 等同�
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>是否画出栏线。</td>
+      <td>是否在各栏之间绘制栏线。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>栏线的颜色。</td>
+      <td>栏线颜色。</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>栏线的粗细。</td>
+      <td>栏线粗细。</td>
     </tr>
   </tbody>
 </table>
 
-在通栏标题（`span: 'page'`）之下，栏线从各栏文字开始的地方开始，也就是标题横带下方，无论横带由默认的章首绘制，还是由标题自己的版面设计绘制。postext 1.4及以前，栏线从文字块顶端开始，穿过横带。
+在通栏章首标题（`span: 'page'`）下方，栏线会从正文各栏实际起排处（即标题横带正下方）开始绘制，无论该横带是由默认章首还是自定义标题版面设计绘出。（在 postext 1.4 及以前，栏线曾穿过标题横带直抵文字块顶端。）
 
-标题样式可以在其`layout`中设置自己的栏线（见[标题样式](/zh/docs/configuration-styles#标题样式)），该样式所在部分的页面就画这条栏线。样式没有设置的字段取文档的值，所以只改变栏数的部分保留文档的栏线。postext 1.4及以前，样式的栏线从不绘制：每一页都画文档的栏线。
+标题样式也可在其自身的 `layout` 中定义专属 `columnRule`（见[标题样式](/zh/docs/configuration-styles#标题样式)），对应章节页面会随样式切换栏线。样式中未指定的字段自动继承全书配置，因此仅改变栏数的章节依然保留文档原有的栏线。（在 postext 1.4 及以前，标题样式里的栏线设定会被忽略。）
 
 ### 版式类型
 
-- **`'single'`**：一栏，占满整个版心宽度。最适合窄页面或以长段落为主的文字。
+- **`'single'`**：单栏版式，文字占满整个版心宽度。适合窄幅开本、长篇小说或需要舒展长行气的纯文本读物。
 
-- **`'double'`**：两个等宽栏。这是经典的书刊版式，能把行长保持在40–50个字符的最佳范围内，读起来舒适。
+- **`'double'`**：两个等宽栏。最经典的学术专著与教科书双栏网格，能在较宽页面上把每行字符数稳稳控制在舒适阅读的 40–50 字区间。
 
-- **`'oneAndHalf'`**：非对称版式，一个主栏加一个较窄的侧栏。侧栏（由`sideColumnPercent`控制）适合放旁注、小图或辅助内容。取值在25–40%之间效果较好；只放行号或页边标记的窄栏，约取10–15%。侧栏占版心宽度的`sideColumnPercent`%，主栏是扣除栏间距后剩下的部分，所以取50%时侧栏比主栏宽一个栏间距。只要两栏都至少保有版心宽度的1%，任何值都按原样排版；会让任一栏更窄的值（0或以下，或者宽到主栏被栏间距吞没）会被限制到能保住两栏的最近值，非数字的值则取默认值33。这时文档的`configWarnings`会带有`{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }`。标题样式自己的`layout`的路径会指明该样式，例如`headingStyles[2].layout.sideColumnPercent`，并按该样式的页边距来度量。沙盒在其**检查**面板中列出这些警告；`collectConfigWarnings(config)`不做排版就返回同样的列表。不是`'oneAndHalf'`的版式从不读取这个值，也从不报告它。设了`sideColumnRole: 'floats'`时，正文从不进入侧栏：侧栏成为一条通道，专门容纳用`span: 'side'`放置的图、表和标注框。侧栏中的图或表，在首次引用它的那一页从通道顶端开始叠放，所以即使正文在更靠下的位置才引用，教材的页边图也位于该页顶部；通道剩余空间放不下的，等到下一页的通道。侧栏中的框叠放在它所打断的文字旁边；如果通道剩余空间放不下，它就上移到仍能放下的最低位置（底边与通道底边齐平），或者等到下一页。框的围栏之后的文字接到下一页时（栏已排满，或断页规则把那段文字移到后面），框留在围栏处，位于前面文字的旁边；设了`sideAtColumnEnd: 'after'`的样式则把它放在下一页的通道里，与围栏后文字的第一行平齐，行号和页边标题写在所属行之前，就需要这样。标题版面设计中位于通道内的元素（锚定在外侧页边距的章序号）也会被叠放内容避开（见[预留高度](/zh/docs/configuration-headings#保留高度)）。`span: 'page'`浮动体和框仍然横跨两栏，带`placement.captionSide`的栏内浮动体则把题注放在通道中，与图平齐。与对称页边距和`sideColumnSide: 'outer'`配合，通道就位于每一页的外侧边缘，成为教材的页边栏。自postext 1.28起，随文放置（`position: 'here'`）并带`captionSide`的图或表，题注同样排在通道中（`inlineCaptionSide`）。
+- **`'oneAndHalf'`**：一宽一窄的非对称两栏版式，由一个主栏与受 `sideColumnPercent` 控制的侧栏组成。侧栏非常适合放置旁注、页边小图或行号（放旁注与小图常取 25–40%，仅放行号或页边标记可取 10–15%）。侧栏占据版心宽度的 `sideColumnPercent`%，主栏占据扣除栏间距后的余下部分——因此设为 50% 时，侧栏实际上比主栏宽出一个栏间距。
 
-- **`'multiple'`**：三到八个等宽的栏，栏数由`columnCount`给出（默认3），是报纸和许多杂志的版式网格（自postext 1.18起）。每栏宽为`(内容宽度 − (n − 1) × gutterWidth) / n`。正文像双栏版式一样从一栏接到下一栏；每个栏间距都画栏线，各栏齐底会在章末页和通栏框之前把所有栏拉齐，脚注在每一栏中都可用，通栏的图、框和标题横跨整个页面。图或浮动框可以只占其中几栏：`placement.columns`（见[资源类型](/zh/docs/configuration-resources#资源类型)）和标注框样式的`columns`。`columnCount`超出3–8或不是整数时，取整并限定到最接近的有效栏数（不是数字的值取3），文档的`configWarnings`带有`{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }`（标题样式自己的`layout`的路径会指明该样式，如`headingStyles[1].layout.columnCount`）。其他类型的版式从不读取这个值。`layout`为`'multiple'`的标题样式沿用文档的`columnCount`，除非它设定了自己的栏数，因此一份五栏的报纸可以把评论版排成四栏。
+  只要两栏都能保住至少 1% 的版心宽度，任何数值都会原样套用；极端值（小于等于 0，或宽到主栏被栏间距吞没）会被限制到仍可成立的最近值，非数字值则回退为 `33`。发生限制时，`doc.configWarnings` 会记录 `{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }` 并在 Sandbox 的**检查**面板中提示（若出现在标题样式的 `layout` 中，路径会指明样式，如 `headingStyles[2].layout.sideColumnPercent`，并按该样式的页边距计算）。`collectConfigWarnings(config)` 可在不执行排版的前提下提前返回该警告列表。非 `'oneAndHalf'` 版式完全忽略此字段。
+
+  当设置 `sideColumnRole: 'floats'` 时，正文永不流入侧栏，侧栏化身专供 `span: 'side'` 图表与标注框使用的页边栏通道。侧栏中的图或表会从首次引用页的通道顶端起依次叠放（即便引用落在页面更下方，教材页边图依然稳居页面上部），放不下时再顺延到下一页通道。侧栏标注框则紧挨着它所打断的段落对齐；若通道剩余空间不足，它会向上微移到足以容纳的最低位置（底边齐平通道底部），或者顺延至下一页。默认情况下，当标注框围栏之后的文字正好换到下一页时，框会留在前面文字身旁；在标注框样式上设置 `sideAtColumnEnd: 'after'` 则可让它移到下一页通道，与围栏后首行文字对齐（编排行号与页边小标题时往往需要如此）。位于通道内的标题版面元素（如锚定在外侧页边距的章序号）也会被通道内的叠放内容自动避让（见[预留高度](/zh/docs/configuration-headings#保留高度)）。通栏（`span: 'page'`）浮动体与标注框依然横跨两栏；而带 `placement.captionSide` 的栏内浮动体（以及自 postext 1.28 起开启 `inlineCaptionSide` 的随文资源）则会把题注妥帖安放在图旁的通道里。将 `sideColumnRole: 'floats'` 与对称页边距及 `sideColumnSide: 'outer'` 配合使用，即可轻松搭出标准的教材外侧页边栏。
+
+- **`'multiple'`**：三到八个等宽栏，栏数由 `columnCount` 指定（默认 `3`），专为报纸与多栏杂志打造（自 postext 1.18 起）。每栏宽度为 `(内容宽度 − (n − 1) × gutterWidth) / n`。正文像双栏一样依序跨栏流转：每道栏间距均可画栏线，栏平衡会在章末页与通栏框前拉齐所有栏底，每栏均支持脚注，通栏标题、图表与标注框则横跨整个版心网格。图片或浮动框也可通过 `placement.columns`（见[资源类型](/zh/docs/configuration-resources#资源类型)）或标注框样式的 `columns` 仅跨越其中几栏。
+
+  若 `columnCount` 超出 `3–8` 或不是整数，引擎会取整并限制到最接近的有效值（非数字值回退为 `3`），同时在 `doc.configWarnings` 中发出 `{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }`（标题样式中路径如 `headingStyles[1].layout.columnCount`）。其余版式忽略此字段。设为 `'multiple'` 的标题样式默认继承全书的 `columnCount`，除非自行覆盖——因此一份五栏报纸只需在评论版标题样式中覆盖栏数，就能轻松切出四栏版面。

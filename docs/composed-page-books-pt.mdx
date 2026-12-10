@@ -3,55 +3,61 @@
 export const metadata = {
   title: 'Livros de páginas compostas',
   sidebarTitle: 'Livros de páginas compostas',
-  description: 'Um passo a passo no Sandbox com um livro didático feito de páginas compostas: como montar um modelo de página, preenchê-lo a partir do Markdown, rotular um mapa, traduzir a página, corrigir o texto que não cabe selecionar elementos na página e no texto, e depois desenhar uma árvore com conectores, notas num mapa com indicadores e legenda, uma grade de cartões com fotos e uma biblioteca de módulos para uma coleção',
+  description: 'Tutorial prático no Sandbox com um livro didático de páginas compostas: monte modelos de página, preencha blocos pelo Markdown, rotule mapas com âncoras, traduza edições, resolva estouros de texto, conecte árvores de ideias e monte grades repetidas e bibliotecas de módulos',
   lang: 'pt',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "Esta página ensina, passo a passo, a fazer no Sandbox uma página de livro didático, com uma faixa de título, um texto e caixas coloridas. Você parte de um livro de exemplo pronto e acrescenta mais uma página a ele. Primeiro desenha a página como um modelo, depois coloca nela o texto escrito no Markdown, depois dá nome aos lugares de um mapa e traduz a página para outro idioma. Em seguida, vê o que fazer quando um texto não cabe na caixa e como passar da página para o texto dela, e vice-versa. Os últimos passos desenham uma árvore de caixas ligadas por linhas, notas que apontam para lugares de um mapa, uma página de cartões com fotos e um conjunto de blocos que os livros de uma coleção podem compartilhar.",
+  plainSummary: "Neste passo a passo no Sandbox, você constrói páginas completas de livro didático com faixa de título, texto corrido e caixas temáticas. A partir de um livro de exemplo pronto, você cria um modelo com novos blocos, preenche o conteúdo pelo Markdown, posiciona rótulos em um mapa e cria uma edição traduzida. Em seguida, aprende a resolver textos que extrapolam o espaço disponível e a navegar diretamente entre a página desenhada e o código-fonte. Na parte final, você monta diagramas em árvore com conectores dinâmicos, notas ligadas a pontos de um mapa, grades automáticas de cartões com fotos e uma biblioteca de módulos compartilhada por toda uma coleção.",
 };
 
 # Livros de páginas compostas
 
-**Você monta uma página de livro didático a partir de um modelo, preenche-a com texto do Markdown, rotula um mapa, traduz a página e corrige o que não cabe; depois acrescenta uma árvore, notas num mapa, uma página de cartões com fotos e uma biblioteca de módulos.**
+**Monte uma página de livro didático a partir de um modelo, preencha os blocos com Markdown, rotule mapas com âncoras, traduza edições e resolva estouros de texto — e depois avance para árvores de ideias, notas conectadas a um mapa, grades de cartões e bibliotecas de módulos.**
 
-A página de um livro didático é um conjunto de caixas: uma faixa de título, um texto, uma caixa para uma definição, outra para uma atividade, um mapa. O Postext diagrama uma página assim a partir de um **modelo de página**, que guarda as caixas (seus blocos), e o Markdown só indica que palavras vão em cada bloco. Esta página percorre o trabalho inteiro no Sandbox, num livro que já existe, e acrescenta uma página a ele. As páginas de referência explicam o que faz cada campo e cada linha de Markdown; aqui você faz cada coisa uma vez, em ordem, e vê o que ela muda: [Páginas compostas](/pt/docs/composed-pages) para o Markdown, [Configuração › Páginas compostas](/pt/docs/configuration-composed-pages) para o modelo, [Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages) para as telas.
+A página de um livro didático raramente é uma única coluna corrida: ela combina uma faixa de título, um texto de abertura, caixas para definições ou atividades e ilustrações comentadas. No Postext, essa arquitetura vive em um **modelo de página**, que define os blocos da folha (seus slots) e a aparência de cada um, enquanto o Markdown traz apenas as palavras e indica em qual bloco cada trecho entra.
 
-Você precisa só de um navegador. Tudo acontece no Sandbox, e o que você muda fica no seu navegador.
+Neste guia prático, você percorre o fluxo completo dentro do Sandbox trabalhando sobre um livro já pronto e acrescentando novas páginas a ele. Os documentos de referência explicam cada atributo e campo em detalhe; aqui você executa cada passo na prática e vê a diagramação ganhar forma na hora: consulte [Páginas compostas](/pt/docs/composed-pages) para a sintaxe do Markdown, [Configuração › Páginas compostas](/pt/docs/configuration-composed-pages) para a estrutura dos modelos e [Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages) para os painéis visuais.
+
+Você só precisa de um navegador. Tudo acontece no Sandbox, e suas alterações ficam salvas localmente na sua máquina.
 
 ## 1. Abrir o livro
 
-O livro é *Our river*, uma unidade de um livro didático do 3º ano que as [Receitas](/pt/cookbook/children-textbook-pages) publicam como a receita Nº 156. O rio, as cidades e as imagens foram inventados para ele. Tem nove páginas, com um mapa pintado que atravessa uma página dupla, e vem em espanhol, catalão e inglês.
+Vamos trabalhar com *Our river*, uma unidade de Ciências para o 3º ano publicada nas [Receitas](/pt/cookbook/children-textbook-pages) como receita Nº 156. O rio, as cidades e as ilustrações foram criados especialmente para o exemplo. São nove páginas — incluindo um mapa pintado que atravessa uma página dupla — com edições em inglês, espanhol e catalão.
 
-[Abra-o no Sandbox](/pt/sandbox#recipe=children-textbook-pages&lang=en). Na primeira visita ele entra em **Livros** como um livro seu, que você pode mudar à vontade; com `lang=es` ou `lang=ca` no link você abre as outras edições. Se voltar ao mesmo link mais tarde, o Sandbox pergunta se você quer abrir sua cópia ou trocá-la pela publicada.
+[Abra o livro no Sandbox](/pt/sandbox#recipe=children-textbook-pages&lang=en). Na primeira visita, ele é copiado para a sua estante em **Livros**, pronto para você editar sem medo; troque `lang=en` por `lang=es` ou `lang=ca` no endereço se quiser abrir diretamente as outras edições. Se você clicar no mesmo link depois, o Sandbox pergunta se prefere continuar na sua cópia ou restaurar a versão publicada.
 
-Duas coisas para saber antes de mexer em qualquer coisa:
+<Illustration name="ComposedSpread" data='{"title":"Estrutura de uma página dupla em um livro de páginas compostas","desc":"Página esquerda e direita com sangria externa, faixa contínua sobre a lombada e colunas alinhadas.","caption":"Assim se organiza uma página dupla em um livro composto: o design respira de borda a borda.","verso":"Página par","recto":"Página ímpar","spine":"Lombada","bleedBand":"Faixa contínua em página dupla","innerMargin":"Margem interna","outerMargin":"Margem externa"}' />
 
-- A barra acima da visualização tem uma chave com **Conteúdo** e **Design**. No modo Conteúdo você edita palavras, no painel **Texto** ou na página. No modo Design você edita modelos de página e estilos, e o texto fica só para leitura. **Alt+Shift+M** (**⌥⇧M** no Mac) troca de um para o outro.
-- O painel **Texto** mostra um capítulo em Markdown. Cada página composta é um contêiner que começa com `::::page{template="…"}` e termina com uma linha de quatro sinais de dois-pontos. Clique em algumas palavras de uma página na visualização e o cursor vai para elas no Markdown.
+Antes de começar a editar, vale guardar dois atalhos fundamentais:
+
+- **Alternar entre Conteúdo e Design.** A barra superior da visualização traz a chave **Conteúdo / Design**. No modo **Conteúdo**, você escreve e revisa o texto (no painel **Texto** ou clicando direto na página). No modo **Design**, o texto fica protegido contra edições acidentais e você passa a ajustar modelos e estilos. Use **Alt+Shift+M** (**⌥⇧M** no Mac) para trocar de modo instantaneamente.
+- **Contêineres de página no Markdown.** O painel **Texto** exibe o capítulo em Markdown. Cada página composta abre com `::::page{template="…"}` e fecha com uma linha de quatro sinais de dois-pontos (`::::`). Ao clicar em qualquer frase da página na visualização, o cursor salta para a linha correspondente no Markdown.
 
 ## 2. Fazer um modelo de página
 
-A página nova será uma página de revisão: uma faixa de título, um texto curto embaixo dela e duas caixas, uma para lembrar o que se aprendeu e outra para praticar. Ela precisa de um modelo com quatro blocos.
+Nossa primeira tarefa é criar uma página de revisão no fim da unidade: uma faixa de título no topo, um parágrafo introdutório logo abaixo e duas caixas temáticas — uma para recapitular o que foi aprendido e outra com uma atividade prática. Para isso, vamos montar um modelo com quatro blocos.
 
-1. Passe para **Design** e abra o painel **Design**, à esquerda. Escolha **Página e colunas** e depois **Modelos de página**. A lista mostra cada modelo do livro com um desenho dos blocos dele.
-2. Clique em **Novo**. Abre-se um modelo chamado *Modelo novo*. Dê a ele o **ID** `review` (o nome que o Markdown vai usar) e o **Nome** `Página de revisão` (o que este painel mostra). O ID aceita letras minúsculas, dígitos e hifens.
-3. O modelo começa com um bloco, `text`, que **Recebe o texto solto da página**. Transforme-o na faixa de título: **Nome (slot)**: `title`; **Estilo de boxe**: `portada`, a faixa azul que o livro já usa nos títulos; desligue **Recebe o texto solto da página**; **Recebe**: *Nível 1*, para que esse bloco receba o primeiro título `#` da página.
-4. Clique em **Adicionar bloco**. O bloco novo abre embaixo da lista de blocos. **Nome (slot)**: `text`, e ligue **Recebe o texto solto da página**: tudo o que a página tiver fora de um bloco vai para ele.
-5. Adicione um bloco. **Nome (slot)**: `remember`. **Estilo de boxe**: `dato`, uma caixa tingida com uma aba. **Altura mínima**: 30 mm, para que a caixa mantenha um bom tamanho quando o texto for curto.
-6. Adicione um último bloco. **Nome (slot)**: `try`. **Estilo de boxe**: `actividad`, uma caixa com uma faixa ao longo da lateral. **Altura mínima**: 30 mm.
-7. Em `text`, `remember` e `try`, defina **Largura** como *Até a borda* e **Altura** como *O conteúdo*: assim eles ocupam toda a largura da página e têm a altura do próprio texto.
-8. Em **Grupos**, clique em **Adicionar grupo**. Dê a ele o nome `column`, mantenha *Empilhados* e ajuste **Espaço entre blocos** para 6 mm. Em **Blocos do grupo, na ordem da página**, marque os quatro blocos. Marque-os na ordem em que vão, com o título primeiro: a lista numera os membros e as setas sobem ou descem um deles. Um grupo põe seus blocos um embaixo do outro e desloca os de baixo quando um bloco cresce; por isso, um texto mais longo na primeira caixa empurra a segunda para baixo em vez de passar por cima dela.
+1. Alterne para o modo **Design** e abra o painel **Design** à esquerda. Navegue até **Página e colunas › Modelos de página** para ver todos os modelos do livro com uma miniatura esquemática de seus blocos.
+2. Clique em **Novo**. O editor cria um modelo chamado *Modelo novo*. Defina o **ID** como `review` (o identificador que você usará no Markdown; aceita letras minúsculas, dígitos e hifens) e o **Nome** como `Página de revisão` (o rótulo amigável exibido na interface).
+3. Todo modelo já nasce com um bloco chamado `text`, marcado com **Recebe o texto solto da página**. Vamos transformá-lo na faixa de título: mude o **Nome (slot)** para `title`, escolha o **Estilo de boxe** `portada` (a faixa azul usada nos títulos do livro), desmarque **Recebe o texto solto da página** e selecione *Nível 1* em **Recebe**, para que o bloco capture automaticamente o primeiro título `#` da página.
+4. Clique em **Adicionar bloco**. Um novo bloco aparece abaixo da lista. Defina **Nome (slot)** como `text` e ative **Recebe o texto solto da página**: tudo o que você escrever fora de um contêiner específico irá para esse bloco.
+5. Adicione o terceiro bloco: **Nome (slot)** `remember`, **Estilo de boxe** `dato` (uma caixa colorida com aba) e **Altura mínima** de `30 mm`, garantindo boa presença visual mesmo quando o texto for curto.
+6. Adicione o quarto e último bloco: **Nome (slot)** `try`, **Estilo de boxe** `actividad` (caixa com faixa lateral) e **Altura mínima** de `30 mm`.
+7. Nos blocos `text`, `remember` e `try`, ajuste **Largura** para *Até a borda* e **Altura** para *O conteúdo*. Assim eles acompanham toda a mancha útil e se adaptam à extensão exata do texto.
+8. Agora vamos encadear os blocos em pilha para que nunca se sobreponham. Em **Grupos**, clique em **Adicionar grupo**, dê o nome `column`, mantenha a disposição *Empilhados* e defina **Espaço entre blocos** como `6 mm`. Em **Blocos do grupo, na ordem da página**, marque os quatro blocos na ordem certa, começando pelo título (a lista numera cada item, e as setas permitem reordenar se precisar). Em um grupo empilhado, quando uma caixa cresce com mais texto, todas as caixas abaixo descem suavemente em conjunto.
 
 <Screenshot src="/docs-shots/pt/template.webp" alt="O painel Design em Modelos de página com o modelo Página de revisão: os quatro blocos, e os mesmos blocos desenhados com contornos tracejados na página." caption="O modelo: quatro blocos e um grupo. Na página, as caixas tracejadas são os blocos, e os rótulos verdes indicam como cada um é dimensionado." />
 
-O modelo não tem palavras. Nada do que você ajustou diz qual é o título nem o que as caixas contêm; o estilo de caixa define a aparência de um bloco, e o grupo define a ordem dos blocos. Há outros caminhos até o mesmo modelo. No modo Design você pode desenhar um bloco com o mouse num espaço vazio de uma página composta e mover ou redimensionar os blocos que já tem (veja [Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages#modelos-de-página)); **Duplicar** copia um modelo para você alterá-lo; **Salvar diagramação como modelo** transforma uma página composta de que você gostou num modelo novo.
+Repare que o modelo não carrega uma única palavra de conteúdo: ele só define a aparência (via estilo de boxe), o papel de cada área e a ordem da pilha. Você também pode trabalhar de forma ainda mais visual: no modo **Design**, é possível desenhar blocos arrastando o mouse sobre áreas livres da página, mover e redimensionar caixas existentes ([Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages#modelos-de-página)), clicar em **Duplicar** para derivar um modelo ou usar **Salvar diagramação como modelo** a partir de uma página pronta.
 
 ## 3. Preencher a página a partir do Markdown
 
-1. Passe para **Conteúdo**, abra o painel **Texto** e pressione **Ctrl+End** (**Cmd+↓** no Mac) para ir ao fim do capítulo.
-2. Clique em **Página composta** na barra de ferramentas do painel Texto. Um seletor lista os modelos de página do livro, cada um desenhado com seus blocos vazios. Escolha *Página de revisão*.
-3. O Sandbox escreve a página para você, com um bloco vazio por slot, e seleciona a palavra `title` do título. Digite o título por cima.
+Com o modelo `review` pronto, chegou a hora de preencher a página com conteúdo.
+
+1. Volte para o modo **Conteúdo**, abra o painel **Texto** e pressione **Ctrl+End** (**Cmd+↓** no Mac) para ir direto ao fim do capítulo.
+2. Na barra de ferramentas do painel **Texto**, clique em **Página composta**. O seletor exibe as miniaturas de todos os modelos do livro — escolha *Página de revisão*.
+3. O Sandbox insere automaticamente o esqueleto completo da página, com um bloco vazio para cada slot, e já deixa selecionada a palavra `title` para você substituir pelo título real. Preencha o conteúdo conforme o exemplo abaixo:
 
 ```md
 ::::page{template="review"}
@@ -69,15 +75,15 @@ Draw a river from its spring to the sea. Write the names of the three courses on
 ::::
 ```
 
-O título vai para o bloco que recebe o nível 1, o parágrafo que vem depois dele para o bloco que recebe o texto solto, e cada `:::frame` para o bloco indicado no `slot` dele. O `label` é o texto da aba de uma caixa. A página aparece no canvas como a página 10, depois das nove da unidade: uma página composta sempre começa uma página nova.
+Veja como o motor distribui cada elemento sem esforço: o título `#` entra no bloco configurado para receber o nível 1, o parágrafo solto cai no bloco `text` e cada contêiner `:::frame` vai para o bloco indicado pelo seu `slot`, usando `label` como texto da aba. Na visualização, a página aparece logo como página 10, depois das nove páginas iniciais — toda página composta abre sempre uma página nova.
 
 <Screenshot src="/docs-shots/pt/fill.webp" alt="O painel Texto com o Markdown da página nova e, ao lado, a página pronta, com um título azul, um parágrafo e duas caixas com abas." caption="A página no Markdown e no canvas." />
 
-Repare no que o Markdown não diz: nenhuma posição, nenhum tamanho, nenhuma cor. Tudo isso pertence ao modelo, e o mesmo Markdown diagramado com outro modelo teria outro aspecto.
+Observe o que **não** está no Markdown: nenhuma medida em milímetros, nenhuma coordenada, nenhuma cor. Se amanhã você trocar `template="review"` por outro modelo compatível, o mesmo texto será recomposto com um visual totalmente diferente.
 
 ## 4. Rotular o mapa
 
-As páginas 6 e 7 trazem um mapa pintado que atravessa a página dupla. As palavras dele não fazem parte da imagem. Cada nome do mapa é uma linha do Markdown, dentro da `:::figure` do mapa:
+As páginas 6 e 7 exibem um mapa ilustrado que atravessa a página dupla. Os nomes de lugares que você vê sobre ele não estão gravados na imagem — cada rótulo é uma linha de Markdown dentro da `:::figure` do mapa:
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,25 +93,27 @@ As páginas 6 e 7 trazem um mapa pintado que atravessa a página dupla. As palav
 :::
 ```
 
-`at` indica uma **âncora**: um ponto da imagem, definido uma só vez no recurso da imagem e compartilhado por todos os idiomas. Para acrescentar a ponte de pedra de Molinar:
+O atributo `at` aponta para uma **âncora**: uma coordenada definida uma única vez no recurso da imagem e compartilhada entre todas as edições de idioma. Vamos acrescentar a ponte de pedra de Molinar ao mapa:
 
-1. No painel Texto, vá até a figura do mapa (procure `at="bajo"`) e acrescente uma linha embaixo do último rótulo: `::label[Stone bridge]{at="bridge"}`.
-2. Abra **Verificações**. A lista tem uma entrada *Rótulo numa âncora inexistente* para a página 6: a imagem não tem nenhuma âncora chamada `bridge`. Clique no botão de alfinete da entrada, *Colocar a âncora bridge na imagem*.
-3. Uma janela mostra o mapa com as âncoras que ele tem. O nome `bridge` já vem selecionado em *Rótulos sem âncora*. Clique na imagem, no lugar onde fica a ponte.
-4. Ajuste o **Estilo de rótulo** da âncora nova para `pueblo`, o estilo das cidades, e clique em **Salvar**.
+1. No painel **Texto**, localize a figura do mapa (procure por `at="bajo"`) e adicione uma nova linha logo abaixo do último rótulo: `::label[Stone bridge]{at="bridge"}`.
+2. Abra o painel **Verificações**. O Postext detecta na hora o problema e lista *Rótulo numa âncora inexistente* para a página 6, já que a imagem `mapa` ainda não conhece a âncora `bridge`. Clique no botão de alfinete da ocorrência: *Colocar a âncora bridge na imagem*.
+3. A janela **Âncoras** abre exibindo o mapa com todos os pontos já cadastrados, e `bridge` já vem selecionado em *Rótulos sem âncora*. Clique exatamente sobre a ponte na ilustração.
+4. Em **Estilo de rótulo**, escolha `pueblo` (o mesmo estilo tipográfico usado para as cidades) e clique em **Salvar**.
 
 <Screenshot src="/docs-shots/pt/anchor.webp" alt="A janela Âncoras: o mapa com os pontos, a nova âncora bridge selecionada e o campo de estilo de rótulo dela." caption="A âncora nova é um clique na imagem; o estilo de rótulo a deixa com o aspecto dos nomes das cidades." />
 
 <Screenshot src="/docs-shots/pt/map.webp" alt="O mapa nas páginas 6 e 7 com o rótulo novo Stone bridge sobre a ponte, ao lado dos rótulos das cidades." caption="O rótulo fica no ponto em que você clicou, com as fontes do próprio livro." />
 
-A expressão *Stone bridge* é Markdown; o ponto faz parte da imagem. Quando você traduz a página, a mesma âncora recebe outra palavra.
+O texto *Stone bridge* vive no Markdown; o ponto geográfico pertence à imagem. Quando você traduzir o livro para outro idioma, a mesma âncora `bridge` receberá automaticamente o novo nome na posição exata.
 
 ## 5. Traduzir a página
 
-Uma tradução é o mesmo modelo com outras palavras. O Sandbox a guarda como outra edição do mesmo livro: uma barra de ferramentas na borda esquerda do canvas alterna entre as edições, e o painel Verificações lê todas (veja [Edições de um livro](/pt/docs/sandbox-previews#edições-de-um-livro)). Essa barra aparece quando o ponteiro chega à borda, e o botão de fixar a mantém aberta. Para criar uma:
+Em livros de páginas compostas, traduzir uma edição não exige refazer a diagramação: o mesmo modelo serve para todos os idiomas. O Sandbox organiza cada língua como uma edição vinculada do mesmo livro. Uma barra lateral na borda esquerda da visualização permite alternar entre idiomas rapidamente, e o painel **Verificações** audita todas as edições em conjunto (veja [Edições de um livro](/pt/docs/sandbox-previews#edições-de-um-livro)). Essa barra aparece ao aproximar o cursor da borda esquerda e pode ser fixada com o ícone de alfinete.
 
-1. Abra **Livros**, clique em **⋯** no seu livro e escolha **Adicionar um idioma…**. Selecione o idioma e clique em **Adicionar e abrir**. O Sandbox copia a edição que está na tela para uma nova, define o **Idioma do documento** dela como o idioma escolhido e a abre. A hifenização, as aspas e as palavras que o motor escreve por conta própria (como o *Continua* no corte de uma caixa) seguem esse idioma. O texto continua sendo o original.
-2. No painel **Texto**, traduza as palavras e deixe o resto.
+Para criar uma nova edição de idioma:
+
+1. Abra **Livros**, clique em **⋯** no card do seu livro e escolha **Adicionar um idioma…**. Selecione o idioma desejado e clique em **Adicionar e abrir**. O Sandbox duplica a edição ativa, configura o **Idioma do documento** para a nova língua — ajustando hifenização, aspas tipográficas e textos automáticos do motor (como *Continua* em caixas partidas) — e mantém o texto original pronto para tradução.
+2. No painel **Texto**, traduza apenas o conteúdo editorial e preserve a estrutura intacta:
 
 <table>
   <thead>
@@ -130,7 +138,7 @@ Uma tradução é o mesmo modelo com outras palavras. O Sandbox a guarda como ou
   </tbody>
 </table>
 
-As imagens, as âncoras, as caixas e suas cores vêm junto com a cópia e não dão trabalho. Uma cópia da página de revisão em espanhol fica assim:
+As ilustrações, âncoras, estilos de caixa e cores são herdados automaticamente, sem nenhum retrabalho visual. Em espanhol, a nossa página de revisão fica assim:
 
 ```md
 ::::page{template="review"}
@@ -152,19 +160,19 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 
 ## 6. Revisar o que não cabe
 
-As palavras têm comprimentos diferentes de um idioma para outro, e uma caixa que comportava o texto em inglês pode não comportar o texto em espanhol. O painel Verificações encontra esses blocos. Para ver um, cole mais três ou quatro parágrafos de qualquer texto no bloco `remember` da página traduzida, para que ele tenha mais texto do que cabe na página.
+Cada idioma tem seu próprio fôlego: uma caixa que acomodava o texto inglês com folga pode estourar facilmente em espanhol ou português. Para você não precisar caçar cortes no olho, o painel **Verificações** aponta cada estouro automaticamente. Faça um teste: cole três ou quatro parágrafos extras dentro do bloco `remember` da edição traduzida até o texto ultrapassar a altura da página.
 
-A página agora mostra o bloco com um contorno vermelho e, logo abaixo dele, uma faixa que indica quanto falta (*faltam 26 mm*). Em **Verificações**, sob *Páginas compostas*, a entrada *O texto não cabe no bloco* diz o que a diagramação tentou antes de desistir (mais espaço tomado dos blocos vizinhos e, depois, texto menor) e lista as saídas como botões:
+Na visualização, a caixa ganha um contorno vermelho e exibe logo abaixo uma faixa com a medida exata do estouro (por exemplo, *faltam 26 mm*). Abra **Verificações** e expanda *Páginas compostas*: o alerta *O texto não cabe no bloco* descreve o que o motor já tentou fazer antes de desistir (reivindicar espaço de blocos vizinhos e reduzir suavemente o corpo da fonte) e oferece soluções prontas em botões:
 
-- *deixe o texto descer a 82,5 %* permite que o texto deste bloco diminua até esse tamanho. Serve quando sobram poucas linhas.
-- *faça-o continuar na página seguinte* manda o que não cabe para uma página acrescentada depois desta. Serve para um texto mais longo.
-- *corte cerca de 495 caracteres* não muda nada. Seleciona o texto do bloco e diz quanto você deve cortar.
+- *deixe o texto descer a 82,5 %* libera a redução tipográfica até esse limite dentro do bloco — ótimo quando o texto passa por poucas linhas.
+- *faça-o continuar na página seguinte* ativa o fluxo de continuação, jogando o excedente para uma página extra inserida logo depois — ideal para textos longos.
+- *corte cerca de 495 caracteres* mantém o design intocado, seleciona o texto do bloco no editor e informa exatamente quanto precisa ser enxugado.
 
-Um botão que muda o modelo (e, com ele, todas as páginas diagramadas com esse modelo) pede confirmação antes e indica qual ajuste vai mudar. Clique em **Mudar**. A página é diagramada de novo, a caixa termina com a palavra que marca o corte (*Continúa*) e o resto segue no começo de uma página acrescentada. **Cmd/Ctrl+Z** desfaz a mudança. **Rearranjo**, na mesma barra da borda do canvas, abre *O que se moveu e por quê*: os blocos cujo tamanho ou lugar a diagramação alterou para acomodar o conteúdo, com o motivo explicado por extenso.
+Sempre que um botão alterar o modelo compartilhado (afetando outras páginas baseadas nele), o Sandbox pede confirmação antes e mostra qual propriedade será modificada. Clique em **Mudar**: a página é recomposta na hora, a caixa fecha com a indicação automática (*Continúa*) e o restante do texto segue no topo da página seguinte. **Cmd/Ctrl+Z** desfaz a ação quando você quiser. Na barra esquerda da visualização, o botão **Rearranjo** abre o relatório *O que se moveu e por quê*, explicando em linguagem clara cada bloco que o motor redimensionou ou deslocou para encaixar o conteúdo.
 
 <Screenshot src="/docs-shots/pt/checks.webp" alt="O painel Verificações com a entrada O texto não cabe no bloco e três botões com soluções, e a página com a primeira caixa contornada em vermelho e uma faixa com a mensagem faltam 26 mm." caption="Um bloco que não cabe e as correções que a diagramação preparou para ele." />
 
-Nem toda marca do canvas é um erro. Um bloco cujo texto ou cujas imagens a diagramação reduziu, dentro do que o modelo permite, tem um contorno âmbar tracejado e um selo como *texto a 90%*: é informação. Os problemas aparecem em vermelho (um bloco em que o conteúdo não cabe) e em violeta (uma aparência que o design não tem). **Marcas de ajuste**, na mesma barra que **Rearranjo**, alterna entre três opções:
+Nem todo contorno colorido na visualização indica erro. Quando o motor ajusta o tamanho do texto ou de uma imagem dentro dos limites autorizados pelo modelo, ele exibe um tracejado âmbar informativo com um selo discreto (como *texto a 90%*). Erros reais aparecem em vermelho (bloco estourado) ou em violeta (estilo ou aparência desconhecida). O botão **Marcas de ajuste**, na mesma barra que **Rearranjo**, alterna entre três níveis de exibição:
 
 <table>
   <thead>
@@ -189,31 +197,31 @@ Nem toda marca do canvas é um erro. Um bloco cujo texto ou cujas imagens a diag
   </tbody>
 </table>
 
-Um livro que não define nada começa em **Só problemas**: os selos de escala aparecem quando você escolhe **Todas**. O Sandbox guarda sua escolha neste navegador. O livro pode defini-la para quem ainda não escolheu: `debug.fitMarks` (`"all"`, `"problems"` ou `"none"`) e `debug.fitMarksMinScale`, que tira o selo de um bloco composto nessa escala ou maior (com `0.95`, só o que fica abaixo de 95% é marcado). Essas marcas são do canvas: o PDF, o visualizador HTML, o EPUB e o Folio nunca as desenham. Desde o postext 1.52.
+Todo livro abre por padrão em **Só problemas**; mude para **Todas** sempre que quiser inspecionar reduções automáticas de escala — sua preferência fica salva no navegador. Se quiser definir o padrão do projeto para novos leitores, use `debug.fitMarks` (`"all"`, `"problems"` ou `"none"`) e `debug.fitMarksMinScale` para ocultar selos acima de certo percentual (por exemplo, `0.95` exibe avisos apenas abaixo de 95%). Essas marcas existem exclusivamente no canvas do Sandbox e nunca saem no PDF, HTML, EPUB ou Folio. Disponível desde o postext 1.52.
 
-Uma caixa com fotos e suas legendas (blocos ancorados dentro dela, uma legenda `below` cada foto) não cresce sozinha quando uma tradução deixa as legendas mais longas: elas saem da caixa e caem sobre o que está embaixo. Abra o bloco da caixa no editor de modelos e ponha **Cresce com os blocos de dentro** em *Os blocos ancorados dentro dele* (`growWith: "children"` no modelo). A caixa passa a chegar ao pé da legenda mais baixa mais o seu espaçamento inferior, o fundo, a borda e a aba acompanham, e os blocos de baixo descem. *Os blocos escolhidos* usa uma lista de nomes no lugar disso. Contam os blocos ancorados a um ponto do lado de cima da caixa e os ancorados a eles; um bloco ancorado ao pé ou ao centro da caixa não conta, e uma caixa girada não cresce. Desde o postext 1.52.
+**Caixas que envolvem fotos e legendas ancoradas.** Quando você coloca fotos e legendas como blocos ancorados dentro de uma caixa maior (com cada legenda ancorada abaixo da respectiva foto), uma tradução mais longa pode fazer as legendas ultrapassarem a borda inferior da caixa e invadirem o bloco seguinte. Para evitar isso, abra o bloco contêiner no editor de modelos e ajuste **Cresce com os blocos de dentro** para *Os blocos ancorados dentro dele* (`growWith: "children"`), ou escolha *Os blocos escolhidos* para indicar os filhos por nome. A caixa passa a se estender até o pé da legenda mais baixa (somando sua margem interna inferior), levando junto fundo, borda, aba e empurrando os blocos abaixo. Participam desse cálculo os blocos ancorados à borda superior da caixa e os encadeados a partir deles; blocos ancorados ao centro ou ao pé não contam, e caixas rotacionadas não crescem automaticamente. Disponível desde o postext 1.52.
 
 ## 7. Selecionar na página e no texto
 
-A página e o Markdown dela andam juntos.
+A visualização e o código Markdown permanecem sincronizados nos dois sentidos:
 
-- **Da página para o texto.** Clique nas palavras de um bloco: o cursor vai para esse parágrafo no painel Texto, e um caminho embaixo da visualização mostra onde você está (*Página 10 › column › try › parágrafo 1*). No modo Design, o mesmo clique seleciona o bloco no editor de modelos.
-- **Do texto para a página.** Ponha o cursor num parágrafo: o parágrafo e o bloco que o contém ficam contornados na página, e o mesmo caminho mostra onde estão.
-- **De uma verificação.** Clique numa entrada do painel Verificações e o Sandbox leva você à página, escolhe o bloco e põe o cursor no texto dele. Num livro com várias edições, passa para a edição que tem o problema.
+- **Da página para o texto.** No modo **Conteúdo**, clique em qualquer palavra dentro de um bloco para levar o cursor exatamente àquele parágrafo no painel **Texto**; a trilha de navegação abaixo da página indica onde você está (*Página 10 › column › try › parágrafo 1*). No modo **Design**, o mesmo clique seleciona o bloco no editor de modelos.
+- **Do texto para a página.** Posicione o cursor em qualquer parágrafo do painel **Texto** para contornar tanto o parágrafo quanto seu bloco na página, atualizando a trilha logo abaixo.
+- **Das verificações para o problema.** Clique em qualquer item do painel **Verificações** para ir direto à página afetada, selecionar o bloco e colocar o cursor no trecho em questão — trocando inclusive para a edição de idioma correta em livros multilíngues.
 
 <Screenshot src="/docs-shots/pt/select.webp" alt="A página com a segunda caixa contornada em laranja e o painel Texto mostrando o bloco selecionado no Markdown." caption="Um clique na página põe o cursor no Markdown dela, e o caminho embaixo da visualização indica qual é o bloco." />
 
 ## 8. Desenhar uma árvore com conectores
 
-Uma árvore de ideias, um organograma e uma linha do tempo são caixas ligadas por linhas. No Postext as caixas são blocos e as linhas são **conectores**: linhas da decoração do modelo que ligam blocos. Um conector é desenhado depois que os blocos têm suas caixas definitivas; por isso, acompanha uma caixa que cresce com um texto mais longo ou com as palavras de outro idioma, e o modelo não precisa de uma imagem das linhas. Você desenha a árvore uma vez, como um **módulo** (um conjunto de blocos que qualquer página composta pode conter), e o Markdown diz quantos ramos ela tem.
+Árvores conceituais, organogramas e linhas do tempo compartilham a mesma estrutura: caixas interligadas por linhas. No Postext, as caixas são blocos e as linhas são **conectores** declarados na decoração do modelo. Como os conectores são traçados depois que todas as caixas recebem suas dimensões finais, eles acompanham automaticamente qualquer bloco que cresça em outro idioma — sem exigir ilustrações estáticas refeitas no braço. Você desenha a árvore uma só vez como um **módulo** (um subconjunto reutilizável de blocos) e controla quantos ramos existem diretamente no Markdown.
 
-1. Em **Design**, abra **Página e colunas › Módulos** e clique em **Módulo novo**. Um módulo chamado *Módulo* entra na lista com um bloco, `text`. Clique no lápis dele (*Editar o módulo Módulo*): o editor de modelos abre ali mesmo, com a chave **Módulo** ligada.
-2. Dê a ele o **ID** `tree` e o **Nome** `Árvore de ideias`. Escolha o bloco `text` e transforme-o no topo da árvore: **Nome (slot)** `root`, **Estilo de boxe** `dato`, **Largura** *Até a borda*, **Altura** *O conteúdo*, e desligue **Recebe o texto solto da página**.
-3. Clique em **Adicionar bloco**. **Nome (slot)**: `branch`; **Estilo de boxe**: `dato`; **Altura mínima**: 20 mm.
-4. Em **Grupos**, clique em **Adicionar grupo**. Dê a ele o nome `branches` e escolha **Grade**: **Colunas** 3, **Espaço entre colunas** e **Espaço entre linhas** 6 mm. Em **Repetir um conjunto de blocos**, escolha `branch` como **Bloco principal**: a grade dispõe um `branch` para cada item que a página lhe der. Ajuste **Caixa própria** para *Bloco root*, **Posição relativa** *Abaixo de* e **Deslocamento Y** 12 mm, para que a grade comece embaixo da raiz, seja qual for a altura dela.
-5. Em **Decoração**, clique em **Adicionar conector**. No cartão dele, ajuste **Começa em** para *Bloco root* e, em **Vai para**, pressione *Cada branch* (as pontas de uma linha são os botões pressionados). Ajuste **Traçado** para *Árvore*, **Raio das curvas** para 2 mm, **Espessura da linha** para 1,5 pt e **Marca final** para *Seta*. **Escolher na página** faz o mesmo com o mouse, no modo Design: clique no bloco de onde a linha sai e depois em cada bloco aonde ela chega; um segundo clique tira uma ponta, e Esc encerra a escolha.
+1. No modo **Design**, acesse **Página e colunas › Módulos** e clique em **Módulo novo**. Um módulo chamado *Módulo* aparece na lista com um bloco inicial `text`. Clique no ícone de lápis (*Editar o módulo Módulo*) para abrir o editor com a chave **Módulo** já ativada.
+2. Defina o **ID** como `tree` e o **Nome** como `Árvore de ideias`. Selecione o bloco `text` para transformá-lo na raiz da árvore: **Nome (slot)** `root`, **Estilo de boxe** `dato`, **Largura** *Até a borda*, **Altura** *O conteúdo*, e desmarque **Recebe o texto solto da página**.
+3. Clique em **Adicionar bloco** para criar o molde dos ramos: **Nome (slot)** `branch`, **Estilo de boxe** `dato` e **Altura mínima** `20 mm`.
+4. Em **Grupos**, clique em **Adicionar grupo**, dê o nome `branches` e escolha a disposição **Grade**: **Colunas** `3`, **Espaço entre colunas** e **Espaço entre linhas** de `6 mm`. Em **Repetir um conjunto de blocos**, defina `branch` como **Bloco principal** — a grade gerará um cartão para cada item escrito no Markdown. Para manter o conjunto sempre abaixo da raiz (qualquer que seja a altura dela), ajuste **Caixa própria** para *Bloco root*, **Posição relativa** *Abaixo de* e **Deslocamento Y** `12 mm`.
+5. Em **Decoração**, clique em **Adicionar conector**. Configure **Começa em** como *Bloco root* e, em **Vai para**, ative *Cada branch* (os botões pressionados definem os destinos). Escolha **Traçado** *Árvore*, **Raio das curvas** `2 mm`, **Espessura da linha** `1,5 pt` e **Marca final** *Seta*. Você também pode fazer essa ligação clicando no canvas com **Escolher na página**: clique no bloco de origem e depois em cada destino (um segundo clique desmarca, e Esc encerra).
 
-Agora as palavras. Passe para **Conteúdo** e ponha o cursor na página de revisão da seção 3, no painel **Texto**. De volta a **Módulos**, a lista **Página onde inserir** mostra essa página; clique no botão de inserir de *Árvore de ideias*. O Sandbox escreve um contêiner `:::module{template="tree"}` antes da linha que fecha a página, com um bloco vazio para cada slot, e, como o modelo `review` não tinha nenhum, acrescenta a ele um grupo que recebe módulos, embaixo do último bloco. Escreva as palavras nos blocos vazios:
+Agora basta inserir o módulo na página de revisão criada na seção 3. Volte para **Conteúdo**, posicione o cursor dentro da página no painel **Texto**, retorne a **Módulos** — onde a lista **Página onde inserir** já mostra a página selecionada — e clique no botão de inserir de *Árvore de ideias*. O Sandbox escreve o bloco `:::module{template="tree"}` logo antes do fechamento `::::` da página e, como o modelo `review` ainda não tinha área de módulos, acrescenta automaticamente um grupo receptor abaixo do último bloco. Preencha o conteúdo:
 
 ```md
 :::module{template="tree"}
@@ -232,20 +240,20 @@ A place to play and to paddle
 :::
 ```
 
-Cada `:::frame{slot="branch"}` é um ramo. Copie um e a página terá quatro caixas e quatro linhas; tire um e terá duas. O conector indica `branch[*]`, todos os ramos que a página tiver; assim, as linhas acompanham o Markdown sem nenhuma mudança no módulo.
+Cada `:::frame{slot="branch"}` gera um ramo. Se você duplicar um bloco, a página passa a mostrar quatro caixas e quatro setas; se remover um, ficam duas. Como o conector aponta para `branch[*]`, as linhas se ajustam sozinhas ao Markdown, sem tocar no módulo.
 
 <Screenshot src="/docs-shots/pt/tree.webp" alt="O painel Design com o módulo Árvore de ideias aberto no cartão do conector, e a página de revisão com uma caixa no alto ligada por linhas com setas a três caixas embaixo." caption="A árvore: uma raiz, uma grade que repete o ramo e um conector para cada ramo." />
 
-Um organograma é o mesmo módulo com outros blocos: um cartão para quem chefia a equipe, uma grade que repete uma foto e um nome, e um conector em árvore para cada cartão. Uma linha do tempo ajusta **Posição da barra** para 0: sem barra, uma linha que desce da faixa das datas até cada cartão.
+Com a mesma mecânica você monta um organograma (um cartão de liderança conectado a uma grade repetida de foto e nome) ou uma linha do tempo (ajustando **Posição da barra** para `0`, eliminando a barra horizontal para ligar as datas diretamente a cada evento).
 
 ## 9. Notas num mapa, com indicadores e legenda
 
-Uma página de notas em volta de um mapa: cada nota tem uma linha até o lugar de que fala, o mapa tem uma legenda para os seus sinais, e um nome fica afastado do seu ponto, com uma linha de volta até ele. Nenhuma dessas linhas faz parte da pintura.
+Imagine uma página comentada em torno de um mapa: cada caixa de nota aponta por uma linha até o ponto correspondente da ilustração, o mapa conta com uma legenda própria e um rótulo aparece deslocado de sua âncora ligado a ela por uma linha de chamada. Nenhuma dessas linhas nem nenhum texto são desenhados dentro da imagem.
 
-O livro tem a pintura duas vezes: `mapa`, com os nomes das páginas 6 e 7, e `rio`, a mesma imagem sem âncoras, em tamanho pequeno na página do sumário. Esta página usa `rio`; assim, os pontos que você acrescenta a ela não mexem em nenhum nome da página dupla.
+O livro já traz duas versões dessa mesma pintura: `mapa`, usada nas páginas 6 e 7 com suas âncoras próprias, e `rio`, uma cópia limpa usada em tamanho menor no sumário. Vamos usar `rio` nesta página para não interferir nos rótulos da página dupla.
 
-1. Faça um modelo de página como na seção 2. **ID** `map-notes`, **Nome** `Mapa com notas`. Os blocos dele: `title` (**Estilo de boxe** `portada`, **Recebe** *Nível 1*), `text` (**Recebe o texto solto da página**), `map` (**Largura** *Até a borda*) e `note-1`, `note-2` e `note-3` (**Estilo de boxe** `dato`, **Largura** 56 mm, **Altura mínima** 26 mm). Empilhe `title`, `text` e `map` num grupo `column` com 6 mm entre os blocos, e disponha as notas num grupo `notes` *Em fileira*, com 8 mm entre elas. Pendure `note-1` em *Bloco map*, *Abaixo de*, 14 mm para baixo.
-2. Escreva a página no fim do capítulo:
+1. Crie um modelo novo como na seção 2: **ID** `map-notes` e **Nome** `Mapa com notas`. Adicione os blocos `title` (**Estilo de boxe** `portada`, **Recebe** *Nível 1*), `text` (**Recebe o texto solto da página**), `map` (**Largura** *Até a borda*) e três blocos de notas `note-1`, `note-2` e `note-3` (**Estilo de boxe** `dato`, **Largura** `56 mm`, **Altura mínima** `26 mm`). Empilhe `title`, `text` e `map` no grupo `column` com `6 mm` de espaço entre blocos. Em seguida, crie um grupo `notes` *Em fileira* para as três notas, com `8 mm` de espaço entre elas, e ancore `note-1` em *Bloco map*, *Abaixo de*, com deslocamento de `14 mm`.
+2. Insira a página ao final do capítulo:
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +284,24 @@ At Aldamar the river meets the sea. Fishing boats leave the harbour every mornin
 ::::
 ```
 
-`:::label{at="key" style="key"}` é um rótulo de várias linhas: cada linha é uma linha da legenda. `:icon[…]{…}` é um símbolo na linha: um glifo, uma amostra de linha ou uma imagem do livro. O botão **Símbolo para um rótulo** da barra de ferramentas do painel Texto escreve um no cursor, com a cor e o tamanho dele; os colchetes guardam o que um leitor de tela diz para ele, e colchetes vazios querem dizer que as palavras ao lado já dizem tudo.
-3. Dê aparência à legenda. Em **Design › Figuras e tabelas › Estilos de rótulo**, clique em **Adicionar estilo de rótulo**, dê a ele o id `key`, a fonte Fredoka a 10,5 pt, um **Fundo** branco com **Margem interna do fundo** de 2,5 mm, um **Contorno** e um **Raio dos cantos** de 1,5 mm e, em **Linhas e legenda**, ligue **Legenda**. Os símbolos passam a ficar numa coluna própria, e as palavras de todas as linhas começam na mesma borda.
-4. Ponha os pontos. **Verificações** lista *Rótulo numa âncora inexistente* para `spring` e `key`. Clique no botão de alfinete de uma delas: abre-se a janela **Âncoras** de `rio`, com os dois nomes em *Rótulos sem âncora*. Clique na cachoeira, no alto à esquerda da pintura, para `spring`, e no canto inferior esquerdo para `key`; ajuste o **Alinhamento** da legenda para *Início* e o **Alinhamento vertical** para *Embaixo*, para que ela cresça para cima e para a direita a partir do seu ponto. Depois clique na barragem, no moinho e no porto, e dê às três âncoras novas os nomes `dam`, `mill` e `harbour`, nas linhas delas.
-5. Afaste o nome da nascente do seu ponto. Escolha `spring` e, em **Rótulo e linha de chamada**, ligue **Longe do seu ponto**. Arraste a alça do rótulo para cima, até o céu, e ajuste **Linha de chamada** para *Sim*: a linha do rótulo até a cachoeira é desenhada enquanto você arrasta. Clique em **Salvar**.
-6. Desenhe os indicadores. No modo **Design**, escolha `note-1` na página: aparece uma alça redonda ao lado do meio do lado direito dele. Arraste-a até a barragem; as âncoras do mapa aparecem enquanto você arrasta, e ao soltar fica escrito um conector da nota até a âncora `dam`, com um ponto na ponta. Faça o mesmo de `note-2` até `mill` e de `note-3` até `harbour`. O grupo **Indicadores** do bloco os lista, e é por ele que você acrescenta ou muda um indicador pelo teclado.
+Repare no contêiner `:::label{at="key" style="key"}`: ele cria um rótulo multilinha onde cada linha vira um item da legenda. A diretiva `:icon[…]{…}` desenha um símbolo na linha — um glifo, uma amostra de traço ou uma miniatura de imagem. O botão **Símbolo para um rótulo**, na barra do painel **Texto**, insere um já preenchido na posição do cursor; os colchetes guardam a descrição alternativa para leitores de tela (e ficam vazios quando o texto ao lado já explica o símbolo).
+3. Estilize a legenda em **Design › Figuras e tabelas › Estilos de rótulo**. Clique em **Adicionar estilo de rótulo**, defina o id `key`, fonte Fredoka em `10,5 pt`, **Fundo** branco com **Margem interna do fundo** de `2,5 mm`, **Contorno** ativo, **Raio dos cantos** de `1,5 mm` e, em **Linhas e legenda**, ative **Legenda** para alinhar todos os ícones em uma coluna fixa à esquerda do texto.
+4. Marque as âncoras no mapa. Em **Verificações**, clique no alfinete de *Rótulo numa âncora inexistente* (`spring` ou `key`) para abrir a janela **Âncoras** de `rio`. Com *Rótulos sem âncora* selecionando `spring`, clique na cachoeira no alto à esquerda; depois selecione `key`, clique no canto inferior esquerdo e ajuste **Alinhamento** para *Início* e **Alinhamento vertical** para *Embaixo*, fazendo a legenda crescer para cima e para a direita a partir do canto. Por fim, clique na barragem, no moinho e no porto, nomeando essas três âncoras novas como `dam`, `mill` e `harbour`.
+5. Para afastar o rótulo `spring` do seu ponto, selecione `spring` na lista, expanda **Rótulo e linha de chamada**, ligue **Longe do seu ponto**, arraste a alça do rótulo até o céu e ative **Linha de chamada** (*Sim*): a linha liga o texto à cachoeira em tempo real. Clique em **Salvar**.
+6. Por fim, ligue as caixas de nota ao mapa. No modo **Design**, clique em `note-1` na página e arraste a alça circular do meio da sua borda direita até a barragem: todas as âncoras do mapa aparecem para encaixe automático, gravando um indicador com ponto na extremidade até `dam`. Repita o gesto de `note-2` até `mill` e de `note-3` até `harbour`. O painel **Indicadores** de cada bloco lista essas conexões caso prefira editá-las pelo teclado.
 
 <Screenshot src="/docs-shots/pt/map-notes.webp" alt="A página Along the river no modo Design: o mapa com uma legenda no canto inferior esquerdo, três notas embaixo dele com uma linha de cada uma até um lugar do mapa, e o grupo Indicadores da segunda nota no painel Design." caption="Cada nota aponta para uma âncora da imagem; a legenda e os nomes são linhas do Markdown." />
 
-Um indicador termina no ponto da âncora na imagem, levando em conta o corte e a escala dela; por isso, continua encontrando o moinho quando o mapa fica menor ou é cortado na sua zona segura. Ele é pintado sobre os blocos e, assim, aparece por cima da imagem. Uma nota posta em cima do mapa, sem espaço próprio, aparece em Verificações como *Bloco coberto por outro bloco*, com as correções (veja [Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages#sobreposições-e-abas-com-glifo)).
+Como o indicador mira a âncora na imagem considerando corte e redução de escala, ele continua acertando o moinho mesmo se o mapa mudar de tamanho ou for recortado em sua área segura. Os indicadores são sempre pintados sobre os blocos, aparecendo com nitidez acima da imagem. Caso uma nota acabe posicionada em cima do mapa sem espaço reservado, **Verificações** aponta *Bloco coberto por outro bloco* com opções prontas para corrigir ([Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages#sobreposições-e-abas-com-glifo)).
 
 ## 10. Uma página de cartões com fotos
 
-Uma página de cartões (fotos com uma legenda embaixo de cada uma, retratos com um nome) é um cartão desenhado muitas vezes. Uma **grade que repete um conjunto de blocos** desenha o cartão uma vez, e a página tem tantos cartões quantos o Markdown escrever.
+Galerias de imagens com legendas ou grades de perfis seguem o mesmo princípio: você desenha um único cartão modelo, e uma **grade que repete um conjunto de blocos** o multiplica automaticamente para cada item escrito no Markdown.
 
-1. Faça um modelo `photos` (**Nome** `Cartões com fotos`) com `title` (`portada`, *Nível 1*) e `text` (o texto solto) empilhados num grupo `column`, a 6 mm um do outro.
-2. Acrescente um bloco `photo`: **Estilo de boxe** `foto`, pendurado em *Bloco text*, *Abaixo de*, 6 mm para baixo. Acrescente um bloco `caption`: **Estilo de boxe** `dato`, **Largura** *O conteúdo*, pendurado em *Bloco photo*, *Abaixo de*, 2 mm para baixo.
-3. Acrescente um grupo `cards`: **Grade**, **Colunas** 3, **Espaço entre colunas** 6 mm, **Espaço entre linhas** 12 mm. Em **Repetir um conjunto de blocos**, **Bloco principal** `photo`, e marque `caption` em **Blocos que o acompanham**. O bloco principal toma a largura de uma célula; a legenda fica pendurada nele como o modelo a desenha.
-4. Escreva a página:
+1. Crie um modelo `photos` (**Nome** `Cartões com fotos`) com `title` (`portada`, *Nível 1*) e `text` (recebendo o texto solto) empilhados em um grupo `column` com `6 mm` de espaço.
+2. Adicione um bloco `photo` com **Estilo de boxe** `foto`, ancorado abaixo de *Bloco text* com `6 mm` de deslocamento. Em seguida, adicione um bloco `caption` (**Estilo de boxe** `dato`, **Largura** *O conteúdo*), ancorado abaixo de *Bloco photo* a `2 mm`.
+3. Crie um grupo `cards` em modo **Grade**, com `3` **Colunas**, `6 mm` de **Espaço entre colunas** e `12 mm` de **Espaço entre linhas**. Em **Repetir um conjunto de blocos**, defina `photo` como **Bloco principal** e marque `caption` em **Blocos que o acompanham**. Cada célula da grade assume a largura do bloco principal, trazendo a legenda posicionada logo abaixo dele.
+4. Escreva a página no Markdown:
 
 ```md
 ::::page{template="photos"}
@@ -335,26 +343,26 @@ Cleaning the banks
 ::::
 ```
 
-Cada `:::frame{slot="photo"}` é um cartão, e o `:::frame{slot="caption"}` dentro dele vai para a legenda desse cartão. Os cartões preenchem as linhas a partir do lado em que uma linha começa; por isso, o quarto abre uma segunda linha. No modo Design, os blocos têm o nome do seu cartão: `photo[2]` e `caption[2]` são o segundo cartão.
+Cada `:::frame{slot="photo"}` gera um cartão completo, com seu `:::frame{slot="caption"}` aninhado preenchendo a legenda correspondente. Os cartões fluem na direção da escrita, fazendo o quarto item abrir automaticamente a segunda linha da grade. No modo **Design**, cada instância exibe seu índice para inspeção (`photo[2]` e `caption[2]` identificam o segundo cartão).
 
 <Screenshot src="/docs-shots/pt/grid.webp" alt="A página People and the river com quatro fotos numa grade de três colunas e uma legenda embaixo de cada uma, e o painel Design mostrando o grupo cards com Grade, três colunas e Repetir um conjunto de blocos." caption="O cartão é desenhado uma vez; o Markdown dá quatro, e a grade dispõe quatro." />
 
-Uma quinta foto ocupa a célula seguinte; uma sétima começa uma terceira linha. Uma edição em outro idioma pode ter mais ou menos cartões com o mesmo modelo. **Máximo de itens** limita a grade (o que passar do limite vai para o texto solto, e Verificações lista *Mais itens do que a grade comporta*), e **O conteúdo que não cabe vai para** *Uma página acrescentada depois desta*, no bloco principal, leva as linhas que não cabem, inteiras, para uma página acrescentada.
+Se você incluir uma quinta foto, ela preenche a célula ao lado; uma sétima inaugura a terceira linha — e uma edição traduzida pode até ter um número diferente de cartões usando o mesmo modelo. Quando quiser limitar o total por página, **Máximo de itens** restringe a grade (o excedente vai para o texto solto e dispara *Mais itens do que a grade comporta* em Verificações), enquanto **O conteúdo que não cabe vai para** *Uma página acrescentada depois desta* no bloco principal leva fileiras inteiras excedentes para uma nova página de continuação.
 
 ## 11. Uma biblioteca de módulos para uma coleção
 
-**Página e colunas › Módulos** é a biblioteca de módulos do livro. Cada módulo aparece desenhado com seus blocos e identificado pelo id, com quantos contêineres do Markdown o usam e em quantas páginas (*1 bloco em 1 página* para a árvore), um lápis que o abre no editor de modelos e o botão que o insere na página escolhida em **Página onde inserir**. **Módulo novo** começa outro. Renomear um módulo reescreve cada contêiner `:::module` que o cita.
+A aba **Página e colunas › Módulos** funciona como a biblioteca de componentes do livro. Cada módulo aparece com uma miniatura de seus blocos, seu identificador, a contagem de uso no projeto (*1 bloco em 1 página* no caso da árvore), um ícone de lápis para edição rápida e o botão que insere o módulo na página escolhida em **Página onde inserir**. O botão **Módulo novo** cria outro componente, e renomear um módulo atualiza automaticamente todos os contêineres `:::module` do livro que apontam para ele.
 
 <Screenshot src="/docs-shots/pt/modules.webp" alt="A seção Módulos do painel Design: a lista Página onde inserir, o módulo Árvore de ideias com a indicação 1 bloco em 1 página e o botão Módulo novo." caption="A biblioteca: cada módulo, onde o livro o usa e o jeito de inseri-lo numa página." />
 
-Uma página recebe módulos num grupo com **Recebe os módulos da página** ligado, um embaixo do outro, na ordem do Markdown. Assim, a página seguinte pode ter uma árvore embaixo de uma caixa, ou duas árvores, sem modelo novo: o Markdown diz quais contêineres e em que ordem, e os módulos os desenham.
+Toda página que ativa **Recebe os módulos da página** em um grupo passa a empilhar os módulos declarados no Markdown na ordem em que aparecem. Assim, você combina uma caixa e uma árvore — ou duas árvores seguidas — sem precisar criar um modelo exclusivo para cada variação de página.
 
-Os módulos também podem ficar lado a lado. Ponha **Blocos** do grupo de módulos em **Em fileira** ou **Grade**, ou acrescente um segundo grupo com **Recebe os módulos da página** ligado, escolha o primeiro em **Dentro do grupo** e marque os **Módulos que recebe** dele: cada sequência desses módulos no Markdown forma uma fileira da pilha. A **Largura no seu grupo** de um módulo, definida no editor dele, aparece embaixo do nome na biblioteca.
+Também é possível dispor módulos lado a lado: mude **Blocos** do grupo receptor para **Em fileira** ou **Grade**, ou crie um segundo grupo com **Recebe os módulos da página**, vincule-o ao primeiro em **Dentro do grupo** e marque em **Módulos que recebe** quais tipos entram ali — cada sequência correspondente no Markdown passa a formar uma fileira dentro da pilha. A **Largura no seu grupo** configurada no editor de cada módulo fica visível logo abaixo do seu nome na biblioteca.
 
-Os livros de uma coleção (*Our river* para o 3º ano, *Our coast* para o 4º) compartilham os módulos ao compartilhar o design:
+Em uma coleção editorial (*Our river* para o 3º ano, *Our coast* para o 4º), compartilhar módulos entre livros evita refazer o design a cada volume:
 
-- **No Sandbox.** Comece o livro seguinte como cópia deste (**Livros**, **⋯** no livro, **Duplicar**) e escreva os capítulos dele; os modelos, os módulos e os estilos vêm junto com a cópia. Para um livro que já existe, **Exportar**, no cabeçalho do painel Design, salva o design, e **Importar**, no outro livro, o põe no lugar do design desse livro.
-- **Por código.** Guarde os modelos dos módulos num arquivo e acrescente-os aos `pageTemplates` de cada livro da coleção:
+- **No Sandbox.** Crie o próximo volume duplicando o atual (**Livros › ⋯ › Duplicar**) e substitua apenas os capítulos — todos os modelos, módulos e estilos já vêm prontos. Para atualizar um livro já existente, use **Exportar** no cabeçalho do painel **Design** e **Importar** no livro de destino.
+- **Por código.** Centralize os módulos compartilhados em um arquivo JavaScript e importe-os no `pageTemplates` de cada livro da coleção:
 
 ```ts
 // series/modules.js: the tree and the other modules of the series
@@ -368,15 +376,17 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-Uma mudança num módulo (uma linha mais grossa, outro estilo de boxe) chega então a cada página de cada livro que o usa na próxima vez que o livro for diagramado, e as palavras ficam no Markdown de cada livro.
+Assim, qualquer ajuste visual no módulo — uma linha de conector mais espessa ou uma nova cor de caixa — se propaga automaticamente por todas as páginas de todos os livros da série na próxima compilação, mantendo o texto intacto no Markdown de cada volume.
 
 ## O que o Markdown diz e o que o design desenha
 
-As páginas das seções 8 a 11 seguem uma regra. O Markdown diz **o que** vai na página e **quantos**: as palavras de cada caixa, quantos ramos, notas, cartões e linhas da legenda, qual módulo vem primeiro. O design desenha cada coisa **uma vez**: as caixas, os lugares delas, as linhas entre elas, a aparência da legenda, o tamanho de uma célula. É por isso que uma tradução não precisa de um modelo próprio, que uma página com cinco fotos usa o modelo de uma página com quatro e que uma coleção pode compartilhar os módulos. Um modelo nunca guarda as palavras de uma página, e o Markdown nunca guarda uma posição nem uma cor.
+Da seção 8 à 11, todas as páginas obedecem ao mesmo princípio editorial: o Markdown declara **o que** vai na página e **em que quantidade** (os textos de cada caixa, quantos ramos, notas, cartões ou itens de legenda existem e em que ordem aparecem), enquanto o design define **uma única vez** a geometria e o estilo (onde as caixas ficam, como as linhas as conectam, o visual da legenda e a largura de cada célula).
+
+É essa separação limpa que permite traduzir um livro didático sem refazer um único modelo, variar o número de fotos sem mexer na grade e atualizar uma coleção inteira mexendo em um só arquivo de módulos. O modelo nunca guarda palavras; o Markdown nunca guarda coordenadas nem cores.
 
 ## Para continuar
 
-- [Levar um livro para páginas compostas](/pt/docs/migrating-to-composed-pages): se um livro guarda o texto das páginas nos estilos, esse texto pode passar para o Markdown.
-- [Páginas compostas](/pt/docs/composed-pages): cada atributo do contêiner de página (aberto com quatro sinais de dois-pontos), da figura e das linhas de rótulo; como uma página é diagramada; e cada aviso com a correção.
-- [Configuração › Páginas compostas](/pt/docs/configuration-composed-pages): cada campo de um modelo, de um bloco e de um grupo, a herança e as páginas duplas.
-- [Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages): as telas para modelos, estilos de bloco, verificações em todas as edições e correções.
+- [Levar um livro para páginas compostas](/pt/docs/migrating-to-composed-pages): como migrar livros antigos que ainda guardam textos nos estilos diretamente para o Markdown.
+- [Páginas compostas](/pt/docs/composed-pages): referência completa do contêiner de página (quatro sinais de dois-pontos), figuras com rótulos, fluxo de continuação e catálogo de avisos.
+- [Configuração › Páginas compostas](/pt/docs/configuration-composed-pages): todos os campos de modelos, blocos, grupos, herança e páginas duplas.
+- [Sandbox: as páginas compostas](/pt/docs/sandbox-composed-pages): guia detalhado das telas de edição de modelos, estilos de caixa, verificações multilíngues e correções automáticas.

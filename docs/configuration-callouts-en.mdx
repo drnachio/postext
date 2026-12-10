@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuration: callout boxes',
   sidebarTitle: 'Callout boxes',
-  description: 'Named styles for :::callout boxes: frame, fill, stripe, title, icon, marker and label tab; box shapes with per-corner radii, per-side borders and joined tabs; numbered statements; typography inside the box; boxes split across pages; and designs drawn in a box',
+  description: 'Named styles for :::callout boxes: frame, fill, accent stripe, title, icons, markers, and label tabs; per-corner radii, per-side borders, and joined tabs; numbered statements; interior typography; split-box continuations; and custom box designs',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '26 min',
   order: 16,
   parent: 'configuration',
-  plainSummary: "This page covers the boxes that set a note, a tip, a warning or a list of goals apart from the text. You give each kind of box a name and a look: its background, its border, a coloured stripe, a title and an icon. A box can carry a number, as a theorem or an example does in a textbook. You choose the fonts inside the box. When a long box goes on to the next page, you choose what marks the break.",
+  plainSummary: "This page explains how to style callout boxes for notes, tips, warnings, and learning goals. You can give each style a name and control its background, borders, corner radii, accent stripe, title, icon, and header tab. Callout styles can also number theorems and examples automatically, inherit shared settings from a parent style, and configure custom typography inside the box. When a tall box splits across columns or pages, you decide how its breaks behave and what continuation markers appear. Finally, you can attach custom band designs to draw structured cards or workbook rows directly from a box's text.",
 };
 
 # Configuration: callout boxes
 
+<Illustration name="CalloutAnatomy" data='{"title":"Parts of a callout box and inline named styles","desc":"A callout combines a side rule, header tab, and body; named styles also cover chips, character spans, and paragraph blocks.","caption":"Visual anatomy of a callout alongside reusable chip, character, and paragraph styles.","calloutTitle":"Anatomy of a callout (:::callout)","accentBar":"Rule and type accent colour","headerTab":"Tab / Title","bodyCopy":"Full Markdown body content","inlineTitle":"Other reusable styles","chipLabel":"Tags, keys, and concepts","spanLabel":"Colour, small caps, or highlight","paraStyleLabel":"Bibliographies, glossaries, or notes"}' />
 
 ## Callout styles
 
-The `calloutStyles` property declares the named box styles a document applies with a `:::callout{type="…"}` container — notes, tips, warnings, learning objectives, any content set apart from the running text in a tinted or bordered box. One neutral style, `note`, ships by default (light grey background, no border, no stripe, no icon, no title), so `:::callout` works without any configuration; declaring `calloutStyles` replaces that default list.
+Callouts pull notes, tips, warnings, learning objectives, theorems, or sidebars out of the running prose and frame them visually. You define named box styles under `calloutStyles` and apply them in Markdown with `:::callout{type="…"}`.
+
+Postext ships with one built-in neutral style, `note` (a soft grey fill with no border, stripe, icon, or title), so `:::callout` works out of the box with zero setup. As soon as you declare `calloutStyles` in your config, your list replaces that built-in default.
 
 ```ts
 const config: PostextConfig = {
@@ -69,242 +72,242 @@ The glass stays hot for an hour after the flame is out.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identifier selected by <code>:::callout&#123;type="…"&#125;</code>. A fence with an unknown or missing <code>type</code> uses the first configured style (the sandbox flags unknown types).</td>
+      <td>Identifier matched by <code>:::callout&#123;type="…"&#125;</code>. If a fence omits <code>type</code> or names an unknown id, Postext falls back to the first configured style (and the Sandbox flags unknown ids).</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Human-readable name (editor UI only).</td>
+      <td>Display label shown in the editor UI only.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>The id of another style this one is based on: every field it leaves unset comes from that style. See <a href="#styles-based-on-another">Styles based on another</a>.</td>
+      <td>Id of another callout style to inherit from; every unset field falls back to that parent. See <a href="#styles-based-on-another">Styles based on another</a>.</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Default title text; empty means no title. The fence <code>title</code> attribute overrides it per instance.</td>
+      <td>Default heading text (empty omits the title). Overridable per box via the fence's <code>title</code> attribute.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>Horizontal extent: the column, the full content width, or the float-only side column of a one-and-a-half layout (<code>layout.sideColumnRole: 'floats'</code>) — the box then leaves the flow and stacks in that column beside the text it interrupts. Overridable per instance with the <code>span</code> attribute. In multi-column layouts a <code>'page'</code> box becomes a <em>span block</em>: it splits the page into column bands and sits in its own full-width column (see the container section below). A side box that its page's side column cannot hold moves to the side column of the next page; if the chapter (or the document) ends first, each box still waiting is set in the side column of a page after the text, in the order of their fences, and the build reports it (<code>afterText</code>; up to postext 1.24 the boxes after the first such page were dropped).</td>
+      <td>Horizontal width: the current column, the full content width, or the float-only side column of a 1.5-column layout (<code>layout.sideColumnRole: 'floats'</code>), where the box leaves the main flow and stacks beside the text it interrupts. Overridable per fence with <code>span</code>. In multi-column layouts, a <code>'page'</code> box acts as a <em>span block</em>, splitting the page into horizontal column bands (see the container section below). If a side box cannot fit on its page, it moves to the next page's side column; if the chapter or document ends first, remaining side boxes spill onto trailing side-column pages in fence order and the build emits an <code>afterText</code> warning (up to postext 1.24, boxes beyond the first trailing page were dropped).</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>How many adjacent columns a floated box (<code>placement</code> <code>'auto'</code>, <code>'top'</code> or <code>'bottom'</code>, with <code>span: 'column'</code>) takes, as <code>placement.columns</code> does for a figure: a story's box across three of a newspaper's five columns. As many columns as the page has, or more, make it a page-wide box. A box set in the flow (<code>'here'</code>) keeps to its column. Overridable per instance with the <code>columns</code> attribute. Since postext 1.18.</td>
+      <td>Number of adjacent columns spanned by a floated box (<code>placement</code> set to <code>'auto'</code>, <code>'top'</code>, or <code>'bottom'</code> with <code>span: 'column'</code>), mirroring <code>placement.columns</code> on figures—for example, a sidebar spanning three of a newspaper's five columns. Values equal to or greater than the page's column count make the box page-wide. Inline boxes (<code>'here'</code>) stay within one column. Overridable per fence with <code>columns</code>. Since postext 1.18.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>Where the box goes. <code>'here'</code> sets it inline in the flow; <code>'top'</code> / <code>'bottom'</code> <strong>float</strong> it like a resource (<code>'auto'</code> takes whichever band is free first, head or foot) — it leaves the flow where it occurs and takes the first free band at or after that point (the foot of the current page, or the head / foot of the next page the flow opens), and the text after it fills the page around it; <code>'fixed'</code> anchors it at page coordinates through <code>fixed</code> below, out of the column flow. See the container section for the details. Overridable per instance with the <code>placement</code> attribute.</td>
+      <td>Controls how the box sits on the page. <code>'here'</code> keeps it inline in text flow. <code>'top'</code>, <code>'bottom'</code>, and <code>'auto'</code> <strong>float</strong> it like a figure (<code>'auto'</code> picks whichever band opens first, top or bottom): the box leaves the flow and claims the first open band at or after its reference (the foot of the current page, or the head/foot of the next), while surrounding prose fills in smoothly. <code>'fixed'</code> pins it to page coordinates via <code>fixed</code> below, outside column flow. Overridable per fence with <code>placement</code>.</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>Where a side box (<code>span: 'side'</code>) stands when the text after its fence does not go on in the same column: the column has no room left for it, or the break rules send it on (a paragraph the widow and orphan rules move whole, a heading kept with its text). <code>'before'</code> keeps it at its fence, on that page, beside the text before it, sliding up from the column's foot when it does not fit below the fence: the place for a gloss written after the passage it explains. <code>'after'</code> sets it level with the first line of the text after the fence, in the side column of the page where that text goes on: the place for a line number or a marginal heading written before its line. When the text goes on in the same column, both set the box at its fence. A box with nothing after it in its chapter stays with the text before it either way, and side boxes fenced one after another keep their order. Up to postext 1.4 every side box behaved as <code>'before'</code>, which stays the default: a style for glosses keeps its boxes on the page of the passage they explain.</td>
+      <td>Where a side box (<code>span: 'side'</code>) lands when the text immediately after its fence breaks to the next column or page (because space ran out, or widow/orphan or keep-with-next rules moved it). <code>'before'</code> keeps the box on the current page beside the preceding text, sliding up from the column foot if needed—ideal for glosses written after the passage they explain. <code>'after'</code> aligns the box with the first line of the following text on the next page—ideal for line numbers or marginal headings written ahead of their text. When text continues in the same column, both modes align the box with its fence. A trailing side box at chapter end always stays with the preceding text, and consecutive side boxes preserve their order. (Up to postext 1.4, all side boxes behaved as <code>'before'</code>, which remains the default.)</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td>Position of a <code>'fixed'</code> box: an <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> = the page content area, mirrored on even pages; <code>'page'</code> = the trim box; <code>'bleed'</code> = the bleed box; <code>edge</code>: one of the nine container edges) plus an optional <code>offset</code> (<code>x</code> / <code>y</code> dimensions).</td>
+      <td>Placement for a <code>'fixed'</code> box: an <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> for the content area, mirrored on even pages; <code>'page'</code> for the trim box; <code>'bleed'</code> for the bleed box; and <code>edge</code> for one of the nine anchor edges) plus an optional <code>offset</code> (<code>x</code> / <code>y</code> dimensions).</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Make the box a float barrier: every figure or table referenced before it is placed before it — in the page's free slots, else on pages opened ahead of the box — so no float escapes past a chapter's closing box (a "key points" summary, typically). Chapter openers, <code>:::part</code> and the end of the document are always barriers.</td>
+      <td>Turns the box into a float barrier: every figure or table cited earlier is flushed before the box—into open slots on the current page, or onto intermediate pages if needed—so no float drifts past a chapter-closing summary box. Chapter openers, <code>:::part</code> breaks, and document end always act as barriers.</td>
     </tr>
     <tr>
-      <td colSpan="4">A <code>span: 'page'</code> box on a multi-column page cuts the band under the text it follows; a full-width figure referenced before it takes that cut first — the text is levelled, the figure sits right where it ended, and the box goes on below it (or to the next page when it no longer fits). A figure too tall to follow the levelled text opens the next page instead, with the box after it, and the band it left still ends level. A splittable box (<code>keepTogether: false</code>) opens under the text and figure with as many items as fit, the rest continuing on the next page.</td>
+      <td colSpan="4">In multi-column layouts, a <code>span: 'page'</code> box cuts a horizontal band beneath the preceding text. If a full-width figure was referenced earlier, it takes that cut first: the columns above level off, the figure sits right below them, and the box follows underneath (or moves to the next page if it won't fit). If the figure itself is too tall for the remaining height, it opens the next page with the box below it, while the preceding column band still closes level. A splittable box (<code>keepTogether: false</code>) opens right beneath the levelled text and figure with whatever content fits and continues onto the next page.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code> spans the available width; <code>'auto'</code> shrink-wraps the title (badge use) and ignores the children.</td>
+      <td><code>'fill'</code> spans the full available width; <code>'auto'</code> shrink-wraps the title alone (useful for pill badges) and ignores child content.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Box fill.</td>
+      <td>Toggles and sets the box's background fill color.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Box outline, stroked inside the box edge as a box element's border is (see <a href="/en/docs/configuration-headers-footers#box-elements">Box elements</a>). Since postext 1.48, <code>sides</code> gives each side (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) its own <code>&#123; enabled?, color?, width? &#125;</code> over the whole border's values: a rule over the box only, a heavier foot (see <a href="#corners-sides-and-joined-tabs">Corners, sides and joined tabs</a>).</td>
+      <td>Box outline, stroked inside the box edge just like a box design element (see <a href="/en/docs/configuration-headers-footers#box-elements">Box elements</a>). Since postext 1.48, <code>sides</code> lets you override <code>&#123; enabled?, color?, width? &#125;</code> individually for <code>top</code>, <code>right</code>, <code>bottom</code>, and <code>left</code>—for instance, a single top rule or a heavier bottom border (see <a href="#corners-sides-and-joined-tabs">Corners, sides and joined tabs</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>Corner radius of the background / border (clamped to half the box's width and height). The stripe follows it: on a rounded box the stripe is clipped to the rounded frame, as CSS clips a <code>border-left</code> to <code>border-radius</code>. The <code>label</code> tab keeps square corners, unless it is joined to the box. Since postext 1.48 it takes one radius per corner, a corner left out of the object being square: a box rounded on its two top corners only.</td>
+      <td>Corner radius for the fill and border (clamped to half the box's width and height). An accent stripe clips cleanly to the rounded frame, just as CSS clips <code>border-left</code> to <code>border-radius</code>. A detached <code>label</code> tab stays square unless joined or given its own radius. Since postext 1.48, accepts per-corner values (omitted corners remain square)—for example, rounding only the top two corners.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.75em</code> each</td>
-      <td>Inset between the box edge and its content. <code>em</code> values are relative to the callout body size.</td>
+      <td>Inner margin between the box frame and its content. <code>em</code> values resolve relative to the callout body font size.</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
-      <td><code>false</code>, <code>'left'</code>, <code>1.5em</code>, main colour</td>
-      <td>Solid band along one edge. A <code>'left'</code> / <code>'right'</code> stripe narrows the content; a <code>'top'</code> stripe pushes it down. <code>'left'</code> and <code>'right'</code> are sides of the body flow (in a right-to-left book <code>'left'</code> is the sheet's right); <code>'start'</code> and <code>'end'</code> follow the box's own direction, so a <code>:::callout&#123;dir=ltr&#125;</code> in an Arabic book puts a <code>'start'</code> stripe on its left. On a box with a <code>borderRadius</code> its outer corners are rounded with the frame's (up to postext 1.4 they stayed square and stuck out past the rounding).</td>
+      <td><code>false</code>, <code>'left'</code>, <code>1.5em</code>, main color</td>
+      <td>Solid accent bar along one edge. Side stripes (<code>'left'</code> / <code>'right'</code>) narrow the inner text area; a <code>'top'</code> stripe pushes content downward. <code>'left'</code> and <code>'right'</code> follow the document's body flow (so <code>'left'</code> sits on the right edge in an RTL book), whereas <code>'start'</code> and <code>'end'</code> follow the box's own direction—letting <code>:::callout&#123;dir=ltr&#125;</code> inside an Arabic book place a <code>'start'</code> stripe on the physical left. When <code>borderRadius</code> is set, the stripe's outer corners curve with the frame (up to postext 1.4 they remained square and poked past the curve).</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
-      <td><code>'none'</code>, headings font, <code>400</code>, <code>1.5em</code>, main colour, <code>'top'</code>, <code>'inline'</code>, <code>'right'</code></td>
-      <td>A text glyph (<code>kind: 'glyph'</code>) or a bitmap / SVG resource (<code>kind: 'resource'</code> + <code>resourceId</code>) beside the content. With a side stripe the icon is centred over the stripe; otherwise it reserves its own column (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> centres it vertically on the content. A resource image is fitted inside the square keeping its aspect ratio — or inside a <code>width</code> × <code>size</code> box when <code>width</code> is set (a wide strip of icons); an icon taller than the content grows the box to fit it (and, with <code>align: 'center'</code>, centres the content on it). <code>position: 'corner'</code> hangs the icon on a top corner as a badge, half of it past the border, taking no room from the content; a wide icon (<code>width</code>) is centred on the corner by the width it is drawn at, and on the left corner the title starts past its inner half (up to postext 1.4 it was placed by its height, so a wide strip hung past the box and over the title); <code>cornerSide</code> picks the corner — <code>'right'</code> / <code>'left'</code>; <code>'outer'</code> / <code>'inner'</code>, which follow the page parity of mirrored margins (outer = right on a recto, left on a verso); or <code>'start'</code> / <code>'end'</code>, which follow the box's own direction, as a stripe's do. Since postext 1.52 <code>kind: 'shape'</code> draws the icon instead: a <code>shape: 'ring'</code> (default) or <code>'dot'</code> <code>size</code> across in <code>color</code>, the ring's line <code>strokeWidth</code> wide (an eighth of <code>size</code> by default), with no font or picture needed and the same in every output. <code>tint</code> paints a resource picture in one colour: <code>true</code> in <code>color</code>, or a colour of its own (a palette colour follows the palette), so one ring picture serves every colour of a book. An icon needs no label or title: a box with an <code>icon</code> and no <code>label</code> shows it in its column or, with <code>position: 'corner'</code>, as a badge on its corner.</td>
+      <td><code>'none'</code>, headings font, <code>400</code>, <code>1.5em</code>, main color, <code>'top'</code>, <code>'inline'</code>, <code>'right'</code></td>
+      <td>Displays a font glyph (<code>kind: 'glyph'</code>), a bitmap/SVG image (<code>kind: 'resource'</code> + <code>resourceId</code>), or—since postext 1.52—a built-in vector shape (<code>kind: 'shape'</code>, with <code>shape: 'ring'</code> default or <code>'dot'</code>, diameter <code>size</code>, color <code>color</code>, and ring thickness <code>strokeWidth</code> defaulting to one-eighth of <code>size</code>; requires no font or image and renders identically everywhere). With a side stripe, the icon centers over the stripe; otherwise it reserves its own column (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> centers it vertically against the content. Resource images fit inside a <code>size</code> square preserving aspect ratio—or inside <code>width</code> × <code>size</code> when <code>width</code> is set (useful for wide icon strips); an icon taller than the content expands the box height (and centers the content when <code>align: 'center'</code>). <code>position: 'corner'</code> hangs the icon as a corner badge halfway outside the border without shrinking the body column; wide icons center on the corner by their rendered width, and on the left corner the title automatically clears the badge's inner half (up to postext 1.4, corner badges positioned by height, causing wide strips to overlap the title). <code>cornerSide</code> chooses the corner: <code>'right'</code> / <code>'left'</code>, mirrored-margin <code>'outer'</code> / <code>'inner'</code> (outer = right on recto, left on verso), or box-directional <code>'start'</code> / <code>'end'</code>. Setting <code>tint</code> recolors a resource image in a single color—<code>true</code> uses <code>color</code>, or pass a specific <code>ColorValue</code> (palette colors stay linked to the active palette). Icons require neither a title nor a label tab.</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
-      <td><code>'none'</code>, headings font, <code>400</code>, <code>1.5em</code>, main colour, <code>'center'</code>, <code>0.5em</code>, rule off (<code>0.5pt</code>, main colour, length <code>0</code>)</td>
-      <td>A second icon drawn <em>outside</em> the box, in a column on its left, with an optional vertical <code>rule</code> between it and the box — the "tap here" hand beside a self-assessment badge. The frame becomes <code>[marker][rule][gap][box]</code> and as tall as the tallest of the three; <code>align</code> centres them on each other or top-aligns them. <code>rule.length</code> is a minimum: the rule always spans at least the box height. The marker takes <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> and <code>tint</code> as the icon does.</td>
+      <td><code>'none'</code>, headings font, <code>400</code>, <code>1.5em</code>, main color, <code>'center'</code>, <code>0.5em</code>, rule off (<code>0.5pt</code>, main color, length <code>0</code>)</td>
+      <td>An external icon placed <em>outside</em> the left edge of the box, optionally separated by a vertical <code>rule</code>—useful for cues like a pointer hand beside a self-assessment badge. The overall layout becomes <code>[marker][rule][gap][box]</code>, as tall as the tallest element, aligned vertically via <code>align</code>. <code>rule.length</code> sets a minimum height (the rule always spans at least the box height). Supports <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code>, and <code>tint</code> just like <code>icon</code>.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
-      <td>headings font, body size, <code>700</code>, <code>false</code>, main colour, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
-      <td>Title typography. <code>gap</code> is the space between the title and the first child (and the icon column gap). <code>lineHeight</code> is the leading of the title's lines, <code>em</code> counting the title's own size; the baseline sits 0.8 of it down each line, as in running text, so a title on the body leading (<code>lineHeight: 12pt</code> over a 12 pt grid) keeps a box a whole number of lines and its title on the grid, where the default 1.2 em adds a fraction of a line to every box. <code>textTransform: 'uppercase'</code> is length-preserving. <code>letterSpacing</code> tracks the title (canvas <code>letterSpacing</code> / PDF <code>Tc</code>); <code>indent</code> pushes it right of the box's inner edge. A corner badge hanging on the title's side (the left corner) reserves its own room first — the badge's inner half plus <code>gap</code> — so the title clears it whichever page it lands on; <code>indent</code> only adds beyond that. A negative <code>letterSpacing</code> tightens the title and the box measures it that way; a title in a joining script (Arabic) stays untracked.</td>
+      <td>headings font, body size, <code>700</code>, <code>false</code>, main color, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
+      <td>Typography for the box title. <code>gap</code> sets both the space below the title and the gutter beside an inline icon column. <code>lineHeight</code> sets title leading (<code>em</code> relative to the title's own size, baseline at 0.8 of line height as in running text): matching body leading (e.g., <code>12pt</code> on a 12 pt grid) keeps boxes an exact multiple of grid lines and lands titles on the baseline grid, whereas the default <code>1.2em</code> adds a fractional line. <code>textTransform: 'uppercase'</code> preserves string length. <code>letterSpacing</code> tracks the title (Canvas <code>letterSpacing</code> / PDF <code>Tc</code>); negative values tighten it accurately during measurement, while joining-script titles (such as Arabic) remain untracked. <code>indent</code> offsets the title from the inner edge; when a corner badge hangs on the title's side (left corner), it reserves its inner half plus <code>gap</code> first so the title always clears it, and <code>indent</code> adds beyond that.</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
       <td>inherits <code>bodyText</code>; <code>italic</code> / <code>smallCaps</code> <code>false</code></td>
-      <td>Typography of the paragraphs and list items inside the box. Every field inherits the body text when unset; <code>italicColor</code> sets the colour of italic runs (a pull quote in italics in the box's colour). <code>fontWeight</code> / <code>boldFontWeight</code> set the weights of the regular and bold runs; <code>italic</code> sets the box in italics, with <code>*…*</code> runs turning upright; <code>smallCaps</code> sets it in small capitals; <code>tabStops</code> and <code>tabInterval</code> replace the body's inside the box (see <a href="/en/docs/configuration-text#tab-stops">Tab stops</a>). See <a href="#typography-inside-a-box">Typography inside a box</a> for what else the box's text takes. Since postext 1.42, <code>letterSpacing</code> tracks the box's paragraphs and list items. In <code>em</code> it counts the body size and a negative value tightens. It is measured into the lines, so a box set a few per cent tight breaks where the source's lines do; a paragraph in a <code>:::paragraphs</code> fence keeps its style's own tracking. A frame of this style takes it too. Since postext 1.71, <code>hangingIndent</code> hangs the box's paragraphs (see <a href="#typography-inside-a-box">Typography inside a box</a>): a length sets the turnovers that far in, as a paragraph style's <code>hangingIndent</code>, and <code>true</code> reads <code>firstLineIndent</code> as the indent of every line but the first, as <code>bodyText.hangingIndent</code> does.</td>
+      <td>Typography for paragraphs and list items inside the box. Unset fields inherit from <code>bodyText</code>. <code>italicColor</code> colors italic spans (great for colored italic pull quotes); <code>fontWeight</code> and <code>boldFontWeight</code> control regular and bold weights; <code>italic</code> sets the box body in italics (toggling <code>&#42;…&#42;</code> spans back upright); <code>smallCaps</code> enables small capitals; <code>tabStops</code> and <code>tabInterval</code> override document tab stops inside the box (see <a href="/en/docs/configuration-text#tab-stops">Tab stops</a>). Since postext 1.42, <code>letterSpacing</code> tracks box paragraphs and list items (<code>em</code> relative to body size; negative tightens and affects line breaks), and carries over to frames using this style (paragraphs inside <code>:::paragraphs</code> keep their own style's tracking). Since postext 1.71, <code>hangingIndent</code> hangs box paragraphs: a length indents turnover lines directly (like a paragraph style's <code>hangingIndent</code>), while <code>true</code> interprets <code>firstLineIndent</code> as the turnover indent (like <code>bodyText.hangingIndent</code>). See <a href="#typography-inside-a-box">Typography inside a box</a>.</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td>inherits <code>unorderedLists</code></td>
-      <td>List typography inside the box (<code>color</code>, <code>indent</code>, <code>gap</code> and <code>itemSpacing</code> also apply to ordered lists). <code>bulletFontSize</code> / <code>bulletFontWeight</code> set the bullet glyph in the box's body face at that size and weight (a heavy coloured bullet). <code>bulletFontFamily</code> sets the bullets in a face of their own, such as a symbol face. Unset, a list with a face of its own (<code>unorderedLists.fontFamily</code> or a level's <code>fontFamily</code>) keeps it for its bullets in the box too. <code>marginTop</code> / <code>marginBottom</code> set the space above and below the box's lists, ordered ones too; unset, the document's list margins apply.</td>
+      <td>Typography for lists inside the box (<code>color</code>, <code>indent</code>, <code>gap</code>, and <code>itemSpacing</code> also apply to ordered lists). <code>bulletFontSize</code> and <code>bulletFontWeight</code> style bullet glyphs in the box's body face, while <code>bulletFontFamily</code> picks a dedicated symbol font; left unset, any custom font from <code>unorderedLists.fontFamily</code> or a level's <code>fontFamily</code> carries over into the box. <code>marginTop</code> and <code>marginBottom</code> override document list margins for both unordered and ordered lists inside the box.</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>unset (no tab)</td>
-      <td>A tab on the box's top edge that prints the fence's <code>label</code> attribute — the number of a numbered box ("BOX 1-1"). It hugs the <code>position</code> corner (<code>'top-right'</code> / <code>'top-left'</code>, or <code>'top-start'</code> / <code>'top-end'</code> in the box's own direction, as a stripe's <code>'start'</code> / <code>'end'</code>), inset by <code>inset</code>, rises <code>offset</code> above the box top (that room is part of the block, on top of <code>marginTop</code>, so the tab keeps it at a column head too), is <code>height</code> tall with <code>paddingX</code> on each side of the text, and may carry an <code>icon</code> resource beside it (<code>&#123; resourceId, width, gap &#125;</code>, on the side away from the corner) and a <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) along the top edge from the far corner up to it. Defaults: headings font, body size, <code>700</code>, white on the main colour, <code>1.4em</code> tall, <code>0.6em</code> padding, no offset or inset, a picture <code>1em</code> wide and <code>0.3em</code> away. The tab is its own shape standing on the frame, so it keeps square corners whatever the box's <code>borderRadius</code>; with <code>joined: true</code> (since postext 1.48) the tab and the box are one outline instead, and <code>fillet</code> rounds the inside corners where they meet. The <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> and <code>bottom-end</code> positions (since postext 1.48) hang the tab from the box's foot, its <code>rule</code> along the foot. Since postext 1.48 the icon can also be a character of a font, <code>icon.kind: 'glyph'</code> (see <a href="#a-glyph-on-the-tab">A glyph on the tab</a>). Since postext 1.42, <code>icon.placement: 'inside'</code> sets the picture in the tab, at its start before the words (the right end in a box set right to left), <code>gap</code> away from them: the tab is as wide as the picture, the gap, the words and the padding, and the picture, fitted to <code>icon.width</code> and the tab's height, is centred on it. The picture keeps its own colours, so a white ring on a coloured tab and a coloured ring on a white one are two resources, one in each style. <code>'beside'</code>, the default, sets the picture outside the tab's edge. Since postext 1.43, <code>icon.tint: true</code> paints the picture in the tab's <code>color</code> instead of its own colours: only its shape is painted, in the colour of the words, so one ring serves every tint of a book. A picture with no transparency becomes a plain rectangle. In the PDF an SVG keeps its edges and a bitmap is cut where it is half transparent; a print master (<code>svg.pdfFileId</code>) is not used, since a PDF page cannot be recoloured. Since postext 1.52 the tab's icon can be drawn too, <code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> (or <code>'dot'</code>), as large as a glyph at <code>scale</code> of the words' size, in its <code>color</code> (the words' by default), beside or inside the tab; and <code>icon.tint</code> takes a colour of its own as well as <code>true</code>, so a coloured ring stands before black words.</td>
+      <td>Renders a tab along the box edge showing the fence's <code>label</code> attribute (such as "BOX 1-1"). It anchors at <code>position</code> (<code>'top-right'</code>, <code>'top-left'</code>, <code>'top-start'</code>, <code>'top-end'</code>, or—since postext 1.48—<code>'bottom-right'</code>, <code>'bottom-left'</code>, <code>'bottom-start'</code>, <code>'bottom-end'</code> along the box foot), inset by <code>inset</code>, protruding by <code>offset</code> outside the edge (counted in the block's height above <code>marginTop</code> so column heads preserve it), sized to <code>height</code> with horizontal <code>paddingX</code>. Optionally adds an <code>icon</code> and a <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) running from the far corner to the tab. Defaults: headings font, body size, <code>700</code>, white on main color, <code>1.4em</code> tall, <code>0.6em</code> padding, zero offset/inset, and a <code>1em</code>-wide icon <code>0.3em</code> away. Detached tabs have square corners unless <code>borderRadius</code> is set; with <code>joined: true</code> (since postext 1.48), the tab and box merge into one continuous outline with inner corners rounded by <code>fillet</code>. Tab icons support image resources (default <code>placement: 'beside'</code> outside the tab, or <code>'inside'</code> since postext 1.42 before the text), single-color recoloring via <code>icon.tint</code> (<code>true</code> for label text color since postext 1.43, or a custom color since postext 1.52; SVGs preserve sharp vectors, bitmaps mask at 50% alpha, and print masters <code>svg.pdfFileId</code> are skipped because embedded PDF pages cannot be recolored; opaque images tint to solid rectangles), font glyphs (<code>icon.kind: 'glyph'</code> since postext 1.48; see <a href="#a-glyph-on-the-tab">A glyph on the tab</a>), and drawn shapes (<code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> or <code>'dot'</code> since postext 1.52, sized via <code>scale</code> and colored via <code>color</code>, inside or beside the tab).</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Gap between the columns of a <code>:::columns</code> group inside the box (see the container section below).</td>
+      <td>Gutter width between columns inside a nested <code>:::columns</code> group (see the container section below).</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code> / <code>0.75em</code></td>
-      <td>Space above the box (collapses with the previous block's margin) and minimum space below it (the exact space with <code>snapToGrid: false</code>). A floated box (<code>placement: 'top'</code>, <code>'bottom'</code> or <code>'auto'</code>) keeps the float gap, one body line, between its band and the text; a <code>marginBottom</code> wider than that sets the space under a box in a top band, and a wider <code>marginTop</code> the space over a box in a bottom band, rounded up to the grid with the band. Up to postext 1.4 a floated box ignored its margins.</td>
+      <td>Vertical spacing above the box (collapses with the preceding block's bottom margin) and minimum space below it (exact space when <code>snapToGrid: false</code>). Floated boxes (<code>'top'</code>, <code>'bottom'</code>, <code>'auto'</code>) keep at least the standard one-line float gap against body text; a larger <code>marginBottom</code> increases the gap under top floats, and a larger <code>marginTop</code> increases the gap over bottom floats, rounded up to the grid with the float band (up to postext 1.4, floated boxes ignored their margins).</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When <code>true</code> the flow after the box snaps back to the baseline grid, so the space under it is <code>marginBottom</code> rounded up to whole grid lines. When <code>false</code> the box keeps its exact <code>marginBottom</code>, which collapses with the next block's top margin — two consecutive boxes of such a style sit exactly <code>max(marginBottom, marginTop)</code> apart — and the text after it may sit off the grid until the next snap point (a heading, the end of a list), as after a heading with <code>headings.snapToGrid: false</code>. Meant for documents made of stacked boxes (worksheets, forms). It applies to boxes in the flow; page-span boxes in a multi-column layout, floated, fixed and side boxes keep the grid, since column bands and float zones are laid out on it. The column-balancing levers are unchanged: a box closing a column is still pushed down to the column's last grid slot.</td>
+      <td>When <code>true</code>, text resuming after the box snaps back onto the baseline grid, rounding <code>marginBottom</code> up to whole grid lines. When <code>false</code>, the box keeps its exact <code>marginBottom</code>—collapsing cleanly with the next block's <code>marginTop</code> so stacked boxes sit exactly <code>max(marginBottom, marginTop)</code> apart—and following prose stays off-grid until the next snap point (such as a heading or list end), mirroring <code>headings.snapToGrid: false</code>. Designed for box-heavy layouts like worksheets and forms. Applies only to in-flow boxes; multi-column page-span, floated, fixed, and side boxes always honor the grid. Column balancing still shifts a column-closing box down to the final grid line.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Open the box on a grid line: the space above it is rounded up to the next one, however the block before it ended, and the box is fitted to the column with that space counted. Off by default. It applies to boxes in the flow; floated, fixed and side boxes sit in bands already laid out on the grid. In the Sandbox: <strong>Open on a grid line</strong>.</td>
+      <td>Aligns the top edge of an in-flow box onto the next baseline grid line regardless of where the preceding block ended, counting that rounded space when fitting the column. Off by default; floated, fixed, and side boxes already live in grid-aligned bands. In the Sandbox: <strong>Open on a grid line</strong>.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When <code>true</code> the box is kept whole: a callout that does not fit the remaining space moves whole to the next column or page. Only a box taller than an empty, full column — a whole page for a <code>span: 'page'</code> box — cannot be kept whole: it splits by the <code>false</code> rules below instead of overflowing, starting where it occurs, and a continuation that fits a column then moves on whole; a floated box (<code>placement: 'top' | 'bottom' | 'auto'</code>) that tall does not float but stays in the flow where it occurs. When <code>false</code> any box may break between its child blocks or between the lines of a paragraph or list item: the deepest cut that fits closes the current column (or, for a <code>span: 'page'</code> box, the page, flush with the bottom of the columns) and the rest continues at the top of the next one in a box of its own — same frame and stripe, no icon, and no title unless <code>repeatTitle</code> repeats it — splitting again if it is still too tall. Every fragment keeps empty the column that an inline icon takes in the first part, so the box has one measure on every page. A cut inside a list item leaves its bullet with the head. Every fragment's frame shares the fence's <code>contentIndex</code> / <code>containerId</code> and records <code>callout.part</code> / <code>callout.continued</code>. Use it on a long closing "key points" box together with <code>headings.balancing.beforeSpan</code>, or on a note style whose boxes must never push a figure off the page. A nested box (a <code>:::callout</code> inside another) is one child of its parent: a cut may fall before or after it, and inside it only when its own style allows splitting (<code>keepTogether: false</code>, or taller than a full column), by its own <code>splitMinLines</code>. Since postext 1.39 the cut follows the running text's rules, as a composed page's frame does: a heading never ends a fragment (<code>headings.keepWithNext</code>), a cut between the items of a list leaves at least two items on each side (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>; one when off), and a list of up to <code>bodyText.shortListMaxItems</code> items under <code>shortListSplit: 'avoid'</code> is not cut between its items. When no cut allows it, the fragment ends before the heading or the list, or inside one of its items.</td>
+      <td>When <code>true</code>, the box moves whole to the next column or page if it doesn't fit the remaining space. Only a box taller than an entire empty column (or full page for <code>span: 'page'</code>) breaks automatically using the <code>false</code> rules instead of overflowing—staying inline even if configured as a float, with any trailing fragment that fits a column moving whole. When <code>false</code>, any box may split between child blocks or inside paragraphs and list items: the deepest fitting cut closes the current column (or page for <code>span: 'page'</code>, flush with the column foot) and the remainder continues in a fresh box at the top of the next column—keeping frame, stripe, and any inline-icon column gutter so text measure never shifts, while omitting icon and title unless <code>repeatTitle</code> is set. Splitting inside a list item keeps the bullet on the opening fragment. All fragments share the fence's <code>contentIndex</code> and <code>containerId</code>, tagging <code>callout.part</code> and <code>callout.continued</code>. Ideal for long closing summaries paired with <code>headings.balancing.beforeSpan</code>, or notes that should never push a figure onto the next page. Nested callouts behave as single child blocks and only split internally if their own style allows it (by their own <code>splitMinLines</code>). Since postext 1.39, split cuts honor standard prose rules just like composed-page frames: headings never dangle at the bottom of a fragment (<code>headings.keepWithNext</code>), splits between list items keep at least two items per side (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>; one when off), and short lists up to <code>bodyText.shortListMaxItems</code> under <code>shortListSplit: 'avoid'</code> stay intact—moving the cut before the heading/list or inside an item when necessary.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Fewest text lines a fragment of a split box (<code>keepTogether: false</code>, or a keep-together box taller than a full column) keeps on either side of the cut. It guards text only: a side holding at least one figure, table, display formula or nested box is acceptable whatever its line count, so a box of pictures may leave a single one on a page. A cut inside a paragraph or list item still counts every line on each side (a figure or formula there as one line), and it also leaves at least <code>layout.boxChildSplitMinLines</code> lines of that paragraph or item on each side (two by default, or <code>splitMinLines</code> when that is lower, so 1 allows one). With the defaults a two- or three-line item is never split and a four-line one splits only two and two. With the default no box breaks leaving a lone text line at the foot of a column or at the head of the next; when no cut satisfies the minimum the box moves whole. (Before postext 1.5 a cut inside a paragraph checked only the lines of the whole side, so a two-line item could split one and one when other lines of the box made up the minimum.)</td>
+      <td>Minimum text lines required on each side of a split (when <code>keepTogether: false</code> or when an indivisible box exceeds a full column). Applies to text only: a fragment holding a figure, table, display formula, or nested box is always valid regardless of line count, so an image box can leave a single figure behind. Splitting inside a paragraph or list item counts every line on both sides (treating figures and formulas as one line) and also enforces at least <code>layout.boxChildSplitMinLines</code> lines of that specific paragraph or item on each side (<code>2</code> by default, capped at <code>splitMinLines</code> if lower). With the defaults, two- and three-line items never split, four-line items split only 2+2, and no fragment strands a single line; if no valid cut exists, the box moves whole. (Before postext 1.5, mid-paragraph cuts only checked the fragment's total line count, allowing a two-line item to split 1+1 whenever surrounding lines satisfied the minimum.)</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Repeat the title at the head of every continuation of a split box, followed by <code>continuedSuffix</code> ("Key points (cont.)"). The repeat takes the title style. A box without a title repeats nothing. See <a href="#marks-on-a-split-box">Marks on a split box</a>.</td>
+      <td>Repeats the box title—plus <code>continuedSuffix</code> (e.g., "Key points (cont.)")—at the top of every continuation fragment using <code>titleStyle</code>. Ignored if the box has no title. See <a href="#marks-on-a-split-box">Marks on a split box</a>.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>Text after the repeated title, in the document language (<code>locale</code>, else the hyphenation locale), like a split table's, and joined to the title as a table's is.</td>
+      <td>Suffix appended to repeated titles, localized automatically to the document language (<code>locale</code>, falling back to hyphenation locale) and formatted just like split-table continuations.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Set <code>continuesMarker</code> under the last line of every part of a split box that goes on, inside the box.</td>
+      <td>Prints <code>continuesMarker</code> inside the bottom of every non-final fragment of a split box.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>Text of that marker (a screenplay's "(MORE)"), in the box's body face and size. The default is in the document language, like a split table's: <code>'Continúa'</code> in Spanish, <code>'À suivre'</code> in French.</td>
+      <td>Label shown under continued fragments (such as "(MORE)" in a screenplay), set in the box's body font and size. Automatically localized by default—<code>'Continúa'</code> in Spanish, <code>'À suivre'</code> in French.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>Where the marker sits in the box's inner width.</td>
+      <td>Horizontal alignment of the continuation marker inside the box's inner width.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Set the marker in italics.</td>
+      <td>Sets the continuation marker in italics.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>unset</td>
-      <td>Count the boxes of this style as numbered statements: theorems, lemmas, definitions. See <a href="#numbered-statements-and-proofs">Numbered statements and proofs</a>.</td>
+      <td>Turns boxes of this style into automatically numbered statements such as theorems, lemmas, and definitions. See <a href="#numbered-statements-and-proofs">Numbered statements and proofs</a>.</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>A mark set flush right at the end of the box's last line, as a proof ends with <code>'∎'</code> or <code>'□'</code>: on the last line when it fits after a space, else on a line of its own. A box that ends in a display formula with no number takes it as the formula's tag. With maths on, the squares (∎ □ ■ ▪ ◻ ▫) are drawn from TeX's own glyphs, so a face without them (Fontsource's latin files) still prints them; with maths off they are set in the box's body face.</td>
+      <td>Symbol set flush right at the close of the box's final line—such as <code>'∎'</code> or <code>'□'</code> ending a proof. Sits on the last line when it fits after a space, or drops to its own line otherwise; if the box ends with an unnumbered display equation, the mark becomes that equation's tag. With math enabled, square QED symbols (∎ □ ■ ▪ ◻ ▫) render from TeX's own font so Latin-only web fonts never miss them; with math off, they use the box's body face.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>unset</td>
-      <td>A design in a band under the box title, across the inner width: the elements of a heading design (texts, pictures, rules, boxes), which can print the box's own content. See <a href="#box-designs">Box designs</a>.</td>
+      <td>Draws a custom design band (text, images, rules, boxes) across the box's inner width below the title, with access to the box's own text and attributes. See <a href="#box-designs">Box designs</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Corners, sides and joined tabs
 
-A box need not be a rectangle with four equal corners and one border. Since postext 1.48 a style can round some corners and not others, draw its border on some sides only, and grow its tab out of the box as one shape: the card of a textbook whose title tab and body are a single outline, drawn by the style rather than painted into a picture behind the page.
+Callout boxes don't have to be uniform rectangles. Since postext 1.48, a style can round selected corners, draw borders on individual sides, and fuse its label tab seamlessly into the box frame—the kind of textbook card whose tab and body share one continuous vector outline, with no background image required.
 
 ```ts
 calloutStyles: [
-  // Rounded at the top only, a rule over the box and a heavier foot.
+  // Rounded at the top only, with a top rule and a heavier bottom border.
   { id: 'ficha', background: { model: 'hex', hex: '#fff4d6' },
     borderRadius: { topLeft: { value: 3, unit: 'mm' }, topRight: { value: 3, unit: 'mm' } },
     border: { enabled: false, color: { model: 'hex', hex: '#c58b00' }, width: { value: 0.75, unit: 'pt' },
       sides: { top: { enabled: true }, bottom: { enabled: true, width: { value: 2, unit: 'pt' } } } } },
-  // A card whose tab grows out of its top edge.
+  // A card whose tab grows seamlessly out of its top edge.
   { id: 'tarjeta', background: { model: 'hex', hex: '#ffffff' }, borderRadius: { value: 3, unit: 'mm' },
     border: { enabled: true, color: { model: 'hex', hex: '#2a6f97' }, width: { value: 1, unit: 'pt' } },
     label: { position: 'top-left', inset: { value: 4, unit: 'mm' }, joined: true, fillet: { value: 2, unit: 'mm' },
@@ -312,17 +315,17 @@ calloutStyles: [
 ]
 ```
 
-- **Corners.** `borderRadius` is one length for the four corners, or `{ topLeft, topRight, bottomRight, bottomLeft }`. A corner left out of the object is square. The corners are those of the sheet. Two corners never take more than the side between them; each gives way in proportion.
-- **Sides.** `border.sides.top`, `right`, `bottom` and `left` take `enabled`, `color` and `width`, and each field left out is the whole border's. A box with a border on its top only is `border: { enabled: false, sides: { top: { enabled: true } } }`, or `enabled: true` with the three other sides turned off. A side's inner edge follows its width, so a rounded corner between a thin side and a thick one curves as CSS draws it.
-- **Joined tab.** With `label.joined: true` the tab and the box are one outline, one fill (the box's `background`; the tab's own `background` is not painted) and one border running round the tab. The tab stands on the edge, outside the box by its height: its `offset` must be `0` (another value is reported as `unknownConfigValue` and read as `0`). Its outer corners take the radius of the box corner it hugs, and the inside corners where it meets the box are rounded by `fillet` (default: that radius). A tab set flush with the box's side (an `inset` under half a pixel) runs straight up from that side. Give the words a colour that reads on the box's fill (`label.color`), since the tab no longer has a fill of its own. With `label.ownBackground: true` a joined tab is painted in the label's own `background`, over the box's fill and under the border, so a white tab can stand on a tinted box, or a coloured tab on a box with no fill.
-- **Tab corners.** `label.borderRadius` gives the tab corners of its own: one length, or `{ topLeft, topRight, bottomRight, bottomLeft }` on the sheet's corners, as the box's `borderRadius`. A tab apart from the box is square unless it sets them. A joined tab rounds its two outer corners with it (`topLeft` and `topRight` for a tab at the head, `bottomLeft` and `bottomRight` at the foot); unset, they take the box corner's radius. The fillets keep `fillet` either way.
-- **Bottom tabs.** `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` or `'bottom-end'` hangs the tab from the box's foot, plain or joined: it is the top tab turned over, `offset` below the foot, the `rule` along the foot. There are no side tabs: the words of a tab run across.
+- **Per-corner radii.** Pass either a single `Dimension` for all four corners or `{ topLeft, topRight, bottomRight, bottomLeft }` (referring to physical page corners; omitted corners stay square). Adjacent radii are scaled down proportionally so they never overlap along a short edge.
+- **Per-side borders.** `border.sides.top`, `right`, `bottom`, and `left` each accept `{ enabled, color, width }`, inheriting any omitted field from the top-level `border`. To border just the top edge, either set `border.enabled: false` with `sides.top.enabled: true`, or keep `enabled: true` and disable the other three sides. Inner stroke curves track each side's width smoothly across corners, matching CSS border rendering.
+- **Joined tabs.** Setting `label.joined: true` merges the tab and the box into a single silhouette sharing one fill (the box's `background`; `label.background` is ignored) and one continuous border. The tab sits flush against the edge with `offset: 0` (non-zero offsets emit `unknownConfigValue` and clamp to `0`). Its outer corners inherit the radius of the corner it hugs, while the concave inner corners where tab meets box curve by `fillet` (defaulting to that same radius). When `inset` is under half a pixel, the tab rises straight from the side edge. Because the tab shares the box fill, make sure `label.color` contrasts cleanly against the box background—or set `label.ownBackground: true` to paint `label.background` inside the tab beneath the shared border (great for a white tab atop a tinted card, or a colored tab on an unfilled box).
+- **Tab corner radii.** `label.borderRadius` gives the tab its own corner radii (one length or `{ topLeft, topRight, bottomRight, bottomLeft }` in physical corners). Detached tabs stay square unless this is set. On joined tabs, it controls the two outer corners (`topLeft` / `topRight` on top tabs, `bottomLeft` / `bottomRight` on bottom tabs; unset falls back to the box's corner radius) while `fillet` continues governing the inner joints.
+- **Bottom tabs.** Use `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'`, or `'bottom-end'` to hang a plain or joined tab beneath the box—mirroring top tabs with `offset` below the foot and `rule` along the bottom edge. (Side tabs are not supported; tab text always runs horizontally.)
 
-Every output draws these shapes: the canvas and the PDF as vector outlines, the HTML viewer and the fixed-layout EPUB with CSS per corner and per side. The reflowable EPUB writes the corners and sides in its CSS and sets a joined tab as a plain tab. A frame's `look.border.color` recolours every side, and a part palette recolours each one. A style whose corners and sides are all alike lays out as it did before.
+All renderers support these shapes: Canvas and PDF draw native vector paths, while the HTML viewer and fixed-layout EPUB emit per-corner and per-side CSS. Reflowable EPUB preserves corner radii and per-side borders in CSS and falls back gracefully to a standard detached tab for joined tabs. Both frame overrides (`look.border.color`) and part palettes recolor every active side automatically. Styles with uniform corners and borders lay out identically to previous versions.
 
 ### A glyph on the tab
 
-`label.icon` can set a character of a font instead of a picture: `kind: 'glyph'` with `glyph: '◉'`. The tab needs no picture resource, and the glyph takes the colour of the words unless it sets its own, so one style serves every tint of a book. Since postext 1.48.
+Since postext 1.48, `label.icon` can display a font character (`kind: 'glyph'`, e.g., `glyph: '◉'`) instead of an image file. No image resource is needed, and the glyph inherits the label's text color automatically—making a single style adapt cleanly across color themes.
 
 ```ts
 label: {
@@ -345,46 +348,46 @@ label: {
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
       <td>see description</td>
-      <td><code>'resource'</code> when <code>resourceId</code> is set, <code>'glyph'</code> when only <code>glyph</code> is. Written, <code>kind</code> wins: <code>kind: 'glyph'</code> sets the glyph whatever <code>resourceId</code> says.</td>
+      <td>Defaults to <code>'resource'</code> when <code>resourceId</code> is provided, or <code>'glyph'</code> when only <code>glyph</code> is set. When specified explicitly, <code>kind</code> takes precedence (e.g., <code>kind: 'glyph'</code> ignores <code>resourceId</code>).</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>The character set as the icon (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
+      <td>The character rendered as the icon (for example, <code>'◉'</code>, <code>'★'</code>, or <code>'✎'</code>).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>number</code></td>
       <td>the label's</td>
-      <td>The face and weight of the glyph: the label's own, else the headings face and <code>700</code>. A face that lacks the character falls back as the browser does; the PDF reports <code>missingGlyph</code>.</td>
+      <td>Typeface and weight for the glyph—falling back to the label's font, then the headings font at weight <code>700</code>. Missing characters use browser fallback on screen and trigger a <code>missingGlyph</code> warning in PDF export.</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>The glyph's size as a factor of the tab's text size. At <code>1</code> it shares the words' baseline; at other sizes it stays centred on the tab.</td>
+      <td>Glyph size relative to the tab's text size. At <code>1</code>, it aligns with the label's baseline; at other scales, it centers vertically inside the tab.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>the label's <code>color</code></td>
-      <td>The glyph's colour. Unset, it follows the words, and a frame's <code>look.label.color</code> recolours both.</td>
+      <td>Glyph color. Left unset, it follows the tab text color—and frame overrides via <code>look.label.color</code> recolor both together.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>gap</code></td>
       <td><code>'beside' | 'inside'</code>, <code>Dimension</code></td>
       <td><code>'beside'</code>, <code>0.3em</code></td>
-      <td>As for a picture: <code>'inside'</code> sets the glyph in the tab before the words, the tab growing by its width and the gap; <code>'beside'</code> sets it past the tab's edge. A picture's <code>width</code> and <code>tint</code> do not apply.</td>
+      <td>Matches image placement: <code>'inside'</code> places the glyph inside the tab ahead of the text (widening the tab by the glyph and gap); <code>'beside'</code> places it outside the tab edge. Image-only fields (<code>width</code>, <code>tint</code>) are ignored.</td>
     </tr>
   </tbody>
 </table>
 
-The glyph is decoration: a layout artifact in a tagged PDF, hidden from assistive technology in the HTML, and left out of the box's title in the reflowable EPUB, so the tab is read by its words alone.
+Tab glyphs are treated as purely decorative across accessible outputs: marked as layout artifacts in tagged PDFs, hidden from assistive technology in HTML, and omitted from box titles in reflowable EPUB so screen readers announce only the label text.
 
 ### Styles based on another
 
-`extends` names another style of `calloutStyles`, and every field the style leaves unset comes from it. Objects such as `padding`, `border`, `titleStyle` or `fixed` are merged key by key, so a style can change one side of the padding or the `fixed.offset` alone; a colour or a length is taken whole; `id` and `name` are never inherited. A parent may itself be based on another. A book whose boxes stand at many places keeps one style for their look and a thin style per place:
+When a book repeats the same box design in multiple spots—say, fixed badges pinned to different pages—you don't need to duplicate its visual properties. Since postext 1.39, `extends` lets a style inherit every unset field from another entry in `calloutStyles`. Nested objects (`padding`, `border`, `titleStyle`, `fixed`, and so on) merge key by key so a child can tweak a single padding side or `fixed.offset` without rewriting the whole object, while atomic values like colors and lengths replace wholesale. `id` and `name` are never inherited, and inheritance chains can be arbitrarily deep.
 
 ```ts
 calloutStyles: [
@@ -398,38 +401,42 @@ calloutStyles: [
 ]
 ```
 
-Change the look of `caja` and every box follows, each where it stands. An `extends` that names no style raises `calloutStyleExtendsUnknown` (the warning suggests the closest id, and the style stands alone with the built-in values), and styles based on each other in a loop raise `calloutStyleExtendsCycle` (they stand alone until one of them is based on a style outside the loop). In the Sandbox the **Based on** field of a box style sets it; deleting a style that others are based on writes its settings into them, so their boxes do not change. In the **Frame styles** section, merging with **Compare the look only** keeps a style whose boxes stand elsewhere as such a thin style when **Keep each box where it stands** is on (the default), so no box moves. Since postext 1.39.
+Update `caja` once and every derived box picks up the change while staying pinned where it belongs. Pointing `extends` at a nonexistent id emits `calloutStyleExtendsUnknown` (suggesting the closest matching id and falling back to built-in defaults), and circular chains emit `calloutStyleExtendsCycle` (treating involved styles as standalone until the cycle is broken).
+
+In the Sandbox, use the **Based on** control in a box style to link a parent; deleting a parent automatically materializes its settings into any children so existing boxes never shift. Under **Frame styles**, merging styles with **Compare the look only** preserves placement-specific variants as thin child styles whenever **Keep each box where it stands** (the default) is checked.
 
 ### The `:::callout` container
 
-A `:::callout{type="<id>"}` line opens the box and a bare `:::` line closes it. The fence accepts five attributes — `type` (the style id), `title` (overrides the style's title), `span`, `placement` and `columns` (override the style's values) — and the content in between is laid out inside the box: an optional title, then the paragraphs, lists, blockquotes, formulas or resource embeds, each typeset with the style's `body` / `lists` typography (headings keep their usual styles). Margins between children collapse as in the running text; the interior leaves the baseline grid, and the flow snaps back onto it after the box with at least `marginBottom` below (the grid wins; the margin is a minimum — the same convention resources follow). A style with `snapToGrid: false` keeps the exact `marginBottom` instead, and the text after the box stays off the grid until the next heading or list end. A heading immediately before a callout keeps with it.
+Open a callout with `:::callout{type="<id>"}` and close it with a bare `:::` line. The fence supports up to six attributes: `type` (selects the style id), `title` (overrides the style's default title), `span`, `placement`, `columns` (override the style's placement fields), and `label` (prints on the style's label tab—ignored unless the style configures `label`).
 
-Limits in this version:
+Everything inside the fence—optional title, paragraphs, lists, blockquotes, formulas, and resource embeds—renders with the style's `body` and `lists` typography, while headings retain their document styles. Child margins collapse just like running prose. The interior leaves the baseline grid, and following prose snaps back onto the grid with at least `marginBottom` below (the grid wins; `marginBottom` acts as a floor, matching figures and tables). Setting `snapToGrid: false` keeps the exact `marginBottom` instead, leaving following prose off-grid until the next heading or list end. A heading placed immediately before a callout stays glued to it.
 
-- A callout is kept whole unless its style sets `keepTogether: false`. When it does not fit the remaining column space it moves whole to the next column or page — also out of an empty column that float bands or a band cap have cut short, as long as a full column would hold it. A box taller than a full column splits instead, like a splittable one; only one that no cut can split (a figure or table taller than the column, or a `splitMinLines` no cut satisfies) is placed anyway and overflows; the layout then records a `calloutOverflow` warning (`VDTDocument.warnings`), which the sandbox lists. A `:::columns` group is cut like the box around it, between its sub-columns (since postext 1.25); it stays whole, and can overflow the same way, only with `layout.flowColumns: false` or inside a nested box. A splittable box leaves the part that fits behind — whole children, or the lines of a paragraph down to `splitMinLines` on each side (a figure, table or display formula alone is enough for a side) — and continues in a box without icon on the next column or page, without the title unless the style repeats it, and optionally with a marker under the part it leaves (see [Marks on a split box](#marks-on-a-split-box)).
-- Floats yield to an unbreakable box. When the block right after a figure's reference is a `keepTogether` callout, the figure does not take a slot that would leave the box no column of the current band to land in (the referencing column, or an empty one after it, that held the box before the float): it moves on to its next slot, usually the next page, and the box stays in flow — as a compositor would set it, rather than pushing the box off the page and leaving the column with the figure alone.
-- `span: 'page'` in a multi-column layout makes the box a **span block**: it is laid out at the full content width and splits the page into column bands — the text columns above it are closed at the cut line, the box takes its own full-width column, and a fresh band of text columns opens below it, so the flow continues under the box in every column. Where the columns are *level* — at the top of a page, right below a `span: 'page'` opener heading, right below another span block, or right below a top float band — the box simply cuts there. Arriving mid-page, with the columns uneven, it is set the way a compositor would: the text above it is cut level across all columns (the engine re-runs placement with the band's columns shortened to the same number of grid lines, so the text overflows from column to column naturally and every orphan, widow and keep-with-next rule still applies), the box spans the page, and the columns resume below it. The cut takes a couple of extra placement passes; when the cut line would leave no room for the box plus the widow minimum of body lines below it, or no arrangement fits after a few attempts, the box moves to the top of the next page. The text above keeps to the cut: a paragraph that cannot start in the few lines that a column under a figure has left above the cut goes on to the next column (the figure then stands alone in its column), and when a block would still run past the cut, the cut is taken a line lower rather than where that block ends. A split box that opens the band is cut there too, so its rest never runs past the cut. With `headings.balancing.beforeSpan` (the default) the band it leaves is cut level behind it — like a chapter's closing band — and, when the style allows splitting (`keepTogether: false`), the part of the box that fits under the levelled columns closes the page and the rest opens the next one; with `beforeSpan: false` the page it leaves is simply balanced as usual, without forcing a page break. A heading right before a span block does not travel with it. In single-column layouts `span: 'page'` is simply inline.
-- `placement: 'fixed'` takes the box out of the flow: it is laid out (`width: 'auto'` shrink-wraps the title; `'fill'` takes the width of the text column under the anchor point) and pinned to the page where it occurs in the flow at the position `fixed.anchor` / `fixed.offset` describe — the bottom-left corner of the content area by default. The text columns it covers give up that zone (cut from the bottom, or from the top when the column is still empty), exactly like a float band; when the zone already holds text, a float or a span block, the box moves to the next page. A fixed box that closes the chapter (the next block is a chapter opener, a `:::part`, a float-barrier box or the end of the document) first levels the columns above it (`headings.balancing.trailing`), so a short closing page ends level with the badge beneath. Frame and children live in `page.floats` and render outside the column clip in every backend.
-- `placement: 'top' | 'bottom'` **floats** the box like a resource: it leaves the flow where it occurs and takes the first free band after that point — the foot of the current page (`'bottom'`), or the head / foot of the next page the flow opens — at the column width (`span: 'column'`) or the full content width (`span: 'page'`); the text after it fills the page it left. Its frame and children go to `page.floats`, as a fixed box does. A floated box heading a fresh page is set before the figures waiting for that page, and a figure cited on an earlier page that then fits under it takes the rest of that page even when fewer than three text lines would remain (a gallery page: box plus figure, no text between them). A `span: 'side'` box never floats: it stacks beside the text whatever its placement. With `columns` above 1 (in the style or as the fence's attribute, since postext 1.18) a `span: 'column'` box takes that many adjacent columns: the head of a run of empty columns that start level, or the foot of the current column and of the empty ones after it, as in `:::callout{placement="top" columns="2"}`.
-- `width: 'auto'` shrink-wraps the title only; children are ignored.
-- A `:::callout` nested inside another callout is a box of its own: it is laid out with its own style (background, border, radius, padding, stripe, title, icon, marker, label, typography) at the full inner width of its parent and stacks as one child of it, its `marginTop` / `marginBottom` collapsing with its neighbours. Its `span` and `placement` (fence or style) are ignored — a nested box always flows inside its parent — and so are `floatBarrier` and `snapToGrid`. Boxes nest to any depth and may sit inside a `:::columns` group (each one whole, in one column). When the parent splits, the cut falls before or after a nested box, or inside it when the nested style allows splitting; every fragment redraws the frames it cuts through, and a nested box continued from the previous fragment drops its title and icon, like a top-level continuation.
-- A `:::columns{count=N}` … `:::` group among the children lays those children out in `N` columns of equal width, `columnGap` apart, inside the box: the run is cut at the block or line boundaries that level the columns best (a paragraph or list item cut mid-way continues at the head of the next column without its bullet), every column starts at the group's top and the group is as tall as its tallest column; the children after it return to the full width. A box that splits (`keepTogether: false`, or taller than a column) cuts inside a group too, between its columns: a snake group fills its columns in turn and goes on in the next fragment, a parallel one (`breaks`) goes on stream by stream (since postext 1.25; see [Document format › `:::columns`](/en/docs/document-format-directives#columns)). A `gap` on the fence replaces `columnGap` for that group, and `rule` draws a rule down each gutter. Use it for a two-column summary of key points, or the tables of a wide box set side by side.
-- The fence's sixth attribute, `label`, prints on the style's label tab (see `label` above) — `:::callout{type="box" label="BOX 1-1" title="The octet rule"}`; without a `label` style the attribute is ignored.
+Layout behavior and limits in this version:
 
-In the VDT the box is a `type: 'callout'` frame block whose decoration (background, stripe, icon, title) lives on `designOverlay`, followed by its child blocks in the same column; the frame and every child carry the fence's `containerId`. A nested box is a `type: 'callout'` frame of its own among the children, followed by its blocks; they keep the top-level fence's `containerId` (placement and balancing still see one unit) and add `calloutPath`, the container ids of the nested fences around them, outermost first (a nested frame's own id is the last entry). The tagged PDF gives each nested box a `Div` inside its parent's. Icon images resolve like resource images: the canvas image registry, the HTML `resourceImageUrl` option and the PDF `resourceBytes` provider. The reflowable EPUB writes the icon first in its box, hidden from assistive technology, and floats it where the page draws it: over a side stripe, in a column of its own or on a top corner; a vertical book places it along its lines. A picture painted in one colour (`tint`, a `#rrggbb` colour) goes into the book as a copy of the SVG in that colour; a bitmap keeps its own colours there.
+- **Keeping boxes together vs. splitting.** A callout moves whole to the next column or page unless its style sets `keepTogether: false`—including skipping an empty column shortened by float bands or a band cap whenever a full column can hold it. A box taller than a full column splits automatically using the `keepTogether: false` rules. Only an unsplittable box (such as an oversized figure/table or a `splitMinLines` constraint no cut can satisfy) stays put and overflows, recording a `calloutOverflow` warning in `VDTDocument.warnings` (surfaced in the Sandbox). Since postext 1.25, a `:::columns` group inside a splittable box splits cleanly across its sub-columns; it stays whole—and can overflow—only when `layout.flowColumns: false` or inside a nested box. When a box splits, the fitting part closes the current column (at whole blocks or mid-paragraph down to `splitMinLines` per side; a figure, table, or display formula satisfies a side on its own) and the remainder resumes at the next column or page without the icon, without the title unless `repeatTitle` is set, and optionally with a continuation marker underneath (see [Marks on a split box](#marks-on-a-split-box)).
+- **Floats yield to unbreakable boxes.** If a `keepTogether` callout follows immediately after a figure reference, the figure won't steal a float slot that would push the box out of the current column band (either the referencing column or a subsequent empty column that would otherwise hold it). Instead, the figure defers to its next slot—typically the next page—so the box stays smoothly in flow.
+- **Full-width span blocks (`span: 'page'`).** In multi-column layouts, a `span: 'page'` box becomes a full-width **span block**, slicing the page into horizontal column bands: columns above close cleanly at the cut line, the box spans the content width, and a fresh band of columns opens underneath. At any naturally level point (top of a page, right below a `span: 'page'` chapter opener, another span block, or a top float band), it drops right in. Arriving mid-page with uneven columns, Postext levels the columns above it the way a compositor would—re-running placement with every column shortened to the same grid height while preserving orphan, widow, and keep-with-next rules—then places the box and resumes columns below. If the cut wouldn't leave room for the box plus the widow minimum of body lines beneath it (or no valid cut converges after a few passes), the box moves to the top of the next page. Text above respects the cut strictly: a paragraph that can't open in a few spare lines beneath a figure moves to the next column (leaving the figure alone), if a block would still cross the cut the cut steps down one line rather than trailing the block, and a split box opening the band cuts cleanly at the line too. With `headings.balancing.beforeSpan` enabled (the default), the band left behind levels off like a chapter end and a splittable box (`keepTogether: false`) fills the remainder of the page before continuing on the next; with `beforeSpan: false`, the page balances normally without forcing a break. Headings directly ahead of a span block do not travel with it. In single-column layouts, `span: 'page'` behaves as a standard inline block.
+- **Fixed boxes (`placement: 'fixed'`).** Fixed boxes step outside the text flow (`width: 'auto'` shrink-wraps the title; `'fill'` takes the width of the column beneath the anchor) and pin to their originating page using `fixed.anchor` and `fixed.offset` (defaulting to the bottom-left of the content area). Any text columns beneath the box yield that vertical zone (trimmed from the bottom, or from the top if the column is still empty) just like a float band; if that zone is already occupied by text, a float, or a span block, the box moves to the next page. When a fixed box closes a chapter—followed by a chapter opener, `:::part`, float-barrier box, or document end—Postext levels the columns above it first (`headings.balancing.trailing`) so the closing page finishes cleanly over the badge. Fixed boxes live in `page.floats` and render outside column clips in every backend.
+- **Floated boxes (`placement: 'top' | 'bottom'`).** Floated boxes leave the flow where written and claim the first open top or bottom band at or after their reference—at single-column width (`span: 'column'`) or page width (`span: 'page'`)—while surrounding prose fills the vacated space. Like fixed boxes, they live in `page.floats`. A floated box heading a new page takes priority ahead of waiting figures; if an earlier-cited figure still fits underneath it, Postext pairs them on a gallery page even when fewer than three lines of prose remain. Side boxes (`span: 'side'`) never float—they always stack beside text. Since postext 1.18, setting `columns` above `1` on a `span: 'column'` floated box (in style or fence, such as `:::callout{placement="top" columns="2"}`) spans that many adjacent columns at the head of level empty columns or across the foot of the current and following empty columns.
+- **Shrink-wrapped titles (`width: 'auto'`).** Sizes the box to its title alone and ignores any child content.
+- **Nested callouts.** Placing one `:::callout` inside another creates an independent child box styled with its own background, border, radii, padding, stripe, title, icon, marker, label, and typography at its parent's full inner width. Its vertical margins collapse with adjacent siblings, while `span`, `placement`, `floatBarrier`, and `snapToGrid` are ignored (nested boxes always flow inline). Callouts nest to any depth and work inside `:::columns` groups (staying intact within a single sub-column). When a parent box splits, the cut may land before, after, or inside a nested box (if the nested style permits splitting); every fragment redraws all enclosing frames, and continued nested boxes drop their title and icon just like top-level continuations.
+- **Multi-column box interiors (`:::columns`).** A `:::columns{count=N}` … `:::` block divides its children into `N` equal-width columns separated by `columnGap` (overridable per group via `gap`, with optional gutter lines via `rule`). Postext balances column heights across block and line boundaries (a split paragraph or list item resumes at the top of the next column without repeating its bullet), sizes the group to its tallest column, and restores full width underneath. Splittable boxes (`keepTogether: false`, or taller than a column) also split inside `:::columns` groups—flowing column by column for snake groups or stream by stream for parallel (`breaks`) groups (since postext 1.25; see [Document format › `:::columns`](/en/docs/document-format-directives#columns)). Great for two-column key-point summaries or side-by-side tables.
+- **Label tabs (`label`).** Passing `label="BOX 1-1"` (e.g., `:::callout{type="box" label="BOX 1-1" title="The octet rule"}`) prints that text in the style's label tab; ignored if the style defines no `label`.
+
+In the Virtual Document Tree, a callout appears as a `type: 'callout'` frame block (carrying its background, stripe, icon, and title on `designOverlay`) followed by its child blocks in the same column, all tagged with the fence's `containerId`. Nested boxes add their own `type: 'callout'` frame and children sharing the top-level `containerId` (so placement and column balancing still treat the whole structure as one unit) plus a `calloutPath` array listing enclosing container ids from outermost to innermost. Tagged PDF maps each nested box to a nested `Div`. Icon resources resolve through the standard image pipeline—the Canvas image registry, HTML's `resourceImageUrl`, and PDF's `resourceBytes`. Reflowable EPUB emits icons first inside the box (hidden from assistive technology) and floats them over side stripes, into icon columns, or onto top corners (or inline along vertical lines in vertical books); tinted `#rrggbb` SVGs are embedded as recolored SVG copies, while bitmaps retain their original colors.
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
-// => every inherited field filled from the resolved sections; the optional
-//    locale picks the language of the continuation strings
+// => fills every inherited field from the resolved sections;
+//    the optional locale selects localized continuation strings
 
 const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
-// => undefined for the built-in `note` default; static defaults dropped
+// => returns undefined for the built-in `note` default; drops static defaults
 ```
 
 ### Numbered statements and proofs
 
-A style with `numbering` counts its boxes, as LaTeX's `amsthm` counts theorem environments (since postext 1.19). Each box prints its label and number — "**Theorem 2.**" opening its first paragraph — and the fence's `title` follows the number in parentheses: `:::callout{type="theorem" title="Bradley–Terry"}` opens with "**Theorem 2** (Bradley–Terry)**.**". A box opened with an identifier (`{#thm:main}`) is a target of cross-references, which print "Theorem 2" (`:ref{id="thm:main"}`), and `\ref{thm:main}` or `style=number` prints 2.
+Since postext 1.19, adding `numbering` to a callout style turns it into an automatically numbered statement environment—just like LaTeX's `amsthm` for theorems, lemmas, corollaries, and definitions. Each box prints its label and counter (**Theorem 2.** at the start of its first paragraph), appending any fence `title` in parentheses: `:::callout{type="theorem" title="Bradley–Terry"}` renders as **Theorem 2** (Bradley–Terry)<strong>.</strong> Give the fence an id (`{#thm:main}`) to target it with cross-references: `:ref{id="thm:main"}` prints "Theorem 2", while `\ref{thm:main}` or `style=number` prints "2".
 
 <table>
   <thead>
@@ -445,42 +452,42 @@ A style with `numbering` counts its boxes, as LaTeX's `amsthm` counts theorem en
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>The word before the number: <code>'Theorem'</code>, <code>'Lemma'</code>, <code>'Definición'</code>.</td>
+      <td>Prefix word printed before the number, such as <code>'Theorem'</code>, <code>'Lemma'</code>, or <code>'Definición'</code>.</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
       <td>the style's <code>id</code></td>
-      <td>The counter the boxes advance. Styles that name one counter share it, as <code>\newtheorem&#123;lemma&#125;[theorem]</code> does: Theorem 1, Lemma 2, Theorem 3. <code>'equation'</code> counts with the labelled equations. <code>false</code> prints the label with no number (a proof's "<em>Proof.</em>").</td>
+      <td>Counter sequence incremented by this style. Multiple styles naming the same counter share one sequence—just like <code>\newtheorem&#123;lemma&#125;[theorem]</code> (Theorem 1, Lemma 2, Theorem 3). Pass <code>'equation'</code> to share numbering with labelled equations, or <code>false</code> to print an unnumbered label (such as a proof's <em>Proof.</em>).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>As a resource type's: <code>'&#123;h1&#125;.&#123;n&#125;'</code> with <code>resetOn: 'h1'</code> numbers Theorem 2.1, 2.2… by chapter; <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> with <code>'h2'</code> by section. A counter shared by several styles counts on whatever their templates print. A token takes a style after a colon, as a resource type's does: <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> prints <em>Theorem A.1</em> in a lettered appendix.</td>
+      <td>Works identically to resource numbering: <code>'&#123;h1&#125;.&#123;n&#125;'</code> with <code>resetOn: 'h1'</code> produces Theorem 2.1, 2.2… per chapter; <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> with <code>'h2'</code> resets per section. Shared counters advance together regardless of individual templates. Tokens support format suffixes after a colon—for example, <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> renders <em>Theorem A.1</em> in lettered appendices.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code> opens the box's first paragraph with the label (a box that opens with a list, a formula or another box gets a paragraph for it); <code>'title'</code> makes the label the box's title, in its <code>titleStyle</code>: "Theorem 2 (Bradley–Terry)".</td>
+      <td><code>'runIn'</code> prepends the label directly onto the box's opening paragraph (creating one if the box begins with a list, formula, or nested box); <code>'title'</code> promotes it to the box's title line in <code>titleStyle</code> ("Theorem 2 (Bradley–Terry)").</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>The face of the run-in label and its suffix, whatever the box's body: an italic body (<code>body.italic</code>) keeps an upright label upright. The title in parentheses is set upright in the regular weight.</td>
+      <td>Font styling for the run-in label and suffix, independent of box body styling—so an upright bold label stays upright even inside an italic theorem body (<code>body.italic: true</code>). Parenthetical titles always set upright in regular weight.</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Set after the run-in label and its title.</td>
+      <td>Punctuation appended after the run-in label (and parenthetical title, if present).</td>
     </tr>
   </tbody>
 </table>
 
-A proof is a style with an unnumbered label and an end mark:
+A proof style simply pairs an unnumbered italic label with a QED `endMark`:
 
 ```ts
 calloutStyles: [
@@ -492,29 +499,29 @@ calloutStyles: [
 ]
 ```
 
-In a book laid out chapter by chapter the counters go on from the previous chapter (`LayoutContinuation.statementCounters`, which `continuationAfter` fills), and the book outline gives each numbered box's anchor its label (`OutlineEntry.numberLabel`), so a reference from another chapter prints it.
+In multi-chapter books built chapter by chapter, counters carry over seamlessly via `LayoutContinuation.statementCounters` (populated by `continuationAfter`), and the book outline stores each numbered box's label in `OutlineEntry.numberLabel` so cross-chapter references resolve accurately.
 
 ### Typography inside a box
 
-A box sets its content with its own `body` and `lists` typography; everything else keeps the document's styles:
+A callout's `body` and `lists` properties override running-text typography inside the box, while specialized elements inherit their document-wide styles:
 
-- **Paragraphs** take the box's `body`: face, size, leading, colour, emphasis colours, weights, `italic`, `smallCaps`, alignment, hyphenation, indent and paragraph spacing. A field left unset inherits `bodyText`. An inherited emphasis colour keeps its palette link, so bold, italics and `:ref` labels in a box change with `colorPalette` as they do outside it. (Up to postext 1.4 bold in a box stayed `#295AA3` whatever the Main Color was.)
-- **Bullet lists** take the box's `lists` (bullet character, colour, glyph size, weight and face, indent, gap, item spacing, margins) over `unorderedLists`, and their text is the box's body text. A `lists.bulletChar` or `lists.color` that differs from the document's (`unorderedLists`) replaces the bullet or colour of every level; one that repeats it, or is left unset, leaves each level its own (`unorderedLists.levels`), so nested dashes survive in the box.
-- **Ordered lists** take `lists.indent`, `gap` and `itemSpacing`, and `lists.color` whenever the style sets it — also when it is the document's bullet colour; a style that leaves it unset keeps the numbers in `orderedLists.color`. (Up to postext 1.4 the colour reached the numbers only when it differed from `unorderedLists.color`, so setting it to that very colour did nothing.) The number itself — its face, size and separator — comes from the global `orderedLists`, since `lists` has bullet fields only: style a box's numbers there.
-- **`:::paragraphs` inside a box** use their paragraph style, in nested boxes too. The fields the style leaves unset inherit the document's `bodyText`, not the box's `body` (nor its italics or small capitals).
-- **`:::columns` groups** have no style of their own: every column shares the box's body and list typography, and `columnGap` sets the gap between them.
-- **Blockquotes** take the box's body face, size and weights (italic and grey, as in the running text), and its small capitals. **Headings** keep the heading styles; **display formulas** the math settings.
-- **Figures and tables** keep the document's caption and table styles, at the box's inner width; their regular and bold weights follow the box's `body` weights.
-- **Chips** keep their chip style; an `em` size is read against the box's body size.
-- **`:::space`** is measured in the box's body lines (see [`:::space`](/en/docs/document-format-directives#space) for where it is dropped).
-- **A nested box** takes its own style in full; its `span`, `placement`, `floatBarrier` and `snapToGrid` are ignored.
+- **Paragraphs** use the box's `body` settings (font family, size, leading, color, emphasis colors, weights, `italic`, `smallCaps`, alignment, hyphenation, indents, and paragraph spacing), falling back to `bodyText` for any unset field. Inherited emphasis colors keep their palette links, so bold text, italics, and `:ref` labels adapt whenever `colorPalette` changes. (Up to postext 1.4, bold text inside boxes stayed fixed at `#295AA3` regardless of the active Main Color.)
+- **Unordered lists** layer the box's `lists` settings (bullet character, color, glyph size/weight/family, indent, gap, item spacing, and margins) over `unorderedLists`, with item copy set in the box's body style. Setting `lists.bulletChar` or `lists.color` to a value different from `unorderedLists` overrides every nesting level; repeating the document value or omitting it preserves per-level styling from `unorderedLists.levels` (keeping nested dashes intact).
+- **Ordered lists** inherit `lists.indent`, `gap`, and `itemSpacing`, plus `lists.color` whenever explicitly specified—even if it matches the document's bullet color (omitting `lists.color` keeps `orderedLists.color`; up to postext 1.4, setting `lists.color` equal to `unorderedLists.color` had no effect on numbers). Number font, size, and separator always come from global `orderedLists`, because `lists` configures bullet glyphs only.
+- **`:::paragraphs` blocks inside a box** apply their named paragraph style (including inside nested boxes). Unset fields inherit from the document's `bodyText`, not from the enclosing box's `body` (so box-level italics or small caps won't bleed in).
+- **`:::columns` groups** inherit the box's body and list typography across every column, separated by `columnGap`.
+- **Blockquotes** use the box's body face, size, weights, and small caps (staying italic and grey as in running text). **Headings** keep document heading styles, and **display formulas** keep document math settings.
+- **Figures and tables** keep document caption and table styles constrained to the box's inner width, matching regular and bold weights to the box's `body` weights.
+- **Chips** keep their chip style, resolving `em` units against the box's body font size.
+- **`:::space`** measures vertical space in the box's body lines (see [`:::space`](/en/docs/document-format-directives#space) for collapse rules).
+- **Nested callouts** apply their own full style while ignoring `span`, `placement`, `floatBarrier`, and `snapToGrid`.
 
-**Hanging notes.** Notes under a table, a numbered legend or a list of sources hang their marker in front of the text: the marker at the box's inner edge, the text and every turnover line a little further in. `body.hangingIndent` (since postext 1.71) does it for every paragraph of a box or a frame of that style:
+**Hanging notes.** Table footnotes, numbered legends, and source notes often hang a short marker out at the box's inner edge while aligning the text—and every wrapped turnover line—a fixed distance inward. Since postext 1.71, `body.hangingIndent` handles this across every paragraph of a box (or composed-page frame using that style):
 
-- **A length** sets every line but the first that far from the box's inner edge, as a paragraph style's `hangingIndent` (see [Paragraph styles](/en/docs/configuration-styles#paragraph-styles)). The first line starts at the edge, or at `body.firstLineIndent` when the style sets it itself; a first-line indent inherited from `bodyText` gives way.
-- **`true`** reads `body.firstLineIndent` as the indent of every line but the first, as `bodyText.hangingIndent` does in the running text; `false` sets the box unhung in a book whose body text hangs. Unset, the box takes `bodyText.hangingIndent`.
+- **A `Dimension` length** indents every line after the first by that exact distance from the inner edge, matching a paragraph style's `hangingIndent` (see [Paragraph styles](/en/docs/configuration-styles#paragraph-styles)). The first line starts flush at the edge—or at `body.firstLineIndent` if explicitly set on the box (any first-line indent inherited from `bodyText` is suppressed).
+- **`true`** reinterprets `body.firstLineIndent` as the indent for turnover lines, matching `bodyText.hangingIndent`; `false` disables hanging inside a document whose body text hangs. Left unset, the box inherits `bodyText.hangingIndent`.
 
-A tab stop at the same length takes the text after the marker to the turnovers' edge, whatever the marker's width:
+Pair `hangingIndent` with a matching tab stop so text after any marker snaps straight to the turnover column regardless of marker width:
 
 ```ts
 calloutStyles: [{
@@ -536,14 +543,14 @@ calloutStyles: [{
 :::
 ```
 
-Each note is a paragraph of its own; the tab between marker and text can be a tab character or `:tab`. The asterisk is escaped, because `*` and a tab at the start of a line open a list item. The lines are measured that way, so the canvas, the PDF, the display list and the EPUB (as `padding-inline-start` with a negative `text-indent`) set them alike, and a Word export writes the same hang. List items keep their own hang (`lists.indent`, `lists.gap`), and a paragraph in a `:::paragraphs` fence keeps its style's. A negative `firstLineIndent` still counts as `0`: the first line cannot start in the box's padding. A blockquote inside a box hangs with the box when `hangingIndent` is `true`; with a length, only the box's own paragraphs hang.
+Write each note as its own paragraph, separating the marker from its text with a literal tab or `:tab` (escape leading asterisks with `\*` so Markdown doesn't parse them as bullet items). Because Postext measures hanging indents directly during line breaking, Canvas, PDF, display lists, EPUB (via `padding-inline-start` and negative `text-indent`), and Word export all match. List items keep their own hang (`lists.indent` and `lists.gap`), and `:::paragraphs` blocks keep their own paragraph style's hang. Negative `firstLineIndent` values clamp to `0` so text never spills into box padding. Blockquotes inside a box inherit the hang when `hangingIndent` is `true`, whereas an explicit length applies only to the box's own paragraphs.
 
 ### Marks on a split box
 
-When a box splits across columns or pages (`keepTogether: false`, or a box taller than a column), each part after the first opens without the title and the icon, and by default nothing tells the reader that the box goes on. Two options add the marks a book or a script uses:
+By default, when a callout breaks across columns or pages (`keepTogether: false`, or a box taller than one column), continuation fragments omit the title and icon without signaling the split. Two options add traditional editorial continuation cues:
 
-- **`repeatTitle: true`** repeats the title at the head of every continuation, followed by `continuedSuffix` — "Key points (cont.)" by default. The repeat takes the title style, so with `textTransform: 'uppercase'` it gives a screenplay's "HAMLET (CONT'D)". The icon and the label tab stay on the first part.
-- **`continuesMarkerEnabled: true`** sets `continuesMarker` — "Continued", or "Continúa" in a Spanish document — under the last line of every part that goes on, inside the box, in the box's body face and size: italic unless `continuesMarkerItalic` is `false`, flush right unless `continuesMarkerAlign` says `'left'` or `'center'`. The marker takes room in the part it closes, and the cut is chosen so that it fits.
+- **`repeatTitle: true`** reprints the box title plus `continuedSuffix` (default `"Key points (cont.)"`) at the head of every continuation fragment using `titleStyle`—so pairing it with `textTransform: 'uppercase'` yields screenplay cues like `"HAMLET (CONT'D)"`. The icon and label tab remain on the opening fragment only.
+- **`continuesMarkerEnabled: true`** adds `continuesMarker` (localized by default: `"Continued"` in English, `"Continúa"` in Spanish) inside the bottom of every continued fragment in the box's body font and size—italic unless `continuesMarkerItalic: false`, and flush right unless `continuesMarkerAlign` is `'left'` or `'center'`. The line breaker reserves space for the marker when choosing where to split.
 
 ```ts
 calloutStyles: [{
@@ -565,11 +572,11 @@ A speech long enough to run over the foot of the page…
 :::
 ```
 
-The part that closes the page ends with "(MORE)", and the next page opens with "HAMLET (CONT'D)". Both are pagination furniture: in an accessible PDF they are artifacts and in the HTML they are hidden from assistive technology, so the title is read once. In the VDT they are `designOverlay` text blocks flagged `artifact: true`.
+Here the page-ending fragment closes with `(MORE)` and the next page opens with `HAMLET (CONT'D)`. Both markers are treated as pagination furniture: tagged as PDF artifacts, hidden from assistive technology in HTML, and stored on `designOverlay` with `artifact: true` in the VDT so screen readers never read the title twice.
 
 ### Box designs
 
-`design` lays out the elements of a heading design (texts, pictures, rules, boxes; see [Span and advanced design](/en/docs/configuration-headings#span-and-advanced-design)) in a band under the box title, across the box's inner width. The box's content follows the band, with the title's gap between them. A box split across columns or pages draws the band on its first part only. Since postext 1.45.
+Since postext 1.45, `design` lets you attach a full heading-style design band (text, images, rules, and nested boxes; see [Span and advanced design](/en/docs/configuration-headings#span-and-advanced-design)) across the inner width of a callout directly beneath its title. Normal child content resumes underneath the band separated by `titleStyle.gap`. If a box splits across columns or pages, its design band renders on the first fragment only.
 
 <table>
   <thead>
@@ -585,40 +592,40 @@ The part that closes the page ends with "(MORE)", and the next page opens with "
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A design is on once set; <code>false</code> keeps it in the style without drawing the band.</td>
+      <td>Active automatically once <code>design</code> is configured; set <code>false</code> to keep the definition in config without drawing it.</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>The elements, laid out against the band: <code>anchor.to: 'container'</code> is the band, from under the title across the inner width. The <code>'page'</code> and <code>'bleed'</code> anchors are not read in a box.</td>
+      <td>Design elements anchored against the band: <code>anchor.to: 'container'</code> targets the inner band below the title (<code>'page'</code> and <code>'bleed'</code> anchors are ignored inside boxes).</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>unset</td>
-      <td>The least height of the band. Without it the band is as tall as its elements reach; elements with <code>reserve: false</code>, and those anchored to the middle or the foot of the band, do not count.</td>
+      <td>Minimum height of the band. When omitted, the band shrinks to fit its elements (excluding elements with <code>reserve: false</code> or anchored to the middle or bottom of the band).</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>The design prints the box's content (<code>&#123;boxText&#125;</code>), and the box does not set it again under the band. A box whose design sets its content never splits: it moves whole to the next column or page.</td>
+      <td>When <code>true</code>, the design itself renders the box's prose (typically via <code>&#123;boxText&#125;</code>) and the box suppresses normal body rendering below the band. Boxes with <code>setsContent: true</code> never split—they always move whole.</td>
     </tr>
   </tbody>
 </table>
 
-The texts of the design read these placeholders:
+Text elements inside a box design support these placeholders:
 
-- `{titleText}`: the title the box prints, the fence's `title` or else the style's.
-- `{boxText}`: the box's content as plain text, one paragraph or list item per line. Blank ones are left out.
-- `{boxText.<n>}`: the `n`-th paragraph or list item, counted from 1; empty when the box has fewer.
-- `{attr.<key>}`: an attribute written on the fence. Any name serves, besides the ones the fence reads itself: `:::callout{type="card" kicker="Note"}` gives `{attr.kicker}` the value `Note`. A missing attribute prints nothing.
-- the document's `{title}`, `{subtitle}`, `{author}` and `{publishDate}`.
+- `{titleText}`: The rendered box title (fence `title` attribute, falling back to the style's `title`).
+- `{boxText}`: The box's body as plain text, one paragraph or list item per line (blank items omitted).
+- `{boxText.<n>}`: The `n`-th paragraph or list item (1-based; empty if the box has fewer items).
+- `{attr.<key>}`: Any custom attribute written on the fence beyond Postext's built-in attributes—for instance, `:::callout{type="card" kicker="Note"}` populates `{attr.kicker}` with `Note` (missing attributes expand to empty).
+- Standard document placeholders: `{title}`, `{subtitle}`, `{author}`, and `{publishDate}`.
 
-A picture's `resourceId` takes the same placeholders, so each box can draw a resource of its own. Only a box design reads `{boxText}`; a heading design prints nothing for it.
+Image `resourceId` fields accept the same placeholders so each box can pull in its own asset. (`{boxText}` is exclusive to box designs; heading designs expand it to nothing.)
 
-With `setsContent: true` one style serves every box of the same shape, each with its own words. In a handwriting workbook each practice row is a box whose content is the word to copy: the design prints the word in a school face, then sets it again in dots to trace (`dotted`), as many times as the row holds (`repeat`; see [Inline marks and outlines](/en/docs/configuration-headers-footers#inline-marks-and-outlines)).
+Pairing `setsContent: true` with `{boxText}` lets one reusable style generate structured cards or exercises straight from simple Markdown. In a handwriting workbook, for example, each callout holds a single practice word: the design prints the model word on the left, then repeats dotted tracing copies across the row (`dotted` and `repeat`; see [Inline marks and outlines](/en/docs/configuration-headers-footers#inline-marks-and-outlines)):
 
 ```ts
 calloutStyles: [{
@@ -649,6 +656,6 @@ sun
 :::
 ```
 
-The first row prints *cat* followed by a row of dotted copies of *cat*, the second the same with *sun*, and neither word is set again under its band. Changing the word in the Markdown changes the model and every copy. With `setsContent` left `false` the design reads `{boxText}` all the same, and the content is set under the band.
+The first box sets *cat* followed by a row of dotted *cat* tracing guides; the second does the same for *sun*, without repeating the raw Markdown underneath. Edit the word in Markdown and both the model and every dotted copy update automatically. If you leave `setsContent: false`, the design can still read `{boxText}` while the box also renders its normal body below the band.
 
-In the VDT the band's elements are design blocks on the frame's `designOverlay`, beside the title.
+In the VDT, band elements appear as design blocks on the callout frame's `designOverlay`, alongside the title.

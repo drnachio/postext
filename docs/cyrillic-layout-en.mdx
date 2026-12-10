@@ -3,25 +3,27 @@
 export const metadata = {
   title: 'Cyrillic layout',
   sidebarTitle: 'Cyrillic layout',
-  description: 'How Postext sets Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and the other languages written in Cyrillic: hyphenation, words kept together, dialogue, notes counted by page, table titles, letter numbering, number words, citations to GOST, sheet formats and spines',
+  description: 'How Postext typesets Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, and other Cyrillic-script languages: hyphenation, word ties, dialogue dashes, per-page footnotes, table titles, alphabetic numbering, GOST citations, and sheet formats.',
   lang: 'en',
   lastUpdated: '2026-12-02',
   readingTime: '14 min',
   order: 35,
-  plainSummary: "This page explains how Postext lays out books in Russian and in the other languages written with Cyrillic letters. The document's language sets most of it: where words are divided, which short words stay with the next one, how notes are numbered and how tables are titled. Each language follows its own custom, so a Serbian book does not look like a Russian one. Any of these settings can be changed. The page ends with examples in several languages and with the limits that remain.",
+  plainSummary: "This guide explains how Postext typesets books in Russian and other languages written in the Cyrillic script. Setting your document's language activates the local editorial rules automatically—from hyphenation and non-breaking word ties to footnote numbering and table titles. Because each publishing tradition has its own habits, a Serbian book follows different conventions from a Russian one, and every default can still be overridden. The page closes with sample passages in six languages and a summary of current limits.",
 };
 
 # Cyrillic layout
 
-**A Russian page is recognised before it is read: by its indents, its dashes, its asterisks at the foot and the words it refuses to part.**
+**You recognize a Russian book page before you read a single word—by its paragraph indents, its dialogue dashes, its asterisks at the foot, and the short words it refuses to strand at a line end.**
 
-Postext sets the languages written in Cyrillic from the same Markdown and configuration as any other, left to right, with the line breaker described in [Justification](/en/docs/justification). What changes is custom. Editors and compositors in Moscow, Kyiv, Sofia or Belgrade work to rules of their own, and the document language brings them: `locale: 'ru'` gives a book the notes, table titles, ties between words and built-in strings a Russian compositor would set. This page lists what each language gets, the setting behind it and how to change it. The [configuration reference](/en/docs/configuration-language#document-language) has every key with its default.
+Postext typesets Cyrillic-script languages from the same Markdown and configuration model as any other left-to-right language, powered by the Knuth–Plass line breaker covered in [Justification](/en/docs/justification). What changes is editorial craft. Compositors and copyeditors in Moscow, Kyiv, Sofia, and Belgrade work to distinct house conventions, and setting your document's `locale` brings those conventions along automatically: `locale: 'ru'` equips your book with the footnote numbering, table captions, word ties, and localized strings a Russian compositor expects.
 
-The Russian rules follow the *Справочная книга редактора и корректора* of Milchin and Cheltsova, the GOST standards for books, and the practice of twentieth-century Russian printing; the sources are listed at the end.
+This page walks through what each language receives by default, the underlying setting behind every rule, and how to customize it. For every configuration key and default, see the [configuration reference](/en/docs/configuration-language#document-language). Our Russian defaults follow Milchin and Cheltsova's *Справочная книга редактора и корректора*, the GOST book standards, and twentieth-century Russian publishing practice (full sources at the end).
+
+<Illustration name="CyrillicTypography" data='{"title":"Core editorial rules for Cyrillic typography","desc":"Russian guillemets, non-breaking thin spaces beside the em dash, and Cyrillic-aware hyphenation.","caption":"Postext applies Cyrillic editorial conventions automatically with no manual tweaks.","quotesTitle":"Typographic quotes","quotesSample":"«Текст „внутри“»","quotesNote":"Guillemets and nested quotes","dashTitle":"Dash and thin spaces","dashSample":"Слово — слово","dashNote":"Non-breaking space before the dash","hyphenTitle":"Syllable hyphenation","hyphenSample":"ти·по·гра·фи·ка","hyphenNote":"Dedicated patterns for Russian and more"}' />
 
 ## Starting a book in Cyrillic
 
-Set the document language and a face with Cyrillic letters. Everything else on this page follows from the language or has a default:
+Declare your document's `locale` and choose a typeface with Cyrillic glyph coverage. Every typographic convention on this page either activates from the locale or falls back to a sensible default:
 
 ```ts
 const config: PostextConfig = {
@@ -30,13 +32,13 @@ const config: PostextConfig = {
     fontFamily: 'PT Serif',
     textAlign: 'justify',
     firstLineIndent: { value: 1.5, unit: 'em' },
-    indentAfterHeading: true, // every paragraph is indented, the first included
+    indentAfterHeading: true, // indent every paragraph, including the first after a heading
   },
   headings: { fontFamily: 'PT Sans' },
 };
 ```
 
-The tag may carry a region (`ru-RU`, `uk-UA`, `sr-RS`). A language also written in another script takes the customs of Cyrillic only when its tag reads as Cyrillic: `sr` and `sr-Cyrl` do, `sr-Latn` does not; `kk` and `mn` do, `kk-Latn` and `mn-Mong` do not.
+Region subtags work as expected (`ru-RU`, `uk-UA`, `sr-RS`). For languages written in multiple scripts, Cyrillic rules activate only when the language tag resolves to Cyrillic: `sr` and `sr-Cyrl` enable them while `sr-Latn` does not; similarly, `kk` and `mn` enable them while `kk-Latn` and `mn-Mong` do not.
 
 <table>
   <thead>
@@ -58,40 +60,44 @@ The tag may carry a region (`ru-RU`, `uk-UA`, `sr-RS`). A language also written 
   </tbody>
 </table>
 
-Serbo-Croatian, Bosnian and Montenegrin written in Cyrillic (`sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`) read as Serbian. Any other language written in Cyrillic (Chuvash, Ossetian, Uzbek in Cyrillic…) gets the customs, with no hyphenation patterns of its own: set `bodyText.hyphenation.enabled: false` and pass the [resource types](/en/docs/configuration-resources) in its language.
+Serbo-Croatian, Bosnian, and Montenegrin in Cyrillic (`sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`) map to Serbian conventions. Other Cyrillic-script languages (such as Chuvash, Ossetian, or Cyrillic Uzbek) receive the shared Cyrillic conventions without built-in hyphenation patterns: disable automatic hyphenation with `bodyText.hyphenation.enabled: false` and supply localized [resource types](/en/docs/configuration-resources) in your config.
 
 ## Hyphenation in twelve languages
 
-Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Mongolian are divided with the patterns of the hyph-utf8 project; Macedonian, Kazakh, Kyrgyz, Tatar, Bashkir and Tajik, which have none under an open licence, by the syllable rules of their orthographies. In every one of them:
+Russian, Ukrainian, Belarusian, Bulgarian, Serbian, and Mongolian use the open-source `hyph-utf8` pattern dictionaries. Macedonian, Kazakh, Kyrgyz, Tatar, Bashkir, and Tajik—which lack open-licensed pattern tables—are hyphenated using orthographic syllable rules tailored to each language. Across all twelve:
 
-- no line starts with ь, ъ or a й that closes a syllable, and no letter is left alone at either end of a word;
-- an apostrophe belongs to its word and no break falls beside it (Ukrainian *об’єднання*, Belarusian *аб’ява*);
-- a stress mark is ignored when the break is sought and stays with its vowel (*за́мок*, *замо́к*);
-- a soft hyphen typed in the Markdown settles the word by hand.
+- no line ever begins with `ь`, `ъ`, or a syllable-closing `й`, and no single letter is left orphaned at either end of a word;
+- apostrophes bind tightly to their word, preventing breaks beside them (Ukrainian *об’єднання*, Belarusian *аб’ява*);
+- combining stress marks are ignored during hyphenation lookup and travel with their vowel (*за́мок*, *замо́к*);
+- typing a soft hyphen in your Markdown overrides the break point manually.
 
-A word divided by the patterns reads as its readers divide it: Russian *типо-гра-фия*, Ukrainian *дру-кар-ня*, Bulgarian *кни-го-пе-чат*, Serbian *штам-па-ри-ја*, Kazakh *мек-теп*, Mongolian *хэв-лэл*. A block in another language takes that language's patterns when its container names it, `:::paragraphs{lang=uk}`, and so does a run in an isolate, `:ltr[…]{lang=uk}` (see [Hyphenation](/en/docs/configuration-language#hyphenation)).
+Words divide where native readers expect them to: Russian *типо-гра-фия*, Ukrainian *дру-кар-ня*, Bulgarian *кни-го-пе-чат*, Serbian *штам-па-ри-ја*, Kazakh *мек-теп*, and Mongolian *хэв-лэл*. Multilingual passages switch patterns automatically when tagged—either on a block container (`:::paragraphs{lang=uk}`) or an inline isolate (`:ltr[…]{lang=uk}`; see [Hyphenation](/en/docs/configuration-language#hyphenation)).
 
 ## Words kept together
 
-Russian editors do not part certain words at the end of a line, and neither do those of the neighbouring languages. `bodyText.wordTies` keeps them together (since postext 1.100):
+Russian copyeditors—and their counterparts across neighboring Cyrillic traditions—strictly avoid stranding certain words or symbols across a line break. Since Postext 1.100, `bodyText.wordTies` enforces these rules automatically across paragraphs, headings, captions, footnotes, and table cells, freeing authors from peppering manuscripts with manual non-breaking spaces:
 
-- **short words**: a preposition, conjunction or particle of a few letters stays with the next word (*в лесу*, *и он*, *не знал*), and an enclitic particle with the one before (*сказал бы*, *он же*);
-- **names**: initials with the surname, on either side (*А. С. Пушкин*, *Пушкин А. С.*);
-- **numbers**: a number with its unit or sign (*5 кг*, *XIX в.*, *1812 г.*, *№ 7*, *§ 3*), and the groups of a large one (*1 000 000*);
-- **abbreviations**: the parts of *и т. д.* and *н. э.*, and an abbreviation with what it announces (*рис. 5*, *с. 14*, *им. Чехова*);
-- **the dash**, which starts no line: *жизнь — это*.
+- **Short function words**: brief prepositions, conjunctions, and particles stay attached to the following word (*в лесу*, *и он*, *не знал*), while enclitic particles cling to the preceding word (*сказал бы*, *он же*).
+- **Personal names**: initials stay tied to surnames in either order (*А. С. Пушкин*, *Пушкин А. С.*).
+- **Numbers and units**: figures stay with their units or signs (*5 кг*, *XIX в.*, *1812 г.*, *№ 7*, *§ 3*), and thousands groups stay intact (*1 000 000*).
+- **Abbreviations**: multi-part abbreviations like *и т. д.* and *н. э.* stay together, as do abbreviations paired with their referent (*рис. 5*, *с. 14*, *им. Чехова*).
+- **Em dashes**: an inline dash never begins a new line (*жизнь — это*).
 
-Each language has its own list of words; a language with none (Kazakh, Kyrgyz, Tatar, Bashkir, Mongolian) keeps the numbers, the names and the dash. The ties hold in paragraphs, headings, captions, notes and table cells, which saves typing no-break spaces through a whole book.
+Each language carries its own dictionary of tied words; languages without a dedicated word list (Kazakh, Kyrgyz, Tatar, Bashkir, and Mongolian) still protect names, numbers, and dashes.
 
-The setting takes the levels of the other [composition rules](/en/docs/configuration-text#body-text): `'avoid'`, the default in these languages, prices a break there by `wordTiePenalty` (a short word costs half of it), so the line breaker sets the paragraph another way wherever the word spacing allows; `'warn'` sets the lines as they come and reports each such break; `'allow'` turns the rule off. Under `'avoid'` a tie of the strict kind (a name, a number, an abbreviation, a dash, a short word that opens a sentence) that had to be broken is reported as a `wordTie` warning; a short word is not, since a narrow column cannot always keep it.
+Like other [composition rules](/en/docs/configuration-text#body-text), `wordTies` accepts three levels:
+
+- `'avoid'` (the default for Cyrillic locales) penalizes breaking a tie by `wordTiePenalty` (or half that penalty for short words), nudging the line breaker to choose a cleaner break whenever word spacing allows. If a strict tie—a name, number, abbreviation, dash, or sentence-opening short word—is forced to break anyway, Postext logs a `wordTie` warning; ordinary mid-sentence short words do not warn, since narrow columns cannot always spare them.
+- `'warn'` lays lines out without extra penalty and reports every broken tie.
+- `'allow'` disables the rule altogether.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // looser lines, fewer broken ties
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // tolerate slightly looser lines to preserve more ties
 ```
 
 ## Dialogue and the dash
 
-A line of dialogue opens with an em dash and a space. In a Cyrillic document that space keeps its own width on a justified line, so the dashes of a conversation and the words after them stand in one column, and it never breaks:
+Dialogue lines open with an em dash followed by a space. In Cyrillic documents, Postext gives that opening space a fixed width—even in justified text—and prevents it from breaking, keeping every spoken line cleanly aligned down the left edge:
 
 ```markdown
 — Куда вы идёте? — спросил он.
@@ -99,11 +105,11 @@ A line of dialogue opens with an em dash and a space. In a Cyrillic document tha
 — На станцию, — ответила она, не оборачиваясь.
 ```
 
-Inside a sentence the dash is written with a space on each side and stays with the word before it. Quotation marks are typed as the language wants them: « » with „ “ inside in Russian, « » in Ukrainian and Belarusian, „ “ in Bulgarian, „ ” in Serbian.
+Inside a sentence, set the em dash with a space on either side; Postext keeps it bound to the word before it so no line opens with a stray dash. Type quotation marks directly according to each language's convention: `« »` with nested `„ “` in Russian, `« »` in Ukrainian and Belarusian, `„ “` in Bulgarian, and `„ ”` in Serbian.
 
 ## Notes counted by page
 
-A Russian book numbers its footnotes again on every page, sets each with a first-line indent, number included, and prints asterisks when a page has only a few. The document language gives the three (Ukrainian, Belarusian and every other language of the table marked *by page* too):
+Traditional Russian books restart footnote numbering on every page, indent the first line of each footnote (number included), and use asterisks when a page carries only a few notes. Setting a Cyrillic locale marked *by page* in the table above (Russian, Ukrainian, Belarusian, and others) activates all three defaults automatically:
 
 <table>
   <thead>
@@ -116,7 +122,7 @@ A Russian book numbers its footnotes again on every page, sets each with a first
   </tbody>
 </table>
 
-To number with asterisks, set `footnotes: { numberFormat: 'symbols' }`. The mark stands where the Markdown puts it, and the Russian rule puts it before a full stop, comma, colon or semicolon and after a question mark, exclamation mark or ellipsis:
+To switch from digits to asterisks, set `footnotes: { numberFormat: 'symbols' }`. Footnote markers appear right where you place them in Markdown—following Russian editorial rules, put the marker *before* a period, comma, colon, or semicolon, and *after* a question mark, exclamation mark, or ellipsis:
 
 ```markdown
 Он вернулся в Петербург[^1]. Кто его ждал?[^2]
@@ -126,29 +132,29 @@ To number with asterisks, set `footnotes: { numberFormat: 'symbols' }`. The mark
 [^2]: См. письмо от 5 мая 1837 г.
 ```
 
-A mark never leaves the stop after it at the head of the next line.
+Postext guarantees a footnote mark never strands trailing punctuation at the start of the next line.
 
 ## Captions and table titles
 
-A figure reads *Рис. 1. Подпись* under the picture. A table carries its label over it, on a line of its own at the right, and its title centred on the next line, without the stop between them:
+Figures sit above a caption formatted as *Рис. 1. Подпись*. Tables follow a distinct two-line layout: the label (*Таблица 1*) sits flush right on its own line above the table, and the title centers on the line beneath it with no period separating them:
 
 ```ts
-resourceTypes: defaultResourceTypes('ru'); // what the document language gives
-// the table type's caption style:
+resourceTypes: defaultResourceTypes('ru'); // applied automatically by the document language
+// Resulting captionStyle for tables:
 // { position: 'above', labelLine: 'own', labelAlign: 'right', align: 'center' }
 ```
 
-`captionStyle.labelLine: 'own'` and `labelAlign` can be set on any resource type in any language, and `labelLine: 'inline'` brings a Russian table back to one line. No full stop closes a caption: type none. Serbian and Macedonian tables keep the label and the title on one line.
+You can enable `captionStyle.labelLine: 'own'` and `labelAlign` on any resource type in any language, or set `labelLine: 'inline'` to return Russian tables to a single-line header. Captions omit trailing periods by convention, so leave them off in your Markdown. Serbian and Macedonian tables keep label and title on a single line by default.
 
-In the text a `:ref` prints the label in lower case, *рис. 1* or *табл. 2*, in every language of the table above; `case="capitalize"` or `style="full"` opens a sentence with it.
+In running text, `:ref` formats cross-references in lowercase—*рис. 1* or *табл. 2*—for every language in the table above. When opening a sentence with a reference, add `case="capitalize"` or `style="full"`.
 
 ## Numbering in letters and words
 
-A list, a heading or a page can count in the letters of an alphabet. Each series leaves out the letters its lists do not use (Russian ё, й, ъ, ы, ь):
+Lists, headings, and page counters can number with local Cyrillic alphabets. Each series automatically skips letters omitted by traditional enumeration (for example, Russian omits `ё`, `й`, `ъ`, `ы`, and `ь`):
 
 <table>
   <thead>
-    <tr><th>Number format</th><th>Counts</th></tr>
+    <tr><th>Number format</th><th>Sequence</th></tr>
   </thead>
   <tbody>
     <tr><td><code>lower-russian</code>, <code>upper-russian</code></td><td>а, б, в, г, д, е, ж, з, и, к…</td></tr>
@@ -160,7 +166,7 @@ A list, a heading or a page can count in the letters of an alphabet. Each series
   </tbody>
 </table>
 
-In a numbering template or a page number format, `а` and `А` (the Cyrillic letters) name the series of the document's language. The classic Russian list counts 1), а), with a bracket and no stop:
+Inside numbering templates and page-number formats, the Cyrillic letters `а` and `А` select the alphabetic series of the document's active language. Classic Russian nested lists use a closing parenthesis with no period (`1)`, `а)`):
 
 ```ts
 orderedLists: {
@@ -171,48 +177,48 @@ orderedLists: {
 },
 ```
 
-Chapter numbers can be spelled out in Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian ([Spelled-out numbers](/en/docs/configuration-headings#spelled-out-numbers)), agreeing with the noun a chapter has in each: *Глава {'{1:ordinal}'}* gives *Глава первая* and *Глава двадцать первая*, *Розділ {'{1:ordinal}'}* gives *Розділ перший*, *Глава {'{1:ordinal}'}* in Bulgarian *Глава двадесет и първа*, *Поглавље {'{1:ordinal}'}* *Поглавље прво*. The modifiers `-masculine`, `-feminine` and `-neuter` agree the words with another noun: *Часть {'{1:ordinal}'}* is right as it stands, *Том {'{1:ordinal-masculine}'}* gives *Том первый*.
+Chapter numbers can also be spelled out as ordinal words in Russian, Ukrainian, Belarusian, Bulgarian, Serbian, and Macedonian (see [Spelled-out numbers](/en/docs/configuration-headings#spelled-out-numbers)), automatically matching the grammatical gender of each language's standard chapter noun: *Глава {'{1:ordinal}'}* renders *Глава первая* and *Глава двадцать первая*; Ukrainian *Розділ {'{1:ordinal}'}* renders *Розділ перший*; Bulgarian *Глава {'{1:ordinal}'}* renders *Глава двадесет и първа*; and Serbian *Поглавље {'{1:ordinal}'}* renders *Поглавље прво*. Use the `-masculine`, `-feminine`, and `-neuter` modifiers whenever you pair ordinals with a different noun: *Часть {'{1:ordinal}'}* works out of the box, while *Том {'{1:ordinal-masculine}'}* produces *Том первый*.
 
 ## Citations, bibliography and index
 
-`citations.style` takes two styles of the Russian standard ГОСТ Р 7.0.5-2008, `gost-r-7-0-5-2008` (author and year in square brackets) and `gost-r-7-0-5-2008-numeric` (numbers), with the CSL locales for Russian, Ukrainian, Bulgarian, Serbian in both scripts and Mongolian. The other languages of the table take the locale `citations.locale` names. The bibliography is titled *Список литературы* in Russian, and likewise in the others.
+`citations.style` includes two built-in styles for the Russian standard ГОСТ Р 7.0.5-2008: `gost-r-7-0-5-2008` (author-year in square brackets) and `gost-r-7-0-5-2008-numeric` (numbered references), paired with CSL locales for Russian, Ukrainian, Bulgarian, Serbian (both scripts), and Mongolian. Other languages in the table use whichever locale you specify in `citations.locale`. The bibliography heading automatically localizes to *Список литературы* in Russian and the matching title in each supported language.
 
-The index files ё with е and keeps й apart in Russian, gives Ukrainian ґ, є, і, ї and Serbian ђ, ј, љ, њ, ћ, џ letters of their own, and prints *См.* and *См. также* before its cross-references after a comma.
+Index sorting respects local collation rules: Russian files `ё` alongside `е` while keeping `й` separate; Ukrainian gives `ґ`, `є`, `і`, and `ї` their own headings; Serbian does the same for `ђ`, `ј`, `љ`, `њ`, `ћ`, and `џ`. Cross-references print *См.* and *См. также* following a comma.
 
 ## Mathematics
 
-Formulas know the operators of Russian textbooks: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` and `\cth`, upright like `\sin`. Write the decimal comma as `3{,}14`, so that no space follows it, and ⩽ ⩾ as `\leqslant` and `\geqslant`. Cyrillic letters are set in the formula's own design, upright in `F_{\text{тр}}` or `\text{если}` and italic where they stand bare.
+Postext's math engine recognizes the standard operators of Russian textbooks—`\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th`, and `\cth`—setting them upright just like `\sin`. Wrap decimal commas in braces (`3{,}14`) to suppress the thin space after a punctuation comma, and write slanted inequalities `⩽` and `⩾` with `\leqslant` and `\geqslant`. Cyrillic characters inside equations match the math typeface, rendering upright in text runs (`F_{\text{тр}}`, `\text{если}`) and italic when used bare as variables.
 
 ## Formats and spines
 
-Russian-language printing names a book by its sheet and the leaves it makes. `page.sizePreset` takes the sheet formats of GOST 5773, trimmed:
+Russian publishing specifies trim sizes by press sheet dimensions and fold count. `page.sizePreset` supports the standard trimmed formats from GOST 5773 directly:
 
 <table>
   <thead>
-    <tr><th>Preset</th><th>Page</th><th>Use</th></tr>
+    <tr><th>Preset</th><th>Trim size</th><th>Typical use</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>70x90/32</code></td><td>107 × 165 mm</td><td>pocket book</td></tr>
-    <tr><td><code>84x108/32</code></td><td>130 × 200 mm</td><td>novel</td></tr>
-    <tr><td><code>60x90/16</code></td><td>145 × 215 mm</td><td>textbook, essay</td></tr>
-    <tr><td><code>70x108/16</code></td><td>170 × 260 mm</td><td>reference book</td></tr>
-    <tr><td><code>84x108/16</code></td><td>205 × 260 mm</td><td>illustrated book, magazine</td></tr>
-    <tr><td><code>60x84/8</code></td><td>205 × 290 mm</td><td>album, magazine</td></tr>
+    <tr><td><code>70x90/32</code></td><td>107 × 165 mm</td><td>Pocket book</td></tr>
+    <tr><td><code>84x108/32</code></td><td>130 × 200 mm</td><td>Novel</td></tr>
+    <tr><td><code>60x90/16</code></td><td>145 × 215 mm</td><td>Textbook, essay</td></tr>
+    <tr><td><code>70x108/16</code></td><td>170 × 260 mm</td><td>Reference book</td></tr>
+    <tr><td><code>84x108/16</code></td><td>205 × 260 mm</td><td>Illustrated book, magazine</td></tr>
+    <tr><td><code>60x84/8</code></td><td>205 × 290 mm</td><td>Album, magazine</td></tr>
   </tbody>
 </table>
 
-The lettering of a printed [spine](/en/docs/print-covers) rises, from the foot up, in a book in any of these languages (`spineText.direction: 'bottomToTop'`), where an English book's falls.
+For printed [spines](/en/docs/print-covers), Cyrillic locales automatically orient spine lettering from bottom to top (`spineText.direction: 'bottomToTop'`)—the opposite of English top-to-bottom spines.
 
 ## Emphasis, stress and verse
 
-- **Spaced letters** (разрядка), the old emphasis of Russian printing, are a [character style](/en/docs/configuration-styles) with `letterSpacing`, called in the text as `:span[слово]{style="razryadka"}`.
-- **Stress marks** are typed as U+0301 after the vowel (*сто́ит*, *стои́т*); hyphenation and search pass over them, and a face without the mark's anchors shows it in [Checks](/en/docs/sandbox-design-checks) as a missing glyph.
-- **Stepped verse** (лесенка) starts each step with `+` inside a [verse](/en/docs/document-format-directives#verse): the step begins where the one before it ended, and no page parts it from its line.
-- **Local letterforms**: the text is shaped in the language of the document, so a face with them draws the Bulgarian forms of *в г д ж з и й к л п т ц ш щ ю*, and the Serbian and Macedonian italic *б г д п т*, of that language ([`bodyText.shapingLanguage`](/en/docs/configuration-text#body-text)). A block whose container names a language (`:::paragraphs{lang=bg}`) takes the forms and the tied words of that language.
+- **Letterspacing (разрядка)**: classic Russian spaced-letter emphasis is best built as a reusable [character style](/en/docs/configuration-styles) with `letterSpacing`, applied inline via `:span[слово]{style="razryadka"}`.
+- **Stress marks**: enter an acute combining mark (`U+0301`) immediately after the stressed vowel (*сто́ит*, *стои́т*). Hyphenation and full-text search ignore it transparently; if your chosen font lacks positioning anchors for the mark, [Checks](/en/docs/sandbox-design-checks) flags it as a missing glyph.
+- **Stepped verse (лесенка)**: begin each stepped line with `+` inside a [verse](/en/docs/document-format-directives#verse) block. Every step aligns horizontally where the previous line ended, and page breaks never split a stepped line from its parent.
+- **Localized letterforms**: Postext passes the document's language to OpenType shaping, so fonts with localized forms automatically draw Bulgarian *в г д ж з и й к л п т ц ш щ ю* and Serbian or Macedonian italic *б г д п т* (see [`bodyText.shapingLanguage`](/en/docs/configuration-text#body-text)). Language-tagged blocks (`:::paragraphs{lang=bg}`) inherit both the localized glyph shapes and the word ties of that language.
 
 ## Examples in six languages
 
-Each line below opens a book in its language, with `locale`, or a passage of another book, with `:::paragraphs{lang=…}`; it is then hyphenated as that language asks.
+Each passage below works as a standalone opening when paired with its matching `locale`, or as an embedded quotation inside another book using `:::paragraphs{lang=…}`—activating that language's hyphenation and editorial rules automatically:
 
 - **Russian** — <span lang="ru">Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.</span> (Толстой)
 - **Ukrainian** — <span lang="uk">Реве та стогне Дніпр широкий, сердитий вітер завива.</span> (Шевченко)
@@ -221,26 +227,26 @@ Each line below opens a book in its language, with `locale`, or a passage of ano
 - **Kazakh** — <span lang="kk">Ғылым таппай мақтанба, орын таппай баптанба.</span> (Абай)
 - **Macedonian** — <span lang="mk">Како на вратот ѓердани ниски камења студени, така на плешки легнале та натежнале.</span> (Рацин)
 
-The [Cookbook](/en/cookbook) has whole pages in these languages, and the Sandbox's own guide has [a Russian edition](/en/sandbox#preset=postext-guide&lang=ru).
+Browse the [Cookbook](/en/cookbook) for complete sample pages in these languages, or open the Sandbox's built-in guide in [its Russian edition](/en/sandbox#preset=postext-guide&lang=ru).
 
 ## In the Sandbox
 
-**Design › Writing system** sets the document language; the choice of Русский, Українська or any other language of the table brings the defaults of this page. The ties between words are under **Design › Composition › Line starts and ends**, the first-line indent of notes under **Footnotes**, the label on its own line under the caption style of each resource type, and the Cyrillic letters in every number format picker. The sheet formats are listed under **GOST sheet formats** in the page format.
+Open **Design › Writing system** and pick Русский, Українська, or any other language from the table above to activate these defaults immediately. You can fine-tune word ties under **Design › Composition › Line starts and ends**, footnote indents under **Footnotes**, two-line table headers in each resource type's caption style, and Cyrillic alphabetic series in any numbering picker. Standard press sizes appear under **GOST sheet formats** in the page-format menu.
 
 ## Known limits
 
-- **Citations**: the CSL project ships no Belarusian, Kazakh, Kyrgyz, Tatar, Bashkir, Tajik or Macedonian locale; those documents print English terms unless `citations.locale` names another, such as `ru-RU`.
-- **GOST bibliography**: the 2018 standard for bibliographic records (ГОСТ Р 7.0.100) has no style here yet.
-- **Number words**: spelled for the six Slavic languages only; the others print digits or English words.
-- **Ties**: a tie is not read across a change of style between the two words that leaves no plain space between them, nor inside display text of a design.
-- **Word files**: a `.docx` keeps a table's label on the line of its title.
-- **Church Slavonic** is not supported: there is no numeral system, abbreviation mark or patterns for it.
+- **Citations**: the upstream CSL project does not yet ship locales for Belarusian, Kazakh, Kyrgyz, Tatar, Bashkir, Tajik, or Macedonian; those documents fall back to English terms unless you set `citations.locale` explicitly (for instance, `ru-RU`).
+- **GOST bibliography**: the 2018 bibliographic record standard (ГОСТ Р 7.0.100) is not built in yet.
+- **Spelled-out numbers**: supported for the six Slavic languages only; other Cyrillic languages display digits or fall back to English words.
+- **Word ties**: ties are not detected across inline style boundaries that remove the plain space between words, nor inside custom display text.
+- **Word exports**: `.docx` output currently keeps table labels inline with their title.
+- **Church Slavonic**: not supported—there are no Church Slavonic numeral systems, titlo abbreviation marks, or hyphenation patterns.
 
 ## Sources
 
 - А. Э. Мильчин, Л. К. Чельцова, *Справочная книга редактора и корректора*, 2nd ed., 1985; *Справочник издателя и автора*.
 - ГОСТ 5773-90, *Издания книжные и журнальные. Форматы*.
 - ГОСТ Р 7.0.5-2008, *Библиографическая ссылка*.
-- The [hyph-utf8](https://www.hyphenation.org/) patterns of Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Mongolian.
+- The [hyph-utf8](https://www.hyphenation.org/) hyphenation patterns for Russian, Ukrainian, Belarusian, Bulgarian, Serbian, and Mongolian.
 - W3C, [Ready-made Counter Styles](https://www.w3.org/TR/predefined-counter-styles/).
 - The [Citation Style Language](https://citationstyles.org/) styles and locales.

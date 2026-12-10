@@ -3,23 +3,24 @@
 export const metadata = {
   title: 'Configuration: widows, orphans and balancing',
   sidebarTitle: 'Widows, orphans and balancing',
-  description: 'The rules that keep lines and blocks together across a column break, and the levers that make every column end level',
+  description: 'Rules that prevent dangling lines and split blocks across column breaks, plus the balancing levers that keep column bottoms level',
   lang: 'en',
   lastUpdated: '2026-10-24',
   readingTime: '22 min',
   order: 10,
   parent: 'configuration',
-  plainSummary: "This page covers how Postext decides where a column or a page ends. A single line of a paragraph should not be left alone at the top or the bottom of a column, and a heading should not be left without its text. These rules can leave a column shorter than the others. Postext then makes small changes, in a fixed order, so that every column ends at the same height. The page lists each rule and each change, and how to see which one was used.",
+  plainSummary: "This page explains how Postext decides where a column or page breaks. It keeps stray single lines from being stranded at the top or bottom of a column, and keeps headings paired with the text that follows them. Because those rules can leave a column slightly shorter than its neighbors, Postext applies small adjustments in a fixed editorial order so every column finishes at the same height. You will find every flow rule and balancing lever listed here, along with how to inspect which ones ran.",
 };
 
 # Configuration: widows, orphans and balancing
 
+<Illustration name="PageFlowRules" data='{"title":"Before and after widow, orphan, and column-balancing rules","desc":"Without editorial rules, headings dangle, stray lines break loose, and columns end uneven; Postext keeps blocks together and levels heights.","caption":"Postext prevents dangling headings, stray lines, and uneven columns without manual breaks.","beforeTitle":"Without flow control","afterTitle":"With Postext rules","widowBadge":"Widow at top","orphanBadge":"Dangling heading","unbalancedBadge":"Uneven columns","balancedBadge":"Balanced columns","keepBadge":"Heading kept with text"}' />
 
 ## Orphans, widows, runts, and keep-together rules
 
-See [Hyphenation & Justification](/en/docs/justification) for the mechanics behind these demerits. This section is the reference for the `bodyText` keys that drive them.
+Good page flow is mostly invisible: readers only notice it when it breaks down—a lone line stranded at the top of a page, a heading abandoned at the bottom of a column, or a two-letter word dangling at the end of a paragraph. See [Hyphenation & Justification](/en/docs/justification) for the mechanics behind these demerits. This section is the reference for the `bodyText` keys that control them.
 
-Beyond hyphenation and spacing bounds, the body-text configuration exposes the soft rules that prevent structurally awkward paragraph breaks. All of these are fed into the Knuth-Plass line-breaking algorithm as demerits — they bias the layout toward clean breaks without ever forcing a hard rule. Set the `*Penalty` values to `0` to effectively disable any one of them.
+Beyond hyphenation and spacing bounds, `bodyText` exposes soft editorial rules that steer pagination away from awkward breaks. Each rule enters the Knuth–Plass algorithm as a demerit: it biases the layout toward clean breaks without ever imposing a brittle hard stop. Set any `*Penalty` key to `0` to turn that penalty off.
 
 <table>
   <thead>
@@ -35,164 +36,164 @@ Beyond hyphenation and spacing bounds, the body-text configuration exposes the s
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Discourage a paragraph from ending with fewer than <code>orphanMinLines</code> lines at the top of the next column. On a character grid (<code>cjk.grid</code>) in the <code>japan</code> region the default is <code>false</code>.</td>
+      <td>Discourages a paragraph from ending with fewer than <code>orphanMinLines</code> lines at the top of the next column. On a character grid (<code>cjk.grid</code>) in the <code>japan</code> region, the default is <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Minimum lines required at the top of the next column when a paragraph is split. Only active when <code>avoidOrphans</code> is <code>true</code>.</td>
+      <td>Minimum number of lines required at the top of the next column when a paragraph splits. Active only when <code>avoidOrphans</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demerit added when an orphan constraint is violated. Higher values bias the algorithm more strongly against orphans; <code>0</code> disables the penalty.</td>
+      <td>Demerit added when an orphan rule is violated. Higher values push harder against orphans; <code>0</code> disables the penalty.</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When <code>true</code>, list items also receive orphan protection (not just paragraphs). Only effective when <code>avoidOrphans</code> is <code>true</code>.</td>
+      <td>Extends orphan protection to list items as well as paragraphs. Active only when <code>avoidOrphans</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Discourage a paragraph from starting with fewer than <code>widowMinLines</code> lines at the bottom of the current column. On a character grid (<code>cjk.grid</code>) the default is <code>false</code>: the page holds the lines its grid counts.</td>
+      <td>Discourages a paragraph from starting with fewer than <code>widowMinLines</code> lines at the bottom of the current column. On a character grid (<code>cjk.grid</code>), the default is <code>false</code> so the page keeps the exact line count of its grid.</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Minimum lines required at the bottom of the current column when a paragraph is split. Only active when <code>avoidWidows</code> is <code>true</code>.</td>
+      <td>Minimum number of lines required at the bottom of the current column when a paragraph splits. Active only when <code>avoidWidows</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demerit added when a widow constraint is violated. <code>0</code> disables the penalty.</td>
+      <td>Demerit added when a widow rule is violated. Set to <code>0</code> to disable the penalty.</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When <code>true</code>, list items also receive widow protection. Only effective when <code>avoidWidows</code> is <code>true</code>.</td>
+      <td>Extends widow protection to list items. Active only when <code>avoidWidows</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>A short list cut between two columns or pages: a list of up to <code>shortListMaxItems</code> items in the running text, such as one of three items set 1 + 2. <code>avoidOrphansInLists</code> and <code>avoidWidowsInLists</code> keep the lines of one item together; this rule keeps the items of one list together. <code>'allow'</code> cuts such a list where the column ends, as any other. <code>'warn'</code> lays it out the same and reports each list cut (a <code>shortListSplit</code> warning, see <a href="/en/docs/configuration-programmatic-usage#warnings-in-the-document">Warnings in the document</a>). <code>'avoid'</code> sets the list whole: when it does not fit under what the column holds it opens the next column, and the headings right above it and the colon line that introduces it (<code>keepColonWithList</code>) go with it. A list taller than an empty column is cut as any other, and reported. Lists inside a <code>:::callout</code> follow the box's own cut rules, and the entries of <code>:::toc</code> and <code>:::index</code> are not lists. Since postext 1.28.</td>
+      <td>Controls whether a short list in running text (up to <code>shortListMaxItems</code> items, such as a three-item list split 1 + 2) may break across columns or pages. Whereas <code>avoidOrphansInLists</code> and <code>avoidWidowsInLists</code> keep the lines of a single item together, this rule keeps the items of a short list together. <code>'allow'</code> breaks the list wherever the column ends. <code>'warn'</code> lays it out the same way and emits a <code>shortListSplit</code> warning (see <a href="/en/docs/configuration-programmatic-usage#warnings-in-the-document">Warnings in the document</a>). <code>'avoid'</code> keeps the list intact: if it does not fit in the remaining space, it moves to the next column along with any headings immediately above it and the colon-ending lead-in line (<code>keepColonWithList</code>). A list taller than an empty column splits normally and triggers a warning. Lists inside <code>:::callout</code> follow the callout's own split rules, and entries in <code>:::toc</code> and <code>:::index</code> are not treated as lists. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>The most items a list has to count as short for <code>shortListSplit</code>, the items of its nested lists included. A whole number, at least 1. Since postext 1.28.</td>
+      <td>Maximum number of items (including nested list items) that qualify a list as short for <code>shortListSplit</code>. Must be a whole number of at least 1. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Discourage paragraphs from ending with a very short last line — a <em>runt</em>, e.g. a single short word alone. Ragged text too, with <code>optimalRagged</code>. A Chinese, Japanese or Korean paragraph does not end on a line holding one character, alone or with its closing marks (孤字): the line above gives it its last character when that line can still be justified within the tracking cap. A line set left, right or centred gives the character up too and stands one character short; with <code>cjk.grid.fullLines</code> (manuscript paper) it keeps every square, and the paragraph may end on one character.</td>
+      <td>Discourages paragraphs from ending on a very short last line (a <em>runt</em>, such as a single short word). Also applies to ragged text when <code>optimalRagged</code> is enabled. In Chinese, Japanese, and Korean text, prevents a paragraph from ending on a single character, whether alone or with closing punctuation (孤字): the preceding line gives up its final character if it can still justify within the tracking cap. Left-, right-, or center-aligned lines yield that character too and sit one character shorter; with <code>cjk.grid.fullLines</code> (manuscript paper), every grid cell stays filled, so a paragraph may end on one character.</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>Threshold for the last line of a paragraph, counted in word spaces, not letters: the line is a runt when it is narrower than <code>runtMinCharacters × normalSpaceWidth</code> pixels. A word space is a quarter to a third of an em in most text faces, about half a lowercase letter, so the default 20 catches last lines under 4 to 7 em — roughly 8 to 12 letters. To catch the last lines under about N letters, set it near 2 × N.</td>
+      <td>Minimum width for a paragraph's last line, measured in word spaces rather than letters: a line narrower than <code>runtMinCharacters × normalSpaceWidth</code> pixels counts as a runt. Because a word space is roughly a quarter to a third of an em (about half a lowercase letter in most text faces), the default of 20 catches last lines under 4 to 7 em—roughly 8 to 12 letters. To catch lines shorter than about N letters, set this near 2 × N.</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Equivalent-badness injected into the Knuth–Plass squared demerit formula (same scale as line <em>badness</em>, which saturates at 10000). <code>0</code> disables the penalty.</td>
+      <td>Equivalent-badness added to the Knuth–Plass squared demerit formula (on the same scale as line <em>badness</em>, which saturates at 10000). Set to <code>0</code> to disable the penalty.</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Scale the runt penalty by how short the last line falls: a last line of width <em>w</em> under the threshold <em>t</em> costs <code>runtPenalty × (1 − w / t)</code> instead of the whole penalty. A two-word ending then costs less than a one-word one, and the breaker pulls a word down when a line above can spare it ('…sallies of' / 'our minds.' rather than '…sallies of our' / 'minds.'). Off by default: every runt costs the same, and the breaker keeps the tighter lines above.</td>
+      <td>Scales the runt penalty by how short the last line is: a last line of width <em>w</em> below the threshold <em>t</em> costs <code>runtPenalty × (1 − w / t)</code> instead of the full penalty. A two-word ending then costs less than a single word, encouraging the breaker to pull a word down when the line above can spare it ('…sallies of' / 'our minds.' rather than '…sallies of our' / 'minds.'). Off by default, so every runt carries the same penalty and the breaker prefers tighter lines above.</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When <code>true</code>, list items also receive the runt penalty. Only effective when <code>avoidRunts</code> is <code>true</code>.</td>
+      <td>Extends the runt penalty to list items. Active only when <code>avoidRunts</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When the penalty could not avoid a runt, set the paragraph one line shorter instead: the word spaces tighten (never past <code>minWordSpacing</code>) and, if that alone does not carry the line, a little negative tracking joins in. The shorter setting is refused, and the runt stays, when it would stretch a justified line past <code>maxWordSpacing</code> (or, if the paragraph already has a looser justified line, past that line), or when it would set more lines ragged (past 3× the normal space) than the paragraph had. The word spaces of ragged text keep their width, so there only the tracking takes part. Needs <code>optimalLineBreaking</code> and <code>avoidRunts</code> (and <code>optimalRagged</code> for ragged text).</td>
+      <td>When the penalty alone cannot prevent a runt, tries setting the paragraph one line shorter by tightening word spaces (never below <code>minWordSpacing</code>) and, if needed, adding slight negative tracking. The tighter version is rejected—and the runt kept—if it would stretch any justified line past <code>maxWordSpacing</code> (or past the paragraph's already loosest justified line), or if it would create more excessively loose lines (wider than 3× the normal space) than before. In ragged text, word spaces stay fixed and only tracking adjusts. Requires <code>optimalLineBreaking</code> and <code>avoidRunts</code> (plus <code>optimalRagged</code> for ragged text).</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Most tracking a runt fix may take, in thousandths of an em (the InDesign unit: 10 = 0.01 em per character), applied as a tightening. <code>0</code> leaves the fix to word spacing alone.</td>
+      <td>Maximum negative tracking a runt fix may apply, in thousandths of an em per character (the InDesign unit: 10 = 0.01 em). Set to <code>0</code> to rely on word spacing alone.</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Weight applied to the squared "unused column space" cost. Higher values make the layout prefer filling columns tightly; <code>0</code> disables the slack pressure entirely.</td>
+      <td>Weight applied to the squared cost of unused column space. Higher values encourage filling columns tightly; <code>0</code> disables slack pressure.</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When a paragraph ends with a colon that directly introduces a list, keep the colon-bearing last line joined to the list: if placing the paragraph would leave no room for the first list item to start in the same column/page, the last line (or the whole paragraph, if it is a single line) is moved to the next column together with the list. How much room counts as enough is <code>colonListRoom</code>. When this rule would push the whole paragraph and a run of headings immediately precedes it in the column, those headings are pulled forward too so <code>headings.keepWithNext</code> keeps holding.</td>
+      <td>When a paragraph ends with a colon directly introducing a list, keeps the colon line joined to that list. If the column has no room for the first list item to start below it, the last line (or the entire paragraph, if it is a single line) moves to the next column with the list. How much room is required is set by <code>colonListRoom</code>. If pushing the whole paragraph leaves preceding headings stranded at the foot of the column, those headings move forward too so <code>headings.keepWithNext</code> holds.</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td>The room <code>keepColonWithList</code> asks for under the colon line. <code>'item'</code>: as much of the first item as the orphan and widow rules for lists would leave at the foot of the column — one line when the item may split there, all of it when they keep it whole (a two-line item, say). <code>'line'</code>: one line, as up to postext 1.4; a first item those rules keep whole then goes on to the next column alone and leaves the colon line at the foot. A configuration stored before <code>configVersion</code> 6, in a book that introduces a list with a colon, reads with <code>'line'</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Any other value reads as <code>'item'</code>.</td>
+      <td>How much space <code>keepColonWithList</code> requires beneath the colon line. <code>'item'</code> reserves enough room for whatever part of the first list item the list orphan/widow rules allow at the column bottom—one line if the item may split, or the whole item if it must stay intact (for example, a two-line item). <code>'line'</code> reserves a single line, matching postext 1.4 and earlier; if list rules then keep the first item whole, it moves to the next column alone and leaves the colon line behind. Configs saved before <code>configVersion</code> 6 in books with colon-introduced lists default to <code>'line'</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Any other value falls back to <code>'item'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>Let a column or a page end on a hyphenated word (InDesign's <em>Hyphenate Across Column</em>). <code>false</code> breaks the paragraph that crosses the column break again, so that its last line in the column ends on a whole word; the word spaces of the lines above take up the difference, within <code>maxWordSpacing</code> and <code>minWordSpacing</code>. It is a preference: where no break within those limits avoids it, the hyphen stays. It covers every column break of a paragraph. The first break, and the later ones that fall where a full column ends, are handled in one re-break. A later break that falls elsewhere (a widow kept, a band cut level) gets a re-break of its own from that column on, which keeps the lines already set in the earlier columns and breaks only the rest. <code>'withinPage'</code> guards the lines that close a page and no other: a word may be divided between two columns of one page, and the last line of a page ends on a whole word wherever the limits allow it. It changes fewer lines than <code>false</code>, which matters in three or more columns, where two column ends in three stand inside the page; in a single column the two values give the same lines. A column closes its page when no later column of the page takes text: a side column kept for floats does not, nor does a column a table or a figure has filled. Box bodies are not affected. With <code>optimalRagged</code>, a ragged paragraph is broken again the same way: its word spaces keep their width, so only the ends of its lines move. Each re-break measures the paragraph once more, so a book with many column-end hyphens lays out a little slower. Needs <code>optimalLineBreaking</code>, and <code>optimalRagged</code> for ragged text.</td>
+      <td>Controls whether a column or page may end on a hyphenated word (equivalent to InDesign's <em>Hyphenate Across Column</em>). Setting <code>false</code> re-breaks any paragraph crossing a column break so the last line in the column ends on a whole word, absorbing the difference in the lines above within <code>minWordSpacing</code> and <code>maxWordSpacing</code>. It is a soft preference: if no break within those bounds avoids the split, the hyphen remains. The first break and any subsequent breaks at full column bottoms are solved in one re-break; later breaks caused by widow protection or level cuts re-break from that column onward without disturbing earlier columns. Setting <code>'withinPage'</code> guards only page-closing lines: words may still hyphenate between columns on the same page, while the last line of the page ends on a whole word whenever spacing limits allow. This alters fewer lines in layouts of three or more columns (and behaves identically to <code>false</code> in a single column). A column counts as closing the page when no later column carries body text (ignoring float-only side columns or columns filled by a table or figure). Callout bodies are unaffected. With <code>optimalRagged</code>, ragged paragraphs re-break the same way while keeping fixed word spaces. Each re-break adds a paragraph measurement pass, slightly slowing layout in hyphen-heavy books. Requires <code>optimalLineBreaking</code> (and <code>optimalRagged</code> for ragged text).</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>The space under a <code>:::paragraphs</code> container that closes on a paragraph, between that paragraph and the block after it (see <a href="/en/docs/configuration-styles#the-paragraphs-container">The <code>:::paragraphs</code> container</a>). <code>'collapse'</code>: the largest of the style's <code>spaceBetween</code>, its <code>marginBottom</code> and the paragraph spacing of the text around the container (a line with <code>paragraphSpacing</code>; in a box, the box's), merged with the space the next block keeps above itself, as between two paragraphs of running text: a heading under a bibliography sits its own <code>marginTop</code> below it, not that margin plus the entries' spacing. <code>'add'</code>: as up to postext 1.4, the style's space alone is set under the last line before the grid snap, the next block's own space above is added under it, and the paragraph spacing is left out, so the paragraph after the container could sit closer to it than to any other. A configuration stored before <code>configVersion</code> 8 that declares a paragraph style, in a book that holds such a container, reads with <code>'add'</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). A negative <code>marginBottom</code> pulls the next block up either way. A paragraph style can set its own rule for its containers (<code>containerSpacing</code>, since postext 1.28).</td>
+      <td>Controls spacing below a <code>:::paragraphs</code> container that ends on a paragraph (see <a href="/en/docs/configuration-styles#the-paragraphs-container">The <code>:::paragraphs</code> container</a>). With <code>'collapse'</code>, Postext takes the largest of the style's <code>spaceBetween</code>, its <code>marginBottom</code>, and the surrounding text's paragraph spacing (a line with <code>paragraphSpacing</code>, or the box's spacing inside a callout), then collapses it with the next block's top margin—just like normal running text, so a heading after a bibliography sits at its own <code>marginTop</code> rather than double-spaced. With <code>'add'</code> (the behavior up to postext 1.4), the style's space is applied before grid snapping, the next block's top space is added beneath it, and surrounding paragraph spacing is omitted, which can leave a following paragraph sitting too close. Configs saved before <code>configVersion</code> 8 that declare a paragraph style in a book containing such a container default to <code>'add'</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). A negative <code>marginBottom</code> pulls the next block up in either mode. Individual paragraph styles can override this with <code>containerSpacing</code> (since postext 1.28).</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>What the face, size, leading, weights and colour a paragraph style leaves unset take inside a box (since postext 1.52, #1119). <code>'box'</code>: the box's body text, so a style that sets only <code>textAlign</code> serves a serif box and a sans one alike; a field the style sets is kept. <code>'document'</code>: the document's body text, as up to postext 1.51. A configuration stored before <code>configVersion</code> 17 that declares a paragraph style reads with <code>'document'</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
+      <td>Determines where a paragraph style inside a callout box inherits any unset typography fields—font family, size, leading, weights, and color (since postext 1.52, #1119). With <code>'box'</code>, unset properties inherit from the box's body text, so a style that only sets <code>textAlign</code> works naturally in both serif and sans-serif boxes while preserving any fields it defines explicitly. With <code>'document'</code>, unset properties inherit from the document's body text, matching postext 1.51 and earlier. Configs saved before <code>configVersion</code> 17 that declare a paragraph style default to <code>'document'</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
     </tr>
   </tbody>
 </table>
 
-**About runts.** A runt is a paragraph whose last line is too short to feel like a proper line of text — typically one or two short words marooned at the end of a paragraph. Because the check is based on the pixel length of the line relative to the normal space width, `runtMinCharacters` adapts automatically to the current font size. A short word that is visually wider than `runtMinCharacters × spaceWidth` is fine; a word that is narrower than that (or truly alone) attracts the runt penalty. The threshold counts word spaces, which are about half as wide as letters: the default 20 is a last line of roughly 8 to 12 letters. Every runt costs the whole penalty, so among two endings under the threshold the breaker keeps the tighter lines above; `gradedRuntPenalty` prices each by its shortfall instead, and the longer ending wins. For the mathematically curious: at the default `runtPenalty` of 1000, avoiding a runt dominates any alternative break set requiring up to roughly r≈2.15 word-spacing stretch.
+**About runts.** A runt is a paragraph whose last line is too short to read as a complete line of text—typically one or two short words stranded at the end. Because Postext measures line width against the normal word space, `runtMinCharacters` scales automatically with the font size. A short word wider than `runtMinCharacters × spaceWidth` passes cleanly; anything narrower attracts the runt penalty. Since a word space is roughly half a letter wide, the default of 20 targets last lines under about 8 to 12 letters. By default, every runt pays the same flat penalty, so between two short endings the breaker preserves tighter lines above; enabling `gradedRuntPenalty` scales the cost by the shortfall instead, favoring the longer ending. For the mathematically curious: at the default `runtPenalty` of 1000, avoiding a runt outweighs any alternative break set up to roughly r≈2.15 word-spacing stretch.
 
-**Soft, not hard.** None of these rules can *prevent* a break — the engine will always produce a layout. They are demerits: the algorithm trades off badness, hyphenation cost, fitness-class smoothness, and these structural penalties in a single global optimisation and picks the break set with the lowest total cost. If you need a harder guarantee, raise the penalty; if a given document reads better with the penalty relaxed, lower it.
+**Soft, not hard.** None of these rules can stall layout or leave text unplaced—the engine always produces a valid page. Because they act as demerits, the optimizer weighs badness, hyphenation cost, fitness-class smoothness, and structural penalties together in a single global pass, choosing the break set with the lowest total cost. Raise a penalty when you want stricter enforcement; lower it when a particular text reads better with looser flow.
 
 
 ## Column balancing
 
-Publishers expect every column to start at the top of the page and end flush with its bottom. Break rules (orphan/widow protection, headings kept with their text, unsplittable figures) naturally leave short columns — one or more empty baseline-grid lines at the bottom. When balancing is enabled, the engine does what a compositor would, applying its levers in editorial priority order:
+In multi-column pages, publishers expect every column to open flush at the top margin and finish level at the bottom. Flow rules—orphan and widow protection, headings kept with their text, indivisible figures—inevitably leave some columns one or more baseline-grid lines short. When balancing is enabled, Postext steps in like an experienced compositor, applying its adjustments in strict editorial priority order:
 
-1. **A box closing the column** — a callout that ends a short column is pushed down by the exact room under its foot, so its bottom edge lands on the last grid slot of the page, level with the last line of the column beside it. It takes that room even when it is less than a line, as long as nothing moves into another column. By default it runs before every other lever and takes the whole gap, so a box that annotates the paragraph above it can end up several lines below it; `closingBox: 'last'` lets the headings, the list ends and the other spacing levers take the whole lines first, and the box only what they leave, and `closingBox: 'off'` never moves it.
-2. **Pictures with a safe area** — a picture with a safe area (`Resource.safeArea`, see [Document format › Safe area](/en/docs/document-format-resources#safe-area)) set inline in the short column, or floated at its head or its foot over that column alone, grows by whole grid lines, cropped within its safe area, until the column is full or the crop reaches the safe area. A taller picture leaves no hole on the page, so it runs before any space is added; a float at the head of a column on a page or band whose column heads stay level (see below) does not grow. Recorded as `flexFigure`. It has no setting of its own: only a picture whose resource marks a safe area can grow.
-3. **Headings** — whole grid lines are added to the top margin of the headings inside the short column. When several lines are needed and the column holds several headings, the lines are distributed among them, always giving the largest share to the most important heading (an `h2` receives more than an `h3`). Headings sitting at the very top of a column never receive extra space, so columns keep starting at the page top — except a heading right under a figure or table that heads its column on a page that flows on: the room goes above that heading, under the figure. A heading takes at most `maxLinesBeforeLoose` lines this way (two by default) before the levers below are tried, and its further lines, up to `maxLinesPerHeading`, only when they have nothing left to give.
-4. **List ends** — when the headings cannot absorb the whole gap, a grid line is added where a list/enumeration ends (space after a list reads naturally), capped per list end.
-5. **Under formulas, boxes and figures** — then one grid line goes under a display formula or a callout box after which the text resumes (`stretchAfterDisplays`; it reads as the element's own margin), and under a figure or table that heads the column (`stretchAfterFloats`, capped by `maxLinesAfterFloat`).
-6. **Loose paragraphs** — as a last resort, one paragraph of the column is re-broken one line longer (TeX's `\looseness=+1`), choosing the longest paragraph so the extra word spacing dilutes invisibly. The loose solution is only accepted when every line stays **below `bodyText.maxWordSpacing`** — type colour never exceeds the limit you already configured. Requires `bodyText.optimalLineBreaking`.
+1. **A box closing the column** — A callout box at the foot of a short column shifts down by the exact remaining gap so its bottom edge sits flush on the last grid slot, level with the neighboring column. It closes even a sub-line gap, provided nothing spills into the next column. By default it runs first and absorbs the full gap, which can separate an annotating box from the paragraph above it by several lines. Set `closingBox: 'last'` to let headings, list ends, and other spacing levers take whole lines first so the box absorbs only the remainder, or `closingBox: 'off'` to leave the box fixed.
+2. **Pictures with a safe area** — An image that defines a safe area (`Resource.safeArea`, see [Document format › Safe area](/en/docs/document-format-resources#safe-area))—whether set inline in the short column or floated at its top or bottom within that single column—expands by whole grid lines, cropping within its safe area until the column is flush or the safe area is reached. Growing an image fills space cleanly without introducing white gaps, so it runs before any spacing lever. A top float on a page or band whose column heads must stay level (see below) does not grow. Recorded as `flexFigure`; it requires no configuration key because only images with a declared safe area are eligible.
+3. **Headings** — Whole grid lines are added to the top margins of headings inside the short column. When multiple headings share a column, extra lines go preferentially to higher-level headings (an `h2` receives more than an `h3`). A heading at the very top of a column never receives extra space so column tops stay aligned—except when it sits directly beneath a top-floated figure or table on a page that flows onward, where the extra space opens between the float and the heading. Each heading accepts up to `maxLinesBeforeLoose` lines (2 by default) before later levers run, and only takes additional lines up to `maxLinesPerHeading` if those later levers are exhausted.
+4. **List ends** — If headings cannot close the gap, Postext adds a grid line after a list or enumeration (where extra breathing room reads naturally), capped per list end.
+5. **Under formulas, boxes, and figures** — Next, Postext may add a grid line below a display formula or a callout box followed by running text (`stretchAfterDisplays`, where it blends into the element's bottom margin), and below a figure or table heading the column (`stretchAfterFloats`, capped by `maxLinesAfterFloat`).
+6. **Loose paragraphs** — As a last resort, Postext re-breaks one paragraph in the column a line longer (TeX's `\looseness=+1`), picking the longest paragraph so the extra word spacing spreads imperceptibly across many lines. The looser break is accepted only when every line stays **below `bodyText.maxWordSpacing`**, preserving even typographic color. Requires `bodyText.optimalLineBreaking`.
 
-On a character grid (`cjk.grid`, see [Chinese layout › The character grid](/en/docs/chinese-layout#the-character-grid)) every character stands in a cell one em wide and every line on the grid's line pitch, which is also the baseline grid. Balancing is off there by default, as in vertical text: a page set line by line on a grid, the way GB/T 9704 counts 22 lines of 28 characters, leaves a short column short. A configuration that sets `enabled: true` gets levers that keep the grid: headings, list ends, displays and figures take whole grid lines, so the text below them moves by whole rows, and `gridLines: 'off'` keeps those out for a standard that has no empty row to give. A Chinese or Japanese paragraph runs a line long only when no gap between two of its characters spreads past `maxTracking`, and takes no tracking on its letters: a line a character short spreads an em over its gaps, far past the default 0.01 em, so on a grid of whole cells the loose lever usually finds nothing. The box closing a column and the pictures with a safe area are off the grid by design and work as anywhere.
+On a character grid (`cjk.grid`, see [Chinese layout › The character grid](/en/docs/chinese-layout#the-character-grid)), every character occupies a one-em cell and every line aligns to the grid pitch (the baseline grid). Balancing defaults to off there, just as in vertical text: grid-measured layouts such as GB/T 9704 (22 lines of 28 characters) intentionally leave short columns short. If you enable `enabled: true`, the levers respect the grid: headings, list ends, displays, and floats add whole grid lines so text shifts by complete rows, and `gridLines: 'off'` disables those levers for standards that forbid blank rows. A Chinese or Japanese paragraph runs a line longer only if inter-character gaps stay within `maxTracking` (and without letter tracking): since dropping a character from a line spreads a full em across its gaps—far beyond the default 0.01 em—the loose-paragraph lever rarely fires on a strict character grid. Closing boxes and safe-area pictures sit off the character grid by design and work as usual.
 
-The last column of a page is only balanced when the page flows naturally into the next one — a chapter's closing page legitimately ends short. Such a page, and a closing band cut level by `trailing`, also keeps its column heads level: no line is added under a figure or table heading one of its columns (the after-float lever), and a heading or a box that opens a column under such a figure stays at its head, whatever `stretchAfterFloats` says. So does the heading set right under a `span: 'page'` opener in the opener's own column. A column thus never starts lower than the one beside it just to line the feet up.
+Postext only balances the final column of a page when text flows on to the next page—the closing page of a chapter is meant to end short. On closing pages and in closing bands leveled by `trailing`, column tops also stay level: no space is added under a top-floated figure or table (`stretchAfterFloats` is suppressed), and any heading or box directly beneath that float—or directly beneath a `span: 'page'` opener in the opener's own column—stays anchored at the top. A column never drops its top margin just to make the bottom edges meet.
 
-These settings live under `headings.balancing`.
+All of these settings live under `headings.balancing`.
 
 <table>
   <thead>
@@ -208,7 +209,7 @@ These settings live under `headings.balancing`.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether to balance column bottoms. Off by default in vertical text (<code>layout.writingMode: 'vertical-rl'</code>) and on a character grid (<code>cjk.grid.enabled</code>, since postext 1.25); <code>true</code> turns it on there too.</td>
+      <td>Enables column-bottom balancing. Defaults to <code>false</code> in vertical text (<code>layout.writingMode: 'vertical-rl'</code>) and on a character grid (<code>cjk.grid.enabled</code>, since postext 1.25); set <code>true</code> explicitly to enable balancing there.</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
@@ -220,126 +221,126 @@ These settings live under `headings.balancing`.
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Grid lines a heading may take before the levers after it are tried: the list ends, the formulas and boxes, the figures and the loose paragraphs. A heading gets its further lines, up to <code>maxLinesPerHeading</code>, only when those have nothing left to give, so a page with one heading does not open four lines above it while its paragraphs could run a line long. A value at or above <code>maxLinesPerHeading</code> gives the headings all their lines first, as up to postext 1.27; <code>0</code> tries the other levers before any line goes above a heading. Since postext 1.28; documents stored earlier keep the old order (<code>pinLegacyLooseOrder</code>).</td>
+      <td>Maximum grid lines a heading may absorb before later levers (list ends, displays, boxes, floats, and loose paragraphs) are tried. A heading only takes further lines—up to <code>maxLinesPerHeading</code>—when those later levers have nothing left to give, preventing a lone heading from opening a four-line gap when a paragraph could gently run a line long. Setting this at or above <code>maxLinesPerHeading</code> restores the postext 1.27 behavior of spending all heading lines first; <code>0</code> tries the other levers before adding any space above headings. Since postext 1.28; older saved documents keep the previous order (<code>pinLegacyLooseOrder</code>).</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Allow extra grid lines where a list ends, when headings cannot absorb the whole gap.</td>
+      <td>Allows extra grid lines after the end of a list when headings cannot absorb the full gap.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Maximum extra grid lines after a single list end.</td>
+      <td>Maximum extra grid lines added after a single list.</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Allow one extra grid line under a display formula, and under a callout box, in the short column, after the list-end lever: the block after it moves down a line. Set it to <code>false</code> to leave the space under formulas and boxes as their own margins set it; the gap goes on to the levers after this one, and the column ends short if they do not close it. Since postext 1.28.</td>
+      <td>Allows one extra grid line beneath a display formula or callout box in a short column (tried after the list-end lever), shifting the following block down a line. Set to <code>false</code> to keep display and callout bottom margins fixed; any remaining gap passes to later levers, or the column ends short. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Allow extra grid lines under a figure or table that heads the short column (a top float), after the list-end lever, so the text below it moves down instead of the column ending short. Never on a page that does not flow on (a chapter's closing page) nor in a closing band cut level by <code>trailing</code>: there the column heads stay level and the last column may end a line short. The first block under the figure may be the rest of a paragraph begun on the page before: it moves down all the same, by the line the break rules left free at the column's foot (a line the widow rule kept empty, or a paragraph space with no room for text after it). Set it to <code>false</code> to keep the text right under the figure. Under a float over several columns the columns move together or not at all, see <code>stretchAfterWideFloats</code>.</td>
+      <td>Allows extra grid lines beneath a top-floated figure or table heading a short column (tried after the list-end lever), shifting the text beneath it down instead of leaving the column short. Disabled on pages that do not flow onward (chapter endings) and in closing bands leveled by <code>trailing</code>, so column tops remain flush even if the final column ends a line short. Applies even when the first block under the float continues a paragraph from the previous page, shifting it down by the line left open at the foot (for example, by widow protection or trailing paragraph space). Set to <code>false</code> to keep text tight under top floats. For floats spanning multiple columns, see <code>stretchAfterWideFloats</code>.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Maximum extra grid lines under a single top float.</td>
+      <td>Maximum extra grid lines added beneath a single top float.</td>
     </tr>
     <tr>
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>Under a figure or table that stands over two or more text columns. With <code>'flush'</code> a column moves down under it only when every text column under the float takes the same lines, so their heads stay level, or when the lines end that column flush; a line that would lower one column's head and still leave it short is not added, and the gap goes on to the loose paragraphs. <code>'always'</code> stretches such a column as under any float, as up to postext 1.27. Any other value reads as <code>'flush'</code>. Since postext 1.28; documents stored earlier keep <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
+      <td>Controls stretching beneath a figure or table spanning two or more text columns. With <code>'flush'</code>, a column shifts down only when every column beneath the float shifts by the same amount (keeping column tops aligned) or when the shift brings that column flush to the bottom; a line that would lower one column's top while still leaving it short is skipped in favor of loose paragraphs. <code>'always'</code> stretches each column independently like any single-column float, matching postext 1.27 and earlier. Any other value falls back to <code>'flush'</code>. Since postext 1.28; older saved documents keep <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Last resort: re-break paragraphs of a short column one line looser (one extra line each), within <code>bodyText.maxWordSpacing</code>.</td>
+      <td>Last-resort lever: re-breaks paragraphs in a short column one line longer, staying within <code>bodyText.maxWordSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>How many paragraphs of one short column may run a line long, longest first.</td>
+      <td>Maximum number of paragraphs in a single short column that may be set one line longer, starting with the longest.</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When word spacing alone cannot gain the line, a loose paragraph may also take the smallest positive tracking (letter spacing) that does.</td>
+      <td>When word spacing alone cannot gain an extra line, permits a loose paragraph to add the smallest positive tracking (letter spacing) needed to do so.</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Upper limit for that tracking, in thousandths of an em per character (10 = 0.01 em).</td>
+      <td>Upper limit on that positive tracking, in thousandths of an em per character (10 = 0.01 em).</td>
     </tr>
     <tr>
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Fill a column the widow and orphan rules left a line short with its own paragraphs: ragged paragraphs may run a line long too, a justified one may set no line looser than <code>bodyText.maxWordSpacing</code> or than its own loosest line, and when none gains the line, one is set a line shorter so the split after it takes the line. Kept only when the pages end with fewer short columns.</td>
+      <td>Attempts to close columns left a single line short by widow or orphan rules using the column's own paragraphs: ragged paragraphs may also run a line longer, justified paragraphs never exceed <code>bodyText.maxWordSpacing</code> or their own loosest line, and if no paragraph can grow by a line, one is tightened by a line so the following break fills the gap. Applied only when it reduces the total number of short columns on the pages.</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Take back a list's off-grid space in a column whose last list item is a fraction of a line short of one more line: its top margin first, then the space between its items, evenly, by just what the line needs, when the orphan and widow rules keep that line. Not with footnotes cited in the item's lines, in a column with text wrap, nor above a list that opens on the grid (<code>snapTopToGrid</code>). Off by default, so documents already laid out keep their pages.</td>
+      <td>Reclaims off-grid vertical space in a list when the final list item in a column falls a fraction of a line short of fitting one more line. Trims the list's top margin first, then reduces inter-item spacing evenly by just enough to fit the line—provided orphan and widow rules allow that line. Skipped when the item cites footnotes, when the column wraps around a float, or when the list opens snapped to the grid (<code>snapTopToGrid</code>). Off by default so existing documents keep their exact pagination.</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Level the closing band of a chapter and of the document: when the flow ends before the page is full (at a chapter opener, a <code>:::part</code>, a chapter-closing <code>placement: 'fixed'</code> box or the end of the document) with its columns uneven, they are cut level — a band cap of <code>ceil(Σ used / N / grid)</code> lines, resolved after the levers above have settled the earlier pages — so a short bibliography ends at the same height in every column instead of filling the first column and leaving the last one half empty. The cut keeps the rules an uncut band keeps: when a block that cannot split across it (a paragraph tail the orphan and widow minimums keep whole, a keep-together box) would run past it — and lose its last lines, since the renderers clip a column to its box — or a heading would close a column while its text opens the next (with <code>headings.keepWithNext</code>, the default), the cut is taken a line lower, up to three times, and after that it is dropped. A block that cannot start in the lines the cut leaves under a figure heading a column (a paragraph needs its orphan minimum there) goes on to the next column of the band instead, as it would from an uncut column, and the figure stands alone in its column. Columns whose feet differ by one grid line or less are left as they are: a closing band whose last column ends a line short is the usual finish, and cutting it would only move a line. The cut goes to the band it was measured in, and so does the cut a page-span box asks for mid-page: up to postext 1.4, when the first text of the closing page had first been offered to a band with no room for it (a page a float takes whole, the thin band a page-span box leaves at the foot of the page before), the cut was spent on that band and the closing page kept every line in its first column. Columns of different widths (a one-and-a-half layout with text in both) are cut by area, each column's height weighted by its width, since a line of the narrow column holds less of the text. Only active when <code>enabled</code> is true.</td>
+      <td>Levels the closing band of a chapter or document. When text finishes before the page is full—at a chapter opener, a <code>:::part</code>, a chapter-closing <code>placement: 'fixed'</code> box, or the end of the document—uneven columns are capped to <code>ceil(Σ used / N / grid)</code> lines (computed after earlier pages settle), so a short bibliography finishes cleanly across all columns instead of filling the first and leaving the last nearly empty. The cut respects all standard break rules: if an indivisible block (such as a paragraph tail kept intact by orphan/widow rules or a keep-together box) would spill past the cap and be clipped, or if a heading would be stranded at a column foot with <code>headings.keepWithNext</code> active, Postext lowers the cap by one line up to three times before abandoning it. If a block cannot legally start in the space left below a top float (for instance, because of orphan minimums), it moves to the next column and leaves the float standing alone. Columns whose bottoms already differ by one grid line or less are left untouched. The cap is applied strictly to the band where it was measured (including mid-page caps before page-span boxes): up to postext 1.4, if the closing text had first been offered to a space-less band (such as a full-page float or a narrow sliver under a page-span box), the cap was consumed there and the final page dumped everything into its first column. In asymmetric layouts (such as a one-and-a-half column grid with text in both columns), the cap balances by area—weighting each column's height by its width. Active only when <code>enabled</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td>The unit of the level cut <code>trailing</code> takes (and of the cut <code>beforeSpan</code> takes behind a box that moves on). <code>'lines'</code>: a band whose text is set on a leading of its own (an index, a list of references, a container of small type) is cut, and retried, by whole lines of that leading: the height most lines of the band share, headings and boxes aside. Its columns then end within a line of each other, as a band of body text does. A band of body text, and one that mixes two leadings in equal parts, is cut on the baseline grid as before. So is a band whose lines share a height and stand a fraction of a line apart (references with a gap between entries, index groups on a hand-set margin): four lines in five of each column must be a whole number of lines from one another. <code>'grid'</code>: every cut is a whole number of baseline-grid lines, as up to postext 1.27, where a cut on the grid let one line more into a column of an off-grid band and a failed cut was lowered by more than one of its lines (columns up to three lines apart). Any other value reads as <code>'lines'</code>. Since postext 1.28; documents stored earlier keep <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
+      <td>Sets the step unit for level cuts made by <code>trailing</code> (and by <code>beforeSpan</code> above a displaced page-span box). With <code>'lines'</code>, a band set on its own leading—such as an index, bibliography, or small-type container—is cut and retried in whole lines of that leading (the modal line height of the band, excluding headings and boxes), keeping its columns within one line of each other. Body-text bands and bands mixing two leadings equally continue to cut on the baseline grid, as do bands whose uniform lines sit at non-integer spacing (for example, reference entries with extra gaps or hand-spaced index groups): at least four in five lines per column must lie on whole-line intervals. With <code>'grid'</code>, every cut snaps to whole baseline-grid lines, matching postext 1.27 and earlier (where off-grid bands could end up to three lines apart). Any other value falls back to <code>'lines'</code>. Since postext 1.28; older saved documents keep <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Level the band a page-span block leaves behind: when a <code>span: 'page'</code> callout does not fit under the current columns even after a level cut, and has to move to the next page or split (<code>calloutStyles[].keepTogether: false</code>), the columns it interrupts are cut level — the same trailing cap a closing band gets — instead of the first filling the page and the last ending short. The page is left as an explicit break so the levers above do not stretch its last column back to the page bottom; the box, or the part of it that fits, then sits under the levelled columns. Only active when <code>enabled</code> is true.</td>
+      <td>Levels the columns directly above a displaced page-span block. When a <code>span: 'page'</code> callout does not fit below the current columns—even after leveling—and must move to the next page or split (<code>calloutStyles[].keepTogether: false</code>), the interrupted columns receive the same level cap as a closing band rather than filling the first column and leaving the last short. The band ends with an explicit break so earlier balancing levers do not re-stretch the final column to the bottom; the callout (or its first portion) then sits beneath the leveled columns. Active only when <code>enabled</code> is <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>When a box closing a short column takes the room under its foot (lever 1, recorded as <code>trailingCallout</code>). <code>'first'</code>: before any other lever, as up to postext 1.4 — the box takes the whole gap, even several lines, and the headings above it get none. <code>'last'</code>: after the heading, list-end, display and float levers, which take whole lines first; the box moves down with the text above it and then takes only what they left, usually a fraction of a line, so its foot still meets the last grid slot and it stays close to the text it annotates. <code>'off'</code>: never; the box keeps the room under its foot, though the other levers can still move it down by whole lines when they add space above it, and the fraction of a line left under it stays. On a closing page, where the box is the only lever that lines its foot up with the column beside it, <code>'off'</code> leaves it where the flow put it. Any other value reads as <code>'first'</code>. A box closing the only text column of its band (a one-column page that ends early, its next block opening the next page) is never moved: there is no column beside it to line up with (since postext 1.19).</td>
+      <td>Controls when a callout box closing a short column absorbs the gap below it (lever 1, recorded as <code>trailingCallout</code>). <code>'first'</code> runs before all other levers (matching postext 1.4 and earlier): the box absorbs the entire gap, even several lines, leaving headings above it unchanged. <code>'last'</code> lets headings, list ends, displays, and floats absorb whole lines first; the box moves down with the text above it and then closes only the remaining (usually sub-line) gap, keeping its bottom aligned with the grid while staying close to the paragraph it annotates. <code>'off'</code> never moves the box on its own, though space added above it by other levers can still shift it by whole lines; on a closing page, where no other lever aligns the box with the neighboring column, <code>'off'</code> leaves it where normal flow placed it. Any other value falls back to <code>'first'</code>. A box closing the sole text column of a single-column band is never moved, since there is no adjacent column to align with (since postext 1.19).</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>On a character grid: whether the levers that add whole grid lines (above a heading, where a list ends, under a display or a box, under a figure heading the column) may run. They keep every character in its cell; <code>'off'</code> suits a standard that counts the lines of a page, and leaves the column short instead. No effect off the grid. Any other value reads as <code>'allow'</code>. Since postext 1.25.</td>
+      <td>On a character grid, controls whether whole-line spacing levers (above headings, after list ends, beneath displays or boxes, and beneath top floats) are allowed to run. Those levers keep every character aligned to its cell; set <code>'off'</code> for standards that enforce a strict line count per page, leaving short columns short instead. Has no effect off a character grid. Any other value falls back to <code>'allow'</code>. Since postext 1.25.</td>
     </tr>
   </tbody>
 </table>
 
 ### Which lever fired
 
-The layout records every lever it applied, on the block it applied to: `block.balancing` in the VDT that `buildDocument` returns. A proof sheet, a test or a report can say why a column ends flush — and which columns no lever could close. Blocks the balancing left alone carry no `balancing`, and a document built with `enabled: false` has none.
+Postext records every balancing adjustment directly on the affected block in the VDT returned by `buildDocument`, under `block.balancing`. Proof sheets, automated tests, and preflight reports can inspect this field to see why a column landed flush—or which columns no lever could close. Unmodified blocks omit `balancing`, and documents built with `enabled: false` contain none.
 
-On a character grid the document says why a column may end short: `doc.gridBalancing` is `{ off: true }` when balancing is off because the page is on a grid and the configuration does not turn it on, and `{ gridLines: 'off' }` when it runs without the whole-line levers; a column still short carries `column.gridRefused`, the levers the grid kept from it (`'looseParagraph'` when a paragraph could gain its line only by spreading its characters off their cells, the whole-line levers under `gridLines: 'off'`). Both are absent off the grid.
+On a character grid, the document also explains why a column stayed short: `doc.gridBalancing` is `{ off: true }` when balancing is inactive by default on the grid, or `{ gridLines: 'off' }` when whole-line spacing levers are disabled. Any column that remains short carries `column.gridRefused`, listing the levers blocked by the grid (`'looseParagraph'` when gaining a line would push characters off their cells, or the whole-line levers under `gridLines: 'off'`). Both fields are omitted off a character grid.
 
 ```ts
 interface VDTBalancing {
-  levers: BalanceLever[]; // usually one: a paragraph after a list can take the list-end line and run a line long too
-  spaceAbove: number;     // px the spacing levers added above the block (0 when only looseParagraph or flexFigure fired)
-  bodyGrowth?: number;    // flexFigure: px the picture grew, cropped within its safe area
-  extraLines?: number;    // looseParagraph: lines the paragraph gained
-  tracking?: number;      // looseParagraph: the tracking that gained them, in thousandths of an em (0 = word spacing alone)
+  levers: BalanceLever[]; // usually one; a paragraph after a list can take both listEnd and looseParagraph
+  spaceAbove: number;     // px added above the block by spacing levers (0 when only looseParagraph or flexFigure fired)
+  bodyGrowth?: number;    // flexFigure: px the image grew, cropped within its safe area
+  extraLines?: number;    // looseParagraph: lines gained by re-breaking the paragraph
+  tracking?: number;      // looseParagraph: tracking applied in thousandths of an em (0 = word spacing alone)
 }
 type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
 ```
@@ -355,43 +356,43 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
   <tbody>
     <tr>
       <td><code>trailingCallout</code></td>
-      <td>the callout's frame block</td>
-      <td>A box closing the column moved down by the exact room under its foot (<code>spaceAbove</code>; a fraction of a line is fine).</td>
+      <td>The callout's frame block</td>
+      <td>Shifted a column-closing box down by the exact remaining gap (<code>spaceAbove</code>; may be a fraction of a line).</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
-      <td>the picture's block (inline) or float</td>
-      <td>A picture with a safe area set <code>bodyGrowth</code> px taller, by whole grid lines, cropped within the safe area. The resource block's <code>bodySource</code> is the part shown and <code>bodyFlex.delta</code> the same growth.</td>
+      <td>The image's inline block or float</td>
+      <td>Expanded an image with a safe area by <code>bodyGrowth</code> px (in whole grid lines), cropping within its safe area. The resource block's <code>bodySource</code> records the visible crop and <code>bodyFlex.delta</code> records the same growth.</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
-      <td>the heading</td>
-      <td>Whole grid lines above the heading, up to <code>maxLinesPerHeading</code>.</td>
+      <td>The heading block</td>
+      <td>Added whole grid lines above the heading, up to <code>maxLinesPerHeading</code>.</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
-      <td>the first block after the list</td>
-      <td>A grid line where a list ends, up to <code>maxLinesAfterList</code>.</td>
+      <td>The first block after the list</td>
+      <td>Added a grid line after a list ended, up to <code>maxLinesAfterList</code>.</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
-      <td>the block after the formula or box</td>
-      <td>A grid line under a display formula or a callout box.</td>
+      <td>The block after the formula or box</td>
+      <td>Added a grid line beneath a display formula or callout box.</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
-      <td>the column's first block</td>
-      <td>A grid line between a float band heading the column and its text, up to <code>maxLinesAfterFloat</code>.</td>
+      <td>The column's first text block</td>
+      <td>Added a grid line between a top-floated figure or table and the text beneath it, up to <code>maxLinesAfterFloat</code>.</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
-      <td>the paragraph</td>
-      <td>The paragraph re-broken <code>extraLines</code> longer, with the smallest tracking that did it (<code>tracking</code>; <code>block.letterSpacing</code> is the same value in px).</td>
+      <td>The paragraph block</td>
+      <td>Re-broke the paragraph <code>extraLines</code> longer using the smallest tracking needed (<code>tracking</code>; <code>block.letterSpacing</code> holds the same value in px).</td>
     </tr>
   </tbody>
 </table>
 
-The level cuts are recorded on the columns they cut: `column.bandCapped` is true on every column cut level (the band a page-span box leaves, a closing band), and `column.trailingCap` also marks the closing band of a chapter or of the document (`trailing`).
+Level cuts are recorded on the columns they cap: `column.bandCapped` is `true` on every leveled column (whether above a page-span box or in a closing band), and `column.trailingCap` specifically marks a chapter or document closing band leveled by `trailing`.
 
 ```ts
 import { buildDocument } from 'postext';

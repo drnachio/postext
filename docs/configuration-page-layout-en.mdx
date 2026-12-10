@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: page and layout',
   sidebarTitle: 'Page and layout',
-  description: 'The page size, margins and baseline grid, page numbering, and the columns and their gutters',
+  description: 'Page dimensions, facing-page margins, binding edge, baseline grid, crop marks, page numbering, column layouts, and vertical writing',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '33 min',
   order: 5,
   parent: 'configuration',
-  plainSummary: "This page covers the settings for the sheet itself. You choose the page size, the margins, the side the book is bound on and the grid the lines of text sit on. You set how page numbers are counted and written. You set how many columns a page has and how much space runs between them, and whether the text runs across the page or down it. The running headers and footers have a page of their own.",
+  plainSummary: "This reference covers the physical sheet and column geometry of your publication. Configure trim size, facing-page margins, binding edge, crop marks, and the baseline grid that keeps lines aligned across columns. Control how page numbers are formatted across Latin, East Asian, Arabic, and Cyrillic numbering systems. Define single, multi-column, or margin-column layouts, float placement rules, and horizontal or vertical writing modes.",
 };
 
 # Configuration: page and layout
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Page
 
-The `page` property controls the physical dimensions and appearance of the page.
+The `page` object defines the physical sheet — its trim dimensions, margins, binding edge, baseline grid, print marks, and numbering — before any text is set on it.
 
 <table>
   <thead>
@@ -33,68 +33,68 @@ The `page` property controls the physical dimensions and appearance of the page.
       <td><code>sizePreset</code></td>
       <td><code>PageSizePreset</code></td>
       <td><code>'17x24'</code></td>
-      <td>Predefined page size. Set to <code>'custom'</code> to use explicit width/height.</td>
+      <td>Predefined trim size. Set to <code>'custom'</code> to supply explicit width and height.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension</code></td>
       <td><code>17 cm</code></td>
-      <td>Page width. Taken from <code>sizePreset</code> when omitted; an explicit value always wins (use <code>sizePreset: 'custom'</code> for fully custom sizes).</td>
+      <td>Page width. Inherited from <code>sizePreset</code> when omitted; an explicit value always takes precedence (use <code>sizePreset: 'custom'</code> for bespoke formats).</td>
     </tr>
     <tr>
       <td><code>height</code></td>
       <td><code>Dimension</code></td>
       <td><code>24 cm</code></td>
-      <td>Page height. Taken from <code>sizePreset</code> when omitted; an explicit value always wins.</td>
+      <td>Page height. Inherited from <code>sizePreset</code> when omitted; an explicit value always takes precedence.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td><code>2 cm</code> top and bottom, <code>1.5 cm</code> left and right</td>
-      <td>Space between the page edge and the content area. Each side (top, bottom, left, right) is set independently. With <code>mirror: true</code> the margins are <em>facing-page</em> margins: <code>left</code> is the inner (spine-side) margin and <code>right</code> the outer one; odd pages (page 1 is odd) keep them as written and even pages swap them, so the content area — and with it the columns, float bands, header/footer containers and opener bands — moves across the spread. Default <code>false</code>. See below.</td>
+      <td>Space between the trimmed edge and the content area, configured independently for each side (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>). Setting <code>mirror: true</code> enables facing-page margins: <code>left</code> becomes the inner (spine) margin and <code>right</code> becomes the outer (fore-edge) margin. Odd pages (starting at page 1) apply them as written while even pages swap left and right, shifting columns, float bands, headers, footers, and opener bands across the spread. Defaults to <code>mirror: false</code>. See below.</td>
     </tr>
     <tr>
       <td><code>backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>Page background color.</td>
+      <td>Page background colour.</td>
     </tr>
     <tr>
       <td><code>dpi</code></td>
       <td><code>number</code></td>
       <td><code>300</code></td>
-      <td>The pixels per inch the layout works in: how physical units (cm, mm, in, pt) become its pixels. A bitmap without a resolution of its own takes one layout pixel per image pixel, so it prints at this many ppi: keep 300 for print, or give the pictures a resolution (<code>Resource.bitmap.resolution</code>, <code>layout.bitmapResolution</code>; see [Document format › Bitmap size](/en/docs/document-format-resources#bitmap-size)). The [preflight](/en/docs/configuration-pdf-output#preflight) checks each picture's effective resolution.</td>
+      <td>Layout pixel density (pixels per inch) used to convert physical units (cm, mm, in, pt) into layout pixels. A bitmap without its own resolution maps one image pixel to one layout pixel, printing at this ppi — keep <code>300</code> for print, or specify image resolution via <code>Resource.bitmap.resolution</code> or <code>layout.bitmapResolution</code> (see <a href="/en/docs/document-format-resources#bitmap-size">Document format › Bitmap size</a>). <a href="/en/docs/configuration-pdf-output#preflight">Preflight</a> checks every image's effective resolution.</td>
     </tr>
     <tr>
       <td><code>cutLines</code></td>
       <td><code>CutLinesConfig</code></td>
       <td>disabled</td>
-      <td>Show trim marks at page corners for print cutting. When enabled, the canvas expands to include bleed area and crop marks. See below.</td>
+      <td>Draws print crop marks at the trim corners and expands the sheet to include a bleed area. See below.</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>BaselineGridConfig</code></td>
       <td>disabled</td>
-      <td>Draw the baseline grid over the pages, to check the vertical rhythm. The layout snaps to the grid whether or not it is drawn. <code>pdfGeneration.baselineGrid: false</code> keeps it out of the PDF. See below.</td>
+      <td>Overlays the baseline grid on rendered pages to inspect vertical rhythm. The engine snaps to the grid whether or not the lines are visible; set <code>pdfGeneration.baselineGrid: false</code> to hide them in PDF output. See below.</td>
     </tr>
     <tr>
       <td><code>pageNumbering</code></td>
       <td><code>PageNumberingConfig</code></td>
       <td><code>format: 'decimal'</code>, <code>startAt: 1</code></td>
-      <td>How page labels are written and the number the count starts at. See <a href="#numbering">Numbering</a>.</td>
+      <td>Default numbering format and starting page number. See <a href="#numbering">Numbering</a>.</td>
     </tr>
     <tr>
       <td><code>binding</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td>The edge the book is bound on. <code>'auto'</code> is <code>'right'</code> when <code>layout.writingMode</code> is <code>'vertical-rl'</code>, when the document runs right to left (<a href="/en/docs/configuration-language#text-direction"><code>direction</code></a>) or when its <a href="/en/docs/configuration-comics#comics"><code>comics</code></a> section reads right to left (a manga, a Japanese or Traditional Chinese edition), else <code>'left'</code>. A right-bound book opens on a left page and mirrors its margins the other way round. Book-level: a heading style's own <code>layout</code> never changes it. See <a href="#binding">Binding</a>.</td>
+      <td>Edge along which the book is bound. <code>'auto'</code> resolves to <code>'right'</code> when <code>layout.writingMode</code> is <code>'vertical-rl'</code>, when the document runs right to left (<a href="/en/docs/configuration-language#text-direction"><code>direction</code></a>), or when its <a href="/en/docs/configuration-comics#comics"><code>comics</code></a> section reads right to left (manga, or Japanese and Traditional Chinese comic editions); otherwise it resolves to <code>'left'</code>. Right-bound books open on a left page and mirror margins accordingly. Applies book-wide and cannot be overridden by a heading style's <code>layout</code>. See <a href="#binding">Binding</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Mirrored margins
 
-Books are read as spreads, and the inner margin usually differs from the outer one. `margins.mirror` turns the four margins into facing-page margins:
+Bound books are experienced as two-page spreads, where the spine (gutter) margin normally needs different proportions from the outer fore-edge. Setting `margins.mirror: true` turns the four side values into facing-page margins:
 
 ```json
 {
@@ -110,22 +110,22 @@ Books are read as spreads, and the inner margin usually differs from the outer o
 }
 ```
 
-With this configuration every odd page has a 2.2 cm margin on the left (the spine) and 1.4 cm on the right (the fore-edge); every even page has 1.4 cm on the left (the fore-edge) and 2.2 cm on the right (the spine). Each laid-out page carries its own `contentArea` on the `VDTPage`, so everything derived from it — columns, full-width float bands, header and footer containers, and `span: 'page'` opener bands — follows the mirrored geometry automatically. Page and bleed frames used by design elements anchored to `'page'` / `'bleed'` are not affected: they describe the physical sheet, not the margins.
+Here, every odd page gets 2.2 cm on the left (the spine) and 1.4 cm on the right (the fore-edge); every even page swaps them to 1.4 cm on the left and 2.2 cm on the right. Because every laid-out `VDTPage` carries its own computed `contentArea`, everything anchored to it — columns, full-width float bands, header and footer containers, and `span: 'page'` opener bands — shifts across the spread automatically. Design elements anchored to `'page'` or `'bleed'` stay put because they measure from the physical sheet rather than the margins.
 
 ### Binding
 
-"Vertically set Chinese documents are bound on the right-hand side, and horizontally set documents are bound on the left-hand side" ([clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)). `page.binding: 'right'` lays a book out for the right edge:
+"Vertically set Chinese documents are bound on the right-hand side, and horizontally set documents are bound on the left-hand side" ([clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)). Setting `page.binding: 'right'` adapts the entire book geometry for right-edge binding:
 
-- Page 1 is still odd and still the recto, so `breakBefore.parity`, `:::pagebreak{parity}`, design elements with a `parity` and every page count keep their meaning. What changes is the side the recto sits on: the left page of the spread. A chapter that opens on a new recto opens on a left page ([clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)).
-- With `margins.mirror`, `left` is still the inner margin, but it is the odd pages that swap: page 1 has its inner margin on its right, page 2 on its left. A `oneAndHalf` side column at `'outer'` / `'inner'`, a rotated float that sits against the spine, part-page margins and box corner icons at `'outer'` / `'inner'` follow the same rule.
-- The document says so (`VDTDocument.binding: 'right'`), so a host never has to read the config: the Sandbox shows its spreads as `[3 | 2]` with page 1 alone on the left of the spine, and its HTML viewer runs the pages right to left, opening at the right end, the left arrow going to the next page. `renderToHtml` in multi mode lays the row out right to left.
-- The PDF carries `/ViewerPreferences << /Direction /R2L >>` and `/PageLayout /TwoPageRight` (page 1 alone, then pairs), tagged or not. Acrobat and Foxit follow them; Chrome's built-in viewer ignores both.
+- **Recto and verso.** Page 1 remains odd and remains the recto, so `breakBefore.parity`, `:::pagebreak{parity}`, parity-filtered design elements, and page counts keep their exact meaning. What flips is which side of the spread the recto occupies: in a right-bound book it sits on the left, so a chapter opening on a new recto starts on a left-hand page ([clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)).
+- **Mirrored geometry.** With `margins.mirror`, `left` still represents the inner (spine) margin, except now odd pages swap instead of even ones: page 1 places its inner margin on the right, and page 2 places it on the left. Side columns (`oneAndHalf`) positioned at `'outer'` or `'inner'`, spine-facing rotated floats, part-page margins, and box corner icons at `'outer'` / `'inner'` all follow this same rule.
+- **Viewer behaviour.** The engine records `VDTDocument.binding: 'right'` on the laid-out document so host viewers never have to inspect the raw configuration. The Sandbox displays spreads as `[3 | 2]` with page 1 standing alone to the left of the spine, the HTML viewer flows pages right to left (opening at the right edge, with the left arrow advancing forward), and `renderToHtml` in `multi` mode arranges the row right to left.
+- **PDF viewer hints.** Exported PDFs include `/ViewerPreferences << /Direction /R2L >>` and `/PageLayout /TwoPageRight` (page 1 solo, followed by spreads), whether tagged or untagged. Acrobat and Foxit honour both; Chrome's built-in PDF viewer ignores them.
 
-Folios and running heads do not move by themselves: a template that prints the page number at the outer corner needs its odd and even elements set for the right edge (elements take a `parity`).
+Running heads and folios do not flip automatically: a template that places page numbers at the outer corners needs its odd and even elements positioned explicitly for right-edge binding using `parity`.
 
-A book written right to left (Arabic, Persian, Hebrew…) is bound on the right as well: `'auto'` gives the right edge when the document's [`direction`](/en/docs/configuration-language#text-direction) resolves to `'rtl'`. Such a book also mirrors its whole flow, so its first column is the right one and its indents, list markers, floats and notes stand on the right; header and footer slots stay physical. See [Arabic layout](/en/docs/arabic-layout#page-order-and-right-binding).
+Right-to-left scripts (Arabic, Persian, Hebrew, and others) are also right-bound: `'auto'` selects `'right'` whenever [`direction`](/en/docs/configuration-language#text-direction) resolves to `'rtl'`. In addition to right binding, RTL books mirror their text flow — column 1 is on the right, and indents, list markers, floats, and notes align to the right — while header and footer slots remain physical. See [Arabic layout](/en/docs/arabic-layout#page-order-and-right-binding).
 
-A comic book read right to left is bound on the right too: `'auto'` gives the right edge when the config has a `comics` section whose reading direction resolves to `'rtl'`. That is the case of a manga (`comics.artDirection: 'rtl'`) and of a Japanese or Traditional Chinese edition of a Western comic. The section decides for the whole book, not the `:::page` blocks of one chapter. See [Comics](/en/docs/comics#reading-direction).
+Right-to-left comics bind on the right as well: `'auto'` resolves to `'right'` whenever the configuration includes a `comics` section whose reading direction resolves to `'rtl'` (manga with `comics.artDirection: 'rtl'`, or Japanese and Traditional Chinese editions of Western comics). That section governs the entire book rather than individual `:::page` blocks. See [Comics](/en/docs/comics#reading-direction).
 
 ### Page size presets
 
@@ -158,11 +158,13 @@ A comic book read right to left is bound on the right too: `'auto'` gives the ri
 
 <Illustration name="PageSizes" data='{"title": "Page size presets", "desc": "The four built-in page size presets drawn to scale: pocket 11×17, paperback 12×19, textbook 17×24 and near-A4 21×28 cm.", "caption": "The presets drawn to scale.", "sizes": [{"name": "11×17", "dims": "Pocket", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "Paperback", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "Textbook", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-The six sheet formats of Russian-language printing (since postext 1.100) give the trimmed page of GOST 5773; they are left out of the drawing, and so are the four newspaper formats, new in postext 1.18: a broadsheet page has almost four times the area of a 21 × 28 one. The newspapers are usually set with the [`'multiple'` layout](#layout-types); six columns are common on a broadsheet and five on a tabloid.
+The six traditional Russian sheet formats (since postext 1.100) match the trimmed page sizes of GOST 5773. Neither those formats nor the four newspaper presets (new in postext 1.18) appear in the scale diagram — a broadsheet alone covers nearly four times the area of a 21 × 28 cm page. Newspaper presets pair naturally with the [`'multiple'` layout](#layout-types), typically six columns on a broadsheet and five on a tabloid.
 
 ### Baseline grid
 
-The baseline grid is the rhythm of the body text: lines one body line height apart, counted from the top of the content area. The layout uses it whether or not it is drawn: headings, list ends, boxes, figures and display formulas bring the text back onto it (unless their own `snapToGrid` is off), so the lines of adjacent columns stay aligned. `enabled` only draws the lines, in the canvas, the PDF and the Sandbox views, to check that rhythm; turning it on or off moves nothing. The lines span only the page's actual text — from the first text line to the last — so float bands, blank parity pages, and unused tail space show no grid.
+A baseline grid anchors the vertical rhythm of a book: horizontal lines spaced one body line-height apart, measured down from the top of the content area. Postext snaps text to this grid automatically whether or not the lines are drawn — headings, list ends, boxes, figures, and display equations return subsequent body text to the grid (unless their own `snapToGrid` option is disabled), keeping baselines locked across neighbouring columns.
+
+Setting `enabled: true` simply paints those guide lines on the canvas, PDF, and Sandbox previews so you can verify alignment; toggling it never moves a single glyph. The grid draws only across the vertical span occupied by actual text — from the first line to the last — leaving float bands, blank parity pages, and empty tail space clean.
 
 <table>
   <thead>
@@ -178,24 +180,24 @@ The baseline grid is the rhythm of the body text: lines one body line height apa
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Whether to draw the grid lines (canvas and PDF). Only the drawing: the layout is the same either way.</td>
+      <td>Draws visible grid lines on the canvas and in PDF output. Purely visual; layout behaviour does not change.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>Color of the grid lines.</td>
+      <td>Grid line colour.</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Thickness of the grid lines.</td>
+      <td>Grid line thickness.</td>
     </tr>
   </tbody>
 </table>
 
-Where a block opens is up to its style. Each style that can open on a grid line has a `snapTopToGrid` switch, off by default: `headings` (and a level or a heading style), `bodyText`, `paragraphStyles[]`, `calloutStyles[]`, the lists, `math` and `resourceTypes[]`. With it on, the space above the block is rounded up to the next grid line, however the block before it ended. The top of a column is always on the grid.
+Each block style controls whether its own top edge snaps onto the grid via `snapTopToGrid` (off by default). It is available on `headings` (globally, per level, or per heading style), `bodyText`, `paragraphStyles[]`, `calloutStyles[]`, lists, `math`, and `resourceTypes[]`. When enabled, the space above the block rounds up to the next grid line regardless of where the preceding block ended. The very top of a column always begins on the grid.
 
 ```ts
 page: {
@@ -205,7 +207,7 @@ page: {
 
 ### Cut lines
 
-When enabled, the canvas expands to include a bleed area and the engine draws crop marks at each corner for print production. The PDF gives every page a TrimBox and a BleedBox; a [PDF/X](/en/docs/configuration-fonts-colors-viewers#pdfx-1a-and-pdfx-4) file has them even without cut lines. In the Sandbox they are set in **Export › Print preparation**.
+When preparing a publication for commercial print, `cutLines` expands the physical sheet to include a bleed allowance and draws hairline crop marks at all four trim corners. Exported PDFs also embed exact `TrimBox` and `BleedBox` geometry on every page (a [PDF/X](/en/docs/configuration-fonts-colors-viewers#pdfx-1a-and-pdfx-4) export always includes both boxes even with `cutLines` off). In the Sandbox, these controls live under **Export › Print preparation**.
 
 <table>
   <thead>
@@ -221,56 +223,56 @@ When enabled, the canvas expands to include a bleed area and the engine draws cr
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Whether to expand the canvas with bleed and draw crop marks.</td>
+      <td>Expands the sheet with bleed and draws corner crop marks.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>Extra area around the page used for print bleed.</td>
+      <td>Bleed allowance extending beyond the trimmed page edge.</td>
     </tr>
     <tr>
       <td><code>markLength</code></td>
       <td><code>Dimension</code></td>
       <td><code>5 mm</code></td>
-      <td>Length of each crop mark.</td>
+      <td>Length of each crop mark stroke.</td>
     </tr>
     <tr>
       <td><code>markOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>Gap between the trim edge and the start of each crop mark. A mark never starts inside the bleed: when <code>bleed</code> is wider, the mark starts at the bleed edge.</td>
+      <td>Distance between the trim edge and the inner end of each crop mark. Marks never intrude into the bleed: if <code>bleed</code> is wider than <code>markOffset</code>, marks start at the bleed edge instead.</td>
     </tr>
     <tr>
       <td><code>markWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25 pt</code></td>
-      <td>Thickness of the crop marks.</td>
+      <td>Stroke weight of the crop marks.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Color of the crop marks on the canvas (the screen preview). The PDF always paints them in registration colour (see below).</td>
+      <td>Crop mark colour in the screen canvas preview. Exported PDFs always paint marks in registration colour (see below).</td>
     </tr>
     <tr>
       <td><code>foldMarks</code></td>
       <td><code>Dimension[]</code></td>
       <td>none</td>
-      <td>Where a cover sheet folds or is scored, measured from the left edge of the trim: a short mark above and below the sheet at each, outside the bleed, drawn as the crop marks are. <code>coverPage</code> sets it for a cover sheet.</td>
+      <td>Fold or score positions along a cover sheet, measured from the left trim edge. Draws short vertical marks above and below the sheet outside the bleed in the same style as crop marks. Set automatically by <code>coverPage</code>.</td>
     </tr>
   </tbody>
 </table>
 
-The sheet grows by `bleed + markOffset + markLength` on every side, and the trimmed page sits in its middle. Each corner of the trim gets two marks, `markLength` long, each in line with one of the edges that meet there. A mark starts `markOffset` outside the trim, or at the bleed edge when `bleed` is the wider of the two, so no mark lies over art that runs into the bleed. With the defaults (3 mm of bleed, a 3 mm offset) the marks run from 3 to 8 mm outside the trim, and a blank band 3 mm wide runs round the sheet outside them. `cropMarkSegments(page, doc.config.page, doc.trimOffset)` returns the eight marks of a page in page pixels, the ones the canvas and PDF backends draw. The third argument is where the trim sits inside the sheet, the value the PDF's `TrimBox` is written from; left out, it is worked out from `cutLines` the same way.
+Enabling cut lines enlarges the sheet by `bleed + markOffset + markLength` on all four sides, centring the trimmed page inside. Each trim corner receives two perpendicular marks of length `markLength`, aligned with the meeting edges and starting at `max(markOffset, bleed)` outside the trim so no mark ever touches live bleed artwork. With the defaults (3 mm bleed, 3 mm offset, 5 mm mark length), marks extend from 3 mm to 8 mm outside the trim, framed by a 3 mm clear margin around the outer sheet edge. Programmatically, `cropMarkSegments(page, doc.config.page, doc.trimOffset)` returns the eight mark segments in page pixels — the exact coordinates used by the canvas and PDF renderers. The optional third argument supplies the trim offset inside the sheet (matching the PDF `TrimBox`); omitted, it is derived from `cutLines`.
 
-Nothing but the marks prints outside the bleed. Everything the page paints, the design elements anchored to `'page'` or `'bleed'` included, is clipped to the bleed box on the canvas, in the PDF and in the HTML output, as a DTP export clips it: a band or a picture set past the bleed on purpose is cut at the bleed edge, where the trimmer would lose it anyway. Up to postext 1.4 such an element ran on over the marks to the edge of the sheet.
+Nothing except the marks prints outside the bleed. All page artwork — including design elements anchored to `'page'` or `'bleed'` — is clipped to the bleed box across canvas, PDF, and HTML outputs, matching standard DTP prepress exports: an element extending past the bleed stops cleanly at the bleed edge rather than colliding with the crop marks. (Up to postext 1.4, such elements painted across the marks all the way to the sheet edge.)
 
-In the PDF (`postext-pdf`), the MediaBox of each page is the whole sheet. The page also carries a TrimBox, the trimmed page, and a BleedBox, the trim plus the bleed, which imposition and preflight tools read. The marks are painted in registration colour, the `/All` separation, so they print on every plate. This holds whatever colour space the PDF is written in (RGB, grayscale or CMYK): a plain black would reach the printer as rich black or as the black plate alone. `color` only applies to the canvas.
+In PDF output (`postext-pdf`), each page's `MediaBox` equals the full expanded sheet, while `TrimBox` marks the finished page and `BleedBox` marks trim plus bleed for imposition and preflight tools. Crop marks are painted in registration colour (the `/All` separation) so they appear on every ink plate regardless of the PDF colour space (RGB, grayscale, or CMYK) — avoiding the trap of plain black printing on only the K plate or as unintended rich black. The `color` property affects the canvas preview only.
 
 ### Numbering
 
-The `page.pageNumbering` block controls how page labels are formatted and where the counter starts. It only defines the document-wide default — to restart numbering mid-document (e.g. roman-numeral front matter switching to decimal chapters from 1), use the `:::numbering` directive (see **Document format → Directives**).
+`page.pageNumbering` sets the document-wide numbering format and starting value. To switch formats or restart the counter mid-book — for instance, lowercase Roman numerals for front matter switching to decimal `1` at Chapter 1 — insert a `:::numbering` directive in the Markdown (see **Document format → Directives**).
 
 <table>
   <thead>
@@ -286,22 +288,22 @@ The `page.pageNumbering` block controls how page labels are formatted and where 
       <td><code>format</code></td>
       <td><code>'decimal' | 'lower-roman' | 'upper-roman' | 'lower-alpha' | 'upper-alpha'</code>, or an East Asian style</td>
       <td><code>'decimal'</code></td>
-      <td>Numeric style used to render page labels. The East Asian styles (<code>'trad-chinese-informal'</code> numbers the pages 一, 二, 三) are listed under <a href="#numbering-format-spellings">Numbering format spellings</a>.</td>
+      <td>Numbering system used for page labels. East Asian, Arabic, and Cyrillic styles (such as <code>'trad-chinese-informal'</code> for 一, 二, 三) are listed under <a href="#numbering-format-spellings">Numbering format spellings</a>.</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Numeric value assigned to the first page regardless of format. <code>format: 'lower-roman', startAt: 1</code> yields <code>i, ii, iii, …</code>; <code>format: 'decimal', startAt: 17</code> yields <code>17, 18, 19, …</code>.</td>
+      <td>Starting numeric value assigned to the first page regardless of format: <code>format: 'lower-roman', startAt: 1</code> produces <code>i, ii, iii, …</code>; <code>format: 'decimal', startAt: 17</code> produces <code>17, 18, 19, …</code>.</td>
     </tr>
   </tbody>
 </table>
 
-The computed label is stored on every `VDTPage` as `pageLabel` and is what the <code>\{pageNumber\}</code> header/footer placeholder resolves to. PDFs emit a <code>/PageLabels</code> number tree so Preview / Acrobat's page indicator and "Go to page" navigation match the printed labels exactly. A style that PDF has no code for (Chinese numerals, circled and fullwidth digits) is written out page by page, so the reader shows 一, 二, 三 too.
+Each laid-out `VDTPage` stores its resolved `pageLabel`, which populates the <code>\{pageNumber\}</code> placeholder in headers and footers. Exported PDFs emit a `/PageLabels` number tree so Preview and Acrobat display matching page indicators and honour "Go to page" jumps. Numbering styles that the PDF specification lacks native codes for (Chinese numerals, circled digits, fullwidth digits) are written out explicitly per page so PDF viewers still show 一, 二, 三.
 
 #### Numbering format spellings
 
-Three settings choose a numbering format, and each grew its own spelling: page labels (`page.pageNumbering.format` and `:::numbering{format=…}`) say `lower-roman`, ordered lists (`orderedLists.numberFormat`) say `arabic` for decimal, and resource types (`counterFormat`) say `roman-lower`. Every one of them accepts all the spellings below, so a format copied from one setting works in the others. Names are case-insensitive; the one-character forms are not (`i` and `I` differ).
+Three configuration areas accept numbering formats, each with its own historical naming convention: page labels (`page.pageNumbering.format` and `:::numbering{format=…}`) use `lower-roman`, ordered lists (`orderedLists.numberFormat`) use `arabic` for decimal, and resource types (`counterFormat`) use `roman-lower`. All three accept every spelling in the table below, so a format copied from one setting works cleanly in the others. Named styles are case-insensitive; single-character shorthands are case-sensitive (`i` and `I` differ).
 
 <table>
   <thead>
@@ -343,15 +345,15 @@ Three settings choose a numbering format, and each grew its own spelling: page l
   </tbody>
 </table>
 
-The East Asian styles keep their [CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese) names in all three settings. The informal Chinese numerals write 十 for 10 to 19 without a leading 一 (十二, but 一百一十), one 零 for a run of zeros inside the number (一百零一, 一千零五十), and 万 or 萬 for ten thousand, 亿 or 億 for a hundred million (一万零一十). Only `cjk-decimal` uses 〇, digit by digit, the way years are written (二〇二六, GB/T 15835—2011). The stems stop at 10, the branches at 12 and the circled digits at 50; past them the number prints in digits. `一` and `壹` follow the script of the document's `locale`: Traditional for `zh-Hant`, `zh-TW` or `zh-HK`, Simplified otherwise. Some older editions write 101 as 一百一 with no 零; Postext does not print that form.
+**Chinese styles** follow [CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese) naming across all three settings. Informal Chinese numerals omit the leading 一 for 10–19 (十二, but 一百一十), collapse internal runs of zeros to a single 零 (一百零一, 一千零五十), and use 万 / 萬 for 10⁴ and 亿 / 億 for 10⁸ (一万零一十). Only `cjk-decimal` uses 〇 digit by digit, matching the year format in GB/T 15835—2011 (二〇二六). Heavenly stems stop at 10, earthly branches at 12, and circled digits at 50, falling back to decimal digits past their range. The shorthands `一` and `壹` follow the document's `locale`: Traditional for `zh-Hant`, `zh-TW`, and `zh-HK`; Simplified otherwise. (Older editions occasionally wrote 101 as 一百一 without 零; Postext does not emit that form.)
 
-The Japanese styles (since postext 1.16) follow CSS Counter Styles too. `japanese-informal` writes 十 without a leading 一 and no 零 for an empty place (百一, 千十), and `japanese-formal` the 大字 壱 弐 参 拾 百 阡 with 壱 kept before each unit (壱拾, 壱百). CSS stops both at 9 999; Postext goes on in groups of four digits with 万 億 兆 (formal 萬 億 兆), each group keeping its 一 before a unit: 一万一 is 10 001, 一億一万 100 010 000. In a Japanese document (`ja`, `ja-JP`…) `一` means `japanese-informal`, so `第{1:一}章` prints 第百一章 there and 第一百零一章 in a Chinese one; `壹` stays the Chinese formal numerals. The kana series are the CSS lists: 48 kana in gojūon order (ゐ and ゑ included) and 47 in the order of the iroha poem; past the last they go on with two kana (ああ, いい), and they have no zero, so an item numbered 0 prints `0`. Positional kanji digits (二〇二六), the form of years and folios, are `cjk-decimal`.
+**Japanese styles** (since postext 1.16) also adopt CSS Counter Styles names. `japanese-informal` writes 十 without a leading 一 and omits 零 for empty places (百一, 千十); `japanese-formal` uses the formal *daiji* numerals 壱 弐 参 拾 百 阡, keeping 壱 before every unit (壱拾, 壱百). Where the CSS specification stops at 9,999, Postext extends both series in four-digit groups using 万 億 兆 (formal 萬 億 兆), keeping 一 before a unit within each group (一万一 for 10,001; 一億一万 for 100,010,000). In a Japanese document (`ja`, `ja-JP`, etc.), `一` resolves to `japanese-informal`, so `第{1:一}章` prints 第百一章 in Japanese and 第一百零一章 in Chinese; `壹` remains Chinese formal numerals. The kana series match the CSS lists — 48 characters in gojūon order (including ゐ and ゑ) and 47 in iroha order — doubling past the end (ああ, いい) and falling back to `0` for zero. Positional kanji digits for years and folios (二〇二六) use `cjk-decimal`.
 
-The Arabic styles keep the CSS names where CSS has one (`arabic-indic`, `persian`; `urdu` and `maghrebi-abjad` from the W3C *Ready-made Counter Styles* are read as `persian` and `arabic-abjad-maghrebi`). `arabic` keeps its old meaning, the European digits. `arabic-abjad` writes the additive abjad numerals of Classical Arabic and manuscript foliation, highest value first: 11 is يا, 1446 غتمو, and the thousands count goes before غ (2000 بغ, 1002 غب); past 999 999 the number prints in digits. The W3C note uses the name for a 28-letter series where 11 is ك; Postext calls that series `abjad`, the lettering of list items in abjad order (أ، ب، ج، د، هـ), and `hijai` the alphabetical order (أ، ب، ت، ث). Both write the first letter with its hamza (أ), and a heh that would stand alone as هـ, with a tatweel, so neither is read as the digits ١ and ٥; past 28 they double, as `lower-alpha` does (أأ, أب). The Maghrebi values follow the mnemonic صعفض قرست ثخذ ظغش (ص 60, ض 90); the W3C list swaps ص and ض. A single أ cannot tell the two letter series apart, so their tokens are their first four letters: `{1:أبجد}`, `{1:أبتث}`. A document's own digits are set with [`numerals`](/en/docs/configuration-language#document-digits).
+**Arabic styles** keep CSS names where defined (`arabic-indic`, `persian`; `urdu` and `maghrebi-abjad` from the W3C *Ready-made Counter Styles* map to `persian` and `arabic-abjad-maghrebi`), while `arabic` retains its historical meaning of European digits. `arabic-abjad` formats additive Classical Arabic and manuscript foliation numerals highest-value first: 11 is يا, 1446 is غتمو, and multiples of a thousand precede غ (2000 بغ, 1002 غب), falling back to digits past 999,999. Because the W3C note uses `arabic-abjad` for a 28-letter list where 11 is ك, Postext names that 28-letter abjad list series `abjad` (أ، ب، ج، د، هـ) and the alphabetical order `hijai` (أ، ب، ت، ث). Both write the first letter with a hamza (أ) and a standalone heh with a tatweel (هـ) to prevent confusion with the digits ١ and ٥, doubling past 28 like `lower-alpha` (أأ, أب). Maghrebi values follow the traditional mnemonic صعفض قرست ثخذ ظغش (ص = 60, ض = 90; note that the W3C draft swaps ص and ض). Because a bare أ cannot distinguish the two letter orders, their shorthand tokens use the first four letters: `{1:أبجد}` and `{1:أبتث}`. To configure the digits used across the whole document, see [`numerals`](/en/docs/configuration-language#document-digits).
 
-The Cyrillic series (since postext 1.100) are those of the W3C *Ready-made Counter Styles*, each without the letters its lists leave out (Russian ё, й, ъ, ы, ь). The letters `а` and `А` as a token are Cyrillic, not the Latin `a` and `A`.
+**Cyrillic styles** (since postext 1.100) follow the W3C *Ready-made Counter Styles*, omitting the letters each language excludes from lists (Russian drops ё, й, ъ, ы, ь). The single-letter tokens `а` and `А` are Cyrillic characters, distinct from Latin `a` and `A`.
 
-The other spellings are for configurations that nothing type-checks: JSON presets and plain JavaScript. The TypeScript types still name only each setting's own spelling — the one the Sandbox writes and the resolved configuration (`doc.config`) holds, the East Asian names included — so a typed `PostextConfig` keeps to it, and another spelling needs a cast.
+**TypeScript and normalization.** Cross-setting aliases are intended for untyped JSON presets and plain JavaScript. TypeScript's `PostextConfig` accepts only each property's canonical spelling (the form the Sandbox writes and `doc.config` resolves to, including the East Asian names), so using an alias in TypeScript requires a cast.
 
 ```js
 // JavaScript or a JSON preset (in TypeScript, each setting's own spelling)
@@ -360,12 +362,12 @@ page: { pageNumbering: { format: 'roman-lower' } }, // same as 'lower-roman'
 resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // same as 'roman-upper'
 ```
 
-Resolving the configuration (`doc.config`) turns the list and page formats into their own setting's spelling — `'decimal'` resolves to `'arabic'` in `orderedLists`, `'roman-lower'` to `'lower-roman'` in `page.pageNumbering` — and `stripConfigDefaults` drops a spelling of the default. The Sandbox panels show each of the three settings in its own spelling, whichever one the configuration uses. Any other value — `roman`, `01`, a typo — numbers in decimal instead of printing `undefined`, and is reported as a [configuration warning](/en/docs/configuration-fonts-colors-viewers#configuration-warnings). The heading numbering templates take the same names after the colon (`{1:roman-upper}` is `{1:I}`), next to their own zero-padded `{1:01}`.
+During resolution (`doc.config`), list and page formats normalize to their canonical spelling (`'decimal'` → `'arabic'` in `orderedLists`; `'roman-lower'` → `'lower-roman'` in `page.pageNumbering`), and `stripConfigDefaults` omits any alias that resolves to the default. The Sandbox UI always displays each setting's canonical name. Unrecognized values (`roman`, `01`, or a typo) fall back safely to decimal rather than printing `undefined` and raise a [configuration warning](/en/docs/configuration-fonts-colors-viewers#configuration-warnings). Heading numbering templates accept all of these names after the colon (`{1:roman-upper}` equals `{1:I}`), alongside zero-padded forms like `{1:01}`.
 
 
 ## Layout
 
-The `layout` property controls how columns are arranged within the content area.
+The `layout` object governs how the content area is subdivided into columns, how figures and callouts behave within those columns, and whether text runs horizontally or vertically.
 
 <Illustration name="ColumnGutter" data='{"title": "Columns, gutter, and margin", "desc": "A page divided into three columns: each column is the content area for text, gutters are the vertical gaps between columns, and the margin is the blank edge between the page boundary and the first column.", "caption": "Columns hold text. Gutters separate them. Margins frame the content.", "pageLabel": "Page", "gutterLabel": "Gutter", "columnLabel": "Column", "marginLabel": "Margin"}' />
 
@@ -385,179 +387,175 @@ The `layout` property controls how columns are arranged within the content area.
       <td><code>layoutType</code></td>
       <td><code>'single' | 'double' | 'oneAndHalf' | 'multiple'</code></td>
       <td><code>'double'</code></td>
-      <td>Column arrangement. See below for details on each type.</td>
+      <td>Column arrangement. See <a href="#layout-types">Layout types</a> below.</td>
     </tr>
     <tr>
       <td><code>columnCount</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>How many equal columns a <code>'multiple'</code> layout cuts the body into: a whole number from 3 to 8. A value outside that range, or not a whole number, is clamped and reported (see <a href="#layout-types">Layout types</a>). A heading style's own <code>'multiple'</code> layout takes the document's count unless it sets its own. Since postext 1.18.</td>
+      <td>Number of equal columns for a <code>'multiple'</code> layout — an integer from 3 to 8. Non-integer or out-of-range values are clamped and reported as a warning (see <a href="#layout-types">Layout types</a>). A heading style using <code>'multiple'</code> inherits the document count unless it specifies its own. Since postext 1.18.</td>
     </tr>
     <tr>
       <td><code>gutterWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75 cm</code></td>
-      <td>Horizontal space between columns. Only applies to multi-column layouts.</td>
+      <td>Horizontal space separating columns. Applies to multi-column layouts only.</td>
     </tr>
     <tr>
       <td><code>sideColumnPercent</code></td>
       <td><code>number</code></td>
       <td><code>33</code></td>
-      <td>Width of the side column as a percentage of the content area. Any value that leaves both columns some width is used as written; one that would not is clamped, and the build reports it (see <a href="#layout-types">Layout types</a>). Only applies to <code>'oneAndHalf'</code> layout.</td>
+      <td>Width of the side column in a <code>'oneAndHalf'</code> layout, expressed as a percentage of the content width. Any value that leaves both columns usable width is honoured as written; extreme values are clamped and reported (see <a href="#layout-types">Layout types</a>).</td>
     </tr>
     <tr>
       <td><code>sideColumnRole</code></td>
       <td><code>'text' | 'floats'</code></td>
       <td><code>'text'</code></td>
-      <td>What the side column carries: body text (it flows there after the main column), or only the resources and callouts placed with <code>span: 'side'</code> — a float-only margin column. <code>'oneAndHalf'</code> only. With <code>'text'</code>, a paragraph that runs on from one column into the other is broken again for the width of the column it goes on in; up to postext 1.4 it kept the lines of the column it started in, and a line set for the main column ran past the side one, which clipped it.</td>
+      <td>Role of the side column in a <code>'oneAndHalf'</code> layout: either regular body text flowing after the main column (<code>'text'</code>), or a dedicated margin channel reserved exclusively for resources and callouts with <code>span: 'side'</code> (<code>'floats'</code>). With <code>'text'</code>, a paragraph crossing from one column into the other re-breaks to fit the new column's width (up to postext 1.4, it retained the starting column's measure and clipped).</td>
     </tr>
     <tr>
       <td><code>sideColumnSide</code></td>
       <td><code>'right' | 'left' | 'outer' | 'inner'</code></td>
       <td><code>'right'</code></td>
-      <td>Edge of the content area the side column sits at. <code>'outer'</code> / <code>'inner'</code> follow the page parity when the margins are mirrored (a recto's outer edge is its right edge, a verso's its left). <code>'oneAndHalf'</code> only.</td>
+      <td>Which edge of the content area holds the side column in a <code>'oneAndHalf'</code> layout. With mirrored margins, <code>'outer'</code> and <code>'inner'</code> follow page parity (right on recto, left on verso).</td>
     </tr>
     <tr>
       <td><code>columnRule</code></td>
       <td><code>ColumnRuleConfig</code></td>
       <td>disabled</td>
-      <td>Optional visual rule drawn between columns. See below.</td>
+      <td>Optional hairline rule drawn down the centre of each gutter. See <a href="#column-rule">Column rule</a> below.</td>
     </tr>
     <tr>
       <td><code>fitFiguresToPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Shrink a figure (bitmap or SVG) whose image, caption and note would stand taller than the content area until they fit it (a picture with a safe area, <code>Resource.safeArea</code>, is first cropped within it at its full width, and only shrunk if it still does not fit), and shrink an inline figure that is a little too tall for the room left in its column (down to half its width, the caption keeping the column's measure) so it stays with its text. A shrunk image sits in its slot per <code>placement.align</code>. The HTML viewer turns it on, since its pages are only as tall as the screen; printed pages are sized for their figures.</td>
+      <td>Automatically scales down any figure (bitmap or SVG) whose image, caption, and note exceed the content-area height (images with a <code>Resource.safeArea</code> crop at full width first, scaling only if still too tall). Also shrinks an inline figure that narrowly misses the remaining column height — down to half its width while keeping the caption at full column measure — so it stays with its surrounding text. Shrunk images align per <code>placement.align</code>. Enabled by default in the HTML viewer (where pages match viewport height); off for print layouts sized around their figures.</td>
     </tr>
     <tr>
       <td><code>bitmapResolution</code></td>
       <td><code>'document' | 'file' | number</code></td>
       <td><code>'document'</code></td>
-      <td>How a bitmap without its own <code>bitmap.resolution</code> takes its natural print size. <code>'document'</code> reads its pixels at <code>page.dpi</code>; a number is the ppi of every such bitmap (<code>300</code>: a 2400 px picture is 203.2 mm wide whatever the page's dpi); <code>'file'</code> uses the resolution its file states (<code>bitmap.fileResolution</code>), 72 and 96 counting as unset, else <code>page.dpi</code>. The column still caps the picture, and a smaller one is never enlarged. See <a href="/en/docs/document-format-resources#bitmap-size">Document format › Bitmap size</a>. Since postext 1.24.</td>
+      <td>Determines the natural print size of bitmaps that omit <code>bitmap.resolution</code>. <code>'document'</code> interprets pixels at <code>page.dpi</code>; an explicit number sets a fixed ppi for all such images (at <code>300</code>, a 2400 px bitmap prints 203.2 mm wide regardless of <code>page.dpi</code>); <code>'file'</code> reads the image's embedded resolution (<code>bitmap.fileResolution</code>), treating 72 and 96 ppi as unset and falling back to <code>page.dpi</code>. Column width still caps images, and smaller bitmaps are never upscaled. See <a href="/en/docs/document-format-resources#bitmap-size">Document format › Bitmap size</a>. Since postext 1.24.</td>
     </tr>
     <tr>
       <td><code>floatShrink</code></td>
       <td><code>FloatShrinkConfig</code></td>
       <td><code>mode: 'never'</code></td>
-      <td>The document default for a floated picture's <code>placement.shrink</code> (<code>mode</code>: <code>'never'</code>, <code>'page'</code> or <code>'slot'</code>) and <code>placement.minScale</code> (<code>minScale</code>, 0.7 when unset): scale the picture down, keeping its proportions, to the room of its slot instead of moving it on (see <a href="/en/docs/document-format-resources#placement">Document format › Placement</a>). A resource's placement, then its type's <code>defaultPlacement</code>, override it. <code>fitFiguresToPage</code> caps every figure at the content area; <code>floatShrink</code> looks at the band a float would really take, under an opener, beside other floats or over footnotes. Since postext 1.24.</td>
+      <td>Document-wide default for a floated image's <code>placement.shrink</code> (<code>mode</code>: <code>'never'</code>, <code>'page'</code>, or <code>'slot'</code>) and <code>placement.minScale</code> (<code>minScale</code>, defaulting to 0.7): scales the image proportionally to fit its actual available slot rather than deferring it (see <a href="/en/docs/document-format-resources#placement">Document format › Placement</a>). Overridden by a resource type's <code>defaultPlacement</code> and then by the resource's own placement. Unlike <code>fitFiguresToPage</code> (which caps against the full content area), <code>floatShrink</code> measures the real band left beneath an opener, beside other floats, or above footnotes. Since postext 1.24.</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>TextWrapConfig</code></td>
       <td><code>minTextWidth: 12em</code>, <code>minLinesBeside: 2</code>, <code>defaultWidth: 0.45</code></td>
-      <td>Text running beside a picture or a box narrower than its column (<code>placement.wrap</code>, a box's <code>wrap</code>): <code>gap</code>, the space between the item and the text (one body line when unset); <code>minTextWidth</code>, the narrowest measure the text beside it may take, a length or a share of the column (when the room is narrower, the item takes its band whole, with a <code>textWrap</code> warning); <code>minLinesBeside</code>, the fewest lines worth setting beside it; <code>defaultWidth</code>, the share of the column a wrapped item takes when it sets no <code>width</code>. See <a href="/en/docs/document-format-resources#text-wrap">Document format › Text wrap</a>. Since postext 1.24.</td>
+      <td>Controls text running alongside a narrow figure or box (<code>placement.wrap</code> or a box's <code>wrap</code>): <code>gap</code> sets the clearance between item and text (one body line by default); <code>minTextWidth</code> sets the narrowest permissible text measure as a length or column fraction (narrower gaps force the item to take the full band and emit a <code>textWrap</code> warning); <code>minLinesBeside</code> sets the fewest lines worth wrapping beside it; and <code>defaultWidth</code> sets the column fraction used when the item omits <code>width</code>. See <a href="/en/docs/document-format-resources#text-wrap">Document format › Text wrap</a>. Since postext 1.24.</td>
     </tr>
     <tr>
       <td><code>floatsAtCitingPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>The document default for <code>placement.citingPage</code>: a <code>'top'</code> or <code>'auto'</code> float may take the head of the page (a page-span float) or of the column (a column float) where the line that first cites it lands, instead of the first free slot after that line; the text above the reference moves down under it (see <a href="/en/docs/document-format-resources#placement">Document format › Placement</a>). A resource's placement, then its type's <code>defaultPlacement</code>, override it. Since postext 1.25.</td>
+      <td>Document-wide default for <code>placement.citingPage</code>. When enabled, a <code>'top'</code> or <code>'auto'</code> float may claim the head of the page (for page-span floats) or column (for column floats) containing its first citation rather than waiting for the next free slot, pushing the text above the citation down underneath it (see <a href="/en/docs/document-format-resources#placement">Document format › Placement</a>). Overridden by the resource type's <code>defaultPlacement</code> and the resource's own placement. Since postext 1.25.</td>
     </tr>
     <tr>
       <td><code>maxTopFraction</code></td>
       <td><code>number</code></td>
       <td><code>0.7</code></td>
-      <td>The largest share of a column's height, 0 to 1, that a float may take at the head of the page or column that cites it, counting the floats already standing there, so the page keeps room for its text (LaTeX's <code>\topfraction</code>). A float that would take more goes to its usual slot. Since postext 1.25.</td>
+      <td>Maximum fraction of a column's height (0 to 1) that top floats may occupy on the citing page or column — counting floats already placed there — so room always remains for body text (analogous to LaTeX's <code>\topfraction</code>). Floats exceeding this cap move to their usual next slot. Since postext 1.25.</td>
     </tr>
     <tr>
       <td><code>hugClosingFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>On the closing page of a chapter (and of the document), the page-wide figures and tables set below the last band of text move up to sit one float gap under it, stacked in their order: nothing follows them there. <code>false</code> leaves them where their placement put them, so a <code>position: 'bottom'</code> float ends at the page foot on the closing page as on every other page — a datasheet whose outline ends at the same height on every page, say. Pages with a side column never move them.</td>
+      <td>On the final page of a chapter or document, pulls page-wide figures and tables sitting below the last band of text up to one float gap beneath it, preserving their order so no awkward white chasm sits between the final paragraph and trailing floats. Set to <code>false</code> to keep <code>position: 'bottom'</code> floats anchored to the page foot on closing pages just as on every other page (useful for datasheets with a fixed bottom silhouette). Ignored on pages with a side column.</td>
     </tr>
     <tr>
       <td><code>footFloatRow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Set floats at the foot of a multi-column page in a row: a figure or table cited where its column already holds one at its foot takes the foot of the next empty column, the first line of its caption level with its neighbour's, instead of stacking over it (the compositor's foot band). A picture with a safe area is cropped within it toward its neighbour's height. Each crop is reported in Checks. A float in a row keeps its place: a float set later at the foot of one of its columns goes above it. With three columns or more, the row runs on to the next column with nothing at its foot. In the Sandbox, <em>Floats at the foot in a row</em> under Layout.</td>
+      <td>Arranges bottom floats across multi-column pages in a shared horizontal row (a compositor's foot band): when a column already holds a bottom float, the next cited figure or table claims the foot of the next empty column instead of stacking vertically, aligning the first line of its caption with its neighbour's. Pictures with a safe area crop within it to match their neighbour's height (each crop is reported in Checks). A float in a row stays anchored; any later bottom float in that column stacks above it. On pages with three or more columns, the row continues across subsequent empty columns. In the Sandbox: <em>Floats at the foot in a row</em> under Layout.</td>
     </tr>
     <tr>
       <td><code>alignFloatsAcrossColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Line up the figures that share a band of a page across its columns: at the foot of neighbouring columns, the first lines of their captions (the shorter caption leaves the white under it); at their head, the bottoms of their pictures (the shorter picture leaves the white above it). A picture that fills its column from the head, with no text under it, lines its caption up with the foot captions beside it. Only a figure set alone in a column, upright and whole, is lined up: one across several columns, rotated, with its caption beside it, a table slice and a figure placed by hand (<code>placement.pin</code>) keep their place. The white is read from the slot each figure took and read again after the last pass of the layout, so a figure that moved to another page keeps no white for a neighbour it no longer has. The layout takes up to two passes more at the start and two at the end. It works with <code>footFloatRow</code>, which already lines up a float joining the foot of the next column. In the Sandbox, <em>Line up figures across columns</em> under Layout.</td>
+      <td>Aligns single-column figures sharing the top or bottom band of a multi-column page: bottom floats align their first caption lines (leaving any slack below the shorter caption), while top floats align their image bottoms (leaving slack above the shorter image). A figure filling a column from the top with no text beneath it aligns its caption with neighbouring foot captions. Applies only to upright, unsplit, single-column figures — multi-column, rotated, side-captioned, split-table, and manually pinned (<code>placement.pin</code>) figures stay put. Offsets are recalculated after the final pass so a figure that moved pages retains no phantom padding, adding at most two passes at the start and two at the end. Pairs naturally with <code>footFloatRow</code>. In the Sandbox: <em>Line up figures across columns</em> under Layout.</td>
     </tr>
     <tr>
       <td><code>pullFloatsToCitation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Not recommended. Pulls back onto the page that first cites it a float that missed that page by four body lines or fewer (measured at its width in its best slot there). It works in two steps, each kept only when the float then lands on its citing page, with no page more, no other float set later, no column levelling lost that was reached before, and no float heading its citing page (<code>floatsAtCitingPage</code>) lost: first the paragraphs of the citing page above the citation are offered a line shorter (tighter word spacing, never letter-spacing), only as many lines as the float lacks, and the change stays only on the pages whose float came back; then a picture with a <a href="/en/docs/document-format-resources#safe-area">safe area</a> still off its page is cropped within it, no more than the slot needs, and each crop is reported as a <code>floatCropped</code> warning. Later passes, column balancing among them, keep the pulled floats on their page. The option works against the rule-based placement: where the rules move the float on to the next slot, it takes the citing page by force, setting paragraphs tighter than the line breaker chose and cropping pictures. To keep floats by their citation through the rules, use <code>floatsAtCitingPage</code> or <a href="/en/docs/document-format-resources#placement"><code>placement.citingPage</code></a> (the float heads the page its citing line lands on, and the text above the reference moves down under it) and <code>placement.shrink: 'slot'</code> (the picture is set smaller, keeping its proportions, to stay on the page that cites it). In the Sandbox, <em>Pull figures to their citation's page</em> under Layout.</td>
+      <td>Not recommended. Attempts to force a float that missed its citing page by four body lines or fewer (at its best slot width) back onto that page. Runs in two guarded stages, keeping a change only if the float lands on its citing page without adding pages, delaying other floats, breaking column balance, or displacing a <code>floatsAtCitingPage</code> head float: first, paragraphs above the citation are tightened by just enough lines via narrower word spacing (never letter-spacing); second, if the float still misses and has a <a href="/en/docs/document-format-resources#safe-area">safe area</a>, it is cropped within that safe area and emits a <code>floatCropped</code> warning. Subsequent passes (including column balancing) preserve pulled floats. Because this overrides rule-based placement by tightening prose and cropping artwork, prefer <code>floatsAtCitingPage</code> / <a href="/en/docs/document-format-resources#placement"><code>placement.citingPage</code></a> and <code>placement.shrink: 'slot'</code> instead. In the Sandbox: <em>Pull figures to their citation's page</em> under Layout.</td>
     </tr>
     <tr>
       <td><code>inlineResourceGap</code></td>
       <td><code>'around' | 'above'</code></td>
       <td><code>'around'</code></td>
-      <td>Where an inline resource (<code>placement.position: 'here'</code>, embedded with <code>::resource</code>) keeps the float gap (one line). <code>'around'</code> keeps it above and below the resource, and the text after it goes back onto the baseline grid under that gap; a heading, a list, a box or another inline resource right after it shares the gap below with its own space above, the larger of the two applying. <code>'above'</code> keeps it above only: the text after the resource resumes at the next grid line, however close that is — anywhere from nothing to a line — as up to postext 1.4. Configurations stored by earlier versions whose chapters embed a resource are read with <code>'above'</code>, so their pages do not move (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). A configuration written in code for 1.4 keeps the old spacing by setting <code>'above'</code> itself, or through <code>pinLegacyInlineGap</code> from <code>postext/bundle</code>.</td>
+      <td>Controls where an inline resource (<code>placement.position: 'here'</code> embedded via <code>::resource</code>) inserts a one-line float gap. <code>'around'</code> adds the gap both above and below, returning subsequent text to the baseline grid underneath; adjacent headings, lists, boxes, or inline resources collapse their own top spacing against it (the larger spacing wins). <code>'above'</code> adds space above only, letting following text resume on the very next grid line — anywhere from zero to one full line below — matching postext 1.4. Legacy bundles saved before 1.5 whose chapters embed a resource automatically read as <code>'above'</code> so pages do not reflow (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>); programmatic 1.4 configs can set <code>'above'</code> directly or call <code>pinLegacyInlineGap</code> from <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>inlineResourceGapInBoxes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether an inline resource inside a box (<code>:::callout</code>) keeps the gap <code>inlineResourceGap</code> sets (one line of the box's own text): above the resource, and below it too with <code>'around'</code>, the larger of it and the next block's own space applying. At the top or the foot of the box, or of a fragment of a split box, the padding sets the resource off instead and no gap is added. <code>false</code> sets the resource right under the text before it and the text after it right under the resource, as up to postext 1.4. Configurations stored by earlier versions whose chapters embed a resource inside a box are read with <code>false</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>); in code, <code>pinLegacyBoxResourceGap</code> from <code>postext/bundle</code> does the same.</td>
+      <td>Whether an inline resource inside a callout box (<code>:::callout</code>) applies the <code>inlineResourceGap</code> spacing (measured in one line of the box's text): above the resource, and below it as well when <code>'around'</code> is set (collapsing against the next block's top space). At the very top or bottom of a box — or of a split-box fragment — the box padding supplies separation so no extra gap is added. <code>false</code> sets inline resources flush against surrounding box text, matching postext 1.4. Legacy bundles with boxed resources read as <code>false</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>); in code, use <code>pinLegacyBoxResourceGap</code> from <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>inlineCaptionSide</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether a resource set in the text (<code>position: 'here'</code>) takes <code>placement.captionSide</code> as a column float does. In a column-and-a-half layout whose side column is kept for floats (<code>sideColumnRole: 'floats'</code>) its caption and note go to the side column, level with the top of its body, where that column is free beside it; the block in the text column is then as tall as the body alone. Where the side column is taken, and on a page without one, the caption stays under the body. <code>false</code> keeps side captions to column floats, as up to postext 1.27. Since postext 1.28. Configurations stored by earlier versions with a <code>'oneAndHalf'</code> layout whose chapters embed a resource are read with <code>false</code>; in code, <code>pinLegacyInlineCaptionSide</code> from <code>postext/bundle</code> does the same.</td>
+      <td>Allows inline resources (<code>position: 'here'</code>) to honour <code>placement.captionSide</code> just like column floats. In a <code>'oneAndHalf'</code> layout with <code>sideColumnRole: 'floats'</code>, the caption and note move into the side column level with the top of the figure whenever that space is free, reducing the main-column height to the figure alone; if the side channel is occupied (or absent), the caption stays underneath. <code>false</code> restricts side captions to column floats, matching postext 1.27 and earlier. Since postext 1.28. Legacy <code>'oneAndHalf'</code> configs with embedded resources read as <code>false</code>; in code, use <code>pinLegacyInlineCaptionSide</code> from <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>boxChildSplitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Fewest lines of a paragraph or list item that a cut inside it leaves on each side when a box splits (<code>splitMinLines</code>, under <a href="/en/docs/configuration-callouts#callout-styles">Callout styles</a>, still counts every line of the box on each side of the cut). A whole number, at least 1. With the default a cut never leaves a lone line of a paragraph or item at the foot of a column or at the head of the next; a box style whose <code>splitMinLines</code> is lower sets the limit instead. <code>1</code> lets a cut leave one line of the paragraph or item on a side, as up to postext 1.4. Configurations stored by earlier versions whose chapters hold a <code>:::callout</code> are read with <code>1</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>); in code, <code>pinLegacyBoxChildCut</code> from <code>postext/bundle</code> does the same.</td>
+      <td>Minimum number of lines (integer ≥ 1) of a paragraph or list item that must remain on each side when a callout box splits across columns or pages (<code>splitMinLines</code> under <a href="/en/docs/configuration-callouts#callout-styles">Callout styles</a> still enforces the minimum total box lines on each side). At the default <code>2</code>, a split never orphans a single line of a paragraph or list item at the column foot or head; a box style with a lower <code>splitMinLines</code> takes precedence. Setting <code>1</code> restores postext 1.4 behaviour. Legacy configs containing <code>:::callout</code> read as <code>1</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>); in code, use <code>pinLegacyBoxChildCut</code> from <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>flowColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A <code>:::columns</code> fence outside a box sets its blocks in sub-columns of the text column (or across the page with <code>span="page"</code>), and a group, in a box or in the text, is cut between its sub-columns when it does not fit, going on in the next column or page (see <a href="/en/docs/document-format-directives#columns">Document format › <code>:::columns</code></a>). <code>false</code> ignores the fence outside a box and never cuts inside a group, as up to postext 1.24; configurations stored by earlier versions whose chapters hold a <code>:::columns</code> fence are read with <code>false</code>; in code, <code>pinLegacyFlowColumns</code> from <code>postext/bundle</code> does the same. A styled section keeps the document's value. Since postext 1.25.</td>
+      <td>Enables <code>:::columns</code> blocks directly in body text — setting their contents in sub-columns of the current column (or across the whole page with <code>span="page"</code>) — and allows column groups inside text or boxes to split cleanly across column and page breaks (see <a href="/en/docs/document-format-directives#columns">Document format › <code>:::columns</code></a>). <code>false</code> ignores <code>:::columns</code> outside boxes and keeps groups unsplit, matching postext 1.24. Legacy configs containing <code>:::columns</code> read as <code>false</code>; in code, use <code>pinLegacyFlowColumns</code> from <code>postext/bundle</code>. Styled sections inherit the document value. Since postext 1.25.</td>
     </tr>
     <tr>
       <td><code>floatsUnderOpener</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Under a page-wide opener (a heading level or style with <code>span: 'page'</code>) set over two or more text columns, the head of the opener's own column, right under its band, is a slot for a <code>'top'</code> or <code>'auto'</code> float, level with the heads of the other columns: a floated box fenced right after the opener, or a resource embedded there, sits under the opener in the first column (across several columns from it with <code>columns</code>), and the column's text starts under it. A float cited in running text still follows the line that cites it. <code>false</code> offers no slot there, so such a float lands from the second column on, as up to postext 1.24; configurations stored by earlier versions that set a page-wide heading are read with <code>false</code>; in code, <code>pinLegacyOpenerHeadFloats</code> from <code>postext/bundle</code> does the same. A styled section keeps the document's value. Since postext 1.25.</td>
+      <td>Below a page-wide opener (<code>span: 'page'</code>) spanning two or more columns, opens the head of the first column immediately under the opener band as a valid slot for a <code>'top'</code> or <code>'auto'</code> float, level with the other column heads. A floated box or embedded resource immediately after the opener lands there (and can span multiple columns with <code>columns</code>), with body text starting beneath it; floats cited later in running text still follow their citation. <code>false</code> disables that slot so floats start from the second column onward, matching postext 1.24. Legacy configs with page-wide headings read as <code>false</code>; in code, use <code>pinLegacyOpenerHeadFloats</code> from <code>postext/bundle</code>. Styled sections inherit the document value. Since postext 1.25.</td>
     </tr>
     <tr>
       <td><code>openerFloats</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Floats on an opener page: the page a part opens, the page a heading opens with its own break (<code>breakBefore</code>, or a <code>span: 'page'</code> heading that opens a page), and the first page of a document that starts with a heading. A float is a figure, a table or a comic strip with a floating placement, or a <code>:::callout</code> floated to the head or foot of a page, whether it takes a column, the page width or the side column; a resource embedded inline (<code>'here'</code>), a <code>'fixed'</code> box and a <code>span: 'side'</code> box are not. <code>'allow'</code> sets floats there as on any page. <code>'warn'</code> lays the page out the same and reports each float on it (an <code>openerFloat</code> warning, see <a href="/en/docs/configuration-programmatic-usage#warnings-in-the-document">Warnings in the document</a>). <code>'avoid'</code> keeps the opener page clear: a float that would land there takes the first free slot after it, so the page holds its opener and text alone. A styled section keeps the document's value. Since postext 1.28.</td>
+      <td>Controls whether floating elements may land on opener pages — pages opened by a part, by a heading with its own page break (<code>breakBefore</code> or a page-opening <code>span: 'page'</code> heading), or on page 1 when the document starts with a heading. Applies to floating figures, tables, comic strips, and top/bottom floated <code>:::callout</code> boxes (whether column-, page-, or side-spanning), but not inline (<code>'here'</code>) resources, <code>'fixed'</code> boxes, or <code>span: 'side'</code> boxes. <code>'allow'</code> treats opener pages normally; <code>'warn'</code> lays them out identically while emitting an <code>openerFloat</code> warning (see <a href="/en/docs/configuration-programmatic-usage#warnings-in-the-document">Warnings in the document</a>); <code>'avoid'</code> defers floats to the next free slot after the opener page so the opening spread stays clean. Styled sections inherit the document value. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>How lines run. <code>'vertical-rl'</code> sets Chinese and Japanese text vertically: characters top to bottom, each line to the left of the one before. A heading style's <code>layout</code> inherits it unless it sets its own, so a horizontal appendix can follow a vertical book. See <a href="#vertical-writing">Vertical writing</a>.</td>
+      <td>Line progression direction. <code>'vertical-rl'</code> sets Chinese and Japanese prose vertically: characters run top to bottom, and successive columns progress right to left. A heading style's <code>layout</code> inherits the book's writing mode unless it specifies its own, making it easy to follow a vertical book with a horizontal appendix. See <a href="#vertical-writing">Vertical writing</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Vertical writing
 
-With `writingMode: 'vertical-rl'` a page is laid out as a horizontal page turned a quarter turn clockwise. The flow is set in a frame as wide as the sheet is tall; its lines are the columns of vertical text, read from the right, and everything the engine does with lines (breaking, justification, floats, footnotes, keep-together rules) works in that frame. So, on the sheet:
+When `writingMode: 'vertical-rl'` is enabled, Postext treats the page as a horizontal layout rotated 90° clockwise. Text flows inside a coordinate frame whose width equals the sheet's height, where each "line" becomes a vertical column read from right to left. Because the entire composition engine — Knuth–Plass line breaking, justification, floats, footnotes, and keep-together constraints — runs natively inside that frame, every page-level feature maps cleanly onto the vertical sheet:
 
-- A column of the layout is a **tier** (栏): `layoutType: 'double'` gives two tiers stacked top to bottom, filled from the upper right; `gutterWidth` is the gap between them and the column rule a horizontal rule between them. Tiers are not balanced at the end of a chapter ([clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)): column balancing is off in a vertical document unless `headings.balancing.enabled` is set.
-- What the flow calls "top" is the sheet's **right** edge, where reading starts: a top float sits at the right of the page, a bottom float at the left, a page-span opener is a band down the right edge, footnotes land at the left end of each tier. A design element anchored to the top of the page (a heading design, a fixed box) is anchored to the right edge. `sideColumnSide` `'left'` is the top tier, `'right'` the bottom one; `'outer'` and `'inner'` read as `'right'` and `'left'`.
-- The flow's margins are the sheet's margins turned: the right margin is the top of the flow, the top margin its left. `page.margins` keep their names on the sheet.
-- Running heads, folios, crop marks and the page background stay on the sheet, set horizontally, as clreq describes for vertical books.
-- **Figures and tables stand upright.** A figure fills the height of its tier as far as its caption allows, at most as wide as the page; the width it takes is the room it uses in the flow. Its caption is set horizontally under it, and so are the cells of a table: both are measured as horizontal text. A table is set upright across the page, its rows cut to the tier when it is taller. `placement.align` sets a figure at the top (`'left'`), middle or foot of its tier. A `placement.rotate` is not applied where the figure is first referred to in vertical text: the build reports a `rotateIgnoredVertical` content warning. A horizontal section of the book (a heading style whose `layout` sets `'horizontal-tb'`) turns its figures as asked.
-- A picture of a design (an opener's illustration, a part page's) stands upright too. Its box in the flow is sized with the picture's width and height swapped, so `size.width` is how far the picture runs down the column and its width on the sheet follows from its proportions.
-- Characters: Han, kana and fullwidth forms stand upright, one em each; Latin words and numbers are turned sideways with their horizontal widths; punctuation takes the font's vertical form. Pause and stop marks are never turned: a mainland font sets 、。，． in the top-right corner of the cell and ！？：； in its right half, a Taiwan or Hong Kong font centres them (`cjk.region`). Brackets take their vertical forms, and “ ” ‘ ’ in mainland text read as 『』「」. Dashes, ellipses and the wave dash take the font's vertical form where it has one (Noto CJK keys that of — to `vert` together with `fwid`: a rule down the middle of the cell), else they are turned with their ink centred on the column's axis. A 破折号 (——) in Chinese text is one rule down the column: its vertical forms would leave blank at both ends of each cell, so each dash is turned with the line and stretched as in horizontal text (see [Punctuation widths](/en/docs/configuration-east-asian#punctuation-widths)). A number of at most two digits stands in one upright cell, unless it sits in a Latin sentence, whose words it follows (see [Numbers in vertical text](/en/docs/configuration-east-asian#numbers-in-vertical-text)). The interpunct (·) takes half a cell in mainland text and a whole cell in Taiwan and Hong Kong text. The signs Unicode sets upright (× © ± § ℃ ① and the like) stand in a cell of their own, inside a number too: `3×4` is 3 and 4 sideways with × upright between them. An apostrophe or an interpunct between two letters of a Latin word (`don’t`, `l·l`) stays in the word, sideways. A Latin paragraph in a vertical flow follows the same rules. Inline formulas, chips and swatches are turned sideways with the line.
-- Every character is measured as it is painted: a character set in a cell advances one cell down the line, a sideways run its horizontal width. Text that stays horizontal on the sheet (running heads, folios, captions, table cells) is measured horizontally.
-- The [punctuation widths](/en/docs/configuration-east-asian#punctuation-widths), [hanging punctuation](/en/docs/configuration-east-asian#hanging-punctuation) and the [space between Han and Latin](/en/docs/configuration-east-asian#space-between-han-and-latin) apply down the line as they apply across it. The blank before a glyph is above it and the blank after it below: a Kaiming 、 takes half a cell, `」「` compress to a cell and a half, an opening bracket trimmed at the head of a line starts half a cell higher, a hung 。 sits under the foot of its line, and the Han–Latin space is a quarter em of the column above and below a sideways word. `：；？！` keep a whole cell in vertical text in every region.
-- The [character grid](/en/docs/configuration-east-asian#character-grid) counts characters down the line and lines across the page: `charsPerLine` sets how long a tier is, `linesPerPage` how many lines a page holds, and `layoutType: 'double'` gives two tiers of whole characters with a gutter of whole ems between them.
+- **Tiers (栏).** Layout columns become horizontal tiers stacked top to bottom and filled from the upper right. `layoutType: 'double'` produces two stacked tiers separated by `gutterWidth`, with any `columnRule` drawn horizontally between them. Following [clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges), tiers are not balanced at chapter ends unless `headings.balancing.enabled` is explicitly turned on.
+- **Flow edges.** The "top" of the flow is the sheet's **right** edge where reading begins: top floats sit on the right, bottom floats on the left, page-span openers form a vertical band down the right edge, and footnotes gather at the left end of each tier. Design elements anchored to the top of the page (heading designs, fixed boxes) anchor to the right edge. For `sideColumnSide`, `'left'` maps to the top tier and `'right'` to the bottom tier, while `'outer'` and `'inner'` map to `'right'` and `'left'`.
+- **Margins and page furniture.** Flow margins rotate with the frame (the sheet's right margin is the flow's top; the sheet's top margin is the flow's left), while `page.margins` keeps its physical sheet names. Running heads, folios, crop marks, and page backgrounds stay horizontal on the sheet, following clreq conventions for vertical books.
+- **Upright figures, tables, and design art.** Figures and tables stand upright on the sheet. A figure scales to fill its tier height (leaving room for its caption) up to the page width, consuming its resulting width along the horizontal flow. Captions and table cells are measured and set horizontally; tall tables split across rows to fit the tier. `placement.align` positions a figure at the top (`'left'`), middle, or bottom of its tier. `placement.rotate` is ignored inside vertical text and emits a `rotateIgnoredVertical` warning (a horizontal section with `writingMode: 'horizontal-tb'` still honours it). Design artwork (opener or part-page illustrations) also stands upright, with width and height swapped in flow space so `size.width` controls how far the artwork extends down the column and its physical width follows proportionally.
+- **Character orientation and vertical punctuation.** Han characters, kana, and fullwidth forms stand upright in 1 em cells; Latin runs, numbers, inline formulas, chips, and swatches rotate sideways with their horizontal advance widths. Pause and stop marks stay upright: mainland fonts position 、。，． in the top-right corner of the cell and ！？：； in the right half, whereas Taiwan and Hong Kong fonts centre them (`cjk.region`). Brackets take vertical forms, and mainland quotation marks “ ” ‘ ’ map to 『』「」. Dashes, ellipses, and wave dashes use the font's vertical alternates when present (Noto CJK maps — via `vert` + `fwid` to a centred vertical rule) or rotate centred on the column axis. A Chinese 破折号 (`——`) sets as a single unbroken rule by rotating and stretching each dash just as in horizontal text (see [Punctuation widths](/en/docs/configuration-east-asian#punctuation-widths)). Numbers of one or two digits stand upright in a single cell (*tate-chū-yoko*) unless embedded inside a Latin sentence (see [Numbers in vertical text](/en/docs/configuration-east-asian#numbers-in-vertical-text)). The interpunct (`·`) occupies half a cell in mainland text and a full cell in Taiwan/Hong Kong text. Symbols classified upright by Unicode (`×`, `©`, `±`, `§`, `℃`, `①`) stand in their own cells even inside numeric expressions (`3×4` sets `3` and `4` sideways with an upright `×` between them), while an apostrophe or interpunct inside a Latin word (`don’t`, `l·l`) rotates with the word. Latin paragraphs in a vertical flow follow these same rules.
+- **Metrics, punctuation rules, and character grid.** Measurement matches painting: upright characters advance by one cell down the column, sideways runs by their horizontal width, and horizontal sheet elements (running heads, folios, captions, table cells) horizontally. [Punctuation widths](/en/docs/configuration-east-asian#punctuation-widths), [hanging punctuation](/en/docs/configuration-east-asian#hanging-punctuation), and [Han–Latin spacing](/en/docs/configuration-east-asian#space-between-han-and-latin) all rotate into the vertical axis — Kaiming `、` takes half a cell, `」「` compresses to 1.5 cells, line-initial brackets trim half a cell upward, hung `。` drops below the column foot, Han–Latin spacing adds 0.25 em above and below sideways words, and `：；？！` hold a full cell in every region. The [character grid](/en/docs/configuration-east-asian#character-grid) counts characters down each column (`charsPerLine`) and columns across the page (`linesPerPage`), with `layoutType: 'double'` producing two whole-character tiers separated by a whole-em gutter.
 
-For hosts reading the layout: a vertical page carries `VDTPage.flow`. Its `contentArea`, columns, blocks, lines, floats, footnote areas, opener band and block design overlays are in flow coordinates; `width`, `height`, `header` and `footer` are on the sheet. `flowToPage`, `pageToFlow`, `flowRectToPage` and `pageRectToFlow` map between the two, and `verticalOrientation(char, region)` says how a character stands. `flow.centralBaselines` gives, per font family, the axis the layout centred upright characters on: the centre of the ink of 中, whose long stroke runs the height of the em box (0.38 em above the baseline in Noto Serif and Noto Sans, SC and TC alike), and which every Chinese, Japanese and Korean face has. Each line is centred on that axis: a vertical line's baseline sits half its line height plus the family's central baseline below the top of its line box (a horizontal line's sits 0.8 of its line height down), so a column of characters stands in the middle of its pitch and a rule drawn between two columns at a whole pitch falls halfway between them. A vertical design text is set the same way in its own lines.
+**Geometry for host integrations.** A vertical `VDTPage` exposes a `flow` property whose `contentArea`, columns, blocks, lines, floats, footnote areas, opener band, and block overlays use flow coordinates, while `width`, `height`, `header`, and `footer` remain in sheet coordinates. Use `flowToPage`, `pageToFlow`, `flowRectToPage`, and `pageRectToFlow` to convert between coordinate spaces, and `verticalOrientation(char, region)` to query glyph orientation. `flow.centralBaselines` records each family's vertical optical axis — the ink centre of 中 (0.38 em above the baseline in Noto Serif and Noto Sans, SC and TC alike). Each vertical line places its baseline at half its line height plus this central baseline below the top of its line box (compared with 0.8× line height horizontally), centring columns precisely on their pitch so inter-column rules fall squarely between them. Vertical design text uses the same centring.
 
-The canvas paints a vertical page itself; to paint punctuation with the font's own vertical forms a browser host loads, once per family, a twin face with them switched on: `loadVerticalAlternates(family, faces)`, where `faces` are the family's sources (URLs or bytes) and descriptors. The twin is kept only where the browser applies the feature to canvas text (Chrome 140 and later): it draws 「（《 with the twin and with a copy of the same faces loaded without the feature, at the weight and style of the faces given, and keeps the twin when their ink differs. A later call for other faces of a family whose twin is in use (the bold after the regular) adds them to it. The Sandbox does this for every family of a vertical document. Without a twin, brackets are turned about their em box and mainland pause and stop marks moved within their cell where the font's vertical forms put them: 、。，． to the top-right corner (within 0.07 em of Noto Serif SC's vertical forms), ！？：； half an em to the right and a little up (within 0.02 em). The PDF and the HTML set the same page: see [Vertical text in the PDF](/en/docs/configuration-pdf-output#vertical-text-in-the-pdf) and the table under [How the HTML output differs from canvas and PDF](/en/docs/configuration-html-folio-epub#how-the-html-output-differs-from-canvas-and-pdf).
+**Vertical font alternates in browser hosts.** Browser renderers paint vertical pages natively on canvas. To use a font's genuine OpenType vertical punctuation alternates, call `loadVerticalAlternates(family, faces)` once per family with the face sources (URLs or bytes) and descriptors. It registers a twin face with vertical alternates enabled and verifies that the browser actually applies the feature on canvas (Chrome 140+) by comparing rendered ink of `「（《` against a control face; if they differ, the twin stays active and subsequent weights/styles merge into it. The Sandbox does this automatically for every family in a vertical book. When no twin is supported, Postext falls back cleanly by rotating brackets about their em box and positioning mainland marks to match Noto Serif SC (`、。，．` within 0.07 em; `！？：；` within 0.02 em). PDF and HTML renderers produce the same page; see [Vertical text in the PDF](/en/docs/configuration-pdf-output#vertical-text-in-the-pdf) and [How the HTML output differs from canvas and PDF](/en/docs/configuration-html-folio-epub#how-the-html-output-differs-from-canvas-and-pdf).
 
-Checked cell by cell against HarfBuzz (vertical layout with `vert`) in Noto Serif TC and SC, every character of 「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’…… stands within 0.02 em of it on the canvas and in the PDF, and within 0.05 em in the HTML (Chrome centres a turned glyph on the middle of the font's ascent and descent, which in Noto is 0.05 em above its em box's centre). `flow.dashAdvances` gives, per family, the horizontal advance in ems of each dash the page stretches to fill its cell (— – ― ⸺ ⸻ －), for a renderer with no font metrics of its own: the HTML stretches the dash by it, as the canvas and the PDF do from theirs. Running heads and folios can be set vertically too: see [Vertical text elements](/en/docs/configuration-headers-footers#vertical-text-elements).
+Verified cell by cell against HarfBuzz (`vert`) in Noto Serif TC and SC, every glyph in `「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’……` lands within 0.02 em of HarfBuzz on canvas and in PDF, and within 0.05 em in HTML (where Chrome centres rotated glyphs on ascent/descent midpoint, 0.05 em above Noto's em-box centre). `flow.dashAdvances` supplies per-family horizontal em advances for stretched dashes (`— – ― ⸺ ⸻ －`) so metric-free renderers like HTML match canvas and PDF. Running heads and folios can also be set vertically; see [Vertical text elements](/en/docs/configuration-headers-footers#vertical-text-elements).
 
 ### Column rule
 
-Draws a thin vertical line in the gutter to visually separate columns.
+Draws a thin vertical rule down the centre of each gutter to visually separate columns.
 
 <table>
   <thead>
@@ -573,35 +571,41 @@ Draws a thin vertical line in the gutter to visually separate columns.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Whether to draw the column rule.</td>
+      <td>Draws a rule between columns.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>Color of the rule line.</td>
+      <td>Rule stroke colour.</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Thickness of the rule line.</td>
+      <td>Rule stroke thickness.</td>
     </tr>
   </tbody>
 </table>
 
-Under a page-span heading (`span: 'page'`) the rule starts where the text of the columns starts, under the heading's band, whether the default opener or a design of its own paints the band. Up to postext 1.4 it ran from the top of the text block, through the band.
+Below a page-span heading (`span: 'page'`), the rule begins where the column text starts underneath the opener band — whether painted by the default opener or a custom heading design. (Up to postext 1.4, the rule extended upward through the opener band.)
 
-A heading style can set a rule of its own in its `layout` (see [Heading styles](/en/docs/configuration-styles#heading-styles)), and the pages of its section draw that one. A field the style leaves unset takes the document's value, so a section that only changes its columns keeps the document's rule. Up to postext 1.4 a style's rule was never drawn: every page drew the document's.
+A heading style can define its own `columnRule` inside its `layout` (see [Heading styles](/en/docs/configuration-styles#heading-styles)). Any property left unset falls back to the document's rule, so a section that only alters its column count keeps the book's rule automatically. (Up to postext 1.4, heading-style column rules were ignored in favour of the document's.)
 
 ### Layout types
 
-- **`'single'`** — One column spanning the full content width. Best for narrow pages or text-heavy content with long paragraphs.
+- **`'single'`** — A single column spanning the full content width. Ideal for narrow trim sizes, novels, or prose that calls for generous uninterrupted lines.
 
-- **`'double'`** — Two equal-width columns. The classic editorial layout — keeps line measure within the optimal 40–50 character range for comfortable reading.
+- **`'double'`** — Two equal-width columns. The classic editorial and textbook grid, keeping line measure comfortably inside the 40–50 character sweet spot on wider sheets.
 
-- **`'oneAndHalf'`** — An asymmetric layout with a main column and a narrower side column. The side column (controlled by `sideColumnPercent`) is ideal for margin notes, small figures, or supporting content. Values between 25–40% work well, and a narrow channel for line numbers or marginal marks takes around 10–15%. The side column is `sideColumnPercent` % of the content width and the main column is what is left after the gutter — so at 50% the side column is one gutter wider than the main one. Any value is laid out as written while both columns keep at least 1% of the content width; one that would leave either narrower — 0 or below, or one so wide that the main column vanishes behind the gutter — is clamped to the nearest value that keeps both, and a value that is not a number takes the default, 33. The document's `configWarnings` then carry `{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }`, which the Sandbox lists in its **Checks** panel (for a heading style's own `layout`, the path names the style, as in `headingStyles[2].layout.sideColumnPercent`, and the value is measured on that style's margins); `collectConfigWarnings(config)` returns the same list without laying anything out. A layout that is not `'oneAndHalf'` never reads the value, and never reports it. With `sideColumnRole: 'floats'` the body text never enters the side column: it becomes a channel for the figures, tables and callouts placed with `span: 'side'`. A side figure or table stacks from the head of the channel on the page that first cites it — the marginal figure of a textbook sits at the top of its page even when the text cites it further down; one that cannot fit the rest of the channel waits for the next page's. A side box stacks beside the text it interrupts, and when the rest of the channel cannot hold it there it slides up to the lowest position that still fits (its foot on the channel's foot), or waits for the next page. When the text after a box's fence continues on the next page (the column is full, or the break rules move that text on), the box stays at its fence, beside the text before it; a style with `sideAtColumnEnd: 'after'` sets it level with the first line of the text after the fence instead, in the next page's channel, as line numbers and marginal headings written before their line need. An element of a heading design that stands in the channel — a chapter numeral anchored in the outer margin — is kept clear of the stack too (see [Reserved height](/en/docs/configuration-headings#reserved-height)). `span: 'page'` floats and boxes still cross both columns, and a column float with `placement.captionSide` puts its caption in the channel, level with the figure. Combined with mirrored margins and `sideColumnSide: 'outer'`, the channel sits at the outer edge of every page — the marginal column of a textbook. From postext 1.28 a figure or table set in the text (`position: 'here'`) with `captionSide` sets its caption in the channel too (`inlineCaptionSide`).
+- **`'oneAndHalf'`** — An asymmetric two-column grid combining a wide main column with a narrower side column controlled by `sideColumnPercent` (typically 25–40% for margin notes and small figures, or 10–15% for a slim channel holding line numbers or marginal markers). The side column takes `sideColumnPercent`% of the content width and the main column takes the remainder after subtracting the gutter — at 50%, the side column is one gutter wider than the main column.
 
-- **`'multiple'`** — Three to eight equal columns, as many as `columnCount` says (default 3): the grid of newspapers and of many magazines (since postext 1.18). Each column is `(content width − (n − 1) × gutterWidth) / n` wide. The text runs on from one column to the next as in a two-column layout; the column rule is drawn in every gutter, column balancing levels all the columns on a chapter's closing page and before a page-wide box, footnotes work in every column, and page-wide figures, boxes and headings cross the whole page. A figure or a floated box can take only some of the columns: `placement.columns` (see [Resource types](/en/docs/configuration-resources#resource-types)) and a callout style's `columns`. A `columnCount` outside 3–8, or not a whole number, is rounded and clamped to the nearest count that is (a value that is not a number takes 3), and the document's `configWarnings` carry `{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }` (the path of a heading style's own `layout` names the style, as in `headingStyles[1].layout.columnCount`). A layout of another type never reads the value. A heading style whose `layout` is `'multiple'` takes the document's `columnCount` unless it sets its own, so a newspaper set in five columns can run its opinion pages in four.
+  Any value that leaves both columns at least 1% of the content width is used verbatim; extreme values (0 or less, or wide enough to squeeze the main column behind the gutter) clamp to the nearest valid width, and non-numeric values fall back to `33`. When clamping occurs, `doc.configWarnings` records `{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }`, surfaced in the Sandbox's **Checks** panel (for a heading style's own `layout`, the path identifies the style, e.g. `headingStyles[2].layout.sideColumnPercent`, evaluated against that style's margins). `collectConfigWarnings(config)` reports the same list without running layout. Non-`oneAndHalf` layouts ignore `sideColumnPercent` completely.
+
+  Setting `sideColumnRole: 'floats'` turns the side column into a dedicated margin channel that body text never enters, holding only figures, tables, and callouts with `span: 'side'`. Side figures and tables stack from the top of the channel on the page that first cites them (even if the citation appears lower down), overflowing onto the next page if space runs out. Side callouts align beside the paragraph they interrupt — sliding upward just enough to stay above the channel foot if needed, or deferring to the next page. When text after a box's fence breaks onto the next page, the box stays beside the preceding text by default; setting `sideAtColumnEnd: 'after'` on its style aligns it instead with the first line after the fence on the next page (essential for line numbers and marginal headings). Heading design elements occupying the channel — such as an outer-margin chapter numeral — reserve their space cleanly (see [Reserved height](/en/docs/configuration-headings#reserved-height)). Page-wide (`span: 'page'`) floats and boxes still bridge both columns, and column floats (and, since postext 1.28, inline `position: 'here'` resources via `inlineCaptionSide`) with `placement.captionSide` place their captions neatly in the channel beside the artwork. Pair `sideColumnRole: 'floats'` with mirrored margins and `sideColumnSide: 'outer'` to build a classic textbook outer-margin column.
+
+- **`'multiple'`** — Three to eight equal columns configured via `columnCount` (default `3`), built for newspapers and multi-column magazines (since postext 1.18). Each column measures `(content width − (n − 1) × gutterWidth) / n`. Prose flows across all columns just as in a two-column layout: column rules draw in every gutter, column balancing levels all columns at chapter ends and above page-wide boxes, footnotes work in every column, and page-wide headings, figures, and boxes span the entire grid. Figures and floated boxes can also span a subset of columns via `placement.columns` (see [Resource types](/en/docs/configuration-resources#resource-types)) or a callout style's `columns`.
+
+  A `columnCount` outside `3`–`8` or not an integer rounds and clamps to the nearest valid integer (non-numeric values default to `3`), emitting `{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }` in `configWarnings` (or `headingStyles[1].layout.columnCount` inside a heading style). Other layout types ignore `columnCount`. A heading style set to `'multiple'` inherits the document's `columnCount` unless it overrides it — letting a five-column newspaper switch effortlessly to four columns for its opinion pages.
 
 

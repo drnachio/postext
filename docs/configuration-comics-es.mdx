@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Configuración: cómics',
   sidebarTitle: 'Ajustes de cómics',
-  description: 'Los ajustes de los cómics: el marco y las calles de las páginas de cómic, los estilos de viñeta, la rotulación, los estilos de bocadillo y el reparto',
+  description: 'Cómo configurar páginas y tiras de cómic en Postext: sentido de lectura, márgenes y calles entre viñetas, estilos de viñeta, rotulación multilingüe, estilos de bocadillo y reparto de personajes.',
   lang: 'es',
   lastUpdated: '2026-10-19',
   readingTime: '8 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "Esta página reúne los ajustes de las páginas de cómic. Puedes fijar el marco de la página y el espacio entre viñetas. Eliges la letra y el tamaño de la rotulación. Defines cómo se dibujan los bocadillos, las cartelas y las onomatopeyas. También puedes hacer una lista de personajes para que cada uno hable con su propio estilo. La guía de cómics explica cómo se escriben las páginas.",
+  plainSummary: "Esta guía reúne todas las opciones de configuración para maquetar cómics, tiras y mangas en Postext. Desde aquí defines la caja de página, las calles entre viñetas y el aspecto de sus bordes. También eliges la tipografía de rotulación y personalizas bocadillos, cartelas y onomatopeyas para cualquier idioma. Además, puedes definir un reparto de personajes para que cada voz tenga automáticamente su propio estilo de bocadillo. Si buscas la sintaxis del guion y el marcado, consulta la guía de Cómics.",
 };
 
 # Configuración: cómics
 
+Cuando maquetas un cómic —y sobre todo cuando lo traduces o adaptas a otro idioma o sentido de lectura—, separar la estructura gráfica del guion te ahorra horas de retoque manual. En Postext, toda la identidad visual de tus páginas de cómic vive en la sección `comics` de la configuración: calles, bordes de viñeta, tipografía de rotulación, formas de bocadillos y reparto de personajes.
 
 ## Cómics
 
-La propiedad `comics` configura las páginas de cómic (`:::page`), las tiras (`:::strip`) y las dobles páginas: el marco y las calles con los que se cortan las viñetas, los estilos de viñeta, la rotulación, los estilos de bocadillo y el reparto. Solo la leen los documentos que tienen cómics; un documento sin cómics se maqueta exactamente igual que antes, y un documento con cómics pero sin sección `comics` usa los valores predeterminados de su idioma. El marcado y la forma de rotular las páginas se explican en [Cómics](/es/docs/comics).
+La propiedad `comics` regula las páginas de cómic (`:::page`), las tiras (`:::strip`) y las dobles páginas. Solo entra en juego cuando el documento incluye contenido de cómic: un libro sin cómics se compone exactamente igual que siempre, y uno con cómics pero sin sección `comics` aplica automáticamente las convenciones predeterminadas de su idioma. Para aprender el marcado del guion y la colocación de textos, consulta [Cómics](/es/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +48,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>El orden de las viñetas en una tira. <code>'auto'</code> lee de derecha a izquierda en un documento de derecha a izquierda, en uno vertical y en japonés y chino tradicional, y en los demás casos sigue el sentido de <code>artDirection</code> (también en chino simplificado y en coreano). El atributo <code>direction</code> de una página prevalece sobre este valor. Con <code>page.binding: 'auto'</code>, un libro cuyos cómics se leen de derecha a izquierda se encuaderna por la derecha.</td>
+      <td>Sentido en que se leen las viñetas dentro de cada tira. En modo <code>'auto'</code> se lee de derecha a izquierda en libros RTL, en escritura vertical, en japonés y en chino tradicional; en los demás idiomas (incluidos chino simplificado y coreano) sigue el valor de <code>artDirection</code>. El atributo <code>direction</code> de una página concreta prevalece sobre este ajuste. Si tienes <code>page.binding: 'auto'</code>, un cómic que se lee de derecha a izquierda se encuaderna automáticamente por la derecha.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>El sentido de lectura para el que se dibujaron las ilustraciones: <code>'rtl'</code> para el manga.</td>
+      <td>Sentido de lectura original para el que se dibujó el arte: por ejemplo, <code>'rtl'</code> en el manga japonés.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Invierte en espejo los dibujos de una página que se lee en el sentido contrario a <code>artDirection</code>. Con <code>mirror=false</code>, una viñeta conserva su dibujo tal como se hizo.</td>
+      <td>Voltea horizontalmente las ilustraciones cuando la edición se lee en sentido opuesto a <code>artDirection</code>. Con <code>mirror=false</code> en una viñeta concreta, esa ilustración conserva su orientación original.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>los márgenes de la página</td>
-      <td>Márgenes propios para las páginas de cómic (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Las viñetas se cortan de la caja que dejan esos márgenes; si no se fijan, de la caja de texto de la página.</td>
+      <td>Márgenes exclusivos para las páginas de cómic (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Las viñetas se recortan dentro de la caja que dejan estos márgenes; si no se definen, se usa la caja de texto estándar de la página.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>El espacio entre tiras. El atributo <code>gutter</code> de una página prevalece sobre este valor.</td>
+      <td>Calle horizontal que separa dos tiras (filas de viñetas). Sobrescribible por página con el atributo <code>gutter</code>.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>El espacio entre las viñetas contiguas de una tira.</td>
+      <td>Calle vertical que separa dos viñetas contiguas dentro de la misma tira.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>véase más abajo</td>
-      <td>El estilo de viñeta predeterminado.</td>
+      <td>Estilo base aplicado a todas las viñetas que no elijan otro.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Estilos de viñeta con nombre, que se eligen con <code>:::page&#123;style=…&#125;</code> o <code>::panel&#123;style=…&#125;</code>. Cada uno tiene un <code>id</code>, un <code>name</code> opcional (solo para las interfaces de edición) y los campos de un estilo de viñeta; los campos que no se fijan toman el valor de <code>panel</code>.</td>
+      <td>Estilos de viñeta con nombre para usar mediante <code>:::page&#123;style=…&#125;</code> o <code>::panel&#123;style=…&#125;</code>. Cada entrada requiere un <code>id</code>, admite un <code>name</code> legible (solo para editores) y sobrescribe los campos que desees sobre <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>véase más abajo</td>
-      <td>La letra, el tamaño y las normas de estilo de todos los bocadillos del libro.</td>
+      <td>Tipografía global, cuerpo y reglas de composición para todos los bocadillos del libro.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>los nueve estilos integrados</td>
-      <td>Estilos de bocadillo por tipo. Los integrados existen siempre; una entrada con uno de sus ids lo modifica, y una entrada con un id nuevo añade un estilo que se aplica sobre <code>speech</code>.</td>
+      <td>Estilos de bocadillo por tipo. Los nueve estilos integrados están siempre disponibles: si usas uno de sus identificadores, lo personalizas; si declaras un identificador nuevo, creas un estilo derivado de <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>Los personajes (véase <a href="#reparto">Reparto</a>).</td>
+      <td>Lista de personajes del cómic (véase <a href="#reparto">Reparto</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Imprime los titulillos y los folios en las páginas de cómic. Si está desactivado, una página de cómic solo contiene viñetas, aunque su número sigue contando.</td>
+      <td>Muestra u oculta titulillos y folios en las páginas de cómic. Cuando está desactivado, la página muestra únicamente viñetas, aunque sigue contando para la numeración del libro.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>sin fijar</td>
-      <td>Para las aplicaciones anfitrionas cuyas páginas no son hojas: maqueta las páginas de cómic sobre una hoja impresa (<code>width</code>, <code>height</code>, <code>margins</code>) escalada a <code>fitWidth</code> px (y de <code>fitHeight</code> px de alto como máximo) en la parte superior de la página. Lo fija el visor HTML del Sandbox; nunca se guarda con un documento.</td>
+      <td>Opción reservada a aplicaciones anfitrionas sin paginación física: maqueta las páginas de cómic sobre una hoja virtual (<code>width</code>, <code>height</code>, <code>margins</code>) escalada a <code>fitWidth</code> px (y hasta <code>fitHeight</code> px de altura) en la parte superior. La gestiona el visor HTML del Sandbox y nunca se guarda en el documento.</td>
     </tr>
   </tbody>
 </table>
 
 ### Estilos de viñeta
 
-`comics.panel` y cada entrada de `comics.panelStyles`:
+Tanto el estilo predeterminado (`comics.panel`) como cualquier entrada de `comics.panelStyles` comparten las mismas propiedades:
 
 <table>
   <thead>
@@ -142,50 +143,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Grosor del borde; <code>0</code> no dibuja ninguno. El borde se traza sobre el contorno de la viñeta.</td>
+      <td>Grosor del marco de la viñeta (<code>0</code> lo suprime). El trazo se dibuja centrado sobre el contorno de la viñeta.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>negro</td>
-      <td>Color del borde (puede enlazarse a la paleta).</td>
+      <td>Color del marco (admite enlaces a la paleta de colores).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Radio de las esquinas de una viñeta rectangular, limitado a la mitad de su lado más corto. Una viñeta cortada por una línea inclinada conserva las esquinas vivas.</td>
+      <td>Redondeo de las esquinas en viñetas rectangulares, limitado a la mitad del lado más corto. Las viñetas cortadas por una diagonal conservan siempre esquinas vivas.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>Una línea limpia, una línea a mano alzada que tiembla un poco (con una semilla tomada de la viñeta, así que es igual en cada compilación) o ninguna.</td>
+      <td>Trazo del contorno: limpio y recto (<code>'solid'</code>), ligeramente irregular a mano alzada con semilla determinista por viñeta para que nunca cambie entre compilaciones (<code>'rough'</code>), o sin borde (<code>'none'</code>).</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>blanco</td>
-      <td>El relleno bajo el dibujo: el color de una viñeta vacía y de las bandas que rodean un dibujo mostrado entero.</td>
+      <td>Color de fondo bajo la ilustración: se ve en viñetas vacías o en las bandas laterales cuando el arte se muestra entero con <code>contain</code>.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> recorta el dibujo para llenar la viñeta, pero nunca dentro de su zona segura; <code>contain</code> lo muestra entero.</td>
+      <td>Cómo encaja la ilustración en la viñeta: <code>cover</code> la recorta para rellenar toda la caja sin invadir nunca su zona segura; <code>contain</code> la muestra completa sin recortar.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Las viñetas de este estilo rebasan el marco hasta el corte y el sangrado por todos los lados que tocan el marco.</td>
+      <td>Hace que las viñetas que tocan el borde del marco se extiendan a sangre hasta el corte y el área de sangrado.</td>
     </tr>
   </tbody>
 </table>
 
 ### Rotulación
 
-`comics.lettering` define todos los bocadillos del libro. Hay un único tamaño de letra: un estilo de bocadillo puede escalarlo (`fontScale`), y el texto nunca se reduce para caber en un bocadillo.
+`comics.lettering` define las reglas tipográficas comunes a todos los bocadillos de la obra. Como dicta la buena práctica editorial del cómic, el texto parte siempre de un cuerpo base coherente: un estilo concreto puede variarlo mediante `fontScale` (por ejemplo, para un grito o un susurro), pero el motor nunca encoge arbitrariamente la letra para forzarla dentro de un bocadillo.
 
 <table>
   <thead>
@@ -201,92 +202,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>según el idioma</td>
-      <td>La letra de rotulación. Sin fijar: <code>Comic Neue</code>; <code>Zen Antique</code> en japonés, <code>Noto Sans SC</code> en chino simplificado, <code>LXGW WenKai TC</code> en chino tradicional, <code>Playpen Sans Arabic</code> en árabe, persa y urdu, <code>Comic Relief</code> en griego y en cirílico (<code>defaultComicFont(locale)</code>).</td>
+      <td>Fuente principal de rotulación. Por defecto se elige según el idioma mediante <code>defaultComicFont(locale)</code>: <code>Comic Neue</code> en alfabeto latino, <code>Zen Antique</code> en japonés, <code>Noto Sans SC</code> en chino simplificado, <code>LXGW WenKai TC</code> en chino tradicional, <code>Playpen Sans Arabic</code> en árabe, persa y urdu, y <code>Comic Relief</code> en griego y cirílico.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>El tamaño del texto de los bocadillos. Los cómics suelen rotularse a entre 7 y 9 pt en la página impresa.</td>
+      <td>Cuerpo base de los diálogos. En cómic impreso lo habitual oscila entre 7 y 9 pt.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Distancia entre líneas, como múltiplo del tamaño. Con el valor predeterminado, los bocadillos verticales, chinos y japoneses usan 1,5, y los árabes, 1,45.</td>
+      <td>Interlineado expresado como múltiplo del cuerpo. Con el ajuste predeterminado, los bocadillos verticales, chinos y japoneses usan 1,5, y los árabes 1,45.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>negro</td>
-      <td>Color del texto.</td>
+      <td>Color predeterminado del texto.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compone toda la rotulación en negrita o en cursiva. La rotulación en chino, en japonés y en árabe nunca se inclina.</td>
+      <td>Activa negrita o cursiva para toda la rotulación. En chino, japonés y árabe nunca se aplica inclinación cursiva.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espacio adicional entre letras; <code>em</code> es relativo al tamaño del texto. Nunca se aplica al árabe. No cambia los glifos: las ligaduras se conservan.</td>
+      <td>Espaciado adicional entre caracteres (en <code>em</code> relativo al tamaño de rotulación). Se omite automáticamente en árabe y nunca rompe ligaduras.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> rotula en columnas verticales el japonés, el chino tradicional y cualquier documento compuesto en escritura vertical, y todo lo demás en horizontal. Las marcas <code>vertical</code> u <code>horizontal</code> de una línea de guion componen esa línea de la otra manera (véase <a href="/es/docs/comics#rotulación">Cómics › Rotulación</a>).</td>
+      <td>Orientación de las líneas: <code>'auto'</code> compone en columnas verticales el japonés, el chino tradicional y los documentos verticales, y en horizontal el resto. Puedes alternar la dirección en una línea concreta del guion con los modificadores <code>vertical</code> u <code>horizontal</code> (véase <a href="/es/docs/comics#rotulación">Cómics › Rotulación</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Todo en mayúsculas, el aspecto clásico de la rotulación estadounidense y europea. Las escrituras que no distinguen mayúsculas quedan como están.</td>
+      <td>Con <code>'uppercase'</code> rotula todo en mayúsculas, siguiendo la tradición clásica del cómic estadounidense y europeo. No altera las escrituras unicamerales.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Quita el punto que cierra un bocadillo (<code>。</code> en el manga). <code>'auto'</code>: solo en japonés y en chino.</td>
+      <td>Suprime el punto final que cierra un bocadillo (como <code>。</code> en manga). En modo <code>'auto'</code> solo se activa en japonés y chino.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Rotula la raya como <code>--</code>, una costumbre de la rotulación estadounidense.</td>
+      <td>Sustituye la raya tipográfica por un doble guion <code>--</code>, una convención clásica de la rotulación estadounidense.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Espacio que se deja entre un bocadillo y el borde de su viñeta. Una cartela pegada al borde lo ignora.</td>
+      <td>Margen de respiro entre el borde de un bocadillo y el marco de su viñeta. Las cartelas apoyadas contra el borde lo ignoran.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Dos bocadillos seguidos del mismo personaje: con los cuerpos fundidos en un solo contorno, unidos por un cuello estrecho o separados. Una línea de guion pide su propia opción con <code>join</code> o <code>join=false</code>.</td>
+      <td>Cómo se enlazan dos bocadillos consecutivos del mismo personaje: fundidos en un solo contorno (<code>'butt'</code>), unidos por un cuello fino (<code>'connector'</code>) o independientes (<code>'none'</code>). Puedes sobrescribirlo en el guion con <code>join</code> o <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Rotulación vertical: el número máximo de caracteres en una columna de un bocadillo. Las onomatopeyas se cortan a partir de cinco.</td>
+      <td>Máximo de caracteres por columna en rotulación vertical (las onomatopeyas se dividen a partir de cinco).</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un bocadillo que cambia de forma para caber en su viñeta no parte una palabra china para conseguirlo: cada palabra que su forma preferida deja entera y que sus nuevas líneas cortarían cuesta más que un bocadillo leído fuera de orden, así que la colocación prueba antes a mover el bocadillo o a cambiar el orden. La rotulación japonesa, que se corta por frases, no cambia. Con <code>false</code> se rotula como en postext 1.27; un documento guardado antes de la 1.28 que contenga un cómic se lee con <code>false</code>.</td>
+      <td>Evita partir palabras chinas cuando un bocadillo se estrecha para encajar en su viñeta: penalizar esa partición más que reordenar bocadillos hace que el motor pruebe antes a moverlo o cambiar el encaje. No afecta al japonés, que ya corta por frases. Con <code>false</code> se mantiene el comportamiento de postext 1.27 (valor que conservan por compatibilidad los documentos guardados antes de la 1.28).</td>
     </tr>
   </tbody>
 </table>
 
 ### Estilos de bocadillo
 
-Cada entrada de `comics.balloonStyles` se aplica sobre el estilo integrado del mismo id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), o sobre `speech` si el id es nuevo. Los valores predeterminados que siguen son los de `speech`; la [página de cómics](/es/docs/comics#estilos-de-bocadillo) enumera lo que cambia cada estilo integrado. Las longitudes en `em` son relativas al tamaño del texto del bocadillo.
+Cada objeto de `comics.balloonStyles` personaliza uno de los nueve estilos integrados (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) o crea un estilo nuevo partiendo de `speech` si el `id` no existía. Los valores por defecto de la tabla corresponden a `speech`; puedes consultar qué modifica cada estilo integrado en la [guía de cómics](/es/docs/comics#estilos-de-bocadillo). Todas las dimensiones en `em` son relativas al tamaño de texto del propio bocadillo.
 
 <table>
   <thead>
@@ -302,25 +303,25 @@ Cada entrada de `comics.balloonStyles` se aplica sobre el estilo integrado del m
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatorio</td>
-      <td>La palabra con la que una línea de guion elige el estilo: <code>ben&#123;whisper&#125;: …</code> o <code>style=whisper</code>.</td>
+      <td>Identificador que usas en el guion para elegir este estilo, como <code>ben&#123;whisper&#125;: …</code> o <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nombre legible, solo para las interfaces de edición.</td>
+      <td>Nombre legible que solo aparece en las interfaces de edición.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>El contorno que rodea el texto. <code>'none'</code> pone el texto directamente sobre el dibujo.</td>
+      <td>Geometría del contorno que envuelve el texto. Con <code>'none'</code> las palabras se rotulan directamente sobre el dibujo.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>blanco</td>
-      <td>Relleno del bocadillo.</td>
+      <td>Color de relleno interior del bocadillo.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
@@ -332,109 +333,109 @@ Cada entrada de `comics.balloonStyles` se aplica sobre el estilo integrado del m
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>Grosor del contorno.</td>
+      <td>Grosor de línea del contorno.</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contorno discontinuo (un susurro).</td>
+      <td>Dibuja el contorno discontinuo, típico de los susurros.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contorno doble.</td>
+      <td>Traza un contorno doble alrededor del bocadillo.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Temblor de trazo a mano del contorno, de 0 a 1, con una semilla tomada del bocadillo para que nunca cambie de una compilación a otra.</td>
+      <td>Intensidad de temblor manual en el contorno, entre 0 y 1. Usa una semilla ligada al bocadillo para mantenerse idéntico en cada compilación.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>El exponente de superelipse de un óvalo: 2 es una elipse, y los valores mayores lo hacen más cuadrado.</td>
+      <td>Exponente de superelipse para bocadillos ovalados: <code>2</code> produce una elipse pura y valores mayores acercan la forma a un rectángulo redondeado.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>Los picos de una explosión; <code>0</code> los cuenta a partir del perímetro.</td>
+      <td>Número de picos en bocadillos de explosión (<code>'burst'</code>); con <code>0</code> se calcula automáticamente según el perímetro.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>La profundidad de los picos de una explosión, como fracción del radio del cuerpo.</td>
+      <td>Profundidad de los picos de una explosión, expresada como fracción del radio del bocadillo.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>El aire entre el texto y el contorno.</td>
+      <td>Margen interior entre el texto y el contorno del bocadillo.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>La proporción entre anchura y altura que busca el corte de líneas para el bloque de texto (rotulación horizontal).</td>
+      <td>Proporción anchura/altura objetivo al repartir las líneas dentro de un bocadillo horizontal.</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>El rabillo.</td>
+      <td>Forma del rabillo que señala al hablante.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>El ancho del rabillo donde sale del contorno.</td>
+      <td>Anchura de la base del rabillo donde nace del contorno.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>Hasta dónde llega el rabillo hacia su personaje, como fracción de la distancia entre el contorno y la boca.</td>
+      <td>Longitud del rabillo hacia el personaje, como fracción de la distancia entre el contorno y la boca.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>Adónde apunta el rabillo: a la boca del ancla o a su cabeza (bocadillos de pensamiento).</td>
+      <td>Punto del ancla hacia el que apunta el rabillo: la boca para diálogos o la cabeza para pensamientos.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>Dónde va el bocadillo cuando su línea no fija una posición: donde lo coloque la rotulación, o en una esquina o un borde de la viñeta.</td>
+      <td>Colocación predeterminada cuando la línea del guion no indica ninguna: automática (<code>'auto'</code>) o fijada a una esquina o borde de la viñeta.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pega al borde de la viñeta un bocadillo de esquina o de borde (cartelas).</td>
+      <td>Apoya directamente contra el marco de la viñeta un bocadillo de esquina o borde (ideal para cartelas de narración).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>la letra de rotulación</td>
-      <td>La letra de este estilo. <code>sfx</code> toma por defecto la letra de onomatopeyas del idioma: <code>Bangers</code>, <code>Dela Gothic One</code> en japonés, en griego y en cirílico, <code>ZCOOL KuaiLe</code> en chino simplificado, <code>LXGW WenKai TC</code> en chino tradicional, <code>Lalezar</code> en árabe (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>Fuente específica para este estilo. Por defecto, <code>sfx</code> elige una fuente expresiva para onomatopeyas según el idioma (<code>defaultComicSfxFont(locale)</code>): <code>Bangers</code> en latino, <code>Dela Gothic One</code> en japonés, griego y cirílico, <code>ZCOOL KuaiLe</code> en chino simplificado, <code>LXGW WenKai TC</code> en chino tradicional y <code>Lalezar</code> en árabe.</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>El tamaño del texto, como múltiplo del tamaño de la rotulación.</td>
+      <td>Escala tipográfica respecto al cuerpo base de rotulación.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>los de la rotulación</td>
-      <td>Texto en negrita o en cursiva.</td>
+      <td>Activa o desactiva negrita y cursiva para este estilo.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -446,13 +447,13 @@ Cada entrada de `comics.balloonStyles` se aplica sobre el estilo integrado del m
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>el de la rotulación</td>
-      <td>Todo en mayúsculas para este estilo.</td>
+      <td>Convierte el texto de este estilo a mayúsculas o lo deja tal cual.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>el de la rotulación</td>
-      <td>Espacio extra entre letras.</td>
+      <td>Espaciado adicional entre letras.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
@@ -464,32 +465,32 @@ Cada entrada de `comics.balloonStyles` se aplica sobre el estilo integrado del m
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>ninguno</td>
-      <td>El grosor de un contorno que se dibuja alrededor de las letras para que el texto se lea sobre el dibujo (onomatopeyas).</td>
+      <td>Grosor de un contorno exterior alrededor de las letras para garantizar legibilidad sobre dibujos complejos (especialmente útil en onomatopeyas).</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>blanco</td>
-      <td>El color del halo.</td>
+      <td>Color del halo protector.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Giro en grados, en el sentido de las agujas del reloj. El atributo <code>rotate</code> de la línea tiene prioridad.</td>
+      <td>Rotación en grados en sentido horario. El atributo <code>rotate</code> escrito en una línea concreta tiene prioridad.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Inclinación de las letras en grados, aplicada antes de <code>rotate</code>: positiva hacia delante, como la cursiva, y negativa hacia atrás. El texto escrito sobre un objeto visto en perspectiva (un cartel, la cubierta de un libro) sigue su borde superior con <code>rotate</code> y sus lados con <code>skew</code>. El atributo <code>skew</code> de la línea tiene prioridad.</td>
+      <td>Inclinación de las letras en grados (aplicada antes de <code>rotate</code>): valores positivos inclinan hacia delante como una cursiva y negativos hacia atrás. Combinando <code>rotate</code> y <code>skew</code> puedes alinear rótulos en perspectiva sobre un cartel o la portada de un libro. El atributo <code>skew</code> de la línea prevalece.</td>
     </tr>
   </tbody>
 </table>
 
 ### Reparto
 
-Cada entrada de `comics.cast` describe un personaje:
+Registrar a tus personajes en `comics.cast` te permite asignar una identidad visual a cada voz —por ejemplo, una fuente metálica para un robot o un tono suave de relleno para un narrador— sin tener que repetir el estilo en cada intervención del guion:
 
 <table>
   <thead>
@@ -505,50 +506,50 @@ Cada entrada de `comics.cast` describe un personaje:
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatorio</td>
-      <td>La clave de personaje del guion y de las anclas de los dibujos.</td>
+      <td>Clave corta del personaje usada tanto en el guion como en las anclas de las ilustraciones.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>El nombre que la salida HTML y el EPUB de maquetación fluida imprimen delante de las líneas del personaje, y que muestran los editores.</td>
+      <td>Nombre completo que se imprime delante de los diálogos en las salidas HTML y EPUB fluido, y que muestran las herramientas de edición.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>El estilo de las líneas del personaje que no indican ninguno.</td>
+      <td>Estilo de bocadillo que usa por defecto este personaje cuando una línea no especifica otro.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el del estilo</td>
-      <td>Color del texto de los bocadillos del personaje.</td>
+      <td>Color de texto para los diálogos del personaje.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>el del estilo</td>
-      <td>Relleno de los bocadillos del personaje.</td>
+      <td>Color de relleno para los bocadillos del personaje.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>la del estilo</td>
-      <td>La letra de los bocadillos del personaje.</td>
+      <td>Tipografía específica para los diálogos del personaje.</td>
     </tr>
   </tbody>
 </table>
 
-El `color` y el `font` propios de una línea prevalecen sobre el reparto, y el reparto, sobre el estilo de bocadillo. Cualquier color de los cómics puede ser una entrada de la paleta, y entonces cambia con la paleta, como cualquier color vinculado.
+La jerarquía de prioridad es siempre intuitiva: un `color` o `font` indicado directamente en una línea del guion prevalece sobre el reparto, y el reparto prevalece sobre el estilo de bocadillo. Además, cualquier color configurado en `comics` puede apuntar a una entrada de `colorPalette` para adaptarse automáticamente cuando cambie la paleta del libro o de una parte.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => todos los campos rellenos; Zen Antique y Dela Gothic One como letras
+// => devuelve todos los campos completos, con Zen Antique y Dela Gothic One por defecto
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => undefined cuando todo tiene el valor por defecto
+// => devuelve undefined si todos los valores coinciden con los predeterminados
 
-const shout = pickBalloonStyle(resolved, 'shout'); // el grito integrado con los cambios del libro
-const night = pickPanelStyle(resolved, 'night');   // un estilo de viñeta con nombre o, si no, la viñeta por defecto
+const shout = pickBalloonStyle(resolved, 'shout'); // estilo integrado 'shout' con los retoques del libro
+const night = pickPanelStyle(resolved, 'night');   // estilo de viñeta 'night' o, si no existe, el estilo base
 ```

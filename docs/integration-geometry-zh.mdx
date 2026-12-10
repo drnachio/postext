@@ -3,27 +3,29 @@
 export const metadata = {
   title: '集成：页面上的文字',
   sidebarTitle: '页面上的文字',
-  description: 'rangeRects、caretRect、caretAt、wordAt、blockAt和wordRangeAt：Markdown中的一段在排好的页面上画在哪里，某个点下面是哪个偏移量、哪个词、哪个块；适用于两端对齐、从右向左、竖排和模板页；字母、标签块、上下标和漫画对白框中的光标位置；类型TextRange、TextRect、CaretLine、CaretHit和BlockHit；开销；以及宿主系统自己画光标时所用的postext/geometry部件（moveCaret、caretNear、caretLineRange）',
+  description: '使用 rangeRects、caretRect、caretAt、wordAt、blockAt 与 wordRangeAt 实现 Markdown 源码偏移量与已排版页面坐标之间的双向映射，涵盖两端对齐、从右向左、竖排与模板页版式、光标定位规则、TypeScript 类型、性能特性，以及供宿主系统自绘光标的 postext/geometry 底层部件（moveCaret、caretNear、caretLineRange）。',
   lang: 'zh',
   lastUpdated: '2026-12-07',
   readingTime: '20分钟',
   order: 59,
   parent: 'integration',
-  plainSummary: "本页写给开发者。它说明怎样找出原文中的几个词在页面上画在哪里，得到可以在上面涂色的方框。它也说明反过来的做法：有人点了一下，点下面是哪个字、哪个词。这两种做法在从右向左排的页面、竖排的栏和旋转的框里都适用。所有数字都是Markdown原文中的位置，因此和系统存下的数据一致。最后一部分说明程序怎样在页面上画出并移动自己的文字光标。",
+  plainSummary: "本页面向需要实现页面交互与选区高亮的开发者，介绍如何在 Markdown 原文与已排版页面的像素坐标之间双向映射。你可以把任意一段文字偏移量转换成页面上的高亮矩形，也能在用户点击页面时反查光标落点对应的字符、词组或段落。所有查询函数均原生支持从右向左书写的页面、竖排栏位以及旋转后的模板页框，并直接返回标准的 Markdown 偏移量以便与业务数据库对接。最后一部分则详细说明如何借助底层几何部件，在自定义画布上独立绘制并操控文字光标。",
 };
 
 # 页面上的文字
 
-**从Markdown中的一段找到页面上的方框，再从页面上的一个点回到Markdown。**
+**将任意 Markdown 范围映射为页面上的精确矩形，也能将页面上的任意点击回溯到具体的 Markdown 字符、词组或段落。**
 
-这些调用读取排好的文档（来自`buildDocument`或[排版worker](/zh/docs/integration-books#在worker中排版)的`VDTDocument`），并用canvas、HTML和PDF渲染器绘制文字时所用的同一套代码来定位文字：两端对齐的空格、行末添加的连字符、双向文字的行、从右向左和竖排的页面、首字下沉、章首色带上的标题、经过旋转或缩放的模板页框，以及漫画的对白框。它们不排版任何东西，也不改动文档中的任何东西。
+本页介绍的函数直接读取已排版好的文档（来自 `buildDocument` 或[排版worker](/zh/docs/integration-books#在worker中排版)返回的 `VDTDocument`），并复用 Canvas、HTML 与 PDF 渲染器在绘制文字时所使用的同一套定位逻辑。因此，无论是两端对齐的词间距、断行时自动添加的连字符、双向混排文本、从右向左与竖排页面，还是首字下沉、章首色带标题、旋转或缩放后的模板页框以及漫画对白框，这些函数都能精准应对，且不会触发重新排版或修改文档内容。
 
-所有调用都用到两种单位：
+<Illustration name="GeometryAnchorsMarks" data='{"title":"源文本与页面坐标之间的精确对应","desc":"Postext将Markdown中的每个偏移量与页面上的精确矩形关联起来，支持命中检测、选区与持久化高亮。","caption":"每个词都清楚自己落在哪一页的哪几个像素，任意点击都能回溯到Markdown的精确字符。","sourceTitle":"Markdown源码与锚点","anchorLabel":"anchor: cap1#24..68","pageTitle":"页面几何（VDT）","hitTestLabel":"点击 → 源码偏移量","markLayerLabel":"锚点 → 页面矩形"}' />
 
-- **偏移量**是章节Markdown文件中的UTF-16索引，计入front matter，与`sourceAt`和VDT中每个`sourceStart`的计法相同。范围写作`{ start, end }`，不含end。
-- **坐标**是纸面上的页面px，从纸面左上角算起（页面带裁切线时，纸面包括出血）。乘以绘制页面时的缩放比例即可。
+所有调用均遵循以下两项坐标与偏移量约定：
 
-本页的六个调用在主入口中（`import { rangeRects } from 'postext'`），也在`postext/geometry`中，后者还另外提供[构成它们的部件](#底层的部件)。
+- **偏移量**：章节 Markdown 字符串中的 UTF-16 码元索引（计入 front matter），与 `sourceAt` 及 VDT 中每个 `sourceStart` 的计算方式一致。范围记作 `{ start, end }`，采用半开区间（不含 `end`）。
+- **坐标**：纸面坐标系下的页面像素（px），以纸面左上角为原点（开启裁切线时，纸面包含出血区域）。在缩放后的画布上绘制时，只需乘以对应的渲染缩放比例即可。
+
+本页涉及的六个核心函数均从主入口导出（`import { rangeRects } from 'postext'`），同时也包含在 `postext/geometry` 中；后者还额外导出了[构成它们的底层部件](#底层的部件)。
 
 ## 一段文字在哪里：`rangeRects`
 
@@ -39,9 +41,9 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-范围在每一行中并排绘制的每一段上给出一个片段：跨两行的范围给出两个片段，跨页的范围在两页上各给一个片段。在混合了不同书写方向的行上（阿拉伯文句子中的一个英文名字），范围显示为其字符实际绘制成的那些片段，而不是从第一个字符到最后一个字符的一整条。片段按页的顺序给出，同一页内按文字的顺序。反向的范围会被调正；空范围不给出片段。
+`rangeRects` 会为每一行中视觉上连续的每一段文字返回一个片段对象：跨两行的选区会拆分为两个片段，跨页的选区则分别在两页返回对应片段。在双向混排的行中（例如阿拉伯语句子中夹杂着英文人名），它会按照字符实际绘制成的视觉段落分别返回片段，而不是简单拼成一条从头拉到尾的整框。返回的片段按页码排序，同页内按阅读顺序排列；如果传入的起止范围顺序颠倒（`start > end`），函数会自动调正；空范围则返回空数组。
 
-每个片段包含：
+每个片段对象包含以下字段：
 
 <table>
   <thead>
@@ -53,36 +55,36 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
   <tbody>
     <tr>
       <td><code>pageIndex</code></td>
-      <td>片段所在的页。</td>
+      <td>片段所在页面的索引（从 0 开始）。</td>
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>片段所在的块：段落、标题、列表项、一行代码，漫画文字则是对白框的id。章首色带上的标题给出由其设计画出它的那个块的id，或者<code>band&lt;n&gt;</code>（n是页面索引），后者不对应<code>doc.blocks</code>中的任何块。</td>
+      <td>所属文本块的 ID（段落、标题、列表项、代码行，漫画文字则为对应对白框的 ID）。由章首色带绘制的标题会返回负责绘制它的块 ID，或返回 <code>band&lt;n&gt;</code>（其中 <em>n</em> 为页码索引，该虚拟 ID 不对应 <code>doc.blocks</code> 中的块）。</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
-      <td>片段在纸面上与坐标轴对齐的外框：在正立的页面上足够画高亮。</td>
+      <td>片段在纸面坐标系下与坐标轴对齐的外接矩形，在常规正立页面上足以直接用于绘制高亮。</td>
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>片段的四个角，按行自身的顺序排列（沿行的方向依次为左上、右上、右下、左下）。在竖排页面上、旋转的框里或倾斜的对白框中，它不是纸面上的矩形：请画出这个多边形。</td>
+      <td>片段的四个顶点，按行自身的方向依次排列（沿行方向的左上、右上、右下、左下）。在竖排页面、旋转后的模板页框或倾斜的漫画对白框中，它不再是与页面对齐的矩形，此时请直接绘制这组四边形顶点。</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>片段下方的基线，在行的坐标系中从片段起点到终点。下划线沿它画。</td>
+      <td>片段下方的基线端点对（在行坐标系下从起点到终点），适合用来绘制下划线或波浪线。</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td><code>rect</code>与片段完全重合时设为<code>true</code>。</td>
+      <td>当 <code>rect</code> 与片段完全重合（无旋转或倾斜）时为 <code>true</code>。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
-      <td>文字的em，单位px，供需要自己排文字的标记使用。</td>
+      <td>当前文字计算后的 em 字号（单位为 px），方便标注重绘或按字号比例缩放边注标记。</td>
     </tr>
   </tbody>
 </table>
 
-在用`renderPage`绘制的页面上高亮一个选区：
+在由 `renderPage` 绘制的画布上叠加高亮选区：
 
 ```js
 const scale = 2;
@@ -99,13 +101,13 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · 点击处的词" description="在用renderPageToCanvas绘制的页面上点一个词：wordAt给出它在Markdown中的范围，rangeRects把它高亮。" height={560} />
 
-哪些内容给出片段，哪些不给：
+不同内容是否会生成几何片段：
 
-- 正文给出片段：段落、标题、列表项、引文、脚注、代码行、标注框或练习中的文字。标注框的框本身不给出片段；框里的段落给出各自的片段。
-- 覆盖front matter、资源自身的文字（插图的图注、表格的单元格）或文档没有排的某一章的范围，不给出片段。覆盖一幅插图或一个公式的范围，给出它周围文字的片段。
-- 由章首色带画出的标题在色带下面保留着不可见的行。这些行不计在内，由色带上的标题在色带所画的字符处给出片段。
-- 漫画文字在对白框自己的坐标系中给出片段，随对白框一起旋转和倾斜。
-- 在[编辑用排版](/zh/docs/integration-editing#打出的字都有位置编辑用排版)中，打在行尾之后的空格给出一个片段，范围经过的空行也给出一个片段（一个空格宽），就像编辑器显示选中的空行那样。
+- **会生成片段**：正文流中的各类文本块——段落、标题、列表项、引文块、脚注、代码行，以及标注框和练习题中的文字。标注框的外框本身不生成片段，框内的段落会各自返回片段。
+- **不生成片段**：front matter、由资源自身管理的文字（如插图图注、表格单元格），以及当前 `doc` 中未包含章节的文字。如果选区横跨了一幅插图或独立公式，只会返回其前后周围文字的片段。
+- **章首色带标题**：隐藏在章首色带下方的原标题行不会返回片段，取而代之的是色带上实际绘制出来的文字位置。
+- **漫画对白框**：对白框内的文字会转换到对白框自身的坐标系中，随对白框一同旋转或倾斜。
+- **编辑用排版**：开启 `editing: true`（见[编辑用排版](/zh/docs/integration-editing#打出的字都有位置编辑用排版)）时，行尾之后打出的空格也会生成片段；选区经过的空行则会返回一个空格宽度的片段，与常见文本编辑器高亮空行的视觉习惯一致。
 
 ## 光标：`caretRect`
 
@@ -120,25 +122,25 @@ ctx.lineTo(line.to.x, line.to.y);
 ctx.stroke();
 ```
 
-`caretRect(doc, offset, options)`给出位于字符边界处的光标线，形式为`CaretLine`：`from`是文字行在其自身坐标系中的顶部，`to`是它的底部。在竖排页面上，光标横跨栏；在旋转的框里，光标也随之旋转。页面上没有偏移量所在文件的任何文字时，返回`null`。
+`caretRect(doc, offset, options)` 用于计算字符边界处的文字光标线段，返回值为 `CaretLine`：其中 `from` 对应文字行在局部坐标系下的顶部，`to` 对应底部。在竖排页面上，光标线呈横向跨过纵栏；在旋转的模板页框里，光标也会随之旋转。如果当前页面中不包含 `offset` 所属文件排出的任何文字，则返回 `null`。
 
-不绘制任何东西的偏移量也能得到光标：
+即使是指向不可见标记或空白的偏移量，同样能稳妥落定光标位置：
 
-- 两个块之间的偏移量（两个段落之间的空行）归到较近的那个块，距离相同时归前一个块。
-- 写在框的标记里的偏移量（开始一个练习或标注框的那一行、连线题一对中的箭头、词库的竖线）归到框内它前面的文字或后面的文字中较近的那一端。不论框外的文字在原文中离得多近，它都不会归到框外。
-- 章首色带画出的标题中的偏移量，归到色带上的标题中对应的字符处。设计在标题旁写出的编号和标签没有自己的光标。
-- 漫画脚本中的偏移量，位于对白框中为它绘制的字符的起始边。不绘制任何字母的脚本偏移量（说话人的名字、`::panel`行）归到这部漫画中离它最近的文字，绝不归到漫画条旁边的段落。
+- **块与块之间**（例如两段之间的空行）：自动吸附到距离更近的那个块；距离相等时优先归入前一个块。
+- **容器语法标记内**（练习或标注框的起止围栏行、连线题的箭头、词库分隔竖线）：只会吸附到当前容器内部距离最近的文字端，绝不会跳出框外——即便框外文字在 Markdown 原文中离得更近。
+- **章首色带绘制的标题**：将光标定位到色带实际绘制的对应字符位置；由版式设计自动生成的编号或前缀标签没有独立的光标停靠点。
+- **漫画脚本**：落在对白框中对应绘制字符的起始边上；不直接出字的脚本行（如说话人名称、`::panel` 指令行）会吸附到同一部漫画中最近的文字上，不会跨到漫画条旁边的正文段落里。
 
-`options`接受[章节选项](#章与书)和`affinity`。
+`options` 接受[章节选项](#章与书)和 `affinity`。
 
 ### 折行处的光标归属
 
-一个偏移量可能对应两个位置。在偏移量处折行的地方，一行的末尾和下一行的开头是同一个偏移量；在文字方向转换的地方（从左向右一段的末尾，与其后从右向左一段的开头），两侧画在不同的位置。`affinity`说明光标跟哪一侧在一起：
+同一个字符偏移量在视觉上有时对应两个不同位置：在自动软折行处，上一行的行末与下一行的行首共享同一个偏移量；而在书写方向切换处（如从左向右段落的末尾紧接着从右向左段落的开头），偏移量两侧分别落在相隔较远的两个位置。`affinity` 用来明确光标究竟紧靠哪一侧：
 
-- `'upstream'`：跟偏移量之前的字符在一起（行的末尾）。
-- `'downstream'`：跟偏移量之后的字符在一起（下一行的开头）。
+- `'upstream'`：紧靠偏移量之前的字符（即上一行的行末）。
+- `'downstream'`：紧靠偏移量之后的字符（即下一行的行首）。
 
-不给`affinity`时，在偏移量处折行的地方，`caretRect`给出行的末尾；在方向转换的地方，给出偏移量之后的字符。段落在下一栏或下一页接续时，一栏最后一个字符之后的偏移量位于那一栏最后一行的末尾。以强制换行或诗行末尾的换行符结束的一行不算折行：不论`affinity`是什么，换行之后的偏移量都位于下一行的开头，即使那一行在下一栏或下一页。`caretAt`给出被按下的那一侧，`moveCaret`给出移动来的那一侧，所以为每个光标保留`affinity`的宿主系统，能把光标画在人放下它的地方：
+省略 `affinity` 时，`caretRect` 在软折行处默认将光标放在上一行末尾，而在方向切换处则放在偏移量之后的字符一侧。当段落跨栏或跨页接续时，一栏最后一个字符之后的偏移量会停在该栏最后一行的末尾。至于硬换行（强制换行符或诗歌行末换行），则不属于软折行：无论 `affinity` 如何设置，换行符之后的偏移量永远落在下一行的行首，哪怕下一行已经进入下一栏或下一页。由于 `caretAt` 会返回鼠标点击命中的那一侧，`moveCaret` 也会返回移动到达的那一侧，只要宿主系统将 `affinity` 与 `offset` 一并保存，就能始终把光标画在用户实际放置的位置上：
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);
@@ -156,7 +158,7 @@ canvas.addEventListener('click', (e) => {
   const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
 
   const hit = caretAt(doc, 0, x, y);
-  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }，点不在文字上时为null
+  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }，点在文字外时为 null
   const word = wordAt(doc, 0, x, y, markdown);
   // { start: 51, end: 58, pageIndex: 0, blockId: 'block-1' }："lifting"
   const block = blockAt(doc, 0, x, y);
@@ -164,55 +166,59 @@ canvas.addEventListener('click', (e) => {
 });
 ```
 
-- `caretAt(doc, pageIndex, x, y, options)`给出离点最近的字符边界，就像在文本编辑器里点一下，形式为`CaretHit`。它找的是点下面那个块中最近的一行，所以点在两行之间的空白处也会落到其中一行上。在页边上它返回`null`；在图片或表格上，它返回放置它的那条指令的偏移量，那里不画光标。`caretNear`为任何一个点给出光标位置（见[下文](#宿主系统自己画的光标)）。在模板页上，画在最上层的框优先。正文上设有`affinity`；漫画文字和色带画出的标题上没有。
-- `wordAt(doc, pageIndex, x, y, markdown, options)`把这个偏移量扩展为它所在的词，按文档的语言（`config.locale`或`options.locale`）使用`Intl.Segmenter`切分，中文和日文的词也包括在内。词限于点中的块之内，并排除词两端的Markdown强调符号（`**`、`_`）。它接受Markdown原文，也可以接受函数`(chapter) => markdown`，用于文字流从另一章带过来的文字；在词与词之间，或者函数给出`undefined`时，返回`null`。
-- `blockAt(doc, pageIndex, x, y, options)`给出块及其在原文中的完整范围，形式为`BlockHit`：适合对整个段落加评论。跨页的段落返回它的完整范围。漫画文字上的点给出位于该偏移量处的空范围。
-- `wordRangeAt(markdown, offset, { locale, within })`只在Markdown上做找词这一步，不需要页面。它给出包含该偏移量或在该偏移量处结束的词，否则给出从该偏移量开始的词，在词与词之间返回`null`。`within`把词限制在一个范围之内（例如一个块的范围）。
+- `caretAt(doc, pageIndex, x, y, options)` 返回距离点击坐标最近的字符边界（形式为 `CaretHit`），交互体验与常规文本编辑器一致。它会先锁定落点所在的文本块并寻找最近的行，因此点在两行之间的行距空隙中也能准确落入其中一行；点在页边空白处返回 `null`；点在插图或表格上则返回放置该资源的指令偏移量（此处不绘制光标）。如果需要页面任意点击都能吸附到最近文本，请改用 `caretNear`（见[下文](#宿主系统自己画的光标)）。在存在重叠框的模板页上，最上层绘制的框优先响应。正文文本会附带 `affinity` 字段，漫画文字与色带标题则不附带。
+- `wordAt(doc, pageIndex, x, y, markdown, options)` 将命中的偏移量扩展为完整的词组，底层按文档语言（`config.locale` 或 `options.locale`）调用 `Intl.Segmenter` 进行分词，中文和日文分词同样支持。结果限定在命中块之内，并会自动剥离词组两端的 Markdown 强调符号（`**`、`_`）。它既可以直接接收 Markdown 字符串，也可以接收 `(chapter) => markdown` 解析函数，以应对跨章流转过来的文本；当点击落在词间空白或解析函数返回 `undefined` 时，返回 `null`。
+- `blockAt(doc, pageIndex, x, y, options)` 返回包含整个命中块的 `BlockHit` 及其原文完整范围，非常适合用来实现针对整段加批注或评论的功能。即使段落跨页断开，也会返回其完整范围；点击漫画文字时则返回命中偏移量处的空范围。
+- `wordRangeAt(markdown, offset, { locale, within })` 不依赖排版页面，直接在 Markdown 原文上执行分词查找。它会返回包含或在 `offset` 处结束的词（若无，则返回从 `offset` 开始的词），落在词与词之间时返回 `null`。传入 `within` 可将查找边界限制在指定范围内（例如单个文本块）。
 
-首字下沉上的点落在它之前，点在它右半边时落在它之后。悬挂在行末之外的标点（`cjk.hangingPunctuation`）位于块的外框之外，点在它上面与点在这一行上的结果相同：光标在这个标点之后。
+点击首字下沉时，点在左半部分会落到首字之前，点在右半部分则落到首字之后；而悬挂在行末栏边之外的标点（`cjk.hangingPunctuation`）虽然位于文本块外框之外，但点击它仍会像点在本行文字上一样，将光标定位到该标点之后。
 
 ## 光标位置
 
-本页的每个调用对光标可以停在哪里看法一致。自己画光标或选区的宿主系统，得到的是查看器所用的同样位置。在postext 1.112.0中：
+本页的所有几何查询函数对「光标可以停靠在哪里」遵循完全一致的模型，因此宿主系统自绘的光标与选区能够与内置查看器保持严格同步。自 postext 1.112.0 起，具体停靠规则如下：
 
-- **词中的字母**。在词的内部，光标停在每个字母的边缘，按这个词绘制时所用的字体、字号和字距测量，小型大写字母也包括在内。`caretAt`点在字母的前半部分时给出它之前的偏移量，点在后半部分时给出它之后的偏移量。两个字母之间的字偶距按字体的设定扣除。中文和日文文字、引用的标签，以及没有canvas的环境，把一段的宽度平均分给其中的字符。
-- **不打印任何东西的字符**。软连字符或零宽空格不占位置：它之前和之后的偏移量在同一个位置。断行时在行末添加的连字符不是原文中的字符。
-- **标签块**。标签块（`:chip[…]`）内部的光标停在它的各个字母之间，每个都在页面绘制它的边缘处，按标签块的字体测量。`caretAt`点在一个字母上时，给出方括号内这个字母的偏移量；标签块之前和之后的偏移量位于它外框的两侧。
-- **词库中的词**。练习词库中的一个词是一个字母周围没有自己的标记的标签块：它外框之前的位置就是它第一个字母的位置，外框之后的位置就是它最后一个字母的末尾。每条边缘只有一个停靠点，不是两个。
-- **练习**。练习排出的文字（题干、选项、连线题的两侧、要排序或分类的条目、词库中的词）在每个字符处都有光标停靠点，顺序就是练习印出它们的顺序。排版写出的东西（编号、选项的字母、填空的空格）没有。练习用它的词画出来的东西（填字游戏的格子、竖式运算）不是光标的位置。
-- **上下标**。在上标或下标中，光标采用上下标的外框，所以`caretRect`给出一条和上下标一样高、位于上下标高度处的线。下标排在上标下面的地方（`x~i~^2^`），两者沿行从同一位置开始，各有自己的停靠点；`caretAt`按点的高度区分它们。
-- **首字下沉**。首字下沉旁边的光标跨越整个首字。
-- **由设计画出的标题**。章首色带上、部分页上或标题自己的设计中的标题，在它自己的行上、在对应的字符处得到光标。在连写字母的文字（阿拉伯文、叙利亚文）中，这种标题的每个字母都有自己的位置，按字母在词中所取的字形测量。在编辑用排版中，这种标题末尾输入的空格像正文中一样悬挂在其最后一行之后：光标停在每个空格之后。框从其开头一行印出的标题（`:::callout{title="…"}`）同样是源文本：它的每个字母处都有光标，方向键在框前的文本之后、框的第一行之前走过它。
-- **排版写出的注释**。印出的链接的注释（`links.print: 'notes'`）和排成注释的引文，采用调用它们的那个段落在原文中的范围，但它们的文字不在原文中。那个段落文字中的光标留在段落里；注释只回应没有其他文字占用的偏移量。
-- **漫画对白框**。在有漫画条的页面上，只有点在漫画条上时，`caretAt`才给出对白框：点下面的对白框，或者这条漫画中离点最近的文字。页面上的其他任何点都给出它下面的文字。`moveCaret`不在漫画文字中移动。
-- **表格和注音**。表格的单元格不是这一章Markdown中的文字，没有光标位置。注音（ruby）的读音也没有。
+- **词中的字母**：在词内部，光标会停靠在每个字母的实际绘制边缘，严格依据绘制该词所用的字体、字号和字距（含小型大写字母）并扣除字偶距进行测量。用 `caretAt` 点击字母前半部分会返回其前面的偏移量，点击后半部分则返回其后面的偏移量。中日韩文字、引用标签以及无 Canvas 的运行环境，则将段落宽度平均分配给各字符。
+- **不占宽度的字符**：软连字符和零宽空格不占用显示宽度，其前后的偏移量对应同一个视觉位置；断行时由引擎自动在行末添加的连字符在原文中并无对应字符。
+- **标签块**：行内标签块（`:chip[…]`）内部的光标停靠在方括号内各个字母的绘制边缘处，按标签块自身的字体测量；标签块前后两侧各有一个停靠点，位于其外框边缘。
+- **词库中的词**：练习词库中的词项没有外围包裹标记，因此外框前侧的停靠点就是首字母之前，外框后侧就是末字母之后——每条边缘只有一个停靠点，而不是两个。
+- **练习**：练习中由文本排版生成的部分（题干、选项、连线题两侧、排序/分类条目、词库词项）按实际印出顺序在每个字符处都设有停靠点；自动生成的题号、选项字母或填空横线没有停靠点，由词项绘制成的填字游戏格或竖式运算也没有停靠点。
+- **上下标**：上标或下标内的光标高度与基准位置均与其外框一致。当下标排在上标正下方时（`x~i~^2^`），两者沿行共享同一水平起点并各自保留停靠点，`caretAt` 会根据点击的垂直高度加以区分。
+- **首字下沉**：首字下沉旁边的光标线会贯通整个首字的高度。
+- **由设计画出的标题**：章首色带、篇名页或自定义标题设计中的文字，直接在自身绘制的对应字符处响应光标。在阿拉伯文、叙利亚文等连写文字中，字符宽度会按字母在词中的实际上下文连写字形测量。开启 `editing: true` 时，这类标题末尾输入的空格也会像正文一样悬挂在末行之后，并在每个空格后保留停靠点。由开头行印出的框标题（`:::callout{title="…"}`）同样属于源文本：它的每个字符处都设有光标停靠点，用方向键移动时会在框前正文之后、框内第一行之前依次经过它。
+- **排版生成的注释**：印刷版链接注释（`links.print: 'notes'`）与注释体文献引文借用了调用所在段落在原文中的范围，但注释文字本身并不存在于原文中。因此常规光标仍留在正文段落内，仅在没有其他文字占用的偏移量处才会落到注释上。
+- **漫画对白框**：在包含漫画条的页面上，只有点击落在漫画条区域内时，`caretAt` 才会命中对白框（直接点中对白框或吸附到漫画条内最近的文字）；点击页面其他区域则命中常规页面文字。`moveCaret` 会跳过漫画文字。
+- **表格与注音**：表格单元格不属于章节正文流中的 Markdown 文字，没有光标停靠点；注音（ruby）上方的读音文字同样不设光标停靠点。
 
-[编辑页面](/zh/docs/integration-editing#光标和它的按键)说明了查看器的光标怎样使用这些位置。
+有关内置查看器如何基于这些停靠点响应键盘操作，请参阅[编辑页面](/zh/docs/integration-editing#光标和它的按键)。
 
 ## 章与书
 
-[书](/zh/docs/integration-books#书的各章)是一章一章排的，一页上可能有文字流从另一章带过来的文字（`VDTBlock.sourceChapter`）。选项说明偏移量按哪一份Markdown计算：
+[整部书](/zh/docs/integration-books#书的各章)通常按章分别排版，但同一页上可能包含模板页文字流从另一章接续过来的文字（通过 `VDTBlock.sourceChapter` 标识）。通过章节选项，可以明确偏移量究竟对应哪一章的 Markdown：
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 → { offset, chapter: 3, … }
+caretAt(doc, page, x, y, { ownChapter: 2 }); // 命中跨章接续文字时 → { offset, chapter: 3, … }
 ```
 
-- `ownChapter`是`doc`所排那一章在书中的位置。`chapter`等于它或不给，表示文档自己的文件。
-- `chapter`是偏移量所在那一章的位置。要访问带过来的文字，就设它。
-- `pages: { from, to }`把查找限制在连续的若干页内，不含`to`，用于由几章拼接而成、每一章的偏移量都在其中的文档。
+- `ownChapter`：`doc` 本身所排版的那一章在书中的索引（从 0 开始）。当 `chapter` 与它相等或省略时，查询针对文档自身的文件。
+- `chapter`：待查询的 `offset` 或 `range` 所属章节的索引。需要定位从其他章接续过来的文字时，请传入该参数。
+- `pages: { from, to }`：将扫描范围限制在连续的页面区间内（不含 `to`），适合由多章拼接成单一 `VDTDocument` 的场景。
 
-点下面的文字属于另一章时，`caretAt`、`wordAt`和`blockAt`在回答中设上`chapter`；这时没有`affinity`。色带画出的标题和漫画文字只针对文档自己的文件读取。`moveCaret`和`caretNear`跳过带过来的文字。
+当点击命中了来自其他章的接续文字时，`caretAt`、`wordAt` 和 `blockAt` 会在返回结果中附带 `chapter` 字段（此时不设 `affinity`）。章首色带标题与漫画文字仅针对文档自身所属章生效，`moveCaret` 和 `caretNear` 也会自动跳过跨章接续过来的文字。
 
 ## 书写方向与框
 
-调用方式完全不变。在从右向左的页面上，quad从右向左排列，所以`quad[0]`是片段的右端。在竖排页面上（`layout.writingMode: 'vertical-rl'`），片段是栏中的一段：它的quad从上往下排，“顶部”是它的右侧，因此沿`quad[0]`–`quad[1]`画的下划线就是中文和日文使用的旁线。在旋转了30°的模板页框里，quad也旋转30°。在竖排页面上，光标线横跨栏，在旋转的框里随框一起旋转。
+所有函数的调用方式在各种书写方向与版式下均完全一致，无需额外适配：
 
-`moveCaret`中的方向键按纸面理解：在竖排页面上，`up`和`down`沿行移动，`left`和`right`换行；在从右向左的页面上，`right`朝行首移动。
+- **从右向左（RTL）的页面**：`quad` 顶点按从右向左的顺序排列，因此 `quad[0]` 位于片段的视觉右端。
+- **竖排页面（`layout.writingMode: 'vertical-rl'`）**：每个片段对应纵栏中的一段文字，其 `quad` 从上往下排布，行的「顶部」即竖排字的右侧，因此沿 `quad[0]`–`quad[1]` 绘制下划线，自然就是中文与日文传统排版中的专名旁线；光标线则呈横向穿过纵栏。
+- **旋转的模板页框**：例如框体旋转了 30°，返回的 `quad` 与光标线也会同步旋转 30°。
+
+`moveCaret` 中的方向键直接遵循纸面上的视觉方向：在竖排页面上，`up` 和 `down` 沿纵行上下移动，`left` 和 `right` 则负责跨行切换；在从右向左的页面上，`right` 会向行首方向移动。
 
 ## 类型
 
-以下类型都从`postext`和`postext/geometry`导出，只有`FramePoint`仅由`postext/geometry`导出。
+以下类型均同时从 `postext` 与 `postext/geometry` 导出，唯有 `FramePoint` 仅由 `postext/geometry` 导出。
 
 <table>
   <thead>
@@ -224,23 +230,23 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 �
   <tbody>
     <tr>
       <td><code>TextRange</code></td>
-      <td><code>start</code>、<code>end</code>：一章Markdown中的UTF-16偏移量，不含<code>end</code>。</td>
+      <td><code>start</code>、<code>end</code>：章节 Markdown 中的 UTF-16 偏移量，半开区间（不含 <code>end</code>）。</td>
     </tr>
     <tr>
       <td><code>FramePoint</code></td>
-      <td><code>x</code>、<code>y</code>，单位px。</td>
+      <td><code>x</code>、<code>y</code>，单位为页面 px。</td>
     </tr>
     <tr>
       <td><code>TextQuad</code></td>
-      <td>四个<code>FramePoint</code>：片段沿行的方向的左上、右上、右下、左下。</td>
+      <td>四个 <code>FramePoint</code>，沿行方向依次为左上、右上、右下、左下。</td>
     </tr>
     <tr>
       <td><code>TextRect</code></td>
-      <td><code>pageIndex</code>、<code>blockId</code>、<code>rect</code>（一个<code>BoundingBox</code>：<code>x</code>、<code>y</code>、<code>width</code>、<code>height</code>）、<code>quad</code>、<code>baseline</code>（两个<code>FramePoint</code>）、<code>upright?</code>、<code>fontSize</code>。</td>
+      <td><code>pageIndex</code>、<code>blockId</code>、<code>rect</code>（<code>BoundingBox</code>：<code>x</code>、<code>y</code>、<code>width</code>、<code>height</code>）、<code>quad</code>、<code>baseline</code>（两个 <code>FramePoint</code>）、<code>upright?</code>、<code>fontSize</code>。</td>
     </tr>
     <tr>
       <td><code>CaretLine</code></td>
-      <td><code>pageIndex</code>、<code>blockId</code>、<code>from</code>、<code>to</code>：纸面上的光标线，从文字行的顶部到底部。</td>
+      <td><code>pageIndex</code>、<code>blockId</code>、<code>from</code>、<code>to</code>：纸面坐标系中的光标线段，从文字行顶边连至底边。</td>
     </tr>
     <tr>
       <td><code>CaretAffinity</code></td>
@@ -248,11 +254,11 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 �
     </tr>
     <tr>
       <td><code>CaretPosition</code></td>
-      <td><code>offset</code>、<code>affinity?</code>：Markdown中的一个光标。</td>
+      <td><code>offset</code>、<code>affinity?</code>：表示 Markdown 中的一个逻辑光标位置。</td>
     </tr>
     <tr>
       <td><code>CaretHit</code></td>
-      <td><code>offset</code>、<code>pageIndex</code>、<code>blockId</code>、<code>chapter?</code>（只对带过来的文字设置）、<code>affinity?</code>。</td>
+      <td><code>offset</code>、<code>pageIndex</code>、<code>blockId</code>、<code>chapter?</code>（仅在命中跨章接续文字时设置）、<code>affinity?</code>。</td>
     </tr>
     <tr>
       <td><code>BlockHit</code></td>
@@ -260,23 +266,23 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 �
     </tr>
     <tr>
       <td><code>CaretMoved</code></td>
-      <td><code>offset</code>、<code>affinity</code>、<code>goal?</code>：一次移动之后光标停在哪里。</td>
+      <td><code>offset</code>、<code>affinity</code>、<code>goal?</code>：执行一次光标移动后的目标位置。</td>
     </tr>
     <tr>
       <td><code>CaretMove</code></td>
-      <td>一种移动的名称（见<a href="#移动光标movecaret">下表</a>）。</td>
+      <td>光标导航动作名称（见<a href="#移动光标movecaret">下表</a>）。</td>
     </tr>
   </tbody>
 </table>
 
-各选项类型，以及哪个调用接受哪一个：
+各选项类型及其适用的函数：
 
 <table>
   <thead>
     <tr>
       <th>类型</th>
       <th>字段</th>
-      <th>由谁接受</th>
+      <th>适用函数</th>
     </tr>
   </thead>
   <tbody>
@@ -287,17 +293,17 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 �
     </tr>
     <tr>
       <td><code>CaretRectOptions</code></td>
-      <td><code>TextGeometryOptions</code>以及<code>affinity?</code></td>
+      <td><code>TextGeometryOptions</code> 以及 <code>affinity?</code></td>
       <td><code>caretRect</code></td>
     </tr>
     <tr>
       <td><code>&#123; ownChapter? &#125;</code></td>
       <td><code>ownChapter?</code></td>
-      <td><code>caretAt</code>、<code>blockAt</code>；<code>wordAt</code>另加<code>locale?</code></td>
+      <td><code>caretAt</code>、<code>blockAt</code>；<code>wordAt</code> 额外支持 <code>locale?</code></td>
     </tr>
     <tr>
       <td><code>WordRangeOptions</code></td>
-      <td><code>locale?</code>（一个BCP 47标记）、<code>within?</code>（一个<code>TextRange</code>）</td>
+      <td><code>locale?</code>（BCP 47 语言标签）、<code>within?</code>（<code>TextRange</code>）</td>
       <td><code>wordRangeAt</code></td>
     </tr>
     <tr>
@@ -311,7 +317,7 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 �
       <td><code>caretNear</code></td>
     </tr>
     <tr>
-      <td><code>CaretScope</code>以及<code>markdown?</code></td>
+      <td><code>CaretScope</code> 以及 <code>markdown?</code></td>
       <td><code>ownChapter?</code>、<code>pages?</code>、<code>markdown?</code></td>
       <td><code>caretLineRange</code></td>
     </tr>
@@ -320,29 +326,29 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // 落在带过来的文字上时 �
 
 ## 开销
 
-这些调用读取文档；它们从不重新排版。它们的开销如下：
+所有几何查询函数仅读取已排好的 VDT 文档，从不触发重新排版，其性能特征如下：
 
-- **在一份文档上第一次调用光标相关的函数**（`caretRect`、`caretAt`、`moveCaret`、`caretNear`、`caretLineRange`）时，会为光标经过的文字建立索引：按阅读顺序排列的块，以及每一行中的各段。索引为这个文档对象保留，随它一起释放。之后在同一份文档上的每次调用都重用它。新的排版是一份新文档，在它的第一次调用时建立自己的索引。
-- **一行的摆放**（每一段画在哪里）在请求它的各次调用之间为这一行保留。
-- **词中的字母**用canvas的文字测量来测量，按这个词绘制时所用的字体。测量过的每段文字按字体和语言保留，所以在同样的字体中排同样的词的书，每个词只测量一次。请在第一次调用之前加载字体，和绘制之前一样：用后备字体测出的宽度也会像其他宽度一样被保留。
-- <strong><code>rangeRects</code></strong>对每个范围都读取文档的每个块，不论范围多长。一次画几百个范围的宿主系统（搜索的命中结果），只画可见页面上的那些，并对由几章拼接而成的文档传入`pages`。
-- <strong><code>wordRangeAt</code></strong>只切分偏移量两侧各256个字符，而不是整个文件。
+- **每份文档的首次光标查询**：在某个 `VDTDocument` 上首次调用 `caretRect`、`caretAt`、`moveCaret`、`caretNear` 或 `caretLineRange` 时，会先为光标可经过的文本块按阅读顺序建立行段索引。该索引绑定在当前文档实例上并随其一同回收，后续调用均可直接复用；重新排版产生的新文档对象会在首次查询时重建索引。
+- **单行分段定位缓存**：计算好的行内分段绘制位置会在同行的重复查询间保留缓存。
+- **词内字符宽度测量**：单个字符的位置通过 Canvas 文本测量 API 按实际字族测量，并按字体和语言缓存结果——相同的词在全书中只需测量一次。请务必像绘制页面前一样，在首次几何查询前确保网络字体加载完毕，避免后备字体的度量结果被写入缓存。
+- <strong><code>rangeRects</code></strong>：无论传入范围长短，每次调用都会扫描文档中的每个文本块。如果需要一次性渲染成百上千条搜索高亮，建议只传入当前可见页的片段，或在多章拼接的文档中配合 `pages: { from, to }` 限定扫描范围。
+- <strong><code>wordRangeAt</code></strong>：每次仅对 `offset` 前后各 256 个字符的窗口进行分词，无需切分整份文件。
 
-在Node、Bun或Deno中，这些调用无需浏览器就能运行。有`OffscreenCanvas`的地方会测量词中的字母（见[服务器与流水线](/zh/docs/integration-server#node)）；没有时，一段的宽度平均分给其中的字符，所以词内部的光标靠近它的字母，但不在字母的边缘。
+上述全部函数均可在无浏览器的 Node、Bun 或 Deno 环境中运行。只要环境提供了 `OffscreenCanvas`（参见[服务器与流水线](/zh/docs/integration-server#node)），词内字符便会按真实字形测量；若缺少该接口，则会把文本段宽度均分给各个字符，光标仍会落在字母附近，但未必严丝合缝贴在比例字体的字母边缘。
 
 ## 底层的部件
 
-`postext/geometry`导出了构成这些调用的部件，供自己画光标或用自己的方式做点击检测的宿主系统使用。查看器和沙盒的canvas预览都建立在这些部件之上。
+`postext/geometry` 导出了构建上述高级函数所需的底层几何部件，内置查看器与沙盒的 Canvas 预览均建立在这些部件之上。如果你需要自行绘制光标或实现定制化的点击检测，可以直接使用它们。
 
 ### 宿主系统自己画的光标
 
-三个调用给出一个像查看器的光标那样移动和落点的光标。它们也在主入口中。
+以下三个函数（同样也从主入口 `postext` 导出）能够完整复现查看器的光标移动与点击落点逻辑：
 
-- `moveCaret(doc, markdown, from, move, options)`：按下一个键后，光标从`from`（一个`CaretPosition`）移到哪里。它返回一个`CaretMoved`。无处可去的光标（在文字开头）原地返回。
-- `caretNear(doc, pageIndex, x, y, options)`：页面上任何一处按下时的光标。在文字上，它就是`caretAt`；不在文字上（页边、图片、表格、一栏最后一行的下方），它是这一页上最近一行中最近的位置。在没有文档自己文件中任何文字的页面上，它返回`null`。给出`markdown`时，光标之前的转义符或字符引用在偏移量中整个计入。
-- `caretLineRange(doc, at, options)`：光标所在的行，以从第一个字符到最后一个字符的范围给出。给出`markdown`时，它另加`text`，即去掉标记之后读出来的这一行：光标换行时告诉读屏软件的内容。光标不在任何行上时为`null`。
+- `moveCaret(doc, markdown, from, move, options)`：计算按下导航键后，光标从 `from`（`CaretPosition`）移往何处，返回 `CaretMoved`。若已到达边界无处可移（例如位于文档最开头），则原样返回当前位置。
+- `caretNear(doc, pageIndex, x, y, options)`：为页面上的任意点击坐标找到一个有效光标位置。点在文字上时效果等同于 `caretAt`；点在页边空白、插图、表格或某栏末行下方时，会自动吸附到当前页最近一行上距离最近的停靠点。若页面上没有任何来自本文件自身的文字，则返回 `null`。传入 `markdown` 时，光标前的转义符或字符引用在偏移量中会作为一个整体计算。
+- `caretLineRange(doc, at, options)`：返回光标所在行从首字符到末字符的原文范围；若不在任何行上则返回 `null`。传入 `markdown` 时还会附带 `text` 字段，给出剥离格式标记后的纯文本行内容——非常适合在光标换行时喂给屏幕阅读器朗读。
 
-绘制一次的页面，上面画着一个光标，由点按和方向键移动：
+下面这段精简示例展示了一个仅绘制一次页面的自定义画布，支持点击放置光标以及方向键移动：
 
 ```js
 import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
@@ -350,7 +356,7 @@ import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'post
 const doc = buildDocument({ markdown }, config);
 const page = doc.pages[0];
 const scale = 2;
-const image = renderPage(page, doc, { scale }); // 只绘制一次
+const image = renderPage(page, doc, { scale }); // 仅绘制一次底图
 const canvas = document.querySelector('#page');
 canvas.width = image.width;
 canvas.height = image.height;
@@ -358,7 +364,7 @@ canvas.style.width = `${page.width}px`;
 canvas.tabIndex = 0;
 
 let caret = { offset: 0, affinity: 'downstream' };
-let goal; // 连续按上下键时保持的横向位置
+let goal; // 连续按上下键时保持的横向目标位置
 
 function paint() {
   const ctx = canvas.getContext('2d');
@@ -392,66 +398,66 @@ canvas.addEventListener('keydown', (e) => {
   e.preventDefault();
   const moved = moveCaret(doc, markdown, caret, move, { goal });
   caret = { offset: moved.offset, affinity: moved.affinity };
-  goal = moved.goal; // 在up、down和lineEnd之后设置；其他移动之后没有
+  goal = moved.goal; // 仅在 up、down 和 lineEnd 后更新；其他移动后会重置
   paint();
 });
 
 paint();
 ```
 
-光标保存为偏移量和affinity，从不保存为一个点：重新排版之后，用`caretRect`把同一个偏移量画在它的新位置上。修改文字的宿主系统用`mapOffset`让偏移量随修改移动（见[锚点与修改](/zh/docs/integration-anchors#写入修改applyedits)）。[同一页上的两个光标](/zh/cookbook/two-carets-on-one-page)这道食谱就用这种方式，在查看器的一个图层里画出另一位写作者的光标。
+请始终将光标状态保存为 `{ offset, affinity }`，而不要保存像素坐标：一旦文档重新排版，随时调用 `caretRect` 即可算出新位置。当正文发生编辑时，使用 `mapOffset` 让偏移量随修改同步迁移（见[锚点与修改](/zh/docs/integration-anchors#写入修改applyedits)）。[同一页上的两个光标](/zh/cookbook/two-carets-on-one-page)这篇食谱正演示了如何利用这一模式在查看器图层上绘制协作者的光标。
 
 ### 移动光标：`moveCaret`
 
-光标在绘制出来的内容中移动。下一个字符是按行的显示顺序的下一个（从右向左的一段向左走）。按行移动时，光标在目标位置处移到上一行或下一行，并按阅读顺序进入下一栏、下一页或下一个框。不绘制任何东西的Markdown（`**`、链接的地址）从来不是停靠点，光标从标记的哪一侧来，就保留在返回的偏移量中：在一个粗体词之后，光标穿过它走过来时在粗体之内，从它后面的文字退回来时在粗体之外。
+`moveCaret` 沿着页面实际绘制出的文字移动，而非原始 Markdown 语法字符：步进「下一个」即按行内视觉顺序前进（在从右向左的文本段中会向左移动）；跨行移动则会跳至相邻行的 `goal` 目标位置，并按阅读顺序顺畅跨越栏位、页面和模板页框。不可见的 Markdown 语法（如 `**`、链接地址）本身绝不是停靠点，但函数会记住你从标记的哪一侧走来：例如穿过一个粗体词到达词尾时，偏移量留在粗体标记内部；从紧随其后的普通词退回时，偏移量则会留在粗体标记外部。
 
 <table>
   <thead>
     <tr>
-      <th>移动</th>
-      <th>去往</th>
+      <th>移动动作</th>
+      <th>目标位置</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>left</code>、<code>right</code>、<code>up</code>、<code>down</code></td>
-      <td>按纸面上看到的方向：沿行移动一个字符，或者横跨各行移动一行，取决于页面的书写方式把这个方向键解释成哪一种。</td>
+      <td>按纸面视觉方向移动：沿行移动一个字符，或垂直跨过一行，具体映射自动适配页面当前的书写方向。</td>
     </tr>
     <tr>
       <td><code>wordLeft</code>、<code>wordRight</code>、<code>wordUp</code>、<code>wordDown</code></td>
-      <td>按纸面上看到的方向：沿行移动一个词；横跨各行时，移到段落的开头或末尾。</td>
+      <td>按纸面视觉方向按词或按段移动：沿行移动一个词，或跨行跳至当前段落的开头或末尾。</td>
     </tr>
     <tr>
       <td><code>next</code>、<code>previous</code></td>
-      <td>按文字顺序移动一个字符。</td>
+      <td>按逻辑文本顺序前进或后退一个字符。</td>
     </tr>
     <tr>
       <td><code>nextWord</code>、<code>previousWord</code></td>
-      <td>按文字顺序移动一个词，这个段落没有词了就进入下一个段落。</td>
+      <td>按逻辑文本顺序前进或后退一个词；到达段尾或段首时自动进入相邻段落。</td>
     </tr>
     <tr>
       <td><code>lineStart</code>、<code>lineEnd</code></td>
-      <td>页面断开的这一行的两端。</td>
+      <td>当前已折行行的行首或行末。</td>
     </tr>
     <tr>
       <td><code>lineBefore</code>、<code>lineAfter</code></td>
-      <td>按文字顺序的上一行或下一行，在目标位置处。</td>
+      <td>按逻辑文本顺序移至上一行或下一行，并尽量对齐 <code>goal</code> 位置。</td>
     </tr>
     <tr>
       <td><code>blockStart</code>、<code>blockEnd</code></td>
-      <td>段落的开头或末尾；已经在那里时，移到相邻段落的开头或末尾。</td>
+      <td>当前段落的开头或末尾；若光标已在段首或段尾，则跳至相邻段落的对应位置。</td>
     </tr>
     <tr>
       <td><code>textStart</code>、<code>textEnd</code></td>
-      <td>页面上文字的第一个或最后一个位置。</td>
+      <td>整个文档正文中的第一个或最后一个光标停靠点。</td>
     </tr>
   </tbody>
 </table>
 
-- `goal`是横跨行方向的位置，以从所在栏的起始处算起的px计。把上一次移动返回的`goal`交回去，这样连续的`up`和`down`进入下一栏时也能保持位置。`lineEnd`之后它是`Infinity`，让光标一直停在行的末端。
-- `wordStop`说明向前按词移动时停在哪里：词的`'end'`（默认，与macOS相同），或下一个词的`'start'`（与Windows相同）。
-- `locale`是这些词的语言；不给时用文档的语言。
-- 查看器映射到这些移动的按键（按词移动用Option或Ctrl，到两端用Command或Home和End）列在[编辑页面](/zh/docs/integration-editing#光标和它的按键)中。
+- `goal`：垂直于行方向的基准偏移（px，从所在栏起始边缘算起）。将上一次移动返回的 `goal` 传回连续的 `up` / `down` 调用中，可以让光标在经过短行或跨栏时保持同一水平视觉列；执行 `lineEnd` 后 `goal` 会变为 `Infinity`，使后续上下移动始终吸附在行末。
+- `wordStop`：指定向前按词跳转时的落点位置，可选词尾 `'end'`（默认，与 macOS 习惯一致）或下一个词的词首 `'start'`（与 Windows 习惯一致）。
+- `locale`：用于分词的 BCP 47 语言标签；省略时默认采用文档语言。
+- 查看器中绑定到这些动作的默认快捷键（如 Option/Ctrl 按词移动、Command 或 Home/End 跳至行首行末）参见[编辑页面](/zh/docs/integration-editing#光标和它的按键)。
 
 ### 其他部件
 
@@ -465,80 +471,86 @@ paint();
   <tbody>
     <tr>
       <td><code>caretBlocks(doc)</code></td>
-      <td>光标经过其文字的那些块，按阅读顺序：由设计画在其标题位置上的标题、练习排成的段落的各个部分；不包括藏在色带下面的标题，也不包括包着其他块的框。</td>
+      <td>按阅读顺序返回光标可经过的所有文本块：包含由设计绘制在标题槽位中的标题，以及练习排版生成的各个段落片段；排除藏在章首色带下方的原标题，以及外层包裹其他块的容器框。</td>
     </tr>
     <tr>
       <td><code>caretRuns(doc, block, line)</code></td>
-      <td>光标所在的一行中的各段，按文字顺序（<code>CaretRun</code>：块的纯文本中的<code>from</code>、<code>to</code>，<code>reversed</code>，<code>marks</code>（光标停靠的纯文本偏移量），<code>left</code>、<code>right</code>、<code>x(plain)</code>，以及首字下沉或上下标那一段上的<code>top</code>、<code>bottom</code>）。从不为空。</td>
+      <td>按逻辑文本顺序返回某一行中可供光标游走的所有文本段（<code>CaretRun</code>：块纯文本内的 <code>from</code> 与 <code>to</code>、<code>reversed</code>、记录有效停靠点的 <code>marks</code>、<code>left</code>、<code>right</code>、<code>x(plain)</code>，以及首字下沉或上下标段上的 <code>top</code> 与 <code>bottom</code>）。结果永不为空。</td>
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>、<code>caretSpotNear(…)</code></td>
-      <td>一个偏移量所在的位置（<code>CaretSpot</code>：在<code>caretBlocks</code>中的<code>blockIndex</code>、<code>lineIndex</code>、<code>block</code>、<code>line</code>、<code>runs</code>、<code>run</code>、<code>plain</code>）；<code>caretSpotNear</code>找不到时退而取最近的块中较近的一端。</td>
+      <td>将 Markdown 偏移量解析为结构化的 <code>CaretSpot</code>（包含 <code>caretBlocks</code> 中的 <code>blockIndex</code>、<code>lineIndex</code>、<code>block</code>、<code>line</code>、<code>runs</code>、<code>run</code> 与 <code>plain</code>）；<code>caretSpotNear</code> 在精确命中失败时会回退到最近文本块中较近的一端。</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>、<code>spotOffset(block, plain, affinity, markdown?)</code></td>
-      <td>把一个位置换成纸面上的<code>CaretLine</code>；把一个位置换成Markdown偏移量，按光标所归属的那一侧。</td>
+      <td>前者将 <code>CaretSpot</code> 换算为纸面坐标系下的 <code>CaretLine</code>；后者依据 <code>affinity</code> 将块内的纯文本索引转回 Markdown 偏移量。</td>
     </tr>
     <tr>
       <td><code>findCaretBlockIdx(doc, offset, pages?)</code>、<code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
-      <td>含有光标的块在<code>doc.blocks</code>中的序号：在两个块之间（空行、尚未排出的文字）取较近的那个，距离相同时取前一个，这样在一个段落之后打的字显示在它的末尾。<code>pages</code>（<code>&#123; from, to &#125;</code>，不含<code>to</code>）在由几章拼接而成的书上，把查找限制在一章的页面内；第二个函数查找文字流从另一章带到某一页上的文字所在的块（没有哪个块含有它时为-1）。</td>
+      <td>查找归属该光标的块在 <code>doc.blocks</code> 中的下标：处于两块之间（如空行或尚未排出的文字）时优先取更近的块，距离相同取前一个，从而确保在段末输入时文字追加到该段末尾。<code>pages</code>（<code>&#123; from, to &#125;</code>，不含 <code>to</code>）用于在多章拼接书中限定扫描页码范围；后者用于查找某一页上跨章接续文字所在的块（不存在时返回 -1）。</td>
     </tr>
     <tr>
       <td><code>chipTextAt(block, offset)</code></td>
-      <td>偏移量所在的那个标签块中的文字，按原文的写法，附每个字符的Markdown偏移量（<code>&#123; text, map &#125;</code>），或者<code>null</code>。人在标签块的字母之间写字时，输入区里放的就是它，这样输入法能指出这些文字中的一个范围。</td>
+      <td>返回包含 <code>offset</code> 的标签块内的原始词句及逐字符 Markdown 偏移映射（<code>&#123; text, map &#125;</code>），未命中时返回 <code>null</code>。可供输入框在标签块内部输入时向输入法提供上下文范围。</td>
     </tr>
     <tr>
       <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>、<code>xInPlaced(p, within)</code>、<code>segmentInBlockLine(…)</code>、<code>segmentInResourceLines(…)</code></td>
-      <td>一行中每一段的绘制位置（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>，适用时还有<code>letters</code>、<code>printed</code>、<code>box</code>）；某一段中一个偏移量的x；正文的一行中，或者图注、单元格的各行中，某个x下面的段。</td>
+      <td>计算行内各文本段的精确绘制坐标（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>，按需附带 <code>letters</code>、<code>printed</code>、<code>box</code>）；解析段内偏移量对应的 x 坐标；或在正文行、图注及表格单元格行中按 x 坐标命中对应文本段。</td>
     </tr>
     <tr>
       <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>、<code>addsHyphen(line)</code>、<code>opensWithRepeatedHyphen(line, i)</code>、<code>foldRefRuns(segs)</code></td>
-      <td>一段（<code>VDTSegment</code>）代表纯文本中的几个字符：一个引用或一个注释的引用标记算一个，不管它印出什么；断行时加上的连字符、一行重复上一行断开处那个复合词的连字符，以及卡希达的tatweel都不算。<code>foldRefRuns</code>把一个引用分成几段绘制的部分（例如小型大写的标签）合成一段。</td>
+      <td>计算一个 <code>VDTSegment</code> 对应多少个纯文本字符：交叉引用或脚注注码无论实际印出多少字都计为 1，而断行补加的连字符、行首重复的复合词连字符及阿拉伯文拉长符（tatweel）均计为 0。<code>foldRefRuns</code> 可将拆分成多段绘制的引用标签（如小型大写字母前缀）合并为单段。</td>
     </tr>
     <tr>
       <td><code>segmentGraphemeStarts(seg)</code>、<code>xWithinSegment(seg, within, plainLen, rendered)</code>、<code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>、<code>warichuOffset(seg, dx, dy)</code></td>
-      <td>在一段之内：各个字素从哪里开始（每个UTF-16单元都是一个字素、这一段又没有加字距时为<code>null</code>），逐个字素求一个偏移量的x和离一个x最近的偏移量，以及一个点在割注的两行中对应的偏移量。</td>
+      <td>段内精细定位工具：计算字素簇的起始下标（当每个 UTF-16 单元均为独立无字距字素时返回 <code>null</code>）、按字素双向换算偏移量与 x 坐标，以及在双行夹注（割注）中进行二维点击定位。</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>、<code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>、<code>xForPlainInLine(…)</code></td>
-      <td>Markdown偏移量与块中绘制出的（纯）文字之间的对应，以及一个纯文本范围在一行上覆盖的x区间。</td>
+      <td>建立 Markdown 偏移量与文本块绘制纯文本索引之间的映射，并计算纯文本范围在单行上覆盖的水平区间。</td>
     </tr>
     <tr>
       <td><code>caretXInLine(…)</code>、<code>caretPlaceInLine(…)</code>、<code>lineHang(…)</code>、<code>lineCaretEnd(line)</code>、<code>lineEndSpaceAdvance(…)</code>、<code>spaceWidth(font, fallback)</code></td>
-      <td>光标在一行上的x和外框（<code>CaretPlace</code>：<code>x</code>，以及块坐标系中<code>CaretBox</code>的<code>top</code>、<code>bottom</code>；上标或下标有自己的外框），编辑用排版中悬挂在行末之外的空格（<code>LineHang</code>：第一个空格开始处的<code>x</code>、每个空格带符号的<code>step</code>、<code>count</code>），光标在一行上可以停靠的最后一个纯文本偏移量，行末一个空格带符号的前进宽度，以及一个空格在某个CSS字体中的前进宽度。</td>
+      <td>块坐标系下的行级光标度量工具：计算光标 x 坐标与垂直外框（<code>CaretPlace</code>：含 <code>x</code> 及兼容上下标的 <code>CaretBox</code> <code>top</code>/<code>bottom</code>）、编辑用排版中悬挂在行末外的空格（<code>LineHang</code>：起始 <code>x</code>、带符号步长 <code>step</code>、<code>count</code>）、行内最后可停靠的纯文本偏移量、行尾空格的带符号前进宽度，以及指定 CSS 字体中单个空格的宽度。</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>、<code>pixelToSourceOffset(…)</code></td>
-      <td>以页面的流坐标系给出的一个点下面的偏移量、块和章节（<code>SourceHit</code>：<code>offset</code>、<code>blockId?</code>、<code>chapter?</code>）。</td>
+      <td>根据流坐标系下的页面坐标，解析落点下方的源码偏移量、块 ID 与所属章节（<code>SourceHit</code>：<code>offset</code>、<code>blockId?</code>、<code>chapter?</code>）。</td>
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>、<code>intoBlockSpace</code>、<code>fromBlockSpace</code>、<code>blockPointShown</code></td>
-      <td>它们接受一个页面，或者任何带有页面组版信息的对象（<code>ComposedPageLike</code>）。模板页框的矩阵（<code>FrameAffine</code>，不在任何框中的块为null），点在框内外坐标之间的换算，以及框中的一个点是否被绘制（溢出的框在底边之外为false）。</td>
+      <td>接受页面对象或任意 <code>ComposedPageLike</code> 对象：分别用于获取模板页框的仿射变换矩阵（<code>FrameAffine</code>，不在框内则为 <code>null</code>）、在框内外坐标系间转换点坐标，以及判断框内某点是否可见（溢出裁剪区底边之外返回 <code>false</code>）。</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>、<code>fromBalloonFrame</code>、<code>balloonTextAt</code>、<code>balloonTextNearest</code>、<code>balloonTextDistance</code>、<code>balloonTextRangeRects</code></td>
-      <td>漫画文字：对白框自己的坐标系，一个点下面或离它最近的偏移量，以及一个范围在对白框文字中覆盖的矩形（<code>BalloonTextRect</code>，以对白框的坐标系表示）。它们接受<code>BalloonTextOptions</code>：<code>measure</code>（一个<code>TextMeasure</code>，<code>(text, font) =&gt; number | null</code>；默认为<code>measureIn(lang)</code>，即浏览器的测量）、<code>lang</code>（文档的<code>documentShapingLanguage</code>）和<code>slop</code>（行两端之外仍算作该行字形的余量）。</td>
+      <td>漫画对白框几何工具：实现与对白框局部坐标系的转换、框内点击或吸附定位，以及计算对白框坐标系下的范围矩形（<code>BalloonTextRect</code>）。选项 <code>BalloonTextOptions</code> 支持 <code>measure</code>（<code>TextMeasure</code>：<code>(text, font) =&gt; number | null</code>，默认采用浏览器的 <code>measureIn(lang)</code>）、<code>lang</code>（文档的 <code>documentShapingLanguage</code>）与 <code>slop</code>（行两端外仍计入命中的容差）。</td>
     </tr>
     <tr>
       <td><code>bandTitleBlocks</code>、<code>bandCaretTitles</code>、<code>bandTitleOwner</code>、<code>mirrorsSource</code>、<code>bandLineBoxes</code>、<code>bandLineEnd</code>、<code>bandPrefixX</code>、<code>bandCharAtX</code>、<code>bandSourceToPlain</code>、<code>bandPlainToSource</code>、<code>isHiddenUnderBand</code></td>
-      <td>由设计画出的标题：一页上有哪些色带文字（<code>BandCaretTitle</code>），文字绘制在哪个块的模板页框中，一段文字是否照搬其来源的字符（设计写出的章号就不是），它们的行框（<code>BandLineBox</code>），以及偏移量与其字符之间的对应。</td>
+      <td>由设计绘制的章首与标题辅助函数：枚举页面上的色带文字（<code>BandCaretTitle</code>）、定位所属模板页块、判断文本是否直接源自源码（自动生成的章号则不是）、读取行框（<code>BandLineBox</code>），以及在源码与纯文本索引间转换。</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>、<code>findLinkLocation</code>、<code>refResourceIdAtPixel</code>、<code>pageTargetAtPixel</code>、<code>designImageFileIdAtPixel</code>、<code>findResourceLocation</code>、<code>resourceBlocksOnPage</code></td>
-      <td>一个点还可能点中什么：链接（<code>LinkTarget</code>：资源、锚点、脚注、页面或URL）及其落点，引用，目录行的页码，设计中的图片，资源放在了哪里。</td>
+      <td>非正文文本点击检测：识别各类链接（<code>LinkTarget</code>：资源、锚点、脚注、页面或 URL）及其跳转落点、交叉引用、目录行页码、装饰性设计图片以及已放置资源的所在位置。</td>
     </tr>
     <tr>
       <td><code>documentShapingLanguage(doc)</code>、<code>measureInLanguage(lang, text, font)</code>、<code>isMirroredPage(doc, pageIndex)</code></td>
-      <td>测量文档文字所用的语言，按这种语言的测量（没有canvas时为<code>null</code>），以及一页是否在镜像的坐标系中从右向左排。</td>
+      <td>分别用于获取文档当前的塑形语言、按该语言测量文本宽度（无 Canvas 时返回 <code>null</code>），以及判断页面是否采用从右向左的镜像流坐标系。</td>
     </tr>
   </tbody>
 </table>
 
-这些部件在三种空间中工作。纸面是绘制出来的页面。流坐标系是把纸面旋转之后、各行从左向右排列并依次向下排的坐标系（`postext`中的`pageToFlow`和`flowToPage`负责换算；在正立、从左向右的页面上，两者相同）。模板页框中的块在流坐标系内有自己的空间（`intoBlockSpace`）。点击检测接受流坐标系中的点，只有`designImageFileIdAtPixel`接受纸面上的点。本页开头的六个调用会替你做这些换算。
+这些底层部件跨以下三种坐标空间协同工作：
+
+1. **纸面坐标系**：即页面最终绘制出来的画布空间。
+2. **流坐标系**：将纸面旋转或镜像规整后，始终保持文本行从左向右排列、各行依次向下的逻辑坐标系（可使用 `postext` 导出的 `pageToFlow` 与 `flowToPage` 进行互转；在常规正立的从左向右页面上，流坐标系与纸面坐标系完全重合）。
+3. **块坐标系**：模板页框内部各个文本块的局部坐标空间（通过 `intoBlockSpace` 进入）。
+
+底层点击检测函数大多期望接收流坐标系下的坐标——唯有 `designImageFileIdAtPixel` 直接使用纸面坐标。而本页开头介绍的六个高层函数会自动为你处理好所有坐标系换算。
 
 ## 排版食谱中的示例
 
-- [在页面上选中文字，读出Markdown范围和文字](/zh/cookbook/selection-as-markdown-range)和[点击页面找到原文](/zh/cookbook/click-to-markdown-source)：来自查看器的范围和偏移量。
-- [从一组范围画出高亮](/zh/cookbook/highlights-from-ranges)和[画在页面上的搜索结果](/zh/cookbook/search-results-on-pages)：一次画出许多范围。
-- [你自己的canvas：renderPage、rangeRects和caretAt](/zh/cookbook/own-canvas-page-view)：不用查看器的页面视图。
-- [同一页上的两个光标](/zh/cookbook/two-carets-on-one-page)：宿主系统用`caretRect`画出的第二个光标。
+- [在页面上选中文字，读出Markdown范围和文字](/zh/cookbook/selection-as-markdown-range)与[点击页面找到原文](/zh/cookbook/click-to-markdown-source)：从查看器直接读取选区范围与源码偏移量。
+- [从一组范围画出高亮](/zh/cookbook/highlights-from-ranges)与[画在页面上的搜索结果](/zh/cookbook/search-results-on-pages)：批量高效绘制多个高亮矩形。
+- [你自己的canvas：renderPage、rangeRects和caretAt](/zh/cookbook/own-canvas-page-view)：不依赖 `postext-viewer` 从零搭建交互式 Canvas 页面视图。
+- [同一页上的两个光标](/zh/cookbook/two-carets-on-one-page)：在宿主系统中借助 `caretRect` 绘制协作者的第二枚实时光标。

@@ -3,43 +3,45 @@
 export const metadata = {
   title: 'Copertine per la stampa',
   sidebarTitle: 'Copertine per la stampa',
-  description: "Le versioni a stampa di un libro, ognuna con la sua legatura, il suo ISBN e il suo dorso; i profili di legatura e di carta della tipografia; il foglio di copertina con alette, sovraccoperta, copertina del cartonato e risguardi; la grafica della copertina e le sue finiture; il suo testo in Markdown; e la copertina dalla Sandbox, dalla riga di comando e dal codice",
+  description: "Edizioni a stampa di un libro con legatura, ISBN e dorso dedicati; profili di legatoria e carte della tipografia; foglio di copertina con alette, sovraccoperta, cartonato e risguardi; grafica, finiture, testi in Markdown e generazione da Sandbox, riga di comando e codice",
   lang: 'it',
   lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
-  plainSummary: "Questa pagina parla della copertina di un libro stampato: il foglio che avvolge le pagine, con la quarta di copertina, il dorso e la prima, a volte con alette, una sovraccoperta o i risguardi. Un libro si può stampare in più versioni, per esempio in brossura e cartonato, e ogni versione ha la sua legatura e il suo ISBN. Postext calcola lo spessore del dorso dal numero di pagine e dalla carta, e costruisce il foglio nel formato che serve alla tipografia, con l’abbondanza e i segni di piega. La grafica della copertina sta nelle impostazioni e i suoi testi in un documento Markdown; il titolo e l’autore vengono dai dati del libro stesso. La pagina mostra come fare tutto questo nella Sandbox, dalla riga di comando e dal codice.",
+  plainSummary: "Questa guida spiega come preparare la copertina di un libro stampato: il foglio steso che avvolge il volume, completo di quarta di copertina, dorso, prima e, quando servono, alette, sovraccoperta o risguardi. Uno stesso libro può uscire in più edizioni — ad esempio in brossura e in cartonato — ciascuna con la propria legatura e il proprio ISBN. Postext calcola automaticamente lo spessore del dorso in base alle pagine impaginate e alla carta scelta, generando un PDF pronto per la stampa con abbondanza e segni di piega. La grafica si definisce nella configurazione, i testi si scrivono in Markdown e titolo e autore arrivano direttamente dai metadati del libro. Qui trovi tutto quello che serve per lavorare dalla Sandbox, dalla riga di comando o da codice.",
 };
 
 # Copertine per la stampa
 
-**Le versioni a stampa di un libro stanno nelle sue impostazioni `production`; la grafica della copertina è l’impostazione `cover`; il suo testo è un documento Markdown del libro.**
+**Le edizioni a stampa di un libro vivono in `production`, la grafica della copertina in `cover` e i suoi testi in un documento Markdown dedicato.**
 
-Le pagine di un libro sono una cosa e il foglio che le avvolge è un’altra. Il foglio di copertina è più largo di due pagine: porta affiancati la quarta di copertina, il dorso e la prima di copertina, a volte le alette, e cambia a ogni ristampa che modifica il numero di pagine o la carta. Postext lo costruisce a partire da tre parti del libro:
+Le pagine interne di un libro e il foglio che le avvolge rispondono a regole diverse. Il foglio di copertina è più largo di due pagine affiancate: riunisce in un unico tracciato quarta di copertina, dorso e prima di copertina, più eventuali alette, e cambia ogni volta che una ristampa modifica la foliazione o il tipo di carta. Postext lo costruisce coordinando tre componenti del progetto:
 
-- **La produzione**: le versioni in cui il libro viene stampato (una brossura, un cartonato), ognuna con la sua legatura, il suo ISBN e il suo dorso. Appartiene al libro, non alla sua grafica, e niente nell’impaginazione delle pagine la legge.
-- **La grafica della copertina**: fondi, immagini, riquadri, loghi, caselle di testo e finiture, disposti sui pannelli del foglio. Fa parte della grafica ed è comune a tutte le versioni del libro e ai libri di una collana.
-- **Il testo della copertina**: un documento Markdown con un blocco per pannello. La prima di copertina e il dorso che lascia vuoti ricevono a ogni generazione il titolo, il sottotitolo e l’autore dai metadati del libro, così un titolo corretto arriva in copertina senza ricopiarlo.
+- **La produzione (`production`)**: definisce le diverse edizioni a stampa del libro (ad esempio brossura e cartonato), ognuna con la propria legatura, il proprio ISBN e la propria larghezza del dorso. Riguarda la fabbricazione del volume, non il suo progetto grafico, e non influisce sull’impaginazione delle pagine interne.
+- **La grafica della copertina (`cover`)**: raccoglie fondi, immagini, riquadri, loghi, caselle di testo e finiture distribuiti sui pannelli del foglio. Fa parte dell’impostazione grafica e può essere condivisa tra tutte le versioni del libro o tra i titoli di una collana.
+- **Il testo della copertina**: un file Markdown suddiviso in blocchi, uno per pannello. Se lasci vuoti la prima di copertina e il dorso, Postext li popola automaticamente a ogni generazione leggendo titolo, sottotitolo e autore dai metadati del libro: se correggi il titolo nel testo, la copertina si aggiorna di conseguenza senza doverlo riscrivere.
 
-A partire da queste tre parti la copertina viene impaginata dallo stesso motore delle pagine, e il PDF va in tipografia con l’abbondanza e i segni di piega del foglio.
+Da questi tre elementi lo stesso motore che impagina il libro compone il foglio steso e genera un PDF tipografico completo di abbondanza e segni di piega.
+
+<Illustration name="PrintCoverSpread" data='{"title":"Anatomia di un foglio di copertina pronto per la tipografia","desc":"Il foglio aperto include abbondanza esterna, alette, quarta di copertina con ISBN, dorso calcolato dalle pagine e prima di copertina.","caption":"Postext calcola la larghezza esatta del dorso da numero di pagine e carta, e genera il foglio completo con i segni.","bleed":"Abbondanza esterna (3–5 mm) e segni di piega","backFlap":"Aletta retro","backCover":"Retrocopertina","spine":"Dorso","spineFormula":"dorso = fogli × spessore carta + tolleranza","frontCover":"Copertina","frontFlap":"Aletta fronte","isbn":"ISBN"}' />
 
 <YouTubeVideo film="printCovers" />
 
 ## Una copertina, passo per passo
 
-L’ordine che porta da un libro a un foglio per la tipografia. Ogni passo ha la sua sezione più avanti.
+Questo è il flusso di lavoro completo per passare dal manoscritto al PDF steso pronto per la tipografia. Ogni passaggio è approfondito nelle sezioni successive.
 
-1. **Dai al libro la sua carta.** `folio.paper` riceve la grammatura e la mano della carta su cui si stampano le pagine. Il dorso si calcola da questa carta, quindi una carta sbagliata dà un dorso sbagliato.
-2. **Aggiungi una versione.** Una voce in `production.versions` con un `id`, un `name` e un `binding`: `perfect` per una brossura fresata, `case-flat` per un cartonato. Il suo `isbn` stampa il codice a barre, e `flaps: true` aggiunge le alette, o una sovraccoperta su un cartonato.
-3. **Guarda il foglio.** `postext cover book.postext -o cover.pdf`, oppure il pannello Copertina della Sandbox, lo compone. Il titolo, il sottotitolo e l’autore sono già sulla prima di copertina e sul dorso, letti dal front matter del primo capitolo del libro.
-4. **Scrivi i testi.** Il testo della quarta di copertina e quello delle alette vanno nel Markdown della copertina, un `:::frame{slot="…"}` per pannello. Anche una prima di copertina o un dorso che devono dire altro ricevono un blocco.
-5. **Progetta la grafica.** I fondi, l’immagine e gli elementi disposti sui pannelli vanno in `cover`. Un testo che ha bisogno di un posto suo su un pannello riceve una casella di testo.
-6. **Aggiungi le finiture** che la tipografia applica dopo gli inchiostri: vernice, stampa a caldo, rilievo.
-7. **Leggi i controlli**, correggi ciò che segnalano e invia il PDF. Quando la tipografia dà le sue misure, mettile in un profilo di legatura e rifai il foglio.
+1. **Imposta la carta del libro.** In `folio.paper` specifica grammatura e mano della carta su cui verranno stampate le pagine interne. Poiché lo spessore del dorso dipende direttamente da questi dati, una carta sbagliata produrrà un dorso impreciso.
+2. **Aggiungi una versione a stampa.** Crea una voce in `production.versions` con `id`, `name` e `binding` (`perfect` per la brossura fresata, `case-flat` per il cartonato). Aggiungi `isbn` per stampare il codice a barre e imposta `flaps: true` per includere le alette in brossura o una sovraccoperta sul cartonato.
+3. **Genera un’anteprima del foglio.** Esegui `postext cover book.postext -o cover.pdf`, oppure apri il pannello **Copertina** della Sandbox. Titolo, sottotitolo e autore compaiono già in prima e sul dorso, letti dal front matter del primo capitolo.
+4. **Scrivi i testi di copertina.** Inserisci i testi per la quarta di copertina e per le alette nel file Markdown della copertina, usando un blocco `:::frame{slot="…"}` per ogni pannello. Se vuoi personalizzare il testo della prima o del dorso invece di usare i metadati, aggiungi un blocco dedicato anche per quelli.
+5. **Componi la grafica.** Configura in `cover` i fondi, le immagini e gli elementi grafici da distribuire sui pannelli. Se un testo richiede un’area tutta sua oltre al flusso principale del pannello, aggiungi una casella di testo dedicata.
+6. **Aggiungi le finiture.** Definisci le lavorazioni nobilitanti che la tipografia applica dopo la stampa — verniciatura selettiva, stampa a caldo o rilievo.
+7. **Verifica e spedisci il PDF.** Controlla eventuali segnalazioni nei **Controlli**, sistema ciò che non torna ed esporta il PDF. Quando la tipografia ti fornisce le misure definitive di legatoria, riportale in un profilo di legatura e rigenera il foglio.
 
 ## Versioni di un libro
 
-Una versione è il libro come lo produce una legatura. Un romanzo pubblicato in brossura e in cartonato ha due versioni sulle stesse pagine: ognuna ha la sua legatura, il suo ISBN e il suo foglio di copertina.
+Una versione corrisponde a un’edizione fisica del libro legata con una specifica tecnica. Un romanzo pubblicato sia in brossura sia in cartonato, per esempio, condivide le stesse pagine interne ma ha due versioni distinte, ognuna con la propria legatura, il proprio ISBN e il proprio foglio di copertina.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -61,20 +63,20 @@ const config: PostextConfig = {
 };
 ```
 
-Ogni versione indica la sua legatura con l’id di un profilo, oppure porta il profilo stesso. I campi:
+Ogni versione richiama la propria legatura tramite l’`id` di un profilo, oppure la definisce direttamente al proprio interno. Ecco i campi disponibili:
 
-- `id` e `name`: come si sceglie la versione (`--print-version` nella riga di comando) e come viene mostrata.
-- `binding`: un profilo di legatura (vedi sotto).
-- `isbn`: l’ISBN di questa versione, ISBN-10 o ISBN-13, con o senza trattini. Ogni legatura di un libro ha il suo. Un ISBN valido si stampa come codice a barre sulla quarta del foglio più esterno: la sovraccoperta di un cartonato che ne ha una, altrimenti il rivestimento o la copertina in brossura.
-- `isbnAddOn`: cinque cifre stampate dopo il codice a barre. In Spagna non riporta il prezzo: l’agenzia ISBN lo consente solo se comincia con 9, per l’uso interno dell’editore (`90000` significa senza prezzo).
-- `workIsbn`: l’ISBN dell’opera completa, per un volume di una collana o di un’opera in più volumi. Il codice a barre porta l’`isbn` del volume; questo si stampa come testo accanto. In sua assenza vi si stampa l’`isbn` della collana.
-- `flaps`: su una brossura, le alette; su un cartonato, una sovraccoperta.
-- `caseMaterial`: su un cartonato, `printed` (la copertina stampata e plastificata sui piatti, il valore predefinito) o `cloth` (tela impressa a secco o a caldo, di solito sotto una sovraccoperta).
-- `overrides`: misure in mm che questa versione fissa per sé sopra quelle del suo profilo, quando la tipografia chiede una cerniera diversa per questo solo libro.
-- `spineOverride`: il dorso in mm come lo indica la tipografia, al posto di quello calcolato.
-- `spineText`: come si scrive sul dorso: `direction` dall’alto in basso (`topToBottom`, come stabilisce la norma ISO 6357 e il valore predefinito, che si legge dritto con il libro a faccia in su) o dal basso in alto (`bottomToTop`, l’uso spagnolo più antico, e il valore predefinito di un libro in una lingua scritta in cirillico, da postext 1.100), e `minSpine`, il dorso più stretto che accoglie testo (6 mm per impostazione predefinita). La direzione dall’alto in basso è il valore predefinito da postext 1.93; nella 1.92, senza `direction`, il testo andava dal basso in alto, quindi un libro fatto allora che deve conservare quel dorso indica `bottomToTop`.
+- `id` e `name`: l’identificativo usato per selezionare la versione (con `--print-version` da riga di comando) e il nome leggibile mostrato nell’interfaccia.
+- `binding`: riferimento al profilo di legatura (descritto nella sezione successiva).
+- `isbn`: il codice ISBN dell’edizione, ISBN-10 o ISBN-13, con o senza trattini. Ogni legatura ha il proprio ISBN; se valido, viene stampato come codice a barre in quarta di copertina sul foglio più esterno (la sovraccoperta nel cartonato che la prevede, altrimenti il rivestimento del cartonato o la copertina in brossura).
+- `isbnAddOn`: estensione a cinque cifre stampata accanto al codice a barre principale. In Spagna non indica il prezzo: l’agenzia ISBN la ammette solo se inizia per `9`, a uso interno dell’editore (`90000` indica assenza di prezzo).
+- `workIsbn`: l’ISBN dell’opera completa, utile per i volumi di una collana o di un’opera multivolume. Il codice a barre riporta l’`isbn` del singolo volume, mentre questo codice appare in forma testuale accanto al codice a barre; se manca, viene usato l’`isbn` della collana.
+- `flaps`: in brossura aggiunge le alette; su un cartonato genera una sovraccoperta.
+- `caseMaterial`: per i cartonati, `printed` (rivestimento stampato e plastificato incollato sui piatti, valore predefinito) oppure `cloth` (tela impressa a secco o a caldo, tipicamente abbinata a una sovraccoperta).
+- `overrides`: misure in mm specifiche per questa singola versione, che prevalgono su quelle del profilo di legatura quando, ad esempio, la tipografia richiede una cerniera dedicata per un volume particolare.
+- `spineOverride`: larghezza esatta del dorso in mm comunicata dalla tipografia, che sostituisce il valore calcolato dal motore.
+- `spineText`: orientamento e soglia del testo sul dorso. `direction` può essere `topToBottom` (dall’alto verso il basso, secondo la norma ISO 6357: il testo si legge diritto quando il libro è appoggiato sul tavolo con la prima verso l’alto; è il valore predefinito da postext 1.93) oppure `bottomToTop` (dal basso verso l’alto, tradizione diffusa in Spagna e impostazione predefinita per le lingue in alfabeto cirillico da postext 1.100). `minSpine` fissa lo spessore minimo del dorso necessario per stampare il testo (6 mm per impostazione predefinita). Poiché in postext 1.92 l’assenza di `direction` corrispondeva a `bottomToTop`, i progetti creati con quella versione che desiderano mantenere quell’orientamento devono indicare `bottomToTop` in modo esplicito.
 
-`production.collection` indica la collana o l’opera in più volumi a cui appartiene il libro:
+Con `production.collection` dichiari invece la collana o l’opera in più volumi di cui il libro fa parte:
 
 ```ts
 production: {
@@ -91,14 +93,14 @@ production: {
 },
 ```
 
-- `name`: il nome della collana.
-- `isbn`: l’ISBN dell’opera completa, stampato come testo accanto al codice a barre di una versione che non indica un proprio `workIsbn`.
-- `catalogue`: i titoli della collana in ordine, ognuno con un `id`, un `title` e un’immagine `resource` facoltativa (di solito la sua prima di copertina). `::catalogue` nel testo della copertina li compone come righe, e un elemento `catalogue` della grafica come immagini, sui risguardi o in quarta.
-- `volume`: l’`id` della voce del catalogo che corrisponde a questo libro, messa in evidenza ovunque si componga il catalogo. Le verifiche della configurazione segnalano un `volume` che non indica alcuna voce.
+- `name`: nome della collana.
+- `isbn`: ISBN dell’opera completa, stampato in forma testuale accanto al codice a barre nelle versioni che non definiscono un proprio `workIsbn`.
+- `catalogue`: elenco ordinato dei volumi della collana, ciascuno con `id`, `title` e un’immagine `resource` facoltativa (di solito la prima di copertina). Nei testi di copertina la direttiva `::catalogue` li compone come elenco di righe, mentre un elemento grafico `catalogue` li dispone come griglia di miniature sui risguardi o in quarta.
+- `volume`: l’`id` del titolo corrispondente a questo libro, che viene messo in evidenza ovunque compaia il catalogo. Se l’`id` non corrisponde ad alcuna voce, la verifica della configurazione lo segnala.
 
 ### Profili di legatura
 
-Un profilo di legatura descrive come lega una tipografia: un tipo di legatura, le sue misure e che cosa può produrre. Postext include un profilo generico per tipo, su segnature da 16 pagine:
+Un profilo di legatura descrive le caratteristiche tecniche di una legatoria: lo stile di confezione, le quote meccaniche e i limiti di formato producibili. Postext mette a disposizione quattro profili generici di partenza, calibrati su segnature da 16 pagine:
 
 <table>
   <thead>
@@ -112,7 +114,7 @@ Un profilo di legatura descrive come lega una tipografia: un tipo di legatura, l
   </tbody>
 </table>
 
-Le misure di questi profili vengono dalle specifiche pubblicate da tipografie e legatorie; dove non concordano, il valore indicato dalla maggior parte. Sono un punto di partenza. Quelle di una tipografia precisa vanno in un profilo del libro, in `production.bindings`, che viaggia con il libro, così un pacchetto aperto altrove lo ritrova:
+Le misure predefinite si basano sulle specifiche pubblicate dalle principali tipografie e legatorie (adottando il valore più diffuso in caso di piccole differenze) e servono come base iniziale. Quando ricevi le quote esatte dalla tua tipografia, salvale in un profilo personalizzato dentro `production.bindings`: il profilo viaggerà insieme al libro, così chiunque apra il pacchetto su un’altra postazione ritroverà le stesse misure.
 
 ```ts
 production: {
@@ -129,16 +131,16 @@ production: {
 },
 ```
 
-- `style`: `perfect`, `sewnSoftcover`, `caseFlat` o `caseRound`.
-- `signature`: le pagine per segnatura. Per il dorso il numero di pagine viene arrotondato a segnature intere, e il controllo indica quante pagine bianche aggiunge.
-- `measures`: quelle omesse prendono i valori predefiniti del tipo.
-- `accepts`: il formato rifilato più piccolo e più grande (`trim.min`, `trim.max`, ognuno con una larghezza `width` e un’altezza `height` in mm) e il dorso più sottile e più spesso (`spine.min`, `spine.max`) che la tipografia sa legare. Un libro fuori da questi limiti riceve un controllo invece di una copertina che nessuno può legare.
+- `style`: `perfect`, `sewnSoftcover`, `caseFlat` oppure `caseRound`.
+- `signature`: numero di pagine per segnatura. Nel calcolo del dorso la foliazione viene arrotondata per eccesso al multiplo di segnatura successivo, e i controlli mostrano quante pagine bianche si aggiungono in coda.
+- `measures`: i valori non specificati ereditano quelli predefiniti dello `style`.
+- `accepts`: definisce il formato rifilato minimo e massimo (`trim.min`, `trim.max`, con `width` e `height` in mm) e lo spessore minimo e massimo del dorso (`spine.min`, `spine.max`) lavorabili dalla tipografia. Se il libro supera questi limiti, compare un avviso nei controlli invece di produrre una copertina impossibile da rilegare.
 
-Ogni misura è in mm e si scrive in uno di tre modi, perché un solo profilo serva per qualsiasi formato:
+Ogni misura è espressa in millimetri e può essere dichiarata in tre modi, così lo stesso profilo può adattarsi a più formati di collana:
 
-- **Un numero**: lo stesso valore per ogni formato (un’unghiatura di 3 mm).
-- **Scaglioni**: un elenco di `{ upTo: { width, height }, mm }`; vale il primo scaglione nel cui `upTo` rientra il formato, e l’ultimo, senza `upTo`, per qualsiasi formato più grande. Una tipografia che ispessisce il cartone sui libri grandi lo scrive così.
-- **Una quota del formato**: `{ ratio, of, min, max }`, una proporzione della larghezza (`width`, il valore predefinito) o dell’altezza (`height`) del formato rifilato, mantenuta tra `min` e `max`. Le alette di solito si scrivono così.
+- **Valore fisso**: un singolo numero valido per qualsiasi formato (ad esempio 3 mm di unghiatura).
+- **Scaglioni di formato**: un elenco di `{ upTo: { width, height }, mm }`; Postext applica il primo scaglione in cui rientra il formato del libro e usa l’ultima voce (senza `upTo`) per i formati superiori. È la soluzione ideale quando una tipografia aumenta lo spessore del cartone per i libri più grandi.
+- **Proporzione del formato**: `{ ratio, of, min, max }`, calcolata in percentuale sulla larghezza (`width`, predefinita) o sull’altezza (`height`) del rifilato, contenuta entro i limiti `min` e `max`. Le alette si dimensionano quasi sempre così.
 
 <table>
   <thead>
@@ -169,19 +171,19 @@ Ogni misura è in mm e si scrive in uno di tre modi, perché un solo profilo ser
 
 ### La carta e il dorso
 
-Il dorso è lo spessore delle pagine più il margine della legatura. Un foglio (due pagine) è spesso quanto la grammatura della sua carta per la sua mano, in micrometri: 90 g/m² con una mano di 1,3 danno un foglio di 0,117 mm. Le pagine sono quelle del libro impaginato, arrotondate a segnature intere. Ogni pagina conta sulla sua carta: la carta del libro è `folio.paper`, e una serie di pagine su un’altra carta (un blocco `:::paper`, una segnatura di tavole fuori testo su carta patinata) conta con la propria, secondo la stessa regola che [Folio](/it/docs/configuration-html-folio-epub) usa per mostrare il libro.
+Lo spessore del dorso nasce dalla somma dello spessore di tutte le carte interne più la tolleranza meccanica della legatura. Ogni foglio (due pagine fronte/retro) misura in micrometri il prodotto tra la grammatura della carta e la sua mano: per esempio, una carta da 90 g/m² con mano 1,3 ha uno spessore di 0,117 mm a foglio. Il calcolo parte dalle pagine effettive del libro impaginato, arrotondate al multiplo di segnatura previsto dal profilo. Ogni pagina viene conteggiata con la propria carta: quella principale è definita in `folio.paper`, mentre eventuali sezioni su carta diversa (un blocco `:::paper` o un quartino di tavole fuori testo su carta patinata) usano la propria carta secondo le stesse regole di [Folio](/it/docs/configuration-html-folio-epub).
 
-Il dorso quindi segue il libro. Quando una modifica aggiunge una segnatura, il dorso cresce, il foglio si allarga e ogni elemento collocato sulla prima o sulla quarta di copertina si sposta con il suo pannello. Quando la tipografia misura un menabò in bianco e dà una cifra, `spineOverride` la fissa, e il controllo annota entrambi i valori. Un dorso più stretto di `spineText.minSpine` non porta testo.
+Il dorso, dunque, si adatta automaticamente all’evolvere del testo. Se una revisione aggiunge una segnatura, il dorso si allarga, il foglio steso aumenta di larghezza e tutti gli elementi ancorati alla prima o alla quarta di copertina si spostano insieme al proprio pannello. Quando la tipografia misura una cianografica o un menabò in bianco e ti comunica uno spessore diverso, puoi fissarlo in `spineOverride`: i controlli mostreranno sia il valore teorico calcolato sia quello impostato a mano. Se invece il dorso è più stretto di `spineText.minSpine`, non vi viene stampato alcun testo.
 
-Una carta del libro si può anche conservare come profilo, in `production.papers`: la carta che Folio conosce (`type`, `grammage`, `bulk`, la finitura e il tono) con un `id`, un `name`, il fornitore `supplier` e il nome commerciale `commercialName`.
+Puoi anche archiviare le carte del libro come profili riusabili in `production.papers`: ogni voce riprende i parametri noti a Folio (`type`, `grammage`, `bulk`, finitura e tonalità) aggiungendo `id`, `name`, `supplier` (fornitore) e `commercialName` (nome commerciale della carta).
 
 ### Profili da un libro all’altro
 
-I profili di legatura e di carta passano da un libro all’altro, e da una persona all’altra, come file `.postext-production.json`. `exportProductionProfiles(papers, bindings)` ne scrive uno, e `importProductionProfiles(data)` lo rilegge, con i problemi delle voci che ha scartato. Il pannello Copertina della Sandbox li offre entrambi come pulsanti.
+I profili di legatura e di carta si scambiano facilmente tra progetti e collaboratori mediante file `.postext-production.json`. Da codice, `exportProductionProfiles(papers, bindings)` genera il file e `importProductionProfiles(data)` lo reimporta segnalando eventuali voci scartate perché non valide. Nella Sandbox trovi entrambi i comandi come pulsanti dedicati nel pannello **Copertina**.
 
 ## Il foglio e i suoi pannelli
 
-Il foglio è fatto di pannelli, chiamati zone, affiancati; ognuno è ciò che quella parte del foglio diventa una volta piegata:
+Un foglio di copertina è composto da più pannelli affiancati, chiamati zone; ciascuna zona corrisponde a una faccia o a una piega precisa del volume finito:
 
 <table>
   <thead>
@@ -195,13 +197,13 @@ Il foglio è fatto di pannelli, chiamati zone, affiancati; ognuno è ciò che qu
   </tbody>
 </table>
 
-Una versione in brossura ha un solo foglio, la sua copertina. Un cartonato ha il suo rivestimento, una sovraccoperta quando `flaps` è attivo, e un risguardo anteriore e uno posteriore. Un libro composto da destra a sinistra (o rilegato a destra: un libro cinese o giapponese verticale, o con `page.binding: 'right'`) ha il foglio specchiato: la prima di copertina a sinistra, la quarta a destra. In un libro verticale il testo di ogni zona è composto in righe verticali; quello del dorso scende lungo il dorso senza rotazione, quindi `spineText.direction` non si applica.
+Una brossura produce un solo foglio steso. Un cartonato genera invece il foglio del rivestimento sui piatti, una sovraccoperta quando `flaps` è attivo e i due fogli per i risguardi (anteriore e posteriore). Nei libri impaginati da destra a sinistra o rilegati a destra (come i volumi verticali cinesi e giapponesi, oppure con `page.binding: 'right'`), l’ordine delle zone si specchia: prima di copertina a sinistra, quarta a destra. In un libro a scrittura verticale, inoltre, il testo di ciascuna zona scorre in colonne verticali e quello del dorso scende naturalmente senza rotazioni, quindi `spineText.direction` non viene applicato.
 
-Ogni zona ha al suo interno un’area di sicurezza, a `safeMargin` da ogni piega e da ogni taglio, e il dorso ha un suo margine più stretto nella sua larghezza. La Sandbox disegna le pieghe, le cordonature e le aree di sicurezza sul foglio; il PDF disegna i segni di piega nella zona fuori formato, oltre l’abbondanza.
+All’interno di ogni zona è definita un’area di sicurezza distante `safeMargin` da tagli, pieghe e cerniere (mentre il dorso adotta un margine più stretto proporzionato alla sua larghezza). La Sandbox evidenzia a schermo pieghe, cordonature e aree di sicurezza, mentre il PDF finale traccia i segni di piega esternamente, oltre il bordo dell’abbondanza.
 
 ## La grafica della copertina
 
-L’impostazione `cover` è la grafica della copertina. Come il resto della grafica, non dice che cosa c’è scritto in copertina, solo come appare, e non cambia l’impaginazione delle pagine:
+L’oggetto `cover` definisce l’aspetto grafico della copertina. Come il resto della configurazione grafica, non stabilisce i testi ma solo la loro veste visiva e non altera mai l’impaginazione delle pagine interne:
 
 ```ts
 cover: {
@@ -214,19 +216,19 @@ cover: {
 },
 ```
 
-- `background`: il fondo dell’intero foglio.
-- `image`: una risorsa bitmap o SVG del libro che riempie tutto il foglio (`area: 'sheet'`, il valore predefinito) o solo la prima di copertina (`'front'`), ritagliata per coprirla attorno a `focus` (in frazioni dell’immagine).
-- `zones`: un fondo per zona, sopra il fondo del foglio e la sua immagine.
-- `verticalAlign`: dove sta il testo di ogni zona: `top` (il valore predefinito), `middle` o `bottom`. Il testo del dorso è sempre centrato nella sua larghezza.
-- `barcodeMagnification`: la dimensione del codice a barre rispetto a quella nominale, da 0,8 a 2 (predefinito 1). Sotto 0,8 viene fissato a 0,8 e il controllo lo segnala.
-- `barcode`: dove sta il codice a barre: `zone` (predefinita `back`), `edge`, il punto dell'area di sicurezza della zona a cui si fissa lo stesso punto del codice (predefinito `bottom-right`, l'angolo vicino al dorso e al piede), e `x`, `y` per spostarlo da lì, in mm. `{ edge: 'bottom-left', y: -30 }` lo mette vicino al taglio, 30 mm sopra il piede, in qualsiasi formato. In un libro rilegato a destra i bordi si leggono come giace il foglio: la quarta di copertina sta a destra del dorso, quindi l'angolo vicino al dorso è `bottom-left`. Una posizione che esce dall'area di sicurezza della zona viene mantenuta, e il controllo lo segnala.
-- `mirrorMargin`: l’abbondanza specchiata (vedi sotto).
+- `background`: colore di fondo dell’intero foglio steso.
+- `image`: immagine bitmap o SVG tratta dalle risorse del libro che copre l’intero foglio (`area: 'sheet'`, valore predefinito) o soltanto la prima di copertina (`'front'`), ritagliata attorno al punto `focus` (espresso in frazioni delle dimensioni dell’immagine).
+- `zones`: colore di fondo per singola zona, sovrapposto sia al fondo generale sia all’immagine.
+- `verticalAlign`: allineamento verticale del testo all’interno di ciascuna zona (`top` predefinito, `middle` o `bottom`). Il testo sul dorso è sempre centrato lungo la sua larghezza.
+- `barcodeMagnification`: fattore di scala del codice a barre rispetto alla dimensione nominale, da `0.8` a `2` (predefinito `1`). Valori inferiori a `0.8` vengono riportati a `0.8` con un avviso nei controlli.
+- `barcode`: posizionamento personalizzato del codice a barre: `zone` (predefinita `back`), `edge` per scegliere l’angolo o il lato dell’area di sicurezza a cui ancorare il codice (predefinito `bottom-right`, l’angolo al piede verso il dorso) e gli spostamenti `x` e `y` in mm. Ad esempio, `{ edge: 'bottom-left', y: -30 }` lo colloca vicino al taglio davanti, 30 mm sopra il piede, indipendentemente dal formato. Nei libri rilegati a destra i bordi seguono l’orientamento reale del foglio steso: la quarta si trova a destra del dorso, perciò l’angolo verso il dorso è `bottom-left`. Se il codice esce dall’area di sicurezza, la posizione viene comunque mantenuta ma compare una segnalazione nei controlli.
+- `mirrorMargin`: ampiezza dell’abbondanza specchiata (descritta più sotto).
 
 ### Elementi, effetti e loghi
 
-Sopra i fondi, la grafica dispone tre elenchi di elementi, ognuno disegnato dal fondo verso il primo piano: `elements` sotto il testo, `effects` sopra, e `logos` sopra tutto. Un elemento è un’immagine (`kind: 'image'` con un `resourceId`), un riquadro di colore (`'box'`), una forma di colore (`'shape'`) o il catalogo della collana (`'catalogue'`, più avanti), e ha un `id` fatto di lettere, cifre, `-` e `_`.
+Sopra i fondi puoi disporre tre livelli sovrapposti di elementi grafici, ciascuno disegnato nell’ordine dell’elenco: `elements` sotto il testo, `effects` sopra il testo e `logos` in primo piano sopra tutto. Ogni elemento può essere un’immagine (`kind: 'image'` con `resourceId`), un rettangolo colorato (`'box'`), una forma vettoriale (`'shape'`) o la griglia del catalogo di collana (`'catalogue'`), identificato da un `id` composto da lettere, cifre, `-` e `_`.
 
-Un elemento si colloca rispetto alla zona in cui si trova, così si sposta con quella zona quando il dorso cresce o la legatura cambia:
+Gli elementi si posizionano rispetto alla propria zona di appartenenza, in modo da seguirne automaticamente lo spostamento se cambia il dorso o il tipo di legatura:
 
 ```ts
 elements: [
@@ -240,20 +242,20 @@ logos: [{ id: 'publisher', kind: 'image', zone: 'spine', x: 1, y: 205, width: 8,
   resourceId: 'logo', clearance: 2 }],
 ```
 
-- `zone`, `x`, `y`, `width`, `height`: il suo riquadro, in mm dall’angolo superiore sinistro della zona. Può uscire dalla zona, sulle zone vicine o nell’abbondanza.
-- `basis`: la dimensione della sua zona quando è stato collocato. Se ora la zona ha un’altra dimensione, perché il formato del libro è cambiato o il dorso è cresciuto, l’elemento si adatta: un riquadro o una forma su ciascun asse, un’immagine in modo uniforme attorno al suo centro, mantenendo le proporzioni. Senza `basis` l’elemento resta come è stato collocato.
-- `to`: un riquadro o una forma che attraversa più zone, come una fascia dalla quarta alla prima di copertina: il suo bordo destro, in mm dalla sinistra della zona in cui finisce (`to.zone`, `to.x`), e la larghezza di quella zona al momento del collocamento (`to.basis`). Ogni bordo segue allora la propria zona.
-- `color` e `opacity`: il colore di un riquadro o di una forma, e l’opacità di qualsiasi elemento (da 0 a 1). Un’immagine mantiene la propria trasparenza.
-- `fit`: come un’immagine riempie il suo riquadro: intera al suo interno (`contain`, il valore predefinito) o coprendolo, ritagliata (`cover`).
-- `path`: una forma tracciata per nodi, in frazioni del suo riquadro (0, 0 l’angolo superiore sinistro; 1, 1 quello inferiore destro), così la forma si allunga con il riquadro. Ogni parte ha i suoi `nodes` ed è chiusa (`closed`) o aperta; un nodo ha `x` e `y`, e le maniglie della curva che vi entra (`in`) e che ne esce (`out`).
-- `outline`: poligoni chiusi in frazioni del riquadro, ricavati da un’immagine, per un velo o una finitura che ne segua la forma.
-- `clip`: un’immagine ritagliata secondo un contorno, perché si veda solo dentro la sagoma della sua illustrazione.
-- `bleed`: oltre il margine di grafica di un’abbondanza specchiata, `mirror` (il valore predefinito) riporta l’elemento a specchio insieme al fondo; `own` lo dipinge così com’è, sopra la piega.
-- `clearance` (loghi): lo spazio di rispetto in mm attorno al logo in cui non deve entrare nient’altro.
+- `zone`, `x`, `y`, `width`, `height`: riquadro dell’elemento in mm, misurato dall’angolo superiore sinistro della zona. Può sporgere sulle zone adiacenti o nell’abbondanza.
+- `basis`: dimensioni originali della zona al momento del posizionamento. Se la zona cambia misura (per un nuovo formato o per una variazione del dorso), l’elemento si ridimensiona di conseguenza: riquadri e forme si adattano su entrambi gli assi, mentre le immagini si scalano in modo uniforme dal centro mantenendo le proporzioni. Senza `basis`, l’elemento conserva le dimensioni assolute indicate.
+- `to`: permette a un riquadro o a una forma di attraversare più zone, come una fascetta che va dalla quarta alla prima passando per il dorso. Indica il bordo destro rispetto alla zona di arrivo (`to.zone`, `to.x`) e la larghezza di riferimento di quest’ultima (`to.basis`), così ciascuna estremità segue la propria zona.
+- `color` e `opacity`: colore di riempimento per riquadri e forme e opacità generale per qualsiasi elemento (da `0` a `1`); le immagini mantengono la propria trasparenza nativa.
+- `fit`: modalità con cui un’immagine occupa il riquadro: intera all’interno (`contain`, valore predefinito) oppure ritagliata per riempirlo interamente (`cover`).
+- `path`: tracciato vettoriale espresso per nodi in coordinate relative al riquadro (da `0, 0` in alto a sinistra a `1, 1` in basso a destra), così da adattarsi se il riquadro viene ridimensionato. Ogni tracciato ha i suoi `nodes`, può essere aperto o chiuso (`closed`), e ogni nodo può avere coordinate `x` e `y` con le maniglie delle curve in entrata (`in`) e in uscita (`out`).
+- `outline`: poligoni chiusi, sempre relativi al riquadro ed estratti automaticamente da un’immagine, utili per applicare un velo o una finitura esattamente sulla sagoma di una figura.
+- `clip`: ritaglia un’immagine lungo un contorno, rendendola visibile soltanto all’interno della sua sagoma.
+- `bleed`: oltre il margine di grafica in presenza di abbondanza specchiata, `mirror` (valore predefinito) riflette l’elemento a specchio insieme al fondo, mentre `own` lo lascia stampato così com’è oltre la piega.
+- `clearance` (solo per `logos`): area di rispetto in mm attorno al marchio, entro cui non dovrebbero entrare altri elementi.
 
-Un riquadro o una forma può portare anche gli effetti che uno stile di riquadro di pagina non sa disegnare: `radius` per gli angoli arrotondati in mm, `stroke` per un bordo (`color` e `width` in mm), `gradient` per una sfumatura dal suo colore a `to` con un angolo di `angle` gradi (0: da sinistra a destra; 90: dall’alto in basso), e `shadow` per un’ombra (`color`, `opacity`, il suo scostamento `x` e `y` in mm, e la sua morbidezza, `blur`). Una sfumatura o un’ombra fanno dell’elemento un’immagine a sé, disegnata alla risoluzione del PDF.
+Riquadri e forme supportano anche attributi grafici avanzati: `radius` per gli angoli arrotondati in mm, `stroke` per il filetto di contorno (`color` e `width` in mm), `gradient` per una sfumatura dal colore base verso `to` con inclinazione `angle` in gradi (`0` da sinistra a destra, `90` dall’alto in basso) e `shadow` per l’ombra esterna (`color`, `opacity`, scostamento `x` e `y` in mm e sfocatura `blur`). Sfumature e ombre vengono rasterizzate come immagini dedicate alla risoluzione del PDF.
 
-Un elemento `catalogue` dispone le immagini dei titoli della collana in una griglia dentro il suo riquadro, per mostrare la serie su un risguardo senza collocare a mano ogni copertina:
+L’elemento di tipo `catalogue` impagina automaticamente le copertine della collana in una griglia ordinata dentro il riquadro assegnato, perfetta ad esempio per i risguardi o la quarta senza dover allineare ogni miniatura a mano:
 
 ```ts
 elements: [
@@ -262,21 +264,21 @@ elements: [
 ],
 ```
 
-- `columns`: le immagini per riga (per impostazione predefinita, tutti i titoli su una riga).
-- `gap`: lo spazio tra le immagini, in mm (3 per impostazione predefinita).
-- `first` e `last`: il primo e l’ultimo titolo mostrati, secondo la loro posizione nel catalogo contando da 1, per dividere un catalogo lungo tra due pagine (per impostazione predefinita, tutti).
-- `fit`: ogni immagine copre la sua cella, ritagliata (`cover`, qui il valore predefinito), o vi sta intera (`contain`).
-- `stroke` e `radius`: il bordo che circonda il titolo del libro stesso (`collection.volume`). Senza `stroke` non viene messo in evidenza.
+- `columns`: numero di copertine per riga (di norma tutti i titoli su un’unica riga).
+- `gap`: spazio tra le celle in mm (predefinito `3`).
+- `first` e `last`: indice del primo e dell’ultimo titolo da mostrare, contando da `1`, per distribuire un catalogo ampio su due pagine diverse (di default li mostra tutti).
+- `fit`: riempimento di ogni cella: `cover` (ritagliata a coprire l’intera cella, qui predefinito) oppure `contain` (intera).
+- `stroke` e `radius`: cornice applicata attorno al volume corrente (`collection.volume`); senza `stroke` il volume non viene evidenziato.
 
-Un titolo senza `resource` lascia vuota la sua cella, e una collana senza catalogo non disegna nulla. Con un `basis`, le celle si scalano con la zona come l’elemento.
+Se un titolo del catalogo non ha `resource`, la sua cella resta vuota; se la collana non ha un catalogo definito, l’elemento non disegna nulla. Con `basis`, la griglia scala insieme alla propria zona come gli altri elementi.
 
 ### Abbondanza specchiata
 
-L’illustrazione di una copertina di solito si ferma al taglio, mentre il rimbocco di un cartonato lo supera di 15 mm, attorno al piatto. Con `mirrorMargin` la grafica si disegna fino a quei mm oltre il taglio (almeno 2), e più in là il fondo e gli elementi vengono riportati a specchio fino al bordo del foglio: così il rimbocco e l’abbondanza continuano l’immagine invece di mostrare una striscia bianca. Il `designMargin` di un profilo indica il margine che una tipografia si aspetta. Un elemento marcato `bleed: 'own'` non viene specchiato.
+Spesso le illustrazioni di copertina nascono dimensionate sul formato rifilato, mentre un cartonato richiede almeno 15 mm di materiale in più tutto intorno ai piatti per il rimbocco. Con `mirrorMargin` la grafica prosegue normalmente fino al numero di millimetri indicato oltre il taglio (minimo 2 mm), dopodiché il fondo e gli elementi vengono riflessi a specchio fino al bordo esterno del foglio: così rimbocco e abbondanza continuano cromaticamente l’immagine invece di lasciare un antiestetico bordo bianco. Il campo `designMargin` del profilo registra il margine grafico atteso dalla tipografia. Gli elementi con `bleed: 'own'` restano esclusi dalla specchiatura.
 
 ### Caselle di testo
 
-Ogni zona è una casella di testo a sé. `textBoxes` aggiunge caselle collocate a mano, per una citazione attraverso la prima di copertina, una riga al piede del dorso o una didascalia sopra un’immagine:
+Oltre alle zone principali del foglio — ciascuna delle quali funge già da contenitore di testo — puoi aggiungere con `textBoxes` caselle posizionate liberamente per uno strillo in prima, un’indicazione al piede del dorso o una didascalia sopra un’immagine:
 
 ```ts
 textBoxes: [
@@ -285,12 +287,12 @@ textBoxes: [
 ],
 ```
 
-- `name`: lettere, cifre, `-` e `_`, e non il nome di una zona. Il Markdown della copertina riempie la casella con questo nome.
-- `rect`: la sua posizione sul foglio, in mm dall’angolo dell’abbondanza.
-- `rotate`: `-90` ruota il testo di un quarto di giro perché si legga salendo lungo un dorso, `90` perché si legga scendendo.
-- `verticalAlign`: `top`, `middle` o `bottom`.
+- `name`: identificativo composto da lettere, cifre, `-` e `_`, diverso dai nomi delle zone standard. Il blocco corrispondente nel Markdown della copertina riempirà questa casella.
+- `rect`: posizione e dimensioni sul foglio in mm, misurate dall’angolo esterno dell’abbondanza.
+- `rotate`: `-90` ruota il testo di un quarto di giro per leggerlo dal basso verso l’alto lungo il dorso; `90` lo orienta dall’alto verso il basso.
+- `verticalAlign`: `top`, `middle` oppure `bottom`.
 
-Una casella di testo è una cornice della pagina della copertina, con le capacità delle [cornici di una pagina composta](/it/docs/composed-pages) (da postext 1.93): più testi in una zona, ognuno collocato rispetto a una zona o a un’altra casella, testo che passa da una casella alla successiva, caselle che crescono con il testo e testo che si riduce per starci.
+A partire da postext 1.93, ogni casella di testo si comporta come una vera cornice di pagina con tutte le capacità delle [cornici di una pagina composta](/it/docs/composed-pages): puoi disporre più testi dentro la stessa zona, ancorarli a una zona o a un’altra casella, far scorrere il testo in esubero da una casella alla successiva, consentire alle caselle di espandersi e ridurre automaticamente il corpo quando serve.
 
 ```ts
 textBoxes: [
@@ -300,16 +302,16 @@ textBoxes: [
 ],
 ```
 
-- `anchor`: colloca la casella rispetto a una zona (la sua area sicura) o a un’altra casella di testo, come [una cornice ancorata a un’altra](/it/docs/composed-pages#collocare-le-cornici). `to` la nomina e `edge` dà il punto: su una zona, uno fra `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, che vi fissa lo stesso punto della casella; su una casella, anche `below`, `above`, `right-of`, `left-of`. `x` e `y` la spostano, in mm. Da `rect` si legge allora solo la dimensione. Una casella appesa sotto un’altra che cresce scende con lei, e una casella ancorata per il piede cresce verso l’alto.
-- `next`: la casella di testo in cui il testo continua quando questa è piena, tagliato tra le righe, come nelle [cornici concatenate](/it/docs/composed-pages#concatenare-le-cornici). Quella casella non prende testo proprio dal Markdown.
-- `maxHeight`: la casella cresce con il testo fino a questa altezza, in mm, prima che il testo si riduca. Non su una casella ruotata. Una casella con `next` non cresce: passa il resto del testo alla successiva.
-- `fit`: `shrinkText: false` lascia il testo alla sua dimensione; `minScale` (`0.9` per impostazione predefinita) è quanto può ridursi quando ancora non ci sta, l’ultimo gradino della [scala di adattamento](/it/docs/composed-pages#quando-il-contenuto-ancora-non-entra).
+- `anchor`: posiziona la casella rispetto all’area di sicurezza di una zona oppure rispetto a un’altra casella, esattamente come [una cornice ancorata a un’altra](/it/docs/composed-pages#collocare-le-cornici). `to` indica il bersaglio e `edge` il punto di aggancio: su una zona accetta `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (allineando lo stesso punto della casella); su un’altra casella accetta anche `below`, `above`, `right-of`, `left-of`. `x` e `y` applicano uno spostamento aggiuntivo in mm; in presenza di `anchor`, da `rect` vengono lette soltanto larghezza e altezza. Se una casella si espande verso il basso, trascina con sé quelle agganciate sotto di lei; una casella ancorata sul lato inferiore cresce invece verso l’alto.
+- `next`: nome della casella successiva in cui far fluire il testo eccedente, spezzato tra una riga e l’altra come nelle [cornici concatenate](/it/docs/composed-pages#concatenare-le-cornici). La casella ricevente non accetta contenuto proprio dal Markdown.
+- `maxHeight`: altezza massima in mm fino a cui la casella può crescere per accogliere il testo prima che scatti la riduzione automatica del corpo (non disponibile sulle caselle ruotate né su quelle dotate di `next`, che passano l’eccedenza al contenitore successivo).
+- `fit`: `shrinkText: false` impedisce il ridimensionamento del testo; `minScale` (`0.9` per impostazione predefinita) stabilisce la riduzione minima consentita come ultimo gradino della [scala di adattamento](/it/docs/composed-pages#quando-il-contenuto-ancora-non-entra).
 
-Una casella ruotata, e una casella ancorata a una ruotata, resta dove la mette la sua ancora, alla sua dimensione.
+Una casella ruotata — o una casella ancorata a una ruotata — mantiene fisse la propria posizione di ancoraggio e le proprie dimensioni.
 
 ### Finiture e lastre tecniche
 
-Le `finishes` sono ciò che la tipografia aggiunge dopo gli inchiostri, ognuna su una forma della grafica:
+L’elenco `finishes` raccoglie le nobilitazioni che la tipografia esegue dopo la stampa in quadricromia, ciascuna associata a una forma precisa della grafica:
 
 ```ts
 finishes: [
@@ -319,16 +321,16 @@ finishes: [
 ],
 ```
 
-- `process`: `varnish` (vernice) o `foil` (stampa a caldo), stampate su una lastra di tinta piatta propria (un inchiostro con una [finitura](/it/docs/special-inks-die-cuts#finiture)); oppure `emboss` (rilievo) o `deboss` (impressione a secco in incavo), uno stampo di rilievo.
-- `ink`: la tinta piatta della vernice o della lamina. Per impostazione predefinita una vernice è `Varnish` e una lamina `Gold foil`.
-- `sheen`: `gloss` (lucido, il valore predefinito), `satin`, `matte` (opaco) o `softTouch` (effetto vellutato).
-- `shape`: che cosa copre la finitura: un riquadro proprio (`{ box }`, collocato come un elemento), la forma di un elemento, di un effetto o di un logo (`{ element: id }`; il contorno di un’immagine quando la sua risorsa ne ha uno), oppure un contorno salvato in un riquadro proprio (`{ outline, box }`).
+- `process`: `varnish` (vernice UV o selettiva) o `foil` (stampa a caldo), stampate su una propria lastra in tinta piatta (un inchiostro dotato di [finitura](/it/docs/special-inks-die-cuts#finiture)), oppure `emboss` (rilievo) e `deboss` (impressione a secco in incavo) per i cliché a secco.
+- `ink`: nome della tinta piatta per vernice o lamina (`Varnish` per la vernice e `Gold foil` per la lamina a caldo, per impostazione predefinita).
+- `sheen`: resa superficiale tra `gloss` (lucido, predefinito), `satin` (satinato), `matte` (opaco) e `softTouch` (effetto vellutato).
+- `shape`: definisce l’area coperta dalla lavorazione: un riquadro dedicato (`{ box }`, posizionato come un normale elemento), il profilo di un elemento, effetto o logo esistente (`{ element: id }`, sfruttando l’eventuale contorno `outline` dell’immagine), oppure un contorno applicato a un riquadro dedicato (`{ outline, box }`).
 
-Un rilievo o un’impressione in incavo non stampa nulla. La sua forma va in tipografia su una lastra tecnica, accanto alla [linea di fustella](/it/docs/special-inks-die-cuts#la-linea-di-fustella-nel-pdf): una `Separation` chiamata `Emboss` o `Deboss` che il preflight elenca e che nessuna prova dipinge. Il legatore ne ricava lo stampo di rilievo.
+Rilievi e impressioni a secco non depositano inchiostro: la loro sagoma viene esportata su una lastra tecnica dedicata — analogamente alla [linea di fustella](/it/docs/special-inks-die-cuts#la-linea-di-fustella-nel-pdf) — tramite una `Separation` denominata `Emboss` o `Deboss` che il preflight elenca senza mai alterare le prove colore e da cui il legatore ricava lo stampo metallico.
 
 ### Una grafica per ogni foglio
 
-Un cartonato è fatto di più fogli, e per impostazione predefinita tutti prendono la grafica `cover` del libro. `sheets` dà a un foglio una grafica propria, che su quel foglio sostituisce quella del libro:
+Poiché un cartonato si compone di più fogli distinti, per impostazione predefinita tutti ereditano l’oggetto `cover` del libro. Con `sheets` puoi assegnare a ogni foglio una veste grafica indipendente che sostituisce integralmente quella generale:
 
 ```ts
 cover: {
@@ -347,18 +349,18 @@ cover: {
 },
 ```
 
-I fogli si chiamano:
+I nomi dei fogli configurabili sono:
 
-- `case`: il rivestimento di un cartonato, per esempio una tela impressa a caldo sotto una sovraccoperta stampata.
+- `case`: il rivestimento rigido del cartonato (ad esempio una tela impressa a caldo sotto la sovraccoperta).
 - `jacket`: la sovraccoperta.
-- `endpapers`: i due risguardi; `endpaperFront` e `endpaperBack`: uno dei due, con precedenza su `endpapers`.
-- `cover`: la copertina di una brossura, o il rivestimento di un cartonato che non ha una grafica `case`.
+- `endpapers`: entrambi i risguardi; `endpaperFront` e `endpaperBack` consentono di differenziare il risguardo anteriore o posteriore prevalendo su `endpapers`.
+- `cover`: la copertina della brossura, oppure il rivestimento di un cartonato privo di grafica `case` dedicata.
 
-Ognuna è una grafica completa, con tutti i campi di `cover` tranne `sheets`, e non prende nulla da quella del libro: nell’esempio, il rivestimento non mostra l’immagine della sovraccoperta. Un foglio senza grafica propria prende quella del libro.
+Ogni voce è una configurazione completa (identica a `cover`, escluso `sheets`) e non eredita proprietà da quella generale: nell’esempio qui sopra, il rivestimento rigido non mostra l’immagine della sovraccoperta. I fogli non elencati in `sheets` continuano invece a usare la grafica principale del libro.
 
 ## Il testo della copertina
 
-Il testo della copertina è un documento Markdown del libro, conservato accanto ai suoi capitoli. Ogni blocco riempie una zona o una casella di testo indicata per nome:
+I testi di copertina risiedono in un file Markdown del libro, salvato accanto ai capitoli. Ogni blocco `:::frame` popola una zona del foglio o una casella di testo identificata per nome:
 
 ```md
 :::frame{slot="back"}
@@ -378,11 +380,11 @@ Una città che custodisce i suoi libri sottoterra, e la ragazza che li legge ad 
 :::
 ```
 
-Il testo si compone con la tipografia del libro: i suoi stili di paragrafo, gli stili di carattere e i font. Sei stili di paragrafo sono propri della copertina: `cover-title`, `cover-subtitle`, `cover-author` e `cover-spine`, e per il catalogo della collana (più avanti) `cover-catalogue` e `cover-catalogue-current`.
+Tutti i contenuti adottano la tipografia del libro — font, stili di carattere e stili di paragrafo. Sei stili di paragrafo sono riservati alla copertina: `cover-title`, `cover-subtitle`, `cover-author` e `cover-spine`, più `cover-catalogue` e `cover-catalogue-current` per il catalogo della collana.
 
 ### Il titolo, l’autore e il dorso
 
-La prima di copertina e il dorso che il Markdown lascia vuoti ricevono a ogni generazione il loro testo dai metadati del libro, il `title`, il `subtitle` e l’`author` nel front matter del suo primo capitolo: non vengono mai copiati nel testo della copertina. La prima di copertina porta tutti e tre, un paragrafo ciascuno, in `cover-title`, `cover-subtitle` e `cover-author`. Il dorso porta il titolo e l’autore su una riga, separati da un punto mediano, in `cover-spine`.
+Se nel Markdown lasci vuoti la prima di copertina e il dorso, Postext li compila automaticamente a ogni generazione leggendo `title`, `subtitle` e `author` dal front matter del primo capitolo, senza copiarli staticamente nel file. Sulla prima di copertina compaiono tutti e tre i campi, ciascuno su un paragrafo distinto con stile `cover-title`, `cover-subtitle` e `cover-author`. Sul dorso vengono invece composti titolo e autore su un’unica riga separata da un punto mediano, nello stile `cover-spine`.
 
 <table>
   <thead>
@@ -397,9 +399,9 @@ La prima di copertina e il dorso che il Markdown lascia vuoti ricevono a ogni ge
   </tbody>
 </table>
 
-Nessuno è sillabato. Uno stile di paragrafo del libro con uno di questi id cambia i campi che imposta e conserva gli altri: un `cover-title` che indica solo un font e un colore mantiene il suo corpo e la sua centratura.
+Nessuno di questi stili applica la sillabazione. Se il progetto definisce uno stile di paragrafo con lo stesso nome, vengono sostituiti soltanto gli attributi specificati mantenendo invariati gli altri: ad esempio, un `cover-title` che imposta solo font e colore conserva la dimensione predefinita e la centratura.
 
-Un blocco `front` o `spine` sostituisce il testo dei metadati con il proprio. Il testo del blocco è normale testo di copertina, quindi va indicato lo stile in cui si compone, altrimenti si compone come testo corrente:
+Definendo un blocco `front` o `spine` puoi invece sostituire il testo ricavato dai metadati con un contenuto personalizzato. In quel caso il contenuto si comporta come normale testo di copertina: ricordati quindi di indicare lo stile di paragrafo desiderato, altrimenti verrà composto come semplice testo corrente:
 
 ```md
 :::frame{slot="spine"}
@@ -409,15 +411,15 @@ Postext · Open Source MIT License
 :::
 ```
 
-Un blocco `front` o `spine` vuoto lascia quel pannello senza testo. Nella Sandbox, l’interruttore **testo proprio** di ciascuno dei due campi scrive questo blocco, a partire dal testo e dagli stili che danno i metadati.
+Un blocco `front` o `spine` vuoto lascia quel pannello completamente privo di testo. Nella Sandbox, l’interruttore **testo proprio** di ciascuno dei due campi genera automaticamente il blocco partendo dal testo e dagli stili dei metadati.
 
-Un blocco per una posizione che il foglio non ha (un’aletta su un foglio senza alette, una quarta di copertina su un risguardo) viene scartato, e il controllo lo segnala; anche un secondo blocco per la stessa posizione viene scartato. Scrivi il testo della copertina con paragrafi e stili di paragrafo: un titolo `#` prende la grafica che il libro dà ai titoli dei suoi capitoli.
+Se un blocco fa riferimento a una posizione assente sul foglio corrente (come un’aletta su una brossura semplice o una quarta su un risguardo) viene ignorato e segnalato nei controlli; lo stesso accade se la medesima posizione viene dichiarata due volte. Componi i testi usando paragrafi e stili di paragrafo dedicati: un titolo `#` adotterebbe infatti la grafica dei titoli di capitolo del libro.
 
-Un solo testo di copertina serve per tutte le versioni e per tutti i fogli. Un libro in più lingue può darne uno a ciascuna lingua.
+Un unico testo di copertina è condiviso tra tutte le edizioni a stampa e tutti i fogli; in un progetto multilingue puoi però preparare un testo distinto per ogni lingua.
 
 ### Un testo per un solo foglio
 
-Un blocco che indica un foglio con `sheet` si impagina solo su quel foglio, e lì occupa la sua posizione al posto di un blocco che non ne indica nessuno. Così un cartonato sotto sovraccoperta può portare sul piatto solo il nome della collana, mentre la prima della sovraccoperta conserva il titolo dei metadati:
+Aggiungendo l’attributo `sheet` a un blocco, quel contenuto viene impaginato esclusivamente sul foglio indicato, prendendo il posto di un eventuale blocco generico senza `sheet`. In questo modo, ad esempio, un cartonato sotto sovraccoperta può riportare sul piatto solo il nome della collana mentre la prima della sovraccoperta conserva il titolo letto dai metadati:
 
 ```md
 :::frame{slot="front" sheet="case"}
@@ -429,11 +431,13 @@ Un blocco che indica un foglio con `sheet` si impagina solo su quel foglio, e l�
 :::
 ```
 
-`sheet` accetta i nomi di `cover.sheets`, uno o più separati da spazi (`sheet="case jacket"`). Un blocco per `cover` raggiunge anche il rivestimento di un cartonato, che risponde sia a `case` sia a `cover`, mentre uno per `case` raggiunge solo il rivestimento; uno per `endpapers` raggiunge entrambi i risguardi. Un blocco vuoto per un foglio, chiuso subito (`:::frame{slot="back" sheet="case"}` seguito da `:::`), lascia quella zona vuota su quel foglio: toglie la posizione al blocco comune a tutti i fogli e non vi mette nulla. Sulla prima di copertina o sul dorso esclude anche il titolo che vi porrebbero i metadati. Un nome che non è di alcun foglio viene segnalato (`coverFrameSheetUnknown`), e un blocco che non indica nessun altro foglio viene scartato.
+L’attributo `sheet` accetta uno o più nomi di `cover.sheets` separati da spazi (`sheet="case jacket"`). Un blocco destinato a `cover` raggiunge anche il rivestimento del cartonato (che risponde sia a `case` sia a `cover`), mentre `case` interessa solo il rivestimento e `endpapers` raggiunge entrambi i risguardi.
+
+Un blocco vuoto associato a un foglio (`:::frame{slot="back" sheet="case"}` chiuso subito da `:::`) forza quella zona a restare vuota su quel foglio specifico, oscurando sia eventuali blocchi comuni sia — nel caso di prima e dorso — il testo automatico dei metadati. Un nome di foglio inesistente genera una segnalazione (`coverFrameSheetUnknown`), e il blocco viene scartato se non indica altri fogli validi.
 
 ### Il catalogo della collana
 
-`::catalogue`, su una riga a sé dentro un blocco, compone in ordine i titoli di `production.collection.catalogue`, un paragrafo ciascuno: il numero, uno spazio di mezzo quadratone e il titolo. I titoli sono composti in `cover-catalogue`, al corpo del testo e allineati a sinistra, e quello del libro stesso (`collection.volume`) in `cover-catalogue-current`, in grassetto.
+Inserita su una riga a sé dentro un blocco, la direttiva `::catalogue` impagina in ordine tutti i titoli elencati in `production.collection.catalogue`, ciascuno su un paragrafo composto da numero, spazio di mezzo quadratone e titolo. I titoli usano lo stile `cover-catalogue` (al corpo del testo, allineato a sinistra), mentre il volume corrente (`collection.volume`) adotta `cover-catalogue-current` in grassetto.
 
 ```md
 :::frame{slot="flyleaf" sheet="endpaperFront"}
@@ -447,14 +451,14 @@ Un blocco che indica un foglio con `sheet` si impagina solo su quel foglio, e l�
 :::
 ```
 
-- `numbers`: lo stile di contatore dei numeri: `1` (il predefinito), `01`, `I`, `i`, `A`, `a`, oppure `none` per titoli senza numero.
-- `first` e `last`: il primo e l’ultimo titolo composti, secondo la loro posizione contando da 1, per dividere un elenco lungo tra i due risguardi. Ogni titolo mantiene il numero della sua posizione nell’elenco completo.
+- `numbers`: formato di numerazione tra `1` (predefinito), `01`, `I`, `i`, `A`, `a`, oppure `none` per omettere il numero.
+- `first` e `last`: primo e ultimo titolo da includere (contando da `1`), utili per dividere un catalogo molto lungo sui due risguardi mantenendo la numerazione progressiva complessiva.
 
-Un libro la cui collana non ha catalogo non riceve nulla al suo posto.
+Se la collana non ha alcun catalogo definito, la direttiva non produce alcun testo.
 
 ## Stampa su richiesta
 
-Postext include profili di legatura per tre piattaforme di stampa su richiesta. Ognuno contiene le regole della piattaforma: come misura il dorso, quante pagine accetta, dove può andare il testo e, su KDP, il riquadro del codice a barre e le regole della scheda di vendita del libro. Una versione che indica uno di questi profili ha la copertina impostata sul modello della piattaforma, senza misure da ricopiare:
+Postext integra i profili di legatura per tre tra le più diffuse piattaforme di print-on-demand. Ciascun profilo racchiude le specifiche ufficiali del servizio: formula per il calcolo del dorso, numero minimo e massimo di pagine ammesse, aree sicure per il testo e — nel caso di KDP — l’ingombro riservato al codice a barre e i controlli sulla scheda del libro. Scegliendo uno di questi profili in una versione, la copertina si adegua al modello della piattaforma senza dover ricopiare alcuna misura:
 
 ```ts
 production: {
@@ -476,52 +480,54 @@ production: {
   </tbody>
 </table>
 
-I valori vengono dalle pagine di assistenza di ogni piattaforma, consultate a dicembre 2026. Le piattaforme li cambiano di tanto in tanto, e il modello della piattaforma prevale sempre. Il numero di pagine viene solo arrotondato al pari, quindi non si aggiungono pagine bianche per completare le segnature.
+Questi valori derivano dalla documentazione ufficiale delle tre piattaforme consultata a dicembre 2026. Poiché i fornitori aggiornano periodicamente le proprie specifiche, il template scaricato dalla piattaforma fa sempre fede. Con questi profili il numero di pagine viene arrotondato soltanto al primo numero pari, senza aggiungere pagine bianche per completare segnature intere.
 
-I controlli seguono le regole della piattaforma:
+I controlli automatici applicano poi le regole della piattaforma:
 
-- **Pagine fuori intervallo**: un libro con meno o più pagine di quante il profilo ne accetti (`accepts.pages`) riceve `pagesOutOfRange`.
-- **Niente testo sul dorso dei libri sottili**: KDP non accetta testo sul dorso sotto le 79 pagine e IngramSpark sotto le 48 (`spineText.minPages`). Il dorso resta vuoto e il controllo `spineTextTooFewPages` ne spiega il motivo. Lo `spineText.minPages` della versione prevale su quello del profilo.
-- **Un dorso stimato**: sui profili IngramSpark il controllo `spineEstimated` indica la larghezza usata. Scarica il modello della piattaforma e, se il suo dorso è diverso, scrivilo nello `spineOverride` della versione.
+- **Pagine fuori intervallo**: se il volume ha meno o più pagine di quelle ammesse da `accepts.pages`, compare `pagesOutOfRange`.
+- **Niente testo sul dorso per volumi sottili**: KDP non ammette testo sul dorso sotto le 79 pagine e IngramSpark sotto le 48 (`spineText.minPages`). Il dorso rimane vuoto e viene segnalato `spineTextTooFewPages`; l’eventuale `spineText.minPages` impostato sulla versione prevale su quello del profilo.
+- **Dorso stimato**: sui profili IngramSpark l’avviso `spineEstimated` indica la larghezza stimata usata. Scarica il template della piattaforma e, se il dorso ufficiale differisce, inseriscilo in `spineOverride` sulla versione.
 
 ### Il riquadro del codice a barre
 
-KDP stampa il proprio codice a barre in un riquadro bianco sulla quarta di copertina, di 2 × 1,2 in, a 0,25 in dalla piega del dorso e dal piede (su un cartonato, a 0,25 in dalla cerniera). Il `barcodeBox` del profilo lo descrive: `width`, `height`, `fromSpine` e `fromFoot`, in mm, misurati dal bordo della quarta di copertina verso il dorso e dal piede, così in un libro da destra a sinistra si trova dall’altro lato. Il `barcodeBy` della versione dice chi lo riempie:
+KDP riserva automaticamente uno spazio bianco in quarta di copertina per il codice a barre: un rettangolo di 2 × 1,2 pollici, posto a 0,25 pollici dalla piega del dorso (o dalla cerniera sul cartonato) e dal piede. Il campo `barcodeBox` del profilo lo descrive tramite `width`, `height`, `fromSpine` e `fromFoot` in mm, misurati dal bordo verso il dorso e dal piede così da adattarsi automaticamente anche ai libri impaginati da destra a sinistra. Il campo `barcodeBy` della versione decide chi inserisce il codice:
 
-- `'book'`: nel riquadro va il codice a barre del libro, ricavato dall’`isbn` della versione. È il valore predefinito quando la versione ha un ISBN.
-- `'printer'`: il riquadro resta libero per il codice a barre della piattaforma. È il valore predefinito senza ISBN.
+- `'book'`: Postext stampa nel riquadro il codice a barre generato dall’`isbn` della versione (comportamento predefinito se la versione ha un ISBN).
+- `'printer'`: il riquadro viene lasciato libero per il codice applicato in stampa dalla piattaforma (comportamento predefinito in assenza di ISBN).
 
-In entrambi i casi il blocco di testo della quarta di copertina finisce sopra il riquadro, e ciò che la grafica vi colloca (un’immagine, un riquadro, un logo, una casella di testo) viene segnalato come `coverBarcodeZoneBusy`, perché il riquadro bianco della piattaforma lo coprirebbe.
+In entrambi i casi il testo di quarta di copertina termina sopra l’ingombro riservato, mentre qualsiasi elemento grafico posizionato dentro quel rettangolo (immagine, riquadro, logo o casella di testo) genera l’avviso `coverBarcodeZoneBusy` perché verrebbe coperto dal riquadro bianco della piattaforma.
 
 ### Campi del profilo per una piattaforma
 
-Un profilo del libro può avere le stesse regole. Sono facoltative, e la copia di un profilo incluso le conserva:
+Anche un profilo personalizzato del libro può includere queste regole facoltative, che vengono mantenute quando duplichi un profilo integrato:
 
-- `pageCaliper`: lo spessore di una pagina, in mm. Se è impostato, il dorso è pagine × questo valore, e la carta del libro non conta.
-- `spineTable`: il dorso per numero di pagine, un elenco di `{ upToPages, mm }`. Si usa il primo scaglione che contiene il numero di pagine, e l’ultimo vale per qualsiasi numero oltre.
-- `spineEstimated`: il dorso è una stima, e il controllo lo dice.
-- `spineText`: `minPages` e `minSpine`, la regola della piattaforma per il testo sul dorso; quella della versione prevale.
-- `accepts.pages`: il numero minimo (`min`) e massimo (`max`) di pagine, dopo l’arrotondamento.
-- `barcodeBox`: il riquadro descritto sopra.
-- `measures.spineSafe`: la distanza tra il testo e le pieghe del dorso, quando la piattaforma dà una cifra (KDP: 0,0625 in). Senza questo campo, il margine di sicurezza dipende dalla larghezza del dorso.
-- `measures.hingeClear`: una fascia accanto al dorso lasciata libera da testo (cartonato KDP: 10 mm).
-- `listing`: le regole della piattaforma per la scheda di vendita, più avanti.
+- `pageCaliper`: spessore di una singola pagina in mm. Quando è impostato, il dorso equivale a pagine × `pageCaliper` e la carta del libro non interviene nel calcolo.
+- `spineTable`: tabella del dorso per numero di pagine (`{ upToPages, mm }`). Postext applica il primo scaglione compatibile con la foliazione, o l’ultimo per foliazioni superiori.
+- `spineEstimated`: segnala che il dorso è una stima, attivando il relativo avviso nei controlli.
+- `spineText`: regola della piattaforma (`minPages` e `minSpine`) per il testo sul dorso; quella della versione mantiene la precedenza.
+- `accepts.pages`: numero minimo (`min`) e massimo (`max`) di pagine ammesse dopo l’arrotondamento.
+- `barcodeBox`: il riquadro riservato descritto sopra.
+- `measures.spineSafe`: distanza minima tra testo e pieghe del dorso quando la piattaforma specifica una quota fissa (per KDP è 0,0625 pollici). In assenza di questo valore, il margine di sicurezza viene adattato alla larghezza del dorso.
+- `measures.hingeClear`: fascia lungo il dorso da lasciare priva di testo (sul cartonato KDP è 10 mm).
+- `listing`: regole della piattaforma per verificare la scheda descrittiva di vendita, illustrate qui sotto.
 
 ### Le misure del foglio, le guide e una prova
 
-La sezione **Foglio** del pannello Copertina dà le misure del foglio come un calcolatore di stampa su richiesta: il numero di pagine, il foglio intero, il dorso e ogni pannello, in millimetri, pollici o pixel a 300 dpi. **Mostra le guide** disegna sul foglio il taglio, le pieghe e i bordi dei pannelli, le aree di sicurezza e il riquadro del codice a barre, ogni famiglia con il suo interruttore, così la grafica si confronta con il modello della piattaforma senza aprire l’editor grafico. Un quinto interruttore, **Bordo dell’abbondanza**, disegna il bordo esterno del foglio, dove finisce l’abbondanza. Resta spento finché non lo si attiva, quindi il foglio e la prova mostrano le altre quattro famiglie, a meno che non lo si chieda.
+La sezione **Foglio** del pannello **Copertina** calcola tutte le quote reali proprio come un calcolatore di stampa su richiesta: foliazione, dimensioni dell’intero foglio steso, dorso e singoli pannelli, espressi in millimetri, pollici o pixel a 300 dpi.
 
-**Prova PNG**, in **File per la tipografia**, scrive il foglio intero a 300 dpi con le guide attive disegnate sopra. Mettila accanto al modello della piattaforma per confrontarli. La riga di comando scrive la stessa prova con `--guides`:
+Attivando **Mostra le guide** puoi sovrapporre al foglio quattro famiglie di guide — taglio, pieghe e bordi dei pannelli, aree di sicurezza e riquadro del codice a barre — attivabili singolarmente per verificare la grafica rispetto al modello della piattaforma senza dover aprire un editor esterno. Un quinto interruttore, **Bordo dell’abbondanza**, visualizza il perimetro esterno del foglio dove termina la grafica al vivo; rimane spento per impostazione predefinita, così sia l’anteprima sia la prova mostrano solo le prime quattro famiglie a meno che tu non lo richieda.
+
+In **File per la tipografia**, il pulsante **Prova PNG** esporta l’intero foglio a 300 dpi con le guide attive impresse sopra, ideale da affiancare al template della piattaforma per un controllo visivo immediato. Da riga di comando puoi generare la stessa prova con `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
 
-Con `--bleed-guide` la prova porta anche il bordo dell’abbondanza.
+Aggiungendo `--bleed-guide`, la prova disegna anche il bordo esterno dell’abbondanza.
 
 ### La scheda di vendita
 
-I profili KDP controllano anche la scheda del libro nel negozio, che si trova nel front matter del primo capitolo:
+I profili KDP verificano inoltre i metadati commerciali inseriti nel front matter del primo capitolo per la pagina prodotto del negozio online:
 
 ```yaml
 ---
@@ -535,77 +541,82 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 ---
 ```
 
-`keywords` è un elenco, o una sola riga divisa a ogni `;` (o a ogni `,` quando non contiene `;`). `description` è testo con pochi tag HTML. I controlli segnalano:
+`keywords` accetta un elenco YAML oppure un’unica stringa separata da `;` (o da `,` se non contiene punti e virgola), mentre `description` ammette testo con un sottoinsieme controllato di tag HTML. I controlli segnalano:
 
-- Più parole chiave di quante la piattaforma ne accetti (KDP: 7), e una parola chiave oltre la sua dimensione in byte UTF-8 (KDP: 50). Una lettera accentata occupa due byte, un carattere cinese o giapponese tre.
-- Una parola chiave che ne ripete un’altra (per il negozio plurali e maiuscole non fanno differenza), una che ripete solo parole del titolo o dell’autore, e una con una promessa o il nome di un programma che la piattaforma non ammette (`bestseller`, `#1`, `Kindle Unlimited`…).
-- Una descrizione oltre la sua lunghezza (KDP: 4.000 caratteri, tag inclusi), un tag che la piattaforma non accetta (KDP accetta `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) e un indirizzo web o e-mail.
+- Più parole chiave rispetto al limite della piattaforma (7 per KDP) o una singola voce più lunga del limite in byte UTF-8 (50 byte su KDP; ricorda che una lettera accentata occupa 2 byte e un carattere cinese o giapponese 3 byte).
+- Parole chiave duplicate (ignorando maiuscole e plurali), voci che ripetono soltanto termini già presenti nel titolo o nel nome dell’autore, oppure espressioni promozionali e marchi non ammessi (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Una descrizione oltre la lunghezza massima (4.000 caratteri su KDP, tag inclusi), l’uso di tag non supportati (KDP ammette `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) e la presenza di URL o indirizzi e-mail.
 
-La sezione **Scheda di vendita** del pannello Copertina mostra le parole chiave con la loro dimensione in byte, e la descrizione con ciò che un telefono mostra prima del link **Leggi di più**. Le parole chiave finiscono anche nell’EPUB, una per `dc:subject`. Un profilo del libro può avere regole proprie in `listing`: `platform` (il nome usato dai controlli), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) e `bannedTerms`.
+Nella Sandbox, la sezione **Scheda di vendita** del pannello **Copertina** mostra il conteggio in byte di ogni parola chiave e un’anteprima della descrizione con il taglio visibile su smartphone prima del link **Leggi di più**; le parole chiave vengono inoltre inserite nell’EPUB come tag `dc:subject`. Un profilo personalizzato può definire criteri propri in `listing`: `platform` (nome esposto nei controlli), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) e `bannedTerms`.
 
-Anche IngramSpark e Lulu pubblicano regole per la scheda, e `postext/production` le tiene in `INGRAM_LISTING` e `LULU_LISTING`. IngramSpark conta le parole chiave come un’unica riga separata da punti e virgola, di 500 caratteri al massimo (`keywords.maxLineChars`), e accetta una descrizione completa di 4.000 byte (`description.maxBytes`) con i tag `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` e `ul`. Lulu accetta parole chiave di meno di 50 caratteri (`keywords.maxChars`: 49), una descrizione di almeno 50 caratteri senza contare gli spazi (`description.minChars`) e nessun tag HTML. Le cifre sono state lette nelle pagine di aiuto di ciascuna piattaforma a dicembre 2026. I profili inclusi di IngramSpark e Lulu non portano queste regole, così un libro che era già controllato riceve gli stessi controlli: mettile nel `listing` di un profilo del libro, o chiedile dal codice con `listingRulesOf(profile)`.
+Anche IngramSpark e Lulu pubblicano regole analoghe, già pronte in `postext/production` come `INGRAM_LISTING` e `LULU_LISTING`:
+
+- **IngramSpark** valuta le parole chiave come un’unica riga separata da punti e virgola lunga al massimo 500 caratteri (`keywords.maxLineChars`), con una descrizione fino a 4.000 byte (`description.maxBytes`) limitata ai tag `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` e `ul`.
+- **Lulu** richiede parole chiave inferiori a 50 caratteri (`keywords.maxChars`: 49), una descrizione di almeno 50 caratteri esclusi gli spazi (`description.minChars`) e nessun tag HTML.
+
+Tutti questi limiti riflettono le guide ufficiali di ciascuna piattaforma verificate a dicembre 2026. I profili integrati di IngramSpark e Lulu non attivano questi controlli per impostazione predefinita, così i libri già impaginati continuano a ricevere le stesse verifiche di prima; per attivarli ti basta aggiungerli in `listing` su un profilo del libro o leggerli da codice con `listingRulesOf(profile)`.
 
 ## I controlli
 
-La generazione di una copertina segnala ciò che non ha potuto fare come richiesto. La Sandbox li mostra nei **Controlli** del pannello Copertina, la riga di comando li stampa e `buildCover` li restituisce in `issues`:
+Durante la generazione della copertina, Postext segnala ogni condizione che non ha potuto soddisfare come richiesto. Nella Sandbox trovi questi avvisi sotto **Controlli** nel pannello **Copertina**, da riga di comando vengono stampati a console e da codice `buildCover` li restituisce nell’array `issues`:
 
 <table>
   <thead>
     <tr><th>Tipo</th><th>Che cosa è successo</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>bindingProfileMissing</code></td><td>La versione indica un profilo di legatura che il libro non ha.</td></tr>
-    <tr><td><code>profileOutOfRange</code></td><td>Il formato rifilato o il dorso sono fuori da ciò che consente l’<code>accepts</code> del profilo.</td></tr>
-    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>L’ISBN non si legge: la lunghezza o la cifra di controllo sono sbagliate. La copertina non ha codice a barre.</td></tr>
-    <tr><td><code>spineOverridden</code></td><td>Il dorso è stato fissato a mano; si indicano sia la larghezza calcolata sia quella usata.</td></tr>
-    <tr><td><code>signatureBlanks</code></td><td>L’arrotondamento a segnature intere aggiunge pagine bianche.</td></tr>
-    <tr><td><code>spineTooThinForText</code></td><td>Il dorso è più stretto di <code>minSpine</code> e non porta testo. In un cartonato conta il dorso del rivestimento, più largo delle pagine di due cartoni.</td></tr>
-    <tr><td><code>coverTextBoxName</code></td><td>Una casella di testo ha un nome che la copertina non può usare.</td></tr>
-    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Una casella di testo è ancorata a qualcosa che il foglio non ha, a sé stessa, in un ciclo o a un punto che una zona non ha, e resta sul suo <code>rect</code>; oppure il suo testo continua in nessun’altra casella, o torna nella propria catena, e si ferma lì.</td></tr>
-    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>Il testo della copertina riempie una posizione che il foglio non ha, o la stessa posizione due volte.</td></tr>
-    <tr><td><code>coverFrameSheetUnknown</code></td><td>Un blocco del testo della copertina indica un foglio che non esiste (<code>sheet="…"</code>).</td></tr>
-    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>L’abbondanza specchiata ha tralasciato immagini che non ha potuto leggere, o si è fermata prima del bordo del foglio.</td></tr>
-    <tr><td><code>coverClipSkipped</code></td><td>Immagini ritagliate secondo un contorno sono state disegnate intere.</td></tr>
-    <tr><td><code>coverBarcodeSize</code></td><td>Il codice a barre è stato chiesto sotto l’80 % ed è fissato all’80 %.</td></tr>
-    <tr><td><code>coverBarcodeOutside</code></td><td>Il codice a barre esce dall'area di sicurezza della sua zona (<code>cover.barcode</code>): può essere rifilato o cadere su una piega. Resta dove è stato messo.</td></tr>
-    <tr><td><code>pagesOutOfRange</code></td><td>Il numero di pagine è fuori da ciò che ammette l’<code>accepts.pages</code> del profilo.</td></tr>
-    <tr><td><code>spineTextTooFewPages</code></td><td>Il libro ha meno pagine di quante ne chieda la regola della piattaforma per il testo sul dorso (<code>spineText.minPages</code>): il dorso resta vuoto.</td></tr>
-    <tr><td><code>spineEstimated</code></td><td>Il dorso del profilo è una stima: confrontalo con il modello della piattaforma.</td></tr>
-    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Elementi della grafica si trovano nel riquadro del codice a barre della piattaforma, che li coprirà.</td></tr>
-    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Le parole chiave della scheda violano le regole della piattaforma (<a href="#la-scheda-di-vendita">La scheda di vendita</a>).</td></tr>
-    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descrizione della scheda è troppo lunga, usa un tag che la piattaforma non accetta o contiene un indirizzo.</td></tr>
-    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Su una piattaforma che conta così: una parola chiave oltre la sua dimensione in caratteri, le parole chiave su una riga oltre la loro, una descrizione oltre la sua dimensione in byte o sotto la lunghezza minima.</td></tr>
-    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Il libro non ha quella versione, o la versione non ha quel foglio.</td></tr>
+    <tr><td><code>bindingProfileMissing</code></td><td>La versione richiama un profilo di legatura assente nella configurazione del libro.</td></tr>
+    <tr><td><code>profileOutOfRange</code></td><td>Il formato rifilato o lo spessore del dorso escono dai limiti consentiti in <code>accepts</code> del profilo.</td></tr>
+    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>L’ISBN non è valido: lunghezza o cifra di controllo errate. Il codice a barre non viene generato.</td></tr>
+    <tr><td><code>spineOverridden</code></td><td>Il dorso è stato impostato manualmente; vengono riportati sia il valore calcolato sia quello applicato.</td></tr>
+    <tr><td><code>signatureBlanks</code></td><td>L’arrotondamento a segnature intere ha aggiunto pagine bianche in coda.</td></tr>
+    <tr><td><code>spineTooThinForText</code></td><td>Il dorso è più stretto di <code>minSpine</code> e resta privo di testo. Nei cartonati conta lo spessore del dorso del rivestimento, più largo del blocco libro per via dei due cartoni.</td></tr>
+    <tr><td><code>coverTextBoxName</code></td><td>Una casella di testo usa un nome non ammesso sulla copertina.</td></tr>
+    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Una casella è ancorata a un elemento assente dal foglio, a sé stessa, in ciclo o a un punto non valido di una zona, restando quindi sul proprio <code>rect</code>; oppure il suo flusso prosegue verso una casella inesistente o ciclica, interrompendosi lì.</td></tr>
+    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>Il Markdown della copertina indirizza una posizione assente dal foglio, oppure dichiara due volte la stessa posizione.</td></tr>
+    <tr><td><code>coverFrameSheetUnknown</code></td><td>Un blocco del testo di copertina specifica un foglio inesistente (<code>sheet="…"</code>).</td></tr>
+    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>L’abbondanza specchiata ha saltato immagini non leggibili, oppure si è arrestata prima del bordo del foglio.</td></tr>
+    <tr><td><code>coverClipSkipped</code></td><td>Alcune immagini dotate di maschera di ritaglio sono state disegnate intere.</td></tr>
+    <tr><td><code>coverBarcodeSize</code></td><td>Il codice a barre è stato richiesto al di sotto dell’80% ed è stato riportato all’80%.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>Il codice a barre esce dall’area di sicurezza della propria zona (<code>cover.barcode</code>): rischia il taglio o di cadere su una piega, pur restando nella posizione indicata.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>La foliazione esce dall’intervallo consentito in <code>accepts.pages</code> del profilo.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>Il libro ha meno pagine del minimo richiesto dalla piattaforma per stampare sul dorso (<code>spineText.minPages</code>): il dorso resta vuoto.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>Il dorso del profilo è una stima: confrontalo sempre con il template della piattaforma.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Alcuni elementi grafici invadono l’area riservata al codice a barre della piattaforma, che li coprirà in stampa.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Le parole chiave della scheda superano i limiti o violano le regole editoriali della piattaforma (<a href="#la-scheda-di-vendita">La scheda di vendita</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descrizione della scheda è troppo lunga, utilizza un tag HTML non ammesso o contiene un indirizzo web o e-mail.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Su una piattaforma con conteggi specifici: parola chiave oltre il limite di caratteri, riga complessiva oltre la lunghezza massima, descrizione oltre il limite di byte o al di sotto del minimo richiesto.</td></tr>
+    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>L’edizione richiesta non esiste nel libro, oppure non prevede il foglio indicato.</td></tr>
   </tbody>
 </table>
 
-Anche le verifiche della configurazione leggono `production` e `cover` come qualsiasi altra impostazione: una chiave sconosciuta, un valore del tipo sbagliato o un ISBN illeggibile vengono segnalati con il loro percorso. Ogni grafica di `cover.sheets` viene letta come quella della copertina, e vengono segnalati anche un nome di foglio che non è nessuno dei sei, `columns`, `first` e `last` di un elemento catalogo che non sono interi da 1 in su, un `gap` negativo e un `collection.volume` che non indica alcun titolo del catalogo.
+Le verifiche di configurazione controllano `production` e `cover` con la stessa precisione del resto del file: chiavi sconosciute, tipi errati o ISBN non validi vengono segnalati con il relativo percorso. Ogni grafica in `cover.sheets` subisce gli stessi controlli, compresa la verifica dei sei nomi di foglio ammessi, di valori interi da `1` in su per `columns`, `first` e `last` negli elementi `catalogue`, di un `gap` non negativo e di un `collection.volume` corrispondente a un titolo esistente.
 
-Il PDF della copertina passa per lo stesso [preflight](/it/docs/configuration-pdf-output) di quello del libro: risoluzione delle immagini, nero, copertura d’inchiostro, finiture e lastre tecniche.
+Infine, il PDF esportato attraversa il medesimo [preflight](/it/docs/configuration-pdf-output) del libro interno: risoluzione delle immagini, gestione del nero, copertura massima d’inchiostro, finiture e lastre tecniche.
 
 ## Nella Sandbox
 
-Il pannello **Copertina**, nella barra laterale, contiene le versioni a stampa e la loro copertina:
+Il pannello **Copertina** nella barra laterale raccoglie tutte le edizioni a stampa del libro e i relativi fogli stesi:
 
-- **Versioni**: **Aggiungi brossura** o **Aggiungi cartonato**, poi per ogni versione il nome, la legatura, l’ISBN, l’add-on e l’ISBN dell’opera, le alette o la sovraccoperta, il materiale di un cartonato, il dorso indicato dalla tipografia, la direzione del testo sul dorso e il dorso più stretto che lo accoglie. **Misure di questa versione** sostituisce quelle del profilo solo per questa versione.
-- **Foglio**: quale foglio si vede (copertina o copertina rigida, sovraccoperta, risguardo anteriore o posteriore), con le sue pagine, il dorso, il formato e ogni pannello in millimetri, pollici o pixel, e **Mostra le guide** con un interruttore per famiglia di guide. Sui fogli di un cartonato, **Grafica di questo foglio** sceglie tra la grafica di copertina del libro e una grafica propria (`cover.sheets`), per entrambi i risguardi o per uno solo. Una grafica propria parte come copia di quella del libro.
-- **Testi**: un editor Markdown per ogni zona e casella di testo. La prima di copertina e il dorso mostrano ciò che prendono dal front matter del primo capitolo finché non si attiva **testo proprio**, e da quel momento contengono il testo di un blocco come gli altri. Sul rivestimento, sulla sovraccoperta e sui risguardi di un cartonato, **testo solo per questo foglio** scrive il campo come blocco per quel foglio (`sheet="…"`), che lì prende il posto del testo comune. Una casella che riceve il resto del testo di un’altra lo indica invece di mostrare un editor.
-- **Grafica sul foglio**: **Modifica sul foglio** trasforma il foglio in editor grafico. Caselle di testo, riquadri di colore, veli, cataloghi, immagini, loghi e finiture si aggiungono dalla sua barra, si trascinano e si ridimensionano sul foglio, e si agganciano alle pieghe, alle aree di sicurezza e tra loro (Alt disattiva l’aggancio). I tasti freccia spostano l’elemento selezionato di 1 mm, di 10 mm con Maiusc. **Livelli** elenca gli elementi sotto il testo, le caselle di testo, gli elementi sopra il testo, i loghi e le finiture, e ne stabilisce l’ordine. I campi dell’elemento selezionato ne fissano la posizione, il colore, l’opacità, il modo in cui un’immagine riempie il riquadro, il raggio degli angoli, il bordo, la sfumatura e l’ombra, il comportamento oltre un’abbondanza specchiata, se si adatta al suo pannello, e il tracciato, il contorno o il ritaglio. Rinominare una casella di testo sposta con sé il suo testo nel Markdown della copertina. Una casella di testo selezionata può essere ancorata a una zona o a un’altra casella (**Ancorata a**, il punto e lo spostamento), continuare il testo in un’altra casella (**Il testo continua in**), crescere con il testo fino a un’altezza e ridurre il testo fino a una dimensione minima.
-- **Collana**: il nome e l’ISBN della collana, e il suo **Catalogo**: i titoli in ordine, ognuno con il suo id e la sua immagine, e **Questo libro nel catalogo** per il titolo che corrisponde a questo libro (`collection.volume`).
-- **File per la tipografia**: **Scarica il PDF del foglio**, scritto con le impostazioni PDF del libro (spazio colore, profilo di output, PDF/X); **Scarica la prima di copertina** come immagine; e **Prova PNG**, il foglio intero con le sue guide.
-- **Scheda di vendita**: su un profilo di piattaforma con regole per la scheda, le parole chiave e la descrizione dal front matter.
-- **Controlli**: i controlli descritti sopra.
-- **Profili di stampa**: profili di legatura copiati da uno incluso e adattati alle misure di una tipografia, ognuna in millimetri, come quota del formato o per scaglioni di formato, con il valore che ne risulta per questo libro; profili di carta con il fornitore e il nome commerciale; e **Esporta profili** e **Importa profili** per il file `.postext-production.json`.
+- **Versioni**: usa **Aggiungi brossura** o **Aggiungi cartonato** per creare un’edizione, poi configurane nome, profilo di legatura, ISBN, estensione add-on e ISBN dell’opera, presenza di alette o sovraccoperta, materiale del cartonato, dorso indicato dalla tipografia, orientamento del testo sul dorso e spessore minimo. Con **Misure di questa versione** puoi sovrascrivere singole quote del profilo soltanto per l’edizione selezionata.
+- **Foglio**: scegli quale foglio ispezionare (copertina o rivestimento rigido, sovraccoperta, risguardo anteriore o posteriore) visualizzandone foliazione, dorso, formato e misure dei pannelli in millimetri, pollici o pixel, con i selettori di **Mostra le guide**. Sui fogli di un cartonato, **Grafica di questo foglio** permette di mantenere la grafica condivisa oppure di crearne una dedicata in `cover.sheets` (partendo da una copia di quella del libro).
+- **Testi**: offre un editor Markdown per ogni zona e casella di testo. Prima di copertina e dorso mostrano i dati letti dal front matter finché non attivi **testo proprio**, momento in cui diventano blocchi modificabili come gli altri. Su rivestimento, sovraccoperta e risguardi di un cartonato, **testo solo per questo foglio** salva il blocco con l’attributo `sheet="…"`. Le caselle che ricevono testo concatenato da un’altra mostrano un semplice avviso anziché un editor.
+- **Grafica sul foglio**: attivando **Modifica sul foglio** trasformi l’anteprima in un editor visuale vero e proprio. Dalla barra degli strumenti puoi aggiungere caselle di testo, riquadri di colore, veli, cataloghi, immagini, loghi e finiture, trascinarli e ridimensionarli con aggancio magnetico a pieghe, aree di sicurezza e altri oggetti (tieni premuto `Alt` per disattivare temporaneamente l’aggancio), oppure spostarli con i tasti freccia di 1 mm (10 mm con `Maiusc`). In **Livelli** gestisci l’ordine di sovrapposizione tra elementi sotto il testo, caselle, elementi sopra il testo, loghi e finiture. L’ispettore dell’oggetto selezionato regola posizione, colore, opacità, riempimento delle immagini, raggi degli angoli, contorni, sfumature, ombre, comportamento rispetto all’abbondanza specchiata, adattamento al pannello e tracciati/contorni/ritagli. Se rinomini una casella di testo, il relativo blocco nel Markdown della copertina si aggiorna in automatico; puoi inoltre configurare ancoraggio (**Ancorata a**), concatenazione (**Il testo continua in**), crescita verticale e riduzione minima del testo.
+- **Collana**: imposta nome e ISBN della collana, gestisci il **Catalogo** ordinato (con id e immagine di ogni titolo) e segnala l’opera corrente tramite **Questo libro nel catalogo** (`collection.volume`).
+- **File per la tipografia**: esporta **Scarica il PDF del foglio** con le impostazioni PDF del libro (spazio colore, profilo di output, PDF/X), **Scarica la prima di copertina** come immagine oppure **Prova PNG** con le guide attive impresse sopra.
+- **Scheda di vendita**: sui profili dotati di regole di catalogo online, mostra le verifiche su parole chiave e descrizione lette dal front matter.
+- **Controlli**: elenca gli eventuali avvisi generati dalla costruzione del foglio.
+- **Profili di stampa**: crea profili di legatura partendo da uno integrato e adattandone le quote in mm, in percentuale o a scaglioni (vedendo subito il valore calcolato per il libro corrente), salva profili di carta con fornitore e nome commerciale, e usa **Esporta profili** e **Importa profili** per condividere file `.postext-production.json`.
 
-Finché il pannello Copertina è aperto, la vista Canvas mostra il foglio al posto delle pagine: aprire il pannello seleziona il Canvas, e scegliere un’altra vista (PDF, Folio, HTML, EPUB) chiude il pannello e torna al libro.
+Mentre il pannello **Copertina** è aperto, la vista Canvas mostra il foglio steso al posto delle pagine interne; selezionando qualsiasi altro pannello di anteprima (PDF, Folio, HTML, EPUB) il pannello si chiude riportandoti al libro.
 
-Il gruppo **Grafica di copertina** del pannello Grafica contiene i fondi, l’immagine, l’allineamento del testo delle zone, la dimensione e la posizione del codice a barre (zona, punto, spostamento orizzontale e verticale) e l’abbondanza specchiata. Ogni modifica nel pannello Copertina è un passo della cronologia degli annullamenti.
+Nel pannello **Grafica**, il gruppo **Grafica di copertina** raccoglie infine fondi, immagine principale, allineamento verticale delle zone, dimensione e posizione del codice a barre e abbondanza specchiata. Tutte le modifiche eseguite nel pannello **Copertina** rientrano nella cronologia degli annullamenti.
 
-Le immagini per una copertina arrivano spesso come file di stampa. Il pannello Risorse legge un PDF, o un file Illustrator salvato con la compatibilità PDF, come un’immagine per pagina a 300 ppi su fondo trasparente, e i file TIFF e PSD alla loro dimensione piena. Un file EPS non viene letto: il pannello chiede di salvarlo come PDF.
+Poiché i materiali di copertina arrivano spesso in formati prestampa, il pannello **Risorse** importa file PDF — o file Adobe Illustrator salvati con compatibilità PDF — convertendo ogni pagina in un’immagine a 300 ppi su fondo trasparente, oltre a file TIFF e PSD a piena risoluzione; i file EPS non sono supportati direttamente e vanno prima salvati in PDF.
 
 ## Dalla riga di comando
 
-`postext cover` compone un foglio di una versione:
+Il comando `postext cover` compone un foglio di una versione specifica:
 
 ```bash
 postext cover book.postext -o cover.pdf
@@ -613,11 +624,13 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` sceglie la versione (la prima per impostazione predefinita), `--sheet` il foglio (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Un percorso che termina in `.png`, `.jpg` o `.webp`, oppure `--format`, dipinge un pannello invece del PDF: la prima di copertina, a meno che `--zone` non ne indichi un altro (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per il foglio intero). Le opzioni del PDF (`--color-space`, `--pdfx`, `--profile` e le altre) valgono come per `postext pdf`. Con `--json`, il risultato contiene una voce `cover` con la versione, il foglio e le sue misure in mm (`widthMm`, `heightMm`, `spineMm`), per confrontare il dorso calcolato con quello della tipografia. `--guides` dipinge il foglio intero al `--dpi` indicato con il taglio, le pieghe, le aree di sicurezza e il riquadro del codice a barre, come prova. `--bleed-guide` dipinge quella prova anche con il bordo dell’abbondanza. Vedi [Riga di comando](/it/docs/command-line).
+Usa `--print-version` per scegliere l’edizione (di default la prima) e `--sheet` per selezionare il foglio (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Specificando un’estensione `.png`, `.jpg` o `.webp` — oppure il flag `--format` — viene renderizzata un’immagine anziché il PDF: per default la prima di copertina, oppure un pannello specifico con `--zone` (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per l’intero foglio steso). Tutte le opzioni PDF (`--color-space`, `--pdfx`, `--profile` e via dicendo) funzionano come in `postext pdf`.
+
+Passando `--json`, l’output include una chiave `cover` con versione, foglio e dimensioni in mm (`widthMm`, `heightMm`, `spineMm`), comoda per verificare il dorso calcolato rispetto al preventivo della tipografia. Con `--guides` esporti la prova dell’intero foglio alla risoluzione `--dpi` indicata completa di taglio, pieghe, aree di sicurezza e riquadro del codice a barre; aggiungi `--bleed-guide` per includere anche il bordo esterno dell’abbondanza. Per maggiori dettagli consulta [Riga di comando](/it/docs/command-line).
 
 ## Dal codice
 
-`postext/production` contiene l’intera catena della copertina. `buildCover` riceve la configurazione del libro, una versione, le pagine impaginate (per il dorso), il Markdown della copertina, i metadati e le risorse, e restituisce la copertina come documento di una pagina:
+Il modulo `postext/production` espone l’intera pipeline di generazione della copertina. La funzione `buildCover` accetta configurazione del libro, versione desiderata, pagine impaginate (necessarie per calcolare il dorso), Markdown della copertina, metadati e risorse, restituendo un documento di una sola pagina pronto per il rendering:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -643,30 +656,30 @@ const pdf = await renderToPdf([doc], {
 });
 ```
 
-`cover.sheet` dà il formato e le zone del foglio in mm, `cover.sheets` tutti i fogli della versione con il loro dorso, e `cover.issues` i controlli. `pages` può essere anche un numero di pagine, tutte sulla carta del libro.
+L’oggetto restituito espone formato e zone del foglio in `cover.sheet`, tutti i fogli della versione con il relativo dorso in `cover.sheets` ed eventuali avvisi in `cover.issues`. Al posto di `book.pages`, `pages` accetta anche un semplice numero intero di pagine, assumendo in tal caso la carta principale del libro.
 
-Il resto del modulo espone ogni passo:
+Il resto del modulo mette a disposizione ogni singolo blocco costitutivo:
 
-- **ISBN**: `parseIsbn` legge e verifica un ISBN, `isbnBarcodeSvg` disegna il suo codice a barre EAN-13 con un add-on, `ean13CheckDigit` e `isbnCaption` fanno il resto.
-- **Misure e fogli**: `resolveBindingMeasures` calcola le misure di un profilo per un formato, `resolveLength` una misura, `checkProfileAccepts` i limiti; `spineFromRuns`, `pageRunsOf`, `signaturePages` e `leafMm` il dorso; `softcoverSheet`, `caseSheet`, `jacketSheet` e `endpaperSheet` ciascun foglio, e `versionSheets` quelli di una versione.
-- **La grafica**: `coverPage` compone il modello di pagina di un foglio, `coverSource` il Markdown da cui viene impaginato, `coverZoneBox` il riquadro di una zona, `placeCoverElement` e `coverElementRect` la posizione di un elemento, `basicShape`, `pathData` e `flattenCoverPath` le sue forme; `coverSheetNames` e `coverDesignFor` la grafica che prende un foglio, e `withCatalogue` e `expandCatalogueText` le immagini e le righe del catalogo.
-- **Profili e impostazioni**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` e `readProductionConfig`, che legge un blocco `production` da dati non affidabili e segnala ciò che ha scartato.
-- **Folio**: `folioOfBook` dà le impostazioni di Folio con la legatura della prima versione, e `productionFolioBinding` e `folioVersionOf` quelle di una versione scelta.
-- **Stampa su richiesta**: `versionSheets(…).spine.source`, che una copertina costruita porta in `cover.sheets.spine.source`, dice da dove viene il dorso: `'override'` (lo `spineOverride` della versione), `'estimate'` (un profilo con `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (la carta del libro). `isPrintOnDemandProfile` dice se un profilo è di una piattaforma: uno incluso, o una copia del libro con un altro id, riconosciuta dai campi di piattaforma che conserva (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` dà le guide di un foglio in mm e `paintGuides` le disegna su un canvas. Le famiglie sono `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Una chiamata che non ne nomina nessuna riceve `DEFAULT_GUIDE_FAMILIES`, le prime quattro: `bleed`, il bordo esterno del foglio, è disegnato solo su richiesta. `lintListing` controlla una scheda con le regole di un profilo, e `listingReading` restituisce ciò che quei controlli hanno contato: ogni parola chiave con i suoi byte, i suoi caratteri e i suoi limiti, la descrizione con i suoi conteggi e la parte visibile prima del taglio, e ogni controllo su una parola chiave con l’`index` di quella parola.
+- **ISBN**: `parseIsbn` legge e valida un codice ISBN; `isbnBarcodeSvg` disegna il codice a barre EAN-13 con eventuale add-on; `ean13CheckDigit` e `isbnCaption` gestiscono cifra di controllo ed etichetta testuale.
+- **Misure e fogli**: `resolveBindingMeasures` calcola le quote di un profilo per un dato formato, `resolveLength` risolve una singola misura e `checkProfileAccepts` verifica i limiti ammessi. Per il dorso sono disponibili `spineFromRuns`, `pageRunsOf`, `signaturePages` e `leafMm`; per la geometria dei fogli `softcoverSheet`, `caseSheet`, `jacketSheet`, `endpaperSheet` e `versionSheets`.
+- **Grafica**: `coverPage` genera il modello di pagina del foglio, `coverSource` produce il Markdown sorgente impaginabile e `coverZoneBox`, `placeCoverElement` e `coverElementRect` calcolano zone e ingombri. Per le forme ci sono `basicShape`, `pathData` e `flattenCoverPath`; per la grafica multi-foglio `coverSheetNames` e `coverDesignFor`; per il catalogo di collana `withCatalogue` e `expandCatalogueText`.
+- **Profili e configurazione**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` e `readProductionConfig` (per validare e ripulire un blocco `production` proveniente da input esterni).
+- **Folio**: `folioOfBook` restituisce le impostazioni di Folio basate sulla legatura della prima versione, mentre `productionFolioBinding` e `folioVersionOf` operano su una versione scelta.
+- **Stampa su richiesta**: `versionSheets(…).spine.source` (presente anche in `cover.sheets.spine.source` su una copertina generata) indica l’origine del dorso: `'override'` (`spineOverride`), `'estimate'` (profilo con `spineEstimated`), `'pageCaliper'`, `'spineTable'` oppure `'paper'`. `isPrintOnDemandProfile` riconosce se un profilo appartiene a una piattaforma (integrato o derivato mantenendo `pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` calcola le guide in millimetri e `paintGuides` le disegna su canvas: le famiglie disponibili sono `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`), e omettendole vengono incluse le prime quattro di `DEFAULT_GUIDE_FAMILIES` (`bleed` va richiesta esplicitamente). Infine, `lintListing` valida una scheda prodotto rispetto alle regole del profilo e `listingReading` restituisce i dettagli conteggiati (byte, caratteri e limiti per parola chiave, lunghezze e anteprima della descrizione, più l’`index` della parola chiave associata a ciascun controllo).
 
 ## In un file `.postext`
 
-Un pacchetto porta le impostazioni `production` e `cover` nella sua configurazione e il testo della copertina come `cover.md` accanto ai capitoli. Una lingua con un testo di copertina proprio lo porta come `cover/<language>.md`. `openBundle` (da `postext/bundle`) lo restituisce come `coverMarkdown`, e `createBundle` lo riceve allo stesso modo. Vedi [Pacchetti](/it/docs/configuration-bundles).
+Un pacchetto `.postext` salva le sezioni `production` e `cover` nella propria configurazione e conserva i testi della copertina nel file `cover.md` accanto ai capitoli; nei libri multilingue, le traduzioni dedicate vanno in `cover/<language>.md`. `openBundle` e `createBundle` (da `postext/bundle`) leggono e scrivono questo contenuto attraverso il campo `coverMarkdown`. Vedi [Pacchetti](/it/docs/configuration-bundles).
 
 ## Folio ed EPUB
 
-La vista Folio lega il libro come la sua prima versione: una brossura fresata o una brossura cucita come brossura, un cartonato come cartonato, con il dorso della copertina dipinto sul dorso del libro. Un EPUB scritto dalla riga di comando o dalla Sandbox prende la prima di copertina a stampa come immagine di copertina quando il libro ha una versione a stampa e non ne indica un’altra.
+La vista Folio rilega automaticamente il volume secondo la sua prima versione a stampa — in brossura per le legature fresate o cucite, in cartonato per i volumi cartonati — applicando la grafica del dorso direttamente sul dorso del modello 3D. Anche l’esportazione EPUB da riga di comando o da Sandbox utilizza la prima di copertina a stampa come immagine di copertina predefinita, salvo diversa impostazione.
 
-Nella Sandbox la vista Folio stampa anche il fronte e il retro della copertina sui piatti, così il libro appare chiuso sulla copertina e si apre da lì. Un libro la cui prima e ultima pagina sono le sue copertine (`binding.cover: 'pages'`) le conserva.
+Nella Sandbox, inoltre, Folio riveste entrambi i piatti con la prima e la quarta di copertina, permettendo di sfogliare il libro a partire dalla copertina chiusa. Se il libro include già le copertine come prima e ultima pagina (`binding.cover: 'pages'`), queste vengono mantenute invariate.
 
 ## Limiti
 
-- Il dorso conta le pagine come sono impaginate. Un libro le cui pagine cambiano dopo aver creato la copertina deve rifare la copertina; il dorso e ogni pannello si adeguano da soli.
-- Le misure predefinite sono un punto di partenza ricavato da specifiche pubblicate. Chiedi alla tipografia le sue e conservale in un profilo.
-- Si scrivono solo il PDF e i formati d’immagine. Non viene prodotto un pacchetto IDML del foglio di copertina.
-- Un titolo `#` nel testo della copertina prende la grafica dei titoli di capitolo del libro; componi i titoli di copertina con stili di paragrafo.
+- Il dorso viene calcolato sulla foliazione effettiva al momento della generazione: se il numero di pagine cambia dopo aver preparato la copertina, rigenera il foglio affinché dorso e pannelli si aggiornino automaticamente.
+- Le quote predefinite rappresentano una base ricavata dalle specifiche più comuni: richiedi sempre le misure esatte alla tua tipografia e salvale in un profilo dedicato.
+- L’esportazione produce soltanto PDF e formati immagine; non è previsto l’export in formato IDML del foglio di copertina.
+- Un titolo `#` inserito nel testo della copertina eredita lo stile dei titoli di capitolo del libro: per comporre i titoli di copertina utilizza sempre i relativi stili di paragrafo.

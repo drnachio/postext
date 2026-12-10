@@ -3,21 +3,25 @@
 export const metadata = {
   title: '設定：練習問題',
   sidebarTitle: '練習問題の設定',
-  description: '練習問題スタイル（exerciseStyles）と本全体の練習問題の設定（exercises）：番号のバッジ、指示文の書式、選択肢の記号と印、空欄、正誤の答え、線で結ぶ問題、語群、書き込み欄、マス目、わり算の筆算、難易度の印、アイコン、答えの色、解答を印刷する場所、教師用の版、画面の版',
+  description: '練習問題スタイル（exerciseStyles）と本全体の設定（exercises）：番号バッジ、指示文の書式、選択肢の記号、穴埋めの空欄、正誤・線結び・語群・書き込み欄・マス目・筆算、難易度、アイコン、解答の表示、教師用版やデジタル版の設定',
   lang: 'ja',
   lastUpdated: '2026-10-25',
   readingTime: '12分',
   order: 17,
   parent: 'configuration',
-  plainSummary: "このページでは、練習問題の見た目を決めるすべての設定を挙げます。練習問題スタイルでは、番号の印刷のしかた、選択肢の記号、書き込む空欄の見た目、書き込み欄の罫、マス目と筆算の描き方を決めます。本全体の設定では、解答を印刷する場所と、児童・生徒用の版にするか教師用の版にするかを決めます。読者が画面で問題に答えるときの動きもここで決めます。練習問題そのものの書き方は「練習問題」のページで説明しています。",
+  plainSummary: "このページでは、教材やワークブックに収録する練習問題の見た目と振る舞いを決める設定をまとめて解説します。練習問題スタイルでは、問題番号のバッジや選択肢の記号、穴埋めの空欄、書き込み欄の罫線、マス目や筆算の組み方などを細かく指定できます。書籍全体の設定では、生徒用と教師用（解答入り）の切り替えや、解答集の掲載場所、並べ替えに使う乱数のシードを管理します。HTMLやEPUB、SCORMなどのデジタル版に向けた自動採点や試行回数の制限もここで設定でき、問題そのもののMarkdown記法は「練習問題」のページで扱います。",
 };
 
 # 設定：練習問題
 
+<Illustration name="ExercisesVariants" data='{"title":"設定の版指定で練習問題の出力が切り替わるしくみ","desc":"設定を1つ切り替えるだけで、練習問題を学習者向けの空欄版にも、教師向けの解答入り版にも出力できます。","caption":"設定の版指定を変えるだけで、生徒用から教師用へ切り替わります。","sourceTitle":"同じ原稿","sourceSub":"exercises.md","studentTitle":"生徒用モード","studentLines":["• 書き込み欄と空欄の枠を表示","• 言葉探しやクロスワードは未解答","• 配布・印刷・画面表示にそのまま使える"],"teacherTitle":"教師用モード","teacherLines":["• 各空欄に正解を強調して表示","• 採点用の解答キーをひと目で確認","• 2つの版がずれる心配がゼロ"]}' />
+
 
 ## 練習問題スタイル
 
-`exerciseStyles`プロパティは、練習問題が`:::exercise{style="…"}`で選ぶ名前付きスタイルを宣言します。スタイルは練習問題のまとまりの形を決めるもので、問いと答えはMarkdownに残ります（[練習問題](/ja/docs/exercises)を参照）。既定では`exercise`というスタイルが1つ用意されているので、何も設定しなくてもブロックは使えます。`exerciseStyles`を宣言するとこのスタイルは置き換えられ、`style`を指定しない練習問題には最初に宣言したスタイルが適用されます。項目はすべて省略でき、選択肢の記号、正誤の記号、わり算の筆算の書き方、印刷する語など、学校の慣習が国によって違うところは文書の言語に合わせた既定値になります。
+`exerciseStyles`プロパティでは、`:::exercise{style="…"}`で呼び出せる名前付きの問題スタイルを定義します。問題文や解答といった原稿はMarkdown側にすっきり残したまま、教材全体のレイアウトや装飾をこの設定で一元管理できます（記法は[練習問題](/ja/docs/exercises)を参照してください）。
+
+あらかじめ`exercise`という既定スタイルが1つ組み込まれているため、設定を書かなくても`:::exercise`ブロックをすぐに使い始められます。独自に`exerciseStyles`を定義すると既定スタイルは置き換わり、`style`を省略したブロックには配列の先頭に書かれたスタイルが適用されます。各項目はすべて省略可能で、選択肢の記号（ア・イ・ウ／a・b・c）、正誤の印（○・×／T・F）、わり算の筆算形式、見出し語など、国や地域の教育慣習に応じた既定値は文書の言語設定から自動で選ばれます。
 
 ```ts
 const config: PostextConfig = {
@@ -48,34 +52,34 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td><code>:::exercise&#123;style="…"&#125;</code>で選ぶ識別子です。未知のidは最初のスタイルになり、報告されます（<code>exerciseUnknownStyle</code>）。</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>人が読むための名前です（エディターのUIでのみ使います）。</td></tr>
-    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>このスタイルが元にする別のスタイルのidです。各グループ（<code>number</code>、<code>options</code>、<code>blank</code>など）は項目ごとに、<code>icons</code>はidごとにマージされます。</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>練習問題の枠にする<a href="/ja/docs/configuration-callouts#囲みスタイル"><code>calloutStyles</code></a>のidです。背景、枠線、帯、内側余白、配置、分割はこの囲みスタイルに従います。未設定のときは、練習問題は枠なしで本文の流れの中に組まれ、1ページにまとめて置かれます。</td></tr>
-    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>番号の印刷のしかたです。<a href="#番号">番号</a>を参照してください。</td></tr>
-    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>指示文の書式です。<a href="#指示文">指示文</a>を参照してください。</td></tr>
-    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>選択問題の選択肢です。<a href="#選択肢">選択肢</a>を参照してください。</td></tr>
-    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td><code>[[…]]</code>の印刷のしかたです。<a href="#空欄">空欄</a>を参照してください。</td></tr>
-    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>正誤問題の答えです。<a href="#正誤">正誤</a>を参照してください。</td></tr>
-    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>線で結ぶ2つの列です。<a href="#線で結ぶ問題">線で結ぶ問題</a>を参照してください。</td></tr>
-    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>語群です。<a href="#語群">語群</a>を参照してください。</td></tr>
-    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>書き込み欄です。<a href="#書き込み欄">書き込み欄</a>を参照してください。</td></tr>
-    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>言葉さがし、クロスワード、筆算のマスです。<a href="#マス目">マス目</a>を参照してください。</td></tr>
-    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>筆算です。<a href="#筆算">筆算</a>を参照してください。</td></tr>
-    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>難易度の印です。<a href="#難易度">難易度</a>を参照してください。</td></tr>
-    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>idごとの活動アイコンで、ブロックの<code>icon</code>で指定します。<a href="#アイコン">アイコン</a>を参照してください。</td></tr>
-    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>教師用の版、例として答えた項目、解答での答えの印刷のしかたです。<a href="#答えの表示">答えの表示</a>を参照してください。</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>このスタイルの練習問題に適用する、本全体の<a href="#解答"><code>exercises.solutions</code></a>です。ここで設定した項目だけが変わります。</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>画面の版の色です。<a href="#画面の色">画面の色</a>を参照してください。</td></tr>
-    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td><code>box</code>のない練習問題の上のアキです。</td></tr>
-    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td><code>box</code>のない練習問題の下のアキです。</td></tr>
-    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>選択肢、問い、正誤の文、組など、2つの項目の間のアキです。</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td><code>:::exercise&#123;style="…"&#125;</code>で指定する識別子です。未定義のIDが書かれた場合は先頭のスタイルが代わりに適用され、警告（<code>exerciseUnknownStyle</code>）が出ます。</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>エディターのUI上に表示される分かりやすい名前です。</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>継承元となる別スタイルのIDです。<code>number</code>、<code>options</code>、<code>blank</code>といった各設定グループは項目単位で、<code>icons</code>はアイコンID単位で上書き・統合されます。</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>練習問題全体を囲む<a href="/ja/docs/configuration-callouts#囲みスタイル"><code>calloutStyles</code></a>のIDです。背景色、罫線、アクセント帯、内側の余白、配置やページまたぎのルールがこの囲みスタイルに従います。未指定の場合は枠なしで本文の流れに沿って組まれ、原則として1ページ内にまとめて配置されます。</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>問題番号の採番とバッジの体裁を設定します。<a href="#番号">番号</a>を参照してください。</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>問題冒頭の指示文（リード文）の書式を設定します。<a href="#指示文">指示文</a>を参照してください。</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>選択問題の記号、チェック枠、配置を設定します。<a href="#選択肢">選択肢</a>を参照してください。</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td><code>[[…]]</code>で表す穴埋めの空欄の見た目を設定します。<a href="#空欄">空欄</a>を参照してください。</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>正誤問題の解答記号と配置を設定します。<a href="#正誤">正誤</a>を参照してください。</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>左右2列を線で結ぶ問題を設定します。<a href="#線で結ぶ問題">線で結ぶ問題</a>を参照してください。</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>語群ボックスと語の並び順を設定します。<a href="#語群">語群</a>を参照してください。</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>罫線や方眼などの書き込み欄を設定します。<a href="#書き込み欄">書き込み欄</a>を参照してください。</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>言葉探し、クロスワード、筆算に使うマス目を設定します。<a href="#マス目">マス目</a>を参照してください。</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>四則演算やわり算の筆算レイアウトを設定します。<a href="#筆算">筆算</a>を参照してください。</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>難易度を示すマークを設定します。<a href="#難易度">難易度</a>を参照してください。</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>IDごとに登録する学習活動アイコンです。ブロック側の<code>icon</code>属性で呼び出します。<a href="#アイコン">アイコン</a>を参照してください。</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>教師用版、解答例、解答集における答えの書式を設定します。<a href="#答えの表示">答えの表示</a>を参照してください。</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>このスタイルを使う練習問題に対して、本全体の<a href="#解答"><code>exercises.solutions</code></a>を部分的に上書きします（ここで指定した項目だけが置き換わります）。</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>デジタル版での正誤フィードバック色と試行制限を設定します。<a href="#画面の色">画面の色</a>を参照してください。</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td><code>box</code>を指定しない（枠なしの）練習問題の上に入れるアキです。</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td><code>box</code>を指定しない（枠なしの）練習問題の下に入れるアキです。</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>選択肢、小問、正誤の文、組み合わせの項目など、各要素のあいだに取る縦のアキです。</td></tr>
   </tbody>
 </table>
 
 ### 番号
 
-`number`は練習問題の番号を設定します。形のない番号はメインカラーの太字で、後にピリオドが付きます。形のある番号は、メインカラーの円、四角、角丸の四角の中に白抜きで置かれ、後には何も付きません。
+`number`は問題番号の見た目と採番ルールを設定します。既定ではメインカラーの太字で末尾にピリオドが付きます（`1.`）が、`shape`を指定すると、メインカラーの円や四角のバッジの中に白抜き文字で収まり、末尾の記号は付きません。
 
 <table>
   <thead>
@@ -87,25 +91,25 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>番号を印刷します。印刷しなくても番号は数えられます。</td></tr>
-    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>番号の前に置く語です。<code>true</code>なら文書の言語の語（練習、Exercise、Ejercicio、Exercice、Übung、练习、تمرين など）、文字列ならその語そのもの（<code>'問題'</code>）です。</td></tr>
-    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>番号を囲む形です。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>形があれば白、なければメインカラー</td><td>番号の色です。</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>形の塗りです。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>周囲のテキスト</td><td>番号のフォントファミリーです。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>番号のサイズです。emは指示文に対する値です。</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>600以上で太字になります。</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>、形があればなし</td><td>形のない番号とその語の後に印刷する文字です：<code>'.'</code>、<code>')'</code>、<code>'、'</code>。</td></tr>
-    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>番号の中身です。<code>&#123;n&#125;</code>は練習問題の番号、<code>&#123;h1&#125;</code>と<code>&#123;h2&#125;</code>は章と節の番号です（<code>'&#123;h1&#125;.&#123;n&#125;'</code>なら3.4と印刷されます）。</td></tr>
-    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>番号を振り直す見出しのレベルです。<code>'never'</code>なら本全体で通し番号になります。</td></tr>
-    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>スタイルが進めるカウンターです。同じカウンターを指定したスタイルは番号を共有し、独自のカウンター（<code>'review'</code>）を持つスタイルは自分の練習問題を別に数えます。</td></tr>
-    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td><code>&#123;n&#125;</code>の数字の種類で、リソースのカウンターと同じ値をとります：<code>'roman-upper'</code>、<code>'alpha-lower'</code>、<code>'simp-chinese-informal'</code>（一、二）、<code>'circled-decimal'</code>（①、②）、<code>'arabic-indic'</code>など。</td></tr>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>番号を表示するかどうかを指定します。非表示にしても内部のカウンターは進みます。</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>番号の前に添えるラベル語です。<code>true</code>にすると文書の言語に応じた語（練習、Exercise、Ejercicio、Exercice、Übung、练习、تمرين など）が入り、文字列を渡せばその語（例：<code>'問題'</code>）がそのまま使われます。</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>番号を囲むバッジの形状です。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>形があれば白、なければメインカラー</td><td>番号の文字色です。</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>バッジの背景の塗り色です。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>周囲のテキスト</td><td>番号に使うフォントファミリーです。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>番号の文字サイズです。<code>em</code>は指示文の文字サイズを基準にします。</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>フォントの太さ（ウェイト）です。600以上で太字として描画されます。</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>、形があればなし</td><td>バッジなしの番号やラベルの後ろに付ける記号です（例：<code>'.'</code>、<code>')'</code>、<code>'、'</code>）。</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>番号の表示テンプレートです。<code>&#123;n&#125;</code>は問題番号、<code>&#123;h1&#125;</code>や<code>&#123;h2&#125;</code>は章・節の番号に展開されます（たとえば<code>'&#123;h1&#125;.&#123;n&#125;'</code>なら「3.4」と出力されます）。</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>連番を1に振り直す見出しレベルです。<code>'never'</code>を指定すると書籍全体で通し番号になります。</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>このスタイルが進めるカウンター名です。同じ名前を指定したスタイル同士は番号を共有し、<code>'review'</code>など別の名前を付ければ独立した系統で採番できます。</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td><code>&#123;n&#125;</code>に使う数字・記号の表記形式で、リソースカウンターと同じ指定が使えます（<code>'roman-upper'</code>、<code>'alpha-lower'</code>、<code>'simp-chinese-informal'</code>（一、二）、<code>'circled-decimal'</code>（①、②）、<code>'arabic-indic'</code>など）。</td></tr>
   </tbody>
 </table>
 
 ### 指示文
 
-`instruction`は練習問題の先頭の段落を設定します。未設定の項目は本文のものを使います。
+`instruction`は、練習問題の冒頭に置く指示文（リード文）の書式を設定します。指定を省略した項目は本文の設定をそのまま引き継ぎます。
 
 <table>
   <thead>
@@ -118,16 +122,16 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>指示文を太字にします。</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>イタリックにします。問題番号は正体のままです。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>本文の色</td><td>指示文の色で、太字の部分にも適用されます。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>本文のフォント</td><td>指示文のフォントファミリーです。明朝の本文にゴシックの指示文を組むのは、教科書でよく見る組み方です。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>本文のサイズ</td><td>指示文のサイズです。</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>指示文をイタリックにします。問題番号自体は正体のまま保たれます。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>本文の色</td><td>指示文の文字色です。文中の太字部分にもこの色が適用されます。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>本文のフォント</td><td>指示文のフォントファミリーです。本文を明朝体にしつつ、指示文だけをゴシック体にして視認性を高める組み方は、日本の教科書や問題集でも定番のスタイルです。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>本文のサイズ</td><td>指示文の文字サイズです。</td></tr>
   </tbody>
 </table>
 
 ### 選択肢
 
-`options`は選択問題（<code>- [ ] …</code>）の選択肢を設定します。
+`options`は、選択問題（`- [ ] …`）の記号、チェック用の印、段組みなどのレイアウトを設定します。
 
 <table>
   <thead>
@@ -139,21 +143,21 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>言語による</td><td>選択肢の数え方です：<code>'alpha-lower'</code>（a、b、c）、中国語では<code>'alpha-upper'</code>（A、B、C）、日本語では<code>'katakana'</code>（ア、イ、ウ）、アラビア語では<code>'abjad'</code>（أ、ب、ج）。ほかに<code>'decimal'</code>、<code>'katakana-iroha'</code>、<code>'circled-decimal'</code>なども使えます。<code>'none'</code>なら記号を印刷しません。</td></tr>
-    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>記号の前に置く文字です。(a)にするなら<code>'('</code>です。</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>。中国語では<code>'.'</code>、日本語ではなし</td><td>記号の後に置く文字です。</td></tr>
-    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>選択肢の前に置く、印を付けるための四角または丸です。<code>'none'</code>のときは、読者は記号を○で囲みます。</td></tr>
-    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>は1行に1つの選択肢を置き、折り返した行を本文の頭にそろえて下げます。<code>'row'</code>は選択肢を横に並べます。ブロックの<code>columns=n</code>でも横に並びます。</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td>すべて</td><td><code>'row'</code>レイアウトで1行に置く選択肢の数です（6まで）。</td></tr>
-    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>選択肢を並べ替えて印刷します。順番はどの出力でも、略解でも同じです。</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>問いのない選択肢の、本文の端からの字下げです。</td></tr>
-    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>日本や中国のテストのように、各問いの末尾に記号を書き込む括弧<code>（　）</code>を置きます。教師用の版ではこの中に記号が書き込まれます。</td></tr>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>言語による</td><td>選択肢の記号に使う連番の種類です。ラテン文字圏では<code>'alpha-lower'</code>（a、b、c）、中国語では<code>'alpha-upper'</code>（A、B、C）、日本語では<code>'katakana'</code>（ア、イ、ウ）、アラビア語では<code>'abjad'</code>（أ、ب、ج）が既定になります。ほかにも<code>'decimal'</code>、<code>'katakana-iroha'</code>、<code>'circled-decimal'</code>などが指定でき、<code>'none'</code>にすると記号を出力しません。</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>記号の前に付ける文字です。<code>(a)</code>のようにしたい場合は<code>'('</code>を指定します。</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>。中国語では<code>'.'</code>、日本語ではなし</td><td>記号の後ろに付ける文字です。</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>選択肢の前に配置するチェック用の四角（<code>'box'</code>）や丸（<code>'circle'</code>）の印です。<code>'none'</code>のときは記号を直接丸で囲む形式になります。</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>は1行に1つずつ縦に並べ、折り返した行を本文の頭に揃えてぶら下げます。<code>'row'</code>は選択肢を横に並べて配置します。ブロック側の<code>columns=n</code>属性でも横並びになります。</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>すべて</td><td><code>'row'</code>レイアウトで1行に並べる選択肢の数です（最大6まで）。</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>印刷版・デジタル版・解答集のすべてで一貫した順序を保ったまま、選択肢をランダムに並べ替えます。</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>設問文がなく選択肢だけが並ぶ場合に、版の始端から下げる字下げ量です。</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>日本や中国のテスト形式でよく使われるように、各小問の末尾に記号を書き込む括弧<code>（　）</code>を配置します。教師用版ではこの括弧内に正解の記号が印刷されます。</td></tr>
   </tbody>
 </table>
 
 ### 空欄
 
-`blank`は、児童・生徒用の本文での`[[…]]`の印刷のしかたを設定します。答えの大きさのスペースに線、点線、四角のいずれかを描き、答えそのものは描きません。
+`blank`は、生徒用版の本文に現れる穴埋めの空欄（`[[…]]`）の組み方を設定します。実際の解答は伏せたまま、書き込むスペースとして下線・点線・四角枠・空白のいずれかを出力します。
 
 <table>
   <thead>
@@ -165,18 +169,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>書き込む線、点線、四角、何もないスペースのいずれかです。</td></tr>
-    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>は練習問題のすべての空欄をいちばん長い答えの幅にそろえるので、空欄の長さから答えが分かりません。<code>'answer'</code>は各空欄をその答えの幅にします。長さを指定すると、すべての空欄がその幅になります。空欄に付けた<code>&#123;width=N&#125;</code>はこの設定より優先されます。</td></tr>
-    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>答えの幅に足すスペースで、全角単位です。</td></tr>
-    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>空欄の最小の幅です。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>黒</td><td>線、点線、四角の色です。設定すると、印を付ける四角と丸、語群の語の枠もこの色になります（未設定ならメインカラーです）。</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>線の太さです。</td></tr>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>空欄の見た目です。実線の下線、点線、四角い枠、線なしの空白から選びます。</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>にすると同じ練習問題内のすべての空欄がいちばん長い解答の幅に揃うため、枠の長さから答えを推測できなくなります。<code>'answer'</code>は各空欄をそれぞれの正解の幅に合わせ、長さを直接指定すればすべての空欄が固定幅になります。なお、個別の空欄に付けた<code>&#123;width=N&#125;</code>はこの設定より優先されます。</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>計測した解答の幅に追加する記入用のゆとりです。全角幅（em）を基準に指定します。</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>短い答えでも記入しやすいように確保する空欄の最小幅です。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>黒</td><td>下線・点線・四角枠の色です。明示的に指定すると、選択肢のチェック枠や語群チップの枠線にも同じ色が使われます（未指定時はメインカラー）。</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>下線や枠線の太さ（線幅）です。</td></tr>
   </tbody>
 </table>
 
 ### 正誤
 
-`trueFalse`は正誤問題の文の末尾、または文の前に置く答えを設定します。
+`trueFalse`は、正誤問題で各文の末尾または文頭に添える解答欄の記号と見た目を設定します。
 
 <table>
   <thead>
@@ -188,15 +192,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>言語による</td><td>2つの答えです。日本語では ○ ×、英語では<code>['T', 'F']</code>、スペイン語、カタルーニャ語、フランス語、イタリア語、ポルトガル語では V F、ドイツ語では R F、中国語では √ ×、アラビア語では صح خطأ、ギリシャ語では Σ Λ、ロシア語では В Н で、キリル文字で書くほかのスラブ系言語にもそれぞれの記号があります。</td></tr>
-    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>は行末に、それぞれの記号と印を付ける四角を並べます。<code>'bracket'</code>は答えを書き込む空欄を1つ置きます。</td></tr>
-    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>四角やかっこの位置です。<code>'end'</code>は行末、<code>'start'</code>は文の前で、ブラジルの教科書の <code>( ) frase</code> の形です。</td></tr>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>言語による</td><td>正誤を表す2つの記号の組です。日本語では ○ ×、英語では<code>['T', 'F']</code>、スペイン語・カタルーニャ語・フランス語・イタリア語・ポルトガル語では V F、ドイツ語では R F、中国語では √ ×、アラビア語では صح خطأ、ギリシャ語では Σ Λ、ロシア語では В Н、その他キリル文字を使うスラブ系言語でも各言語の記号が既定値になります。</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>は行末に両方の記号とチェック枠を並べて配置し、<code>'bracket'</code>は記号を書き込むための空欄を1つ置きます。</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>解答欄を置く位置です。<code>'end'</code>は行末揃え、<code>'start'</code>はブラジルの教材などで見られる<code>( ) frase</code>のように文の前に配置します。</td></tr>
   </tbody>
 </table>
 
 ### 線で結ぶ問題
 
-`match`は組を作る練習問題を設定します。
+`match`は、左右の2列を組み合わせて結ぶ問題（マッチング問題）の体裁を設定します。
 
 <table>
   <thead>
@@ -208,16 +212,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>は2つの列の各項目の横に点を置き、線で結ばせます。<code>'letters'</code>は右の列に記号を付け、左の各項目の横に記号を書き込む空欄を置きます。</td></tr>
-    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>2つの列の間のアキです。</td></tr>
-    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>点の直径です。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>点と語群の枠の色です。</td></tr>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>は左右の各項目の横に結び点を置き、線でつなぐ形式にします。<code>'letters'</code>は右列の項目に記号を振り、左列の各項目の横にその記号を書き込む空欄を置きます。</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>左右2つの列のあいだに空ける水平方向の間隔です。</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>結び点の直径です。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>結び点の色です（語群ボックスの既定の枠色にも使われます）。</td></tr>
   </tbody>
 </table>
 
 ### 語群
 
-`bank`は、`bank`または<code>::bank[…]</code>を付けた穴埋めと、すべての分類問題の語の囲みを設定します。囲みは`::bank`の行を書いた位置に、行がなければ指示文の下に印刷されます。
+`bank`は、`bank`属性や`::bank[…]`を使った穴埋め問題、およびすべての分類問題に表示する語群ボックスを設定します。語群ボックスは`::bank`を書いた位置に配置され、記述がなければ指示文のすぐ下に自動で出力されます。
 
 <table>
   <thead>
@@ -229,15 +233,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>box</code></td><td><code>string</code></td><td><code>match</code>の色の枠</td><td>語群の囲みにする<code>calloutStyles</code>のidです。</td></tr>
-    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>語を並べ替える（乱数の種による）か、文書の言語の辞書順に並べるか、書いた順のままにするかです。</td></tr>
-    <tr><td><code>separator</code></td><td><code>string</code></td><td>全角スペース</td><td>2つの語の間に置く文字です。各語は細い枠のチップに組まれます。</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td><code>match</code>の色の枠</td><td>語群を囲む枠に使う<code>calloutStyles</code>のIDです。</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>語の並べ方です。乱数シードによるシャッフル（<code>'shuffle'</code>）、文書のロケールに基づく辞書順（<code>'alpha'</code>）、原稿に書いた順（<code>'written'</code>）から選びます。</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>全角スペース</td><td>各語のあいだに挟む区切り文字です（それぞれの語は細い枠付きのチップとして組まれます）。</td></tr>
   </tbody>
 </table>
 
 ### 書き込み欄
 
-`area`は、記述問題の下、語順の並べ替えの文の下、分類問題の列の中に置く書き込み欄を設定します。
+`area`は、記述式問題の下、語順整序の文の下、および分類問題の列内に設ける手書き用の解答スペースを設定します。
 
 <table>
   <thead>
@@ -249,17 +253,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>罫線、点の列、方眼、フランスのセイエス罫、田字格のマス、空の枠、何もないスペースのいずれかです。ブロックの<code>area</code>はこの設定より優先されます。</td></tr>
-    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>書き込み欄の行数です。ブロックの<code>lines</code>はこの設定より優先されます。</td></tr>
-    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>本文の行送りの1.35倍（マス目では1.2倍）</td><td>2本の線の間隔です。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>薄いグレー</td><td>罫の色です。</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>罫の太さです。</td></tr>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>書き込み欄の罫線の種類です。横罫線（<code>'lines'</code>）、ドット罫（<code>'dots'</code>）、方眼（<code>'grid'</code>）、フランス式のセイエス罫（<code>'seyes'</code>）、漢字練習用の田字格（<code>'tianzige'</code>）、空の囲み枠（<code>'box'</code>）、罫なし空白（<code>'none'</code>）から選びます。ブロック側の<code>area</code>属性が優先されます。</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>書き込み欄の高さ（行数）です。ブロック側の<code>lines</code>属性が優先されます。</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>本文の行送りの1.35倍（マス目では1.2倍）</td><td>罫線同士の縦の間隔です。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>薄いグレー</td><td>罫線や方眼の色です。</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>罫線の太さ（線幅）です。</td></tr>
   </tbody>
 </table>
 
 ### マス目
 
-`grid`は、言葉さがし、クロスワード、筆算のマスを設定します。
+`grid`は、言葉探し、クロスワードパズル、筆算で使うマス目（グリッド）の寸法と文字組みを設定します。
 
 <table>
   <thead>
@@ -271,20 +275,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>マスの一辺です。筆算のますはその0.8倍です。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>本文のフォント</td><td>文字と数字のフォントファミリーです。 点で結ぶ組み合わせ問題の項目にも使います。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>マスの一辺の0.58倍</td><td>文字と数字の大きさです。emは本文の文字サイズです。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>本文の色</td><td>文字と数字の色です。</td></tr>
-    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>中間のグレー</td><td>マスの罫の色です。</td></tr>
-    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>マスの罫の太さです。</td></tr>
-    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>クロスワードで、どの語も使わないマスの塗りです。設定しなければ、語のあるマスだけを印刷します。</td></tr>
-    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>言葉さがしとクロスワードの文字を、文書の言語の規則で大文字にします。かなと漢字には影響しません。</td></tr>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>正方形マス1つ分の一辺のサイズです。筆算では自動的にこの0.8倍に縮小されます。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>本文のフォント</td><td>マス内の文字や数字に使うフォントファミリーです。点結び問題の項目にも使われます。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>マスの一辺の0.58倍</td><td>マス内の文字や数字のサイズです。<code>em</code>は本文の文字サイズを基準にします。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>本文の色</td><td>マス内の文字や数字の色です。</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>中間のグレー</td><td>マス目の罫線の色です。</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>マス目の罫線の太さです。</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>クロスワードで文字を入れない黒マスの塗りつぶし色です。未指定の場合は文字が入るマスだけを描画します。</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>言葉探しとクロスワードの文字を、文書の言語ルールに従って大文字に変換します。ひらがな・カタカナ・漢字には影響しません。</td></tr>
   </tbody>
 </table>
 
 ### 筆算
 
-`arithmetic`は筆算を設定します。
+`arithmetic`は、四則演算の筆算やわり算のレイアウトを国や地域の学校教育の書式に合わせて調整します。
 
 <table>
   <thead>
@@ -296,16 +300,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>言語による</td><td>わり算の筆算の書き方です。<code>'bracket'</code>は、わる数をわられる数の左に、厂の形の線をわられる数の上にかけ、商をいちばん上に書きます（日本語、英語、中国語、アラビア語、独自の書き方を持たない言語）。<code>'potence'</code>は、わる数をわられる数の右の L 字の下に、商をわる数の下に書きます（スペイン語、カタルーニャ語、フランス語、イタリア語、ポルトガル語）。<code>'inline'</code>は<code>864 : 4 =</code>と書いて商を同じ行に置き、途中の計算をその下に書きます（ドイツ語）。</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>1行に並べる計算の数です。段が狭ければ減らします。</td></tr>
-    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>かける数が2けた以上のかけ算は、0でない位ごとに部分積を1行ずつ、1けたずつ左にずらして書き、2本目の線の下に答えを書きます。<code>false</code>は答えだけにします。</td></tr>
-    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>言語による</td><td>わり算の筆算の下に途中の式のためにあける行です。<code>'products'</code>は各段の積とひいた残りで1段2行、<code>'remainders'</code>はひき算を暗算して残りだけを書き1段1行です（スペイン語・カタルーニャ語・イタリア語）。商のその位が0の段は行をとりません。</td></tr>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>言語による</td><td>わり算の筆算の組み方です。<code>'bracket'</code>は、わる数を左、わられる数を厂形の線の内側に置き、商をその上に書く形式です（日本語、英語、中国語、アラビア語など）。<code>'potence'</code>は、わる数を右側のL字枠の中に、商をその下に書く形式です（スペイン語、カタルーニャ語、フランス語、イタリア語、ポルトガル語）。<code>'inline'</code>は<code>864 : 4 =</code>と横に並べて商を同じ行に書き、途中の計算をその下に展開するドイツ式です。</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>1行に横並びで配置する問題の最大数です。段幅が狭い場合は自動的に減ります。</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>2けた以上のかけ算の筆算で、0以外の位ごとに1けたずつ左へずらした部分積の行と、答えを書くための2本目の横線を確保します。<code>false</code>にすると最終的な答えの行だけを置きます。</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>言語による</td><td>わり算の筆算で途中の計算を書くために確保する行数です。<code>'products'</code>は各段の積とひいた残りの2行分を確保し、<code>'remainders'</code>はひき算を暗算して残りだけを書く1行分を確保します（スペイン語・カタルーニャ語・イタリア語）。商のその位が<code>0</code>になる段では行を取りません。</td></tr>
   </tbody>
 </table>
 
 ### 難易度
 
-`level`は、ブロックの`level`が番号の後に小さめのサイズで印刷する印を設定します。
+`level`は、ブロックの`level`属性で指定した難易度を問題番号の後ろに小さく表示するマークを設定します。
 
 <table>
   <thead>
@@ -317,16 +321,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>達したレベルの印です：<code>'★'</code>、<code>'■'</code>。</td></tr>
-    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>達していないレベルの印です。<code>''</code>なら何も印刷しません。</td></tr>
-    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>いちばん高いレベルです。<code>max: 3</code>で<code>level=2</code>なら ●●○ と印刷されます。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>印の色です。</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>到達しているレベルを表す記号です（例：<code>'★'</code>、<code>'■'</code>）。</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>残りのレベルを表す記号です。空文字<code>''</code>にすると塗りつぶし記号だけを表示します。</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>難易度の最大段階数です。たとえば<code>max: 3</code>で<code>level=2</code>なら ●●○ と表示されます。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>難易度マークの色です。</td></tr>
   </tbody>
 </table>
 
 ### アイコン
 
-`icons`は、idを活動アイコン（話す、書く、ペアで取り組む、聞く、電卓を使う）に対応させます。ブロックが`icon="pair"`のように指定すると、番号の後に印刷されます。
+`icons`は、学習活動の種別（話す、書く、ペアワーク、リスニング、電卓使用など）を示すアイコンをIDごとに登録するテーブルです。ブロックに`icon="pair"`のように書くと、問題番号の直後にアイコンが表示されます。
 
 <table>
   <thead>
@@ -338,20 +342,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>印刷する文字です：<code>'✎'</code>、<code>'🎧'</code>、アイコンフォントのグリフ。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>アイコンフォントのファミリーです。</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>表示する文字や絵文字です（例：<code>'✎'</code>、<code>'🎧'</code>、アイコンフォントのグリフ）。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>アイコンフォントを使う場合のフォントファミリーです。</td></tr>
     <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>アイコンの色です。</td></tr>
-    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>アイコンにするビットマップまたはSVGのリソースです。</td></tr>
-    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>スクリーンリーダーとタグ付きPDFのための、アイコンの意味です。</td></tr>
-    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>アイコンの高さ（指示文の em 単位）。既定は大文字の高さです。番号が図形に入っているとき（<code>number.shape</code>）は、アイコンは図形と同じ高さで同じ帯に並びます。サイズを指定したアイコンは図形の中央にそろえます。</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>文字の代わりにアイコンとして使う画像（ビットマップまたはSVG）のリソースIDです。</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>スクリーンリーダーやタグ付きPDFに埋め込む代替テキスト（アイコンの意味）です。</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>指示文フォントの<code>em</code>を単位としたアイコンの高さです（既定値はおおよそ大文字の高さに相当します）。番号が図形バッジに入っている場合（<code>number.shape</code>）、サイズ未指定のアイコンはバッジと同じ高さ・同じ帯に揃い、サイズを指定した場合はバッジの上下中央に揃えられます。</td></tr>
   </tbody>
 </table>
 
-アイコンは番号の後にインラインの記号として印刷されます。`resourceId`があればその画像、なければ`fontFamily`と`color`（未指定なら本文の色）で`glyph`を組みます。指示文のベースラインに立ち、高さは`size` em で、その位置で`alt`が読み上げられます。
+アイコンは問題番号のすぐ後ろにインライン要素として配置され、指示文のベースラインに沿って`size` emの高さで組まれます。`resourceId`が指定されていればその画像を描画し、指定がなければ`fontFamily`と`color`（未設定なら本文色）で`glyph`を組みます。音声読み上げなどの支援技術向けには、その位置で`alt`のテキストが出力されます。
 
 ### 答えの表示
 
-`answers`は、答えが現れるすべての場所での答えの見た目を設定します。教師用の版、`example`の練習問題で例として答えた項目、○の囲みと塗った四角、組を結ぶ線、マスの中の文字と数字です。
+`answers`は、教師用版、`example`属性を付けた解答例、選択問題の○や塗りつぶし、線結びの解答線、クロスワードや筆算の答えなど、解答が誌面に表示されるすべての箇所の見た目を制御します。
 
 <table>
   <thead>
@@ -363,15 +367,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>（赤紫）</td><td>答えの色で、教師用の本の朱書きにあたります。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>本文のフォント</td><td>答えのフォントです。手書き風の書体がよく使われます。</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>空欄の答えをイタリックにします。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>（赤紫）</td><td>解答の表示色です。従来の教師用指導書における朱書きに相当します。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>本文のフォント</td><td>解答に使うフォントファミリーです。手書き風の書体を選ぶと、模範解答らしい自然な仕上がりになります。</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>穴埋め空欄の中に表示する解答をイタリックにします。</td></tr>
   </tbody>
 </table>
 
 ### 画面の色
 
-`digital`は、HTMLビューアー、EPUBの本、SCORMパッケージで答え合わせをした答えの見せ方と、そのスタイルの練習問題での1回の解答の制限を、本全体の設定に優先して設定します（[評価](#評価)を参照）。
+`digital`は、HTMLビューアー、EPUB、SCORMパッケージといったインタラクティブなデジタル版での正誤フィードバック色を調整します。また、特定のスタイルにだけ本全体とは異なる試行回数制限を設けたい場合にも使います（[評価](#評価)を参照）。
 
 <table>
   <thead>
@@ -383,15 +387,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>緑（<code>#1e8e3e</code>）</td><td>正しい答えの色です。</td></tr>
-    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>赤（<code>#c5221f</code>）</td><td>まちがった答えの色です。</td></tr>
-    <tr><td><code>maxChecks</code>、<code>reset</code>、<code>maxResets</code>、<code>showSolution</code></td><td></td><td>本全体の設定</td><td>そのスタイルの練習問題での1回の解答の制限です。本全体の練習とは別に、テスト用のスタイルを作るときに使います。<a href="#評価">評価</a>を参照してください。</td></tr>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>緑（<code>#1e8e3e</code>）</td><td>正解時のハイライト色です。</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>赤（<code>#c5221f</code>）</td><td>不正解時のハイライト色です。</td></tr>
+    <tr><td><code>maxChecks</code>、<code>reset</code>、<code>maxResets</code>、<code>showSolution</code></td><td></td><td>本全体の設定</td><td>このスタイル専用の試行回数・解答表示ルールです。通常の練習問題とは別に、採点付きのテスト用スタイルを作りたいときに便利です。<a href="#評価">評価</a>を参照してください。</td></tr>
   </tbody>
 </table>
 
 ## 本全体の設定
 
-`exercises`プロパティには本全体の設定が入ります。版、解答を印刷する場所、すべての並べ替えの乱数の種、画面の版です。`exercises`も`exerciseStyles`も設定しない本は、これまでどおりにレイアウトされ、ハッシュも変わりません。
+`exercises`プロパティでは、書籍全体に適用される練習問題の振る舞いを設定します。生徒用・教師用の版の切り替え、解答集の配置、並べ替えに使う乱数シード、デジタル版での操作性が主な項目です。なお、`exercises`と`exerciseStyles`をどちらも指定しない本では、レイアウトや出力ハッシュは一切影響を受けません。
 
 ```ts
 const config: PostextConfig = {
@@ -414,16 +418,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code>にすると、すべての答えをそれぞれの場所に<code>answers</code>の色で印刷します。児童・生徒用の本文から教師用の本ができます。</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>解答を印刷する場所と形です。<a href="#解答">解答</a>を参照してください。</td></tr>
-    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>すべての並べ替えの元になる値です。選択肢、右の列、順序の項目、語順の語句、語群、言葉さがしの埋め草の文字に使われます。テストの別の版を作るときに変えます。印刷、画面、略解の順番は一致したままです。</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>HTMLビューアーとEPUBの本の設定です。<a href="#画面での練習問題">画面での練習問題</a>を参照してください。</td></tr>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code>にすると、生徒用と同じ原稿からすべての正解をそれぞれの箇所に<code>answers</code>の色で印刷した「教師用版（指導書）」を生成できます。</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>解答集をどこにどのような形式で印刷するかを指定します。<a href="#解答">解答</a>を参照してください。</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>書籍全体のシャッフル処理に使う固定シード値です。選択肢の順番、線結びの右列、並べ替え問題、語順整序、語群、言葉探しのダミー文字がすべてこのシードで決定されます。試験の別バージョンを作りたいときに値を変更すれば、印刷版・デジタル版・解答集の整合性を保ったまま出題順だけを切り替えられます。</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>HTMLビューアー、EPUB、SCORM出力でのインタラクティブな振る舞いを設定します。<a href="#画面での練習問題">画面での練習問題</a>を参照してください。</td></tr>
   </tbody>
 </table>
 
 ### 解答
 
-`exercises.solutions`と、そのスタイルの練習問題についてこれに重ねるスタイルの`solutions`です。
+`exercises.solutions`で書籍全体の解答集の扱いを決め、特定のスタイルだけ変えたい場合は`exerciseStyles[].solutions`で個別に上書きできます。
 
 <table>
   <thead>
@@ -435,16 +439,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>：解答を印刷しません。<code>'after'</code>：各練習問題の後に小さい文字で印刷します。<code>'inverted'</code>：各練習問題の後に上下逆さまにして印刷します。<code>'chapterEnd'</code>：章末に<code>heading</code>の見出しの下に印刷します。<code>'directive'</code>：<code>:::solutions</code>の行のある場所に印刷します。</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>小さい文字の枠のない囲み</td><td>解答の囲みと、章の解答の一覧に使う<code>calloutStyles</code>のidです。</td></tr>
-    <tr><td><code>heading</code></td><td><code>string</code></td><td>文書の言語の語</td><td>章末の解答の見出しです：解答、Solutions、Soluciones、Solucions、Corrigés、Lösungen、Soluzioni、Gabarito、参考答案、الحلول。<code>:::solutions&#123;title="…"&#125;</code>の行では、その行の見出しが使われます。</td></tr>
-    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>：答えだけを印刷します（1 イ · 2 水）。<code>'full'</code>：略解の後に練習問題の<code>:::solution</code>を印刷します。</td></tr>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>：解答を印刷しません。<code>'after'</code>：各練習問題の直後に小さめの文字で出力します。<code>'inverted'</code>：各問題の直後に上下逆さまで印刷します。<code>'chapterEnd'</code>：章末に<code>heading</code>の見出しを付けてまとめます。<code>'directive'</code>：Markdown内の<code>:::solutions</code>を書いた位置に出力します。</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>小さい文字の枠のない囲み</td><td>解答ブロックや章末の解答一覧を囲むのに使う<code>calloutStyles</code>のIDです。</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>文書の言語の語</td><td>章末の解答一覧に付ける見出し語です（既定では言語に応じて「解答」「Solutions」「Soluciones」「Solucions」「Corrigés」「Lösungen」「Soluzioni」「Gabarito」「参考答案」「الحلول」になります）。<code>:::solutions&#123;title="…"&#125;</code>を書いた場合は、その属性の見出しが優先されます。</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>：簡潔に答えだけを並べます（例：<code>1 イ · 2 水</code>）。<code>'full'</code>：略解に続いて、各問題の<code>:::solution</code>ブロックにある詳しい解説もすべて印刷します。</td></tr>
   </tbody>
 </table>
 
 ### 画面での練習問題
 
-`exercises.digital`は、HTMLビューアー、EPUBの本、SCORMパッケージでの練習問題の動きを設定します。
+`exercises.digital`は、HTMLビューアー、EPUB、SCORMパッケージで読者が画面上から問題に取り組む際の挙動を設定します。
 
 <table>
   <thead>
@@ -456,18 +460,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>読者が答えられる練習問題にします。<code>false</code>なら印刷と同じ形で見せます。</td></tr>
-    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>読者の答えを本ごとにブラウザーに保存します。</td></tr>
-    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>：読者が求めたときに答え合わせをします。<code>'instant'</code>：答えるたびに答え合わせをします。</td></tr>
-    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>1回の解答で「答え合わせ」を押せる回数です。<code>0</code>：制限なし。<a href="#評価">評価</a>を参照してください。</td></tr>
-    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>「やり直す」を出します。答えを消して、新しい解答を始めます。</td></tr>
-    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>「やり直す」を使える回数です。<code>0</code>：制限なし。</td></tr>
-    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>バーが解答を出すタイミングです。</td></tr>
-    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>合格になる正解率で、採点対象の答えのうち正解のパーセントです。SCORMパッケージはこれに照らして合格か不合格かを報告します。<code>0</code>：なし。</td></tr>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>読者が画面上で直接入力・選択して答えられるようにします。<code>false</code>にすると印刷版と同じ静的な表示になります。</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>読者が入力した解答を書籍ごとにブラウザーへ保存します。</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>は読者が「答え合わせ」ボタンを押したときに採点し、<code>'instant'</code>は1項目答えるごとに即座に正誤を判定します。</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>1回の試行で「答え合わせ」ボタンを押せる上限回数です。<code>0</code>は無制限を意味します。<a href="#評価">評価</a>を参照してください。</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>入力内容をすべて消去して最初からやり直せる「やり直す」ボタンを表示します。</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>「やり直す」を使える上限回数です。<code>0</code>は無制限です。</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>ツールバーに解答を表示するボタンを出すタイミングを制御します。</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>SCORMパッケージがLMSへ合否を報告する際の合格ライン（採点対象項目のうち正解の割合、パーセント）です。<code>0</code>にすると合否判定を行いません。</td></tr>
   </tbody>
 </table>
 
-画面には独自の練習問題の設定を与えられます。`htmlViewer.overrides`は`exercises`と`exerciseStyles`も受け付け、HTMLビューアーがレイアウトする前に本の設定の上にマージします。こうして、印刷では解答を章末に置いたまま画面では隠したり、画面では使わない書き込み欄を外したりできます。
+印刷版とデジタル版で設定を使い分けることもできます。`htmlViewer.overrides`には`exercises`や`exerciseStyles`も渡せるため、HTMLビューアーの組版前に書籍の設定へ上書きマージされます。たとえば「印刷版では章末に解答集を載せるがWeb版では隠す」「画面入力では不要な手書き用の罫線を消し、空欄の最小幅を広げる」といった調整が手軽に行えます。
 
 ```ts
 const config: PostextConfig = {
@@ -482,7 +486,7 @@ const config: PostextConfig = {
 
 ### 評価
 
-既定では、練習問題は練習です。読者は何度でも答え合わせをし、やり直し、解答を見られます。4つの設定で練習問題をテストにできます。本全体については`exercises.digital`で、スタイルについてはそのスタイルの`digital`で設定し、スタイルの練習問題にはスタイルの設定が優先します。
+初期状態では、練習問題は何度でも気軽に試せる学習用モードとして動作します。読者は制限なく答え合わせをし、やり直し、いつでも解答を確認できます。テストや確認問題として運用したい場合は、次の4つの設定を組み合わせます。書籍全体に適用するときは`exercises.digital`に、特定のスタイルだけに適用するときはそのスタイルの`digital`に記述してください（スタイルの設定が優先されます）。
 
 ```ts
 const config: PostextConfig = {
@@ -494,9 +498,9 @@ const config: PostextConfig = {
 };
 ```
 
-- **`maxChecks`**：1回の解答で「答え合わせ」を押した回数を数えます。ボタンには残りの回数が出ます（「答え合わせ（残り2回）」）。使い切るとボタンは「答え合わせは終わりです」になり、答えは固定され、得点がバーに残ります。
-- <strong>`reset`</strong>と<strong>`maxResets`</strong>：「やり直す」は答えを消して新しい解答を始め、答え合わせの回数も元に戻ります。`maxResets: 1`なら最初からやり直せるのは1回で、解答は全部で2回になり、ボタンには残りの回数が出ます。`reset: false`にするとボタンがなくなります。
-- **`showSolution`**：`'always'`（いつも）、`'afterCheck'`（その回の解答の答え合わせをしたあと）、`'noChecksLeft'`（答え合わせを使い切ったか、答えがすべて正解だったあと）、`'never'`（出さない）。答え合わせの回数が制限されているときは、解答を見るとその回の解答は終わります。
-- **`passingScore`**：SCORMパッケージが合格か不合格かを判定する基準です（[SCORMパッケージ](/ja/docs/configuration-html-folio-epub#scormパッケージpostext-scorm)を参照）。
+- <strong>`maxChecks`</strong>：1回の試行で「答え合わせ」を押せる回数を制限します。ボタンには残り回数が表示され（「答え合わせ（残り2回）」）、回数を使い切ると「答え合わせは終わりです」に変わって入力がロックされ、その時点の得点がツールバーに残ります。
+- <strong>`reset`</strong>と<strong>`maxResets`</strong>：「やり直す」を押すと現在の入力がクリアされ、答え合わせの残り回数も回復した新しい試行が始まります。`maxResets: 1`ならやり直しが1回（合計2回挑戦）でき、ボタンに残り回数が表示されます。`reset: false`にするとボタン自体を非表示にできます。
+- <strong>`showSolution`</strong>：解答ボタンが有効になる条件を`'always'`（常に表示）、`'afterCheck'`（1回以上答え合わせをしたあと）、`'noChecksLeft'`（答え合わせを使い切ったか全問正解したあと）、`'never'`（非表示）から選びます。回数制限が有効な場合、解答を表示するとその回の試行は終了します。
+- <strong>`passingScore`</strong>：SCORMパッケージがLMSへ合否を判定して通知する際の基準点（%）です（[SCORMパッケージ](/ja/docs/configuration-html-folio-epub#scormパッケージpostext-scorm)を参照）。
 
-ボタンの文言は文書の言語に従います。`check: 'instant'`では「答え合わせ」ボタンがないので`maxChecks`は働きませんが、ほかの設定は有効です。使った答え合わせとやり直しの回数は、答えと一緒に保存されます。LMSでは、SCORMパッケージがそれをLMSに保存するので、どの端末でも同じ制限が続きます。HTMLページやEPUBの本では読者のブラウザーに保存され、ストレージを消した読者は最初からになります。
+ボタンのラベルはすべて文書の言語に合わせて自動でローカライズされます。`check: 'instant'`を有効にしている場合は「答え合わせ」ボタン自体が出ないため`maxChecks`は無効になりますが、ほかの評価設定はそのまま働きます。すでに使った答え合わせ回数ややり直し回数は解答データと一緒に保存されます。LMS上で動作するSCORMパッケージではプラットフォーム側に記録されるため端末を変えても制限が維持され、単体のHTMLやEPUBではブラウザーのローカルストレージに保存されます（サイトデータを消去するとリセットされます）。

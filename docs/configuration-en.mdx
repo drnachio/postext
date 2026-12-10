@@ -3,19 +3,19 @@
 export const metadata = {
   title: 'Postext Configuration',
   sidebarTitle: 'Configuration',
-  description: 'What a Postext configuration is, and where each group of settings is explained in the twenty pages of the reference',
+  description: 'How PostextConfig controls every aspect of your book, with a complete map to all twenty pages of the configuration reference',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '4 min',
   order: 4,
-  plainSummary: "This page opens the reference for every setting that controls how your pages look. One group of settings holds all the choices: page size, number of columns, fonts, text size, headings, boxes, colours and more. You only write the settings you want to change, because each one starts with a sensible value. The reference is split into twenty pages. The list on this page links every section, so jump to the part you need.",
+  plainSummary: "This page opens the configuration reference for every setting that controls how your book looks and behaves. A single configuration object covers page size, columns, typography, headings, boxes, colours, and output options. Every setting starts with a sensible default, so you only write the ones you want to override. Use the twenty-page index below to jump straight to the section you need.",
 };
 
 # Configuration
 
-**Every layout decision in Postext is driven by a single configuration object.**
+**One configuration object drives every typographic and layout decision in Postext.**
 
-`PostextConfig` controls page dimensions, column layout, body text typography, heading styles, the document language (`locale`), and more. Every property is optional — Postext ships with sensible defaults inspired by traditional book typography. You only need to specify what you want to change.
+`PostextConfig` brings together trim size, column geometry, body typography, heading hierarchy, document language (`locale`), colour palettes, and export settings in a single declarative structure. Every property is optional—Postext ships with defaults rooted in traditional book typography, so you only specify what your publication needs to change.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -28,128 +28,130 @@ const document = buildDocument(content, {
 });
 ```
 
-For an overview of how the engine processes this configuration, see the [Architecture](/en/docs/architecture) page.
+To see how the engine turns this configuration into laid-out pages, read [Architecture](/en/docs/architecture).
+
+<Illustration name="OutputTargetsMatrix" data='{"title":"A single configuration produces all five Postext outputs","desc":"One PostextConfig computes document geometry (VDT) and feeds Canvas, HTML, print PDF, EPUB 3, and the Folio 3D viewer.","caption":"Configure the book once and Postext renders it identically on screen and in print.","vdtTitle":"Your book (VDT)","vdtSub":"One shared geometry","targets":[{"name":"Canvas","sub":"Pixel-exact live preview in the browser","tag":"Live"},{"name":"HTML","sub":"Selectable, accessible text for the web","tag":"DOM"},{"name":"Print PDF","sub":"CMYK, bleeds, marks, and tagged PDF/UA","tag":"Print"},{"name":"EPUB 3","sub":"Fixed-layout or reflowable eBook","tag":"eBook"},{"name":"Folio 3D","sub":"Interactive 3D page-turning reader","tag":"WebGL"}]}' />
 
 
 ## Index
 
-The reference is split into twenty pages. Each group below is one page, followed by the sections it holds.
+The configuration reference spans twenty focused pages. Each heading below opens one reference page, followed by the settings covered inside it.
 
 **[Page and layout](/en/docs/configuration-page-layout)**
 
-- [Page](/en/docs/configuration-page-layout#page) — size, margins, baseline grid, cut lines, [numbering](/en/docs/configuration-page-layout#numbering), [binding](/en/docs/configuration-page-layout#binding).
-- [Layout](/en/docs/configuration-page-layout#layout) — column count, gutters, rules, [vertical writing](/en/docs/configuration-page-layout#vertical-writing).
-- [Die-cuts](/en/docs/special-inks-die-cuts#die-cuts) — `dieCuts`: holes cut through one or more leaves, rounded corners and shaped books, with text kept clear of each hole. The guide is [Special inks and die-cuts](/en/docs/special-inks-die-cuts), which also covers the finishes of spot inks (`finish`) and the die line (`print.dieLine`).
-- [Print covers](/en/docs/print-covers) — `production`: the versions a book is printed in, each with its binding, ISBN and spine, and the printer's binding and paper profiles; `cover`: the design of the cover sheet, its text boxes and its finishes.
+- [Page](/en/docs/configuration-page-layout#page) — trim size, margins, baseline grid, crop and cut lines, [numbering](/en/docs/configuration-page-layout#numbering), and [binding](/en/docs/configuration-page-layout#binding).
+- [Layout](/en/docs/configuration-page-layout#layout) — column count, gutters, column rules, and [vertical writing](/en/docs/configuration-page-layout#vertical-writing).
+- [Die-cuts](/en/docs/special-inks-die-cuts#die-cuts) — `dieCuts` for cutouts through one or more leaves, rounded corners, and shaped books, keeping text clear of every opening. See [Special inks and die-cuts](/en/docs/special-inks-die-cuts) for spot-ink finishes (`finish`) and die lines (`print.dieLine`).
+- [Print covers](/en/docs/print-covers) — `production` for print editions (binding, ISBN, spine width, and printer binding and paper profiles) and `cover` for wraparound cover geometry, text boxes, and finishes.
 
 **[Headers and footers](/en/docs/configuration-headers-footers)**
 
-- [Headers & footers](/en/docs/configuration-headers-footers#headers--footers) — the text, rule, box and image elements of every page, with placeholders, parity, page roles and placement.
+- [Headers & footers](/en/docs/configuration-headers-footers#headers--footers) — text, rules, boxes, and images placed on every page, controlled by placeholders, recto/verso parity, page roles, and placement.
 
 **[Body text](/en/docs/configuration-text)**
 
-- [Body text](/en/docs/configuration-text#body-text) — typography, justification and line breaking, [blockquotes](/en/docs/configuration-text#blockquotes), [verse](/en/docs/configuration-text#verse), [tab stops](/en/docs/configuration-text#tab-stops) and [drop caps](/en/docs/configuration-text#drop-caps).
+- [Body text](/en/docs/configuration-text#body-text) — typography, justification and line breaking, [blockquotes](/en/docs/configuration-text#blockquotes), [verse](/en/docs/configuration-text#verse), [tab stops](/en/docs/configuration-text#tab-stops), and [drop caps](/en/docs/configuration-text#drop-caps).
 
 **[Hyphenation and language](/en/docs/configuration-language)**
 
-- [Hyphenation](/en/docs/configuration-language#hyphenation) — hyphenation patterns, words kept whole, ragged text.
-- [Document language](/en/docs/configuration-language#document-language) — the top-level `locale`, which sets the hyphenation fallback, the built-in resource types, the continuation strings of tables and split callouts, and the language tagged in an accessible PDF; the [digits](/en/docs/configuration-language#document-digits) (`numerals`) and the [text direction](/en/docs/configuration-language#text-direction) (`direction`) it implies; and the [languages and scripts](/en/docs/configuration-language#languages-and-scripts) Postext sets. The guide to right-to-left books is [Arabic layout](/en/docs/arabic-layout), and the one to Russian and the other Cyrillic languages [Cyrillic layout](/en/docs/cyrillic-layout).
-- [Languages and scripts](/en/docs/configuration-language#languages-and-scripts) — the writing systems Postext sets, and the pages that explain each.
-- [Arabic text](/en/docs/configuration-language#arabic-text) — shaping, kashida, vowel marks and digits of Arabic text.
+- [Hyphenation](/en/docs/configuration-language#hyphenation) — hyphenation dictionaries, protected words kept whole, and ragged-edge settings.
+- [Document language](/en/docs/configuration-language#document-language) — top-level `locale` driving fallback hyphenation, built-in resource labels, continuation strings for split tables and callouts, accessible PDF language tags, implied [digits](/en/docs/configuration-language#document-digits) (`numerals`), and [text direction](/en/docs/configuration-language#text-direction) (`direction`), plus the [languages and scripts](/en/docs/configuration-language#languages-and-scripts) Postext supports. For script-specific guides, see [Arabic layout](/en/docs/arabic-layout) and [Cyrillic layout](/en/docs/cyrillic-layout).
+- [Languages and scripts](/en/docs/configuration-language#languages-and-scripts) — every writing system Postext sets, with links to dedicated guides for each.
+- [Arabic text](/en/docs/configuration-language#arabic-text) — contextual shaping, kashida justification, vowel marks, and numeral options for Arabic text.
 
 **[Headings](/en/docs/configuration-headings)**
 
-- [Headings](/en/docs/configuration-headings#headings) — shared defaults and H1–H6 overrides.
+- [Headings](/en/docs/configuration-headings#headings) — shared heading defaults and level-by-level overrides for H1–H6.
 
 **[Widows, orphans and balancing](/en/docs/configuration-page-flow)**
 
-- [Orphans, widows, runts, and keep-together rules](/en/docs/configuration-page-flow#orphans-widows-runts-and-keep-together-rules) — `bodyText` keys that keep lines and blocks together across a column break.
-- [Column balancing](/en/docs/configuration-page-flow#column-balancing) — the levers that make every column end level, in editorial order.
+- [Orphans, widows, runts, and keep-together rules](/en/docs/configuration-page-flow#orphans-widows-runts-and-keep-together-rules) — `bodyText` rules that keep lines and related blocks together across column and page breaks.
+- [Column balancing](/en/docs/configuration-page-flow#column-balancing) — editorial levers that bring column bottoms level, applied in priority order.
 
 **[Lists and maths](/en/docs/configuration-lists-math)**
 
-- [Unordered lists](/en/docs/configuration-lists-math#unordered-lists) and [Ordered lists](/en/docs/configuration-lists-math#ordered-lists) — bullets, numbering, nesting.
-- [Math](/en/docs/configuration-lists-math#math) — LaTeX rendering, scale, colour, margins.
+- [Unordered lists](/en/docs/configuration-lists-math#unordered-lists) and [Ordered lists](/en/docs/configuration-lists-math#ordered-lists) — bullet styles, numbering schemes, and nesting.
+- [Math](/en/docs/configuration-lists-math#math) — LaTeX rendering, scale, colour, and vertical margins.
 
 **[Notes and references](/en/docs/configuration-notes-references)**
 
-- [Footnotes](/en/docs/configuration-notes-references#footnotes) — `footnotes`: where the notes cited with `[^id]` go, how they are numbered and how they look.
-- [Line numbers](/en/docs/configuration-notes-references#line-numbers) — `lineNumbers`: a number in the margin on every fifth line of verse, or of the text: what is counted, where the count starts again, and which side the numbers go on.
-- [Cross-references](/en/docs/configuration-notes-references#cross-references) — `crossRefs`: the words printed around the number or the page of a `:ref`, and its default style.
-- [Citations](/en/docs/configuration-notes-references#citations) — `citations`: the citation style, and the look of citations and of the bibliography.
-- [Links in print](/en/docs/configuration-notes-references#links-in-print) — `links`: what a printed page shows of a link's address: nothing, the address in parentheses, or a note with the address and a QR code; and the colour and underline of links in the outputs you choose.
-- [Table of contents](/en/docs/configuration-notes-references#table-of-contents) — what `:::toc` prints: entry typography, leaders, page numbers, author lines, part rows.
-- [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index) — what `:::index` prints: entry typography, indents, page-number separators and ranges, letter groups, sorting language.
+- [Footnotes](/en/docs/configuration-notes-references#footnotes) — `footnotes`: placement, numbering, and styling for notes cited with `[^id]`.
+- [Line numbers](/en/docs/configuration-notes-references#line-numbers) — `lineNumbers`: marginal line numbering (such as every fifth line of verse or prose), including counting scope, reset rules, and placement side.
+- [Cross-references](/en/docs/configuration-notes-references#cross-references) — `crossRefs`: phrasing templates around numbers and page references in `:ref`, plus default styling.
+- [Citations](/en/docs/configuration-notes-references#citations) — `citations`: citation format and typography for in-text citations and bibliographies.
+- [Links in print](/en/docs/configuration-notes-references#links-in-print) — `links`: how URLs appear in print (hidden, inline in parentheses, or as a note with the address and a QR code), plus link colour and underlines per output.
+- [Table of contents](/en/docs/configuration-notes-references#table-of-contents) — typography, dot leaders, page numbers, author lines, and part rows generated by `:::toc`.
+- [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index) — entry typography, indents, page-number separators and ranges, letter groups, and sorting locale for `:::index`.
 
 **[East Asian typography](/en/docs/configuration-east-asian)**
 
-- [East Asian typography](/en/docs/configuration-east-asian#east-asian-typography) — `cjk`: the regional conventions and line breaking of Chinese, Japanese and Korean text, how their justified lines are spread, punctuation widths and hanging, the space between Han and Latin, the character grid, upright numbers in vertical text, and the marks, ruby, warichu notes and kanbun marks. The guides to all of it are [Chinese layout](/en/docs/chinese-layout) and [Japanese layout](/en/docs/japanese-layout).
+- [East Asian typography](/en/docs/configuration-east-asian#east-asian-typography) — `cjk`: regional conventions and line breaking for Chinese, Japanese, and Korean; justification spacing, punctuation widths and hanging, Han–Latin spacing, character grids, upright numbers in vertical text, emphasis marks, ruby, warichu notes, and kanbun marks. See [Chinese layout](/en/docs/chinese-layout) and [Japanese layout](/en/docs/japanese-layout) for full guides.
 
 **[Resources and tables](/en/docs/configuration-resources)**
 
-- [Resource types](/en/docs/configuration-resources#resource-types) — typed numbering for figures, tables, and custom kinds.
-- [Table style](/en/docs/configuration-resources#table-style) (with [named table styles](/en/docs/configuration-resources#named-table-styles)) and [Caption style](/en/docs/configuration-resources#caption-style) — typography and decoration for table resources and their captions.
-- [Diagram style](/en/docs/configuration-resources#diagram-style) — recolouring embedded SVG diagrams in a single ink for spot-colour printing.
-- [Score style](/en/docs/configuration-resources#score-style) — `scoreStyle` and `scoreStyles`: staff size, music font, spacing and bar numbers of every music score.
-- [Video style](/en/docs/configuration-resources#video-style) — `videoStyle`: the play mark and the QR code printed over a video's poster, and what its players offer in the HTML viewer and in EPUB.
+- [Resource types](/en/docs/configuration-resources#resource-types) — independent numbering sequences for figures, tables, and custom resource kinds.
+- [Table style](/en/docs/configuration-resources#table-style) (with [named table styles](/en/docs/configuration-resources#named-table-styles)) and [Caption style](/en/docs/configuration-resources#caption-style) — typography, borders, and captions for tabular resources.
+- [Diagram style](/en/docs/configuration-resources#diagram-style) — recolouring embedded SVG diagrams into a single ink for spot-colour printing.
+- [Score style](/en/docs/configuration-resources#score-style) — `scoreStyle` and `scoreStyles`: staff size, music font, spacing, and bar numbers for music scores.
+- [Video style](/en/docs/configuration-resources#video-style) — `videoStyle`: play badges and QR codes printed over video posters, plus player controls in the HTML viewer and EPUB.
 
 **[Styles and parts](/en/docs/configuration-styles)**
 
-- [Paragraph styles](/en/docs/configuration-styles#paragraph-styles) — named styles for `:::paragraphs` containers: bibliographies, glossaries, notes.
-- [Chip styles](/en/docs/configuration-styles#chip-styles) — `chipStyles`: named styles for the inline `:chip[…]`: the box of a word bank, a keyboard key, a tag.
-- [Character styles](/en/docs/configuration-styles#character-styles) — `characterStyles`: named looks for a run of words written `:span[…]{style="id"}`: a face, a size, a colour, tracking, capitals, and a highlight style to go with them.
-- [Highlight styles](/en/docs/configuration-styles#highlight-styles) — `markStyles`: named styles for the inline `:mark[…]`: the band behind a highlighted phrase that breaks across lines, and a line under or through it.
-- [Code listings](/en/docs/configuration-styles#code-listings) — `codeStyle`: the face, box, tab width, long lines, line numbers and token colours of ```` ``` ```` listings, the syntax colouring and its highlighter hook, and inline code in a code face.
-- [Parts](/en/docs/configuration-styles#parts) — part-divider pages for `:::part` containers: parity, body area, opener design, body typography.
-- [Heading styles](/en/docs/configuration-styles#heading-styles) — named styles for `{style="…"}` headings: unnumbered chapters, front matter with its own running heads, geometry and palette.
-- [Chapter styles](/en/docs/configuration-styles#chapter-styles) — `chapterStyles`: a whole design (page, typography, colours, running heads) that a chapter takes by naming it in its front matter (`chapterStyle:`), or that a part gives all its chapters (`:::part{style="…"}`).
+- [Paragraph styles](/en/docs/configuration-styles#paragraph-styles) — named styles for `:::paragraphs` containers such as bibliographies, glossaries, and notes.
+- [Chip styles](/en/docs/configuration-styles#chip-styles) — `chipStyles`: named styles for inline `:chip[…]` elements like word-bank pills, keyboard keys, and tags.
+- [Character styles](/en/docs/configuration-styles#character-styles) — `characterStyles`: reusable inline formatting for `:span[…]{style="id"}` runs—typeface, size, colour, tracking, capitals, and optional paired highlight styles.
+- [Highlight styles](/en/docs/configuration-styles#highlight-styles) — `markStyles`: named styles for inline `:mark[…]` highlights that break cleanly across lines, with underline and strikethrough options.
+- [Code listings](/en/docs/configuration-styles#code-listings) — `codeStyle`: monospace typeface, box styling, tab width, long-line wrapping, line numbers, token colours, syntax-highlighting hooks, and inline code formatting for ```` ``` ```` blocks.
+- [Parts](/en/docs/configuration-styles#parts) — part-divider pages for `:::part` containers: parity, body area, opener design, and body typography.
+- [Heading styles](/en/docs/configuration-styles#heading-styles) — named styles for `{style="…"}` headings, such as unnumbered chapters or front matter with dedicated running heads, geometry, and colour palettes.
+- [Chapter styles](/en/docs/configuration-styles#chapter-styles) — `chapterStyles`: complete design presets (page geometry, typography, colours, and running heads) applied per chapter in front matter (`chapterStyle:`) or across an entire part (`:::part{style="…"}`).
 
 **[Callout boxes](/en/docs/configuration-callouts)**
 
-- [Callout styles](/en/docs/configuration-callouts#callout-styles) — boxed notes, tips and objectives for `:::callout` containers.
+- [Callout styles](/en/docs/configuration-callouts#callout-styles) — boxed notes, tips, and learning objectives for `:::callout` containers.
 
 **[Exercise settings](/en/docs/configuration-exercises)**
 
-- [Exercise styles](/en/docs/configuration-exercises#exercise-styles) — `exerciseStyles`: the number badge, instruction type, option labels, blanks, writing areas, grids, long division and answers' colour of `:::exercise` blocks. [Book settings](/en/docs/configuration-exercises#book-settings) — `exercises`: the teacher's edition, where solutions print, the shuffle seed and the screen editions. The guide is [Exercises](/en/docs/exercises).
+- [Exercise styles](/en/docs/configuration-exercises#exercise-styles) — `exerciseStyles`: number badges, prompt typography, option labels, blanks, writing areas, grids, long division, and answer colours for `:::exercise` blocks. [Book settings](/en/docs/configuration-exercises#book-settings) — `exercises`: teacher's edition mode, solution placement, shuffle seed, and screen editions. See the [Exercises](/en/docs/exercises) guide.
 
 **[Comics settings](/en/docs/configuration-comics)**
 
-- [Comics](/en/docs/configuration-comics#comics) — `comics`: the frame and gutters of comic pages, panel styles, lettering, balloon styles and the cast. The guide is [Comics](/en/docs/comics).
+- [Comics](/en/docs/configuration-comics#comics) — `comics`: page frames, panel gutters, panel styles, lettering, speech-balloon styles, and cast definitions. See the [Comics](/en/docs/comics) guide.
 
 **[Composed pages settings](/en/docs/configuration-composed-pages)**
 
-- [Page templates](/en/docs/configuration-composed-pages#page-templates) — `pageTemplates`: the frames, groups and decoration of a composed page, inheritance between templates and recto/verso variants. [Label styles](/en/docs/configuration-composed-pages#label-styles) — `labelStyles`: the look of the labels set at a picture's anchors. [Frame looks](/en/docs/configuration-composed-pages#frame-looks) — `frameLooks`: named colours a piece of a composed page wears with `look="…"`. Every problem a template can have is listed in [Page template warnings](/en/docs/configuration-composed-pages#page-template-warnings).
+- [Page templates](/en/docs/configuration-composed-pages#page-templates) — `pageTemplates`: frames, groups, page decoration, template inheritance, and recto/verso variants. [Label styles](/en/docs/configuration-composed-pages#label-styles) — `labelStyles`: appearance of labels anchored to artwork. [Frame looks](/en/docs/configuration-composed-pages#frame-looks) — `frameLooks`: reusable colour schemes applied to composed-page elements with `look="…"`. Template diagnostics are listed in [Page template warnings](/en/docs/configuration-composed-pages#page-template-warnings).
 
 **[Fonts, colours and output](/en/docs/configuration-fonts-colors-viewers)**
 
-- [Units and colors](/en/docs/configuration-fonts-colors-viewers#units-and-colors) + [Color palette](/en/docs/configuration-fonts-colors-viewers#color-palette) — `Dimension`, `ColorValue`, named colors.
-- [Custom fonts](/en/docs/configuration-fonts-colors-viewers#custom-fonts) — declare user-uploaded font families alongside Google Fonts.
-- [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles) — `figureStyle`: old-style, lining, tabular or proportional figures per text style, from the font's OpenType features.
-- [HTML viewer](/en/docs/configuration-fonts-colors-viewers#html-viewer) — target column width and line-breaking for the HTML backend.
-- [Canvas viewer](/en/docs/configuration-fonts-colors-viewers#canvas-viewer) — `canvasViewer`: the space between the two pages of a pair and between one row and the next in the Sandbox's Canvas.
-- [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config) — outlines, accessible (tagged) output, forced colour space for the PDF backend.
-- [Print production (config)](/en/docs/configuration-fonts-colors-viewers#print-production-config) — `print`: PDF/X-1a and PDF/X-4, the ICC output profiles, black (K-only greys, overprint, rich black), colours authored in CMYK, the preflight and the print preview.
-- [Contrast check (config)](/en/docs/configuration-fonts-colors-viewers#contrast-check-config) — `contrast`: text against its ground at WCAG AA or AAA, on screen and on the paper of the output profile, and reversed text too fine for the press.
-- [Content check (config)](/en/docs/configuration-fonts-colors-viewers#content-check-config) — `checks.contentInConfig`: flags texts in the design that hold the book's own text instead of placeholders, with an allow list for the title and the publisher.
-- [Folio viewer (config)](/en/docs/configuration-fonts-colors-viewers#folio-viewer-config) — paper stock, binding, surface and light of the 3D book viewer.
-- [Debug](/en/docs/configuration-fonts-colors-viewers#debug) — visual overlays and authoring warnings for the editor.
+- [Units and colors](/en/docs/configuration-fonts-colors-viewers#units-and-colors) + [Color palette](/en/docs/configuration-fonts-colors-viewers#color-palette) — `Dimension`, `ColorValue`, and reusable named colours.
+- [Custom fonts](/en/docs/configuration-fonts-colors-viewers#custom-fonts) — registering uploaded font families alongside Google Fonts.
+- [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles) — `figureStyle`: old-style, lining, tabular, or proportional numerals configured per text style via OpenType features.
+- [HTML viewer](/en/docs/configuration-fonts-colors-viewers#html-viewer) — target column width and line-breaking behaviour for the HTML backend.
+- [Canvas viewer](/en/docs/configuration-fonts-colors-viewers#canvas-viewer) — `canvasViewer`: spacing between paired spread pages and between rows in the Sandbox Canvas.
+- [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config) — document outlines, accessible tagged output, and colour-space overrides for the PDF backend.
+- [Print production (config)](/en/docs/configuration-fonts-colors-viewers#print-production-config) — `print`: PDF/X-1a and PDF/X-4 standards, ICC output profiles, black handling (K-only greys, overprint, rich black), CMYK-authored colours, preflight checks, and print preview.
+- [Contrast check (config)](/en/docs/configuration-fonts-colors-viewers#contrast-check-config) — `contrast`: WCAG AA or AAA contrast checks on screen and against the output profile's paper stock, plus detection of reversed text too fine for press.
+- [Content check (config)](/en/docs/configuration-fonts-colors-viewers#content-check-config) — `checks.contentInConfig`: flags book prose stored inside design settings instead of placeholders, with an allowlist for the title and publisher.
+- [Folio viewer (config)](/en/docs/configuration-fonts-colors-viewers#folio-viewer-config) — paper stock, binding, desk surface, and lighting for the 3D book viewer.
+- [Debug](/en/docs/configuration-fonts-colors-viewers#debug) — visual layout overlays and authoring warnings for editors.
 
 **[Programmatic usage](/en/docs/configuration-programmatic-usage)**
 
-- [Programmatic use](/en/docs/configuration-programmatic-usage#programmatic-usage) — `buildDocument`, the warnings it reports, resolvers, caches.
-- [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker) — off-main-thread builds with cancellation.
+- [Programmatic use](/en/docs/configuration-programmatic-usage#programmatic-usage) — `buildDocument`, reported diagnostics, resource resolvers, and caches.
+- [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker) — off-main-thread layout builds with cancellation.
 
 **[PDF files](/en/docs/configuration-pdf-output)**
 
-- [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) — `postext-pdf`: font providers, CJK fonts, workers and print-ready files.
+- [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) — `postext-pdf`: font providers, CJK fonts, workers, and print-ready PDF output.
 
 **[HTML, Folio, EPUB and SCORM](/en/docs/configuration-html-folio-epub)**
 
-- [Integrating the HTML viewer](/en/docs/configuration-html-folio-epub#integrating-the-html-viewer) and [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) — end-to-end recipes.
-- [A 3D book (`postext-folio`)](/en/docs/configuration-html-folio-epub#a-3d-book-postext-folio) — the laid-out document as a printed book lying open on a desk, with leaves the reader turns.
-- [EPUB books](/en/docs/configuration-html-folio-epub#epub-books-postext-epub) — fixed-layout and reflowable EPUB 3 files from the same layout, and checking them with EPUBCheck.
-- [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm) — chapters and sections as SCOs for a learning management system, with exercises that report their scores.
+- [Integrating the HTML viewer](/en/docs/configuration-html-folio-epub#integrating-the-html-viewer) and [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) — end-to-end integration recipes.
+- [A 3D book (`postext-folio`)](/en/docs/configuration-html-folio-epub#a-3d-book-postext-folio) — presenting the laid-out publication as an open printed book on a desk with interactive page turns.
+- [EPUB books](/en/docs/configuration-html-folio-epub#epub-books-postext-epub) — exporting fixed-layout and reflowable EPUB 3 files from one layout and validating them with EPUBCheck.
+- [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm) — packaging chapters and sections as SCOs for a learning management system, with exercises that report scores.
 
 **[.postext bundles](/en/docs/configuration-bundles)**
 
-- [Bundles (`.postext` files)](/en/docs/configuration-bundles#bundles-postext-files) — a whole book in one file: creating, opening and building `.postext` archives from code.
+- [Bundles (`.postext` files)](/en/docs/configuration-bundles#bundles-postext-files) — packaging a whole book in a single file: creating, opening, and building `.postext` archives from code.

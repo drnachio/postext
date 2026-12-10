@@ -3,24 +3,26 @@
 export const metadata = {
   title: 'Dokumentformat: Videos',
   sidebarTitle: 'Videos',
-  description: 'Video-Ressourcen: YouTube, Vimeo, eigene Dateien und HLS-Streams, was jede Ausgabe zeigt, die Felder eines Videos, Posterbild und Adresse, die Player, der VDT und Bundles sowie Videos, die auf den Seiten von Folio spielen',
+  description: 'Videos von YouTube, Vimeo, aus eigenen Dateien oder HLS-Streams einbinden: Verhalten in Druck- und Digitalausgaben, Posterbilder, Player-Optionen, VDT-Struktur, Bundles und Wiedergabe direkt auf den 3D-Seiten von Folio',
   lang: 'de',
   lastUpdated: '2026-11-11',
   readingTime: '8 min',
   order: 31,
   parent: 'document-format',
-  plainSummary: "Diese Seite behandelt die Videos eines Buchs. Ein Video kann von YouTube oder Vimeo kommen oder eine eigene Datei sein. Sie zitieren es im Text wie ein Bild, und es hat wie Abbildungen und Tabellen eine eigene Nummerierung. Auf Papier und im PDF zeigt es ein Standbild mit einem Abspielzeichen und einem QR-Code, der das Video öffnet. Die Webansicht und E-Books spielen es ab. Im 3D-Buch startet ein Klick auf das Standbild das Video auf der Seite selbst, und es läuft weiter, während die Seite umgeblättert wird.",
+  plainSummary: "Diese Seite zeigt, wie Sie Videos von YouTube, Vimeo, aus eigenen Dateien oder als HLS-Stream in ein Postext-Buch einbinden. Sie verweisen im Manuskript genau wie auf eine Abbildung darauf, und Postext führt Videos in einer eigenen Nummerierungsfolge neben Abbildungen und Tabellen. In Druckausgaben und PDFs erscheint ein Posterbild samt Abspielzeichen und QR-Code zum Video, während die Webansicht und geeignete E-Books den Clip direkt abspielen. Im interaktiven 3D-Buch Folio startet ein Klick auf das Posterbild das eigene Video unmittelbar auf der Papieroberfläche, und es läuft selbst beim Umblättern weiter.",
 };
 
 # Dokumentformat: Videos
 
-Ein Video ist eine Ressource wie ein Bild: Es wird einmal angelegt, im Text zitiert und an die erste freie Stelle nach dem Verweis gesetzt. Verweise, Nummerierung, Platzierung und Textumfluss erklärt [Dokumentformat: Bilder und Tabellen](/de/docs/document-format-resources); was folgt, betrifft nur Videos.
+Ein Video verhält sich in Postext wie jede andere Ressource: Sie legen es einmal an, verweisen im Manuskript darauf, und die Satz-Engine platziert es an der ersten passenden Stelle nach dem Verweis. Alles Grundsätzliche zu Verweisen, Nummerierung, Platzierung und Konturenumfluss erläutert [Dokumentformat: Bilder und Tabellen](/de/docs/document-format-resources); die folgenden Abschnitte widmen sich ganz den Besonderheiten von Videos.
 
 <YouTubeVideo film="videos" />
 
 ## Videos
 
-Eine **Video**-Ressource (`kind: 'video'`) ist ein YouTube- oder Vimeo-Video oder ein eigenes Video: eine im Buch gespeicherte Datei (MP4, WebM) oder eine unter einer Webadresse, eine Datei auf einem Server oder ein **HLS-Stream** (eine `.m3u8`-Playlist). Es wird wie ein Bild platziert, beschriftet, als Gleitobjekt gesetzt und zitiert und in einer eigenen Folge nummeriert: Der eingebaute Typ `video` ergibt *Video 1.1*, *Video 1.2* … neben *Figure 1.1* und *Table 1.1* (siehe [Konfiguration › Ressourcentypen](/de/docs/configuration-resources#ressourcentypen)). Jedes Ausgabeformat zeigt es, so gut es kann:
+Eine **Video**-Ressource (`kind: 'video'`) bindet entweder ein Video von YouTube oder Vimeo ein oder verweist auf eigene Medien – sei es als lokal im Buch gespeicherte Datei (MP4, WebM) oder über eine Webadresse auf eine Videodatei beziehungsweise einen **HLS-Stream** (eine `.m3u8`-Playlist).
+
+Videos werden genauso platziert, beschriftet, als Gleitobjekt gesetzt und zitiert wie Abbildungen, erhalten jedoch ihre eigene Zählung: Der eingebaute Ressourcentyp `video` erzeugt *Video 1.1*, *Video 1.2* … parallel zu *Figure 1.1* und *Table 1.1* (siehe [Konfiguration › Ressourcentypen](/de/docs/configuration-resources#ressourcentypen)). Jede Ausgabeform stellt das Video so dar, wie es ihrem Medium entspricht:
 
 <table>
   <thead>
@@ -32,19 +34,19 @@ Eine **Video**-Ressource (`kind: 'video'`) ist ein YouTube- oder Vimeo-Video ode
   <tbody>
     <tr>
       <td>Canvas, PDF</td>
-      <td>Das <strong>Posterbild</strong>, ein Einzelbild des Videos, mit einem Abspielzeichen und einem QR-Code, der das Video öffnet (<a href="/de/docs/configuration-resources#videostil">Konfiguration › Videostil</a>). Im PDF ist das Posterbild außerdem ein Link zum Video.</td>
+      <td>Das <strong>Posterbild</strong> des Videos, überlagert von einem Abspielzeichen und einem QR-Code, der zum Video führt (<a href="/de/docs/configuration-resources#videostil">Konfiguration › Videostil</a>). Im PDF dient das Posterbild zugleich als anklickbarer Link.</td>
     </tr>
     <tr>
       <td>Folio</td>
-      <td>Das Posterbild, wie gedruckt. Ein Klick darauf spielt das Video <strong>auf der Seite selbst</strong> ab, und es läuft weiter, während das Blatt umgeblättert wird (siehe <a href="#videos-auf-den-seiten-von-folio">Videos auf den Seiten von Folio</a> unten). YouTube- und Vimeo-Videos bleiben Posterbilder.</td>
+      <td>Im Ruhezustand das gedruckte Posterbild. Ein Klick darauf startet ein eigenes Video <strong>unmittelbar auf der Buchseite</strong>, und die Wiedergabe läuft beim Umblättern nahtlos weiter (siehe <a href="#videos-auf-den-seiten-von-folio">Videos auf den Seiten von Folio</a> weiter unten). Einbettungen von YouTube und Vimeo bleiben in der 3D-Ansicht beim Posterbild.</td>
     </tr>
     <tr>
       <td>HTML-Betrachter</td>
-      <td>Der <strong>Player</strong> des Videos: der von YouTube oder Vimeo oder der HTML5-Player des Browsers für eine Datei oder eine Adresse. Ein HLS-Stream läuft nativ in Safari und im aktuellen Chrome; anderswo bindet der Host einen Player wie hls.js ein, wie es die Sandbox tut. Mit <code>videoStyle.html: 'poster'</code> zeigt er stattdessen das gedruckte Posterbild.</td>
+      <td>Ein interaktiver <strong>Player</strong>: der eingebettete Player von YouTube oder Vimeo oder der native HTML5-Player des Browsers für Dateien und direkte URLs. HLS-Streams spielen in Safari und aktuellen Chrome-Versionen nativ; in anderen Browsern kann der Host eine Bibliothek wie hls.js anbinden (so verfährt auch die Sandbox). Mit <code>videoStyle.html: 'poster'</code> erscheint stattdessen das statische Posterbild.</td>
     </tr>
     <tr>
       <td>EPUB</td>
-      <td>Eine Datei läuft im eigenen Player des Lesesystems, im Buch verpackt oder von ihrer Produktionsadresse gelesen. Ein YouTube- oder Vimeo-Video ist sein Posterbild, mit dem Video verlinkt: Ein EPUB darf den Player einer Webseite nicht einbetten. Ein HLS-Stream ist ebenfalls sein verlinktes Posterbild: Eine HLS-Playlist ist kein Medientyp, den ein EPUB abspielen darf. Wo das Lesesystem Skripte ausführt, halten sich die Dateien einer Seite oder eines Kapitels an <code>player.exclusive</code>: Das Starten einer Datei pausiert die anderen, mit denen sie nicht gleichzeitig läuft.</td>
+      <td>Eigene Dateien laufen im integrierten Player des Lesesystems – entweder direkt ins EPUB gepackt oder über ihre Produktionsadresse gestreamt. Da der EPUB-Standard keine fremden Web-Player und keine HLS-Playlists erlaubt, werden YouTube-, Vimeo- und HLS-Einträge als verlinkte Posterbilder ausgegeben. Wo das Lesesystem Skripte zulässt, achten Videos derselben Seite oder desselben Kapitels auf <code>player.exclusive</code>: Startet ein Video, pausieren alle anderen, die nicht parallel laufen dürfen.</td>
     </tr>
   </tbody>
 </table>
@@ -64,7 +66,9 @@ const talk: Resource = {
 };
 ```
 
-Der Text zitiert ein Video wie eine Abbildung: `:ref{id="keeper-talk"}` ergibt *Video 1.1* und setzt das Posterbild als Gleitobjekt an den ersten freien Platz nach dem Verweis, und `::resource{id="keeper-talk"}` mit `placement.position: 'here'` setzt es im Text. Die Felder von `Resource.video` (`ResourceVideo`):
+Im Markdown verweisen Sie auf ein Video exakt wie auf eine Abbildung: `:ref{id="keeper-talk"}` gibt *Video 1.1* aus und lässt das Posterbild als Gleitobjekt an den ersten freien Platz nach der Verweisstelle wandern; `::resource{id="keeper-talk"}` mit `placement.position: 'here'` bettet es dagegen direkt an Ort und Stelle in den Textfluss ein.
+
+Die Felder von `Resource.video` (`ResourceVideo`) im Überblick:
 
 <table>
   <thead>
@@ -78,67 +82,78 @@ Der Text zitiert ein Video wie eine Abbildung: `:ref{id="keeper-talk"}` ergibt *
     <tr>
       <td><code>source</code></td>
       <td><code>'youtube'</code> · <code>'vimeo'</code> · <code>'file'</code></td>
-      <td>Woher das Video abgespielt wird: von einer YouTube- oder Vimeo-Seite oder als eigenes Video (<code>'file'</code>), hochgeladen oder unter einer Adresse.</td>
+      <td>Herkunft des Videos: von YouTube, von Vimeo oder eigenes Material (<code>'file'</code>), hochgeladen oder unter einer Webadresse gehostet.</td>
     </tr>
     <tr>
       <td><code>url</code></td>
       <td><code>string</code></td>
-      <td>YouTube oder Vimeo: die Adresse des Videos in beliebiger Form (eine Watch-Seite, <code>youtu.be</code>, Shorts, ein Embed-Link, <code>youtube-nocookie.com</code>; eine Vimeo-Seite, Kanalseite oder ein nicht gelisteter Link mit seinem Hash). Eine Datei: ihre <strong>Produktionsadresse</strong>, unter der das veröffentlichte Buch sie findet. Ein eigenes Video ohne eigene Datei wird von dieser Adresse abgespielt: eine MP4- oder WebM-Datei auf einem Server oder ein HLS-Stream (<code>…/master.m3u8</code>).</td>
+      <td>Bei YouTube oder Vimeo die Video-URL in beliebiger gültiger Form (Watch-Seite, <code>youtu.be</code>, Shorts, Embed-Link, <code>youtube-nocookie.com</code>; Vimeo-Seite, Kanal-URL oder nicht gelisteter Link samt Datenschutz-Hash). Bei <code>'file'</code> die <strong>Produktionsadresse</strong>, unter der das veröffentlichte Buch das Video findet – fehlt eine hochgeladene Datei, streamt die Wiedergabe direkt von dieser Adresse (MP4, WebM oder ein HLS-Manifest <code>…/master.m3u8</code>).</td>
     </tr>
     <tr>
       <td><code>fileId</code>, <code>format</code></td>
       <td><code>string</code></td>
-      <td>Eine Datei: das hochgeladene Video, wie eine Bitmap außerhalb des Dokuments gespeichert, und sein Format: <code>'mp4'</code>, <code>'webm'</code>, <code>'ogv'</code>, <code>'mov'</code> oder <code>'hls'</code> für einen HLS-Stream. Ohne Format bestimmt es die Dateiendung der Adresse (<code>.m3u8</code> ist <code>'hls'</code>), sonst <code>'mp4'</code>.</td>
+      <td>Bei hochgeladenen Medien die ausgelagerte Dateikennung (wie bei einer Bitmap außerhalb des Dokuments gespeichert) sowie das Medienformat: <code>'mp4'</code>, <code>'webm'</code>, <code>'ogv'</code>, <code>'mov'</code> oder <code>'hls'</code>. Fehlt <code>format</code>, leitet Postext es aus der Dateiendung der URL ab (<code>.m3u8</code> wird zu <code>'hls'</code>) und nutzt sonst <code>'mp4'</code>.</td>
     </tr>
     <tr>
       <td><code>poster</code></td>
       <td><code>{'{ fileId, format, width, height }'}</code></td>
-      <td>Das Posterbild, eine Bitmap.</td>
+      <td>Die als Posterbild verwendete Bitmap.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>height</code>, <code>duration</code></td>
       <td><code>number</code></td>
-      <td>Die Bildgröße des Videos in px (sein Seitenverhältnis, wenn es kein Posterbild gibt) und seine Länge in Sekunden.</td>
+      <td>Abmessungen des Videobilds in Pixeln (liefern das Seitenverhältnis, falls kein Posterbild vorhanden ist) sowie die Gesamtlaufzeit in Sekunden.</td>
     </tr>
     <tr>
       <td><code>posterTime</code></td>
       <td><code>number</code></td>
-      <td>Die Sekunde des Einzelbildes einer Datei, das als Posterbild dient, gespeichert, damit es erneut gewählt werden kann.</td>
+      <td>Zeitpunkt in Sekunden, an dem das Standbild aus einer Videodatei entnommen wurde – gespeichert, damit Sie die Auswahl später bequem anpassen können.</td>
     </tr>
     <tr>
       <td><code>start</code>, <code>end</code></td>
       <td><code>number</code></td>
-      <td>Von <code>start</code> bis <code>end</code> Sekunden abspielen. Der QR-Code und der PDF-Link beginnen ebenfalls bei <code>start</code>.</td>
+      <td>Wiedergabeausschnitt in Sekunden. Sowohl der gedruckte QR-Code als auch der PDF-Link springen direkt zu <code>start</code>.</td>
     </tr>
     <tr>
       <td><code>player</code></td>
       <td><code>VideoPlayerOptions</code></td>
-      <td>Die Player-Optionen dieses Videos, über <code>videoStyle.player</code> gelegt.</td>
+      <td>Individuelle Player-Optionen für dieses Video, die <code>videoStyle.player</code> gezielt überschreiben.</td>
     </tr>
   </tbody>
 </table>
 
-**Das Posterbild.** Es wird in der Satzbreite seines Platzes gesetzt (oder im Anteil `placement.width` davon), in seinem eigenen Seitenverhältnis, unabhängig von seiner Pixelgröße: Ein bildschirmgroßes Einzelbild wird vergrößert, statt klein gedruckt zu werden. Wie eine Bitmap kann es einen [Sicherheitsbereich](/de/docs/document-format-resources#sicherheitsbereich) haben und `placement.align` folgen. Für ein Video ohne Posterbild erscheint ein dunkles Rechteck im Seitenverhältnis des Videos (16:9, wenn nichts anderes angegeben ist) mit seinen Überlagerungen, und das Video löst die Inhaltswarnung `videoWithoutPoster` aus. In der Sandbox wird das Posterbild eines YouTube- oder Vimeo-Videos von der Plattform geholt, sobald seine Adresse eingegeben wird, und das einer Datei ist ein Einzelbild, das Sie im Video auswählen.
+**Das Posterbild.** Das Posterbild füllt die volle Satzbreite seines Platzes (beziehungsweise den Anteil `placement.width` davon) unter Wahrung seines Seitenverhältnisses, unabhängig von seiner Pixelauflösung: Auch ein kleinerer Screenshot wird sauber auf das Format des Platzes skaliert, statt winzig gedruckt zu werden. Wie jede Bitmap kann das Poster einen [Sicherheitsbereich](/de/docs/document-format-resources#sicherheitsbereich) definieren und folgt `placement.align`. Fehlt ein Posterbild, setzt Postext eine dunkle Platzhalterfläche im Seitenverhältnis des Videos (standardmäßig 16:9) samt Überlagerungen und meldet die Inhaltswarnung `videoWithoutPoster`. In der Sandbox wird beim Einfügen einer YouTube- oder Vimeo-URL automatisch ein Posterbild abgerufen; bei lokalen Videodateien wählen Sie ein beliebiges Einzelbild direkt über die Zeitleiste.
 
-**Die Adresse.** Der QR-Code und der PDF-Link öffnen die Seite des Videos, `https://youtu.be/<id>` oder `https://vimeo.com/<id>`, ab `start`. Eine Datei hat keine Seite: Sie öffnen ihre Produktionsadresse, von der auch ein Video ohne eigene Datei abgespielt wird (eine MP4-Datei auf einem Server, ein HLS-Stream). Ohne eine solche Adresse erhält der Druck weder QR-Code noch Link (`videoWithoutUrl`), und eine HTML- oder EPUB-Ausgabe, die die Datei nicht mitführt, zeigt das Posterbild. Eine YouTube- oder Vimeo-Adresse, die kein Video dieser Plattform nennt, löst `videoUrlInvalid` aus; statt eines Players wird das Posterbild gezeigt.
+**Die Adresse.** Der gedruckte QR-Code und der PDF-Link führen direkt zur kanonischen Video-Seite (`https://youtu.be/<id>` oder `https://vimeo.com/<id>`) ab dem Zeitpunkt `start`. Da eigene Dateien keine solche Plattformseite besitzen, verweisen Druckausgaben auf ihre Produktions-`url` – dieselbe Adresse, über die reine Stream-Videos (MP4, WebM oder HLS) abgespielt werden. Fehlt diese Adresse, lässt der Druck sowohl QR-Code als auch Link weg (und meldet `videoWithoutUrl`), und HTML- oder EPUB-Ausgaben ohne eingebettete Datei zeigen das statische Posterbild. Lässt sich eine YouTube- oder Vimeo-URL keinem gültigen Video zuordnen, warnt Postext mit `videoUrlInvalid` und zeigt statt eines defekten Players ebenfalls das Posterbild.
 
-**Die Player.** Die Player-Optionen (Bedienelemente, Download-Schaltfläche, Vollbild, Geschwindigkeitsmenü, Bild-in-Bild, Casting, automatisches Abspielen, stummer Start, Schleife, Vorladen, datenschutzfreundliche Einbettung) werden für das ganze Buch in `videoStyle.player` und für ein einzelnes Video in `video.player` gesetzt; jeder Player berücksichtigt, was er kann (siehe [Konfiguration › Videostil](/de/docs/configuration-resources#videostil)). Das HTML-Backend erhält die abspielbare URL einer Datei über die Option `resourceVideoUrl(fileId)`, so wie es Bilder über `resourceImageUrl` erhält, und fällt auf die Produktionsadresse zurück. Seine Option `videos: { files, streams, hls }` wählt je Quelle zwischen Player und Posterbild, über `videoStyle.html` hinweg (`hls`, ein von einer HLS-Adresse abgespieltes Video, folgt ohne eigene Angabe `files`); der EPUB-Schreiber verwendet sie. Ein `<video>`, das eine HLS-Adresse abspielt, erhält `data-pt-hls`, sodass ein Host ihm in Browsern ohne natives HLS einen Player geben kann (Safari und das aktuelle Chrome spielen es unverändert ab). In einem Buch, das von rechts nach links läuft, werden der Player und die Überlagerungen des Posterbildes wie ein Bild zurückgedreht, damit der QR-Code lesbar bleibt.
+**Die Player.** Sämtliche Player-Einstellungen – Bedienelemente, Download-Schaltfläche, Vollbild, Geschwindigkeitsmenü, Bild-in-Bild, Casting, automatischer Start, stummer Beginn, Endlosschleife, Vorladen und datenschutzfreundliche Einbettung – legen Sie buchweit unter `videoStyle.player` fest und passen sie bei Bedarf pro Clip über `video.player` an. Jeder Player unterstützt dabei alle Optionen, die seine Plattform beherrscht (siehe [Konfiguration › Videostil](/de/docs/configuration-resources#videostil)).
 
-**Im VDT.** Der Ressourcenblock eines Videos hat `kind: 'video'`, sein Posterbild als `fileId` / `format` (wie eine Bitmap gezeichnet) und `video` (`VDTResourceVideo`): den `link`, zu dem ein Leser geschickt wird, die YouTube- oder Vimeo-`embedUrl` mit angewandten Player-Optionen, die `fileId` einer Datei, den `mimeType` eines eigenen Videos (seiner Datei oder nur seiner Adresse, `application/vnd.apple.mpegurl` für HLS), den Bereich `start` / `end`, den aufgelösten `player`, `linkPoster`, `html` und die Überlagerungen `playMark` und `qr` (die QR-Module als Zeilen aus `'0'` / `'1'`), mit Rechtecken relativ zur linken oberen Ecke des Inhalts. Ein Host, der Videos selbst zeichnet, kann die Hilfsfunktionen nutzen, die `postext` exportiert: `parseVideoUrl`, `videoWatchUrl`, `resourceVideoLink`, `videoEmbedUrl`, `videoEmbedAllow`, `videoElementAttributes`, `mediaFragment`, `videoMimeType`, `videoFormatOfUrl`, `resourceVideoFormat`, `isHlsMimeType`, `HLS_MIME_TYPE`, `youtubePosterUrls`, `encodeQr`, `layoutVideo`, `playMarkTriangle` und `qrModuleRuns`.
+Im HTML-Backend löst die Callback-Funktion `resourceVideoUrl(fileId)` gespeicherte Dateikennungen in abspielbare URLs auf – analog zu `resourceImageUrl` für Bilder; liefert sie keinen Wert, greift als Rückfall die Produktionsadresse. Die Option `videos: { files, streams, hls }` überschreibt `videoStyle.html` gezielt je Quelltyp (`hls` folgt `files`, sofern nicht gesondert angegeben) – der EPUB-Writer steuert darüber, welche Clips als eingebetteter Player und welche als verlinktes Poster ausgegeben werden. Jedes `<video>`-Element mit einer HLS-Quelle trägt das Attribut `data-pt-hls`, sodass Hosts in Browsern ohne natives HLS einen Player einbinden können (Safari und aktuelle Chrome-Versionen spielen HLS direkt ab). In Büchern mit Leserichtung von rechts nach links werden Player und Poster-Überlagerungen wie Bilder ungespiegelt ausgegeben, damit QR-Codes jederzeit scanbar bleiben.
 
-**In einem Paket.** Eine `.postext`-Datei enthält eine Videodatei (`resources/<id>.mp4`) und das Posterbild (`resources/<id>.poster.jpg`): Der Manifesteintrag nennt sie in `file` und `poster`, gibt die Größe des Posterbildes in `width` / `height` an und hält den Rest ohne Datei-IDs in `video`. `bundleVideoUrl(bundle)` ist der `resourceVideoUrl`-Resolver über die Dateien eines Pakets. Ein Video, das nur von einer Adresse abgespielt wird, enthält keine Datei: Sein Eintrag hat nur das Posterbild. In einem zweisprachigen Paket kann eine Sprache einem Video in `localized[…].resources` ein eigenes `poster` und `video` geben (einen anderen Schnitt unter eigener Adresse).
+**Im VDT.** Der Layout-Block eines Videos trägt `kind: 'video'`, sein Posterbild in `fileId` / `format` (gezeichnet wie eine Bitmap) sowie das Objekt `video` (`VDTResourceVideo`) mit folgenden Feldern:
+- `link`: die Ziel-URL für Lesende;
+- `embedUrl`: die YouTube- oder Vimeo-Embed-URL einschließlich angewandter Player-Optionen;
+- `fileId` und `mimeType`: die lokale Dateireferenz und der Medientyp (`application/vnd.apple.mpegurl` für HLS);
+- `start` / `end`, aufgelöstes `player`, `linkPoster` und `html`;
+- `playMark` und `qr`: die Überlagerungen (QR-Module als Zeilen aus `'0'` und `'1'`) mit Rechtecken relativ zur linken oberen Ecke des Inhaltsbereichs.
+
+Wenn Sie einen eigenen Renderer entwickeln, exportiert `postext` die zugrunde liegenden Hilfsfunktionen direkt: `parseVideoUrl`, `videoWatchUrl`, `resourceVideoLink`, `videoEmbedUrl`, `videoEmbedAllow`, `videoElementAttributes`, `mediaFragment`, `videoMimeType`, `videoFormatOfUrl`, `resourceVideoFormat`, `isHlsMimeType`, `HLS_MIME_TYPE`, `youtubePosterUrls`, `encodeQr`, `layoutVideo`, `playMarkTriangle` und `qrModuleRuns`.
+
+**In einem Paket.** Eine `.postext`-Datei bündelt sowohl die Videodatei (`resources/<id>.mp4`) als auch ihr Posterbild (`resources/<id>.poster.jpg`). Im Manifest `preset.json` nennt der Ressourceneintrag beide Pfade unter `file` und `poster`, vermerkt die Abmessungen `width` und `height` des Posters und speichert die übrigen Optionen ohne Dateikennungen unter `video`. Mit `bundleVideoUrl(bundle)` als `resourceVideoUrl`-Resolver spielen Sie die Clips unmittelbar aus einem geöffneten Paket ab. Ein Video, das ausschließlich über eine externe Webadresse gestreamt wird, bringt keine eigene Datei mit – im Paket liegt dann nur sein Posterbild. In mehrsprachigen Paketen kann jede Sprache unter `localized[…].resources` ein eigenes `poster` und `video` hinterlegen, etwa für eine synchronisierte oder untertitelte Fassung unter eigener Adresse.
 
 ### Videos auf den Seiten von Folio
 
-Im [3D-Buch](/de/docs/configuration-html-folio-epub#ein-3d-buch-postext-folio) spielt ein eigenes Video auf der Seite, auf der es gedruckt ist. Ein Klick auf das Posterbild startet es dort, was auch immer der Zeiger am Buch gerade tut (umblättern, die Ansicht drehen oder Text auswählen): Der Shader der Seite zeichnet die Einzelbilder des Videos über das Posterbild, sodass sich das Bild beim Umblättern mit dem Papier biegt und wölbt, und es läuft während des Umblätterns weiter. Ein Klick auf ein laufendes Video pausiert es, ein Klick auf ein pausiertes setzt es fort, und Leertaste oder Eingabetaste tun dasselbe für das erste Video der aufgeschlagenen Doppelseite. Das Starten eines anderen Videos stoppt das laufende (es kehrt zu seinem Posterbild zurück), und ein Video stoppt, wenn das Buch auf einer Doppelseite zur Ruhe kommt, die es nicht mehr zeigt, oder bei seinem `end`. Über einem Video, das er abspielen kann, wird der Zeiger zur Hand; ein Ziehen, das auf einem Video beginnt, blättert weiterhin die Seite um oder dreht die Ansicht. Ein Video, das von selbst startet (`video.player.autoplay`), beginnt von selbst, wenn das Buch zum ersten Mal auf seiner Doppelseite zur Ruhe kommt, sobald das Buch fertig aufgebaut ist (auch wenn ein Host es schrittweise setzt), und in diesem Betrachter nie wieder.
+Im [3D-Buch](/de/docs/configuration-html-folio-epub#ein-3d-buch-postext-folio) laufen eigene Videos und direkte Streams unmittelbar auf der gedruckten Seite. Ein Klick auf das Posterbild startet die Wiedergabe unabhängig davon, welches Werkzeug der Zeiger gerade bedient (Umblättern, Ansicht drehen oder Text markieren). Da der Seiten-Shader jedes Videobild direkt auf die Papieroberfläche zeichnet, biegt und wölbt sich das bewegte Bild beim Umblättern mit dem Blatt mit und läuft während der gesamten Bewegung flüssig weiter.
 
-Ein Video, das neben den anderen läuft (`video.player.exclusive: false`, seit postext 1.18), ändert beide Regeln. Sein Start stoppt nur die exklusiven Videos, sodass mehrere solche Videos gleichzeitig laufen; der Start eines exklusiven Videos stoppt es ebenfalls. Mit `autoplay` startet es stumm jedes Mal, wenn das Buch auf seiner Doppelseite zur Ruhe kommt, und stoppt, wenn die Doppelseite umgeblättert wird: Die stummen Schleifen (`loop`) einer Seite laufen jedes Mal gemeinsam, wenn der Leser sie aufschlägt.
+Ein erneuter Klick auf ein laufendes Video pausiert es, ein weiterer setzt die Wiedergabe fort, und Leertaste oder Eingabetaste steuern das erste Video der aufgeschlagenen Doppelseite. Startet ein zweites Video, stoppt das vorherige und kehrt zu seinem Posterbild zurück; ebenso endet die Wiedergabe, sobald das Buch auf einer Doppelseite zur Ruhe kommt, die das Video nicht mehr zeigt, oder bei Erreichen von `end`. Über einem abspielbaren Video verwandelt sich der Zeiger in eine Hand; beginnt ein Ziehen innerhalb des Rahmens, blättert der Betrachter dennoch wie gewohnt um oder dreht die Kamera. Ein Video mit `video.player.autoplay` startet automatisch, sobald sich das Buch erstmals auf seiner Doppelseite einpendelt – selbst bei schrittweisem Seitenaufbau –, wiederholt diesen automatischen Start in derselben Betrachter-Sitzung danach jedoch nicht noch einmal.
 
-- **Was abgespielt wird.** Eine Datei (der Host macht aus ihrer `fileId` mit der Option `videoUrl` eine URL, in der Sandbox eine Object-URL) oder, ohne Datei, ihre Adresse: MP4, WebM oder ein HLS-Stream. Ein HLS-Stream läuft über [hls.js](https://github.com/video-dev/hls.js), wo immer der Browser Media Source Extensions hat (beim ersten Abspielen geladen; eine optionale Peer-Abhängigkeit von `postext-folio`), begrenzt auf die Variante, die der Bildgröße auf dem Bildschirm am nächsten kommt, sodass ein Bild von einigen hundert Pixeln Höhe nie eine 4K-Variante lädt; das eigene HLS des Browsers ist die Rückfallebene. Seine Anfragen erhalten einen eigenen Abfrageparameter `pt-cors`, sodass der Browser-Cache ihnen nie eine Kopie liefert, die ein anderer Player ohne CORS geholt hat. YouTube und Vimeo laufen in iframes, die WebGL nicht zeichnen kann: Ein Klick auf ihr Posterbild blättert die Seite um wie überall sonst.
-- **Ursprungsübergreifendes Lesen.** WebGL zeichnet ein Video nur, wenn sein Server das Lesen erlaubt (CORS, `Access-Control-Allow-Origin`). Ein Video, das nicht gelesen werden kann, bleibt ein Posterbild, und `onVideo` erhält `error`.
-- **Ton.** Der Klick lässt das Video mit Ton abspielen; ein Browser, der das trotzdem verweigert, spielt es stumm ab. Ein Video, das von selbst startet, hat Ton, sobald der Leser auf der Seite geklickt oder getippt hat (das Aufschlagen zählt); vorher startet es stumm, und ein Klick darauf schaltet den Ton ein, bevor der nächste es pausiert. `video.player.muted` startet es stumm, `loop` spielt es erneut ab, und `start` / `end` geben den abgespielten Teil an.
-- **Auf jeder Seite.** Das Bild wird dort gezeichnet, wo das Layout es hinsetzt: gedreht bei einer gedrehten Ressource, aufrecht auf einer Seite mit senkrechtem Satz und ungespiegelt in einem Buch, das von rechts nach links läuft, wie das Posterbild. Ein innerhalb seines [Sicherheitsbereichs](/de/docs/document-format-resources#sicherheitsbereich) beschnittenes Posterbild beschneidet das Video auf dieselbe Weise.
-- **Ohne WebGL2** oder mit reduzierter Bewegung läuft das Video in einem HTML-`<video>`, das über die Seite gelegt wird.
+Mit `video.player.exclusive: false` (seit postext 1.18) spielt ein Clip parallel zu anderen: Sein Start hält lediglich exklusive Videos an, sodass auf einer Doppelseite mehrere nicht-exklusive Videos gleichzeitig laufen können (ein exklusives Video stoppt beim Start hingegen weiterhin alle anderen). In Kombination mit `autoplay` startet ein nicht-exklusives Video bei jedem Aufschlagen seiner Doppelseite stumm und stoppt beim Weiterblättern – ideal für lautlose Endlosschleifen (`loop: true`), die jedes Mal gemeinsam anlaufen, wenn diese Seite ins Blickfeld rückt.
+
+- **Unterstützte Quellen.** Folio spielt hochgeladene Dateien (aufgelöst über die Option `videoUrl`, in der Sandbox als Object-URL) sowie direkte Adressen für MP4, WebM und HLS-Streams. Wo der Browser Media Source Extensions unterstützt, nutzt ein HLS-Stream [hls.js](https://github.com/video-dev/hls.js) – eine optionale Peer-Abhängigkeit von `postext-folio`, die erst beim ersten Abspielen nachgeladen wird –, begrenzt auf jene Qualitätsstufe, die der tatsächlichen Bildschirmgröße des Videos am nächsten kommt, damit eine kleine Abbildung niemals unnötig einen 4K-Stream lädt; Browser ohne MSE greifen auf natives HLS zurück. Jede Anfrage erhält den Abfrageparameter `pt-cors`, damit der Browser-Cache keine Antwort ohne CORS-Header aus einem anderen Player wiederverwendet. YouTube und Vimeo laufen in Iframes, die WebGL nicht als Textur einlesen kann – ein Klick auf deren Posterbild blättert daher wie gewohnt die Seite um.
+- **Ursprungsübergreifendes Lesen (CORS).** WebGL zeichnet ein entferntes Video nur dann auf die Seitentextur, wenn der Server das Auslesen über `Access-Control-Allow-Origin` gestattet. Fehlt diese Freigabe, bleibt das statische Posterbild stehen und `onVideo` meldet `error`.
+- **Ton und Autoplay.** Der Klick auf ein Video startet die Wiedergabe mit Ton (und weicht nur auf stumm aus, falls der Browser Audio blockiert). Ein automatisch startendes Video erhält Ton, sobald die Lesenden bereits mit der Seite interagiert haben – auch das Aufschlagen zählt dazu; vor jeder Interaktion startet es stumm, und der erste Klick darauf schaltet zunächst den Ton ein, bevor der nächste es pausiert. Mit `video.player.muted`, `loop` und `start` / `end` steuern Sie Startlautstärke, Schleifen und Schnittpunkte.
+- **Ausrichtung und Beschnitt.** Das Videobild folgt exakt den Vorgaben des Layouts: gedreht bei gedrehten Ressourcen, aufrecht auf Seiten mit senkrechtem Satz und ungespiegelt in Büchern von rechts nach links – genau wie sein Posterbild. Definiert das Poster einen [Sicherheitsbereich](/de/docs/document-format-resources#sicherheitsbereich), wird das laufende Video auf dieselbe Weise beschnitten.
+- **Ohne WebGL2** oder bei aktivierter Einstellung für reduzierte Bewegung legt Folio stattdessen ein reguläres HTML-`<video>`-Element passgenau über die Seite.
 
 ```ts
 const book = createFolioFromDocument(container, doc, {
@@ -149,6 +164,6 @@ const book = createFolioFromDocument(container, doc, {
 book.stopVideo();
 ```
 
-`videos: false` schaltet es ab. `toggleVideoAt({ page, x, y })` tut, was ein Klick an dieser Stelle tut, und `pageVideoSpots(page, doc)` listet, wo jedes Video auf einer Seite liegt, für einen Host, der eigene Bedienelemente zeichnet.
+Mit `videos: false` schalten Sie die Wiedergabe auf der Buchseite komplett ab. Hosts mit eigenen Bedienelementen lösen das Abspielen programmatisch per `toggleVideoAt({ page, x, y })` aus und ermitteln mit `pageVideoSpots(page, doc)` alle interaktiven Videobereiche einer Seite.
 
-Zwei Rezepte setzen Videos: Nº 131, [Ein Filmclub-Programm mit QR-Codes auf den Postern](/de/cookbook/film-club-video-qr), druckt jeden Film als Titelkarte mit Abspielzeichen und QR-Code, und Nº 132, [Ein Laborblatt, dessen Clips auf dem Bildschirm und im EPUB laufen](/de/cookbook/pendulum-lab-video-players), setzt die Player-Optionen für die HTML-Ausgabe und verpackt seine eigenen Clips in einem EPUB mit festem Layout.
+Zwei Rezepte zeigen Videos im praktischen Einsatz: Nº 131, [Ein Filmclub-Programm mit QR-Codes auf den Postern](/de/cookbook/film-club-video-qr), gestaltet jeden Film als Titelkarte mit Abspielzeichen und QR-Code, und Nº 132, [Ein Laborblatt, dessen Clips auf dem Bildschirm und im EPUB laufen](/de/cookbook/pendulum-lab-video-players), konfiguriert die Player-Optionen für die HTML-Ausgabe und bündelt eigene Clips in einem EPUB mit festem Layout.

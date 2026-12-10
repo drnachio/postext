@@ -3,21 +3,22 @@
 export const metadata = {
   title: '文档格式：注释与引用',
   sidebarTitle: '注释与引用',
-  description: '脚注、交叉引用与锚点、引用与参考文献，以及用来编制书末索引的标记',
+  description: '在 Postext Markdown 中编写脚注、动态交叉引用与锚点、Pandoc 风格引文与参考文献，以及生成印刷版链接附注、二维码和书末索引。',
   lang: 'zh',
   lastUpdated: '2026-10-31',
   readingTime: '10分钟',
   order: 29,
   parent: 'document-format',
-  plainSummary: "本页讲指向书中别处或书外的标记。脚注标记把读者引到页面底部的注释。交叉引用用编号指出一张图、一节或一页。引用指出你引述的书或文章，参考文献把它们全部列出来。索引标记选出要收进书末索引的词，索引会列出这些词所在的页码。",
+  plainSummary: "本页介绍如何在正文中用简洁的 Markdown 标记串联全书内容并关联外部文献。你可以插入自动随栏对齐的脚注，添加能随排版动态更新章号与页码的交叉引用，并借助多种学术引文样式自动编排参考文献。对于需要付印的电子链接，Postext 支持将其转为页底网址或可扫描的二维码。此外，只需在文中顺手标记核心术语，就能在书末自动汇总成页码精准的索引。",
 };
 
 # 文档格式：注释与引用
 
+<Illustration name="NotesReferencesMap" data='{"title":"用Markdown编写注释、交叉引用与索引","desc":"只需在正文里写下简短标记，Postext就会把各条注释放到正确位置并同步所有页码。","caption":"你在Markdown里写引用标记，Postext负责全书编号与页码解析。","pageLabel":"章节页面","bodyText":"含语义链接的正文段落","refCall":":ref{id=\"cap-2\"}","footnoteCall":"脚注标号 [^note]","marginNote":"页边附注","footnoteBox":"1. 排在同一页底部的脚注","tocIndex":":::toc / :::index"}' />
 
 ## 脚注
 
-脚注由两部分组成：引用处的标号`[^id]`，以及定义，即本章任意位置以`[^id]:`开头的独立段落。
+一条脚注由两部分构成：正文引用处的标号 `[^id]`，以及同一章内任意位置以 `[^id]:` 开头的独立定义段落。
 
 <YouTubeVideo film="footnotes" />
 
@@ -28,30 +29,30 @@ so he learned to count the steps in the dark.
 [^steps]: The cast-iron staircase has 112 steps; the tower was built in 1861.
 ```
 
-- **标号**。`[^id]`把脚注编号印成上标，紧贴前面的词（写在标点之后，如上例）。id可包含字母、数字、`-`、`_`、`.`和`:`。标号可用于段落、列表项、引用块和标注框；在标题、题注和表格单元格中照原样印出。
-- **定义**。以`[^id]:`开头的段落；其文本一直延续到下一个空行，可带常见的行内标记（粗体、斜体、链接、`:ref`、公式、行内标签）。定义无论写在哪里，都不会在原处排出，因此可以放在引用它的段落下方，也可以全部集中在章末。同一id以第一个定义为准。
-- **编号**。脚注按首次引用的顺序编号，每章（一级标题，以及书中的每个文档）重新开始；被引用两次的脚注保留第一次的编号，只排一次。`footnotes.numbering: 'document'`让编号贯穿全书，`'page'`像中文书那样每页重新编号，`'column'`每栏重新编号，`'spread'`每个对开页重新编号（日文书的傍注）；`footnotes.numberFormat: 'circled-decimal'`在基线上排出① ② ③。`footnotes.numberFormat: 'symbols'`像期刊那样用`*`、`†`、`‡`、`§`、`‖`、`¶`标注，用完后成对重复，每页重新开始。
-- **日文文本**。把标号写在句末的。之前（`先生[^1]。`）：它跟随前一个字符，而。从不出现在行首。日文竖排书默认把标号（1）排在行的右侧，把注文排在章末；`footnotes.markerPosition: 'side'`在词旁排一个小标号，不占行内空间；`footnotes.placement: 'spread'`把注文排在每个跨页的正文旁边（见[配置 › 脚注](/zh/docs/configuration-notes-references#脚注)）。
-- **脚注的位置**。默认排在引用它的那一行所在栏的底部，上方有一条短线：该行与其脚注总在同一栏，脚注放不下时，该行会随脚注一起移走。单栏版面中就是页面底部。`footnotes.placement: 'chapterEnd'`则把一章的所有脚注排在该章最后一个块之后，默认位于它们结束的那一栏的底部。字号、分隔线和间距见配置参考中的[脚注](/zh/docs/configuration-notes-references#脚注)。
-- **检查**。没有定义的标号（`undefinedFootnote`）在空脚注上印出编号；没有标号引用的定义（`unusedFootnote`）不排。沙盒在检查面板中列出这两种情况。
+- **行内标号**：`[^id]` 会在紧邻的前一个词右上角排出上标序号（请写在标点之后，如上例所示）。标识符可包含字母、数字、`-`、`_`、`.` 和 `:`。标号可在段落、列表项、引用块和标注框中使用；若写在标题、题注或表格单元格内，则会按原样输出。
+- **脚注定义**：以 `[^id]:` 开头的段落会一直延续到下一个空行为止，内部支持常见的行内格式（粗体、斜体、链接、`:ref`、公式、行内标签等）。由于引擎会将定义从正文中抽离并统一排版，你既可以把每条注文就近放在引用段落下方，也可以全部集中到章末；若同一标识符定义了多次，以第一次为准。
+- **编号方式**：脚注默认按首次出现的顺序编号，并在每章（一级标题或书中的每个独立文档）重新计数；同一条脚注被多次引用时，复用首次的编号且只排一次。若想调整计数范围，可在配置中设置 `footnotes.numbering`：`'document'` 贯穿全书连续编号，`'page'` 每页重新编号（中文图书常用体例），`'column'` 每栏重新编号，`'spread'` 按对开跨页重新编号（适合日文书傍注）。字形方面，`footnotes.numberFormat: 'circled-decimal'` 可在基线上排出带圈数字（① ② ③）；`'symbols'` 则按期刊惯例依次使用 `*`、`†`、`‡`、`§`、`‖`、`¶`（用完后成对重复），并每页重新开始。
+- **日文排印习惯**：标号应写在句末句号 `。` 之前（`先生[^1]。`），这样标号会紧贴前一个字符，句号 `。` 也不会因为避头尾或断行单独落到行首。日文竖排图书默认将标号（1）排在行右，并将注文集中于章末；若改用 `footnotes.markerPosition: 'side'`，可在词旁排入不占行内宽度的傍注小标号；配合 `footnotes.placement: 'spread'` 则能把注文排在对开页的正文旁（见[配置 › 脚注](/zh/docs/configuration-notes-references#脚注)）。
+- **摆放位置**：脚注默认排在引用行所在栏的底部，上方带一条短分隔线。引擎会保证引用行与注文始终同栏；若栏底空间不足，引用行会连同注文一起顺延到下一栏（单栏版面中即页面底部）。设置 `footnotes.placement: 'chapterEnd'` 则会把全章脚注集中在最后一处块级元素之后，默认落在该章末栏的底部。字号、分隔线和间距等细节见配置参考中的[脚注](/zh/docs/configuration-notes-references#脚注)。
+- **校验检查**：只有标号而缺少定义的脚注会留下空注文（`undefinedFootnote`），只有定义而未被正文引用的脚注则不会排出（`unusedFootnote`）。两者都会在沙盒的检查面板中标出。
 
 
 ## 交叉引用与锚点
 
-交叉引用指向书中的某个位置，并印出它的编号、标题或页码：*见第3.2节*、*第4章已说明*、*见第112页*。印出的文字和编号随正文自动更新：移动一节、给各章重新编号或重排全书，所有引用都会跟着变。在PDF、HTML和沙盒预览中，每个引用都是链接，点击即可跳到目标，目标在别的章里也可以。
+交叉引用用于指向全书的任意位置，并自动印出对应的编号、标题或页码——例如*见第3.2节*、*第4章已说明*、*见第112页*。由于这些内容都在排版阶段动态解析，无论调整章节顺序、增删小节还是更换成品尺寸，全书的引用都会自动同步更新。在 PDF、HTML 与沙盒预览中，每一处交叉引用都是可点击的跳转链接，跨章引用同样有效。
 
 <YouTubeVideo film="crossReferences" />
 
-**锚点**。 引用需要有一个目标：
+**锚点**：想引用某个位置，先为它设置标识符：
 
-- **带标识符的标题**：`## 方法 {#sec-method}`（Pandoc的写法；也可写`id="sec-method"`）。
-- **带标识符的框或其他容器**：`:::callout{#box-safety title="安全"}`。编号样式的框（定理）按标签和编号引用：*定理2*。
-- **带`\label{eq:x}`的独立公式**（见[数学公式](/zh/docs/document-format-inline#数学公式)）：引用印出与公式相同的编号，*(3)*。
-- **正文中的一点**：`:anchor{#key-idea}`设一个不可见的锚点；`[关键思想]{#key-idea}`保留文字并为其命名。
+- **带标识符的标题**：`## 方法 {#sec-method}`（Pandoc 写法，也可写为 `{id="sec-method"}`）。
+- **带标识符的方框或容器**：`:::callout{#box-safety title="安全"}`。采用编号样式的框（如定理框）会直接解析为标签加编号（*定理2*）。
+- **带 `\label{eq:x}` 的独立公式**（见[数学公式](/zh/docs/document-format-inline#数学公式)）：引用时印出与公式一致的编号，如 *(3)*。
+- **正文中的行内位置**：`:anchor{#key-idea}` 插入一个不可见锚点；`[关键思想]{#key-idea}` 则在保留文字的同时为它绑定标识符。
 
-标识符可用字母、数字、`-`、`_`、`.`和`:`，在全书中必须唯一：检查面板会列出重复的标识符（`duplicateAnchor`），引用指向第一个。
+标识符可由字母、数字、`-`、`_`、`.` 和 `:` 组成，且必须在全书范围内唯一。若出现重名，检查面板会提示 `duplicateAnchor` 警告，引用将指向最先出现的那一处。
 
-**引用**。 `:ref{id="…"}`指向锚点的方式与指向图表相同：
+**引用写法**：使用 `:ref{id="…"}` 指向锚点，语法与引用图表完全一致：
 
 ```md
 ## 方法 {#sec-method}
@@ -60,32 +61,32 @@ so he learned to count the steps in the dark.
 ```
 
 <table>
-<thead><tr><th><code>style</code></th><th>印出</th></tr></thead>
+<thead><tr><th><code>style</code></th><th>印出内容</th></tr></thead>
 <tbody>
-<tr><td><em>（不设）</em></td><td>有编号的标题印名称和编号（<em>第3.2节</em>、<em>第4章</em>），无编号的印标题，锚点印其文字，公式印出它所带的编号（<em>(3)</em>），编号的框印标签和编号（<em>定理2</em>）</td></tr>
-<tr><td><code>number</code></td><td>仅编号（<em>3.2</em>、<em>3</em>、<em>2</em>）</td></tr>
-<tr><td><code>title</code></td><td>标题、锚点文字或框的<code>title</code></td></tr>
-<tr><td><code>page</code></td><td>所在页（<em>第112页</em>）</td></tr>
-<tr><td><code>pageNumber</code></td><td>仅页码（<em>112</em>）</td></tr>
+<tr><td><em>（不设）</em></td><td>有编号的标题印出名称与编号（<em>第3.2节</em>、<em>第4章</em>），无编号的印出标题；行内锚点印出自身文字；公式印出其编号（<em>(3)</em>）；编号方框印出标签与编号（<em>定理2</em>）。</td></tr>
+<tr><td><code>number</code></td><td>仅印出编号（<em>3.2</em>、<em>3</em>、<em>2</em>）。</td></tr>
+<tr><td><code>title</code></td><td>印出标题文字、锚点文字或方框的 <code>title</code>。</td></tr>
+<tr><td><code>page</code></td><td>印出所在页码（<em>第112页</em>）。</td></tr>
+<tr><td><code>pageNumber</code></td><td>仅印出纯页码数字（<em>112</em>）。</td></tr>
 </tbody>
 </table>
 
-正文中也可以写LaTeX的`\eqref{x}`和`\ref{x}`：`\eqref`相当于不设`style`的引用，`\ref`相当于`style=number`，所以`\ref{thm:main}`印出*2*，`\ref{fig:map}`印出图的编号。紧挨在它们前面的`~`是不断行空格（`Theorem~\ref{thm:main}`）。写在`$…$`之内时，它们属于公式。
+在正文中也可以直接使用 LaTeX 的 `\eqref{x}` 和 `\ref{x}`：`\eqref` 等效于不设 `style` 的 `:ref`，`\ref` 则等效于 `style=number`（因此 `\ref{thm:main}` 印出 *2*，`\ref{fig:map}` 印出图的编号）。紧挨在命令前的 `~` 会排成不间断空格（`Theorem~\ref{thm:main}`）；写在 `$…$` 公式定界符内时，它们仍作为数学公式的一部分处理。
 
-`text="…"`印出自定的文字，仍然是链接；`case=capitalize`使西文名称首字母大写。文字随文档语言变化（*section 3.2*、*sección 3.2*、*第3.2节*），可在配置的[交叉引用](/zh/docs/configuration-notes-references#交叉引用)中修改；编号模板已含文字的标题（*第四章*、*Chapter 4*）照原样印出。在竖排中，引用里的数字按`cjk.uprightDigits`的规则排列。
+传入 `text="…"` 可在保留跳转链接的同时自定义显示文字；`case=capitalize` 则会让西文名称首字母大写（如 *Section 3.2*）。自动生成的引导词会随文档语言切换（*section 3.2*、*sección 3.2*、*第3.2节*），也可以在配置的[交叉引用](/zh/docs/configuration-notes-references#交叉引用)中自定义。如果标题本身的编号模板已经包含了标签词（如*第四章*、*Chapter 4*），Postext 会原样输出，不会重复叠加。竖排文本中，引用里的数字遵循 `cjk.uprightDigits` 的规则。
 
-**断行**。 印出文字的引用与周围正文一样在空格处断行：锚点的文字（`[close the lever so that it points backwards]{#step}`）、标题、自定的`text="…"`都是如此。其中的空格就是行内的空格，在两端对齐的行里与其他空格一同拉伸；引用仍是一个链接，跨两行时分成两段。其中的词从不断词。在这样的引用文字里，数字、罗马数字或单个字母总与前面的词连在一起，所以`text="Fig. 1a"`、`text="plate IV"`不会被拆到两行。带编号或页码的引用文字（*section 3.2*、*p. 112*、*Fig. 1.7*、*Theorem 2*）从不断行，不论模板里用的是哪种空格；引用文字中的不断行空格与在别处一样，让两边的词连在一起。`crossRefs.breakLabels: false`让每个引用文字保持完整，与postext 1.27及更早版本相同，那时引用文字是一个词，无法移上前一行；见[交叉引用](/zh/docs/configuration-notes-references#交叉引用)。
+**断行规则**：带有文字内容的引用——例如锚点文字（`[close the lever so that it points backwards]{#step}`）、标题或自定义的 `text="…"`——会像普通正文一样在空格处自然折行，并在两端对齐时与其他词距同步伸缩；跨行时仍保持为同一条可点击链接，内部单词绝不断词拆开。数字、罗马数字和单个字母会与前一个词绑定，因此 `text="Fig. 1a"` 或 `text="plate IV"` 不会在行末尴尬拆开。至于带编号或页码的短标签（*section 3.2*、*p. 112*、*Fig. 1.7*、*Theorem 2*），无论模板里用的是哪种空格都绝不断行；手写的不间断空格在任何位置都同样锁紧前后词汇。若希望所有引用标签都整体保持不断行（与 postext 1.27 及更早版本一致），可设置 `crossRefs.breakLabels: false`（见[交叉引用](/zh/docs/configuration-notes-references#交叉引用)）。
 
-**页码引用**要在全书排好后才知道。引擎会用上一遍的页码重新排版，直到页码不再变化，与目录的做法相同；在此之前页码印为*?*。
+**多遍页码解析**：目标所在的最终页码只有排完版面才能确定。为此，Postext 会自动进行多轮重排，将上一轮算出的页码回填并重新排版，直到全书页码稳定为止（与目录生成机制相同）；尚未定稿前，页码暂显示为 *?*。
 
-**pandoc-crossref**。 为pandoc-crossref写的文本照样可读：`@sec:method`、`[@fig:map]`，`[-@tbl:data]`只印编号。前缀首字母大写（`@Sec:method`）会让标签首字母大写，与`case=capitalize`相同。前缀（`sec`、`fig`、`tbl`、`eq`、`lst`）可以是标识符的一部分（`{#sec:method}`），也可以不写（`{#method}`）。紧贴在词后的`@`（如电子邮件地址）仍是文本。
+**`pandoc-crossref` 语法**：按照 `pandoc-crossref` 习惯书写的文稿可直接读取：`@sec:method`、`[@fig:map]`，以及只印编号的 `[-@tbl:data]`。将前缀首字母大写（`@Sec:method`）相当于加上 `case=capitalize`。锚点中可以包含前缀（`{#sec:method}`），也可以省略（`{#method}`），支持 `sec`、`fig`、`tbl`、`eq`、`lst`。紧贴在词后的 `@`（如电子邮箱）仍作为普通文本处理。
 
-指向不存在的id的引用印为*?*，并在检查面板中列出（`unknownResourceId`）。在沙盒编辑器中输入`@`，会列出书中的图、表、带标识符的标题和锚点。
+指向不存在 ID 的引用会印出 *?*，并在检查面板中报出 `unknownResourceId`。在沙盒编辑器中输入 `@`，系统会自动弹出补全列表，列出全书的图、表、带标识符的标题及锚点。
 
 
 ## 引用与参考文献
 
-按Pandoc的写法书写引用，把参考文献保存在文档中，在设置里选择引用样式：从APA换成IEEE或芝加哥注释体，只需改设置中的样式，不必改正文。每条引用都链接到参考文献表中的对应条目。
+用简洁的 Pandoc 语法书写引文，将文献数据保存在文稿中，再通过配置选定引文样式：整本书从 APA 切换到 IEEE 或芝加哥注释体，只需修改一处样式设置，正文无需任何改动。每一条行内引文都会自动链接到文末参考文献表中的对应条目。
 
 <YouTubeVideo film="citations" />
 
@@ -96,18 +97,18 @@ so he learned to count the steps in the dark.
 @garcia2020 [页 4]说得很清楚；2020年的研究[-@garcia2020]也同意。
 ```
 
-- **`[@key]`**：括号引用；多个文献放在同一对方括号中，用`;`分隔。
-- **位置（locator）**：逗号之后写`页 33`、`p. 33`、`pp. 4–6`、`章 2`、`chap. 2`、`sec. IV`、`fig. 3`、`vol. 2`、`n. 12`、`l. 4`、`§ 4.2`等；只写数字表示页码。西班牙语的词（`pág.`、`cap.`）也可以用。范围用短破折号，也可以用TeX的两个连字符：`pp. 4--6`排出来是*4–6*。
-- **前缀与后缀**：`@`之前的文字（`参见`）和键或位置之后的文字（`, 着重号为引者所加`）。后缀保留写在它前面的逗号，无论有没有位置：`[@brown2020, inter alia]`印作*(Brown et al., 2020, inter alia)*，与Pandoc一致；不写逗号（`[@brown2020 inter alia]`）就没有逗号。前缀和后缀中的强调在所有样式中都排成强调：`[*e.g.*, @brown2020, *inter alia*]`。
-- **`[-@key]`**：省略著者，用于正文已提到著者的句子。
-- **`@key`**：叙述式引用（*García (2020)*）；`@key [页 4]`加上位置。
-- **图表题注**：图或表的题注及其注释可以像正文一样引用（`此前最好成绩见[@cobbe2021]。`）。其中的文献无需`nocite`即收入参考文献表；顺序编码制按资源放置的位置编号，即排在第一次提到它的段落（其`::resource`块或第一个`:ref`）的引用之后。表格单元格中的引用仍按原文印出。
-- 紧贴在字母或数字后的`@`（电子邮件地址）、行内代码中的`@`以及`\@`都是普通文字。书中没有对应参考文献的引用按原文印出，所以没有参考文献的文档读起来与以前一样。多文献引用中若有未定义的键，该键以粗体排在其余引用之后（`（Glen，1955）**@nye1953**`），缺失的文献在页面上和检查警告中都能看到。引用后的冒号是正文：`[@french2018]：……`。
-- 在中文、日文和韩文正文中，引用紧接前一个字，不加空格（`周明远@zhou2019认为`）；著者-出版年引用采用与正文一致的全角标点：`（施雅风等，1988；刘时银等，2015）`。
+- **`[@key]`**：括号引文；在同一对方括号内用分号 `;` 分隔，即可并列引用多条文献。
+- **位置（locator）**：在引文键后的逗号后面写明具体出处，如 `页 33`、`p. 33`、`pp. 4–6`、`章 2`、`chap. 2`、`sec. IV`、`fig. 3`、`vol. 2`、`n. 12`、`l. 4` 或 `§ 4.2`（仅写数字时默认视为页码）。系统同样识别中文（`页`、`章`）和西班牙语（`pág.`、`cap.`）的定位词。页码范围既可直接用短破折号，也可沿用 TeX 的双连字符写法（`pp. 4--6` 会排成 *4–6*）。
+- **前缀与后缀**：`@` 之前的文字作为前缀（如 `参见`），键或位置之后的文字作为后缀（如 `, 着重号为引者所加`）。无论是否带有位置，后缀都会保留其前方的逗号：`[@brown2020, inter alia]` 印作 *(Brown et al., 2020, inter alia)*，与 Pandoc 行为一致；若不想加逗号，写作 `[@brown2020 inter alia]` 即可。前缀和后缀中的强调在所有样式中都会保留：`[*e.g.*, @brown2020, *inter alia*]`。
+- **`[-@key]`**：省略著者，适合句子中已经点明作者姓名的情况。
+- **`@key`**：叙述式引文，将著者融入行文（*García (2020)*）；配合方括号可附加位置（`@key [页 4]`）。
+- **图表题注**：图、表的题注及其附注中也可以像正文一样插入引文（`此前最好成绩见[@cobbe2021]。`）。这些文献无需 `nocite` 就会自动收入参考文献表；采用顺序编码制时，它们的编号取决于该资源首次锚定（即其 `::resource` 块或首次 `:ref`）所在段落之后的顺序。表格单元格内的引文则保持原样文本，不予解析。
+- **转义与缺失键**：紧跟在字母或数字后的 `@`（例如邮箱地址）、行内代码中的 `@` 以及转义后的 `\@` 均按普通文本输出。整本书都没有对应文献数据的单条引文也会保留原样，以免误伤普通文本中的 `@`。而在多文献组合引用中，未定义的键会以粗体附在有效引文之后（`（Glen，1955）**@nye1953**`），让你在清样和检查面板中都能一眼发现遗漏。引文后紧跟的冒号按普通标点处理：`[@french2018]：……`。
+- **中日韩排版细节**：在中文、日文和韩文正文中，行内引文紧贴前一个字，中间不加空格（`周明远@zhou2019认为`）；著者-出版年引文自动采用与正文匹配的中文全角标点：`（施雅风等，1988；刘时银等，2015）`。
 
 ### 参考文献数据
 
-参考文献以CSL格式（Zotero和Pandoc使用的数据模型）写在文档中：
+可以直接在文档开头的 YAML 前言区以 CSL 格式（Zotero 与 Pandoc 通用的数据模型）录入文献信息：
 
 ```md
 ---
@@ -124,7 +125,7 @@ nocite: "@lopez2019"
 ---
 ```
 
-也可以写在`:::references`块中，格式为BibTeX（Zotero、JabRef、Google学术导出的格式）、CSL-JSON或CSL-YAML：
+也可以在章节任意位置放入 `:::references` 块，直接粘贴 BibTeX（Zotero、JabRef、Google 学术导出的格式）、CSL-JSON 或 CSL-YAML 数据：
 
 ```md
 :::references{format=bibtex}
@@ -133,19 +134,19 @@ nocite: "@lopez2019"
 :::
 ```
 
-该块本身不印任何内容。`nocite`列出不引用但要收录的文献（`@*`表示全部）。在书中，任何一章里写的参考文献对全书有效。
+`:::references` 块本身不会在版面上印出任何内容。`nocite` 用于把正文中未直接引用的文献纳入参考文献表（写作 `@*` 则收入全部已定义条目）。在分章编写的书中，任何一章定义的参考文献都对全书生效。
 
-在BibTeX的姓名列表中，`and others`代表省略的著者（`author = {Tan, Wei and others}`）：各样式在该处印出“等”或*et al.*。在YAML中，把`others`写作列表的最后一个姓名。
+在 BibTeX 的著者列表中，末尾加上 `and others`（`author = {Tan, Wei and others}`）会自动按当前样式输出“等”或 *et al.*；若使用 YAML 格式，只需将 `others` 写为列表的最后一项。
 
 ### 参考文献表
 
-`:::bibliography`在其所在位置排出所引文献的列表；没有它时，列表放在最后一章之后，标题采用文档语言（*参考文献*、*References*）。`:::bibliography{title="引用文献"}`修改标题，`title=""`不印标题；`scope=chapter`只列出本章引用的文献（适用于合集）。每个条目都是一个锚点（`ref-<key>`），因此指向`#ref-zhang2018`的Markdown链接可以跳到它，PDF中将其标记为`BibEntry`。
+`:::bibliography` 会在所在位置排出所引文献的列表；如果全书未放置该指令，Postext 会自动在最后一章之后附上一份按文档语言命名的列表（*参考文献*、*References* 等）。用 `:::bibliography{title="引用文献"}` 可自定义标题（设 `title=""` 则不印标题）；加上 `scope=chapter` 则只列出当前章引用的文献，非常适合论文集或合集。列表中的每个条目都自带锚点（`ref-<key>`），Markdown 链接 `#ref-zhang2018` 可直达对应条目，导出的 PDF 也会将其标记为 `BibEntry`。
 
-`scope=new`列出文档中到此为止引用过、且之前的列表尚未印出的文献，按样式的顺序和编号排列：在正文之后放一个`:::bibliography{scope=new}`，在方法部分之后再放一个，就得到Nature论文的两个列表，第二个接着第一个编号。顺序编码制默认在全书连续编号；设置`citations.numbering: 'chapter'`后，每章（每个文档，以及引用之后的每个一级标题）从1开始编号，章内列表也使用这些编号，就像简报里的各篇报告或会议论文集那样。
+若需要分块列出参考文献——例如 *Nature* 论文常在正文后附一份列表、在方法部分后再附第二份——可使用 `:::bibliography{scope=new}`。每个 `scope=new` 只打印自上一份文献表之后新引用的文献，并无缝延续原有的排序与编号。顺序编码制默认在全书连续编号；若设置了 `citations.numbering: 'chapter'`，则每章（每个独立文档，或引文之后的每个一级标题）都会从 1 重新编号，章末列表也随之独立计数，适合简报汇刊或会议论文集。
 
 ### 样式
 
-样式决定引用和条目的内容。内置样式见下表；其他任何CSL样式（Zotero样式库中有一万多种）都可以在**版面设计 › 引用与参考文献**中从`.csl`文件加载。
+引文样式同时决定行内标号与文末列表的体例。下表列出了 Postext 的内置样式；除此之外，你还可以在**版面设计 › 引用与参考文献**中直接加载 `.csl` 文件，使用 Zotero 样式库中的一万多种社区样式。
 
 <table>
   <thead>
@@ -176,22 +177,22 @@ nocite: "@lopez2019"
   </tbody>
 </table>
 
-使用**注释体样式**时，每条引用成为一个脚注，按脚注设置放置和编号；同一文献的后续引用采用简略形式。在中文正文中，`citations.notes: 'warichu'`把引用排成行内双行夹注；夹注后紧跟中文标点（`，`、`。`）时，省去夹注末尾的句点。
+选用**注释体样式**时，每条引文都会转为脚注，遵循当前的脚注摆放与编号规则；同一文献再次出现时自动改用简略形式。在中文正文中，设置 `citations.notes: 'warichu'` 可将注释体引文排成传统双行夹注；当夹注后紧跟中文标点（`，`、`。`）时，引擎会自动省去夹注末尾多余的句点。
 
-**中文**。 GB/T 7714-2015样式写出文献类型标识（`[M]`、`[J]`、`[D]`、`[EB/OL]`），中文姓名完整保留，列出三位著者之后，中文文献写`等`，西文文献写`et al.`，按每条文献的`language`判断。竖排时，上标编号位于所注字的右侧；`citations.marker: 'corner'`写作`〔1〕`，在竖排中保持直立。
+**中文排版惯例**：GB/T 7714-2015 样式会自动补全文献类型标识（`[M]`、`[J]`、`[D]`、`[EB/OL]`），完整保留中文姓名，并在超过三位著者时依据条目的 `language` 字段自动区分中文文献用 `等`、西文文献用 *et al.*。竖排文本中，上标编号排在所注字的右侧；若配置了 `citations.marker: 'corner'`，则会改为直立的六角括号标号 `〔1〕`。
 
-**引擎**。 引用由`postext-citeproc`包（citeproc-js与CSL样式）排版。沙盒会为有引用的文档加载它；在自己的代码中，排版前先注册：
+**代码集成**：引文排版由 `postext-citeproc` 包（集成 citeproc-js 与内置 CSL 样式）负责。沙盒会在检测到引文时自动加载它；若在自己的代码中调用，只需在排版前注册一次：
 
 ```ts
 import 'postext-citeproc/register';
 ```
 
-检查面板会列出没有参考文献定义的键（`unknownCitationKey`）和无法读取的参考文献块（`referencesUnreadable`）。文本引用了文献却没有注册引文引擎时，会得到`citationsUnavailable`警告，引用按原样印出。
+检查面板会标出缺少文献定义的引文键（`unknownCitationKey`）以及格式有误的参考文献块（`referencesUnreadable`）。若文稿包含引文但未注册引文引擎，Postext 会报出 `citationsUnavailable` 警告并将引文按原文印出。
 
 
 ## 印刷版中的链接
 
-Markdown链接`[文字](https://…)`在Sandbox、PDF、HTML、EPUB、SCORM和Folio中都可以点击，印在纸上却只剩链接文字。`links.print`设置决定印刷页面在链接后补上什么，正文不必改动：
+标准的 Markdown 链接（`[文字](https://…)`）在沙盒、PDF、HTML、EPUB、SCORM 和 Folio 中都能点击跳转，但印在纸面上后，读者就看不到背后的网址了。通过配置 `links.print`，你可以让印刷版在链接后自动补全去向信息，而无需修改正文源码：
 
 ```md
 完整的班次表见[港务局网站](https://www.example.org/ferries/)。
@@ -201,15 +202,15 @@ Markdown链接`[文字](https://…)`在Sandbox、PDF、HTML、EPUB、SCORM和Fo
 links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 ```
 
-- `print: 'none'`（默认）只印链接文字。
-- `print: 'inline'`印作“港务局网站 (https://www.example.org/ferries/)”。
-- `print: 'notes'`在链接文字后加注码。这条注释与脚注一起编号、排放，印出网址（`show: 'url'`）、可打开网址的二维码（`'qr'`）或两者（`'both'`）。设为`urlDisplay: 'short'`时，网址印作`example.org/ferries`。
+- **`print: 'none'`**（默认）：只印出链接文字。
+- **`print: 'inline'`**：在链接文字后用括号附上网址，排作“港务局网站 (https://www.example.org/ferries/)”。
+- **`print: 'notes'`**：在链接文字后加上注码，与脚注一同编号并排在页底，印出完整或简短网址（`show: 'url'`）、可扫码直达的二维码（`'qr'`），或两者兼备（`'both'`）。开启 `urlDisplay: 'short'` 后，网址会去掉协议和 `www.` 前缀，精简显示为 `example.org/ferries`。
 
-只处理`http:`和`https:`链接。`mailto:`或`tel:`链接、指向书中锚点的链接、标题里的链接和参考文献条目都照原样印出。自动链接（`<https://…>`）和裸露的网址在Postext中是普通文字，本来就印在页面上。脚注里的链接把网址印在括号里。其他设置（重复的网址、二维码的大小和位置）见配置参考中的[印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)。
+上述机制仅处理 `http:` 和 `https:` 链接；`mailto:`、`tel:`、书内锚点链接、标题中的链接以及参考文献条目均保持原样。自动链接（`<https://…>`）和裸露的网址在 Postext 中本来就按普通文字印出，无需额外处理；脚注里的网页链接则自动把网址附在括号中。如需了解重复网址合并或二维码尺寸调节等选项，请参阅配置参考中的[印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)。
 
 ## 索引
 
-书后索引列出书中的术语及其出现的页码。在正文讨论某个术语的地方标记它，再用`:::index`在需要的位置印出索引，通常放在书末单独的一章。排版完成后，引擎找出每个标记所在的页，因此页码随正文变化：增加一段、移动一章或改变成品尺寸，索引都会印出新的页码。
+书末索引汇总全书出现的关键术语及其所在页码。只需在正文中用简短标记标出术语，再将 `:::index` 放在想输出索引的位置（通常在书末独立成章）。每次排版完成后，引擎都会重新收集每个标记落脚的真实页码——无论增删段落、调整章序还是更改裁切尺寸，索引页码都会自动同步更新。
 
 <YouTubeVideo film="backIndex" />
 
@@ -224,9 +225,9 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
 
 ### 索引标记
 
-- <strong>`:index[text]`</strong>印出`text`，并以它本身的词作为条目。内部的行内标记会印出，但不进入条目。方括号后的属性可把它归到别的条目下：`:index[iron deficiency]{term="Anaemia!iron-deficiency"}`。
-- <strong>`:index{term="…"}`</strong>什么都不印。标记取所在行中紧挨在它前面的词所在的页；若它位于行首，则取它后面的词所在的页。只含标记的行会被删除，因此单独成行的标记从不拆开段落，也不增加空白。
-- **适用位置**。段落、标题、列表项、引用块、标注框和脚注定义。在题注、表格单元格和设计元素中，标记照原样印出。在行内代码中以及反斜杠之后（`\:index`），它是文本。
+- <strong>`:index[text]`</strong>：在正文中印出 `text`，并以它作为索引条目（内部的行内格式在正文保留，进入索引条目时剥离）。方括号后附加属性可将这段内容归入另一个条目：`:index[iron deficiency]{term="Anaemia!iron-deficiency"}`。
+- <strong>`:index{term="…"}`</strong>：静默标记，正文中不印出任何文字。它取所在行紧挨在它前面的词所在的页码；若位于行首，则取它后面的词。整行仅含静默标记时，该行在排版前会被移除，绝不会打断段落或平白多出空行。
+- **适用范围**：可用于段落、标题、列表项、引用块、标注框和脚注定义；若写在题注、表格单元格或版面设计元素内，则按字面印出。放在行内代码中或用反斜杠转义（`\:index`）时同样只作普通文本。
 
 <table>
   <thead>
@@ -238,48 +239,48 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
   <tbody>
     <tr>
       <td><code>term</code></td>
-      <td>条目，各级之间用<code>!</code>分隔：<code>term="Heart!valves!mitral"</code>把该页归在<em>Heart</em>下<em>valves</em>的子条目<em>mitral</em>中。每一级都可以带行内标记（<code>term="&#42;Escherichia coli&#42;"</code>），排序时忽略这些标记。没有<code>term</code>时，<code>:index[text]</code>使用其文本。</td>
+      <td>条目层级，各级之间用 <code>!</code> 分隔：<code>term="Heart!valves!mitral"</code> 会把该页归在 <em>Heart</em> 下 <em>valves</em> 的子条目 <em>mitral</em> 中。每一级都可以带有行内格式（<code>term="&#42;Escherichia coli&#42;"</code>），印出时保留样式，排序时自动忽略标记。省略 <code>term</code> 时，<code>:index[text]</code> 默认采用方括号内的文字。</td>
     </tr>
     <tr>
       <td><code>sub</code></td>
-      <td>加在<code>term</code>之后的一级：<code>term="Heart" sub="valves"</code>等同于<code>term="Heart!valves"</code>。</td>
+      <td>追加到 <code>term</code> 之后的子条目简写：<code>term="Heart" sub="valves"</code> 等同于 <code>term="Heart!valves"</code>。</td>
     </tr>
     <tr>
       <td><code>sort</code></td>
-      <td>最后一级的排序键，用于该级应按其他字母排序的情况：<code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code>、<code>term="20th century" sort="twentieth century"</code>。中文索引按排序器给出的汉字读音排序和分组。多音字若要按另一读音排序，就用只有所需读音的汉字写排序键：<code>:index[重阳]&#123;sort="崇阳"&#125;</code>把重阳归在C下，位于程与崔之间，而不是归在Z下。拼音排序键（<code>sort="chong yang"</code>）也能归到C，但会排在C下所有中文条目之后，因为排序器把拉丁字母排在汉字之后（见<a href="/zh/docs/configuration-notes-references#索引">配置 › 索引</a>中的<code>groupBy</code>）。</td>
+      <td>覆盖最后一级的排序键，适合该条目应按其他读音或拼写排列的情况：<code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code>、<code>term="20th century" sort="twentieth century"</code>。中文索引按排序器给出的汉字读音排序与分组；遇到多音字需按特定读音归类时，可用只有该读音的汉字作为排序键：<code>:index[重阳]&#123;sort="崇阳"&#125;</code> 会把“重阳”归在 C 组（位于“程”与“崔”之间），而不是 Z 组。使用拼音排序键（<code>sort="chong yang"</code>）虽也能归入 C 组，但因为排序器把拉丁字母排在汉字之后，它会落在 C 组所有中文词条的末尾（见<a href="/zh/docs/configuration-notes-references#索引">配置 › 索引</a>中的 <code>groupBy</code>）。</td>
     </tr>
     <tr>
       <td><code>yomi</code>、<code>reading</code></td>
-      <td>最后一级的假名读音，日文索引按它排序和分组：<code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code>归在な下，属于な行。没有它时，若标记的文字带振假名，就按振假名读取（<code>:index[&#123;東京|とう|きょう&#125;]</code>按とうきょう排序），然后用<code>sort</code>，最后用文字本身；仍以汉字开头的条目报为<code>indexReadingMissing</code>。在其他语言的索引中，<code>yomi</code>的作用与<code>sort</code>相同。标记中的振假名请用简写形式：<code>:ruby[…]</code>需要转义它的方括号。从postext 1.16起提供。</td>
+      <td>为日文索引的最后一级指定假名读音：<code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> 会归在“な”下，属于“な行”。未指定时，若标记内文字带有振假名则按振假名排序（<code>:index[&#123;東京|とう|きょう&#125;]</code> 按 とうきょう 排序），其次回退到 <code>sort</code>，最后使用文字本身；仍以汉字开头的条目会报出 <code>indexReadingMissing</code>。在其他语言的索引中，<code>yomi</code> 的作用等同于 <code>sort</code>。标记内的振假名请使用简写形式，因为 <code>:ruby[…]</code> 需要转义方括号。自 postext 1.16 起提供。</td>
     </tr>
     <tr>
       <td><code>main</code></td>
-      <td>一个标志，表示该术语的主要论述处。其页码排成粗体（<code>index.main</code>）。同时以两种方式标记的页为粗体。</td>
+      <td>标志该处为术语的主要论述，对应页码会以粗体排出（由 <code>index.main</code> 控制）。同一页同时被普通标记和 <code>main</code> 标记时，以粗体显示为准。</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>同一术语的<code>range="start"</code>和<code>range="end"</code>界定一段跨越数页的论述：条目印出<code>34–37</code>。只有开始没有结束，或只有结束没有开始，则只印它自身所在的一页，并报出<code>indexRangeUnclosed</code>。</td>
+      <td>使用相同 <code>term</code> 的 <code>range="start"</code> 和 <code>range="end"</code> 界定跨越多页的连续论述，条目会印出页码范围（如 <code>34–37</code>）。若起止标记未成对出现，则退回单页并报出 <code>indexRangeUnclosed</code>。</td>
     </tr>
     <tr>
       <td><code>see</code></td>
-      <td>以参见代替页码：<code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code>印出<em>Cardiac insufficiency. See Heart failure</em>。目标的各级用<code>!</code>分隔，印出时用冒号连接（<em>See Heart: valves</em>）。目标不是索引中的条目时，报出<code>indexSeeUnknown</code>。</td>
+      <td>用“参见”替代页码：<code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> 印出 <em>Cardiac insufficiency. See Heart failure</em>。目标层级之间用 <code>!</code> 分隔，印出时以冒号连接（<em>See Heart: valves</em>）。若指向索引中不存在的条目，会报出 <code>indexSeeUnknown</code>。</td>
     </tr>
     <tr>
       <td><code>seealso</code></td>
-      <td>排在条目页码之后的参见：<em>Heart, 12, 40. See also Circulation</em>。标记自身所在的页与其他标记一样计入，因此一个标记既可以索引一段文字，又可以指向相关条目；<code>see</code>标记则不增加页码。</td>
+      <td>附加在条目页码之后的延伸参见：<em>Heart, 12, 40. See also Circulation</em>。与不计入页码的 <code>see</code> 不同，<code>seealso</code> 标记同时会记录自身所在的页码。</td>
     </tr>
     <tr>
       <td><code>index</code></td>
-      <td>另一个独立索引的名称：<code>index="names"</code>把标记归入<code>:::index&#123;index="names"&#125;</code>印出的索引，而不是主索引。</td>
+      <td>将条目归入另一个独立的具名索引：<code>index="names"</code> 会把标记送入 <code>:::index&#123;index="names"&#125;</code> 印出的索引中，而非主索引。</td>
     </tr>
   </tbody>
 </table>
 
-没有术语的标记（单独的`:index{}`或`:index{see="…"}`）不索引任何内容，并报出`indexMarkInvalid`。
+没有指定术语的标记（如孤立的 `:index{}` 或 `:index{see="…"}`）不会索引任何内容，并报出 `indexMarkInvalid`。
 
 ### 印出索引
 
-`:::index`在所在位置印出主索引，`:::index{index="names"}`印出具名索引。该指令展开为普通的块，每个条目一块，像正文一样依次排过各栏和各页：放在[标题样式](/zh/docs/configuration-styles#标题样式)设定了两栏`layout`的标题之下，就得到常见的两栏索引。点击某个条目会跳到该指令所在的行。
+在主索引位置放入 `:::index`，或用 `:::index{index="names"}` 排出独立的具名索引。该指令会展开为普通的文本块（每条索引占一块），像正文一样顺畅地跨栏、跨页排布：只要将它放在通过[标题样式](/zh/docs/configuration-styles#标题样式)开启了双栏 `layout` 的标题之下，就能直接得到经典的书末双栏索引。在沙盒中点击任意索引条目，即可跳转回对应的指令行。
 
 ```md
 # Index of names {style="index"}
@@ -291,10 +292,10 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
 :::index
 ```
 
-- **顺序**。条目按文档语言（`locale`或`index.locale`）的字母顺序排序：带重音的字母与其基本字母归在一起（*Árbol*归在A下），西班牙语中*ñ*排在*n*之后，自成一组。以符号开头的条目排在最前，其次是以数字开头的，然后是字母。子条目在其条目下以同样方式排序，每深一级缩进一级。日文索引按JIS X 4061的顺序依读音排序，按五十音行（あ行、か行…）分组，拉丁条目排在假名之前（见[日文排版 › 五十音顺索引](/zh/docs/japanese-layout#五十音顺索引)）。
-- **分组**。每出现一个新的首字母就开启一组：一个字母标题（`index.groups`），其上方空一行（第一组上方不空）。字母标题与该组第一个条目排在同一个块中，因此不会单独留在栏末；没有自身页码的条目（只作为其子条目的上级）出于同样原因与其第一个子条目排在一起。
-- **页码**。使用页面上印出的页码标签，包括前辅文的罗马数字页码。条目的页码经过排序且每页只列一次；连续的页合并为范围（`12–14`，`index.mergeRanges`），落在同一条目某个范围内的页并入该范围（其中若有主要页，整个范围排成粗体），`index.rangeFormat: 'chicago'`会缩短第二个数字（`234–37`）。粗体（主要）页码单独列出。在PDF中，每个页码都链接到对应的页。
-- **参见**位于条目末尾：条目没有页码时为*Term. See Target*，有页码时为*Term, 12. See also Target*。这些标签随文档语言变化（*See*、*Véase*……），可在`index.see`中设定。
-- **整本书**。在逐章排版的书中（沙盒、`buildBundle`），印出索引的那一章会收到所有章节的标记及其页码，只有当其中某个标记移动时才重新排版。同时包含标记和索引的文档会反复排版，直到页码稳定，与`:::toc`相同。
+- **排序规则**：条目依照文档语言（`locale` 或 `index.locale`）的字母序或字顺排列：带重音符号的字母归入对应基本字母（*Árbol* 归在 A 下），西班牙语的 *ñ* 则在 *n* 之后单独成组。整体顺序为符号在最前、数字次之、字母在后；子条目按同样规则在主条目下逐级缩进。日文索引依据 JIS X 4061 按读音排序，并按五十音行（あ行、か行…）分组，拉丁条目排在假名之前（参见[日文排版 › 五十音顺索引](/zh/docs/japanese-layout#五十音顺索引)）。
+- **首字分组**：每当遇到新的首字母或分组键时，系统会自动开启新组并插入一个组标题（`index.groups`），上方空出一行（第一组除外）。组标题始终与该组第一条索引绑定，而自身不带页码的上位条目也始终与它的第一条子条目绑定，确保两者都不会孤零零地落到栏底。
+- **页码与范围**：索引采用页面上实际印出的页码标签（包括前辅文的罗马数字页码）。同一条目的重复页码会自动去重排序，连续页码合并为范围（`12–14`，受 `index.mergeRanges` 控制）；落在已有范围内的单页会自动并入该范围（若其中包含主要论述页 `main`，整个范围排成粗体）；设置 `index.rangeFormat: 'chicago'` 则按芝加哥体例省略重复高位数字（`234–37`）。独立的粗体主要页码（`main`）单独保留。在 PDF 中，每个页码都是可点击的跳转链接。
+- **参见提示**：参见信息列在条目末尾：无页码时排作 *Term. See Target*，有页码时排作 *Term, 12. See also Target*。提示词随文档语言自动本地化（*See*、*Véase*……），也可在 `index.see` 中自定义。
+- **全书汇总**：在逐章排版的图书中（沙盒或 `buildBundle`），包含索引的章节会自动接收全书所有章节的标记与页码，且仅当被引用的页码发生变动时才触发重排。而在单文档中包含标记与 `:::index` 的书籍里，Postext 会与 `:::toc` 一样自动执行多轮排版，直至所有页码完全收敛。
 
-排版样式、缩进和分隔符见配置参考中的[索引](/zh/docs/configuration-notes-references#索引)。
+有关字号、缩进和分隔符的详细配置，请参阅配置参考中的[索引](/zh/docs/configuration-notes-references#索引)。

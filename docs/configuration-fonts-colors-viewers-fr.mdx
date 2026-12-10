@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration : polices, couleurs et sortie',
   sidebarTitle: 'Polices, couleurs et sortie',
-  description: 'Unités, couleurs et palette, polices personnalisées, visionneuse HTML, PDF et production pour l’impression, visionneuse Folio et calques de débogage',
+  description: 'Unités de mesure, couleurs et palettes, polices personnalisées, styles de chiffres, visionneuses HTML, Canvas et Folio, export PDF, prépresse et outils de contrôle',
   lang: 'fr',
   lastUpdated: '2026-11-10',
   readingTime: '42 min',
   order: 20,
   parent: 'configuration',
-  plainSummary: "Cette page présente les réglages communs à tout le livre et les réglages propres à chaque type de sortie. Elle explique comment écrire une mesure et une couleur, et comment nommer les couleurs d’une palette. Elle montre comment ajouter vos propres polices. Elle traite ensuite de la vue web, du fichier PDF, des fichiers que demande un imprimeur et du livre en 3D. La dernière section active les repères et les avertissements qui vous aident pendant le travail.",
+  plainSummary: "Cette page rassemble les réglages visuels transversaux de votre ouvrage et les options propres à chaque format de sortie. Vous y apprendrez à exprimer des mesures physiques ou relatives, à structurer une palette de couleurs centralisée et à embarquer vos propres fontes ou styles de chiffres. Elle détaille ensuite le comportement des visionneuses HTML, Canvas et 3D (Folio), ainsi que la génération de PDF accessibles ou conformes aux normes d’impression PDF/X. Enfin, vous découvrirez comment activer le contrôle de contraste, les calques de repérage visuel et les avertissements qui sécurisent votre composition.",
 };
 
 # Configuration : polices, couleurs et sortie
@@ -19,7 +19,7 @@ export const metadata = {
 
 ### Dimensions
 
-Toutes les mesures physiques de Postext utilisent le type `Dimension`, une valeur associée à une unité :
+Pour passer avec souplesse de la feuille imprimée à l’écran, toutes les mesures physiques de Postext reposent sur le type `Dimension`, qui associe une valeur numérique à son unité :
 
 ```ts
 interface Dimension {
@@ -28,33 +28,32 @@ interface Dimension {
 }
 ```
 
-**Unités absolues** (`cm`, `mm`, `in`, `pt`, `px`) : elles sont converties en pixels selon la résolution (DPI) configurée. À 300 DPI, `1 cm` vaut environ 118 px.
-
-**Unités relatives** (`em`, `rem`) : elles suivent le corps courant. Un `em` est relatif au corps de l’élément lui-même ; un `rem` est relatif au corps du texte courant.
+- **Unités absolues** (`cm`, `mm`, `in`, `pt`, `px`) : elles sont converties en pixels selon la résolution (`dpi`) configurée pour le document. À 300 DPI, `1 cm` équivaut à environ 118 px.
+- **Unités relatives** (`em`, `rem`) : elles s’adaptent dynamiquement à l’échelle typographique. L’unité `em` dépend du corps de l’élément lui-même, tandis que `rem` se rapporte au corps du texte courant.
 
 ### Couleurs
 
-Les couleurs sont stockées avec une représentation hexadécimale et un modèle colorimétrique cible :
+Dans Postext, une couleur est pensée pour vivre à la fois à l’écran et sous presse. Chaque couleur associe donc une représentation hexadécimale d’aperçu à un modèle colorimétrique cible, et peut porter des valeurs quadrichromiques, un ton direct ou un lien vers votre palette :
 
 ```ts
 interface ColorValue {
   hex: string;         // '#ff0000', 'transparent', etc.
   model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl' | 'spot'
-  cmyk?: CmykPercent;  // The exact process values of a colour authored in CMYK.
-  spot?: SpotColor;    // L’encre d’un ton direct.
-  overprint?: boolean; // Surimprime dans un rendu d’impression (voir Couleurs en surimpression).
-  paletteId?: string;  // L’entrée de colorPalette qu’elle suit.
-  tint?: number;       // L’intensité de l’entrée sur la couleur de la page, en pourcentage (avec paletteId).
+  cmyk?: CmykPercent;  // Valeurs quadrichromiques exactes d’une couleur définie en CMJN.
+  spot?: SpotColor;    // Encre d’un ton direct.
+  overprint?: boolean; // Active la surimpression en rendu d’impression (voir Couleurs en surimpression).
+  paletteId?: string;  // Identifiant de l’entrée de colorPalette à suivre.
+  tint?: number;       // Intensité de l’entrée sur la couleur de la page, en pourcentage (avec paletteId).
 }
 ```
 
-Le champ `model` indique l’espace colorimétrique visé. Pour le rendu web, `'hex'` ou `'rgb'` sont les valeurs habituelles. Pour les flux d’impression, `'cmyk'` indique que la couleur a été définie en CMJN, et `cmyk` conserve ses valeurs : un rendu d’impression en CMJN les applique telles quelles, `hex` servant de rendu à l’écran (voir [Couleurs définies en CMJN](/fr/docs/configuration-pdf-output#couleurs-définies-en-cmjn)). `'spot'` est un ton direct, avec son encre dans `spot` (voir [Tons directs](/fr/docs/configuration-pdf-output#tons-directs)).
+Le champ `model` indique l’espace colorimétrique visé à la sortie. Pour le web, `'hex'` ou `'rgb'` suffisent. Pour l’impression, `'cmyk'` signale une couleur définie en quadrichromie dont `cmyk` conserve les pourcentages exacts : le moteur PDF les applique tels quels lors d’un export CMJN, tandis que `hex` assure un aperçu fidèle à l’écran (voir [Couleurs définies en CMJN](/fr/docs/configuration-pdf-output#couleurs-définies-en-cmjn)). Enfin, `'spot'` désigne un ton direct dont l’encre est décrite dans `spot` (voir [Tons directs](/fr/docs/configuration-pdf-output#tons-directs)).
 
-Comme Postext vise une sortie de qualité éditoriale, la couleur par défaut du texte courant est livrée avec `model: 'cmyk'` (`#000000`). Les couleurs des titres, du gras, de l’italique et des listes renvoient par défaut à la **Main Color** de la palette (`#295AA3`, `model: 'hex'`). Le fond de page et les calques d’interface (grille de ligne de base, traits de coupe, indicateurs de débogage) utilisent par défaut `model: 'hex'`. Remplacez `color.model` sur n’importe quel champ si vous avez besoin d’une autre sémantique à l’export.
+Parce que Postext vise d’emblée une qualité éditoriale, la couleur par défaut du texte courant utilise `model: 'cmyk'` (`#000000`). Les titres, le gras, l’italique et les puces ou numéros de liste renvoient par défaut à la **Main Color** de la palette (`#295AA3`, `model: 'hex'`). Le fond de page et les repères de travail (grille de ligne de base, traits de coupe, indicateurs de débogage) emploient également `model: 'hex'`. Vous pouvez bien sûr modifier `color.model` sur n’importe quel champ pour adapter la sémantique d’export.
 
 ### Transparence
 
-Une couleur peut être translucide. `hex` accepte un canal alpha, sous la forme `#rgba` ou `#rrggbbaa`. Il accepte aussi une couleur `rgb()` / `rgba()`, en syntaxe à virgules ou à espaces, avec l’alpha en nombre ou en pourcentage. `transparent` est entièrement transparent :
+Toute couleur peut être translucide. Le champ `hex` accepte un canal alpha au format `#rgba` ou `#rrggbbaa`, ainsi que les syntaxes CSS `rgb()` et `rgba()` (avec virgules ou espaces, et une opacité exprimée en nombre décimal ou en pourcentage). Le mot-clé `transparent` rend l’élément totalement invisible :
 
 ```ts
 const config: PostextConfig = {
@@ -66,25 +65,31 @@ const config: PostextConfig = {
         anchor: { to: 'bleed', edge: 'top-left' },
         size: { width: 'fill', height: { value: 40, unit: 'mm' } },
       },
-      style: { backgroundColor: { hex: '#ffffffb3', model: 'hex' } }, // white at 70 %
+      style: { backgroundColor: { hex: '#ffffffb3', model: 'hex' } }, // blanc à 70 %
     }],
   },
   bodyText: { color: { hex: 'rgba(0, 0, 0, 0.85)', model: 'rgb' } },
 };
 ```
 
-Les trois moteurs de rendu la peignent de la même façon. Le canvas et la visionneuse HTML prennent la valeur comme une couleur CSS. Le moteur PDF applique l’opacité de la couleur comme un alpha constant, un `ExtGState` avec `ca` pour les remplissages et `CA` pour les contours. Cela couvre le texte, les filets, les boîtes, les fonds et bordures de tableau, les pastilles, les pastilles de couleur et les formules. Une couleur translucide se compose par-dessus tout ce qui a été peint avant elle. Une boîte de l’en-tête ou du pied de page est peinte en dernier, elle voile donc le texte situé dessous ; une boîte dans un bandeau d’ouverture est peinte en premier, elle teinte donc la page sous le texte. Quand le PDF est forcé dans un autre espace colorimétrique (`pdfGeneration.forceColorSpace` avec `colorSpace: 'cmyk'` ou `'grayscale'`), la couleur est convertie et son alpha conservé. Dans le Sandbox, le curseur d’opacité du sélecteur de couleur écrit ces valeurs sous la forme `#rrggbbaa`, et le sélecteur lit aussi les autres formes.
+Les trois moteurs de rendu traitent l’opacité de manière uniforme. Le canvas et la visionneuse HTML exploitent directement la valeur comme couleur CSS ; le moteur PDF la traduit en opacité constante via un `ExtGState` (`ca` pour les fonds et `CA` pour les filets et contours). Cette gestion s’étend à l’ensemble des éléments graphiques : texte, filets, boîtes, fonds et bordures de tableaux, pastilles et formules.
+
+Une couleur translucide se compose toujours au-dessus des couches déjà tracées. Ainsi, une boîte placée dans l’en-tête ou le pied de page est peinte en dernier et voile le texte sous-jacent ; à l’inverse, une boîte dans un bandeau d’ouverture est peinte en premier et teinte la page sous le texte.
+
+Lorsque le PDF est converti vers un autre espace colorimétrique (`pdfGeneration.forceColorSpace` avec `colorSpace: 'cmyk'` ou `'grayscale'`), chaque couleur est séparée tout en conservant son canal alpha. Dans le Sandbox, le curseur d’opacité du sélecteur de couleur enregistre ces valeurs au format `#rrggbbaa`, mais sait aussi interpréter les autres notations.
 
 
 ## Polices personnalisées
 
-Postext résout chaque chaîne `fontFamily` à la fois dans le catalogue Google Fonts **et** dans la liste `customFonts` du document. En cas de nom identique, les polices personnalisées l’emportent : si vous déclarez `customFonts: [{ name: 'Roboto', … }]`, Postext utilise le fichier que vous avez importé au lieu de la « Roboto » de Google Fonts. Le Sandbox prend chez Fontsource les familles que Google Fonts n’a pas. Il n’interroge jamais Fontsource pour un nom générique (`serif`, `system-ui`) ni pour une police fournie avec un système d’exploitation (Arial, Segoe UI, PingFang SC…) : une telle famille est composée avec ce qu’a l’ordinateur du lecteur, le panneau **Polices** l’affiche comme *Introuvable*, et le PDF et les images SVG n’en ont aucun fichier à intégrer. Si le livre est composé dans cette police, importez-la comme police personnalisée.
+Postext résout chaque nom de famille (`fontFamily`) en consultant d’abord la liste `customFonts` de votre document, puis le catalogue Google Fonts. En cas d’homonymie, vos polices personnalisées ont toujours la priorité : si vous déclarez `customFonts: [{ name: 'Roboto', … }]`, Postext utilise vos fichiers importés plutôt que la « Roboto » de Google Fonts.
 
-Utilisez des polices personnalisées quand :
+Pour les familles absentes de Google Fonts, le Sandbox se tourne vers Fontsource. En revanche, il n’interroge jamais Fontsource pour un nom générique (`serif`, `system-ui`) ni pour une police système fournie avec le poste de travail (Arial, Segoe UI, PingFang SC…). Ces familles dépendent alors des fontes installées chez le lecteur : le panneau **Polices** les signale comme *Introuvable*, et ni le PDF ni les images SVG ne disposent du fichier à incorporer. Si votre maquette repose sur l’un de ces caractères, importez-le explicitement comme police personnalisée.
 
-- le document a besoin d’un caractère de marque ou sous licence absent de Google Fonts ;
-- l’environnement ne peut pas joindre les CDN de polices, jsDelivr (d’où le Sandbox tire les fichiers de Fontsource) ou Google Fonts (hors ligne, intranet, contraintes de confidentialité) ;
-- vous devez garder le fichier de police privé et ne pas l’envoyer à un tiers.
+Recourez aux polices personnalisées dès que :
+
+- votre ouvrage emploie un caractère de marque ou sous licence absent de Google Fonts ;
+- votre environnement travaille hors ligne, sur un intranet ou sous contraintes de confidentialité, sans accès aux CDN de Google Fonts ni à jsDelivr (d’où le Sandbox charge Fontsource) ;
+- vous devez conserver vos fichiers de fonte en interne sans les exposer à un service tiers.
 
 ### Schéma de configuration
 
@@ -93,18 +98,18 @@ type CustomFontFormat = 'woff2' | 'woff' | 'ttf' | 'otf';
 type CustomFontStyle = 'normal' | 'italic';
 
 interface CustomFontVariant {
-  weight: number;           // CSS font-weight, 100..900
+  weight: number;           // Graisse CSS, 100..900
   style: CustomFontStyle;
-  fileId: string;           // opaque id of the binary in out-of-band storage
+  fileId: string;           // Identifiant opaque du binaire stocké hors configuration
   format: CustomFontFormat;
-  fileName?: string;        // original upload filename (optional, shown in UI)
+  fileName?: string;        // Nom du fichier d’origine (optionnel, affiché dans l’interface)
 }
 
 interface CustomFontFamily {
-  name: string;             // used anywhere a Google Font family name fits
+  name: string;             // Utilisable partout où un nom de famille Google Fonts convient
   variants: CustomFontVariant[];
-  redistributable?: boolean; // false : sert ici, n’est jamais copiée hors du livre
-  fallback?: string;        // famille libre de chasse proche pour les faces sans fichier (depuis postext 1.42)
+  redistributable?: boolean; // false : utilisé localement, jamais copié hors du livre
+  fallback?: string;        // Famille libre de chasse proche pour les styles sans fichier (depuis postext 1.42)
 }
 
 interface PostextConfig {
@@ -113,55 +118,65 @@ interface PostextConfig {
 }
 ```
 
-Le fichier binaire de chaque variante n’est **pas** intégré à la configuration. Celle-ci ne contient que des pointeurs `fileId` ; les octets sont stockés à part. Dans le Sandbox, cela veut dire IndexedDB (stockage clé-valeur, propre au navigateur, privé au document). Un intégrateur qui embarque Postext dans un autre hôte est libre de résoudre `fileId` comme il l’entend (point d’accès serveur, cache de service worker, n’importe quoi d’autre), pourvu que les octets atteignent le thread principal avant l’exécution de `buildDocument`.
+Le binaire de chaque fonte n’est **pas** stocké dans la configuration : celle-ci ne conserve que des pointeurs `fileId`, tandis que les octets résident dans un stockage dédié. Dans le Sandbox, ce stockage s’appuie sur IndexedDB (base clé-valeur locale au navigateur et isolée par document). Si vous intégrez Postext dans votre propre application, vous êtes libre de résoudre `fileId` comme vous l’entendez (API serveur, cache de service worker, etc.), tant que les octets parviennent au thread principal avant l’appel à `buildDocument`.
 
 ### Gérer les polices personnalisées dans le Sandbox
 
-Ouvrez le panneau **Polices** depuis la barre d’activité de gauche (entre Ressources et Design). Sa liste **Caractères de ce livre** montre chaque famille utilisée par la maquette, avec son rôle et sa provenance : Google Fonts, Fontsource (pour une famille absente de Google Fonts), votre fichier, ou nulle part (*Introuvable*). Sous **Vos fichiers de police**, pour chaque famille :
+Ouvrez le panneau **Polices** depuis la barre d’activité à gauche (entre Ressources et Design). La liste **Caractères de ce livre** récapitule chaque famille utilisée dans la maquette, son rôle et sa provenance : Google Fonts, Fontsource, vos fichiers ou aucune source (*Introuvable*).
 
-1. **Ajouter une famille** : crée une famille vide ; renommez-la sur place.
-2. **Importer des variantes** : choisissez une graisse (100–900) et un style (normal / italique), puis sélectionnez un *ou plusieurs* fichiers `.woff2`, `.woff`, `.ttf` ou `.otf`. Chaque fichier devient une variante liée au couple (graisse, style) sélectionné ; le nom du fichier importé est mémorisé et affiché sur la ligne pour que vous puissiez distinguer les variantes. Vous pouvez ajuster à tout moment la graisse ou le style d’une variante depuis ses listes déroulantes.
-3. **Les variantes en double sont permises.** Si deux fichiers occupent le même emplacement (graisse, style), les deux sont conservés et un avertissement **Variante de police en double** apparaît pour que vous corrigiez les réglages des fichiers en trop.
-4. **Supprimer la variante** ou **Supprimer la famille** : retire l’entrée de la configuration *et* les octets stockés dans IndexedDB.
+Sous **Vos fichiers de police**, vous gérez chaque famille directement :
 
-Une fois une famille déclarée, chaque sélecteur de police la range sous **Personnalisées**, au-dessus de la liste Google Fonts. La choisir l’applique à chaque champ de famille de police où vous la sélectionnez.
+1. **Ajouter une famille** : crée une famille vide, que vous pouvez renommer sur place.
+2. **Importer des variantes** : choisissez une graisse (100–900) et un style (normal / italique), puis sélectionnez un *ou plusieurs* fichiers `.woff2`, `.woff`, `.ttf` ou `.otf`. Chaque fichier devient une variante associée au couple `(graisse, style)` choisi, et son nom d’origine reste visible sur la ligne pour vous y retrouver facilement. Vous pouvez corriger la graisse ou le style à tout moment via les menus déroulants.
+3. **Doublons tolérés** : si deux fichiers occupent le même couple `(graisse, style)`, tous deux sont conservés et un avertissement **Variante de police en double** vous signale de rectifier le tir.
+4. **Supprimer la variante** ou **Supprimer la famille** : efface à la fois l’entrée dans la configuration *et* les données binaires enregistrées dans IndexedDB.
+
+Dès qu’une famille est déclarée, chaque sélecteur de police la propose en tête de liste sous **Personnalisées**, juste au-dessus du catalogue Google Fonts.
 
 ### Une famille de remplacement pour une famille sous licence
 
-Un livre peut être composé dans un caractère que son propriétaire n’a pas le droit de transmettre. Marquez la famille `redistributable: false` et un fichier `.postext` laisse ses fichiers de côté. Indiquez dans `fallback` une famille libre de chasse proche : le fichier qui s’ouvre sans eux coupe ses lignes près de l’endroit où les coupe le vrai caractère, au lieu de déborder de ses blocs dans une police de secours plus large. Les faces dont la famille n’a aucun fichier sont composées dans les styles du `fallback` de même graisse et de même inclinaison, sous le nom de la famille sous licence, dans les aperçus, le worker de mise en page, le PDF et la ligne de commande. Une famille qui a des fichiers les garde ; elle ne prend au `fallback` que l’inclinaison dont elle n’a aucun fichier, un italique par exemple, et les graisses intermédiaires entre ses propres fichiers sont choisies comme pour toute famille. Dans le panneau Polices, **Famille de remplacement** (dans la famille, au-dessus de ses fichiers) reçoit le nom ; vide, la famille reste comme avant. Le PDF d’un livre composé ainsi embarque la face libre : le PDF final se fait donc avec les fichiers sous licence. Depuis postext 1.42. Depuis postext 1.43, la famille libre va aussi là où la famille sous licence ne peut pas aller : un EPUB ou un export HTML, depuis le Sandbox ou depuis `postext`, embarque les fontes de la famille de remplacement sous le nom de la famille sous licence, tout comme les images SVG dont le texte est composé dans cette famille ; le système de lecture compose ainsi le livre dans une fonte de la chasse pour laquelle ses lignes ont été coupées. Les fichiers propres de la famille ne quittent jamais le livre. Une famille sans `fallback`, ou dont le remplacement n’a pas de fichier, est déclarée sans fichiers, comme avant ; l’onglet EPUB du Sandbox liste les familles composées dans une famille de remplacement.
+Il arrive qu’un ouvrage soit composé avec une fonte commerciale dont la licence interdit la redistribution. En marquant cette famille `redistributable: false`, vous empêchez l’export `.postext` d’emporter ses fichiers binaires. Renseignez alors le champ `fallback` avec une famille libre de chasse voisine : quiconque ouvrira le projet sans les fichiers sous licence obtiendra des coupures de lignes fidèles à l’original, au lieu de voir le texte déborder dans une police système plus large.
+
+Dans le Sandbox, ce réglage correspond au champ **Famille de remplacement**, situé au-dessus des fichiers de la famille (laissez-le vide pour conserver le comportement antérieur). Depuis postext 1.42, toutes les variantes absentes empruntent le style correspondant (même graisse, même inclinaison) du `fallback` sous le nom de la famille sous licence — dans les aperçus, le worker de mise en page, le PDF et la ligne de commande. Les variantes bien présentes restent intactes ; seule une inclinaison manquante (un italique absent, par exemple) est puisée dans le `fallback`, tandis que les graisses intermédiaires continuent de se résoudre entre vos propres fichiers. Attention toutefois : un PDF produit dans ces conditions embarque les glyphes de la famille de remplacement ; générez toujours le PDF d’impression final sur un poste qui détient les fontes sous licence.
+
+Depuis postext 1.43, cette substitution métrique s’étend aux formats qui ne peuvent pas recevoir la fonte commerciale : un export EPUB ou HTML (depuis le Sandbox ou `postext`), ainsi que les images SVG qui composent du texte dans cette famille, incorporent les fichiers du `fallback` sous le nom de la famille sous licence. Le lecteur final profite ainsi d’un caractère dont la chasse respecte exactement les fins de ligne calculées, sans que les binaires propriétaires quittent le projet. Si aucun `fallback` n’est indiqué (ou s’il ne possède aucun fichier), la famille reste déclarée sans fontes, comme auparavant. L’onglet EPUB du Sandbox récapitule les familles ainsi substituées.
 
 ### Comportement au rendu
 
-En coulisse :
+Sous le capot, Postext synchronise vos fontes personnalisées sur toute la chaîne :
 
-- Quand `customFonts` change, chaque famille déclarée est automatiquement enregistrée sous forme d’entrées `FontFace` dans `document.fonts` ; la visionneuse HTML, la vue Canvas (qui mesure via `document.fonts`) et toute référence CSS directe utilisent ainsi le caractère personnalisé sans que l’utilisateur doive d’abord ouvrir le sélecteur de police.
-- Le worker de mise en page reçoit les mêmes ArrayBuffers par le chemin existant de transfert des polices, de sorte que la mesure (`buildFontString`, pretext) fonctionne comme pour une famille du catalogue.
-- Modifier ou supprimer une variante vide le cache du worker pour cette famille et la réenregistre à la composition suivante, ce qui garde les aperçus synchronisés avec le jeu de variantes courant.
-- **Export PDF** : les fichiers importés passent par le même pipeline `PdfFontProvider`. Les fichiers `.woff2` sont décompressés ; les `.ttf` et `.otf` sont transmis tels quels. Le `.woff` est refusé avec une erreur explicite (pdf-lib ne sait pas intégrer du WOFF brut : réimportez en `.woff2`/`.ttf`/`.otf`). L’OpenType à contours CFF (`.otf` avec la signature `OTTO`) est intégré **sans sous-ensemble**, car le découpage CFF de pdf-lib parcourt chaque glyphe au moment de `save()` et peut bloquer plusieurs minutes sur de vraies polices ; renoncer au sous-ensemble produit un PDF un peu plus lourd en échange de temps de rendu réguliers. La police est déclarée en CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`), si bien qu’un contrôle en amont d’imprimeur reconnaît son format ; une police CFF à clés CID (Source Han, les `.otf` de Noto CJK) garde la déclaration TrueType.
+- Dès que `customFonts` évolue, chaque famille est enregistrée comme `FontFace` dans `document.fonts`. La visionneuse HTML, la vue Canvas et toute règle CSS directe en bénéficient aussitôt, sans même ouvrir le sélecteur de police.
+- Le worker de mise en page reçoit ces mêmes `ArrayBuffer` par le circuit habituel de transfert de polices, si bien que la mesure typographique (`buildFontString`, pretext) fonctionne à l’identique d’une police du catalogue.
+- Modifier ou supprimer une variante invalide le cache du worker pour cette famille et force son réenregistrement à la passe suivante, garantissant des aperçus toujours à jour.
+- **Export PDF** : vos fichiers passent par le pipeline `PdfFontProvider`. Les fichiers `.woff2` sont décompressés à la volée, tandis que les `.ttf` et `.otf` sont transmis tels quels. Le format `.woff` est en revanche refusé avec une erreur explicite (`pdf-lib` ne sachant pas intégrer de WOFF brut, réimportez en `.woff2`, `.ttf` ou `.otf`). Les fontes OpenType à contours CFF (`.otf` portant la signature `OTTO`) sont incorporées **sans sous-ensemble** : le découpage CFF de `pdf-lib` parcourt chaque glyphe au moment de `save()` et pourrait geler le processus plusieurs minutes sur de riches fontes ; renoncer au sous-ensemble alourdit légèrement le PDF en échange de temps de génération constants. La police est déclarée en CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`) pour que les outils de contrôle en amont reconnaissent son format, à l’exception des fontes CFF à clés CID (telles que Source Han ou les `.otf` de Noto CJK) qui conservent une déclaration TrueType.
 
 ### Avertissements de police manquante
 
-Le panneau **Vérifications** du Sandbox signale trois défaillances propres aux polices personnalisées dans son groupe *Polices* (toutes activées par le même interrupteur `debug.warnings.missingFont` qui commande déjà l’avertissement générique « non chargée ») :
+Le panneau **Vérifications** du Sandbox signale trois anomalies propres aux polices personnalisées dans son groupe *Polices* (toutes pilotées par l’interrupteur `debug.warnings.missingFont`, qui commande aussi l’avertissement générique « non chargée ») :
 
-- **Famille de police inconnue** : un `fontFamily` désigne un nom que ni Google Fonts ni Fontsource n’ont et qui n’est pas une famille personnalisée déclarée. Il se déclenche aussi immédiatement quand vous supprimez une famille personnalisée encore référencée par un champ `fontFamily`, sans attendre que le DOM s’en aperçoive.
-- **Variante de police manquante** : la famille existe, mais le livre lui demande une graisse et un style sans fichier importé : des titres en gras, par exemple, dans une famille qui n’a que le romain. L’avertissement énumère les combinaisons manquantes. Une inclinaison fournie par le `fallback` de la famille ne compte pas comme manquante.
-- **Variante de police en double** : deux fichiers importés ou plus partagent le même emplacement (graisse, style) dans une même famille. Un seul fichier sert réellement au rendu ; l’avertissement vous invite à réajuster les autres entrées.
+- **Famille de police inconnue** : un champ `fontFamily` pointe vers un nom absent de Google Fonts, de Fontsource et de `customFonts`. L’alerte se déclenche également dès que vous supprimez une famille personnalisée encore utilisée dans la maquette, sans attendre une réaction du DOM.
+- **Variante de police manquante** : la famille existe, mais l’ouvrage exige une graisse ou un style dépourvu de fichier — par exemple des titres en gras alors que seul le romain a été importé. L’avertissement détaille les couples manquants (une inclinaison couverte par `fallback` n’est pas signalée).
+- **Variante de police en double** : deux fichiers ou plus se disputent le même emplacement `(graisse, style)` dans une famille. Un seul servant réellement au rendu, l’avertissement vous invite à corriger les réglages des doublons.
 
-Un clic sur l’un de ces avertissements ouvre le panneau Polices pour que vous importiez la variante manquante, ajoutiez de nouveau la famille ou départagiez les doublons.
+Un clic sur n’importe lequel de ces messages ouvre directement le panneau **Polices** pour y importer le fichier manquant, recréer la famille ou départager les variantes.
 
-Dès qu’une mise en page existe, le panneau liste aussi le **Remplacement de police dans la mise en page** (`fontFallback`) relevé par le moteur : un caractère sans lequel les pages ont été mesurées, soit absent, soit dessiné par le navigateur à partir d’une autre graisse ou d’une autre inclinaison. Une famille déjà signalée comme inconnue ou incomplète n’est pas listée deux fois. Avant la première mise en page, une vérification sur `document.fonts` en tient lieu.
+Dès qu’une première mise en page est calculée, le panneau recense aussi les cas de **Remplacement de police dans la mise en page** (`fontFallback`) relevés par le moteur : chaque fonte absente lors de la mesure, ou synthétisée par le navigateur à partir d’une autre graisse ou inclinaison (sans répéter les familles déjà signalées comme inconnues ou incomplètes). Avant cette première passe, une inspection de `document.fonts` prend le relais.
 
-Le panneau liste aussi les **Caractères pris dans une autre police** (`glyphFallback`) : des caractères que le texte compose dans une police qui n’a pas de glyphe pour eux, une fois par police, avec la famille générique qui les a dessinés (`serif`, `sans-serif`, `monospace`) quand la vérification peut le dire.
+Enfin, les **Caractères pris dans une autre police** (`glyphFallback`) listent, une fois par police concernée, les caractères pour lesquels la fonte choisie ne possède pas de glyphe, en précisant la famille générique qui les a dessinés (`serif`, `sans-serif`, `monospace`) lorsque le contrôle peut l’identifier.
 
 ### Police des symboles
 
-Une police de texte a rarement les lettres et les opérateurs mathématiques (∪, ℵ, ∀), le grec ou les flèches que l’auteur tape dans un paragraphe. `symbolFont` nomme une famille qui les compose : chaque police du document la place après la sienne, si bien que le canevas, le PDF, le HTML et l’EPUB dessinent ces caractères avec elle au lieu d’une case vide. `'Noto Sans Math'` couvre presque toutes les mathématiques. Dans le Sandbox, c’est **Texte courant → Police des symboles**. Le fichier Word mis en page compose aussi ces caractères dans des segments de cette police. Sa face romaine normale les dessine pour toutes les graisses et inclinaisons du texte.
+Une fonte de labeur ordinaire renferme rarement les opérateurs mathématiques (`∪`, `ℵ`, `∀`), les lettres grecques ou les flèches qu’un auteur glisse dans un paragraphe. Plutôt que de laisser apparaître des carrés vides (« tofu »), déclarez dans `symbolFont` une famille de secours dédiée à ces signes : chaque police du document la place juste après elle dans sa pile, permettant au canvas, au PDF, au HTML et à l’EPUB de composer ces caractères proprement. `'Noto Sans Math'` couvre ainsi la quasi-totalité des notations mathématiques.
 
-La mise en page signale chaque paragraphe qui contient de tels caractères par `glyphFallbackAt`, avec la famille qui les dessine, ou aucune : le PDF les imprime alors comme des cases vides. Le Sandbox les marque sur la page, en violet ceux que dessine la police des symboles et en rouge ceux que rien ne dessine.
+Dans le Sandbox, ce réglage se trouve sous **Texte courant → Police des symboles**. Lors d’un export Word, ces caractères sont également isolés dans des segments utilisant cette police. Sa coupe romaine normale suffit à couvrir toutes les graisses et inclinaisons du texte.
+
+La mise en page signale chaque paragraphe contenant de tels caractères via `glyphFallbackAt`, en précisant la famille utilisée — ou son absence, auquel cas le PDF imprimera des cases vides. Le Sandbox les met visuellement en évidence sur la page : en violet lorsque la police des symboles prend le relais, et en rouge lorsqu’aucune fonte ne dispose du glyphe.
 
 ## Styles de chiffres
 
-`figureStyle` demande à la police d’un style de texte un jeu de chiffres précis, par les fonctionnalités OpenType de la police : chiffres elzéviriens dans le texte courant, chiffres alignés tabulaires dans les tableaux. Le champ existe dans `bodyText`, `paragraphStyles[]`, `headings` et `headings.levels[]`, `headingStyles[]`, `tableStyle` et `tableStyles[]` (cellules d’en-tête et de corps de la même façon), `captionStyle` (étiquette et description, ainsi que le `captionStyle` d’un type de ressource) et les éléments de texte d’un design (titres courants, folios, textes d’une page d’ouverture ou d’une page de partie). Dans le Sandbox, c’est le champ **Chiffres** du panneau Maquette, à côté du caractère de chacun de ces styles (**Texte courant → Caractère** pour le corps du texte).
+La propriété `figureStyle` active les fonctionnalités OpenType de votre police pour choisir le dessin et la chasse des chiffres selon le contexte : chiffres elzéviriens fondus dans le texte courant, ou chiffres alignés et tabulaires dans les colonnes de données.
+
+Ce réglage est disponible dans `bodyText`, `paragraphStyles[]`, `headings` et `headings.levels[]`, `headingStyles[]`, `tableStyle` et `tableStyles[]` (cellules d’en-tête comme de corps), `captionStyle` (étiquette et description, ainsi que le `captionStyle` d’un type de ressource) et les éléments textuels d’une maquette (titres courants, folios, textes d’ouverture ou de page de partie). Dans le Sandbox, il correspond au menu **Chiffres** du panneau Maquette, à côté du choix de caractère (**Texte courant → Caractère** pour le corps du texte).
 
 <table>
   <thead>
@@ -172,19 +187,21 @@ La mise en page signale chaque paragraphe qui contient de tels caractères par `
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>'default'</code></td><td>aucune</td><td>Ceux de la police. Retire les chiffres qu’un style hérite.</td></tr>
-    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>Chiffres elzéviriens, avec ascendantes et descendantes comme les bas-de-casse : texte courant.</td></tr>
-    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>Chiffres alignés, à la hauteur des capitales : titres, texte en capitales.</td></tr>
-    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>Chiffres tabulaires : tous de la même chasse, pour que les chiffres d’une colonne tombent les uns sous les autres. La forme reste celle de la police.</td></tr>
-    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>Chiffres proportionnels : chacun de sa propre chasse. La forme reste celle de la police.</td></tr>
-    <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>Chiffres elzéviriens d’une seule chasse.</td></tr>
-    <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>Chiffres elzéviriens de chasse propre.</td></tr>
-    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>Chiffres alignés d’une seule chasse : tableaux, horaires, listes de prix.</td></tr>
-    <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>Chiffres alignés de chasse propre.</td></tr>
+    <tr><td><code>'default'</code></td><td>aucune</td><td>Ceux natifs de la police. Annule les réglages hérités d’un style parent.</td></tr>
+    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>Chiffres elzéviriens, dotés d’ascendantes et de descendantes comme les bas-de-casse : idéal pour le texte courant.</td></tr>
+    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>Chiffres alignés à la hauteur des capitales : titres, sigles et texte tout en capitales.</td></tr>
+    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>Chiffres tabulaires de chasse uniforme, pour que les unités et décimales s’alignent en colonne (conserve la forme native de la police).</td></tr>
+    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>Chiffres proportionnels, chacun conservant sa chasse propre (conserve la forme native de la police).</td></tr>
+    <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>Chiffres elzéviriens de chasse fixe.</td></tr>
+    <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>Chiffres elzéviriens à chasse proportionnelle.</td></tr>
+    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>Chiffres alignés de chasse fixe : tableaux, horaires, tarifs.</td></tr>
+    <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>Chiffres alignés à chasse proportionnelle.</td></tr>
   </tbody>
 </table>
 
-Une paire fixe une forme et une chasse. Une police sans la fonctionnalité garde ses propres chiffres : vérifiez que la police a `onum` ou `lnum` avant de compter dessus. Une famille dont l’hôte n’a aucun fichier, comme une police installée seulement sur le système du lecteur (le Sandbox ne les télécharge pas), ne prend aucun style de chiffres : son texte garde les chiffres de cette police, dans la police elle-même. Un livre qui téléverse des fichiers sous ce nom obtient les chiffres. Les coupes que servent Google Fonts et Fontsource laissent souvent `onum` et `lnum` de côté (le fichier latin de Source Serif 4 ne garde que `pnum` et `tnum`) ; avec un tel fichier, un style qui les demande garde les chiffres de la police. Les fichiers complets de la fonderie les ont : téléversez-les pour obtenir des chiffres elzéviriens ou alignés. Une famille générique (`serif`, `sans-serif`) ne prend aucune fonctionnalité. Une valeur hors de la liste est signalée comme valeur de réglage inconnue (`unknownConfigValue`, voir [Avertissements de configuration](#avertissements-de-configuration)) et lue comme non définie.
+Chaque valeur composée fixe à la fois une silhouette (elzévirienne ou alignée) et une chasse (tabulaire ou proportionnelle). Si la fonte ne possède pas la table OpenType demandée (`onum` ou `lnum`, par exemple), elle conserve simplement ses chiffres par défaut : vérifiez toujours ses capacités avant de miser sur un style précis.
+
+Gardez aussi deux limites pratiques à l’esprit. D’une part, les familles génériques (`serif`, `sans-serif`) et les polices système non importées dans le livre ne reçoivent aucune fonctionnalité OpenType ; importez vos fichiers si vous avez besoin de ce contrôle. D’autre part, les sous-ensembles servis par Google Fonts ou Fontsource écartent souvent `onum` et `lnum` (le sous-ensemble latin de Source Serif 4 ne retient par exemple que `pnum` et `tnum`) : pour disposer des elzéviriens ou des alignés complets, importez les fichiers originaux de la fonderie. Toute valeur étrangère au tableau ci-dessus est signalée comme valeur de réglage inconnue (`unknownConfigValue`, voir [Avertissements de configuration](#avertissements-de-configuration)) et ignorée.
 
 ```ts
 const config: PostextConfig = {
@@ -195,42 +212,42 @@ const config: PostextConfig = {
 };
 ```
 
-Le texte compose ses années et ses numéros de page en chiffres elzéviriens, de même que les légendes et les listes, qui prennent la famille du corps du texte. Les cellules de tous les tableaux et les paragraphes du style `timetable` alignent leurs chiffres en chiffres alignés tabulaires. Tous les niveaux de titre composent des chiffres alignés dans la famille des titres.
+Dans cet exemple, les dates et références du corps de texte adoptent des chiffres elzéviriens, tout comme les légendes et les listes qui héritent de la police courante. Les tableaux et les paragraphes de style `timetable` alignent rigoureusement leurs colonnes en chiffres alignés tabulaires, tandis que tous les niveaux de titre affichent des chiffres alignés.
 
 ### Quels chiffres prend un style
 
-- Un style qui prend la famille d’un autre prend aussi ses chiffres. Les styles de paragraphe, les tableaux, les légendes, les listes et le contenu des encadrés prennent la famille du corps du texte quand ils n’en nomment pas d’autre : `bodyText.figureStyle` les atteint tous.
-- Un style qui nomme sa propre `fontFamily` compose les chiffres par défaut de cette police, sauf s’il fixe aussi `figureStyle`.
-- Un niveau de titre sans `figureStyle` propre prend `headings.figureStyle`, y compris dans sa propre `fontFamily` quand il en nomme une. Le `figureStyle` d’un style de titre s’applique à la famille du niveau sur lequel le style est employé.
-- Un élément de texte d’un design nomme sa propre famille (`'EB Garamond'` par défaut) ; les chiffres du corps du texte n’atteignent donc pas un folio : donnez-lui `figureStyle: 'oldstyle'` pour l’accorder à un texte en chiffres elzéviriens.
-- `'default'` compose les chiffres de la police et annule ceux qui sont hérités : `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` retire à ce style les chiffres elzéviriens du corps du texte.
+- **Héritage avec la famille** : un style qui emprunte la police d’un autre style hérite aussi de ses chiffres. Les styles de paragraphe, tableaux, légendes, listes et encadrés utilisent par défaut la police du texte courant et reçoivent donc `bodyText.figureStyle`.
+- **Police propre** : un style qui déclare sa propre `fontFamily` revient aux chiffres natifs de cette police, sauf s’il précise lui aussi un `figureStyle`.
+- **Titres** : un niveau de titre sans `figureStyle` propre hérite de `headings.figureStyle`, même s’il emploie sa propre `fontFamily`. Le `figureStyle` d’un `headingStyles` s’applique sur la police du niveau qu’il habille.
+- **Éléments de maquette** : un texte de maquette nomme explicitement sa famille (`'EB Garamond'` par défaut) et n’hérite donc pas des chiffres du texte courant. Pensez à attribuer `figureStyle: 'oldstyle'` à vos folios si votre texte est en elzéviriens.
+- **Réinitialisation explicite** : `'default'` rétablit les chiffres natifs de la police et coupe tout héritage (`paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]`).
 
 ### Les chiffres dans chaque sortie
 
-Le texte est mesuré avec les fonctionnalités : ses lignes se coupent aux mêmes largeurs dans l’aperçu Canvas, le HTML, le PDF et l’EPUB, en mise en page fixe comme recomposable.
+La mesure typographique tient compte des fonctionnalités demandées, garantissant des fins de ligne cohérentes entre Canvas, HTML, PDF et EPUB (en mise en page fixe comme recomposable) :
 
-- **Aperçu Canvas et worker de mise en page** : le navigateur déclare une seconde fois les fichiers de la famille de base sous un nom de famille à fonctionnalités, avec le descripteur `featureSettings` de `FontFace`. Le nom est la famille suivie de ses fonctionnalités après `@` (`EB Garamond@onum`, `EB Garamond@lnum+tnum`) ; il apparaît dans les chaînes de police et dans certains avertissements.
-- **HTML et EPUB** (mise en page fixe et recomposable) : la famille de base, avec `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
-- **PDF** : incorpore les fichiers de la famille de base et compose le texte avec les fonctionnalités.
-- **Ligne de commande** : Skia, le canvas avec lequel dessine `postext`, n’applique aucune fonctionnalité. La ligne de commande enregistre une copie de la police dont la `cmap` envoie chaque caractère que les fonctionnalités remplacent, les chiffres, vers le glyphe qu’elles choisissent. Seules les substitutions simples sont prises ; une police qui atteint ses chiffres par des substitutions contextuelles y garde ses propres chiffres.
+- **Aperçu Canvas et worker de mise en page** : le navigateur déclare une seconde entrée `FontFace` pour la famille de base sous un nom qualifié portant le descripteur `featureSettings` (par exemple `EB Garamond@onum` ou `EB Garamond@lnum+tnum`). C’est ce nom interne qui figure parfois dans les chaînes de police et certains avertissements.
+- **HTML et EPUB** (mise en page fixe et recomposable) : conservent la famille d’origine et appliquent la propriété CSS `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
+- **PDF** : intègre les fichiers de la famille de base et compose directement le texte avec les tables OpenType correspondantes.
+- **Ligne de commande** : le moteur Skia utilisé par `postext` n’appliquant pas les fonctionnalités OpenType de lui-même, l’outil génère en mémoire une copie de la fonte dont la table `cmap` redirige chaque chiffre vers le glyphe choisi. Seules les substitutions simples sont prises en charge ; les fontes qui sélectionnent leurs chiffres par substitutions contextuelles conservent leurs chiffres natifs.
 
 ## Palette de couleurs
 
-La propriété `colorPalette` de `PostextConfig` vous permet de définir un jeu réutilisable de couleurs nommées et d’y faire référence depuis n’importe quelle `ColorValue` de la configuration. C’est l’équivalent dans Postext des propriétés personnalisées CSS ou du panneau Nuancier d’InDesign : modifiez une fois l’entrée de la palette, et chaque couleur qui y renvoie se met à jour dans tout le document.
+La propriété `colorPalette` de `PostextConfig` centralise un jeu de couleurs nommées réutilisables depuis n’importe quelle `ColorValue`. C’est l’équivalent des variables CSS ou du panneau Nuancier d’InDesign : changez une nuance dans la palette, et chaque élément relié à cet identifiant se met aussitôt à jour dans tout le livre.
 
 ```ts
 interface ColorPaletteEntry {
-  id: string;       // stable identifier — referenced by ColorValue.paletteId
-  name: string;     // human label shown in sandbox UIs
+  id: string;       // Identifiant stable — référencé par ColorValue.paletteId
+  name: string;     // Libellé lisible affiché dans l’interface du Sandbox
   value: ColorValue;
 }
 ```
 
 ### La palette par défaut
 
-Postext est livré avec une palette par défaut d’une seule entrée appelée **Main Color** (`id: 'main-color'`, hex `#295AA3`). Plusieurs valeurs par défaut (couleur des titres, couleur du gras et de l’italique du texte courant, couleur de `:ref`, couleurs des puces et des numéros de liste) renvoient à cette entrée via `paletteId: 'main-color'` ; modifier cette seule pastille de couleur reteinte donc toutes les parties du document qui l’utilisent.
+Postext démarre avec une palette d’une seule couleur, **Main Color** (`id: 'main-color'`, hex `#295AA3`). Plusieurs réglages par défaut — titres, gras et italique du texte courant, couleur de `:ref`, puces et numéros de liste — pointent vers elle via `paletteId: 'main-color'`. Modifier cette unique pastille suffit donc à recolorer l’habillage général d’un document.
 
-Trois exports permettent d’examiner la palette par défaut, de la cloner ou de s’y comparer :
+Trois fonctions utilitaires permettent d’inspecter, de cloner ou de tester cette palette par défaut :
 
 ```ts
 import {
@@ -239,18 +256,18 @@ import {
   isDefaultColorPalette,
 } from 'postext';
 
-// Read-only snapshot of the shipped palette.
+// Instantané en lecture seule de la palette livrée par défaut.
 DEFAULT_COLOR_PALETTE;
 // => [{ id: 'main-color', name: 'Main Color', value: { hex: '#295AA3', model: 'hex' } }]
 
-// Independent copy — mutate this, not DEFAULT_COLOR_PALETTE.
+// Copie indépendante — modifiez celle-ci plutôt que DEFAULT_COLOR_PALETTE.
 const palette = cloneDefaultColorPalette();
 
-// Detect whether a user has customised the palette at all.
+// Vérifie si la palette a été personnalisée.
 isDefaultColorPalette(palette); // true
 ```
 
-Une palette se place au premier niveau de la configuration :
+La palette se déclare au premier niveau de `PostextConfig` :
 
 ```ts
 const config: PostextConfig = {
@@ -265,22 +282,31 @@ const config: PostextConfig = {
 
 ### Faire référence à une entrée de la palette
 
-Toute `ColorValue` de la configuration peut avoir un champ facultatif `paletteId` qui pointe vers une entrée de `colorPalette` : fond de page, couleurs du texte courant (y compris la couleur de `:ref`), couleurs des titres, filets de colonne, couleurs des listes, couleurs des tableaux, des légendes, des pastilles et des encadrés (boîte, bande, icône, marqueur, étiquette, titre, corps), couleurs des traits de coupe et de la grille de ligne de base, indicateurs de débogage, et chaque couleur d’une maquette : titres courants, ouvertures de titre et maquettes en colonne, maquettes et titres courants des styles de titre, pages de partie et lignes de partie de la table des matières (texte, filet, fond et bordure de boîte, contour, lettrine). Quand il est présent, le `hex` / `model` de l’entrée de palette l’emporte sur le `hex` / `model` de repli stocké à côté. Ce repli en ligne ne sert que si la palette est absente, vide ou ne contient pas cet identifiant : pratique pour livrer une configuration qui sera lue par un outil ignorant les palettes.
+Toute `ColorValue` de la configuration peut embarquer un champ facultatif `paletteId` visant une entrée de `colorPalette` : fond de page, couleurs du corps de texte (y compris `:ref`), titres, filets de colonne, listes, tableaux, légendes, pastilles, encadrés (boîte, bande, icône, marqueur, étiquette, titre, texte), repères techniques (traits de coupe, grille de ligne de base, débogage) et l’ensemble des éléments de maquette (titres courants, ouvertures de titre, maquettes en colonne, styles de titre, pages de partie et entrées de partie dans la table des matières).
 
-**Modifié dans postext 1.5.** Jusqu’à postext 1.4, la palette n’atteignait qu’une liste fixe de réglages : les couleurs des maquettes (titres courants, ouvertures, styles de titre, parties, lignes de la table des matières), `bodyText.referenceColor`, les couleurs des étiquettes d’encadré et les couleurs du gras et de l’italique dans le corps des encadrés gardaient le `hex` stocké à côté de leur `paletteId`. Un document dont la valeur stockée diffère de l’entrée de palette (tout document modifié dans le Sandbox après le changement de l’entrée, et chaque `:ref` quand la Main Color n’est pas `#295AA3`) imprime désormais la couleur de la palette, comme le lien l’indique. Pour garder une couleur telle qu’elle était, retirez son `paletteId`.
+Dès que l’identifiant existe dans la palette, son `hex` et son `model` priment sur la valeur de repli enregistrée localement dans la `ColorValue`. Cette valeur locale ne sert qu’en secours, si la palette est absente, vide ou ne contient plus cet identifiant — un filet de sécurité utile lorsqu’une configuration transite par un outil qui ignore les palettes.
 
-**Une teinte d’une entrée de la palette.** Avec `paletteId`, `tint` (0–100) peint l’entrée à cette intensité : `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` est la couleur principale à 8 %, un fond d’encadré qui suit la couleur principale quand la palette change. La palette d’une partie ou d’une section garde l’intensité partout où elle recolore : le texte courant, la couleur de la page, les numéros de ligne, les cellules de tableau, les zones de maquette et l’export Word. La teinte garde le modèle de l’entrée : une entrée CMJN donne ses encres à l’échelle (10 % de `100 60 0 10` imprime `10 6 0 1`), une entrée en ton direct donne une teinte de la même encre sur sa propre plaque, et une couleur d’écran se mélange à la couleur de la page (`page.backgroundColor`, blanc s’il n’est pas défini ; sous une teinte CMJN, une couleur de page définie en CMJN ajoute ses propres encres). `hex` garde la valeur teintée, la valeur de repli sans l’entrée. Une teinte de ton direct ne porte qu’une encre : sur une page de couleur, elle défonce la couleur de la page sauf si elle est en surimpression. Dans le Sandbox, le sélecteur d’une couleur liée a un champ **Teinte**.
+**Évolution depuis postext 1.5** : jusqu’à la version 1.4, la palette ne pilotait qu’un sous-ensemble de réglages ; les couleurs de maquette, `bodyText.referenceColor`, les étiquettes d’encadré ainsi que le gras et l’italique dans les encadrés conservaient leur `hex` local malgré la présence de `paletteId`. Désormais, tout élément lié suit fidèlement l’entrée de la palette (notamment `:ref` lorsque la Main Color s’écarte de `#295AA3`). Si vous souhaitez figer une couleur sur sa teinte historique, retirez simplement son `paletteId`.
+
+**Nuancer une entrée avec `tint`** : associé à `paletteId`, le champ `tint` (de `0` à `100`) applique une trame à ce pourcentage d’intensité. Par exemple, `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` produit un fond d’encadré à 8 % de la couleur principale, qui s’adapte automatiquement si la palette change. Les palettes propres à une partie ou à une section conservent également ce pourcentage partout où elles s’appliquent (texte courant, fond de page, numéros de ligne, cellules de tableau, maquette et export Word).
+
+La trame respecte toujours le modèle colorimétrique de l’entrée :
+- une entrée **CMJN** réduit proportionnellement ses quatre encres (10 % de `100 60 0 10` donne `10 6 0 1`) ;
+- un **ton direct** produit une trame de la même encre sur sa propre plaque (attention : sur un fond coloré, il passe en défonce sauf si `overprint` est activé) ;
+- une couleur **d’écran** se mêle à la couleur de la page (`page.backgroundColor`, blanc par défaut ; sous une trame CMJN, un fond de page défini en CMJN y ajoute ses propres encres).
+
+Le champ `hex` conserve la valeur déjà tramée en guise de repli. Dans le Sandbox, le sélecteur d’une couleur liée expose directement un champ **Teinte**.
 
 ### Application des palettes
 
-`buildDocument` applique la palette à deux endroits, pour que les couleurs référencées fonctionnent aussi bien pour les remplacements que vous avez écrits que pour les valeurs par défaut renseignées plus tard :
+`buildDocument` résout la palette en deux temps afin de couvrir aussi bien vos surcharges explicites que les valeurs par défaut injectées ensuite :
 
-1. `applyPaletteToConfig(config)` : résout chaque `ColorValue` de la configuration utilisateur brute qui a un `paletteId`. Utile pour examiner ce que le moteur verra réellement.
-2. `applyPaletteToResolvedConfig(resolved, palette)` : s’exécute *après* la résolution des valeurs par défaut et réécrit les valeurs par défaut liées à la palette (couleur des titres, couleur du gras et de l’italique du texte courant, couleur de `:ref`, couleurs des listes, couleurs des maquettes par défaut) pour qu’elles correspondent à la palette active.
+1. `applyPaletteToConfig(config)` résout chaque `ColorValue` portant un `paletteId` dans la configuration brute — pratique pour inspecter ce que recevra le moteur.
+2. `applyPaletteToResolvedConfig(resolved, palette)` intervient *après* la fusion des valeurs par défaut pour aligner sur la palette active toutes les couleurs par défaut qui y sont reliées (titres, gras/italique, `:ref`, listes, maquettes).
 
-Les deux parcourent toute la configuration : aucune couleur liée à la palette n’est donc oubliée. La plupart des couleurs du flux de texte (texte courant, titres, listes, tableaux, légendes, pastilles, boîte, titre et corps de l’encadré) en sortent comme de simples valeurs. Toutes les autres (couleurs des maquettes, couleur de `:ref`, étiquettes d’encadré) prennent le `hex` / `model` de la palette et **gardent leur `paletteId`**. C’est ce lien que l’attribut `palette` d’une partie et le `palette` d’un style de titre remplacent sur leurs pages (voir [Parties](/fr/docs/configuration-styles#parties)) ; il doit donc subsister. `htmlViewer.overrides` reste tel qu’il est écrit : la visionneuse HTML le fusionne en premier, et une palette qu’il contient s’applique alors à tout, maquettes comprises.
+Les deux fonctions parcourent l’intégralité de l’arbre de configuration. La plupart des couleurs du flux de texte (corps, titres, listes, tableaux, légendes, pastilles, boîte, titre et corps des encadrés) deviennent alors de simples valeurs autonomes. En revanche, les couleurs des maquettes, de `:ref` et des étiquettes d’encadré reçoivent le `hex` et le `model` de la palette tout en **conservant leur `paletteId`** : c’est ce lien persistant qui permet ensuite à l’attribut `palette` d’une partie ou d’un style de titre de recolorer localement ses pages (voir [Parties](/fr/docs/configuration-styles#parties)). Notez enfin que `htmlViewer.overrides` reste intact jusqu’au rendu HTML, qui le fusionne en premier avant d’appliquer une éventuelle palette sur l’ensemble du document.
 
-Vous aurez rarement besoin d’appeler ces fonctions vous-même, mais elles sont toutes deux exportées pour que vous puissiez les examiner ou les réutiliser :
+Vous aurez rarement à appeler ces fonctions directement, mais toutes sont exportées pour vos propres outils :
 
 ```ts
 import {
@@ -290,30 +316,30 @@ import {
 } from 'postext';
 
 const flat = applyPaletteToConfig(config);
-// Every ColorValue with a paletteId in the raw config now carries the
-// palette entry's hex/model (a design colour keeps its paletteId).
+// Chaque ColorValue dotée d’un paletteId dans la configuration brute porte
+// désormais le hex/model de l’entrée (les couleurs de maquette gardent leur paletteId).
 
-// `applyPaletteToResolvedConfig` is typically handled by buildDocument; use it
-// directly if you build a ResolvedConfig yourself and want the palette applied.
+// `applyPaletteToResolvedConfig` est normalement appelé par buildDocument ;
+// utilisez-le si vous assemblez vous-même un ResolvedConfig et voulez appliquer la palette.
 ```
 
-`resolveColorValue(value, palette, fallback)` est la variante pour une seule valeur, pratique quand vous composez des configurations par programme et devez résoudre une couleur à la fois.
+La fonction `resolveColorValue(value, palette, fallback)` résout quant à elle une couleur isolée lors de la construction programmatique de configurations.
 
 ### Modifier la palette
 
-Une couleur dont le `paletteId` ne désigne aucune entrée imprime son `hex` / `model` stocké, qui peut être plus ancien que la couleur que lui donnait l’entrée. Avant de supprimer une entrée, réécrivez donc chaque `ColorValue` qui y est liée en couleur simple contenant la valeur actuelle de l’entrée. La section *Palette* du Sandbox (**Maquette → Couleurs**) le fait quand vous supprimez une entrée, où que se trouve la couleur (maquettes et étiquettes d’encadré comprises), et sa confirmation liste chaque réglage qui utilise l’entrée : par son nom, ou par son chemin dans la configuration (`header.elements[2].color`).
+Lorsqu’une couleur pointe vers un `paletteId` inexistant, elle retombe sur son `hex` et son `model` locaux, qui peuvent dater d’une version antérieure. Avant de supprimer une entrée de palette, il est donc recommandé de délier chaque `ColorValue` associée en y copiant la valeur courante. La section *Palette* du Sandbox (**Maquette → Couleurs**) effectue cette dissociation automatiquement lors de la suppression et affiche, avant confirmation, la liste précise des réglages concernés par nom ou par chemin (`header.elements[2].color`).
 
 
 ## Visionneuse HTML
 
-La propriété `htmlViewer` règle la façon dont le moteur de rendu HTML dispose les pages à l’écran. Elle ne s’applique que lorsque vous rendez avec `renderToHtml` / `renderToHtmlIndexed` ; les chemins canvas et PDF l’ignorent complètement, car ils utilisent directement les valeurs configurées de `page.width`, `page.height` et `page.dpi`.
+La propriété `htmlViewer` adapte la composition du livre au navigateur lorsque vous utilisez `renderToHtml` ou `renderToHtmlIndexed`. Les moteurs Canvas et PDF l’ignorent totalement, puisqu’ils travaillent aux dimensions exactes de `page.width`, `page.height` et `page.dpi`.
 
 ```ts
 interface HtmlViewerConfig {
-  maxCharsPerLine?: number;     // Target column width, in characters of the body font.
-  columnGap?: number;            // Horizontal gap between columns in multi-column mode (px).
-  optimalLineBreaking?: boolean; // Use Knuth–Plass inside the HTML viewer instead of greedy.
-  overrides?: HtmlViewerOverrides; // Screen-only partial config merged over the document config.
+  maxCharsPerLine?: number;     // Longueur de ligne visée, en caractères de la police du corps.
+  columnGap?: number;            // Gouttière horizontale entre colonnes en mode multicolonne (px).
+  optimalLineBreaking?: boolean; // Utilise Knuth–Plass dans la visionneuse HTML plutôt qu’un algorithme glouton.
+  overrides?: HtmlViewerOverrides; // Configuration partielle réservée à l’écran, fusionnée par-dessus la configuration du livre.
 }
 
 type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
@@ -333,25 +359,25 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
       <td><code>maxCharsPerLine</code></td>
       <td><code>number</code></td>
       <td><code>70</code></td>
-      <td>Longueur de ligne visée pour chaque colonne rendue, exprimée en caractères de la police du texte courant. La vue mesure une chaîne de prose représentative de cette longueur pour en déduire la largeur réelle en pixels ; le résultat s’adapte ainsi à toute combinaison de police proportionnelle et de corps.</td>
+      <td>Longueur de ligne visée pour chaque colonne rendue, exprimée en caractères de la police du texte courant. La visionneuse mesure une chaîne représentative pour en déduire la largeur réelle en pixels, s’adaptant ainsi à n’importe quelle combinaison de fonte proportionnelle et de corps.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>number</code></td>
       <td><code>50</code></td>
-      <td>Gouttière horizontale, en pixels CSS, entre les colonnes quand la visionneuse est en mode multicolonne. Ignorée en mode à une colonne.</td>
+      <td>Gouttière horizontale (en pixels CSS) entre colonnes lorsque la visionneuse s’affiche en multicolonne. Sans effet en colonne unique.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Coupe les lignes de la visionneuse HTML avec Knuth–Plass, les mêmes coupures optimales que celles du canvas et du PDF : l’édition à l’écran ne cède rien en qualité à l’édition imprimée. Avec <code>true</code>, la visionneuse suit <code>bodyText.optimalLineBreaking</code> : un document qui compose son texte ligne par ligne le garde à l’écran. Mettez-la à <code>false</code> pour remplir chaque ligne avant la suivante, ce qui va plus vite sur un très long livre. Une configuration enregistrée sous <code>configVersion</code> 21 ou antérieure qui ne la précise pas se lit comme <code>false</code>, telle qu’elle était composée alors.</td>
+      <td>Active la justification optimale de Knuth–Plass dans la visionneuse HTML, offrant le même gris typographique que sur Canvas et PDF. À <code>true</code>, la visionneuse respecte <code>bodyText.optimalLineBreaking</code> (un document composé ligne à ligne reste donc fidèle à son réglage). Passez à <code>false</code> pour privilégier un algorithme glouton, plus rapide sur les ouvrages très volumineux. Les configurations enregistrées en <code>configVersion</code> 21 ou antérieure sans ce champ conservent par défaut <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>overrides</code></td>
       <td><code>HtmlViewerOverrides</code></td>
       <td>—</td>
-      <td>Une configuration partielle du document qui ne s’applique qu’à l’écran. La visionneuse HTML la fusionne par-dessus la configuration du document avant la mise en page (<code>applyHtmlViewerOverrides</code>) ; canvas et PDF l’ignorent. Les objets fusionnent récursivement ; un tableau <code>levels</code> (titres, listes, table des matières) fusionne entrée par entrée sur <code>level</code> ; tout autre tableau (les <code>elements</code> d’une zone de maquette, <code>calloutStyles</code>, <code>colorPalette</code>…) remplace en bloc le tableau de base. Usage typique : une ouverture de chapitre sans les bandeaux de l’imprimé, ou une page de partie dont le titre se replie contre le numéro au lieu d’une largeur fixe de format. Le Sandbox la modifie en JSON.</td>
+      <td>Configuration partielle appliquée uniquement à l’écran. La visionneuse HTML la fusionne par-dessus la configuration du livre avant la mise en page (<code>applyHtmlViewerOverrides</code>), tandis que Canvas et PDF l’ignorent. Les objets fusionnent récursivement ; les tableaux <code>levels</code> (titres, listes, table des matières) fusionnent entrée par entrée sur <code>level</code> ; tout autre tableau (<code>elements</code> d’une zone de maquette, <code>calloutStyles</code>, <code>colorPalette</code>…) remplace intégralement celui d’origine. Idéal pour alléger une ouverture de chapitre prévue pour l’imprimé ou replier un titre de partie contre son numéro. Modifiable en JSON dans le Sandbox.</td>
     </tr>
   </tbody>
 </table>
@@ -360,13 +386,13 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
 const config: PostextConfig = {
   headings: { levels: [{ level: 1, span: 'page', breakBefore: { enabled: true } }] },
   htmlViewer: {
-    // On screen, chapters flow on without the page-span opener.
+    // À l’écran, les chapitres s’enchaînent sans ouverture sur pleine page.
     overrides: { headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] } },
   },
 };
 ```
 
-Le résolveur et la fonction de nettoyage suivent le même schéma que les autres sections :
+Les fonctions de résolution et de nettoyage suivent la même convention que le reste de l’API :
 
 ```ts
 import {
@@ -379,21 +405,21 @@ const resolved = resolveHtmlViewerConfig(config.htmlViewer);
 // => { maxCharsPerLine: 70, columnGap: 50, optimalLineBreaking: true }
 
 const minimal = stripHtmlViewerDefaults(config.htmlViewer);
-// => undefined when everything matches the defaults
+// => undefined lorsque tout correspond aux valeurs par défaut
 ```
 
-Voir [Intégrer la visionneuse HTML](/fr/docs/configuration-html-folio-epub#intégrer-la-visionneuse-html) plus bas pour un exemple complet.
+Consultez [Intégrer la visionneuse HTML](/fr/docs/configuration-html-folio-epub#intégrer-la-visionneuse-html) pour un exemple d’intégration complet.
 
 
 
 ## Visionneuse Canvas
 
-La propriété `canvasViewer` règle l’espace entre les pages dans l’onglet Canvas du Sandbox (depuis postext 1.43). Elle appartient à la visionneuse, pas au livre : les valeurs sont des pixels d’écran à tout zoom, et les changer déplace les pages à l’écran sans recomposer le livre ; la pagination, les compositions enregistrées et le PDF restent ce qu’ils étaient. Le PDF, la visionneuse HTML et les autres sorties l’ignorent. Un livre dont les images courent sur la double page fixe `pageGap: 0`.
+Introduit dans postext 1.43, `canvasViewer` règle l’écartement visuel des pages dans l’onglet Canvas du Sandbox. Ce réglage concerne uniquement l’affichage de travail, jamais le livre : exprimées en pixels d’écran quel que soit le zoom, ces valeurs déplacent les planches à l’écran sans déclencher de recomposition, et n’ont aucune incidence sur la pagination, le PDF ou la visionneuse HTML. Lorsque des illustrations traversent le petit fond en double page, réglez simplement `pageGap: 0` pour examiner le raccord d’un seul tenant.
 
 ```ts
 interface CanvasViewerConfig {
-  pageGap?: number; // Space between the two pages of a pair (px).
-  rowGap?: number;  // Space between one row of pages and the next (px).
+  pageGap?: number; // Écart horizontal entre les deux pages d’une paire (px).
+  rowGap?: number;  // Écart vertical entre deux rangées de pages (px).
 }
 ```
 
@@ -411,20 +437,20 @@ interface CanvasViewerConfig {
       <td><code>pageGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>Espace, en pixels d’écran, entre la page de gauche et la page de droite d’une paire en vue double page. Un entier de 0 à 200. À <code>0</code>, les deux pages se touchent et le Canvas ne dessine ni ombre ni coins arrondis à la jonction : une image ou une composition sur la double page se lit d’un seul tenant. La vue page seule n’a pas de paires.</td>
+      <td>Espacement, en pixels d’écran, entre la page de gauche et celle de droite en vue double page (entier de 0 à 200). À <code>0</code>, les deux pages s’accolent sans ombre ni coins arrondis à la pliure, révélant les doubles pages illustrées d’un seul tenant. Sans objet en vue page simple.</td>
     </tr>
     <tr>
       <td><code>rowGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>Espace, en pixels d’écran, entre une rangée de pages et la suivante, dans les deux vues. Un entier de 0 à 200.</td>
+      <td>Espacement vertical, en pixels d’écran, entre deux rangées successives de pages, en vue simple comme en double page (entier de 0 à 200).</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 const config: PostextConfig = {
-  // Une image traverse la double page : on montre les deux pages jointes.
+  // Une illustration court sur la double page : on accole les deux planches.
   canvasViewer: { pageGap: 0 },
 };
 ```
@@ -440,33 +466,33 @@ resolveCanvasViewerConfig(config.canvasViewer);
 // => { pageGap: 0, rowGap: 24 }
 
 stripCanvasViewerDefaults({ pageGap: 24, rowGap: 24 });
-// => undefined when everything matches the defaults
+// => undefined lorsque tout correspond aux valeurs par défaut
 ```
 
-Une valeur qui n’est pas un entier de 0 à 200 est lue comme l’entier le plus proche de cet intervalle, ou comme `24` si ce n’est pas un nombre, et signalée comme valeur de réglage inconnue (`canvasViewer.pageGap`). Le Sandbox a les deux champs dans **Maquette › Export › Canvas (espacement des pages)**.
+Toute valeur en dehors de l’intervalle `0–200` est ramenée à l’entier valide le plus proche (ou à `24` si ce n’est pas un nombre) et signalée comme valeur de réglage inconnue (`canvasViewer.pageGap`). Dans le Sandbox, ces deux champs se trouvent sous **Maquette › Export › Canvas (espacement des pages)**.
 
 
 ## Génération PDF (configuration)
 
-La propriété `pdfGeneration` règle la façon dont le moteur PDF produit le document final. Ces réglages sont lus par le paquet `postext-pdf` au moment de l’export ; les visionneuses canvas et HTML les ignorent. `forms` fait exception : le canvas le lit aussi, si bien que ses champs de formulaire correspondent à ceux du PDF.
+La propriété `pdfGeneration` pilote la façon dont le paquet `postext-pdf` produit votre fichier PDF final. Les visionneuses Canvas et HTML l’ignorent, à l’exception de `forms`, que Canvas lit également afin d’afficher des champs de formulaire fidèles au PDF.
 
-`buildDocument` les transporte dans le VDT, sous `doc.config.pdfGeneration`, et `renderToPdf` prend chaque réglage au premier endroit qui le fournit :
+`buildDocument` embarque ces réglages dans le VDT sous `doc.config.pdfGeneration`. Lors de l’export, `renderToPdf` applique pour chaque paramètre la première source disponible dans cet ordre :
 
-1. ses propres options (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`) ;
-2. le `pdfGeneration` du premier document qu’il rend (dans un livre, les réglages du premier chapitre s’appliquent à tout le fichier) ;
-3. les valeurs par défaut : signets et balisage activés, couleur RVB.
+1. ses propres options d’appel (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`) ;
+2. le bloc `pdfGeneration` du premier document rendu (dans un ouvrage multi-chapitres, les réglages du premier chapitre s’appliquent à tout le fichier) ;
+3. les valeurs par défaut : signets et balisage d’accessibilité activés, espace colorimétrique RVB.
 
-Ainsi, `renderToPdf(doc, { fontProvider })` suit la configuration, et une option passée à `renderToPdf` l’emporte pour ce seul réglage. `forceColorSpace` et `colorSpace` réunis tiennent lieu de l’option `colorSpace` : le `colorSpace` de la configuration s’applique tant que `forceColorSpace` est activé, et le PDF est en RVB quand il est désactivé. Les versions précédentes de `postext-pdf` ne lisaient que les options ; une configuration qui définit `pdfGeneration` modifie désormais le PDF d’un appelant qui ne passe aucune option.
+Ainsi, un simple `renderToPdf(doc, { fontProvider })` suit fidèlement votre configuration, tandis qu’une option passée explicitement à `renderToPdf` garde la priorité sur ce champ précis. Ensemble, `forceColorSpace` et `colorSpace` remplacent l’option programmatique `colorSpace` : `colorSpace` ne s’applique que si `forceColorSpace` vaut `true` (sinon, le PDF reste en RVB). Notez que les anciennes versions de `postext-pdf` n’écoutaient que les options d’appel : désormais, une configuration dotée de `pdfGeneration` influe directement sur le PDF exporté même sans option passée à l’appel.
 
 ```ts
 type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
 
 interface PdfGenerationConfig {
-  outlines?: boolean;          // Emit PDF bookmarks from the heading tree.
-  forceColorSpace?: boolean;   // Convert every colour to `colorSpace`.
-  colorSpace?: PdfColorSpace;  // Target space used when `forceColorSpace` is true.
-  accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
-  baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
+  outlines?: boolean;          // Génère les signets PDF à partir de la hiérarchie des titres.
+  forceColorSpace?: boolean;   // Convertit toutes les couleurs vers `colorSpace`.
+  colorSpace?: PdfColorSpace;  // Espace cible utilisé lorsque `forceColorSpace` vaut true.
+  accessible?: boolean;        // Sortie balisée orientée PDF/UA (arbre de structure, texte alternatif, langue).
+  baselineGrid?: boolean;      // Trace aussi `page.baselineGrid` dans le PDF.
   forms?: PdfFormsConfig;      // Champs de formulaire : devise, séparateurs, caractère.
 }
 ```
@@ -485,37 +511,37 @@ interface PdfGenerationConfig {
       <td><code>outlines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Produit les signets PDF (outlines) à partir de la hiérarchie des titres, pour que le lecteur saute directement à n’importe quel titre depuis la barre latérale de sa visionneuse PDF. Désactivez-les pour les documents dont l’arborescence de titres n’a pas de sens (par exemple une affiche d’une seule page).</td>
+      <td>Génère les signets PDF (outlines) à partir de l’arborescence des titres pour faciliter la navigation dans le panneau latéral des lecteurs PDF. Désactivez cette option pour les pièces sans structure hiérarchique (affiche, dépliant d’une page).</td>
     </tr>
     <tr>
       <td><code>forceColorSpace</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Si vrai, chaque couleur du PDF rendu est convertie en `colorSpace` au moment de l’export. Laissez-le désactivé pour les PDF destinés d’abord à l’écran, dont les couleurs d’entrée sont déjà dans l’espace voulu ; activez-le pour garantir un seul espace colorimétrique quand les sources sont mêlées.</td>
+      <td>Convertit à l’export l’ensemble des couleurs du PDF vers <code>colorSpace</code>. Laissez à <code>false</code> pour les PDF destinés à l’écran dont les couleurs sont déjà homogènes ; passez à <code>true</code> pour unifier un document mêlant plusieurs espaces colorimétriques.</td>
     </tr>
     <tr>
       <td><code>colorSpace</code></td>
       <td><code>'rgb' | 'cmyk' | 'grayscale'</code></td>
       <td><code>'cmyk'</code></td>
-      <td>Espace colorimétrique cible utilisé quand `forceColorSpace` est activé. Utilisez `'cmyk'` pour l’impression offset, `'rgb'` pour les PDF destinés uniquement à l’écran et `'grayscale'` pour les épreuves en noir et blanc. Sans effet quand `forceColorSpace` vaut false. Le CMJN est séparé avec le profil de sortie de [`print`](#production-pour-limpression-configuration) (FOGRA39 par défaut) et son traitement du noir, et les images RVB sont converties elles aussi ; une norme PDF/X définie là-bas écrit du CMJN quelle que soit la valeur de ce réglage.</td>
+      <td>Espace cible lorsque <code>forceColorSpace</code> est activé : <code>'cmyk'</code> pour l’offset, <code>'rgb'</code> pour la lecture sur écran, <code>'grayscale'</code> pour les épreuves en noir et blanc. Sans effet si <code>forceColorSpace</code> vaut <code>false</code>. La séparation CMJN s’appuie sur le profil de sortie défini dans <a href="#production-pour-limpression-configuration"><code>print</code></a> (FOGRA39 par défaut) et ses règles de noir, en convertissant aussi les images RVB. Une norme PDF/X impose toujours le CMJN indépendamment de ce champ.</td>
     </tr>
     <tr>
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Produit un PDF accessible et balisé, orienté PDF/UA-1 : un arbre de structure logique dans l’ordre de lecture (titres qui ne sautent jamais de niveau, paragraphes, listes, citations, encadrés, tableaux avec cellules d’en-tête, figures avec leur texte de remplacement et leur légende, formules, renvois cliquables sous forme de liens, le contenu d’un `:::toc` comme un `TOC` avec un `TOCI` par ligne : le numéro de la ligne en `Lbl`, son titre et sa page dans une `Reference` qui contient le lien), le titre et la langue du document (le `locale` de premier niveau), l’identification PDF/UA dans les métadonnées XMP, et chaque marque décorative (fond de page, filets, grille de ligne de base, en-têtes et pieds de page courants, traits de coupe, en-têtes de tableau répétés, titre répété et marque de suite d’un encadré coupé) signalée comme artefact pour que les lecteurs d’écran l’ignorent. Une figure sans `altText` se rabat sur sa légende, puis sur son étiquette. Une figure ou un tableau flottant est lu juste après le texte qui le cite en premier, ou le texte qui précède sa ligne `::resource`, et une boîte flottante après le texte qui précède son délimiteur, même quand le flottant est placé sur une page ultérieure ; une liste ou une table des matières qui se poursuit au-delà d’un flottant reste un seul élément, et une liste placée dans une boîte flottante ou ancrée à la page (`placement: 'fixed'`) forme une seule liste. Ne le désactivez que pour des fichiers maîtres d’impression où la structure supplémentaire n’est pas souhaitée.</td>
+      <td>Produit un PDF balisé conforme aux principes PDF/UA-1 : arbre de structure respectant l’ordre de lecture (titres sans saut de niveau, paragraphes, listes, citations, encadrés, tableaux avec en-têtes, figures avec texte alternatif — repli sur la légende puis l’étiquette en l’absence d’<code>altText</code> —, formules, renvois cliquables, blocs <code>:::toc</code> balisés en <code>TOC</code>/<code>TOCI</code> avec <code>Lbl</code> et <code>Reference</code>), titre, langue (<code>locale</code> racine) et métadonnées XMP PDF/UA. Tous les éléments décoratifs (fonds, filets, grille de ligne de base, titres courants, traits de coupe, en-têtes répétés et mentions de suite) sont marqués comme artefacts pour les lecteurs d’écran. Les flottants sont lus juste après leur première citation ou leur appel <code>::resource</code> (ou leur délimiteur pour une boîte flottante), même s’ils migrent sur une page suivante, sans scinder les listes ni les tables des matières qu’ils interrompent. Ne désactivez que pour des PDF maîtres d’imprimerie proscrivant toute structure logique.</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Dessine la grille de ligne de base dans le PDF tant que <code>page.baselineGrid</code> est activée. Activé par défaut, comme jusqu’ici ; <code>false</code> garde la grille comme repère pour vérifier la page à l’écran, hors du PDF, tandis que le canvas et la visionneuse HTML continuent de l’afficher. Dans le Sandbox : <strong>Grille de ligne de base dans le PDF</strong>, dans la section PDF.</td>
+      <td>Trace la grille de ligne de base dans le PDF lorsque <code>page.baselineGrid</code> est actif. Passez à <code>false</code> pour conserver la grille uniquement comme repère visuel dans Canvas et la visionneuse HTML sans l’exporter. Dans le Sandbox : <strong>Grille de ligne de base dans le PDF</strong> (section PDF).</td>
     </tr>
     <tr>
       <td><code>forms</code></td>
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
-      <td>Comment les champs de formulaire écrivent les nombres et dans quel caractère ils affichent les valeurs : `currency` (par défaut `€`), `currencyBefore` (par défaut `true`), `separatorStyle` (de `0` à `3` ; sans réglage, selon la langue du document) et `font` (`'chip'`, la valeur par défaut, `'helvetica'` ou `{ family, weight?, style? }`). L’option `forms` de `renderToPdf` et du canvas l’emporte champ par champ. Sortie seulement : la mise en page ne change pas. Voir [Champs de formulaire](/fr/docs/configuration-pdf-output#champs-de-formulaire).</td>
+      <td>Définit le formatage numérique et la police des champs de formulaire : <code>currency</code> (<code>€</code> par défaut), <code>currencyBefore</code> (<code>true</code> par défaut), <code>separatorStyle</code> (de <code>0</code> à <code>3</code>, ou déduit de la langue) et <code>font</code> (<code>'chip'</code> par défaut, <code>'helvetica'</code> ou <code>&#123; family, weight?, style? &#125;</code>). Les options <code>forms</code> passées à <code>renderToPdf</code> ou au canvas prennent le dessus champ par champ. Réglage de sortie uniquement (sans impact sur la mise en page). Voir <a href="/fr/docs/configuration-pdf-output#champs-de-formulaire">Champs de formulaire</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -529,7 +555,7 @@ pdfGeneration: {
 }
 ```
 
-Le résolveur et la fonction de nettoyage correspondent à ceux des autres sections :
+Les fonctions de résolution et de nettoyage suivent la même convention que le reste de l’API :
 
 ```ts
 import {
@@ -542,39 +568,39 @@ const resolved = resolvePdfGenerationConfig(config.pdfGeneration);
 // => { outlines: true, forceColorSpace: false, colorSpace: 'cmyk', accessible: true }
 
 const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
-// => undefined when everything matches the defaults
+// => undefined lorsque tout correspond aux valeurs par défaut
 ```
 
-Voir [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf) plus bas pour la marche à suivre complète de l’export.
+Consultez [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf) pour le détail complet du flux d’export.
 
 
 ## Production pour l’impression (configuration)
 
-La propriété `print` indique comment un livre part chez l’imprimeur : la norme PDF/X du fichier, le profil de sortie avec lequel son CMJN est séparé, la façon dont le noir s’imprime et les seuils du contrôle en amont (preflight). La mise en page l’ignore : la modifier ne déplace jamais une ligne. Trois éléments la lisent : `postext-pdf` quand il écrit le fichier, `preflightDocument` quand il contrôle un document mis en page, et l’aperçu d’impression des visionneuses canvas et Folio.
+La propriété `print` prépare votre livre pour la presse : norme PDF/X, profil colorimétrique de séparation CMJN, gestion du noir (surimpression, défonce, noir enrichi) et seuils du contrôle en amont (preflight). Elle n’intervient pas dans la mise en page et ne déplace jamais une ligne ; elle est exploitée par `postext-pdf` lors de l’export, par `preflightDocument` lors des vérifications, et par l’aperçu d’impression dans les visionneuses Canvas et Folio.
 
 ```ts
 type PdfXStandard = 'none' | 'pdfx1a' | 'pdfx4';
 
 interface PrintConfig {
-  standard?: PdfXStandard;                 // 'none': an ordinary PDF.
-  outputProfile?: string;                  // A catalogue id ('fogra39', 'fogra51'…) or 'custom'.
-  customProfile?: CustomOutputProfile;     // An uploaded .icc file.
+  standard?: PdfXStandard;                 // 'none' : PDF standard.
+  outputProfile?: string;                  // Identifiant du catalogue ('fogra39', 'fogra51'…) ou 'custom'.
+  customProfile?: CustomOutputProfile;     // Fichier .icc personnalisé importé.
   renderingIntent?: 'relative' | 'perceptual';
   blackPointCompensation?: boolean;
-  convertImages?: boolean;                 // Separate RGB pictures (PDF/X-1a always does).
-  inkLimit?: number;                       // Total area coverage, percent.
+  convertImages?: boolean;                 // Sépare les images RVB (toujours actif en PDF/X-1a).
+  inkLimit?: number;                       // Couverture totale d’encre maximale (TAC), en pourcentage.
   black?: PrintBlackConfig;
   preflight?: PrintPreflightConfig;
-  inks?: PrintInk[];                       // The ink table: renames, aliases, process, finishes.
-  plates?: PrintPlatesConfig;              // The plates the job prints on: two-ink printing.
-  imageColor?: PrintImageColorConfig;      // How pictures are read: profiles, greyscale.
-  dieLine?: PrintDieLineConfig;            // The die line of the book's die-cuts.
+  inks?: PrintInk[];                       // Table des encres : renommages, alias, quadrichromie, finitions.
+  plates?: PrintPlatesConfig;              // Plaques d’impression du tirage (ex. bichromie).
+  imageColor?: PrintImageColorConfig;      // Lecture des images : profils, niveaux de gris.
+  dieLine?: PrintDieLineConfig;            // Tracé des découpes du livre.
 }
 
 interface CustomOutputProfile {
-  name: string;           // Its description, or the file name.
-  fileId: string;         // The stored .icc file.
-  registryName?: string;  // The condition's ICC registry name (FOGRA51…), else 'Custom'.
+  name: string;           // Description du profil ou nom du fichier.
+  fileId: string;         // Identifiant du fichier .icc stocké.
+  registryName?: string;  // Nom de registre ICC de la condition (FOGRA51…), sinon 'Custom'.
   inkLimit?: number;
 }
 ```
@@ -593,61 +619,61 @@ interface CustomOutputProfile {
       <td><code>standard</code></td>
       <td><code>'none' | 'pdfx1a' | 'pdfx4'</code></td>
       <td><code>'none'</code></td>
-      <td>La variante PDF/X du fichier. `'pdfx1a'` écrit du PDF/X-1a:2003 : CMJN et gris uniquement, sans transparence, accepté par tous les imprimeurs. `'pdfx4'` écrit du PDF/X-4 : transparence et gestion des couleurs conservées, pour les flux actuels. L’une comme l’autre sépare chaque couleur avec le profil de sortie, quelle que soit la valeur de `pdfGeneration.colorSpace`.</td>
+      <td>Norme PDF/X appliquée à l’export. <code>'pdfx1a'</code> produit un PDF/X-1a:2003 (CMJN et gris uniquement, transparences aplaties, reconnu universellement en imprimerie). <code>'pdfx4'</code> produit un PDF/X-4 (conserve transparences et profils pour les RIP modernes). Les deux normes séparent toutes les couleurs avec le profil de sortie, quel que soit <code>pdfGeneration.colorSpace</code>.</td>
     </tr>
     <tr>
       <td><code>outputProfile</code></td>
       <td><code>string</code></td>
       <td><code>'fogra39'</code></td>
-      <td>La condition d’impression pour laquelle le CMJN est séparé : un identifiant du [catalogue de profils](#profils-de-sortie), ou `'custom'` pour `customProfile`. Un identifiant absent du catalogue, ou `'custom'` sans fichier, revient à la valeur par défaut et produit un avertissement de configuration.</td>
+      <td>Condition d’impression utilisée pour la séparation CMJN : identifiant du <a href="#profils-de-sortie">catalogue de profils</a> ou <code>'custom'</code> pour employer <code>customProfile</code>. Un identifiant inconnu (ou <code>'custom'</code> sans fichier) revient à la valeur par défaut avec un avertissement de configuration.</td>
     </tr>
     <tr>
       <td><code>customProfile</code></td>
       <td><code>CustomOutputProfile</code></td>
       <td>aucun</td>
-      <td>Un profil de sortie CMJN que vous fournissez, celui que vous donne votre imprimeur (le `PSOcoated_v3.icc` d’ECI, par exemple). Ses octets sont stockés à part, comme une police ; `renderToPdf` les reçoit par son option `outputProfile`. `registryName` est écrit comme identifiant de condition de l’output intent.</td>
+      <td>Profil ICC CMJN fourni par vos soins (par exemple <code>PSOcoated_v3.icc</code> d’ECI transmis par votre imprimeur). Ses octets sont stockés hors configuration comme une police et transmis à <code>renderToPdf</code> via son option <code>outputProfile</code>. <code>registryName</code> renseigne l’identifiant de condition de l’output intent.</td>
     </tr>
     <tr>
       <td><code>renderingIntent</code></td>
       <td><code>'relative' | 'perceptual'</code></td>
       <td><code>'relative'</code></td>
-      <td>Le colorimétrique relatif garde exactes les couleurs que la presse sait imprimer et ramène les autres à la couleur imprimable la plus proche ; le perceptif compresse toute la gamme pour que les couleurs hors gamut gardent leurs rapports.</td>
+      <td>Intention de rendu lors de la séparation. Le rendu colorimétrique relatif préserve l’exactitude des teintes imprimables et ramène les couleurs hors gamut sur le bord du profil ; le rendu perceptif comprime l’ensemble de l’espace pour préserver les écarts relatifs dans les photographies très saturées.</td>
     </tr>
     <tr>
       <td><code>blackPointCompensation</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Avec le rendu relatif, fait correspondre le noir de l’écran au noir le plus profond qu’imprime la presse, pour que les tons les plus sombres gardent leur détail au lieu de se boucher.</td>
+      <td>En rendu relatif, aligne le noir de l’écran sur le noir maximal atteignable par la presse afin de préserver les détails dans les ombres sans les boucher.</td>
     </tr>
     <tr>
       <td><code>convertImages</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Sépare les images RVB en CMJN avec le profil. Le PDF/X-1a le fait toujours. En PDF/X-4, `false` les garde en RVB, étiquetées sRGB par le `/DefaultRGB` des pages, pour que le RIP de l’imprimeur les convertisse. Les JPEG CMJN et en niveaux de gris sont toujours intégrés tels quels.</td>
+      <td>Sépare les images RVB en CMJN via le profil de sortie (systématique en PDF/X-1a). En PDF/X-4, passer à <code>false</code> laisse les images en RVB étiquetées sRGB (via <code>/DefaultRGB</code>), confiant la séparation au RIP de l’imprimeur. Les JPEG déjà en CMJN ou en niveaux de gris sont toujours intégrés sans recompression.</td>
     </tr>
     <tr>
       <td><code>inkLimit</code></td>
       <td><code>number</code></td>
       <td>celle du profil</td>
-      <td>Le total maximal de C+M+J+N, en pourcentage, accepté par le contrôle en amont. Par défaut, la limite selon laquelle le profil sépare (300 % pour la plupart des conditions offset, 230 % pour le papier journal IFRA26).</td>
+      <td>Taux d’encrage maximal (C+M+J+N, en pourcentage) vérifié par le contrôle en amont. Reprend par défaut la limite du profil actif (300 % pour la plupart des papiers offset, 230 % pour le papier journal IFRA26).</td>
     </tr>
     <tr>
       <td><code>black</code></td>
       <td><code>PrintBlackConfig</code></td>
       <td>voir <a href="#noir">Noir</a></td>
-      <td>Gris en noir seul, surimpression et noir enrichi.</td>
+      <td>Règles d’impression des gris en noir pur, surimpression du noir et noir enrichi.</td>
     </tr>
     <tr>
       <td><code>preflight</code></td>
       <td><code>PrintPreflightConfig</code></td>
       <td>voir <a href="/fr/docs/configuration-pdf-output#contrôle-en-amont">Contrôle en amont</a></td>
-      <td>Ce que vérifie le contrôle en amont, et ses seuils.</td>
+      <td>Contrôles exécutés avant tirage et seuils d’alerte associés.</td>
     </tr>
     <tr>
       <td><code>dieLine</code></td>
       <td><code>PrintDieLineConfig</code></td>
       <td><code>&#123; output: 'page', ink: 'Die' &#125;</code></td>
-      <td>Le tracé de découpe des pages qui ont une découpe (<code>dieCuts</code>) : <code>output</code> (<code>'page'</code> ou <code>'none'</code>), le nom de la plaque <code>ink</code>, sa substitution <code>cmyk</code> (100 % magenta) et l’épaisseur du trait <code>width</code> (0,25 pt). Voir <a href="/fr/docs/special-inks-die-cuts#le-tracé-de-découpe-dans-le-pdf">Le tracé de découpe dans le PDF</a>.</td>
+      <td>Tracé de découpe des pages pourvues de formes (<code>dieCuts</code>) : <code>output</code> (<code>'page'</code> ou <code>'none'</code>), nom de plaque <code>ink</code>, couleur de substitution <code>cmyk</code> (100 % magenta par défaut) et graisse du filet <code>width</code> (0,25 pt). Voir <a href="/fr/docs/special-inks-die-cuts#le-tracé-de-découpe-dans-le-pdf">Le tracé de découpe dans le PDF</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -663,7 +689,7 @@ print: {
 
 ### Profils de sortie
 
-`postext` livre ces profils de sortie CMJN dans son dossier `icc/` (`postext/icc/<id>.icc` sur n’importe quel CDN npm, et `/icc/<id>.icc` sur postext.dev). Aucun n’est soumis à une restriction de droit d’auteur connue (CC0) : les profils FOGRA, GRACoL, SWOP et papier journal de colord, générés à partir des données de caractérisation de chaque condition, ainsi que FOGRA51 et FOGRA52, construits par postext avec ArgyllCMS à partir des données de la Fogra elle-même. Les profils d’ECI (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) décrivent les mêmes conditions mais ne peuvent pas être redistribués ; importez-les comme profil personnalisé si votre imprimeur les demande.
+`postext` embarque les profils CMJN ci-dessous dans son dossier `icc/` (`postext/icc/<id>.icc` sur tout CDN npm et `/icc/<id>.icc` sur postext.dev). Tous sont libres de droits (CC0) : les profils FOGRA, GRACoL, SWOP et papier journal issus de `colord` ont été générés depuis les jeux de caractérisation officiels, et FOGRA51 et FOGRA52 ont été construits avec ArgyllCMS directement d’après les données de la Fogra. Les profils publiés par l’ECI (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) couvrent les mêmes presses mais ne sont pas redistribuables ; importez-les comme profil personnalisé si votre imprimeur l’exige.
 
 <table>
   <thead>
@@ -675,9 +701,9 @@ print: {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fogra39</code></td><td>Offset, papier couché (condition ISO Coated v2)</td><td>FOGRA39</td><td>300 %</td></tr>
-    <tr><td><code>fogra51</code></td><td>Offset, couché premium (condition PSO Coated v3)</td><td>FOGRA51</td><td>300 %</td></tr>
-    <tr><td><code>fogra52</code></td><td>Offset, non couché sans bois (condition PSO Uncoated v3)</td><td>FOGRA52</td><td>300 %</td></tr>
+    <tr><td><code>fogra39</code></td><td>Offset, papier couché (équivalent ISO Coated v2)</td><td>FOGRA39</td><td>300 %</td></tr>
+    <tr><td><code>fogra51</code></td><td>Offset, couché premium (équivalent PSO Coated v3)</td><td>FOGRA51</td><td>300 %</td></tr>
+    <tr><td><code>fogra52</code></td><td>Offset, non couché sans bois (équivalent PSO Uncoated v3)</td><td>FOGRA52</td><td>300 %</td></tr>
     <tr><td><code>fogra47</code></td><td>Offset, non couché blanc (PSO Uncoated ISO 12647)</td><td>FOGRA47</td><td>300 %</td></tr>
     <tr><td><code>fogra29</code></td><td>Offset, non couché blanc</td><td>FOGRA29</td><td>300 %</td></tr>
     <tr><td><code>fogra30</code></td><td>Offset, non couché jaunâtre</td><td>FOGRA30</td><td>340 %</td></tr>
@@ -693,7 +719,7 @@ print: {
   </tbody>
 </table>
 
-`renderToPdf` lit les octets du profil dans son option `outputProfile` ; sans eux, il télécharge le fichier du catalogue depuis `profileBaseUrl` (par défaut `https://cdn.jsdelivr.net/npm/postext/icc/`). Un rendu PDF/X dont le profil ne peut pas être chargé échoue ; un rendu CMJN ordinaire se rabat sur la formule classique avec un avertissement `outputProfileUnavailable`.
+`renderToPdf` lit les données du profil depuis son option `outputProfile` ; en son absence, il télécharge le profil du catalogue depuis `profileBaseUrl` (`https://cdn.jsdelivr.net/npm/postext/icc/` par défaut). Un export PDF/X échoue si le profil est inaccessible, tandis qu’un export CMJN ordinaire se rabat sur la séparation analytique classique en émettant un avertissement `outputProfileUnavailable`.
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -708,28 +734,31 @@ const pdf = await renderToPdf(doc, {
 
 ### PDF/X-1a et PDF/X-4
 
-Les deux normes écrivent :
+Les deux normes inscrivent les mêmes garanties structurelles dans le fichier :
 
-- l’output intent (`GTS_PDFX`) qui indique la condition d’impression et intègre le profil de destination ;
-- l’identification dans le dictionnaire Info (`GTS_PDFXVersion`, `/Trapped /False`, le titre et les dates) et dans les métadonnées XMP (`pdfxid:GTSPDFXVersion`, les identifiants du document et de la version), fusionnée avec l’identification PDF/UA quand le fichier est balisé ;
-- une TrimBox et une BleedBox sur chaque page (la page entière quand il n’y a pas de traits de coupe) ;
-- l’`/ID` du trailer ;
-- chaque couleur en DeviceCMYK (ou en gris) via le profil, et les traits de coupe en couleur de repérage ;
-- aucune annotation de lien : un fichier destiné à la presse n’en contient aucune dans sa zone de fond perdu : les liens du PDF écran sont donc omis (les signets restent).
+- un `OutputIntent` (`GTS_PDFX`) identifiant la condition d’impression et embarquant le profil ICC cible ;
+- les clés requises dans le dictionnaire `Info` (`GTS_PDFXVersion`, `/Trapped /False`, titre et dates) ainsi que dans les métadonnées XMP (`pdfxid:GTSPDFXVersion`, identifiants du document et de version), fusionnées avec le balisage PDF/UA si l’accessibilité est active ;
+- les boîtes `TrimBox` et `BleedBox` sur chaque page (égales au format plein si aucun trait de coupe n’est défini) ;
+- l’identifiant `/ID` dans le trailer du fichier ;
+- toutes les couleurs converties en `DeviceCMYK` (ou niveaux de gris) via le profil, et les traits de coupe tracés dans la couleur de repérage ;
+- la suppression des annotations de liens hypertextes (proscrites sur presse dans les zones de fond perdu, tout en conservant les signets).
 
-Le PDF/X-1a:2003 est du PDF 1.4 sans flux d’objets et sans transparence : une couleur translucide est appliquée telle qu’elle s’imprimerait sur le papier, l’alpha d’une image est aplati sur du blanc, et le négatif de page de débogage est omis (avec un avertissement `pageNegativeIgnored`). Le PDF/X-4 est du PDF 1.6 : la transparence reste, chaque page reçoit un groupe de transparence qui mélange en CMJN, et les images RVB conservées par `convertImages: false` sont étiquetées sRGB via `/DefaultRGB`.
+Elles diffèrent ensuite par leur niveau PDF et leur gestion de la transparence :
 
-Un fichier maître PDF pour l’impression (`svg.pdfFileId`) est intégré tel quel ; ses couleurs, ses polices et sa transparence sont donc les siennes ; le contrôle en amont signale ce qu’il apporte.
+- **PDF/X-1a:2003** génère un PDF 1.4 sans flux d’objets ni transparence : chaque couleur translucide est aplatie sur le papier, la couche alpha des images est composée sur blanc et le calque de négatif de débogage est ignoré (avertissement `pageNegativeIgnored`).
+- **PDF/X-4** génère un PDF 1.6 qui préserve les transparences dans un groupe de fusion CMJN par page, et étiquette en sRGB via `/DefaultRGB` les images RVB conservées par `convertImages: false`.
+
+Notez qu’un fichier maître PDF destiné à l’impression (`svg.pdfFileId`) est incorporé tel quel, avec ses propres encres, fontes et transparences ; le contrôle en amont vérifie son contenu.
 
 ### Noir
 
 ```ts
 interface PrintBlackConfig {
-  kOnlyNeutrals?: boolean;      // Greys and black in black ink only.
-  overprint?: boolean;          // 100 % K overprints.
-  richBlack?: boolean;          // Large black areas in rich black.
-  richBlackColor?: CmykPercent; // { c, m, y, k } in percent.
-  richBlackMinSize?: Dimension; // The smaller side an area needs.
+  kOnlyNeutrals?: boolean;      // Gris et noir composés uniquement avec l’encre noire (K).
+  overprint?: boolean;          // Active la surimpression pour le noir 100 % K.
+  richBlack?: boolean;          // Applique un noir enrichi aux grands aplats noirs.
+  richBlackColor?: CmykPercent; // Pourcentages { c, m, y, k }.
+  richBlackMinSize?: Dimension; // Dimension minimale du petit côté de la zone.
 }
 ```
 
@@ -747,38 +776,40 @@ interface PrintBlackConfig {
       <td><code>kOnlyNeutrals</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Une couleur neutre (`#000000`, `#808080`…) s’imprime avec la seule encre noire, son K choisi pour que la luminosité corresponde, jamais en gris quadrichrome qui varie avec le repérage. Les images gardent la génération du noir propre au profil.</td>
+      <td>Imprime les teintes neutres (<code>#000000</code>, <code>#808080</code>…) uniquement sur la plaque noire, en ajustant K pour respecter la luminosité, plutôt qu’en gris quadrichrome sensible au moindre défaut de repérage. Les photographies conservent la génération du noir du profil.</td>
     </tr>
     <tr>
       <td><code>overprint</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Tout ce qui est peint en 100 % K seul (texte noir, filets, contours, petites formes noires) est en surimpression (`op`/`OP` avec `OPM 1`), pour qu’un décalage de plaque sur la presse n’ouvre jamais de liseré blanc autour. Tout le reste est en défonce ; les images et les dégradés ne sont jamais en surimpression.</td>
+      <td>Passe en surimpression (<code>op</code>/<code>OP</code> avec <code>OPM 1</code>) tout élément peint à 100 % K pur (texte courant noir, filets, contours, petits aplats), évitant qu’un léger jeu de plaque n’ouvre un liseré blanc autour des lettres. Tout autre élément passe en défonce ; images et dégradés ne sont jamais surimprimés.</td>
     </tr>
     <tr>
       <td><code>richBlack</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un aplat noir dont le petit côté atteint `richBlackMinSize` (un fond, un bandeau, une boîte) s’imprime en `richBlackColor` et en défonce, pour paraître profond au lieu de gris foncé. Le texte ne passe jamais en noir enrichi.</td>
+      <td>Soutient les grands aplats noirs (fonds, bandeaux, boîtes) dont le petit côté atteint <code>richBlackMinSize</code> avec la formule <code>richBlackColor</code> en défonce, pour obtenir un noir profond plutôt qu’un gris anthracite. Le texte n’est jamais converti en noir enrichi.</td>
     </tr>
     <tr>
       <td><code>richBlackColor</code></td>
       <td><code>CmykPercent</code></td>
       <td><code>{`{ c: 60, m: 40, y: 40, k: 100 }`}</code></td>
-      <td>La formule du noir enrichi, en pourcentage. Gardez son total sous la limite d’encrage ; le contrôle en amont le vérifie.</td>
+      <td>Composition quadrichromique du noir enrichi, en pourcentage. Veillez à maintenir la somme des encres sous la limite d’encrage (vérifiée par le contrôle en amont).</td>
     </tr>
     <tr>
       <td><code>richBlackMinSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>6mm</code></td>
-      <td>Le petit côté qu’une zone noire doit atteindre pour s’imprimer en noir enrichi.</td>
+      <td>Largeur minimale du plus petit côté d’un aplat noir pour basculer en noir enrichi.</td>
     </tr>
   </tbody>
 </table>
 
 ### Aperçu d’impression
 
-Une page canvas peut être peinte telle qu’elle s’imprimera. `createPrintPreview(transform, print, { paper, dpi, grayscale })` construit l’épreuve écran d’une configuration : chaque pixel est séparé via le profil (neutres en K seul, comme dans le PDF) et réaffiché à l’écran, sur le blanc propre du papier quand `paper` vaut true ; les zones noires assez grandes pour le noir enrichi apparaissent en noir enrichi. Avec `grayscale`, l’épreuve est une impression en niveaux de gris : un PDF forcé en niveaux de gris imprime la luminance de chaque couleur avec la seule encre noire, sans noir enrichi. Passez-la à `renderPageToCanvas` sous `printPreview`. Pour une vue de travail plutôt qu’une épreuve, `guides` ajoute les lignes de coupe, de fond perdu et de zone de sécurité, et `marksFor` entoure des zones d’une page (les `rect` du contrôle en amont) ; le Sandbox omet les deux, son aperçu ne montre donc que l’impression. `postext-folio` accepte le même objet sous `printPreview` ; avec `paper: true`, donnez entre-temps au livre une teinte de papier neutre (`folio.paper.shade`), sinon le papier est teinté deux fois.
+Vous pouvez prévisualiser sur canvas exactement ce qui sortira des presses. `createPrintPreview(transform, print, { paper, dpi, grayscale })` génère une épreuve logicielle (soft proof) de votre configuration : chaque pixel est séparé via le profil (neutres en noir pur, comme dans le PDF) puis simulé à l’écran sur le blanc réel du papier si `paper` vaut `true`, avec les grands aplats noirs rendus en noir enrichi. Avec `grayscale: true`, l’aperçu simule un PDF forcé en niveaux de gris, où la luminance de chaque couleur s’imprime sur la seule plaque noire (sans noir enrichi).
+
+Passez cet objet à `renderPageToCanvas` sous l’option `printPreview`. Pour un contrôle technique poussé, `guides` superpose les repères de coupe, de fond perdu et de zone de sécurité, tandis que `marksFor` encadre les zones problématiques signalées par le contrôle en amont (les `rect` des alertes) — le Sandbox masque ces deux couches afin d’offrir un aperçu d’impression épuré. `postext-folio` accepte la même option `printPreview` ; si vous activez `paper: true`, donnez alors une teinte neutre au papier 3D (`folio.paper.shade`) pour ne pas cumuler deux teintes de papier.
 
 ```ts
 import { createPrintPreview, renderPageToCanvas } from 'postext';
@@ -791,19 +822,19 @@ renderPageToCanvas(page, doc, canvas, {
 
 ### Moteur colorimétrique
 
-La gestion des couleurs qu’utilise postext est exportée pour vos propres outils. Elle lit les profils ICC v2 et v4 (matrice/TRC et les tables de correspondance `mft1`, `mft2`, `mAB`, `mBA`) en TypeScript pur, sans WebAssembly.
+Le moteur colorimétrique de Postext est entièrement exposé pour vos propres chaînes de traitement. Écrit en TypeScript pur (sans WebAssembly), il lit les profils ICC v2 et v4 (matrice/TRC et tables de correspondance `mft1`, `mft2`, `mAB`, `mBA`) :
 
-- `parseIccProfile(bytes)` lit un profil ; `deviceChannels(profile)` donne son nombre de canaux.
-- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` renvoie `fromRgb(r, g, b)` (sRGB 0..1 → CMJN 0..1), `toLab(cmyk, paper?)` et `proof(cmyk, paper?)` (CMJN → sRGB écran).
-- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` et `totalAreaCoverage` sont les conversions unitaires ; `buildRgbLut` / `sampleRgbLut` créent et lisent des tables de correspondance denses pour le travail au pixel.
-- `OUTPUT_PROFILES`, `outputProfileInfo(id)` et `loadOutputProfile(id, baseUrl?)` donnent le catalogue ; `srgbProfileBytes()` écrit le profil sRGB avec lequel le PDF/X-4 étiquette le RVB ; `authoredCmykColors(config)` liste les couleurs qu’une configuration a définies en CMJN.
+- `parseIccProfile(bytes)` décode un profil ; `deviceChannels(profile)` renvoie son nombre de canaux.
+- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` expose `fromRgb(r, g, b)` (sRGB `0..1` → CMJN `0..1`), `toLab(cmyk, paper?)` et `proof(cmyk, paper?)` (CMJN → sRGB d’épreuve).
+- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` et `totalAreaCoverage` fournissent les conversions unitaires, tandis que `buildRgbLut` et `sampleRgbLut` construisent et échantillonnent des tables 3D denses pour le traitement rapide d’images.
+- `OUTPUT_PROFILES`, `outputProfileInfo(id)` et `loadOutputProfile(id, baseUrl?)` donnent accès au catalogue ; `srgbProfileBytes()` génère le profil sRGB embarqué par le PDF/X-4 ; `authoredCmykColors(config)` recense les couleurs définies en CMJN dans une configuration.
 
-Le résolveur et la fonction de nettoyage correspondent à ceux des autres sections : `resolvePrintConfig`, `stripPrintDefaults` et `profileInkLimit(config)` (la limite du profil que désigne une configuration, avant tout remplacement par `inkLimit`), avec `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` et `DEFAULT_RICH_BLACK`.
+Les fonctions de résolution et de nettoyage suivent la même convention que les autres sections : `resolvePrintConfig`, `stripPrintDefaults` et `profileInkLimit(config)` (la limite d’encrage du profil actif avant toute surcharge par `inkLimit`), accompagnées des constantes `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` et `DEFAULT_RICH_BLACK`.
 
 
 ## Contrôle du contraste (configuration)
 
-La propriété `contrast` règle le contrôle qui indique si le texte d’un livre peut être lu : chaque couleur de texte face au fond sur lequel elle est composée. La mise en page l’ignore : la modifier ne déplace jamais une ligne. `contrastDocument` la lit quand il contrôle un document mis en page, le Sandbox liste les résultats dans Vérifications et affiche le rapport de contraste à côté de chaque champ de couleur, et `postext check` les imprime.
+La propriété `contrast` règle la vérification de lisibilité du livre : chaque couleur de texte est évaluée face au fond exact sur lequel elle s’imprime ou s’affiche. Ce contrôle ne modifie jamais la mise en page ni la césure. Il est exploité par `contrastDocument` sur un document composé, affiché dans le panneau **Vérifications** du Sandbox (ainsi que directement à côté de chaque sélecteur de couleur), et imprimé par `postext check`.
 
 ```ts
 interface ContrastConfig {
@@ -830,43 +861,45 @@ interface ContrastConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exécute le contrôle.</td></tr>
-    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>Le niveau WCAG 2 auquel les rapports sont tenus. Voir [Seuils](#seuils).</td></tr>
-    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>Le rendu examiné : `'screen'`, `'print'`, `'both'`, ou `'auto'`, qui examine toujours l’écran et aussi l’impression pour un livre préparé pour l’impression (une norme PDF/X dans `print.standard`, un PDF CMJN dans `pdfGeneration`, ou des traits de coupe dans `page.cutLines`).</td></tr>
-    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Signale le texte en défonce dans le contrôle d’impression.</td></tr>
-    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>Le texte en défonce plus petit que cette taille est signalé.</td></tr>
-    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>Même chose pour l’italique et les graisses maigres, dont les traits sont plus fins.</td></tr>
-    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>Une graisse égale ou inférieure à celle-ci compte comme maigre.</td></tr>
-    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>Les paires de couleurs que la vérification accepte, chacune avec sa <code>reason</code> : par la couleur du texte (<code>fg</code>) et celle du fond (<code>bg</code>), par le <code>style</code> dans lequel le texte est composé, ou les deux. Voir [Paires acceptées](#paires-acceptées).</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Active ou désactive l’exécution du contrôle.</td></tr>
+    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>Niveau WCAG 2 exigé pour les rapports de contraste. Voir <a href="#seuils">Seuils</a>.</td></tr>
+    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>Supports contrôlés : <code>'screen'</code>, <code>'print'</code>, <code>'both'</code> ou <code>'auto'</code>. En mode <code>'auto'</code>, l’écran est toujours vérifié, et l’impression s’y ajoute dès que le livre est préparé pour la presse (norme PDF/X dans <code>print.standard</code>, PDF CMJN dans <code>pdfGeneration</code> ou traits de coupe dans <code>page.cutLines</code>).</td></tr>
+    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Signale le texte en défonce trop fin lors du contrôle d’impression.</td></tr>
+    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>Corps minimal toléré pour du texte romain en défonce.</td></tr>
+    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>Corps minimal pour l’italique et les graisses maigres en défonce, plus vulnérables à l’engraissement du papier.</td></tr>
+    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>Graisse à partir de laquelle (par valeur inférieure ou égale) un caractère est jugé maigre.</td></tr>
+    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>Paires de couleurs explicitement acceptées, chacune justifiée par sa <code>reason</code> : par couleur de texte (<code>fg</code>) et de fond (<code>bg</code>), par le <code>style</code> utilisé, ou par combinaison des deux. Voir <a href="#paires-acceptées">Paires acceptées</a>.</td></tr>
   </tbody>
 </table>
 
-Un `level` ou un `mode` écrit autrement se lit comme la valeur par défaut et est signalé comme valeur de réglage inconnue (voir [Avertissements de configuration](#avertissements-de-configuration)).
+Toute valeur inconnue pour `level` ou `mode` retombe sur la valeur par défaut et déclenche un avertissement de configuration (voir [Avertissements de configuration](#avertissements-de-configuration)).
 
 ### Paires acceptées
 
-Un portage garde la palette de l’original, et certaines de ses paires passent sous le seuil : une teinte pâle derrière le texte d’un encadré, une couleur de marque dans un titre courant. `allow` les accepte sans couper la vérification (depuis postext 1.52). Une entrée nomme la couleur du texte `fg` et celle du fond `bg` (en hexadécimal, telles que la configuration les écrit ou telles qu’elles sont peintes), ou un `style` : l’id d’un style d’encadré (`calloutStyles`, ou le `style` d’un bloc de page composée), d’un style de paragraphe, de titre, de pastille ou d’étiquette de figure. Tous les champs que donne une entrée doivent correspondre : `{ style: 'note', fg: '#7a8a99' }` accepte ce gris dans les encadrés `note` seulement. Une entrée qui ne donne aucun des trois ne correspond à rien.
+Lorsqu’on reprend une maquette existante, certaines associations chromatiques historiques passent sous les seuils modernes — un fond très pâle dans un encadré ou un titre courant de marque. Introduit dans postext 1.52, `allow` autorise ces exceptions ciblées sans désactiver le contrôle pour le reste du livre.
+
+Chaque entrée peut filtrer par couleur de texte (`fg`), couleur de fond (`bg` — au format hexadécimal tel qu’écrit dans la configuration ou tel que peint) et/ou `style` (identifiant d’un style d’encadré dans `calloutStyles`, du `style` d’un bloc de page composée, d’un style de paragraphe, de titre, de pastille ou d’étiquette de figure). Tous les critères renseignés doivent coïncider : `{ style: 'note', fg: '#7a8a99' }` tolère ainsi ce gris uniquement dans les encadrés `note`. Une entrée vide ne correspond à rien.
 
 ```ts
 contrast: {
   allow: [
-    { fg: '#b7820f', bg: '#ffffff', reason: "L'ocre de l'éditeur pour les titres courants" },
-    { style: 'note-marge', reason: "L'original compose ses notes marginales en gris clair" },
+    { fg: '#b7820f', bg: '#ffffff', reason: "Ocre éditeur réservé aux titres courants" },
+    { style: 'note-marge', reason: "L'original compose les notes marginales en gris clair" },
   ],
 }
 ```
 
-Une paire acceptée reste signalée : chaque résultat qui lui correspond porte `accepted` (la `reason` de l’entrée, avec son `fg`, son `bg` et son `style`), et les résultats acceptés viennent après les autres. Le Sandbox les liste dans Vérifications, sous Paires de contraste acceptées, avec la raison, et ne les compte pas ; `postext check` les imprime comme des notes, qui ne font pas échouer `--strict`. Les mêmes couleurs hors de ce que l’entrée nomme restent un avertissement.
+Les paires acceptées restent tracées à titre informatif : chaque résultat correspondant porte la propriété `accepted` (contenant `reason`, `fg`, `bg` et `style`) et apparaît en fin de liste. Le Sandbox les isole sous **Paires de contraste acceptées** sans les compter dans les erreurs ; `postext check` les affiche en simples notes, qui ne font pas échouer `--strict`. En dehors du contexte autorisé, la même paire redevient un avertissement normal.
 
 ### Seuils
 
-Le rapport qu’un texte doit atteindre dépend de sa taille et de sa graisse, comme dans les WCAG 2.
+Le rapport de contraste minimal dépend de la taille et de la graisse du texte, selon les critères WCAG 2 :
 
 <table>
   <thead>
     <tr>
       <th>Niveau</th>
-      <th>Texte</th>
+      <th>Texte courant</th>
       <th>Grand texte</th>
     </tr>
   </thead>
@@ -876,35 +909,37 @@ Le rapport qu’un texte doit atteindre dépend de sa taille et de sa graisse, c
   </tbody>
 </table>
 
-Le grand texte mesure 18 pt ou plus, ou 14 pt ou plus avec une graisse de 700 ou davantage. Les tailles sont les tailles imprimées, en points. Un exposant ou un indice est jugé à la taille du texte auquel il appartient.
+Est considéré comme grand texte tout caractère d’au moins 18 pt, ou d’au moins 14 pt avec une graisse supérieure ou égale à 700 (tailles imprimées en points). Les exposants et indices sont évalués d’après le corps du texte auquel ils appartiennent.
 
 ### Écran et impression
 
-Postext compose les mêmes pages pour un écran et pour une presse, et une couleur ne se lit pas de la même façon sur les deux.
+Un même document ne se lit pas de la même façon sur un écran rétroéclairé et sur une feuille de papier :
 
-- **Écran** est le rapport de contraste WCAG 2 des couleurs sRGB, `(L1 + 0.05) / (L2 + 0.05)` sur leurs luminances relatives : ce que montrent le canvas, la visionneuse HTML, un EPUB et un PDF RVB.
-- **Impression** est la même formule appliquée à la luminance de chaque couleur sur le papier. La couleur est séparée avec le profil de sortie du travail (une couleur définie en CMJN garde ses valeurs), la séparation est relue via le profil, et sa luminance est prise par rapport au papier nu, qui est le blanc d’une page imprimée comme le blanc de l’affichage est celui d’un écran. L’encre n’est jamais un noir parfait : un noir plein sur blanc atteint environ 14:1 sur papier couché (FOGRA39, FOGRA51), 8:1 sur papier non couché (FOGRA47, FOGRA52) et 5:1 sur papier journal (IFRA26, SNAP), là où un écran donne 21:1. Un gris qui passe à l’écran peut échouer sur le papier : `#767676` sur blanc donne 4,54:1 à l’écran et environ 3,3:1 sur papier couché.
+- **Écran** : applique la formule WCAG 2 `(L1 + 0.05) / (L2 + 0.05)` aux luminances relatives sRGB — fidèle au rendu Canvas, à la visionneuse HTML, à l’EPUB et au PDF RVB.
+- **Impression** : applique la même formule aux luminances mesurées sur le papier après séparation via le profil de sortie (les couleurs définies en CMJN gardent leurs valeurs). Le blanc de référence n’est plus celui d’un écran (21:1), mais la réflectance du papier nu face à la densité réelle de l’encre : un noir plein sur blanc plafonne ainsi autour de 14:1 sur papier couché (FOGRA39, FOGRA51), 8:1 sur papier non couché (FOGRA47, FOGRA52) et 5:1 sur papier journal (IFRA26, SNAP). Un gris conforme à l’écran peut donc faillir sur presse : `#767676` sur blanc affiche 4,54:1 à l’écran, mais tombe vers 3,3:1 sur papier couché.
 
-Le rapport d’impression exige la transformation du profil de sortie (`options.transform`, construite avec `outputTransform`). Sans elle, seul le texte en défonce est contrôlé pour l’impression.
+Le calcul d’impression requiert la transformation du profil de sortie (`options.transform`, issue de `outputTransform`). Sans elle, seul le contrôle du texte en défonce est mené pour l’impression.
 
 ### Texte en défonce
 
-Un texte clair réservé dans un fond encré se bouche à l’impression quand il est petit ou que ses traits sont fins : l’encre du fond s’étale dans les lettres, et un fond composé de plusieurs encres dépend aussi du bon repérage des plaques. Le rapport de contraste ne le montre pas, puisque du blanc sur bleu foncé dépasse 10:1. Le contrôle d’impression signale ce texte à part (`reversedText`) quand il est plus petit que `minSize`, ou plus petit que `minFineSize` s’il est en italique ou d’une graisse égale ou inférieure à `lightWeight`. Chaque résultat indique de combien des quatre encres le fond est composé.
+Un texte clair réservé dans un aplat encré risque de se boucher sous presse lorsqu’il est petit ou doté de déliés fins : l’engraissement mécanique du papier rétrécit l’œil des lettres, et un fond quadrichrome subit en outre les tolérances de repérage entre plaques. Comme un blanc sur bleu foncé dépasse allègrement 10:1, le simple rapport de contraste ne détecte pas ce piège typographique.
+
+Le contrôle d’impression signale donc séparément ce texte en défonce (`reversedText`) dès que son corps passe sous `minSize`, ou sous `minFineSize` s’il est en italique ou d’une graisse au plus égale à `lightWeight`. Chaque alerte précise combien des quatre encres composent le fond.
 
 ### Ce qui est examiné
 
-Le contrôle lit les lignes de chaque bloc avec leurs couleurs en ligne (gras, italique, renvois, pastilles), les marqueurs de liste, les lettrines, les légendes, les notes et les cellules de tableau, ainsi que le texte des zones de maquette : titres courants, ouvertures, maquettes de titre, titres de boîte. Le fond est le remplissage le plus haut sous le texte : une boîte de maquette, un encadré, une barre de légende, une cellule de tableau, une pastille, ou à défaut la couleur de la page (`page.backgroundColor`, ou le papier que la palette d’une partie donne à ses pages). Une couleur translucide est mélangée avec ce qui se trouve dessous. Le texte posé sur une image est ignoré, puisque son fond n’est pas d’une seule couleur, de même que le lettrage de bande dessinée, les lectures ruby et les formules. Les mots des étiquettes d’une figure sont lus sur leur fond, à défaut dans leur halo ; les étiquettes nues sur l’image sont ignorées, comme tout texte sur une image.
+Le contrôle inspecte toutes les lignes des blocs (y compris les couleurs en ligne : gras, italique, renvois, pastilles), les marqueurs de liste, lettrines, légendes, notes et cellules de tableau, ainsi que le texte des zones de maquette (titres courants, ouvertures, titres de boîte). Pour chaque segment, le fond retenu est l’aplat le plus élevé situé dessous (boîte de maquette, encadré, bande de légende, cellule, pastille, ou à défaut `page.backgroundColor` / le papier de la partie), en composant les éventuelles transparences. Le texte posé directement sur une photographie est écarté (fond hétérogène), tout comme le lettrage de bande dessinée, les lectures ruby et les formules. Les étiquettes de figure sont contrôlées sur leur fond ou leur halo, mais ignorées lorsqu’elles reposent nues sur une image.
 
-Sur une page composée, le contrôle suit l’ordre dans lequel la page est peinte : les blocs par calque, la `decoration` du gabarit au calque 0. Le texte d’un bloc se lit sur la boîte du bloc lui-même quand son style en peint une ; sinon sur la boîte du décor placée dessous (une image du décor l’écarte, comme toute image) ; sinon sur la couleur de la page. Des lettres blanches posées sur un onglet coloré du décor sont donc mesurées contre cet onglet. Un bloc tourné ou mis à l’échelle est ramené sur la feuille avant que son fond soit lu, et le texte du décor est contrôlé de la même façon. Depuis postext 1.37.
+Sur une page composée (depuis postext 1.37), le contrôle suit strictement l’ordre d’empilement des calques, en partant de la `decoration` du gabarit au calque 0. Le texte d’un bloc est comparé au fond de son propre style, à défaut au fond du décor sous-jacent (sauf s’il s’agit d’une image), et en dernier recours à la couleur de la page. Des lettres blanches posées sur un onglet coloré du décor sont ainsi mesurées exactement contre cet onglet, y compris sur les blocs pivotés ou mis à l’échelle.
 
 ### Lancer le contrôle
 
-`contrastDocument(doc, options)` renvoie les résultats d’un document mis en page, du rapport le plus faible au plus élevé. Chacun comporte l’index de page `pageIndex` absolu dans le livre, le `rect` sur la feuille (en px de page) et la position dans la source de sa première occurrence, les deux couleurs telles que peintes (`color`, `background`), la plus petite taille `sizePt` à laquelle il est composé avec son `weight` et son `italic`, un `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'` ou `'label'`, les mots des étiquettes d’une figure), le `text` du premier segment et le nombre `count` de segments composés ainsi. Une paire est signalée une fois par seuil, quel que soit le nombre de lignes qui l’utilisent.
+`contrastDocument(doc, options)` retourne les anomalies d’un document mis en page, classées du contraste le plus faible au plus élevé. Chaque entrée indique l’index absolu de page (`pageIndex`), le rectangle `rect` sur la feuille (en px de page), la position source de la première occurrence, les deux couleurs peintes (`color`, `background`), le corps minimal (`sizePt`) avec son `weight` et son `italic`, le rôle typographique (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'` ou `'label'`), un extrait (`text`) et le nombre d’occurrences (`count`). Une même paire n’est signalée qu’une fois par seuil.
 
-- `lowContrast` ajoute `level`, `large`, `required`, le rapport dans chaque rendu contrôlé (`screen`, `print`) et `failing`, les rendus sous `required`.
+- `lowContrast` ajoute `level`, `large`, `required`, les rapports mesurés (`screen`, `print`) et `failing` (les supports sous le seuil).
 - `reversedText` ajoute `reasons` (`'small'`, `'italic'`, `'light'`), `minimumPt` et `inks`.
 
-Les options sont `contrast` (les réglages résolus, quand ce ne sont pas ceux du document), `media` (les rendus, quelle que soit la valeur de `mode`) et `transform`.
+Les options acceptent `contrast` (réglages résolus personnalisés), `media` (supports forcés quel que soit `mode`) et `transform`.
 
 ```ts
 import { contrastDocument, outputTransform, parseIccProfile } from 'postext';
@@ -912,27 +947,27 @@ import { contrastDocument, outputTransform, parseIccProfile } from 'postext';
 const transform = outputTransform(parseIccProfile(fogra51Bytes));
 for (const issue of contrastDocument(doc, { transform })) {
   if (issue.kind === 'lowContrast') {
-    console.log(`${issue.color} on ${issue.background}: ${issue.screen}:1, ${issue.level} asks for ${issue.required}:1`);
+    console.log(`${issue.color} sur ${issue.background} : ${issue.screen}:1 (${issue.level} exige ${issue.required}:1)`);
   }
 }
 ```
 
-`contrastPairs(doc, options)` renvoie chaque paire texte et fond que compose le document, conforme ou non, avec son rapport `screen`, son rapport `print` quand la transformation est fournie, le rapport `required` et les couleurs telles que la configuration les écrit (`textColor`, `groundColor`) : ce qu’un outil de conception affiche à côté d’un champ de couleur. Il s’exécute quelle que soit la valeur d’`enabled`.
+`contrastPairs(doc, options)` renvoie l’ensemble des paires texte/fond rencontrées dans le document — conformes ou non — avec leurs rapports `screen`, `print` (si `transform` est fourni) et `required`, ainsi que les couleurs d’origine (`textColor`, `groundColor`) pour alimenter une interface de conception. Elle s’exécute même si `enabled` vaut `false`.
 
-Les mesures sont exportées pour vos propres outils :
+Les fonctions élémentaires de mesure sont également exportées :
 
-- `contrastRatio(a, b)` et `relativeLuminance(color)` donnent le rapport WCAG 2 et la luminance de couleurs sRGB.
-- `isLargeText(sizePt, weight)` et `contrastThreshold(level, large)` donnent le seuil d’une taille et d’une graisse.
-- `blendColors(top, under)` donne une couleur translucide posée sur une autre, sous la forme `#rrggbb`.
-- `printContrastRatio(a, b, context)`, `printLuminance(color, context)` et `printSeparation(color, context)` donnent les mêmes valeurs sur le papier. Le contexte contient la `transform` et, sous `authored`, le résultat de `authoredCmykColors(config)`.
-- `contrastMedia(doc.config, contrast)` donne les rendus auxquels `mode` se résout pour un document.
+- `contrastRatio(a, b)` et `relativeLuminance(color)` calculent le rapport WCAG 2 et la luminance sRGB.
+- `isLargeText(sizePt, weight)` et `contrastThreshold(level, large)` déterminent le seuil applicable.
+- `blendColors(top, under)` compose une couleur translucide sur son fond en `#rrggbb`.
+- `printContrastRatio(a, b, context)`, `printLuminance(color, context)` et `printSeparation(color, context)` transposent ces mesures sur papier (avec `transform` et, sous `authored`, le résultat de `authoredCmykColors(config)`).
+- `contrastMedia(doc.config, contrast)` résout les supports actifs pour un document donné.
 
-Le résolveur et la fonction de nettoyage correspondent à ceux des autres sections : `resolveContrastConfig` et `stripContrastDefaults`, avec `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS` et `CONTRAST_MODES`.
+Les fonctions de résolution et de nettoyage suivent la même convention que le reste de l’API : `resolveContrastConfig` et `stripContrastDefaults`, avec `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS` et `CONTRAST_MODES`.
 
 
 ## Contrôle du contenu (configuration)
 
-La propriété `checks` regroupe les contrôles qui lisent la configuration elle-même. Elle en compte un aujourd’hui, `contentInConfig`, qui avertit quand une maquette garde le texte du livre. Un titre courant, la maquette d’un titre, une page de partie et la ligne d’une partie dans la table des matières relèvent de la forme : ils contiennent des variables (`{chapterTitle}`, `{titleText}`, `{number}`) et au plus un ou deux mots à eux, comme *Chapitre* devant `{chapterNumber}`. Le texte qui fait partie du livre va dans le Markdown, où la table des matières, la recherche, les traductions, le PDF balisé et l’EPUB le voient. La mise en page ne le lit pas : le modifier ne déplace jamais une ligne.
+La propriété `checks` rassemble les contrôles portant directement sur la structure de votre configuration. Elle inclut aujourd’hui `contentInConfig`, qui veille à ce qu’aucun texte éditorial ne reste enfoui dans la maquette. Les titres courants, ouvertures de titre, pages de partie et lignes de partie dans la table des matières appartiennent à l’habillage : ils ne doivent contenir que des variables (`{chapterTitle}`, `{titleText}`, `{number}`) et tout au plus un ou deux mots fixes (comme *Chapitre* devant `{chapterNumber}`). Toute véritable matière éditoriale doit vivre dans le Markdown afin d’être visible dans les sommaires, la recherche, les traductions, le PDF balisé et l’EPUB. Ce contrôle n’altère jamais la mise en page.
 
 ```ts
 interface ChecksConfig {
@@ -955,26 +990,26 @@ interface ChecksConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Lance le contrôle.</td></tr>
-    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Expressions qu’une maquette peut répéter quelle que soit leur longueur : le titre du livre, le nom de l’éditeur. Elles sont comparées sans tenir compte de la casse, des espaces ni de la ponctuation autour des mots, et une expression trouvée dans un texte plus long en est retirée avant de compter le reste.</td></tr>
-    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>Nombre de mots qu’un texte de maquette peut contenir en plus de ses variables.</td></tr>
-    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>Nombre de lettres et de chiffres qu’un texte de maquette peut contenir en plus de ses variables. Un caractère chinois, japonais, coréen ou thaï compte pour trois : il en passe environ huit.</td></tr>
+    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Active ou désactive le contrôle.</td></tr>
+    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Mentions fixes autorisées dans la maquette quelle que soit leur longueur (nom de collection, raison sociale de l’éditeur). La comparaison ignore la casse, les espaces et la ponctuation périphérique ; toute expression reconnue est retirée avant de compter les mots restants.</td></tr>
+    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>Nombre maximal de mots fixes tolérés dans un texte de maquette en plus des variables.</td></tr>
+    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>Nombre maximal de lettres et de chiffres tolérés en plus des variables. Chaque sinogramme, kana, hangul ou caractère thaï compte pour trois (soit environ huit caractères autorisés).</td></tr>
   </tbody>
 </table>
 
 ### Lecture d’un texte de maquette
 
-- Son texte littéral est son `content` sans aucune variable (`{name}`, `{attr.key}`, `{firstMark.key}`), les échappements `{{` et `}}` lus comme des accolades et `\n` comme un retour à la ligne.
-- Un texte sans lettre ni chiffre (une ligne de points de conduite, un ornement, un `·`) n’est jamais du contenu.
-- Un mot est ce qui se trouve entre deux espaces et contient une lettre ou un chiffre : un `·` ou un `|` isolé n’est pas un mot, et une adresse comme `postext.dev` en est un.
-- Les expressions de `allow` sont retirées d’abord, ainsi que le `title`, le `subtitle`, l’`author` et le `publisher` des métadonnées du document (son en-tête YAML), qu’un titre courant reprend souvent.
-- Ce qui reste est du contenu s’il compte plus de `maxWords` mots ou plus de `maxChars` lettres et chiffres.
+- Le texte littéral correspond à `content` dépouillé de toute variable (`{name}`, `{attr.key}`, `{firstMark.key}`), les séquences `{{` et `}}` comptant comme des accolades simples et `\n` comme un saut de ligne.
+- Une chaîne sans lettre ni chiffre (points de conduite, ornement, puce `·`) n’est jamais considérée comme du contenu.
+- Un mot désigne toute séquence délimitée par des espaces contenant au moins une lettre ou un chiffre (`·` ou `|` isolés sont ignorés, tandis que `postext.dev` compte pour un mot).
+- Sont automatiquement soustraits avant le décompte : les expressions de `allow`, ainsi que `title`, `subtitle`, `author` et `publisher` issus de l’en-tête YAML du document (fréquemment repris dans les titres courants).
+- Tout reliquat dépassant `maxWords` mots ou `maxChars` signes alphanumériques déclenche l’avertissement.
 
-Toutes les zones de maquette sont lues : `header`, `footer`, l’`advancedDesign.slot` de chaque niveau de titre, l’`advancedDesign.slot`, le `header` et le `footer` de chaque style de titre, `parts.design`, `parts.versoDesign`, `toc.parts.design`, et les mêmes dans `htmlViewer.overrides`. `configDesignSlots(config)` les énumère avec leurs chemins, et `designTextLiteral(content)` renvoie le texte littéral d’un modèle.
+Toutes les zones de maquette sont inspectées : `header`, `footer`, l’`advancedDesign.slot` de chaque niveau de titre, l’`advancedDesign.slot`, le `header` et le `footer` de chaque style de titre, `parts.design`, `parts.versoDesign`, `toc.parts.design`, ainsi que leurs équivalents dans `htmlViewer.overrides`. `configDesignSlots(config)` liste ces emplacements avec leurs chemins, et `designTextLiteral(content)` extrait le texte littéral d’un modèle.
 
 ### L’avertissement
 
-`collectConfigWarnings` (et `VDTDocument.configWarnings`) donne un avertissement `contentInConfig` par réglage qui contient du contenu : un style de titre (son `id` dans `ownerId`), un niveau de titre, l’en-tête, la maquette des parties. `path` indique le réglage, `count` les textes de maquette en cause, `chars` leurs lettres et chiffres, `elements` le chemin de chacun (les 20 premiers) et `value` le début du premier (40 caractères au plus). Passez les métadonnées du document en second argument pour admettre son titre et son auteur ; une mise en page le fait d’elle-même.
+`collectConfigWarnings` (ainsi que `VDTDocument.configWarnings`) émet un avertissement `contentInConfig` par bloc de configuration contenant du texte éditorial (style de titre avec son `id` dans `ownerId`, niveau de titre, en-tête, maquette des parties). Il fournit le chemin `path`, le nombre d’éléments incriminés (`count`), leur total alphanumérique (`chars`), la liste de leurs chemins (`elements`, limitée aux 20 premiers) et un extrait du premier (`value`, 40 caractères max). Pensez à passer les métadonnées du document en second argument pour exonérer son titre et son auteur (une mise en page complète le fait automatiquement).
 
 ```js
 import { collectConfigWarnings } from 'postext';
@@ -985,24 +1020,24 @@ collectConfigWarnings(config, { metadata: { title: 'A Year of Weather' } });
 //    count: 30, chars: 1017, elements: ['headingStyles[3].header.elements[2]', …] }]
 ```
 
-**Correction :** déplacez le texte dans le Markdown, sous forme de titre, d’encadré ou de paragraphe du chapitre auquel il appartient, et ne laissez que des variables dans la maquette. Une valeur qui change à chaque chapitre peut voyager sur la ligne du titre et se lire avec `{attr.key}` : `# Cartes {kicker="Leçon 4"}` et `{attr.kicker}` dans la maquette. Une expression qui relève de la forme, comme le nom de l’éditeur dans un titre courant, va dans `allow`.
+**Comment corriger** : rapatriez ce texte dans le fichier Markdown (sous forme de titre, d’encadré ou de paragraphe) et ne gardez que des variables dans la maquette. Si un intitulé change à chaque chapitre, passez-le en attribut sur la ligne du titre (`# Cartes {kicker="Leçon 4"}`) puis affichez `{attr.kicker}` dans la maquette. Si une mention relève bien de l’habillage (nom de l’éditeur, par exemple), ajoutez-la à `allow`.
 
-Le Sandbox affiche l’avertissement dans le panneau **Vérifications** et propose le contrôle dans **Maquette → Avancé → Contenu dans la configuration** ; `postext check` l’imprime.
+Dans le Sandbox, l’alerte apparaît dans **Vérifications** et le réglage se trouve sous **Maquette → Avancé → Contenu dans la configuration** ; `postext check` l’affiche également.
 
 
 ## Visionneuse Folio (configuration)
 
-La propriété `folio` règle la façon dont la visionneuse Folio (`postext-folio`) présente le livre imprimé en 3D : l’angle de vue, le papier, la reliure, la surface sur laquelle repose le livre et la lumière. La mise en page l’ignore, tout comme les sorties canvas, HTML et PDF. `buildDocument` transporte les réglages résolus dans le VDT sous `doc.config.folio` quand la configuration en définit : un document qui n’en a pas garde donc son empreinte de mise en page.
+La propriété `folio` façonne la matérialité de l’ouvrage dans la visionneuse 3D (`postext-folio`) : angle de caméra, grammage et main du papier, type de reliure, support de présentation et éclairage. Elle est ignorée par la mise en page et par les sorties Canvas, HTML et PDF. `buildDocument` ne l’inscrit dans `doc.config.folio` que si vous la déclarez, laissant intacte l’empreinte des documents qui s’en passent.
 
 ```ts
 interface FolioConfig {
-  tilt?: number;                  // Degrees from straight above, 0–70.
-  yaw?: number;                   // Degrees round the book, −180–180.
+  tilt?: number;                  // Inclinaison depuis la verticale, 0–70 degrés.
+  yaw?: number;                   // Rotation horizontale autour du livre, −180–180 degrés.
   paper?: {
     type?: 'uncoated' | 'bookWove' | 'coatedMatte' | 'coatedSilk' | 'coatedGloss'
          | 'bible' | 'newsprint' | 'cardStock' | 'board';
     grammage?: number;            // g/m²
-    bulk?: number;                // cm³/g; caliper µm = grammage × bulk
+    bulk?: number;                // Main en cm³/g ; épaisseur en µm = grammage × main
     finish?: 'auto' | 'uncoated' | 'matte' | 'silk' | 'gloss';
     texture?: 'auto' | 'smooth' | 'vellum' | 'wove' | 'laid' | 'linen' | 'felt';
     textureStrength?: number;     // 0–2
@@ -1014,7 +1049,7 @@ interface FolioConfig {
     cover?: 'case' | 'pages';
     coverMaterial?: 'auto' | 'cloth' | 'paper' | 'leather';
     coverColor?: ColorValue;
-    spineImage?: string;          // resource id
+    spineImage?: string;          // Identifiant de ressource
   };
   surface?: {
     type?: 'oak' | 'walnut' | 'linen' | 'felt' | 'leather' | 'marble' | 'plain' | 'none';
@@ -1042,126 +1077,126 @@ interface FolioConfig {
       <td><code>tilt</code></td>
       <td><code>number</code></td>
       <td><code>22</code></td>
-      <td>Angle de la vue par rapport à la verticale, en degrés, limité à 0–70. À 0, le livre ouvert est vu à plat d’en haut ; un angle plus grand rapproche le pied des pages et montre l’épaisseur du bloc de pages.</td>
+      <td>Angle de plongée depuis la verticale, borné entre 0 et 70 degrés. À 0, l’ouvrage est vu strictement à plat du dessus ; augmenter l’angle abaisse le point de vue vers le pied des pages et révèle la tranche du bloc-livre.</td>
     </tr>
     <tr>
       <td><code>yaw</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>De combien la vue tourne autour du livre, en degrés, ramené dans −180–180. À 0, le livre est vu depuis le pied de ses pages ; un angle positif amène l’œil vers sa droite, un angle négatif vers sa gauche. Avec <code>tilt</code>, c’est la vue sur laquelle s’ouvre la visionneuse et celle vers laquelle <code>resetView()</code> revient en douceur.</td>
+      <td>Azimut de rotation autour du livre (de −180 à 180 degrés). À 0, vous faites face au pied des pages ; un angle positif contourne par la droite, un angle négatif par la gauche. Avec <code>tilt</code>, ce couple fixe le cadrage initial et celui auquel revient <code>resetView()</code>.</td>
     </tr>
     <tr>
       <td><code>paper.type</code></td>
       <td><code>FolioPaperType</code></td>
       <td><code>'uncoated'</code> ; <code>'newsprint'</code> sur un format de journal</td>
-      <td>La sorte de papier. Elle fournit les valeurs par défaut des cinq champs ci-dessous (voir le tableau des papiers). <code>cardStock</code> est du carton de couverture ; <code>board</code> est du carton rigide, comme dans un livre cartonné pour enfants, et ses feuillets tournent sans se courber.</td>
+      <td>Qualité papetière de base, qui préremplit les cinq champs suivants (voir le tableau des papiers). <code>cardStock</code> simule un carton de couverture ; <code>board</code> un carton épais de livre tout-carton dont les feuillets tournent d’un bloc sans fléchir.</td>
     </tr>
     <tr>
       <td><code>paper.grammage</code></td>
       <td><code>number</code></td>
       <td>celui du papier</td>
-      <td>Grammage en grammes par mètre carré, 20–2500. Un papier plus lourd est plus épais, plus raide et plus opaque : un feuillet se courbe selon un arc plus large et laisse moins voir le verso.</td>
+      <td>Poids surfacique en g/m² (20–2500). Plus le grammage monte, plus la feuille gagne en épaisseur, en tenue et en opacité, offrant une courbure ample et masquant le verso.</td>
     </tr>
     <tr>
       <td><code>paper.bulk</code></td>
       <td><code>number</code></td>
       <td>celle du papier</td>
-      <td>Main (épaisseur par unité de grammage), en cm³/g, 0,5–3. L’épaisseur d’une feuille en micromètres vaut grammage × main, et l’épaisseur du bloc de pages en découle avec le nombre de pages.</td>
+      <td>Main du papier en cm³/g (0,5–3). L’épaisseur d’un feuillet en micromètres vaut <code>grammage × main</code>, ce qui détermine directement l’épaisseur du dos selon le foliotage.</td>
     </tr>
     <tr>
       <td><code>paper.finish</code></td>
       <td><code>FolioPaperFinish</code></td>
       <td><code>'auto'</code></td>
-      <td>Non couché (fibres, sans reflet), ou couché et calandré en mat, satiné (un reflet doux) ou brillant. Dans Folio, une page brillante reflète le feuillet qui tourne au-dessus d’elle. <code>'auto'</code> reprend celui du papier.</td>
+      <td>État de surface : non couché (fibreux, mat naturel), ou couché calandré en mat, satiné (reflet doux) ou brillant (reflétant même la page voisine en train de tourner). <code>'auto'</code> hérite du fini natif du papier choisi.</td>
     </tr>
     <tr>
       <td><code>paper.texture</code></td>
       <td><code>FolioPaperTexture</code></td>
       <td><code>'auto'</code></td>
-      <td>Le relief de la surface : <code>smooth</code> (calandré), <code>vellum</code> (un grain fin), <code>wove</code> (la texture régulière de la plupart des papiers d’édition, formée sur une toile métallique tissée), <code>laid</code> (fines lignes de vergeure croisées par des pontuseaux plus espacés, laissées par un rouleau égoutteur), <code>linen</code> (une trame toilée gaufrée), <code>felt</code> (marques de feutre irrégulières). <code>'auto'</code> reprend celle du papier.</td>
+      <td>Grain de surface : <code>smooth</code> (calandré lisse), <code>vellum</code> (grain fin), <code>wove</code> (vélin régulier d’édition formé sur toile métallique tissée), <code>laid</code> (papier vergé à fines vergeures et pontuseaux), <code>linen</code> (gaufrage toilé) ou <code>felt</code> (marques de feutre irrégulières). <code>'auto'</code> reprend la texture du papier.</td>
     </tr>
     <tr>
       <td><code>paper.textureStrength</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Intensité avec laquelle la texture apparaît dans la lumière, 0–2.</td>
+      <td>Relief du grain sous la lumière rasante, de 0 à 2.</td>
     </tr>
     <tr>
       <td><code>paper.shade</code></td>
       <td><code>ColorValue</code></td>
       <td>celle du papier</td>
-      <td>La couleur du papier avant impression (blanc, naturel, crème). Les pages sont imprimées dessus.</td>
+      <td>Teinte du papier vierge avant impression (blanc pur, naturel, crème).</td>
     </tr>
     <tr>
       <td><code>paper.showThrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Le verso d’une page transparaît légèrement à travers un papier mince. Après le papier bible, c’est le papier journal qui le laisse le plus voir : son encre pénètre dans la feuille.</td>
+      <td>Simule la transparence au verso à travers les papiers minces (particulièrement marquée sur le papier bible et le papier journal, où l’encre pénètre les fibres).</td>
     </tr>
     <tr>
       <td><code>binding.type</code></td>
       <td><code>FolioBindingType</code></td>
       <td><code>'hardcover'</code> ; <code>'folded'</code> sur un format de journal</td>
-      <td><code>hardcover</code> : reliure cartonnée (emboîtée), plats légèrement plus grands que les pages. <code>paperback</code> : dos collé (fraisé et collé), s’ouvre moins à plat. <code>sewn</code> : une couverture souple avec cahiers cousus. <code>layflat</code> : s’ouvre à plat, sans creux au petit fond. <code>saddleStitch</code> : feuilles pliées et agrafées dans le pli, comme un magazine ou une brochure ; pas de dos plat. <code>folded</code> (depuis postext 1.18) : un journal, feuilles pliées une fois et glissées les unes dans les autres sans rien pour les tenir ; pas d’agrafes, pas de dos ni de plat de couverture, et la première page est la une. Une suite <a href="/fr/docs/document-format-directives#paper"><code>:::paper</code></a> avec un <code>shade</code> imprime une section, par exemple les pages économie, sur papier journal saumon.</td>
+      <td><code>hardcover</code> : reliure cartonnée emboîtée avec chasse des plats. <code>paperback</code> : broché dos carré collé, à l’ouverture plus nerveuse. <code>sewn</code> : couverture souple sur cahiers cousus. <code>layflat</code> : reliure à ouverture à plat, sans cassure au petit fond. <code>saddleStitch</code> : cahier piqûre à cheval agrafé au pli (type revue ou brochure), sans dos plat. <code>folded</code> (depuis postext 1.18) : journal en cahiers simplement pliés et encartés sans agrafe ni dos, s’ouvrant sur la une. Une séquence <a href="/fr/docs/document-format-directives#paper"><code>:::paper</code></a> dotée d’un <code>shade</code> permet par exemple d’imprimer un cahier économique sur papier saumon.</td>
     </tr>
     <tr>
       <td><code>binding.cover</code></td>
       <td><code>FolioCoverSource</code></td>
       <td><code>'case'</code></td>
-      <td>Les couvertures. <code>'case'</code> dessine un emboîtage autour des pages. <code>'pages'</code> prend la première page du livre comme premier plat et sa dernière page, quand c’est un verso, comme second plat : le livre reste fermé jusqu’à ce qu’on tourne la couverture, les plats tournent raides (en piqûre à cheval, la couverture est une feuille un peu plus lourde que les pages et tourne comme elles), et aucun emboîtage n’est dessiné.</td>
+      <td>Source des plats de couverture. <code>'case'</code> génère une reliure extérieure distincte autour du bloc-pages. <code>'pages'</code> utilise la première page comme premier plat et la dernière (si c’est un verso) comme quatrième de couverture : l’ouvrage apparaît fermé à l’ouverture et les plats restent rigides (en piqûre à cheval, une feuille légèrement plus forte joue ce rôle).</td>
     </tr>
     <tr>
       <td><code>binding.coverMaterial</code></td>
       <td><code>FolioCoverMaterial</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> donne de la toile sur une reliure cartonnée et du carton (<code>'paper'</code>) sur les autres reliures.</td>
+      <td>Matière de couverture. <code>'auto'</code> applique de la toile sur une reliure cartonnée et du carton (<code>'paper'</code>) sur les autres façonnages.</td>
     </tr>
     <tr>
       <td><code>binding.coverColor</code></td>
       <td><code>ColorValue</code></td>
-      <td>bleu foncé (<code>#2c3e57</code>)</td>
-      <td>La couleur du matériau de couverture.</td>
+      <td>bleu nuit (<code>#2c3e57</code>)</td>
+      <td>Couleur du matériau d’emboîtage ou de couverture.</td>
     </tr>
     <tr>
       <td><code>binding.spineImage</code></td>
       <td><code>string</code></td>
       <td>aucune</td>
-      <td>L’identifiant d’une ressource bitmap ou SVG imprimée sur le dos : le dos tel qu’on le voit livre debout, tête en haut et premier plat à droite. Elle est ajustée pour couvrir le dos, centrée. Ignorée en piqûre à cheval et en reliure pliée.</td>
+      <td>Identifiant d’une ressource bitmap ou SVG imprimée sur le dos (livre lu debout, tête en haut et premier plat à droite), centrée et ajustée à la largeur du dos. Ignorée en piqûre à cheval et en journal plié.</td>
     </tr>
     <tr>
       <td><code>surface.type</code></td>
       <td><code>FolioSurfaceType</code></td>
       <td><code>'oak'</code></td>
-      <td>Ce sur quoi repose le livre. <code>'none'</code> laisse le fond de l’hôte.</td>
+      <td>Support sur lequel repose l’ouvrage. <code>'none'</code> laisse apparaître l’arrière-plan de l’application hôte.</td>
     </tr>
     <tr>
       <td><code>surface.color</code></td>
       <td><code>ColorValue</code></td>
       <td>aucune</td>
-      <td>Teinte la surface ; sur <code>'plain'</code>, c’est la couleur de la surface.</td>
+      <td>Teinte appliquée à la surface (et couleur unie lorsque le type vaut <code>'plain'</code>).</td>
     </tr>
     <tr>
       <td><code>lighting.environment</code></td>
       <td><code>FolioEnvironment</code></td>
       <td><code>'studio'</code></td>
-      <td>L’environnement reflété par les papiers couchés et brillants, associé à la lumière principale qui projette les ombres.</td>
+      <td>Ambiance lumineuse réfléchie par les papiers couchés et associée à la source principale des ombres.</td>
     </tr>
     <tr>
       <td><code>lighting.intensity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Exposition, 0,25–2.</td>
+      <td>Intensité d’exposition, de 0,25 à 2.</td>
     </tr>
     <tr>
       <td><code>lighting.shadows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ombres projetées par la lumière principale.</td>
+      <td>Active ou non les ombres portées par l’éclairage principal.</td>
     </tr>
   </tbody>
 </table>
 
-Les papiers et les valeurs qu’ils fournissent (`FOLIO_PAPER_STOCKS`), typiques des fiches techniques des papetiers :
+Les papiers intégrés (`FOLIO_PAPER_STOCKS`) reprennent les caractéristiques typiques des fiches techniques de papetiers :
 
 <table>
   <thead>
@@ -1177,7 +1212,7 @@ Les papiers et les valeurs qu’ils fournissent (`FOLIO_PAPER_STOCKS`), typiques
   </thead>
   <tbody>
     <tr><td><code>uncoated</code> (offset sans bois)</td><td>90 g/m²</td><td>1,25</td><td>113 µm</td><td>non couché</td><td>vélin</td><td><code>#fcfbf8</code></td></tr>
-    <tr><td><code>bookWove</code> (crème, bouffant)</td><td>80 g/m²</td><td>1,6</td><td>128 µm</td><td>non couché</td><td>vélin</td><td><code>#f6efdc</code></td></tr>
+    <tr><td><code>bookWove</code> (bouffant crème)</td><td>80 g/m²</td><td>1,6</td><td>128 µm</td><td>non couché</td><td>vélin</td><td><code>#f6efdc</code></td></tr>
     <tr><td><code>coatedMatte</code></td><td>115 g/m²</td><td>1,0</td><td>115 µm</td><td>mat</td><td>lisse</td><td><code>#fdfdfc</code></td></tr>
     <tr><td><code>coatedSilk</code></td><td>115 g/m²</td><td>0,9</td><td>104 µm</td><td>satiné</td><td>lisse</td><td><code>#ffffff</code></td></tr>
     <tr><td><code>coatedGloss</code></td><td>115 g/m²</td><td>0,8</td><td>92 µm</td><td>brillant</td><td>lisse</td><td><code>#ffffff</code></td></tr>
@@ -1188,7 +1223,7 @@ Les papiers et les valeurs qu’ils fournissent (`FOLIO_PAPER_STOCKS`), typiques
   </tbody>
 </table>
 
-Un roman sur papier d’édition crème, relié en dos collé, sur un bureau en noyer sous une lampe de lecture :
+Exemple — un roman sur bouffant crème en dos carré collé, posé sur un bureau en noyer sous une lampe de lecture :
 
 ```ts
 folio: {
@@ -1199,7 +1234,7 @@ folio: {
 }
 ```
 
-Une page au format de journal (`page.sizePreset` `'broadsheet'`, `'berliner'`, `'tabloid'` ou `'compact'`) est présentée comme un journal quand la configuration ne fixe ni papier ni reliure : papier `newsprint` et reliure `folded` (depuis postext 1.18). Un papier ou une reliure que fixe la configuration est conservé : `paper: { type: 'uncoated' }` imprime ainsi un tabloïd sur papier offset. Les champs de papier définis sans sorte de papier (un `grammage`, un `shade`) s’appliquent au papier journal. Le résolveur et la fonction de nettoyage prennent le format en second argument, et `folioForTrim(folio, sizePreset)` écrit les deux valeurs par défaut dans la configuration :
+Lorsqu’une page adopte un format de presse (`page.sizePreset` égal à `'broadsheet'`, `'berliner'`, `'tabloid'` ou `'compact'`), Folio bascule automatiquement sur une présentation de journal dès que papier et reliure ne sont pas précisés : papier `newsprint` et reliure `folded` (depuis postext 1.18). Tout choix explicite reste prioritaire (`paper: { type: 'uncoated' }` imprime ainsi un tabloïd sur papier offset), et les propriétés isolées comme `grammage` ou `shade` s’appliquent alors au papier journal. Les fonctions de résolution et de nettoyage acceptent le format en second argument, et `folioForTrim(folio, sizePreset)` écrit directement ces valeurs par défaut dans la configuration :
 
 ```ts
 resolveFolioConfig({ tilt: 30 }, 'tabloid');
@@ -1209,7 +1244,7 @@ stripFolioDefaults({ paper: { type: 'newsprint' }, binding: { type: 'folded' } }
 // => undefined
 ```
 
-Les couleurs suivent les liens de palette comme n’importe quelle autre couleur de la configuration (`paletteId`). Le résolveur et la fonction de nettoyage correspondent à ceux des autres sections ; la fonction de nettoyage retire les valeurs de papier égales à celles du papier choisi :
+Les couleurs de Folio suivent les liens `paletteId` exactement comme le reste de la configuration. Le résolveur et la fonction de nettoyage respectent les conventions usuelles, cette dernière élaguant les caractéristiques papier identiques aux valeurs par défaut du stock choisi :
 
 ```ts
 import { FOLIO_PAPER_STOCKS, DEFAULT_FOLIO_CONFIG, resolveFolioConfig, stripFolioDefaults } from 'postext';
@@ -1221,11 +1256,11 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-Dans le Sandbox, ces réglages forment le groupe **Folio** du panneau Maquette (**Maquette → Folio → Visionneuse Folio (3D)**), et l’onglet Folio les montre au fil de vos modifications, sans relancer la mise en page du livre. Voir [Un livre en 3D](/fr/docs/configuration-html-folio-epub#un-livre-en-3d-postext-folio) pour la visionneuse elle-même, et [Format du document › `:::paper`](/fr/docs/document-format-directives#paper) pour une suite de pages sur un autre papier.
+Dans le Sandbox, ces réglages sont regroupés sous **Maquette → Folio → Visionneuse Folio (3D)** ; l’onglet Folio répercute vos ajustements en temps réel sans relancer la mise en page du livre. Consultez [Un livre en 3D](/fr/docs/configuration-html-folio-epub#un-livre-en-3d-postext-folio) pour l’intégration de la visionneuse, et [Format du document › `:::paper`](/fr/docs/document-format-directives#paper) pour faire varier le papier d’une section à l’autre.
 
 ## Débogage
 
-La propriété `debug` regroupe deux sortes d’aides à la rédaction : des calques visuels qui gardent le texte source et la mise en page rendue synchronisés, et un ensemble d’avertissements qui font apparaître les problèmes typographiques ou structurels dans le panneau Vérifications du Sandbox. Ni les uns ni les autres n’affectent la sortie exportée.
+La propriété `debug` réunit deux familles d’outils d’atelier : des calques visuels qui gardent votre source Markdown et la maquette synchronisés, et des avertissements ciblés qui remontent les fragilités typographiques ou structurelles dans le panneau **Vérifications** du Sandbox. Aucun de ces outils n’altère la sortie finale exportée.
 
 <table>
   <thead>
@@ -1239,27 +1274,27 @@ La propriété `debug` regroupe deux sortes d’aides à la rédaction : des ca
     <tr>
       <td><code>cursorSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>Curseur reproduit dans la mise en page rendue ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
+      <td>Curseur reflété en direct dans la page composée ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
     </tr>
     <tr>
       <td><code>selectionSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>Sélection du source surlignée sur la page ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
+      <td>Mise en surbrillance de la sélection du source sur la page ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight</code></td>
       <td><code>LooseLineHighlightConfig</code></td>
-      <td>Calque sur les lignes justifiées lâches ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
+      <td>Surlignage des lignes justifiées trop lâches ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
     </tr>
     <tr>
       <td><code>pageNegative</code></td>
       <td><code>{'{ enabled: boolean }'}</code></td>
-      <td>Négatif à fort contraste de la page ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
+      <td>Affichage en négatif à fort contraste pour juger le gris typographique ; voir <a href="#calques-visuels">Calques visuels</a>.</td>
     </tr>
     <tr>
       <td><code>warnings</code></td>
       <td><code>WarningsToggleConfig</code></td>
-      <td>Un booléen par type d’avertissement de rédaction affiché dans l’éditeur ; voir <a href="#avertissements">Avertissements</a>.</td>
+      <td>Interrupteurs booléens filtrant les alertes affichées dans l’éditeur ; voir <a href="#avertissements">Avertissements</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -1280,66 +1315,66 @@ La propriété `debug` regroupe deux sortes d’aides à la rédaction : des ca
       <td><code>cursorSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Affiche dans la mise en page rendue un curseur qui reproduit la position du curseur dans le source.</td>
+      <td>Projette sur la page rendue un repère suivant la position du curseur dans l’éditeur source.</td>
     </tr>
     <tr>
       <td><code>cursorSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#2563eb</code></td>
-      <td>Couleur de ce curseur.</td>
+      <td>Couleur du repère de curseur.</td>
     </tr>
     <tr>
       <td><code>selectionSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Surligne la plage rendue qui correspond à la sélection dans le source.</td>
+      <td>Surligne sur la page la portion de texte correspondant à la sélection active dans le source.</td>
     </tr>
     <tr>
       <td><code>selectionSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fde04780</code></td>
-      <td>Couleur du surlignage : un jaune translucide par défaut.</td>
+      <td>Couleur du surlignage (jaune translucide par défaut).</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Peint un calque sur les lignes justifiées dont l’espacement des mots dépasse <code>threshold</code> fois la largeur normale de l’espace.</td>
+      <td>Signale par un bandeau coloré les lignes justifiées dont l’espacement entre mots dépasse <code>threshold</code> fois l’espace normale.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ff000040</code></td>
-      <td>Couleur de ce calque.</td>
+      <td>Couleur du bandeau de ligne lâche.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.threshold</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Multiple de la largeur normale de l’espace au-delà duquel une ligne justifiée compte comme lâche. L’avertissement <code>looseLines</code> utilise le même seuil. Une ligne justifiée dont les espaces s’étireraient au-delà de 3× est composée en drapeau ; avec la valeur par défaut, le calque et l’avertissement ne trouvent donc presque rien dans le texte courant. Abaissez-le (1,5 ou 2) pour voir les lignes lâches mais encore justifiées.</td>
+      <td>Multiplicateur d’espace normale au-delà duquel une ligne justifiée est jugée lâche (partagé avec l’avertissement <code>looseLines</code>). Comme une ligne dont les espaces dépasseraient 3× bascule en drapeau, le seuil par défaut ne relève presque rien en texte courant : abaissez-le à <code>1.5</code> ou <code>2</code> pour débusquer les « lézardes » et lignes encore justifiées mais trop aérées.</td>
     </tr>
     <tr>
       <td><code>pageNegative.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Affiche un calque négatif à fort contraste sur la page : utile pour examiner d’un coup d’œil la forme générale d’une double page (densité du texte, équilibre des colonnes, blancs) sans être distrait par le détail des glyphes.</td>
+      <td>Bascule la page en négatif très contrasté afin d’évaluer d’un coup d’œil l’équilibre des masses, les blancs et la régularité du gris typographique d’une double page sans être distrait par le dessin des lettres.</td>
     </tr>
     <tr>
       <td><code>fitMarks</code></td>
       <td><code>'all' | 'problems' | 'none'</code></td>
       <td><code>'problems'</code></td>
-      <td>Les repères d’ajustement que le canvas du Sandbox trace sur les pages composées pour qui n’a pas choisi dans la barre du canvas : tous, seulement les blocs trop pleins et les apparences inconnues, ou aucun. Le choix du lecteur l’emporte. Depuis postext 1.52.</td>
+      <td>Repères d’ajustement affichés par défaut dans le canvas du Sandbox sur les pages composées (avant choix manuel dans la barre d’outils) : tous, uniquement les blocs saturés et styles inconnus, ou aucun. Le choix de l’utilisateur reste prioritaire. Depuis postext 1.52.</td>
     </tr>
     <tr>
       <td><code>fitMarksMinScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Un bloc composé à cette échelle ou plus n’a pas de pastille d’échelle (avec <code>0.95</code>, seuls les blocs sous 95 % sont signalés). Le texte et les images sont jugés à part.</td>
+      <td>Seuil d’échelle au-dessus duquel aucune pastille d’ajustement n’est affichée (avec <code>0.95</code>, seuls les blocs réduits sous 95 % sont marqués). Texte et images sont évalués séparément.</td>
     </tr>
   </tbody>
 </table>
 
-Chaque `SyncIndicatorConfig` vaut `{ enabled: boolean; color?: ColorValue }`. `LooseLineHighlightConfig` vaut `{ enabled: boolean; color?: ColorValue; threshold?: number }`. `pageNegative` est un simple interrupteur `{ enabled: boolean }`.
+Chaque `SyncIndicatorConfig` a la forme `{ enabled: boolean; color?: ColorValue }`, `LooseLineHighlightConfig` vaut `{ enabled: boolean; color?: ColorValue; threshold?: number }`, et `pageNegative` est un simple interrupteur `{ enabled: boolean }`.
 
 ```ts
 debug: {
@@ -1350,11 +1385,11 @@ debug: {
 }
 ```
 
-Ces calques sont dessinés par le Sandbox par-dessus son aperçu Canvas. Ils ne font pas partie de la page : `renderPage`, la sortie HTML et le PDF ne les peignent jamais.
+Ces calques sont dessinés par le Sandbox par-dessus l’aperçu Canvas uniquement ; `renderPage`, la visionneuse HTML et le moteur PDF ne les tracent jamais.
 
 ### Lignes lâches dans votre propre canvas
 
-Le moteur exporte le surlignage des lignes lâches sous forme de deux fonctions, pour une page que vous peignez vous-même :
+Si vous construisez votre propre afficheur sur canvas, le moteur exporte deux fonctions dédiées au repérage des lignes lâches :
 
 ```ts
 import { buildDocument, renderPageToCanvas, drawLooseLines, findLooseLines } from 'postext';
@@ -1364,21 +1399,21 @@ const canvas = document.querySelector('canvas')!;
 renderPageToCanvas(doc.pages[0], doc, canvas, { scale: 0.5 });
 drawLooseLines(canvas.getContext('2d')!, doc.pages[0], doc, { threshold: 2.5 });
 
-// The same lines as data: a report, an SVG overlay, a count per page.
+// Les mêmes lignes sous forme de données : rapport, calque SVG, décompte par page.
 for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
   console.log(`page ${block.pageIndex + 1}: ${ratio.toFixed(2)}× — ${line.text}`);
 }
 ```
 
-- **`findLooseLines(doc, { threshold?, pageIndex? })`** renvoie, dans l’ordre de lecture, chaque ligne justifiée dont l’espacement des mots dépasse `threshold` : `{ block, line, ratio, x, y, width, height }`. `ratio` vaut `lineWordSpacing(line)` : l’espacement tel que `minWordSpacing` et `maxWordSpacing` le bornent (`justifiedSpaceLimitRatio` quand la ligne contient des espaces d’un autre caractère, sinon `justifiedSpaceRatio`) : une ligne composée à la limite et contenant une espace en gras n’est donc pas signalée avec un seuil égal à `maxWordSpacing`. Le rectangle, en pixels de page, est la bande que couvre le surlignage : toute la largeur du bloc à hauteur de la ligne. Ce sont les lignes que le Sandbox surligne et signale comme `looseLine` dans son panneau Vérifications.
-- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** remplit ces bandes pour une page et renvoie les lignes peintes. Elle dessine en pixels de page sous la transformation courante du contexte ; appelez-la donc juste après `renderPage` ou `renderPageToCanvas` sur le même canvas : les deux laissent le contexte mis à l’échelle de la page. `color` accepte n’importe quel style de remplissage canvas.
-- **Valeurs par défaut.** Les deux fonctions utilisent le seuil (3) et la couleur (`#ff000040`) par défaut, et non le `debug.looseLineHighlight` du document : ce réglage appartient au Sandbox. Pour suivre une configuration, passez `resolveDebugConfig(config.debug).looseLineHighlight.threshold` et `.color.hex`.
+- **`findLooseLines(doc, { threshold?, pageIndex? })`** parcourt le document dans l’ordre de lecture et retourne chaque ligne justifiée dépassant `threshold` : `{ block, line, ratio, x, y, width, height }`. `ratio` reprend `lineWordSpacing(line)` tel que borné par `minWordSpacing` et `maxWordSpacing` (`justifiedSpaceLimitRatio` si la ligne mêle des espaces d’autres fontes, sinon `justifiedSpaceRatio`) : une ligne composée à la limite avec une espace en gras ne déclenche donc pas d’alerte si le seuil égale `maxWordSpacing`. Le rectangle en pixels de page couvre toute la justification du bloc sur la hauteur de la ligne — exactement ce que surligne le Sandbox et signale sous `looseLine`.
+- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** peint ces bandeaux sur une page et retourne la liste des lignes tracées. Comme elle dessine en pixels de page selon la transformation active du contexte, appelez-la juste après `renderPage` ou `renderPageToCanvas` sur le même canvas. `color` accepte tout style de remplissage canvas valide.
+- **Valeurs par défaut** : ces deux fonctions appliquent par défaut le seuil `3` et la couleur `#ff000040`, indépendamment de `debug.looseLineHighlight` (qui appartient au Sandbox). Pour suivre la configuration d’un document, transmettez `resolveDebugConfig(config.debug).looseLineHighlight.threshold` et `.color.hex`.
 
 ### Avertissements
 
-`debug.warnings` détermine quels problèmes de rédaction apparaissent dans le panneau **Vérifications** du Sandbox (réglé dans **Maquette → Avancé → Avertissements**). Chaque clé est un interrupteur booléen indépendant ; mettez-en une à `false` pour faire taire cet avertissement précis sans désactiver les autres.
+L’objet `debug.warnings` contrôle les alertes éditoriales remontées dans le panneau **Vérifications** du Sandbox (réglables dans **Maquette → Avancé → Avertissements**). Chaque clé agit comme un filtre indépendant permettant de masquer un signal sans couper les autres.
 
-Ces interrupteurs ne filtrent que le panneau du Sandbox. Les avertissements que le moteur enregistre lui-même (boîtes qui débordent de leur colonne dans `doc.warnings` ; identifiants de ressource, directives, intégrations et identifiants de style inconnus, et grilles de tableau irrégulières dans `doc.contentWarnings`) y figurent quel que soit l’état des interrupteurs, et les moteurs de rendu signalent les images qu’ils peignent comme espaces réservés ; voir [Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document).
+Ces interrupteurs ne filtrent toutefois que l’interface du Sandbox : les avertissements structurels enregistrés par le moteur (`doc.warnings` pour un encadré qui déborde de sa colonne, `doc.contentWarnings` pour les identifiants de ressource, directives, intégrations ou styles inconnus et les tableaux irréguliers) y figurent toujours, tout comme les images rendues en espace réservé (voir [Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
 
 ```ts
 interface WarningsToggleConfig {
@@ -1405,37 +1440,37 @@ interface WarningsToggleConfig {
       <td><code>missingFont</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Signale qu’une police désignée par la configuration n’a pas pu être chargée dans le navigateur. Repère tôt les fautes de frappe dans `fontFamily` et les paquets `@fontsource/...` manquants, avant qu’ils ne se traduisent par des substitutions silencieuses de police de repli dans le rendu.</td>
+      <td>Signale toute police déclarée dans la configuration qui n’a pas pu être chargée par le navigateur. Permet d’intercepter tôt une faute de frappe dans <code>fontFamily</code> ou un paquet <code>@fontsource/...</code> manquant avant une substitution silencieuse.</td>
     </tr>
     <tr>
       <td><code>looseLines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Signale les lignes justifiées dont l’espacement des mots dépasse `debug.looseLineHighlight.threshold`. Fonctionne avec le calque : l’avertissement les énumère dans le panneau, le calque les montre en place.</td>
+      <td>Liste les lignes justifiées dont l’espacement dépasse <code>debug.looseLineHighlight.threshold</code>, en complément du calque de surlignage visuel.</td>
     </tr>
     <tr>
       <td><code>headingHierarchy</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Signale les niveaux de titre qui sautent un rang, par exemple un H1 suivi directement d’un H3. Un trou dans la structure des titres trahit en général une erreur de profondeur ou une mauvaise compréhension du plan du document.</td>
+      <td>Signale les sauts hiérarchiques dans les titres (par exemple un H1 directement suivi d’un H3), qui trahissent souvent une erreur de niveau ou une rupture de plan.</td>
     </tr>
     <tr>
       <td><code>consecutiveHeadings</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Signale un titre immédiatement suivi d’un autre titre, sans paragraphe ni liste entre les deux. Désactivé par défaut, car les titres empilés sont légitimes dans de nombreux modèles (titre + sous-titre, chapitre + épigraphe) ; activez-le pour les manuscrits où chaque titre est censé introduire de la prose.</td>
+      <td>Signale deux titres qui se suivent immédiatement sans prose ni liste intermédiaire. Désactivé par défaut car fréquent dans les maquettes à sous-titres ou épigraphes ; activez-le si chaque titre doit obligatoirement introduire un paragraphe.</td>
     </tr>
     <tr>
       <td><code>listAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Signale une liste qui commence immédiatement après un titre, sans paragraphe d’introduction. Désactivé par défaut, car les ouvrages de référence le font couramment ; activez-le pour les textes narratifs où chaque liste doit être encadrée par de la prose.</td>
+      <td>Signale une liste commençant directement sous un titre sans phrase d’introduction. Désactivé par défaut (usage courant dans les manuels et documentations) ; activez-le pour les ouvrages littéraires ou narratifs.</td>
     </tr>
     <tr>
       <td><code>designIssues</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Signale les problèmes d’intégrité dans les zones de maquette : en-têtes et pieds de page, ouverture de partie et verso blanc qui la suit, lignes de partie de la table des matières, maquettes avancées des titres, et maquette et titres courants de section de chaque style de titre. Couvre les chaînes d’ancrage circulaires et les références d’ancrage orphelines (un élément ancré à un <code>#id</code> qui n’existe plus), un titre sur toute la largeur de la page dont le <code>breakBefore</code> est désactivé, et une maquette avancée activée dont les éléments n’affichent jamais <code>{'{titleText}'}</code>.</td>
+      <td>Vérifie l’intégrité des zones de maquette (en-têtes, pieds de page, ouvertures de partie et versos blancs, lignes de partie de table des matières, maquettes avancées de titres et styles de titre). Détecte les chaînes d’ancrage circulaires ou orphelines (ancrage sur un <code>#id</code> supprimé), un titre en pleine largeur de page dont <code>breakBefore</code> est désactivé, ou une maquette avancée active n’affichant jamais <code>{'{titleText}'}</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -1453,40 +1488,40 @@ debug: {
 }
 ```
 
-En plus de ceux-ci, le panneau liste toujours les avertissements que soulève la mise en page elle-même (`VDTDocument.warnings`), comme un encadré qui déborde de sa colonne (`calloutOverflow`), et les valeurs de configuration que le moteur a remplacées (`VDTDocument.configWarnings`, ou `collectConfigWarnings(config)` ; voir [Avertissements de configuration](#avertissements-de-configuration) ci-dessous).
+À ces contrôles s’ajoutent systématiquement les alertes émises par le moteur de mise en page (`VDTDocument.warnings`, comme `calloutOverflow`) ainsi que les valeurs corrigées dans la configuration (`VDTDocument.configWarnings` ou `collectConfigWarnings(config)` ; voir [Avertissements de configuration](#avertissements-de-configuration)).
 
 ### Avertissements de configuration
 
-Ces erreurs de la configuration elle-même ne passent jamais sous silence, et aucun interrupteur ne les masque, sauf celui que mentionne le dernier point. Le moteur n’échoue sur aucune d’elles ; il substitue une valeur, ou ignore le réglage, et le signale :
+Ces erreurs détectées dans la configuration elle-même ne sont jamais tues, et aucun interrupteur ne permet de les masquer (hormis `contentInConfig`). Plutôt que d’interrompre la composition, le moteur applique une valeur de secours ou ignore le champ fautif, puis consigne l’incident :
 
-- **Format de numérotation inconnu** : un `numberFormat` de liste numérotée, un `page.pageNumbering.format` ou le `counterFormat` d’un type de ressource qui ne correspond à aucune des [graphies de format de numérotation](/fr/docs/configuration-page-layout#graphies-des-formats-de-numérotation). La numérotation se fait en décimal.
-- **Pile de polices dans une famille** : un `fontFamily` (ou n’importe quel `…FontFamily`) qui contient une pile de polices CSS. Le texte est composé dans la première famille de la pile (voir [Une seule famille par `fontFamily`](/fr/docs/configuration-text#une-seule-famille-par-fontfamily)).
-- **Colonne latérale sans place** : un `sideColumnPercent` de mise en page `'oneAndHalf'` (celui du document, ou la `layout` propre d’un style de titre) qui laisserait l’une des colonnes sous 1 % de la largeur du contenu, ou qui n’est pas un nombre. Les colonnes sont découpées selon la valeur la plus proche que les deux acceptent, et `used` l’indique (`sideColumnPercentClamped` ; voir la [mise en page `'oneAndHalf'`](/fr/docs/configuration-page-layout#types-de-mise-en-page)).
-- **Nombre de colonnes hors limites** : un `columnCount` de mise en page `'multiple'` (celui du document, ou la `layout` propre d’un style de titre) qui n’est pas un nombre entier de 3 à 8. La page est découpée selon le nombre valide le plus proche (3 pour une valeur qui n’est pas un nombre), et `used` l’indique (`columnCountClamped` ; voir la [mise en page `'multiple'`](/fr/docs/configuration-page-layout#types-de-mise-en-page)).
-- **Grille de caractères trop grande** : un `cjk.grid` avec plus de caractères par ligne ou de lignes par page que les marges ne le permettent. La grille est réglée sur le maximum qui tient, et `used` indique ce nombre (`cjkGridClamped` ; voir [Grille de caractères](/fr/docs/configuration-east-asian#grille-de-caractères)).
-- **Réglage de titre inconnu** : une clé que n’ont pas `headings`, `headings.balancing`, un niveau de titre, un style de titre ou un style de paragraphe : un `letterSpacng` mal orthographié, un `tracking` emprunté à un autre outil, un `level` sur un style de titre, un `fontStyle: 'italic'` sur un style de paragraphe (qui attend `italic: true`). Une tabulation est vérifiée de la même façon (un `leaders` au lieu de `leader`), de même qu’une lettrine, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle` et les réglages de bande dessinée. Le moteur l’ignore (jusqu’à postext 1.4, il le faisait sans rien dire). `value` est la clé, `used` est vide, et `suggestion` propose le réglage le plus proche, quand il n’en diffère que d’une ou deux lettres ou seulement par la casse (`unknownConfigKey`).
-- **Valeur de réglage inconnue** : un réglage qui accepte un mot parmi quelques-uns et qui en contient un autre, comme `direction: 'right'` (il accepte `auto`, `ltr` ou `rtl`). Le moteur lit la valeur par défaut à la place, et `used` indique ce qu’elle donne : pour `direction`, le sens de la langue du document (`unknownConfigValue`). Un `align` de tabulation qui n’est aucun de ses quatre mots est lu comme `'start'`, et une `position` qui n’est ni une longueur, ni `'end'`, ni un pourcentage fait ignorer la tabulation (`used` vaut `'none'`). Les mots des réglages de bande dessinée sont vérifiés aussi ([Bande dessinée › Avertissements de bande dessinée](/fr/docs/comics#avertissements-de-bande-dessinée)) : `used` est la valeur à laquelle le réglage s’est résolu (la valeur par défaut propre d’un style de bulle, pour un style intégré), et `suggestion` propose le mot le plus proche de la valeur, quand il y en a un. Le `level` et le `mode` du contrôle du contraste sont vérifiés de la même façon : `used` vaut `'AA'` ou `'auto'`. `canvasViewer.pageGap` et `canvasViewer.rowGap` sont vérifiés de la même façon : `used` est l’entier de 0 à 200 en lequel la valeur a été lue (depuis postext 1.43). De même pour `print.standard`, `print.outputProfile` et `print.renderingIntent` (`used` est ce qu’a donné la valeur par défaut), et pour un `maxWords` ou un `maxChars` de `checks.contentInConfig` qui n’est pas un entier égal ou supérieur à 0.
-- **Numéros de ligne en texte vertical** : `lineNumbers.enabled: true` dans un document composé verticalement (`layout.writingMode: 'vertical-rl'`). Les pages verticales n’ont pas de numéros de ligne, et `used` vaut `false` (`lineNumbersUnsupported` ; voir [Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)).
-- **Habillage en texte vertical** : le `defaultPlacement.wrap` d’un type de ressource dans un document composé verticalement. Les pages verticales ne composent pas de texte à côté d’une figure, et `used` vaut `none` (`wrapUnsupported` ; voir [Format du document › Habillage du texte](/fr/docs/document-format-resources#habillage-du-texte)). Un `wrap` qui n’indique aucun côté est une valeur de réglage inconnue.
-- **Style d’encadré basé sur un autre** : un style d’encadré dont l’`extends` ne désigne aucun style de `calloutStyles` (`calloutStyleExtendsUnknown`, avec l’identifiant le plus proche dans `suggestion`), ou dont la chaîne d’`extends` revient à lui (`calloutStyleExtendsCycle`, `value` la boucle `a → b → a`). Le style reste seul, avec les valeurs par défaut pour ce qu’il laisse vide (voir [Styles basés sur un autre](/fr/docs/configuration-callouts#styles-basés-sur-un-autre)).
-- **Réglage du livre dans un style de chapitre** — un style de chapitre dont le `config` fixe ce que tout le livre partage : le format, la résolution, les traits de coupe ou la reliure de `page`, la langue, les polices déclarées, la production d’impression, la génération du PDF, les visionneuses ou les vérifications. Le style garde là la valeur du livre ; `path` désigne le réglage (`chapterStyles[0].config.locale`) et `value` le nomme (`chapterStyleBookSetting` ; voir [Styles de chapitre](/fr/docs/configuration-styles#styles-de-chapitre)).
-- **Gabarits de page et styles d’étiquette** : un problème dans `pageTemplates` ou `labelStyles` : un identifiant ou un nom en double, des `extends`, des ancrages ou des blocs chaînés qui bouclent, un style, un bloc ou un gabarit qui n’existe pas, un minimum supérieur à son maximum, un style d’étiquette d’ancrage absent de `labelStyles` (vérifié quand les ressources sont fournies : `collectConfigWarnings(config, { resources })`). Leur `path` est un pointeur JSON (`/pageTemplates/3/frames/2/style`) ; chaque type est décrit avec sa cause et sa correction dans [Avertissements des gabarits de page](/fr/docs/configuration-composed-pages#avertissements-des-gabarits-de-page).
-- **Contenu dans une maquette** : un élément de texte de maquette dont le texte, en plus de ses variables, dépasse un libellé court, c’est-à-dire le texte du livre gardé dans la configuration. Un avertissement par réglage (un style de titre, l’en-tête, la maquette des parties), avec le chemin de chaque texte (`contentInConfig` ; voir [Contrôle du contenu](#contrôle-du-contenu-configuration)). Contrairement aux autres, il peut être désactivé : `checks.contentInConfig.enabled: false`.
+- **Format de numérotation inconnu** : un `numberFormat` de liste numérotée, un `page.pageNumbering.format` ou un `counterFormat` de ressource ne correspond à aucune des [graphies de format de numérotation](/fr/docs/configuration-page-layout#graphies-des-formats-de-numérotation). Le moteur bascule en chiffres arabes.
+- **Pile de polices dans une famille** : un champ `fontFamily` (ou tout dérivé `…FontFamily`) contient une pile CSS séparée par des virgules. Seule la première famille est conservée (voir [Une seule famille par `fontFamily`](/fr/docs/configuration-text#une-seule-famille-par-fontfamily)).
+- **Colonne latérale sans place** : un `sideColumnPercent` en mise en page `'oneAndHalf'` (au niveau du document ou dans la `layout` d’un style de titre) n’est pas un nombre ou réduirait l’une des colonnes sous 1 % de la largeur utile. Le moteur borne la valeur au plus proche acceptable et l’indique dans `used` (`sideColumnPercentClamped` ; voir la [mise en page `'oneAndHalf'`](/fr/docs/configuration-page-layout#types-de-mise-en-page)).
+- **Nombre de colonnes hors limites** : un `columnCount` en mise en page `'multiple'` (document ou style de titre) n’est pas un entier compris entre 3 et 8. Il est ramené à l’entier valide le plus proche (`3` si ce n’est pas un nombre) et consigné dans `used` (`columnCountClamped` ; voir la [mise en page `'multiple'`](/fr/docs/configuration-page-layout#types-de-mise-en-page)).
+- **Grille de caractères trop grande** : un `cjk.grid` demande plus de caractères par ligne ou de lignes par page que ne le permettent les marges. La grille est ramenée au maximum logeable, reporté dans `used` (`cjkGridClamped` ; voir [Grille de caractères](/fr/docs/configuration-east-asian#grille-de-caractères)).
+- **Réglage de titre inconnu** : une clé étrangère s’est glissée dans `headings`, `headings.balancing`, un niveau de titre, un style de titre ou un style de paragraphe — faute de frappe comme `letterSpacng`, terme emprunté comme `tracking`, `level` sur un style de titre ou `fontStyle: 'italic'` au lieu de `italic: true` sur un style de paragraphe. Sont également contrôlés les tabulations (ex. `leaders` au lieu de `leader`), les lettrines, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle` et les réglages de bande dessinée. Ignoré silencieusement avant postext 1.4, le champ émet désormais `unknownConfigKey` avec `value`, un `used` vide et une `suggestion` lorsque la clé ne s’écarte que d’une ou deux lettres ou de la casse.
+- **Valeur de réglage inconnue** : un champ énuméré reçoit une valeur non reconnue, comme `direction: 'right'` au lieu de `auto`, `ltr` ou `rtl`. Le moteur applique la valeur par défaut (ici le sens de la langue du document) et la renseigne dans `used` (`unknownConfigValue`). Sur une tabulation, un `align` invalide devient `'start'` et une `position` non reconnue fait ignorer le taquet (`used: 'none'`). Les réglages de bande dessinée sont vérifiés selon le même principe ([Bande dessinée › Avertissements de bande dessinée](/fr/docs/comics#avertissements-de-bande-dessinée)), avec `used` et `suggestion`. Il en va de même pour `level` (`'AA'`) et `mode` (`'auto'`) du contraste, pour `canvasViewer.pageGap` et `canvasViewer.rowGap` (bornés en entiers de 0 à 200 depuis postext 1.43), pour `print.standard`, `print.outputProfile` et `print.renderingIntent`, ainsi que pour `maxWords` et `maxChars` dans `checks.contentInConfig` (entiers ≥ 0).
+- **Numéros de ligne en texte vertical** : `lineNumbers.enabled: true` dans un document composé verticalement (`layout.writingMode: 'vertical-rl'`). La numérotation des lignes étant incompatible avec le mode vertical, `used` retombe à `false` (`lineNumbersUnsupported` ; voir [Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)).
+- **Habillage en texte vertical** : `defaultPlacement.wrap` sur un type de ressource dans un document vertical. Le texte vertical ne s’enroulant pas autour des figures, `used` passe à `none` (`wrapUnsupported` ; voir [Format du document › Habillage du texte](/fr/docs/document-format-resources#habillage-du-texte)). Un `wrap` ne précisant aucun côté relève d’une valeur de réglage inconnue.
+- **Style d’encadré basé sur un autre** : un style dont l’`extends` pointe vers un identifiant absent de `calloutStyles` (`calloutStyleExtendsUnknown`, avec `suggestion`), ou forme une dépendance circulaire (`calloutStyleExtendsCycle`, `value` montrant la boucle `a → b → a`). Le style s’applique alors isolément avec les valeurs par défaut pour ses champs vides (voir [Styles basés sur un autre](/fr/docs/configuration-callouts#styles-basés-sur-un-autre)).
+- **Réglage du livre dans un style de chapitre** : un style de chapitre tente dans son `config` de modifier un paramètre global à tout l’ouvrage (format, résolution, traits de coupe ou reliure de `page`, langue, polices déclarées, production d’impression, génération PDF, visionneuses ou vérifications). Le style conserve le réglage global du livre ; `path` désigne la clé (`chapterStyles[0].config.locale`) et `value` la nomme (`chapterStyleBookSetting` ; voir [Styles de chapitre](/fr/docs/configuration-styles#styles-de-chapitre)).
+- **Gabarits de page et styles d’étiquette** : anomalie dans `pageTemplates` ou `labelStyles` (identifiant ou nom en double, chaîne `extends`, ancrage ou bloc chaîné formant une boucle, style/bloc/gabarit inexistant, minimum supérieur au maximum, style d’étiquette d’ancrage absent de `labelStyles` lorsqu’on passe `resources` à `collectConfigWarnings(config, { resources })`). Leur `path` est un pointeur JSON (`/pageTemplates/3/frames/2/style`) ; chaque cas et son remède sont détaillés dans [Avertissements des gabarits de page](/fr/docs/configuration-composed-pages#avertissements-des-gabarits-de-page).
+- **Contenu dans une maquette** : un texte de maquette dépasse la longueur d’un simple libellé hors variables, révélant du contenu éditorial resté dans la configuration. Un avertissement est émis par zone (style de titre, en-tête, maquette des parties) avec le chemin de chaque élément (`contentInConfig` ; voir [Contrôle du contenu](#contrôle-du-contenu-configuration)). Contrairement aux autres alertes ci-dessus, celle-ci peut être désactivée via `checks.contentInConfig.enabled: false`.
 
-Le Sandbox les liste dans le panneau **Vérifications** avec le chemin du réglage. Dans le code, `buildDocument` les place sur le document sous `configWarnings` (absent quand la configuration est propre), et `collectConfigWarnings(config)` les renvoie sans rien mettre en page :
+Dans le Sandbox, ces avertissements s’affichent dans le panneau **Vérifications** avec le chemin exact du champ concerné. Par API, `buildDocument` les attache au résultat sous `configWarnings` (absent si la configuration est saine), et `collectConfigWarnings(config)` les calcule directement sans lancer de mise en page :
 
 ```js
 import { buildDocument, collectConfigWarnings } from 'postext';
 
-// Plain JavaScript: in TypeScript, 'roman' does not type-check to begin with.
+// En JavaScript pur : en TypeScript, 'roman' est rejeté dès la vérification des types.
 const config = { bodyText: { fontFamily: 'EB Garamond, serif' }, orderedLists: { numberFormat: 'roman' } };
 const doc = buildDocument({ markdown }, config);
 doc.configWarnings;
 // [{ kind: 'fontFamilyStack', path: 'bodyText.fontFamily', value: 'EB Garamond, serif', used: 'EB Garamond' },
 //  { kind: 'unknownNumberFormat', path: 'orderedLists.numberFormat', value: 'roman', used: 'arabic' }]
-collectConfigWarnings(config); // the same list
+collectConfigWarnings(config); // la même liste
 ```
 
-Chaque configuration partielle imbriquée est aussi vérifiée : styles de titre, listes à l’intérieur des parties, `htmlViewer.overrides`, éléments de maquette.
+Toute configuration partielle imbriquée est inspectée avec la même rigueur : styles de titre, listes internes aux parties, `htmlViewer.overrides` et éléments de maquette.
 
-`formatWarning` (voir [Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)) les décrit aussi, avec le chemin du réglage en tête (`bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)`) : un hôte peut donc journaliser en une seule boucle les trois listes que renvoie une composition.
+Enfin, `formatWarning` (voir [Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)) formate également ces alertes en préfixant le chemin du réglage (`bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)`), permettant à une application hôte de journaliser d’un seul tenant les trois listes retournées par une composition.

@@ -194,6 +194,7 @@ export default async function DocPage({
         tabIndex={-1}
         className={`min-w-0 flex-1 py-6 lg:ps-8 xl:pe-8 ${partClass(part.color)}`}
       >
+        <div aria-hidden="true" className="docs-reading-progress" />
         <div className="relative mb-6 lg:hidden">
           <DocsMobileNav docs={docs} toc={tocWithExamples} />
         </div>
@@ -231,22 +232,30 @@ export default async function DocPage({
             </>
           )}
           {availableLocales.length > 1 && (
-            <span className="ms-auto flex flex-wrap gap-1">
-              {availableLocales.map((l) => (
-                <a
-                  key={l}
-                  href={`/${l}/docs/${slug}`}
-                  aria-current={l === locale ? "true" : undefined}
-                  className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded px-2 font-sans text-[0.68rem] font-semibold tracking-[0.12em] uppercase transition-colors ${
-                    l === locale
-                      ? "bg-(--part) text-(--part-on)"
-                      : "text-slate hover:text-foreground"
-                  }`}
-                >
-                  {l}
-                </a>
-              ))}
-            </span>
+            <details className="group ms-auto">
+              <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-rule bg-surface px-3 py-1 font-sans text-[0.72rem] font-semibold tracking-[0.1em] text-foreground uppercase transition-colors hover:border-(--part)">
+                <span className="size-2 rounded-full bg-(--part)" aria-hidden="true" />
+                <span>{locale}</span>
+                <span className="text-slate">({availableLocales.length})</span>
+                <span aria-hidden="true" className="text-slate transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div className="mt-2 flex flex-wrap justify-end gap-1 rounded-md border border-rule bg-surface p-1.5">
+                {availableLocales.map((l) => (
+                  <a
+                    key={l}
+                    href={`/${l}/docs/${slug}`}
+                    aria-current={l === locale ? "true" : undefined}
+                    className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded px-2 font-sans text-[0.68rem] font-semibold tracking-[0.12em] uppercase transition-colors ${
+                      l === locale
+                        ? "bg-(--part) text-(--part-on)"
+                        : "text-slate hover:bg-background hover:text-foreground"
+                    }`}
+                  >
+                    {l}
+                  </a>
+                ))}
+              </div>
+            </details>
           )}
         </div>
 
@@ -263,14 +272,17 @@ export default async function DocPage({
         )}
 
         {pages.length > 0 && (
-          <nav aria-labelledby="chapter-pages" className="mb-10 rounded-sm border border-rule px-5 py-4">
-            <h2 id="chapter-pages" className="kicker text-[0.62rem] text-(--part-ink)">
-              {t("chapterPages")}
-            </h2>
-            <ol className="mt-2 divide-y divide-rule">
+          <nav aria-labelledby="chapter-pages" className="mb-10 overflow-hidden rounded-lg border border-rule bg-surface/50">
+            <div className="border-b border-rule bg-surface px-5 py-3">
+              <h2 id="chapter-pages" className="kicker flex items-center gap-2 text-[0.64rem] text-(--part-ink)">
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-[2px] bg-(--part)" />
+                {t("chapterPages")}
+              </h2>
+            </div>
+            <ol className="divide-y divide-rule">
               {pages.map((page) => (
                 <li key={page.slug}>
-                  <Link href={`/${locale}/docs/${page.slug}`} className="group flex min-h-11 gap-3 py-2">
+                  <Link href={`/${locale}/docs/${page.slug}`} className="group flex min-h-11 gap-3 px-5 py-3 transition-colors hover:bg-surface">
                     <span className="w-9 shrink-0 pt-0.5 text-end font-sans text-sm font-bold text-(--part-ink) tabular-nums">
                       {numbers.get(page.slug)}
                     </span>
