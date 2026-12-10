@@ -34,6 +34,27 @@ export const metadata = {
 想查看详细的使用场景与每个工具的调用签名，请参阅 [WebMCP](/zh/docs/webmcp) 文档。
 
 
+## 在框架中嵌入托管的 Sandbox
+
+若想在自己的网站中提供 Sandbox 而不自行构建，可在 `iframe` 中显示托管页面，并在地址中加上 `embed=1`。界面语言取自路径（`/zh/sandbox`、`/pt/sandbox`……），[持久化](/zh/docs/sandbox-books-saving#持久化)中介绍的片段键写在查询参数之后同样有效，例如 `?embed=1#preset=postext-guide&lang=pt-BR`：
+
+```html
+<iframe
+  src="https://postext.dev/zh/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`**（也可写作 `embed` 或 `embed=true`）会隐藏 Cookie 横幅，不保存任何同意记录，也不把这次访问计入网站的页面浏览统计：告知义务属于承载框架的页面。该标记在框架的会话期间有效，因此在框架内点击链接后仍会保留；`embed=0` 可将其关闭。
+- **不加 `embed=1`** 时，横幅会显示在框架中，按钮可以正常使用：选择保存在只属于你网站的分区 Cookie 中；如果浏览器阻止框架中的 Cookie，则保存在框架的本地存储中。
+- **存储。** 在框架中保存的书、字体和草稿存放在浏览器为你网站下的 postext.dev 分配的存储中。浏览器会按嵌入网站分别隔离被嵌入网站的存储，因此它与同一读者在 postext.dev 上保存的内容互不共享。
+- **权限。** `clipboard-read; clipboard-write` 使编辑器和表格编辑器中的复制粘贴可用。带有 `sandbox` 属性的 `iframe` 至少需要 `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`：scripts 与 same-origin 供 Sandbox 及其存储使用，downloads 用于导出，popups 用于在新标签页打开的链接，modals 用于表格编辑器粘贴时的提示。
+
+如需在你自己的源上运行 Sandbox，并使用自己的主题和属性，请参阅[独立使用](#独立使用)。
+
+
 ## 独立使用
 
 沙盒以 React 工作区包 `postext-sandbox` 的形式存放在 Postext 仓库内部，未单独发布至 npm。同一 pnpm 工作区下的 React 应用可以像官网（`apps/web`）一样，通过 `"postext-sandbox": "workspace:*"` 直接引用它；其对等依赖为 React 18+、React DOM 18+ 以及 `postext`：

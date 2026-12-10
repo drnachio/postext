@@ -621,7 +621,7 @@
     "metaTitle": "Cookie 政策 — Postext",
     "metaDescription": "详细了解 postext.dev 使用的 Cookie 及其用途。",
     "title": "Cookie 政策",
-    "lastUpdated": "最后更新：2026 年 4 月",
+    "lastUpdated": "最后更新：2026 年 12 月",
     "whatAreCookiesTitle": "什么是 Cookie",
     "whatAreCookiesText": "Cookie 是网站保存在你浏览器中的小型文本文件，用于在两次访问之间记住基本偏好设置。",
     "cookiesWeUseTitle": "我们使用的 Cookie",
@@ -642,6 +642,8 @@
     "categoryMarketingDesc": "用于展示相关推广内容。目前未启用。",
     "manageCookiesTitle": "如何管理或删除 Cookie",
     "manageCookiesText": "你可以随时通过网站底部的 Cookie 设置调整偏好，也可以直接在浏览器设置中清除 Cookie。",
+    "embeddedTitle": "在其他网站中嵌入 Postext",
+    "embeddedText": "当其他网站在框架（iframe）中显示 Sandbox 时，你在横幅中的选择只为该网站保存：保存在分区 Cookie 中；如果浏览器阻止框架中的 Cookie，则保存在其本地存储中。在地址中加上 embed=1 的网站不会显示横幅：不会保存你的任何选择，也不会统计这次访问。",
     "moreInfoTitle": "了解更多",
     "moreInfoText": "想进一步了解我们如何守护你的数据隐私，请查阅我们的<privacyLink>隐私政策</privacyLink>。"
   },

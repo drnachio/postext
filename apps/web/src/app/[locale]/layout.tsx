@@ -19,7 +19,7 @@ import { CookieBanner } from "@/components/gdpr/CookieBanner";
 import { ScriptFonts } from "@/components/fonts/ScriptFonts";
 import { ScrollRegions } from "@/components/ui/ScrollRegions";
 import { SiteWebMcp } from "@/components/webmcp/SiteWebMcp";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { cn } from "@/lib/utils";
 import { SITE_NAME, SITE_URL, buildMetadata, localizedUrl } from "@/lib/seo";
 import { PREPAINT_SCRIPT } from "@/components/cookbook/gallery/prepaint";
@@ -215,7 +215,7 @@ export default async function LocaleLayout({
           </ThemeProvider>
           </DirectionProvider>
         </NextIntlClientProvider>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

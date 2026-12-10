@@ -621,7 +621,7 @@
     "metaTitle": "Informativa sui cookie — Postext",
     "metaDescription": "Dettaglio dei cookie utilizzati su postext.dev.",
     "title": "Informativa sui cookie",
-    "lastUpdated": "Ultimo aggiornamento: aprile 2026",
+    "lastUpdated": "Ultimo aggiornamento: dicembre 2026",
     "whatAreCookiesTitle": "Che cos’è un cookie",
     "whatAreCookiesText": "Un cookie è un piccolo file di testo che un sito web salva nel tuo browser per ricordare preferenze di base tra una visita e l’altra.",
     "cookiesWeUseTitle": "Quali cookie usiamo",
@@ -642,6 +642,8 @@
     "categoryMarketingDesc": "Usati per mostrare annunci pertinenti. Al momento non sono attivi.",
     "manageCookiesTitle": "Come gestire o eliminare i cookie",
     "manageCookiesText": "Puoi modificare la tua scelta in qualsiasi momento dal banner dei cookie oppure eliminare i cookie direttamente dalle impostazioni del browser.",
+    "embeddedTitle": "Postext dentro un altro sito",
+    "embeddedText": "Quando un altro sito mostra il Sandbox in un riquadro, la tua scelta nel banner viene conservata solo per quel sito: in un cookie partizionato oppure, se il browser blocca i cookie nei riquadri, nella sua memoria locale. Un sito che aggiunge embed=1 all'indirizzo non mostra il banner: non viene conservato nulla sulla tua scelta e la visita non viene contata.",
     "moreInfoTitle": "Ulteriori informazioni",
     "moreInfoText": "Se vuoi sapere di più su come proteggiamo i tuoi dati, leggi la nostra <privacyLink>Informativa sulla privacy</privacyLink>."
   },

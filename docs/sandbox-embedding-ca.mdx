@@ -34,6 +34,27 @@ Com que WebMCP encara és un esborrany —disponible a Chrome com a prova d'orig
 Trobaràs casos d'ús concrets i exemples de crida per a cada eina a la guia de [WebMCP](/ca/docs/webmcp).
 
 
+## El Sandbox allotjat en un marc
+
+Per oferir el Sandbox dins del teu lloc sense compilar-lo, mostra la pàgina allotjada en un `iframe` i afegeix `embed=1` a l'adreça. L'idioma de la interfície surt del camí (`/ca/sandbox`, `/pt/sandbox`…), i les claus del fragment descrites a [Persistència](/ca/docs/sandbox-books-saving#persistència) funcionen després de la consulta, per exemple `?embed=1#preset=postext-guide&lang=pt-BR`:
+
+```html
+<iframe
+  src="https://postext.dev/ca/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`** (també `embed` o `embed=true`) amaga l'avís de galetes, no desa res sobre el consentiment i deixa la visita fora dels comptes de pàgines vistes del lloc: l'avís correspon a la pàgina que allotja el marc. La marca dura el que dura la sessió del marc, de manera que un enllaç seguit dins del marc la conserva; `embed=0` la desactiva.
+- **Sense `embed=1`** l'avís apareix al marc i els botons funcionen: l'elecció es desa en una galeta particionada, només per al teu lloc, o, si el navegador bloqueja les galetes en marcs, en l'emmagatzematge local del marc.
+- **Emmagatzematge.** Els llibres, les fonts i els esborranys desats al marc viuen a l'emmagatzematge del navegador per a postext.dev sota el teu lloc. Els navegadors separen l'emmagatzematge d'un lloc emmarcat per cada lloc que l'incrusta, així que no es comparteix amb el que el mateix lector desa a postext.dev.
+- **Permisos.** `clipboard-read; clipboard-write` permet copiar i enganxar a l'editor i a l'editor de taules. Un `iframe` amb l'atribut `sandbox` necessita com a mínim `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: scripts i mateix origen per al Sandbox i el seu emmagatzematge, baixades per a les exportacions, finestres emergents per als enllaços que obren una altra pestanya i diàlegs modals per a les preguntes en enganxar a l'editor de taules.
+
+Per a un Sandbox al teu propi origen, amb el teu tema i les teves props, consulta [Ús independent](#ús-independent).
+
+
 ## Ús independent
 
 El Sandbox s'empaqueta com un component React dins el paquet `postext-sandbox`, que viu al monorepositori de Postext i no es publica a npm. Qualsevol aplicació React del mateix espai de treball de pnpm pot dependre'n igual que ho fa el web (`apps/web`), amb `"postext-sandbox": "workspace:*"`. Les seves dependències `peer` són React i React DOM (versió 18 o superior) i `postext`:

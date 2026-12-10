@@ -128,6 +128,13 @@ export default async function CookiePolicyPage({
 
             <section className="break-inside-avoid">
               <h2 className="font-head text-lg font-bold text-brand 2xl:text-xl">
+                {t("embeddedTitle")}
+              </h2>
+              <p className="mt-2">{t("embeddedText")}</p>
+            </section>
+
+            <section className="break-inside-avoid">
+              <h2 className="font-head text-lg font-bold text-brand 2xl:text-xl">
                 {t("moreInfoTitle")}
               </h2>
               <p className="mt-2">

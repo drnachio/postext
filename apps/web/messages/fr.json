@@ -621,7 +621,7 @@
     "metaTitle": "Politique relative aux cookies — Postext",
     "metaDescription": "Détail des cookies utilisés sur postext.dev.",
     "title": "Politique relative aux cookies",
-    "lastUpdated": "Dernière mise à jour : avril 2026",
+    "lastUpdated": "Dernière mise à jour : décembre 2026",
     "whatAreCookiesTitle": "Qu’est-ce qu’un cookie",
     "whatAreCookiesText": "Un cookie est un petit fichier texte enregistré dans votre navigateur par un site web afin de mémoriser des préférences simples d’une visite à l’autre.",
     "cookiesWeUseTitle": "Quels cookies nous utilisons",
@@ -642,6 +642,8 @@
     "categoryMarketingDesc": "Servent à afficher des contenus promotionnels pertinents. Actuellement inactifs.",
     "manageCookiesTitle": "Comment gérer ou supprimer les cookies",
     "manageCookiesText": "Vous pouvez modifier votre choix à tout moment via le bandeau cookies du site, ou supprimer directement les cookies dans les paramètres de votre navigateur.",
+    "embeddedTitle": "Postext dans un autre site",
+    "embeddedText": "Quand un autre site affiche le Sandbox dans un cadre, votre choix dans le bandeau est conservé pour ce site seulement : dans un cookie partitionné ou, si votre navigateur bloque les cookies dans les cadres, dans son stockage local. Un site qui ajoute embed=1 à l'adresse n'affiche pas le bandeau : rien n'est conservé sur votre choix et la visite n'est pas comptée.",
     "moreInfoTitle": "En savoir plus",
     "moreInfoText": "Pour en savoir plus sur la protection de vos données, consultez notre <privacyLink>Politique de confidentialité</privacyLink>."
   },

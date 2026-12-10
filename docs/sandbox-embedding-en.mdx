@@ -34,6 +34,27 @@ Because WebMCP is still a draft specification, Chrome exposes it as an origin tr
 For task examples and full call signatures, see [WebMCP](/en/docs/webmcp).
 
 
+## Hosted Sandbox in a frame
+
+To offer the Sandbox inside your own site without building it, show the hosted page in an `iframe` and add `embed=1` to its address. The interface language comes from the path (`/en/sandbox`, `/pt/sandbox`…), and the fragment keys described under [Persistence](/en/docs/sandbox-books-saving#persistence) work after the query, for example `?embed=1#preset=postext-guide&lang=pt-BR`:
+
+```html
+<iframe
+  src="https://postext.dev/en/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`** (also `embed` or `embed=true`) hides the cookie banner, stores nothing about consent and leaves the visit out of the site's page-view counts: the notice belongs to the page that hosts the frame. The mark lasts for the frame's session, so a link followed inside the frame keeps it; `embed=0` turns it off.
+- **Without `embed=1`** the banner shows in the frame and its buttons work: the choice goes into a partitioned cookie kept for your site only or, where the browser blocks cookies in frames, into the frame's local storage.
+- **Storage.** Books, fonts and drafts saved in the frame live in the browser's storage for postext.dev under your site. Browsers keep a framed site's storage apart for each embedding site, so it is not shared with what the same reader keeps at postext.dev itself.
+- **Permissions.** `clipboard-read; clipboard-write` lets copy and paste work in the editor and the table editor. An `iframe` with a `sandbox` attribute needs at least `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: scripts and same origin for the Sandbox and its storage, downloads for exports, popups for links that open a new tab, and modals for the table editor's paste prompts.
+
+For a Sandbox on your own origin, with your own theme and props, see [Standalone usage](#standalone-usage).
+
+
 ## Standalone usage
 
 The Sandbox is shipped as a workspace React package, `postext-sandbox`, inside the Postext repository rather than on npm. A React app in the same pnpm workspace can depend on it just as the website (`apps/web`) does via `"postext-sandbox": "workspace:*"`. Its peer dependencies are React 18+, React DOM 18+, and `postext`:

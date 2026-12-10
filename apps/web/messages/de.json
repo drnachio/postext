@@ -621,7 +621,7 @@
     "metaTitle": "Cookie-Richtlinie – Postext",
     "metaDescription": "Übersicht über die auf postext.dev verwendeten Cookies.",
     "title": "Cookie-Richtlinie",
-    "lastUpdated": "Zuletzt aktualisiert: April 2026",
+    "lastUpdated": "Zuletzt aktualisiert: Dezember 2026",
     "whatAreCookiesTitle": "Was ist ein Cookie?",
     "whatAreCookiesText": "Ein Cookie ist eine kleine Textdatei, die eine Website in Ihrem Browser ablegt, um grundlegende Einstellungen von Besuch zu Besuch zu speichern.",
     "cookiesWeUseTitle": "Welche Cookies wir verwenden",
@@ -642,6 +642,8 @@
     "categoryMarketingDesc": "Dienen dazu, relevante Hinweise anzuzeigen. Derzeit nicht aktiv.",
     "manageCookiesTitle": "Cookies verwalten oder löschen",
     "manageCookiesText": "Sie können Ihre Auswahl jederzeit über das Cookie-Banner anpassen oder Cookies direkt in den Einstellungen Ihres Browsers löschen.",
+    "embeddedTitle": "Postext in einer anderen Website",
+    "embeddedText": "Zeigt eine andere Website die Sandbox in einem Frame, wird Ihre Auswahl im Banner nur für diese Website gespeichert: in einem partitionierten Cookie oder, wenn Ihr Browser Cookies in Frames blockiert, in seinem lokalen Speicher. Eine Website, die embed=1 an die Adresse anhängt, zeigt kein Banner: Über Ihre Auswahl wird nichts gespeichert, und der Besuch wird nicht gezählt.",
     "moreInfoTitle": "Weitere Informationen",
     "moreInfoText": "Mehr darüber, wie wir Ihre Daten schützen, lesen Sie in unserer <privacyLink>Datenschutzerklärung</privacyLink>."
   },

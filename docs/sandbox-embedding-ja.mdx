@@ -34,6 +34,27 @@ WebMCPはまだ策定中の仕様であり、Chromeではオリジントライ�
 具体的な依頼例や各ツールの呼び出し方は、[WebMCP](/ja/docs/webmcp)のページで解説しています。
 
 
+## ホスト版 Sandbox をフレームに埋め込む
+
+自分のサイトで Sandbox をビルドせずに提供するには、ホストされたページを `iframe` で表示し、アドレスに `embed=1` を付けます。インターフェースの言語はパス（`/ja/sandbox`、`/pt/sandbox`…）で決まり、[作業内容の保存](/ja/docs/sandbox-books-saving#作業内容の保存)で説明しているフラグメントのキーもクエリの後ろでそのまま使えます。例：`?embed=1#preset=postext-guide&lang=pt-BR`
+
+```html
+<iframe
+  src="https://postext.dev/ja/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`**（`embed` や `embed=true` も可）を付けると、Cookie バナーは表示されず、同意に関する情報は何も保存されず、訪問はサイトのページビュー集計から外れます。告知はフレームを置くページ側の責任です。この指定はフレームのセッション中有効なので、フレーム内でリンクをたどっても保たれます。`embed=0` で解除できます。
+- **`embed=1` を付けない場合**、バナーはフレーム内に表示され、ボタンも正しく動作します。選択はあなたのサイト専用のパーティション化された Cookie に、ブラウザーがフレーム内の Cookie をブロックしている場合はフレームのローカルストレージに保存されます。
+- **ストレージ。** フレーム内で保存した本・フォント・下書きは、あなたのサイトの下にある postext.dev 用のブラウザーストレージに置かれます。ブラウザーは埋め込まれたサイトのストレージを埋め込み元のサイトごとに分けるため、同じ読者が postext.dev 本体で保存した内容とは共有されません。
+- **権限。** `clipboard-read; clipboard-write` を指定すると、エディターと表エディターでコピー＆ペーストが使えます。`sandbox` 属性を付けた `iframe` には少なくとも `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals` が必要です。scripts と same-origin は Sandbox 本体とストレージ、downloads は書き出し、popups は新しいタブで開くリンク、modals は表エディターで貼り付けるときの確認のためです。
+
+自分のオリジンで、独自のテーマや props を使って Sandbox を動かす方法は、[単体での利用](#単体での利用)を参照してください。
+
+
 ## 単体での利用
 
 Sandboxは`postext-sandbox`というReactパッケージとして提供されています。npmには公開されていないため、postextリポジトリ内の同一pnpmワークスペースにあるReactアプリケーション（Webサイトの`apps/web`など）から`"postext-sandbox": "workspace:*"`として参照します。ピア依存関係はReact 18以降、React DOM 18以降、および`postext`です。

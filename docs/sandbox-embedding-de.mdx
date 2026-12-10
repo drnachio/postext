@@ -34,6 +34,27 @@ Da WebMCP noch ein Spezifikationsentwurf ist, stellt Chrome die Schnittstelle al
 Auf der Seite [WebMCP](/de/docs/webmcp) finden Sie konkrete Aufgabenbeispiele und die vollständige Übersicht aller Werkzeugaufrufe.
 
 
+## Die gehostete Sandbox in einem Frame
+
+Um die Sandbox in Ihrer eigenen Website anzubieten, ohne sie zu bauen, zeigen Sie die gehostete Seite in einem `iframe` und hängen `embed=1` an ihre Adresse an. Die Sprache der Oberfläche kommt aus dem Pfad (`/de/sandbox`, `/pt/sandbox`…), und die unter [Speichern](/de/docs/sandbox-books-saving#speichern) beschriebenen Fragment-Schlüssel funktionieren hinter der Abfrage, zum Beispiel `?embed=1#preset=postext-guide&lang=pt-BR`:
+
+```html
+<iframe
+  src="https://postext.dev/de/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`** (auch `embed` oder `embed=true`) blendet das Cookie-Banner aus, speichert nichts zur Einwilligung und lässt den Besuch aus den Seitenaufruf-Zählungen der Website heraus: Der Hinweis ist Sache der Seite, die den Frame einbettet. Die Markierung gilt für die Sitzung des Frames, ein im Frame gefolgter Link behält sie also; `embed=0` schaltet sie ab.
+- **Ohne `embed=1`** erscheint das Banner im Frame, und seine Schaltflächen funktionieren: Die Auswahl landet in einem partitionierten Cookie, das nur für Ihre Website gilt, oder, wenn der Browser Cookies in Frames blockiert, im lokalen Speicher des Frames.
+- **Speicher.** Bücher, Schriften und Entwürfe, die im Frame gespeichert werden, liegen im Browserspeicher für postext.dev unter Ihrer Website. Browser trennen den Speicher einer eingebetteten Website für jede einbettende Website, er wird also nicht mit dem geteilt, was derselbe Leser auf postext.dev selbst ablegt.
+- **Berechtigungen.** `clipboard-read; clipboard-write` ermöglicht Kopieren und Einfügen im Editor und im Tabelleneditor. Ein `iframe` mit `sandbox`-Attribut braucht mindestens `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: Skripte und gleicher Ursprung für die Sandbox und ihren Speicher, Downloads für Exporte, Pop-ups für Links, die einen neuen Tab öffnen, und modale Dialoge für die Rückfragen beim Einfügen im Tabelleneditor.
+
+Für eine Sandbox auf Ihrem eigenen Ursprung, mit eigenem Theme und eigenen Props, siehe [Eigenständige Verwendung](#eigenständige-verwendung).
+
+
 ## Eigenständige Verwendung
 
 Die Sandbox ist als React-Paket `postext-sandbox` direkt im Postext-Repository enthalten und wird nicht über npm veröffentlicht. Eine React-Anwendung im selben pnpm-Workspace bindet sie genauso ein wie die Website (`apps/web`), nämlich über `"postext-sandbox": "workspace:*"`. Als Peer-Abhängigkeiten benötigt das Paket React und React DOM (ab Version 18) sowie `postext`:

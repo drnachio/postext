@@ -621,7 +621,7 @@
     "metaTitle": "Cookieポリシー — Postext",
     "metaDescription": "postext.devで使用しているCookieの詳細を説明します。",
     "title": "Cookieポリシー",
-    "lastUpdated": "最終更新日：2026年4月",
+    "lastUpdated": "最終更新日：2026年12月",
     "whatAreCookiesTitle": "Cookieとは",
     "whatAreCookiesText": "Cookieとは、ウェブサイトを閲覧した際にブラウザーへ保存される小さなテキストファイルのことです。次回の訪問時にも基本的な設定を引き継ぐために使われます。",
     "cookiesWeUseTitle": "使用しているCookie",
@@ -642,6 +642,8 @@
     "categoryMarketingDesc": "関連性の高い案内を表示するためのCookieです。現在は無効です。",
     "manageCookiesTitle": "Cookieの管理・削除方法",
     "manageCookiesText": "Cookieバナーからいつでも選択内容を変更できます。また、お使いのブラウザーの設定画面からCookieを直接削除することも可能です。",
+    "embeddedTitle": "他のウェブサイト内の Postext",
+    "embeddedText": "他のウェブサイトがフレーム（iframe）内に Sandbox を表示する場合、バナーでの選択はそのサイト専用に保存されます。保存先はパーティション化された Cookie、またはブラウザーがフレーム内の Cookie をブロックしている場合はそのローカルストレージです。アドレスに embed=1 を付けたサイトではバナーは表示されず、選択に関する情報は何も保存されず、訪問も集計されません。",
     "moreInfoTitle": "詳しい情報",
     "moreInfoText": "データ保護の取り組みについては、<privacyLink>プライバシーポリシー</privacyLink>もあわせてご覧ください。"
   },

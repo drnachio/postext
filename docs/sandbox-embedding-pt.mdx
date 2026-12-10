@@ -34,6 +34,27 @@ Como o WebMCP ainda é uma especificação em rascunho, o Chrome o disponibiliza
 Para exemplos práticos de pedidos e assinaturas completas de chamada, consulte [WebMCP](/pt/docs/webmcp).
 
 
+## O Sandbox hospedado em um frame
+
+Para oferecer o Sandbox dentro do seu próprio site sem compilá-lo, mostre a página hospedada em um `iframe` e acrescente `embed=1` ao endereço. O idioma da interface vem do caminho (`/pt/sandbox`, `/en/sandbox`…), e as chaves do fragmento descritas em [Persistência](/pt/docs/sandbox-books-saving#persistência) funcionam depois da consulta, por exemplo `?embed=1#preset=postext-guide&lang=pt-BR`:
+
+```html
+<iframe
+  src="https://postext.dev/pt/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`** (também `embed` ou `embed=true`) esconde o aviso de cookies, não guarda nada sobre o consentimento e deixa a visita fora das contagens de páginas vistas do site: o aviso cabe à página que hospeda o frame. A marca dura enquanto durar a sessão do frame, então um link seguido dentro do frame a mantém; `embed=0` a desliga.
+- **Sem `embed=1`** o aviso aparece no frame e seus botões funcionam: a escolha vai para um cookie particionado, só do seu site, ou, se o navegador bloqueia cookies em frames, para o armazenamento local do frame.
+- **Armazenamento.** Livros, fontes e rascunhos salvos no frame ficam no armazenamento do navegador para postext.dev sob o seu site. Os navegadores separam o armazenamento de um site em frame para cada site que o incorpora, então ele não é compartilhado com o que o mesmo leitor guarda no próprio postext.dev.
+- **Permissões.** `clipboard-read; clipboard-write` permite copiar e colar no editor e no editor de tabelas. Um `iframe` com atributo `sandbox` precisa de pelo menos `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: scripts e mesma origem para o Sandbox e seu armazenamento, downloads para as exportações, pop-ups para links que abrem outra aba e modais para as perguntas ao colar no editor de tabelas.
+
+Para um Sandbox na sua própria origem, com o seu tema e as suas props, veja [Uso independente](#uso-independente).
+
+
 ## Uso independente
 
 O Sandbox é distribuído como um pacote React dentro do repositório do Postext, chamado `postext-sandbox`, e não é publicado no npm. Um aplicativo React no mesmo workspace do pnpm pode depender dele exatamente como o site (`apps/web`) faz, declarando `"postext-sandbox": "workspace:*"`. Suas dependências de pares são React 18+, React DOM 18+ e `postext`:
