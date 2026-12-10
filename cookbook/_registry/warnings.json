@@ -3720,6 +3720,68 @@
       }
     }
   },
+  "pictureOverResolved": {
+    "source": "sandbox",
+    "label": {
+      "en": "Picture far above print resolution",
+      "es": "Imagen muy por encima de la resolución de imprenta",
+      "ca": "Imatge molt per sobre de la resolució d’impremta",
+      "zh": "图片分辨率远超印刷所需",
+      "ar": "صورة تفوق دقة الطباعة بكثير",
+      "ja": "印刷解像度を大きく超える画像",
+      "pt": "Imagem muito acima da resolução de impressão",
+      "fr": "Image bien au-delà de la résolution d’impression",
+      "de": "Bild weit über der Druckauflösung",
+      "it": "Immagine molto oltre la risoluzione di stampa",
+      "el": "Εικόνα πολύ πάνω από την ανάλυση εκτύπωσης",
+      "ru": "Разрешение изображения намного выше печатного"
+    },
+    "cause": {
+      "en": "A picture, or a photo embedded in an SVG figure, prints at more than twice the press resolution and holds millions of pixels print does not need. Every preview decodes them all, and a heavy book can run out of memory and lose figures.",
+      "es": "Una imagen, o una foto incrustada en una figura SVG, se imprime a más del doble de la resolución de imprenta y lleva millones de píxeles que la impresión no necesita. Todas las vistas previas los decodifican, y un libro pesado puede quedarse sin memoria y perder figuras.",
+      "ca": "Una imatge, o una foto incrustada en una figura SVG, s’imprimeix a més del doble de la resolució d’impremta i porta milions de píxels que la impressió no necessita. Totes les previsualitzacions els descodifiquen, i un llibre pesant es pot quedar sense memòria i perdre figures.",
+      "zh": "某张图片或嵌入 SVG 图中的照片，其印刷分辨率超过印刷所需的两倍，带有数百万印刷用不到的像素。每个预览都要解码这些像素，较大的书可能因内存不足而丢失图片。",
+      "ar": "صورة، أو صورة فوتوغرافية مضمَّنة في شكل SVG، تُطبع بأكثر من ضعف دقة الطباعة وتحمل ملايين النقاط التي لا تحتاجها الطباعة. كل معاينة تفك ترميزها كلها، وقد ينفد الذاكرة في كتاب ثقيل فتضيع بعض الأشكال.",
+      "ja": "画像、または SVG 図版に埋め込まれた写真が、印刷解像度の 2 倍を超える解像度で印刷され、印刷に不要な数百万ピクセルを抱えています。プレビューはすべてをデコードするため、重い本ではメモリが足りなくなり図版が欠けることがあります。",
+      "pt": "Uma imagem, ou uma foto incorporada a uma figura SVG, é impressa com mais do dobro da resolução de impressão e carrega milhões de pixels de que a impressão não precisa. Todas as prévias os decodificam, e um livro pesado pode ficar sem memória e perder figuras.",
+      "fr": "Une image, ou une photo intégrée à une figure SVG, s’imprime à plus du double de la résolution d’impression et porte des millions de pixels dont l’impression n’a pas besoin. Chaque aperçu les décode tous, et un livre lourd peut manquer de mémoire et perdre des figures.",
+      "de": "Ein Bild oder ein in eine SVG-Abbildung eingebettetes Foto wird mit mehr als der doppelten Druckauflösung gedruckt und trägt Millionen Pixel, die der Druck nicht braucht. Jede Vorschau dekodiert sie alle, und einem schweren Buch kann der Speicher ausgehen, sodass Abbildungen fehlen.",
+      "it": "Un’immagine, o una foto incorporata in una figura SVG, si stampa a più del doppio della risoluzione di stampa e porta milioni di pixel che la stampa non usa. Ogni anteprima li decodifica tutti, e un libro pesante può esaurire la memoria e perdere figure.",
+      "el": "Μια εικόνα, ή μια φωτογραφία ενσωματωμένη σε σχήμα SVG, τυπώνεται σε πάνω από το διπλάσιο της ανάλυσης εκτύπωσης και κουβαλά εκατομμύρια εικονοστοιχεία που η εκτύπωση δεν χρειάζεται. Κάθε προεπισκόπηση τα αποκωδικοποιεί όλα, και σε ένα βαρύ βιβλίο μπορεί να τελειώσει η μνήμη και να χαθούν σχήματα.",
+      "ru": "Изображение или фотография внутри SVG-рисунка печатается с разрешением более чем вдвое выше печатного и несёт миллионы пикселей, которые печати не нужны. Каждый предпросмотр декодирует их все, и в тяжёлой книге может не хватить памяти, так что рисунки пропадут."
+    },
+    "fix": {
+      "en": "Export the picture, or the photos inside the SVG, at about the press resolution (300 ppi by default) at the size they print. The warning gives the megapixels that would do.",
+      "es": "Exporta la imagen, o las fotos del SVG, a la resolución de imprenta (300 ppp por defecto) al tamaño al que se imprimen. El aviso indica cuántos megapíxeles bastarían.",
+      "ca": "Exporta la imatge, o les fotos de l’SVG, a la resolució d’impremta (300 ppp per defecte) a la mida a què s’imprimeixen. L’avís indica quants megapíxels n’hi hauria prou.",
+      "zh": "按印刷尺寸以印刷分辨率（默认 300 ppi）导出图片或 SVG 中的照片。警告会给出足够的百万像素数。",
+      "ar": "صدّر الصورة، أو الصور داخل SVG، بدقة الطباعة (300 ppi افتراضيًا) وبالحجم الذي تُطبع به. يذكر التحذير عدد الميغابكسل الكافي.",
+      "ja": "画像、または SVG 内の写真を、印刷サイズで印刷解像度（既定 300 ppi）に合わせて書き出してください。警告に必要十分なメガピクセル数が示されます。",
+      "pt": "Exporte a imagem, ou as fotos do SVG, na resolução de impressão (300 ppi por padrão) no tamanho em que são impressas. O aviso indica quantos megapixels bastariam.",
+      "fr": "Exportez l’image, ou les photos du SVG, à la résolution d’impression (300 ppp par défaut) à la taille où elles s’impriment. L’avertissement indique combien de mégapixels suffiraient.",
+      "de": "Exportieren Sie das Bild oder die Fotos im SVG in Druckauflösung (standardmäßig 300 ppi) in der Größe, in der sie gedruckt werden. Die Warnung nennt, wie viele Megapixel genügen.",
+      "it": "Esporta l’immagine, o le foto dell’SVG, alla risoluzione di stampa (300 ppi per impostazione predefinita) alla dimensione a cui si stampano. L’avviso indica quanti megapixel basterebbero.",
+      "el": "Εξάγετε την εικόνα, ή τις φωτογραφίες του SVG, στην ανάλυση εκτύπωσης (300 ppi εξ ορισμού) στο μέγεθος που τυπώνονται. Η προειδοποίηση δείχνει πόσα megapixel αρκούν.",
+      "ru": "Экспортируйте изображение или фотографии внутри SVG с печатным разрешением (по умолчанию 300 ppi) в том размере, в котором они печатаются. В предупреждении указано, сколько мегапикселей достаточно."
+    },
+    "docs": {
+      "slug": "document-format-resources",
+      "heading": {
+        "en": "Resources",
+        "es": "Recursos",
+        "ca": "Recursos",
+        "zh": "资源",
+        "ar": "الموارد",
+        "ja": "リソース",
+        "pt": "Recursos",
+        "fr": "Ressources",
+        "de": "Ressourcen",
+        "it": "Risorse",
+        "el": "Πόροι",
+        "ru": "Ресурсы"
+      }
+    }
+  },
   "storageUnavailable": {
     "source": "sandbox",
     "label": {
