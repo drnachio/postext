@@ -9,24 +9,28 @@
 // numbers, the same on every host, so the CLI sets a book the same
 // wherever it runs.
 //
-// Skia's context stays: it paints, and it still measures what this module
-// does not take yet (#1943): right-to-left runs, scripts other than Latin,
-// Greek and Cyrillic, a character the face lacks (Skia falls back glyph by
-// glyph), and a context set to another baseline or alignment. Everything
-// else is answered here, with the numbers Skia gives on macOS, where its
-// widths are the font's design advances:
+// Skia's context stays: it paints, and it still measures a run with a
+// character no face of its font list has (Skia falls back to the OS's
+// fonts, glyph by glyph) and settings this module does not read (letter
+// spacing not in px). Everything else is answered here, with the numbers
+// Skia gives on macOS, where its widths are the font's design advances:
 //
-//   width                 the advances, GPOS kerning included, plus
+//   width                 the advances, GPOS and legacy `kern` kerning
+//                         included, of the runs of `textRuns.ts`, plus
 //                         letter spacing after every grapheme (the last
 //                         too, none for an invisible character) and word
 //                         spacing after every U+0020; letter spacing
 //                         turns the optional ligatures off
-//   actualBoundingBox*    the outlines' box (`glyf` / `CFF` bounds)
-//   fontBoundingBox*      `hhea` ascender and descender, whole pixels
+//   actualBoundingBox*    the outlines' box (`glyf` / `CFF` bounds), from
+//                         the alignment point and the baseline asked for
+//   fontBoundingBox*      `hhea` ascender and descender of the first face,
+//                         whole pixels, from the baseline asked for
 
+import { legacyPairKerning } from './legacyKern';
 import { fontStringFamilies, parseFontString } from 'postext';
-import { HB_CLASS_INVISIBLE, HB_CLASS_SPACE, instantiateHarfBuzzSync, type HarfBuzz, type HbFeatureSet, type HbFontHandle, type HbRunMeasure } from 'postext-pdf';
+import { instantiateHarfBuzzSync, type HarfBuzz, type HbFeatureSet, type HbFontHandle, type HbRunMeasure } from 'postext-pdf';
 import { matchedFace } from './skia';
+import { textRuns, visualOrder, type TextRun, type TextRuns } from './textRuns';
 
 /** A face measured with HarfBuzz, as Skia holds it: under the family, the
  *  weight and the slant it was registered with. */
@@ -43,6 +47,8 @@ interface MeasuredFace {
   coverage?: Uint8Array;
   /** Past the BMP. */
   astral?: Map<number, boolean>;
+  /** The legacy `kern` table's pairs, read on first use (null: none). */
+  pairKern?: ((left: number, right: number) => number) | null;
 }
 
 const faces = new Map<string, MeasuredFace[]>();
@@ -88,6 +94,14 @@ export function noteMeasuredFace(family: string, weight: number, style: 'normal'
   resolvedCache.clear();
 }
 
+function pairKerning(face: MeasuredFace): ((left: number, right: number) => number) | null {
+  if (face.pairKern === undefined) {
+    const pairs = legacyPairKerning(face.bytes);
+    face.pairKern = pairs ? (left, right) => pairs.get(left * 65536 + right) ?? 0 : null;
+  }
+  return face.pairKern;
+}
+
 function opened(face: MeasuredFace): HbFontHandle {
   if (!face.handle) face.handle = hb().openFont(face.bytes, face);
   return face.handle;
@@ -107,31 +121,6 @@ function covers(face: MeasuredFace, cp: number): boolean {
   let has = face.astral.get(cp);
   if (has === undefined) face.astral.set(cp, (has = hb().hasGlyph(opened(face), cp)));
   return has;
-}
-
-// ---------------------------------------------------------------------------
-// What a run must be for this measurer to answer for it
-// ---------------------------------------------------------------------------
-
-/** Characters drawn with no glyph and no advance (soft hyphen, zero-width
- *  space and joiners, bidi marks, variation selectors…), which letter
- *  spacing skips. */
-const INVISIBLE = /\p{Default_Ignorable_Code_Point}/u;
-
-/** The scripts this measurer takes (#1942): Latin, Greek and Cyrillic,
- *  with the punctuation, symbols and marks they are set with. The others
- *  stay with Skia until #1943. */
-function inScope(cp: number): boolean {
-  return cp < 0x0590 // Latin, IPA, spacing modifiers, marks, Greek, Cyrillic, Armenian
-    || (cp >= 0x1d00 && cp < 0x2c00) // phonetic extensions, Latin and Greek extended, punctuation, symbols
-    || (cp >= 0x2c60 && cp < 0x2c80) // Latin extended-C
-    || (cp >= 0x2de0 && cp < 0x2e80) // Cyrillic extended-A, supplemental punctuation
-    || (cp >= 0xa640 && cp < 0xa6a0) // Cyrillic extended-B
-    || (cp >= 0xa720 && cp < 0xa800) // Latin extended-D
-    || (cp >= 0xab30 && cp < 0xab70) // Latin extended-E
-    || (cp >= 0xfb00 && cp < 0xfb07) // Latin ligatures
-    || (cp >= 0xfe00 && cp < 0xfe10) // variation selectors
-    || (cp >= 0xfe20 && cp < 0xfe30); // combining half marks
 }
 
 // ---------------------------------------------------------------------------
@@ -171,10 +160,13 @@ function stateOf(ctx: object): ContextState {
 
 /** A face, a size and how to shape, resolved once per set of settings. */
 interface Resolved {
-  faces: MeasuredFace[];
+  /** The face of every family of the font list Skia holds, in its order:
+   *  a character takes the first that has it. */
+  stack: MeasuredFace[];
   face: MeasuredFace;
   px: number;
   features: HbFeatureSet | null;
+  kerning: boolean;
   language: number;
   letterSpacingPx: number;
   wordSpacingPx: number;
@@ -214,18 +206,20 @@ function resolve(state: ContextState): Resolved | null {
   const letterSpacingPx = pxOf(state.letterSpacing);
   const wordSpacingPx = pxOf(state.wordSpacing);
   if (request && size && letterSpacingPx !== undefined && wordSpacingPx !== undefined) {
-    // The first family listed that Skia holds faces of: the one it draws
-    // the text in (a character it lacks sends the run back to Skia).
-    const family = fontStringFamilies(state.font).find((f) => faces.has(f.toLowerCase()));
-    const list = family ? faces.get(family.toLowerCase())! : undefined;
-    const face = list ? matchedFace(list, request.weight, request.style) : undefined;
-    if (list && face) {
+    const stack: MeasuredFace[] = [];
+    for (const family of fontStringFamilies(state.font)) {
+      const list = faces.get(family.toLowerCase());
+      const face = list ? matchedFace(list, request.weight, request.style) : undefined;
+      if (face && !stack.includes(face)) stack.push(face);
+    }
+    if (stack.length > 0) {
       const lang = state.lang === 'inherit' || state.lang === '' ? '' : state.lang;
       out = {
-        faces: list,
-        face,
+        stack,
+        face: stack[0]!,
         px: Number(size[1]),
         features: features(state.fontKerning !== 'none', letterSpacingPx === 0),
+        kerning: state.fontKerning !== 'none',
         language: lang ? hb().language(lang) : 0,
         letterSpacingPx,
         wordSpacingPx,
@@ -240,59 +234,76 @@ function resolve(state: ContextState): Resolved | null {
 // measureText
 // ---------------------------------------------------------------------------
 
-const LATIN = /\p{sc=Latn}/u;
-const GREEK = /\p{sc=Grek}/u;
-const CYRILLIC = /\p{sc=Cyrl}/u;
-
-/** A run of one script, shaped apart as a canvas shapes it. */
-interface ScriptRun {
-  from: number;
-  to: number;
-  script: string;
+/** The baselines a context measures from, as an offset below the
+ *  alphabetic one, px (Skia's, read on macOS). */
+function baselineShift(baseline: string, r: Resolved): number | undefined {
+  const face = r.face;
+  const upem = opened(face).upem;
+  const ascent = Math.round((face.ascender * r.px) / upem);
+  const descent = Math.round((face.descender * r.px) / upem);
+  // The em box, split as the ascender and descender split the font box.
+  const emTop = (r.px * face.ascender) / (face.ascender + face.descender || 1);
+  switch (baseline) {
+    case 'alphabetic': return 0;
+    case 'ideographic': return -descent;
+    case 'hanging': return 0.8 * ascent;
+    case 'top': return emTop;
+    case 'middle': return emTop - r.px / 2;
+    case 'bottom': return emTop - r.px;
+    default: return undefined;
+  }
 }
 
-/** A measured text, its runs and character classes: what its width was
- *  made of, kept for its ink box. */
-interface Prepared {
-  text: string;
-  runs: ScriptRun[];
-  classes: Uint8Array;
+/** Where the alignment point stands from the text's left end, as a
+ *  share of its width. */
+function alignShare(align: string, rtl: boolean): number | undefined {
+  switch (align) {
+    case 'left': return 0;
+    case 'right': return 1;
+    case 'center': return 0.5;
+    case 'start': return rtl ? 1 : 0;
+    case 'end': return rtl ? 0 : 1;
+    default: return undefined;
+  }
 }
 
-/** TextMetrics of a run measured here; the ink box is shaped again only
+/** TextMetrics of a text measured here; the ink box is shaped again only
  *  when someone reads it. */
 class FontFileMetrics {
   private ink?: { left: number; right: number; ascent: number; descent: number };
 
   constructor(
     readonly width: number,
-    private readonly prepared: Prepared,
+    private readonly text: string,
+    private readonly runs: TextRuns,
     private readonly resolved: Resolved,
+    private readonly align: number,
+    private readonly shift: number,
   ) {}
 
   private inkBox(): { left: number; right: number; ascent: number; descent: number } {
     if (!this.ink) {
       const r = this.resolved;
-      const font = opened(r.face);
-      const k = r.px / font.upem;
       let x = 0;
       let left = Infinity;
       let right = -Infinity;
       let top = -Infinity;
       let bottom = Infinity;
-      for (const run of this.prepared.runs) {
-        const m = shapeRun(r, this.prepared, run, true);
+      for (const run of visualOrder(this.runs.runs)) {
+        const m = shapeRun(r, this.text, this.runs, run, true);
+        const k = r.px / opened(r.stack[run.face]!).upem;
         if (!Number.isNaN(m.inkLeft)) {
-          left = Math.min(left, x + m.inkLeft);
-          right = Math.max(right, x + m.inkRight);
-          top = Math.max(top, m.inkTop);
-          bottom = Math.min(bottom, m.inkBottom);
+          left = Math.min(left, x + m.inkLeft * k);
+          right = Math.max(right, x + m.inkRight * k);
+          top = Math.max(top, m.inkTop * k);
+          bottom = Math.min(bottom, m.inkBottom * k);
         }
-        x += m.advance;
+        x += m.advance * k;
       }
+      const origin = this.align * this.width;
       this.ink = left === Infinity
-        ? { left: 0, right: 0, ascent: 0, descent: 0 }
-        : { left: -left * k, right: right * k, ascent: top * k, descent: -bottom * k };
+        ? { left: origin, right: -origin, ascent: -this.shift, descent: this.shift }
+        : { left: origin - left, right: right - origin, ascent: top - this.shift, descent: -bottom + this.shift };
     }
     return this.ink;
   }
@@ -303,21 +314,24 @@ class FontFileMetrics {
   get actualBoundingBoxDescent(): number { return this.inkBox().descent; }
   get fontBoundingBoxAscent(): number {
     const r = this.resolved;
-    return Math.round((r.face.ascender * r.px) / opened(r.face).upem);
+    return Math.round((r.face.ascender * r.px) / opened(r.face).upem) - this.shift;
   }
   get fontBoundingBoxDescent(): number {
     const r = this.resolved;
-    return Math.round((r.face.descender * r.px) / opened(r.face).upem);
+    return Math.round((r.face.descender * r.px) / opened(r.face).upem) + this.shift;
   }
 }
 
-function shapeRun(r: Resolved, p: Prepared, run: ScriptRun, ink: boolean): HbRunMeasure {
-  const font = opened(r.face);
+function shapeRun(r: Resolved, text: string, p: TextRuns, run: TextRun, ink: boolean): HbRunMeasure {
+  const face = r.stack[run.face]!;
+  const font = opened(face);
   const units = font.upem / r.px;
-  return hb().measure(font, p.text, {
+  return hb().measure(font, text, {
     from: run.from,
     to: run.to,
-    script: hb().script(run.script),
+    script: run.script ? hb().script(run.script) : undefined,
+    rtl: run.rtl,
+    pairKern: r.kerning ? (pairKerning(face) ?? undefined) : undefined,
     language: r.language,
     features: r.features,
     letterSpacing: r.letterSpacingPx * units,
@@ -327,66 +341,27 @@ function shapeRun(r: Resolved, p: Prepared, run: ScriptRun, ink: boolean): HbRun
   });
 }
 
-/** Characters a canvas cuts a run at: no kerning and no ligature across
- *  them (soft hyphen, zero-width space, BOM, bidi marks and controls).
- *  ZWJ, ZWNJ, WJ and variation selectors stay inside a run. */
-const RUN_BREAK = /[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/;
+const SEPARATORS = /[\u2028\u2029]/;
+const SEPARATORS_ALL = /[\u2028\u2029]/g;
 
-/**
- * `text` cut into runs of one script and classed for spacing, or
- * undefined when it holds a character this measurer leaves to Skia.
- * Characters of no script (punctuation, digits, spaces, marks) join the
- * run before them; those that open a run join the next script. A run
- * also ends at a {@link RUN_BREAK}, which belongs to no run.
- */
-function prepare(face: MeasuredFace, text: string): Prepared | undefined {
-  const classes = new Uint8Array(text.length);
-  const runs: { from: number; to: number; script?: string }[] = [];
-  let current: string | undefined;
-  let runFrom = 0;
-  const close = (to: number): void => {
-    if (to > runFrom) runs.push({ from: runFrom, to, script: current });
-  };
-  for (let i = 0; i < text.length; i++) {
-    const at = i;
-    let cp = text.charCodeAt(i);
-    if (cp >= 0xd800 && cp < 0xdc00 && i + 1 < text.length) {
-      const low = text.charCodeAt(i + 1);
-      if (low >= 0xdc00 && low < 0xe000) {
-        cp = 0x10000 + ((cp - 0xd800) << 10) + (low - 0xdc00);
-        i++;
-      }
-    }
-    if (cp < 0x20) {
-      // Shaped as a space; a tab takes word spacing as a space does.
-      if (cp === 0x09) classes[at] = HB_CLASS_SPACE;
-      continue;
-    }
-    if (!inScope(cp)) return undefined;
-    const ch = String.fromCodePoint(cp);
-    if (INVISIBLE.test(ch)) {
-      classes[at] = HB_CLASS_INVISIBLE;
-      if (RUN_BREAK.test(ch)) {
-        close(at);
-        runFrom = i + 1;
-      }
-      continue;
-    }
-    if (!covers(face, cp)) return undefined;
-    if (cp === 0x20) classes[at] = HB_CLASS_SPACE;
-    const script = LATIN.test(ch) ? 'Latn' : GREEK.test(ch) ? 'Grek' : CYRILLIC.test(ch) ? 'Cyrl' : undefined;
-    if (!script || script === current) continue;
-    if (current !== undefined) {
-      close(at);
-      runFrom = at;
-    } else {
-      // The runs so far held no script: they take this one.
-      for (const run of runs) run.script ??= script;
-    }
-    current = script;
-  }
-  close(text.length);
-  return { text, runs: runs.map((r) => ({ from: r.from, to: r.to, script: r.script ?? 'Latn' })), classes };
+/** The metrics of `text`, or why Skia measures it (see the top). */
+function tryMeasure(state: ContextState, given: string): FontFileMetrics | string {
+  // Skia sets a line or paragraph separator as a space, not with the
+  // face's glyph for it (Amiri's is empty).
+  const text = SEPARATORS.test(given) ? given.replace(SEPARATORS_ALL, ' ') : given;
+  const resolved = resolve(state);
+  if (!resolved) return 'font';
+  const rtl = state.direction === 'rtl';
+  const align = alignShare(state.textAlign, rtl);
+  if (align === undefined) return `align ${state.textAlign}`;
+  const shift = baselineShift(state.textBaseline, resolved);
+  if (shift === undefined) return `baseline ${state.textBaseline}`;
+  const { stack } = resolved;
+  const runs = textRuns(text, (cp) => stack.findIndex((face) => covers(face, cp)), rtl);
+  if (typeof runs === 'string') return runs;
+  let width = 0;
+  for (const run of runs.runs) width += (shapeRun(resolved, text, runs, run, false).advance * resolved.px) / opened(stack[run.face]!).upem;
+  return new FontFileMetrics(width, text, runs, resolved, align, shift);
 }
 
 /**
@@ -394,16 +369,15 @@ function prepare(face: MeasuredFace, text: string): Prepared | undefined {
  * undefined when the run is one Skia still measures (see the top).
  */
 export function measureFromFontFile(state: ContextState, text: string): FontFileMetrics | undefined {
-  if (state.direction === 'rtl') return undefined;
-  if (state.textBaseline !== 'alphabetic') return undefined;
-  if (state.textAlign !== 'start' && state.textAlign !== 'left') return undefined;
-  const resolved = resolve(state);
-  if (!resolved) return undefined;
-  const prepared = prepare(resolved.face, text);
-  if (!prepared) return undefined;
-  let advance = 0;
-  for (const run of prepared.runs) advance += shapeRun(resolved, prepared, run, false).advance;
-  return new FontFileMetrics((advance * resolved.px) / opened(resolved.face).upem, prepared, resolved);
+  const m = tryMeasure(state, text);
+  return typeof m === 'string' ? undefined : m;
+}
+
+/** Why Skia measures `text` set as `state` says; undefined when this
+ *  measurer answers. For diagnostics. */
+export function whyNotMeasured(state: ContextState, text: string): string | undefined {
+  const m = tryMeasure(state, text);
+  return typeof m === 'string' ? m : undefined;
 }
 
 /** Where the HarfBuzz binary is read from, on the first measure. */

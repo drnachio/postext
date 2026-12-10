@@ -74,6 +74,25 @@ describe('HarfBuzz measure (#1942)', () => {
     expect(Number.isNaN(hb.measure(font, '   ', { ink: true }).inkLeft)).toBe(true);
   });
 
+  it('adds pair kerning between glyphs that advance, skipping marks', () => {
+    const font = hb.openFont(GARAMOND, {});
+    const plain = hb.measure(font, 'x\u0301yz').advance;
+    const pairs: string[] = [];
+    const kerned = hb.measure(font, 'x\u0301yz', { pairKern: (l, r) => (pairs.push(`${l}:${r}`), -10) }).advance;
+    // x–y across the mark, then y–z.
+    expect(pairs).toHaveLength(2);
+    expect(kerned).toBe(plain - 20);
+  });
+
+  it('shapes right to left on request: the same advance, glyphs in drawing order', () => {
+    const font = hb.openFont(GARAMOND, {});
+    const ltr = hb.measure(font, 'Hg', { ink: true });
+    const rtl = hb.measure(font, 'Hg', { ink: true, rtl: true });
+    expect(rtl.advance).toBe(ltr.advance);
+    // `g` is drawn first: the box starts at its left bearing, not `H`'s.
+    expect(rtl.inkLeft).not.toBe(ltr.inkLeft);
+  });
+
   it('knows which characters a face maps', () => {
     const font = hb.openFont(GARAMOND, {});
     expect(hb.hasGlyph(font, 'a'.codePointAt(0)!)).toBe(true);

@@ -3,12 +3,13 @@ name: Measure parity
 # The same books, laid out by the release executable of each platform, must
 # set the same pages (#1941). The executables are built once, on Linux, as
 # the release builds them, and each runs on its own OS: Linux x64 and arm64,
-# macOS arm64 and Windows x64. Every one checks three public books twice:
+# macOS arm64 and Windows x64. Every one checks five public books (Latin,
+# Greek and Cyrillic; Arabic right to left; Japanese, #1943) twice:
 # measuring text from the font files with HarfBuzz (#1942, the default), and
 # with Skia (POSTEXT_MEASURE=skia), whose widths come from the OS font
-# backend (#1937). `postext check --json`
-# reports two digests of each layout: `lines` (every line's text, page and
-# hyphen) and `places` (where each block and line stands, to 0.01 px).
+# backend (#1937). `postext check --json` reports two digests of each
+# layout: `lines` (every line's text, page and hyphen) and `places` (where
+# each block and line stands, to 0.01 px).
 #
 # HarfBuzz's digests must agree on every platform: a difference fails the
 # run. Skia's are reported only: they differ by platform, which is the
@@ -81,6 +82,8 @@ jobs:
             apps/web/public/presets/don-quijote
             apps/web/public/presets/paradise-lost
             apps/web/public/presets/openstax-fisica
+            apps/web/public/presets/alf-layla
+            apps/web/public/presets/kokoro
       - uses: actions/download-artifact@v4
         with:
           name: measure-parity-executables
@@ -93,7 +96,7 @@ jobs:
         run: |
           chmod +x "$EXE"
           mkdir -p parity
-          for book in don-quijote paradise-lost openstax-fisica; do
+          for book in don-quijote paradise-lost openstax-fisica alf-layla kokoro; do
             for measure in harfbuzz skia; do
               out="parity/$TARGET.$measure.$book.json"
               POSTEXT_MEASURE=$measure "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true

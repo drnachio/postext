@@ -97,10 +97,10 @@ interface HbExports {
 export interface HbRunMeasure {
   /** The sum of the glyphs' advances: design advances and GPOS. */
   advance: number;
-  /** The leftmost and rightmost ink, from the run's start. */
+  /** Ink: left and right from the run's start, top and bottom from the
+   *  baseline. */
   inkLeft: number;
   inkRight: number;
-  /** The highest and lowest ink, from the baseline. */
   inkTop: number;
   inkBottom: number;
 }
@@ -110,19 +110,22 @@ export interface HbMeasureOptions {
   /** The run, as UTF-16 offsets into the text (the whole text by default). */
   from?: number;
   to?: number;
-  /** Handles from {@link HarfBuzz.script} and {@link HarfBuzz.language}; 0 or
-   *  absent: guessed from the text, none. */
+  /** From {@link HarfBuzz.script}, {@link HarfBuzz.language}; 0: guessed, none. */
   script?: number;
   language?: number;
   features?: HbFeatureSet | null;
   /** After every glyph cluster and after every space, font units. */
   letterSpacing?: number;
   wordSpacing?: number;
-  /** Per UTF-16 unit of the text: {@link HB_CLASS_INVISIBLE},
-   *  {@link HB_CLASS_SPACE}. */
+  /** Per UTF-16 unit: {@link HB_CLASS_INVISIBLE}, {@link HB_CLASS_SPACE}. */
   classes?: Uint8Array;
+  /** Kerning between two glyphs that advance (ids), font units: the
+   *  legacy `kern` table, which this HarfBuzz build skips. */
+  pairKern?: (left: number, right: number) => number;
   /** Also the box the outlines cover. */
   ink?: boolean;
+  /** Shaped right to left; glyphs come in drawing order either way. */
+  rtl?: boolean;
 }
 
 /** OpenType features encoded once in the heap for {@link HarfBuzz.measure}. */
@@ -371,7 +374,7 @@ export class HarfBuzz {
     hb.hb_buffer_set_cluster_level(buf, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS);
     hb.hb_buffer_add_utf16(buf, textPtr, n16, from, to - from);
     hb.hb_buffer_guess_segment_properties(buf);
-    hb.hb_buffer_set_direction(buf, HB_DIRECTION_LTR);
+    hb.hb_buffer_set_direction(buf, o.rtl === true ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
     if (o.script) hb.hb_buffer_set_script(buf, o.script);
     if (o.language) hb.hb_buffer_set_language(buf, o.language);
     hb.hb_shape(font.font, buf, o.features?.ptr ?? 0, o.features?.count ?? 0);
@@ -379,14 +382,15 @@ export class HarfBuzz {
     const n = hb.hb_buffer_get_length(buf);
     const positions = hb.hb_buffer_get_glyph_positions(buf, 0) >>> 2;
     const infos = hb.hb_buffer_get_glyph_infos(buf, 0) >>> 2;
-    // Glyph ids and pens first: the extents calls below may grow the heap
-    // and detach these views.
+    // Ids and pens first: extents calls may grow the heap, detaching views.
     const i32 = new Int32Array(hb.memory.buffer);
     const u32 = new Uint32Array(hb.memory.buffer);
     const letterSpacing = o.letterSpacing ?? 0;
     const wordSpacing = o.wordSpacing ?? 0;
     const classes = o.classes;
     const ink = o.ink === true;
+    const pairKern = o.pairKern;
+    let lastGid = -1;
     let pen = 0;
     let spacing = 0;
     let clusters = 0;
@@ -406,12 +410,18 @@ export class HarfBuzz {
         if ((cls & HB_CLASS_INVISIBLE) === 0) clusters++;
         if ((cls & HB_CLASS_SPACE) !== 0) spaces++;
       }
+      const gid = u32[infos + i * GLYPH_WORDS]!;
+      const xAdvance = i32[pos]!;
+      if (pairKern && xAdvance !== 0) {
+        if (lastGid >= 0) pen += pairKern(lastGid, gid);
+        lastGid = gid;
+      }
       if (ink) {
-        gids[i] = u32[infos + i * GLYPH_WORDS]!;
+        gids[i] = gid;
         pens[i] = pen + spacing + i32[pos + 2]!;
         dys[i] = i32[pos + 3]!;
       }
-      pen += i32[pos]!;
+      pen += xAdvance;
     }
     const advance = pen + clusters * letterSpacing + spaces * wordSpacing;
     const out: HbRunMeasure = { advance, inkLeft: NaN, inkRight: NaN, inkTop: NaN, inkBottom: NaN };
