@@ -1243,6 +1243,7 @@ describe("package subpath exports", () => {
       "legacyPairKerning",
       "loadHarfBuzz",
       "measureFromFontFile",
+      "measureWithFontFiles",
       "noteMeasuredFace",
       "scriptOf",
       "setFontFileMeasureEnabled",

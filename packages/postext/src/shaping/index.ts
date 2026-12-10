@@ -9,4 +9,5 @@ export * from './woff2.js';
 export * from './textRuns.js';
 export * from './fontTables.js';
 export { DEFAULT_STATE, fontFileMeasureInstalled, setFontFileMeasureEnabled, forgetMeasuredFaces, hasMeasuredFaces, installFontFileMeasure, measureFromFontFile, noteMeasuredFace, useHarfBuzz, whyNotMeasured, type ContextState, type MeasuredFaceOptions } from './fontFileMeasure.js';
+export { measureWithFontFiles, type MeasureWithFontFilesOptions, type MeasuringCanvasKind } from './measuringCanvas.js';
 export { legacyPairKerning, type PairKerning } from './legacyKern.js';
