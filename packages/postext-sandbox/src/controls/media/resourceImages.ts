@@ -313,17 +313,48 @@ export async function ensureResourceImageUrls(
   return changed;
 }
 
+/** The order {@link ensureResourceImages} decodes in, and what it says as
+ *  it goes (#1933): a heavy book takes a minute to decode whole, and the
+ *  page on screen should not wait for the rest. */
+export interface DecodeOrder {
+  /** Asked before each decode: a resource's rank, lower first (ties keep
+   *  the list's order). Asked afresh each time, so what came into view
+   *  meanwhile goes ahead. */
+  ranking?: () => (r: Resource) => number;
+  /** Told after each image is registered, with its resource. */
+  onImage?: (r: Resource) => void;
+}
+
+/** The index in `pending` of the resource to decode next. */
+function nextIndex(pending: readonly Resource[], rank: ((r: Resource) => number) | undefined): number {
+  if (!rank) return 0;
+  let best = 0;
+  let bestRank = Infinity;
+  for (let i = 0; i < pending.length; i++) {
+    const k = rank(pending[i]!);
+    if (k < bestRank) {
+      best = i;
+      bestRank = k;
+    }
+  }
+  return best;
+}
+
 /** Ensure every image-bearing resource has its decoded image registered,
  *  recolouring SVGs to `inkHex` when set (single-ink diagrams). Returns true
  *  if at least one image was (re)registered, so the caller can trigger a
- *  repaint. Safe to call repeatedly. */
+ *  repaint. Safe to call repeatedly. `order`: which go first, and a word
+ *  after each (see {@link DecodeOrder}). */
 export async function ensureResourceImages(
   resources: Resource[],
   inkHex: string | null = null,
   options?: SvgImageOptions,
+  order?: DecodeOrder,
 ): Promise<boolean> {
   let changed = false;
-  for (const r of resources) {
+  const pending = [...resources];
+  while (pending.length > 0) {
+    const r = pending.splice(nextIndex(pending, order?.ranking?.()), 1)[0]!;
     const fileId = imageFileId(r);
     if (!fileId) continue;
     // Ink and fonts only affect SVG decodes; bitmap registrations never go
@@ -343,6 +374,7 @@ export async function ensureResourceImages(
     registerResourceImage(fileId, img, { vector: rec.contentType === 'image/svg+xml', singleInk: false });
     decoded.set(fileId, variant);
     changed = true;
+    order?.onImage?.(r);
   }
   return changed;
 }

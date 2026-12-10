@@ -7,7 +7,8 @@ import { resolveDiagramStyleConfig, resolveColorValue, resolveDebugConfig, type 
 import { ensureResourceImages } from '../../../../controls/media/resourceImages.js';
 import { type GeomSnapshot, sameStructure, type ViewMode, type FitMode, type PageGaps } from '../layoutUtils.js';
 import { buildPagesDom } from '../pageDom.js';
-import { PAINTED_PAGES_BUDGET_BYTES, MIN_PAINTED_PAGES } from './constants.js';
+import { PAINTED_PAGES_BUDGET_BYTES, MIN_PAINTED_PAGES, ON_SCREEN_REPAINT_MS, OFF_SCREEN_REPAINT_MS } from './constants.js';
+import { decodeRanking, onScreenResourceIds } from '../decodeOrder.js';
 import type { SandboxAction } from '../../../../context/SandboxContext/state.js';
 import type { PanelId } from '../../../../types/props.js';
 import type { SandboxLabels } from '../../../../types/labels.js';
@@ -96,15 +97,40 @@ export function usePagePaint(deps: UsePagePaintDeps) {
   // document unchanged and skips the paint). A decode still in flight when
   // the resources change keeps registering: the images it lands are painted
   // by the repaint of the call that supersedes it, or of the next build.
+  // The pictures of the pages on screen decode first and repaint as they
+  // land (#1933): a heavy book takes a minute to decode whole.
   useEffect(() => {
     let cancelled = false;
-    ensureResourceImages(deferredResources, diagramInkHex, { inlineFonts: inlineSvgFonts })
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let due = Infinity;
+    const repaintWithin = (ms: number) => {
+      const at = performance.now() + ms;
+      if (timer !== undefined && due <= at) return;
+      clearTimeout(timer);
+      due = at;
+      timer = setTimeout(() => {
+        timer = undefined;
+        due = Infinity;
+        if (!cancelled) setPaintKey((k) => k + 1);
+      }, ms);
+    };
+    ensureResourceImages(deferredResources, diagramInkHex, { inlineFonts: inlineSvgFonts }, {
+      ranking: () => decodeRanking(docRef.current, visiblePagesRef.current),
+      onImage: (r) => {
+        if (cancelled) return;
+        const onScreen = onScreenResourceIds(docRef.current, visiblePagesRef.current).has(r.id);
+        repaintWithin(onScreen ? ON_SCREEN_REPAINT_MS : OFF_SCREEN_REPAINT_MS);
+      },
+    })
       .then((changed) => {
+        clearTimeout(timer);
+        timer = undefined;
         if (!cancelled && changed) setPaintKey((k) => k + 1);
       })
       .catch(() => { /* leave placeholders */ });
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deferredResources, diagramInkHex, inlineSvgFonts]);
