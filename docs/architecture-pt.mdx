@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Arquitetura',
   description: 'Como funciona o motor de diagramação do Postext: árvore virtual do documento (VDT), ritmo vertical, renderizadores e estratégia de desempenho',
   lang: 'pt',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-10',
   readingTime: '29 min',
   order: 2,
   plainSummary: "Esta página abre o capô do Postext para mostrar como o motor de diagramação funciona por dentro. Primeiro, ele mede cada palavra na memória sem desenhar nada na tela, o que garante uma velocidade impressionante. Em seguida, monta um mapa completo da obra — posicionando cada linha, coluna, imagem e página — antes de renderizar um único pixel. Por fim, entrega esse mapa pronto a um renderizador para gerar visualização em canvas, HTML, PDF pronto para gráfica ou EPUB. Quando você altera o texto, o motor rediagrama as páginas reaproveitando as medidas dos parágrafos intactos, e a próxima página detalha esse processo passo a passo.",

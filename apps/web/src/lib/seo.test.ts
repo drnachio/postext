@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
@@ -7,6 +9,12 @@ import { getAllDocs } from "@/lib/docs";
 import { getAllRecipes, recipeHref } from "@/lib/cookbook/recipes";
 import type { Locale } from "@/lib/cookbook/types";
 import { SITE_URL, buildMetadata, localizedUrl, ogLocale } from "@/lib/seo";
+import {
+  INDEXNOW_HOST,
+  INDEXNOW_KEY,
+  INDEXNOW_KEY_LOCATION,
+  buildIndexNowPayloads,
+} from "@/lib/indexnow";
 
 const EXPECTED_STATIC_PATHS = [
   "",
@@ -138,5 +146,32 @@ describe("SEO: buildMetadata", () => {
       noindex: true,
     });
     expect(meta.robots).toMatchObject({ index: false, follow: false });
+  });
+});
+
+describe("SEO: IndexNow", () => {
+  it("publishes a matching static verification key file under public/", () => {
+    expect(INDEXNOW_KEY).toMatch(/^[a-f0-9]{32}$/);
+    const keyFile = path.join(process.cwd(), "public", `${INDEXNOW_KEY}.txt`);
+    expect(fs.existsSync(keyFile), `missing ${keyFile}`).toBe(true);
+    expect(fs.readFileSync(keyFile, "utf8").trim()).toBe(INDEXNOW_KEY);
+    expect(INDEXNOW_KEY_LOCATION).toBe(`${SITE_URL}/${INDEXNOW_KEY}.txt`);
+  });
+
+  it("builds deduplicated IndexNow payloads restricted to SITE_URL", () => {
+    const payloads = buildIndexNowPayloads([
+      `${SITE_URL}/es`,
+      `${SITE_URL}/es`,
+      `${SITE_URL}/en/docs/introduction`,
+      "https://example.com/ignored",
+    ]);
+    expect(payloads).toEqual([
+      {
+        host: INDEXNOW_HOST,
+        key: INDEXNOW_KEY,
+        keyLocation: INDEXNOW_KEY_LOCATION,
+        urlList: [`${SITE_URL}/es`, `${SITE_URL}/en/docs/introduction`],
+      },
+    ]);
   });
 });
