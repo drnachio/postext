@@ -202,21 +202,28 @@ function collectProps(attrs: Record<string, string>): Map<string, string> {
   const props = new Map<string, string>();
   for (const [k, v] of Object.entries(attrs)) if (STYLE_PROPS.has(k)) props.set(k, v);
   const style = attrs['style'];
-  if (style) {
-    for (const decl of style.split(';')) {
-      const colon = decl.indexOf(':');
-      if (colon < 0) {
-        if (decl.trim() !== '') unsupported('style syntax');
-        continue;
-      }
-      const name = decl.slice(0, colon).trim().toLowerCase();
-      const value = decl.slice(colon + 1).trim().replace(/\s*!important$/i, '');
-      if (name.startsWith('-')) continue; // vendor / Inkscape prefixed
-      if (STYLE_PROPS.has(name)) props.set(name, value);
-      else if (!IGNORED_STYLE_PROPS.has(name)) unsupported(`style ${name}`);
-    }
-  }
+  if (style) for (const [name, value] of parseDeclarations(style)) props.set(name, value);
   return props;
+}
+
+/** The presentation properties a CSS declaration block sets (a `style`
+ *  attribute, or the body of a style-sheet rule), in order. Properties known
+ *  to be harmless are dropped; any other unknown one bails out. */
+export function parseDeclarations(block: string): [string, string][] {
+  const out: [string, string][] = [];
+  for (const decl of block.split(';')) {
+    const colon = decl.indexOf(':');
+    if (colon < 0) {
+      if (decl.trim() !== '') unsupported('style syntax');
+      continue;
+    }
+    const name = decl.slice(0, colon).trim().toLowerCase();
+    const value = decl.slice(colon + 1).trim().replace(/\s*!important$/i, '');
+    if (name.startsWith('-')) continue; // vendor / Inkscape prefixed
+    if (STYLE_PROPS.has(name)) out.push([name, value]);
+    else if (!IGNORED_STYLE_PROPS.has(name)) unsupported(`style ${name}`);
+  }
+  return out;
 }
 
 export function cascade(parent: Style, attrs: Record<string, string>): Style {
