@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "fillable-order-form",
-  "sourceHash": "aedf4415066b88ec9522fc28f8c306acbceb8276fa29c8f59ac62e396b6a7200",
+  "sourceHash": "a753fd926e5fd152c9ecb4ad98307f804a4e8ae77945d7c407cb9a176685beaf",
   "engine": {
-    "postext": "1.73.0",
-    "postextPdf": "1.73.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.50",
-  "capturedAt": "2026-11-10T21:25:22.994Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.348Z",
   "variants": {
     "en": {
-      "hash8": "dd2910e7",
-      "vdtHash": "0b7c35ca60fdc76c7d071b1728e98dac4cf5b71b",
+      "hash8": "226bdbcf",
+      "vdtHash": "4344a44526e3539ad801503f42a5932e12b159f5",
       "timings": {
-        "importMs": 8959,
-        "fontsMs": 159,
-        "buildMs": 171,
-        "totalMs": 12905,
+        "importMs": 3345,
+        "fontsMs": 587,
+        "buildMs": 88,
+        "totalMs": 6342,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1286,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 191674,
+          "bytes": 191670,
           "alt": "Opening page 1: Seed List and Order Form."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1286,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 90126,
+          "bytes": 90210,
           "alt": "Opening page 2: The 2027 List."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1286,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71052,
+          "bytes": 71488,
           "alt": "Page 3: WHAT YOU OWE."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1286,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 53704,
+          "bytes": 53690,
           "alt": "Opening page 4: Your Details."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "fillable-order-form.pdf",
-        "bytes": 576263,
+        "bytes": 570894,
         "pages": 4
       },
       "sandbox": {
         "file": "fillable-order-form.postext",
-        "bytes": 372332,
+        "bytes": 372338,
         "folio": "31a0037d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "9380d5491dd2e6cd",
+            "hash": "670a1985ec07a697",
             "lines": "dee20caf9a9091a3"
           }
         ]
@@ -368,6 +368,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -381,13 +391,13 @@
       }
     },
     "es": {
-      "hash8": "aa31516c",
-      "vdtHash": "f74d58304d8fc476d4424cbc9ad5e423f9b0dd5e",
+      "hash8": "14900d8a",
+      "vdtHash": "3c45823901a6eedffb9a4034f2d775557afd3edc",
       "timings": {
-        "importMs": 8977,
-        "fontsMs": 143,
-        "buildMs": 181,
-        "totalMs": 12923,
+        "importMs": 1050,
+        "fontsMs": 145,
+        "buildMs": 90,
+        "totalMs": 2932,
         "builds": 1
       },
       "specimen": {
@@ -420,7 +430,7 @@
           "h": 1286,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 201130,
+          "bytes": 201148,
           "alt": "Página de apertura 1: Lista de semillas y hoja de pedido."
         },
         {
@@ -431,7 +441,7 @@
           "h": 1286,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88326,
+          "bytes": 88392,
           "alt": "Página de apertura 2: La lista de 2027."
         },
         {
@@ -442,7 +452,7 @@
           "h": 1286,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 75800,
+          "bytes": 75902,
           "alt": "Página 3: LO QUE PAGAS."
         },
         {
@@ -453,7 +463,7 @@
           "h": 1286,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 58956,
+          "bytes": 58990,
           "alt": "Página de apertura 4: Tus datos."
         }
       ],
@@ -485,17 +495,17 @@
       },
       "pdf": {
         "file": "fillable-order-form.pdf",
-        "bytes": 577064,
+        "bytes": 570697,
         "pages": 4
       },
       "sandbox": {
         "file": "fillable-order-form.postext",
-        "bytes": 373497,
+        "bytes": 373496,
         "folio": "31a0037d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "cd11524f9792d27b",
+            "hash": "ac2defd00eece17c",
             "lines": "b48768b05d63b98c"
           }
         ]
@@ -737,6 +747,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

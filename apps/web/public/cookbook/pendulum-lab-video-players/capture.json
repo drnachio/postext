@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "pendulum-lab-video-players",
-  "sourceHash": "c4304c5da7f3e9401c20fb05a1ed0340b5a3d572b8534a3cae202aaa8cb61430",
+  "sourceHash": "a3b094e3f3b382d0b149231cea2db9524b61438e82305ecae623cf7f97051ad7",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:51:00.936Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:02.139Z",
   "variants": {
     "en": {
-      "hash8": "18f8859a",
-      "vdtHash": "d8323bc086e4138cf4d143856ad04a36ef4222a2",
+      "hash8": "19db572e",
+      "vdtHash": "1ed6c6abc98874f35ab7170ac41546923aefde8d",
       "timings": {
-        "importMs": 1021,
-        "fontsMs": 226,
-        "buildMs": 144,
-        "totalMs": 2181,
+        "importMs": 2540,
+        "fontsMs": 218,
+        "buildMs": 116,
+        "totalMs": 3801,
         "builds": 2
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 122424,
+          "bytes": 122396,
           "alt": "Opening page 1: The period of a pendulum. Video 1. Released from rest at 10°. · Video 2. Released from rest at 80°."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65620,
+          "bytes": 65760,
           "alt": "Page 2: Method. Table 1. Your measurements. · Table 2. Exact periods of a pendulum 1.00 m long."
         }
       ],
@@ -90,17 +90,17 @@
       },
       "pdf": {
         "file": "pendulum-lab-video-players.pdf",
-        "bytes": 83728,
+        "bytes": 80714,
         "pages": 2
       },
       "sandbox": {
         "file": "pendulum-lab-video-players.postext",
-        "bytes": 33025,
+        "bytes": 33022,
         "chapters": [
           {
             "pages": 2,
-            "hash": "5d73dde1e70d1aad",
-            "lines": "ca12bc33da4974e1"
+            "hash": "1866f81767be5d07",
+            "lines": "2d4b517f38a4dff9"
           }
         ]
       },
@@ -430,7 +430,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.72
+          "worst": 1.71
         },
         "raggedLines": {
           "count": 0
@@ -439,7 +439,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -465,13 +470,13 @@
       }
     },
     "es": {
-      "hash8": "c1107666",
-      "vdtHash": "308e5f7fb0b6b74bf6f6925ac494ffe658225361",
+      "hash8": "a9b761ab",
+      "vdtHash": "ba6fdf7f9e8c353dbf5e187f07b3ef689125f520",
       "timings": {
-        "importMs": 1040,
-        "fontsMs": 96,
-        "buildMs": 172,
-        "totalMs": 2083,
+        "importMs": 1158,
+        "fontsMs": 380,
+        "buildMs": 106,
+        "totalMs": 5015,
         "builds": 2
       },
       "specimen": {
@@ -505,7 +510,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126648,
+          "bytes": 126706,
           "alt": "Página de apertura 1: El periodo de un péndulo. Vídeo 1. Soltado desde el reposo a 10°. · Vídeo 2. Soltado desde el reposo a 80°."
         },
         {
@@ -516,7 +521,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70306,
+          "bytes": 70492,
           "alt": "Página 2: Procedimiento. Tabla 1. Tus medidas. · Tabla 2. Periodos exactos de un péndulo de 1,00 m."
         }
       ],
@@ -544,17 +549,17 @@
       },
       "pdf": {
         "file": "pendulum-lab-video-players.pdf",
-        "bytes": 85472,
+        "bytes": 82220,
         "pages": 2
       },
       "sandbox": {
         "file": "pendulum-lab-video-players.postext",
-        "bytes": 33380,
+        "bytes": 33367,
         "chapters": [
           {
             "pages": 2,
-            "hash": "1d7cb86bf49a130b",
-            "lines": "1f37529a69049fd0"
+            "hash": "21947273bfb0cf89",
+            "lines": "f9d4945e7523e1c8"
           }
         ]
       },
@@ -903,7 +908,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

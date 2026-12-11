@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "apa-thesis-with-bibtex",
-  "sourceHash": "9103bd1d946ba0b6339083e496d7d6cfe57a1ba707c34a4f4cec966a51555886",
+  "sourceHash": "70d21d2ac447494a773d8175830a19df61cecdad9387e8de23fa639db85795b3",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:51:48.341Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:11:57.059Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.387Z",
   "variants": {
     "en": {
-      "hash8": "070c999d",
-      "vdtHash": "ec45071fab5e5ea89c0d27f936819ffde13e3c50",
+      "hash8": "6867ec19",
+      "vdtHash": "5d2cbdbc1a1b408a83942841916ec3b46dc9546d",
       "timings": {
-        "importMs": 1089,
+        "importMs": 1359,
         "fontsMs": 32,
-        "buildMs": 282,
-        "totalMs": 2422,
+        "buildMs": 307,
+        "totalMs": 5429,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127750,
+          "bytes": 127992,
           "alt": "Opening page 1: 2 Reading on Paper and on Screens: The State of the Evidence."
         },
         {
@@ -66,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142216,
+          "bytes": 142176,
           "alt": "Page 2: 2.2 Speed and line length."
         },
         {
@@ -77,7 +71,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 68712,
+          "bytes": 68666,
           "alt": "Page 3."
         }
       ],
@@ -105,18 +99,18 @@
       },
       "pdf": {
         "file": "apa-thesis-with-bibtex.pdf",
-        "bytes": 58383,
+        "bytes": 53559,
         "pages": 3
       },
       "sandbox": {
         "file": "apa-thesis-with-bibtex.postext",
-        "bytes": 22564,
+        "bytes": 22561,
         "folio": "2af3feac",
         "chapters": [
           {
             "pages": 3,
-            "hash": "f96345b63fb30566",
-            "lines": "00d7f7d7ba539019"
+            "hash": "811bb2ba358f456a",
+            "lines": "90a47ff552a9444d"
           }
         ]
       },
@@ -302,6 +296,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -310,13 +319,13 @@
       }
     },
     "es": {
-      "hash8": "d0dab75a",
-      "vdtHash": "6e0a6cba13b65060bc3adb3c867358700bf0acc0",
+      "hash8": "b38c359f",
+      "vdtHash": "ca53ca891fe242e3dfb3a3d8e28f6396fe66a684",
       "timings": {
-        "importMs": 878,
-        "fontsMs": 51,
-        "buildMs": 446,
-        "totalMs": 2161,
+        "importMs": 2184,
+        "fontsMs": 34,
+        "buildMs": 288,
+        "totalMs": 4733,
         "builds": 1
       },
       "specimen": {
@@ -348,7 +357,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126896,
+          "bytes": 127002,
           "alt": "Página de apertura 1: 2 Leer en papel y en pantalla: el estado de la cuestión."
         },
         {
@@ -359,7 +368,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 149792,
+          "bytes": 149694,
           "alt": "Página 2: 2.2 Velocidad y longitud de línea."
         },
         {
@@ -370,7 +379,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 76998,
+          "bytes": 77080,
           "alt": "Página 3."
         }
       ],
@@ -398,18 +407,18 @@
       },
       "pdf": {
         "file": "apa-thesis-with-bibtex.pdf",
-        "bytes": 59978,
+        "bytes": 54709,
         "pages": 3
       },
       "sandbox": {
         "file": "apa-thesis-with-bibtex.postext",
-        "bytes": 22179,
+        "bytes": 22180,
         "folio": "2af3feac",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a0abc027ed3d9ea1",
-            "lines": "d3c927b74d044925"
+            "hash": "75ba1a9bdfbc648b",
+            "lines": "996a7a6962aa7f79"
           }
         ]
       },
@@ -594,6 +603,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

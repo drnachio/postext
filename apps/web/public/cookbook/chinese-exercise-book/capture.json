@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-exercise-book",
-  "sourceHash": "41fb3f89c8ce701dd2450fe5237cc3a50de4f741024e43ddf8dc378631afc955",
+  "sourceHash": "55015258ad0a393e271af64ae16ca3e43fb0f2c691044034b756534f3f879d34",
   "engine": {
-    "postext": "1.63.0",
-    "postextPdf": "1.63.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-26T01:08:22.011Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:53:03.578Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.168Z",
   "variants": {
     "zh": {
-      "hash8": "3bf5ad0c",
-      "vdtHash": "08b7ab81a1374a62ea79e7ac9f6b54d2530695ec",
+      "hash8": "432b78b1",
+      "vdtHash": "323b85b2552bbb71c3f4d4c955d0ab471a7752ff",
       "timings": {
-        "importMs": 214,
-        "fontsMs": 290,
-        "buildMs": 93,
-        "totalMs": 1275,
+        "importMs": 2248,
+        "fontsMs": 3057,
+        "buildMs": 187,
+        "totalMs": 7307,
         "builds": 2
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101708,
+          "bytes": 101670,
           "alt": "章首页，第 1 页：第一单元 春天来了。"
         },
         {
@@ -67,7 +61,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 55364,
+          "bytes": 55394,
           "alt": "第 2 页。"
         },
         {
@@ -78,7 +72,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 79428,
+          "bytes": 79458,
           "alt": "章首页，第 3 页：第一单元 100以内的加减法。"
         },
         {
@@ -89,7 +83,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 22448,
+          "bytes": 22502,
           "alt": "第 4 页。"
         },
         {
@@ -100,7 +94,7 @@
           "h": 1413,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 106496,
+          "bytes": 106464,
           "alt": "章首页，第 1 页：第一单元 春天来了。"
         },
         {
@@ -111,7 +105,7 @@
           "h": 1413,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 51316,
+          "bytes": 51416,
           "alt": "第 2 页。"
         },
         {
@@ -122,7 +116,7 @@
           "h": 1413,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 82810,
+          "bytes": 82850,
           "alt": "章首页，第 3 页：第一单元 100以内的加减法。"
         },
         {
@@ -133,7 +127,7 @@
           "h": 1413,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 16310,
+          "bytes": 16382,
           "alt": "第 4 页。"
         }
       ],
@@ -177,13 +171,13 @@
       },
       "sandbox": {
         "file": "chinese-exercise-book.postext",
-        "bytes": 324041,
+        "bytes": 324027,
         "keep": "first",
         "pages": 4,
         "chapters": [
           {
             "pages": 4,
-            "hash": "7211391fb2f38019",
+            "hash": "61fb9e3233e74c40",
             "lines": "550790ad1b229cd1"
           }
         ],
@@ -454,6 +448,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
           {
             "check": "vdt",
             "severity": "info",

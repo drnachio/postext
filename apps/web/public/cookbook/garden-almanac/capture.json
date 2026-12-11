@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "garden-almanac",
-  "sourceHash": "c4c4996b1d263a659cfa33e5287fb9add9259f81730815b75b211e0b96bc7978",
+  "sourceHash": "8491964784b1d8c1b492bcd3ea88af17cc04e29efc4d288f16ccd8aa4f0ee347",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:36:51.236Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:40:08.740Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.380Z",
   "variants": {
     "en": {
-      "hash8": "2e327831",
-      "vdtHash": "12f7bb8f16d35502a9c80c5f9136451ade987f30",
+      "hash8": "f23c62e9",
+      "vdtHash": "0844692108906cfe0588fb71a3e1597e2402e1ac",
       "timings": {
-        "importMs": 555,
-        "fontsMs": 850,
-        "buildMs": 80,
-        "totalMs": 2203,
+        "importMs": 2209,
+        "fontsMs": 620,
+        "buildMs": 75,
+        "totalMs": 3617,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116784,
+          "bytes": 116610,
           "alt": "Opening page 27: Marzo. ⁤ domeniche · ⁤ Pasqua e Pasquetta · luna nuova l’8, primo quarto il 15, luna piena il 22, ultimo quarto il 30, sul mese sinodico medio: un giorno prima o dopo è possibile. Per tradizione in crescente si semina ciò che fruttifica sopra terra, in calante…"
         },
         {
@@ -66,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81020,
+          "bytes": 81050,
           "alt": "Page 28: Consociazioni. Tabella 1. Consociazioni tra dieci ortaggi."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34714,
+          "bytes": 34694,
           "alt": "Page 29. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 36948,
+          "bytes": 36912,
           "alt": "Page 30. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora (segue)."
         }
       ],
@@ -120,12 +115,12 @@
       },
       "sandbox": {
         "file": "garden-almanac.postext",
-        "bytes": 191898,
+        "bytes": 191903,
         "folio": "49229ae8",
         "chapters": [
           {
             "pages": 4,
-            "hash": "59436dc1963c8f83",
+            "hash": "e6fc0687a77a113f",
             "lines": "86d23eff9b386645"
           }
         ]
@@ -400,12 +395,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.6
+          "worst": 1.59
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -415,13 +425,13 @@
       }
     },
     "es": {
-      "hash8": "8fe31c6f",
-      "vdtHash": "12f7bb8f16d35502a9c80c5f9136451ade987f30",
+      "hash8": "586fa6e2",
+      "vdtHash": "0844692108906cfe0588fb71a3e1597e2402e1ac",
       "timings": {
-        "importMs": 542,
-        "fontsMs": 866,
-        "buildMs": 80,
-        "totalMs": 2204,
+        "importMs": 2926,
+        "fontsMs": 260,
+        "buildMs": 83,
+        "totalMs": 4684,
         "builds": 1
       },
       "specimen": {
@@ -455,7 +465,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116784,
+          "bytes": 116610,
           "alt": "Página de apertura 27: Marzo. ⁤ domeniche · ⁤ Pasqua e Pasquetta · luna nuova l’8, primo quarto il 15, luna piena il 22, ultimo quarto il 30, sul mese sinodico medio: un giorno prima o dopo è possibile. Per tradizione in crescente si semina ciò che fruttifica sopra terra, in c…"
         },
         {
@@ -466,7 +476,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81020,
+          "bytes": 81050,
           "alt": "Página 28: Consociazioni. Tabella 1. Consociazioni tra dieci ortaggi."
         },
         {
@@ -477,7 +487,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34714,
+          "bytes": 34694,
           "alt": "Página 29. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora."
         },
         {
@@ -488,7 +498,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 36948,
+          "bytes": 36912,
           "alt": "Página 30. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora (segue)."
         }
       ],
@@ -520,12 +530,12 @@
       },
       "sandbox": {
         "file": "garden-almanac.postext",
-        "bytes": 191895,
+        "bytes": 191899,
         "folio": "49229ae8",
         "chapters": [
           {
             "pages": 4,
-            "hash": "59436dc1963c8f83",
+            "hash": "e6fc0687a77a113f",
             "lines": "86d23eff9b386645"
           }
         ]
@@ -800,12 +810,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.6
+          "worst": 1.59
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

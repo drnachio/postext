@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "tang-poems-facing-english",
-  "sourceHash": "25b52387ae35ae8119d7de3671e686d50ee282b1bd6980192fe43c7583b842d3",
+  "sourceHash": "f7a6f04dfbdf254de37b9ba884e0a2524ab9fccc3ff5151b526aa8c9c5797a52",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:49:12.097Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:08.072Z",
   "variants": {
     "en": {
-      "hash8": "2394f87c",
-      "vdtHash": "15e7223af4029b7119f93bfea6aa701acd417534",
+      "hash8": "c90ee044",
+      "vdtHash": "dc73f67b1bb34688ab278565fb2dd81e37618ad7",
       "timings": {
-        "importMs": 2103,
-        "fontsMs": 629,
-        "buildMs": 123,
-        "totalMs": 3525,
+        "importMs": 991,
+        "fontsMs": 2848,
+        "buildMs": 102,
+        "totalMs": 4935,
         "builds": 1
       },
       "specimen": {
@@ -52,7 +52,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 17590,
+          "bytes": 17782,
           "alt": "Opening page 1: 唐詩."
         },
         {
@@ -63,7 +63,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 23936,
+          "bytes": 23930,
           "alt": "Opening page 2: Night Thoughts."
         },
         {
@@ -74,7 +74,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50794,
+          "bytes": 50772,
           "alt": "Opening page 3: 靜夜思."
         },
         {
@@ -85,7 +85,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 66006,
+          "bytes": 66026,
           "alt": "Opening page 4: Drinking Alone under the Moon."
         },
         {
@@ -96,7 +96,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 66062,
+          "bytes": 65962,
           "alt": "Opening page 5: 月下獨酌."
         },
         {
@@ -118,7 +118,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 35186,
+          "bytes": 35230,
           "alt": "Opening page 7: 絕句."
         },
         {
@@ -129,7 +129,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 19924,
+          "bytes": 19934,
           "alt": "Opening page 8: The Bamboo Lodge."
         },
         {
@@ -140,7 +140,7 @@
           "h": 1419,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 36918,
+          "bytes": 36906,
           "alt": "Opening page 9: 竹里館."
         },
         {
@@ -151,7 +151,7 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 96178,
+          "bytes": 96136,
           "alt": "Opening page 10: A note on the text."
         }
       ],
@@ -195,17 +195,17 @@
       },
       "pdf": {
         "file": "tang-poems-facing-english.pdf",
-        "bytes": 152562,
+        "bytes": 148075,
         "pages": 10
       },
       "sandbox": {
         "file": "tang-poems-facing-english.postext",
-        "bytes": 18793,
+        "bytes": 18808,
         "folio": "e5860b68",
         "chapters": [
           {
             "pages": 10,
-            "hash": "e12d0233eb2114c1",
+            "hash": "b6246ca804266276",
             "lines": "9fa575e72e8103d3"
           }
         ]
@@ -440,7 +440,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -456,13 +461,13 @@
       }
     },
     "es": {
-      "hash8": "b650a3e7",
-      "vdtHash": "4c379d391176e97074a39ae6eccbd6cb5ca9a74f",
+      "hash8": "646771a9",
+      "vdtHash": "b7fb673ef94e4eb6de37045bfd05e35bf5087119",
       "timings": {
-        "importMs": 3156,
-        "fontsMs": 901,
-        "buildMs": 120,
-        "totalMs": 4968,
+        "importMs": 1067,
+        "fontsMs": 2155,
+        "buildMs": 110,
+        "totalMs": 5233,
         "builds": 1
       },
       "specimen": {
@@ -497,7 +502,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 18326,
+          "bytes": 18238,
           "alt": "Página de apertura 1: 唐詩."
         },
         {
@@ -508,7 +513,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 23962,
+          "bytes": 23964,
           "alt": "Página de apertura 2: Night Thoughts."
         },
         {
@@ -519,7 +524,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 51514,
+          "bytes": 51504,
           "alt": "Página de apertura 3: 靜夜思."
         },
         {
@@ -530,7 +535,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 66096,
+          "bytes": 66078,
           "alt": "Página de apertura 4: Drinking Alone under the Moon."
         },
         {
@@ -541,7 +546,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 66486,
+          "bytes": 66400,
           "alt": "Página de apertura 5: 月下獨酌."
         },
         {
@@ -552,7 +557,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 21228,
+          "bytes": 21254,
           "alt": "Página de apertura 6: Stop-short."
         },
         {
@@ -563,7 +568,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 35604,
+          "bytes": 35610,
           "alt": "Página de apertura 7: 絕句."
         },
         {
@@ -574,7 +579,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 19952,
+          "bytes": 19984,
           "alt": "Página de apertura 8: The Bamboo Lodge."
         },
         {
@@ -585,7 +590,7 @@
           "h": 1419,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 38940,
+          "bytes": 38924,
           "alt": "Página de apertura 9: 竹里館."
         },
         {
@@ -596,7 +601,7 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 101018,
+          "bytes": 101124,
           "alt": "Página de apertura 10: Nota sobre el texto."
         }
       ],
@@ -640,17 +645,17 @@
       },
       "pdf": {
         "file": "tang-poems-facing-english.pdf",
-        "bytes": 154546,
+        "bytes": 149600,
         "pages": 10
       },
       "sandbox": {
         "file": "tang-poems-facing-english.postext",
-        "bytes": 18846,
+        "bytes": 18841,
         "folio": "e5860b68",
         "chapters": [
           {
             "pages": 10,
-            "hash": "5ff71afb0abec833",
+            "hash": "f40b9a9f70d9a5fd",
             "lines": "8bb84554261eef08"
           }
         ]
@@ -876,7 +881,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.79
+          "worst": 1.78
         },
         "raggedLines": {
           "count": 0
@@ -885,7 +890,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

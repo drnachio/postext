@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "dictionary-thumb-index",
-  "sourceHash": "099f4fc30269d7fab1ba6ae8def61ca5952b74e819c33a57d446c22e0f710af3",
+  "sourceHash": "e289a0cacba7d6aa640b202b2f3490ce6932ff9214408b5ed6e991a9f12b15a2",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T19:12:46.485Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:48.821Z",
   "variants": {
     "en": {
-      "hash8": "12e7877a",
-      "vdtHash": "e899b9a09c3dcc0241f893ba7a7be3e96848e67d",
+      "hash8": "ad2013e4",
+      "vdtHash": "b01dd1a2b2ba7b9416fe6ba0fb690b02d12693ad",
       "timings": {
-        "importMs": 5877,
-        "fontsMs": 3,
-        "buildMs": 172,
-        "totalMs": 8118,
+        "importMs": 2279,
+        "fontsMs": 4,
+        "buildMs": 101,
+        "totalMs": 4074,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 152294,
+          "bytes": 152248,
           "alt": "Opening page 1: The Sailor’s Word-Book."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 199584,
+          "bytes": 199510,
           "alt": "Page 2: B."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 203702,
+          "bytes": 203692,
           "alt": "Page 3: C."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 117006,
+          "bytes": 116996,
           "alt": "Page 4."
         }
       ],
@@ -115,12 +115,12 @@
       },
       "sandbox": {
         "file": "dictionary-thumb-index.postext",
-        "bytes": 38663,
+        "bytes": 38637,
         "folio": "444e4865",
         "chapters": [
           {
             "pages": 4,
-            "hash": "c44a621e5e078b68",
+            "hash": "2b7d6500e3e87d68",
             "lines": "6df5d483c1665a05"
           }
         ]
@@ -308,6 +308,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -321,13 +331,13 @@
       }
     },
     "es": {
-      "hash8": "8750a887",
-      "vdtHash": "dc5a6f2916ae792b2a2a05a8cbfa0565f6a148d8",
+      "hash8": "07953a9d",
+      "vdtHash": "96783ededb02cfa9ef39e10f0a15bed1c9cb43df",
       "timings": {
-        "importMs": 10526,
-        "fontsMs": 4,
-        "buildMs": 195,
-        "totalMs": 12451,
+        "importMs": 865,
+        "fontsMs": 3,
+        "buildMs": 120,
+        "totalMs": 2591,
         "builds": 1
       },
       "specimen": {
@@ -372,7 +382,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 204048,
+          "bytes": 204144,
           "alt": "Página 2: B."
         },
         {
@@ -383,7 +393,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 199322,
+          "bytes": 199444,
           "alt": "Página 3: C."
         },
         {
@@ -394,7 +404,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 128376,
+          "bytes": 128056,
           "alt": "Página 4."
         }
       ],
@@ -426,13 +436,13 @@
       },
       "sandbox": {
         "file": "dictionary-thumb-index.postext",
-        "bytes": 39151,
+        "bytes": 39162,
         "folio": "444e4865",
         "chapters": [
           {
             "pages": 4,
-            "hash": "0c75487e93798730",
-            "lines": "a4b72404525685b6"
+            "hash": "1f0f505897692bc0",
+            "lines": "0b7590129f99aa42"
           }
         ]
       },
@@ -618,6 +628,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
           {
             "check": "vdt",
             "severity": "info",

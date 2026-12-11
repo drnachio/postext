@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ieee-conference-paper",
-  "sourceHash": "e8e3cf9b7736fa3e07bcd31a407bb12303704fbca61d573017485ee6a2a18ac9",
+  "sourceHash": "7647d06777a545929edfcce468df1bac6c38e45ac8521fbe2a461551d1f4cfe5",
   "engine": {
-    "postext": "1.70.5",
-    "postextPdf": "1.70.5",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.50",
-  "capturedAt": "2026-11-10T08:58:23.214Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.217Z",
   "variants": {
     "en": {
-      "hash8": "4ab4c894",
-      "vdtHash": "01c8f640ade75f1ea8026136b9228dfa03ce0318",
+      "hash8": "07e2a916",
+      "vdtHash": "970226308e76bebf8fd0f7b08ace317f754693ef",
       "timings": {
-        "importMs": 5750,
-        "fontsMs": 50,
-        "buildMs": 164,
-        "totalMs": 6834,
+        "importMs": 923,
+        "fontsMs": 31,
+        "buildMs": 111,
+        "totalMs": 3077,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183064,
+          "bytes": 183136,
           "alt": "Opening page 1: Optimal Line Breaking in the Browser: What It Costs and When It Pays."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 201992,
+          "bytes": 202090,
           "alt": "Page 2: III. METHOD."
         }
       ],
@@ -89,17 +89,17 @@
       },
       "pdf": {
         "file": "ieee-conference-paper.pdf",
-        "bytes": 81837,
+        "bytes": 71547,
         "pages": 2
       },
       "sandbox": {
         "file": "ieee-conference-paper.postext",
-        "bytes": 35409,
+        "bytes": 35282,
         "folio": "9f7fbdf3",
         "chapters": [
           {
             "pages": 2,
-            "hash": "e07a8e608cd5dbaa",
+            "hash": "c4129a07e8452aa3",
             "lines": "dda2391c65e2be9a"
           }
         ]
@@ -321,7 +321,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.50, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -337,13 +342,13 @@
       }
     },
     "es": {
-      "hash8": "c92071db",
-      "vdtHash": "87b2a02be4fbebf8fffe0bddb5ebc9af46ac8306",
+      "hash8": "3aed86a1",
+      "vdtHash": "7a037159522f379dd5d33653c2f5fc77e31bc36e",
       "timings": {
-        "importMs": 5799,
-        "fontsMs": 45,
-        "buildMs": 153,
-        "totalMs": 6854,
+        "importMs": 1261,
+        "fontsMs": 30,
+        "buildMs": 102,
+        "totalMs": 3004,
         "builds": 1
       },
       "specimen": {
@@ -376,7 +381,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183290,
+          "bytes": 183238,
           "alt": "Página de apertura 1: Corte óptimo de líneas en el navegador: cuánto cuesta y cuándo compensa."
         },
         {
@@ -387,7 +392,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 234858,
+          "bytes": 234682,
           "alt": "Página 2: III. MÉTODO."
         }
       ],
@@ -415,17 +420,17 @@
       },
       "pdf": {
         "file": "ieee-conference-paper.pdf",
-        "bytes": 93846,
+        "bytes": 79399,
         "pages": 2
       },
       "sandbox": {
         "file": "ieee-conference-paper.postext",
-        "bytes": 35316,
+        "bytes": 35325,
         "folio": "9f7fbdf3",
         "chapters": [
           {
             "pages": 2,
-            "hash": "7f59d72b18764795",
+            "hash": "0a10d8453d0c43d3",
             "lines": "ac11d62a2e510734"
           }
         ]
@@ -647,7 +652,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.50, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

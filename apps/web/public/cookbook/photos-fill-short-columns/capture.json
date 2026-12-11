@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "photos-fill-short-columns",
-  "sourceHash": "fe35af3b78be386b602209edcad6c88c3aab23bed12791436201d894445ffd0c",
+  "sourceHash": "1ee01a94e3dc753ae7233637fd60308f344ea213103051d8909c26ebdc98c491",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:28:13.351Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.486Z",
   "variants": {
     "en": {
-      "hash8": "2fd46106",
-      "vdtHash": "815880f6cd59add2361b1907af452588c8fb8b59",
+      "hash8": "bc005631",
+      "vdtHash": "45562408c109e976eac5f94d7e36cefd5a96ca2c",
       "timings": {
-        "importMs": 4327,
-        "fontsMs": 160,
-        "buildMs": 80,
-        "totalMs": 5997,
+        "importMs": 1419,
+        "fontsMs": 155,
+        "buildMs": 79,
+        "totalMs": 3933,
         "builds": 2
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 214870,
+          "bytes": 217686,
           "alt": "Opening page 1: People of the low tide."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 219872,
+          "bytes": 219900,
           "alt": "Page 2: The eleven o’clock auction. Figure 1. Carmen Lago sorts cockles on her plot of the estuary at low water. · Figure 2. Rosa Doval mends a purse-seine panel on the quay."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 185768,
+          "bytes": 185146,
           "alt": "Page 3: The lighthouse and the path. Figure 5. Lucía Fraga lifts an octopus out of the copper cauldron. · Figure 3. Manuel Barreiro planes the planking of the gamela. · Figure 4. Arnela point: the lighthouse and the coastal path."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1320,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 223402,
+          "bytes": 223340,
           "alt": "Page 2: The eleven o’clock auction. Figure 1. Carmen Lago sorts cockles on her plot of the estuary at low water. · Figure 2. Rosa Doval mends a purse-seine panel on the quay."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1320,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 185768,
+          "bytes": 185146,
           "alt": "Page 3: The lighthouse and the path. Figure 5. Lucía Fraga lifts an octopus out of the copper cauldron. · Figure 3. Manuel Barreiro planes the planking of the gamela. · Figure 4. Arnela point: the lighthouse and the coastal path."
         }
       ],
@@ -127,19 +127,19 @@
       },
       "pdf": {
         "file": "photos-fill-short-columns.pdf",
-        "bytes": 1971681,
+        "bytes": 1964677,
         "pages": 3
       },
       "sandbox": {
         "file": "photos-fill-short-columns.postext",
-        "bytes": 1924768,
+        "bytes": 1924751,
         "folio": "111a3296",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "ac8d4ad9f296531f",
-            "lines": "c0d8430bc123d981"
+            "hash": "73e611a99fe20343",
+            "lines": "723720371680a9b1"
           }
         ]
       },
@@ -356,12 +356,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -377,13 +377,13 @@
       }
     },
     "es": {
-      "hash8": "1319e09a",
-      "vdtHash": "f1e94d153c444359f34d4f7d7c8e7e4736a02754",
+      "hash8": "012bf010",
+      "vdtHash": "bd6f90e9ca16e2eac6f5c946686d2912788d5e2f",
       "timings": {
-        "importMs": 4118,
-        "fontsMs": 501,
-        "buildMs": 84,
-        "totalMs": 5894,
+        "importMs": 3140,
+        "fontsMs": 360,
+        "buildMs": 86,
+        "totalMs": 6179,
         "builds": 2
       },
       "specimen": {
@@ -417,7 +417,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210756,
+          "bytes": 210746,
           "alt": "Página de apertura 1: Gente de la bajamar."
         },
         {
@@ -428,7 +428,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 220020,
+          "bytes": 219922,
           "alt": "Página 2: La subasta de las once. Figura 1. Carmen Lago separa berberechos en su parcela de la ría, en bajamar. · Figura 2. Rosa Doval remienda un paño de cerco en el muelle."
         },
         {
@@ -439,7 +439,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 195230,
+          "bytes": 193000,
           "alt": "Página 3: El faro y el camino. Figura 5. Lucía Fraga saca un pulpo del caldero de cobre. · Figura 3. Manuel Barreiro cepilla el forro de la gamela. · Figura 4. La punta de Arnela: el faro y el camino de la costa."
         },
         {
@@ -450,7 +450,7 @@
           "h": 1320,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 222720,
+          "bytes": 222772,
           "alt": "Página 2: La subasta de las once. Figura 1. Carmen Lago separa berberechos en su parcela de la ría, en bajamar. · Figura 2. Rosa Doval remienda un paño de cerco en el muelle."
         },
         {
@@ -461,7 +461,7 @@
           "h": 1320,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 192418,
+          "bytes": 192388,
           "alt": "Página 3: El faro y el camino. Figura 5. Lucía Fraga saca un pulpo del caldero de cobre. · Figura 3. Manuel Barreiro cepilla el forro de la gamela. · Figura 4. La punta de Arnela: el faro y el camino de la costa."
         }
       ],
@@ -493,19 +493,19 @@
       },
       "pdf": {
         "file": "photos-fill-short-columns.pdf",
-        "bytes": 1980480,
+        "bytes": 1971382,
         "pages": 3
       },
       "sandbox": {
         "file": "photos-fill-short-columns.postext",
-        "bytes": 1924480,
+        "bytes": 1924487,
         "folio": "111a3296",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "8da9876bd28f7a0d",
-            "lines": "afdc1a0d554f6837"
+            "hash": "b950be4393613155",
+            "lines": "d2ded3e721125203"
           }
         ]
       },
@@ -717,17 +717,17 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 1.18 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 1.17 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

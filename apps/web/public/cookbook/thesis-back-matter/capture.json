@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "thesis-back-matter",
-  "sourceHash": "fc92aaf668069a33596ab99ddf43c60587ff04cf36fce7d5c2a3930ca7f24b66",
+  "sourceHash": "0ee3ebd78849c3e11a76b7118c6133aefa59d8f43a8152b3367bcc7afb98e8bd",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:42:15.066Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:10:48.124Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.046Z",
   "variants": {
     "en": {
-      "hash8": "dffbbb28",
-      "vdtHash": "3c776aaf555387fd6ecbcef60306ed7898ceae6a",
+      "hash8": "6657cde0",
+      "vdtHash": "9ad8a024654ac4415f34781c1db7c6cb78be343d",
       "timings": {
-        "importMs": 235,
-        "fontsMs": 27,
-        "buildMs": 107,
-        "totalMs": 2127,
+        "importMs": 1870,
+        "fontsMs": 25,
+        "buildMs": 236,
+        "totalMs": 3825,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 95050,
+          "bytes": 95106,
           "alt": "Opening page 171: 6 Conclusion. Table 6.1. Main results by medium."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 138694,
+          "bytes": 138656,
           "alt": "Page 172: 6.2 Implications for teaching and design."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 81942,
+          "bytes": 81952,
           "alt": "Opening page 173: A Interview guide. Table A.1. Timing of an interview session."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1420,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 124724,
+          "bytes": 123804,
           "alt": "Opening page 174: Glossary."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1420,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 119542,
+          "bytes": 119578,
           "alt": "Opening page 175: References."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1420,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 56390,
+          "bytes": 56392,
           "alt": "Opening page 176: Index."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1420,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 31216,
+          "bytes": 31200,
           "alt": "Page 177."
         }
       ],
@@ -158,17 +152,17 @@
       },
       "pdf": {
         "file": "thesis-back-matter.pdf",
-        "bytes": 115689,
+        "bytes": 107168,
         "pages": 7
       },
       "sandbox": {
         "file": "thesis-back-matter.postext",
-        "bytes": 20551,
+        "bytes": 20545,
         "folio": "8d599631",
         "chapters": [
           {
             "pages": 7,
-            "hash": "eb6b9e339d15642f",
+            "hash": "62631774635f14fa",
             "lines": "825fc229c6a31067"
           }
         ]
@@ -440,6 +434,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

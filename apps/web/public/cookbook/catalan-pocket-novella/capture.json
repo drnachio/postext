@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "catalan-pocket-novella",
-  "sourceHash": "47ca1ad4630e6aa3ef075f09d39ba064e9b7fd1fa93e2e102d21912cb52222ee",
+  "sourceHash": "8539cf9c8970909624bd1e377d8e5671091ffe89b679fd1f71fe11ed48f590d7",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:32:12.330Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:26:57.945Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.414Z",
   "variants": {
     "en": {
-      "hash8": "55e96bdc",
-      "vdtHash": "58f7d3077a4c3a708d7b06576243e2511f7158b0",
+      "hash8": "facf288d",
+      "vdtHash": "6e8ed0303625eb42e8f7a1a3f7844371ff9ae353",
       "timings": {
-        "importMs": 243,
-        "fontsMs": 117,
-        "buildMs": 162,
-        "totalMs": 2064,
+        "importMs": 1186,
+        "fontsMs": 168,
+        "buildMs": 201,
+        "totalMs": 3772,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 204550,
+          "bytes": 204556,
           "alt": "Opening page 2: El Forner de les Monges."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 14350,
+          "bytes": 14394,
           "alt": "Opening page 3: El transplantat."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38824,
+          "bytes": 38850,
           "alt": "Opening page 4: Nota a aquesta edició."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1542,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 151816,
+          "bytes": 151668,
           "alt": "Opening page 5: I."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1542,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 146086,
+          "bytes": 146088,
           "alt": "Page 6."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1542,
           "file": "p26.webp",
           "strip": "p26.s.webp",
-          "bytes": 169634,
+          "bytes": 169614,
           "alt": "Opening page 26: IV."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1542,
           "file": "p27.webp",
           "strip": "p27.s.webp",
-          "bytes": 152292,
+          "bytes": 152258,
           "alt": "Page 27."
         },
         {
@@ -133,7 +127,7 @@
           "h": 1542,
           "file": "p32.webp",
           "strip": "p32.s.webp",
-          "bytes": 39418,
+          "bytes": 39446,
           "alt": "Page 32."
         }
       ],
@@ -173,7 +167,7 @@
       },
       "pdf": {
         "file": "catalan-pocket-novella.pdf",
-        "bytes": 1772772,
+        "bytes": 1770788,
         "pages": 32
       },
       "sandbox": {
@@ -183,7 +177,7 @@
         "chapters": [
           {
             "pages": 32,
-            "hash": "6066ce6da74afe75",
+            "hash": "0128a246d9a381a6",
             "lines": "659b1e4771437da1"
           }
         ]
@@ -394,6 +388,21 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 18 −5‰ “Els sorolls arribaven esmorteïts al cor d’en Dan…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -402,13 +411,13 @@
       }
     },
     "es": {
-      "hash8": "47697e77",
-      "vdtHash": "58f7d3077a4c3a708d7b06576243e2511f7158b0",
+      "hash8": "214e1142",
+      "vdtHash": "6e8ed0303625eb42e8f7a1a3f7844371ff9ae353",
       "timings": {
-        "importMs": 244,
-        "fontsMs": 76,
-        "buildMs": 163,
-        "totalMs": 1126,
+        "importMs": 1062,
+        "fontsMs": 137,
+        "buildMs": 240,
+        "totalMs": 3320,
         "builds": 1
       },
       "specimen": {
@@ -441,7 +450,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 204550,
+          "bytes": 204556,
           "alt": "Página de apertura 2: El Forner de les Monges."
         },
         {
@@ -452,7 +461,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 14350,
+          "bytes": 14394,
           "alt": "Página de apertura 3: El transplantat."
         },
         {
@@ -463,7 +472,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38824,
+          "bytes": 38850,
           "alt": "Página de apertura 4: Nota a aquesta edició."
         },
         {
@@ -474,7 +483,7 @@
           "h": 1542,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 151816,
+          "bytes": 151668,
           "alt": "Página de apertura 5: I."
         },
         {
@@ -485,7 +494,7 @@
           "h": 1542,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 146086,
+          "bytes": 146088,
           "alt": "Página 6."
         },
         {
@@ -496,7 +505,7 @@
           "h": 1542,
           "file": "p26.webp",
           "strip": "p26.s.webp",
-          "bytes": 169634,
+          "bytes": 169614,
           "alt": "Página de apertura 26: IV."
         },
         {
@@ -507,7 +516,7 @@
           "h": 1542,
           "file": "p27.webp",
           "strip": "p27.s.webp",
-          "bytes": 152292,
+          "bytes": 152258,
           "alt": "Página 27."
         },
         {
@@ -518,7 +527,7 @@
           "h": 1542,
           "file": "p32.webp",
           "strip": "p32.s.webp",
-          "bytes": 39418,
+          "bytes": 39446,
           "alt": "Página 32."
         }
       ],
@@ -558,7 +567,7 @@
       },
       "pdf": {
         "file": "catalan-pocket-novella.pdf",
-        "bytes": 1772772,
+        "bytes": 1770788,
         "pages": 32
       },
       "sandbox": {
@@ -568,7 +577,7 @@
         "chapters": [
           {
             "pages": 32,
-            "hash": "6066ce6da74afe75",
+            "hash": "0128a246d9a381a6",
             "lines": "659b1e4771437da1"
           }
         ]
@@ -777,6 +786,21 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 18 −5‰ “Els sorolls arribaven esmorteïts al cor d’en Dan…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

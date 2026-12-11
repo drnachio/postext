@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "print-and-screen-editions",
-  "sourceHash": "11292f0341a85bac451ecae98947bd1e6d5d871a55de6ee4c27fe748b00442cf",
+  "sourceHash": "371a9a96ff970db0453be63419c23e003a54fcd6506683d39faac7823d12c270",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:37.792Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:49:13.014Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.796Z",
   "variants": {
     "en": {
-      "hash8": "3a696244",
-      "vdtHash": "0de29917992f6a3d0712ef842ef03e73fa9d2003",
+      "hash8": "b716b171",
+      "vdtHash": "cb20c652fd91a4a8cd3078a30d6cfb53b3e3ddd7",
       "timings": {
-        "importMs": 171,
-        "fontsMs": 1553,
-        "buildMs": 121,
-        "totalMs": 2468,
+        "importMs": 2560,
+        "fontsMs": 610,
+        "buildMs": 136,
+        "totalMs": 4258,
         "builds": 2
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38536,
+          "bytes": 38694,
           "alt": "Part title page 1: NOTES ON WEATHER I Autumn."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 109982,
+          "bytes": 109938,
           "alt": "Opening page 2: Rain. Figure 1. The rain gauge in section: the funnel feeds a tube with a tenth of its area."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 124814,
+          "bytes": 125100,
           "alt": "Opening page 3: Fog. Figure 2. Radiation fog at dawn: cold air drains off the hills overnight and fills the valley."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 120942,
+          "bytes": 121448,
           "alt": "Opening page 4: Wind. Figure 3. Where a year of morning winds came from at the garden station: west and south-west."
         }
       ],
@@ -125,7 +120,7 @@
         "chapters": [
           {
             "pages": 4,
-            "hash": "dab80d4497ffa57c",
+            "hash": "75635cfa35911a56",
             "lines": "e8bff3b8b972ee8a"
           }
         ]
@@ -352,7 +347,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -363,13 +368,13 @@
       }
     },
     "es": {
-      "hash8": "29870e4d",
-      "vdtHash": "27c8ba1548cf32c347a222481f2240b7f5dc10d0",
+      "hash8": "ce6d4b56",
+      "vdtHash": "348b0df7ccc3ad1982a83fb073edaadc825e5152",
       "timings": {
-        "importMs": 267,
-        "fontsMs": 45,
-        "buildMs": 85,
-        "totalMs": 1013,
+        "importMs": 881,
+        "fontsMs": 142,
+        "buildMs": 105,
+        "totalMs": 2288,
         "builds": 2
       },
       "specimen": {
@@ -403,7 +408,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 36784,
+          "bytes": 37038,
           "alt": "Portadilla de parte 1: APUNTES DEL TIEMPO I Otoño."
         },
         {
@@ -414,7 +419,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 114340,
+          "bytes": 114324,
           "alt": "Página de apertura 2: Lluvia. Figura 1. El pluviómetro en sección: el embudo vierte en un tubo con la décima parte de su área."
         },
         {
@@ -425,7 +430,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 130264,
+          "bytes": 130446,
           "alt": "Página de apertura 3: Niebla. Figura 2. Niebla de irradiación al amanecer: el aire frío baja de las lomas y llena el valle."
         },
         {
@@ -436,7 +441,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 122076,
+          "bytes": 121646,
           "alt": "Página de apertura 4: Viento. Figura 3. De dónde vino el viento de un año de mañanas en el jardín: del oeste y del suroeste."
         }
       ],
@@ -468,12 +473,12 @@
       },
       "sandbox": {
         "file": "print-and-screen-editions.postext",
-        "bytes": 191597,
+        "bytes": 191611,
         "folio": "d9a24b31",
         "chapters": [
           {
             "pages": 4,
-            "hash": "7e4100059af5d803",
+            "hash": "1542b292b4fbe3fa",
             "lines": "0d9b489923ce3621"
           }
         ]
@@ -700,7 +705,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "folio-book-on-a-desk",
-  "sourceHash": "9e2f6f358904cb9d25c11ca2b59d1189572f9d49e01925233a3b904a31d2737b",
+  "sourceHash": "86881b1827da59b29182a70c2c6bfe6f89fc5a18f37cf534b19d6640b9c7076a",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:35:36.714Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:49:33.036Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.725Z",
   "variants": {
     "en": {
-      "hash8": "4108a4c1",
-      "vdtHash": "12371c8615b0283d270854e49faa6d7d64cdf4a1",
+      "hash8": "0194815b",
+      "vdtHash": "8b7a6324f8ac6e1659fa7db2e85ba916e6d0ae3a",
       "timings": {
-        "importMs": 185,
-        "fontsMs": 3,
-        "buildMs": 49,
-        "totalMs": 893,
+        "importMs": 1841,
+        "fontsMs": 8,
+        "buildMs": 63,
+        "totalMs": 5066,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1535,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111610,
+          "bytes": 111664,
           "alt": "Opening page 1: The Last Crossing."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1535,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151514,
+          "bytes": 151174,
           "alt": "Page 2: Six o’clock."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1535,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 149872,
+          "bytes": 149752,
           "alt": "Page 3: The other ledger."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1535,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140336,
+          "bytes": 140372,
           "alt": "Page 4: After."
         }
       ],
@@ -119,12 +114,12 @@
       },
       "sandbox": {
         "file": "folio-book-on-a-desk.postext",
-        "bytes": 24186,
+        "bytes": 23834,
         "folio": "ae4134af",
         "chapters": [
           {
             "pages": 4,
-            "hash": "0db7b0555c48c96b",
+            "hash": "4fc3f05820dc8868",
             "lines": "b23cfee616a4f0a6"
           }
         ]
@@ -324,7 +319,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.98
+          "worst": 1.97
         },
         "raggedLines": {
           "count": 0
@@ -338,7 +333,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "markdown-from-other-tools",
-  "sourceHash": "d5608176b4fc8a49227969aeb5b792d4df075e87b487e7239bff2251579c3791",
+  "sourceHash": "576858c867dfe355631fd32054902dbc35a7776c6b04376f0214a7594770eb2b",
   "engine": {
-    "postext": "1.119.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T08:46:21.353Z",
+  "capturedAt": "2026-12-11T10:39:59.302Z",
   "variants": {
     "en": {
-      "hash8": "37e0bfc3",
-      "vdtHash": "be0969555107740b3ef8060aef1639b10845dbdd",
+      "hash8": "ad6c3855",
+      "vdtHash": "7f2359ffb635de4db663073f0f17932fee8be92f",
       "timings": {
-        "importMs": 2156,
-        "fontsMs": 571,
-        "buildMs": 129,
-        "totalMs": 3587,
+        "importMs": 1591,
+        "fontsMs": 507,
+        "buildMs": 95,
+        "totalMs": 3298,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87374,
+          "bytes": 87346,
           "alt": "Opening page 1: Veleta."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65914,
+          "bytes": 65926,
           "alt": "Page 2: Quick start. Figure 1.1. Air temperature on the school roof, 14 March 2025, from the temp column."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34888,
+          "bytes": 34878,
           "alt": "Page 3: Licence. Table 1.1. Power drawn by the station at 5 V, measured over a week in February."
         }
       ],
@@ -99,11 +99,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 163231,
+        "bytes": 163235,
         "chapters": [
           {
             "pages": 3,
-            "hash": "d04193deda9768e8",
+            "hash": "505c66eb4acebe7f",
             "lines": "13886a58792f45a8"
           }
         ],
@@ -363,13 +363,13 @@
       }
     },
     "es": {
-      "hash8": "10ec63c7",
-      "vdtHash": "d6e15dae0161b363e2b21363aede6c8d4b7a8e4f",
+      "hash8": "79c1994e",
+      "vdtHash": "530a46acabffb9e779ff3cb957428a0be4c7cf64",
       "timings": {
-        "importMs": 2159,
-        "fontsMs": 571,
-        "buildMs": 123,
-        "totalMs": 3541,
+        "importMs": 1664,
+        "fontsMs": 454,
+        "buildMs": 90,
+        "totalMs": 3162,
         "builds": 1
       },
       "specimen": {
@@ -402,7 +402,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97510,
+          "bytes": 97458,
           "alt": "Página de apertura 1: Veleta."
         },
         {
@@ -413,7 +413,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 73900,
+          "bytes": 73850,
           "alt": "Página 2: Primeros pasos. Figura 1.1. Temperatura del aire en la azotea del instituto, 14 de marzo de 2025, de la columna temp."
         },
         {
@@ -424,7 +424,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 35848,
+          "bytes": 35832,
           "alt": "Página 3: Licencia. Tabla 1.1. Consumo de la estación a 5 V, medido durante una semana de febrero."
         }
       ],
@@ -452,11 +452,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108863,
+        "bytes": 108851,
         "chapters": [
           {
             "pages": 3,
-            "hash": "2f5766588ce017d2",
+            "hash": "d5a671da63937194",
             "lines": "29773840a3087b48"
           }
         ],
@@ -716,13 +716,13 @@
       }
     },
     "ca": {
-      "hash8": "91d78e5a",
-      "vdtHash": "7e7824702dea86e79adf4d5571fb3868b7260526",
+      "hash8": "b1b8b75f",
+      "vdtHash": "ba607b1ea61e4e561de23d04828f923a03a50724",
       "timings": {
-        "importMs": 2155,
-        "fontsMs": 571,
-        "buildMs": 135,
-        "totalMs": 3589,
+        "importMs": 1601,
+        "fontsMs": 509,
+        "buildMs": 96,
+        "totalMs": 3142,
         "builds": 1
       },
       "specimen": {
@@ -755,7 +755,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 95340,
+          "bytes": 95372,
           "alt": "Pàgina d'obertura 1: Veleta."
         },
         {
@@ -766,7 +766,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72814,
+          "bytes": 72800,
           "alt": "Pàgina 2: Primers passos. Figura 1.1. Temperatura de l'aire al terrat de l'institut, 14 de març de 2025, de la columna temp."
         },
         {
@@ -777,7 +777,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37156,
+          "bytes": 37182,
           "alt": "Pàgina 3: Llicència. Taula 1.1. Consum de l'estació a 5 V, mesurat durant una setmana de febrer."
         }
       ],
@@ -805,11 +805,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108849,
+        "bytes": 108851,
         "chapters": [
           {
             "pages": 3,
-            "hash": "b3ed18b22284fe80",
+            "hash": "7ba4ab4f2d06e699",
             "lines": "a9bb863a429edab2"
           }
         ],
@@ -1039,7 +1039,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.77
+          "worst": 1.76
         },
         "raggedLines": {
           "count": 0
@@ -1079,13 +1079,13 @@
       }
     },
     "zh": {
-      "hash8": "2a7cd44a",
-      "vdtHash": "0fc3fc931c6312ddafdaee24635c6d66e4c1f0f7",
+      "hash8": "1e5327d8",
+      "vdtHash": "a2866a9deb2e6655a67d5ed409cb3e402e0e753d",
       "timings": {
-        "importMs": 852,
-        "fontsMs": 2342,
-        "buildMs": 121,
-        "totalMs": 4054,
+        "importMs": 2042,
+        "fontsMs": 1940,
+        "buildMs": 91,
+        "totalMs": 5292,
         "builds": 1
       },
       "specimen": {
@@ -1118,7 +1118,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 67216,
+          "bytes": 67252,
           "alt": "章首页，第 1 页：Veleta。"
         },
         {
@@ -1129,7 +1129,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 49722,
+          "bytes": 49734,
           "alt": "第 2 页：快速上手。图 1-1. 学校楼顶的气温，2025年3月14日，取自temp列。"
         },
         {
@@ -1140,7 +1140,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37744,
+          "bytes": 37708,
           "alt": "第 3 页：许可证。表 1-1. 气象站在5 V下的耗电，二月份连续测量一周。"
         }
       ],
@@ -1168,11 +1168,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 161249,
+        "bytes": 161235,
         "chapters": [
           {
             "pages": 3,
-            "hash": "37044efbb992de9b",
+            "hash": "799231b272b85764",
             "lines": "392258725b2bf61a"
           }
         ],
@@ -1434,13 +1434,13 @@
       }
     },
     "ar": {
-      "hash8": "b5a58b85",
-      "vdtHash": "e081eaea6e0278dee2d45a4f01ebc6abe7da10a0",
+      "hash8": "b4fcb32d",
+      "vdtHash": "10f345a9bdaf2546731b199b93557dcb644cce17",
       "timings": {
-        "importMs": 991,
-        "fontsMs": 1444,
-        "buildMs": 121,
-        "totalMs": 4144,
+        "importMs": 1005,
+        "fontsMs": 1189,
+        "buildMs": 98,
+        "totalMs": 3413,
         "builds": 1
       },
       "specimen": {
@@ -1473,7 +1473,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 64176,
+          "bytes": 64182,
           "alt": "صفحة الافتتاح 1: Veleta."
         },
         {
@@ -1484,7 +1484,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41826,
+          "bytes": 41884,
           "alt": "الصفحة 2: البدء السريع. شكل 1-1. حرارة الهواء على سطح المدرسة يوم 14 مارس 2025، من عمود temp."
         },
         {
@@ -1495,7 +1495,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62290,
+          "bytes": 62212,
           "alt": "الصفحة 3: الطاقة. جدول 1-1. استهلاك المحطة عند 5 V، مقيسًا على مدى أسبوع من فبراير."
         },
         {
@@ -1506,7 +1506,7 @@
           "h": 1424,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 25568,
+          "bytes": 25580,
           "alt": "الصفحة 4: الترخيص."
         }
       ],
@@ -1539,11 +1539,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 162267,
+        "bytes": 162259,
         "chapters": [
           {
             "pages": 4,
-            "hash": "814782394cd3cdfb",
+            "hash": "95f733b7ad9166cd",
             "lines": "d416ff20c244933a"
           }
         ],
@@ -1801,13 +1801,13 @@
       }
     },
     "ja": {
-      "hash8": "a717f8e1",
-      "vdtHash": "6fa96e44233835d59f601685257e8270c577385b",
+      "hash8": "81aaa10a",
+      "vdtHash": "fea216a820f5e04a75298e5de2d30f37081f9ba9",
       "timings": {
-        "importMs": 1233,
-        "fontsMs": 1973,
-        "buildMs": 168,
-        "totalMs": 4003,
+        "importMs": 2523,
+        "fontsMs": 1752,
+        "buildMs": 97,
+        "totalMs": 5449,
         "builds": 1
       },
       "specimen": {
@@ -1840,7 +1840,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69688,
+          "bytes": 69650,
           "alt": "章扉、1ページ：Veleta。"
         },
         {
@@ -1851,7 +1851,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57410,
+          "bytes": 57436,
           "alt": "2ページ：クイックスタート。図1-1 学校の屋上の気温、2025年3月14日、temp列から。"
         },
         {
@@ -1862,7 +1862,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 52408,
+          "bytes": 52380,
           "alt": "3ページ：校正。表1-1 5 Vでの観測装置の消費電力。2月に1週間測定。"
         }
       ],
@@ -1890,11 +1890,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 163119,
+        "bytes": 163107,
         "chapters": [
           {
             "pages": 3,
-            "hash": "986306614b110bf3",
+            "hash": "1ddce8abcb2b0e99",
             "lines": "4937997615c23184"
           }
         ],
@@ -2156,13 +2156,13 @@
       }
     },
     "pt": {
-      "hash8": "2cfda557",
-      "vdtHash": "398c339a96cfa01a3bad6d580d4b964d00b5566a",
+      "hash8": "c9fe4098",
+      "vdtHash": "d9b0ff47869e38b226110651f986d5305d0802d8",
       "timings": {
-        "importMs": 1524,
-        "fontsMs": 82,
-        "buildMs": 127,
-        "totalMs": 2636,
+        "importMs": 1987,
+        "fontsMs": 153,
+        "buildMs": 86,
+        "totalMs": 3453,
         "builds": 1
       },
       "specimen": {
@@ -2195,7 +2195,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98428,
+          "bytes": 98454,
           "alt": "Página de abertura 1: Veleta."
         },
         {
@@ -2206,7 +2206,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 73762,
+          "bytes": 73768,
           "alt": "Página 2: Primeiros passos. Figura 1.1. Temperatura do ar no telhado da escola, 14 de março de 2025, da coluna temp."
         },
         {
@@ -2217,7 +2217,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 36296,
+          "bytes": 36276,
           "alt": "Página 3: Licença. Tabela 1.1. Consumo da estação em 5 V, medido durante uma semana de fevereiro."
         }
       ],
@@ -2245,11 +2245,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108804,
+        "bytes": 108816,
         "chapters": [
           {
             "pages": 3,
-            "hash": "f39e183f97d54061",
+            "hash": "2bdcbb6f39fa6cd7",
             "lines": "6aaca49ae7e2766c"
           }
         ],
@@ -2509,13 +2509,13 @@
       }
     },
     "fr": {
-      "hash8": "9a478ddf",
-      "vdtHash": "809d7d71529b098d11204a4ab8ad891f5add98eb",
+      "hash8": "9dbee895",
+      "vdtHash": "9a811f21b82e3d5452ebf88e0f123bb9aa91d1a7",
       "timings": {
-        "importMs": 2011,
-        "fontsMs": 97,
-        "buildMs": 166,
-        "totalMs": 3220,
+        "importMs": 1247,
+        "fontsMs": 1882,
+        "buildMs": 88,
+        "totalMs": 3879,
         "builds": 1
       },
       "specimen": {
@@ -2548,7 +2548,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 104124,
+          "bytes": 105032,
           "alt": "Page d’ouverture 1 : Veleta."
         },
         {
@@ -2559,7 +2559,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75176,
+          "bytes": 75242,
           "alt": "Page 2 : Démarrage rapide. Figure 1.1. Température de l’air sur le toit du lycée, 14 mars 2025, d’après la colonne temp."
         },
         {
@@ -2570,7 +2570,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 38980,
+          "bytes": 39014,
           "alt": "Page 3 : Licence. Tableau 1.1. Consommation de la station sous 5 V, mesurée pendant une semaine de février."
         }
       ],
@@ -2598,11 +2598,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109092,
+        "bytes": 109088,
         "chapters": [
           {
             "pages": 3,
-            "hash": "95bf96a1d0ab7401",
+            "hash": "f02cefabad94928d",
             "lines": "c8cdcfd35b4c0145"
           }
         ],
@@ -2832,7 +2832,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.89
+          "worst": 1.88
         },
         "raggedLines": {
           "count": 0
@@ -2862,13 +2862,13 @@
       }
     },
     "de": {
-      "hash8": "45b0a63a",
-      "vdtHash": "419b2981611cbba17e7d8357b46907377a296094",
+      "hash8": "f636d34d",
+      "vdtHash": "2edaee1c28712aad00b6952bca8b1efd1584714a",
       "timings": {
-        "importMs": 2008,
-        "fontsMs": 108,
-        "buildMs": 165,
-        "totalMs": 3192,
+        "importMs": 2021,
+        "fontsMs": 227,
+        "buildMs": 96,
+        "totalMs": 3598,
         "builds": 1
       },
       "specimen": {
@@ -2901,7 +2901,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105976,
+          "bytes": 105948,
           "alt": "Kapitelauftakt, Seite 1: Veleta."
         },
         {
@@ -2912,7 +2912,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 76402,
+          "bytes": 76384,
           "alt": "Seite 2: Schnellstart. Abbildung 1.1. Lufttemperatur auf dem Schuldach am 14. März 2025, aus der Spalte temp."
         },
         {
@@ -2923,7 +2923,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 40000,
+          "bytes": 40016,
           "alt": "Seite 3: Lizenz. Tabelle 1.1. Stromaufnahme der Station bei 5 V, gemessen über eine Woche im Februar."
         }
       ],
@@ -2955,7 +2955,7 @@
         "chapters": [
           {
             "pages": 3,
-            "hash": "342c92ac6dc322aa",
+            "hash": "af1fcb45349c3c7d",
             "lines": "2d1c9c5bfe3d9569"
           }
         ],
@@ -3220,13 +3220,13 @@
       }
     },
     "it": {
-      "hash8": "72797844",
-      "vdtHash": "7995671befd09b503af25dfca999f013fe139c4d",
+      "hash8": "5c87aa38",
+      "vdtHash": "445e91eff7d98c9ae48a400293c50c13cb733d1d",
       "timings": {
-        "importMs": 2023,
-        "fontsMs": 98,
-        "buildMs": 136,
-        "totalMs": 3026,
+        "importMs": 2056,
+        "fontsMs": 221,
+        "buildMs": 87,
+        "totalMs": 3566,
         "builds": 1
       },
       "specimen": {
@@ -3259,7 +3259,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98914,
+          "bytes": 98902,
           "alt": "Pagina d’apertura 1: Veleta."
         },
         {
@@ -3270,7 +3270,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70998,
+          "bytes": 70968,
           "alt": "Pagina 2: Per cominciare. Figura 1.1. Temperatura dell’aria sul tetto della scuola, 14 marzo 2025, dalla colonna temp."
         },
         {
@@ -3281,7 +3281,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37732,
+          "bytes": 37718,
           "alt": "Pagina 3: Licenza. Tabella 1.1. Consumo della stazione a 5 V, misurato per una settimana di febbraio."
         }
       ],
@@ -3309,11 +3309,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108733,
+        "bytes": 108737,
         "chapters": [
           {
             "pages": 3,
-            "hash": "6ee7ff7364c2064f",
+            "hash": "faeaadb4b91aebd4",
             "lines": "38a5eeba03919400"
           }
         ],
@@ -3578,13 +3578,13 @@
       }
     },
     "el": {
-      "hash8": "4abd3ecc",
-      "vdtHash": "a7edcac18d663f2f5b79f08fa8128081f4ee31b5",
+      "hash8": "30351e17",
+      "vdtHash": "1adb54561ac8c4a06732f78ada2d50e6bdc9335f",
       "timings": {
-        "importMs": 1519,
-        "fontsMs": 169,
-        "buildMs": 145,
-        "totalMs": 2628,
+        "importMs": 1438,
+        "fontsMs": 1417,
+        "buildMs": 109,
+        "totalMs": 4084,
         "builds": 1
       },
       "specimen": {
@@ -3617,7 +3617,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105350,
+          "bytes": 105580,
           "alt": "Εναρκτήρια σελίδα 1: Veleta."
         },
         {
@@ -3628,7 +3628,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 77596,
+          "bytes": 77654,
           "alt": "Σελίδα 2: Γρήγορη εκκίνηση. Εικόνα 1.1. Θερμοκρασία αέρα στην ταράτσα του σχολείου, 14 Μαρτίου 2025, από τη στήλη temp."
         },
         {
@@ -3639,7 +3639,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 41472,
+          "bytes": 41476,
           "alt": "Σελίδα 3: Άδεια. Πίνακας 1.1. Κατανάλωση του σταθμού στα 5 V, μετρημένη επί μία εβδομάδα του Φεβρουαρίου."
         }
       ],
@@ -3667,12 +3667,12 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109247,
+        "bytes": 109231,
         "chapters": [
           {
             "pages": 3,
-            "hash": "62ad54c4a5e4d15a",
-            "lines": "98178fb177dc95e7"
+            "hash": "716c69df11011e0b",
+            "lines": "b06f0003830495fd"
           }
         ],
         "warnings": [
@@ -3934,10 +3934,10 @@
       "hash8": "776571af",
       "vdtHash": "ae3b8f5a3a83b8664aef3fd34629955f4da49ff8",
       "timings": {
-        "importMs": 1518,
-        "fontsMs": 69,
-        "buildMs": 39,
-        "totalMs": 2769,
+        "importMs": 2071,
+        "fontsMs": 495,
+        "buildMs": 30,
+        "totalMs": 4404,
         "builds": 2
       },
       "specimen": {

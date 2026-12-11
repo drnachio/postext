@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-dictionary-page",
-  "sourceHash": "7e4c7d76de554913f13292155a25b546fa69b4ea15726610f03c600905223964",
+  "sourceHash": "5438bc1df9d919fe4a1cc7020d5da561e3f1d8c34f0a956c9774d5a214f037d4",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:51:21.848Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.127Z",
   "variants": {
     "en": {
-      "hash8": "f1dab3d3",
+      "hash8": "84ac817a",
       "vdtHash": "14d4d8506ffa1837119ab89f2594c754da927bf0",
       "timings": {
-        "importMs": 6017,
-        "fontsMs": 1343,
-        "buildMs": 88,
-        "totalMs": 8373,
+        "importMs": 983,
+        "fontsMs": 3543,
+        "buildMs": 91,
+        "totalMs": 7988,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 136360,
+          "bytes": 136350,
           "alt": "Page 634: 天."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 140582,
+          "bytes": 140546,
           "alt": "Page 635: 腆."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 134222,
+          "bytes": 134234,
           "alt": "Page 636: 挑."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1450,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 127914,
+          "bytes": 127904,
           "alt": "Page 637: 餮."
         }
       ],
@@ -112,12 +112,12 @@
       },
       "pdf": {
         "file": "chinese-dictionary-page.pdf",
-        "bytes": 310354,
+        "bytes": 309925,
         "pages": 4
       },
       "sandbox": {
         "file": "chinese-dictionary-page.postext",
-        "bytes": 30573,
+        "bytes": 30537,
         "folio": "662b056b",
         "chapters": [
           {
@@ -306,7 +306,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -327,13 +327,13 @@
       }
     },
     "es": {
-      "hash8": "6463742a",
+      "hash8": "26428266",
       "vdtHash": "1aeac785e2d796b6da3f1c1e1584832851430942",
       "timings": {
-        "importMs": 4779,
-        "fontsMs": 2269,
-        "buildMs": 108,
-        "totalMs": 7960,
+        "importMs": 2018,
+        "fontsMs": 3074,
+        "buildMs": 87,
+        "totalMs": 6976,
         "builds": 1
       },
       "specimen": {
@@ -367,7 +367,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 136360,
+          "bytes": 136350,
           "alt": "Página 634: 天."
         },
         {
@@ -378,7 +378,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 140582,
+          "bytes": 140546,
           "alt": "Página 635: 腆."
         },
         {
@@ -389,7 +389,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 134222,
+          "bytes": 134234,
           "alt": "Página 636: 挑."
         },
         {
@@ -400,7 +400,7 @@
           "h": 1450,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 128574,
+          "bytes": 128536,
           "alt": "Página 637: 餮."
         }
       ],
@@ -428,12 +428,12 @@
       },
       "pdf": {
         "file": "chinese-dictionary-page.pdf",
-        "bytes": 310329,
+        "bytes": 309897,
         "pages": 4
       },
       "sandbox": {
         "file": "chinese-dictionary-page.postext",
-        "bytes": 30586,
+        "bytes": 30549,
         "folio": "662b056b",
         "chapters": [
           {
@@ -622,7 +622,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

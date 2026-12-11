@@ -18,7 +18,7 @@ Four pages of the identity manual for Metro de Alba, a fictional metro of five l
 
 <Excerpt region="build" />
 
-Layout measures every word with the faces in `document.fonts`, so `loadBrandFonts()` in [the short answer](#the-short-answer) fetches each file once, keeps its bytes and registers a `FontFace` built from them before `buildDocument` runs. The kit's `kitFonts` only fetches from Fontsource, and a brand serves its files from its own server. `renderToPdf` asks for the faces the pages paint, and `brandFontProvider` answers each request with the bytes already fetched; a weight or slant the brand lacks would get the closest file of the same family ([Why a font provider?](/en/docs/configuration-pdf-output#why-a-font-provider)). The PDF embeds the six files the canvas measured, each once.
+Layout measures every word from the font files the engine holds, as in the layout worker, in Node and in the CLI, and the canvas paints with the faces in `document.fonts`. So `loadBrandFonts()` in [the short answer](#the-short-answer) fetches each file once, keeps its bytes, hands them to the engine with `registerFontBytes` and registers a `FontFace` built from them, and `prepareFonts` loads the measurer before `buildDocument` runs. The kit's `kitFonts` only fetches from Fontsource, and a brand serves its files from its own server. `renderToPdf` asks for the faces the pages paint, and `brandFontProvider` answers each request with the bytes already fetched; a weight or slant the brand lacks would get the closest file of the same family ([Why a font provider?](/en/docs/configuration-pdf-output#why-a-font-provider)). The PDF embeds the six files the layout measured, each once.
 
 ### 2 · The colour system is one list
 

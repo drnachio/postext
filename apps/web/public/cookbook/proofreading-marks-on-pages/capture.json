@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "proofreading-marks-on-pages",
-  "sourceHash": "5e83e60a8f28d92f298cf13a5290f71715b3f4f55675e42b6c65d8c26ab9dd92",
+  "sourceHash": "ec3cd4dee9529debaa74f3c4a2aa12d9516a91eaeed429f7f2043b0e33f8a872",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.197Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.898Z",
   "variants": {
     "en": {
-      "hash8": "3d63c734",
-      "vdtHash": "bf8888c31656e36033ee4e80abe0f81011d8dfb3",
+      "hash8": "7497ac02",
+      "vdtHash": "375f0d2943e34d0259d5886126d0e14f613eef31",
       "timings": {
-        "importMs": 520,
+        "importMs": 2534,
         "fontsMs": 1,
-        "buildMs": 60,
-        "totalMs": 1428,
+        "buildMs": 48,
+        "totalMs": 6313,
         "builds": 1
       },
       "specimen": {
@@ -47,7 +47,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120216,
+          "bytes": 120180,
           "alt": "Opening page 1: Platform Two."
         }
       ],
@@ -70,14 +70,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 103528
+          "bytes": 103542
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 132868
+          "bytes": 132856
         }
       ],
       "og": {
@@ -204,18 +204,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 1.9 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "d3ccab7c",
-      "vdtHash": "819b1c89d4c9fba7707f1fd283d92797d6a33a50",
+      "hash8": "af1a6b01",
+      "vdtHash": "c23105345a86c66f84c05197a982246a42b22ab7",
       "timings": {
-        "importMs": 542,
+        "importMs": 3445,
         "fontsMs": 0,
-        "buildMs": 56,
-        "totalMs": 1297,
+        "buildMs": 35,
+        "totalMs": 5799,
         "builds": 1
       },
       "specimen": {
@@ -246,7 +256,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119306,
+          "bytes": 119280,
           "alt": "Página de apertura 1: Andén dos."
         }
       ],
@@ -269,14 +279,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 106794
+          "bytes": 106466
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 129454
+          "bytes": 129354
         }
       ],
       "og": {
@@ -403,6 +413,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 1.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

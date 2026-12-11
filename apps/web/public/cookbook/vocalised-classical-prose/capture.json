@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "vocalised-classical-prose",
-  "sourceHash": "128b0456afe1c047cb0df07a959bb1535419bab60ea44d036f3bc33b03577476",
+  "sourceHash": "3cc133306c10157c03771675f887d66ba70580a1434d2a4610013bf00366108f",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:43:09.585Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:25:06.432Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.665Z",
   "variants": {
     "en": {
-      "hash8": "924812e0",
-      "vdtHash": "3ee5260508696be07c239cd7e0ef72102c7c91fe",
+      "hash8": "2f3cbdf1",
+      "vdtHash": "5c7071a89a9ea0d4522e13e3959b81788d3d4a30",
       "timings": {
-        "importMs": 235,
-        "fontsMs": 43,
-        "buildMs": 81,
-        "totalMs": 979,
+        "importMs": 1590,
+        "fontsMs": 555,
+        "buildMs": 99,
+        "totalMs": 3370,
         "builds": 1
       },
       "specimen": {
@@ -53,7 +48,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 84014,
+          "bytes": 84214,
           "alt": "Opening page ١: المقامة المارستانية."
         },
         {
@@ -64,7 +59,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 108120,
+          "bytes": 108110,
           "alt": "Page ٢."
         },
         {
@@ -75,7 +70,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92804,
+          "bytes": 92742,
           "alt": "Page ٣."
         },
         {
@@ -86,7 +81,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38310,
+          "bytes": 38274,
           "alt": "Page ٤."
         }
       ],
@@ -119,11 +114,11 @@
       },
       "sandbox": {
         "file": "vocalised-classical-prose.postext",
-        "bytes": 39998,
+        "bytes": 40032,
         "chapters": [
           {
             "pages": 4,
-            "hash": "c8b5e1aaf540b138",
+            "hash": "4503987007c0d54a",
             "lines": "98e01bc65e911a16"
           }
         ]
@@ -285,7 +280,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -296,13 +301,13 @@
       }
     },
     "es": {
-      "hash8": "4f36afd3",
-      "vdtHash": "60238519a34f1d62bfad9b498caba15c2afaf7a1",
+      "hash8": "edd3439d",
+      "vdtHash": "893a2feda2ca3028f4dffdf209e4f964d8b1bc6c",
       "timings": {
-        "importMs": 338,
-        "fontsMs": 116,
-        "buildMs": 90,
-        "totalMs": 1227,
+        "importMs": 1605,
+        "fontsMs": 556,
+        "buildMs": 95,
+        "totalMs": 3283,
         "builds": 1
       },
       "specimen": {
@@ -334,7 +339,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 83664,
+          "bytes": 83666,
           "alt": "Página de apertura ١: المقامة المارستانية."
         },
         {
@@ -345,7 +350,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 108120,
+          "bytes": 108110,
           "alt": "Página ٢."
         },
         {
@@ -356,7 +361,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92804,
+          "bytes": 92742,
           "alt": "Página ٣."
         },
         {
@@ -367,7 +372,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 39890,
+          "bytes": 39800,
           "alt": "Página ٤."
         }
       ],
@@ -400,11 +405,11 @@
       },
       "sandbox": {
         "file": "vocalised-classical-prose.postext",
-        "bytes": 40000,
+        "bytes": 40034,
         "chapters": [
           {
             "pages": 4,
-            "hash": "d93e904422c3c194",
+            "hash": "1df4ba8ddf28ce7d",
             "lines": "0c5a14130117be21"
           }
         ]
@@ -556,7 +561,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

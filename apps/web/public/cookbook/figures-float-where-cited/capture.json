@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "figures-float-where-cited",
-  "sourceHash": "56fe349ebb72f3a1efbcff46f4210834eb16395c262d37386c4154946786b3ed",
+  "sourceHash": "ff6d609d87f91aceea3b6e2d12939f4e85571b312c2cc7602f00de3f0614babd",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:27:04.146Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.218Z",
   "variants": {
     "en": {
-      "hash8": "797d885f",
-      "vdtHash": "624aee077be90354add915f220b24dffb1d37b1d",
+      "hash8": "e152b2bb",
+      "vdtHash": "9cff9c27dbd4b818785e1a9189451be14cd56273",
       "timings": {
-        "importMs": 2105,
-        "fontsMs": 1228,
-        "buildMs": 197,
-        "totalMs": 4588,
+        "importMs": 1421,
+        "fontsMs": 920,
+        "buildMs": 114,
+        "totalMs": 4246,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1250,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118778,
+          "bytes": 118680,
           "alt": "Opening page 27: How glaciers carve mountain valleys. Figure 2.1. A river cuts a V; a glacier widens the valley into a U. Dashed, the V the ice wore away."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1250,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 159142,
+          "bytes": 159048,
           "alt": "Page 28: 2.2 Where glaciers are born. Figure 2.2. Profile of a valley glacier: ice fed above the equilibrium line flows down to melt below it. · Figure 2.3. A cirque in section. The ice rotates in the basin and deepens it below the rock lip."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1250,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 174178,
+          "bytes": 174356,
           "alt": "Page 29: 2.3 The tools of the ice. Figure 2.6. Roche moutonnée. The ice polished the gentle face and plucked the steep one. · Figure 2.4. Abrasion: stones held in the base of the ice scratch the bed. · Figure 2.5. Plucking: water freezes in the joints and the ice carries block…"
         },
         {
@@ -83,7 +83,7 @@
           "h": 1250,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 143972,
+          "bytes": 143984,
           "alt": "Page 30: 2.6 Reading a glacial landscape. Figure 2.7. Two glaciers join: their lateral moraines become a medial one, and the terminal moraine dams a lake."
         }
       ],
@@ -115,12 +115,12 @@
       },
       "sandbox": {
         "file": "figures-float-where-cited.postext",
-        "bytes": 2897910,
+        "bytes": 2897915,
         "folio": "3d25f7bf",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e28aafadff8ee9f5",
+            "hash": "41977f0a1016c734",
             "lines": "4afd553f5c8a75c5"
           }
         ]
@@ -327,12 +327,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -353,13 +353,13 @@
       }
     },
     "es": {
-      "hash8": "99660469",
-      "vdtHash": "a34258cd0aebc26e7b641eb0d2726a77c2df29bc",
+      "hash8": "736912b3",
+      "vdtHash": "d8c3da3ae4b19864db92048cbb6635ff7fcfd4d1",
       "timings": {
-        "importMs": 3768,
-        "fontsMs": 635,
-        "buildMs": 172,
-        "totalMs": 5462,
+        "importMs": 1733,
+        "fontsMs": 2160,
+        "buildMs": 134,
+        "totalMs": 4948,
         "builds": 1
       },
       "specimen": {
@@ -393,7 +393,7 @@
           "h": 1250,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120678,
+          "bytes": 120756,
           "alt": "Página de apertura 27: Cómo esculpen los glaciares el paisaje. Figura 2.1. Un río abre un valle en V; un glaciar lo ensancha en U. A trazos, la V que borró el hielo."
         },
         {
@@ -404,7 +404,7 @@
           "h": 1250,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161944,
+          "bytes": 161902,
           "alt": "Página 28: 2.2 Donde nacen los glaciares. Figura 2.2. Perfil de un glaciar: el hielo nacido sobre la línea de equilibrio baja a fundirse bajo ella. · Figura 2.3. Circo glaciar en sección. El hielo gira en la cubeta y la ahonda por debajo del umbral."
         },
         {
@@ -415,7 +415,7 @@
           "h": 1250,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 175778,
+          "bytes": 175700,
           "alt": "Página 29: 2.3 Las herramientas del hielo. Figura 2.6. Roca aborregada. El hielo pulió la cara tendida y arrancó bloques de la abrupta. · Figura 2.4. Abrasión: los cantos presos en la base del hielo rayan el lecho. · Figura 2.5. Arranque: el agua se hiela en las diaclasas y el…"
         },
         {
@@ -426,7 +426,7 @@
           "h": 1250,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 144192,
+          "bytes": 144108,
           "alt": "Página 30: 2.6 Cómo leer un paisaje glaciar. Figura 2.7. Dos glaciares se unen: sus morrenas laterales forman la central, y la frontal represa un lago."
         }
       ],
@@ -458,12 +458,12 @@
       },
       "sandbox": {
         "file": "figures-float-where-cited.postext",
-        "bytes": 2897686,
+        "bytes": 2897694,
         "folio": "3d25f7bf",
         "chapters": [
           {
             "pages": 4,
-            "hash": "85f05ad2a50a33da",
+            "hash": "eac16aff9b18027d",
             "lines": "2acea7f00be50d64"
           }
         ]
@@ -657,7 +657,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 6,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -670,12 +670,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

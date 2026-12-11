@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "homer-polytonic-facing-translation",
-  "sourceHash": "4971fdbc3c3c802b47602e79975675c3311359a580ddf42f2b99eb36deaefcb2",
+  "sourceHash": "69f48613f7878706d758ab414ba08fd5463db27d560897b560954ee635bd2b2e",
   "engine": {
-    "postext": "1.99.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.88",
-  "capturedAt": "2026-11-29T19:51:20.236Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.191Z",
   "variants": {
     "en": {
-      "hash8": "ccab6327",
-      "vdtHash": "2277effdeabd3b057e1a16bc960eace13b21da1c",
+      "hash8": "e758bc16",
+      "vdtHash": "79c9db9aad9775dbbc298c70cbda6705aae7722f",
       "timings": {
-        "importMs": 624,
-        "fontsMs": 51,
-        "buildMs": 43,
-        "totalMs": 1471,
+        "importMs": 1205,
+        "fontsMs": 124,
+        "buildMs": 51,
+        "totalMs": 2321,
         "builds": 1
       },
       "specimen": {
@@ -47,7 +47,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93874,
+          "bytes": 93082,
           "alt": "Opening page 1: Βίος Ὁμήρου."
         },
         {
@@ -58,7 +58,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47370,
+          "bytes": 47476,
           "alt": "Opening page 2: Ὀδύσσεια."
         },
         {
@@ -69,7 +69,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53416,
+          "bytes": 53234,
           "alt": "Opening page 3: Ὀδύσσεια."
         },
         {
@@ -80,7 +80,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72478,
+          "bytes": 72242,
           "alt": "Page 4."
         },
         {
@@ -91,7 +91,7 @@
           "h": 1536,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79820,
+          "bytes": 79878,
           "alt": "Page 5."
         },
         {
@@ -102,7 +102,7 @@
           "h": 1536,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 45066,
+          "bytes": 45058,
           "alt": "Opening page 6: A note on the text."
         }
       ],
@@ -138,12 +138,12 @@
       },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24072,
+        "bytes": 24171,
         "chapters": [
           {
             "pages": 6,
-            "hash": "a88067f575496c21",
-            "lines": "d95e60892597c3ad"
+            "hash": "8781cecf96521ef5",
+            "lines": "ab4f63d9d23ad65b"
           }
         ]
       },
@@ -300,12 +300,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.54
+          "worst": 1.53
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -320,13 +330,13 @@
       }
     },
     "es": {
-      "hash8": "ca64963a",
-      "vdtHash": "db25fb1aad1c1b201ea6b2b2b5ef01a0d0c52759",
+      "hash8": "6fa70ab7",
+      "vdtHash": "d2fbba36128719fe76a8396dd19bd9992461a665",
       "timings": {
-        "importMs": 631,
-        "fontsMs": 43,
-        "buildMs": 42,
-        "totalMs": 1428,
+        "importMs": 1224,
+        "fontsMs": 70,
+        "buildMs": 63,
+        "totalMs": 2901,
         "builds": 1
       },
       "specimen": {
@@ -357,7 +367,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93874,
+          "bytes": 93082,
           "alt": "Página de apertura 1: Βίος Ὁμήρου."
         },
         {
@@ -368,7 +378,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47370,
+          "bytes": 47476,
           "alt": "Página de apertura 2: Ὀδύσσεια."
         },
         {
@@ -379,7 +389,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53416,
+          "bytes": 53234,
           "alt": "Página de apertura 3: Ὀδύσσεια."
         },
         {
@@ -390,7 +400,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72478,
+          "bytes": 72242,
           "alt": "Página 4."
         },
         {
@@ -401,7 +411,7 @@
           "h": 1536,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79820,
+          "bytes": 79878,
           "alt": "Página 5."
         },
         {
@@ -412,7 +422,7 @@
           "h": 1536,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 48052,
+          "bytes": 48042,
           "alt": "Página de apertura 6: Nota sobre el texto."
         }
       ],
@@ -448,12 +458,12 @@
       },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24071,
+        "bytes": 24170,
         "chapters": [
           {
             "pages": 6,
-            "hash": "eb01feb3baa78b19",
-            "lines": "7632e36132da1769"
+            "hash": "baf4c7ff95c4e5f1",
+            "lines": "abff7bb10c1cd04f"
           }
         ]
       },
@@ -610,12 +620,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.54
+          "worst": 1.52
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -630,13 +650,13 @@
       }
     },
     "el": {
-      "hash8": "b9d88e38",
-      "vdtHash": "37788d5e009e8ca5d1bd83e861873412e367a0bd",
+      "hash8": "fe9950fd",
+      "vdtHash": "09d79fd02b0d68158cea6d7683f9af43cfce004b",
       "timings": {
-        "importMs": 644,
-        "fontsMs": 32,
-        "buildMs": 45,
-        "totalMs": 1425,
+        "importMs": 1126,
+        "fontsMs": 127,
+        "buildMs": 50,
+        "totalMs": 2285,
         "builds": 1
       },
       "specimen": {
@@ -667,7 +687,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93874,
+          "bytes": 93082,
           "alt": "Εναρκτήρια σελίδα 1: Βίος Ὁμήρου."
         },
         {
@@ -678,7 +698,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47370,
+          "bytes": 47476,
           "alt": "Εναρκτήρια σελίδα 2: Ὀδύσσεια."
         },
         {
@@ -689,7 +709,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53416,
+          "bytes": 53234,
           "alt": "Εναρκτήρια σελίδα 3: Ὀδύσσεια."
         },
         {
@@ -700,7 +720,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72478,
+          "bytes": 72242,
           "alt": "Σελίδα 4."
         },
         {
@@ -711,7 +731,7 @@
           "h": 1536,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79820,
+          "bytes": 79878,
           "alt": "Σελίδα 5."
         },
         {
@@ -722,7 +742,7 @@
           "h": 1536,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 54728,
+          "bytes": 54750,
           "alt": "Εναρκτήρια σελίδα 6: Σημείωμα για το κείμενο."
         }
       ],
@@ -758,12 +778,12 @@
       },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24067,
+        "bytes": 24166,
         "chapters": [
           {
             "pages": 6,
-            "hash": "c9db0c4320dcb049",
-            "lines": "086497aed443bde6"
+            "hash": "b4f1811f76eebb41",
+            "lines": "85bc665e369ba420"
           }
         ]
       },
@@ -920,12 +940,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.54
+          "worst": 1.38
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

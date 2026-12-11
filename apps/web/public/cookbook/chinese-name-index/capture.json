@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-name-index",
-  "sourceHash": "8e9f53d8fc56269ff8eb401db8fb5ce602a201d2fa7675d21bfcc13e7eeb4bec",
+  "sourceHash": "4b0e3ae1895106e705e60bdc55a8ac99edf7a9f3989b00fcba49e79dd5ed3be4",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:17:54.011Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.269Z",
   "variants": {
     "en": {
-      "hash8": "384c8d4c",
-      "vdtHash": "55e30ab4a45b566f212b97f1c44e655eceec9a0f",
+      "hash8": "184c0ebd",
+      "vdtHash": "50dc599adbf39cb49452fb294ee30997f823a64e",
       "timings": {
-        "importMs": 2426,
-        "fontsMs": 1117,
+        "importMs": 2240,
+        "fontsMs": 5872,
         "buildMs": 142,
-        "totalMs": 4506,
+        "totalMs": 11157,
         "builds": 2
       },
       "specimen": {
@@ -53,7 +53,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101954,
+          "bytes": 101916,
           "alt": "Opening page 1: 甄士隐梦幻识通灵 贾雨村风尘怀闺秀."
         },
         {
@@ -64,7 +64,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 98374,
+          "bytes": 98448,
           "alt": "Page 2."
         },
         {
@@ -75,7 +75,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 96934,
+          "bytes": 96962,
           "alt": "Opening page 3: 贾夫人仙逝扬州城 冷子兴演说荣国府."
         },
         {
@@ -86,7 +86,7 @@
           "h": 1450,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 103544,
+          "bytes": 103514,
           "alt": "Page 4."
         },
         {
@@ -97,7 +97,7 @@
           "h": 1450,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 100656,
+          "bytes": 100616,
           "alt": "Opening page 5: 托内兄如海荐西宾 接外孙贾母惜孤女."
         },
         {
@@ -108,7 +108,7 @@
           "h": 1450,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 111096,
+          "bytes": 110950,
           "alt": "Page 6."
         },
         {
@@ -130,7 +130,7 @@
           "h": 1450,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 42834,
+          "bytes": 42814,
           "alt": "Page 8."
         },
         {
@@ -141,7 +141,7 @@
           "h": 1450,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 103484,
+          "bytes": 103378,
           "alt": "Opening page 1: 甄士隱夢幻識通靈 賈雨村風塵懷閨秀."
         },
         {
@@ -152,7 +152,7 @@
           "h": 1450,
           "file": "p14.webp",
           "strip": "p14.s.webp",
-          "bytes": 122238,
+          "bytes": 122198,
           "alt": "Page 6."
         },
         {
@@ -174,7 +174,7 @@
           "h": 1450,
           "file": "p16.webp",
           "strip": "p16.s.webp",
-          "bytes": 44824,
+          "bytes": 44830,
           "alt": "Page 8."
         }
       ],
@@ -226,18 +226,18 @@
       },
       "pdf": {
         "file": "chinese-name-index.pdf",
-        "bytes": 307102,
+        "bytes": 302460,
         "pages": 8
       },
       "sandbox": {
         "file": "chinese-name-index.postext",
-        "bytes": 28135,
+        "bytes": 28133,
         "folio": "8948df8d",
         "pages": 8,
         "chapters": [
           {
             "pages": 8,
-            "hash": "7205781bee4125a1",
+            "hash": "58e81d4c35a2824e",
             "lines": "31bd2d8017bcd74a"
           }
         ]
@@ -477,7 +477,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -493,13 +498,13 @@
       }
     },
     "es": {
-      "hash8": "f8449c6d",
-      "vdtHash": "b3092498bc15450767349f3a8584a7be5c5922e2",
+      "hash8": "dc30b4cb",
+      "vdtHash": "86f27deae7faa0c4d8ca84bef467a8baee928693",
       "timings": {
-        "importMs": 3781,
-        "fontsMs": 1421,
-        "buildMs": 154,
-        "totalMs": 6344,
+        "importMs": 1992,
+        "fontsMs": 6175,
+        "buildMs": 155,
+        "totalMs": 10421,
         "builds": 2
       },
       "specimen": {
@@ -535,7 +540,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101954,
+          "bytes": 101916,
           "alt": "Página de apertura 1: 甄士隐梦幻识通灵 贾雨村风尘怀闺秀."
         },
         {
@@ -546,7 +551,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 98374,
+          "bytes": 98448,
           "alt": "Página 2."
         },
         {
@@ -557,7 +562,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 96934,
+          "bytes": 96962,
           "alt": "Página de apertura 3: 贾夫人仙逝扬州城 冷子兴演说荣国府."
         },
         {
@@ -568,7 +573,7 @@
           "h": 1450,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 103544,
+          "bytes": 103514,
           "alt": "Página 4."
         },
         {
@@ -579,7 +584,7 @@
           "h": 1450,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 100656,
+          "bytes": 100616,
           "alt": "Página de apertura 5: 托内兄如海荐西宾 接外孙贾母惜孤女."
         },
         {
@@ -590,7 +595,7 @@
           "h": 1450,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 111096,
+          "bytes": 110950,
           "alt": "Página 6."
         },
         {
@@ -623,7 +628,7 @@
           "h": 1450,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 103484,
+          "bytes": 103378,
           "alt": "Página de apertura 1: 甄士隱夢幻識通靈 賈雨村風塵懷閨秀."
         },
         {
@@ -634,7 +639,7 @@
           "h": 1450,
           "file": "p14.webp",
           "strip": "p14.s.webp",
-          "bytes": 122238,
+          "bytes": 122198,
           "alt": "Página 6."
         },
         {
@@ -656,7 +661,7 @@
           "h": 1450,
           "file": "p16.webp",
           "strip": "p16.s.webp",
-          "bytes": 45258,
+          "bytes": 45250,
           "alt": "Página 8."
         }
       ],
@@ -708,18 +713,18 @@
       },
       "pdf": {
         "file": "chinese-name-index.pdf",
-        "bytes": 307323,
+        "bytes": 302728,
         "pages": 8
       },
       "sandbox": {
         "file": "chinese-name-index.postext",
-        "bytes": 28128,
+        "bytes": 28126,
         "folio": "8948df8d",
         "pages": 8,
         "chapters": [
           {
             "pages": 8,
-            "hash": "be6aaa32cce4d18e",
+            "hash": "978d5b8d622d1997",
             "lines": "79d53df40b92f4b2"
           }
         ]
@@ -959,7 +964,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

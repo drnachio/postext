@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "kanji-numerals-and-dates",
-  "sourceHash": "6f51eeb5e1c9ce79abe6480d6cb7ebbf028ccaf010180909a1f5a56ba88eceac",
+  "sourceHash": "feb5bb21558621b80f029ba62709dd9333d8fdd5693420014897f76258e9ec47",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:36:27.010Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.575Z",
   "variants": {
     "en": {
-      "hash8": "c208be57",
-      "vdtHash": "53061b2de6c10bcd2205f7be9f3e4975e589b28c",
+      "hash8": "3ee17974",
+      "vdtHash": "6039ce1e9df6fc8512714733907fedf80cd6fe8d",
       "timings": {
-        "importMs": 3980,
-        "fontsMs": 2458,
-        "buildMs": 123,
-        "totalMs": 8328,
+        "importMs": 1786,
+        "fontsMs": 3922,
+        "buildMs": 84,
+        "totalMs": 7160,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 67506,
+          "bytes": 67496,
           "alt": "Opening page 一: 東若葉台だより."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57618,
+          "bytes": 57612,
           "alt": "Page 二: 二、八月の行事."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 20500,
+          "bytes": 20506,
           "alt": "Page 四. 表一 八月の行事。13日から16日まではごみの収集がありません."
         }
       ],
@@ -116,17 +116,17 @@
       },
       "pdf": {
         "file": "kanji-numerals-and-dates.pdf",
-        "bytes": 172969,
+        "bytes": 172512,
         "pages": 4
       },
       "sandbox": {
         "file": "kanji-numerals-and-dates.postext",
-        "bytes": 17014,
+        "bytes": 16971,
         "folio": "5113964e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "1a1e4e8c24ec9908",
+            "hash": "6a971cf919c1565f",
             "lines": "718fcfb8cf145398"
           }
         ]
@@ -409,7 +409,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -425,13 +430,13 @@
       }
     },
     "es": {
-      "hash8": "55211519",
-      "vdtHash": "7961f07ca2dea68669b6bbb183fba9facfeeebe0",
+      "hash8": "09656dad",
+      "vdtHash": "6a5df7aed96335c8673879d2e1d318b3787658bb",
       "timings": {
-        "importMs": 2001,
-        "fontsMs": 1672,
-        "buildMs": 150,
-        "totalMs": 4550,
+        "importMs": 1568,
+        "fontsMs": 3037,
+        "buildMs": 80,
+        "totalMs": 7133,
         "builds": 1
       },
       "specimen": {
@@ -475,7 +480,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57618,
+          "bytes": 57612,
           "alt": "Página 二: 二、八月の行事."
         },
         {
@@ -486,7 +491,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 51260,
+          "bytes": 51250,
           "alt": "Página 三: 四、町会の歩み."
         },
         {
@@ -497,7 +502,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 20500,
+          "bytes": 20506,
           "alt": "Página 四. 表一 八月の行事。13日から16日まではごみの収集がありません."
         }
       ],
@@ -530,17 +535,17 @@
       },
       "pdf": {
         "file": "kanji-numerals-and-dates.pdf",
-        "bytes": 173082,
+        "bytes": 172590,
         "pages": 4
       },
       "sandbox": {
         "file": "kanji-numerals-and-dates.postext",
-        "bytes": 16972,
+        "bytes": 16975,
         "folio": "5113964e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "c7a9892ad2809ba8",
+            "hash": "ba5638943b519922",
             "lines": "eb93139fffdeea49"
           }
         ]
@@ -813,7 +818,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

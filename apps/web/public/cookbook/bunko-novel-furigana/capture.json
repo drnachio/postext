@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bunko-novel-furigana",
-  "sourceHash": "b027c1916add7a27e0dec59f6454c1f12cd5c37661bd027c3ff244af679dcfb5",
+  "sourceHash": "e9c105bc025dc11b23cf0b2f5b9b5f2f8c0b13ddeb9056db0ee547dd2e53fe8a",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:50:27.292Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.272Z",
   "variants": {
     "en": {
-      "hash8": "b54cf144",
+      "hash8": "0ebcdd60",
       "vdtHash": "4bc3ba62eaf3420823d9125f756f27f3becbd4c4",
       "timings": {
-        "importMs": 1388,
-        "fontsMs": 986,
-        "buildMs": 74,
-        "totalMs": 3179,
+        "importMs": 1462,
+        "fontsMs": 3432,
+        "buildMs": 120,
+        "totalMs": 6409,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1410,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 16118,
+          "bytes": 16140,
           "alt": "Opening page 一: 夢十夜."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1410,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 94616,
+          "bytes": 94636,
           "alt": "Page 二: 第一夜."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1410,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 84610,
+          "bytes": 84604,
           "alt": "Page 三."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1410,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 119340,
+          "bytes": 119304,
           "alt": "Page 四."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1410,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 92008,
+          "bytes": 92016,
           "alt": "Page 五."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1410,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 91866,
+          "bytes": 91858,
           "alt": "Page 六: 第二夜."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1410,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 111466,
+          "bytes": 111458,
           "alt": "Page 七."
         }
       ],
@@ -152,12 +152,12 @@
       },
       "pdf": {
         "file": "bunko-novel-furigana.pdf",
-        "bytes": 331401,
+        "bytes": 331393,
         "pages": 9
       },
       "sandbox": {
         "file": "bunko-novel-furigana.postext",
-        "bytes": 34174,
+        "bytes": 34172,
         "folio": "c397d9a7",
         "chapters": [
           {
@@ -352,7 +352,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -368,13 +368,13 @@
       }
     },
     "es": {
-      "hash8": "2f9f827d",
+      "hash8": "5f743d10",
       "vdtHash": "7b77b0391d2637313d9067388ea8db7ee6456beb",
       "timings": {
-        "importMs": 1181,
-        "fontsMs": 470,
-        "buildMs": 88,
-        "totalMs": 2438,
+        "importMs": 1700,
+        "fontsMs": 3207,
+        "buildMs": 237,
+        "totalMs": 6550,
         "builds": 1
       },
       "specimen": {
@@ -406,7 +406,7 @@
           "h": 1410,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 17066,
+          "bytes": 17034,
           "alt": "Página de apertura 一: 夢十夜."
         },
         {
@@ -417,7 +417,7 @@
           "h": 1410,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 94616,
+          "bytes": 94636,
           "alt": "Página 二: 第一夜."
         },
         {
@@ -428,7 +428,7 @@
           "h": 1410,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 84610,
+          "bytes": 84604,
           "alt": "Página 三."
         },
         {
@@ -439,7 +439,7 @@
           "h": 1410,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 119340,
+          "bytes": 119304,
           "alt": "Página 四."
         },
         {
@@ -450,7 +450,7 @@
           "h": 1410,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 92008,
+          "bytes": 92016,
           "alt": "Página 五."
         },
         {
@@ -461,7 +461,7 @@
           "h": 1410,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 91866,
+          "bytes": 91858,
           "alt": "Página 六: 第二夜."
         },
         {
@@ -472,7 +472,7 @@
           "h": 1410,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 111466,
+          "bytes": 111458,
           "alt": "Página 七."
         }
       ],
@@ -509,12 +509,12 @@
       },
       "pdf": {
         "file": "bunko-novel-furigana.pdf",
-        "bytes": 331539,
+        "bytes": 331532,
         "pages": 9
       },
       "sandbox": {
         "file": "bunko-novel-furigana.postext",
-        "bytes": 34178,
+        "bytes": 34177,
         "folio": "c397d9a7",
         "chapters": [
           {
@@ -709,7 +709,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

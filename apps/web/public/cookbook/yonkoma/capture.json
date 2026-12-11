@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "yonkoma",
-  "sourceHash": "61c9ec22792f6d0f2fc04b2f3d8c57b07db1ad880fbcf880beb6ed0d1b0a2c1e",
+  "sourceHash": "ab30ee8d33cc46a2518cbec254f1ab5ca76ec6f7d35d1b5d3a85e48ee0d17d56",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:48:40.927Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:11.083Z",
   "variants": {
     "en": {
-      "hash8": "f602f976",
+      "hash8": "789fd074",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 14027,
-        "fontsMs": 3482,
-        "buildMs": 487,
-        "totalMs": 21664,
+        "importMs": 1369,
+        "fontsMs": 4911,
+        "buildMs": 276,
+        "totalMs": 8147,
         "builds": 2
       },
       "specimen": {
@@ -47,7 +47,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Page 1."
         },
         {
@@ -58,7 +58,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161982,
+          "bytes": 161898,
           "alt": "Page 1."
         }
       ],
@@ -83,12 +83,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1323069,
+        "bytes": 1323001,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273191,
+        "bytes": 1273203,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -235,7 +235,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -271,13 +271,13 @@
       }
     },
     "es": {
-      "hash8": "5e5e2291",
+      "hash8": "49ffbaf8",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 8127,
-        "fontsMs": 2650,
-        "buildMs": 432,
-        "totalMs": 13927,
+        "importMs": 2151,
+        "fontsMs": 3901,
+        "buildMs": 280,
+        "totalMs": 9166,
         "builds": 2
       },
       "specimen": {
@@ -307,7 +307,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Página 1."
         },
         {
@@ -318,7 +318,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 162962,
+          "bytes": 162984,
           "alt": "Página 1."
         }
       ],
@@ -343,12 +343,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1323975,
+        "bytes": 1323906,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273287,
+        "bytes": 1273276,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -495,7 +495,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -531,13 +531,13 @@
       }
     },
     "ca": {
-      "hash8": "7abac6c6",
+      "hash8": "32fb5ae8",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 6869,
-        "fontsMs": 2878,
-        "buildMs": 406,
-        "totalMs": 12179,
+        "importMs": 2121,
+        "fontsMs": 3985,
+        "buildMs": 296,
+        "totalMs": 8395,
         "builds": 2
       },
       "specimen": {
@@ -567,7 +567,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Pàgina 1."
         },
         {
@@ -578,7 +578,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 162212,
+          "bytes": 162364,
           "alt": "Pàgina 1."
         }
       ],
@@ -603,12 +603,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1323620,
+        "bytes": 1323551,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273298,
+        "bytes": 1273282,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -755,7 +755,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -791,13 +791,13 @@
       }
     },
     "zh": {
-      "hash8": "7738c7a0",
+      "hash8": "2a85663e",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 3058,
-        "fontsMs": 1839,
-        "buildMs": 449,
-        "totalMs": 8973,
+        "importMs": 1806,
+        "fontsMs": 4760,
+        "buildMs": 283,
+        "totalMs": 14008,
         "builds": 2
       },
       "specimen": {
@@ -827,7 +827,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "第 1 页。"
         },
         {
@@ -838,7 +838,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 160592,
+          "bytes": 160480,
           "alt": "第 1 页。"
         }
       ],
@@ -863,12 +863,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1337751,
+        "bytes": 1337742,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273175,
+        "bytes": 1273174,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1015,7 +1015,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1051,13 +1051,13 @@
       }
     },
     "ar": {
-      "hash8": "d705ca51",
+      "hash8": "dc1bad6c",
       "vdtHash": "d61540f9adce65e201a2f033d6b41fbdbc3c42aa",
       "timings": {
-        "importMs": 5634,
-        "fontsMs": 1135,
-        "buildMs": 433,
-        "totalMs": 8627,
+        "importMs": 947,
+        "fontsMs": 4437,
+        "buildMs": 307,
+        "totalMs": 7777,
         "builds": 2
       },
       "specimen": {
@@ -1087,7 +1087,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "الصفحة 1."
         },
         {
@@ -1098,7 +1098,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 159302,
+          "bytes": 159342,
           "alt": "الصفحة ١."
         }
       ],
@@ -1123,12 +1123,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1327874,
+        "bytes": 1327775,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273188,
+        "bytes": 1273185,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1275,7 +1275,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1311,13 +1311,13 @@
       }
     },
     "ja": {
-      "hash8": "94e404ad",
+      "hash8": "b2d0ec54",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 15788,
-        "fontsMs": 7609,
-        "buildMs": 507,
-        "totalMs": 27175,
+        "importMs": 882,
+        "fontsMs": 4196,
+        "buildMs": 294,
+        "totalMs": 8098,
         "builds": 2
       },
       "specimen": {
@@ -1347,7 +1347,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "1ページ。"
         },
         {
@@ -1358,7 +1358,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161982,
+          "bytes": 161898,
           "alt": "1ページ。"
         }
       ],
@@ -1383,12 +1383,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1322876,
+        "bytes": 1322807,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273367,
+        "bytes": 1273379,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1535,7 +1535,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1576,13 +1576,13 @@
       }
     },
     "pt": {
-      "hash8": "0ff30264",
+      "hash8": "24e85157",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 2181,
-        "fontsMs": 688,
-        "buildMs": 332,
-        "totalMs": 4512,
+        "importMs": 1770,
+        "fontsMs": 3316,
+        "buildMs": 271,
+        "totalMs": 7369,
         "builds": 2
       },
       "specimen": {
@@ -1612,7 +1612,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Página 1."
         },
         {
@@ -1623,7 +1623,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 165204,
+          "bytes": 165020,
           "alt": "Página 1."
         }
       ],
@@ -1648,12 +1648,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1323964,
+        "bytes": 1323875,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273489,
+        "bytes": 1273456,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1800,7 +1800,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1836,13 +1836,13 @@
       }
     },
     "fr": {
-      "hash8": "c85d18ec",
+      "hash8": "1166bd82",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 3078,
-        "fontsMs": 2496,
-        "buildMs": 308,
-        "totalMs": 7410,
+        "importMs": 1782,
+        "fontsMs": 3530,
+        "buildMs": 283,
+        "totalMs": 7237,
         "builds": 2
       },
       "specimen": {
@@ -1872,7 +1872,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Page 1."
         },
         {
@@ -1883,7 +1883,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 162596,
+          "bytes": 162476,
           "alt": "Page 1."
         }
       ],
@@ -1908,12 +1908,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1323574,
+        "bytes": 1323569,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273286,
+        "bytes": 1273291,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2060,7 +2060,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2096,13 +2096,13 @@
       }
     },
     "de": {
-      "hash8": "dcb6f99e",
+      "hash8": "c2136ee0",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 4988,
-        "fontsMs": 3346,
-        "buildMs": 369,
-        "totalMs": 10343,
+        "importMs": 1510,
+        "fontsMs": 5226,
+        "buildMs": 275,
+        "totalMs": 8742,
         "builds": 2
       },
       "specimen": {
@@ -2132,7 +2132,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Seite 1."
         },
         {
@@ -2143,7 +2143,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 163938,
+          "bytes": 163864,
           "alt": "Seite 1."
         }
       ],
@@ -2168,12 +2168,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1323675,
+        "bytes": 1323576,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273284,
+        "bytes": 1273288,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2320,7 +2320,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2356,13 +2356,13 @@
       }
     },
     "it": {
-      "hash8": "6059602f",
+      "hash8": "65d6cd23",
       "vdtHash": "41ee8e035d65bb490bdec97899c77aeb70675f16",
       "timings": {
-        "importMs": 6588,
-        "fontsMs": 4480,
-        "buildMs": 367,
-        "totalMs": 13348,
+        "importMs": 2406,
+        "fontsMs": 4504,
+        "buildMs": 283,
+        "totalMs": 9208,
         "builds": 2
       },
       "specimen": {
@@ -2392,7 +2392,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160644,
+          "bytes": 160774,
           "alt": "Pagina 1."
         },
         {
@@ -2403,7 +2403,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 163226,
+          "bytes": 163286,
           "alt": "Pagina 1."
         }
       ],
@@ -2428,12 +2428,12 @@
       },
       "pdf": {
         "file": "yonkoma.pdf",
-        "bytes": 1322712,
+        "bytes": 1322730,
         "pages": 2
       },
       "sandbox": {
         "file": "yonkoma.postext",
-        "bytes": 1273359,
+        "bytes": 1273320,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2580,7 +2580,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

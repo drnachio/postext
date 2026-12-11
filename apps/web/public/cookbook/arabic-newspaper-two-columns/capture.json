@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-newspaper-two-columns",
-  "sourceHash": "b0def89030cd577c9a2e417ab92915707a1c2b2c4557f46343311b263ff571a9",
+  "sourceHash": "7fbad7af91ec5d89157ace3dd0a6742852de3cd0c977d27788d2854cf13077e2",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:55:52.917Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.474Z",
   "variants": {
     "en": {
-      "hash8": "abe170ad",
-      "vdtHash": "893fc625c6b53bc942108d3613bbd5ff358cc7b2",
+      "hash8": "a2f7c446",
+      "vdtHash": "4a3f3fc9fdc9aed512631f15b53a398dc45e6364",
       "timings": {
-        "importMs": 2137,
-        "fontsMs": 225,
-        "buildMs": 175,
-        "totalMs": 3347,
+        "importMs": 1736,
+        "fontsMs": 1326,
+        "buildMs": 140,
+        "totalMs": 4005,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98036,
+          "bytes": 97964,
           "alt": "Opening page ١: الساحل. مسار الخط الأول: ثماني عشرة محطة بين الميناء شرقًا والجامعة غربًا."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161152,
+          "bytes": 161138,
           "alt": "Opening page ٢: محليات. مواقيت الصلاة في رأس المرجان، الخميس ١ أكتوبر."
         }
       ],
@@ -91,17 +91,17 @@
       },
       "pdf": {
         "file": "arabic-newspaper-two-columns.pdf",
-        "bytes": 106817,
+        "bytes": 100440,
         "pages": 2
       },
       "sandbox": {
         "file": "arabic-newspaper-two-columns.postext",
-        "bytes": 28339,
+        "bytes": 28365,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 2,
-            "hash": "f3dfdec27c56d7cc",
+            "hash": "f9e2570d271bafd1",
             "lines": "308911a1ff872803"
           }
         ]
@@ -369,6 +369,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -387,13 +392,13 @@
       }
     },
     "es": {
-      "hash8": "94007159",
-      "vdtHash": "0b4e320cc29bc502211d3fe3476b4ea0578ec592",
+      "hash8": "c7caa80a",
+      "vdtHash": "2665a542ac71614b550a17c3841bf5c894103192",
       "timings": {
-        "importMs": 2150,
-        "fontsMs": 223,
-        "buildMs": 153,
-        "totalMs": 3340,
+        "importMs": 1068,
+        "fontsMs": 310,
+        "buildMs": 147,
+        "totalMs": 2688,
         "builds": 1
       },
       "specimen": {
@@ -427,7 +432,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98036,
+          "bytes": 97964,
           "alt": "Página de apertura ١: الساحل. مسار الخط الأول: ثماني عشرة محطة بين الميناء شرقًا والجامعة غربًا."
         },
         {
@@ -438,7 +443,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161332,
+          "bytes": 161324,
           "alt": "Página de apertura ٢: محليات. مواقيت الصلاة في رأس المرجان، الخميس ١ أكتوبر."
         }
       ],
@@ -467,17 +472,17 @@
       },
       "pdf": {
         "file": "arabic-newspaper-two-columns.pdf",
-        "bytes": 106909,
+        "bytes": 100549,
         "pages": 2
       },
       "sandbox": {
         "file": "arabic-newspaper-two-columns.postext",
-        "bytes": 28336,
+        "bytes": 28362,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 2,
-            "hash": "70bcd1a0014f5bae",
+            "hash": "bd80e0018b8baac1",
             "lines": "f5921bb0a6fe4878"
           }
         ]
@@ -744,6 +749,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
           {
             "check": "vdt",
             "severity": "info",

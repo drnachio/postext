@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "tahqiq-critical-edition",
-  "sourceHash": "eb6e93e2ba9794352b27a768f9bd458ed156a9727d5800922a7fcae70e02617e",
+  "sourceHash": "b4df9c9ab79610f9065cc27e1e223e9271c7a475e492bf42fa16c481bfb86834",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:42:29.420Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:08.041Z",
   "variants": {
     "en": {
-      "hash8": "2aec27de",
-      "vdtHash": "3a637db169fc089c87a8f255b7df83665a626cd8",
+      "hash8": "66db46c2",
+      "vdtHash": "beaa9ee0f644bcd76f93084cf7759709eb5c1705",
       "timings": {
-        "importMs": 4801,
-        "fontsMs": 324,
-        "buildMs": 432,
-        "totalMs": 6793,
+        "importMs": 1118,
+        "fontsMs": 506,
+        "buildMs": 344,
+        "totalMs": 2831,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 22298,
+          "bytes": 22294,
           "alt": "Opening page أ: مقدمة ابن خلدون."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 16322,
+          "bytes": 16318,
           "alt": "Opening page ب: الطبعة."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 85592,
+          "bytes": 85596,
           "alt": "Opening page ج: مقدمة المحقق."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 27534,
+          "bytes": 27518,
           "alt": "Page د."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90180,
+          "bytes": 90128,
           "alt": "Opening page ١: القسم الأول من المقدمة."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 105004,
+          "bytes": 104916,
           "alt": "Page ٢."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1412,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 119388,
+          "bytes": 119370,
           "alt": "Page ٣."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1412,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 118244,
+          "bytes": 118280,
           "alt": "Page ٤."
         },
         {
@@ -137,7 +137,7 @@
           "h": 1412,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 118412,
+          "bytes": 118414,
           "alt": "Page ٥."
         },
         {
@@ -148,7 +148,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 111052,
+          "bytes": 110884,
           "alt": "Page ٦."
         },
         {
@@ -159,7 +159,7 @@
           "h": 1412,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 22414,
+          "bytes": 22396,
           "alt": "Opening page ٧: فهرس الأعلام."
         }
       ],
@@ -204,16 +204,16 @@
       },
       "pdf": {
         "file": "tahqiq-critical-edition.pdf",
-        "bytes": 154800,
+        "bytes": 142339,
         "pages": 11
       },
       "sandbox": {
         "file": "tahqiq-critical-edition.postext",
-        "bytes": 36266,
+        "bytes": 36253,
         "chapters": [
           {
             "pages": 11,
-            "hash": "99f42b42f658bbbe",
+            "hash": "91c4e0ec953af644",
             "lines": "1da51885664a65db"
           }
         ]
@@ -443,7 +443,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -459,13 +464,13 @@
       }
     },
     "es": {
-      "hash8": "32da3073",
-      "vdtHash": "73b127ee59154fe5fc5cd26ed91dd66de7e0d3f2",
+      "hash8": "961e6dd8",
+      "vdtHash": "1afc32437204f885a14fb7baa0d765fd83537c38",
       "timings": {
-        "importMs": 628,
-        "fontsMs": 161,
-        "buildMs": 352,
-        "totalMs": 1881,
+        "importMs": 1101,
+        "fontsMs": 235,
+        "buildMs": 458,
+        "totalMs": 2918,
         "builds": 1
       },
       "specimen": {
@@ -497,7 +502,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 22164,
+          "bytes": 22160,
           "alt": "Página de apertura أ: مقدمة ابن خلدون."
         },
         {
@@ -508,7 +513,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 16780,
+          "bytes": 16768,
           "alt": "Página de apertura ب: الطبعة."
         },
         {
@@ -519,7 +524,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 85592,
+          "bytes": 85596,
           "alt": "Página de apertura ج: مقدمة المحقق."
         },
         {
@@ -530,7 +535,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 27534,
+          "bytes": 27518,
           "alt": "Página د."
         },
         {
@@ -541,7 +546,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90180,
+          "bytes": 90128,
           "alt": "Página de apertura ١: القسم الأول من المقدمة."
         },
         {
@@ -552,7 +557,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 105004,
+          "bytes": 104916,
           "alt": "Página ٢."
         },
         {
@@ -563,7 +568,7 @@
           "h": 1412,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 119388,
+          "bytes": 119370,
           "alt": "Página ٣."
         },
         {
@@ -574,7 +579,7 @@
           "h": 1412,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 118244,
+          "bytes": 118280,
           "alt": "Página ٤."
         },
         {
@@ -585,7 +590,7 @@
           "h": 1412,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 118412,
+          "bytes": 118414,
           "alt": "Página ٥."
         },
         {
@@ -596,7 +601,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 111052,
+          "bytes": 110884,
           "alt": "Página ٦."
         },
         {
@@ -607,7 +612,7 @@
           "h": 1412,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 22414,
+          "bytes": 22396,
           "alt": "Página de apertura ٧: فهرس الأعلام."
         }
       ],
@@ -652,16 +657,16 @@
       },
       "pdf": {
         "file": "tahqiq-critical-edition.pdf",
-        "bytes": 153044,
+        "bytes": 140590,
         "pages": 11
       },
       "sandbox": {
         "file": "tahqiq-critical-edition.postext",
-        "bytes": 36263,
+        "bytes": 36250,
         "chapters": [
           {
             "pages": 11,
-            "hash": "38f8f5d639ff9a00",
+            "hash": "fdd33ebc9b5019e2",
             "lines": "44d027119153d645"
           }
         ]
@@ -891,7 +896,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

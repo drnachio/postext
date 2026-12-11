@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bundle-round-trip",
-  "sourceHash": "f517c2c0be4323e05ba6b224d02f2e07c850d01b51486aa756d4c8c16729e04a",
+  "sourceHash": "1967bbae5fa7704d0b3b5d28e51994a9b1fba8878b22ef651b0d8058c0f52403",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:32:12.302Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:49:31.809Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.252Z",
   "variants": {
     "en": {
-      "hash8": "93d9fb29",
-      "vdtHash": "b0aa93b77f6d01b053c939e7207cf574ad690186",
+      "hash8": "f8641761",
+      "vdtHash": "6e78c2c46606713c4db8410c0504779118fe69b7",
       "timings": {
-        "importMs": 631,
-        "fontsMs": 88,
-        "buildMs": 68,
-        "totalMs": 1507,
+        "importMs": 1724,
+        "fontsMs": 305,
+        "buildMs": 64,
+        "totalMs": 2958,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 2121,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 75226,
+          "bytes": 75168,
           "alt": "Opening page 1: The Tide Mill."
         },
         {
@@ -67,7 +61,7 @@
           "h": 2121,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 138130,
+          "bytes": 138198,
           "alt": "Page 2: Two tides a day. Figure 1. Two hours after high water: the pond turns the wheel, and the estuary has fallen below the dashed line. · Table 1. Opening hours. Last entry 45 minutes before closing."
         }
       ],
@@ -95,17 +89,17 @@
       },
       "pdf": {
         "file": "bundle-round-trip.pdf",
-        "bytes": 38928,
+        "bytes": 38098,
         "pages": 2
       },
       "sandbox": {
         "file": "bundle-round-trip.postext",
-        "bytes": 149739,
+        "bytes": 149753,
         "folio": "c651b1f6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "623a8fcde0c4a769",
+            "hash": "33166edd352f6b39",
             "lines": "9b03f7c4ec45727a"
           }
         ]
@@ -333,7 +327,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -344,13 +348,13 @@
       }
     },
     "es": {
-      "hash8": "a5accb19",
-      "vdtHash": "7bee556ae135c21c291ff8d7558fb145a375ceef",
+      "hash8": "91b31bc4",
+      "vdtHash": "19bbc5d2bdd2bcd2c785084240676672b663e2d9",
       "timings": {
-        "importMs": 646,
-        "fontsMs": 78,
-        "buildMs": 64,
-        "totalMs": 1511,
+        "importMs": 986,
+        "fontsMs": 1045,
+        "buildMs": 66,
+        "totalMs": 2918,
         "builds": 1
       },
       "specimen": {
@@ -383,7 +387,7 @@
           "h": 2121,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85432,
+          "bytes": 85440,
           "alt": "Página de apertura 1: El molino de mareas."
         },
         {
@@ -394,7 +398,7 @@
           "h": 2121,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 143970,
+          "bytes": 143974,
           "alt": "Página 2: Dos mareas al día. Figura 1. Dos horas tras la pleamar: el estanque mueve el rodezno y la ría ha quedado por debajo de la línea discontinua. · Tabla 1. Horario. Última entrada 45 minutos antes del cierre."
         }
       ],
@@ -422,17 +426,17 @@
       },
       "pdf": {
         "file": "bundle-round-trip.pdf",
-        "bytes": 41092,
+        "bytes": 40012,
         "pages": 2
       },
       "sandbox": {
         "file": "bundle-round-trip.postext",
-        "bytes": 151445,
+        "bytes": 151468,
         "folio": "c651b1f6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "3fac5892b1475dac",
+            "hash": "d58e0e7fb7cebb55",
             "lines": "fee1d40d78579c4b"
           }
         ]
@@ -660,7 +664,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

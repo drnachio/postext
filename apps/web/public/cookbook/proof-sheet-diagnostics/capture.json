@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "proof-sheet-diagnostics",
-  "sourceHash": "7b3fa8ad38997ace3e8aa4cde47c405688e2bff3586fc9ff78f6b7b652489b2e",
+  "sourceHash": "c069d0bbf4bb2c8ed874facaa3dd83514cf0963ff3b0a748d80803f171db0c6f",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:37.811Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:47:55.181Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.892Z",
   "variants": {
     "en": {
-      "hash8": "7bbef6a1",
-      "vdtHash": "bbf2e803033cdc865c0c79a1eb80c5e70690e8c0",
+      "hash8": "78b57a9f",
+      "vdtHash": "3b170e22f8351fe6e9a453545f00c9884e4a5039",
       "timings": {
-        "importMs": 194,
-        "fontsMs": 31,
-        "buildMs": 8,
-        "totalMs": 1465,
+        "importMs": 1139,
+        "fontsMs": 314,
+        "buildMs": 15,
+        "totalMs": 4758,
         "builds": 2
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1332,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 100784,
+          "bytes": 101186,
           "alt": "Opening page 1: The Night Ferry Returns. Map 1. Night route, north up. Solid: straight across on the flood, 12 minutes. Dashed red: on the ebb, when the current runs out to sea (arrow), bowed upstream of the Coffin Rock shoal (dotted), 15 minutes."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1332,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151300,
+          "bytes": 151598,
           "alt": "Page 2."
         }
       ],
@@ -94,13 +89,13 @@
       },
       "sandbox": {
         "file": "proof-sheet-diagnostics.postext",
-        "bytes": 106088,
+        "bytes": 106292,
         "folio": "3db66766",
         "chapters": [
           {
             "pages": 2,
-            "hash": "6735ac7fc75a9c23",
-            "lines": "34992217a234e76d"
+            "hash": "61d08189d249f883",
+            "lines": "a6189bf291b2d296"
           }
         ]
       },
@@ -361,7 +356,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -372,13 +377,13 @@
       }
     },
     "es": {
-      "hash8": "c7bb65fe",
-      "vdtHash": "7865a446137e4ba693e2346a1c2dd66092f97a16",
+      "hash8": "81e2f039",
+      "vdtHash": "66e28f30b8cc8d8370c3abc353f85722e261a946",
       "timings": {
-        "importMs": 162,
-        "fontsMs": 33,
-        "buildMs": 10,
-        "totalMs": 973,
+        "importMs": 2483,
+        "fontsMs": 1800,
+        "buildMs": 15,
+        "totalMs": 6412,
         "builds": 2
       },
       "specimen": {
@@ -412,7 +417,7 @@
           "h": 1332,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105506,
+          "bytes": 105988,
           "alt": "Página de apertura 1: Vuelve la barcaza nocturna. Mapa 1. Ruta nocturna, norte arriba. Continua: en línea recta con la llenante, 12 minutos. Roja discontinua: con la vaciante (flecha), aguas arriba del bajo Piedra Negra (punteado), 15 minutos."
         },
         {
@@ -423,7 +428,7 @@
           "h": 1332,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 149840,
+          "bytes": 149924,
           "alt": "Página 2."
         }
       ],
@@ -451,12 +456,12 @@
       },
       "sandbox": {
         "file": "proof-sheet-diagnostics.postext",
-        "bytes": 107094,
+        "bytes": 106981,
         "folio": "3db66766",
         "chapters": [
           {
             "pages": 2,
-            "hash": "5bf519be8d56e0d2",
+            "hash": "604273fc1bfbb80e",
             "lines": "36b7a32d735b476f"
           }
         ]
@@ -718,7 +723,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

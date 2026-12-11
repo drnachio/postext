@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "column-arithmetic-by-country",
-  "sourceHash": "eff51f1daefc1599f383e61dd9e5c23542280e1607ca1eac3e86d843a74e9d61",
+  "sourceHash": "2a5b30388b43b1877ea1ad779b14defb2b330deb3c48811785b70f43033c33ef",
   "engine": {
-    "postext": "1.66.0",
-    "postextPdf": "1.66.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-11-01T11:24:04.268Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.809Z",
   "variants": {
     "en": {
-      "hash8": "51b0a49e",
-      "vdtHash": "b385e2ba16647f8d71a498390ce823831711845a",
+      "hash8": "752d9f23",
+      "vdtHash": "856290ae9279ef795426699798465a9a11f76193",
       "timings": {
-        "importMs": 1667,
-        "fontsMs": 49,
-        "buildMs": 93,
-        "totalMs": 2651,
+        "importMs": 2426,
+        "fontsMs": 37,
+        "buildMs": 47,
+        "totalMs": 4382,
         "builds": 3
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38120,
+          "bytes": 38110,
           "alt": "Opening page 1: The four operations."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 48128,
+          "bytes": 48126,
           "alt": "Opening page 1: The four operations."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 29992,
+          "bytes": 30040,
           "alt": "Page 2."
         }
       ],
@@ -118,7 +118,7 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 33356,
+        "bytes": 32574,
         "pages": 2
       },
       "sandbox": {
@@ -129,7 +129,7 @@
         "chapters": [
           {
             "pages": 2,
-            "hash": "0718decb22b86081",
+            "hash": "d8869ad9771640fb",
             "lines": "d004018b9b47c4a7"
           }
         ]
@@ -348,7 +348,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -374,13 +374,13 @@
       }
     },
     "es": {
-      "hash8": "658fa705",
+      "hash8": "f9b237eb",
       "vdtHash": "3207b5b642aeb28a4d9c5a2356e1fbe8340afee0",
       "timings": {
-        "importMs": 16460,
-        "fontsMs": 76,
-        "buildMs": 113,
-        "totalMs": 17718,
+        "importMs": 1309,
+        "fontsMs": 34,
+        "buildMs": 74,
+        "totalMs": 4280,
         "builds": 3
       },
       "specimen": {
@@ -412,7 +412,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 37850,
+          "bytes": 37842,
           "alt": "Página de apertura 1: Las cuatro operaciones."
         },
         {
@@ -423,7 +423,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 24410,
+          "bytes": 24338,
           "alt": "Página 2."
         },
         {
@@ -434,7 +434,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47792,
+          "bytes": 47774,
           "alt": "Página de apertura 1: Las cuatro operaciones."
         },
         {
@@ -445,7 +445,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31048,
+          "bytes": 31074,
           "alt": "Página 2."
         }
       ],
@@ -481,7 +481,7 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 34279,
+        "bytes": 33535,
         "pages": 2
       },
       "sandbox": {
@@ -711,12 +711,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -737,13 +732,13 @@
       }
     },
     "fr": {
-      "hash8": "7a866ea3",
+      "hash8": "cc565402",
       "vdtHash": "a8870dade620fe7a1d9d7b8b54ba6cd974b21a82",
       "timings": {
-        "importMs": 1393,
-        "fontsMs": 41,
-        "buildMs": 96,
-        "totalMs": 2381,
+        "importMs": 2437,
+        "fontsMs": 32,
+        "buildMs": 47,
+        "totalMs": 4339,
         "builds": 3
       },
       "specimen": {
@@ -775,7 +770,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 40166,
+          "bytes": 40162,
           "alt": "Page d’ouverture 1 : Les quatre opérations."
         },
         {
@@ -786,7 +781,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 24840,
+          "bytes": 24844,
           "alt": "Page 2."
         },
         {
@@ -797,7 +792,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50072,
+          "bytes": 50066,
           "alt": "Page d’ouverture 1 : Les quatre opérations."
         },
         {
@@ -808,7 +803,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31272,
+          "bytes": 31276,
           "alt": "Page 2."
         }
       ],
@@ -844,7 +839,7 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 34151,
+        "bytes": 33391,
         "pages": 2
       },
       "sandbox": {
@@ -1074,12 +1069,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1100,13 +1090,13 @@
       }
     },
     "de": {
-      "hash8": "a627cd84",
-      "vdtHash": "0fc1f3d708428ab3833429cb486976c0098ea225",
+      "hash8": "c431e178",
+      "vdtHash": "f7dca1e8cf59eed715114d78e643c76c20b62ab2",
       "timings": {
-        "importMs": 1832,
-        "fontsMs": 51,
-        "buildMs": 83,
-        "totalMs": 3008,
+        "importMs": 2999,
+        "fontsMs": 31,
+        "buildMs": 48,
+        "totalMs": 4092,
         "builds": 3
       },
       "specimen": {
@@ -1138,7 +1128,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 40826,
+          "bytes": 40806,
           "alt": "Kapitelauftakt, Seite 1: Die vier Grundrechenarten."
         },
         {
@@ -1149,7 +1139,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 25672,
+          "bytes": 25670,
           "alt": "Seite 2."
         },
         {
@@ -1160,7 +1150,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50658,
+          "bytes": 50678,
           "alt": "Kapitelauftakt, Seite 1: Die vier Grundrechenarten."
         },
         {
@@ -1171,7 +1161,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 32810,
+          "bytes": 32784,
           "alt": "Seite 2."
         }
       ],
@@ -1207,7 +1197,7 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 34306,
+        "bytes": 33555,
         "pages": 2
       },
       "sandbox": {
@@ -1218,7 +1208,7 @@
         "chapters": [
           {
             "pages": 2,
-            "hash": "a5b05c17dc863807",
+            "hash": "d267b73769de56c7",
             "lines": "b4868f4f0835cb33"
           }
         ]
@@ -1437,7 +1427,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

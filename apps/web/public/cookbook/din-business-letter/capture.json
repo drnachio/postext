@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "din-business-letter",
-  "sourceHash": "b1acd25f8c062affa9ad8c06011e17dc4f9a8a7ac5744463ef90d62df6089922",
+  "sourceHash": "e80a2710a77239dfc1b17f1ac025cf83390d10b0fe0a462f5cf579347167412c",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:35:36.657Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:46:59.145Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:48.936Z",
   "variants": {
     "en": {
-      "hash8": "f2c1e207",
-      "vdtHash": "e6a91d14ff93ca6e65ab010486f2693a92c7666f",
+      "hash8": "8b0153c6",
+      "vdtHash": "2cb3e248b6a783e221fee09fa2f4857e565cbe7e",
       "timings": {
-        "importMs": 669,
-        "fontsMs": 28,
-        "buildMs": 71,
-        "totalMs": 2672,
+        "importMs": 1881,
+        "fontsMs": 32,
+        "buildMs": 69,
+        "totalMs": 4413,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114666,
+          "bytes": 114600,
           "alt": "Opening page 1: Angebot 2026-117: Instandsetzung der 24 Kastenfenster im Vorderhaus Christburger Straße 17."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 77924,
+          "bytes": 77878,
           "alt": "Page 2."
         }
       ],
@@ -95,17 +89,17 @@
       },
       "pdf": {
         "file": "din-business-letter.pdf",
-        "bytes": 39647,
+        "bytes": 37319,
         "pages": 2
       },
       "sandbox": {
         "file": "din-business-letter.postext",
-        "bytes": 25666,
+        "bytes": 25724,
         "folio": "2ea14ffd",
         "chapters": [
           {
             "pages": 2,
-            "hash": "9886358e9572ff88",
+            "hash": "29cbf17684fc8d6e",
             "lines": "6969f3b610a1b020"
           }
         ]
@@ -292,7 +286,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -303,13 +307,13 @@
       }
     },
     "es": {
-      "hash8": "93ec5413",
-      "vdtHash": "e6a91d14ff93ca6e65ab010486f2693a92c7666f",
+      "hash8": "797d1674",
+      "vdtHash": "2cb3e248b6a783e221fee09fa2f4857e565cbe7e",
       "timings": {
-        "importMs": 654,
+        "importMs": 1528,
         "fontsMs": 27,
-        "buildMs": 71,
-        "totalMs": 2659,
+        "buildMs": 69,
+        "totalMs": 2422,
         "builds": 1
       },
       "specimen": {
@@ -342,7 +346,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114666,
+          "bytes": 114600,
           "alt": "Página de apertura 1: Angebot 2026-117: Instandsetzung der 24 Kastenfenster im Vorderhaus Christburger Straße 17."
         },
         {
@@ -353,7 +357,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 77924,
+          "bytes": 77878,
           "alt": "Página 2."
         }
       ],
@@ -381,17 +385,17 @@
       },
       "pdf": {
         "file": "din-business-letter.pdf",
-        "bytes": 39647,
+        "bytes": 37319,
         "pages": 2
       },
       "sandbox": {
         "file": "din-business-letter.postext",
-        "bytes": 25666,
+        "bytes": 25724,
         "folio": "2ea14ffd",
         "chapters": [
           {
             "pages": 2,
-            "hash": "9886358e9572ff88",
+            "hash": "29cbf17684fc8d6e",
             "lines": "6969f3b610a1b020"
           }
         ]
@@ -578,7 +582,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

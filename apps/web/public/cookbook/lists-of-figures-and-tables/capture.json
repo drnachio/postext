@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "lists-of-figures-and-tables",
-  "sourceHash": "68ce9da2db487ad731d3f5686aeaa22e1cf4ab842b9910845da7f09fd2df7d56",
+  "sourceHash": "346844d95ad914263138400eb738e9a10bb6cc182147e7575414b55dac3ffb68",
   "engine": {
-    "postext": "1.119.0",
-    "postextPdf": "1.119.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T08:09:54.690Z",
+  "capturedAt": "2026-12-11T10:39:55.882Z",
   "variants": {
     "en": {
       "hash8": "759059e4",
       "vdtHash": "08100c03545e3573a89dc9090a829fa37501cea3",
       "timings": {
-        "importMs": 10150,
-        "fontsMs": 98,
-        "buildMs": 118,
-        "totalMs": 14228,
+        "importMs": 2325,
+        "fontsMs": 228,
+        "buildMs": 104,
+        "totalMs": 3943,
         "builds": 1
       },
       "specimen": {
@@ -512,10 +512,10 @@
       "hash8": "ecceedb0",
       "vdtHash": "9d22d7d91cc62611224f0437f35d0782dab771f9",
       "timings": {
-        "importMs": 10158,
-        "fontsMs": 126,
-        "buildMs": 135,
-        "totalMs": 14253,
+        "importMs": 2310,
+        "fontsMs": 229,
+        "buildMs": 106,
+        "totalMs": 3771,
         "builds": 1
       },
       "specimen": {

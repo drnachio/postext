@@ -37,6 +37,9 @@ function kitWith(fetch: Fetch, { failLoads = false } = {}) {
     }
   }
   const document = {
+    head: { appendChild: <T,>(el: T): T => el },
+    kitRules: [] as string[],
+    createElement(): { append: (css: string) => number } { return { append: (css: string) => document.kitRules.push(css) }; },
     fonts: {
       add: (face: FontFace) => added.push({ family: face.family, source: face.source, weight: face.descriptors.weight, style: face.descriptors.style, range: face.descriptors.unicodeRange }),
     },

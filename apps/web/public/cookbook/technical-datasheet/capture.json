@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "technical-datasheet",
-  "sourceHash": "3d7ad156e496b999e1bbbbbb9683075e0acc7c088919a067bc0400d01ba51b0e",
+  "sourceHash": "921460faf82a6c1280b10d3b9fd4153d129264a9d625ae3f284c1c6739f67d9d",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:43:44.608Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:08.950Z",
   "variants": {
     "en": {
-      "hash8": "985f879e",
-      "vdtHash": "a7cfd8b6dd360310a4410d523cb5a3d239191ef7",
+      "hash8": "5059a247",
+      "vdtHash": "2856ab47478f077e55a3105f5f0a835a91d20874",
       "timings": {
-        "importMs": 2702,
-        "fontsMs": 236,
-        "buildMs": 169,
-        "totalMs": 4190,
+        "importMs": 1650,
+        "fontsMs": 1005,
+        "buildMs": 116,
+        "totalMs": 3769,
         "builds": 1
       },
       "specimen": {
@@ -53,7 +53,7 @@
           "h": 1292,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103692,
+          "bytes": 103650,
           "alt": "Opening page 1: PX-7021. Figure 1. Pin configuration, 8-pin DFN, top view. · Figure 2. Typical application, bus address 48h."
         },
         {
@@ -86,7 +86,7 @@
           "h": 1292,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 124566,
+          "bytes": 124606,
           "alt": "Page 4: 6.3 Alert output. Table 3. Register map (continued) · Figure 3. Package outline and land pattern, 8-pin DFN, in mm. · Table 4. Order codes."
         }
       ],
@@ -118,17 +118,17 @@
       },
       "pdf": {
         "file": "technical-datasheet.pdf",
-        "bytes": 150699,
+        "bytes": 142895,
         "pages": 4
       },
       "sandbox": {
         "file": "technical-datasheet.postext",
-        "bytes": 78547,
+        "bytes": 78564,
         "folio": "ca48c30e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "19a13f52000f95a2",
+            "hash": "21b71cdbf27f015b",
             "lines": "7679bf24b5d23574"
           }
         ]
@@ -465,7 +465,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

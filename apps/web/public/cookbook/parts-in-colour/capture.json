@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "parts-in-colour",
-  "sourceHash": "2ef73ae8190160e2d657843f4c37823b1bdc95e7aee7894f76d3b7931b4ac09a",
+  "sourceHash": "ef74d7b3c2b8a25f0ad8af63103fba13847b74022f81669606026280d7f90708",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:39:33.921Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:13:12.214Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.934Z",
   "variants": {
     "en": {
-      "hash8": "f366ed6d",
-      "vdtHash": "924f92d61e954f07b0c670e23d3fb3861eb18a81",
+      "hash8": "ab4ea4ca",
+      "vdtHash": "3ced668f1567d41842741f76127d770f0480323a",
       "timings": {
-        "importMs": 202,
-        "fontsMs": 32,
-        "buildMs": 70,
-        "totalMs": 968,
+        "importMs": 2126,
+        "fontsMs": 256,
+        "buildMs": 74,
+        "totalMs": 3581,
         "builds": 1
       },
       "specimen": {
@@ -65,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118884,
+          "bytes": 118894,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 31382,
+          "bytes": 31374,
           "alt": "Part title page 3: PART I The Mudflats."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 102078,
+          "bytes": 102184,
           "alt": "Page 5: 1 Eurasian Curlew. Plate 1. Adult at low water. The female’s bill is the longer."
         },
         {
@@ -109,7 +104,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 94060,
+          "bytes": 94286,
           "alt": "Page 6: 2 Common Redshank. Plate 2. Adult by a saltmarsh creek, on the red legs that give it its name."
         },
         {
@@ -120,7 +115,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 28554,
+          "bytes": 28556,
           "alt": "Part title page 7: PART II The Reedbeds."
         },
         {
@@ -142,7 +137,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 78222,
+          "bytes": 78202,
           "alt": "Page 9: 3 Bearded Reedling. Plate 3. Male on a reed stem. The female has a plain brown head."
         },
         {
@@ -153,7 +148,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 79428,
+          "bytes": 79400,
           "alt": "Page 10: 4 Eurasian Reed Warbler. Plate 4. Singing from the reeds, one foot on each stem."
         }
       ],
@@ -197,12 +192,12 @@
       },
       "sandbox": {
         "file": "parts-in-colour.postext",
-        "bytes": 846944,
+        "bytes": 846942,
         "folio": "a033cff5",
         "chapters": [
           {
             "pages": 10,
-            "hash": "d31529f0beb1efd4",
+            "hash": "e0e8492e5945690e",
             "lines": "0775f587bdf14401"
           }
         ]
@@ -496,6 +491,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -504,13 +514,13 @@
       }
     },
     "es": {
-      "hash8": "ec528d98",
-      "vdtHash": "1f9c6d4254a60842d4dd95860aa5001d805e8a8c",
+      "hash8": "ec6d3e48",
+      "vdtHash": "8a781985e09f9ceb461f455a82b58669ed143b96",
       "timings": {
-        "importMs": 181,
-        "fontsMs": 34,
-        "buildMs": 74,
-        "totalMs": 959,
+        "importMs": 800,
+        "fontsMs": 42,
+        "buildMs": 71,
+        "totalMs": 2214,
         "builds": 1
       },
       "specimen": {
@@ -554,7 +564,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118600,
+          "bytes": 118532,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -565,7 +575,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 31800,
+          "bytes": 31820,
           "alt": "Portadilla de parte 3: PARTE I Los fangales."
         },
         {
@@ -587,7 +597,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 104680,
+          "bytes": 104774,
           "alt": "Página 5: 1 Zarapito real. Lámina 1. Adulto en bajamar. La hembra tiene el pico más largo."
         },
         {
@@ -598,7 +608,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 88156,
+          "bytes": 88182,
           "alt": "Página 6: 2 Archibebe común. Lámina 2. Adulto junto a un caño de la marisma, sobre las patas rojas que lo delatan."
         },
         {
@@ -609,7 +619,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 27232,
+          "bytes": 27224,
           "alt": "Portadilla de parte 7: PARTE II Los carrizales."
         },
         {
@@ -631,7 +641,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 76448,
+          "bytes": 76446,
           "alt": "Página 9: 3 Bigotudo. Lámina 3. Macho en un tallo de carrizo. La hembra tiene la cabeza parda."
         },
         {
@@ -642,7 +652,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 75916,
+          "bytes": 76030,
           "alt": "Página 10: 4 Carricero común. Lámina 4. Cantando en el carrizal, con una pata en cada tallo."
         }
       ],
@@ -686,13 +696,13 @@
       },
       "sandbox": {
         "file": "parts-in-colour.postext",
-        "bytes": 846796,
+        "bytes": 846833,
         "folio": "a033cff5",
         "chapters": [
           {
             "pages": 10,
-            "hash": "256c9b29d3399c37",
-            "lines": "4dd2b236a7cd7a62"
+            "hash": "3e1ed3eaa3c7ef08",
+            "lines": "0acb28bad2e6f6b2"
           }
         ]
       },
@@ -978,12 +988,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.55
+          "worst": 1.54
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

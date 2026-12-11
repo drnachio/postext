@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-newspaper-tiers",
-  "sourceHash": "2e77c9d936667d2c68af62d545078ad02f49680de686a63283e73dbec82a3cde",
+  "sourceHash": "32c1ce2765cd4187b791e7043af1db0f0801dca6cace19f263b0e205cac37a56",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:50:24.273Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.625Z",
   "variants": {
     "en": {
-      "hash8": "dfa69cb7",
+      "hash8": "5a3192db",
       "vdtHash": "cf2f7dea811908e83d27c17d45b0424dd5be5cca",
       "timings": {
-        "importMs": 1521,
-        "fontsMs": 796,
-        "buildMs": 61,
-        "totalMs": 3047,
+        "importMs": 2563,
+        "fontsMs": 6033,
+        "buildMs": 131,
+        "totalMs": 9754,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 141248,
+          "bytes": 141220,
           "alt": "Opening page 一: 西湖公宴孫中山紀事."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 170224,
+          "bytes": 170216,
           "alt": "Page 二: 湯蟄仙之紀功碑."
         }
       ],
@@ -91,12 +91,12 @@
       },
       "pdf": {
         "file": "vertical-newspaper-tiers.pdf",
-        "bytes": 378427,
+        "bytes": 378426,
         "pages": 2
       },
       "sandbox": {
         "file": "vertical-newspaper-tiers.postext",
-        "bytes": 26674,
+        "bytes": 26673,
         "folio": "e5cb273f",
         "chapters": [
           {
@@ -351,7 +351,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -367,13 +367,13 @@
       }
     },
     "es": {
-      "hash8": "5e7b99ba",
+      "hash8": "bcc74d03",
       "vdtHash": "fc6d9ffa8989d4767d45e22f380aa76440036d76",
       "timings": {
-        "importMs": 1342,
-        "fontsMs": 760,
-        "buildMs": 70,
-        "totalMs": 2922,
+        "importMs": 2582,
+        "fontsMs": 4967,
+        "buildMs": 99,
+        "totalMs": 8749,
         "builds": 1
       },
       "specimen": {
@@ -407,7 +407,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 141248,
+          "bytes": 141220,
           "alt": "Página de apertura 一: 西湖公宴孫中山紀事."
         },
         {
@@ -447,12 +447,12 @@
       },
       "pdf": {
         "file": "vertical-newspaper-tiers.pdf",
-        "bytes": 378577,
+        "bytes": 378572,
         "pages": 2
       },
       "sandbox": {
         "file": "vertical-newspaper-tiers.postext",
-        "bytes": 26669,
+        "bytes": 26667,
         "folio": "e5cb273f",
         "chapters": [
           {
@@ -707,7 +707,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

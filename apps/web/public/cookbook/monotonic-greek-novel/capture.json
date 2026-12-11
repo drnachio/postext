@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "monotonic-greek-novel",
-  "sourceHash": "a49fa54cc902d8823204794417f96ddc756c78a3a14d01aa14a0dbf2b01ab6fd",
+  "sourceHash": "96fc4b70e5b819816b759976feebb9d4fa59a23008b5932c036e8dba73bb5482",
   "engine": {
-    "postext": "1.99.1",
-    "postextPdf": "1.99.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.88",
-  "capturedAt": "2026-11-29T19:51:20.206Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.549Z",
   "variants": {
     "en": {
-      "hash8": "beab86c3",
-      "vdtHash": "10faea0cc48636ce87b1ed849a6d4808fa4db8df",
+      "hash8": "5ddd325c",
+      "vdtHash": "dc7dc9a9f64816ef6dedc59bb28428e04ca430ed",
       "timings": {
-        "importMs": 13198,
-        "fontsMs": 38,
-        "buildMs": 82,
-        "totalMs": 14097,
+        "importMs": 821,
+        "fontsMs": 26,
+        "buildMs": 77,
+        "totalMs": 1725,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1519,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14482,
+          "bytes": 14644,
           "alt": "Opening page 1: Η τιμή και το χρήμα."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 36884,
+          "bytes": 36862,
           "alt": "Opening page 2: A note on the text."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1519,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106446,
+          "bytes": 106384,
           "alt": "Opening page 3: Αʹ."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1519,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140736,
+          "bytes": 140576,
           "alt": "Page 4."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1519,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 133804,
+          "bytes": 133658,
           "alt": "Page 5."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1519,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 142662,
+          "bytes": 142722,
           "alt": "Page 6."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1519,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84466,
+          "bytes": 84502,
           "alt": "Page 7."
         }
       ],
@@ -151,11 +151,11 @@
       },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 42704,
+        "bytes": 42673,
         "chapters": [
           {
             "pages": 7,
-            "hash": "f173fa44970f1974",
+            "hash": "0349baeade1eb88a",
             "lines": "0e03c89b06e67011"
           }
         ]
@@ -329,9 +329,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 3,
-          "share": 0.0309,
-          "worst": 2.33
+          "count": 2,
+          "share": 0.0206,
+          "worst": 2.32
         },
         "raggedLines": {
           "count": 0
@@ -340,7 +340,17 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "3 of 97 justified lines (3.1 %) stretch past 1.6× (worst 2.33×); loosest: p. 4 2.33× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 7 1.9× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”, p. 4 1.6× “κα· ως το σάββατο μεθαύριο, θα γένουνε άλλα τρί…”"
+            "detail": "2 of 97 justified lines (2.1 %) stretch past 1.6× (worst 2.32×); loosest: p. 4 2.32× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 7 1.89× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -356,13 +366,13 @@
       }
     },
     "es": {
-      "hash8": "4c1bf3bb",
-      "vdtHash": "ef8ed04641ac6c8764c6477f4e9687da1342031c",
+      "hash8": "3cb48f0b",
+      "vdtHash": "eddf6004726eff40ede6a1337a21003904564ae1",
       "timings": {
-        "importMs": 13197,
-        "fontsMs": 42,
-        "buildMs": 82,
-        "totalMs": 14116,
+        "importMs": 943,
+        "fontsMs": 25,
+        "buildMs": 80,
+        "totalMs": 2514,
         "builds": 1
       },
       "specimen": {
@@ -394,7 +404,7 @@
           "h": 1519,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14482,
+          "bytes": 14644,
           "alt": "Página de apertura 1: Η τιμή και το χρήμα."
         },
         {
@@ -405,7 +415,7 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 39714,
+          "bytes": 39142,
           "alt": "Página de apertura 2: Nota sobre el texto."
         },
         {
@@ -416,7 +426,7 @@
           "h": 1519,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106446,
+          "bytes": 106384,
           "alt": "Página de apertura 3: Αʹ."
         },
         {
@@ -427,7 +437,7 @@
           "h": 1519,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140736,
+          "bytes": 140576,
           "alt": "Página 4."
         },
         {
@@ -438,7 +448,7 @@
           "h": 1519,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 133804,
+          "bytes": 133658,
           "alt": "Página 5."
         },
         {
@@ -449,7 +459,7 @@
           "h": 1519,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 142662,
+          "bytes": 142722,
           "alt": "Página 6."
         },
         {
@@ -460,7 +470,7 @@
           "h": 1519,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84466,
+          "bytes": 84502,
           "alt": "Página 7."
         }
       ],
@@ -496,11 +506,11 @@
       },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 42703,
+        "bytes": 42671,
         "chapters": [
           {
             "pages": 7,
-            "hash": "454aa1488a45e634",
+            "hash": "7b72bc4661dd2236",
             "lines": "b6c7d23919f4ddf3"
           }
         ]
@@ -674,9 +684,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 5,
-          "share": 0.0515,
-          "worst": 2.33
+          "count": 4,
+          "share": 0.0412,
+          "worst": 2.32
         },
         "raggedLines": {
           "count": 0
@@ -685,7 +695,17 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "5 of 97 justified lines (5.2 %) stretch past 1.6× (worst 2.33×); loosest: p. 4 2.33× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 2 1.94× “και το χρήμα (El honor y el dinero) en 1914. Su…”, p. 7 1.9× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
+            "detail": "4 of 97 justified lines (4.1 %) stretch past 1.6× (worst 2.32×); loosest: p. 4 2.32× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 2 1.93× “και το χρήμα (El honor y el dinero) en 1914. Su…”, p. 7 1.89× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -701,13 +721,13 @@
       }
     },
     "el": {
-      "hash8": "370770b8",
-      "vdtHash": "443298097160d68a87c03ca73df68b7030bcd95e",
+      "hash8": "d9f4f845",
+      "vdtHash": "c83ccc84b48f26a542551be5aedacfca149d998a",
       "timings": {
-        "importMs": 13196,
-        "fontsMs": 37,
-        "buildMs": 88,
-        "totalMs": 14117,
+        "importMs": 1255,
+        "fontsMs": 27,
+        "buildMs": 79,
+        "totalMs": 2539,
         "builds": 1
       },
       "specimen": {
@@ -739,7 +759,7 @@
           "h": 1519,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14482,
+          "bytes": 14644,
           "alt": "Εναρκτήρια σελίδα 1: Η τιμή και το χρήμα."
         },
         {
@@ -750,7 +770,7 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 40550,
+          "bytes": 40530,
           "alt": "Εναρκτήρια σελίδα 2: Σημείωμα για το κείμενο."
         },
         {
@@ -761,7 +781,7 @@
           "h": 1519,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106446,
+          "bytes": 106384,
           "alt": "Εναρκτήρια σελίδα 3: Αʹ."
         },
         {
@@ -772,7 +792,7 @@
           "h": 1519,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140736,
+          "bytes": 140576,
           "alt": "Σελίδα 4."
         },
         {
@@ -783,7 +803,7 @@
           "h": 1519,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 133804,
+          "bytes": 133658,
           "alt": "Σελίδα 5."
         },
         {
@@ -794,7 +814,7 @@
           "h": 1519,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 142662,
+          "bytes": 142722,
           "alt": "Σελίδα 6."
         },
         {
@@ -805,7 +825,7 @@
           "h": 1519,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84466,
+          "bytes": 84502,
           "alt": "Σελίδα 7."
         }
       ],
@@ -841,11 +861,11 @@
       },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 42706,
+        "bytes": 42673,
         "chapters": [
           {
             "pages": 7,
-            "hash": "879ad980ef32f620",
+            "hash": "b3b9514db655b69b",
             "lines": "10ae823505aa9b55"
           }
         ]
@@ -1019,9 +1039,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 3,
-          "share": 0.0309,
-          "worst": 2.33
+          "count": 2,
+          "share": 0.0206,
+          "worst": 2.32
         },
         "raggedLines": {
           "count": 0
@@ -1030,7 +1050,17 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "3 of 97 justified lines (3.1 %) stretch past 1.6× (worst 2.33×); loosest: p. 4 2.33× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 7 1.9× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”, p. 4 1.6× “κα· ως το σάββατο μεθαύριο, θα γένουνε άλλα τρί…”"
+            "detail": "2 of 97 justified lines (2.1 %) stretch past 1.6× (worst 2.32×); loosest: p. 4 2.32× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 7 1.89× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

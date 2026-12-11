@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "lab-report-formulas",
-  "sourceHash": "0d7ec9d1a9f57cf26a6db03bc35a73ec6b0f5fb6a60fd5ddc05f5a7dbba9515b",
+  "sourceHash": "51e6bd3125fdc146d1d8b32790f96c3b15978a3413a7065e74ced89ccf0e150d",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:51:48.465Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:19:09.314Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.779Z",
   "variants": {
     "en": {
-      "hash8": "73949186",
-      "vdtHash": "f73d8dee10daea49a07ceb13c14898d9693eeeea",
+      "hash8": "c96f42f3",
+      "vdtHash": "4a6be52c997aaf402168aab5d7f250e1f8bc1b2a",
       "timings": {
-        "importMs": 504,
-        "fontsMs": 162,
-        "buildMs": 139,
-        "totalMs": 1813,
+        "importMs": 1013,
+        "fontsMs": 161,
+        "buildMs": 80,
+        "totalMs": 3561,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 90044,
+          "bytes": 89580,
           "alt": "Opening page 1: Acid–base titration: how acidic is vinegar?"
         },
         {
@@ -67,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 120454,
+          "bytes": 120386,
           "alt": "Page 2: 3 Apparatus and chemicals."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 100160,
+          "bytes": 100208,
           "alt": "Page 3: 5 Results. Table 1. Burette readings, titrating 25.0 cm3 of diluted vinegar with 0.100 mol·dm−3 NaOH."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63700,
+          "bytes": 63696,
           "alt": "Page 4: 7 Conclusion. Figure 1. Titration curve of 25.0 cm3 of diluted vinegar with 0.100 mol·dm−3 NaOH: pH meter readings (dots) and the model with Ka = 1.75 × 10−5 (line). The pink band is the range over which phenolphthalein turns, pH 8.2 to 10.0."
         }
       ],
@@ -121,17 +115,17 @@
       },
       "pdf": {
         "file": "lab-report-formulas.pdf",
-        "bytes": 193169,
+        "bytes": 186417,
         "pages": 4
       },
       "sandbox": {
         "file": "lab-report-formulas.postext",
-        "bytes": 58572,
+        "bytes": 58489,
         "folio": "977c8d61",
         "chapters": [
           {
             "pages": 4,
-            "hash": "0a8ebf19295121c7",
+            "hash": "868801b55e6c4069",
             "lines": "64ff4c09fa7eab79"
           }
         ]
@@ -439,12 +433,27 @@
         "looseLines": {
           "count": 1,
           "share": 0.0164,
-          "worst": 1.53
+          "worst": 1.52
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -454,13 +463,13 @@
       }
     },
     "es": {
-      "hash8": "8f4fcc53",
-      "vdtHash": "f41577a6b051f323818c469cd027bc4a16f2409e",
+      "hash8": "b1460334",
+      "vdtHash": "4878d29af1cb9a062391612b8ae03221b49f7174",
       "timings": {
-        "importMs": 609,
-        "fontsMs": 281,
-        "buildMs": 116,
-        "totalMs": 3511,
+        "importMs": 564,
+        "fontsMs": 155,
+        "buildMs": 81,
+        "totalMs": 2248,
         "builds": 1
       },
       "specimen": {
@@ -493,7 +502,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93952,
+          "bytes": 93906,
           "alt": "Página de apertura 1: Valoración ácido-base: la acidez de un vinagre."
         },
         {
@@ -504,7 +513,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 124816,
+          "bytes": 125266,
           "alt": "Página 2: 3 Materiales y reactivos."
         },
         {
@@ -515,7 +524,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 100320,
+          "bytes": 100366,
           "alt": "Página 3: 5 Resultados. Tabla 1. Lecturas de la bureta: 25,0 cm3 de vinagre diluido frente a NaOH 0,100 mol·dm−3."
         },
         {
@@ -526,7 +535,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 76510,
+          "bytes": 76012,
           "alt": "Página 4: 7 Conclusiones. Figura 1. Curva de valoración de 25,0 cm3 de vinagre diluido con NaOH 0,100 mol·dm−3: lecturas del pH-metro (puntos) y el cálculo con Ka = 1,75 × 10−5 (línea). La banda rosa es el viraje de la fenolftaleína, de pH 8,2 a 10,0."
         }
       ],
@@ -558,17 +567,17 @@
       },
       "pdf": {
         "file": "lab-report-formulas.pdf",
-        "bytes": 203955,
+        "bytes": 195720,
         "pages": 4
       },
       "sandbox": {
         "file": "lab-report-formulas.postext",
-        "bytes": 59131,
+        "bytes": 59111,
         "folio": "977c8d61",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2eac02c4cdd63eae",
+            "hash": "1b2f533db58d5e71",
             "lines": "5041c7e431b5745c"
           }
         ]
@@ -882,6 +891,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "code-listings-and-keycaps",
-  "sourceHash": "08fcc54404582f689673fc7ac46707b7d234fe28d7d0d52f8266802dbd18937b",
+  "sourceHash": "dbc531f8c13b525b7d45377cb5f82f0c4028aff9a207491d114661dcbbad75b6",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:34:49.047Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:59:06.178Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.467Z",
   "variants": {
     "en": {
-      "hash8": "5660f3d7",
-      "vdtHash": "8b3311fe4bda801d997d19193889d8a025dee896",
+      "hash8": "91570fa5",
+      "vdtHash": "4491b138807290fe5a8ee229d41d98764ed46fd1",
       "timings": {
-        "importMs": 333,
-        "fontsMs": 2244,
-        "buildMs": 89,
-        "totalMs": 3322,
+        "importMs": 967,
+        "fontsMs": 621,
+        "buildMs": 107,
+        "totalMs": 3389,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1287,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 74218,
+          "bytes": 74228,
           "alt": "Opening page 49: Small tools, joined."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1287,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 103128,
+          "bytes": 103202,
           "alt": "Page 50: When a command will not stop."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1287,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92244,
+          "bytes": 92258,
           "alt": "Page 51: A script to keep."
         }
       ],
@@ -105,12 +100,12 @@
       },
       "sandbox": {
         "file": "code-listings-and-keycaps.postext",
-        "bytes": 27825,
+        "bytes": 27837,
         "folio": "e7298095",
         "chapters": [
           {
             "pages": 3,
-            "hash": "b4df1abdfe4ac4c5",
+            "hash": "60ac22cd017f76b9",
             "lines": "6c0ce5f898bc0bec"
           }
         ]
@@ -404,7 +399,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -415,18 +415,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "8c8b1dd2",
-      "vdtHash": "f61d6e1ac7d69bfb6a85cc1f21905dd10cfc0c68",
+      "hash8": "98f3274a",
+      "vdtHash": "015e44a2238df53bbeeccfc7ee9cac95fc2acfab",
       "timings": {
-        "importMs": 338,
-        "fontsMs": 2241,
-        "buildMs": 89,
-        "totalMs": 3299,
+        "importMs": 1739,
+        "fontsMs": 461,
+        "buildMs": 100,
+        "totalMs": 3790,
         "builds": 1
       },
       "specimen": {
@@ -460,7 +465,7 @@
           "h": 1287,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 76046,
+          "bytes": 76036,
           "alt": "Página de apertura 49: Piezas que encajan."
         },
         {
@@ -471,7 +476,7 @@
           "h": 1287,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 108346,
+          "bytes": 108036,
           "alt": "Página 50: Cuando una orden no termina."
         },
         {
@@ -482,7 +487,7 @@
           "h": 1287,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 98972,
+          "bytes": 98954,
           "alt": "Página 51: Un guion para guardar."
         }
       ],
@@ -510,12 +515,12 @@
       },
       "sandbox": {
         "file": "code-listings-and-keycaps.postext",
-        "bytes": 28018,
+        "bytes": 27994,
         "folio": "e7298095",
         "chapters": [
           {
             "pages": 3,
-            "hash": "176e775587cbd3f5",
+            "hash": "a8766846261f3688",
             "lines": "40d0e559648a7eab"
           }
         ]
@@ -809,12 +814,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

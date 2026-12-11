@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bilingual-arabic-english-report",
-  "sourceHash": "1aed57c3cb8980e3a50dd9644e3b438cc7a16cb3eecb3420daf9817abc76b35c",
+  "sourceHash": "ea21f96b5d579918e1b19c54157034d9d6b57ea2ebd504f4c0c48b4523673f24",
   "engine": {
-    "postext": "1.63.6",
-    "postextPdf": "1.63.6",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.48",
-  "capturedAt": "2026-10-27T14:26:22.528Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:22:37.173Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:39.943Z",
   "variants": {
     "en": {
-      "hash8": "f8ac4101",
-      "vdtHash": "a88cf196bdbbc73cf272c1914c1d26bb1359c054",
+      "hash8": "430ad62c",
+      "vdtHash": "9e6e8ed3bf7696948a229fc2d05691aa94c20fd6",
       "timings": {
-        "importMs": 18192,
-        "fontsMs": 850,
-        "buildMs": 197,
-        "totalMs": 20485,
+        "importMs": 1291,
+        "fontsMs": 433,
+        "buildMs": 97,
+        "totalMs": 2800,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 75286,
+          "bytes": 75200,
           "alt": "Opening page ١: التقرير السنوي ٢٠٢٥."
         },
         {
@@ -66,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 59174,
+          "bytes": 59176,
           "alt": "Page ٢: البرامج. جدول ١-١: أرقام البرامج في عامي ٢٠٢٤ و٢٠٢٥."
         },
         {
@@ -77,7 +71,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37130,
+          "bytes": 36948,
           "alt": "Page ٣."
         }
       ],
@@ -106,17 +100,17 @@
       },
       "pdf": {
         "file": "bilingual-arabic-english-report.pdf",
-        "bytes": 84299,
+        "bytes": 79536,
         "pages": 3
       },
       "sandbox": {
         "file": "bilingual-arabic-english-report.postext",
-        "bytes": 19122,
+        "bytes": 19115,
         "folio": "3c25eba8",
         "chapters": [
           {
             "pages": 3,
-            "hash": "bf5af613ff19f979",
+            "hash": "830a19603857cbf4",
             "lines": "8752328bd90fa51f"
           }
         ]
@@ -358,7 +352,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.48, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.48: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -374,13 +373,13 @@
       }
     },
     "es": {
-      "hash8": "802cd17e",
-      "vdtHash": "23138a49dba738cc5567addb3b024cdc1df3d5c8",
+      "hash8": "edbaddd6",
+      "vdtHash": "1e2d3eb3afc31889fe2df6ce10400ab90f2c16a8",
       "timings": {
-        "importMs": 17984,
-        "fontsMs": 852,
-        "buildMs": 190,
-        "totalMs": 20480,
+        "importMs": 814,
+        "fontsMs": 718,
+        "buildMs": 111,
+        "totalMs": 2431,
         "builds": 1
       },
       "specimen": {
@@ -412,7 +411,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 77062,
+          "bytes": 76984,
           "alt": "Página de apertura ١: التقرير السنوي ٢٠٢٥."
         },
         {
@@ -423,7 +422,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 59972,
+          "bytes": 59880,
           "alt": "Página ٢: البرامج. جدول ١-١: أرقام البرامج في عامي ٢٠٢٤ و٢٠٢٥."
         },
         {
@@ -434,7 +433,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 38506,
+          "bytes": 38330,
           "alt": "Página ٣."
         }
       ],
@@ -463,17 +462,17 @@
       },
       "pdf": {
         "file": "bilingual-arabic-english-report.pdf",
-        "bytes": 85217,
+        "bytes": 80248,
         "pages": 3
       },
       "sandbox": {
         "file": "bilingual-arabic-english-report.postext",
-        "bytes": 19385,
+        "bytes": 19404,
         "folio": "3c25eba8",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a4878217d45adaf1",
+            "hash": "bda11a2bb77badd9",
             "lines": "a4b0aec5ce72c66b"
           }
         ]
@@ -715,7 +714,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.48, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.48: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "walking-guide-thumb-tabs",
-  "sourceHash": "4e1ba93a37b2d23c84fb79ce5ace37eb7982b558df99e50d6def958bdb6f6b8c",
+  "sourceHash": "3c10c139c7a50a9be503fb19b37ce056cac5d28b4225dfef64dcf78527938373",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:43:09.592Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:47:23.088Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.829Z",
   "variants": {
     "en": {
-      "hash8": "8a9f9441",
-      "vdtHash": "c010ed3feb0418e4b90b7c1452b0a5ed8382b016",
+      "hash8": "47e268fd",
+      "vdtHash": "b3ac9f927f44f541de284cc6241e0d04b6b5f339",
       "timings": {
-        "importMs": 337,
+        "importMs": 1049,
         "fontsMs": 22,
-        "buildMs": 56,
-        "totalMs": 1306,
+        "buildMs": 58,
+        "totalMs": 3055,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1667,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 159180,
+          "bytes": 159152,
           "alt": "Opening page 1: Lisbon on Foot."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1667,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95784,
+          "bytes": 95770,
           "alt": "Page 2: Before you set out. Map 1. The three walks. The numbered pins are the stops in the text."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1667,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 116956,
+          "bytes": 116982,
           "alt": "Opening page 3: Alfama."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1667,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 121038,
+          "bytes": 121040,
           "alt": "Page 4: 3 Largo das Portas do Sol."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1667,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 91772,
+          "bytes": 91752,
           "alt": "Page 5: 5 Panteão Nacional."
         },
         {
@@ -109,7 +104,7 @@
           "h": 1667,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 62660,
+          "bytes": 62698,
           "alt": "Blank page 6."
         },
         {
@@ -120,7 +115,7 @@
           "h": 1667,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 104708,
+          "bytes": 104668,
           "alt": "Opening page 7: Baixa."
         }
       ],
@@ -156,12 +151,12 @@
       },
       "sandbox": {
         "file": "walking-guide-thumb-tabs.postext",
-        "bytes": 55889,
+        "bytes": 55879,
         "folio": "98b88fc8",
         "chapters": [
           {
             "pages": 7,
-            "hash": "94f20e7f13ffa06b",
+            "hash": "a6e70fb85b61ffd6",
             "lines": "a565593afd3feba6"
           }
         ]
@@ -441,7 +436,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -452,13 +457,13 @@
       }
     },
     "es": {
-      "hash8": "b287cfe7",
-      "vdtHash": "a815c1872f39b5d214ccc846aab8b7ab7cc5016f",
+      "hash8": "6a5a9c4a",
+      "vdtHash": "9ca73e5396d3940e07190934bbdb632ab01906fc",
       "timings": {
-        "importMs": 208,
-        "fontsMs": 21,
-        "buildMs": 52,
-        "totalMs": 951,
+        "importMs": 1024,
+        "fontsMs": 22,
+        "buildMs": 57,
+        "totalMs": 3040,
         "builds": 1
       },
       "specimen": {
@@ -491,7 +496,7 @@
           "h": 1667,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 158268,
+          "bytes": 158220,
           "alt": "Página de apertura 1: Lisboa a pie."
         },
         {
@@ -502,7 +507,7 @@
           "h": 1667,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 98112,
+          "bytes": 98090,
           "alt": "Página 2: Antes de salir. Plano 1. Los tres paseos. Los pines numerados son las paradas del texto."
         },
         {
@@ -513,7 +518,7 @@
           "h": 1667,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 118728,
+          "bytes": 118754,
           "alt": "Página de apertura 3: Alfama."
         },
         {
@@ -524,7 +529,7 @@
           "h": 1667,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 119770,
+          "bytes": 119766,
           "alt": "Página 4: 3 Largo das Portas do Sol."
         },
         {
@@ -535,7 +540,7 @@
           "h": 1667,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 95968,
+          "bytes": 95910,
           "alt": "Página 5: 5 Panteão Nacional."
         },
         {
@@ -546,7 +551,7 @@
           "h": 1667,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 62660,
+          "bytes": 62698,
           "alt": "Página en blanco 6."
         },
         {
@@ -557,7 +562,7 @@
           "h": 1667,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 106764,
+          "bytes": 106910,
           "alt": "Página de apertura 7: Baixa."
         }
       ],
@@ -593,12 +598,12 @@
       },
       "sandbox": {
         "file": "walking-guide-thumb-tabs.postext",
-        "bytes": 55995,
+        "bytes": 56004,
         "folio": "98b88fc8",
         "chapters": [
           {
             "pages": 7,
-            "hash": "9753dde53a87a815",
+            "hash": "809632eec5edff22",
             "lines": "b67f761dac58c8b5"
           }
         ]
@@ -883,7 +888,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

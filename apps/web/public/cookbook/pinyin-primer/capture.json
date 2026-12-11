@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "pinyin-primer",
-  "sourceHash": "5a27e0e3dd49b7e2f2c728f6355c1d3d62bb70da5b33d6d4f31ceda6fc4688cc",
+  "sourceHash": "5115b5b1d3eb47b51929bfca32892ce49ec5746a4d0d2d89d44ebdbbda7c7343",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:37.781Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:25:03.495Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.603Z",
   "variants": {
     "en": {
-      "hash8": "cd269ecc",
-      "vdtHash": "ee9ec130030daadd0fe4e88625c9cbd18e373e31",
+      "hash8": "e25b11ee",
+      "vdtHash": "66a86d7d76cea428b5d236b07b84d67597e5ec69",
       "timings": {
-        "importMs": 164,
-        "fontsMs": 93,
-        "buildMs": 73,
-        "totalMs": 943,
+        "importMs": 2257,
+        "fontsMs": 1666,
+        "buildMs": 79,
+        "totalMs": 5142,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 59432,
+          "bytes": 59526,
           "alt": "Opening page 36: 第一課."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 57604,
+          "bytes": 57658,
           "alt": "Opening page 38: 第三課."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 61516,
+          "bytes": 61562,
           "alt": "Opening page 39: 第四課."
         }
       ],
@@ -115,12 +110,12 @@
       },
       "sandbox": {
         "file": "pinyin-primer.postext",
-        "bytes": 205882,
+        "bytes": 205829,
         "folio": "4f4bf2f0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "449a3b769e1a0044",
+            "hash": "88bc8d94e3e02508",
             "lines": "262ec84c6a25e2b6"
           }
         ]
@@ -319,7 +314,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -335,18 +335,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es left out (its bundle is in zh-HK, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in zh-HK, as another edition's)"
           }
         ]
       }
     },
     "es": {
-      "hash8": "9a17ad84",
-      "vdtHash": "16d5d6c68d0b5cfc6d7a35df17e43eb18eb2a117",
+      "hash8": "8dfae747",
+      "vdtHash": "ed501c248e7c591e239b1fa5f874cf54719aaae1",
       "timings": {
-        "importMs": 190,
-        "fontsMs": 89,
-        "buildMs": 74,
-        "totalMs": 960,
+        "importMs": 1032,
+        "fontsMs": 1200,
+        "buildMs": 94,
+        "totalMs": 4799,
         "builds": 1
       },
       "specimen": {
@@ -379,7 +384,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 61874,
+          "bytes": 61904,
           "alt": "Página de apertura 36: 第一課."
         },
         {
@@ -390,7 +395,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 66080,
+          "bytes": 66068,
           "alt": "Página de apertura 37: 第二課."
         },
         {
@@ -401,7 +406,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 57212,
+          "bytes": 57286,
           "alt": "Página de apertura 38: 第三課."
         },
         {
@@ -412,7 +417,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 60404,
+          "bytes": 60398,
           "alt": "Página de apertura 39: 第四課."
         }
       ],
@@ -440,12 +445,12 @@
       },
       "sandbox": {
         "file": "pinyin-primer.postext",
-        "bytes": 206339,
+        "bytes": 206333,
         "folio": "4f4bf2f0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "68b4671a2b258754",
+            "hash": "6a783b2d954ff177",
             "lines": "5149b5c9c12e2b4f"
           }
         ]
@@ -644,7 +649,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -655,6 +665,11 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in zh-HK, as another edition's)"
           },
           {
             "check": "sandbox",

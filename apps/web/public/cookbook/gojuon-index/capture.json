@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "gojuon-index",
-  "sourceHash": "9752ce10e122605dac7d1d3fa126855ad25a850e6de6106d58d900ec29815ea8",
+  "sourceHash": "f5fbcd9d802003312c6db1c1155ce5c5d0b3055a1c6b60e89b9e242fa93150b2",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:18:35.434Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.478Z",
   "variants": {
     "en": {
-      "hash8": "45bdde9e",
-      "vdtHash": "7556b4a7dc3b73735932746bb03fbec5e5a6e4af",
+      "hash8": "44770f96",
+      "vdtHash": "6fed78b3459c93c42fe122f589c8e31a691fa1a5",
       "timings": {
-        "importMs": 6364,
-        "fontsMs": 1139,
-        "buildMs": 108,
-        "totalMs": 8734,
+        "importMs": 1451,
+        "fontsMs": 3153,
+        "buildMs": 95,
+        "totalMs": 6429,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78852,
+          "bytes": 78846,
           "alt": "Opening page 9: 紙面を呼ぶ言葉."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118596,
+          "bytes": 118584,
           "alt": "Page 10: 1.3 約物と組版の規則."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 35650,
+          "bytes": 35680,
           "alt": "Opening page 11: 索引."
         }
       ],
@@ -99,17 +99,17 @@
       },
       "pdf": {
         "file": "gojuon-index.pdf",
-        "bytes": 137063,
+        "bytes": 136240,
         "pages": 3
       },
       "sandbox": {
         "file": "gojuon-index.postext",
-        "bytes": 18358,
+        "bytes": 18383,
         "folio": "3266640a",
         "chapters": [
           {
             "pages": 3,
-            "hash": "103c408de13932f9",
+            "hash": "0df8228f26eb3ff3",
             "lines": "2a320ea87652fd86"
           }
         ]
@@ -330,7 +330,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -351,13 +356,13 @@
       }
     },
     "es": {
-      "hash8": "f29568ae",
-      "vdtHash": "901fcb413553333ee76fc85109634f24cbbf9f0d",
+      "hash8": "06630650",
+      "vdtHash": "b7069e82c142371273857955f71e48dac0170be5",
       "timings": {
-        "importMs": 2145,
-        "fontsMs": 701,
-        "buildMs": 107,
-        "totalMs": 3581,
+        "importMs": 1107,
+        "fontsMs": 3487,
+        "buildMs": 100,
+        "totalMs": 5858,
         "builds": 1
       },
       "specimen": {
@@ -389,7 +394,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78852,
+          "bytes": 78846,
           "alt": "Página de apertura 9: 紙面を呼ぶ言葉."
         },
         {
@@ -400,7 +405,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118596,
+          "bytes": 118584,
           "alt": "Página 10: 1.3 約物と組版の規則."
         },
         {
@@ -411,7 +416,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 35872,
+          "bytes": 35902,
           "alt": "Página de apertura 11: 索引."
         }
       ],
@@ -439,17 +444,17 @@
       },
       "pdf": {
         "file": "gojuon-index.pdf",
-        "bytes": 137032,
+        "bytes": 136209,
         "pages": 3
       },
       "sandbox": {
         "file": "gojuon-index.postext",
-        "bytes": 18393,
+        "bytes": 18401,
         "folio": "3266640a",
         "chapters": [
           {
             "pages": 3,
-            "hash": "831a30c13f247895",
+            "hash": "a51d63987223efa4",
             "lines": "98430d466934de42"
           }
         ]
@@ -670,7 +675,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

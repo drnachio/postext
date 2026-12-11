@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "japanese-drill-upside-down-answers",
-  "sourceHash": "995aff71e402aec5bdf1a106717f20eefeb42fb8f65fac418b14fbaa337633b6",
+  "sourceHash": "a30ac75d37911a779ef78d2a808ddefabf13a780dfd07b99fb657182d8eaec4f",
   "engine": {
-    "postext": "1.63.0",
-    "postextPdf": "1.63.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-26T01:08:22.016Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:53:38.444Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.377Z",
   "variants": {
     "ja": {
-      "hash8": "82eb1a67",
-      "vdtHash": "8167a97c57d3b8e9e371252fde90ab3f06688bba",
+      "hash8": "d315dcbf",
+      "vdtHash": "1b02756bc688baf66739a250c800f604c1669462",
       "timings": {
-        "importMs": 409,
-        "fontsMs": 243,
+        "importMs": 1712,
+        "fontsMs": 3678,
         "buildMs": 82,
-        "totalMs": 1378,
+        "totalMs": 6640,
         "builds": 2
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 39164,
+          "bytes": 39198,
           "alt": "章扉、1ページ：3けたのたし算とひき算。"
         },
         {
@@ -66,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 31030,
+          "bytes": 31028,
           "alt": "2ページ。"
         },
         {
@@ -77,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 24224,
+          "bytes": 24228,
           "alt": "章扉、1ページ：春のことば。"
         },
         {
@@ -88,7 +82,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 30866,
+          "bytes": 30842,
           "alt": "2ページ。"
         }
       ],
@@ -124,13 +118,13 @@
       },
       "sandbox": {
         "file": "japanese-drill-upside-down-answers.postext",
-        "bytes": 78553,
+        "bytes": 78565,
         "keep": "first",
         "pages": 2,
         "chapters": [
           {
             "pages": 2,
-            "hash": "25340bae670beac4",
+            "hash": "90049c1f6299044b",
             "lines": "c7897404b38c1780"
           }
         ]
@@ -370,6 +364,11 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 14.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "vdt",

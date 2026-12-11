@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-novel-horizontal",
-  "sourceHash": "f9328caefe03ecd8912f64759f1eb66c61ab81e6ff9f1241cfe22dc24faecfe3",
+  "sourceHash": "4b917698b6c88d640d571e62b5420e98c681d322c3c50d4a708563b191a641c1",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:22:22.596Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.292Z",
   "variants": {
     "en": {
-      "hash8": "abd0ad35",
-      "vdtHash": "467f5de213edf4cb9725dd566208862b0f0b62ce",
+      "hash8": "38084a75",
+      "vdtHash": "43016337d3947ff52f173aa8a5dc5a6740813819",
       "timings": {
-        "importMs": 4113,
-        "fontsMs": 829,
-        "buildMs": 99,
-        "totalMs": 5899,
+        "importMs": 1637,
+        "fontsMs": 2811,
+        "buildMs": 96,
+        "totalMs": 5707,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 223728,
+          "bytes": 223840,
           "alt": "Opening page 70: 月下的瓜地."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117702,
+          "bytes": 117678,
           "alt": "Opening page 71: 故乡."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 149580,
+          "bytes": 149464,
           "alt": "Page 72."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1450,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 128420,
+          "bytes": 128362,
           "alt": "Page 73."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1450,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 118320,
+          "bytes": 118464,
           "alt": "Page 74."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1450,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 153696,
+          "bytes": 153814,
           "alt": "Page 75."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1450,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84476,
+          "bytes": 84422,
           "alt": "Page 76."
         }
       ],
@@ -152,17 +152,17 @@
       },
       "pdf": {
         "file": "chinese-novel-horizontal.pdf",
-        "bytes": 649173,
+        "bytes": 643637,
         "pages": 7
       },
       "sandbox": {
         "file": "chinese-novel-horizontal.postext",
-        "bytes": 391444,
+        "bytes": 391310,
         "folio": "77b45883",
         "chapters": [
           {
             "pages": 7,
-            "hash": "e2868bd0c4b37bb4",
+            "hash": "9d38146f8fcef18b",
             "lines": "58abedb09c8dfe9e"
           }
         ]
@@ -361,7 +361,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -392,13 +392,13 @@
       }
     },
     "es": {
-      "hash8": "4801ea0d",
-      "vdtHash": "da99124fe48522a95d1631385aace039320daec1",
+      "hash8": "639dda95",
+      "vdtHash": "63c5f3ad8488cd37406f27eaa75ce864dc6ff430",
       "timings": {
-        "importMs": 3983,
-        "fontsMs": 1034,
-        "buildMs": 89,
-        "totalMs": 6065,
+        "importMs": 1116,
+        "fontsMs": 2995,
+        "buildMs": 83,
+        "totalMs": 6126,
         "builds": 1
       },
       "specimen": {
@@ -431,7 +431,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 223728,
+          "bytes": 223840,
           "alt": "Página de apertura 70: 月下的瓜地."
         },
         {
@@ -442,7 +442,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117702,
+          "bytes": 117678,
           "alt": "Página de apertura 71: 故乡."
         },
         {
@@ -453,7 +453,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 149580,
+          "bytes": 149464,
           "alt": "Página 72."
         },
         {
@@ -464,7 +464,7 @@
           "h": 1450,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 128420,
+          "bytes": 128362,
           "alt": "Página 73."
         },
         {
@@ -475,7 +475,7 @@
           "h": 1450,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 118320,
+          "bytes": 118464,
           "alt": "Página 74."
         },
         {
@@ -486,7 +486,7 @@
           "h": 1450,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 153696,
+          "bytes": 153814,
           "alt": "Página 75."
         },
         {
@@ -497,7 +497,7 @@
           "h": 1450,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84650,
+          "bytes": 84822,
           "alt": "Página 76."
         }
       ],
@@ -533,17 +533,17 @@
       },
       "pdf": {
         "file": "chinese-novel-horizontal.pdf",
-        "bytes": 649128,
+        "bytes": 643620,
         "pages": 7
       },
       "sandbox": {
         "file": "chinese-novel-horizontal.postext",
-        "bytes": 391512,
+        "bytes": 391379,
         "folio": "77b45883",
         "chapters": [
           {
             "pages": 7,
-            "hash": "201572ae38530414",
+            "hash": "4f73e423e26958ef",
             "lines": "67a516dac1c7e366"
           }
         ]
@@ -742,7 +742,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

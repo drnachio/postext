@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "click-to-markdown-source",
-  "sourceHash": "157301c2595c2e3ed23296b9ca607a6d9e3ffa61a8406fa29db831932117be46",
+  "sourceHash": "9550f63f8e4230394c40323cf8215dc2fa77f19f1a411d47012f9bf2feed6412",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.235Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.338Z",
   "variants": {
     "en": {
-      "hash8": "57b3b5cd",
-      "vdtHash": "174489268ad7bce843687b327229023d5bbdf1a1",
+      "hash8": "22b72ea5",
+      "vdtHash": "46afac13895655be6e63d45902b97cd07e444151",
       "timings": {
-        "importMs": 1039,
+        "importMs": 861,
         "fontsMs": 0,
-        "buildMs": 78,
-        "totalMs": 1952,
+        "buildMs": 49,
+        "totalMs": 3180,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129242,
+          "bytes": 129294,
           "alt": "Opening page 1: Truing a wheel."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 119582,
+          "bytes": 119610,
           "alt": "Page 2: Which way to turn."
         }
       ],
@@ -86,14 +86,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 196838
+          "bytes": 196934
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 193062
+          "bytes": 193102
         }
       ],
       "og": {
@@ -235,18 +235,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 1.6 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "be4cc26a",
-      "vdtHash": "267024688b313ab24df3efc8fffa0b6efd935be9",
+      "hash8": "bbf4045d",
+      "vdtHash": "207e253ec676f1c023398187dafd4b638110b419",
       "timings": {
-        "importMs": 676,
+        "importMs": 1498,
         "fontsMs": 0,
-        "buildMs": 73,
-        "totalMs": 1737,
+        "buildMs": 59,
+        "totalMs": 2613,
         "builds": 1
       },
       "specimen": {
@@ -278,7 +288,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129540,
+          "bytes": 129536,
           "alt": "Página de apertura 1: Centrar una rueda."
         },
         {
@@ -289,7 +299,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 131470,
+          "bytes": 131472,
           "alt": "Página 2: Hacia dónde girar."
         }
       ],
@@ -316,14 +326,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 197920
+          "bytes": 197904
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 207022
+          "bytes": 207048
         }
       ],
       "og": {
@@ -465,6 +475,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 1.9 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

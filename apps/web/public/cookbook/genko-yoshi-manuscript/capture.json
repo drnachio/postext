@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "genko-yoshi-manuscript",
-  "sourceHash": "d81463c685242476b37b9921a204c017d1c8441993fa4111d7a909646463f26a",
+  "sourceHash": "479e85cd5c9863edfadca2484740cbece0c2f77f32cc8a18860932df4b22f07f",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:47:46.593Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.413Z",
   "variants": {
     "en": {
-      "hash8": "ef531259",
+      "hash8": "97db9671",
       "vdtHash": "977e4b60e9fcbebfb37f7d6a7c39b8680528436f",
       "timings": {
-        "importMs": 1481,
-        "fontsMs": 743,
-        "buildMs": 52,
-        "totalMs": 3146,
+        "importMs": 3023,
+        "fontsMs": 915,
+        "buildMs": 72,
+        "totalMs": 5004,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 870,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101128,
+          "bytes": 101152,
           "alt": "Opening page 1: 坊っちゃん."
         },
         {
@@ -60,7 +60,7 @@
           "h": 870,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 103602,
+          "bytes": 103632,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 870,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62080,
+          "bytes": 62106,
           "alt": "Page 3."
         }
       ],
@@ -100,7 +100,7 @@
       },
       "pdf": {
         "file": "genko-yoshi-manuscript.pdf",
-        "bytes": 155824,
+        "bytes": 155818,
         "pages": 3
       },
       "sandbox": {
@@ -275,7 +275,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -291,13 +291,13 @@
       }
     },
     "es": {
-      "hash8": "452fd811",
+      "hash8": "23aca311",
       "vdtHash": "1c881126e65dfb8031b7b41f177cd6e2f889cde8",
       "timings": {
-        "importMs": 1664,
-        "fontsMs": 433,
-        "buildMs": 53,
-        "totalMs": 2870,
+        "importMs": 850,
+        "fontsMs": 1084,
+        "buildMs": 77,
+        "totalMs": 2951,
         "builds": 1
       },
       "specimen": {
@@ -329,7 +329,7 @@
           "h": 870,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101294,
+          "bytes": 101324,
           "alt": "Página de apertura 1: 坊っちゃん."
         },
         {
@@ -340,7 +340,7 @@
           "h": 870,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 103602,
+          "bytes": 103632,
           "alt": "Página 2."
         },
         {
@@ -351,7 +351,7 @@
           "h": 870,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62080,
+          "bytes": 62106,
           "alt": "Página 3."
         }
       ],
@@ -380,12 +380,12 @@
       },
       "pdf": {
         "file": "genko-yoshi-manuscript.pdf",
-        "bytes": 155829,
+        "bytes": 155822,
         "pages": 3
       },
       "sandbox": {
         "file": "genko-yoshi-manuscript.postext",
-        "bytes": 30840,
+        "bytes": 30841,
         "chapters": [
           {
             "pages": 3,
@@ -555,7 +555,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

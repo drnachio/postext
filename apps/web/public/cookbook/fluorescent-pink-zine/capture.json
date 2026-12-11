@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "fluorescent-pink-zine",
-  "sourceHash": "93542415f1ebe746a7786a57780fa62ca9eaca8da9ab5a67fb77c5778f1b2277",
+  "sourceHash": "49147d3d04f82adbe658ae2c41cee7a3764d8a8c6421d24a8ae1c067d40eef0c",
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.78",
-  "capturedAt": "2026-11-13T16:53:16.841Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.700Z",
   "variants": {
     "en": {
-      "hash8": "716d2404",
-      "vdtHash": "b35fa595d5f729b1b5e20dcf61a699f81ad2c8f8",
+      "hash8": "a2049a1d",
+      "vdtHash": "7a2612a8427aac973c48e62c6cdfc26d90c9a61c",
       "timings": {
-        "importMs": 4232,
-        "fontsMs": 234,
-        "buildMs": 166,
-        "totalMs": 6775,
+        "importMs": 3148,
+        "fontsMs": 225,
+        "buildMs": 108,
+        "totalMs": 5587,
         "builds": 1
       },
       "specimen": {
@@ -62,7 +62,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86622,
+          "bytes": 86600,
           "alt": "Opening page 2: Hello again."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 111474,
+          "bytes": 111470,
           "alt": "Opening page 5: The wall. The wall behind the Lavadero, March."
         },
         {
@@ -117,7 +117,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 89662,
+          "bytes": 89682,
           "alt": "Opening page 7: Heard this spring."
         },
         {
@@ -168,18 +168,18 @@
       },
       "pdf": {
         "file": "fluorescent-pink-zine.pdf",
-        "bytes": 1533687,
+        "bytes": 1531774,
         "pages": 8
       },
       "sandbox": {
         "file": "fluorescent-pink-zine.postext",
-        "bytes": 423957,
+        "bytes": 424040,
         "folio": "62fab634",
         "chapters": [
           {
             "pages": 8,
-            "hash": "157a1ad55b3a815b",
-            "lines": "87ed4dd4153d5bf2"
+            "hash": "2a432316687c9ab0",
+            "lines": "1bf53ca02c0e153a"
           }
         ]
       },
@@ -448,6 +448,16 @@
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “The scene had a strange winter. The Lavadero los…”, p. 7 −5‰ “The garage holds sixty if nobody brings a bike. …”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -461,13 +471,13 @@
       }
     },
     "es": {
-      "hash8": "7c6fb1e4",
-      "vdtHash": "77e6c7ccb35ca4552f3d695c1d9fc0e46c3fb8cb",
+      "hash8": "d7e5e937",
+      "vdtHash": "7adb96f7190e5a77cf1a9748814f969a8bf3a29c",
       "timings": {
-        "importMs": 4358,
-        "fontsMs": 130,
-        "buildMs": 178,
-        "totalMs": 6462,
+        "importMs": 3185,
+        "fontsMs": 314,
+        "buildMs": 126,
+        "totalMs": 5576,
         "builds": 1
       },
       "specimen": {
@@ -545,7 +555,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 115602,
+          "bytes": 115592,
           "alt": "Página de apertura 5: La pared. La pared de detrás del Lavadero, en marzo."
         },
         {
@@ -567,7 +577,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 91496,
+          "bytes": 91942,
           "alt": "Página de apertura 7: Lo que sonó esta primavera."
         },
         {
@@ -618,18 +628,18 @@
       },
       "pdf": {
         "file": "fluorescent-pink-zine.pdf",
-        "bytes": 1534687,
+        "bytes": 1532779,
         "pages": 8
       },
       "sandbox": {
         "file": "fluorescent-pink-zine.postext",
-        "bytes": 424192,
+        "bytes": 424392,
         "folio": "62fab634",
         "chapters": [
           {
             "pages": 8,
-            "hash": "efdd8ec5c846c49d",
-            "lines": "06313d9d25928b97"
+            "hash": "8dd65aa3b0fdaeeb",
+            "lines": "830d72e7e541cb1d"
           }
         ]
       },
@@ -877,7 +887,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 6,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -887,15 +897,25 @@
           "count": 0
         },
         "runtFixes": {
-          "count": 6,
-          "tracked": 6,
+          "count": 5,
+          "tracked": 5,
           "worst": 10
         },
         "findings": [
           {
             "check": "C35",
             "severity": "info",
-            "detail": "6 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Siete números, y este es el primero impreso a do…”, p. 6 −10‰ “Los escenarios abiertos de los miércoles son nue…”, p. 7 −10‰ “Ocho canciones en diecinueve minutos, grabadas e…”, p. 6 −5‰ “Sáb 2 · Noche de casete: presentación de Hollín …”, p. 6 −5‰ “Mié 20 · Escenario abierto · el Lavadero, 20:30,…”"
+            "detail": "5 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Siete números, y este es el primero impreso a do…”, p. 6 −10‰ “Los escenarios abiertos de los miércoles son nue…”, p. 6 −5‰ “Sáb 2 · Noche de casete: presentación de Hollín …”, p. 6 −5‰ “Mié 20 · Escenario abierto · el Lavadero, 20:30,…”, p. 6 −5‰ “Mié 17 · Escenario abierto · el Lavadero, 20:30,…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

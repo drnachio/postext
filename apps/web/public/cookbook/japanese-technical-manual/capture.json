@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "japanese-technical-manual",
-  "sourceHash": "990e11d087c84e38316b8a631d8b28deed5a5c82f0b738cbb5fee594b623f048",
+  "sourceHash": "97d79bd229a4c80f083305815fd935e8b518428c9a2017ba0e36fe58ad6913c9",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:43:17.378Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.398Z",
   "variants": {
     "en": {
-      "hash8": "0d0e31bc",
-      "vdtHash": "32287aed8a93f5b4b7a30b8b1d0febf8649b45d0",
+      "hash8": "707b7766",
+      "vdtHash": "797cbacb6408007339348043c584af818240ab8f",
       "timings": {
-        "importMs": 6884,
-        "fontsMs": 1990,
-        "buildMs": 157,
-        "totalMs": 10072,
+        "importMs": 1190,
+        "fontsMs": 2629,
+        "buildMs": 105,
+        "totalMs": 6060,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78888,
+          "bytes": 78910,
           "alt": "Opening page 41: 第3章 文字列の正規化."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86940,
+          "bytes": 86976,
           "alt": "Page 42: 3.2 四つの正規化形式. 図3-1 「が」の二つの表し方。上段が符号位置、下段がUTF-8のバイト列."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 70488,
+          "bytes": 70404,
           "alt": "Page 43: 3.3 Pythonで正規化する. 表3-1 日本語の文字と四つの正規化形式（NFKDは、NFKCで合成された文字を分解した 形になる）."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 86202,
+          "bytes": 86216,
           "alt": "Page 44: 3.4 検索キーを作るときの注意."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 57356,
+          "bytes": 57330,
           "alt": "Page 45."
         }
       ],
@@ -126,17 +126,17 @@
       },
       "pdf": {
         "file": "japanese-technical-manual.pdf",
-        "bytes": 307217,
+        "bytes": 305978,
         "pages": 5
       },
       "sandbox": {
         "file": "japanese-technical-manual.postext",
-        "bytes": 45183,
+        "bytes": 45182,
         "folio": "90d2b4f0",
         "chapters": [
           {
             "pages": 5,
-            "hash": "96b5f7dfe361f645",
+            "hash": "db2b9e666bb26d2e",
             "lines": "8b8ad3b69b28d684"
           }
         ]
@@ -432,6 +432,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering, headings"
@@ -450,13 +460,13 @@
       }
     },
     "es": {
-      "hash8": "1015e8b8",
-      "vdtHash": "6c2f14144940622005cb00b54ab30c83b7f467f5",
+      "hash8": "59ed1003",
+      "vdtHash": "999dff6fe2fbfd602fd1f3982982c1e9622febf8",
       "timings": {
-        "importMs": 4710,
-        "fontsMs": 1427,
-        "buildMs": 150,
-        "totalMs": 7051,
+        "importMs": 1391,
+        "fontsMs": 2390,
+        "buildMs": 104,
+        "totalMs": 4972,
         "builds": 1
       },
       "specimen": {
@@ -489,7 +499,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78888,
+          "bytes": 78910,
           "alt": "Página de apertura 41: 第3章 文字列の正規化."
         },
         {
@@ -500,7 +510,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86940,
+          "bytes": 86976,
           "alt": "Página 42: 3.2 四つの正規化形式. 図3-1 「が」の二つの表し方。上段が符号位置、下段がUTF-8のバイト列."
         },
         {
@@ -511,7 +521,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 70488,
+          "bytes": 70404,
           "alt": "Página 43: 3.3 Pythonで正規化する. 表3-1 日本語の文字と四つの正規化形式（NFKDは、NFKCで合成された文字を分解した 形になる）."
         },
         {
@@ -522,7 +532,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 86202,
+          "bytes": 86216,
           "alt": "Página 44: 3.4 検索キーを作るときの注意."
         },
         {
@@ -533,7 +543,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 57628,
+          "bytes": 57572,
           "alt": "Página 45."
         }
       ],
@@ -565,7 +575,7 @@
       },
       "pdf": {
         "file": "japanese-technical-manual.pdf",
-        "bytes": 307349,
+        "bytes": 306042,
         "pages": 5
       },
       "sandbox": {
@@ -575,7 +585,7 @@
         "chapters": [
           {
             "pages": 5,
-            "hash": "f0a2a5148c8b97ce",
+            "hash": "d397a74968b57ec5",
             "lines": "7e19d0271502f00f"
           }
         ]
@@ -870,6 +880,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

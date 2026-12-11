@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "film-club-video-qr",
-  "sourceHash": "30b0f696ff91a372602de8f34bd0e05bcfe3dbe23e6fbbc881e3fe2dc1941902",
+  "sourceHash": "2828ffce550542f77d6db9be74c2bacc3c1594f45255a2c062726b6c8046566e",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:35:36.685Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:31:17.673Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.429Z",
   "variants": {
     "en": {
-      "hash8": "a05db6b1",
-      "vdtHash": "630cbf7abaf55b5d4f608ef89bdffd8a81f53da9",
+      "hash8": "11e58823",
+      "vdtHash": "be22d6ad4346cd91e5274f3517a58bf175fd8799",
       "timings": {
-        "importMs": 399,
-        "fontsMs": 118,
-        "buildMs": 65,
-        "totalMs": 1305,
+        "importMs": 2072,
+        "fontsMs": 901,
+        "buildMs": 71,
+        "totalMs": 4229,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 84154,
+          "bytes": 84132,
           "alt": "Opening page 1: Open Movies."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 94908,
+          "bytes": 94856,
           "alt": "Opening page 2: Elephants Dream. Film 1. Elephants Dream. Project Orange, Blender Foundation."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 84170,
+          "bytes": 84228,
           "alt": "Opening page 3: Big Buck Bunny. Film 2. Big Buck Bunny. Project Peach, Blender Institute."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1424,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 81558,
+          "bytes": 81596,
           "alt": "Opening page 4: Tears of Steel. Film 3. Tears of Steel. Project Mango, Blender Institute."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1424,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 78924,
+          "bytes": 78934,
           "alt": "Opening page 5: Spring. Film 4. Spring. Blender Studio."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1424,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 86294,
+          "bytes": 86292,
           "alt": "Opening page 6: At the Club."
         }
       ],
@@ -147,17 +141,17 @@
       },
       "pdf": {
         "file": "film-club-video-qr.pdf",
-        "bytes": 304475,
+        "bytes": 299778,
         "pages": 6
       },
       "sandbox": {
         "file": "film-club-video-qr.postext",
-        "bytes": 445247,
+        "bytes": 445284,
         "folio": "edbbafa0",
         "chapters": [
           {
             "pages": 6,
-            "hash": "6c09874f414373ad",
+            "hash": "77c14b30bccfed6c",
             "lines": "64ecd8171b8e7681"
           }
         ]
@@ -410,12 +404,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.79
+          "worst": 1.78
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (the resources differ when read back)"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -425,13 +434,13 @@
       }
     },
     "es": {
-      "hash8": "5fe9e1bc",
-      "vdtHash": "afb8c4d66816e2f6e82c4c1c381f187fe3503f7c",
+      "hash8": "5459c83d",
+      "vdtHash": "bae384efdf865cd8ca72a28c45d94d130f848fee",
       "timings": {
-        "importMs": 270,
-        "fontsMs": 287,
-        "buildMs": 71,
-        "totalMs": 1269,
+        "importMs": 2169,
+        "fontsMs": 1328,
+        "buildMs": 76,
+        "totalMs": 4524,
         "builds": 1
       },
       "specimen": {
@@ -464,7 +473,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 95278,
+          "bytes": 95370,
           "alt": "Página de apertura 1: Películas abiertas."
         },
         {
@@ -475,7 +484,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 102074,
+          "bytes": 101998,
           "alt": "Página de apertura 2: Elephants Dream. Película 1. Elephants Dream. Proyecto Orange, Blender Foundation."
         },
         {
@@ -486,7 +495,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 90390,
+          "bytes": 90378,
           "alt": "Página de apertura 3: Big Buck Bunny. Película 2. Big Buck Bunny. Proyecto Peach, Blender Institute."
         },
         {
@@ -497,7 +506,7 @@
           "h": 1424,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 91922,
+          "bytes": 91916,
           "alt": "Página de apertura 4: Tears of Steel. Película 3. Tears of Steel. Proyecto Mango, Blender Institute."
         },
         {
@@ -508,7 +517,7 @@
           "h": 1424,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 82276,
+          "bytes": 82252,
           "alt": "Página de apertura 5: Spring. Película 4. Spring. Blender Studio."
         },
         {
@@ -519,7 +528,7 @@
           "h": 1424,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 95552,
+          "bytes": 95624,
           "alt": "Página de apertura 6: En el cineclub."
         }
       ],
@@ -555,17 +564,17 @@
       },
       "pdf": {
         "file": "film-club-video-qr.pdf",
-        "bytes": 312980,
+        "bytes": 307983,
         "pages": 6
       },
       "sandbox": {
         "file": "film-club-video-qr.postext",
-        "bytes": 453366,
+        "bytes": 453468,
         "folio": "edbbafa0",
         "chapters": [
           {
             "pages": 6,
-            "hash": "ad3296eb655c0ca5",
+            "hash": "2ea477fb4f375aaf",
             "lines": "a828c40b2bd1bc1d"
           }
         ]
@@ -824,6 +833,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (the resources differ when read back)"
+          },
           {
             "check": "sandbox",
             "severity": "info",

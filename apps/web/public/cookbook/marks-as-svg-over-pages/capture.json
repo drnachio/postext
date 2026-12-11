@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "marks-as-svg-over-pages",
-  "sourceHash": "31b99ae695af9b3ca579595110906a5f5a3ea1d863058cd99b5246cf1d777e4b",
+  "sourceHash": "8a6cb94afbb9449df9548407c3c01974176ef4978ea0a019c159c282148eb2be",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.297Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.328Z",
   "variants": {
     "en": {
-      "hash8": "9e973f0d",
-      "vdtHash": "86a326a8cf09478f073e358b1fcb893190908ec3",
+      "hash8": "2a2d7a40",
+      "vdtHash": "774332c30095bafc54b7fb8436dacf891ffa0d5c",
       "timings": {
-        "importMs": 405,
+        "importMs": 885,
         "fontsMs": 0,
-        "buildMs": 57,
-        "totalMs": 1227,
+        "buildMs": 43,
+        "totalMs": 2931,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1440,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103670,
+          "bytes": 103640,
           "alt": "Opening page 1: The last run of the Number 7."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1440,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 78010,
+          "bytes": 77954,
           "alt": "Page 2: Why it closed."
         }
       ],
@@ -86,7 +86,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1176,
-          "bytes": 101620
+          "bytes": 101612
         }
       ],
       "og": {
@@ -230,18 +230,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 10.8 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "256e6c70",
-      "vdtHash": "c4a865c52b06be29312aeb94303011dfe8117920",
+      "hash8": "c09216f1",
+      "vdtHash": "17718051904a6786405bf7eb4cc37f40f1f37ad4",
       "timings": {
-        "importMs": 311,
+        "importMs": 855,
         "fontsMs": 0,
         "buildMs": 52,
-        "totalMs": 1033,
+        "totalMs": 2734,
         "builds": 1
       },
       "specimen": {
@@ -273,7 +283,7 @@
           "h": 1440,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103354,
+          "bytes": 103368,
           "alt": "Página de apertura 1: El último viaje del número 7."
         },
         {
@@ -284,7 +294,7 @@
           "h": 1440,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 96248,
+          "bytes": 96252,
           "alt": "Página 2: Por qué cerró."
         }
       ],
@@ -311,7 +321,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1176,
-          "bytes": 112190
+          "bytes": 112204
         }
       ],
       "og": {
@@ -455,6 +465,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 10.6 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

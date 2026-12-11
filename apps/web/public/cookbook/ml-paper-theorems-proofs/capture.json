@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ml-paper-theorems-proofs",
-  "sourceHash": "9e7e188a9cf6c269593495ae4558ddd5e9cb8f5e3f8255de3125c81063aaa1e3",
+  "sourceHash": "0dfd83998892f07632a4d03395956308427afbca2d6b01067730d5599013216f",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:29:59.144Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.492Z",
   "variants": {
     "en": {
-      "hash8": "051e2b71",
-      "vdtHash": "dc596eb6572743d350b5fc539ef3add31cc0b83e",
+      "hash8": "3a44d708",
+      "vdtHash": "6ce9d42a29fe830a2ed81eaa77832eae4b8aeeca",
       "timings": {
-        "importMs": 4349,
-        "fontsMs": 359,
-        "buildMs": 363,
-        "totalMs": 6603,
+        "importMs": 882,
+        "fontsMs": 172,
+        "buildMs": 259,
+        "totalMs": 2203,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1427,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126616,
+          "bytes": 126612,
           "alt": "Opening page 1: Direct Preference Optimization: Your Language Model is Secretly a Reward Model."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1427,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 167244,
+          "bytes": 167236,
           "alt": "Page 2: 1 Introduction."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1427,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 120624,
+          "bytes": 120620,
           "alt": "Page 3. Figure 1. DPO optimizes for human preferences while avoiding reinforcement learning. Existing methods for fine-tuning language models with human feedback first fit a reward model to a dataset of prompts and human preferences over pairs of responses, and then use RL to…"
         },
         {
@@ -83,7 +83,7 @@
           "h": 1427,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 144246,
+          "bytes": 144226,
           "alt": "Page 4: 4 Direct Preference Optimization."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1427,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 143426,
+          "bytes": 143420,
           "alt": "Page 5."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1427,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 140094,
+          "bytes": 140086,
           "alt": "Page 6: 5 Theoretical Analysis of DPO."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1427,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 109326,
+          "bytes": 109472,
           "alt": "Page 8."
         },
         {
@@ -138,7 +138,7 @@
           "h": 1427,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 80956,
+          "bytes": 80952,
           "alt": "Page 9: A Mathematical Derivations."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1427,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 65030,
+          "bytes": 65006,
           "alt": "Page 10: A.5 Proof of Lemma 1 and 2."
         }
       ],
@@ -193,17 +193,17 @@
       },
       "pdf": {
         "file": "ml-paper-theorems-proofs.pdf",
-        "bytes": 975132,
+        "bytes": 956468,
         "pages": 10
       },
       "sandbox": {
         "file": "ml-paper-theorems-proofs.postext",
-        "bytes": 86698,
+        "bytes": 86711,
         "folio": "70aa8698",
         "chapters": [
           {
             "pages": 10,
-            "hash": "efd6b228e52bfacc",
+            "hash": "59d17b477c78e3ab",
             "lines": "771549b8bab2fa2c"
           }
         ]
@@ -571,6 +571,16 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 6 −5‰ “Lemma 1. Under the Plackett-Luce, and in particu…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

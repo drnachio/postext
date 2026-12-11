@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "two-tier-tankobon",
-  "sourceHash": "f0658a84fde3951254ef84d28af6fa831a8c3a544edda1ba80eeb7a3536f158b",
+  "sourceHash": "a070d9b7d10f7773cfdf5d9f06de1b50782a43ae891cc2332a77e37fed54df61",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:50:52.708Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.504Z",
   "variants": {
     "en": {
-      "hash8": "4dc81629",
+      "hash8": "631ee797",
       "vdtHash": "67258c9bf6f5c0c1ade6528c963766933df61385",
       "timings": {
-        "importMs": 2448,
-        "fontsMs": 739,
-        "buildMs": 87,
-        "totalMs": 4516,
+        "importMs": 849,
+        "fontsMs": 2747,
+        "buildMs": 136,
+        "totalMs": 4471,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98412,
+          "bytes": 98304,
           "alt": "Opening page 211: 蜘蛛の糸."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 147478,
+          "bytes": 147504,
           "alt": "Page 212: 二."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 149488,
+          "bytes": 149486,
           "alt": "Page 213."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 61878,
+          "bytes": 61872,
           "alt": "Page 214: 三."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 92596,
+          "bytes": 92578,
           "alt": "Opening page 215: 尾生の信."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 140306,
+          "bytes": 140304,
           "alt": "Page 216."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 26832,
+          "bytes": 26834,
           "alt": "Page 217."
         }
       ],
@@ -153,12 +153,12 @@
       },
       "pdf": {
         "file": "two-tier-tankobon.pdf",
-        "bytes": 279899,
+        "bytes": 279802,
         "pages": 7
       },
       "sandbox": {
         "file": "two-tier-tankobon.postext",
-        "bytes": 30386,
+        "bytes": 30387,
         "folio": "95c7420e",
         "chapters": [
           {
@@ -345,7 +345,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -361,13 +361,13 @@
       }
     },
     "es": {
-      "hash8": "7eabe90b",
+      "hash8": "180ab85e",
       "vdtHash": "126571f4ba3eb720413355fd7c18821414d7f297",
       "timings": {
-        "importMs": 918,
-        "fontsMs": 417,
-        "buildMs": 76,
-        "totalMs": 2065,
+        "importMs": 1321,
+        "fontsMs": 2171,
+        "buildMs": 171,
+        "totalMs": 4443,
         "builds": 1
       },
       "specimen": {
@@ -411,7 +411,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 147478,
+          "bytes": 147504,
           "alt": "Página 212: 二."
         },
         {
@@ -422,7 +422,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 149488,
+          "bytes": 149486,
           "alt": "Página 213."
         },
         {
@@ -433,7 +433,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 61878,
+          "bytes": 61872,
           "alt": "Página 214: 三."
         },
         {
@@ -444,7 +444,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 92596,
+          "bytes": 92578,
           "alt": "Página de apertura 215: 尾生の信."
         },
         {
@@ -455,7 +455,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 140306,
+          "bytes": 140304,
           "alt": "Página 216."
         },
         {
@@ -466,7 +466,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 26832,
+          "bytes": 26834,
           "alt": "Página 217."
         }
       ],
@@ -503,12 +503,12 @@
       },
       "pdf": {
         "file": "two-tier-tankobon.pdf",
-        "bytes": 280036,
+        "bytes": 279932,
         "pages": 7
       },
       "sandbox": {
         "file": "two-tier-tankobon.postext",
-        "bytes": 30390,
+        "bytes": 30391,
         "folio": "95c7420e",
         "chapters": [
           {
@@ -695,7 +695,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

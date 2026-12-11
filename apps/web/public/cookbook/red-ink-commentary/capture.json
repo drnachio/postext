@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "red-ink-commentary",
-  "sourceHash": "d09b71e1a94024e02146b41dc4665da01d1cf6f8616cfd657646c6298c3d4cdd",
+  "sourceHash": "9a7870fe5c8d368bf8f3a988c2628655f5547c2e5719a60f6c9b035f46739633",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:03:38.918Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.381Z",
   "variants": {
     "en": {
-      "hash8": "4ade37dc",
-      "vdtHash": "7def34376af266dd12ad436268b0a41daca7ad39",
+      "hash8": "c6fcf534",
+      "vdtHash": "6f6a611faf1a8ad0ea055d72ad8e37dc3b63ed17",
       "timings": {
-        "importMs": 5342,
-        "fontsMs": 1997,
-        "buildMs": 101,
-        "totalMs": 8968,
+        "importMs": 2615,
+        "fontsMs": 3208,
+        "buildMs": 84,
+        "totalMs": 7086,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 77934,
+          "bytes": 77938,
           "alt": "Opening page 一: 第一回."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 124946,
+          "bytes": 124926,
           "alt": "Page 二."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 89570,
+          "bytes": 89592,
           "alt": "Page 三."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 137862,
+          "bytes": 137886,
           "alt": "Page 四."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1413,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 128640,
+          "bytes": 128630,
           "alt": "Page 五."
         },
         {
@@ -106,7 +106,7 @@
           "h": 1413,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 45716,
+          "bytes": 45728,
           "alt": "Page 六."
         }
       ],
@@ -143,17 +143,17 @@
       },
       "pdf": {
         "file": "red-ink-commentary.pdf",
-        "bytes": 512461,
+        "bytes": 512291,
         "pages": 6
       },
       "sandbox": {
         "file": "red-ink-commentary.postext",
-        "bytes": 45411,
+        "bytes": 45387,
         "folio": "941f3254",
         "chapters": [
           {
             "pages": 6,
-            "hash": "65932b531a82e7cb",
+            "hash": "7e9d17d4ab283170",
             "lines": "f0a8864b2b5b6e73"
           }
         ]
@@ -367,7 +367,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -383,13 +388,13 @@
       }
     },
     "es": {
-      "hash8": "4807498b",
+      "hash8": "360a63f1",
       "vdtHash": "cfe780efe70a07358783d8838a77a783afac2a11",
       "timings": {
-        "importMs": 4517,
-        "fontsMs": 3332,
-        "buildMs": 94,
-        "totalMs": 9087,
+        "importMs": 1080,
+        "fontsMs": 4562,
+        "buildMs": 78,
+        "totalMs": 6345,
         "builds": 1
       },
       "specimen": {
@@ -423,7 +428,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 77934,
+          "bytes": 77938,
           "alt": "Página de apertura 一: 第一回."
         },
         {
@@ -434,7 +439,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 124946,
+          "bytes": 124926,
           "alt": "Página 二."
         },
         {
@@ -445,7 +450,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 89570,
+          "bytes": 89592,
           "alt": "Página 三."
         },
         {
@@ -456,7 +461,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 137862,
+          "bytes": 137886,
           "alt": "Página 四."
         },
         {
@@ -467,7 +472,7 @@
           "h": 1413,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 128640,
+          "bytes": 128630,
           "alt": "Página 五."
         },
         {
@@ -515,12 +520,12 @@
       },
       "pdf": {
         "file": "red-ink-commentary.pdf",
-        "bytes": 512537,
+        "bytes": 512383,
         "pages": 6
       },
       "sandbox": {
         "file": "red-ink-commentary.postext",
-        "bytes": 45410,
+        "bytes": 45386,
         "folio": "941f3254",
         "chapters": [
           {
@@ -739,7 +744,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

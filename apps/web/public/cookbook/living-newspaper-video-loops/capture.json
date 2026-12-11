@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "living-newspaper-video-loops",
-  "sourceHash": "eb7999285c2960ce89c3f4de428f4d765ccc62e5f11ff4b407a46e71762baa96",
+  "sourceHash": "2a7606d6f936a36cff7640c6267a6870022ba426dbbb6c49e20689c4c64c2a2c",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:37:57.748Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:51:38.271Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.971Z",
   "variants": {
     "en": {
-      "hash8": "f21882d0",
-      "vdtHash": "55df0867067f0eac2a8403a3cd3f0b107edd0e54",
+      "hash8": "4ef56860",
+      "vdtHash": "6ddc4a278a0fbaa7da50db869c38e86511933a6d",
       "timings": {
-        "importMs": 197,
-        "fontsMs": 26,
-        "buildMs": 202,
-        "totalMs": 1077,
+        "importMs": 1575,
+        "fontsMs": 86,
+        "buildMs": 239,
+        "totalMs": 3694,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +51,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 200430,
+          "bytes": 200312,
           "alt": "Opening page 1: The Wexcombe Lantern. Mrs Edith Rowe speaks from the platform at the foot of Quay Hill before cutting the ribbon. · Miss Constance Lacey waves from the cockpit on Wexcombe Common."
         },
         {
@@ -67,7 +62,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 270026,
+          "bytes": 270220,
           "alt": "Opening page 2: Town & Harbour. High water at Wexcombe Quay · Twelve o’clock on the Guildhall tower, for the first time since 1924. · Skipper Jacob Hosking and the 82-pound cod on the quay."
         },
         {
@@ -78,7 +73,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 266238,
+          "bytes": 266264,
           "alt": "Opening page 3: Stage & Screen. This week at the picture houses · The Regional programme · Miss Rosalind Avery as Hester Lane, on the garden steps in Act III."
         },
         {
@@ -89,7 +84,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 270494,
+          "bytes": 270670,
           "alt": "Opening page 4: Sport. This week’s fixtures · Wexcombe v. St Austell · Fifty miles: the first five · Tom Rundle at Gannet Park, before the penalty he saved."
         }
       ],
@@ -121,13 +116,13 @@
       },
       "sandbox": {
         "file": "living-newspaper-video-loops.postext",
-        "bytes": 296911,
+        "bytes": 299304,
         "folio": "0b15553b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "f08cc5d5d190bba3",
-            "lines": "eba53db3e732bccf"
+            "hash": "8db073e679fa16b2",
+            "lines": "e10236a2d7e34092"
           }
         ]
       },
@@ -419,8 +414,8 @@
         "converged": true,
         "iterationCount": 6,
         "looseLines": {
-          "count": 9,
-          "share": 0.0159,
+          "count": 8,
+          "share": 0.0142,
           "worst": 1.95
         },
         "raggedLines": {
@@ -435,7 +430,7 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 1.19 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 1.20 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "C35",
@@ -445,7 +440,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

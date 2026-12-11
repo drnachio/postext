@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "colour-coded-study-highlights",
-  "sourceHash": "2b9421a41702a3bffb6e1799aa90aed998f2db34fa802a19c13fb4695817fc8a",
+  "sourceHash": "c878b36a59074b51d25a2d0f629539bb0a7b09e6c7b1540b40098438387a9fad",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T18:15:46.849Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.652Z",
   "variants": {
     "en": {
-      "hash8": "d1c18f3b",
-      "vdtHash": "818547ba4214e05d9f085be8efd923dc1d14e0ce",
+      "hash8": "033c1a58",
+      "vdtHash": "3b317fe345ae1c6e2b2a2c0a8f8cf66421c5033f",
       "timings": {
-        "importMs": 8089,
-        "fontsMs": 119,
-        "buildMs": 127,
-        "totalMs": 9972,
+        "importMs": 978,
+        "fontsMs": 59,
+        "buildMs": 65,
+        "totalMs": 2292,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 146070,
+          "bytes": 146076,
           "alt": "Opening page 1: How Printing Spread Across Europe."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 174762,
+          "bytes": 175042,
           "alt": "Page 2: The craft travels."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 161418,
+          "bytes": 161824,
           "alt": "Page 3: Venice and the pocket book."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 53608,
+          "bytes": 53616,
           "alt": "Page 4: Glossary."
         }
       ],
@@ -113,12 +113,12 @@
       },
       "sandbox": {
         "file": "colour-coded-study-highlights.postext",
-        "bytes": 242313,
+        "bytes": 242335,
         "folio": "4335096f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2e41fec9f21a3f93",
+            "hash": "4883148d79589af7",
             "lines": "5c2b4bc9d1bc859b"
           }
         ]
@@ -369,6 +369,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -382,13 +392,13 @@
       }
     },
     "es": {
-      "hash8": "908d896b",
-      "vdtHash": "ca6f9d9457e1ce297dc39b79dd4577e54a4ddeb1",
+      "hash8": "7f2df624",
+      "vdtHash": "20dd960b03fa3a1e628599b1d59f35122530315f",
       "timings": {
-        "importMs": 6122,
-        "fontsMs": 115,
-        "buildMs": 123,
-        "totalMs": 8185,
+        "importMs": 559,
+        "fontsMs": 69,
+        "buildMs": 151,
+        "totalMs": 1860,
         "builds": 1
       },
       "specimen": {
@@ -420,7 +430,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149738,
+          "bytes": 149746,
           "alt": "Página de apertura 1: Cómo se extendió la imprenta por Europa."
         },
         {
@@ -431,7 +441,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 175182,
+          "bytes": 175136,
           "alt": "Página 2: El oficio se pone en camino."
         },
         {
@@ -442,7 +452,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 168124,
+          "bytes": 168144,
           "alt": "Página 3: Venecia y el libro de bolsillo."
         },
         {
@@ -453,7 +463,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83060,
+          "bytes": 83022,
           "alt": "Página 4: Comprueba tu lectura."
         }
       ],
@@ -485,12 +495,12 @@
       },
       "sandbox": {
         "file": "colour-coded-study-highlights.postext",
-        "bytes": 242725,
+        "bytes": 242717,
         "folio": "4335096f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "51b544b9b718043b",
+            "hash": "464f0e0cf5b99a7a",
             "lines": "7a60f02ebc1c04f6"
           }
         ]
@@ -740,6 +750,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

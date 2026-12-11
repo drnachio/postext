@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "newspaper-front-page",
-  "sourceHash": "590e868edc59d98dbeb93e1345d88732d15d68e10f7aa12d9dec9aecd3f8438e",
+  "sourceHash": "188d80f10db9d311acf79e166f07341246b4d06d171158b9523971d73d031eaa",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:39:33.860Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:49:11.238Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:00.642Z",
   "variants": {
     "en": {
-      "hash8": "1ec9ac3d",
-      "vdtHash": "82096ab3ca1f22d2840439f11b06ef3d54c1b266",
+      "hash8": "6d919505",
+      "vdtHash": "7ec3f447f7b1463742eb49ef387e43371b9f964d",
       "timings": {
-        "importMs": 165,
-        "fontsMs": 32,
-        "buildMs": 89,
-        "totalMs": 950,
+        "importMs": 1887,
+        "fontsMs": 131,
+        "buildMs": 105,
+        "totalMs": 3762,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 154392,
+          "bytes": 154364,
           "alt": "Opening page 1: The Elverdale Courier. File picture: turbines on an upland ridge. Each of the three planned for Harrow Ridge would generate 2.3 megawatts."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 185570,
+          "bytes": 185484,
           "alt": "Opening page 2: Town & Valley. The rebuilt pier. Its new concrete footing (red) goes six metres below the riverbed. Both arches were relaid with their own stones. · The next five days · How the wards voted."
         }
       ],
@@ -94,12 +89,12 @@
       },
       "sandbox": {
         "file": "newspaper-front-page.postext",
-        "bytes": 200642,
+        "bytes": 200624,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 2,
-            "hash": "cb5990c32164e325",
+            "hash": "39fbb9952d02d519",
             "lines": "8ca7aab6bf920f98"
           }
         ]
@@ -390,11 +385,26 @@
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
         "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “The repair cost £1.9 million, most of it from th…”"
+          },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

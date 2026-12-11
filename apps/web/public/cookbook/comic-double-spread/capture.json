@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "comic-double-spread",
-  "sourceHash": "ec282feeb666ba8961b8151fa8674919fe599c112eef8ecb57471b6ecb61f425",
+  "sourceHash": "0209a844408e586b053a0633fa204c2999c203a83c3fab7cc900c4131c3d18bf",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:51:18.334Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:45.976Z",
   "variants": {
     "en": {
-      "hash8": "36c58f12",
-      "vdtHash": "6d1ab509a3fcd3d3cd62c9cb4ec3083deec81511",
+      "hash8": "ce8e5a6c",
+      "vdtHash": "36c4d7c36ccb1c42c3dcccd3e0ff07a33f382f34",
       "timings": {
-        "importMs": 405,
-        "fontsMs": 139,
-        "buildMs": 240,
-        "totalMs": 1383,
+        "importMs": 926,
+        "fontsMs": 1737,
+        "buildMs": 434,
+        "totalMs": 3979,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 229172,
+          "bytes": 229098,
           "alt": "Page 2."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213352,
+          "bytes": 213374,
           "alt": "Page 3."
         }
       ],
@@ -83,16 +83,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 872999,
+        "bytes": 872965,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903926,
+        "bytes": 903964,
         "chapters": [
           {
             "pages": 2,
-            "hash": "1480502de5c84057",
+            "hash": "3e857ac2abb076b4",
             "lines": "eb367a814161b973"
           }
         ]
@@ -266,7 +266,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -287,13 +292,13 @@
       }
     },
     "es": {
-      "hash8": "dcc835e8",
-      "vdtHash": "28c0aa1dddebc1a19af91ea4e5df75e8b5dd8a8e",
+      "hash8": "096e3012",
+      "vdtHash": "3a96a8a8b49e2252d9c02c7912464b32c5f08f62",
       "timings": {
-        "importMs": 401,
-        "fontsMs": 129,
-        "buildMs": 243,
-        "totalMs": 1417,
+        "importMs": 874,
+        "fontsMs": 1276,
+        "buildMs": 259,
+        "totalMs": 4088,
         "builds": 1
       },
       "specimen": {
@@ -324,7 +329,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228550,
+          "bytes": 228450,
           "alt": "Página 2."
         },
         {
@@ -335,7 +340,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213012,
+          "bytes": 212976,
           "alt": "Página 3."
         }
       ],
@@ -359,16 +364,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 873803,
+        "bytes": 873673,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903959,
+        "bytes": 904021,
         "chapters": [
           {
             "pages": 2,
-            "hash": "61bdfa94f994e108",
+            "hash": "dc7e4f1f0d909523",
             "lines": "b8f53cf20ca26a0e"
           }
         ]
@@ -542,7 +547,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -563,13 +573,13 @@
       }
     },
     "ca": {
-      "hash8": "424ca26f",
-      "vdtHash": "e051cb0bfac9ed7bda549de1dc7a909fb242d473",
+      "hash8": "e05463e1",
+      "vdtHash": "7c2f782083e190903624d24a8fc980517a53617a",
       "timings": {
-        "importMs": 407,
-        "fontsMs": 119,
-        "buildMs": 228,
-        "totalMs": 1421,
+        "importMs": 1501,
+        "fontsMs": 794,
+        "buildMs": 300,
+        "totalMs": 4083,
         "builds": 1
       },
       "specimen": {
@@ -600,7 +610,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228274,
+          "bytes": 228074,
           "alt": "Pàgina 2."
         },
         {
@@ -611,7 +621,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213098,
+          "bytes": 213076,
           "alt": "Pàgina 3."
         }
       ],
@@ -635,16 +645,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 873471,
+        "bytes": 873435,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903959,
+        "bytes": 903965,
         "chapters": [
           {
             "pages": 2,
-            "hash": "e008277bb2991eb3",
+            "hash": "af1f4288f0e8f628",
             "lines": "875c877f214adbbf"
           }
         ]
@@ -818,7 +828,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -839,13 +854,13 @@
       }
     },
     "zh": {
-      "hash8": "5c1f1b2e",
+      "hash8": "49a981c3",
       "vdtHash": "a95d6688e5763446c909ea3f306a081d82b8d8fa",
       "timings": {
-        "importMs": 4830,
-        "fontsMs": 2134,
-        "buildMs": 390,
-        "totalMs": 8349,
+        "importMs": 1529,
+        "fontsMs": 3496,
+        "buildMs": 299,
+        "totalMs": 7732,
         "builds": 1
       },
       "specimen": {
@@ -876,7 +891,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228834,
+          "bytes": 228946,
           "alt": "第 2 页。"
         },
         {
@@ -911,12 +926,12 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 895097,
+        "bytes": 894891,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904045,
+        "bytes": 904075,
         "chapters": [
           {
             "pages": 2,
@@ -1095,7 +1110,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1116,13 +1131,13 @@
       }
     },
     "ar": {
-      "hash8": "f98f9841",
-      "vdtHash": "62186dc3c174a7a0486ed05494d986ce8953dc58",
+      "hash8": "04de392b",
+      "vdtHash": "076116ee7ee26ca63ea897fd64800f3c07cbc479",
       "timings": {
-        "importMs": 235,
-        "fontsMs": 377,
-        "buildMs": 248,
-        "totalMs": 1455,
+        "importMs": 1055,
+        "fontsMs": 1086,
+        "buildMs": 309,
+        "totalMs": 4109,
         "builds": 1
       },
       "specimen": {
@@ -1153,7 +1168,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210274,
+          "bytes": 210084,
           "alt": "الصفحة ٢."
         },
         {
@@ -1164,7 +1179,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 231054,
+          "bytes": 231048,
           "alt": "الصفحة ٣."
         }
       ],
@@ -1189,16 +1204,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 884094,
+        "bytes": 884002,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904111,
+        "bytes": 904117,
         "chapters": [
           {
             "pages": 2,
-            "hash": "7fe6ec5721888b03",
+            "hash": "e2bf66afa415595b",
             "lines": "a792c9f6a9bf56da"
           }
         ]
@@ -1375,7 +1390,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1396,13 +1416,13 @@
       }
     },
     "ja": {
-      "hash8": "5e0128f9",
+      "hash8": "4a1b762c",
       "vdtHash": "e0fea0a1e39d501e8c605675983a84d3865583a3",
       "timings": {
-        "importMs": 4578,
-        "fontsMs": 1621,
-        "buildMs": 301,
-        "totalMs": 7249,
+        "importMs": 1519,
+        "fontsMs": 4355,
+        "buildMs": 261,
+        "totalMs": 7703,
         "builds": 1
       },
       "specimen": {
@@ -1433,7 +1453,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 209708,
+          "bytes": 209730,
           "alt": "2ページ。"
         },
         {
@@ -1444,7 +1464,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 230764,
+          "bytes": 230774,
           "alt": "3ページ。"
         }
       ],
@@ -1469,12 +1489,12 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 895108,
+        "bytes": 894989,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904000,
+        "bytes": 903954,
         "chapters": [
           {
             "pages": 2,
@@ -1654,7 +1674,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1675,13 +1695,13 @@
       }
     },
     "pt": {
-      "hash8": "3084f540",
-      "vdtHash": "c4dea0ea56e8899c4f01360bf573ad13b84489c7",
+      "hash8": "4dba3647",
+      "vdtHash": "6b6bfe6fe0fa1e162da4d91d1a59e36731e96146",
       "timings": {
-        "importMs": 229,
-        "fontsMs": 111,
-        "buildMs": 279,
-        "totalMs": 1226,
+        "importMs": 1579,
+        "fontsMs": 758,
+        "buildMs": 412,
+        "totalMs": 3637,
         "builds": 1
       },
       "specimen": {
@@ -1712,7 +1732,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228356,
+          "bytes": 228314,
           "alt": "Página 2."
         },
         {
@@ -1723,7 +1743,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213484,
+          "bytes": 213754,
           "alt": "Página 3."
         }
       ],
@@ -1747,16 +1767,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 873617,
+        "bytes": 873620,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904033,
+        "bytes": 903989,
         "chapters": [
           {
             "pages": 2,
-            "hash": "f9f0d5f901a3a38b",
+            "hash": "dee9665c59ca19dc",
             "lines": "f3a505b1cc539c2f"
           }
         ]
@@ -1930,7 +1950,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1951,13 +1976,13 @@
       }
     },
     "fr": {
-      "hash8": "e189e66b",
-      "vdtHash": "df1f391aa3734776d7db4e8e04ed68389a29fc34",
+      "hash8": "ff5be70a",
+      "vdtHash": "d4ed20dc4c8028d330a3d6c1089290ce7d73c0ef",
       "timings": {
-        "importMs": 248,
-        "fontsMs": 95,
-        "buildMs": 274,
-        "totalMs": 1233,
+        "importMs": 1734,
+        "fontsMs": 861,
+        "buildMs": 334,
+        "totalMs": 4770,
         "builds": 1
       },
       "specimen": {
@@ -1988,7 +2013,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228594,
+          "bytes": 228544,
           "alt": "Page 2."
         },
         {
@@ -1999,7 +2024,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 214380,
+          "bytes": 214374,
           "alt": "Page 3."
         }
       ],
@@ -2023,16 +2048,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 873980,
+        "bytes": 873866,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903950,
+        "bytes": 904096,
         "chapters": [
           {
             "pages": 2,
-            "hash": "b3a84ec9c61b76bb",
+            "hash": "8d46be24eeb3b8d4",
             "lines": "d22fe94c7699aed0"
           }
         ]
@@ -2206,7 +2231,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2227,13 +2257,13 @@
       }
     },
     "de": {
-      "hash8": "707fe4b4",
-      "vdtHash": "360b8d5cdca9eed7818f6a2ab9512009f98a693c",
+      "hash8": "fb56a93a",
+      "vdtHash": "a1688c6d6e27db3aa2cc481aa01988575f6ba47d",
       "timings": {
-        "importMs": 215,
-        "fontsMs": 133,
-        "buildMs": 231,
-        "totalMs": 1175,
+        "importMs": 1754,
+        "fontsMs": 857,
+        "buildMs": 288,
+        "totalMs": 4329,
         "builds": 1
       },
       "specimen": {
@@ -2264,7 +2294,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228782,
+          "bytes": 228874,
           "alt": "Seite 2."
         },
         {
@@ -2275,7 +2305,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213698,
+          "bytes": 213730,
           "alt": "Seite 3."
         }
       ],
@@ -2299,16 +2329,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 874477,
+        "bytes": 874393,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903867,
+        "bytes": 903863,
         "chapters": [
           {
             "pages": 2,
-            "hash": "b7884143143b27f3",
+            "hash": "44fe104b53ccb103",
             "lines": "4040891d8fa5778f"
           }
         ]
@@ -2482,7 +2512,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2503,13 +2538,13 @@
       }
     },
     "it": {
-      "hash8": "3e221e4d",
-      "vdtHash": "48e895d1009176f545a0d9510da1b73baba1e354",
+      "hash8": "8045800f",
+      "vdtHash": "fbaa8d230876cfbd5486cfe65756a04385218199",
       "timings": {
-        "importMs": 204,
-        "fontsMs": 95,
-        "buildMs": 229,
-        "totalMs": 1180,
+        "importMs": 1583,
+        "fontsMs": 278,
+        "buildMs": 273,
+        "totalMs": 3145,
         "builds": 1
       },
       "specimen": {
@@ -2540,7 +2575,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228144,
+          "bytes": 228306,
           "alt": "Pagina 2."
         },
         {
@@ -2551,7 +2586,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213344,
+          "bytes": 213288,
           "alt": "Pagina 3."
         }
       ],
@@ -2575,16 +2610,16 @@
       },
       "pdf": {
         "file": "comic-double-spread.pdf",
-        "bytes": 873327,
+        "bytes": 873307,
         "pages": 2
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903876,
+        "bytes": 903850,
         "chapters": [
           {
             "pages": 2,
-            "hash": "0e5a082de62acbd5",
+            "hash": "ffcdad16228ee4ee",
             "lines": "8abb075694be97ca"
           }
         ]
@@ -2758,7 +2793,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

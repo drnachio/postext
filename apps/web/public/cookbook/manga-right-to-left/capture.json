@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "manga-right-to-left",
-  "sourceHash": "12c1ec1aa0e2d2b2773e042f7f3d619562dace7737129ee807c725679313e32e",
+  "sourceHash": "fd13f3771490dfd42a8e43ba60b04975cec775cf9411800175a4005deb716f46",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:51:45.762Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:58.063Z",
   "variants": {
     "en": {
-      "hash8": "2dec49ea",
+      "hash8": "dddd256c",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 8221,
-        "fontsMs": 4354,
-        "buildMs": 1442,
-        "totalMs": 16366,
+        "importMs": 1460,
+        "fontsMs": 4457,
+        "buildMs": 948,
+        "totalMs": 9294,
         "builds": 2
       },
       "specimen": {
@@ -47,7 +47,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Page 1."
         },
         {
@@ -58,7 +58,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Page 2."
         },
         {
@@ -69,7 +69,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 180880,
+          "bytes": 180784,
           "alt": "Page 1."
         },
         {
@@ -80,7 +80,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 172928,
+          "bytes": 173046,
           "alt": "Page 2."
         }
       ],
@@ -109,12 +109,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1520788,
+        "bytes": 1520630,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422255,
+        "bytes": 1422295,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -256,7 +256,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -292,13 +292,13 @@
       }
     },
     "es": {
-      "hash8": "fa08221b",
+      "hash8": "98341daf",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 6987,
-        "fontsMs": 3247,
-        "buildMs": 1057,
-        "totalMs": 12998,
+        "importMs": 1261,
+        "fontsMs": 3215,
+        "buildMs": 1050,
+        "totalMs": 8665,
         "builds": 2
       },
       "specimen": {
@@ -328,7 +328,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Página 1."
         },
         {
@@ -339,7 +339,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Página 2."
         },
         {
@@ -350,7 +350,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 178974,
+          "bytes": 179140,
           "alt": "Página 1."
         },
         {
@@ -361,7 +361,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 175980,
+          "bytes": 176060,
           "alt": "Página 2."
         }
       ],
@@ -390,12 +390,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1522183,
+        "bytes": 1522048,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422314,
+        "bytes": 1422353,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -537,7 +537,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -573,13 +573,13 @@
       }
     },
     "ca": {
-      "hash8": "d1e6acb7",
+      "hash8": "6b78cb39",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 6323,
-        "fontsMs": 1702,
-        "buildMs": 1058,
-        "totalMs": 10640,
+        "importMs": 1318,
+        "fontsMs": 4677,
+        "buildMs": 984,
+        "totalMs": 9991,
         "builds": 2
       },
       "specimen": {
@@ -609,7 +609,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Pàgina 1."
         },
         {
@@ -620,7 +620,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Pàgina 2."
         },
         {
@@ -631,7 +631,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 181246,
+          "bytes": 181276,
           "alt": "Pàgina 1."
         },
         {
@@ -642,7 +642,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 182264,
+          "bytes": 182304,
           "alt": "Pàgina 2."
         }
       ],
@@ -671,12 +671,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1521517,
+        "bytes": 1521293,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422308,
+        "bytes": 1422346,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -818,7 +818,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -854,13 +854,13 @@
       }
     },
     "zh": {
-      "hash8": "7ba7a1d6",
+      "hash8": "8697b226",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 3812,
-        "fontsMs": 3272,
-        "buildMs": 1038,
-        "totalMs": 12009,
+        "importMs": 2158,
+        "fontsMs": 3818,
+        "buildMs": 987,
+        "totalMs": 14131,
         "builds": 2
       },
       "specimen": {
@@ -890,7 +890,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "第 1 页。"
         },
         {
@@ -901,7 +901,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "第 2 页。"
         },
         {
@@ -923,7 +923,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 179666,
+          "bytes": 179708,
           "alt": "第 2 页。"
         }
       ],
@@ -957,7 +957,7 @@
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422224,
+        "bytes": 1422260,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -1099,7 +1099,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1135,13 +1135,13 @@
       }
     },
     "ar": {
-      "hash8": "e6174548",
+      "hash8": "98a4a793",
       "vdtHash": "c4f6386f59669ebec0168fbe2ea7e1b804875630",
       "timings": {
-        "importMs": 4944,
-        "fontsMs": 2804,
-        "buildMs": 1316,
-        "totalMs": 11940,
+        "importMs": 1821,
+        "fontsMs": 4425,
+        "buildMs": 991,
+        "totalMs": 10079,
         "builds": 2
       },
       "specimen": {
@@ -1171,7 +1171,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "الصفحة 1."
         },
         {
@@ -1182,7 +1182,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "الصفحة 2."
         },
         {
@@ -1193,7 +1193,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 178966,
+          "bytes": 179052,
           "alt": "الصفحة ١."
         },
         {
@@ -1204,7 +1204,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 176508,
+          "bytes": 176412,
           "alt": "الصفحة ٢."
         }
       ],
@@ -1233,12 +1233,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1528502,
+        "bytes": 1528284,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422269,
+        "bytes": 1422308,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -1380,7 +1380,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1416,13 +1416,13 @@
       }
     },
     "ja": {
-      "hash8": "5b2ec463",
+      "hash8": "89919a60",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 6132,
-        "fontsMs": 3857,
-        "buildMs": 1137,
-        "totalMs": 12917,
+        "importMs": 1833,
+        "fontsMs": 4400,
+        "buildMs": 946,
+        "totalMs": 8961,
         "builds": 2
       },
       "specimen": {
@@ -1452,7 +1452,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "1ページ。"
         },
         {
@@ -1463,7 +1463,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "2ページ。"
         },
         {
@@ -1474,7 +1474,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 180880,
+          "bytes": 180784,
           "alt": "1ページ。"
         },
         {
@@ -1485,7 +1485,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 172928,
+          "bytes": 173046,
           "alt": "2ページ。"
         }
       ],
@@ -1514,12 +1514,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1520483,
+        "bytes": 1520326,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422381,
+        "bytes": 1422420,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -1661,7 +1661,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1702,13 +1702,13 @@
       }
     },
     "pt": {
-      "hash8": "a0f1b844",
+      "hash8": "77735efb",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 4124,
-        "fontsMs": 2859,
-        "buildMs": 1189,
-        "totalMs": 9987,
+        "importMs": 1309,
+        "fontsMs": 3147,
+        "buildMs": 978,
+        "totalMs": 8196,
         "builds": 2
       },
       "specimen": {
@@ -1738,7 +1738,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Página 1."
         },
         {
@@ -1749,7 +1749,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Página 2."
         },
         {
@@ -1771,7 +1771,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 177260,
+          "bytes": 177156,
           "alt": "Página 2."
         }
       ],
@@ -1800,12 +1800,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1521392,
+        "bytes": 1521205,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422307,
+        "bytes": 1422345,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -1947,7 +1947,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1983,13 +1983,13 @@
       }
     },
     "fr": {
-      "hash8": "71880c60",
+      "hash8": "17a21497",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 4661,
-        "fontsMs": 2727,
-        "buildMs": 1006,
-        "totalMs": 9890,
+        "importMs": 1431,
+        "fontsMs": 3181,
+        "buildMs": 919,
+        "totalMs": 9163,
         "builds": 2
       },
       "specimen": {
@@ -2019,7 +2019,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Page 1."
         },
         {
@@ -2030,7 +2030,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Page 2."
         },
         {
@@ -2041,7 +2041,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 179222,
+          "bytes": 179296,
           "alt": "Page 1."
         },
         {
@@ -2052,7 +2052,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 181934,
+          "bytes": 181890,
           "alt": "Page 2."
         }
       ],
@@ -2081,12 +2081,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1522536,
+        "bytes": 1522392,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422303,
+        "bytes": 1422343,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -2228,7 +2228,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2264,13 +2264,13 @@
       }
     },
     "de": {
-      "hash8": "ca35a43c",
+      "hash8": "2a7806fd",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 6132,
-        "fontsMs": 1924,
-        "buildMs": 1132,
-        "totalMs": 10462,
+        "importMs": 1465,
+        "fontsMs": 4993,
+        "buildMs": 919,
+        "totalMs": 10125,
         "builds": 2
       },
       "specimen": {
@@ -2300,7 +2300,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Seite 1."
         },
         {
@@ -2311,7 +2311,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Seite 2."
         },
         {
@@ -2322,7 +2322,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 183394,
+          "bytes": 183152,
           "alt": "Seite 1."
         },
         {
@@ -2333,7 +2333,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 175796,
+          "bytes": 176408,
           "alt": "Seite 2."
         }
       ],
@@ -2362,12 +2362,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1521557,
+        "bytes": 1521311,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422262,
+        "bytes": 1422300,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -2509,7 +2509,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2545,13 +2545,13 @@
       }
     },
     "it": {
-      "hash8": "fb00506b",
+      "hash8": "995a223b",
       "vdtHash": "8ca35eceacc095b5b8cf682d943afae58bf077f4",
       "timings": {
-        "importMs": 2924,
-        "fontsMs": 1030,
-        "buildMs": 948,
-        "totalMs": 6300,
+        "importMs": 2611,
+        "fontsMs": 3898,
+        "buildMs": 944,
+        "totalMs": 9709,
         "builds": 2
       },
       "specimen": {
@@ -2581,7 +2581,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174958,
+          "bytes": 174784,
           "alt": "Pagina 1."
         },
         {
@@ -2592,7 +2592,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164576,
+          "bytes": 164702,
           "alt": "Pagina 2."
         },
         {
@@ -2603,7 +2603,7 @@
           "h": 1422,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 183314,
+          "bytes": 183416,
           "alt": "Pagina 1."
         },
         {
@@ -2614,7 +2614,7 @@
           "h": 1422,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 172460,
+          "bytes": 172480,
           "alt": "Pagina 2."
         }
       ],
@@ -2643,12 +2643,12 @@
       },
       "pdf": {
         "file": "manga-right-to-left.pdf",
-        "bytes": 1521194,
+        "bytes": 1521078,
         "pages": 4
       },
       "sandbox": {
         "file": "manga-right-to-left.postext",
-        "bytes": 1422297,
+        "bytes": 1422335,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 2,
@@ -2790,7 +2790,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

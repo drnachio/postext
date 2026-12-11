@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "comic-epub-guided-view",
-  "sourceHash": "384a31471cf1748b4add78613131f38f00dd16dc09c72bd0129fbdbec5adcf3c",
+  "sourceHash": "29d618618c732426b12712153b7388c64c30ec44d3f41142388951246e84018f",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:54:21.644Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:46.656Z",
   "variants": {
     "en": {
-      "hash8": "c08ea178",
+      "hash8": "903f2dfd",
       "vdtHash": "64c420f4051c59e7c12aca770d7ead2328540ded",
       "timings": {
-        "importMs": 3988,
-        "fontsMs": 735,
-        "buildMs": 280,
-        "totalMs": 5985,
+        "importMs": 3321,
+        "fontsMs": 1085,
+        "buildMs": 240,
+        "totalMs": 5617,
         "builds": 1
       },
       "specimen": {
@@ -60,7 +60,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 244556,
+          "bytes": 244594,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 206426,
+          "bytes": 206496,
           "alt": "Page 3."
         }
       ],
@@ -99,12 +99,12 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 812722,
+        "bytes": 812648,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818440,
+        "bytes": 818426,
         "chapters": [
           {
             "pages": 3,
@@ -290,7 +290,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -306,13 +306,13 @@
       }
     },
     "es": {
-      "hash8": "2df6d470",
-      "vdtHash": "e3390a1020791a0ab7ade1d7db54b176d75fcf9d",
+      "hash8": "36cfd73f",
+      "vdtHash": "3bfb1f13d7a5a8bf5f733cc2aa8e64ffbc6c6378",
       "timings": {
-        "importMs": 2444,
-        "fontsMs": 272,
-        "buildMs": 256,
-        "totalMs": 3722,
+        "importMs": 3325,
+        "fontsMs": 1110,
+        "buildMs": 220,
+        "totalMs": 5558,
         "builds": 1
       },
       "specimen": {
@@ -355,7 +355,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 238026,
+          "bytes": 238004,
           "alt": "Página 2."
         },
         {
@@ -366,7 +366,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 207316,
+          "bytes": 207450,
           "alt": "Página 3."
         }
       ],
@@ -394,16 +394,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 814273,
+        "bytes": 814169,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818602,
+        "bytes": 818316,
         "chapters": [
           {
             "pages": 3,
-            "hash": "bc9d71140d592294",
+            "hash": "5c9a9cc2fe61a1bc",
             "lines": "d1eb1b28703d0fa6"
           }
         ]
@@ -585,7 +585,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -601,13 +606,13 @@
       }
     },
     "ca": {
-      "hash8": "b6725d5e",
-      "vdtHash": "52378a5a6f5c12056b8aa0d4afd146f52762148e",
+      "hash8": "7d1817dc",
+      "vdtHash": "b1d68c5963a13804b860b1158ea617dee80ff12c",
       "timings": {
-        "importMs": 2892,
-        "fontsMs": 410,
-        "buildMs": 299,
-        "totalMs": 4510,
+        "importMs": 3323,
+        "fontsMs": 1213,
+        "buildMs": 255,
+        "totalMs": 5672,
         "builds": 1
       },
       "specimen": {
@@ -650,7 +655,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 243086,
+          "bytes": 243044,
           "alt": "Pàgina 2."
         },
         {
@@ -661,7 +666,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 206692,
+          "bytes": 206580,
           "alt": "Pàgina 3."
         }
       ],
@@ -689,16 +694,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 813617,
+        "bytes": 813453,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818465,
+        "bytes": 818437,
         "chapters": [
           {
             "pages": 3,
-            "hash": "3ce4b5d5823f5e63",
+            "hash": "0c9a706367c9d651",
             "lines": "eb9a28488b9d4aca"
           }
         ]
@@ -880,7 +885,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -896,13 +906,13 @@
       }
     },
     "zh": {
-      "hash8": "01f78efe",
-      "vdtHash": "1ae1a2a01eb6d5de92779490b23522a6747ebf11",
+      "hash8": "8bce9582",
+      "vdtHash": "606f7cacdb2cba83f2c285d5cd7c830d9f78e4d9",
       "timings": {
-        "importMs": 2945,
-        "fontsMs": 785,
-        "buildMs": 233,
-        "totalMs": 5801,
+        "importMs": 838,
+        "fontsMs": 4342,
+        "buildMs": 255,
+        "totalMs": 7572,
         "builds": 1
       },
       "specimen": {
@@ -934,7 +944,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 15886,
+          "bytes": 15866,
           "alt": "章首页，第 1 页：珀斯科夫灯塔。"
         },
         {
@@ -945,7 +955,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 239892,
+          "bytes": 239886,
           "alt": "第 2 页。"
         },
         {
@@ -956,7 +966,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 205422,
+          "bytes": 205336,
           "alt": "第 3 页。"
         }
       ],
@@ -984,16 +994,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 844395,
+        "bytes": 844217,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818595,
+        "bytes": 818591,
         "chapters": [
           {
             "pages": 3,
-            "hash": "3744e4ded473a7c0",
+            "hash": "290622436c1dcc21",
             "lines": "e873757fd2e93fd3"
           }
         ]
@@ -1176,7 +1186,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1192,13 +1207,13 @@
       }
     },
     "ar": {
-      "hash8": "f46fe044",
+      "hash8": "f2a19e73",
       "vdtHash": "8bf6113f0eff83e357b09713e25ae9e612868aab",
       "timings": {
-        "importMs": 3099,
-        "fontsMs": 812,
-        "buildMs": 265,
-        "totalMs": 4903,
+        "importMs": 2962,
+        "fontsMs": 1063,
+        "buildMs": 293,
+        "totalMs": 5493,
         "builds": 1
       },
       "specimen": {
@@ -1230,7 +1245,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 16022,
+          "bytes": 16038,
           "alt": "صفحة الافتتاح ١: منارة بورثكوف."
         },
         {
@@ -1241,7 +1256,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 242586,
+          "bytes": 243138,
           "alt": "الصفحة ٢."
         },
         {
@@ -1252,7 +1267,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 207722,
+          "bytes": 207650,
           "alt": "الصفحة ٣."
         }
       ],
@@ -1281,12 +1296,12 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 824689,
+        "bytes": 824405,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818827,
+        "bytes": 818869,
         "chapters": [
           {
             "pages": 3,
@@ -1475,7 +1490,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1491,13 +1506,13 @@
       }
     },
     "ja": {
-      "hash8": "0b7f1898",
+      "hash8": "9622d297",
       "vdtHash": "4e664c70bd7729b7c091d697b398a62d48b3803a",
       "timings": {
-        "importMs": 2070,
-        "fontsMs": 1013,
-        "buildMs": 221,
-        "totalMs": 4636,
+        "importMs": 2912,
+        "fontsMs": 4374,
+        "buildMs": 177,
+        "totalMs": 10230,
         "builds": 1
       },
       "specimen": {
@@ -1529,7 +1544,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 15866,
+          "bytes": 15858,
           "alt": "章扉、1ページ：ポースコーヴの灯。"
         },
         {
@@ -1540,7 +1555,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 239976,
+          "bytes": 239994,
           "alt": "2ページ。"
         },
         {
@@ -1551,7 +1566,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 206862,
+          "bytes": 207002,
           "alt": "3ページ。"
         }
       ],
@@ -1580,12 +1595,12 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 846677,
+        "bytes": 846529,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 819010,
+        "bytes": 819000,
         "chapters": [
           {
             "pages": 3,
@@ -1773,7 +1788,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1789,13 +1804,13 @@
       }
     },
     "pt": {
-      "hash8": "87502951",
-      "vdtHash": "55f251632ca226235a26fa4dae410d75d1032b48",
+      "hash8": "771a19a4",
+      "vdtHash": "07fa042949812f666483478839e5e576eda02524",
       "timings": {
-        "importMs": 1245,
-        "fontsMs": 220,
-        "buildMs": 223,
-        "totalMs": 2376,
+        "importMs": 3516,
+        "fontsMs": 761,
+        "buildMs": 233,
+        "totalMs": 5701,
         "builds": 1
       },
       "specimen": {
@@ -1838,7 +1853,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 243598,
+          "bytes": 243526,
           "alt": "Página 2."
         },
         {
@@ -1877,16 +1892,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 813014,
+        "bytes": 812930,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818452,
+        "bytes": 818470,
         "chapters": [
           {
             "pages": 3,
-            "hash": "7b9194f0609fd84a",
+            "hash": "5e1354824bfb0516",
             "lines": "0b8983045c051d28"
           }
         ]
@@ -2068,7 +2083,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2084,13 +2104,13 @@
       }
     },
     "fr": {
-      "hash8": "cf4229e9",
-      "vdtHash": "2e51b8052fe5711c66cb316c21e348177e49fdd1",
+      "hash8": "7f48c0bf",
+      "vdtHash": "b3a39887d79113949fce34fbb946005de5501983",
       "timings": {
-        "importMs": 1281,
-        "fontsMs": 418,
-        "buildMs": 245,
-        "totalMs": 2656,
+        "importMs": 1104,
+        "fontsMs": 2975,
+        "buildMs": 238,
+        "totalMs": 4992,
         "builds": 1
       },
       "specimen": {
@@ -2133,7 +2153,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 237734,
+          "bytes": 237660,
           "alt": "Page 2."
         },
         {
@@ -2144,7 +2164,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 206484,
+          "bytes": 206602,
           "alt": "Page 3."
         }
       ],
@@ -2172,16 +2192,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 813213,
+        "bytes": 813147,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818464,
+        "bytes": 818544,
         "chapters": [
           {
             "pages": 3,
-            "hash": "db3dcdfc3fe2183a",
+            "hash": "3bde5854d6e8cc7a",
             "lines": "d0ddfe015025301d"
           }
         ]
@@ -2363,7 +2383,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2379,13 +2404,13 @@
       }
     },
     "de": {
-      "hash8": "0f17c771",
-      "vdtHash": "f09781cbf15f0a0b04bab39cd8e3c66eefa5e0bf",
+      "hash8": "32103f64",
+      "vdtHash": "380a97d3df4d391cb54b35f19af76a6fef65f3ee",
       "timings": {
-        "importMs": 969,
-        "fontsMs": 131,
-        "buildMs": 246,
-        "totalMs": 2007,
+        "importMs": 2099,
+        "fontsMs": 473,
+        "buildMs": 230,
+        "totalMs": 3932,
         "builds": 1
       },
       "specimen": {
@@ -2417,7 +2442,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 25716,
+          "bytes": 25708,
           "alt": "Kapitelauftakt, Seite 1: Der Leuchtturm von Porthcove."
         },
         {
@@ -2428,7 +2453,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 241206,
+          "bytes": 239980,
           "alt": "Seite 2."
         },
         {
@@ -2439,7 +2464,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 206240,
+          "bytes": 206206,
           "alt": "Seite 3."
         }
       ],
@@ -2467,16 +2492,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 814112,
+        "bytes": 814009,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818451,
+        "bytes": 818447,
         "chapters": [
           {
             "pages": 3,
-            "hash": "0ed8d21a43b58a88",
+            "hash": "9b38c547ff6ac4bf",
             "lines": "70fa1c366a679938"
           }
         ]
@@ -2658,7 +2683,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2674,13 +2704,13 @@
       }
     },
     "it": {
-      "hash8": "e1556983",
-      "vdtHash": "3abb4fae7183fc416083851450f907e985f037f3",
+      "hash8": "c697bf41",
+      "vdtHash": "28a267067885f44a294857eb682bf7a8f6637f09",
       "timings": {
-        "importMs": 1278,
-        "fontsMs": 281,
-        "buildMs": 284,
-        "totalMs": 2532,
+        "importMs": 2362,
+        "fontsMs": 368,
+        "buildMs": 220,
+        "totalMs": 3937,
         "builds": 1
       },
       "specimen": {
@@ -2723,7 +2753,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 243622,
+          "bytes": 243658,
           "alt": "Pagina 2."
         },
         {
@@ -2734,7 +2764,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 207260,
+          "bytes": 207214,
           "alt": "Pagina 3."
         }
       ],
@@ -2762,16 +2792,16 @@
       },
       "pdf": {
         "file": "comic-epub-guided-view.pdf",
-        "bytes": 812559,
+        "bytes": 812460,
         "pages": 3
       },
       "sandbox": {
         "file": "comic-epub-guided-view.postext",
-        "bytes": 818533,
+        "bytes": 818518,
         "chapters": [
           {
             "pages": 3,
-            "hash": "16157ccbbabb3c95",
+            "hash": "e3d97fb278afa862",
             "lines": "49bb22965e4403f2"
           }
         ]
@@ -2953,7 +2983,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

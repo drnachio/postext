@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "one-cover-three-printers",
-  "sourceHash": "9954a7e6a039c2fc032e93937eb8eb6a7b11831f73cedebf387ea27d95b59eeb",
+  "sourceHash": "2a223c073414d0a2289bfb877643a776a3d449a3f1667a110cad47b40cdbfa9d",
   "engine": {
-    "postext": "1.104.0",
-    "postextPdf": "1.104.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T19:34:17.640Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.158Z",
   "variants": {
     "en": {
-      "hash8": "6d6d0928",
-      "vdtHash": "2db06e19df8030469029c8ed56285e98572ccac3",
+      "hash8": "56a8d8cd",
+      "vdtHash": "0005d12fcd83b80c585f82b56c6164355fd723dc",
       "timings": {
-        "importMs": 2471,
-        "fontsMs": 76,
-        "buildMs": 112,
-        "totalMs": 3486,
+        "importMs": 1207,
+        "fontsMs": 57,
+        "buildMs": 141,
+        "totalMs": 2898,
         "builds": 4
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 32780,
+          "bytes": 32782,
           "alt": "Opening page 2: Rights."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 104930,
+          "bytes": 104978,
           "alt": "Opening page 3: Gone Astray."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 159640,
+          "bytes": 159664,
           "alt": "Page 4."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 173240,
+          "bytes": 173230,
           "alt": "Page 5."
         },
         {
@@ -105,7 +105,7 @@
           "h": 745,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 65196,
+          "bytes": 65148,
           "alt": "Page 1."
         },
         {
@@ -116,7 +116,7 @@
           "h": 745,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 71162,
+          "bytes": 71196,
           "alt": "Page 1."
         },
         {
@@ -127,7 +127,7 @@
           "h": 755,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 63842,
+          "bytes": 63798,
           "alt": "Page 1."
         }
       ],
@@ -171,19 +171,19 @@
       },
       "pdf": {
         "file": "one-cover-three-printers.pdf",
-        "bytes": 408986,
+        "bytes": 398376,
         "pages": 11
       },
       "sandbox": {
         "file": "one-cover-three-printers.postext",
-        "bytes": 326762,
+        "bytes": 326750,
         "folio": "3b4457b5",
         "keep": "first",
         "pages": 8,
         "chapters": [
           {
             "pages": 8,
-            "hash": "88586b2135ed78c5",
+            "hash": "ece29c366159a85a",
             "lines": "054a994f6878a235"
           }
         ]
@@ -426,6 +426,16 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “And he bravely set out to test the law, and went…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 4: the bundle is that document alone"
@@ -449,13 +459,13 @@
       }
     },
     "es": {
-      "hash8": "c0eded8f",
-      "vdtHash": "65b5d75ab6ed7ad29f44b1d8aa4ca72e718395dc",
+      "hash8": "a19263e1",
+      "vdtHash": "864bc354cc5958a8d5aaa241a011aea6cfbd445e",
       "timings": {
-        "importMs": 348,
-        "fontsMs": 47,
-        "buildMs": 63,
-        "totalMs": 1203,
+        "importMs": 772,
+        "fontsMs": 228,
+        "buildMs": 65,
+        "totalMs": 2239,
         "builds": 4
       },
       "specimen": {
@@ -488,7 +498,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 12162,
+          "bytes": 12158,
           "alt": "Página de apertura 1: Marianela."
         },
         {
@@ -499,7 +509,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 35174,
+          "bytes": 35214,
           "alt": "Página de apertura 2: Créditos."
         },
         {
@@ -510,7 +520,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 109622,
+          "bytes": 109614,
           "alt": "Página de apertura 3: Perdido."
         },
         {
@@ -521,7 +531,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 163324,
+          "bytes": 163556,
           "alt": "Página 4."
         },
         {
@@ -532,7 +542,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 166362,
+          "bytes": 166358,
           "alt": "Página 5."
         },
         {
@@ -543,7 +553,7 @@
           "h": 745,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 64280,
+          "bytes": 64318,
           "alt": "Página 1."
         },
         {
@@ -554,7 +564,7 @@
           "h": 744,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 69282,
+          "bytes": 69286,
           "alt": "Página 1."
         },
         {
@@ -565,7 +575,7 @@
           "h": 755,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 63478,
+          "bytes": 63484,
           "alt": "Página 1."
         }
       ],
@@ -609,19 +619,19 @@
       },
       "pdf": {
         "file": "one-cover-three-printers.pdf",
-        "bytes": 404954,
+        "bytes": 393024,
         "pages": 11
       },
       "sandbox": {
         "file": "one-cover-three-printers.postext",
-        "bytes": 326070,
+        "bytes": 326094,
         "folio": "3b4457b5",
         "keep": "first",
         "pages": 8,
         "chapters": [
           {
             "pages": 8,
-            "hash": "de3980334ba551e7",
+            "hash": "01e72ddaf5e6c702",
             "lines": "0ddae35ef4694518"
           }
         ]
@@ -847,11 +857,31 @@
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
         "findings": [
           {
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 18 block, 9 frame, 36 line"
+          },
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 6 −5‰ “No habia concluido, cuando oyóse el violento lad…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

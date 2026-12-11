@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "reader-notebook",
-  "sourceHash": "b804fb8e16c9ff71f9e1c1791575ab5118b6c42dc85470b66534c5314bfbbaf2",
+  "sourceHash": "2d1b321965a67f481e0fdf2f68b04c5ac0cd3e1b924b124e07807dc913c7ead1",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.145Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.255Z",
   "variants": {
     "en": {
-      "hash8": "5095b0ef",
-      "vdtHash": "f4eb5cadad491e5e55feb96bd2a0375fd1e31b41",
+      "hash8": "25460a24",
+      "vdtHash": "49ccd23e94f08dd112ea07ee2492687771241368",
       "timings": {
-        "importMs": 1154,
+        "importMs": 823,
         "fontsMs": 0,
-        "buildMs": 57,
-        "totalMs": 2020,
+        "buildMs": 47,
+        "totalMs": 2350,
         "builds": 1
       },
       "specimen": {
@@ -86,21 +86,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 151620
+          "bytes": 151826
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 136016
+          "bytes": 136030
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 135856
+          "bytes": 135818
         }
       ],
       "og": {
@@ -250,18 +250,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "38a74a79",
-      "vdtHash": "88a333eead6fa4b23165738c9ac69dd2bae22fa9",
+      "hash8": "7ff25d6e",
+      "vdtHash": "086f3280b63acbff0ba49a1decc047178f25c449",
       "timings": {
-        "importMs": 1059,
-        "fontsMs": 0,
-        "buildMs": 46,
-        "totalMs": 2062,
+        "importMs": 717,
+        "fontsMs": 1,
+        "buildMs": 36,
+        "totalMs": 1875,
         "builds": 1
       },
       "specimen": {
@@ -331,21 +341,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 141912
+          "bytes": 141944
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 118458
+          "bytes": 118418
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 125316
+          "bytes": 125264
         }
       ],
       "og": {
@@ -485,6 +495,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.6 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

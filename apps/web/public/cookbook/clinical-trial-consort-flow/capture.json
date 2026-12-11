@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "clinical-trial-consort-flow",
-  "sourceHash": "ff315c86762735a9281771eb0425f26420950f46b7d7843dcd7efea1d870c4ca",
+  "sourceHash": "eb91db3c2d68dfb843741d40a9c86c85cb018d5ebf81dd73dd6974aaa2b0733d",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:30:31.612Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.428Z",
   "variants": {
     "en": {
-      "hash8": "4c5207e3",
-      "vdtHash": "c3123abadc70c2b8320229fcdd8e91ca49c0f7ec",
+      "hash8": "e5722499",
+      "vdtHash": "ae58d92c6281df10caf54fa658242f1dd875af7b",
       "timings": {
-        "importMs": 7115,
-        "fontsMs": 479,
-        "buildMs": 464,
-        "totalMs": 9434,
+        "importMs": 1014,
+        "fontsMs": 321,
+        "buildMs": 558,
+        "totalMs": 4330,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 157230,
+          "bytes": 157208,
           "alt": "Opening page 1: Delivering Cognitive Behavior Therapy to Young Adults With Symptoms of Depression and Anxiety Using a Fully Automated Conversational Agent (Woebot): A Randomized Controlled Trial."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 200056,
+          "bytes": 200138,
           "alt": "Page 3: Woebot."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 114106,
+          "bytes": 114086,
           "alt": "Page 5: Completer Analysis. Figure 1. Participant flow through the trial (CONSORT diagram). · Table 1. Demographic and clinical variables of participants at baseline."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 147520,
+          "bytes": 147642,
           "alt": "Page 6: Qualitative Results. Table 2. Results of ITT analysis of entire sample on primary outcomes in the study at T2. · Figure 2. Best features of the Woebot experience: themes of the answers to “What was the best thing about your experience using Woebot?” · Figure 3. Least f…"
         },
         {
@@ -94,7 +94,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 210642,
+          "bytes": 210628,
           "alt": "Page 7: Conclusions."
         }
       ],
@@ -130,17 +130,17 @@
       },
       "pdf": {
         "file": "clinical-trial-consort-flow.pdf",
-        "bytes": 225560,
+        "bytes": 204651,
         "pages": 8
       },
       "sandbox": {
         "file": "clinical-trial-consort-flow.postext",
-        "bytes": 121967,
+        "bytes": 121951,
         "folio": "a7ebcb67",
         "chapters": [
           {
             "pages": 8,
-            "hash": "9c9b6b5783cfbd87",
+            "hash": "ca0cce6716ad85ff",
             "lines": "a9f21e35b6602a3f"
           }
         ]
@@ -499,7 +499,7 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 0.93 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "C35",
@@ -509,12 +509,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

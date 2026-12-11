@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "research-poster",
-  "sourceHash": "cc03a6f79c01e6f4c148f9fb416a0b912e8ad516b9b9f81db4952d8c7bc02cd6",
+  "sourceHash": "9e2da5fd8a62c6abc2ae8a7b47a4fea7f3c8edcb24a4b84ec3b9f71fdc66c9be",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.460Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:49:21.824Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.431Z",
   "variants": {
     "en": {
-      "hash8": "3126e5ca",
+      "hash8": "4bfe69bc",
       "vdtHash": "152bbae97cbf2ff3c7d0228699c51b639930e246",
       "timings": {
-        "importMs": 492,
-        "fontsMs": 35,
-        "buildMs": 63,
-        "totalMs": 1563,
+        "importMs": 1227,
+        "fontsMs": 705,
+        "buildMs": 62,
+        "totalMs": 4875,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 174868,
+          "bytes": 174834,
           "alt": "Opening page 1: Street trees and sidewalk heat. Figure 1. Ashby Road, schematic plan: crowns from the canopy survey and the 16 loggers (orange). Widths across the street are not to scale. · Figure 2. Canopy cover per block (bars, %) and the air at head height against the stree…"
         }
       ],
@@ -79,7 +74,7 @@
       },
       "sandbox": {
         "file": "research-poster.postext",
-        "bytes": 158965,
+        "bytes": 158978,
         "folio": "7c6d9248",
         "chapters": [
           {
@@ -312,7 +307,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -323,13 +323,13 @@
       }
     },
     "es": {
-      "hash8": "3d832f04",
-      "vdtHash": "565a8c265171499f754da27b53b2f58943f172da",
+      "hash8": "9eb84ceb",
+      "vdtHash": "f644c2bc2502ecd9fd9e4abf505905a89ce76424",
       "timings": {
-        "importMs": 314,
-        "fontsMs": 76,
-        "buildMs": 65,
-        "totalMs": 1146,
+        "importMs": 1885,
+        "fontsMs": 588,
+        "buildMs": 64,
+        "totalMs": 3496,
         "builds": 1
       },
       "specimen": {
@@ -363,7 +363,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 181824,
+          "bytes": 181874,
           "alt": "Página de apertura 1: Arbolado viario y calor en la acera. Figura 1. La avenida en plano esquemático: las copas del inventario de arbolado y los 16 registradores (naranja). Los anchos transversales no están a escala. · Figura 2. Copa por manzana (barras, %) y aire a la altura…"
         }
       ],
@@ -387,12 +387,12 @@
       },
       "sandbox": {
         "file": "research-poster.postext",
-        "bytes": 159505,
+        "bytes": 159500,
         "folio": "7c6d9248",
         "chapters": [
           {
             "pages": 1,
-            "hash": "04e868a177eea0d5",
+            "hash": "0e77d06707dbca6f",
             "lines": "01ec626821ea6ed8"
           }
         ]
@@ -620,7 +620,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "stage-play",
-  "sourceHash": "cbe099232beb3f94e021f2cc5ccaf12baada8e377ff32da998ba3ca1a659132c",
+  "sourceHash": "a2ab62c80d733ede00c4ed2ab2bf92829b88c1e73e5fcb5b7348fc0553d78e16",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.173Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:14:10.999Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:07.894Z",
   "variants": {
     "en": {
-      "hash8": "8d1a73c2",
-      "vdtHash": "4ad978657d69393da5b14f4fd35f89ee64564f9f",
+      "hash8": "1335787f",
+      "vdtHash": "1f7d0f9e999c69e4f4c0d7f9497cba85e32126ae",
       "timings": {
-        "importMs": 315,
-        "fontsMs": 4,
-        "buildMs": 85,
-        "totalMs": 1201,
+        "importMs": 1662,
+        "fontsMs": 6,
+        "buildMs": 62,
+        "totalMs": 3263,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1543,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 33724,
+          "bytes": 33734,
           "alt": "Opening page 1: THE IMPORTANCE OF BEING EARNEST."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75552,
+          "bytes": 75486,
           "alt": "Page 2: The Persons of the Play."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 117836,
+          "bytes": 117954,
           "alt": "Opening page 3: FIRST ACT."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 142902,
+          "bytes": 143800,
           "alt": "Page 4."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 147948,
+          "bytes": 147986,
           "alt": "Page 5."
         }
       ],
@@ -130,12 +125,12 @@
       },
       "sandbox": {
         "file": "stage-play.postext",
-        "bytes": 25928,
+        "bytes": 25902,
         "folio": "059474f1",
         "chapters": [
           {
             "pages": 5,
-            "hash": "9ae8b62c215cc9e8",
+            "hash": "3fa95beeb0ddb954",
             "lines": "afb7c0cb83b79ad5"
           }
         ]
@@ -344,7 +339,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -355,13 +360,13 @@
       }
     },
     "es": {
-      "hash8": "999fa917",
-      "vdtHash": "5fadb1936831a534e369bcee9ac4cb0862f56ac3",
+      "hash8": "6495f010",
+      "vdtHash": "e942123f2b32dff0b51171ff31b30c7e21a7851f",
       "timings": {
-        "importMs": 320,
-        "fontsMs": 5,
-        "buildMs": 86,
-        "totalMs": 1193,
+        "importMs": 904,
+        "fontsMs": 4,
+        "buildMs": 65,
+        "totalMs": 1888,
         "builds": 1
       },
       "specimen": {
@@ -394,7 +399,7 @@
           "h": 1543,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 33706,
+          "bytes": 33814,
           "alt": "Página de apertura 1: LA IMPORTANCIA DE LLAMARSE ERNESTO."
         },
         {
@@ -405,7 +410,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 80192,
+          "bytes": 80260,
           "alt": "Página 2: Personajes de la obra."
         },
         {
@@ -416,7 +421,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 131056,
+          "bytes": 131024,
           "alt": "Página de apertura 3: PRIMER ACTO."
         },
         {
@@ -427,7 +432,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 155296,
+          "bytes": 155234,
           "alt": "Página 4."
         },
         {
@@ -438,7 +443,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 121584,
+          "bytes": 121448,
           "alt": "Página 5."
         }
       ],
@@ -470,12 +475,12 @@
       },
       "sandbox": {
         "file": "stage-play.postext",
-        "bytes": 25895,
+        "bytes": 25929,
         "folio": "059474f1",
         "chapters": [
           {
             "pages": 5,
-            "hash": "5af9e85ead78372a",
+            "hash": "9252c8bb7b262475",
             "lines": "e8db10b2b70e77be"
           }
         ]
@@ -684,7 +689,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

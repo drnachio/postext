@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "greek-maths-textbook",
-  "sourceHash": "74098b2276840f33f3642a66194ec0dbaf455f43466153bde277015c07871eed",
+  "sourceHash": "0bbd92634ae753026e7142b7c5722fc51f4b41cdf90388344138d1d7a774a9db",
   "engine": {
-    "postext": "1.99.1",
-    "postextPdf": "1.99.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.88",
-  "capturedAt": "2026-11-29T19:51:20.270Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.698Z",
   "variants": {
     "en": {
-      "hash8": "65b5073b",
-      "vdtHash": "f840420b8028d5501b954a42efbc8af2fc99349e",
+      "hash8": "2e92ec43",
+      "vdtHash": "d73297b6217d8f1817d93c793b210ab2faecb9bd",
       "timings": {
-        "importMs": 759,
-        "fontsMs": 1334,
-        "buildMs": 104,
-        "totalMs": 2972,
+        "importMs": 2546,
+        "fontsMs": 183,
+        "buildMs": 93,
+        "totalMs": 4408,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1341,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97130,
+          "bytes": 97308,
           "alt": "Opening page 1: 3 Το Πυθαγόρειο θεώρημα."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1341,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 49990,
+          "bytes": 50004,
           "alt": "Page 2: 3.3 ΠΥΘΑΓΟΡΕΙΕΣ ΤΡΙΑΔΕΣ. Εικόνα 3.1. Τα τετράγωνα στις πλευρές του ορθογώνιου τριγώνου ΑΒΓ με ￼ και ￼: τα 16 και τα 9 τετραγωνάκια μαζί είναι όσα τα 25 του τετραγώνου της υποτείνουσας."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1341,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62516,
+          "bytes": 62468,
           "alt": "Page 3: ΑΣΚΗΣΕΙΣ. Πίνακας 3.1. Πέντε πυθαγόρειες τριάδες."
         }
       ],
@@ -99,17 +99,17 @@
       },
       "pdf": {
         "file": "greek-maths-textbook.pdf",
-        "bytes": 126981,
+        "bytes": 123773,
         "pages": 3
       },
       "sandbox": {
         "file": "greek-maths-textbook.postext",
-        "bytes": 32034,
+        "bytes": 32024,
         "folio": "977c8d61",
         "chapters": [
           {
             "pages": 3,
-            "hash": "431e8abfb95240c5",
+            "hash": "40b9d26660581cf4",
             "lines": "4cb7025679dc86ee"
           }
         ]
@@ -389,6 +389,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, el"
@@ -402,13 +412,13 @@
       }
     },
     "es": {
-      "hash8": "9011966b",
-      "vdtHash": "e70b59fff10dd66607197579b91f604efa578310",
+      "hash8": "3b3431d9",
+      "vdtHash": "e4075c5d5e769f94fd9b67182b4accebf6666461",
       "timings": {
-        "importMs": 797,
-        "fontsMs": 1345,
-        "buildMs": 122,
-        "totalMs": 3053,
+        "importMs": 995,
+        "fontsMs": 202,
+        "buildMs": 173,
+        "totalMs": 2583,
         "builds": 1
       },
       "specimen": {
@@ -440,7 +450,7 @@
           "h": 1341,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97130,
+          "bytes": 97308,
           "alt": "Página de apertura 1: 3 Το Πυθαγόρειο θεώρημα."
         },
         {
@@ -451,7 +461,7 @@
           "h": 1341,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 49990,
+          "bytes": 50004,
           "alt": "Página 2: 3.3 ΠΥΘΑΓΟΡΕΙΕΣ ΤΡΙΑΔΕΣ. Εικόνα 3.1. Τα τετράγωνα στις πλευρές του ορθογώνιου τριγώνου ΑΒΓ με ￼ και ￼: τα 16 και τα 9 τετραγωνάκια μαζί είναι όσα τα 25 του τετραγώνου της υποτείνουσας."
         },
         {
@@ -462,7 +472,7 @@
           "h": 1341,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62774,
+          "bytes": 62646,
           "alt": "Página 3: ΑΣΚΗΣΕΙΣ. Πίνακας 3.1. Πέντε πυθαγόρειες τριάδες."
         }
       ],
@@ -490,17 +500,17 @@
       },
       "pdf": {
         "file": "greek-maths-textbook.pdf",
-        "bytes": 126717,
+        "bytes": 123506,
         "pages": 3
       },
       "sandbox": {
         "file": "greek-maths-textbook.postext",
-        "bytes": 32041,
+        "bytes": 32032,
         "folio": "977c8d61",
         "chapters": [
           {
             "pages": 3,
-            "hash": "d75976119f682fbd",
+            "hash": "f86bef09b6782933",
             "lines": "31a5ba18f21d566c"
           }
         ]
@@ -780,6 +790,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, el"
@@ -793,13 +813,13 @@
       }
     },
     "el": {
-      "hash8": "ba9dfa32",
-      "vdtHash": "ae71efd5726f70688d4460278a2ec983d9318a4c",
+      "hash8": "254f44a0",
+      "vdtHash": "f1ca3097b345a6fd5c5c19dc8b6ed0a25be97ecd",
       "timings": {
-        "importMs": 790,
-        "fontsMs": 1322,
-        "buildMs": 111,
-        "totalMs": 3014,
+        "importMs": 936,
+        "fontsMs": 488,
+        "buildMs": 89,
+        "totalMs": 3708,
         "builds": 1
       },
       "specimen": {
@@ -831,7 +851,7 @@
           "h": 1341,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97130,
+          "bytes": 97308,
           "alt": "Εναρκτήρια σελίδα 1: 3 Το Πυθαγόρειο θεώρημα."
         },
         {
@@ -842,7 +862,7 @@
           "h": 1341,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 49990,
+          "bytes": 50004,
           "alt": "Σελίδα 2: 3.3 ΠΥΘΑΓΟΡΕΙΕΣ ΤΡΙΑΔΕΣ. Εικόνα 3.1. Τα τετράγωνα στις πλευρές του ορθογώνιου τριγώνου ΑΒΓ με ￼ και ￼: τα 16 και τα 9 τετραγωνάκια μαζί είναι όσα τα 25 του τετραγώνου της υποτείνουσας."
         },
         {
@@ -853,7 +873,7 @@
           "h": 1341,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 63128,
+          "bytes": 63102,
           "alt": "Σελίδα 3: ΑΣΚΗΣΕΙΣ. Πίνακας 3.1. Πέντε πυθαγόρειες τριάδες."
         }
       ],
@@ -881,17 +901,17 @@
       },
       "pdf": {
         "file": "greek-maths-textbook.pdf",
-        "bytes": 128897,
+        "bytes": 125700,
         "pages": 3
       },
       "sandbox": {
         "file": "greek-maths-textbook.postext",
-        "bytes": 32035,
+        "bytes": 32026,
         "folio": "977c8d61",
         "chapters": [
           {
             "pages": 3,
-            "hash": "9f3745aed2568e34",
+            "hash": "372b347311be9025",
             "lines": "f963ef0737e8607d"
           }
         ]
@@ -1170,6 +1190,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

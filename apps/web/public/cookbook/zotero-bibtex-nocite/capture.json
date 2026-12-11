@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "zotero-bibtex-nocite",
-  "sourceHash": "bd36d788920fc51144d941949278177a4b3be5fdb91a517ea2510f151a9e605b",
+  "sourceHash": "e3078a738ed1d0bbd64e1ee54a3434a1d7cf6a8b99646fddd914ca0ec76b0224",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:22:25.515Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:11.255Z",
   "variants": {
     "en": {
-      "hash8": "8f5d3868",
-      "vdtHash": "9c12350cd4451185f5f8d2428661609ca85f8a5f",
+      "hash8": "438a373d",
+      "vdtHash": "89897645ce20504231fc9cc7367a25c06c0d30bd",
       "timings": {
-        "importMs": 4012,
-        "fontsMs": 5,
-        "buildMs": 547,
-        "totalMs": 6082,
+        "importMs": 745,
+        "fontsMs": 6,
+        "buildMs": 490,
+        "totalMs": 2681,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111438,
+          "bytes": 111440,
           "alt": "Opening page 1: Science as a Social Practice."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 127008,
+          "bytes": 126992,
           "alt": "Page 2: Week 5 · Objectivity has a history."
         }
       ],
@@ -88,13 +88,13 @@
       },
       "sandbox": {
         "file": "zotero-bibtex-nocite.postext",
-        "bytes": 23706,
+        "bytes": 23708,
         "folio": "059452bc",
         "chapters": [
           {
             "pages": 2,
-            "hash": "8015fd82d74ca6ac",
-            "lines": "aa08299490045286"
+            "hash": "dd79bacdb5c4d00d",
+            "lines": "ff2d8a709a956286"
           }
         ]
       },
@@ -279,7 +279,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -295,13 +300,13 @@
       }
     },
     "es": {
-      "hash8": "e36f25f2",
-      "vdtHash": "9f67bd0b03ec9ab296ee70ce2ae1bdce0f81afbe",
+      "hash8": "6479a925",
+      "vdtHash": "0a3dea4997a4cff8f1f08f86ccd7f3a77afc4850",
       "timings": {
-        "importMs": 2523,
-        "fontsMs": 6,
-        "buildMs": 550,
-        "totalMs": 4085,
+        "importMs": 841,
+        "fontsMs": 5,
+        "buildMs": 460,
+        "totalMs": 2138,
         "builds": 1
       },
       "specimen": {
@@ -334,7 +339,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114622,
+          "bytes": 114612,
           "alt": "Página de apertura 1: La ciencia como práctica social."
         },
         {
@@ -345,7 +350,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 129936,
+          "bytes": 130000,
           "alt": "Página 2: Semana 5 · La objetividad tiene historia."
         }
       ],
@@ -373,13 +378,13 @@
       },
       "sandbox": {
         "file": "zotero-bibtex-nocite.postext",
-        "bytes": 24119,
+        "bytes": 24121,
         "folio": "059452bc",
         "chapters": [
           {
             "pages": 2,
-            "hash": "dfa0d6f14c4d382d",
-            "lines": "e39af4a30a693e99"
+            "hash": "1e9344956219cb8f",
+            "lines": "3a0d2767a4dba779"
           }
         ]
       },
@@ -564,7 +569,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

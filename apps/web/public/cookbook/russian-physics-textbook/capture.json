@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "russian-physics-textbook",
-  "sourceHash": "cb9addb0af21e241fcb0a4131fde47f4b3dba644daaa0eaea442e6722ec202a7",
+  "sourceHash": "b5ba617b364dbe468c2fe0a6d31903292d051ded48c0509d91ed777406029703",
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-02T21:35:45.484Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.665Z",
   "variants": {
     "en": {
-      "hash8": "48200ba5",
-      "vdtHash": "f3b84703ec446c253802fb83e1daf8baf64ede80",
+      "hash8": "78241ff1",
+      "vdtHash": "59985c87ff9e9510a90dcbc1b51b664dce954106",
       "timings": {
-        "importMs": 760,
-        "fontsMs": 1698,
+        "importMs": 1134,
+        "fontsMs": 145,
         "buildMs": 16,
-        "totalMs": 3291,
+        "totalMs": 2953,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1483,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 86700,
+          "bytes": 86730,
           "alt": "Opening page 71: § 14 Тело на наклонной плоскости. Рис. 1. Силы, действующие на тело на наклонной плоскости."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 111794,
+          "bytes": 111802,
           "alt": "Page 72: Когда тело начинает скользить."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66232,
+          "bytes": 66206,
           "alt": "Page 73: Пример решения задачи. Таблица 1 Коэффициенты трения и предельные углы."
         },
         {
@@ -114,18 +114,18 @@
       },
       "pdf": {
         "file": "russian-physics-textbook.pdf",
-        "bytes": 185942,
+        "bytes": 181356,
         "pages": 4
       },
       "sandbox": {
         "file": "russian-physics-textbook.postext",
-        "bytes": 33719,
+        "bytes": 33723,
         "folio": "5053d070",
         "chapters": [
           {
             "pages": 4,
-            "hash": "fd4ccaac45afd1cc",
-            "lines": "670c9de0524cbca6"
+            "hash": "5b82e85dae7523af",
+            "lines": "9757082112d3f2d3"
           }
         ]
       },
@@ -442,6 +442,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ru"
@@ -455,13 +465,13 @@
       }
     },
     "es": {
-      "hash8": "8ff5022c",
-      "vdtHash": "49857698f91a486c89730a79664b412ac6dfa2d1",
+      "hash8": "da902054",
+      "vdtHash": "7060597e2b7d05471debe6551f79f38c6b403421",
       "timings": {
-        "importMs": 759,
-        "fontsMs": 1684,
-        "buildMs": 17,
-        "totalMs": 3277,
+        "importMs": 922,
+        "fontsMs": 119,
+        "buildMs": 20,
+        "totalMs": 3334,
         "builds": 1
       },
       "specimen": {
@@ -493,7 +503,7 @@
           "h": 1483,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 86700,
+          "bytes": 86730,
           "alt": "Página de apertura 71: § 14 Тело на наклонной плоскости. Рис. 1. Силы, действующие на тело на наклонной плоскости."
         },
         {
@@ -504,7 +514,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 111794,
+          "bytes": 111802,
           "alt": "Página 72: Когда тело начинает скользить."
         },
         {
@@ -515,7 +525,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66232,
+          "bytes": 66206,
           "alt": "Página 73: Пример решения задачи. Таблица 1 Коэффициенты трения и предельные углы."
         },
         {
@@ -526,7 +536,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 109038,
+          "bytes": 109050,
           "alt": "Página 74: Вопросы."
         }
       ],
@@ -558,18 +568,18 @@
       },
       "pdf": {
         "file": "russian-physics-textbook.pdf",
-        "bytes": 185869,
+        "bytes": 181291,
         "pages": 4
       },
       "sandbox": {
         "file": "russian-physics-textbook.postext",
-        "bytes": 33718,
+        "bytes": 33723,
         "folio": "5053d070",
         "chapters": [
           {
             "pages": 4,
-            "hash": "abe1dd273f1330dd",
-            "lines": "af74a4c1712b6319"
+            "hash": "46a9845418511a04",
+            "lines": "1a703dfc7a8fbc84"
           }
         ]
       },
@@ -886,6 +896,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ru"
@@ -899,13 +919,13 @@
       }
     },
     "ru": {
-      "hash8": "496a06bb",
-      "vdtHash": "d29fcf612446ee70d9c3c11a47999d2fde9ff7c5",
+      "hash8": "ac4b3c80",
+      "vdtHash": "44085bdbfd62243f70eb164ddf949b5e39f1a4d4",
       "timings": {
-        "importMs": 764,
-        "fontsMs": 1714,
-        "buildMs": 16,
-        "totalMs": 3312,
+        "importMs": 1410,
+        "fontsMs": 409,
+        "buildMs": 15,
+        "totalMs": 3571,
         "builds": 1
       },
       "specimen": {
@@ -937,7 +957,7 @@
           "h": 1483,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 86700,
+          "bytes": 86730,
           "alt": "Начальная полоса 71: § 14 Тело на наклонной плоскости. Рис. 1. Силы, действующие на тело на наклонной плоскости."
         },
         {
@@ -948,7 +968,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 111794,
+          "bytes": 111802,
           "alt": "Страница 72: Когда тело начинает скользить."
         },
         {
@@ -959,7 +979,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66232,
+          "bytes": 66206,
           "alt": "Страница 73: Пример решения задачи. Таблица 1 Коэффициенты трения и предельные углы."
         },
         {
@@ -970,7 +990,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 109800,
+          "bytes": 109670,
           "alt": "Страница 74: Вопросы."
         }
       ],
@@ -1002,18 +1022,18 @@
       },
       "pdf": {
         "file": "russian-physics-textbook.pdf",
-        "bytes": 185495,
+        "bytes": 180917,
         "pages": 4
       },
       "sandbox": {
         "file": "russian-physics-textbook.postext",
-        "bytes": 33726,
+        "bytes": 33730,
         "folio": "5053d070",
         "chapters": [
           {
             "pages": 4,
-            "hash": "9990f9d48a511c0e",
-            "lines": "161ef05f82bd024b"
+            "hash": "c128b16529b239d5",
+            "lines": "168b4ff4e744714a"
           }
         ]
       },
@@ -1329,6 +1349,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "running-heads-by-parity",
-  "sourceHash": "f972a5fc9cda9a337f7e7ef63c7c549476651a1f4d1815f1abbce34bac334f11",
+  "sourceHash": "80defd3e4cd67d0f9693437a249cd7c8cef48af44ec9bb9344f839f1fb6d6c64",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.478Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:45:09.236Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.500Z",
   "variants": {
     "en": {
-      "hash8": "1dd3ea0d",
-      "vdtHash": "0a2fbac3fa2db1d72b96b5f97a4dd4ddae911a7a",
+      "hash8": "714fe4af",
+      "vdtHash": "358b47086eeb6d23ce1e301ab5935f32be60f9ff",
       "timings": {
-        "importMs": 176,
-        "fontsMs": 1,
-        "buildMs": 63,
-        "totalMs": 925,
+        "importMs": 1024,
+        "fontsMs": 0,
+        "buildMs": 82,
+        "totalMs": 2159,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 96808,
+          "bytes": 96806,
           "alt": "Opening page 29: That the soul expends its passions upon false objects, where the true are wanting."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 138734,
+          "bytes": 138702,
           "alt": "Page 30."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 157918,
+          "bytes": 157906,
           "alt": "Page 31."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 33076,
+          "bytes": 33048,
           "alt": "Page 32."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 95646,
+          "bytes": 95648,
           "alt": "Opening page 33: Whether the governor of a place besieged ought himself to go out to parley."
         }
       ],
@@ -130,12 +125,12 @@
       },
       "sandbox": {
         "file": "running-heads-by-parity.postext",
-        "bytes": 28237,
+        "bytes": 28233,
         "folio": "95f31ab7",
         "chapters": [
           {
             "pages": 5,
-            "hash": "58280f2596efad3d",
+            "hash": "1bbeb9949b5c77da",
             "lines": "ab58f2537d5ad96f"
           }
         ],
@@ -335,9 +330,24 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “Quintus Marcius, the Roman legate in the war aga…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -348,13 +358,13 @@
       }
     },
     "es": {
-      "hash8": "a73061d1",
-      "vdtHash": "310a35ec00ee4bf19b1a68ceb30a94c153335b84",
+      "hash8": "c81bd077",
+      "vdtHash": "45646d953ed589f01905a48185d74822a5f5a2d9",
       "timings": {
-        "importMs": 237,
+        "importMs": 671,
         "fontsMs": 0,
-        "buildMs": 56,
-        "totalMs": 975,
+        "buildMs": 63,
+        "totalMs": 2044,
         "builds": 1
       },
       "specimen": {
@@ -387,7 +397,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99250,
+          "bytes": 99254,
           "alt": "Página de apertura 29: Cómo el alma descarga sus pasiones sobre objetos falsos cuando le faltan los verdaderos."
         },
         {
@@ -398,7 +408,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142728,
+          "bytes": 142722,
           "alt": "Página 30."
         },
         {
@@ -409,7 +419,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139918,
+          "bytes": 139930,
           "alt": "Página 31."
         },
         {
@@ -431,7 +441,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 88740,
+          "bytes": 88732,
           "alt": "Página de apertura 33: Si el jefe de una plaza sitiada debe salir a parlamentar."
         }
       ],
@@ -463,12 +473,12 @@
       },
       "sandbox": {
         "file": "running-heads-by-parity.postext",
-        "bytes": 26777,
+        "bytes": 26803,
         "folio": "95f31ab7",
         "chapters": [
           {
             "pages": 5,
-            "hash": "6a3fba7160ab17ab",
+            "hash": "7ab4a481fb00b3bb",
             "lines": "d5b6ba4512c56439"
           }
         ],
@@ -658,9 +668,24 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

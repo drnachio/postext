@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "manga-action-slants",
-  "sourceHash": "2f406cd16145b945ffbffe1724432b9661c3c9ba80a0cc1cbd75d19f52229be5",
+  "sourceHash": "77ee38ae32dd3bac4280d86bec7dd15fcb7ef29f12aada02deca540ac8c2562f",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:53:16.913Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:56.893Z",
   "variants": {
     "en": {
-      "hash8": "38cae17f",
+      "hash8": "c93b375a",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 3073,
-        "fontsMs": 1261,
-        "buildMs": 166,
-        "totalMs": 5537,
+        "importMs": 1134,
+        "fontsMs": 3345,
+        "buildMs": 218,
+        "totalMs": 6379,
         "builds": 2
       },
       "specimen": {
@@ -47,7 +47,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Page 1."
         },
         {
@@ -58,7 +58,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 205500,
+          "bytes": 205346,
           "alt": "Page 1."
         }
       ],
@@ -83,12 +83,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972481,
+        "bytes": 972501,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966938,
+        "bytes": 966915,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -231,7 +231,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -267,13 +267,13 @@
       }
     },
     "es": {
-      "hash8": "8649d773",
+      "hash8": "a0d3ea84",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1721,
-        "fontsMs": 704,
-        "buildMs": 220,
-        "totalMs": 3491,
+        "importMs": 950,
+        "fontsMs": 3501,
+        "buildMs": 167,
+        "totalMs": 7406,
         "builds": 2
       },
       "specimen": {
@@ -303,7 +303,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Página 1."
         },
         {
@@ -314,7 +314,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 204918,
+          "bytes": 204986,
           "alt": "Página 1."
         }
       ],
@@ -339,12 +339,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972916,
+        "bytes": 972928,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966923,
+        "bytes": 967122,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -487,7 +487,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -523,13 +523,13 @@
       }
     },
     "ca": {
-      "hash8": "9e729c20",
+      "hash8": "4bcf5915",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1752,
-        "fontsMs": 771,
-        "buildMs": 226,
-        "totalMs": 3672,
+        "importMs": 672,
+        "fontsMs": 3199,
+        "buildMs": 159,
+        "totalMs": 7921,
         "builds": 2
       },
       "specimen": {
@@ -559,7 +559,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Pàgina 1."
         },
         {
@@ -570,7 +570,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 206090,
+          "bytes": 206320,
           "alt": "Pàgina 1."
         }
       ],
@@ -595,12 +595,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972859,
+        "bytes": 972826,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966937,
+        "bytes": 966925,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -743,7 +743,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -779,13 +779,13 @@
       }
     },
     "zh": {
-      "hash8": "933a2752",
+      "hash8": "94157851",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 2083,
-        "fontsMs": 775,
-        "buildMs": 181,
-        "totalMs": 4312,
+        "importMs": 2036,
+        "fontsMs": 3776,
+        "buildMs": 162,
+        "totalMs": 14362,
         "builds": 2
       },
       "specimen": {
@@ -815,7 +815,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "第 1 页。"
         },
         {
@@ -826,7 +826,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 198636,
+          "bytes": 198638,
           "alt": "第 1 页。"
         }
       ],
@@ -851,12 +851,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972042,
+        "bytes": 972036,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966666,
+        "bytes": 966639,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -999,7 +999,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1035,13 +1035,13 @@
       }
     },
     "ar": {
-      "hash8": "cd4d3a31",
+      "hash8": "3891bd33",
       "vdtHash": "08247c9074426635127f197675bbff6d2e99ae28",
       "timings": {
-        "importMs": 1654,
-        "fontsMs": 879,
-        "buildMs": 206,
-        "totalMs": 3596,
+        "importMs": 2036,
+        "fontsMs": 3694,
+        "buildMs": 157,
+        "totalMs": 7969,
         "builds": 2
       },
       "specimen": {
@@ -1071,7 +1071,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "الصفحة 1."
         },
         {
@@ -1082,7 +1082,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 203756,
+          "bytes": 203790,
           "alt": "الصفحة ١."
         }
       ],
@@ -1107,12 +1107,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 973082,
+        "bytes": 973085,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966776,
+        "bytes": 966780,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1255,7 +1255,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1291,13 +1291,13 @@
       }
     },
     "ja": {
-      "hash8": "58c674c6",
+      "hash8": "08d96fd1",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 4911,
-        "fontsMs": 1116,
-        "buildMs": 232,
-        "totalMs": 7420,
+        "importMs": 780,
+        "fontsMs": 3790,
+        "buildMs": 267,
+        "totalMs": 7387,
         "builds": 2
       },
       "specimen": {
@@ -1327,7 +1327,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "1ページ。"
         },
         {
@@ -1338,7 +1338,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 205500,
+          "bytes": 205346,
           "alt": "1ページ。"
         }
       ],
@@ -1363,12 +1363,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972187,
+        "bytes": 972208,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 967092,
+        "bytes": 967069,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1511,7 +1511,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1552,13 +1552,13 @@
       }
     },
     "pt": {
-      "hash8": "6bbfc13d",
+      "hash8": "2aa75aac",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1524,
-        "fontsMs": 866,
-        "buildMs": 234,
-        "totalMs": 3747,
+        "importMs": 1022,
+        "fontsMs": 4757,
+        "buildMs": 163,
+        "totalMs": 8893,
         "builds": 2
       },
       "specimen": {
@@ -1588,7 +1588,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Página 1."
         },
         {
@@ -1599,7 +1599,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 205716,
+          "bytes": 205690,
           "alt": "Página 1."
         }
       ],
@@ -1624,12 +1624,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972550,
+        "bytes": 972511,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966874,
+        "bytes": 966877,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1772,7 +1772,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1808,13 +1808,13 @@
       }
     },
     "fr": {
-      "hash8": "1d57d0b3",
+      "hash8": "079dd0f7",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 3895,
-        "fontsMs": 1259,
-        "buildMs": 195,
-        "totalMs": 6290,
+        "importMs": 1411,
+        "fontsMs": 4137,
+        "buildMs": 159,
+        "totalMs": 7727,
         "builds": 2
       },
       "specimen": {
@@ -1844,7 +1844,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Page 1."
         },
         {
@@ -1855,7 +1855,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 204350,
+          "bytes": 205118,
           "alt": "Page 1."
         }
       ],
@@ -1880,12 +1880,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 971870,
+        "bytes": 971889,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 967024,
+        "bytes": 966917,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2028,7 +2028,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2064,13 +2064,13 @@
       }
     },
     "de": {
-      "hash8": "e63c6bfc",
+      "hash8": "51a3c8e4",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 6147,
-        "fontsMs": 4085,
-        "buildMs": 246,
-        "totalMs": 11781,
+        "importMs": 1315,
+        "fontsMs": 3926,
+        "buildMs": 201,
+        "totalMs": 8169,
         "builds": 2
       },
       "specimen": {
@@ -2100,7 +2100,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Seite 1."
         },
         {
@@ -2111,7 +2111,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 205482,
+          "bytes": 205554,
           "alt": "Seite 1."
         }
       ],
@@ -2136,12 +2136,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972734,
+        "bytes": 972709,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966872,
+        "bytes": 966881,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2284,7 +2284,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2320,13 +2320,13 @@
       }
     },
     "it": {
-      "hash8": "0a297ee0",
+      "hash8": "624ae049",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 5517,
-        "fontsMs": 1121,
-        "buildMs": 185,
-        "totalMs": 8302,
+        "importMs": 1795,
+        "fontsMs": 4924,
+        "buildMs": 168,
+        "totalMs": 9300,
         "builds": 2
       },
       "specimen": {
@@ -2356,7 +2356,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199530,
+          "bytes": 199398,
           "alt": "Pagina 1."
         },
         {
@@ -2367,7 +2367,7 @@
           "h": 1422,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 206084,
+          "bytes": 205952,
           "alt": "Pagina 1."
         }
       ],
@@ -2392,12 +2392,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972631,
+        "bytes": 972599,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 967078,
+        "bytes": 966969,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2540,7 +2540,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

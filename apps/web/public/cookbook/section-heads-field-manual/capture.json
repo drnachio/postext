@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "section-heads-field-manual",
-  "sourceHash": "5309583d25f78e8491ed2433691ec6af90ceae951e25eb826073457971b45bbb",
+  "sourceHash": "ccd08c5f1575ff00295b1f18d2b8791983e32811279101bc5a708da5c6503395",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.081Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:03:08.963Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.256Z",
   "variants": {
     "en": {
-      "hash8": "00c2643d",
-      "vdtHash": "d4bdd8df407020ad381dadc37004fdc31437106e",
+      "hash8": "98d9e81a",
+      "vdtHash": "01609fca2b7a56f461601d3502371915a60ea226",
       "timings": {
-        "importMs": 572,
-        "fontsMs": 5,
-        "buildMs": 89,
-        "totalMs": 1372,
+        "importMs": 965,
+        "fontsMs": 7,
+        "buildMs": 90,
+        "totalMs": 2948,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126412,
+          "bytes": 126402,
           "alt": "Opening page 1: 1 Drainage."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 167550,
+          "bytes": 159224,
           "alt": "Page 2: 1.4 Grade dips."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 132492,
+          "bytes": 140152,
           "alt": "Page 3: 1.8 Lead-off ditches."
         }
       ],
@@ -105,13 +100,13 @@
       },
       "sandbox": {
         "file": "section-heads-field-manual.postext",
-        "bytes": 35507,
+        "bytes": 35517,
         "folio": "0260efa6",
         "chapters": [
           {
             "pages": 3,
-            "hash": "3dc745c751c3a9ed",
-            "lines": "7e521f7fc175811f"
+            "hash": "9a4b076e747f20d8",
+            "lines": "6fda50675c9a103f"
           }
         ]
       },
@@ -331,20 +326,35 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 5,
         "looseLines": {
-          "count": 2,
-          "share": 0.0194,
-          "worst": 1.78
+          "count": 7,
+          "share": 0.0673,
+          "worst": 2.31
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
+            "check": "C24",
+            "severity": "warn",
+            "detail": "7 of 104 justified lines (6.7 %) stretch past 1.4× (worst 2.31×); loosest: p. 2 2.31× “Space the bars more closely as the grade”, p. 2 2.1× “so the water keeps enough speed to carry”, p. 2 2× “its silt away; a bar laid straight across the”"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -355,13 +365,13 @@
       }
     },
     "es": {
-      "hash8": "08a179c8",
-      "vdtHash": "cb42f1692eacdaa1bf7c25d093febd21f717d3d5",
+      "hash8": "79b4d0a8",
+      "vdtHash": "d1d388dea35fece49ef9af8d93ba1dd7cbfd06a0",
       "timings": {
-        "importMs": 478,
-        "fontsMs": 4,
-        "buildMs": 61,
-        "totalMs": 1366,
+        "importMs": 1350,
+        "fontsMs": 3,
+        "buildMs": 66,
+        "totalMs": 2378,
         "builds": 1
       },
       "specimen": {
@@ -395,7 +405,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129132,
+          "bytes": 129090,
           "alt": "Página de apertura 1: 1 Drenaje."
         },
         {
@@ -406,7 +416,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 171332,
+          "bytes": 171276,
           "alt": "Página 2: 1.4 Badenes."
         },
         {
@@ -417,7 +427,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 169598,
+          "bytes": 168662,
           "alt": "Página 3: 1.7 Escalones de retención."
         }
       ],
@@ -445,13 +455,13 @@
       },
       "sandbox": {
         "file": "section-heads-field-manual.postext",
-        "bytes": 35561,
+        "bytes": 35584,
         "folio": "0260efa6",
         "chapters": [
           {
             "pages": 3,
-            "hash": "3f9508214daa1c29",
-            "lines": "6494cf66c4968c06"
+            "hash": "a840acc6edaec9d4",
+            "lines": "abc70a1dd5d8e25f"
           }
         ]
       },
@@ -673,18 +683,33 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 2,
-          "share": 0.0172,
-          "worst": 1.46
+          "count": 3,
+          "share": 0.0259,
+          "worst": 1.56
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
+            "check": "C24",
+            "severity": "warn",
+            "detail": "3 of 116 justified lines (2.6 %) stretch past 1.4× (worst 1.56×); loosest: p. 1 1.56× “pítulo explica cómo sacarla del sendero an-”, p. 3 1.46× “jos de piedra o madera que cruzan la plata-”, p. 3 1.43× “Después de cada tormenta fuerte, recorre el”"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

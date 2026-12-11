@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "maghreb-edition-european-digits",
-  "sourceHash": "71985f9806988a98bfa8d4a40b108bf54177038054273b093b220d69f37b4761",
+  "sourceHash": "0aef0df09d7a5272016c976bf5924b89a041da6ca0db72e81a37219fb292b937",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:26:03.599Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:56.432Z",
   "variants": {
     "en": {
-      "hash8": "a13818f9",
-      "vdtHash": "a724d692fc3da2bd93b898b51063021d614117fc",
+      "hash8": "e6a7a14a",
+      "vdtHash": "0ca5cf2693bce87dc0b43b90df2b9abbf163b994",
       "timings": {
-        "importMs": 3486,
-        "fontsMs": 434,
-        "buildMs": 106,
-        "totalMs": 4891,
+        "importMs": 1221,
+        "fontsMs": 316,
+        "buildMs": 107,
+        "totalMs": 2899,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1556,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97872,
+          "bytes": 97890,
           "alt": "Opening page 41: الفصل 3: أبواب فاس. شكل 3-1: زليج من نجوم ثمانية الرؤوس، على طريقة الفسيفساء الفاسية."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1556,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 89392,
+          "bytes": 89412,
           "alt": "Page 42: 3-1 الأبواب الكبرى."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1556,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 99502,
+          "bytes": 99204,
           "alt": "Page 43: 3-2 مدينة داخل السور."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1556,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 77454,
+          "bytes": 77464,
           "alt": "Page 44: 3-3 الباب والكتاب."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "maghreb-edition-european-digits.pdf",
-        "bytes": 65739,
+        "bytes": 61699,
         "pages": 4
       },
       "sandbox": {
         "file": "maghreb-edition-european-digits.postext",
-        "bytes": 25800,
+        "bytes": 25798,
         "folio": "5362c1cb",
         "chapters": [
           {
             "pages": 4,
-            "hash": "fe64bc60916ca376",
+            "hash": "e49be1b9ffe678af",
             "lines": "10657670f57dcde2"
           }
         ]
@@ -314,7 +314,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -340,13 +340,13 @@
       }
     },
     "es": {
-      "hash8": "52ad704b",
-      "vdtHash": "d2324732abde83cf4c558873e8fa8b609cecf7ee",
+      "hash8": "68905306",
+      "vdtHash": "fd12f64508e840f6820be22ad4f0b5bcea0066ff",
       "timings": {
-        "importMs": 7474,
-        "fontsMs": 218,
-        "buildMs": 130,
-        "totalMs": 9188,
+        "importMs": 1303,
+        "fontsMs": 1198,
+        "buildMs": 95,
+        "totalMs": 3454,
         "builds": 1
       },
       "specimen": {
@@ -378,7 +378,7 @@
           "h": 1556,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97872,
+          "bytes": 97890,
           "alt": "Página de apertura 41: الفصل 3: أبواب فاس. شكل 3-1: زليج من نجوم ثمانية الرؤوس، على طريقة الفسيفساء الفاسية."
         },
         {
@@ -389,7 +389,7 @@
           "h": 1556,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 89392,
+          "bytes": 89412,
           "alt": "Página 42: 3-1 الأبواب الكبرى."
         },
         {
@@ -400,7 +400,7 @@
           "h": 1556,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 99502,
+          "bytes": 99204,
           "alt": "Página 43: 3-2 مدينة داخل السور."
         },
         {
@@ -411,7 +411,7 @@
           "h": 1556,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 78948,
+          "bytes": 78858,
           "alt": "Página 44: 3-3 الباب والكتاب."
         }
       ],
@@ -444,17 +444,17 @@
       },
       "pdf": {
         "file": "maghreb-edition-european-digits.pdf",
-        "bytes": 66138,
+        "bytes": 62107,
         "pages": 4
       },
       "sandbox": {
         "file": "maghreb-edition-european-digits.postext",
-        "bytes": 25862,
+        "bytes": 25860,
         "folio": "5362c1cb",
         "chapters": [
           {
             "pages": 4,
-            "hash": "f66770c00588b57a",
+            "hash": "2588e73de5e2db07",
             "lines": "5b7443b62905cbfa"
           }
         ]
@@ -643,7 +643,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

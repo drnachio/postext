@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "first-page-from-markdown",
-  "sourceHash": "29fc0ca3c86644372e8a8e588284c23ab1bfcdfce0f5c2d4a9d51d2af960cc2a",
+  "sourceHash": "7dfd0914953b894d0c0d961f3b1b44184ec4760c6d47ee2643ba270aea7ee602",
   "engine": {
-    "postext": "1.93.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:26:42.435Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.605Z",
   "variants": {
     "en": {
-      "hash8": "d86cf17b",
-      "vdtHash": "240cea2df8e71ceac499a86bb5cdca73983454ad",
+      "hash8": "a4a28fab",
+      "vdtHash": "b43a4e32dcc90843ae7bb010251043553abc9343",
       "timings": {
-        "importMs": 419,
-        "fontsMs": 26,
-        "buildMs": 97,
-        "totalMs": 1207,
+        "importMs": 1591,
+        "fontsMs": 134,
+        "buildMs": 126,
+        "totalMs": 4428,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149942,
+          "bytes": 149946,
           "alt": "Opening page 1: The Salt Road."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 136452,
+          "bytes": 136556,
           "alt": "Page 2: What came back."
         }
       ],
@@ -89,12 +89,12 @@
       },
       "sandbox": {
         "file": "first-page-from-markdown.postext",
-        "bytes": 207144,
+        "bytes": 207143,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 2,
-            "hash": "ac3a5c1e4dea650a",
+            "hash": "bb76256b1ad1a4e7",
             "lines": "831758c4d3c7a910"
           }
         ]
@@ -303,7 +303,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
           },
           {
             "check": "vdt",
@@ -324,13 +324,13 @@
       }
     },
     "es": {
-      "hash8": "d01c1c0a",
-      "vdtHash": "073c3f4bd83fcbf8654dd6065e803279b577b633",
+      "hash8": "27fe4dd9",
+      "vdtHash": "d91c6051edf6d175fa646a0084f34c8f9b2ee36d",
       "timings": {
-        "importMs": 210,
-        "fontsMs": 24,
-        "buildMs": 76,
-        "totalMs": 1134,
+        "importMs": 1448,
+        "fontsMs": 36,
+        "buildMs": 78,
+        "totalMs": 2784,
         "builds": 1
       },
       "specimen": {
@@ -364,7 +364,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 156432,
+          "bytes": 156440,
           "alt": "Página de apertura 1: La ruta de la sal."
         },
         {
@@ -375,7 +375,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 140140,
+          "bytes": 140134,
           "alt": "Página 2: La carga de retorno."
         }
       ],
@@ -403,12 +403,12 @@
       },
       "sandbox": {
         "file": "first-page-from-markdown.postext",
-        "bytes": 207320,
+        "bytes": 207332,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 2,
-            "hash": "005ebdb24103b918",
+            "hash": "f8c2bfcffc3a1a6b",
             "lines": "f17f1040890db898"
           }
         ]
@@ -607,7 +607,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -623,13 +628,13 @@
       }
     },
     "pt": {
-      "hash8": "b56b771a",
-      "vdtHash": "3c13368de844c4ec267b6db597cabe4e839852d4",
+      "hash8": "5fc194ff",
+      "vdtHash": "6f77b846d674664d201a583d15dcb7ec1e78797f",
       "timings": {
-        "importMs": 415,
-        "fontsMs": 27,
-        "buildMs": 90,
-        "totalMs": 1258,
+        "importMs": 1831,
+        "fontsMs": 547,
+        "buildMs": 103,
+        "totalMs": 4407,
         "builds": 1
       },
       "specimen": {
@@ -663,7 +668,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 160070,
+          "bytes": 160072,
           "alt": "Página de abertura 1: A trilha do sal."
         },
         {
@@ -674,7 +679,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 139430,
+          "bytes": 139500,
           "alt": "Página 2: A carga da volta."
         }
       ],
@@ -702,12 +707,12 @@
       },
       "sandbox": {
         "file": "first-page-from-markdown.postext",
-        "bytes": 207442,
+        "bytes": 207439,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 2,
-            "hash": "0669042f3e7229ff",
+            "hash": "f25612d080e48e32",
             "lines": "686988f1035b9711"
           }
         ]
@@ -916,7 +921,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -932,13 +942,13 @@
       }
     },
     "fr": {
-      "hash8": "4f1df030",
-      "vdtHash": "a7553f9a8ab93d9610215087a55df347f7ffb8e4",
+      "hash8": "a1d95810",
+      "vdtHash": "8ff6ae856bbf1d7e3d91cf82e826131b19dd428a",
       "timings": {
-        "importMs": 408,
-        "fontsMs": 27,
-        "buildMs": 81,
-        "totalMs": 1154,
+        "importMs": 2323,
+        "fontsMs": 611,
+        "buildMs": 76,
+        "totalMs": 4497,
         "builds": 1
       },
       "specimen": {
@@ -972,7 +982,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 156978,
+          "bytes": 156974,
           "alt": "Page d’ouverture 1 : La route du sel."
         },
         {
@@ -983,7 +993,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151352,
+          "bytes": 151330,
           "alt": "Page 2 : Le chargement du retour."
         }
       ],
@@ -1011,12 +1021,12 @@
       },
       "sandbox": {
         "file": "first-page-from-markdown.postext",
-        "bytes": 207343,
+        "bytes": 207340,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 2,
-            "hash": "cfa3162cc91f214c",
+            "hash": "438ae769de22de69",
             "lines": "663ce53e36b3239e"
           }
         ]
@@ -1206,7 +1216,7 @@
         "looseLines": {
           "count": 1,
           "share": 0.0137,
-          "worst": 1.89
+          "worst": 1.88
         },
         "raggedLines": {
           "count": 0
@@ -1215,7 +1225,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1231,13 +1246,13 @@
       }
     },
     "de": {
-      "hash8": "1b74ff43",
-      "vdtHash": "ed2f9125c7dc65e162b56c3ccb48f44d2a5f55c3",
+      "hash8": "9f871bbc",
+      "vdtHash": "692f0b1fdf995c957dbf4547680af35ec1137a4f",
       "timings": {
-        "importMs": 215,
-        "fontsMs": 23,
-        "buildMs": 85,
-        "totalMs": 990,
+        "importMs": 2675,
+        "fontsMs": 81,
+        "buildMs": 100,
+        "totalMs": 4105,
         "builds": 1
       },
       "specimen": {
@@ -1271,7 +1286,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 164100,
+          "bytes": 164052,
           "alt": "Kapitelauftakt, Seite 1: Auf der Salzstraße."
         },
         {
@@ -1282,7 +1297,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 163180,
+          "bytes": 163136,
           "alt": "Seite 2: Was zurückkam."
         }
       ],
@@ -1310,13 +1325,13 @@
       },
       "sandbox": {
         "file": "first-page-from-markdown.postext",
-        "bytes": 208290,
+        "bytes": 208271,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 2,
-            "hash": "1abb0eb91100941f",
-            "lines": "aa83754db4ed76b3"
+            "hash": "59d2e024a389109c",
+            "lines": "599708891792c183"
           }
         ]
       },
@@ -1503,8 +1518,8 @@
         "converged": true,
         "iterationCount": 3,
         "looseLines": {
-          "count": 1,
-          "share": 0.013,
+          "count": 3,
+          "share": 0.039,
           "worst": 1.99
         },
         "raggedLines": {
@@ -1517,6 +1532,11 @@
         },
         "findings": [
           {
+            "check": "C24",
+            "severity": "warn",
+            "detail": "3 of 77 justified lines (3.9 %) stretch past 1.8× (worst 1.99×); loosest: p. 2 1.99× “er an. Er aß Brot und getrockneten Fisch und”, p. 2 1.88× “ten, eine für jede Nacht, die ein Träger darun-”, p. 2 1.82× “geschliffen sind. Tomás wollte sie einen Winter”"
+          },
+          {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −4‰, the cap): p. 1 −4‰ “Am zweiten Tag, in den Dünen, verschwindet der P…”, p. 2 −4‰ “Der dritte Tag ist der längste. Hinter Orsa stei…”"
@@ -1524,7 +1544,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1545,13 +1565,13 @@
       }
     },
     "it": {
-      "hash8": "df356375",
-      "vdtHash": "52e80b12cad25b46391bb161994df17f2a44efd3",
+      "hash8": "2cb8b3e4",
+      "vdtHash": "0c5b7422342695dab12b37cafddefb76badf772c",
       "timings": {
-        "importMs": 221,
-        "fontsMs": 23,
-        "buildMs": 101,
-        "totalMs": 1032,
+        "importMs": 2676,
+        "fontsMs": 68,
+        "buildMs": 109,
+        "totalMs": 4051,
         "builds": 1
       },
       "specimen": {
@@ -1585,7 +1605,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 152298,
+          "bytes": 152274,
           "alt": "Pagina d’apertura 1: La via del sale."
         },
         {
@@ -1596,7 +1616,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 143208,
+          "bytes": 143218,
           "alt": "Pagina 2: Il carico del ritorno."
         }
       ],
@@ -1624,12 +1644,12 @@
       },
       "sandbox": {
         "file": "first-page-from-markdown.postext",
-        "bytes": 206922,
+        "bytes": 206917,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 2,
-            "hash": "f5f7739c3448770c",
+            "hash": "8c53b11494936dfe",
             "lines": "5c9f9a01dcbb0d17"
           }
         ]
@@ -1828,7 +1848,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
           },
           {
             "check": "vdt",

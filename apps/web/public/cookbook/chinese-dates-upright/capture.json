@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-dates-upright",
-  "sourceHash": "360d9432be20dba6d431ceefc0081dc316ff7869f89075cb2b144002011ba224",
+  "sourceHash": "1bebe6eb7f2de2519beb0c9ebef5bc6b615a13395fd114ef7134bb7a5b92c776",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:51:54.761Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.035Z",
   "variants": {
     "en": {
-      "hash8": "52262c9f",
-      "vdtHash": "ec36a99bb1848c89d578e641ede8f72b6d77ab73",
+      "hash8": "ca9a3260",
+      "vdtHash": "8c34e14bf77968bfbea2cfa93435463c5cb74744",
       "timings": {
-        "importMs": 922,
-        "fontsMs": 403,
-        "buildMs": 59,
-        "totalMs": 2031,
+        "importMs": 1656,
+        "fontsMs": 3573,
+        "buildMs": 80,
+        "totalMs": 7207,
         "builds": 1
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 105342,
+          "bytes": 105358,
           "alt": "Opening page 二: 臨時大總統宣言書."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 131318,
+          "bytes": 131312,
           "alt": "Page 三."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 37470,
+          "bytes": 37458,
           "alt": "Page 四: 注釋."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1413,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 58942,
+          "bytes": 58954,
           "alt": "Opening page 五: 中華民國臨時約法."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1413,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 70700,
+          "bytes": 70712,
           "alt": "Page 六: 第二章 人民."
         },
         {
@@ -153,7 +153,7 @@
       },
       "pdf": {
         "file": "chinese-dates-upright.pdf",
-        "bytes": 308179,
+        "bytes": 307841,
         "pages": 7
       },
       "sandbox": {
@@ -163,7 +163,7 @@
         "chapters": [
           {
             "pages": 7,
-            "hash": "082de4860ff5a57a",
+            "hash": "b801b98bde04870d",
             "lines": "d3d2773063908636"
           }
         ]
@@ -364,7 +364,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -380,13 +385,13 @@
       }
     },
     "es": {
-      "hash8": "553e052a",
-      "vdtHash": "a7ee20363f99c4ac3349d778e006dd3f48f0873f",
+      "hash8": "dc8dde9d",
+      "vdtHash": "19979957bde8252528dec86f3268d8e3a14ca098",
       "timings": {
-        "importMs": 672,
-        "fontsMs": 369,
-        "buildMs": 62,
-        "totalMs": 1705,
+        "importMs": 1684,
+        "fontsMs": 3405,
+        "buildMs": 82,
+        "totalMs": 6684,
         "builds": 1
       },
       "specimen": {
@@ -430,7 +435,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 104950,
+          "bytes": 104982,
           "alt": "Página de apertura 二: 臨時大總統宣言書."
         },
         {
@@ -441,7 +446,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 131318,
+          "bytes": 131312,
           "alt": "Página 三."
         },
         {
@@ -452,7 +457,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 37470,
+          "bytes": 37458,
           "alt": "Página 四: 注釋."
         },
         {
@@ -463,7 +468,7 @@
           "h": 1413,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 59006,
+          "bytes": 59016,
           "alt": "Página de apertura 五: 中華民國臨時約法."
         },
         {
@@ -474,7 +479,7 @@
           "h": 1413,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 70700,
+          "bytes": 70712,
           "alt": "Página 六: 第二章 人民."
         },
         {
@@ -522,7 +527,7 @@
       },
       "pdf": {
         "file": "chinese-dates-upright.pdf",
-        "bytes": 308197,
+        "bytes": 307858,
         "pages": 7
       },
       "sandbox": {
@@ -532,7 +537,7 @@
         "chapters": [
           {
             "pages": 7,
-            "hash": "ee82a7f83b8a3cec",
+            "hash": "657bc68940c84c83",
             "lines": "b11ea994b3d001d6"
           }
         ]
@@ -733,7 +738,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -1,4 +1,4 @@
-// ─── Kit · arabic v2 ── Arabic-script faces · postext.dev/cookbook
+// ─── Kit · arabic v3 ── Arabic-script faces · postext.dev/cookbook
 // Fontsource ships an Arabic family as one file per subset and weight: the
 // `arabic` file holds the letters, the harakat, the Arabic-Indic digits, the
 // Arabic punctuation and the presentation forms; `latin` and `latin-ext`
@@ -60,8 +60,10 @@ async function loadArabicFonts(faces, text = '') {
       for (const spec of new Set(specs)) {
         const weight = parseInt(spec, 10);
         const style = spec.endsWith('i') ? 'italic' : 'normal';
-        const face = new FontFace(family, `url(${await arabicFileUrl(family, weight, style)}) format('woff2')`,
-          { weight: String(weight), style, unicodeRange: arabicRange() });
+        const url = await arabicFileUrl(family, weight, style);
+        const d = { weight: String(weight), style, unicodeRange: arabicRange() };
+        const face = new FontFace(family, `url(${url}) format('woff2')`, d);
+        kitDeclare(family, url, d);
         document.fonts.add(await face.load().catch(() => {
           throw new Error(`Fontsource has no arabic file for ${family} ${weight} ${style}`);
         }));

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "old-style-and-tabular-figures",
-  "sourceHash": "971adf7c42175ba81282db6bab003e58ee8d62759da026d1563b4caf412a5726",
+  "sourceHash": "4de523f9fdaba3ecf5cc148c845bae24fed6eaf7caf980b220884a9884b79ee1",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T18:23:08.346Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.094Z",
   "variants": {
     "en": {
-      "hash8": "53233536",
-      "vdtHash": "9b82fb7da1fc7e08f9a2f43214a630097ee8aaf2",
+      "hash8": "3b2c100d",
+      "vdtHash": "155710e5ad4b2d49b5d2c77a34be5ddf42d1dd91",
       "timings": {
-        "importMs": 6158,
-        "fontsMs": 61,
-        "buildMs": 124,
-        "totalMs": 7543,
+        "importMs": 1143,
+        "fontsMs": 78,
+        "buildMs": 67,
+        "totalMs": 2652,
         "builds": 1
       },
       "specimen": {
@@ -52,7 +52,7 @@
           "h": 1543,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119192,
+          "bytes": 119280,
           "alt": "Opening page 1: The Accounts."
         },
         {
@@ -63,7 +63,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86558,
+          "bytes": 86488,
           "alt": "Page 2."
         },
         {
@@ -74,7 +74,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 135308,
+          "bytes": 135214,
           "alt": "Page 3: The Bean-Field, 1845."
         },
         {
@@ -85,7 +85,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 85124,
+          "bytes": 85070,
           "alt": "Page 4: Food, July 4 to March 1."
         },
         {
@@ -96,7 +96,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 93354,
+          "bytes": 93406,
           "alt": "Page 5: The Whole Account."
         },
         {
@@ -107,7 +107,7 @@
           "h": 1543,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 86754,
+          "bytes": 86674,
           "alt": "Page 6."
         }
       ],
@@ -143,17 +143,17 @@
       },
       "pdf": {
         "file": "old-style-and-tabular-figures.pdf",
-        "bytes": 382324,
+        "bytes": 376409,
         "pages": 6
       },
       "sandbox": {
         "file": "old-style-and-tabular-figures.postext",
-        "bytes": 307968,
+        "bytes": 307963,
         "folio": "5863e0d0",
         "chapters": [
           {
             "pages": 6,
-            "hash": "5389454ac8669300",
+            "hash": "0d40e5cafc01171e",
             "lines": "9b673528a4a90166"
           }
         ]
@@ -397,6 +397,16 @@
             "detail": "the hero is 15.8 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -410,13 +420,13 @@
       }
     },
     "es": {
-      "hash8": "c765ae79",
-      "vdtHash": "350657645b8c4663b11f7db045539c8d46265c6b",
+      "hash8": "0d896b5f",
+      "vdtHash": "25523a7085cfa8ca92d38dc6f80efe4ddf5abcaa",
       "timings": {
-        "importMs": 6008,
-        "fontsMs": 89,
-        "buildMs": 97,
-        "totalMs": 7048,
+        "importMs": 771,
+        "fontsMs": 369,
+        "buildMs": 74,
+        "totalMs": 2139,
         "builds": 1
       },
       "specimen": {
@@ -451,7 +461,7 @@
           "h": 1543,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118836,
+          "bytes": 118824,
           "alt": "Página de apertura 1: Las cuentas."
         },
         {
@@ -462,7 +472,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88394,
+          "bytes": 88422,
           "alt": "Página 2."
         },
         {
@@ -473,7 +483,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 140404,
+          "bytes": 140386,
           "alt": "Página 3: El campo de judías, 1845."
         },
         {
@@ -484,7 +494,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 86968,
+          "bytes": 86966,
           "alt": "Página 4: La comida, del 4 de julio al 1 de marzo."
         },
         {
@@ -495,7 +505,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90866,
+          "bytes": 90842,
           "alt": "Página 5: La cuenta entera."
         },
         {
@@ -506,7 +516,7 @@
           "h": 1543,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 84908,
+          "bytes": 84922,
           "alt": "Página 6."
         }
       ],
@@ -542,17 +552,17 @@
       },
       "pdf": {
         "file": "old-style-and-tabular-figures.pdf",
-        "bytes": 384421,
+        "bytes": 376814,
         "pages": 6
       },
       "sandbox": {
         "file": "old-style-and-tabular-figures.postext",
-        "bytes": 307925,
+        "bytes": 307945,
         "folio": "5863e0d0",
         "chapters": [
           {
             "pages": 6,
-            "hash": "1c9f5d4eda9ea930",
+            "hash": "5dc273e374dc12c1",
             "lines": "57e71b6d55ebf87f"
           }
         ]
@@ -794,6 +804,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 15.4 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

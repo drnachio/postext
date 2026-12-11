@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "catalogue-facing-plates",
-  "sourceHash": "c9d6a82c73b59b6cc25f94a33a77a4dac9c7ff307571a1715856638b3bb01e0f",
+  "sourceHash": "e3da2366fa79f565b624519dd25f77d2f57e9770cb6120481ad290aa0b27d0fa",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:32:12.348Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:28:25.748Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.435Z",
   "variants": {
     "en": {
-      "hash8": "b7c7b08b",
-      "vdtHash": "4dd5392768204ac0ca124f36dc7bf6e5abf40800",
+      "hash8": "5d9a3bb2",
+      "vdtHash": "5fd959d94ac5586a943291900c438ca7c997fad5",
       "timings": {
-        "importMs": 285,
-        "fontsMs": 2093,
-        "buildMs": 56,
-        "totalMs": 3086,
+        "importMs": 1220,
+        "fontsMs": 578,
+        "buildMs": 72,
+        "totalMs": 3033,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1217,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 115294,
+          "bytes": 115392,
           "alt": "Opening page 1: Doré."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1217,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86834,
+          "bytes": 86804,
           "alt": "Opening page 2: 1 Don Quixote in His Library."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1217,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 230840,
+          "bytes": 230844,
           "alt": "Page 3. Cat. 1. Don Quixote in His Library."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1217,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 80104,
+          "bytes": 80030,
           "alt": "Opening page 4: 2 The Vigil of Arms."
         },
         {
@@ -110,7 +105,7 @@
           "h": 1217,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 76946,
+          "bytes": 76948,
           "alt": "Opening page 6: 3 The Adventure of the Windmills."
         },
         {
@@ -121,7 +116,7 @@
           "h": 1217,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 257422,
+          "bytes": 257432,
           "alt": "Page 7. Cat. 3. The Adventure of the Windmills."
         },
         {
@@ -132,7 +127,7 @@
           "h": 1217,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 60418,
+          "bytes": 60356,
           "alt": "Opening page 8: Works in the Exhibition."
         }
       ],
@@ -172,13 +167,13 @@
       },
       "sandbox": {
         "file": "catalogue-facing-plates.postext",
-        "bytes": 1603557,
+        "bytes": 1603523,
         "folio": "2f38e47f",
         "chapters": [
           {
             "pages": 8,
-            "hash": "9276c0805ef8d4c2",
-            "lines": "d3d507604329fa96"
+            "hash": "6a74621bb616062d",
+            "lines": "871d82d440aec6a6"
           }
         ],
         "warnings": [
@@ -426,7 +421,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "riso-zine-single-ink",
-  "sourceHash": "54429161a0568830453ed6343d92e8a5530fd6d7f31a02074511796be9f205f6",
+  "sourceHash": "ca006f63fac25f62c273d35d76e89dea2ad619355ae54e815573ab46908d1236",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.465Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:28:49.214Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.439Z",
   "variants": {
     "en": {
-      "hash8": "184d74aa",
-      "vdtHash": "3913ca9fad97e41776a3228dcd935007e6a0e3c5",
+      "hash8": "4839e304",
+      "vdtHash": "ffa36d939a0247c1dea16a647a2e12b5b5814ac1",
       "timings": {
-        "importMs": 389,
-        "fontsMs": 50,
-        "buildMs": 49,
-        "totalMs": 1313,
+        "importMs": 1367,
+        "fontsMs": 62,
+        "buildMs": 52,
+        "totalMs": 3591,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 58456,
+          "bytes": 58462,
           "alt": "Opening page 1: Night Buses."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 137226,
+          "bytes": 137232,
           "alt": "Opening page 2: After the Last Train."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 83424,
+          "bytes": 83430,
           "alt": "Page 3: As drawn. The network from the pink drum.  loops round the rest. Terminals and changes only."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 93976,
+          "bytes": 94012,
           "alt": "Opening page 4: Not in Service."
         }
       ],
@@ -121,17 +115,17 @@
       },
       "pdf": {
         "file": "riso-zine-single-ink.pdf",
-        "bytes": 198841,
+        "bytes": 198345,
         "pages": 4
       },
       "sandbox": {
         "file": "riso-zine-single-ink.postext",
-        "bytes": 73685,
+        "bytes": 73726,
         "folio": "ead0b06f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "18513ae74a7e9a5f",
+            "hash": "4e1a345ddd0e4d69",
             "lines": "1e493e887bee3ae0"
           }
         ]
@@ -378,7 +372,18 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": []
+        "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          }
+        ]
       }
     }
   }

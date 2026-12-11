@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "zhuyin-vertical-reader",
-  "sourceHash": "41acc138529cf73e64b4b9571ad2a8b1555217bf90be39ff121944db104c6ce6",
+  "sourceHash": "dc8da7f59abb46f98322acab7d92e246141438f0cf1d39149451cb2c33f5ac48",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:24:03.058Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:11.188Z",
   "variants": {
     "en": {
-      "hash8": "af74d658",
-      "vdtHash": "e77bb0f67ca7cb10281ff4162f00c7cdfd9d8835",
+      "hash8": "6e5e090a",
+      "vdtHash": "c275fca98ba0db691e4f3cdd97403bd7c45af864",
       "timings": {
-        "importMs": 3096,
-        "fontsMs": 2382,
-        "buildMs": 124,
-        "totalMs": 6260,
+        "importMs": 2480,
+        "fontsMs": 3749,
+        "buildMs": 79,
+        "totalMs": 7372,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 100148,
+          "bytes": 100142,
           "alt": "Opening page 86: 第十二課 寓言兩則."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86814,
+          "bytes": 86812,
           "alt": "Page 87: 語譯."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 116476,
+          "bytes": 116472,
           "alt": "Page 88: 語譯."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 82300,
+          "bytes": 82316,
           "alt": "Page 89: 語文天地."
         }
       ],
@@ -113,17 +113,17 @@
       },
       "pdf": {
         "file": "zhuyin-vertical-reader.pdf",
-        "bytes": 740893,
+        "bytes": 739839,
         "pages": 4
       },
       "sandbox": {
         "file": "zhuyin-vertical-reader.postext",
-        "bytes": 511499,
+        "bytes": 511498,
         "folio": "351449da",
         "chapters": [
           {
             "pages": 4,
-            "hash": "4b931ee3a7797b3d",
+            "hash": "e801a75379be2509",
             "lines": "3c4a80d53899dbb1"
           }
         ]
@@ -384,7 +384,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -405,13 +410,13 @@
       }
     },
     "es": {
-      "hash8": "b16edcd2",
-      "vdtHash": "1d229fff9ab019b5318bfd45fa59eeb6cb610e89",
+      "hash8": "4d6494ee",
+      "vdtHash": "c723918c69d88221b112dc183d43bf47b0785186",
       "timings": {
-        "importMs": 4048,
-        "fontsMs": 1579,
-        "buildMs": 138,
-        "totalMs": 6846,
+        "importMs": 1196,
+        "fontsMs": 2666,
+        "buildMs": 80,
+        "totalMs": 4816,
         "builds": 1
       },
       "specimen": {
@@ -445,7 +450,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 100148,
+          "bytes": 100142,
           "alt": "Página de apertura 86: 第十二課 寓言兩則."
         },
         {
@@ -456,7 +461,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86814,
+          "bytes": 86812,
           "alt": "Página 87: 語譯."
         },
         {
@@ -467,7 +472,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 116476,
+          "bytes": 116472,
           "alt": "Página 88: 語譯."
         },
         {
@@ -478,7 +483,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83216,
+          "bytes": 83200,
           "alt": "Página 89: 語文天地."
         }
       ],
@@ -507,7 +512,7 @@
       },
       "pdf": {
         "file": "zhuyin-vertical-reader.pdf",
-        "bytes": 741062,
+        "bytes": 739970,
         "pages": 4
       },
       "sandbox": {
@@ -517,7 +522,7 @@
         "chapters": [
           {
             "pages": 4,
-            "hash": "7c053ebe10a9da9a",
+            "hash": "0182245cafba51c0",
             "lines": "f15769a2c9313924"
           }
         ]
@@ -778,7 +783,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

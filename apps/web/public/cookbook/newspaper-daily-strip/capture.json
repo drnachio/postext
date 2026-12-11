@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "newspaper-daily-strip",
-  "sourceHash": "0662ec555b26fa5ef37b2aae80e431927b102035c48d3b9f34cab5b0fa318d6d",
+  "sourceHash": "cccaec5a1cfcafe3a4d3e1f7923aebd72939b7c219118f700f6f597dee1a418e",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:50:58.195Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:00.610Z",
   "variants": {
     "en": {
-      "hash8": "202d27de",
+      "hash8": "148162b1",
       "vdtHash": "d9c682beeac52135ee3e4c9c36073f95d284710d",
       "timings": {
-        "importMs": 6210,
-        "fontsMs": 1248,
-        "buildMs": 806,
-        "totalMs": 9598,
+        "importMs": 684,
+        "fontsMs": 1695,
+        "buildMs": 356,
+        "totalMs": 3560,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 110882,
+          "bytes": 110964,
           "alt": "Page 1."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 163848,
+          "bytes": 163992,
           "alt": "Opening page 2: Ten winters on the floe."
         }
       ],
@@ -88,12 +88,12 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 879957,
+        "bytes": 876939,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844102,
+        "bytes": 844122,
         "folio": "bebc74ee",
         "chapters": [
           {
@@ -337,7 +337,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -353,13 +353,13 @@
       }
     },
     "es": {
-      "hash8": "844a2237",
-      "vdtHash": "c12bf47ba17eb0f6827eb5cd8e177234c24d5de7",
+      "hash8": "0a010136",
+      "vdtHash": "f6983f5ca80140f967fbf06a3d7bd8ae8b3b184b",
       "timings": {
-        "importMs": 6623,
-        "fontsMs": 1527,
-        "buildMs": 747,
-        "totalMs": 10208,
+        "importMs": 1158,
+        "fontsMs": 766,
+        "buildMs": 452,
+        "totalMs": 3266,
         "builds": 1
       },
       "specimen": {
@@ -391,7 +391,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114382,
+          "bytes": 114372,
           "alt": "Página 1."
         },
         {
@@ -402,7 +402,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 177764,
+          "bytes": 177818,
           "alt": "Página de apertura 2: Diez inviernos en el témpano."
         }
       ],
@@ -430,17 +430,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 884323,
+        "bytes": 880292,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844511,
+        "bytes": 844526,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "966a7863af72a871",
+            "hash": "2cfe157140079a71",
             "lines": "60b54e3e22c0f496"
           }
         ]
@@ -679,7 +679,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -695,13 +700,13 @@
       }
     },
     "ca": {
-      "hash8": "57bc3d46",
-      "vdtHash": "22dfffcadc3a976d72fd443f1b3b7d368879d0b9",
+      "hash8": "fb8ee129",
+      "vdtHash": "77078fc8b1f22112a0feab59596e377ffa630a17",
       "timings": {
-        "importMs": 4652,
-        "fontsMs": 842,
-        "buildMs": 532,
-        "totalMs": 7095,
+        "importMs": 1135,
+        "fontsMs": 719,
+        "buildMs": 342,
+        "totalMs": 3118,
         "builds": 1
       },
       "specimen": {
@@ -733,7 +738,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113822,
+          "bytes": 113830,
           "alt": "Pàgina 1."
         },
         {
@@ -744,7 +749,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 169478,
+          "bytes": 169314,
           "alt": "Pàgina d'obertura 2: Deu hiverns al glaç."
         }
       ],
@@ -772,17 +777,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 883706,
+        "bytes": 879958,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844506,
+        "bytes": 844476,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "e54fc2bf6809f8bb",
+            "hash": "9810bbca10d34f2a",
             "lines": "34ab206ad0669aba"
           }
         ]
@@ -1021,7 +1026,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1037,13 +1047,13 @@
       }
     },
     "zh": {
-      "hash8": "f3f25c82",
-      "vdtHash": "aa42116175019bf67d19d2dfd06d4d33bf340ea9",
+      "hash8": "482b5436",
+      "vdtHash": "26dc742aaf33f95e1ec83442235fc4d2269214b2",
       "timings": {
-        "importMs": 5400,
-        "fontsMs": 3778,
-        "buildMs": 455,
-        "totalMs": 11369,
+        "importMs": 588,
+        "fontsMs": 7455,
+        "buildMs": 336,
+        "totalMs": 10206,
         "builds": 1
       },
       "specimen": {
@@ -1075,7 +1085,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 110634,
+          "bytes": 110658,
           "alt": "第 1 页。"
         },
         {
@@ -1086,7 +1096,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 148924,
+          "bytes": 149912,
           "alt": "章首页，第 2 页：浮冰上的十个冬天。"
         }
       ],
@@ -1114,17 +1124,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 1013590,
+        "bytes": 1012134,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844156,
+        "bytes": 844170,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "c6d8f8e793bcf4a7",
+            "hash": "1d992ab493a07a86",
             "lines": "2d51b6d063afa93c"
           }
         ]
@@ -1364,7 +1374,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1380,13 +1395,13 @@
       }
     },
     "ar": {
-      "hash8": "77a85680",
-      "vdtHash": "6c016a25c753301988483d60448950e8670557a4",
+      "hash8": "9fd79964",
+      "vdtHash": "1821f463af8bd97167ad92f01c8c6fbbed9cd1dd",
       "timings": {
-        "importMs": 455,
-        "fontsMs": 285,
-        "buildMs": 334,
-        "totalMs": 1723,
+        "importMs": 1574,
+        "fontsMs": 873,
+        "buildMs": 424,
+        "totalMs": 3784,
         "builds": 1
       },
       "specimen": {
@@ -1418,7 +1433,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113840,
+          "bytes": 113766,
           "alt": "الصفحة ١."
         },
         {
@@ -1429,7 +1444,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 143562,
+          "bytes": 143520,
           "alt": "صفحة الافتتاح ٢: عشرة شتاءات على الجليد."
         }
       ],
@@ -1458,17 +1473,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 895530,
+        "bytes": 892047,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 845256,
+        "bytes": 845206,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "33a67d0017522b4a",
+            "hash": "2bec0f9d856f0ffd",
             "lines": "24dfd0f9488d77ff"
           }
         ]
@@ -1706,7 +1721,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1722,13 +1742,13 @@
       }
     },
     "ja": {
-      "hash8": "1494a25a",
-      "vdtHash": "e2c852be5d879979d1bca8c565db57588298896a",
+      "hash8": "128b30e2",
+      "vdtHash": "9cb44de90df0b6950a23fef233e7554708c65d85",
       "timings": {
-        "importMs": 9631,
-        "fontsMs": 7093,
-        "buildMs": 540,
-        "totalMs": 18523,
+        "importMs": 1604,
+        "fontsMs": 7885,
+        "buildMs": 339,
+        "totalMs": 10591,
         "builds": 1
       },
       "specimen": {
@@ -1760,7 +1780,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116188,
+          "bytes": 116040,
           "alt": "1ページ。"
         },
         {
@@ -1771,7 +1791,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 170624,
+          "bytes": 170652,
           "alt": "章扉、2ページ：流氷の上の十の冬。"
         }
       ],
@@ -1800,17 +1820,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 1004816,
+        "bytes": 1003532,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 845341,
+        "bytes": 845375,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "dffb7bba577d197e",
+            "hash": "55b5c38f5cb1ac41",
             "lines": "2745efbca182e070"
           }
         ]
@@ -2051,7 +2071,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2067,13 +2092,13 @@
       }
     },
     "pt": {
-      "hash8": "c0da0062",
-      "vdtHash": "d9e0f3f92fbe5bf035ffe45dba0eec3d1102a6cf",
+      "hash8": "3f271f92",
+      "vdtHash": "ca5d35a92423076af3ded24708caeb1f1b39e71c",
       "timings": {
-        "importMs": 4770,
-        "fontsMs": 849,
-        "buildMs": 429,
-        "totalMs": 6975,
+        "importMs": 1673,
+        "fontsMs": 673,
+        "buildMs": 345,
+        "totalMs": 3355,
         "builds": 1
       },
       "specimen": {
@@ -2105,7 +2130,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114810,
+          "bytes": 114918,
           "alt": "Página 1."
         },
         {
@@ -2116,7 +2141,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 176064,
+          "bytes": 176120,
           "alt": "Página de abertura 2: Dez invernos no gelo."
         }
       ],
@@ -2144,17 +2169,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 882813,
+        "bytes": 879414,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844608,
+        "bytes": 844639,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "9eea4f2fb6e205f3",
+            "hash": "692b48c2bf509f7a",
             "lines": "413a2f9715920d99"
           }
         ]
@@ -2403,7 +2428,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2419,13 +2449,13 @@
       }
     },
     "fr": {
-      "hash8": "bf676589",
-      "vdtHash": "be42959c67b0b16d470858da695522e8056c8a4f",
+      "hash8": "3dfc15bd",
+      "vdtHash": "483fecb195d29f67692013e75019abd036ed7357",
       "timings": {
-        "importMs": 4785,
-        "fontsMs": 1035,
-        "buildMs": 495,
-        "totalMs": 7355,
+        "importMs": 1983,
+        "fontsMs": 2212,
+        "buildMs": 405,
+        "totalMs": 5326,
         "builds": 1
       },
       "specimen": {
@@ -2457,7 +2487,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116764,
+          "bytes": 116694,
           "alt": "Page 1."
         },
         {
@@ -2468,7 +2498,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 177066,
+          "bytes": 177448,
           "alt": "Page d’ouverture 2 : Dix hivers sur la banquise."
         }
       ],
@@ -2496,18 +2526,18 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 881689,
+        "bytes": 878332,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 845056,
+        "bytes": 845094,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "17b41868646830bc",
-            "lines": "c28b60562e8b65ce"
+            "hash": "839e939ae529f498",
+            "lines": "b795a46073ff3a74"
           }
         ]
       },
@@ -2742,20 +2772,25 @@
           "count": 0
         },
         "runtFixes": {
-          "count": 4,
-          "tracked": 4,
+          "count": 3,
+          "tracked": 3,
           "worst": 10
         },
         "findings": [
           {
             "check": "C35",
             "severity": "info",
-            "detail": "4 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “À l’été 2016, elle a posté ses six premiers stri…”, p. 2 −10‰ “Cher Pip, as-tu déjà fini un croissant entier ? …”, p. 2 −5‰ “Enfant, Barlow vivait au-dessus de la boulangeri…”, p. 2 −5‰ “Le strip du dimanche fait exception à la règle d…”"
+            "detail": "3 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “À l’été 2016, elle a posté ses six premiers stri…”, p. 2 −5‰ “Enfant, Barlow vivait au-dessus de la boulangeri…”, p. 2 −5‰ “Le strip du dimanche fait exception à la règle d…”"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2771,13 +2806,13 @@
       }
     },
     "de": {
-      "hash8": "33886602",
-      "vdtHash": "63868a60c0170fe91ffbadc05d05fe8da9b7a247",
+      "hash8": "99a89d07",
+      "vdtHash": "e818b9eddfe75799b39f8ef92219931e12bb6256",
       "timings": {
-        "importMs": 4221,
-        "fontsMs": 1287,
-        "buildMs": 642,
-        "totalMs": 7356,
+        "importMs": 1135,
+        "fontsMs": 965,
+        "buildMs": 449,
+        "totalMs": 3656,
         "builds": 1
       },
       "specimen": {
@@ -2809,7 +2844,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111924,
+          "bytes": 111980,
           "alt": "Seite 1."
         },
         {
@@ -2820,7 +2855,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 185034,
+          "bytes": 185060,
           "alt": "Kapitelauftakt, Seite 2: Zehn Winter auf der Scholle."
         }
       ],
@@ -2848,7 +2883,7 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 883262,
+        "bytes": 879616,
         "pages": 2
       },
       "sandbox": {
@@ -2858,8 +2893,8 @@
         "chapters": [
           {
             "pages": 2,
-            "hash": "8cc18dfa675665b8",
-            "lines": "2cba1d23154510f7"
+            "hash": "ff0827528dbca27e",
+            "lines": "0c08e21b4d28715f"
           }
         ]
       },
@@ -3107,7 +3142,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -3123,13 +3163,13 @@
       }
     },
     "it": {
-      "hash8": "2fe6030c",
-      "vdtHash": "e5db6c17de48ff64f84233903cacc7c01a80d0b2",
+      "hash8": "b7dc84ca",
+      "vdtHash": "de1c99f2f80ff6d7f89b842e72fe8380437f2f4d",
       "timings": {
-        "importMs": 8196,
-        "fontsMs": 837,
-        "buildMs": 389,
-        "totalMs": 10661,
+        "importMs": 1657,
+        "fontsMs": 2079,
+        "buildMs": 418,
+        "totalMs": 6007,
         "builds": 1
       },
       "specimen": {
@@ -3161,7 +3201,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 115050,
+          "bytes": 115292,
           "alt": "Pagina 1."
         },
         {
@@ -3172,7 +3212,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 176684,
+          "bytes": 176536,
           "alt": "Pagina d’apertura 2: Dieci inverni sulla banchisa."
         }
       ],
@@ -3200,17 +3240,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 883621,
+        "bytes": 879768,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844871,
+        "bytes": 844851,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "f1b7b4dcb01f6142",
+            "hash": "caaccafb81abcda3",
             "lines": "6d54110b07eae759"
           }
         ]
@@ -3459,7 +3499,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

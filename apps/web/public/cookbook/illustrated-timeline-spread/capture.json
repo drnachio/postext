@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "illustrated-timeline-spread",
-  "sourceHash": "eb6736b46144211b55fc47759a4df01099ceb80fbd1b6ddda2f39a344200f327",
+  "sourceHash": "ac5f8d3d4ef19ddda669af34c517c936644a2a20282d9910d81b0851cbb6de4b",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:53:15.573Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.360Z",
   "variants": {
     "en": {
-      "hash8": "282ec879",
-      "vdtHash": "fb3a73b64e2b429f88af05d004d869bbe1ac483a",
+      "hash8": "33c4675a",
+      "vdtHash": "739a58376b2177381b8396e8ae3423e512af62f0",
       "timings": {
-        "importMs": 2734,
-        "fontsMs": 720,
-        "buildMs": 126,
-        "totalMs": 4403,
+        "importMs": 859,
+        "fontsMs": 299,
+        "buildMs": 107,
+        "totalMs": 2580,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 107364,
+          "bytes": 107498,
           "alt": "Page 48: The paper road."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117488,
+          "bytes": 117322,
           "alt": "Page 49."
         }
       ],
@@ -84,17 +84,17 @@
       },
       "pdf": {
         "file": "illustrated-timeline-spread.pdf",
-        "bytes": 987282,
+        "bytes": 986304,
         "pages": 2
       },
       "sandbox": {
         "file": "illustrated-timeline-spread.postext",
-        "bytes": 983856,
+        "bytes": 983819,
         "folio": "c666e036",
         "chapters": [
           {
             "pages": 2,
-            "hash": "3b8e8c62d31fc25c",
+            "hash": "96e9a6f9e26999fd",
             "lines": "279de70edb33f130"
           }
         ]
@@ -374,7 +374,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -395,13 +400,13 @@
       }
     },
     "es": {
-      "hash8": "ef1c1b47",
-      "vdtHash": "e8daf4ae63733680e981ccc1ccde383ae4891c3b",
+      "hash8": "08c8c5fb",
+      "vdtHash": "96312f1f8d4e9f632ccc52f7f3546520d26c7202",
       "timings": {
-        "importMs": 2823,
-        "fontsMs": 293,
-        "buildMs": 143,
-        "totalMs": 4097,
+        "importMs": 1866,
+        "fontsMs": 895,
+        "buildMs": 79,
+        "totalMs": 3520,
         "builds": 1
       },
       "specimen": {
@@ -433,7 +438,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 109488,
+          "bytes": 109510,
           "alt": "Página 48: La ruta del papel."
         },
         {
@@ -444,7 +449,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118814,
+          "bytes": 118612,
           "alt": "Página 49."
         }
       ],
@@ -468,17 +473,17 @@
       },
       "pdf": {
         "file": "illustrated-timeline-spread.pdf",
-        "bytes": 988167,
+        "bytes": 987142,
         "pages": 2
       },
       "sandbox": {
         "file": "illustrated-timeline-spread.postext",
-        "bytes": 984103,
+        "bytes": 984161,
         "folio": "c666e036",
         "chapters": [
           {
             "pages": 2,
-            "hash": "9ca66f392b41dcbf",
+            "hash": "5ef9cea2c763aaec",
             "lines": "84faec2ff2f47055"
           }
         ]
@@ -768,7 +773,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -789,13 +799,13 @@
       }
     },
     "ja": {
-      "hash8": "53ef7f27",
-      "vdtHash": "c9b661e94c2d2a33ed046a29bb2ac52e3d8b4ca8",
+      "hash8": "2fd4bee3",
+      "vdtHash": "f9bf27eaf0b0895087a874b948e94204a1b470ac",
       "timings": {
-        "importMs": 5095,
-        "fontsMs": 3016,
-        "buildMs": 133,
-        "totalMs": 9447,
+        "importMs": 1698,
+        "fontsMs": 4685,
+        "buildMs": 77,
+        "totalMs": 7621,
         "builds": 1
       },
       "specimen": {
@@ -827,7 +837,7 @@
           "h": 1224,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85406,
+          "bytes": 85364,
           "alt": "48ページ：紙がたどった道。"
         },
         {
@@ -838,7 +848,7 @@
           "h": 1224,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95938,
+          "bytes": 95812,
           "alt": "49ページ。"
         }
       ],
@@ -862,17 +872,17 @@
       },
       "pdf": {
         "file": "illustrated-timeline-spread.pdf",
-        "bytes": 1115597,
+        "bytes": 1114785,
         "pages": 2
       },
       "sandbox": {
         "file": "illustrated-timeline-spread.postext",
-        "bytes": 981821,
+        "bytes": 981834,
         "folio": "c666e036",
         "chapters": [
           {
             "pages": 2,
-            "hash": "33393cd83274f86e",
+            "hash": "a2a7a64f4ecb9ee5",
             "lines": "2b3d7834c19d1b86"
           }
         ]
@@ -1155,7 +1165,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

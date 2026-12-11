@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "romaji-nikki",
-  "sourceHash": "8ed5914fb4205e3818f13f2c55f0779aadf9738299d269db5413ed9610a79aa5",
+  "sourceHash": "7854c8132c663a6ea0735802c06a1225a63db256a4f7aa3731c9d3f481167d9c",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:37:13.287Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.463Z",
   "variants": {
     "en": {
-      "hash8": "3a719220",
-      "vdtHash": "82d693e9a6d7d3ffcdce158b9dfa43e9084eed21",
+      "hash8": "b5ac2414",
+      "vdtHash": "b112ed48dc8442858449ae1d0be66158c39090ff",
       "timings": {
-        "importMs": 7017,
-        "fontsMs": 1324,
-        "buildMs": 119,
-        "totalMs": 9608,
+        "importMs": 1819,
+        "fontsMs": 901,
+        "buildMs": 77,
+        "totalMs": 3473,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 21346,
+          "bytes": 21300,
           "alt": "Opening page 1: ROMAZI NIKKI."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 133402,
+          "bytes": 133296,
           "alt": "Page 2: 7TH, WEDNESDAY."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 130638,
+          "bytes": 130590,
           "alt": "Page 3."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 93282,
+          "bytes": 93292,
           "alt": "Page 4."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "romaji-nikki.pdf",
-        "bytes": 123185,
+        "bytes": 120300,
         "pages": 4
       },
       "sandbox": {
         "file": "romaji-nikki.postext",
-        "bytes": 15200,
+        "bytes": 15225,
         "folio": "fe908f7a",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ab3ad50e1936aaf6",
+            "hash": "ce17fe7dcb7fe09f",
             "lines": "49e696253edff453"
           }
         ]
@@ -318,7 +318,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -334,13 +339,13 @@
       }
     },
     "es": {
-      "hash8": "7b576b23",
-      "vdtHash": "05ba8ba6c5d7b5df7fd90f8904b3f6f58bc75dad",
+      "hash8": "dcf0a12b",
+      "vdtHash": "ef2666dece639922506d0ec6330fb07cd778a007",
       "timings": {
-        "importMs": 9465,
-        "fontsMs": 1112,
-        "buildMs": 123,
-        "totalMs": 12881,
+        "importMs": 1069,
+        "fontsMs": 557,
+        "buildMs": 82,
+        "totalMs": 2695,
         "builds": 1
       },
       "specimen": {
@@ -373,7 +378,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 21548,
+          "bytes": 21540,
           "alt": "Página de apertura 1: ROMAZI NIKKI."
         },
         {
@@ -384,7 +389,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 133402,
+          "bytes": 133296,
           "alt": "Página 2: 7TH, WEDNESDAY."
         },
         {
@@ -395,7 +400,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 130638,
+          "bytes": 130590,
           "alt": "Página 3."
         },
         {
@@ -406,7 +411,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 96018,
+          "bytes": 95996,
           "alt": "Página 4."
         }
       ],
@@ -438,17 +443,17 @@
       },
       "pdf": {
         "file": "romaji-nikki.pdf",
-        "bytes": 123821,
+        "bytes": 120914,
         "pages": 4
       },
       "sandbox": {
         "file": "romaji-nikki.postext",
-        "bytes": 15196,
+        "bytes": 15211,
         "folio": "fe908f7a",
         "chapters": [
           {
             "pages": 4,
-            "hash": "3d6f7771b0ed7c8b",
+            "hash": "d27d80acf61819a6",
             "lines": "403abeb36aec9651"
           }
         ]
@@ -641,7 +646,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

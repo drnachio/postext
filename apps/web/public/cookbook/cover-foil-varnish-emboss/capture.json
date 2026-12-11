@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cover-foil-varnish-emboss",
-  "sourceHash": "a0d090656207d59dcc67f0775eade60e221ac84a0c3acc940acce8ae75c11660",
+  "sourceHash": "aa9b8fa5b1df416602b68d35400049c80e31c3d294d4141c1bfbcff44e145cd2",
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:04:22.550Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.804Z",
   "variants": {
     "en": {
-      "hash8": "e7e2d550",
-      "vdtHash": "b3dafdbb3bd4b577f257e5be1e1d6969c52cce1b",
+      "hash8": "c1d362c0",
+      "vdtHash": "d1bec1892e8ef3951b08a85ff85be6c89c9b238a",
       "timings": {
-        "importMs": 396,
-        "fontsMs": 130,
-        "buildMs": 156,
-        "totalMs": 1521,
+        "importMs": 1698,
+        "fontsMs": 275,
+        "buildMs": 190,
+        "totalMs": 3766,
         "builds": 2
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1600,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 16598,
+          "bytes": 16604,
           "alt": "Opening page 3: Coplas."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1600,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 43536,
+          "bytes": 43512,
           "alt": "Opening page 4: Rights."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1600,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 44778,
+          "bytes": 44784,
           "alt": "Opening page 5: Coplas de Manrique."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1600,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 68118,
+          "bytes": 68134,
           "alt": "Page 6."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1600,
           "file": "p27.webp",
           "strip": "p27.s.webp",
-          "bytes": 11416,
+          "bytes": 11422,
           "alt": "Opening page 27: Colophon."
         },
         {
@@ -116,7 +116,7 @@
           "h": 802,
           "file": "p28.webp",
           "strip": "p28.s.webp",
-          "bytes": 90730,
+          "bytes": 91032,
           "alt": "Page 1."
         }
       ],
@@ -160,19 +160,19 @@
       },
       "pdf": {
         "file": "cover-foil-varnish-emboss.pdf",
-        "bytes": 570915,
+        "bytes": 568878,
         "pages": 28
       },
       "sandbox": {
         "file": "cover-foil-varnish-emboss.postext",
-        "bytes": 405449,
+        "bytes": 405521,
         "folio": "0147102c",
         "keep": "first",
         "pages": 27,
         "chapters": [
           {
             "pages": 27,
-            "hash": "2393d3cb68b042e7",
+            "hash": "d00035bc57be6eea",
             "lines": "6610863ac27f2710"
           }
         ]
@@ -423,6 +423,16 @@
             "detail": "every element came back to its source: 7 block, 2 frame, 15 line"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
@@ -446,13 +456,13 @@
       }
     },
     "es": {
-      "hash8": "cb1af752",
-      "vdtHash": "4eba91e56920ad5f2fd41bb327870e8c657820f7",
+      "hash8": "520bfc08",
+      "vdtHash": "39d099e39706f9868529d62e36dee8d8b32bda3b",
       "timings": {
-        "importMs": 498,
-        "fontsMs": 48,
-        "buildMs": 94,
-        "totalMs": 1420,
+        "importMs": 1700,
+        "fontsMs": 263,
+        "buildMs": 110,
+        "totalMs": 3432,
         "builds": 2
       },
       "specimen": {
@@ -496,7 +506,7 @@
           "h": 1600,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 17796,
+          "bytes": 17786,
           "alt": "Página de apertura 3: Coplas."
         },
         {
@@ -507,7 +517,7 @@
           "h": 1600,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 47386,
+          "bytes": 47612,
           "alt": "Página de apertura 4: Créditos."
         },
         {
@@ -518,7 +528,7 @@
           "h": 1600,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 32778,
+          "bytes": 32766,
           "alt": "Página de apertura 5: Coplas."
         },
         {
@@ -529,7 +539,7 @@
           "h": 1600,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 49668,
+          "bytes": 49646,
           "alt": "Página 6."
         },
         {
@@ -540,7 +550,7 @@
           "h": 1600,
           "file": "p27.webp",
           "strip": "p27.s.webp",
-          "bytes": 9446,
+          "bytes": 9444,
           "alt": "Página de apertura 27: Colofón."
         },
         {
@@ -551,7 +561,7 @@
           "h": 802,
           "file": "p28.webp",
           "strip": "p28.s.webp",
-          "bytes": 87666,
+          "bytes": 88948,
           "alt": "Página 1."
         }
       ],
@@ -595,19 +605,19 @@
       },
       "pdf": {
         "file": "cover-foil-varnish-emboss.pdf",
-        "bytes": 561251,
+        "bytes": 559907,
         "pages": 28
       },
       "sandbox": {
         "file": "cover-foil-varnish-emboss.postext",
-        "bytes": 405269,
+        "bytes": 405247,
         "folio": "0147102c",
         "keep": "first",
         "pages": 27,
         "chapters": [
           {
             "pages": 27,
-            "hash": "623b5dbc972c49a8",
+            "hash": "9ef278ac1996d2ee",
             "lines": "b443941914c15e19"
           }
         ]
@@ -856,6 +866,16 @@
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 7 block, 2 frame, 15 line"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

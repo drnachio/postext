@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "web-worker-live-editor",
-  "sourceHash": "322320e7c34352826f733d10a0eb214388240777e8638effc6afe9cd5065eade",
+  "sourceHash": "11c6023977ff0883b0da7d2a6627d88ed1dc9bba8c0562e533eba7244fb32b43",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:51:48.488Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:48:54.640Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.837Z",
   "variants": {
     "en": {
-      "hash8": "78e09beb",
-      "vdtHash": "e003e73311d4ccebd7d9a4512d26acf8fa8c4d47",
+      "hash8": "fac5ea9f",
+      "vdtHash": "4cea6c2d30e139a81c5095be19871763229c0116",
       "timings": {
-        "importMs": 930,
-        "fontsMs": 30624,
-        "buildMs": 111,
-        "totalMs": 32340,
+        "importMs": 192,
+        "fontsMs": 797,
+        "buildMs": 147,
+        "totalMs": 1907,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1336,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69372,
+          "bytes": 69436,
           "alt": "Opening page 1: The Time Machine."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1336,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 93094,
+          "bytes": 93128,
           "alt": "Opening page 2: I Introduction."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1336,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 118768,
+          "bytes": 118746,
           "alt": "Page 3."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1336,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 142536,
+          "bytes": 142574,
           "alt": "Page 4."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1336,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 141498,
+          "bytes": 141520,
           "alt": "Page 5."
         }
       ],
@@ -135,7 +130,7 @@
         "chapters": [
           {
             "pages": 9,
-            "hash": "63b4a07cec32bf02",
+            "hash": "b102552a50393dc4",
             "lines": "019c97f1fb6045e3"
           }
         ]
@@ -320,11 +315,6 @@
             "detail": "a worker recipe: captured without request interception (hosts checked, network not cached)"
           },
           {
-            "check": "C21",
-            "severity": "warn",
-            "detail": "the pen took 32.3 s to finish (warning at 30 s)"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 9 −5‰ ““The experiment!” cried Filby, who was getting b…”"
@@ -332,7 +322,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

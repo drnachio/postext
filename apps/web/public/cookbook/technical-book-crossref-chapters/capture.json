@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "technical-book-crossref-chapters",
-  "sourceHash": "605c3369c0fba00c7c907165f4335091bfe1736be06f7501685e4214d72c1c54",
+  "sourceHash": "cb2630a2240e1d98ab24f6a15fc2143ae04db783c1edd1b788d1f67c7c408267",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:42:15.040Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:16:14.916Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:08.931Z",
   "variants": {
     "en": {
-      "hash8": "aa7f4cf7",
-      "vdtHash": "a449b7d2e4ba8f4b02bcfa60cd68e4083efeca59",
+      "hash8": "8f628e31",
+      "vdtHash": "21652f5c710ae8695969591d2f219de674014873",
       "timings": {
-        "importMs": 310,
-        "fontsMs": 380,
-        "buildMs": 134,
-        "totalMs": 1458,
+        "importMs": 1339,
+        "fontsMs": 194,
+        "buildMs": 136,
+        "totalMs": 2466,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1309,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 27778,
+          "bytes": 27760,
           "alt": "Opening page 1: Power for a Cabin."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1309,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 43798,
+          "bytes": 43850,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1309,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 117810,
+          "bytes": 117794,
           "alt": "Opening page 3: 1 The daily load."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1309,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 93294,
+          "bytes": 93318,
           "alt": "Page 4: 1.2 When the energy is used. Table 1.1. Daily loads of the example cabin on a winter day."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1309,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 83716,
+          "bytes": 83726,
           "alt": "Opening page 6: 2 The array. Figure 2.1. Peak sun hours a day by month at 42° N, panels tilted at 60°. December is the design month."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1309,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 86568,
+          "bytes": 86572,
           "alt": "Page 7: 2.2 Losses between panel and socket. Table 2.1. Losses between the panels and the sockets, multiplied."
         },
         {
@@ -133,7 +127,7 @@
           "h": 1309,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 111514,
+          "bytes": 111502,
           "alt": "Opening page 8: 3 The battery bank."
         },
         {
@@ -144,7 +138,7 @@
           "h": 1309,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 80306,
+          "bytes": 80366,
           "alt": "Page 9: 3.3 A week of cloud. Table 3.1. Three battery chemistries for 3,480 Wh of usable energy · Figure 3.1. State of charge of the 5.1 kWh bank over five December days: clear, three overcast, clear. Shaded: night. Dashed: the 20% floor."
         }
       ],
@@ -184,32 +178,32 @@
       },
       "pdf": {
         "file": "technical-book-crossref-chapters.pdf",
-        "bytes": 445360,
+        "bytes": 437421,
         "pages": 9
       },
       "sandbox": {
         "file": "technical-book-crossref-chapters.postext",
-        "bytes": 107148,
+        "bytes": 107146,
         "folio": "e5e8575d",
         "chapters": [
           {
             "pages": 2,
-            "hash": "f7136afa85599320",
+            "hash": "dc1d9cd785967e99",
             "lines": "f5d3a33c4fb52756"
           },
           {
             "pages": 3,
-            "hash": "fb6a2c3261d9d2fe",
+            "hash": "da0a4538314bd03a",
             "lines": "d88c5c69e2c837a5"
           },
           {
             "pages": 2,
-            "hash": "488675565100548a",
+            "hash": "42334347165c6d95",
             "lines": "b58aea5198858865"
           },
           {
             "pages": 2,
-            "hash": "1a1749badbf9451a",
+            "hash": "fd133f4b313f7059",
             "lines": "01b8fdb8ecee6c44"
           }
         ]
@@ -505,6 +499,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -513,13 +522,13 @@
       }
     },
     "es": {
-      "hash8": "30d79829",
-      "vdtHash": "aee24474cddffca18082a4c0922c64a838284064",
+      "hash8": "564c6b3b",
+      "vdtHash": "dea10fce358a0f652f8f200e2554991cdf0b098d",
       "timings": {
-        "importMs": 381,
-        "fontsMs": 90,
-        "buildMs": 119,
-        "totalMs": 1340,
+        "importMs": 933,
+        "fontsMs": 244,
+        "buildMs": 185,
+        "totalMs": 2314,
         "builds": 1
       },
       "specimen": {
@@ -552,7 +561,7 @@
           "h": 1309,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 34348,
+          "bytes": 34354,
           "alt": "Página de apertura 1: Energía para una cabaña."
         },
         {
@@ -563,7 +572,7 @@
           "h": 1309,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47400,
+          "bytes": 47424,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -574,7 +583,7 @@
           "h": 1309,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 127170,
+          "bytes": 127128,
           "alt": "Página de apertura 3: 1 El consumo diario."
         },
         {
@@ -585,7 +594,7 @@
           "h": 1309,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 86916,
+          "bytes": 86924,
           "alt": "Página 4: 1.2 Cuándo se gasta la energía. Tabla 1.1. Consumos diarios de la cabaña de ejemplo en un día de invierno."
         },
         {
@@ -596,7 +605,7 @@
           "h": 1309,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 50652,
+          "bytes": 50682,
           "alt": "Página 5. Figura 1.1. Consumo medio, hora a hora, en un día de invierno. Gris: el suelo constante de frigorífico, rúter e inversor; naranja: todo lo demás; banda clara: horas de luz."
         },
         {
@@ -607,7 +616,7 @@
           "h": 1309,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 84706,
+          "bytes": 84700,
           "alt": "Página de apertura 6: 2 El campo solar. Figura 2.1. Horas de sol pico al día por mes a 42° N, con los paneles inclinados 60°. Diciembre es el mes de diseño."
         },
         {
@@ -618,7 +627,7 @@
           "h": 1309,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 86090,
+          "bytes": 86030,
           "alt": "Página 7: 2.2 Pérdidas entre el panel y el enchufe. Tabla 2.1. Pérdidas entre los paneles y los enchufes, multiplicadas."
         },
         {
@@ -629,7 +638,7 @@
           "h": 1309,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 111414,
+          "bytes": 111406,
           "alt": "Página de apertura 8: 3 El banco de baterías."
         },
         {
@@ -640,7 +649,7 @@
           "h": 1309,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 85664,
+          "bytes": 85726,
           "alt": "Página 9: 3.3 Una semana de nubes. Tabla 3.1. Tres químicas de batería para 3480 Wh de energía útil · Figura 3.1. Estado de carga del banco de 5,1 kWh durante cinco días de diciembre: despejado, tres nublados, despejado. Sombreado: noche. Discontinua: el suelo del 20 %."
         }
       ],
@@ -680,22 +689,22 @@
       },
       "pdf": {
         "file": "technical-book-crossref-chapters.pdf",
-        "bytes": 451936,
+        "bytes": 442313,
         "pages": 9
       },
       "sandbox": {
         "file": "technical-book-crossref-chapters.postext",
-        "bytes": 108042,
+        "bytes": 108041,
         "folio": "e5e8575d",
         "chapters": [
           {
             "pages": 2,
-            "hash": "d1be8419a5698287",
+            "hash": "bde2a319b31cb067",
             "lines": "6cbfd651bf9fe0eb"
           },
           {
             "pages": 3,
-            "hash": "84e758191626bc33",
+            "hash": "7fc41f6f45cef101",
             "lines": "2804fec317bfec3b"
           },
           {
@@ -705,7 +714,7 @@
           },
           {
             "pages": 2,
-            "hash": "265f51dcf459300e",
+            "hash": "be4201d1ee62d807",
             "lines": "67ef36e9b9b8b391"
           }
         ]
@@ -1000,6 +1009,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

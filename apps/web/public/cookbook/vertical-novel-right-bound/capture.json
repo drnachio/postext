@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-novel-right-bound",
-  "sourceHash": "ea3df8340886e9e2f85b7c2ffa2a5474409cb1bf7c5ca034f6a662e32f11a8b2",
+  "sourceHash": "1ba9c796c2340e1643072e14f26a64ccf56158534f83965de321a8e27784a303",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:50:47.364Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.649Z",
   "variants": {
     "en": {
-      "hash8": "d72f3337",
+      "hash8": "37c86be7",
       "vdtHash": "fc245764e090748c178c898acdf19d8f2cc6b592",
       "timings": {
-        "importMs": 2124,
-        "fontsMs": 2216,
-        "buildMs": 60,
-        "totalMs": 5371,
+        "importMs": 885,
+        "fontsMs": 3666,
+        "buildMs": 78,
+        "totalMs": 6655,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 23666,
+          "bytes": 23674,
           "alt": "Opening page 一: 三國演義."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 105246,
+          "bytes": 105224,
           "alt": "Opening page 二: 桃園結義."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66966,
+          "bytes": 66954,
           "alt": "Opening page 一: 第一回 宴桃園豪傑三結義 斬黃巾英雄首立功."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 121648,
+          "bytes": 121668,
           "alt": "Page 二."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 130422,
+          "bytes": 130456,
           "alt": "Page 三."
         },
         {
@@ -106,7 +106,7 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 127818,
+          "bytes": 127790,
           "alt": "Page 八."
         },
         {
@@ -117,7 +117,7 @@
           "h": 1419,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 56186,
+          "bytes": 56188,
           "alt": "Page 九."
         }
       ],
@@ -154,12 +154,12 @@
       },
       "pdf": {
         "file": "vertical-novel-right-bound.pdf",
-        "bytes": 754804,
+        "bytes": 754771,
         "pages": 11
       },
       "sandbox": {
         "file": "vertical-novel-right-bound.postext",
-        "bytes": 279895,
+        "bytes": 279897,
         "folio": "02ddac55",
         "chapters": [
           {
@@ -366,7 +366,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -387,13 +387,13 @@
       }
     },
     "es": {
-      "hash8": "e7ff1aee",
+      "hash8": "5d73c402",
       "vdtHash": "324528048aa4e7301b6ded3c2185f9076c5aacb3",
       "timings": {
-        "importMs": 2384,
-        "fontsMs": 904,
-        "buildMs": 74,
-        "totalMs": 4115,
+        "importMs": 1321,
+        "fontsMs": 3948,
+        "buildMs": 71,
+        "totalMs": 6645,
         "builds": 1
       },
       "specimen": {
@@ -427,7 +427,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 23562,
+          "bytes": 23570,
           "alt": "Página de apertura 一: 三國演義."
         },
         {
@@ -438,7 +438,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 105246,
+          "bytes": 105224,
           "alt": "Página de apertura 二: 桃園結義."
         },
         {
@@ -449,7 +449,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66966,
+          "bytes": 66954,
           "alt": "Página de apertura 一: 第一回 宴桃園豪傑三結義 斬黃巾英雄首立功."
         },
         {
@@ -460,7 +460,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 121648,
+          "bytes": 121668,
           "alt": "Página 二."
         },
         {
@@ -471,7 +471,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 130422,
+          "bytes": 130456,
           "alt": "Página 三."
         },
         {
@@ -482,7 +482,7 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 127818,
+          "bytes": 127790,
           "alt": "Página 八."
         },
         {
@@ -493,7 +493,7 @@
           "h": 1419,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 56186,
+          "bytes": 56188,
           "alt": "Página 九."
         }
       ],
@@ -530,12 +530,12 @@
       },
       "pdf": {
         "file": "vertical-novel-right-bound.pdf",
-        "bytes": 754187,
+        "bytes": 754163,
         "pages": 11
       },
       "sandbox": {
         "file": "vertical-novel-right-bound.postext",
-        "bytes": 279918,
+        "bytes": 279919,
         "folio": "02ddac55",
         "chapters": [
           {
@@ -742,7 +742,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

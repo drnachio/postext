@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "letters-edition",
-  "sourceHash": "92065f2490d9c4736e5de8bfe944e62d1955cea1ec6e54f2a70cb2bde7d776d9",
+  "sourceHash": "16d96d1473c7b7527dc648aba3540f9d4ec9eca6855024f382163703225c79c8",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:37:57.735Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:08:10.245Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.817Z",
   "variants": {
     "en": {
-      "hash8": "d602ac89",
-      "vdtHash": "78593deb741abfaf4ae17baef2d92a4d4b0aa817",
+      "hash8": "812b2515",
+      "vdtHash": "94bbdec012236e004e6a1c07ba0012da12454ade",
       "timings": {
-        "importMs": 470,
-        "fontsMs": 23,
-        "buildMs": 52,
-        "totalMs": 2736,
+        "importMs": 890,
+        "fontsMs": 38,
+        "buildMs": 89,
+        "totalMs": 1793,
         "builds": 1
       },
       "specimen": {
@@ -65,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 130718,
+          "bytes": 130720,
           "alt": "Page 2: I Frédéric à Voltaire."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 87756,
+          "bytes": 87752,
           "alt": "Page 3: II Frédéric à Voltaire."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 112560,
+          "bytes": 112640,
           "alt": "Page 4: III Voltaire à Frédéric."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85688,
+          "bytes": 85680,
           "alt": "Page 5."
         }
       ],
@@ -130,12 +125,12 @@
       },
       "sandbox": {
         "file": "letters-edition.postext",
-        "bytes": 212089,
+        "bytes": 212055,
         "folio": "a3ceaa8c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "290c1f40ecbc296a",
+            "hash": "18d8b0d6798f5190",
             "lines": "a6778fa7be8e124b"
           }
         ]
@@ -290,7 +285,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.98
+          "worst": 1.97
         },
         "raggedLines": {
           "count": 0
@@ -299,7 +294,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -310,18 +310,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es left out (its bundle is in fr, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in fr, as another edition's)"
           }
         ]
       }
     },
     "es": {
-      "hash8": "addbe5bb",
-      "vdtHash": "78593deb741abfaf4ae17baef2d92a4d4b0aa817",
+      "hash8": "00d6677f",
+      "vdtHash": "94bbdec012236e004e6a1c07ba0012da12454ade",
       "timings": {
-        "importMs": 194,
-        "fontsMs": 123,
-        "buildMs": 57,
-        "totalMs": 1047,
+        "importMs": 2249,
+        "fontsMs": 79,
+        "buildMs": 54,
+        "totalMs": 3951,
         "builds": 1
       },
       "specimen": {
@@ -365,7 +370,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 130718,
+          "bytes": 130720,
           "alt": "Página 2: I Frédéric à Voltaire."
         },
         {
@@ -376,7 +381,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 87756,
+          "bytes": 87752,
           "alt": "Página 3: II Frédéric à Voltaire."
         },
         {
@@ -387,7 +392,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 112560,
+          "bytes": 112640,
           "alt": "Página 4: III Voltaire à Frédéric."
         },
         {
@@ -398,7 +403,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85688,
+          "bytes": 85680,
           "alt": "Página 5."
         }
       ],
@@ -430,12 +435,12 @@
       },
       "sandbox": {
         "file": "letters-edition.postext",
-        "bytes": 212123,
+        "bytes": 212090,
         "folio": "a3ceaa8c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "290c1f40ecbc296a",
+            "hash": "18d8b0d6798f5190",
             "lines": "a6778fa7be8e124b"
           }
         ]
@@ -590,7 +595,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.98
+          "worst": 1.97
         },
         "raggedLines": {
           "count": 0
@@ -599,12 +604,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale fr, the document's language: es names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in fr, as another edition's)"
           },
           {
             "check": "sandbox",

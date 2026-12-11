@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "haiku-and-tanka",
-  "sourceHash": "7722c1910efd52624b593ced711390486dfe5af66fc0174684d7ac2c2e4d3088",
+  "sourceHash": "fe4d75398130ea7374041cb2bbd5125d9cc78aef6749ebf39b129772e914ad8e",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:24:17.527Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.734Z",
   "variants": {
     "en": {
-      "hash8": "53e4359a",
+      "hash8": "d5de18d9",
       "vdtHash": "351aa50ad42f719591ada45f71b4b1a8ff2d4369",
       "timings": {
-        "importMs": 3520,
-        "fontsMs": 2028,
-        "buildMs": 91,
-        "totalMs": 6683,
+        "importMs": 2000,
+        "fontsMs": 1873,
+        "buildMs": 175,
+        "totalMs": 5313,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1480,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 65894,
+          "bytes": 65914,
           "alt": "Opening page 一: おくのほそ道."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1480,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65646,
+          "bytes": 65650,
           "alt": "Page 二: 旅立."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1480,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55544,
+          "bytes": 55556,
           "alt": "Page 三: 立石寺."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1480,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 18794,
+          "bytes": 18800,
           "alt": "Opening page 五: 一握の砂."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1480,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 21850,
+          "bytes": 21848,
           "alt": "Page 六."
         },
         {
@@ -167,12 +167,12 @@
       },
       "pdf": {
         "file": "haiku-and-tanka.pdf",
-        "bytes": 221209,
+        "bytes": 221199,
         "pages": 8
       },
       "sandbox": {
         "file": "haiku-and-tanka.postext",
-        "bytes": 21221,
+        "bytes": 21223,
         "folio": "7e0edbf5",
         "chapters": [
           {
@@ -359,7 +359,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -375,13 +375,13 @@
       }
     },
     "es": {
-      "hash8": "6479e6e4",
+      "hash8": "e4da6da3",
       "vdtHash": "a5d3308460805ad0d7f0cc310898046450ac8fc0",
       "timings": {
-        "importMs": 6224,
-        "fontsMs": 2157,
-        "buildMs": 73,
-        "totalMs": 9229,
+        "importMs": 2076,
+        "fontsMs": 1910,
+        "buildMs": 138,
+        "totalMs": 5382,
         "builds": 1
       },
       "specimen": {
@@ -413,7 +413,7 @@
           "h": 1480,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 65836,
+          "bytes": 65818,
           "alt": "Página de apertura 一: おくのほそ道."
         },
         {
@@ -424,7 +424,7 @@
           "h": 1480,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65646,
+          "bytes": 65650,
           "alt": "Página 二: 旅立."
         },
         {
@@ -435,7 +435,7 @@
           "h": 1480,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55544,
+          "bytes": 55556,
           "alt": "Página 三: 立石寺."
         },
         {
@@ -457,7 +457,7 @@
           "h": 1480,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 18794,
+          "bytes": 18800,
           "alt": "Página de apertura 五: 一握の砂."
         },
         {
@@ -468,7 +468,7 @@
           "h": 1480,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 21850,
+          "bytes": 21848,
           "alt": "Página 六."
         },
         {
@@ -531,12 +531,12 @@
       },
       "pdf": {
         "file": "haiku-and-tanka.pdf",
-        "bytes": 220564,
+        "bytes": 220555,
         "pages": 8
       },
       "sandbox": {
         "file": "haiku-and-tanka.postext",
-        "bytes": 21216,
+        "bytes": 21218,
         "folio": "7e0edbf5",
         "chapters": [
           {
@@ -723,7 +723,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

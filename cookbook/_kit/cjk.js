@@ -1,4 +1,4 @@
-// ─── Kit · cjk v2 ── Chinese, Japanese and Korean books · postext.dev/cookbook
+// ─── Kit · cjk v3 ── Chinese, Japanese and Korean books · postext.dev/cookbook
 // Fontsource ships a CJK family as about a hundred files per weight, each
 // declared in its stylesheet with the unicode-range it covers. The screen
 // loads the files the sample touches; the PDF gets the same files for the
@@ -81,8 +81,9 @@ async function loadCjkFonts(faces, text, { vertical = false } = {}) {
             + `give each face the text it sets (loadCjkFonts({ '${family}': ['${spec}'] }, text))`);
         }
         for (const slice of slices) {
-          document.fonts.add(new FontFace(family, `url(${slice.url}) format('woff2')`,
-            { weight: String(weight), style, unicodeRange: slice.range }));
+          const d = { weight: String(weight), style, unicodeRange: slice.range };
+          document.fonts.add(new FontFace(family, `url(${slice.url}) format('woff2')`, d));
+          kitDeclare(family, slice.url, d);
           twin.push({ source: slice.url, weight: String(weight), style, unicodeRange: slice.range });
         }
         const font = `${style === 'italic' ? 'italic ' : ''}${weight} 16px "${family}"`;

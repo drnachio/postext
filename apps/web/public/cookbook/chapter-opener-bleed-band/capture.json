@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "chapter-opener-bleed-band",
-  "sourceHash": "ef41e42c520f9eb0221bd6d8296cab555b3b11556fb703718c25300544bcff91",
+  "sourceHash": "b742c4e9ba91754dba8b63611496db16afeefaaf49e71633959acd7b1e55cf8e",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:32:12.361Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:01:40.350Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.548Z",
   "variants": {
     "en": {
-      "hash8": "64c61b88",
-      "vdtHash": "316b52440feddfb7ddee8a61bdade16833851932",
+      "hash8": "78062e2c",
+      "vdtHash": "5e6b515973a6d4f21c25f9dbe0b061930d6faa84",
       "timings": {
-        "importMs": 392,
-        "fontsMs": 3,
-        "buildMs": 98,
-        "totalMs": 2073,
+        "importMs": 2285,
+        "fontsMs": 4,
+        "buildMs": 127,
+        "totalMs": 4390,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 117158,
+          "bytes": 117132,
           "alt": "Opening page 41: The Restless Crust. Figure 3.1. A plate’s life in cross-section: born at a ridge (left), it cools as it drifts away and sinks under a continent; dots mark earthquakes."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 216328,
+          "bytes": 216338,
           "alt": "Page 42: 3.2 Where plates meet."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 167462,
+          "bytes": 166448,
           "alt": "Opening page 43: Fire from Below."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 150916,
+          "bytes": 150850,
           "alt": "Page 44: 4.3 Living with volcanoes. Figure 4.1. Two volcanoes in cross-section: a broad shield built of runny basalt flows (left) and a steep stratovolcano of lava and ash layers (right)."
         }
       ],
@@ -120,12 +115,12 @@
       },
       "sandbox": {
         "file": "chapter-opener-bleed-band.postext",
-        "bytes": 41167,
+        "bytes": 41181,
         "folio": "43da5799",
         "chapters": [
           {
             "pages": 4,
-            "hash": "f06ee47acba38730",
+            "hash": "8b642f9881f6b146",
             "lines": "c79f5c38618795fa"
           }
         ]
@@ -330,16 +325,31 @@
         "looseLines": {
           "count": 1,
           "share": 0.0049,
-          "worst": 2.01
+          "worst": 2
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageNumbering, headings"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -350,13 +360,13 @@
       }
     },
     "es": {
-      "hash8": "0338a3e4",
-      "vdtHash": "ed945959b7c55d7df99d5c0058c966120cadbb30",
+      "hash8": "62dcd88b",
+      "vdtHash": "a00cf82668977b46c53242e18b949fbaac9cecf9",
       "timings": {
-        "importMs": 391,
+        "importMs": 2370,
         "fontsMs": 3,
-        "buildMs": 82,
-        "totalMs": 2069,
+        "buildMs": 90,
+        "totalMs": 3972,
         "builds": 1
       },
       "specimen": {
@@ -390,7 +400,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116608,
+          "bytes": 116526,
           "alt": "Página de apertura 41: La corteza inquieta. Figura 3.1. La vida de una placa, en corte: nace en la dorsal (izquierda), se enfría al alejarse y se hunde bajo el continente; los puntos son terremotos."
         },
         {
@@ -401,7 +411,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 223356,
+          "bytes": 223450,
           "alt": "Página 42: 3.2 Donde las placas se encuentran."
         },
         {
@@ -412,7 +422,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 164998,
+          "bytes": 165090,
           "alt": "Página de apertura 43: Fuego desde abajo."
         },
         {
@@ -423,7 +433,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 168584,
+          "bytes": 168708,
           "alt": "Página 44: 4.3 Vivir con los volcanes. Figura 4.1. Dos volcanes en corte: un escudo ancho, de coladas de basalto fluido (izquierda), y un estratovolcán de capas de lava y ceniza (derecha)."
         }
       ],
@@ -455,12 +465,12 @@
       },
       "sandbox": {
         "file": "chapter-opener-bleed-band.postext",
-        "bytes": 40973,
+        "bytes": 40972,
         "folio": "43da5799",
         "chapters": [
           {
             "pages": 4,
-            "hash": "c5d1223fe751ff67",
+            "hash": "69d532de2eaccc4c",
             "lines": "4fbe75318609cb0f"
           }
         ]
@@ -672,9 +682,24 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageNumbering, headings"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

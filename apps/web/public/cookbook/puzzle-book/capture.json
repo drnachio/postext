@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "puzzle-book",
-  "sourceHash": "de022c64edddf6f66f99047b4e70997fda03319d358dc214ad12efd8922026bc",
+  "sourceHash": "4ee4a8a9c2935d8fb0745ab623b6ce3d5b91c45bcd26681b9ad6407428e4b828",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.432Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:43:13.132Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.192Z",
   "variants": {
     "en": {
-      "hash8": "b8fd2f8d",
-      "vdtHash": "7fc9d6b0d819dec89885d5ae89ec48f5a6537d79",
+      "hash8": "ac064264",
+      "vdtHash": "d9108195a5a1ca68cdae485847fbe32ffdb29639",
       "timings": {
-        "importMs": 299,
-        "fontsMs": 57,
-        "buildMs": 84,
-        "totalMs": 1151,
+        "importMs": 2610,
+        "fontsMs": 152,
+        "buildMs": 59,
+        "totalMs": 4114,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 45304,
+          "bytes": 45308,
           "alt": "Opening page 1: Summer Workbook."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 39936,
+          "bytes": 39998,
           "alt": "Opening page 2: Crossword."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1000,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 52246,
+          "bytes": 51632,
           "alt": "Opening page 3: Word Search."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31460,
+          "bytes": 31378,
           "alt": "Opening page 4: Maze."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1000,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 72582,
+          "bytes": 72616,
           "alt": "Opening page 5: Answers. Solution 1. Crossword · Solution 2. Word search · Solution 3. Maze."
         }
       ],
@@ -130,12 +125,12 @@
       },
       "sandbox": {
         "file": "puzzle-book.postext",
-        "bytes": 26699,
+        "bytes": 26767,
         "folio": "c8e0f46e",
         "chapters": [
           {
             "pages": 5,
-            "hash": "b501af6661f4e18a",
+            "hash": "0db9a30ef375e5d8",
             "lines": "a1b420a360fabef9"
           }
         ]
@@ -380,7 +375,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -391,13 +396,13 @@
       }
     },
     "es": {
-      "hash8": "e57d12cf",
-      "vdtHash": "a641d94188496fe2b5955581bc4ed838524e62c1",
+      "hash8": "36360e64",
+      "vdtHash": "f611826b68c03cfb84230a8c574842d72af85c67",
       "timings": {
-        "importMs": 233,
-        "fontsMs": 100,
-        "buildMs": 67,
-        "totalMs": 1051,
+        "importMs": 2743,
+        "fontsMs": 903,
+        "buildMs": 60,
+        "totalMs": 4767,
         "builds": 1
       },
       "specimen": {
@@ -430,7 +435,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 46820,
+          "bytes": 46808,
           "alt": "Página de apertura 1: Cuaderno de verano."
         },
         {
@@ -441,7 +446,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 42888,
+          "bytes": 43014,
           "alt": "Página de apertura 2: Crucigrama."
         },
         {
@@ -452,7 +457,7 @@
           "h": 1000,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 54304,
+          "bytes": 54236,
           "alt": "Página de apertura 3: Sopa de letras."
         },
         {
@@ -463,7 +468,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 33566,
+          "bytes": 33554,
           "alt": "Página de apertura 4: Laberinto."
         },
         {
@@ -474,7 +479,7 @@
           "h": 1000,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 74420,
+          "bytes": 74562,
           "alt": "Página de apertura 5: Soluciones. Solución 1. Crucigrama · Solución 2. Sopa de letras · Solución 3. Laberinto."
         }
       ],
@@ -506,12 +511,12 @@
       },
       "sandbox": {
         "file": "puzzle-book.postext",
-        "bytes": 27556,
+        "bytes": 27583,
         "folio": "c8e0f46e",
         "chapters": [
           {
             "pages": 5,
-            "hash": "6dbe737799be1017",
+            "hash": "a54c527a580c769c",
             "lines": "66d5c23cd2c4e3d8"
           }
         ]
@@ -756,7 +761,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

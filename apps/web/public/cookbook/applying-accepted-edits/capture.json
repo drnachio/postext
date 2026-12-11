@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "applying-accepted-edits",
-  "sourceHash": "df07bd5e703ae407893795f6a016846a2ead48c6cc2f3af86af6939b396510d9",
+  "sourceHash": "e3ac75afd4a0755fdfc7541fb909e8d4c4463ed3276c9db0e93df7316c8a456c",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.258Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.430Z",
   "variants": {
     "en": {
-      "hash8": "ac54d47a",
-      "vdtHash": "9250917ac734213417dad026be281f7487e656dd",
+      "hash8": "7e4f659f",
+      "vdtHash": "5473544b9f0565254dc32072a93a76889549a330",
       "timings": {
-        "importMs": 341,
-        "fontsMs": 0,
+        "importMs": 1217,
+        "fontsMs": 1,
         "buildMs": 4,
-        "totalMs": 1478,
+        "totalMs": 3572,
         "builds": 2
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1462,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 122040,
+          "bytes": 121962,
           "alt": "Opening page 1: How a glacier moves."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1462,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 74000,
+          "bytes": 74032,
           "alt": "Page 2: WHY THE FRONT RETREATS."
         }
       ],
@@ -86,7 +86,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 188366
+          "bytes": 188380
         }
       ],
       "og": {
@@ -236,18 +236,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.4 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "8242b702",
-      "vdtHash": "9f2bddac9736fcb991a8f402fe973ef496173ba3",
+      "hash8": "a064b98e",
+      "vdtHash": "355b16845fcb6c748dd830d032ebe733117078cd",
       "timings": {
-        "importMs": 608,
-        "fontsMs": 0,
+        "importMs": 1960,
+        "fontsMs": 1,
         "buildMs": 8,
-        "totalMs": 1974,
+        "totalMs": 3499,
         "builds": 2
       },
       "specimen": {
@@ -279,7 +289,7 @@
           "h": 1462,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126758,
+          "bytes": 126868,
           "alt": "Página de apertura 1: Cómo se mueve un glaciar."
         },
         {
@@ -317,7 +327,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 190576
+          "bytes": 190426
         }
       ],
       "og": {
@@ -457,7 +467,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.69
+          "worst": 1.73
         },
         "raggedLines": {
           "count": 0
@@ -467,6 +477,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 3.1 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

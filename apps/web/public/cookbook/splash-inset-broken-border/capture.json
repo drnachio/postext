@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "splash-inset-broken-border",
-  "sourceHash": "b43e47287a84c0c34d711c6ac1bb4c9b0dbb207fe84d41c810cfb5cbfc046900",
+  "sourceHash": "e085223aa77b00a0c7ea2faeebc97e074012e47e638106c458101c6a4283a790",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:41:41.754Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:07.679Z",
   "variants": {
     "en": {
-      "hash8": "f2fe74ad",
+      "hash8": "2bce7ff7",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 223,
-        "fontsMs": 135,
-        "buildMs": 100,
-        "totalMs": 1116,
+        "importMs": 1331,
+        "fontsMs": 536,
+        "buildMs": 172,
+        "totalMs": 2861,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 264936,
+          "bytes": 264932,
           "alt": "Page 1."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 220202,
+          "bytes": 219634,
           "alt": "Page 2."
         }
       ],
@@ -87,12 +87,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 770581,
+        "bytes": 770558,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777995,
+        "bytes": 777988,
         "chapters": [
           {
             "pages": 2,
@@ -242,7 +242,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -258,13 +258,13 @@
       }
     },
     "es": {
-      "hash8": "185de7a1",
+      "hash8": "5647f5ed",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 238,
-        "fontsMs": 297,
-        "buildMs": 111,
-        "totalMs": 1355,
+        "importMs": 903,
+        "fontsMs": 1098,
+        "buildMs": 124,
+        "totalMs": 2872,
         "builds": 1
       },
       "specimen": {
@@ -295,7 +295,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 265766,
+          "bytes": 265828,
           "alt": "Página 1."
         },
         {
@@ -306,7 +306,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 221798,
+          "bytes": 221988,
           "alt": "Página 2."
         }
       ],
@@ -334,7 +334,254 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 770837,
+        "bytes": 770749,
+        "pages": 2
+      },
+      "sandbox": {
+        "file": "splash-inset-broken-border.postext",
+        "bytes": 778071,
+        "chapters": [
+          {
+            "pages": 2,
+            "hash": "3231e7c155760927",
+            "lines": "061318c49236a5d4"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "decompressWoff2",
+          "loadVerticalAlternates",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "comics",
+          "comics.balloonStyles",
+          "comics.balloonStyles[].color",
+          "comics.balloonStyles[].fill",
+          "comics.balloonStyles[].fontFamily",
+          "comics.balloonStyles[].halo",
+          "comics.balloonStyles[].haloColor",
+          "comics.balloonStyles[].id",
+          "comics.balloonStyles[].stroke",
+          "comics.gutter",
+          "comics.gutter.horizontal",
+          "comics.gutter.vertical",
+          "comics.lettering",
+          "comics.lettering.color",
+          "comics.lettering.fontFamily",
+          "comics.lettering.fontSize",
+          "comics.lettering.inset",
+          "comics.panel",
+          "comics.panel.background",
+          "comics.panel.borderColor",
+          "comics.panel.borderWidth",
+          "comics.runningHeads",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.bleed",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "comics",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 82,
+        "designElements": 1,
+        "directives": [
+          ":::page"
+        ],
+        "inline": [],
+        "resources": {
+          "svg": 0,
+          "bitmap": 5,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Comic Neue",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "balloon-styles",
+          "comic-broken-borders",
+          "comic-lettering",
+          "comic-pages",
+          "comic-panel-art",
+          "comic-panel-split",
+          "comic-panel-styles",
+          "page-background",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "sound-effects"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, ca, zh, ar, ja, pt, fr, de, it"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, ca, zh, ar, ja, pt, fr, de, it"
+          }
+        ]
+      }
+    },
+    "ca": {
+      "hash8": "61417781",
+      "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
+      "timings": {
+        "importMs": 762,
+        "fontsMs": 884,
+        "buildMs": 129,
+        "totalMs": 2787,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          168,
+          259
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Comic Neue",
+          "sizePt": 10,
+          "leadingPt": 14
+        },
+        "families": [
+          "Comic Neue"
+        ],
+        "pages": 2,
+        "ownLines": 116
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "comic",
+          "w": 1000,
+          "h": 1542,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 265206,
+          "alt": "Pàgina 1."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "comic",
+          "w": 1000,
+          "h": 1542,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 221602,
+          "alt": "Pàgina 2."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "splash-inset-broken-border.pdf",
+        "bytes": 770147,
         "pages": 2
       },
       "sandbox": {
@@ -489,254 +736,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: es, en, ca, zh, ar, ja, pt, fr, de, it"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: es, en, ca, zh, ar, ja, pt, fr, de, it"
-          }
-        ]
-      }
-    },
-    "ca": {
-      "hash8": "bd43f446",
-      "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
-      "timings": {
-        "importMs": 228,
-        "fontsMs": 149,
-        "buildMs": 97,
-        "totalMs": 1125,
-        "builds": 1
-      },
-      "specimen": {
-        "trimMm": [
-          168,
-          259
-        ],
-        "dpi": 150,
-        "layoutType": "single",
-        "mirror": true,
-        "body": {
-          "family": "Comic Neue",
-          "sizePt": 10,
-          "leadingPt": 14
-        },
-        "families": [
-          "Comic Neue"
-        ],
-        "pages": 2,
-        "ownLines": 116
-      },
-      "pages": [
-        {
-          "n": 1,
-          "label": "1",
-          "role": "comic",
-          "w": 1000,
-          "h": 1542,
-          "file": "p01.webp",
-          "strip": "p01.s.webp",
-          "bytes": 265218,
-          "alt": "Pàgina 1."
-        },
-        {
-          "n": 2,
-          "label": "2",
-          "role": "comic",
-          "w": 1000,
-          "h": 1542,
-          "file": "p02.webp",
-          "strip": "p02.s.webp",
-          "bytes": 221576,
-          "alt": "Pàgina 2."
-        }
-      ],
-      "spreads": [
-        [
-          null,
-          0
-        ],
-        [
-          1,
-          null
-        ]
-      ],
-      "card": {
-        "file": "card.webp",
-        "file480": "card.480.webp",
-        "w": 960,
-        "h": 720,
-        "mode": "page"
-      },
-      "og": {
-        "file": "og.jpg",
-        "w": 580,
-        "h": 622
-      },
-      "pdf": {
-        "file": "splash-inset-broken-border.pdf",
-        "bytes": 770161,
-        "pages": 2
-      },
-      "sandbox": {
-        "file": "splash-inset-broken-border.postext",
-        "bytes": 778038,
-        "chapters": [
-          {
-            "pages": 2,
-            "hash": "3231e7c155760927",
-            "lines": "061318c49236a5d4"
-          }
-        ]
-      },
-      "detected": {
-        "apis": [
-          "buildDocument",
-          "decompressWoff2",
-          "loadVerticalAlternates",
-          "registerResourceImage",
-          "renderPageToCanvas",
-          "renderToPdf",
-          "withLoadedFonts"
-        ],
-        "configKeys": [
-          "bodyText",
-          "bodyText.boldColor",
-          "bodyText.color",
-          "bodyText.fontFamily",
-          "bodyText.fontSize",
-          "bodyText.italicColor",
-          "bodyText.lineHeight",
-          "bodyText.referenceColor",
-          "colorPalette",
-          "colorPalette[].id",
-          "colorPalette[].name",
-          "colorPalette[].value",
-          "comics",
-          "comics.balloonStyles",
-          "comics.balloonStyles[].color",
-          "comics.balloonStyles[].fill",
-          "comics.balloonStyles[].fontFamily",
-          "comics.balloonStyles[].halo",
-          "comics.balloonStyles[].haloColor",
-          "comics.balloonStyles[].id",
-          "comics.balloonStyles[].stroke",
-          "comics.gutter",
-          "comics.gutter.horizontal",
-          "comics.gutter.vertical",
-          "comics.lettering",
-          "comics.lettering.color",
-          "comics.lettering.fontFamily",
-          "comics.lettering.fontSize",
-          "comics.lettering.inset",
-          "comics.panel",
-          "comics.panel.background",
-          "comics.panel.borderColor",
-          "comics.panel.borderWidth",
-          "comics.runningHeads",
-          "footer",
-          "footer.elements",
-          "footer.elements[].align",
-          "footer.elements[].color",
-          "footer.elements[].content",
-          "footer.elements[].fontFamily",
-          "footer.elements[].fontSize",
-          "footer.elements[].id",
-          "footer.elements[].kind",
-          "footer.elements[].placement",
-          "header",
-          "header.elements",
-          "headings",
-          "headings.color",
-          "headings.fontFamily",
-          "headings.levels",
-          "headings.levels[].breakBefore",
-          "headings.levels[].fontSize",
-          "headings.levels[].level",
-          "layout",
-          "layout.layoutType",
-          "locale",
-          "page",
-          "page.backgroundColor",
-          "page.bleed",
-          "page.dpi",
-          "page.height",
-          "page.margins",
-          "page.margins.bottom",
-          "page.margins.left",
-          "page.margins.mirror",
-          "page.margins.right",
-          "page.margins.top",
-          "page.sizePreset",
-          "page.width"
-        ],
-        "configSections": [
-          "bodyText",
-          "colorPalette",
-          "comics",
-          "footer",
-          "header",
-          "headings",
-          "layout",
-          "locale",
-          "page"
-        ],
-        "configLeaves": 82,
-        "designElements": 1,
-        "directives": [
-          ":::page"
-        ],
-        "inline": [],
-        "resources": {
-          "svg": 0,
-          "bitmap": 5,
-          "table": 0
-        },
-        "fonts": [
-          {
-            "family": "Comic Neue",
-            "weight": 400,
-            "style": "normal"
-          }
-        ],
-        "features": [
-          "balloon-styles",
-          "comic-broken-borders",
-          "comic-lettering",
-          "comic-pages",
-          "comic-panel-art",
-          "comic-panel-split",
-          "comic-panel-styles",
-          "page-background",
-          "pdf-export",
-          "pdf-fonts",
-          "resources",
-          "sound-effects"
-        ],
-        "suggestedLevel": 2
-      },
-      "diagnostics": {
-        "converged": true,
-        "iterationCount": 1,
-        "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 0
-        },
-        "raggedLines": {
-          "count": 0
-        },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -752,13 +752,13 @@
       }
     },
     "zh": {
-      "hash8": "9d5406a5",
+      "hash8": "10aec0eb",
       "vdtHash": "69a714d811223c07ee4617800fe1b6c4129a8924",
       "timings": {
-        "importMs": 1533,
-        "fontsMs": 732,
-        "buildMs": 156,
-        "totalMs": 3075,
+        "importMs": 681,
+        "fontsMs": 3104,
+        "buildMs": 144,
+        "totalMs": 4857,
         "builds": 1
       },
       "specimen": {
@@ -789,7 +789,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 264932,
+          "bytes": 265104,
           "alt": "第 1 页。"
         },
         {
@@ -800,7 +800,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 220524,
+          "bytes": 220472,
           "alt": "第 2 页。"
         }
       ],
@@ -828,12 +828,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 791025,
+        "bytes": 791019,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777879,
+        "bytes": 777880,
         "chapters": [
           {
             "pages": 2,
@@ -984,7 +984,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1000,13 +1000,13 @@
       }
     },
     "ar": {
-      "hash8": "3be331d0",
+      "hash8": "a4dae1b3",
       "vdtHash": "7a907b581ba76903673d89d9523d7dd4926f3c7c",
       "timings": {
-        "importMs": 480,
-        "fontsMs": 335,
-        "buildMs": 105,
-        "totalMs": 1670,
+        "importMs": 837,
+        "fontsMs": 1498,
+        "buildMs": 131,
+        "totalMs": 3594,
         "builds": 1
       },
       "specimen": {
@@ -1037,7 +1037,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 263708,
+          "bytes": 263670,
           "alt": "الصفحة ١."
         },
         {
@@ -1048,7 +1048,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 221264,
+          "bytes": 221084,
           "alt": "الصفحة ٢."
         }
       ],
@@ -1077,12 +1077,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 768827,
+        "bytes": 768765,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777899,
+        "bytes": 777912,
         "chapters": [
           {
             "pages": 2,
@@ -1235,7 +1235,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1251,13 +1251,13 @@
       }
     },
     "ja": {
-      "hash8": "a0de10a1",
+      "hash8": "cbf1023b",
       "vdtHash": "a6e280cef897624f349f209d33e1f87e3bbbca57",
       "timings": {
-        "importMs": 8388,
-        "fontsMs": 2674,
-        "buildMs": 135,
-        "totalMs": 12137,
+        "importMs": 891,
+        "fontsMs": 4757,
+        "buildMs": 107,
+        "totalMs": 7010,
         "builds": 1
       },
       "specimen": {
@@ -1288,7 +1288,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 264220,
+          "bytes": 264164,
           "alt": "1ページ。"
         },
         {
@@ -1299,7 +1299,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 224334,
+          "bytes": 223586,
           "alt": "2ページ。"
         }
       ],
@@ -1328,12 +1328,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 783642,
+        "bytes": 783645,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778060,
+        "bytes": 778055,
         "chapters": [
           {
             "pages": 2,
@@ -1485,7 +1485,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1501,13 +1501,13 @@
       }
     },
     "pt": {
-      "hash8": "b0bec696",
+      "hash8": "e6bd2291",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 230,
-        "fontsMs": 100,
-        "buildMs": 95,
-        "totalMs": 1133,
+        "importMs": 1310,
+        "fontsMs": 209,
+        "buildMs": 121,
+        "totalMs": 2323,
         "builds": 1
       },
       "specimen": {
@@ -1538,7 +1538,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 265374,
+          "bytes": 265232,
           "alt": "Página 1."
         },
         {
@@ -1549,7 +1549,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 220828,
+          "bytes": 220798,
           "alt": "Página 2."
         }
       ],
@@ -1577,12 +1577,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 770777,
+        "bytes": 770745,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778015,
+        "bytes": 778036,
         "chapters": [
           {
             "pages": 2,
@@ -1732,7 +1732,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1748,13 +1748,13 @@
       }
     },
     "fr": {
-      "hash8": "57e75f22",
+      "hash8": "481bb4d9",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 252,
-        "fontsMs": 298,
-        "buildMs": 117,
-        "totalMs": 1328,
+        "importMs": 1383,
+        "fontsMs": 1374,
+        "buildMs": 106,
+        "totalMs": 3684,
         "builds": 1
       },
       "specimen": {
@@ -1785,7 +1785,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 266400,
+          "bytes": 266282,
           "alt": "Page 1."
         },
         {
@@ -1796,7 +1796,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 221908,
+          "bytes": 221838,
           "alt": "Page 2."
         }
       ],
@@ -1824,12 +1824,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 770989,
+        "bytes": 770981,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777977,
+        "bytes": 777978,
         "chapters": [
           {
             "pages": 2,
@@ -1979,7 +1979,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1995,13 +1995,13 @@
       }
     },
     "de": {
-      "hash8": "efd85283",
+      "hash8": "26610dac",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 242,
-        "fontsMs": 154,
-        "buildMs": 89,
-        "totalMs": 1197,
+        "importMs": 1410,
+        "fontsMs": 1347,
+        "buildMs": 101,
+        "totalMs": 3570,
         "builds": 1
       },
       "specimen": {
@@ -2032,7 +2032,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 266644,
+          "bytes": 266500,
           "alt": "Seite 1."
         },
         {
@@ -2043,7 +2043,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 222740,
+          "bytes": 222662,
           "alt": "Seite 2."
         }
       ],
@@ -2071,12 +2071,12 @@
       },
       "pdf": {
         "file": "splash-inset-broken-border.pdf",
-        "bytes": 771971,
+        "bytes": 771939,
         "pages": 2
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778068,
+        "bytes": 778077,
         "chapters": [
           {
             "pages": 2,
@@ -2226,7 +2226,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2242,13 +2242,13 @@
       }
     },
     "it": {
-      "hash8": "ddf34bc0",
+      "hash8": "9cee88f8",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 256,
-        "fontsMs": 156,
-        "buildMs": 84,
-        "totalMs": 1269,
+        "importMs": 870,
+        "fontsMs": 312,
+        "buildMs": 100,
+        "totalMs": 2187,
         "builds": 1
       },
       "specimen": {
@@ -2279,7 +2279,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 265486,
+          "bytes": 265352,
           "alt": "Pagina 1."
         },
         {
@@ -2290,7 +2290,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 221318,
+          "bytes": 221902,
           "alt": "Pagina 2."
         }
       ],
@@ -2323,7 +2323,7 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778051,
+        "bytes": 778046,
         "chapters": [
           {
             "pages": 2,
@@ -2473,7 +2473,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

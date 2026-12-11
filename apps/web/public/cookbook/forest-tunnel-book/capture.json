@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "forest-tunnel-book",
-  "sourceHash": "4af6a66416305424cb8a78e318c82cc1fcde1815a3718fdeec29df84b2c705e2",
+  "sourceHash": "ccfa2f1e9021ccfa65ae0a89b2b36f707e9f6d432b922ad8eb9fa8d8eee09aa2",
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.78",
-  "capturedAt": "2026-11-13T16:47:58.268Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.866Z",
   "variants": {
     "en": {
-      "hash8": "bc45895d",
-      "vdtHash": "8dd44e1db9f5fb1cb2bddef257967f987a6121e7",
+      "hash8": "7c76300b",
+      "vdtHash": "b4c3c95651fb90990536de0bcd139bd1e682e4f5",
       "timings": {
-        "importMs": 1567,
-        "fontsMs": 371,
-        "buildMs": 6,
-        "totalMs": 5437,
+        "importMs": 2276,
+        "fontsMs": 1357,
+        "buildMs": 5,
+        "totalMs": 6622,
         "builds": 2
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 212824,
+          "bytes": 212800,
           "alt": "Opening page 1: Into the Wood."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 10028,
+          "bytes": 10006,
           "alt": "Page 2."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 8634,
+          "bytes": 8614,
           "alt": "Page 4."
         },
         {
@@ -219,17 +219,17 @@
       },
       "pdf": {
         "file": "forest-tunnel-book.pdf",
-        "bytes": 1314696,
+        "bytes": 1312754,
         "pages": 40
       },
       "sandbox": {
         "file": "forest-tunnel-book.postext",
-        "bytes": 1167612,
+        "bytes": 1166824,
         "folio": "8e9c80d3",
         "chapters": [
           {
             "pages": 40,
-            "hash": "b8661cdb656ff533",
+            "hash": "d387eb36cb7f42d0",
             "lines": "cc4ecea9ae1829c3"
           }
         ]
@@ -438,6 +438,16 @@
             "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.23 MB: state 1.25 MB"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -451,13 +461,13 @@
       }
     },
     "es": {
-      "hash8": "317312ca",
-      "vdtHash": "922f33b93a99ae9d85d908d23fc5cf738381611c",
+      "hash8": "1a618830",
+      "vdtHash": "a2b467d8521291a5c607e5598150803a99454dc4",
       "timings": {
-        "importMs": 2096,
-        "fontsMs": 143,
-        "buildMs": 6,
-        "totalMs": 5089,
+        "importMs": 2477,
+        "fontsMs": 250,
+        "buildMs": 5,
+        "totalMs": 5528,
         "builds": 2
       },
       "specimen": {
@@ -489,7 +499,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 214512,
+          "bytes": 214532,
           "alt": "Página de apertura 1: Al fondo del bosque."
         },
         {
@@ -500,7 +510,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 11416,
+          "bytes": 11402,
           "alt": "Página 2."
         },
         {
@@ -522,7 +532,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 9352,
+          "bytes": 9318,
           "alt": "Página 4."
         },
         {
@@ -659,17 +669,17 @@
       },
       "pdf": {
         "file": "forest-tunnel-book.pdf",
-        "bytes": 1314542,
+        "bytes": 1312518,
         "pages": 40
       },
       "sandbox": {
         "file": "forest-tunnel-book.postext",
-        "bytes": 1167838,
+        "bytes": 1166931,
         "folio": "8e9c80d3",
         "chapters": [
           {
             "pages": 40,
-            "hash": "aa2651d8688dde7a",
+            "hash": "29f546de778d9c40",
             "lines": "6c2775ac1e543666"
           }
         ]
@@ -875,7 +885,17 @@
           {
             "check": "C20",
             "severity": "info",
-            "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.24 MB: state 1.25 MB"
+            "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.23 MB: state 1.25 MB"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

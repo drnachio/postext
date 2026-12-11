@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "piano-score-from-musicxml",
-  "sourceHash": "99cf1a50653e9033a5eb8d44cd7783e2f778a9e8551f5d7a67c2d848b907a495",
+  "sourceHash": "43225ab5fe8022560b362c8e09a8e136d1d4e4f8b4a57c15a7b3487d07241655",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:43:18.646Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.585Z",
   "variants": {
     "en": {
-      "hash8": "e05356d4",
-      "vdtHash": "26814b3972f40898a606d360d8215499ff0d1770",
+      "hash8": "dc14f9c6",
+      "vdtHash": "89dd4e4882579609bdb4ee1eb20197b8620a7b33",
       "timings": {
-        "importMs": 5523,
-        "fontsMs": 1743,
-        "buildMs": 404,
-        "totalMs": 9296,
+        "importMs": 1170,
+        "fontsMs": 1440,
+        "buildMs": 366,
+        "totalMs": 5065,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1326,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118412,
+          "bytes": 118416,
           "alt": "Opening page 1: Two Menuets."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1326,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 32086,
+          "bytes": 32020,
           "alt": "Opening page 2: Menuet in G major."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1326,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28626,
+          "bytes": 28612,
           "alt": "Page 3."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1326,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31536,
+          "bytes": 31500,
           "alt": "Opening page 4: Menuet in G minor."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1326,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 28910,
+          "bytes": 28944,
           "alt": "Page 5."
         }
       ],
@@ -126,17 +126,17 @@
       },
       "pdf": {
         "file": "piano-score-from-musicxml.pdf",
-        "bytes": 186117,
+        "bytes": 183086,
         "pages": 5
       },
       "sandbox": {
         "file": "piano-score-from-musicxml.postext",
-        "bytes": 25559,
+        "bytes": 25578,
         "folio": "89f1f81c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "1d5599d133571587",
+            "hash": "9d377cf30cd56471",
             "lines": "95b06705807e6983"
           }
         ]
@@ -357,7 +357,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -378,13 +378,13 @@
       }
     },
     "es": {
-      "hash8": "d5522a54",
-      "vdtHash": "661e67ce616976ebdd96c5847afbfa67d411d885",
+      "hash8": "5c1448cd",
+      "vdtHash": "cf65eecb4b7fa79b6f2182227b26dee4a2190fad",
       "timings": {
-        "importMs": 4173,
-        "fontsMs": 1302,
-        "buildMs": 356,
-        "totalMs": 6928,
+        "importMs": 1853,
+        "fontsMs": 1453,
+        "buildMs": 293,
+        "totalMs": 6005,
         "builds": 1
       },
       "specimen": {
@@ -417,7 +417,7 @@
           "h": 1326,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127502,
+          "bytes": 127496,
           "alt": "Página de apertura 1: Dos minuetos."
         },
         {
@@ -428,7 +428,7 @@
           "h": 1326,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 32562,
+          "bytes": 32514,
           "alt": "Página de apertura 2: Minueto en sol mayor."
         },
         {
@@ -439,7 +439,7 @@
           "h": 1326,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28686,
+          "bytes": 28654,
           "alt": "Página 3."
         },
         {
@@ -450,7 +450,7 @@
           "h": 1326,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 32034,
+          "bytes": 32108,
           "alt": "Página de apertura 4: Minueto en sol menor."
         },
         {
@@ -461,7 +461,7 @@
           "h": 1326,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 29058,
+          "bytes": 28968,
           "alt": "Página 5."
         }
       ],
@@ -493,17 +493,17 @@
       },
       "pdf": {
         "file": "piano-score-from-musicxml.pdf",
-        "bytes": 188699,
+        "bytes": 184780,
         "pages": 5
       },
       "sandbox": {
         "file": "piano-score-from-musicxml.postext",
-        "bytes": 25606,
+        "bytes": 25632,
         "folio": "89f1f81c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "5bcc6bf05daa48d4",
+            "hash": "9cc8580df9f9c78b",
             "lines": "7ffc432deb88dca3"
           }
         ]
@@ -724,7 +724,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

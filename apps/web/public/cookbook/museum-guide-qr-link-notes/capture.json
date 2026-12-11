@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "museum-guide-qr-link-notes",
-  "sourceHash": "41d91bfe2aee7ecf5082ce762e2dda6160f62f805cbb7bd65c37592bd533da9b",
+  "sourceHash": "584cd8592f8787489be2755c5e5d1c29d257ac531babefa1464ac804f455dce9",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T18:10:15.684Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.621Z",
   "variants": {
     "en": {
-      "hash8": "a968ca3a",
-      "vdtHash": "c0eb732ecf31d352314ffbe47bf3dfa1cd6d9fba",
+      "hash8": "ed7eba1f",
+      "vdtHash": "cb77a9d64fccefa2fd9fac185b8ee4f301f332b9",
       "timings": {
-        "importMs": 4468,
-        "fontsMs": 279,
-        "buildMs": 167,
-        "totalMs": 5983,
+        "importMs": 1051,
+        "fontsMs": 225,
+        "buildMs": 78,
+        "totalMs": 2502,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 90140,
+          "bytes": 90134,
           "alt": "Opening page 1: The Dutch Rooms."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 129986,
+          "bytes": 129974,
           "alt": "Page 2: HOW TO READ THE CODES."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97574,
+          "bytes": 97138,
           "alt": "Opening page 3: Young Man and Woman in an Inn. Oil on canvas, 105.4 × 79.4 cm. Bequest of Benjamin Altman, 1913 (14.40.602)."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 100020,
+          "bytes": 99716,
           "alt": "Opening page 4: Merry Company on a Terrace. Oil on canvas, 141 × 131.4 cm. Fletcher Fund, 1958 (58.89)."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 88060,
+          "bytes": 88322,
           "alt": "Opening page 5: Aristotle with a Bust of Homer. Oil on canvas, 143.5 × 136.5 cm. Purchase, special contributions and funds given or bequeathed by friends of the Museum, 1961 (61.198)."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 93200,
+          "bytes": 93408,
           "alt": "Opening page 6: Young Woman with a Water Pitcher. Oil on canvas, 45.7 × 40.6 cm. Marquand Collection, gift of Henry G. Marquand, 1889 (89.15.21)."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1500,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 94842,
+          "bytes": 95074,
           "alt": "Opening page 7: Wheat Fields. Oil on canvas, 100 × 130.2 cm. Bequest of Benjamin Altman, 1913 (14.40.623)."
         }
       ],
@@ -152,17 +152,17 @@
       },
       "pdf": {
         "file": "museum-guide-qr-link-notes.pdf",
-        "bytes": 1242187,
+        "bytes": 1235326,
         "pages": 7
       },
       "sandbox": {
         "file": "museum-guide-qr-link-notes.postext",
-        "bytes": 1142252,
+        "bytes": 1142257,
         "folio": "3bc9ca7d",
         "chapters": [
           {
             "pages": 7,
-            "hash": "34999a0a483c7fde",
+            "hash": "db5feac7167da867",
             "lines": "50338ff959f920ab"
           }
         ]
@@ -386,6 +386,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -399,13 +409,13 @@
       }
     },
     "es": {
-      "hash8": "391c3eec",
-      "vdtHash": "9fc649aeeb83b27df25eff9179c78169e3690c2b",
+      "hash8": "a0a8d1d9",
+      "vdtHash": "dfea247165dfa982629b260ed862ebaa931afade",
       "timings": {
-        "importMs": 4569,
-        "fontsMs": 169,
-        "buildMs": 183,
-        "totalMs": 6473,
+        "importMs": 767,
+        "fontsMs": 72,
+        "buildMs": 99,
+        "totalMs": 2101,
         "builds": 1
       },
       "specimen": {
@@ -449,7 +459,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 128718,
+          "bytes": 128668,
           "alt": "Página 2: CÓMO LEER LOS CÓDIGOS."
         },
         {
@@ -460,7 +470,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 100024,
+          "bytes": 99680,
           "alt": "Página de apertura 3: Joven pareja en una posada. Óleo sobre lienzo, 105,4 × 79,4 cm. Legado de Benjamin Altman, 1913 (14.40.602)."
         },
         {
@@ -471,7 +481,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 107596,
+          "bytes": 107376,
           "alt": "Página de apertura 4: Alegre compañía en una terraza. Óleo sobre lienzo, 141 × 131,4 cm. Fletcher Fund, 1958 (58.89)."
         },
         {
@@ -482,7 +492,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 92936,
+          "bytes": 93148,
           "alt": "Página de apertura 5: Aristóteles con un busto de Homero. Óleo sobre lienzo, 143,5 × 136,5 cm. Compra con aportaciones y fondos donados o legados por amigos del Museo, 1961 (61.198)."
         },
         {
@@ -493,7 +503,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 90878,
+          "bytes": 91078,
           "alt": "Página de apertura 6: Joven con una jarra de agua. Óleo sobre lienzo, 45,7 × 40,6 cm. Colección Marquand, donación de Henry G. Marquand, 1889 (89.15.21)."
         },
         {
@@ -504,7 +514,7 @@
           "h": 1500,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 99052,
+          "bytes": 99162,
           "alt": "Página de apertura 7: Campos de trigo. Óleo sobre lienzo, 100 × 130,2 cm. Legado de Benjamin Altman, 1913 (14.40.623)."
         }
       ],
@@ -540,17 +550,17 @@
       },
       "pdf": {
         "file": "museum-guide-qr-link-notes.pdf",
-        "bytes": 1248788,
+        "bytes": 1239901,
         "pages": 7
       },
       "sandbox": {
         "file": "museum-guide-qr-link-notes.postext",
-        "bytes": 1142411,
+        "bytes": 1142415,
         "folio": "3bc9ca7d",
         "chapters": [
           {
             "pages": 7,
-            "hash": "78fc236bb332f181",
+            "hash": "1dcca8340416b176",
             "lines": "85f3cd973555f047"
           }
         ]
@@ -773,6 +783,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

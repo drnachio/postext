@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "book-from-chapters",
-  "sourceHash": "50e6792dc052746ceca9ce205c01a56e629f5ca3ac11ec793303456256164bd3",
+  "sourceHash": "1d6a289cbfabdc560fcf66aec11a72eac1ae616e3a793eae91717477b8aad7da",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:31:43.258Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:12:07.125Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.175Z",
   "variants": {
     "en": {
-      "hash8": "f237fe15",
-      "vdtHash": "24d82cacdebf87b8ec0b6f2ae99b8598807ffd51",
+      "hash8": "dde3aa29",
+      "vdtHash": "04b56697473ae6ff3f48c1e0c3a4484543de7ec2",
       "timings": {
-        "importMs": 200,
-        "fontsMs": 1529,
-        "buildMs": 95,
-        "totalMs": 2416,
+        "importMs": 759,
+        "fontsMs": 936,
+        "buildMs": 136,
+        "totalMs": 2622,
         "builds": 1
       },
       "specimen": {
@@ -67,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 44712,
+          "bytes": 44754,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 109606,
+          "bytes": 109590,
           "alt": "Opening page 3: 1 Autumn."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 100130,
+          "bytes": 100116,
           "alt": "Page 4: Stores for winter. Figure 1.1. A frame in October: honey (gold) round the last brood (brown) and pollen (russet)."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79674,
+          "bytes": 79642,
           "alt": "Opening page 5: 2 Winter. Figure 2.1. The same frame in January: the cluster (dark) eats its way up from empty comb (pale)."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 108998,
+          "bytes": 109050,
           "alt": "Opening page 7: 3 Spring."
         },
         {
@@ -133,7 +127,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 93950,
+          "bytes": 93910,
           "alt": "Page 8: Room to grow. Figure 3.1. The same frame in late April: brood across the middle, the winter honey nearly gone."
         },
         {
@@ -144,7 +138,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 83920,
+          "bytes": 83912,
           "alt": "Opening page 9: 4 Summer. Figure 4.1. The same frame in July: an arch of new honey presses down on the brood."
         },
         {
@@ -155,7 +149,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 126586,
+          "bytes": 126564,
           "alt": "Page 10: Swarm season."
         },
         {
@@ -166,7 +160,7 @@
           "h": 1333,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 76190,
+          "bytes": 76286,
           "alt": "Page 11."
         }
       ],
@@ -210,12 +204,12 @@
       },
       "pdf": {
         "file": "book-from-chapters.pdf",
-        "bytes": 121216,
+        "bytes": 113815,
         "pages": 11
       },
       "sandbox": {
         "file": "book-from-chapters.postext",
-        "bytes": 52962,
+        "bytes": 52963,
         "folio": "0459f0ab",
         "chapters": [
           {
@@ -225,22 +219,22 @@
           },
           {
             "pages": 2,
-            "hash": "611f837b4bb7109b",
+            "hash": "93fa1ee5788df41b",
             "lines": "931235badc9ce328"
           },
           {
             "pages": 1,
-            "hash": "45a9f4a6fae72222",
+            "hash": "65b6b0bf7729a40b",
             "lines": "b4ddca13579c6759"
           },
           {
             "pages": 3,
-            "hash": "f3f112fbc14b6a03",
+            "hash": "376ea9008dfea8c8",
             "lines": "183cb1dcd4c9f6de"
           },
           {
             "pages": 3,
-            "hash": "4e541d9a1b81e456",
+            "hash": "c1fdad01830e7043",
             "lines": "0e814b858c4f7ca1"
           }
         ]
@@ -491,12 +485,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.54
+          "worst": 1.53
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -506,13 +515,13 @@
       }
     },
     "es": {
-      "hash8": "55dd6db3",
-      "vdtHash": "035013c15b611e53a364b8e803e9801bd71b5fd0",
+      "hash8": "6fc58bd8",
+      "vdtHash": "46b84acdcbb4084c4cb8e28b7472b37ae7285741",
       "timings": {
-        "importMs": 191,
-        "fontsMs": 59,
-        "buildMs": 85,
-        "totalMs": 922,
+        "importMs": 914,
+        "fontsMs": 292,
+        "buildMs": 115,
+        "totalMs": 2414,
         "builds": 1
       },
       "specimen": {
@@ -556,7 +565,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 43894,
+          "bytes": 43834,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -567,7 +576,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 107346,
+          "bytes": 107292,
           "alt": "Página de apertura 3: 1 Otoño."
         },
         {
@@ -578,7 +587,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 114912,
+          "bytes": 114884,
           "alt": "Página 4: Reservas para el invierno. Figura 1.1. Un cuadro en octubre: la miel (dorada) rodea la última cría (marrón) y el polen (rojizo)."
         },
         {
@@ -589,7 +598,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 86420,
+          "bytes": 86424,
           "alt": "Página de apertura 5: 2 Invierno. Figura 2.1. El mismo cuadro en enero: el racimo (oscuro) deja la cera vacía (clara) y sube."
         },
         {
@@ -611,7 +620,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 109396,
+          "bytes": 109420,
           "alt": "Página de apertura 7: 3 Primavera."
         },
         {
@@ -622,7 +631,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 102740,
+          "bytes": 102778,
           "alt": "Página 8: Sitio para crecer. Figura 3.1. El mismo cuadro a finales de abril: cría en el centro; queda poca miel del invierno."
         },
         {
@@ -633,7 +642,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 91208,
+          "bytes": 91206,
           "alt": "Página de apertura 9: 4 Verano. Figura 4.1. El mismo cuadro en julio: un arco de miel nueva aprieta la cría hacia abajo."
         },
         {
@@ -644,7 +653,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 137818,
+          "bytes": 137956,
           "alt": "Página 10: La enjambrazón."
         },
         {
@@ -655,7 +664,7 @@
           "h": 1333,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 89264,
+          "bytes": 88976,
           "alt": "Página 11: Del panal al tarro."
         }
       ],
@@ -699,37 +708,37 @@
       },
       "pdf": {
         "file": "book-from-chapters.pdf",
-        "bytes": 130236,
+        "bytes": 119832,
         "pages": 11
       },
       "sandbox": {
         "file": "book-from-chapters.postext",
-        "bytes": 52650,
+        "bytes": 52651,
         "folio": "0459f0ab",
         "chapters": [
           {
             "pages": 2,
-            "hash": "94f86b7a92d382aa",
+            "hash": "9bd66eb57c675521",
             "lines": "819990388d4d7c06"
           },
           {
             "pages": 2,
-            "hash": "442d3de87327e304",
+            "hash": "fb8075cf44ee17d1",
             "lines": "005e3c7b3198c395"
           },
           {
             "pages": 1,
-            "hash": "d2ac6a65151e39df",
+            "hash": "026c01fe95a8acda",
             "lines": "828f3459e4bcc55b"
           },
           {
             "pages": 3,
-            "hash": "1875b3802d4c10e2",
+            "hash": "c9b0a869d2fa561d",
             "lines": "76e91d499d872953"
           },
           {
             "pages": 3,
-            "hash": "3ecee2a6427da532",
+            "hash": "44fafa69220ca4b1",
             "lines": "fd89ef56d37e1f98"
           }
         ]
@@ -980,12 +989,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.61
+          "worst": 1.6
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

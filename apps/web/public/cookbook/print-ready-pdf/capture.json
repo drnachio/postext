@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "print-ready-pdf",
-  "sourceHash": "3f0660a45d6b4e02f0ebc887bc6e4e359a1013a5fe6799c2d95ce4a413c9c710",
+  "sourceHash": "0f9ec23ead4d54b039e93d432817bc58c52819a713c9858f1a1ea6af92b4a4a4",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:37.800Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:48:16.804Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.806Z",
   "variants": {
     "es": {
-      "hash8": "2bd485a8",
-      "vdtHash": "731346965b7c574a9b7c70d0d12cb2b5299688cd",
+      "hash8": "e4655373",
+      "vdtHash": "bcb7b64d1049e90ac37b19aacb4208f2edf241c9",
       "timings": {
-        "importMs": 289,
-        "fontsMs": 37,
-        "buildMs": 51,
-        "totalMs": 1769,
+        "importMs": 2373,
+        "fontsMs": 45,
+        "buildMs": 53,
+        "totalMs": 4668,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1297,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 40962,
+          "bytes": 40970,
           "alt": "Página de apertura 1: Cartografías imaginarias."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1297,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 100638,
+          "bytes": 100670,
           "alt": "Página 2: Sala 1 Una isla en ninguna parte."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1297,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 108690,
+          "bytes": 108622,
           "alt": "Página 3: Sala 3 El océano en blanco."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1297,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 54694,
+          "bytes": 54652,
           "alt": "Página de apertura 4: Información práctica. Figura 1. Plano de la exposición, con el itinerario en naranja."
         }
       ],
@@ -121,17 +115,17 @@
       },
       "pdf": {
         "file": "print-ready-pdf.pdf",
-        "bytes": 476978,
+        "bytes": 475625,
         "pages": 4
       },
       "sandbox": {
         "file": "print-ready-pdf.postext",
-        "bytes": 102289,
+        "bytes": 102277,
         "folio": "2465c19b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "7cd4dff372aa68f5",
+            "hash": "9caf6eec9ef69cbc",
             "lines": "4f4766c12620bac9"
           }
         ]
@@ -359,6 +353,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

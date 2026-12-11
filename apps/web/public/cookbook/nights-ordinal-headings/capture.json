@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "nights-ordinal-headings",
-  "sourceHash": "7b4473efd710faf0ac47bcdc2668c88157d4cb8731eb5f8ac4dad51d57a71082",
+  "sourceHash": "f7fd4f3e8e287b78d48095a14d172a72a8d4a497b57647a2dfe7bf57cb459865",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:11:08.888Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:00.885Z",
   "variants": {
     "en": {
-      "hash8": "a5b1806c",
-      "vdtHash": "02a53f2f4908a5650b1e6b2ca380f6c93c2d9b4c",
+      "hash8": "4d1856e0",
+      "vdtHash": "37dc019ee8903e7da98a904a4d7f443b6526bf42",
       "timings": {
-        "importMs": 3676,
-        "fontsMs": 299,
-        "buildMs": 129,
-        "totalMs": 4950,
+        "importMs": 1277,
+        "fontsMs": 443,
+        "buildMs": 132,
+        "totalMs": 2822,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 11198,
+          "bytes": 11196,
           "alt": "Opening page ١: ألف ليلة وليلة."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72698,
+          "bytes": 72622,
           "alt": "Opening page ٢: حكاية التاجر مع العفريت."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101872,
+          "bytes": 101778,
           "alt": "Page ٣: حكاية الشيخ الأول صاحب الغزالة."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 105178,
+          "bytes": 105208,
           "alt": "Page ٤."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 91570,
+          "bytes": 91550,
           "alt": "Page ٥: الليلة الثانية."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 97204,
+          "bytes": 97158,
           "alt": "Page ٦: حكاية الشيخ الثاني صاحب الكلبتين."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1412,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 109384,
+          "bytes": 109420,
           "alt": "Page ٧."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1412,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 105602,
+          "bytes": 105576,
           "alt": "Page ٨."
         },
         {
@@ -138,7 +138,7 @@
           "h": 1412,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 96840,
+          "bytes": 96746,
           "alt": "Page ٩: الليلة الثالثة."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 87026,
+          "bytes": 86982,
           "alt": "Page ١٠."
         }
       ],
@@ -194,16 +194,16 @@
       },
       "pdf": {
         "file": "nights-ordinal-headings.pdf",
-        "bytes": 159961,
+        "bytes": 146557,
         "pages": 10
       },
       "sandbox": {
         "file": "nights-ordinal-headings.postext",
-        "bytes": 41350,
+        "bytes": 41358,
         "chapters": [
           {
             "pages": 10,
-            "hash": "da4b2e155ec7a1e3",
+            "hash": "8c9236eda808e8ed",
             "lines": "e32f6509743b30ab"
           }
         ]
@@ -399,7 +399,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -415,13 +420,13 @@
       }
     },
     "es": {
-      "hash8": "d0d267c6",
-      "vdtHash": "dc91c77630dbc968f4aace80653bfed7690aa62c",
+      "hash8": "22ecc571",
+      "vdtHash": "13433228b7f9468a0a158221996947c8d46a65c4",
       "timings": {
-        "importMs": 2756,
-        "fontsMs": 160,
-        "buildMs": 114,
-        "totalMs": 3907,
+        "importMs": 1613,
+        "fontsMs": 404,
+        "buildMs": 131,
+        "totalMs": 3074,
         "builds": 1
       },
       "specimen": {
@@ -454,7 +459,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 10776,
+          "bytes": 10778,
           "alt": "Página de apertura ١: ألف ليلة وليلة."
         },
         {
@@ -465,7 +470,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72370,
+          "bytes": 72342,
           "alt": "Página de apertura ٢: حكاية التاجر مع العفريت."
         },
         {
@@ -476,7 +481,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101872,
+          "bytes": 101778,
           "alt": "Página ٣: حكاية الشيخ الأول صاحب الغزالة."
         },
         {
@@ -487,7 +492,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 105178,
+          "bytes": 105208,
           "alt": "Página ٤."
         },
         {
@@ -498,7 +503,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 91570,
+          "bytes": 91550,
           "alt": "Página ٥: الليلة الثانية."
         },
         {
@@ -509,7 +514,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 97204,
+          "bytes": 97158,
           "alt": "Página ٦: حكاية الشيخ الثاني صاحب الكلبتين."
         },
         {
@@ -520,7 +525,7 @@
           "h": 1412,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 109384,
+          "bytes": 109420,
           "alt": "Página ٧."
         },
         {
@@ -531,7 +536,7 @@
           "h": 1412,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 105602,
+          "bytes": 105576,
           "alt": "Página ٨."
         },
         {
@@ -542,7 +547,7 @@
           "h": 1412,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 96840,
+          "bytes": 96746,
           "alt": "Página ٩: الليلة الثالثة."
         },
         {
@@ -553,7 +558,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 88550,
+          "bytes": 88540,
           "alt": "Página ١٠."
         }
       ],
@@ -598,16 +603,16 @@
       },
       "pdf": {
         "file": "nights-ordinal-headings.pdf",
-        "bytes": 160696,
+        "bytes": 147317,
         "pages": 10
       },
       "sandbox": {
         "file": "nights-ordinal-headings.postext",
-        "bytes": 41344,
+        "bytes": 41327,
         "chapters": [
           {
             "pages": 10,
-            "hash": "a7a1cd6f168897c1",
+            "hash": "586f8a4ab69e0a92",
             "lines": "886931f9763e2a71"
           }
         ]
@@ -803,7 +808,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

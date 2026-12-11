@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "qasida-diwan-page",
-  "sourceHash": "7bfc2ba9be02c55867cbaf6fdd548a8d106cd148833cca1e31ab71af00489f98",
+  "sourceHash": "64f201853ac0282a7d994934da8e47ab1122cbcc2645ef28a35e16fdccbc165d",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.438Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:24:38.060Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.242Z",
   "variants": {
     "en": {
-      "hash8": "07c58c58",
-      "vdtHash": "a2de36f161921abba6d6b783ec7068c051924234",
+      "hash8": "a7a83ad0",
+      "vdtHash": "12d76e38d5446cec7b04393e1400c8f8198182fe",
       "timings": {
-        "importMs": 334,
-        "fontsMs": 252,
-        "buildMs": 97,
-        "totalMs": 1312,
+        "importMs": 2121,
+        "fontsMs": 779,
+        "buildMs": 113,
+        "totalMs": 4533,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 11800,
+          "bytes": 11756,
           "alt": "Opening page ١: أبي الطيّب المتنبّي."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75952,
+          "bytes": 75930,
           "alt": "Opening page ٢: على قدر أهل العزم."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 103148,
+          "bytes": 103192,
           "alt": "Page ٣."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 99494,
+          "bytes": 99400,
           "alt": "Page ٤."
         }
       ],
@@ -122,16 +116,16 @@
       },
       "pdf": {
         "file": "qasida-diwan-page.pdf",
-        "bytes": 81807,
+        "bytes": 77407,
         "pages": 4
       },
       "sandbox": {
         "file": "qasida-diwan-page.postext",
-        "bytes": 33942,
+        "bytes": 33920,
         "chapters": [
           {
             "pages": 4,
-            "hash": "349793f0e673c690",
+            "hash": "c00cf0106f51fc70",
             "lines": "097d9ba59eddf2ef"
           }
         ]
@@ -328,6 +322,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -336,13 +345,13 @@
       }
     },
     "es": {
-      "hash8": "b72711f8",
-      "vdtHash": "879a6fd736f34628204715cbf24370b7e54ace31",
+      "hash8": "6c746d84",
+      "vdtHash": "016d5c98d7d22b5eb2d9be0c7b231b9e6b4d61a7",
       "timings": {
-        "importMs": 422,
-        "fontsMs": 115,
-        "buildMs": 95,
-        "totalMs": 1345,
+        "importMs": 1192,
+        "fontsMs": 642,
+        "buildMs": 117,
+        "totalMs": 2928,
         "builds": 1
       },
       "specimen": {
@@ -386,7 +395,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75952,
+          "bytes": 75930,
           "alt": "Página de apertura ٢: على قدر أهل العزم."
         },
         {
@@ -397,7 +406,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 103148,
+          "bytes": 103192,
           "alt": "Página ٣."
         },
         {
@@ -408,7 +417,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 101136,
+          "bytes": 100990,
           "alt": "Página ٤."
         }
       ],
@@ -441,16 +450,16 @@
       },
       "pdf": {
         "file": "qasida-diwan-page.pdf",
-        "bytes": 81994,
+        "bytes": 77583,
         "pages": 4
       },
       "sandbox": {
         "file": "qasida-diwan-page.postext",
-        "bytes": 33941,
+        "bytes": 33919,
         "chapters": [
           {
             "pages": 4,
-            "hash": "3ed329b89b5d3f42",
+            "hash": "ac5d5aba7adec2d0",
             "lines": "6c19630ca919bd40"
           }
         ]
@@ -646,6 +655,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

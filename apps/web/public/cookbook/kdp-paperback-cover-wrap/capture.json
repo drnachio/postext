@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "kdp-paperback-cover-wrap",
-  "sourceHash": "9679a2795b2a4b8763ba0cc0e57ba3c17b0285631b8064b1f43e0fed156d21aa",
+  "sourceHash": "4cf7f953fa95ef771f25a0cf13ef9261fd88b2695f9986e80261daa52b543a6c",
   "engine": {
-    "postext": "1.104.0",
-    "postextPdf": "1.104.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T19:34:17.598Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.702Z",
   "variants": {
     "en": {
-      "hash8": "117ee9fd",
-      "vdtHash": "5680e3d374fa75fb68b49d31a6134310d74fa20c",
+      "hash8": "f2eb5bc4",
+      "vdtHash": "b8a7e3e891d264f22634d88d8bb35c4b0ff8a76e",
       "timings": {
-        "importMs": 2474,
-        "fontsMs": 61,
-        "buildMs": 88,
-        "totalMs": 3413,
+        "importMs": 2112,
+        "fontsMs": 224,
+        "buildMs": 75,
+        "totalMs": 3858,
         "builds": 2
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 28326,
+          "bytes": 28280,
           "alt": "Opening page 2: Rights."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 88598,
+          "bytes": 88604,
           "alt": "Opening page 5: Letters from my Nephew."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 141272,
+          "bytes": 141314,
           "alt": "Page 6."
         },
         {
@@ -105,7 +105,7 @@
           "h": 734,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 85344,
+          "bytes": 85336,
           "alt": "Page 1."
         }
       ],
@@ -145,19 +145,19 @@
       },
       "pdf": {
         "file": "kdp-paperback-cover-wrap.pdf",
-        "bytes": 437153,
+        "bytes": 425763,
         "pages": 10
       },
       "sandbox": {
         "file": "kdp-paperback-cover-wrap.postext",
-        "bytes": 375335,
+        "bytes": 375366,
         "folio": "6164b72b",
         "keep": "first",
         "pages": 9,
         "chapters": [
           {
             "pages": 9,
-            "hash": "04acc6d4a8ee37a4",
+            "hash": "a8f7253a9f1e523e",
             "lines": "5a35cb6087308c80"
           }
         ]
@@ -400,6 +400,16 @@
             "detail": "every element came back to its source: 8 block, 4 frame, 16 line"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
@@ -423,13 +433,13 @@
       }
     },
     "es": {
-      "hash8": "61a8c28d",
-      "vdtHash": "9e64969b25b98fcebaeb961d37d93eb9d845faf3",
+      "hash8": "fb767d3c",
+      "vdtHash": "04dc1711aca26dd78ffc66f54b20538d4bf3decc",
       "timings": {
-        "importMs": 2472,
-        "fontsMs": 70,
-        "buildMs": 82,
-        "totalMs": 3416,
+        "importMs": 2364,
+        "fontsMs": 79,
+        "buildMs": 75,
+        "totalMs": 3547,
         "builds": 2
       },
       "specimen": {
@@ -473,7 +483,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 27546,
+          "bytes": 27540,
           "alt": "Página de apertura 2: Créditos."
         },
         {
@@ -495,7 +505,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90786,
+          "bytes": 90760,
           "alt": "Página de apertura 5: Cartas de mi sobrino."
         },
         {
@@ -506,7 +516,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 132592,
+          "bytes": 132640,
           "alt": "Página 6."
         },
         {
@@ -517,7 +527,7 @@
           "h": 734,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 85524,
+          "bytes": 85512,
           "alt": "Página 1."
         }
       ],
@@ -557,19 +567,19 @@
       },
       "pdf": {
         "file": "kdp-paperback-cover-wrap.pdf",
-        "bytes": 434832,
+        "bytes": 423158,
         "pages": 10
       },
       "sandbox": {
         "file": "kdp-paperback-cover-wrap.postext",
-        "bytes": 375256,
+        "bytes": 375233,
         "folio": "6164b72b",
         "keep": "first",
         "pages": 9,
         "chapters": [
           {
             "pages": 9,
-            "hash": "b15347f40f19d564",
+            "hash": "c1bd6688a8189e52",
             "lines": "15f954203269d368"
           }
         ]
@@ -810,6 +820,16 @@
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 8 block, 4 frame, 16 line"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

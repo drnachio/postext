@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "own-canvas-page-view",
-  "sourceHash": "022607c544a888c7be5f58fda7bef2dceab79b1f345fbf30cfa4680c149a7eb6",
+  "sourceHash": "ca3950a7ac5694b7cb8facb94ed42227dbfcbc0753711719fc7546ada2dab5a6",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.309Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.582Z",
   "variants": {
     "en": {
-      "hash8": "3650bf2d",
-      "vdtHash": "c6dc7e88f6c1a4adefb5d1fe1422af3ba3da5274",
+      "hash8": "997d7fe8",
+      "vdtHash": "d505beff2a66434f445feb9dc4cc529180a9e2dd",
       "timings": {
-        "importMs": 436,
-        "fontsMs": 1,
-        "buildMs": 61,
-        "totalMs": 1412,
+        "importMs": 1156,
+        "fontsMs": 0,
+        "buildMs": 42,
+        "totalMs": 2759,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 122718,
+          "bytes": 122720,
           "alt": "Opening page 1: The lamp room."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81292,
+          "bytes": 81284,
           "alt": "Page 2: The daily round."
         }
       ],
@@ -86,7 +86,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 130424
+          "bytes": 130426
         }
       ],
       "og": {
@@ -220,7 +220,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.84
+          "worst": 1.94
         },
         "raggedLines": {
           "count": 0
@@ -230,18 +230,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 5.1 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "744c1213",
-      "vdtHash": "51babc797da4c4a41cdf2256eb3b169b9f5375f3",
+      "hash8": "f9f8b3fe",
+      "vdtHash": "f49e207d468aa5263f8bd78f72ac2b590a8ad5af",
       "timings": {
-        "importMs": 525,
+        "importMs": 1115,
         "fontsMs": 0,
-        "buildMs": 59,
-        "totalMs": 1630,
+        "buildMs": 42,
+        "totalMs": 2545,
         "builds": 1
       },
       "specimen": {
@@ -273,7 +283,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 124306,
+          "bytes": 124292,
           "alt": "Página de apertura 1: La linterna."
         },
         {
@@ -284,7 +294,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 99674,
+          "bytes": 99688,
           "alt": "Página 2: La rutina diaria."
         }
       ],
@@ -311,7 +321,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 141424
+          "bytes": 141290
         }
       ],
       "og": {
@@ -455,6 +465,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 4.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

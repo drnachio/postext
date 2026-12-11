@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "five-chapter-openers",
-  "sourceHash": "d27e0b25a431b4e307aa1d49e020b0ee081e358c7e61a608368c5a7ddc194797",
+  "sourceHash": "66781f79bb1c5ce6f2bc7ca0e33522a528243855dc6f53fb1d2d997412155ff8",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:35:36.708Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:02:39.817Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.646Z",
   "variants": {
     "en": {
-      "hash8": "6619c3cc",
-      "vdtHash": "9014e810a9d2abb1b961f39c19095bd6d85ff851",
+      "hash8": "98eb64d5",
+      "vdtHash": "6bf163095e89603e78f1885b71fdb1ce73bb8ac1",
       "timings": {
-        "importMs": 183,
-        "fontsMs": 3,
-        "buildMs": 72,
-        "totalMs": 2870,
+        "importMs": 1731,
+        "fontsMs": 2,
+        "buildMs": 77,
+        "totalMs": 4990,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 100966,
+          "bytes": 100986,
           "alt": "Opening page 1: The Voice."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161646,
+          "bytes": 161608,
           "alt": "Page 2."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 32390,
+          "bytes": 32382,
           "alt": "Page 3."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 95610,
+          "bytes": 95564,
           "alt": "Opening page 4: The Frame."
         },
         {
@@ -99,7 +94,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 67274,
+          "bytes": 67284,
           "alt": "Opening page 5: Say it out loud."
         },
         {
@@ -110,7 +105,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 137896,
+          "bytes": 137868,
           "alt": "Opening page 6: Number Everything."
         },
         {
@@ -121,7 +116,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 30798,
+          "bytes": 30810,
           "alt": "Opening page 7: Leave Room."
         }
       ],
@@ -157,12 +152,12 @@
       },
       "sandbox": {
         "file": "five-chapter-openers.postext",
-        "bytes": 33281,
+        "bytes": 33279,
         "folio": "8cdc51df",
         "chapters": [
           {
             "pages": 7,
-            "hash": "dbb1cf6044b0f56c",
+            "hash": "b8497f9bb3b70043",
             "lines": "a834fcb395b104b5"
           }
         ]
@@ -418,7 +413,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -429,13 +434,13 @@
       }
     },
     "es": {
-      "hash8": "b5ce1205",
-      "vdtHash": "11fa061433c14e9f590b12dcc4d32349775405f4",
+      "hash8": "09f2a101",
+      "vdtHash": "d7e8177ad5da120dac5b233b397e2d46e5485d84",
       "timings": {
-        "importMs": 164,
+        "importMs": 3099,
         "fontsMs": 2,
-        "buildMs": 79,
-        "totalMs": 2338,
+        "buildMs": 97,
+        "totalMs": 4993,
         "builds": 1
       },
       "specimen": {
@@ -469,7 +474,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98782,
+          "bytes": 98746,
           "alt": "Página de apertura 1: La voz."
         },
         {
@@ -480,7 +485,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 159928,
+          "bytes": 159924,
           "alt": "Página 2."
         },
         {
@@ -491,7 +496,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50246,
+          "bytes": 50214,
           "alt": "Página 3."
         },
         {
@@ -502,7 +507,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 88062,
+          "bytes": 88066,
           "alt": "Página de apertura 4: El marco."
         },
         {
@@ -513,7 +518,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 71568,
+          "bytes": 71538,
           "alt": "Página de apertura 5: Salta a la vista."
         },
         {
@@ -524,7 +529,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 136078,
+          "bytes": 136050,
           "alt": "Página de apertura 6: Numéralo todo."
         },
         {
@@ -571,12 +576,12 @@
       },
       "sandbox": {
         "file": "five-chapter-openers.postext",
-        "bytes": 32839,
+        "bytes": 32832,
         "folio": "8cdc51df",
         "chapters": [
           {
             "pages": 7,
-            "hash": "a0cfdbd88f73abbc",
+            "hash": "072c1880a116225c",
             "lines": "e68890a66a732478"
           }
         ]
@@ -832,7 +837,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

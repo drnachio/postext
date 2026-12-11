@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "fonts-before-layout",
-  "sourceHash": "07c9968ec5b865ad232e22566215139d86deca4a578a308c68bbaf79fd741205",
+  "sourceHash": "7f17be06b50103b648528201f8d77a0c3eb6cdd13e015e95b04253d517af65e1",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:35:36.722Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:46:53.173Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.743Z",
   "variants": {
     "en": {
-      "hash8": "50ce2cc8",
+      "hash8": "5987f074",
       "vdtHash": "0c1ef201c84c95cf7ac8d8dff7a325431f209674",
       "timings": {
-        "importMs": 224,
-        "fontsMs": 1,
-        "buildMs": 4,
-        "totalMs": 1024,
+        "importMs": 2190,
+        "fontsMs": 2,
+        "buildMs": 5,
+        "totalMs": 4842,
         "builds": 3
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 59774,
+          "bytes": 59768,
           "alt": "Opening page 1: Three faces, proofed."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 56656,
+          "bytes": 56658,
           "alt": "Page 2: Seven sizes of the text face."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 80054,
+          "bytes": 80044,
           "alt": "Page 3: The proof. Table 1. Every face this booklet declares: whether Postext found it set in the pages, and the files the browser fetched for it."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 85722,
+          "bytes": 85726,
           "alt": "Page 4: What the early build got wrong. Figure 1. The first paragraph of page 1 as the early build set it, measured before the fonts had arrived (above), and as the last build set it (below). The early build broke 23 of its 45 lines of text elsewhere, and its own warnings name…"
         }
       ],
@@ -119,7 +114,7 @@
       },
       "sandbox": {
         "file": "fonts-before-layout.postext",
-        "bytes": 476143,
+        "bytes": 476144,
         "folio": "4b67afad",
         "chapters": [
           {
@@ -354,7 +349,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           }
         ]
       }

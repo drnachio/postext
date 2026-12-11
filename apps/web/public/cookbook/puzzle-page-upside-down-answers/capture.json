@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "puzzle-page-upside-down-answers",
-  "sourceHash": "0a6e72da5c976f4b45ec04882d91562a98fe1bd4ee8cea224c765fd0edc6a63d",
+  "sourceHash": "71b5e3285ee2edfbaf8e696f6d9c81406efcadd2aeebd60efb611114b6e5df60",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:07:40.867Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.222Z",
   "variants": {
     "en": {
-      "hash8": "e7a4ffc5",
-      "vdtHash": "64aca5f50cc1debd942952f1555029c7d04db48d",
+      "hash8": "85600960",
+      "vdtHash": "69add0b959e3debbadab3e5c89d1b62a835288ba",
       "timings": {
-        "importMs": 3342,
-        "fontsMs": 155,
-        "buildMs": 216,
-        "totalMs": 5034,
+        "importMs": 798,
+        "fontsMs": 109,
+        "buildMs": 118,
+        "totalMs": 1831,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 156798,
+          "bytes": 156812,
           "alt": "Opening page 1: Reef Puzzles."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47356,
+          "bytes": 47306,
           "alt": "Page 2."
         }
       ],
@@ -90,11 +90,11 @@
       },
       "sandbox": {
         "file": "puzzle-page-upside-down-answers.postext",
-        "bytes": 330576,
+        "bytes": 330586,
         "chapters": [
           {
             "pages": 2,
-            "hash": "3bb82740e7feb3e8",
+            "hash": "910578fdcf4859df",
             "lines": "131d4d5ebd78f462"
           }
         ]
@@ -351,7 +351,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -372,13 +372,13 @@
       }
     },
     "es": {
-      "hash8": "744cecfd",
-      "vdtHash": "e45534fc9a838440b74217d285f2ae16685f56b0",
+      "hash8": "2c5156c5",
+      "vdtHash": "4a733ed82684114b24d3f7834ffad4e08d1bd8b3",
       "timings": {
-        "importMs": 4774,
-        "fontsMs": 186,
-        "buildMs": 246,
-        "totalMs": 6128,
+        "importMs": 2114,
+        "fontsMs": 314,
+        "buildMs": 107,
+        "totalMs": 4590,
         "builds": 1
       },
       "specimen": {
@@ -412,7 +412,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 163066,
+          "bytes": 163112,
           "alt": "Página de apertura 1: Pasatiempos del arrecife."
         },
         {
@@ -423,7 +423,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 51938,
+          "bytes": 51246,
           "alt": "Página 2."
         }
       ],
@@ -455,7 +455,7 @@
         "chapters": [
           {
             "pages": 2,
-            "hash": "bcc8b601f3eb2733",
+            "hash": "bff58b56ae2e6188",
             "lines": "7c5c16308cf9a87a"
           }
         ]
@@ -702,7 +702,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

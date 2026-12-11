@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-research-article",
-  "sourceHash": "5a9afdecbb9142bd1835a86c0e3894d1a460929efd0ad4aaeeecf345eddead5f",
+  "sourceHash": "532d700ec17cde8af492afe30ea8815eeb054641ab3f017626a3b40589baa5a8",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:39:00.595Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.533Z",
   "variants": {
     "en": {
-      "hash8": "ee45fdde",
-      "vdtHash": "2a4e6211f4997e524a62339369c51b4ad17119a7",
+      "hash8": "0909a78c",
+      "vdtHash": "c4374faddcc6c1396310f235461ddbac73d507cd",
       "timings": {
-        "importMs": 5859,
-        "fontsMs": 215,
-        "buildMs": 534,
-        "totalMs": 7522,
+        "importMs": 2090,
+        "fontsMs": 887,
+        "buildMs": 595,
+        "totalMs": 4203,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69502,
+          "bytes": 69504,
           "alt": "Opening page ٨٧: أثر الكشيدة في سرعة قراءة النص العربي المطبوع: تجربة على قرّاء جامعيين."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 108886,
+          "bytes": 108916,
           "alt": "Page ٨٨: ٢- الكشيدة في الطباعة العربية."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97698,
+          "bytes": 97652,
           "alt": "Page ٨٩: ٣- منهج التجربة."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 43188,
+          "bytes": 43180,
           "alt": "Page ٩٠: المراجع."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 27392,
+          "bytes": 27388,
           "alt": "Opening page ٩١: فهرس الأعلام والموضوعات."
         }
       ],
@@ -126,17 +126,17 @@
       },
       "pdf": {
         "file": "arabic-research-article.pdf",
-        "bytes": 102604,
+        "bytes": 96413,
         "pages": 5
       },
       "sandbox": {
         "file": "arabic-research-article.postext",
-        "bytes": 21699,
+        "bytes": 21701,
         "folio": "baed3d35",
         "chapters": [
           {
             "pages": 5,
-            "hash": "ead937c67993e6e0",
+            "hash": "af8856dedefa3bf8",
             "lines": "b4d98a5cdd594c34"
           }
         ]
@@ -404,7 +404,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -425,13 +425,13 @@
       }
     },
     "es": {
-      "hash8": "7517ff5d",
-      "vdtHash": "d28de12a187bc83973262a403c53a12d9b94bef5",
+      "hash8": "238c838d",
+      "vdtHash": "67cc88a512c2d30bdce429d99383250eccd5a7b8",
       "timings": {
-        "importMs": 5199,
-        "fontsMs": 459,
-        "buildMs": 588,
-        "totalMs": 7640,
+        "importMs": 1373,
+        "fontsMs": 158,
+        "buildMs": 645,
+        "totalMs": 2997,
         "builds": 1
       },
       "specimen": {
@@ -463,7 +463,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69502,
+          "bytes": 69504,
           "alt": "Página de apertura ٨٧: أثر الكشيدة في سرعة قراءة النص العربي المطبوع: تجربة على قرّاء جامعيين."
         },
         {
@@ -474,7 +474,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 108886,
+          "bytes": 108916,
           "alt": "Página ٨٨: ٢- الكشيدة في الطباعة العربية."
         },
         {
@@ -485,7 +485,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97698,
+          "bytes": 97652,
           "alt": "Página ٨٩: ٣- منهج التجربة."
         },
         {
@@ -496,7 +496,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 42998,
+          "bytes": 42992,
           "alt": "Página ٩٠: المراجع."
         },
         {
@@ -507,7 +507,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 27392,
+          "bytes": 27388,
           "alt": "Página de apertura ٩١: فهرس الأعلام والموضوعات."
         }
       ],
@@ -540,17 +540,17 @@
       },
       "pdf": {
         "file": "arabic-research-article.pdf",
-        "bytes": 102419,
+        "bytes": 96235,
         "pages": 5
       },
       "sandbox": {
         "file": "arabic-research-article.postext",
-        "bytes": 21706,
+        "bytes": 21709,
         "folio": "baed3d35",
         "chapters": [
           {
             "pages": 5,
-            "hash": "19b04d9d44e672eb",
+            "hash": "8e2ab5d58c2362f3",
             "lines": "3fefa47a201df602"
           }
         ]
@@ -818,7 +818,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

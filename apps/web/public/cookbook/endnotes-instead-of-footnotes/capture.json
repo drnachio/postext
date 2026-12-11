@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "endnotes-instead-of-footnotes",
-  "sourceHash": "cf698b9567ada38ae45a5108e5653bc35d01a1683acabeb21d5b480e1d92d597",
+  "sourceHash": "b20b8cafadce960a980575a56d011b302e31059d5d2608501240596d5e3e0098",
   "engine": {
-    "postext": "1.93.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:26:42.163Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:49.007Z",
   "variants": {
     "en": {
-      "hash8": "ee5b7a17",
-      "vdtHash": "040f9a41d82d8aea35a66735c1eca6e63b8f7c2e",
+      "hash8": "9c1b9dc2",
+      "vdtHash": "1b881f27e27008718053c351958caa14f9b2203f",
       "timings": {
-        "importMs": 610,
-        "fontsMs": 94,
-        "buildMs": 88,
-        "totalMs": 1486,
+        "importMs": 1845,
+        "fontsMs": 600,
+        "buildMs": 75,
+        "totalMs": 3561,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 107910,
+          "bytes": 108012,
           "alt": "Opening page 15: A Candle."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 189334,
+          "bytes": 189316,
           "alt": "Page 16."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 181370,
+          "bytes": 181400,
           "alt": "Page 17."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 123608,
+          "bytes": 123470,
           "alt": "Page 18. Figure 1. A candle flame as it looks under a glass shade (left) and in section (right): the dark core of wax vapour round the wick, the blue foot where the air first meets it, the bright zone where soot glows, and the faint mantle, the hottest part. Heated air rises r…"
         },
         {
@@ -93,7 +93,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 128032,
+          "bytes": 128044,
           "alt": "Opening page 19: Notes."
         }
       ],
@@ -125,12 +125,12 @@
       },
       "sandbox": {
         "file": "endnotes-instead-of-footnotes.postext",
-        "bytes": 78146,
+        "bytes": 78109,
         "folio": "3d3a1e90",
         "chapters": [
           {
             "pages": 5,
-            "hash": "cf73decb04b870a7",
+            "hash": "34933c028b5b83a0",
             "lines": "9145e63d2eb9e21d"
           }
         ]
@@ -352,7 +352,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
           },
           {
             "check": "vdt",

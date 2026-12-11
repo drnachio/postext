@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "art-plates-to-the-bleed",
-  "sourceHash": "e7e16006a30ad591411130bebab5b3ff857d403221bcfcaabe75381a228dc106",
+  "sourceHash": "d961b3f9bfcddce45c75a16a17e7fa313b61856bc2798ee14c7b7fe2a5746213",
   "engine": {
-    "postext": "1.73.0",
-    "postextPdf": "1.73.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.50",
-  "capturedAt": "2026-11-10T20:35:33.381Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.587Z",
   "variants": {
     "en": {
-      "hash8": "98cf96f7",
-      "vdtHash": "dab409d8bdd4b31081a578c5dca06798390f96ea",
+      "hash8": "20f565fe",
+      "vdtHash": "90e0eb353db821bd5b261c3bd11d32962f23ae6e",
       "timings": {
-        "importMs": 966,
-        "fontsMs": 103,
-        "buildMs": 23,
-        "totalMs": 1991,
+        "importMs": 1316,
+        "fontsMs": 250,
+        "buildMs": 16,
+        "totalMs": 3208,
         "builds": 1
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1192,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57036,
+          "bytes": 57010,
           "alt": "Page 2. Plate 1. Johannes Vermeer, The Milkmaid, c. 1660."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1192,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 110430,
+          "bytes": 110420,
           "alt": "Page 3."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1192,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 52490,
+          "bytes": 52464,
           "alt": "Page 4. Plate 2. Johannes Vermeer, Young Woman with a Water Pitcher, c. 1662."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1192,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 45368,
+          "bytes": 45172,
           "alt": "Page 5. Plate 3. Johannes Vermeer, Woman Reading a Letter, c. 1663."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1192,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 32640,
+          "bytes": 32638,
           "alt": "Page 6. Plate 4. Johannes Vermeer, Woman Holding a Balance, c. 1664."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1192,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 61170,
+          "bytes": 61070,
           "alt": "Page 7: A note on the plates. Fig. 1. Detail of plate 4: the beam and its two empty pans. The 48 mm of canvas it shows print 60 mm wide, 1.25 times their size."
         }
       ],
@@ -152,17 +152,17 @@
       },
       "pdf": {
         "file": "art-plates-to-the-bleed.pdf",
-        "bytes": 1533463,
+        "bytes": 1528514,
         "pages": 7
       },
       "sandbox": {
         "file": "art-plates-to-the-bleed.postext",
-        "bytes": 1481871,
+        "bytes": 1481843,
         "folio": "b54b554f",
         "chapters": [
           {
             "pages": 7,
-            "hash": "5f1b50315d0ffdcb",
+            "hash": "4d988eb4dc3b6dc8",
             "lines": "2fd557b3d9f500d1"
           }
         ]
@@ -392,6 +392,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -405,13 +415,13 @@
       }
     },
     "es": {
-      "hash8": "a3f2df28",
-      "vdtHash": "869be21fba8037796e1a80c140cb17e4dacfff69",
+      "hash8": "0190cdbf",
+      "vdtHash": "a76a802c14782a28c23a8de044959fbe512acc6f",
       "timings": {
-        "importMs": 968,
-        "fontsMs": 134,
-        "buildMs": 31,
-        "totalMs": 2033,
+        "importMs": 1298,
+        "fontsMs": 123,
+        "buildMs": 22,
+        "totalMs": 3193,
         "builds": 1
       },
       "specimen": {
@@ -455,7 +465,7 @@
           "h": 1192,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57558,
+          "bytes": 57552,
           "alt": "Página 2. Lámina 1. Johannes Vermeer, La lechera, h. 1660."
         },
         {
@@ -466,7 +476,7 @@
           "h": 1192,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 105856,
+          "bytes": 105936,
           "alt": "Página 3."
         },
         {
@@ -477,7 +487,7 @@
           "h": 1192,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 54186,
+          "bytes": 53342,
           "alt": "Página 4. Lámina 2. Johannes Vermeer, Joven con una jarra de agua, h. 1662."
         },
         {
@@ -488,7 +498,7 @@
           "h": 1192,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 45686,
+          "bytes": 43728,
           "alt": "Página 5. Lámina 3. Johannes Vermeer, Mujer leyendo una carta, h. 1663."
         },
         {
@@ -499,7 +509,7 @@
           "h": 1192,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 33328,
+          "bytes": 33332,
           "alt": "Página 6. Lámina 4. Johannes Vermeer, Mujer con una balanza, h. 1664."
         },
         {
@@ -510,7 +520,7 @@
           "h": 1192,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 58864,
+          "bytes": 58896,
           "alt": "Página 7: Nota sobre las láminas. Fig. 1. Detalle de la lámina 4: el astil y sus dos platillos vacíos. Los 48 mm de lienzo que muestra se imprimen a 60 mm, 1,25 veces su tamaño."
         }
       ],
@@ -546,17 +556,17 @@
       },
       "pdf": {
         "file": "art-plates-to-the-bleed.pdf",
-        "bytes": 1535560,
+        "bytes": 1530359,
         "pages": 7
       },
       "sandbox": {
         "file": "art-plates-to-the-bleed.postext",
-        "bytes": 1481943,
+        "bytes": 1481965,
         "folio": "b54b554f",
         "chapters": [
           {
             "pages": 7,
-            "hash": "30389e1a79794778",
+            "hash": "fd56fdbcdc61423c",
             "lines": "771c7162d5b00ad8"
           }
         ]
@@ -785,6 +795,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

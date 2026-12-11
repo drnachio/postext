@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "critical-edition-line-numbers",
-  "sourceHash": "3b3e9951a10a103e84b6b32d324493b408732cb11619f7f429e4762db8dab30d",
+  "sourceHash": "8c76503ab54e78aa1ba56f1d123a44067ef1bb5ac25d4530f29160f7ea183fe7",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:34:49.168Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:20:40.572Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.910Z",
   "variants": {
     "en": {
-      "hash8": "3d0c3037",
-      "vdtHash": "07468e409ef5400855eb4297fb4b8812c1ff05cf",
+      "hash8": "32a2ce38",
+      "vdtHash": "0d0820b4dff4951dfa00c022aff1408045f6a9c5",
       "timings": {
-        "importMs": 296,
-        "fontsMs": 16,
-        "buildMs": 71,
-        "totalMs": 1915,
+        "importMs": 1075,
+        "fontsMs": 403,
+        "buildMs": 88,
+        "totalMs": 3262,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1565,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 91658,
+          "bytes": 91674,
           "alt": "Opening page 1: Lycidas."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1565,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 98522,
+          "bytes": 98544,
           "alt": "Page 2."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1565,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 98588,
+          "bytes": 98734,
           "alt": "Page 3."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1565,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 105492,
+          "bytes": 105412,
           "alt": "Page 6."
         },
         {
@@ -99,7 +94,7 @@
           "h": 1565,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 56086,
+          "bytes": 56064,
           "alt": "Page 7."
         },
         {
@@ -110,7 +105,7 @@
           "h": 1565,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 120814,
+          "bytes": 120590,
           "alt": "Opening page 8: Notes."
         },
         {
@@ -121,7 +116,7 @@
           "h": 1565,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 125848,
+          "bytes": 125916,
           "alt": "Page 9."
         }
       ],
@@ -157,12 +152,12 @@
       },
       "sandbox": {
         "file": "critical-edition-line-numbers.postext",
-        "bytes": 107968,
+        "bytes": 107966,
         "folio": "bc0e5eea",
         "chapters": [
           {
             "pages": 9,
-            "hash": "2efb050be3be3735",
+            "hash": "00d3da4c419b006c",
             "lines": "53ff803f6b691153"
           }
         ]
@@ -365,7 +360,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

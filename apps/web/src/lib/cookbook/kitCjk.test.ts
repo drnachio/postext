@@ -39,6 +39,9 @@ function kitWith(fetch: Fetch, extra: Record<string, unknown> = {}) {
     constructor(public family: string, public source: string, public descriptors: { unicodeRange: string }) {}
   }
   const document = {
+    head: { appendChild: <T,>(el: T): T => el },
+    kitRules: [] as string[],
+    createElement(): { append: (css: string) => number } { return { append: (css: string) => document.kitRules.push(css) }; },
     fonts: {
       add: (face: FontFace) => added.push({ family: face.family, range: face.descriptors.unicodeRange }),
       load: async () => [{}],

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "writing-on-the-page",
-  "sourceHash": "f693e244a98f0f72f5ee9dcd07286b2e791f78b9f2148ac391104f8c89df0071",
+  "sourceHash": "fa5ad663c7bfce2b7708cd23346e3226631b4e7e8f48fa7c52eabf6be132aea8",
   "engine": {
-    "postext": "1.112.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.108",
-  "capturedAt": "2026-12-07T10:57:36.223Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:10.019Z",
   "variants": {
     "en": {
-      "hash8": "f435a409",
-      "vdtHash": "8303b5420752e1b08264a15b5d41139f3d06feff",
+      "hash8": "57923c11",
+      "vdtHash": "8cd6427c2b22312c938cfa52d397516072f29f2f",
       "timings": {
-        "importMs": 1175,
+        "importMs": 201,
         "fontsMs": 1,
-        "buildMs": 370,
-        "totalMs": 2194,
+        "buildMs": 905,
+        "totalMs": 2879,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1520,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99486,
+          "bytes": 99504,
           "alt": "Opening page 1: The second draft."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1520,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 127302,
+          "bytes": 127208,
           "alt": "Page 2: CUT BEFORE YOU POLISH."
         }
       ],
@@ -93,14 +93,14 @@
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 73708
+          "bytes": 73736
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 73730
+          "bytes": 73714
         }
       ],
       "og": {
@@ -260,18 +260,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 6.1 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.108: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "f6066250",
-      "vdtHash": "fbd86855fb6d61450d8ab51ea58772ac7b830435",
+      "hash8": "470c4f77",
+      "vdtHash": "599d94c7e5470ae68d16a7f43fc28f6d1a261002",
       "timings": {
-        "importMs": 1177,
+        "importMs": 237,
         "fontsMs": 0,
-        "buildMs": 367,
-        "totalMs": 2196,
+        "buildMs": 918,
+        "totalMs": 2546,
         "builds": 1
       },
       "specimen": {
@@ -303,7 +313,7 @@
           "h": 1520,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103982,
+          "bytes": 104004,
           "alt": "Página de apertura 1: El segundo borrador."
         },
         {
@@ -314,7 +324,7 @@
           "h": 1520,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 128006,
+          "bytes": 128000,
           "alt": "Página 2: CORTA ANTES DE PULIR."
         }
       ],
@@ -341,21 +351,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 67978
+          "bytes": 67966
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 70414
+          "bytes": 70356
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 74794
+          "bytes": 74824
         }
       ],
       "og": {
@@ -500,7 +510,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.75
+          "worst": 1.74
         },
         "raggedLines": {
           "count": 0
@@ -515,6 +525,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 6.8 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.108: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
