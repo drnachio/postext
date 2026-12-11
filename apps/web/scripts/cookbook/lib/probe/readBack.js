@@ -85,6 +85,15 @@ function causeOf(engine, opened, index, held, penText) {
  * faces are the ones the pen loaded. `skipped` when the engine cannot read
  * a bundle back, `error` when the bundle does not open or lay out.
  */
+/** An engine that measures text from the font files (1.119 on, #1945):
+ *  a bundle is then laid out as the Sandbox lays it out, with the files of
+ *  the faces it sets measured (`withLoadedFonts`), not with the canvas of
+ *  a page whose pen laid out in a worker. */
+export function measuresFromFiles(engine) {
+  const [major, minor] = String(engine?.POSTEXT_VERSION ?? '').split('.').map(Number);
+  return typeof engine?.withLoadedFonts === 'function' && (major > 1 || (major === 1 && minor >= 119));
+}
+
 export async function readBundleBack(engine, bytes, penDocs, held = []) {
   if (typeof engine?.openBundle !== 'function' || typeof engine?.buildBundle !== 'function') {
     return { skipped: 'the engine has no openBundle / buildBundle', chapters: [], extraWarnings: [] };
@@ -93,7 +102,9 @@ export async function readBundleBack(engine, bytes, penDocs, held = []) {
   let docs;
   try {
     opened = await engine.openBundle(bytes);
-    docs = await engine.buildBundle(opened);
+    docs = measuresFromFiles(engine)
+      ? await engine.withLoadedFonts(() => engine.buildBundle(opened))
+      : await engine.buildBundle(opened);
   } catch (error) {
     return { error: `${error?.message ?? error}`, chapters: [], extraWarnings: [] };
   }

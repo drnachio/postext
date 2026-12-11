@@ -282,6 +282,20 @@ describe("readBundleBack (#690)", () => {
     expect(back.extraWarnings).toEqual([]);
   });
 
+  it("lays the bundle out with its faces measured from their files on 1.119 on (#1945)", async () => {
+    const page = [{ label: "1", lines: ["One"] }];
+    const calls: string[] = [];
+    const engine = (version: string) => ({
+      POSTEXT_VERSION: version,
+      openBundle: async () => ({}),
+      buildBundle: () => { calls.push(`build ${version}`); return [doc(page)]; },
+      withLoadedFonts: async (build: () => unknown) => { calls.push(`fonts ${version}`); return build(); },
+    });
+    await readBundleBack(engine("1.119.0"), new Uint8Array(), [doc(page)]);
+    await readBundleBack(engine("1.118.0"), new Uint8Array(), [doc(page)]);
+    expect(calls).toEqual(["fonts 1.119.0", "build 1.119.0", "build 1.118.0"]);
+  });
+
   it("says where a chapter's layout parts from the pen's", async () => {
     const pen = [doc([{ label: "1", lines: ["One"] }]), doc([{ label: "2", lines: ["A balloon", "in Comic Neue"] }])];
     const bundle = [doc([{ label: "1", lines: ["One"] }]), doc([{ label: "2", lines: ["A balloon in", "Zen Antique"] }, { label: "3", lines: ["over"] }])];
