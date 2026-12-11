@@ -52,6 +52,7 @@ export type SettingsSectionId =
   | 'lineNumbers'
   | 'crossRefs'
   | 'citations'
+  | 'markdown'
   | 'cjk'
   | 'resource-types'
   | 'captionStyle'
@@ -179,6 +180,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'links', group: 'text', labelKey: 'linksSection', configKeys: ['links'] },
   { id: 'lineNumbers', group: 'text', labelKey: 'lineNumbersSection', configKeys: ['lineNumbers'] },
   { id: 'citations', group: 'text', labelKey: 'citationsSection', configKeys: ['citations'] },
+  // Which Markdown the book is read in (#1950): GitHub-flavoured or Postext's own.
+  { id: 'markdown', group: 'text', labelKey: 'markdownSection', configKeys: ['markdown'] },
   // The composition rules inside `bodyText` (see `sectionHasOverrides`).
   { id: 'composition', group: 'composition', labelKey: 'compositionSection', configKeys: ['bodyText'] },
   { id: 'headings', group: 'headings', labelKey: 'headings', configKeys: ['headings'] },

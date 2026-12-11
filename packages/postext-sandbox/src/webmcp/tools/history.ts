@@ -21,7 +21,7 @@ export function describeHistoryStep(state: SandboxState, step: HistoryStepInfo):
   if (step.kind === 'cover') return { kind: 'cover' };
   if (step.kind === 'group') {
     const chapters = step.chapterIds.map((id) => state.chapters.findIndex((c) => c.id === id) + 1).filter((n) => n > 0);
-    return { kind: step.source === 'find' ? 'replaceAll' : 'wordEdits', chapters, ...(step.resourceIds.length > 0 ? { resources: step.resourceIds } : {}) };
+    return { kind: step.source === 'find' ? 'replaceAll' : step.source === 'gfm' ? 'normalizeGfm' : 'wordEdits', chapters, ...(step.resourceIds.length > 0 ? { resources: step.resourceIds } : {}) };
   }
   return { kind: 'design', settings: step.paths };
 }

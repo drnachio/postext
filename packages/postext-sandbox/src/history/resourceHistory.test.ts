@@ -85,6 +85,17 @@ describe('resource steps of the history (#866)', () => {
     expect(env.get().resources).toHaveLength(0);
   });
 
+  it('records a new resource when the write says add, taking it out on undo and putting it back on redo (#1950)', () => {
+    const env = setup();
+    const added: Resource = { ...MAP, id: 'figure-1' };
+    env.dispatch({ type: 'UPSERT_RESOURCE', payload: added, history: { merge: false, add: true } });
+    expect(env.get().resources.map((r) => r.id)).toEqual(['mapa', 'figure-1']);
+    expect(env.history.undo()).toEqual({ kind: 'resource', resourceId: 'figure-1' });
+    expect(env.get().resources.map((r) => r.id)).toEqual(['mapa']);
+    expect(env.history.redo()).toEqual({ kind: 'resource', resourceId: 'figure-1' });
+    expect(env.get().resources.map((r) => r.id)).toEqual(['mapa', 'figure-1']);
+  });
+
   it('names the picture in the announcement', () => {
     expect(describeStep({ kind: 'resource', resourceId: 'mapa' }, { chapters: [] }, DEFAULT_LABELS)).toBe('marks of the picture mapa');
   });

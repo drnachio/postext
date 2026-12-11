@@ -48,7 +48,8 @@ export function describeStep(step: HistoryStepInfo, state: Pick<SandboxState, 'c
   if (step.kind === 'cover') return labels.historyStepCover;
   // The changes of an edited Word export (#1397), or of a replace-all over
   // the book, all at once.
-  if (step.kind === 'group') return step.source === 'find' ? labels.historyStepReplaceAll : labels.historyStepWordEdits;
+  // A chapter normalised to Postext syntax with the resources it made (#1950).
+  if (step.kind === 'group') return step.source === 'find' ? labels.historyStepReplaceAll : step.source === 'gfm' ? labels.historyStepNormalizeGfm : labels.historyStepWordEdits;
   // The Design panel sections of the settings it touched, by their names.
   const names: string[] = [];
   for (const key of step.keys) {

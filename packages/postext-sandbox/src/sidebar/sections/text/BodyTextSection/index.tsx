@@ -9,6 +9,7 @@ import { defaultDocumentLocale, withHyphenationLocale } from '../../../../contro
 import { JustificationSubsection, KashidaFields, RaggedBreakingSubsection } from './JustificationSubsection.js';
 import { BlockquoteSubsection } from './BlockquoteSubsection.js';
 import { VerseSubsection } from './VerseSubsection.js';
+import { SectionBreakSubsection } from './SectionBreakSubsection.js';
 import { RaggedHyphenationSubsection } from './HyphenationFields.js';
 import { TypeSample, bodySampleText } from '../../../settings/TypeSample.js';
 import { TypeMetrics } from '../../../editors/TypeMetrics.js';
@@ -460,6 +461,7 @@ export const BodyTextSection = memo(function BodyTextSection() {
       />
       <BlockquoteSubsection bodyText={bodyText} raw={raw} updateBodyText={updateBodyText} labels={labels} />
       <VerseSubsection bodyText={bodyText} raw={raw} updateBodyText={updateBodyText} labels={labels} />
+      <SectionBreakSubsection raw={raw} updateBodyText={updateBodyText} labels={labels} />
       <CollapsibleSection title={labels.bodyGroupReferences} sectionId="bodyText-references" variant="subsection">
         <ColorPicker
           label={labels.bodyReferenceColor}

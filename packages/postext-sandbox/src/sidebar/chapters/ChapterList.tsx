@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, GripVertical, MoreHorizontal, Palette, Pencil, Plus, Scissors, Trash2, Merge } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, Check, GripVertical, MoreHorizontal, Palette, Pencil, Plus, Replace, Scissors, Trash2, Merge } from 'lucide-react';
 import { chapterStyleIdOf, chapterStyleOf, isCjkLanguage } from 'postext';
-import { useBookContent, useBookPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
+import { useBookContent, useBookPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxStateGetter } from '../../context/SandboxContext.js';
 import { h1Count, newChapter, wordCount } from '../../book/chapterOps.js';
 import { chapterPageLabels } from '../../book/pagination.js';
 import { chapterMenuEntries, partLabel } from '../../book/chapterMenu.js';
@@ -13,7 +13,11 @@ import { minimalChange } from '../../book/textChanges.js';
 import { generateChapterId } from '../../storage/projects.js';
 import { defaultDocumentLocale } from '../../controls/language/hyphenation.js';
 import { formatNumber } from '../../controls/inputs/units.js';
-import { ConfirmPopover, IconButton, ListRow, Menu, MenuItem, MenuSeparator, cn } from '../../ui/index.js';
+import { ConfirmPopover, IconButton, ListRow, Menu, MenuItem, MenuSeparator, announce, cn } from '../../ui/index.js';
+import { chapterGfmNormalization, hasGfmToNormalize, writeGfmNormalization, type ChapterGfmNormalization } from '../../book/normalizeGfm.js';
+import { chapterText } from '../../history/historyHelpers.js';
+import { activeHistory } from '../../history/sandboxHistory.js';
+import type { SandboxLabels } from '../../types/index.js';
 import { useRowDrag, type RowDragHandleProps } from './useRowDrag.js';
 
 /** Adds a chapter at the end of the book (the Chapters panel's header). */
@@ -136,7 +140,27 @@ function ChapterRow({ chapter, index, total, isActive, number, pages, part, part
   const [draft, setDraft] = useState(chapter.title);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const openConfirmRef = useRef<((el?: Element | null) => void) | null>(null);
-  const [confirm, setConfirm] = useState<{ message: string; action: () => void } | null>(null);
+  const [confirm, setConfirm] = useState<{ message: ReactNode; action: () => void; confirmLabel?: string } | null>(null);
+  const getState = useSandboxStateGetter();
+  // What "Normalise to Postext" would rewrite (#1950), read when the menu
+  // opens rather than on every keystroke.
+  const [gfm, setGfm] = useState<{ from: string; n: ChapterGfmNormalization | null } | null>(null);
+  const readGfm = () => {
+    const s = getState();
+    const from = chapterText(s, chapter.id) ?? chapter.markdown;
+    const entry = { from, n: chapterGfmNormalization(from, s.resources, s.config) };
+    setGfm(entry);
+    return entry;
+  };
+  const normalize = () => {
+    const s = getState();
+    const current = chapterText(s, chapter.id) ?? chapter.markdown;
+    // The text may have changed since the menu opened.
+    const { from, n } = gfm && gfm.from === current ? gfm : readGfm();
+    if (!hasGfmToNormalize(n)) return;
+    if (!writeGfmNormalization(dispatch, activeHistory(), { chapterId: chapter.id, activeChapterId: s.activeChapterId, from, current }, n)) return;
+    announce([labels.chapterNormalizeGfmDone, gfmCounts(labels, n), ...(n.unresolved.length > 0 ? [gfmUnresolved(labels, n)] : [])].join(' '));
+  };
 
   const startRename = () => {
     setDraft(chapter.title);
@@ -176,8 +200,8 @@ function ChapterRow({ chapter, index, total, isActive, number, pages, part, part
   };
   const subtitle = `${pagesText} · ${(cjk ? labels.chapterCharacters : labels.chapterWords).replace('__n__', formatNumber(words, uiLocale))}${setIn ? ` · ${style?.name ?? setIn}` : ''}`;
 
-  const ask = (message: string, action: () => void) => {
-    setConfirm({ message, action });
+  const ask = (message: ReactNode, action: () => void, confirmLabel?: string) => {
+    setConfirm({ message, action, ...(confirmLabel ? { confirmLabel } : {}) });
     // The menu has closed by now; anchor the confirmation to its button.
     openConfirmRef.current?.(menuButtonRef.current);
   };
@@ -250,12 +274,13 @@ function ChapterRow({ chapter, index, total, isActive, number, pages, part, part
         title={title}
         subtitle={subtitle}
         actions={
-          <ConfirmPopover message={confirm?.message ?? ''} onConfirm={() => confirm?.action()}>
+          <ConfirmPopover message={confirm?.message ?? ''} onConfirm={() => confirm?.action()} {...(confirm?.confirmLabel ? { confirmLabel: confirm.confirmLabel } : {})}>
             {({ open }) => {
               openConfirmRef.current = open;
               return (
                 <Menu
                   trigger={<IconButton ref={menuButtonRef} label={labels.rowMoreActions.replace('__name__', chapter.title)} icon={<MoreHorizontal size={13} />} tooltip={false} />}
+                  onOpenChange={(open) => { if (open) readGfm(); }}
                 >
                   <MenuItem icon={<Pencil size={13} />} onClick={startRename}>{labels.chapterRename}</MenuItem>
                   <MenuItem icon={<ArrowUp size={13} />} disabled={index === 0} onClick={() => dispatch({ type: 'MOVE_CHAPTER', payload: { id: chapter.id, to: index - 1 } })}>
@@ -304,6 +329,27 @@ function ChapterRow({ chapter, index, total, isActive, number, pages, part, part
                   >
                     {labels.chapterMergePrevious}
                   </MenuItem>
+                  {/* GitHub-flavoured Markdown rewritten in Postext's own
+                      syntax (#1950): offered when there is some to rewrite. */}
+                  <MenuItem
+                    icon={<Replace size={13} />}
+                    disabled={!hasGfmToNormalize(gfm?.n ?? null)}
+                    onClick={() => {
+                      const n = gfm?.n ?? null;
+                      if (!hasGfmToNormalize(n)) return;
+                      ask(
+                        <>
+                          <span className="block">{labels.chapterNormalizeGfmConfirm}</span>
+                          <span className="mt-1 block" style={{ fontVariantNumeric: 'tabular-nums' }}>{gfmCounts(labels, n)}</span>
+                          {n.unresolved.length > 0 && <span className="mt-1 block">{gfmUnresolved(labels, n)}</span>}
+                        </>,
+                        normalize,
+                        labels.chapterNormalizeGfmApply,
+                      );
+                    }}
+                  >
+                    {labels.chapterNormalizeGfm}
+                  </MenuItem>
                   <MenuSeparator />
                   <MenuItem
                     icon={<Trash2 size={13} />}
@@ -321,4 +367,17 @@ function ChapterRow({ chapter, index, total, isActive, number, pages, part, part
       />
     </li>
   );
+}
+
+/** What a normalisation rewrites, counted (#1950). */
+function gfmCounts(labels: SandboxLabels, n: ChapterGfmNormalization): string {
+  return labels.chapterNormalizeGfmCounts
+    .replace('__tables__', String(n.tables))
+    .replace('__images__', String(n.images))
+    .replace('__links__', String(n.links));
+}
+
+/** The images whose address names no picture of the book: left as written. */
+function gfmUnresolved(labels: SandboxLabels, n: ChapterGfmNormalization): string {
+  return labels.chapterNormalizeGfmUnresolved.replace('__srcs__', n.unresolved.join(', '));
 }

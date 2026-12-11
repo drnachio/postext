@@ -6,7 +6,7 @@ import { useSandbox, useSandboxWarnings } from '../context/SandboxContext.js';
 import { ListRow, IconButton, PanelHeader, PanelBody, EmptyState, Collapsible, cn } from '../ui/index.js';
 import { warningAnchor } from '../warnings/anchorTarget.js';
 import { requestAnchorEditor } from '../panels/resources/marks/anchorEditorRequest.js';
-import { isAcceptedWarning, WARNING_CATEGORY_ORDER, warningCategory, type WarningCategory } from '../warnings/categories.js';
+import { isAcceptedWarning, isNoteWarning, WARNING_CATEGORY_ORDER, warningCategory, type WarningCategory } from '../warnings/categories.js';
 import type { WarningPayload, Warning } from '../warnings/types.js';
 import type { SandboxLabels } from '../types/index.js';
 import { fill } from '../print/fillTokens.js';
@@ -156,7 +156,9 @@ export function WarningsPanel() {
   // The contrast pairs `contrast.allow` accepts (#1124) are listed after
   // the rest, in a group of their own, and not counted.
   const accepted = warnings.filter(isAcceptedWarning);
-  const open = accepted.length > 0 ? warnings.filter((w) => !isAcceptedWarning(w)) : warnings;
+  // So are the notes (#1950): what GitHub-flavoured Markdown was read as.
+  const notes = warnings.filter(isNoteWarning);
+  const open = accepted.length > 0 || notes.length > 0 ? warnings.filter((w) => !isAcceptedWarning(w) && !isNoteWarning(w)) : warnings;
   const listed = composedBook ? open.filter((w) => !isComposedCheckKind(w.payload.kind)) : open;
   const groups = WARNING_CATEGORY_ORDER
     .map((category) => ({ category, items: listed.filter((w) => warningCategory(w.payload.kind) === category) }))
@@ -196,6 +198,15 @@ export function WarningsPanel() {
             {accepted.map((w) => (
               <li key={w.id}>
                 <WarningItem warning={w} labels={labels} locale={state.locale} multiChapter={multiChapter} onClick={handleClick} onAnchor={handleAnchor} />
+              </li>
+            ))}
+          </WarningGroup>
+        )}
+        {notes.length > 0 && (
+          <WarningGroup title={labels.warningsGroupNotes} count={notes.length}>
+            {notes.map((w) => (
+              <li key={w.id}>
+                <WarningItem warning={w} labels={labels} locale={state.locale} multiChapter={multiChapter} onClick={handleClick} />
               </li>
             ))}
           </WarningGroup>
