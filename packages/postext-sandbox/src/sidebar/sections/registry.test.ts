@@ -6,7 +6,7 @@ describe('settings registry', () => {
   it('lists every section exactly once', () => {
     const ids = SETTINGS_SECTIONS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(60);
+    expect(ids).toHaveLength(63);
     expect(SETTINGS_GROUPS).toHaveLength(17);
   });
   it('puts the writing system right after the page, with its two sections', () => {

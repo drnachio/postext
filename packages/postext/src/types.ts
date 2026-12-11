@@ -19,6 +19,7 @@ export type * from './types/text/verse.js';
 export type * from './types/text/code.js';
 export type * from './types/resources/tableStyles.js';
 export type * from './types/resources/scoreStyles.js';
+export type * from './types/resources/diagrams.js';
 export type * from './types/resources/diagramStyles.js';
 export type * from './types/text/paragraphStyles.js';
 export type * from './types/boxes/calloutParts.js';

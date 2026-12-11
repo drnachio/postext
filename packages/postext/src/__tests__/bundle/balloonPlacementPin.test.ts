@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CONFIG_VERSION, migrateBundleConfig, migrateConfig, pinLegacyBalloonPlacement, pinLegacySlashBreaks, pinLegacyHtmlViewerBreaking, pinLegacyMarkdown } from '../../bundle/configVersion.js';
+import { CONFIG_VERSION, migrateBundleConfig, migrateConfig, pinLegacyBalloonPlacement, pinLegacySlashBreaks, pinLegacyHtmlViewerBreaking, pinLegacyMarkdown, pinLegacyDiagramFences } from '../../bundle/configVersion.js';
 import { stripConfigDefaults } from '../../defaults/index.js';
 import { resolveAllConfig } from '../../pipeline/config.js';
 import type { PostextConfig } from '../../types.js';
@@ -48,12 +48,12 @@ describe('pinLegacyBalloonPlacement (#728)', () => {
     // stamped 18 the slash breaks alone. Every one before 22 also takes the
     // line breaker of the HTML viewer (#1400), and every one before 23 the
     // Markdown reading of its time (#1950); one stamped 23 is read as it is.
-    expect(migrateConfig(current, 12)).toEqual(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ bodyText: { shapingLanguage: 'host', breakAfterSlashes: false }, unorderedLists: { taskBox: 'character' }, markStyles: [{ id: 'mark', name: 'Mark', borderRadius: { value: 0.2, unit: 'em' } }], scoreStyle: { enabled: false } })));
-    expect(migrateConfig(current, 13)).toEqual(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...current, bodyText: { shapingLanguage: 'host', breakAfterSlashes: false }, markStyles: [{ id: 'mark', name: 'Mark', borderRadius: { value: 0.2, unit: 'em' } }], scoreStyle: { enabled: false } })));
-    expect(migrateConfig(current, 14)).toEqual(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...pinLegacySlashBreaks(current), markStyles: [{ id: 'mark', name: 'Mark', borderRadius: { value: 0.2, unit: 'em' } }], scoreStyle: { enabled: false } })));
-    expect(migrateConfig(current, 18)).toEqual(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...pinLegacySlashBreaks(current), scoreStyle: { enabled: false } })));
-    expect(migrateConfig(current, 19)).toEqual(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...current, scoreStyle: { enabled: false } })));
-    expect(migrateConfig(current, 20)).toEqual(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking(current)));
+    expect(migrateConfig(current, 12)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ bodyText: { shapingLanguage: 'host', breakAfterSlashes: false }, unorderedLists: { taskBox: 'character' }, markStyles: [{ id: 'mark', name: 'Mark', borderRadius: { value: 0.2, unit: 'em' } }], scoreStyle: { enabled: false } }))));
+    expect(migrateConfig(current, 13)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...current, bodyText: { shapingLanguage: 'host', breakAfterSlashes: false }, markStyles: [{ id: 'mark', name: 'Mark', borderRadius: { value: 0.2, unit: 'em' } }], scoreStyle: { enabled: false } }))));
+    expect(migrateConfig(current, 14)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...pinLegacySlashBreaks(current), markStyles: [{ id: 'mark', name: 'Mark', borderRadius: { value: 0.2, unit: 'em' } }], scoreStyle: { enabled: false } }))));
+    expect(migrateConfig(current, 18)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...pinLegacySlashBreaks(current), scoreStyle: { enabled: false } }))));
+    expect(migrateConfig(current, 19)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking({ ...current, scoreStyle: { enabled: false } }))));
+    expect(migrateConfig(current, 20)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(pinLegacyHtmlViewerBreaking(current))));
     expect(migrateConfig(current, CONFIG_VERSION)).toBe(current);
     expect(resolveAllConfig(current).comics?.lettering.strictPlacement ?? true).toBe(true);
     expect(resolveAllConfig({ comics: {} }).comics!.lettering.strictPlacement).toBe(true);

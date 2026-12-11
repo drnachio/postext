@@ -1,0 +1,227 @@
+{/* docs/diagrams-ja.mdx */}
+
+export const metadata = {
+  title: 'ダイアグラムとグラフ',
+  sidebarTitle: 'ダイアグラムとグラフ',
+  description: 'フローチャート、シーケンス図、状態遷移図、クラス図、ER 図、円グラフ・XY グラフ・四象限チャートを Mermaid で記述する方法。Postext は本の書体で描画し、段幅に合わせ、図として番号を振り、体裁を設定から決めます',
+  lang: 'ja',
+  lastUpdated: '2026-12-11',
+  readingTime: '10分',
+  order: 38,
+  plainSummary: "このページでは、Postext の本にダイアグラムやグラフをテキストで書いて入れる方法を説明します。コードフェンスの中に Mermaid という言語で図を書くと、Postext が本の書体と色で描きます。キャプションのある図は図版と同じく番号が付き、キャプションのない図は書いた位置にそのまま置かれます。すべての図の見た目は設定の一つのセクションで決まり、テーマ、クラス、図の種類ごとの設定を使えます。最後に、Postext が出す警告と、この最初の版でできないことをまとめています。",
+};
+
+# ダイアグラムとグラフ
+
+**図はテキストで書き、見た目は本が決めます。**
+
+フローチャートやグラフを画像として本に貼ると、作ったツールの書体、色、大きさがそのまま残ります。本の書体やメインカラーを変えれば、どの画像も本と合わなくなります。Postext ではダイアグラムは章の中のテキストで、[Mermaid](https://mermaid.js.org) という言語で書きます。描画はレイアウトのときに行われ、本の書体で、段の幅に合わせ、テーマの色で描かれます。テーマを変えれば、本の中のすべての図が一緒に変わります。
+
+````markdown
+```mermaid {caption="注文の処理の流れ" #fig:order}
+flowchart TD
+  A[注文を受ける] --> B{在庫あり？}
+  B -->|はい| C[梱包して発送]
+  B -->|いいえ| D[仕入れ先に発注]
+  D --> C
+```
+````
+
+図の描画は Postext 自身のレイアウトエンジンが行います。ブラウザーも Mermaid のランタイムも使わず、追加のダウンロードもありません。どの出力（キャンバス、HTML、PDF、EPUB）でもベクターで描かれるので、どれだけ拡大しても、印刷しても鮮明です。
+
+## 描ける図
+
+<table>
+  <thead>
+    <tr>
+      <th>Mermaid の種類</th>
+      <th>1 行目</th>
+      <th>描くもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>フローチャート</td><td><code>flowchart TD</code>、<code>graph LR</code></td><td>Mermaid のあらゆる形の箱、ラベル付きの矢印、連鎖や分岐する辺、サブグラフ</td></tr>
+    <tr><td>シーケンス図</td><td><code>sequenceDiagram</code></td><td>参加者とアクター、メッセージ、アクティベーション、ノート、<code>loop</code>・<code>alt</code>・<code>opt</code>・<code>par</code>・<code>critical</code> の各フラグメント、自動番号</td></tr>
+    <tr><td>状態遷移図</td><td><code>stateDiagram-v2</code></td><td>状態、開始と終了、複合状態、選択、フォークとジョイン、ノート</td></tr>
+    <tr><td>クラス図</td><td><code>classDiagram</code></td><td>メンバーを持つクラス、多重度付きの関係、名前空間、アノテーション</td></tr>
+    <tr><td>ER 図</td><td><code>erDiagram</code></td><td>属性とキーを持つエンティティ、鳥の足記法の関係</td></tr>
+    <tr><td>円グラフ</td><td><code>pie</code></td><td>割合付きの扇形。表記は本の言語に従います（スペイン語では <code>52 %</code>、英語では <code>52%</code>）</td></tr>
+    <tr><td>XY グラフ</td><td><code>xychart-beta</code></td><td>目盛り付きの軸に並ぶ棒と折れ線の系列</td></tr>
+    <tr><td>四象限チャート</td><td><code>quadrantChart</code></td><td>点と軸ラベルを持つ四つの象限</td></tr>
+  </tbody>
+</table>
+
+これ以外の Mermaid の種類（ガントチャート、タイムライン、マインドマップ、Git グラフなど）はまだ描けません。空の枠が印刷され、警告がその種類を知らせます。代わりにソースをコードとして印刷したいときは、フェンスに `{listing}` を付けてください。
+
+## 図の書き方
+
+言語が `mermaid` のコードフェンスがダイアグラムになります。言語名の後の波括弧に属性を書くと、ほかのリソースと同じように配置を指定できます。
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>caption="…"</code></td><td>キャプション。キャプションのある図は番号付きの図（または <code>diagrams.resourceType</code> が指定する種類）になり、図版と同じようにフロートします</td></tr>
+    <tr><td><code>#fig:id</code> または <code>id=…</code></td><td><code>:ref</code> で参照するときの ID。指定しなければソースから作られます</td></tr>
+    <tr><td><code>type=…</code></td><td>別のリソースの種類で番号を振ります（<code>type=scheme</code>）</td></tr>
+    <tr><td><code>placement=…</code></td><td>ほかのリソースと同じく <code>here</code>、<code>top</code>、<code>bottom</code>、<code>auto</code>、<code>paragraph</code></td></tr>
+    <tr><td><code>size=page</code></td><td>一つの段ではなく版面全体の幅に広げます</td></tr>
+    <tr><td><code>width=60%</code></td><td>段幅に対する割合、または長さ（<code>8cm</code>）</td></tr>
+    <tr><td><code>align=…</code></td><td>段より狭いときの揃え。<code>left</code>、<code>center</code>、<code>right</code></td></tr>
+    <tr><td><code>alt="…"</code></td><td>スクリーンリーダーが読み上げる文。指定しなければ、Postext が図の内容（箱と矢印、扇形とその値）から説明文を作ります</td></tr>
+    <tr><td><code>theme=…</code></td><td>この図だけ別のテーマで描きます</td></tr>
+    <tr><td><code>listing</code></td><td>ブロックをコードのまま残し、図ではなくコードリストとして印刷します</td></tr>
+  </tbody>
+</table>
+
+キャプションのない図には番号が付かず、`placement: here` の画像と同じように書いた位置に置かれます。
+
+````markdown
+リクエストの流れは :ref[fig:login] のとおりです。
+
+```mermaid {caption="サインイン" #fig:login size=page}
+sequenceDiagram
+  autonumber
+  Browser->>Server: POST /login
+  Server->>Database: ユーザーを検索
+  Database-->>Server: ユーザーの行
+  Server-->>Browser: セッション Cookie
+```
+````
+
+ダイアグラムは画像や表と同じように本のリソースとして保存することもできます。`kind: 'diagram'` のリソースに `diagram: { format: 'mermaid', source, theme? }` を持たせ、`::resource` の行で配置します。キャプション、番号、配置はそのリソースの設定に従います。
+
+## 段幅に合わせる
+
+図はラベルの文字が必要とする大きさで、本文と同じ文字サイズで描かれます。`diagrams.fit: 'column'`（既定）では、段より広い図は段幅まで縮小されます。縮小率が `diagrams.minScale`（0.75）を下回ると警告が出ます。その場合は `size=page` でページ幅に広げるか、図を二つに分けるか、向きを変えてください（`LR` ではなく `flowchart TD`）。`fit: 'natural'` にすると、どの図も本来の大きさのままになります。
+
+`diagrams.print` は、縮小後に許される最も細い線（`minStrokeWidth`、0.25 pt）と最も小さい文字（`minTextSize`、6 pt）を決めます。どちらかを下回ると、警告がどちらかを知らせます。
+
+## 図の見た目
+
+見た目の各キーは層になっていて、それぞれの層は自分で指定しない値を下の層から受け継ぎます。
+
+1. **テーマ**（`diagrams.theme`）。組み込みのテーマは `book`（既定。本文の書体、本文の色、細い線、塗りなし）、`classic`、`ink`（黒い線だけ。1 色刷り向け）、`blueprint`、`sketch`（手描き風の線。何度ビルドしても同じ形）です。Mermaid 本来のテーマも `mermaid-default`、`mermaid-neutral`、`mermaid-dark`、`mermaid-forest`、`mermaid-base` として用意してあり、Web ページと同じ見た目の図にしたい本で使えます。
+2. `diagrams` にある本全体の設定：`font`、`node`、`edge`、`group`、`note`、`spacing`、`textColor`、`background`、`palette`。
+3. 図の種類ごとの設定：`diagrams.types.flowchart`、`diagrams.types.pie` など。
+
+```json
+"diagrams": {
+  "theme": "book",
+  "font": { "family": "body", "size": { "value": 0.85, "unit": "em" } },
+  "node": { "fill": { "hex": "#f4f1ea", "model": "hex" }, "radius": { "value": 2, "unit": "pt" } },
+  "edge": { "routing": "orthogonal", "arrowHead": "open" },
+  "types": {
+    "sequence": { "edge": { "routing": "straight" } },
+    "pie": { "palette": [{ "hex": "#1f3a5f", "model": "hex" }, { "hex": "#c97b2a", "model": "hex" }] }
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>決めるもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>font</code></td><td><code>family</code>（本文の書体なら <code>body</code>、コードリストの書体なら <code>mono</code>、または本にある任意のファミリー）、<code>size</code>、<code>labelSize</code>、<code>titleSize</code>、<code>weight</code>、<code>titleWeight</code></td></tr>
+    <tr><td><code>node</code></td><td>箱：<code>fill</code>（または <code>none</code>）、<code>stroke</code>、<code>strokeWidth</code>、<code>radius</code>、<code>paddingX</code>、<code>paddingY</code>、ラベルが折り返す前の <code>maxWidth</code>、<code>textColor</code>、<code>shadow</code>、<code>dash</code></td></tr>
+    <tr><td><code>edge</code></td><td>線：<code>color</code>、<code>width</code>、<code>routing</code>（<code>orthogonal</code>、<code>spline</code>、<code>straight</code>）、<code>cornerRadius</code>、<code>arrowHead</code>（<code>filled</code>、<code>open</code>、<code>line</code>）、<code>capSize</code>、<code>labelBackground</code>、<code>textColor</code></td></tr>
+    <tr><td><code>group</code></td><td>サブグラフ、複合状態、名前空間、フラグメント：<code>fill</code>、<code>stroke</code>、<code>strokeWidth</code>、<code>textColor</code>、<code>padding</code>、<code>radius</code>、<code>dash</code>、<code>titleAlign</code></td></tr>
+    <tr><td><code>note</code></td><td>ノート：<code>fill</code>、<code>stroke</code>、<code>textColor</code></td></tr>
+    <tr><td><code>spacing</code></td><td><code>node</code>（同じ列の箱どうしの間隔）と <code>rank</code>（列どうしの間隔）</td></tr>
+    <tr><td><code>textColor</code>、<code>background</code></td><td>タイトルと軸の色、図全体の背景</td></tr>
+    <tr><td><code>palette</code></td><td>円グラフの扇形とグラフの系列の色（順番どおり）</td></tr>
+  </tbody>
+</table>
+
+`diagramStyle.singleInk` がオンのときは、本のほかの図と同じく、ダイアグラムもその 1 色の濃淡で描かれます。
+
+### 本独自のテーマ
+
+`diagramThemes` でテーマを追加できます。それぞれ別のテーマ（`extends`、既定は `book`）をもとに、違う部分だけを指定します。`diagrams.theme` で本全体に、またはフェンスの `theme=…` で一つの図に使います。
+
+```json
+"diagramThemes": [
+  {
+    "id": "handout",
+    "name": "Handout",
+    "extends": "sketch",
+    "grid": { "color": { "hex": "#dde3ea", "model": "hex" }, "step": { "value": 4, "unit": "mm" } },
+    "node": { "fill": "none" }
+  }
+]
+```
+
+テーマには `sketch`、`grid`、`classes`、`types`、`sourceStyles` も持たせられます。
+
+### クラス：意味で色を付ける
+
+図の中でクラスを指定し（`A:::critical`、`class A,B critical`、または `classDef critical` の行）、そのクラスの見た目は本が `diagrams.classes` で決めます。色は本の側にあるので、同じ図が 1 色刷りの版でも 4 色刷りの版でも正しく印刷されます。
+
+```json
+"diagrams": {
+  "classes": [
+    { "id": "critical", "name": "Critical step", "node": { "stroke": { "hex": "#b3261e", "model": "hex" }, "fontWeight": 600 } },
+    { "id": "optional", "edge": { "dash": true } }
+  ]
+}
+```
+
+クラスは、箱には `fill`、`stroke`、`strokeWidth`、`textColor`、`dash`、`fontWeight` を、線には `color`、`width`、`dash` を指定できます。
+
+### 図の中に書かれた色
+
+Mermaid では図の中で色を指定できます。`style A fill:#f9f`、`classDef` の色、`%%{init}%%` ヘッダーなどです。これらの扱いは `diagrams.sourceStyles` で決めます。
+
+- `classes`（既定）：クラス名は残り、本がそのクラスに与えた見た目になります。図の中に書かれた色は警告付きで無視されるので、よそからコピーした図が独自の配色を本に持ち込むことはありません。
+- `ignore`：警告なしで無視します。
+- `honour`：書かれたとおりに描きます。
+
+## 機能を切る
+
+`diagrams.enabled: false` にすると、`mermaid` ブロックはすべてコードとして印刷されます。この機能より前に保存された本（設定ルール 23 以前）で本文に `mermaid` ブロックがあるものは `enabled: false` で開かれ、以前と同じレイアウトになります。図を描くにはオンにしてください。
+
+## 警告
+
+問題はそれぞれ、図の ID と `problem` を持つ `diagram` 警告として報告されます。
+
+<table>
+  <thead>
+    <tr>
+      <th>問題</th>
+      <th>出るとき</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>syntaxError</code></td><td>読めない行があって無視された、またはまったく読めなかった</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>Postext がまだ描けない Mermaid の種類</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>図の中に書かれた色が無視された（<code>sourceStyles: 'classes'</code>）</td></tr>
+    <tr><td><code>unknownClass</code></td><td><code>diagrams.classes</code> のどの項目にもないクラス</td></tr>
+    <tr><td><code>unknownTheme</code></td><td>組み込みにも <code>diagramThemes</code> にもない <code>theme=…</code></td></tr>
+    <tr><td><code>chartDataMissing</code></td><td>値のないグラフ</td></tr>
+    <tr><td><code>scaled</code></td><td>段に収めるために <code>diagrams.minScale</code> より小さく縮小された</td></tr>
+    <tr><td><code>hairline</code>、<code>textTooSmall</code></td><td>縮小後の線や文字が <code>diagrams.print</code> の値を下回った</td></tr>
+  </tbody>
+</table>
+
+## Sandbox では
+
+設定は **図と表 › ダイアグラム**、**図のクラス**、**図のテーマ** にあります。どの項目も、自分で指定するまではテーマの値を表示します。図の種類ごとの見た目は、ダイアグラムのセクションの下で種類を選んで設定します。
+
+## 開発者向け
+
+`renderDiagram(source, options)` は Mermaid のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` はモデルを、`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。
+
+## この版の制限
+
+- 描けるのは上の表にある Mermaid の種類だけです。
+- 図は印刷用の図として一度だけ描かれます。アニメーション、クリックでの移動、ドラッグでの編集はありません。
+- レイアウトは Postext 独自のものです。Mermaid の向き、順序、グループには従いますが、箱の位置は Mermaid の Web レンダラーとまったく同じにはなりません。
+- 図が段やページをまたいで分割されることはありません。縦に長い図は 1 ページに収めるか、二つに分けてください。

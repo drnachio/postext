@@ -1,0 +1,227 @@
+{/* docs/diagrams-ru.mdx */}
+
+export const metadata = {
+  title: 'Диаграммы и графики',
+  sidebarTitle: 'Диаграммы и графики',
+  description: 'Блок-схемы, диаграммы последовательности, состояний, классов и «сущность — связь», а также круговые диаграммы, графики XY и квадранты пишутся на Mermaid; Postext рисует их шрифтами книги, вписывает в колонку, нумерует как рисунки и оформляет по настройкам',
+  lang: 'ru',
+  lastUpdated: '2026-12-11',
+  readingTime: '10 min',
+  order: 38,
+  plainSummary: "На этой странице рассказано, как добавить в книгу Postext диаграммы и графики, записав их текстом. Диаграмма пишется на языке Mermaid в огороженном блоке кода, а Postext рисует её шрифтами и цветами книги. Диаграмма с подписью нумеруется как рисунок, а без подписи остаётся там, где вы её написали. Вид всех диаграмм задаётся в одном разделе настроек: там есть темы, классы и параметры для каждого типа диаграмм. В конце страницы перечислены предупреждения Postext и ограничения этой первой версии.",
+};
+
+# Диаграммы и графики
+
+**Пишите диаграмму текстом, а как она выглядит, решает книга.**
+
+Блок-схема или график, вставленные в книгу картинкой, сохраняют шрифты, цвета и размер программы, в которой их сделали. Смените гарнитуру книги или её основной цвет, и каждая такая картинка выбьется из общего вида. В Postext диаграмма — это текст в главе, написанный на языке [Mermaid](https://mermaid.js.org), а Postext рисует её при вёрстке: шрифтами книги, по ширине её колонки, в цветах её темы. Смените тему, и вместе с ней изменятся все диаграммы книги.
+
+````markdown
+```mermaid {caption="Как обрабатывается заказ" #fig:order}
+flowchart TD
+  A[Заказ получен] --> B{Есть на складе?}
+  B -->|да| C[Упаковать и отправить]
+  B -->|нет| D[Заказать у поставщика]
+  D --> C
+```
+````
+
+Postext рисует диаграммы сам, своим движком вёрстки: без браузера, без среды выполнения Mermaid и без дополнительных загрузок. Рисунок векторный во всех выводах (холст, HTML, PDF, EPUB), поэтому он остаётся чётким при любом масштабе и в печати.
+
+## Что можно нарисовать
+
+<table>
+  <thead>
+    <tr>
+      <th>Тип Mermaid</th>
+      <th>Первая строка</th>
+      <th>Что рисует</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Блок-схема</td><td><code>flowchart TD</code>, <code>graph LR</code></td><td>Блоки всех форм Mermaid, стрелки с подписями, цепочки и веера связей, подграфы</td></tr>
+    <tr><td>Последовательность</td><td><code>sequenceDiagram</code></td><td>Участники и действующие лица, сообщения, активации, заметки, фрагменты <code>loop</code>, <code>alt</code>, <code>opt</code>, <code>par</code> и <code>critical</code>, автонумерация</td></tr>
+    <tr><td>Состояния</td><td><code>stateDiagram-v2</code></td><td>Состояния, начало и конец, составные состояния, выбор, разветвления и слияния, заметки</td></tr>
+    <tr><td>Классы</td><td><code>classDiagram</code></td><td>Классы с членами, связи с кратностями, пространства имён, аннотации</td></tr>
+    <tr><td>«Сущность — связь»</td><td><code>erDiagram</code></td><td>Сущности с атрибутами и ключами, связи в нотации «воронья лапка»</td></tr>
+    <tr><td>Круговая</td><td><code>pie</code></td><td>Секторы с их долей, на языке книги (<code>52 %</code> по-испански, <code>52%</code> по-английски)</td></tr>
+    <tr><td>График XY</td><td><code>xychart-beta</code></td><td>Ряды столбцов и линий на оси с делениями</td></tr>
+    <tr><td>Квадранты</td><td><code>quadrantChart</code></td><td>Четыре квадранта с точками и подписями осей</td></tr>
+  </tbody>
+</table>
+
+Диаграмма другого типа Mermaid (Ганта, временная шкала, ментальная карта, граф Git и прочие) пока не рисуется: на её месте печатается пустая рамка, а предупреждение называет её тип. Пометьте блок `{listing}`, чтобы вместо этого напечатать её исходный текст как код.
+
+## Как написать диаграмму
+
+Огороженный блок с языком `mermaid` становится диаграммой. Атрибуты в фигурных скобках после языка задают её размещение, так же как у других ресурсов:
+
+<table>
+  <thead>
+    <tr>
+      <th>Атрибут</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>caption="…"</code></td><td>Подпись. Диаграмма с подписью — это нумерованный рисунок (или ресурс того типа, что указан в <code>diagrams.resourceType</code>), и она плавает, как рисунки</td></tr>
+    <tr><td><code>#fig:id</code> или <code>id=…</code></td><td>Идентификатор, по которому на неё ссылается <code>:ref</code>. Без него идентификатор строится по исходному тексту</td></tr>
+    <tr><td><code>type=…</code></td><td>Нумеровать как ресурс другого типа (<code>type=scheme</code>)</td></tr>
+    <tr><td><code>placement=…</code></td><td><code>here</code>, <code>top</code>, <code>bottom</code>, <code>auto</code> или <code>paragraph</code>, как у любого ресурса</td></tr>
+    <tr><td><code>size=page</code></td><td>Занять весь набор полосы, а не одну колонку</td></tr>
+    <tr><td><code>width=60%</code></td><td>Доля колонки или длина (<code>8cm</code>)</td></tr>
+    <tr><td><code>align=…</code></td><td><code>left</code>, <code>center</code> или <code>right</code>, если диаграмма уже колонки</td></tr>
+    <tr><td><code>alt="…"</code></td><td>Текст, который читает экранный диктор. Без него Postext составляет описание по самой диаграмме (её блоки и стрелки, её секторы и их значения)</td></tr>
+    <tr><td><code>theme=…</code></td><td>Нарисовать эту диаграмму в другой теме</td></tr>
+    <tr><td><code>listing</code></td><td>Оставить блок кодом: он печатается как листинг, а не как рисунок</td></tr>
+  </tbody>
+</table>
+
+Диаграмма без подписи не нумеруется и остаётся там, где написана, как изображение с `placement: here`.
+
+````markdown
+Путь запроса показан на :ref[fig:login].
+
+```mermaid {caption="Вход в систему" #fig:login size=page}
+sequenceDiagram
+  autonumber
+  Браузер->>Сервер: POST /login
+  Сервер->>База данных: найти пользователя
+  База данных-->>Сервер: строка пользователя
+  Сервер-->>Браузер: cookie сеанса
+```
+````
+
+Диаграмму можно также хранить в ресурсах книги, как изображение или таблицу: ресурс `kind: 'diagram'` с `diagram: { format: 'mermaid', source, theme? }`, который размещается строкой `::resource`. Подпись, нумерация и размещение у неё те, что заданы у ресурса.
+
+## Вписывание в колонку
+
+Диаграмма рисуется в том размере, который дают ей её слова, набранные кеглем основного текста. При `diagrams.fit: 'column'` (по умолчанию) диаграмма шире своей колонки уменьшается до её ширины. Если масштаб падает ниже `diagrams.minScale` (0.75), об этом сообщает предупреждение: растяните диаграмму на всю полосу через `size=page`, разделите её на две или разверните в другую сторону (`flowchart TD` вместо `LR`). `fit: 'natural'` оставляет каждую диаграмму в её собственном размере.
+
+`diagrams.print` задаёт самую тонкую линию (`minStrokeWidth`, 0,25 pt) и самый мелкий текст (`minTextSize`, 6 pt), с которыми диаграмма может печататься после уменьшения. Если какой-то из порогов нарушен, предупреждение говорит, какой именно.
+
+## Вид диаграммы
+
+Каждый параметр вида задаётся слоями, и каждый слой берёт у нижнего всё, чего не задаёт сам:
+
+1. **Тема**, `diagrams.theme`. Встроенные темы: `book` (по умолчанию: шрифт основного текста книги, цвет её текста, тонкие линии, без заливок), `classic`, `ink` (только чёрные линии, для однокрасочной печати), `blueprint` и `sketch` (линии как от руки, одинаковые при каждой сборке). Есть и собственные темы Mermaid — `mermaid-default`, `mermaid-neutral`, `mermaid-dark`, `mermaid-forest` и `mermaid-base` — для книг, где диаграммы должны выглядеть так же, как на веб-странице.
+2. Собственные настройки книги в `diagrams`: `font`, `node`, `edge`, `group`, `note`, `spacing`, `textColor`, `background` и `palette`.
+3. Настройки для одного типа диаграмм — в `diagrams.types.flowchart`, `diagrams.types.pie` и прочих.
+
+```json
+"diagrams": {
+  "theme": "book",
+  "font": { "family": "body", "size": { "value": 0.85, "unit": "em" } },
+  "node": { "fill": { "hex": "#f4f1ea", "model": "hex" }, "radius": { "value": 2, "unit": "pt" } },
+  "edge": { "routing": "orthogonal", "arrowHead": "open" },
+  "types": {
+    "sequence": { "edge": { "routing": "straight" } },
+    "pie": { "palette": [{ "hex": "#1f3a5f", "model": "hex" }, { "hex": "#c97b2a", "model": "hex" }] }
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ключ</th>
+      <th>Что задаёт</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>font</code></td><td><code>family</code> (<code>body</code> — шрифт основного текста, <code>mono</code> — шрифт листингов, или любое семейство книги), <code>size</code>, <code>labelSize</code>, <code>titleSize</code>, <code>weight</code>, <code>titleWeight</code></td></tr>
+    <tr><td><code>node</code></td><td>Блоки: <code>fill</code> (или <code>none</code>), <code>stroke</code>, <code>strokeWidth</code>, <code>radius</code>, <code>paddingX</code>, <code>paddingY</code>, <code>maxWidth</code> до переноса подписи, <code>textColor</code>, <code>shadow</code>, <code>dash</code></td></tr>
+    <tr><td><code>edge</code></td><td>Линии: <code>color</code>, <code>width</code>, <code>routing</code> (<code>orthogonal</code>, <code>spline</code> или <code>straight</code>), <code>cornerRadius</code>, <code>arrowHead</code> (<code>filled</code>, <code>open</code> или <code>line</code>), <code>capSize</code>, <code>labelBackground</code>, <code>textColor</code></td></tr>
+    <tr><td><code>group</code></td><td>Подграфы, составные состояния, пространства имён и фрагменты: <code>fill</code>, <code>stroke</code>, <code>strokeWidth</code>, <code>textColor</code>, <code>padding</code>, <code>radius</code>, <code>dash</code>, <code>titleAlign</code></td></tr>
+    <tr><td><code>note</code></td><td>Заметки: <code>fill</code>, <code>stroke</code>, <code>textColor</code></td></tr>
+    <tr><td><code>spacing</code></td><td><code>node</code> (между блоками в ряду) и <code>rank</code> (между рядами)</td></tr>
+    <tr><td><code>textColor</code>, <code>background</code></td><td>Цвет заголовков и осей и фон под всей диаграммой</td></tr>
+    <tr><td><code>palette</code></td><td>Цвета секторов и рядов данных, по порядку</td></tr>
+  </tbody>
+</table>
+
+Когда включён `diagramStyle.singleInk`, диаграммы рисуются оттенками этой одной краски, как и все прочие рисунки книги.
+
+### Собственные темы книги
+
+`diagramThemes` добавляет темы. Каждая начинается от другой (`extends`, по умолчанию `book`) и задаёт только то, что отличается; выберите её через `diagrams.theme` или через `theme=…` у отдельного блока.
+
+```json
+"diagramThemes": [
+  {
+    "id": "handout",
+    "name": "Handout",
+    "extends": "sketch",
+    "grid": { "color": { "hex": "#dde3ea", "model": "hex" }, "step": { "value": 4, "unit": "mm" } },
+    "node": { "fill": "none" }
+  }
+]
+```
+
+Тема может содержать также `sketch`, `grid`, `classes`, `types` и `sourceStyles`.
+
+### Классы: цвет по смыслу
+
+Диаграмма называет класс (`A:::critical`, `class A,B critical` или строка `classDef critical`), а книга задаёт вид этого класса в `diagrams.classes`. Цвета остаются за книгой, поэтому одна и та же диаграмма правильно печатается и в однокрасочном, и в четырёхкрасочном издании.
+
+```json
+"diagrams": {
+  "classes": [
+    { "id": "critical", "name": "Critical step", "node": { "stroke": { "hex": "#b3261e", "model": "hex" }, "fontWeight": 600 } },
+    { "id": "optional", "edge": { "dash": true } }
+  ]
+}
+```
+
+Класс задаёт для блоков `fill`, `stroke`, `strokeWidth`, `textColor`, `dash` и `fontWeight`, а для линий — `color`, `width` и `dash`.
+
+### Цвета, записанные в самой диаграмме
+
+Mermaid позволяет диаграмме задавать собственные цвета: `style A fill:#f9f`, цвета в `classDef`, заголовок `%%{init}%%`. Что с ними делать, решает `diagrams.sourceStyles`:
+
+- `classes` (по умолчанию): имена классов сохраняются и получают вид, который даёт им книга; цвета, записанные в диаграмме, отбрасываются с предупреждением, чтобы диаграмма, скопированная откуда-то ещё, не принесла в книгу свою палитру.
+- `ignore`: они отбрасываются без предупреждения.
+- `honour`: они рисуются так, как записаны.
+
+## Как отключить
+
+`diagrams.enabled: false` печатает каждый блок `mermaid` как код. Книга, сохранённая до появления этой функции (правила настроек 23 или старше), в тексте которой есть блок `mermaid`, открывается с `enabled: false` и верстается как раньше; включите функцию, чтобы её диаграммы были нарисованы.
+
+## Предупреждения
+
+Каждая проблема — это предупреждение `diagram` с идентификатором диаграммы и полем `problem`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Проблема</th>
+      <th>Когда</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>syntaxError</code></td><td>Строку не удалось прочитать, и она отброшена, или не удалось прочитать вообще ничего</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>Тип Mermaid, который Postext пока не рисует</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>Цвета, записанные в диаграмме, отброшены (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>unknownClass</code></td><td>Класс, которого не оформляет ни одна запись <code>diagrams.classes</code></td></tr>
+    <tr><td><code>unknownTheme</code></td><td><code>theme=…</code>, которой нет ни среди встроенных, ни в <code>diagramThemes</code></td></tr>
+    <tr><td><code>chartDataMissing</code></td><td>График без значений</td></tr>
+    <tr><td><code>scaled</code></td><td>Уменьшена ниже <code>diagrams.minScale</code>, чтобы уместиться в колонку</td></tr>
+    <tr><td><code>hairline</code>, <code>textTooSmall</code></td><td>Линии или слова после уменьшения оказались ниже порогов <code>diagrams.print</code></td></tr>
+  </tbody>
+</table>
+
+## В Sandbox
+
+Настройки находятся в разделах **Рисунки и таблицы → Диаграммы**, **Классы диаграмм** и **Темы диаграмм**. Пока вы не задали поле, оно показывает значение из темы, а вид отдельного типа диаграмм настраивается выбором этого типа внизу раздела «Диаграммы».
+
+## Для разработчиков
+
+`renderDiagram(source, options)` рисует исходный текст Mermaid в SVG и возвращает элементы, которые отрисовывает Postext; `parseMermaid` возвращает модель; `describeDiagram` — текстовое описание, которое служит альтернативным текстом; `diagramLookOf(config, type, theme)` — вид, который диаграмма получает при данной конфигурации. `DIAGRAM_THEME_IDS` перечисляет встроенные темы, а `MERMAID_TYPES` — рисуемые типы Mermaid.
+
+## Ограничения этой версии
+
+- Рисуются только типы Mermaid из таблицы выше.
+- Диаграммы рисуются один раз, как печатные рисунки: без анимации, без переходов по щелчку, без правки перетаскиванием.
+- Раскладка у Postext своя. Она следует направлению, порядку и группам Mermaid, но блоки встают не точно туда, куда их ставит веб-отрисовщик Mermaid.
+- Диаграмма никогда не разбивается между колонками или страницами. Высокую диаграмму уместите на одной странице или разделите на две.

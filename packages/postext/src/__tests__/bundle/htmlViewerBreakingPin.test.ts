@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CONFIG_VERSION, migrateBundleConfig, migrateConfig, pinLegacyHtmlViewerBreaking, pinLegacyMarkdown } from '../../bundle/configVersion.js';
+import { CONFIG_VERSION, migrateBundleConfig, migrateConfig, pinLegacyHtmlViewerBreaking, pinLegacyMarkdown, pinLegacyDiagramFences } from '../../bundle/configVersion.js';
 import { pinLegacyHtmlViewerBreaking as published } from '../../bundle/index.js';
 import { stripConfigDefaults } from '../../defaults/index.js';
 import { DEFAULT_HTML_VIEWER_CONFIG, resolveHtmlViewerConfig, stripHtmlViewerDefaults } from '../../defaults/output/htmlViewer.js';
@@ -47,7 +47,7 @@ describe('pinLegacyHtmlViewerBreaking (#1400)', () => {
   });
 
   it('pins every version before 22, whatever the text holds, and none from 22', () => {
-    expect(CONFIG_VERSION).toBe(23);
+    expect(CONFIG_VERSION).toBe(24);
     for (const v of [undefined, 1, 8, 14, 17, 20, 21]) {
       expect(breaking(migrateConfig({}, v)), String(v)).toBe(false);
       expect(breaking(migrateConfig({}, v, { content: 'Words and nothing else.' })), String(v)).toBe(false);
@@ -56,7 +56,7 @@ describe('pinLegacyHtmlViewerBreaking (#1400)', () => {
     for (const v of [22, CONFIG_VERSION, 99]) {
       const config: PostextConfig = {};
       // One stamped 22 takes the Markdown reading of its time (#1950) alone.
-      if (v === 22) expect(migrateConfig(config, v)).toEqual(pinLegacyMarkdown(config));
+      if (v === 22) expect(migrateConfig(config, v)).toEqual(pinLegacyDiagramFences(pinLegacyMarkdown(config)));
       else expect(migrateConfig(config, v), String(v)).toBe(config);
       expect(breaking(migrateConfig({}, v)), String(v)).toBe(true);
     }

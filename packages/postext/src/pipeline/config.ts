@@ -1,3 +1,4 @@
+import { resolveDiagramsConfig } from '../defaults/resources/diagrams.js';
 import type { DigitSystem, PostextConfig, ResolvedDieCutsConfig, ResolvedHeadingLevelConfig } from '../types.js';
 import { resolveExerciseStylesConfig, resolveExercisesConfig } from '../defaults/boxes/exercises.js';
 import { columnCountUsed, layoutColumnCount, MULTIPLE_COLUMNS_MAX, MULTIPLE_COLUMNS_MIN } from '../defaults/layout.js';
@@ -220,6 +221,7 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     // Only a config that turns GitHub-flavoured Markdown off carries it
     // (#1950).
     ...(config?.markdown?.compat === 'none' ? { markdown: { compat: 'none' as const } } : {}),
+    ...(config?.diagrams || config?.diagramThemes?.length ? { diagrams: resolveDiagramsConfig(config.diagrams, config.diagramThemes) } : {}),
     cjk: resolveCjkConfig(config?.cjk, documentLocale),
     ...(config?.locale ? { locale: config.locale } : {}),
     // Only a right-to-left document carries it: a left-to-right one

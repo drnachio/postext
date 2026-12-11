@@ -152,6 +152,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'floatShrunk':
     case 'floatCropped':
     case 'pictureBelowPrintSize':
+    case 'diagram':
     case 'emptyCaption':
     case 'resourceMoved':
     case 'textWrap':

@@ -144,9 +144,9 @@ export function renderResourceBlock(
     if (rb.labels) paintFigureLabels(ctx, rb, bx, by);
   } else if (rb.kind === 'table') {
     renderTable(ctx, rb, bx, by, inkHex);
-  } else if (rb.kind === 'score') {
+  } else if (rb.kind === 'score' || rb.kind === 'diagram') {
     if (rb.score && rb.score.systems.length > 0) paintScoreBody(ctx, rb.score, bx, by, bw);
-    else drawPlaceholder(ctx, bx, by, bw, bh, 'Score');
+    else drawPlaceholder(ctx, bx, by, bw, bh, rb.kind === 'diagram' ? 'Diagram' : 'Score');
   }
 
   // Caption bar (behind the caption lines), then caption + note lines — all

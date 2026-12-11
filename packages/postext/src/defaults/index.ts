@@ -34,6 +34,7 @@ import { stripFootnotesDefaults } from './structure/footnotes.js';
 import { stripCrossRefsDefaults } from './structure/crossRefs.js';
 import { stripCitationsDefaults } from './structure/citations.js';
 import { stripLinksDefaults } from './structure/links.js';
+import { stripDiagramsDefaults } from './resources/diagrams.js';
 import { stripIndexDefaults } from './structure/indexConfig.js';
 import { stripCjkDefaults } from './text/cjk.js';
 import { comicReadingDirection, stripComicsDefaults } from './comics.js';
@@ -98,6 +99,7 @@ export { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbers
 export { DEFAULT_CODE_STYLE, DEFAULT_CODE_TOKENS, CODE_TOKEN_KINDS, CODE_OVERFLOWS, resolveCodeStyleConfig, resolvedCodeStyle, stripCodeStyleDefaults } from './text/codeStyle.js';
 export { resolveCrossRefsConfig, stripCrossRefsDefaults } from './structure/crossRefs.js';
 export { DEFAULT_CITATIONS_CONFIG, resolveCitationsConfig, stripCitationsDefaults } from './structure/citations.js';
+export { DEFAULT_DIAGRAMS_CONFIG, DEFAULT_RESOLVED_DIAGRAMS, resolveDiagramsConfig, stripDiagramsDefaults, diagramsOf } from './resources/diagrams.js';
 export { DEFAULT_LINKS_CONFIG, DEFAULT_LINK_STYLE_OUTPUTS, LINK_STYLE_OUTPUTS, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from './structure/links.js';
 export { DEFAULT_INDEX_CONFIG, resolveIndexConfig, stripIndexDefaults } from './structure/indexConfig.js';
 export { DEFAULT_PANEL_STYLE, DEFAULT_COMIC_GUTTER, DEFAULT_LETTERING_STATIC, DEFAULT_BALLOON_STYLES, DEFAULT_BALLOON_STYLE_IDS, defaultComicFont, defaultComicSfxFont, resolveComicsConfig, resolvedComics, comicReadingDirection, pickPanelStyle, pickBalloonStyle, stripComicsDefaults } from './comics.js';
@@ -373,6 +375,13 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
   } else {
     delete result.links;
   }
+  const strippedDiagrams = stripDiagramsDefaults(config.diagrams);
+  if (strippedDiagrams) {
+    result.diagrams = strippedDiagrams;
+  } else {
+    delete result.diagrams;
+  }
+  if (!config.diagramThemes?.length) delete result.diagramThemes;
   // GitHub-flavoured Markdown is read by default (#1950): only `'none'` is kept.
   if (config.markdown?.compat === 'none') {
     result.markdown = { compat: 'none' };

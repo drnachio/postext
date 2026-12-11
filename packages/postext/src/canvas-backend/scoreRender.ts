@@ -52,15 +52,26 @@ export function paintScoreSystem(
       const it = system.items[i]!;
       if (it.type === 'path') {
         const p = paths[i]!;
+        // A diagram's items carry their own colour, dash and opacity
+        // (#1958); a score's take the block's ink.
+        const ink = it.color ?? color;
+        ctx.globalAlpha = it.opacity ?? 1;
         if (it.fill) {
+          ctx.fillStyle = ink;
           ctx.fill(p);
         } else {
+          ctx.strokeStyle = ink;
           ctx.lineWidth = it.strokeWidth ?? 1;
           ctx.lineCap = it.lineCap ?? 'butt';
+          ctx.lineJoin = it.lineJoin ?? 'miter';
+          ctx.setLineDash(it.dash ?? []);
           ctx.stroke(p);
         }
       } else {
-        ctx.font = buildFontString(system.textFont, it.sizePx, it.bold ? 'bold' : 'normal', it.italic ? 'italic' : 'normal');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = it.color ?? color;
+        const weight = it.weight !== undefined ? String(it.weight) : it.bold ? 'bold' : 'normal';
+        ctx.font = buildFontString(it.family ?? system.textFont, it.sizePx, weight, it.italic ? 'italic' : 'normal');
         ctx.textAlign = it.anchor === 'middle' ? 'center' : it.anchor === 'end' ? 'right' : 'left';
         ctx.textBaseline = 'alphabetic';
         fillContextText(ctx, it.text, it.x, it.y);

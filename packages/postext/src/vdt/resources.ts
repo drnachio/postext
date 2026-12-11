@@ -139,14 +139,35 @@ export interface VDTResourceScore {
   /** Alt text: the resource's, else the title and composer read from the
    *  notation. */
   alt?: string;
+  /** A diagram drawn from code (#1958): how it was drawn. */
+  diagram?: VDTResourceDiagram;
+}
+
+/** What drawing a diagram resource found (#1958). */
+export interface VDTResourceDiagram {
+  /** The diagram's type (`flowchart`, `pie` …); unset when it did not read. */
+  type?: string;
+  /** Its scale against the size its fonts give it (below 1: the column
+   *  made it smaller). */
+  scale: number;
+  /** A longer description of its structure, for assistive technology. */
+  description?: string;
+  /** The source did not read: the body is empty. */
+  failed?: boolean;
+  /** Problems met reading or drawing it. */
+  warnings: Array<{ problem: string; name?: string; line?: number; text?: string }>;
+  /** Its thinnest stroke and smallest word as set, px. */
+  minStrokePx: number;
+  minTextPx: number;
 }
 
 export interface ResolvedResourceBlock {
   /** The source resource. */
   resource: Resource;
-  kind: 'bitmap' | 'svg' | 'table' | 'video' | 'score';
+  kind: 'bitmap' | 'svg' | 'table' | 'video' | 'score' | 'diagram';
   /** Present when `kind === 'score'` (#1172): the engraved systems, stacked
-   *  down `bodyRect` with `gapPx` between two, in `color`. */
+   *  down `bodyRect` with `gapPx` between two, in `color`; and when `kind ===
+   *  'diagram'` (#1958): the drawing as one system. */
   score?: VDTResourceScore;
   /** Present when `kind === 'video'`: playback and the poster's overlays
    *  (#454). The poster itself is `fileId` / `format`, drawn like a

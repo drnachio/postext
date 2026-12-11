@@ -54,6 +54,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'floatCropped':
     case 'floatPinMissed':
     case 'pictureBelowPrintSize':
+    case 'diagram':
     case 'emptyCaption':
     case 'resourceMoved':
     case 'hereNotEmbedded':

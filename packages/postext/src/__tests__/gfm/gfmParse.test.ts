@@ -155,7 +155,7 @@ describe('content warnings (#1950)', () => {
 
 describe('migration (#1950)', () => {
   it('pins a book stored before 1.119 whose text holds GFM to compat none', () => {
-    expect(CONFIG_VERSION).toBe(23);
+    expect(CONFIG_VERSION).toBe(24);
     expect(migrateConfig({}, 22, { content: 'a\n\n---\n\nb' })).toEqual({ markdown: { compat: 'none' } });
     expect(migrateConfig({}, 22, { content: '| a |\n|---|' })).toEqual({ markdown: { compat: 'none' } });
     expect(migrateConfig({}, 22, { content: 'see <https://x.org>' })).toEqual({ markdown: { compat: 'none' } });

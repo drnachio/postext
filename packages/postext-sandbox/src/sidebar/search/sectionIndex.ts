@@ -29,6 +29,9 @@ import {
   defaultComicFont,
   defaultComicSfxFont,
   exerciseWords,
+  DIAGRAM_THEME_IDS,
+  MERMAID_THEME_NAMES,
+  effectiveResourceTypes,
 } from 'postext';
 import type { SandboxLabels } from '../../types/labels.js';
 import {
@@ -177,6 +180,16 @@ function sourceWords(
     case 'boxStyles':
       // A picker of the book's box styles (exercise boxes, #1226).
       return (config.calloutStyles ?? DEFAULT_CALLOUT_STYLES).flatMap((s) => [s.id, s.name ?? '']);
+    case 'diagramThemes':
+      // The diagram theme and resource type pickers (#1958): the built-in
+      // themes, Mermaid's by name, the book's own themes and its types.
+      return [
+        ...DIAGRAM_THEME_IDS,
+        'Mermaid',
+        ...Object.keys(MERMAID_THEME_NAMES),
+        ...(config.diagramThemes ?? []).flatMap((t) => [t.id, t.name ?? '']),
+        ...effectiveResourceTypes(config).flatMap((t) => [t.id, t.name ?? '']),
+      ];
     case 'exerciseWords':
       // The words exercises print in the document language (the default
       // label, true/false and the solutions heading), in every language.

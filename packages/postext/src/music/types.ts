@@ -66,6 +66,14 @@ export type ScoreItem =
     fill: boolean;
     strokeWidth?: number;
     lineCap?: 'butt' | 'round' | 'square';
+    /** Drawings other than scores (diagrams, #1958) paint each item in
+     *  its own colour: unset, the drawing's ink. */
+    color?: string;
+    /** A dash pattern, px. */
+    dash?: number[];
+    lineJoin?: 'miter' | 'round' | 'bevel';
+    /** 0–1. */
+    opacity?: number;
   }
   | {
     type: 'text';
@@ -77,6 +85,11 @@ export type ScoreItem =
     bold: boolean;
     italic: boolean;
     anchor?: 'middle' | 'end';
+    /** A diagram's words (#1958): their own colour, family and weight
+     *  (unset: the drawing's ink, `textFont`, regular). */
+    color?: string;
+    family?: string;
+    weight?: number;
     /** Pieces at their own size and baseline shift (a raised figure beside
      *  a chord symbol), when the word is not one run. The engine lays them
      *  side by side into items of their own. */

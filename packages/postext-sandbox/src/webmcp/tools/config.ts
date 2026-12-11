@@ -39,7 +39,7 @@ async function editionsKeeping(state: SandboxState, paths: readonly string[]): P
 /** Every top-level key a configuration has: a path outside them is
  *  refused. */
 const CONFIG_KEYS = [
-  'page', 'layout', 'bodyText', 'headings', 'tableStyle', 'tableStyles', 'captionStyle', 'diagramStyle', 'scoreStyle', 'scoreStyles', 'videoStyle',
+  'page', 'layout', 'bodyText', 'headings', 'tableStyle', 'tableStyles', 'captionStyle', 'diagramStyle', 'diagrams', 'diagramThemes', 'scoreStyle', 'scoreStyles', 'videoStyle',
   'paragraphStyles', 'calloutStyles', 'chipStyles', 'characterStyles', 'markStyles', 'parts', 'headingStyles', 'toc', 'index', 'unorderedLists',
   'orderedLists', 'math', 'footnotes', 'links', 'markdown', 'crossRefs', 'citations', 'cjk', 'lineNumbers', 'codeStyle', 'header', 'footer',
   'locale', 'direction', 'numerals', 'debug', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts', 'comics', 'pdfGeneration', 'epubGeneration', 'print', 'contrast', 'checks',

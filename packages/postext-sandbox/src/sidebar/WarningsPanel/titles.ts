@@ -249,6 +249,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsFloatShrunkTitle;
     case 'pictureBelowPrintSize':
       return labels.warningsPictureBelowPrintSizeTitle;
+    case 'diagram':
+      return labels.warningsDiagramTitle;
     case 'emptyCaption':
       return labels.warningsEmptyCaptionTitle;
     case 'resourceMoved':

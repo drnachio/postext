@@ -28,6 +28,7 @@ import { composedPages } from '../composed/document.js';
 import { isModuleTemplate, resolvePageTemplate } from '../composed/templates.js';
 import { chapterConfigOf } from '../defaults/chapterStyles.js';
 import { withGfmResources } from './resources/gfmResources.js';
+import { diagramsOf } from '../defaults/resources/diagrams.js';
 
 const NO_HEADINGS: HeadingCounters = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 };
 
@@ -46,7 +47,7 @@ export function continuationAfter(
   const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
   // The tables and pictures of GitHub-flavoured Markdown are numbered too
   // (#1950).
-  content = { ...content, resources: withGfmResources(blocks, content.resources) };
+  content = { ...content, resources: withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType) };
   const headingContext = computeHeadingContext(blocks, before?.headings, (b) => headingIsNumbered(b, resolved));
   const headings = headingContext.length > 0
     ? headingContext[headingContext.length - 1]!
@@ -142,7 +143,7 @@ export function contentOutline(
   const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
   // The resources each chapter numbers join the outline (#1949), for the
   // lists of figures and tables: its pipe tables and pictures too (#1950).
-  const given = withGfmResources(blocks, content.resources);
+  const given = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType);
   const resources = outlineResourcesOf(config, given, before);
   return {
     // An exercise's key joins the outline, for the book's solutions (#1229),

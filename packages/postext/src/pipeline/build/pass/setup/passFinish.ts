@@ -24,6 +24,7 @@ import { orientLinesToFrames } from '../../../blocks/mirrorFrame.js';
 import { stampFigureLabelRects } from '../../../../composed/labels.js';
 import { joiningLetterSpacingWarnings, dropCapWarnings, floatShrinkWarnings, pictureBelowPrintSizeWarnings, emptyCaptionWarnings, snippetEdgeWarnings, snippetNumberWarnings } from '../../../contentWarnings.js';
 import { floatPinWarnings } from '../../../contentWarnings/floatPinWarnings.js';
+import { diagramWarnings } from '../../../contentWarnings/diagramWarnings.js';
 import type { PostextConfig, Resource, ResolvedCalloutStyleConfig } from '../../../../types.js';
 import type { VDTDocument } from '../../../../vdt/document.js';
 import type { LayoutContinuation } from '../../../../types/content.js';
@@ -267,6 +268,11 @@ export function createPassFinish(deps: PassFinishDeps) {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
+  // Diagrams written as code (#1958): what reading and drawing them met.
+  const diagramNotes = diagramWarnings(doc, (idx) => {
+    const b = contentBlocks[idx];
+    return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
+  });
   // Resources whose caption prints the label alone (#1151).
   const lonely = emptyCaptionWarnings(doc, (idx) => {
     const b = contentBlocks[idx];
@@ -288,7 +294,7 @@ export function createPassFinish(deps: PassFinishDeps) {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
-  if (shrunk.length > 0 || belowPrint.length > 0 || lonely.length > 0 || pins.length > 0 || snippetEdges.length > 0 || snippetNumbers.length > 0) floatShrinkWarningsByDoc.set(doc, [...shrunk, ...belowPrint, ...lonely, ...pins, ...snippetEdges, ...snippetNumbers]);
+  if (shrunk.length > 0 || belowPrint.length > 0 || lonely.length > 0 || pins.length > 0 || snippetEdges.length > 0 || snippetNumbers.length > 0 || diagramNotes.length > 0) floatShrinkWarningsByDoc.set(doc, [...shrunk, ...belowPrint, ...lonely, ...pins, ...snippetEdges, ...snippetNumbers, ...diagramNotes]);
   if (textWrapNotes.length > 0 || columnsNotes.length > 0 || movedNotes.length > 0) textWrapWarningsByDoc.set(doc, [...textWrapNotes, ...columnsNotes, ...movedNotes]);
   // Composed pages (#855): frames whose content does not fit.
   if (composedNotes.length > 0) composedWarningsByDoc.set(doc, composedNotes);

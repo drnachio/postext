@@ -125,6 +125,18 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
       });
       return;
     }
+    if (w.kind === 'diagram') {
+      // A diagram written as code that went wrong or sets small (#1958).
+      const { sourceStart, sourceEnd, ...rest } = w;
+      out.push({
+        id: `layout-diagram-${w.resourceId}-${w.problem}-${i}`,
+        payload: rest,
+        sourceStart,
+        sourceEnd,
+        line: sourceStart !== undefined ? lineNumberForOffset(markdown, sourceStart) : undefined,
+      });
+      return;
+    }
     if (w.kind === 'floatShrunk') {
       // A picture scaled to its slot (#626); an overrun in mm, as for boxes.
       const mmPerPx = 25.4 / doc.config.page.dpi;

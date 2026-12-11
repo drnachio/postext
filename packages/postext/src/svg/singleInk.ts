@@ -271,3 +271,14 @@ export function documentInkHex(config: Pick<ResolvedConfig, 'diagramStyle' | 'co
   if (!ds?.singleInk) return null;
   return resolveColorValue(ds.inkColor, config.colorPalette, ds.inkColor).hex;
 }
+
+/** One colour (`#rgb` / `#rrggbb`) as the tint of `inkHex` that
+ *  {@link applySingleInkToSvg} maps it to: diagrams drawn by Postext
+ *  (#1958) recolour their paints one by one. Unparseable input comes back
+ *  as it was. */
+export function singleInkHex(hex: string, inkHex: string): string {
+  const ink = parseHex(inkHex);
+  const rgb = parseHex(hex.replace(/^#/, ''));
+  if (!ink || !rgb) return hex;
+  return toHex(tint(rgb, ink));
+}

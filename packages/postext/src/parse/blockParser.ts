@@ -212,11 +212,11 @@ const _parseMemos = new Map<string, Map<string, { blocks: ContentBlock[]; issues
 function optionsKey(options: ParseOptions | undefined): string {
   const fences = options?.fences !== false;
   const indented = options?.indentedCode === true;
-  const scores = options?.scores !== false;
+  const scores = options?.scores !== false, diagrams = options?.diagrams !== false; // #1958
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
   const gfm = options?.gfm === true; // #1950
-  return fences && !indented && scores && !plus && !editing && !gfm ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}`;
+  return fences && !indented && scores && diagrams && !plus && !editing && !gfm ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}`;
 }
 
 function parseMemoLookup(markdown: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
@@ -466,7 +466,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const parse = {} as ParseState;
   const fences = options?.fences !== false;
   const indentedCode = options?.indentedCode === true;
-  const scores = options?.scores !== false;
+  const scores = options?.scores !== false, diagrams = options?.diagrams !== false;
   // How inline marks are read (#1465): `++text++` underlines only when on.
   const inline = options?.plusUnderline ? { plusUnderline: true } : undefined;
   // The editing layout (#1788, `parse/editing.ts`).
@@ -525,7 +525,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const {
     parseCodeFence, parseIndentedCode
   } = createCodeParsing({
-    scores, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
+    scores, diagrams, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
   });
 
   const { parseDisplayBlock } = createDisplayBlocks({

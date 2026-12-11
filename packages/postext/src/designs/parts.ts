@@ -77,7 +77,7 @@ export const DESIGN_PART_KEYS = {
   ],
   headings: ['headings', 'headingStyles', 'toc', 'index', 'crossRefs'],
   lists: ['unorderedLists', 'orderedLists'],
-  figures: ['captionStyle', 'tableStyle', 'tableStyles', 'diagramStyle', 'scoreStyle', 'scoreStyles', 'videoStyle', 'labelStyles'],
+  figures: ['captionStyle', 'tableStyle', 'tableStyles', 'diagramStyle', 'diagrams', 'diagramThemes', 'scoreStyle', 'scoreStyles', 'videoStyle', 'labelStyles'],
   callouts: ['calloutStyles', 'frameLooks'],
   exercises: ['exerciseStyles', 'exercises'],
   comics: ['comics'],

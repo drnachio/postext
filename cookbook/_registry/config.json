@@ -951,5 +951,39 @@
       "el": "Η σχεδίαση του εξωφύλλου",
       "ru": "Дизайн обложки"
     }
+  },
+  "diagrams": {
+    "slug": "diagrams",
+    "heading": {
+      "en": "The look of a diagram",
+      "es": "El aspecto de un diagrama",
+      "ca": "L'aspecte d'un diagrama",
+      "zh": "图表的外观",
+      "ar": "مظهر المخطط",
+      "ja": "図の見た目",
+      "pt": "A aparência de um diagrama",
+      "fr": "L’aspect d’un diagramme",
+      "de": "Das Aussehen eines Diagramms",
+      "it": "L'aspetto di un diagramma",
+      "el": "Η εμφάνιση ενός διαγράμματος",
+      "ru": "Вид диаграммы"
+    }
+  },
+  "diagramThemes": {
+    "slug": "diagrams",
+    "heading": {
+      "en": "Themes of the book's own",
+      "es": "Temas propios del libro",
+      "ca": "Temes propis del llibre",
+      "zh": "书自己的主题",
+      "ar": "سمات خاصة بالكتاب",
+      "ja": "本独自のテーマ",
+      "pt": "Temas próprios do livro",
+      "fr": "Les thèmes propres au livre",
+      "de": "Eigene Themen des Buchs",
+      "it": "Temi propri del libro",
+      "el": "Δικά του θέματα του βιβλίου",
+      "ru": "Собственные темы книги"
+    }
   }
 }

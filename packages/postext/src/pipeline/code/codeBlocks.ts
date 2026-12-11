@@ -36,10 +36,12 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean): P
   const cs = resolved.codeStyle;
   // Notation fences are scores (#1172) unless `scoreStyle.enabled` is off.
   const scores = resolved.scoreStyle?.enabled === false ? { scores: false } : {};
+  // Diagram fences are diagrams (#1958) unless `diagrams.enabled` is off.
+  const diagrams = resolved.diagrams?.enabled === false ? { diagrams: false } : {};
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
   const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
-  const extra = { ...scores, ...plus, ...gfm, ...(editing ? { editing: true } : {}) };
+  const extra = { ...scores, ...diagrams, ...plus, ...gfm, ...(editing ? { editing: true } : {}) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
 }

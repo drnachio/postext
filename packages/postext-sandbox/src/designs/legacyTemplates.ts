@@ -163,7 +163,9 @@ export function legacyTemplateFromFile(data: unknown): LegacyTemplate | null {
     ...(text(data.description) ? { description: data.description as string } : {}),
     ...(text(data.source) ? { source: data.source as string } : {}),
     parts: parts.filter((p): p is string => typeof p === 'string'),
-    config: migrateConfig(config as PostextConfig, data.configVersion),
+    // A template holds no text, so the pins a book's text calls for (its
+    // Markdown, its diagram fences) are not written into it.
+    config: migrateConfig(config as PostextConfig, data.configVersion, []),
     ...decoded,
   };
 }

@@ -541,6 +541,10 @@ Full references (load the one you need):
   1.54): notation fences (ABC, MusicXML, MEI, Humdrum), numbered music
   examples as `score` resources, `scoreStyle` mapping (staff size, music
   font), and porting music textbooks, methods, songbooks and hymnals.
+- [references/diagrams.md](references/diagrams.md): diagrams and charts as
+  code (postext ≥ 1.120): ```` ```mermaid ```` fences (flowchart, sequence,
+  state, class, ER, pie, XY, quadrant) drawn in the book's fonts, numbered
+  as figures, styled by `diagrams` themes, classes and per-type layers.
 - [references/verification.md](references/verification.md): lint, headless
   render, page JPEGs, page-by-page comparison, and a symptom → lever table.
 

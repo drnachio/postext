@@ -6,6 +6,7 @@ import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from
 import type { HeadingDesignCut } from '../sections/headingDesignCuts.js';
 import { gfmWarningText } from './gfmWarnings.js';
 import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverProposal, describeFrameOutsideProposal } from '../../composed/reflowLog.js';
+import { diagramWarningText } from './diagramWarnings.js';
 
 /** Where a warning sits, for a message: `page 3` / `offset 120`. A
  *  configuration warning names its setting in the text instead. */
@@ -413,6 +414,9 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     }
     case 'pictureBelowPrintSize':
       text = `The picture "${w.resourceId}" is set at ${Math.round(w.scale * 100)} % of its print size: its column is ${w.widthPx} px wide, the picture ${w.printWidthPx} px at its resolution, the text block ${w.pageWidthPx} px. A picture in the flow is never wider than its column, and the default page has two. Span the page (placement.span: 'page'), set the page in one column (layout.layoutType: 'single'), or give the picture a higher resolution if this size is the one you want`;
+      break;
+    case 'diagram':
+      text = diagramWarningText(w);
       break;
     case 'emptyCaption':
       text = `The resource "${w.resourceId}" has no caption, so its caption line prints "${w.label}" alone — write its caption, or leave it as a numbered label if that is meant`;

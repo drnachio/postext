@@ -68,6 +68,19 @@ export type LayoutWarning =
    *  than its column, and the default page has two (`layout.layoutType:
    *  'double'`). Found by the layout; reported once per picture. */
   | { kind: 'pictureBelowPrintSize'; resourceId: string; scale: number; printWidthPx: number; widthPx: number; pageWidthPx: number }
+  /** `diagram` (#1958): a problem with a diagram written as code, once
+   *  per problem and diagram. `syntaxError` (a line it could not read,
+   *  `line` and `text`; with no line, the source did not read at all and
+   *  prints as an empty box), `typeUnsupported` (a Mermaid type Postext
+   *  does not draw, `name`), `styleIgnored` (a colour or theme written in
+   *  the source that `diagrams.sourceStyles` leaves out, `name`),
+   *  `unknownClass` (a class no `diagrams.classes` entry styles, `name`),
+   *  `unknownTheme` (`name`), `chartDataMissing` (a chart with no values),
+   *  `scaled` (set at `scale` of its size, under `diagrams.minScale`),
+   *  `hairline` (a stroke under `diagrams.print.minStrokeWidth`, `sizePt`)
+   *  and `textTooSmall` (words under `diagrams.print.minTextSize`,
+   *  `sizePt`). Found by the layout. */
+  | { kind: 'diagram'; resourceId: string; problem: DiagramProblem; name?: string; line?: number; text?: string; scale?: number; sizePt?: number }
   /** `emptyCaption` (#1151): a resource of a type with a caption prefix
    *  whose own caption is empty, so its caption line prints the label and
    *  number alone ("Figure 1.2."). Often meant (a numbered plate), often a
@@ -206,3 +219,6 @@ export type LayoutWarning =
    *  apart and marked in its block only (#1460). Same checks and switch as
    *  `glyphFallback`. */
   | { kind: 'glyphFallbackAt'; family: string; weight: number; style: 'normal' | 'italic'; characters: string[]; supplier?: string; blockId: string };
+
+/** What a `diagram` warning reports (#1958). */
+export type DiagramProblem = 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall';

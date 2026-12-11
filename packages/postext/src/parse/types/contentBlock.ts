@@ -129,6 +129,9 @@ export interface ParseOptions {
    *  ```` ```mei ````, ```` ```humdrum ````) as a music score (#1172), not
    *  a listing. Default `true`; a fence with `{listing}` stays code. */
   scores?: boolean;
+  /** Read a ```` ```mermaid ```` fence as a diagram (#1958), not a
+   *  listing. Default `true`; a fence with `{listing}` stays code. */
+  diagrams?: boolean;
   /** Read `++text++` as underlined text (`bodyText.plusUnderline`,
    *  #1465). Default `false`: `:underline[text]` alone underlines. */
   plusUnderline?: boolean;
@@ -294,6 +297,9 @@ export interface ContentBlock {
    *  `gfmContent`), or a thematic break (a `space` directive the layout
    *  sets as `bodyText.sectionBreak` says). */
   gfm?: GfmBlockInfo;
+  /** A diagram fence (```` ```mermaid ````, #1958) read as a diagram: a
+   *  `resourceBlock` whose resource the build adds (see `gfmContent`). */
+  diagram?: import('../diagramFence.js').DiagramFenceInfo;
   /** Optional per-embed link override from `::resource{id="…" link="…"}` (#1948). */
   resourceLink?: string;
   /** For a `resourceBlock` written as `:::figure{resource=…}` (#854): the

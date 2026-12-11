@@ -528,6 +528,10 @@ export type WarningPayload =
    *  a page whose text block is wider (#901): `scale` of its print width;
    *  the print, column and text block widths in mm. */
   | { kind: 'pictureBelowPrintSize'; resourceId: string; scale: number; printMm: number; columnMm: number; pageMm: number }
+  /** A diagram written as code that could not be read whole, or that sets
+   *  under the book's limits (#1958): what went wrong, the name or line it
+   *  names, the scale it was set at, the stroke or text size in pt. */
+  | { kind: 'diagram'; resourceId: string; problem: 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall'; name?: string; line?: number; text?: string; scale?: number; sizePt?: number }
   /** A resource of a type with a caption prefix and no caption of its
    *  own: its caption line prints `label` alone (#1151). */
   | { kind: 'emptyCaption'; resourceId: string; label: string }

@@ -1,6 +1,6 @@
 // Pins for configurations stored under rules 22 and later: the line breaker
 // of the HTML viewer.
-import type { PostextConfig, HtmlViewerConfig, MarkdownConfig } from '../../types.js';
+import type { PostextConfig, HtmlViewerConfig, MarkdownConfig, DiagramsConfig } from '../../types.js';
 import { isRecord } from './contentChecks.js';
 
 /**
@@ -31,4 +31,17 @@ export function pinLegacyMarkdown<T extends Partial<PostextConfig>>(config: T): 
   const markdown: MarkdownConfig = isRecord(config.markdown) ? config.markdown : {};
   if (markdown.compat !== undefined) return config;
   return { ...config, markdown: { ...markdown, compat: 'none' } };
+}
+
+/**
+ * A configuration written for postext 1.119 or earlier whose text may hold
+ * a ```` ```mermaid ```` fence, pinned to reading it as code (#1958):
+ * `diagrams.enabled: false`, so the fence still prints as the listing it
+ * was laid out as. A configuration that names the setting already is
+ * returned as it is (the same object).
+ */
+export function pinLegacyDiagramFences<T extends Partial<PostextConfig>>(config: T): T {
+  const diagrams: DiagramsConfig = isRecord(config.diagrams) ? config.diagrams : {};
+  if (diagrams.enabled !== undefined) return config;
+  return { ...config, diagrams: { ...diagrams, enabled: false } };
 }

@@ -1,0 +1,227 @@
+{/* docs/diagrams-zh.mdx */}
+
+export const metadata = {
+  title: '图表与统计图',
+  sidebarTitle: '图表与统计图',
+  description: '用 Mermaid 写流程图、时序图、状态图、类图、实体关系图，以及饼图、XY 图和象限图；Postext 用书中的字体绘制，按栏宽缩放，像插图一样编号，并由配置决定样式',
+  lang: 'zh',
+  lastUpdated: '2026-12-11',
+  readingTime: '10 分钟',
+  order: 38,
+  plainSummary: "本页介绍如何在 Postext 书中以文本形式写入图表和统计图。你在代码块里用 Mermaid 语言写出图表，Postext 会用书的字体和颜色把它画出来。带题注的图表像插图一样编号；不带题注的图表留在你写下它的位置。所有图表的外观都来自配置中的同一部分，可以设定主题、类和每种图表各自的设置。最后列出 Postext 给出的警告以及这一版的限制。",
+};
+
+# 图表与统计图
+
+**图表写成文本，外观由书来决定。**
+
+把流程图或统计图当作图片贴进书里，它会保留原工具的字体、颜色和尺寸。一旦更换书的字体或主色，每张图片都会和全书不协调。在 Postext 中，图表是章节里的文本，用 [Mermaid](https://mermaid.js.org) 语言书写，由 Postext 在排版时绘制：用书自己的字体，按所在栏的宽度，取主题的颜色。换一个主题，书中所有图表随之改变。
+
+````markdown
+```mermaid {caption="订单的处理流程" #fig:order}
+flowchart TD
+  A[收到订单] --> B{有库存？}
+  B -->|有| C[打包发货]
+  B -->|没有| D[向供应商订货]
+  D --> C
+```
+````
+
+图表由 Postext 用自己的排版引擎绘制：不需要浏览器，不需要 Mermaid 运行时，也没有额外下载。在所有输出（画布、HTML、PDF、EPUB）中都是矢量图，放大多少倍或付印都清晰。
+
+## 能画哪些图
+
+<table>
+  <thead>
+    <tr>
+      <th>Mermaid 类型</th>
+      <th>第一行</th>
+      <th>画出的内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>流程图</td><td><code>flowchart TD</code>、<code>graph LR</code></td><td>Mermaid 的各种形状的框、带标签的箭头、链式和扇形连线、子图</td></tr>
+    <tr><td>时序图</td><td><code>sequenceDiagram</code></td><td>参与者和角色、消息、激活条、注释、<code>loop</code>、<code>alt</code>、<code>opt</code>、<code>par</code> 和 <code>critical</code> 片段、自动编号</td></tr>
+    <tr><td>状态图</td><td><code>stateDiagram-v2</code></td><td>状态、开始和结束、复合状态、选择、分叉与汇合、注释</td></tr>
+    <tr><td>类图</td><td><code>classDiagram</code></td><td>带成员的类、带基数的关系、命名空间、注解</td></tr>
+    <tr><td>实体关系图</td><td><code>erDiagram</code></td><td>带属性和键的实体、鸦脚记法的关系</td></tr>
+    <tr><td>饼图</td><td><code>pie</code></td><td>各扇区及其占比，按书的语言书写（西班牙语为 <code>52 %</code>，英语为 <code>52%</code>）</td></tr>
+    <tr><td>XY 图</td><td><code>xychart-beta</code></td><td>刻度轴上的柱状和折线系列</td></tr>
+    <tr><td>象限图</td><td><code>quadrantChart</code></td><td>带数据点和轴标签的四个象限</td></tr>
+  </tbody>
+</table>
+
+其他 Mermaid 类型（甘特图、时间线、思维导图、Git 图等）暂时还画不出来：印出来是一个空框，并有警告指出它的类型。如果想把源码作为代码印出，在代码块上加 `{listing}`。
+
+## 怎样写图表
+
+语言为 `mermaid` 的代码块会成为图表。语言名后花括号里的属性决定它的放置方式，和其他资源相同：
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>caption="…"</code></td><td>题注。带题注的图表是编号的插图（或 <code>diagrams.resourceType</code> 指定的类型），像插图一样浮动</td></tr>
+    <tr><td><code>#fig:id</code> 或 <code>id=…</code></td><td><code>:ref</code> 引用它所用的 id。不写时由源码生成</td></tr>
+    <tr><td><code>type=…</code></td><td>用另一种资源类型编号（<code>type=scheme</code>）</td></tr>
+    <tr><td><code>placement=…</code></td><td><code>here</code>、<code>top</code>、<code>bottom</code>、<code>auto</code> 或 <code>paragraph</code>，与其他资源相同</td></tr>
+    <tr><td><code>size=page</code></td><td>横跨整个版心，而不只是一栏</td></tr>
+    <tr><td><code>width=60%</code></td><td>栏宽的比例，或一个长度（<code>8cm</code>）</td></tr>
+    <tr><td><code>align=…</code></td><td>比栏窄时的对齐方式：<code>left</code>、<code>center</code> 或 <code>right</code></td></tr>
+    <tr><td><code>alt="…"</code></td><td>读屏软件朗读的文字。不写时，Postext 根据图表内容（框和箭头、扇区及其数值）自动生成描述</td></tr>
+    <tr><td><code>theme=…</code></td><td>用另一个主题绘制这张图表</td></tr>
+    <tr><td><code>listing</code></td><td>保持为代码：印成代码清单，而不是图</td></tr>
+  </tbody>
+</table>
+
+不带题注的图表不编号，留在书写的位置，就像设为 `placement: here` 的图片。
+
+````markdown
+请求的流转过程见 :ref[fig:login]。
+
+```mermaid {caption="登录" #fig:login size=page}
+sequenceDiagram
+  autonumber
+  Browser->>Server: POST /login
+  Server->>Database: 查找用户
+  Database-->>Server: 用户记录
+  Server-->>Browser: 会话 Cookie
+```
+````
+
+图表也可以像图片或表格一样存放在书的资源里：一个 `kind: 'diagram'` 的资源，带 `diagram: { format: 'mermaid', source, theme? }`，用 `::resource` 行放置。题注、编号和放置方式都取资源自身的设置。
+
+## 适应栏宽
+
+图表按其文字所需的大小绘制，字号与正文相同。在 `diagrams.fit: 'column'`（默认）下，比栏宽的图表会缩小到栏宽。缩放比例低于 `diagrams.minScale`（0.75）时会给出警告：可以用 `size=page` 横跨整页，把图表拆成两张，或者换个方向（用 `flowchart TD` 代替 `LR`）。`fit: 'natural'` 让每张图表保持原有大小。
+
+`diagrams.print` 规定缩放后允许印出的最细线条（`minStrokeWidth`，0.25 pt）和最小文字（`minTextSize`，6 pt）。低于其中任一项时，警告会指明是哪一项。
+
+## 图表的外观
+
+外观的每个键分层设定，每一层没有设定的值都沿用下面一层：
+
+1. **主题**，`diagrams.theme`。内置主题有 `book`（默认：正文字体、正文颜色、细线、无填充）、`classic`、`ink`（只用黑线，适合单色印刷）、`blueprint` 和 `sketch`（手绘线条，每次构建都一样）。Mermaid 自带的主题也有，名为 `mermaid-default`、`mermaid-neutral`、`mermaid-dark`、`mermaid-forest` 和 `mermaid-base`，适合希望图表和网页上一样的书。
+2. 书在 `diagrams` 中的设置：`font`、`node`、`edge`、`group`、`note`、`spacing`、`textColor`、`background` 和 `palette`。
+3. 每种图表的设置，在 `diagrams.types.flowchart`、`diagrams.types.pie` 等处。
+
+```json
+"diagrams": {
+  "theme": "book",
+  "font": { "family": "body", "size": { "value": 0.85, "unit": "em" } },
+  "node": { "fill": { "hex": "#f4f1ea", "model": "hex" }, "radius": { "value": 2, "unit": "pt" } },
+  "edge": { "routing": "orthogonal", "arrowHead": "open" },
+  "types": {
+    "sequence": { "edge": { "routing": "straight" } },
+    "pie": { "palette": [{ "hex": "#1f3a5f", "model": "hex" }, { "hex": "#c97b2a", "model": "hex" }] }
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>键</th>
+      <th>设定的内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>font</code></td><td><code>family</code>（<code>body</code> 为正文字体，<code>mono</code> 为代码清单的字体，也可以是书中的任何字体族）、<code>size</code>、<code>labelSize</code>、<code>titleSize</code>、<code>weight</code>、<code>titleWeight</code></td></tr>
+    <tr><td><code>node</code></td><td>框：<code>fill</code>（或 <code>none</code>）、<code>stroke</code>、<code>strokeWidth</code>、<code>radius</code>、<code>paddingX</code>、<code>paddingY</code>、标签换行前的 <code>maxWidth</code>、<code>textColor</code>、<code>shadow</code>、<code>dash</code></td></tr>
+    <tr><td><code>edge</code></td><td>连线：<code>color</code>、<code>width</code>、<code>routing</code>（<code>orthogonal</code>、<code>spline</code> 或 <code>straight</code>）、<code>cornerRadius</code>、<code>arrowHead</code>（<code>filled</code>、<code>open</code> 或 <code>line</code>）、<code>capSize</code>、<code>labelBackground</code>、<code>textColor</code></td></tr>
+    <tr><td><code>group</code></td><td>子图、复合状态、命名空间和片段：<code>fill</code>、<code>stroke</code>、<code>strokeWidth</code>、<code>textColor</code>、<code>padding</code>、<code>radius</code>、<code>dash</code>、<code>titleAlign</code></td></tr>
+    <tr><td><code>note</code></td><td>注释：<code>fill</code>、<code>stroke</code>、<code>textColor</code></td></tr>
+    <tr><td><code>spacing</code></td><td><code>node</code>（同一行中框与框的间距）和 <code>rank</code>（行与行的间距）</td></tr>
+    <tr><td><code>textColor</code>、<code>background</code></td><td>标题和坐标轴的颜色，以及整张图表的底色</td></tr>
+    <tr><td><code>palette</code></td><td>饼图扇区和统计图系列的颜色，按顺序使用</td></tr>
+  </tbody>
+</table>
+
+开启 `diagramStyle.singleInk` 时，图表和书中其他插图一样，用这一种油墨的深浅色调绘制。
+
+### 书自己的主题
+
+`diagramThemes` 用来添加主题。每个主题以另一个主题为基础（`extends`，默认 `book`），只写不同之处；用 `diagrams.theme` 选用，或在单个代码块上写 `theme=…`。
+
+```json
+"diagramThemes": [
+  {
+    "id": "handout",
+    "name": "Handout",
+    "extends": "sketch",
+    "grid": { "color": { "hex": "#dde3ea", "model": "hex" }, "step": { "value": 4, "unit": "mm" } },
+    "node": { "fill": "none" }
+  }
+]
+```
+
+主题还可以带 `sketch`、`grid`、`classes`、`types` 和 `sourceStyles`。
+
+### 类：按含义上色
+
+图表里写出类名（`A:::critical`、`class A,B critical` 或一行 `classDef critical`），类的外观由书在 `diagrams.classes` 中给出。颜色归书管理，所以同一张图表在单色版和四色版中都能正确印出。
+
+```json
+"diagrams": {
+  "classes": [
+    { "id": "critical", "name": "Critical step", "node": { "stroke": { "hex": "#b3261e", "model": "hex" }, "fontWeight": 600 } },
+    { "id": "optional", "edge": { "dash": true } }
+  ]
+}
+```
+
+类可以为框设定 `fill`、`stroke`、`strokeWidth`、`textColor`、`dash` 和 `fontWeight`，为连线设定 `color`、`width` 和 `dash`。
+
+### 图表里写的颜色
+
+Mermaid 允许图表自带颜色：`style A fill:#f9f`、`classDef` 中的颜色、`%%{init}%%` 头部。`diagrams.sourceStyles` 决定如何处理它们：
+
+- `classes`（默认）：保留类名，使用书为这些类设定的外观；图表里写的颜色被舍弃并给出警告，这样从别处复制来的图表不会把自己的配色带进书里。
+- `ignore`：舍弃，不给警告。
+- `honour`：照写的颜色绘制。
+
+## 关闭此功能
+
+`diagrams.enabled: false` 会把所有 `mermaid` 代码块印成代码。在这项功能之前保存的书（配置规则 23 及更早）如果正文中有 `mermaid` 代码块，会以 `enabled: false` 打开，排版与原来一致；打开此项即可绘制其中的图表。
+
+## 警告
+
+每个问题都是一条 `diagram` 警告，带有图表的 id 和一个 `problem`：
+
+<table>
+  <thead>
+    <tr>
+      <th>问题</th>
+      <th>何时出现</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>syntaxError</code></td><td>有一行无法读取而被舍弃，或者什么都读不出来</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>Postext 暂时画不出的 Mermaid 类型</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>图表里写的颜色被舍弃（<code>sourceStyles: 'classes'</code>）</td></tr>
+    <tr><td><code>unknownClass</code></td><td><code>diagrams.classes</code> 中没有为它设定样式的类</td></tr>
+    <tr><td><code>unknownTheme</code></td><td>既非内置、也不在 <code>diagramThemes</code> 中的 <code>theme=…</code></td></tr>
+    <tr><td><code>chartDataMissing</code></td><td>没有数值的统计图</td></tr>
+    <tr><td><code>scaled</code></td><td>为适应栏宽而缩小到 <code>diagrams.minScale</code> 以下</td></tr>
+    <tr><td><code>hairline</code>、<code>textTooSmall</code></td><td>缩放后线条或文字低于 <code>diagrams.print</code> 的规定</td></tr>
+  </tbody>
+</table>
+
+## 在 Sandbox 中
+
+相关设置位于 **图与表 › 图表**、**图表类** 和 **图表主题**。每个字段在你设定之前都显示主题给出的值；某种图表的外观，在“图表”部分底部选中该类型后设定。
+
+## 面向开发者
+
+`renderDiagram(source, options)` 把 Mermaid 源码绘制成 SVG 以及 Postext 绘制的元素；`parseMermaid` 返回模型；`describeDiagram` 返回用作替代文本的文字描述；`diagramLookOf(config, type, theme)` 返回某个配置下图表的外观。`DIAGRAM_THEME_IDS` 列出内置主题，`MERMAID_TYPES` 列出能绘制的 Mermaid 类型。
+
+## 这一版的限制
+
+- 只能绘制上表列出的 Mermaid 类型。
+- 图表只绘制一次，作为印刷用图：没有动画，不能点击跳转，也不能拖动编辑。
+- 布局是 Postext 自己的。它遵循 Mermaid 的方向、顺序和分组，但框的位置与 Mermaid 网页渲染器不完全相同。
+- 图表从不跨栏或跨页拆分。较高的图表请控制在一页之内，或拆成两张。

@@ -34,6 +34,9 @@ import { CodeStyleSection } from './text/CodeStyleSection.js';
 import { ScoreStyleSection } from './figures/ScoreStyleSection.js';
 import { ScoreStylesSection } from './figures/ScoreStylesSection.js';
 import { DiagramStyleSection } from './figures/DiagramStyleSection.js';
+import { DiagramsSection } from './figures/diagrams/DiagramsSection.js';
+import { DiagramClassesSection } from './figures/diagrams/DiagramClassesSection.js';
+import { DiagramThemesSection } from './figures/diagrams/DiagramThemesSection.js';
 import { VideoStyleSection } from './figures/VideoStyleSection.js';
 import { ResourceTypesSection } from './figures/ResourceTypesSection.js';
 import { HtmlViewerSection } from './output/HtmlViewerSection.js';
@@ -91,6 +94,9 @@ export const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   'captionStyle': CaptionStyleSection,
   'tableStyle': TableStyleSection,
   'tableStyles': TableStylesSection,
+  'diagrams': DiagramsSection,
+  'diagramClasses': DiagramClassesSection,
+  'diagramThemes': DiagramThemesSection,
   'diagramStyle': DiagramStyleSection,
   'scoreStyle': ScoreStyleSection,
   'scoreStyles': ScoreStylesSection,

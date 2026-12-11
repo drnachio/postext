@@ -139,6 +139,8 @@ Conversion at `page.dpi` (default 300):
 | `tableStyles` | NamedTableStyleConfig[] | `[]` | §16 per-table via `resource.table.styleId` |
 | `captionStyle` | CaptionStyleConfig | §17 | + per-type overrides |
 | `diagramStyle` | DiagramStyleConfig | `{singleInk:false, inkColor: main-color, inlineFonts:true}` | §18 |
+| `diagrams` | DiagramsConfig | §18c | Mermaid diagrams (≥ 1.120): theme, fit, classes, per-type look, print limits |
+| `diagramThemes` | DiagramThemeConfig[] | `[]` | §18c the book's own diagram themes |
 | `scoreStyle` | ScoreStyleConfig | §18b | music scores (≥ 1.54): staff size, music font, text font, spacing, bar numbers, system gap, margins, ink, keep rule |
 | `scoreStyles` | NamedScoreStyleConfig[] | `[]` | §18b per score via fence `style="…"` or `resource.score.styleId` |
 | `videoStyle` | VideoStyleConfig | §18a | video resources (≥ 1.16): play mark, QR code, poster link, HTML/EPUB player options |
@@ -1851,6 +1853,32 @@ scoreStyle
 └─ minSystemsAtBreak = 1      fewest systems left at a column foot or carried over
 scoreStyles[]  { id, name?, …any field above but enabled }   unset fields inherit scoreStyle
 ```
+
+## 18c. `diagrams` / `diagramThemes` — diagrams as code (postext ≥ 1.120)
+
+How every ```` ```mermaid ```` fence and `kind: 'diagram'` resource is drawn (diagrams.md).
+
+```
+diagrams
+├─ enabled = true             mermaid fences are diagrams (false: code listings; configVersion < 24 with a fence pins false)
+├─ theme = 'book'             'book'|'classic'|'ink'|'blueprint'|'sketch'|'mermaid-default|neutral|dark|forest|base'|a diagramThemes id
+├─ resourceType = 'figure'    type a captioned fence is numbered in
+├─ fit = 'column'             'column' (scale down to the column) | 'natural'
+├─ minScale = 0.75            below: `diagram` warning `scaled`
+├─ align = 'center'           'left'|'center'|'right'
+├─ sourceStyles = 'classes'   'classes'|'ignore'|'honour' — colours written in the Mermaid source
+├─ print { minStrokeWidth = 0.25pt, minTextSize = 6pt }   below: `hairline` / `textTooSmall`
+├─ font { family ('body'|'mono'|family), size, labelSize, titleSize, weight, titleWeight }
+├─ node { fill|'none', stroke, strokeWidth, radius, paddingX, paddingY, maxWidth, textColor, shadow, dash }
+├─ edge { color, width, routing 'orthogonal'|'spline'|'straight', cornerRadius, arrowHead 'filled'|'open'|'line', capSize, labelBackground, textColor }
+├─ group { fill, stroke, strokeWidth, textColor, padding, radius, dash, titleAlign 'left'|'center' }
+├─ note { fill, stroke, textColor }   spacing { node, rank }   textColor   background   palette[]
+├─ classes[] { id, name?, node { fill, stroke, strokeWidth, textColor, dash, fontWeight }, edge { color, width, dash } }
+└─ types { flowchart|sequence|state|class|er|pie|xychart|quadrant: same layer keys as above }
+diagramThemes[] { id, name?, extends = 'book', sketch?, grid { color, step }?, classes?, types?, sourceStyles?, …layer keys }
+```
+
+Layers: theme → `diagrams` keys → `diagrams.types.<type>`; each key left out keeps the one below.
 
 ## 18a. `videoStyle` — VideoStyleConfig (postext ≥ 1.16)
 

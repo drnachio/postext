@@ -381,7 +381,7 @@ export function renderResourceBlockHtml(block: VDTBlock, paint: HtmlPaint): stri
     if (rb.labels) parts.push(renderFigureLabelsHtml(rb, bx, by, options));
   } else if (rb.kind === 'table') {
     parts.push(renderResourceTable(rb, bx, by, options));
-  } else if (rb.kind === 'score') {
+  } else if (rb.kind === 'score' || rb.kind === 'diagram') {
     parts.push(renderScoreBodyHtml(rb, bx, by, bw, bh));
   }
 
