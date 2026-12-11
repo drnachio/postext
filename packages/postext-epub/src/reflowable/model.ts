@@ -234,6 +234,8 @@ export interface FigureNode {
   /** The class of its resource type (`pt-type-<id>`) when the type sets
    *  its captions apart (#1550). */
   typeClass?: string;
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the figure clickable (#1948). */
+  href?: string;
 }
 
 export interface TableCellNode {
@@ -372,12 +374,20 @@ export interface TocRowNode {
   part?: boolean;
   /** The row's plain title, to find the heading it lists. */
   title: string;
+  /** A row of a list of resources (#1949): the resource it names, which
+   *  the row links to. */
+  resource?: string;
 }
 
 export interface TocNode {
   k: 'toc';
   pre: InlineItem[];
   rows: TocRowNode[];
+  /** A list of resources (`:::toc{of}`, #1949): the type it lists (the
+   *  first one, in a list of several). Absent for the contents. */
+  list?: string;
+  /** The list's element id, when it is the first list of its type. */
+  id?: string;
 }
 
 /** A line of a comic page's lettering, as the reflowable book reads it:

@@ -4,6 +4,7 @@ import type { FigureStyle, TextAlignKeyword, HyphenationConfig, KashidaSetting, 
 import type { Dimension, ColorValue } from '../../page.js';
 import type { TabStop } from '../paragraphStyles.js';
 import type { VerseConfig } from '../verse.js';
+import type { SectionBreakConfig } from '../../structure/markdown.js';
 import type { BlockquoteConfig, CompositionRule, ColonListRoom, ParagraphContainerSpacing, ParagraphStylesInBoxes, EmphasisStyle, TashkilMode } from './options.js';
 
 /** The running text: its font, spacing, alignment, colours and how lines and
@@ -208,6 +209,10 @@ export interface BodyTextConfig {
    *  table cells, notes, chips and design text. Default `false`: the plus
    *  signs are text. */
   plusUnderline?: boolean;
+  /** What a thematic break of GitHub-flavoured Markdown (`---`, `***`,
+   *  `___` alone on a line, `markdown.compat: 'gfm'`) prints (#1950): blank
+   *  lines (the default, one) or a centred ornament. */
+  sectionBreak?: SectionBreakConfig;
   /** Shape a word with no letter (`46.`, `1367)`, `».`: digits,
    *  punctuation or symbols alone) in the script of the text around it
    *  (#725). Such a word has no script of its own, and a face may draw its

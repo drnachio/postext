@@ -428,11 +428,11 @@ Postext的目标就是把这种秩序感牢牢锁住：哪怕标题、图片或�
 
 ## 后端接口
 
-整套引擎只认一个文本测量事实来源：基于Pretext与Canvas字体度量的测量模块。所有后端都直接读取由它生成的同一份定稿VDT进行渲染。
+整套引擎只认一个文本测量事实来源：基于Pretext的测量模块，它用HarfBuzz从字体文件中读取每个字面的步进宽度和字偶距。所有后端都直接读取由它生成的同一份定稿VDT进行渲染。
 
 这样设计背后有一个不容妥协的原则：**测量文本所用的尺子，必须与渲染文本完全一致**。试想如果测量阶段用的是Canvas字体度量，而PDF后端换用了字距表略有差异的另一种库，版面与成品立刻就会打架——引擎算好320px刚好放得下一行，印出来却可能溢出一截或留出一道尴尬的缝隙。差之毫厘，整个版面就不再可信。只测一次，所有后端照同一份几何坐标绘制，才从根源上杜绝了分歧：断行位置、栏高和插图坐标，在任何渲染器接手之前就已经钉死在VDT里了。
 
-正因如此，PDF后端在工作时完全不再重新测量文本：它直接接过成品VDT，把里面的像素坐标换算为PDF点（pt）输出。Canvas度量才是唯一的事实来源，PDF只是忠实的交付载体。调用`postext-pdf`包中的`renderToPdf`时，传入的VDT和传给`renderToCanvas`或`renderToHtml`的是同一份对象，三种输出形式因此能保证分毫不差。
+正因如此，PDF后端在工作时完全不再重新测量文本：它直接接过成品VDT，把里面的像素坐标换算为PDF点（pt）输出。测量模块才是唯一的事实来源，PDF只是忠实的交付载体。调用`postext-pdf`包中的`renderToPdf`时，传入的VDT和传给`renderToCanvas`或`renderToHtml`的是同一份对象，三种输出形式因此能保证分毫不差。
 
 ### API接口
 
@@ -487,13 +487,13 @@ renderToScorm(docs, options): Promise<Uint8Array>;
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext（Canvas字体度量）</td>
+      <td>Pretext（HarfBuzz，读取字体文件）</td>
       <td>在<code>HTMLCanvasElement</code>上绘制位图（<code>renderToCanvas</code>、<code>renderPage</code>、<code>renderPageToCanvas</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext（与Canvas相同的度量）</td>
+      <td>Pretext（同一套测量）</td>
       <td>使用绝对定位的DOM节点和书刊排版CSS（<code>renderToHtml</code>、<code>renderToHtmlIndexed</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
@@ -523,7 +523,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
     </tr>
     <tr>
       <td><strong>命令行</strong></td>
-      <td>基于Skia（<code>@napi-rs/canvas</code>）的Pretext，由Skia代替浏览器的Canvas</td>
+      <td>Pretext加HarfBuzz，与浏览器相同；页面图像由Skia（<code>@napi-rs/canvas</code>）绘制</td>
       <td>PDF、HTML和EPUB写入器，以及页面图像和Word，在终端中运行，不需要浏览器（<code>postext-cli</code>）；Python和Rust可通过<code>pip install postext</code>和<code>cargo add postext</code>使用它</td>
       <td><strong>已发布</strong></td>
     </tr>
@@ -534,7 +534,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
 
 同样，命令行工具也不是第五个后端：`postext-cli`只是在脱离浏览器的环境中运行同一批写入器。至于Word文档转换模块（`postext/word`），则作为辅助能力与后端并列：`semanticDocx`不经过排版，直接将Markdown章节及样式导出为`.docx`；`formattedDocx`则读取与PDF同一套`VDTDocument`产物，还原成排好版的页面；`applyDocxEdits`能把在任意一种Word文档中做过的审校修改回写回Markdown；而`readDocx`配合`wordToPostext`则可以把其他来源的Word文件导入为Markdown。
 
-**排版运行环境**：引擎依靠Canvas测量文字，因此只要具备Canvas环境就能运转。在浏览器里，排版流水线既可以直接跑在主线程上（`buildDocument`），也可以放进专用的Web Worker（`postext/worker`中的`createLayoutWorker`）。对于带界面的交互式应用，强烈建议使用Worker模式：它能将繁重的测量和放置遍彻底移出主线程，支持通过`AbortSignal`随时取消过期构建、只保留最新一次请求，并自带独立的测量缓存与数学公式光栅缓存，让连续编辑时的重排开销保持在极低水平。完整接入方式参见[配置 › 在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。在浏览器之外，[命令行](/zh/docs/command-line)则用Skia代替浏览器Canvas来跑同一套流水线，确保同一本书无论在终端、自动化脚本还是构建服务器上，分页结果都分毫不差。
+**排版运行环境**：引擎用编译为WebAssembly的HarfBuzz从字体文件测量文字，因此能在任何浏览器中运行，也能在完全没有Canvas的Node、Bun和Deno中运行（`postext/shaping`中的`measureWithFontFiles`）。在浏览器里，排版流水线既可以直接跑在主线程上（`buildDocument`），也可以放进专用的Web Worker（`postext/worker`中的`createLayoutWorker`）。对于带界面的交互式应用，强烈建议使用Worker模式：它能将繁重的测量和放置遍彻底移出主线程，支持通过`AbortSignal`随时取消过期构建、只保留最新一次请求，并自带独立的测量缓存与数学公式光栅缓存，让连续编辑时的重排开销保持在极低水平。完整接入方式参见[配置 › 在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。在浏览器之外，[命令行](/zh/docs/command-line)以同样的方式测量，再用Skia绘制，确保同一本书无论在哪个浏览器、终端、CI脚本还是构建服务器上，分页结果都分毫不差。
 
 
 ## 性能策略
@@ -599,7 +599,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 这里有必要坦诚说明测试环境：由于Node.js里没有原生Canvas，以上三个测试都用桩函数替代了真实的文本测量，因此绝对毫秒数不能直接等同于浏览器表现；但冷热缓存的加速比以及放置遍数与浏览器完全一致。一旦热路径改出性能退化，往往会先在这里亮起红灯，而后才会在沙盒里暴露出来。其中章节与模板页基准只负责打印数值，中文基准则会严格断言送测字符数必须低于最长段落长度的三倍。这三项都不参与常规CI，主要用于开发者改动热路径时对比改动前后的跑分（当年重写Knuth-Plass活动节点管理时正是这么把关的）。目前还没有哪项检查会仅因变慢而强制打回构建，性能防线主要靠持续测量与代码评审守住。
 
 
-第四项基准测试动用了真实的文字测量引擎（Skia，与CLI完全同源），用来衡量整本书的端到端排版耗时。在`packages/postext-cli`中执行`bun scripts/bench-layout.ts --runs 3 --stages <book>`，便会逐章冷启动排完一整本书，并统计总耗时、内存占用、页面哈希值以及测量、断行、放置、遍后收尾四个阶段各自的时间占比。每次发布后，GitHub运行器上的Layout timing工作流都会对五本示例图书跑一遍该测试，并把成绩表贴到运行摘要中（仅作记录，不拦截构建）。每次测速还会在同一台运行器上与推送前的上一个提交交替运行——毕竟两台不同机器之间的硬件波动，往往比绝大多数优化省下来的时间还大，唯有同机对照的差值才具有可比性。下表是1.88.1版本的实测成绩（2026年11月16日，单线程三次运行中位数），最后三列为各阶段耗时占比：
+第四项基准测试用真实的文字测量（HarfBuzz从字体文件测量，与CLI相同），用来衡量整本书的端到端排版耗时。在`packages/postext-cli`中执行`bun scripts/bench-layout.ts --runs 3 --stages <book>`，便会逐章冷启动排完一整本书，并统计总耗时、内存占用、页面哈希值以及测量、断行、放置、遍后收尾四个阶段各自的时间占比。每次发布后，GitHub运行器上的Layout timing工作流都会对五本示例图书跑一遍该测试，并把成绩表贴到运行摘要中（仅作记录，不拦截构建）。每次测速还会在同一台运行器上与推送前的上一个提交交替运行——毕竟两台不同机器之间的硬件波动，往往比绝大多数优化省下来的时间还大，唯有同机对照的差值才具有可比性。下表是1.88.1版本的实测成绩（2026年11月16日，单线程三次运行中位数），最后三列为各阶段耗时占比：
 
 <table>
   <thead>

@@ -11,6 +11,7 @@ import { splitFootnoteDefinitions, numberFootnotes, footnoteFormatOf, appendChap
 import { applyLinkNotes } from '../../../references/linkNotes.js';
 import { hasAnchorRefs, anchorTargetsOf } from '../../../references/crossRefs.js';
 import { hasTocDirective, hasIndexDirective, computeOutline, headingTemplatesOf, headingNumberingOptions } from '../../../contents/outline.js';
+import { outlineResourcesOf, resourceListWarnings } from '../../../contents/resourceList.js';
 import type { AnchorRefContext } from '../../../resources/resourceLayout.js';
 import { expandIndexDirectives } from '../../../contents/indexDirective.js';
 import { expandTocDirectives } from '../../../contents/toc.js';
@@ -150,7 +151,7 @@ export function createContentSetup(deps: ContentSetupDeps) {
   const outline = content.outline
     ?? (hasTocDirective(parsedBlocks) || hasIndexDirective(parsedBlocks) || anchorRefs
       // A reference to an exercise prints its name (#1225).
-      ? nameExerciseAnchors(computeOutline(parsedBlocks, setup.resolved, headingStart, continuation?.statementCounters), exerciseExpansion?.records ?? [])
+      ? nameExerciseAnchors(computeOutline(parsedBlocks, setup.resolved, headingStart, continuation?.statementCounters, outlineResourcesOf(config, content.resources, continuation)), exerciseExpansion?.records ?? [])
       : undefined);
   // A story carried in from another chapter (#943) may refer to anchors too.
   const carriedRefs = continuation?.jumps?.some((j) => j.outline) === true;
@@ -208,7 +209,9 @@ export function createContentSetup(deps: ContentSetupDeps) {
     footnoteNumbering.numbers.set(note.id, note.number);
     if (note.def) footnoteDefs.set(note.id, note.def);
   }
-  if (indexExpanded.warnings.length > 0) indexWarnings.set(doc, indexExpanded.warnings);
+  // The lists of figures and tables (#1949) warn with the index.
+  const listWarnings = resourceListWarnings(parsedBlocks, outline);
+  if (indexExpanded.warnings.length > 0 || listWarnings.length > 0) indexWarnings.set(doc, [...indexExpanded.warnings, ...listWarnings]);
   const isNumbered = (b: ContentBlock): boolean => headingIsNumbered(b, setup.resolved);
 
   const { prefixes: headingPrefixes, values: headingNumbers } = computeHeadingNumbering(
@@ -253,12 +256,15 @@ export function createContentSetup(deps: ContentSetupDeps) {
   for (const [id, entry] of Object.entries(resourceNumbering)) {
     resourceNumberById.set(id, entry.number);
   }
-  // The labels of each `:::figure` (#862), by resource: a figure that
-  // floats is laid out by its id alone.
+  // The labels and per-embed links of each `:::figure` / `::resource`
+  // (#862, #1948), by resource: a floated figure is laid out by its id alone.
   const figureLabelsById = new Map<string, { labels: VDTFigureLabel[]; parsed: NonNullable<ContentBlock['figure']>['labels'] }>();
+  const resourceLinksById = new Map<string, string>();
   for (const b of contentBlocks) {
     const labels = b.resourceId !== undefined && !figureLabelsById.has(b.resourceId) ? figureLabels(b, bodyOffset) : undefined;
     if (labels) figureLabelsById.set(b.resourceId!, { labels, parsed: b.figure!.labels });
+    const link = b.resourceLink ?? b.figure?.attrs?.link;
+    if (b.resourceId !== undefined && link && !resourceLinksById.has(b.resourceId)) resourceLinksById.set(b.resourceId, link);
   }
 
   // Resolve styles
@@ -393,7 +399,7 @@ export function createContentSetup(deps: ContentSetupDeps) {
     captionCitations, footnoteDefs, footnoteNumbering, chapterEndNotes, anchorRefContext,
     templateSource, codeBoxes, contentBlocks, carried, headingPrefixes, headingNumbers,
     chapterNumberByBlock, resources, resourceTypes, resourceNumbering, stripNumbers, resourceById,
-    resourceTypeById, resourceNumberById, figureLabelsById, bodyStyle, calloutStyles,
+    resourceTypeById, resourceNumberById, figureLabelsById, resourceLinksById, bodyStyle, calloutStyles,
     calloutResolved, blockquoteStyle, listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx,
     paragraphContainers, calloutPlan, partPlan, partListMetrics, sectionPlan, floatPlan, composedPlans,
     comicTextPlans, floatedIds, floatsByFirstBlock, calloutFloats, cursor, forcedBreakPages,

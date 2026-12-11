@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-Все перечисленные точки входа работают в браузере. А `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` и `postext-viewer/markdown` также запускаются в Node, Bun и Deno при наличии реализации `OffscreenCanvas` (например, `@napi-rs/canvas`), что позволяет серверу рендерить изображения страниц с пометками или корректурные PDF (см. [Сервер и конвейеры](/ru/docs/integration-server)).
+Все перечисленные точки входа работают в браузере. А `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` и `postext-viewer/markdown` также запускаются в Node, Bun и Deno, которые измеряют текст по файлам шрифтов через `measureWithFontFiles` (из `postext/shaping`); вместе с реализацией `OffscreenCanvas`, например `@napi-rs/canvas`, сервер также рендерит изображения страниц с пометками или корректурные PDF (см. [Сервер и конвейеры](/ru/docs/integration-server)).
 
 ## Что остаётся за хост-системой
 

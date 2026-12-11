@@ -51,59 +51,69 @@ export function locateAnchors(
     seenEntry.add(b.bibEntry);
     out.push({ id: `ref-${b.bibEntry}`, kind: 'anchor', pageIndex: b.pageIndex, x: b.bbox.x, y: b.bbox.y });
   }
-  if (marks.length === 0) return out.length > 0 ? out : undefined;
-
-  const lines: { start: number; end: number; page: number; x: number; y: number }[] = [];
-  const add = (b: VDTBlock): void => {
-    // Offsets of a story that came from another chapter are offsets in its
-    // file (#988): its anchors are located by `carriedOutline`.
-    if (b.pageIndex < 0 || b.hidden || b.sourceChapter !== undefined) return;
-    // A display formula's line maps no source of its own: the formula is
-    // where its labels' anchors land (#530).
-    if (b.type === 'mathDisplay' && b.sourceStart !== undefined && b.sourceEnd !== undefined) {
-      lines.push({ start: b.sourceStart, end: b.sourceEnd, page: b.pageIndex, x: b.bbox.x, y: b.bbox.y });
-      return;
-    }
-    for (const l of b.lines) {
-      if (l.sourceStart !== undefined && l.sourceEnd !== undefined) {
-        lines.push({ start: l.sourceStart, end: l.sourceEnd, page: b.pageIndex, x: l.bbox.x, y: l.bbox.y });
+  if (marks.length > 0) {
+    const lines: { start: number; end: number; page: number; x: number; y: number }[] = [];
+    const add = (b: VDTBlock): void => {
+      // Offsets of a story that came from another chapter are offsets in its
+      // file (#988): its anchors are located by `carriedOutline`.
+      if (b.pageIndex < 0 || b.hidden || b.sourceChapter !== undefined) return;
+      // A display formula's line maps no source of its own: the formula is
+      // where its labels' anchors land (#530).
+      if (b.type === 'mathDisplay' && b.sourceStart !== undefined && b.sourceEnd !== undefined) {
+        lines.push({ start: b.sourceStart, end: b.sourceEnd, page: b.pageIndex, x: b.bbox.x, y: b.bbox.y });
+        return;
       }
+      for (const l of b.lines) {
+        if (l.sourceStart !== undefined && l.sourceEnd !== undefined) {
+          lines.push({ start: l.sourceStart, end: l.sourceEnd, page: b.pageIndex, x: l.bbox.x, y: l.bbox.y });
+        }
+      }
+    };
+    for (const b of doc.blocks) add(b);
+    for (const page of doc.pages) for (const f of page.floats ?? []) add(f);
+    lines.sort((a, b) => a.start - b.start || a.page - b.page);
+    /** Index of the last line starting at or before `at` (-1: none). */
+    const lastAtOrBefore = (at: number): number => {
+      let lo = 0;
+      let hi = lines.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (lines[mid]!.start <= at) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo - 1;
+    };
+    // The anchors written in the stories this chapter sent to another one
+    // (#988): the chapter that lays the words locates them.
+    const sent = new Set<number>();
+    for (const jump of doc.pendingJumps ?? []) {
+      if (jump.chapter !== undefined) continue;
+      for (const b of jump.blocks) for (const m of b.anchorMarks ?? []) sent.add(m.sourceStart);
     }
-  };
-  for (const b of doc.blocks) add(b);
-  for (const page of doc.pages) for (const f of page.floats ?? []) add(f);
-  lines.sort((a, b) => a.start - b.start || a.page - b.page);
-  /** Index of the last line starting at or before `at` (-1: none). */
-  const lastAtOrBefore = (at: number): number => {
-    let lo = 0;
-    let hi = lines.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (lines[mid]!.start <= at) lo = mid + 1;
-      else hi = mid;
+    for (const mark of marks) {
+      if (mark.anchor < 0 || lines.length === 0) continue;
+      const at = mark.anchor + bodyOffset;
+      const i = lastAtOrBefore(at);
+      let line: (typeof lines)[number] | undefined;
+      for (let j = i; j >= 0 && j > i - 64; j--) {
+        const l = lines[j]!;
+        if (at >= l.start && at < l.end && (line === undefined || l.page < line.page)) line = l;
+      }
+      if (line === undefined && sent.has(mark.sourceStart)) continue;
+      line ??= mark.attach === 'before' ? lines[i] ?? lines[i + 1] : lines[i + 1] ?? lines[i];
+      if (!line) continue;
+      out.push({ id: mark.anchorId, kind: 'anchor', pageIndex: line.page, x: line.x, y: line.y, sourceStart: mark.sourceStart });
     }
-    return lo - 1;
-  };
-  // The anchors written in the stories this chapter sent to another one
-  // (#988): the chapter that lays the words locates them.
-  const sent = new Set<number>();
-  for (const jump of doc.pendingJumps ?? []) {
-    if (jump.chapter !== undefined) continue;
-    for (const b of jump.blocks) for (const m of b.anchorMarks ?? []) sent.add(m.sourceStart);
   }
-  for (const mark of marks) {
-    if (mark.anchor < 0 || lines.length === 0) continue;
-    const at = mark.anchor + bodyOffset;
-    const i = lastAtOrBefore(at);
-    let line: (typeof lines)[number] | undefined;
-    for (let j = i; j >= 0 && j > i - 64; j--) {
-      const l = lines[j]!;
-      if (at >= l.start && at < l.end && (line === undefined || l.page < line.page)) line = l;
+  // Built-in `#toc` anchor: the first contents entry or part row when no
+  // explicit `{#toc}` anchor exists, so folios and design links can point
+  // straight to `#toc` (#1948).
+  if (!out.some((a) => a.id === 'toc')) {
+    const tocBlock = [...doc.blocks, ...doc.pages.flatMap((p) => p.floats ?? [])]
+      .find((b) => (b.tocEntry !== undefined || b.tocPart !== undefined) && b.pageIndex >= 0 && !b.hidden);
+    if (tocBlock) {
+      out.push({ id: 'toc', kind: 'anchor', pageIndex: tocBlock.pageIndex, x: tocBlock.bbox.x, y: tocBlock.bbox.y });
     }
-    if (line === undefined && sent.has(mark.sourceStart)) continue;
-    line ??= mark.attach === 'before' ? lines[i] ?? lines[i + 1] : lines[i + 1] ?? lines[i];
-    if (!line) continue;
-    out.push({ id: mark.anchorId, kind: 'anchor', pageIndex: line.page, x: line.x, y: line.y, sourceStart: mark.sourceStart });
   }
   return out.length > 0 ? out : undefined;
 }

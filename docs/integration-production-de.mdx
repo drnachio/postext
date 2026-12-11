@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Produktion',
   description: 'Checkliste für den Produktiveinsatz von Postext: gemessene Latenzen für Layout, Rendering und Tastatureingabe, Speicherbudget für Canvas und Bild-Cache, Content-Security-Policy-Direktiven, Grenzen bei nicht vertrauenswürdigem Markdown, Barrierefreiheit, Rechts-nach-links- und Vertikalsatz, Versionierung und Konfigurationsmigration, Browser-Tests und Fehlersuche',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -150,7 +150,7 @@ Beide Optionen werden einmalig beim Erzeugen des Betrachters ausgewertet.
 Zeigt Ihre Anwendung Markdown von unbekannten oder nicht vertrauenswürdigen Autorinnen und Autoren, können Sie sich auf diese Sicherheitsgrenzen der Engine verlassen:
 
 - **Keine HTML-Ausführung.** Rohes HTML innerhalb von Markdown wird nie geparst oder ausgeführt. Tags wie `<script>` oder `<img onerror>` erscheinen als wörtlicher Text auf der Seite (siehe [Dokumentformat › Was NICHT unterstützt wird](/de/docs/document-format#was-nicht-unterstützt-wird)), und `renderToHtml` maskiert jede Textausgabe.
-- **Keine externen Bildabrufe.** Die übliche Markdown-Bildsyntax (`![alt](url)`) wird entfernt. Bilder stammen ausschließlich aus Ressourcen, die Ihr Host über ihre `fileId` bereitstellt; unbekannte IDs erzeugen eine Warnung statt einer Netzwerkanfrage. Die Engine lädt niemals URLs nach, die in einem Kapitel stehen.
+- **Keine externen Bildabrufe.** Ein in Markdown geschriebenes Bild (`![alt](url)`) wird nur gesetzt, wenn es allein in seiner Zeile steht und seine Adresse eine Ressource bezeichnet, die Ihr Host registriert hat; andernfalls fällt es mit einer Warnung weg (siehe [Bilder in eigener Zeile](/de/docs/document-format#bilder-in-eigener-zeile)). Bilder stammen ausschließlich aus Ressourcen, die Ihr Host über ihre `fileId` bereitstellt; unbekannte IDs erzeugen eine Warnung statt einer Netzwerkanfrage. Die Engine lädt niemals URLs nach, die in einem Kapitel stehen.
 - **Nur sichere Link-Schemata.** Verknüpfungen bleiben ausschließlich für `http:`, `https:`, `mailto:`, `tel:`, `ftp:` sowie relative URLs erhalten. Jedes andere Schema – einschließlich `javascript:` – gibt seinen sichtbaren Text ohne Link aus. Das PDF verlinkt nur absolute URLs, und die HTML-Ausgabe ergänzt `rel="noopener noreferrer"`. Der Betrachter navigiert beim Klicken selbst nie: Wenn Sie anklickbare Links wünschen, fragen Sie `linkTargetAtPixel` ab und steuern das Ziel selbst.
 - **Abgeschlossene Bundles.** `openBundle` lehnt jeden Archiveintrag ab, dessen Pfad aus dem Bundle-Verzeichnis ausbricht.
 

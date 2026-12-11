@@ -1,5 +1,6 @@
 // The pass's page frame: the baseline grid, the document, its continuation
 // and the page and leaf metrics every page is cut from (#1278).
+import { sectionBreaksFor, withSectionBreakStyle } from '../../../text/sectionBreaks.js';
 import { computeBaselineGrid, resolvedLocale } from '../../../config.js';
 import { createVDTDocument, type ResolvedConfig, type VDTPage, type BoundingBox, pageIsVertical } from '../../../../vdt.js';
 import { computePageMetrics, sheetRectToFlow, composedLeafConfig } from '../../../blocks/buildHelpers.js';
@@ -152,7 +153,15 @@ export function createPageSetup(deps: PageSetupDeps) {
   // line breaks (`bodyText.hardLineBreaks: false`).
   // Code fences (#624) as `codeStyle` reads them: a configuration stored
   // before #624 reads their lines as Markdown (`codeStyle.blocks: false`).
-  const parsedBody = numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved, content.editing)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved);
+  // The section breaks of GitHub-flavoured Markdown (#1950), as
+  // `bodyText.sectionBreak` sets them: an ornament brings its paragraph
+  // style into the document's.
+  const parsedBody = sectionBreaksFor(numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved, content.editing)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved), setup.resolved);
+  const breakStyled = withSectionBreakStyle(setup.resolved, parsedBody);
+  if (breakStyled !== setup.resolved) {
+    setup.resolved = breakStyled;
+    doc.config = breakStyled;
+  }
   return {
     baselineGrid, doc, continuation, pageIndexOffset, afterPartPage, pageMetrics, pageWidthPx,
     pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, frontmatterMeta, markdownBody,

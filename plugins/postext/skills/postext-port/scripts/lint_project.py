@@ -83,9 +83,31 @@ INDEX_AFTER_COLON_RE = re.compile(r"(?<=[^\s:])::index[\[{]")
 FOOTNOTE_MARK_RE = re.compile(r"\[\^([\w.:-]+)\]")
 FOOTNOTE_DEF_RE = re.compile(r"^\[\^([\w.:-]+)\]:")
 RESOURCE_RE = re.compile(r'^::resource\s*\{id="([^"]+)"\}\s*$')
-# `::resource{id="x" slot="y"}` on a composed page (postext >= 1.34): the two
-# keys in either order, nothing else.
-RESOURCE_SLOT_RE = re.compile(r'^::resource\s*\{(?:id="([^"]+)"\s+slot="([^"]+)"|slot="([^"]+)"\s+id="([^"]+)")\}\s*$')
+# `::resource{id="x" slot="y" link="z"}` (postext >= 1.34 for slot, >= 1.118 for link):
+# only double-quoted `id`, optional `slot`, and optional `link` in any order.
+RESOURCE_BRACES_RE = re.compile(r"^::resource\s*\{([^}]*)\}\s*$")
+RESOURCE_PAIR_RE = re.compile(r'([A-Za-z_][A-Za-z0-9_-]*)="([^"]*)"')
+
+
+def parse_resource_line(line: str) -> tuple[str | None, str | None]:
+    """Return `(resource_id, slot)` for a valid `::resource{…}` line, else `(None, None)`."""
+    m = RESOURCE_RE.match(line)
+    if m:
+        return m.group(1), None
+    mb = RESOURCE_BRACES_RE.match(line)
+    if not mb:
+        return None, None
+    blob = mb.group(1).strip()
+    pairs = list(RESOURCE_PAIR_RE.finditer(blob))
+    if not pairs or " ".join(p.group(0) for p in pairs) != " ".join(blob.split()):
+        return None, None
+    attrs = {p.group(1): p.group(2) for p in pairs}
+    if len(attrs) != len(pairs) or not set(attrs).issubset({"id", "slot", "link"}):
+        return None, None
+    rid = attrs.get("id")
+    if not rid:
+        return None, None
+    return rid, attrs.get("slot")
 # Composed pages (postext >= 1.34; laid out from 1.34.1): a page fence of four
 # or more colons, closed by a bare line of as many; `:::frame` and
 # `:::figure` with `::label` lines inside it.
@@ -2382,15 +2404,12 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
             continue
         # resource embeds
         if line.startswith("::resource"):
-            m = RESOURCE_RE.match(line)
-            ms = RESOURCE_SLOT_RE.match(line) if not m else None
-            rid = m.group(1) if m else (ms.group(1) or ms.group(4)) if ms else None
+            rid, rslot = parse_resource_line(line)
             if rid is None:
-                rep.error(where, '::resource must be exactly ::resource{id="…"} (double quotes, no other attribute; '
-                                 'on a composed page also slot="…")')
+                rep.error(where, '::resource must be ::resource{id="…"} (double quotes; optional slot="…" and link="…")')
             else:
-                if ms:
-                    check_slot(ms.group(2) or ms.group(3), where, "a ::resource")
+                if rslot is not None:
+                    check_slot(rslot, where, "a ::resource")
                 embedded.add(rid)
                 if rid not in res_ids:
                     rep.error(where, f"unknown resource id {rid!r}")

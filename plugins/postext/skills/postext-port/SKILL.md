@@ -249,10 +249,12 @@ only when the brief wants composed pages reflowed as running text.
 
 Postext Markdown is **not CommonMark**. These habits break a port:
 
-- **No pipe tables, raw HTML, `---` rules or inline images.** They
-  print literally or vanish. Tables and figures are
-  *resources* (JSON), cited with `:ref{id="…"}` or placed with
-  `::resource{id="…"}`.
+- **No raw HTML or images inside a line.** They print literally or vanish.
+  Tables and figures of a port are *resources* (JSON), cited with
+  `:ref{id="…"}` or placed with `::resource{id="…"}`. GFM pipe tables,
+  images alone on their line and `---` breaks are read (postext ≥ 1.119,
+  document-format.md §9.6), but only resources carry spans, widths and
+  styles: normalise a Markdown source, then edit its resources.
 - **Blank lines around every block.** An ordered list or a `::resource`
   glued under a paragraph line is swallowed into that paragraph. A `$$`
   display glued there interrupts it instead (postext ≥ 1.5), and text right
@@ -834,6 +836,9 @@ Read each chapter against the source pages and apply
   `postext --version` and the docs' contents settings); otherwise a
   hand-written contents with `:ref{id="…" style="pageNumber"}` is allowed,
   listed as a documented gap in the report;
+- a list of figures, tables or maps as `:::toc{of="figure"}` (postext ≥
+  1.119, playbooks A3), never retyped: where the source's list shortens a
+  caption, that short form is the resource's `listCaption`;
 - openers as heading attributes (`# Title {author="…" lead="…"}`);
 - figures cited with `:ref` in the sentence that first mentions them
   (`style="full"`, `case="lower"` to keep the authored form);

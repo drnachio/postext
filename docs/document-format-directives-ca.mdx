@@ -62,7 +62,7 @@ Quan el Markdown estàndard no arriba a expressar una decisió editorial —un s
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Imprimeix aquí l'índex general: una entrada per cada encapçalament dels nivells configurats (títol, número, pàgina i, opcionalment, autoria del capítol) i una fila per cada separador de part, d'acord amb <code>toc</code>. Si canvies un títol, mous un capítol o el renumeres, el sumari s'actualitza tot sol.</td>
+      <td>Imprimeix aquí l'índex general: una entrada per cada encapçalament dels nivells configurats (títol, número, pàgina i, opcionalment, autoria del capítol) i una fila per cada separador de part, d'acord amb <code>toc</code>. Si canvies un títol, mous un capítol o el renumeres, el sumari s'actualitza tot sol. Amb <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>) imprimeix en canvi una llista de figures, de taules o de qualsevol altre tipus de recurs numerat. Vegeu <a href="#llistes-de-figures-i-taules">més avall</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -642,6 +642,28 @@ Dos atributs canvien el que imprimeix un índex concret, digui el que digui la c
 ```
 
 Els números de pàgina són els que el document imprimeix realment. Un document maquetat tot sol es torna a maquetar amb les etiquetes de la passada anterior fins que deixen de canviar; amb la numeració reiniciada després dels preliminars (la recepta de `:::numbering` de més amunt), n'hi ha prou amb una passada addicional. Un capítol maquetat per separat (les previsualitzacions del Sandbox) rep en canvi l'esquema del llibre sencer des del seu amfitrió. Vegeu [Índex general](/ca/docs/configuration-notes-references#índex-general) a la referència de configuració.
+
+#### Llistes de figures i taules
+
+`:::toc{of="figure"}` imprimeix una llista de figures en lloc de l'índex general: una entrada per cada recurs numerat d'aquest tipus, en ordre de lectura, amb el número, el peu, la línia de punts i la pàgina on ha caigut el recurs (no la pàgina que el cita). `of` admet qualsevol id de tipus de recurs (`table`, `video`, `example` o un tipus propi), de manera que un llibre pot portar una llista de figures, una de taules i una de mapes, cadascuna sota el seu propi títol. Diversos ids separats per comes (`of="figure,map"`) reuneixen diversos tipus en una sola llista, també en ordre de lectura. Des de postext 1.119.
+
+```md
+# Índex de figures {style="preliminar" toc="false"}
+
+:::toc{of="figure"}
+
+# Índex de taules {style="preliminar" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **Què hi entra.** Un recurs entra a la llista allà on el text el cita per primer cop (`:ref` o `::resource`), que és on es compta el seu número; un recurs que el text no cita mai no és a cap pàgina i en queda fora. Un tipus amb `numberingTemplate` igual a `''` llista els seus recursos sense número. En un llibre maquetat capítol a capítol, la llista veu els recursos de tots els capítols, com l'índex general veu tots els encapçalaments.
+- **Quin peu imprimeix.** Mana el peu curt del recurs per a les llistes: `listCaption` al recurs, `short="…"` a la línia `::caption[…]` d'una figura (`::caption[El port a trenc d'alba, vist des de la galeria del far]{short="El port a trenc d'alba"}`) o `listCaption="…"` a la línia d'obertura de `:::figure`. Si no n'hi ha, la llista imprimeix el peu sencer, o només la primera frase amb `caption="sentence"`. Les referències creuades del peu imprimeixen la seva etiqueta (*Fig. 1.2*), les fórmules s'imprimeixen tal com estan escrites, i les cites i les crides de nota en queden fora.
+- **La columna del número.** Per defecte hi va només el número (*1.2*); `label="prefixed"` hi posa al davant el prefix del peu del tipus (*Figura 1.2*).
+- **Agrupar per capítols.** `keep="1"` posa el títol de cada capítol damunt dels seus recursos, com a fila de capçalera sense número de pàgina, i manté cada grup en una sola columna, com fa `keep` a l'índex general; els capítols sense recursos llistats no imprimeixen capçalera.
+- **Enllaços i sortides.** Cada entrada enllaça amb el seu recurs al visor HTML, al PDF i a l'EPUB. Un PDF etiquetat emet cada llista com un `TOC` propi; un EPUB l'afegeix al document de navegació com a llista `loi` (figures i altres imatges), `lot` (taules) o `lov` (vídeos), amb la seva fita (*landmark*), perquè els sistemes de lectura la puguin oferir.
+- **Estil.** Totes les llistes prenen l'aspecte del primer nivell de l'índex general fins que [`toc.lists`](/ca/docs/configuration-notes-references#llistes-de-figures-i-taules) dona estil a les llistes d'un tipus; `label` i `caption` a la directiva manen per damunt d'aquesta configuració.
+- **Avisos.** Un recurs llistat sense peu imprimeix només el número i la pàgina i emet `listCaptionMissing`; un peu curt més llarg que el peu emet `listCaptionLonger`. Tots dos assenyalen la línia `:::toc`.
 
 ### `:::index`
 

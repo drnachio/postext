@@ -266,6 +266,26 @@ export function defaultExampleResourceType(locale = 'en'): ResourceType {
   };
 }
 
+/** The id of the built-in type of the tables and pictures GitHub-flavoured
+ *  Markdown writes with no caption (#1950): set where they stand, with no
+ *  label, number nor caption. */
+export const UNNUMBERED_RESOURCE_TYPE_ID = 'unnumbered';
+
+/** The built-in `unnumbered` type (see {@link UNNUMBERED_RESOURCE_TYPE_ID}). */
+export function unnumberedResourceType(): ResourceType {
+  return {
+    id: UNNUMBERED_RESOURCE_TYPE_ID,
+    name: 'Unnumbered',
+    namePlural: 'Unnumbered',
+    shortLabel: '',
+    captionPrefix: '',
+    numberingTemplate: '',
+    resetOn: 'never',
+    counterFormat: 'decimal',
+    defaultPlacement: { position: 'here' },
+  };
+}
+
 /** The resource types a build numbers with: the document's
  *  `resourceTypes`, else the built-in ones. A list saved before videos
  *  existed (#454) has no `video` type: the built-in one is added when a
@@ -281,6 +301,9 @@ export function effectiveResourceTypes(
   if (!types.some((t) => t.id === 'video') && resources.some((r) => r.typeId === 'video')) extra.push(defaultVideoResourceType(locale));
   // Music examples (#1172) likewise, in any list that lacks the type.
   if (!types.some((t) => t.id === 'example') && resources.some((r) => r.typeId === 'example')) extra.push(defaultExampleResourceType(locale));
+  // The tables and pictures of GitHub-flavoured Markdown with no caption
+  // (#1950), likewise.
+  if (!types.some((t) => t.id === UNNUMBERED_RESOURCE_TYPE_ID) && resources.some((r) => r.typeId === UNNUMBERED_RESOURCE_TYPE_ID)) extra.push(unnumberedResourceType());
   return extra.length > 0 ? [...types, ...extra] : types;
 }
 

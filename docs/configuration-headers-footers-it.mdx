@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Intestazioni e piè di pagina',
   description: 'Cosa stampare in testa e in coda a ogni pagina: testi con segnaposto, filetti, riquadri, immagini e tracciati vettoriali, differenziati tra pagine pari e dispari e posizionati con il modello unificato di ancoraggio.',
   lang: 'it',
-  lastUpdated: '2026-12-10',
-  readingTime: '32 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '44 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "Questa pagina spiega tutto ciò che compare in testa e in coda a ogni pagina: testi con segnaposto dinamici, filetti, riquadri, immagini e tracciati vettoriali. Puoi differenziare le pagine pari da quelle dispari e controllare dove ogni elemento si colloca, a sinistra, al centro, a destra o lungo il margine esterno. Intestazioni e piè di pagina vivono dentro i margini esistenti della pagina, senza mai rubare spazio alla gabbia del testo. Scoprirai anche come sfruttare gli stessi mattoni grafici per testatine verticali, capilettera, testi puntinati da ripassare e aperture di capitolo. Infine, il modello di collocazione unificato ti permette di ancorare gli elementi al foglio, all’abbondanza o l’uno rispetto all’altro senza calcolare coordinate a mano.",
@@ -797,6 +797,26 @@ Con l’elemento `path` puoi disegnare qualsiasi forma vettoriale al di là del 
 </table>
 
 Il tracciato viene reso in forma vettoriale pura su canvas, PDF, visualizzatore HTML ed EPUB a layout fisso (come artefatto nei PDF taggati), mentre viene escluso dagli EPUB a layout fluido insieme al resto dell’arredo grafico. Nella Sandbox i clic rispondono soltanto sull’inchiostro disegnato del tracciato e non sugli spazi vuoti del suo rettangolo di ingombro. Eventuali proprietà non riconosciute generano l’avviso `unknownConfigKey`. In questa versione i tracciati non supportano la rotazione.
+
+### Collegamenti cliccabili
+
+Ogni elemento di design posizionato (`text`, `image`, `box`, `rule` e `path`) accetta una proprietà opzionale `link` che lo trasforma in un collegamento cliccabile in HTML, EPUB a layout fisso, PDF e visualizzatori interattivi (Sandbox, `postext-viewer` e Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **URL esterni:** accetta `https:`, `http:`, `mailto:`, `tel:` e `ftp:` (più gli URL relativi in HTML). Gli schemi non sicuri come `javascript:`, `data:` o `file:` vengono scartati e segnalati come `unknownConfigValue`.
+- **Destinazioni interne:** anteponi `#` a qualsiasi ID di ancora (`#sec-intro`, `#box-safety`, `#ref-key` o l'ID di una risorsa come `#fig-map`). Scrivere `link: '#toc'` punta automaticamente al primo blocco `:::toc` del documento o del libro, a meno che non esista un'ancora esplicita `{#toc}` (come `# Indice {#toc}`), che ha la precedenza.
+- **Segnaposto:** `link` supporta gli stessi segnaposto di `content` — ad esempio `link: '{attr.url}'` o `link: '#{attr.section}'` in un'apertura di capitolo o in una pagina composta. Un'espansione vuota non genera alcun collegamento.
+- **Ereditarietà per le immagini:** un `DesignImageElement` privo di un proprio `link` eredita `Resource.link` dalla risorsa immagine visualizzata; impostare `link` sull'elemento lo sovrascrive.
+- **Output e accessibilità:** HTML ed EPUB fisso racchiudono l'elemento in `<a class="pt-design-link">` senza alterarne la posizione; il PDF emette un'annotazione `/Link` (azione URI o `/Dest` interno) e inserisce testi e figure di contenuto collegati in un elemento strutturale `Link` quando `accessible: true`. Nella Sandbox modifica il campo **Collegamento** nella scheda dell'elemento.
 
 ### Collocazione degli elementi
 

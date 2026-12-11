@@ -91,6 +91,14 @@ export type MarkupWarning =
    *  `term` is the entry's levels joined with `!`. Points at the `:::index`
    *  line. */
   | { kind: 'indexReadingMissing'; term: string; index: string }
+  /** A resource a list of resources prints (`:::toc{of="figure"}`, #1949)
+   *  has no caption and no short caption (`listCaption`): its row prints
+   *  the number and the page alone. Points at the `:::toc` line. */
+  | { kind: 'listCaptionMissing'; resourceId: string; typeId: string }
+  /** A resource's short caption for the lists (`listCaption`, a
+   *  `::caption[…]{short}`) is longer than its caption: the list prints
+   *  the longer one. Points at the `:::toc` line. */
+  | { kind: 'listCaptionLonger'; resourceId: string; typeId: string }
   /** A heading's `{style}` attribute names no heading style: the heading
    *  and its section keep the level's own settings. */
   | { kind: 'unknownHeadingStyle'; style: string; level: number }

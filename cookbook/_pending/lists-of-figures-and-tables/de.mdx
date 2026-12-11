@@ -1,0 +1,75 @@
+---
+title: "Ein Abbildungs- und ein Tabellenverzeichnis"
+summary: "Ein :::toc{of=\"figure\"} und ein :::toc{of=\"table\"} verzeichnen jede im Text genannte Ressource mit Nummer, Kurzlegende und der Seite, auf der sie steht."
+plain: "Ein kleiner bebilderter Naturführer mit einer Seite, die seine Bilder und Tabellen auflistet, jedes mit Nummer, kurzem Titel und der Seite, auf der man es findet."
+description: "Ein Naturführer über die Salzwiese, dessen Abbildungs- und Tabellenverzeichnis aus den genannten Ressourcen entsteht, mit Kurzlegenden und den richtigen Seiten."
+question: "Wie drucke ich ein Abbildungs- und ein Tabellenverzeichnis mit Kurzlegenden und den richtigen Seitenzahlen?"
+aliases: ["Abbildungsverzeichnis", "Tabellenverzeichnis", "Bildverzeichnis", "Verzeichnis der Abbildungen", "Kurzlegende", "Kurztitel der Abbildung", "listCaption", "toc of", "Naturführer", "list of figures"]
+pageNotes: { "2": "Das Abbildungsverzeichnis, gruppiert unter den drei Kapiteltiteln, und darunter das Tabellenverzeichnis; jeder Eintrag hat seine Nummer im grünen Akzent, eine Kurzlegende, eine Punktlinie und die Seitenzahl.", "3": "Kapitel 1 beginnt unter einem blassgrünen Band; der Querschnitt der Salzwiese, Figure 1.1, steht am Fuß der Seite mit seiner langen Legende." }
+---
+
+## Was Sie setzen
+
+*The Salt Marsh*, ein Naturführer von 10 Seiten in A5 aus einer erfundenen Reihe von Naturheften. Ein Gemälde der Salzwiese in der Abenddämmerung steht oben auf der Titelseite, das Inhaltsverzeichnis darunter; die gegenüberliegende Seite trägt das Abbildungs- und das Tabellenverzeichnis. Es folgen drei kurze Kapitel über die Zonen einer Salzwiese, ihre Pflanzen und ihre Watvögel, mit fünf Aquarellen und drei Tabellen, die als Gleitobjekte auf die Seiten wandern, auf denen der Text sie nennt. Die Verzeichnisse entstehen aus diesen Ressourcen und werden nicht abgetippt: Jede Zeile nennt die Nummer, eine für das Verzeichnis gekürzte Legende und die Seite, auf der das Bild oder die Tabelle gelandet ist, oft eine andere als die Seite, die darauf verweist. Im PDF ist jede Zeile ein Link.
+
+## Zubereitung
+
+### 1 · Eine Kurzlegende für das Verzeichnis, im Inhalt abgelegt
+
+<Excerpt region="figures" />
+
+Eine Abbildungslegende kann drei Sätze lang sein, ein Abbildungsverzeichnis will eine Zeile. `listCaption` enthält die Kurzform, die die Verzeichnisse drucken, während die Seite die volle Legende behält ([Verzeichnisse der Abbildungen und Tabellen](/de/docs/configuration-notes-references#verzeichnisse-der-abbildungen-und-tabellen)). Figure 1.1 hat eine. Die anderen haben keine, deshalb nimmt das Verzeichnis ihren ersten Satz, denn `toc.lists.figure.caption` steht in der [kurzen Antwort](#die-kurze-antwort) auf `'sentence'`. Das Gemälde auf der Titelseite ist ebenfalls eine Ressource, doch kein Text verweist darauf, also hat es keine Nummer und kein Verzeichnis führt es auf.
+
+### 2 · Tabellen sind Ressourcen wie die Abbildungen
+
+<Excerpt region="tables" />
+
+Ein Tabellenverzeichnis liest dieselben Ressourcen wie ein Abbildungsverzeichnis, nach Typ gefiltert. Deshalb sind die Tabellen Postext-Tabellenressourcen, als TSV in der Inhaltsdatei erfasst und je Kapitel nach der Vorlage `{h1}.{n}` des Typs `table` nummeriert. Ihre Legenden stehen über ihnen, am Typ eingestellt, und das Verzeichnis druckt die Legende ohne die Anmerkung unter der Tabelle. Im Verzeichnis setzt `label="prefixed"` *Table 1.1* in die Nummernspalte, die dafür die 15 mm `numberWidth` von `toc.lists.table` braucht.
+
+### 3 · Die Titelei zählt nicht mit
+
+<Excerpt region="pages" />
+
+Inhaltsverzeichnis, Abbildungsverzeichnis und Tabellenverzeichnis sind Überschriften der Ebene 1, also müssen ihre Stile zurücknehmen, was Ebene 1 bewirkt: `numbered: false` verhindert, dass sie den Kapitelzähler weiterschalten, was die erste Abbildung zu 4.1 machen würde, und `toc: false` hält sie aus dem Inhaltsverzeichnis heraus. Sie haben keine Kolumnentitel und keinen Auftakt. Das Tabellenverzeichnis folgt dem Abbildungsverzeichnis auf derselben Seite, weil `front-next` den Seitenumbruch abschaltet.
+
+### 4 · Die Seitenzahlen kommen aus dem fertigen Layout
+
+<Excerpt region="build" />
+
+Eine Verzeichniszeile nennt die Seite, auf der die Ressource platziert wurde, und lässt sich deshalb erst ausfüllen, wenn die Gleitobjekte ihren Platz gefunden haben. `buildDocument` setzt das Heft so lange neu, bis sich keine Seitenzahl im Inhaltsverzeichnis und in den Verzeichnissen mehr ändert: Figure 1.2 wird auf Seite 4 genannt und auf Seite 5 gedruckt, und das Verzeichnis sagt 5. `renderToPdf` macht jede Zeile zu einem Link auf ihre Abbildung oder Tabelle, und ein getaggtes PDF schreibt jedes Verzeichnis als eigenes Inhaltsverzeichnis.
+
+## Varianten
+
+### Abbildungen und Tabellen in einem Verzeichnis zusammenführen
+
+`of` nimmt eine kommagetrennte Liste an: Die Zeilen bleiben in Lesereihenfolge, jede mit der Nummer ihres Typs.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Ganze Legenden drucken
+
+Ohne `caption: 'sentence'` druckt eine Abbildung ohne `listCaption` ihre ganze Legende im Verzeichnis, was zu einem Buch mit einzeiligen Legenden passt.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Die Kurzlegende im Markdown schreiben
+
+Eine mit einem Block `:::figure` gesetzte Abbildung nimmt ihre Kurzlegende aus `short` in ihrer Legendenzeile oder aus `listCaption` am Block.
+
+```md
+:::figure{resource="zones"}
+::caption[Eine Salzwiese im Querschnitt, vom Watt bis zur Flutsaumlinie. …]{short="Die Zonen einer Salzwiese im Querschnitt"}
+:::
+```
+
+## Häufige Fehler
+
+- Eine Ressource, auf die der Text nie verweist, bekommt keine Nummer und keine Zeile in einem Verzeichnis, wie das Gemälde auf der Titelseite zeigt. Fehlt eine Abbildung, die Sie im Verzeichnis erwarten, fehlt ihr meist ihr `:ref`.
+- Eine verzeichnete Ressource ganz ohne Legende druckt nur Nummer und Seite, und der Build meldet `listCaptionMissing` an der Zeile des `:::toc`. Eine Kurzlegende, die länger ist als die Legende, löst `listCaptionLonger` aus.
+- Die Kapitelzeilen von `keep="1"` nehmen die Nummernspalte der ersten Inhaltsverzeichnisebene, die Zeilen darunter die des Verzeichnisses, standardmäßig 2em und 2,5em, in zwei Schriftgrößen. Geben Sie beiden dieselbe `numberWidth` in Millimetern, wie hier, sonst beginnen Kapiteltitel und Legenden an verschiedenen Stellen.

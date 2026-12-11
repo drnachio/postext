@@ -1,6 +1,6 @@
 // Resolving the body text config: hyphenation, blockquotes and the rest
 // (#1278: split out of bodyText.ts).
-import type { HyphenationConfig, LocaleTag, ResolvedBodyTextConfig, BlockquoteConfig, ResolvedBlockquoteConfig, BodyTextConfig } from '../../../types.js';
+import type { HyphenationConfig, LocaleTag, ResolvedBodyTextConfig, BlockquoteConfig, ResolvedBlockquoteConfig, BodyTextConfig, SectionBreakConfig, ResolvedSectionBreakConfig } from '../../../types.js';
 import { cyrillicLanguageOf, presentTag, isUnhyphenatedLanguage, hyphenationLocaleFor } from '../../../hyphenation/locale.js';
 import { colorsEqual, dimensionsEqual, startEndAsLeftRight, compositionRuleOf } from '../../shared.js';
 import { resolveVerseConfig } from '../verse.js';
@@ -171,6 +171,8 @@ export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?:
     ...(partial.justifyHardBreaks === true ? { justifyHardBreaks: true as const } : {}),
     // Present only when on (#1465): `++text++` is text by default.
     ...(partial.plusUnderline === true ? { plusUnderline: true as const } : {}),
+    // Present only when set (#1950): a thematic break leaves one blank line.
+    ...(partial.sectionBreak && typeof partial.sectionBreak === 'object' ? { sectionBreak: resolveSectionBreak(partial.sectionBreak) } : {}),
     // Present only for the host's language (#764): a document shaped in
     // its own, the default since postext 1.30 (#770), resolves as before.
     ...(partial.shapingLanguage === 'host' ? { shapingLanguage: 'host' as const } : {}),
@@ -220,4 +222,12 @@ export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?:
     paragraphStylesInBoxes: partial.paragraphStylesInBoxes === 'document' ? 'document' : DEFAULT_BODY_TEXT_CONFIG.paragraphStylesInBoxes,
     ...emphasisAndTashkil(partial, documentLocale),
   };
+}
+
+/** A section break's settings (#1950) with the defaults filled in: one
+ *  blank line, or the ornament `* * *`. */
+export function resolveSectionBreak(partial?: SectionBreakConfig): ResolvedSectionBreakConfig {
+  const lines = typeof partial?.lines === 'number' && Number.isFinite(partial.lines) ? Math.min(10, Math.max(1, Math.round(partial.lines))) : 1;
+  const ornament = typeof partial?.ornament === 'string' && partial.ornament.trim() !== '' ? partial.ornament.trim() : '* * *';
+  return { design: partial?.design === 'ornament' ? 'ornament' : 'space', lines, ornament };
 }

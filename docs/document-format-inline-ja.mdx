@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'インライン書式と数式',
   description: '行内に配置する記法と数式の解説：強調、リンク、チップ、スモールキャピタル、タブ位置、縦組みの文字向き、圏点・ルビ・割注・訓点、書字方向、LaTeX数式',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30分',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ export const metadata = {
     <tr>
       <td>画像</td>
       <td><code>![alt](src)</code></td>
-      <td>インラインの画像記法（Markdown）は、本文テキストからは<strong>取り除かれます</strong>。組版エンジンが<code>resourcePlacement</code>の規則に従って画像を配置できるよう、画像は<code>PostextContent.resources</code>で宣言してください。</td>
+      <td>文の途中に置いた画像は<strong>取り除かれ</strong>、<code>gfmInlineImage</code>警告が出ます。単独行に置いた画像は、本の画像を指していれば画像リソースになります（<a href="/ja/docs/document-format#単独行の画像">単独行の画像</a>を参照）。配置を制御したい場合は<code>PostextContent.resources</code>で宣言し、<code>:ref</code>で参照してください。</td>
     </tr>
     <tr>
       <td>チップ</td>
@@ -179,9 +179,11 @@ or write to [the team](mailto:team@example.com).
 - リンクテキストの直後にスペースを空けず続く記号や語は、そのリンク範囲に含まれます。たとえば`see [the site](https://example.com).`では、末尾のピリオドもクリック範囲に含まれます。
 - リンクテキストの内部に強調を含めることも（`[**bold** words](…)`）、逆に強調の内部にリンクを置くこともできます（`**[words](…)**`）。
 - 段落、リスト項目、引用ブロック、囲み、キャプション、注、表のセルに加え、`headings.inlineMarks`が有効（既定）であれば見出しでもリンクを使えます。見出しから自動生成される柱、アウトライン、目次の各行ではリンクを除いたテキストのみが使われます（`:chip[…]`内のテキストも同様です）。
-- 参照形式のリンク（`[text][id]`）や自動リンク（`<https://…>`）はサポートされていません（[対応していない記法](/ja/docs/document-format#対応していない記法)を参照）。
+- 参照形式のリンク（`[id]: url`の定義行を伴う`[text][id]`）と自動リンク（`<https://…>`）は、postext 1.119以降、通常のリンクになります（[参照リンクと自動リンク](/ja/docs/document-format#参照リンクと自動リンク)を参照）。`markdown.compat: 'none'`のもとでは書いたとおりに印字されます。
 
 VDT内部では、リンク先はリンクの付いた各セグメントの`VDTLineSegment.href`に格納されます。パーサーはリンクを文字範囲の情報として`InlineSpan.links`に保持し、リンクの境界でスパンを分割しません。リンクの有無によって組版レイアウトが一切変わらないのは、この仕組みによるものです。
+
+インラインのテキストリンクを使わずにヘッダー・フッター・ノンブル（例：`#toc`）や画像をクリック可能にするには、デザイン要素または画像リソースに `link` を設定します（[ヘッダーとフッター › クリック可能なリンク](/ja/docs/configuration-headers-footers#クリック可能なリンク)および[リソース](/ja/docs/document-format-resources)を参照）。
 
 ### インラインのチップ
 

@@ -186,6 +186,7 @@ function paintPage(
             figure: (alt, attributes, after) => structure.designFigure(alt, attributes, after),
           }
         : undefined,
+      { linkRegistry: resourceCtx.linkRegistry },
     );
   }
 
@@ -296,7 +297,7 @@ function paintPage(
       // clip, in flow coordinates, mapped to the sheet, #926).
       const sheet = composedSheetClipOnSheet(vdtPage);
       if (sheet) pushClipRect(ctx, sheet.x, sheet.y, sheet.width, sheet.height);
-      renderHeaderFooterSlot(ctx, decorationUnder(vdtPage.composed.decoration), fontCache, resourceCtx.images, decorationMark);
+      renderHeaderFooterSlot(ctx, decorationUnder(vdtPage.composed.decoration), fontCache, resourceCtx.images, decorationMark, { linkRegistry: resourceCtx.linkRegistry });
       if (sheet) popClip(ctx);
     }
     enterFlow();
@@ -308,7 +309,7 @@ function paintPage(
       leaveFlow();
       const sheet = composedSheetClipOnSheet(vdtPage);
       if (sheet) pushClipRect(ctx, sheet.x, sheet.y, sheet.width, sheet.height);
-      renderHeaderFooterSlot(ctx, over, fontCache, resourceCtx.images, decorationMark);
+      renderHeaderFooterSlot(ctx, over, fontCache, resourceCtx.images, decorationMark, { linkRegistry: resourceCtx.linkRegistry });
       if (sheet) popClip(ctx);
       enterFlow();
     }
@@ -356,8 +357,8 @@ function paintPage(
   if (vdtPage.lineNumbers) {
     renderHeaderFooterSlot(ctx, vdtPage.lineNumbers, fontCache, resourceCtx.images, structure ? { artifact: { type: 'Layout' } } : undefined, { silent: true });
   }
-  if (vdtPage.header) renderHeaderFooterSlot(ctx, vdtPage.header, fontCache, resourceCtx.images, pagination('Header'));
-  if (vdtPage.footer) renderHeaderFooterSlot(ctx, vdtPage.footer, fontCache, resourceCtx.images, pagination('Footer'));
+  if (vdtPage.header) renderHeaderFooterSlot(ctx, vdtPage.header, fontCache, resourceCtx.images, pagination('Header'), { linkRegistry: resourceCtx.linkRegistry });
+  if (vdtPage.footer) renderHeaderFooterSlot(ctx, vdtPage.footer, fontCache, resourceCtx.images, pagination('Footer'), { linkRegistry: resourceCtx.linkRegistry });
 
   if (bleedClip) popClip(ctx);
 

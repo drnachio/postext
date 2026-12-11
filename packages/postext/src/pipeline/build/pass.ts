@@ -223,7 +223,7 @@ function placeDocumentPass(
     captionCitations, footnoteDefs, footnoteNumbering, chapterEndNotes, anchorRefContext,
     templateSource, codeBoxes, contentBlocks, carried, headingPrefixes, headingNumbers,
     chapterNumberByBlock, resources, resourceTypes, resourceNumbering, stripNumbers, resourceById,
-    resourceTypeById, resourceNumberById, figureLabelsById, bodyStyle, calloutStyles,
+    resourceTypeById, resourceNumberById, figureLabelsById, resourceLinksById, bodyStyle, calloutStyles,
     calloutResolved, blockquoteStyle, listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx,
     paragraphContainers, calloutPlan, partPlan, partListMetrics, sectionPlan, floatPlan, composedPlans,
     comicTextPlans, floatedIds, floatsByFirstBlock, calloutFloats, cursor, forcedBreakPages,
@@ -260,7 +260,7 @@ function placeDocumentPass(
   } = createFloatMeasure({
     cache, balanceExtraPx, bandCaps, resolved: setup.resolved, dpi, baselineGrid, doc, pageIndexOffset,
     captionCitations, resources, resourceTypes, resourceNumbering, resourceById, resourceTypeById,
-    resourceNumberById, figureLabelsById, bodyStyle, pendingFloats, enqueuedFloatIds,
+    resourceNumberById, figureLabelsById, resourceLinksById, bodyStyle, pendingFloats, enqueuedFloatIds,
     enqueueFloatsFor, calloutFloats, CALLOUT_FLOAT_PREFIX, calloutFloatOf, comicStripOf,
     stripGeometry, buildComicStripBlock, cursor, uncappedBottoms, floatPads, state, late
   });

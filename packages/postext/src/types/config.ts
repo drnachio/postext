@@ -18,6 +18,7 @@ import type { EpubGenerationConfig } from './output/epub.js';
 import type { CustomFontFamily } from './text/fonts.js';
 import type { FootnotesConfig } from './structure/footnotes.js';
 import type { LinksConfig } from './structure/links.js';
+import type { MarkdownConfig } from './structure/markdown.js';
 import type { HeaderFooterSlot } from './structure/headerFooter.js';
 import type { HeadingsConfig } from './structure/headings.js';
 import type { HeadingStyleConfig } from './structure/headingStyles.js';
@@ -111,6 +112,11 @@ export interface PostextConfig {
   /** External links in print: the address of each link printed as a note
    *  (its URL, a QR code, or both) or in parentheses (#1302). */
   links?: LinksConfig;
+  /** How the Markdown is read (#1950): GitHub-flavoured Markdown (pipe
+   *  tables, images, thematic breaks, reference links and autolinks)
+   *  turned into resources, section breaks and links, or Postext's own
+   *  Markdown alone. */
+  markdown?: MarkdownConfig;
   /** A family that sets the characters the text's own fonts have no glyph
    *  for: mathematical letters and operators (∪, ℵ, ∀), Greek
    *  in a Latin face, arrows. Every font of the document lists it after

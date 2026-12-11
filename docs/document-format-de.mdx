@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'Dokumentformat',
   sidebarTitle: 'Dokumentformat',
-  description: 'Welches Markdown Postext einliest – von Frontmatter über Überschriften und Listen bis zu Codeblöcken –, was die Engine bewusst übergeht und worauf Sie beim Schreiben achten sollten',
+  description: 'Welches Markdown Postext einliest – von Frontmatter über Überschriften und Listen bis zu Codeblöcken –, wie Markdown aus GitHub, Sprachmodellen und Pandoc gelesen wird, was die Engine bewusst übergeht und worauf Sie beim Schreiben achten sollten',
   lang: 'de',
-  lastUpdated: '2026-12-10',
-  readingTime: '14 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '18 min',
   order: 26,
-  plainSummary: "Diese Seite zeigt Ihnen, wie Sie Texte so aufbereiten, dass Postext sie sauber setzen kann. Die Grundlage ist ein überschaubares Markdown, bei dem wenige Zeichen für Überschriften, Listen, Hervorhebungen und Verweise genügen. Sie erfahren, wie der Vorspann am Dateianfang funktioniert, welche Textblöcke und Code-Listings unterstützt werden und welche Syntax Postext bewusst ignoriert. Weitere Seiten der Reihe vertiefen Direktiven, Inline-Auszeichnungen, Anmerkungen sowie Bilder und Tabellen. Zum Schluss finden Sie praktische Schreibregeln für ein zuverlässiges Ergebnis.",
+  plainSummary: "Diese Seite zeigt Ihnen, wie Sie Texte so aufbereiten, dass Postext sie sauber setzen kann. Die Grundlage ist ein überschaubares Markdown, bei dem wenige Zeichen für Überschriften, Listen, Hervorhebungen und Verweise genügen. Sie erfahren, wie der Vorspann am Dateianfang funktioniert, welche Textblöcke und Code-Listings unterstützt werden, wie Postext Markdown aus GitHub, von Sprachmodellen oder aus Pandoc liest und welche Syntax es bewusst ignoriert. Weitere Seiten der Reihe vertiefen Direktiven, Inline-Auszeichnungen, Anmerkungen sowie Bilder und Tabellen. Zum Schluss finden Sie praktische Schreibregeln für ein zuverlässiges Ergebnis.",
 };
 
 # Dokumentformat
@@ -233,16 +233,99 @@ Eingerückten Code (vier Leerzeichen oder ein Tabulator nach einer Leerzeile) er
 
 Das Erscheinungsbild eines Listings – Schrift, Kasten, Tabulatorbreite, Verhalten bei überlangen Zeilen, Zeilennummern und Tokenfarben – legt `codeStyle` fest (siehe [Konfiguration › Code-Listings](/de/docs/configuration-styles#code-listings)). Inline-Code (`` `x` ``) bleibt in der Grundschrift, solange `codeStyle.inline` ihm keine eigene zuweist. Bücher, die vor postext 1.23 gespeichert wurden und Codeblöcke enthalten, lesen diese weiterhin wie damals als Markdown (`codeStyle.blocks: false`). (Verfügbar seit postext 1.23.)
 
+## Markdown aus anderen Werkzeugen
+
+Ein README auf GitHub, die Antwort eines Sprachmodells, ein Pandoc-Manuskript oder eine aus einem Editor exportierte Notiz enthalten oft vier Konstrukte, die Postext in seiner eigenen Syntax anders schreibt: Tabellen mit senkrechten Strichen, Bilder, Trennlinien (`---`) und Referenzlinks. Seit postext 1.119 liest die Engine sie so, wie GitHub Flavored Markdown sie schreibt (`markdown.compat: 'gfm'`, die Voreinstellung), und macht aus jedem das, was Postext bereits kennt: eine Tabellenressource, eine Bildressource, einen Abschnittswechsel oder einen gewöhnlichen Link. Einen solchen Text können Sie also in ein Kapitel einfügen und setzen, ohne ihn umzuschreiben.
+
+Jede Umwandlung erscheint in den Inhaltswarnungen als informativer Eintrag `gfmConverted`, der das Konstrukt nennt (`table`, `image`, `break`, `referenceLink` oder `autolink`) und bei Tabellen und Bildern die Ressource, die daraus entstanden ist: *A pipe table is set as the table resource "gfm-table-…"*.
+
+### Tabellen mit senkrechten Strichen
+
+Eine Kopfzeile, eine Trennzeile und eine oder mehrere Zeilen im Tabellenkörper ergeben eine Tabelle:
+
+```markdown
+| Element     | Symbol | Atommasse |
+|:------------|:------:|----------:|
+| Wasserstoff | H      | 1,008     |
+| Helium      | He     | 4,003     |
+```
+
+- Doppelpunkte in der Trennzeile richten jede Spalte aus: `:---` links, `:---:` zentriert, `---:` rechts.
+- Zellen nehmen Inline-Auszeichnungen auf (Hervorhebung, Code, Links, Formeln). Schreiben Sie `\|` für einen senkrechten Strich in einer Zelle und `<br>` für einen Zeilenumbruch darin.
+- Eine Zeile mit weniger Zellen als die Kopfzeile wird mit leeren Zellen aufgefüllt; überzählige Zellen fallen weg.
+- Jede Spalte wird so breit, wie ihr Text verlangt: ihr längstes Wort plus ein Teil ihrer längsten Zeile. Für andere Verhältnisse setzen Sie nach dem Umwandeln `columnWidths` an der Ressource.
+- Eine Tabelle beendet den Absatz direkt über ihr, eine Leerzeile dazwischen ist also nicht nötig.
+
+Ohne Legende wird die Tabelle an Ort und Stelle gesetzt, ohne Nummer und ohne Legendenzeile (sie gehört zum eingebauten Ressourcentyp `unnumbered`). Eine Legendenzeile `Table: …` direkt über oder unter der Tabelle, mit höchstens einer Leerzeile dazwischen, macht daraus eine nummerierte Tabelle, die wie jede andere Tabellenressource gleitet und diesen Text als Legende trägt. Schließen Sie die Legende mit `{#tbl:id}` ab, erhält die Tabelle eine ID, die `:ref` zitieren kann; andernfalls bekommt sie eine erzeugte ID (`gfm-table-…`):
+
+```markdown
+Table: Siedepunkte der Edelgase {#tbl:noble}
+
+| Gas   | Siedepunkt (K) |
+|-------|---------------:|
+| Neon  | 27,1           |
+| Argon | 87,3           |
+
+Argon siedet sechzig Kelvin über Neon (:ref{id="tbl:noble"}).
+```
+
+Die Tabelle wird zu einer Ressource wie eine im Bedienfeld Ressourcen angelegte, daher gelten für sie `tableStyle`, `captionStyle` und die Regeln für das Teilen langer Tabellen (siehe [Konfiguration › Tabellenstil](/de/docs/configuration-resources#tabellenstil)).
+
+### Bilder in eigener Zeile
+
+Ein Bild, das allein in seiner Zeile steht, wird zu einer Bildressource:
+
+```markdown
+![Grundriss des Leuchtturms](pictures/plan.png "Das Stockwerk des Wärters, 1891")
+```
+
+- Der Alternativtext wird zum Alternativtext des Bildes.
+- Der Titel (der Text in Anführungszeichen hinter der Adresse) wird zur Legende und macht das Bild zu einer nummerierten Abbildung, die wie jede Abbildung gleitet. Ohne Titel bleibt das Bild unnummeriert und steht an Ort und Stelle.
+- `[![alt](src)](https://…)` macht das Bild zu einem Link, und `![alt][plan]` übernimmt die Adresse aus einer Linkdefinition.
+- Ein abschließendes `{#fig:id}` gibt der Abbildung eine ID, die `:ref` zitieren kann: `![Grundriss](plan.png "Das Stockwerk des Wärters"){#fig:plan}`.
+
+Die Adresse muss ein Bild des Buchs bezeichnen. Sie passt zu einer Ressource, deren ID die Adresse ist, zu einer Ressource, deren Datei die Adresse ist oder auf `/` plus Adresse endet, oder zu einer Ressource, deren ID der Dateiname ohne Endung ist (`pictures/plan.png` findet `plan`). Laden Sie das Bild in der Sandbox im Bedienfeld Ressourcen hoch: Seine ID ist der Dateiname ohne Endung. Die Kommandozeile registriert die Bilder, die loses Markdown über einen Pfad relativ zur `.md`-Datei nennt (siehe [Kommandozeile](/de/docs/command-line#was-ein-buch-sein-kann)). Die Engine lädt nie eine Adresse aus dem Web.
+
+Eine Adresse, die kein Bild bezeichnet, lässt das Bild weg und löst `gfmImageUnresolved` aus: *The image "x.png" names no picture of the book — it is left out; add the file to the resources*. Ein Bild mitten in einer Textzeile wird wie vor 1.119 weggelassen und löst `gfmInlineImage` aus, das dazu auffordert, es in eine eigene Zeile zu stellen.
+
+### Abschnittstrenner
+
+Eine Zeile aus drei oder mehr `-`, `*` oder `_` (Leerzeichen dazwischen erlaubt) ist ein Abschnittswechsel. Auch ein `---` direkt unter einer Textzeile ist ein Abschnittswechsel und keine Setext-Überschrift; die `---`-Begrenzungen der Frontmatter sind dagegen nie Abschnittswechsel.
+
+```markdown
+Der letzte Zug fuhr um Mitternacht.
+
+* * *
+
+Am Morgen war der Bahnhof leer.
+```
+
+`bodyText.sectionBreak` legt fest, was der Abschnittswechsel druckt (siehe [Konfiguration › Abschnittswechsel](/de/docs/configuration-text#abschnittswechsel)). Standardmäßig lässt er eine Leerzeile, wie ein `:::space`, und keine am Kopf einer Spalte oder Seite, wo die Lücke nicht zu sehen wäre. Mit `design: 'ornament'` druckt er eine zentrierte Zeile, `* * *`, sofern Sie kein anderes `ornament` angeben, und markiert den Wechsel so auch am Seitenkopf. Für eine Linie gibt es keine eigene Einstellung: Schreiben Sie sie als Ornament, etwa `———` oder `⁂`.
+
+### Referenzlinks und Autolinks
+
+Referenzlinks (`[text][id]`, `[text][]` und `[id]`, jeweils mit einer Definitionszeile `[id]: https://… "Titel"`) und Autolinks (`<https://example.com>`, `<name@example.com>`) werden zu gewöhnlichen Links. Die Definitionszeilen verschwinden aus dem Text. Wie jeder Link folgen sie im Druck `links.print` (Adresse im Text, Anmerkung oder QR-Code; siehe [Links im Druck](/de/docs/document-format-notes-references#links-im-druck)).
+
+```markdown
+Der [Stilleitfaden][guide] regelt die Rechtschreibung; Fragen bitte an <editor@example.com>.
+
+[guide]: https://example.com/style "Hausregeln"
+```
+
+### Bücher aus Versionen vor 1.119
+
+`markdown.compat: 'none'` liest nur die Syntax von Postext, wie bis postext 1.118: Tabellen mit senkrechten Strichen, Trennlinien, Referenzlinks und Autolinks erscheinen als Text, Bilder werden weggelassen. Ein vor 1.119 gespeichertes Buch, dessen Kapitel eines dieser Konstrukte enthalten, wird beim Öffnen mit `'none'` gelesen, damit seine Seiten so bleiben, wie sie gesetzt wurden; stellen Sie `'gfm'` ein, um die neue Lesart einzuschalten (siehe [Konfiguration › Wie Markdown gelesen wird](/de/docs/configuration-text#wie-markdown-gelesen-wird)). Auf der Kommandozeile ersetzt `--markdown gfm` oder `--markdown none` die Einstellung des Buchs für einen Lauf (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).
+
+### Ein Kapitel normalisieren
+
+Ein Kapitel kann sein GitHub Flavored Markdown dauerhaft behalten oder einmalig umgewandelt werden. In der Sandbox schreibt **In Postext-Syntax umwandeln** (im Menü ⋯ des Kapitels) das Kapitel in die eigene Syntax von Postext um: Jede Tabelle mit senkrechten Strichen und jedes Bild, dessen Adresse ein Bild des Buchs bezeichnet, wird zu einer Ressource, an deren Stelle eine Zeile `::resource{id="…"}` steht (ausdrückliche IDs `{#…}` bleiben erhalten); Referenzlinks und Autolinks werden zu Inline-Links (`[label](<https://…>)`), ihre Definitionszeilen entfallen. Trennlinien bleiben, wie sie sind, denn unter `'gfm'` gehören sie zur Syntax von Postext. Tabellen und Bilder lassen sich danach im Bedienfeld Ressourcen bearbeiten und wie jede andere Ressource mit `:ref` platzieren. Im Code leistet `normalizeGfm(markdown, resources)` dasselbe und gibt das neue Markdown und die Ressourcen zurück, dazu die Adressen, zu denen sich kein Bild fand.
+
 ## Was NICHT unterstützt wird
 
 Die folgenden CommonMark-Konstrukte erkennt Postext nicht. Sie erscheinen entweder unverändert als reiner Text oder werden stillschweigend übergangen:
 
-- **Setext-Überschriften** – die unterstrichene Schreibweise mit `===` oder `---`. Verwenden Sie ATX-Überschriften (`#`).
-- **HTML-Durchreichung** – rohe `<tags>` werden nicht ausgewertet. Tags im MDX-Stil sind ebenfalls nicht unterstützt; Postext-Quelltext ist reines Markdown.
-- **Horizontale Linien** – `---`, `***`, `___`.
-- **Tabellen** – Markdown-Tabellen mit senkrechten Strichen werden nicht eingelesen. Strukturierte Tabellen legen Sie stattdessen als Ressourcen in `PostextContent.resources` an.
-- **Referenzlinks** – `[text][id]` mit separatem Definitionsblock.
-- **Autolinks** – `<https://example.com>`.
+- **Setext-Überschriften** – die unterstrichene Schreibweise mit `===` oder `---`. Verwenden Sie ATX-Überschriften (`#`). Ein `---` unter einer Textzeile gilt als Abschnittswechsel (siehe [Abschnittstrenner](#abschnittstrenner)).
+- **HTML-Durchreichung** – rohe `<tags>` werden nicht ausgewertet. Tags im MDX-Stil sind ebenfalls nicht unterstützt; Postext-Quelltext ist reines Markdown. Einzige Ausnahme ist `<br>` in einer Zelle einer Tabelle mit senkrechten Strichen.
 - **Harte Zeilenumbrüche mit zwei Leerzeichen am Zeilenende** – nachgestellte Leerzeichen entfernt der Parser. Beenden Sie die Zeile stattdessen mit einem Backslash (siehe [Zeilenumbrüche](/de/docs/document-format-directives#zeilenumbrüche)).
 - **Randnoten** – nicht implementiert; ein in den Typen vorhandenes `PostextContent.notes` wird von der Engine ignoriert. Fußnoten und Kapitelendnoten schreiben Sie mit `[^id]` (siehe [Fußnoten](/de/docs/document-format-notes-references#fußnoten)); bis postext 1.5 mussten sie noch als einfacher Text gesetzt werden.
 
@@ -261,7 +344,7 @@ Einige praktische Grundregeln sorgen dafür, dass sich Ihre Quelldokumente exakt
 - **Rücken Sie den ersten Listenpunkt nicht ein.** Punkte der Ebene 1 beginnen in Spalte 0. Der erste Punkt einer Liste eröffnet unabhängig von seinem Einzug immer Ebene 1 (bis postext 1.15 erhöhten führende Leerzeichen auch dort die Tiefe); eine Verschachtelung setzt stets einen übergeordneten Punkt voraus.
 - **Schreiben Sie Aufgabenmarkierungen mit genau einem Zeichen in eckigen Klammern.** Zulässig sind ausschließlich `[ ]`, `[x]` und `[X]`. Varianten wie `[*]` oder `[-]` gelten nicht als Kontrollkästchen, sondern werden als gewöhnlicher Text ausgegeben.
 - **Zitate innerhalb von Listen werden nicht unterstützt.** Beginnen Sie Blockzitate stets außerhalb der Liste in Spalte 0.
-- **Bilder und Tabellen gehören in `resources`.** Ein `![alt](src)` im Fließtext übergeht Postext bewusst, weil direkt eingebettete Bilder eine spaltenbewusste Platzierung unmöglich machen. Legen Sie jedes Bild als Ressource an und verweisen Sie über seine ID darauf – so kann die Engine es gleiten lassen, die Spalte unterbrechen oder an den Kopf der nächsten Seite setzen.
+- **Bilder und Tabellen gehören in `resources`, wenn ihre Platzierung zählt.** Ein Bild allein in seiner Zeile und eine Tabelle mit senkrechten Strichen liest Postext (siehe [Markdown aus anderen Werkzeugen](#markdown-aus-anderen-werkzeugen)), ein Bild mitten in einer Textzeile dagegen nicht, weil ein fest in die Zeile gesetztes Bild den spaltenbewussten Umbruch stört. Wer genau steuern will, wie eine Abbildung oder Tabelle gleitet, Spalten überspannt oder auf eine spätere Seite wartet, legt sie weiterhin in `resources` an und zitiert sie mit `:ref`.
 - **Maskieren Sie einzelne Dollarzeichen als `\$`.** Da Postext `$…$` als Inline-LaTeX interpretiert, eröffnet ein einzelnes `$` im Fließtext eine Formel. Preise, Shell-Prompts und sonstige Dollarzeichen sollten Sie daher als `\$` schreiben.
 - **Maskieren Sie blocköffnende Zeichen am Zeilenanfang mit einem Backslash.** Zeilen, die mit `- `, `# `, `> ` oder `1. ` beginnen, erkennt Postext als Listenpunkt, Überschrift oder Zitat. Als `\- `, `\# `, `\> ` oder `1\. ` (bzw. `1\)`) geschrieben, entsteht wie in CommonMark ein Absatz, der mit diesen Zeichen beginnt. Entsprechend wirken `\*` und `\+` für Aufzählungszeichen, `\:::` für Direktiven sowie `` \``` `` und `\~~~` für Codeblöcke. Diese Maskierung greift am Anfang jeder Absatzzeile sowie dort, wo der Text eines Listenpunkts, einer Zitatzeile oder einer Überschrift beginnt (`- \- x`, `# \# x`). An jeder anderen Position – ebenso vor Zeichen ohne Blockbedeutung (`\|`) – wird der Backslash mitgedruckt. (Bis postext 1.104 wurde der Backslash vor `-`, `#`, `>`, Doppelpunkten sowie Punkt oder Klammer einer Nummer noch ausgegeben.)
 - **Maskieren Sie eckige Klammern, Direktiven-Doppelpunkte und Backslashes selbst.** `\[` und `\]` geben wörtliche Klammern aus: `\[a\](b)` wird nicht zum Link, und `x\[^1\]` ruft keine Fußnote auf. `\!` vor einer Klammer verhindert die Deutung als Bild, `\:` vor einem Buchstaben unterdrückt eine Inline-Direktive (`\:index[x]` gibt `:index[x]` aus). Wo ein Backslash das nächste Zeichen maskieren würde, ergibt ein doppelter Backslash einen wörtlichen Backslash: `\\*Wort*` druckt einen Backslash vor kursivem *Wort*, `\\\*` einen Backslash und ein Sternchen. Vor einem Leerzeichen oder am Zeilenende bleibt `\\` der [Zeilenumbruch](/de/docs/document-format-directives#zeilenumbrüche); längere Folgen werden bis dahin paarweise gelesen (`a\\\\ b` ergibt einen Backslash und einen Umbruch, und ein Absatz, der auf einen Backslash endet, lässt sich als `Ende\\\` schreiben). In Überschriften, Legenden und Zellen erzwingt `\\` an jeder Stelle einen Umbruch. Vor jedem anderen Zeichen wird der Backslash mitgedruckt; Inline-Code, Formeln, Linkziele und Direktiven-Attribute behalten ihre Backslashes unverändert. (Bis postext 1.105 wurde der Backslash vor einer Klammer oder dem Doppelpunkt einer Direktive noch ausgegeben, und `\\*Wort*` lieferte einen Backslash und Sternchen.)

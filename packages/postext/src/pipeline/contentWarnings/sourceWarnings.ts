@@ -1,6 +1,7 @@
 // The warnings read from the source and the configuration alone: unknown
 // resource ids, :::name lines, style ids, full-width markup and ragged table
 // grids (#1276: split out of contentWarnings.ts).
+import { gfmTextWarnings } from './gfmWarnings.js';
 import { chapterStyleWarnings } from './chapterStyleWarnings.js';
 import { parseVideoUrl } from '../../video/url.js';
 import { unprefixedId, resourceRefId } from '../references/crossRefs.js';
@@ -289,6 +290,10 @@ export function collectContentWarnings(
     out.push({ kind: 'figureWordsShared', resourceId: c.resourceId, words: c.words, ...abs({ start: c.start, end: c.end }) });
   }
 
+  // GitHub-flavoured Markdown converted (#1950): breaks, reference links
+  // and autolinks, and the images of running lines, left out.
+  if (parseOptions?.gfm) out.push(...gfmTextWarnings(body, blocks).map((w) => ({ ...w, sourceStart: w.sourceStart! + offset, sourceEnd: w.sourceEnd! + offset })));
+
   let comics: ReturnType<typeof resolvedComics> | undefined;
   for (const b of blocks) {
     blockIdx++;
@@ -298,7 +303,14 @@ export function collectContentWarnings(
         const id = b.resourceId;
         if (id === undefined) break;
         use(id, range);
+        // An image of GitHub-flavoured Markdown whose file the book lacks
+        // (#1950).
+        if (b.gfm?.construct === 'image' && !byId.has(id)) {
+          out.push({ kind: 'gfmImageUnresolved', src: b.gfm.src, resourceId: id, ...abs(range) });
+          break;
+        }
         if (!byId.has(id)) out.push({ kind: 'unknownResourceId', resourceId: id, usage: 'embed', ...abs(range) });
+        else if (b.gfm) out.push({ kind: 'gfmConverted', construct: b.gfm.construct, resourceId: id, ...abs(range) });
         break;
       }
       case 'containerStart': {

@@ -37,6 +37,8 @@ export interface VDTResourceTableCellImage {
    *  Renderers draw the whole picture over `uncroppedPictureBox(rect,
    *  crop)` clipped to `rect`. Absent: the whole picture fills `rect`. */
   crop?: { x: number; y: number; width: number; height: number };
+  /** Validated external URL or internal anchor making the cell picture clickable (#1948). */
+  href?: string;
   /** Pixel rect of the image, in the same frame as the cell `rect`. */
   rect: BoundingBox;
 }

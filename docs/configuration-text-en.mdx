@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: body text',
   sidebarTitle: 'Body text',
-  description: 'Typography and composition settings for running text: fonts, sizing, leading, color, indents, justification, blockquotes, verse, tab stops, and drop caps',
+  description: 'Typography and composition settings for running text: fonts, sizing, leading, color, indents, justification, blockquotes, verse, section breaks, tab stops, drop caps, and how Markdown is read',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '26 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "This page covers every setting that controls the main running text of a publication. You can choose the typeface, type size, line spacing, and colors for bold, italic, and reference text. It also explains how to configure paragraph indents, spacing, justification, and fine composition rules such as avoiding stacked words or awkward breaks. Separate sections walk through blockquotes, line-by-line poetry, tab stops for aligned columns, and decorative drop caps. Hyphenation, headings, and lists are documented on their own pages.",
+  plainSummary: "This page covers every setting that controls the main running text of a publication. You can choose the typeface, type size, line spacing, and colors for bold, italic, and reference text. It also explains how to configure paragraph indents, spacing, justification, and fine composition rules such as avoiding stacked words or awkward breaks. Separate sections walk through blockquotes, line-by-line poetry, section breaks, tab stops for aligned columns, decorative drop caps, and whether Markdown written for GitHub is read. Hyphenation, headings, and lists are documented on their own pages.",
 };
 
 # Configuration: body text
@@ -345,6 +345,12 @@ The `bodyText` section defines the typographic foundation of your publication �
       <td>see below</td>
       <td>Layout defaults for line-by-line <code>:::verse</code> poems: indentation, turnovers, stanza spacing, and keeping short stanzas together. See <a href="#verse">Verse</a>.</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>see below</td>
+      <td>What a thematic break (<code>---</code>, <code>* * *</code>, <code>___</code> alone on a line) prints when GitHub Flavored Markdown is read: blank lines or a centered ornament. See <a href="#section-breaks">Section breaks</a>. Since postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -494,6 +500,50 @@ bodyText: {
 Backward compatibility is automatic: configs saved before these options (`configVersion` 8 or earlier) that contain a separator-free poem load with `layout: 'bayt'` to preserve postext 1.22 centering, and configs saved by postext 1.23 (`configVersion` 9) with line-by-line poems load with `tighten: false` to keep identical turnovers.
 
 In the Sandbox, these controls live in the **Verse** group of the Body text section.
+
+### Section breaks
+
+Under `markdown.compat: 'gfm'` (the default, see [Markdown reading](#markdown-reading)), a line holding three or more `-`, `*`, or `_` is a section break (see [Document format › Thematic breaks](/en/docs/document-format#thematic-breaks)). `bodyText.sectionBreak` sets what it prints. Since postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> leaves blank lines, as a <code>:::space</code> directive does, and none at the head of a column or page, where the gap would not show. <code>'ornament'</code> prints a line holding <code>ornament</code>, centered, with no indent and no hyphenation, which marks the break at the head of a page too.</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>With <code>design: 'space'</code>, how many blank lines the break leaves, from 1 to 10.</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td>With <code>design: 'ornament'</code>, the text of the line, set in the body's font: an asterism (<code>⁂</code>), a fleuron (<code>❧</code>), spaced asterisks, or a run of dashes (<code>———</code>) for a short rule. No rule is drawn.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // A centered asterism between scenes.
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+The dotted paths are `bodyText.sectionBreak.design`, `bodyText.sectionBreak.lines`, and `bodyText.sectionBreak.ornament`; on the command line, `--set bodyText.sectionBreak.lines=2` leaves two blank lines for one run.
 
 
 ### Tab stops
@@ -673,3 +723,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // uses EB Garamond on
 
 Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/configuration-fonts-colors-viewers#custom-fonts) and the font provider in [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs)). If the named font is not loaded, the browser falls back to its system default regardless of any other families listed in a stack. Commas inside quotes are preserved as part of a single name (`'"Foo, Bar"'` counts as one family).
 
+## Markdown reading
+
+`markdown.compat` decides whether the engine reads GitHub Flavored Markdown besides Postext's own syntax. It is a book-wide setting, outside `bodyText`. Since postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> reads pipe tables as table resources, images alone on their line as picture resources, thematic breaks as section breaks (<a href="#section-breaks">Section breaks</a>), and reference links and autolinks as ordinary links, listing each conversion as a <code>gfmConverted</code> content warning (see <a href="/en/docs/document-format#markdown-from-other-tools">Document format › Markdown from other tools</a>). <code>'none'</code> reads Postext's syntax alone, as up to postext 1.118: these constructs print as text and images are left out.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// Keep the reading of postext 1.118.
+markdown: { compat: 'none' },
+```
+
+Configurations stored under `configVersion` 22 or older are pinned to `markdown: { compat: 'none' }` when they are read (`pinLegacyMarkdown`), unless their chapters are known to hold none of these constructs, so no stored book changes its pages (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). A stored configuration keeps `markdown` only when it is `'none'`. The command line sets it for one run with `--markdown gfm|none` (see [Command line](/en/docs/command-line#options-for-every-book)).

@@ -67,11 +67,13 @@ function textAlignOffsetX(
  *  used by the comics lettering, which lays out balloon text as design
  *  text). */
 export function primitiveToBlock(prim: ResolvedPrimitive): VDTDesignBlock {
-  if (prim.kind === 'text') return textPrimitiveToBlock(prim);
-  if (prim.kind === 'rule') return rulePrimitiveToBlock(prim);
-  if (prim.kind === 'image') return imagePrimitiveToBlock(prim);
-  if (prim.kind === 'path') return pathPrimitiveToBlock(prim);
-  return boxPrimitiveToBlock(prim);
+  const block = prim.kind === 'text' ? textPrimitiveToBlock(prim)
+    : prim.kind === 'rule' ? rulePrimitiveToBlock(prim)
+    : prim.kind === 'image' ? imagePrimitiveToBlock(prim)
+    : prim.kind === 'path' ? pathPrimitiveToBlock(prim)
+    : boxPrimitiveToBlock(prim);
+  if (prim.href !== undefined) block.href = prim.href;
+  return block;
 }
 
 /** A path element's outline as the vector block (#1060): the block's box

@@ -4,6 +4,7 @@ import type { TextAlign, ResolvedHyphenationConfig, KashidaPatterns } from '../l
 import type { Dimension, ColorValue } from '../../page.js';
 import type { TabStop } from '../paragraphStyles.js';
 import type { ResolvedVerseConfig } from '../verse.js';
+import type { ResolvedSectionBreakConfig } from '../../structure/markdown.js';
 import type { ResolvedBlockquoteConfig, CompositionRule, ColonListRoom, ParagraphContainerSpacing, ParagraphStylesInBoxes, EmphasisStyle, TashkilMode } from './options.js';
 
 /** `BodyTextConfig` with every default filled in. */
@@ -50,6 +51,9 @@ export interface ResolvedBodyTextConfig {
   /** Present only when switched on (see
    *  {@link BodyTextConfig.plusUnderline}). */
   plusUnderline?: true;
+  /** See {@link BodyTextConfig.sectionBreak}; present only when the config
+   *  sets it (#1950), so a document without one resolves as before. */
+  sectionBreak?: ResolvedSectionBreakConfig;
   /** Present only when switched off (see
    *  {@link BodyTextConfig.breakAfterSlashes}). */
   breakAfterSlashes?: false;

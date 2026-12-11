@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Anmerkungen und Verweise',
   description: 'Fußnoten, Zeilennummern am Rand, Querverweise, Zitationen und Literaturverzeichnis, Links und QR-Codes im Druck sowie Inhaltsverzeichnis und Register konfigurieren.',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 12,
   parent: 'configuration',
@@ -755,7 +755,7 @@ links: {
 }
 ```
 
-- **Welche Links erfasst werden.** Berücksichtigt werden ausschließlich Webadressen mit `http:` und `https:`. Verweise mit `mailto:`, `tel:` sowie interne Buchlinks bleiben unverändert. Automatische URLs wie `<https://…>` und nackte Adressen behandelt Postext als gewöhnlichen Text, der ohnehin schon lesbar auf der Seite steht.
+- **Welche Links erfasst werden.** Berücksichtigt werden ausschließlich Webadressen mit `http:` und `https:`. Verweise mit `mailto:`, `tel:` sowie interne Buchlinks bleiben unverändert. Nackte Adressen behandelt Postext als gewöhnlichen Text, der ohnehin schon lesbar auf der Seite steht. Ein Autolink wie `<https://…>` (seit postext 1.119 gelesen) ist ein Link, dessen Text seiner URL entspricht, daher gilt für ihn `visibleUrls`.
 - **Wo sie greifen.** Absätze, Listenpunkte, Blockzitate und Kastentexte. Überschriften (deren Text ins Inhaltsverzeichnis und in Kolumnentitel wandert) sowie Literaturverzeichniseinträge (deren DOIs und URLs über `citations.bibliography.doi` gesteuert werden) bleiben unverändert. Links innerhalb einer Fußnote erscheinen ungeachtet von `print` stets in Klammern, da eine Anmerkung keine weitere Fußnote nach sich ziehen kann.
 - **Eine Quelle, zwei Ausgaben.** In der Verlagspraxis behält die digitale Konfiguration meist `print: 'none'`, während die Druckkonfiguration `print: 'notes'` mit `show: 'both'` setzt – am Markdown ändert sich kein Zeichen.
 - **PDF.** Der QR-Code wird als scharfe Vektorgrafik gezeichnet und bleibt selbst ein klickbarer Link auf die Zieladresse. In getaggten PDFs erscheint er als `Figure` innerhalb eines `Link`-Elements mit der URL als Alternativtext.
@@ -960,8 +960,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Steuert die wiederholte Kopfzeile am Anfang jeder Folgespalte eines geteilten Blocks: Sie zeigt Nummer und Titel gefolgt von <code>mark</code> in Kursivschrift, ohne Füllpunkte und ohne Seitenzahl (bei benutzerdefinierten Teilzeilen hängt <code>mark</code> in der eigenen Gestaltung an <code>{'{titleText}'}</code>, während <code>{'{pageNumber}'}</code> leer bleibt). Standardmäßig verwendet <code>mark</code> den Fortsetzungsvermerk der Dokumentsprache: <em>(cont.)</em> im Englischen, Spanischen, Katalanischen und Portugiesischen, <em>(suite)</em> im Französischen, <em>(Forts.)</em> im Deutschen, <em>(segue)</em> im Italienischen, <em>（续）</em> im Chinesischen, <em>（続き）</em> im Japanischen, <em>(تابع)</em> im Arabischen, <em>(συνέχεια)</em> im Griechischen und <em>(продолжение)</em> im Russischen (öffnende Zeichen voller Breite schließen ohne Leerzeichen an). In der EPUB-Navigation und im umfließenden EPUB-Inhaltsverzeichnis entfällt diese Wiederholung. Mit <code>enabled: false</code> wird der Block geteilt, ohne die Kopfzeile zu wiederholen.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>Aussehen der Ressourcenverzeichnisse, die <code>:::toc&#123;of="…"&#125;</code> ausgibt, je Ressourcentyp-ID. Siehe <a href="#verzeichnisse-der-abbildungen-und-tabellen">Verzeichnisse der Abbildungen und Tabellen</a> weiter unten. Seit postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Verzeichnisse der Abbildungen und Tabellen
+
+`toc.lists` gestaltet die Verzeichnisse der Abbildungen, Tabellen und anderer nummerierter Ressourcen (siehe [Dokumentformat › Verzeichnisse der Abbildungen und Tabellen](/de/docs/document-format-directives#verzeichnisse-der-abbildungen-und-tabellen)), mit einem Eintrag je Ressourcentyp-ID. Jeder Eintrag nimmt die Felder einer Inhaltsverzeichnisebene an (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, die `number…`-Typografie, `marginTop`, `marginBottom`); nicht gesetzte Felder fallen auf die erste Inhaltsverzeichnisebene zurück, außer `numberWidth`, das standardmäßig `2.5em` beträgt, damit Nummern wie *10.12* Platz finden. Ein Typ ohne Eintrag fällt ebenso zurück. Zwei Felder gehören nur den Verzeichnissen:
+
+- **`label`**: `'number'` (Standard) setzt die Nummer allein in die Nummernspalte; `'prefixed'` stellt das Legendenpräfix des Typs davor (*Abbildung 1.2*), was meist eine breitere `numberWidth` verlangt.
+- **`caption`**: `'full'` (Standard) druckt die ganze Legende, wenn die Ressource keine Kurzlegende (`listCaption`) hat; `'sentence'` druckt nur deren ersten Satz.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+Seitenzahlen, Punktlinie und `keep`-Gruppen der Verzeichnisse folgen wie beim Inhaltsverzeichnis `toc.pageNumber`, `toc.leader` und `toc.groups`. In der Sandbox enthält **Überschriften und Inhaltsverzeichnis → Inhaltsverzeichnis → Verzeichnisse der Ressourcen** eine Karte je Typ.
 
 Sämtliche Seitenbezeichnungen spiegeln exakt die gedruckten Kolumnenziffern des Dokuments wider. In Einzeldokumenten startet `buildDocument()` bei einem enthaltenen `:::toc` automatisch bis zu drei weitere Durchgänge, bis alle Seitenzahlen stabil sind. Bei kapitelweise gesetzten Büchern übergibt der Host die gesamte Buchgliederung als `PostextContent.outline` – zusammengesetzt aus `contentOutline()` (Überschriften und Teile aus dem Quelltext) und `outlineFromDoc()` (dieselben Einträge mit den aktuellen Seitenzahlen aus den gesetzten Kapiteln) – und baut das Inhaltsverzeichnis-Kapitel immer dann neu, wenn sich `outlineKey()` ändert. Jeder Überschrifteneintrag liefert neben seiner formatierten `number` bei nummerierten Überschriften auch den rohen numerischen `counter` (nach einem eventuellen `startAt`), den Host-Anwendungen direkt für eigene Kapitel-Seitenleisten nutzen können.
 

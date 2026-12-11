@@ -158,7 +158,7 @@ Cada paquete expone varios puntos de entrada para que solo cargues en tu aplicac
   </tbody>
 </table>
 
-Todos estos módulos funcionan en el navegador. Además, `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` y `postext-viewer/markdown` también se ejecutan en Node, Bun y Deno —apoyándose en un `OffscreenCanvas` como `@napi-rs/canvas` para maquetar—, de modo que puedes generar en servidor imágenes de página con sus anotaciones o informes PDF listos para revisión (consulta [Servidor y flujos de producción](/es/docs/integration-server)).
+Todos estos módulos funcionan en el navegador. Además, `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` y `postext-viewer/markdown` también se ejecutan en Node, Bun y Deno, donde el texto se mide a partir de los archivos de fuente con `measureWithFontFiles` (de `postext/shaping`); con una implementación de `OffscreenCanvas` como `@napi-rs/canvas`, un servidor también puede generar imágenes de página con sus anotaciones o informes PDF listos para revisión (consulta [Servidor y flujos de producción](/es/docs/integration-server)).
 
 ## Lo que queda en manos del sistema
 

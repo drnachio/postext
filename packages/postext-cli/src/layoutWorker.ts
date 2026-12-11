@@ -7,7 +7,7 @@ import { layOutChapter, type ChapterLayoutContext } from 'postext/bundle';
 import { Options } from './args';
 import type { CommandContext } from './context';
 import { layoutInputsKey, type PoolRequest, type PoolResponse } from './layoutPool';
-import { prepareEngines, selectChapters, shapedBySkia } from './layout';
+import { prepareEngines, selectChapters, shapedAsMeasured } from './layout';
 import { Reporter } from './log';
 import { openBook } from './session';
 
@@ -29,7 +29,7 @@ async function handle(message: PoolRequest): Promise<void> {
       const ctx: CommandContext = { command: message.command, inputs: message.inputs, opts, reporter };
       const { book } = await openBook(ctx);
       await prepareEngines(selectChapters(book, opts).map((c) => c.markdown), book, reporter);
-      const config = shapedBySkia(book.config);
+      const config = shapedAsMeasured(book.config);
       context = { config, resources: book.resources, cache: createMeasurementCache() };
       send({ kind: 'opened', key: layoutInputsKey(config, book.resources) });
     } catch (err) {

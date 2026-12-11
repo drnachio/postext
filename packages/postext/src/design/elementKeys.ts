@@ -25,7 +25,7 @@ import type { DecorationRemoval, TemplateDecoration } from '../composed/types.js
 import { closestKey } from '../util/closestKey.js';
 
 const COMMON = { kind: true, id: true, parity: true, pages: true, when: true, unless: true, pin: true } as const;
-const PLACED = { ...COMMON, reserve: true, placement: true } as const;
+const PLACED = { ...COMMON, reserve: true, placement: true, link: true } as const;
 
 export const DESIGN_TEXT_KEYS = {
   ...PLACED, content: true, fontFamily: true, figureStyle: true, fontSize: true, fontWeight: true, italic: true, color: true, align: true,
@@ -72,7 +72,7 @@ export const CONFIG_KEYS = {
   page: true, layout: true, bodyText: true, headings: true, tableStyle: true, tableStyles: true, captionStyle: true,
   diagramStyle: true, scoreStyle: true, scoreStyles: true, videoStyle: true, paragraphStyles: true, calloutStyles: true, chipStyles: true, characterStyles: true, markStyles: true,
   parts: true, headingStyles: true, toc: true, index: true, unorderedLists: true, orderedLists: true, math: true,
-  footnotes: true, crossRefs: true, citations: true, links: true, cjk: true, lineNumbers: true, codeStyle: true, header: true,
+  footnotes: true, crossRefs: true, citations: true, links: true, markdown: true, cjk: true, lineNumbers: true, codeStyle: true, header: true,
   footer: true, locale: true, direction: true, numerals: true, debug: true, htmlViewer: true, canvasViewer: true,
   folio: true, production: true, cover: true, dieCuts: true, comics: true, pageTemplates: true, chapterStyles: true, labelStyles: true, frameLooks: true, composedViewerLeaf: true,
   pdfGeneration: true, epubGeneration: true, print: true, contrast: true, checks: true, colorPalette: true, customFonts: true, symbolFont: true,

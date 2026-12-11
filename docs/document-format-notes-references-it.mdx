@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Note e riferimenti',
   description: 'Come scrivere note a piè di pagina, rimandi incrociati, ancore, citazioni bibliografiche, link stampabili e voci dell’indice analitico in Postext',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
@@ -206,7 +206,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`** stampa *sito dell’autorità portuale (https://www.example.org/traghetti/)*.
 - **`print: 'notes'`** mette un richiamo di nota dopo il testo del link. La nota è numerata e collocata insieme alle note a piè di pagina e stampa l’indirizzo (`show: 'url'`), un codice QR che lo apre (`'qr'`) o entrambi (`'both'`). Con `urlDisplay: 'short'` l’indirizzo diventa `example.org/traghetti`.
 
-Contano solo i link `http:` e `https:`. Un link `mailto:` o `tel:`, un link a un’ancora del libro, un link in un titolo e una voce della bibliografia si stampano come sono scritti. Gli autolink (`<https://…>`) e gli indirizzi nudi sono testo normale in Postext, quindi si vedono già sulla pagina. Un link dentro una nota a piè di pagina riceve l’indirizzo tra parentesi. Le altre impostazioni (indirizzi ripetuti, dimensione e posizione del codice) sono in [Link su carta](/it/docs/configuration-notes-references#link-su-carta), nel riferimento della configurazione.
+Contano solo i link `http:` e `https:`. Un link `mailto:` o `tel:`, un link a un’ancora del libro, un link in un titolo e una voce della bibliografia si stampano come sono scritti. Gli indirizzi nudi sono testo normale in Postext, quindi si vedono già sulla pagina. Un autolink (`<https://…>`) è un link il cui testo è il suo stesso indirizzo, perciò è `visibleUrls` a decidere se riceve una nota (vedi [Link per riferimento e autolink](/it/docs/document-format#link-per-riferimento-e-autolink)). Un link dentro una nota a piè di pagina riceve l’indirizzo tra parentesi. Le altre impostazioni (indirizzi ripetuti, dimensione e posizione del codice) sono in [Link su carta](/it/docs/configuration-notes-references#link-su-carta), nel riferimento della configurazione.
 
 ## Indice analitico
 

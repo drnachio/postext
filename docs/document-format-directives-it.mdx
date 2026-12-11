@@ -62,7 +62,7 @@ Le direttive sono comandi a livello di blocco scritti su una riga a sé, nella f
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Stampa qui l’indice generale: riporta ogni livello di titolo configurato (titolo, numero, numero di pagina e gli eventuali autori del capitolo) insieme ai divisori di parte, impaginati secondo la sezione <code>toc</code> della configurazione. Se rinomini, sposti o rinumeri un capitolo, l’indice si aggiorna da solo.</td>
+      <td>Stampa qui l’indice generale: riporta ogni livello di titolo configurato (titolo, numero, numero di pagina e gli eventuali autori del capitolo) insieme ai divisori di parte, impaginati secondo la sezione <code>toc</code> della configurazione. Se rinomini, sposti o rinumeri un capitolo, l’indice si aggiorna da solo. Con <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>) stampa invece un elenco delle figure, delle tabelle o di qualsiasi altro tipo di risorsa numerata. Vedi <a href="#elenchi-di-figure-e-tabelle">più avanti</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -638,6 +638,28 @@ Puoi sovrascrivere due impostazioni direttamente sulla riga di `:::toc`:
 ```
 
 I numeri di pagina riflettono sempre le etichette effettivamente stampate. Un documento autonomo reimpagina automaticamente finché i numeri non si stabilizzano (di norma basta una passata in più quando `:::numbering` azzera il contatore dopo le pagine preliminari), mentre le anteprime per singolo capitolo della Sandbox ricevono lo schema completo del libro dal proprio host. Vedi [Indice](/it/docs/configuration-notes-references#indice-dei-contenuti) nel riferimento della configurazione.
+
+#### Elenchi di figure e tabelle
+
+`:::toc{of="figure"}` stampa un elenco delle figure al posto dell’indice: una voce per ogni risorsa numerata di quel tipo, in ordine di lettura, con il numero, la didascalia, i puntini di guida e la pagina in cui la risorsa è stata collocata (non la pagina che la cita). `of` accetta qualsiasi ID di tipo di risorsa — `table`, `video`, `example` o un tipo definito da te — così un libro può avere un elenco delle figure, uno delle tabelle e uno delle carte geografiche, ciascuno sotto il proprio titolo. Un elenco separato da virgole (`of="figure,map"`) riunisce più tipi in un solo elenco, sempre in ordine di lettura. Da postext 1.119.
+
+```md
+# List of figures {style="front-matter" toc="false"}
+
+:::toc{of="figure"}
+
+# List of tables {style="front-matter" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **Che cosa entra nell’elenco.** Una risorsa entra nell’elenco nel punto in cui il testo la cita per la prima volta (`:ref` o `::resource`), cioè dove viene contato il suo numero; una risorsa che il testo non cita mai non sta in nessuna pagina e resta fuori. Un tipo con `numberingTemplate` uguale a `''` elenca le sue risorse senza numero. In un libro impaginato capitolo per capitolo, l’elenco vede le risorse di tutti i capitoli, come l’indice vede tutti i titoli.
+- **La didascalia stampata.** Vince la didascalia breve per gli elenchi: `listCaption` sulla risorsa, oppure `short="…"` sulla riga `::caption[…]` di una figura (`::caption[The harbour at dawn, seen from the lighthouse gallery]{short="The harbour at dawn"}`), oppure `listCaption="…"` sulla riga di apertura di `:::figure`. In sua assenza l’elenco stampa la didascalia intera, o solo la prima frase con `caption="sentence"`. I rimandi nella didascalia stampano la loro etichetta (*Fig. 1.2*), le formule si stampano come sono scritte, mentre citazioni e richiami di nota vengono omessi.
+- **La colonna dei numeri.** Per impostazione predefinita contiene solo il numero (*1.2*); `label="prefixed"` lo fa precedere dal prefisso di didascalia del tipo (*Figura 1.2*).
+- **Raggruppamento per capitolo.** `keep="1"` mette il titolo di ogni capitolo sopra le sue risorse, come riga di testa senza numero di pagina, e tiene ogni gruppo in una sola colonna, come fa `keep` nell’indice; i capitoli senza risorse elencate non stampano alcuna testa.
+- **Link e formati di uscita.** Ogni voce rimanda alla propria risorsa nel visualizzatore HTML, nel PDF e nell’EPUB. Un PDF con tag emette ogni elenco come un `TOC` a sé; un EPUB lo aggiunge al documento di navigazione come elenco `loi` (figure e altre immagini), `lot` (tabelle) o `lov` (video), con il relativo landmark, così i sistemi di lettura possono proporlo.
+- **Stile.** Ogni elenco prende l’aspetto del primo livello dell’indice finché [`toc.lists`](/it/docs/configuration-notes-references#elenchi-di-figure-e-tabelle) non definisce lo stile degli elenchi di un tipo; `label` e `caption` sulla direttiva prevalgono su quella configurazione.
+- **Avvisi.** Una risorsa elencata senza didascalia stampa solo numero e pagina e genera `listCaptionMissing`; una didascalia breve più lunga della didascalia genera `listCaptionLonger`. Entrambi puntano alla riga di `:::toc`.
 
 ### `:::index`
 

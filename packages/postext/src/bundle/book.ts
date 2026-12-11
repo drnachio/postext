@@ -179,7 +179,7 @@ export function layOutChapter(job: ChapterLayoutJob, context: ChapterLayoutConte
     ...(doc.pendingJumps ? { jumps: doc.pendingJumps } : {}),
     pageCount: doc.pages.length,
     ...(last ? { next: { startAt: last.pageNumberValue + 1, format: last.pageNumberFormat } } : {}),
-    outline: perfTimed('bundle.chapterOutline', () => outlineFromDoc(doc, contentOutline({ markdown }, config, continuation).outline)),
+    outline: perfTimed('bundle.chapterOutline', () => outlineFromDoc(doc, contentOutline({ markdown, resources }, config, continuation).outline)),
     ...(doc.carriedOutline ? { carried: carriedPlaces(doc) } : {}),
     ...(firstContent ? { firstContent } : {}),
   };

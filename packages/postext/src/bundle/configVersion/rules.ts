@@ -209,6 +209,11 @@
  *   where up to 1.57 each of its top-level keys replaced the shared one
  *   whole. Nothing to pin: a bundle stamped 20 or less is read the old
  *   way.
+ * - 23 (#1950): GitHub-flavoured Markdown is read (`markdown.compat:
+ *   'gfm'`): pipe tables and images alone on their line become resources,
+ *   thematic breaks section breaks, reference links and autolinks links,
+ *   where up to 1.118 they printed as text or were left out
+ *   ({@link pinLegacyMarkdown}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -240,9 +245,11 @@
  * as 19 was written by postext 1.53 and gets the version-20 pin (which every
  * older one gets too); one stored as 20 or less has its locale layer read
  * key by key; one stored as 21 was written by postext 1.58 to 1.67 and gets
- * the version-22 pin (which every older one gets too).
+ * the version-22 pin (which every older one gets too); one stored as 22
+ * was written by postext 1.68 to 1.118 and gets the version-23 pin (which
+ * every older one gets too).
  */
-export const CONFIG_VERSION = 22;
+export const CONFIG_VERSION = 23;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -371,3 +378,5 @@ export const LOCALE_LAYER_RULES = 21;
 /** The rules that break the HTML viewer's lines with Knuth–Plass by
  *  default (#1400). */
 export const HTML_VIEWER_BREAKING_RULES = 22;
+/** The rules that read GitHub-flavoured Markdown (#1950). */
+export const GFM_RULES = 23;

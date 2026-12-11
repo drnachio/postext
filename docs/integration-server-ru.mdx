@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Интеграция: сервер и конвейеры',
   sidebarTitle: 'Сервер и конвейеры',
-  description: 'Запуск Postext вне браузера: вёрстка глав в Node с @napi-rs/canvas, отрисовка страниц с пометками приложения и наложение annotationsSvg, PDF с комментариями, экспорт в PDF, EPUB, Word и InDesign из пакетов, автоматизация через CLI (--json, Python, Rust), проверки качества в конвейере с postext check и объединение разделённых пакетов книг',
+  description: 'Запуск Postext вне браузера: вёрстка глав в Node с измерением по файлам шрифтов через HarfBuzz, отрисовка страниц с пометками приложения и наложение annotationsSvg, PDF с комментариями, экспорт в PDF, EPUB, Word и InDesign из пакетов, автоматизация через CLI (--json, Python, Rust), проверки качества в конвейере с postext check и объединение разделённых пакетов книг',
   lang: 'ru',
   lastUpdated: '2026-12-10',
   readingTime: '18 мин',
   order: 67,
   parent: 'integration',
-  plainSummary: "Это руководство показывает разработчикам, как запускать Postext на сервере и в конвейерах сборки без браузера. Вы узнаете, как сверстать главу в Node на базе Skia, получить изображения страниц с пометками и PDF с комментариями, а также собрать готовые к печати файлы PDF, EPUB, Word и InDesign из одной и той же вёрстки. Отдельно разобрана автоматизация проверок и экспорта через утилиту командной строки postext и её обёртки для Python и Rust. В завершение показано, как останавливать сборку при ошибках качества книги и объединять отдельные пакеты глав в единое издание.",
+  plainSummary: "Это руководство показывает разработчикам, как запускать Postext на сервере и в конвейерах сборки без браузера. Вы узнаете, как сверстать главу в Node, получить изображения страниц с пометками и PDF с комментариями, а также собрать готовые к печати файлы PDF, EPUB, Word и InDesign из одной и той же вёрстки. Отдельно разобрана автоматизация проверок и экспорта через утилиту командной строки postext и её обёртки для Python и Rust. В завершение показано, как останавливать сборку при ошибках качества книги и объединять отдельные пакеты глав в единое издание.",
 };
 
 # Сервер и конвейеры
@@ -18,7 +18,7 @@ export const metadata = {
 
 Запустить Postext вне браузера можно двумя способами:
 
-- **Пакеты JavaScript в Node (а также в Bun и Deno).** Модули `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` и `postext-idml` работают без браузера — достаточно подключить canvas для измерения текста. Ваши серверные скрипты могут напрямую читать записи из базы данных, верстать главы и формировать изображения страниц с пометками, PDF-файлы или собственные отчёты о качестве.
+- **Пакеты JavaScript в Node (а также в Bun и Deno).** Модули `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` и `postext-idml` работают без браузера — достаточно вызвать `measureWithFontFiles()`, чтобы движок измерял текст по файлам шрифтов. Ваши серверные скрипты могут напрямую читать записи из базы данных, верстать главы и формировать изображения страниц с пометками, PDF-файлы или собственные отчёты о качестве.
 - **Командная строка `postext`.** Готовый исполняемый файл под вашу платформу, в который уже встроены движок вёрстки, все экспортеры, отрисовщик страниц и шрифты по умолчанию. Утилита принимает пакет `.postext`, каталог с книгой или отдельные файлы Markdown, собирает PDF, HTML, EPUB, изображения страниц, Word и IDML, проверяет издание и выдаёт структурированные отчёты в JSON. Официальные пакеты для Python и Rust вызывают тот же самый бинарный файл.
 
 <table>
@@ -57,10 +57,25 @@ export const metadata = {
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Для измерения ширины глифов движку нужен `OffscreenCanvas`. В Node его нет из коробки, поэтому перед первой сборкой подключите `@napi-rs/canvas` — ту же графическую библиотеку Skia, на которой работает CLI Postext (в `postext` 1.112.0 используется версия 1.0.13):
+Postext измеряет текст по файлам шрифтов с помощью HarfBuzz — так же, как браузер, воркер вёрстки и CLI, — поэтому глава разбивается на одни и те же строки на любой машине. В Node холста нет, поэтому один раз до первой сборки вызовите `measureWithFontFiles()` из `postext/shaping`: функция загружает двоичный модуль WebAssembly HarfBuzz, который поставляется рядом с модулем, и подставляет холст, умеющий только измерять. Затем передайте ему шрифты. `loadBundleFonts(bundle)` передаёт начертания пакета; для остальных файлов вызывайте `noteMeasuredFace(family, weight, style, bytes)` с байтами TrueType или OpenType (файлы `.woff2` сначала распакуйте функцией `decompressWoff2`, тоже из `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+Гарнитура без файла набирается из расчёта полкегля на знак, и `measureWithFontFiles` один раз предупреждает о каждой такой гарнитуре (чтобы собрать их, передайте `onUnmeasuredFont`). [Стили цифр](/ru/docs/configuration-fonts-colors-viewers#стили-цифр) задают гарнитуры с признаками OpenType, например `EB Garamond@onum`; они измеряются по файлам базовой гарнитуры с применёнными признаками, а `loadBundleFonts` отмечает те из них, что использует конфигурация пакета.
+
+**Отрисовка страниц.** Для изображений страниц холст по-прежнему нужен. Установите `@napi-rs/canvas` — библиотеку Skia, которой рисует CLI Postext, — и подключите полифил `OffscreenCanvas` до вызова `measureWithFontFiles()`. Тогда функция измеряет через контекст этого холста, не подставляя свой, и переносы строк остаются теми же:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-Движок создаёт свой измерительный контекст лениво при первом замере, поэтому этот полифил достаточно выполнить до первого вызова `buildDocument` — выносить его выше импортов необязательно.
+Skia рисует только начертания, зарегистрированные через `GlobalFonts.register(bytes, family)` или `GlobalFonts.registerFromPath(path, family)`. Зарегистрируйте каждую гарнитуру, которой набраны страницы. Перечисленные ниже особенности меняют глифы, которые рисует Skia, но не переносы строк:
 
-**Регистрация шрифтов.** Skia умеет измерять только те начертания, которые зарегистрированы через `GlobalFonts.register(bytes, family)` или `GlobalFonts.registerFromPath(path, family)`. Зарегистрируйте каждое семейство из вашей конфигурации с учётом нескольких особенностей Skia:
-
-- Skia напрямую принимает файлы TrueType (`.ttf`) и OpenType (`.otf`). Шрифты в формате `.woff2` предварительно распакуйте функцией `decompressWoff2` из `postext-pdf`.
-- По умолчанию `@napi-rs/canvas` при импорте также подхватывает системные шрифты, установленные в ОС, если не задана переменная окружения `DISABLE_SYSTEM_FONTS_LOAD`. Утилита командной строки всегда включает этот флаг, чтобы переносы строк совпадали на любой машине. Делайте так же в своих скриптах (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): если шрифт забыли положить в пакет, вы сразу увидите явную подмену, а не случайную зависимость от шрифта на конкретном сервере.
-- Skia считывает насыщенность и курсивность из внутренних таблиц самого файла шрифта, тогда как браузер доверяет дескрипторам `@font-face`. Если внутренние флаги шрифта не совпадают с его реальным начертанием, он зарегистрируется не в том слоте. CLI исправляет такие заголовки автоматически; в собственном скрипте Node передавайте корректные файлы шрифтов.
-- В сокращённой записи CSS-шрифта Skia распознаёт только насыщенности, кратные 100. Промежуточные значения вроде `450` или `550` в обычном скрипте Node измерятся неточно (командная строка нормализует их перед передачей в Skia).
-- [Стили цифр](/ru/docs/configuration-fonts-colors-viewers#стили-цифр) используют синтетические имена семейств с признаками OpenType (например, `EB Garamond@onum`). Поскольку Skia не применяет CSS-фичи OpenType при измерении текста на canvas, сгенерируйте копию начертания с запечёнными признаками через `freezeFontFeatures(bytes, features)` и зарегистрируйте её под точным именем этого семейства.
+- Skia принимает файлы TrueType (`.ttf`) и OpenType (`.otf`). Шрифты в формате `.woff2` сначала распакуйте функцией `decompressWoff2`.
+- По умолчанию `@napi-rs/canvas` также подхватывает шрифты, установленные в системе, если до его импорта не задана переменная окружения `DISABLE_SYSTEM_FONTS_LOAD`. CLI Postext всегда задаёт её; делайте так же в своих скриптах (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), чтобы шрифт, которого нет в пакете, проявился явной подменой, а не тем, что случайно установлено на конкретном сервере.
+- Skia считывает насыщенность и курсивность из таблиц самого файла шрифта, тогда как браузер доверяет дескриптору `@font-face`. Файл, внутренние флаги которого противоречат его начертанию, регистрируется не в том слоте. CLI исправляет такие заголовки; в собственном скрипте передавайте корректные файлы шрифтов.
+- Skia не применяет признаки OpenType, когда рисует текст на холсте. Для гарнитуры с признаками вроде `EB Garamond@onum` создайте начертание со встроенными признаками через `freezeFontFeatures(bytes, features)` и зарегистрируйте его под точным именем этой гарнитуры.
 
 **Регистрация рисунков.** Отрисовщик canvas берёт каждую иллюстрацию из декодированного изображения, зарегистрированного по её `fileId`. Декодируйте файлы через `loadImage` из `@napi-rs/canvas` и передавайте их в `registerResourceImage(fileId, image, { vector })`. Если изображение не зарегистрировано, на месте рисунка появится заглушка, а в `onWarning` придёт предупреждение `missingImage`. Для изданий в одну краску функция `diagramInkHex(config)` (из `postext/bundle`) возвращает заданный цвет краски или `null`, если режим одной краски отключён — перекрасьте разметку каждого SVG перед декодированием вызовом `applySingleInkToSvg(svgText, ink)`, как это делает CLI. Так как отрисовщик SVG в Skia немного отличается от браузерного (и CLI обходит ряд его частностей), при работе с книгами, насыщенными SVG-графикой, сверяйте оттиски с выводом `postext image`, прежде чем полагаться на собственный скрипт.
 
-**Вспомогательные функции браузера.** Функция `renderPage` создаёт элемент `<canvas>` через `document.createElement`; в Node вместо неё создайте canvas Skia и передайте его в `renderPageToCanvas`. Точно так же `loadBundleFonts` и `registerBundleImages` рассчитаны на браузерные API — на сервере регистрируйте шрифты и рисунки пакета в Skia вручную, как показано выше. `prepareFonts` вне браузера ничего не делает и сразу сообщает, что все начертания загружены. Наконец, серверу не нужно держать отзывчивым пользовательский интерфейс, поэтому вызывайте `buildDocument` напрямую вместо запуска воркера вёрстки.
+**Вспомогательные функции браузера.** Функция `renderPage` создаёт элемент `<canvas>` через `document.createElement`; в Node вместо неё создайте canvas Skia и передайте его в `renderPageToCanvas`. В Node `loadBundleFonts` лишь передаёт начертания пакета измерителю, а `registerBundleImages` рассчитана на браузерные API: регистрируйте шрифты и рисунки пакета в Skia сами, как показано выше. `prepareFonts` вне браузера ничего не делает и сразу сообщает, что все начертания загружены. Наконец, серверу не нужно держать отзывчивым пользовательский интерфейс, поэтому вызывайте `buildDocument` напрямую вместо запуска воркера вёрстки.
 
 **Одна глава или вся книга.** Вызов `buildDocument({ markdown, resources }, config)` верстает отдельную главу изолированно, начиная нумерацию страниц с 1 и сбрасывая все счётчики. `buildBundle(bundle)` последовательно верстает всю книгу — перенося колонцифры, счётчики глав и рисунков, а также чётность правых и левых полос, — и возвращает массив свёрстанных документов (по одному на главу). Используйте `buildBundle` всегда, когда на оттисках должна стоять реальная книжная нумерация. В командной строке флаг `--chapters` верстает главы по отдельности, аналогично `buildDocument`.
 
@@ -102,13 +114,13 @@ globalThis.ImageData ??= ImageData;
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. Полифил OffscreenCanvas до первой сборки.
+// 1. Полифил OffscreenCanvas для отрисовки, затем измерение по файлам шрифтов.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. Открываем пакет и регистрируем его шрифты и иллюстрации в Skia.
+// 2. Открываем пакет: шрифты идут измерителю и в Skia, иллюстрации — в Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

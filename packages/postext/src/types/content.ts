@@ -126,8 +126,11 @@ export interface OutlineEntry {
   /** `'indexMark'`: an index mark (`:index…`), listed by `:::index`, never
    *  by `:::toc` (`listed` is false). `'anchor'`: an anchor set in the text
    *  (`:anchor{#id}`, `[text]{#id}`, `:::callout{#id}`), a target of
-   *  cross-references only (#261). */
-  kind: 'heading' | 'part' | 'indexMark' | 'anchor' | 'exercise';
+   *  cross-references only (#261).
+   *  `'resource'` (#1949): a numbered resource (a figure, a table, any
+   *  type), at the place it is first cited, listed by `:::toc{of="…"}`
+   *  (a list of figures), never by the contents (`listed` is false). */
+  kind: 'heading' | 'part' | 'indexMark' | 'anchor' | 'exercise' | 'resource';
   /** Heading level (1–6); `0` for a part. */
   level: number;
   /** Title as plain text (forced title breaks flattened to spaces). */
@@ -182,6 +185,24 @@ export interface OutlineEntry {
    *  prints), a numbered statement's label and number ("Theorem 2").
    *  `number` holds the bare number. Absent on every other entry. */
   numberLabel?: string;
+  /** A `'resource'` entry's resource (#1949). Its `title` and `spans` are
+   *  the caption as the figure prints it (its `:::figure` words first),
+   *  less the type's prefix and number; `number` is its number. */
+  resource?: OutlineResource;
+}
+
+/** The resource of an outline entry of kind `'resource'` (#1949). */
+export interface OutlineResource {
+  /** The resource's id. */
+  id: string;
+  /** Its type's id (`figure`, `table`, a custom type). */
+  typeId: string;
+  /** The type's caption prefix ("Figure"), for a list that prints it
+   *  before the number (`label: 'prefixed'`). */
+  prefix: string;
+  /** The short caption (`Resource.listCaption`, a `::caption[…]{short}`),
+   *  as plain text and as runs, when the resource has one. */
+  short?: { title: string; spans: { text: string; bold: boolean; italic: boolean }[] };
 }
 
 /** Heading counters (1-indexed by level) in effect at a point in a document. */

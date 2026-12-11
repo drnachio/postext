@@ -58,6 +58,11 @@ export function fenceConditionOf(el: { when?: unknown; unless?: unknown }): { wh
   return out;
 }
 
+/** An element's optional link target (#1948), trimmed when non-empty. */
+export function linkOf(el: { link?: unknown }): { link?: string } {
+  return typeof el.link === 'string' && el.link.trim() !== '' ? { link: el.link.trim() } : {};
+}
+
 function resolveTextElement(el: DesignTextElement, idx: number, kind: DesignSlotKind): ResolvedDesignTextElement {
   return {
     kind: 'text',
@@ -65,6 +70,7 @@ function resolveTextElement(el: DesignTextElement, idx: number, kind: DesignSlot
     parity: el.parity ?? 'all',
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
+    ...linkOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -107,6 +113,7 @@ function resolveRuleElement(el: DesignRuleElement, idx: number): ResolvedDesignR
     parity: el.parity ?? 'all',
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
+    ...linkOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -129,6 +136,7 @@ function resolveBoxElement(el: DesignBoxElement, idx: number): ResolvedDesignBox
     parity: el.parity ?? 'all',
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
+    ...linkOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -147,6 +155,7 @@ function resolveImageElement(el: DesignImageElement, idx: number): ResolvedDesig
     parity: el.parity ?? 'all',
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
+    ...linkOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -170,6 +179,7 @@ function resolvePathElement(el: DesignPathElement, idx: number): ResolvedDesignP
     parity: el.parity ?? 'all',
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
+    ...linkOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},

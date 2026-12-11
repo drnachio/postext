@@ -373,6 +373,12 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
   } else {
     delete result.links;
   }
+  // GitHub-flavoured Markdown is read by default (#1950): only `'none'` is kept.
+  if (config.markdown?.compat === 'none') {
+    result.markdown = { compat: 'none' };
+  } else {
+    delete result.markdown;
+  }
   const strippedCjk = stripCjkDefaults(config.cjk);
   if (strippedCjk) {
     result.cjk = strippedCjk;

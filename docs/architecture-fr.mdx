@@ -423,11 +423,11 @@ Aucune étape ne compare directement deux colonnes entre elles. Chaque colonne p
 
 ## Interface des moteurs de rendu
 
-Il existe une seule et unique source de vérité pour la mesure du texte — le module de mesure, adossé aux métriques de police du canvas de Pretext —, et chaque moteur de rendu dessine d’après le VDT achevé qu’elle a produit.
+Il existe une seule et unique source de vérité pour la mesure du texte — le module de mesure, bâti sur Pretext, qui lit avec HarfBuzz les chasses et le crénage de chaque police dans son propre fichier —, et chaque moteur de rendu dessine d’après le VDT achevé qu’elle a produit.
 
 Ce choix est délibéré, pour une raison fondamentale : **la mesure du texte doit correspondre exactement à son rendu.** Supposez un instant que la mesure utilise les métriques du canvas, mais qu’un moteur de rendu s’appuie sur une bibliothèque PDF aux tables de crénage légèrement différentes : la composition divergerait aussitôt de la sortie imprimée. Des lignes jugées aptes à tenir dans 320 px pourraient déborder ou paraître trop courtes à l’impression. Chaque pixel d’écart trahit la maquette. En mesurant une fois pour toutes et en dessinant chaque sortie à partir de cette géométrie figée, aucun moteur de rendu ne peut diverger : coupures de ligne, hauteurs de colonne et placement des figures sont gravés dans le VDT avant même l’exécution du moindre rendu.
 
-C’est pourquoi le moteur PDF, par exemple, ne remesure jamais le texte : il consomme le VDT achevé et convertit ses coordonnées en pixels en points PDF. Les métriques du canvas font foi ; le PDF n’en est que le vecteur de transport. Lorsque vous passez le même VDT à `renderToPdf` (du paquet `postext-pdf`), à `renderToCanvas` et à `renderToHtml`, les trois sorties coïncident à coup sûr.
+C’est pourquoi le moteur PDF, par exemple, ne remesure jamais le texte : il consomme le VDT achevé et convertit ses coordonnées en pixels en points PDF. Le module de mesure fait foi ; le PDF n’en est que le vecteur de transport. Lorsque vous passez le même VDT à `renderToPdf` (du paquet `postext-pdf`), à `renderToCanvas` et à `renderToHtml`, les trois sorties coïncident à coup sûr.
 
 ### Surface de l’API
 
@@ -476,13 +476,13 @@ Comme les données binaires des ressources circulent hors bande, chaque moteur r
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (métriques de police du canvas)</td>
+      <td>Pretext (HarfBuzz, d’après les fichiers de police)</td>
       <td>Dessin bitmap sur un <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (mêmes métriques que le canvas)</td>
+      <td>Pretext (la même mesure)</td>
       <td>Nœuds DOM en position absolue accompagnés d’un CSS éditorial (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -512,7 +512,7 @@ Comme les données binaires des ressources circulent hors bande, chaque moteur r
     </tr>
     <tr>
       <td><strong>Ligne de commande</strong></td>
-      <td>Pretext sur Skia (<code>@napi-rs/canvas</code>), en remplacement du canvas du navigateur</td>
+      <td>Pretext avec HarfBuzz, comme dans le navigateur ; Skia (<code>@napi-rs/canvas</code>) dessine les images de page</td>
       <td>Exporte en PDF, HTML, EPUB, images de page et Word depuis un terminal sans navigateur (<code>postext-cli</code>) ; <code>pip install postext</code> et <code>cargo add postext</code> la pilotent depuis Python et Rust</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -521,7 +521,7 @@ Comme les données binaires des ressources circulent hors bande, chaque moteur r
 
 Les quatre moteurs de rendu et la visionneuse Folio exploitent tous le même `VDTDocument`. Si `postext` (qui exporte les moteurs canvas et HTML) est séparé de `postext-pdf` (moteur PDF), c’est uniquement pour alléger les dépendances : la filière PDF entraîne `pdf-lib` et `@pdf-lib/fontkit`, inutiles à la plupart des intégrations web. N’installez `postext-pdf` que si vous générez réellement des fichiers PDF. `postext-epub` forme un paquet distinct pour la même raison, dédié aux livres numériques ; quant à `postext-scorm`, il s’appuie sur ce dernier pour empaqueter ses sorties à destination des plateformes d’apprentissage et ne constitue donc pas un moteur indépendant. De même, la ligne de commande n’est pas un cinquième moteur : `postext-cli` exécute ces mêmes générateurs là où aucun navigateur n’est disponible. Les documents Word vivent à part (`postext/word`) : `semanticDocx` exporte les chapitres Markdown et leurs styles dans un `.docx` sans mise en page ; `formattedDocx` produit les pages composées depuis la même chaîne `VDTDocument` que le PDF ; et `applyDocxEdits` répercute dans le Markdown les corrections effectuées dans l’un ou l’autre. Enfin, `readDocx` et `wordToPostext` convertissent en Markdown n’importe quel autre fichier Word.
 
-**Où s’exécute la mise en page :** comme le moteur mesure le texte sur un canvas, il fonctionne partout où un canvas est accessible. Dans un navigateur, la chaîne tourne soit sur le thread principal (`buildDocument`), soit dans un Web Worker dédié (`createLayoutWorker` de `postext/worker`). Ce second mode est vivement recommandé pour toute application dotée d’une interface interactive : il isole les mesures et les passes hors du thread principal, permet d’annuler un calcul dépassé dès qu’une nouvelle requête arrive via `AbortSignal`, et conserve son propre cache de mesure ainsi que son cache de rastérisation mathématique pour accélérer les reconstructions successives. Consultez [Configuration → Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker) pour le schéma complet d’intégration. Hors navigateur, la [ligne de commande](/fr/docs/command-line) exécute exactement la même chaîne sur Skia : un ouvrage se pagine ainsi à l’identique dans un terminal, un script ou un serveur de compilation.
+**Où s’exécute la mise en page :** comme le moteur mesure le texte d’après les fichiers de police avec HarfBuzz, compilé en WebAssembly, il fonctionne dans tout navigateur ainsi que sous Node, Bun et Deno, sans aucun canvas (`measureWithFontFiles`, de `postext/shaping`). Dans un navigateur, la chaîne tourne soit sur le thread principal (`buildDocument`), soit dans un Web Worker dédié (`createLayoutWorker` de `postext/worker`). Ce second mode est vivement recommandé pour toute application dotée d’une interface interactive : il isole les mesures et les passes hors du thread principal, permet d’annuler un calcul dépassé dès qu’une nouvelle requête arrive via `AbortSignal`, et conserve son propre cache de mesure ainsi que son cache de rastérisation mathématique pour accélérer les reconstructions successives. Consultez [Configuration → Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker) pour le schéma complet d’intégration. Hors navigateur, la [ligne de commande](/fr/docs/command-line) mesure de la même façon et dessine avec Skia : un ouvrage se pagine ainsi à l’identique dans tout navigateur, un terminal, un script de CI ou un serveur de compilation.
 
 ## Stratégie de performance
 
@@ -580,7 +580,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 Une réserve, par souci d’exactitude : Node ne disposant pas de canvas natif, ces bancs d’essai simulent la mesure du texte ; leurs durées absolues ne reflètent donc pas celles du navigateur. En revanche, le rapport entre cache froid et cache chaud ainsi que le nombre de passes restent fidèles, permettant de repérer toute régression avant même qu’elle n’atteigne le Sandbox. Les bancs du chapitre et des pages composées publient leurs mesures sans faire échouer le build, tandis que celui consacré au chinois vérifie que le volume de caractères mesurés demeure inférieur au triple de la longueur du plus long paragraphe. Aucun ne s’exécute en intégration continue : les dérives s’identifient en comparant les relevés avant et après une modification sur un chemin critique (comme lors de la réécriture des nœuds actifs de Knuth-Plass), par mesure directe et relecture.
 
-Un quatrième banc d’essai chronomètre des ouvrages entiers avec une mesure réelle du texte via Skia (à l’identique de la CLI). La commande `bun scripts/bench-layout.ts --runs 3 --stages <book>`, lancée dans `packages/postext-cli`, compose un livre à froid, chapitre par chapitre, puis affiche la durée de chaque exécution, l’empreinte mémoire, une empreinte des pages et la part consacrée à chaque étape : mesure, coupure de lignes, placement et traitements post-passes. Après chaque publication, le workflow *Layout timing* exécute ce banc sur cinq ouvrages de démonstration sur une machine d’exécution GitHub et consigne le tableau dans le résumé — à titre purement informatif, sans bloquer le pipeline. Chaque passage compose en alternance le commit précédent et le nouveau sur la même machine : deux machines distinctes variant davantage que le gain de la plupart des optimisations, seul l’écart relevé au sein d’une même exécution est significatif. Voici les chiffres mesurés pour la version 1.88.1 (16 novembre 2026, médiane de trois exécutions monothread) ; les trois dernières colonnes indiquent la part de chaque étape dans le temps total.
+Un quatrième banc d’essai chronomètre des ouvrages entiers avec une mesure réelle du texte d’après les fichiers de police (HarfBuzz, comme dans la CLI). La commande `bun scripts/bench-layout.ts --runs 3 --stages <book>`, lancée dans `packages/postext-cli`, compose un livre à froid, chapitre par chapitre, puis affiche la durée de chaque exécution, l’empreinte mémoire, une empreinte des pages et la part consacrée à chaque étape : mesure, coupure de lignes, placement et traitements post-passes. Après chaque publication, le workflow *Layout timing* exécute ce banc sur cinq ouvrages de démonstration sur une machine d’exécution GitHub et consigne le tableau dans le résumé — à titre purement informatif, sans bloquer le pipeline. Chaque passage compose en alternance le commit précédent et le nouveau sur la même machine : deux machines distinctes variant davantage que le gain de la plupart des optimisations, seul l’écart relevé au sein d’une même exécution est significatif. Voici les chiffres mesurés pour la version 1.88.1 (16 novembre 2026, médiane de trois exécutions monothread) ; les trois dernières colonnes indiquent la part de chaque étape dans le temps total.
 
 <table>
   <thead>

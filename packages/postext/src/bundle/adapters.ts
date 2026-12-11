@@ -19,7 +19,8 @@ import { evictFontFamilies } from '../measure/font.js';
 import { fontFallbackOf, fontFallbackFamilies, hasOwnStyle } from '../fonts/fallback.js';
 import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 import { syncFontSet } from '../fonts/fontSet.js';
-import { noteFacesForMeasure } from './measureFonts.js';
+import { measureFromFiles, noteFacesForMeasure } from './measureFonts.js';
+import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import type { FontFaceSetLike } from '../fonts/faces.js';
 
 /** The fields of a bundle the adapters read: an opened `PostextBundle`, or
@@ -123,14 +124,23 @@ export interface LoadBundleFontsOptions {
    *  for a family of `bundle.config.customFonts` that names a `fallback`
    *  the bundle does not carry. Answers null for a face it has not. */
   fallback?: (family: string, weight: number, style: 'normal' | 'italic') => Promise<ArrayBuffer | Uint8Array | null | undefined> | ArrayBuffer | Uint8Array | null | undefined;
+  /** How text is measured from now on (#1945): `'harfbuzz'`, the default,
+   *  from these files, as the layout worker, Node and the CLI do, so a
+   *  book breaks into the same lines everywhere; `'canvas'` with the
+   *  host's canvas, as up to 1.118, kept for one release. */
+  measure?: 'harfbuzz' | 'canvas';
+  /** Where HarfBuzz's binary is, or its bytes: by default beside the
+   *  engine's `postext/shaping` module, then a CDN. */
+  harfbuzzWasm?: HarfBuzzWasmSource;
 }
 
 /** Register the bundle's fonts with the browser (`document.fonts` by
  *  default) so layout measures text with them, and drop what was measured
- *  in their families before. Where text is measured from the font files
- *  (`measureWithFontFiles` from `postext/shaping`, as in Node), they are
- *  given to that measurer, with the feature families of the bundle's
- *  configuration. Call it — and await it — before
+ *  in their families before. Text is measured from these files with
+ *  HarfBuzz from then on (#1945; `options.measure: 'canvas'` keeps the
+ *  host's canvas), with the feature families of the bundle's
+ *  configuration: in Node too, on a measuring canvas where the host has
+ *  none. Call it — and await it — before
  *  `buildDocument`. Resolves to the faces added. A family that names a
  *  `fallback` (#978) gets the regular, the bold and their italics of the
  *  slants it has no file of from that family, added under its own name: the
@@ -146,7 +156,8 @@ export async function loadBundleFonts(
   const stand = await standInFaces(bundle, options);
   for (const f of stand) registerFontBytes(f.family, f.weight, f.style, f.bytes);
   const own = bundle.fonts.map((f) => ({ family: f.family, weight: f.weight, style: f.style, bytes: f.bytes as ArrayBuffer | Uint8Array }));
-  // A host that measures from the font files (#1945) measures these too.
+  // Measured from these files (#1945), unless the host asks for the canvas.
+  if ((options.measure ?? 'harfbuzz') === 'harfbuzz') await measureFromFiles(options.harfbuzzWasm);
   await noteFacesForMeasure([...own, ...stand], bundle.config, bundle.chapters?.map((c) => c.markdown));
   if (!fontSet || typeof FontFace === 'undefined') return [];
   const faces = await Promise.all([...own, ...stand].map(async (f) => {

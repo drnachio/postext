@@ -9,6 +9,7 @@ import { useShadowDom } from '../../../hooks/useShadowDom.js';
 import { useLayoutWorker } from '../../../worker/useLayoutWorker.js';
 import { useTemplateEditorHost } from '../../../templates/useTemplateEditorHost.js';
 import { usePageNavigator } from '../../usePageNavigator.js';
+import { editModeNow } from '../../../editing/editMode.js';
 import { type ColumnMode, SHADOW_CSS, PADDING_PX } from './constants.js';
 import type { HtmlPreviewHandle, HtmlPreviewProps } from './types.js';
 import { useRelayout } from './hooks/useRelayout.js';
@@ -154,13 +155,15 @@ function HtmlPreview({ fontScale, columnMode, onGeneratingChange, onScrollBounds
     linkObserver.observe(scroll, { childList: true, subtree: true });
     scrollHostRef.current = scroll;
     contentHostRef.current = scroll;
-    // A Markdown link in the preview opens in a tab of its own instead of
-    // navigating the Sandbox away (`:ref` anchors, `#…`, stay in place).
+    // A Markdown, image, or design link in the preview opens in a tab of its
+    // own instead of navigating the Sandbox away (`#…` anchors stay in place;
+    // Design mode requires Cmd/Ctrl so plain clicks still select elements).
     const onLinkClick = (event: MouseEvent) => {
       const anchor = (event.target as Element | null)?.closest?.('a[href]');
       const href = anchor?.getAttribute('href');
       if (!anchor || !href || href.startsWith('#')) return;
       event.preventDefault();
+      if (editModeNow() === 'design' && !event.metaKey && !event.ctrlKey) return;
       window.open((anchor as HTMLAnchorElement).href, '_blank', 'noopener,noreferrer');
     };
     scroll.addEventListener('click', onLinkClick);

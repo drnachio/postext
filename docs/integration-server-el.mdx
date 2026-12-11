@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Ενσωμάτωση: διακομιστής και ροές παραγωγής',
   sidebarTitle: 'Διακομιστής και ροές παραγωγής',
-  description: 'Χρήση του Postext εκτός browser: σελιδοποίηση στο Node με το @napi-rs/canvas, απόδοση εικόνων σελίδας με ενσωματωμένες ή υπέρθετες (annotationsSvg) σημάνσεις, PDF σχολιασμού, εξαγωγή σε PDF, EPUB, Word και InDesign, αυτοματοποίηση μέσω CLI (postext --json), Python και Rust, έλεγχοι ποιότητας (check και info) σε CI/CD, διατήρηση δεδομένων σελιδοποίησης και συνένωση μερών',
+  description: 'Χρήση του Postext εκτός browser: σελιδοποίηση στο Node με μέτρηση από τα αρχεία γραμματοσειρών μέσω HarfBuzz, απόδοση εικόνων σελίδας με ενσωματωμένες ή υπέρθετες (annotationsSvg) σημάνσεις, PDF σχολιασμού, εξαγωγή σε PDF, EPUB, Word και InDesign, αυτοματοποίηση μέσω CLI (postext --json), Python και Rust, έλεγχοι ποιότητας (check και info) σε CI/CD, διατήρηση δεδομένων σελιδοποίησης και συνένωση μερών',
   lang: 'el',
   lastUpdated: '2026-12-10',
   readingTime: '18 min',
@@ -18,7 +18,7 @@ export const metadata = {
 
 Υπάρχουν δύο τρόποι να ενσωματώσετε το Postext εκτός browser, ανάλογα με τις ανάγκες της υποδομής σας:
 
-- **Βιβλιοθήκες στο Node.** Τα πακέτα `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` και `postext-idml` τρέχουν εγγενώς στο Node (καθώς και σε Bun και Deno), αρκεί να δώσετε στη μηχανή έναν καμβά για τη μέτρηση του κειμένου. Ένα σενάριο στην εφαρμογή σας διαβάζει τα δεδομένα της, σελιδοποιεί τα κεφάλαια και παράγει ό,τι χρειάζεστε: εικόνες σελίδων με σημάνσεις, αρχεία PDF ή αναφορές δοκιμίων.
+- **Βιβλιοθήκες στο Node.** Τα πακέτα `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` και `postext-idml` τρέχουν εγγενώς στο Node (καθώς και σε Bun και Deno), αρκεί να καλέσετε τη `measureWithFontFiles()` ώστε η μηχανή να μετρά το κείμενο από τα αρχεία γραμματοσειρών. Ένα σενάριο στην εφαρμογή σας διαβάζει τα δεδομένα της, σελιδοποιεί τα κεφάλαια και παράγει ό,τι χρειάζεστε: εικόνες σελίδων με σημάνσεις, αρχεία PDF ή αναφορές δοκιμίων.
 - **Η γραμμή εντολών `postext`.** Ένα αυτόνομο εκτελέσιμο ανά λειτουργικό σύστημα που περιλαμβάνει τη μηχανή σελιδοποίησης, τους εξαγωγείς, τον αποδότή σελίδων και τις προεπιλεγμένες γραμματοσειρές. Διαβάζει ένα πακέτο `.postext`, έναν φάκελο βιβλίου ή μεμονωμένα αρχεία Markdown, παράγει PDF, HTML, EPUB, εικόνες σελίδων, Word και IDML, εκτελεί ελέγχους ποιότητας και επιστρέφει δομημένη έξοδο σε JSON. Τα επίσημα πακέτα για Python και Rust αξιοποιούν το ίδιο εκτελέσιμο.
 
 <table>
@@ -57,10 +57,25 @@ export const metadata = {
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Η μηχανή μετρά τα μεγέθη του κειμένου σε ένα `OffscreenCanvas`. Επειδή το Node δεν διαθέτει εγγενώς τέτοιο αντικείμενο, χρειάζεται να το παρέχετε πριν από την πρώτη σελιδοποίηση. Το `@napi-rs/canvas` βασίζεται στο Skia —την ίδια μηχανή απόδοσης που χρησιμοποιεί και το CLI (έκδοση 1.0.13 στο postext 1.112.0):
+Η μηχανή μετρά το κείμενο από τα αρχεία γραμματοσειρών με το HarfBuzz, με την ίδια μέτρηση που χρησιμοποιούν ο browser, ο layout worker και το CLI, οπότε ένα κεφάλαιο σπάει στις ίδιες γραμμές σε κάθε μηχάνημα. Το Node δεν έχει καμβά, γι’ αυτό καλέστε μία φορά τη `measureWithFontFiles()` από το `postext/shaping` πριν από την πρώτη σελιδοποίηση: φορτώνει το δυαδικό αρχείο WebAssembly του HarfBuzz, που διανέμεται μαζί με τη μονάδα, και βάζει στη θέση του καμβά έναν που μόνο μετρά. Έπειτα δώστε της τις γραμματοσειρές. Η `loadBundleFonts(bundle)` της δίνει τις γραμματοσειρές ενός πακέτου· για άλλα αρχεία, καλέστε τη `noteMeasuredFace(family, weight, style, bytes)` με bytes TrueType ή OpenType (αποσυμπιέστε πρώτα τα `.woff2` με τη `decompressWoff2`, επίσης από το `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+Μια οικογένεια χωρίς αρχείο στοιχειοθετείται με μισό em ανά χαρακτήρα, και η `measureWithFontFiles` προειδοποιεί μία φορά για κάθε τέτοια οικογένεια (περάστε το `onUnmeasuredFont` για να τις συλλέξετε). Τα [στιλ ψηφίων](/el/docs/configuration-fonts-colors-viewers#στιλ-ψηφίων) ονομάζουν οικογένειες χαρακτηριστικών όπως η `EB Garamond@onum`· αυτές μετριούνται από τα αρχεία της βασικής τους οικογένειας με εφαρμοσμένα τα χαρακτηριστικά, και η `loadBundleFonts` καταγράφει όσες χρησιμοποιεί η διαμόρφωση του πακέτου.
+
+**Σχεδίαση σελίδων.** Οι εικόνες σελίδων εξακολουθούν να χρειάζονται καμβά. Εγκαταστήστε το `@napi-rs/canvas`, τον αποδότη Skia με τον οποίο ζωγραφίζει το CLI του Postext, και παρέχετε το `OffscreenCanvas` πριν καλέσετε τη `measureWithFontFiles()`. Τότε η μέτρηση περνά από το context αυτού του καμβά αντί να στήσει δικό της, και οι αλλαγές γραμμής μένουν ίδιες:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-Η μηχανή αρχικοποιεί το context μέτρησης την πρώτη φορά που χρειάζεται να μετρήσει κείμενο· επομένως, ο παραπάνω κώδικας αρκεί να εκτελεστεί πριν από την πρώτη κλήση της `buildDocument`, όχι απαραίτητα πριν από τα imports.
+Το Skia ζωγραφίζει μόνο τις γραμματοσειρές που έχουν καταχωριστεί με `GlobalFonts.register(bytes, family)` ή `GlobalFonts.registerFromPath(path, family)`. Καταχωρίστε κάθε οικογένεια που χρησιμοποιούν οι σελίδες. Οι παρακάτω λεπτομέρειες αλλάζουν τους γλύφους που ζωγραφίζει το Skia, όχι τις αλλαγές γραμμής:
 
-**Γραμματοσειρές.** Το Skia μετρά το κείμενο χρησιμοποιώντας αποκλειστικά τις γραμματοσειρές που έχετε καταχωρίσει. Καταχωρίστε κάθε στυλ γραμματοσειράς που χρησιμοποιεί το βιβλίο, με το ακριβές όνομα οικογένειας της διαμόρφωσης, καλώντας `GlobalFonts.register(bytes, family)` ή `GlobalFonts.registerFromPath(path, family)`:
-
-- Το Skia διαβάζει αρχεία TrueType και OpenType. Αν διαθέτετε γραμματοσειρές σε μορφή WOFF2, αποσυμπιέστε τες πρώτα με τη συνάρτηση `decompressWoff2` του πακέτου `postext-pdf`.
-- Από προεπιλογή, το `@napi-rs/canvas` φορτώνει και τις γραμματοσειρές του λειτουργικού συστήματος, εκτός αν ορίσετε τη μεταβλητή περιβάλλοντος `DISABLE_SYSTEM_FONTS_LOAD` πριν από το import του. Η γραμμή εντολών την ενεργοποιεί πάντα ώστε οι αλλαγές γραμμής να είναι πανομοιότυπες σε κάθε μηχάνημα. Ορίστε την κι εσείς (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): έτσι, αν ξεχάσετε να καταχωρίσετε μια γραμματοσειρά, θα φανεί αμέσως ως εφεδρική αντί να καλυφθεί τυχαία από μια γραμματοσειρά του διακομιστή.
-- Σε αντίθεση με τον browser, που αντλεί το βάρος και την κλίση από τον κανόνα `@font-face`, το Skia τα διαβάζει από τις εσωτερικές σημαίες του ίδιου του αρχείου γραμματοσειράς. Αν οι σημαίες ενός αρχείου διαφωνούν με το πραγματικό στυλ, ενδέχεται να καταχωριστεί σε λάθος θέση. Η γραμμή εντολών διορθώνει αυτόματα τέτοια αρχεία· σε ένα δικό σας σενάριο, φροντίστε να παρέχετε σωστά μεταγλωττισμένα αρχεία.
-- Στη συντομογραφία `font`, το Skia αναγνωρίζει το βάρος μόνο όταν είναι ακέραια εκατοντάδα (π.χ. 400, 700). Ενδιάμεσα βάρη όπως 450 ή 550 μετρώνται εσφαλμένα σε ένα απλό σενάριο Node· η γραμμή εντολών τα προσαρμόζει εκ των προτέρων πριν τα παραλάβει το Skia.
-- Όταν χρησιμοποιείτε ένα [στιλ ψηφίων](/el/docs/configuration-fonts-colors-viewers#στιλ-ψηφίων), το κείμενο στοιχειοθετείται σε μια ειδική οικογένεια χαρακτηριστικών (π.χ. `EB Garamond@onum`). Επειδή το Skia δεν εφαρμόζει δυναμικά χαρακτηριστικά OpenType, δημιουργήστε ένα αντίγραφο της γραμματοσειράς με το `freezeFontFeatures(bytes, features)` και καταχωρίστε το με το όνομα της οικογένειας χαρακτηριστικών.
+- Το Skia διαβάζει αρχεία TrueType (`.ttf`) και OpenType (`.otf`). Αποσυμπιέστε πρώτα τις γραμματοσειρές `.woff2` με τη `decompressWoff2`.
+- Από προεπιλογή, το `@napi-rs/canvas` φορτώνει και τις γραμματοσειρές που είναι εγκατεστημένες στο μηχάνημα, εκτός αν οριστεί η μεταβλητή `DISABLE_SYSTEM_FONTS_LOAD` πριν από το import του. Το CLI του Postext την ορίζει· κάντε το ίδιο στα δικά σας σενάρια (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), ώστε μια γραμματοσειρά που λείπει από το πακέτο να φανεί αμέσως ως εφεδρική αντί να καλυφθεί από ό,τι τυχαίνει να έχει εγκατεστημένο ένας διακομιστής.
+- Σε αντίθεση με τον browser, που εμπιστεύεται τον κανόνα `@font-face`, το Skia διαβάζει το βάρος και την κλίση από τους πίνακες του ίδιου του αρχείου γραμματοσειράς. Ένα αρχείο του οποίου οι εσωτερικές σημαίες διαφωνούν με το στυλ για το οποίο προορίζεται καταχωρίζεται σε λάθος θέση. Το CLI διορθώνει αυτές τις κεφαλίδες· στο δικό σας σενάριο, παρέχετε σωστά αρχεία γραμματοσειρών.
+- Το Skia δεν εφαρμόζει χαρακτηριστικά OpenType όταν ζωγραφίζει κείμενο σε καμβά. Για μια οικογένεια χαρακτηριστικών όπως η `EB Garamond@onum`, φτιάξτε με το `freezeFontFeatures(bytes, features)` μια γραμματοσειρά με ενσωματωμένα τα χαρακτηριστικά και καταχωρίστε τη με αυτό ακριβώς το όνομα οικογένειας χαρακτηριστικών.
 
 **Εικόνες.** Κατά τη σχεδίαση, ο αποδότης καμβά αναζητά την εικόνα που έχει καταχωριστεί για το αντίστοιχο `fileId`. Αποκωδικοποιήστε κάθε αρχείο με τη συνάρτηση `loadImage` του `@napi-rs/canvas` και καταχωρίστε το μέσω `registerResourceImage(fileId, image, { vector })`. Αν δεν βρεθεί καταχωρισμένη εικόνα, σχεδιάζεται ένα σύμβολο θέσης (placeholder) και εκδίδεται προειδοποίηση `missingImage` στο `onWarning`. Για εκδόσεις μονοχρωμίας (ενός μελανιού), η συνάρτηση `diagramInkHex(config)` (από το `postext/bundle`) επιστρέφει το χρώμα μελανιού —ή `null` αν δεν έχει οριστεί— ώστε να επαναχρωματίσετε τον κώδικα κάθε SVG με το `applySingleInkToSvg(svgText, ink)` πριν από την αποκωδικοποίηση, όπως ακριβώς κάνει και το CLI. Επειδή ο αποδότης SVG του Skia διαφέρει σε λεπτομέρειες από εκείνον ενός browser (και το CLI εφαρμόζει ήδη αρκετές διορθώσεις), σε βιβλία με σύνθετα διαγράμματα SVG αξίζει να συγκρίνετε μια δοκιμαστική σελίδα με το `postext image` πριν βασιστείτε εξ ολοκλήρου σε δικό σας σενάριο.
 
-**Τι ανήκει μόνο στον browser.** Η συνάρτηση `renderPage` δημιουργεί καμβά μέσω `document.createElement`· στο Node, χρησιμοποιήστε αντ’ αυτής τη `renderPageToCanvas` περνώντας έναν καμβά Skia. Ομοίως, οι `loadBundleFonts` και `registerBundleImages` απευθύνονται στο DOM και τους αποκωδικοποιητές του browser· στον διακομιστή, καταχωρίστε τις γραμματοσειρές (`fonts`) και τις εικόνες του πακέτου στο Skia όπως περιγράφηκε παραπάνω. Η `prepareFonts` παραλείπεται όταν δεν υπάρχει σύνολο γραμματοσειρών browser (FontFaceSet) και αναφέρει κάθε στυλ ως έτοιμο. Τέλος, ο layout worker υπάρχει για να μην παγώνει το περιβάλλον διεπαφής του browser: στον διακομιστή καλείτε απευθείας τη `buildDocument`.
+**Τι ανήκει μόνο στον browser.** Η συνάρτηση `renderPage` δημιουργεί καμβά μέσω `document.createElement`· στο Node, χρησιμοποιήστε αντ’ αυτής τη `renderPageToCanvas` περνώντας έναν καμβά Skia. Στο Node, η `loadBundleFonts` απλώς δίνει τις γραμματοσειρές ενός πακέτου στη μέτρηση, ενώ η `registerBundleImages` απευθύνεται σε API του browser: καταχωρίστε εσείς τις γραμματοσειρές (`fonts`) και τις εικόνες του πακέτου στο Skia, όπως περιγράφηκε παραπάνω. Η `prepareFonts` παραλείπεται όταν δεν υπάρχει σύνολο γραμματοσειρών browser (FontFaceSet) και αναφέρει κάθε στυλ ως έτοιμο. Τέλος, ο layout worker υπάρχει για να μην παγώνει το περιβάλλον διεπαφής του browser: στον διακομιστή καλείτε απευθείας τη `buildDocument`.
 
 **Μεμονωμένο κεφάλαιο ή ολόκληρο βιβλίο.** Η `buildDocument({ markdown, resources }, config)` σελιδοποιεί ένα κεφάλαιο αυτόνομα, ξεκινώντας την αρίθμηση σελίδων από το 1 και τους μετρητές από το μηδέν. Αντίθετα, η `buildBundle(bundle)` σελιδοποιεί όλα τα κεφάλαια διαδοχικά, συνεχίζοντας από το ένα στο επόμενο τους αριθμούς σελίδων, τους μετρητές επικεφαλίδων και σχημάτων, καθώς και την εναλλαγή μονών/ζυγών σελίδων, επιστρέφοντας ένα έγγραφο ανά κεφάλαιο. Επιλέξτε τη δεύτερη όταν οι παραγόμενες εικόνες πρέπει να φέρουν την τελική αρίθμηση του τυπωμένου βιβλίου. Στη γραμμή εντολών, η παράμετρος `--chapters` σελιδοποιεί τα κεφάλαια ανεξάρτητα, αντίστοιχα με τη `buildDocument`.
 
@@ -102,13 +114,13 @@ globalThis.ImageData ??= ImageData;
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. Ένας καμβάς για τη μηχανή, πριν από την πρώτη κατασκευή.
+// 1. Ένας καμβάς για τη σχεδίαση, και μετά μέτρηση από τα αρχεία γραμματοσειρών.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. Το βιβλίο, τα σχέδια γραμματοσειράς του και οι εικόνες του.
+// 2. Το βιβλίο: οι γραμματοσειρές του στη μέτρηση και στο Skia, οι εικόνες του στο Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

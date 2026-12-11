@@ -5,6 +5,9 @@ import type { PostextConfig, CjkConfig } from '../../types.js';
 import { markdownHasScore } from '../../music/types.js';
 import { KNOWN_CONTAINERS } from '../../parse/blockParser.js';
 import { codeFenceOpen } from '../../parse/codeFence.js';
+import { isThematicBreak } from '../../parse/gfm/breaks.js';
+import { delimiterRow } from '../../parse/gfm/tables.js';
+import { linkDefinitionOf } from '../../parse/gfm/links.js';
 import { hasCJK } from '../../measure/cjk/cjk.js';
 
 export function isRecord(v: unknown): v is Record<string, unknown> {
@@ -470,4 +473,36 @@ export function mayHaveCjkDesignText(content: string | readonly string[] | undef
   if (content === undefined) return true;
   if (typeof content === 'string' ? hasCJK(content) : content.some(hasCJK)) return true;
   return hasCJK(JSON.stringify(config));
+}
+
+/** Whether a line is one GitHub-flavoured Markdown reads otherwise than
+ *  postext 1.118 did (#1950): a pipe table's delimiter row, a thematic
+ *  break, a link reference definition (not a footnote's) or an image alone
+ *  on its line. Plain string tests and the parser's own line readers, so
+ *  no pattern backtracks over a long line. */
+function gfmLine(line: string): boolean {
+  const lead = line.length - line.trimStart().length;
+  if (lead > 3) return false;
+  const t = line.slice(lead);
+  if (t.startsWith('![') || t.startsWith('[![')) return true;
+  if (isThematicBreak(line) || delimiterRow(t) !== undefined) return true;
+  const def = t.startsWith('[') && !t.startsWith('[^') && !t.startsWith('[@') ? linkDefinitionOf(t) : undefined;
+  return def !== undefined;
+}
+/** An autolink: `<scheme:…>` or `<name@host>`. */
+const AUTOLINK_RE = /<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+)>/;
+
+/** The front matter a chapter opens with, whose `---` lines are no break. */
+const FRONT_MATTER_RE = /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
+
+function markdownHasGfm(markdown: string): boolean {
+  const body = markdown.replace(FRONT_MATTER_RE, '');
+  return body.split('\n').some(gfmLine) || AUTOLINK_RE.test(body);
+}
+
+/** Whether markdown may hold GitHub-flavoured Markdown that postext 1.118
+ *  set as text or left out. Unknown content (undefined) may. */
+export function mayHaveGfm(content: string | readonly string[] | undefined): boolean {
+  if (content === undefined) return true;
+  return typeof content === 'string' ? markdownHasGfm(content) : content.some(markdownHasGfm);
 }

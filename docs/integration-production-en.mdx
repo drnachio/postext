@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Production',
   description: 'Production readiness checklist for hosting Postext: measured layout, paint, and typing latencies, canvas and image-cache memory budgets, Content Security Policy directives, untrusted Markdown boundaries, accessibility, RTL and vertical pages, versioning and config migration, browser testing, and troubleshooting.',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -150,7 +150,7 @@ Both options are read once when the viewer is created.
 When rendering Markdown authored by untrusted users, you can rely on these built-in boundaries:
 
 - **No HTML execution.** Raw HTML inside Markdown is never parsed or executed. Tags like `<script>` or `<img onerror>` render as literal text on the page (see [Document format › What is NOT supported](/en/docs/document-format#what-is-not-supported)), and `renderToHtml` escapes all text output.
-- **No remote image fetches.** Standard Markdown image syntax (`![alt](url)`) is stripped. Images can only come from resources registered by your host via their `fileId`; unknown IDs emit a warning rather than triggering a network request. The engine never fetches URLs found in a chapter.
+- **No remote image fetches.** An image written in Markdown (`![alt](url)`) is set only when it stands alone on its line and its address names a resource your host registered; otherwise it is left out with a warning (see [Images on their own line](/en/docs/document-format#images-on-their-own-line)). Images can only come from resources registered by your host via their `fileId`; unknown IDs emit a warning rather than triggering a network request. The engine never fetches URLs found in a chapter.
 - **Safe link schemes only.** Links are kept only for `http:`, `https:`, `mailto:`, `tel:`, `ftp:`, and relative URLs. Any other scheme—including `javascript:`—renders its visible label as plain text with no link. PDF output emits clickable annotations for absolute URLs only, and HTML output adds `rel="noopener noreferrer"`. The viewer itself never navigates on click: if you want clickable links, query `linkTargetAtPixel` and handle navigation in your own code.
 - **Bundle path containment.** `openBundle` rejects any archive entry whose path escapes the bundle root.
 

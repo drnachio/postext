@@ -12,6 +12,7 @@ import { inkScaleOperators } from '../text/inkScale.js';
 import { paintChipRuns } from '../blocks/chip.js';
 import { drawEmbeddedResource, figureLayout, type ResourceImageMap } from '../blocks/renderResourceBlock.js';
 import { tagArtifact, tagContent, type ArtifactSpec, type StructAttrs, type StructElem } from '../structure/tagging.js';
+import { type LinkRegistry, canPdfLink, addHrefAnnotation } from '../structure/links.js';
 import { renderPathBlock } from '../vector/pathBlock.js';
 
 /** How an accessible render tags a design slot: its text goes to the
@@ -28,6 +29,8 @@ import { renderPathBlock } from '../vector/pathBlock.js';
  *  and copying (the line numbers, #621). */
 export interface SlotPaintOptions {
   silent?: boolean;
+  /** When provided, design blocks carrying `href` emit PDF `/Link` annotations (#1948). */
+  linkRegistry?: LinkRegistry;
 }
 
 export interface SlotMark {
@@ -387,9 +390,19 @@ export function renderHeaderFooterSlot(
   mark?: SlotMark,
   options?: SlotPaintOptions,
 ): void {
+  const linkRegistry = options?.linkRegistry;
   for (const block of slot.blocks) {
+    const href = block.href && linkRegistry && canPdfLink(block.href) ? block.href : undefined;
     if (block.kind === 'text') {
-      renderTextBlock(ctx, block, fontCache, mark, options);
+      if (href && mark?.text && !block.artifact) {
+        const linkElem = mark.text().child('Link');
+        renderTextBlock(ctx, block, fontCache, { ...mark, text: () => linkElem }, options);
+        const contents = block.lines.map((l) => l.text).join(' ').trim() || href;
+        addHrefAnnotation(ctx, block.bbox, href, linkRegistry!, { elem: linkElem, contents });
+      } else {
+        renderTextBlock(ctx, block, fontCache, mark, options);
+        if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
+      }
       continue;
     }
     if (block.kind === 'image' && block.altText && mark?.figure) {
@@ -400,6 +413,10 @@ export function renderHeaderFooterSlot(
       const { x, y, width, height } = block.bbox;
       const figure = mark.figure(block.altText, figureLayout(ctx, x, y, width, height), hasText ? mark.text!() : undefined);
       renderImageBlock(ctx, block, images, () => tagContent(ctx, figure));
+      if (href) {
+        const linkElem = figure.child('Link');
+        addHrefAnnotation(ctx, block.bbox, href, linkRegistry!, { elem: linkElem, contents: `${block.altText} (${href})` });
+      }
       continue;
     }
     if (block.kind === 'box' && block.clip) {
@@ -410,15 +427,18 @@ export function renderHeaderFooterSlot(
       if (mark) tagArtifact(ctx, mark.artifact);
       renderBoxBlock(ctx, block);
       popClip(ctx);
+      if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
       continue;
     }
     if (block.kind === 'image') {
       renderImageBlock(ctx, block, images, mark ? () => tagArtifact(ctx, mark.artifact) : undefined);
+      if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
       continue;
     }
     if (mark) tagArtifact(ctx, mark.artifact);
     if (block.kind === 'rule') renderRuleBlock(ctx, block);
     else if (block.kind === 'path') renderPathBlock(ctx, block);
     else renderBoxBlock(ctx, block);
+    if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
   }
 }

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes and references',
   description: 'Configure footnotes, margin line numbers, cross-references, citations and bibliographies, print links and QR codes, tables of contents, and back-of-book indexes.',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 12,
   parent: 'configuration',
@@ -755,7 +755,7 @@ links: {
 }
 ```
 
-- **Eligible links:** Only `http:` and `https:` links are expanded. `mailto:`, `tel:`, and internal book links print as written. Autolinks (`<https://…>`) and bare URLs are already visible in text and are left untouched.
+- **Eligible links:** Only `http:` and `https:` links are expanded. `mailto:`, `tel:`, and internal book links print as written. Bare URLs are already visible in text and are left untouched. An autolink (`<https://…>`, read since postext 1.119) is a link whose text equals its URL, so `visibleUrls` applies to it.
 - **Eligible contexts:** Paragraphs, list items, blockquotes, and callout boxes. Headings (which feed tables of contents and running heads) and bibliography entries (governed by `citations.bibliography.doi`) are left untouched. Links inside footnotes always print their URL in parentheses regardless of `print`, because a footnote cannot generate another footnote.
 - **Single-source editions:** Keep `print: 'none'` in your digital config and enable `print: 'notes'` with `show: 'both'` in your print config—the Markdown stays identical across both editions.
 - **PDF output:** QR codes render as crisp vectors wrapped in clickable links. In tagged PDFs, each code is emitted as a `Figure` inside a `Link` with the URL as alternative text.
@@ -960,8 +960,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Controls the repeated head row placed at the top of each continuation column when a group splits: prints the head's number and title followed by <code>mark</code> in italics, without leader or page number (in custom part rows, <code>mark</code> appends to <code>{'{titleText}'}</code> in the design's own typography and <code>{'{pageNumber}'}</code> is blank). <code>mark</code> defaults to the document language's continuation suffix: <em>(cont.)</em> in English, Spanish, Catalan, and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic, <em>(συνέχεια)</em> in Greek, and <em>(продолжение)</em> in Russian (wide opening characters set flush without a leading space). Repeated heads are excluded from EPUB navigation and reflowable TOCs. Set <code>enabled: false</code> to split without repeating heads.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>The look of the lists of resources <code>:::toc&#123;of="…"&#125;</code> prints, by resource type ID. See <a href="#lists-of-figures-and-tables">Lists of figures and tables</a> below. Since postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Lists of figures and tables
+
+`toc.lists` styles the lists of figures, tables, and other numbered resources (see [Document format › Lists of figures and tables](/en/docs/document-format-directives#lists-of-figures-and-tables)), one entry per resource type ID. Each entry takes the fields of a contents level (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, the `number…` typography, `marginTop`, `marginBottom`), and any field left unset falls back to the first contents level, except `numberWidth`, which defaults to `2.5em` so numbers like *10.12* fit. A type with no entry takes the same fallback. Two fields are the list's own:
+
+- **`label`**: `'number'` (default) prints the number alone in the number column; `'prefixed'` prints the type's caption prefix before it (*Figure 1.2*), which usually wants a wider `numberWidth`.
+- **`caption`**: `'full'` (default) prints the whole caption when the resource has no short caption (`listCaption`); `'sentence'` prints its first sentence.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+The page numbers, leader, and `keep` groups of the lists follow `toc.pageNumber`, `toc.leader`, and `toc.groups`, like the contents. In the Sandbox, **Headings & contents → Contents → Lists of resources** holds one card per type.
 
 All page labels reflect the document's actual printed folios. In single-document builds, `buildDocument()` automatically runs extra layout passes (up to three) until table-of-contents page numbers stabilize. In chapter-by-chapter book builds, the host supplies the whole book's outline via `PostextContent.outline`—combining `contentOutline()` (headings and parts parsed from source) with `outlineFromDoc()` (live page labels from laid-out chapters)—and rebuilds the contents chapter whenever `outlineKey()` changes. Every heading outline entry includes both its formatted `number` and, for numbered headings, its raw numeric `counter` (after any `startAt` offset), ready for sidebar chapter lists in host applications.
 

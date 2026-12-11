@@ -2,6 +2,7 @@
 // their cells, alignment, the grid painted, and the mirrored layout of a
 // right-to-left table (#1276: split out of resourceLayout.ts).
 import { bitmapLayoutSize } from '../../../bitmapResolution.js';
+import { linkHref } from '../../../parse/inlineFormatting/links.js';
 import { croppedSize, resourceCrop } from '../safeArea.js';
 import { getMeasureDirection, setMeasureDirection, shiftLineX } from '../../../measure/rtl/bidiLines.js';
 import type { InlineSpan } from '../../../parse/index.js';
@@ -177,6 +178,8 @@ interface FittedCellImage {
   altText?: string;
   /** The resource's manual crop (`Resource.crop`): the part shown. */
   crop?: ResourceSafeArea;
+  /** Validated link target from `Resource.link` (#1948). */
+  href?: string;
   x: number;
   width: number;
   height: number;
@@ -236,7 +239,8 @@ function fitCellImage(
   if (!fileId) return null;
   const x = align === 'center' ? (innerWidth - width) / 2 : align === 'right' ? innerWidth - width : 0;
   const altText = resource.altText ?? resource.caption;
-  return { resourceId: resource.id, kind, fileId, format, pdfFileId, altText, ...(crop ? { crop } : {}), x: Math.max(0, x), width, height };
+  const href = resource.link !== undefined ? linkHref(resource.link) : undefined;
+  return { resourceId: resource.id, kind, fileId, format, pdfFileId, altText, ...(crop ? { crop } : {}), ...(href ? { href } : {}), x: Math.max(0, x), width, height };
 }
 
 /**
@@ -491,6 +495,7 @@ function layoutTableIn(
           ...(m.image.altText !== undefined ? { altText: m.image.altText } : {}),
           ...(m.image.pdfFileId ? { pdfFileId: m.image.pdfFileId } : {}),
           ...(m.image.crop ? { crop: { ...m.image.crop } } : {}),
+          ...(m.image.href ? { href: m.image.href } : {}),
           rect: createBoundingBox(x0 + cellPaddingPx + m.image.x, top, m.image.width, m.image.height),
         }
       : undefined;

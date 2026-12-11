@@ -154,7 +154,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-تعمل هذه المداخل جميعها في المتصفح بسلاسة. كما تعمل `postext` و`postext/geometry` و`postext/annotate` و`postext/bundle` و`postext-viewer/markdown` في بيئات Node وBun وDeno بالاعتماد على `OffscreenCanvas` مثل `@napi-rs/canvas`، مما يتيح للخادم توليد صور الصفحات مع علاماتها أو إنتاج ملفات PDF مرفقة بالتعليقات (راجع [الخادم وخطوط المعالجة](/ar/docs/integration-server)).
+تعمل هذه المداخل جميعها في المتصفح بسلاسة. كما تعمل `postext` و`postext/geometry` و`postext/annotate` و`postext/bundle` و`postext-viewer/markdown` في بيئات Node وBun وDeno، وتقيس فيها النص من ملفات الخطوط عبر `measureWithFontFiles` (من `postext/shaping`)؛ وإذا أُضيف إليها تطبيق لـ `OffscreenCanvas` مثل `@napi-rs/canvas`، يستطيع الخادم أيضًا توليد صور الصفحات مع علاماتها أو إنتاج ملفات PDF مرفقة بالتعليقات (راجع [الخادم وخطوط المعالجة](/ar/docs/integration-server)).
 
 ## ما يبقى للنظام المضيف
 

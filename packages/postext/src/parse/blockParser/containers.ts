@@ -167,6 +167,9 @@ export function createContainerParsing(deps: ContainerParsingDeps) {
       if (fromLine) words[kind] = fromLine;
       else if (value !== undefined && attrSources[kind]) words[kind] = { text: value, sourceStart: attrSources[kind]!.sourceStart, sourceEnd: attrSources[kind]!.sourceEnd };
     }
+    // The fence's `listCaption` (#1949) when the caption line gives no
+    // short form.
+    if (words.caption && words.caption.short === undefined && attrs.listCaption !== undefined) words.caption = { ...words.caption, short: attrs.listCaption };
     const slot = scopeSlot(attrsRaw ? slotOf(attrs, attrsRaw, blobStart) : undefined);
     // Each label's anchor (`resourceId#anchorId`) and, on a composed page,
     // its stable id (#857): the slot is the figure's own, else the frame's
@@ -214,9 +217,14 @@ export function createContainerParsing(deps: ContainerParsingDeps) {
     const kind = FIGURE_WORD_LINE_RE.exec(body.slice(lead))![1] as FigureWordKind;
     const open = lead + `::${kind}[`.length;
     const close = closingBracket(body, open);
-    if (close < 0 || body.slice(close + 1).trim() !== '') return undefined;
+    if (close < 0) return undefined;
+    // A caption's short form for the lists (#1949): `{short="…"}`.
+    const rest = body.slice(close + 1).trim();
+    const attrsMatch = kind === 'caption' ? /^\{([^}]*)\}$/.exec(rest) : null;
+    if (rest !== '' && !attrsMatch) return undefined;
+    const short = attrsMatch ? parseDirectiveAttrs(attrsMatch[1]!).short : undefined;
     const lineStart = lineOffsets[k]!;
-    return { kind, word: { text: body.slice(open, close), sourceStart: lineStart + open, sourceEnd: lineStart + close } };
+    return { kind, word: { text: body.slice(open, close), sourceStart: lineStart + open, sourceEnd: lineStart + close, ...(short !== undefined ? { short } : {}) } };
   };
 
   /** The `::label[TEXT]{at=… style=…}` on line `k` (#854), or undefined

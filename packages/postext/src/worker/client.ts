@@ -133,10 +133,12 @@ export interface CreateLayoutWorkerOptions {
    */
   url?: string | URL;
   /**
-   * How the worker measures text (#1944): `'harfbuzz'` from the font files
-   * sent with `registerFonts`, so a book breaks into the same lines in
-   * every browser and in the CLI; `'canvas'` (the default) with the
-   * worker's canvas. The same as calling `measureWith` first.
+   * How the worker measures text: `'harfbuzz'` (the default since #1945)
+   * from the font files sent with `registerFonts`, so a book breaks into
+   * the same lines in every browser, in Node and in the CLI; `'canvas'`
+   * with the worker's canvas, as up to 1.118, kept for one release. The
+   * same as calling `measureWith` first. Where HarfBuzz cannot be loaded
+   * the worker measures with the canvas and says why on the console.
    */
   measure?: MeasureMode;
   /** Where HarfBuzz's binary (`harfbuzz.wasm`) is, or its bytes: by
@@ -288,8 +290,8 @@ export function createLayoutWorker(
     });
   }
 
-  if (options?.measure === 'harfbuzz') {
-    measureWith('harfbuzz', { harfbuzzWasm: options.harfbuzzWasm }).then((set) => {
+  if ((options?.measure ?? 'harfbuzz') === 'harfbuzz') {
+    measureWith('harfbuzz', { harfbuzzWasm: options?.harfbuzzWasm }).then((set) => {
       if (set.reason) console.warn(`[postext/worker] measuring with the canvas: ${set.reason}`);
     }, () => undefined);
   }
@@ -320,7 +322,8 @@ export function createLayoutWorker(
       });
     },
     async prepareFonts(content, config, options) {
-      const report = await prepareFonts(content, config, options);
+      // The page only gathers the files here: the worker measures (#1945).
+      const report = await prepareFonts(content, config, { measure: 'canvas', ...options });
       const codePoints = new Set<number>();
       for (const ch of fontSampleText(content, config)) codePoints.add(ch.codePointAt(0)!);
       // A family's other cuts the page holds already go too (#1849): its

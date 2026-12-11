@@ -105,21 +105,25 @@ export function createDisplayBlocks(deps: DisplayBlocksDeps) {
       parse.i++;
       return 'continue';
     }
-    // `::resource{id="…" slot="…"}` (#854): the embed sent to a slot of a
-    // composed page. Only the two keys; anything else stays text as before.
-    if (trimmed.startsWith('::resource') && trimmed.includes('slot')) {
+    // `::resource{id="…" slot="…" link="…"}` (#854, #1948): the embed sent to
+    // a slot of a composed page and/or carrying a link of its own.
+    if (trimmed.startsWith('::resource') && (trimmed.includes('slot') || trimmed.includes('link'))) {
       const m = /^::resource\s*\{([^}]*)\}\s*$/.exec(trimmed);
       const tokens = m ? parseAttrBlobStrict(m[1]!) : undefined;
       const id = tokens?.find((t) => t.key === 'id');
-      if (tokens && id && id.quoted && id.value !== '' && tokens.some((t) => t.key === 'slot') && tokens.every((t) => t.key === 'id' || t.key === 'slot')) {
+      const linkTok = tokens?.find((t) => t.key === 'link');
+      if (tokens && id && id.quoted && id.value !== '' && tokens.every((t) => t.key === 'id' || t.key === 'slot' || t.key === 'link') && (!linkTok || linkTok.quoted)) {
         const blobStart = lineOffsets[parse.i]! + line.indexOf('{') + 1;
-        const slot = scopeSlot(slotOf(parseDirectiveAttrs(m![1]!), m![1]!, blobStart));
+        const parsed = parseDirectiveAttrs(m![1]!);
+        const slot = tokens.some((t) => t.key === 'slot') ? scopeSlot(slotOf(parsed, m![1]!, blobStart)) : undefined;
+        const resourceLink = linkTok && linkTok.value.trim() !== '' ? linkTok.value.trim() : undefined;
         blocks.push({
           type: 'resourceBlock',
           text: '',
           spans: [],
           resourceId: id.value,
           ...(slot ? { slot } : {}),
+          ...(resourceLink ? { resourceLink } : {}),
           sourceStart: lineOffsets[parse.i]!,
           sourceEnd: lineEndOffset(parse.i),
           sourceMap: [],

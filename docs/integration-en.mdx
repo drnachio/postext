@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-Every entry runs in the browser. `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle`, and `postext-viewer/markdown` also run on Node, Bun, and Deno when paired with an `OffscreenCanvas` implementation such as `@napi-rs/canvas`, letting a server render annotated page images or proofread PDFs (see [Server and pipelines](/en/docs/integration-server)).
+Every entry runs in the browser. `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle`, and `postext-viewer/markdown` also run on Node, Bun, and Deno, which measure text from the font files with `measureWithFontFiles` (from `postext/shaping`); paired with an `OffscreenCanvas` implementation such as `@napi-rs/canvas`, a server also renders annotated page images or proofread PDFs (see [Server and pipelines](/en/docs/integration-server)).
 
 ## What stays in the host
 

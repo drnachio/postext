@@ -13,6 +13,19 @@ export function isAcceptedWarning(w: { payload: WarningPayload }): boolean {
   return w.payload.kind === 'contrast' && w.payload.check.accepted !== undefined;
 }
 
+/** A note rather than a fault (#1950): GitHub-flavoured Markdown read
+ *  into Postext's structures. The Checks panel lists notes apart, after
+ *  the rest, and does not count them. */
+export function isNoteWarning(w: { payload: WarningPayload }): boolean {
+  return w.payload.kind === 'gfmConverted';
+}
+
+/** Whether a warning is left out of the counts: an accepted contrast pair
+ *  or a note. */
+export function isUncountedWarning(w: { payload: WarningPayload }): boolean {
+  return isAcceptedWarning(w) || isNoteWarning(w);
+}
+
 export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
   switch (kind) {
     case 'preflight':
@@ -52,6 +65,8 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'videoWithoutUrl':
     case 'videoUrlInvalid':
     case 'missingImage':
+    case 'gfmImageUnresolved':
+    case 'gfmInlineImage':
     case 'svgFontUnavailable':
     case 'svgFontsTooLarge':
     case 'comicUnknownArt':

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Paquetes .postext',
   description: 'Cómo abrir, componer, renderizar y crear archivos .postext desde tu código, trabajar con ediciones multilingües y archivos de diseño, unir partes de un libro, migrar paquetes antiguos y usar la API de bajo nivel.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30 min',
   order: 24,
   parent: 'configuration',
@@ -166,6 +166,9 @@ Las versiones posteriores siguen exactamente la misma filosofía incremental: ca
 
 - **Manifiestos con `21` o anterior (hasta postext 1.67 → reglas 22)**:
   - Corte de líneas en el visor HTML (#1400): las reglas 22 activan Knuth–Plass por defecto en pantalla (`htmlViewer.optimalLineBreaking: true`) para igualar el visor HTML al canvas y al PDF. Un manifiesto con `21` o anterior recibe `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`) siempre que no lo indique explícitamente, conservando el corte anterior en pantalla sin afectar al canvas ni al PDF.
+
+- **Manifiestos con `22` o anterior (hasta postext 1.118 → reglas 23)**:
+  - GitHub Flavored Markdown (#1950): las reglas 23 leen tablas con barras verticales, imágenes solas en su línea, líneas de separación, enlaces por referencia y enlaces automáticos (`markdown.compat: 'gfm'`; consulta [Lectura del Markdown](/es/docs/configuration-text#lectura-del-markdown)). Un manifiesto con `22` o anterior recibe `markdown: { compat: 'none' }` (`pinLegacyMarkdown`) si algún capítulo puede contener alguna de estas construcciones, o si no se pasan los capítulos, de modo que sus tablas con barras y sus líneas `---` se siguen imprimiendo como texto y sus imágenes siguen fuera.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

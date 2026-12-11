@@ -74,6 +74,12 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsMalformedEmbedTitle;
     case 'fullwidthMarkup':
       return labels.warningsFullwidthMarkupTitle;
+    case 'gfmConverted':
+      return labels.warningsGfmConvertedTitle;
+    case 'gfmImageUnresolved':
+      return labels.warningsGfmImageUnresolvedTitle;
+    case 'gfmInlineImage':
+      return labels.warningsGfmInlineImageTitle;
     case 'attributeKeyInvalid':
       return labels.warningsAttributeKeyInvalidTitle;
     case 'tabInVerticalText':
@@ -180,6 +186,10 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsIndexRangeUnclosedTitle;
     case 'indexReadingMissing':
       return labels.warningsIndexReadingMissingTitle;
+    case 'listCaptionMissing':
+      return labels.warningsListCaptionMissingTitle;
+    case 'listCaptionLonger':
+      return labels.warningsListCaptionLongerTitle;
     case 'unknownHeadingStyle':
       return labels.warningsUnknownHeadingStyleTitle;
     case 'chipOverlap':

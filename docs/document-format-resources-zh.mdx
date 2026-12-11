@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: '图片与表格',
   description: '正文中的资源管理：引用与嵌入、自动编号、浮动定位规则、文字绕排、位图分辨率、安全区裁切、漫画锚点及题注符号',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
-  readingTime: '29分钟',
+  lastUpdated: '2026-12-11',
+  readingTime: '52分钟',
   order: 30,
   parent: 'document-format',
   plainSummary: "本页带你了解如何在正文中编排图片、图示与表格。你只需在资源库中添加一次并在行文里顺手引用，Postext便会自动将它们安置在首次提及处附近的合适空位，也能按你的设定放在页顶、通栏或随文穿插。你还可以让正文绕着图片轮廓排布，或为图片划定裁切安全区，确保主体画面在任何开本下都不会被误裁。视频资源同样遵循这套排版逻辑，具体的播放器与封面规则将在下一页为你介绍。",
@@ -59,6 +59,8 @@ The keeper's quarters occupy the eastern wing.
 
 **题注和附注中的换行**。题注与附注各自按所在栏宽排成一个段落，源码中的普通换行符会被当作一个空格。若确实需要手动换行，请使用`\\`（与标题中的强制换行语法一致），或在行尾加一个反斜杠（Markdown硬换行）：例如`¹ Measured at 20 °C. \\ ² Mean of three runs.`就能把宽表的两条表注分别排成独立两行。换行前的那一行保持自然行长，不会被两端对齐拉散；连续写两个换行符不会产生空行（若需空行请在两者间加入不换行空格）。在表格单元格中，`\\`等同于普通换行，用于开启新段落，且下一行的缩进会原样保留（因此行首两个空格依然能继续嵌套列表）。在正文里，两个反斜杠恒定代表换行，没有转义开关——若需要按字面印出它们，请放进行内代码。链接地址中的`\\`仍是URL的一部分，指令属性（如`:ref`的`text`）中的`\\`也保留为属性值，而在单行的行内标签中则视作空格。（postext 1.4及以前会原样印出反斜杠，题注和附注仅在行末自动折行。）
 
+**列表用短题注**。图目录或表目录（`:::toc{of="figure"}`，参见[文档格式 › 图目录与表目录](/zh/docs/document-format-directives#图目录与表目录)）会印出每个资源的题注，而说明性的长题注放进列表就显得冗长。为资源设置`listCaption`（“资源”面板中的**列表用短题注**字段），列表便改印这段短题注，页面上仍保留完整题注。`listCaption`与题注一样支持行内Markdown。此特性自postext 1.119起提供。
+
 表格资源由引擎自行绘制格线，外观由[配置 › 表格样式](/zh/docs/configuration-resources#表格样式)控制：表头与表体单元格拥有完全独立的排印样式；表头底色默认为`#f0f0f0`，边框线宽默认为`0.75pt`，`cellPadding`默认为`0.375em`，未显式指定的属性均继承正文设置。列宽分配归属于表格自身的数据模型：`TableModel.columnWidths`为各列存储相对权重（例如`[2, 1, 1]`让第一列占据半宽），未设置时各列均分宽度。表格还可套用文档中预置的命名变体：`table.styleId`可从`tableStyles`中择一使用（详见[配置 › 命名表格样式](/zh/docs/configuration-resources#命名表格样式)），变体中留空的字段自动继承全局`tableStyle`；若指向了未知或缺失的id，也会稳妥回退到`tableStyle`。
 
 单元格内容可通过`TableCell.align`（`left`、`center`、`right`；列表项始终左对齐）与`TableCell.verticalAlign`（默认`top`，可选`middle`或`bottom`）精准对齐。当单元格高度大于自身内容时（例如所在行被更高的邻格撑开，或使用了跨行`rowSpan`），垂直对齐会将格内全部内容（包括图片及其下方文字）作为一个整体上下移动；这在Canvas、HTML和PDF所有输出中均一致生效，旋转表格以及跨页拆分的续表每一段也不例外。沙盒表格编辑器工具栏的对齐按钮支持逐格设置。
@@ -70,6 +72,8 @@ The keeper's quarters occupy the eastern wing.
 地图图例所需的色块还可以进一步定制尺寸、边框、圆角以及色块后的文字间距：`:swatch{color="farmland" size=10pt border="0.75pt ink" radius=2pt gap=3pt}Farmland`。其中`size`设定方块边长（默认`0.75em`）；`border`可写为`none`或任意顺序的线宽加颜色（如`1pt #333`、`ink 0.5pt`），`borderWidth`与`borderColor`可单独覆盖其中一项且优先级更高（默认边框宽为边长的6%、取当前文字色）；`radius`设定圆角半径，足够大时即成圆形；`gap`会在色块后方加入额外间距并计入色块自身占位，图例文字紧跟其后书写即可无需空格（在从右到左排版中该间距位于方块左侧）。上述长度均支持`pt`、`px`、`mm`、`cm`、`in`、`em`和`rem`（仅写数字时默认按点`pt`计，`em`相对于周围文字字号），边框色同样支持十六进制或调色板id，且色块不会撑高行高。Canvas、HTML阅读器、PDF和EPUB都会绘出完全一致的方块（postext 1.52起）。
 
 SVG资源还可以通过`diagramStyle.singleInk`（默认`false`）进行单色重着色，以适应单专色印刷工艺。开启后，SVG中的每一种颜色都会按明度映射为`diagramStyle.inkColor`（默认为主调色板颜色`#295AA3`）的不同深浅色调：纯白对应纸色，纯黑对应满版油墨，从而让整张示意图在单专色印刷下依然层次清晰。详见[配置 › 图示样式](/zh/docs/configuration-resources#图示样式)。
+
+**可点击图片链接。** 位图和 SVG 资源支持可选字段 `link`（`Resource.link`，可在 Sandbox 的“资源”面板中编辑），可填写外部网址（`https://…`、`mailto:…`）或内部锚点（`#toc`、`#sec-intro` 或其他资源 ID）。该链接会在图片出现的所有位置生效——浮动或行内插图、表格单元格图片以及未单独指定 `link` 的 `DesignImageElement`——并在 HTML 和 EPUB（固定与流式）中生成 `<a>`，在 PDF 中生成 `/Link` 注释（无障碍 PDF 自动带 `Link` 标签），同时支持预览器交互点击。若只需为单次嵌入设置或覆盖链接，可在 `::resource{id="…" link="…"}` 或 `:::figure{resource="…" link="…"}` 上传入 `link="…"`。
 
 如果`::resource`块写错了格式（缺少`id`或`id`为空、`id`未加引号或误用了单引号、带有除模板页`slot`之外的多余属性），引擎不会将其识别为资源块，而是退回普通段落按字面排进正文；同样，如果格式正确的嵌入行紧贴着上一行正文、中间没有空行隔开，它也会被并入该段落。以上两种情形都会触发`malformedEmbed`警告，在沙盒“检查”面板中显示为**嵌入行被排成了文字**。
 

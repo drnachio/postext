@@ -6,6 +6,7 @@ import { cancelIdle, RESIZE_SETTLE_MS } from './postext/constants.js';
 import type { FolioDocumentOptions, FolioDocumentViewer } from './postext/types.js';
 import { createDocumentPainting } from './postext/painting.js';
 import { createDocumentVideos } from './postext/pageVideos.js';
+import { followFolioPageLink, resolveFolioPageLink } from './postext/pageLinks.js';
 import { createDocumentSharp } from './postext/sharp.js';
 import type { FolioDocumentState, FolioDocumentLate } from './postext/state.js';
 import { cachedThrough, isCut } from './postext/through.js';
@@ -179,11 +180,19 @@ export function createFolioFromDocument(container: HTMLElement, doc: VDTDocument
     },
     onPageClick: (shown) => {
       const point = map.point(shown);
-      return !!point && (toggleVideoAt(point) || !!options.onPageClick?.(point));
+      return !!point && (
+        toggleVideoAt(point)
+        || followFolioPageLink(ds.current, point, (i) => dlate.viewer?.goToPage(i))
+        || !!options.onPageClick?.(point)
+      );
     },
     isPageAction: (shown) => {
       const point = map.point(shown);
-      return !!point && (!!spotAt(point) || !!options.isPageAction?.(point));
+      return !!point && (
+        !!spotAt(point)
+        || resolveFolioPageLink(ds.current, point) !== null
+        || !!options.isPageAction?.(point)
+      );
     },
     onChange: (shown) => {
       const state = map.state(shown);

@@ -110,6 +110,7 @@ export function runMeasurement(input: MeasurementInput): MeasurementResult {
       // Unknown resource id — emit nothing (the warnings phase surfaces this).
       return { measured: { lines: [], totalHeight: 0 } };
     }
+    const embedLink = contentBlock.resourceLink ?? contentBlock.figure?.attrs?.link;
     const { block, totalHeight, tableRows, asideHeight } = layoutResourceBlock({
       ...(cache ? { cache } : {}),
       resource: input.resource,
@@ -126,6 +127,7 @@ export function runMeasurement(input: MeasurementInput): MeasurementResult {
       ...(input.upright ? { upright: input.upright } : {}),
       ...(input.tableSlice ? { slice: input.tableSlice } : {}),
       ...(input.captionAside ? { captionAside: input.captionAside } : {}),
+      ...(embedLink !== undefined ? { link: embedLink } : {}),
     });
     const measured: MeasuredBlock = {
       lines: [{

@@ -22,6 +22,8 @@ import {
 } from './faces.js';
 import { isFontSetTracked, syncFontSet, watchFonts } from './fontSet.js';
 import { registerFontBytes, registerFontUrl } from '../svg/fontRegistry.js';
+import { measureFacesFromFiles } from './measureFiles.js';
+import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { installGlyphProbe, registerFontCoverage } from './glyphFallback.js';
 import { declareFeatureFaces, rememberFaceSource } from './featureFaces.js';
 import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
@@ -92,6 +94,15 @@ export interface PrepareFontsOptions {
    *  with, so the builds report the characters a face lacks
    *  (`glyphFallback`). Default true. */
   glyphProbe?: boolean;
+  /** How the page measures text (#1945): `'harfbuzz'`, the default, from
+   *  the faces' files, as the layout worker, Node and the CLI do, so a
+   *  book breaks into the same lines everywhere; `'canvas'` with the
+   *  browser's canvas, as up to 1.118, kept for one release. */
+  measure?: 'harfbuzz' | 'canvas';
+  /** Where HarfBuzz's binary is, or its bytes (`measure: 'harfbuzz'`):
+   *  by default beside the engine's `postext/shaping` module, then the
+   *  harfbuzzjs release on jsDelivr and esm.sh. */
+  harfbuzzWasm?: HarfBuzzWasmSource;
 }
 
 /** What a preparation found. */
@@ -109,6 +120,11 @@ export interface FontReport {
   synthesized: FontFaceRequest[];
   /** `FontFace`s added from the resolver's files. */
   added: number;
+  /** Faces whose text the canvas measures though the font files measure
+   *  the rest (#1945): no file of theirs was registered or found in the
+   *  page's readable `@font-face` rules (a system font, a style sheet of
+   *  another origin without CORS). Absent when none is. */
+  measuredByCanvas?: FontFaceRequest[];
 }
 
 /** The texts of a build's content: the Markdown, the metadata and the
@@ -414,7 +430,20 @@ async function prepareFaces(wanted: readonly FontFaceRequest[], fontSet: FontFac
   for (const family of touched) changed.add(family.toLowerCase());
   if (changed.size > 0) evictFontFamilies(changed);
   if (options.watch !== false) watchFonts(fontSet);
-  return classify(wanted, fontSet, options, added);
+  const report = classify(wanted, fontSet, options, added);
+  // The page's own measure (#1945): only for the set the engine measures
+  // with, where there is a FontFace to load from.
+  if (measuresFromFiles(fontSet, options)) {
+    const { byCanvas } = await measureFacesFromFiles([...report.loaded, ...report.synthesized], sample, options.harfbuzzWasm);
+    if (byCanvas.length > 0) report.measuredByCanvas = byCanvas;
+  }
+  return report;
+}
+
+/** Whether the page measures from the faces' files (#1945): in the set the
+ *  engine measures with, where there is a FontFace to load from. */
+function measuresFromFiles(fontSet: FontFaceSetLike, options: PrepareFontsOptions): boolean {
+  return (options.measure ?? 'harfbuzz') === 'harfbuzz' && fontSet === defaultFontSet() && typeof (globalThis as { FontFace?: unknown }).FontFace === 'function';
 }
 
 /** A document, or several (the chapters of a book). */
@@ -481,6 +510,18 @@ export async function withLoadedFonts<T extends BuiltDocuments>(build: () => T |
       break;
     }
     result = await build();
+  }
+  // The faces the pages set, measured from their files from now on
+  // (#1945): a face the host added itself (a FontFace, an @font-face
+  // rule) reaches the measurer here, and what was built with the canvas
+  // is built again.
+  if (measuresFromFiles(fontSet, options)) {
+    const docs = documentsOf(result);
+    const faces = new Map<string, FontFaceRequest>();
+    for (const doc of docs) for (const f of documentFontFaces(doc)) faces.set(faceRequestKey(f), f);
+    const { byCanvas, gained } = await measureFacesFromFiles([...faces.values()], fontSampleText(options.text ?? documentText(docs)), options.harfbuzzWasm);
+    if (byCanvas.length > 0) report = { ...report!, measuredByCanvas: byCanvas };
+    if (gained) result = await build();
   }
   if (options.watch !== false) watchFonts(fontSet);
   options.onFonts?.(report!);

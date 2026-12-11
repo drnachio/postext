@@ -46,6 +46,7 @@ export interface FloatMeasureDeps {
   resourceTypeById: Map<string, ResourceType>;
   resourceNumberById: Map<string, string>;
   figureLabelsById: Map<string, { labels: VDTFigureLabel[]; parsed: NonNullable<ContentBlock["figure"]>["labels"]; }>;
+  resourceLinksById?: ReadonlyMap<string, string>;
   bodyStyle: BlockStyle;
   pendingFloats: PlannedFloat[];
   enqueuedFloatIds: Set<string>;
@@ -69,7 +70,7 @@ export function createFloatMeasure(deps: FloatMeasureDeps) {
   const {
     cache, balanceExtraPx, bandCaps, resolved, dpi, baselineGrid, doc, pageIndexOffset,
     captionCitations, resources, resourceTypes, resourceNumbering, resourceById, resourceTypeById,
-    resourceNumberById, figureLabelsById, bodyStyle, pendingFloats, enqueuedFloatIds,
+    resourceNumberById, figureLabelsById, resourceLinksById, bodyStyle, pendingFloats, enqueuedFloatIds,
     enqueueFloatsFor, calloutFloats, CALLOUT_FLOAT_PREFIX, calloutFloatOf, comicStripOf,
     stripGeometry, buildComicStripBlock, cursor, uncappedBottoms, floatPads, state, late
   } = deps;
@@ -187,6 +188,7 @@ export function createFloatMeasure(deps: FloatMeasureDeps) {
     // (`flexFigure`, #442), or cropped within it to fit the page that
     // cites it (`bodyCropDelta`).
     const flexPx = (balanceExtraPx?.get(flexFloatKey(resourceId)) ?? 0) + (bodyCropDelta.get(resourceId) ?? 0);
+    const embedLink = resourceLinksById?.get(resourceId);
     const laid = layoutResourceBlock({
       ...(cache ? { cache } : {}),
       resource,
@@ -205,6 +207,7 @@ export function createFloatMeasure(deps: FloatMeasureDeps) {
       ...(cap && !rotated ? { maxBodyHeight: cap.maxBodyHeight, minBodyScale: cap.minScale } : {}),
       ...(sizing?.plateHeight !== undefined && !rotated ? { plateHeight: sizing.plateHeight } : {}),
       ...(sizing?.maxBodyWidth !== undefined ? { maxBodyWidth: sizing.maxBodyWidth } : {}),
+      ...(embedLink !== undefined ? { link: embedLink } : {}),
     });
     // A full-page plate (#1461) takes the whole room it was measured for,
     // so no text comes under it on its page.

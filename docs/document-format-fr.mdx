@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'Format du document',
   sidebarTitle: 'Format du document',
-  description: 'Le dialecte Markdown lu par Postext : en-tête YAML, blocs de prose, attributs de titre, lettrines, blocs de code, fonctions volontairement exclues et bonnes pratiques de rédaction.',
+  description: 'Le dialecte Markdown lu par Postext : en-tête YAML, blocs de prose, attributs de titre, lettrines, blocs de code, Markdown venu de GitHub, des modèles de langage et de Pandoc, fonctions volontairement exclues et bonnes pratiques de rédaction.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
-  readingTime: '16 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '20 min',
   order: 26,
-  plainSummary: "Cette page explique comment rédiger des manuscrits que Postext sait composer et mettre en page. Vous écrivez dans un dialecte Markdown épuré et prévisible, où quelques signes suffisent pour baliser titres, listes, emphase, formules mathématiques et liens. Vous y découvrirez le fonctionnement de l’en-tête YAML, des blocs de texte, des attributs de titre, des lettrines et des blocs de code, ainsi que les syntaxes volontairement écartées. Quatre pages complémentaires détaillent les directives, les marques en ligne, les notes et renvois, puis les figures et tableaux, avant de conclure sur des habitudes de rédaction éprouvées.",
+  plainSummary: "Cette page explique comment rédiger des manuscrits que Postext sait composer et mettre en page. Vous écrivez dans un dialecte Markdown épuré et prévisible, où quelques signes suffisent pour baliser titres, listes, emphase, formules mathématiques et liens. Vous y découvrirez le fonctionnement de l’en-tête YAML, des blocs de texte, des attributs de titre, des lettrines et des blocs de code, comment se lit le Markdown écrit pour GitHub, par un modèle de langage ou avec Pandoc, ainsi que les syntaxes volontairement écartées. Quatre pages complémentaires détaillent les directives, les marques en ligne, les notes et renvois, puis les figures et tableaux, avant de conclure sur des habitudes de rédaction éprouvées.",
 };
 
 # Format du document
@@ -232,16 +232,99 @@ Les blocs mis en retrait de quatre espaces ou d’une tabulation (après une lig
 
 Réglez la police, le cadre, la largeur de tabulation, le passage à la ligne des lignes longues, la numérotation et la coloration syntaxique dans `codeStyle` (voir [Configuration › Listings de code](/fr/docs/configuration-styles#listings-de-code)). Le code en ligne (`` `x` ``) conserve la police du texte environnant tant que `codeStyle.inline` ne lui en assigne pas une. Par rétrocompatibilité, les livres enregistrés avant postext 1.23 dont le texte contient des clôtures continuent de les interpréter comme du Markdown ordinaire (`codeStyle.blocks: false`). (Depuis postext 1.23.)
 
+## Le Markdown venu d’autres outils
+
+Un README de GitHub, la réponse d’un modèle de langage, un manuscrit Pandoc ou une note exportée d’un éditeur contiennent souvent quatre constructions que la syntaxe propre de Postext écrit autrement : les tableaux à barres verticales, les images, les séparateurs (`---`) et les liens par référence. Depuis postext 1.119, le moteur les lit telles que les écrit le GitHub Flavored Markdown (`markdown.compat: 'gfm'`, la valeur par défaut) et convertit chacune en ce que Postext possède déjà : une ressource de tableau, une ressource d’image, un saut de section ou un lien ordinaire. Un tel texte peut donc être collé dans un chapitre et mis en page sans être réécrit.
+
+Chaque conversion figure dans les avertissements de contenu sous la forme d’une entrée informative `gfmConverted`, qui nomme la construction (`table`, `image`, `break`, `referenceLink` ou `autolink`) et, pour les tableaux et les images, la ressource créée : *A pipe table is set as the table resource "gfm-table-…"*.
+
+### Tableaux à barres verticales
+
+Une ligne d’en-tête, une ligne de séparation et une ou plusieurs lignes de corps forment un tableau :
+
+```markdown
+| Élément    | Symbole | Masse atomique |
+|:-----------|:-------:|---------------:|
+| Hydrogène  | H       | 1,008          |
+| Hélium     | He      | 4,003          |
+```
+
+- Les deux-points de la ligne de séparation alignent chaque colonne : `:---` à gauche, `:---:` au centre, `---:` à droite.
+- Les cellules acceptent les marques en ligne (emphase, code, liens, formules). Écrivez `\|` pour une barre verticale dans une cellule, et `<br>` pour y aller à la ligne.
+- Une ligne plus courte que l’en-tête est complétée par des cellules vides ; les cellules en surnombre sont abandonnées.
+- Chaque colonne prend la largeur que demande son texte : son mot le plus long, plus une part de sa ligne la plus longue. Pour d’autres proportions, fixez `columnWidths` sur la ressource après la normalisation.
+- Un tableau termine le paragraphe qui le précède immédiatement : aucune ligne vide n’est nécessaire entre les deux.
+
+Sans légende, le tableau est composé là où il se trouve, sans numéro ni ligne de légende (il relève du type de ressource intégré `unnumbered`). Une ligne de légende `Table: …` placée juste au-dessus ou au-dessous du tableau, avec au plus une ligne vide entre les deux, en fait un tableau numéroté qui flotte comme toute ressource de tableau, avec ce texte pour légende. Terminez la légende par `{#tbl:id}` pour donner au tableau un identifiant que `:ref` peut citer ; à défaut, il reçoit un identifiant généré (`gfm-table-…`) :
+
+```markdown
+Table: Points d’ébullition des gaz nobles {#tbl:noble}
+
+| Gaz   | Point d’ébullition (K) |
+|-------|-----------------------:|
+| Néon  | 27,1                   |
+| Argon | 87,3                   |
+
+L’argon bout soixante kelvins au-dessus du néon (:ref{id="tbl:noble"}).
+```
+
+Le tableau devient une ressource au même titre qu’un tableau créé dans le panneau Ressources : `tableStyle`, `captionStyle` et les règles de découpage des longs tableaux s’y appliquent (voir [Configuration › Style de tableau](/fr/docs/configuration-resources#style-de-tableau)).
+
+### Images seules sur leur ligne
+
+Une image seule sur sa ligne devient une ressource d’image :
+
+```markdown
+![Plan du phare](pictures/plan.png "L’étage du gardien, 1891")
+```
+
+- Le texte alternatif devient celui de l’image.
+- Le titre (le texte entre guillemets après l’adresse) devient la légende et fait de l’image une figure numérotée, qui flotte comme toute figure. Sans titre, l’image n’est pas numérotée et se place là où elle se trouve.
+- `[![alt](src)](https://…)` fait de l’image un lien, et `![alt][plan]` prend son adresse dans une définition de lien.
+- Un `{#fig:id}` final donne à la figure un identifiant que `:ref` peut citer : `![Plan](plan.png "L’étage du gardien"){#fig:plan}`.
+
+L’adresse doit désigner une image du livre. Elle correspond à une ressource dont l’identifiant est l’adresse, à une ressource dont le fichier est l’adresse ou se termine par `/` suivi de l’adresse, ou à une ressource dont l’identifiant est le nom du fichier sans extension (`pictures/plan.png` trouve `plan`). Dans le Sandbox, téléversez l’image dans le panneau Ressources : son identifiant est le nom du fichier sans l’extension. La ligne de commande enregistre les images que le Markdown isolé désigne par un chemin, relatif au fichier `.md` (voir [Ligne de commande](/fr/docs/command-line#ce-que-peut-être-un-livre)). Le moteur ne télécharge jamais une adresse sur le Web.
+
+Une adresse qui ne désigne aucune image écarte l’image et lève `gfmImageUnresolved` : *The image "x.png" names no picture of the book — it is left out; add the file to the resources*. Une image placée au milieu d’une ligne de texte reste écartée, comme avant la 1.119, et lève `gfmInlineImage`, qui demande de la mettre sur une ligne à part.
+
+### Séparateurs de section
+
+Une ligne formée d’au moins trois `-`, `*` ou `_` (espaces permises entre eux) est un saut de section. Un `---` placé juste sous une ligne de texte est lui aussi un saut, et non un titre Setext ; les délimiteurs `---` de l’en-tête YAML ne sont jamais des sauts.
+
+```markdown
+Le dernier train partit à minuit.
+
+* * *
+
+Au matin, la gare était déserte.
+```
+
+`bodyText.sectionBreak` détermine ce qu’imprime le saut (voir [Configuration › Sauts de section](/fr/docs/configuration-text#sauts-de-section)). Par défaut, il laisse une ligne blanche, comme un `:::space`, et aucune en tête de colonne ou de page, où le blanc ne se verrait pas. Avec `design: 'ornament'`, il imprime une ligne centrée, `* * *` sauf si vous définissez un autre `ornament`, qui marque le saut même en tête de page. Un filet n’a pas de réglage propre : écrivez-le comme un ornement, par exemple `———` ou `⁂`.
+
+### Liens par référence et liens automatiques
+
+Les liens par référence (`[text][id]`, `[text][]` et `[id]`, chacun avec une ligne de définition `[id]: https://… "Titre"`) et les liens automatiques (`<https://example.com>`, `<name@example.com>`) deviennent des liens ordinaires. Les lignes de définition sont retirées du texte. Comme tout lien, ils suivent `links.print` sur papier (adresse en ligne, note ou code QR ; voir [Liens sur papier](/fr/docs/document-format-notes-references#liens-sur-papier)).
+
+```markdown
+Le [guide de style][guide] traite de l’orthographe ; écrivez à <editor@example.com> pour toute question.
+
+[guide]: https://example.com/style "Règles maison"
+```
+
+### Livres créés avant la 1.119
+
+`markdown.compat: 'none'` ne lit que la syntaxe propre de Postext, comme jusqu’à postext 1.118 : les tableaux à barres verticales, les séparateurs, les liens par référence et les liens automatiques s’impriment comme du texte, et les images sont écartées. Un livre enregistré avant la 1.119 dont les chapitres contiennent l’une de ces constructions est lu avec `'none'` à l’ouverture, si bien que ses pages restent telles qu’elles avaient été mises en page ; réglez `'gfm'` pour activer cette lecture (voir [Configuration › Lecture du Markdown](/fr/docs/configuration-text#lecture-du-markdown)). En ligne de commande, `--markdown gfm` ou `--markdown none` remplace le réglage du livre le temps d’une exécution (voir [Ligne de commande](/fr/docs/command-line#options-pour-tous-les-livres)).
+
+### Normaliser un chapitre
+
+Un chapitre peut garder son GitHub Flavored Markdown pour de bon, ou être converti une fois pour toutes. Dans le Sandbox, **Convertir en syntaxe Postext** (dans le menu ⋯ du chapitre) réécrit le chapitre dans la syntaxe propre de Postext : chaque tableau à barres verticales et chaque image dont l’adresse correspond à une image du livre deviennent une ressource, remplacée dans le texte par une ligne `::resource{id="…"}` (les identifiants explicites `{#…}` sont conservés), et les liens par référence et les liens automatiques deviennent des liens en ligne (`[label](<https://…>)`), leurs lignes de définition étant supprimées. Les séparateurs restent tels quels, puisqu’ils font partie de la syntaxe de Postext sous `'gfm'`. Les tableaux et les images se modifient ensuite dans le panneau Ressources et se placent avec `:ref` comme toute autre ressource. Dans le code, `normalizeGfm(markdown, resources)` fait de même et renvoie le nouveau Markdown et les ressources, ainsi que les adresses restées sans image.
+
 ## Ce qui n’est PAS pris en charge
 
 Postext laisse volontairement de côté les syntaxes CommonMark ci-dessous, qui ressortent littéralement ou sont ignorées sans avertissement :
 
-- **Titres Setext** : les soulignements `===` et `---`. Utilisez toujours des titres ATX (`#`).
-- **HTML brut et MDX** : les balises `<tags>` ne sont jamais interprétées ; la source Postext reste du Markdown pur.
-- **Filets horizontaux** : `---`, `***`, `___`.
-- **Tableaux Markdown** : les tableaux à barres verticales ne sont pas analysés ici ; les tableaux sont modélisés comme des ressources structurées dans `PostextContent.resources` afin de maîtriser largeurs de colonnes, fusions et en-têtes.
-- **Liens par référence** : `[text][id]` avec bloc de définition séparé.
-- **Liens automatiques** : `<https://example.com>`.
+- **Titres Setext** : les soulignements `===` et `---`. Utilisez toujours des titres ATX (`#`). Un `---` sous une ligne de texte se lit comme un saut de section (voir [Séparateurs de section](#séparateurs-de-section)).
+- **HTML brut et MDX** : les balises `<tags>` ne sont jamais interprétées ; la source Postext reste du Markdown pur. Seule exception : `<br>` dans une cellule de tableau à barres verticales.
 - **Sauts de ligne par deux espaces finales** : les espaces en fin de ligne sont supprimées. Terminez plutôt la ligne par une barre oblique inverse (voir [Sauts de ligne](/fr/docs/document-format-directives#sauts-de-ligne)).
 - **Notes marginales** : non implémentées ; l’ancien tableau `PostextContent.notes` est ignoré par le moteur. Rédigez vos notes de bas de page et de fin de chapitre avec `[^id]` (voir [Notes de bas de page](/fr/docs/document-format-notes-references#notes-de-bas-de-page) ; jusqu’à postext 1.5, il fallait les saisir comme du texte brut).
 
@@ -260,7 +343,7 @@ Quelques habitudes simples garantissent des manuscrits nets, prévisibles et san
 - **Commencez le premier élément d’une liste en colonne 0.** Le premier élément ouvre toujours le niveau 1, quel que soit son retrait initial (jusqu’à postext 1.15, des espaces de tête augmentaient sa profondeur) : pour imbriquer, il faut donc d’abord un élément parent au-dessus.
 - **Respectez la syntaxe exacte des cases à cocher GFM.** Écrivez `[ ]`, `[x]` ou `[X]` avec un unique caractère entre crochets. Des variantes telles que `[*]` ou `[-]` s’impriment littéralement.
 - **Placez toujours les citations hors des listes.** Les citations imbriquées dans un élément de liste ne sont pas prises en charge : ouvrez chaque citation en colonne 0.
-- **Déclarez images et tableaux dans `resources`.** La syntaxe en ligne `![alt](src)` est ignorée, car une image figée dans le flux contrarie la pagination en colonnes. Déclarez chaque figure ou tableau dans `resources` et citez-le par son identifiant (`:ref`) pour que le moteur puisse le faire flotter, l’étendre ou le reporter proprement.
+- **Déclarez images et tableaux dans `resources` quand leur place compte.** Une image seule sur sa ligne et un tableau à barres verticales sont lus (voir [Le Markdown venu d’autres outils](#le-markdown-venu-dautres-outils)), mais une image au milieu d’une ligne de texte est écartée, car une image figée dans le flux contrarie la pagination en colonnes. Déclarer chaque figure ou tableau dans `resources` et le citer avec `:ref` reste le moyen de régler précisément comment il flotte, s’étend sur plusieurs colonnes ou attend une page suivante.
 - **Échappez tout signe dollar littéral en `\$`.** Postext interprétant `$…$` comme une formule LaTeX en ligne, un `$` isolé ouvre une équation. Prix, invites de terminal et tout dollar non mathématique doivent donc s’écrire `\$`.
 - **Échappez d’une barre oblique inverse les marqueurs d’ouverture de bloc.** Toute ligne débutant par `- `, `# `, `> ` ou `1. ` ouvre un élément de liste, un titre ou une citation. Préfixez-les — `\- `, `\# `, `\> `, `1\. ` (ou `1\)`), ainsi que `\*`, `\+`, `\:::`, `` \``` `` et `\~~~` — pour qu’ils restent du texte littéral, comme en CommonMark. Cet échappement fonctionne au début de toute ligne de paragraphe et juste après le marqueur d’une liste, d’une citation ou d’un titre (`- \- x`, `# \# x`). Ailleurs, ou devant un caractère qui n’ouvre aucun bloc (`\|`), la barre s’imprime telle quelle. (Jusqu’à postext 1.104, la barre s’imprimait devant `-`, `#`, `>`, les deux-points ainsi que le point ou la parenthèse d’un numéro.)
 - **Échappez crochets, deux-points de directive et barres obliques inverses littéraux.** Écrivez `\[` et `\]` pour des crochets littéraux (`\[a\](b)` imprime `[a](b)` sans lien ; `x\[^1\]` n’appelle pas de note), `\!` devant un crochet pour neutraliser la syntaxe d’image, et `\:` devant une lettre pour éviter une directive en ligne (`\:index[x]` imprime `:index[x]`). Partout où une barre simple échapperait le caractère suivant, doublez-la pour imprimer une barre littérale (`\\*mot*` produit une barre suivie de *mot* en italique ; `\\\*` produit une barre et un astérisque). Devant une espace ou en fin de ligne, `\\` conserve son rôle de [saut de ligne](/fr/docs/document-format-directives#sauts-de-ligne), et les suites plus longues se lisent par paires jusqu’à lui (`a\\\\ b` donne une barre puis un saut ; un paragraphe s’achevant par une barre littérale s’écrit `fin\\\`). Dans un titre, une légende ou une cellule, `\\` force toujours un saut de ligne. La barre devant tout autre caractère s’imprime, tandis que code en ligne, formules, cibles de liens et attributs de directives gardent leurs barres intactes. (Jusqu’à postext 1.105, la barre devant un crochet ou un deux-points de directive s’imprimait, et `\\*mot*` affichait une barre suivie d’astérisques littéraux.)

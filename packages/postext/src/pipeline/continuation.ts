@@ -20,12 +20,14 @@ import { exerciseCounterEntries, exerciseCountersAfter, exerciseOutline, hasBook
 import { codeParseOptions } from './code/codeBlocks.js';
 import { headingIsNumbered } from './sections/headingStyles.js';
 import { computeOutline, hasIndexDirective, hasTocDirective } from './contents/outline.js';
+import { hasResourceList, outlineResourcesOf } from './contents/resourceList.js';
 import { lastFootnoteNumber, numberFootnotes, splitFootnoteDefinitions } from './references/footnotes.js';
 import { numberStatements } from './text/statementNumbering.js';
 import { lastVerseLineNumber } from './text/lineNumbers.js';
 import { composedPages } from '../composed/document.js';
 import { isModuleTemplate, resolvePageTemplate } from '../composed/templates.js';
 import { chapterConfigOf } from '../defaults/chapterStyles.js';
+import { withGfmResources } from './resources/gfmResources.js';
 
 const NO_HEADINGS: HeadingCounters = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 };
 
@@ -42,6 +44,9 @@ export function continuationAfter(
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
   const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
+  // The tables and pictures of GitHub-flavoured Markdown are numbered too
+  // (#1950).
+  content = { ...content, resources: withGfmResources(blocks, content.resources) };
   const headingContext = computeHeadingContext(blocks, before?.headings, (b) => headingIsNumbered(b, resolved));
   const headings = headingContext.length > 0
     ? headingContext[headingContext.length - 1]!
@@ -130,19 +135,26 @@ export function contentOutline(
   content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing'>>,
   config?: PostextConfig,
   before?: LayoutContinuation,
-): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean } {
+): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean; hasLists: boolean } {
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
   const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
+  // The resources each chapter numbers join the outline (#1949), for the
+  // lists of figures and tables: its pipe tables and pictures too (#1950).
+  const given = withGfmResources(blocks, content.resources);
+  const resources = outlineResourcesOf(config, given, before);
   return {
     // An exercise's key joins the outline, for the book's solutions (#1229),
     // and a reference to an exercise prints its name ("Exercise 3").
-    outline: withExercises(computeOutline(blocks, resolved, before?.headings, before?.statementCounters), exerciseOutline(blocks, resolved, before)),
+    outline: withExercises(computeOutline(blocks, resolved, before?.headings, before?.statementCounters, resources), exerciseOutline(blocks, resolved, before)),
     hasToc: hasTocDirective(blocks),
+    // A list of figures or tables (`:::toc{of="…"}`, #1949) reads the
+    // resources' entries.
+    hasLists: hasResourceList(blocks),
     hasIndex: hasIndexDirective(blocks) || hasBookSolutions(blocks),
     // A reference naming no resource may name an anchor of the book (#262).
-    hasRefs: hasAnchorRefs(blocks, new Set((content.resources ?? []).map((r) => r.id))),
+    hasRefs: hasAnchorRefs(blocks, new Set(given.map((r) => r.id))),
   };
 }
 

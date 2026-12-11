@@ -1,0 +1,75 @@
+---
+title: "A list of figures and a list of tables"
+summary: "One :::toc{of=\"figure\"} and one :::toc{of=\"table\"} list every cited resource with its number, a short caption and the page where it landed."
+plain: "A small illustrated field guide with a page that lists its pictures and its tables, each with its number, a short title and the page you will find it on."
+description: "A salt-marsh field guide whose lists of figures and tables come from the resources the text cites, with short captions and the pages the floats landed on."
+question: "How do I print a list of figures and a list of tables, with short captions and the right page numbers?"
+aliases: ["list of figures", "list of tables", "list of illustrations", "short caption", "listCaption", "toc of", "caption for the list", "field guide", "índice de figuras"]
+pageNotes: { "2": "The list of figures, grouped under the three chapter titles, and the list of tables below it, each entry with its number in the accent green, a short caption, a dotted leader and the page number.", "3": "Chapter 1 opens under a pale green band; the cross-section of the marsh, Figure 1.1, sits at the foot of the page with its long caption." }
+---
+
+## What you'll build
+
+*The Salt Marsh*, a 10-page field guide in A5 from an invented series of nature booklets. A painting of the marsh at dusk heads the title page, with the contents under it; the facing page carries the list of figures and the list of tables. Three short chapters follow, on the zones of a marsh, its plants and its wading birds, with five watercolours and three tables that float to the pages where the text cites them. The lists are built from those resources, not typed: each row gives the number, a caption cut down for the list, and the page where the picture or the table landed, which is often not the page that cites it. In the PDF every row is a link.
+
+## Method
+
+### 1 · A short caption for the list, kept in the content
+
+<Excerpt region="figures" />
+
+A figure's caption can run to three sentences, and a list of figures wants one line. `listCaption` holds the short form the lists print, while the page keeps the full caption ([lists of figures and tables](/en/docs/configuration-notes-references#lists-of-figures-and-tables)). Figure 1.1 has one. The others have none, so the list takes their first sentence, because `toc.lists.figure.caption` is `'sentence'` in the [short answer](#the-short-answer). The painting on the title page is a resource too, but no text cites it, so it has no number and no list prints it.
+
+### 2 · Tables are resources like the figures
+
+<Excerpt region="tables" />
+
+A list of tables reads the same resources a list of figures does, filtered by type, so the tables are Postext table resources, typed as TSV in the content file and numbered per chapter by the `{h1}.{n}` template of the `table` type. Their captions sit above them, set on the type, and the list prints the caption without the note under the table. In the list, `label="prefixed"` puts *Table 1.1* in the number column, which needs the 15 mm `numberWidth` of `toc.lists.table`.
+
+### 3 · The front matter stays out of the count
+
+<Excerpt region="pages" />
+
+The contents, the list of figures and the list of tables are level-1 headings, so their styles must undo what level 1 does: `numbered: false` keeps them from advancing the chapter counter, which would make the first figure 4.1, and `toc: false` keeps them out of the contents. They take no running heads and no opener. The list of tables follows the list of figures on the same page because `front-next` turns the page break off.
+
+### 4 · The page numbers come from the finished layout
+
+<Excerpt region="build" />
+
+A list row gives the page where the resource was placed, so it can only be filled in after the floats have settled. `buildDocument` lays the booklet out again until every page number in the contents and the lists stops changing: Figure 1.2 is cited on page 4 and printed on page 5, and the list says 5. `renderToPdf` turns each row into a link to its figure or table, and a tagged PDF writes each list as a table of contents of its own.
+
+## Variations
+
+### Merge figures and tables into one list
+
+`of` takes a comma list: the rows stay in reading order, each with its own type's number.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Print whole captions
+
+Without `caption: 'sentence'`, a figure with no `listCaption` prints its full caption in the list, which suits a book whose captions are one line long.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Write the short caption in the Markdown
+
+A figure set with a `:::figure` fence takes its short caption from `short` on its caption line, or from `listCaption` on the fence.
+
+```md
+:::figure{resource="zones"}
+::caption[A salt marsh in section, from the mudflat to the strandline. …]{short="The zones of a salt marsh, in section"}
+:::
+```
+
+## Pitfalls
+
+- A resource the text never cites gets no number and no row in any list, as the title page's painting shows. A figure you expect in the list and do not find usually lacks its `:ref`.
+- A listed resource with no caption at all prints its number and page alone, and the build raises `listCaptionMissing` on the `:::toc` line. A short caption longer than the caption raises `listCaptionLonger`.
+- The head rows of `keep="1"` take the number column of the first contents level and the rows under them take the list's, 2em and 2.5em by default, in two sizes of type. Give both the same `numberWidth` in millimetres, as here, or the chapter titles and the captions start at different places.

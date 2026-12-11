@@ -62,7 +62,7 @@ Directives are block-level commands written as `:::name` or `:::name{attrs}` on 
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Print the table of contents here, listing every configured heading level (title, number, page number, and optional chapter authors) plus part dividers, styled per your <code>toc</code> configuration. Rename, reorder, or renumber chapters and the table updates automatically.</td>
+      <td>Print the table of contents here, listing every configured heading level (title, number, page number, and optional chapter authors) plus part dividers, styled per your <code>toc</code> configuration. Rename, reorder, or renumber chapters and the table updates automatically. With <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>) it prints a list of figures, tables, or any other numbered resource type instead. See <a href="#lists-of-figures-and-tables">below</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -638,6 +638,28 @@ You can override two settings directly on any `:::toc` line:
 ```
 
 Page numbers always reflect the document's actual rendered labels. Standalone documents automatically re-run layout until page numbers converge (typically one extra pass when `:::numbering` restarts after front matter), while single-chapter Sandbox previews receive the book's full outline from the host. See [Table of contents](/en/docs/configuration-notes-references#table-of-contents).
+
+#### Lists of figures and tables
+
+`:::toc{of="figure"}` prints a list of figures in place of the contents: one entry per numbered resource of that type, in reading order, with its number, its caption, the leader, and the page where the resource landed (not the page that cites it). `of` takes any resource type ID—`table`, `video`, `example`, or a type of your own—so a book can carry a list of figures, a list of tables, and a list of maps, each under its own heading. A comma list (`of="figure,map"`) merges several types into one list, still in reading order. Since postext 1.119.
+
+```md
+# List of figures {style="front-matter" toc="false"}
+
+:::toc{of="figure"}
+
+# List of tables {style="front-matter" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **What gets listed.** A resource joins the list where the text first cites it (`:ref` or `::resource`), which is where its number is counted; a resource the text never cites is on no page and stays out. A type whose `numberingTemplate` is `''` lists its resources without a number. In a book laid out chapter by chapter, the list sees the resources of every chapter, as the contents sees every heading.
+- **The caption it prints.** The resource's short caption for lists wins: `listCaption` on the resource, or `short="…"` on a figure's `::caption[…]` line (`::caption[The harbour at dawn, seen from the lighthouse gallery]{short="The harbour at dawn"}`), or `listCaption="…"` on the `:::figure` fence. Without one, the list prints the whole caption, or only its first sentence with `caption="sentence"`. Cross-references in the caption print their label (*Fig. 1.2*), formulas print as written, and citations and footnote marks are left out.
+- **The number column.** By default it holds the number alone (*1.2*); `label="prefixed"` prints the type's caption prefix before it (*Figure 1.2*).
+- **Grouping by chapter.** `keep="1"` puts each chapter's title above its resources as a head row without a page number, and keeps each group together in one column, as `keep` does in the contents; chapters with no listed resources print no head.
+- **Links and outputs.** Every entry links to its resource in the HTML viewer, the PDF, and the EPUB. A tagged PDF emits each list as a `TOC` of its own; an EPUB adds it to the navigation document as a `loi` (figures and other pictures), `lot` (tables), or `lov` (videos) list, with a landmark, so reading systems can offer it.
+- **Styling.** Every list takes the look of the first contents level until [`toc.lists`](/en/docs/configuration-notes-references#lists-of-figures-and-tables) styles the lists of a type; `label` and `caption` on the directive win over that configuration.
+- **Warnings.** A listed resource with no caption prints its number and page alone and raises `listCaptionMissing`; a short caption longer than the caption raises `listCaptionLonger`. Both point at the `:::toc` line.
 
 ### `:::index`
 

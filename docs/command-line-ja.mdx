@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'コマンドライン',
   description: 'macOS・Linux・Windowsで動作する単一の自己完結型実行ファイル。.postextバンドル、プロジェクトフォルダー、独立したMarkdownからPDF、HTML、EPUB、ページ画像、Word、InDesignパッケージを生成し、プリフライト検査やスクリプト／AIエージェント向けJSON出力、Python・Rustパッケージも備えています',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14分',
   order: 54,
   plainSummary: "このページでは、ブラウザーではなくターミナルや自動ビルド環境、AIエージェントからPostextを使って書籍を組版する方法を解説します。OSごとに用意された自己完結型の実行ファイルを1つダウンロードするだけで、追加のランタイムやライブラリーを入れずにすぐ動かせます。書籍バンドルやプロジェクトフォルダー、Markdownファイルを渡すだけで、印刷用PDFやHTML、EPUB電子書籍、ページ画像、Word文書、InDesignパッケージまで一括で生成できます。組版の自動検査やプリフライト、章の統合やパッケージ化も行えるため、制作フローの自動化に役立ちます。構造化されたJSON出力に対応しているので、各種スクリプトやCIパイプライン、PythonやRustのプログラムからも自在に制御できます。",
@@ -115,6 +115,8 @@ postext image my-book.postext --page 1 -o cover.png
   - `--resources pictures/`：画像フォルダーです。原則として拡張子を除いたファイル名がリソースIDになります（たとえば`map.png`は`::resource{id="map"}`として参照できます）。フォルダー内に`resources.json`がある場合はそちらが優先され、ID・種類・キャプション・代替テキストを`preset.json`の`resources`と同じ形式で記述できます。
   - `--fonts fonts/`：書籍に含めるフォントファイル（TTF、OTF、WOFF2）のフォルダーです。フォントテーブルに記録されたファミリー名で識別されます。
   - `--name "Title"`：書籍の表示名を指定します。
+
+独立したMarkdownファイルがパスで指す画像には、オプションは要りません。`![平面図](pictures/plan.png)`のような画像について、CLIは`.md`ファイルからの相対パスでファイルを探し、拡張子を除いたファイル名（`plan`）を名前とする図として登録します（[単独行の画像](/ja/docs/document-format#単独行の画像)を参照）。
 
 `.postext`バンドルや本のフォルダーを使う場合でも、`--config`を指定すれば書籍固有の設定の上に内容を統合・上書きできます。また、多言語のバンドルは既定の言語で読み込まれますが、`--locale`（例：`--locale en`）で別の言語版を指定できます。
 
@@ -378,6 +380,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--config FILE</code></td><td>独立したMarkdown用の設定ファイル（または<code>preset.json</code>）を指定します。既存の本に指定した場合は、本側の設定の上に統合・上書きされます。</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>デザインファイル（<code>postext design</code>やSandboxで作成）または別の本の<code>.postext</code>からデザインを取り込み、<code>--config</code>と<code>--set</code>より前に適用します。<code>--design-parts LIST</code>で取り込むグループを絞れます。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>指定した言語の伝統的な組版慣習（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>。<code>auto</code>は本の言語を使用）を<code>--design</code>の後に適用します。postext 1.80以降。</td></tr>
+    <tr><td><code>--markdown gfm|none</code></td><td>本の設定より優先して<code>markdown.compat</code>を設定します。<code>gfm</code>はGitHub Flavored Markdown（パイプ表、単独行の画像、区切り線、参照リンク、自動リンク）を表、画像、セクション区切り、リンクとして読み取ります。<code>none</code>はpostext 1.119より前に作られた本の読み取り方を保ちます（<a href="/ja/docs/document-format#他のツールで書かれたmarkdown">他のツールで書かれたMarkdown</a>を参照）。postext 1.119以降。</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>この実行に限り、ハイフネーションで分割しない語のリストを本に統合します（<code>--config</code>の後、<code>--set</code>の前に適用）。Sandboxのインポート機能と同じ形式（<a href="/ja/docs/configuration-language#分割しない語">分割しない語</a>）を読み込みます。単純な単語リスト、TeX形式の<code>{'\\hyphenation{…}'}</code>ブロック、JSONの3種類に対応し、単語リストは指定した<code>LANG</code>（省略時は全言語）へ、JSONオブジェクトは各言語キーへ適用されます（キー<code>"*"</code>は全言語共通）。複数回指定できます。postext 1.81以降。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>独立したMarkdown入力に対する画像・フォント・書名を指定します。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>本に含まれないフォントを追加で検索するフォルダーです。複数回指定できます。</td></tr>
@@ -403,6 +406,8 @@ postext build chapters/ --pdf book.pdf --watch
 CLIが自動取得するのは、レギュラー・ボールド・各イタリックに加え、設定で明示的に参照されたウェイト（たとえば`bodyText.boldFontWeight: 600`なら600）です。本来そのファミリーにあるはずのウェイトが読み込めなかった場合（オフラインでキャッシュがない、通信に失敗した、`--font-dir`にファイルが不足しているなど）は、同じファミリー内で同じ規則に従って選ばれた別の書体で組まれ、`postext check`が`fontFallback`警告を出力してSandboxと改行位置が変わる可能性を知らせます。
 
 割り当てられたフォントにグリフが存在しない文字は、別のフォントへフォールバックして描画されます。`postext check`は読み込まれた各書体の`cmap`テーブルを検査し、本全体で書体ごとに1件の`glyphFallback`警告として報告します（`--json`の`data`には該当文字と出現回数が記録されます）。
+
+テキストはSandboxやほかのブラウザーと同じく、HarfBuzzでフォントファイルから計測します。そのため、macOS・Linux・Windowsのどこでも、ブラウザー上でも、本は同じ位置で改行されます。1.117まではCLIがSkiaで計測しており、その字幅はOSによってわずかに異なっていました。`POSTEXT_MEASURE=skia`を設定するとその方法で計測し直し、両者を比較できます。
 
 ダウンロードキャッシュの場所は`~/.cache/postext`（Windowsでは`%LOCALAPPDATA%\postext\cache`）で、環境変数`POSTEXT_CACHE_DIR`または`--cache-dir`で変更可能です。`--offline`を付けるとネットワーク通信を一切行いません。どこを探しても見つからないファミリーは、欠損フォント名のままEB Garamondで組版してレイアウトとPDFの整合性を保ち、`missingFont`警告でそのファミリー名を知らせます。各ファミリーがどこから読み込まれたかは、`postext info`でいつでも確認できます。
 
@@ -488,7 +493,7 @@ let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 
 ## しくみ
 
-コマンドラインは、[リポジトリ](https://github.com/drnachio/postext/tree/main/packages/postext-cli)内の`postext-cli`パッケージとして実装されています。[Bun](https://bun.sh)によって組版エンジンと各種書き出し機能ごとターゲット環境向けの単一ネイティブ実行ファイルへコンパイルされ、テキスト計測とページ描画にはSandboxのブラウザーキャンバスと同じく[Skia](https://skia.org)（`@napi-rs/canvas`経由）を採用しています。ただし、SVG内にデータURI形式でPNGやJPEGなどのビットマップ画像が埋め込まれている場合（`pdftocairo -svg`でPDFから図版を書き出した際によく生じます）は、SkiaのSVGレンダラーが埋め込みビットマップを描画しない仕様のため、代わりに[resvg](https://github.com/linebender/resvg)でラスタライズしています。リリースごとにLinux・Alpine・macOS・Windows向けのバイナリーをビルド・検証したうえでGitHub Releaseへ添付し、npmには`postext-cli`と各プラットフォーム別の`postext-cli-<system>`パッケージを公開しています。
+コマンドラインは、[リポジトリ](https://github.com/drnachio/postext/tree/main/packages/postext-cli)内の`postext-cli`パッケージとして実装されています。[Bun](https://bun.sh)によって組版エンジンと各種書き出し機能ごとターゲット環境向けの単一ネイティブ実行ファイルへコンパイルされ、テキスト計測にはSandboxと同じくHarfBuzzを、ページ描画には[Skia](https://skia.org)（`@napi-rs/canvas`経由）を採用しています。ただし、SVG内にデータURI形式でPNGやJPEGなどのビットマップ画像が埋め込まれている場合（`pdftocairo -svg`でPDFから図版を書き出した際によく生じます）は、SkiaのSVGレンダラーが埋め込みビットマップを描画しない仕様のため、代わりに[resvg](https://github.com/linebender/resvg)でラスタライズしています。リリースごとにLinux・Alpine・macOS・Windows向けのバイナリーをビルド・検証したうえでGitHub Releaseへ添付し、npmには`postext-cli`と各プラットフォーム別の`postext-cli-<system>`パッケージを公開しています。
 
 手元のリポジトリ複製から実行またはビルドするには、次のコマンドを実行します。
 
@@ -507,4 +512,4 @@ pnpm --filter postext-cli build:bin --current
 - **HTMLの出力形式**：`postext html`が出力するのは印刷用レイアウトを画面サイズへ拡縮表示するページであり、ウィンドウ幅に合わせて本文を動的に組み直すSandboxのHTMLタブとは挙動が異なります。
 - **`--chapters`指定時のノンブル**：一部の章だけを指定して書き出すと、ページ番号は選択された最初の章から振り直されます（Sandboxでは本全体の通しノンブルが維持されます）。
 - **フォントの独立性**：CLIが参照するのは、本に同梱されたフォント、`--font-dir`、内蔵書体、Google Fonts、Fontsourceに限られ、OSにインストールされたローカルフォントは一切使いません。これにより、どの端末・環境でも同じ組版結果が再現されます。
-- **テキストの言語シェーピング**（`shapingLanguage`）：ブラウザー版では文書自身の言語設定を使ってテキストをシェーピングします（`bodyText.shapingLanguage: 'document'`。postext 1.30以降の既定）。一方、Skiaのキャンバスは言語タグを受け取ってもシェーピングには反映せず、各フォントの既定言語のグリフで計測を行います。そのためCLIでは設定にかかわらず常に`shapingLanguage: 'host'`相当で組版され、PDFとページ画像もその計測結果どおりに描画されます。カタルーニャ語の`l·l`やトルコ語の`fi`、英語書籍内の中国語フォントの数字など、言語固有の字形を持つフォントでは既定の字形が使われるほか、`'document'`時に計測が変わる箇所（行末ハイフネーションで分割された語、右から左の文字列、デザイン設定内のテキストなど）ではSandboxと改行位置がわずかに異なる場合があります。
+- **テキストの言語シェーピング**（`shapingLanguage`）：CLIはSandboxやブラウザーと同じく、書籍が指定する言語でテキストをシェーピングします（`bodyText.shapingLanguage: 'document'`。postext 1.30以降の既定）。そのため改行位置もPDFもSandboxと一致します。ページ画像を描画するSkiaは言語を無視するため、ある言語向けの独自の字形を持つフォント（カタルーニャ語の`l·l`、トルコ語の`fi`、英語書籍内の中国語フォントの地域別数字など）では、その言語の字形で計測した位置にフォント既定の字形が描かれます。1.118まではCLIはどの書籍も`shapingLanguage: 'host'`で組んでおり、`POSTEXT_MEASURE=skia`を指定すると今もそうなります。

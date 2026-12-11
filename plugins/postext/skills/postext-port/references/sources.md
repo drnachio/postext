@@ -24,7 +24,7 @@ geometry, media and scan pages, and names the next command.
 | HTML / web pages | `pandoc_to_postext.py`, or a small parser for one site's markup | screenshots / print CSS | strip navigation, boilerplate and embeds |
 | InDesign (.indd) | export **IDML** + print PDF, then `idml_extract.py` | the print PDF | IDML has styles and text but not the final positions |
 | LaTeX | `pandoc_to_postext.py` (keeps `$…$` math and turns `\index{…}` into `:index` marks; a display in mid-paragraph stays glued to it, so the "where …" after it continues the paragraph) | the compiled PDF | custom macros need a pandoc Lua filter or manual care |
-| Markdown (GitHub/pandoc) | `pandoc_to_postext.py SOURCE --from markdown` | — | never copy CommonMark as is: tables and `---` are not Postext (`[^n]` footnotes and, ≥ 1.23, ```` ``` ```` fences are) |
+| Markdown (GitHub/pandoc) | as written on postext ≥ 1.119 (GFM tables, images, `---`, reference links read), then normalised; older engines: `pandoc_to_postext.py SOURCE --from markdown` | — | "Markdown (GitHub, Pandoc, editors, LLM drafts)" below; Pandoc divs, grid tables and `@fig:` crossrefs still need converting |
 | XML (JATS, DocBook, CNXML, TEI) | pandoc (`jats`, `docbook`) or a small ElementTree walker | the publisher's PDF | two passes: register ids, then write |
 | Plain text (Gutenberg…) | a small script: slice by heading regex, blank-line paragraphs | — | `_it_` → `*it*`; verse detection |
 | Aozora Bunko (青空文庫) text | `aozora.py` (CP932 zip or .txt) | the base edition (底本) named in its credits, or a design of your own | furigana, bōten, headings, indents, 外字 converted; "Japanese sources" |
@@ -419,8 +419,23 @@ the bundle).
   - add a space after commands so `\rho V` does not become `\rhoV`;
   - write a decimal comma as `{,}`;
   - use `\text{}` for words.
-- Unnumbered tables become table resources with an unnumbered type (never
-  pipe tables).
+- Unnumbered tables become table resources with an unnumbered type (not
+  pipe tables: those carry no spans, widths or styles).
+
+## Markdown (GitHub, Pandoc, editors, LLM drafts)
+
+- Postext ≥ 1.119 reads GFM as written (`markdown.compat: 'gfm'`,
+  document-format.md §9.6): pipe tables, images alone on their line,
+  `---` breaks, reference links and autolinks. Check `contentWarnings` for
+  `gfmImageUnresolved` (a picture to add to resources) and `gfmInlineImage`
+  (an image inside a line, left out).
+- Give each picture a resource whose id is its file name without extension,
+  or use `postext pdf docs/*.md`, which registers the files the images name.
+- Then normalise once (`normalizeGfm`, Sandbox "Normalise to Postext") and
+  work on the resources: captions, placement, widths, `tableStyles`. A
+  Pandoc `Table: caption` line and `{#tbl:id}` / `{#fig:id}` ids are kept.
+- Pandoc-only syntax (grid tables, `::: {.class}` divs, `@fig:x` crossref)
+  is not read: convert it by hand (`:::callout`, `:ref{id="x"}`).
 
 ## Plain text / e-books (Gutenberg)
 

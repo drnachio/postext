@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notas e referências',
   description: 'Como escrever notas de rodapé, referências cruzadas, âncoras, citações bibliográficas, links para impressão e marcas do índice remissivo',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
@@ -205,7 +205,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`** acrescenta o endereço logo após o texto: *site da autoridade portuária (https://www.example.org/balsas/)*.
 - **`print: 'notes'`** insere uma chamada de nota após o texto do link. A nota segue a numeração e o posicionamento das notas de rodapé e exibe o endereço (`show: 'url'`), um código QR que o abre (`'qr'`) ou ambos (`'both'`). Com `urlDisplay: 'short'`, o endereço é simplificado para `example.org/balsas`.
 
-Essa conversão se aplica apenas a links `http:` e `https:`. Links `mailto:` ou `tel:`, links internos para âncoras do livro, links dentro de títulos e entradas da bibliografia continuam sendo impressos como escritos. Autolinks (`<https://…>`) e URLs soltas já são texto visível no Postext e aparecem normalmente na página. Dentro de uma nota de rodapé, o link recebe o endereço entre parênteses. Para configurar endereços repetidos, tamanho e posição do código QR, veja [Links na edição impressa](/pt/docs/configuration-notes-references#links-na-edição-impressa).
+Essa conversão se aplica apenas a links `http:` e `https:`. Links `mailto:` ou `tel:`, links internos para âncoras do livro, links dentro de títulos e entradas da bibliografia continuam sendo impressos como escritos. URLs soltas já são texto visível e aparecem normalmente na página. Um autolink (`<https://…>`) é um link cujo texto é o próprio endereço, então `visibleUrls` decide se ele recebe nota (veja [Links por referência e autolinks](/pt/docs/document-format#links-por-referência-e-autolinks)). Dentro de uma nota de rodapé, o link recebe o endereço entre parênteses. Para configurar endereços repetidos, tamanho e posição do código QR, veja [Links na edição impressa](/pt/docs/configuration-notes-references#links-na-edição-impressa).
 
 ## Índice remissivo
 

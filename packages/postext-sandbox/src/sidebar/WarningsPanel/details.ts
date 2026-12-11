@@ -1,9 +1,10 @@
 'use client';
 
 // A warning's detail line in the Checks panel, by kind, with the design
-// slot, face and resource it names and the page-template details
-// (#1276: split out of WarningsPanel.tsx).
-import { KNOWN_DIRECTIVES, KNOWN_CONTAINERS, HYPHENATION_LOCALES, MAX_PIN_PAGE_OFFSET, type PageTemplateWarningKind } from 'postext';
+// slot, face and resource it names (#1276: split out of
+// WarningsPanel.tsx; the page-template, picture and GitHub-flavoured
+// Markdown details have files of their own).
+import { KNOWN_DIRECTIVES, KNOWN_CONTAINERS, HYPHENATION_LOCALES, MAX_PIN_PAGE_OFFSET } from 'postext';
 import type { WarningPayload } from '../../warnings/types.js';
 import type { SandboxLabels } from '../../types/index.js';
 import { preflightDetail } from '../../print/preflightText.js';
@@ -13,6 +14,8 @@ import { frameCoveredDetail, frameOutsideDetail, repeatOverflowDetail } from '..
 import { localNumber } from '../../viewport/composed/reflowText.js';
 import { pdfFontDetail } from './fontDetails.js';
 import { pictureDetail } from './pictureDetails.js';
+import { gfmDetail } from './gfmDetails.js';
+import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
 
 /** Where a design warning points: the slot (`header`, `part`, `H2`); for
@@ -149,6 +152,10 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       return `::${payload.name} — ${labels.warningsMalformedEmbedDetail}`;
     case 'fullwidthMarkup':
       return `${payload.typed} → ${payload.ascii} — ${labels.warningsFullwidthMarkupDetail}`;
+    case 'gfmConverted':
+    case 'gfmImageUnresolved':
+    case 'gfmInlineImage':
+      return gfmDetail(payload, labels);
     case 'attributeKeyInvalid':
       return `${payload.key}= — ${labels.warningsAttributeKeyInvalidDetail}`;
     case 'tabInVerticalText':
@@ -266,26 +273,25 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'unknownChipStyle': return `${inResource(payload.inResource)}:chip[…]{style="${payload.style}"} — ${labels.warningsUnknownChipStyleDetail}`;
     case 'unknownCharacterStyle': return `${inResource(payload.inResource)}:span[…]{style="${payload.style}"} — ${labels.warningsUnknownCharacterStyleDetail}`;
     case 'unknownMarkStyle': return `${inResource(payload.inResource)}:mark[…]{style="${payload.style}"} — ${labels.warningsUnknownMarkStyleDetail}`;
-    case 'duplicateAnchor':
-      return `{#${payload.anchorId}} — ${labels.warningsDuplicateAnchorDetail}`;
+    case 'duplicateAnchor': return `{#${payload.anchorId}} — ${labels.warningsDuplicateAnchorDetail}`;
     case 'unknownCitationKey':
       return `@${payload.key} — ${labels.warningsUnknownCitationKeyDetail}`;
-    case 'citationsUnavailable':
-      return labels.warningsCitationsUnavailableDetail;
+    case 'citationsUnavailable': return labels.warningsCitationsUnavailableDetail;
     case 'referencesUnreadable':
       return `:::references — ${payload.message} — ${labels.warningsReferencesUnreadableDetail}`;
     case 'undefinedFootnote':
       return `[^${payload.id}] — ${labels.warningsUndefinedFootnoteDetail}`;
     case 'unusedFootnote':
       return `[^${payload.id}]: — ${labels.warningsUnusedFootnoteDetail}`;
-    case 'indexMarkInvalid':
-      return `:index{…} — ${labels.warningsIndexMarkInvalidDetail}`;
+    case 'indexMarkInvalid': return `:index{…} — ${labels.warningsIndexMarkInvalidDetail}`;
     case 'indexSeeUnknown':
       return `${payload.index ? `:::index{index="${payload.index}"} · ` : ''}"${payload.target}" — ${labels.warningsIndexSeeUnknownDetail}`;
     case 'indexRangeUnclosed':
       return `:index{term="${payload.term}" range="${payload.missing}"} — ${labels.warningsIndexRangeUnclosedDetail}`;
     case 'indexReadingMissing':
       return `${payload.index ? `:::index{index="${payload.index}"} · ` : ''}"${payload.term}" — ${labels.warningsIndexReadingMissingDetail}`;
+    case 'listCaptionMissing': return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionMissingDetail}`;
+    case 'listCaptionLonger': return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionLongerDetail}`;
     case 'unknownHeadingStyle':
       return `H${payload.level} {style="${payload.style}"} — ${labels.warningsUnknownHeadingStyleDetail}`;
     case 'chipOverlap':
@@ -573,28 +579,3 @@ function formatPercent(n: number): string {
 function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
-
-/** A page-template warning (#853): the JSON pointer, the value at fault,
- *  what the engine does, and the closest name that exists. */
-function pageTemplateDetail(payload: Extract<WarningPayload, { kind: PageTemplateWarningKind }>, labels: SandboxLabels): string {
-  const detail = PAGE_TEMPLATE_DETAIL[payload.kind](labels)
-    .replace('__used__', payload.used)
-    .replace('__resource__', payload.resourceId !== undefined ? `#${payload.resourceId}` : '');
-  const suggestion = payload.suggestion ? ` ${labels.warningsUnknownConfigKeySuggestion.replace('__suggestion__', payload.suggestion)}` : '';
-  return `${payload.path}: "${payload.value}" — ${detail}${suggestion}`;
-}
-
-const PAGE_TEMPLATE_DETAIL: Record<PageTemplateWarningKind, (labels: SandboxLabels) => string> = {
-  templateDuplicate: (l) => l.warningsTemplateDuplicateDetail,
-  templateExtendsCycle: (l) => l.warningsTemplateExtendsCycleDetail,
-  templateExtendsUnknown: (l) => l.warningsTemplateExtendsUnknownDetail,
-  frameDuplicate: (l) => l.warningsFrameDuplicateDetail,
-  frameStyleUnknown: (l) => l.warningsFrameStyleUnknownDetail,
-  frameAnchorUnknown: (l) => l.warningsFrameAnchorUnknownDetail,
-  frameMinMax: (l) => l.warningsFrameMinMaxDetail,
-  groupFrameUnknown: (l) => l.warningsGroupFrameUnknownDetail,
-  groupFrameTwice: (l) => l.warningsGroupFrameTwiceDetail,
-  frameChainLoop: (l) => l.warningsFrameChainLoopDetail,
-  overflowTargetUnknown: (l) => l.warningsOverflowTargetUnknownDetail,
-  labelStyleUnknown: (l) => l.warningsLabelStyleUnknownDetail,
-};

@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-すべてのエントリーはブラウザー上で動作します。また、`postext`、`postext/geometry`、`postext/annotate`、`postext/bundle`、`postext-viewer/markdown`の5つは、`@napi-rs/canvas`などの`OffscreenCanvas`実装があればNode、Bun、Denoでも動作するため、サーバー側で注釈入りのページ画像や校正用PDFを自動生成できます（詳しくは[サーバーとパイプライン](/ja/docs/integration-server)をご覧ください）。
+すべてのエントリーはブラウザー上で動作します。また、`postext`、`postext/geometry`、`postext/annotate`、`postext/bundle`、`postext-viewer/markdown`の5つはNode、Bun、Denoでも動作し、テキストは`postext/shaping`の`measureWithFontFiles`でフォントファイルから計測します。さらに`@napi-rs/canvas`などの`OffscreenCanvas`実装を組み合わせれば、サーバー側で注釈入りのページ画像や校正用PDFも生成できます（詳しくは[サーバーとパイプライン](/ja/docs/integration-server)をご覧ください）。
 
 ## ホストに残るもの
 

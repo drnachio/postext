@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WARNING_CATEGORY_ORDER, warningCategory } from './categories.js';
+import { WARNING_CATEGORY_ORDER, isNoteWarning, isUncountedWarning, warningCategory } from './categories.js';
 
 describe('warningCategory', () => {
   it('sorts warnings into the panel groups', () => {
@@ -37,6 +37,14 @@ describe('warningCategory', () => {
   it('files a frame of a composed page that overflows with the typesetting (#855)', () => {
     expect(warningCategory('frameOverflow')).toBe('typesetting');
     expect(warningCategory('slotEmpty')).toBe('markup');
+  });
+  it('files GitHub-flavoured Markdown left out with the figures, and keeps its conversions as uncounted notes (#1950)', () => {
+    expect(warningCategory('gfmImageUnresolved')).toBe('figures');
+    expect(warningCategory('gfmInlineImage')).toBe('figures');
+    const note = { payload: { kind: 'gfmConverted', construct: 'table', resourceId: 'gfm-table-1' } } as const;
+    expect(isNoteWarning(note)).toBe(true);
+    expect(isUncountedWarning(note)).toBe(true);
+    expect(isUncountedWarning({ payload: { kind: 'gfmInlineImage', src: 'a.png' } })).toBe(false);
   });
   it('lists every category once', () => {
     expect(new Set(WARNING_CATEGORY_ORDER).size).toBe(WARNING_CATEGORY_ORDER.length);

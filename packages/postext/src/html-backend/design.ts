@@ -15,6 +15,7 @@ import { renderChip } from './lines.js';
 import { shapedText, type HtmlPaint, ownShaping } from './render.js';
 import { CELLS_DECL, quoteFontString, cjkTextDecl, cjkFeaturesDecl, ligaturesDecl, inkScaleDecl, dirAttr } from './styles.js';
 import { scriptTextHtml, wordsHtml, trackedIn, esc, wordBoxesHtml } from './textRuns.js';
+import { wrapLinkHtml } from './segmentText.js';
 import { type VerticalHtml, verticalDesignLines } from './vertical.js';
 
 /**
@@ -549,11 +550,17 @@ function renderDesignImageBlock(block: VDTDesignImageBlock, options?: HtmlPaint)
 }
 
 function renderDesignBlock(block: VDTDesignBlock, options?: HtmlPaint, mirroredPaths = false): string {
-  if (block.kind === 'text') return renderDesignTextBlock(block, options);
-  if (block.kind === 'rule') return renderDesignRuleBlock(block);
-  if (block.kind === 'image') return renderDesignImageBlock(block, options);
-  if (block.kind === 'path') return renderDesignPathBlock(block, mirroredPaths);
-  return renderDesignBoxBlock(block);
+  // Keep linked text accessible instead of hiding it as a pagination artifact (#1948).
+  const textBlock = block.kind === 'text' && block.href && block.artifact ? { ...block, artifact: undefined } : block;
+  const html = textBlock.kind === 'text' ? renderDesignTextBlock(textBlock, options)
+    : textBlock.kind === 'rule' ? renderDesignRuleBlock(textBlock)
+    : textBlock.kind === 'image' ? renderDesignImageBlock(textBlock, options)
+    : textBlock.kind === 'path' ? renderDesignPathBlock(textBlock, mirroredPaths)
+    : renderDesignBoxBlock(textBlock);
+  if (!block.href || !html) return html;
+  const needsLabel = block.kind === 'rule' || block.kind === 'box' || block.kind === 'path'
+    || (block.kind === 'image' && !block.altText);
+  return wrapLinkHtml(html, block.href, 'pt-design-link', options?.linkTargets, needsLabel ? block.href : undefined);
 }
 
 export function renderDesignSlot(slot: VDTDesignSlot, options?: HtmlPaint, mirroredPaths = false): string {

@@ -68,6 +68,10 @@ export interface ResolvedConfig {
   /** External links in print (#1302); present only when they print
    *  something (`print` other than `'none'`). */
   links?: ResolvedLinksConfig;
+  /** How the Markdown is read (#1950); present only when GitHub-flavoured
+   *  Markdown is off (`markdown.compat: 'none'`), so a document that reads
+   *  it, the default, resolves as before. */
+  markdown?: { compat: 'none' };
   /** The family set where the text's fonts lack a glyph
    *  (`symbolFont`); present only when the config names one. */
   symbolFont?: string;

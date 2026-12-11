@@ -21,7 +21,9 @@
  *   it (`history`, #866): the marks of a picture (its label anchors, safe
  *   area, lettering zones) saved from the Resources panel or dragged on a
  *   page. Changes of the same resource within {@link COALESCE_MS} are one
- *   step unless one says `merge: false`.
+ *   step unless one says `merge: false`. A new resource is a step only
+ *   when the write says `add` (#1950: the tables and pictures "Normalise
+ *   to Postext" makes): undo takes it out, redo puts it back.
  *
  * Undo takes back the latest step whichever kind it is: a config step by
  * putting back the leaves it changed on the configuration as it is now, a
@@ -42,16 +44,13 @@ import { depthsOf, editSaved, runSaved, savedState, stateJSON } from './textHist
 import { coverRecorder, type CoverStep } from './coverHistory.js';
 import { chapterText, configMeta, sameResource } from './historyHelpers.js';
 export { activeHistory, setActiveHistory } from './activeHistory.js';
+import type { HistoryEditor, HistoryGroup, HistoryGroupSource, HistoryRunOptions, HistoryStepInfo } from './historyTypes.js';
+export type { ConfigHistoryMeta, HistoryEditor, HistoryGroup, HistoryGroupSource, HistoryRunOptions, HistoryStepInfo, ResourceHistoryMeta } from './historyTypes.js';
 
 /** Writes of the same settings closer than this are one step. */
 export const COALESCE_MS = 1000;
 /** Steps kept; the oldest go first. */
 export const MAX_STEPS = 500;
-
-/** How a configuration write enters the history: `false` not at all (a
- *  book being opened, a side effect of another change); `merge: false`
- *  as a step of its own, never joined with the writes around it. */
-export type ConfigHistoryMeta = false | { merge?: boolean };
 
 type TextStep = { kind: 'text'; chapterId: string; at: number };
 type ConfigStep = {
@@ -60,40 +59,16 @@ type ConfigStep = {
    *  made for every language (#1209). */
   shared?: { before: PostextConfig; after: PostextConfig };
 };
-type ResourceStep = { kind: 'resource'; resourceId: string; before: Resource; after: Resource; at: number; open: boolean };
+/** `before` is undefined for a resource the step added. */
+type ResourceStep = { kind: 'resource'; resourceId: string; before: Resource | undefined; after: Resource; at: number; open: boolean };
 /** Steps of several chapters and resources taken back and put back as one
  *  (#1397: an edited Word export's changes; a replace-all over the book). */
 type GroupStep = { kind: 'group'; source: HistoryGroupSource; steps: (TextStep | ResourceStep)[]; at: number };
 type Step = TextStep | ConfigStep | ResourceStep | GroupStep | CoverStep;
 
-/** What made a group of steps, for the words that name it. */
-export type HistoryGroupSource = 'word' | 'find';
-
-/** A group being gathered: see {@link SandboxHistory.group}. */
-export interface HistoryGroup {
-  /** Stop gathering: the steps gathered so far become the group. */
-  close(): void;
-}
-
 /** How long a group waits for the steps it expects before it closes with
  *  the ones it has (an edit the open editor takes a render later). */
 export const GROUP_WAIT_MS = 5000;
-
-/** A step as the toolbar, the announcements and the tools describe it. */
-export type HistoryStepInfo =
-  | { kind: 'text'; chapterId: string }
-  | { kind: 'config'; paths: string[]; keys: string[] }
-  | { kind: 'resource'; resourceId: string }
-  /** The cover's Markdown (#1669). */
-  | { kind: 'cover' }
-  | { kind: 'group'; source: HistoryGroupSource; chapterIds: string[]; resourceIds: string[] };
-
-/** The open editor of a chapter, as the history drives it. `run` undoes
- *  or redoes one step of its history, read only or not. */
-export interface HistoryEditor {
-  getState(): EditorState;
-  run(dir: 'undo' | 'redo'): boolean;
-}
 
 export interface SandboxHistoryDeps {
   /** The reducer's own dispatch. */
@@ -102,15 +77,6 @@ export interface SandboxHistoryDeps {
   /** The saved editor state of each chapter (`editorStatesRef`). */
   editorStates: () => Map<string, unknown>;
   now?: () => number;
-}
-
-export interface HistoryRunOptions {
-  /** Show the chapter a text step belongs to (the keys and the toolbar
-   *  do; the tools leave the chapter on screen alone). */
-  follow?: boolean;
-  /** Only a step of this kind: when the latest is of the other kind,
-   *  nothing is run (and null is answered). */
-  kind?: 'text' | 'config' | 'resource' | 'cover';
 }
 
 export interface SandboxHistory {
@@ -295,15 +261,17 @@ export function createSandboxHistory(deps: SandboxHistoryDeps): SandboxHistory {
     setEagerResource(action.payload);
     const meta = action.history;
     const s = deps.getState();
-    // Only a change of a resource that is there, asked for as a step.
-    if (!meta || !before || switching || !s.storeReady || s.booting) return;
-    if (sameResource(before, action.payload)) return;
+    // Only a change asked for as a step, of a resource that is there
+    // unless the write adds it (`add`).
+    if (!meta || switching || !s.storeReady || s.booting) return;
+    if (!before && !meta.add) return;
+    if (before && sameResource(before, action.payload)) return;
     const at = now();
     const top = undoList[undoList.length - 1];
     if (meta.merge !== false && top?.kind === 'resource' && top.open && top.resourceId === action.payload.id && at - top.at <= COALESCE_MS) {
       top.after = action.payload;
       top.at = at;
-      if (sameResource(top.before, top.after)) undoList.pop();
+      if (top.before && sameResource(top.before, top.after)) undoList.pop();
       redoList.length = 0;
     } else {
       push({ kind: 'resource', resourceId: action.payload.id, before, after: action.payload, at, open: meta.merge !== false });
@@ -312,10 +280,19 @@ export function createSandboxHistory(deps: SandboxHistoryDeps): SandboxHistory {
   };
 
   /** Put a resource back as it was before (or after) a step; false when it
-   *  is no longer in the book. */
+   *  is no longer in the book. A resource the step added is taken out on
+   *  undo, and put back on redo unless another took its id meanwhile. */
   const runResource = (step: ResourceStep, dir: 'undo' | 'redo'): boolean => {
-    if (!currentResource(step.resourceId)) return false;
-    const next = { ...(dir === 'undo' ? step.before : step.after), updatedAt: now() };
+    const there = currentResource(step.resourceId) !== undefined;
+    const target = dir === 'undo' ? step.before : step.after;
+    if (!target) {
+      if (!there) return false;
+      eagerResources.delete(step.resourceId);
+      deps.dispatch({ type: 'DELETE_RESOURCE', payload: step.resourceId });
+      return true;
+    }
+    if (step.before === undefined ? there : !there) return false;
+    const next = { ...target, updatedAt: now() };
     setEagerResource(next);
     deps.dispatch({ type: 'UPSERT_RESOURCE', payload: next });
     return true;

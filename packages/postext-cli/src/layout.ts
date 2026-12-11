@@ -59,18 +59,19 @@ export function selectChapters(book: Book, opts: Options): BookChapter[] {
 }
 
 /**
- * `config` as the command line lays it out: with the text shaped in the
- * host's language (`bodyText.shapingLanguage: 'host'`, #764), whatever it
- * names. A browser shapes a document in its own language, the default
- * from postext 1.30 (#770); Skia's canvas takes a language and shapes
- * without it (@napi-rs/canvas 1.0: the widths of Noto Serif SC, of Noto
- * Serif JP and of a face with Catalan and Turkish forms are the same
- * under every `lang`), so what is measured here is the forms of each
- * font's default language. The outputs are told so: a PDF shaped in the
- * document's language would set a Catalan `l·l` or a Turkish `fi` in
- * other glyphs than the ones their places were measured for.
+ * `config` as the command line lays it out. Measured from the font files
+ * with HarfBuzz (#1942, the default), the text is shaped in the language
+ * the book asks for, as in a browser (#1945): `config` as it is. Measured
+ * with Skia (`POSTEXT_MEASURE=skia`), in the host's language
+ * (`bodyText.shapingLanguage: 'host'`, #764): Skia's canvas takes a
+ * language and shapes without it (@napi-rs/canvas 1.0: the widths of Noto
+ * Serif SC, of Noto Serif JP and of a face with Catalan and Turkish forms
+ * are the same under every `lang`), so what it measures is the forms of
+ * each font's default language, and the outputs are told so. Skia paints
+ * the page images in those forms either way.
  */
-export function shapedBySkia<T extends { bodyText?: object }>(config: T): T {
+export function shapedAsMeasured<T extends { bodyText?: object }>(config: T): T {
+  if (process.env.POSTEXT_MEASURE !== 'skia') return config;
   return { ...config, bodyText: { ...config.bodyText, shapingLanguage: 'host' } };
 }
 
@@ -114,7 +115,7 @@ export async function layOut(
   // chapter does: a selection that leaves that chapter out (--chapters) is
   // laid out from page 1, as it always was.
   const start = chapters[0] === book.chapters[0] ? book.start : undefined;
-  const bundle = { chapters, config: shapedBySkia(book.config), resources: book.resources, ...(start ? { start } : {}) };
+  const bundle = { chapters, config: shapedAsMeasured(book.config), resources: book.resources, ...(start ? { start } : {}) };
   const onThisThread = (): VDTDocument[] => buildBundle(bundle, {
     cache: cache ?? createMeasurementCache(),
     ...(layoutCache ? { layoutCache } : {}),
@@ -217,7 +218,10 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
       // without a word (#860), a word too long for its line divided at a
       // syllable (#1150), and a caption that prints its label alone (#1151):
       // a numbered plate may want no more.
-      severity: w.kind === 'slotEmpty' || w.kind === 'anchorUnlabelled' || w.kind === 'wordDividedBySyllable' || w.kind === 'emptyCaption' ? 'info' : 'warning',
+      // So is a construct of GitHub-flavoured Markdown the build converted
+      // (#1950): what was written is what prints.
+      severity: w.kind === 'slotEmpty' || w.kind === 'anchorUnlabelled' || w.kind === 'wordDividedBySyllable' || w.kind === 'emptyCaption' || w.kind === 'gfmConverted' ? 'info' : 'warning',
+      ...(w.kind === 'gfmConverted' ? { data: { construct: w.construct, ...(w.resourceId ? { resourceId: w.resourceId } : {}) } } : {}),
       // A resource set in the text that moved on (#1151): which, and the
       // room it left.
       ...(w.kind === 'resourceMoved' ? { data: { resourceId: w.resourceId, emptyMm: w.emptyMm } } : {}),

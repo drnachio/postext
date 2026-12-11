@@ -64,7 +64,7 @@ function isLinkSpace(c: string | undefined): boolean {
  * escapes the character after it. -1 when no well-formed destination
  * starts there.
  */
-function destinationEnd(text: string, from: number): number {
+export function destinationEnd(text: string, from: number): number {
   let i = from;
   while (isLinkSpace(text[i])) i++;
   if (text[i] === '<') {
@@ -174,6 +174,26 @@ export function linkDestinationRanges(text: string): Array<readonly [number, num
       out.push([from, end]);
       pos = end;
     }
+  }
+  return out;
+}
+
+/** The `](destination)` of each Markdown link and image of `[from, end)`,
+ *  which prints nothing, as `[start, end)` source offsets in order (#1725):
+ *  without them a character after a link (a period after
+ *  `[Moodle](https://moodle.org)`) matched the first one like it inside
+ *  the URL. Not an empty label's (`[](x)` stays literal) nor one in inline
+ *  code, which is text. */
+export function linkDestinationSkips(markdown: string, from: number, end: number): Array<[number, number]> {
+  const block = markdown.slice(from, end);
+  if (!block.includes('](')) return [];
+  const code: Array<[number, number]> = [];
+  const re = /(?<!\\)`[^`\n]+?`/g;
+  for (let m = re.exec(block); m; m = re.exec(block)) code.push([m.index, m.index + m[0].length]);
+  const out: Array<[number, number]> = [];
+  for (const [s, e] of linkDestinationRanges(block)) {
+    if (block[s - 3] === '[' || code.some(([a, b]) => s >= a && s < b)) continue;
+    out.push([from + s - 2, from + e]);
   }
   return out;
 }

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Format en línia i fórmules',
   description: "Com donar format al text dins d'una línia: èmfasi, enllaços, xips, estils de caràcter, versaletes, tabulacions, text vertical, marques xineses i japoneses, direcció del text i fórmules LaTeX",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '32 min',
   order: 28,
   parent: 'document-format',
@@ -130,7 +130,7 @@ En els encapçalaments, aquest comportament depèn de `headings.inlineMarks` (ac
     <tr>
       <td>Imatge</td>
       <td><code>![alt](src)</code></td>
-      <td>La sintaxi d'imatge en línia de Markdown s'<strong>elimina</strong> del flux. Declara les imatges a <code>PostextContent.resources</code> perquè el motor les col·loqui segons les regles de <code>resourcePlacement</code>.</td>
+      <td>Una imatge dins d'una línia de text s'<strong>elimina</strong> i emet l'avís <code>gfmInlineImage</code>. Una imatge sola en la seva línia es converteix en un recurs d'imatge si nomena una imatge del llibre (vegeu <a href="/ca/docs/document-format#imatges-en-una-línia-pròpia">Imatges en una línia pròpia</a>); per decidir-ne la col·locació, declara-la a <code>PostextContent.resources</code> i cita-la amb <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Xip</td>
@@ -181,9 +181,11 @@ o escriu [a l'equip](mailto:equip@example.com).
 - **Puntuació enganxada**: qualsevol caràcter o signe enganxat al text de l'enllaç passa a formar part de l'àrea clicable. A `mira [el web](https://example.com).`, el punt final queda inclòs dins l'enllaç.
 - **Èmfasi combinat**: el text enllaçat pot contenir èmfasi (`[paraules en **negreta**](…)`) i anar dins d'un fragment emfatitzat (`**[paraules](…)**`).
 - **On funciona**: en paràgrafs, elements de llista, cites, requadres, peus, notes i cel·les de taula, i als encapçalaments mentre `headings.inlineMarks` estigui activat (per defecte). Les capçaleres, els marcadors del PDF i les files de l'índex general extretes d'un encapçalament conserven només el text pla, igual que l'interior d'un `:chip[…]`.
-- **No admès**: no es reconeixen els enllaços per referència (`[text][id]`) ni els autoenllaços (`<https://…>`); vegeu [Què NO s'admet](/ca/docs/document-format#què-no-sadmet).
+- **Enllaços per referència i autoenllaços**: els enllaços per referència (`[text][id]` amb una línia de definició `[id]: url`) i els autoenllaços (`<https://…>`) es converteixen en enllaços normals des de postext 1.119 (vegeu [Enllaços per referència i enllaços automàtics](/ca/docs/document-format#enllaços-per-referència-i-enllaços-automàtics)); amb `markdown.compat: 'none'` s'imprimeixen tal com són escrits.
 
 Internament, l'analitzador desa els enllaços com a intervals dins d'`InlineSpan.links` sense dividir el tram, i el VDT guarda la destinació a `VDTLineSegment.href`. Per això un enllaç no pot modificar mai els talls de línia.
+
+Per fer clicables les capçaleres, els peus, els números de pàgina (com ara `#toc`) o les imatges sense fer servir un enllaç de text en línia, defineix `link` als elements de disseny o als recursos d'imatge (vegeu [Capçaleres i peus › Enllaços clicables](/ca/docs/configuration-headers-footers#enllaços-clicables) i [Recursos](/ca/docs/document-format-resources)).
 
 ### Xips en línia
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Inline formatting and formulas',
   description: 'Inline markup and LaTeX math: emphasis, links, chips, character styles, highlights, small capitals, tab stops, vertical and East Asian marks, text direction, and mathematical formulas',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ Inline markup works inside any text block—headings, paragraphs, blockquotes, a
     <tr>
       <td>Image</td>
       <td><code>![alt](src)</code></td>
-      <td>Inline Markdown image syntax is <strong>stripped</strong> from text. Declare images on <code>PostextContent.resources</code> instead so the layout engine can place them according to <code>resourcePlacement</code> rules.</td>
+      <td>An image inside a line of text is <strong>stripped</strong> and raises a <code>gfmInlineImage</code> warning. An image alone on its line becomes a picture resource when it names a picture of the book (see <a href="/en/docs/document-format#images-on-their-own-line">Images on their own line</a>); to control its placement, declare it in <code>PostextContent.resources</code> and cite it with <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Chip</td>
@@ -179,9 +179,11 @@ or write to [the team](mailto:team@example.com).
 - **Adjacent punctuation.** Punctuation attached directly to the link shares its clickable box: in `see [the site](https://example.com).`, the trailing period is part of the link target.
 - **Emphasis.** Links can contain bold or italic spans (`[**bold** words](…)`) and can sit inside emphasis (`**[words](…)**`).
 - **Where links work.** Paragraphs, list items, blockquotes, callouts, captions, notes, table cells, and headings (when `headings.inlineMarks` is enabled, the default). Running heads, PDF outlines, table-of-contents entries derived from headings, and `:chip[…]` labels keep the plain text without the link.
-- **Unsupported Markdown forms.** Reference-style links (`[text][id]`) and autolinks (`<https://…>`) are not supported (see [What is NOT supported](/en/docs/document-format#what-is-not-supported)).
+- **Reference links and autolinks.** Reference-style links (`[text][id]` with a `[id]: url` definition line) and autolinks (`<https://…>`) become ordinary links since postext 1.119 (see [Reference links and autolinks](/en/docs/document-format#reference-links-and-autolinks)); under `markdown.compat: 'none'` they print as written.
 
 In the VDT, each linked segment carries its target on `VDTLineSegment.href`. Internally, the parser stores links as character ranges in `InlineSpan.links` without splitting spans—which guarantees that adding or removing a link can never alter line breaking.
+
+To make running headers, footers, page numbers (such as `#toc`), or figures clickable without inline text links, set `link` on design elements or on image resources (see [Headers & footers › Clickable links](/en/docs/configuration-headers-footers#clickable-links) and [Resources](/en/docs/document-format-resources)).
 
 ### Inline chips
 

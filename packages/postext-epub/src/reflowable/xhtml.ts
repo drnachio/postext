@@ -22,6 +22,7 @@ import type {
 import { bridgeLinks, formatKey, idOf, linkKey, wrapFormat, xmlAttr, xmlText } from './inline.js';
 import { relativeHref } from './href.js';
 import { calloutHeadXhtml } from './calloutHead.js';
+import { listNavType } from '../package/strings.js';
 import { exerciseDataScript, staticKeyHtml } from '../shared/exerciseScript.js';
 
 /** Style id of a code listing's box (`postext` `CODE_BOX_STYLE_ID`). */
@@ -632,11 +633,11 @@ class Writer {
     // the figure, in label order, out of sight (the picture this book shows
     // does not carry them) and read once, where it stands.
     const labels = node.labels ? `\n<ul class="pt-figure-labels pt-hidden">${node.labels.map((l) => `<li>${xmlText(l)}</li>`).join('')}</ul>` : '';
-    // The words the print draws on the picture are drawn on it here, over
-    // the image in a box that is as wide as the image (#955).
     const picture = (src: string): string => {
       const img = croppedImg(`src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`, node.crop);
-      return node.labelsSvg ? `<span class="pt-labelled">${img}${node.labelsSvg}</span>` : img;
+      const body = node.labelsSvg ? `<span class="pt-labelled">${img}${node.labelsSvg}</span>` : img;
+      const to = node.href ? (node.href.startsWith('#') && node.href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(node.href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(node.href.slice(1)) }) : node.href) : undefined;
+      return to ? `<a class="pt-image-link" href="${xmlAttr(to)}">${body}</a>` : body;
     };
     const body = (node.score
       ? `<div class="pt-score" role="img" aria-label="${xmlAttr(node.alt)}" style="color:${node.score.color}">${node.score.systems.map(scoreSystemSvg).join('')}</div>`
@@ -722,9 +723,10 @@ class Writer {
 
   private toc(node: TocNode): string {
     const { book } = this.ctx;
-    const contents = book.contents && book.contents.file === this.file ? book.contents.id : undefined;
+    const contents = node.list !== undefined ? node.id : book.contents && book.contents.file === this.file ? book.contents.id : undefined;
     const rows = node.rows.map((row) => {
-      const loc = this.tocTarget(row.page, row.title, row.part === true);
+      // A row of a list of resources (#1949) links to its figure.
+      const loc = (row.resource !== undefined ? book.resources.get(row.resource) : undefined) ?? this.tocTarget(row.page, row.title, row.part === true);
       const number = row.number ? `<span class="pt-lbl">${xmlText(row.number)}</span> ` : '';
       const title = this.inline(row.inl);
       const link = loc ? `<a href="${xmlAttr(locHref(loc, this.file))}">${title}</a>` : title;
@@ -732,7 +734,11 @@ class Writer {
       return `<li${this.classAttr([row.part && 'pt-toc-part'])}>${number}${link}${sub}</li>`;
     });
     const pre = this.inline(node.pre);
-    return `<nav${contents ? ` id="${contents}"` : ''} class="pt-toc" role="doc-toc">${pre}\n<ol>\n${rows.join('\n')}\n</ol>\n</nav>`;
+    // A list of figures, tables or videos is named as such (`loi`, `lot`,
+    // `lov`); a list of another type is a plain navigation list.
+    const kind = node.list !== undefined ? listNavType(node.list) : undefined;
+    const role = node.list !== undefined ? (kind ? ` epub:type="${kind}"` : '') : ' role="doc-toc"';
+    return `<nav${contents ? ` id="${contents}"` : ''}${this.classAttr(['pt-toc', node.list !== undefined && 'pt-list'])}${role}>${pre}\n<ol>\n${rows.join('\n')}\n</ol>\n</nav>`;
   }
 
   /** The heading a contents row lists: on its page, the one whose title
@@ -798,3 +804,4 @@ ${exercises}</body>
 function round2(v: number): string {
   return String(Math.round(v * 1000) / 1000);
 }
+

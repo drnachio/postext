@@ -317,36 +317,37 @@
       "ru": ["таблица в Markdown", "таблица Markdown", "| a | b |", "GFM table"]
     },
     "explanation": {
-      "en": "| a | b | prints literally. Tables are resources with a structured model; parseTSV turns pasted spreadsheet data into one and mergeCells joins cells.",
-      "es": "| a | b | se imprime tal cual. Las tablas son recursos con un modelo estructurado; parseTSV convierte en uno los datos pegados de una hoja de cálculo y mergeCells combina celdas.",
-      "ca": "| a | b | s'imprimeix tal qual. Les taules són recursos amb un model estructurat; parseTSV converteix en un d'aquests models les dades enganxades d'un full de càlcul i mergeCells combina cel·les.",
-      "zh": "| a | b |会按原样打印出来。表是采用结构化模型的资源；parseTSV把粘贴来的电子表格数据转成表，mergeCells用来合并单元格。",
-      "ar": "| a | b | يُطبع حرفيًّا. الجداول موارد ذات نموذج منظَّم؛ تحوّل parseTSV بيانات جدول بيانات ملصوقة إلى جدول، وتدمج mergeCells الخلايا.",
-      "ja": "| a | b |は文字のまま印字されます。表は構造化されたモデルを持つリソースです。parseTSVで、貼り付けたスプレッドシートのデータを表にし、mergeCellsでセルを結合します。",
-      "pt": "| a | b | é impresso literalmente. As tabelas são recursos com um modelo estruturado; parseTSV transforma em tabela os dados colados de uma planilha, e mergeCells mescla células.",
-      "fr": "| a | b | s’imprime tel quel. Les tableaux sont des ressources avec un modèle structuré ; parseTSV transforme en tableau des données collées depuis un tableur et mergeCells fusionne des cellules.",
-      "de": "| a | b | wird wörtlich gedruckt. Tabellen sind Ressourcen mit einem strukturierten Modell; parseTSV macht aus eingefügten Tabellenkalkulationsdaten eine Tabelle, und mergeCells verbindet Zellen.",
-      "it": "| a | b | si stampa alla lettera. Le tabelle sono risorse con un modello strutturato; parseTSV trasforma in una tabella i dati incollati da un foglio di calcolo e mergeCells unisce le celle.",
-      "el": "Το | a | b | τυπώνεται κατά λέξη. Οι πίνακες είναι πόροι με δομημένο μοντέλο· το parseTSV μετατρέπει σε πίνακα δεδομένα επικολλημένα από υπολογιστικό φύλλο και το mergeCells συγχωνεύει κελιά.",
-      "ru": "| a | b | печатается буквально. Таблицы — это ресурсы со структурированной моделью; parseTSV превращает в таблицу данные, вставленные из электронной таблицы, а mergeCells объединяет ячейки."
+      "en": "Fixed in postext 1.119: a pipe table is read as a table resource, with each column's alignment from the delimiter row, inline marks in the cells and \\| for a pipe inside one. Without a caption it is set where it stands, unnumbered; a Table: line above or below it makes it a numbered table that floats, and {#tbl:id} at the end of that line lets :ref cite it. tableStyle designs it like any table, and the Sandbox's “Normalise to Postext” rewrites it as a ::resource line. Up to 1.118 | a | b | printed literally, and tables were resources built by hand, with parseTSV for pasted spreadsheet data.",
+      "es": "Resuelto en postext 1.119: una tabla con barras se lee como recurso de tabla, con la alineación de cada columna tomada de la fila delimitadora, marcas en línea dentro de las celdas y \\| para una barra dentro de una celda. Sin pie se compone donde está, sin número; una línea Table: encima o debajo la convierte en tabla numerada que flota, y {#tbl:id} al final de esa línea permite citarla con :ref. tableStyle la diseña como a cualquier tabla, y «Pasar a sintaxis de Postext» del Sandbox la reescribe como una línea ::resource. Hasta la 1.118 | a | b | se imprimía tal cual, y las tablas eran recursos hechos a mano, con parseTSV para los datos pegados de una hoja de cálculo.",
+      "ca": "Resolt a postext 1.119: una taula amb barres es llegeix com a recurs de taula, amb l'alineació de cada columna presa de la fila delimitadora, marques en línia dins de les cel·les i \\| per a una barra dins d'una cel·la. Sense peu es compon on és, sense número; una línia Table: a sobre o a sota la converteix en taula numerada que flota, i {#tbl:id} al final d'aquesta línia permet citar-la amb :ref. tableStyle la dissenya com qualsevol taula, i «Passar a sintaxi de Postext» del Sandbox la reescriu com una línia ::resource. Fins a la 1.118 | a | b | s'imprimia tal qual, i les taules eren recursos fets a mà, amb parseTSV per a les dades enganxades d'un full de càlcul.",
+      "zh": "已在postext 1.119中解决：竖线表格读成表资源，各栏的对齐方式取自分隔行，单元格里可用行内标记，单元格内的竖线写成\\|。没有题注时，表格排在原处，不编号；表格上方或下方的Table:行让它成为带编号的浮动表，该行末尾的{#tbl:id}让:ref可以引用它。tableStyle像设计其他表一样设计它，Sandbox的“转为Postext语法”把它改写成::resource行。1.118及以前，| a | b |会按原样印出，表格要手工建成资源，粘贴的电子表格数据用parseTSV转换。",
+      "ar": "حُلّت في postext 1.119: يُقرأ الجدول بالخطوط العمودية مورد جدول، تؤخذ محاذاة كل عمود فيه من سطر الفواصل، وتُقبل العلامات المضمّنة في الخلايا، ويُكتب \\| لخط عمودي داخل خلية. فإن لم يكن له تعليق نُضِّد في موضعه بلا رقم؛ وسطر Table: فوقه أو تحته يجعله جدولًا مرقّمًا عائمًا، و{#tbl:id} في آخر ذلك السطر يتيح الإحالة إليه بـ :ref. ويصمّمه tableStyle كأي جدول، ويعيد «حوّل إلى صياغة Postext» في Sandbox كتابته سطر ::resource. وحتى 1.118 كان | a | b | يُطبع حرفيًّا، وكانت الجداول موارد تُبنى يدويًّا، مع parseTSV لبيانات جدول البيانات الملصوقة.",
+      "ja": "postext 1.119で解決しました。パイプ表は表のリソースとして読まれ、各列の行そろえは区切り行から取られ、セルではインラインの記法が使え、セル内の縦線は\\|と書きます。キャプションがなければその場に番号なしで組まれます。表の上か下にTable:の行があると番号付きの表になってフロートし、その行の末尾に{#tbl:id}を付けると:refで参照できます。tableStyleがほかの表と同じようにデザインし、Sandboxの「Postext記法に変換」は::resource行に書き換えます。1.118までは| a | b |は文字のまま印字され、表は手作業で作るリソースで、貼り付けたスプレッドシートのデータにはparseTSVを使いました。",
+      "pt": "Corrigido no postext 1.119: uma tabela com barras verticais é lida como recurso de tabela, com o alinhamento de cada coluna tirado da linha delimitadora, marcações inline nas células e \\| para uma barra dentro de uma célula. Sem legenda, ela é composta onde está, sem número; uma linha Table: acima ou abaixo a transforma numa tabela numerada que flutua, e {#tbl:id} no fim dessa linha permite citá-la com :ref. tableStyle a desenha como qualquer tabela, e “Converter para sintaxe Postext” do Sandbox a reescreve como uma linha ::resource. Até a 1.118 | a | b | era impresso literalmente, e as tabelas eram recursos montados à mão, com parseTSV para os dados colados de uma planilha.",
+      "fr": "Corrigé dans postext 1.119 : un tableau à barres verticales est lu comme une ressource tableau, avec l’alignement de chaque colonne pris dans la ligne de séparation, des marques en ligne dans les cellules et \\| pour une barre dans une cellule. Sans légende, il est composé là où il se trouve, sans numéro ; une ligne Table: au-dessus ou au-dessous en fait un tableau numéroté qui flotte, et {#tbl:id} à la fin de cette ligne permet de le citer avec :ref. tableStyle le dessine comme tout tableau, et « Convertir en syntaxe Postext » du Sandbox le réécrit en ligne ::resource. Jusqu’à la 1.118, | a | b | s’imprimait tel quel, et les tableaux étaient des ressources faites à la main, avec parseTSV pour les données collées depuis un tableur.",
+      "de": "Behoben in postext 1.119: Eine Tabelle mit senkrechten Strichen wird als Tabellenressource gelesen; die Ausrichtung jeder Spalte kommt aus der Trennzeile, Zellen nehmen Inline-Auszeichnungen auf, und \\| schreibt einen Strich in eine Zelle. Ohne Beschriftung wird sie an ihrer Stelle gesetzt, ohne Nummer; eine Zeile Table: darüber oder darunter macht sie zu einer nummerierten, gleitenden Tabelle, und {#tbl:id} am Ende dieser Zeile macht sie mit :ref zitierbar. tableStyle gestaltet sie wie jede Tabelle, und „In Postext-Syntax umwandeln“ in der Sandbox schreibt sie als ::resource-Zeile um. Bis 1.118 wurde | a | b | wörtlich gedruckt, und Tabellen waren von Hand angelegte Ressourcen, mit parseTSV für eingefügte Tabellenkalkulationsdaten.",
+      "it": "Risolto in postext 1.119: una tabella con barre verticali si legge come risorsa tabella, con l’allineamento di ogni colonna preso dalla riga di separazione, i segni in linea nelle celle e \\| per una barra dentro una cella. Senza didascalia si compone dove si trova, senza numero; una riga Table: sopra o sotto la rende una tabella numerata che flotta, e {#tbl:id} alla fine di quella riga permette di citarla con :ref. tableStyle la disegna come ogni tabella, e «Converti in sintassi Postext» del Sandbox la riscrive come riga ::resource. Fino alla 1.118 | a | b | si stampava alla lettera, e le tabelle erano risorse costruite a mano, con parseTSV per i dati incollati da un foglio di calcolo.",
+      "el": "Διορθώθηκε στο postext 1.119: ένας πίνακας με κάθετες γραμμές διαβάζεται ως πόρος πίνακα· η στοίχιση κάθε στήλης προκύπτει από τη γραμμή διαχωρισμού, τα κελιά δέχονται μορφοποίηση μέσα στη γραμμή, και το \\| γράφει κάθετη γραμμή μέσα σε κελί. Χωρίς λεζάντα στοιχειοθετείται εκεί που βρίσκεται, χωρίς αριθμό· μια γραμμή Table: από πάνω ή από κάτω τον κάνει αριθμημένο κινητό πίνακα, και το {#tbl:id} στο τέλος αυτής της γραμμής επιτρέπει στο :ref να παραπέμψει σε αυτόν. Το tableStyle τον σχεδιάζει όπως κάθε πίνακα, και η «Μετατροπή σε σύνταξη Postext» του Sandbox τον ξαναγράφει ως γραμμή ::resource. Ως την έκδοση 1.118 το | a | b | τυπωνόταν κατά λέξη, και οι πίνακες ήταν πόροι φτιαγμένοι με το χέρι, με το parseTSV για δεδομένα επικολλημένα από υπολογιστικό φύλλο.",
+      "ru": "Исправлено в postext 1.119: таблица из вертикальных черт читается как табличный ресурс; выключка каждого столбца берётся из строки-разделителя, в ячейках работает строчная разметка, а \\| ставит черту внутри ячейки. Без подписи таблица набирается на своём месте, без номера; строка Table: над ней или под ней делает её нумерованной плавающей таблицей, а {#tbl:id} в конце этой строки позволяет сослаться на неё через :ref. tableStyle оформляет её как любую таблицу, а «Перевести в синтаксис Postext» в Sandbox переписывает её строкой ::resource. До 1.118 включительно | a | b | печаталось буквально, а таблицы были ресурсами, собранными вручную, с parseTSV для данных, вставленных из электронной таблицы."
     },
     "docs": {
       "slug": "document-format",
       "heading": {
-        "en": "What is NOT supported",
-        "es": "Qué no se admite",
-        "ca": "Què NO s'admet",
-        "zh": "不支持的内容",
-        "ar": "ما لا يدعمه Postext",
-        "ja": "対応していない記法",
-        "pt": "O que NÃO é suportado",
-        "fr": "Ce qui n’est PAS pris en charge",
-        "de": "Was NICHT unterstützt wird",
-        "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται",
-        "ru": "Что НЕ поддерживается"
+        "en": "Pipe tables",
+        "es": "Tablas con barras verticales",
+        "ca": "Taules amb barres verticals",
+        "zh": "管道表格",
+        "ar": "الجداول بالخطوط العمودية",
+        "ja": "パイプ表",
+        "pt": "Tabelas com barras verticais",
+        "fr": "Tableaux à barres verticales",
+        "de": "Tabellen mit senkrechten Strichen",
+        "it": "Tabelle con barre verticali",
+        "el": "Πίνακες με κάθετες γραμμές",
+        "ru": "Таблицы из вертикальных черт"
       }
-    }
+    },
+    "fixedIn": "1.119.0"
   },
   "inline-images": {
     "label": {
@@ -430,36 +431,37 @@
       "ru": ["![alt](src)", "картинка в тексте", "изображение в Markdown", "вставить картинку", "тег img"]
     },
     "explanation": {
-      "en": "![alt](src) is stripped on purpose, because pictures are placed by the float engine, which works with the columns. Declare the picture as a resource and cite it with :ref or embed it with ::resource.",
-      "es": "![alt](src) se elimina a propósito, porque las imágenes las coloca el motor de flotantes, que trabaja por columnas. Declara la imagen como recurso y cítala con :ref o insértala con ::resource.",
-      "ca": "![alt](src) s'elimina expressament, perquè les imatges les col·loca el motor de flotants, que treballa per columnes. Declara la imatge com a recurs i cita-la amb :ref o insereix-la amb ::resource.",
-      "zh": "![alt](src)是有意去掉的，因为图片由浮动体引擎放置，它要配合分栏工作。把图片声明为资源，用:ref引用，或用::resource嵌入。",
-      "ar": "تُحذف ![alt](src) عمدًا، لأن الصور يضعها محرّك العناصر العائمة، وهو يعمل مع الأعمدة. صرّح بالصورة موردًا وأحِل إليها بـ :ref أو ضمّنها بـ ::resource.",
-      "ja": "![alt](src)は意図して取り除かれます。画像は段と連動するフロートエンジンが配置するためです。画像をリソースとして宣言し、:refで参照するか、::resourceで埋め込んでください。",
-      "pt": "![alt](src) é removido de propósito, porque as imagens são posicionadas pelo motor de flutuantes, que trabalha com as colunas. Declare a imagem como recurso e cite-a com :ref ou insira-a com ::resource.",
-      "fr": "![alt](src) est supprimé volontairement, parce que les images sont placées par le moteur de flottants, qui travaille avec les colonnes. Déclarez l’image comme ressource et citez-la avec :ref ou intégrez-la avec ::resource.",
-      "de": "![alt](src) wird absichtlich entfernt, weil Bilder von der Gleitobjekt-Engine platziert werden, die mit den Spalten arbeitet. Deklarieren Sie das Bild als Ressource und verweisen Sie mit :ref darauf oder betten Sie es mit ::resource ein.",
-      "it": "![alt](src) viene eliminato di proposito, perché le immagini le colloca il motore degli elementi flottanti, che lavora con le colonne. Dichiara l’immagine come risorsa e citala con :ref o inseriscila con ::resource.",
-      "el": "Το ![alt](src) αφαιρείται σκόπιμα, επειδή τις εικόνες τις τοποθετεί η μηχανή κινητών στοιχείων, που δουλεύει με τις στήλες. Δηλώστε την εικόνα ως πόρο και παραπέμψτε σε αυτήν με :ref ή ενσωματώστε την με ::resource.",
-      "ru": "![alt](src) удаляется намеренно: иллюстрации размещает механизм плавающих объектов, который работает с колонками. Объявите иллюстрацию ресурсом и сошлитесь на неё через :ref или вставьте через ::resource."
+      "en": "Fixed in postext 1.119: an image alone on its line, ![alt](src \"title\"), is read as a picture resource when src names a picture of the book (its id, its file, or the file name without the extension). The alt text becomes the picture's alt text, and a title becomes the caption and makes a numbered figure that floats; without one the picture is set where it stands. {#fig:id} after the image lets :ref cite it. An image inside a line of text is still left out, with a gfmInlineImage warning, and an address that names no picture raises gfmImageUnresolved. Up to 1.118 every ![alt](src) was stripped, and pictures had to be declared as resources and placed with ::resource or :ref.",
+      "es": "Resuelto en postext 1.119: una imagen sola en su línea, ![alt](src \"título\"), se lee como recurso de imagen cuando src nombra una imagen del libro (su identificador, su archivo o el nombre del archivo sin la extensión). El texto alternativo pasa a ser el de la imagen, y un título se convierte en el pie y la hace figura numerada que flota; sin título, la imagen se compone donde está. {#fig:id} tras la imagen permite citarla con :ref. Una imagen dentro de una línea de texto se sigue omitiendo, con el aviso gfmInlineImage, y una dirección que no nombra ninguna imagen da gfmImageUnresolved. Hasta la 1.118 todo ![alt](src) se eliminaba, y las imágenes había que declararlas como recursos y colocarlas con ::resource o :ref.",
+      "ca": "Resolt a postext 1.119: una imatge sola a la seva línia, ![alt](src \"títol\"), es llegeix com a recurs d'imatge quan src anomena una imatge del llibre (el seu identificador, el seu fitxer o el nom del fitxer sense l'extensió). El text alternatiu passa a ser el de la imatge, i un títol es converteix en el peu i la fa figura numerada que flota; sense títol, la imatge es compon on és. {#fig:id} després de la imatge permet citar-la amb :ref. Una imatge dins d'una línia de text encara s'omet, amb l'avís gfmInlineImage, i una adreça que no anomena cap imatge dona gfmImageUnresolved. Fins a la 1.118 tot ![alt](src) s'eliminava, i les imatges s'havien de declarar com a recursos i col·locar amb ::resource o :ref.",
+      "zh": "已在postext 1.119中解决：独占一行的图片![alt](src \"标题\")，只要src指向书中的图片（其id、其文件，或去掉扩展名的文件名），就读成图片资源。alt文字成为图片的替代文字；有标题时，标题成为题注，图片成为带编号的浮动插图；没有标题时，图片排在原处。图片后面的{#fig:id}让:ref可以引用它。行文中间的图片仍会被省去，并给出gfmInlineImage警告；地址指不到任何图片时给出gfmImageUnresolved。1.118及以前，所有![alt](src)都会被去掉，图片必须声明为资源，再用::resource或:ref放置。",
+      "ar": "حُلّت في postext 1.119: الصورة الوحيدة في سطرها، ![alt](src \"العنوان\")، تُقرأ مورد صورة متى سمّى src صورة في الكتاب (معرّفها أو ملفها أو اسم الملف دون امتداده). يصير النص البديل نصّها البديل، ويصير العنوان تعليقها ويجعلها شكلًا مرقّمًا عائمًا؛ وبلا عنوان تُنضَّد الصورة في موضعها. و{#fig:id} بعد الصورة يتيح الإحالة إليها بـ :ref. أما الصورة داخل سطر من النص فما زالت تُحذف مع التحذير gfmInlineImage، والعنوان الذي لا يسمّي صورة يرفع gfmImageUnresolved. وحتى 1.118 كانت كل ![alt](src) تُحذف، وكان لا بد من التصريح بالصور موارد ووضعها بـ ::resource أو :ref.",
+      "ja": "postext 1.119で解決しました。単独行の画像![alt](src \"タイトル\")は、srcが本の画像（そのID、そのファイル、または拡張子を除いたファイル名）を指していれば画像のリソースとして読まれます。altは画像の代替テキストになり、タイトルはキャプションになって番号付きのフロートする図を作ります。タイトルがなければ画像はその場に組まれます。画像の後ろに{#fig:id}を付けると:refで参照できます。文の行の中にある画像は今も省かれてgfmInlineImageの警告が出ます。どの画像も指さないアドレスはgfmImageUnresolvedになります。1.118までは![alt](src)はすべて取り除かれ、画像はリソースとして宣言し、::resourceか:refで置く必要がありました。",
+      "pt": "Corrigido no postext 1.119: uma imagem sozinha na linha, ![alt](src \"título\"), é lida como recurso de imagem quando src aponta para uma imagem do livro (o id, o arquivo ou o nome do arquivo sem a extensão). O texto alternativo vira o texto alternativo da imagem, e um título vira a legenda e faz dela uma figura numerada que flutua; sem título, a imagem é composta onde está. {#fig:id} depois da imagem permite citá-la com :ref. Uma imagem dentro de uma linha de texto continua sendo omitida, com o aviso gfmInlineImage, e um endereço que não aponta para nenhuma imagem gera gfmImageUnresolved. Até a 1.118 todo ![alt](src) era removido, e as imagens tinham de ser declaradas como recursos e posicionadas com ::resource ou :ref.",
+      "fr": "Corrigé dans postext 1.119 : une image seule sur sa ligne, ![alt](src \"titre\"), est lue comme une ressource image quand src désigne une image du livre (son identifiant, son fichier ou le nom du fichier sans l’extension). Le texte alternatif devient celui de l’image, et un titre devient la légende et en fait une figure numérotée qui flotte ; sans titre, l’image est composée là où elle se trouve. {#fig:id} après l’image permet de la citer avec :ref. Une image dans une ligne de texte est toujours omise, avec l’avertissement gfmInlineImage, et une adresse qui ne désigne aucune image lève gfmImageUnresolved. Jusqu’à la 1.118, tout ![alt](src) était supprimé, et les images devaient être déclarées comme ressources et placées avec ::resource ou :ref.",
+      "de": "Behoben in postext 1.119: Ein Bild allein in seiner Zeile, ![alt](src \"Titel\"), wird als Bildressource gelesen, wenn src ein Bild des Buchs nennt (seine ID, seine Datei oder den Dateinamen ohne Endung). Der Alternativtext wird zum Alternativtext des Bilds, und ein Titel wird zur Bildunterschrift und macht daraus eine nummerierte, gleitende Abbildung; ohne Titel wird das Bild an seiner Stelle gesetzt. {#fig:id} nach dem Bild macht es mit :ref zitierbar. Ein Bild innerhalb einer Textzeile entfällt weiterhin, mit der Warnung gfmInlineImage, und eine Adresse, die kein Bild nennt, löst gfmImageUnresolved aus. Bis 1.118 wurde jedes ![alt](src) entfernt, und Bilder mussten als Ressourcen deklariert und mit ::resource oder :ref platziert werden.",
+      "it": "Risolto in postext 1.119: un’immagine da sola sulla riga, ![alt](src \"titolo\"), si legge come risorsa immagine quando src indica un’immagine del libro (il suo id, il suo file o il nome del file senza estensione). Il testo alternativo diventa quello dell’immagine, e un titolo diventa la didascalia e la rende una figura numerata che flotta; senza titolo l’immagine si compone dove si trova. {#fig:id} dopo l’immagine permette di citarla con :ref. Un’immagine dentro una riga di testo viene ancora omessa, con l’avviso gfmInlineImage, e un indirizzo che non indica nessuna immagine solleva gfmImageUnresolved. Fino alla 1.118 ogni ![alt](src) veniva eliminato, e le immagini andavano dichiarate come risorse e collocate con ::resource o :ref.",
+      "el": "Διορθώθηκε στο postext 1.119: μια εικόνα μόνη στη γραμμή της, ![alt](src \"τίτλος\"), διαβάζεται ως πόρος εικόνας όταν το src ονομάζει μια εικόνα του βιβλίου (το id της, το αρχείο της ή το όνομα του αρχείου χωρίς την επέκταση). Το εναλλακτικό κείμενο γίνεται το εναλλακτικό κείμενο της εικόνας, και ένας τίτλος γίνεται λεζάντα και την κάνει αριθμημένο κινητό σχήμα· χωρίς τίτλο, η εικόνα στοιχειοθετείται εκεί που βρίσκεται. Το {#fig:id} μετά την εικόνα επιτρέπει στο :ref να παραπέμψει σε αυτήν. Μια εικόνα μέσα σε γραμμή κειμένου εξακολουθεί να παραλείπεται, με την προειδοποίηση gfmInlineImage, και μια διεύθυνση που δεν ονομάζει καμία εικόνα δίνει gfmImageUnresolved. Ως την έκδοση 1.118 κάθε ![alt](src) αφαιρούνταν, και οι εικόνες έπρεπε να δηλωθούν ως πόροι και να τοποθετηθούν με ::resource ή :ref.",
+      "ru": "Исправлено в postext 1.119: изображение на отдельной строке, ![alt](src \"заголовок\"), читается как ресурс-иллюстрация, если src называет иллюстрацию книги (её id, её файл или имя файла без расширения). Альтернативный текст становится альтернативным текстом иллюстрации, а заголовок — подписью и делает её нумерованным плавающим рисунком; без заголовка иллюстрация набирается на своём месте. {#fig:id} после изображения позволяет сослаться на него через :ref. Изображение внутри строки текста по-прежнему опускается с предупреждением gfmInlineImage, а адрес, который не называет ни одной иллюстрации, вызывает gfmImageUnresolved. До 1.118 включительно любое ![alt](src) удалялось, и иллюстрации нужно было объявлять ресурсами и ставить через ::resource или :ref."
     },
     "docs": {
       "slug": "document-format",
       "heading": {
-        "en": "What is NOT supported",
-        "es": "Qué no se admite",
-        "ca": "Què NO s'admet",
-        "zh": "不支持的内容",
-        "ar": "ما لا يدعمه Postext",
-        "ja": "対応していない記法",
-        "pt": "O que NÃO é suportado",
-        "fr": "Ce qui n’est PAS pris en charge",
-        "de": "Was NICHT unterstützt wird",
-        "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται",
-        "ru": "Что НЕ поддерживается"
+        "en": "Images on their own line",
+        "es": "Imágenes en su propia línea",
+        "ca": "Imatges en una línia pròpia",
+        "zh": "独占一行的图片",
+        "ar": "الصور في سطر مستقل",
+        "ja": "単独行の画像",
+        "pt": "Imagens em linha própria",
+        "fr": "Images seules sur leur ligne",
+        "de": "Bilder in eigener Zeile",
+        "it": "Immagini da sole sulla riga",
+        "el": "Εικόνες σε δική τους γραμμή",
+        "ru": "Изображения на отдельной строке"
       }
-    }
+    },
+    "fixedIn": "1.119.0"
   },
   "three-columns": {
     "label": {
@@ -1731,18 +1733,18 @@
       "ru": ["горизонтальная линия", "---", "setext", "автоссылка", "autolink", "ссылки-сноски Markdown"]
     },
     "explanation": {
-      "en": "These Markdown forms print as text. Write ATX headings (#), mark a section break with :::space or a design rule, and write URLs as plain text.",
-      "es": "Estas formas de Markdown se imprimen como texto. Escribe títulos ATX (#), marca la separación entre secciones con :::space o con un filete de diseño, y escribe las URL como texto normal.",
-      "ca": "Aquestes formes de Markdown s'imprimeixen com a text. Escriu títols ATX (#), marca la separació entre seccions amb :::space o amb un filet de disseny, i escriu els URL com a text normal.",
-      "zh": "这些Markdown写法会按文字原样打印。标题用ATX写法（#），节与节之间的分隔用:::space或设计中的线条，URL写成纯文本。",
-      "ar": "تُطبع صيغ Markdown هذه نصًّا. اكتب عناوين ATX (#)، وعلّم فاصل القسم بـ :::space أو بخط من التصميم، واكتب عناوين URL نصًّا عاديًّا.",
-      "ja": "これらのMarkdownの書き方は文字のまま印字されます。見出しはATX形式（#）で書き、節の区切りは:::spaceかデザインの罫線で示し、URLはプレーンテキストで書いてください。",
-      "pt": "Essas formas de Markdown são impressas como texto. Escreva títulos ATX (#), marque a quebra de seção com :::space ou com um fio de design e escreva as URLs como texto simples.",
-      "fr": "Ces formes de Markdown s’impriment comme du texte. Écrivez des titres ATX (#), marquez un changement de section avec :::space ou un filet de maquette, et écrivez les URL en texte simple.",
-      "de": "Diese Markdown-Formen werden als Text gedruckt. Schreiben Sie ATX-Überschriften (#), markieren Sie einen Abschnittswechsel mit :::space oder einer gestalteten Linie, und schreiben Sie URLs als einfachen Text.",
-      "it": "Queste forme di Markdown si stampano come testo. Scrivi titoli ATX (#), segna una cesura di sezione con :::space o con un filetto del progetto, e scrivi gli URL come testo semplice.",
-      "el": "Αυτές οι μορφές του Markdown τυπώνονται ως κείμενο. Γράψτε επικεφαλίδες ATX (#), σημειώστε μια αλλαγή ενότητας με :::space ή με μια γραμμή σχεδίασης, και γράψτε τις διευθύνσεις URL ως απλό κείμενο.",
-      "ru": "Эти формы Markdown печатаются как текст. Пишите заголовки ATX (#), разделяйте фрагменты через :::space или линейку оформления, а адреса вводите обычным текстом."
+      "en": "Setext headings print as text: a line underlined with === stays a paragraph, and --- under a line is a section break. Write ATX headings (#). Since postext 1.119 the rest is read: a thematic break (---, ***, ___) is a section break designed by bodyText.sectionBreak, and autolinks (<https://…>) and reference links ([text][id]) are links. Up to 1.118 they printed as text, and a section break took :::space or a design rule.",
+      "es": "Los títulos setext se imprimen como texto: una línea subrayada con === sigue siendo un párrafo, y --- bajo una línea es una separación de sección. Escribe títulos ATX (#). Desde postext 1.119 el resto se lee: una línea de separación (---, ***, ___) es una separación de sección que diseña bodyText.sectionBreak, y los enlaces automáticos (<https://…>) y por referencia ([texto][id]) son enlaces. Hasta la 1.118 se imprimían como texto, y una separación de sección pedía :::space o un filete de diseño.",
+      "ca": "Els títols setext s'imprimeixen com a text: una línia subratllada amb === continua sent un paràgraf, i --- sota una línia és una separació de secció. Escriu títols ATX (#). Des de postext 1.119 la resta es llegeix: una línia de separació (---, ***, ___) és una separació de secció que dissenya bodyText.sectionBreak, i els enllaços automàtics (<https://…>) i per referència ([text][id]) són enllaços. Fins a la 1.118 s'imprimien com a text, i una separació de secció demanava :::space o un filet de disseny.",
+      "zh": "Setext标题会按文字印出：下面画了===的行仍是段落，行下的---是分节。标题请用ATX写法（#）。自postext 1.119起，其余写法都能读取：分隔线（---、***、___）是分节，由bodyText.sectionBreak设计；自动链接（<https://…>）和引用式链接（[文字][id]）是链接。1.118及以前它们按文字印出，分节要用:::space或设计中的线条。",
+      "ar": "عناوين Setext تُطبع نصًّا: السطر الذي تحته === يبقى فقرة، و--- تحت سطر فاصلُ قسم. اكتب عناوين ATX (#). ومنذ postext 1.119 يُقرأ الباقي: الفاصل (--- أو *** أو ___) فاصل قسم يصمّمه bodyText.sectionBreak، والروابط التلقائية (<https://…>) والمرجعية ([نص][id]) روابط. وحتى 1.118 كانت تُطبع نصًّا، وكان فاصل القسم يحتاج إلى :::space أو خط من التصميم.",
+      "ja": "Setext見出しは文字のまま印字されます。===で下線を引いた行は段落のままで、行の下の---は節の区切りになります。見出しはATX形式（#）で書いてください。postext 1.119からは残りの記法が読まれます。区切り線（---、***、___）はbodyText.sectionBreakがデザインする節の区切りに、自動リンク（<https://…>）と参照リンク（[テキスト][id]）はリンクになります。1.118までは文字のまま印字され、節の区切りには:::spaceかデザインの罫線が必要でした。",
+      "pt": "Títulos setext são impressos como texto: uma linha sublinhada com === continua sendo um parágrafo, e --- sob uma linha é uma quebra de seção. Escreva títulos ATX (#). Desde o postext 1.119 o resto é lido: uma linha de separação (---, ***, ___) é uma quebra de seção desenhada por bodyText.sectionBreak, e links automáticos (<https://…>) e por referência ([texto][id]) são links. Até a 1.118 eram impressos como texto, e uma quebra de seção exigia :::space ou um fio de design.",
+      "fr": "Les titres Setext s’impriment comme du texte : une ligne soulignée de === reste un paragraphe, et --- sous une ligne est une séparation de section. Écrivez des titres ATX (#). Depuis postext 1.119, le reste est lu : un séparateur (---, ***, ___) est une séparation de section que dessine bodyText.sectionBreak, et les liens automatiques (<https://…>) et par référence ([texte][id]) sont des liens. Jusqu’à la 1.118, ils s’imprimaient comme du texte, et une séparation de section demandait :::space ou un filet de maquette.",
+      "de": "Setext-Überschriften werden als Text gedruckt: Eine mit === unterstrichene Zeile bleibt ein Absatz, und --- unter einer Zeile ist ein Abschnittswechsel. Schreiben Sie ATX-Überschriften (#). Seit postext 1.119 wird der Rest gelesen: Ein Abschnittstrenner (---, ***, ___) ist ein Abschnittswechsel, den bodyText.sectionBreak gestaltet, und Autolinks (<https://…>) und Referenzlinks ([Text][id]) sind Links. Bis 1.118 wurden sie als Text gedruckt, und ein Abschnittswechsel brauchte :::space oder eine gestaltete Linie.",
+      "it": "I titoli setext si stampano come testo: una riga sottolineata con === resta un paragrafo, e --- sotto una riga è un separatore di sezione. Scrivi titoli ATX (#). Da postext 1.119 il resto si legge: un separatore (---, ***, ___) è un separatore di sezione disegnato da bodyText.sectionBreak, e i link automatici (<https://…>) e per riferimento ([testo][id]) sono link. Fino alla 1.118 si stampavano come testo, e un separatore di sezione richiedeva :::space o un filetto del progetto.",
+      "el": "Οι επικεφαλίδες Setext τυπώνονται ως κείμενο: μια γραμμή υπογραμμισμένη με === μένει παράγραφος, και το --- κάτω από μια γραμμή είναι αλλαγή ενότητας. Γράψτε επικεφαλίδες ATX (#). Από το postext 1.119 τα υπόλοιπα διαβάζονται: ένα θεματικό διαχωριστικό (---, ***, ___) είναι αλλαγή ενότητας που σχεδιάζει το bodyText.sectionBreak, και οι αυτόματοι σύνδεσμοι (<https://…>) και οι σύνδεσμοι αναφοράς ([κείμενο][id]) είναι σύνδεσμοι. Ως την έκδοση 1.118 τυπώνονταν ως κείμενο, και μια αλλαγή ενότητας ήθελε :::space ή μια γραμμή σχεδίασης.",
+      "ru": "Заголовки Setext печатаются как текст: строка, подчёркнутая ===, остаётся абзацем, а --- под строкой — разделитель разделов. Пишите заголовки ATX (#). Начиная с postext 1.119 остальное читается: тематический разрыв (---, ***, ___) — разделитель разделов, который оформляет bodyText.sectionBreak, а автоссылки (<https://…>) и ссылки по метке ([текст][id]) — ссылки. До 1.118 включительно они печатались как текст, а для разделителя нужен был :::space или линейка оформления."
     },
     "docs": {
       "slug": "document-format",

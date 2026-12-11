@@ -1,5 +1,6 @@
 import type { FrameFitStep, FrameOverflowProposal, FrameCoverProposal, FrameOutsideProposal, PageTemplateWarningKind } from 'postext';
 import type { ContrastCheck, PreflightCheck, SnippetPlace } from './types/checks.js';
+import type { ComicWarningPayload } from './types/comics.js';
 
 export type { WarningKind } from './types/kind.js';
 export type { ContrastCheck, PreflightCheck, SnippetPlace } from './types/checks.js';
@@ -103,6 +104,17 @@ export type WarningPayload =
    *  line prints as text. `typed` is what was written, `ascii` the form to
    *  type. */
   | { kind: 'fullwidthMarkup'; typed: string; ascii: string }
+  /** GitHub-flavoured Markdown read into Postext's structures (#1950):
+   *  a pipe table or an image set as the resource `resourceId`, a
+   *  thematic break set as a section break, a reference link or an
+   *  autolink set as a link. A note, not a fault: listed apart and not
+   *  counted (see `isNoteWarning`). */
+  | { kind: 'gfmConverted'; construct: 'table' | 'image' | 'break' | 'referenceLink' | 'autolink'; resourceId?: string }
+  /** An image alone on its line whose `src` names no picture of the book:
+   *  it is left out. */
+  | { kind: 'gfmImageUnresolved'; src: string; resourceId: string }
+  /** An image inside a line of text: it is left out. */
+  | { kind: 'gfmInlineImage'; src: string }
   /** An attribute key with letters outside ASCII (`作者=曹雪芹`): the
    *  attribute is ignored. */
   | { kind: 'attributeKeyInvalid'; key: string }
@@ -285,6 +297,11 @@ export type WarningPayload =
   /** An entry of a Japanese index with a kanji and no reading: it files
    *  after the kana entries, with no head. */
   | { kind: 'indexReadingMissing'; term: string; index: string }
+  /** A resource a list of resources prints (`:::toc{of}`, #1949) has no
+   *  caption and no short caption: its row prints number and page alone. */
+  | { kind: 'listCaptionMissing'; resourceId: string; typeId: string }
+  /** A resource's short caption for the lists is longer than its caption. */
+  | { kind: 'listCaptionLonger'; resourceId: string; typeId: string }
   /** A heading's `{style="…"}` names no heading style; the heading keeps
    *  its level's settings. */
   | { kind: 'unknownHeadingStyle'; style: string; level: number }
@@ -555,37 +572,8 @@ export type WarningPayload =
   | { kind: 'variableFontDefaultInstance'; family: string; weight: number; style: 'normal' | 'italic'; defaultWeight: number; stale?: true }
   /** The last PDF generated embedded a CFF (.otf) face over 2 MB whole. */
   | { kind: 'cffEmbeddedWhole'; family: string; weight: number; style: 'normal' | 'italic'; bytes: number; stale?: true }
-  /** A comic page's `split` the grammar cannot read whole; `message` (from
-   *  the engine, in English) says what is wrong. */
-  | { kind: 'comicSplitSyntax'; message: string }
-  /** The sizes of one list of a comic page's `split` add up past 100 %. */
-  | { kind: 'comicSplitOverflow'; total: number }
-  /** A comic page with more panels than its split has cells, or fewer. */
-  | { kind: 'comicPanelCount'; panels: number; cells: number }
-  /** Text in a comic page that is no script line (`key: text`), or sits
-   *  before the first `::panel`: lettered as a caption. */
-  | { kind: 'comicStrayText'; text: string }
-  /** A script line names a balloon style no style defines. */
-  | { kind: 'comicUnknownBalloonStyle'; style: string }
-  /** A panel's `art` or `pop` names no picture resource. */
-  | { kind: 'comicUnknownArt'; resourceId: string }
-  /** A panel too narrow or flat to crop its picture without cutting into
-   *  the safe area: the picture is letterboxed (found by the layout).
-   *  `panel` is 0-based. */
-  | { kind: 'comicPanelLetterbox'; resourceId: string; panel: number }
-  /** A picture's speaker point lies outside its safe area. */
-  | { kind: 'comicAnchorOutsideSafeArea'; resourceId: string; anchorId: string }
-  /** A balloon the lettering could not place cleanly (found by the
-   *  layout). `panel` / `panelIndex` are 0-based; the engine may send
-   *  either. */
-  | { kind: 'comicBalloonOverflow'; panel?: number; panelIndex?: number; reasons?: string[] }
-  /** A speaker no picture marks and the cast does not list. */
-  | { kind: 'comicUnknownSpeaker'; speaker: string }
-  /** A panel's frame (#885) falls back: an unknown `box` style, a text
-   *  panel's text clipped (found by the layout), or a text panel set in
-   *  the flow (a strip, a spread, a vertical or right-to-left document).
-   *  `panel` is 0-based, in source order. */
-  | { kind: 'comicPanelFrame'; reason: 'unknownBox' | 'textOverflow' | 'strip' | 'spread' | 'flow'; panel: number; style?: string; overflowMm?: number }
+  /** The comic pages' warnings (`:::page`, #553). */
+  | ComicWarningPayload
   /** A print preflight finding (#605): the engine's check, or what a
    *  placed PDF brings in. `page` is the book page number to jump to. */
   | { kind: 'preflight'; check: PreflightCheck; page?: number }

@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-Tutti i pacchetti girano nel browser. I moduli `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` e `postext-viewer/markdown` funzionano anche in Node, Bun e Deno — fornendo un `OffscreenCanvas` come `@napi-rs/canvas` per l’impaginazione — così un server può generare immagini delle pagine con i relativi segni o un PDF con i commenti (vedi [Server e pipeline](/it/docs/integration-server)).
+Tutti i pacchetti girano nel browser. I moduli `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` e `postext-viewer/markdown` funzionano anche in Node, Bun e Deno, dove il testo viene misurato dai file dei font con `measureWithFontFiles` (da `postext/shaping`); fornendo un `OffscreenCanvas` come `@napi-rs/canvas`, un server può anche generare immagini delle pagine con i relativi segni o un PDF con i commenti (vedi [Server e pipeline](/it/docs/integration-server)).
 
 ## Che cosa resta all’applicazione ospite
 

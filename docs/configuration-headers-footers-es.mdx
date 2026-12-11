@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Cabeceras y pies de página',
   description: 'Cómo diseñar cabeceras y pies de página con textos dinámicos, marcadores, filetes, cajas, imágenes y trazados vectoriales, con control de paridad, tipos de página y anclaje.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
-  readingTime: '33 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '45 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "Aquí aprenderás a diseñar los titulillos, folios y elementos gráficos que acompañan cada hoja de tu publicación. Una cabecera o un pie puede combinar números de página, títulos dinámicos de libro o capítulo, palabras guía de diccionario, filetes, cajas, imágenes y trazados vectoriales. Puedes variar su contenido entre páginas pares, impares y aperturas de capítulo para lograr una maquetación editorial clásica. Todos estos elementos se alojan dentro de los márgenes de la hoja, de modo que nunca restan espacio a la caja de texto principal.",
@@ -800,6 +800,26 @@ Por defecto, sus coordenadas se expresan como fracciones de la caja del propio e
 </table>
 
 Los trazados se renderizan como vectores nítidos en canvas, PDF, HTML y EPUB de maquetación fija (como artefacto de maquetación en PDF etiquetado) y se omiten en EPUB fluido junto al resto de elementos fijos de página. En interacciones con el ratón, el clic responde únicamente sobre la tinta del trazado, no sobre su rectángulo vacío. Cualquier clave desconocida genera `unknownConfigKey`. En esta versión los elementos `path` no admiten rotación.
+
+### Enlaces clicables
+
+Todo elemento de diseño colocado (`text`, `image`, `box`, `rule` y `path`) admite una propiedad opcional `link` que lo convierte en un enlace clicable en HTML, EPUB de maquetación fija, PDF y visores interactivos (Sandbox, `postext-viewer` y Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **URL externas:** admite `https:`, `http:`, `mailto:`, `tel:` y `ftp:` (además de URL relativas en HTML). Los esquemas inseguros como `javascript:`, `data:` o `file:` se descartan y se notifican como `unknownConfigValue`.
+- **Destinos internos:** prefija cualquier identificador de ancla con `#` (`#sec-intro`, `#box-safety`, `#ref-key` o el identificador de un recurso como `#fig-map`). Escribir `link: '#toc'` enlaza automáticamente al primer bloque `:::toc` del documento o libro, salvo que definas un ancla explícita `{#toc}` (como `# Índice {#toc}`), que tiene prioridad.
+- **Marcadores:** `link` admite los mismos marcadores de plantilla que `content` — por ejemplo, `link: '{attr.url}'` o `link: '#{attr.section}'` en una apertura de capítulo o página compuesta. Si el marcador queda vacío, no se emite enlace.
+- **Herencia en imágenes:** un `DesignImageElement` sin `link` propio hereda `Resource.link` del recurso de imagen que muestra; definir `link` en el elemento lo sobrescribe.
+- **Salidas y accesibilidad:** HTML y EPUB fijo envuelven el elemento en `<a class="pt-design-link">` sin desplazar su geometría; PDF emite una anotación `/Link` (acción URI o destino interno `/Dest`) y etiqueta los textos o figuras de contenido enlazados con un elemento estructural `Link` cuando `accessible: true`. En el Sandbox puedes editar **Enlace** en la tarjeta de cualquier elemento.
 
 ### Colocación de elementos
 

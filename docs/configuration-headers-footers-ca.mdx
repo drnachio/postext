@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Capçaleres i peus de pàgina',
   description: "Com definir què apareix a la capçalera i al peu de cada pàgina —text amb marcadors, filets, caixes, imatges i traçats vectorials—, com variar-ho entre pàgines parelles, senars i obertures, i com posicionar cada element amb precisió.",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
-  readingTime: '33 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '50 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "Aquesta guia explica com dissenyar la capçalera i el peu de pàgina del teu llibre. Hi pots combinar el número de pàgina, el títol de l'obra o del capítol, filets decoratius, caixes de fons, logotips i formes vectorials. També pots mostrar continguts diferents a les pàgines parelles i senars, o amagar-los a les obertures de capítol i a les pàgines en blanc. Com que tots aquests elements es dibuixen dins dels marges de la pàgina, mai no treuen espai a la caixa de text principal.",
@@ -800,6 +800,26 @@ Un element `path` dibuixa formes vectorials que una caixa rectangular no pot exp
 </table>
 
 El traçat es renderitza vectorialment al canvas, al PDF, al visor HTML i a l'EPUB de maquetació fixa. Al PDF etiquetat s'hi desa com a artefacte de maquetació, i l'EPUB fluid l'exclou juntament amb la resta d'elements de paginació. Els clics només responen sobre la tinta del traçat, no pas sobre la caixa buida que l'envolta. Qualsevol propietat desconeguda es notifica com a `unknownConfigKey`. En aquesta versió els traçats no admeten rotació.
+
+### Enllaços clicables
+
+Qualsevol element de disseny col·locat (`text`, `image`, `box`, `rule` i `path`) accepta una propietat opcional `link` que el converteix en un enllaç clicable en HTML, EPUB de maquetació fixa, PDF i visors interactius (Sandbox, `postext-viewer` i Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **URL externes:** admet `https:`, `http:`, `mailto:`, `tel:` i `ftp:` (a més d'URL relatives en HTML). Els esquemes insegurs com `javascript:`, `data:` o `file:` es descarten i es notifiquen com a `unknownConfigValue`.
+- **Destinacions internes:** prefixa qualsevol identificador d'àncora amb `#` (`#sec-intro`, `#box-safety`, `#ref-key` o l'identificador d'un recurs com `#fig-map`). Escriure `link: '#toc'` enllaça automàticament al primer bloc `:::toc` del document o llibre, tret que defineixis una àncora explícita `{#toc}` (com `# Índex {#toc}`), que té prioritat.
+- **Marcadors:** `link` admet els mateixos marcadors de plantilla que `content` — per exemple, `link: '{attr.url}'` o `link: '#{attr.section}'` en una obertura de capítol o pàgina composta. Si es resol buit, no s'emet cap enllaç.
+- **Herència en imatges:** un `DesignImageElement` sense `link` propi hereta `Resource.link` del recurs d'imatge que mostra; definir `link` a l'element el sobreescriu.
+- **Sortides i accessibilitat:** HTML i EPUB fix embolcallen l'element dins `<a class="pt-design-link">` sense alterar la geometria; PDF emet una anotació `/Link` (acció URI o destinació interna `/Dest`) i etiqueta el contingut enllaçat amb un element estructural `Link` quan `accessible: true`. Al Sandbox pots editar **Enllaç** a la targeta de cada element.
 
 ### Posicionament d'elements
 

@@ -82,6 +82,9 @@ export interface ResourceLayoutInput {
    *  flow. A table is laid out `maxLength` wide, its rows cut to the tier
    *  by the placer. `rotate` and `rotatedLength` are ignored. */
   upright?: { maxLength: number };
+  /** Optional per-embed link override (`::resource{id="…" link="…"}` or
+   *  `:::figure{resource="…" link="…"}`), overriding `Resource.link` (#1948). */
+  link?: string;
 }
 
 /** The rows a table slice carries. `startRow > 0` makes it a continuation:

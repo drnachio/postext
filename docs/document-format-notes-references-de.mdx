@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Anmerkungen und Verweise',
   description: 'Fußnoten, dynamische Querverweise und Verweisziele, Zitationen im Pandoc-Stil, Literaturverzeichnisse, druckfreundliche Links mit QR-Codes sowie das Register am Buchende',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14 min',
   order: 29,
   parent: 'document-format',
@@ -204,7 +204,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`** ergänzt die Adresse in Klammern direkt dahinter: *Seite der Hafenbehörde (https://www.example.org/faehren/)*.
 - **`print: 'notes'`** setzt ein Anmerkungszeichen hinter den Linktext und gibt das Ziel gemeinsam mit den Fußnoten aus – als ausgeschriebene Adresse (`show: 'url'`), als scannbaren QR-Code (`'qr'`) oder als Kombination aus beidem (`'both'`). Mit `urlDisplay: 'short'` kürzt Postext Protokoll und `www.` auf `example.org/faehren`.
 
-Erweitert werden ausschließlich `http:`- und `https:`-Links. Verweise mit `mailto:` oder `tel:`, interne Buchanker, Links in Überschriften sowie Einträge im Literaturverzeichnis erscheinen unverändert. Autolinks (`<https://…>`) und nackte Webadressen behandelt Postext ohnehin als regulären Text, sodass sie bereits auf der Seite stehen. Links innerhalb einer Fußnote zeigen ihre Adresse automatisch in Klammern. Weitere Optionen – etwa zum Zusammenfassen wiederholter Adressen oder zu Größe und Lage der QR-Codes – finden Sie unter [Links im Druck](/de/docs/configuration-notes-references#links-im-druck) in der Konfigurationsreferenz.
+Erweitert werden ausschließlich `http:`- und `https:`-Links. Verweise mit `mailto:` oder `tel:`, interne Buchanker, Links in Überschriften sowie Einträge im Literaturverzeichnis erscheinen unverändert. Nackte Webadressen behandelt Postext ohnehin als regulären Text, sodass sie bereits auf der Seite stehen. Ein Autolink (`<https://…>`) ist ein Link, dessen Text seine eigene Adresse ist; ob er eine Anmerkung erhält, entscheidet daher `visibleUrls` (siehe [Referenzlinks und Autolinks](/de/docs/document-format#referenzlinks-und-autolinks)). Links innerhalb einer Fußnote zeigen ihre Adresse automatisch in Klammern. Weitere Optionen – etwa zum Zusammenfassen wiederholter Adressen oder zu Größe und Lage der QR-Codes – finden Sie unter [Links im Druck](/de/docs/configuration-notes-references#links-im-druck) in der Konfigurationsreferenz.
 
 ## Register
 

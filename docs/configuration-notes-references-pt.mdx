@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notas e referências',
   description: 'Configure notas de rodapé, numeração de linhas na margem, referências cruzadas, citações e bibliografias, links e códigos QR na edição impressa, sumário e índice remissivo',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 12,
   parent: 'configuration',
@@ -754,7 +754,7 @@ links: {
 }
 ```
 
-- **Links elegíveis.** Apenas endereços `http:` e `https:`. Links `mailto:`, `tel:` e links internos para outro trecho do livro saem impressos tal como escritos. Endereços automáticos `<https://…>` e URLs soltas já aparecem por extenso no texto e também não recebem nota extra.
+- **Links elegíveis.** Apenas endereços `http:` e `https:`. Links `mailto:`, `tel:` e links internos para outro trecho do livro saem impressos tal como escritos. URLs soltas já aparecem por extenso no texto e também não recebem nota extra. Um autolink (`<https://…>`, lido desde o postext 1.119) é um link cujo texto é igual à URL, então `visibleUrls` vale para ele.
 - **Onde atua.** Parágrafos, itens de lista, citações em bloco e texto de boxes. Títulos (cujo texto alimenta sumários e cabeços) e entradas bibliográficas (cujos DOIs e URLs seguem `citations.bibliography.doi`) permanecem intactos. Um link dentro de uma nota de rodapé imprime o endereço entre parênteses independentemente do valor de `print`, já que uma nota não pode gerar outra nota.
 - **Uma mesma fonte para digital e papel.** O fluxo mais comum é manter `print: 'none'` na configuração da edição digital e definir `print: 'notes'` com `show: 'both'` na edição impressa, sem tocar no Markdown do livro.
 - **PDF.** O código QR é desenhado em vetor puro e funciona como link clicável para a URL. Em PDFs marcados, entra como um elemento `Figure` dentro de um `Link`, levando o endereço no texto alternativo.
@@ -957,8 +957,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Cabeçalho repetido no topo de cada coluna em que um grupo dividido continua: imprime número e título seguidos de <code>mark</code> em itálico, sem pontos condutores nem número de página (em linhas de parte, o sufixo integra <code>{'{titleText}'}</code> com a tipografia do slot e <code>{'{pageNumber}'}</code> fica vazio). Por padrão, <code>mark</code> usa o sufixo de continuação do idioma do documento: <em>(cont.)</em> em português, inglês, espanhol e catalão, <em>(suite)</em> em francês, <em>(Forts.)</em> em alemão, <em>(segue)</em> em italiano, <em>（续）</em> em chinês, <em>（続き）</em> em japonês, <em>(تابع)</em> em árabe, <em>(συνέχεια)</em> em grego e <em>(продолжение)</em> em russo. Sufixos iniciados por caractere de largura total ficam colados ao título. Essa repetição não entra na navegação nem no sumário do EPUB refluível. Com <code>enabled: false</code>, o grupo divide sem repetir a linha de cabeça.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>Aparência das listas de recursos que <code>:::toc&#123;of="…"&#125;</code> imprime, por id de tipo de recurso. Veja <a href="#listas-de-figuras-e-tabelas">Listas de figuras e tabelas</a> abaixo. Desde o postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Listas de figuras e tabelas
+
+`toc.lists` estiliza as listas de figuras, tabelas e outros recursos numerados (veja [Formato do documento › Listas de figuras e tabelas](/pt/docs/document-format-directives#listas-de-figuras-e-tabelas)), com uma entrada por id de tipo de recurso. Cada entrada aceita os campos de um nível do sumário (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, a tipografia `number…`, `marginTop`, `marginBottom`), e qualquer campo não definido herda do primeiro nível do sumário, exceto `numberWidth`, cujo padrão é `2.5em` para que caibam números como *10.12*. Um tipo sem entrada recebe a mesma herança. Dois campos são próprios das listas:
+
+- **`label`**: `'number'` (padrão) imprime só o número na coluna do número; `'prefixed'` imprime antes dele o prefixo de legenda do tipo (*Figura 1.2*), o que costuma pedir um `numberWidth` maior.
+- **`caption`**: `'full'` (padrão) imprime a legenda inteira quando o recurso não tem legenda curta (`listCaption`); `'sentence'` imprime a primeira frase.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+Os números de página, a linha de pontos e os grupos `keep` das listas seguem `toc.pageNumber`, `toc.leader` e `toc.groups`, como no sumário. No Sandbox, **Títulos e sumário → Sumário → Listas de recursos** traz um cartão por tipo.
 
 Os números de página do sumário refletem exatamente os rótulos impressos no livro. `buildDocument()` repagina documentos com `:::toc` usando os rótulos da passada anterior até estabilizarem (no máximo três passadas extras). Já aplicativos hospedeiros que compõem livros capítulo por capítulo fornecem o esboço completo do livro em `PostextContent.outline` — montado com `contentOutline()` (títulos e partes extraídos apenas do texto) e `outlineFromDoc()` (as mesmas entradas enriquecidas com os rótulos de página da diagramação) — e só precisam repaginar o capítulo do sumário quando o `outlineKey()` dessa estrutura muda. Cada entrada de título traz tanto o `number` impresso quanto, em títulos numerados, o `counter`: a contagem bruta do nível após eventuais `startAt`, independentemente do modelo de exibição — ideal para exibir capítulos nas listas da própria interface.
 

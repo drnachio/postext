@@ -30,6 +30,8 @@ import { Field, inputClass, inputStyle, labelStyle } from './ResourceDetail/Fiel
 import type { ResourceDetailProps } from './ResourceDetail/props.js';
 import { CropField } from './marks/CropEditor.js';
 import { PinFields } from './ResourceDetail/PinFields.js';
+import { ResourceLinkField } from './ResourceDetail/ResourceLinkField.js';
+import { ListCaptionField } from './ResourceDetail/ListCaptionField.js';
 import { pinApplies } from './pinEdits.js';
 
 /** Detail view: editable detail for the selected resource, with a back button. */
@@ -161,6 +163,7 @@ export function ResourceDetail({
             onSelectionChange={onCaptionSelection}
           />
         </Field>
+        <ListCaptionField value={resource.listCaption ?? ''} onChange={(listCaption) => onChange(touch({ listCaption }))} />
 
         <Field label={labels.resourceNoteLabel} hint={labels.resourceNoteHint}>
           <InlineMarkdownInput
@@ -186,6 +189,7 @@ export function ResourceDetail({
             style={inputStyle}
           />
         </Field>
+        {isPicture && <ResourceLinkField value={resource.link ?? ''} onChange={(link) => onChange(touch({ link }))} />}
 
         {/* Placement: how the resource floats on the page. Referencing the
             resource (`:ref`) is what places it; these control where it lands.

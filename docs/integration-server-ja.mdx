@@ -3,13 +3,13 @@
 export const metadata = {
   title: '連携：サーバーとパイプライン',
   sidebarTitle: 'サーバーとパイプライン',
-  description: 'ブラウザーの外でPostextを動かすためのリファレンス：@napi-rs/canvasを用いたNodeでの章の組版、注釈付きページ画像やSVGオーバーレイ、コメント入りPDFの作成、PDF・EPUB・Word・InDesignファイルの書き出し、--json対応のCLIおよびPython・Rustラッパーによる自動化、postext checkでのCI検証、レイアウト情報を保持したバンドルの管理と分冊の結合。',
+  description: 'ブラウザーの外でPostextを動かすためのリファレンス：HarfBuzzでフォントファイルから計測するNodeでの章の組版、注釈付きページ画像やSVGオーバーレイ、コメント入りPDFの作成、PDF・EPUB・Word・InDesignファイルの書き出し、--json対応のCLIおよびPython・Rustラッパーによる自動化、postext checkでのCI検証、レイアウト情報を保持したバンドルの管理と分冊の結合。',
   lang: 'ja',
   lastUpdated: '2026-12-10',
   readingTime: '18分',
   order: 67,
   parent: 'integration',
-  plainSummary: "このページでは、ブラウザーではなくサーバー環境やCIパイプラインでPostextを実行する方法を解説します。Node上でSkiaを使って章を組み、校正用の注釈入りページ画像やコメント付きPDFを作成し、同じ組版結果から印刷用PDF・EPUB・Word・InDesignファイルを書き出す手順を学べます。あわせて、コマンドラインツール「postext」とPython・Rustラッパーを使って、チェックや書き出しを自動化する方法も紹介します。最後に、組版や品質に問題があるときにビルドを自動で止める仕組みと、分冊されたバンドルを一冊にまとめる方法を説明します。",
+  plainSummary: "このページでは、ブラウザーではなくサーバー環境やCIパイプラインでPostextを実行する方法を解説します。Node上でフォントファイルから計測して章を組み、校正用の注釈入りページ画像やコメント付きPDFを作成し、同じ組版結果から印刷用PDF・EPUB・Word・InDesignファイルを書き出す手順を学べます。あわせて、コマンドラインツール「postext」とPython・Rustラッパーを使って、チェックや書き出しを自動化する方法も紹介します。最後に、組版や品質に問題があるときにビルドを自動で止める仕組みと、分冊されたバンドルを一冊にまとめる方法を説明します。",
 };
 
 # サーバーとパイプライン
@@ -18,7 +18,7 @@ export const metadata = {
 
 ブラウザーの外でPostextを動かす方法は大きく2つあります。
 
-- **Node（およびBun・Deno）でJavaScriptパッケージを使う**：`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word`、`postext-idml`はいずれも、文字計測用のcanvasを用意するだけでヘッドレス環境で動作します。バックエンドのスクリプトからデータベースの原稿を読み出し、章を組んで、注釈入りのページ画像やPDF、独自のQAレポートなどを出力できます。
+- **Node（およびBun・Deno）でJavaScriptパッケージを使う**：`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word`、`postext-idml`はいずれも、`measureWithFontFiles()`を呼んでエンジンがフォントファイルから文字を計測するようにするだけで、ヘッドレス環境で動作します。バックエンドのスクリプトからデータベースの原稿を読み出し、章を組んで、注釈入りのページ画像やPDF、独自のQAレポートなどを出力できます。
 - **`postext`コマンドラインツールを使う**：組版エンジン、各種エクスポーター、ページ描画機能、既定フォントを1つにまとめた各OS向けの単体実行ファイルです。`.postext`バンドルや書籍フォルダー、あるいは個別のMarkdownファイルを読み込み、PDF・HTML・EPUB・ページ画像・Word・IDMLを書き出せるほか、書籍の品質検査や構造化JSONレポートの出力も行えます。公式のPythonおよびRustパッケージも、内部ではこの実行ファイルを呼び出しています。
 
 <table>
@@ -57,10 +57,25 @@ export const metadata = {
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Postextの組版エンジンは、文字の幅や高さを計測するために`OffscreenCanvas`を使用します。Nodeにはこれが標準で備わっていないため、最初の組版を実行する前に`@napi-rs/canvas`でポリフィルを用意します（`postext` 1.112.0では、CLIも同じくSkiaベースの`@napi-rs/canvas` 1.0.13を採用しています）。
+Postextは、ブラウザー・レイアウトワーカー・CLIと同じく、HarfBuzzでフォントファイルから文字を計測します。そのため、どのマシンで組んでも章は同じ位置で改行されます。Nodeにはcanvasがないので、最初の組版の前に`postext/shaping`の`measureWithFontFiles()`を一度呼び出してください。この関数は、モジュールと一緒に配布されているHarfBuzzのWebAssemblyバイナリーを読み込み、計測だけを行う代わりのcanvasを用意します。そのうえでフォントを渡します。バンドルのフェイスは`loadBundleFonts(bundle)`で渡せます。それ以外のファイルは、TrueTypeまたはOpenTypeのバイト列を`noteMeasuredFace(family, weight, style, bytes)`で渡してください（`.woff2`は、同じく`postext/shaping`にある`decompressWoff2`で先に展開します）。
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+ファイルのないファミリーは1文字あたり半角（0.5 em）として組まれ、`measureWithFontFiles`はそのようなファミリーごとに1回だけ警告を出します（`onUnmeasuredFont`を渡すと一覧を受け取れます）。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)では、`EB Garamond@onum`のようにOpenType機能名を付けたファミリー名を使います。これらは元のファミリーのファイルに機能を適用して計測され、バンドルの設定で使われているものは`loadBundleFonts`が登録します。
+
+**ページの描画**：ページ画像の描画には今もcanvasが必要です。CLIが描画に使っているSkiaレンダラーの`@napi-rs/canvas`をインストールし、`measureWithFontFiles()`を呼ぶ前に`OffscreenCanvas`をポリフィルしてください。すると計測は、代わりのcanvasを用意せずにこのcanvasのコンテキストを通して行われ、改行位置は変わりません。
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-エンジンが計測用コンテキストを実際に生成するのは最初の文字計測を行うタイミングです。したがって、このポリフィルは`import`文より前である必要はなく、最初の`buildDocument`を呼び出す前までに実行されていれば問題ありません。
+Skiaが描画するのは、`GlobalFonts.register(bytes, family)`または`GlobalFonts.registerFromPath(path, family)`で登録された書体だけです。ページで使われているすべてのファミリーを登録してください。次の点はSkiaが描くグリフに影響しますが、改行位置には影響しません。
 
-**フォントの登録**：Skiaが計測できるのは、`GlobalFonts.register(bytes, family)`または`GlobalFonts.registerFromPath(path, family)`で明示的に登録された書体だけです。設定ファイルで参照しているすべてのフォントファミリーを登録してください。その際、Skia特有の次の点に注意が必要です。
-
-- Skiaが直接読み込めるのはTrueType（`.ttf`）とOpenType（`.otf`）です。`.woff2`形式の書体は、あらかじめ`postext-pdf`の`decompressWoff2`で展開してから登録します。
-- インポート時に環境変数`DISABLE_SYSTEM_FONTS_LOAD`が未設定だと、`@napi-rs/canvas`はOSにインストールされているシステムフォントも自動で読み込んでしまいます。環境によって改行位置がずれるのを防ぐため、CLIではこの変数を設定しています。自作スクリプトでも同様に`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`のように指定してください。バンドルに書体を入れ忘れていた場合に、たまたまサーバーに入っていたフォントが紛れ込むのではなく、明確に代替フォントへフォールバックさせるためです。
-- ブラウザーが`@font-face`の宣言に従って書体を扱うのに対し、Skiaはフォントファイル内部のテーブルからウェイト（太さ）やイタリックのフラグを直接読み取ります。内部フラグが意図したスタイルと食い違っているファイルは、別のスロットに登録されてしまいます。CLIはこうしたヘッダーの不整合を自動で補正しますが、Nodeスクリプトでは正しいバイナリを用意してください。
-- CSSのフォント一括指定に含まれるウェイトについて、Skiaが正しく解釈できるのは100の倍数のみです。`450`や`550`といった中間ウェイトは、素のNodeスクリプトでは正確に計測されません（CLIではSkiaに渡す前に数値を正規化しています）。
-- [数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)では、`EB Garamond@onum`のようにOpenType機能名を付けた仮想ファミリー名で組版します。Skiaはcanvas上での計測時にCSSのOpenType機能を適用しないため、`freezeFontFeatures(bytes, features)`であらかじめ機能を焼き込んだフォントデータを生成し、その機能付きファミリー名のまま登録してください。
+- Skiaが読み込めるのはTrueType（`.ttf`）とOpenType（`.otf`）です。`.woff2`形式の書体は、先に`decompressWoff2`で展開してください。
+- インポート時に環境変数`DISABLE_SYSTEM_FONTS_LOAD`が未設定だと、`@napi-rs/canvas`はホストにインストールされているフォントも読み込みます。CLIはこの変数を設定しています。自作スクリプトでも`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`のように指定してください。バンドルに入っていないフォントが、たまたまそのサーバーに入っていたフォントで描かれるのではなく、はっきりと代替フォントで表示されるようにするためです。
+- ブラウザーが`@font-face`の宣言に従うのに対し、Skiaはフォントファイル自身のテーブルからウェイトとイタリックを読み取ります。内部フラグが意図したスタイルと食い違っているファイルは、別のスロットに登録されてしまいます。CLIはこれらのヘッダーを補正しますが、自作スクリプトでは正しいフォントファイルを用意してください。
+- Skiaはcanvasにテキストを描画する際にOpenType機能を適用しません。`EB Garamond@onum`のような機能付きファミリーには、`freezeFontFeatures(bytes, features)`で機能を組み込んだフェイスを作り、その機能付きファミリー名のまま登録してください。
 
 **画像の登録**：canvasレンダラーは、`fileId`に紐づけて登録された画像データから図版を描画します。各アセットを`@napi-rs/canvas`の`loadImage`でデコードし、`registerResourceImage(fileId, image, { vector })`で登録してください。未登録の図版はプレースホルダーとして描画され、`onWarning`に`missingImage`警告が通知されます。単色刷りの書籍では、`diagramInkHex(config)`（`postext/bundle`）からインクの16進カラーを取得し（単色モードでない場合は`null`）、CLIと同様に`applySingleInkToSvg(svgText, ink)`でSVGマークアップを塗り替えてからデコードします。なお、SkiaのSVGレンダラーはブラウザーとは挙動が一部異なり、CLIではいくつかの回避策を講じています。SVG図版が多い書籍では、独自スクリプトを本番運用する前に`postext image`の出力と見比べておくと安心です。
 
-**ブラウザー専用ヘルパーとの違い**：`renderPage`は内部で`document.createElement`を呼んでcanvasを生成するため、NodeではSkiaのcanvasを用意して`renderPageToCanvas`に渡します。同様に`loadBundleFonts`と`registerBundleImages`もブラウザーAPI向けですので、Nodeでは前述の方法でバンドルのフォントと画像をSkiaへ手動登録してください。`prepareFonts`はブラウザー外では何もせず、即座に全書体読み込み済みとして返ります。また、UIスレッドの応答性を保つ必要のないサーバー上では、レイアウトワーカーを立ち上げず`buildDocument`を直接呼び出せます。
+**ブラウザー専用ヘルパーとの違い**：`renderPage`は内部で`document.createElement`を呼んでcanvasを生成するため、NodeではSkiaのcanvasを用意して`renderPageToCanvas`に渡します。Nodeでの`loadBundleFonts`はバンドルのフェイスを計測側に渡すだけで、`registerBundleImages`はブラウザーAPI向けです。バンドルのフォントと画像は、前述の方法でSkiaへ自分で登録してください。`prepareFonts`はブラウザー外では何もせず、即座に全書体読み込み済みとして返ります。また、UIスレッドの応答性を保つ必要のないサーバー上では、レイアウトワーカーを立ち上げず`buildDocument`を直接呼び出せます。
 
 **1章単位か、書籍全体か**：`buildDocument({ markdown, resources }, config)`は1つの章を単独で組みます。ノンブルは1ページ目から始まり、見出しや図表のカウンターも0から数えられます。一方、`buildBundle(bundle)`は全章を順番に組み、ページ番号・セクションや図のカウンター・奇数／偶数ページ（表裏）の連続性を引き継ぎながら、章ごとのドキュメント配列を返します。印刷物と同じ通しノンブルをページ画像に出したい場合は`buildBundle`を使ってください（CLIで`--chapters`を付けた場合は、`buildDocument`と同じく章単独で組まれます）。
 
@@ -102,13 +114,13 @@ globalThis.ImageData ??= ImageData;
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. 最初のビルドの前に、エンジン用のcanvasを用意する
+// 1. 描画用にOffscreenCanvasをポリフィルし、フォントファイルから計測する
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. バンドルを開き、書体と画像をSkiaへ登録する
+// 2. バンドルを開く。書体は計測側とSkiaへ、画像はSkiaへ渡す
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

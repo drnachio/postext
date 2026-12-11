@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Paquets .postext',
   description: "Com obrir, compondre, renderitzar i generar fitxers .postext des del codi; com gestionar edicions multilingües i fitxers de disseny; com es migren paquets de versions anteriors, i l'API de baix nivell.",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30 min',
   order: 24,
   parent: 'configuration',
@@ -149,7 +149,7 @@ D'aquesta manera, un paquet antic conserva intactes els resultats d'aquestes reg
 - **Bafarades de còmic (#728):** `comics.lettering.strictPlacement: false` (`pinLegacyBalloonPlacement`) quan algun capítol obre `:::page` o `:::strip` en línia pròpia, permetent partir paraules xineses com abans (vegeu [Retolació](/ca/docs/configuration-comics#retolació)).
 - **Paraules sense lletres (#725):** `bodyText.scriptContext: false` (`pinLegacyScriptContext`) independentment del contingut, perquè una seqüència com `46.` o `1367)` es compongui aïllada com abans (només té efecte amb fonts que varien la puntuació segons l'escriptura, un detall impossible de conèixer en llegir el manifest).
 
-**Regles 13 a 22 (manifests marcats de `12` a `21`).**
+**Regles 13 a 23 (manifests marcats de `12` a `22`).**
 
 - **Regles 13 (`12` o anterior) — Caselles de tasques (#765):** les regles 13 dibuixen vectorialment les caselles de `- [ ]` i `- [x]` amb espai propi. Els manifests marcats `12` o anterior amb elements de tasca i sense aquest paràmetre reben `unorderedLists.taskBox: 'character'` (`pinLegacyTaskBox`), conservant els caràcters `☐` i `☑` de la font de la llista (l'amplada dels quals depenia sovint d'una font del sistema).
 - **Regles 13 i 14 (`13` o anterior) — Llengua de conformació (#764, #770):** les regles 13 fan configurable la llengua de *shaping* i les 14 adopten la del document per defecte. Els manifests marcats `13` o anterior sense aquest paràmetre reben `bodyText.shapingLanguage: 'host'` (`pinLegacyShapingLanguage`) independentment del contingut, mesurant el text en la llengua de la pàgina amfitriona (o sense llengua dins un worker). Els manifests marcats `13` provenen de postext 1.29: les versions 1.29.1 i 1.29.2 ja maquetaven amb `'host'`, i la 1.29.0 feia servir `'document'` però ni el canvas ni el PDF seguien aquella mesura, de manera que totes es llegeixen amb `'host'`. A partir de la marca `14`, l'omissió implica la llengua del document.
@@ -158,6 +158,7 @@ D'aquesta manera, un paquet antic conserva intactes els resultats d'aquestes reg
 - **Regles 19 (`18` o anterior, #1164) — Salts després de barra:** les regles 19 permeten tallar línies de text amb format després d'una barra entre dues paraules (fins a la 1.51 només passava dins d'URL). Els manifests `18` o anterior sense aquest paràmetre reben `bodyText.breakAfterSlashes: false` (`pinLegacySlashBreaks`), independentment dels capítols (la barra pot aparèixer en peus, cel·les o bibliografies).
 - **Regles 21 (`20` o anterior, #1209) — Configuració per llengua:** les regles 21 combinen `localized[…].config` camp per camp sobre la `config` compartida, mentre que fins a postext 1.57 cada clau de primer nivell substituïa sencera la compartida (vegeu [Ajustos generals i ajustos propis de cada llengua](#ajustos-generals-i-ajustos-propis-de-cada-llengua)). No cal fixar cap camp: els manifests `20` o anterior es llegeixen clau per clau com abans, i en reescriure'ls es guarden ja amb la diferència camp per camp de les regles 21.
 - **Regles 22 (`21` o anterior, #1400) — Knuth–Plass al visor HTML:** les regles 22 activen per defecte Knuth–Plass a l'edició en pantalla (`htmlViewer.optimalLineBreaking: true`), igualant els talls de línia del canvas i del PDF (fins a postext 1.67 el visor HTML omplia cada línia abans de saltar). Els manifests `21` o anterior sense aquest paràmetre reben `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`) sobre `htmlViewer`, independentment del contingut, sense afectar canvas ni PDF.
+- **Regles 23 (`22` o anterior, #1950) — GitHub Flavored Markdown:** les regles 23 llegeixen taules amb barres verticals, imatges soles en la seva línia, línies de separació, enllaços per referència i enllaços automàtics (`markdown.compat: 'gfm'`; vegeu [Lectura del Markdown](/ca/docs/configuration-text#lectura-del-markdown)). Els manifests marcats `22` o anterior reben `markdown: { compat: 'none' }` (`pinLegacyMarkdown`) quan algun capítol pot contenir alguna d'aquestes construccions, o quan no es passen els capítols, de manera que les seves taules amb barres i les línies `---` s'imprimeixen com a text i les imatges continuen fora.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

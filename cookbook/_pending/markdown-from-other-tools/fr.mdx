@@ -1,0 +1,71 @@
+---
+title: "Le Markdown de GitHub et des chats d’IA, en livre"
+summary: "Un README écrit dans le Markdown de GitHub, avec tableaux à barres, image, séparation --- et liens de référence, composé en livre sans être réécrit."
+plain: "Le README d’un petit programme de station météo, collé tel quel, donne trois pages de livre avec des tableaux, une courbe numérotée et une séparation centrée."
+description: "Les tableaux à barres deviennent des ressources tableau, une image seule sur une ligne une figure, --- une séparation et les liens de référence des liens."
+question: "Comment composer un README ou une réponse de chat d’IA en pages de livre sans réécrire son Markdown ?"
+aliases: ["Markdown GitHub", "GFM", "tableau à barres", "tableau markdown", "README", "réponse de ChatGPT", "markdown.compat", "Convertir en syntaxe Postext", "filet horizontal"]
+---
+
+## Ce que vous allez composer
+
+Le README de Veleta, un petit programme qui enregistre la station météo d’un lycée, composé en trois pages de manuel technique. Le Markdown est celui qu’un développeur garde sur GitHub, ou celui que rend un chat d’IA quand on lui demande de l’écrire : tableaux à barres, une image avec titre, un filet horizontal, un lien défini au pied d’un paragraphe et deux adresses entre chevrons. Rien n’est réécrit. Le premier tableau est composé là où il se trouve, sans numéro ; le second, sous une ligne `Table:`, reçoit un numéro et une légende, et flotte jusqu’à l’endroit où il tient. La courbe est la colonne `temp` du fichier d’une journée, tracée dans le vert de la page. Le filet avant l’achevé d’imprimer sort en une ligne d’astérisques centrée. Le même code compose le README en douze langues.
+
+## Préparation
+
+### 1 · Lire le texte comme GitHub l’écrit
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Depuis postext 1.119, `markdown.compat` vaut `'gfm'` sauf indication contraire, et le moteur lit quatre constructions du Markdown de GitHub, qu’il transforme chacune en une structure qu’il avait déjà : un tableau à barres en ressource tableau, une image seule sur sa ligne en ressource image, un filet horizontal (`---`, `***`, `___`) en séparation de section, et les liens de référence et les liens automatiques en liens. La recette en règle l’aspect : `tableStyle`, `captionStyle`, `bodyText.sectionBreak` et `links`. Chaque conversion figure dans `doc.contentWarnings` sous `gfmConverted`, avec la gravité `info`, pour que vous puissiez vérifier ce qui a été lu et en quoi.
+
+### 2 · Deux tableaux, deux comportements
+
+Un tableau à barres sans légende devient un tableau non numéroté, composé exactement là où il se trouve, comme dans un README. Une ligne qui commence par `Table:` juste au-dessus ou au-dessous (la convention de Pandoc, qui s’écrit de la même façon dans toutes les langues) en fait une ressource `table` numérotée qui flotte comme les autres, avec cette ligne pour légende ; `{#tbl:power}` en fin de ligne lui donne un identifiant, et `@tbl:power` dans le texte imprime « Tabl. 1.1 » avec un lien vers lui. L’alignement de chaque colonne vient de la ligne de séparation (`:-:` centré, `--:` à droite), `**Total**` met une cellule en gras, et une barre oblique inverse garde une barre dans une cellule.
+
+### 3 · Le fichier que désigne l’image
+
+<Excerpt region="art" />
+
+`![alt](day-log.svg "titre") {#fig:day}` cherche l’image du livre dont l’identifiant est `day-log.svg`, dont le fichier est `day-log.svg` ou dont l’identifiant est le nom du fichier sans extension ; ici, la ressource SVG que déclare la réponse. Le titre devient la légende et en fait une figure numérotée qui flotte ; sans titre, l’image est composée là où elle se trouve, sans numéro. Le texte de remplacement va dans l’`altText` de la figure. La courbe est tracée à partir d’une série à graine fixe, si bien que chaque exécution peint la même, et ses chiffres sont en Source Code Pro, la seule famille que chargent toutes les éditions.
+
+### 4 · Un code, douze éditions
+
+<Excerpt region="faces" />
+
+Le Markdown de chaque édition est le même README dans sa langue ; seuls changent les familles, les corps et la langue du document. Le chinois et le japonais emploient Noto Serif et Noto Sans ; l’arabe emploie Noto Naskh Arabic pour le texte et IBM Plex Sans Arabic pour les titres, et se relie à droite. Un README en arabe se tape avec 0–9 : `numerals: 'latn'` aligne sur eux les nombres que génère le moteur. Dans un texte chinois, japonais ou arabe, un renvoi se met entre crochets, `[@tbl:power]`, car un `@` collé à une lettre n’est pas lu comme un renvoi.
+
+### 5 · Normaliser quand le texte devient le vôtre
+
+La syntaxe de GitHub convient tant que le README vit sur GitHub. Quand le livre prend le relais, l’action **Convertir en syntaxe Postext** du menu ⋯ du chapitre, dans le Sandbox (en code, `normalizeGfm(markdown, resources)`) réécrit le chapitre dans la syntaxe de Postext : chaque tableau et chaque image devient une ligne `::resource{id="table-1"}` avec sa ressource dans le panneau Ressources, les identifiants explicites comme `tbl:power` sont gardés, et les liens de référence et les liens automatiques deviennent des liens en ligne. Les séparations `---` restent telles quelles, puisqu’elles sont déjà de la syntaxe Postext.
+
+## Variantes
+
+### Lire le texte comme postext 1.118
+
+Avec `compat: 'none'`, les tableaux à barres, le filet et les liens de référence s’impriment comme du texte, et l’image disparaît. Un livre enregistré avant la 1.119 qui en contient s’ouvre ainsi, pour que ses pages ne changent pas.
+
+```diff
+   links,
++  markdown: { compat: 'none' },
+```
+
+### Laisser une ligne blanche à la séparation
+
+Une séparation de section peut n’être que de l’espace, d’une à dix lignes. Contrairement à l’ornement, une ligne blanche en tête de page est supprimée, puisqu’elle n’y serait pas visible.
+
+```diff
+-const sectionBreak = { design: 'ornament', ornament: '* * *' };
++const sectionBreak = { design: 'space', lines: 1 };
+```
+
+### Imprimer les adresses en notes
+
+Le lien de référence et les liens automatiques sont des liens ordinaires, donc `links.print` les traite comme les autres : `'notes'` envoie chaque adresse dans une note numérotée au pied de la page.
+
+```diff
+-const links = { print: 'inline', urlDisplay: 'short' };
++const links = { print: 'notes', urlDisplay: 'short', visibleUrls: 'note' };
+```
+
+## Erreurs fréquentes
+
+- Les largeurs de colonnes d’un tableau à barres viennent du texte de ses cellules : chaque colonne reçoit la place de son mot le plus long et une part de sa ligne la plus longue. Si l’original demande d’autres proportions, normalisez le chapitre et réglez `columnWidths` sur la ressource du tableau.

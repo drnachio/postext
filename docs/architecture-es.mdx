@@ -426,11 +426,11 @@ Fíjate en la elegancia del resultado: el motor nunca tiene que comparar una col
 
 ## Interfaz del backend
 
-En Postext existe una única fuente de verdad para medir el texto —el módulo de medida, basado en las métricas de fuente del canvas de Pretext—, y todos los backends dibujan exactamente a partir del VDT que ese módulo produce.
+En Postext existe una única fuente de verdad para medir el texto —el módulo de medida, construido sobre Pretext, que lee con HarfBuzz los avances y el kerning de cada fuente en su propio archivo—, y todos los backends dibujan exactamente a partir del VDT que ese módulo produce.
 
 No es un detalle menor, sino una regla de hierro: **cómo se mide el texto tiene que coincidir al píxel con cómo se dibuja.** Imagina que la medición usara las métricas del canvas pero el generador de PDF empleara otra biblioteca con tablas de kerning ligeramente distintas: líneas que el motor dio por buenas en 320 px se desbordarían o quedarían cortas al exportar. Cada píxel de discrepancia sería una maquetación rota. Al medir una sola vez y congelar cortes de línea, alturas de columna y colocación de recursos en el VDT antes de que intervenga ningún backend, las salidas no pueden divergir entre sí.
 
-Por eso `renderToPdf` (en `postext-pdf`) nunca vuelve a medir ni a partir el texto: toma el VDT ya resuelto y traduce sus coordenadas en píxeles a puntos PDF. Las métricas del canvas mandan; el PDF es simplemente un formato de entrega. Puedes pasar exactamente el mismo VDT a `renderToCanvas`, `renderToHtml` o `renderToPdf` con la certeza de que los tres reproducirán la misma página.
+Por eso `renderToPdf` (en `postext-pdf`) nunca vuelve a medir ni a partir el texto: toma el VDT ya resuelto y traduce sus coordenadas en píxeles a puntos PDF. El módulo de medida manda; el PDF es simplemente un formato de entrega. Puedes pasar exactamente el mismo VDT a `renderToCanvas`, `renderToHtml` o `renderToPdf` con la certeza de que los tres reproducirán la misma página.
 
 ### API pública
 
@@ -485,13 +485,13 @@ Mención aparte merece `renderToHtmlIndexed`: además del HTML completo, devuelv
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (métricas de fuente del canvas)</td>
+      <td>Pretext (HarfBuzz, a partir de los archivos de fuente)</td>
       <td>Dibujo en mapa de bits sobre un <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (las mismas métricas que canvas)</td>
+      <td>Pretext (la misma medición)</td>
       <td>Nodos DOM con posicionamiento absoluto y CSS editorial (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -521,7 +521,7 @@ Mención aparte merece `renderToHtmlIndexed`: además del HTML completo, devuelv
     </tr>
     <tr>
       <td><strong>Línea de comandos</strong></td>
-      <td>Pretext sobre Skia (<code>@napi-rs/canvas</code>), en lugar del canvas del navegador</td>
+      <td>Pretext con HarfBuzz, igual que en el navegador; Skia (<code>@napi-rs/canvas</code>) dibuja las imágenes de página</td>
       <td>Ejecuta los generadores de PDF, HTML, EPUB, imágenes de página y Word desde la terminal sin navegador (<code>postext-cli</code>); <code>pip install postext</code> y <code>cargo add postext</code> la integran desde Python y Rust</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -532,7 +532,7 @@ Los cuatro backends y el visor Folio trabajan sobre el mismo `VDTDocument`. La s
 
 Junto a ellos está el soporte para Word (`postext/word`): `semanticDocx` exporta los capítulos en Markdown y sus estilos a un `.docx` sin maquetación fija; `formattedDocx` genera páginas a partir de la misma secuencia de `VDTDocument` que produce el PDF; `applyDocxEdits` devuelve al Markdown original las correcciones hechas en cualquiera de los dos archivos, y `readDocx` junto con `wordToPostext` convierten a Markdown cualquier otro documento de Word.
 
-**Dónde se ejecuta la composición.** Como el motor solo necesita un canvas para medir texto, corre en cualquier entorno que le proporcione uno. En el navegador puede ejecutarse en el hilo principal (`buildDocument`) o en un Web Worker dedicado (`createLayoutWorker`, en `postext/worker`). En aplicaciones interactivas recomendamos siempre el worker: mantiene la medición y las pasadas fuera del hilo de la interfaz, permite cancelación *last-wins* con `AbortSignal` y conserva su propia caché de medición y de rasterización matemática entre recomposiciones (véase [Configuración → Ejecutar la composición en un Web Worker](/es/docs/configuration-programmatic-usage#ejecutar-la-composición-en-un-web-worker)). Fuera del navegador, la [línea de comandos](/es/docs/command-line) sustituye el canvas del navegador por Skia, de modo que un libro produce exactamente los mismos saltos de página en tu terminal, en un script o en un servidor de compilación.
+**Dónde se ejecuta la composición.** Como el motor mide el texto a partir de los archivos de fuente con HarfBuzz, compilado a WebAssembly, corre en cualquier navegador y en Node, Bun y Deno sin ningún canvas (`measureWithFontFiles`, de `postext/shaping`). En el navegador puede ejecutarse en el hilo principal (`buildDocument`) o en un Web Worker dedicado (`createLayoutWorker`, en `postext/worker`). En aplicaciones interactivas recomendamos siempre el worker: mantiene la medición y las pasadas fuera del hilo de la interfaz, permite cancelación *last-wins* con `AbortSignal` y conserva su propia caché de medición y de rasterización matemática entre recomposiciones (véase [Configuración → Ejecutar la composición en un Web Worker](/es/docs/configuration-programmatic-usage#ejecutar-la-composición-en-un-web-worker)). Fuera del navegador, la [línea de comandos](/es/docs/command-line) mide del mismo modo y dibuja con Skia, de modo que un libro produce exactamente los mismos saltos de página en cualquier navegador, en tu terminal, en un script de CI o en un servidor de compilación.
 
 
 ## Estrategia de rendimiento
@@ -598,7 +598,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 Conviene ser transparentes con una salvedad: Node no tiene un canvas real, así que estos benchmarks simulan la medición de texto y sus milisegundos absolutos no reflejan los del navegador. Lo que sí miden con fidelidad es la relación entre caché fría y caliente y el número de pasadas, lo que permite detectar regresiones aquí mucho antes de que aparezcan en el Sandbox. Los benchmarks de capítulo y páginas compuestas son meramente informativos y no fallan la compilación; el benchmark chino sí comprueba que los caracteres medidos no superen el triple de la longitud del párrafo más largo. Ninguno corre en CI: los ejecutamos a mano para comparar antes y después cuando tocamos una ruta crítica (como ocurrió al reescribir los nodos activos de Knuth-Plass).
 
-Además existe un cuarto benchmark sobre libros completos con medición real mediante Skia (exactamente como mide la CLI). Al ejecutar `bun scripts/bench-layout.ts --runs 3 --stages <book>` en `packages/postext-cli`, se compone un libro en frío capítulo a capítulo y se informa del tiempo total, la memoria, un hash de las páginas y el peso de cada fase: medición, partición de líneas, colocación y trabajo posterior a las pasadas. El flujo *Layout timing* lo corre tras cada versión sobre cinco libros de referencia en un runner de GitHub y publica la tabla en el resumen de la ejecución sin bloquear el despliegue. Para evitar el ruido entre máquinas distintas —que suele superar lo que ahorra la mayoría de optimizaciones—, cada ejecución alterna el nuevo commit con el anterior dentro del mismo runner. Estos son los tiempos registrados en la versión 1.88.1 (16 de noviembre de 2026, mediana de tres ejecuciones en un solo hilo; las tres últimas columnas muestran el porcentaje del tiempo total):
+Además existe un cuarto benchmark sobre libros completos con medición real a partir de los archivos de fuente (HarfBuzz, como en la CLI). Al ejecutar `bun scripts/bench-layout.ts --runs 3 --stages <book>` en `packages/postext-cli`, se compone un libro en frío capítulo a capítulo y se informa del tiempo total, la memoria, un hash de las páginas y el peso de cada fase: medición, partición de líneas, colocación y trabajo posterior a las pasadas. El flujo *Layout timing* lo corre tras cada versión sobre cinco libros de referencia en un runner de GitHub y publica la tabla en el resumen de la ejecución sin bloquear el despliegue. Para evitar el ruido entre máquinas distintas —que suele superar lo que ahorra la mayoría de optimizaciones—, cada ejecución alterna el nuevo commit con el anterior dentro del mismo runner. Estos son los tiempos registrados en la versión 1.88.1 (16 de noviembre de 2026, mediana de tres ejecuciones en un solo hilo; las tres últimas columnas muestran el porcentaje del tiempo total):
 
 <table>
   <thead>

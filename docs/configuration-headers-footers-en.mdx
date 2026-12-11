@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Headers and footers',
   description: 'Configure running heads, folios, rules, boxes, images, and vector paths across odd, even, and opener pages using Postext’s unified placement model',
   lang: 'en',
-  lastUpdated: '2026-12-10',
-  readingTime: '29 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '39 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "This guide explains how to configure running heads, footers, and page furniture at the top, bottom, and outer margins of every page. You can combine text placeholders like page numbers and chapter titles with rules, background boxes, images, and custom vector paths. Elements can be targeted by page parity and page role so left pages, right pages, and chapter openers each display the right details. Because headers and footers live inside the existing page margins, they never shrink your main text area.",
@@ -796,6 +796,26 @@ Since postext 1.48, `path` elements let you draw custom vector geometry that rec
 </table>
 
 Paths render as true vectors across canvas, PDF, HTML viewer, and fixed-layout EPUB, are marked as layout artifacts in tagged PDFs, and are omitted alongside other page furniture in reflowable EPUBs. Hit-testing responds strictly on painted ink rather than empty bounding space. Unknown properties emit `unknownConfigKey`. Path rotation is not yet supported in this release.
+
+### Clickable links
+
+Every placed design element (`text`, `image`, `box`, `rule`, and `path`) accepts an optional `link` property that turns the element into a clickable link across HTML, fixed-layout EPUB, PDF, and interactive viewers (Sandbox, `postext-viewer`, and Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **External URLs:** accepts `https:`, `http:`, `mailto:`, `tel:`, and `ftp:` (plus relative URLs in HTML). Unsafe schemes such as `javascript:`, `data:`, or `file:` are rejected and reported as `unknownConfigValue`.
+- **Internal destinations:** prefix any anchor ID with `#` (`#sec-intro`, `#box-safety`, `#ref-key`, or a resource ID such as `#fig-map`). Writing `link: '#toc'` automatically links to the first `:::toc` block in the document or book unless you define an explicit `{#toc}` anchor (such as `# Contents {#toc}`), which takes precedence.
+- **Placeholders:** `link` supports the same template placeholders as `content` — for example, `link: '{attr.url}'` or `link: '#{attr.section}'` on a chapter opener or composed page. An empty expansion emits no link.
+- **Image inheritance:** a `DesignImageElement` without its own `link` inherits `Resource.link` from the image resource it displays; setting `link` on the element overrides it.
+- **Outputs & accessibility:** HTML and fixed-layout EPUB wrap the element in `<a class="pt-design-link">` without shifting coordinates; PDF emits a `/Link` annotation (URI action or internal `/Dest`) and wraps linked content text or figures in a `Link` structure element when `accessible: true`. In the Sandbox, edit **Link** inside any slot element card.
 
 ### Element placement
 

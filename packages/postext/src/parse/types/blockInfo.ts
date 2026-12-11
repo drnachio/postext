@@ -215,6 +215,9 @@ export type FigureWordKind = 'alt' | 'caption' | 'note';
  *  picture is decorative. */
 export interface FigureWord extends SourceRange {
   text: string;
+  /** A caption's short form for the lists of figures and tables (#1949):
+   *  `::caption[…]{short="…"}`, or the fence's `listCaption`. */
+  short?: string;
 }
 
 /** What one block of an expanded `:::toc` prints. */
@@ -252,6 +255,14 @@ export interface TocBlockInfo {
   /** The block of the contents this row belongs to, when the contents
    *  keeps its blocks together (`toc.groups`, `:::toc{keep}`, #850). */
   group?: TocGroupInfo;
+  /** A row of a list of resources (`:::toc{of="figure"}`, #1949): the
+   *  resource type whose list style (`toc.lists.<type>`) it is set in. */
+  list?: string;
+  /** That row's resource. */
+  resourceId?: string;
+  /** A heading row of a list of resources (`:::toc{of keep}`): set in the
+   *  heading level's style, with no page number. */
+  listHead?: true;
 }
 
 /** A row's place in a block of the contents (#850). */

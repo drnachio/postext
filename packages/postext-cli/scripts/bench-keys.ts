@@ -22,7 +22,7 @@
 import { buildDocument, createLayoutTapes, createMeasurementCache, type PostextContent } from 'postext';
 import { buildBundleParallel, layOutChapter, type ChapterLayoutJob } from 'postext/bundle';
 import { Options } from '../src/args';
-import { prepareEngines, shapedBySkia } from '../src/layout';
+import { prepareEngines, shapedAsMeasured } from '../src/layout';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 
@@ -66,7 +66,7 @@ async function forBook(path: string): Promise<void> {
   const reporter = new Reporter('quiet', true);
   const { book } = await openBook({ command: 'check', inputs: [path], opts, reporter });
   await prepareEngines(book.chapters.map((c) => c.markdown), book, reporter);
-  const config = shapedBySkia(book.config);
+  const config = shapedAsMeasured(book.config);
   const bookCache = createMeasurementCache();
   const jobs: ChapterLayoutJob[] = [];
   const docs = await buildBundleParallel({ chapters: book.chapters, config, resources: book.resources, ...(book.start ? { start: book.start } : {}) }, {

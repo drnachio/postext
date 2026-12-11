@@ -69,6 +69,8 @@ export interface ResolvedElementGeometry {
   y: number;
   width: number;
   height: number;
+  /** Validated external URL or internal anchor (`#toc`, `#sec-intro`) (#1948). */
+  href?: string;
 }
 
 export interface ResolvedTextPrimitive extends ResolvedElementGeometry {

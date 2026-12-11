@@ -432,11 +432,11 @@ Mai no cal comparar una columna amb una altra. Com que cada columna arrenca sobr
 
 ## Interfície del backend
 
-Hi ha una única font de veritat per mesurar el text —el mòdul de mesura basat en les mètriques de font del canvas de Pretext—, i tots els backends dibuixen a partir del VDT que aquest mòdul produeix.
+Hi ha una única font de veritat per mesurar el text —el mòdul de mesura construït sobre Pretext, que llegeix amb HarfBuzz els avanços i el *kerning* de cada font des del seu propi fitxer—, i tots els backends dibuixen a partir del VDT que aquest mòdul produeix.
 
 Això respon a una regla innegociable: **la manera com mesures el text ha de coincidir exactament amb la manera com el renderitzes**. Imagina que la mesura usés les mètriques del canvas, però un backend de PDF emprés una biblioteca amb taules de *kerning* lleugerament diferents: la composició deixaria de correspondre a la sortida. Línies que cabien en 320px desbordarien o quedarien curtes en imprimir-les. Cada píxel de diferència és una incoherència. Mesurar una sola vegada i renderitzar sempre des d'aquesta geometria impedeix que els backends discrepin: els salts de línia, les alçades de columna i els flotants queden segellats al VDT abans d'invocar cap backend.
 
-Per això el backend de PDF no torna a mesurar mai el text: pren un VDT acabat i en tradueix les coordenades en píxels a punts PDF. Les mètriques del canvas són la font de veritat; el PDF només és un vehicle de sortida. Qui crida `renderToPdf` (de `postext-pdf`) hi passa exactament el mateix VDT que passaria a `renderToCanvas` o `renderToHtml`, amb la garantia que totes tres sortides coincideixen.
+Per això el backend de PDF no torna a mesurar mai el text: pren un VDT acabat i en tradueix les coordenades en píxels a punts PDF. El mòdul de mesura és la font de veritat; el PDF només és un vehicle de sortida. Qui crida `renderToPdf` (de `postext-pdf`) hi passa exactament el mateix VDT que passaria a `renderToCanvas` o `renderToHtml`, amb la garantia que totes tres sortides coincideixen.
 
 ### Superfície d'API
 
@@ -491,13 +491,13 @@ Val la pena destacar `renderToHtmlIndexed`: a més de la cadena HTML completa, r
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (mètriques de font del canvas)</td>
+      <td>Pretext (HarfBuzz, a partir dels fitxers de font)</td>
       <td>Dibuix en mapa de bits sobre un <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (les mateixes mètriques que canvas)</td>
+      <td>Pretext (la mateixa mesura)</td>
       <td>Nodes del DOM amb posició absoluta i CSS editorial (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -527,7 +527,7 @@ Val la pena destacar `renderToHtmlIndexed`: a més de la cadena HTML completa, r
     </tr>
     <tr>
       <td><strong>Línia d'ordres</strong></td>
-      <td>Pretext sobre Skia (<code>@napi-rs/canvas</code>), en lloc del canvas del navegador</td>
+      <td>Pretext amb HarfBuzz, com al navegador; Skia (<code>@napi-rs/canvas</code>) dibuixa les imatges de pàgina</td>
       <td>Els generadors de PDF, HTML i EPUB, les imatges de pàgina i Word, des d'un terminal i sense navegador (<code>postext-cli</code>); <code>pip install postext</code> i <code>cargo add postext</code> la fan servir des de Python i Rust</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -540,9 +540,9 @@ El mateix passa amb `postext-epub` per als llibres electrònics. Al damunt hi ha
 
 Al seu costat hi ha el mòdul de Word (`postext/word`): `semanticDocx` bolca els capítols en Markdown i els seus estils en un `.docx` sense passar per la composició; `formattedDocx` escriu les pàgines sortides de la mateixa cadena de `VDTDocument` que alimenta el PDF, i `applyDocxEdits` retorna al Markdown les correccions fetes en qualsevol dels dos. Per al camí invers, `readDocx` juntament amb `wordToPostext` llegeixen qualsevol altre fitxer de Word com a Markdown.
 
-**On s'executa la composició**: el motor mesura el text sobre un canvas, així que pot córrer allà on en disposi d'un. Al navegador, el pipeline es pot executar al fil principal (`buildDocument`) o dins d'un Web Worker dedicat (`createLayoutWorker`, des de `postext/worker`). En aplicacions amb interfície d'usuari, el worker és l'opció recomanada: treu la mesura i les passades del fil principal, admet cancel·lació *last-wins* amb `AbortSignal` i manté la seva pròpia memòria cau de mesura i de rasterització de fórmules perquè les recomposicions siguin ràpides (vegeu [Configuració → Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker)).
+**On s'executa la composició**: el motor mesura el text a partir dels fitxers de font amb HarfBuzz, compilat a WebAssembly, així que corre en qualsevol navegador i a Node, Bun i Deno sense cap canvas (`measureWithFontFiles`, de `postext/shaping`). Al navegador, el pipeline es pot executar al fil principal (`buildDocument`) o dins d'un Web Worker dedicat (`createLayoutWorker`, des de `postext/worker`). En aplicacions amb interfície d'usuari, el worker és l'opció recomanada: treu la mesura i les passades del fil principal, admet cancel·lació *last-wins* amb `AbortSignal` i manté la seva pròpia memòria cau de mesura i de rasterització de fórmules perquè les recomposicions siguin ràpides (vegeu [Configuració → Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker)).
 
-Fora del navegador, la [línia d'ordres](/ca/docs/command-line) executa exactament el mateix pipeline sobre Skia en lloc del canvas del navegador, de manera que un llibre es pagina igual en un terminal, en un script o en un servidor de compilació.
+Fora del navegador, la [línia d'ordres](/ca/docs/command-line) mesura de la mateixa manera i dibuixa amb Skia, de manera que un llibre es pagina igual en qualsevol navegador, en un terminal, en un script de CI o en un servidor de compilació.
 
 
 ## Estratègia de rendiment
@@ -610,7 +610,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 Un matís important: a Node no hi ha canvas, de manera que aquests benchmarks simulen la mesura del text i els temps absoluts no equivalen als del navegador. En canvi, la proporció entre fred i calent i el nombre de passades sí que reprodueixen el comportament real, i permeten caçar regressions abans d'obrir el Sandbox. Els benchmarks del capítol i de les pàgines compostes només imprimeixen xifres; el del capítol xinès comprova a més que els caràcters mesurats no superin el triple de la longitud del paràgraf més llarg. Cap no s'executa a la CI ni fa fallar una compilació per rendiment: les pèrdues de velocitat es detecten comparant mesures abans i després de tocar una part crítica del codi (com es va fer en reescriure els nodes actius de Knuth-Plass).
 
-Un quart benchmark mesura llibres sencers amb mesura real del text (sobre Skia, tal com treballa la CLI). En executar `bun scripts/bench-layout.ts --runs 3 --stages <book>` dins de `packages/postext-cli`, compon un llibre en fred capítol per capítol i imprimeix el temps de cada execució, la memòria, un hash de les pàgines i el pes de cada etapa: mesura, partició de línies, col·locació i feina posterior a les passades.
+Un quart benchmark mesura llibres sencers amb mesura real del text a partir dels fitxers de font (HarfBuzz, com a la CLI). En executar `bun scripts/bench-layout.ts --runs 3 --stages <book>` dins de `packages/postext-cli`, compon un llibre en fred capítol per capítol i imprimeix el temps de cada execució, la memòria, un hash de les pàgines i el pes de cada etapa: mesura, partició de línies, col·locació i feina posterior a les passades.
 
 El flux *Layout timing* executa aquest benchmark sobre cinc llibres de mostra en un runner de GitHub després de cada versió i publica la taula al resum de l'execució, sense bloquejar el procés. Com que dos runners diferents poden variar més que la majoria d'optimitzacions, cada execució compon alternativament el commit anterior i el nou dins del mateix runner: la comparació fiable és sempre la diferència dins d'una mateixa execució. A continuació tens els resultats de la versió 1.88.1 (16 de novembre de 2026, mediana de tres execucions en un sol fil); les tres últimes columnes indiquen el percentatge del temps total:
 

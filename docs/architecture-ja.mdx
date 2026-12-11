@@ -430,11 +430,11 @@ Postextはあとから段全体を見直してずれを修正するのではな�
 
 ## バックエンドインターフェース
 
-テキスト計測において信頼できる唯一の情報源（Single Source of Truth）は、Pretextのcanvasフォントメトリクスに基づく`measure`モジュールただ1つです。どのバックエンドも、その計測結果から組み上がった同一のVDTをもとに描画を行います。
+テキスト計測において信頼できる唯一の情報源（Single Source of Truth）は、Pretext上に構築された`measure`モジュールただ1つです。このモジュールは、各フェイスの送り幅とカーニングをHarfBuzzでフォントファイルから読み取ります。どのバックエンドも、その計測結果から組み上がった同一のVDTをもとに描画を行います。
 
 この設計を貫いているのには、絶対に譲れない理由があります。**計測時のメトリクスと描画時のメトリクスは、1ピクセルの狂いもなく一致していなければならない**からです。もしレイアウト計算にはcanvasのメトリクスを使いながら、PDF出力にはカーニングテーブルがわずかに異なる別ライブラリーの計測値を使ったとしたら、どうなるでしょうか。エンジンが`320px`に収まると判断した行が、実際のPDF上でははみ出したり、逆に不自然に余白が空いたりしてしまいます。たった1ピクセルのずれであっても組版としては破綻です。Postextでは計測を最初に一度だけ済ませ、どのバックエンドが動くよりも前にVDT上で改行位置・段の高さ・リソースの座標を確定させます。だからこそ、出力形式ごとの食い違いが原理的に起こりません。
 
-`postext-pdf`パッケージの`renderToPdf`がテキストを再計測しないのも、まさにそのためです。受け取ったVDTのピクセル座標をそのままPDFのポイント単位へ変換して書き出すだけであり、正となる基準はあくまでcanvasメトリクス、PDFはその器にすぎません。同じ`VDTDocument`を`renderToCanvas`・`renderToHtml`・`renderToPdf`に渡せば、3つの出力すべてで改行位置もページ区切りも完全に一致することが保証されます。
+`postext-pdf`パッケージの`renderToPdf`がテキストを再計測しないのも、まさにそのためです。受け取ったVDTのピクセル座標をそのままPDFのポイント単位へ変換して書き出すだけであり、正となる基準はあくまでmeasureモジュール、PDFはその器にすぎません。同じ`VDTDocument`を`renderToCanvas`・`renderToHtml`・`renderToPdf`に渡せば、3つの出力すべてで改行位置もページ区切りも完全に一致することが保証されます。
 
 ### APIの概要
 
@@ -489,13 +489,13 @@ renderToScorm(docs, options): Promise<Uint8Array>;
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext（canvasのフォントメトリクス）</td>
+      <td>Pretext（HarfBuzzでフォントファイルから計測）</td>
       <td><code>HTMLCanvasElement</code>へのビットマップ描画（<code>renderToCanvas</code>、<code>renderPage</code>、<code>renderPageToCanvas</code>）</td>
       <td><strong>提供中</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext（canvasと同一のメトリクス）</td>
+      <td>Pretext（同一の計測）</td>
       <td>組版用CSSを適用した絶対配置DOMノード（<code>renderToHtml</code>、<code>renderToHtmlIndexed</code>）</td>
       <td><strong>提供中</strong></td>
     </tr>
@@ -525,7 +525,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
     </tr>
     <tr>
       <td><strong>コマンドライン</strong></td>
-      <td>Skia（<code>@napi-rs/canvas</code>）上のPretext（ブラウザーcanvasの代替）</td>
+      <td>ブラウザーと同じくHarfBuzzを使うPretext。ページ画像はSkia（<code>@napi-rs/canvas</code>）が描画</td>
       <td>ブラウザーなしでターミナルからPDF・HTML・EPUB・ページ画像・Wordを書き出す（<code>postext-cli</code>）。Pythonからは<code>pip install postext</code>、Rustからは<code>cargo add postext</code>で利用可能</td>
       <td><strong>提供中</strong></td>
     </tr>
@@ -536,7 +536,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
 
 Wordとの連携機能はバックエンドのすぐ隣（`postext/word`）に位置しています。`semanticDocx`はMarkdownの章とスタイル情報をレイアウトなしの`.docx`として書き出し、編集者による校正作業に適したファイルを作ります。`formattedDocx`はPDFと同じ`VDTDocument`のレイアウト結果から組版済みのページを`.docx`へ書き出し、`applyDocxEdits`はどちらの`.docx`に加えられた修正も元のMarkdownへ書き戻します。このほか、`readDocx`と`wordToPostext`を使えば、一般的なWord文書をMarkdownとして読み込むこともできます。
 
-**レイアウトを実行する場所**：組版エンジンはcanvas APIを使ってテキストを計測するため、canvasが利用できる環境であればどこでも動作します。ブラウザー上では、メインスレッドで直接`buildDocument`を呼ぶことも、専用のWeb Worker（`postext/worker`の`createLayoutWorker`）へ逃がすことも可能です。UIを持つ対話的なアプリケーションには、Web Workerでの実行を強くおすすめします。重い計測や配置のパスをメインスレッドから切り離せるうえ、`AbortSignal`による後勝ちのキャンセル制御に対応し、永続的な計測キャッシュと数式ラスターキャッシュによって連続する再ビルドも軽快にさばけるためです（組み込み方法の詳細は[設定 → Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)を参照）。ブラウザー以外の環境では、[コマンドライン](/ja/docs/command-line)がブラウザーcanvasの代わりにSkiaを用いて同じパイプラインを実行するため、手元のターミナルでも、CIスクリプトやビルドサーバーでも、ページ割りの結果は寸分違わず一致します。
+**レイアウトを実行する場所**：組版エンジンはWebAssemblyにコンパイルしたHarfBuzzでフォントファイルからテキストを計測するため、どのブラウザーでも動作し、Node・Bun・Denoでもcanvasなしで動作します（`postext/shaping`の`measureWithFontFiles`）。ブラウザー上では、メインスレッドで直接`buildDocument`を呼ぶことも、専用のWeb Worker（`postext/worker`の`createLayoutWorker`）へ逃がすことも可能です。UIを持つ対話的なアプリケーションには、Web Workerでの実行を強くおすすめします。重い計測や配置のパスをメインスレッドから切り離せるうえ、`AbortSignal`による後勝ちのキャンセル制御に対応し、永続的な計測キャッシュと数式ラスターキャッシュによって連続する再ビルドも軽快にさばけるためです（組み込み方法の詳細は[設定 → Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)を参照）。ブラウザー以外の環境では、[コマンドライン](/ja/docs/command-line)が同じ方法で計測し、Skiaで描画します。そのため、どのブラウザーでも、手元のターミナルでも、CIスクリプトやビルドサーバーでも、ページ割りの結果は寸分違わず一致します。
 
 
 ## パフォーマンス戦略
@@ -600,7 +600,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 1つ率直にお断りしておくと、Node.js環境にはブラウザーのcanvasがないため、上記3つのベンチマークはテキスト計測をスタブに置き換えて動かしています。そのため、出力される絶対時間（ミリ秒）はブラウザー上の実測値とは異なります。一方で、コールドキャッシュとウォームキャッシュの比率やパス回数は現実と変わらない値が出るため、Sandbox上で問題が顕在化する前に性能の劣化を捉えられます。章およびテンプレートページのベンチマークは結果を報告するだけですが、中国語のベンチマークでは計測文字数が最長段落の3倍未満に収まることをアサーションで検証しています。なお、いずれもCI上では自動実行せず、ホットパスに手を入れた際（Knuth-Plassのアクティブノードループを書き直したときなど）に手元で変更前後の数値を比較し、コードレビューと合わせて性能劣化を防いでいます。
 
-4つ目のベンチマークは、CLIと同じSkiaによる実際のテキストシェーピングを用いて書籍全体の所要時間を測るものです。`packages/postext-cli`で`bun scripts/bench-layout.ts --runs 3 --stages <book>`を実行すると、書籍を章ごとにコールドで組版し、実行時間・メモリー使用量・ページの出力ハッシュ、そして各工程（計測・行分割・配置・パス後処理）の時間割合を出力します。リリースのたびにLayout timingワークフローがGitHubランナー上で5冊のショーケース書籍に対してこれを実行し、ビルドを失敗させることなくサマリー表を書き出します。ランナー個体差による振れ幅はたいていの最適化による短縮幅より大きいため、毎回直前のコミットと新しいコミットを同じマシン上で交互に計測し、同一実行内の差分を比較できるようにしています。以下は`1.88.1`（2026年11月16日、1スレッド・3回実行の中央値）での実測値です。右側の3列は、総処理時間に占める各工程の割合を示しています。
+4つ目のベンチマークは、CLIと同じく、HarfBuzzでフォントファイルから実際にテキストを計測して書籍全体の所要時間を測るものです。`packages/postext-cli`で`bun scripts/bench-layout.ts --runs 3 --stages <book>`を実行すると、書籍を章ごとにコールドで組版し、実行時間・メモリー使用量・ページの出力ハッシュ、そして各工程（計測・行分割・配置・パス後処理）の時間割合を出力します。リリースのたびにLayout timingワークフローがGitHubランナー上で5冊のショーケース書籍に対してこれを実行し、ビルドを失敗させることなくサマリー表を書き出します。ランナー個体差による振れ幅はたいていの最適化による短縮幅より大きいため、毎回直前のコミットと新しいコミットを同じマシン上で交互に計測し、同一実行内の差分を比較できるようにしています。以下は`1.88.1`（2026年11月16日、1スレッド・3回実行の中央値）での実測値です。右側の3列は、総処理時間に占める各工程の割合を示しています。
 
 <table>
   <thead>

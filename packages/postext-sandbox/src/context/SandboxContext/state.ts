@@ -9,7 +9,7 @@ import type { ProjectSummary } from '../../storage/projects.js';
 import type { PresetDraftSummary } from '../../storage/presetDrafts.js';
 import type { Chapter, LayoutScope, BookStart, ChapterLayout, BookContent } from '../../book/types.js';
 import type { TextChange } from '../../book/textChanges.js';
-import type { ConfigHistoryMeta } from '../../history/sandboxHistory.js';
+import type { ConfigHistoryMeta, ResourceHistoryMeta } from '../../history/sandboxHistory.js';
 import type { ConfigLayers, ConfigScope } from '../../editions/configLayers.js';
 import type { PresetSummary, AppliedPresetSnapshot } from '../../presets/index.js';
 
@@ -284,7 +284,7 @@ export type SandboxAction =
   /** `history` makes the change a step of the undo history (#866): the
    *  marks of a picture (its anchors, safe area, lettering zones). Without
    *  it a resource change is no step (an upload, a rename). */
-  | { type: 'UPSERT_RESOURCE'; payload: Resource; history?: ConfigHistoryMeta }
+  | { type: 'UPSERT_RESOURCE'; payload: Resource; history?: ResourceHistoryMeta }
   | { type: 'DELETE_RESOURCE'; payload: string }
   /** `config`, when the key is present (even undefined), replaces the
    *  preset's baseline configuration; without the key it is kept. */

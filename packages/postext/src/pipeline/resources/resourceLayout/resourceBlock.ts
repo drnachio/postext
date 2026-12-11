@@ -6,6 +6,7 @@ import { bitmapLayoutSize } from '../../../bitmapResolution.js';
 import { measuringVertically, withMeasureWritingMode } from '../../../measure/vertical.js';
 import { resourceSafeArea, safeAreaHeightRange, safeAreaSource, composeSource, croppedSize, resourceCrop, withinCrop } from '../safeArea.js';
 import { layoutVideo } from '../videoOverlay.js';
+import { linkHref } from '../../../parse/inlineFormatting/links.js';
 import type { ResourceSafeArea } from '../../../types.js';
 import { type ResolvedResourceBlock, type VDTTableSlice, type VDTResourceTableLayout, createBoundingBox } from '../../../vdt.js';
 import { buildFontString } from '../../../measure/index.js';
@@ -457,6 +458,8 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
     : bodyHeight + captionHeight + noteHeight + continuesHeight;
 
   const video = layoutVideo(resource, resolved, bodyWidth, bodyHeight);
+  const rawLink = input.link ?? resource.link;
+  const href = (resource.kind === 'bitmap' || resource.kind === 'svg') && rawLink !== undefined ? linkHref(rawLink) : undefined;
   const block: ResolvedResourceBlock = {
     resource,
     kind: resource.kind,
@@ -473,6 +476,7 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
     ...(plateScale !== undefined && plateArea && plateArea !== 'content' ? { plateArea } : {}),
     fileId,
     format,
+    ...(href ? { href } : {}),
     captionLines,
     captionFontString,
     captionBoldFontString,

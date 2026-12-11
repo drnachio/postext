@@ -1,0 +1,21 @@
+---
+title: "Clickable folios, headers, and images"
+summary: "Attach external URLs or internal anchors such as #toc to folios, running heads, design elements, and images across HTML, EPUB, and PDF."
+plain: "A short digital handbook where every page number links back to the table of contents and images open web or internal targets."
+description: "Set link on design elements (folios, headers, boxes, images) and on image resources or ::resource embeds to create interactive navigation in PDF, HTML, and EPUB."
+question: "How do I make page numbers, headers, or images clickable links in PDF and HTML?"
+aliases: ["clickable folio", "link to toc", "clickable image", "header link", "footer link"]
+pageNotes: { "1": "The automatic :::toc block registers #toc as a built-in destination when no explicit {#toc} exists.", "2": "The folio pill at the foot links to #toc; the emblem in the header and body links to postext.dev." }
+---
+
+## What you'll build
+
+A compact digital handbook designed for screen and PDF reading. Every page's folio pill carries `link: '#toc'` to jump straight back to the table of contents, the running head's compass emblem inherits `Resource.link` (`https://postext.dev`), and a second embed overrides that link per placement with `::resource{id="emblem" link="#beacons"}`.
+
+## Method
+
+<Excerpt region="answer" />
+
+1. **Link the folio to the table of contents.** Add `link: '#toc'` to the footer's `{pageNumber}` element. Whenever the document contains `:::toc` and no explicit `{#toc}` anchor, Postext registers `#toc` automatically on the first contents block.
+2. **Link an image resource once.** Set `link` on a bitmap or SVG `Resource`. Both body figures and any `DesignImageElement` that leaves its own `link` unset inherit it.
+3. **Override per embed when needed.** Pass `link="#beacons"` on `::resource{id="emblem" link="#beacons"}` (or `:::figure`) to send one placement to a different internal anchor or URL.

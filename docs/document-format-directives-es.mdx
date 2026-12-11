@@ -64,7 +64,7 @@ Las directivas de una sola línea se escriben como `:::nombre` o `:::nombre{atri
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Inserta aquí el índice general: una fila por cada encabezado de los niveles configurados (número, título, página y, si quieres, autor del capítulo) y una banda por cada separador de parte, todo estilizado según <code>toc</code>. Si renombras, mueves o renumeras un capítulo, el índice se actualiza solo.</td>
+      <td>Inserta aquí el índice general: una fila por cada encabezado de los niveles configurados (número, título, página y, si quieres, autor del capítulo) y una banda por cada separador de parte, todo estilizado según <code>toc</code>. Si renombras, mueves o renumeras un capítulo, el índice se actualiza solo. Con <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>) imprime en su lugar una lista de figuras, de tablas o de cualquier otro tipo de recurso numerado. Consulta <a href="#listas-de-figuras-y-tablas">más abajo</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -647,6 +647,28 @@ Puedes personalizar un índice concreto directamente en la directiva con dos atr
 ```
 
 Los números de página siempre reflejan la maquetación real. Cuando maquetas un documento único, Postext realiza pasadas sucesivas actualizando las páginas hasta que dejan de moverse (si reinicias la numeración tras los preliminares con `:::numbering`, suele bastar una pasada adicional). Cuando previsualizas un capítulo aislado en el Sandbox, la aplicación le pasa el esquema actualizado del libro completo. Consulta [Índice general](/es/docs/configuration-notes-references#índice-general) en la referencia de configuración.
+
+#### Listas de figuras y tablas
+
+`:::toc{of="figure"}` imprime una lista de figuras en lugar del índice: una entrada por cada recurso numerado de ese tipo, en orden de lectura, con su número, su pie, la línea de puntos guía y la página donde ha caído el recurso (no la página que lo cita). `of` admite cualquier id de tipo de recurso —`table`, `video`, `example` o un tipo propio—, de modo que un libro puede llevar una lista de figuras, otra de tablas y otra de mapas, cada una bajo su propio título. Con varios ids separados por comas (`of="figure,map"`) reúnes varios tipos en una sola lista, que sigue el orden de lectura. Desde postext 1.119.
+
+```md
+# Índice de figuras {style="preliminar" toc="false"}
+
+:::toc{of="figure"}
+
+# Índice de tablas {style="preliminar" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **Qué entra en la lista.** Un recurso entra en la lista allí donde el texto lo cita por primera vez (`:ref` o `::resource`), que es donde se cuenta su número; un recurso que el texto nunca cita no está en ninguna página y queda fuera. Un tipo cuyo `numberingTemplate` es `''` lista sus recursos sin número. En un libro maquetado capítulo a capítulo, la lista ve los recursos de todos los capítulos, igual que el índice ve todos los encabezados.
+- **Qué pie imprime.** Manda el pie corto del recurso para las listas: `listCaption` en el recurso, `short="…"` en la línea `::caption[…]` de una figura (`::caption[El puerto al amanecer, visto desde la galería del faro]{short="El puerto al amanecer"}`) o `listCaption="…"` en la línea de apertura de `:::figure`. Sin él, la lista imprime el pie entero, o solo su primera frase con `caption="sentence"`. Las referencias cruzadas del pie imprimen su etiqueta (*Fig. 1.2*), las fórmulas se imprimen tal como están escritas, y las citas y las llamadas de nota se omiten.
+- **La columna del número.** Por defecto lleva el número solo (*1.2*); con `label="prefixed"` imprime delante el prefijo del pie del tipo (*Figura 1.2*).
+- **Agrupar por capítulo.** `keep="1"` coloca el título de cada capítulo sobre sus recursos, como fila de cabecera sin número de página, y mantiene cada grupo junto en una columna, igual que `keep` en el índice; los capítulos sin recursos listados no imprimen cabecera.
+- **Enlaces y salidas.** Cada entrada enlaza con su recurso en el visor HTML, el PDF y el EPUB. Un PDF etiquetado emite cada lista como un `TOC` propio; un EPUB la añade al documento de navegación como lista `loi` (figuras y otras imágenes), `lot` (tablas) o `lov` (vídeos), con su punto de referencia (*landmark*), para que los sistemas de lectura puedan ofrecerla.
+- **Estilo.** Todas las listas adoptan el aspecto del primer nivel del índice hasta que [`toc.lists`](/es/docs/configuration-notes-references#listas-de-figuras-y-tablas) da estilo a las listas de un tipo; `label` y `caption` en la directiva prevalecen sobre esa configuración.
+- **Avisos.** Un recurso listado sin pie imprime solo su número y su página y emite `listCaptionMissing`; un pie corto más largo que el pie emite `listCaptionLonger`. Los dos señalan la línea `:::toc`.
 
 ### `:::index`
 

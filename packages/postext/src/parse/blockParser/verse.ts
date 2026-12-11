@@ -13,6 +13,8 @@ import { parseDirectiveAttrs } from '../attrs.js';
 import type { ParseState } from './parseState.js';
 import { keptInlineRun, type KeptReading } from './keptRuns.js';
 import { markerEscapedLines } from './markerEscapes.js';
+import { rewriteGfmLinks, gfmLinkSkips } from '../gfm/links.js';
+import type { LinkDefinition } from '../gfm/types.js';
 
 /** A run of inline Markdown read: its plain text, spans and source map. */
 type InlineReading = { text: string; spans: ContentBlock['spans']; sourceMap: number[] };
@@ -31,6 +33,9 @@ export interface VerseParsingDeps {
   /** `ParseOptions.editing`: paragraphs, list items and quotations keep
    *  their spaces and every forced break (`parse/editing.ts`). */
   editing?: boolean;
+  /** Under `ParseOptions.gfm` (#1950): the text's link reference
+   *  definitions. Reference links and autolinks are read as links. */
+  linkDefs?: ReadonlyMap<string, LinkDefinition>;
 }
 
 /** Whether `raw` ends in an odd run of three backslashes or more: its
@@ -51,8 +56,11 @@ function endingBackslash(raw: string, from: number): number {
 
 export function createVerseParsing(deps: VerseParsingDeps) {
   const {
-    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing
+    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, linkDefs
   } = deps;
+  // The definitions as part of the key of a kept reading: a reading made
+  // before a definition changed is not taken again.
+  const defsKey = linkDefs ? `g${[...linkDefs].map(([k, d]) => `${k}\u0001${d.url}`).join('\u0002')}` : '';
   /** The spans, plain text and source map of a run of inline Markdown
    *  (`raw`, whose source runs from `srcStart` to `srcEnd`): chips,
    *  footnote markers, references, citations, swatches, maths and the
@@ -67,13 +75,23 @@ export function createVerseParsing(deps: VerseParsingDeps) {
     // Kept by its text and how it is read (#1647): a keystroke reads one
     // paragraph anew, the others come back moved in the source.
     const exercise = inExerciseText();
-    const how = `${hardBreaks ? 1 : 0}${report ? 1 : 0}${icons ? 1 : 0}${exercise ? 1 : 0}${inline?.plusUnderline ? 1 : 0}${keep ? 1 : ''}${quoted ? 'q' : ''}`;
+    const how = `${hardBreaks ? 1 : 0}${report ? 1 : 0}${icons ? 1 : 0}${exercise ? 1 : 0}${inline?.plusUnderline ? 1 : 0}${keep ? 1 : ''}${quoted ? 'q' : ''}${defsKey}`;
     const key = `${how}\u0000${raw}\u0000${markdown.slice(srcStart, srcEnd)}`;
     return keptInlineRun(key, srcStart, issues, () => readInlineRun(raw, srcStart, srcEnd, hardBreaks, report, icons, exercise, keep, quoted));
   };
 
   const readInlineRun = (raw: string, srcStart: number, srcEnd: number, hardBreaks: boolean, report: boolean, icons: boolean, exercise: boolean, keep: boolean, quoted: boolean): KeptReading<InlineReading> => {
     const reported: ParseIssue[] = [];
+    // Reference links and autolinks (#1950), as inline links; the `[id]`
+    // after a reference link's text prints nothing.
+    let linkSkips: Array<readonly [number, number]> | undefined;
+    if (linkDefs) {
+      const rewritten = rewriteGfmLinks(raw, linkDefs);
+      if (rewritten.hits.length > 0) {
+        raw = rewritten.text;
+        linkSkips = gfmLinkSkips(markdown, srcStart, srcEnd, linkDefs);
+      }
+    }
     // The answers of an exercise (`[[…]]`, #1225), read first so their
     // words are shielded from the later passes.
     const gapExtract = exercise ? extractExerciseGaps(readEscapes(protectCodeSpans(raw), true), srcStart) : undefined;
@@ -95,7 +113,7 @@ export function createVerseParsing(deps: VerseParsingDeps) {
       refExtract.refs,
     ), fnExtract.markers), chipExtract.chips, inline);
     const spans = gapExtract && gapExtract.gaps.length > 0 ? injectGapSpans(rawSpans, gapExtract.gaps, inline) : rawSpans;
-    const result = settleGapPlaceholders(withChipSources(markdown, joinedLines(markdown, buildBlockMapping(markdown, srcStart, srcEnd, spans, keep, quoted))));
+    const result = settleGapPlaceholders(withChipSources(markdown, joinedLines(markdown, buildBlockMapping(markdown, srcStart, srcEnd, spans, keep, quoted, linkSkips))));
     return { result, issues: reported };
   };
 

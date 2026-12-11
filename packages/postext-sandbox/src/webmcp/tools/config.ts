@@ -41,7 +41,7 @@ async function editionsKeeping(state: SandboxState, paths: readonly string[]): P
 const CONFIG_KEYS = [
   'page', 'layout', 'bodyText', 'headings', 'tableStyle', 'tableStyles', 'captionStyle', 'diagramStyle', 'scoreStyle', 'scoreStyles', 'videoStyle',
   'paragraphStyles', 'calloutStyles', 'chipStyles', 'characterStyles', 'markStyles', 'parts', 'headingStyles', 'toc', 'index', 'unorderedLists',
-  'orderedLists', 'math', 'footnotes', 'links', 'crossRefs', 'citations', 'cjk', 'lineNumbers', 'codeStyle', 'header', 'footer',
+  'orderedLists', 'math', 'footnotes', 'links', 'markdown', 'crossRefs', 'citations', 'cjk', 'lineNumbers', 'codeStyle', 'header', 'footer',
   'locale', 'direction', 'numerals', 'debug', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts', 'comics', 'pdfGeneration', 'epubGeneration', 'print', 'contrast', 'checks',
   'colorPalette', 'customFonts', 'symbolFont', 'resourceTypes', 'pageTemplates', 'chapterStyles', 'labelStyles', 'frameLooks', 'exerciseStyles', 'exercises',
 ] as const satisfies readonly (keyof PostextConfig)[];

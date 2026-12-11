@@ -5,14 +5,18 @@
 
 import { POSTEXT_VERSION, hashString, hashStringWide, stableStringify as engineStableStringify, stripConfigDefaults } from 'postext';
 import type { LayoutContinuation, PostextConfig, Resource } from 'postext';
+import { layoutMeasure } from '../worker/measureMode.js';
 
 /** Bumped by hand when the record shape or the layout semantics change
- *  between engine releases (development builds share a version). */
-const RECORD_FORMAT = 3;
+ *  between engine releases (development builds share a version). 4: text
+ *  measured from the font files with HarfBuzz (#1945). */
+const RECORD_FORMAT = 4;
 
 /** The layout engine a record was built with (the `postext` version and
- *  the record format). A record from another is recomputed. */
-export const ENGINE_KEY = `${POSTEXT_VERSION}/${RECORD_FORMAT}`;
+ *  the record format), and `/canvas` for one measured with the browser's
+ *  canvas (`?measure=canvas`), whose lines differ. A record from another
+ *  is recomputed. */
+export const ENGINE_KEY = `${POSTEXT_VERSION}/${RECORD_FORMAT}${layoutMeasure() === 'canvas' ? '/canvas' : ''}`;
 
 /** Storage-local fields that do not shape a layout: the ids of stored files
  *  (remapped when a bundle is imported), timestamps, and the custom font

@@ -13,7 +13,7 @@ import { svgPictureSurveys } from '../../controls/media/svgPictures.js';
 import { onPreflightInputsChange, preflightInputs, type PreflightInputs } from '../../print/preflightInputs.js';
 import { detailFor, titleFor } from '../../sidebar/WarningsPanel.js';
 import { hasIndexedDB } from '../../storage/blobStore.js';
-import { WARNING_CATEGORY_ORDER, isAcceptedWarning, warningCategory } from '../../warnings/categories.js';
+import { WARNING_CATEGORY_ORDER, isAcceptedWarning, isNoteWarning, warningCategory } from '../../warnings/categories.js';
 import { computeComposedWarnings, computeWarnings } from '../../warnings/compute.js';
 import { FRAME_FIX_KINDS, fixesOfPayload, isFrameFixPayload, planIsAdvice, planProposal, proposalContextOf, valueInWords, type FrameFixPayload } from '../../warnings/proposalActions.js';
 import type { FrameProposal } from '../../warnings/frameOverlapText.js';
@@ -56,7 +56,7 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
   const getWarnings: WebMcpTool = {
     name: 'sandbox_get_warnings',
     title: 'Sandbox: what the checks found',
-    description: "What the Sandbox's checks find in a chapter, or in the whole book, worded as the Checks panel words it: missing fonts and pictures, markup the engine could not read, design elements that do not fit, text too faint against its ground, typesetting faults (loose lines, widows, overflowing boxes) and print preflight. The chapter is laid out for the check itself, so the answer is the same whatever viewer and chapter are on screen, and it follows the last change. Each warning comes with its category, the chapter and the line of the source it points at (and the offsets, for sandbox_select_text), the page where it has one and, where it names one, the setting or the resource. scope \"book\" checks every chapter, which lays each of them out: on a long book that takes a while.",
+    description: "What the Sandbox's checks find in a chapter, or in the whole book, worded as the Checks panel words it: missing fonts and pictures, markup the engine could not read, design elements that do not fit, text too faint against its ground, typesetting faults (loose lines, widows, overflowing boxes) and print preflight. The chapter is laid out for the check itself, so the answer is the same whatever viewer and chapter are on screen, and it follows the last change. Each warning comes with its category, the chapter and the line of the source it points at (and the offsets, for sandbox_select_text), the page where it has one and, where it names one, the setting or the resource. Notes (note: true; GitHub-flavoured Markdown read as tables, pictures, section breaks and links) are listed but not counted. scope \"book\" checks every chapter, which lays each of them out: on a long book that takes a while.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -124,8 +124,11 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
       // Contrast pairs `contrast.allow` accepts (#1124) are listed, marked
       // accepted, and left out of the counts.
       const acceptedCount = all.filter(({ warning }) => isAcceptedWarning(warning)).length;
+      // So are the notes (#1950): GitHub-flavoured Markdown read as tables,
+      // pictures, section breaks and links.
+      const noteCount = all.filter(({ warning }) => isNoteWarning(warning)).length;
       for (const { warning } of all) {
-        if (isAcceptedWarning(warning)) continue;
+        if (isAcceptedWarning(warning) || isNoteWarning(warning)) continue;
         const category = warningCategory(warning.payload.kind);
         counts[category] = (counts[category] ?? 0) + 1;
       }
@@ -136,9 +139,10 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
         laidOut,
         scope: whole ? 'book' : 'chapter',
         ...(whole ? { chapters: perChapter } : { chapter: targets[0]!.index + 1, title: targets[0]!.chapter.title }),
-        total: all.length - acceptedCount,
+        total: all.length - acceptedCount - noteCount,
         byCategory: counts,
         ...(acceptedCount > 0 ? { accepted: acceptedCount } : {}),
+        ...(noteCount > 0 ? { notes: noteCount } : {}),
         ...(pending ? { note: 'The print profile had not loaded in time: the ink checks and the contrast on paper are not in this answer. Call again in a moment.' } : {}),
         warnings: wanted.slice(0, limit).map(({ warning: w, chapter }) => {
           const payload = w.payload as Record<string, unknown>;
@@ -155,6 +159,7 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
             ...(typeof payload.resourceId === 'string' ? { resource: payload.resourceId } : {}),
             ...(typeof payload.page === 'number' ? { page: payload.page } : {}),
             ...(w.payload.kind === 'contrast' && w.payload.check.accepted ? { accepted: w.payload.check.accepted } : {}),
+            ...(isNoteWarning(w) ? { note: true } : {}),
             // A frame that does not fit: its fixes, numbered as
             // sandbox_apply_proposal takes them (#868).
             ...(w.payload.kind === 'frameOverflow' ? { frame: w.payload.frame, proposals: proposalList(w.payload) } : {}),

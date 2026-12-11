@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postextバンドル',
   description: 'プログラムから.postextバンドルを開き、組版・描画・生成する方法を解説します。多言語版やデザインファイル、旧バージョンで書き出したファイルの互換移行、低レベルAPIまで網羅します',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29分',
   order: 24,
   parent: 'configuration',
@@ -150,7 +150,7 @@ Postext の組版エンジンは進化を続けていますが、過去に書き
 - **漫画の吹き出し内の語分割（#728）**：章が単独行で `:::page` または `:::strip` を開いている場合、`comics.lettering.strictPlacement: false`（`pinLegacyBalloonPlacement`）を設定し、コマに合わせて変形した吹き出しが中国語の語を分割し得る旧挙動を保ちます（[写植](/ja/docs/configuration-comics#写植)を参照）。
 - **約物のみの語の文字体系コンテキスト（#725）**：`46.` や `1367)` のような文字を含まない語に対して、文字体系ごとに約物を描き分けるフォントを読み込むかどうかはマニフェスト読込時点では判別できないため、未指定なら章内容にかかわらず `bodyText.scriptContext: false`（`pinLegacyScriptContext`）を設定します。
 
-**規則 13〜22（`configVersion: 12`〜`21`）**：
+**規則 13〜23（`configVersion: 12`〜`22`）**：
 
 - **タスク項目のチェックボックス（規則 13、#765）**：`12` 以前のマニフェストで章にタスク項目（`- [ ]`、`- [x]`）がある場合、`unorderedLists.taskBox: 'character'`（`pinLegacyTaskBox`）を設定し、エンジン描画の枠線ではなく `☐` / `☑` 文字とそのフォント幅を使う旧レイアウトを保ちます。
 - **テキスト整形の言語（規則 13〜14、#764、#770）**：`13` 以前のマニフェストで未指定の場合、章内容にかかわらず `bodyText.shapingLanguage: 'host'`（`pinLegacyShapingLanguage`）を設定します。postext 1.29.1〜1.29.2 はホストページの言語（ワーカーでは言語なし）で計測しており、1.29.0 も既定値を `'document'` としつつ Canvas/PDF 側が追随していなかったため同じく `'host'` として扱います。`14` 以降は既定で文書自身の言語が使われます。
@@ -159,6 +159,7 @@ Postext の組版エンジンは進化を続けていますが、過去に書き
 - **スラッシュでの改行（規則 19、#1164）**：書式付きテキストにおいて、URL 内部だけでなく 2 語間のスラッシュの後ろでも改行できるようになりました（行に収まらない長い語も優先的にスラッシュで切ります）。スラッシュはキャプション・表セル・参考文献など章 Markdown 外にも現れ得るため、`18` 以前のマニフェストで未指定なら常に `bodyText.breakAfterSlashes: false`（`pinLegacySlashBreaks`）を設定します。
 - **フィールド単位の言語上書き（規則 21、#1209）**：`localized[…].config` がトップレベルキー単位の丸ごと置換から、共有 `config` へのフィールド単位マージに変わりました（[共通設定と言語ごとの上書き](#共通設定と言語ごとの上書き)を参照）。固定ピンは入らず、`20` 以前のマニフェストは従来のキー単位置換で読まれ、再保存すると規則 21 形式で書き出されます。
 - **HTML ビューアーの Knuth–Plass 改行（規則 22、#1400）**：画面用の HTML ビューアーでも、Canvas や PDF と同じく既定で `htmlViewer.optimalLineBreaking: true` が使われるようになりました。`21` 以前のマニフェストで未指定の場合は常に `htmlViewer.optimalLineBreaking: false`（`pinLegacyHtmlViewerBreaking`）が設定され、Canvas/PDF には影響せず画面版の従来改行が保たれます。
+- **GitHub Flavored Markdown（規則 23、#1950）**：postext 1.119 では、パイプ表、単独行の画像、区切り線、参照リンク、自動リンクを読み取ります（`markdown.compat: 'gfm'`。[Markdownの読み取り](/ja/docs/configuration-text#markdownの読み取り)を参照）。`22` 以前のマニフェストでは、章にこれらの要素が含まれる可能性がある場合、または章が渡されない場合に `markdown: { compat: 'none' }`（`pinLegacyMarkdown`）が設定され、パイプ表や `---` 行はこれまでどおり文字として印字され、画像も省かれたままになります。
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

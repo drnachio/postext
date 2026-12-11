@@ -205,6 +205,13 @@ export interface Resource {
    *  a link destination or a directive's attributes the backslashes stay as
    *  written. */
   caption?: string;
+  /** The short form of the caption a list of figures or tables prints
+   *  (`:::toc{of="figure"}`, #1949), the `\\caption[short]{long}` of
+   *  LaTeX: "Mitral valve, longitudinal section" for a caption that goes
+   *  on for three lines. Same inline formatting as the caption. Unset: the
+   *  list prints the caption (or its first sentence, with
+   *  `toc.lists.<type>.caption: 'sentence'`). */
+  listCaption?: string;
   /** Optional note (source line, credits, footnote-like remark) set in a
    *  smaller run under the resource. Accepts the same inline formatting and
    *  `:ref` marks as the caption, and the same forced line break (`\\`, or
@@ -213,6 +220,11 @@ export interface Resource {
   note?: string;
   /** Accessibility alt text. */
   altText?: string;
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making a
+   *  bitmap or SVG picture clickable in HTML, EPUB, PDF, and interactive
+   *  viewers (#1948). Ignored for tables, scores, and videos (which use
+   *  `video.link`). */
+  link?: string;
   /** Creation timestamp (ms since epoch). */
   createdAt: number;
   /** Last-modified timestamp (ms since epoch). */

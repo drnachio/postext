@@ -3,7 +3,7 @@ export { createLayout } from './createLayout.js';
 export { registerCodeHighlighter, highlightCode, builtinCodeLanguage } from './code/highlight.js';
 export { fencedCodeLines } from './parse/codeFence.js';
 export type { CodeHighlighter, CodeToken } from './code/highlight.js';
-export { buildDocument, resolveJumpMarks, BuildCancelledError, continuationAfter, contentOutline, pageFenceIds, laterPageIdsOf, computeOutline, computeOutlineFor, outlineFromDoc, outlineKey, sameOutline, hasTocDirective, hasIndexDirective, tocOutline, indexOutline, anchorOutline, hasAnchors, locateAnchors, duplicateAnchors, mergeCarriedOutline, carriedPlaces, createLayoutTapes, type LayoutTapes, type LayoutTapesOptions, type LayoutTapeStats } from './pipeline/index.js';
+export { buildDocument, resolveJumpMarks, BuildCancelledError, continuationAfter, contentOutline, pageFenceIds, laterPageIdsOf, computeOutline, computeOutlineFor, outlineFromDoc, outlineKey, sameOutline, hasTocDirective, hasIndexDirective, tocOutline, indexOutline, anchorOutline, resourceOutline, hasResourceList, outlineResourcesOf, type OutlineResources, hasAnchors, locateAnchors, duplicateAnchors, mergeCarriedOutline, carriedPlaces, createLayoutTapes, type LayoutTapes, type LayoutTapesOptions, type LayoutTapeStats } from './pipeline/index.js';
 export type { CarriedPlace } from './pipeline/index.js';
 export type { BuildDocumentOptions } from './pipeline/index.js';
 export type { ConfigOverride } from './defaults/configLayers.js';
@@ -74,6 +74,7 @@ export type { HyphenationRules, HyphenationExceptionsFile, HyphenationExceptions
 export { DOCUMENT_LANGUAGES, isCjkLanguage, isJapaneseLanguage, isUnhyphenatedLanguage, localeScript, chineseScriptOf, cjkRegionOf, stringsKeyOf, sameContentLocale, matchContentLocale, canonicalLocaleTag, renderLangOf, documentLanguageOf, shapingLanguageOf, shapingTagOf, stringsFor, directionOf, comicsLocaleDirection, defaultNumeralsFor } from './hyphenation/locale.js';
 export type { DocumentLanguage } from './hyphenation/locale.js';
 export { parseMarkdown } from './parse/index.js';
+export { gfmContent, withGfmResources, imageResourceFor, normalizeGfm, type NormalizedGfm, UNNUMBERED_RESOURCE_TYPE_ID } from './pipeline/resources/gfm.js';
 export { addRow, addColumn, removeRow, removeColumn, mergeCells, unmergeCell, setCellContent, setCellImage, setCellBackground, setAlignment, parseTSV, tableGridIssues, transposeTable } from './table/index.js';
 export type { CellPos, CellRange, ParseTSVOptions, TableGridIssue } from './table/index.js';
 export { collectContentWarnings, formatWarning } from './pipeline/contentWarnings.js';
@@ -172,7 +173,7 @@ export type { DesignSlotKind } from './defaults/structure/headerFooter.js';
 export type {
   PostextContent, BookChapterRange,
   LayoutContinuation,
-  OutlineEntry,
+  OutlineEntry, OutlineResource,
   HeadingStyleConfig,
   HeadingStyleSectionEnd,
   ResolvedHeadingStyleConfig,
@@ -185,11 +186,11 @@ export type {
   IndexGroupBy,
   ResolvedIndexConfig,
   OutlineIndexMark,
-  TocLevelConfig,
+  TocLevelConfig, TocListConfig, TocListLabel, TocListCaption,
   TocLeaderFaceConfig,
   TocEntryStyleConfig,
   ResolvedTocConfig,
-  ResolvedTocLevelConfig,
+  ResolvedTocLevelConfig, ResolvedTocListConfig,
   ResolvedTocEntryStyleConfig,
   TocGroupsConfig,
   TocGroupHead,
@@ -438,7 +439,7 @@ export type {
   CrossRefsConfig,
   ResolvedCrossRefsConfig,
   CitationsConfig,
-  ResolvedCitationsConfig, LinksConfig, ResolvedLinksConfig, LinkPrintMode, LinkNoteContent, LinkQrConfig, ResolvedLinkQrConfig, LinkStyleConfig, ResolvedLinkStyleConfig, LinkStyleOutput, LinkUnderline,
+  ResolvedCitationsConfig, LinksConfig, ResolvedLinksConfig, MarkdownConfig, MarkdownCompat, SectionBreakConfig, SectionBreakDesign, ResolvedSectionBreakConfig, LinkPrintMode, LinkNoteContent, LinkQrConfig, ResolvedLinkQrConfig, LinkStyleConfig, ResolvedLinkStyleConfig, LinkStyleOutput, LinkUnderline,
   CjkConfig,
   CjkRegion,
   CjkLineBreak,
@@ -700,8 +701,7 @@ export { checkComposedSlots, checkFrameLookNames } from './composed/slotChecks.j
 export type { ComposedSlotWarning } from './composed/slotChecks.js';
 export type { ComposedPageFence, BlockSlot, FigureInfo, FigureLabel, FigureWord, FigureWordKind } from './parse/index.js';
 export { computeSourceMap, parseInlineSnippetSpans, mapInlineSnippet, orientationMarkAt, underlineRanges, contentHasMath, resourceHasMath, type InlineFormatOptions } from './parse/index.js';
-export type { OrientationMark } from './parse/index.js';
-export type { InlineSnippetMapping } from './parse/index.js';
+export type { OrientationMark, InlineSnippetMapping } from './parse/index.js';
 export { buildPageLabels, collectPageLabelRuns, formatNumeral, documentNumeralStyle, parseNumberFormat, chineseInformalStyle, hanInformalStyle, EAST_ASIAN_NUMERAL_STYLES, ARABIC_NUMERAL_STYLES, CYRILLIC_NUMERAL_STYLES } from './numerals/numbering.js';
 export type { NumeralStyle, NumberFormatStyle, EastAsianNumeralStyle, ArabicNumeralStyle, CyrillicNumeralStyle, PageNumberSegment, PageLabelInfo, PageLabelRun } from './numerals/numbering.js';
 export { withDigits, asciiDigits } from './numerals/arabicNumerals.js';

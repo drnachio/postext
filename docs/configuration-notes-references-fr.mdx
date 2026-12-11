@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes et références',
   description: 'Réglages des notes de bas de page, numéros de ligne, renvois, citations, liens imprimés, table des matières et index',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30 min',
   order: 12,
   parent: 'configuration',
@@ -753,7 +753,7 @@ links: {
 }
 ```
 
-- **Liens concernés** : seules les adresses `http:` et `https:` sont traitées. Les liens `mailto:`, `tel:` et les liens internes restent inchangés. Les liens automatiques (`<https://…>`) et les URL nues sont déjà lisibles sur la page et considérés comme du texte ordinaire.
+- **Liens concernés** : seules les adresses `http:` et `https:` sont traitées. Les liens `mailto:`, `tel:` et les liens internes restent inchangés. Les URL nues sont déjà lisibles sur la page et considérées comme du texte ordinaire. Un lien automatique (`<https://…>`, lu depuis postext 1.119) est un lien dont le texte est égal à son URL : `visibleUrls` s’y applique.
 - **Emplacements** : paragraphes, listes, citations en bloc et encadrés. Les titres (repris dans la table des matières et les titres courants) et les notices bibliographiques (dont les DOI et URL suivent `citations.bibliography.doi`) demeurent intacts. Un lien figurant dans une note de bas de page imprime son adresse entre parenthèses quelle que soit la valeur de `print`, une note ne pouvant contenir d’appel vers une autre note.
 - **Une configuration par édition** : une maison d’édition conserve généralement `print: 'none'` pour les versions numériques et active `print: 'notes'` avec `show: 'both'` pour le tirage papier, à partir d’un manuscrit Markdown unique.
 - **Export PDF** : chaque code QR est tracé en vectoriel et cliquable vers l’URL cible. En PDF balisé, il devient un élément `Figure` imbriqué dans un `Link`, avec l’adresse comme texte de remplacement.
@@ -956,8 +956,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Rappel de tête répété en haut des colonnes suivantes lorsqu’un bloc est fractionné : numéro et intitulé suivis de <code>mark</code>, en italique, sans points de conduite ni folio (dans une rangée de partie, la mention s’intègre à <code>{'{titleText}'}</code> avec la typographie de la maquette, et <code>{'{pageNumber}'}</code> reste vide). Par défaut, <code>mark</code> reprend la mention de suite propre à la langue du livre : <em>(cont.)</em> en anglais, espagnol, catalan et portugais, <em>(suite)</em> en français, <em>(Forts.)</em> en allemand, <em>(segue)</em> en italien, <em>（续）</em> en chinois, <em>（続き）</em> en japonais, <em>(تابع)</em> en arabe, <em>(συνέχεια)</em> en grec, <em>(продолжение)</em> en russe. Une mention débutant par un caractère pleine chasse est accolée sans espace. Ce rappel n’apparaît ni dans la navigation EPUB ni dans la table des matières d’un EPUB recomposable. À <code>false</code>, le bloc se coupe sans rappel.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>Apparence des listes de ressources imprimées par <code>:::toc&#123;of="…"&#125;</code>, par identifiant de type de ressource. Voir <a href="#listes-de-figures-et-de-tableaux">Listes de figures et de tableaux</a> ci-dessous. Depuis postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Listes de figures et de tableaux
+
+`toc.lists` met en forme les listes des figures, des tableaux et des autres ressources numérotées (voir [Format du document › Listes de figures et de tableaux](/fr/docs/document-format-directives#listes-de-figures-et-de-tableaux)), avec une entrée par identifiant de type de ressource. Chaque entrée accepte les champs d’un niveau de la table des matières (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, la typographie `number…`, `marginTop`, `marginBottom`), et tout champ non défini reprend la valeur du premier niveau de la table, sauf `numberWidth`, qui vaut `2.5em` par défaut pour que des numéros comme *10.12* tiennent. Un type sans entrée reçoit le même repli. Deux champs sont propres aux listes :
+
+- **`label`** : `'number'` (par défaut) imprime le numéro seul dans la colonne des numéros ; `'prefixed'` le fait précéder du préfixe de légende du type (*Figure 1.2*), ce qui demande en général un `numberWidth` plus large.
+- **`caption`** : `'full'` (par défaut) imprime la légende entière quand la ressource n’a pas de légende courte (`listCaption`) ; `'sentence'` n’en imprime que la première phrase.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+Les folios, les points de conduite et les blocs `keep` des listes suivent `toc.pageNumber`, `toc.leader` et `toc.groups`, comme la table des matières. Dans le Sandbox, **Titres et table des matières → Table des matières → Listes de ressources** présente une carte par type.
 
 Les folios affichés reflètent toujours la pagination réelle. `buildDocument()` exécute automatiquement jusqu’à trois passes supplémentaires lorsqu’un document contient `:::toc` afin de stabiliser la pagination. Dans une composition chapitre par chapitre, l’hôte fournit le plan complet du livre via `PostextContent.outline` — en combinant `contentOutline()` (titres et parties extraits du texte) et `outlineFromDoc()` (enrichi des folios après mise en page) — et ne recalcule le chapitre contenant la table des matières que lorsque `outlineKey()` varie. Chaque entrée de titre expose le `number` imprimé ainsi que son `counter` numérique brut après un éventuel `startAt`, pratique pour les listes d’interface de l’hôte.
 

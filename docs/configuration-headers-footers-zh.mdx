@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: '页眉与页脚',
   description: '通过 Postext 统一的定位模型，为奇数页、偶数页与章首页配置书眉、页码、线条、方框、图像与矢量路径',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
-  readingTime: '21分钟',
+  lastUpdated: '2026-12-11',
+  readingTime: '53分钟',
   order: 6,
   parent: 'configuration',
   plainSummary: "本页介绍如何配置书籍每页顶部、底部及外侧页边距中的书眉、页脚与版面装饰。你可以将页码、书名、章节标题等动态占位符，与线条、背景框、图像及自定义矢量路径自由组合。通过奇偶页与页面角色筛选，左右两页和章首页都能各自呈现恰当的版面信息。所有页眉与页脚均排布在既有页边距之内，绝不会挤占正文版心空间。",
@@ -798,6 +798,26 @@ PDF 后端会像普通插图一样嵌入该资源（带有印刷母版的 SVG �
 </table>
 
 路径在画布、PDF、HTML 阅读器与固定版式 EPUB 中均作为真矢量图形输出；在带标签 PDF 中标为版面工件（artifact），在流式 EPUB 中与其他版面装饰一并略去。交互点击检测仅响应实际着墨的图形区域，而非空白外框。遇到未定义的属性键时报告 `unknownConfigKey`。当前版本暂不支持路径旋转。
+
+### 可点击链接
+
+所有定位设计元素（`text`、`image`、`box`、`rule` 和 `path`）均支持可选的 `link` 属性，使其在 HTML、固定版式 EPUB、PDF 及交互式预览器（Sandbox、`postext-viewer` 和 Folio）中可点击。
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **外部链接：** 支持 `https:`、`http:`、`mailto:`、`tel:` 和 `ftp:`（HTML 中还支持相对地址）。`javascript:`、`data:`、`file:` 等不安全协议会被忽略并报告 `unknownConfigValue`。
+- **内部跳转：** 使用 `#` 指向任意锚点 ID（`#sec-intro`、`#box-safety`、`#ref-key` 或资源 ID 如 `#fig-map`）。设置 `link: '#toc'` 会自动跳转到文档或整书的第一个 `:::toc` 块；如果文档已显式定义 `{#toc}` 锚点（例如 `# 目录 {#toc}`），则优先跳转到显式锚点。
+- **占位符：** `link` 支持与 `content` 相同的占位符，例如在章首或版面模板中使用 `link: '{attr.url}'` 或 `link: '#{attr.section}'`；展开为空时不生成链接。
+- **图片继承：** 未单独设置 `link` 的 `DesignImageElement` 会自动继承所引用图片资源的 `Resource.link`；在元素上设置 `link` 可覆盖之。
+- **输出与无障碍：** HTML 与固定版式 EPUB 会用 `<a class="pt-design-link">` 包裹元素且不影响排版坐标；PDF 会输出 `/Link` 注释（URI 动作或内部 `/Dest`），并在开启 `accessible: true` 时为内容型文本或图像添加 `Link` 结构标签。在 Sandbox 中可在各元素卡片的**链接**字段直接编辑。
 
 ### 元素定位
 

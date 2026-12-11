@@ -30,7 +30,7 @@
 import { paintScoreBody } from './scoreRender.js';
 import { type PDFImage, type PDFEmbeddedPage, PDFHexString } from 'pdf-lib';
 import { type VDTBlock, uncroppedPictureBox } from 'postext';
-import { LinkRegistry, pdfUri, refTarget } from '../structure/links.js';
+import { LinkRegistry, pdfUri, refTarget, canPdfLink, addHrefAnnotation } from '../structure/links.js';
 import { FontCache } from '../../fontCache.js';
 import { type PageCtx, type PdfMatrix, quarterTurnMatrix, pushFrame, colorFromHex, pushClipRect, popClip, outerRectMap, fillRectPx, popFrame } from '../primitives.js';
 import { type StructElem, tagContent, tagArtifact } from '../structure/tagging.js';
@@ -146,6 +146,11 @@ export function renderResourceBlock(
         const elem = owner?.child('Link');
         linkRegistry.addUriLink(ctx.page, box, uri, elem ? { elem, contents: `${figureAlt(rb)} (${video.link})` } : undefined);
       }
+    }
+    // Clickable bitmap/SVG image link (`Resource.link` or per-embed `link`, #1948).
+    if (!video && rb.href && linkRegistry && canPdfLink(rb.href)) {
+      const elem = owner?.child('Link');
+      addHrefAnnotation(ctx, { x: bx, y: by, width: bw, height: bh }, rb.href, linkRegistry, elem ? { elem, contents: `${figureAlt(rb)} (${rb.href})` } : undefined);
     }
     // A figure's labels, over the picture (#860).
     if (rb.labels) paintFigureLabels(ctx, block, rb, bx, by, fontCache, linkColor, linkRegistry, structure);

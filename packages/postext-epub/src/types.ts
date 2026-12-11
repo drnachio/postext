@@ -299,6 +299,14 @@ export interface EpubLandmark {
   href: string;
 }
 
+/** A list of the navigation document other than the contents (#1949). */
+export interface EpubNavList {
+  /** `epub:type`: `loi`, `lot` or `lov`. */
+  type: 'loi' | 'lot' | 'lov';
+  label: string;
+  items: EpubPageTarget[];
+}
+
 /** Accessibility metadata (EPUB Accessibility 1.1, schema.org terms). */
 export interface EpubAccessibility {
   accessModes: string[];
@@ -321,6 +329,10 @@ export interface EpubPublication {
   toc: EpubNavPoint[];
   pageList: EpubPageTarget[];
   landmarks: EpubLandmark[];
+  /** The lists of illustrations, tables and videos the book prints
+   *  (`:::toc{of}`, #1949), written in the navigation document as `nav`
+   *  elements of that type, hidden like the landmarks. */
+  lists?: EpubNavList[];
   pageProgression: 'ltr' | 'rtl';
   /** A reflowable book set in vertical lines (Chinese, Japanese): the
    *  package names its writing mode (`primary-writing-mode`), which some

@@ -62,7 +62,7 @@ Dans Postext Markdown, votre prose reste pure et lisible, tandis que la structur
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Imprime la table des matières à cet emplacement : titres des niveaux retenus (avec numéro, folio et éventuellement auteurs du chapitre) et pages de partie, mis en forme selon les réglages <code>toc</code>. Renommer, déplacer ou renuméroter un chapitre met aussitôt la table à jour.</td>
+      <td>Imprime la table des matières à cet emplacement : titres des niveaux retenus (avec numéro, folio et éventuellement auteurs du chapitre) et pages de partie, mis en forme selon les réglages <code>toc</code>. Renommer, déplacer ou renuméroter un chapitre met aussitôt la table à jour. Avec <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>), la directive imprime à la place une liste des figures, des tableaux ou de tout autre type de ressource numérotée. Voir <a href="#listes-de-figures-et-de-tableaux">plus bas</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -637,6 +637,28 @@ Deux attributs permettent d’adapter localement une table sans toucher à la co
 ```
 
 Les folios affichés reflètent toujours la pagination réelle. Lorsqu’un document autonome change de foliotage en cours de route (comme avec `:::numbering` après les liminaires), le moteur effectue automatiquement une passe supplémentaire jusqu’à stabilisation des numéros. Dans les aperçus par chapitre du Sandbox, la directive récupère quant à elle le sommaire complet du livre hôte. Voir [Table des matières](/fr/docs/configuration-notes-references#table-des-matières) dans la référence de configuration.
+
+#### Listes de figures et de tableaux
+
+`:::toc{of="figure"}` imprime une liste des figures au lieu de la table des matières : une entrée par ressource numérotée de ce type, dans l’ordre de lecture, avec son numéro, sa légende, les points de conduite et la page où la ressource a été placée (et non la page qui la cite). `of` accepte tout identifiant de type de ressource — `table`, `video`, `example` ou un type que vous avez défini —, si bien qu’un livre peut porter une liste des figures, une liste des tableaux et une liste des cartes, chacune sous son propre titre. Une liste séparée par des virgules (`of="figure,map"`) réunit plusieurs types dans une seule liste, toujours dans l’ordre de lecture. Depuis postext 1.119.
+
+```md
+# List of figures {style="front-matter" toc="false"}
+
+:::toc{of="figure"}
+
+# List of tables {style="front-matter" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **Ce qui entre dans la liste.** Une ressource prend place dans la liste là où le texte la cite pour la première fois (`:ref` ou `::resource`), c’est-à-dire là où son numéro est compté ; une ressource que le texte ne cite jamais ne se trouve sur aucune page et reste hors de la liste. Un type dont le `numberingTemplate` vaut `''` liste ses ressources sans numéro. Dans un livre composé chapitre par chapitre, la liste voit les ressources de tous les chapitres, comme la table des matières voit tous les titres.
+- **La légende imprimée.** La légende courte pour les listes l’emporte : `listCaption` sur la ressource, `short="…"` sur la ligne `::caption[…]` d’une figure (`::caption[The harbour at dawn, seen from the lighthouse gallery]{short="The harbour at dawn"}`) ou `listCaption="…"` sur la ligne d’ouverture `:::figure`. À défaut, la liste imprime la légende entière, ou seulement sa première phrase avec `caption="sentence"`. Les renvois de la légende impriment leur libellé (*Fig. 1.2*), les formules s’impriment telles qu’elles sont écrites, et les citations comme les appels de note sont omis.
+- **La colonne des numéros.** Par défaut, elle ne contient que le numéro (*1.2*) ; `label="prefixed"` le fait précéder du préfixe de légende du type (*Figure 1.2*).
+- **Regroupement par chapitre.** `keep="1"` place le titre de chaque chapitre au-dessus de ses ressources, en ligne de tête sans folio, et maintient chaque bloc dans une seule colonne, comme `keep` dans la table des matières ; un chapitre sans ressource listée n’imprime pas de tête.
+- **Liens et sorties.** Chaque entrée renvoie à sa ressource dans la visionneuse HTML, le PDF et l’EPUB. Un PDF balisé émet chaque liste comme un `TOC` distinct ; un EPUB l’ajoute au document de navigation sous la forme d’une liste `loi` (figures et autres images), `lot` (tableaux) ou `lov` (vidéos), avec son repère, pour que les systèmes de lecture puissent la proposer.
+- **Mise en forme.** Chaque liste adopte l’apparence du premier niveau de la table des matières tant que [`toc.lists`](/fr/docs/configuration-notes-references#listes-de-figures-et-de-tableaux) ne règle pas les listes d’un type ; `label` et `caption` sur la directive l’emportent sur cette configuration.
+- **Avertissements.** Une ressource listée sans légende n’imprime que son numéro et sa page et déclenche `listCaptionMissing` ; une légende courte plus longue que la légende déclenche `listCaptionLonger`. Les deux pointent sur la ligne `:::toc`.
 
 ### `:::index`
 

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integration: Server und Pipelines',
   sidebarTitle: 'Server und Pipelines',
-  description: 'Postext außerhalb des Browsers einsetzen: Kapitel in Node mit @napi-rs/canvas setzen, Korrekturseiten als Bild oder SVG-Overlay erzeugen, PDF, EPUB, Word und InDesign exportieren, Builds über die CLI mit --json, Python oder Rust automatisieren, Pipelines mit postext check absichern und getrennte Buchteile zusammenführen.',
+  description: 'Postext außerhalb des Browsers einsetzen: Kapitel in Node setzen und dabei mit HarfBuzz aus den Schriftdateien messen, Korrekturseiten als Bild oder SVG-Overlay erzeugen, PDF, EPUB, Word und InDesign exportieren, Builds über die CLI mit --json, Python oder Rust automatisieren, Pipelines mit postext check absichern und getrennte Buchteile zusammenführen.',
   lang: 'de',
   lastUpdated: '2026-12-10',
   readingTime: '18 min',
   order: 67,
   parent: 'integration',
-  plainSummary: "Diese Seite richtet sich an Entwicklerinnen und Entwickler, die Buchdateien auf einem Server oder in einer Build-Pipeline statt im Browser erzeugen möchten. Sie erfahren, wie Sie Kapitel in Node mit Skia setzen, Korrekturansichten mit Anmerkungen und Notizen Ihres Redaktionssystems ausgeben und aus demselben Satzspiegel druckfertige PDFs sowie EPUB-, Word- und InDesign-Dateien exportieren. Außerdem lernen Sie die Kommandozeile von Postext sowie deren Anbindungen für Python und Rust kennen, um Qualitätsprüfungen und Exporte zu automatisieren. Schließlich zeigt die Anleitung, wie Sie fehlerhafte Builds automatisch anhalten und getrennt bearbeitete Buchteile wieder sauber zu einem Gesamtwerk zusammenführen.",
+  plainSummary: "Diese Seite richtet sich an Entwicklerinnen und Entwickler, die Buchdateien auf einem Server oder in einer Build-Pipeline statt im Browser erzeugen möchten. Sie erfahren, wie Sie Kapitel in Node setzen, Korrekturansichten mit Anmerkungen und Notizen Ihres Redaktionssystems ausgeben und aus demselben Satzspiegel druckfertige PDFs sowie EPUB-, Word- und InDesign-Dateien exportieren. Außerdem lernen Sie die Kommandozeile von Postext sowie deren Anbindungen für Python und Rust kennen, um Qualitätsprüfungen und Exporte zu automatisieren. Schließlich zeigt die Anleitung, wie Sie fehlerhafte Builds automatisch anhalten und getrennt bearbeitete Buchteile wieder sauber zu einem Gesamtwerk zusammenführen.",
 };
 
 # Server und Pipelines
@@ -18,7 +18,7 @@ export const metadata = {
 
 Für den Einsatz außerhalb des Browsers stehen zwei Wege offen:
 
-- **Die Bibliotheken in Node (sowie Bun und Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` und `postext-idml` arbeiten serverseitig, sobald der Engine ein Canvas zum Vermessen von Text zur Verfügung steht. Ein eigenes Backend-Skript liest Ihre Datensätze direkt aus der Datenbank, setzt die Kapitel und erzeugt genau das gewünschte Ergebnis: korrigierte Seitenbilder, ein druckfertiges PDF oder einen individuellen Prüfbericht.
+- **Die Bibliotheken in Node (sowie Bun und Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` und `postext-idml` arbeiten serverseitig, sobald Sie `measureWithFontFiles()` aufrufen, das Text mit HarfBuzz aus den Schriftdateien misst. Ein eigenes Backend-Skript liest Ihre Datensätze direkt aus der Datenbank, setzt die Kapitel und erzeugt genau das gewünschte Ergebnis: korrigierte Seitenbilder, ein druckfertiges PDF oder einen individuellen Prüfbericht.
 - **Die Kommandozeile `postext`.** Eine eigenständige ausführbare Datei für jedes Betriebssystem, die bereits die gesamte Engine, alle Exporter, den Seitenrenderer und die Standardschriften bündelt. Sie verarbeitet `.postext`-Bundles, Buchordner oder lose Markdown-Dateien, erzeugt PDF, HTML, EPUB, Seitenbilder, Word und IDML, prüft die Satzqualität und liefert strukturierte JSON-Berichte. Die offiziellen Pakete für Python und Rust steuern im Hintergrund genau diese ausführbare Datei.
 
 <table>
@@ -57,10 +57,25 @@ Beide Wege nutzen exakt dieselbe Engine wie die [Sandbox](/de/sandbox) und der [
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Die Engine vermisst Textglyphen auf einem `OffscreenCanvas`. Da Node von Haus aus keines mitbringt, stellen Sie es vor dem ersten Build über `@napi-rs/canvas` bereit – das ist derselbe Skia-Renderer, auf dem auch die Kommandozeile aufbaut (Version 1.0.13 in `postext` 1.112.0):
+Postext misst Text mit HarfBuzz aus den Schriftdateien, genauso wie der Browser, der Layout-Worker und die Kommandozeile, sodass ein Kapitel auf jeder Maschine in dieselben Zeilen bricht. Node hat kein Canvas; rufen Sie daher vor dem ersten Build einmal `measureWithFontFiles()` aus `postext/shaping` auf. Die Funktion lädt das WebAssembly-Binary von HarfBuzz, das neben dem Modul ausgeliefert wird, und setzt an seine Stelle ein Canvas, das nur misst. Übergeben Sie ihr anschließend die Schriften. `loadBundleFonts(bundle)` reicht die Schnitte eines Bundles weiter; für andere Dateien rufen Sie `noteMeasuredFace(family, weight, style, bytes)` mit den TrueType- oder OpenType-Bytes auf (entpacken Sie `.woff2` vorher mit `decompressWoff2`, ebenfalls aus `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+Eine Familie ohne Datei wird mit einem halben Geviert pro Zeichen gesetzt, und `measureWithFontFiles` warnt für jede solche Familie einmal (mit `onUnmeasuredFont` sammeln Sie sie ein). [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten) verwenden Feature-Familien wie `EB Garamond@onum`; sie werden aus den Dateien ihrer Basisfamilie mit den angewandten Features gemessen, und `loadBundleFonts` vermerkt die Feature-Familien, die die Konfiguration des Bundles nutzt.
+
+**Seiten zeichnen.** Seitenbilder brauchen weiterhin ein Canvas. Installieren Sie `@napi-rs/canvas`, den Skia-Renderer, mit dem die Kommandozeile zeichnet, und stellen Sie `OffscreenCanvas` per Polyfill bereit, bevor Sie `measureWithFontFiles()` aufrufen. Die Funktion misst dann über den Kontext dieses Canvas, statt ein eigenes einzusetzen, und die Zeilenumbrüche bleiben gleich:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-Die Engine legt ihren Messkontext erst beim allerersten Messvorgang an. Dieser Polyfill muss daher lediglich vor dem ersten Aufruf von `buildDocument` ausgeführt werden – nicht zwingend vor den Modulimporten.
+Skia zeichnet nur Schnitte, die mit `GlobalFonts.register(bytes, family)` oder `GlobalFonts.registerFromPath(path, family)` registriert wurden. Registrieren Sie jede Familie, die auf den Seiten vorkommt. Die folgenden Punkte ändern die Glyphen, die Skia zeichnet, nicht die Zeilenumbrüche:
 
-**Schriften registrieren.** Skia misst ausschließlich Schriftschnitte, die ausdrücklich registriert wurden. Melden Sie jeden im Buch verwendeten Schnitt über `GlobalFonts.register(bytes, family)` oder `GlobalFonts.registerFromPath(path, family)` unter genau dem Familiennamen an, den Ihre Konfiguration erwartet, und beachten Sie dabei folgende Besonderheiten von Skia:
-
-- Skia verarbeitet TrueType- (`.ttf`) und OpenType-Schriften (`.otf`). Liegt ein Schnitt als WOFF2 vor, entpacken Sie ihn vorab mit `decompressWoff2` aus `postext-pdf`.
-- Standardmäßig lädt `@napi-rs/canvas` zusätzlich alle auf dem Rechner installierten Systemschriften – es sei denn, die Umgebungsvariable `DISABLE_SYSTEM_FONTS_LOAD` ist bereits beim Import gesetzt. Die Kommandozeile aktiviert dieses Flag immer, damit der Umbruch auf jeder Maschine reproduzierbar bleibt. Übernehmen Sie das für Ihre Skripte (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): Fehlt eine Schrift im Bundle, fällt das sofort durch eine klare Ersatzschrift auf, statt dass der Server unbemerkt auf eine lokal installierte Schrift zurückgreift.
-- Während Browser Schriftstärke und Kursivstellung aus der `@font-face`-Regel lesen, entnimmt Skia diese Metadaten direkt den internen Tabellen der Schriftdatei. Stimmen diese internen Flags nicht mit dem gewünschten Schnitt überein, landet der Schnitt unter dem falschen Gewicht oder Stil. Die Kommandozeile korrigiert solche Kopfdaten automatisch; in einem eigenen Node-Skript sollten Sie sauber gepflegte Schriftdateien bereitstellen.
-- In CSS-Font-Kurzschreibweisen wertet Skia nur Gewichte in vollen Hunderterschritten korrekt aus. Zwischengewichte wie `450` oder `550` werden in einem einfachen Node-Skript falsch gemessen (die Kommandozeile rechnet sie vor der Übergabe an Skia um).
-- Eine [Ziffernart](/de/docs/configuration-fonts-colors-viewers#ziffernarten) setzt ihren Text über eine synthetische Feature-Familie (etwa `EB Garamond@onum`). Da Skia beim Messen keine OpenType-Features auswertet, erzeugen Sie mit `freezeFontFeatures(bytes, features)` eine vorbereitete Kopie des Schnitts und registrieren diese unter genau jenem Feature-Familiennamen.
+- Skia verarbeitet TrueType- (`.ttf`) und OpenType-Schriften (`.otf`). Liegt ein Schnitt als WOFF2 vor, entpacken Sie ihn vorab mit `decompressWoff2`.
+- Standardmäßig lädt `@napi-rs/canvas` zusätzlich alle auf dem Rechner installierten Systemschriften, es sei denn, die Umgebungsvariable `DISABLE_SYSTEM_FONTS_LOAD` ist bereits beim Import gesetzt. Die Kommandozeile setzt dieses Flag; tun Sie das auch in Ihren Skripten (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), damit eine im Bundle fehlende Schrift als klare Ersatzschrift auffällt und nicht als die Schrift, die zufällig auf einem Server installiert ist.
+- Während Browser Schriftstärke und Kursivstellung aus der `@font-face`-Regel lesen, entnimmt Skia diese Angaben den internen Tabellen der Schriftdatei. Stimmen diese internen Flags nicht mit dem gewünschten Schnitt überein, landet der Schnitt unter dem falschen Gewicht oder Stil. Die Kommandozeile korrigiert solche Kopfdaten; in einem eigenen Skript sollten Sie saubere Schriftdateien bereitstellen.
+- Skia wendet beim Zeichnen von Canvas-Text keine OpenType-Features an. Für eine Feature-Familie wie `EB Garamond@onum` erzeugen Sie mit `freezeFontFeatures(bytes, features)` einen Schnitt, in den die Features fest eingebaut sind, und registrieren ihn unter genau diesem Feature-Familiennamen.
 
 **Bilder registrieren.** Der Canvas-Renderer zeichnet jede Abbildung anhand des Bildobjekts, das unter ihrer `fileId` hinterlegt ist. Dekodieren Sie jede Grafik mit `loadImage` aus `@napi-rs/canvas` und melden Sie sie über `registerResourceImage(fileId, image, { vector })` an. Fehlt eine Registrierung, erscheint ein Platzhalter und `onWarning` meldet `missingImage`. Bei einfarbig gedruckten Büchern liefert `diagramInkHex(config)` (aus `postext/bundle`) den konfigurierten Farbwert – oder `null`, wenn kein Einfarbendruck aktiv ist –, sodass Sie das Markup jedes SVG vor dem Dekodieren mit `applySingleInkToSvg(svgText, ink)` einfärben können, genau wie die CLI. Da sich der SVG-Renderer von Skia leicht von einem Browser unterscheidet (und die CLI einige Sonderfälle abfängt), lohnt sich bei SVG-lastigen Werken ein kurzer Kontrollblick gegen `postext image`, bevor Sie sich blind auf ein eigenes Node-Skript verlassen.
 
-**Browser-spezifische Helfer.** `renderPage` erzeugt sein `<canvas>` über `document.createElement`; legen Sie in Node stattdessen selbst ein Skia-Canvas an und übergeben Sie es an `renderPageToCanvas`. Ebenso richten sich `loadBundleFonts` und `registerBundleImages` an Browser-APIs – registrieren Sie Schriften und Bilder aus einem Bundle in Node wie oben beschrieben direkt bei Skia. `prepareFonts` hat ohne den Schriftbestand eines Browsers keine Wirkung und meldet schlicht jeden Schnitt als geladen. Und da ein Server keine Benutzeroberfläche reaktionsfähig halten muss, rufen Sie `buildDocument` direkt auf, statt einen Layout-Worker zu starten.
+**Browser-spezifische Helfer.** `renderPage` erzeugt sein `<canvas>` über `document.createElement`; legen Sie in Node stattdessen selbst ein Skia-Canvas an und übergeben Sie es an `renderPageToCanvas`. In Node übergibt `loadBundleFonts` die Schnitte eines Bundles nur an die Messung, und `registerBundleImages` richtet sich an Browser-APIs: Registrieren Sie Schriften und Bilder aus einem Bundle selbst bei Skia, wie oben beschrieben. `prepareFonts` hat ohne den Schriftbestand eines Browsers keine Wirkung und meldet schlicht jeden Schnitt als geladen. Und da ein Server keine Benutzeroberfläche reaktionsfähig halten muss, rufen Sie `buildDocument` direkt auf, statt einen Layout-Worker zu starten.
 
 **Einzelkapitel oder gesamtes Buch.** `buildDocument({ markdown, resources }, config)` setzt ein einzelnes Kapitel isoliert: Die Seitenzählung beginnt bei 1, und alle Zähler starten bei null. `buildBundle(bundle)` hingegen setzt alle Kapitel der Reihe nach und führt Seitenzahlen, Überschriften- und Abbildungszähler sowie die Parität von rechten und linken Seiten fort; zurück kommt ein `VDTDocument` pro Kapitel. Greifen Sie zu `buildBundle`, sobald Ihre Prüfausgaben die echten Seitennummern des fertigen Buchs tragen sollen. In der Kommandozeile entspricht `--chapters` dem isolierten Einzelkapitel-Aufruf von `buildDocument`.
 
@@ -102,13 +114,13 @@ Das folgende Skript öffnet ein `.postext`-Bundle sowie eine JSON-Datei mit gesp
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. OffscreenCanvas für die Engine bereitstellen, noch vor dem ersten Build.
+// 1. OffscreenCanvas zum Zeichnen bereitstellen, dann aus den Schriftdateien messen.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. Bundle öffnen und Schriften sowie Bilder bei Skia registrieren.
+// 2. Bundle öffnen: Schriften gehen an die Messung und an Skia, Bilder an Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

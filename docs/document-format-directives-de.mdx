@@ -62,7 +62,7 @@ Direktiven sind Block-Befehle, die als `:::name` oder `:::name{attrs}` auf einer
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Gibt hier das Inhaltsverzeichnis aus: ein Eintrag pro Überschrift der konfigurierten Ebenen (Titel, Nummer, Seitenzahl und optional Kapitelautoren) sowie Trennzeilen für Buchteile gemäß Ihrer <code>toc</code>-Konfiguration. Das Verzeichnis folgt jeder Änderung automatisch – wenn Sie Kapitel umbenennen, verschieben oder neu nummerieren, ziehen alle Einträge mit.</td>
+      <td>Gibt hier das Inhaltsverzeichnis aus: ein Eintrag pro Überschrift der konfigurierten Ebenen (Titel, Nummer, Seitenzahl und optional Kapitelautoren) sowie Trennzeilen für Buchteile gemäß Ihrer <code>toc</code>-Konfiguration. Das Verzeichnis folgt jeder Änderung automatisch – wenn Sie Kapitel umbenennen, verschieben oder neu nummerieren, ziehen alle Einträge mit. Mit <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>) gibt die Direktive stattdessen ein Verzeichnis der Abbildungen, der Tabellen oder eines anderen nummerierten Ressourcentyps aus. Siehe <a href="#verzeichnisse-der-abbildungen-und-tabellen">unten</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -638,6 +638,28 @@ Direkt an der Direktive lassen sich zwei Vorgaben überschreiben:
 ```
 
 Die Seitenzahlen entsprechen stets den tatsächlich gedruckten Marken des Dokuments. Ein alleinstehendes Dokument durchläuft automatisch so viele Satzdurchgänge, bis sich keine Seitenzahl mehr verschiebt (bei einem Neustart mit `:::numbering` nach der Titelei genügt ein zusätzlicher Lauf); einzelne Kapitelvorschauen in der Sandbox erhalten dagegen die Gesamtgliederung vom Host. Siehe [Inhaltsverzeichnis](/de/docs/configuration-notes-references#inhaltsverzeichnis).
+
+#### Verzeichnisse der Abbildungen und Tabellen
+
+`:::toc{of="figure"}` gibt anstelle des Inhaltsverzeichnisses ein Abbildungsverzeichnis aus: einen Eintrag je nummerierter Ressource dieses Typs in Lesereihenfolge, mit Nummer, Legende, Punktlinie und der Seite, auf der die Ressource steht (nicht der Seite, die auf sie verweist). `of` nimmt jede Ressourcentyp-ID an – `table`, `video`, `example` oder einen eigenen Typ –, sodass ein Buch ein Abbildungs-, ein Tabellen- und ein Kartenverzeichnis führen kann, jedes unter eigener Überschrift. Eine kommagetrennte Liste (`of="figure,map"`) fasst mehrere Typen in einem Verzeichnis zusammen, weiterhin in Lesereihenfolge. Seit postext 1.119.
+
+```md
+# List of figures {style="front-matter" toc="false"}
+
+:::toc{of="figure"}
+
+# List of tables {style="front-matter" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **Was aufgenommen wird.** Eine Ressource erscheint im Verzeichnis an der Stelle, an der der Text zum ersten Mal auf sie verweist (`:ref` oder `::resource`); dort wird auch ihre Nummer gezählt. Eine Ressource, auf die der Text nie verweist, steht auf keiner Seite und bleibt draußen. Ein Typ, dessen `numberingTemplate` `''` ist, führt seine Ressourcen ohne Nummer auf. In einem kapitelweise gesetzten Buch sieht das Verzeichnis die Ressourcen aller Kapitel, so wie das Inhaltsverzeichnis jede Überschrift sieht.
+- **Die gedruckte Legende.** Vorrang hat die Kurzlegende für Verzeichnisse: `listCaption` an der Ressource, `short="…"` in der Zeile `::caption[…]` einer Abbildung (`::caption[The harbour at dawn, seen from the lighthouse gallery]{short="The harbour at dawn"}`) oder `listCaption="…"` in der Eröffnungszeile `:::figure`. Fehlt sie, druckt das Verzeichnis die ganze Legende oder mit `caption="sentence"` nur deren ersten Satz. Querverweise in der Legende erscheinen mit ihrer Bezeichnung (*Abb. 1.2*), Formeln so, wie sie geschrieben sind; Literaturzitate und Fußnotenzeichen entfallen.
+- **Die Nummernspalte.** Standardmäßig steht dort nur die Nummer (*1.2*); `label="prefixed"` setzt das Legendenpräfix des Typs davor (*Abbildung 1.2*).
+- **Gruppierung nach Kapiteln.** `keep="1"` stellt den Titel jedes Kapitels als Kopfzeile ohne Seitenzahl über dessen Ressourcen und hält jede Gruppe in einer Spalte zusammen, wie `keep` im Inhaltsverzeichnis; Kapitel ohne aufgeführte Ressourcen erhalten keinen Kopf.
+- **Links und Ausgaben.** Jeder Eintrag verlinkt im HTML-Betrachter, im PDF und im EPUB auf seine Ressource. Ein getaggtes PDF gibt jedes Verzeichnis als eigenes `TOC` aus; ein EPUB nimmt es als Liste `loi` (Abbildungen und andere Bilder), `lot` (Tabellen) oder `lov` (Videos) samt Landmark in das Navigationsdokument auf, damit Lesesysteme es anbieten können.
+- **Gestaltung.** Jedes Verzeichnis übernimmt das Aussehen der ersten Inhaltsverzeichnisebene, bis [`toc.lists`](/de/docs/configuration-notes-references#verzeichnisse-der-abbildungen-und-tabellen) die Verzeichnisse eines Typs gestaltet; `label` und `caption` an der Direktive haben Vorrang vor dieser Konfiguration.
+- **Warnungen.** Eine aufgeführte Ressource ohne Legende erscheint nur mit Nummer und Seite und löst `listCaptionMissing` aus; eine Kurzlegende, die länger als die Legende ist, löst `listCaptionLonger` aus. Beide zeigen auf die Zeile `:::toc`.
 
 ### `:::index`
 

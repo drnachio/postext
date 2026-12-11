@@ -8354,5 +8354,69 @@
       "ru": "Курсор другого автора на странице"
     },
     "theme": "cms"
+  },
+  "Q265": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set Markdown from a GitHub README or an AI chat, with its pipe tables, images, --- breaks and reference links?",
+      "es": "¿Cómo compongo el Markdown de un README de GitHub o de un chat de IA, con sus tablas de barras, imágenes, saltos --- y enlaces de referencia?",
+      "ca": "Com componc el Markdown d'un README de GitHub o d'un xat d'IA, amb les taules de barres, les imatges, els salts --- i els enllaços de referència?",
+      "zh": "怎样排版来自GitHub README或AI聊天的Markdown，包括其中的竖线表格、图片、---分隔和引用式链接？",
+      "ar": "كيف أنضّد Markdown القادم من ملف README في GitHub أو من محادثة ذكاء اصطناعي، بجداوله ذات الأعمدة الرأسية وصوره وفواصل --- وروابطه المرجعية؟",
+      "ja": "GitHubのREADMEやAIチャットから来たMarkdownを、パイプ表・画像・---の区切り・参照リンクごと組むには？",
+      "pt": "Como componho o Markdown de um README do GitHub ou de um chat de IA, com as tabelas de barras, as imagens, as quebras --- e os links de referência?",
+      "fr": "Comment composer le Markdown d’un README GitHub ou d’un chat d’IA, avec ses tableaux à barres, ses images, ses séparations --- et ses liens de référence ?",
+      "de": "Wie setze ich Markdown aus einem GitHub-README oder einem KI-Chat, mit Pipe-Tabellen, Bildern, Trennern aus --- und Referenzlinks?",
+      "it": "Come compongo il Markdown di un README di GitHub o di una chat di IA, con le tabelle a barre, le immagini, le interruzioni --- e i link di riferimento?",
+      "el": "Πώς στοιχειοθετώ Markdown από ένα README του GitHub ή από μια συνομιλία με ΤΝ, με τους πίνακες με κάθετες, τις εικόνες, τις αλλαγές --- και τους συνδέσμους αναφοράς;",
+      "ru": "Как сверстать Markdown из README на GitHub или из ответа ИИ-чата — с таблицами через вертикальную черту, картинками, разделителями --- и ссылками-сносками?"
+    },
+    "index": {
+      "en": "GitHub-flavoured Markdown, setting",
+      "es": "Markdown de GitHub, composición del",
+      "ca": "Markdown de GitHub, composició del",
+      "zh": "GitHub风格Markdown的排版",
+      "ar": "Markdown بنكهة GitHub، تنضيده",
+      "ja": "GitHub形式のMarkdownを組む",
+      "pt": "Markdown do GitHub, composição do",
+      "fr": "Markdown GitHub, composition du",
+      "de": "GitHub-Markdown, Satz von",
+      "it": "Markdown di GitHub, composizione del",
+      "el": "Markdown του GitHub, στοιχειοθεσία",
+      "ru": "Markdown в стиле GitHub, вёрстка"
+    },
+    "theme": "output"
+  },
+  "Q266": {
+    "kind": "how",
+    "text": {
+      "en": "How do I print a list of figures and a list of tables?",
+      "es": "¿Cómo imprimo un índice de figuras y un índice de tablas?",
+      "ca": "Com imprimeixo un índex de figures i un índex de taules?",
+      "zh": "怎样排出图目录和表目录？",
+      "ar": "كيف أطبع قائمة بالأشكال وقائمة بالجداول؟",
+      "ja": "図版目次と表目次はどう組みますか？",
+      "pt": "Como imprimo uma lista de figuras e uma lista de tabelas?",
+      "fr": "Comment imprimer une table des figures et une table des tableaux ?",
+      "de": "Wie setze ich ein Abbildungsverzeichnis und ein Tabellenverzeichnis?",
+      "it": "Come stampo un elenco delle figure e un elenco delle tabelle?",
+      "el": "Πώς τυπώνω κατάλογο εικόνων και κατάλογο πινάκων;",
+      "ru": "Как напечатать список иллюстраций и список таблиц?"
+    },
+    "index": {
+      "en": "Figures and tables, lists of",
+      "es": "Índices de figuras y de tablas",
+      "ca": "Índexs de figures i de taules",
+      "zh": "图目录与表目录",
+      "ar": "قوائم الأشكال والجداول",
+      "ja": "図版目次と表目次",
+      "pt": "Listas de figuras e de tabelas",
+      "fr": "Tables des figures et des tableaux",
+      "de": "Abbildungs- und Tabellenverzeichnis",
+      "it": "Elenchi delle figure e delle tabelle",
+      "el": "Κατάλογοι εικόνων και πινάκων",
+      "ru": "Списки иллюстраций и таблиц"
+    },
+    "theme": "structure"
   }
 }

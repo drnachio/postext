@@ -2,7 +2,7 @@
 
 // The icon a warning shows in the Checks panel, by kind (#1276: split out
 // of WarningsPanel.tsx).
-import { Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle } from 'lucide-react';
+import { Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from 'lucide-react';
 import type { WarningPayload } from '../../warnings/types.js';
 
 export function iconFor(kind: WarningPayload['kind']) {
@@ -116,6 +116,8 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'indexSeeUnknown':
     case 'indexRangeUnclosed':
     case 'indexReadingMissing':
+    case 'listCaptionMissing':
+    case 'listCaptionLonger':
     case 'chipOverlap':
     case 'numberingInvalidFormat':
     case 'numberingInvalidStartAt':
@@ -161,11 +163,15 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'videoWithoutUrl':
     case 'videoUrlInvalid':
     case 'missingImage':
+    case 'gfmImageUnresolved':
+    case 'gfmInlineImage':
     case 'svgFontUnavailable':
     case 'svgFontsTooLarge':
       return Image;
     case 'storageUnavailable':
       return Database;
+    case 'gfmConverted':
+      return Info;
     case 'chapterFrontmatterIgnored':
       return FileText;
     case 'fontFamilyStack':

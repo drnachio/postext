@@ -52,7 +52,7 @@ function paintComposedItems(
       // The decoration at layer 0, and its connectors over the frames
       // (#1076) after them.
       const decoration = item.kind === 'over' ? decorationOver(vdtPage.composed?.decoration) : decorationUnder(vdtPage.composed?.decoration);
-      if (withDecoration && decoration) renderHeaderFooterSlot(ctx, decoration, fontCache, resourceCtx.images, mark);
+      if (withDecoration && decoration) renderHeaderFooterSlot(ctx, decoration, fontCache, resourceCtx.images, mark, { linkRegistry: resourceCtx.linkRegistry });
       continue;
     }
     paintFrameItem(ctx, item, fontCache, resourceCtx, structure);

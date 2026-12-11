@@ -42,8 +42,6 @@ Postext publishes identical code and version numbers on both npm and [JSR](https
   </tbody>
 </table>
 
-Every package is released at the engine's version, so the pieces of a project match by number: `postext` 1.118.0 goes with `postext-pdf` 1.118.0, `postext-epub` 1.118.0 and the rest. Each library names that engine release as a peer dependency, and the package manager warns when they don't match.
-
 ```bash
 # From npm
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 When installing from JSR, import using the JSR package names: `import { buildDocument } from '@postext/postext'`, and `postext/worker` becomes `@postext/postext/worker`. Examples throughout these docs use the npm names. Note that the ICC color profiles (`postext/icc/*`) are published only on npm.
 
 - **Citations with npm and Bun.** Running `npx jsr add` or `bunx jsr add` installs `@postext/postext` as an alias for `@jsr/postext__postext`. Because `@postext/citeproc` also depends on `@jsr/postext__postext`, npm and Bun can end up loading two separate copies of the engine. When that happens, `@postext/citeproc/register` registers the citation engine only in citeproc's copy, leaving citations unformatted in documents built with the other copy. To avoid this under npm or Bun, import the engine directly from `@jsr/postext__postext`. Deno and pnpm deduplicate the package automatically and need no workaround.
-- **Running outside a browser.** Postext measures text using `OffscreenCanvas`. Node, Bun, and Deno do not provide one built in, so supply a canvas implementation—such as `@napi-rs/canvas`—and register the fonts your book uses before calling `buildDocument` for the first time:
+- **Running outside a browser.** Postext measures text from the font files with HarfBuzz. Node, Bun, and Deno have no canvas: call `measureWithFontFiles()` from `postext/shaping` once before the first build, then hand it the fonts your book uses, with `loadBundleFonts(bundle)` for a bundle or `noteMeasuredFace` for single files (see [Server and pipelines](/en/docs/integration-server#node)):
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 You can import `postext-folio` in Node without error, though the 3D book viewer itself requires a browser to render.
@@ -419,6 +411,11 @@ Both arrays are omitted when empty. Every warning has a `kind` discriminator, an
       <td>The group splits across columns; when <code>toc.groups.continuation</code> is configured, each subsequent column opens with the group's header row and continuation mark.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>A resource listed by <code>:::toc&#123;of&#125;</code> lacks a caption (<code>resourceId</code>), or its <code>listCaption</code> is longer. Since postext 1.119.</td>
+      <td>Number and page alone, or the short caption.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>A float—a figure, table, strip (<code>resourceId</code>), or floated box—landed on a chapter opener page under <code>layout.openerFloats: 'warn'</code>. Reported once per float, pointing at the citing block (or the box) with its page. Since postext 1.28.</td>
       <td>The float stays on the opener page; setting <code>'avoid'</code> moves it to the first available slot afterward.</td>
@@ -635,6 +632,16 @@ Once a document is laid out, three query helpers let editors, inspectors, and cl
 
 All three read metadata stamped onto the VDT during layout. For incremental repaints, `composedPagePaintKey(page)` tells you whether a composed page's visual output matches its previous build. For the full taxonomy of source kinds, stable IDs, and partial relayout on composed pages, see [Composed pages › Source map](/en/docs/composed-pages#source-map).
 
+### How text is measured
+
+Postext measures each word from its face's font file with HarfBuzz, compiled to WebAssembly, the same way on the page, in a layout worker, in Node, and in the command line. A book therefore breaks into the same lines in every browser and on every operating system. Up to 1.118 the browser's canvas measured on the page and in the worker, and the command line measured with Skia; each used its own font engine, so a line could break one word earlier on one machine than on another.
+
+- **The engine needs each face's file.** `prepareFonts`, `buildDocumentWithFonts`, and `withLoadedFonts` hand it every file they can find: the files your `resolve` returns, those registered with `registerFontBytes` or `registerFontUrl`, a bundle's faces (`loadBundleFonts`), and the page's own `@font-face` rules when the style sheet can be read (a sheet served from another origin without CORS cannot). A face added only as a `FontFace` built in script gives the engine no file, so register its bytes or URL as well.
+- **A face with no file** is still measured by the canvas and listed in the report's `measuredByCanvas`. Its lines can differ from one browser to another.
+- **`buildDocument` on its own** measures the way the last of these calls set up. Called before any of them, it measures with the canvas.
+- **HarfBuzz's binary** (`harfbuzz.wasm`, 440 KB) loads once: from beside the `postext/shaping` module, then from the harfbuzzjs release on jsDelivr. Pass `harfbuzzWasm` (a URL, or the bytes) to load it from elsewhere. If it cannot load, the page measures with the canvas and says why on the console.
+- **`measure: 'canvas'`** (an option of `prepareFonts`, `buildDocumentWithFonts`, `loadBundleFonts`, and `createLayoutWorker`) keeps the browser's canvas, as up to 1.118. It stays for one release.
+
 ### Loading fonts before layout
 
 Typesetting depends on accurate glyph metrics from the moment layout begins. If a typeface has not finished loading when `buildDocument` runs, canvas text measurement silently falls back to a system font and produces wrong line breaks.
@@ -848,7 +855,7 @@ The `VDTDocument` returned by `build(...)` feeds every renderer directly: `rende
 - **A responsive main thread.** Parsing, text measurement, and every layout pass run inside the worker. The main thread only wakes up when the completed `VDTDocument` arrives.
 - **Last-wins cancellation.** `build(content, config, { signal })` wires an `AbortSignal` directly into the worker. Aborting rejects the main-thread promise with `AbortError`, while inside the worker the pipeline throws `BuildCancelledError` at the very next block checkpoint and stops immediately.
 - **Persistent measurement caching.** The worker owns a single `MeasurementCache` for its entire lifetime. Rebuilds sharing font, text, and width reuse cached line metrics, so editing one paragraph in a long book only re-measures the blocks whose inputs actually changed.
-- **Exact main-thread metrics.** Fonts transfer into the worker as zero-copy `ArrayBuffer`s and register on the worker's `FontFaceSet` via `new FontFace(...)`. Because the worker measures against the exact same canvas font engine, line breaks and column heights match the main thread byte for byte.
+- **Exact main-thread metrics.** Fonts transfer into the worker as zero-copy `ArrayBuffer`s and register on the worker's `FontFaceSet` via `new FontFace(...)`. Because the worker measures from those same font files with HarfBuzz, as the main thread does, line breaks and column heights match the main thread byte for byte.
 - **Worker-safe math raster caching.** The math renderer maintains a content-keyed raster cache alongside its object-identity cache, preventing cache misses after `MathRender` objects are structured-cloned across the worker boundary.
 - **Consistent shaping language across threads.** A worker's canvas has no DOM page to inherit a language from, yet OpenType fonts can select different glyphs depending on language. Postext applies the document's `locale` to every measurement canvas in both workers and pages, ensuring `build()` matches main-thread `buildDocument` in every language ([`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text), the default since postext 1.30). Configurations saved before 1.30 retain `'host'`, matching the pre-1.29 behavior where workers measured without a page language.
 
@@ -857,6 +864,7 @@ The `VDTDocument` returned by `build(...)` feeds every renderer directly: `rende
 The `postext/worker` subpath exposes a compact, typed client API:
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`** — spawns a dedicated worker (or wraps an existing `opts.worker`, or loads the entry module from `opts.url`) and returns a typed handle. See [Loading the worker from a CDN](#loading-the-worker-from-a-cdn).
+  - `opts.measure`: `'harfbuzz'` (the default) measures from the font files sent with `registerFonts`, as described in [How text is measured](#how-text-is-measured); `'canvas'` measures with the worker's canvas, as up to 1.118. `opts.harfbuzzWasm` says where HarfBuzz's binary is. The stats of every build report `measure` and, in `measuredByCanvas`, the families that had no file.
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** — transfers font bytes into the worker. Because `ArrayBuffer`s are transferred, clone them first if the main thread needs to re-send them later.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** — removes the worker's registered faces for those families so a subsequent `registerFonts` call replaces them cleanly instead of matching stale entries.
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** — runs layout inside the worker. `options` accepts `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Builds execute sequentially in order; aborting `signal` cancels a running build or removes a queued one.

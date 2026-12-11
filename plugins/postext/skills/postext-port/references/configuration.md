@@ -146,6 +146,7 @@ Conversion at `page.dpi` (default 300):
 | `footnotes` | FootnotesConfig | §19a | `[^id]` notes: placement, numbering, type, rule |
 | `crossRefs` | CrossRefsConfig | §19a2 | words of heading/anchor references, default style, label breaking (≥ 1.12) |
 | `citations` | CitationsConfig | §19a3 | CSL style, locale, markers, note mode, numbering, bibliography (≥ 1.12; needs postext-citeproc) |
+| `markdown` | MarkdownConfig | §19a5 | `{ compat: 'gfm' \| 'none' }` (≥ 1.119): read GitHub-flavoured Markdown (pipe tables, images on their own line, `---`, reference links, autolinks); `'gfm'` default, configurations stored under 23 whose text may hold them are pinned to `'none'` |
 | `links` | LinksConfig | §19a4 | what paper shows of an external link's address: nothing, `(address)` inline, or a footnote with the address and/or a QR code (≥ 1.65); `style`: link colour and underline per output (≥ 1.68) |
 | `index` | IndexConfig | §19b | what `:::index` prints: type, indents, separators, ranges, letter heads |
 | `cjk` | CjkConfig | §19c | Chinese, Japanese and Korean composition: region, line breaking, punctuation widths, Han–Latin space, character grid, upright digits, marks, ruby, warichu (postext ≥ 1.9); Japanese summary §19c2 (≥ 1.16) |
@@ -348,6 +349,7 @@ bodyText
 ├─ hangingIndent     boolean         false           indent all lines but the first
 ├─ plusUnderline     boolean         false           (≥ 1.72) `++…++` underlines, as `:underline[…]` does; when on, EVERY pair does (`i++ … ++j` too), `\+\+` is a literal pair, code never underlines. Off: `++` is text
 ├─ indentAfterHeading boolean        true            false = first paragraph after a heading unindented (classic book style)
+├─ sectionBreak      { design='space', lines=1, ornament='* * *' }   (≥ 1.119) what a thematic break (`---`, `***`, `___` on its own line) sets under markdown.compat 'gfm': 'space' = `lines` blank lines (1–10); 'ornament' = the `ornament` text on a centred line (no indent, no hyphenation; a rule is an ornament such as '———')
 ├─ blockquote        { color=#666666, italic=true (false in an Arabic-script document, ≥ 1.15), indent=0, firstLineIndent=<body's> }   how `> …` quotes are set (colour palette-linkable; indent = every line, first line counted from it)
 ├─ verse             { layout='auto', indentStep=0.5em, turnover='hang', hang=2em, turnoverMark='[', stanzaSpace=1, keepStanzas=0, tighten=true }   (≥ 1.23) defaults of `:::verse` poems set line by line; the fence's attributes of the same name win. layout 'bayt' = 1.22's centred single hemistichs for poems with no `||` (stored configs < 9 get it); stanzaSpace in lines of the poem's leading; tighten (≥ 1.24) = a line a little wider than the measure shrinks its word spaces down to minWordSpacing and stays on one line, only a line still too wide turns over (false = 1.23: every overlong line turns over; stored configs < 10 with a line-by-line poem get false)
 ├─ tabStops          TabStop[]       unset           (≥ 1.23, §4a) tab stops of every paragraph, list item and quotation; a paragraph style or a callout body that sets its own replaces them
@@ -985,6 +987,7 @@ inherited through `extends`, ≥ 1.37) is the role its pages report, so `role: '
 the folio the flow's openers get;
 default 'all'; `'body'` hides running heads on chapter openers, `'opener'` shows e.g. a
 bottom folio only there). Parity/pages are ignored inside heading slots.
+`link?: string` (≥ 1.118, all placed kinds: `text`, `image`, `box`, `rule`, `path`): makes the element clickable in HTML, fixed-layout EPUB, PDF (`/Link` URI action or internal `/Dest`, PDF/UA `Link` on content elements), and interactive previews. Accepts external URLs (`https:`, `http:`, `mailto:`, `tel:`, `ftp:`), internal anchors (`#sec-intro`, `#fig-map`, or built-in `#toc` pointing to the first `:::toc` when no explicit `{#toc}` exists — ideal for clickable folios `{ pageNumber }` → `#toc`), and placeholders (`{attr.url}`, `#{attr.section}`). On `DesignImageElement`, omitting `link` inherits `Resource.link`; setting `link` overrides it. Unsafe schemes (`javascript:`, `data:`, `file:`) are ignored and emit `unknownConfigValue`.
 
 **text** (`DesignTextElement`, )
 ```
@@ -1153,6 +1156,9 @@ toc
 ├─ parts        { enabled=true, breakBefore=false, design: DesignSlot (row; placeholders {number} {numberRoman}… {titleText} {pageNumber}, {leader} ≥ 1.34.1),
 │                 leader ≥ 1.52: { color, fontFamily, fontSize (em of the element's), fontWeight } over toc.leader's face; unset = the element's own,
 │                 height = 2em (twice the body size, not two body lines), marginTop=0, marginBottom=0 }
+├─ lists        ≥ 1.119 Record<typeId, TocListConfig>: the lists :::toc{of="…"} prints
+│                 TocListConfig = TocEntryStyleConfig (unset = the level-1 entry's; numberWidth=2.5em)
+│                 + label 'number' (default) | 'prefixed' ("Figure 1.2"), caption 'full' (default) | 'sentence'
 └─ groups       ≥ 1.34 blocks of the contents kept on one column/page
    ├─ keepTogether   false     a head row + every entry under it moves whole when it does not fit
    ├─ head           'part'    'part' | 1…6 — what heads a block (1 = chapter with its sections)
@@ -1181,6 +1187,10 @@ The leader element holds `{leader}` alone; its dots end `toc.leader.gap` before 
 `:::toc{keep="part"}` / `keep="1"`…`"6"` / `keep="none"` and `:::toc{levels="1-2"}` override `groups` and
 `levels` for one contents (≥ 1.34, document-format.md). A block that still runs over columns raises
 `tocGroupSplit`.
+A list of figures / tables (≥ 1.119) is `:::toc{of="figure"}` under its own `{toc="false"}` heading; its page
+numbers, leader and `keep` follow `toc.pageNumber`, `toc.leader`, `toc.groups`; `toc.lists.<type>` only restyles
+the rows (`"table": { "label": "prefixed", "numberWidth": { "value": 5.5, "unit": "em" } }` for *Table 1.2*).
+`label=` / `caption=` on the directive win over `toc.lists`.
 
 ---------------------------------------------------------------------------------
 
@@ -2072,6 +2082,20 @@ links: {
 ```json
 "links": { "print": "notes", "show": "qr", "style": { "color": { "hex": "#1a5fb4", "model": "hex" }, "underline": "solid" } }
 ```
+
+## 19a5. `markdown` — MarkdownConfig (postext ≥ 1.119)
+
+```ts
+markdown: {
+  compat?: 'gfm' | 'none'; // 'gfm' (default): pipe tables, images alone on their line, thematic breaks,
+                           // reference links and autolinks are read (document-format.md §9.6);
+                           // 'none': the reading before 1.119 (tables and rules are text, images removed)
+}
+```
+
+Book-wide. Configurations stored under rules 22 or older whose chapters may hold one of these constructs (or whose
+chapters are unknown) are pinned to `'none'` on reading, so no stored book changes; a preset written today needs
+nothing. The design of a thematic break is `bodyText.sectionBreak` (§4). CLI: `--markdown gfm|none`.
 
 ## 19b. `index` — IndexConfig (postext ≥ 1.7)
 

@@ -1,0 +1,54 @@
+// How the Markdown of a document is read (#1950): GitHub-flavoured Markdown
+// turned into the structures Postext already has.
+
+/**
+ * Which Markdown the engine reads besides its own (#1950):
+ * - `'gfm'` (the default): GitHub-flavoured Markdown, as LLMs, READMEs,
+ *   static-site generators, headless CMSs and Pandoc write it. A pipe
+ *   table becomes a table resource set where it stands; an image alone on
+ *   its line (`![alt](src "title")`) becomes a picture resource made from
+ *   the resource whose file it names; a thematic break (`---`, `***`,
+ *   `___`) becomes a section break (`bodyText.sectionBreak`); reference
+ *   links (`[text][id]` with an `[id]: url` line) and autolinks
+ *   (`<https://…>`) become ordinary links. Each conversion is listed in
+ *   the content warnings (`gfmConverted`).
+ * - `'none'`: Postext Markdown only, as up to postext 1.118: pipe tables,
+ *   thematic breaks, reference links and autolinks print as text, and an
+ *   image is left out. Books stored before 1.119 whose text holds any of
+ *   them are pinned to it when they are read.
+ */
+export type MarkdownCompat = 'gfm' | 'none';
+
+/** How the document's Markdown is read (#1950). */
+export interface MarkdownConfig {
+  /** Default `'gfm'` (see {@link MarkdownCompat}). */
+  compat?: MarkdownCompat;
+}
+
+/** What a thematic break (`---`, `***`, `___` alone on a line) prints
+ *  when GitHub-flavoured Markdown is read (`markdown.compat: 'gfm'`):
+ *  - `'space'` (the default): blank lines, as `:::space` leaves them
+ *    (`lines` of them). Like `:::space`, none is left at the head of a
+ *    column or a page, where the break no longer shows;
+ *  - `'ornament'`: a line holding `ornament`, centred, with no indent,
+ *    which marks the break at the head of a page too. */
+export type SectionBreakDesign = 'space' | 'ornament';
+
+/** A section break: what a thematic break prints (#1950). */
+export interface SectionBreakConfig {
+  /** Default `'space'` (see {@link SectionBreakDesign}). */
+  design?: SectionBreakDesign;
+  /** `design: 'space'`: how many blank lines, 1 to 10. Default 1. */
+  lines?: number;
+  /** `design: 'ornament'`: the text of the line, in the body's font. Any
+   *  text: an asterism `⁂`, a fleuron `❧`, three spaced asterisks, a run of
+   *  dashes for a short rule (`———`). Default `'* * *'`. */
+  ornament?: string;
+}
+
+/** {@link SectionBreakConfig} with its defaults filled in. */
+export interface ResolvedSectionBreakConfig {
+  design: SectionBreakDesign;
+  lines: number;
+  ornament: string;
+}

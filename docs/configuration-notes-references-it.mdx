@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Note e riferimenti',
   description: 'Note a piè di pagina, numeri di riga nel margine, rimandi incrociati, citazioni e bibliografia, link e codici QR su carta, indice dei contenuti e indice analitico',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 12,
   parent: 'configuration',
@@ -755,7 +755,7 @@ links: {
 }
 ```
 
-- **Link ammessi**. Vengono elaborati solo i collegamenti `http:` e `https:`. I link `mailto:`, `tel:` e i rimandi interni al libro si stampano così come sono. Gli autolink (`<https://…>`) e gli URL nudi sono già visibili nel testo e non ricevono aggiunte.
+- **Link ammessi**. Vengono elaborati solo i collegamenti `http:` e `https:`. I link `mailto:`, `tel:` e i rimandi interni al libro si stampano così come sono. Gli URL nudi sono già visibili nel testo e non ricevono aggiunte. Un autolink (`<https://…>`, letto da postext 1.119) è un link il cui testo coincide con l’URL, quindi vi si applica `visibleUrls`.
 - **Contesti ammessi**. Paragrafi, voci di elenco, citazioni in blocco e riquadri. I titoli (che confluiscono nell’indice e nelle testatine) e le voci della bibliografia (regolate da `citations.bibliography.doi`) restano invariati. Un link inserito dentro una nota a piè di pagina stampa sempre l’indirizzo tra parentesi, qualunque sia `print`, perché una nota non può generare un’altra nota.
 - **Un’unica fonte per più edizioni**. Puoi lasciare `print: 'none'` nella configurazione digitale e attivare `print: 'notes'` con `show: 'both'` nella configurazione per la stampa: il Markdown resta identico per entrambe le edizioni.
 - **Output PDF**. Il codice QR è disegnato in vettoriale dentro un link cliccabile. Nei PDF con tag diventa una `Figure` racchiusa in un `Link`, con l’indirizzo come testo alternativo.
@@ -960,8 +960,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Regola la riga di testa ripetuta in cima a ogni colonna di seguito quando un gruppo si divide: stampa numero e titolo seguiti da <code>mark</code> in corsivo, senza puntini né numero di pagina (nelle righe di parte personalizzate, <code>mark</code> si accoda a <code>{'{titleText}'}</code> nella tipografia del design e <code>{'{pageNumber}'}</code> resta vuoto). Per impostazione predefinita <code>mark</code> adotta il suffisso di continuazione della lingua del documento: <em>(cont.)</em> in inglese, spagnolo, catalano e portoghese, <em>(suite)</em> in francese, <em>(Forts.)</em> in tedesco, <em>(segue)</em> in italiano, <em>（续）</em> in cinese, <em>（続き）</em> in giapponese, <em>(تابع)</em> in arabo, <em>(συνέχεια)</em> in greco e <em>(продолжение)</em> in russo (i caratteri di apertura a larghezza piena si attaccano senza spazio). Le teste ripetute sono escluse dalla navigazione e dall’indice dell’EPUB a layout fluido. Imposta <code>enabled: false</code> per spezzare il gruppo senza ripetere la testa.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>L’aspetto degli elenchi di risorse stampati da <code>:::toc&#123;of="…"&#125;</code>, per ID di tipo di risorsa. Vedi <a href="#elenchi-di-figure-e-tabelle">Elenchi di figure e tabelle</a> più sotto. Da postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Elenchi di figure e tabelle
+
+`toc.lists` definisce lo stile degli elenchi di figure, tabelle e altre risorse numerate (vedi [Formato del documento › Elenchi di figure e tabelle](/it/docs/document-format-directives#elenchi-di-figure-e-tabelle)), con una voce per ID di tipo di risorsa. Ogni voce accetta i campi di un livello dell’indice (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, la tipografia `number…`, `marginTop`, `marginBottom`), e ogni campo non impostato ripiega sul primo livello dell’indice, tranne `numberWidth`, che per impostazione predefinita vale `2.5em` perché numeri come *10.12* ci stiano. Un tipo senza voce segue lo stesso ripiego. Due campi sono propri dell’elenco:
+
+- **`label`**: `'number'` (predefinito) stampa il solo numero nella colonna dei numeri; `'prefixed'` lo fa precedere dal prefisso di didascalia del tipo (*Figura 1.2*), che di solito richiede un `numberWidth` più ampio.
+- **`caption`**: `'full'` (predefinito) stampa la didascalia intera quando la risorsa non ha una didascalia breve (`listCaption`); `'sentence'` ne stampa la prima frase.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+I numeri di pagina, i puntini di guida e i gruppi `keep` degli elenchi seguono `toc.pageNumber`, `toc.leader` e `toc.groups`, come l’indice. Nella Sandbox, **Titoli e indice → Indice → Elenchi di risorse** contiene una scheda per tipo.
 
 Tutte le etichette di pagina rispecchiano i numeri realmente stampati nel documento. Nelle compilazioni a documento unico, `buildDocument()` esegue automaticamente fino a tre passate aggiuntive finché i numeri dell’indice non si stabilizzano. Nei libri impaginati capitolo per capitolo, l’applicazione ospite passa la struttura completa dell’opera in `PostextContent.outline` — unendo `contentOutline()` (titoli e parti ricavati dal sorgente) e `outlineFromDoc()` (etichette di pagina vive dei capitoli già impaginati) — e reimpagina il capitolo dell’indice ogni volta che cambia `outlineKey()`. Ogni voce di titolo espone sia il `number` formattato sia, per i titoli numerati, il `counter` numerico progressivo (dopo l’eventuale `startAt`), pronto per gli elenchi laterali dell’applicazione ospite.
 

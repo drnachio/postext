@@ -11,7 +11,7 @@ import type { ContentBlock, FigureWordKind } from '../../parse/types.js';
 import type { Resource } from '../../types.js';
 
 /** What a figure says, by the resource field it replaces. */
-export type FigureWordOverride = Partial<Pick<Resource, 'altText' | 'caption' | 'note'>>;
+export type FigureWordOverride = Partial<Pick<Resource, 'altText' | 'caption' | 'note' | 'listCaption'>>;
 
 /**
  * The words of the `:::figure` blocks of `blocks`, by resource id. A
@@ -26,6 +26,8 @@ export function figureWordOverrides(blocks: readonly ContentBlock[]): Map<string
     const override: FigureWordOverride = {};
     if (words.alt) override.altText = words.alt.text;
     if (words.caption) override.caption = words.caption.text;
+    // A caption's short form (#1949).
+    if (words.caption?.short !== undefined) override.listCaption = words.caption.short;
     if (words.note) override.note = words.note.text;
     if (Object.keys(override).length > 0) out.set(id, override);
   }
@@ -78,6 +80,14 @@ export function withFigureWords(resources: readonly Resource[], blocks: readonly
   if (overrides.size === 0) return resources as Resource[];
   return resources.map((r) => {
     const override = overrides.get(r.id);
-    return override ? { ...r, ...override } : r;
+    if (!override) return r;
+    // A caption the figure says in its own words drops the resource's
+    // short form, unless it gives its own (#1949).
+    if (override.caption !== undefined && override.listCaption === undefined && r.listCaption !== undefined) {
+      const { listCaption: _short, ...rest } = r;
+      void _short;
+      return { ...rest, ...override };
+    }
+    return { ...r, ...override };
   });
 }

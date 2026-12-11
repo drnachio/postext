@@ -782,6 +782,23 @@
       "ru": "Ссылки в печати"
     }
   },
+  "markdown": {
+    "slug": "configuration-text",
+    "heading": {
+      "en": "Markdown reading",
+      "es": "Lectura del Markdown",
+      "ca": "Lectura del Markdown",
+      "zh": "Markdown 读取方式",
+      "ar": "قراءة Markdown",
+      "ja": "Markdownの読み取り",
+      "pt": "Leitura do Markdown",
+      "fr": "Lecture du Markdown",
+      "de": "Wie Markdown gelesen wird",
+      "it": "Lettura del Markdown",
+      "el": "Ανάγνωση του Markdown",
+      "ru": "Чтение Markdown"
+    }
+  },
   "folio": {
     "slug": "configuration-html-folio-epub",
     "heading": {

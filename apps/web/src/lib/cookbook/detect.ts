@@ -20,7 +20,7 @@ export const CONFIG_KEYS: readonly string[] = [
   "page", "layout", "bodyText", "headings", "tableStyle", "tableStyles", "captionStyle",
   "diagramStyle", "scoreStyle", "scoreStyles", "videoStyle", "paragraphStyles", "calloutStyles", "chipStyles", "characterStyles", "markStyles", "parts", "headingStyles", "toc",
   "index", "unorderedLists", "orderedLists", "math", "footnotes", "crossRefs", "citations", "links", "cjk", "header", "footer", "locale", "direction", "numerals", "debug",
-  "htmlViewer", "canvasViewer", "pdfGeneration", "epubGeneration", "folio", "colorPalette", "customFonts", "symbolFont", "resourceTypes", "comics", "print", "lineNumbers", "codeStyle", "contrast", "checks",
+  "htmlViewer", "canvasViewer", "markdown", "pdfGeneration", "epubGeneration", "folio", "colorPalette", "customFonts", "symbolFont", "resourceTypes", "comics", "print", "lineNumbers", "codeStyle", "contrast", "checks",
   "pageTemplates", "chapterStyles", "labelStyles", "frameLooks", "composedViewerLeaf", "exerciseStyles", "exercises", "dieCuts", "production", "cover",
 ];
 

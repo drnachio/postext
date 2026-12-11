@@ -4,9 +4,9 @@
 // `createBundle` so they are read exactly as a bundle would be.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, extname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import type { PostextConfig, Resource } from 'postext';
-import { scoreFormatOfFile } from 'postext';
+import { imageResourceFor, scoreFormatOfFile } from 'postext';
 import {
   bitmapInfo,
   createBundle,
@@ -254,6 +254,50 @@ function looseResources(dir: string): { resources: Resource[]; files: Map<string
   return { resources, files };
 }
 
+/** An image's address in Markdown (#1950): `![alt](src "title")` or a
+ *  link definition `[id]: src` an image may name. */
+const IMAGE_SRC_RE = /!\[[^\]\n]*\]\(\s*<?([^\s)>]+)/g;
+const DEFINITION_SRC_RE = /^ {0,3}\[[^\]\n]+\]:\s*<?([^\s>]+)/gm;
+
+/**
+ * The pictures loose Markdown names by their path (#1950), the way GitHub
+ * and editors show them: each local bitmap or SVG an image or a link
+ * definition points to, relative to the chapter's own folder, that no
+ * resource already stands for. Each becomes a resource whose id is its
+ * file name without extension (the whole address when two files share
+ * it) and whose file keeps the path, so the image finds it.
+ */
+function markdownPictures(mdFiles: readonly string[], resources: Resource[], files: Map<string, Uint8Array>): void {
+  const taken = new Set(resources.map((r) => r.id));
+  for (const md of mdFiles) {
+    const text = readFileSync(md, 'utf8');
+    const srcs = [...text.matchAll(IMAGE_SRC_RE), ...text.matchAll(DEFINITION_SRC_RE)].map((m) => m[1]!);
+    for (const src of srcs) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//')) continue;
+      const cut = src.search(/[?#]/);
+      let path = cut >= 0 ? src.slice(0, cut) : src;
+      try {
+        path = decodeURI(path);
+      } catch {
+        // Kept as written.
+      }
+      if (!isBitmapFile(path) && !isSvgFile(path)) continue;
+      if (imageResourceFor(src, resources)) continue;
+      const file = resolve(dirname(md), path);
+      if (!existsSync(file) || !statSync(file).isFile()) continue;
+      const bytes = new Uint8Array(readFileSync(file));
+      const inside = path.replace(/\\/g, '/').replace(/^(\.\.?\/)+/, '');
+      const fileId = `resources/${inside}`;
+      const stem = basename(path, extname(path));
+      const id = taken.has(stem) ? src : stem;
+      taken.add(id);
+      files.set(fileId, bytes);
+      const size = isSvgFile(path) ? svgSize(new TextDecoder().decode(bytes)) : bitmapInfo(bytes);
+      resources.push(resourceFromSpec({ id, typeId: 'figure', kind: isSvgFile(path) ? 'svg' : 'bitmap', file: inside } as BundleResourceSpec, size, () => fileId));
+    }
+  }
+}
+
 /** The `createBundle` input for loose Markdown and the options that come
  *  with it. Shared by `pack` (which writes it) and every other command. */
 export async function looseBundleInput(inputs: readonly string[], opts: Options): Promise<CreateBundleInput> {
@@ -274,6 +318,7 @@ export async function looseBundleInput(inputs: readonly string[], opts: Options)
     resources = loose.resources;
     for (const [k, v] of loose.files) files.set(k, v);
   }
+  markdownPictures(mdFiles, resources, files);
   const fontsDir = opts.string('fonts');
   if (fontsDir) {
     const families = new Map<string, NonNullable<PostextConfig['customFonts']>[number]>();
@@ -416,6 +461,12 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
   // A language's composition rules (#1540), over the design.
   const composition = opts.string('composition');
   if (composition) applyCompositionConvention(book, composition);
+  // GitHub-flavoured Markdown on or off (#1950).
+  const markdown = opts.string('markdown');
+  if (markdown !== undefined) {
+    if (markdown !== 'gfm' && markdown !== 'none') throw new UsageError(`--markdown takes gfm or none, not "${markdown}"`);
+    book.config = { ...book.config, markdown: { compat: markdown } };
+  }
   // --config over a book's own settings (loose Markdown has it already).
   const configPath = opts.string('config');
   if (configPath && kind !== 'markdown') book.config = deepMerge(book.config, readConfigFile(configPath));

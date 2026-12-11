@@ -44,7 +44,7 @@ The measure module separates cleanly by responsibility: `plain.ts` handles unifo
 
 For Japanese documents, the same composer switches to JLReq rules: reading kinsoku classes from unit edges at break time, compressing and restoring punctuation in JLReq priority order, laying out furigana via `rubyJis.ts` (1:2:1 spacing, kana overhang, and jukugo ruby), and widening units for kanbun marks. Complexity stays strictly linear in paragraph length: Chapter 1 of *紅樓夢* (6,949 characters) requires just 1,298 unique character measurements instead of 636,948 prefix measurements. See [Chinese layout](/en/docs/chinese-layout).
 
-Under the hood, Pretext's two-phase split makes iterative re-layout fast. Calling `prepare()` does the heavy lifting—analyzing text through the canvas font engine and caching glyph data—while `layout()` is pure arithmetic and nearly free. Once prepared, breaking a paragraph again at a narrower width or loosening it by one line during column balancing costs almost nothing: prepare once, layout as often as needed.
+Under the hood, Pretext's two-phase split makes iterative re-layout fast. Calling `prepare()` does the heavy lifting—measuring text from the font files with HarfBuzz and caching glyph data—while `layout()` is pure arithmetic and nearly free. Once prepared, breaking a paragraph again at a narrower width or loosening it by one line during column balancing costs almost nothing: prepare once, layout as often as needed.
 
 ```typescript
 // Simplified: how the measure module uses pretext internally

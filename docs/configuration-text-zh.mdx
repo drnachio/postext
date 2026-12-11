@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：正文',
   sidebarTitle: '正文',
-  description: '正文排版与字体排印设置：字体、字号与行距、配色、缩进、两端对齐、引文、诗歌、制表位与首字下沉',
+  description: '正文排版与字体排印设置：字体、字号与行距、配色、缩进、两端对齐、引文、诗歌、分节符、制表位、首字下沉与 Markdown 读取方式',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '20分钟',
   order: 7,
   parent: 'configuration',
-  plainSummary: "本页全面介绍决定全书正文版面与阅读节奏的核心设置。你可以统一设定正文字体、字号、行距，以及粗体、斜体和交叉引用的色彩搭配，也能细致调整段落缩进、段间距、两端对齐与断行微调规则。此外，文中还涵盖独立排版的引文块、逐行排印的诗歌、用于对齐栏目的制表位，以及章首常用的首字下沉。至于自动断词、各级标题与列表等专项配置，则分别在各自页面中说明。",
+  plainSummary: "本页全面介绍决定全书正文版面与阅读节奏的核心设置。你可以统一设定正文字体、字号、行距，以及粗体、斜体和交叉引用的色彩搭配，也能细致调整段落缩进、段间距、两端对齐与断行微调规则。此外，文中还涵盖独立排版的引文块、逐行排印的诗歌、分节符、用于对齐栏目的制表位、章首常用的首字下沉，以及是否读取为 GitHub 编写的 Markdown。至于自动断词、各级标题与列表等专项配置，则分别在各自页面中说明。",
 };
 
 # 配置：正文
@@ -345,6 +345,12 @@ export const metadata = {
       <td>见下文</td>
       <td>逐行排版的<code>:::verse</code>诗歌配置：空格缩进单位、超长诗行转行方式、诗节间距与整节不拆行设置。详见<a href="#诗歌">诗歌</a>。</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>见下文</td>
+      <td>读取 GitHub Flavored Markdown 时，分隔线（独占一行的 <code>---</code>、<code>* * *</code>、<code>___</code>）排出什么：空行，或居中的装饰符号。详见<a href="#分节符">分节符</a>。自 postext 1.119 起。</td>
+    </tr>
   </tbody>
 </table>
 
@@ -494,6 +500,50 @@ bodyText: {
 兼容说明：在引入这些选项之前保存的配置（`configVersion` 8 及更早），若文中含有无分隔符的诗歌，加载时会自动锁定 `layout: 'bayt'`，以保持 postext 1.22 的居中排法；以 postext 1.23 保存的配置（`configVersion` 9）若含逐行诗歌，加载时则会锁定 `tighten: false`，使转行位置与原版完全一致。
 
 在沙盒中，这些选项位于“正文”部分的**诗歌**分组。
+
+### 分节符
+
+在 `markdown.compat: 'gfm'`（默认值，见[Markdown 读取方式](#markdown-读取方式)）下，由三个或更多 `-`、`*` 或 `_` 组成的一行即为分节符（见[文档格式 › 分隔线](/zh/docs/document-format#分隔线)）。`bodyText.sectionBreak` 设定它排出什么。自 postext 1.119 起。
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> 像 <code>:::space</code> 指令一样留出空行；位于栏首或页首时不留，因为那里的空白看不出来。<code>'ornament'</code> 排出一行 <code>ornament</code> 文字，居中、不缩进、不断词，在页首同样能标出分节。</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td><code>design: 'space'</code> 时留出的空行数，取 1 到 10。</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td><code>design: 'ornament'</code> 时这一行的文字，以正文字体排出：可以是星号三角（<code>⁂</code>）、花饰（<code>❧</code>）、隔开的星号，或用一串破折号（<code>———</code>）充当短横线。引擎不绘制线条。</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // 场景之间放一个居中的星号三角。
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+对应的点分路径为 `bodyText.sectionBreak.design`、`bodyText.sectionBreak.lines` 和 `bodyText.sectionBreak.ornament`；在命令行中，`--set bodyText.sectionBreak.lines=2` 可在本次运行中留出两行空白。
 
 
 ### 制表位
@@ -675,3 +725,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // 仅采用 EB Garamo
 
 请务必在排版前加载所指定的字体族（见[自定义字体](/zh/docs/configuration-fonts-colors-viewers#自定义字体)以及[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)中的字体提供函数）；若字体尚未加载，不管后面写了多少备选名称，浏览器都只会直接退回系统默认字体。若某个字体族本身的名称里就带有逗号，用引号括起即可保留完整名称（例如 `'"Foo, Bar"'` 会被视作单个字体族）。
 
+## Markdown 读取方式
+
+`markdown.compat` 决定引擎在 Postext 自身语法之外是否读取 GitHub Flavored Markdown。它是全书范围的设置，不属于 `bodyText`。自 postext 1.119 起。
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> 将管道表格读作表格资源，将独占一行的图片读作图片资源，将分隔线读作分节符（<a href="#分节符">分节符</a>），将引用式链接和自动链接读作普通链接，并把每次转换记为一条 <code>gfmConverted</code> 内容警告（见<a href="/zh/docs/document-format#来自其他工具的-markdown">文档格式 › 来自其他工具的 Markdown</a>）。<code>'none'</code> 只读取 Postext 自身的语法，与 postext 1.118 及以前相同：这些结构按文字印出，图片被略去。</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// 保持 postext 1.118 的读取方式。
+markdown: { compat: 'none' },
+```
+
+以 `configVersion` 22 或更早保存的配置，读取时会被锁定为 `markdown: { compat: 'none' }`（`pinLegacyMarkdown`），除非已知其章节不含这些结构，因此已保存的书页面不会改变（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。保存的配置只在值为 `'none'` 时才保留 `markdown`。命令行可用 `--markdown gfm|none` 在本次运行中设定它（见[命令行](/zh/docs/command-line#适用于所有图书的选项)）。

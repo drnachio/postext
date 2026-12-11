@@ -32,6 +32,7 @@ export const FIXED = {
   'pass/setup/contentSetup.ts:resourceTypeById': 'filled by the setup',
   'pass/setup/contentSetup.ts:resourceNumberById': 'filled by the setup',
   'pass/setup/contentSetup.ts:figureLabelsById': 'filled by the setup',
+  'pass/setup/contentSetup.ts:resourceLinksById': 'filled by the setup',
   'pass/setup/contentSetup.ts:syntheticBoxes': 'filled by the setup',
   'pass/setup/contentSetup.ts:exerciseBoxIds': 'filled by the setup',
   'pass/setup/contentSetup.ts:containerStyles': 'set by the setup',

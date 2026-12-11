@@ -42,8 +42,6 @@ Postext 各程序包同步发布于 npm 与 [JSR](https://jsr.io/@postext)，两
   </tbody>
 </table>
 
-所有程序包都以引擎的版本号发布，因此同一项目中各个组件的版本号一致：`postext` 1.118.0 搭配 `postext-pdf` 1.118.0、`postext-epub` 1.118.0 等。每个库都将该引擎版本声明为 peer 依赖，版本不一致时包管理器会给出警告。
-
 ```bash
 # 从npm安装
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 从 JSR 安装时，导入路径需使用对应的 JSR 包名：例如 `import { buildDocument } from '@postext/postext'`，`postext/worker` 则对应 `@postext/postext/worker`。本文档中的示例均以 npm 包名演示。另请注意，ICC 色彩配置文件（`postext/icc/*`）仅随 npm 包提供。
 
 - **npm 与 Bun 环境下的引文包**。使用 `npx jsr add` 或 `bunx jsr add` 安装时，包管理器会将 `@postext/postext` 映射为 `@jsr/postext__postext` 的别名，而 `@postext/citeproc` 直接依赖 `@jsr/postext__postext`，这会导致项目中存在两份独立的排版引擎副本。由于 `@postext/citeproc/register` 只会向 citeproc 自己引用的那份副本注册引文处理器，使用另一份副本构建的文档将无法格式化引文。遇到这种情况，请统一从 `@jsr/postext__postext` 导入引擎。Deno 与 pnpm 只会安装单一副本，无需额外处理。
-- **在非浏览器环境中运行**。排版引擎依托 `OffscreenCanvas` 测量字宽与字高。Node、Bun 与 Deno 均未内置该接口，因此在首次排版前需要手动提供兼容实现（例如借助 `@napi-rs/canvas`），并注册书稿排印所需的字体：
+- **在非浏览器环境中运行**。Postext 用 HarfBuzz 从字体文件测量文字。Node、Bun 与 Deno 没有 Canvas：请在首次构建前调用一次 `postext/shaping` 中的 `measureWithFontFiles()`，再把书稿用到的字体交给它——文件包用 `loadBundleFonts(bundle)`，单个文件用 `noteMeasuredFace`（见[服务器与流水线](/zh/docs/integration-server#node)）：
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 `postext-folio` 可以在 Node 中安全导入，但 3D 翻页书查看器本身仍需在浏览器中运行。
@@ -419,6 +411,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>该组被拆分排印；若启用了 <code>toc.groups.continuation</code>，它延展到的后续各栏顶部都会自动重复组标题并附加接续标记。</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>、<code>listCaptionLonger</code></td>
+      <td><code>:::toc&#123;of&#125;</code> 列出的资源没有题注（<code>resourceId</code>），或其 <code>listCaption</code> 比题注长。自 postext 1.119 起。</td>
+      <td>只印编号与页码，或照印短题注。</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>配置 <code>layout.openerFloats: 'warn'</code> 时落在了章首页上的浮动体：插图、表格、漫画条（<code>resourceId</code>）或浮动框。每个浮动体报告一条，指向引用它的块（或框本身）并附带页码。自 postext 1.28 起。</td>
       <td>浮动体保留在章首页上；若改为 <code>'avoid'</code>，则会顺延至章首页之后的第一个空位。</td>
@@ -618,6 +615,16 @@ Postext 所能识别的完整 Markdown 结构列表，请参阅[文档格式](/z
 ### 排版结果的来源映射
 
 `sourceAt(doc, pageIndex, x, y, options?)` 会由内向外返回页面上某个坐标点所显示的元素层级，每个元素都带有稳定的 `id`、`source`（对应 Markdown 原文范围、配置 JSON 指针、页面块属性或资源）与边界框 `rect`。`elementsForSource(doc, start, end, options?)` 用于逐页反查一段 Markdown 排成了哪些元素，`findElement(doc, id)` 则可在重新排版后继续定位同一元素。它们只读取排版阶段留在 VDT 上的元数据，自身不会触发任何排版。此外，`composedPagePaintKey(page)` 可用于判断某个模板页的绘制内容是否与上一版完全一致。关于来源种类、`id` 规则以及模板页如何实现局部增量重排，详见[模板页 › 来源映射](/zh/docs/composed-pages#来源映射)。
+
+### 文本如何测量
+
+Postext 用编译为 WebAssembly 的 HarfBuzz，从每个词所用字面的字体文件中测量该词；无论在页面上、排版工作线程中、Node 中还是命令行中，测量方式都相同。因此同一本书在任何浏览器、任何操作系统上都会在相同的位置断行。1.118 及以前的版本中，页面和工作线程由浏览器的 Canvas 测量，命令行则用 Skia 测量；两者各用自己的字体引擎，所以同一行在一台机器上可能比在另一台上早一个词断开。
+
+- **引擎需要每个字面的文件**。`prepareFonts`、`buildDocumentWithFonts` 和 `withLoadedFonts` 会把能找到的文件全部交给它：`resolve` 返回的文件、通过 `registerFontBytes` 或 `registerFontUrl` 注册的文件、文件包中的字面（`loadBundleFonts`），以及页面样式表可读时其中的 `@font-face` 规则（从其他源提供且未开启 CORS 的样式表无法读取）。仅在脚本中构造为 `FontFace` 的字面不会给引擎任何文件，因此还需注册它的字节或 URL。
+- **没有文件的字面**仍由 Canvas 测量，并列在报告的 `measuredByCanvas` 中。它的断行在不同浏览器之间可能不同。
+- **单独调用 `buildDocument`** 时，按上述调用中最后一次设定的方式测量。若在这些调用之前执行，则使用 Canvas 测量。
+- **HarfBuzz 的二进制文件**（`harfbuzz.wasm`，440 KB）只加载一次：先从 `postext/shaping` 模块所在位置加载，再从 jsDelivr 上的 harfbuzzjs 发布版加载。若要从其他位置加载，请传入 `harfbuzzWasm`（URL 或字节）。若无法加载，页面会改用 Canvas 测量，并在控制台说明原因。
+- **`measure: 'canvas'`**（`prepareFonts`、`buildDocumentWithFonts`、`loadBundleFonts` 和 `createLayoutWorker` 的选项）沿用浏览器的 Canvas，与 1.118 及以前相同。该选项只保留一个版本。
 
 ### 排版前加载字体
 
@@ -825,7 +832,7 @@ Postext 提供了专用的 Web Worker 入口 `postext/worker`，将排版计算�
 - **主线程始终空闲**：解析、文本测量与每一轮放置遍都在工作线程内执行，只有在回传完成的 `VDTDocument` 时才会占用主线程。
 - **「后到者胜出」的取消机制**：`build(content, config, { signal })` 会将 `AbortSignal` 透传进工作线程。若在完成前中止，主线程侧会抛出 `AbortError`；工作线程内部则会在下一个块级取消检查点抛出 `BuildCancelledError` 并立即停止。
 - **每个工作线程独占一份测量缓存**：工作线程在整个生命周期内持续维护一个 `MeasurementCache`。只要字体、文本与栏宽保持不变，后续构建就会直接复用缓存的行测量结果——在长文档中输入一个字符，引擎只会重新测量实际受影响的块。
-- **与主线程毫厘不差的度量**：字体通过可转移的 `ArrayBuffer` 送入工作线程，并经由 `new FontFace(...)` 注册到线程自己的 `FontFaceSet` 上。工作线程使用与主线程完全一致的 Canvas 字体度量引擎，因此断行位置与栏高逐字节吻合。
+- **与主线程毫厘不差的度量**：字体通过可转移的 `ArrayBuffer` 送入工作线程，并经由 `new FontFace(...)` 注册到线程自己的 `FontFaceSet` 上。工作线程与主线程一样，用 HarfBuzz 从这些字体文件测量，因此断行位置与栏高逐字节吻合。
 - **跨构建保留公式栅格缓存**：公式渲染器除了按对象标识索引的缓存外，还维护了一份按内容索引的栅格缓存。这是因为 `MathRender` 经结构化克隆跨越工作线程边界后，按对象标识索引的缓存在每次重建时都会未命中。
 - **与页面端完全一致的断行**：工作线程内创建的离屏 Canvas 没有可读取语言的宿主页，而同一款字体在不同语言环境下可能会返回不同的字形。为此，引擎会在用于测量的每一个上下文上显式设置文档语言（`locale`），工作线程与主页面一视同仁，因此 `build()` 返回的每一行在任何语言页面上都与主线程 `buildDocument` 完全相同（[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)，自 postext 1.30 起为默认值）。若设为 `'host'`（1.30 之前保存的旧配置保留此值），则工作线程不带语言测量、页面按宿主语言测量，与 postext 1.28 及更早版本一致。
 
@@ -834,6 +841,7 @@ Postext 提供了专用的 Web Worker 入口 `postext/worker`，将排版计算�
 工作线程客户端位于 `postext/worker` 子路径下，核心接口十分精简：
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**：创建一个专用工作线程（或包装你通过 `opts.worker` 传入的既有线程，或从 `opts.url` 启动工作线程入口），返回带类型的句柄。详见[从CDN加载工作线程](#从cdn加载工作线程)。
+  - `opts.measure`：`'harfbuzz'`（默认值）从通过 `registerFonts` 发送的字体文件测量，详见[文本如何测量](#文本如何测量)；`'canvas'` 用工作线程的 Canvas 测量，与 1.118 及以前相同。`opts.harfbuzzWasm` 指定 HarfBuzz 二进制文件的位置。每次构建的统计数据都会报告 `measure`，并在 `measuredByCanvas` 中列出没有文件的字体族。
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：将字体字节送入工作线程。由于缓冲区会被转移（Transfer），若后续仍需重发，请在主线程另行保留副本。
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：从工作线程中移除这些字体族的字体，确保下次为同名字族调用 `registerFonts` 时新字体能够生效，而不是被线程内已有字体匹配挡住。
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：执行排版流水线。`options` 支持 `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`。多次构建会按顺序逐一执行；中止 `signal` 会立即停下当前构建或将其移出队列。排版推进时触发 `onProgress({ pass, blocks, totalBlocks, pages })`；`onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` 则在构建完成后回调各轮耗时，以及启用 `tapesKey` 时沿用了多少历史状态（`tapes`）和增量补丁发送了多少页（`pagesSent`）。`resourcesKey` 是 `content.resources` 的指纹：同一键下的后续构建只发送一次资源列表。`cacheKey` 是整次构建的指纹：若工作线程缓存的最近文档中已有该键，则直接命中返回。`tapesKey` 标明正在编辑的章节，使该章得以基于上一次构建增量重排（见[重新排版](/zh/docs/architecture#重新排版)）。

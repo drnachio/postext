@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integration: server and pipelines',
   sidebarTitle: 'Server and pipelines',
-  description: 'Running Postext outside the browser: laying out chapters in Node with @napi-rs/canvas, rendering annotated page images and SVG overlays, building comment PDFs, exporting PDF, EPUB, Word, and InDesign files, automating builds with the CLI (--json, Python, Rust), gating CI with postext check, and joining split book bundles.',
+  description: 'Running Postext outside the browser: laying out chapters in Node, measured from the font files with HarfBuzz, rendering annotated page images and SVG overlays, building comment PDFs, exporting PDF, EPUB, Word, and InDesign files, automating builds with the CLI (--json, Python, Rust), gating CI with postext check, and joining split book bundles.',
   lang: 'en',
   lastUpdated: '2026-12-10',
   readingTime: '18 min',
@@ -18,7 +18,7 @@ export const metadata = {
 
 You can run Postext outside the browser in two ways:
 
-- **The JavaScript packages in Node (or Bun and Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word`, and `postext-idml` all run headless once you supply a canvas implementation for text measurement. Your own backend scripts can pull content directly from a database, lay out chapters, and emit annotated page images, PDFs, or custom QA reports.
+- **The JavaScript packages in Node (or Bun and Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word`, and `postext-idml` all run headless once you call `measureWithFontFiles()`, which measures text from the font files with HarfBuzz. Your own backend scripts can pull content directly from a database, lay out chapters, and emit annotated page images, PDFs, or custom QA reports.
 - **The `postext` CLI.** A standalone executable for each platform that bundles the layout engine, every exporter, the page painter, and default fonts. It accepts a `.postext` bundle, a book directory, or loose Markdown files, outputs PDF, HTML, EPUB, page images, Word, and IDML, validates books, and prints structured JSON reports. The official Python and Rust packages wrap this same executable.
 
 <table>
@@ -57,10 +57,25 @@ Both paths use the exact same layout engine as the [Sandbox](/en/sandbox) and th
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Postext measures glyphs on an `OffscreenCanvas`. Because Node does not ship one natively, polyfill it with `@napi-rs/canvas`—the same Skia-backed renderer used by the Postext CLI (version 1.0.13 in `postext` 1.112.0)—before your first build:
+Postext measures text from the font files with HarfBuzz, the same measurement the browser, the layout worker and the CLI use, so a chapter breaks into the same lines on every machine. Node has no canvas, so call `measureWithFontFiles()` from `postext/shaping` once before your first build: it loads HarfBuzz's WebAssembly binary, which ships beside the module, and stands in a canvas that only measures. Then hand it the fonts. `loadBundleFonts(bundle)` gives it a bundle's faces; for other files, call `noteMeasuredFace(family, weight, style, bytes)` with TrueType or OpenType bytes (decompress `.woff2` first with `decompressWoff2`, also from `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+A family with no file is set at half an em per character, and `measureWithFontFiles` warns once for each such family (pass `onUnmeasuredFont` to collect them). [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles) name feature families such as `EB Garamond@onum`; they are measured from their base family's files with the features applied, and `loadBundleFonts` notes the ones the bundle's configuration uses.
+
+**Painting pages.** Page images still need a canvas. Install `@napi-rs/canvas`, the Skia renderer the Postext CLI paints with, and polyfill `OffscreenCanvas` before you call `measureWithFontFiles()`. It then measures through that canvas's context instead of standing in its own, and the line breaks stay the same:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-The engine creates its measuring context lazily on the first measurement, so this polyfill simply needs to execute before your first `buildDocument` call—it does not need to precede module imports.
+Skia paints only the faces registered with `GlobalFonts.register(bytes, family)` or `GlobalFonts.registerFromPath(path, family)`. Register every family the pages set. These details change the glyphs Skia paints, not the line breaks:
 
-**Registering fonts.** Skia only measures font faces registered with `GlobalFonts.register(bytes, family)` or `GlobalFonts.registerFromPath(path, family)`. Register every family your configuration references, keeping these Skia details in mind:
-
-- Skia accepts TrueType (`.ttf`) and OpenType (`.otf`). Decompress `.woff2` fonts first using `decompressWoff2` from `postext-pdf`.
-- By default, `@napi-rs/canvas` also scans system fonts installed on the host OS unless `DISABLE_SYSTEM_FONTS_LOAD` is set before importing it. The Postext CLI sets this flag so line breaks stay identical across machines. Do the same in your own scripts (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): if a font is missing from your bundle, you want an obvious fallback rather than silently depending on whatever happens to be installed on one server.
-- Skia reads weight and italic metadata directly from the font binary's internal tables, whereas browsers trust the `@font-face` descriptor. A font file whose internal flags contradict its intended style will register under the wrong slot. The CLI patches these headers automatically; in a custom Node script, supply clean font binaries.
-- Skia only parses weights in CSS font shorthands when they are multiples of 100. Intermediate weights such as `450` or `550` measure inaccurately in a raw Node script unless normalized (the CLI rewrites them before handing styles to Skia).
-- [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles) reference synthetic feature families such as `EB Garamond@onum`. Because Skia does not apply CSS OpenType features during canvas text measurement, generate a pre-baked face with `freezeFontFeatures(bytes, features)` and register it under that exact feature-family name.
+- Skia accepts TrueType (`.ttf`) and OpenType (`.otf`). Decompress `.woff2` fonts first with `decompressWoff2`.
+- By default, `@napi-rs/canvas` also scans the fonts installed on the host unless `DISABLE_SYSTEM_FONTS_LOAD` is set before it is imported. The Postext CLI sets this flag; do the same in your own scripts (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), so that a font missing from your bundle shows as an obvious fallback rather than whatever one server happens to have installed.
+- Skia reads weight and italic from the font file's own tables, whereas browsers trust the `@font-face` descriptor. A file whose internal flags contradict its intended style registers under the wrong slot. The CLI patches these headers; in your own script, supply clean font files.
+- Skia does not apply OpenType features when it paints canvas text. For a feature family such as `EB Garamond@onum`, make a face with the features built in using `freezeFontFeatures(bytes, features)` and register it under that exact feature-family name.
 
 **Registering images.** The canvas renderer draws each figure from the decoded image registered under its `fileId`. Decode assets with `loadImage` from `@napi-rs/canvas` and pass them to `registerResourceImage(fileId, image, { vector })`. Unregistered images render as placeholders and emit `missingImage` through `onWarning`. For single-ink print books, `diagramInkHex(config)` (from `postext/bundle`) returns the configured ink hex color—or `null` when single-ink mode is off—so you can tint SVG markup with `applySingleInkToSvg(svgText, ink)` before decoding, matching the CLI. Because Skia's SVG renderer differs slightly from a browser's (and the CLI applies workarounds for some edge cases), spot-check SVG-heavy books against `postext image` before relying on a custom Node script.
 
-**Browser-only helpers.** `renderPage` creates a `<canvas>` via `document.createElement`; in Node, allocate a Skia canvas and pass it to `renderPageToCanvas` instead. Likewise, `loadBundleFonts` and `registerBundleImages` target browser APIs—register bundle fonts and images with Skia manually as shown above. `prepareFonts` is a no-op outside a browser and immediately reports all faces as loaded. And because a backend server does not need to keep a UI thread responsive, call `buildDocument` directly rather than spinning up a layout worker.
+**Browser-only helpers.** `renderPage` creates a `<canvas>` via `document.createElement`; in Node, allocate a Skia canvas and pass it to `renderPageToCanvas` instead. In Node, `loadBundleFonts` only hands a bundle's faces to the measurer, and `registerBundleImages` targets browser APIs: register bundle fonts and images with Skia yourself, as shown above. `prepareFonts` is a no-op outside a browser and immediately reports all faces as loaded. And because a backend server does not need to keep a UI thread responsive, call `buildDocument` directly rather than spinning up a layout worker.
 
 **Single chapter vs. full book.** `buildDocument({ markdown, resources }, config)` lays out a single chapter in isolation, numbering pages from 1 and resetting all counters to zero. `buildBundle(bundle)` lays out every chapter in sequence—carrying forward page numbers, section and figure counters, and recto/verso parity—and returns one document per chapter. Use `buildBundle` whenever rendered proofs need the book's final folios. On the CLI, `--chapters` lays out chapters independently just like `buildDocument`.
 
@@ -102,13 +114,13 @@ The script below opens a `.postext` bundle and a JSON file of stored marks—eac
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. Polyfill OffscreenCanvas before the first build.
+// 1. Polyfill OffscreenCanvas for painting, then measure from the font files.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. Open the bundle and register its fonts and images with Skia.
+// 2. Open the bundle: its fonts go to the measurer and to Skia, its images to Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
