@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { readFileSync as readFile } from 'node:fs';
 import { buildDocument } from '../../index.js';
-import { measureWithFontFiles, noteMeasuredFace, instantiateHarfBuzzSync, HarfBuzz } from '../index.js';
+import { measureWithFontFiles, noteMeasuredFace, instantiateHarfBuzzSync, HarfBuzz, DEFAULT_STATE, measureFromFontFile } from '../index.js';
 
 const readFileSync = readFile as (path: URL) => Uint8Array;
 const fontFile = (name: string) => new Uint8Array(readFileSync(new URL(`../../../../postext-cli/fonts/${name}`, import.meta.url)));
@@ -40,6 +40,16 @@ describe('measureWithFontFiles in a host with no canvas', () => {
     expect(ctx.measureText('AVATAR Wayfarer').width).toBeCloseTo(direct, 6);
     ctx.font = 'italic 24px "EB Garamond"';
     expect(ctx.measureText('AVATAR Wayfarer').width).not.toBeCloseTo(direct, 1);
+  });
+
+  it('leaves a character no face has to the host when the list names a family with no file (#1945)', () => {
+    // The glyph probe's case: the browser draws it from that family, and
+    // only its own measure shows the face lacks it.
+    const at = (font: string, text: string) => measureFromFontFile({ ...DEFAULT_STATE, font }, text);
+    expect(at('24px "EB Garamond", "Postext Glyph Probe"', '中')).toBeUndefined();
+    // A character the face has, and a list of generic families only, stay here.
+    expect(at('24px "EB Garamond", "Postext Glyph Probe"', 'Wayfarer')).toBeDefined();
+    expect(at('24px "EB Garamond", serif', '中')).toBeDefined();
   });
 
   it('lays a chapter out, every word measured from the files', () => {
