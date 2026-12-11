@@ -35,6 +35,10 @@ export function within(bytes: Uint8Array, at: number, length: number, what: stri
   return bytes.subarray(at, at + length);
 }
 
+/** Compressed bytes inflated at a time: at deflate's 1032:1 at most,
+ *  about 4 MB of output before the size is checked again. */
+const INFLATE_STEP = 4096;
+
 /** Inflate a zlib stream to at most `max` bytes: past that, or on a
  *  corrupt stream, an error. */
 export function inflateBounded(raw: Uint8Array, max: number, what: string): Uint8Array {
@@ -46,7 +50,10 @@ export function inflateBounded(raw: Uint8Array, max: number, what: string): Uint
     chunks.push(chunk);
   });
   try {
-    z.push(raw, true);
+    // In slices: fflate inflates all it is given before it hands the
+    // output over, so a bomb pushed whole is paid for in full.
+    if (raw.length === 0) z.push(raw, true);
+    for (let at = 0; at < raw.length; at += INFLATE_STEP) z.push(raw.subarray(at, at + INFLATE_STEP), at + INFLATE_STEP >= raw.length);
   } catch (err) {
     if (err instanceof RasterDecodeError) throw err;
     throw new RasterDecodeError(`corrupt ${what} (${(err as Error).message})`);
