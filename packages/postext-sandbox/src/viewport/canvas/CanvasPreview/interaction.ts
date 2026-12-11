@@ -273,8 +273,12 @@ export function attachPageInteraction(target: HTMLElement, opts: PageInteraction
         opts.setCursor('pointer');
         return;
       }
-      // Hover feedback: refs, contents rows and design images read as links.
-      opts.setCursor(isFollowable(resolveLink(ev), ev) || resolvePageTarget(ev) !== null || resolveDesignImage(ev) !== null ? 'pointer' : 'text');
+      // Hover feedback: refs, contents rows, linked design elements/images,
+      // and design images read as links.
+      const hoverLink = resolveLink(ev);
+      const canFollowHover = hoverLink !== null && isFollowable(hoverLink, ev)
+        && (editModeNow() !== 'design' || ev.metaKey || ev.ctrlKey);
+      opts.setCursor(canFollowHover || resolvePageTarget(ev) !== null || resolveDesignImage(ev) !== null ? 'pointer' : 'text');
       return;
     }
     if (ev.pointerId !== dragPointerId) return;
@@ -385,23 +389,28 @@ export function attachPageInteraction(target: HTMLElement, opts: PageInteraction
     // own text) keeps the click; one in the editor (a range a page pick
     // selected there, #865) does not.
     if (sel && !sel.isCollapsed && sel.toString().length > 0 && sel.anchorNode && pagesHost.contains(sel.anchorNode)) return;
+    // A click on a link — a `:ref` to a resource or an anchor, a footnote
+    // marker, an index page number, a Markdown link, or a linked folio /
+    // design element / image (#265, #1948) — follows it before page selection
+    // intercepts design elements in Content mode. In Design mode only
+    // Cmd/Ctrl-click follows so plain clicks still select elements for editing.
+    // `preventDefault` stops the HTML preview's native `<a href="#…">` from
+    // rewriting the app URL hash, and `stopPropagation` keeps its outer URL
+    // click listener from opening a second tab.
+    const link = resolveLink(ev);
+    if (link !== null && isFollowable(link, ev) && (editModeNow() !== 'design' || ev.metaKey || ev.ctrlKey)) {
+      if (followLink(link)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+    }
     // The page selection (#865); the second click of a double click is the
     // double click's.
     const picked = ev.detail === 2 || touchTap ? null : pick(at, ev.detail);
     if (picked && selectionLeads(picked, at) && docRef.current) {
       ev.preventDefault();
       selectionApply(picked, docRef.current);
-      return;
-    }
-    // A click on a link — a `:ref` to a resource or an anchor, a footnote
-    // marker, an index page number, a Markdown link — follows it (#265).
-    // The preventDefault also stops the HTML preview's native <a href="#…">
-    // from rewriting the app URL hash. A Markdown link is followed with a
-    // modifier key only, so a plain click still places the caret in it.
-    const link = resolveLink(ev);
-    if (link !== null && isFollowable(link, ev)) {
-      ev.preventDefault();
-      followLink(link);
       return;
     }
     const target = resolvePageTarget(ev);

@@ -25,7 +25,7 @@ import type { DecorationRemoval, TemplateDecoration } from '../composed/types.js
 import { closestKey } from '../util/closestKey.js';
 
 const COMMON = { kind: true, id: true, parity: true, pages: true, when: true, unless: true, pin: true } as const;
-const PLACED = { ...COMMON, reserve: true, placement: true } as const;
+const PLACED = { ...COMMON, reserve: true, placement: true, link: true } as const;
 
 export const DESIGN_TEXT_KEYS = {
   ...PLACED, content: true, fontFamily: true, figureStyle: true, fontSize: true, fontWeight: true, italic: true, color: true, align: true,

@@ -183,6 +183,8 @@ or write to [the team](mailto:team@example.com).
 
 In the VDT, each linked segment carries its target on `VDTLineSegment.href`. Internally, the parser stores links as character ranges in `InlineSpan.links` without splitting spans—which guarantees that adding or removing a link can never alter line breaking.
 
+To make running headers, footers, page numbers (such as `#toc`), or figures clickable without inline text links, set `link` on design elements or on image resources (see [Headers & footers › Clickable links](/en/docs/configuration-headers-footers#clickable-links) and [Resources](/en/docs/document-format-resources)).
+
 ### Inline chips
 
 `:chip[text]` wraps a short phrase in a rounded, tinted badge that travels inside the line—ideal for textbook word banks, classification exercises, keyboard shortcuts, or metadata tags. Append `{style="key"}` to select a named style from `chipStyles` (see the configuration reference). If you omit `style` or pass an unknown ID, Postext falls back to the first configured chip style (or a built-in default `chip` style when none are configured; the Sandbox flags unknown IDs as warnings).

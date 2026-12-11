@@ -9,7 +9,7 @@ import { exerciseConfigWarnings } from '../../exercises/configWarnings.js';
 import { validatePageTemplates } from '../../composed/validate.js';
 import { collectChoiceWarnings, collectNumeralsWarnings } from './choices.js';
 import { collectContentInConfigWarnings } from './contentInConfig.js';
-import { collectCalloutStyleWarnings, collectLabelIconWarnings, collectDesignAnchorWarnings, collectDesignPathWarnings, collectDesignKeyWarnings, collectBoxShapeWarnings, collectConnectorWarnings, collectTextOverWarnings, collectFenceConditionWarnings } from './design.js';
+import { collectCalloutStyleWarnings, collectLabelIconWarnings, collectDesignAnchorWarnings, collectDesignPathWarnings, collectDesignKeyWarnings, collectDesignLinkWarnings, collectBoxShapeWarnings, collectConnectorWarnings, collectTextOverWarnings, collectFenceConditionWarnings } from './design.js';
 import { collectUnknownKeyWarnings } from './unknownKeys.js';
 import { collectDieCutWarnings } from './dieCuts.js';
 import { collectProductionWarnings } from './production.js';
@@ -79,7 +79,7 @@ export function collectConfigWarnings(config: PostextConfig | undefined, options
     ...collectPageTemplateWarnings(config, options), ...collectCalloutStyleWarnings(config), ...collectLabelIconWarnings(config),
     ...collectContentInConfigWarnings(config, options),
     ...collectDesignAnchorWarnings(config),
-    ...collectDesignPathWarnings(config), ...collectDesignKeyWarnings(config), ...collectBoxShapeWarnings(config),
+    ...collectDesignPathWarnings(config), ...collectDesignKeyWarnings(config), ...collectDesignLinkWarnings(config), ...collectBoxShapeWarnings(config),
     ...collectConnectorWarnings(config), ...collectTextOverWarnings(config), ...collectFenceConditionWarnings(config),
     ...exerciseConfigWarnings(config), ...collectChapterStyleWarnings(config), ...collectDieCutWarnings(config),
     ...collectProductionWarnings(config), ...collectCoverWarnings(config),

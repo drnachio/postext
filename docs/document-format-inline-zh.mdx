@@ -183,6 +183,8 @@ or write to [the team](mailto:team@example.com).
 
 在 VDT 数据结构中，链接目标保存在每个带链接片段的 `VDTLineSegment.href` 字段里；解析器则将链接作为文本区间记录在 `InlineSpan.links` 上，绝不会为了切分链接而打断文本片段，从而确保链接不会对版面造成丝毫扰动。
 
+如需让页眉、页脚、页码（例如 `#toc`）或图像无需行内文本链接即可点击，请在设计元素或图像资源上设置 `link`（参见[页眉与页脚 › 可点击链接](/zh/docs/configuration-headers-footers#可点击链接)和[资源](/zh/docs/document-format-resources)）。
+
 ### 行内标签
 
 `:chip[text]` 会把 `text` 放进一个随行排布的圆角底色小框（即“标签”），非常适用于词库卡片、分类练习里的备选词、键盘按键或界面标签。通过 `:chip[text]{style="key"}` 可以指定 `chipStyles` 中的具名样式（见配置参考）；未写 `style` 或找不到对应 id 时，引擎会选用配置中的第一个样式（若完全未配置，则回退到内置的 `chip` 样式，遇到未知 id 时沙盒会发出警告）。

@@ -156,7 +156,10 @@ export class LinkRegistry {
         }
         destArray = context.obj([target.ref, PDFName.of('XYZ'), null, target.getHeight(), null]);
       } else {
-        const dest = link.resourceId !== undefined ? this.dests.get(link.resourceId) : undefined;
+        const dest = link.resourceId !== undefined
+          ? this.dests.get(link.resourceId)
+            ?? (link.resourceId.startsWith('\u0000a:') ? this.dests.get(link.resourceId.slice(3)) : undefined)
+          : undefined;
         if (!dest) {
           if (link.struct && tree) tree.dissolve(link.struct.elem);
           continue;
@@ -321,6 +324,38 @@ interface UriRunsCtx {
   pageHeightPt: number;
   scale: number;
   mapRectPt?: (rect: [number, number, number, number]) => [number, number, number, number];
+}
+
+/** Whether `href` can become a PDF link annotation (an internal `#id` anchor
+ *  or an absolute URI with an allowed scheme) (#1948). */
+export function canPdfLink(href: string): boolean {
+  return (href.startsWith('#') && href.length > 1) || pdfUri(href) !== undefined;
+}
+
+/** Attach a PDF `/Link` annotation over `rectPx` (px, top-down) for an external
+ *  URL or internal `#id` anchor (#1948). */
+export function addHrefAnnotation(
+  ctx: UriRunsCtx,
+  rectPx: { x: number; y: number; width: number; height: number },
+  href: string,
+  registry: LinkRegistry,
+  struct?: LinkStruct,
+): void {
+  if (rectPx.width <= 0 || rectPx.height <= 0) return;
+  const { scale, pageHeightPt } = ctx;
+  const rect: [number, number, number, number] = [
+    rectPx.x * scale,
+    pageHeightPt - (rectPx.y + rectPx.height) * scale,
+    (rectPx.x + rectPx.width) * scale,
+    pageHeightPt - rectPx.y * scale,
+  ];
+  const box = ctx.mapRectPt ? ctx.mapRectPt(rect) : rect;
+  if (href.startsWith('#') && href.length > 1) {
+    registry.addLink(ctx.page, box, anchorDestination(decodeURIComponent(href.slice(1))), struct);
+    return;
+  }
+  const uri = pdfUri(href);
+  if (uri !== undefined) registry.addUriLink(ctx.page, box, uri, struct);
 }
 
 /**

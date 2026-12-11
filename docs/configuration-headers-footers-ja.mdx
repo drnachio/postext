@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: '柱とノンブル',
   description: '各ページの天・地・小口に配する柱やノンブル、罫線、ボックス、画像、ベクターパスの設定方法と、奇偶ページやページ役割に応じた配置モデルを解説します',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
-  readingTime: '31分',
+  lastUpdated: '2026-12-11',
+  readingTime: '64分',
   order: 6,
   parent: 'configuration',
   plainSummary: "このガイドでは、各ページの上下や小口余白に配置する柱・ノンブルなどのページ装飾の設定方法を解説します。ページ番号や書名・章題のプレースホルダーに加え、罫線、背景ボックス、画像、カスタムのベクターパスを自在に組み合わせられます。ページの奇偶や役割ごとに表示を切り替えられるため、左ページ・右ページ・章扉のそれぞれにふさわしい要素を出し分けられます。柱とノンブルは既存の余白の中に収まるため、本文の版面を狭めることはありません。",
@@ -798,6 +798,26 @@ postext 1.48以降の`path`要素を使うと、矩形や直線だけでは作�
 </table>
 
 パスはキャンバス、PDF、HTMLビューアー、固定レイアウトEPUBで真のベクター図形として描画されます。タグ付きPDFではレイアウトのアーティファクトとして扱われ、リフロー型EPUBではほかのページ付属物と同じく出力されません。クリックやタップの判定は、空のバウンディングボックス全体ではなく実際に塗られたインキの部分に反応します。未定義のキーを指定すると`unknownConfigKey`警告が出ます。なお、このリリースではパスの回転にはまだ対応していません。
+
+### クリック可能なリンク
+
+配置されるすべてのデザイン要素（`text`、`image`、`box`、`rule`、`path`）は任意の `link` プロパティを受け付け、HTML、固定レイアウト EPUB、PDF、およびインタラクティブビューアー（Sandbox、`postext-viewer`、Folio）でクリック可能にします。
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **外部 URL：** `https:`、`http:`、`mailto:`、`tel:`、`ftp:` に対応します（HTML では相対 URL も有効）。`javascript:`、`data:`、`file:` などの安全でないスキームは拒否され、`unknownConfigValue` として警告されます。
+- **内部リンク：** 任意のアンカー ID に `#` を付けて指定します（`#sec-intro`、`#box-safety`、`#ref-key`、または `#fig-map` のようなリソース ID）。`link: '#toc'` と書くと、明示的な `{#toc}` アンカー（例：`# 目次 {#toc}`）がない場合でも文書または書籍内の最初の `:::toc` ブロックへ自動的に移動します。
+- **プレースホルダー：** `link` でも `content` と同じテンプレートプレースホルダー（例：章扉やコンポーズページでの `link: '{attr.url}'` や `link: '#{attr.section}'`）が使えます。展開結果が空の場合はリンクを出力しません。
+- **画像リンクの継承：** 独自の `link` を持たない `DesignImageElement` は参照先リソースの `Resource.link` を継承し、要素側に `link` を指定すると上書きします。
+- **出力とアクセシビリティ：** HTML と固定レイアウト EPUB では配置座標を変えずに `<a class="pt-design-link">` で包み、PDF では `/Link` 注釈（URI アクションまたは内部 `/Dest`）を出力します（`accessible: true` のコンテンツ要素では `Link` 構造要素を付与）。Sandbox では各要素カードの**リンク**欄から編集できます。
 
 ### 要素の配置
 

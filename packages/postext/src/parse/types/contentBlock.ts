@@ -282,6 +282,8 @@ export interface ContentBlock {
   inlineCode?: Array<{ start: number; end: number }>;
   /** For `resourceBlock` blocks: the referenced `Resource.id`. */
   resourceId?: string;
+  /** Optional per-embed link override from `::resource{id="…" link="…"}` (#1948). */
+  resourceLink?: string;
   /** For a `resourceBlock` written as `:::figure{resource=…}` (#854): the
    *  fence's attributes and its `::label` lines. */
   figure?: FigureInfo;

@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Kopf- und Fußzeilen',
   description: 'Kopf- und Fußzeilen mit Platzhaltern, Linien, Kästen, Bildern und Vektorpfaden gestalten – getrennt nach Seitenparität und -rolle sowie präzise verankert',
   lang: 'de',
-  lastUpdated: '2026-12-10',
-  readingTime: '29 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '39 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "Diese Seite zeigt, wie Sie Kopf- und Fußzeilen sowie lebende Kolumnentitel auf jeder Buchseite gestalten. Sie können Text mit dynamischen Platzhaltern wie Seitenzahlen oder Kapitelüberschriften mit Linien, Hintergrundkästen, Bildern und eigenen Vektorpfaden frei kombinieren. Über Filter für Seitenparität und Seitenrolle steuern Sie genau, was auf linken Seiten, rechten Seiten und Kapitelauftakten erscheint. Da Kopf- und Fußzeilen innerhalb der bestehenden Seitenränder sitzen, bleibt Ihr Satzspiegel jederzeit gleich groß.",
@@ -797,6 +797,26 @@ Seit postext 1.48 zeichnen `path`-Elemente freie Vektorformen, die mit Rechtecke
 </table>
 
 Pfade werden im Canvas, im PDF, im HTML-Betrachter und im Fixed-Layout-EPUB als echte Vektoren gezeichnet, in getaggten PDFs als Layout-Artefakt markiert und entfallen im umfließenden EPUB gemeinsam mit den übrigen Seitenelementen. Treffertests reagieren ausschließlich auf die tatsächlich gezeichnete Form, nicht auf das leere Begrenzungsrechteck. Unbekannte Eigenschaften lösen `unknownConfigKey` aus; Drehungen von Pfaden werden in dieser Version nicht unterstützt.
+
+### Klickbare Links
+
+Jedes platzierte Design-Element (`text`, `image`, `box`, `rule` und `path`) akzeptiert eine optionale Eigenschaft `link`, die das Element in HTML, Fixed-Layout-EPUB, PDF und interaktiven Viewern (Sandbox, `postext-viewer` und Folio) klickbar macht.
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **Externe URLs:** akzeptiert `https:`, `http:`, `mailto:`, `tel:` und `ftp:` (sowie relative URLs in HTML). Unsichere Schemata wie `javascript:`, `data:` oder `file:` werden verworfen und als `unknownConfigValue` gemeldet.
+- **Interne Ziele:** Stelle jeder Anker-ID ein `#` voran (`#sec-intro`, `#box-safety`, `#ref-key` oder eine Ressourcen-ID wie `#fig-map`). Mit `link: '#toc'` verlinkst du automatisch auf den ersten `:::toc`-Block im Dokument oder Buch — es sei denn, du setzt einen expliziten Anker `{#toc}` (z. B. `# Inhalt {#toc}`), der Vorrang hat.
+- **Platzhalter:** `link` unterstützt dieselben Platzhalter wie `content` — etwa `link: '{attr.url}'` oder `link: '#{attr.section}'` in Kapitelanfängen oder gestalteten Seiten. Löst sich ein Platzhalter leer auf, entsteht kein Link.
+- **Vererbung bei Bildern:** Ein `DesignImageElement` ohne eigenes `link` übernimmt `Resource.link` der angezeigten Bildressource; ein eigenes `link` am Element überschreibt es.
+- **Ausgaben und Barrierefreiheit:** HTML und Fixed-Layout-EPUB umschließen das Element ohne Positionsverschiebung mit `<a class="pt-design-link">`; PDF erzeugt eine `/Link`-Annotation (URI-Aktion oder internes `/Dest`) und bettet verlinkte Inhaltselemente bei `accessible: true` in ein `Link`-Strukturelement ein. In der Sandbox bearbeitest du **Link** direkt in der Karte des jeweiligen Elements.
 
 ### Platzierung von Elementen
 

@@ -1376,7 +1376,7 @@ class DocWalker {
       // A forced break in a label (`Pico Albar \\ 2565 m`) reads as a space.
       ...(rb.labels?.some((l) => labelPlainText(l.text, l.icons)) ? { labels: rb.labels.map((l) => labelPlainText(l.text, l.icons)).filter(Boolean) } : {}),
       ...cropOf(res),
-      ...(typeClass ? { typeClass } : {}),
+      ...(typeClass ? { typeClass } : {}), ...(rb.href ? { href: rb.href } : {}),
     };
     // The labels the print draws as text, drawn over the picture (#955).
     // The pages of a right-to-left book are laid out mirrored: their

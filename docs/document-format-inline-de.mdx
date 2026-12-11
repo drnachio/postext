@@ -183,6 +183,8 @@ or write to [the team](mailto:team@example.com).
 
 Im VDT trägt jedes verlinkte Segment seine Zieladresse in `VDTLineSegment.href`. Der Parser speichert Links innerhalb eines Textlaufs als Zeichenbereiche in `InlineSpan.links` und teilt einen Lauf wegen eines Links niemals auf – genau deshalb verändert eine Verlinkung niemals den Umbruch.
 
+Um Kopf- und Fußzeilen, Seitenzahlen (etwa `#toc`) oder Bilder ohne Inline-Textlink anklickbar zu machen, setzen Sie `link` auf Design-Elementen oder Bildressourcen (siehe [Kopf- und Fußzeilen › Klickbare Links](/de/docs/configuration-headers-footers#klickbare-links) und [Ressourcen](/de/docs/document-format-resources)).
+
 ### Inline-Chips
 
 Mit `:chip[text]` setzen Sie einen kurzen Textbaustein in ein Kästchen – einen abgerundeten, hinterlegten „Chip“, der im Satzfluss mitschwimmt. Das eignet sich hervorragend für Wortbanken und Zuordnungsaufgaben in Lehrwerken, für Tastenkombinationen oder Schlagwörter. Über `:chip[text]{style="key"}` wählen Sie einen benannten Stil aus `chipStyles` (siehe die Konfigurationsreferenz); fehlt `style` oder ist die ID nicht definiert, verwendet Postext den ersten Stil – oder einen eingebauten Standardstil `chip`, falls die Konfiguration keine Chip-Stile enthält (bei unbekannter ID warnt die Sandbox).

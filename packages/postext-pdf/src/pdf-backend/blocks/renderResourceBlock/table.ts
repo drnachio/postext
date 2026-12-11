@@ -3,7 +3,7 @@
 // images (#1276: split out of renderResourceBlock.ts).
 import type { Color } from 'pdf-lib';
 import { type ResolvedResourceBlock, altWithLabels, undrawnLabels, type VDTResourceTableCell, tableFrameOutline, tableCellFillRects, uncroppedPictureBox } from 'postext';
-import { LinkRegistry, refTarget } from '../../structure/links.js';
+import { LinkRegistry, refTarget, canPdfLink, addHrefAnnotation } from '../../structure/links.js';
 import { FontCache } from '../../../fontCache.js';
 import { type PageCtx, colorFromHex, pushClipOutline, pushClipRect, popClip, fillRectsPx, drawLinePx, strokeOutlinePx, fillRectPx } from '../../primitives.js';
 import { type StructAttrs, type StructElem, tagArtifact, tagContent } from '../../structure/tagging.js';
@@ -186,12 +186,14 @@ export function renderTable(
     let full = embedded && img.crop ? uncroppedPictureBox(x, y, width, height, img.crop) : null;
     if (full && ctx.mirror) full = { ...full, x: 2 * x + width - full.x - full.width };
     if (full) pushClipRect(ctx, x, y, width, height);
+    let figElem: StructElem | undefined;
     if (cellElems) {
       if (cellElem) {
-        tagContent(ctx, cellElem.child('Figure', {
+        figElem = cellElem.child('Figure', {
           alt: img.altText?.trim() || img.resourceId,
           attributes: figureLayout(ctx, x, y, width, height),
-        }));
+        });
+        tagContent(ctx, figElem);
       } else {
         tagArtifact(ctx, { type: 'Layout' });
       }
@@ -204,6 +206,10 @@ export function renderTable(
     else {
       ctx.onMissingImage?.(img.fileId, img.resourceId);
       fillRectPx(ctx, x, y, width, height, colorFromHex('#eeeeee', ctx.colorSpace));
+    }
+    if (img.href && linkRegistry && canPdfLink(img.href)) {
+      const linkElem = figElem?.child('Link');
+      addHrefAnnotation(ctx, { x, y, width, height }, img.href, linkRegistry, linkElem ? { elem: linkElem, contents: `${img.altText?.trim() || img.resourceId} (${img.href})` } : undefined);
     }
   }
   // Cell content.

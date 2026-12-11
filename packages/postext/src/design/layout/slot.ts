@@ -10,6 +10,7 @@ import { FENCE_CONDITION_CONTEXTS, fenceConditionMet } from '../fenceCondition.j
 import { repeatInstance } from '../../composed/templates.js';
 import { getCjkComposition } from '../../measure/cjk/cjkPunctuation.js';
 import { plainDesignText } from '../richText.js';
+import { linkHref } from '../../parse/inlineFormatting/links.js';
 import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
 import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
@@ -391,13 +392,17 @@ export function layoutDesignSlot(
       resolvedGeo.set(el.id, prim);
       if (prim.subpaths.length > 0) primsByElement.set(given, [prim]);
     } else if (el.kind === 'image') {
+      const resId = resolveDesignResourceId(el.resourceId, placeholdersOf(el));
       const prim = layoutImageElement(el, {
         anchorX,
         anchorY,
         pinX: anchor.pinX,
         pinY: anchor.pinY,
-      }, fillRef, context.dpi, context.resourceById, resolveDesignResourceId(el.resourceId, placeholdersOf(el)), context.frames?.upright === true);
+      }, fillRef, context.dpi, context.resourceById, resId, context.frames?.upright === true);
       if (prim) {
+        const rawLink = el.link !== undefined ? resolveDesignText(el.link, placeholdersOf(el), false) : context.resourceById?.get(resId)?.link;
+        const href = rawLink !== undefined ? linkHref(rawLink) : undefined;
+        if (href !== undefined) prim.href = href;
         resolvedGeo.set(el.id, prim);
         primsByElement.set(given, [prim]);
       }
@@ -424,7 +429,11 @@ export function layoutDesignSlot(
   const primitives: ResolvedPrimitive[] = [];
   const elementIds: string[] = [];
   for (const el of candidates) {
+    const ownHref = el.kind !== 'connector' && el.kind !== 'image' && el.link !== undefined
+      ? linkHref(resolveDesignText(el.link, placeholdersOf(el), false))
+      : undefined;
     for (const prim of primsByElement.get(el) ?? []) {
+      if (ownHref !== undefined && prim.href === undefined) prim.href = ownHref;
       primitives.push(prim);
       elementIds.push(el.id);
     }

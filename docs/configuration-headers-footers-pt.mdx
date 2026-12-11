@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Cabeçalhos e rodapés',
   description: 'Configure cabeçalhos correntes, fólios, fios, caixas, imagens e caminhos vetoriais em páginas pares, ímpares e aberturas de capítulo com o modelo unificado de posicionamento do Postext',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
-  readingTime: '32 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '45 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "Esta página mostra como configurar o que aparece no alto, no pé e nas margens externas de cada página. Você pode combinar marcadores dinâmicos — como número da página e título do capítulo — com fios, caixas de fundo, imagens e formas vetoriais. Também é possível filtrar elementos por paridade e função da página para que páginas pares, ímpares e aberturas de capítulo exibam exatamente os detalhes certos. Como cabeçalhos e rodapés vivem dentro das margens já definidas, eles nunca reduzem a área da mancha gráfica.",
@@ -798,6 +798,26 @@ Desde o postext 1.48, os elementos `path` permitem desenhar formas vetoriais que
 </table>
 
 Caminhos são desenhados como vetores reais no canvas, PDF, visualizador HTML e EPUB de layout fixo, marcados como artefatos de layout em PDFs acessíveis e omitidos junto aos demais elementos fixos no EPUB refluível. Cliques respondem apenas sobre a área pintada da forma, não no retângulo vazio ao redor. Propriedades desconhecidas geram `unknownConfigKey`. A rotação de caminhos ainda não é suportada nesta versão.
+
+### Links clicáveis
+
+Todo elemento de design posicionado (`text`, `image`, `box`, `rule` e `path`) aceita a propriedade opcional `link`, tornando-o clicável em HTML, EPUB de layout fixo, PDF e visualizadores interativos (Sandbox, `postext-viewer` e Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **URLs externas:** aceita `https:`, `http:`, `mailto:`, `tel:` e `ftp:` (além de URLs relativas em HTML). Esquemas inseguros como `javascript:`, `data:` ou `file:` são rejeitados e reportados como `unknownConfigValue`.
+- **Destinos internos:** prefixe qualquer ID de âncora com `#` (`#sec-intro`, `#box-safety`, `#ref-key` ou o ID de um recurso como `#fig-map`). Usar `link: '#toc'` aponta automaticamente para o primeiro bloco `:::toc` do documento ou livro, a menos que você defina uma âncora explícita `{#toc}` (como `# Sumário {#toc}`), que tem prioridade.
+- **Marcadores:** `link` aceita os mesmos marcadores de modelo de `content` — por exemplo, `link: '{attr.url}'` ou `link: '#{attr.section}'` em aberturas de capítulo ou páginas compostas. Se expandir para vazio, nenhum link é emitido.
+- **Herança em imagens:** um `DesignImageElement` sem `link` próprio herda `Resource.link` do recurso exibido; definir `link` no elemento sobrescreve esse valor.
+- **Saídas e acessibilidade:** HTML e EPUB fixo envolvem o elemento em `<a class="pt-design-link">` sem deslocar a geometria; o PDF emite uma anotação `/Link` (ação URI ou destino interno `/Dest`) e marca textos ou figuras de conteúdo vinculados com um elemento estrutural `Link` quando `accessible: true`. No Sandbox, edite **Link** no cartão do elemento.
 
 ### Posicionamento de elementos
 

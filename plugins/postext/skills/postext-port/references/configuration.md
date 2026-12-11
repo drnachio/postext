@@ -985,6 +985,7 @@ inherited through `extends`, ≥ 1.37) is the role its pages report, so `role: '
 the folio the flow's openers get;
 default 'all'; `'body'` hides running heads on chapter openers, `'opener'` shows e.g. a
 bottom folio only there). Parity/pages are ignored inside heading slots.
+`link?: string` (≥ 1.118, all placed kinds: `text`, `image`, `box`, `rule`, `path`): makes the element clickable in HTML, fixed-layout EPUB, PDF (`/Link` URI action or internal `/Dest`, PDF/UA `Link` on content elements), and interactive previews. Accepts external URLs (`https:`, `http:`, `mailto:`, `tel:`, `ftp:`), internal anchors (`#sec-intro`, `#fig-map`, or built-in `#toc` pointing to the first `:::toc` when no explicit `{#toc}` exists — ideal for clickable folios `{ pageNumber }` → `#toc`), and placeholders (`{attr.url}`, `#{attr.section}`). On `DesignImageElement`, omitting `link` inherits `Resource.link`; setting `link` overrides it. Unsafe schemes (`javascript:`, `data:`, `file:`) are ignored and emit `unknownConfigValue`.
 
 **text** (`DesignTextElement`, )
 ```

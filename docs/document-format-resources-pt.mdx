@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Imagens e tabelas',
   description: 'Como incluir imagens, SVGs e tabelas no texto: referências em linha e inserções em bloco, numeração automática, posicionamento de flutuantes, contorno de texto e de forma, resolução de bitmaps, áreas seguras, recortes, âncoras de quadrinhos e símbolos em legendas',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
-  readingTime: '45 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '49 min',
   order: 30,
   parent: 'document-format',
   plainSummary: "Esta página mostra como inserir imagens, diagramas e tabelas em um livro do Postext. Você declara cada elemento uma única vez como recurso e apenas o cita no texto, deixando que o motor o posicione perto da primeira menção. É possível fazer figuras flutuarem para o topo ou o pé da coluna ou da página, contorná-las com texto ou inseri-las exatamente em um ponto do fluxo. Você também pode marcar áreas seguras e recortes manuais para que as imagens se adaptem a diferentes diagramações sem perder o foco principal. Os vídeos seguem a mesma lógica de posicionamento e são detalhados na página seguinte.",
@@ -84,6 +84,8 @@ Em legendas de mapas ou chaves visuais mais detalhadas, `:swatch` permite ajusta
 As medidas aceitam `pt`, `px`, `mm`, `cm`, `in`, `em` e `rem` (números sem unidade são lidos em pontos; `em` acompanha o corpo do texto ao redor), e a cor da borda aceita hexadecimais ou ids da paleta como `color`. A entrelinha nunca é alterada, e canvas, HTML, PDF e EPUB desenham exatamente o mesmo quadrado (desde o postext 1.52).
 
 **Recoloração de SVGs em uma única tinta.** Para impressão em uma única cor especial (*spot color*), ative `diagramStyle.singleInk` (padrão `false`). Todas as cores dos diagramas SVG passam a ser convertidas por luminância em retículas de `diagramStyle.inkColor` (que por padrão usa a cor principal da paleta, `#295AA3`): o branco vira papel e o preto vira tinta cheia, garantindo fidelidade na prensa monocromática. Veja [Configuração › Estilo de diagramas](/pt/docs/configuration-resources#estilo-de-diagramas).
+
+**Imagens clicáveis.** Recursos bitmap e SVG aceitam o campo opcional `link` (`Resource.link`, editável no painel de Recursos do Sandbox) com uma URL externa (`https://…`, `mailto:…`) ou um destino interno (`#toc`, `#sec-intro` ou outro ID de recurso). O link vale em todos os lugares onde a imagem aparecer — figuras flutuantes ou em linha, imagens em células de tabela e elementos `DesignImageElement` sem `link` próprio — gerando `<a>` em HTML e EPUB (fixo e fluido), anotações `/Link` no PDF (marcadas em PDFs acessíveis) e cliques interativos nas pré-visualizações. Para definir ou sobrescrever o link em uma única inserção sem alterar o recurso, passe `link="…"` em `::resource{id="…" link="…"}` ou `:::figure{resource="…" link="…"}`.
 
 **Inserções malformadas.** Uma diretiva `::resource` inválida — com `id` ausente ou vazio, `id` sem aspas ou com aspas simples, ou atributos inesperados além do `slot` de uma página composta — não é tratada como bloco de recurso: ela cai na análise comum de parágrafo e aparece impressa como texto. O mesmo ocorre quando uma diretiva `::resource` válida é colada imediatamente abaixo de um parágrafo sem uma linha em branco separando os dois. Ambas as situações geram o aviso `malformedEmbed`, exibido como **Inserção composta como texto** no painel Verificações do Sandbox.
 

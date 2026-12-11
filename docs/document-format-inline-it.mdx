@@ -183,6 +183,8 @@ or write to [the team](mailto:team@example.com).
 
 Nel VDT la destinazione risiede su ciascun segmento collegato come `VDTLineSegment.href`. Internamente il parser registra i link come intervalli di caratteri in `InlineSpan.links` senza mai spezzare una sequenza: è per questo che aggiungere o togliere un link non può modificare gli a capo.
 
+Per rendere cliccabili testatine, piè di pagina, numeri di pagina (come `#toc`) o immagini senza collegamenti di testo in linea, imposta `link` sugli elementi di design o sulle risorse immagine (vedi [Testatine e piè di pagina › Collegamenti cliccabili](/it/docs/configuration-headers-footers#collegamenti-cliccabili) e [Risorse](/it/docs/document-format-resources)).
+
 ### Chip in linea
 
 `:chip[text]` racchiude una breve sequenza in un riquadro arrotondato e colorato che scorre nella riga: ideale per banche di parole negli esercizi scolastici, attività di classificazione, scorciatoie da tastiera o etichette. Con `{style="key"}` scegli uno stile nominato da `chipStyles` (vedi il riferimento della configurazione); se ometti `style` o indichi un id inesistente, Postext ripiega sul primo stile configurato (o su uno stile `chip` incorporato se la configurazione non ne dichiara alcuno; la Sandbox segnala comunque l’id sconosciuto).

@@ -11,6 +11,7 @@ import { CONNECTOR_ROUTINGS, CONNECTOR_CAPS, connectorPaintsOver, CONNECTOR_SIDE
 import { closestKey } from '../../util/closestKey.js';
 import { calloutStyleChain, labelIconKind, labelIconScale } from '../../defaults/boxes/calloutStyles.js';
 import { opacityWarning } from '../../composed/validate.js';
+import { linkHref } from '../../parse/inlineFormatting/links.js';
 
 /** A design element's page-fence condition (#1087): a `when` / `unless`
  *  that names no attribute (not a string, or empty), or one written in a
@@ -331,5 +332,28 @@ export function collectLabelIconWarnings(config: PostextConfig): ConfigWarning[]
       out.push({ kind: 'unknownConfigValue', path: `${path}.scale`, value: String(ic.scale), used: String(labelIconScale(ic.scale)) });
     }
   });
+  return out;
+}
+
+/** A design element's optional `link` (#1948): non-string or unsafe URL scheme
+ *  (`javascript:`, `data:`, `file:`…) emits `unknownConfigValue` (`used: ''`).
+ *  Templates containing `{` placeholders are validated after expansion. */
+export function collectDesignLinkWarnings(config: PostextConfig): ConfigWarning[] {
+  const out: ConfigWarning[] = [];
+  for (const slot of configDesignSlots(config)) {
+    slot.slot.elements.forEach((el, i) => {
+      const e = el as unknown as Record<string, unknown> | null;
+      if (!e || typeof e !== 'object' || e.link === undefined) return;
+      if (typeof e.link !== 'string') {
+        out.push({ kind: 'unknownConfigValue', path: `${slot.path}.elements[${i}].link`, value: JSON.stringify(e.link) ?? String(e.link), used: '' });
+        return;
+      }
+      const trimmed = e.link.trim();
+      if (trimmed === '' || trimmed.includes('{')) return;
+      if (linkHref(trimmed) === undefined) {
+        out.push({ kind: 'unknownConfigValue', path: `${slot.path}.elements[${i}].link`, value: trimmed, used: '' });
+      }
+    });
+  }
   return out;
 }

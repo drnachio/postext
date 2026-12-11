@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Images et tableaux',
   description: 'Gérer images, schémas SVG et tableaux dans Postext : renvois dans le texte et insertions en bloc, numérotation automatique, placement des flottants, habillage rectangulaire ou au contour, résolution des bitmaps, zones de sécurité, recadrage, ancres et symboles dans les légendes.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
-  readingTime: '48 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '50 min',
   order: 30,
   parent: 'document-format',
   plainSummary: "Cette page explique comment intégrer des images, des schémas et des tableaux dans un livre Postext. Vous déclarez chaque élément une seule fois comme ressource, puis vous le citez dans le texte pour que le moteur le compose près de sa première mention. Selon vos réglages, une figure flotte en tête ou en pied de colonne, s’étend sur toute la largeur de la page, s’insère à un endroit précis du fil ou laisse le texte l’habiller au carré comme au contour. Des zones de sécurité et un recadrage manuel permettent aux illustrations de s’adapter proprement d’une maquette à l’autre. Les vidéos obéissent aux mêmes règles de placement et font l’objet de la page suivante.",
@@ -78,6 +78,8 @@ Pour les légendes de cartes ou les clés plus détaillées, la pastille accepte
 Les longueurs acceptent `pt`, `px`, `mm`, `cm`, `in`, `em` et `rem` (un nombre seul s’entend en points ; `em` suit le corps du texte environnant), et la couleur de contour accepte hexadécimal ou identifiant de palette comme `color`. La hauteur de ligne reste inchangée, et le carré se rend à l’identique sur canvas, visionneuse HTML, PDF et EPUB (depuis postext 1.52).
 
 **Recoloration SVG en un ton direct.** Pour une impression monochrome en ton direct, activez `diagramStyle.singleInk` (`false` par défaut). Chaque couleur d’un diagramme SVG est convertie selon sa luminance en une nuance de `diagramStyle.inkColor` (par défaut la couleur principale de la palette, `#295AA3`) : le blanc devient la couleur du papier, le noir l’encre pleine. Vos figures gardent ainsi toute leur netteté en impression en un seul ton direct. Voir [Configuration › Style des diagrammes](/fr/docs/configuration-resources#style-des-diagrammes).
+
+**Images cliquables.** Les ressources bitmap et SVG acceptent un champ optionnel `link` (`Resource.link`, modifiable dans le panneau Ressources du Sandbox) contenant une URL externe (`https://…`, `mailto:…`) ou une destination interne (`#toc`, `#sec-intro` ou un identifiant de ressource). Le lien s'applique partout où l'image est utilisée — figures flottantes ou en ligne, images de cellules de tableau et `DesignImageElement` sans `link` propre — et génère des balises `<a>` en HTML et EPUB (fixe et recomposable), des annotations `/Link` en PDF (balisées en PDF accessible) ainsi que des clics interactifs dans les aperçus. Pour définir ou remplacer le lien sur une seule insertion sans modifier la ressource, passez `link="…"` dans `::resource{id="…" link="…"}` ou `:::figure{resource="…" link="…"}`.
 
 **Insertions mal formées.** Une directive `::resource` incomplète ou syntaxiquement invalide — `id` absent ou vide, `id` non encadré de guillemets doubles ou mis entre apostrophes, attributs superflus autres que le `slot` d’une page composée — n’est pas reconnue comme bloc de ressource ; elle retombe en paragraphe ordinaire et s’imprime littéralement. Il en va de même pour un `::resource` collé sous un paragraphe sans ligne vide pour les séparer. Les deux cas émettent un avertissement `malformedEmbed` (**Insertion composée comme du texte** dans le panneau Vérifications du Sandbox).
 

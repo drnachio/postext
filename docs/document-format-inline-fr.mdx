@@ -183,6 +183,8 @@ or write to [the team](mailto:team@example.com).
 
 Dans le VDT, chaque segment lié porte son adresse dans `VDTLineSegment.href`. En interne, l’analyseur enregistre les liens sous forme de plages de caractères dans `InlineSpan.links` sans jamais fragmenter un passage — ce qui garantit que l’ajout ou la suppression d’un lien ne modifie jamais la coupe des lignes.
 
+Pour rendre cliquables les en-têtes, pieds de page, folios (par exemple `#toc`) ou images sans lien de texte en ligne, définissez `link` sur les éléments de design ou sur les ressources image (voir [En-têtes et pieds › Liens cliquables](/fr/docs/configuration-headers-footers#liens-cliquables) et [Ressources](/fr/docs/document-format-resources)).
+
 ### Pastilles en ligne
 
 `:chip[text]` enferme une brève suite de mots dans un cartouche arrondi et teinté qui circule au fil de la ligne — idéal pour une banque de mots dans un manuel scolaire, un exercice de classement, une touche de clavier ou une étiquette. Ajoutez `{style="key"}` pour choisir un style nommé dans `chipStyles` (voir la référence de configuration) ; si vous omettez `style` ou indiquez un identifiant inconnu, la pastille adopte le premier style configuré (ou un style `chip` intégré par défaut si la configuration n’en définit aucun ; le Sandbox signale tout identifiant inconnu).

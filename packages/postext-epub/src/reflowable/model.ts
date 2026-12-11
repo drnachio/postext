@@ -234,6 +234,8 @@ export interface FigureNode {
   /** The class of its resource type (`pt-type-<id>`) when the type sets
    *  its captions apart (#1550). */
   typeClass?: string;
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the figure clickable (#1948). */
+  href?: string;
 }
 
 export interface TableCellNode {

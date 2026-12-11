@@ -185,6 +185,8 @@ or write to [the team](mailto:team@example.com).
 
 Na árvore VDT, cada segmento vinculado carrega `VDTLineSegment.href`. Como o parser registra os links como intervalos de caracteres em `InlineSpan.links` sem dividir o trecho de texto, adicionar ou remover links nunca altera a diagramação.
 
+Para tornar cabeçalhos, rodapés, números de página (como `#toc`) ou imagens clicáveis sem usar links de texto em linha, defina `link` nos elementos de design ou nos recursos de imagem (veja [Cabeçalhos e rodapés › Links clicáveis](/pt/docs/configuration-headers-footers#links-clicáveis) e [Recursos](/pt/docs/document-format-resources)).
+
 ### Chips em linha
 
 Em livros didáticos, cadernos de exercícios e manuais técnicos, muitas vezes é preciso agrupar palavras ou teclas em pequenas etiquetas visuais que nunca se partam no fim da linha. A diretiva `:chip[text]` cumpre esse papel, compondo `text` dentro de uma caixa arredondada e colorida que flui junto ao texto.

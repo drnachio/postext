@@ -47,6 +47,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
         caption: { type: 'string' },
         note: { type: 'string', description: 'A note set under the caption (a source, a credit).' },
         altText: { type: 'string', description: 'What the picture shows, for readers who cannot see it.' },
+        link: { type: 'string', description: 'Optional external URL (https://…) or internal anchor (#toc, #sec-intro) making a bitmap or SVG picture clickable in HTML, EPUB, PDF, and previews.' },
         image: { ...FILE_PARAM, description: 'A picture file (PNG, JPEG, WebP, GIF or SVG): where to fetch it (url) or its bytes (base64).' },
         svg: { type: 'string', description: 'The source of an SVG drawing. On an SVG resource it is an edit of its source.' },
         table: TABLE_SCHEMA,
@@ -218,7 +219,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
         base.id = uniqueSlug(wanted, ids, base.kind === 'table' ? 'table' : base.kind === 'video' ? 'video' : base.kind === 'score' ? 'score' : base.kind === 'svg' ? 'svg' : 'image');
       }
       if (args.type !== undefined) base.typeId = args.type as string;
-      for (const key of ['caption', 'note', 'altText'] as const) {
+      for (const key of ['caption', 'note', 'altText', 'link'] as const) {
         if (args[key] === undefined) continue;
         if (args[key] === '') delete base[key];
         else base[key] = args[key] as string;

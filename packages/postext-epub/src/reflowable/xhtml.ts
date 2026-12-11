@@ -632,11 +632,11 @@ class Writer {
     // the figure, in label order, out of sight (the picture this book shows
     // does not carry them) and read once, where it stands.
     const labels = node.labels ? `\n<ul class="pt-figure-labels pt-hidden">${node.labels.map((l) => `<li>${xmlText(l)}</li>`).join('')}</ul>` : '';
-    // The words the print draws on the picture are drawn on it here, over
-    // the image in a box that is as wide as the image (#955).
     const picture = (src: string): string => {
       const img = croppedImg(`src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`, node.crop);
-      return node.labelsSvg ? `<span class="pt-labelled">${img}${node.labelsSvg}</span>` : img;
+      const body = node.labelsSvg ? `<span class="pt-labelled">${img}${node.labelsSvg}</span>` : img;
+      const to = node.href ? (node.href.startsWith('#') && node.href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(node.href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(node.href.slice(1)) }) : node.href) : undefined;
+      return to ? `<a class="pt-image-link" href="${xmlAttr(to)}">${body}</a>` : body;
     };
     const body = (node.score
       ? `<div class="pt-score" role="img" aria-label="${xmlAttr(node.alt)}" style="color:${node.score.color}">${node.score.systems.map(scoreSystemSvg).join('')}</div>`

@@ -10,7 +10,7 @@ import { clipToOutline, imageUrl, renderFittedImage, renderVideoHtml } from './i
 import { renderSwatchSegment, renderChip, baselineLineHeightDecl } from './lines.js';
 import type { HtmlPaint } from './render.js';
 import { orderedOffsets } from './segments.js';
-import { wordSegmentsOf, renderTextSegment, renderWordTextSegment, linkRuns, segmentHref, copyTextHtml, mathSegmentSvg, renderRefRuns, refLinks, refKey, lineEndHtml, lineEndText, resourceAnchorId, renderScoreBodyHtml, struckHtml } from './segmentText.js';
+import { wordSegmentsOf, renderTextSegment, renderWordTextSegment, linkRuns, segmentHref, copyTextHtml, mathSegmentSvg, renderRefRuns, refLinks, refKey, lineEndHtml, lineEndText, resourceAnchorId, renderScoreBodyHtml, struckHtml, wrapLinkHtml } from './segmentText.js';
 import { type TextDirection, quoteFontString, lineCjkDecl, ligaturesDecl, segmentBox, segmentCjk, cjkTextDecl } from './styles.js';
 import { wordsHtml, esc } from './textRuns.js';
 import { htmlLinkFill, lineLinkUnderlinesHtml } from './linkPaint.js';
@@ -265,7 +265,8 @@ function renderResourceTable(rb: ResolvedResourceBlock, bx: number, by: number, 
     if (!img) continue;
     const url = imageUrl(options, img.fileId, img.resourceId);
     const { x, y, width, height } = img.rect;
-    parts.push(renderFittedImage(url, '', img.kind === 'svg' ? 'SVG' : 'Image', x, y, width, height, options, img.kind === 'svg', img.crop));
+    const imgHtml = renderFittedImage(url, '', img.kind === 'svg' ? 'SVG' : 'Image', x, y, width, height, options, img.kind === 'svg', img.crop);
+    parts.push(img.href ? wrapLinkHtml(imgHtml, img.href, 'pt-image-link', options.linkTargets) : imgHtml);
   }
   for (const cell of t.cells) {
     const fonts = cell.isHeader ? headerFonts : bodyFonts;
@@ -375,7 +376,8 @@ export function renderResourceBlockHtml(block: VDTBlock, paint: HtmlPaint): stri
     // `<img>`, or a neutral placeholder matching the canvas backend's colours.
     // A `:::figure`'s labels follow its alternative text (#862) unless
     // they are drawn as text over it (#860).
-    parts.push(renderFittedImage(url, altWithLabels(rb.resource.altText ?? '', undrawnLabels(rb.labels)), rb.kind === 'svg' ? 'SVG' : 'Image', bx, by, bw, bh, options, rb.kind === 'svg', rb.bodySource));
+    const imgHtml = renderFittedImage(url, altWithLabels(rb.resource.altText ?? '', undrawnLabels(rb.labels)), rb.kind === 'svg' ? 'SVG' : 'Image', bx, by, bw, bh, options, rb.kind === 'svg', rb.bodySource);
+    parts.push(rb.href ? wrapLinkHtml(imgHtml, rb.href, 'pt-image-link', options.linkTargets) : imgHtml);
     if (rb.labels) parts.push(renderFigureLabelsHtml(rb, bx, by, options));
   } else if (rb.kind === 'table') {
     parts.push(renderResourceTable(rb, bx, by, options));

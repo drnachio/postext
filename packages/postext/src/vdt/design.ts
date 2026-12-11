@@ -153,6 +153,10 @@ export interface VDTDesignBlockOrigin {
    *  is `{attr.x}`; `label` / `title` for a frame's tab and title (the
    *  `:::frame` fence's). Absent otherwise. */
   attr?: string;
+  /** Validated external URL or internal anchor (`#toc`, `#sec-intro`) making
+   *  this design block clickable in HTML, EPUB, PDF, and interactive viewers
+   *  (#1948). */
+  href?: string;
 }
 
 export interface VDTDesignTextBlock extends VDTDesignBlockOrigin {

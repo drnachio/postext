@@ -213,6 +213,11 @@ export interface Resource {
   note?: string;
   /** Accessibility alt text. */
   altText?: string;
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making a
+   *  bitmap or SVG picture clickable in HTML, EPUB, PDF, and interactive
+   *  viewers (#1948). Ignored for tables, scores, and videos (which use
+   *  `video.link`). */
+  link?: string;
   /** Creation timestamp (ms since epoch). */
   createdAt: number;
   /** Last-modified timestamp (ms since epoch). */

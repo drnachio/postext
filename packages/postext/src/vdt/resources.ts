@@ -192,8 +192,11 @@ export interface ResolvedResourceBlock {
   plateArea?: 'trim' | 'bleed';
   /** For bitmap/svg: the out-of-band binary id to resolve at render time. */
   fileId?: string;
-  /** For bitmap: the source format (e.g. `'png'`, `'jpeg'`, `'webp'`). */
+  /** For bitmap/svg: the source format (e.g. `'png'`, `'jpeg'`, `'webp'`). */
   format?: string;
+  /** For bitmap/svg: validated external URL or internal anchor (`#toc`,
+   *  `#sec-intro`) making the picture clickable (#1948). */
+  href?: string;
   /** Measured caption lines (bboxes relative to the block origin), already
    *  including the prefix + number. Empty when there is no caption. */
   captionLines: VDTLine[];

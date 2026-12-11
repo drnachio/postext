@@ -253,12 +253,15 @@ export function createContentSetup(deps: ContentSetupDeps) {
   for (const [id, entry] of Object.entries(resourceNumbering)) {
     resourceNumberById.set(id, entry.number);
   }
-  // The labels of each `:::figure` (#862), by resource: a figure that
-  // floats is laid out by its id alone.
+  // The labels and per-embed links of each `:::figure` / `::resource`
+  // (#862, #1948), by resource: a floated figure is laid out by its id alone.
   const figureLabelsById = new Map<string, { labels: VDTFigureLabel[]; parsed: NonNullable<ContentBlock['figure']>['labels'] }>();
+  const resourceLinksById = new Map<string, string>();
   for (const b of contentBlocks) {
     const labels = b.resourceId !== undefined && !figureLabelsById.has(b.resourceId) ? figureLabels(b, bodyOffset) : undefined;
     if (labels) figureLabelsById.set(b.resourceId!, { labels, parsed: b.figure!.labels });
+    const link = b.resourceLink ?? b.figure?.attrs?.link;
+    if (b.resourceId !== undefined && link && !resourceLinksById.has(b.resourceId)) resourceLinksById.set(b.resourceId, link);
   }
 
   // Resolve styles
@@ -393,7 +396,7 @@ export function createContentSetup(deps: ContentSetupDeps) {
     captionCitations, footnoteDefs, footnoteNumbering, chapterEndNotes, anchorRefContext,
     templateSource, codeBoxes, contentBlocks, carried, headingPrefixes, headingNumbers,
     chapterNumberByBlock, resources, resourceTypes, resourceNumbering, stripNumbers, resourceById,
-    resourceTypeById, resourceNumberById, figureLabelsById, bodyStyle, calloutStyles,
+    resourceTypeById, resourceNumberById, figureLabelsById, resourceLinksById, bodyStyle, calloutStyles,
     calloutResolved, blockquoteStyle, listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx,
     paragraphContainers, calloutPlan, partPlan, partListMetrics, sectionPlan, floatPlan, composedPlans,
     comicTextPlans, floatedIds, floatsByFirstBlock, calloutFloats, cursor, forcedBreakPages,

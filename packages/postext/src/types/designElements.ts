@@ -162,6 +162,8 @@ export interface DesignTextElement {
    *  line's length. In the flow of a vertical page text already runs so,
    *  and the setting changes nothing there. Default `'horizontal-tb'`. */
   writingMode?: 'horizontal-tb' | 'vertical-rl';
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the element clickable (#1948). Supports placeholders. */
+  link?: string;
 }
 
 /** A rule in a design slot. */
@@ -201,6 +203,8 @@ export interface DesignRuleElement {
    *  it out: `0.5 pt`, the documented default (up to postext 1.4 such a
    *  rule painted nothing). */
   thickness: Dimension;
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the rule clickable (#1948). */
+  link?: string;
 }
 
 /** A filled or bordered box in a design slot. */
@@ -236,6 +240,8 @@ export interface DesignBoxElement {
   reserve?: boolean;
   placement: ElementPlacement;
   style: ElementBoxStyle;
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the box clickable (#1948). */
+  link?: string;
 }
 
 /** An image drawn from a resource (a bitmap or SVG `Resource`, e.g. a
@@ -300,6 +306,8 @@ export interface DesignImageElement {
    *  so the safe area stays in view. Default: the safe area's margins
    *  cropped in proportion, else the centre. */
   focus?: { x: number; y: number };
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the image clickable; overrides `Resource.link` (#1948). */
+  link?: string;
 }
 
 /** A vector shape a design draws (DESIGN §12.8, #1060): a bar that runs
@@ -355,6 +363,8 @@ export interface DesignPathElement {
   /** `'none'` (the default) stretches the `viewBox` to the element's box
    *  on each axis; `'meet'` scales it evenly to fit inside, centred. */
   preserveAspectRatio?: 'none' | 'meet';
+  /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the path clickable (#1948). */
+  link?: string;
 }
 
 /** What ends a connector's line (#1056): nothing, a filled dot centred on

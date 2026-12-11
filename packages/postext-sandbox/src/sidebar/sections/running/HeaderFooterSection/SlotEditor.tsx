@@ -33,6 +33,7 @@ import { foreEdgeElements } from './foreEdge.js';
 import { newTextElement } from './elementTemplates.js';
 import type { FrameTarget } from './sizeTo.js';
 import { FenceConditionFields, useFenceAttributes } from './FenceConditionFields.js';
+import { ElementLinkField } from './ElementLinkField.js';
 
 interface SlotEditorProps {
   slotKey: SlotKind;
@@ -310,6 +311,9 @@ export function SlotEditor({ slotKey, raw, resolved, onUpdate, extraPlaceholders
                   onChange={(next) => updateAt(idx, next)}
                 />
               ) : null}
+              {rawEl.kind !== 'connector' && rawEl.kind !== 'cut' && (
+                <ElementLinkField raw={rawEl} onChange={(next) => updateAt(idx, next)} />
+              )}
               {fenceConditions && (
                 <FenceConditionFields raw={rawEl} attributes={fenceAttributes} onChange={(next) => updateAt(idx, next)} />
               )}

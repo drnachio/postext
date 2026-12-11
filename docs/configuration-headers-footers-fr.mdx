@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'En-têtes et pieds de page',
   description: 'Configurez titres courants, folios, filets, boîtes, images et tracés vectoriels selon la parité et le rôle des pages, grâce au modèle de placement unifié de Postext.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
-  readingTime: '34 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '46 min',
   order: 6,
   parent: 'configuration',
   plainSummary: "Ce guide explique comment composer les titres courants, les folios et l’habillage de page en tête, en pied et dans la marge extérieure de chaque feuillet. Vous pouvez associer des variables dynamiques — numéro de page, titre du livre ou du chapitre — à des filets, boîtes de fond, images et tracés vectoriels. Chaque élément cible finement les pages paires, les pages impaires ou les ouvertures de chapitre selon vos usages éditoriaux. Comme en-têtes et pieds de page vivent dans les marges existantes, ils n’entament jamais l’empagement de votre texte.",
@@ -796,6 +796,26 @@ Depuis postext 1.48, les éléments `path` dessinent des formes vectorielles sur
 </table>
 
 Les tracés s’impriment en véritable vectoriel sur canvas, PDF, visionneuse HTML et EPUB à mise en page fixe. Ils sont marqués comme artefacts de mise en page dans les PDF balisés et écartés avec le reste de l’habillage dans les EPUB recomposables. Le survol ou clic ne répond que sur l’encre tracée, jamais sur les vides de la boîte englobante. Toute clé inconnue lève `unknownConfigKey`, et la rotation de tracé n’est pas encore prise en charge dans cette version.
+
+### Liens cliquables
+
+Chaque élément de mise en page placé (`text`, `image`, `box`, `rule` et `path`) accepte une propriété optionnelle `link` qui le rend cliquable en HTML, EPUB à mise en page fixe, PDF et dans les visionneuses interactives (Sandbox, `postext-viewer` et Folio).
+
+```ts
+footer: {
+  elements: [{
+    kind: 'text', id: 'folio', content: '{pageNumber}', link: '#toc',
+    fontSize: { value: 8, unit: 'pt' },
+    placement: { anchor: { to: 'container', edge: 'top' }, size: { width: 'auto', height: 'auto' } },
+  }],
+}
+```
+
+- **URL externes :** accepte `https:`, `http:`, `mailto:`, `tel:` et `ftp:` (ainsi que les URL relatives en HTML). Les schémas non sûrs comme `javascript:`, `data:` ou `file:` sont ignorés et signalés via `unknownConfigValue`.
+- **Cibles internes :** préfixez tout identifiant d'ancre avec `#` (`#sec-intro`, `#box-safety`, `#ref-key` ou l'identifiant d'une ressource comme `#fig-map`). Indiquer `link: '#toc'` renvoie automatiquement vers le premier bloc `:::toc` du document ou du livre, sauf si une ancre explicite `{#toc}` (comme `# Sommaire {#toc}`) est définie, auquel cas celle-ci prévaut.
+- **Variables :** `link` accepte les mêmes variables de modèle que `content` — par exemple `link: '{attr.url}'` ou `link: '#{attr.section}'` sur une ouverture de chapitre ou une page composée. Une valeur vide ne crée aucun lien.
+- **Héritage sur les images :** un `DesignImageElement` sans `link` propre hérite de `Resource.link` de la ressource affichée ; définir `link` sur l'élément le remplace.
+- **Sorties et accessibilité :** HTML et EPUB fixe enveloppent l'élément dans `<a class="pt-design-link">` sans décaler sa position ; le PDF génère une annotation `/Link` (action URI ou destination interne `/Dest`) et balise les contenus liés avec un élément structurel `Link` lorsque `accessible: true`. Dans le Sandbox, renseignez **Lien** dans la carte de l'élément.
 
 ### Placement des éléments
 

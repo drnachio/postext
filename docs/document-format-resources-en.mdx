@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Pictures and tables',
   description: 'How images, SVGs, and tables work in Postext: inline references and block embeds, automatic numbering, float placement, text and contour wrap, bitmap sizing, safe areas, crops, comic anchors, and inline symbols',
   lang: 'en',
-  lastUpdated: '2026-12-10',
-  readingTime: '42 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '43 min',
   order: 30,
   parent: 'document-format',
   plainSummary: "This page explains how to add images, diagrams, and tables to a Postext book. You define each item once as a resource and mention it in your text, and Postext places it near its first mention automatically. You can float figures to the top or bottom of a column or page, wrap text around their box or contour, or embed them inline at an exact spot. You can also mark a safe area or manual crop so pictures adapt cleanly to different layouts. Videos follow the same placement model and are covered on the next page.",
@@ -78,6 +78,8 @@ For map legends or richer keys, swatches also accept custom sizing, borders, cor
 Lengths accept `pt`, `px`, `mm`, `cm`, `in`, `em`, and `rem` (a bare number means points; `em` tracks the surrounding text size), and outline colours accept hex codes or palette IDs just like `color`. Swatches never alter line height, and render identically across canvas, HTML, PDF, and EPUB output (since postext 1.52).
 
 **Single-ink SVG recolouring.** For single-spot-colour printing, enable `diagramStyle.singleInk` (default `false`). Every colour in an SVG diagram is remapped by luminance to a tint of `diagramStyle.inkColor` (which defaults to the main palette colour, `#295AA3`): white maps to paper and black to full ink, keeping diagrams crisp and faithful on a single-ink press. See [Configuration › Diagram style](/en/docs/configuration-resources#diagram-style).
+
+**Clickable image links.** Bitmap and SVG resources accept an optional `link` field (`Resource.link`, editable in the Sandbox's Resources panel) holding an external URL (`https://…`, `mailto:…`) or an internal destination (`#toc`, `#sec-intro`, or another resource ID). The link applies wherever the picture appears — floated or inline figures, table cell images, and `DesignImageElement` slots that do not set their own `link` — producing clickable `<a>` wrappers in HTML and EPUB (fixed and reflowable), PDF `/Link` annotations (tagged in accessible PDFs), and interactive clicks in previews. To override or attach a link on a single embed without changing the resource, pass `link="…"` on `::resource{id="…" link="…"}` or `:::figure{resource="…" link="…"}`.
 
 **Malformed embeds.** A broken embed—missing or empty `id`, an unquoted or single-quoted `id`, or unexpected attributes other than a composed page's `slot`—is not treated as a resource block; it falls back to plain paragraph text and prints visibly. The same happens if a valid `::resource` line sits directly beneath a paragraph without a blank line separating them. Both trigger a `malformedEmbed` warning, shown as **Embed set as text** in the Sandbox's Checks panel.
 

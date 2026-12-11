@@ -185,6 +185,8 @@ o escriu [a l'equip](mailto:equip@example.com).
 
 Internament, l'analitzador desa els enllaços com a intervals dins d'`InlineSpan.links` sense dividir el tram, i el VDT guarda la destinació a `VDTLineSegment.href`. Per això un enllaç no pot modificar mai els talls de línia.
 
+Per fer clicables les capçaleres, els peus, els números de pàgina (com ara `#toc`) o les imatges sense fer servir un enllaç de text en línia, defineix `link` als elements de disseny o als recursos d'imatge (vegeu [Capçaleres i peus › Enllaços clicables](/ca/docs/configuration-headers-footers#enllaços-clicables) i [Recursos](/ca/docs/document-format-resources)).
+
 ### Xips en línia
 
 `:chip[text]` compon `text` dins d'una pastilla o caixa arrodonida que viatja dins la línia: resulta ideal per a bancs de paraules, exercicis de classificació, dreceres de teclat o etiquetes visuals. Amb `:chip[text]{style="tecla"}` tries un estil definit a `chipStyles`; si omets `style` o passes un identificador desconegut, s'aplica el primer estil disponible (o l'estil `chip` integrat si no n'has declarat cap; el Sandbox t'avisa dels identificadors desconeguts).

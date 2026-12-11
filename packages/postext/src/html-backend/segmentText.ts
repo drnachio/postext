@@ -83,6 +83,38 @@ function internalHref(href: string): string {
   return href.startsWith('#') && href.length > 1 && !href.startsWith('#pt-') ? `#${encodeURIComponent(anchorElementId(decodeURIComponent(href.slice(1))))}` : href;
 }
 
+/** Resolve a design or image link target for HTML output (#1948): `#id` maps
+ *  to `#pt-a-<id>`, or `#pt-res-<id>` when `targets` lists a resource of that
+ *  id and no anchor of it; external URLs stay as written. */
+export function resolveHtmlLinkHref(href: string, targets?: ReadonlySet<string>): { href: string; external: boolean } {
+  if (href.startsWith('#')) {
+    if (href.length > 1 && !href.startsWith('#pt-')) {
+      const id = decodeURIComponent(href.slice(1));
+      const target = targets && !targets.has(`${ANCHOR_KEY}${id}`) && targets.has(id)
+        ? `#${encodeURIComponent(resourceAnchorId(id))}`
+        : `#${encodeURIComponent(anchorElementId(id))}`;
+      return { href: target, external: false };
+    }
+    return { href, external: false };
+  }
+  return { href, external: true };
+}
+
+/** Wrap a rendered design block or picture in an anchor without shifting its
+ *  positioned geometry (#1948). */
+export function wrapLinkHtml(
+  inner: string,
+  href: string,
+  className: string,
+  targets?: ReadonlySet<string>,
+  ariaLabel?: string,
+): string {
+  const resolved = resolveHtmlLinkHref(href, targets);
+  const rel = resolved.external ? ' rel="noopener noreferrer"' : '';
+  const label = ariaLabel ? ` aria-label="${esc(ariaLabel)}"` : '';
+  return `<a class="${className}" href="${esc(resolved.href)}"${rel}${label} style="color:inherit;text-decoration:none;cursor:pointer;">${inner}</a>`;
+}
+
 export function refAnchorHref(key: string): string {
   if (key.startsWith(ANCHOR_KEY)) return `#${encodeURIComponent(anchorElementId(key.slice(ANCHOR_KEY.length)))}`;
   return `#${encodeURIComponent(resourceAnchorId(key))}`;

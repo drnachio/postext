@@ -2983,6 +2983,9 @@ export interface SandboxLabels {
   headerFooterElementAnchorToTooltip: string;
   headerFooterElementAlignTooltip: string;
   headerFooterElementParityTooltip: string;
+  headerFooterElementLink: string;
+  headerFooterElementLinkTooltip: string;
+  headerFooterElementLinkPlaceholder: string;
   headerFooterElementFontFamilyTooltip: string;
   headerFooterElementFontSizeTooltip: string;
   headerFooterElementFontWeightTooltip: string;
@@ -3238,6 +3241,9 @@ export interface SandboxLabels {
   resourceNoteHint: string;
   resourceAltLabel: string;
   resourceAltHint: string;
+  resourceLinkLabel: string;
+  resourceLinkHint: string;
+  resourceLinkPlaceholder: string;
   resourcePlacementLabel: string;
   resourcePlacementHintHere: string;
   resourcePlacementHintParagraph: string;

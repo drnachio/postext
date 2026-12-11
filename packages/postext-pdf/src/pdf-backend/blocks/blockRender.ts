@@ -135,6 +135,7 @@ function renderBlockUpright(
       textElem && structure
         ? { text: textElem, artifact: { type: 'Layout' }, figure: (alt, attributes, after) => structure.designFigure(alt, attributes, after) }
         : undefined,
+      targetPage === undefined ? { linkRegistry } : undefined,
     );
     if (targetPage !== undefined && linkRegistry) {
       const contents = block.tocPart ? `${block.tocPart.number} ${block.tocPart.title}`.trim() : block.lines.map((l) => l.text).join(' ');

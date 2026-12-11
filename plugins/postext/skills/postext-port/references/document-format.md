@@ -542,7 +542,9 @@ The Markdown only cites them.
 
 ### 9.2 Block embed `::resource{id="…"}` (inline placement)
 
-**Regex (strict):** `^::resource\s*\{id="([^"]+)"\}\s*$` on the trimmed line: the one attribute `id`, in **double quotes**. The only other key accepted is `slot` (postext ≥ 1.34, composed pages: `::resource{id="x" slot="photo"}`). `id='x'` or any other attribute makes it literal paragraph text with a `malformedEmbed` warning, and so does a well-formed embed glued under a paragraph line. Leading indentation is fine.
+**Regex (strict):** `^::resource\s*\{id="([^"]+)"\}\s*$` on the trimmed line: the attribute `id`, in **double quotes**. The only other keys accepted are `slot` (postext ≥ 1.34, composed pages: `::resource{id="x" slot="photo"}`) and `link` (postext ≥ 1.118, double-quoted external URL or internal anchor `#toc` / `#id`: `::resource{id="x" link="https://…"}`, overriding `Resource.link` for that embed; also supported on `:::figure{resource="…" link="…"}`). `id='x'` or any other attribute makes it literal paragraph text with a `malformedEmbed` warning, and so does a well-formed embed glued under a paragraph line. Leading indentation is fine.
+
+- **Clickable image links (`Resource.link`, ≥ 1.118):** bitmap and SVG resources accept an optional `link` field (external URL or `#toc` / `#anchor-id`), applied everywhere the picture renders (floated/inline figures, table cell images, and `DesignImageElement` without its own `link`) in HTML, fixed & reflowable EPUB, PDF (`/Link` annotations), and interactive viewers.
 - Renders the resource inline **only if** its resolved placement is `position: "here"`, or `"paragraph"` when this line is its first reference. For floated resources (and a `paragraph` one already placed) it counts as just another reference.
 - A `here` resource that is only `:ref`'d, never `::resource`'d, is numbered but **never placed**.
 - **Needs blank lines around it.** A glued line is swallowed into the previous paragraph (§3.1).

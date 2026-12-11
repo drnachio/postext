@@ -183,6 +183,8 @@ o escribe [al equipo](mailto:equipo@example.com).
 
 A nivel interno, el VDT guarda la dirección en cada segmento (`VDTLineSegment.href`) y el analizador almacena los enlaces como rangos dentro de `InlineSpan.links` sin dividir nunca el tramo; por eso añadir un enlace jamás mueve un salto de línea.
 
+Para que los encabezados, pies, números de página (por ejemplo `#toc`) o imágenes sean clicables sin usar un enlace de texto en línea, define `link` en los elementos de diseño o en los recursos de imagen (consulta [Encabezados y pies › Enlaces clicables](/es/docs/configuration-headers-footers#enlaces-clicables) y [Recursos](/es/docs/document-format-resources)).
+
 ### Chips en línea
 
 Cuando necesitas resaltar una palabra como una pieza visual independiente —las fichas de un banco de palabras en un libro de texto, atajos de teclado o etiquetas breves—, `:chip[texto]` la encierra en una pastilla redondeada y coloreada que fluye con la línea. Con `:chip[texto]{style="tecla"}` eliges un estilo concreto de `chipStyles`; si omites `style` o indicas un identificador inexistente, aplica el primer estilo disponible (o un estilo `chip` integrado si no definiste ninguno, avisando en el Sandbox cuando el identificador es desconocido).

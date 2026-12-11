@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Immagini e tabelle',
   description: 'Immagini, SVG, tabelle e video nel testo: rimandi e inserimenti, numerazione automatica, posizionamento dei flottanti, scontornamento del testo, risoluzione delle bitmap, zone sicure, ancore e simboli nelle didascalie',
   lang: 'it',
-  lastUpdated: '2026-12-10',
-  readingTime: '45 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '46 min',
   order: 30,
   parent: 'document-format',
   plainSummary: "Questa pagina spiega come inserire e impaginare immagini, diagrammi e tabelle in Postext. Dichiari ogni risorsa una sola volta nel pannello dedicato e la richiami nel testo: il motore la numera in automatico e la colloca nel primo spazio libero vicino al rimando. Puoi lasciarla flottare in cima o al piede di una colonna, estenderla a tutta pagina, fissarla in un punto preciso oppure far scorrere il testo attorno al suo contorno. Inoltre puoi definire una zona sicura per guidare i ritagli automatici e aggiungere ancore o piccoli simboli nelle didascalie. I video seguono le stesse regole di posizionamento e hanno una guida dedicata nella pagina successiva.",
@@ -82,6 +82,8 @@ In una legenda cartografica o in chiavi più elaborate, puoi personalizzare dime
 Le misure accettano `pt`, `px`, `mm`, `cm`, `in`, `em` e `rem` (un numero puro indica i punti; `em` segue il corpo del testo circostante), e il colore del bordo accetta esadecimali o voci della tavolozza come `color`. I campioni non alterano l’interlinea e vengono resi in modo identico su canvas, visualizzatore HTML, PDF ed EPUB *(da postext 1.52)*.
 
 **Ricolorazione SVG a un solo inchiostro**. Per la stampa a un unico colore piatto puoi attivare `diagramStyle.singleInk` (predefinito `false`). Ogni colore presente nei diagrammi SVG viene rimappato in base alla luminanza su una tinta di `diagramStyle.inkColor` (che ha come valore predefinito il colore principale della tavolozza, `#295AA3`): il bianco diventa carta e il nero inchiostro pieno, garantendo una resa nitida e fedele in stampa monocromatica. Vedi [Configurazione › Stile dei diagrammi](/it/docs/configuration-resources#stile-dei-diagrammi).
+
+**Immagini cliccabili.** Le risorse bitmap e SVG accettano un campo opzionale `link` (`Resource.link`, modificabile nel pannello Risorse della Sandbox) con un URL esterno (`https://…`, `mailto:…`) o una destinazione interna (`#toc`, `#sec-intro` o un altro ID risorsa). Il collegamento vale ovunque compaia l'immagine — figure mobili o in linea, immagini nelle celle di tabella ed elementi `DesignImageElement` senza un proprio `link` — producendo tag `<a>` in HTML ed EPUB (fisso e fluido), annotazioni `/Link` in PDF (taggate nei PDF accessibili) e clic interattivi nelle anteprime. Per aggiungere o sovrascrivere il collegamento su un singolo inserimento senza modificare la risorsa, indica `link="…"` in `::resource{id="…" link="…"}` o `:::figure{resource="…" link="…"}`.
 
 **Inserimenti malformati**. Un inserimento scritto in modo errato (`id` assente o vuoto, `id` privo di virgolette o racchiuso tra apici singoli, attributi imprevisti oltre allo `slot` di una pagina composta) non viene riconosciuto come blocco di risorsa: viene trattato come un normale paragrafo e resta visibile nel testo impaginato. Lo stesso accade se una riga `::resource` corretta segue un paragrafo senza una riga vuota in mezzo. Entrambi i casi generano un avviso `malformedEmbed`, segnalato come **Inserimento composto come testo** nel pannello **Verifiche** della Sandbox.
 
