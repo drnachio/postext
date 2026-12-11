@@ -141,7 +141,7 @@ function dayLog() {
     const exact = (Math.abs(h - tLow) < 0.01 && low) || (Math.abs(h - tHigh) < 0.01 && high);
     return [h, exact || at(h) + noise() * 0.3];
   });
-  const [x0, x1, y0, y1] = [46, 584, 222, 18]; // the plot area; 0 °C at y0, 20 °C at y1
+  const [x0, x1, y0, y1] = [46, 570, 222, 18]; // the plot area; 0 °C at y0, 20 °C at y1, room for "24:00"
   const x = (h) => (x0 + (x1 - x0) * h / 24).toFixed(1);
   const y = (c) => (y0 + (y1 - y0) * c / 20).toFixed(1);
   const comma = !['en', 'zh', 'ja', 'ar'].includes(LANG);
@@ -166,10 +166,10 @@ function dayLog() {
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  'Source Serif 4': ['400', '400i', '700'], 'Source Sans 3': ['600', '700'],
-  'Noto Serif SC': ['400', '700'], 'Noto Sans SC': ['600', '700'],
-  'Noto Serif JP': ['400', '700'], 'Noto Sans JP': ['600', '700'],
-  'Noto Naskh Arabic': ['400', '700'], 'IBM Plex Sans Arabic': ['600', '700'],
+  'Source Serif 4': ['400', '400i', '700'], 'Source Sans 3': ['400', '600', '700'],
+  'Noto Serif SC': ['400', '700'], 'Noto Sans SC': ['400', '600', '700'],
+  'Noto Serif JP': ['400', '700'], 'Noto Sans JP': ['400', '600', '700'],
+  'Noto Naskh Arabic': ['400', '700'], 'IBM Plex Sans Arabic': ['400', '600', '700'],
   'Source Code Pro': ['400'], // code in every edition, and the chart's figures
 };
 

@@ -50,7 +50,7 @@ Table: Consum de l'estació a 5 V, mesurat durant una setmana de febrer {#tbl:po
 
 ## Calibratge
 
-Tots els sensors deriven. Veleta desa una correcció per columna a `veleta.toml` i la suma a cada lectura abans d'escriure-la; les lectures en brut van també a `data/raw/`, de manera que una correcció equivocada es pot desfer més tard. Comprovem el termòmetre amb un de referència cada octubre: l'any passat la correcció va ser de +0,3 °C, i el sensor d'humitat va necessitar −2 %.
+Tots els sensors deriven amb el temps, i per això Veleta desa una correcció per columna a `veleta.toml` i la suma a cada lectura abans d'escriure-la; les lectures en brut van també a `data/raw/`, de manera que una correcció equivocada es pot desfer més tard. Comprovem el termòmetre amb un de referència cada octubre: l'any passat la correcció va ser de +0,3 °C, i el sensor d'humitat va necessitar −2 %.
 
 ## Llicència
 

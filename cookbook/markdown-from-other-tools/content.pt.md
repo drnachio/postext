@@ -50,7 +50,7 @@ Table: Consumo da estação em 5 V, medido durante uma semana de fevereiro {#tbl
 
 ## Calibração
 
-Todo sensor deriva. O Veleta guarda uma correção por coluna em `veleta.toml` e a soma a cada leitura antes de gravá-la; as leituras brutas vão também para `data/raw/`, de modo que uma correção errada pode ser desfeita depois. Comparamos o termômetro com um de referência todo mês de outubro: no ano passado, a correção foi de +0,3 °C, e o sensor de umidade precisou de −2 %.
+Todo sensor deriva com o tempo, e por isso o Veleta guarda uma correção por coluna em `veleta.toml` e a soma a cada leitura antes de gravá-la; as leituras brutas vão também para `data/raw/`, de modo que uma correção errada pode ser desfeita depois. Comparamos o termômetro com um de referência todo mês de outubro: no ano passado, a correção foi de +0,3 °C, e o sensor de umidade precisou de −2 %.
 
 ## Licença
 
