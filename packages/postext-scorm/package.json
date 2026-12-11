@@ -4,6 +4,36 @@
   "description": "Browser-native SCORM 1.2 and 2004 package writer for Postext books: a book, or the chapters and sections picked from it, as fixed pages or reflowable text, with exercises that report their scores to the LMS.",
   "type": "module",
   "license": "MIT",
+  "author": {
+    "name": "Ignacio Ferro Picón",
+    "url": "https://github.com/drnachio"
+  },
+  "contributors": [
+    {
+      "name": "María Reyes",
+      "url": "https://github.com/Erebyel"
+    },
+    {
+      "name": "Florian Franke",
+      "url": "https://github.com/ffranke"
+    },
+    {
+      "name": "Julio César da Silva",
+      "url": "https://github.com/jucesarsilva"
+    },
+    {
+      "name": "Alberto Blanco",
+      "url": "https://github.com/alber0905"
+    },
+    {
+      "name": "unit114514",
+      "url": "https://github.com/unit114514"
+    },
+    {
+      "name": "apichevsky-design",
+      "url": "https://github.com/apichevsky-design"
+    }
+  ],
   "homepage": "https://postext.dev/",
   "keywords": [
     "postext",

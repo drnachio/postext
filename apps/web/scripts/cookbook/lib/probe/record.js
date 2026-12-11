@@ -39,8 +39,9 @@ export const CLOSE_RE = /^:::\s*$/;
 /** Raw-body fences whose lines belong to the comic parser. */
 export const COMIC_FENCES = new Set(['page', 'strip']);
 export const RESOURCE_RE = /^::resource\s*\{id="([^"]+)"\}\s*$/;
-/** The embed sent to a slot of a composed page (#854): `id` and `slot` only. */
-export const RESOURCE_SLOT_RE = /^::resource\s*\{\s*(?:id="[^"]+"\s+slot=(?:"[^"]*"|'[^']*'|[\w-]+)|slot=(?:"[^"]*"|'[^']*'|[\w-]+)\s+id="[^"]+")\s*\}\s*$/;
+/** The embed sent to a slot of a composed page (#854) or carrying an optional
+ *  `link="…"` override (#1948): `id` plus optional `slot` and/or `link`. */
+export const RESOURCE_SLOT_RE = /^::resource\s*\{\s*(?:id="[^"]+"(?:\s+(?:slot=(?:"[^"]*"|'[^']*'|[\w-]+)|link="[^"]*")){1,2}|slot=(?:"[^"]*"|'[^']*'|[\w-]+)\s+id="[^"]+"(?:\s+link="[^"]*")?|link="[^"]*"\s+id="[^"]+"(?:\s+slot=(?:"[^"]*"|'[^']*'|[\w-]+))?)\s*\}\s*$/;
 /** A composed page's fence (#854): four colons or more, `page` and its
  *  attributes, and the bare fence that closes it. Its body is Markdown. */
 export const COMPOSED_OPEN_RE = /^:{4,}\s*page\s*(?:\{[^}]*\})?\s*$/;

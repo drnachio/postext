@@ -22,7 +22,7 @@ import {
 } from './faces.js';
 import { isFontSetTracked, syncFontSet, watchFonts } from './fontSet.js';
 import { registerFontBytes, registerFontUrl } from '../svg/fontRegistry.js';
-import { measureFacesFromFiles } from './measureFiles.js';
+import { loadedFontFaces, measureFacesFromFiles } from './measureFiles.js';
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { installGlyphProbe, registerFontCoverage } from './glyphFallback.js';
 import { declareFeatureFaces, rememberFaceSource } from './featureFaces.js';
@@ -482,6 +482,12 @@ function documentText(docs: readonly VDTDocument[]): string {
  */
 export async function withLoadedFonts<T extends BuiltDocuments>(build: () => T | Promise<T>, options: LoadedFontsOptions = {}): Promise<T> {
   const fontSet = options.fontSet === undefined ? defaultFontSet() : options.fontSet;
+  // The faces the page loaded before asking, measured from their files
+  // before the first build (#1945): with the text given, a book whose
+  // faces were ready is built once, not first with the canvas.
+  if (fontSet && options.text !== undefined && measuresFromFiles(fontSet, options)) {
+    await measureFacesFromFiles(loadedFontFaces(fontSet), fontSampleText(options.text), options.harfbuzzWasm);
+  }
   let result = await build();
   if (!fontSet) return result;
   const tried = new Set<string>();

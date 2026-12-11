@@ -17,7 +17,7 @@ import { hasMeasuredFaces, noteMeasuredFace } from '../shaping/fontFileMeasure.j
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { decompressWoff2 } from '../shaping/woff2.js';
 import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
-import { isGenericFamily } from './faces.js';
+import { faceRequestKey, GLYPH_PROBE_FAMILY, isGenericFamily, type FontFaceLike } from './faces.js';
 
 const WOFF2 = 0x774f4632; // 'wOF2'
 const WOFF = 0x774f4646; // 'wOFF'
@@ -87,4 +87,22 @@ export async function measureFacesFromFiles(
   }));
   if (gained.size > 0) evictFontFamilies(gained);
   return { byCanvas, gained: gained.size > 0 };
+}
+
+/** The faces a font set has loaded, as requests (a variable face by the
+ *  low end of its range): what a page made ready before it asked for a
+ *  build. */
+export function loadedFontFaces(fontSet: Iterable<FontFaceLike>): FontFaceRequest[] {
+  const out = new Map<string, FontFaceRequest>();
+  for (const face of fontSet) {
+    if (face.status !== 'loaded') continue;
+    const family = face.family.trim().replace(/^(["'])(.*)\1$/, '$2');
+    if (!family || family === GLYPH_PROBE_FAMILY) continue;
+    const w = face.weight.trim();
+    const weight = w === 'bold' ? 700 : w === 'normal' || w === '' ? 400 : Number.parseInt(w, 10);
+    if (!Number.isFinite(weight)) continue;
+    const request: FontFaceRequest = { family, weight, style: /^(italic|oblique)/.test(face.style.trim()) ? 'italic' : 'normal' };
+    out.set(faceRequestKey(request), request);
+  }
+  return [...out.values()];
 }

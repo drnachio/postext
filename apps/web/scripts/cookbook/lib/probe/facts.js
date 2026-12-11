@@ -71,13 +71,19 @@ export function facts({ select = 'last', hero = [] } = {}) {
   };
   const userCallouts = (user?.calloutStyles ?? []).length > 0;
   const paletteIds = new Set((user?.colorPalette ?? resolved.colorPalette ?? []).map((entry) => entry.id));
+  // GitHub-flavoured Markdown (postext >= 1.119, #1950): pipe tables and
+  // block images are read as resources the build adds to the book's.
+  const gfm = typeof engine.gfmContent === 'function' && resolved.markdown?.compat !== 'none';
   const resourceIds = new Set(source.resources.map((r) => r.id));
   let partPalette = false;
   const parsed = source.markdowns.map((markdown, chapter) => {
     const body = engine.extractFrontmatter ? engine.extractFrontmatter(markdown).content : markdown;
     let result = { blocks: [], issues: [] };
     try {
-      result = engine.parseMarkdownWithIssues(body);
+      result = engine.parseMarkdownWithIssues(body, gfm ? { gfm: true } : undefined);
+      if (gfm) {
+        for (const r of engine.gfmContent({ markdown, resources: source.resources }, source.config).resources ?? []) resourceIds.add(r.id);
+      }
     } catch (error) {
       parseIssues.push({ chapter, kind: 'parserError', line: 0, excerpt: String(error?.message ?? error) });
     }

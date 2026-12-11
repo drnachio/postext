@@ -1,0 +1,21 @@
+---
+title: "Folis, capçaleres i imatges clicables"
+summary: "Afegeix enllaços externs o àncores internes com #toc a folis, capçaleres, elements de disseny i imatges en HTML, EPUB i PDF."
+plain: "Un manual digital on cada número de pàgina torna al sumari i les imatges obren destinacions externes o internes."
+description: "Configura link en folis, capçaleres, elements de disseny i recursos d'imatge o insercions ::resource per navegar en PDF, HTML, EPUB i Canvas."
+question: "Com faig clicables els números de pàgina, les capçaleres o les imatges en PDF i HTML?"
+aliases: ["foli clicable","enllaç al sumari","imatge clicable"]
+pageNotes: {"1":"El bloc :::toc registra automàticament #toc quan no existeix una àncora {#toc} explícita.","2":"La pastilla del foli al peu enllaça amb #toc mentre l'emblema obre postext.dev.","3":"A les pàgines interiors, l'emblema de capçalera hereta Resource.link i el títol enllaça amb #toc."}
+---
+
+## Què compondràs
+
+Un manual digital pensat per a pantalla i PDF. Cada foli duu `link: '#toc'` per tornar al sumari, l'emblema de la capçalera hereta `Resource.link` i una segona inserció sobreescriu el destí amb `::resource{id="emblem" link="#beacons"}`.
+
+## Elaboració
+
+<Excerpt region="answer" />
+
+1. **Enllaça el foli al sumari.** Afegeix `link: '#toc'` a `{pageNumber}`; Postext registra `#toc` automàticament sobre `:::toc`.
+2. **Enllaça el recurs d'imatge.** Defineix `link` al `Resource` bitmap o SVG perquè l'heretin tant les figures com els `DesignImageElement`.
+3. **Sobreescriu per inserció.** Fes servir `link="#beacons"` a `::resource{id="emblem" link="#beacons"}` per canviar el destí d'una col·locació concreta.

@@ -1,0 +1,21 @@
+---
+title: "Fólios, cabeçalhos e imagens clicáveis"
+summary: "Adicione URLs externas ou âncoras internas como #toc a fólios, cabeçalhos, elementos de design e imagens em HTML, EPUB e PDF."
+plain: "Um manual digital em que cada número de página volta ao sumário e as imagens abrem links externos ou internos."
+description: "Defina link em fólios, cabeçalhos, elementos de design, recursos de imagem ou inserções ::resource para navegação em PDF, HTML, EPUB e Canvas."
+question: "Como tornar números de página, cabeçalhos ou imagens clicáveis em PDF e HTML?"
+aliases: ["fólio clicável","link para sumário","imagem clicável"]
+pageNotes: {"1":"O bloco :::toc registra #toc automaticamente quando não há âncora {#toc} explícita.","2":"O fólio no rodapé leva a #toc enquanto o emblema abre postext.dev.","3":"Nas páginas internas, o emblema do cabeçalho herda Resource.link e o título leva a #toc."}
+---
+
+## O que você vai compor
+
+Um manual digital compacto: cada fólio traz `link: '#toc'`, o emblema no cabeçalho herda `Resource.link` e uma segunda inserção sobrescreve o destino com `::resource{id="emblem" link="#beacons"}`.
+
+## Preparo
+
+<Excerpt region="answer" />
+
+1. **Vincule o fólio ao sumário.** Adicione `link: '#toc'` em `{pageNumber}`; o Postext registra `#toc` automaticamente sobre `:::toc`.
+2. **Vincule um recurso de imagem.** Defina `link` no `Resource` bitmap ou SVG para herança em figuras e `DesignImageElement`.
+3. **Sobrescreva por inserção.** Use `link="#beacons"` em `::resource{id="emblem" link="#beacons"}` para um destino específico.

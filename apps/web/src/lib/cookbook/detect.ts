@@ -31,11 +31,14 @@ export const KNOWN_CONTAINERS: readonly string[] = ["callout", "paragraphs", "pa
 
 /** The engine's fence line: `:::name` with an optional `{attrs}` block. */
 const DIRECTIVE_LINE = /^:::\s*([a-z][a-z0-9-]*)(?:\s*\{([^}]*)\})?\s*$/;
-/** The only form the parser accepts for an inline resource embed. */
+/** The forms the parser accepts for an inline resource embed (`id`, with
+ *  optional `link` since 1.119.0, #1948, and optional `slot` on composed
+ *  pages, #854). */
 export const RESOURCE_EMBED = /^::resource\s*\{id="([^"]+)"\}\s*$/;
-/** The embed sent to a slot of a composed page (#854): `id` and `slot`
- *  only, in either order. */
-export const RESOURCE_SLOT_EMBED = /^::resource\s*\{\s*(?:id="[^"]+"\s+slot=(?:"[^"]*"|'[^']*'|[\w-]+)|slot=(?:"[^"]*"|'[^']*'|[\w-]+)\s+id="[^"]+")\s*\}\s*$/;
+/** The embed sent to a slot of a composed page (#854) or carrying an optional
+ *  `link="…"` override (#1948): only `id` (required, double-quoted) plus
+ *  optional `slot` and/or `link` (double-quoted), each at most once. */
+export const RESOURCE_SLOT_EMBED = /^::resource\s*\{\s*(?:id="[^"]+"(?:\s+(?:slot=(?:"[^"]*"|'[^']*'|[\w-]+)|link="[^"]*")){1,2}|slot=(?:"[^"]*"|'[^']*'|[\w-]+)\s+id="[^"]+"(?:\s+link="[^"]*")?|link="[^"]*"\s+id="[^"]+"(?:\s+slot=(?:"[^"]*"|'[^']*'|[\w-]+))?)\s*\}\s*$/;
 /** A composed page's fences (#854): `::::page{template=…}` and the bare
  *  fence of four colons or more that closes it. */
 const COMPOSED_PAGE_LINE = /^:{4,}\s*page\s*(?:\{[^}]*\})?\s*$/;

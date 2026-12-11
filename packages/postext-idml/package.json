@@ -4,6 +4,36 @@
   "description": "InDesign Markup (IDML) for Postext, in both directions: a laid-out book as an IDML package that InDesign opens as the PDF shows it, and an IDML package as a Postext book. A typed IDML reader, no dependency on InDesign.",
   "type": "module",
   "license": "MIT",
+  "author": {
+    "name": "Ignacio Ferro Picón",
+    "url": "https://github.com/drnachio"
+  },
+  "contributors": [
+    {
+      "name": "María Reyes",
+      "url": "https://github.com/Erebyel"
+    },
+    {
+      "name": "Florian Franke",
+      "url": "https://github.com/ffranke"
+    },
+    {
+      "name": "Julio César da Silva",
+      "url": "https://github.com/jucesarsilva"
+    },
+    {
+      "name": "Alberto Blanco",
+      "url": "https://github.com/alber0905"
+    },
+    {
+      "name": "unit114514",
+      "url": "https://github.com/unit114514"
+    },
+    {
+      "name": "apichevsky-design",
+      "url": "https://github.com/apichevsky-design"
+    }
+  ],
   "homepage": "https://postext.dev/",
   "keywords": [
     "postext",

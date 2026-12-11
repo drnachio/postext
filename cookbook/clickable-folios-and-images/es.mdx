@@ -1,0 +1,21 @@
+---
+title: "Folios, encabezados e imágenes clicables"
+summary: "Añade enlaces externos o anclas internas como #toc a folios, encabezados, elementos de diseño e imágenes en HTML, EPUB y PDF."
+plain: "Un manual digital compacto donde cada número de página vuelve al índice y las imágenes abren destinos externos o internos."
+description: "Configura link en folios, encabezados, elementos de diseño y recursos de imagen o inserciones ::resource para navegar en PDF, HTML, EPUB y Canvas."
+question: "¿Cómo hago clicables los números de página, los encabezados o las imágenes en PDF y HTML?"
+aliases: ["folio clicable","enlace al índice","imagen clicable","enlace en cabecera","enlace en pie"]
+pageNotes: {"1":"El bloque :::toc registra automáticamente #toc cuando no existe un ancla {#toc} explícita.","2":"La pastilla del folio al pie enlaza con #toc mientras el emblema abre postext.dev.","3":"En las páginas interiores, el emblema de cabecera hereda Resource.link y el título enlaza con #toc."}
+---
+
+## Lo que vas a componer
+
+Un manual digital compacto diseñado para lectura en pantalla y PDF. En cada página, la pastilla del folio lleva `link: '#toc'` para volver al índice, el emblema de la cabecera hereda `Resource.link` (`https://postext.dev`) y una segunda inserción sobrescribe el destino con `::resource{id="emblem" link="#beacons"}`.
+
+## Elaboración
+
+<Excerpt region="answer" />
+
+1. **Enlaza el folio al índice.** Añade `link: '#toc'` al elemento `{pageNumber}` del pie. Cuando el documento incluye `:::toc` y no define un `{#toc}` explícito, Postext registra `#toc` automáticamente en el primer bloque del índice.
+2. **Enlaza un recurso de imagen una sola vez.** Define `link` en un `Resource` bitmap o SVG: tanto las figuras del cuerpo como los `DesignImageElement` sin `link` propio lo heredan.
+3. **Sobrescribe por inserción cuando convenga.** Pasa `link="#beacons"` en `::resource{id="emblem" link="#beacons"}` (o `:::figure`) para llevar una inserción concreta a otra ancla o URL.

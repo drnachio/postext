@@ -1,0 +1,21 @@
+---
+title: "Folios, en-têtes et images cliquables"
+summary: "Ajoutez des URL externes ou des ancres internes comme #toc aux folios, en-têtes, éléments de design et images en HTML, EPUB et PDF."
+plain: "Un manuel numérique où chaque numéro de page ramène à la table des matières et où les images ouvrent des liens externes ou internes."
+description: "Définissez link sur les folios, en-têtes, éléments de design, ressources image et balises ::resource pour la navigation PDF, HTML, EPUB et Canvas."
+question: "Comment rendre cliquables les folios, en-têtes ou images en PDF et HTML ?"
+aliases: ["folio cliquable","lien vers sommaire","image cliquable"]
+pageNotes: {"1":"Le bloc :::toc enregistre automatiquement #toc en l'absence d'ancre {#toc} explicite.","2":"La pastille de folio en pied renvoie vers #toc tandis que l'emblème ouvre postext.dev.","3":"Sur les pages courantes, l'emblème d'en-tête hérite de Resource.link et le titre renvoie vers #toc."}
+---
+
+## Ce que vous allez composer
+
+Un manuel numérique pensé pour l'écran et le PDF : chaque folio porte `link: '#toc'`, l'emblème d'en-tête hérite de `Resource.link` et une seconde insertion remplace la cible avec `::resource{id="emblem" link="#beacons"}`.
+
+## Préparation
+
+<Excerpt region="answer" />
+
+1. **Reliez le folio au sommaire.** Ajoutez `link: '#toc'` sur `{pageNumber}` : Postext enregistre `#toc` automatiquement sur `:::toc`.
+2. **Reliez une ressource image.** Définissez `link` sur un `Resource` bitmap ou SVG pour qu'il soit hérité par les figures et `DesignImageElement`.
+3. **Surchargez par insertion.** Utilisez `link="#beacons"` sur `::resource{id="emblem" link="#beacons"}` pour une cible spécifique.
