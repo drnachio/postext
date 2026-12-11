@@ -1,2 +1,2 @@
 /** The version of postext, written by scripts/version.mjs. */
-export const POSTEXT_VERSION = '1.120.1';
+export const POSTEXT_VERSION = '1.120.2';
