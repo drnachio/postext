@@ -1376,5 +1376,73 @@
       "el": "Folio και EPUB",
       "ru": "Folio и EPUB"
     }
+  },
+  "renderDiagram": {
+    "slug": "diagrams",
+    "heading": {
+      "en": "For developers",
+      "es": "Para desarrolladores",
+      "ca": "Per a desenvolupadors",
+      "zh": "面向开发者",
+      "ar": "للمطوّرين",
+      "ja": "開発者向け",
+      "pt": "Para desenvolvedores",
+      "fr": "Pour les développeurs",
+      "de": "Für Entwickler",
+      "it": "Per gli sviluppatori",
+      "el": "Για προγραμματιστές",
+      "ru": "Для разработчиков"
+    }
+  },
+  "parseMermaid": {
+    "slug": "diagrams",
+    "heading": {
+      "en": "For developers",
+      "es": "Para desarrolladores",
+      "ca": "Per a desenvolupadors",
+      "zh": "面向开发者",
+      "ar": "للمطوّرين",
+      "ja": "開発者向け",
+      "pt": "Para desenvolvedores",
+      "fr": "Pour les développeurs",
+      "de": "Für Entwickler",
+      "it": "Per gli sviluppatori",
+      "el": "Για προγραμματιστές",
+      "ru": "Для разработчиков"
+    }
+  },
+  "describeDiagram": {
+    "slug": "diagrams",
+    "heading": {
+      "en": "For developers",
+      "es": "Para desarrolladores",
+      "ca": "Per a desenvolupadors",
+      "zh": "面向开发者",
+      "ar": "للمطوّرين",
+      "ja": "開発者向け",
+      "pt": "Para desenvolvedores",
+      "fr": "Pour les développeurs",
+      "de": "Für Entwickler",
+      "it": "Per gli sviluppatori",
+      "el": "Για προγραμματιστές",
+      "ru": "Для разработчиков"
+    }
+  },
+  "diagramLookOf": {
+    "slug": "diagrams",
+    "heading": {
+      "en": "For developers",
+      "es": "Para desarrolladores",
+      "ca": "Per a desenvolupadors",
+      "zh": "面向开发者",
+      "ar": "للمطوّرين",
+      "ja": "開発者向け",
+      "pt": "Para desenvolvedores",
+      "fr": "Pour les développeurs",
+      "de": "Für Entwickler",
+      "it": "Per gli sviluppatori",
+      "el": "Για προγραμματιστές",
+      "ru": "Для разработчиков"
+    }
   }
 }

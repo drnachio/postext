@@ -10,7 +10,7 @@ import { resourceSafeArea, safeAreaHeightRange, safeAreaSource, composeSource, c
 import { layoutVideo } from '../videoOverlay.js';
 import { linkHref } from '../../../parse/inlineFormatting/links.js';
 import type { ResourceSafeArea } from '../../../types.js';
-import { type ResolvedResourceBlock, type VDTTableSlice, type VDTResourceTableLayout, createBoundingBox } from '../../../vdt.js';
+import { type ResolvedResourceBlock, type VDTResourceScore, type VDTTableSlice, type VDTResourceTableLayout, createBoundingBox } from '../../../vdt.js';
 import { buildFontString } from '../../../measure/index.js';
 import { dimensionToPx } from '../../../units.js';
 import { type BooktabsRuleSpec, booktabsStrokes } from '../../../table/booktabs.js';
@@ -289,7 +289,10 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
         ? { width: resource.video.poster.width, height: resource.video.poster.height }
         : undefined;
   const intrinsic = whole ? croppedSize(whole.width, whole.height, crop) : undefined;
-  const picture = resource.kind === 'bitmap' || resource.kind === 'svg' || resource.kind === 'video';
+  // A diagram (#1958) is drawn to scale like a picture: it shrinks to its
+  // slot, a plate and the page the same way.
+  const diagram = resource.kind === 'diagram' && scoreBody !== undefined;
+  const picture = resource.kind === 'bitmap' || resource.kind === 'svg' || resource.kind === 'video' || diagram;
   const flexRange = safeArea && intrinsic && intrinsic.width > 0 && intrinsic.height > 0 && !rotate
     ? (w: number) => safeAreaHeightRange(intrinsic.width, intrinsic.height, safeArea, w)
     : undefined;
@@ -318,9 +321,11 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
   // Likewise a figure that would stand taller than the content area, when
   // the document asks for it (`layout.fitFiguresToPage`): the image shrinks
   // so image, caption and note fit one page with a line of air to spare.
+  // A diagram fitted to its column (`diagrams.fit: 'column'`) always does:
+  // it is never split, so one taller than the page would run off it.
   if (
-    !rotate && !input.captionAside && resolved.layout.fitFiguresToPage
-    && picture && plateScale === undefined
+    !rotate && !input.captionAside && plateScale === undefined && picture
+    && (resolved.layout.fitFiguresToPage || (diagram && diagramsOf(resolved).fit === 'column'))
   ) {
     const m = resolved.page.margins;
     const areaHeight = dimensionToPx(resolved.page.height, dpi)
@@ -472,7 +477,7 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
     resource,
     kind: resource.kind,
     ...(video ? { video } : {}),
-    ...(scoreBody ? { score: scoreBody.score } : {}),
+    ...(scoreBody ? { score: diagram ? rescaledDiagram(scoreBody, bodyWidth) : scoreBody.score } : {}),
     ...(slice ? { slice } : {}),
     number,
     captionPrefix,
@@ -524,3 +529,12 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
  *  (`placement.captionSide: 'inside'`), as a share of the slot: a
  *  narrower one goes back under the picture. */
 const CAPTION_INSIDE_MIN_SHARE = 0.2;
+
+/** A diagram's score after the page, a slot or a plate resized its body:
+ *  its scale and the smallest stroke and text it prints at follow. */
+function rescaledDiagram(body: { width: number; score: VDTResourceScore }, width: number): VDTResourceScore {
+  const d = body.score.diagram;
+  const k = body.width > 0 ? width / body.width : 1;
+  if (!d || Math.abs(k - 1) < 1e-6) return body.score;
+  return { ...body.score, diagram: { ...d, scale: d.scale * k, minStrokePx: d.minStrokePx * k, minTextPx: d.minTextPx * k } };
+}

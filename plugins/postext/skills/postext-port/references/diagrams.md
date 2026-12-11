@@ -58,6 +58,11 @@ No caption: unnumbered, `placement: here`, set where it is written. A
 diagram can also be a stored resource: `{ kind: 'diagram', diagram: {
 format: 'mermaid', source, theme? } }` placed with `::resource`.
 
+A diagram is never split across columns or pages. With `diagrams.fit:
+'column'` (the default) it is scaled down to its column's width and, from
+1.120.1, to the page's height with its caption; a source whose labels wrap
+in a longer language comes out smaller, so check `textTooSmall`.
+
 ## 3. Mapping a source's diagram style
 
 1. Pick the theme nearest the source: `book` (body font, text colour, thin

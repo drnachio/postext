@@ -81,7 +81,7 @@ Ein Codeblock mit der Sprache `mermaid` wird zum Diagramm. Attribute in geschwei
 Ein Diagramm ohne Bildunterschrift wird nicht nummeriert und bleibt, wo es geschrieben steht, wie ein Bild mit `placement: here`.
 
 ````markdown
-Wie die Anfrage ihren Weg nimmt, zeigt :ref[fig:login].
+Wie die Anfrage ihren Weg nimmt, zeigt :ref{id="fig:login"}.
 
 ```mermaid {caption="Anmelden" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ Ein Diagramm kann auch in den Ressourcen des Buchs abgelegt werden, wie ein Bild
 
 ## An die Spalte anpassen
 
-Ein Diagramm wird in der Größe gezeichnet, die ihm seine Wörter geben, gesetzt in der Größe des Grundtexts. Mit `diagrams.fit: 'column'` (Standard) wird ein Diagramm, das breiter als seine Spalte ist, auf deren Breite verkleinert. Unter `diagrams.minScale` (0.75) meldet das eine Warnung: Lassen Sie es mit `size=page` über die Seite laufen, teilen Sie das Diagramm in zwei oder drehen Sie seine Richtung (`flowchart TD` statt `LR`). `fit: 'natural'` belässt jedes Diagramm in seiner eigenen Größe.
+Ein Diagramm wird in der Größe gezeichnet, die ihm seine Wörter geben, gesetzt in der Größe des Grundtexts. Mit `diagrams.fit: 'column'` (Standard) wird ein Diagramm, das breiter als seine Spalte ist, auf deren Breite verkleinert. Unter `diagrams.minScale` (0.75) meldet das eine Warnung: Lassen Sie es mit `size=page` über die Seite laufen, teilen Sie das Diagramm in zwei oder drehen Sie seine Richtung (`flowchart TD` statt `LR`). `fit: 'natural'` belässt jedes Diagramm in seiner eigenen Größe. Ein Diagramm, das höher als die Seite ist, wird ebenso verkleinert, damit es mit seiner Bildunterschrift auf eine Seite passt: Ein Diagramm wird nie geteilt.
 
 `diagrams.print` legt die dünnste Linie (`minStrokeWidth`, 0,25 pt) und die kleinste Schrift (`minTextSize`, 6 pt) fest, mit der ein Diagramm nach dem Verkleinern gedruckt werden darf. Wird eine davon unterschritten, sagt eine Warnung, welche.
 

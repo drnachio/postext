@@ -81,7 +81,7 @@ flowchart TD
 不带题注的图表不编号，留在书写的位置，就像设为 `placement: here` 的图片。
 
 ````markdown
-请求的流转过程见 :ref[fig:login]。
+请求的流转过程见 :ref{id="fig:login"}。
 
 ```mermaid {caption="登录" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ sequenceDiagram
 
 ## 适应栏宽
 
-图表按其文字所需的大小绘制，字号与正文相同。在 `diagrams.fit: 'column'`（默认）下，比栏宽的图表会缩小到栏宽。缩放比例低于 `diagrams.minScale`（0.75）时会给出警告：可以用 `size=page` 横跨整页，把图表拆成两张，或者换个方向（用 `flowchart TD` 代替 `LR`）。`fit: 'natural'` 让每张图表保持原有大小。
+图表按其文字所需的大小绘制，字号与正文相同。在 `diagrams.fit: 'column'`（默认）下，比栏宽的图表会缩小到栏宽。缩放比例低于 `diagrams.minScale`（0.75）时会给出警告：可以用 `size=page` 横跨整页，把图表拆成两张，或者换个方向（用 `flowchart TD` 代替 `LR`）。`fit: 'natural'` 让每张图表保持原有大小。比页面还高的图表也以同样方式缩小，使图表连同图注排在一页之内：图表从不拆分。
 
 `diagrams.print` 规定缩放后允许印出的最细线条（`minStrokeWidth`，0.25 pt）和最小文字（`minTextSize`，6 pt）。低于其中任一项时，警告会指明是哪一项。
 

@@ -81,7 +81,7 @@ flowchart TD
 キャプションのない図には番号が付かず、`placement: here` の画像と同じように書いた位置に置かれます。
 
 ````markdown
-リクエストの流れは :ref[fig:login] のとおりです。
+リクエストの流れは :ref{id="fig:login"} のとおりです。
 
 ```mermaid {caption="サインイン" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ sequenceDiagram
 
 ## 段幅に合わせる
 
-図はラベルの文字が必要とする大きさで、本文と同じ文字サイズで描かれます。`diagrams.fit: 'column'`（既定）では、段より広い図は段幅まで縮小されます。縮小率が `diagrams.minScale`（0.75）を下回ると警告が出ます。その場合は `size=page` でページ幅に広げるか、図を二つに分けるか、向きを変えてください（`LR` ではなく `flowchart TD`）。`fit: 'natural'` にすると、どの図も本来の大きさのままになります。
+図はラベルの文字が必要とする大きさで、本文と同じ文字サイズで描かれます。`diagrams.fit: 'column'`（既定）では、段より広い図は段幅まで縮小されます。縮小率が `diagrams.minScale`（0.75）を下回ると警告が出ます。その場合は `size=page` でページ幅に広げるか、図を二つに分けるか、向きを変えてください（`LR` ではなく `flowchart TD`）。`fit: 'natural'` にすると、どの図も本来の大きさのままになります。ページより高い図も同じように縮小し、キャプションとともに一ページに収めます。図は分割されません。
 
 `diagrams.print` は、縮小後に許される最も細い線（`minStrokeWidth`、0.25 pt）と最も小さい文字（`minTextSize`、6 pt）を決めます。どちらかを下回ると、警告がどちらかを知らせます。
 

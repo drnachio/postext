@@ -81,7 +81,7 @@ Un bloc delimitat el llenguatge del qual és `mermaid` es converteix en diagrama
 Un diagrama sense peu no es numera i es queda on és escrit, com una imatge amb `placement: here`.
 
 ````markdown
-Mira com viatja la petició a :ref[fig:login].
+Mira com viatja la petició a :ref{id="fig:login"}.
 
 ```mermaid {caption="Inici de sessió" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ Un diagrama també es pot desar als recursos del llibre, com una imatge o una ta
 
 ## Ajust a la columna
 
-Un diagrama es dibuixa a la mida que li donen les seves paraules, compostes al cos del text general. Amb `diagrams.fit: 'column'` (el valor per defecte), un diagrama més ample que la seva columna es redueix fins que hi cap. Per sota de `diagrams.minScale` (0,75) apareix un avís: fes que ocupi tota la pàgina amb `size=page`, divideix el diagrama en dos o gira'l a l'altre sentit (`flowchart TD` en lloc de `LR`). `fit: 'natural'` deixa cada diagrama a la seva pròpia mida.
+Un diagrama es dibuixa a la mida que li donen les seves paraules, compostes al cos del text general. Amb `diagrams.fit: 'column'` (el valor per defecte), un diagrama més ample que la seva columna es redueix fins que hi cap. Per sota de `diagrams.minScale` (0,75) apareix un avís: fes que ocupi tota la pàgina amb `size=page`, divideix el diagrama en dos o gira'l a l'altre sentit (`flowchart TD` en lloc de `LR`). `fit: 'natural'` deixa cada diagrama a la seva pròpia mida. Un diagrama més alt que la pàgina es redueix de la mateixa manera, perquè hi càpiga amb el seu peu en una pàgina: un diagrama mai no es divideix.
 
 `diagrams.print` fixa el traç més fi (`minStrokeWidth`, 0,25 pt) i el text més petit (`minTextSize`, 6 pt) amb què es pot imprimir un diagrama un cop reduït. Si queda per sota d'algun dels dos, un avís diu quin.
 

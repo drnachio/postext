@@ -33497,5 +33497,290 @@
         "elementsForSource"
       ]
     }
+  },
+  "mermaid-diagrams": {
+    "label": {
+      "en": "Diagrams from Mermaid",
+      "es": "Diagramas desde Mermaid",
+      "ca": "Diagrames des de Mermaid",
+      "zh": "Mermaid 图表",
+      "ar": "مخططات من Mermaid",
+      "ja": "Mermaid の図",
+      "pt": "Diagramas a partir de Mermaid",
+      "fr": "Diagrammes depuis Mermaid",
+      "de": "Diagramme aus Mermaid",
+      "it": "Diagrammi da Mermaid",
+      "el": "Διαγράμματα από Mermaid",
+      "ru": "Диаграммы из Mermaid"
+    },
+    "definition": {
+      "en": "Flowcharts, sequence, state, class and ER diagrams, pie, XY and quadrant charts written in ```mermaid fences, laid out by Postext and drawn as vectors in the book's fonts and colours, numbered as figures when they carry a caption.",
+      "es": "Diagramas de flujo, de secuencia, de estados, de clases y entidad-relación, gráficos circulares, XY y de cuadrantes escritos en bloques ```mermaid, compuestos por Postext y dibujados como vectores con las fuentes y colores del libro, numerados como figuras cuando llevan pie.",
+      "ca": "Diagrames de flux, de seqüència, d'estats, de classes i entitat-relació, gràfics circulars, XY i de quadrants escrits en blocs ```mermaid, compostos per Postext i dibuixats com a vectors amb les fonts i colors del llibre, numerats com a figures quan porten peu.",
+      "zh": "写在 ```mermaid 代码块中的流程图、时序图、状态图、类图、实体关系图、饼图、XY 图和象限图，由 Postext 排布，用书的字体和颜色绘成矢量图，带图注时按图编号。",
+      "ar": "مخططات انسيابية وتسلسلية ومخططات حالات وأصناف وكيانات وعلاقات، ومخططات دائرية وXY ورباعية، تُكتب في كتل ```mermaid، يرتّبها Postext ويرسمها متجهات بخطوط الكتاب وألوانه، وتُرقَّم أشكالًا حين يكون لها تعليق.",
+      "ja": "```mermaid のブロックに書いたフローチャート、シーケンス図、状態図、クラス図、ER 図、円グラフ、XY グラフ、四象限図を Postext が配置し、本の書体と色でベクターとして描きます。キャプションがあれば図として番号が付きます。",
+      "pt": "Fluxogramas, diagramas de sequência, de estados, de classes e entidade-relação, gráficos de pizza, XY e de quadrantes escritos em blocos ```mermaid, dispostos pelo Postext e desenhados como vetores com as fontes e cores do livro, numerados como figuras quando têm legenda.",
+      "fr": "Organigrammes, diagrammes de séquence, d’états, de classes et entité-association, camemberts, graphiques XY et à quadrants écrits dans des blocs ```mermaid, mis en page par Postext et dessinés en vectoriel dans les polices et couleurs du livre, numérotés comme figures quand ils ont une légende.",
+      "de": "Flussdiagramme, Sequenz-, Zustands-, Klassen- und ER-Diagramme, Kreis-, XY- und Quadrantendiagramme in ```mermaid-Blöcken, von Postext angeordnet und als Vektoren in den Schriften und Farben des Buchs gezeichnet, mit Bildunterschrift als Abbildungen nummeriert.",
+      "it": "Diagrammi di flusso, di sequenza, di stato, delle classi ed entità-relazione, grafici a torta, XY e a quadranti scritti in blocchi ```mermaid, disposti da Postext e disegnati come vettori nei caratteri e nei colori del libro, numerati come figure quando hanno una didascalia.",
+      "el": "Διαγράμματα ροής, ακολουθίας, καταστάσεων, κλάσεων και οντοτήτων-συσχετίσεων, γραφήματα πίτας, XY και τεταρτημορίων γραμμένα σε μπλοκ ```mermaid, διαταγμένα από το Postext και σχεδιασμένα ως διανύσματα με τις γραμματοσειρές και τα χρώματα του βιβλίου, αριθμημένα ως εικόνες όταν έχουν λεζάντα.",
+      "ru": "Блок-схемы, диаграммы последовательности, состояний, классов и «сущность — связь», круговые, XY- и квадрантные диаграммы в блоках ```mermaid: Postext раскладывает их и рисует векторами шрифтами и цветами книги, а с подписью нумерует как рисунки."
+    },
+    "aliases": {
+      "en": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "es": [
+        "Mermaid",
+        "diagrama de flujo",
+        "organigrama",
+        "diagrama de secuencia",
+        "gráfico circular",
+        "diagrama como código"
+      ],
+      "ca": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "zh": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "ar": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "ja": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "pt": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "fr": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "de": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "it": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "el": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ],
+      "ru": [
+        "Mermaid",
+        "flowchart",
+        "sequence diagram",
+        "pie chart",
+        "diagram as code"
+      ]
+    },
+    "group": "figures",
+    "docs": {
+      "slug": "diagrams",
+      "heading": {
+        "en": "Writing a diagram",
+        "es": "Escribir un diagrama",
+        "ca": "Escriure un diagrama",
+        "zh": "怎样写图表",
+        "ar": "كتابة المخطط",
+        "ja": "図の書き方",
+        "pt": "Escrevendo um diagrama",
+        "fr": "Écrire un diagramme",
+        "de": "Ein Diagramm schreiben",
+        "it": "Scrivere un diagramma",
+        "el": "Γράφοντας ένα διάγραμμα",
+        "ru": "Как написать диаграмму"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "^\\s*```mermaid\\b"
+      ],
+      "api": [
+        "renderDiagram"
+      ]
+    }
+  },
+  "diagram-themes": {
+    "label": {
+      "en": "Diagram themes and classes",
+      "es": "Temas y clases de diagrama",
+      "ca": "Temes i classes de diagrama",
+      "zh": "图表主题与类",
+      "ar": "سمات المخططات وأصنافها",
+      "ja": "図のテーマとクラス",
+      "pt": "Temas e classes de diagrama",
+      "fr": "Thèmes et classes de diagramme",
+      "de": "Diagrammthemen und -klassen",
+      "it": "Temi e classi dei diagrammi",
+      "el": "Θέματα και κλάσεις διαγραμμάτων",
+      "ru": "Темы и классы диаграмм"
+    },
+    "definition": {
+      "en": "diagrams.theme, the book's style layer, per-type layers and classes, and diagramThemes of the book's own: one look for every diagram, colour by meaning.",
+      "es": "diagrams.theme, la capa de estilo del libro, las capas por tipo y las clases, y los diagramThemes propios del libro: un mismo aspecto para todos los diagramas y color según el significado.",
+      "ca": "diagrams.theme, la capa d'estil del llibre, les capes per tipus i les classes, i els diagramThemes propis del llibre: un mateix aspecte per a tots els diagrames i color segons el significat.",
+      "zh": "diagrams.theme、书的样式层、各类型样式层和类，以及书自己的 diagramThemes：所有图表同一外观，按含义着色。",
+      "ar": "diagrams.theme وطبقة أسلوب الكتاب وطبقات كل نوع والأصناف، وdiagramThemes الخاصة بالكتاب: مظهر واحد لكل المخططات، ولون بحسب المعنى.",
+      "ja": "diagrams.theme、本のスタイル層、種類ごとの層とクラス、そして本独自の diagramThemes。すべての図に同じ見た目を与え、意味で色分けします。",
+      "pt": "diagrams.theme, a camada de estilo do livro, as camadas por tipo e as classes, e os diagramThemes do próprio livro: uma só aparência para todos os diagramas e cor pelo significado.",
+      "fr": "diagrams.theme, la couche de style du livre, les couches par type et les classes, et les diagramThemes propres au livre : une même apparence pour tous les diagrammes, la couleur selon le sens.",
+      "de": "diagrams.theme, die Stilebene des Buchs, Ebenen je Diagrammart und Klassen sowie eigene diagramThemes: ein Aussehen für alle Diagramme, Farbe nach Bedeutung.",
+      "it": "diagrams.theme, il livello di stile del libro, i livelli per tipo e le classi, e i diagramThemes propri del libro: un unico aspetto per tutti i diagrammi, colore secondo il significato.",
+      "el": "diagrams.theme, το επίπεδο ύφους του βιβλίου, επίπεδα ανά τύπο και κλάσεις, και δικά του diagramThemes: μία εμφάνιση για όλα τα διαγράμματα, χρώμα ανάλογα με το νόημα.",
+      "ru": "diagrams.theme, слой стиля книги, слои по типам и классы, а также собственные diagramThemes книги: один облик для всех диаграмм, цвет по смыслу."
+    },
+    "aliases": {
+      "en": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "es": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "ca": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "zh": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "ar": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "ja": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "pt": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "fr": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "de": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "it": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "el": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ],
+      "ru": [
+        "diagrams",
+        "diagramThemes",
+        "classDef",
+        "blueprint",
+        "sketch"
+      ]
+    },
+    "group": "figures",
+    "docs": {
+      "slug": "diagrams",
+      "heading": {
+        "en": "The look of a diagram",
+        "es": "El aspecto de un diagrama",
+        "ca": "L'aspecte d'un diagrama",
+        "zh": "图表的外观",
+        "ar": "مظهر المخطط",
+        "ja": "図の見た目",
+        "pt": "A aparência de um diagrama",
+        "fr": "L’aspect d’un diagramme",
+        "de": "Das Aussehen eines Diagramms",
+        "it": "L'aspetto di un diagramma",
+        "el": "Η εμφάνιση ενός διαγράμματος",
+        "ru": "Вид диаграммы"
+      }
+    },
+    "research": [],
+    "detect": {
+      "config": [
+        "diagrams",
+        "diagramThemes"
+      ]
+    }
   }
 }

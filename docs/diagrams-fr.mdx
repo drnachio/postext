@@ -81,7 +81,7 @@ Un bloc délimité dont le langage est `mermaid` devient un diagramme. Les attri
 Un diagramme sans légende n’est pas numéroté et reste là où il est écrit, comme une image avec `placement: here`.
 
 ````markdown
-Voyez le trajet de la requête dans :ref[fig:login].
+Voyez le trajet de la requête dans :ref{id="fig:login"}.
 
 ```mermaid {caption="Connexion" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ Un diagramme peut aussi être rangé dans les ressources du livre, comme une ima
 
 ## S’ajuster à la colonne
 
-Un diagramme est dessiné à la taille que lui donnent ses mots, composés au corps du texte courant. Avec `diagrams.fit: 'column'` (par défaut), un diagramme plus large que sa colonne est réduit à sa largeur. Sous `diagrams.minScale` (0.75), un avertissement le signale : étendez-le sur la page avec `size=page`, coupez le diagramme en deux, ou orientez-le dans l’autre sens (`flowchart TD` au lieu de `LR`). `fit: 'natural'` garde chaque diagramme à sa propre taille.
+Un diagramme est dessiné à la taille que lui donnent ses mots, composés au corps du texte courant. Avec `diagrams.fit: 'column'` (par défaut), un diagramme plus large que sa colonne est réduit à sa largeur. Sous `diagrams.minScale` (0.75), un avertissement le signale : étendez-le sur la page avec `size=page`, coupez le diagramme en deux, ou orientez-le dans l’autre sens (`flowchart TD` au lieu de `LR`). `fit: 'natural'` garde chaque diagramme à sa propre taille. Un diagramme plus haut que la page est réduit de la même façon, pour tenir avec sa légende sur une page : un diagramme n’est jamais coupé.
 
 `diagrams.print` fixe le trait le plus fin (`minStrokeWidth`, 0,25 pt) et le texte le plus petit (`minTextSize`, 6 pt) qu’un diagramme peut imprimer une fois réduit. En dessous de l’un ou l’autre, un avertissement dit lequel.
 

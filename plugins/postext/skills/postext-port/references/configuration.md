@@ -1863,7 +1863,7 @@ diagrams
 ├─ enabled = true             mermaid fences are diagrams (false: code listings; configVersion < 24 with a fence pins false)
 ├─ theme = 'book'             'book'|'classic'|'ink'|'blueprint'|'sketch'|'mermaid-default|neutral|dark|forest|base'|a diagramThemes id
 ├─ resourceType = 'figure'    type a captioned fence is numbered in
-├─ fit = 'column'             'column' (scale down to the column) | 'natural'
+├─ fit = 'column'             'column' (scale down to the column, and to the page height with its caption: ≥ 1.120.1) | 'natural'
 ├─ minScale = 0.75            below: `diagram` warning `scaled`
 ├─ align = 'center'           'left'|'center'|'right'
 ├─ sourceStyles = 'classes'   'classes'|'ignore'|'honour' — colours written in the Mermaid source

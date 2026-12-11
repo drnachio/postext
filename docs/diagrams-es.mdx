@@ -81,7 +81,7 @@ Un bloque delimitado cuyo lenguaje es `mermaid` se convierte en diagrama. Los at
 Un diagrama sin pie no se numera y se queda donde está escrito, como una imagen con `placement: here`.
 
 ````markdown
-Mira cómo viaja la petición en :ref[fig:login].
+Mira cómo viaja la petición en :ref{id="fig:login"}.
 
 ```mermaid {caption="Inicio de sesión" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ Un diagrama también puede guardarse en los recursos del libro, como una imagen 
 
 ## Ajuste a la columna
 
-Un diagrama se dibuja al tamaño que le dan sus palabras, compuestas al cuerpo del texto general. Con `diagrams.fit: 'column'` (el valor por defecto), un diagrama más ancho que su columna se reduce hasta caber en ella. Por debajo de `diagrams.minScale` (0,75) aparece un aviso: haz que ocupe toda la página con `size=page`, divide el diagrama en dos o gíralo al otro sentido (`flowchart TD` en lugar de `LR`). `fit: 'natural'` deja cada diagrama a su propio tamaño.
+Un diagrama se dibuja al tamaño que le dan sus palabras, compuestas al cuerpo del texto general. Con `diagrams.fit: 'column'` (el valor por defecto), un diagrama más ancho que su columna se reduce hasta caber en ella. Por debajo de `diagrams.minScale` (0,75) aparece un aviso: haz que ocupe toda la página con `size=page`, divide el diagrama en dos o gíralo al otro sentido (`flowchart TD` en lugar de `LR`). `fit: 'natural'` deja cada diagrama a su propio tamaño. Un diagrama más alto que la página se reduce del mismo modo, para que quepa con su pie en una página: un diagrama nunca se divide.
 
 `diagrams.print` fija el trazo más fino (`minStrokeWidth`, 0,25 pt) y el texto más pequeño (`minTextSize`, 6 pt) con que puede imprimirse un diagrama una vez reducido. Si queda por debajo de alguno, un aviso dice cuál.
 
