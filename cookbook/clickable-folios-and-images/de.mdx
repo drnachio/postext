@@ -1,0 +1,21 @@
+---
+title: "Klickbare Folios, Kopfzeilen und Bilder"
+summary: "Versehen Sie Seitenzahlen, Kopfzeilen, Design-Elemente und Bilder in HTML, EPUB und PDF mit externen URLs oder internen Ankern wie #toc."
+plain: "Ein digitales Handbuch, in dem jede Seitenzahl zum Inhaltsverzeichnis springt und Bilder externe oder interne Ziele öffnen."
+description: "Setzen Sie link auf Folios, Kopfzeilen, Design-Elementen, Bildressourcen oder ::resource-Einbettungen für Navigation in PDF, HTML, EPUB und Canvas."
+question: "Wie mache ich Seitenzahlen, Kopfzeilen oder Bilder in PDF und HTML anklickbar?"
+aliases: ["klickbare Seitenzahl","Link zum Inhaltsverzeichnis","klickbares Bild"]
+pageNotes: {"1":"Der Block :::toc registriert #toc automatisch als Ziel, wenn kein expliziter {#toc}-Anker existiert.","2":"Die Seitenzahl im Fuß verlinkt auf #toc, während das Emblem postext.dev öffnet.","3":"Auf Textseiten erbt das Kopfzeilen-Emblem Resource.link und der Kapiteltitel verlinkt auf #toc."}
+---
+
+## Was Sie setzen
+
+Ein kompaktes digitales Handbuch: Jede Seitenzahl trägt `link: '#toc'`, das Emblem in der Kopfzeile erbt `Resource.link` und eine zweite Einbettung überschreibt das Ziel mit `::resource{id="emblem" link="#beacons"}`.
+
+## Zubereitung
+
+<Excerpt region="answer" />
+
+1. **Folio mit dem Inhaltsverzeichnis verlinken.** Setzen Sie `link: '#toc'` auf `{pageNumber}`; Postext registriert `#toc` automatisch auf `:::toc`.
+2. **Bildressource einmal verlinken.** Setzen Sie `link` auf einer Bitmap- oder SVG-`Resource`, sodass Abbildungen und `DesignImageElement` ihn erben.
+3. **Pro Einbettung überschreiben.** Nutzen Sie `link="#beacons"` in `::resource{id="emblem" link="#beacons"}` für ein eigenes Ziel.

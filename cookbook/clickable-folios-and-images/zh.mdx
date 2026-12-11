@@ -1,0 +1,21 @@
+---
+title: "可点击页码、页眉与图片"
+summary: "在 HTML、EPUB 与 PDF 中为页码、页眉、设计元素及图片添加外部链接或 #toc 等内部锚点。"
+plain: "一本数字手册，点击任意页码即可返回目录，图片可打开网页或跳转到内部章节。"
+description: "在页码、页眉、设计元素、图片资源或 ::resource 上设置 link，为 PDF、HTML、EPUB 与 Canvas 提供外部链接和 #toc 内部导航。"
+question: "如何在 PDF 和 HTML 中让页码、页眉或图片可点击跳转？"
+aliases: ["可点击页码","返回目录链接","图片链接"]
+pageNotes: {"1":"未定义显式 {#toc} 锚点时，:::toc 会自动注册内置的 #toc 跳转目标。","2":"页脚页码胶囊链接到 #toc，徽标图片链接到 postext.dev。","3":"正文页眉中的徽标继承 Resource.link，章标题链接回 #toc。"}
+---
+
+## 成品一览
+
+一本面向屏幕与 PDF 阅读的数字手册：每页页脚页码都设置了 `link: '#toc'` 直达目录，页眉徽标继承 `Resource.link`，第二处嵌入通过 `::resource{id="emblem" link="#beacons"}` 覆盖目标。
+
+## 做法
+
+<Excerpt region="answer" />
+
+1. **页码链接回目录。** 在页脚 `{pageNumber}` 上添加 `link: '#toc'`，Postext 会在首个 `:::toc` 上自动注册 `#toc`。
+2. **在图片资源上设置默认链接。** 为位图或 SVG `Resource` 设置 `link`，正文插图和未覆盖的 `DesignImageElement` 都会继承。
+3. **按需在单次嵌入中覆盖。** 在 `::resource{id="emblem" link="#beacons"}` 上指定 `link` 即可跳转到指定锚点。

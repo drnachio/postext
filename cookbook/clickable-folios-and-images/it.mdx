@@ -1,0 +1,21 @@
+---
+title: "Folio, intestazioni e immagini cliccabili"
+summary: "Collega numeri di pagina, testatine, elementi di design e immagini a URL esterni o ancore interne come #toc in HTML, EPUB e PDF."
+plain: "Un manuale digitale in cui ogni numero di pagina torna all'indice e le immagini aprono destinazioni esterne o interne."
+description: "Imposta link su folio, testatine, elementi di design, risorse immagine o blocchi ::resource per navigare nei documenti PDF, HTML, EPUB e Canvas."
+question: "Come rendo cliccabili numeri di pagina, intestazioni o immagini in PDF e HTML?"
+aliases: ["folio cliccabile","link all indice","immagine cliccabile"]
+pageNotes: {"1":"Il blocco :::toc registra automaticamente #toc quando manca un'ancora {#toc} esplicita.","2":"Il numero di pagina al piede rimanda a #toc mentre l'emblema apre postext.dev.","3":"Sulle pagine correnti l'emblema eredita Resource.link e il titolo corrente rimanda a #toc."}
+---
+
+## Che cosa comporrai
+
+Un manuale digitale compatto: ogni folio usa `link: '#toc'`, l'emblema in testatina eredita `Resource.link` e un secondo inserimento sovrascrive la meta con `::resource{id="emblem" link="#beacons"}`.
+
+## Preparazione
+
+<Excerpt region="answer" />
+
+1. **Collega il folio all'indice.** Aggiungi `link: '#toc'` su `{pageNumber}`: Postext registra `#toc` automaticamente su `:::toc`.
+2. **Collega una risorsa immagine.** Imposta `link` su `Resource` bitmap o SVG per ereditarlo nelle figure e nei `DesignImageElement`.
+3. **Sovrascrivi per singolo inserimento.** Passa `link="#beacons"` su `::resource{id="emblem" link="#beacons"}`.

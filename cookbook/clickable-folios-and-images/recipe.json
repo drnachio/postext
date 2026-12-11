@@ -1,8 +1,8 @@
 {
-  "$schema": "../../recipe.schema.json",
+  "$schema": "../recipe.schema.json",
   "schemaVersion": 1,
   "number": 230,
-  "status": "draft",
+  "status": "published",
   "chapter": "running-heads",
   "order": 40,
   "level": 2,
@@ -18,14 +18,15 @@
     "primary": [
       "running-heads",
       "design-images",
-      "table-of-contents"
+      "toc"
     ],
     "also": [
       "design-elements",
       "resources",
       "color-palette",
-      "pdf-export",
-      "canvas-rendering"
+      "heading-styles",
+      "mirrored-margins",
+      "pdf-export"
     ]
   },
   "answers": [
@@ -39,14 +40,15 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.118.0",
-    "postextPdf": "1.118.0"
+    "postext": "1.119.0",
+    "postextPdf": "1.119.0"
   },
   "kit": [
     "core",
     "fonts",
     "viewer",
-    "pdf"
+    "pdf",
+    "images"
   ],
   "sample": {
     "locales": [
@@ -63,8 +65,8 @@
     "pages": "all",
     "expect": {
       "pages": [
-        3,
-        4
+        4,
+        6
       ]
     }
   },
@@ -84,7 +86,7 @@
       "coverColor": "#1f3a52"
     },
     "surface": {
-      "type": "slate"
+      "type": "linen"
     },
     "lighting": {
       "environment": "daylight"
@@ -97,15 +99,15 @@
         "github": "drnachio"
       },
       {
-        "name": "Alexey",
+        "name": "Amin",
         "github": "apichevsky-design"
       }
     ],
     "text": [
       {
         "what": {
-          "en": "Digital field handbook sample in English and Spanish",
-          "es": "Manual de campo digital de muestra en inglés y español"
+          "en": "Digital harbour handbook sample in English and Spanish",
+          "es": "Manual portuario digital de muestra en inglés y español"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
