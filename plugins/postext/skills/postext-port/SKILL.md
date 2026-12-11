@@ -834,6 +834,9 @@ Read each chapter against the source pages and apply
   `postext --version` and the docs' contents settings); otherwise a
   hand-written contents with `:ref{id="…" style="pageNumber"}` is allowed,
   listed as a documented gap in the report;
+- a list of figures, tables or maps as `:::toc{of="figure"}` (postext ≥
+  1.119, playbooks A3), never retyped: where the source's list shortens a
+  caption, that short form is the resource's `listCaption`;
 - openers as heading attributes (`# Title {author="…" lead="…"}`);
 - figures cited with `:ref` in the sentence that first mentions them
   (`style="full"`, `case="lower"` to keep the authored form);

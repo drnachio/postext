@@ -48,7 +48,7 @@ pageNotes: { "1": "第171页是第6章Conclusion的开篇，位于一条62 mm高
 
 引擎对粗体、斜体、列表标记和引用的默认颜色取自调色板条目`main-color`，所以把它指向墨色，这些就会印成黑色而不是蓝色（[调色板](/zh/docs/configuration-fonts-colors-viewers#调色板)）。`referenceBold: false`把*Table 6.1*排为正体，与周围的作者–年份引文一致。
 
-<Note>表格目录仍需手动完成。如果整篇论文用`buildBundle`逐章排版，包含`:::index`的那一章会收到所有章的标记。</Note>
+<Note>从postext 1.119起，表格目录用`:::toc{of="table"}`生成。如果整篇论文用`buildBundle`逐章排版，包含`:::index`的那一章会收到所有章的标记。</Note>
 
 ## 变化
 

@@ -5208,6 +5208,130 @@
       }
     }
   },
+  "listCaptionMissing": {
+    "source": "engine",
+    "label": {
+      "en": "Listed resource without a caption",
+      "es": "Recurso sin pie en una lista",
+      "ca": "Recurs sense peu en una llista",
+      "zh": "列表中的资源没有题注",
+      "ar": "مورد بلا تعليق في قائمة",
+      "ja": "一覧の資料にキャプションがない",
+      "pt": "Recurso sem legenda em uma lista",
+      "fr": "Ressource sans légende dans une liste",
+      "de": "Ressource ohne Legende in einem Verzeichnis",
+      "it": "Risorsa senza didascalia in un elenco",
+      "el": "Πόρος χωρίς λεζάντα σε κατάλογο",
+      "ru": "Ресурс без подписи в списке"
+    },
+    "cause": {
+      "en": "A list of resources prints each resource's short caption, or else its caption; this resource has neither, so its row holds the number, the leader and the page with nothing to tell the reader what it shows.",
+      "es": "Una lista de recursos imprime el pie corto de cada recurso o, si no lo hay, su pie; este recurso no tiene ninguno, así que su fila lleva el número, la guía y la página sin nada que diga al lector qué muestra.",
+      "ca": "Una llista de recursos imprimeix el peu curt de cada recurs o, si no n'hi ha, el seu peu; aquest recurs no en té cap, de manera que la seva fila porta el número, la guia i la pàgina sense res que digui al lector què mostra.",
+      "zh": "资源列表印每个资源的短题注，没有短题注就印题注；这个资源两者都没有，所以它那一行只有编号、前导符和页码，读者看不出它是什么。",
+      "ar": "تطبع قائمة الموارد التعليق القصير لكل مورد، أو تعليقه إن لم يكن له تعليق قصير؛ وهذا المورد بلا هذا ولا ذاك، فيحمل سطره الرقم والنقاط الدالّة والصفحة دون شيء يخبر القارئ بما يعرضه.",
+      "ja": "資料の一覧には各資料の短いキャプション、なければキャプションが載ります。この資料にはどちらもないため、行には番号、リーダー、ページだけが並び、何の資料か読者にわかりません。",
+      "pt": "Uma lista de recursos imprime a legenda curta de cada recurso ou, na falta dela, a legenda; este recurso não tem nenhuma das duas, então a linha dele traz o número, o pontilhado e a página sem nada que diga ao leitor o que ele mostra.",
+      "fr": "Une liste de ressources imprime la légende courte de chaque ressource, ou à défaut sa légende ; cette ressource n’a ni l’une ni l’autre, et sa ligne ne porte que le numéro, les points de conduite et la page, sans rien qui dise au lecteur ce qu’elle montre.",
+      "de": "Ein Verzeichnis der Ressourcen druckt die Kurzlegende jeder Ressource oder sonst ihre Legende; diese Ressource hat keine von beiden, also trägt ihre Zeile Nummer, Führungspunkte und Seite, ohne dem Leser zu sagen, was sie zeigt.",
+      "it": "Un elenco di risorse stampa la didascalia breve di ogni risorsa o, se manca, la sua didascalia; questa risorsa non ha né l’una né l’altra, quindi la sua riga porta il numero, i puntini guida e la pagina senza niente che dica al lettore che cosa mostra.",
+      "el": "Ένας κατάλογος πόρων τυπώνει τη σύντομη λεζάντα κάθε πόρου ή, αν λείπει, τη λεζάντα του· αυτός ο πόρος δεν έχει καμία από τις δύο, οπότε η γραμμή του φέρει τον αριθμό, τον οδηγό και τη σελίδα χωρίς τίποτα που να λέει στον αναγνώστη τι δείχνει.",
+      "ru": "Список ресурсов печатает краткую подпись каждого ресурса, а если её нет — подпись; у этого ресурса нет ни той, ни другой, поэтому в его строке стоят номер, отточие и страница, и ничто не говорит читателю, что он показывает."
+    },
+    "fix": {
+      "en": "Give the resource a caption, or a short caption for the lists: listCaption on the resource (the Short caption for lists field), short=\"…\" on a figure's ::caption[…] line, or listCaption=\"…\" on the :::figure fence.",
+      "es": "Da al recurso un pie, o un pie corto para las listas: listCaption en el recurso (el campo Pie corto para las listas), short=\"…\" en la línea ::caption[…] de una figura, o listCaption=\"…\" en la línea de apertura :::figure.",
+      "ca": "Dona al recurs un peu, o un peu curt per a les llistes: listCaption al recurs (el camp Peu curt per a les llistes), short=\"…\" a la línia ::caption[…] d'una figura, o listCaption=\"…\" a la línia d'obertura :::figure.",
+      "zh": "给资源加题注，或加列表用的短题注：资源的 listCaption（“列表用短题注”字段）、图的 ::caption[…] 行上的 short=\"…\"，或 :::figure 开头一行上的 listCaption=\"…\"。",
+      "ar": "أعطِ المورد تعليقًا، أو تعليقًا قصيرًا للقوائم: listCaption في المورد (حقل «تعليق قصير للقوائم»)، أو short=\"…\" على سطر ::caption[…] في شكل، أو listCaption=\"…\" على السطر الافتتاحي :::figure.",
+      "ja": "資料にキャプションを付けるか、一覧用の短いキャプションを付けてください。資料の listCaption（「一覧用の短いキャプション」欄）、図の ::caption[…] 行の short=\"…\"、または :::figure の開始行の listCaption=\"…\" です。",
+      "pt": "Dê uma legenda ao recurso, ou uma legenda curta para as listas: listCaption no recurso (o campo Legenda curta para as listas), short=\"…\" na linha ::caption[…] de uma figura, ou listCaption=\"…\" na linha de abertura :::figure.",
+      "fr": "Donnez une légende à la ressource, ou une légende courte pour les listes : listCaption dans la ressource (le champ Légende courte pour les listes), short=\"…\" sur la ligne ::caption[…] d’une figure, ou listCaption=\"…\" sur la ligne d’ouverture :::figure.",
+      "de": "Geben Sie der Ressource eine Legende oder eine Kurzlegende für die Verzeichnisse: listCaption in der Ressource (das Feld Kurzlegende für Verzeichnisse), short=\"…\" an der Zeile ::caption[…] einer Abbildung oder listCaption=\"…\" an der öffnenden Zeile :::figure.",
+      "it": "Dai alla risorsa una didascalia, o una didascalia breve per gli elenchi: listCaption nella risorsa (il campo Didascalia breve per gli elenchi), short=\"…\" sulla riga ::caption[…] di una figura, o listCaption=\"…\" sulla riga di apertura :::figure.",
+      "el": "Δώστε στον πόρο λεζάντα ή σύντομη λεζάντα για τους καταλόγους: listCaption στον πόρο (το πεδίο Σύντομη λεζάντα για καταλόγους), short=\"…\" στη γραμμή ::caption[…] ενός σχήματος ή listCaption=\"…\" στη γραμμή ανοίγματος :::figure.",
+      "ru": "Дайте ресурсу подпись или краткую подпись для списков: listCaption в ресурсе (поле «Краткая подпись для списков»), short=\"…\" в строке ::caption[…] у рисунка или listCaption=\"…\" в открывающей строке :::figure."
+    },
+    "docs": {
+      "slug": "configuration-notes-references",
+      "heading": {
+        "en": "Lists of figures and tables",
+        "es": "Listas de figuras y tablas",
+        "ca": "Llistes de figures i taules",
+        "zh": "图目录与表目录",
+        "ar": "قوائم الأشكال والجداول",
+        "ja": "図版目次と表目次",
+        "pt": "Listas de figuras e tabelas",
+        "fr": "Listes de figures et de tableaux",
+        "de": "Verzeichnisse der Abbildungen und Tabellen",
+        "it": "Elenchi di figure e tabelle",
+        "el": "Κατάλογοι εικόνων και πινάκων",
+        "ru": "Списки иллюстраций и таблиц"
+      }
+    }
+  },
+  "listCaptionLonger": {
+    "source": "engine",
+    "label": {
+      "en": "Short caption longer than the caption",
+      "es": "Pie corto más largo que el pie",
+      "ca": "Peu curt més llarg que el peu",
+      "zh": "短题注比题注还长",
+      "ar": "تعليق قصير أطول من التعليق",
+      "ja": "短いキャプションが本来のキャプションより長い",
+      "pt": "Legenda curta maior que a legenda",
+      "fr": "Légende courte plus longue que la légende",
+      "de": "Kurzlegende länger als die Legende",
+      "it": "Didascalia breve più lunga della didascalia",
+      "el": "Σύντομη λεζάντα μεγαλύτερη από τη λεζάντα",
+      "ru": "Краткая подпись длиннее подписи"
+    },
+    "cause": {
+      "en": "The short caption is there to fit a long caption into a list; this one is longer than the caption it replaces, so the list prints more than the page does.",
+      "es": "El pie corto sirve para que un pie largo quepa en una lista; este es más largo que el pie al que sustituye, así que la lista imprime más que la página.",
+      "ca": "El peu curt serveix perquè un peu llarg càpiga en una llista; aquest és més llarg que el peu que substitueix, de manera que la llista imprimeix més que la pàgina.",
+      "zh": "短题注是为了让长题注放进列表；这条短题注比它所替代的题注还长，列表印出的反而比页面上的多。",
+      "ar": "التعليق القصير وُضع ليتّسع التعليق الطويل في القائمة؛ وهذا أطول من التعليق الذي يحلّ محلّه، فتطبع القائمة أكثر مما تطبعه الصفحة.",
+      "ja": "短いキャプションは長いキャプションを一覧に収めるためのものですが、これは置き換える元のキャプションより長く、一覧にはページより多くの文が載ります。",
+      "pt": "A legenda curta serve para que uma legenda longa caiba em uma lista; esta é maior que a legenda que substitui, então a lista imprime mais do que a página.",
+      "fr": "La légende courte sert à faire tenir une longue légende dans une liste ; celle-ci est plus longue que la légende qu’elle remplace, et la liste imprime donc plus que la page.",
+      "de": "Die Kurzlegende soll eine lange Legende in ein Verzeichnis passen lassen; diese ist länger als die Legende, die sie ersetzt, also druckt das Verzeichnis mehr als die Seite.",
+      "it": "La didascalia breve serve a far stare una didascalia lunga in un elenco; questa è più lunga della didascalia che sostituisce, quindi l’elenco stampa più della pagina.",
+      "el": "Η σύντομη λεζάντα υπάρχει για να χωράει μια μακριά λεζάντα σε κατάλογο· αυτή είναι μεγαλύτερη από τη λεζάντα που αντικαθιστά, οπότε ο κατάλογος τυπώνει περισσότερα από τη σελίδα.",
+      "ru": "Краткая подпись нужна, чтобы длинная подпись поместилась в список; эта длиннее подписи, которую заменяет, поэтому список печатает больше, чем страница."
+    },
+    "fix": {
+      "en": "Shorten the short caption, or remove it so the list prints the caption (or its first sentence, with caption=\"sentence\").",
+      "es": "Acorta el pie corto, o quítalo para que la lista imprima el pie (o su primera frase, con caption=\"sentence\").",
+      "ca": "Escurça el peu curt, o treu-lo perquè la llista imprimeixi el peu (o la primera frase, amb caption=\"sentence\").",
+      "zh": "把短题注缩短，或删掉，让列表印题注（加 caption=\"sentence\" 则印第一句）。",
+      "ar": "اختصر التعليق القصير، أو احذفه لتطبع القائمة التعليق (أو جملته الأولى، مع caption=\"sentence\").",
+      "ja": "短いキャプションを短くするか、削除して一覧にキャプション（caption=\"sentence\" なら最初の文）を載せてください。",
+      "pt": "Encurte a legenda curta, ou remova-a para que a lista imprima a legenda (ou a primeira frase dela, com caption=\"sentence\").",
+      "fr": "Raccourcissez la légende courte, ou retirez-la pour que la liste imprime la légende (ou sa première phrase, avec caption=\"sentence\").",
+      "de": "Kürzen Sie die Kurzlegende oder entfernen Sie sie, damit das Verzeichnis die Legende druckt (oder ihren ersten Satz, mit caption=\"sentence\").",
+      "it": "Accorcia la didascalia breve, o toglila perché l’elenco stampi la didascalia (o la sua prima frase, con caption=\"sentence\").",
+      "el": "Συντομεύστε τη σύντομη λεζάντα ή αφαιρέστε την ώστε ο κατάλογος να τυπώσει τη λεζάντα (ή την πρώτη της πρόταση, με caption=\"sentence\").",
+      "ru": "Сократите краткую подпись или уберите её, чтобы список печатал подпись (или её первое предложение, с caption=\"sentence\")."
+    },
+    "docs": {
+      "slug": "configuration-notes-references",
+      "heading": {
+        "en": "Lists of figures and tables",
+        "es": "Listas de figuras y tablas",
+        "ca": "Llistes de figures i taules",
+        "zh": "图目录与表目录",
+        "ar": "قوائم الأشكال والجداول",
+        "ja": "図版目次と表目次",
+        "pt": "Listas de figuras e tabelas",
+        "fr": "Listes de figures et de tableaux",
+        "de": "Verzeichnisse der Abbildungen und Tabellen",
+        "it": "Elenchi di figure e tabelle",
+        "el": "Κατάλογοι εικόνων και πινάκων",
+        "ru": "Списки иллюстраций и таблиц"
+      }
+    }
+  },
   "missingGlyph": {
     "source": "sandbox",
     "label": {

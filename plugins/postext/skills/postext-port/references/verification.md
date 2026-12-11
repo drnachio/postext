@@ -274,6 +274,9 @@ those lines, or run the script.
   over several columns: it is taller than a column, or its column is short (a page-span box, a float).
   Fewer levels, a lower `toc.groups.head`, smaller or tighter entries; or accept it (the head row repeats
   with its continuation mark).
+- `WARN listCaptionMissing` / `listCaptionLonger` (postext ≥ 1.119): a resource that a list of resources
+  (`:::toc{of="…"}`) prints has no caption (its row is number and page alone: give it a `caption` or
+  `listCaption`), or its `listCaption` is longer than its caption (shorten or drop it).
 - `PROBLEM font families used but not bundled`: add the files to `fonts[]`.
 - `WARN raggedLine` (postext ≥ 1.28.0): a line of a justified paragraph was set ragged because its word
   spaces would have stretched past 3× (the message gives the ratio). The line that cannot take the next word

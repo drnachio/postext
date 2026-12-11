@@ -1154,6 +1154,9 @@ toc
 ├─ parts        { enabled=true, breakBefore=false, design: DesignSlot (row; placeholders {number} {numberRoman}… {titleText} {pageNumber}, {leader} ≥ 1.34.1),
 │                 leader ≥ 1.52: { color, fontFamily, fontSize (em of the element's), fontWeight } over toc.leader's face; unset = the element's own,
 │                 height = 2em (twice the body size, not two body lines), marginTop=0, marginBottom=0 }
+├─ lists        ≥ 1.119 Record<typeId, TocListConfig>: the lists :::toc{of="…"} prints
+│                 TocListConfig = TocEntryStyleConfig (unset = the level-1 entry's; numberWidth=2.5em)
+│                 + label 'number' (default) | 'prefixed' ("Figure 1.2"), caption 'full' (default) | 'sentence'
 └─ groups       ≥ 1.34 blocks of the contents kept on one column/page
    ├─ keepTogether   false     a head row + every entry under it moves whole when it does not fit
    ├─ head           'part'    'part' | 1…6 — what heads a block (1 = chapter with its sections)
@@ -1182,6 +1185,10 @@ The leader element holds `{leader}` alone; its dots end `toc.leader.gap` before 
 `:::toc{keep="part"}` / `keep="1"`…`"6"` / `keep="none"` and `:::toc{levels="1-2"}` override `groups` and
 `levels` for one contents (≥ 1.34, document-format.md). A block that still runs over columns raises
 `tocGroupSplit`.
+A list of figures / tables (≥ 1.119) is `:::toc{of="figure"}` under its own `{toc="false"}` heading; its page
+numbers, leader and `keep` follow `toc.pageNumber`, `toc.leader`, `toc.groups`; `toc.lists.<type>` only restyles
+the rows (`"table": { "label": "prefixed", "numberWidth": { "value": 5.5, "unit": "em" } }` for *Table 1.2*).
+`label=` / `caption=` on the directive win over `toc.lists`.
 
 ---------------------------------------------------------------------------------
 

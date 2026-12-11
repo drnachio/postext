@@ -125,6 +125,16 @@ automatically.
   `:ref{id="…" style="pageNumber"}` page numbers and list it in the report
   as a documented gap. Never retype the source's page numbers, and never
   draw the contents in a design slot.
+- Lists of figures, tables, maps (postext ≥ 1.119): one heading each
+  (`{toc="false"}`) with `:::toc{of="figure"}`, `:::toc{of="table"}`…, never
+  retyped. Every figure must be cited (`:ref`/`::resource`) to be listed.
+  Where the source's list prints a shorter caption than the page, put it in
+  the resource's `listCaption` (in a `:::figure`, `::caption[…]{short="…"}`);
+  a list that prints only first sentences is `caption="sentence"`; *Figure
+  1.2* in the number column is `label="prefixed"` (widen
+  `toc.lists.figure.numberWidth`); entries grouped under chapter titles are
+  `keep="1"`. Fix every `listCaptionMissing` (a listed resource with no
+  caption).
 - On a book of composed pages (postext ≥ 1.42) the contents page is one
   too: a frame with `takes: "toc"` (or `:::toc` inside a `:::frame`) lays the
   same rows, part rows, leaders and links over the page ground the template
