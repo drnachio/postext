@@ -88,6 +88,20 @@ describe('diagram fences (#1958)', () => {
     expect(rb.bodyRect.width).toBeLessThanOrEqual(b.bbox.width + 0.5);
   });
 
+  it('shrinks a diagram taller than the page so it and its caption fit one page', () => {
+    const tall = `flowchart TD\n${Array.from({ length: 24 }, (_, i) => `  N${i}[Step ${i}] --> N${i + 1}[Step ${i + 1}]`).join('\n')}`;
+    const doc = buildDocument({ markdown: md('caption="A long process"', tall) });
+    const b = diagramBlocks(doc)[0]!;
+    const rb = b.resourceBlock!;
+    const page = doc.pages.find((p) => [...p.columns.flatMap((c) => c.blocks), ...(p.floats ?? [])].includes(b))!;
+    const area = page.columns[0]!.bbox;
+    expect(rb.score!.diagram!.scale).toBeLessThan(1);
+    expect(b.bbox.y + b.bbox.height).toBeLessThanOrEqual(area.y + area.height + 0.5);
+    // fit 'natural' keeps it at its own size.
+    const natural = buildDocument({ markdown: md('caption="A long process"', tall) }, { diagrams: { fit: 'natural' } } as PostextConfig);
+    expect(diagramBlocks(natural)[0]!.resourceBlock!.score!.diagram!.scale).toBe(1);
+  });
+
   it('draws every supported type', () => {
     const sources = [
       'sequenceDiagram\n  Alice->>Bob: Hello\n  Bob-->>Alice: Hi',

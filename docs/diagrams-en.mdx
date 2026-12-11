@@ -81,7 +81,7 @@ A fenced block whose language is `mermaid` becomes a diagram. Attributes in brac
 A diagram without a caption is not numbered and stays where it is written, like a picture with `placement: here`.
 
 ````markdown
-See how the request travels in :ref[fig:login].
+See how the request travels in :ref{id="fig:login"}.
 
 ```mermaid {caption="Signing in" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ A diagram can also be stored in the book's resources, like a picture or a table:
 
 ## Fitting the column
 
-A diagram is drawn at the size its words give it, set at the size of the body text. With `diagrams.fit: 'column'` (the default), a diagram wider than its column is scaled down to it. Below `diagrams.minScale` (0.75) a warning says so: span the page with `size=page`, split the diagram in two, or turn it the other way (`flowchart TD` instead of `LR`). `fit: 'natural'` keeps every diagram at its own size.
+A diagram is drawn at the size its words give it, set at the size of the body text. With `diagrams.fit: 'column'` (the default), a diagram wider than its column is scaled down to it. Below `diagrams.minScale` (0.75) a warning says so: span the page with `size=page`, split the diagram in two, or turn it the other way (`flowchart TD` instead of `LR`). `fit: 'natural'` keeps every diagram at its own size. A diagram taller than the page is scaled down the same way, so that it and its caption fit one page: a diagram is never split.
 
 `diagrams.print` sets the smallest stroke (`minStrokeWidth`, 0.25 pt) and the smallest text (`minTextSize`, 6 pt) a diagram may print at once scaled. Below either, a warning says which.
 

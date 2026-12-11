@@ -8418,5 +8418,37 @@
       "ru": "Списки иллюстраций и таблиц"
     },
     "theme": "structure"
+  },
+  "Q267": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set flowcharts and charts written as Mermaid in the book's own type?",
+      "es": "¿Cómo compongo diagramas de flujo y gráficos escritos en Mermaid con la tipografía del libro?",
+      "ca": "Com componc diagrames de flux i gràfics escrits en Mermaid amb la tipografia del llibre?",
+      "zh": "怎样用书本身的字体排出以 Mermaid 写的流程图和图表？",
+      "ar": "كيف أصفّ مخططات انسيابية ورسومًا بيانية مكتوبة بـ Mermaid بحروف الكتاب نفسه؟",
+      "ja": "Mermaid で書いたフローチャートやグラフを本の書体で組むには？",
+      "pt": "Como componho fluxogramas e gráficos escritos em Mermaid com a tipografia do livro?",
+      "fr": "Comment composer des organigrammes et des graphiques écrits en Mermaid dans la typographie du livre ?",
+      "de": "Wie setze ich in Mermaid geschriebene Flussdiagramme und Diagramme in der Schrift des Buchs?",
+      "it": "Come compongo diagrammi di flusso e grafici scritti in Mermaid con i caratteri del libro?",
+      "el": "Πώς στοιχειοθετώ διαγράμματα ροής και γραφήματα γραμμένα σε Mermaid με τη γραμματοσειρά του βιβλίου;",
+      "ru": "Как набрать блок-схемы и диаграммы, написанные на Mermaid, шрифтами самой книги?"
+    },
+    "index": {
+      "en": "Diagrams from Mermaid",
+      "es": "Diagramas desde Mermaid",
+      "ca": "Diagrames des de Mermaid",
+      "zh": "Mermaid 图表",
+      "ar": "مخططات من Mermaid",
+      "ja": "Mermaid の図",
+      "pt": "Diagramas a partir de Mermaid",
+      "fr": "Diagrammes depuis Mermaid",
+      "de": "Diagramme aus Mermaid",
+      "it": "Diagrammi da Mermaid",
+      "el": "Διαγράμματα από Mermaid",
+      "ru": "Диаграммы из Mermaid"
+    },
+    "theme": "figures"
   }
 }

@@ -81,7 +81,7 @@ Un blocco delimitato il cui linguaggio è `mermaid` diventa un diagramma. Gli at
 Un diagramma senza didascalia non viene numerato e resta dove è scritto, come un'immagine con `placement: here`.
 
 ````markdown
-Guarda come viaggia la richiesta in :ref[fig:login].
+Guarda come viaggia la richiesta in :ref{id="fig:login"}.
 
 ```mermaid {caption="Accesso" #fig:login size=page}
 sequenceDiagram
@@ -97,7 +97,7 @@ Un diagramma si può anche conservare tra le risorse del libro, come un'immagine
 
 ## Adattamento alla colonna
 
-Un diagramma viene disegnato alla dimensione che gli danno le sue parole, composte nel corpo del testo principale. Con `diagrams.fit: 'column'` (il valore predefinito), un diagramma più largo della sua colonna viene ridotto fino a starci. Sotto `diagrams.minScale` (0,75) compare un avviso: fallo estendere su tutta la pagina con `size=page`, dividi il diagramma in due o giralo nell'altro verso (`flowchart TD` invece di `LR`). `fit: 'natural'` lascia ogni diagramma alla sua dimensione.
+Un diagramma viene disegnato alla dimensione che gli danno le sue parole, composte nel corpo del testo principale. Con `diagrams.fit: 'column'` (il valore predefinito), un diagramma più largo della sua colonna viene ridotto fino a starci. Sotto `diagrams.minScale` (0,75) compare un avviso: fallo estendere su tutta la pagina con `size=page`, dividi il diagramma in due o giralo nell'altro verso (`flowchart TD` invece di `LR`). `fit: 'natural'` lascia ogni diagramma alla sua dimensione. Un diagramma più alto della pagina viene ridotto allo stesso modo, perché stia con la sua didascalia in una pagina: un diagramma non viene mai diviso.
 
 `diagrams.print` fissa il tratto più sottile (`minStrokeWidth`, 0,25 pt) e il testo più piccolo (`minTextSize`, 6 pt) con cui un diagramma può essere stampato una volta ridotto. Se scende sotto uno dei due, un avviso dice quale.
 
