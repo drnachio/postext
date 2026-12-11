@@ -116,6 +116,8 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'indexSeeUnknown':
     case 'indexRangeUnclosed':
     case 'indexReadingMissing':
+    case 'listCaptionMissing':
+    case 'listCaptionLonger':
     case 'chipOverlap':
     case 'numberingInvalidFormat':
     case 'numberingInvalidStartAt':

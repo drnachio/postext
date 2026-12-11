@@ -180,6 +180,10 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsIndexRangeUnclosedTitle;
     case 'indexReadingMissing':
       return labels.warningsIndexReadingMissingTitle;
+    case 'listCaptionMissing':
+      return labels.warningsListCaptionMissingTitle;
+    case 'listCaptionLonger':
+      return labels.warningsListCaptionLongerTitle;
     case 'unknownHeadingStyle':
       return labels.warningsUnknownHeadingStyleTitle;
     case 'chipOverlap':

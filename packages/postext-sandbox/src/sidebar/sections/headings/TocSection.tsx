@@ -9,6 +9,7 @@ import { ConfirmPopover, IconButton, Button } from '../../../ui/index.js';
 import { SearchScope } from '../../search/SearchScope.js';
 import { ShowingDefaultsContext } from '../../../controls/fieldContext.js';
 import { SlotEditor } from '../running/HeaderFooterSection/SlotEditor.js';
+import { TocListsSection } from './TocSection/ListsSection.js';
 import { omit, type PageNumberConfig, type LeaderConfig, type SubtitleConfig, type PartsRowConfig, merge, type GroupsConfig, type ContinuationConfig, infoStyle, EntryStyleFields, hasKeys, TEXT_SIZE_UNITS, SPACING_UNITS, LeaderFaceFields, TOC_PART_PLACEHOLDERS } from './TocSection/entryStyleFields.js';
 
 /** Config-panel section for what `:::toc` prints (`config.toc`): the
@@ -191,6 +192,8 @@ export const TocSection = memo(function TocSection() {
           labels={labels}
         />
       </CollapsibleSection>
+
+      <TocListsSection raw={raw?.lists} resolved={resolved} onChange={(lists) => setGroup('lists', lists)} />
 
       <CollapsibleSection
         title={labels.tocPageNumber}

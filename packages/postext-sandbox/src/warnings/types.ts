@@ -285,6 +285,11 @@ export type WarningPayload =
   /** An entry of a Japanese index with a kanji and no reading: it files
    *  after the kana entries, with no head. */
   | { kind: 'indexReadingMissing'; term: string; index: string }
+  /** A resource a list of resources prints (`:::toc{of}`, #1949) has no
+   *  caption and no short caption: its row prints number and page alone. */
+  | { kind: 'listCaptionMissing'; resourceId: string; typeId: string }
+  /** A resource's short caption for the lists is longer than its caption. */
+  | { kind: 'listCaptionLonger'; resourceId: string; typeId: string }
   /** A heading's `{style="…"}` names no heading style; the heading keeps
    *  its level's settings. */
   | { kind: 'unknownHeadingStyle'; style: string; level: number }

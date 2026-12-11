@@ -88,6 +88,8 @@ export type WarningKind =
   | 'indexSeeUnknown'
   | 'indexRangeUnclosed'
   | 'indexReadingMissing'
+  | 'listCaptionMissing'
+  | 'listCaptionLonger'
   | 'unknownHeadingStyle'
   | 'chipOverlap'
   | 'numberingInvalidFormat'

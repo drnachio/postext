@@ -286,6 +286,10 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       return `:index{term="${payload.term}" range="${payload.missing}"} — ${labels.warningsIndexRangeUnclosedDetail}`;
     case 'indexReadingMissing':
       return `${payload.index ? `:::index{index="${payload.index}"} · ` : ''}"${payload.term}" — ${labels.warningsIndexReadingMissingDetail}`;
+    case 'listCaptionMissing':
+      return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionMissingDetail}`;
+    case 'listCaptionLonger':
+      return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionLongerDetail}`;
     case 'unknownHeadingStyle':
       return `H${payload.level} {style="${payload.style}"} — ${labels.warningsUnknownHeadingStyleDetail}`;
     case 'chipOverlap':

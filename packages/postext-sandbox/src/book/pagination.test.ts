@@ -248,7 +248,9 @@ describe('createBookPlanner', () => {
     // labels enter the book outline.
     const front = { ...front0, outlineKey: p1.byId.front!.outlineKey };
     expect(planner.plan(book, cfg, resources, { front }).byId.front!.outlineStale).toBe(false);
-    const a = layoutIn(p1.byId.a!, { pageCount: 3, outlinePages: [{ index: 0, number: { delta: 0 }, format: 'decimal' }] });
+    // One record per outline entry: the heading, then the figure it cites
+    // (#1949), on the same page.
+    const a = layoutIn(p1.byId.a!, { pageCount: 3, outlinePages: [{ index: 0, number: { delta: 0 }, format: 'decimal' }, { index: 0, number: { delta: 0 }, format: 'decimal' }] });
     const p2 = planner.plan(book, cfg, resources, { front, a });
     // The contents are stale, the front matter's pages are not: b is
     // paginated and next in line; the contents wait for the book.
@@ -284,9 +286,10 @@ describe('createBookPlanner', () => {
     const p1 = planner.plan(book, config, resources, { front });
     // Chapter a restarts the numbering at 1 on its first page; its heading
     // sits there, a sub-entry of b on b's second page.
-    const a = layoutIn(p1.byId.a!, { pageCount: 3, firstContentPageNumber: { value: 1 }, lastPageNumber: { value: 3 }, outlinePages: [{ index: 0, number: { value: 1 }, format: 'decimal' }] });
+    // (Each chapter's figure has a record of its own, after its heading's.)
+    const a = layoutIn(p1.byId.a!, { pageCount: 3, firstContentPageNumber: { value: 1 }, lastPageNumber: { value: 3 }, outlinePages: [{ index: 0, number: { value: 1 }, format: 'decimal' }, { index: 0, number: { value: 1 }, format: 'decimal' }] });
     const p2 = planner.plan(book, config, resources, { front, a });
-    const b = layoutIn(p2.byId.b!, { pageCount: 2, outlinePages: [{ index: 0, number: { delta: 0 }, format: 'decimal' }, { index: 1, number: { delta: 1 }, format: 'decimal' }] });
+    const b = layoutIn(p2.byId.b!, { pageCount: 2, outlinePages: [{ index: 0, number: { delta: 0 }, format: 'decimal' }, { index: 1, number: { delta: 1 }, format: 'decimal' }, { index: 1, number: { delta: 1 }, format: 'decimal' }] });
     const p3 = planner.plan(book, config, resources, { front, a, b });
     const titles = (plan: ChapterPlan) => plan.outline!.map((e) => `${e.title}@${e.pageLabel ?? '?'}/${e.pageIndex ?? '?'}`);
     expect(titles(p3.byId.front!)).toEqual(['One@1/2', 'Two@4/5', 'Detail@5/6', 'Three@?/?']);

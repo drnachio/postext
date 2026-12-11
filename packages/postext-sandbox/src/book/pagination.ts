@@ -6,7 +6,7 @@
 // on across chapters without ever laying out the whole book in a preview.
 
 import { builtWithoutFaces } from './withoutFaces.js';
-import { type PostextConfig, type Resource, type LayoutContinuation, type OutlineEntry, parseMarkdown, extractFrontmatter, DEFAULT_PARTS_CONFIG, resolveHeadingsConfig, configUsesPlaceholder, type CitationSource, mayNeedCitations, citationSourceOf, continuationAfter, contentOutline, resolvePageConfig, type StoryJump, formatNumeral, type CarriedPlace, mergeCarriedOutline, tocOutline, indexOutline, anchorOutline, outlineKey, partPageAttr, needsCitationContext, bookCitationContexts, citationContextKey, type VDTDocument, outlineFromDoc } from 'postext';
+import { type PostextConfig, type Resource, type LayoutContinuation, type OutlineEntry, parseMarkdown, extractFrontmatter, DEFAULT_PARTS_CONFIG, resolveHeadingsConfig, configUsesPlaceholder, type CitationSource, mayNeedCitations, citationSourceOf, continuationAfter, contentOutline, resolvePageConfig, type StoryJump, formatNumeral, type CarriedPlace, mergeCarriedOutline, tocOutline, indexOutline, anchorOutline, resourceOutline, outlineKey, partPageAttr, needsCitationContext, bookCitationContexts, citationContextKey, type VDTDocument, outlineFromDoc } from 'postext';
 import type { Chapter, ChapterLayout, BookStart, BookPlan, ChapterPart, ChapterPlan, BookPages, ChapterPageNumber, OutlinePage, CarriedOutlinePage } from './types.js';
 import { pagesConfigKeyOf, resourcesKeyOf, ENGINE_KEY } from './layoutKeys.js';
 import { createPageIdsCache, laterIdsOfBook, jumpsKeyOf, keyOf, routeJumps } from './jumps.js';
@@ -33,6 +33,9 @@ interface CountersEntry {
   hasToc: boolean;
   /** Whether the chapter prints the index (`:::index`). */
   hasIndex: boolean;
+  /** The chapter prints a list of figures or tables (`:::toc{of}`,
+   *  #1949): it reads the resources' entries of the book outline. */
+  hasLists: boolean;
   /** Whether a reference of the chapter may name an anchor of the book
    *  (#262): it reads the book's headings and anchors, with their pages. */
   hasRefs: boolean;
@@ -159,7 +162,7 @@ export function createBookPlanner(): BookPlanner {
       return hit;
     }
     const after = continuationAfter({ markdown: chapter.markdown, resources }, config, before);
-    const { outline, hasToc, hasIndex, hasRefs } = contentOutline({ markdown: chapter.markdown, resources }, config, before);
+    const { outline, hasToc, hasIndex, hasRefs, hasLists } = contentOutline({ markdown: chapter.markdown, resources }, config, before);
     const entry: CountersEntry = {
       markdown: chapter.markdown,
       config,
@@ -172,6 +175,7 @@ export function createBookPlanner(): BookPlanner {
       hasToc,
       hasIndex,
       hasRefs,
+      hasLists,
     };
     cache.set(chapter.id, entry);
     return entry;
@@ -347,12 +351,25 @@ export function createBookPlanner(): BookPlanner {
       const outlines = anyToc
         ? { toc: tocOutline(bookOutline), index: indexOutline(bookOutline), refs: anchorOutline(bookOutline) }
         : { toc: [], index: [], refs: [] };
-      const printedKeys = { toc: '', index: '', refs: '' };
+      const printedKeys = { toc: '', index: '', refs: '', lists: '' };
       if (entries.some((e) => e.hasToc)) printedKeys.toc = outlineKey(outlines.toc);
+      // The lists of figures and tables (#1949) read the resources' entries:
+      // a chapter printing one goes stale when a figure moves to another
+      // page, one printing the contents alone does not.
+      if (entries.some((e) => e.hasLists)) printedKeys.lists = outlineKey(resourceOutline(bookOutline));
       if (entries.some((e) => e.hasIndex)) printedKeys.index = outlineKey(outlines.index);
       if (entries.some((e) => e.hasRefs)) printedKeys.refs = outlineKey(outlines.refs);
       /** The outline a chapter is laid out with, and its key. */
       const chapterOutline = (entry: CountersEntry, carriesRefs: boolean): { outline?: OutlineEntry[]; key: string } => {
+        if (entry.hasLists) {
+          const refs = entry.hasRefs || carriesRefs;
+          const outline = bookOutline.filter((e) => e.kind === 'resource'
+            || (refs && e.anchorId !== undefined)
+            || (entry.hasToc && (e.kind === 'heading' || e.kind === 'part'))
+            || (entry.hasIndex && e.kind === 'indexMark'));
+          const key = [printedKeys.lists, entry.hasToc ? printedKeys.toc : '', entry.hasIndex ? printedKeys.index : '', refs ? printedKeys.refs : ''].join('\n\n');
+          return { outline, key };
+        }
         if (entry.hasRefs || carriesRefs) {
           // The parts the chapter prints, in book order, with the anchors.
           const outline = bookOutline.filter((e) => e.anchorId !== undefined
@@ -492,7 +509,9 @@ export function chapterLayoutFromDoc(
   // Where each outline entry landed, relative to the chapter's own pages
   // (the document's offset taken back out) and numbered like its pages.
   const offset = doc.pageIndexOffset ?? 0;
-  const text = contentOutline({ markdown: inputs.markdown }, inputs.config, plan.continuation).outline;
+  // With the resources, as the counter chain reads it: the figures' entries
+  // (#1949) find their pages too.
+  const text = contentOutline({ markdown: inputs.markdown, resources: inputs.resources }, inputs.config, plan.continuation).outline;
   const outlinePages = outlineFromDoc(doc, text).map((entry): OutlinePage | null => {
     if (entry.pageIndex === undefined) return null;
     const index = entry.pageIndex - offset;

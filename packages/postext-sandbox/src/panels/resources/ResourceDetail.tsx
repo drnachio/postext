@@ -31,6 +31,7 @@ import type { ResourceDetailProps } from './ResourceDetail/props.js';
 import { CropField } from './marks/CropEditor.js';
 import { PinFields } from './ResourceDetail/PinFields.js';
 import { ResourceLinkField } from './ResourceDetail/ResourceLinkField.js';
+import { ListCaptionField } from './ResourceDetail/ListCaptionField.js';
 import { pinApplies } from './pinEdits.js';
 
 /** Detail view: editable detail for the selected resource, with a back button. */
@@ -162,6 +163,7 @@ export function ResourceDetail({
             onSelectionChange={onCaptionSelection}
           />
         </Field>
+        <ListCaptionField value={resource.listCaption ?? ''} onChange={(listCaption) => onChange(touch({ listCaption }))} />
 
         <Field label={labels.resourceNoteLabel} hint={labels.resourceNoteHint}>
           <InlineMarkdownInput
