@@ -90,7 +90,7 @@ export function parseSequence(lines: SourceLine[]): { model: SequenceModel; skip
     }
     if ((m = MESSAGE_RE.exec(text))) {
       const token = m[2]!;
-      const arrow = ARROWS.find(([t]) => t === token.replace(/^<</, '').replace(/>>$/, '>>'))
+      const arrow = ARROWS.find(([t]) => t === token.replace(/^<</, ''))
         ?? ARROWS.find(([t]) => token.endsWith(t))!;
       const from = participant(m[1]!.trim());
       const to = participant(m[4]!.trim());
