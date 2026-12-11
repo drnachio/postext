@@ -1,15 +1,30 @@
-# Postext
+<p align="center">
+  <a href="https://postext.dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/readme-banner-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="apps/web/public/brand/readme-banner-light.png" />
+      <img src="apps/web/public/brand/readme-banner-dark.png" alt="Postext — Open-source typesetting engine: a programmable typesetter for the web and for print" width="100%" />
+    </picture>
+  </a>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/postext)](https://www.npmjs.com/package/postext)
-[![JSR](https://img.shields.io/jsr/v/@postext/postext)](https://jsr.io/@postext/postext)
-[![PyPI](https://img.shields.io/pypi/v/postext)](https://pypi.org/project/postext/)
-[![crates.io](https://img.shields.io/crates/v/postext)](https://crates.io/crates/postext)
-[![CI](https://img.shields.io/github/actions/workflow/status/drnachio/postext/ci.yml?branch=main&event=push&label=tests)](https://github.com/drnachio/postext/actions/workflows/ci.yml?query=branch%3Amain)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://www.npmjs.com/package/postext"><img src="https://img.shields.io/npm/v/postext" alt="npm version" /></a>
+  <a href="https://jsr.io/@postext/postext"><img src="https://img.shields.io/jsr/v/@postext/postext" alt="JSR" /></a>
+  <a href="https://pypi.org/project/postext/"><img src="https://img.shields.io/pypi/v/postext" alt="PyPI" /></a>
+  <a href="https://crates.io/crates/postext"><img src="https://img.shields.io/crates/v/postext" alt="crates.io" /></a>
+  <a href="https://github.com/drnachio/postext/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/drnachio/postext/ci.yml?branch=main&event=push&label=tests" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+</p>
 
-**A programmable typesetter for the web — and for print.**
-
-[Website](https://postext.dev/) · [Documentation (12 languages)](https://postext.dev/en/docs) · [Live Sandbox](https://postext.dev/en/sandbox) · [Cookbook (232 recipes)](https://postext.dev/en/cookbook) · [Wiki](https://github.com/drnachio/postext/wiki) · [Discord](https://discord.gg/CSzm6hr8YD)
+<p align="center">
+  <a href="https://postext.dev/">Website</a> ·
+  <a href="https://postext.dev/en/docs">Documentation (12 languages)</a> ·
+  <a href="https://postext.dev/en/sandbox">Live Sandbox</a> ·
+  <a href="https://postext.dev/en/cookbook">Cookbook (232 recipes)</a> ·
+  <a href="https://github.com/drnachio/postext/wiki">Wiki</a> ·
+  <a href="https://discord.gg/CSzm6hr8YD">Discord</a>
+</p>
 
 Postext brings five centuries of print typesetting discipline to modern software. Hand it semantic Markdown (enriched Postext Markdown or standard GitHub-Flavoured Markdown), declared figures and tables, and a clean JSON design manifest — Postext applies Knuth–Plass justification, balanced columns, orphan/widow prevention, floating figures, running heads, footnotes, citations, and indexes to produce publication-grade **Canvas**, **HTML**, **PDF (PDF/UA & PDF/X)**, **EPUB 3**, **SCORM**, **Word (`.docx`)**, **InDesign (`.idml`)**, and **3D Folio** books.
 
