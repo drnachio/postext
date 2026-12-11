@@ -1,0 +1,227 @@
+{/* docs/diagrams-ar.mdx */}
+
+export const metadata = {
+  title: 'المخططات والرسوم البيانية',
+  sidebarTitle: 'المخططات والرسوم البيانية',
+  description: 'اكتب مخططات التدفق والتسلسل والحالات والأصناف والكيانات والعلاقات، والرسوم الدائرية وXY والرباعية بلغة Mermaid؛ ويرسمها Postext بخطوط الكتاب، ويلائمها مع العمود، ويرقّمها كالأشكال، ويستمدّ مظهرها من الإعدادات',
+  lang: 'ar',
+  lastUpdated: '2026-12-11',
+  readingTime: '10 دقائق',
+  order: 38,
+  plainSummary: "تشرح هذه الصفحة كيف تضع المخططات والرسوم البيانية في كتاب Postext بكتابتها نصًّا. تكتب المخطط بلغة Mermaid داخل كتلة محاطة، فيرسمه Postext بخطوط الكتاب وألوانه. المخطط الذي له تعليق يُرقَّم كالشكل، والذي لا تعليق له يبقى حيث كتبته. ويأتي مظهر كل المخططات من قسم واحد في الإعدادات، فيه سمات وأصناف وإعدادات لكل نوع من المخططات. وتنتهي الصفحة بالتحذيرات التي يُصدرها Postext وبحدود هذا الإصدار الأول.",
+};
+
+# المخططات والرسوم البيانية
+
+**اكتب المخطط نصًّا، والكتاب يقرّر شكله.**
+
+مخطط التدفق أو الرسم البياني الذي يُلصق في الكتاب صورةً يحتفظ بخطوط الأداة التي صُنع بها وألوانها ومقاسها. فإذا غيّرت خط الكتاب أو لونه الرئيسي خرجت كل صورة عن انسجامها معه. أما في Postext فالمخطط نصٌّ داخل الفصل، يُكتب بلغة [Mermaid](https://mermaid.js.org)، ويرسمه Postext وقت التنضيد: بخطوط الكتاب نفسها، وبعرض عموده، وبألوان سمته. غيّر السمة يتغيّر معها كل مخطط في الكتاب.
+
+````markdown
+```mermaid {caption="كيف يُعالَج الطلب" #fig:order}
+flowchart TD
+  A[استلام الطلب] --> B{متوفر في المخزون؟}
+  B -->|نعم| C[التغليف والشحن]
+  B -->|لا| D[الطلب من المورّد]
+  D --> C
+```
+````
+
+يرسم Postext المخططات بنفسه بمحرّك تنضيده الخاص: لا متصفح، ولا بيئة تشغيل Mermaid، ولا تنزيل إضافي. والرسم متجهي في كل المخرجات (اللوحة وHTML وPDF وEPUB)، فيبقى حادًّا مهما كبّرته وفي الطباعة.
+
+## ما الذي يمكن رسمه
+
+<table>
+  <thead>
+    <tr>
+      <th>نوع Mermaid</th>
+      <th>السطر الأول</th>
+      <th>ما يرسمه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>مخطط التدفق</td><td><code>flowchart TD</code>، <code>graph LR</code></td><td>صناديق بكل أشكال Mermaid، وأسهم بتسميات، ووصلات متسلسلة ومتفرّعة، ومخططات فرعية</td></tr>
+    <tr><td>مخطط التسلسل</td><td><code>sequenceDiagram</code></td><td>المشاركون والفاعلون، والرسائل، وفترات التنشيط، والملاحظات، والمقاطع <code>loop</code> و<code>alt</code> و<code>opt</code> و<code>par</code> و<code>critical</code>، والترقيم التلقائي</td></tr>
+    <tr><td>مخطط الحالات</td><td><code>stateDiagram-v2</code></td><td>الحالات، والبداية والنهاية، والحالات المركّبة، والاختيارات، والتفرّع والالتقاء، والملاحظات</td></tr>
+    <tr><td>مخطط الأصناف</td><td><code>classDiagram</code></td><td>أصناف بأعضائها، وعلاقات بتعدّديتها، وفضاءات أسماء، وتوصيفات</td></tr>
+    <tr><td>مخطط الكيانات والعلاقات</td><td><code>erDiagram</code></td><td>كيانات بسماتها ومفاتيحها، وعلاقات بترميز قدم الغراب</td></tr>
+    <tr><td>الرسم الدائري</td><td><code>pie</code></td><td>قطاعات بنسبها، مكتوبة بلغة الكتاب (<code>52 %</code> بالإسبانية، و<code>52%</code> بالإنجليزية)</td></tr>
+    <tr><td>الرسم XY</td><td><code>xychart-beta</code></td><td>سلاسل أعمدة وخطوط على محور مدرّج</td></tr>
+    <tr><td>الرسم الرباعي</td><td><code>quadrantChart</code></td><td>أربعة أرباع بنقاطها وتسميات محاورها</td></tr>
+  </tbody>
+</table>
+
+أما المخطط من نوع آخر في Mermaid (مخطط غانت، والخط الزمني، والخريطة الذهنية، ومخطط Git وغيرها) فلا يُرسم بعد: يُطبع صندوقًا فارغًا ويذكر تحذيرٌ نوعه. أضف `{listing}` إلى الكتلة لتُطبع شيفرتها المصدرية بدلًا منه.
+
+## كتابة المخطط
+
+الكتلة المحاطة التي لغتها `mermaid` تصير مخططًا. والسمات بين الحاصرتين بعد اسم اللغة تحدّد موضعه، كما في سائر الموارد:
+
+<table>
+  <thead>
+    <tr>
+      <th>السمة</th>
+      <th>عملها</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>caption="…"</code></td><td>تعليق. المخطط الذي له تعليق شكلٌ مرقَّم (أو من النوع الذي يسمّيه <code>diagrams.resourceType</code>) ويعوم كما تعوم الأشكال</td></tr>
+    <tr><td><code>#fig:id</code> أو <code>id=…</code></td><td>المعرّف الذي يُحال إليه به في <code>:ref</code>. وإن لم يُذكر صُنع من شيفرته المصدرية</td></tr>
+    <tr><td><code>type=…</code></td><td>ترقيمه بنوع مورد آخر (<code>type=scheme</code>)</td></tr>
+    <tr><td><code>placement=…</code></td><td><code>here</code> أو <code>top</code> أو <code>bottom</code> أو <code>auto</code> أو <code>paragraph</code>، كما في أي مورد</td></tr>
+    <tr><td><code>size=page</code></td><td>امتداده على كتلة النص كلها بدل عمود واحد</td></tr>
+    <tr><td><code>width=60%</code></td><td>نسبة من العمود، أو طول (<code>8cm</code>)</td></tr>
+    <tr><td><code>align=…</code></td><td><code>left</code> أو <code>center</code> أو <code>right</code> حين يكون أضيق من العمود</td></tr>
+    <tr><td><code>alt="…"</code></td><td>النص الذي يقرؤه قارئ الشاشة. وإن لم يُذكر كتب Postext وصفًا من المخطط نفسه (صناديقه وأسهمه، وقطاعاته وقيمها)</td></tr>
+    <tr><td><code>theme=…</code></td><td>رسم هذا المخطط بسمة أخرى</td></tr>
+    <tr><td><code>listing</code></td><td>إبقاء الكتلة شيفرةً: تُطبع قائمةَ شيفرة لا رسمًا</td></tr>
+  </tbody>
+</table>
+
+المخطط الذي لا تعليق له لا يُرقَّم ويبقى حيث كُتب، مثل صورة لها `placement: here`.
+
+````markdown
+انظر كيف ينتقل الطلب في :ref[fig:login].
+
+```mermaid {caption="تسجيل الدخول" #fig:login size=page}
+sequenceDiagram
+  autonumber
+  Browser->>Server: POST /login
+  Server->>Database: البحث عن المستخدم
+  Database-->>Server: سجل المستخدم
+  Server-->>Browser: ملف تعريف الجلسة
+```
+````
+
+ويمكن أيضًا حفظ المخطط في موارد الكتاب، كالصورة أو الجدول: مورد من نوع `kind: 'diagram'` معه `diagram: { format: 'mermaid', source, theme? }`، ويوضع بسطر `::resource`. وتعليقه وترقيمه وموضعه هي إعدادات المورد نفسه.
+
+## الملاءمة مع العمود
+
+يُرسم المخطط بالمقاس الذي تمنحه إياه كلماته، بحجم خط المتن. ومع `diagrams.fit: 'column'` (الافتراضي) يُصغَّر المخطط الأعرض من عموده حتى يتسع فيه. فإذا نزل التصغير عن `diagrams.minScale` (0.75) نبّه تحذير إلى ذلك: مُدّه على الصفحة بـ`size=page`، أو قسّم المخطط إلى اثنين، أو أدِره في الاتجاه الآخر (`flowchart TD` بدل `LR`). أما `fit: 'natural'` فيُبقي كل مخطط على مقاسه.
+
+ويحدّد `diagrams.print` أرفع خط (`minStrokeWidth`، ‏0.25 pt) وأصغر نص (`minTextSize`، ‏6 pt) يجوز أن يُطبع بهما المخطط بعد تصغيره. فإن نزل عن أحدهما ذكر تحذيرٌ أيّهما.
+
+## مظهر المخطط
+
+كل مفتاح من مفاتيح المظهر موزّع على طبقات، وكل طبقة تأخذ ما لا تحدّده من الطبقة التي تحتها:
+
+1. **السمة**، `diagrams.theme`. السمات المضمّنة هي `book` (الافتراضية: خط متن الكتاب، ولون نصه، وخطوط رفيعة، بلا تعبئة)، و`classic`، و`ink` (خطوط سوداء فقط، للطباعة بلون واحد)، و`blueprint`، و`sketch` (خطوط كأنها مرسومة باليد، ثابتة في كل بناء). وسمات Mermaid نفسها متاحة أيضًا باسم `mermaid-default` و`mermaid-neutral` و`mermaid-dark` و`mermaid-forest` و`mermaid-base`، للكتب التي تريد مخططاتها كما تظهر في صفحة الويب.
+2. إعدادات الكتاب نفسه في `diagrams`: ‏`font` و`node` و`edge` و`group` و`note` و`spacing` و`textColor` و`background` و`palette`.
+3. إعدادات نوع واحد من المخططات، في `diagrams.types.flowchart` و`diagrams.types.pie` وسائرها.
+
+```json
+"diagrams": {
+  "theme": "book",
+  "font": { "family": "body", "size": { "value": 0.85, "unit": "em" } },
+  "node": { "fill": { "hex": "#f4f1ea", "model": "hex" }, "radius": { "value": 2, "unit": "pt" } },
+  "edge": { "routing": "orthogonal", "arrowHead": "open" },
+  "types": {
+    "sequence": { "edge": { "routing": "straight" } },
+    "pie": { "palette": [{ "hex": "#1f3a5f", "model": "hex" }, { "hex": "#c97b2a", "model": "hex" }] }
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>المفتاح</th>
+      <th>ما يحدّده</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>font</code></td><td><code>family</code> (<code>body</code> لخط المتن، و<code>mono</code> لخط قوائم الشيفرة، أو أي عائلة في الكتاب)، و<code>size</code>، و<code>labelSize</code>، و<code>titleSize</code>، و<code>weight</code>، و<code>titleWeight</code></td></tr>
+    <tr><td><code>node</code></td><td>الصناديق: <code>fill</code> (أو <code>none</code>)، و<code>stroke</code>، و<code>strokeWidth</code>، و<code>radius</code>، و<code>paddingX</code>، و<code>paddingY</code>، و<code>maxWidth</code> قبل أن تلتفّ التسمية، و<code>textColor</code>، و<code>shadow</code>، و<code>dash</code></td></tr>
+    <tr><td><code>edge</code></td><td>الخطوط: <code>color</code>، و<code>width</code>، و<code>routing</code> (<code>orthogonal</code> أو <code>spline</code> أو <code>straight</code>)، و<code>cornerRadius</code>، و<code>arrowHead</code> (<code>filled</code> أو <code>open</code> أو <code>line</code>)، و<code>capSize</code>، و<code>labelBackground</code>، و<code>textColor</code></td></tr>
+    <tr><td><code>group</code></td><td>المخططات الفرعية والحالات المركّبة وفضاءات الأسماء والمقاطع: <code>fill</code>، و<code>stroke</code>، و<code>strokeWidth</code>، و<code>textColor</code>، و<code>padding</code>، و<code>radius</code>، و<code>dash</code>، و<code>titleAlign</code></td></tr>
+    <tr><td><code>note</code></td><td>الملاحظات: <code>fill</code>، و<code>stroke</code>، و<code>textColor</code></td></tr>
+    <tr><td><code>spacing</code></td><td><code>node</code> (بين الصناديق في الصف الواحد) و<code>rank</code> (بين الصفوف)</td></tr>
+    <tr><td><code>textColor</code>، <code>background</code></td><td>لون العناوين والمحاور، وأرضية خلف المخطط كله</td></tr>
+    <tr><td><code>palette</code></td><td>ألوان قطاعات الرسم الدائري وسلاسل الرسوم البيانية، بالترتيب</td></tr>
+  </tbody>
+</table>
+
+وحين يكون `diagramStyle.singleInk` مفعّلًا، تُرسم المخططات بدرجات ذلك الحبر الواحد كسائر رسوم الكتاب.
+
+### سمات خاصة بالكتاب
+
+يضيف `diagramThemes` سمات جديدة. تبدأ كل سمة من سمة أخرى (`extends`، والافتراضي `book`) ولا تحدّد إلا ما يختلف؛ واخترها بـ`diagrams.theme` أو بـ`theme=…` على كتلة واحدة.
+
+```json
+"diagramThemes": [
+  {
+    "id": "handout",
+    "name": "Handout",
+    "extends": "sketch",
+    "grid": { "color": { "hex": "#dde3ea", "model": "hex" }, "step": { "value": 4, "unit": "mm" } },
+    "node": { "fill": "none" }
+  }
+]
+```
+
+ويمكن للسمة أن تحمل أيضًا `sketch` و`grid` و`classes` و`types` و`sourceStyles`.
+
+### الأصناف: اللون بحسب المعنى
+
+يسمّي المخطط صنفًا (`A:::critical` أو `class A,B critical` أو سطر `classDef critical`)، ويمنح الكتاب ذلك الصنف مظهره في `diagrams.classes`. تبقى الألوان بيد الكتاب، فيُطبع المخطط نفسه صحيحًا في طبعة بلون واحد وفي طبعة بأربعة ألوان.
+
+```json
+"diagrams": {
+  "classes": [
+    { "id": "critical", "name": "Critical step", "node": { "stroke": { "hex": "#b3261e", "model": "hex" }, "fontWeight": 600 } },
+    { "id": "optional", "edge": { "dash": true } }
+  ]
+}
+```
+
+يحدّد الصنف للصناديق `fill` و`stroke` و`strokeWidth` و`textColor` و`dash` و`fontWeight`، وللخطوط `color` و`width` و`dash`.
+
+### الألوان المكتوبة داخل المخطط
+
+يسمح Mermaid للمخطط بأن يحدّد ألوانه بنفسه: `style A fill:#f9f`، وألوان `classDef`، وترويسة `%%{init}%%`. ويقرّر `diagrams.sourceStyles` ما يحدث لها:
+
+- `classes` (الافتراضي): تُحفظ أسماء الأصناف وتأخذ المظهر الذي يمنحه الكتاب لها؛ أما الألوان المكتوبة في المخطط فتُترك مع تحذير، حتى لا يُدخل مخطط منسوخ من مكان آخر لوحة ألوانه إلى الكتاب.
+- `ignore`: تُترك بلا تحذير.
+- `honour`: تُرسم كما كُتبت.
+
+## إيقاف الميزة
+
+مع `diagrams.enabled: false` تُطبع كل كتلة `mermaid` شيفرةً. والكتاب المحفوظ قبل هذه الميزة (قواعد الإعدادات 23 أو أقدم) الذي يحوي نصه كتلة `mermaid` يُفتح مع `enabled: false`، فيُنضَّد كما كان؛ فعّلها لترسم مخططاته.
+
+## التحذيرات
+
+كل مشكلة تحذيرٌ من نوع `diagram` يحمل معرّف المخطط و`problem`:
+
+<table>
+  <thead>
+    <tr>
+      <th>المشكلة</th>
+      <th>متى تظهر</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>syntaxError</code></td><td>تعذّرت قراءة سطر فتُرك، أو لم يُقرأ شيء على الإطلاق</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>نوع من أنواع Mermaid لا يرسمه Postext بعد</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>تُركت ألوان مكتوبة في المخطط (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>unknownClass</code></td><td>صنف لا يمنحه أي مدخل في <code>diagrams.classes</code> مظهرًا</td></tr>
+    <tr><td><code>unknownTheme</code></td><td>قيمة <code>theme=…</code> ليست مضمّنة ولا موجودة في <code>diagramThemes</code></td></tr>
+    <tr><td><code>chartDataMissing</code></td><td>رسم بياني بلا قيم</td></tr>
+    <tr><td><code>scaled</code></td><td>صُغّر دون <code>diagrams.minScale</code> ليتسع في عموده</td></tr>
+    <tr><td><code>hairline</code>، <code>textTooSmall</code></td><td>خطوط أو كلمات دون حدود <code>diagrams.print</code> بعد التصغير</td></tr>
+  </tbody>
+</table>
+
+## في Sandbox
+
+توجد الإعدادات في **الأشكال والجداول › المخططات** و**أصناف المخططات** و**سمات المخططات**. يعرض كل حقل ما تمنحه السمة إلى أن تحدّد قيمته بنفسك، ويُضبط مظهر نوع واحد من المخططات باختيار النوع في أسفل قسم المخططات.
+
+## للمطوّرين
+
+تحوّل `renderDiagram(source, options)` شيفرة Mermaid إلى SVG وإلى العناصر التي يرسمها Postext؛ وتُرجع `parseMermaid` النموذج؛ و`describeDiagram` الوصف النصي المستخدم نصًّا بديلًا؛ و`diagramLookOf(config, type, theme)` المظهر الذي يأخذه المخطط في ظل إعدادات معيّنة. ويسرد `DIAGRAM_THEME_IDS` السمات المضمّنة، و`MERMAID_TYPES` أنواع Mermaid التي تُرسم.
+
+## حدود هذا الإصدار
+
+- لا تُرسم إلا أنواع Mermaid المذكورة في الجدول أعلاه.
+- تُرسم المخططات مرة واحدة، رسومًا للطباعة: لا حركة، ولا تنقّل بالنقر، ولا تحرير بالسحب.
+- التخطيط خاص بـPostext. يتبع اتجاه Mermaid وترتيبه ومجموعاته، لكن الصناديق لا تقع تمامًا حيث يضعها عارض Mermaid على الويب.
+- لا يُقسم المخطط أبدًا بين الأعمدة أو الصفحات. اجعل المخطط الطويل في صفحة واحدة، أو قسّمه إلى اثنين.

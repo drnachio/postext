@@ -11722,5 +11722,67 @@
         "ru": "Изображения на отдельной строке"
       }
     }
+  },
+  "diagram": {
+    "source": "engine",
+    "label": {
+      "en": "Diagram",
+      "es": "Diagrama",
+      "ca": "Diagrama",
+      "zh": "图表",
+      "ar": "مخطط",
+      "ja": "図",
+      "pt": "Diagrama",
+      "fr": "Diagramme",
+      "de": "Diagramm",
+      "it": "Diagramma",
+      "el": "Διάγραμμα",
+      "ru": "Диаграмма"
+    },
+    "cause": {
+      "en": "A diagram written as code (a ```mermaid fence or a kind 'diagram' resource) could not be read whole, uses a type, class or theme the book does not have, sets its own colours, or comes out under the book's limits once fitted to its column (diagrams.minScale, diagrams.print). The warning's problem says which.",
+      "es": "Un diagrama escrito como código (un bloque ```mermaid o un recurso de kind 'diagram') no se pudo leer entero, usa un tipo, clase o tema que el libro no tiene, fija sus propios colores o queda por debajo de los límites del libro una vez ajustado a su columna (diagrams.minScale, diagrams.print). El problema del aviso dice cuál.",
+      "ca": "Un diagrama escrit com a codi (un bloc ```mermaid o un recurs de kind 'diagram') no s'ha pogut llegir sencer, fa servir un tipus, classe o tema que el llibre no té, fixa els seus propis colors o queda per sota dels límits del llibre un cop ajustat a la columna (diagrams.minScale, diagrams.print). El problema de l'avís diu quin.",
+      "zh": "以代码书写的图表（```mermaid 代码块或 kind 'diagram' 资源）无法完整读取、使用了书中没有的类型、类或主题、自设了颜色，或适配栏宽后低于书的下限（diagrams.minScale、diagrams.print）。警告的 problem 指明是哪一种。",
+      "ar": "مخطط مكتوب شيفرةً (كتلة ```mermaid أو مورد kind 'diagram') تعذّرت قراءته كاملًا، أو يستعمل نوعًا أو صنفًا أو سمة ليست في الكتاب، أو يضبط ألوانه الخاصة، أو يخرج دون حدود الكتاب بعد ملاءمته لعموده (diagrams.minScale وdiagrams.print). يبيّن problem في التحذير أيّها.",
+      "ja": "コードで書いた図（```mermaid ブロックまたは kind 'diagram' のリソース）が全体を読めない、本にない種類・クラス・テーマを使っている、独自の色を指定している、または段に合わせた後に本の下限（diagrams.minScale、diagrams.print）を下回っています。警告の problem がどれかを示します。",
+      "pt": "Um diagrama escrito como código (um bloco ```mermaid ou um recurso de kind 'diagram') não pôde ser lido inteiro, usa um tipo, classe ou tema que o livro não tem, define cores próprias ou fica abaixo dos limites do livro depois de ajustado à coluna (diagrams.minScale, diagrams.print). O problem do aviso diz qual.",
+      "fr": "Un diagramme écrit comme du code (un bloc ```mermaid ou une ressource de kind 'diagram') n’a pas pu être lu en entier, utilise un type, une classe ou un thème que le livre n’a pas, fixe ses propres couleurs, ou passe sous les limites du livre une fois ajusté à sa colonne (diagrams.minScale, diagrams.print). Le problem de l’avertissement dit lequel.",
+      "de": "Ein als Code geschriebenes Diagramm (ein ```mermaid-Block oder eine Ressource mit kind 'diagram') konnte nicht ganz gelesen werden, nutzt eine Art, Klasse oder ein Thema, das das Buch nicht hat, setzt eigene Farben oder liegt nach dem Einpassen in die Spalte unter den Grenzen des Buchs (diagrams.minScale, diagrams.print). Das problem der Warnung sagt, welches.",
+      "it": "Un diagramma scritto come codice (un blocco ```mermaid o una risorsa di kind 'diagram') non è stato letto per intero, usa un tipo, una classe o un tema che il libro non ha, imposta colori propri o, adattato alla colonna, scende sotto i limiti del libro (diagrams.minScale, diagrams.print). Il problem dell’avviso dice quale.",
+      "el": "Ένα διάγραμμα γραμμένο ως κώδικας (μπλοκ ```mermaid ή πόρος kind 'diagram') δεν διαβάστηκε ολόκληρο, χρησιμοποιεί τύπο, κλάση ή θέμα που δεν έχει το βιβλίο, ορίζει δικά του χρώματα ή βγαίνει κάτω από τα όρια του βιβλίου μετά την προσαρμογή στη στήλη (diagrams.minScale, diagrams.print). Το problem της προειδοποίησης λέει ποιο.",
+      "ru": "Диаграмма, написанная кодом (блок ```mermaid или ресурс kind 'diagram'), прочитана не целиком, использует тип, класс или тему, которых нет в книге, задаёт свои цвета или после подгонки к колонке выходит за пределы книги (diagrams.minScale, diagrams.print). Поле problem предупреждения говорит, что именно."
+    },
+    "fix": {
+      "en": "Correct the Mermaid line it names, or mark the fence {listing} to print it as code; give the class a look in diagrams.classes or the theme an entry in diagramThemes; span the page with size=page, split the diagram or turn it the other way (TD instead of LR) when it is set too small.",
+      "es": "Corrige la línea Mermaid que nombra o marca el bloque con {listing} para imprimirlo como código; da aspecto a la clase en diagrams.classes o crea el tema en diagramThemes; si queda demasiado pequeño, haz que ocupe la página con size=page, divide el diagrama o cámbiale la orientación (TD en lugar de LR).",
+      "ca": "Corregeix la línia Mermaid que anomena o marca el bloc amb {listing} per imprimir-lo com a codi; dona aspecte a la classe a diagrams.classes o crea el tema a diagramThemes; si queda massa petit, fes que ocupi la pàgina amb size=page, divideix el diagrama o canvia'n l'orientació (TD en lloc de LR).",
+      "zh": "修正它指出的 Mermaid 行，或给代码块加 {listing} 按代码印出；在 diagrams.classes 中为该类设定外观，或在 diagramThemes 中添加该主题；排得过小时，用 size=page 跨页、拆分图表或改变方向（TD 而非 LR）。",
+      "ar": "صحّح سطر Mermaid الذي يسمّيه، أو علّم الكتلة بـ {listing} لطباعتها شيفرةً؛ امنح الصنف مظهرًا في diagrams.classes أو أضف السمة إلى diagramThemes؛ وإن صغر كثيرًا فاجعله يمتد على الصفحة بـ size=page أو قسّمه أو غيّر اتجاهه (TD بدل LR).",
+      "ja": "指摘された Mermaid の行を直すか、ブロックに {listing} を付けてコードとして印刷します。diagrams.classes でクラスに見た目を与えるか、diagramThemes にテーマを加えます。小さすぎるときは size=page でページ幅に広げる、図を分ける、向きを変える（LR ではなく TD）のいずれかにします。",
+      "pt": "Corrija a linha Mermaid indicada ou marque o bloco com {listing} para imprimi-lo como código; dê aparência à classe em diagrams.classes ou crie o tema em diagramThemes; se ficar pequeno demais, faça-o ocupar a página com size=page, divida o diagrama ou mude a direção (TD em vez de LR).",
+      "fr": "Corrigez la ligne Mermaid qu’il nomme, ou marquez le bloc {listing} pour l’imprimer comme code ; donnez une apparence à la classe dans diagrams.classes ou créez le thème dans diagramThemes ; s’il est trop petit, faites-lui couvrir la page avec size=page, scindez-le ou changez son sens (TD au lieu de LR).",
+      "de": "Korrigiere die genannte Mermaid-Zeile oder markiere den Block mit {listing}, um ihn als Code zu drucken; gib der Klasse in diagrams.classes ein Aussehen oder lege das Thema in diagramThemes an; ist es zu klein, lass es mit size=page über die Seite laufen, teile es oder drehe die Richtung (TD statt LR).",
+      "it": "Correggi la riga Mermaid indicata o marca il blocco con {listing} per stamparlo come codice; dai un aspetto alla classe in diagrams.classes o crea il tema in diagramThemes; se è troppo piccolo, fallo occupare la pagina con size=page, dividilo o cambiane la direzione (TD invece di LR).",
+      "el": "Διόρθωσε τη γραμμή Mermaid που αναφέρει ή σήμανε το μπλοκ με {listing} για να τυπωθεί ως κώδικας· δώσε εμφάνιση στην κλάση στο diagrams.classes ή πρόσθεσε το θέμα στο diagramThemes· αν βγαίνει πολύ μικρό, άπλωσέ το στη σελίδα με size=page, χώρισέ το ή άλλαξε κατεύθυνση (TD αντί για LR).",
+      "ru": "Исправьте названную строку Mermaid или пометьте блок {listing}, чтобы напечатать его как код; задайте вид класса в diagrams.classes или добавьте тему в diagramThemes; если диаграмма слишком мелкая, растяните её на страницу через size=page, разделите или смените направление (TD вместо LR)."
+    },
+    "docs": {
+      "slug": "diagrams",
+      "heading": {
+        "en": "Warnings",
+        "es": "Avisos",
+        "ca": "Avisos",
+        "zh": "警告",
+        "ar": "التحذيرات",
+        "ja": "警告",
+        "pt": "Avisos",
+        "fr": "Avertissements",
+        "de": "Warnungen",
+        "it": "Avvisi",
+        "el": "Προειδοποιήσεις",
+        "ru": "Предупреждения"
+      }
+    }
   }
 }

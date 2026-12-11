@@ -74,6 +74,7 @@ export const WARNING_SINCE: Readonly<Record<string, string>> = {
   wordDividedBySyllable: "1.52.0",
   strayFence: "1.52.0",
   folioMissing: "1.53.0",
+  diagram: "1.120.0",
 };
 
 /** The release that first raises `warning` (its kind, or its kind and one

@@ -2,13 +2,13 @@
 // each pin it is older than (#1276: split out of configVersion.ts).
 import type { PostextConfig } from '../../types.js';
 import { mergeConfigLayers, type ConfigOverride } from '../../defaults/configLayers.js';
-import { readContent, mayHaveMaths, mayEmbedResources, mayHaveHeadingMarks, mayLeadListWithColon, mayEmbedResourcesInBoxes, mayHaveBoxes, mayHaveClosedDashes, mayHaveHeadings, mayHaveParagraphContainers, mayHaveCompounds, mayHavePlainPoems, mayHaveForcedBreaks, mayHaveCodeFences, mayHaveLinePoems, mayHaveBookTitles, mayHaveCircledNumbers, mayHaveCjkDesignText, mayHaveColumnGroups, setsPageSpanHeading, mayHaveFloats, mayHaveOffGridLines, mayHaveIndexes, mayHaveNotes, mayHaveCjkText, mayHaveRefs, mayHaveComics, mayHaveTaskItems, mayHaveMarks, mayHaveScoreFences, mayHaveGfm } from './contentChecks.js';
+import { readContent, mayHaveMaths, mayEmbedResources, mayHaveHeadingMarks, mayLeadListWithColon, mayEmbedResourcesInBoxes, mayHaveBoxes, mayHaveClosedDashes, mayHaveHeadings, mayHaveParagraphContainers, mayHaveCompounds, mayHavePlainPoems, mayHaveForcedBreaks, mayHaveCodeFences, mayHaveLinePoems, mayHaveBookTitles, mayHaveCircledNumbers, mayHaveCjkDesignText, mayHaveColumnGroups, setsPageSpanHeading, mayHaveFloats, mayHaveOffGridLines, mayHaveIndexes, mayHaveNotes, mayHaveCjkText, mayHaveRefs, mayHaveComics, mayHaveTaskItems, mayHaveMarks, mayHaveScoreFences, mayHaveGfm, mayHaveDiagramFences } from './contentChecks.js';
 import { pinLegacyLooseOrder, pinLegacyWideFloatStretch, pinLegacyTrailingStep, pinLegacyIndexGroupSplit, pinLegacyGridBreakRules, pinLegacyNoteBreaks, pinLegacyLatinSpacingEdge, pinLegacyInlineCaptionSide, pinLegacyRefLabelBreaks, pinLegacyBalloonPlacement, pinLegacyScriptContext, pinLegacyShapingLanguage, pinLegacyTaskBox, pinLegacyBoxParagraphStyles, pinLegacyMarkRadius, pinLegacySlashBreaks, pinLegacyScoreFences } from './pins12To20.js';
-import { pinLegacyHtmlViewerBreaking, pinLegacyMarkdown } from './pins22On.js';
+import { pinLegacyHtmlViewerBreaking, pinLegacyMarkdown, pinLegacyDiagramFences } from './pins22On.js';
 import { renameLegacyLineBinding } from '../../defaults/text/bodyText/legacyBinding.js';
 import { pinLegacyHeadingBreaks, pinLegacyMathSize, pinLegacyInlineGap, pinLegacyHeadingMarks, pinLegacyDropCapSize, pinLegacyColonListRoom, pinLegacyBoxResourceGap, pinLegacyBoxChildCut } from './pins3To6.js';
 import { pinLegacyDashBreaks, pinLegacyRaggedBreaking, pinLegacyHeadingSplit, pinLegacyParagraphContainerSpacing, pinLegacyHyphenBreaks, pinLegacyVerseLayout, pinLegacyPairedIndents, pinLegacyHardBreaks, pinLegacyCodeBlocks, pinLegacyVerseTightening, pinLegacyDesignOverflow, pinLegacyGridBalancing, pinLegacyTitleBreaks, pinLegacyCircledNumbers, pinLegacyDesignText, pinLegacyInlineTableSplit, pinLegacyFlowColumns, pinLegacyOpenerHeadFloats } from './pins7To11.js';
-import { HEADING_BREAK_RULES, CONFIG_VERSION, MATH_SIZE_RULES, INLINE_GAP_RULES, HEADING_MARKS_RULES, DROP_CAP_SIZE_RULES, COLON_LIST_ROOM_RULES, BOX_GAP_RULES, BOX_CHILD_CUT_RULES, DASH_BREAK_RULES, RAGGED_BREAKING_RULES, HEADING_SPLIT_RULES, PARAGRAPH_CONTAINER_RULES, HYPHEN_BREAK_RULES, VERSE_LAYOUT_RULES, PAIRED_INDENT_RULES, HARD_BREAK_RULES, CODE_BLOCK_RULES, VERSE_TIGHTEN_RULES, DESIGN_OVERFLOW_RULES, GRID_BALANCING_RULES, TITLE_BREAK_RULES, CIRCLED_NUMBER_RULES, DESIGN_TEXT_RULES, INLINE_TABLE_SPLIT_RULES, FLOW_COLUMNS_RULES, OPENER_HEAD_FLOAT_RULES, LOOSE_ORDER_RULES, WIDE_FLOAT_STRETCH_RULES, TRAILING_STEP_RULES, INDEX_GROUP_SPLIT_RULES, GRID_BREAK_RULES, NOTE_BREAK_RULES, LATIN_SPACING_EDGE_RULES, INLINE_CAPTION_SIDE_RULES, REF_LABEL_BREAK_RULES, BALLOON_PLACEMENT_RULES, SCRIPT_CONTEXT_RULES, SHAPING_LANGUAGE_RULES, TASK_BOX_RULES, BOX_PARAGRAPH_STYLE_RULES, MARK_RADIUS_RULES, SLASH_BREAK_RULES, SCORE_FENCE_RULES, LOCALE_LAYER_RULES, HTML_VIEWER_BREAKING_RULES, GFM_RULES } from './rules.js';
+import { HEADING_BREAK_RULES, CONFIG_VERSION, MATH_SIZE_RULES, INLINE_GAP_RULES, HEADING_MARKS_RULES, DROP_CAP_SIZE_RULES, COLON_LIST_ROOM_RULES, BOX_GAP_RULES, BOX_CHILD_CUT_RULES, DASH_BREAK_RULES, RAGGED_BREAKING_RULES, HEADING_SPLIT_RULES, PARAGRAPH_CONTAINER_RULES, HYPHEN_BREAK_RULES, VERSE_LAYOUT_RULES, PAIRED_INDENT_RULES, HARD_BREAK_RULES, CODE_BLOCK_RULES, VERSE_TIGHTEN_RULES, DESIGN_OVERFLOW_RULES, GRID_BALANCING_RULES, TITLE_BREAK_RULES, CIRCLED_NUMBER_RULES, DESIGN_TEXT_RULES, INLINE_TABLE_SPLIT_RULES, FLOW_COLUMNS_RULES, OPENER_HEAD_FLOAT_RULES, LOOSE_ORDER_RULES, WIDE_FLOAT_STRETCH_RULES, TRAILING_STEP_RULES, INDEX_GROUP_SPLIT_RULES, GRID_BREAK_RULES, NOTE_BREAK_RULES, LATIN_SPACING_EDGE_RULES, INLINE_CAPTION_SIDE_RULES, REF_LABEL_BREAK_RULES, BALLOON_PLACEMENT_RULES, SCRIPT_CONTEXT_RULES, SHAPING_LANGUAGE_RULES, TASK_BOX_RULES, BOX_PARAGRAPH_STYLE_RULES, MARK_RADIUS_RULES, SLASH_BREAK_RULES, SCORE_FENCE_RULES, LOCALE_LAYER_RULES, HTML_VIEWER_BREAKING_RULES, GFM_RULES, DIAGRAM_FENCE_RULES } from './rules.js';
 
 /** A stored `configVersion`: a finite number, anything else counting as
  *  none (written by postext 1.4 or earlier). */
@@ -127,7 +127,9 @@ export interface MigrateConfigOptions {
  * than 22 has the line breaker of its HTML viewer pinned by {@link
  * pinLegacyHtmlViewerBreaking}, unless it names it; one older than 23 is
  * pinned to Postext Markdown by {@link pinLegacyMarkdown}, unless
- * `options.content` shows no GitHub-flavoured Markdown.
+ * `options.content` shows no GitHub-flavoured Markdown; one older than 24
+ * reads its ```` ```mermaid ```` fences as code ({@link
+ * pinLegacyDiagramFences}), unless `options.content` shows none.
  * Whatever the version, postext 1.78's `bodyText.bindCitations` and
  * `bindOperators` are renamed to `citationBreaks` / `operatorBreaks`
  * (`true` reads `'avoid'`, see {@link renameLegacyLineBinding}): 1.78
@@ -193,6 +195,7 @@ export function migrateConfig<T extends Partial<PostextConfig>>(
   // LOCALE_LAYER_RULES (21, #1209): a bundle's layers, nothing to pin.
   if (rules < HTML_VIEWER_BREAKING_RULES) out = pinLegacyHtmlViewerBreaking(out);
   if (rules < GFM_RULES && mayHaveGfm(content)) out = pinLegacyMarkdown(out);
+  if (rules < DIAGRAM_FENCE_RULES && mayHaveDiagramFences(content)) out = pinLegacyDiagramFences(out);
   return out;
 }
 
@@ -304,5 +307,6 @@ export function migrateBundleConfig(
   // LOCALE_LAYER_RULES (21, #1209): read above, nothing to pin.
   if (rules < HTML_VIEWER_BREAKING_RULES) merged = pinLegacyHtmlViewerBreaking(merged);
   if (rules < GFM_RULES && mayHaveGfm(content)) merged = pinLegacyMarkdown(merged);
+  if (rules < DIAGRAM_FENCE_RULES && mayHaveDiagramFences(content)) merged = pinLegacyDiagramFences(merged);
   return renameLegacyLineBinding(merged);
 }

@@ -1,0 +1,227 @@
+{/* docs/diagrams-ca.mdx */}
+
+export const metadata = {
+  title: 'Diagrames i gràfics',
+  sidebarTitle: 'Diagrames i gràfics',
+  description: 'Escriu en Mermaid diagrames de flux, de seqüència, d\'estats, de classes i d\'entitat–relació, i gràfics de sectors, XY i de quadrants; Postext els dibuixa amb les fonts del llibre, els ajusta a la columna, els numera com a figures i els dona estil des de la configuració',
+  lang: 'ca',
+  lastUpdated: '2026-12-11',
+  readingTime: '10 min',
+  order: 38,
+  plainSummary: "Aquesta pàgina explica com posar diagrames i gràfics en un llibre de Postext escrivint-los com a text. El diagrama s'escriu en el llenguatge Mermaid dins d'un bloc delimitat, i Postext el dibuixa amb les fonts i els colors del llibre. Un diagrama amb peu es numera com una figura; un sense peu es queda on l'has escrit. L'aspecte de tots els diagrames surt d'una sola secció de la configuració, amb temes, classes i ajustos per tipus de diagrama. La pàgina acaba amb els avisos que dona Postext i els límits d'aquesta primera versió.",
+};
+
+# Diagrames i gràfics
+
+**Escriu el diagrama com a text; el llibre decideix com es veu.**
+
+Un diagrama de flux o un gràfic enganxat en un llibre com a imatge conserva les fonts, els colors i la mida de l'eina d'on ha sortit. Si canvies la tipografia del llibre o el seu color principal, totes aquestes imatges queden desacordades. A Postext un diagrama és text dins del capítol, escrit en el llenguatge [Mermaid](https://mermaid.js.org), i Postext el dibuixa en compondre: amb les fonts del mateix llibre, a l'amplada de la seva columna i amb els colors del seu tema. Si canvies el tema, hi canvien tots els diagrames del llibre.
+
+````markdown
+```mermaid {caption="Com es tramita una comanda" #fig:order}
+flowchart TD
+  A[Comanda rebuda] --> B{Hi ha estoc?}
+  B -->|sí| C[Embalar i enviar]
+  B -->|no| D[Demanar al proveïdor]
+  D --> C
+```
+````
+
+Postext dibuixa els diagrames tot sol, amb el seu propi motor de composició: no cal navegador, ni l'entorn d'execució de Mermaid, ni cap baixada addicional. El dibuix és vectorial en totes les sortides (llenç, HTML, PDF, EPUB), de manera que es veu nítid a qualsevol zoom i a la impremta.
+
+## Què es pot dibuixar
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus de Mermaid</th>
+      <th>Primera línia</th>
+      <th>Què dibuixa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Diagrama de flux</td><td><code>flowchart TD</code>, <code>graph LR</code></td><td>Caixes amb totes les formes de Mermaid, fletxes amb etiquetes, arestes encadenades i en ventall, subgrafs</td></tr>
+    <tr><td>Seqüència</td><td><code>sequenceDiagram</code></td><td>Participants i actors, missatges, activacions, notes, fragments <code>loop</code>, <code>alt</code>, <code>opt</code>, <code>par</code> i <code>critical</code>, numeració automàtica</td></tr>
+    <tr><td>Estats</td><td><code>stateDiagram-v2</code></td><td>Estats, inici i final, estats compostos, decisions, bifurcacions i unions, notes</td></tr>
+    <tr><td>Classes</td><td><code>classDiagram</code></td><td>Classes amb els seus membres, relacions amb cardinalitats, espais de noms, anotacions</td></tr>
+    <tr><td>Entitat–relació</td><td><code>erDiagram</code></td><td>Entitats amb atributs i claus, relacions en pota de gall</td></tr>
+    <tr><td>Sectors</td><td><code>pie</code></td><td>Porcions amb la seva proporció, en la llengua del llibre (<code>52 %</code> en castellà, <code>52%</code> en anglès)</td></tr>
+    <tr><td>Gràfic XY</td><td><code>xychart-beta</code></td><td>Sèries de barres i de línies sobre un eix numerat</td></tr>
+    <tr><td>Quadrants</td><td><code>quadrantChart</code></td><td>Quatre quadrants amb punts i etiquetes als eixos</td></tr>
+  </tbody>
+</table>
+
+Un diagrama d'un altre tipus de Mermaid (Gantt, cronologia, mapa mental, graf de Git i la resta) encara no es dibuixa: surt com una caixa buida i un avís n'indica el tipus. Marca el bloc amb `{listing}` per imprimir-ne el codi font com a codi.
+
+## Escriure un diagrama
+
+Un bloc delimitat el llenguatge del qual és `mermaid` es converteix en diagrama. Els atributs entre claus que segueixen el llenguatge indiquen com es col·loca, igual que en els altres recursos:
+
+<table>
+  <thead>
+    <tr>
+      <th>Atribut</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>caption="…"</code></td><td>Un peu. Un diagrama amb peu és una figura numerada (o del tipus que indiqui <code>diagrams.resourceType</code>) i flota com les figures</td></tr>
+    <tr><td><code>#fig:id</code> o <code>id=…</code></td><td>L'identificador amb què el cita <code>:ref</code>. Si no en té, es crea a partir del seu codi font</td></tr>
+    <tr><td><code>type=…</code></td><td>El numera amb un altre tipus de recurs (<code>type=scheme</code>)</td></tr>
+    <tr><td><code>placement=…</code></td><td><code>here</code>, <code>top</code>, <code>bottom</code>, <code>auto</code> o <code>paragraph</code>, com en qualsevol recurs</td></tr>
+    <tr><td><code>size=page</code></td><td>Ocupa tota la caixa de text en lloc d'una sola columna</td></tr>
+    <tr><td><code>width=60%</code></td><td>Una part de la columna, o una mesura (<code>8cm</code>)</td></tr>
+    <tr><td><code>align=…</code></td><td><code>left</code>, <code>center</code> o <code>right</code> quan és més estret que la columna</td></tr>
+    <tr><td><code>alt="…"</code></td><td>El text que llegeix un lector de pantalla. Si no en té, Postext redacta una descripció a partir del diagrama (les caixes i les fletxes, les porcions i els seus valors)</td></tr>
+    <tr><td><code>theme=…</code></td><td>Dibuixa aquest diagrama amb un altre tema</td></tr>
+    <tr><td><code>listing</code></td><td>Deixa el bloc com a codi: s'imprimeix com a llistat de codi, no com a dibuix</td></tr>
+  </tbody>
+</table>
+
+Un diagrama sense peu no es numera i es queda on és escrit, com una imatge amb `placement: here`.
+
+````markdown
+Mira com viatja la petició a :ref[fig:login].
+
+```mermaid {caption="Inici de sessió" #fig:login size=page}
+sequenceDiagram
+  autonumber
+  Navegador->>Servidor: POST /login
+  Servidor->>BD: cercar usuari
+  BD-->>Servidor: fila de l'usuari
+  Servidor-->>Navegador: galeta de sessió
+```
+````
+
+Un diagrama també es pot desar als recursos del llibre, com una imatge o una taula: un recurs de `kind: 'diagram'` amb `diagram: { format: 'mermaid', source, theme? }`, que es col·loca amb una línia `::resource`. El peu, la numeració i la col·locació són els del recurs.
+
+## Ajust a la columna
+
+Un diagrama es dibuixa a la mida que li donen les seves paraules, compostes al cos del text general. Amb `diagrams.fit: 'column'` (el valor per defecte), un diagrama més ample que la seva columna es redueix fins que hi cap. Per sota de `diagrams.minScale` (0,75) apareix un avís: fes que ocupi tota la pàgina amb `size=page`, divideix el diagrama en dos o gira'l a l'altre sentit (`flowchart TD` en lloc de `LR`). `fit: 'natural'` deixa cada diagrama a la seva pròpia mida.
+
+`diagrams.print` fixa el traç més fi (`minStrokeWidth`, 0,25 pt) i el text més petit (`minTextSize`, 6 pt) amb què es pot imprimir un diagrama un cop reduït. Si queda per sota d'algun dels dos, un avís diu quin.
+
+## L'aspecte d'un diagrama
+
+Cada clau de l'aspecte s'aplica per capes, i cada capa pren de la de sota el que no fixa:
+
+1. El **tema**, `diagrams.theme`. Els temes inclosos són `book` (el predeterminat: la font del text general del llibre, el seu color de text, línies fines i sense emplenaments), `classic`, `ink` (només línies negres, per a impressió a una tinta), `blueprint` i `sketch` (línies a mà alçada, iguals a cada compilació). També hi ha els temes propis de Mermaid, com `mermaid-default`, `mermaid-neutral`, `mermaid-dark`, `mermaid-forest` i `mermaid-base`, per als llibres que volen que els diagrames es vegin com en una pàgina web.
+2. Els ajustos propis del llibre a `diagrams`: `font`, `node`, `edge`, `group`, `note`, `spacing`, `textColor`, `background` i `palette`.
+3. Els ajustos d'un tipus de diagrama, a `diagrams.types.flowchart`, `diagrams.types.pie` i la resta.
+
+```json
+"diagrams": {
+  "theme": "book",
+  "font": { "family": "body", "size": { "value": 0.85, "unit": "em" } },
+  "node": { "fill": { "hex": "#f4f1ea", "model": "hex" }, "radius": { "value": 2, "unit": "pt" } },
+  "edge": { "routing": "orthogonal", "arrowHead": "open" },
+  "types": {
+    "sequence": { "edge": { "routing": "straight" } },
+    "pie": { "palette": [{ "hex": "#1f3a5f", "model": "hex" }, { "hex": "#c97b2a", "model": "hex" }] }
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Clau</th>
+      <th>Què fixa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>font</code></td><td><code>family</code> (<code>body</code> per a la font del text general, <code>mono</code> per a la dels llistats de codi, o qualsevol família del llibre), <code>size</code>, <code>labelSize</code>, <code>titleSize</code>, <code>weight</code>, <code>titleWeight</code></td></tr>
+    <tr><td><code>node</code></td><td>Caixes: <code>fill</code> (o <code>none</code>), <code>stroke</code>, <code>strokeWidth</code>, <code>radius</code>, <code>paddingX</code>, <code>paddingY</code>, <code>maxWidth</code> abans que una etiqueta salti de línia, <code>textColor</code>, <code>shadow</code>, <code>dash</code></td></tr>
+    <tr><td><code>edge</code></td><td>Línies: <code>color</code>, <code>width</code>, <code>routing</code> (<code>orthogonal</code>, <code>spline</code> o <code>straight</code>), <code>cornerRadius</code>, <code>arrowHead</code> (<code>filled</code>, <code>open</code> o <code>line</code>), <code>capSize</code>, <code>labelBackground</code>, <code>textColor</code></td></tr>
+    <tr><td><code>group</code></td><td>Subgrafs, estats compostos, espais de noms i fragments: <code>fill</code>, <code>stroke</code>, <code>strokeWidth</code>, <code>textColor</code>, <code>padding</code>, <code>radius</code>, <code>dash</code>, <code>titleAlign</code></td></tr>
+    <tr><td><code>note</code></td><td>Notes: <code>fill</code>, <code>stroke</code>, <code>textColor</code></td></tr>
+    <tr><td><code>spacing</code></td><td><code>node</code> (entre caixes d'una mateixa fila) i <code>rank</code> (entre files)</td></tr>
+    <tr><td><code>textColor</code>, <code>background</code></td><td>El color dels títols i els eixos, i un fons darrere de tot el diagrama</td></tr>
+    <tr><td><code>palette</code></td><td>Els colors de les porcions d'un gràfic de sectors i de les sèries d'un gràfic, per ordre</td></tr>
+  </tbody>
+</table>
+
+Quan `diagramStyle.singleInk` està activat, els diagrames es dibuixen en tons d'aquesta única tinta, com qualsevol altre dibuix del llibre.
+
+### Temes propis del llibre
+
+`diagramThemes` afegeix temes. Cadascun parteix d'un altre (`extends`, per defecte `book`) i només fixa el que canvia; es tria amb `diagrams.theme` o amb `theme=…` en un bloc concret.
+
+```json
+"diagramThemes": [
+  {
+    "id": "handout",
+    "name": "Handout",
+    "extends": "sketch",
+    "grid": { "color": { "hex": "#dde3ea", "model": "hex" }, "step": { "value": 4, "unit": "mm" } },
+    "node": { "fill": "none" }
+  }
+]
+```
+
+Un tema també pot portar `sketch`, `grid`, `classes`, `types` i `sourceStyles`.
+
+### Classes: color segons el significat
+
+Un diagrama anomena una classe (`A:::critical`, `class A,B critical` o una línia `classDef critical`); el llibre li dona l'aspecte a `diagrams.classes`. Els colors es queden al llibre, de manera que el mateix diagrama s'imprimeix bé en una edició a una tinta i en una altra a quatre.
+
+```json
+"diagrams": {
+  "classes": [
+    { "id": "critical", "name": "Critical step", "node": { "stroke": { "hex": "#b3261e", "model": "hex" }, "fontWeight": 600 } },
+    { "id": "optional", "edge": { "dash": true } }
+  ]
+}
+```
+
+Una classe fixa a les caixes `fill`, `stroke`, `strokeWidth`, `textColor`, `dash` i `fontWeight`, i a les línies `color`, `width` i `dash`.
+
+### Colors escrits al diagrama
+
+Mermaid permet que un diagrama fixi els seus propis colors: `style A fill:#f9f`, els colors d'un `classDef`, la capçalera `%%{init}%%`. `diagrams.sourceStyles` decideix què en passa:
+
+- `classes` (el valor per defecte): es conserven els noms de classe, que prenen l'aspecte que els dona el llibre; els colors escrits al diagrama es descarten, amb un avís, perquè un diagrama copiat d'un altre lloc no porti la seva pròpia paleta al llibre.
+- `ignore`: es descarten sense avís.
+- `honour`: es dibuixen tal com estan escrits.
+
+## Desactivar-ho
+
+`diagrams.enabled: false` imprimeix tots els blocs `mermaid` com a codi. Un llibre desat abans d'aquesta funció (regles de configuració 23 o anteriors) el text del qual conté un bloc `mermaid` s'obre amb `enabled: false`, de manera que es compon igual que abans; activa-ho per dibuixar-ne els diagrames.
+
+## Avisos
+
+Cada problema és un avís `diagram` amb l'identificador del diagrama i un `problem`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Problema</th>
+      <th>Quan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>syntaxError</code></td><td>Una línia no s'ha pogut llegir i s'ha omès, o no s'ha pogut llegir res</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>Un tipus de Mermaid que Postext encara no dibuixa</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>S'han descartat colors escrits al diagrama (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>unknownClass</code></td><td>Una classe a la qual no dona estil cap entrada de <code>diagrams.classes</code></td></tr>
+    <tr><td><code>unknownTheme</code></td><td>Un <code>theme=…</code> que no és dels inclosos ni és a <code>diagramThemes</code></td></tr>
+    <tr><td><code>chartDataMissing</code></td><td>Un gràfic sense valors</td></tr>
+    <tr><td><code>scaled</code></td><td>Reduït per sota de <code>diagrams.minScale</code> per cabre a la seva columna</td></tr>
+    <tr><td><code>hairline</code>, <code>textTooSmall</code></td><td>Traços o paraules per sota de <code>diagrams.print</code> un cop reduït</td></tr>
+  </tbody>
+</table>
+
+## Al Sandbox
+
+Els ajustos són a **Figures i taules → Diagrames**, **Classes de diagrama** i **Temes de diagrama**. Cada camp mostra el que dona el tema fins que el canvies, i l'aspecte d'un tipus de diagrama s'ajusta triant el tipus al peu de la secció Diagrames.
+
+## Per a desenvolupadors
+
+`renderDiagram(source, options)` dibuixa un codi Mermaid com a SVG i com els elements que pinta Postext; `parseMermaid` retorna el model; `describeDiagram`, la descripció en text que es fa servir com a text alternatiu; `diagramLookOf(config, type, theme)`, l'aspecte que pren un diagrama amb una configuració donada. `DIAGRAM_THEME_IDS` enumera els temes inclosos i `MERMAID_TYPES`, els tipus de Mermaid que es dibuixen.
+
+## Límits d'aquesta versió
+
+- Només es dibuixen els tipus de Mermaid de la taula de dalt.
+- Els diagrames es dibuixen una vegada, com a dibuixos per imprimir: sense animació, sense clics per navegar i sense edició arrossegant.
+- La disposició és la de Postext. Segueix la direcció, l'ordre i els grups de Mermaid, però les caixes no queden exactament on les posa el renderitzador web de Mermaid.
+- Un diagrama mai no es divideix entre columnes ni pàgines. Dona a un diagrama alt una pàgina per a ell sol, o divideix-lo en dos.

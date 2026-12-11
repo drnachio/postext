@@ -214,6 +214,9 @@
  *   thematic breaks section breaks, reference links and autolinks links,
  *   where up to 1.118 they printed as text or were left out
  *   ({@link pinLegacyMarkdown}).
+ * - 24 (#1958): a ```` ```mermaid ```` fence is a diagram drawn by
+ *   Postext, where up to 1.119 it printed as a code listing
+ *   ({@link pinLegacyDiagramFences}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -247,9 +250,10 @@
  * key by key; one stored as 21 was written by postext 1.58 to 1.67 and gets
  * the version-22 pin (which every older one gets too); one stored as 22
  * was written by postext 1.68 to 1.118 and gets the version-23 pin (which
- * every older one gets too).
+ * every older one gets too); one stored as 23 was written by postext 1.119
+ * and gets the version-24 pin (which every older one gets too).
  */
-export const CONFIG_VERSION = 23;
+export const CONFIG_VERSION = 24;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -380,3 +384,5 @@ export const LOCALE_LAYER_RULES = 21;
 export const HTML_VIEWER_BREAKING_RULES = 22;
 /** The rules that read GitHub-flavoured Markdown (#1950). */
 export const GFM_RULES = 23;
+/** The rules that draw a ```` ```mermaid ```` fence as a diagram (#1958). */
+export const DIAGRAM_FENCE_RULES = 24;

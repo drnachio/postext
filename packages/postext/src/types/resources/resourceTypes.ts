@@ -346,4 +346,4 @@ export interface ResourceType {
 }
 
 /** The concrete payload kind a `Resource` carries. */
-export type ResourceKind = 'bitmap' | 'svg' | 'table' | 'video' | 'score';
+export type ResourceKind = 'bitmap' | 'svg' | 'table' | 'video' | 'score' | 'diagram';

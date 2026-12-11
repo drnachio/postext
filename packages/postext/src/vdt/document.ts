@@ -1,6 +1,7 @@
 // The VDT document root and what it carries: the resolved config, the
 // bounding box every node uses, and the factory functions that create a
 // document, page, column and block (#1276: split out of vdt.ts).
+import type { ResolvedDiagramsConfig } from '../types/resources/diagrams.js';
 import type { ResolvedPageConfig, ResolvedLayoutConfig, ResolvedBodyTextConfig, ResolvedHeadingsConfig, ResolvedTableStyleConfig, ResolvedNamedTableStyleConfig, ResolvedCaptionStyleConfig, ResolvedDiagramStyleConfig, ResolvedScoreStyleConfig, ResolvedNamedScoreStyleConfig, ResolvedVideoStyleConfig, ResolvedParagraphStyleConfig, ResolvedCalloutStyleConfig, ResolvedChipStyleConfig, ResolvedCharacterStyleConfig, ResolvedMarkStyleConfig, ResolvedUnorderedListsConfig, ResolvedOrderedListsConfig, ResolvedMathConfig, ResolvedDesignSlot, ResolvedPartsConfig, ResolvedHeadingStyleConfig, ResolvedTocConfig, ResolvedIndexConfig, ResolvedFootnotesConfig, ResolvedCrossRefsConfig, ResolvedCitationsConfig, ResolvedLinksConfig, ResolvedCjkConfig, PostextConfig, ColorPaletteEntry, ResolvedPdfGenerationConfig, ResolvedEpubGenerationConfig, ResolvedPrintConfig, ResolvedContrastConfig, ResolvedChecksConfig, ResolvedFolioConfig, ResolvedDieCutsConfig, ResolvedComicsConfig, ResolvedLineNumbersConfig, ResolvedCodeStyleConfig, PageTemplate, ResolvedLabelStyle, FrameLookEntry, Dimension, PageMargins, DocumentMetadata, PartState, ColorValue } from '../types.js';
 import type { StoryJump } from '../composed/carryTypes.js';
 import type { VDTBlock, VDTGridBalancing, VDTColumn, VDTBlockType, TextAlign } from './blocks.js';
@@ -72,6 +73,10 @@ export interface ResolvedConfig {
    *  Markdown is off (`markdown.compat: 'none'`), so a document that reads
    *  it, the default, resolves as before. */
   markdown?: { compat: 'none' };
+  /** Diagrams as code (#1958); present only when the config sets
+   *  `diagrams` or `diagramThemes`, so a config that does not resolves as
+   *  before. Read it through `diagramsOf`. */
+  diagrams?: ResolvedDiagramsConfig;
   /** The family set where the text's fonts lack a glyph
    *  (`symbolFont`); present only when the config names one. */
   symbolFont?: string;

@@ -294,6 +294,16 @@ export interface Resource {
      *  document's `scoreStyle`. */
     styleId?: string;
   };
+  /** Present when `kind === 'diagram'` (#1958): a diagram or chart
+   *  written as code, drawn by Postext in the book's fonts (`diagrams`). */
+  diagram?: {
+    format: 'mermaid';
+    /** The diagram's source text. */
+    source: string;
+    /** A theme for this diagram alone: a built-in one or a
+     *  `diagramThemes` id. Unset: `diagrams.theme`. */
+    theme?: string;
+  };
   /** Present when `kind === 'table'`. */
   table?: {
     model: TableModel;

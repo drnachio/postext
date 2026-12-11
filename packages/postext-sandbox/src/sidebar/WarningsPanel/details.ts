@@ -383,6 +383,24 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
         .replace('__print__', String(payload.printMm))
         .replace('__column__', String(payload.columnMm))
         .replace('__page__', String(payload.pageMm))}`;
+    case 'diagram': {
+      const text = {
+        syntaxError: payload.line !== undefined ? labels.warningsDiagramSyntaxLineDetail : labels.warningsDiagramSyntaxDetail,
+        typeUnsupported: labels.warningsDiagramTypeDetail,
+        styleIgnored: labels.warningsDiagramStyleDetail,
+        unknownClass: labels.warningsDiagramClassDetail,
+        unknownTheme: labels.warningsDiagramThemeDetail,
+        chartDataMissing: labels.warningsDiagramDataDetail,
+        scaled: labels.warningsDiagramScaledDetail,
+        hairline: labels.warningsDiagramHairlineDetail,
+        textTooSmall: labels.warningsDiagramTextDetail,
+      }[payload.problem];
+      return `#${payload.resourceId} — ${text
+        .replace('__name__', payload.name ?? '')
+        .replace('__line__', String(payload.line ?? ''))
+        .replace('__scale__', String(Math.round((payload.scale ?? 1) * 100)))
+        .replace('__pt__', String(payload.sizePt ?? 0))}`;
+    }
     case 'emptyCaption':
       return `#${payload.resourceId} — ${labels.warningsEmptyCaptionDetail.replace('__label__', payload.label)}`;
     case 'resourceMoved':

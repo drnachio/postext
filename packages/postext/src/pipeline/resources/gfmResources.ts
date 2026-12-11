@@ -11,6 +11,9 @@ import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { resolveAllConfig } from '../config.js';
 import { codeParseOptions } from '../code/codeBlocks.js';
 import { UNNUMBERED_RESOURCE_TYPE_ID } from '../../defaults/resources/resourceTypes.js';
+import { diagramFenceResource } from '../../parse/diagramFence.js';
+import { diagramsOf } from '../../defaults/resources/diagrams.js';
+import { markdownHasDiagram } from '../../diagrams/index.js';
 
 /** The address an image names, as files are matched: no `./` in front,
  *  no query or fragment, percent-escapes read. */
@@ -68,7 +71,7 @@ function imageResource(info: GfmImageInfo, file: Resource): Resource {
   };
 }
 
-const merged = new WeakMap<readonly ContentBlock[], WeakMap<readonly Resource[], Resource[]>>();
+const merged = new WeakMap<readonly ContentBlock[], WeakMap<readonly Resource[], Map<string, Resource[]>>>();
 const NO_RESOURCES: readonly Resource[] = [];
 
 /**
@@ -79,12 +82,17 @@ const NO_RESOURCES: readonly Resource[] = [];
  * resource takes the place of one of the same id. `resources` itself when
  * the blocks make none.
  */
-export function withGfmResources(blocks: readonly ContentBlock[], resources: readonly Resource[] = NO_RESOURCES): Resource[] {
+export function withGfmResources(blocks: readonly ContentBlock[], resources: readonly Resource[] = NO_RESOURCES, diagramType = 'figure'): Resource[] {
   let byResources = merged.get(blocks);
-  const hit = byResources?.get(resources);
+  const hit = byResources?.get(resources)?.get(diagramType);
   if (hit) return hit;
   const made = new Map<string, Resource>();
   for (const b of blocks) {
+    // A diagram fence (#1958).
+    if (b.diagram) {
+      if (!made.has(b.diagram.id)) made.set(b.diagram.id, diagramFenceResource(b.diagram, diagramType));
+      continue;
+    }
     const g = b.gfm;
     if (!g || made.has(b.resourceId ?? '')) continue;
     if (g.construct === 'table') made.set(g.resource.id, g.resource);
@@ -95,7 +103,9 @@ export function withGfmResources(blocks: readonly ContentBlock[], resources: rea
   }
   const out = made.size === 0 ? resources as Resource[] : [...resources.filter((r) => !made.has(r.id)), ...made.values()];
   if (!byResources) merged.set(blocks, (byResources = new WeakMap()));
-  byResources.set(resources, out);
+  let byType = byResources.get(resources);
+  if (!byType) byResources.set(resources, (byType = new Map()));
+  byType.set(diagramType, out);
   return out;
 }
 
@@ -107,11 +117,13 @@ const contents = new WeakMap<PostextContent, PostextContent>();
  * `content` itself when it makes none or `markdown.compat` is `'none'`.
  */
 export function gfmContent(content: PostextContent, config?: PostextConfig): PostextContent {
-  if (config?.markdown?.compat === 'none') return content;
+  // Postext Markdown alone still reads diagram fences (#1958).
+  if (config?.markdown?.compat === 'none' && (config.diagrams?.enabled === false || !markdownHasDiagram(content.markdown))) return content;
   const hit = contents.get(content);
   if (hit) return hit;
-  const blocks = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolveAllConfig(config), content.editing));
-  const resources = withGfmResources(blocks, content.resources);
+  const resolved = resolveAllConfig(config);
+  const blocks = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, content.editing));
+  const resources = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType);
   const out = resources === content.resources || (resources.length === 0 && !content.resources) ? content : { ...content, resources };
   contents.set(content, out);
   return out;

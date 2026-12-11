@@ -29,6 +29,14 @@ export function sectionHasOverrides(config: PostextConfig, section: SettingsSect
       return (config.tableStyles ?? []).length > 0;
     case 'scoreStyles':
       return (config.scoreStyles ?? []).length > 0;
+    case 'diagrams': {
+      const d = config.diagrams;
+      return d !== undefined && Object.keys(d).some((k) => k !== 'classes' && (d as Record<string, unknown>)[k] !== undefined);
+    }
+    case 'diagramClasses':
+      return (config.diagrams?.classes ?? []).length > 0;
+    case 'diagramThemes':
+      return (config.diagramThemes ?? []).length > 0;
     case 'frameLooks':
       return (config.frameLooks ?? []).length > 0;
     case 'pageTemplates':

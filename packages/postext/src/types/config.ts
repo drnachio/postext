@@ -33,6 +33,7 @@ import type { PartsConfig } from './structure/parts.js';
 import type { ChecksConfig, ContrastConfig, PdfGenerationConfig, PrintConfig } from './output/print.js';
 import type { ResourceType } from './resources/resourceTypes.js';
 import type { NamedScoreStyleConfig, ScoreStyleConfig } from './resources/scoreStyles.js';
+import type { DiagramsConfig, DiagramThemeConfig } from './resources/diagrams.js';
 import type { CaptionStyleConfig, NamedTableStyleConfig, TableStyleConfig } from './resources/tableStyles.js';
 import type { TocConfig } from './structure/toc.js';
 import type { LineNumbersConfig } from './text/verse.js';
@@ -61,6 +62,12 @@ export interface PostextConfig {
   /** Named score styles a score picks with `{style="…"}`; unset fields
    *  inherit {@link scoreStyle}. */
   scoreStyles?: NamedScoreStyleConfig[];
+  /** Diagrams and charts written as code (```` ```mermaid ```` fences),
+   *  drawn by Postext in the book's fonts (#1958): theme, fit, style. */
+  diagrams?: DiagramsConfig;
+  /** Diagram themes of the book's own, picked by id in `diagrams.theme` or
+   *  a fence's `theme` attribute; each extends a built-in one. */
+  diagramThemes?: DiagramThemeConfig[];
   /** How video resources are printed (poster overlays: play mark, QR
    *  code) and played (player options). */
   videoStyle?: VideoStyleConfig;

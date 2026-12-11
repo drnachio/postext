@@ -6,7 +6,7 @@ export type { VDTBlockType, VDTScoreInfo, TextAlign, VDTDropCap, VDTStripCaption
 export { tableFrameOutline, tableCellFill, tableCellFillRects } from './vdt/resourceTables.js';
 export type { VDTResourceTableCellImage, VDTResourceTableCell, VDTResourceTableLayout, VDTTableStroke, RoundedOutline, TableCellFillRects, VDTCaptionBar, VDTTableSlice } from './vdt/resourceTables.js';
 export { resourceBlockToPage, resourceBlockToLocal, resourceBlockRectToPage } from './vdt/resources.js';
-export type { VDTResourceRotation, VDTVideoPlayMark, VDTVideoQr, VDTResourceVideo, VDTResourceScore, ResolvedResourceBlock, VDTFigureLabel, VDTFigureLabelLayout, VDTFigureLabelLeader } from './vdt/resources.js';
+export type { VDTResourceRotation, VDTVideoPlayMark, VDTVideoQr, VDTResourceVideo, VDTResourceScore, VDTResourceDiagram, ResolvedResourceBlock, VDTFigureLabel, VDTFigureLabelLayout, VDTFigureLabelLeader } from './vdt/resources.js';
 export { DEFAULT_CENTRAL_BASELINE, verticalFlowOf, pageIsVertical, lineTextAlign, leaderRuleGeometry, pageIsMirrored, flowToPage, pageToFlow, flowRectToPage, pageRectToFlow, verticalFlowFrame, mirroredFlowFrame } from './vdt/flowFrames.js';
 export type { VDTVerticalFlowFrame, VDTMirroredFlowFrame, VDTFlowFrame } from './vdt/flowFrames.js';
 export { pictureTraits } from './vdt/design.js';

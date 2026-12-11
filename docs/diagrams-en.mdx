@@ -1,0 +1,227 @@
+{/* docs/diagrams-en.mdx */}
+
+export const metadata = {
+  title: 'Diagrams and charts',
+  sidebarTitle: 'Diagrams and charts',
+  description: 'Write flowcharts, sequence, state, class and entity–relationship diagrams and pie, XY and quadrant charts in Mermaid; Postext draws them in the book\'s fonts, fits them to the column, numbers them as figures and styles them from configuration',
+  lang: 'en',
+  lastUpdated: '2026-12-11',
+  readingTime: '10 min',
+  order: 38,
+  plainSummary: "This page explains how to put diagrams and charts in a Postext book by writing them as text. You write a diagram in the Mermaid language inside a fenced block, and Postext draws it with the fonts and colours of the book. A diagram with a caption is numbered like a figure; one without a caption stays where you wrote it. The look of every diagram comes from one configuration section, with themes, classes and settings per type of diagram. The page ends with the warnings Postext gives and the limits of this first version.",
+};
+
+# Diagrams and charts
+
+**Write the diagram as text; the book decides how it looks.**
+
+A flowchart or a chart pasted into a book as a picture keeps the fonts, colours and size of the tool it came from. Change the book's typeface or its main colour and every picture is out of step. In Postext a diagram is text in the chapter, written in the [Mermaid](https://mermaid.js.org) language, and Postext draws it at layout time: in the book's own fonts, at the width of its column, with the colours of its theme. Change the theme and every diagram in the book changes with it.
+
+````markdown
+```mermaid {caption="How an order is handled" #fig:order}
+flowchart TD
+  A[Order received] --> B{In stock?}
+  B -->|yes| C[Pack and ship]
+  B -->|no| D[Order from supplier]
+  D --> C
+```
+````
+
+Postext draws diagrams itself, with its own layout engine: there is no browser, no Mermaid runtime and no extra download. The drawing is vector in every output (canvas, HTML, PDF, EPUB), so it stays sharp at any zoom and in print.
+
+## What can be drawn
+
+<table>
+  <thead>
+    <tr>
+      <th>Mermaid type</th>
+      <th>First line</th>
+      <th>What it draws</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Flowchart</td><td><code>flowchart TD</code>, <code>graph LR</code></td><td>Boxes in every Mermaid shape, arrows with labels, chained and fanned edges, subgraphs</td></tr>
+    <tr><td>Sequence</td><td><code>sequenceDiagram</code></td><td>Participants and actors, messages, activations, notes, <code>loop</code>, <code>alt</code>, <code>opt</code>, <code>par</code> and <code>critical</code> fragments, autonumber</td></tr>
+    <tr><td>State</td><td><code>stateDiagram-v2</code></td><td>States, start and end, composite states, choices, forks and joins, notes</td></tr>
+    <tr><td>Class</td><td><code>classDiagram</code></td><td>Classes with members, relations with cardinalities, namespaces, annotations</td></tr>
+    <tr><td>Entity–relationship</td><td><code>erDiagram</code></td><td>Entities with attributes and keys, crow's-foot relations</td></tr>
+    <tr><td>Pie</td><td><code>pie</code></td><td>Slices with their share, in the language of the book (<code>52 %</code> in Spanish, <code>52%</code> in English)</td></tr>
+    <tr><td>XY chart</td><td><code>xychart-beta</code></td><td>Bar and line series on a numbered axis</td></tr>
+    <tr><td>Quadrant</td><td><code>quadrantChart</code></td><td>Four quadrants with points and axis labels</td></tr>
+  </tbody>
+</table>
+
+A diagram of another Mermaid type (Gantt, timeline, mind map, Git graph and the rest) is not drawn yet: it prints as an empty box and a warning names its type. Mark the fence `{listing}` to print its source as code instead.
+
+## Writing a diagram
+
+A fenced block whose language is `mermaid` becomes a diagram. Attributes in braces after the language set how it is placed, the same as for other resources:
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>caption="…"</code></td><td>A caption. A diagram with a caption is a numbered figure (or the type <code>diagrams.resourceType</code> names) and floats as figures do</td></tr>
+    <tr><td><code>#fig:id</code> or <code>id=…</code></td><td>The id <code>:ref</code> cites it by. Without one, the id is made from its source</td></tr>
+    <tr><td><code>type=…</code></td><td>Number it with another resource type (<code>type=scheme</code>)</td></tr>
+    <tr><td><code>placement=…</code></td><td><code>here</code>, <code>top</code>, <code>bottom</code>, <code>auto</code> or <code>paragraph</code>, as for any resource</td></tr>
+    <tr><td><code>size=page</code></td><td>Span the whole text block instead of one column</td></tr>
+    <tr><td><code>width=60%</code></td><td>A share of the column, or a length (<code>8cm</code>)</td></tr>
+    <tr><td><code>align=…</code></td><td><code>left</code>, <code>center</code> or <code>right</code> when narrower than the column</td></tr>
+    <tr><td><code>alt="…"</code></td><td>The text a screen reader says. Without one, Postext writes a description from the diagram (its boxes and arrows, its slices and their values)</td></tr>
+    <tr><td><code>theme=…</code></td><td>Draw this diagram in another theme</td></tr>
+    <tr><td><code>listing</code></td><td>Keep the block as code: it prints as a code listing, not a drawing</td></tr>
+  </tbody>
+</table>
+
+A diagram without a caption is not numbered and stays where it is written, like a picture with `placement: here`.
+
+````markdown
+See how the request travels in :ref[fig:login].
+
+```mermaid {caption="Signing in" #fig:login size=page}
+sequenceDiagram
+  autonumber
+  Browser->>Server: POST /login
+  Server->>Database: look up user
+  Database-->>Server: user row
+  Server-->>Browser: session cookie
+```
+````
+
+A diagram can also be stored in the book's resources, like a picture or a table: a resource of `kind: 'diagram'` with `diagram: { format: 'mermaid', source, theme? }`, placed with a `::resource` line. Its caption, numbering and placement are the resource's own.
+
+## Fitting the column
+
+A diagram is drawn at the size its words give it, set at the size of the body text. With `diagrams.fit: 'column'` (the default), a diagram wider than its column is scaled down to it. Below `diagrams.minScale` (0.75) a warning says so: span the page with `size=page`, split the diagram in two, or turn it the other way (`flowchart TD` instead of `LR`). `fit: 'natural'` keeps every diagram at its own size.
+
+`diagrams.print` sets the smallest stroke (`minStrokeWidth`, 0.25 pt) and the smallest text (`minTextSize`, 6 pt) a diagram may print at once scaled. Below either, a warning says which.
+
+## The look of a diagram
+
+Every key of the look is laid in layers, and each layer keeps what it does not set from the one below:
+
+1. The **theme**, `diagrams.theme`. The built-in themes are `book` (the default: the book's body font, its text colour, thin lines, no fills), `classic`, `ink` (black lines only, for one-colour print), `blueprint` and `sketch` (hand-drawn lines, the same on every build). Mermaid's own themes are there too, as `mermaid-default`, `mermaid-neutral`, `mermaid-dark`, `mermaid-forest` and `mermaid-base`, for books that want diagrams to look as they do on a web page.
+2. The book's own settings in `diagrams`: `font`, `node`, `edge`, `group`, `note`, `spacing`, `textColor`, `background` and `palette`.
+3. The settings for one type of diagram, in `diagrams.types.flowchart`, `diagrams.types.pie` and the rest.
+
+```json
+"diagrams": {
+  "theme": "book",
+  "font": { "family": "body", "size": { "value": 0.85, "unit": "em" } },
+  "node": { "fill": { "hex": "#f4f1ea", "model": "hex" }, "radius": { "value": 2, "unit": "pt" } },
+  "edge": { "routing": "orthogonal", "arrowHead": "open" },
+  "types": {
+    "sequence": { "edge": { "routing": "straight" } },
+    "pie": { "palette": [{ "hex": "#1f3a5f", "model": "hex" }, { "hex": "#c97b2a", "model": "hex" }] }
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>What it sets</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>font</code></td><td><code>family</code> (<code>body</code> for the body text's face, <code>mono</code> for the code listings', or any family of the book), <code>size</code>, <code>labelSize</code>, <code>titleSize</code>, <code>weight</code>, <code>titleWeight</code></td></tr>
+    <tr><td><code>node</code></td><td>Boxes: <code>fill</code> (or <code>none</code>), <code>stroke</code>, <code>strokeWidth</code>, <code>radius</code>, <code>paddingX</code>, <code>paddingY</code>, <code>maxWidth</code> before a label wraps, <code>textColor</code>, <code>shadow</code>, <code>dash</code></td></tr>
+    <tr><td><code>edge</code></td><td>Lines: <code>color</code>, <code>width</code>, <code>routing</code> (<code>orthogonal</code>, <code>spline</code> or <code>straight</code>), <code>cornerRadius</code>, <code>arrowHead</code> (<code>filled</code>, <code>open</code> or <code>line</code>), <code>capSize</code>, <code>labelBackground</code>, <code>textColor</code></td></tr>
+    <tr><td><code>group</code></td><td>Subgraphs, composite states, namespaces and fragments: <code>fill</code>, <code>stroke</code>, <code>strokeWidth</code>, <code>textColor</code>, <code>padding</code>, <code>radius</code>, <code>dash</code>, <code>titleAlign</code></td></tr>
+    <tr><td><code>note</code></td><td>Notes: <code>fill</code>, <code>stroke</code>, <code>textColor</code></td></tr>
+    <tr><td><code>spacing</code></td><td><code>node</code> (between boxes in a row) and <code>rank</code> (between rows)</td></tr>
+    <tr><td><code>textColor</code>, <code>background</code></td><td>The colour of titles and axes, and a ground behind the whole diagram</td></tr>
+    <tr><td><code>palette</code></td><td>The colours of pie slices and chart series, in order</td></tr>
+  </tbody>
+</table>
+
+When `diagramStyle.singleInk` is on, diagrams are drawn in tints of that one ink like every other drawing in the book.
+
+### Themes of the book's own
+
+`diagramThemes` adds themes. Each starts from another (`extends`, default `book`) and sets only what differs; pick it with `diagrams.theme` or with `theme=…` on one fence.
+
+```json
+"diagramThemes": [
+  {
+    "id": "handout",
+    "name": "Handout",
+    "extends": "sketch",
+    "grid": { "color": { "hex": "#dde3ea", "model": "hex" }, "step": { "value": 4, "unit": "mm" } },
+    "node": { "fill": "none" }
+  }
+]
+```
+
+A theme can also carry `sketch`, `grid`, `classes`, `types` and `sourceStyles`.
+
+### Classes: colour by meaning
+
+A diagram names a class (`A:::critical`, `class A,B critical` or a `classDef critical` line); the book gives the class its look in `diagrams.classes`. The colours stay with the book, so the same diagram prints right in a one-colour edition and a four-colour one.
+
+```json
+"diagrams": {
+  "classes": [
+    { "id": "critical", "name": "Critical step", "node": { "stroke": { "hex": "#b3261e", "model": "hex" }, "fontWeight": 600 } },
+    { "id": "optional", "edge": { "dash": true } }
+  ]
+}
+```
+
+A class sets on boxes `fill`, `stroke`, `strokeWidth`, `textColor`, `dash` and `fontWeight`, and on lines `color`, `width` and `dash`.
+
+### Colours written in the diagram
+
+Mermaid lets a diagram set its own colours: `style A fill:#f9f`, the colours of a `classDef`, the `%%{init}%%` header. `diagrams.sourceStyles` decides what happens to them:
+
+- `classes` (the default): class names are kept and take the look the book gives them; colours written in the diagram are left out, with a warning, so a diagram copied from elsewhere does not bring its own palette into the book.
+- `ignore`: they are left out without a warning.
+- `honour`: they are drawn as written.
+
+## Turning it off
+
+`diagrams.enabled: false` prints every `mermaid` block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams.
+
+## Warnings
+
+Each problem is a `diagram` warning with the diagram's id and a `problem`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>When</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>syntaxError</code></td><td>A line could not be read and was left out, or nothing could be read at all</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>A Mermaid type Postext does not draw yet</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>Colours written in the diagram were left out (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>unknownClass</code></td><td>A class no <code>diagrams.classes</code> entry styles</td></tr>
+    <tr><td><code>unknownTheme</code></td><td>A <code>theme=…</code> that is neither built in nor in <code>diagramThemes</code></td></tr>
+    <tr><td><code>chartDataMissing</code></td><td>A chart with no values</td></tr>
+    <tr><td><code>scaled</code></td><td>Scaled below <code>diagrams.minScale</code> to fit its column</td></tr>
+    <tr><td><code>hairline</code>, <code>textTooSmall</code></td><td>Strokes or words under <code>diagrams.print</code> once scaled</td></tr>
+  </tbody>
+</table>
+
+## In the Sandbox
+
+The settings live in **Figures → Diagrams**, **Diagram classes** and **Diagram themes**. Every field shows what the theme gives until you set it, and the look of one type of diagram is set by picking the type at the foot of the Diagrams section.
+
+## For developers
+
+`renderDiagram(source, options)` draws a Mermaid source to an SVG and the items Postext paints; `parseMermaid` returns the model; `describeDiagram` the text description used as alt text; `diagramLookOf(config, type, theme)` the look a diagram takes under a configuration. `DIAGRAM_THEME_IDS` lists the built-in themes and `MERMAID_TYPES` the Mermaid types that are drawn.
+
+## Limits of this version
+
+- Only the Mermaid types in the table above are drawn.
+- Diagrams are drawn once, as print drawings: no animation, no clicking through, no editing by dragging.
+- The layout is Postext's own. It follows Mermaid's direction, order and groups, but boxes do not land in exactly the place Mermaid's web renderer puts them.
+- A diagram is never split across columns or pages. Keep a tall one to a page, or split it in two.

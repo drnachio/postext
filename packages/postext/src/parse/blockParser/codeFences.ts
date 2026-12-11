@@ -5,11 +5,14 @@ import { closesCodeFence } from '../codeFence.js';
 import { isBlankLine } from '../edges.js';
 import { readCodeInfo, slotOf, indentedCodeCut } from '../blockParser.js';
 import { SCORE_LANGUAGES } from '../../music/types.js';
+import { DIAGRAM_FENCE_LANGUAGES, diagramFenceId } from '../diagramFence.js';
 import type { ParseState } from './parseState.js';
 
 /** What createCodeParsing takes from the pass. */
 export interface CodeParsingDeps {
   scores: boolean;
+  /** Read diagram fences as diagrams (#1958). */
+  diagrams: boolean;
   blocks: ContentBlock[];
   issues: ParseIssue[];
   rawLines: string[];
@@ -21,8 +24,9 @@ export interface CodeParsingDeps {
 
 export function createCodeParsing(deps: CodeParsingDeps) {
   const {
-    scores, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
+    scores, diagrams, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
   } = deps;
+  const diagramIds = new Map<string, number>();
   /**
    * A code block (#624) of source lines `from` … `to - 1`, each cut at
    * `cuts[k]` characters from its start (the fence's indentation, the four
@@ -91,6 +95,26 @@ export function createCodeParsing(deps: CodeParsingDeps) {
         text: '',
         spans: [],
         score: { format: scoreFormat, source: code.code!.lines.join('\n'), attrs: info.attrs },
+        sourceStart: srcStart,
+        sourceEnd: srcEnd,
+        sourceMap: [],
+      });
+      return end + 1;
+    }
+    // A fence in a diagram language is a diagram (#1958), unless it asks
+    // to stay a listing.
+    const diagramFormat = diagrams && info.lang !== undefined && closed && info.attrs.listing === undefined
+      ? DIAGRAM_FENCE_LANGUAGES[info.lang]
+      : undefined;
+    if (diagramFormat) {
+      const source = code.code!.lines.join('\n');
+      const id = diagramFenceId(source, info.attrs, diagramIds);
+      blocks.push({
+        type: 'resourceBlock',
+        text: '',
+        spans: [],
+        resourceId: id,
+        diagram: { format: diagramFormat, id, source, attrs: info.attrs },
         sourceStart: srcStart,
         sourceEnd: srcEnd,
         sourceMap: [],

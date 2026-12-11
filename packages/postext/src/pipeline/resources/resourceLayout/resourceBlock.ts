@@ -2,6 +2,8 @@
 // block, the upright layout of a rotated one, and moving it sideways
 // (#1276: split out of resourceLayout.ts).
 import { layoutScoreResource } from '../scoreBlocks.js';
+import { layoutDiagramResource } from '../diagramResources.js';
+import { diagramsOf } from '../../../defaults/resources/diagrams.js';
 import { bitmapLayoutSize } from '../../../bitmapResolution.js';
 import { measuringVertically, withMeasureWritingMode } from '../../../measure/vertical.js';
 import { resourceSafeArea, safeAreaHeightRange, safeAreaSource, composeSource, croppedSize, resourceCrop, withinCrop } from '../safeArea.js';
@@ -155,6 +157,12 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
   } else if (resource.kind === 'score' && resource.score) {
     // A music example (#1172): its systems stacked at the column's width.
     scoreBody = layoutScoreResource(resource, resolved, pictureMaxWidth);
+    bodyWidth = scoreBody.width;
+    bodyHeight = scoreBody.height;
+  } else if (resource.kind === 'diagram' && resource.diagram) {
+    // A diagram written as code (#1958): drawn at its own size, scaled down
+    // to the column.
+    scoreBody = layoutDiagramResource(resource, resolved, pictureMaxWidth);
     bodyWidth = scoreBody.width;
     bodyHeight = scoreBody.height;
   } else if (resource.kind === 'table' && resource.table) {
@@ -416,7 +424,7 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
     ? (inside.right ? columnWidth - bodyWidth : 0)
     : !rotate && !aside && picture && bodyWidth < columnWidth
     // A full-page plate stands centred unless it names its side.
-    ? (columnWidth - bodyWidth) * alignFactor(resource.placement?.align ?? resourceType?.defaultPlacement?.align ?? (plateScale !== undefined ? 'center' : undefined))
+    ? (columnWidth - bodyWidth) * alignFactor(resource.placement?.align ?? resourceType?.defaultPlacement?.align ?? (plateScale !== undefined || resource.kind === 'diagram' ? (resource.kind === 'diagram' ? diagramsOf(resolved).align : 'center') : undefined))
     : 0;
   const bodyRect = createBoundingBox(bodyX, bodyY, bodyWidth, bodyHeight);
   // Table cells were laid out with the table's top at y = 0; when the caption

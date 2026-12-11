@@ -3,6 +3,7 @@
 // configuration sets (#1276: split out of configVersion.ts).
 import type { PostextConfig, CjkConfig } from '../../types.js';
 import { markdownHasScore } from '../../music/types.js';
+import { markdownHasDiagram } from '../../diagrams/index.js';
 import { KNOWN_CONTAINERS } from '../../parse/blockParser.js';
 import { codeFenceOpen } from '../../parse/codeFence.js';
 import { isThematicBreak } from '../../parse/gfm/breaks.js';
@@ -505,4 +506,11 @@ function markdownHasGfm(markdown: string): boolean {
 export function mayHaveGfm(content: string | readonly string[] | undefined): boolean {
   if (content === undefined) return true;
   return typeof content === 'string' ? markdownHasGfm(content) : content.some(markdownHasGfm);
+}
+
+/** Whether markdown may hold a diagram fence (```` ```mermaid ````, #1958).
+ *  Unknown content (undefined) may. */
+export function mayHaveDiagramFences(content: string | readonly string[] | undefined): boolean {
+  if (content === undefined) return true;
+  return typeof content === 'string' ? markdownHasDiagram(content) : content.some(markdownHasDiagram);
 }

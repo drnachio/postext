@@ -93,6 +93,7 @@ describe("docs table of contents", () => {
       "cyrillic-layout",
       "comics",
       "music",
+      "diagrams",
       "exercises",
       "composed-pages",
       ...CHAPTER_PAGES["composed-pages"]!,
@@ -140,29 +141,30 @@ describe("docs table of contents", () => {
     }
   });
 
-  it("numbers the pages 1 to 68 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the two guides, the skill, the command line, WebMCP and Integration", () => {
+  it("numbers the pages 1 to 69 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Diagrams, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the two guides, the skill, the command line, WebMCP and Integration", () => {
     expect(docs.map((d) => d.locales.en!.order)).toEqual(docs.map((_, i) => i + 1));
     expect(order("configuration")).toBe(4);
     expect(CONFIGURATION_PAGES.map((slug) => order(slug))).toEqual(CONFIGURATION_PAGES.map((_, i) => 5 + i));
     expect([order("justification"), order("document-format")]).toEqual([25, 26]);
     expect(order("comics")).toBe(36);
     expect(order("music")).toBe(37);
-    expect(order("exercises")).toBe(38);
-    expect(order("composed-pages")).toBe(39);
-    expect(order("special-inks-die-cuts")).toBe(41);
-    expect(order("print-covers")).toBe(42);
+    expect(order("diagrams")).toBe(38);
+    expect(order("exercises")).toBe(39);
+    expect(order("composed-pages")).toBe(40);
+    expect(order("special-inks-die-cuts")).toBe(42);
+    expect(order("print-covers")).toBe(43);
     for (const slug of ["introduction", "architecture", ...CHAPTER_PAGES.architecture!]) {
       expect(docPart(order(slug)!).key, slug).toBe("foundations");
     }
-    for (const slug of ["configuration", ...CONFIGURATION_PAGES, "justification", "document-format", ...CHAPTER_PAGES["document-format"]!, "chinese-layout", "arabic-layout", "japanese-layout", "cyrillic-layout", "comics", "music", "exercises", "composed-pages", ...CHAPTER_PAGES["composed-pages"]!, "special-inks-die-cuts", "print-covers"]) {
+    for (const slug of ["configuration", ...CONFIGURATION_PAGES, "justification", "document-format", ...CHAPTER_PAGES["document-format"]!, "chinese-layout", "arabic-layout", "japanese-layout", "cyrillic-layout", "comics", "music", "diagrams", "exercises", "composed-pages", ...CHAPTER_PAGES["composed-pages"]!, "special-inks-die-cuts", "print-covers"]) {
       expect(docPart(order(slug)!).key, slug).toBe("craft");
     }
     for (const slug of ["contributing", "sandbox", ...CHAPTER_PAGES.sandbox!, ...GUIDE_PAGES, "skill", "command-line", "webmcp", "integration", ...CHAPTER_PAGES.integration!]) {
       expect(docPart(order(slug)!).key, slug).toBe("practice");
     }
-    expect([order("contributing"), order("sandbox"), order("skill"), order("command-line"), order("webmcp")]).toEqual([43, 44, 53, 54, 55]);
-    expect(GUIDE_PAGES.map((slug) => order(slug))).toEqual([50, 51, 52]);
-    expect(["integration", ...CHAPTER_PAGES.integration!].map((slug) => order(slug))).toEqual([56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68]);
+    expect([order("contributing"), order("sandbox"), order("skill"), order("command-line"), order("webmcp")]).toEqual([44, 45, 54, 55, 56]);
+    expect(GUIDE_PAGES.map((slug) => order(slug))).toEqual([51, 52, 53]);
+    expect(["integration", ...CHAPTER_PAGES.integration!].map((slug) => order(slug))).toEqual([57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]);
   });
 
   it("sets the pages of the Configuration reference under its entry page, in every language", () => {

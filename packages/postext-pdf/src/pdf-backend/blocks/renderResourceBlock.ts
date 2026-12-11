@@ -156,7 +156,7 @@ export function renderResourceBlock(
     if (rb.labels) paintFigureLabels(ctx, block, rb, bx, by, fontCache, linkColor, linkRegistry, structure);
   } else if (rb.kind === 'table') {
     renderTable(ctx, rb, bx, by, fontCache, images, linkColor, linkRegistry, owner);
-  } else if (rb.kind === 'score') {
+  } else if (rb.kind === 'score' || rb.kind === 'diagram') {
     // A music example (#1172): its systems down the body, vector.
     tagContent(ctx, owner);
     paintScoreBody(ctx, rb, bx, by, bw);

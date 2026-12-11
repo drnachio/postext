@@ -58,6 +58,9 @@ export type SettingsSectionId =
   | 'captionStyle'
   | 'tableStyle'
   | 'tableStyles'
+  | 'diagrams'
+  | 'diagramClasses'
+  | 'diagramThemes'
   | 'diagramStyle'
   | 'scoreStyle'
   | 'scoreStyles'
@@ -195,6 +198,10 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'captionStyle', group: 'figures', labelKey: 'captionStyleSection', configKeys: ['captionStyle'] },
   { id: 'tableStyle', group: 'figures', labelKey: 'tableStyleSection', configKeys: ['tableStyle'] },
   { id: 'tableStyles', group: 'figures', labelKey: 'tableStylesSection', configKeys: ['tableStyles'] },
+  // Diagrams written as code (#1958): settings and look, classes, themes.
+  { id: 'diagrams', group: 'figures', labelKey: 'diagramsSection', configKeys: ['diagrams'] },
+  { id: 'diagramClasses', group: 'figures', labelKey: 'diagramClassesSection', configKeys: ['diagrams'] },
+  { id: 'diagramThemes', group: 'figures', labelKey: 'diagramThemesSection', configKeys: ['diagramThemes'] },
   { id: 'diagramStyle', group: 'figures', labelKey: 'diagramStyleSection', configKeys: ['diagramStyle'] },
   { id: 'scoreStyle', group: 'figures', labelKey: 'scoreStyleSection', configKeys: ['scoreStyle'] },
   { id: 'scoreStyles', group: 'figures', labelKey: 'scoreStylesSection', configKeys: ['scoreStyles'] },
