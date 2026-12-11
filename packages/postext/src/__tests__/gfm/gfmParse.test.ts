@@ -161,5 +161,14 @@ describe('migration (#1950)', () => {
     expect(migrateConfig({}, 22, { content: 'see <https://x.org>' })).toEqual({ markdown: { compat: 'none' } });
     const plain = {};
     expect(migrateConfig(plain, 22, { content: 'Just text, a - b, and a: b.' })).toBe(plain);
+    // An image or a definition alone on its line pins; a footnote, front
+    // matter and a long run of the same character do not, quickly.
+    expect(migrateConfig({}, 22, { content: '![Map](map.png)' })).toEqual({ markdown: { compat: 'none' } });
+    expect(migrateConfig({}, 22, { content: '[gh]: https://github.com' })).toEqual({ markdown: { compat: 'none' } });
+    expect(migrateConfig(plain, 22, { content: '[^1]: A note.\n\nText.[^1]' })).toBe(plain);
+    expect(migrateConfig(plain, 22, { content: '---\ntitle: T\n---\n\nText.' })).toBe(plain);
+    const t0 = Date.now();
+    for (const run of ['!'.repeat(50000), '['.repeat(50000), '#'.repeat(50000)]) expect(migrateConfig(plain, 22, { content: run })).toBe(plain);
+    expect(Date.now() - t0).toBeLessThan(2000);
   });
 });

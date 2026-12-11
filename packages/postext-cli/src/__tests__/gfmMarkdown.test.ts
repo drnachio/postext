@@ -46,7 +46,8 @@ describe('loose Markdown and the pictures it names', () => {
     expect(bar.kind).toBe('svg');
     expect(bar.svg?.fileId).toBe('resources/img/bar.svg');
     expect(input.resources!.find((r) => r.id === 'map')!.svg?.fileId).toBe('resources/shared/map.svg');
-    expect([...input.files!.keys()].sort()).toEqual(['resources/img/bar.svg', 'resources/shared/map.svg']);
+    const files = input.files!;
+    expect((files instanceof Map ? [...files.keys()] : Object.keys(files)).sort()).toEqual(['resources/img/bar.svg', 'resources/shared/map.svg']);
   });
 
   it('leaves a picture a --resources folder already gives', async () => {

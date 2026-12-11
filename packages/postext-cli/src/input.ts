@@ -256,8 +256,8 @@ function looseResources(dir: string): { resources: Resource[]; files: Map<string
 
 /** An image's address in Markdown (#1950): `![alt](src "title")` or a
  *  link definition `[id]: src` an image may name. */
-const IMAGE_SRC_RE = /!\[[^\]]*\]\(\s*<?([^\s)>]+)/g;
-const DEFINITION_SRC_RE = /^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)/gm;
+const IMAGE_SRC_RE = /!\[[^\]\n]*\]\(\s*<?([^\s)>]+)/g;
+const DEFINITION_SRC_RE = /^ {0,3}\[[^\]\n]+\]:\s*<?([^\s>]+)/gm;
 
 /**
  * The pictures loose Markdown names by their path (#1950), the way GitHub
@@ -274,7 +274,8 @@ function markdownPictures(mdFiles: readonly string[], resources: Resource[], fil
     const srcs = [...text.matchAll(IMAGE_SRC_RE), ...text.matchAll(DEFINITION_SRC_RE)].map((m) => m[1]!);
     for (const src of srcs) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//')) continue;
-      let path = src.replace(/[?#].*$/, '');
+      const cut = src.search(/[?#]/);
+      let path = cut >= 0 ? src.slice(0, cut) : src;
       try {
         path = decodeURI(path);
       } catch {

@@ -103,7 +103,12 @@ export function normalizeGfm(markdown: string, resources: readonly Resource[] = 
   let text = body;
   for (const e of edits) text = text.slice(0, e.start) + e.text + text.slice(e.end);
   // No run of more than one blank line where definitions were taken out.
-  if (defs.lines.size > 0) text = text.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n');
+  if (defs.lines.size > 0) {
+    text = text.replace(/\n{3,}/g, '\n\n');
+    let end = text.length;
+    while (end > 0 && text[end - 1] === '\n') end--;
+    if (end < text.length) text = `${text.slice(0, end)}\n`;
+  }
   return {
     markdown: markdown.slice(0, fm.contentOffset) + text,
     resources: out,

@@ -15,7 +15,9 @@ import { UNNUMBERED_RESOURCE_TYPE_ID } from '../../defaults/resources/resourceTy
 /** The address an image names, as files are matched: no `./` in front,
  *  no query or fragment, percent-escapes read. */
 function normalizeSrc(src: string): string {
-  let s = src.trim().replace(/[?#].*$/, '');
+  let s = src.trim();
+  const cut = s.search(/[?#]/);
+  if (cut >= 0) s = s.slice(0, cut);
   try {
     s = decodeURI(s);
   } catch {
