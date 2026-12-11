@@ -3,21 +3,21 @@
   "slug": "symbol-font-for-logic",
   "sourceHash": "26a443fa84072ec47585b36d6524919ecb84e3af7694fa7d487024e169e7d54e",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.119.2",
+    "postextPdf": "1.119.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:08.012Z",
+  "capturedAt": "2026-12-11T14:05:03.914Z",
   "variants": {
     "en": {
       "hash8": "fb866115",
       "vdtHash": "1e2c08526c02c6c47a0ffc7699eadbb76a4f7ea9",
       "timings": {
-        "importMs": 1501,
-        "fontsMs": 25,
-        "buildMs": 33,
-        "totalMs": 3249,
+        "importMs": 589,
+        "fontsMs": 26,
+        "buildMs": 20,
+        "totalMs": 1502,
         "builds": 2
       },
       "specimen": {
@@ -128,6 +128,26 @@
             "hash": "9c0c8f195aff88e3",
             "lines": "09a8c7ff0ed9145f"
           }
+        ],
+        "warnings": [
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt"
         ]
       },
       "detected": {
@@ -358,16 +378,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -384,10 +394,10 @@
       "hash8": "02932e75",
       "vdtHash": "066b45e7f2e989c56dd5bc40c4606fb531671a75",
       "timings": {
-        "importMs": 1711,
-        "fontsMs": 27,
-        "buildMs": 19,
-        "totalMs": 3456,
+        "importMs": 569,
+        "fontsMs": 25,
+        "buildMs": 17,
+        "totalMs": 1489,
         "builds": 2
       },
       "specimen": {
@@ -498,6 +508,26 @@
             "hash": "7d9f602e418fddca",
             "lines": "7a41d82fcbe1cd7f"
           }
+        ],
+        "warnings": [
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt"
         ]
       },
       "detected": {
@@ -727,16 +757,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
