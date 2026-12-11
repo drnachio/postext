@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "markdown-from-other-tools",
-  "sourceHash": "673dbdbac3cbcce02c3c7c6daea15fa96fab49f3be0460d0ecdf5f0d8566f3bc",
+  "sourceHash": "d5608176b4fc8a49227969aeb5b792d4df075e87b487e7239bff2251579c3791",
   "engine": {
     "postext": "1.119.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T08:17:09.714Z",
+  "capturedAt": "2026-12-11T08:46:21.353Z",
   "variants": {
     "en": {
-      "hash8": "ad6c3855",
-      "vdtHash": "7f2359ffb635de4db663073f0f17932fee8be92f",
+      "hash8": "37e0bfc3",
+      "vdtHash": "be0969555107740b3ef8060aef1639b10845dbdd",
       "timings": {
-        "importMs": 1628,
-        "fontsMs": 362,
-        "buildMs": 34,
-        "totalMs": 3199,
-        "builds": 2
+        "importMs": 2156,
+        "fontsMs": 571,
+        "buildMs": 129,
+        "totalMs": 3587,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -49,7 +49,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87346,
+          "bytes": 87374,
           "alt": "Opening page 1: Veleta."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65926,
+          "bytes": 65914,
           "alt": "Page 2: Quick start. Figure 1.1. Air temperature on the school roof, 14 March 2025, from the temp column."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34878,
+          "bytes": 34888,
           "alt": "Page 3: Licence. Table 1.1. Power drawn by the station at 5 V, measured over a week in February."
         }
       ],
@@ -99,11 +99,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 163235,
+        "bytes": 163231,
         "chapters": [
           {
             "pages": 3,
-            "hash": "505c66eb4acebe7f",
+            "hash": "d04193deda9768e8",
             "lines": "13886a58792f45a8"
           }
         ],
@@ -345,6 +345,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ca, fr, de, it, pt, el, ru, zh, ja, ar"
@@ -358,14 +363,14 @@
       }
     },
     "es": {
-      "hash8": "79c1994e",
-      "vdtHash": "530a46acabffb9e779ff3cb957428a0be4c7cf64",
+      "hash8": "10ec63c7",
+      "vdtHash": "d6e15dae0161b363e2b21363aede6c8d4b7a8e4f",
       "timings": {
-        "importMs": 1831,
-        "fontsMs": 171,
-        "buildMs": 30,
-        "totalMs": 3059,
-        "builds": 2
+        "importMs": 2159,
+        "fontsMs": 571,
+        "buildMs": 123,
+        "totalMs": 3541,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -397,7 +402,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97458,
+          "bytes": 97510,
           "alt": "Página de apertura 1: Veleta."
         },
         {
@@ -408,7 +413,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 73850,
+          "bytes": 73900,
           "alt": "Página 2: Primeros pasos. Figura 1.1. Temperatura del aire en la azotea del instituto, 14 de marzo de 2025, de la columna temp."
         },
         {
@@ -419,7 +424,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 35832,
+          "bytes": 35848,
           "alt": "Página 3: Licencia. Tabla 1.1. Consumo de la estación a 5 V, medido durante una semana de febrero."
         }
       ],
@@ -447,11 +452,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108851,
+        "bytes": 108863,
         "chapters": [
           {
             "pages": 3,
-            "hash": "d5a671da63937194",
+            "hash": "2f5766588ce017d2",
             "lines": "29773840a3087b48"
           }
         ],
@@ -693,6 +698,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ca, fr, de, it, pt, el, ru, zh, ja, ar"
@@ -706,14 +716,14 @@
       }
     },
     "ca": {
-      "hash8": "b1b8b75f",
-      "vdtHash": "ba607b1ea61e4e561de23d04828f923a03a50724",
+      "hash8": "91d78e5a",
+      "vdtHash": "7e7824702dea86e79adf4d5571fb3868b7260526",
       "timings": {
-        "importMs": 1713,
-        "fontsMs": 280,
-        "buildMs": 43,
-        "totalMs": 3146,
-        "builds": 2
+        "importMs": 2155,
+        "fontsMs": 571,
+        "buildMs": 135,
+        "totalMs": 3589,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -745,7 +755,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 95372,
+          "bytes": 95340,
           "alt": "Pàgina d'obertura 1: Veleta."
         },
         {
@@ -756,7 +766,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72800,
+          "bytes": 72814,
           "alt": "Pàgina 2: Primers passos. Figura 1.1. Temperatura de l'aire al terrat de l'institut, 14 de març de 2025, de la columna temp."
         },
         {
@@ -767,7 +777,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37182,
+          "bytes": 37156,
           "alt": "Pàgina 3: Llicència. Taula 1.1. Consum de l'estació a 5 V, mesurat durant una setmana de febrer."
         }
       ],
@@ -795,11 +805,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108851,
+        "bytes": 108849,
         "chapters": [
           {
             "pages": 3,
-            "hash": "7ba4ab4f2d06e699",
+            "hash": "b3ed18b22284fe80",
             "lines": "a9bb863a429edab2"
           }
         ],
@@ -1029,7 +1039,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.76
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
@@ -1051,6 +1061,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ca, en, es, fr, de, it, pt, el, ru, zh, ja, ar"
@@ -1064,14 +1079,14 @@
       }
     },
     "zh": {
-      "hash8": "1e5327d8",
-      "vdtHash": "a2866a9deb2e6655a67d5ed409cb3e402e0e753d",
+      "hash8": "2a7cd44a",
+      "vdtHash": "0fc3fc931c6312ddafdaee24635c6d66e4c1f0f7",
       "timings": {
-        "importMs": 770,
-        "fontsMs": 3548,
-        "buildMs": 51,
-        "totalMs": 5392,
-        "builds": 2
+        "importMs": 852,
+        "fontsMs": 2342,
+        "buildMs": 121,
+        "totalMs": 4054,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -1103,7 +1118,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 67252,
+          "bytes": 67216,
           "alt": "章首页，第 1 页：Veleta。"
         },
         {
@@ -1114,7 +1129,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 49734,
+          "bytes": 49722,
           "alt": "第 2 页：快速上手。图 1-1. 学校楼顶的气温，2025年3月14日，取自temp列。"
         },
         {
@@ -1125,7 +1140,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37708,
+          "bytes": 37744,
           "alt": "第 3 页：许可证。表 1-1. 气象站在5 V下的耗电，二月份连续测量一周。"
         }
       ],
@@ -1153,11 +1168,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 161235,
+        "bytes": 161249,
         "chapters": [
           {
             "pages": 3,
-            "hash": "799231b272b85764",
+            "hash": "37044efbb992de9b",
             "lines": "392258725b2bf61a"
           }
         ],
@@ -1401,6 +1416,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: zh, en, es, ca, fr, de, it, pt, el, ru, ja, ar"
@@ -1414,14 +1434,14 @@
       }
     },
     "ar": {
-      "hash8": "b4fcb32d",
-      "vdtHash": "10f345a9bdaf2546731b199b93557dcb644cce17",
+      "hash8": "b5a58b85",
+      "vdtHash": "e081eaea6e0278dee2d45a4f01ebc6abe7da10a0",
       "timings": {
-        "importMs": 979,
-        "fontsMs": 94,
-        "buildMs": 40,
-        "totalMs": 2082,
-        "builds": 2
+        "importMs": 991,
+        "fontsMs": 1444,
+        "buildMs": 121,
+        "totalMs": 4144,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -1453,7 +1473,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 64182,
+          "bytes": 64176,
           "alt": "صفحة الافتتاح 1: Veleta."
         },
         {
@@ -1464,7 +1484,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41884,
+          "bytes": 41826,
           "alt": "الصفحة 2: البدء السريع. شكل 1-1. حرارة الهواء على سطح المدرسة يوم 14 مارس 2025، من عمود temp."
         },
         {
@@ -1475,7 +1495,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62212,
+          "bytes": 62290,
           "alt": "الصفحة 3: الطاقة. جدول 1-1. استهلاك المحطة عند 5 V، مقيسًا على مدى أسبوع من فبراير."
         },
         {
@@ -1486,7 +1506,7 @@
           "h": 1424,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 25580,
+          "bytes": 25568,
           "alt": "الصفحة 4: الترخيص."
         }
       ],
@@ -1519,11 +1539,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 162259,
+        "bytes": 162267,
         "chapters": [
           {
             "pages": 4,
-            "hash": "95f733b7ad9166cd",
+            "hash": "814782394cd3cdfb",
             "lines": "d416ff20c244933a"
           }
         ],
@@ -1781,14 +1801,14 @@
       }
     },
     "ja": {
-      "hash8": "81aaa10a",
-      "vdtHash": "fea216a820f5e04a75298e5de2d30f37081f9ba9",
+      "hash8": "a717f8e1",
+      "vdtHash": "6fa96e44233835d59f601685257e8270c577385b",
       "timings": {
-        "importMs": 809,
-        "fontsMs": 5169,
-        "buildMs": 34,
-        "totalMs": 7416,
-        "builds": 2
+        "importMs": 1233,
+        "fontsMs": 1973,
+        "buildMs": 168,
+        "totalMs": 4003,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -1820,7 +1840,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69650,
+          "bytes": 69688,
           "alt": "章扉、1ページ：Veleta。"
         },
         {
@@ -1831,7 +1851,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57436,
+          "bytes": 57410,
           "alt": "2ページ：クイックスタート。図1-1 学校の屋上の気温、2025年3月14日、temp列から。"
         },
         {
@@ -1842,7 +1862,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 52380,
+          "bytes": 52408,
           "alt": "3ページ：校正。表1-1 5 Vでの観測装置の消費電力。2月に1週間測定。"
         }
       ],
@@ -1870,11 +1890,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 163107,
+        "bytes": 163119,
         "chapters": [
           {
             "pages": 3,
-            "hash": "1ddce8abcb2b0e99",
+            "hash": "986306614b110bf3",
             "lines": "4937997615c23184"
           }
         ],
@@ -2118,6 +2138,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ja, en, es, ca, fr, de, it, pt, el, ru, zh, ar"
@@ -2131,14 +2156,14 @@
       }
     },
     "pt": {
-      "hash8": "c9fe4098",
-      "vdtHash": "d9b0ff47869e38b226110651f986d5305d0802d8",
+      "hash8": "2cfda557",
+      "vdtHash": "398c339a96cfa01a3bad6d580d4b964d00b5566a",
       "timings": {
-        "importMs": 636,
-        "fontsMs": 220,
-        "buildMs": 28,
-        "totalMs": 2321,
-        "builds": 2
+        "importMs": 1524,
+        "fontsMs": 82,
+        "buildMs": 127,
+        "totalMs": 2636,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -2170,7 +2195,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98454,
+          "bytes": 98428,
           "alt": "Página de abertura 1: Veleta."
         },
         {
@@ -2181,7 +2206,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 73768,
+          "bytes": 73762,
           "alt": "Página 2: Primeiros passos. Figura 1.1. Temperatura do ar no telhado da escola, 14 de março de 2025, da coluna temp."
         },
         {
@@ -2192,7 +2217,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 36276,
+          "bytes": 36296,
           "alt": "Página 3: Licença. Tabela 1.1. Consumo da estação em 5 V, medido durante uma semana de fevereiro."
         }
       ],
@@ -2220,11 +2245,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108816,
+        "bytes": 108804,
         "chapters": [
           {
             "pages": 3,
-            "hash": "2bdcbb6f39fa6cd7",
+            "hash": "f39e183f97d54061",
             "lines": "6aaca49ae7e2766c"
           }
         ],
@@ -2466,6 +2491,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: pt, en, es, ca, fr, de, it, el, ru, zh, ja, ar"
@@ -2479,14 +2509,14 @@
       }
     },
     "fr": {
-      "hash8": "9dbee895",
-      "vdtHash": "9a811f21b82e3d5452ebf88e0f123bb9aa91d1a7",
+      "hash8": "9a478ddf",
+      "vdtHash": "809d7d71529b098d11204a4ab8ad891f5add98eb",
       "timings": {
-        "importMs": 840,
-        "fontsMs": 925,
-        "buildMs": 28,
-        "totalMs": 2581,
-        "builds": 2
+        "importMs": 2011,
+        "fontsMs": 97,
+        "buildMs": 166,
+        "totalMs": 3220,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -2518,7 +2548,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105032,
+          "bytes": 104124,
           "alt": "Page d’ouverture 1 : Veleta."
         },
         {
@@ -2529,7 +2559,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75242,
+          "bytes": 75176,
           "alt": "Page 2 : Démarrage rapide. Figure 1.1. Température de l’air sur le toit du lycée, 14 mars 2025, d’après la colonne temp."
         },
         {
@@ -2540,7 +2570,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 39014,
+          "bytes": 38980,
           "alt": "Page 3 : Licence. Tableau 1.1. Consommation de la station sous 5 V, mesurée pendant une semaine de février."
         }
       ],
@@ -2568,11 +2598,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109088,
+        "bytes": 109092,
         "chapters": [
           {
             "pages": 3,
-            "hash": "f02cefabad94928d",
+            "hash": "95bf96a1d0ab7401",
             "lines": "c8cdcfd35b4c0145"
           }
         ],
@@ -2802,7 +2832,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.88
+          "worst": 1.89
         },
         "raggedLines": {
           "count": 0
@@ -2812,6 +2842,11 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2827,14 +2862,14 @@
       }
     },
     "de": {
-      "hash8": "f636d34d",
-      "vdtHash": "2edaee1c28712aad00b6952bca8b1efd1584714a",
+      "hash8": "45b0a63a",
+      "vdtHash": "419b2981611cbba17e7d8357b46907377a296094",
       "timings": {
-        "importMs": 1458,
-        "fontsMs": 77,
-        "buildMs": 26,
-        "totalMs": 2522,
-        "builds": 2
+        "importMs": 2008,
+        "fontsMs": 108,
+        "buildMs": 165,
+        "totalMs": 3192,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -2866,7 +2901,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105948,
+          "bytes": 105976,
           "alt": "Kapitelauftakt, Seite 1: Veleta."
         },
         {
@@ -2877,7 +2912,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 76384,
+          "bytes": 76402,
           "alt": "Seite 2: Schnellstart. Abbildung 1.1. Lufttemperatur auf dem Schuldach am 14. März 2025, aus der Spalte temp."
         },
         {
@@ -2888,7 +2923,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 40016,
+          "bytes": 40000,
           "alt": "Seite 3: Lizenz. Tabelle 1.1. Stromaufnahme der Station bei 5 V, gemessen über eine Woche im Februar."
         }
       ],
@@ -2920,7 +2955,7 @@
         "chapters": [
           {
             "pages": 3,
-            "hash": "af1fcb45349c3c7d",
+            "hash": "342c92ac6dc322aa",
             "lines": "2d1c9c5bfe3d9569"
           }
         ],
@@ -3167,6 +3202,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: de, en, es, ca, fr, it, pt, el, ru, zh, ja, ar"
@@ -3180,14 +3220,14 @@
       }
     },
     "it": {
-      "hash8": "5c87aa38",
-      "vdtHash": "445e91eff7d98c9ae48a400293c50c13cb733d1d",
+      "hash8": "72797844",
+      "vdtHash": "7995671befd09b503af25dfca999f013fe139c4d",
       "timings": {
-        "importMs": 1430,
-        "fontsMs": 73,
-        "buildMs": 29,
-        "totalMs": 2424,
-        "builds": 2
+        "importMs": 2023,
+        "fontsMs": 98,
+        "buildMs": 136,
+        "totalMs": 3026,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -3219,7 +3259,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98902,
+          "bytes": 98914,
           "alt": "Pagina d’apertura 1: Veleta."
         },
         {
@@ -3230,7 +3270,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70968,
+          "bytes": 70998,
           "alt": "Pagina 2: Per cominciare. Figura 1.1. Temperatura dell’aria sul tetto della scuola, 14 marzo 2025, dalla colonna temp."
         },
         {
@@ -3241,7 +3281,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37718,
+          "bytes": 37732,
           "alt": "Pagina 3: Licenza. Tabella 1.1. Consumo della stazione a 5 V, misurato per una settimana di febbraio."
         }
       ],
@@ -3269,11 +3309,11 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108737,
+        "bytes": 108733,
         "chapters": [
           {
             "pages": 3,
-            "hash": "faeaadb4b91aebd4",
+            "hash": "6ee7ff7364c2064f",
             "lines": "38a5eeba03919400"
           }
         ],
@@ -3520,6 +3560,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: it, en, es, ca, fr, de, pt, el, ru, zh, ja, ar"
@@ -3533,14 +3578,14 @@
       }
     },
     "el": {
-      "hash8": "30351e17",
-      "vdtHash": "1adb54561ac8c4a06732f78ada2d50e6bdc9335f",
+      "hash8": "4abd3ecc",
+      "vdtHash": "a7edcac18d663f2f5b79f08fa8128081f4ee31b5",
       "timings": {
-        "importMs": 988,
-        "fontsMs": 119,
-        "buildMs": 31,
-        "totalMs": 2285,
-        "builds": 2
+        "importMs": 1519,
+        "fontsMs": 169,
+        "buildMs": 145,
+        "totalMs": 2628,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -3572,7 +3617,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105580,
+          "bytes": 105350,
           "alt": "Εναρκτήρια σελίδα 1: Veleta."
         },
         {
@@ -3583,7 +3628,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 77654,
+          "bytes": 77596,
           "alt": "Σελίδα 2: Γρήγορη εκκίνηση. Εικόνα 1.1. Θερμοκρασία αέρα στην ταράτσα του σχολείου, 14 Μαρτίου 2025, από τη στήλη temp."
         },
         {
@@ -3594,7 +3639,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 41476,
+          "bytes": 41472,
           "alt": "Σελίδα 3: Άδεια. Πίνακας 1.1. Κατανάλωση του σταθμού στα 5 V, μετρημένη επί μία εβδομάδα του Φεβρουαρίου."
         }
       ],
@@ -3622,12 +3667,12 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109231,
+        "bytes": 109247,
         "chapters": [
           {
             "pages": 3,
-            "hash": "716c69df11011e0b",
-            "lines": "b06f0003830495fd"
+            "hash": "62ad54c4a5e4d15a",
+            "lines": "98178fb177dc95e7"
           }
         ],
         "warnings": [
@@ -3868,6 +3913,11 @@
             "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: el, en, es, ca, fr, de, it, pt, ru, zh, ja, ar"
@@ -3884,10 +3934,10 @@
       "hash8": "776571af",
       "vdtHash": "ae3b8f5a3a83b8664aef3fd34629955f4da49ff8",
       "timings": {
-        "importMs": 920,
-        "fontsMs": 120,
-        "buildMs": 34,
-        "totalMs": 2241,
+        "importMs": 1518,
+        "fontsMs": 69,
+        "buildMs": 39,
+        "totalMs": 2769,
         "builds": 2
       },
       "specimen": {
