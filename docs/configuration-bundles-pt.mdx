@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Pacotes .postext',
   description: 'Como abrir, diagramar, renderizar e criar arquivos .postext via código; pacotes bilíngues e substituições por idioma; arquivos de projeto gráfico; compatibilidade com versões anteriores; e a API de baixo nível',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 24,
   parent: 'configuration',
@@ -156,6 +156,7 @@ Veja o que muda em cada versão seguinte de `configVersion`:
 - **Marcado `18` ou anterior — regras de 19 (#1164)**: linhas formatadas passaram a permitir quebra após `/` entre duas palavras (antes só quebravam em barras dentro de URLs). Manifestos `18` ou anteriores recebem `bodyText.breakAfterSlashes: false` (`pinLegacySlashBreaks`) sempre que omitido, já que a barra pode estar em legendas, células ou bibliografias fora dos capítulos lidos.
 - **Marcado `20` ou anterior — regras de 21 (#1209)**: mudou a forma como pacotes multilíngues guardam `localized[…].config` (veja [Ajustes gerais e substituições por idioma](#ajustes-gerais-e-substituições-por-idioma)): até o postext 1.57, cada chave de primeiro nível substituía a compartilhada por inteiro; agora a mesclagem é campo a campo. Manifestos `20` ou anteriores são lidos pelo modelo antigo sem fixação e regravados no novo formato quando salvos novamente.
 - **Marcado `21` ou anterior — regras de 22 (#1400)**: o visualizador HTML passou a quebrar linhas com Knuth–Plass por padrão (`htmlViewer.optimalLineBreaking: true`), alinhado ao canvas e ao PDF (até o postext 1.67, preenchia linha a linha salvo ativação explícita). Manifestos `21` ou anteriores recebem `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`) quando o campo está ausente, mantendo o canvas e o PDF inalterados.
+- **Marcado `22` ou anterior (até o postext 1.118) — regras de 23 (#1950)**: o postext 1.119 lê tabelas com barras verticais, imagens sozinhas na linha, linhas de separação, links por referência e autolinks (`markdown.compat: 'gfm'`; veja [Leitura do Markdown](/pt/docs/configuration-text#leitura-do-markdown)). Manifestos `22` ou anteriores recebem `markdown: { compat: 'none' }` (`pinLegacyMarkdown`) quando algum capítulo pode conter alguma dessas construções, ou quando os capítulos não são informados, para que as tabelas com barras e as linhas `---` continuem impressas como texto e as imagens continuem de fora.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

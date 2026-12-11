@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes and references',
   description: 'Configure footnotes, margin line numbers, cross-references, citations and bibliographies, print links and QR codes, tables of contents, and back-of-book indexes.',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 12,
   parent: 'configuration',
@@ -755,7 +755,7 @@ links: {
 }
 ```
 
-- **Eligible links:** Only `http:` and `https:` links are expanded. `mailto:`, `tel:`, and internal book links print as written. Autolinks (`<https://…>`) and bare URLs are already visible in text and are left untouched.
+- **Eligible links:** Only `http:` and `https:` links are expanded. `mailto:`, `tel:`, and internal book links print as written. Bare URLs are already visible in text and are left untouched. An autolink (`<https://…>`, read since postext 1.119) is a link whose text equals its URL, so `visibleUrls` applies to it.
 - **Eligible contexts:** Paragraphs, list items, blockquotes, and callout boxes. Headings (which feed tables of contents and running heads) and bibliography entries (governed by `citations.bibliography.doi`) are left untouched. Links inside footnotes always print their URL in parentheses regardless of `print`, because a footnote cannot generate another footnote.
 - **Single-source editions:** Keep `print: 'none'` in your digital config and enable `print: 'notes'` with `show: 'both'` in your print config—the Markdown stays identical across both editions.
 - **PDF output:** QR codes render as crisp vectors wrapped in clickable links. In tagged PDFs, each code is emitted as a `Figure` inside a `Link` with the URL as alternative text.

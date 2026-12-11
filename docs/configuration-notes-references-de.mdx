@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Anmerkungen und Verweise',
   description: 'Fußnoten, Zeilennummern am Rand, Querverweise, Zitationen und Literaturverzeichnis, Links und QR-Codes im Druck sowie Inhaltsverzeichnis und Register konfigurieren.',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 12,
   parent: 'configuration',
@@ -755,7 +755,7 @@ links: {
 }
 ```
 
-- **Welche Links erfasst werden.** Berücksichtigt werden ausschließlich Webadressen mit `http:` und `https:`. Verweise mit `mailto:`, `tel:` sowie interne Buchlinks bleiben unverändert. Automatische URLs wie `<https://…>` und nackte Adressen behandelt Postext als gewöhnlichen Text, der ohnehin schon lesbar auf der Seite steht.
+- **Welche Links erfasst werden.** Berücksichtigt werden ausschließlich Webadressen mit `http:` und `https:`. Verweise mit `mailto:`, `tel:` sowie interne Buchlinks bleiben unverändert. Nackte Adressen behandelt Postext als gewöhnlichen Text, der ohnehin schon lesbar auf der Seite steht. Ein Autolink wie `<https://…>` (seit postext 1.119 gelesen) ist ein Link, dessen Text seiner URL entspricht, daher gilt für ihn `visibleUrls`.
 - **Wo sie greifen.** Absätze, Listenpunkte, Blockzitate und Kastentexte. Überschriften (deren Text ins Inhaltsverzeichnis und in Kolumnentitel wandert) sowie Literaturverzeichniseinträge (deren DOIs und URLs über `citations.bibliography.doi` gesteuert werden) bleiben unverändert. Links innerhalb einer Fußnote erscheinen ungeachtet von `print` stets in Klammern, da eine Anmerkung keine weitere Fußnote nach sich ziehen kann.
 - **Eine Quelle, zwei Ausgaben.** In der Verlagspraxis behält die digitale Konfiguration meist `print: 'none'`, während die Druckkonfiguration `print: 'notes'` mit `show: 'both'` setzt – am Markdown ändert sich kein Zeichen.
 - **PDF.** Der QR-Code wird als scharfe Vektorgrafik gezeichnet und bleibt selbst ein klickbarer Link auf die Zieladresse. In getaggten PDFs erscheint er als `Figure` innerhalb eines `Link`-Elements mit der URL als Alternativtext.

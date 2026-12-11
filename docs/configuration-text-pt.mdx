@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuração: texto do corpo',
   sidebarTitle: 'Texto do corpo',
-  description: 'Tipografia do texto corrido: fonte, corpo, entrelinha, cores, recuos, justificação, citações, verso, tabulações e capitulares',
+  description: 'Tipografia do texto corrido: fonte, corpo, entrelinha, cores, recuos, justificação, citações, verso, quebras de seção, tabulações, capitulares e leitura do Markdown',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '28 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Esta página reúne os ajustes que definem o desenho do texto principal do livro. Você escolhe a família tipográfica, o corpo, a entrelinha e as cores aplicadas ao negrito, ao itálico e às referências, além do recuo de primeira linha e do espaçamento entre parágrafos. Também configura como o algoritmo distribui as palavras na justificação, quebra linhas após travessões ou hifens e evita repetições visuais nas bordas da coluna. Por fim, a página cobre citações em bloco, poemas em verso, paradas de tabulação para alinhamento em colunas e capitulares de abertura — já hifenização, títulos e listas contam com páginas próprias.",
+  plainSummary: "Esta página reúne os ajustes que definem o desenho do texto principal do livro. Você escolhe a família tipográfica, o corpo, a entrelinha e as cores aplicadas ao negrito, ao itálico e às referências, além do recuo de primeira linha e do espaçamento entre parágrafos. Também configura como o algoritmo distribui as palavras na justificação, quebra linhas após travessões ou hifens e evita repetições visuais nas bordas da coluna. Por fim, a página cobre citações em bloco, poemas em verso, quebras de seção, paradas de tabulação para alinhamento em colunas, capitulares de abertura e a leitura do Markdown escrito para o GitHub — já hifenização, títulos e listas contam com páginas próprias.",
 };
 
 # Configuração: texto do corpo
@@ -345,6 +345,12 @@ export const metadata = {
       <td>veja abaixo</td>
       <td>Formatação de poemas <code>:::verse</code> compostos verso a verso: recuos, quebras de versos longos, espaçamento entre estrofes e manutenção de estrofes inteiras. Veja <a href="#verso">Verso</a>.</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>veja abaixo</td>
+      <td>O que uma linha de separação (<code>---</code>, <code>***</code> ou <code>___</code> sozinha na linha) imprime quando o GitHub Flavored Markdown é lido: linhas em branco ou um ornamento centralizado. Veja <a href="#quebras-de-seção">Quebras de seção</a>. Desde o postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -495,6 +501,50 @@ Configurações salvas antes desses ajustes (`configVersion` 8 ou anterior) que 
 
 No Sandbox, essas opções formam o grupo **Verso** dentro da seção **Texto do corpo**.
 
+
+### Quebras de seção
+
+Com `markdown.compat: 'gfm'` (o padrão; veja [Leitura do Markdown](#leitura-do-markdown)), uma linha com três ou mais `-`, `*` ou `_` é uma quebra de seção (veja [Formato do documento › Linhas de separação](/pt/docs/document-format#linhas-de-separação)). `bodyText.sectionBreak` define o que ela imprime. Desde o postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propriedade</th>
+      <th>Tipo</th>
+      <th>Padrão</th>
+      <th>Descrição</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> deixa linhas em branco, como a diretiva <code>:::space</code>, e nenhuma no alto de uma coluna ou de uma página, onde o espaço não apareceria. <code>'ornament'</code> imprime uma linha com <code>ornament</code>, centralizada, sem recuo e sem hifenização, que marca a quebra também no alto de uma página.</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Com <code>design: 'space'</code>, quantas linhas em branco a quebra deixa, de 1 a 10.</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td>Com <code>design: 'ornament'</code>, o texto da linha, composto na fonte do texto do corpo: um asterismo (<code>⁂</code>), um florão (<code>❧</code>), asteriscos espaçados ou uma sequência de travessões (<code>———</code>) como fio curto. Nenhum fio é desenhado.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // Um asterismo centralizado entre as cenas.
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+Os caminhos com pontos são `bodyText.sectionBreak.design`, `bodyText.sectionBreak.lines` e `bodyText.sectionBreak.ornament`; na linha de comando, `--set bodyText.sectionBreak.lines=2` deixa duas linhas em branco durante uma execução.
 
 ### Paradas de tabulação
 
@@ -677,3 +727,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // composto em EB Gara
 
 Certifique-se de carregar a família antes de diagramar (veja [Fontes personalizadas](/pt/docs/configuration-fonts-colors-viewers#fontes-personalizadas) e os provedores de fonte em [Gerar PDFs](/pt/docs/configuration-pdf-output#geração-de-pdf)); se a fonte estiver ausente, o navegador medirá tudo com sua fonte padrão, ignorando o restante da pilha. Nomes que contêm vírgula entre aspas (`'"Foo, Bar"'`) continuam sendo interpretados como uma única família.
 
+## Leitura do Markdown
+
+`markdown.compat` decide se o motor lê GitHub Flavored Markdown além da sintaxe própria do Postext. É um ajuste do livro inteiro, fora de `bodyText`. Desde o postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propriedade</th>
+      <th>Tipo</th>
+      <th>Padrão</th>
+      <th>Descrição</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> lê tabelas com barras verticais como recursos de tabela, imagens sozinhas na linha como recursos de imagem, linhas de separação como quebras de seção (<a href="#quebras-de-seção">Quebras de seção</a>) e links por referência e autolinks como links comuns, registrando cada conversão como aviso de conteúdo <code>gfmConverted</code> (veja <a href="/pt/docs/document-format#markdown-de-outras-ferramentas">Formato do documento › Markdown de outras ferramentas</a>). <code>'none'</code> lê apenas a sintaxe do Postext, como até o postext 1.118: essas construções são impressas como texto e as imagens ficam de fora.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// Manter a leitura do postext 1.118.
+markdown: { compat: 'none' },
+```
+
+Configurações salvas com `configVersion` 22 ou anterior são fixadas em `markdown: { compat: 'none' }` ao serem lidas (`pinLegacyMarkdown`), a menos que se saiba que os capítulos não têm nenhuma dessas construções, para que nenhum livro salvo mude de páginas (veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Uma configuração salva só mantém `markdown` quando ele vale `'none'`. A linha de comando o define durante uma execução com `--markdown gfm|none` (veja [Linha de comando](/pt/docs/command-line#opções-para-qualquer-livro)).

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Línea de comandos',
   description: 'Un único ejecutable autónomo para macOS, Linux y Windows que convierte archivos .postext, carpetas de proyecto o Markdown suelto en PDF, HTML, EPUB, imágenes, Word o IDML, valida maquetaciones y devuelve JSON estructurado para scripts, agentes, Python y Rust.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14 min',
   order: 54,
   plainSummary: "Esta página explica cómo usar Postext directamente desde tu terminal, en scripts de automatización o mediante un agente, sin necesidad de abrir el navegador. Solo tienes que descargar un único ejecutable para tu sistema operativo, sin instalar dependencias adicionales. A partir de un paquete de Postext, una carpeta de proyecto o archivos Markdown sueltos, el programa genera PDF listos para imprenta, páginas HTML, libros EPUB, imágenes de cada página o documentos de Word e InDesign. También revisa tu maquetación para detectar fallos antes de publicar y devuelve informes en JSON que otros programas —o los paquetes oficiales de Python y Rust— leen sin esfuerzo.",
@@ -115,6 +115,8 @@ Todos los comandos que reciben un libro admiten indistintamente tres tipos de en
   - `--resources pictures/`: carpeta de imágenes, registradas automáticamente como figuras cuyo identificador es el nombre del archivo sin extensión (`map.png` corresponde a `::resource{id="map"}`); si la carpeta incluye un `resources.json`, se leen de ahí los identificadores, tipos, pies y textos alternativos con el mismo esquema que `resources` en `preset.json`;
   - `--fonts fonts/`: archivos tipográficos del libro (TTF, OTF, WOFF2), reconocidos automáticamente por el nombre de familia definido en sus tablas;
   - `--name "Title"`: el título del libro.
+
+Las imágenes que el Markdown suelto nombra por ruta no necesitan ninguna opción: para una imagen como `![Planta](pictures/plan.png)`, la línea de comandos busca el archivo en relación con el `.md` y lo registra como figura cuyo identificador es el nombre del archivo sin extensión (`plan`) (consulta [Imágenes en su propia línea](/es/docs/document-format#imágenes-en-su-propia-línea)).
 
 Además, `--config` funciona también sobre un paquete `.postext` o una carpeta de proyecto: sus claves se combinan por encima de la configuración propia del libro. En proyectos multilingües, el motor compone por defecto el idioma principal salvo que especifiques otro con `--locale` (por ejemplo, `--locale en`).
 
@@ -398,6 +400,7 @@ Con `--watch`, el proceso queda residente en segundo plano con el motor y las fu
     <tr><td><code>--config FILE</code></td><td>Aplica un archivo de configuración (o un <code>preset.json</code>) a Markdown suelto o lo combina por encima de la configuración propia del libro.</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Aplica al libro un archivo de diseño (generado con <code>postext design</code> o el Sandbox) o el diseño de otro <code>.postext</code>, antes de <code>--config</code> y <code>--set</code>. <code>--design-parts LISTA</code> limita la aplicación a las partes indicadas.</td></tr>
     <tr><td><code>--composition TAG</code></td><td>Aplica las convenciones de composición de una tradición lingüística (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>; <code>auto</code> usa el idioma del libro) justo después de <code>--design</code>. Desde postext 1.80.</td></tr>
+    <tr><td><code>--markdown gfm|none</code></td><td>Fija <code>markdown.compat</code> por encima del ajuste del libro: <code>gfm</code> lee GitHub Flavored Markdown (tablas con barras verticales, imágenes solas en su línea, líneas de separación, enlaces por referencia y enlaces automáticos) como tablas, imágenes, saltos de sección y enlaces; <code>none</code> conserva la lectura de los libros hechos antes de postext 1.119 (consulta <a href="/es/docs/document-format#markdown-de-otras-herramientas">Markdown de otras herramientas</a>). Desde postext 1.119.</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Combina un archivo de palabras indivisibles con las listas del libro solo para esta ejecución, después de <code>--config</code> y antes de <code>--set</code>. Admite los mismos formatos que Importar en el Sandbox (<a href="/es/docs/configuration-language#palabras-que-no-se-dividen">palabras que no se dividen</a>): lista simple, bloques <code>{'\\hyphenation{…}'}</code> de TeX o JSON. Una lista simple se asigna a <code>LANG</code> (o a todos los idiomas si se omite); un objeto JSON alimenta una lista por idioma usando <code>"*"</code> para todos. Repetible. Desde postext 1.81.</td></tr>
     <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Indica carpetas de imágenes y fuentes, además del título, cuando trabajas con Markdown suelto.</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>Carpeta adicional donde buscar familias tipográficas que no viajen dentro del libro. Puede repetirse.</td></tr>

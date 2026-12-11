@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Produção',
   description: 'Checklist de produção para integrar o Postext: latências medidas de diagramação, pintura e digitação, memória das páginas e do cache de imagens, Política de Segurança de Conteúdo (CSP), limites para Markdown não confiável, acessibilidade, páginas RTL e verticais, versionamento e migração de configurações, testes no Chrome e solução de problemas',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -150,7 +150,7 @@ Ambas as opções são lidas uma única vez na criação do visualizador.
 Ao exibir Markdown escrito por terceiros ou usuários desconhecidos, sua aplicação pode contar com estes limites embutidos no motor:
 
 - **Sem execução de HTML.** HTML bruto dentro do Markdown nunca é interpretado nem executado. Tags como `<script>` ou `<img onerror>` aparecem como texto literal na página (veja [Formato do documento › O que NÃO é suportado](/pt/docs/document-format#o-que-não-é-suportado)), e `renderToHtml` escapa todo texto emitido.
-- **Sem busca remota de imagens.** A sintaxe padrão de imagem do Markdown (`![alt](url)`) é removida. Imagens só entram a partir de recursos registrados pela aplicação via `fileId`; IDs desconhecidos geram apenas um aviso, sem disparar requisições de rede. O motor nunca busca URLs encontradas em um capítulo.
+- **Sem busca remota de imagens.** Uma imagem escrita em Markdown (`![alt](url)`) só é composta quando está sozinha na sua linha e o endereço nomeia um recurso registrado pela aplicação; caso contrário, ela fica de fora com um aviso (veja [Imagens em linha própria](/pt/docs/document-format#imagens-em-linha-própria)). Imagens só entram a partir de recursos registrados pela aplicação via `fileId`; IDs desconhecidos geram apenas um aviso, sem disparar requisições de rede. O motor nunca busca URLs encontradas em um capítulo.
 - **Apenas esquemas de link seguros.** Links só são preservados quando apontam para `http:`, `https:`, `mailto:`, `tel:`, `ftp:` ou uma URL relativa. Qualquer outro esquema — incluindo `javascript:` — exibe o rótulo como texto simples, sem link. O PDF gera anotações clicáveis apenas para URLs absolutas, e a saída HTML adiciona `rel="noopener noreferrer"`. O visualizador nunca navega sozinho ao clicar: caso queira links ativos, consulte `linkTargetAtPixel` e trate a navegação no seu código.
 - **Confinamento de caminhos em bundles.** `openBundle` rejeita qualquer entrada de arquivo cujo caminho tente escapar da raiz do bundle `.postext`.
 

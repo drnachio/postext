@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: "Línia d'ordres",
   description: "Un únic executable autònom per a macOS, Linux i Windows que transforma fitxers .postext, carpetes de projecte o Markdown solt en PDF, HTML, EPUB, Word, IDML i imatges de pàgina. També empaqueta i revisa llibres, ofereix sortida JSON per a scripts i agents, i disposa de biblioteques oficials per a Python i Rust.",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14 min',
   order: 54,
   plainSummary: "Aquesta guia explica com treballar amb Postext des del terminal en lloc d'utilitzar el navegador. Només cal descarregar un únic executable per al teu sistema operatiu, sense dependències ni configuracions prèvies. A partir d'un llibre o de fitxers Markdown solts, l'eina genera PDF llestos per a impremta, pàgines HTML, llibres EPUB, documents de Word, paquets d'InDesign o imatges de cada pàgina. També revisa la maquetació per detectar errors i empaqueta tots els recursos del projecte en un sol fitxer. A més, pot retornar tots els resultats en JSON perquè scripts i agents d'intel·ligència artificial hi puguin operar directament.",
@@ -119,6 +119,8 @@ Totes les ordres que llegeixen un llibre accepten qualsevol d'aquestes tres entr
   - `--resources pictures/`: carpeta d'imatges; cada fitxer passa a ser una figura identificada pel seu nom sense extensió (`map.png` correspon a `::resource{id="map"}`). Si la carpeta conté un `resources.json`, aquest fitxer en descriu els identificadors, tipus, peus i textos alternatius, amb el mateix format que el camp `resources` d'un `preset.json`.
   - `--fonts fonts/`: fitxers tipogràfics del projecte (TTF, OTF o WOFF2), registrats amb el nom de família indicat a les taules internes de cada font.
   - `--name "Title"`: el nom del llibre.
+
+Les imatges que el Markdown solt nomena per camí no necessiten cap opció: per a una imatge com `![Planta](pictures/plan.png)`, la línia d'ordres cerca el fitxer en relació amb el `.md` i el registra com a figura identificada pel nom del fitxer sense extensió (`plan`) (vegeu [Imatges en una línia pròpia](/ca/docs/document-format#imatges-en-una-línia-pròpia)).
 
 L'opció `--config` també es pot aplicar sobre un paquet `.postext` o una carpeta de projecte: es combina amb la configuració existent i hi té prioritat. En un llibre multilingüe es carrega l'edició principal per defecte, llevat que especifiquis una altra llengua amb `--locale` (per exemple, `--locale en`).
 
@@ -409,6 +411,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--config FILE</code></td><td>Aporta una configuració (o un <code>preset.json</code>) per a Markdown solt, o la fusiona amb prioritat sobre la del llibre.</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Aplica el disseny d'un fitxer de disseny (creat amb <code>postext design</code> o al Sandbox) o del <code>.postext</code> d'un altre llibre abans de <code>--config</code> i <code>--set</code>. <code>--design-parts LLISTA</code> en restringeix les parts.</td></tr>
     <tr><td><code>--composition TAG</code></td><td>Aplica les regles de composició d'una tradició lingüística (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>; <code>auto</code> pren la llengua del llibre) després de <code>--design</code>. Des de postext 1.80.</td></tr>
+    <tr><td><code>--markdown gfm|none</code></td><td>Fixa <code>markdown.compat</code> per sobre de l'ajust del llibre: <code>gfm</code> llegeix GitHub Flavored Markdown (taules amb barres verticals, imatges soles en la seva línia, línies de separació, enllaços per referència i enllaços automàtics) com a taules, imatges, salts de secció i enllaços; <code>none</code> conserva la lectura dels llibres fets abans de postext 1.119 (vegeu <a href="/ca/docs/document-format#markdown-daltres-eines">Markdown d'altres eines</a>). Des de postext 1.119.</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Fusiona un fitxer de mots que no es divideixen amb les llistes del llibre per a aquesta execució, després de <code>--config</code> i abans de <code>--set</code>. Admet els mateixos formats que Importa al Sandbox (<a href="/ca/docs/configuration-language#mots-que-no-es-divideixen">mots que no es divideixen</a>): una llista plana, blocs <code>{'\\hyphenation{…}'}</code> d'un fitxer TeX o JSON. Una llista plana s'assigna a <code>LANG</code> (o a totes les llengües si s'omet); un objecte JSON omple cada llengua segons la clau, amb <code>"*"</code> per a totes les llengües. Admet repeticions. Des de postext 1.81.</td></tr>
     <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Indiquen imatges, fonts i títol quan l'entrada és Markdown solt.</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>Afegeix una carpeta on cercar fonts que el llibre no inclou. Admet repeticions.</td></tr>

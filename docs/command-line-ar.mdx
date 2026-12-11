@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'سطر الأوامر',
   description: 'أداة سطر أوامر بملف تنفيذي واحد مستقل لأنظمة macOS وLinux وWindows: تنضيد الكتب إلى PDF وHTML وEPUB وصور ومستندات Word وIDML، مع الفحص والحزم ومخرجات JSON ومكتبتَي Python وRust',
   lang: 'ar',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '13 دقيقة',
   order: 54,
   plainSummary: "توجّه هذه الصفحة من يريد إنتاج كتب Postext مباشرة من الطرفية أو داخل البرامج النصية بدل استخدام المتصفح. يكفي تنزيل ملف تنفيذي واحد يوافق نظامك وتشغيله فورًا دون تثبيت أي اعتماديات إضافية. تزوّده بمجلد كتابك أو حزمته أو بملفات نصية منفردة، فيولّد منها ملف PDF للطباعة أو صفحات ويب أو كتابًا إلكترونيًا أو صورًا للصفحات أو مستند Word. كما يفحص جودة الإخراج بحثًا عن المشكلات، ويحزم الكتب ويفكّها، ويعيد تقارير بصيغة JSON تسهل قراءتها على البرامج والوكلاء الآليين.",
@@ -116,6 +116,8 @@ postext image my-book.postext --page 1 -o cover.png
   - `--resources pictures/`: مجلد الصور، حيث يصبح كل ملف موردًا معرّفه هو اسمه دون الامتداد (`map.png` يُستدعى عبر `::resource{id="map"}`)؛ وإذا تضمّن المجلد ملف `resources.json` فإن بياناته (المعرّفات، والأنواع، والتعليقات، والنص البديل) تُقرأ بالصيغة نفسها المستخدمة لحقل `resources` في `preset.json`.
   - `--fonts fonts/`: مجلد ملفات الخطوط المرافقة للكتاب (TTF وOTF وWOFF2)، ويُتعرَّف على كل خط باسم عائلته المسجّل في جداوله الداخلية.
   - `--name "Title"`: عنوان الكتاب.
+
+أما الصور التي تشير إليها ملفات Markdown المنفردة بمسارها فلا تحتاج إلى أي خيار: فعند صورة مثل `![Plan](pictures/plan.png)` يبحث CLI عن الملف نسبةً إلى ملف `.md`، ويسجّله شكلًا معرّفه اسم الملف دون امتداده (`plan`) (انظر [الصور في سطر مستقل](/ar/docs/document-format#الصور-في-سطر-مستقل)).
 
 كما يعمل الخيار `--config` مع الحزمة أو مجلد الكتاب، فيُدمج فوق إعدادات الكتاب الأصلية لتعديلها مؤقتًا. وتُقرأ الحزمة متعددة اللغات بلغتها الأساسية ما لم تحدّد لغة أخرى عبر `--locale` (مثل `--locale en`).
 
@@ -389,6 +391,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--config FILE</code></td><td>ملف إعدادات (أو <code>preset.json</code>) لملفات Markdown المنفردة، أو يُدمج فوق إعدادات الكتاب الحالي.</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>يطبق على الكتاب تصميمَ ملف تصميم (من <code>postext design</code> أو من Sandbox) أو تصميم ملف <code>.postext</code> لكتاب آخر، وذلك قبل <code>--config</code> و<code>--set</code>. ويقصر <code>--design-parts LIST</code> التطبيق على أجزاء محددة.</td></tr>
     <tr><td><code>--composition TAG</code></td><td>يضبط قواعد التنضيد وفق تقليد لغة معينة (<code>es</code>، <code>en-US</code>، <code>en-GB</code>، <code>fr</code>، <code>de</code>؛ أو <code>auto</code> للغة الكتاب) بعد <code>--design</code>. منذ postext 1.80.</td></tr>
+    <tr><td><code>--markdown gfm|none</code></td><td>يضبط <code>markdown.compat</code> فوق إعداد الكتاب نفسه: <code>gfm</code> يقرأ GitHub Flavored Markdown (الجداول بالخطوط العمودية، والصور في سطر مستقل، والفواصل الموضوعية، والروابط المرجعية والتلقائية) جداولَ وصورًا وفواصل أقسام وروابط؛ و<code>none</code> يحتفظ بقراءة الكتب المنشأة قبل postext 1.119 (انظر <a href="/ar/docs/document-format#markdown-من-أدوات-أخرى">Markdown من أدوات أخرى</a>). منذ postext 1.119.</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>يدمج قائمةً بالكلمات المستثناة من التقسيم في قوائم الكتاب لهذا التشغيل وحده، بعد <code>--config</code> وقبل <code>--set</code>. يقرأ الصيغ نفسها التي يدعمها الاستيراد في Sandbox (<a href="/ar/docs/configuration-language#كلمات-لا-تُقسَّم">كلمات لا تُقسَّم</a>): قائمة بسيطة، أو كتل <code>{'\\hyphenation{…}'}</code> في ملف TeX، أو JSON. تضاف القائمة البسيطة إلى لغة <code>LANG</code> أو إلى قائمة كل اللغات إذا غابت اللغة؛ ويملأ كائن JSON قائمةً لكل لغة مع تخصيص المفتاح <code>"*"</code> لكل اللغات. قابل للتكرار. منذ postext 1.81.</td></tr>
     <tr><td><code>--resources DIR</code> و<code>--fonts DIR</code> و<code>--name TEXT</code></td><td>تحديد مجلد الصور ومجلد الخطوط وعنوان الكتاب عند العمل بملفات Markdown منفردة.</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>مجلد إضافي يُبحث فيه عن الخطوط غير المضمّنة في الكتاب. قابل للتكرار.</td></tr>

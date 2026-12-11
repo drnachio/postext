@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Produzione',
   description: 'Checklist di produzione per integrare Postext: tempi misurati di impaginazione, disegno e digitazione, memoria di canvas e cache immagini, Content Security Policy, limiti sul Markdown non affidabile, accessibilità, pagine da destra a sinistra e verticali, versioni e migrazione delle configurazioni, test in Chrome e risoluzione dei problemi',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -150,7 +150,7 @@ Entrambe le opzioni vengono lette una sola volta alla creazione del visualizzato
 Se mostri documenti Markdown scritti da utenti di cui non ti fidi, puoi contare su questi confini integrati nel motore:
 
 - **Nessuna esecuzione di HTML.** Eventuale HTML grezzo nel Markdown non viene interpretato né eseguito. Tag come `<script>` o `<img onerror>` compaiono sulla pagina come testo letterale (vedi [Formato del documento › Che cosa NON è supportato](/it/docs/document-format#che-cosa-non-è-supportato)), e `renderToHtml` sottopone a escape tutto il testo generato.
-- **Nessuna richiesta di immagini remote.** La sintassi standard delle immagini Markdown (`![alt](url)`) viene rimossa. Le immagini possono provenire esclusivamente dalle risorse registrate dalla tua applicazione tramite `fileId`; un id sconosciuto emette un avviso invece di avviare una chiamata di rete. Il motore non scarica mai alcun URL letto in un capitolo.
+- **Nessuna richiesta di immagini remote.** Un’immagine scritta in Markdown (`![alt](url)`) viene composta solo se sta da sola sulla riga e il suo indirizzo indica una risorsa registrata dalla tua applicazione; altrimenti viene scartata con un avviso (vedi [Immagini da sole sulla riga](/it/docs/document-format#immagini-da-sole-sulla-riga)). Le immagini possono provenire esclusivamente dalle risorse registrate dalla tua applicazione tramite `fileId`; un id sconosciuto emette un avviso invece di avviare una chiamata di rete. Il motore non scarica mai alcun URL letto in un capitolo.
 - **Solo schemi di collegamento sicuri.** I link vengono mantenuti solo per `http:`, `https:`, `mailto:`, `tel:`, `ftp:` e URL relativi. Qualsiasi altro schema — compreso `javascript:` — compone l’etichetta come semplice testo senza collegamento. Il PDF genera annotazioni cliccabili solo per URL assoluti, mentre l’uscita HTML aggiunge `rel="noopener noreferrer"`. Il visualizzatore non apre alcun link al clic: se desideri collegamenti attivi, interroga `linkTargetAtPixel` e gestisci la navigazione nel tuo codice.
 - **Confinamento dei percorsi nei pacchetti.** `openBundle` rifiuta qualsiasi voce dell’archivio il cui percorso tenti di uscire dalla radice del pacchetto.
 

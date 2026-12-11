@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postext文件包',
   description: '通过代码读取、排版、渲染和创建 .postext 文件包，制作多语言版本，兼容旧版清单并调用底层 API。',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '20分钟',
   order: 24,
   parent: 'configuration',
@@ -148,7 +148,7 @@ bundle.files;      // Map<path, Uint8Array>：文件包中的所有文件
 - **漫画对白框避让拆词**（#728）：章节在单独一行打开 `:::page` 或 `:::strip` 围栏时，写入 `comics.lettering.strictPlacement: false`（`pinLegacyBalloonPlacement`），允许变形对白框像以前一样拆开中文词语（见[嵌字](/zh/docs/configuration-comics#嵌字)）。
 - **无字母词的书写系统上下文**（#725）：只要未写明该项，无论章节内容如何，均写入 `bodyText.scriptContext: false`（`pinLegacyScriptContext`），让 `46.`、`1367)` 等符号串仍独立成形。由于读取清单时尚不知晓全书加载了哪些字体（该规则仅作用于按书写系统切换标点字形的字体），故无条件锁定。
 
-**规则 13–22（`configVersion: 12` 至 `21`）：**
+**规则 13–23（`configVersion: 12` 至 `22`）：**
 - **任务列表复选框**（规则 13，#765）：标为 `12` 或更早的清单，只要章节包含任务项（`- [ ]`、`- [x]`）且未设置该项，即写入 `unorderedLists.taskBox: 'character'`（`pinLegacyTaskBox`），沿用字体字符 `☐` / `☑` 及其自身宽度排版（该字符常回落到系统字体），而非由引擎绘制矢量方框。
 - **文字成形语言**（规则 13–14，#764、#770）：标为 `13` 或更早的清单，只要未设置该项，无论章节内容如何，均写入 `bodyText.shapingLanguage: 'host'`（`pinLegacyShapingLanguage`），沿用宿主页面语言（工作线程中不指定）测量文本。标为 `13` 的清单由 postext 1.29 写出：1.29.1 和 1.29.2 本就按宿主语言排版；1.29.0 虽以 `'document'` 为默认值但 Canvas 和 PDF 输出未采纳该测量，故同样锁定为 `'host'`。自 `configVersion: 14` 起默认按文档语言排版。
 - **模板页与连接线**（规则 15–16，#853、#1056）：标为 `14` 的清单由 postext 1.30 至 1.33 写出。postext 1.34（规则 15）为[模板页](/zh/docs/composed-pages)引入了页面模板（`pageTemplates`）与标签样式（`labelStyles`），postext 1.34 至 1.51 期间（规则 16）又为模板装饰加入了连接线。两者均不改变既有配置行为，因此标为 `14`–`16` 的清单无需额外锁定（按 `14` 及更低版本读取的程序会直接忽略模板字段）。
@@ -156,6 +156,7 @@ bundle.files;      // Map<path, Uint8Array>：文件包中的所有文件
 - **斜杠后断行**（规则 19，#1164）：带格式文本现在允许在两词间的斜杠后断行，过长词语也会优先从这里拆开（1.51 及以前仅允许在网址内的斜杠后断开）。由于斜杠可能藏在章节之外的图注、表格或参考文献里，标为 `18` 或更早的清单若未设置该项，会无条件写入 `bodyText.breakAfterSlashes: false`（`pinLegacySlashBreaks`）。
 - **字段级多语言覆盖**（规则 21，#1209）：`localized[…].config` 现在改为逐字段合并到共享 `config` 之上，而不再像 postext 1.57 及以前那样由顶层键整块覆盖（见[通用设置与各语言覆盖](#通用设置与各语言覆盖)）。这一变化不写入兼容锁：标为 `20` 或更早的清单直接沿用旧版整键替换规则读取，重新保存时再按规则 21 写出。
 - **HTML 阅读器启用 Knuth-Plass 断行**（规则 22，#1400）：HTML 屏幕版自此默认开启 `htmlViewer.optimalLineBreaking: true`，与 Canvas 和 PDF 保持一致（postext 1.67 及以前默认逐行填满）。标为 `21` 或更早的清单若未显式设置，无论章节内容如何，均写入 `htmlViewer.optimalLineBreaking: false`（`pinLegacyHtmlViewerBreaking`），以维持屏幕版原有断行；Canvas 与 PDF 不受影响。
+- **GitHub Flavored Markdown**（规则 23，#1950）：postext 1.119 开始读取管道表格、独占一行的图片、分隔线、引用式链接和自动链接（`markdown.compat: 'gfm'`，见[Markdown 读取方式](/zh/docs/configuration-text#markdown-读取方式)）。标为 `22` 或更早的清单，只要章节可能含有这些结构，或者未传入章节，即写入 `markdown: { compat: 'none' }`（`pinLegacyMarkdown`），使其管道表格和 `---` 行仍按文字印出，图片仍被略去。
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

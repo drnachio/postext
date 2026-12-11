@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Note e riferimenti',
   description: 'Note a piè di pagina, numeri di riga nel margine, rimandi incrociati, citazioni e bibliografia, link e codici QR su carta, indice dei contenuti e indice analitico',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 12,
   parent: 'configuration',
@@ -755,7 +755,7 @@ links: {
 }
 ```
 
-- **Link ammessi**. Vengono elaborati solo i collegamenti `http:` e `https:`. I link `mailto:`, `tel:` e i rimandi interni al libro si stampano così come sono. Gli autolink (`<https://…>`) e gli URL nudi sono già visibili nel testo e non ricevono aggiunte.
+- **Link ammessi**. Vengono elaborati solo i collegamenti `http:` e `https:`. I link `mailto:`, `tel:` e i rimandi interni al libro si stampano così come sono. Gli URL nudi sono già visibili nel testo e non ricevono aggiunte. Un autolink (`<https://…>`, letto da postext 1.119) è un link il cui testo coincide con l’URL, quindi vi si applica `visibleUrls`.
 - **Contesti ammessi**. Paragrafi, voci di elenco, citazioni in blocco e riquadri. I titoli (che confluiscono nell’indice e nelle testatine) e le voci della bibliografia (regolate da `citations.bibliography.doi`) restano invariati. Un link inserito dentro una nota a piè di pagina stampa sempre l’indirizzo tra parentesi, qualunque sia `print`, perché una nota non può generare un’altra nota.
 - **Un’unica fonte per più edizioni**. Puoi lasciare `print: 'none'` nella configurazione digitale e attivare `print: 'notes'` con `show: 'both'` nella configurazione per la stampa: il Markdown resta identico per entrambe le edizioni.
 - **Output PDF**. Il codice QR è disegnato in vettoriale dentro un link cliccabile. Nei PDF con tag diventa una `Figure` racchiusa in un `Link`, con l’indirizzo come testo alternativo.

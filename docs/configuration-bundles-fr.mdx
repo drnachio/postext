@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Paquets .postext',
   description: 'Ouvrir, composer, rendre et créer des paquets .postext depuis le code ; gérer les éditions multilingues, les fichiers de maquette, la compatibilité des anciennes versions et l’API d’archive de bas niveau',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30 min',
   order: 24,
   parent: 'configuration',
@@ -136,7 +136,7 @@ Un ancien paquet garde donc ce que ces règles mettaient en page, et `bundle.con
 - **Bulles de bande dessinée (#728)** : fixe `comics.lettering.strictPlacement: false` (`pinLegacyBalloonPlacement`) lorsqu’un chapitre ouvre `:::page` ou `:::strip` sur sa propre ligne, autorisant les bulles redimensionnées à couper un mot chinois (voir [Lettrage](/fr/docs/configuration-comics#lettrage)).
 - **Contexte d’écriture des mots sans lettre (#725)** : fixe `bodyText.scriptContext: false` (`pinLegacyScriptContext`) sans condition dès qu’il n’est pas renseigné, car on ignore à la lecture du manifeste si les polices chargées adaptent leur ponctuation (`46.`, `1367)`) à l’écriture environnante.
 
-**Règles 13 à 22 (`configVersion: 12` à `21`) :**
+**Règles 13 à 23 (`configVersion: 12` à `22`) :**
 - **Cases à cocher des tâches (règles 13, #765)** : un manifeste `12` ou antérieur reçoit `unorderedLists.taskBox: 'character'` (`pinLegacyTaskBox`) lorsqu’un chapitre contient des tâches (`- [ ]`, `- [x]`), préservant la largeur du caractère `☐` / `☑` au lieu du carré vectoriel dessiné par le moteur.
 - **Langue de façonnage typographique (règles 13–14, #764, #770)** : un manifeste `13` ou antérieur reçoit inconditionnellement `bodyText.shapingLanguage: 'host'` (`pinLegacyShapingLanguage`) s’il n’est pas fixé, reproduisant le façonnage dans la langue de l’hôte (ou sans langue dans un worker) utilisé jusqu’en postext 1.29.1–1.29.2. (Postext 1.29.0 utilisait `'document'` pour la mesure sans le reporter dans le canvas ni le PDF, si bien que ses manifestes reçoivent aussi `'host'`.) À partir de `configVersion: 14`, la composition suit par défaut la langue propre du document.
 - **Pages composées et connecteurs (règles 15–16, #853, #1056)** : postext 1.34 (`15`) introduit `pageTemplates` et `labelStyles` pour les [pages composées](/fr/docs/composed-pages), et `16` ajoute les connecteurs de gabarit. Aucun des deux ne modifie les règles antérieures, et aucun épinglage n’est requis (un lecteur 14 ou plus ancien ignore simplement les gabarits).
@@ -144,6 +144,7 @@ Un ancien paquet garde donc ce que ces règles mettaient en page, et `bundle.con
 - **Coupures après une barre oblique (règles 19, #1164)** : le texte mis en forme peut désormais couper après `/` entre deux mots (et y coupe en priorité les mots trop longs) plutôt que dans les seules adresses web. Un manifeste `18` ou plus ancien reçoit inconditionnellement `bodyText.breakAfterSlashes: false` (`pinLegacySlashBreaks`) s’il n’est pas fixé, car des barres obliques peuvent figurer dans des légendes, tableaux ou bibliographies absents des chapitres.
 - **Surcharges par langue champ par champ (règles 21, #1209)** : `localized[…].config` fusionne désormais champ par champ sur la `config` partagée au lieu de remplacer en bloc chaque clé de premier niveau (voir [Réglages généraux et surcharges par langue](#réglages-généraux-et-surcharges-par-langue)). Rien n’est épinglé : un manifeste `20` ou plus ancien est simplement lu selon l’ancienne règle puis converti lors d’un nouvel enregistrement.
 - **Coupures Knuth–Plass dans la visionneuse HTML (règles 22, #1400)** : l’édition écran HTML active désormais par défaut `htmlViewer.optimalLineBreaking: true`, alignant ses fins de ligne sur le canvas et le PDF. Un manifeste `21` ou antérieur reçoit inconditionnellement `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`) s’il n’est pas fixé, conservant l’algorithme ligne à ligne à l’écran sans toucher ni au canvas ni au PDF.
+- **GitHub Flavored Markdown (règles 23, #1950)** : postext 1.119 lit les tableaux à barres verticales, les images seules sur leur ligne, les séparateurs, les liens par référence et les liens automatiques (`markdown.compat: 'gfm'`, voir [Lecture du Markdown](/fr/docs/configuration-text#lecture-du-markdown)). Les manifestes estampillés `22` ou antérieur reçoivent `markdown: { compat: 'none' }` (`pinLegacyMarkdown`) lorsqu’un chapitre peut contenir l’une de ces constructions, ou lorsque les chapitres ne sont pas fournis : leurs tableaux à barres verticales et leurs lignes `---` s’impriment toujours comme du texte, et leurs images restent écartées.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

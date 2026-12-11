@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Konfiguration: Fließtext',
   sidebarTitle: 'Fließtext',
-  description: 'Typografie und Satzregeln für den Fließtext: Schrift, Schriftgrad, Durchschuss, Farben, Einzüge, Blocksatz, Zitate, Verse, Tabulatoren und Initialen',
+  description: 'Typografie und Satzregeln für den Fließtext: Schrift, Schriftgrad, Durchschuss, Farben, Einzüge, Blocksatz, Zitate, Verse, Abschnittswechsel, Tabulatoren, Initialen und die Lesart von Markdown',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '25 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Auf dieser Seite finden Sie alle Einstellungen für den laufenden Haupttext Ihrer Publikation. Sie bestimmen hier Schriftfamilie, Schriftgrad und Durchschuss sowie die Farben für fette, kursive und verweisende Textstellen. Außerdem legen Sie Einzüge, Absatzabstände, Blocksatzgrenzen und feintypografische Umbruchregeln fest. Eigene Abschnitte zeigen, wie Sie abgesetzte Zitate, strophische Gedichte, Tabulatoren für ausgerichtete Spalten und dekorative Initialen gestalten. Silbentrennung, Überschriften und Listen werden auf eigenen Referenzseiten beschrieben.",
+  plainSummary: "Auf dieser Seite finden Sie alle Einstellungen für den laufenden Haupttext Ihrer Publikation. Sie bestimmen hier Schriftfamilie, Schriftgrad und Durchschuss sowie die Farben für fette, kursive und verweisende Textstellen. Außerdem legen Sie Einzüge, Absatzabstände, Blocksatzgrenzen und feintypografische Umbruchregeln fest. Eigene Abschnitte zeigen, wie Sie abgesetzte Zitate, strophische Gedichte, Abschnittswechsel, Tabulatoren für ausgerichtete Spalten und dekorative Initialen gestalten und ob für GitHub geschriebenes Markdown gelesen wird. Silbentrennung, Überschriften und Listen werden auf eigenen Referenzseiten beschrieben.",
 };
 
 # Konfiguration: Fließtext
@@ -344,6 +344,12 @@ Der Abschnitt `bodyText` bildet das typografische Fundament Ihrer Publikation �
       <td>siehe unten</td>
       <td>Vorgaben für zeilenweise gesetzte <code>:::verse</code>-Gedichte: Einzüge, Umbrüche überlanger Verse, Strophenabstand und Zusammenhalten kurzer Strophen. Siehe <a href="#vers">Vers</a>.</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>siehe unten</td>
+      <td>Was eine Trennlinie (<code>---</code>, <code>***</code>, <code>___</code> allein in einer Zeile) druckt, wenn GitHub Flavored Markdown gelesen wird: Leerzeilen oder ein zentriertes Ornament. Siehe <a href="#abschnittswechsel">Abschnittswechsel</a>. Seit postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -493,6 +499,50 @@ bodyText: {
 Abwärtskompatibilität ist automatisch gewahrt: Konfigurationen vor diesen Optionen (`configVersion` 8 oder älter) mit einem Gedicht ohne Trenner werden mit `layout: 'bayt'` eingelesen, sodass die zentrierten Zeilen aus postext 1.22 erhalten bleiben. Konfigurationen aus postext 1.23 (`configVersion` 9) mit zeilenweisem Satz laden mit `tighten: false`, um exakt dieselben Umbrüche beizubehalten.
 
 In der Sandbox finden Sie diese Einstellungen in der Gruppe **Verse** im Abschnitt **Grundtext**.
+
+### Abschnittswechsel
+
+Unter `markdown.compat: 'gfm'` (der Voreinstellung, siehe [Wie Markdown gelesen wird](#wie-markdown-gelesen-wird)) ist eine Zeile aus drei oder mehr `-`, `*` oder `_` ein Abschnittswechsel (siehe [Dokumentformat › Abschnittstrenner](/de/docs/document-format#abschnittstrenner)). `bodyText.sectionBreak` legt fest, was er druckt. Seit postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Eigenschaft</th>
+      <th>Typ</th>
+      <th>Standard</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> lässt Leerzeilen wie eine <code>:::space</code>-Direktive, aber keine am Kopf einer Spalte oder Seite, wo die Lücke nicht zu sehen wäre. <code>'ornament'</code> druckt eine Zeile mit <code>ornament</code>, zentriert, ohne Einzug und ohne Silbentrennung, die den Wechsel auch am Seitenkopf markiert.</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Bei <code>design: 'space'</code> die Zahl der Leerzeilen, von 1 bis 10.</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td>Bei <code>design: 'ornament'</code> der Text der Zeile, gesetzt in der Schrift des Fließtexts: ein Asterismus (<code>⁂</code>), ein Blattornament (<code>❧</code>), gesperrte Sternchen oder eine Folge von Strichen (<code>———</code>) für eine kurze Linie. Eine Linie wird nicht gezeichnet.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // Ein zentrierter Asterismus zwischen zwei Szenen.
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+Die Punktpfade lauten `bodyText.sectionBreak.design`, `bodyText.sectionBreak.lines` und `bodyText.sectionBreak.ornament`; auf der Kommandozeile lässt `--set bodyText.sectionBreak.lines=2` für einen Lauf zwei Leerzeilen.
 
 
 ### Tabulatoren
@@ -672,3 +722,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // setzt ausschließli
 
 Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (siehe [Eigene Schriften](/de/docs/configuration-fonts-colors-viewers#eigene-schriften) und den Font-Provider unter [PDFs erzeugen](/de/docs/configuration-pdf-output#pdfs-erzeugen)). Fehlt sie, weicht der Browser auf seine Systemschrift aus – unabhängig von den übrigen Namen im Stack. Kommas innerhalb von Anführungszeichen gehören zum Namen (`'"Foo, Bar"'` zählt als eine einzige Familie).
 
+## Wie Markdown gelesen wird
+
+`markdown.compat` bestimmt, ob die Engine neben der Syntax von Postext auch GitHub Flavored Markdown liest. Die Einstellung gilt für das ganze Buch und steht außerhalb von `bodyText`. Seit postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Eigenschaft</th>
+      <th>Typ</th>
+      <th>Standard</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> liest Tabellen mit senkrechten Strichen als Tabellenressourcen, Bilder allein in ihrer Zeile als Bildressourcen, Trennlinien als Abschnittswechsel (<a href="#abschnittswechsel">Abschnittswechsel</a>) sowie Referenzlinks und Autolinks als gewöhnliche Links und meldet jede Umwandlung als Inhaltswarnung <code>gfmConverted</code> (siehe <a href="/de/docs/document-format#markdown-aus-anderen-werkzeugen">Dokumentformat › Markdown aus anderen Werkzeugen</a>). <code>'none'</code> liest nur die Syntax von Postext, wie bis postext 1.118: Diese Konstrukte erscheinen als Text, Bilder werden weggelassen.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// Die Lesart von postext 1.118 beibehalten.
+markdown: { compat: 'none' },
+```
+
+Konfigurationen, die unter `configVersion` 22 oder älter gespeichert wurden, erhalten beim Lesen `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), es sei denn, ihre Kapitel enthalten nachweislich keines dieser Konstrukte; so ändert kein gespeichertes Buch seine Seiten (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)). Eine gespeicherte Konfiguration behält `markdown` nur, wenn der Wert `'none'` ist. Die Kommandozeile setzt ihn für einen Lauf mit `--markdown gfm|none` (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).

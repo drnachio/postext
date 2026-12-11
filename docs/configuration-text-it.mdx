@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configurazione: testo corrente',
   sidebarTitle: 'Testo corrente',
-  description: 'Come si imposta la tipografia del testo corrente: carattere, corpo, interlinea, colori, rientri, giustificazione, citazioni, versi, tabulatori e capilettera',
+  description: 'Come si imposta la tipografia del testo corrente: carattere, corpo, interlinea, colori, rientri, giustificazione, citazioni, versi, stacchi di sezione, tabulatori, capilettera e lettura del Markdown',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '28 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Qui impari a modellare il testo principale del libro: dalla scelta del carattere al corpo, dall’interlinea ai colori di grassetto e corsivo. Puoi decidere come aprire i paragrafi — con il rientro alla prima riga o con uno stacco verticale — e regolare con precisione la giustificazione e gli a capo. La guida copre anche le citazioni in blocco, i versi delle poesie, i tabulatori per incolonnare il testo e i capilettera per aprire i capitoli. Sillabazione, titoli ed elenchi sono invece approfonditi nelle rispettive pagine.",
+  plainSummary: "Qui impari a modellare il testo principale del libro: dalla scelta del carattere al corpo, dall’interlinea ai colori di grassetto e corsivo. Puoi decidere come aprire i paragrafi — con il rientro alla prima riga o con uno stacco verticale — e regolare con precisione la giustificazione e gli a capo. La guida copre anche le citazioni in blocco, i versi delle poesie, gli stacchi di sezione, i tabulatori per incolonnare il testo, i capilettera per aprire i capitoli e la lettura del Markdown scritto per GitHub. Sillabazione, titoli ed elenchi sono invece approfonditi nelle rispettive pagine.",
 };
 
 # Configurazione: testo corrente
@@ -344,6 +344,12 @@ La proprietà `bodyText` governa l’intera impaginazione dei paragrafi ordinari
       <td>vedi più sotto</td>
       <td>Impaginazione delle poesie <code>:::verse</code> composte verso per verso: rientri, gestione dei versi lunghi, spazio tra le strofe e integrità delle strofe. Vedi <a href="#versi">Versi</a>.</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>vedi più sotto</td>
+      <td>Che cosa stampa un separatore (<code>---</code>, <code>***</code>, <code>___</code> da solo sulla riga) quando si legge il GitHub Flavored Markdown: righe bianche o un ornamento centrato. Vedi <a href="#stacchi-di-sezione">Stacchi di sezione</a>. Da postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -493,6 +499,50 @@ bodyText: {
 Le configurazioni salvate prima di queste opzioni (`configVersion` 8 o inferiore) che impaginano una poesia senza separatore vengono lette con `layout: 'bayt'`, preservando l’allineamento centrato di postext 1.22. Quelle create in postext 1.23 (`configVersion` 9) con poesie verso per verso ricevono invece `tighten: false`, mantenendo gli stessi a capo della 1.23.
 
 Nella Sandbox queste opzioni si trovano nel gruppo **Versi** della sezione **Testo corrente**.
+
+### Stacchi di sezione
+
+Con `markdown.compat: 'gfm'` (il valore predefinito, vedi [Lettura del Markdown](#lettura-del-markdown)), una riga con tre o più `-`, `*` o `_` è uno stacco di sezione (vedi [Formato del documento › Separatori di sezione](/it/docs/document-format#separatori-di-sezione)). `bodyText.sectionBreak` stabilisce che cosa stampa. Da postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Proprietà</th>
+      <th>Tipo</th>
+      <th>Predefinito</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> lascia righe bianche, come una direttiva <code>:::space</code>, e nessuna in testa a una colonna o a una pagina, dove lo spazio non si vedrebbe. <code>'ornament'</code> stampa una riga con <code>ornament</code>, centrata, senza rientro e senza sillabazione, che segna lo stacco anche in testa alla pagina.</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Con <code>design: 'space'</code>, quante righe bianche lascia lo stacco, da 1 a 10.</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td>Con <code>design: 'ornament'</code>, il testo della riga, composto nel carattere del testo corrente: un asterismo (<code>⁂</code>), un fiorone (<code>❧</code>), asterischi spaziati o una serie di lineette (<code>———</code>) per un filetto corto. Nessun filetto viene disegnato.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // Un asterismo centrato tra una scena e l’altra.
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+I percorsi puntati sono `bodyText.sectionBreak.design`, `bodyText.sectionBreak.lines` e `bodyText.sectionBreak.ornament`; da riga di comando, `--set bodyText.sectionBreak.lines=2` lascia due righe bianche per una sola esecuzione.
 
 
 ### Tabulatori
@@ -676,3 +726,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 
 Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Font personalizzati](/it/docs/configuration-fonts-colors-viewers#font-personalizzati) e il fornitore di font in [Generare PDF](/it/docs/configuration-pdf-output#generare-pdf)): se manca, il browser misura con il proprio font predefinito ignorando qualsiasi altra voce nell’elenco. Le virgole racchiuse tra virgolette fanno invece parte di un unico nome (`'"Foo, Bar"'` indica una sola famiglia).
 
+## Lettura del Markdown
+
+`markdown.compat` stabilisce se il motore legge il GitHub Flavored Markdown oltre alla sintassi di Postext. È un’impostazione di tutto il libro, fuori da `bodyText`. Da postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Proprietà</th>
+      <th>Tipo</th>
+      <th>Predefinito</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> legge le tabelle con barre verticali come risorse tabella, le immagini da sole sulla riga come risorse immagine, i separatori come stacchi di sezione (<a href="#stacchi-di-sezione">Stacchi di sezione</a>) e i link per riferimento e gli autolink come link normali, segnalando ogni conversione con un avviso sul contenuto <code>gfmConverted</code> (vedi <a href="/it/docs/document-format#markdown-da-altri-strumenti">Formato del documento › Markdown da altri strumenti</a>). <code>'none'</code> legge soltanto la sintassi di Postext, come fino a postext 1.118: questi costrutti si stampano come testo e le immagini restano escluse.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// Mantenere la lettura di postext 1.118.
+markdown: { compat: 'none' },
+```
+
+Le configurazioni salvate con `configVersion` 22 o precedente ricevono `markdown: { compat: 'none' }` alla lettura (`pinLegacyMarkdown`), a meno che non si sappia che i loro capitoli non contengono nessuno di questi costrutti, così nessun libro salvato cambia le sue pagine (vedi [Pacchetti scritti da postext 1.4 o precedenti](/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti)). Una configurazione salvata conserva `markdown` solo quando vale `'none'`. La riga di comando lo imposta per una sola esecuzione con `--markdown gfm|none` (vedi [Riga di comando](/it/docs/command-line#opzioni-per-ogni-libro)).

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '行内格式与数学公式',
   description: '行内排版标记与数学公式详解：强调、上下标、链接、标签、高亮、小型大写字母、制表位、竖排与中日文专有标注、双向文本隔离及 LaTeX 公式',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '21分钟',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ export const metadata = {
     <tr>
       <td>图片</td>
       <td><code>![alt](src)</code></td>
-      <td>行内图片 Markdown 语法会从文本流中<strong>移除</strong>。图片必须预先在 <code>PostextContent.resources</code> 中声明，引擎才能按 <code>resourcePlacement</code> 规则安排版位。</td>
+      <td>夹在一行文字中间的图片会被<strong>移除</strong>，并报出 <code>gfmInlineImage</code> 警告。独占一行的图片若指向书中的图片，则成为图片资源（见<a href="/zh/docs/document-format#独占一行的图片">独占一行的图片</a>）；如需控制版位，请在 <code>PostextContent.resources</code> 中声明，并用 <code>:ref</code> 引用。</td>
     </tr>
     <tr>
       <td>行内标签</td>
@@ -179,7 +179,7 @@ or write to [the team](mailto:team@example.com).
 - 紧贴着链接文本末尾的标点也会并入同一个链接热区，例如在 `see [the site](https://example.com).` 中，句号同样可以点击。
 - 链接内部允许叠加强调（`[**bold** words](…)`），也可以把整条链接放进强调标记里（`**[words](…)**`）。
 - 链接可用于段落、列表项、引用块、标注框、题注、注释和表格单元格；当 `headings.inlineMarks` 开启（默认）时，也适用于标题。由标题提取出的书眉、大纲和目录条目只会保留纯文本，`:chip[…]` 内的文字同理。
-- 不支持引用式链接（`[text][id]`）和自动链接（`<https://…>`），详见[不支持的内容](/zh/docs/document-format#不支持的内容)。
+- 引用式链接（`[text][id]` 配合 `[id]: url` 定义行）和自动链接（`<https://…>`）自 postext 1.119 起成为普通链接（见[引用式链接与自动链接](/zh/docs/document-format#引用式链接与自动链接)）；在 `markdown.compat: 'none'` 下则按原样印出。
 
 在 VDT 数据结构中，链接目标保存在每个带链接片段的 `VDTLineSegment.href` 字段里；解析器则将链接作为文本区间记录在 `InlineSpan.links` 上，绝不会为了切分链接而打断文本片段，从而确保链接不会对版面造成丝毫扰动。
 

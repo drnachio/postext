@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes et références',
   description: 'Notes de bas de page, renvois et ancres, citations bibliographiques, liens imprimés et entrées d’index en Markdown enrichi',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
@@ -204,7 +204,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`** ajoute l’URL entre parenthèses à la suite du libellé : *site de l’autorité portuaire (https://www.example.org/traversees/)*.
 - **`print: 'notes'`** insère un appel de note après le lien et compose une note de bas de page contenant l’adresse (`show: 'url'`), un code QR (`'qr'`) ou les deux (`'both'`). Avec `urlDisplay: 'short'`, l’adresse est abrégée en `example.org/traversees`.
 
-Ce mécanisme ne s’applique qu’aux liens `http:` et `https:`. Les liens `mailto:` ou `tel:`, les liens internes vers une ancre, les titres et les notices bibliographiques s’impriment sans ajout. Les liens automatiques (`<https://…>`) et les adresses nues sont déjà visibles sur la page et restent inchangés. Un lien figurant dans une note de bas de page affiche son URL entre parenthèses. Pour ajuster le dédoublonnage des adresses répétées, la taille ou la position du code QR, reportez-vous à [Liens sur papier](/fr/docs/configuration-notes-references#liens-sur-papier).
+Ce mécanisme ne s’applique qu’aux liens `http:` et `https:`. Les liens `mailto:` ou `tel:`, les liens internes vers une ancre, les titres et les notices bibliographiques s’impriment sans ajout. Les adresses nues sont déjà visibles sur la page et restent inchangées. Un lien automatique (`<https://…>`) est un lien dont le texte est sa propre adresse : c’est donc `visibleUrls` qui décide s’il reçoit une note (voir [Liens par référence et liens automatiques](/fr/docs/document-format#liens-par-référence-et-liens-automatiques)). Un lien figurant dans une note de bas de page affiche son URL entre parenthèses. Pour ajuster le dédoublonnage des adresses répétées, la taille ou la position du code QR, reportez-vous à [Liens sur papier](/fr/docs/configuration-notes-references#liens-sur-papier).
 
 ## Index
 

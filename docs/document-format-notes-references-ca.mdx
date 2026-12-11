@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes i referències',
   description: "Com escriure notes a peu de pàgina, referències creuades, àncores, citacions bibliogràfiques, enllaços per a paper i marques d'índex analític al Markdown de Postext",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
@@ -206,7 +206,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`**: afegeix l'adreça entre parèntesis tot seguit: *web de l'autoritat portuària (https://www.example.org/ferris/)*.
 - **`print: 'notes'`**: col·loca una crida de nota rere l'enllaç. La nota es numera i s'ubica amb la resta de notes a peu de pàgina i pot mostrar l'adreça (`show: 'url'`), un codi QR (`'qr'`) o tots dos (`'both'`). Amb `urlDisplay: 'short'`, l'adreça se simplifica a `example.org/ferris`.
 
-Aquest comportament només afecta els enllaços `http:` i `https:`. Les adreces `mailto:` o `tel:`, els enllaços interns a àncores del llibre, els enllaços dins de títols i les entrades de la bibliografia s'imprimeixen tal qual. Els enllaços automàtics (`<https://…>`) i les adreces escrites directament ja són text visible a Postext, de manera que no els cal cap tractament addicional. Si un enllaç apareix dins d'una nota a peu de pàgina, la seva adreça s'hi mostra entre parèntesis. Tens la resta d'opcions —adreces repetides, mida i posició del QR— a [Enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper).
+Aquest comportament només afecta els enllaços `http:` i `https:`. Les adreces `mailto:` o `tel:`, els enllaços interns a àncores del llibre, els enllaços dins de títols i les entrades de la bibliografia s'imprimeixen tal qual. Les adreces escrites directament ja són text visible, de manera que no els cal cap tractament addicional. Un enllaç automàtic (`<https://…>`) és un enllaç el text del qual és la seva pròpia adreça, així que `visibleUrls` decideix si porta nota (vegeu [Enllaços per referència i enllaços automàtics](/ca/docs/document-format#enllaços-per-referència-i-enllaços-automàtics)). Si un enllaç apareix dins d'una nota a peu de pàgina, la seva adreça s'hi mostra entre parèntesis. Tens la resta d'opcions —adreces repetides, mida i posició del QR— a [Enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper).
 
 ## Índex analític
 

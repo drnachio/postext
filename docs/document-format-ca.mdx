@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'Format del document',
   sidebarTitle: 'Format del document',
-  description: 'El dialecte de Markdown que entén Postext: frontmatter, blocs de text, encapçalaments, llistes, codi, límits del format i consells de redacció.',
+  description: 'El dialecte de Markdown que entén Postext: frontmatter, blocs de text, encapçalaments, llistes, codi, Markdown de GitHub, de models de llenguatge i de Pandoc, límits del format i consells de redacció.',
   lang: 'ca',
-  lastUpdated: '2026-12-10',
-  readingTime: '16 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '20 min',
   order: 26,
-  plainSummary: "Aquesta guia explica com escriure els textos font perquè Postext els pugui maquetar sense sorpreses. Els documents es redacten en un dialecte senzill de Markdown, on unes quantes marques defineixen títols, llistes, èmfasis i enllaços. Aquí trobaràs el funcionament del frontmatter, els blocs bàsics, els atributs d'encapçalament, les caplletres i els blocs de codi, així com què queda fora del format. La resta de peces —directives de bloc, marques en línia, notes, referències, imatges i taules— tenen pàgines dedicades. Al final hi tens unes normes pràctiques i un exemple complet per començar amb bon peu.",
+  plainSummary: "Aquesta guia explica com escriure els textos font perquè Postext els pugui maquetar sense sorpreses. Els documents es redacten en un dialecte senzill de Markdown, on unes quantes marques defineixen títols, llistes, èmfasis i enllaços. Aquí trobaràs el funcionament del frontmatter, els blocs bàsics, els atributs d'encapçalament, les caplletres i els blocs de codi, com es llegeix el Markdown escrit per a GitHub, per models de llenguatge o amb Pandoc, i què queda fora del format. La resta de peces —directives de bloc, marques en línia, notes, referències, imatges i taules— tenen pàgines dedicades. Al final hi tens unes normes pràctiques i un exemple complet per començar amb bon peu.",
 };
 
 # Format del document
@@ -238,16 +238,99 @@ Els blocs de codi sagnats amb quatre espais o un tabulador després d'una línia
 
 Tota la presentació visual del codi —font, caixa, amplada de tabulació, ajust de línies llargues, números de línia i colors de sintaxi— es configura a `codeStyle` (vegeu [Configuració › Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi)). El codi en línia (`` `x` ``) hereta la font del text de cos llevat que n'especifiquis una a `codeStyle.inline`. Per compatibilitat, un llibre desat abans de postext 1.23 amb blocs de codi els continua llegint com a Markdown corrent (`codeStyle.blocks: false`). Disponible des de postext 1.23.
 
+## Markdown d'altres eines
+
+Un README de GitHub, la resposta d'un model de llenguatge, un manuscrit de Pandoc o una nota exportada des d'un editor solen portar quatre construccions que la sintaxi pròpia de Postext escriu d'una altra manera: taules amb barres verticals, imatges, línies de separació (`---`) i enllaços per referència. Des de postext 1.119 el motor les llegeix tal com les escriu GitHub Flavored Markdown (`markdown.compat: 'gfm'`, el valor per defecte) i converteix cadascuna en una cosa que Postext ja té: un recurs de taula, un recurs d'imatge, un salt de secció o un enllaç normal. Aquest text es pot enganxar en un capítol i maquetar sense reescriure'l.
+
+Cada conversió queda anotada als avisos de contingut com a `gfmConverted`, una entrada informativa que indica la construcció (`table`, `image`, `break`, `referenceLink` o `autolink`) i, en taules i imatges, el recurs en què s'ha convertit: *A pipe table is set as the table resource "gfm-table-…"*.
+
+### Taules amb barres verticals
+
+Una fila de capçalera, una fila delimitadora i una o més files de dades formen una taula:
+
+```markdown
+| Element   | Símbol | Massa atòmica |
+|:----------|:------:|--------------:|
+| Hidrogen  | H      | 1,008         |
+| Heli      | He     | 4,003         |
+```
+
+- Els dos punts de la fila delimitadora alineen cada columna: `:---` a l'esquerra, `:---:` al centre, `---:` a la dreta.
+- Les cel·les admeten marques en línia (èmfasi, codi, enllaços, fórmules). Escriu `\|` per a una barra dins d'una cel·la i `<br>` per partir-hi la línia.
+- Una fila més curta que la capçalera s'omple amb cel·les buides; les cel·les que passen del nombre de la capçalera es descarten.
+- Cada columna pren l'amplada que demana el seu text: la paraula més llarga i part de la línia més llarga. Per a altres proporcions, fixa `columnWidths` al recurs després de normalitzar.
+- La taula tanca el paràgraf que té just a sobre, de manera que no cal cap línia en blanc entre tots dos.
+
+Sense peu, la taula es compon on és escrita, sense número i sense línia de peu (pertany al tipus de recurs integrat `unnumbered`). Una línia de peu `Table: …` just a sobre o a sota de la taula, amb una línia en blanc com a màxim entre totes dues, la converteix en una taula numerada que flota com qualsevol altre recurs de taula, amb aquest text com a peu. Acaba el peu amb `{#tbl:id}` per donar a la taula un identificador que `:ref` pugui citar; si no, en rep un de generat (`gfm-table-…`):
+
+```markdown
+Table: Punts d'ebullició dels gasos nobles {#tbl:noble}
+
+| Gas   | Punt d'ebullició (K) |
+|-------|---------------------:|
+| Neó   | 27,1                 |
+| Argó  | 87,3                 |
+
+L'argó bull seixanta kelvins per sobre del neó (:ref{id="tbl:noble"}).
+```
+
+La taula esdevé un recurs igual que un de creat al tauler Recursos, de manera que hi actuen `tableStyle`, `captionStyle` i les regles de partició de les taules llargues (vegeu [Configuració › Estil de taules](/ca/docs/configuration-resources#estil-de-taules)).
+
+### Imatges en una línia pròpia
+
+Una imatge sola en la seva línia es converteix en un recurs d'imatge:
+
+```markdown
+![Planta del far](pictures/plan.png "La planta del faroner, 1891")
+```
+
+- El text alternatiu passa a ser el text alternatiu de la imatge.
+- El títol (el text entre cometes després de l'adreça) es converteix en el peu i fa de la imatge una figura numerada que flota com qualsevol figura. Sense títol, la imatge va sense número i es compon on és escrita.
+- `[![alt](src)](https://…)` converteix la imatge en un enllaç, i `![alt][plan]` pren l'adreça d'una definició d'enllaç.
+- Un `{#fig:id}` al final dona a la figura un identificador que `:ref` pot citar: `![Planta](plan.png "La planta del faroner"){#fig:plan}`.
+
+L'adreça ha de nomenar una imatge del llibre. Coincideix amb un recurs l'identificador del qual és l'adreça, amb un recurs el fitxer del qual és l'adreça o acaba en `/` seguit de l'adreça, o amb un recurs l'identificador del qual és el nom del fitxer sense extensió (`pictures/plan.png` troba `plan`). Al Sandbox, puja la imatge al tauler Recursos: el seu identificador és el nom del fitxer sense l'extensió. La línia d'ordres registra les imatges que el Markdown solt nomena per camí, relatiu al fitxer `.md` (vegeu [Línia d'ordres](/ca/docs/command-line#què-pot-ser-un-llibre)). El motor no descarrega mai cap adreça del web.
+
+Una adreça que no nomena cap imatge deixa la imatge fora i emet `gfmImageUnresolved`: *The image "x.png" names no picture of the book — it is left out; add the file to the resources*. Una imatge dins d'una línia de text es continua descartant, com abans de la 1.119, i emet `gfmInlineImage`, que demana posar-la en una línia pròpia.
+
+### Línies de separació
+
+Una línia amb tres o més `-`, `*` o `_` (amb espais entremig, si cal) és un salt de secció. Un `---` just a sota d'una línia de text també és un salt, no un encapçalament setext, i les tanques `---` del frontmatter no ho són mai.
+
+```markdown
+L'últim tren va sortir a mitjanit.
+
+* * *
+
+Al matí l'estació era buida.
+```
+
+`bodyText.sectionBreak` decideix què imprimeix el salt (vegeu [Configuració › Salts de secció](/ca/docs/configuration-text#salts-de-secció)). Per defecte deixa una línia en blanc, com un `:::space`, i cap al capdamunt d'una columna o d'una pàgina, on el blanc no es veuria. Amb `design: 'ornament'` imprimeix una línia centrada, `* * *` si no indiques un altre `ornament`, que marca el salt també al capdamunt d'una pàgina. Un filet dibuixat no té cap ajust propi: escriu-lo com a ornament, per exemple `———` o `⁂`.
+
+### Enllaços per referència i enllaços automàtics
+
+Els enllaços per referència (`[text][id]`, `[text][]` i `[id]`, cadascun amb una línia de definició `[id]: https://… "Títol"`) i els enllaços automàtics (`<https://example.com>`, `<nom@example.com>`) es converteixen en enllaços normals. Les línies de definició desapareixen del text. Com qualsevol enllaç, en paper segueixen `links.print` (adreça en línia, nota o codi QR; vegeu [Enllaços en paper](/ca/docs/document-format-notes-references#enllaços-en-paper)).
+
+```markdown
+La [guia d'estil][guia] tracta l'ortografia; escriu a <editor@example.com> si tens dubtes.
+
+[guia]: https://example.com/style "Normes de la casa"
+```
+
+### Llibres anteriors a la 1.119
+
+`markdown.compat: 'none'` llegeix només la sintaxi pròpia de Postext, com fins a postext 1.118: les taules amb barres verticals, les línies de separació, els enllaços per referència i els enllaços automàtics s'imprimeixen com a text, i les imatges es descarten. Un llibre desat abans de la 1.119 que tingui alguna d'aquestes construccions als capítols s'obre amb `'none'`, de manera que les pàgines queden tal com es van maquetar; posa `'gfm'` per activar la nova lectura (vegeu [Configuració › Lectura del Markdown](/ca/docs/configuration-text#lectura-del-markdown)). A la línia d'ordres, `--markdown gfm` o `--markdown none` substitueix l'ajust del llibre durant una execució (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).
+
+### Normalitzar un capítol
+
+Un capítol pot conservar el seu GitHub Flavored Markdown per sempre o convertir-se una sola vegada. Al Sandbox, **Passar a sintaxi de Postext** (al menú ⋯ del capítol) reescriu el capítol en la sintaxi pròpia de Postext: cada taula amb barres i cada imatge que nomena una imatge del llibre es converteixen en un recurs amb una línia `::resource{id="…"}` al seu lloc (els identificadors explícits `{#…}` es conserven), i els enllaços per referència i automàtics passen a ser enllaços en línia (`[etiqueta](<https://…>)`), sense les línies de definició. Les línies de separació es queden com són, perquè amb `'gfm'` formen part de la sintaxi de Postext. Després, les taules i les imatges es poden editar al tauler Recursos i col·locar amb `:ref` com qualsevol altre recurs. En codi, `normalizeGfm(markdown, resources)` fa el mateix i retorna el nou Markdown i els recursos, juntament amb les adreces de les imatges que no nomenaven cap imatge del llibre.
+
 ## Què NO s'admet
 
 Les construccions següents de CommonMark no formen part del dialecte de Postext; apareixeran com a text literal o es descartaran sense avís:
 
-- **Encapçalaments de tipus setext**: les formes subratllades amb `===` o `---`. Fes servir sempre encapçalaments ATX (`#`).
-- **HTML en brut**: les etiquetes `<tag>` no s'interpreten, ni tampoc la sintaxi MDX; el codi font de Postext és Markdown pur.
-- **Línies horitzontals**: `---`, `***`, `___`.
-- **Taules en Markdown**: les taules fetes amb barres verticals no s'analitzen. Les taules es defineixen com a recursos estructurats dins de `PostextContent.resources`.
-- **Enllaços per referència**: la forma `[text][id]` amb bloc de definició separat.
-- **Enllaços automàtics**: adreces entre angles com `<https://example.com>`.
+- **Encapçalaments de tipus setext**: les formes subratllades amb `===` o `---`. Fes servir sempre encapçalaments ATX (`#`). Un `---` sota una línia de text es llegeix com a salt de secció (vegeu [Línies de separació](#línies-de-separació)).
+- **HTML en brut**: les etiquetes `<tag>` no s'interpreten, ni tampoc la sintaxi MDX; el codi font de Postext és Markdown pur. L'única excepció és `<br>` dins d'una cel·la de taula amb barres.
 - **Salts de línia amb dos espais finals**: els espais sobrers s'eliminen. Per forçar un salt de línia, acaba la línia amb una barra inversa (vegeu [Salts de línia](/ca/docs/document-format-directives#salts-de-línia)).
 - **Notes al marge**: encara no estan implementades i el motor ignora `PostextContent.notes` malgrat que existeixi als tipus. Les notes a peu de pàgina i de final de capítol s'escriuen amb `[^id]` (vegeu [Notes a peu de pàgina](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina)); fins a postext 1.5 s'havien de compondre manualment com a text.
 
@@ -266,7 +349,7 @@ Aquestes regles pràctiques t'estalviaran sorpreses a l'hora d'analitzar i maque
 - **Comença el primer element de la llista a la columna 0**. Encara que sagnis el primer element d'una llista, sempre obre el nivell 1 (fins a postext 1.15, els espais inicials n'augmentaven la profunditat); per niar un element cal tenir-ne un altre a sobre.
 - **Escriu les caselles de tasca exactament amb un espai o una `x`**. Només s'admeten `[ ]`, `[x]` i `[X]`. Alternatives com `[*]` o `[-]` s'imprimeixen com a text literal.
 - **No niïs cites dins de llistes**. Escriu les cites sempre a la columna 0, fora de qualsevol llista.
-- **Declara imatges i taules dins de `resources`**. La sintaxi en línia `![alt](src)` s'elimina perquè trencaria el flux i el repartiment en columnes. Registra cada imatge com a recurs i insereix-la pel seu identificador perquè el motor decideixi si flota, parteix la columna o passa al capdamunt de la pàgina següent.
+- **Declara imatges i taules dins de `resources` quan n'importi la col·locació**. Una imatge sola en la seva línia i una taula amb barres verticals es llegeixen (vegeu [Markdown d'altres eines](#markdown-daltres-eines)), però una imatge dins d'una línia de text es descarta, perquè una imatge fixada en una línia xoca amb la paginació per columnes. Declarar cada figura o taula a `resources` i citar-la amb `:ref` continua sent la manera de decidir amb precisió com flota, si ocupa diverses columnes o si espera una pàgina posterior.
 - **Escapa els signes de dòlar literals amb `\$`**. Com que Postext interpreta `$…$` com a fórmula LaTeX en línia, un `$` solt obriria una expressió matemàtica. Escriu `\$` en preus, ordres de terminal o qualsevol altre ús no matemàtic.
 - **Escapa els marcadors d'inici de bloc amb una barra inversa**. Si un paràgraf ha de començar literalment per `- `, `# `, `> ` o `1. `, escriu `\- `, `\# `, `\> ` o `1\. ` (i `1\)` amb parèntesi), igual que a CommonMark. El mateix val per a `\*` i `\+` (llistes), `\:::` (directives) i `` \``` `` o `\~~~` (blocs de codi). Aquest escapament funciona a l'inici de qualsevol línia de paràgraf i just on comença el text d'un element de llista, una cita o un encapçalament (`- \- x`, `# \# x`). A la resta de posicions, o davant de caràcters que no obren bloc (`\|`), la barra s'imprimeix tal qual. (Fins a postext 1.104 s'imprimia la barra davant de `-`, `#`, `>`, `:::` i el punt o parèntesi d'un número.)
 - **Escapa claudàtors, directives en línia i barres inverses quan els vulguis literals**. `\[` i `\]` imprimeixen els claudàtors sense crear enllaços ni notes (`\[a\](b)` dona `[a](b)` i `x\[^1\]` no crida cap nota); `\!` davant d'un claudàtor evita tractar l'enllaç com una imatge, i `\:` davant d'una lletra desactiva una directiva en línia (`\:index[x]` imprimeix `:index[x]`). Allà on una barra escaparia el caràcter següent, dues barres produeixen una barra literal: `\\*paraula*` imprimeix una barra seguida de la paraula en cursiva, i `\\\*` imprimeix una barra i un asterisc. Davant d'un espai o al final d'una línia, `\\` continua essent el [salt de línia](/ca/docs/document-format-directives#salts-de-línia), i les sèries més llargues s'agrupen per parelles fins arribar-hi (`a\\\\ b` dona una barra i un salt; un paràgraf acabat en barra inversa s'escriu `fi\\\`). En títols, peus i cel·les, `\\` és sempre un salt. Davant de qualsevol altre caràcter la barra s'imprimeix literalment, i dins del codi en línia, les fórmules, les adreces d'enllaç i els atributs de directiva les barres es conserven intactes. (Fins a postext 1.105 s'imprimia la barra davant d'un claudàtor o dels dos punts d'una directiva, i `\\*paraula*` imprimia una barra i els asteriscos.)

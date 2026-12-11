@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Formattazione in linea e formule',
   description: 'Formattazione in linea e formule LaTeX: enfasi, link, chip, stili di carattere, evidenziazioni, maiuscoletto, tabulatori, segni verticali e dell’Asia orientale, direzione del testo e matematica',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '31 min',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ La formattazione in linea funziona dentro qualsiasi blocco di testo: titoli, par
     <tr>
       <td>Immagine</td>
       <td><code>![alt](src)</code></td>
-      <td>La sintassi Markdown di un’immagine in linea viene <strong>rimossa</strong> dal testo. Dichiara invece le immagini in <code>PostextContent.resources</code> affinché il motore di impaginazione possa collocarle secondo le regole di <code>resourcePlacement</code>.</td>
+      <td>Un’immagine dentro una riga di testo viene <strong>rimossa</strong> e solleva un avviso <code>gfmInlineImage</code>. Un’immagine da sola sulla riga diventa una risorsa immagine se indica un’immagine del libro (vedi <a href="/it/docs/document-format#immagini-da-sole-sulla-riga">Immagini da sole sulla riga</a>); per controllarne la collocazione, dichiarala in <code>PostextContent.resources</code> e richiamala con <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Chip</td>
@@ -179,7 +179,7 @@ or write to [the team](mailto:team@example.com).
 - **Punteggiatura adiacente.** La punteggiatura attaccata subito dopo il link ne condivide l’area cliccabile: in `see [the site](https://example.com).` anche il punto finale fa parte del collegamento.
 - **Enfasi.** Il testo del link può contenere grassetto o corsivo (`[**bold** words](…)`) e può trovarsi dentro un’enfasi (`**[words](…)**`).
 - **Dove funzionano i link.** Paragrafi, voci di elenco, citazioni, riquadri, didascalie, note, celle di tabella e titoli finché `headings.inlineMarks` è attivo (impostazione predefinita). Testatine, segnalibri del PDF, voci del sommario ricavate dai titoli ed etichette dei `:chip[…]` conservano solo il testo semplice, senza collegamento.
-- **Forme Markdown non supportate.** I link in stile riferimento (`[text][id]`) e gli autolink (`<https://…>`) non sono supportati (vedi [Che cosa NON è supportato](/it/docs/document-format#che-cosa-non-è-supportato)).
+- **Link per riferimento e autolink.** Da postext 1.119 i link in stile riferimento (`[text][id]` con una riga di definizione `[id]: url`) e gli autolink (`<https://…>`) diventano link normali (vedi [Link per riferimento e autolink](/it/docs/document-format#link-per-riferimento-e-autolink)); con `markdown.compat: 'none'` si stampano come sono scritti.
 
 Nel VDT la destinazione risiede su ciascun segmento collegato come `VDTLineSegment.href`. Internamente il parser registra i link come intervalli di caratteri in `InlineSpan.links` senza mai spezzare una sequenza: è per questo che aggiungere o togliere un link non può modificare gli a capo.
 

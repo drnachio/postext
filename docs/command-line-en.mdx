@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Command line',
   description: 'A single self-contained executable for macOS, Linux, and Windows that builds PDF, HTML, EPUB, page images, Word, and InDesign outputs from .postext bundles, book folders, or loose Markdown — with preflight checks, JSON output for scripts and agents, and official Python and Rust packages',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14 min',
   order: 54,
   plainSummary: "This page is for anyone who wants to build Postext books from a terminal, build pipeline, or coding agent instead of the browser. You download one self-contained executable for your computer with no extra runtimes or libraries to install. Give it a book bundle, a project folder, or plain Markdown files, and it produces print-ready PDFs, HTML pages, EPUB e-books, page images, Word documents, or InDesign packages. It can also run preflight checks, merge chapters, and pack or unpack book folders. Scripts, CI pipelines, Python, and Rust programs can drive every command through structured JSON output.",
@@ -113,6 +113,8 @@ Every command that reads a book accepts any of three input forms:
   - `--resources pictures/`: image assets, each registered as a figure named after its filename stem (`map.png` becomes `::resource{id="map"}`), or governed by a `resources.json` file in that folder matching the `resources` schema of `preset.json` (IDs, types, captions, alt text);
   - `--fonts fonts/`: local font files (TTF, OTF, WOFF2), registered under the family name declared in their font tables;
   - `--name "Title"`: the book's display name.
+
+The pictures that loose Markdown names by path need no option: for an image such as `![Plan](pictures/plan.png)`, the CLI looks for the file relative to the `.md` file and registers it as a figure named after its file name without the extension (`plan`) (see [Images on their own line](/en/docs/document-format#images-on-their-own-line)).
 
 You can also pass `--config` alongside a `.postext` bundle or book folder to merge overrides on top of the book's stored configuration. For multilingual bundles, pass `--locale` (for example `--locale en`) to select an edition other than the default language.
 
@@ -376,6 +378,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--config FILE</code></td><td>Supplies a configuration file (or <code>preset.json</code>) for loose Markdown, or merges overrides over an existing book's settings.</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Applies a design bundle (from <code>postext design</code> or the Sandbox) or another book's <code>.postext</code> before <code>--config</code> and <code>--set</code>. Use <code>--design-parts LIST</code> to import only selected groups.</td></tr>
     <tr><td><code>--composition TAG</code></td><td>Applies a language tradition's composition rules (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>, or <code>auto</code> for the book's language) after <code>--design</code>. Since postext 1.80.</td></tr>
+    <tr><td><code>--markdown gfm|none</code></td><td>Sets <code>markdown.compat</code> over the book's own setting: <code>gfm</code> reads GitHub Flavored Markdown (pipe tables, images on their own line, thematic breaks, reference links, and autolinks) as tables, pictures, section breaks, and links; <code>none</code> keeps the reading of books made before postext 1.119 (see <a href="/en/docs/document-format#markdown-from-other-tools">Markdown from other tools</a>). Since postext 1.119.</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Merges non-breaking word lists into the book for this run (applied after <code>--config</code> and before <code>--set</code>). Accepts the same formats as Sandbox Import (<a href="/en/docs/configuration-language#words-kept-whole">words kept whole</a>): a plain word list, TeX <code>{'\\hyphenation{…}'}</code> blocks, or JSON. A plain list applies to <code>LANG</code> (or all languages if omitted); a JSON object maps language keys to lists, with <code>"*"</code> applying globally. Repeatable. Since postext 1.81.</td></tr>
     <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Supplies images, local fonts, and a book title for loose Markdown inputs.</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>Additional directory to search for fonts not bundled in the book. Repeatable.</td></tr>

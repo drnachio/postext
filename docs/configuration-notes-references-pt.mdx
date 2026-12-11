@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notas e referências',
   description: 'Configure notas de rodapé, numeração de linhas na margem, referências cruzadas, citações e bibliografias, links e códigos QR na edição impressa, sumário e índice remissivo',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 12,
   parent: 'configuration',
@@ -754,7 +754,7 @@ links: {
 }
 ```
 
-- **Links elegíveis.** Apenas endereços `http:` e `https:`. Links `mailto:`, `tel:` e links internos para outro trecho do livro saem impressos tal como escritos. Endereços automáticos `<https://…>` e URLs soltas já aparecem por extenso no texto e também não recebem nota extra.
+- **Links elegíveis.** Apenas endereços `http:` e `https:`. Links `mailto:`, `tel:` e links internos para outro trecho do livro saem impressos tal como escritos. URLs soltas já aparecem por extenso no texto e também não recebem nota extra. Um autolink (`<https://…>`, lido desde o postext 1.119) é um link cujo texto é igual à URL, então `visibleUrls` vale para ele.
 - **Onde atua.** Parágrafos, itens de lista, citações em bloco e texto de boxes. Títulos (cujo texto alimenta sumários e cabeços) e entradas bibliográficas (cujos DOIs e URLs seguem `citations.bibliography.doi`) permanecem intactos. Um link dentro de uma nota de rodapé imprime o endereço entre parênteses independentemente do valor de `print`, já que uma nota não pode gerar outra nota.
 - **Uma mesma fonte para digital e papel.** O fluxo mais comum é manter `print: 'none'` na configuração da edição digital e definir `print: 'notes'` com `show: 'both'` na edição impressa, sem tocar no Markdown do livro.
 - **PDF.** O código QR é desenhado em vetor puro e funciona como link clicável para a URL. Em PDFs marcados, entra como um elemento `Figure` dentro de um `Link`, levando o endereço no texto alternativo.

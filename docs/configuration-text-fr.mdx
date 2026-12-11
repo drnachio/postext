@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration : texte courant',
   sidebarTitle: 'Texte courant',
-  description: 'Réglez la typographie du texte courant : police, corps, interlignage, couleurs, retraits, justification, citations, vers, taquets de tabulation et lettrines',
+  description: 'Réglez la typographie du texte courant : police, corps, interlignage, couleurs, retraits, justification, citations, vers, sauts de section, taquets de tabulation, lettrines et lecture du Markdown',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Cette page rassemble tous les réglages qui gouvernent la composition du texte principal de votre ouvrage. Vous y choisirez la police de caractères, le corps, l’interlignage, la couleur des emphases, ainsi que le retrait de première ligne et l’espacement entre les paragraphes. Elle couvre également la justification, la gestion des répétitions et des coupures sensibles, les citations en bloc et la mise en forme des poèmes. Enfin, vous y trouverez les taquets de tabulation pour vos alignements en colonnes et les lettrines qui ouvrent vos chapitres.",
+  plainSummary: "Cette page rassemble tous les réglages qui gouvernent la composition du texte principal de votre ouvrage. Vous y choisirez la police de caractères, le corps, l’interlignage, la couleur des emphases, ainsi que le retrait de première ligne et l’espacement entre les paragraphes. Elle couvre également la justification, la gestion des répétitions et des coupures sensibles, les citations en bloc et la mise en forme des poèmes. Enfin, vous y trouverez les sauts de section, les taquets de tabulation pour vos alignements en colonnes, les lettrines qui ouvrent vos chapitres et le réglage qui décide si le Markdown écrit pour GitHub est lu.",
 };
 
 # Configuration : texte courant
@@ -344,6 +344,12 @@ La propriété `bodyText` définit le socle typographique de votre ouvrage : el
       <td>voir plus bas</td>
       <td>Mise en forme des poèmes <code>:::verse</code> disposés vers par vers : retraits, reports des vers trop longs, espacement et protection des strophes. Voir <a href="#vers">Vers</a>.</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>voir plus bas</td>
+      <td>Ce qu’imprime un séparateur (<code>---</code>, <code>***</code>, <code>___</code> seul sur sa ligne) quand le GitHub Flavored Markdown est lu : des lignes blanches ou un ornement centré. Voir <a href="#sauts-de-section">Sauts de section</a>. Depuis postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -493,6 +499,50 @@ bodyText: {
 Les configurations antérieures à ces options (`configVersion` 8 ou moins) mettant en page un poème sans séparateur chargent `layout: 'bayt'` pour préserver le centrage de postext 1.22, et celles de postext 1.23 (`configVersion` 9) en mode vers par vers chargent `tighten: false` afin de garder les mêmes reports de vers.
 
 Dans le Sandbox, ces réglages forment le groupe **Vers** de la section Texte courant.
+
+### Sauts de section
+
+Sous `markdown.compat: 'gfm'` (la valeur par défaut, voir [Lecture du Markdown](#lecture-du-markdown)), une ligne formée d’au moins trois `-`, `*` ou `_` est un saut de section (voir [Format du document › Séparateurs de section](/fr/docs/document-format#séparateurs-de-section)). `bodyText.sectionBreak` règle ce qu’il imprime. Depuis postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propriété</th>
+      <th>Type</th>
+      <th>Défaut</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> laisse des lignes blanches, comme une directive <code>:::space</code>, et aucune en tête de colonne ou de page, où le blanc ne se verrait pas. <code>'ornament'</code> imprime une ligne contenant <code>ornament</code>, centrée, sans retrait ni césure, qui marque le saut même en tête de page.</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Avec <code>design: 'space'</code>, le nombre de lignes blanches laissées par le saut, de 1 à 10.</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td>Avec <code>design: 'ornament'</code>, le texte de la ligne, composé dans la police du texte courant : un astérisme (<code>⁂</code>), un fleuron (<code>❧</code>), des astérisques espacés ou une suite de tirets (<code>———</code>) pour un filet court. Aucun filet n’est tracé.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // Un astérisme centré entre deux scènes.
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+Les chemins pointés sont `bodyText.sectionBreak.design`, `bodyText.sectionBreak.lines` et `bodyText.sectionBreak.ornament` ; en ligne de commande, `--set bodyText.sectionBreak.lines=2` laisse deux lignes blanches le temps d’une exécution.
 
 
 ### Taquets de tabulation
@@ -677,3 +727,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // composé en EB Gara
 
 Assurez-vous que cette police est bien chargée avant la mise en page (voir [Polices personnalisées](/fr/docs/configuration-fonts-colors-viewers#polices-personnalisées) et le fournisseur de polices dans [Générer des PDF](/fr/docs/configuration-pdf-output#générer-des-pdf)) ; à défaut, le navigateur mesurera avec sa police par défaut sans utiliser le reste de la pile. Si le nom d’une police comporte lui-même une virgule, entourez-le de guillemets (`'"Foo, Bar"'` est reconnu comme une famille unique).
 
+## Lecture du Markdown
+
+`markdown.compat` détermine si le moteur lit le GitHub Flavored Markdown en plus de la syntaxe propre de Postext. C’est un réglage de l’ouvrage entier, hors de `bodyText`. Depuis postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propriété</th>
+      <th>Type</th>
+      <th>Défaut</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> lit les tableaux à barres verticales comme des ressources de tableau, les images seules sur leur ligne comme des ressources d’image, les séparateurs comme des sauts de section (<a href="#sauts-de-section">Sauts de section</a>), et les liens par référence et les liens automatiques comme des liens ordinaires, en signalant chaque conversion par un avertissement de contenu <code>gfmConverted</code> (voir <a href="/fr/docs/document-format#le-markdown-venu-dautres-outils">Format du document › Le Markdown venu d’autres outils</a>). <code>'none'</code> ne lit que la syntaxe de Postext, comme jusqu’à postext 1.118 : ces constructions s’impriment comme du texte et les images sont écartées.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// Garder la lecture de postext 1.118.
+markdown: { compat: 'none' },
+```
+
+Les configurations enregistrées sous `configVersion` 22 ou antérieur reçoivent `markdown: { compat: 'none' }` à la lecture (`pinLegacyMarkdown`), sauf si l’on sait que leurs chapitres ne contiennent aucune de ces constructions : aucun livre enregistré ne voit ses pages changer (voir [Paquets écrits par postext 1.4 ou antérieur](/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur)). Une configuration enregistrée ne conserve `markdown` que s’il vaut `'none'`. La ligne de commande le règle le temps d’une exécution avec `--markdown gfm|none` (voir [Ligne de commande](/fr/docs/command-line#options-pour-tous-les-livres)).

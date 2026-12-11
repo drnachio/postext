@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Formato en línea y fórmulas',
   description: 'Todas las marcas que viven dentro de una línea: énfasis, enlaces, chips, estilos de carácter, resaltado, versalitas, tabuladores, tipografía CJK y bidireccional, y fórmulas LaTeX.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '33 min',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ Todas las marcas en línea funcionan dentro de cualquier bloque de texto: párra
     <tr>
       <td>Imagen</td>
       <td><code>![alt](src)</code></td>
-      <td>El marcado de imagen en línea se <strong>descarta</strong>. Las imágenes deben declararse en <code>PostextContent.resources</code> para que el motor pueda ubicarlas respetando <code>resourcePlacement</code>.</td>
+      <td>Una imagen dentro de una línea de texto se <strong>descarta</strong> y emite el aviso <code>gfmInlineImage</code>. Una imagen sola en su línea se convierte en un recurso de imagen si nombra una imagen del libro (consulta <a href="/es/docs/document-format#imágenes-en-su-propia-línea">Imágenes en su propia línea</a>); para decidir su colocación, declárala en <code>PostextContent.resources</code> y cítala con <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Chip</td>
@@ -179,7 +179,7 @@ o escribe [al equipo](mailto:equipo@example.com).
 - La puntuación o texto pegado al enlace comparte su zona clicable: en `mira [el sitio](https://example.com).`, el punto final también enlaza.
 - El énfasis funciona en ambas direcciones: dentro del texto enlazado (`[palabras en **negrita**](…)`) o envolviendo el enlace (`**[palabras](…)**`).
 - Los enlaces están disponibles en párrafos, listas, citas, recuadros, pies, notas, celdas de tabla y encabezados (mientras `headings.inlineMarks` siga activo). En titulillos, esquemas, filas del índice general y dentro de `:chip[…]` solo permanece el texto visible.
-- Ni los enlaces por referencia (`[texto][id]`) ni los autoenlaces (`<https://…>`) están soportados (consulta [Qué no se admite](/es/docs/document-format#qué-no-se-admite)).
+- Los enlaces por referencia (`[texto][id]` con una línea de definición `[id]: url`) y los autoenlaces (`<https://…>`) se convierten en enlaces corrientes desde postext 1.119 (consulta [Enlaces por referencia y enlaces automáticos](/es/docs/document-format#enlaces-por-referencia-y-enlaces-automáticos)); con `markdown.compat: 'none'` se imprimen tal como están escritos.
 
 A nivel interno, el VDT guarda la dirección en cada segmento (`VDTLineSegment.href`) y el analizador almacena los enlaces como rangos dentro de `InlineSpan.links` sin dividir nunca el tramo; por eso añadir un enlace jamás mueve un salto de línea.
 

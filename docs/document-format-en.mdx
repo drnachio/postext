@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'Document Format',
   sidebarTitle: 'Document Format',
-  description: 'The Markdown dialect Postext parses: YAML frontmatter, headings, lists, drop caps, code blocks, unsupported features, and authoring guidelines',
+  description: 'The Markdown dialect Postext parses: YAML frontmatter, headings, lists, drop caps, code blocks, Markdown from GitHub, language models and Pandoc, unsupported features, and authoring guidelines',
   lang: 'en',
-  lastUpdated: '2026-12-10',
-  readingTime: '14 min',
+  lastUpdated: '2026-12-11',
+  readingTime: '18 min',
   order: 26,
-  plainSummary: "This page explains how to write source documents that Postext can typeset. You write in a clean, focused dialect of Markdown where simple symbols mark headings, lists, emphasis, math, and links. Here you will learn how frontmatter, prose blocks, heading attributes, drop caps, and code blocks work, along with which Markdown features Postext intentionally leaves out. Four companion pages cover directives, inline marks, notes and references, and figures and tables. The page finishes with practical authoring habits and a complete worked example.",
+  plainSummary: "This page explains how to write source documents that Postext can typeset. You write in a clean, focused dialect of Markdown where simple symbols mark headings, lists, emphasis, math, and links. Here you will learn how frontmatter, prose blocks, heading attributes, drop caps, and code blocks work, how Markdown written for GitHub, by language models, or with Pandoc is read, and which Markdown features Postext intentionally leaves out. Four companion pages cover directives, inline marks, notes and references, and figures and tables. The page finishes with practical authoring habits and a complete worked example.",
 };
 
 # Document Format
@@ -232,16 +232,99 @@ Four-space or tab-indented blocks are treated as code listings only when `codeSt
 
 Configure code typography, frames, tab width, line wrapping, line numbers, and syntax-highlighting colors via `codeStyle` (see [Configuration › Code listings](/en/docs/configuration-styles#code-listings)). Inline code (`` `x` ``) inherits the surrounding typeface unless `codeStyle.inline` assigns a dedicated font. For backward compatibility, books saved before postext 1.23 that contain fence syntax read those lines as normal Markdown (`codeStyle.blocks: false`). Since postext 1.23.
 
+## Markdown from other tools
+
+A GitHub README, the answer of a language model, a Pandoc manuscript, or a note exported from an editor usually holds four constructs that Postext's own syntax writes another way: pipe tables, images, thematic breaks (`---`), and reference links. Since postext 1.119 the engine reads them as GitHub Flavored Markdown writes them (`markdown.compat: 'gfm'`, the default) and turns each into what Postext already has: a table resource, a picture resource, a section break, or an ordinary link. Such a text can be pasted into a chapter and laid out without rewriting it.
+
+Every conversion is listed in the content warnings as `gfmConverted`, an informational entry that names the construct (`table`, `image`, `break`, `referenceLink`, or `autolink`) and, for tables and images, the resource it became: *A pipe table is set as the table resource "gfm-table-…"*.
+
+### Pipe tables
+
+A header row, a delimiter row, and one or more body rows make a table:
+
+```markdown
+| Element  | Symbol | Atomic mass |
+|:---------|:------:|------------:|
+| Hydrogen | H      | 1.008       |
+| Helium   | He     | 4.003       |
+```
+
+- Colons in the delimiter row align each column: `:---` left, `:---:` centered, `---:` right.
+- Cells take inline marks (emphasis, code, links, formulas). Write `\|` for a pipe inside a cell, and `<br>` to break a line within it.
+- A row shorter than the header is padded with empty cells; cells past the header's count are dropped.
+- Each column is as wide as its text asks: its longest word, plus part of its longest line. Set `columnWidths` on the resource after normalising for other proportions.
+- A table ends the paragraph right above it, so no blank line is needed between them.
+
+Without a caption, the table is set where it stands, unnumbered and with no caption line (it belongs to the built-in resource type `unnumbered`). A caption line `Table: …` directly above or below the table, with at most one blank line between them, makes it a numbered table that floats like any other table resource, with that text as its caption. End the caption with `{#tbl:id}` to give the table an id that `:ref` can cite; otherwise it gets a generated id (`gfm-table-…`):
+
+```markdown
+Table: Boiling points of the noble gases {#tbl:noble}
+
+| Gas   | Boiling point (K) |
+|-------|------------------:|
+| Neon  | 27.1              |
+| Argon | 87.3              |
+
+Argon boils sixty kelvin above neon (:ref{id="tbl:noble"}).
+```
+
+A table becomes a resource like one made in the Resources panel, so `tableStyle`, `captionStyle`, and the splitting rules of long tables apply to it (see [Configuration › Table style](/en/docs/configuration-resources#table-style)).
+
+### Images on their own line
+
+An image alone on its line becomes a picture resource:
+
+```markdown
+![Floor plan of the lighthouse](pictures/plan.png "The keeper's floor, 1891")
+```
+
+- The alt text becomes the picture's alt text.
+- The title (the quoted text after the address) becomes the caption and makes the picture a numbered figure that floats like any figure. Without a title the picture is unnumbered and set where it stands.
+- `[![alt](src)](https://…)` makes the picture a link, and `![alt][plan]` takes its address from a link definition.
+- A trailing `{#fig:id}` gives the figure an id that `:ref` can cite: `![Plan](plan.png "The keeper's floor"){#fig:plan}`.
+
+The address has to name a picture of the book. It matches a resource whose id is the address, a resource whose file is the address or ends with `/` plus the address, or a resource whose id is the file name without its extension (`pictures/plan.png` finds `plan`). In the Sandbox, upload the picture to the Resources panel: its id is the file name without the extension. The command line registers the pictures that loose Markdown names by path, relative to the `.md` file (see [Command line](/en/docs/command-line#what-a-book-can-be)). The engine never fetches an address from the web.
+
+An address that names no picture leaves the image out and raises `gfmImageUnresolved`: *The image "x.png" names no picture of the book — it is left out; add the file to the resources*. An image inside a line of text is still left out, as before 1.119, and raises `gfmInlineImage`, which asks you to put it on a line of its own.
+
+### Thematic breaks
+
+A line holding three or more `-`, `*`, or `_` (spaces between them allowed) is a section break. A `---` right under a line of text is a break too, not a setext heading, and the `---` fences of the frontmatter are never breaks.
+
+```markdown
+The last train left at midnight.
+
+* * *
+
+By morning the station was empty.
+```
+
+`bodyText.sectionBreak` decides what the break prints (see [Configuration › Section breaks](/en/docs/configuration-text#section-breaks)). By default it leaves one blank line, like a `:::space`, and none at the head of a column or page, where the gap would not show. With `design: 'ornament'` it prints a centered line, `* * *` unless you set another `ornament`, which marks the break at the head of a page too. A drawn rule has no setting of its own: write it as an ornament, such as `———` or `⁂`.
+
+### Reference links and autolinks
+
+Reference links (`[text][id]`, `[text][]`, and `[id]`, each with a definition line `[id]: https://… "Title"`) and autolinks (`<https://example.com>`, `<name@example.com>`) become ordinary links. The definition lines are removed from the text. Like any link, they follow `links.print` on paper (inline address, note, or QR code; see [Links in print](/en/docs/document-format-notes-references#links-in-print)).
+
+```markdown
+The [style guide][guide] covers spelling; write to <editor@example.com> with questions.
+
+[guide]: https://example.com/style "House style"
+```
+
+### Books made before 1.119
+
+`markdown.compat: 'none'` reads Postext's own syntax alone, as up to postext 1.118: pipe tables, thematic breaks, reference links, and autolinks print as text, and images are left out. A book saved before 1.119 whose chapters hold any of these constructs is read with `'none'` when it opens, so its pages stay as they were laid out; set `'gfm'` to switch the reading on (see [Configuration › Markdown reading](/en/docs/configuration-text#markdown-reading)). On the command line, `--markdown gfm` or `--markdown none` overrides the book's setting for one run (see [Command line](/en/docs/command-line#options-for-every-book)).
+
+### Normalising a chapter
+
+A chapter can keep its GitHub Flavored Markdown for good, or be converted once. In the Sandbox, **Normalise to Postext** (in the chapter's ⋯ menu) rewrites the chapter in Postext's own syntax: each pipe table and each image that names a picture becomes a resource with a `::resource{id="…"}` line in its place (explicit `{#…}` ids are kept), and reference links and autolinks become inline links (`[label](<https://…>)`), with their definition lines removed. Thematic breaks stay as they are, since they are part of Postext's syntax under `'gfm'`. The tables and pictures can then be edited in the Resources panel and placed with `:ref` like any other resource. In code, `normalizeGfm(markdown, resources)` does the same and returns the new Markdown and resources, along with the addresses of the images that named no picture.
+
 ## What is NOT supported
 
 Postext intentionally omits the following CommonMark features, either rendering them literally or silently stripping them:
 
-- **Setext headings** — `===` and `---` underlines. Use ATX (`#`) headings instead.
-- **Raw HTML and MDX** — `<tags>` are never interpreted; Postext input is pure Markdown.
-- **Horizontal rules** — `---`, `***`, and `___`.
-- **Markdown pipe tables** — tables are modeled as structured entries in `PostextContent.resources` so column widths, spans, and headers can be typeset accurately.
-- **Reference-style links** — `[text][id]` with separate definition blocks.
-- **Autolinks** — `<https://example.com>`.
+- **Setext headings** — `===` and `---` underlines. Use ATX (`#`) headings instead. A `---` under a line of text reads as a section break (see [Thematic breaks](#thematic-breaks)).
+- **Raw HTML and MDX** — `<tags>` are never interpreted; Postext input is pure Markdown. The one exception is `<br>` inside a pipe-table cell.
 - **Two-trailing-space hard breaks** — trailing spaces are trimmed. End a line with a backslash instead (see [Line breaks](/en/docs/document-format-directives#line-breaks)).
 - **Margin notes** — not implemented, and the legacy `PostextContent.notes` array is ignored. Write footnotes and chapter-end notes in Markdown using `[^id]` (see [Footnotes](/en/docs/document-format-notes-references#footnotes); up to postext 1.5, notes had to be authored as plain text).
 
@@ -260,7 +343,7 @@ A handful of clean habits will keep your manuscripts predictable and warning-fre
 - **Start the first list item at column 0.** A list's opening item always starts at level 1 regardless of leading spaces (up to postext 1.15, leading spaces inflated its depth), so nesting always requires an earlier parent item.
 - **Use exact GFM task checkboxes.** Write `[ ]`, `[x]`, or `[X]` with a single interior character. Variants like `[*]` or `[-]` print literally.
 - **Keep blockquotes outside lists.** Blockquotes nested inside list items are not supported; start every blockquote at column 0.
-- **Store images and tables in `resources`.** Inline `![alt](src)` syntax is stripped because fixed inline images clash with column-aware pagination. Declare each figure or table in `resources` and cite it with `:ref` so the engine can float, span, or defer it cleanly.
+- **Store images and tables in `resources` when placement matters.** An image alone on its line and a pipe table are read (see [Markdown from other tools](#markdown-from-other-tools)), but an image inside a line of text is left out, because a picture fixed in a line clashes with column-aware pagination. Declaring each figure or table in `resources` and citing it with `:ref` remains the way to control precisely how it floats, spans columns, or waits for a later page.
 - **Escape literal dollar signs as `\$`.** Because Postext parses `$…$` as inline LaTeX math, write `\$` for prices, shell prompts, or any bare dollar sign in prose.
 - **Escape block-opening markers with a backslash.** Lines starting with `- `, `# `, `> `, or `1. ` start list items, headings, or blockquotes. Prefix them — `\- `, `\# `, `\> `, `1\. ` (or `1\)`), as well as `\*`, `\+`, `\:::`, `` \``` ``, and `\~~~` — to keep them as literal paragraph text, just like CommonMark. Block escapes work at the start of any paragraph line and right after a list, blockquote, or heading marker (`- \- x`, `# \# x`). Anywhere else — or before a character that does not open a block (`\|`) — the backslash prints literally. (Up to postext 1.104, backslashes before `-`, `#`, `>`, colons, and list periods/parentheses printed literally.)
 - **Escape inline brackets, directive colons, and backslashes when meant literally.** Write `\[` and `\]` for literal brackets (`\[a\](b)` prints `[a](b)` without creating a link; `x\[^1\]` prints literally without citing a footnote), `\!` before a bracket to prevent image syntax, and `\:` before a letter to prevent an inline directive (`\:index[x]` prints `:index[x]`). Whenever a single backslash would escape the next character, double it to print a literal backslash (`\\*word*` prints a backslash followed by italic *word*; `\\\*` prints a backslash and an asterisk). Before a space or at the end of a line, `\\` remains a [line break](/en/docs/document-format-directives#line-breaks), and longer runs pair off up to it (`a\\\\ b` prints a backslash followed by a break; write `end\\\` to end a paragraph with a literal backslash). Inside titles, captions, and table cells, `\\` always forces a line break. Backslashes before other characters print literally, and inline code, formulas, link URLs, and directive attributes keep backslashes verbatim. (Up to postext 1.105, backslashes before brackets and directive colons printed literally, and `\\*word*` printed a backslash followed by literal asterisks.)

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes et références',
   description: 'Réglages des notes de bas de page, numéros de ligne, renvois, citations, liens imprimés, table des matières et index',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30 min',
   order: 12,
   parent: 'configuration',
@@ -753,7 +753,7 @@ links: {
 }
 ```
 
-- **Liens concernés** : seules les adresses `http:` et `https:` sont traitées. Les liens `mailto:`, `tel:` et les liens internes restent inchangés. Les liens automatiques (`<https://…>`) et les URL nues sont déjà lisibles sur la page et considérés comme du texte ordinaire.
+- **Liens concernés** : seules les adresses `http:` et `https:` sont traitées. Les liens `mailto:`, `tel:` et les liens internes restent inchangés. Les URL nues sont déjà lisibles sur la page et considérées comme du texte ordinaire. Un lien automatique (`<https://…>`, lu depuis postext 1.119) est un lien dont le texte est égal à son URL : `visibleUrls` s’y applique.
 - **Emplacements** : paragraphes, listes, citations en bloc et encadrés. Les titres (repris dans la table des matières et les titres courants) et les notices bibliographiques (dont les DOI et URL suivent `citations.bibliography.doi`) demeurent intacts. Un lien figurant dans une note de bas de page imprime son adresse entre parenthèses quelle que soit la valeur de `print`, une note ne pouvant contenir d’appel vers une autre note.
 - **Une configuration par édition** : une maison d’édition conserve généralement `print: 'none'` pour les versions numériques et active `print: 'notes'` avec `show: 'both'` pour le tirage papier, à partir d’un manuscrit Markdown unique.
 - **Export PDF** : chaque code QR est tracé en vectoriel et cliquable vers l’URL cible. En PDF balisé, il devient un élément `Figure` imbriqué dans un `Link`, avec l’adresse comme texte de remplacement.

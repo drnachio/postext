@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '投入生产',
   description: '将 Postext 接入生产环境的上线核对指南：实测排版、绘制与按键延迟，画布与图片缓存内存预算，内容安全策略（CSP），不可信 Markdown 的安全边界，无障碍支持与检查清单，RTL 与竖排页面适配，npm/JSR 版本发布与配置迁移（configVersion / migrateConfig），Chrome 端到端测试方案，以及常见故障排查表',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23分钟',
   order: 68,
   parent: 'integration',
@@ -150,7 +150,7 @@ export const metadata = {
 当你需要渲染由外部不可信用户编写的 Markdown 时，Postext 引擎在设计上提供了以下安全边界：
 
 - **不解析与执行 HTML**。Markdown 中的原始 HTML 标签不会被解释或执行。正文中出现的 `<script>` 或 `<img onerror>` 等内容只会作为字面文本排印在页面上（见[文档格式 › 不支持的内容](/zh/docs/document-format#不支持的内容)），`renderToHtml` 也会对输出的全部文本进行转义。
-- **不请求外部网址图片**。标准 Markdown 的外链图片语法（`![alt](url)`）会被直接剥离。图片只能通过宿主显式注册的资源 `fileId` 引用；遇到未知 ID 只会触发警告，引擎绝不会主动发起网络请求去拉取章节中出现的任何 URL。
+- **不请求外部网址图片**。Markdown 图片语法（`![alt](url)`）只有在图片独占一行、且地址指向宿主已注册的资源时才会排出，否则会被略去并给出警告（见[独占一行的图片](/zh/docs/document-format#独占一行的图片)）。图片只能通过宿主显式注册的资源 `fileId` 引用；遇到未知 ID 只会触发警告，引擎绝不会主动发起网络请求去拉取章节中出现的任何 URL。
 - **仅放行安全链接协议**。只有目标为 `http:`、`https:`、`mailto:`、`tel:`、`ftp:` 或相对路径的链接会被保留；其余协议（包括 `javascript:`）只会输出纯文本标题而剥离链接行为。PDF 导出仅将绝对 URL 生成为可点击批注，HTML 输出则会统一附加 `rel="noopener noreferrer"`。此外，查看器本身不会在用户点击时自行跳转页面——如需支持点击跳转，请通过 `linkTargetAtPixel` 探测目标链接并由宿主代码控制跳转逻辑。
 - **文件包路径隔离**。`openBundle` 会拒绝任何路径试图逃逸出压缩包根目录的异常文件条目。
 

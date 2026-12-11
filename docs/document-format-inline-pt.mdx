@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Formatação em linha e fórmulas',
   description: 'Marcações usadas dentro da linha: ênfase, links, chips, versaletes, tabulações, texto vertical, anotações chinesas e japonesas, direção do texto e fórmulas LaTeX',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '32 min',
   order: 28,
   parent: 'document-format',
@@ -130,7 +130,7 @@ Nos títulos, essas marcações obedecem à opção `headings.inlineMarks`, que 
     <tr>
       <td>Imagem</td>
       <td><code>![alt](src)</code></td>
-      <td>A sintaxe de imagem em linha do Markdown é <strong>removida</strong> do texto. Para inserir imagens no livro, declare-as em <code>PostextContent.resources</code> para que o motor de diagramação as posicione segundo as regras de <code>resourcePlacement</code>.</td>
+      <td>Uma imagem no meio de uma linha de texto é <strong>removida</strong> e gera o aviso <code>gfmInlineImage</code>. Uma imagem sozinha na sua linha vira um recurso de imagem quando nomeia uma imagem do livro (veja <a href="/pt/docs/document-format#imagens-em-linha-própria">Imagens em linha própria</a>); para controlar o posicionamento, declare-a em <code>PostextContent.resources</code> e cite-a com <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Chip</td>
@@ -181,7 +181,7 @@ or write to [the team](mailto:team@example.com).
 - **Pontuação colada:** qualquer caractere colado ao texto do link compartilha a área clicável; em `see [the site](https://example.com).`, o ponto final também fica vinculado.
 - **Ênfase combinada:** links aceitam ênfase interna (`[**bold** words](…)`) e podem aparecer dentro de trechos enfatizados (`**[words](…)**`).
 - **Onde funcionam:** parágrafos, itens de lista, citações em bloco, boxes, legendas, notas, células de tabela e títulos (quando `headings.inlineMarks` está ativado, o padrão). Cabeços, marcadores da estrutura do documento e entradas do sumário geradas a partir de títulos preservam apenas o texto simples, assim como o conteúdo de `:chip[…]`.
-- **O que fica de fora:** links no estilo de referência (`[text][id]`) e autolinks (`<https://…>`) não são reconhecidos (veja [O que NÃO é suportado](/pt/docs/document-format#o-que-não-é-suportado)).
+- **Links por referência e autolinks:** links no estilo de referência (`[text][id]` com uma linha de definição `[id]: url`) e autolinks (`<https://…>`) viram links comuns desde o postext 1.119 (veja [Links por referência e autolinks](/pt/docs/document-format#links-por-referência-e-autolinks)); com `markdown.compat: 'none'` eles são impressos como foram escritos.
 
 Na árvore VDT, cada segmento vinculado carrega `VDTLineSegment.href`. Como o parser registra os links como intervalos de caracteres em `InlineSpan.links` sem dividir o trecho de texto, adicionar ou remover links nunca altera a diagramação.
 

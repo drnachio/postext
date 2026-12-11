@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: text de cos',
   sidebarTitle: 'Text de cos',
-  description: "Tipografia del text corregut a Postext: família, cos i interlineat, colors d'èmfasi, sagnats, justificació, regles de composició, cites, vers, tabulacions i caplletres.",
+  description: "Tipografia del text corregut a Postext: família, cos i interlineat, colors d'èmfasi, sagnats, justificació, regles de composició, cites, vers, salts de secció, tabulacions, caplletres i lectura del Markdown.",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '29 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix tots els paràmetres que defineixen la tipografia del text principal d'un llibre. Hi pots triar la família tipogràfica, el cos de lletra, l'interlineat, els colors d'èmfasi, els sagnats i les regles de justificació i composició. També cobreix com donar forma a les cites separades, als poemes en vers, a les tabulacions per alinear columnes i a les caplletres d'inici de capítol. Si busques detalls sobre la partició de mots, els encapçalaments o les llistes, cada tema té la seva pàgina dedicada.",
+  plainSummary: "Aquesta pàgina reuneix tots els paràmetres que defineixen la tipografia del text principal d'un llibre. Hi pots triar la família tipogràfica, el cos de lletra, l'interlineat, els colors d'èmfasi, els sagnats i les regles de justificació i composició. També cobreix com donar forma a les cites separades, als poemes en vers, als salts de secció, a les tabulacions per alinear columnes i a les caplletres d'inici de capítol, i explica si es llegeix el Markdown escrit per a GitHub. Si busques detalls sobre la partició de mots, els encapçalaments o les llistes, cada tema té la seva pàgina dedicada.",
 };
 
 # Configuració: text de cos
@@ -345,6 +345,12 @@ La secció `bodyText` estableix la base tipogràfica del llibre: controla com es
       <td>vegeu a sota</td>
       <td>Estil dels poemes <code>:::verse</code> compostos vers a vers: sagnats, plegament de versos llargs, espai entre estrofes i estrofes indivisibles. Consulta <a href="#vers">Vers</a>.</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>vegeu a sota</td>
+      <td>Què imprimeix una línia de separació (<code>---</code>, <code>***</code> o <code>___</code> sola en la seva línia) quan es llegeix GitHub Flavored Markdown: línies en blanc o un ornament centrat. Consulta <a href="#salts-de-secció">Salts de secció</a>. Des de postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -499,6 +505,50 @@ Per preservar la maquetació de documents antics, una configuració desada abans
 
 Al Sandbox trobaràs aquests paràmetres al grup **Vers** de la secció **Text de cos**.
 
+
+### Salts de secció
+
+Amb `markdown.compat: 'gfm'` (el valor per defecte; vegeu [Lectura del Markdown](#lectura-del-markdown)), una línia amb tres o més `-`, `*` o `_` és un salt de secció (vegeu [Format del document › Línies de separació](/ca/docs/document-format#línies-de-separació)). `bodyText.sectionBreak` fixa què imprimeix. Des de postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propietat</th>
+      <th>Tipus</th>
+      <th>Per defecte</th>
+      <th>Descripció</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code> deixa línies en blanc, com la directiva <code>:::space</code>, i cap al capdamunt d'una columna o d'una pàgina, on el blanc no es veuria. <code>'ornament'</code> imprimeix una línia amb <code>ornament</code>, centrada, sense sagnat i sense partició de mots, que marca el salt també al capdamunt d'una pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Amb <code>design: 'space'</code>, quantes línies en blanc deixa el salt, d'1 a 10.</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td>Amb <code>design: 'ornament'</code>, el text de la línia, compost amb la font del text de cos: un asterisme (<code>⁂</code>), un floró (<code>❧</code>), asteriscs espaiats o una sèrie de guions (<code>———</code>) com a filet curt. No es dibuixa cap filet.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // Un asterisme centrat entre escenes.
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+Els camins amb punts són `bodyText.sectionBreak.design`, `bodyText.sectionBreak.lines` i `bodyText.sectionBreak.ornament`; a la línia d'ordres, `--set bodyText.sectionBreak.lines=2` deixa dues línies en blanc durant una execució.
 
 ### Tabulacions
 
@@ -686,3 +736,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // es compon en EB Gar
 
 Assegura't de carregar aquesta família abans de compondre (consulta [Fonts personalitzades](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades) i el proveïdor de fonts a [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf)); si no està disponible, el navegador mesurarà amb la seva font per defecte sense fer cas de la resta de la llista. Si el nom real d'una font conté una coma, posa'l entre cometes (`'"Foo, Bar"'` es llegeix com una sola família).
 
+## Lectura del Markdown
+
+`markdown.compat` decideix si el motor llegeix GitHub Flavored Markdown a més de la sintaxi pròpia de Postext. És un ajust de tot el llibre, fora de `bodyText`. Des de postext 1.119.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propietat</th>
+      <th>Tipus</th>
+      <th>Per defecte</th>
+      <th>Descripció</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code> llegeix les taules amb barres verticals com a recursos de taula, les imatges soles en la seva línia com a recursos d'imatge, les línies de separació com a salts de secció (<a href="#salts-de-secció">Salts de secció</a>) i els enllaços per referència i automàtics com a enllaços normals, i anota cada conversió com a avís de contingut <code>gfmConverted</code> (vegeu <a href="/ca/docs/document-format#markdown-daltres-eines">Format del document › Markdown d'altres eines</a>). <code>'none'</code> llegeix només la sintaxi de Postext, com fins a postext 1.118: aquestes construccions s'imprimeixen com a text i les imatges es descarten.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// Mantenir la lectura de postext 1.118.
+markdown: { compat: 'none' },
+```
+
+Les configuracions desades amb `configVersion` 22 o anterior es fixen a `markdown: { compat: 'none' }` quan es llegeixen (`pinLegacyMarkdown`), llevat que se sàpiga que els seus capítols no contenen cap d'aquestes construccions, de manera que cap llibre desat no canvia les pàgines (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Una configuració desada només conserva `markdown` quan val `'none'`. La línia d'ordres el fixa durant una execució amb `--markdown gfm|none` (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).

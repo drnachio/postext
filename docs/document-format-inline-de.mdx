@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Inline-Formatierung und Formeln',
   description: 'Auszeichnungen innerhalb einer Textzeile: Hervorhebungen, Verlinkungen, Chips, Zeichenformate, Kapitälchen, Tabulatoren, Satzrichtungen, CJK-Annotationen und LaTeX-Formeln',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ Inline-Auszeichnungen greifen in jedem Textblock – in Überschriften ebenso wi
     <tr>
       <td>Bild</td>
       <td><code>![alt](src)</code></td>
-      <td>Markdown für Inline-Bilder wird aus dem Textfluss <strong>entfernt</strong>. Abbildungen müssen in <code>PostextContent.resources</code> deklariert werden, damit die Layout-Engine sie nach den Regeln von <code>resourcePlacement</code> platzieren kann.</td>
+      <td>Ein Bild mitten in einer Textzeile wird <strong>entfernt</strong> und löst die Warnung <code>gfmInlineImage</code> aus. Ein Bild allein in seiner Zeile wird zur Bildressource, wenn es ein Bild des Buchs bezeichnet (siehe <a href="/de/docs/document-format#bilder-in-eigener-zeile">Bilder in eigener Zeile</a>); um seine Platzierung zu steuern, deklarieren Sie es in <code>PostextContent.resources</code> und zitieren es mit <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Chip</td>
@@ -179,7 +179,7 @@ or write to [the team](mailto:team@example.com).
 - Direkt angehängte Wortteile gehören mit zum Link: In `see [the site](https://example.com).` zählt auch der Punkt zur anklickbaren Fläche.
 - Der Linktext darf selbst Hervorhebungen enthalten (`[**bold** words](…)`) oder innerhalb einer Hervorhebung stehen (`**[words](…)**`).
 - Links greifen in Absätzen, Listeneinträgen, Zitaten, Kästen, Legenden, Anmerkungen und Tabellenzellen sowie in Überschriften, solange `headings.inlineMarks` aktiviert ist (Standard). Kolumnentitel, Gliederung und die daraus erzeugten Einträge des Inhaltsverzeichnisses übernehmen nur den reinen Text – ebenso `:chip[…]`.
-- Referenz-Links (`[text][id]`) und Autolinks (`<https://…>`) werden nicht unterstützt (siehe [Was NICHT unterstützt wird](/de/docs/document-format#was-nicht-unterstützt-wird)).
+- Referenz-Links (`[text][id]` mit einer Definitionszeile `[id]: url`) und Autolinks (`<https://…>`) werden seit postext 1.119 zu gewöhnlichen Links (siehe [Referenzlinks und Autolinks](/de/docs/document-format#referenzlinks-und-autolinks)); unter `markdown.compat: 'none'` erscheinen sie so, wie sie geschrieben sind.
 
 Im VDT trägt jedes verlinkte Segment seine Zieladresse in `VDTLineSegment.href`. Der Parser speichert Links innerhalb eines Textlaufs als Zeichenbereiche in `InlineSpan.links` und teilt einen Lauf wegen eines Links niemals auf – genau deshalb verändert eine Verlinkung niemals den Umbruch.
 

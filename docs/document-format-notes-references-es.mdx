@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notas y referencias',
   description: 'Cómo escribir notas al pie, referencias cruzadas y anclas, citas y bibliografía en estilos CSL, enlaces pensados para papel e índices analíticos que se actualizan solos.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
@@ -208,7 +208,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`:** añade la dirección entre paréntesis a continuación —*web de la autoridad portuaria (https://www.example.org/ferris/)*—.
 - **`print: 'notes'`:** agrega una llamada de nota que envía la dirección al pie de página junto al resto de notas, pudiendo mostrar la URL (`show: 'url'`), un código QR escaneable (`'qr'`) o ambos (`'both'`). Con `urlDisplay: 'short'` limpia el protocolo y la barra final para mostrar `example.org/ferris`.
 
-Esta opción actúa exclusivamente sobre enlaces `http:` y `https:`. Los enlaces `mailto:` y `tel:`, los enlaces internos a anclas del libro, los que van en encabezados y las entradas de bibliografía se imprimen tal cual. Los autoenlaces (`<https://…>`) y las URL sueltas ya son texto visible en Postext, y un enlace dentro de una nota al pie muestra siempre su dirección entre paréntesis. El resto de opciones (URL repetidas, tamaño y posición del QR) se detallan en [Enlaces en papel](/es/docs/configuration-notes-references#enlaces-en-papel).
+Esta opción actúa exclusivamente sobre enlaces `http:` y `https:`. Los enlaces `mailto:` y `tel:`, los enlaces internos a anclas del libro, los que van en encabezados y las entradas de bibliografía se imprimen tal cual. Las URL sueltas ya son texto visible. Un autoenlace (`<https://…>`) es un enlace cuyo texto es su propia dirección, así que `visibleUrls` decide si lleva nota (consulta [Enlaces por referencia y enlaces automáticos](/es/docs/document-format#enlaces-por-referencia-y-enlaces-automáticos)). Un enlace dentro de una nota al pie muestra siempre su dirección entre paréntesis. El resto de opciones (URL repetidas, tamaño y posición del QR) se detallan en [Enlaces en papel](/es/docs/configuration-notes-references#enlaces-en-papel).
 
 ## Índice analítico
 

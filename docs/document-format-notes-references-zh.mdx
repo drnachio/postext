@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '注释与引用',
   description: '在 Postext Markdown 中编写脚注、动态交叉引用与锚点、Pandoc 风格引文与参考文献，以及生成印刷版链接附注、二维码和书末索引。',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '10分钟',
   order: 29,
   parent: 'document-format',
@@ -206,7 +206,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`**：在链接文字后用括号附上网址，排作“港务局网站 (https://www.example.org/ferries/)”。
 - **`print: 'notes'`**：在链接文字后加上注码，与脚注一同编号并排在页底，印出完整或简短网址（`show: 'url'`）、可扫码直达的二维码（`'qr'`），或两者兼备（`'both'`）。开启 `urlDisplay: 'short'` 后，网址会去掉协议和 `www.` 前缀，精简显示为 `example.org/ferries`。
 
-上述机制仅处理 `http:` 和 `https:` 链接；`mailto:`、`tel:`、书内锚点链接、标题中的链接以及参考文献条目均保持原样。自动链接（`<https://…>`）和裸露的网址在 Postext 中本来就按普通文字印出，无需额外处理；脚注里的网页链接则自动把网址附在括号中。如需了解重复网址合并或二维码尺寸调节等选项，请参阅配置参考中的[印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)。
+上述机制仅处理 `http:` 和 `https:` 链接；`mailto:`、`tel:`、书内锚点链接、标题中的链接以及参考文献条目均保持原样。裸露的网址本来就按普通文字印出，无需额外处理；自动链接（`<https://…>`）是显示文字即其网址的链接，是否添加附注由 `visibleUrls` 决定（见[引用式链接与自动链接](/zh/docs/document-format#引用式链接与自动链接)）；脚注里的网页链接则自动把网址附在括号中。如需了解重复网址合并或二维码尺寸调节等选项，请参阅配置参考中的[印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)。
 
 ## 索引
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '注と参照',
   description: 'Postext Markdownにおける脚注、動的な相互参照とアンカー、Pandoc形式の引用・参考文献、印刷物向けのURL注記・QRコード、巻末索引の記法を解説します。',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14分',
   order: 29,
   parent: 'document-format',
@@ -205,7 +205,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - `print: 'inline'`：テキストの直後に括弧書きでURLを添えます（「港湾局のサイト (https://www.example.org/ferries/)」）。
 - `print: 'notes'`：リンク文字列の後に合印を打ち、脚注と並べて番号付きでリンク先を出力します。表示形式はURL（`show: 'url'`）、読み取り用QRコード（`'qr'`）、またはその両方（`'both'`）から選べます。`urlDisplay: 'short'`を併用すると、プロトコルや`www.`を省いた`example.org/ferries`のようなすっきりした表記になります。
 
-展開の対象となるのは`http:`および`https:`リンクのみです。`mailto:`や`tel:`、本内部のアンカーリンク、見出し内のリンク、参考文献の項目はそのまま出力されます。自動リンク（`<https://…>`）や生のURLはPostextではもともと本文として印字されます。また、脚注の内部にあるWebリンクは自動で括弧書きのURLとして出力されます。重複URLの集約やQRコードのサイズ・配置については、設定リファレンスの[印刷物でのリンク](/ja/docs/configuration-notes-references#印刷物でのリンク)を参照してください。
+展開の対象となるのは`http:`および`https:`リンクのみです。`mailto:`や`tel:`、本内部のアンカーリンク、見出し内のリンク、参考文献の項目はそのまま出力されます。生のURLはもともと本文として印字されます。自動リンク（`<https://…>`）は表示テキストがアドレスそのものであるリンクなので、注を付けるかどうかは`visibleUrls`で決まります（[参照リンクと自動リンク](/ja/docs/document-format#参照リンクと自動リンク)を参照）。また、脚注の内部にあるWebリンクは自動で括弧書きのURLとして出力されます。重複URLの集約やQRコードのサイズ・配置については、設定リファレンスの[印刷物でのリンク](/ja/docs/configuration-notes-references#印刷物でのリンク)を参照してください。
 
 ## 索引
 

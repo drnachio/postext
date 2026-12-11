@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '命令行',
   description: '适用于 macOS、Linux 与 Windows 的单文件独立可执行程序：无需额外依赖，即可将 .postext 图书包、项目文件夹或零散 Markdown 编译为 PDF、HTML、EPUB、页面图像、Word 与 InDesign 文档，并支持印前检查、JSON 自动化输出以及 Python 和 Rust 官方调用包',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '10分钟',
   order: 54,
   plainSummary: "本页适合希望在终端、自动化流水线或 AI 智能体中运行 Postext 的用户。只需下载一个对应操作系统的独立可执行文件，无需安装额外运行环境或依赖库即可直接运行。你可以传入图书包、项目文件夹或零散的 Markdown 文件，直接生成印刷级 PDF、HTML 网页、EPUB 电子书、单页图像、Word 文档或 InDesign 排版包。它还支持版面与印前检查、章节合并、项目打包解包，并通过结构化 JSON 与 Python、Rust 生态无缝衔接。",
@@ -115,6 +115,8 @@ postext image my-book.postext --page 1 -o cover.png
   - `--resources pictures/`：传入图片文件夹，每张图自动注册为插图，id 取去掉扩展名的文件名（例如 `map.png` 对应 `::resource{id="map"}`）；若目录下存在 `resources.json`，则改由该清单描述每项资源（id、类型、题注、替代文字），格式与 `preset.json` 中的 `resources` 一致；
   - `--fonts fonts/`：书中随附的字体文件（TTF、OTF、WOFF2），按字体文件内部声明的字体族名称识别；
   - `--name "Title"`：指定书名。
+
+零散 Markdown 按路径指向的图片无需任何选项：对于 `![平面图](pictures/plan.png)` 这样的图片，命令行会按相对于 `.md` 文件的路径查找文件，并以去掉扩展名的文件名（`plan`）为名注册为插图（见[独占一行的图片](/zh/docs/document-format#独占一行的图片)）。
 
 传入 `--config` 同样适用于 `.postext` 文件包或图书文件夹，此时它会叠加合并到书籍原有配置之上。对于多语言文件包，命令默认读取其主语言版本，传入 `--locale`（如 `--locale en`）则可切换到指定语言版本。
 
@@ -379,6 +381,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--config FILE</code></td><td>为零散 Markdown 提供配置（或 <code>preset.json</code>），或在已有图书配置之上合并覆盖。</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>在 <code>--config</code> 与 <code>--set</code> 生效前，将设计文件（来自 <code>postext design</code> 或沙盒）或另一本书的 <code>.postext</code> 设计套用到当前书上。<code>--design-parts LIST</code> 可筛选仅套用指定分组。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>在 <code>--design</code> 之后套用指定语言的排版惯例规则（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>，或 <code>auto</code> 取书的语言）。自 postext 1.80 起。</td></tr>
+    <tr><td><code>--markdown gfm|none</code></td><td>覆盖书中设置的 <code>markdown.compat</code>：<code>gfm</code> 将 GitHub Flavored Markdown（管道表格、独占一行的图片、分隔线、引用式链接与自动链接）读作表格、图片、分节符和链接；<code>none</code> 沿用 postext 1.119 之前制作的书的读取方式（见<a href="/zh/docs/document-format#来自其他工具的-markdown">来自其他工具的 Markdown</a>）。自 postext 1.119 起。</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>仅在本次运行中将不拆分词表合并进图书词库，生效顺序位于 <code>--config</code> 之后、<code>--set</code> 之前。格式兼容沙盒导入（<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>）：纯文本词表、TeX 文件中的 <code>{'\\hyphenation{…}'}</code> 块或 JSON。纯文本词表归入 <code>LANG</code>（未指定语言时归入全局）；JSON 对象按语言键名映射词表，键 <code>"*"</code> 作用于所有语言。可重复使用。自 postext 1.81 起。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>为零散 Markdown 指定图片目录、本地字体目录与书名。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>补充搜索书内未自带字体的本地目录。可重复使用。</td></tr>

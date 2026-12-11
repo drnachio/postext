@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Producción',
   description: 'Lista de comprobación para llevar Postext a producción con garantías: tiempos medidos de maquetación, pintado y escritura, consumo de memoria de canvas e imágenes, política de seguridad de contenidos (CSP con nonce, worker-src blob: y wasm-unsafe-eval), manejo seguro de Markdown no confiable, accesibilidad, idiomas RTL y verticales, política de versiones y migración de ajustes, pruebas E2E en Chrome y guía de resolución de problemas.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -152,7 +152,7 @@ Si tu política CSP prohíbe estilos en línea, tienes dos soluciones al crear e
 Si permites que usuarios externos escriban o suban capítulos en Markdown, el motor te ofrece cuatro garantías de fábrica:
 
 - **Sin HTML ejecutable.** El HTML incrustado en Markdown no se interpreta: un `<script>` o un `<img onerror>` se imprime como texto literal en la página ([Formato del documento › Qué no se admite](/es/docs/document-format#qué-no-se-admite)), y `renderToHtml` escapa todo el texto de salida.
-- **Sin peticiones de red para imágenes.** La sintaxis clásica de imágenes Markdown con URL (`![alt](url)`) se descarta. Todas las imágenes son recursos suministrados explícitamente por tu aplicación mediante su `fileId` (un id desconocido solo emite un aviso), de modo que el motor nunca descarga nada por su cuenta.
+- **Sin peticiones de red para imágenes.** Una imagen escrita en Markdown (`![alt](url)`) solo se compone si está sola en su línea y su dirección nombra un recurso registrado por tu aplicación; si no, se descarta con un aviso (consulta [Imágenes en su propia línea](/es/docs/document-format#imágenes-en-su-propia-línea)). Todas las imágenes son recursos suministrados explícitamente por tu aplicación mediante su `fileId` (un id desconocido solo emite un aviso), de modo que el motor nunca descarga nada por su cuenta.
 - **Solo esquemas de enlace seguros.** Solo se admiten destinos relativos o con esquemas `http:`, `https:`, `mailto:`, `tel:` y `ftp:`. Cualquier otro esquema —incluido `javascript:`— se convierte en texto sin enlace. El PDF solo enlaza URL absolutas, la salida HTML añade `rel="noopener noreferrer"` y el visor nunca navega a enlaces por sí solo (tú decides qué abrir usando `linkTargetAtPixel`).
 - **Paquetes confinados.** `openBundle` rechaza cualquier archivo interno cuya ruta intente escapar del paquete (*path traversal*).
 

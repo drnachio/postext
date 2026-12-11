@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Mise en forme en ligne et formules',
   description: 'Balisage en ligne et formules LaTeX dans Postext : emphase, liens, pastilles, styles de caractère, surlignages, petites capitales, tabulations, texte vertical, marques chinoises et japonaises, sens d’écriture et mathématiques.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '33 min',
   order: 28,
   parent: 'document-format',
@@ -128,7 +128,7 @@ Le balisage en ligne fonctionne dans n’importe quel bloc de texte — titres, 
     <tr>
       <td>Image</td>
       <td><code>![alt](src)</code></td>
-      <td>La syntaxe Markdown d’image en ligne est <strong>supprimée</strong> du texte. Déclarez plutôt vos images dans <code>PostextContent.resources</code> afin que le moteur de mise en page les positionne selon les règles de <code>resourcePlacement</code>.</td>
+      <td>Une image au milieu d’une ligne de texte est <strong>supprimée</strong> et lève un avertissement <code>gfmInlineImage</code>. Une image seule sur sa ligne devient une ressource d’image si elle désigne une image du livre (voir <a href="/fr/docs/document-format#images-seules-sur-leur-ligne">Images seules sur leur ligne</a>) ; pour maîtriser sa position, déclarez-la dans <code>PostextContent.resources</code> et citez-la avec <code>:ref</code>.</td>
     </tr>
     <tr>
       <td>Pastille</td>
@@ -179,7 +179,7 @@ or write to [the team](mailto:team@example.com).
 - **Ponctuation attenante.** Tout signe collé au texte du lien partage sa zone cliquable : dans `see [the site](https://example.com).`, le point final fait partie du lien.
 - **Emphase.** Un lien peut contenir de l’emphase (`[**bold** words](…)`) comme s’inscrire à l’intérieur d’une emphase (`**[words](…)**`).
 - **Portée.** Les liens fonctionnent dans les paragraphes, listes, citations, encadrés, légendes, notes et cellules de tableau, ainsi que dans les titres lorsque `headings.inlineMarks` est activé (valeur par défaut). Les titres courants, le plan PDF, les entrées de table des matières issues d’un titre et le libellé d’une pastille `:chip[…]` ne conservent que le texte brut.
-- **Syntaxes non prises en charge.** Les liens par référence (`[text][id]`) et les liens automatiques (`<https://…>`) ne sont pas reconnus (voir [Ce qui n’est PAS pris en charge](/fr/docs/document-format#ce-qui-nest-pas-pris-en-charge)).
+- **Liens par référence et liens automatiques.** Depuis postext 1.119, les liens par référence (`[text][id]` avec une ligne de définition `[id]: url`) et les liens automatiques (`<https://…>`) deviennent des liens ordinaires (voir [Liens par référence et liens automatiques](/fr/docs/document-format#liens-par-référence-et-liens-automatiques)) ; sous `markdown.compat: 'none'`, ils s’impriment tels qu’ils sont écrits.
 
 Dans le VDT, chaque segment lié porte son adresse dans `VDTLineSegment.href`. En interne, l’analyseur enregistre les liens sous forme de plages de caractères dans `InlineSpan.links` sans jamais fragmenter un passage — ce qui garantit que l’ajout ou la suppression d’un lien ne modifie jamais la coupe des lignes.
 

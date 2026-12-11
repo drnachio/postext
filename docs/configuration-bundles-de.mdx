@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postext-Pakete',
   description: 'Wie Sie .postext-Pakete aus dem Code öffnen, setzen, rendern und erstellen – inklusive mehrsprachiger Ausgaben, Gestaltungsdateien, Altdaten-Migration und Low-Level-API',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 24,
   parent: 'configuration',
@@ -144,7 +144,7 @@ So behält ein älteres Paket exakt seinen ursprünglichen Umbruch, und `bundle.
 - **Worttrennung in Comic-Sprechblasen (#728):** Schreibt `comics.lettering.strictPlacement: false` (`pinLegacyBalloonPlacement`) in `comics`, sobald ein Kapitel `:::page` oder `:::strip` auf eigener Zeile öffnet, damit umgeformte Sprechblasen weiterhin chinesische Wörter trennen dürfen (siehe [Lettering](/de/docs/configuration-comics#lettering)).
 - **Schriftsystem-Kontext für Ziffern- und Satzzeichenwörter (#725):** Schreibt unabhängig vom Kapitelinhalt `bodyText.scriptContext: false` (`pinLegacyScriptContext`) in `bodyText`, damit Tokens wie `46.` oder `1367)` für sich allein geformt werden (ob geladene Schriftschnitte kontextabhängige Satzzeichen besitzen, lässt sich aus dem Manifest nicht ablesen).
 
-**Regeln 13–22 (`configVersion: 12` bis `21`):**
+**Regeln 13–23 (`configVersion: 12` bis `22`):**
 - **Aufgabenkästchen (Regeln 13, #765):** Manifeste mit Stempel `12` oder älter erhalten `unorderedLists.taskBox: 'character'` (`pinLegacyTaskBox`) in `unorderedLists`, sobald Kapitel Aufgabenpunkte (`- [ ]`, `- [x]`) enthalten, um das frühere Zeichenlayout (`☐` / `☑` in der jeweiligen Listen- oder Systemschrift) statt des vektorisierten Kästchens zu bewahren.
 - **Formungssprache (Regeln 13–14, #764, #770):** Manifeste mit Stempel `13` oder älter erhalten unabhängig vom Inhalt `bodyText.shapingLanguage: 'host'` (`pinLegacyShapingLanguage`), entsprechend der Host-Sprache (oder keiner in einem Worker) bis postext 1.29.1–1.29.2. (Postext 1.29.0 maß bereits mit `'document'`, folgte dem aber in Canvas und PDF noch nicht, weshalb auch diese Manifeste `'host'` erhalten.) Ab `configVersion: 14` formt Postext standardmäßig in der Sprache des Dokuments.
 - **Zusammengesetzte Seiten und Verbinder (Regeln 15–16, #853, #1056):** Postext 1.34 (`15`) führte `pageTemplates` und `labelStyles` für [zusammengesetzte Seiten](/de/docs/composed-pages) ein, Version `16` ergänzte Vorlagen-Verbinder. Beide verändern kein bestehendes Verhalten und benötigen keine Fixierung (ältere Leser bis Version 14 übergehen die Vorlagen schlicht).
@@ -152,6 +152,7 @@ So behält ein älteres Paket exakt seinen ursprünglichen Umbruch, und `bundle.
 - **Zeilenumbrüche nach Schrägstrichen (Regeln 19, #1164):** Formatierter Text bricht nun nach einem Schrägstrich zwischen zwei Wörtern um (und trennt überlange Wörter bevorzugt dort), wo bis 1.51 nur innerhalb von Webadressen umbrochen wurde. Manifeste mit Stempel `18` oder älter erhalten unabhängig vom Kapitelinhalt `bodyText.breakAfterSlashes: false` (`pinLegacySlashBreaks`), da Schrägstriche auch in Bildunterschriften, Tabellenzellen oder Literaturverzeichnissen stehen können.
 - **Feldweise Sprachabweichungen (Regeln 21, #1209):** `localized[…].config` wird nun Feld für Feld über die gemeinsame `config` gelegt, statt ganze Schlüssel der obersten Ebene zu ersetzen (siehe [Allgemeine Einstellungen und sprachspezifische Abweichungen](#allgemeine-einstellungen-und-sprachspezifische-abweichungen)). Es wird nichts fixiert; Manifeste mit Stempel `20` oder älter werden beim Lesen nach der alten Regel verarbeitet und beim erneuten Speichern auf das neue Format umgestellt.
 - **Knuth-Plass im HTML-Betrachter (Regeln 22, #1400):** Die Bildschirmausgabe im HTML-Betrachter bricht nun standardmäßig nach Knuth-Plass um (`htmlViewer.optimalLineBreaking: true`), exakt wie Canvas und PDF. Manifeste mit Stempel `21` oder älter erhalten unabhängig vom Kapitelinhalt `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`), sodass ihre Bildschirmausgabe weiterhin gierig Zeile für Zeile füllt, während Canvas und PDF unverändert bleiben.
+- **GitHub Flavored Markdown (Regeln 23, #1950):** postext 1.119 liest Tabellen mit senkrechten Strichen, Bilder in eigener Zeile, Trennlinien, Referenzlinks und Autolinks (`markdown.compat: 'gfm'`, siehe [Wie Markdown gelesen wird](/de/docs/configuration-text#wie-markdown-gelesen-wird)). Manifeste mit dem Stempel `22` oder älter erhalten `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), wenn ein Kapitel eines dieser Konstrukte enthalten kann oder die Kapitel nicht übergeben werden; ihre Tabellen mit senkrechten Strichen und `---`-Zeilen erscheinen also weiterhin als Text, und ihre Bilder bleiben weg.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

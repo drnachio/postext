@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notas y referencias',
   description: 'Ajusta el aspecto, la colocación y la numeración de notas al pie, números de línea, referencias cruzadas, citas bibliográficas, enlaces impresos, índice general e índice analítico',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '30 min',
   order: 12,
   parent: 'configuration',
@@ -758,7 +758,7 @@ links: {
 }
 ```
 
-- **Qué enlaces se transforman.** Solo las direcciones `http:` y `https:`. Los enlaces `mailto:`, `tel:` y los internos del libro se imprimen tal cual. Las URL escritas directamente como `<https://…>` o en texto plano ya son legibles en papel, así que no generan nota ni paréntesis.
+- **Qué enlaces se transforman.** Solo las direcciones `http:` y `https:`. Los enlaces `mailto:`, `tel:` y los internos del libro se imprimen tal cual. Las URL escritas en texto plano ya son legibles en papel, así que no generan nota ni paréntesis. Un autoenlace (`<https://…>`, que se lee desde postext 1.119) es un enlace cuyo texto coincide con su URL, así que le afecta `visibleUrls`.
 - **Dónde se aplica.** En párrafos, listas, citas en bloque y recuadros. Los encabezados (que pasan al índice y a los titulillos) y las entradas bibliográficas (cuyos DOI y URL se controlan desde `citations.bibliography.doi`) no se alteran. Si un enlace aparece dentro de una nota al pie, imprime siempre la dirección entre paréntesis, independientemente de `print`, ya que una nota no puede contener otra nota.
 - **Un mismo Markdown para digital y papel.** La práctica más limpia consiste en mantener `print: 'none'` en la edición digital y activar `print: 'notes'` con `show: 'both'` en la configuración de imprenta, sin tocar ni una coma del manuscrito.
 - **Salida PDF.** El QR se dibuja de forma vectorial y funciona como enlace clicable. En un PDF etiquetado se marca como `Figure` dentro de un `Link`, con la propia URL como texto alternativo.

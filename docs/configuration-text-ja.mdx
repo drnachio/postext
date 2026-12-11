@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：本文',
   sidebarTitle: '本文',
-  description: '本文の文字組みと版面の基礎：書体、文字サイズと行送り、文字色、字下げと段落間隔、両端揃えと改行規則、引用ブロック、詩、タブ位置、ドロップキャップ',
+  description: '本文の文字組みと版面の基礎：書体、文字サイズと行送り、文字色、字下げと段落間隔、両端揃えと改行規則、引用ブロック、詩、セクション区切り、タブ位置、ドロップキャップ、Markdownの読み取り',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '28分',
   order: 7,
   parent: 'configuration',
-  plainSummary: "このページでは、書籍や出版物の骨格となる本文（`bodyText`）の文字組み設定を解説します。書体や文字サイズ、行送り、太字・イタリック・相互参照に使う配色といった基本から、字下げや段落間隔、両端揃えの調整、さらには語間や行末を美しく整える細かな組版ルールまでを網羅しています。あわせて、引用ブロックや1行ずつ組む詩、桁揃えに便利なタブ位置、章頭に設けるドロップキャップの仕様も各セクションで詳しく取り上げます。ハイフネーション、見出し、リストの設定については、それぞれ専用のページを参照してください。",
+  plainSummary: "このページでは、書籍や出版物の骨格となる本文（`bodyText`）の文字組み設定を解説します。書体や文字サイズ、行送り、太字・イタリック・相互参照に使う配色といった基本から、字下げや段落間隔、両端揃えの調整、さらには語間や行末を美しく整える細かな組版ルールまでを網羅しています。あわせて、引用ブロックや1行ずつ組む詩、セクション区切り、桁揃えに便利なタブ位置、章頭に設けるドロップキャップの仕様、GitHub向けに書かれたMarkdownを読み取るかどうかも各セクションで詳しく取り上げます。ハイフネーション、見出し、リストの設定については、それぞれ専用のページを参照してください。",
 };
 
 # 設定：本文
@@ -345,6 +345,12 @@ export const metadata = {
       <td>後述</td>
       <td>1行ずつ組む<code>:::verse</code>ブロック（詩）の既定設定です。字下げ、折り返しの処理、連（スタンザ）の間隔、連の分割禁止などを指定します。<a href="#詩">詩</a>を参照してください。</td>
     </tr>
+    <tr>
+      <td><code>sectionBreak</code></td>
+      <td><code>SectionBreakConfig</code></td>
+      <td>後述</td>
+      <td>GitHub Flavored Markdownを読み取るとき、区切り線（単独行の<code>---</code>、<code>***</code>、<code>___</code>）に何を組むかを指定します。空行か、中央揃えのオーナメントです。<a href="#セクション区切り">セクション区切り</a>を参照してください。postext 1.119以降。</td>
+    </tr>
   </tbody>
 </table>
 
@@ -494,6 +500,50 @@ bodyText: {
 互換性は自動で保たれます。これらの設定が導入される前（`configVersion` 8以前）に保存され、区切りなしの詩を含む設定は`layout: 'bayt'`として読み込まれ、postext 1.22当時の中央揃えが維持されます。またpostext 1.23（`configVersion` 9）で保存され、1行ずつ組む詩を含む設定は`tighten: false`として読み込まれ、当時と同じ位置で折り返します。
 
 Sandboxでは、これらの設定は**本文**セクションの**詩**グループにあります。
+
+### セクション区切り
+
+`markdown.compat: 'gfm'`（既定値。[Markdownの読み取り](#markdownの読み取り)を参照）のもとでは、`-`、`*`、`_`のいずれかを3つ以上並べた行がセクション区切りになります（[文書形式 › 区切り線](/ja/docs/document-format#区切り線)を参照）。そこに何を組むかを`bodyText.sectionBreak`で設定します。postext 1.119以降。
+
+<table>
+  <thead>
+    <tr>
+      <th>プロパティ</th>
+      <th>型</th>
+      <th>既定値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>design</code></td>
+      <td><code>'space' | 'ornament'</code></td>
+      <td><code>'space'</code></td>
+      <td><code>'space'</code>は<code>:::space</code>ディレクティブと同じく空行を入れます。段や頁の先頭では空きが見えないため、何も入れません。<code>'ornament'</code>は<code>ornament</code>の文字列を中央揃え・字下げなし・ハイフネーションなしの1行で組み、頁の先頭でも区切りを示します。</td>
+    </tr>
+    <tr>
+      <td><code>lines</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td><code>design: 'space'</code>のとき、区切りに入れる空行の数（1〜10）です。</td>
+    </tr>
+    <tr>
+      <td><code>ornament</code></td>
+      <td><code>string</code></td>
+      <td><code>'* * *'</code></td>
+      <td><code>design: 'ornament'</code>のとき、その行に組む文字列です。本文の書体で組まれます。アステリズム（<code>⁂</code>）、花形（<code>❧</code>）、間隔を空けたアスタリスク、短い罫線代わりのダッシュの連続（<code>———</code>）などを指定できます。罫線は描画されません。</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+bodyText: {
+  // 場面の切り替わりに中央揃えのアステリズムを入れる。
+  sectionBreak: { design: 'ornament', ornament: '⁂' },
+}
+```
+
+ドット区切りのパスは`bodyText.sectionBreak.design`、`bodyText.sectionBreak.lines`、`bodyText.sectionBreak.ornament`です。コマンドラインでは、たとえば`--set bodyText.sectionBreak.lines=2`とすると、その実行に限り空行が2行になります。
 
 
 ### タブ位置
@@ -673,3 +723,32 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
 
 レイアウトを実行する前に、指定したファミリーを確実に読み込んでおいてください（[カスタムフォント](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)および[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)のフォントプロバイダーを参照）。未読み込みのままだと、スタックの後ろに別の書体を書いていてもブラウザーの既定フォントで計測されてしまいます。なお、引用符で囲まれた中のカンマはファミリー名の一部としてそのまま扱われます（たとえば`'"Foo, Bar"'`は1つのファミリーです）。
 
+## Markdownの読み取り
+
+`markdown.compat`は、Postext本来の記法に加えてGitHub Flavored Markdownを読み取るかどうかを決めます。`bodyText`の外にある、本全体の設定です。postext 1.119以降。
+
+<table>
+  <thead>
+    <tr>
+      <th>プロパティ</th>
+      <th>型</th>
+      <th>既定値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compat</code></td>
+      <td><code>'gfm' | 'none'</code></td>
+      <td><code>'gfm'</code></td>
+      <td><code>'gfm'</code>では、パイプ表を表リソースとして、単独行の画像を画像リソースとして、区切り線をセクション区切り（<a href="#セクション区切り">セクション区切り</a>）として、参照リンクと自動リンクを通常のリンクとして読み取り、変換のたびに<code>gfmConverted</code>のコンテンツ警告を記録します（<a href="/ja/docs/document-format#他のツールで書かれたmarkdown">文書形式 › 他のツールで書かれたMarkdown</a>を参照）。<code>'none'</code>ではpostext 1.118までと同じくPostext本来の記法だけを読み取り、これらの要素は文字として印字され、画像は省かれます。</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+// postext 1.118と同じ読み取りを保つ。
+markdown: { compat: 'none' },
+```
+
+`configVersion` 22以前で保存された設定は、読み込み時に`markdown: { compat: 'none' }`に固定されます（`pinLegacyMarkdown`）。章にこれらの要素が含まれていないことがわかっている場合は固定されません。これにより、保存済みの本のページは変わりません（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。保存される設定に`markdown`が残るのは、値が`'none'`のときだけです。コマンドラインでは`--markdown gfm|none`でその実行に限り設定できます（[コマンドライン](/ja/docs/command-line#すべての本に共通するオプション)を参照）。

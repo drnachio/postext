@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Notes and references',
   description: 'How to write footnotes, dynamic cross-references and anchors, Pandoc-style citations and bibliographies, print-friendly URL notes and QR codes, and back-of-book indexes in Postext Markdown.',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '14 min',
   order: 29,
   parent: 'document-format',
@@ -204,7 +204,7 @@ links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 - **`print: 'inline'`** — appends the address in parentheses: *harbour authority's site (https://www.example.org/ferries/)*.
 - **`print: 'notes'`** — places a footnote-style marker after the link text and sets the destination alongside your footnotes as a printed URL (`show: 'url'`), a scannable QR code (`'qr'`), or both (`'both'`). Setting `urlDisplay: 'short'` trims protocol and `www.` noise so the URL reads cleanly as `example.org/ferries`.
 
-Only `http:` and `https:` URLs are expanded; `mailto:` and `tel:` links, internal book anchors, heading links, and bibliography entries print as written. Autolinks (`<https://…>`) and bare URLs already appear verbatim as plain text in Postext. Any web link inside a footnote automatically prints its URL inline in parentheses. For deduplicating repeated URLs and sizing QR codes, see [Links in print](/en/docs/configuration-notes-references#links-in-print).
+Only `http:` and `https:` URLs are expanded; `mailto:` and `tel:` links, internal book anchors, heading links, and bibliography entries print as written. Bare URLs already appear verbatim as plain text. An autolink (`<https://…>`) is a link whose text is its own address, so `visibleUrls` decides whether it gets a note (see [Reference links and autolinks](/en/docs/document-format#reference-links-and-autolinks)). Any web link inside a footnote automatically prints its URL inline in parentheses. For deduplicating repeated URLs and sizing QR codes, see [Links in print](/en/docs/configuration-notes-references#links-in-print).
 
 ## Back-of-book index
 

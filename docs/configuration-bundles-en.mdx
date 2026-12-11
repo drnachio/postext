@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postext bundles',
   description: 'Open, lay out, render, and create .postext bundles from code; work with multilingual editions, design bundles, legacy version migrations, and the low-level archive API',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '27 min',
   order: 24,
   parent: 'configuration',
@@ -146,7 +146,7 @@ As a result, an older bundle preserves its original pagination, and `bundle.conf
 - **Comic balloon word breaks (#728)**: sets `comics.lettering.strictPlacement: false` (`pinLegacyBalloonPlacement`) when a chapter opens a `:::page` or `:::strip` fence on its own line, permitting reshaped balloons to break Chinese words (see [Lettering](/en/docs/configuration-comics#lettering)).
 - **Script context for punctuation-only words (#725)**: sets `bodyText.scriptContext: false` (`pinLegacyScriptContext`) unconditionally whenever unset, because whether a book loads a font with script-dependent punctuation for tokens like `46.` or `1367)` is unknown at manifest-read time.
 
-**Rules 13–22 (`configVersion: 12` through `21`):**
+**Rules 13–23 (`configVersion: 12` through `22`):**
 - **Task checkboxes (rules 13, #765)**: manifests stamped `12` or older get `unorderedLists.taskBox: 'character'` (`pinLegacyTaskBox`) when a chapter contains task items (`- [ ]`, `- [x]`), preserving the original `☐` / `☑` character-width layout instead of the vector-drawn checkbox.
 - **Shaping language (rules 13–14, #764, #770)**: manifests stamped `13` or older get `bodyText.shapingLanguage: 'host'` (`pinLegacyShapingLanguage`) unconditionally whenever unset, matching the host-page shaping language (or none in a worker) used through postext 1.29.1–1.29.2. (Postext 1.29.0 defaulted to `'document'` for measurement without matching it in canvas/PDF, so its manifests pin `'host'` too.) Starting with `configVersion: 14`, text defaults to the document's own language.
 - **Composed pages & connectors (rules 15–16, #853, #1056)**: postext 1.34 (`15`) added `pageTemplates` and `labelStyles` for [composed pages](/en/docs/composed-pages), and `16` added template connectors. Neither alters existing behavior, so manifests stamped `14`–`16` need no pin (readers at version 14 or below simply ignore templates).
@@ -154,6 +154,7 @@ As a result, an older bundle preserves its original pagination, and `bundle.conf
 - **Line breaks after slashes (rules 19, #1164)**: formatted text can now break after a slash between words (and prefers breaking oversized words there) rather than only inside URLs. Manifests stamped `18` or older get `bodyText.breakAfterSlashes: false` (`pinLegacySlashBreaks`) unconditionally whenever unset, since slashes may appear in captions, tables, or bibliographies outside chapter Markdown.
 - **Field-level locale overrides (rules 21, #1209)**: `localized[…].config` now merges field by field over the shared `config` rather than replacing whole top-level keys (see [General settings and per-language overrides](#general-settings-and-per-language-overrides)). No pin is written; manifests stamped `20` or older are simply read with the legacy top-level replacement rule and upgraded when re-saved.
 - **HTML viewer Knuth–Plass breaking (rules 22, #1400)**: the HTML screen edition now defaults to `htmlViewer.optimalLineBreaking: true`, matching canvas and PDF line breaks. Manifests stamped `21` or older get `htmlViewer.optimalLineBreaking: false` (`pinLegacyHtmlViewerBreaking`) unconditionally whenever unset, preserving legacy greedy line breaks in HTML without affecting canvas or PDF.
+- **GitHub Flavored Markdown (rules 23, #1950)**: postext 1.119 reads pipe tables, images on their own line, thematic breaks, reference links, and autolinks (`markdown.compat: 'gfm'`, see [Markdown reading](/en/docs/configuration-text#markdown-reading)). Manifests stamped `22` or older get `markdown: { compat: 'none' }` (`pinLegacyMarkdown`) when a chapter may hold any of these constructs, or when the chapters are not passed, so their pipe tables and `---` lines still print as text and their images stay out.
 
 ```ts
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Production',
   description: 'Liste de contrôle avant la mise en production avec Postext : temps mesurés de composition, de rendu et de frappe, empreinte mémoire des canvas et du cache d’images, politique de sécurité (CSP), Markdown non fiable, accessibilité, écritures RTL et verticales, gestion des versions npm/JSR, tests automatisés sous Chrome et dépannage.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -150,7 +150,7 @@ Si votre politique de sécurité interdit les styles en ligne, deux options s’
 Si votre application affiche ou compile du Markdown saisi par des utilisateurs externes, le moteur applique d’office les garde-fous suivants :
 
 - **Aucun HTML interprété.** Les balises HTML présentes dans le Markdown sont ignorées et composées comme du texte littéral : un `<script>` ou un `<img onerror>` s’affiche tel quel sur la page (voir [Format du document › Ce qui n’est PAS pris en charge](/fr/docs/document-format#ce-qui-nest-pas-pris-en-charge)). `renderToHtml` échappe systématiquement tout texte produit.
-- **Aucune requête réseau pour les images.** La syntaxe Markdown `![alt](url)` est écartée. Toute image doit provenir des ressources déclarées par votre application via son `fileId` (un identifiant inconnu lève simplement un avertissement). Le moteur ne télécharge jamais d’URL issue d’un chapitre.
+- **Aucune requête réseau pour les images.** Une image écrite en Markdown (`![alt](url)`) n’est composée que si elle est seule sur sa ligne et que son adresse désigne une ressource déclarée par votre application ; sinon elle est écartée avec un avertissement (voir [Images seules sur leur ligne](/fr/docs/document-format#images-seules-sur-leur-ligne)). Toute image doit provenir des ressources déclarées par votre application via son `fileId` (un identifiant inconnu lève simplement un avertissement). Le moteur ne télécharge jamais d’URL issue d’un chapitre.
 - **Validation stricte des schémas de liens.** Seules les cibles relatives et les schémas `http:`, `https:`, `mailto:`, `tel:` et `ftp:` génèrent des liens actifs. Tout autre schéma — notamment `javascript:` — affiche uniquement le texte brut sans hyperlien. Le PDF n’active que les URL absolues, et la sortie HTML ajoute `rel="noopener noreferrer"`. Quant à la visionneuse, elle n’ouvre aucun lien d’elle-même : votre application détecte les clics avec `linkTargetAtPixel` et applique sa propre politique de navigation.
 - **Confinement des paquets.** `openBundle` rejette tout chemin de fichier qui tenterait de sortir de l’archive `.postext`.
 

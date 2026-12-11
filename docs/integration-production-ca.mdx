@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Producció',
   description: "Guia de pas a producció amb Postext: xifres mesurades de rendiment i memòria, política de seguretat de continguts (CSP), Markdown de poca confiança, accessibilitat, idiomes i direccions d'escriptura, versionat, proves a Chrome i resolució de problemes",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-11',
   readingTime: '23 min',
   order: 68,
   parent: 'integration',
@@ -148,7 +148,7 @@ La primera vegada que crees una instància del visor, aquest injecta un únic el
 Si la teva aplicació processa Markdown escrit per tercers, el motor garanteix de sèrie aquestes proteccions:
 
 - **Cap execució d'HTML**: l'HTML incrustat dins del Markdown no s'interpreta mai; etiquetes com `<script>` o `<img onerror>` es componen com a text literal (vegeu [Format del document › Què NO s'admet](/ca/docs/document-format#què-no-sadmet)), i `renderToHtml` escapa tot el text de sortida.
-- **Cap càrrega d'imatges remotes**: la sintaxi clàssica d'imatge de Markdown (`![alt](url)`) s'elimina. Les imatges només arriben pels recursos que registra la teva aplicació mitjançant identificador; un identificador desconegut dispara un avís, i el motor no fa mai peticions de xarxa a adreces llegides dins d'un capítol.
+- **Cap càrrega d'imatges remotes**: una imatge escrita en Markdown (`![alt](url)`) només es compon si és sola en la seva línia i l'adreça nomena un recurs registrat per la teva aplicació; si no, es descarta amb un avís (vegeu [Imatges en una línia pròpia](/ca/docs/document-format#imatges-en-una-línia-pròpia)). Les imatges només arriben pels recursos que registra la teva aplicació mitjançant identificador; un identificador desconegut dispara un avís, i el motor no fa mai peticions de xarxa a adreces llegides dins d'un capítol.
 - **Només enllaços amb esquemes segurs**: únicament es preserven destinacions `http:`, `https:`, `mailto:`, `tel:`, `ftp:` o relatives. Qualsevol altre esquema —inclòs `javascript:`— deixa el text sense enllaç. Al PDF només s'enllacen URL absolutes, a la sortida HTML s'hi afegeix `rel="noopener noreferrer"`, i el visor no navega mai sol: la teva aplicació consulta `linkTargetAtPixel` i decideix com obrir-los.
 - **Paquets tancats dins la seva arrel**: `openBundle` rebutja qualsevol ruta interna que intenti escapar fora del paquet.
 
