@@ -367,6 +367,9 @@ importers:
       eslint:
         specifier: ^10.13.0
         version: 10.13.0(jiti@2.7.0)(supports-color@7.2.0)
+      harfbuzzjs:
+        specifier: 1.6.3
+        version: 1.6.3
       mathjax-full:
         specifier: ^3.2.2
         version: 3.2.2
@@ -388,6 +391,9 @@ importers:
       vitest:
         specifier: ^5.0.5
         version: 5.0.5(@types/node@26.5.0)(msw@2.13.0(@types/node@26.5.0)(typescript@6.0.3))(vite@8.3.4(@types/node@26.5.0)(jiti@2.7.0)(yaml@2.9.0))
+      wawoff2:
+        specifier: ^2.0.1
+        version: 2.0.1(patch_hash=4464a351270771a5804bde96859b403462c3a9ec2b1fcff9a200cb7c3fda6e0d)
 
   packages/postext-citeproc:
     dependencies:

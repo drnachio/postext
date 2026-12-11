@@ -203,53 +203,16 @@ jobs:
           VERSION=$(.github/scripts/release-version.sh packages/postext postext ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Bump postext-pdf version
-        id: version_pdf
+      # One version for every package (#1952): each library is released at
+      # the engine's version, so the pieces a project uses match by number.
+      # The first release under this rule (1.118.0) raised postext-epub,
+      # folio, scorm, idml, viewer and sandbox from their own counts.
+      - name: Set the libraries' versions
         run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-pdf postext-pdf ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-folio version
-        id: version_folio
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-folio postext-folio ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-citeproc version
-        id: version_citeproc
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-citeproc postext-citeproc ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-epub version
-        id: version_epub
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-epub postext-epub ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-scorm version
-        id: version_scorm
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-scorm postext-scorm ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-idml version
-        id: version_idml
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-idml postext-idml ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-viewer version
-        id: version_viewer
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-viewer postext-viewer ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Bump postext-sandbox version
-        id: version_sandbox
-        run: |
-          VERSION=$(.github/scripts/release-version.sh packages/postext-sandbox postext-sandbox ${{ steps.bump.outputs.type }} | tee /dev/stderr | tail -1)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          for dir in postext-pdf postext-folio postext-citeproc postext-epub postext-scorm postext-idml postext-viewer postext-sandbox; do
+            (cd "packages/$dir" && npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version >/dev/null)
+            echo "$dir: ${{ steps.version.outputs.version }}"
+          done
 
       # The command line carries the engine it was built with: same version.
       - name: Set postext-cli version
@@ -390,7 +353,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add packages/postext/package.json packages/postext-pdf/package.json packages/postext-folio/package.json packages/postext-citeproc/package.json packages/postext-epub/package.json packages/postext-scorm/package.json packages/postext-idml/package.json packages/postext-viewer/package.json packages/postext-sandbox/package.json packages/postext-sandbox/src/version.ts packages/postext-cli/package.json packages/postext-cli/bin/readme.txt packages/postext-python/src/postext/_version.py packages/postext-rust/Cargo.toml
+          git add packages/postext/package.json packages/postext/src/version.ts packages/postext-pdf/package.json packages/postext-folio/package.json packages/postext-citeproc/package.json packages/postext-epub/package.json packages/postext-scorm/package.json packages/postext-idml/package.json packages/postext-viewer/package.json packages/postext-sandbox/package.json packages/postext-sandbox/src/version.ts packages/postext-cli/package.json packages/postext-cli/bin/readme.txt packages/postext-python/src/postext/_version.py packages/postext-rust/Cargo.toml
           # The pagination, when the step above wrote and verified all of it
           if [ "${{ steps.layouts.outcome }}" = success ]; then
             git add apps/web/public/presets
@@ -400,29 +363,29 @@ jobs:
           if git diff --cached --quiet; then
             echo "Manifests already at the released versions — nothing to commit"
           else
-            git commit -m "chore: release v${{ steps.version.outputs.version }} (postext-pdf v${{ steps.version_pdf.outputs.version }}, postext-folio v${{ steps.version_folio.outputs.version }}, postext-citeproc v${{ steps.version_citeproc.outputs.version }}, postext-epub v${{ steps.version_epub.outputs.version }}, postext-scorm v${{ steps.version_scorm.outputs.version }}, postext-idml v${{ steps.version_idml.outputs.version }}, postext-viewer v${{ steps.version_viewer.outputs.version }}, postext-sandbox v${{ steps.version_sandbox.outputs.version }})"
+            git commit -m "chore: release v${{ steps.version.outputs.version }} (every package)"
           fi
           # Annotated tags. They may move, with their annotation, if main has
           # moved by the time of the push (see the script)
           git tag -a "v${{ steps.version.outputs.version }}" -m "v${{ steps.version.outputs.version }}"
-          git tag -a "postext-pdf-v${{ steps.version_pdf.outputs.version }}" -m "postext-pdf v${{ steps.version_pdf.outputs.version }}"
-          git tag -a "postext-folio-v${{ steps.version_folio.outputs.version }}" -m "postext-folio v${{ steps.version_folio.outputs.version }}"
-          git tag -a "postext-citeproc-v${{ steps.version_citeproc.outputs.version }}" -m "postext-citeproc v${{ steps.version_citeproc.outputs.version }}"
-          git tag -a "postext-epub-v${{ steps.version_epub.outputs.version }}" -m "postext-epub v${{ steps.version_epub.outputs.version }}"
-          git tag -a "postext-scorm-v${{ steps.version_scorm.outputs.version }}" -m "postext-scorm v${{ steps.version_scorm.outputs.version }}"
-          git tag -a "postext-idml-v${{ steps.version_idml.outputs.version }}" -m "postext-idml v${{ steps.version_idml.outputs.version }}"
-          git tag -a "postext-viewer-v${{ steps.version_viewer.outputs.version }}" -m "postext-viewer v${{ steps.version_viewer.outputs.version }}"
-          git tag -a "postext-sandbox-v${{ steps.version_sandbox.outputs.version }}" -m "postext-sandbox v${{ steps.version_sandbox.outputs.version }}"
+          git tag -a "postext-pdf-v${{ steps.version.outputs.version }}" -m "postext-pdf v${{ steps.version.outputs.version }}"
+          git tag -a "postext-folio-v${{ steps.version.outputs.version }}" -m "postext-folio v${{ steps.version.outputs.version }}"
+          git tag -a "postext-citeproc-v${{ steps.version.outputs.version }}" -m "postext-citeproc v${{ steps.version.outputs.version }}"
+          git tag -a "postext-epub-v${{ steps.version.outputs.version }}" -m "postext-epub v${{ steps.version.outputs.version }}"
+          git tag -a "postext-scorm-v${{ steps.version.outputs.version }}" -m "postext-scorm v${{ steps.version.outputs.version }}"
+          git tag -a "postext-idml-v${{ steps.version.outputs.version }}" -m "postext-idml v${{ steps.version.outputs.version }}"
+          git tag -a "postext-viewer-v${{ steps.version.outputs.version }}" -m "postext-viewer v${{ steps.version.outputs.version }}"
+          git tag -a "postext-sandbox-v${{ steps.version.outputs.version }}" -m "postext-sandbox v${{ steps.version.outputs.version }}"
           .github/scripts/release-push.sh \
             "v${{ steps.version.outputs.version }}" \
-            "postext-pdf-v${{ steps.version_pdf.outputs.version }}" \
-            "postext-folio-v${{ steps.version_folio.outputs.version }}" \
-            "postext-citeproc-v${{ steps.version_citeproc.outputs.version }}" \
-            "postext-epub-v${{ steps.version_epub.outputs.version }}" \
-            "postext-scorm-v${{ steps.version_scorm.outputs.version }}" \
-            "postext-idml-v${{ steps.version_idml.outputs.version }}" \
-            "postext-viewer-v${{ steps.version_viewer.outputs.version }}" \
-            "postext-sandbox-v${{ steps.version_sandbox.outputs.version }}"
+            "postext-pdf-v${{ steps.version.outputs.version }}" \
+            "postext-folio-v${{ steps.version.outputs.version }}" \
+            "postext-citeproc-v${{ steps.version.outputs.version }}" \
+            "postext-epub-v${{ steps.version.outputs.version }}" \
+            "postext-scorm-v${{ steps.version.outputs.version }}" \
+            "postext-idml-v${{ steps.version.outputs.version }}" \
+            "postext-viewer-v${{ steps.version.outputs.version }}" \
+            "postext-sandbox-v${{ steps.version.outputs.version }}"
 
       # Keep develop in sync with the version bump
       - name: Sync version to develop

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
-import { HB_CLASS_INVISIBLE, HB_CLASS_SPACE, instantiateHarfBuzzSync, loadHarfBuzz, type HarfBuzz } from '../harfbuzz.js';
+import { HB_CLASS_INVISIBLE, HB_CLASS_SPACE, instantiateHarfBuzzSync, loadHarfBuzz, type HarfBuzz } from 'postext/shaping';
 
 // #1942: the binding measures a run (its advance, spacing and ink) for a
 // host that sets text from the font files, the same on every platform.

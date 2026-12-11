@@ -10,6 +10,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "node",
+    globalSetup: ["./vitest.globalSetup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     // The measurement cache freezes what it keeps, so a write to a
     // segment its copies share fails here (#1609).

@@ -19,7 +19,7 @@
 // BOM or a bidi control ends a run too. The face of a character is the
 // first of the font list that has it.
 
-import { canvasWords } from 'postext-pdf';
+import { canvasWords } from './canvasWords.js';
 
 /** Default-ignorable: no glyph, no letter spacing. */
 export const INVISIBLE = /\p{Default_Ignorable_Code_Point}/u;

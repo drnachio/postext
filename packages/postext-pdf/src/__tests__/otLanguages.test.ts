@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
-import { loadHarfBuzz } from '../harfbuzz.js';
+import { loadHarfBuzz } from 'postext/shaping';
 import { loadComplexShaper, shapeRun } from '../complexShaping.js';
 import { openTypeLanguagesOf } from '../otLanguages.js';
 import { OT_LANGUAGES_HARFBUZZ, OT_LANGUAGE_DATA } from '../otLanguageData.js';

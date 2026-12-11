@@ -15,6 +15,13 @@ export interface BuildStats {
    *  find — neither registered with `registerFonts` nor installed — so they
    *  were measured with a fallback font. Absent when every family was there. */
   missingFonts?: string[];
+  /** How the text was measured (#1944): from the font files with HarfBuzz,
+   *  or with the worker's canvas. */
+  measure?: 'harfbuzz' | 'canvas';
+  /** With `measure: 'harfbuzz'`: the families of the document the canvas
+   *  measured, because no file of them was sent (a system font, a face
+   *  sent without its bytes). Absent when every family had its files. */
+  measuredByCanvas?: string[];
   /** What a build with tapes (`tapesKey`) took from the build before it:
    *  the block each pass started from, where it rejoined the old layout,
    *  the pages kept and taken. */
@@ -92,6 +99,16 @@ export type RequestMessage =
       haveDoc?: number;
     }
   | {
+      kind: 'measureWith';
+      id: number;
+      /** `harfbuzz`: measure from the font files sent with `registerFonts`
+       *  (#1944); `canvas`: with the worker's canvas. */
+      measure: 'harfbuzz' | 'canvas';
+      /** Where HarfBuzz's binary is (a URL, resolved against the page by
+       *  the client) or its bytes. */
+      harfbuzzWasm?: string | ArrayBuffer;
+    }
+  | {
       kind: 'cancel';
       /** Id of the in-flight build to cancel. */
       id: number;
@@ -127,6 +144,14 @@ export type ResponseMessage =
   | {
       kind: 'fontsUnregistered';
       id: number;
+    }
+  | {
+      kind: 'measureSet';
+      id: number;
+      /** The measure in effect: the canvas when HarfBuzz could not load. */
+      measure: 'harfbuzz' | 'canvas';
+      /** Why the measure asked for is not the one in effect. */
+      reason?: string;
     }
   | {
       kind: 'cancelled';

@@ -153,8 +153,8 @@ export function localModule(rel: string, packagesDir: string = path.join(REPO_DI
   const dist = path.join(packagesDir, match[1]!, "dist");
   const asked = match[2]!;
   const base = asked.replace(/\.js$/, "");
-  // A file the package ships beside its modules (postext-pdf's
-  // harfbuzz.wasm, fetched from `new URL('./harfbuzz.wasm', import.meta.url)`)
+  // A file the package ships beside its modules (the engine's
+  // shaping/harfbuzz.wasm, fetched from `new URL('./harfbuzz.wasm', import.meta.url)`)
   // and a JSON module (postext-scorm's schemas.json, imported `with { type:
   // 'json' }`) are served as they are.
   const candidates = asked.endsWith(".js") ? [asked, `${base}/index.js`] : /\.(wasm|json)$/.test(asked) ? [asked] : [`${base}.js`, `${base}/index.js`];
@@ -162,19 +162,20 @@ export function localModule(rel: string, packagesDir: string = path.join(REPO_DI
     const file = safeFile(dist, candidate);
     if (file) return { file, path: `${match[1]}/${candidate}` };
   }
-  // `pnpm build` and `pnpm dev` of postext-pdf copy the binary into `dist`
+  // `pnpm build` and `pnpm dev` of postext copy the binary into `dist`
   // (scripts/copy-harfbuzz.mjs); a `dist` made by plain `tsc` has none, and
   // the next places the binding tries are a jsDelivr path the capture
   // blocks (#742). The file the script copies is answered instead.
   if (rel === HARFBUZZ_WASM) {
-    const file = safeFile(path.join(packagesDir, "postext-pdf", "node_modules", "harfbuzzjs", "dist"), "harfbuzz.wasm");
+    const file = safeFile(path.join(packagesDir, "postext", "node_modules", "harfbuzzjs", "dist"), "harfbuzz.wasm");
     if (file) return { file, path: rel };
   }
   return null;
 }
 
-/** postext-pdf's HarfBuzz binary, beside its modules. */
-const HARFBUZZ_WASM = "postext-pdf/harfbuzz.wasm";
+/** The HarfBuzz binary, beside the engine's shaping modules (in
+ *  postext-pdf until #1944). */
+const HARFBUZZ_WASM = "postext/shaping/harfbuzz.wasm";
 
 /** The engine's MathJax module in the local engine's `dist`. */
 const MATHJAX_MODULE = "postext/math/mathjax.js";

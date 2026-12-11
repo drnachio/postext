@@ -9,9 +9,12 @@ import {
   installFontFileMeasure,
   measureFromFontFile,
   noteMeasuredFace,
-  useHarfBuzzBinary,
+  useHarfBuzz,
+  instantiateHarfBuzzSync,
   type ContextState,
-} from '../fonts/harfbuzzMeasure';
+} from 'postext/shaping';
+
+const hb = instantiateHarfBuzzSync(harfbuzzWasm() as Uint8Array<ArrayBuffer>);
 
 // #1942 (from #1937): the command line measures text from the font files
 // with HarfBuzz, so a book breaks the same on Linux, macOS and Windows.
@@ -52,7 +55,7 @@ function state(changes: Partial<ContextState> = {}): ContextState {
 }
 
 beforeEach(() => {
-  useHarfBuzzBinary(harfbuzzWasm);
+  useHarfBuzz(hb);
   noteMeasuredFace('EB Garamond', 400, 'normal', REGULAR);
   noteMeasuredFace('EB Garamond', 700, 'normal', BOLD);
   noteMeasuredFace('Amiri', 400, 'normal', AMIRI);
@@ -186,8 +189,12 @@ describe('every script, both directions (#1943)', () => {
     expect(low.actualBoundingBoxAscent).toBeCloseTo(base.actualBoundingBoxAscent + base.fontBoundingBoxDescent, 9);
   });
 
-  it('leaves to the canvas what no face of the list has', () => {
-    expect(measureFromFontFile(state(), '中文')).toBeUndefined();
+  it('measures a character no face of the list has as the first face\'s .notdef, as the PDF draws it', () => {
+    const notdef = (regular as unknown as { getGlyph(id: number): { advanceWidth: number } }).getGlyph(0).advanceWidth * PX / regular.unitsPerEm;
+    expect(measureFromFontFile(state(), '中文')!.width).toBeCloseTo(2 * notdef, 9);
+  });
+
+  it('leaves to the canvas a face or a setting it does not know', () => {
     expect(measureFromFontFile(state({ font: '14px "Unknown Face"' }), 'abc')).toBeUndefined();
     expect(measureFromFontFile(state({ letterSpacing: '0.1em' }), 'abc')).toBeUndefined();
   });
@@ -199,11 +206,12 @@ describe('every script, both directions (#1943)', () => {
       set font(v: string) { this.f = v; }
       measureText(text: string): { width: number } { return { width: text.length * 1000 }; }
     }
-    installFontFileMeasure(Context.prototype, harfbuzzWasm);
+    installFontFileMeasure(Context.prototype, hb);
     const ctx = new Context();
     expect(ctx.measureText('abc').width).toBe(3000);
     ctx.font = `${PX}px "EB Garamond"`;
     expect(ctx.measureText('officers').width).toBeCloseTo(designWidth('officers'), 9);
+    ctx.font = '14px "Unknown Face"';
     expect(ctx.measureText('中文').width).toBe(2000);
   });
 });

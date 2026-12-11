@@ -40,8 +40,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc && node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist",
-    "dev": "node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist && tsc --watch",
+    "build": "rm -rf dist && tsc",
+    "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -49,7 +49,7 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
-    "postext": "workspace:^"
+    "postext": "workspace:~"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -163,13 +163,16 @@ export function installPerfObservers(): void {
   }
 }
 
-declare global {
-  interface Window {
-    postextPerf?: { set(on: boolean): void; enabled(): boolean };
-  }
+/** The console switch, `window.postextPerf`. Typed here rather than by
+ *  widening the global `Window`, which JSR does not publish. */
+interface PerfWindow {
+  postextPerf?: { set(on: boolean): void; enabled(): boolean };
 }
 
-if (hasWindow() && !window.postextPerf) {
-  window.postextPerf = { set: setPerfEnabled, enabled: perfEnabled };
-  installPerfObservers();
+if (hasWindow()) {
+  const host = window as unknown as PerfWindow;
+  if (!host.postextPerf) {
+    host.postextPerf = { set: setPerfEnabled, enabled: perfEnabled };
+    installPerfObservers();
+  }
 }

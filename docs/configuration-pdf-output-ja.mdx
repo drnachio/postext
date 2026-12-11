@@ -44,7 +44,7 @@ npm install postext postext-pdf
   - `resourceBytes`と`previewBytes`：画像・図版のバイト列およびラスタープレビューを提供します（[リソースのバイト列と印刷用マスター](#リソースのバイト列と印刷用マスター)を参照）。
   - `onWarning`：処理を中断しない`PdfWarning`の警告情報を受け取ります（[プロバイダーに要求されるフェイス](#プロバイダーに要求されるフェイス)および[文書の中の警告](/ja/docs/configuration-programmatic-usage#文書の中の警告)を参照）。
   - `characterGrid: true`：`cjk.grid.show`によって画面に表示される文字グリッドをPDFにも印刷します。未指定時は印刷に含まれません（[文字グリッド](/ja/docs/configuration-east-asian#文字グリッド)を参照）。
-  - `harfbuzzWasm`：右から左に書く文字や連結文字を含む文書向けに、HarfBuzzの`harfbuzz.wasm`の読み込み元（ページからの相対URLまたはバイト列）を指定します。省略時は`postext-pdf`モジュールの隣にあるコピーを最初に探し、見つからなければjsDelivrおよびesm.sh上の対応する`harfbuzzjs`リリースを取得します。
+  - `harfbuzzWasm`：右から左に書く文字や連結文字を含む文書向けに、HarfBuzzの`harfbuzz.wasm`の読み込み元（ページからの相対URLまたはバイト列）を指定します。省略時はエンジンの`postext/shaping`モジュールの隣にあるコピーを最初に探し、見つからなければjsDelivrおよびesm.sh上の対応する`harfbuzzjs`リリースを取得します。
   - `print`、`outputProfile`、`profileBaseUrl`：商業印刷向けの出力設定（PDF/X規格、出力プロファイル、黒の扱い、プリフライト）を制御します。`print`を省略すると文書の`print`設定が使われます。PDF/X規格または`colorSpace: 'cmyk'`が有効な場合、すべての色はICC出力プロファイルを通して分版されます。プロファイルのバイト列は`outputProfile`で直接渡せ、省略時は`profileBaseUrl`（既定値はnpm CDN上のpostextの`icc/`フォルダー）から取得されます。
   - `date`：ファイルの作成日時と更新日時を指定します（`Date`、エポックミリ秒、または日付文字列で、`createBundle`の`mtime`と同じ型を受け付けます）。PDF/XではXMPパケットの日付と文書IDの計算元にもなるため、同じ文書を同じ`date`で2回書き出せばバイト列まで完全に一致します。省略時は呼び出し時の現在時刻が入り、無効な日付を渡すとエラーになります。
 - **`PdfWarning`** — `onWarning`へ通知される致命的ではない診断情報で、`kind`プロパティで判別します。

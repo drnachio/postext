@@ -7,7 +7,7 @@
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
 import { drawsSvgAtSize } from './svgImage';
 import { harfbuzzWasm } from './assets';
-import { installFontFileMeasure } from './fonts/harfbuzzMeasure';
+import { installFontFileMeasure, instantiateHarfBuzzSync } from 'postext/shaping';
 
 const g = globalThis as Record<string, unknown>;
 // The engine rasterises vector pictures on these: an SVG drawn on one is
@@ -25,5 +25,5 @@ g.ImageData ??= ImageData;
 // font backend (#1942), so a book breaks into the same lines on every OS
 // (#1937). POSTEXT_MEASURE=skia measures with Skia, as up to 1.117.
 if (process.env.POSTEXT_MEASURE !== 'skia') {
-  installFontFileMeasure(Object.getPrototypeOf(createCanvas(1, 1).getContext('2d')) as object, harfbuzzWasm);
+  installFontFileMeasure(Object.getPrototypeOf(createCanvas(1, 1).getContext('2d')) as object, () => instantiateHarfBuzzSync(harfbuzzWasm() as Uint8Array<ArrayBuffer>));
 }

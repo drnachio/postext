@@ -13,7 +13,7 @@
 // from the package index.
 
 import type { PostextConfig, VDTDocument } from 'postext';
-import { createLayoutWorker, type LayoutWorkerHandle } from 'postext/worker';
+import { createLayoutWorker, type LayoutWorkerHandle, type MeasureMode } from 'postext/worker';
 import { paginateBook } from '../book/paginate.js';
 import { withDefaultResourceTypes } from '../context/defaultConfig.js';
 import {
@@ -37,6 +37,11 @@ export interface LayOutBundleOptions {
   worker?: Worker;
   /** A worker handle, in place of `worker` (a test's stub). */
   handle?: LayoutWorkerHandle;
+  /** What the worker measures text with (#1944): the canvas, the
+   *  default, or the font files with HarfBuzz, as the CLI does. */
+  measure?: MeasureMode;
+  /** Where the worker loads HarfBuzz from with `measure: 'harfbuzz'`. */
+  harfbuzzWasm?: string | URL | ArrayBuffer;
   /** What identifies a chapter's layout, by the host's own measure. */
   layoutHash?: (doc: VDTDocument) => string;
   /** What identifies a chapter's lines whatever their boxes measure: the
@@ -177,7 +182,11 @@ export async function layOutBundle(bytes: Uint8Array, options: LayOutBundleOptio
   // The worker's faces, read before they are handed over (the buffers are
   // transferred).
   const sent = new Map<string, string[]>();
-  const inner = options.handle ?? createLayoutWorker(options.worker ? { worker: options.worker } : {});
+  const inner = options.handle ?? createLayoutWorker({
+    ...(options.worker ? { worker: options.worker } : {}),
+    ...(options.measure ? { measure: options.measure } : {}),
+    ...(options.harfbuzzWasm ? { harfbuzzWasm: options.harfbuzzWasm } : {}),
+  });
   const handle: LayoutWorkerHandle = {
     ...inner,
     registerFonts: (faces) => {

@@ -19,6 +19,7 @@ import { evictFontFamilies } from '../measure/font.js';
 import { fontFallbackOf, fontFallbackFamilies, hasOwnStyle } from '../fonts/fallback.js';
 import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 import { syncFontSet } from '../fonts/fontSet.js';
+import { noteFacesForMeasure } from './measureFonts.js';
 import type { FontFaceSetLike } from '../fonts/faces.js';
 
 /** The fields of a bundle the adapters read: an opened `PostextBundle`, or
@@ -126,13 +127,16 @@ export interface LoadBundleFontsOptions {
 
 /** Register the bundle's fonts with the browser (`document.fonts` by
  *  default) so layout measures text with them, and drop what was measured
- *  in their families before. Call it — and await it — before
+ *  in their families before. Where text is measured from the font files
+ *  (`measureWithFontFiles` from `postext/shaping`, as in Node), they are
+ *  given to that measurer, with the feature families of the bundle's
+ *  configuration. Call it — and await it — before
  *  `buildDocument`. Resolves to the faces added. A family that names a
  *  `fallback` (#978) gets the regular, the bold and their italics of the
  *  slants it has no file of from that family, added under its own name: the
  *  bundle's faces of the fallback, else `options.fallback`'s. */
 export async function loadBundleFonts(
-  bundle: Pick<PostextBundle, 'fonts'> & Partial<Pick<PostextBundle, 'config'>>,
+  bundle: Pick<PostextBundle, 'fonts'> & Partial<Pick<PostextBundle, 'config' | 'chapters'>>,
   fontSet: FontFaceSet | undefined = typeof document !== 'undefined' ? document.fonts : undefined,
   options: LoadBundleFontsOptions = {},
 ): Promise<FontFace[]> {
@@ -141,8 +145,10 @@ export async function loadBundleFonts(
   for (const f of bundle.fonts) registerFontBytes(f.family, f.weight, f.style, bytesOfFace(f.bytes));
   const stand = await standInFaces(bundle, options);
   for (const f of stand) registerFontBytes(f.family, f.weight, f.style, f.bytes);
-  if (!fontSet || typeof FontFace === 'undefined') return [];
   const own = bundle.fonts.map((f) => ({ family: f.family, weight: f.weight, style: f.style, bytes: f.bytes as ArrayBuffer | Uint8Array }));
+  // A host that measures from the font files (#1945) measures these too.
+  await noteFacesForMeasure([...own, ...stand], bundle.config, bundle.chapters?.map((c) => c.markdown));
+  if (!fontSet || typeof FontFace === 'undefined') return [];
   const faces = await Promise.all([...own, ...stand].map(async (f) => {
     const face = new FontFace(f.family, f.bytes as BufferSource, { weight: String(f.weight), style: f.style });
     await face.load();

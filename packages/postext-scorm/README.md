@@ -8,7 +8,7 @@ The content is [postext-epub](https://www.npmjs.com/package/postext-epub)'s, as 
 npm install postext postext-epub postext-scorm
 ```
 
-`postext` and `postext-epub` are peer dependencies: upgrade the three together.
+`postext` and `postext-epub` are peer dependencies. Every Postext package is released at the engine's version: keep the three on the same number.
 
 ## Use
 

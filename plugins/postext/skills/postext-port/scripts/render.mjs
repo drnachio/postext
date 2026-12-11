@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lay out a Postext project headlessly: real font metrics (fontkit, from the
+// Lay out a Postext project headlessly: real font metrics (HarfBuzz, from the
 // bundle's own fonts), engine warnings, parse issues, optional PDF + page PNGs.
 //
 //   node render.mjs <project | book.postext> [--lang es] [--chapters all|0,2] [--out book.pdf]
@@ -39,23 +39,26 @@
 // with a stand-in face, so bundle every family you use.
 // Figure styles (postext >= 1.61): a style with `figureStyle` sets its text in
 // a feature family (`EB Garamond@onum`), the base family's files with the
-// OpenType features: measured here with fontkit and the features, painted on
-// Skia (--jpeg) from copies with the features frozen into the cmap
+// OpenType features: measured here from those files with the features,
+// painted on Skia (--jpeg) from copies with the features frozen into the cmap
 // (`freezeFontFeatures`, as the command line does), embedded in the PDF with
 // them. Only a bundled family takes a figure style, as in the Sandbox.
 // The config is read as the Sandbox reads it: a manifest without
 // `configVersion` keeps the postext 1.4 rules it was written for (a NOTE line
 // lists them).
-// The language of the text: a browser shapes a book in its own language
-// (`bodyText.shapingLanguage: 'document'`, the default from postext 1.30).
-// This script measures with fontkit and no language, and the canvas --jpeg
-// paints on (@napi-rs/canvas, Skia) takes a language and shapes without it,
-// so the book is laid out here with `shapingLanguage: 'host'` whatever its
-// config says, as the `postext` command line does, and the PDF sets the
-// forms that were measured: the default forms of each font, not the ones of
-// the book's language (a Catalan `l·l`, a Turkish `fi`, the digits of a
-// Chinese face). Lines can break at other words than in the Sandbox where a
-// face has such forms.
+// Measuring (postext >= 1.119, `measureWithFontFiles` in `postext/shaping`):
+// the text is measured from the bundle's font files with HarfBuzz, in the
+// book's language (`bodyText.shapingLanguage` as the config says), as the
+// Sandbox, the `postext` command line and every browser measure it, so the
+// lines break at the same words. It is measured on @napi-rs/canvas's context
+// when that is installed (Skia then measures only a family no file was given
+// for), else on the engine's own measuring canvas. Skia still paints the
+// --jpeg pages, in each font's default forms where a language has its own (a
+// Catalan `l·l`, a Turkish `fi`): the lines are the Sandbox's, a glyph may
+// differ. An older release has no HarfBuzz measurer: the text is measured
+// with fontkit and no language, and the book is laid out with
+// `shapingLanguage: 'host'` whatever its config says, so a line can break
+// at another word than in the Sandbox (a NOTE line says so).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -97,9 +100,11 @@ const TOOL_DIRS = [opt('tools', null), process.env.POSTEXT_TOOLS, join(homedir()
 
 // ---- load the engine --------------------------------------------------------
 // `bundleApi` is the `postext/bundle` subpath (postext >= 1.3), for
-// `migrateConfig` (postext >= 1.5).
+// `migrateConfig` (postext >= 1.5). `shaping` is `postext/shaping`, whose
+// `measureWithFontFiles` (postext >= 1.119) measures from the font files;
+// fontkit measures for a release without it.
 const REPO = opt('repo', null);
-let postext, pdf, fontkit, computeWarnings = null, bundleApi = null;
+let postext, pdf, loadFontkit, computeWarnings = null, bundleApi = null, shaping = null;
 // Where postext's own files are (its `icc/` output profiles).
 let POSTEXT_DIR = null;
 if (REPO) {
@@ -108,7 +113,8 @@ if (REPO) {
   postext = await imp('packages/postext/dist/index.js');
   pdf = await imp('packages/postext-pdf/dist/index.js');
   const req = createRequire(join(resolve(REPO), 'packages/postext-pdf/package.json'));
-  fontkit = (await import(pathToFileURL(req.resolve('@pdf-lib/fontkit')).href)).default;
+  loadFontkit = async () => (await import(pathToFileURL(req.resolve('@pdf-lib/fontkit')).href)).default;
+  try { shaping = await imp('packages/postext/dist/shaping/index.js'); } catch { /* older checkout */ }
   try { ({ computeWarnings } = await imp('packages/postext-sandbox/dist/warnings/compute.js')); } catch { /* not built */ }
   try { bundleApi = await imp('packages/postext/dist/bundle/index.js'); } catch { /* older checkout */ }
   // Citations (postext >= 1.12): the CSL engine, when built.
@@ -124,7 +130,8 @@ if (REPO) {
   POSTEXT_DIR = dirname(req.resolve('postext/package.json'));
   postext = await import(entry('postext', 'dist/index.js'));
   pdf = await import(entry('postext-pdf', 'dist/index.js'));
-  fontkit = (await import(pathToFileURL(req.resolve('@pdf-lib/fontkit')).href)).default;
+  loadFontkit = async () => (await import(pathToFileURL(req.resolve('@pdf-lib/fontkit')).href)).default;
+  try { shaping = await import(entry('postext', 'dist/shaping/index.js')); } catch { /* older release */ }
   try { bundleApi = await import(entry('postext', 'dist/bundle/index.js')); } catch { /* older release */ }
   // Citations (postext >= 1.12): `npm i postext-citeproc` to format them.
   try { await import(entry('postext-citeproc', 'dist/register.js')); } catch { /* not installed */ }
@@ -190,13 +197,19 @@ for (const f of manifest.fonts ?? []) for (const v of f.variants) need(existsSyn
 if (problems.some((p) => p.startsWith('missing'))) { for (const p of problems) console.log('PROBLEM', p); process.exit(1); }
 
 // ---- fonts: measure with the bundle's own faces ------------------------------
+// From their files with HarfBuzz where the engine has the measurer (set up
+// right before the layout, below); else with fontkit.
+const HARFBUZZ = typeof shaping?.measureWithFontFiles === 'function' && typeof shaping.noteMeasuredFace === 'function';
+const fontkit = HARFBUZZ ? null : await loadFontkit();
+const decompressWoff2 = shaping?.decompressWoff2 ?? pdf.decompressWoff2;
+const isWoff2 = (b) => b.byteLength >= 4 && b[0] === 0x77 && b[1] === 0x4f && b[2] === 0x46 && b[3] === 0x32;
 const faces = new Map();
 async function loadFace(file) {
   let e = faces.get(file);
   if (!e) {
     let bytes = new Uint8Array(readFileSync(join(BUNDLE, file)));
-    if (file.endsWith('.woff2')) bytes = await pdf.decompressWoff2(bytes);
-    e = { bytes, face: fontkit.create(Buffer.from(bytes)) };
+    if (isWoff2(bytes)) bytes = await decompressWoff2(bytes);
+    e = { bytes, face: fontkit ? fontkit.create(Buffer.from(bytes)) : null };
     faces.set(file, e);
   }
   return e;
@@ -301,7 +314,7 @@ function advanceOf(face, s, features) {
   }
   return w;
 }
-globalThis.OffscreenCanvas = class { getContext() { return new Ctx(); } };
+if (!HARFBUZZ) globalThis.OffscreenCanvas = class { getContext() { return new Ctx(); } };
 
 // ---- resources (mirrors the sandbox loader) ----------------------------------
 const wording = new Map((overrides.resources ?? []).map((r) => [r.id, r]));
@@ -430,12 +443,16 @@ if (typeof bundleApi?.migrateConfig === 'function') {
   }
   config = read;
 }
-// Laid out with the text shaped in the host's language, whatever the config
-// names (see the header): the widths measured here are the ones of each
-// font's default forms, and the PDF writer and the page painter follow the
-// layout. An engine older than 1.29 has no such setting and shapes this way
-// already.
-config = { ...config, bodyText: { ...config.bodyText, shapingLanguage: 'host' } };
+// Measured with fontkit (an engine with no HarfBuzz measurer), laid out
+// with the text shaped in the host's language, whatever the config names
+// (see the header): the widths measured are the ones of each font's default
+// forms, and the PDF writer and the page painter follow the layout. An
+// engine older than 1.29 has no such setting and shapes this way already.
+// With HarfBuzz the config is laid out as it is, in the book's language.
+if (!HARFBUZZ) {
+  config = { ...config, bodyText: { ...config.bodyText, shapingLanguage: 'host' } };
+  console.log('NOTE this postext release has no HarfBuzz measurer (postext/shaping measureWithFontFiles, postext >= 1.119): measured with fontkit and laid out with bodyText.shapingLanguage "host", so a line can break at another word than in the Sandbox. Update postext.');
+}
 const customFonts = [...families.entries()].map(([name, vs]) => ({ name, variants: vs.map((v) => ({ weight: v.weight, style: v.style ?? 'normal', fileId: v.file, format: v.file.split('.').pop() })) }));
 if (customFonts.length) config.customFonts = customFonts;
 
@@ -468,9 +485,150 @@ const start = picked[0] === chapterSpecs[0] && startSpec && typeof startSpec ===
   : undefined;
 if (start) delete start.bookPageCount;
 
+// ---- the canvas: Skia (@napi-rs/canvas), when it is installed ------------------
+// It paints the --jpeg pages; with the HarfBuzz measurer it is also the
+// context the text is measured on (Skia measures only a family no file was
+// given for), as in the command line. Not needed to lay a book out.
+let napi = null;
+for (const d of [REPO, ...TOOL_DIRS].filter(Boolean)) {
+  try { napi = await import(pathToFileURL(createRequire(join(resolve(d), 'package.json')).resolve('@napi-rs/canvas')).href); break; } catch { /* next */ }
+}
+napi = napi?.default ?? napi;
+if (!napi?.createCanvas) napi = null;
+// SVG pictures on Skia, as the command line draws them
+// (packages/postext-cli/src/svgImage.ts). `loadImage` rasterises an SVG
+// once, at the size the SVG declares, and `drawImage` stretches that
+// bitmap: a figure placed larger than its SVG says came out soft. An SVG
+// image rasterises again when its width and height are set, so before
+// each draw it is given the size it is drawn at on the device, in the
+// proportions it declares, growing only, up to 8192 px on a side.
+const svgImages = new WeakSet();
+const SVG_MAX_SIDE = 8192;
+const loadSvgImage = async (svgText) => {
+  const image = await napi.loadImage(Buffer.from(svgText));
+  svgImages.add(image);
+  return image;
+};
+const sizeSvgImage = (image, width, height) => {
+  if (typeof image !== 'object' || image === null || !svgImages.has(image)) return;
+  const nw = image.naturalWidth;
+  const nh = image.naturalHeight;
+  if (!(nw > 0) || !(nh > 0) || !Number.isFinite(width) || !Number.isFinite(height)) return;
+  const k = Math.min(Math.max(width / nw, height / nh), SVG_MAX_SIDE / Math.max(nw, nh));
+  const w = Math.ceil(nw * k);
+  const h = Math.ceil(nh * k);
+  if (w <= image.width && h <= image.height) return;
+  image.width = Math.max(w, image.width);
+  image.height = Math.max(h, image.height);
+};
+const patched = new WeakSet();
+const drawsSvgAtSize = (canvas) => {
+  const getContext = canvas.getContext.bind(canvas);
+  canvas.getContext = (...args) => {
+    const ctx = getContext(...args);
+    if (!ctx || patched.has(ctx)) return ctx;
+    patched.add(ctx);
+    const drawImage = ctx.drawImage;
+    ctx.drawImage = function (...draw) {
+      // drawImage(image, dx, dy, dw, dh): how the engine draws a registered picture.
+      if (draw.length === 5) {
+        const m = ctx.getTransform();
+        sizeSvgImage(draw[0], Math.abs(draw[3]) * Math.hypot(m.a, m.b), Math.abs(draw[4]) * Math.hypot(m.c, m.d));
+      }
+      drawImage.apply(ctx, draw);
+    };
+    return ctx;
+  };
+  return canvas;
+};
+let skiaInstalled = false;
+/** The engine's canvases from here on are Skia's (rasterised SVGs, maths,
+ *  the measuring context), with the bundle's faces registered. */
+async function useSkia() {
+  if (skiaInstalled) return;
+  skiaInstalled = true;
+  globalThis.OffscreenCanvas = class { constructor(w, h) { return drawsSvgAtSize(napi.createCanvas(Math.max(1, w), Math.max(1, h))); } };
+  globalThis.Path2D ??= napi.Path2D;
+  globalThis.DOMMatrix ??= napi.DOMMatrix;
+  // Every bundled face under its family name (Skia picks weight and style
+  // from the file itself, as the browser does from @font-face).
+  for (const vs of families.values()) for (const v of vs) {
+    const { bytes } = await loadFace(v.file);
+    napi.GlobalFonts.register(Buffer.from(bytes), [...families.entries()].find(([, x]) => x === vs)[0]);
+  }
+  // Each feature family (#1237) from copies of its base family's files
+  // whose cmap maps the characters to the glyphs the features choose:
+  // Skia sets no features (the command line's `registerFeatureFamily`).
+  const featureFamilies = new Set([...featureFamiliesUsed, ...(postext.configFeatureFamilies?.(config) ?? [])]);
+  for (const name of featureFamilies) {
+    const { family, features } = featureParts(name);
+    if (!families.has(family) || !postext.freezeFontFeatures) continue;
+    for (const v of families.get(family)) {
+      const { bytes } = await loadFace(v.file);
+      const frozen = postext.freezeFontFeatures(bytes, [...features]) ?? bytes;
+      napi.GlobalFonts.register(Buffer.from(frozen.buffer, frozen.byteOffset, frozen.byteLength), name);
+    }
+  }
+}
+
+// ---- measuring: from the font files with HarfBuzz, in the book's language ----
+// `measureWithFontFiles` patches the measuring context (Skia's when it is
+// installed, else a canvas of the engine's that only measures) to measure
+// from the files given with `noteMeasuredFace`, as the Sandbox, its layout
+// worker and the command line do: each face of the bundle, WOFF2 decoded,
+// and each feature family (`EB Garamond@onum`) in its base family's files
+// with the features declared (`font-feature-settings`), as the engine's
+// `loadBundleFonts` gives them.
+if (HARFBUZZ) {
+  // The families the config and the text ask for (the faces the command
+  // line fetches): the feature families among them are measured, and an
+  // unbundled one is reported.
+  // A CSS generic family (`serif`) is the host's to choose, never bundled.
+  const generic = (family) => /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|math|emoji|fangsong|ui-\w+)$/i.test(family);
+  const asked = new Set([...(postext.configFontFaces?.(config, markdown) ?? []).map((f) => f.family), ...(postext.configFeatureFamilies?.(config) ?? [])]);
+  for (const name of asked) {
+    const { family, features } = featureParts(name);
+    if (!families.has(family)) {
+      if (!generic(family)) unknownFamilies.add(family);
+    } else if (features.length) featureFamiliesUsed.add(name);
+  }
+  if (napi) await useSkia();
+  await shaping.measureWithFontFiles({
+    // A font no file was given for, measured on the engine's own canvas
+    // (half an em a character): reported below.
+    onUnmeasuredFont: (font) => {
+      const name = fontParts(font)?.[4]?.replace(/["']/g, '').split(',')[0].trim();
+      const family = name && featureParts(name).family;
+      if (family && !generic(family)) unknownFamilies.add(family);
+    },
+  });
+  for (const [name, vs] of families) for (const v of vs) {
+    shaping.noteMeasuredFace(name, v.weight, v.style ?? 'normal', (await loadFace(v.file)).bytes);
+  }
+  const featureSettings = (features) => postext.fontFeatureSettings?.(features) ?? features.map((f) => `"${f}" 1`).join(', ');
+  for (const name of featureFamiliesUsed) {
+    const { family, features } = featureParts(name);
+    for (const v of families.get(family)) {
+      shaping.noteMeasuredFace(name, v.weight, v.style ?? 'normal', (await loadFace(v.file)).bytes, { featureSettings: featureSettings([...features]) });
+    }
+  }
+}
+
 const t0 = Date.now();
 const doc = postext.buildDocument({ markdown, resources, ...(start ? { continuation: start } : {}) }, config);
 console.log(`layout: ${doc.pages.length} pages, converged=${doc.converged}, passes=${doc.iterationCount}, ${Date.now() - t0} ms (${lang}, ${picked.length} chapter file(s))`);
+// POSTEXT_LAYOUT_DUMP=<file>: every block and line with its box, one a line,
+// as the `postext` command line writes it (its layoutDigest.ts), so the two
+// layouts of a chapter can be compared with diff.
+if (process.env.POSTEXT_LAYOUT_DUMP) {
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const out = [`doc ${doc.pages.length}`];
+  for (const b of doc.blocks) {
+    out.push(`${b.id} ${b.type} ${b.pageIndex}/${b.columnIndex} ${r2(b.bbox.x)},${r2(b.bbox.y)},${r2(b.bbox.width)},${r2(b.bbox.height)}`);
+    for (const l of b.lines) out.push(` ${l.text}|${r2(l.bbox.x)},${r2(l.bbox.y)},${r2(l.bbox.width)}|${r2(l.baseline)}|${l.hyphenated ? 1 : 0}`);
+  }
+  writeFileSync(process.env.POSTEXT_LAYOUT_DUMP, `${out.join('\n')}\n`);
+}
 
 // ---- --frames FILE: every composed page's laid frame boxes, in mm --------------
 // {pages: [{index, template, fence, frames: {name: [x0, y0, x1, y1]}}]}, for
@@ -569,7 +727,7 @@ if (computeWarnings) {
     console.log(`SANDBOX-WARN ${JSON.stringify(w.payload)} ${where(w.sourceStart)}`);
   }
 }
-if (unknownFamilies.size) problems.push(`font families used but not bundled (measured here with a stand-in face; the Sandbox and the postext command line fetch them from Google Fonts, or from Fontsource when Google Fonts does not have the family): ${[...unknownFamilies].join(', ')}`);
+if (unknownFamilies.size) problems.push(`font families used but not bundled (measured here with a stand-in; the Sandbox and the postext command line fetch them from Google Fonts, or from Fontsource when Google Fonts does not have the family): ${[...unknownFamilies].join(', ')}`);
 for (const p of problems) console.log('PROBLEM', p);
 
 // ---- page JPEGs, painted by the engine's canvas renderer -------------------------
@@ -591,85 +749,11 @@ function pickPages(spec) {
   return [...out].sort((x, y) => x - y);
 }
 if (JPEG) {
-  let napi = null;
-  for (const d of [REPO, ...TOOL_DIRS].filter(Boolean)) {
-    try { napi = await import(pathToFileURL(createRequire(join(resolve(d), 'package.json')).resolve('@napi-rs/canvas')).href); break; } catch { /* next */ }
-  }
-  napi = napi?.default ?? napi;
   if (!napi?.createCanvas) {
     console.error('--jpeg needs @napi-rs/canvas next to postext:\n  cd ~/.cache/postext-tools && npm i @napi-rs/canvas');
     process.exit(2);
   }
-  // SVG pictures on Skia, as the command line draws them
-  // (packages/postext-cli/src/svgImage.ts). `loadImage` rasterises an SVG
-  // once, at the size the SVG declares, and `drawImage` stretches that
-  // bitmap: a figure placed larger than its SVG says came out soft. An SVG
-  // image rasterises again when its width and height are set, so before
-  // each draw it is given the size it is drawn at on the device, in the
-  // proportions it declares, growing only, up to 8192 px on a side.
-  const svgImages = new WeakSet();
-  const SVG_MAX_SIDE = 8192;
-  const loadSvgImage = async (svgText) => {
-    const image = await napi.loadImage(Buffer.from(svgText));
-    svgImages.add(image);
-    return image;
-  };
-  const sizeSvgImage = (image, width, height) => {
-    if (typeof image !== 'object' || image === null || !svgImages.has(image)) return;
-    const nw = image.naturalWidth;
-    const nh = image.naturalHeight;
-    if (!(nw > 0) || !(nh > 0) || !Number.isFinite(width) || !Number.isFinite(height)) return;
-    const k = Math.min(Math.max(width / nw, height / nh), SVG_MAX_SIDE / Math.max(nw, nh));
-    const w = Math.ceil(nw * k);
-    const h = Math.ceil(nh * k);
-    if (w <= image.width && h <= image.height) return;
-    image.width = Math.max(w, image.width);
-    image.height = Math.max(h, image.height);
-  };
-  const patched = new WeakSet();
-  const drawsSvgAtSize = (canvas) => {
-    const getContext = canvas.getContext.bind(canvas);
-    canvas.getContext = (...args) => {
-      const ctx = getContext(...args);
-      if (!ctx || patched.has(ctx)) return ctx;
-      patched.add(ctx);
-      const drawImage = ctx.drawImage;
-      ctx.drawImage = function (...draw) {
-        // drawImage(image, dx, dy, dw, dh): how the engine draws a registered picture.
-        if (draw.length === 5) {
-          const m = ctx.getTransform();
-          sizeSvgImage(draw[0], Math.abs(draw[3]) * Math.hypot(m.a, m.b), Math.abs(draw[4]) * Math.hypot(m.c, m.d));
-        }
-        drawImage.apply(ctx, draw);
-      };
-      return ctx;
-    };
-    return canvas;
-  };
-  // Layout is done: from here on the engine's scratch canvases (rasterised
-  // SVGs, maths) are real ones.
-  globalThis.OffscreenCanvas = class { constructor(w, h) { return drawsSvgAtSize(napi.createCanvas(Math.max(1, w), Math.max(1, h))); } };
-  globalThis.Path2D ??= napi.Path2D;
-  globalThis.DOMMatrix ??= napi.DOMMatrix;
-  // Every bundled face under its family name (Skia picks weight and style
-  // from the file itself, as the browser does from @font-face).
-  for (const vs of families.values()) for (const v of vs) {
-    const { bytes } = await loadFace(v.file);
-    napi.GlobalFonts.register(Buffer.from(bytes), [...families.entries()].find(([, x]) => x === vs)[0]);
-  }
-  // Each feature family (#1237) from copies of its base family's files
-  // whose cmap maps the characters to the glyphs the features choose:
-  // Skia sets no features (the command line's `registerFeatureFamily`).
-  const featureFamilies = new Set([...featureFamiliesUsed, ...(postext.configFeatureFamilies?.(config) ?? [])]);
-  for (const name of featureFamilies) {
-    const { family, features } = featureParts(name);
-    if (!families.has(family) || !postext.freezeFontFeatures) continue;
-    for (const v of families.get(family)) {
-      const { bytes } = await loadFace(v.file);
-      const frozen = postext.freezeFontFeatures(bytes, [...features]) ?? bytes;
-      napi.GlobalFonts.register(Buffer.from(frozen.buffer, frozen.byteOffset, frozen.byteLength), name);
-    }
-  }
+  await useSkia();
   // A book with `diagramStyle.singleInk` shows its drawings in that ink:
   // the markup is recoloured before it is decoded, as the command line
   // does, and every picture is registered as already in its final colours.

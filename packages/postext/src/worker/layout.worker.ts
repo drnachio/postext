@@ -19,6 +19,7 @@ import type { MeasurementCache } from '../measure/index.js';
 import type { RequestMessage, ResponseMessage, FontPayload } from './protocol.js';
 import { documentFontFamilies, fontFaceDescriptors, unavailableFontFamilies } from './fonts.js';
 import { createFontGenerations, installFontGenerations } from './fontGenerations.js';
+import { forgetFontFiles, keepFontFiles, keptFamilies, measuredByCanvas, measureMode, setMeasureMode } from './fontFiles.js';
 import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../fonts/glyphFallback.js';
 import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
@@ -170,19 +171,22 @@ async function registerFonts(faces: FontPayload[]): Promise<void> {
       try {
         const ff = new FontFace(face.family, face.buffer, fontFaceDescriptors(face));
         await ff.load();
-        return { key, ff, family: face.family };
+        return { key, ff, family: face.family, face };
       } catch (err) {
         console.warn('[postext/worker] failed to register font', face.family, err);
         return null;
       }
     }),
   );
+  const files: { key: string; face: FontPayload }[] = [];
   for (const entry of loaded) {
     if (!entry || registeredFaces.has(entry.key)) continue;
     fontSet.add(entry.ff);
     registeredFaces.add(entry.key);
     added.add(entry.family);
+    files.push({ key: entry.key, face: entry.face });
   }
+  await keepFontFiles(files);
   // Any build that measured text in these families before their faces
   // landed used fallback metrics: drop those measurements (the widths, the
   // blocks of the measurement cache at its next lookup, pretext's glyph
@@ -208,6 +212,7 @@ function unregisterFonts(families: string[]): void {
     try { fontSet.delete(ff); } catch { /* ignore */ }
   }
   forgetFontCoverage(families);
+  forgetFontFiles(families);
   for (const key of Array.from(registeredFaces)) {
     const family = key.split('|', 1)[0]!;
     if (targets.has(family)) registeredFaces.delete(key);
@@ -239,11 +244,36 @@ type BuildRequest = Extract<RequestMessage, { kind: 'build' }>;
 const queue: BuildRequest[] = [];
 let pumping = false;
 
+/** Font and measure changes, one after another; a build waits for the
+ *  ones sent before it. */
+let settling: Promise<unknown> = Promise.resolve();
+
+function settle<T>(change: () => Promise<T>): Promise<T> {
+  const next = settling.then(change);
+  settling = next.catch(() => undefined);
+  return next;
+}
+
+/** Measure with `measure` (#1944), dropping every measurement made the
+ *  other way. */
+async function measureWith(measure: 'harfbuzz' | 'canvas', wasm?: string | ArrayBuffer): Promise<{ measure: 'harfbuzz' | 'canvas'; reason?: string }> {
+  const before = measureMode();
+  const result = await setMeasureMode(measure, wasm);
+  if (result.measure !== before) {
+    const families = [...new Set([...keptFamilies(), ...[...registeredFaces].map((key) => key.split('|', 1)[0]!)])];
+    fontGenerations.changed(families);
+    evictFontFamilies(families);
+    docCache.clear();
+  }
+  return result;
+}
+
 async function pump(): Promise<void> {
   if (pumping) return;
   pumping = true;
   try {
     for (;;) {
+      await settling;
       const msg = queue.shift();
       if (!msg) break;
       await runBuild(msg);
@@ -322,8 +352,9 @@ async function runBuild(msg: BuildRequest): Promise<void> {
       if (cacheKey && msg.tapesKey === undefined) docCachePut(cacheKey, doc);
       const totalMs = performance.now() - startedAt;
       const missing = missingFonts(doc);
+      const byCanvas = measuredByCanvas(documentFontFamilies(doc));
       const held = msg.tapesKey !== undefined && heldTapes?.key === msg.tapesKey && msg.wantDoc !== false ? heldTapes : undefined;
-      const stats = { passes, totalMs, ...(missing ? { missingFonts: missing } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
+      const stats = { passes, totalMs, measure: measureMode(), ...(missing ? { missingFonts: missing } : {}), ...(byCanvas ? { measuredByCanvas: byCanvas } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
       if (!held) {
         post({ kind: 'built', id: msg.id, doc: msg.wantDoc === false ? null : doc, stats });
       } else {
@@ -363,7 +394,7 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
   switch (msg.kind) {
     case 'registerFonts': {
       try {
-        await registerFonts(msg.faces);
+        await settle(() => registerFonts(msg.faces));
         post({ kind: 'fontsRegistered', id: msg.id });
       } catch (err) {
         post({ kind: 'error', id: msg.id, ...serializeError(err) });
@@ -372,8 +403,17 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
     }
     case 'unregisterFonts': {
       try {
-        unregisterFonts(msg.families);
+        await settle(async () => unregisterFonts(msg.families));
         post({ kind: 'fontsUnregistered', id: msg.id });
+      } catch (err) {
+        post({ kind: 'error', id: msg.id, ...serializeError(err) });
+      }
+      return;
+    }
+    case 'measureWith': {
+      try {
+        const set = await settle(() => measureWith(msg.measure, msg.harfbuzzWasm));
+        post({ kind: 'measureSet', id: msg.id, ...set });
       } catch (err) {
         post({ kind: 'error', id: msg.id, ...serializeError(err) });
       }

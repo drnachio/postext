@@ -15,7 +15,7 @@ import { runPagePrintPass } from '../print/printPass.js';
 import { writePdfX } from '../print/pdfx.js';
 import { type PdfFontProvider, type PdfFontAnswer, type PdfFontFile, type PdfFontFileDeclaration, type PdfFontRequest, withBareFiles, FontCache } from '../fontCache.js';
 import { codePointNeedsComplexShaping, loadComplexShaper } from '../complexShaping.js';
-import type { HarfBuzzWasmSource } from '../harfbuzz.js';
+import type { HarfBuzzWasmSource } from 'postext/shaping';
 import { type FontText, collectFontText } from './text/fontHelpers.js';
 import type { ResourceRenderContext } from './blocks/blockRender.js';
 import { addOutlines } from './structure/outlines.js';

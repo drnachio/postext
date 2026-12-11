@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
-import { HARFBUZZ_VERSION, loadHarfBuzz, type HarfBuzz } from '../harfbuzz.js';
+import { HARFBUZZ_VERSION, loadHarfBuzz, type HarfBuzz } from 'postext/shaping';
 
 // Issue #380: HarfBuzz is bound straight to its WebAssembly binary, so it
 // loads the same in Node, a page, a Worker and a bundle; and a PDF whose
@@ -68,14 +68,14 @@ describe('HarfBuzz binding', () => {
 
 describe('Arabic drawn without HarfBuzz', () => {
   afterEach(() => {
-    vi.doUnmock('../harfbuzz');
+    vi.doUnmock('postext/shaping');
     vi.resetModules();
   });
 
   it('is reported as a complexShapingUnavailable warning, and the PDF still builds', async () => {
     vi.resetModules();
-    vi.doMock('../harfbuzz.js', async (importOriginal) => ({
-      ...(await importOriginal<typeof import('../harfbuzz.js')>()),
+    vi.doMock('postext/shaping', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('postext/shaping')>()),
       loadHarfBuzz: () => Promise.reject(new Error('https://example.test/harfbuzz.wasm: HTTP 404')),
     }));
     const face = fontkit.create(Buffer.from(AMIRI));

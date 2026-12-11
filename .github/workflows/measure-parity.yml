@@ -23,7 +23,7 @@ on:
       - packages/postext-cli/src/**
       - packages/postext-cli/scripts/vdtHash.ts
       - packages/postext-cli/scripts/build-bin.ts
-      - packages/postext-pdf/src/harfbuzz.ts
+      - packages/postext/src/shaping/**
       - packages/postext/src/measure/**
       - pnpm-lock.yaml
   pull_request:
@@ -34,7 +34,7 @@ on:
       - packages/postext-cli/src/**
       - packages/postext-cli/scripts/vdtHash.ts
       - packages/postext-cli/scripts/build-bin.ts
-      - packages/postext-pdf/src/harfbuzz.ts
+      - packages/postext/src/shaping/**
       - packages/postext/src/measure/**
       - pnpm-lock.yaml
   workflow_dispatch:
@@ -99,7 +99,9 @@ jobs:
           for book in don-quijote paradise-lost openstax-fisica alf-layla kokoro; do
             for measure in harfbuzz skia; do
               out="parity/$TARGET.$measure.$book.json"
-              POSTEXT_MEASURE=$measure "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
+              dump=""
+              if [ "$measure" = harfbuzz ]; then dump="parity/$TARGET.$book.places.txt"; fi
+              POSTEXT_MEASURE=$measure POSTEXT_LAYOUT_DUMP=$dump "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
               test -s "$out" || { echo "::error::$TARGET $measure $book: no report"; exit 1; }
             done
           done

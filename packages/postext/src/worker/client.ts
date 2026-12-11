@@ -91,8 +91,20 @@ export interface LayoutWorkerHandle {
    * worker has a font set of its own. Resolves with the page's report.
    */
   prepareFonts?(content: PostextContent, config?: PostextConfig, options?: PrepareFontsOptions): Promise<FontReport>;
+  /**
+   * Measure text from the font files sent with `registerFonts`, with
+   * HarfBuzz (`'harfbuzz'`, #1944), or with the worker's canvas
+   * (`'canvas'`). Builds sent after this call measure the new way.
+   * Resolves with the measure in effect: still the canvas when HarfBuzz's
+   * binary could not be loaded (`reason` says why). Optional, as
+   * `prepareFonts` is, for a handle written by hand (a test's stub).
+   */
+  measureWith?(measure: MeasureMode, options?: { harfbuzzWasm?: string | URL | ArrayBuffer }): Promise<{ measure: MeasureMode; reason?: string }>;
   dispose(): void;
 }
+
+/** How a layout worker measures text (#1944). */
+export type MeasureMode = 'harfbuzz' | 'canvas';
 
 interface Pending {
   resolve: (value: unknown) => void;
@@ -120,6 +132,17 @@ export interface CreateLayoutWorkerOptions {
    * CORS). Ignored when `worker` is given.
    */
   url?: string | URL;
+  /**
+   * How the worker measures text (#1944): `'harfbuzz'` from the font files
+   * sent with `registerFonts`, so a book breaks into the same lines in
+   * every browser and in the CLI; `'canvas'` (the default) with the
+   * worker's canvas. The same as calling `measureWith` first.
+   */
+  measure?: MeasureMode;
+  /** Where HarfBuzz's binary (`harfbuzz.wasm`) is, or its bytes: by
+   *  default beside the engine's `postext/shaping` module, then the
+   *  harfbuzzjs release on jsDelivr and esm.sh. */
+  harfbuzzWasm?: string | URL | ArrayBuffer;
 }
 
 function pageLocation(): { origin?: string; href?: string } | undefined {
@@ -224,6 +247,10 @@ export function createLayoutWorker(
         pending.delete(msg.id);
         entry.resolve(undefined);
         return;
+      case 'measureSet':
+        pending.delete(msg.id);
+        entry.resolve({ measure: msg.measure, ...(msg.reason ? { reason: msg.reason } : {}) });
+        return;
       case 'cancelled':
         pending.delete(msg.id);
         entry.reject(new DOMException('Build cancelled', 'AbortError'));
@@ -249,7 +276,26 @@ export function createLayoutWorker(
     else worker.postMessage(msg);
   }
 
+  function measureWith(measure: MeasureMode, options: { harfbuzzWasm?: string | URL | ArrayBuffer } = {}): Promise<{ measure: MeasureMode; reason?: string }> {
+    const id = nextId++;
+    const wasm = options.harfbuzzWasm;
+    // A URL is resolved against the page: the worker's own location is
+    // the worker script's.
+    const harfbuzzWasm = wasm === undefined || wasm instanceof ArrayBuffer ? wasm : new URL(String(wasm), pageLocation()?.href).href;
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve: (value) => resolve(value as { measure: MeasureMode; reason?: string }), reject });
+      send({ kind: 'measureWith', id, measure, ...(harfbuzzWasm !== undefined ? { harfbuzzWasm } : {}) });
+    });
+  }
+
+  if (options?.measure === 'harfbuzz') {
+    measureWith('harfbuzz', { harfbuzzWasm: options.harfbuzzWasm }).then((set) => {
+      if (set.reason) console.warn(`[postext/worker] measuring with the canvas: ${set.reason}`);
+    }, () => undefined);
+  }
+
   return {
+    measureWith,
     registerFonts(faces) {
       const id = nextId++;
       return new Promise<void>((resolve, reject) => {

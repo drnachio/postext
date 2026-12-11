@@ -70,14 +70,12 @@ function importMap(pkg, dir) {
   for (const [name, range] of Object.entries({ ...pkg.dependencies, ...pkg.peerDependencies })) {
     const sibling = PACKAGES[name];
     if (sibling) {
-      const at = `jsr:${sibling}@^${manifests[name].version}`;
+      // Every package is released at one version (#1952): a sibling is the
+      // release this one was built with, patches included.
+      const at = `jsr:${sibling}@~${manifests[name].version}`;
       for (const key of Object.keys(moduleExports(manifests[name]))) {
         imports[name + key.slice(1)] = at + key.slice(1);
       }
-      // JSR serves no package.json: a package that reads the engine's
-      // version from it gets a copy holding the version it is published
-      // against (written beside its deno.json).
-      if (name === 'postext') imports['postext/package.json'] = './postext-package.json';
     } else {
       // A specifier takes no `>=`, which is how the peers state their floor,
       // and JSR refuses `*`: the major version the repository tests with.
@@ -97,9 +95,14 @@ function shipped(path) {
   return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.') && !name.includes('.harness.');
 }
 
-/** Ready one file for JSR, in place. */
+/** Ready one file for JSR, in place. JSR refuses a package whose types
+ *  widen the global scope (`declare global`) only once the upload is on
+ *  the server, which a dry run does not reach: fail here instead. */
 function prepare(file) {
   if (!/\.(js|d\.ts)$/.test(file)) return;
+  if (file.endsWith('.d.ts') && /^\s*declare global\b/m.test(readFileSync(file, 'utf8'))) {
+    throw new Error(`${file}: \`declare global\` is not allowed on JSR; type the global locally instead`);
+  }
   let text = readFileSync(file, 'utf8').replace(/^\/\/\/ <reference lib="[^"]*" \/>\r?\n/m, '');
   text = text.replace(/^\/\/# sourceMappingURL=.*$/m, '');
   if (file.endsWith('.d.ts') && /^export \{\};\s*$/.test(text)) {
@@ -143,9 +146,6 @@ try {
     const bytes = prepareAll(to);
     console.log(`${jsrName}@${pkg.version}: ${(bytes / 1e6).toFixed(1)} MB`);
     if (bytes >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
-    if (pkg.dependencies?.postext || pkg.peerDependencies?.postext) {
-      writeFileSync(join(to, 'postext-package.json'), JSON.stringify({ version: manifests.postext.version }) + '\n');
-    }
     writeFileSync(join(to, 'deno.json'), JSON.stringify({
       name: jsrName,
       version: pkg.version,
