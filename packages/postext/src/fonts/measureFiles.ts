@@ -13,7 +13,7 @@ import type { FontFaceRequest } from '../measure/fontString.js';
 import { evictFontFamilies } from '../measure/font.js';
 import { registeredFontFiles } from '../svg/fontRegistry.js';
 import { measureWithFontFiles } from '../shaping/measuringCanvas.js';
-import { hasMeasuredFaces, noteMeasuredFace } from '../shaping/fontFileMeasure.js';
+import { forgetMeasuredFaces, hasMeasuredFaces, noteMeasuredFace } from '../shaping/fontFileMeasure.js';
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { decompressWoff2 } from '../shaping/woff2.js';
 import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
@@ -45,7 +45,7 @@ export async function measureFacesFromFiles(
   sample: string,
   harfbuzzWasm?: HarfBuzzWasmSource,
 ): Promise<{ byCanvas: FontFaceRequest[]; gained: boolean }> {
-  const own = faces.filter((f) => !isGenericFamily(featureFamilyParts(f.family).family));
+  const own = [...new Map(faces.filter((f) => !isGenericFamily(featureFamilyParts(f.family).family)).map((f) => [faceRequestKey(f), f])).values()];
   if (own.length === 0) return { byCanvas: [], gained: false };
   if (unavailable) return { byCanvas: own, gained: false };
   try {
@@ -57,36 +57,61 @@ export async function measureFacesFromFiles(
   }
   const codePoints = new Set<number>();
   for (const ch of sample) codePoints.add(ch.codePointAt(0)!);
-  const gained = new Set<string>();
-  const byCanvas: FontFaceRequest[] = [];
-  await Promise.all(own.map(async (f) => {
+  // Each face's own files, as sfnt: the cut asked for and no other. The
+  // nearest cut the registry holds is not what the page paints with when
+  // the page loaded that face itself (#1945): its text would be measured
+  // bold and painted regular.
+  const found = await Promise.all(own.map(async (f) => {
     const parts = featureFamilyParts(f.family);
-    const featureSettings = parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined;
     const files = await registeredFontFiles(parts.family, f.weight, f.style, { codePoints, styleSheets: true });
-    let any = false;
-    for (const file of files) {
-      const key = `${f.family}|${file.weight}|${file.style}|${file.unicodeRange ?? ''}|${file.bytes.byteLength}`;
-      if (noted.has(key)) {
-        any = true;
-        continue;
-      }
-      let bytes: Uint8Array | null;
+    const usable = await Promise.all(files.filter((file) => sameCut(file, f)).map(async (file) => {
       try {
-        bytes = await sfnt(file.bytes);
+        const bytes = await sfnt(file.bytes);
+        return bytes ? { file, bytes } : null;
       } catch {
-        bytes = null;
+        return null;
       }
-      if (!bytes) continue;
+    }));
+    return { f, featureSettings: parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined, files: usable.filter((u) => u !== null) };
+  }));
+  // A family is measured from its files only when every face of it has
+  // them: the measurer matches a weight among the faces it was given, as
+  // CSS does, so a face it lacks would be answered by another cut.
+  const partial = new Set(found.filter((x) => x.files.length === 0).map((x) => x.f.family.toLowerCase()));
+  const changed = new Set<string>();
+  const byCanvas: FontFaceRequest[] = [];
+  for (const family of partial) {
+    if (!hasMeasuredFaces(family)) continue;
+    forgetMeasuredFaces([family]);
+    for (const key of noted) if (key.startsWith(`${family}|`)) noted.delete(key);
+    changed.add(family);
+  }
+  for (const { f, featureSettings, files } of found) {
+    const family = f.family.toLowerCase();
+    if (partial.has(family)) {
+      byCanvas.push(f);
+      continue;
+    }
+    for (const { file, bytes } of files) {
+      const key = `${family}|${file.weight}|${file.style}|${file.unicodeRange ?? ''}|${file.bytes.byteLength}`;
+      if (noted.has(key)) continue;
       if (noteMeasuredFace(f.family, file.weight, file.style, bytes, { ...(file.unicodeRange ? { unicodeRange: file.unicodeRange } : {}), ...(featureSettings ? { featureSettings } : {}) })) {
         noted.add(key);
-        gained.add(f.family.toLowerCase());
-        any = true;
+        changed.add(family);
       }
     }
-    if (!any && !hasMeasuredFaces(f.family)) byCanvas.push(f);
-  }));
-  if (gained.size > 0) evictFontFamilies(gained);
-  return { byCanvas, gained: gained.size > 0 };
+    if (!hasMeasuredFaces(f.family)) byCanvas.push(f);
+  }
+  if (changed.size > 0) evictFontFamilies(changed);
+  return { byCanvas, gained: changed.size > 0 };
+}
+
+/** The file is the cut `f` asks for: its weight (a variable face's range
+ *  holds it) and its slant. */
+function sameCut(file: { weight: string; style: string }, f: FontFaceRequest): boolean {
+  const [low, high = low] = file.weight.trim().split(/\s+/).map((w) => (w === 'bold' ? 700 : w === 'normal' ? 400 : Number(w)));
+  const italic = /^(italic|oblique)/.test(file.style.trim());
+  return f.weight >= low! && f.weight <= high! && italic === (f.style === 'italic');
 }
 
 /** The faces a font set has loaded, as requests (a variable face by the

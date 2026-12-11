@@ -15,6 +15,7 @@ import { hasMeasuredFaces, instantiateHarfBuzzSync } from '../../shaping/index.j
 const readFileSync = readFile as (path: URL) => Uint8Array;
 const fontFile = (name: string) => new Uint8Array(readFileSync(new URL(`../../../../postext-cli/fonts/${name}`, import.meta.url)));
 const REGULAR = fontFile('EBGaramond-400.ttf');
+const BOLD = fontFile('EBGaramond-700.ttf');
 const WASM = new Uint8Array(readFileSync(new URL('../../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url)));
 
 const context = () => new (globalThis as unknown as { OffscreenCanvas: new (w: number, h: number) => { getContext(kind: '2d'): CanvasRenderingContext2D } }).OffscreenCanvas(1, 1).getContext('2d');
@@ -43,6 +44,27 @@ describe('measureFacesFromFiles', () => {
   it('gains nothing the second time', async () => {
     const again = await measureFacesFromFiles([{ family: 'EB Garamond', weight: 400, style: 'normal' }], 'Wayfarer');
     expect(again).toEqual({ byCanvas: [], gained: false });
+  });
+
+  it('leaves a family to the canvas while a face of it has no file of its own cut (#1945)', async () => {
+    // A page that loaded its regular from bytes, the registry holding only
+    // the bold a resolver fetched: the regular must not be measured bold.
+    registerFontBytes('Half Garamond', 700, 'normal', BOLD);
+    const regular = { family: 'Half Garamond', weight: 400, style: 'normal' as const };
+    const bold = { family: 'Half Garamond', weight: 700, style: 'normal' as const };
+    expect(await measureFacesFromFiles([bold], 'Wayfarer')).toEqual({ byCanvas: [], gained: true });
+    expect(hasMeasuredFaces('Half Garamond')).toBe(true);
+    // Its regular shows up: the family goes back to the canvas, and was measured otherwise before.
+    expect(await measureFacesFromFiles([bold, regular], 'Wayfarer')).toEqual({ byCanvas: [bold, regular], gained: true });
+    expect(hasMeasuredFaces('Half Garamond')).toBe(false);
+    // With the regular's own file, the whole family is measured from its files.
+    registerFontBytes('Half Garamond', 400, 'normal', REGULAR);
+    expect(await measureFacesFromFiles([bold, regular], 'Wayfarer')).toEqual({ byCanvas: [], gained: true });
+    const ctx = context();
+    ctx.font = '24px "Half Garamond"';
+    const hb = instantiateHarfBuzzSync(WASM.slice());
+    const font = hb.openFont(REGULAR, {});
+    expect(ctx.measureText('Wayfarer').width).toBeCloseTo(hb.measure(font, 'Wayfarer').advance * 24 / font.upem, 6);
   });
 
   it('sets a feature family in its base family\'s file, with its features', async () => {
