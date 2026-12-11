@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "worksheet-answer-boxes",
-  "sourceHash": "ba714b89140f1cfafc1764830de8e7ce0b56b3dfaf420e6d48290911c48fe6cd",
+  "sourceHash": "0b5025f8ba13fbf7ff5ee4cb5a2f9735d9d4d4b6ebbcaf4be463b19c7c1a7c2e",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:43:09.605Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:56:18.551Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:10.014Z",
   "variants": {
     "en": {
-      "hash8": "f385ca3e",
-      "vdtHash": "c720126e609fa8973f8b483b4a13138299964fa9",
+      "hash8": "5df3f13f",
+      "vdtHash": "1ee0d040488ce7f62730ac38b6a106f58804cbd9",
       "timings": {
-        "importMs": 194,
-        "fontsMs": 97,
-        "buildMs": 57,
-        "totalMs": 951,
+        "importMs": 888,
+        "fontsMs": 1983,
+        "buildMs": 59,
+        "totalMs": 3891,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1300,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 61186,
+          "bytes": 61190,
           "alt": "Opening page 1: Plants and their parts."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1300,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 61040,
+          "bytes": 60926,
           "alt": "Page 2: 2 Name the parts."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1300,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 33700,
+          "bytes": 33690,
           "alt": "Page 3: 4 Parts we eat."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1300,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 39404,
+          "bytes": 39400,
           "alt": "Page 4: 6 Try it at home."
         }
       ],
@@ -119,12 +114,12 @@
       },
       "sandbox": {
         "file": "worksheet-answer-boxes.postext",
-        "bytes": 213760,
+        "bytes": 213761,
         "folio": "8736fae7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "32bf7352b67b04f0",
+            "hash": "92f3a41550a25331",
             "lines": "dacc53afe59c16e9"
           }
         ]
@@ -394,7 +389,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -405,13 +410,13 @@
       }
     },
     "es": {
-      "hash8": "078e1c5d",
-      "vdtHash": "9fa9701a345dfed3d54118aca1373cc4e41fad61",
+      "hash8": "ff660da8",
+      "vdtHash": "1b249d3528dbe935cedc18232df04e30e378fb0a",
       "timings": {
-        "importMs": 188,
-        "fontsMs": 38,
-        "buildMs": 52,
-        "totalMs": 942,
+        "importMs": 2556,
+        "fontsMs": 433,
+        "buildMs": 61,
+        "totalMs": 3827,
         "builds": 1
       },
       "specimen": {
@@ -444,7 +449,7 @@
           "h": 1300,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 63324,
+          "bytes": 63326,
           "alt": "Página de apertura 1: Las plantas y sus partes."
         },
         {
@@ -455,7 +460,7 @@
           "h": 1300,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 66200,
+          "bytes": 66222,
           "alt": "Página 2: 2 Nombra las partes."
         },
         {
@@ -466,7 +471,7 @@
           "h": 1300,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 36226,
+          "bytes": 36342,
           "alt": "Página 3: 4 Partes que comemos."
         },
         {
@@ -509,12 +514,12 @@
       },
       "sandbox": {
         "file": "worksheet-answer-boxes.postext",
-        "bytes": 214452,
+        "bytes": 214453,
         "folio": "8736fae7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "8078007ffbb855af",
+            "hash": "545ac7c79ffcc51f",
             "lines": "7209a7f31f72a815"
           }
         ]
@@ -784,7 +789,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

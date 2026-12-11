@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "margin-notes-with-popovers",
-  "sourceHash": "cfa671ecd7dabab71cabcf83b5d4bfb769fa0bbe6f29d0f86959b1025c11450a",
+  "sourceHash": "ac33cbec5aca2959f5b792e09c1e1c6c38af1472f38c38b8bfe45acdc6f02dba",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.206Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:58.287Z",
   "variants": {
     "en": {
-      "hash8": "b0783e83",
-      "vdtHash": "73782c542fa6ed13d40285b33463097c8073ed8b",
+      "hash8": "a54686bf",
+      "vdtHash": "7b285d532a6a8b82f38ad292c013a017e74a1949",
       "timings": {
-        "importMs": 495,
-        "fontsMs": 0,
-        "buildMs": 45,
-        "totalMs": 1321,
+        "importMs": 746,
+        "fontsMs": 1,
+        "buildMs": 32,
+        "totalMs": 1971,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1375,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97930,
+          "bytes": 97956,
           "alt": "Opening page 1: A calculator from the sea."
         }
       ],
@@ -71,14 +71,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 114686
+          "bytes": 115434
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 113966
+          "bytes": 113786
         }
       ],
       "og": {
@@ -206,18 +206,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.0 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "82c8bc19",
-      "vdtHash": "17bf19c99ff378f0285b14e8a57ab07412f86bc2",
+      "hash8": "1fd64492",
+      "vdtHash": "d5f32f0e7116376b09ffcccf6c044625ea58a61d",
       "timings": {
-        "importMs": 1123,
+        "importMs": 573,
         "fontsMs": 0,
-        "buildMs": 52,
-        "totalMs": 2086,
+        "buildMs": 54,
+        "totalMs": 1718,
         "builds": 1
       },
       "specimen": {
@@ -272,7 +282,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 114514
+          "bytes": 114484
         },
         {
           "file": "s02.webp",
@@ -407,6 +417,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

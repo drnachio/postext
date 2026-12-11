@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "annual-report-flush-columns",
-  "sourceHash": "4baf35c27c3e85b9278ebe8de7a99aeb6235cf0620397bf210a0104213619e40",
+  "sourceHash": "2919acd7e0aed052c9887953ba5f465fb7fdaa6e7677f387c28c350a4bcbc582",
   "engine": {
-    "postext": "1.93.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:26:42.146Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.350Z",
   "variants": {
     "en": {
-      "hash8": "0d3eb5c8",
-      "vdtHash": "7af12ede342f79ce99dc5cf902b40c039d521c18",
+      "hash8": "89e8b36f",
+      "vdtHash": "6708f87343c69e8e404700be98a4261c43e803bb",
       "timings": {
-        "importMs": 616,
-        "fontsMs": 79,
-        "buildMs": 143,
-        "totalMs": 1551,
+        "importMs": 916,
+        "fontsMs": 42,
+        "buildMs": 126,
+        "totalMs": 2003,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 46926,
+          "bytes": 46898,
           "alt": "Opening page 1: Tidewell Community Energy."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 147598,
+          "bytes": 148650,
           "alt": "Opening page 2: The wind and the sun took turns."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 109938,
+          "bytes": 109918,
           "alt": "Opening page 3: Harrow Down, the Saltings and 21 roofs. Chart 1. Output by month in 2025, in megawatt-hours: ⁤ wind at Harrow Down and ⁤ sun on the Saltings and the 21 roofs."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 155350,
+          "bytes": 155352,
           "alt": "Page 4: Availability. Table 1. Output by site, in megawatt-hours. · Chart 2. How the two turbines spent the 17,520 hours of their year."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 94586,
+          "bytes": 94520,
           "alt": "Opening page 5: Paying 3.5% and still adding to reserves. Table 2. Income statement for the year to 31 December."
         }
       ],
@@ -126,12 +126,12 @@
       },
       "sandbox": {
         "file": "annual-report-flush-columns.postext",
-        "bytes": 88689,
+        "bytes": 88691,
         "folio": "8ef7de69",
         "chapters": [
           {
             "pages": 5,
-            "hash": "7451fc8522ec5947",
+            "hash": "71b13cec1b706db0",
             "lines": "a857ce82d16b953a"
           }
         ]
@@ -425,7 +425,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

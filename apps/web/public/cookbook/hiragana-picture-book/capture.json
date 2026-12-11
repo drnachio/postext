@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "hiragana-picture-book",
-  "sourceHash": "00e7861440bac3b1e3a0235411923f10e53ca85943065ac52ffca925d523bb12",
+  "sourceHash": "480a1b0f26c663361d1421d700f7793964aca04e4ea500745ffb9ba068f6add8",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:36:51.334Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:46:20.712Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.044Z",
   "variants": {
     "en": {
-      "hash8": "96085fe2",
-      "vdtHash": "fb5d123e78834b1bdfac7bb0f5cc332db1f7d1d2",
+      "hash8": "dd7a0f3f",
+      "vdtHash": "f12a72da144407fc087d5ca854afed6d3e408840",
       "timings": {
-        "importMs": 485,
-        "fontsMs": 401,
-        "buildMs": 46,
-        "totalMs": 1560,
+        "importMs": 1286,
+        "fontsMs": 1483,
+        "buildMs": 67,
+        "totalMs": 4435,
         "builds": 1
       },
       "specimen": {
@@ -200,17 +194,17 @@
       },
       "pdf": {
         "file": "hiragana-picture-book.pdf",
-        "bytes": 1737028,
+        "bytes": 1736799,
         "pages": 10
       },
       "sandbox": {
         "file": "hiragana-picture-book.postext",
-        "bytes": 1738468,
+        "bytes": 1738470,
         "folio": "ada4348a",
         "chapters": [
           {
             "pages": 10,
-            "hash": "3b670d52cbd82a0a",
+            "hash": "8644452fa81cfc65",
             "lines": "b0fdad66eb3f4d88"
           }
         ]
@@ -384,6 +378,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -392,13 +401,13 @@
       }
     },
     "es": {
-      "hash8": "d5516311",
-      "vdtHash": "7ffb48a42a88b67dcf41e77e61f2436a8ffef5e7",
+      "hash8": "f357df3a",
+      "vdtHash": "47c93e86c7fcccfdee482c84f3bcf983153a804d",
       "timings": {
-        "importMs": 219,
-        "fontsMs": 196,
-        "buildMs": 45,
-        "totalMs": 1062,
+        "importMs": 1807,
+        "fontsMs": 1639,
+        "buildMs": 68,
+        "totalMs": 4269,
         "builds": 1
       },
       "specimen": {
@@ -575,17 +584,17 @@
       },
       "pdf": {
         "file": "hiragana-picture-book.pdf",
-        "bytes": 1736572,
+        "bytes": 1736322,
         "pages": 10
       },
       "sandbox": {
         "file": "hiragana-picture-book.postext",
-        "bytes": 1738530,
+        "bytes": 1738532,
         "folio": "ada4348a",
         "chapters": [
           {
             "pages": 10,
-            "hash": "01c5b43222484168",
+            "hash": "6b314516b4149c08",
             "lines": "b7e07140bcc837be"
           }
         ]
@@ -758,6 +767,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

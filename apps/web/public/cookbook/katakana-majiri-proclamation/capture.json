@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "katakana-majiri-proclamation",
-  "sourceHash": "ba0cd9e976a65e90d96e1a7a89e5138491fec4d0b8a65f09a80a0a415839a221",
+  "sourceHash": "8d740d2feb15e8c4f9ce47a6cfe8ac817ff192f7cba7a36328fb4305998778e4",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:27:37.237Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.612Z",
   "variants": {
     "en": {
-      "hash8": "545bc2e4",
+      "hash8": "a779af2c",
       "vdtHash": "37b8f33daff8b0376c1b77cf25b87f45bc3eca1d",
       "timings": {
-        "importMs": 2795,
-        "fontsMs": 1758,
-        "buildMs": 62,
-        "totalMs": 6113,
+        "importMs": 1087,
+        "fontsMs": 2610,
+        "buildMs": 73,
+        "totalMs": 6014,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 16830,
+          "bytes": 16814,
           "alt": "Opening page 一: 大日本帝國憲法."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 61902,
+          "bytes": 61886,
           "alt": "Page 二: 凡例."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 73114,
+          "bytes": 73118,
           "alt": "Page 三."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 60902,
+          "bytes": 60870,
           "alt": "Page 五: 大日本帝國憲法."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 61906,
+          "bytes": 61886,
           "alt": "Page 六."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 68914,
+          "bytes": 68880,
           "alt": "Page 七: 第二章 臣民權利義務."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 49124,
+          "bytes": 49204,
           "alt": "Page 八."
         }
       ],
@@ -167,12 +167,12 @@
       },
       "pdf": {
         "file": "katakana-majiri-proclamation.pdf",
-        "bytes": 341529,
+        "bytes": 341122,
         "pages": 8
       },
       "sandbox": {
         "file": "katakana-majiri-proclamation.postext",
-        "bytes": 13698,
+        "bytes": 13695,
         "folio": "d5f2cfd5",
         "chapters": [
           {
@@ -399,7 +399,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -415,13 +415,13 @@
       }
     },
     "es": {
-      "hash8": "98aa7381",
-      "vdtHash": "4720d00e789c69898f7917b7933d75af4082d8d5",
+      "hash8": "a944ccd5",
+      "vdtHash": "ebb959a8d0e102e65128db906e2567e0a01dd0b3",
       "timings": {
-        "importMs": 2395,
-        "fontsMs": 2151,
-        "buildMs": 72,
-        "totalMs": 5372,
+        "importMs": 938,
+        "fontsMs": 4110,
+        "buildMs": 73,
+        "totalMs": 6062,
         "builds": 1
       },
       "specimen": {
@@ -453,7 +453,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 16934,
+          "bytes": 16898,
           "alt": "Página de apertura 一: 大日本帝國憲法."
         },
         {
@@ -464,7 +464,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 61902,
+          "bytes": 61886,
           "alt": "Página 二: 凡例."
         },
         {
@@ -475,7 +475,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 73114,
+          "bytes": 73118,
           "alt": "Página 三."
         },
         {
@@ -497,7 +497,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 60902,
+          "bytes": 60870,
           "alt": "Página 五: 大日本帝國憲法."
         },
         {
@@ -508,7 +508,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 61906,
+          "bytes": 61886,
           "alt": "Página 六."
         },
         {
@@ -519,7 +519,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 68914,
+          "bytes": 68880,
           "alt": "Página 七: 第二章 臣民權利義務."
         },
         {
@@ -530,7 +530,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 50822,
+          "bytes": 50830,
           "alt": "Página 八."
         }
       ],
@@ -571,17 +571,17 @@
       },
       "pdf": {
         "file": "katakana-majiri-proclamation.pdf",
-        "bytes": 341997,
+        "bytes": 341544,
         "pages": 8
       },
       "sandbox": {
         "file": "katakana-majiri-proclamation.postext",
-        "bytes": 13699,
+        "bytes": 13711,
         "folio": "d5f2cfd5",
         "chapters": [
           {
             "pages": 8,
-            "hash": "7a329ccb332a49b7",
+            "hash": "dba3a040e93a57f4",
             "lines": "e6b0b4b58c033a2b"
           }
         ]
@@ -803,7 +803,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

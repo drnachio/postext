@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "paperback-cover-with-flaps",
-  "sourceHash": "a057227eadb9d8e364a3e3faf659fa5d5b18512598350625328eeacb7583c833",
+  "sourceHash": "9190418b2701f0e466b12a8c8bb92035275f3aed572502b75eac66752c1fa7b1",
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:04:22.436Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.775Z",
   "variants": {
     "en": {
-      "hash8": "9446d4a8",
-      "vdtHash": "962365b49a429ba467d09149c3bfe789e0622822",
+      "hash8": "3fb819b9",
+      "vdtHash": "aac2f9be622666b66476f007f69fba50b87bbf4b",
       "timings": {
-        "importMs": 800,
-        "fontsMs": 70,
-        "buildMs": 189,
-        "totalMs": 1797,
+        "importMs": 2045,
+        "fontsMs": 206,
+        "buildMs": 194,
+        "totalMs": 3934,
         "builds": 2
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 21626,
+          "bytes": 21618,
           "alt": "Opening page 3: The Spirits’ Mountain."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 36556,
+          "bytes": 36562,
           "alt": "Opening page 4: Rights."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 8834,
+          "bytes": 8836,
           "alt": "Opening page 5: Contents."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1583,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 9430,
+          "bytes": 9418,
           "alt": "Opening page 7: The Spirits’ Mountain."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67234,
+          "bytes": 67208,
           "alt": "Opening page 9: The Spirits’ Mountain."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1583,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 112810,
+          "bytes": 112830,
           "alt": "Page 10: I."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1583,
           "file": "p20.webp",
           "strip": "p20.s.webp",
-          "bytes": 135088,
+          "bytes": 135118,
           "alt": "Page 20."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 93302,
+          "bytes": 93306,
           "alt": "Page 21: IV."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1583,
           "file": "p25.webp",
           "strip": "p25.s.webp",
-          "bytes": 77240,
+          "bytes": 77236,
           "alt": "Opening page 25: The Emerald Eyes."
         },
         {
@@ -160,7 +160,7 @@
           "h": 1583,
           "file": "p37.webp",
           "strip": "p37.s.webp",
-          "bytes": 8312,
+          "bytes": 8310,
           "alt": "Opening page 37: Colophon."
         },
         {
@@ -171,7 +171,7 @@
           "h": 552,
           "file": "p38.webp",
           "strip": "p38.s.webp",
-          "bytes": 60704,
+          "bytes": 61416,
           "alt": "Page 1."
         }
       ],
@@ -231,20 +231,20 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 601063,
+        "bytes": 590380,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 355780,
+        "bytes": 355728,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "bfeae703d0610b07",
-            "lines": "6ac46251e658405d"
+            "hash": "c8cde58a1d06dd0e",
+            "lines": "d14b17dc57830540"
           }
         ],
         "warnings": [
@@ -508,9 +508,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 17,
-          "share": 0.0341,
-          "worst": 2.81
+          "count": 18,
+          "share": 0.0361,
+          "worst": 2.8
         },
         "raggedLines": {
           "count": 1
@@ -529,12 +529,22 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "17 of 498 justified lines (3.4 %) stretch past 2× (worst 2.81×); loosest: p. 18 2.81× “The Postigo clock struck midnight. Beatriz heard”, p. 10 2.67× “As they went, Alonso related in these words the”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”"
+            "detail": "18 of 499 justified lines (3.6 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 10 2.67× “As they went, Alonso related in these words the”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -560,13 +570,13 @@
       }
     },
     "es": {
-      "hash8": "c32ef192",
-      "vdtHash": "da4a2c2f9cbba1e61e50fb5512e14b6a8e806362",
+      "hash8": "c9e75c33",
+      "vdtHash": "6cfb165bfa266321ee6b6c7f49b935dd88a6bd89",
       "timings": {
-        "importMs": 799,
-        "fontsMs": 58,
-        "buildMs": 180,
-        "totalMs": 1784,
+        "importMs": 2215,
+        "fontsMs": 220,
+        "buildMs": 186,
+        "totalMs": 3996,
         "builds": 2
       },
       "specimen": {
@@ -599,7 +609,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 18382,
+          "bytes": 18386,
           "alt": "Página de apertura 3: El monte de las ánimas."
         },
         {
@@ -610,7 +620,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 33374,
+          "bytes": 33484,
           "alt": "Página de apertura 4: Créditos."
         },
         {
@@ -621,7 +631,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 8210,
+          "bytes": 8192,
           "alt": "Página de apertura 5: Índice."
         },
         {
@@ -643,7 +653,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 73126,
+          "bytes": 73256,
           "alt": "Página de apertura 9: El monte de las ánimas."
         },
         {
@@ -654,7 +664,7 @@
           "h": 1583,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 125654,
+          "bytes": 125634,
           "alt": "Página 10."
         },
         {
@@ -665,7 +675,7 @@
           "h": 1583,
           "file": "p20.webp",
           "strip": "p20.s.webp",
-          "bytes": 120826,
+          "bytes": 120954,
           "alt": "Página 20: IV."
         },
         {
@@ -676,7 +686,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 43870,
+          "bytes": 43852,
           "alt": "Página 21."
         },
         {
@@ -698,7 +708,7 @@
           "h": 1583,
           "file": "p25.webp",
           "strip": "p25.s.webp",
-          "bytes": 78228,
+          "bytes": 78220,
           "alt": "Página de apertura 25: Los ojos verdes."
         },
         {
@@ -720,7 +730,7 @@
           "h": 552,
           "file": "p38.webp",
           "strip": "p38.s.webp",
-          "bytes": 59702,
+          "bytes": 59782,
           "alt": "Página 1."
         }
       ],
@@ -780,19 +790,19 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 617322,
+        "bytes": 603230,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 355510,
+        "bytes": 355480,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "ac570c9fc38ee1e9",
+            "hash": "aa5f14069880b9a6",
             "lines": "04caf065433cb83d"
           }
         ]
@@ -1071,6 +1081,16 @@
             "check": "C34",
             "severity": "info",
             "detail": "capture.expect.raggedLines accepts 1, and the edition has 0"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

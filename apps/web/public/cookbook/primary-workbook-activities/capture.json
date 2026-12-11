@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "primary-workbook-activities",
-  "sourceHash": "7a560ae797cff7a7f4683a7a904c5270bfde5a77c99e41070a5b8077b13d406a",
+  "sourceHash": "52262dab7d56a6db2957026a011f689da8261ffa55633bb0f43e24e1612b1738",
   "engine": {
-    "postext": "1.63.0",
-    "postextPdf": "1.63.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-26T01:08:21.785Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:54:43.402Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.661Z",
   "variants": {
     "en": {
-      "hash8": "1b2ed1ed",
-      "vdtHash": "41164ea23f926646711b494c677f6fb08c6f8267",
+      "hash8": "70ecae07",
+      "vdtHash": "904867e08942e4632e5e01a32f2a36c0de82b4f9",
       "timings": {
-        "importMs": 30100,
-        "fontsMs": 54,
-        "buildMs": 12,
-        "totalMs": 30963,
+        "importMs": 2076,
+        "fontsMs": 433,
+        "buildMs": 16,
+        "totalMs": 4228,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 117448,
+          "bytes": 117424,
           "alt": "Opening page 1: Animals with backbones."
         },
         {
@@ -66,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 71260,
+          "bytes": 71858,
           "alt": "Page 2."
         },
         {
@@ -77,7 +71,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 52906,
+          "bytes": 52926,
           "alt": "Page 3."
         },
         {
@@ -88,7 +82,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 58484,
+          "bytes": 58414,
           "alt": "Page 4."
         }
       ],
@@ -120,16 +114,16 @@
       },
       "pdf": {
         "file": "primary-workbook-activities.pdf",
-        "bytes": 286133,
+        "bytes": 286266,
         "pages": 4
       },
       "sandbox": {
         "file": "primary-workbook-activities.postext",
-        "bytes": 252485,
+        "bytes": 250084,
         "chapters": [
           {
             "pages": 4,
-            "hash": "13285af804ead30c",
+            "hash": "cc15f965e6075219",
             "lines": "8949a252859684e4"
           }
         ]
@@ -428,9 +422,9 @@
         },
         "findings": [
           {
-            "check": "C21",
+            "check": "chrome",
             "severity": "warn",
-            "detail": "the pen took 31.0 s to finish (warning at 30 s)"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "vdt",
@@ -440,24 +434,24 @@
           {
             "check": "sandbox",
             "severity": "info",
-            "detail": "book in several languages: en, es"
+            "detail": "book in several languages: es left out (the resources differ when read back)"
           },
           {
             "check": "sandbox",
             "severity": "info",
-            "detail": "book in several languages: en, es"
+            "detail": "book in several languages: es left out (the resources differ when read back)"
           }
         ]
       }
     },
     "es": {
-      "hash8": "ea751ffe",
-      "vdtHash": "43d9a1f257a6802936003731380e315c409b8741",
+      "hash8": "dc731448",
+      "vdtHash": "cb616056d7247850423121be4cbdebe9cf3229ba",
       "timings": {
-        "importMs": 30101,
-        "fontsMs": 65,
-        "buildMs": 11,
-        "totalMs": 30962,
+        "importMs": 1187,
+        "fontsMs": 208,
+        "buildMs": 20,
+        "totalMs": 4349,
         "builds": 1
       },
       "specimen": {
@@ -489,7 +483,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119516,
+          "bytes": 119514,
           "alt": "Página de apertura 1: Los animales vertebrados."
         },
         {
@@ -500,7 +494,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 76030,
+          "bytes": 76742,
           "alt": "Página 2."
         },
         {
@@ -511,7 +505,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55522,
+          "bytes": 55536,
           "alt": "Página 3."
         },
         {
@@ -522,7 +516,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 60544,
+          "bytes": 60546,
           "alt": "Página 4."
         }
       ],
@@ -554,16 +548,16 @@
       },
       "pdf": {
         "file": "primary-workbook-activities.pdf",
-        "bytes": 287566,
+        "bytes": 288112,
         "pages": 4
       },
       "sandbox": {
         "file": "primary-workbook-activities.postext",
-        "bytes": 252746,
+        "bytes": 250441,
         "chapters": [
           {
             "pages": 4,
-            "hash": "f045a1d286d07b5e",
+            "hash": "9471f71161643105",
             "lines": "c9ffda4b71f914c5"
           }
         ]
@@ -862,9 +856,9 @@
         },
         "findings": [
           {
-            "check": "C21",
+            "check": "chrome",
             "severity": "warn",
-            "detail": "the pen took 31.0 s to finish (warning at 30 s)"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "vdt",
@@ -874,12 +868,12 @@
           {
             "check": "sandbox",
             "severity": "info",
-            "detail": "book in several languages: es, en"
+            "detail": "book in several languages: en left out (the resources differ when read back)"
           },
           {
             "check": "sandbox",
             "severity": "info",
-            "detail": "book in several languages: es, en"
+            "detail": "book in several languages: en left out (the resources differ when read back)"
           }
         ]
       }

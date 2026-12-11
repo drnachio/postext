@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "amendment-redline",
-  "sourceHash": "cdaaaf27ce70bd8d34278f4f5b6adea624da49058dd5753c1382b04498f6af32",
+  "sourceHash": "9f0c0fdbf040c65c4863808f0063239249e838ed34263cee9cc8959124d12d91",
   "engine": {
-    "postext": "1.73.0",
-    "postextPdf": "1.73.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.50",
-  "capturedAt": "2026-11-10T20:33:17.164Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.279Z",
   "variants": {
     "en": {
-      "hash8": "7991e2d7",
-      "vdtHash": "4a2db6c2affa716af76103097941e3400864c3be",
+      "hash8": "5032296c",
+      "vdtHash": "4db5c8ffc7aa9ffb257a22a49c7db2fb11f138f4",
       "timings": {
-        "importMs": 1612,
-        "fontsMs": 34,
-        "buildMs": 123,
-        "totalMs": 2717,
+        "importMs": 2224,
+        "fontsMs": 27,
+        "buildMs": 94,
+        "totalMs": 4038,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1507,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113198,
+          "bytes": 113180,
           "alt": "Opening page 1: Changes in Existing Law."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1507,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 144794,
+          "bytes": 144800,
           "alt": "Page 2: TITLE 17, UNITED STATES CODE."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1507,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 159740,
+          "bytes": 159798,
           "alt": "Page 3: § 303. Duration of copyright: Works created but not published or copyrighted before January 1, 1978."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1507,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 142074,
+          "bytes": 142240,
           "alt": "Page 4: SECTION 302 AS AMENDED."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1507,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 84776,
+          "bytes": 84712,
           "alt": "Page 5."
         }
       ],
@@ -125,17 +125,17 @@
       },
       "pdf": {
         "file": "amendment-redline.pdf",
-        "bytes": 75522,
+        "bytes": 67968,
         "pages": 5
       },
       "sandbox": {
         "file": "amendment-redline.postext",
-        "bytes": 24037,
+        "bytes": 24099,
         "folio": "8332f5d2",
         "chapters": [
           {
             "pages": 5,
-            "hash": "bb5380f32ce46f53",
+            "hash": "3da44384417ee40c",
             "lines": "daebd7dc6886c902"
           }
         ]
@@ -361,6 +361,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -374,13 +384,13 @@
       }
     },
     "es": {
-      "hash8": "042efecf",
-      "vdtHash": "3c2f851106c6d48b5a7c43362cec9e924726bfbc",
+      "hash8": "6d7fa78c",
+      "vdtHash": "cf47e9b54db53e7433e637daaa84dbab4869a6cc",
       "timings": {
-        "importMs": 1608,
-        "fontsMs": 30,
-        "buildMs": 93,
-        "totalMs": 2692,
+        "importMs": 2170,
+        "fontsMs": 27,
+        "buildMs": 80,
+        "totalMs": 3828,
         "builds": 1
       },
       "specimen": {
@@ -412,7 +422,7 @@
           "h": 1507,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120688,
+          "bytes": 120588,
           "alt": "Página de apertura 1: Texto comparado."
         },
         {
@@ -423,7 +433,7 @@
           "h": 1507,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 148658,
+          "bytes": 148648,
           "alt": "Página 2: ARTÍCULO 135."
         },
         {
@@ -434,7 +444,7 @@
           "h": 1507,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 148578,
+          "bytes": 148598,
           "alt": "Página 3: EL ARTÍCULO 135 VIGENTE."
         },
         {
@@ -445,7 +455,7 @@
           "h": 1507,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 137264,
+          "bytes": 137210,
           "alt": "Página 4."
         },
         {
@@ -456,7 +466,7 @@
           "h": 1507,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 52972,
+          "bytes": 53012,
           "alt": "Página 5."
         }
       ],
@@ -488,17 +498,17 @@
       },
       "pdf": {
         "file": "amendment-redline.pdf",
-        "bytes": 66813,
+        "bytes": 58976,
         "pages": 5
       },
       "sandbox": {
         "file": "amendment-redline.postext",
-        "bytes": 23946,
+        "bytes": 23949,
         "folio": "8332f5d2",
         "chapters": [
           {
             "pages": 5,
-            "hash": "6f12fe3bb001ed63",
+            "hash": "815f38da2e911df4",
             "lines": "d33545169b121206"
           }
         ]
@@ -723,6 +733,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

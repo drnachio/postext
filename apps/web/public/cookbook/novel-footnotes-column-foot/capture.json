@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "novel-footnotes-column-foot",
-  "sourceHash": "bc821196e254229526ff82a71a1eb98e5fa5c17f4765ca68a342a672f49da315",
+  "sourceHash": "f801b361764b15105cf8125b3c618b31c87662d7a3c86accd40ed60e13132d2d",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:01:29.969Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:00.909Z",
   "variants": {
     "en": {
-      "hash8": "b1e6cbab",
-      "vdtHash": "154606fba8421b141a11b797f87385a3a1b31957",
+      "hash8": "da5ae8e9",
+      "vdtHash": "6805d7db63e92040c07f95acde002606328f8d1f",
       "timings": {
-        "importMs": 2671,
-        "fontsMs": 27,
-        "buildMs": 28,
-        "totalMs": 3851,
+        "importMs": 1683,
+        "fontsMs": 28,
+        "buildMs": 33,
+        "totalMs": 3088,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 108194,
+          "bytes": 108216,
           "alt": "Opening page 1: Prologue."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 187662,
+          "bytes": 187696,
           "alt": "Opening page 2: Lazaro relates the way of his birth and tells whose son he is."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 162342,
+          "bytes": 161476,
           "alt": "Page 3: How Lazaro took service with a blind man."
         }
       ],
@@ -101,18 +101,18 @@
       },
       "pdf": {
         "file": "novel-footnotes-column-foot.pdf",
-        "bytes": 104730,
+        "bytes": 92883,
         "pages": 3
       },
       "sandbox": {
         "file": "novel-footnotes-column-foot.postext",
-        "bytes": 46133,
+        "bytes": 45966,
         "folio": "5dc5724f",
         "chapters": [
           {
             "pages": 3,
-            "hash": "86db6db81f5c2fb8",
-            "lines": "45094ea28082d78a"
+            "hash": "13b4bb2678918f12",
+            "lines": "0bc60feab697707a"
           }
         ]
       },
@@ -312,12 +312,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -333,13 +333,13 @@
       }
     },
     "es": {
-      "hash8": "e4395396",
-      "vdtHash": "bde1f512880d392781e3957370456fd99f9984c9",
+      "hash8": "23c9dfe9",
+      "vdtHash": "6cba570d21f31fa446dc88bdb9b7e33b1c5f22a8",
       "timings": {
-        "importMs": 3070,
-        "fontsMs": 31,
-        "buildMs": 69,
-        "totalMs": 4406,
+        "importMs": 808,
+        "fontsMs": 26,
+        "buildMs": 49,
+        "totalMs": 2903,
         "builds": 1
       },
       "specimen": {
@@ -373,7 +373,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99188,
+          "bytes": 99170,
           "alt": "Página de apertura 1: Prólogo."
         },
         {
@@ -384,7 +384,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 177672,
+          "bytes": 178750,
           "alt": "Página de apertura 2: Cuenta Lázaro su vida, y cuyo hijo fue."
         },
         {
@@ -395,7 +395,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 124678,
+          "bytes": 124722,
           "alt": "Página 3."
         }
       ],
@@ -423,17 +423,17 @@
       },
       "pdf": {
         "file": "novel-footnotes-column-foot.pdf",
-        "bytes": 101862,
+        "bytes": 88973,
         "pages": 3
       },
       "sandbox": {
         "file": "novel-footnotes-column-foot.postext",
-        "bytes": 44455,
+        "bytes": 44448,
         "folio": "5dc5724f",
         "chapters": [
           {
             "pages": 3,
-            "hash": "062301f7a02f157d",
+            "hash": "5aa4a6f1afd2f7cb",
             "lines": "aa07bbb24a807fc2"
           }
         ]
@@ -634,12 +634,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

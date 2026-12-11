@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "gold-foil-poetry-cover",
-  "sourceHash": "f5d7d0d37dca748956713aa506cbbf5eedd4307939a1cd5501b61e8a4ac94161",
+  "sourceHash": "ee9b7ef8cd0e96a1bba04b362717c51e42bf87bcbdecf3b15589beb42972f654",
   "engine": {
-    "postext": "1.85.1",
-    "postextPdf": "1.85.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.78",
-  "capturedAt": "2026-11-13T18:46:16.241Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.561Z",
   "variants": {
     "en": {
-      "hash8": "8f5ad26a",
-      "vdtHash": "9703a8fbc7b1bb7935658d08a2b5178db7ac7787",
+      "hash8": "02d08e50",
+      "vdtHash": "7976385c324c4b51e16b47961592c74a552351f4",
       "timings": {
-        "importMs": 514,
-        "fontsMs": 131,
-        "buildMs": 85,
-        "totalMs": 1695,
+        "importMs": 1946,
+        "fontsMs": 118,
+        "buildMs": 60,
+        "totalMs": 4644,
         "builds": 1
       },
       "specimen": {
@@ -72,7 +72,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 16174,
+          "bytes": 16188,
           "alt": "Opening page 3: Shook Foil."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 18524,
+          "bytes": 18558,
           "alt": "Opening page 4: Contents."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 63694,
+          "bytes": 63722,
           "alt": "Opening page 5: God’s Grandeur."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1543,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 66194,
+          "bytes": 66258,
           "alt": "Opening page 7: The Starlight Night."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1543,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 46018,
+          "bytes": 45530,
           "alt": "Opening page 8: Pied Beauty."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1543,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 61850,
+          "bytes": 61804,
           "alt": "Opening page 10: Spring."
         },
         {
@@ -171,7 +171,7 @@
           "h": 1543,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 6444,
+          "bytes": 6168,
           "alt": "Opening page 12: Shook Foil."
         }
       ],
@@ -219,17 +219,17 @@
       },
       "pdf": {
         "file": "gold-foil-poetry-cover.pdf",
-        "bytes": 1460145,
+        "bytes": 1459190,
         "pages": 12
       },
       "sandbox": {
         "file": "gold-foil-poetry-cover.postext",
-        "bytes": 145573,
+        "bytes": 150325,
         "folio": "ec67fa90",
         "chapters": [
           {
             "pages": 12,
-            "hash": "8ef3e1353de529ab",
+            "hash": "c1bd7fa3cb3a3321",
             "lines": "ce34eafb66839bf1"
           }
         ]
@@ -476,6 +476,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -489,13 +499,13 @@
       }
     },
     "es": {
-      "hash8": "dcf0e3b7",
-      "vdtHash": "4338f6604b6eec748969e141ae25332b38d5faa8",
+      "hash8": "749f5f11",
+      "vdtHash": "a4aaf609969d63e410a9aee932a062ffcb6c39b8",
       "timings": {
-        "importMs": 408,
-        "fontsMs": 70,
-        "buildMs": 73,
-        "totalMs": 1601,
+        "importMs": 1587,
+        "fontsMs": 169,
+        "buildMs": 58,
+        "totalMs": 2840,
         "builds": 1
       },
       "specimen": {
@@ -528,7 +538,7 @@
           "h": 1543,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14348,
+          "bytes": 14346,
           "alt": "Página de apertura 1: Rimas."
         },
         {
@@ -550,7 +560,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 18104,
+          "bytes": 18084,
           "alt": "Página de apertura 3: Rimas."
         },
         {
@@ -572,7 +582,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 36074,
+          "bytes": 35968,
           "alt": "Página de apertura 5: Rima VII."
         },
         {
@@ -594,7 +604,7 @@
           "h": 1543,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 42074,
+          "bytes": 42100,
           "alt": "Página de apertura 7: Rima X."
         },
         {
@@ -605,7 +615,7 @@
           "h": 1543,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 44438,
+          "bytes": 44460,
           "alt": "Página de apertura 8: Rima XXX."
         },
         {
@@ -616,7 +626,7 @@
           "h": 1543,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 52204,
+          "bytes": 52154,
           "alt": "Página de apertura 9: Rima LII."
         },
         {
@@ -627,7 +637,7 @@
           "h": 1543,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 15520,
+          "bytes": 15502,
           "alt": "Página de apertura 10: Rima XXIII."
         },
         {
@@ -697,17 +707,17 @@
       },
       "pdf": {
         "file": "gold-foil-poetry-cover.pdf",
-        "bytes": 1456593,
+        "bytes": 1455855,
         "pages": 12
       },
       "sandbox": {
         "file": "gold-foil-poetry-cover.postext",
-        "bytes": 146025,
+        "bytes": 149831,
         "folio": "ec67fa90",
         "chapters": [
           {
             "pages": 12,
-            "hash": "00ed622d7debe6e7",
+            "hash": "09f68f9aa5c83096",
             "lines": "bc6319e111b0f36d"
           }
         ]
@@ -953,6 +963,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

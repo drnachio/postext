@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "side-heads-hanging-numbers",
-  "sourceHash": "0a0d5d4e1f225b7ab06f4b8813bd380ac6b05b56bff1cfc569209d3cc5d947af",
+  "sourceHash": "adec82371c1ed0252bd9c5b332a65b9f9843eeb5c62d60f197db7f7317be2fef",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:12:25.463Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.566Z",
   "variants": {
     "en": {
-      "hash8": "dd84ffb8",
-      "vdtHash": "135d917d8807c08ae1e2291fc592731e174bce85",
+      "hash8": "2f0fb0a2",
+      "vdtHash": "44dc5fa77952a95cb7b0cc800b982a6b446f7d58",
       "timings": {
-        "importMs": 4813,
-        "fontsMs": 5,
-        "buildMs": 86,
-        "totalMs": 6217,
+        "importMs": 1371,
+        "fontsMs": 3,
+        "buildMs": 68,
+        "totalMs": 2825,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 88614,
+          "bytes": 88576,
           "alt": "Opening page 1: Competition brief."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 129596,
+          "bytes": 129570,
           "alt": "Page 2: 2 The site. Figure 1. The plot, 1:2000. Market hall and weighbridge hut in grey; six tamarisks along the north edge. Red arrows: possible entrances; grey arrow: service."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 74042,
+          "bytes": 73962,
           "alt": "Page 3: 3.2 Staff areas. Figure 2. Quay front, 1:300. In red, the four frames at the east end, where the reinforcement has corroded. · Table 1. Schedule of net floor areas."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 116748,
+          "bytes": 116754,
           "alt": "Page 4: 5 Submission of entries."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 43998,
+          "bytes": 44068,
           "alt": "Page 5: 6.2 Prizes. Table 2. Competition timetable."
         }
       ],
@@ -127,12 +127,12 @@
       },
       "sandbox": {
         "file": "side-heads-hanging-numbers.postext",
-        "bytes": 31913,
+        "bytes": 31914,
         "folio": "2324bd6f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "a49761623a732c42",
+            "hash": "3e7c3575ea310f15",
             "lines": "7f576375078af4a3"
           }
         ]
@@ -379,6 +379,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -397,13 +402,13 @@
       }
     },
     "es": {
-      "hash8": "51bac3b0",
-      "vdtHash": "33ccfd09ee6317cbe06628d07ac3e7ada5fa6602",
+      "hash8": "314d6a23",
+      "vdtHash": "94ccef0061ab634a08a1f2cb213bc3e79095fe04",
       "timings": {
-        "importMs": 4649,
-        "fontsMs": 8,
-        "buildMs": 119,
-        "totalMs": 6347,
+        "importMs": 732,
+        "fontsMs": 3,
+        "buildMs": 85,
+        "totalMs": 2313,
         "builds": 1
       },
       "specimen": {
@@ -438,7 +443,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93344,
+          "bytes": 93346,
           "alt": "Página de apertura 1: Bases del concurso."
         },
         {
@@ -449,7 +454,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 134268,
+          "bytes": 134218,
           "alt": "Página 2: 2 El emplazamiento. Figura 1. La parcela, 1:2000. Lonja y caseta de básculas, en gris; seis tamarindos en el borde norte. Flechas rojas: accesos posibles; flecha gris: servicio."
         },
         {
@@ -460,7 +465,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 77560,
+          "bytes": 77586,
           "alt": "Página 3: 3.2 Áreas internas. Figura 2. Fachada al muelle, 1:300. En rojo, los cuatro pórticos del extremo este, con las armaduras corroídas. · Tabla 1. Programa de superficies útiles por zonas."
         },
         {
@@ -471,7 +476,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 117270,
+          "bytes": 117262,
           "alt": "Página 4: 5 Entrega de propuestas."
         },
         {
@@ -482,7 +487,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 46560,
+          "bytes": 46600,
           "alt": "Página 5: 6.2 Premios. Tabla 2. Calendario del concurso."
         }
       ],
@@ -514,12 +519,12 @@
       },
       "sandbox": {
         "file": "side-heads-hanging-numbers.postext",
-        "bytes": 32793,
+        "bytes": 32792,
         "folio": "2324bd6f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "1ac2c7db9e89226d",
+            "hash": "b9c69c186a147ec2",
             "lines": "99bd51e4abbbf8c4"
           }
         ]
@@ -765,6 +770,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
           {
             "check": "vdt",
             "severity": "info",

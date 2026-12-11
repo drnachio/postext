@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "certificate-single-page",
-  "sourceHash": "cab86b58ce7a6dbcdae0f6c29ddc6aff9346e86a7dcee02b051b25826e1b6c07",
+  "sourceHash": "074bdc261bdc9231cdcdd79abca149be1ae6fc01950a4f38757b9d2625a2c4e1",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:32:12.355Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:07:12.907Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.486Z",
   "variants": {
     "en": {
-      "hash8": "a0fe1ba2",
-      "vdtHash": "9e7f834a65281cc1f4bc902a08b908f9f13a1e9b",
+      "hash8": "2d1c5975",
+      "vdtHash": "ab5ec138f8473e51eb6d167d60d21bdb01cd660b",
       "timings": {
-        "importMs": 250,
-        "fontsMs": 33,
-        "buildMs": 33,
-        "totalMs": 1449,
+        "importMs": 1477,
+        "fontsMs": 39,
+        "buildMs": 41,
+        "totalMs": 3319,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 130200,
+          "bytes": 130022,
           "alt": "Opening page 1: Imogen Achterberg."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 128102,
+          "bytes": 127864,
           "alt": "Opening page 2: Tomás Okafor."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1294,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 127320,
+          "bytes": 127204,
           "alt": "Opening page 3: Ruth Adair."
         }
       ],
@@ -106,17 +100,17 @@
       },
       "pdf": {
         "file": "certificate-single-page.pdf",
-        "bytes": 259503,
+        "bytes": 258248,
         "pages": 3
       },
       "sandbox": {
         "file": "certificate-single-page.postext",
-        "bytes": 40209,
+        "bytes": 40192,
         "folio": "a05bb7c0",
         "chapters": [
           {
             "pages": 3,
-            "hash": "922a15aa0752e44e",
+            "hash": "45dab2ccc1197c04",
             "lines": "6a7f4811b369573b"
           }
         ]
@@ -256,7 +250,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -267,13 +271,13 @@
       }
     },
     "es": {
-      "hash8": "5af19a1f",
-      "vdtHash": "f89d7783c5c82acb318507363bd71fa7dfc00a82",
+      "hash8": "b203c38e",
+      "vdtHash": "bca8f4aa5da9ec2c18c2e253b5df3e9cf6adbd0a",
       "timings": {
-        "importMs": 215,
-        "fontsMs": 30,
-        "buildMs": 33,
-        "totalMs": 907,
+        "importMs": 1189,
+        "fontsMs": 35,
+        "buildMs": 34,
+        "totalMs": 2027,
         "builds": 1
       },
       "specimen": {
@@ -306,7 +310,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 137104,
+          "bytes": 137384,
           "alt": "Página de apertura 1: Lucía Beltrán Ochoa."
         },
         {
@@ -317,7 +321,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 134508,
+          "bytes": 134402,
           "alt": "Página de apertura 2: Íñigo Sarasola."
         },
         {
@@ -328,7 +332,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 132602,
+          "bytes": 132376,
           "alt": "Página de apertura 3: Ana Rius."
         }
       ],
@@ -356,17 +360,17 @@
       },
       "pdf": {
         "file": "certificate-single-page.pdf",
-        "bytes": 251241,
+        "bytes": 249940,
         "pages": 3
       },
       "sandbox": {
         "file": "certificate-single-page.postext",
-        "bytes": 38517,
+        "bytes": 38595,
         "folio": "a05bb7c0",
         "chapters": [
           {
             "pages": 3,
-            "hash": "98ce9d47fda2e587",
+            "hash": "a2b15b6cfa02ba9c",
             "lines": "d1b82089d218cd05"
           }
         ]
@@ -506,7 +510,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

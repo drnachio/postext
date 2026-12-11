@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "kobzar-ukrainian-poems",
-  "sourceHash": "c44a57cafa2b6d4477b1e1198b5faf87d6807f75801e5633762352fcdba819b7",
+  "sourceHash": "0dc4423392df40d45ff717b0911153bb4fbdd6b51d9d4588707b4dd5879e0beb",
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-02T21:35:48.588Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.717Z",
   "variants": {
     "en": {
-      "hash8": "1e5a4dab",
-      "vdtHash": "bb3e4b765e23138945f07a28d8dcdd0dd287a7a2",
+      "hash8": "96f7d711",
+      "vdtHash": "9f1b98950aced9ff6f8d99d46d099bfff49a9fc1",
       "timings": {
-        "importMs": 759,
-        "fontsMs": 33,
-        "buildMs": 58,
-        "totalMs": 1590,
+        "importMs": 1630,
+        "fontsMs": 31,
+        "buildMs": 61,
+        "totalMs": 3401,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140922,
+          "bytes": 140932,
           "alt": "Opening page 1: Кобзар."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 46856,
+          "bytes": 46872,
           "alt": "Opening page 2: A note on the text."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1538,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 82050,
+          "bytes": 82070,
           "alt": "Opening page 3: Причинна."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1538,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 73234,
+          "bytes": 73088,
           "alt": "Opening page 4: Заповіт."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1538,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 23676,
+          "bytes": 23678,
           "alt": "Page 5."
         },
         {
@@ -140,17 +140,17 @@
       },
       "pdf": {
         "file": "kobzar-ukrainian-poems.pdf",
-        "bytes": 81041,
+        "bytes": 79713,
         "pages": 6
       },
       "sandbox": {
         "file": "kobzar-ukrainian-poems.postext",
-        "bytes": 26887,
+        "bytes": 26882,
         "folio": "aa932168",
         "chapters": [
           {
             "pages": 6,
-            "hash": "b6ffe36cdbbf23a4",
+            "hash": "8326de4a70d9a78e",
             "lines": "908e4729a31983c5"
           }
         ]
@@ -338,12 +338,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.41
+          "worst": 1.4
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -373,13 +383,13 @@
       }
     },
     "es": {
-      "hash8": "122f6ddb",
-      "vdtHash": "a252747488f05a51502e69d8c13172625765a03b",
+      "hash8": "a9f95623",
+      "vdtHash": "47d3766aeba80bf489ed8d2711b5bc798774484b",
       "timings": {
-        "importMs": 760,
-        "fontsMs": 32,
-        "buildMs": 56,
-        "totalMs": 1593,
+        "importMs": 2191,
+        "fontsMs": 30,
+        "buildMs": 67,
+        "totalMs": 3361,
         "builds": 1
       },
       "specimen": {
@@ -411,7 +421,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140922,
+          "bytes": 140932,
           "alt": "Página de apertura 1: Кобзар."
         },
         {
@@ -422,7 +432,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 50070,
+          "bytes": 50084,
           "alt": "Página de apertura 2: Nota sobre el texto."
         },
         {
@@ -433,7 +443,7 @@
           "h": 1538,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 82050,
+          "bytes": 82070,
           "alt": "Página de apertura 3: Причинна."
         },
         {
@@ -444,7 +454,7 @@
           "h": 1538,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 73234,
+          "bytes": 73088,
           "alt": "Página de apertura 4: Заповіт."
         },
         {
@@ -455,7 +465,7 @@
           "h": 1538,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 23676,
+          "bytes": 23678,
           "alt": "Página 5."
         },
         {
@@ -502,17 +512,17 @@
       },
       "pdf": {
         "file": "kobzar-ukrainian-poems.pdf",
-        "bytes": 82252,
+        "bytes": 80766,
         "pages": 6
       },
       "sandbox": {
         "file": "kobzar-ukrainian-poems.postext",
-        "bytes": 26941,
+        "bytes": 26937,
         "folio": "aa932168",
         "chapters": [
           {
             "pages": 6,
-            "hash": "5a6ee0a2ad721b8e",
+            "hash": "3d7a9e01e54cd3d7",
             "lines": "fe37f62569ae2e79"
           }
         ]
@@ -700,12 +710,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.5
+          "worst": 1.49
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -735,13 +755,13 @@
       }
     },
     "ru": {
-      "hash8": "4bf5c43b",
-      "vdtHash": "6b5f5b554f7bd5dba5e7941a23b1aab76c6e0abb",
+      "hash8": "28f64d54",
+      "vdtHash": "2a48cc84318af6c811720fce8757f5e7fde7cf8b",
       "timings": {
-        "importMs": 763,
+        "importMs": 2241,
         "fontsMs": 32,
         "buildMs": 59,
-        "totalMs": 1595,
+        "totalMs": 3336,
         "builds": 1
       },
       "specimen": {
@@ -773,7 +793,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140922,
+          "bytes": 140932,
           "alt": "Начальная полоса 1: Кобзар."
         },
         {
@@ -784,7 +804,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 48130,
+          "bytes": 47836,
           "alt": "Начальная полоса 2: О тексте."
         },
         {
@@ -795,7 +815,7 @@
           "h": 1538,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 82050,
+          "bytes": 82070,
           "alt": "Начальная полоса 3: Причинна."
         },
         {
@@ -806,7 +826,7 @@
           "h": 1538,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 73234,
+          "bytes": 73088,
           "alt": "Начальная полоса 4: Заповіт."
         },
         {
@@ -817,7 +837,7 @@
           "h": 1538,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 23676,
+          "bytes": 23678,
           "alt": "Страница 5."
         },
         {
@@ -864,17 +884,17 @@
       },
       "pdf": {
         "file": "kobzar-ukrainian-poems.pdf",
-        "bytes": 76358,
+        "bytes": 75078,
         "pages": 6
       },
       "sandbox": {
         "file": "kobzar-ukrainian-poems.postext",
-        "bytes": 26990,
+        "bytes": 26986,
         "folio": "aa932168",
         "chapters": [
           {
             "pages": 6,
-            "hash": "22cb68a28311e08a",
+            "hash": "b4dbe6fce8e6b412",
             "lines": "62e4edd6e1695954"
           }
         ]
@@ -1062,7 +1082,7 @@
         "looseLines": {
           "count": 1,
           "share": 0.1429,
-          "worst": 1.63
+          "worst": 1.62
         },
         "raggedLines": {
           "count": 0
@@ -1071,7 +1091,17 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "1 of 7 justified lines (14.3 %) stretch past 1.6× (worst 1.63×); loosest: p. 2 1.63× “чало баллады и два стихотворения целиком печата…”"
+            "detail": "1 of 7 justified lines (14.3 %) stretch past 1.6× (worst 1.62×); loosest: p. 2 1.62× “чало баллады и два стихотворения целиком печата…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

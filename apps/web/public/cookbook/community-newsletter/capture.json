@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "community-newsletter",
-  "sourceHash": "0463c8d75c56b3921fcc9a60c98a22a6ea33bbeb627b85c8b007fd0fd497c1ac",
+  "sourceHash": "a708468c3318466545d97fc6f3f7b5cd693968ae9e620641677d68510d518d39",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:34:49.148Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:49:34.411Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.497Z",
   "variants": {
     "en": {
-      "hash8": "0819f72b",
-      "vdtHash": "d5f528c1898961589bbd0d00ab128b8154b465c0",
+      "hash8": "5947b5a9",
+      "vdtHash": "d24894e8cd806debba580ef3111dda10c0de7379",
       "timings": {
-        "importMs": 169,
-        "fontsMs": 29,
-        "buildMs": 55,
-        "totalMs": 1730,
+        "importMs": 1325,
+        "fontsMs": 649,
+        "buildMs": 58,
+        "totalMs": 3233,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 139024,
+          "bytes": 139112,
           "alt": "Opening page 1: The Allotment Gazette. The top of the Wren Lane site, from the air. The three new bays stand between the hut and the top gate."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 141040,
+          "bytes": 141044,
           "alt": "Page 2: What goes into the bays. Bay one in March. Temperature at the centre of the heap, read at nine each morning. In the shaded band, 55 to 65 °C, most weed seeds die. · What goes where. One cabbage to a square; four lettuces, chard or marigolds; nine beetroot, beans or oni…"
         }
       ],
@@ -94,12 +89,12 @@
       },
       "sandbox": {
         "file": "community-newsletter.postext",
-        "bytes": 129382,
+        "bytes": 129394,
         "folio": "0414c868",
         "chapters": [
           {
             "pages": 2,
-            "hash": "872bd1e511ea8e09",
+            "hash": "b6e3df87b6db1c0d",
             "lines": "e2d57b8cfaeae11a"
           }
         ]
@@ -319,7 +314,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -330,13 +335,13 @@
       }
     },
     "es": {
-      "hash8": "1e46757d",
-      "vdtHash": "a62a7faa8305895a7ad2843b3dab7f88b31d12f8",
+      "hash8": "d7c601e6",
+      "vdtHash": "5854ef87b306e364a44f47efa0a518aed44c6cad",
       "timings": {
-        "importMs": 155,
-        "fontsMs": 22,
-        "buildMs": 52,
-        "totalMs": 892,
+        "importMs": 1676,
+        "fontsMs": 320,
+        "buildMs": 56,
+        "totalMs": 3045,
         "builds": 1
       },
       "specimen": {
@@ -370,7 +375,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 141172,
+          "bytes": 141264,
           "alt": "Página de apertura 1: La Gaceta del Huerto. La parte alta del Soto, desde el aire. Los tres cajones nuevos están entre la caseta y la puerta de arriba."
         },
         {
@@ -381,7 +386,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 141712,
+          "bytes": 141810,
           "alt": "Página 2: Qué va en los cajones. El cajón uno en marzo. Temperatura en el centro, a las nueve. En la franja, de 55 a 65 °C, mueren casi todas las semillas de malas hierbas. · Cómo se planta el bancal. Una col por cuadro; cuatro lechugas, acelgas o caléndulas; nueve remolachas,…"
         }
       ],
@@ -409,12 +414,12 @@
       },
       "sandbox": {
         "file": "community-newsletter.postext",
-        "bytes": 129901,
+        "bytes": 129841,
         "folio": "0414c868",
         "chapters": [
           {
             "pages": 2,
-            "hash": "30d47b1bee5d6b9d",
+            "hash": "84b1d142536a85ca",
             "lines": "b4d2fbf88949e6f0"
           }
         ]
@@ -634,7 +639,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

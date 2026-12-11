@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "baseline-grid-book-page",
-  "sourceHash": "47ab38f84c0ab5e9ff7559717b3db68687b82399daaf8270e7b06577b71f826e",
+  "sourceHash": "8e131d9afb43d323d8bb22a4bb6f5a6340e557a5ae8dc36218a05a0c494301ad",
   "engine": {
-    "postext": "1.93.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:26:42.296Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:39.898Z",
   "variants": {
     "en": {
-      "hash8": "4021d3b3",
-      "vdtHash": "f55297049f1e5f9ea49a89f52e109267aee3fbe3",
+      "hash8": "ec2f147d",
+      "vdtHash": "67156598a3fcd89122bcea4d3f0565d730beb7ec",
       "timings": {
-        "importMs": 639,
-        "fontsMs": 3,
-        "buildMs": 88,
-        "totalMs": 1488,
+        "importMs": 684,
+        "fontsMs": 4,
+        "buildMs": 81,
+        "totalMs": 2552,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 151370,
+          "bytes": 151348,
           "alt": "Opening page 9: The Secret Canon. Figure 1.1. The canon on an open spread of 2:3 pages. The diagonals fix the corners of both text blocks; the circle, as wide as a page, is exactly as tall as its block."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 182214,
+          "bytes": 182402,
           "alt": "Page 10: Lines to stand on."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 36342,
+          "bytes": 36316,
           "alt": "Page 11. Figure 1.2. This book’s 210 × 280 mm page twice. Left, divided by the canon into ninths, with a text block of 140 × 187 mm. Right, as the book sets it: margins of 16, 24, 32 and 48 mm and two columns of 44 lines."
         }
       ],
@@ -100,12 +100,12 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65610,
+        "bytes": 65622,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "e8f4d8550d94babd",
+            "hash": "7790b9cae3053aa2",
             "lines": "75b12f1e212bfe54"
           }
         ]
@@ -302,7 +302,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.88
+          "worst": 1.87
         },
         "raggedLines": {
           "count": 0
@@ -321,7 +321,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -342,13 +347,13 @@
       }
     },
     "es": {
-      "hash8": "a4de98b9",
-      "vdtHash": "18cb678cde83a6862dc2b5d160a0456d970249e3",
+      "hash8": "9076f3f5",
+      "vdtHash": "dfa1d309771d1e29a9619d941768f7a99401cbbd",
       "timings": {
-        "importMs": 385,
-        "fontsMs": 4,
-        "buildMs": 79,
-        "totalMs": 1141,
+        "importMs": 1199,
+        "fontsMs": 2,
+        "buildMs": 87,
+        "totalMs": 2626,
         "builds": 1
       },
       "specimen": {
@@ -382,7 +387,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 153844,
+          "bytes": 153854,
           "alt": "Página de apertura 9: El canon secreto. Figura 1.1. El canon sobre un pliego abierto de páginas 2:3. Las diagonales fijan las esquinas de las dos cajas; el círculo, tan ancho como la página, es tan alto como su caja."
         },
         {
@@ -393,7 +398,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 186372,
+          "bytes": 187286,
           "alt": "Página 10: Líneas en las que apoyarse."
         },
         {
@@ -404,7 +409,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 40906,
+          "bytes": 40926,
           "alt": "Página 11. Figura 1.2. La página de 210 × 280 mm de este libro, dos veces. A la izquierda, dividida en novenos por el canon, con una caja de 140 × 187 mm. A la derecha, tal como la compone el libro: márgenes de 16, 24, 32 y 48 mm y dos columnas de 44 líneas."
         }
       ],
@@ -432,13 +437,13 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 66264,
+        "bytes": 66319,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "bb107bcd8d99e6ab",
-            "lines": "3c530bddf8e074f1"
+            "hash": "8b96564e1169c022",
+            "lines": "b8d5e7f74459c425"
           }
         ]
       },
@@ -643,7 +648,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -664,13 +674,13 @@
       }
     },
     "pt": {
-      "hash8": "b1490d95",
-      "vdtHash": "2acdd6b557c1c08659556959a5561aab4bda1812",
+      "hash8": "1d59a7b2",
+      "vdtHash": "822f6e9a4b7ca8e7f012d58e3ef855b319405eea",
       "timings": {
-        "importMs": 480,
-        "fontsMs": 4,
-        "buildMs": 68,
-        "totalMs": 1394,
+        "importMs": 1211,
+        "fontsMs": 3,
+        "buildMs": 71,
+        "totalMs": 2327,
         "builds": 1
       },
       "specimen": {
@@ -704,7 +714,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149344,
+          "bytes": 149302,
           "alt": "Página de abertura 9: O cânone secreto. Figura 1.1. O cânone sobre uma página dupla aberta de páginas 2:3. As diagonais fixam os cantos das duas manchas; o círculo, da largura da página, tem exatamente a altura da mancha."
         },
         {
@@ -715,7 +725,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 187140,
+          "bytes": 187184,
           "alt": "Página 10: Linhas onde se apoiar."
         },
         {
@@ -726,7 +736,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50354,
+          "bytes": 50214,
           "alt": "Página 11. Figura 1.2. A página de 210 × 280 mm deste livro, duas vezes. À esquerda, dividida em nonos pelo cânone, com uma mancha de 140 × 187 mm. À direita, como o livro a compõe: margens de 16, 24, 32 e 48 mm e duas colunas de 44 linhas."
         }
       ],
@@ -754,13 +764,13 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65204,
+        "bytes": 65182,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "27d1cb49fd71c26b",
-            "lines": "8f18a7a006092cbc"
+            "hash": "49be0b5103d5b6eb",
+            "lines": "b61eb99e89998cd0"
           }
         ]
       },
@@ -956,7 +966,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.77
+          "worst": 1.83
         },
         "raggedLines": {
           "count": 0
@@ -965,7 +975,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -986,13 +1001,13 @@
       }
     },
     "fr": {
-      "hash8": "838cc19c",
-      "vdtHash": "f93821b14209fa93ec8c4d0f87ba1186b19c9014",
+      "hash8": "4dfa44f2",
+      "vdtHash": "8fe340a681df8f3a5728f0c0d357d33ae8943946",
       "timings": {
-        "importMs": 465,
-        "fontsMs": 4,
-        "buildMs": 82,
-        "totalMs": 1382,
+        "importMs": 845,
+        "fontsMs": 7,
+        "buildMs": 96,
+        "totalMs": 2745,
         "builds": 1
       },
       "specimen": {
@@ -1026,7 +1041,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149442,
+          "bytes": 149460,
           "alt": "Page d’ouverture 9 : Le canon secret. Figure 1.1. Le canon sur une double page ouverte de pages 2:3. Les diagonales fixent les angles des deux blocs de texte ; le cercle, aussi large que la page, est exactement aussi haut que son bloc."
         },
         {
@@ -1037,7 +1052,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 190758,
+          "bytes": 190340,
           "alt": "Page 10 : Des lignes où se poser."
         },
         {
@@ -1048,7 +1063,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 72576,
+          "bytes": 72856,
           "alt": "Page 11. Figure 1.2. La page de 210 × 280 mm de ce livre, deux fois. À gauche, divisée en neuvièmes par le canon, avec un bloc de texte de 140 × 187 mm. À droite, telle que le livre la compose : marges de 16, 24, 32 et 48 mm et deux colonnes de 44 lignes."
         }
       ],
@@ -1076,12 +1091,12 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 64900,
+        "bytes": 64924,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "980cd1053ad9c5f5",
+            "hash": "3b8704c5214c2521",
             "lines": "4e12598061d54ba8"
           }
         ]
@@ -1297,7 +1312,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1323,13 +1338,13 @@
       }
     },
     "de": {
-      "hash8": "3d542e9e",
-      "vdtHash": "49cb48b979a884c8b97affd133e774a9ead74d64",
+      "hash8": "ef8570df",
+      "vdtHash": "12d0c47081de8bfb8957e6bbaf63fdbf56bded53",
       "timings": {
-        "importMs": 219,
-        "fontsMs": 4,
-        "buildMs": 90,
-        "totalMs": 1137,
+        "importMs": 1001,
+        "fontsMs": 7,
+        "buildMs": 97,
+        "totalMs": 2857,
         "builds": 1
       },
       "specimen": {
@@ -1363,7 +1378,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 154642,
+          "bytes": 154722,
           "alt": "Kapitelauftakt, Seite 9: Geheimer Kanon. Abbildung 1.1. Der Kanon auf einer aufgeschlagenen Doppelseite aus Seiten im Verhältnis 2:3. Die Diagonalen legen die Ecken beider Satzspiegel fest; der Kreis, so breit wie die Seite, ist genau so hoch wie ihr Satzspiegel."
         },
         {
@@ -1374,7 +1389,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 185510,
+          "bytes": 185236,
           "alt": "Seite 10: Linien für die Schrift."
         },
         {
@@ -1385,7 +1400,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 86162,
+          "bytes": 86124,
           "alt": "Seite 11. Abbildung 1.2. Die Seite dieses Buches, 210 × 280 mm, zweimal. Links vom Kanon in Neuntel geteilt, mit einem Satzspiegel von 140 × 187 mm. Rechts so, wie das Buch sie setzt: Stege von 16, 24, 32 und 48 mm und zwei Spalten zu 44 Zeilen."
         }
       ],
@@ -1413,12 +1428,12 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65432,
+        "bytes": 65423,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "7b9c7fe5f03ca3c7",
+            "hash": "75af3751aaa6406f",
             "lines": "7eef0898b5719b80"
           }
         ]
@@ -1634,7 +1649,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1655,13 +1675,13 @@
       }
     },
     "it": {
-      "hash8": "ca4646cf",
-      "vdtHash": "cc050837b4128f5b234c89b533b97ae4c550b877",
+      "hash8": "0a4c152f",
+      "vdtHash": "a55dc0256b5431a45bb50f254ef02937882444b3",
       "timings": {
-        "importMs": 404,
-        "fontsMs": 4,
-        "buildMs": 93,
-        "totalMs": 1207,
+        "importMs": 1126,
+        "fontsMs": 3,
+        "buildMs": 123,
+        "totalMs": 3444,
         "builds": 1
       },
       "specimen": {
@@ -1695,7 +1715,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 150662,
+          "bytes": 150708,
           "alt": "Pagina d’apertura 9: Il canone segreto. Figura 1.1. Il canone su una doppia pagina aperta di pagine 2:3. Le diagonali fissano gli angoli delle due gabbie; il cerchio, largo quanto la pagina, è alto esattamente quanto la sua gabbia."
         },
         {
@@ -1706,7 +1726,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 181194,
+          "bytes": 181412,
           "alt": "Pagina 10: Righe su cui posarsi."
         },
         {
@@ -1717,7 +1737,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 59182,
+          "bytes": 59166,
           "alt": "Pagina 11. Figura 1.2. La pagina di 210 × 280 mm di questo libro, due volte. A sinistra, divisa in noni dal canone, con una gabbia di 140 × 187 mm. A destra, come la compone il libro: margini di 16, 24, 32 e 48 mm e due colonne di 44 righe."
         }
       ],
@@ -1745,13 +1765,13 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65771,
+        "bytes": 65811,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "0d8b0b20d04eed06",
-            "lines": "ff6100d3c15f7075"
+            "hash": "f58b107c42b68fea",
+            "lines": "b62dd7bb5e062715"
           }
         ]
       },
@@ -1956,7 +1976,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 157.0.8103.79, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

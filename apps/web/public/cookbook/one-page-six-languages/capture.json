@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "one-page-six-languages",
-  "sourceHash": "74183f0d0d1ff5320a2e77886b69410ff49e2fe7b835b5b45d311a3ad08318b3",
+  "sourceHash": "061bc94ebceac94ee24589fcb782f5450eeed263f462f1918b75293214f6edcf",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:49:19.393Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.403Z",
   "variants": {
     "en": {
-      "hash8": "85c512e3",
+      "hash8": "166592cf",
       "vdtHash": "f449370ee3262648d8ec670b3847b33451c2fdda",
       "timings": {
-        "importMs": 280,
-        "fontsMs": 139,
-        "buildMs": 147,
-        "totalMs": 1287,
+        "importMs": 801,
+        "fontsMs": 1196,
+        "buildMs": 174,
+        "totalMs": 3302,
         "builds": 2
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 209426,
+          "bytes": 209490,
           "alt": "Page 1."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211486,
+          "bytes": 211826,
           "alt": "Page 1."
         }
       ],
@@ -87,12 +87,12 @@
       },
       "pdf": {
         "file": "one-page-six-languages.pdf",
-        "bytes": 801586,
+        "bytes": 801538,
         "pages": 1
       },
       "sandbox": {
         "file": "one-page-six-languages.postext",
-        "bytes": 799729,
+        "bytes": 799751,
         "pages": 1,
         "chapters": [
           {
@@ -249,7 +249,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -265,13 +265,13 @@
       }
     },
     "es": {
-      "hash8": "698c6a10",
+      "hash8": "a89440cb",
       "vdtHash": "a17aabb0ecf88ff14b0fcb36da2997ab31273c85",
       "timings": {
-        "importMs": 247,
-        "fontsMs": 137,
-        "buildMs": 154,
-        "totalMs": 1304,
+        "importMs": 671,
+        "fontsMs": 782,
+        "buildMs": 259,
+        "totalMs": 2814,
         "builds": 2
       },
       "specimen": {
@@ -302,7 +302,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210572,
+          "bytes": 210662,
           "alt": "Página 1."
         },
         {
@@ -313,7 +313,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211486,
+          "bytes": 211826,
           "alt": "Página 1."
         }
       ],
@@ -341,12 +341,12 @@
       },
       "pdf": {
         "file": "one-page-six-languages.pdf",
-        "bytes": 801384,
+        "bytes": 801379,
         "pages": 1
       },
       "sandbox": {
         "file": "one-page-six-languages.postext",
-        "bytes": 799843,
+        "bytes": 799830,
         "pages": 1,
         "chapters": [
           {
@@ -503,7 +503,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -519,13 +519,13 @@
       }
     },
     "zh": {
-      "hash8": "7cf75558",
+      "hash8": "b90ce1e4",
       "vdtHash": "965e9d9f675437e307a4f6b60577836d19cc3680",
       "timings": {
-        "importMs": 5459,
-        "fontsMs": 3721,
-        "buildMs": 276,
-        "totalMs": 10706,
+        "importMs": 1243,
+        "fontsMs": 3804,
+        "buildMs": 195,
+        "totalMs": 7172,
         "builds": 2
       },
       "specimen": {
@@ -557,7 +557,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210920,
+          "bytes": 210984,
           "alt": "第 1 页。"
         },
         {
@@ -568,7 +568,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211486,
+          "bytes": 211826,
           "alt": "第 1 页。"
         }
       ],
@@ -596,12 +596,12 @@
       },
       "pdf": {
         "file": "one-page-six-languages.pdf",
-        "bytes": 809218,
+        "bytes": 809090,
         "pages": 1
       },
       "sandbox": {
         "file": "one-page-six-languages.postext",
-        "bytes": 799860,
+        "bytes": 799863,
         "pages": 1,
         "chapters": [
           {
@@ -764,7 +764,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -780,13 +780,13 @@
       }
     },
     "ar": {
-      "hash8": "396d648d",
-      "vdtHash": "1d414c377facb28050190ad6c02af58bbc3e0a09",
+      "hash8": "9dffefab",
+      "vdtHash": "09d415bf9896a5cc39132cfe5478411f8d14d44b",
       "timings": {
-        "importMs": 202,
-        "fontsMs": 115,
-        "buildMs": 129,
-        "totalMs": 1235,
+        "importMs": 1313,
+        "fontsMs": 839,
+        "buildMs": 183,
+        "totalMs": 3943,
         "builds": 2
       },
       "specimen": {
@@ -818,7 +818,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 212082,
+          "bytes": 212024,
           "alt": "الصفحة ١."
         },
         {
@@ -829,7 +829,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211486,
+          "bytes": 211826,
           "alt": "الصفحة 1."
         }
       ],
@@ -858,17 +858,17 @@
       },
       "pdf": {
         "file": "one-page-six-languages.pdf",
-        "bytes": 805583,
+        "bytes": 805552,
         "pages": 1
       },
       "sandbox": {
         "file": "one-page-six-languages.postext",
-        "bytes": 800053,
+        "bytes": 800100,
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "80f0c24645930344",
+            "hash": "432bbd057ba6fb2f",
             "lines": "4b57f967702f6e05"
           }
         ]
@@ -1028,7 +1028,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1044,13 +1049,13 @@
       }
     },
     "ja": {
-      "hash8": "9e70b5f9",
-      "vdtHash": "6b576972cb22932447af736fc3e9eeeb34cf423d",
+      "hash8": "e1c35834",
+      "vdtHash": "52303eabbb72df9fa53e9cfa43448318f9a4cff0",
       "timings": {
-        "importMs": 4641,
-        "fontsMs": 3798,
-        "buildMs": 210,
-        "totalMs": 10139,
+        "importMs": 1200,
+        "fontsMs": 4811,
+        "buildMs": 309,
+        "totalMs": 7462,
         "builds": 2
       },
       "specimen": {
@@ -1082,7 +1087,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210726,
+          "bytes": 210686,
           "alt": "1ページ。"
         },
         {
@@ -1093,7 +1098,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211486,
+          "bytes": 211826,
           "alt": "1ページ。"
         }
       ],
@@ -1122,17 +1127,17 @@
       },
       "pdf": {
         "file": "one-page-six-languages.pdf",
-        "bytes": 819706,
+        "bytes": 819666,
         "pages": 1
       },
       "sandbox": {
         "file": "one-page-six-languages.postext",
-        "bytes": 800064,
+        "bytes": 800058,
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "396ed94398d12cdd",
+            "hash": "4104aac710ad2f2d",
             "lines": "373c39c43daef8aa"
           }
         ]
@@ -1291,7 +1296,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

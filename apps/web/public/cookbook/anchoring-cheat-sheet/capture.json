@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anchoring-cheat-sheet",
-  "sourceHash": "c04687048bc0dfb9beb8633ed1281a0b1e203f124919bab7e92b2942a3baf775",
+  "sourceHash": "ddf775d13efafa9dced56e9166259cc96f0064c0e4ea833efd52a85ab852399a",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:30:46.649Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:05:12.836Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.331Z",
   "variants": {
     "en": {
-      "hash8": "f78d5772",
-      "vdtHash": "83b4c5c2478a8640f808f3fe6c6466a94448c263",
+      "hash8": "df3387cc",
+      "vdtHash": "e00b2aaf8a7e4df9d6ac23722e1de87617974c02",
       "timings": {
-        "importMs": 403,
+        "importMs": 1374,
         "fontsMs": 5,
-        "buildMs": 46,
-        "totalMs": 2130,
+        "buildMs": 75,
+        "totalMs": 3905,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 86026,
+          "bytes": 85956,
           "alt": "Opening page 1: The Shadow Returns."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 119700,
+          "bytes": 119682,
           "alt": "Opening page 2: The Shadow Returns."
         }
       ],
@@ -90,12 +85,12 @@
       },
       "sandbox": {
         "file": "anchoring-cheat-sheet.postext",
-        "bytes": 44918,
+        "bytes": 44912,
         "folio": "061973f6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "6328fe8e8c7ccd64",
+            "hash": "dce02126cde0f05a",
             "lines": "b1d9dcfdd5c861d7"
           }
         ]
@@ -261,7 +256,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -274,7 +269,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -285,18 +285,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "f0db1927",
-      "vdtHash": "740960f561a724cb8de0b55f121be0586184cf3c",
+      "hash8": "dbb9f731",
+      "vdtHash": "e69840624fe301c0d38dd8e0c604385a661579dc",
       "timings": {
-        "importMs": 181,
-        "fontsMs": 4,
-        "buildMs": 47,
-        "totalMs": 970,
+        "importMs": 1232,
+        "fontsMs": 6,
+        "buildMs": 50,
+        "totalMs": 4024,
         "builds": 1
       },
       "specimen": {
@@ -330,7 +335,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85406,
+          "bytes": 85396,
           "alt": "Página de apertura 1: Vuelve la sombra."
         },
         {
@@ -341,7 +346,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118922,
+          "bytes": 119172,
           "alt": "Página de apertura 2: Vuelve la sombra."
         }
       ],
@@ -365,12 +370,12 @@
       },
       "sandbox": {
         "file": "anchoring-cheat-sheet.postext",
-        "bytes": 44360,
+        "bytes": 44392,
         "folio": "061973f6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "5692690d645b8385",
+            "hash": "041287e6559906be",
             "lines": "21503e521c7494f2"
           }
         ]
@@ -536,7 +541,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -549,12 +554,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "poetry-collection",
-  "sourceHash": "b41bff8c8958b0145e192d01cabab830175893ecfe3bf60986b10887d18c5981",
+  "sourceHash": "11ac1efb79eb4a9b65421d5a505a44f10daa846575f3b2e10bfd31e6c499468e",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:37.787Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:20:58.688Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.609Z",
   "variants": {
     "en": {
-      "hash8": "e604474e",
-      "vdtHash": "6f34e685fb292bf6fd80f59acad0e217d78802af",
+      "hash8": "f026f926",
+      "vdtHash": "4a78de636dcf21a46f5b855f98165881bedc1a32",
       "timings": {
-        "importMs": 163,
-        "fontsMs": 34,
-        "buildMs": 59,
-        "totalMs": 1917,
+        "importMs": 797,
+        "fontsMs": 61,
+        "buildMs": 63,
+        "totalMs": 2877,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1543,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 5216,
+          "bytes": 5180,
           "alt": "Opening page 1: Pied Beauty."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 199240,
+          "bytes": 199258,
           "alt": "Opening page 2: Fern and Rowan."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1543,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 16238,
+          "bytes": 16146,
           "alt": "Opening page 3: Pied Beauty."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 62108,
+          "bytes": 62090,
           "alt": "Opening page 4: Contents."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 61316,
+          "bytes": 61318,
           "alt": "Opening page 5: I God’s Grandeur."
         },
         {
@@ -109,7 +104,7 @@
           "h": 1543,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 70334,
+          "bytes": 70344,
           "alt": "Opening page 6: II The Windhover."
         },
         {
@@ -120,7 +115,7 @@
           "h": 1543,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 45948,
+          "bytes": 45916,
           "alt": "Opening page 7: III Pied Beauty."
         },
         {
@@ -131,7 +126,7 @@
           "h": 1543,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 59638,
+          "bytes": 59630,
           "alt": "Opening page 8: IV Inversnaid."
         }
       ],
@@ -171,12 +166,12 @@
       },
       "sandbox": {
         "file": "poetry-collection.postext",
-        "bytes": 370776,
+        "bytes": 370783,
         "folio": "6d3a2b7c",
         "chapters": [
           {
             "pages": 8,
-            "hash": "215b63737e261963",
+            "hash": "71108525fb796ae3",
             "lines": "5bd95b977aad1c47"
           }
         ]
@@ -394,7 +389,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-workbook-rtl",
-  "sourceHash": "a63ece032344153f0327f0c9b3a9149b688468ab058ba0bac36d74ad424b44ac",
+  "sourceHash": "57e1f253b2196910e49680d606f0dbeaad900b7aefa07a0393e93df27557e38d",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:01:09.820Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.547Z",
   "variants": {
     "ar": {
-      "hash8": "c15988eb",
-      "vdtHash": "6cc260553ca2fa690aaf58d8006b48b7a7553270",
+      "hash8": "92bab0f9",
+      "vdtHash": "b2e1fb80bfd41818cd8e41be8e814babd3ac5535",
       "timings": {
-        "importMs": 3676,
-        "fontsMs": 248,
-        "buildMs": 93,
-        "totalMs": 5481,
+        "importMs": 750,
+        "fontsMs": 1641,
+        "buildMs": 104,
+        "totalMs": 3485,
         "builds": 2
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103324,
+          "bytes": 103270,
           "alt": "صفحة الافتتاح ١: في الحديقة."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 50470,
+          "bytes": 50418,
           "alt": "الصفحة ٢."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34074,
+          "bytes": 34094,
           "alt": "الصفحة ٣."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 103446,
+          "bytes": 103420,
           "alt": "صفحة الافتتاح 1: في الحديقة."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 50796,
+          "bytes": 50790,
           "alt": "الصفحة 2."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 35116,
+          "bytes": 35166,
           "alt": "الصفحة 3."
         }
       ],
@@ -141,13 +141,13 @@
       },
       "sandbox": {
         "file": "arabic-workbook-rtl.postext",
-        "bytes": 180624,
+        "bytes": 180616,
         "keep": "first",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "4304ffbd5b541e37",
+            "hash": "17b60f523042b04a",
             "lines": "1c0a79e69bee4898"
           }
         ]
@@ -410,7 +410,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

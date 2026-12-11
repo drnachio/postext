@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anthology-with-bylines",
-  "sourceHash": "b4561f54cc7ccf9e32793b6625a45fe7ba27ad254d38b7032882e0b826514606",
+  "sourceHash": "85a0dbd02b384c46ac526fc7412d5f68a6e0f317a084252f55268d315b5e0c15",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:30:46.662Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:16:01.797Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.358Z",
   "variants": {
     "en": {
-      "hash8": "9bf69fce",
-      "vdtHash": "c026c2e4b5cc2fefc426f039013e6b82dde107f4",
+      "hash8": "482f3688",
+      "vdtHash": "0886100326c0fb6253d5f697bb29dd9d1cb81d71",
       "timings": {
-        "importMs": 240,
-        "fontsMs": 23,
-        "buildMs": 64,
-        "totalMs": 2304,
+        "importMs": 863,
+        "fontsMs": 61,
+        "buildMs": 75,
+        "totalMs": 2130,
         "builds": 1
       },
       "specimen": {
@@ -76,7 +71,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 70966,
+          "bytes": 71074,
           "alt": "Opening page 3: I On Going a Journey."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 78090,
+          "bytes": 78148,
           "alt": "Page 4."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 80096,
+          "bytes": 80080,
           "alt": "Opening page 5: II Walking."
         },
         {
@@ -109,7 +104,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 129906,
+          "bytes": 131190,
           "alt": "Page 6."
         },
         {
@@ -120,7 +115,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 110664,
+          "bytes": 110706,
           "alt": "Page 7."
         },
         {
@@ -131,7 +126,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 83966,
+          "bytes": 84662,
           "alt": "Opening page 8: III Walking Tours."
         },
         {
@@ -142,7 +137,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 70124,
+          "bytes": 70268,
           "alt": "Page 9."
         }
       ],
@@ -187,7 +182,7 @@
         "chapters": [
           {
             "pages": 9,
-            "hash": "75ed40e04292d880",
+            "hash": "2a1d53335c5d7c8d",
             "lines": "0088776d0ba0c35f"
           }
         ]
@@ -418,7 +413,7 @@
         "looseLines": {
           "count": 3,
           "share": 0.0254,
-          "worst": 1.67
+          "worst": 1.66
         },
         "raggedLines": {
           "count": 0
@@ -427,17 +422,22 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 0.93 MB (warning at 0.9 MB for 9 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 0.94 MB (warning at 0.9 MB for 9 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "3 of 118 justified lines (2.5 %) stretch past 1.6× (worst 1.67×); loosest: p. 8 1.67× “turesque, but of certain jolly humours—of the h…”, p. 5 1.64× “tifully derived “from idle people who roved abo…”, p. 6 1.64× “to our desolate kingdoms. If you are ready to l…”"
+            "detail": "3 of 118 justified lines (2.5 %) stretch past 1.6× (worst 1.66×); loosest: p. 8 1.66× “turesque, but of certain jolly humours—of the h…”, p. 5 1.64× “tifully derived “from idle people who roved abo…”, p. 6 1.64× “to our desolate kingdoms. If you are ready to l…”"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

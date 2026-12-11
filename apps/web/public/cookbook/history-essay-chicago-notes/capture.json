@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "history-essay-chicago-notes",
-  "sourceHash": "25bda2844c4261c8eb0818feb458e2db58a0250b25db4a79b1a4e4e0dc4391f9",
+  "sourceHash": "97b6ec2ef24b3d419782a0860db1c7d91a85345bb1024aa63508d5d4e9ee637c",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:51:48.449Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:14:29.695Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.116Z",
   "variants": {
     "en": {
-      "hash8": "8a0bcadb",
-      "vdtHash": "29dc13684bb9eef8be48a4f8f1737f725d48bb80",
+      "hash8": "50828354",
+      "vdtHash": "39efd375c0d0518958323daa1d8de3b9d02cb45e",
       "timings": {
-        "importMs": 717,
-        "fontsMs": 46,
-        "buildMs": 607,
-        "totalMs": 2162,
+        "importMs": 1407,
+        "fontsMs": 33,
+        "buildMs": 434,
+        "totalMs": 3555,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 90254,
+          "bytes": 90222,
           "alt": "Opening page 1: Railway Time: How British Towns Came to Keep London’s Hour."
         },
         {
@@ -66,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 155720,
+          "bytes": 155682,
           "alt": "Page 2: THE COMPANIES DECIDE."
         },
         {
@@ -77,7 +71,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 152204,
+          "bytes": 152374,
           "alt": "Page 3: THE TOWNS HESITATE."
         },
         {
@@ -88,7 +82,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 126536,
+          "bytes": 126208,
           "alt": "Page 4: A SETTLEMENT, NOT A CONQUEST."
         }
       ],
@@ -120,17 +114,17 @@
       },
       "pdf": {
         "file": "history-essay-chicago-notes.pdf",
-        "bytes": 85234,
+        "bytes": 81970,
         "pages": 4
       },
       "sandbox": {
         "file": "history-essay-chicago-notes.postext",
-        "bytes": 21853,
+        "bytes": 21854,
         "folio": "d7c0312b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2ac217dfdda407c9",
+            "hash": "1c93064cbf21bb2c",
             "lines": "24c9fe0d2e670d1f"
           }
         ]
@@ -336,6 +330,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -344,13 +353,13 @@
       }
     },
     "es": {
-      "hash8": "0acd44cf",
-      "vdtHash": "cdb0858bde029b74174a89d7792780e840664c28",
+      "hash8": "71f04718",
+      "vdtHash": "80ec02e0495123c0b72f8c615dee2a8708b52deb",
       "timings": {
-        "importMs": 960,
-        "fontsMs": 38,
-        "buildMs": 569,
-        "totalMs": 2440,
+        "importMs": 1304,
+        "fontsMs": 36,
+        "buildMs": 435,
+        "totalMs": 3522,
         "builds": 1
       },
       "specimen": {
@@ -382,7 +391,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 96586,
+          "bytes": 96492,
           "alt": "Página de apertura 1: La hora del ferrocarril: cómo las ciudades británicas adoptaron la hora de Londres."
         },
         {
@@ -393,7 +402,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 152032,
+          "bytes": 152236,
           "alt": "Página 2: LAS COMPAÑÍAS DECIDEN."
         },
         {
@@ -404,7 +413,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 144194,
+          "bytes": 144176,
           "alt": "Página 3: LAS CIUDADES DUDAN."
         },
         {
@@ -415,7 +424,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 131406,
+          "bytes": 131374,
           "alt": "Página 4: UN ACUERDO, NO UNA CONQUISTA."
         }
       ],
@@ -447,17 +456,17 @@
       },
       "pdf": {
         "file": "history-essay-chicago-notes.pdf",
-        "bytes": 89691,
+        "bytes": 85873,
         "pages": 4
       },
       "sandbox": {
         "file": "history-essay-chicago-notes.postext",
-        "bytes": 22414,
+        "bytes": 22412,
         "folio": "d7c0312b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "c6e25bb6d771e276",
+            "hash": "dfea03f4adcd2e46",
             "lines": "5a81e077101cba91"
           }
         ]
@@ -662,6 +671,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

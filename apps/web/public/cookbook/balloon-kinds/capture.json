@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "balloon-kinds",
-  "sourceHash": "4282cf554706ad177a0ba4f2bedc7346435e36440b19d05778bdb74cba3c5044",
+  "sourceHash": "06ee97a9d8c080265b023fc59b657efb4946f7b65bb2aea26c84a336cc89b246",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:38:22.070Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:39.606Z",
   "variants": {
     "en": {
-      "hash8": "b06ad690",
-      "vdtHash": "741e9ba1b4cbefe7456e18ce8a09307b09fc17cb",
+      "hash8": "262395ca",
+      "vdtHash": "52a9bd69b8d933656c009e9d44066c66f9a456b7",
       "timings": {
-        "importMs": 618,
-        "fontsMs": 1221,
-        "buildMs": 621,
-        "totalMs": 3160,
+        "importMs": 841,
+        "fontsMs": 1069,
+        "buildMs": 809,
+        "totalMs": 3874,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78882,
+          "bytes": 78784,
           "alt": "Opening page 1: Lettering style sheet."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 258872,
+          "bytes": 258936,
           "alt": "Page 2."
         }
       ],
@@ -88,16 +88,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 994227,
+        "bytes": 992791,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975840,
+        "bytes": 975876,
         "chapters": [
           {
             "pages": 2,
-            "hash": "f780b7556ecc471f",
+            "hash": "4039c598932daac0",
             "lines": "461fa9c1dd00a163"
           }
         ]
@@ -308,7 +308,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -324,13 +329,13 @@
       }
     },
     "es": {
-      "hash8": "a1003e73",
-      "vdtHash": "7e8ad8cefc2dbcf233e8d2ef02662fe7c05cc0ac",
+      "hash8": "dc961533",
+      "vdtHash": "4a939bfe10520d92d8289985bf074af5b1b87dc5",
       "timings": {
-        "importMs": 227,
-        "fontsMs": 139,
-        "buildMs": 595,
-        "totalMs": 1556,
+        "importMs": 795,
+        "fontsMs": 257,
+        "buildMs": 768,
+        "totalMs": 3109,
         "builds": 1
       },
       "specimen": {
@@ -362,7 +367,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 88882,
+          "bytes": 88860,
           "alt": "Página de apertura 1: Hoja de estilo de rotulación."
         },
         {
@@ -401,16 +406,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 996726,
+        "bytes": 995163,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975968,
+        "bytes": 975984,
         "chapters": [
           {
             "pages": 2,
-            "hash": "f9dd289354ac6185",
+            "hash": "a5c544fd95a60f2d",
             "lines": "29554c9c7b47b9b4"
           }
         ]
@@ -611,7 +616,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -627,13 +637,13 @@
       }
     },
     "ca": {
-      "hash8": "92af8aaa",
-      "vdtHash": "09fd22eaefd8eb692bf193bebcd0d01a123efebb",
+      "hash8": "6bcf7275",
+      "vdtHash": "ddb6f8416283788d690ef915d34b53c16f3b372b",
       "timings": {
-        "importMs": 317,
-        "fontsMs": 324,
-        "buildMs": 628,
-        "totalMs": 1879,
+        "importMs": 1040,
+        "fontsMs": 573,
+        "buildMs": 750,
+        "totalMs": 3663,
         "builds": 1
       },
       "specimen": {
@@ -665,7 +675,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 83818,
+          "bytes": 83846,
           "alt": "Pàgina d'obertura 1: Full d’estil de retolació."
         },
         {
@@ -676,7 +686,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 257496,
+          "bytes": 257510,
           "alt": "Pàgina 2."
         }
       ],
@@ -704,16 +714,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 995521,
+        "bytes": 994068,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975987,
+        "bytes": 976067,
         "chapters": [
           {
             "pages": 2,
-            "hash": "7995c78590c9ccdf",
+            "hash": "0a3049a7200214bd",
             "lines": "abf91b4b30ebd4ef"
           }
         ]
@@ -914,7 +924,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -930,13 +945,13 @@
       }
     },
     "zh": {
-      "hash8": "c30cd78d",
-      "vdtHash": "02e5a8ee76524e8a91aa39fea941e73407d85a34",
+      "hash8": "dbb33de5",
+      "vdtHash": "7ac08d4355e048974b9e0fdfccd6c02aeafca70d",
       "timings": {
-        "importMs": 4081,
-        "fontsMs": 1503,
-        "buildMs": 613,
-        "totalMs": 6978,
+        "importMs": 917,
+        "fontsMs": 3542,
+        "buildMs": 642,
+        "totalMs": 6057,
         "builds": 1
       },
       "specimen": {
@@ -968,7 +983,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 75548,
+          "bytes": 75596,
           "alt": "章首页，第 1 页：嵌字样式表。"
         },
         {
@@ -979,7 +994,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 256612,
+          "bytes": 256626,
           "alt": "第 2 页。"
         }
       ],
@@ -1007,16 +1022,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 1027245,
+        "bytes": 1026685,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 976075,
+        "bytes": 976165,
         "chapters": [
           {
             "pages": 2,
-            "hash": "de70035681cc67c0",
+            "hash": "552d7a7d0f39e01d",
             "lines": "125a59f90eea34fd"
           }
         ]
@@ -1218,7 +1233,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1234,13 +1254,13 @@
       }
     },
     "ar": {
-      "hash8": "e61d2393",
-      "vdtHash": "a870ac09f3f2185d37a16e9f3092e5324fa5dc32",
+      "hash8": "910ff3b8",
+      "vdtHash": "364c61ee0393cc30228804b2f0cfbb135660cebf",
       "timings": {
-        "importMs": 355,
-        "fontsMs": 123,
-        "buildMs": 631,
-        "totalMs": 1742,
+        "importMs": 1341,
+        "fontsMs": 548,
+        "buildMs": 808,
+        "totalMs": 3510,
         "builds": 1
       },
       "specimen": {
@@ -1272,7 +1292,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 79706,
+          "bytes": 79696,
           "alt": "صفحة الافتتاح ١: دليل أسلوب كتابة الحوار."
         },
         {
@@ -1283,7 +1303,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 255458,
+          "bytes": 255572,
           "alt": "الصفحة ٢."
         }
       ],
@@ -1312,16 +1332,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 1014110,
+        "bytes": 1012471,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975879,
+        "bytes": 975899,
         "chapters": [
           {
             "pages": 2,
-            "hash": "a7213d8dff75b88b",
+            "hash": "88a02910896ac864",
             "lines": "857c6a18d0b19054"
           }
         ]
@@ -1525,7 +1545,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1541,13 +1566,13 @@
       }
     },
     "ja": {
-      "hash8": "f65e3397",
-      "vdtHash": "41518f203a00e43b2c469f8d04c3b5a29b3ece25",
+      "hash8": "0cc83d01",
+      "vdtHash": "d1afbbda434f591abb2fc44e33fed5db85b832f7",
       "timings": {
-        "importMs": 239,
-        "fontsMs": 396,
-        "buildMs": 434,
-        "totalMs": 1813,
+        "importMs": 1341,
+        "fontsMs": 3797,
+        "buildMs": 555,
+        "totalMs": 7242,
         "builds": 1
       },
       "specimen": {
@@ -1579,7 +1604,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 86486,
+          "bytes": 86500,
           "alt": "章扉、1ページ：写植スタイルシート。"
         },
         {
@@ -1590,7 +1615,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 247934,
+          "bytes": 247862,
           "alt": "2ページ。"
         }
       ],
@@ -1619,16 +1644,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 1059391,
+        "bytes": 1058364,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975885,
+        "bytes": 975955,
         "chapters": [
           {
             "pages": 2,
-            "hash": "cfcfc46fc60ad755",
+            "hash": "d92640d230fcf51a",
             "lines": "a03f8da31159196b"
           }
         ]
@@ -1831,7 +1856,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1847,13 +1877,13 @@
       }
     },
     "pt": {
-      "hash8": "b854ba9a",
-      "vdtHash": "ff3577f055a081d8454805278da37a8ca13309b1",
+      "hash8": "3475c405",
+      "vdtHash": "b126484422d4f263f95ba4b8b25c79c72513b3a9",
       "timings": {
-        "importMs": 371,
-        "fontsMs": 155,
-        "buildMs": 662,
-        "totalMs": 1856,
+        "importMs": 790,
+        "fontsMs": 643,
+        "buildMs": 903,
+        "totalMs": 3977,
         "builds": 1
       },
       "specimen": {
@@ -1885,7 +1915,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 91572,
+          "bytes": 91554,
           "alt": "Página de abertura 1: Folha de estilo de letreiramento."
         },
         {
@@ -1896,7 +1926,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 257276,
+          "bytes": 257292,
           "alt": "Página 2."
         }
       ],
@@ -1924,16 +1954,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 996099,
+        "bytes": 994809,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975915,
+        "bytes": 975925,
         "chapters": [
           {
             "pages": 2,
-            "hash": "013c8101e665796d",
+            "hash": "01f188836d21c205",
             "lines": "0fd5a2f1ae127e0b"
           }
         ]
@@ -2134,7 +2164,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2150,13 +2185,13 @@
       }
     },
     "fr": {
-      "hash8": "27adf536",
-      "vdtHash": "30e4c8274b6afd5580d3ec1e7f53e5178acb6691",
+      "hash8": "27bb22be",
+      "vdtHash": "93281b549333377ac121f7c38a1c8b3980aa3779",
       "timings": {
-        "importMs": 261,
-        "fontsMs": 128,
-        "buildMs": 617,
-        "totalMs": 1765,
+        "importMs": 1245,
+        "fontsMs": 416,
+        "buildMs": 875,
+        "totalMs": 3702,
         "builds": 1
       },
       "specimen": {
@@ -2188,7 +2223,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 92564,
+          "bytes": 92502,
           "alt": "Page d’ouverture 1 : Feuille de style du lettrage."
         },
         {
@@ -2199,7 +2234,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 258604,
+          "bytes": 258650,
           "alt": "Page 2."
         }
       ],
@@ -2227,16 +2262,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 996282,
+        "bytes": 994864,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 976071,
+        "bytes": 975823,
         "chapters": [
           {
             "pages": 2,
-            "hash": "2880e70565f18e53",
+            "hash": "91de9a4e26765b6e",
             "lines": "536401a958f868a3"
           }
         ]
@@ -2437,7 +2472,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2453,13 +2493,13 @@
       }
     },
     "de": {
-      "hash8": "d493a806",
-      "vdtHash": "2be0737335ab3fc13d039c6e33613bbaf5b5d53a",
+      "hash8": "ed81f15d",
+      "vdtHash": "e8a58adf88da64954daab4bb6a93f52d5ca389f3",
       "timings": {
-        "importMs": 225,
-        "fontsMs": 308,
-        "buildMs": 578,
-        "totalMs": 1690,
+        "importMs": 1423,
+        "fontsMs": 248,
+        "buildMs": 771,
+        "totalMs": 3286,
         "builds": 1
       },
       "specimen": {
@@ -2491,7 +2531,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 94196,
+          "bytes": 94202,
           "alt": "Kapitelauftakt, Seite 1: Lettering-Musterblatt."
         },
         {
@@ -2502,7 +2542,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 260766,
+          "bytes": 260826,
           "alt": "Seite 2."
         }
       ],
@@ -2530,16 +2570,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 996533,
+        "bytes": 994967,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 976036,
+        "bytes": 976088,
         "chapters": [
           {
             "pages": 2,
-            "hash": "82f1cc0a2f7f5af0",
+            "hash": "c4c87987746f6e77",
             "lines": "eaac9434129d3da0"
           }
         ]
@@ -2740,7 +2780,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2756,13 +2801,13 @@
       }
     },
     "it": {
-      "hash8": "9ab7714a",
-      "vdtHash": "3d507e955e2df396355fedccf254c66e38fcf3aa",
+      "hash8": "8b059bf9",
+      "vdtHash": "dd9c9bf76075fd65405e5882d3c2ed020fa6763b",
       "timings": {
-        "importMs": 250,
-        "fontsMs": 154,
-        "buildMs": 813,
-        "totalMs": 1848,
+        "importMs": 677,
+        "fontsMs": 1121,
+        "buildMs": 919,
+        "totalMs": 3641,
         "builds": 1
       },
       "specimen": {
@@ -2794,7 +2839,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 92880,
+          "bytes": 92856,
           "alt": "Pagina d’apertura 1: Foglio di stile del lettering."
         },
         {
@@ -2805,7 +2850,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 257882,
+          "bytes": 258060,
           "alt": "Pagina 2."
         }
       ],
@@ -2833,16 +2878,16 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 994468,
+        "bytes": 993005,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975947,
+        "bytes": 975909,
         "chapters": [
           {
             "pages": 2,
-            "hash": "553f2829ef511bc9",
+            "hash": "863ded89995b3d97",
             "lines": "99bb4e58587de1c6"
           }
         ]
@@ -3043,7 +3088,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

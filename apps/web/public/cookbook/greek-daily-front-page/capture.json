@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "greek-daily-front-page",
-  "sourceHash": "6633df9866ac98d908786c93b8830693f9ee3cec10af1b74e92ca5b77c2c887a",
+  "sourceHash": "7205045b5172a91c7f7664161ad5fb2f3901a4891fe6e4c1f328b411ead441ac",
   "engine": {
-    "postext": "1.99.1",
-    "postextPdf": "1.99.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.88",
-  "capturedAt": "2026-11-29T19:51:20.297Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:51.634Z",
   "variants": {
     "en": {
-      "hash8": "a90d97d9",
-      "vdtHash": "7593cd83ddae18a3c75df30cc9554ede81928389",
+      "hash8": "c5b1843b",
+      "vdtHash": "b0bc044bc7935e2712eeda477a1454e55c4cc50f",
       "timings": {
-        "importMs": 837,
+        "importMs": 3850,
         "fontsMs": 29,
-        "buildMs": 137,
-        "totalMs": 1964,
+        "buildMs": 156,
+        "totalMs": 7202,
         "builds": 1
       },
       "specimen": {
@@ -52,7 +52,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 147438,
+          "bytes": 147486,
           "alt": "Opening page 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
         }
       ],
@@ -76,17 +76,17 @@
       },
       "pdf": {
         "file": "greek-daily-front-page.pdf",
-        "bytes": 69756,
+        "bytes": 66972,
         "pages": 1
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 44775,
+        "bytes": 44782,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 1,
-            "hash": "d865368fad884727",
+            "hash": "aa832adfdea0bf87",
             "lines": "15f8e72c6345bcb6"
           }
         ]
@@ -354,6 +354,16 @@
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, el"
@@ -367,13 +377,13 @@
       }
     },
     "es": {
-      "hash8": "b6d187c9",
-      "vdtHash": "fa006c50cca797ea8d043f010a64581abac83a9e",
+      "hash8": "bb9fa6e0",
+      "vdtHash": "a2b24a959de7eb8ba608cc60a5551fc882bff224",
       "timings": {
-        "importMs": 846,
-        "fontsMs": 28,
-        "buildMs": 138,
-        "totalMs": 1888,
+        "importMs": 2552,
+        "fontsMs": 27,
+        "buildMs": 119,
+        "totalMs": 4343,
         "builds": 1
       },
       "specimen": {
@@ -408,7 +418,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 147752,
+          "bytes": 147796,
           "alt": "Página de apertura 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
         }
       ],
@@ -432,17 +442,17 @@
       },
       "pdf": {
         "file": "greek-daily-front-page.pdf",
-        "bytes": 69590,
+        "bytes": 66812,
         "pages": 1
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 44787,
+        "bytes": 44793,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 1,
-            "hash": "6d781539b8147779",
+            "hash": "3b3fd2dabb9781e2",
             "lines": "fcea7d90dfd45dbe"
           }
         ]
@@ -710,6 +720,16 @@
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, el"
@@ -723,13 +743,13 @@
       }
     },
     "el": {
-      "hash8": "edd8ff2f",
-      "vdtHash": "77d055765bd32e9ff707e41aff785bc0b83f9906",
+      "hash8": "01de5ff5",
+      "vdtHash": "fcaf0e9ca3b941e61c016703c4ca12e50a74c6c2",
       "timings": {
-        "importMs": 950,
+        "importMs": 2455,
         "fontsMs": 27,
-        "buildMs": 137,
-        "totalMs": 1934,
+        "buildMs": 118,
+        "totalMs": 4138,
         "builds": 1
       },
       "specimen": {
@@ -764,7 +784,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149260,
+          "bytes": 149344,
           "alt": "Εναρκτήρια σελίδα 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
         }
       ],
@@ -788,17 +808,17 @@
       },
       "pdf": {
         "file": "greek-daily-front-page.pdf",
-        "bytes": 69281,
+        "bytes": 66465,
         "pages": 1
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 44780,
+        "bytes": 44786,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 1,
-            "hash": "188320fee8db4042",
+            "hash": "0d6b2652d27e4256",
             "lines": "e4c06634b902c514"
           }
         ]
@@ -1064,6 +1084,16 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

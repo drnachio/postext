@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "atlas-map-sheet",
-  "sourceHash": "0f2fe35571adc8b5e130e18f79e879d2e57d641a904e2a72847c7a34032e01e6",
+  "sourceHash": "f2037b400ebdc58c500cdd08912b100cd7a378164476faa91254186927270a31",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:30:46.682Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:29:29.349Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:38.238Z",
   "variants": {
     "en": {
-      "hash8": "da6aae7b",
-      "vdtHash": "f72f19ab5bbd43934956780cd70f644ab365a901",
+      "hash8": "05df692b",
+      "vdtHash": "c17cd8b963e659dfc5057ea93f65325737298071",
       "timings": {
-        "importMs": 159,
-        "fontsMs": 792,
-        "buildMs": 77,
-        "totalMs": 1938,
+        "importMs": 529,
+        "fontsMs": 1023,
+        "buildMs": 94,
+        "totalMs": 4002,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 75216,
+          "bytes": 75164,
           "alt": "Opening page 1: The islands and their waters. Map 1. The islands: relief and roads."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 134040,
+          "bytes": 134032,
           "alt": "Page 2: The north end of Brannay. Map 2. The north end of Brannay · Map 3. Kirkwick harbour."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1304,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 56948,
+          "bytes": 56988,
           "alt": "Page 3. Map 4. The islands and their approaches, with the gazetteer’s grid."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1304,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 69322,
+          "bytes": 69332,
           "alt": "Page 4: Finding a place. Table 1. Gazetteer of the numbered places."
         }
       ],
@@ -120,12 +115,12 @@
       },
       "sandbox": {
         "file": "atlas-map-sheet.postext",
-        "bytes": 517349,
+        "bytes": 517338,
         "folio": "415ce2a3",
         "chapters": [
           {
             "pages": 4,
-            "hash": "b8bccd283df703a0",
+            "hash": "c92723cf01d84c83",
             "lines": "378b45c8c0a1dff0"
           }
         ]
@@ -368,7 +363,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -379,13 +384,13 @@
       }
     },
     "es": {
-      "hash8": "66b996ad",
-      "vdtHash": "5ba6ab722b92c3720a9778169d45ee9a8d8a558b",
+      "hash8": "47da3221",
+      "vdtHash": "ac87a08137c13665594fc68b5473bdeee3584dc6",
       "timings": {
-        "importMs": 172,
-        "fontsMs": 795,
-        "buildMs": 61,
-        "totalMs": 1696,
+        "importMs": 848,
+        "fontsMs": 951,
+        "buildMs": 102,
+        "totalMs": 3453,
         "builds": 1
       },
       "specimen": {
@@ -419,7 +424,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78044,
+          "bytes": 78054,
           "alt": "Página de apertura 1: Las islas y sus aguas. Mapa 1. Las islas: relieve y carreteras."
         },
         {
@@ -430,7 +435,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 135444,
+          "bytes": 135400,
           "alt": "Página 2: El extremo norte de Brannay. Mapa 2. El extremo norte de Brannay · Mapa 3. El puerto de Kirkwick."
         },
         {
@@ -441,7 +446,7 @@
           "h": 1304,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 56810,
+          "bytes": 56784,
           "alt": "Página 3. Mapa 4. Las islas y sus accesos, con la cuadrícula del nomenclátor."
         },
         {
@@ -452,7 +457,7 @@
           "h": 1304,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 73378,
+          "bytes": 73376,
           "alt": "Página 4: Cómo encontrar un lugar. Tabla 1. Nomenclátor de los lugares numerados."
         }
       ],
@@ -484,12 +489,12 @@
       },
       "sandbox": {
         "file": "atlas-map-sheet.postext",
-        "bytes": 517512,
+        "bytes": 517515,
         "folio": "415ce2a3",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2a183586f3b112c2",
+            "hash": "b2c567b7062d27f5",
             "lines": "5a243edd9eb6dad1"
           }
         ]
@@ -732,7 +737,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

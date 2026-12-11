@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "stepped-verse-lesenka",
-  "sourceHash": "4bb3930363c93907c4012ad8219ebe8dd59c08184fa3c02675ead6b8789294c6",
+  "sourceHash": "9541064a5ee4fadcbb2ab68bc87732ba32a0b7c3939b36deabe06a253292819f",
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-02T21:35:39.530Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:07.935Z",
   "variants": {
     "en": {
-      "hash8": "1fb3da9a",
-      "vdtHash": "b7fda93172cb74118d33c8220a53efa9709077d4",
+      "hash8": "a056cefe",
+      "vdtHash": "a67bfcfcd9fd782e87dbae5e39767669388b4148",
       "timings": {
-        "importMs": 777,
-        "fontsMs": 26,
-        "buildMs": 50,
-        "totalMs": 1572,
+        "importMs": 2074,
+        "fontsMs": 24,
+        "buildMs": 44,
+        "totalMs": 4290,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38820,
+          "bytes": 38816,
           "alt": "Opening page 1: Стихи о советском паспорте."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 52654,
+          "bytes": 52354,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1529,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 49450,
+          "bytes": 49472,
           "alt": "Page 3."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1529,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 61158,
+          "bytes": 61084,
           "alt": "Page 4."
         }
       ],
@@ -114,12 +114,12 @@
       },
       "sandbox": {
         "file": "stepped-verse-lesenka.postext",
-        "bytes": 17522,
+        "bytes": 17519,
         "folio": "cbf6d711",
         "chapters": [
           {
             "pages": 4,
-            "hash": "f078c1eaeaec9374",
+            "hash": "04ae42cc2b883f8e",
             "lines": "495aa59f69b6f2f7"
           }
         ]
@@ -318,6 +318,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ru"
@@ -331,13 +341,13 @@
       }
     },
     "es": {
-      "hash8": "4446dd14",
-      "vdtHash": "af71e732214e04e1b87202e0449a9f06a4c71c32",
+      "hash8": "13a3e7cb",
+      "vdtHash": "6c40ebbc791be96b5fbb658822a3cede53b8d945",
       "timings": {
-        "importMs": 777,
-        "fontsMs": 27,
+        "importMs": 1621,
+        "fontsMs": 29,
         "buildMs": 46,
-        "totalMs": 1558,
+        "totalMs": 2967,
         "builds": 1
       },
       "specimen": {
@@ -369,7 +379,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38818,
+          "bytes": 38820,
           "alt": "Página de apertura 1: Стихи о советском паспорте."
         },
         {
@@ -380,7 +390,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 52654,
+          "bytes": 52354,
           "alt": "Página 2."
         },
         {
@@ -391,7 +401,7 @@
           "h": 1529,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 49450,
+          "bytes": 49472,
           "alt": "Página 3."
         },
         {
@@ -402,7 +412,7 @@
           "h": 1529,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 60772,
+          "bytes": 60722,
           "alt": "Página 4."
         }
       ],
@@ -434,12 +444,12 @@
       },
       "sandbox": {
         "file": "stepped-verse-lesenka.postext",
-        "bytes": 17462,
+        "bytes": 17473,
         "folio": "cbf6d711",
         "chapters": [
           {
             "pages": 4,
-            "hash": "b208d63f023f45cf",
+            "hash": "803b91ad0fe582c5",
             "lines": "6069088ba1664785"
           }
         ]
@@ -638,6 +648,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ru"
@@ -651,13 +671,13 @@
       }
     },
     "ru": {
-      "hash8": "f6c348b5",
-      "vdtHash": "35b03d9f10219b1053374de53692119bfb9870be",
+      "hash8": "60b8b952",
+      "vdtHash": "e46ae117095c8a108a4854ef265d6e4da1ad8cc0",
       "timings": {
-        "importMs": 780,
-        "fontsMs": 27,
-        "buildMs": 47,
-        "totalMs": 1577,
+        "importMs": 1523,
+        "fontsMs": 24,
+        "buildMs": 42,
+        "totalMs": 2788,
         "builds": 1
       },
       "specimen": {
@@ -700,7 +720,7 @@
           "h": 1529,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 52654,
+          "bytes": 52354,
           "alt": "Страница 2."
         },
         {
@@ -711,7 +731,7 @@
           "h": 1529,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 49450,
+          "bytes": 49472,
           "alt": "Страница 3."
         },
         {
@@ -722,7 +742,7 @@
           "h": 1529,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 60654,
+          "bytes": 60596,
           "alt": "Страница 4."
         }
       ],
@@ -754,12 +774,12 @@
       },
       "sandbox": {
         "file": "stepped-verse-lesenka.postext",
-        "bytes": 17467,
+        "bytes": 17468,
         "folio": "cbf6d711",
         "chapters": [
           {
             "pages": 4,
-            "hash": "a0615ac5809647ef",
+            "hash": "31b1985b46411c59",
             "lines": "65eee0ab11276fb5"
           }
         ]
@@ -957,6 +977,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

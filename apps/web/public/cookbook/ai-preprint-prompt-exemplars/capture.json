@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ai-preprint-prompt-exemplars",
-  "sourceHash": "dd8b700e9f21e2a85ae909cc41b517c95dbe234040b34508140419ed8167255d",
+  "sourceHash": "e7e3b9810b5b93067355d672facc44e1927de2466dff39aa1098c1760681377f",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:17:19.780Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.233Z",
   "variants": {
     "en": {
-      "hash8": "ceee01eb",
-      "vdtHash": "76313d79b1bbb0d20fdbc9b627719899b26335a1",
+      "hash8": "c4aacf1e",
+      "vdtHash": "eb901ec46e24b2233a33e8b5abe9ebc45e65eed3",
       "timings": {
-        "importMs": 3128,
-        "fontsMs": 123,
-        "buildMs": 698,
-        "totalMs": 5004,
+        "importMs": 5015,
+        "fontsMs": 91,
+        "buildMs": 702,
+        "totalMs": 7089,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99012,
+          "bytes": 98946,
           "alt": "Opening page 1: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 227706,
+          "bytes": 227712,
           "alt": "Page 2: 1 Introduction."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1294,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 195352,
+          "bytes": 195422,
           "alt": "Page 3: 3 Arithmetic Reasoning. Figure 2. PaLM 540B uses chain-of-thought prompting to achieve new state-of-the-art performance on the GSM8K benchmark of math word problems. Finetuned GPT-3 and prior best are from Cobbe et al. (2021)."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1294,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 155170,
+          "bytes": 155428,
           "alt": "Page 4: 4 Commonsense Reasoning. Figure 4. Chain-of-thought prompting enables large language models to solve challenging math problems. Notably, chain-of-thought reasoning is an emergent ability of increasing model scale. Prior best numbers are from Cobbe et al. (2021) for GSM…"
         },
         {
@@ -95,7 +95,7 @@
           "h": 1294,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 153444,
+          "bytes": 153450,
           "alt": "Page 5: 5 Symbolic Reasoning. Table 2. Standard prompting versus chain of thought prompting on five arithmetic reasoning benchmarks. Note that chain of thought prompting is an emergent ability of model scale—it does not positively impact performance until used with a model of…"
         },
         {
@@ -106,7 +106,7 @@
           "h": 1294,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 214098,
+          "bytes": 214028,
           "alt": "Page 6: 6 Discussion."
         },
         {
@@ -117,7 +117,7 @@
           "h": 1294,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 179394,
+          "bytes": 179284,
           "alt": "Page 7: References."
         }
       ],
@@ -153,17 +153,17 @@
       },
       "pdf": {
         "file": "ai-preprint-prompt-exemplars.pdf",
-        "bytes": 255800,
+        "bytes": 232830,
         "pages": 7
       },
       "sandbox": {
         "file": "ai-preprint-prompt-exemplars.postext",
-        "bytes": 153412,
+        "bytes": 153428,
         "folio": "055119a2",
         "chapters": [
           {
             "pages": 7,
-            "hash": "4710ab8c12192fe8",
+            "hash": "c69dc5fd33dcfec9",
             "lines": "111f4d31822b33cd"
           }
         ]
@@ -550,6 +550,11 @@
             "check": "C20",
             "severity": "warn",
             "detail": "the edition's images weigh 1.32 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

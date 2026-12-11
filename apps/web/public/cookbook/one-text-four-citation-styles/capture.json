@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "one-text-four-citation-styles",
-  "sourceHash": "6596356e4caf53b338c6594cdf3ed26de544cfe63242424db80f56c8d3e20dbf",
+  "sourceHash": "249a8cbf841f1da99fe2d689b2d4e104233c503b984522653c894ffba774e0ee",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:39:33.893Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:15:10.780Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.490Z",
   "variants": {
     "en": {
-      "hash8": "c2c11619",
-      "vdtHash": "178a19ff9c1a2e821bb2cb07aae401ab53b81e1c",
+      "hash8": "a616d6a7",
+      "vdtHash": "19afce95cce237c4b63d6567876898d973c34e34",
       "timings": {
-        "importMs": 285,
-        "fontsMs": 6,
-        "buildMs": 271,
-        "totalMs": 1794,
+        "importMs": 1659,
+        "fontsMs": 9,
+        "buildMs": 258,
+        "totalMs": 3387,
         "builds": 4
       },
       "specimen": {
@@ -53,7 +48,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 141084,
+          "bytes": 141120,
           "alt": "Opening page 1: The page that is not seen."
         },
         {
@@ -64,7 +59,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 145436,
+          "bytes": 145314,
           "alt": "Opening page 1: The page that is not seen."
         },
         {
@@ -75,7 +70,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 138594,
+          "bytes": 138658,
           "alt": "Opening page 1: The page that is not seen."
         },
         {
@@ -86,7 +81,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 145006,
+          "bytes": 143194,
           "alt": "Opening page 1: The page that is not seen."
         }
       ],
@@ -114,314 +109,15 @@
       },
       "sandbox": {
         "file": "one-text-four-citation-styles.postext",
-        "bytes": 19303,
+        "bytes": 19307,
         "folio": "973c2e27",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "7013988137bce1d3",
+            "hash": "ef02e3026649d006",
             "lines": "338bdb6d6ba35125"
-          }
-        ]
-      },
-      "detected": {
-        "apis": [
-          "LOCALES",
-          "STYLES",
-          "buildDocumentWithFonts",
-          "createCiteprocEngine",
-          "registerCitationEngine",
-          "renderPageToCanvas"
-        ],
-        "configKeys": [
-          "bodyText",
-          "bodyText.avoidOrphans",
-          "bodyText.avoidRunts",
-          "bodyText.avoidWidows",
-          "bodyText.boldColor",
-          "bodyText.color",
-          "bodyText.firstLineIndent",
-          "bodyText.fontFamily",
-          "bodyText.fontSize",
-          "bodyText.hyphenation",
-          "bodyText.hyphenation.enabled",
-          "bodyText.indentAfterHeading",
-          "bodyText.italicColor",
-          "bodyText.lineHeight",
-          "bodyText.optimalLineBreaking",
-          "bodyText.referenceColor",
-          "bodyText.textAlign",
-          "checks",
-          "checks.contentInConfig",
-          "checks.contentInConfig.allow",
-          "citations",
-          "citations.bibliography",
-          "citations.bibliography.doi",
-          "citations.bibliography.entrySpacing",
-          "citations.bibliography.fontSize",
-          "citations.bibliography.hangingIndent",
-          "citations.bibliography.labelWidth",
-          "citations.bibliography.lineHeight",
-          "citations.hyphenateNames",
-          "citations.link",
-          "citations.style",
-          "colorPalette",
-          "colorPalette[].id",
-          "colorPalette[].name",
-          "colorPalette[].value",
-          "footer",
-          "footer.elements",
-          "footer.elements[].color",
-          "footer.elements[].content",
-          "footer.elements[].fontFamily",
-          "footer.elements[].fontSize",
-          "footer.elements[].id",
-          "footer.elements[].kind",
-          "footer.elements[].placement",
-          "header",
-          "header.elements",
-          "headings",
-          "headings.color",
-          "headings.fontFamily",
-          "headings.levels",
-          "headings.levels[].advancedDesign",
-          "headings.levels[].breakBefore",
-          "headings.levels[].level",
-          "layout",
-          "layout.layoutType",
-          "locale",
-          "page",
-          "page.dpi",
-          "page.height",
-          "page.margins",
-          "page.margins.bottom",
-          "page.margins.left",
-          "page.margins.right",
-          "page.margins.top",
-          "page.sizePreset",
-          "page.width"
-        ],
-        "configSections": [
-          "bodyText",
-          "checks",
-          "citations",
-          "colorPalette",
-          "footer",
-          "header",
-          "headings",
-          "layout",
-          "locale",
-          "page"
-        ],
-        "configLeaves": 133,
-        "designElements": 5,
-        "directives": [
-          ":::references"
-        ],
-        "inline": [
-          "{attrs}"
-        ],
-        "resources": {
-          "svg": 0,
-          "bitmap": 0,
-          "table": 0
-        },
-        "fonts": [
-          {
-            "family": "Source Sans 3",
-            "weight": 400,
-            "style": "normal"
-          },
-          {
-            "family": "Source Sans 3",
-            "weight": 600,
-            "style": "normal"
-          },
-          {
-            "family": "Source Serif 4",
-            "weight": 400,
-            "style": "italic"
-          },
-          {
-            "family": "Source Serif 4",
-            "weight": 400,
-            "style": "normal"
-          },
-          {
-            "family": "Source Serif 4",
-            "weight": 600,
-            "style": "normal"
-          },
-          {
-            "family": "Source Serif 4",
-            "weight": 700,
-            "style": "normal"
-          }
-        ],
-        "features": [
-          "citation-styles",
-          "generated-bibliography",
-          "heading-attributes",
-          "opener-design"
-        ],
-        "suggestedLevel": 2
-      },
-      "diagnostics": {
-        "converged": true,
-        "iterationCount": 1,
-        "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 1.68
-        },
-        "raggedLines": {
-          "count": 0
-        },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
-        "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 4 −5‰ “LUPTON, Ellen, 2010. Thinking with Type. 2. New …”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "capture.sandbox keeps build 1 of 4; build 2 (The page that is not seen), build 3 (The page that is not seen) and build 4 (The page that is not seen) left out (another configuration)"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "continuation carried as the bundle's start: pageIndexOffset"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: en, es"
-          }
-        ]
-      }
-    },
-    "es": {
-      "hash8": "5eb1e100",
-      "vdtHash": "b52aefae7a2325712114cbd2adba2a44ecfb222c",
-      "timings": {
-        "importMs": 349,
-        "fontsMs": 6,
-        "buildMs": 261,
-        "totalMs": 1741,
-        "builds": 4
-      },
-      "specimen": {
-        "trimMm": [
-          155,
-          235
-        ],
-        "dpi": 150,
-        "layoutType": "single",
-        "mirror": false,
-        "body": {
-          "family": "Source Serif 4",
-          "sizePt": 10,
-          "leadingPt": 14
-        },
-        "families": [
-          "Source Sans 3",
-          "Source Serif 4"
-        ],
-        "pages": 4,
-        "ownLines": 116
-      },
-      "pages": [
-        {
-          "n": 1,
-          "label": "1",
-          "role": "opener",
-          "w": 1000,
-          "h": 1516,
-          "file": "p01.webp",
-          "strip": "p01.s.webp",
-          "bytes": 146208,
-          "alt": "Página de apertura 1: La página que no se ve."
-        },
-        {
-          "n": 2,
-          "label": "1",
-          "role": "opener",
-          "w": 1000,
-          "h": 1516,
-          "file": "p02.webp",
-          "strip": "p02.s.webp",
-          "bytes": 150862,
-          "alt": "Página de apertura 1: La página que no se ve."
-        },
-        {
-          "n": 3,
-          "label": "1",
-          "role": "opener",
-          "w": 1000,
-          "h": 1516,
-          "file": "p03.webp",
-          "strip": "p03.s.webp",
-          "bytes": 144750,
-          "alt": "Página de apertura 1: La página que no se ve."
-        },
-        {
-          "n": 4,
-          "label": "1",
-          "role": "opener",
-          "w": 1000,
-          "h": 1516,
-          "file": "p04.webp",
-          "strip": "p04.s.webp",
-          "bytes": 150008,
-          "alt": "Página de apertura 1: La página que no se ve."
-        }
-      ],
-      "spreads": [
-        [
-          0,
-          1
-        ],
-        [
-          2,
-          3
-        ]
-      ],
-      "card": {
-        "file": "card.webp",
-        "file480": "card.480.webp",
-        "w": 960,
-        "h": 720,
-        "mode": "page"
-      },
-      "og": {
-        "file": "og.jpg",
-        "w": 580,
-        "h": 622
-      },
-      "sandbox": {
-        "file": "one-text-four-citation-styles.postext",
-        "bytes": 19948,
-        "folio": "973c2e27",
-        "keep": "first",
-        "pages": 1,
-        "chapters": [
-          {
-            "pages": 1,
-            "hash": "9dc06166593f0e08",
-            "lines": "b58c2616975113ac"
           }
         ]
       },
@@ -578,11 +274,325 @@
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 4 −5‰ “LUPTON, Ellen, 2010. Thinking with Type. 2. New …”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "capture.sandbox keeps build 1 of 4; build 2 (The page that is not seen), build 3 (The page that is not seen) and build 4 (The page that is not seen) left out (another configuration)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "continuation carried as the bundle's start: pageIndexOffset"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "3f1ffc30",
+      "vdtHash": "99fb2883c0d943fc60636aec4682c8dd7a04b7e3",
+      "timings": {
+        "importMs": 1112,
+        "fontsMs": 6,
+        "buildMs": 249,
+        "totalMs": 3099,
+        "builds": 4
+      },
+      "specimen": {
+        "trimMm": [
+          155,
+          235
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": false,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 10,
+          "leadingPt": 14
+        },
+        "families": [
+          "Source Sans 3",
+          "Source Serif 4"
+        ],
+        "pages": 4,
+        "ownLines": 116
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1516,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 146262,
+          "alt": "Página de apertura 1: La página que no se ve."
+        },
+        {
+          "n": 2,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1516,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 150844,
+          "alt": "Página de apertura 1: La página que no se ve."
+        },
+        {
+          "n": 3,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1516,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 144832,
+          "alt": "Página de apertura 1: La página que no se ve."
+        },
+        {
+          "n": 4,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1516,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 149660,
+          "alt": "Página de apertura 1: La página que no se ve."
+        }
+      ],
+      "spreads": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "one-text-four-citation-styles.postext",
+        "bytes": 19970,
+        "folio": "973c2e27",
+        "keep": "first",
+        "pages": 1,
+        "chapters": [
+          {
+            "pages": 1,
+            "hash": "7ed36f0b4be0d291",
+            "lines": "b58c2616975113ac"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "LOCALES",
+          "STYLES",
+          "buildDocumentWithFonts",
+          "createCiteprocEngine",
+          "registerCitationEngine",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "checks",
+          "checks.contentInConfig",
+          "checks.contentInConfig.allow",
+          "citations",
+          "citations.bibliography",
+          "citations.bibliography.doi",
+          "citations.bibliography.entrySpacing",
+          "citations.bibliography.fontSize",
+          "citations.bibliography.hangingIndent",
+          "citations.bibliography.labelWidth",
+          "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
+          "citations.link",
+          "citations.style",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "checks",
+          "citations",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 133,
+        "designElements": 5,
+        "directives": [
+          ":::references"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "citation-styles",
+          "generated-bibliography",
+          "heading-attributes",
+          "opener-design"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.66
+        },
+        "raggedLines": {
+          "count": 0
+        },
         "findings": [
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -593,6 +603,11 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

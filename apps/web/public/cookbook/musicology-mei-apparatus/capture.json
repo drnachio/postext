@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "musicology-mei-apparatus",
-  "sourceHash": "ef0b05c44ca81af38690dd9085383fcded3a41e3629d09b69bb289988e8efb96",
+  "sourceHash": "b815426c85f5d608434eb30bcf1a2be4545d8101571aac9b6cf121855b28fdd4",
   "engine": {
-    "postext": "1.66.0",
-    "postextPdf": "1.66.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-11-01T11:24:04.379Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.648Z",
   "variants": {
     "en": {
-      "hash8": "8dbc9a2c",
-      "vdtHash": "9c5d08d43024ea72a99d7f40916b2d1c672b98ab",
+      "hash8": "326c15a1",
+      "vdtHash": "df342fa69b44b317124a0b8790487554222b30b8",
       "timings": {
-        "importMs": 1548,
-        "fontsMs": 1042,
-        "buildMs": 30,
-        "totalMs": 3787,
+        "importMs": 750,
+        "fontsMs": 699,
+        "buildMs": 22,
+        "totalMs": 3903,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 128396,
+          "bytes": 128364,
           "alt": "Opening page 1: The Reading Rota and Its Editors."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122498,
+          "bytes": 122480,
           "alt": "Page 2: The first phrase and a corrected note."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 107598,
+          "bytes": 106974,
           "alt": "Page 3: The pes."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 151670,
+          "bytes": 151458,
           "alt": "Page 4: The question of date."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 118540,
+          "bytes": 118492,
           "alt": "Page 5: “Cuccu” in bar 40."
         }
       ],
@@ -126,17 +126,17 @@
       },
       "pdf": {
         "file": "musicology-mei-apparatus.pdf",
-        "bytes": 132635,
+        "bytes": 128936,
         "pages": 5
       },
       "sandbox": {
         "file": "musicology-mei-apparatus.postext",
-        "bytes": 35124,
+        "bytes": 35159,
         "folio": "28263a13",
         "chapters": [
           {
             "pages": 5,
-            "hash": "bd0bd85ca4d4939e",
+            "hash": "429e60d784938c1f",
             "lines": "0a5ba08544928d07"
           }
         ]
@@ -375,7 +375,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -391,13 +396,13 @@
       }
     },
     "es": {
-      "hash8": "ebc0c4fd",
-      "vdtHash": "31fe047bfe8a672e01d4109ad5dbba2badd99ce8",
+      "hash8": "c263f4af",
+      "vdtHash": "f7b0a8801cc242f81ae2962479f274f307b94878",
       "timings": {
-        "importMs": 1467,
-        "fontsMs": 1134,
-        "buildMs": 35,
-        "totalMs": 3882,
+        "importMs": 1173,
+        "fontsMs": 714,
+        "buildMs": 16,
+        "totalMs": 3722,
         "builds": 1
       },
       "specimen": {
@@ -430,7 +435,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129000,
+          "bytes": 128936,
           "alt": "Página de apertura 1: La rota de Reading y sus editores."
         },
         {
@@ -441,7 +446,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 130570,
+          "bytes": 130658,
           "alt": "Página 2: La primera frase y una nota corregida."
         },
         {
@@ -452,7 +457,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 116894,
+          "bytes": 116802,
           "alt": "Página 3: El pes."
         },
         {
@@ -463,7 +468,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 162912,
+          "bytes": 163146,
           "alt": "Página 4: La cuestión de la fecha."
         },
         {
@@ -474,7 +479,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 95110,
+          "bytes": 95062,
           "alt": "Página 5: «Cuccu» en el c. 40."
         }
       ],
@@ -506,18 +511,18 @@
       },
       "pdf": {
         "file": "musicology-mei-apparatus.pdf",
-        "bytes": 145680,
+        "bytes": 141060,
         "pages": 5
       },
       "sandbox": {
         "file": "musicology-mei-apparatus.postext",
-        "bytes": 37490,
+        "bytes": 37562,
         "folio": "28263a13",
         "chapters": [
           {
             "pages": 5,
-            "hash": "da3c71d85cd347a0",
-            "lines": "befa7cc951eeaaed"
+            "hash": "3235ec3d2316ff87",
+            "lines": "92b7aa29dc88c9a5"
           }
         ]
       },
@@ -761,7 +766,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.89
+          "worst": 1.88
         },
         "raggedLines": {
           "count": 0
@@ -780,7 +785,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

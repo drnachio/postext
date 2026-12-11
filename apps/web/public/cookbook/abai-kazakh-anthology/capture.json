@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "abai-kazakh-anthology",
-  "sourceHash": "761fdb66a1e39937cf23726138c01ba05e6ee4adb538fdaf2d0ef631001e068c",
+  "sourceHash": "23f8b065a33c293a4bfd8ae699e60ecef308b0af994885e53695b440d55a274a",
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-02T21:35:54.815Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.005Z",
   "variants": {
     "en": {
-      "hash8": "ae6c047c",
-      "vdtHash": "a09f2e7c0d041676bfeee402fc2831733573e31c",
+      "hash8": "13025859",
+      "vdtHash": "21f3066921c1dcc16e9ef9ae7ebbf043881823c4",
       "timings": {
-        "importMs": 761,
-        "fontsMs": 31,
-        "buildMs": 56,
-        "totalMs": 1708,
+        "importMs": 16313,
+        "fontsMs": 41,
+        "buildMs": 86,
+        "totalMs": 19710,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1483,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87310,
+          "bytes": 87320,
           "alt": "Opening page 1: Дала үні."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122804,
+          "bytes": 122770,
           "alt": "Opening page 2: I Бірінші сөз."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 98796,
+          "bytes": 98766,
           "alt": "Page 3: II Сегіз аяқ."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 68776,
+          "bytes": 68726,
           "alt": "Opening page 4: III Үлгү ырлар."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1483,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 58640,
+          "bytes": 58672,
           "alt": "Opening page 5: IV Туган тел."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1483,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 84266,
+          "bytes": 84306,
           "alt": "Opening page 6: V Башҡорттарым, уҡыу кәрәк!"
         },
         {
@@ -116,7 +116,7 @@
           "h": 1483,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 93338,
+          "bytes": 93368,
           "alt": "Opening page 7: VI Миний нутаг."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1483,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 68738,
+          "bytes": 68730,
           "alt": "Opening page 8: VII Бӯи ҷӯи Мӯлиён."
         }
       ],
@@ -167,13 +167,13 @@
       },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 26525,
+        "bytes": 26509,
         "folio": "1bd6eb82",
         "chapters": [
           {
             "pages": 8,
-            "hash": "90e4c39313c94529",
-            "lines": "f3254a29e89c4ea5"
+            "hash": "ee8cf6c0dfecfc58",
+            "lines": "7181ef693424b9cd"
           }
         ]
       },
@@ -407,6 +407,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale kk, the document's language: en names its resource types otherwise"
@@ -435,13 +445,13 @@
       }
     },
     "es": {
-      "hash8": "5d11799f",
-      "vdtHash": "d27d03a56f7b9836d96b40706e1ee306c23e93c0",
+      "hash8": "6572e7b2",
+      "vdtHash": "4913b1cf9215bfc4df7b37babb429c2e4f4cc05c",
       "timings": {
-        "importMs": 763,
-        "fontsMs": 31,
-        "buildMs": 56,
-        "totalMs": 1709,
+        "importMs": 16314,
+        "fontsMs": 38,
+        "buildMs": 68,
+        "totalMs": 19655,
         "builds": 1
       },
       "specimen": {
@@ -474,7 +484,7 @@
           "h": 1483,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87310,
+          "bytes": 87320,
           "alt": "Página de apertura 1: Дала үні."
         },
         {
@@ -485,7 +495,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122804,
+          "bytes": 122770,
           "alt": "Página de apertura 2: I Бірінші сөз."
         },
         {
@@ -496,7 +506,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 98796,
+          "bytes": 98766,
           "alt": "Página 3: II Сегіз аяқ."
         },
         {
@@ -507,7 +517,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 68776,
+          "bytes": 68726,
           "alt": "Página de apertura 4: III Үлгү ырлар."
         },
         {
@@ -518,7 +528,7 @@
           "h": 1483,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 58640,
+          "bytes": 58672,
           "alt": "Página de apertura 5: IV Туган тел."
         },
         {
@@ -529,7 +539,7 @@
           "h": 1483,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 84266,
+          "bytes": 84306,
           "alt": "Página de apertura 6: V Башҡорттарым, уҡыу кәрәк!"
         },
         {
@@ -540,7 +550,7 @@
           "h": 1483,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 93338,
+          "bytes": 93368,
           "alt": "Página de apertura 7: VI Миний нутаг."
         },
         {
@@ -551,7 +561,7 @@
           "h": 1483,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 68938,
+          "bytes": 68950,
           "alt": "Página de apertura 8: VII Бӯи ҷӯи Мӯлиён."
         }
       ],
@@ -591,13 +601,13 @@
       },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 26556,
+        "bytes": 26541,
         "folio": "1bd6eb82",
         "chapters": [
           {
             "pages": 8,
-            "hash": "404821f799b027bb",
-            "lines": "9a043adb813285f1"
+            "hash": "c22d17080ca03d0c",
+            "lines": "3923a11bcb5c7349"
           }
         ]
       },
@@ -831,6 +841,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale kk, the document's language: es names its resource types otherwise"
@@ -859,13 +879,13 @@
       }
     },
     "ru": {
-      "hash8": "6165a21e",
-      "vdtHash": "f1779afa4f5dc3d88443763ddff5b43ed852cfc4",
+      "hash8": "09ca2f58",
+      "vdtHash": "e68b26e81f8f12ba2e6b1b324cb1b80f3e9c26f4",
       "timings": {
-        "importMs": 765,
-        "fontsMs": 31,
-        "buildMs": 57,
-        "totalMs": 1713,
+        "importMs": 16309,
+        "fontsMs": 46,
+        "buildMs": 60,
+        "totalMs": 19634,
         "builds": 1
       },
       "specimen": {
@@ -898,7 +918,7 @@
           "h": 1483,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87310,
+          "bytes": 87320,
           "alt": "Начальная полоса 1: Дала үні."
         },
         {
@@ -909,7 +929,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122804,
+          "bytes": 122770,
           "alt": "Начальная полоса 2: I Бірінші сөз."
         },
         {
@@ -920,7 +940,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 98796,
+          "bytes": 98766,
           "alt": "Страница 3: II Сегіз аяқ."
         },
         {
@@ -931,7 +951,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 68776,
+          "bytes": 68726,
           "alt": "Начальная полоса 4: III Үлгү ырлар."
         },
         {
@@ -942,7 +962,7 @@
           "h": 1483,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 58640,
+          "bytes": 58672,
           "alt": "Начальная полоса 5: IV Туган тел."
         },
         {
@@ -953,7 +973,7 @@
           "h": 1483,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 84266,
+          "bytes": 84306,
           "alt": "Начальная полоса 6: V Башҡорттарым, уҡыу кәрәк!"
         },
         {
@@ -964,7 +984,7 @@
           "h": 1483,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 93338,
+          "bytes": 93368,
           "alt": "Начальная полоса 7: VI Миний нутаг."
         },
         {
@@ -975,7 +995,7 @@
           "h": 1483,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 69804,
+          "bytes": 69854,
           "alt": "Начальная полоса 8: VII Бӯи ҷӯи Мӯлиён."
         }
       ],
@@ -1015,13 +1035,13 @@
       },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 26644,
+        "bytes": 26629,
         "folio": "1bd6eb82",
         "chapters": [
           {
             "pages": 8,
-            "hash": "043d4178c5488396",
-            "lines": "35d9e488614e0802"
+            "hash": "79062a356a5d8f9d",
+            "lines": "60ac74488c3c697a"
           }
         ]
       },
@@ -1254,6 +1274,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

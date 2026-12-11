@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "school-atlas-labelled-maps",
-  "sourceHash": "350d129be34119ff248a7b91e4ebd02724142e9bdb48012655120d37eedf31b0",
+  "sourceHash": "4c3009a36d2b129b36c758a1b99ed4b2bc53491313dce14cbceba56fb4c8ab66",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.059Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:51:42.642Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:05.381Z",
   "variants": {
     "en": {
-      "hash8": "b078673b",
-      "vdtHash": "52a3713b1470b7aab64e037595d6c5d10e8311b1",
+      "hash8": "1df22411",
+      "vdtHash": "598357a8f93a18f527acac1e731ade047531c4cc",
       "timings": {
-        "importMs": 590,
-        "fontsMs": 137,
-        "buildMs": 99,
-        "totalMs": 1505,
+        "importMs": 866,
+        "fontsMs": 2286,
+        "buildMs": 91,
+        "totalMs": 4040,
         "builds": 1
       },
       "specimen": {
@@ -53,7 +48,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 80828,
+          "bytes": 80786,
           "alt": "Page 1: Varenia on the map."
         },
         {
@@ -64,7 +59,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 87434,
+          "bytes": 87414,
           "alt": "Page 2: The relief and rivers of Varenia."
         },
         {
@@ -75,7 +70,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62962,
+          "bytes": 62906,
           "alt": "Page 3."
         },
         {
@@ -86,7 +81,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 81142,
+          "bytes": 81138,
           "alt": "Page 4: A section through the Albar Range."
         }
       ],
@@ -118,12 +113,12 @@
       },
       "sandbox": {
         "file": "school-atlas-labelled-maps.postext",
-        "bytes": 618272,
+        "bytes": 618251,
         "folio": "a6af2fd7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "5a86b3f62c3c7c98",
+            "hash": "d46a7b7b3149654b",
             "lines": "dc817e4c5f3ed14a"
           }
         ]
@@ -384,6 +379,21 @@
             "detail": "every element came back to its source: 28 block, 15 frame, 32 label, 62 line, 3 text"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es, ar"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ar"
@@ -392,13 +402,13 @@
       }
     },
     "es": {
-      "hash8": "fbe0ddfc",
-      "vdtHash": "687e606264bcaff2840dbbb5a8b8ae9852f74096",
+      "hash8": "7f639c96",
+      "vdtHash": "c6bcd3b81f6cba219df6719ad9a298519bd64312",
       "timings": {
-        "importMs": 587,
-        "fontsMs": 140,
-        "buildMs": 100,
-        "totalMs": 1504,
+        "importMs": 916,
+        "fontsMs": 565,
+        "buildMs": 93,
+        "totalMs": 3508,
         "builds": 1
       },
       "specimen": {
@@ -430,7 +440,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 81070,
+          "bytes": 81062,
           "alt": "Página 1: Varenia en el mapa."
         },
         {
@@ -441,7 +451,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86640,
+          "bytes": 86628,
           "alt": "Página 2: El relieve y los ríos de Varenia."
         },
         {
@@ -452,7 +462,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 63400,
+          "bytes": 63374,
           "alt": "Página 3."
         },
         {
@@ -463,7 +473,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 81812,
+          "bytes": 81770,
           "alt": "Página 4: Un corte de la sierra Albar."
         }
       ],
@@ -495,12 +505,12 @@
       },
       "sandbox": {
         "file": "school-atlas-labelled-maps.postext",
-        "bytes": 617923,
+        "bytes": 617897,
         "folio": "a6af2fd7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "a7c807ed4116a115",
+            "hash": "d7ae8e3fd3944533",
             "lines": "9994d2eb7edb99a3"
           }
         ]
@@ -761,6 +771,21 @@
             "detail": "every element came back to its source: 28 block, 15 frame, 32 label, 62 line, 3 text"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, ar"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ar"
@@ -769,13 +794,13 @@
       }
     },
     "ar": {
-      "hash8": "545df663",
-      "vdtHash": "2e3bf119aa11cf455b28d20e20227f850999b038",
+      "hash8": "76b20023",
+      "vdtHash": "743917c9527654b34c9af2aa4aa855b79efce986",
       "timings": {
-        "importMs": 594,
-        "fontsMs": 133,
-        "buildMs": 95,
-        "totalMs": 1509,
+        "importMs": 1064,
+        "fontsMs": 1382,
+        "buildMs": 97,
+        "totalMs": 3258,
         "builds": 1
       },
       "specimen": {
@@ -807,7 +832,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 81560,
+          "bytes": 81680,
           "alt": "الصفحة ١: فارينيا على الخريطة."
         },
         {
@@ -818,7 +843,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 79454,
+          "bytes": 79444,
           "alt": "الصفحة ٢: تضاريس فارينيا وأنهارها."
         },
         {
@@ -829,7 +854,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66176,
+          "bytes": 66132,
           "alt": "الصفحة ٣."
         },
         {
@@ -840,7 +865,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 78448,
+          "bytes": 78302,
           "alt": "الصفحة ٤: مقطع في سلسلة ألبار."
         }
       ],
@@ -873,12 +898,12 @@
       },
       "sandbox": {
         "file": "school-atlas-labelled-maps.postext",
-        "bytes": 618628,
+        "bytes": 618615,
         "folio": "a6af2fd7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "8aee6cbbc2239149",
+            "hash": "2efba58c9a2e7bc2",
             "lines": "16a56d161e4473c8"
           }
         ]
@@ -1140,6 +1165,21 @@
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 28 block, 15 frame, 28 label, 60 line, 3 text"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ar, es, en"
           },
           {
             "check": "sandbox",

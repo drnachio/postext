@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anchors-through-a-revision",
-  "sourceHash": "8490f4c77feafec94a1a6015dde0a451b28ec797dcfc9c373c4544bac08644b8",
+  "sourceHash": "62ce7181c358ed8d6b21ed25ff8ce62edabcd44ef9ac9bf77df9f73696ca4157",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.246Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.335Z",
   "variants": {
     "en": {
-      "hash8": "d0e5e8b9",
-      "vdtHash": "ff25d244aaf9b9fc60dd40ebb4977b87f4c89bd8",
+      "hash8": "2cf5f8c0",
+      "vdtHash": "1b5aec32ae713d691c8a1554d276e3f7955783e2",
       "timings": {
-        "importMs": 1211,
-        "fontsMs": 1,
-        "buildMs": 60,
-        "totalMs": 2245,
+        "importMs": 5454,
+        "fontsMs": 0,
+        "buildMs": 45,
+        "totalMs": 7013,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1481,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125444,
+          "bytes": 125454,
           "alt": "Opening page 1: Wenlow Edge and the Hollins."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1481,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 48756,
+          "bytes": 48694,
           "alt": "Page 2: Shorter and longer."
         }
       ],
@@ -86,7 +86,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 132618
+          "bytes": 132654
         }
       ],
       "og": {
@@ -233,18 +233,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.9 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "112a97be",
-      "vdtHash": "e419a9332cf1428a825fd24307289aa366ff0570",
+      "hash8": "ab6ca738",
+      "vdtHash": "7a681545b29f5a0e9df499dc59adfbb988cccea8",
       "timings": {
-        "importMs": 1255,
+        "importMs": 5291,
         "fontsMs": 0,
-        "buildMs": 66,
-        "totalMs": 2194,
+        "buildMs": 45,
+        "totalMs": 6996,
         "builds": 1
       },
       "specimen": {
@@ -276,7 +286,7 @@
           "h": 1481,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 124010,
+          "bytes": 124088,
           "alt": "Página de apertura 1: El cordal de Wenlow y el acebal."
         },
         {
@@ -287,7 +297,7 @@
           "h": 1481,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 55358,
+          "bytes": 55366,
           "alt": "Página 2: Más corto y más largo."
         }
       ],
@@ -314,7 +324,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 131482
+          "bytes": 131402
         }
       ],
       "og": {
@@ -461,6 +471,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 3.1 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

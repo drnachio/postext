@@ -1,4 +1,4 @@
-// ─── Kit · comics v2 ── comic pages · postext.dev/cookbook
+// ─── Kit · comics v3 ── comic pages · postext.dev/cookbook
 // The engine letters a comic in a face per language (defaultComicFont:
 // Comic Neue, Zen Antique for Japanese, Noto Sans SC, LXGW WenKai TC,
 // Playpen Sans Arabic; defaultComicSfxFont: Bangers, Dela Gothic One,
@@ -33,8 +33,9 @@ async function loadComicFonts(faces, text = '') {
         const weights = shipped.length ? shipped : [400, 700];
         const w = weights.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a));
         for (const { url, range } of await comicFaceFiles(family, w, s, meta, text)) {
-          document.fonts.add(new FontFace(family, `url(${url}) format('woff2')`,
-            { weight: String(weight), style, unicodeRange: range }));
+          const d = { weight: String(weight), style, unicodeRange: range };
+          document.fonts.add(new FontFace(family, `url(${url}) format('woff2')`, d));
+          kitDeclare(family, url, d);
         }
         await document.fonts.load(`${style === 'italic' ? 'italic ' : ''}${weight} 16px "${family}"`, text || 'A');
         added++;

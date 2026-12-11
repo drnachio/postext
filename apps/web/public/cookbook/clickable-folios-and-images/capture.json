@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "clickable-folios-and-images",
-  "sourceHash": "a6c648b47d49a2d59177a709688001a402df2359f0954883cb796222aef8f621",
+  "sourceHash": "725a4edf064f2246de514659bb85cfac6392e9de7f641a09757922a48f5476c2",
   "engine": {
-    "postext": "1.119.0",
-    "postextPdf": "1.119.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T08:56:43.403Z",
+  "capturedAt": "2026-12-11T10:39:44.366Z",
   "variants": {
     "en": {
       "hash8": "4b94d3ed",
       "vdtHash": "33b3a296dfaf7e55d49a043f6beb6cfc5305b24b",
       "timings": {
-        "importMs": 1783,
-        "fontsMs": 40,
-        "buildMs": 84,
-        "totalMs": 2885,
+        "importMs": 795,
+        "fontsMs": 29,
+        "buildMs": 56,
+        "totalMs": 2277,
         "builds": 1
       },
       "specimen": {
@@ -354,10 +354,10 @@
       "hash8": "8aa4c683",
       "vdtHash": "6d1509d22c64e416a8e3312f5c39cb42a8ae4d99",
       "timings": {
-        "importMs": 1856,
-        "fontsMs": 32,
-        "buildMs": 101,
-        "totalMs": 2911,
+        "importMs": 914,
+        "fontsMs": 27,
+        "buildMs": 88,
+        "totalMs": 2691,
         "builds": 1
       },
       "specimen": {

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "two-carets-on-one-page",
-  "sourceHash": "b30f5ce3b7f24b62a734536efadb760e56bf1fa74eec179f4250b96173d000e7",
+  "sourceHash": "5023d227b9f65dcc42e76551bb91f2d0dc77c6e2b7cebc3e79c9a3ccaed228f9",
   "engine": {
-    "postext": "1.106.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.108",
-  "capturedAt": "2026-12-06T02:23:54.307Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.470Z",
   "variants": {
     "en": {
-      "hash8": "194b6334",
-      "vdtHash": "4f98ca17f9e6ad95403027969a8812fb02119749",
+      "hash8": "b6cbb569",
+      "vdtHash": "c7cfd30521488ed2357fce4edfa47df9269c8281",
       "timings": {
-        "importMs": 1186,
-        "fontsMs": 0,
-        "buildMs": 364,
-        "totalMs": 2144,
+        "importMs": 3739,
+        "fontsMs": 1,
+        "buildMs": 1686,
+        "totalMs": 6158,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1547,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93358,
+          "bytes": 93338,
           "alt": "Opening page 1: March."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1547,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 52324,
+          "bytes": 52258,
           "alt": "Page 2: AT THE HIDE."
         }
       ],
@@ -86,21 +86,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 64726
+          "bytes": 64746
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 78024
+          "bytes": 78088
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 74950
+          "bytes": 74936
         }
       ],
       "og": {
@@ -257,21 +257,36 @@
             "detail": "a worker recipe: captured without request interception (hosts checked, network not cached)"
           },
           {
+            "check": "C21",
+            "severity": "warn",
+            "detail": "the build took 1686 ms (warning at 1.5 s)"
+          },
+          {
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.108: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "76b00bbe",
-      "vdtHash": "43de936e9bada68e73f6134bf202d1e539f91990",
+      "hash8": "c8205031",
+      "vdtHash": "35668d175c77abe97b1e787293c5792713c92c9c",
       "timings": {
-        "importMs": 1187,
-        "fontsMs": 1,
-        "buildMs": 364,
-        "totalMs": 2145,
+        "importMs": 2300,
+        "fontsMs": 0,
+        "buildMs": 1673,
+        "totalMs": 4841,
         "builds": 1
       },
       "specimen": {
@@ -303,7 +318,7 @@
           "h": 1547,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87778,
+          "bytes": 87848,
           "alt": "Página de apertura 1: Marzo."
         },
         {
@@ -314,7 +329,7 @@
           "h": 1547,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 64352,
+          "bytes": 64330,
           "alt": "Página 2: EN EL OBSERVATORIO."
         }
       ],
@@ -341,21 +356,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 59950
+          "bytes": 59884
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 80392
+          "bytes": 80422
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 75704
+          "bytes": 74844
         }
       ],
       "og": {
@@ -512,9 +527,24 @@
             "detail": "a worker recipe: captured without request interception (hosts checked, network not cached)"
           },
           {
+            "check": "C21",
+            "severity": "warn",
+            "detail": "the build took 1673 ms (warning at 1.5 s)"
+          },
+          {
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.108: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "search-results-on-pages",
-  "sourceHash": "c6de8b07abae5d271ef8dcc32d3cedc2c9171e74e3ffbfcea5e6cfd96d3b8a32",
+  "sourceHash": "fd0d3747fccd39ce7983e5ceeeb4553beda355da6c21fc680ed74b5f7e410785",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.271Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.221Z",
   "variants": {
     "en": {
-      "hash8": "f6b2e6f7",
-      "vdtHash": "966fc87bf407ad7a757d681bdf22bebaf849fa01",
+      "hash8": "32cf9c30",
+      "vdtHash": "03c90b14be5c3a050fad18c96b2641a257429c41",
       "timings": {
-        "importMs": 1118,
+        "importMs": 833,
         "fontsMs": 0,
-        "buildMs": 68,
-        "totalMs": 1844,
+        "buildMs": 61,
+        "totalMs": 2233,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1519,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 143224,
+          "bytes": 143252,
           "alt": "Opening page 1: The pendulum clock."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 130828,
+          "bytes": 130820,
           "alt": "Page 2: The long pendulum."
         }
       ],
@@ -86,14 +86,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 126630
+          "bytes": 126520
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 114740
+          "bytes": 114816
         }
       ],
       "og": {
@@ -235,18 +235,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "25fe8049",
-      "vdtHash": "9e567da825ff8b087eef0daf7a52fef8cdb40a0f",
+      "hash8": "0b46c0e9",
+      "vdtHash": "ba4e625abb3b2a796ac8b56c77898866d51d93f6",
       "timings": {
-        "importMs": 693,
+        "importMs": 1080,
         "fontsMs": 1,
-        "buildMs": 66,
-        "totalMs": 1621,
+        "buildMs": 53,
+        "totalMs": 2724,
         "builds": 1
       },
       "specimen": {
@@ -278,7 +288,7 @@
           "h": 1519,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 138546,
+          "bytes": 138554,
           "alt": "Página de apertura 1: El reloj de péndulo."
         },
         {
@@ -289,7 +299,7 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 157234,
+          "bytes": 157166,
           "alt": "Página 2: El péndulo largo."
         }
       ],
@@ -316,14 +326,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 108302
+          "bytes": 108286
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 96326
+          "bytes": 96310
         }
       ],
       "og": {
@@ -465,6 +475,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

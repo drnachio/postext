@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "bilingual-facing-verse",
-  "sourceHash": "ef0a35bce01dfe2d0222bd3150745937fe2cb56874cdf60a51a740fed58cab43",
+  "sourceHash": "b2ce9508c1d1c250bd47f6f94b93c992b97342501581156954366c1ae75c26ef",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:31:43.246Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:20:04.459Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:39.965Z",
   "variants": {
     "en": {
-      "hash8": "07c7b0ef",
-      "vdtHash": "5442132a17c4f136038d86759f7cfd49b79a3aa3",
+      "hash8": "7ca8f99e",
+      "vdtHash": "0ba33ab3c008e632d228ccaac6f58ff59c6f2e9c",
       "timings": {
-        "importMs": 395,
-        "fontsMs": 30,
-        "buildMs": 53,
-        "totalMs": 1375,
+        "importMs": 623,
+        "fontsMs": 35,
+        "buildMs": 60,
+        "totalMs": 1929,
         "builds": 1
       },
       "specimen": {
@@ -65,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 93048,
+          "bytes": 92946,
           "alt": "Opening page 2: Author’s Note."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 108974,
+          "bytes": 108978,
           "alt": "Opening page 3: August Salt."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 82202,
+          "bytes": 82174,
           "alt": "Page 4."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 76806,
+          "bytes": 76788,
           "alt": "Page 5."
         }
       ],
@@ -130,12 +125,12 @@
       },
       "sandbox": {
         "file": "bilingual-facing-verse.postext",
-        "bytes": 215707,
+        "bytes": 215729,
         "folio": "ee93f084",
         "chapters": [
           {
             "pages": 5,
-            "hash": "c2b3ec018cf690bb",
+            "hash": "c390ee6316912341",
             "lines": "9df7d951c1edb535"
           }
         ]
@@ -330,7 +325,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.32
+          "worst": 1.31
         },
         "raggedLines": {
           "count": 0
@@ -339,7 +334,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -350,13 +355,13 @@
       }
     },
     "es": {
-      "hash8": "87d96f3a",
-      "vdtHash": "13aa8fbb11dfe08e87a8ccb6ad4afcbc32fc492e",
+      "hash8": "7f9a2f59",
+      "vdtHash": "a314d1afdbbb4aab30f1f87fac4991ba81c0e3b3",
       "timings": {
-        "importMs": 483,
-        "fontsMs": 34,
-        "buildMs": 64,
-        "totalMs": 1894,
+        "importMs": 669,
+        "fontsMs": 76,
+        "buildMs": 62,
+        "totalMs": 1708,
         "builds": 1
       },
       "specimen": {
@@ -389,7 +394,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 18896,
+          "bytes": 19016,
           "alt": "Página de apertura 1: Sal de agosto."
         },
         {
@@ -400,7 +405,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 94044,
+          "bytes": 94018,
           "alt": "Página de apertura 2: Nota de la autora."
         },
         {
@@ -411,7 +416,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 110114,
+          "bytes": 110118,
           "alt": "Página de apertura 3: Sal de agosto."
         },
         {
@@ -422,7 +427,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 82202,
+          "bytes": 82174,
           "alt": "Página 4."
         },
         {
@@ -433,7 +438,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 77224,
+          "bytes": 77210,
           "alt": "Página 5."
         }
       ],
@@ -465,12 +470,12 @@
       },
       "sandbox": {
         "file": "bilingual-facing-verse.postext",
-        "bytes": 216141,
+        "bytes": 216145,
         "folio": "ee93f084",
         "chapters": [
           {
             "pages": 5,
-            "hash": "385b7837c5bfb175",
+            "hash": "2ec6f63e6b9ef2c2",
             "lines": "310d993d99b3c52d"
           }
         ]
@@ -674,7 +679,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "live-palette-retint",
-  "sourceHash": "5db64f98b00b6d13837034fc80945768d8b4add6027cc67bfbdead0f058b5bb5",
+  "sourceHash": "ab9b0c55db935ad18bc7ce64de5223df92204dde467ac68e1116b244879c5937",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:37:57.741Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:46:58.357Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.951Z",
   "variants": {
     "en": {
-      "hash8": "68eac8ab",
-      "vdtHash": "e338e58d4a44c578f39e0a516a05fd3c498c3fc1",
+      "hash8": "958e224c",
+      "vdtHash": "19867321d37c69b03c4a66f8f24a195763e450c0",
       "timings": {
-        "importMs": 320,
-        "fontsMs": 0,
+        "importMs": 1040,
+        "fontsMs": 1,
         "buildMs": 3,
-        "totalMs": 2119,
+        "totalMs": 2526,
         "builds": 4
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 82734,
+          "bytes": 82732,
           "alt": "Opening page 1: Riverside Music Week."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81070,
+          "bytes": 81136,
           "alt": "Page 2: Tuesday 15 June. Table 1. The week at a glance."
         }
       ],
@@ -93,12 +88,12 @@
       },
       "sandbox": {
         "file": "live-palette-retint.postext",
-        "bytes": 33570,
+        "bytes": 33655,
         "folio": "de4718c0",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2a832caecd62e71a",
+            "hash": "a7f3141f06fca75b",
             "lines": "3421993879d0a1de"
           }
         ]
@@ -343,7 +338,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -354,13 +359,13 @@
       }
     },
     "es": {
-      "hash8": "a723e6fd",
-      "vdtHash": "6eb696cdb53090fbb548c50ef2adad4645bec59b",
+      "hash8": "f83427e0",
+      "vdtHash": "2757b4a04e49c2e28b084f82001e0804ab36c80a",
       "timings": {
-        "importMs": 314,
-        "fontsMs": 1,
-        "buildMs": 3,
-        "totalMs": 1989,
+        "importMs": 817,
+        "fontsMs": 0,
+        "buildMs": 4,
+        "totalMs": 3107,
         "builds": 4
       },
       "specimen": {
@@ -393,7 +398,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 86228,
+          "bytes": 86240,
           "alt": "Página de apertura 1: Música en la Ribera."
         },
         {
@@ -404,7 +409,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88028,
+          "bytes": 88266,
           "alt": "Página 2: Martes 15 de junio. Tabla 1. La semana de un vistazo."
         }
       ],
@@ -432,12 +437,12 @@
       },
       "sandbox": {
         "file": "live-palette-retint.postext",
-        "bytes": 33934,
+        "bytes": 33948,
         "folio": "de4718c0",
         "chapters": [
           {
             "pages": 2,
-            "hash": "ed08780a4f45ab28",
+            "hash": "eaf6440c476533ea",
             "lines": "45b475518a01b639"
           }
         ]
@@ -682,7 +687,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

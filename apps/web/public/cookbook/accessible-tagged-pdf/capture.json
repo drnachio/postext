@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "accessible-tagged-pdf",
-  "sourceHash": "be8e697aade44fea0b8e862de7bb96c5e4ca5e607b1e6e8ff6cf42d9e8ee0f83",
+  "sourceHash": "3304fa32187959ee74b2760c452668feb33e0cb0890259920d1f408e84b2a635",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:47:57.091Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.031Z",
   "variants": {
     "es": {
-      "hash8": "892f8218",
-      "vdtHash": "8279af6c2f843a8e556a217c59deed5dc2f7858f",
+      "hash8": "1cf96881",
+      "vdtHash": "51ee32bbb3ead5ad3c8a61deb9a3876ae74975c2",
       "timings": {
-        "importMs": 1316,
-        "fontsMs": 31,
-        "buildMs": 205,
-        "totalMs": 2400,
+        "importMs": 16307,
+        "fontsMs": 39,
+        "buildMs": 109,
+        "totalMs": 19589,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 37038,
+          "bytes": 37028,
           "alt": "Página de apertura 1: Reciclar en el barrio."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150972,
+          "bytes": 150910,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 148790,
+          "bytes": 148868,
           "alt": "Página de apertura 3: 1 Qué va en cada contenedor. Figura 1.1. Una isla del barrio: de izquierda a derecha, amarillo, azul, verde, marrón y gris. · Tabla 1.1. Los residuos que más dudas dan."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 124058,
+          "bytes": 124152,
           "alt": "Página de apertura 4: 2 Lo que no va al contenedor. Tabla 2.1. Días y horas de recogida."
         }
       ],
@@ -116,17 +116,17 @@
       },
       "pdf": {
         "file": "accessible-tagged-pdf.pdf",
-        "bytes": 58508,
+        "bytes": 55674,
         "pages": 4
       },
       "sandbox": {
         "file": "accessible-tagged-pdf.postext",
-        "bytes": 36306,
+        "bytes": 36344,
         "folio": "ccb10a06",
         "chapters": [
           {
             "pages": 4,
-            "hash": "aff1ccc947967a6b",
+            "hash": "8a51cf4c457591de",
             "lines": "ff4ae1a0dc963162"
           }
         ]
@@ -391,12 +391,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

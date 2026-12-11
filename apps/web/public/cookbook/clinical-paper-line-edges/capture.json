@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "clinical-paper-line-edges",
-  "sourceHash": "9eeb00f5dc4eacb932cd909e8626bb345f3ee97f729ec8d96051f3b1bdaabb2b",
+  "sourceHash": "a4817613f67a29bd4c65d647a33e021009f55ad8e62ef4a15d2738143c24ab94",
   "engine": {
-    "postext": "1.79.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.78",
-  "capturedAt": "2026-11-12T20:58:10.246Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.419Z",
   "variants": {
     "en": {
-      "hash8": "56d4126e",
-      "vdtHash": "f8445d835638d1dfb6bde024fcc8e3a2268377af",
+      "hash8": "2f6fdebf",
+      "vdtHash": "a982d1db17a2467377a2bdbb3839acc2a9fc8aa7",
       "timings": {
-        "importMs": 14224,
-        "fontsMs": 6,
-        "buildMs": 153,
-        "totalMs": 20858,
+        "importMs": 1015,
+        "fontsMs": 5,
+        "buildMs": 81,
+        "totalMs": 3753,
         "builds": 4
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 150408,
+          "bytes": 150410,
           "alt": "Opening page 211: Point-of-care lung ultrasound for community- acquired pneumonia in children: a prospective diagnostic accuracy study."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 196798,
+          "bytes": 196726,
           "alt": "Page 212: Index test."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 154894,
+          "bytes": 155162,
           "alt": "Page 213: Article information."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 152364,
+          "bytes": 152378,
           "alt": "Page 213: Article information."
         }
       ],
@@ -115,14 +115,14 @@
       },
       "sandbox": {
         "file": "clinical-paper-line-edges.postext",
-        "bytes": 30957,
+        "bytes": 30940,
         "folio": "0544856f",
         "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "56c416935f5c8da1",
+            "hash": "fe16601c68d380ea",
             "lines": "15bf524b18fc27cf"
           }
         ],
@@ -391,7 +391,7 @@
         "looseLines": {
           "count": 8,
           "share": 0.036,
-          "worst": 2.16
+          "worst": 2.15
         },
         "raggedLines": {
           "count": 0
@@ -405,12 +405,22 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "8 of 222 justified lines (3.6 %) stretch past 2× (worst 2.16×); loosest: p. 1 2.16× “We measured the accuracy of lung ultra-”, p. 4 2.16× “We measured the accuracy of lung ultra-”, p. 2 2.14× “Two radiologists who did not know the ul-”"
+            "detail": "8 of 222 justified lines (3.6 %) stretch past 2× (worst 2.15×); loosest: p. 1 2.15× “We measured the accuracy of lung ultra-”, p. 4 2.15× “We measured the accuracy of lung ultra-”, p. 2 2.14× “Two radiologists who did not know the ul-”"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "4 paragraphs set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “The scan suits the place where the decision is t…”, p. 6 −10‰ “The scan suits the place where the decision is t…”, p. 1 −5‰ “From 1 October 2024 to 30 November 2025 we appro…”, p. 4 −5‰ “From 1 October 2024 to 30 November 2025 we appro…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -421,18 +431,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "112a1714",
-      "vdtHash": "76ad7dd2ade0bfd30f42183db1fb11568e0c3379",
+      "hash8": "c17954d4",
+      "vdtHash": "047997cd46582d44709f7fe54c0e10117e4c1e8a",
       "timings": {
-        "importMs": 13235,
-        "fontsMs": 13,
-        "buildMs": 37,
-        "totalMs": 18248,
+        "importMs": 1493,
+        "fontsMs": 6,
+        "buildMs": 47,
+        "totalMs": 3526,
         "builds": 4
       },
       "specimen": {
@@ -466,7 +481,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 158068,
+          "bytes": 158862,
           "alt": "Página de apertura 211: Ecografía pulmonar a pie de cama para la neumonía adquirida en la comunidad en niños: estudio prospectivo de precisión diagnóstica."
         },
         {
@@ -477,7 +492,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 197766,
+          "bytes": 197770,
           "alt": "Página 212: Prueba en estudio."
         },
         {
@@ -488,7 +503,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 177774,
+          "bytes": 178582,
           "alt": "Página 213: Discusión."
         },
         {
@@ -499,7 +514,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 173414,
+          "bytes": 173242,
           "alt": "Página 213: Discusión."
         }
       ],
@@ -531,14 +546,14 @@
       },
       "sandbox": {
         "file": "clinical-paper-line-edges.postext",
-        "bytes": 31582,
+        "bytes": 31617,
         "folio": "0544856f",
         "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "e0811c9277c60f42",
+            "hash": "d791ae7a0f4ce5b0",
             "lines": "8af846dd54c518c7"
           }
         ],
@@ -803,20 +818,35 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 5,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.98
+          "worst": 1.97
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 2 of 2: the bundle is that document alone"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

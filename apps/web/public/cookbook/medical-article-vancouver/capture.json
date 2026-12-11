@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "medical-article-vancouver",
-  "sourceHash": "c54ac6c957b26da382679b2c5e3ebc1904ebfbbe8840e5609ea8ddaaef75a7ff",
+  "sourceHash": "d34d6bd23da9e732d3d86cf84079c89e057a1d7228e34aa90d78381aaf33ebad",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:20:57.795Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.482Z",
   "variants": {
     "en": {
-      "hash8": "9abe5e26",
-      "vdtHash": "cfc03e8f9e05b31178d531f15fe8a047cc932e82",
+      "hash8": "98326f62",
+      "vdtHash": "02bd3233368753ce085a92e80eb50306453ded98",
       "timings": {
-        "importMs": 1842,
-        "fontsMs": 130,
-        "buildMs": 298,
-        "totalMs": 3206,
+        "importMs": 822,
+        "fontsMs": 159,
+        "buildMs": 135,
+        "totalMs": 2705,
         "builds": 1
       },
       "specimen": {
@@ -52,7 +52,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 184078,
+          "bytes": 184084,
           "alt": "Opening page 181: Pharmacist-led home blood pressure telemonitoring after an emergency visit for severe hypertension: a pilot randomised trial."
         },
         {
@@ -63,7 +63,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 191708,
+          "bytes": 190938,
           "alt": "Page 182: Outcomes and analysis. Table 1. Characteristics of the patients at baseline. · Figure 1. Mean home systolic pressure by week in the telemonitoring group, with its 95% confidence interval. The dashed line is the home target of 135 mm Hg."
         },
         {
@@ -74,7 +74,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 111348,
+          "bytes": 111486,
           "alt": "Page 183: References."
         }
       ],
@@ -102,18 +102,18 @@
       },
       "pdf": {
         "file": "medical-article-vancouver.pdf",
-        "bytes": 134517,
+        "bytes": 125728,
         "pages": 3
       },
       "sandbox": {
         "file": "medical-article-vancouver.postext",
-        "bytes": 86449,
+        "bytes": 86517,
         "folio": "b245c39c",
         "chapters": [
           {
             "pages": 3,
-            "hash": "4847395df44b443d",
-            "lines": "2095df150b0fb6a7"
+            "hash": "cf2d7f85fee5de8b",
+            "lines": "989cd712ba9a3d8e"
           }
         ]
       },
@@ -441,7 +441,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -462,13 +462,13 @@
       }
     },
     "es": {
-      "hash8": "abc27ce7",
-      "vdtHash": "5c2868b283e8f2ca915c315409d06e70ca9e1493",
+      "hash8": "62c42d1c",
+      "vdtHash": "23b1cdc3606ab882ac1593fec515dfb44c7ba183",
       "timings": {
-        "importMs": 1275,
-        "fontsMs": 87,
-        "buildMs": 143,
-        "totalMs": 2361,
+        "importMs": 857,
+        "fontsMs": 243,
+        "buildMs": 124,
+        "totalMs": 2753,
         "builds": 1
       },
       "specimen": {
@@ -503,7 +503,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183454,
+          "bytes": 183404,
           "alt": "Página de apertura 181: Telemonitorización domiciliaria de la presión arterial dirigida por farmacéuticos tras una visita a urgencias por hipertensión grave: ensayo piloto aleatorizado."
         },
         {
@@ -514,7 +514,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 190228,
+          "bytes": 190266,
           "alt": "Página 182: Intervenciones. Tabla 1. Características de los pacientes al inicio. · Figura 1. Presión sistólica domiciliaria media por semana en el grupo de telemonitorización, con su intervalo de confianza del 95 %. La línea discontinua es el objetivo de 135 mm Hg."
         },
         {
@@ -525,7 +525,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 145958,
+          "bytes": 145910,
           "alt": "Página 183: Información del artículo."
         }
       ],
@@ -553,18 +553,18 @@
       },
       "pdf": {
         "file": "medical-article-vancouver.pdf",
-        "bytes": 143485,
+        "bytes": 133035,
         "pages": 3
       },
       "sandbox": {
         "file": "medical-article-vancouver.postext",
-        "bytes": 87077,
+        "bytes": 87029,
         "folio": "b245c39c",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a9dda8802a8a8706",
-            "lines": "799385ce28d527e8"
+            "hash": "5c8189a4bed81c1a",
+            "lines": "acf2503ebaa93aa8"
           }
         ]
       },
@@ -882,7 +882,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

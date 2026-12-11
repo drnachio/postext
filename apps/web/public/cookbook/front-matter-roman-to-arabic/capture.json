@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "front-matter-roman-to-arabic",
-  "sourceHash": "e3d1476ac2a2aa5913d4baffa3dde18f61c45ac7adf916837f5c585614080691",
+  "sourceHash": "a0181153bbacf5967726ec3171571d6c345c20b44d1dbb34f6545931969e6d89",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:36:51.226Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:10:25.938Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.891Z",
   "variants": {
     "en": {
-      "hash8": "5a8fb585",
-      "vdtHash": "782d96fdaadab180c625a3cf0c8de908c464fa48",
+      "hash8": "e4b6e8c9",
+      "vdtHash": "e71ca4c7acb404f1281d10cdfa3f7a723e831b1b",
       "timings": {
-        "importMs": 554,
-        "fontsMs": 65,
-        "buildMs": 88,
-        "totalMs": 3267,
+        "importMs": 1507,
+        "fontsMs": 522,
+        "buildMs": 127,
+        "totalMs": 3661,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1535,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 142128,
+          "bytes": 142178,
           "alt": "Opening page i: Cover."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1535,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 6720,
+          "bytes": 6714,
           "alt": "Opening page iii: Half title."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1535,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 110820,
+          "bytes": 110830,
           "alt": "Opening page iv: Frontispiece."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1535,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 19154,
+          "bytes": 19104,
           "alt": "Opening page v: Title page."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1535,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 36256,
+          "bytes": 36260,
           "alt": "Opening page vi: Imprint."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1535,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 26886,
+          "bytes": 26894,
           "alt": "Opening page vii: Dedication."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1535,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 11592,
+          "bytes": 11588,
           "alt": "Opening page viii: Contents."
         },
         {
@@ -133,7 +127,7 @@
           "h": 1535,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 114898,
+          "bytes": 114914,
           "alt": "Opening page ix: Preface."
         },
         {
@@ -144,7 +138,7 @@
           "h": 1535,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 126112,
+          "bytes": 126066,
           "alt": "Page x."
         },
         {
@@ -155,7 +149,7 @@
           "h": 1535,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 127940,
+          "bytes": 127898,
           "alt": "Opening page 1: Letter I."
         },
         {
@@ -166,7 +160,7 @@
           "h": 1535,
           "file": "p13.webp",
           "strip": "p13.s.webp",
-          "bytes": 163068,
+          "bytes": 163106,
           "alt": "Page 3."
         },
         {
@@ -177,7 +171,7 @@
           "h": 1535,
           "file": "p14.webp",
           "strip": "p14.s.webp",
-          "bytes": 136594,
+          "bytes": 136462,
           "alt": "Page 4."
         }
       ],
@@ -229,17 +223,17 @@
       },
       "pdf": {
         "file": "front-matter-roman-to-arabic.pdf",
-        "bytes": 814128,
+        "bytes": 812974,
         "pages": 14
       },
       "sandbox": {
         "file": "front-matter-roman-to-arabic.postext",
-        "bytes": 713708,
+        "bytes": 713738,
         "folio": "ba949066",
         "chapters": [
           {
             "pages": 14,
-            "hash": "d9357d8d7f2afa23",
+            "hash": "642cfbcc05ab9248",
             "lines": "0b3a5080e38fafa2"
           }
         ]
@@ -495,7 +489,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

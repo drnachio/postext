@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "harmony-textbook-abc-examples",
-  "sourceHash": "0091a03d479da01dc61438ba9dc90765530c88b0e52837278d402fd4843113d8",
+  "sourceHash": "f01d08dc8a14d06c2db865be57854cdfc97dbfb8188188c4cbe6fac45a367476",
   "engine": {
-    "postext": "1.66.0",
-    "postextPdf": "1.66.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-11-01T11:24:04.338Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:54.986Z",
   "variants": {
     "en": {
-      "hash8": "fb2c0510",
-      "vdtHash": "a922dd494a351fec2fb3445091ed7af8ba8a30d4",
+      "hash8": "a812a893",
+      "vdtHash": "0b0cb298752084213ca081e87026360600b0ab1a",
       "timings": {
-        "importMs": 1219,
-        "fontsMs": 1161,
-        "buildMs": 18,
-        "totalMs": 3748,
+        "importMs": 1343,
+        "fontsMs": 1009,
+        "buildMs": 10,
+        "totalMs": 4242,
         "builds": 1
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1389,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81920,
+          "bytes": 82106,
           "alt": "Page 2: THE IMPERFECT AUTHENTIC CADENCE."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1389,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101096,
+          "bytes": 101054,
           "alt": "Page 3: THE DECEPTIVE CADENCE."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1389,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 66764,
+          "bytes": 66688,
           "alt": "Page 4: EXERCISES."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "harmony-textbook-abc-examples.pdf",
-        "bytes": 118797,
+        "bytes": 114417,
         "pages": 4
       },
       "sandbox": {
         "file": "harmony-textbook-abc-examples.postext",
-        "bytes": 17268,
+        "bytes": 17252,
         "folio": "d719dace",
         "chapters": [
           {
             "pages": 4,
-            "hash": "965ffada12841b6e",
+            "hash": "80c1d839b4e6223f",
             "lines": "db364b14e788f8f0"
           }
         ]
@@ -381,7 +381,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.79
+          "worst": 1.78
         },
         "raggedLines": {
           "count": 0
@@ -391,6 +391,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 0.0 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -406,13 +416,13 @@
       }
     },
     "es": {
-      "hash8": "bc2bd57a",
-      "vdtHash": "7677e4926e7ee1701ab08dcb598b1fe80120147d",
+      "hash8": "50cd9032",
+      "vdtHash": "1bd001620fb3e2b5f64d0b4fc13cd23c71499b5b",
       "timings": {
-        "importMs": 1192,
-        "fontsMs": 979,
-        "buildMs": 13,
-        "totalMs": 3323,
+        "importMs": 1385,
+        "fontsMs": 952,
+        "buildMs": 12,
+        "totalMs": 4947,
         "builds": 1
       },
       "specimen": {
@@ -445,7 +455,7 @@
           "h": 1389,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85400,
+          "bytes": 85348,
           "alt": "Página de apertura 1: Cadencias."
         },
         {
@@ -456,7 +466,7 @@
           "h": 1389,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88440,
+          "bytes": 88466,
           "alt": "Página 2: LA CADENCIA IMPERFECTA."
         },
         {
@@ -467,7 +477,7 @@
           "h": 1389,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 105826,
+          "bytes": 105828,
           "alt": "Página 3: LA CADENCIA ROTA."
         },
         {
@@ -478,7 +488,7 @@
           "h": 1389,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 69038,
+          "bytes": 68950,
           "alt": "Página 4: EJERCICIOS."
         }
       ],
@@ -510,17 +520,17 @@
       },
       "pdf": {
         "file": "harmony-textbook-abc-examples.pdf",
-        "bytes": 122301,
+        "bytes": 116735,
         "pages": 4
       },
       "sandbox": {
         "file": "harmony-textbook-abc-examples.postext",
-        "bytes": 16398,
+        "bytes": 16415,
         "folio": "d719dace",
         "chapters": [
           {
             "pages": 4,
-            "hash": "64a1badd339331ff",
+            "hash": "52b67cf9d317d78f",
             "lines": "27acbd3d0a5a6d3f"
           }
         ]
@@ -786,6 +796,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 0.0 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "boxes-split-float-pin",
-  "sourceHash": "0581d514808ed923053b1aae48a3323d1f979ac66d881ae519d6790d4d97ab5e",
+  "sourceHash": "0cd983cbe448520685beea09121544947c577c069ac342922d17f34537f950ae",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:31:43.272Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:54:48.378Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.193Z",
   "variants": {
     "es": {
-      "hash8": "ebb22685",
-      "vdtHash": "731766a34e54522c0cbf634b2c7f9ff4a2b60ec3",
+      "hash8": "a70d9ecb",
+      "vdtHash": "ae1399350ffb756422b2d786ba10a1615341f5d1",
       "timings": {
-        "importMs": 155,
-        "fontsMs": 3141,
-        "buildMs": 101,
-        "totalMs": 4031,
+        "importMs": 1121,
+        "fontsMs": 160,
+        "buildMs": 124,
+        "totalMs": 2341,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1308,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 134160,
+          "bytes": 135030,
           "alt": "Página de apertura 41: Construye un reloj de sol."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1308,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 162068,
+          "bytes": 161922,
           "alt": "Página 42: 4.2 Una esfera con dos caras."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1308,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 147444,
+          "bytes": 147620,
           "alt": "Página 43: 4.4 Hora solar y hora oficial. Tabla 4.1. Mediodía solar en Madrid, día 15 de cada mes de 2026. De abril a octubre rige el horario de verano."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1308,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72628,
+          "bytes": 72616,
           "alt": "Página 44. Figura 4.1. El reloj visto desde el este. A mediodía, el Sol ilumina la cara superior en verano (izquierda) y la inferior en invierno. · Tabla 4.2. Tus lecturas. La primera fila es la del ejemplo."
         }
       ],
@@ -119,12 +114,12 @@
       },
       "sandbox": {
         "file": "boxes-split-float-pin.postext",
-        "bytes": 34665,
+        "bytes": 34653,
         "folio": "bcf271e0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "02878e1d96b3b551",
+            "hash": "d4cbd7b4ea6550d6",
             "lines": "5a5494a0220693be"
           }
         ]
@@ -393,7 +388,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

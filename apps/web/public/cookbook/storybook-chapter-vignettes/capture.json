@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "storybook-chapter-vignettes",
-  "sourceHash": "512caef8348e7b82a35474af884a5c321592355886b1a47b066fccb944c29194",
+  "sourceHash": "b4a61f2a32637a63cafd0a205f65ce3f15de4035d95e57c60d7ff5a09ce1f4ef",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:42:14.973Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:06:43.790Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:07.990Z",
   "variants": {
     "en": {
-      "hash8": "1c17504d",
-      "vdtHash": "6a2e4e0f46779e5e3dd234f0be0a161beb25d3d3",
+      "hash8": "e743f2e1",
+      "vdtHash": "3a00a2eda7723050fbab8d8e5b56855d08921cf1",
       "timings": {
-        "importMs": 623,
-        "fontsMs": 62,
-        "buildMs": 59,
-        "totalMs": 2435,
+        "importMs": 1893,
+        "fontsMs": 42,
+        "buildMs": 54,
+        "totalMs": 3005,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1263,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228916,
+          "bytes": 228906,
           "alt": "Opening page 6: Pinocchio."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1263,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 91510,
+          "bytes": 91504,
           "alt": "Opening page 7: Capitolo I."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1263,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 129920,
+          "bytes": 130178,
           "alt": "Page 8."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1263,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 92964,
+          "bytes": 92968,
           "alt": "Page 9."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1263,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 91126,
+          "bytes": 90874,
           "alt": "Opening page 10: Capitolo II."
         }
       ],
@@ -130,13 +125,13 @@
       },
       "sandbox": {
         "file": "storybook-chapter-vignettes.postext",
-        "bytes": 823795,
+        "bytes": 823813,
         "folio": "ebfafef3",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3e7af32b33b33e6f",
-            "lines": "981f9b8b4b650a5d"
+            "hash": "8e67257b6b89bbc9",
+            "lines": "c4fdc5dfe6c0d1b5"
           }
         ]
       },
@@ -335,7 +330,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -346,18 +346,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "1e4803aa",
-      "vdtHash": "6a2e4e0f46779e5e3dd234f0be0a161beb25d3d3",
+      "hash8": "3340c78d",
+      "vdtHash": "3a00a2eda7723050fbab8d8e5b56855d08921cf1",
       "timings": {
-        "importMs": 651,
-        "fontsMs": 62,
-        "buildMs": 60,
-        "totalMs": 2437,
+        "importMs": 466,
+        "fontsMs": 210,
+        "buildMs": 57,
+        "totalMs": 2925,
         "builds": 1
       },
       "specimen": {
@@ -390,7 +395,7 @@
           "h": 1263,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 228916,
+          "bytes": 228906,
           "alt": "Página de apertura 6: Pinocchio."
         },
         {
@@ -401,7 +406,7 @@
           "h": 1263,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 91510,
+          "bytes": 91504,
           "alt": "Página de apertura 7: Capitolo I."
         },
         {
@@ -412,7 +417,7 @@
           "h": 1263,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 129920,
+          "bytes": 130178,
           "alt": "Página 8."
         },
         {
@@ -423,7 +428,7 @@
           "h": 1263,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 92964,
+          "bytes": 92968,
           "alt": "Página 9."
         },
         {
@@ -434,7 +439,7 @@
           "h": 1263,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 91126,
+          "bytes": 90874,
           "alt": "Página de apertura 10: Capitolo II."
         }
       ],
@@ -466,13 +471,13 @@
       },
       "sandbox": {
         "file": "storybook-chapter-vignettes.postext",
-        "bytes": 823821,
+        "bytes": 823839,
         "folio": "ebfafef3",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3e7af32b33b33e6f",
-            "lines": "981f9b8b4b650a5d"
+            "hash": "8e67257b6b89bbc9",
+            "lines": "c4fdc5dfe6c0d1b5"
           }
         ]
       },
@@ -671,12 +676,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

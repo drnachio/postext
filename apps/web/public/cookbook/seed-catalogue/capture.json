@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "seed-catalogue",
-  "sourceHash": "443f623502987a6e5e6a173c1a99c7793616bba38dbd9d29b6090424438dee13",
+  "sourceHash": "bf6fc2b1469afcfbce4c0bdf8b9fdf537c7600ca8002ec760e7eb98f33eb427a",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.086Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:40:34.164Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.264Z",
   "variants": {
     "en": {
-      "hash8": "18c58ef7",
-      "vdtHash": "3ccd93ebb4a4b6a4aa9815376b23d2df3d4bbc03",
+      "hash8": "8ae0fe92",
+      "vdtHash": "4c4d8a6beac59f6e6a176c40d1f9b699b3301c25",
       "timings": {
-        "importMs": 477,
-        "fontsMs": 529,
-        "buildMs": 66,
-        "totalMs": 1856,
+        "importMs": 1188,
+        "fontsMs": 561,
+        "buildMs": 63,
+        "totalMs": 2597,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1316,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 156748,
+          "bytes": 156696,
           "alt": "Opening page 1: Spring Seeds."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1316,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 80584,
+          "bytes": 80578,
           "alt": "Page 2. Vegetable Seeds."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1316,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101202,
+          "bytes": 101270,
           "alt": "Page 3: From Our Trial Garden. Vegetable Seeds (continued)."
         },
         {
@@ -88,7 +83,7 @@
           "h": 1316,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38354,
+          "bytes": 38426,
           "alt": "Opening page 4: Order Sheet."
         }
       ],
@@ -120,12 +115,12 @@
       },
       "sandbox": {
         "file": "seed-catalogue.postext",
-        "bytes": 713566,
+        "bytes": 713536,
         "folio": "d45f6f65",
         "chapters": [
           {
             "pages": 4,
-            "hash": "751d135baf504435",
+            "hash": "c261837901fda367",
             "lines": "b0cb2c9194959ad5"
           }
         ]
@@ -395,7 +390,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

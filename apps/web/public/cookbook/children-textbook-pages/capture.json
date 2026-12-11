@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "children-textbook-pages",
-  "sourceHash": "440aae59bf3377c3b1f3ccef3c22ede7dcf359cafd3b5bb226c04cdc3f96d7f0",
+  "sourceHash": "d28a45f15425598f285b7ff44b29105223b90abba4f63f8dbfa710ca3915770c",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:58:07.497Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:43.902Z",
   "variants": {
     "en": {
-      "hash8": "79b1742d",
-      "vdtHash": "fae03d32b06e40bc17dad1fdd761184265e74696",
+      "hash8": "bbb5ec43",
+      "vdtHash": "1092c6470566e5a9023602bec41e4a5dcf4fd98d",
       "timings": {
-        "importMs": 6409,
-        "fontsMs": 603,
-        "buildMs": 53,
-        "totalMs": 8408,
+        "importMs": 1041,
+        "fontsMs": 422,
+        "buildMs": 36,
+        "totalMs": 3469,
         "builds": 2
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 202998,
+          "bytes": 202996,
           "alt": "Page 1: Our river."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117936,
+          "bytes": 117934,
           "alt": "Page 2: In this unit. The River Aldara from its spring to the sea. The map is on pages 6 and 7."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 118350,
+          "bytes": 118352,
           "alt": "Page 4: Where a river is born. A spring. The water has been underground for months. · A stream, steep and fast, with pebbles worn smooth. · A waterfall, where the stream drops over a step of rock."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 38236,
+          "bytes": 38130,
           "alt": "Page 5."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 208816,
+          "bytes": 208866,
           "alt": "Page 6: From the mountains to the sea."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 163654,
+          "bytes": 163682,
           "alt": "Page 7."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 81040,
+          "bytes": 81108,
           "alt": "Page 8: People and the river."
         },
         {
@@ -137,7 +137,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 98062,
+          "bytes": 98014,
           "alt": "Page 9."
         }
       ],
@@ -177,17 +177,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1731651,
+        "bytes": 1730399,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122448,
+        "bytes": 2122454,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "35870321b7a9c771",
+            "hash": "850cb10b1377e435",
             "lines": "14cb39e228779036"
           }
         ]
@@ -569,7 +569,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -615,13 +620,13 @@
       }
     },
     "es": {
-      "hash8": "1f434ba9",
-      "vdtHash": "91bec0362f1d6d7e1f289c28d9fe106ca096e678",
+      "hash8": "a880145e",
+      "vdtHash": "2ed1299f95f577a9bd8532f15c0334bf52d7caff",
       "timings": {
-        "importMs": 8611,
-        "fontsMs": 536,
-        "buildMs": 82,
-        "totalMs": 10946,
+        "importMs": 2450,
+        "fontsMs": 925,
+        "buildMs": 94,
+        "totalMs": 4478,
         "builds": 2
       },
       "specimen": {
@@ -653,7 +658,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 206024,
+          "bytes": 206028,
           "alt": "Página 1: Nuestro río."
         },
         {
@@ -664,7 +669,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118372,
+          "bytes": 118326,
           "alt": "Página 2: En esta unidad. El río Aldara, desde su nacimiento hasta el mar. El mapa está en las páginas 6 y 7."
         },
         {
@@ -675,7 +680,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28046,
+          "bytes": 27950,
           "alt": "Página 3: ¿Qué sabes de los ríos?"
         },
         {
@@ -686,7 +691,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 120912,
+          "bytes": 120938,
           "alt": "Página 4: Dónde nace un río. Un manantial. El agua ha pasado meses bajo tierra. · Un arroyo, empinado y rápido, con guijarros pulidos. · Una cascada, donde el arroyo cae por un escalón de roca."
         },
         {
@@ -697,7 +702,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 42280,
+          "bytes": 42296,
           "alt": "Página 5."
         },
         {
@@ -708,7 +713,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 206946,
+          "bytes": 206940,
           "alt": "Página 6: De la montaña al mar."
         },
         {
@@ -719,7 +724,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 162710,
+          "bytes": 162802,
           "alt": "Página 7."
         },
         {
@@ -730,7 +735,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 84738,
+          "bytes": 84768,
           "alt": "Página 8: Las personas y el río."
         },
         {
@@ -741,7 +746,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 103328,
+          "bytes": 103280,
           "alt": "Página 9."
         }
       ],
@@ -781,17 +786,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1732696,
+        "bytes": 1731325,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122122,
+        "bytes": 2122140,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "fab03225d3e4ef77",
+            "hash": "2e8b1a2f79846e93",
             "lines": "d82cb5dc7fcd35fa"
           }
         ]
@@ -1173,7 +1178,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1219,13 +1229,13 @@
       }
     },
     "ca": {
-      "hash8": "a5644972",
-      "vdtHash": "b5aa30b769fbba04a10ef6eea708937e3559d8d3",
+      "hash8": "4ae0f8da",
+      "vdtHash": "dee6cf7e02519dbabf89049b330f928274269621",
       "timings": {
-        "importMs": 2845,
-        "fontsMs": 214,
-        "buildMs": 58,
-        "totalMs": 4227,
+        "importMs": 1285,
+        "fontsMs": 721,
+        "buildMs": 46,
+        "totalMs": 3952,
         "builds": 2
       },
       "specimen": {
@@ -1257,7 +1267,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 202410,
+          "bytes": 202442,
           "alt": "Pàgina 1: El nostre riu."
         },
         {
@@ -1268,7 +1278,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118428,
+          "bytes": 118410,
           "alt": "Pàgina 2: En aquesta unitat. El riu Aldara des del seu naixement fins al mar. El mapa és a les pàgines 6 i 7."
         },
         {
@@ -1279,7 +1289,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 27142,
+          "bytes": 27134,
           "alt": "Pàgina 3: Què en saps, dels rius?"
         },
         {
@@ -1290,7 +1300,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 115940,
+          "bytes": 115964,
           "alt": "Pàgina 4: On neix un riu. Una font. L’aigua ha passat mesos sota terra. · Un rierol, costerut i ràpid, amb còdols polits. · Una cascada, on el rierol cau per un esglaó de roca."
         },
         {
@@ -1301,7 +1311,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 38928,
+          "bytes": 38930,
           "alt": "Pàgina 5."
         },
         {
@@ -1312,7 +1322,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 206952,
+          "bytes": 206318,
           "alt": "Pàgina 6: De la muntanya al mar."
         },
         {
@@ -1323,7 +1333,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 162338,
+          "bytes": 162184,
           "alt": "Pàgina 7."
         },
         {
@@ -1334,7 +1344,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 82398,
+          "bytes": 82432,
           "alt": "Pàgina 8: Les persones i el riu."
         },
         {
@@ -1345,7 +1355,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 99752,
+          "bytes": 99676,
           "alt": "Pàgina 9."
         }
       ],
@@ -1385,17 +1395,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1732363,
+        "bytes": 1731002,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122201,
+        "bytes": 2122214,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "42ed4fb7b4a167f7",
+            "hash": "17ff3eb32a04ee83",
             "lines": "a6f9f2ab4bd17dfd"
           }
         ]
@@ -1767,7 +1777,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1813,13 +1828,13 @@
       }
     },
     "zh": {
-      "hash8": "042650ec",
+      "hash8": "345945a4",
       "vdtHash": "1a08de9f174024b677f7988c1d9858db196e16db",
       "timings": {
-        "importMs": 5737,
-        "fontsMs": 996,
-        "buildMs": 142,
-        "totalMs": 7726,
+        "importMs": 920,
+        "fontsMs": 1315,
+        "buildMs": 133,
+        "totalMs": 3775,
         "builds": 1
       },
       "specimen": {
@@ -1851,7 +1866,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 216306,
+          "bytes": 216346,
           "alt": "第 1 页：我们的河流。"
         },
         {
@@ -1862,7 +1877,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 55238,
+          "bytes": 55196,
           "alt": "第 2 页：本单元内容。阿尔达拉河从源头流到大海。地图在第六、七页。"
         },
         {
@@ -1873,7 +1888,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28944,
+          "bytes": 28930,
           "alt": "第 3 页：关于河流，你知道什么？"
         },
         {
@@ -1884,7 +1899,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 116646,
+          "bytes": 117496,
           "alt": "第 4 页：河流从哪里来。泉眼。这里的水在地下流了好几个月。 · 小溪，又陡又急，石子被磨得很光滑。 · 瀑布。小溪在这里从一级石头台阶上落 下去。"
         },
         {
@@ -1895,7 +1910,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 35382,
+          "bytes": 35392,
           "alt": "第 5 页。"
         },
         {
@@ -1906,7 +1921,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 201978,
+          "bytes": 202054,
           "alt": "第 6 页：从高山到大海。"
         },
         {
@@ -1917,7 +1932,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 158552,
+          "bytes": 158568,
           "alt": "第 7 页。"
         },
         {
@@ -1928,7 +1943,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 67502,
+          "bytes": 67476,
           "alt": "第 8 页：人与河流。"
         },
         {
@@ -1980,7 +1995,7 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1864391,
+        "bytes": 1864195,
         "pages": 9
       },
       "sandbox": {
@@ -2361,7 +2376,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2457,13 +2472,13 @@
       }
     },
     "ar": {
-      "hash8": "15b7dd1b",
-      "vdtHash": "337d795aabdf191d67b1b6b317304f3c5b44f89e",
+      "hash8": "93ba05b7",
+      "vdtHash": "1575f08aac87dfd9dd6dcabb975a992e3786d90f",
       "timings": {
-        "importMs": 2374,
-        "fontsMs": 512,
-        "buildMs": 242,
-        "totalMs": 4159,
+        "importMs": 1846,
+        "fontsMs": 990,
+        "buildMs": 134,
+        "totalMs": 3871,
         "builds": 1
       },
       "specimen": {
@@ -2495,7 +2510,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 193794,
+          "bytes": 193750,
           "alt": "الصفحة ١: نهرنا."
         },
         {
@@ -2506,7 +2521,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 112528,
+          "bytes": 112518,
           "alt": "الصفحة ٢: في هذه الوحدة. نهر ألدارا من منبعه إلى البحر. الخريطة في الصفحتين ٦ و٧."
         },
         {
@@ -2517,7 +2532,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 22756,
+          "bytes": 22764,
           "alt": "الصفحة ٣: ماذا تعرف عن الأنهار؟"
         },
         {
@@ -2528,7 +2543,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 101206,
+          "bytes": 101196,
           "alt": "الصفحة ٤: أين ينبع النهر. منبع. بقي الماء أشهرًا تحت الأرض. · جدول شديد الانحدار وسريع، فيه حصى ملساء. · شلال، حيث يسقط الجدول من درجة في الصخر."
         },
         {
@@ -2539,7 +2554,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 28774,
+          "bytes": 28786,
           "alt": "الصفحة ٥."
         },
         {
@@ -2550,7 +2565,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 198100,
+          "bytes": 198044,
           "alt": "الصفحة ٦: من الجبل إلى البحر."
         },
         {
@@ -2561,7 +2576,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 157334,
+          "bytes": 157266,
           "alt": "الصفحة ٧."
         },
         {
@@ -2572,7 +2587,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 64306,
+          "bytes": 64324,
           "alt": "الصفحة ٨: الناس والنهر."
         },
         {
@@ -2624,17 +2639,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1769339,
+        "bytes": 1763800,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2107974,
+        "bytes": 2107929,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "6ade1aa7755210b1",
+            "hash": "a4c5cfba4bd1dbbe",
             "lines": "4295a8bd8800a013"
           }
         ]
@@ -3009,7 +3024,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -3105,13 +3125,13 @@
       }
     },
     "ja": {
-      "hash8": "106a038e",
+      "hash8": "18a02239",
       "vdtHash": "1110d8168d79da7a6e445b60696bfe60891de700",
       "timings": {
-        "importMs": 2843,
-        "fontsMs": 1569,
-        "buildMs": 194,
-        "totalMs": 5478,
+        "importMs": 1311,
+        "fontsMs": 3193,
+        "buildMs": 216,
+        "totalMs": 5464,
         "builds": 1
       },
       "specimen": {
@@ -3143,7 +3163,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 213432,
+          "bytes": 213404,
           "alt": "1ページ：わたしたちの川。"
         },
         {
@@ -3154,7 +3174,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 56044,
+          "bytes": 56056,
           "alt": "2ページ：この学習で学ぶこと。アルダラ川の、生まれるところから海まで。地図 は六・七ページにあります。"
         },
         {
@@ -3165,7 +3185,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 31626,
+          "bytes": 31522,
           "alt": "3ページ：川について、何を知っていますか。"
         },
         {
@@ -3176,7 +3196,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 117726,
+          "bytes": 117692,
           "alt": "4ページ：川が生まれるところ。わき水。この水は、何か月も土の中を 通ってきました。 · 谷川。坂が急で流れが速く、小石はつ るつるです。 · たき。谷川が岩の段から落ちるところ です。"
         },
         {
@@ -3187,7 +3207,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 38362,
+          "bytes": 38268,
           "alt": "5ページ。"
         },
         {
@@ -3198,7 +3218,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 203366,
+          "bytes": 203428,
           "alt": "6ページ：山から海へ。"
         },
         {
@@ -3209,7 +3229,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 157544,
+          "bytes": 157526,
           "alt": "7ページ。"
         },
         {
@@ -3220,7 +3240,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 70944,
+          "bytes": 70986,
           "alt": "8ページ：人びとと川。"
         },
         {
@@ -3231,7 +3251,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 75512,
+          "bytes": 75524,
           "alt": "9ページ。"
         }
       ],
@@ -3272,12 +3292,12 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1881293,
+        "bytes": 1881274,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2113375,
+        "bytes": 2113357,
         "folio": "207b7a99",
         "chapters": [
           {
@@ -3663,7 +3683,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -3759,13 +3779,13 @@
       }
     },
     "pt": {
-      "hash8": "fd239c7f",
-      "vdtHash": "8ec86d48414bc40a36359763872e81163075375e",
+      "hash8": "e7fc640b",
+      "vdtHash": "aa42654a69b9fdcf8e5b70e0dd9372a164f6b6e4",
       "timings": {
-        "importMs": 4816,
-        "fontsMs": 526,
-        "buildMs": 36,
-        "totalMs": 6732,
+        "importMs": 1462,
+        "fontsMs": 541,
+        "buildMs": 47,
+        "totalMs": 3945,
         "builds": 2
       },
       "specimen": {
@@ -3797,7 +3817,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 205546,
+          "bytes": 205578,
           "alt": "Página 1: Nosso rio."
         },
         {
@@ -3808,7 +3828,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117954,
+          "bytes": 117978,
           "alt": "Página 2: Nesta unidade. O rio Aldara, da nascente até o mar. O mapa está nas páginas 6 e 7."
         },
         {
@@ -3819,7 +3839,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28460,
+          "bytes": 28456,
           "alt": "Página 3: O que você sabe sobre os rios?"
         },
         {
@@ -3830,7 +3850,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 121982,
+          "bytes": 121966,
           "alt": "Página 4: Onde nasce um rio. Uma nascente. A água passou meses debaixo da terra. · Um riacho, íngreme e rápido, com pedrinhas lisas. · Uma cachoeira, onde o riacho cai de um degrau de rocha."
         },
         {
@@ -3841,7 +3861,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 41320,
+          "bytes": 41440,
           "alt": "Página 5."
         },
         {
@@ -3852,7 +3872,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 207452,
+          "bytes": 207396,
           "alt": "Página 6: Da montanha ao mar."
         },
         {
@@ -3863,7 +3883,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 164050,
+          "bytes": 163962,
           "alt": "Página 7."
         },
         {
@@ -3874,7 +3894,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 84670,
+          "bytes": 84664,
           "alt": "Página 8: As pessoas e o rio."
         },
         {
@@ -3885,7 +3905,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 103466,
+          "bytes": 103452,
           "alt": "Página 9."
         }
       ],
@@ -3925,17 +3945,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1732068,
+        "bytes": 1730727,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122265,
+        "bytes": 2122255,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "99f0f4af3b34c4f5",
+            "hash": "fb1a5b340631ce6e",
             "lines": "c73f0275402d129f"
           }
         ]
@@ -4317,7 +4337,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -4363,13 +4388,13 @@
       }
     },
     "fr": {
-      "hash8": "b6e791e1",
-      "vdtHash": "14504815c39a41dda92794b93618057079c54ce3",
+      "hash8": "c0ae1014",
+      "vdtHash": "38e8b7d7b28f37dbd10510f212121ba923f16ba8",
       "timings": {
-        "importMs": 3135,
-        "fontsMs": 173,
-        "buildMs": 86,
-        "totalMs": 4398,
+        "importMs": 999,
+        "fontsMs": 136,
+        "buildMs": 73,
+        "totalMs": 2191,
         "builds": 2
       },
       "specimen": {
@@ -4401,7 +4426,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 209716,
+          "bytes": 209710,
           "alt": "Page 1 : Notre fleuve."
         },
         {
@@ -4412,7 +4437,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 119212,
+          "bytes": 119190,
           "alt": "Page 2 : Dans cette unité. L’Aldara, de sa source à la mer. La carte est aux pages 6 et 7."
         },
         {
@@ -4423,7 +4448,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 30334,
+          "bytes": 30332,
           "alt": "Page 3 : Que sais-tu des rivières ?"
         },
         {
@@ -4434,7 +4459,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 125254,
+          "bytes": 125218,
           "alt": "Page 4 : Où naît une rivière. Une source. L’eau a passé des mois sous terre. · Un ruisseau, en pente et rapide, avec des cailloux polis. · Une cascade, là où le ruisseau tombe d’une marche de rocher."
         },
         {
@@ -4445,7 +4470,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 40860,
+          "bytes": 40854,
           "alt": "Page 5."
         },
         {
@@ -4456,7 +4481,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 208756,
+          "bytes": 208824,
           "alt": "Page 6 : De la montagne à la mer."
         },
         {
@@ -4467,7 +4492,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 167292,
+          "bytes": 167250,
           "alt": "Page 7."
         },
         {
@@ -4478,7 +4503,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 93428,
+          "bytes": 93440,
           "alt": "Page 8 : Les habitants et le fleuve."
         },
         {
@@ -4489,7 +4514,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 105184,
+          "bytes": 105164,
           "alt": "Page 9."
         }
       ],
@@ -4529,17 +4554,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1733370,
+        "bytes": 1732058,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122751,
+        "bytes": 2122756,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "5a5ec91fa408eaff",
+            "hash": "2dfd51c5efa696eb",
             "lines": "831115d175db7c93"
           }
         ]
@@ -4926,7 +4951,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -4972,13 +5002,13 @@
       }
     },
     "de": {
-      "hash8": "bf5c983c",
-      "vdtHash": "8a91fd6d3cd0731750545bba60e30c3b71b7e27f",
+      "hash8": "002cdac5",
+      "vdtHash": "886953aff879dbfa7ef6fc00d3f6e4b3091986af",
       "timings": {
-        "importMs": 3008,
-        "fontsMs": 381,
-        "buildMs": 51,
-        "totalMs": 4311,
+        "importMs": 1013,
+        "fontsMs": 679,
+        "buildMs": 44,
+        "totalMs": 4195,
         "builds": 2
       },
       "specimen": {
@@ -5010,7 +5040,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210218,
+          "bytes": 210238,
           "alt": "Seite 1: Unser Fluss."
         },
         {
@@ -5021,7 +5051,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 121340,
+          "bytes": 121318,
           "alt": "Seite 2: In diesem Kapitel. Die Aldara von der Quelle bis zum Meer. Die Karte findest du auf den Seiten 6 und 7."
         },
         {
@@ -5032,7 +5062,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 33272,
+          "bytes": 33270,
           "alt": "Seite 3: Was weißt du über Flüsse?"
         },
         {
@@ -5043,7 +5073,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 126794,
+          "bytes": 126792,
           "alt": "Seite 4: Wo ein Fluss entspringt. Eine Quelle. Das Wasser war monatelang unter der Erde. · Ein Bach, steil und schnell, mit glatten Kieseln. · Ein Wasserfall. Hier fällt der Bach über eine Felsstufe."
         },
         {
@@ -5054,7 +5084,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 42932,
+          "bytes": 42946,
           "alt": "Seite 5."
         },
         {
@@ -5065,7 +5095,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 209746,
+          "bytes": 209828,
           "alt": "Seite 6: Von den Bergen bis zum Meer."
         },
         {
@@ -5076,7 +5106,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 164878,
+          "bytes": 165060,
           "alt": "Seite 7."
         },
         {
@@ -5087,7 +5117,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 93248,
+          "bytes": 93272,
           "alt": "Seite 8: Die Menschen und der Fluss."
         },
         {
@@ -5098,7 +5128,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 104882,
+          "bytes": 104828,
           "alt": "Seite 9."
         }
       ],
@@ -5138,17 +5168,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1733978,
+        "bytes": 1732732,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122665,
+        "bytes": 2122674,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "7812a86a9874869c",
+            "hash": "ac54bdcb78dcdf73",
             "lines": "43261aa175b9abe5"
           }
         ]
@@ -5535,7 +5565,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -5581,13 +5616,13 @@
       }
     },
     "it": {
-      "hash8": "057f7a4a",
-      "vdtHash": "37172b606872ee63c6875fcb61be6a378d3b4a7f",
+      "hash8": "932c9b8e",
+      "vdtHash": "2a7a2de5d1e928a7306991d944f92e3aab520520",
       "timings": {
-        "importMs": 2335,
-        "fontsMs": 236,
-        "buildMs": 52,
-        "totalMs": 3699,
+        "importMs": 1847,
+        "fontsMs": 648,
+        "buildMs": 84,
+        "totalMs": 4096,
         "builds": 2
       },
       "specimen": {
@@ -5619,7 +5654,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 207242,
+          "bytes": 207232,
           "alt": "Pagina 1: Il nostro fiume."
         },
         {
@@ -5630,7 +5665,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118478,
+          "bytes": 118524,
           "alt": "Pagina 2: In questa unità. Il fiume Aldara dalla sorgente al mare. La mappa è alle pagine 6 e 7."
         },
         {
@@ -5641,7 +5676,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 27454,
+          "bytes": 27448,
           "alt": "Pagina 3: Che cosa sai dei fiumi?"
         },
         {
@@ -5652,7 +5687,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 119338,
+          "bytes": 119358,
           "alt": "Pagina 4: Dove nasce un fiume. Una sorgente. L’acqua è rimasta sottoterra per mesi. · Un ruscello, ripido e veloce, con sassi levigati. · Una cascata, dove il ruscello scende da un gradino di roccia."
         },
         {
@@ -5663,7 +5698,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 39344,
+          "bytes": 39400,
           "alt": "Pagina 5."
         },
         {
@@ -5674,7 +5709,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 206922,
+          "bytes": 206898,
           "alt": "Pagina 6: Dalla montagna al mare."
         },
         {
@@ -5685,7 +5720,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 164544,
+          "bytes": 164690,
           "alt": "Pagina 7."
         },
         {
@@ -5696,7 +5731,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 84782,
+          "bytes": 84754,
           "alt": "Pagina 8: Le persone e il fiume."
         },
         {
@@ -5707,7 +5742,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 103352,
+          "bytes": 103396,
           "alt": "Pagina 9."
         }
       ],
@@ -5747,17 +5782,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1731384,
+        "bytes": 1730160,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122274,
+        "bytes": 2122298,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "2cf4ab35cee0d7a5",
+            "hash": "09c509d9f5b9954d",
             "lines": "d4d95ec16c8b0bc9"
           }
         ]
@@ -6139,7 +6174,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

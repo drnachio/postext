@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "screenplay-format",
-  "sourceHash": "f5c994d9eaf0ca3314ece6b288efc8e040e02c03f34c843300dac9fa77e07d9e",
+  "sourceHash": "8105fecfac18c278b0ef2f54a6e282c6a9da06d72b106b033826468d5ccca173",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.073Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:19:45.673Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.214Z",
   "variants": {
     "en": {
-      "hash8": "6e3488d2",
+      "hash8": "4d2bd74b",
       "vdtHash": "6bfb0c3f14c1e753ba023b6adcad451afd00112f",
       "timings": {
-        "importMs": 552,
-        "fontsMs": 1,
-        "buildMs": 59,
-        "totalMs": 1429,
+        "importMs": 914,
+        "fontsMs": 0,
+        "buildMs": 51,
+        "totalMs": 2244,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 13560,
+          "bytes": 13552,
           "alt": "Opening page 1: Lost Property."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1294,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 67820,
+          "bytes": 67812,
           "alt": "Opening page 1: Lost Property."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1294,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 59932,
+          "bytes": 59918,
           "alt": "Page 2: 3 INT. LOST PROPERTY OFFICE, STORE ROOM — CONTINUOUS."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1294,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 62264,
+          "bytes": 62258,
           "alt": "Page 3: 5 EXT. BRANNOCK STREET STATION — DAY."
         }
       ],
@@ -130,7 +125,7 @@
       },
       "sandbox": {
         "file": "screenplay-format.postext",
-        "bytes": 14352,
+        "bytes": 14338,
         "folio": "23a03f17",
         "chapters": [
           {
@@ -301,7 +296,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -312,13 +312,13 @@
       }
     },
     "es": {
-      "hash8": "bd842c47",
+      "hash8": "0fea76f7",
       "vdtHash": "f2b5530f9eccb204df4aeaa752c7e1fe9b1c4390",
       "timings": {
-        "importMs": 555,
+        "importMs": 818,
         "fontsMs": 0,
-        "buildMs": 53,
-        "totalMs": 1420,
+        "buildMs": 51,
+        "totalMs": 2239,
         "builds": 1
       },
       "specimen": {
@@ -351,7 +351,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14864,
+          "bytes": 14868,
           "alt": "Página de apertura 1: Objetos perdidos."
         },
         {
@@ -362,7 +362,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 17768,
+          "bytes": 17766,
           "alt": "Página de apertura 2: Aviso."
         },
         {
@@ -373,7 +373,7 @@
           "h": 1294,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 72176,
+          "bytes": 72180,
           "alt": "Página de apertura 1: Objetos perdidos."
         },
         {
@@ -384,7 +384,7 @@
           "h": 1294,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 65840,
+          "bytes": 65818,
           "alt": "Página 2: 3 INT. OFICINA DE OBJETOS PERDIDOS, ALMACÉN — CONTINUO."
         },
         {
@@ -395,7 +395,7 @@
           "h": 1294,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 67236,
+          "bytes": 67216,
           "alt": "Página 3: 5 EXT. ESTACIÓN DE LA CALLE BRAÑOSA — DÍA."
         }
       ],
@@ -427,7 +427,7 @@
       },
       "sandbox": {
         "file": "screenplay-format.postext",
-        "bytes": 14676,
+        "bytes": 14682,
         "folio": "23a03f17",
         "chapters": [
           {
@@ -598,7 +598,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

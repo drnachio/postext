@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "textbook-margin-column",
-  "sourceHash": "25557c337357f9fbb15a7a7ade544c243b641f143a64951432e56860c86598b5",
+  "sourceHash": "0ef670163a54cc486c6f8270518e76ac131947ae64b900cd7129f69effd543fc",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:42:15.061Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:50:44.923Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.038Z",
   "variants": {
     "en": {
-      "hash8": "cab0713c",
-      "vdtHash": "144f19caf9c2021887d2422770e4b2cc02ae94a8",
+      "hash8": "d48e251e",
+      "vdtHash": "0cd8af76e41a50a599800496a1a964ab08d367f5",
       "timings": {
-        "importMs": 199,
+        "importMs": 884,
         "fontsMs": 5,
-        "buildMs": 66,
-        "totalMs": 1937,
+        "buildMs": 87,
+        "totalMs": 3247,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1310,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125576,
+          "bytes": 125500,
           "alt": "Opening page 87: Light and Lenses. Figure 4.1. A burning glass. A converging lens bends parallel rays of sunlight so that they all meet at one point, the focus, where a card begins to scorch."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1310,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 146866,
+          "bytes": 146806,
           "alt": "Page 88: 4.2 Dispersion. Figure 4.2. Entering glass, a ray bends towards the normal (dashed): the angle of refraction (green) is less than the angle of incidence (amber). · Figure 4.3. Rays aimed at the centre of a semicircular block. At 25° the ray escapes, bent away from the…"
         },
         {
@@ -76,7 +71,7 @@
           "h": 1310,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 88010,
+          "bytes": 87928,
           "alt": "Page 89: 4.3 Lenses. Figure 4.5. Dispersion. The prism bends every colour towards its base, red least and violet most (the spread is exaggerated). · Figure 4.6. The three principal rays from the tip of an object beyond 2F meet at the tip of a real, inverted, smaller image (gre…"
         },
         {
@@ -87,7 +82,7 @@
           "h": 1310,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 114728,
+          "bytes": 114586,
           "alt": "Page 90: Questions. Figure 4.7. A diverging lens. Parallel rays leave as if they came from the focus in front of the lens (dashed lines), so the image is virtual."
         }
       ],
@@ -119,12 +114,12 @@
       },
       "sandbox": {
         "file": "textbook-margin-column.postext",
-        "bytes": 34808,
+        "bytes": 34799,
         "folio": "ccdc6a5d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "d3461422b830904e",
+            "hash": "d6384d5b0bc4cc4f",
             "lines": "baf2b52ebd2c9a96"
           }
         ]
@@ -384,7 +379,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.78
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
@@ -393,7 +388,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.79: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -404,18 +404,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "9d57609f",
-      "vdtHash": "78fa29b18b0579cd99543da686a93a8f528b3414",
+      "hash8": "75cd5996",
+      "vdtHash": "d6b61ea160c3c32a8212b82458f12eb20c98a335",
       "timings": {
-        "importMs": 187,
-        "fontsMs": 4,
-        "buildMs": 69,
-        "totalMs": 1582,
+        "importMs": 1773,
+        "fontsMs": 5,
+        "buildMs": 72,
+        "totalMs": 3002,
         "builds": 1
       },
       "specimen": {
@@ -448,7 +453,7 @@
           "h": 1310,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 123528,
+          "bytes": 123472,
           "alt": "Página de apertura 87: Luz y lentes. Figura 4.1. Una lupa al sol. Una lente convergente desvía los rayos paralelos de luz para que coincidan en un punto, el foco, donde una cartulina empieza a quemarse."
         },
         {
@@ -459,7 +464,7 @@
           "h": 1310,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150298,
+          "bytes": 150130,
           "alt": "Página 88: 4.2 Dispersión. Figura 4.2. Al entrar en el vidrio, el rayo se acerca a la normal (a trazos): el ángulo de refracción (verde) es menor que el de incidencia (ámbar). · Figura 4.3. Rayos dirigidos al centro de un bloque semicircular. A 25° el rayo sale, alejándose de…"
         },
         {
@@ -470,7 +475,7 @@
           "h": 1310,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 89668,
+          "bytes": 89814,
           "alt": "Página 89: 4.3 Lentes. Figura 4.5. Dispersión. El prisma desvía todos los colores hacia su base: el rojo, menos, y el violeta, más (la separación está exagerada). · Figura 4.6. Los tres rayos principales que parten de la punta de un objeto situado más allá de 2F se cortan en l…"
         },
         {
@@ -481,7 +486,7 @@
           "h": 1310,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 118084,
+          "bytes": 118052,
           "alt": "Página 90: Preguntas. Figura 4.7. Una lente divergente. Los rayos paralelos salen como si vinieran del foco situado delante de la lente (líneas a trazos), así que la imagen es virtual."
         }
       ],
@@ -513,13 +518,13 @@
       },
       "sandbox": {
         "file": "textbook-margin-column.postext",
-        "bytes": 34868,
+        "bytes": 34881,
         "folio": "ccdc6a5d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "25807f31c6733e19",
-            "lines": "47289e789359b2a4"
+            "hash": "e75c96a671ee147c",
+            "lines": "8544ee70be0cdb8c"
           }
         ]
       },
@@ -787,12 +792,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.79: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageNumbering, headings"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "spanish-pocket-novel",
-  "sourceHash": "2c2b35f7ebcb6e0410b4451bda87bab07b1351c260484d4b451b1399d6fdfd18",
+  "sourceHash": "d132f8828e13339fc65f792b2c5956f222cad322426de82857f4e6779d90e547",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.129Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:22:33.385Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.717Z",
   "variants": {
     "es": {
-      "hash8": "a6485a93",
-      "vdtHash": "39306295fc634a2d26c76fd5955a7b560a2e811a",
+      "hash8": "0b3c6b9f",
+      "vdtHash": "09dad4ce1700d328e73f03a2be300b38ad46eab0",
       "timings": {
-        "importMs": 263,
-        "fontsMs": 22,
-        "buildMs": 56,
-        "totalMs": 1133,
+        "importMs": 853,
+        "fontsMs": 585,
+        "buildMs": 58,
+        "totalMs": 2681,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1565,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 40928,
+          "bytes": 40962,
           "alt": "Página de apertura 8: Las minas de Socartes. Figura 1. El camino de Golfín: de Villafangosa, por la pasadera y el cerro, al talud de las minas de Socartes."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1565,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 129462,
+          "bytes": 129472,
           "alt": "Página de apertura 9: Perdido."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1565,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 166140,
+          "bytes": 166072,
           "alt": "Página 10."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1565,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 163322,
+          "bytes": 163282,
           "alt": "Página 11."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1565,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 115880,
+          "bytes": 115806,
           "alt": "Página 12."
         }
       ],
@@ -130,12 +125,12 @@
       },
       "sandbox": {
         "file": "spanish-pocket-novel.postext",
-        "bytes": 43142,
+        "bytes": 43101,
         "folio": "bb7ddf9c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "e95fd266c235b712",
+            "hash": "75a7ea1c25554324",
             "lines": "209f5b6f4480b2bb"
           }
         ]
@@ -345,7 +340,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

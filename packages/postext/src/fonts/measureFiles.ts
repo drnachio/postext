@@ -13,7 +13,7 @@ import type { FontFaceRequest } from '../measure/fontString.js';
 import { evictFontFamilies } from '../measure/font.js';
 import { registeredFontFiles } from '../svg/fontRegistry.js';
 import { measureWithFontFiles } from '../shaping/measuringCanvas.js';
-import { hasMeasuredFaces, noteMeasuredFace } from '../shaping/fontFileMeasure.js';
+import { forgetMeasuredFaces, hasMeasuredFaces, noteMeasuredFace } from '../shaping/fontFileMeasure.js';
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { decompressWoff2 } from '../shaping/woff2.js';
 import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
@@ -35,17 +35,22 @@ async function sfnt(bytes: Uint8Array): Promise<Uint8Array | null> {
 /**
  * Measure `faces` from their files from now on: HarfBuzz loaded (once),
  * each face's files noted with the measurer, and what was measured in the
- * families that gained files dropped. Resolves with the faces left to the
+ * families that gained files dropped. `loaded`: the faces the page has
+ * loaded (default `faces`); a family with one of them short of its own
+ * file stays on the canvas. Resolves with the faces of `faces` left to the
  * canvas (generic families aside; every face when HarfBuzz could not be
- * loaded) and whether a family gained files, whose text a build already
- * made measured with the canvas.
+ * loaded) and whether a family's measure changed, whose text a build
+ * already made was measured otherwise.
  */
 export async function measureFacesFromFiles(
   faces: readonly FontFaceRequest[],
   sample: string,
   harfbuzzWasm?: HarfBuzzWasmSource,
+  loaded: readonly FontFaceRequest[] = faces,
 ): Promise<{ byCanvas: FontFaceRequest[]; gained: boolean }> {
-  const own = faces.filter((f) => !isGenericFamily(featureFamilyParts(f.family).family));
+  const own = [...new Map([...faces, ...loaded].filter((f) => !isGenericFamily(featureFamilyParts(f.family).family)).map((f) => [faceRequestKey(f), f])).values()];
+  const onPage = new Set(loaded.map(faceRequestKey));
+  const asked = new Set(faces.map(faceRequestKey));
   if (own.length === 0) return { byCanvas: [], gained: false };
   if (unavailable) return { byCanvas: own, gained: false };
   try {
@@ -57,36 +62,64 @@ export async function measureFacesFromFiles(
   }
   const codePoints = new Set<number>();
   for (const ch of sample) codePoints.add(ch.codePointAt(0)!);
-  const gained = new Set<string>();
-  const byCanvas: FontFaceRequest[] = [];
-  await Promise.all(own.map(async (f) => {
+  // Each face's own files, as sfnt: the cut asked for and no other. The
+  // nearest cut the registry holds is not what the page paints with when
+  // the page loaded that face itself (#1945): its text would be measured
+  // bold and painted regular.
+  const found = await Promise.all(own.map(async (f) => {
     const parts = featureFamilyParts(f.family);
-    const featureSettings = parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined;
     const files = await registeredFontFiles(parts.family, f.weight, f.style, { codePoints, styleSheets: true });
-    let any = false;
-    for (const file of files) {
-      const key = `${f.family}|${file.weight}|${file.style}|${file.unicodeRange ?? ''}|${file.bytes.byteLength}`;
-      if (noted.has(key)) {
-        any = true;
-        continue;
-      }
-      let bytes: Uint8Array | null;
+    const usable = await Promise.all(files.filter((file) => sameCut(file, f)).map(async (file) => {
       try {
-        bytes = await sfnt(file.bytes);
+        const bytes = await sfnt(file.bytes);
+        return bytes ? { file, bytes } : null;
       } catch {
-        bytes = null;
+        return null;
       }
-      if (!bytes) continue;
+    }));
+    return { f, featureSettings: parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined, files: usable.filter((u) => u !== null) };
+  }));
+  // A family is measured from its files only when every face of it the
+  // page loaded has them: the measurer matches a weight among the faces
+  // it was given, as CSS matches among the loaded ones, so a loaded face
+  // it lacks would be answered by another cut. A face nothing loaded (a
+  // bold the browser makes from the semibold) is matched the same way on
+  // both sides.
+  const partial = new Set(found.filter((x) => x.files.length === 0 && onPage.has(faceRequestKey(x.f))).map((x) => x.f.family.toLowerCase()));
+  const changed = new Set<string>();
+  const byCanvas: FontFaceRequest[] = [];
+  for (const family of partial) {
+    if (!hasMeasuredFaces(family)) continue;
+    forgetMeasuredFaces([family]);
+    for (const key of noted) if (key.startsWith(`${family}|`)) noted.delete(key);
+    changed.add(family);
+  }
+  for (const { f, featureSettings, files } of found) {
+    const family = f.family.toLowerCase();
+    if (partial.has(family)) {
+      if (asked.has(faceRequestKey(f))) byCanvas.push(f);
+      continue;
+    }
+    for (const { file, bytes } of files) {
+      const key = `${family}|${file.weight}|${file.style}|${file.unicodeRange ?? ''}|${file.bytes.byteLength}`;
+      if (noted.has(key)) continue;
       if (noteMeasuredFace(f.family, file.weight, file.style, bytes, { ...(file.unicodeRange ? { unicodeRange: file.unicodeRange } : {}), ...(featureSettings ? { featureSettings } : {}) })) {
         noted.add(key);
-        gained.add(f.family.toLowerCase());
-        any = true;
+        changed.add(family);
       }
     }
-    if (!any && !hasMeasuredFaces(f.family)) byCanvas.push(f);
-  }));
-  if (gained.size > 0) evictFontFamilies(gained);
-  return { byCanvas, gained: gained.size > 0 };
+    if (!hasMeasuredFaces(f.family) && asked.has(faceRequestKey(f))) byCanvas.push(f);
+  }
+  if (changed.size > 0) evictFontFamilies(changed);
+  return { byCanvas, gained: changed.size > 0 };
+}
+
+/** The file is the cut `f` asks for: its weight (a variable face's range
+ *  holds it) and its slant. */
+function sameCut(file: { weight: string; style: string }, f: FontFaceRequest): boolean {
+  const [low, high = low] = file.weight.trim().split(/\s+/).map((w) => (w === 'bold' ? 700 : w === 'normal' ? 400 : Number(w)));
+  const italic = /^(italic|oblique)/.test(file.style.trim());
+  return f.weight >= low! && f.weight <= high! && italic === (f.style === 'italic');
 }
 
 /** The faces a font set has loaded, as requests (a variable face by the

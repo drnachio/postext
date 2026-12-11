@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "woodblock-leaf",
-  "sourceHash": "e2fd8a6b3e4dbf325ba69545915455c2dba6a00575493dec34d372b52f8400a3",
+  "sourceHash": "cd28b69e07bed9ab0e01cadc7820c7b399557d041ef51a3884e78dcbd67d3438",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:51:17.325Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.919Z",
   "variants": {
     "en": {
-      "hash8": "5477ef6f",
+      "hash8": "89c69101",
       "vdtHash": "91ea12b4e4b739496a275ae667b92b4fef3b7255",
       "timings": {
-        "importMs": 2217,
-        "fontsMs": 371,
-        "buildMs": 65,
-        "totalMs": 3508,
+        "importMs": 2759,
+        "fontsMs": 1369,
+        "buildMs": 86,
+        "totalMs": 5010,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1764,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 32962,
+          "bytes": 32968,
           "alt": "Opening page 1: 論語集註."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1764,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 115908,
+          "bytes": 115952,
           "alt": "Opening page 2: 一 學而."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1764,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139714,
+          "bytes": 139694,
           "alt": "Page 3."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1764,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 126928,
+          "bytes": 126930,
           "alt": "Page 7."
         }
       ],
@@ -131,7 +131,7 @@
       },
       "sandbox": {
         "file": "woodblock-leaf.postext",
-        "bytes": 25765,
+        "bytes": 25762,
         "folio": "64761808",
         "chapters": [
           {
@@ -310,7 +310,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -331,13 +331,13 @@
       }
     },
     "es": {
-      "hash8": "99dc90b7",
+      "hash8": "7c1ad7ab",
       "vdtHash": "644b1ce8232fdd9b1350f719fe85772a763d0d2d",
       "timings": {
-        "importMs": 2272,
-        "fontsMs": 525,
-        "buildMs": 67,
-        "totalMs": 3870,
+        "importMs": 3045,
+        "fontsMs": 1429,
+        "buildMs": 130,
+        "totalMs": 5261,
         "builds": 1
       },
       "specimen": {
@@ -369,7 +369,7 @@
           "h": 1764,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 33784,
+          "bytes": 33770,
           "alt": "Página de apertura 1: 論語集註."
         },
         {
@@ -380,7 +380,7 @@
           "h": 1764,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 115908,
+          "bytes": 115952,
           "alt": "Página de apertura 2: 一 學而."
         },
         {
@@ -391,7 +391,7 @@
           "h": 1764,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139714,
+          "bytes": 139694,
           "alt": "Página 3."
         },
         {
@@ -413,7 +413,7 @@
           "h": 1764,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 126928,
+          "bytes": 126930,
           "alt": "Página 7."
         }
       ],
@@ -451,7 +451,7 @@
       },
       "sandbox": {
         "file": "woodblock-leaf.postext",
-        "bytes": 25801,
+        "bytes": 25799,
         "folio": "64761808",
         "chapters": [
           {
@@ -630,7 +630,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

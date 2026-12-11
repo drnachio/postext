@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bilingual-metascience-essay",
-  "sourceHash": "5455c540985dcd4738698ebbfd7aa875e21ec3b08c29fad5b2e5fb1af1366289",
+  "sourceHash": "75d7995b770474cd2cda900654f5a3b56e406a80f5a20d905957013abf2926a2",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:59:53.360Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.101Z",
   "variants": {
     "en": {
-      "hash8": "807a2293",
-      "vdtHash": "e991aaf7c5240eaf4b65fc284520fe721c963d89",
+      "hash8": "fa617ee1",
+      "vdtHash": "c92054cd0cd0da72742d517ab0efe8607fa793a5",
       "timings": {
-        "importMs": 6510,
-        "fontsMs": 564,
-        "buildMs": 749,
-        "totalMs": 9113,
+        "importMs": 703,
+        "fontsMs": 2942,
+        "buildMs": 457,
+        "totalMs": 4847,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 139198,
+          "bytes": 139228,
           "alt": "Opening page 1: Why Most Published Research Findings Are False."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 182516,
+          "bytes": 181340,
           "alt": "Page 2: Bias. Table 1. Research Findings and True Relationships."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 113938,
+          "bytes": 113870,
           "alt": "Page 3: Corollaries. Table 2. Research Findings and True Relationships in the Presence of Bias · Figure 1. PPV (Probability That a Research Finding Is True) as a Function of the Pre-Study Odds for Various Levels of Bias, ￼ · Table 3. Research Findings and True Relationships in…"
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 201972,
+          "bytes": 201988,
           "alt": "Page 5: Most Research Findings Are False for Most Research Designs and for Most Fields. Table 4. PPV of Research Findings for Various Combinations of Power (￼), Ratio of True to Not-True Relationships (￼), and Bias (￼)."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 236236,
+          "bytes": 236108,
           "alt": "Page 6: How Can We Improve the Situation?"
         },
         {
@@ -105,7 +105,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 158902,
+          "bytes": 158810,
           "alt": "Page 7: REFERENCES."
         }
       ],
@@ -141,18 +141,18 @@
       },
       "pdf": {
         "file": "bilingual-metascience-essay.pdf",
-        "bytes": 393424,
+        "bytes": 385310,
         "pages": 7
       },
       "sandbox": {
         "file": "bilingual-metascience-essay.postext",
-        "bytes": 222086,
+        "bytes": 222132,
         "folio": "a418809e",
         "chapters": [
           {
             "pages": 7,
-            "hash": "35b8121399f28473",
-            "lines": "32d6cc684d213bd4"
+            "hash": "ba58613c7de8ed02",
+            "lines": "eb57073195638e99"
           }
         ]
       },
@@ -523,6 +523,11 @@
             "detail": "the hero is 24.7 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -541,13 +546,13 @@
       }
     },
     "es": {
-      "hash8": "4986b013",
-      "vdtHash": "1fbf6e9c9cec80a0c51872cbb2459c08352d6e86",
+      "hash8": "89950a7b",
+      "vdtHash": "d3ecac323b6f2c50adc8af6931d18b945b273950",
       "timings": {
-        "importMs": 5343,
-        "fontsMs": 544,
-        "buildMs": 454,
-        "totalMs": 7247,
+        "importMs": 1164,
+        "fontsMs": 1848,
+        "buildMs": 266,
+        "totalMs": 4123,
         "builds": 1
       },
       "specimen": {
@@ -580,7 +585,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 152832,
+          "bytes": 152848,
           "alt": "Página de apertura 1: Por qué la mayoría de los resultados de investigación publicados son falsos."
         },
         {
@@ -591,7 +596,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 186952,
+          "bytes": 186836,
           "alt": "Página 2: El sesgo. Tabla 1. Resultados de la investigación y relaciones verdaderas."
         },
         {
@@ -602,7 +607,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 110654,
+          "bytes": 110544,
           "alt": "Página 3: Corolarios. Tabla 2. Resultados de la investigación y relaciones verdaderas en presencia de sesgo · Figura 1. VPP (probabilidad de que un resultado de la investigación sea verdadero) en función de la razón de probabilidades previa al estudio para varios niveles de se…"
         },
         {
@@ -613,7 +618,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 240888,
+          "bytes": 241138,
           "alt": "Página 5: En la mayoría de los diseños y de los campos, la mayoría de los resultados son falsos."
         },
         {
@@ -624,7 +629,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 205294,
+          "bytes": 205458,
           "alt": "Página 6: ¿Cómo podemos mejorar la situación? Tabla 4. VPP de los resultados de la investigación para varias combinaciones de potencia (￼), razón entre relaciones verdaderas y no verdaderas (￼) y sesgo (￼)."
         },
         {
@@ -635,7 +640,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 227352,
+          "bytes": 227624,
           "alt": "Página 7: INFORMACIÓN DEL ARTÍCULO."
         }
       ],
@@ -671,18 +676,18 @@
       },
       "pdf": {
         "file": "bilingual-metascience-essay.pdf",
-        "bytes": 424595,
+        "bytes": 413577,
         "pages": 7
       },
       "sandbox": {
         "file": "bilingual-metascience-essay.postext",
-        "bytes": 223099,
+        "bytes": 223059,
         "folio": "a418809e",
         "chapters": [
           {
             "pages": 7,
-            "hash": "0797943ceec2a24c",
-            "lines": "6b94b6c4db2e4ad8"
+            "hash": "246530923bec8e9e",
+            "lines": "bef4550d648f5e35"
           }
         ]
       },
@@ -1041,6 +1046,11 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 24.7 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "legal-opinion-oscola",
-  "sourceHash": "ed295caeeb4daecdb5bc2a4357f02d50681bcd62d82d94a5068275a3207d6ae3",
+  "sourceHash": "8d1588d8ab1c085d3d5880efaba7a1a16968c76c80c57a6e800c4c05cfcd8aab",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:26:14.499Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.807Z",
   "variants": {
     "en": {
-      "hash8": "50285172",
-      "vdtHash": "befe6b0e5fca16cba211cfd372710d730d74c63a",
+      "hash8": "576abc1d",
+      "vdtHash": "991c3f17c6d89ac1c5b28b1b39b79b0f73c05be7",
       "timings": {
-        "importMs": 5565,
-        "fontsMs": 46,
-        "buildMs": 200,
-        "totalMs": 7087,
+        "importMs": 1570,
+        "fontsMs": 30,
+        "buildMs": 110,
+        "totalMs": 3162,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1481,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 96606,
+          "bytes": 96582,
           "alt": "Opening page 1: Acts, Omissions and the Police."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1481,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161756,
+          "bytes": 161656,
           "alt": "Page 2: There is no “Caparo test”."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1481,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 173014,
+          "bytes": 172946,
           "alt": "Page 3: The statutory route."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1481,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 166802,
+          "bytes": 167552,
           "alt": "Page 4: Comment."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "legal-opinion-oscola.pdf",
-        "bytes": 88970,
+        "bytes": 81399,
         "pages": 4
       },
       "sandbox": {
         "file": "legal-opinion-oscola.postext",
-        "bytes": 28468,
+        "bytes": 28443,
         "folio": "223edec1",
         "chapters": [
           {
             "pages": 4,
-            "hash": "b872f730e4fcf5b8",
+            "hash": "ac50e3f0829556a0",
             "lines": "c9f99d4bb3947b01"
           }
         ]
@@ -345,7 +345,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -361,13 +366,13 @@
       }
     },
     "es": {
-      "hash8": "43fc67f8",
-      "vdtHash": "06dc5d9e6ad62d34416dfd40390c684f810692f3",
+      "hash8": "6bb50209",
+      "vdtHash": "ecbb2950cf8368d984ad79a5712d6466231ff325",
       "timings": {
-        "importMs": 4282,
-        "fontsMs": 55,
-        "buildMs": 184,
-        "totalMs": 6153,
+        "importMs": 1372,
+        "fontsMs": 29,
+        "buildMs": 124,
+        "totalMs": 2778,
         "builds": 1
       },
       "specimen": {
@@ -400,7 +405,7 @@
           "h": 1481,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99360,
+          "bytes": 99400,
           "alt": "Página de apertura 1: Acción, omisión y policía."
         },
         {
@@ -411,7 +416,7 @@
           "h": 1481,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 174328,
+          "bytes": 173862,
           "alt": "Página 2: No existe un «test de Caparo»."
         },
         {
@@ -422,7 +427,7 @@
           "h": 1481,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 176290,
+          "bytes": 176206,
           "alt": "Página 3: Actos y omisiones."
         },
         {
@@ -433,7 +438,7 @@
           "h": 1481,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 152492,
+          "bytes": 152212,
           "alt": "Página 4: La vía legal."
         }
       ],
@@ -465,17 +470,17 @@
       },
       "pdf": {
         "file": "legal-opinion-oscola.pdf",
-        "bytes": 93997,
+        "bytes": 84791,
         "pages": 4
       },
       "sandbox": {
         "file": "legal-opinion-oscola.postext",
-        "bytes": 28480,
+        "bytes": 28481,
         "folio": "223edec1",
         "chapters": [
           {
             "pages": 4,
-            "hash": "5e4249bfffdf7bb7",
+            "hash": "d1ed64194f2354cb",
             "lines": "397032499cea7813"
           }
         ]
@@ -705,7 +710,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

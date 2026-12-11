@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "annotated-classic-glosses",
-  "sourceHash": "621db3d5f785f1c3d6dda37f6bd4b00588329d11c9a7e8002c6b3f638f8c7f6e",
+  "sourceHash": "c8b75694fccf5805a70e00b8931fd2cea0450d4bf6bb25c5dadf3d6e9f29e249",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:30:46.654Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:56:47.694Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.345Z",
   "variants": {
     "en": {
-      "hash8": "e49bbaba",
-      "vdtHash": "21e93e766392625747416e728c8115b81fd94dff",
+      "hash8": "7cb6ba19",
+      "vdtHash": "a179f419f622716ec3c67c01a7f64a77ead20738",
       "timings": {
-        "importMs": 372,
-        "fontsMs": 28,
-        "buildMs": 68,
-        "totalMs": 1541,
+        "importMs": 1257,
+        "fontsMs": 42,
+        "buildMs": 80,
+        "totalMs": 3815,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 204082,
+          "bytes": 204112,
           "alt": "Opening page 81: A Mad Tea-Party."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142124,
+          "bytes": 142180,
           "alt": "Page 82."
         },
         {
@@ -77,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 116262,
+          "bytes": 116330,
           "alt": "Page 83."
         }
       ],
@@ -105,12 +100,12 @@
       },
       "sandbox": {
         "file": "annotated-classic-glosses.postext",
-        "bytes": 319055,
+        "bytes": 319069,
         "folio": "923d57f4",
         "chapters": [
           {
             "pages": 3,
-            "hash": "11d7ff6ef931af66",
+            "hash": "2c0117e98a71509b",
             "lines": "62632aed41ecee55"
           }
         ]
@@ -323,7 +318,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

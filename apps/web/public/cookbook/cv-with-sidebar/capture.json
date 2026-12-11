@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "cv-with-sidebar",
-  "sourceHash": "1f97658b2374e3ec7fede09c28b8200ee2000766291485d2b5243be78caec39c",
+  "sourceHash": "840355d1fa2643b17c2c4882537ca08336f20223a6c3a947cdbc3eefd6226899",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:34:49.171Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:50:09.441Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.928Z",
   "variants": {
     "en": {
-      "hash8": "ada20cc8",
-      "vdtHash": "92600c27d780bd4fb06c0c104b39322d0186616d",
+      "hash8": "14fbf0ba",
+      "vdtHash": "cf07f13f4241ea5b7e030e08cd660f927dda8a47",
       "timings": {
-        "importMs": 297,
-        "fontsMs": 2,
-        "buildMs": 46,
-        "totalMs": 2736,
+        "importMs": 1539,
+        "fontsMs": 3,
+        "buildMs": 58,
+        "totalMs": 2979,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 121502,
+          "bytes": 121432,
           "alt": "Page 1: Irene Salcedo."
         }
       ],
@@ -78,12 +73,12 @@
       },
       "sandbox": {
         "file": "cv-with-sidebar.postext",
-        "bytes": 31687,
+        "bytes": 31678,
         "folio": "4fd007fe",
         "chapters": [
           {
             "pages": 1,
-            "hash": "ef25b69e61d37504",
+            "hash": "a51633f82cf651bc",
             "lines": "cc514d884c282d1e"
           }
         ]
@@ -278,7 +273,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -289,13 +294,13 @@
       }
     },
     "es": {
-      "hash8": "bce0c714",
-      "vdtHash": "44f7eab9b9c0d2daf9dc1441a3c6b92fbccaef08",
+      "hash8": "5cd5d95b",
+      "vdtHash": "320f0cbce3c97f3250ee4f6cfda4b90f4efd0713",
       "timings": {
-        "importMs": 165,
-        "fontsMs": 2,
-        "buildMs": 45,
-        "totalMs": 861,
+        "importMs": 538,
+        "fontsMs": 5,
+        "buildMs": 57,
+        "totalMs": 2325,
         "builds": 1
       },
       "specimen": {
@@ -328,7 +333,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 132756,
+          "bytes": 132718,
           "alt": "Página 1: Irene Salcedo."
         }
       ],
@@ -352,12 +357,12 @@
       },
       "sandbox": {
         "file": "cv-with-sidebar.postext",
-        "bytes": 33822,
+        "bytes": 33842,
         "folio": "4fd007fe",
         "chapters": [
           {
             "pages": 1,
-            "hash": "43cd4fac22676b8c",
+            "hash": "0061de65618118af",
             "lines": "516d2b0b53ce81fb"
           }
         ]
@@ -552,7 +557,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

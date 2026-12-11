@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "prose-without-stacks",
-  "sourceHash": "396f35b27b4379ec27e1c034ba48e14e33072ebe14f32d5065a3ca79fbf350db",
+  "sourceHash": "194a730c0517051b20952130b353d05d5c32afb3824150bdfc8f10fc394f1c85",
   "engine": {
-    "postext": "1.73.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.50",
-  "capturedAt": "2026-11-10T20:45:16.389Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.972Z",
   "variants": {
     "en": {
-      "hash8": "74376510",
-      "vdtHash": "fb1109105e057946ce25b02d686fd44e75efedfa",
+      "hash8": "e4deec7d",
+      "vdtHash": "42b968286dd6d622bef33b87d17f2543b5628305",
       "timings": {
-        "importMs": 4392,
-        "fontsMs": 137,
-        "buildMs": 36,
-        "totalMs": 6424,
+        "importMs": 1454,
+        "fontsMs": 23,
+        "buildMs": 26,
+        "totalMs": 3699,
         "builds": 4
       },
       "specimen": {
@@ -71,7 +71,7 @@
           "h": 1565,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 146832,
+          "bytes": 146872,
           "alt": "Page 3."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1565,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38420,
+          "bytes": 38426,
           "alt": "Page 4."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1565,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 146114,
+          "bytes": 146098,
           "alt": "Page 3."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1565,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 34692,
+          "bytes": 34690,
           "alt": "Page 4."
         }
       ],
@@ -170,14 +170,14 @@
       },
       "sandbox": {
         "file": "prose-without-stacks.postext",
-        "bytes": 251349,
+        "bytes": 251351,
         "folio": "f7cd2d3f",
         "keep": "first",
         "pages": 4,
         "chapters": [
           {
             "pages": 4,
-            "hash": "36cedd1e4ee4b2d0",
+            "hash": "c2921f745bb3941c",
             "lines": "a8d88b84aff97864"
           }
         ],
@@ -409,6 +409,16 @@
             "detail": "4 of 134 justified lines (3.0 %) stretch past 2× (worst 2.03×); loosest: p. 2 2.03× “Scrooge! a squeezing, wrenching, grasping, scra…”, p. 6 2.03× “Scrooge! a squeezing, wrenching, grasping, scra…”, p. 2 2× “Scrooge Scrooge, and sometimes Marley, but he a…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
@@ -427,13 +437,13 @@
       }
     },
     "es": {
-      "hash8": "5acadaf9",
+      "hash8": "ab76e9b9",
       "vdtHash": "cb1e97426edb21d6dcc69eefa8f14e214986efdd",
       "timings": {
-        "importMs": 4424,
-        "fontsMs": 127,
-        "buildMs": 33,
-        "totalMs": 6507,
+        "importMs": 1090,
+        "fontsMs": 437,
+        "buildMs": 12,
+        "totalMs": 2726,
         "builds": 4
       },
       "specimen": {
@@ -477,7 +487,7 @@
           "h": 1565,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151750,
+          "bytes": 151752,
           "alt": "Página 2."
         },
         {
@@ -532,7 +542,7 @@
           "h": 1565,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 147620,
+          "bytes": 147612,
           "alt": "Página 3."
         },
         {
@@ -815,6 +825,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",

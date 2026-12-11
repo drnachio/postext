@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "edits-into-your-own-model",
-  "sourceHash": "97db4e6560faa536f9d24bcbdebe9cf196678de1e6b3f6f1da8781161c1cfa37",
+  "sourceHash": "2b6f28a7dea413ea30f5afd1268dbd07935c07ed41c75b9a6a2b78600b1a4e26",
   "engine": {
-    "postext": "1.106.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.108",
-  "capturedAt": "2026-12-06T02:23:48.643Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:48.995Z",
   "variants": {
     "en": {
-      "hash8": "a44c5904",
-      "vdtHash": "629e9b15a80a58106eadeb6fdfbaa6390a2ccba8",
+      "hash8": "ead68fcb",
+      "vdtHash": "2d53ae5c7c5b943ba9e1e58d94ae41bf093a837a",
       "timings": {
-        "importMs": 1480,
-        "fontsMs": 0,
-        "buildMs": 50,
-        "totalMs": 2210,
+        "importMs": 3573,
+        "fontsMs": 1,
+        "buildMs": 52,
+        "totalMs": 5356,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 96606,
+          "bytes": 96616,
           "alt": "Opening page 1: Numbers."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 66494,
+          "bytes": 66498,
           "alt": "Page 2: PERCENTAGES."
         }
       ],
@@ -86,21 +86,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 116102
+          "bytes": 116148
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 117174
+          "bytes": 117102
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 119628
+          "bytes": 119656
         }
       ],
       "og": {
@@ -244,7 +244,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.76
+          "worst": 1.75
         },
         "raggedLines": {
           "count": 0
@@ -254,18 +254,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 5.2 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.108: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "56a529b9",
-      "vdtHash": "cb0db65fd4b072a1f4904891a0e2d327e93ed85e",
+      "hash8": "735d80a7",
+      "vdtHash": "46442f9512cc2a59ea8ccb295f1ca48782ca130e",
       "timings": {
-        "importMs": 1481,
-        "fontsMs": 0,
-        "buildMs": 50,
-        "totalMs": 2212,
+        "importMs": 3201,
+        "fontsMs": 1,
+        "buildMs": 57,
+        "totalMs": 5100,
         "builds": 1
       },
       "specimen": {
@@ -297,7 +307,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 106202,
+          "bytes": 106222,
           "alt": "Página de apertura 1: Los números."
         },
         {
@@ -308,7 +318,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 67316,
+          "bytes": 67412,
           "alt": "Página 2: PORCENTAJES."
         }
       ],
@@ -335,21 +345,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 122130
+          "bytes": 122096
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 122870
+          "bytes": 122814
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 125748
+          "bytes": 125776
         }
       ],
       "og": {
@@ -503,6 +513,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 5.8 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.108: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

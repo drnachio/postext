@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "short-chapters-run-on",
-  "sourceHash": "dd523cceebd320658d6c11d7aee36489ca9523c39fe0b9d844b680770ffa8283",
+  "sourceHash": "b3a2a2bb0626457bbb86b74fa59abe7531159d19cf125e2c09c146e0cb3dd026",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.098Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:06:06.271Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.516Z",
   "variants": {
     "en": {
-      "hash8": "d303a0f1",
-      "vdtHash": "ab112423bc99922fae874651579bb0aa31ba51f1",
+      "hash8": "75c2c58a",
+      "vdtHash": "3ac9e5acb25428643566e06e02b29c749d710fe3",
       "timings": {
-        "importMs": 222,
-        "fontsMs": 33,
+        "importMs": 1262,
+        "fontsMs": 51,
         "buildMs": 68,
-        "totalMs": 3047,
+        "totalMs": 2218,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1618,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 21590,
+          "bytes": 21564,
           "alt": "Opening page 1: Dom Casmurro."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1618,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161548,
+          "bytes": 161556,
           "alt": "Opening page 212: Capítulo CXXIII."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1618,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 155878,
+          "bytes": 155970,
           "alt": "Page 213: CXIX Não faça isso, querida."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1618,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 126762,
+          "bytes": 126708,
           "alt": "Page 214: CXX Os autos."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1618,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 139952,
+          "bytes": 140012,
           "alt": "Page 215: CXXII O enterro."
         },
         {
@@ -109,7 +104,7 @@
           "h": 1618,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 147264,
+          "bytes": 147296,
           "alt": "Page 216: CXXIII Olhos de ressaca."
         },
         {
@@ -120,7 +115,7 @@
           "h": 1618,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 52572,
+          "bytes": 52540,
           "alt": "Page 217."
         }
       ],
@@ -156,13 +151,13 @@
       },
       "sandbox": {
         "file": "short-chapters-run-on.postext",
-        "bytes": 322271,
+        "bytes": 322337,
         "folio": "badc8643",
         "chapters": [
           {
             "pages": 7,
-            "hash": "03a3ca6ca6b0b89a",
-            "lines": "d96e5640de5a94c2"
+            "hash": "c197678f3b2b3eb1",
+            "lines": "5640bc246ae0a4aa"
           }
         ]
       },
@@ -356,7 +351,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -372,18 +372,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es left out (its bundle is in pt, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in pt, as another edition's)"
           }
         ]
       }
     },
     "es": {
-      "hash8": "00754fb8",
-      "vdtHash": "ab112423bc99922fae874651579bb0aa31ba51f1",
+      "hash8": "f92db3a9",
+      "vdtHash": "3ac9e5acb25428643566e06e02b29c749d710fe3",
       "timings": {
-        "importMs": 303,
-        "fontsMs": 35,
-        "buildMs": 67,
-        "totalMs": 2053,
+        "importMs": 1313,
+        "fontsMs": 63,
+        "buildMs": 85,
+        "totalMs": 2569,
         "builds": 1
       },
       "specimen": {
@@ -416,7 +421,7 @@
           "h": 1618,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 21590,
+          "bytes": 21564,
           "alt": "Página de apertura 1: Dom Casmurro."
         },
         {
@@ -427,7 +432,7 @@
           "h": 1618,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161548,
+          "bytes": 161556,
           "alt": "Página de apertura 212: Capítulo CXXIII."
         },
         {
@@ -438,7 +443,7 @@
           "h": 1618,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 155878,
+          "bytes": 155970,
           "alt": "Página 213: CXIX Não faça isso, querida."
         },
         {
@@ -449,7 +454,7 @@
           "h": 1618,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 126762,
+          "bytes": 126708,
           "alt": "Página 214: CXX Os autos."
         },
         {
@@ -460,7 +465,7 @@
           "h": 1618,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 139952,
+          "bytes": 140012,
           "alt": "Página 215: CXXII O enterro."
         },
         {
@@ -471,7 +476,7 @@
           "h": 1618,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 147264,
+          "bytes": 147296,
           "alt": "Página 216: CXXIII Olhos de ressaca."
         },
         {
@@ -482,7 +487,7 @@
           "h": 1618,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 52572,
+          "bytes": 52540,
           "alt": "Página 217."
         }
       ],
@@ -518,13 +523,13 @@
       },
       "sandbox": {
         "file": "short-chapters-run-on.postext",
-        "bytes": 322284,
+        "bytes": 322351,
         "folio": "badc8643",
         "chapters": [
           {
             "pages": 7,
-            "hash": "03a3ca6ca6b0b89a",
-            "lines": "d96e5640de5a94c2"
+            "hash": "c197678f3b2b3eb1",
+            "lines": "5640bc246ae0a4aa"
           }
         ]
       },
@@ -718,7 +723,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -729,6 +739,11 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: headings"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in pt, as another edition's)"
           },
           {
             "check": "sandbox",

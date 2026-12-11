@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "photo-essay-full-bleed",
-  "sourceHash": "e26155ae4ffbd60f1d68e9ab2fd821c9cb3ce81df7920ce7aa67a17759665ee3",
+  "sourceHash": "6db1b80fae5906b1e2406eb230e55c5a9d9ac54d9115580a7a00c0a1ada43388",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:37.744Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:26:33.784Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.371Z",
   "variants": {
     "en": {
-      "hash8": "ef5cac10",
-      "vdtHash": "c6712977784d27cff846c42380ed434c25df20b1",
+      "hash8": "0e2b594d",
+      "vdtHash": "75cc0324fee1decf1afdf3870acbc3e1c8be3fec",
       "timings": {
-        "importMs": 253,
-        "fontsMs": 47,
-        "buildMs": 52,
-        "totalMs": 1191,
+        "importMs": 1795,
+        "fontsMs": 728,
+        "buildMs": 94,
+        "totalMs": 5623,
         "builds": 1
       },
       "specimen": {
@@ -65,7 +60,7 @@
           "h": 750,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 42894,
+          "bytes": 42904,
           "alt": "Page 2: The climb."
         },
         {
@@ -87,7 +82,7 @@
           "h": 750,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 45866,
+          "bytes": 45862,
           "alt": "Opening page 4: Storm."
         },
         {
@@ -109,7 +104,7 @@
           "h": 750,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 38432,
+          "bytes": 38408,
           "alt": "Page 6: Eleven seconds. IV · Dusk · 19:41."
         },
         {
@@ -131,7 +126,7 @@
           "h": 750,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 37870,
+          "bytes": 37890,
           "alt": "Page 8: First snow."
         },
         {
@@ -142,7 +137,7 @@
           "h": 750,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 166770,
+          "bytes": 166938,
           "alt": "Opening page 9: Snow."
         }
       ],
@@ -187,8 +182,8 @@
         "chapters": [
           {
             "pages": 9,
-            "hash": "47a6d090a2df515e",
-            "lines": "fb4c8f4fbed2e6ab"
+            "hash": "d7163534ace80bfe",
+            "lines": "b05a6a82f185852e"
           }
         ]
       },
@@ -339,18 +334,33 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 1.51
+          "count": 1,
+          "share": 0.0217,
+          "worst": 1.76
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
+            "check": "C24",
+            "severity": "warn",
+            "detail": "1 of 46 justified lines (2.2 %) stretch past 1.6× (worst 1.76×); loosest: p. 6 1.76× “the sun comes out below the cloud, low in the w…”"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -361,13 +371,13 @@
       }
     },
     "es": {
-      "hash8": "4104a6d5",
-      "vdtHash": "c81a63e9d456f3ea95dd9c3af1cd9ba05190a294",
+      "hash8": "078e1150",
+      "vdtHash": "cc396ea1ae8900c03eaa2b4a2c773541eedfe35c",
       "timings": {
-        "importMs": 211,
-        "fontsMs": 50,
-        "buildMs": 49,
-        "totalMs": 1080,
+        "importMs": 1148,
+        "fontsMs": 201,
+        "buildMs": 52,
+        "totalMs": 5108,
         "builds": 1
       },
       "specimen": {
@@ -411,7 +421,7 @@
           "h": 750,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41952,
+          "bytes": 41954,
           "alt": "Página 2: La subida."
         },
         {
@@ -433,7 +443,7 @@
           "h": 750,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 45866,
+          "bytes": 45862,
           "alt": "Página de apertura 4: Tormenta."
         },
         {
@@ -455,7 +465,7 @@
           "h": 750,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 37626,
+          "bytes": 37714,
           "alt": "Página 6: Once segundos. IV · Atardecer · 19:41."
         },
         {
@@ -477,7 +487,7 @@
           "h": 750,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 39052,
+          "bytes": 39046,
           "alt": "Página 8: Primera nieve."
         },
         {
@@ -488,7 +498,7 @@
           "h": 750,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 167066,
+          "bytes": 167032,
           "alt": "Página de apertura 9: Nieve."
         }
       ],
@@ -528,12 +538,12 @@
       },
       "sandbox": {
         "file": "photo-essay-full-bleed.postext",
-        "bytes": 1721189,
+        "bytes": 1721188,
         "folio": "fb4fa41a",
         "chapters": [
           {
             "pages": 9,
-            "hash": "b0a744bdff1274cf",
+            "hash": "16728bdc9560ab4e",
             "lines": "15497ea63ace3600"
           }
         ]
@@ -687,7 +697,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.45
+          "worst": 1.44
         },
         "raggedLines": {
           "count": 0
@@ -696,7 +706,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 155.0.8059.82: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

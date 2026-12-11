@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "mla-humanities-essay",
-  "sourceHash": "6661c1b5a5d9f8bf1cb485a95a13feb6a3ed0eab652ece29eb3398edd7ef18d7",
+  "sourceHash": "703d6a714ce0b4ff279162e8d8821fc5490d06a772b199bc7e0a6ea20811b77a",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:39:08.161Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:15:42.072Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.509Z",
   "variants": {
     "en": {
-      "hash8": "5014c65b",
-      "vdtHash": "a9a48bca20e493671256705de8901765d09e0bc4",
+      "hash8": "37f58089",
+      "vdtHash": "d22a0f3d2a4184c76835004fe3553239b90aa73f",
       "timings": {
-        "importMs": 373,
+        "importMs": 1393,
         "fontsMs": 30,
-        "buildMs": 94,
-        "totalMs": 1220,
+        "buildMs": 96,
+        "totalMs": 2911,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1533,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93268,
+          "bytes": 93258,
           "alt": "Opening page 1: Cold Pastoral."
         },
         {
@@ -66,7 +60,7 @@
           "h": 1533,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142780,
+          "bytes": 142748,
           "alt": "Page 2: The questions."
         },
         {
@@ -77,7 +71,7 @@
           "h": 1533,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 120612,
+          "bytes": 120590,
           "alt": "Page 3: The letters."
         },
         {
@@ -88,7 +82,7 @@
           "h": 1533,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 54652,
+          "bytes": 54642,
           "alt": "Opening page 4: Works Cited."
         }
       ],
@@ -120,17 +114,17 @@
       },
       "pdf": {
         "file": "mla-humanities-essay.pdf",
-        "bytes": 85044,
+        "bytes": 80521,
         "pages": 4
       },
       "sandbox": {
         "file": "mla-humanities-essay.postext",
-        "bytes": 20889,
+        "bytes": 20890,
         "folio": "070584e0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ac9a4aa0da7238a8",
+            "hash": "71cd7bba3cf92fd2",
             "lines": "c6c2fb6f0a0f2a9b"
           }
         ]
@@ -348,6 +342,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -356,13 +365,13 @@
       }
     },
     "es": {
-      "hash8": "cc6945da",
-      "vdtHash": "1bbdbb377ff7e84e8a109c50ae22a472a1689a06",
+      "hash8": "8918bd3b",
+      "vdtHash": "46c3ee02490fb84c4ddc35d49a9009c72bb13939",
       "timings": {
-        "importMs": 411,
-        "fontsMs": 32,
-        "buildMs": 94,
-        "totalMs": 1203,
+        "importMs": 1825,
+        "fontsMs": 29,
+        "buildMs": 97,
+        "totalMs": 2840,
         "builds": 1
       },
       "specimen": {
@@ -394,7 +403,7 @@
           "h": 1533,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93608,
+          "bytes": 93902,
           "alt": "Página de apertura 1: Fría pastoral."
         },
         {
@@ -405,7 +414,7 @@
           "h": 1533,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151572,
+          "bytes": 151616,
           "alt": "Página 2: Las preguntas."
         },
         {
@@ -416,7 +425,7 @@
           "h": 1533,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 123934,
+          "bytes": 123884,
           "alt": "Página 3: Las cartas."
         },
         {
@@ -427,7 +436,7 @@
           "h": 1533,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 55196,
+          "bytes": 55212,
           "alt": "Página de apertura 4: Obras citadas."
         }
       ],
@@ -459,17 +468,17 @@
       },
       "pdf": {
         "file": "mla-humanities-essay.pdf",
-        "bytes": 89437,
+        "bytes": 84074,
         "pages": 4
       },
       "sandbox": {
         "file": "mla-humanities-essay.postext",
-        "bytes": 20834,
+        "bytes": 20823,
         "folio": "070584e0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e9c04e1d050658e7",
+            "hash": "77e8102f43dc8ca9",
             "lines": "005391be7678a47a"
           }
         ]
@@ -686,6 +695,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

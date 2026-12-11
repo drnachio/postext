@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "magazine-threaded-frames",
-  "sourceHash": "74975c9e93a47f531586e6da1720a77a16b7be3753be281c0dfe06fbe7071bcc",
+  "sourceHash": "3cd7cb80a719daa3f0fe2ea99bd0c82a71947895213992a8536bc2e6739cf875",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:24:50.676Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:56.387Z",
   "variants": {
     "en": {
-      "hash8": "56e63b54",
-      "vdtHash": "698d0f4d2ce612416d63367a9e39edbe6b194b16",
+      "hash8": "abb852ff",
+      "vdtHash": "5b8f8a22e05e1f620675b7894b92acad4b1b2e2c",
       "timings": {
-        "importMs": 4412,
-        "fontsMs": 164,
-        "buildMs": 158,
-        "totalMs": 5883,
+        "importMs": 779,
+        "fontsMs": 139,
+        "buildMs": 127,
+        "totalMs": 2363,
         "builds": 1
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 229210,
+          "bytes": 229138,
           "alt": "Page 47: A ROOF NOBODY WANTED."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 249700,
+          "bytes": 249830,
           "alt": "Page 48: The bees on the roof (continued)."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 75064,
+          "bytes": 78694,
           "alt": "Page 49: The bees on the roof (continued)."
         }
       ],
@@ -111,18 +111,18 @@
       },
       "pdf": {
         "file": "magazine-threaded-frames.pdf",
-        "bytes": 691650,
+        "bytes": 682971,
         "pages": 4
       },
       "sandbox": {
         "file": "magazine-threaded-frames.postext",
-        "bytes": 546665,
+        "bytes": 546713,
         "folio": "6a05e16e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "04e15a6f11689c85",
-            "lines": "df3707f6a962ceac"
+            "hash": "ce257c194858819d",
+            "lines": "cd7d6a61e54bf175"
           }
         ],
         "warnings": [
@@ -383,7 +383,7 @@
         "iterationCount": 1,
         "looseLines": {
           "count": 10,
-          "share": 0.0412,
+          "share": 0.0408,
           "worst": 2.55
         },
         "raggedLines": {
@@ -398,7 +398,7 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 51 block, 11 frame, 299 line, 2 text"
+            "detail": "every element came back to its source: 49 block, 11 frame, 301 line, 2 text"
           },
           {
             "check": "C20",
@@ -408,12 +408,22 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "10 of 243 justified lines (4.1 %) stretch past 2× (worst 2.55×); loosest: p. 4 2.55× “By the end of October the roof”, p. 4 2.53× “The honey is extracted where she”, p. 3 2.49× “kilometre and the honeybees take”"
+            "detail": "10 of 245 justified lines (4.1 %) stretch past 2× (worst 2.55×); loosest: p. 4 2.55× “By the end of October the roof”, p. 4 2.52× “The honey is extracted where she”, p. 3 2.48× “kilometre and the honeybees take”"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “For thirty years Carmen Aldaba set books by hand…”, p. 3 −5‰ “For four years she has taught a beginners’ cours…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -434,13 +444,13 @@
       }
     },
     "es": {
-      "hash8": "4d645eee",
-      "vdtHash": "ca4486b023b868d1480c61293a7f9ab104293558",
+      "hash8": "65c9c4ad",
+      "vdtHash": "ccebb5ea82ce41c5a94abf922e05678a19a478e5",
       "timings": {
-        "importMs": 7954,
-        "fontsMs": 353,
-        "buildMs": 162,
-        "totalMs": 9888,
+        "importMs": 1518,
+        "fontsMs": 350,
+        "buildMs": 158,
+        "totalMs": 3401,
         "builds": 1
       },
       "specimen": {
@@ -484,7 +494,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 229904,
+          "bytes": 229994,
           "alt": "Página 47: UNA AZOTEA SIN USO."
         },
         {
@@ -495,7 +505,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 248652,
+          "bytes": 246590,
           "alt": "Página 48: Las abejas del tejado (continuación)."
         },
         {
@@ -506,7 +516,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83858,
+          "bytes": 90486,
           "alt": "Página 49: Las abejas del tejado (continuación)."
         }
       ],
@@ -534,18 +544,18 @@
       },
       "pdf": {
         "file": "magazine-threaded-frames.pdf",
-        "bytes": 692329,
+        "bytes": 682988,
         "pages": 4
       },
       "sandbox": {
         "file": "magazine-threaded-frames.postext",
-        "bytes": 546622,
+        "bytes": 546576,
         "folio": "6a05e16e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "f2269087f27a5237",
-            "lines": "602a1a7ab6508788"
+            "hash": "7a5e76910b309489",
+            "lines": "e039a1c0dcb13df8"
           }
         ],
         "warnings": [
@@ -806,8 +816,8 @@
         "iterationCount": 1,
         "looseLines": {
           "count": 1,
-          "share": 0.004,
-          "worst": 2.22
+          "share": 0.0039,
+          "worst": 2.21
         },
         "raggedLines": {
           "count": 0
@@ -816,12 +826,22 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 48 block, 11 frame, 305 line, 2 text"
+            "detail": "every element came back to its source: 51 block, 12 frame, 310 line, 2 text"
           },
           {
             "check": "C20",
             "severity": "warn",
             "detail": "card.webp weighs 92 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -842,13 +862,13 @@
       }
     },
     "de": {
-      "hash8": "e8895987",
-      "vdtHash": "0b5fec9eca7dd5087cf3fa8df9e60fe1ff5be4d4",
+      "hash8": "6a86007b",
+      "vdtHash": "4061a7ff55bee5c94a60b25f17ba9f8bee340d8f",
       "timings": {
-        "importMs": 5258,
-        "fontsMs": 570,
-        "buildMs": 232,
-        "totalMs": 7541,
+        "importMs": 605,
+        "fontsMs": 81,
+        "buildMs": 150,
+        "totalMs": 1650,
         "builds": 1
       },
       "specimen": {
@@ -892,7 +912,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 233792,
+          "bytes": 233760,
           "alt": "Seite 47: EIN DACH, DAS NIEMAND BRAUCHTE."
         },
         {
@@ -903,7 +923,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 258722,
+          "bytes": 259006,
           "alt": "Seite 48: Die Bienen auf dem Dach (Fortsetzung)."
         },
         {
@@ -914,7 +934,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 132158,
+          "bytes": 132156,
           "alt": "Seite 49: Die Bienen auf dem Dach (Fortsetzung)."
         }
       ],
@@ -942,18 +962,18 @@
       },
       "pdf": {
         "file": "magazine-threaded-frames.pdf",
-        "bytes": 696356,
+        "bytes": 686616,
         "pages": 4
       },
       "sandbox": {
         "file": "magazine-threaded-frames.postext",
-        "bytes": 546907,
+        "bytes": 546917,
         "folio": "6a05e16e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "46564cab781397a5",
-            "lines": "8bec01ac2a005e76"
+            "hash": "28e7186b005278dd",
+            "lines": "b0b541e4c39998e6"
           }
         ],
         "warnings": [
@@ -1215,7 +1235,7 @@
         "looseLines": {
           "count": 10,
           "share": 0.0358,
-          "worst": 2.68
+          "worst": 2.67
         },
         "raggedLines": {
           "count": 0
@@ -1244,12 +1264,22 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "10 of 279 justified lines (3.6 %) stretch past 2× (worst 2.68×); loosest: p. 3 2.68× “nen sind voller Honig und haben”, p. 3 2.49× “rung, die die Genossenschaft vom”, p. 4 2.36× “kein Wasser eingedrungen ist. Sie”"
+            "detail": "10 of 279 justified lines (3.6 %) stretch past 2× (worst 2.67×); loosest: p. 3 2.67× “nen sind voller Honig und haben”, p. 3 2.48× “rung, die die Genossenschaft vom”, p. 4 2.35× “kein Wasser eingedrungen ist. Sie”"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Die Königin im Gewimmel zu finden, braucht Gedul…”, p. 4 −5‰ “„Stellst du auf einen Quadratkilometer hundert V…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "tebeo-album-page",
-  "sourceHash": "31a0ef381c6cd84ad42cc0f7ce5e07f90b3baa4e52596d6c548c0087bf6cacde",
+  "sourceHash": "97b4df30d691be4a3adaccbf5f8961786c14de59f635b69512d37b9022700045",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:47:18.614Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:08.771Z",
   "variants": {
     "en": {
-      "hash8": "63b110b8",
+      "hash8": "3ec1ba23",
       "vdtHash": "3d4f16a94ffba3a564a4a4e255512896aba9d4dc",
       "timings": {
-        "importMs": 553,
-        "fontsMs": 244,
-        "buildMs": 467,
-        "totalMs": 1997,
+        "importMs": 919,
+        "fontsMs": 432,
+        "buildMs": 572,
+        "totalMs": 3292,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99290,
+          "bytes": 99354,
           "alt": "Opening page 2: Carmen's Oranges."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 245370,
+          "bytes": 245490,
           "alt": "Page 3."
         }
       ],
@@ -84,12 +84,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1117123,
+        "bytes": 1116835,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131273,
+        "bytes": 1131276,
         "chapters": [
           {
             "pages": 2,
@@ -295,7 +295,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -316,13 +316,13 @@
       }
     },
     "es": {
-      "hash8": "f3885bbf",
+      "hash8": "ffaf4533",
       "vdtHash": "816559f29b2f089a5478fb77ff9f71633bd18276",
       "timings": {
-        "importMs": 386,
-        "fontsMs": 658,
-        "buildMs": 392,
-        "totalMs": 2091,
+        "importMs": 900,
+        "fontsMs": 1647,
+        "buildMs": 350,
+        "totalMs": 4464,
         "builds": 1
       },
       "specimen": {
@@ -354,7 +354,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 102096,
+          "bytes": 102076,
           "alt": "Página de apertura 2: Las naranjas de Carmen."
         },
         {
@@ -365,7 +365,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 244700,
+          "bytes": 244842,
           "alt": "Página 3."
         }
       ],
@@ -389,12 +389,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1117712,
+        "bytes": 1117445,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131728,
+        "bytes": 1131775,
         "chapters": [
           {
             "pages": 2,
@@ -598,9 +598,14 @@
             "detail": "card.webp weighs 100 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
           },
           {
+            "check": "C20",
+            "severity": "warn",
+            "detail": "card.480.webp weighs 35 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -621,13 +626,13 @@
       }
     },
     "ca": {
-      "hash8": "bd773407",
+      "hash8": "d8c746f3",
       "vdtHash": "e61eea129a4c07d9e4cf2b7611a7cba4124222aa",
       "timings": {
-        "importMs": 557,
-        "fontsMs": 274,
-        "buildMs": 377,
-        "totalMs": 1868,
+        "importMs": 862,
+        "fontsMs": 616,
+        "buildMs": 356,
+        "totalMs": 3179,
         "builds": 1
       },
       "specimen": {
@@ -659,7 +664,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 102606,
+          "bytes": 102602,
           "alt": "Pàgina d'obertura 2: Les taronges de la Carmen."
         },
         {
@@ -670,7 +675,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 245222,
+          "bytes": 245250,
           "alt": "Pàgina 3."
         }
       ],
@@ -694,12 +699,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1117597,
+        "bytes": 1117311,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131907,
+        "bytes": 1131919,
         "chapters": [
           {
             "pages": 2,
@@ -910,7 +915,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -931,13 +936,13 @@
       }
     },
     "zh": {
-      "hash8": "9a871826",
+      "hash8": "7fa19b73",
       "vdtHash": "50f3d980fc2b9de7346d2b56fbf3f9cffc139eba",
       "timings": {
-        "importMs": 3979,
-        "fontsMs": 1903,
-        "buildMs": 640,
-        "totalMs": 7416,
+        "importMs": 1398,
+        "fontsMs": 3713,
+        "buildMs": 479,
+        "totalMs": 7204,
         "builds": 1
       },
       "specimen": {
@@ -980,7 +985,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 246116,
+          "bytes": 246078,
           "alt": "第 3 页。"
         }
       ],
@@ -1004,12 +1009,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1157046,
+        "bytes": 1156766,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1130849,
+        "bytes": 1130809,
         "chapters": [
           {
             "pages": 2,
@@ -1216,7 +1221,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1237,13 +1242,13 @@
       }
     },
     "ar": {
-      "hash8": "7f86144a",
+      "hash8": "630e7261",
       "vdtHash": "96eb0cd503d6ae90a7b895eec4ff8cb1bbc9eb81",
       "timings": {
-        "importMs": 525,
-        "fontsMs": 369,
-        "buildMs": 445,
-        "totalMs": 2013,
+        "importMs": 1493,
+        "fontsMs": 1045,
+        "buildMs": 510,
+        "totalMs": 4068,
         "builds": 1
       },
       "specimen": {
@@ -1275,7 +1280,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93426,
+          "bytes": 93456,
           "alt": "صفحة الافتتاح ٢: برتقال كارمن."
         },
         {
@@ -1286,7 +1291,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 242826,
+          "bytes": 242572,
           "alt": "الصفحة ٣."
         }
       ],
@@ -1311,12 +1316,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1132949,
+        "bytes": 1132675,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1130877,
+        "bytes": 1130951,
         "chapters": [
           {
             "pages": 2,
@@ -1525,7 +1530,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1546,13 +1551,13 @@
       }
     },
     "ja": {
-      "hash8": "c817ad61",
+      "hash8": "d650254e",
       "vdtHash": "d99080b560120794a7fae42a57d1aa6aa08b5ec8",
       "timings": {
-        "importMs": 8969,
-        "fontsMs": 4338,
-        "buildMs": 417,
-        "totalMs": 15756,
+        "importMs": 682,
+        "fontsMs": 4137,
+        "buildMs": 317,
+        "totalMs": 5828,
         "builds": 1
       },
       "specimen": {
@@ -1584,7 +1589,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99236,
+          "bytes": 99158,
           "alt": "章扉、2ページ：カルメンのオレンジ。"
         },
         {
@@ -1595,7 +1600,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 237922,
+          "bytes": 237936,
           "alt": "3ページ。"
         }
       ],
@@ -1620,12 +1625,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1154247,
+        "bytes": 1154059,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131595,
+        "bytes": 1131634,
         "chapters": [
           {
             "pages": 2,
@@ -1833,7 +1838,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1854,13 +1859,13 @@
       }
     },
     "pt": {
-      "hash8": "b3ca3400",
+      "hash8": "0db53945",
       "vdtHash": "f140d5646d4b07bf163f4cf2c9873b6db7e64670",
       "timings": {
-        "importMs": 420,
-        "fontsMs": 687,
-        "buildMs": 390,
-        "totalMs": 2139,
+        "importMs": 1159,
+        "fontsMs": 421,
+        "buildMs": 447,
+        "totalMs": 3518,
         "builds": 1
       },
       "specimen": {
@@ -1892,7 +1897,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101366,
+          "bytes": 101386,
           "alt": "Página de abertura 2: As laranjas da Carmen."
         },
         {
@@ -1903,7 +1908,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 244296,
+          "bytes": 244358,
           "alt": "Página 3."
         }
       ],
@@ -1927,12 +1932,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1117155,
+        "bytes": 1116882,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131647,
+        "bytes": 1131637,
         "chapters": [
           {
             "pages": 2,
@@ -2138,7 +2143,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2159,13 +2164,13 @@
       }
     },
     "fr": {
-      "hash8": "2727372e",
+      "hash8": "3417e5ae",
       "vdtHash": "22ac43e0f5207ea1b96fe0af467c8a619816c07a",
       "timings": {
-        "importMs": 465,
-        "fontsMs": 183,
-        "buildMs": 423,
-        "totalMs": 1841,
+        "importMs": 984,
+        "fontsMs": 457,
+        "buildMs": 385,
+        "totalMs": 2700,
         "builds": 1
       },
       "specimen": {
@@ -2197,7 +2202,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101786,
+          "bytes": 101722,
           "alt": "Page d’ouverture 2 : Les oranges de Carmen."
         },
         {
@@ -2208,7 +2213,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 244828,
+          "bytes": 245176,
           "alt": "Page 3."
         }
       ],
@@ -2232,12 +2237,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1118255,
+        "bytes": 1117961,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131878,
+        "bytes": 1131843,
         "chapters": [
           {
             "pages": 2,
@@ -2438,7 +2443,7 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "card.webp weighs 101 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
+            "detail": "card.webp weighs 100 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
           },
           {
             "check": "C20",
@@ -2448,7 +2453,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2469,13 +2474,13 @@
       }
     },
     "de": {
-      "hash8": "9667acad",
+      "hash8": "cab9a22a",
       "vdtHash": "d02b7fb073366cd8119e799f7ec9460ef244de31",
       "timings": {
-        "importMs": 439,
-        "fontsMs": 170,
-        "buildMs": 597,
-        "totalMs": 1856,
+        "importMs": 1034,
+        "fontsMs": 1562,
+        "buildMs": 697,
+        "totalMs": 4585,
         "builds": 1
       },
       "specimen": {
@@ -2507,7 +2512,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99826,
+          "bytes": 100046,
           "alt": "Kapitelauftakt, Seite 2: Carmens Orangen."
         },
         {
@@ -2518,7 +2523,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 245358,
+          "bytes": 245374,
           "alt": "Seite 3."
         }
       ],
@@ -2542,12 +2547,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1118311,
+        "bytes": 1118043,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131342,
+        "bytes": 1131370,
         "chapters": [
           {
             "pages": 2,
@@ -2753,7 +2758,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2774,13 +2779,13 @@
       }
     },
     "it": {
-      "hash8": "819a7ec5",
+      "hash8": "4200ab5b",
       "vdtHash": "40e737570a6e7e0f480757bb30a0cb5e9a828551",
       "timings": {
-        "importMs": 299,
-        "fontsMs": 385,
-        "buildMs": 347,
-        "totalMs": 1651,
+        "importMs": 908,
+        "fontsMs": 831,
+        "buildMs": 412,
+        "totalMs": 4065,
         "builds": 1
       },
       "specimen": {
@@ -2812,7 +2817,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99236,
+          "bytes": 98288,
           "alt": "Pagina d’apertura 2: Le arance di Carmen."
         },
         {
@@ -2823,7 +2828,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 246392,
+          "bytes": 246470,
           "alt": "Pagina 3."
         }
       ],
@@ -2847,12 +2852,12 @@
       },
       "pdf": {
         "file": "tebeo-album-page.pdf",
-        "bytes": 1117048,
+        "bytes": 1116759,
         "pages": 2
       },
       "sandbox": {
         "file": "tebeo-album-page.postext",
-        "bytes": 1131508,
+        "bytes": 1131442,
         "chapters": [
           {
             "pages": 2,
@@ -3053,12 +3058,12 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "card.webp weighs 100 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
+            "detail": "card.webp weighs 99 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

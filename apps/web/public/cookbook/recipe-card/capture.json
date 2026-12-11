@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "recipe-card",
-  "sourceHash": "c1c12c6b9a49f03cc6e5fc10990e525f0910d5577008be7f3685a203aac775c7",
+  "sourceHash": "dab77476d16a446a4ca4c9c75ce6a3fe2536b275c1c0d333d56bd160e9f4d7c9",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.448Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:58:40.916Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.353Z",
   "variants": {
     "en": {
-      "hash8": "3aad53d2",
-      "vdtHash": "ef1f268d7ade4cde3407841a6c4fb658f7cd8662",
+      "hash8": "9f83e5dc",
+      "vdtHash": "9c6434ddcaba7f13da44595a28fd1a86653b7198",
       "timings": {
-        "importMs": 196,
-        "fontsMs": 29,
-        "buildMs": 51,
-        "totalMs": 1794,
+        "importMs": 2568,
+        "fontsMs": 73,
+        "buildMs": 48,
+        "totalMs": 3811,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1316,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140332,
+          "bytes": 140266,
           "alt": "Opening page 58: Tortilla de patatas."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1316,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 132072,
+          "bytes": 132022,
           "alt": "Opening page 59: Gazpacho andaluz."
         }
       ],
@@ -89,12 +84,12 @@
       },
       "sandbox": {
         "file": "recipe-card.postext",
-        "bytes": 419196,
+        "bytes": 419178,
         "folio": "3a99731f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "0d544c21672916fb",
+            "hash": "6dcc8b6a8a970560",
             "lines": "1f5eef90507e160c"
           }
         ]
@@ -327,7 +322,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -338,18 +338,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "fa77d3be",
-      "vdtHash": "fa49903c822ded99b5276d5336af3f1d820472bb",
+      "hash8": "58e6ad58",
+      "vdtHash": "1ddb10a99d51a307e85e5c360eb142c33322530b",
       "timings": {
-        "importMs": 253,
-        "fontsMs": 30,
-        "buildMs": 53,
-        "totalMs": 2277,
+        "importMs": 2639,
+        "fontsMs": 24,
+        "buildMs": 51,
+        "totalMs": 4735,
         "builds": 1
       },
       "specimen": {
@@ -382,7 +387,7 @@
           "h": 1316,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 145650,
+          "bytes": 144574,
           "alt": "Página de apertura 58: Tortilla de patatas."
         },
         {
@@ -393,7 +398,7 @@
           "h": 1316,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 133926,
+          "bytes": 133526,
           "alt": "Página de apertura 59: Gazpacho andaluz."
         }
       ],
@@ -417,13 +422,13 @@
       },
       "sandbox": {
         "file": "recipe-card.postext",
-        "bytes": 419450,
+        "bytes": 419135,
         "folio": "3a99731f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "e1308ac86af4e2a4",
-            "lines": "2970bb4158ee9e7d"
+            "hash": "388985347c3a71c2",
+            "lines": "5b0c535a65d8c1fa"
           }
         ]
       },
@@ -655,12 +660,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

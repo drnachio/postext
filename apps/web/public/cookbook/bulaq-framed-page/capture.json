@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bulaq-framed-page",
-  "sourceHash": "c83a4d45ded158f40506ba7557c710492b1c89e3d990030c54ca5818e57b912b",
+  "sourceHash": "e5c4f1225d7a1dea0e117d6b43081db10f0bcb2d7dfc064278f1ee744ce7b8b6",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:50:10.988Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.230Z",
   "variants": {
     "en": {
-      "hash8": "21d8e07f",
-      "vdtHash": "f209e5eff08c8f19b36eb49188ea00b8a7239131",
+      "hash8": "09330b9e",
+      "vdtHash": "b2cb094839190bb3944e1f03b0883269a4cad6a6",
       "timings": {
-        "importMs": 2613,
-        "fontsMs": 209,
-        "buildMs": 138,
-        "totalMs": 3796,
+        "importMs": 1132,
+        "fontsMs": 535,
+        "buildMs": 136,
+        "totalMs": 3517,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14186,
+          "bytes": 14188,
           "alt": "Opening page ١: شرح ابن عقيل."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 84932,
+          "bytes": 84942,
           "alt": "Opening page ٢: الكلام وما يتألف منه."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 73300,
+          "bytes": 73246,
           "alt": "Page ٣."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85564,
+          "bytes": 85546,
           "alt": "Page ٥."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 34250,
+          "bytes": 34216,
           "alt": "Page ٦."
         }
       ],
@@ -142,16 +142,16 @@
       },
       "pdf": {
         "file": "bulaq-framed-page.pdf",
-        "bytes": 110670,
+        "bytes": 104090,
         "pages": 6
       },
       "sandbox": {
         "file": "bulaq-framed-page.postext",
-        "bytes": 30982,
+        "bytes": 30993,
         "chapters": [
           {
             "pages": 6,
-            "hash": "59c80aabf7d854cf",
+            "hash": "7a7074aad25f6bf4",
             "lines": "b199ceb00161b7c2"
           }
         ]
@@ -376,7 +376,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -392,13 +397,13 @@
       }
     },
     "es": {
-      "hash8": "c7389f59",
-      "vdtHash": "6b8d7055fc41adb04a90a265a431501113ae8f32",
+      "hash8": "e3a8f520",
+      "vdtHash": "e3f9e4cc07ff2a2043681711ad66e704b1c9bc35",
       "timings": {
-        "importMs": 2701,
-        "fontsMs": 206,
-        "buildMs": 131,
-        "totalMs": 4124,
+        "importMs": 1398,
+        "fontsMs": 731,
+        "buildMs": 129,
+        "totalMs": 3222,
         "builds": 1
       },
       "specimen": {
@@ -442,7 +447,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 84932,
+          "bytes": 84942,
           "alt": "Página de apertura ٢: الكلام وما يتألف منه."
         },
         {
@@ -453,7 +458,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 73300,
+          "bytes": 73246,
           "alt": "Página ٣."
         },
         {
@@ -475,7 +480,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85564,
+          "bytes": 85546,
           "alt": "Página ٥."
         },
         {
@@ -486,7 +491,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 34796,
+          "bytes": 34806,
           "alt": "Página ٦."
         }
       ],
@@ -523,16 +528,16 @@
       },
       "pdf": {
         "file": "bulaq-framed-page.pdf",
-        "bytes": 111588,
+        "bytes": 104844,
         "pages": 6
       },
       "sandbox": {
         "file": "bulaq-framed-page.postext",
-        "bytes": 30969,
+        "bytes": 30980,
         "chapters": [
           {
             "pages": 6,
-            "hash": "819cdf86bd64af0a",
+            "hash": "55dcf26bb68fe9a5",
             "lines": "490f427fc024524f"
           }
         ]
@@ -757,7 +762,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

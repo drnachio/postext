@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "proper-name-marks",
-  "sourceHash": "5e1ebfd16b832e963e2581357a6b43f12824e8bbec5e2a92c87fedb450256108",
+  "sourceHash": "366c317bc6aef5b521500d673b10eb85a622fe7eebcf82e3a935ba55eacb1dbd",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:22:05.360Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:03.926Z",
   "variants": {
     "en": {
-      "hash8": "590c5316",
-      "vdtHash": "666b14ae1706626f3a5dda2a0371d7dcbd4dd76e",
+      "hash8": "872fcf40",
+      "vdtHash": "96fa1a2697312eb6bf9b91542bc662ecc99ff448",
       "timings": {
-        "importMs": 5670,
-        "fontsMs": 1401,
-        "buildMs": 76,
-        "totalMs": 8050,
+        "importMs": 1477,
+        "fontsMs": 3571,
+        "buildMs": 80,
+        "totalMs": 7755,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 82198,
+          "bytes": 82152,
           "alt": "Opening page 一: 史記選讀."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 85546,
+          "bytes": 85526,
           "alt": "Opening page 二: 項羽本紀."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97168,
+          "bytes": 97186,
           "alt": "Opening page 三: 項羽本紀."
         }
       ],
@@ -101,17 +101,17 @@
       },
       "pdf": {
         "file": "proper-name-marks.pdf",
-        "bytes": 170190,
+        "bytes": 167772,
         "pages": 3
       },
       "sandbox": {
         "file": "proper-name-marks.postext",
-        "bytes": 24999,
+        "bytes": 25004,
         "folio": "dd71612a",
         "chapters": [
           {
             "pages": 3,
-            "hash": "0ddea1876f6ece23",
+            "hash": "61a9afde8973f742",
             "lines": "af3e9bf20111c036"
           }
         ]
@@ -318,7 +318,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -334,13 +339,13 @@
       }
     },
     "es": {
-      "hash8": "24e3c085",
-      "vdtHash": "4ef88f23fb888f40f39312aab00daabe9b7c9bf4",
+      "hash8": "fa586c11",
+      "vdtHash": "59dd789b7db4cd6e14e4047135a6b3c18e9bea5f",
       "timings": {
-        "importMs": 4291,
-        "fontsMs": 3498,
-        "buildMs": 75,
-        "totalMs": 8886,
+        "importMs": 1411,
+        "fontsMs": 4731,
+        "buildMs": 84,
+        "totalMs": 7178,
         "builds": 1
       },
       "specimen": {
@@ -373,7 +378,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 82484,
+          "bytes": 82448,
           "alt": "Página de apertura 一: 史記選讀."
         },
         {
@@ -384,7 +389,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 85498,
+          "bytes": 85468,
           "alt": "Página de apertura 二: 項羽本紀."
         },
         {
@@ -395,7 +400,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97964,
+          "bytes": 98008,
           "alt": "Página de apertura 三: 項羽本紀."
         }
       ],
@@ -424,17 +429,17 @@
       },
       "pdf": {
         "file": "proper-name-marks.pdf",
-        "bytes": 170775,
+        "bytes": 168246,
         "pages": 3
       },
       "sandbox": {
         "file": "proper-name-marks.postext",
-        "bytes": 25034,
+        "bytes": 25041,
         "folio": "dd71612a",
         "chapters": [
           {
             "pages": 3,
-            "hash": "4aecf32992044b63",
+            "hash": "f00665392fac5ab5",
             "lines": "d9dd22126b1356e6"
           }
         ]
@@ -641,7 +646,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

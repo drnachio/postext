@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-book-with-jiazhu-citations",
-  "sourceHash": "bacf9c450f8b0f23f119ed8f8096bea516f5b86201ff76305f77e20daa7c053a",
+  "sourceHash": "03c0475d22bce6611b791ecae8cf96d46cd0a5952370d8906339cf943530a78f",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:13:24.429Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.584Z",
   "variants": {
     "en": {
-      "hash8": "3f61f8e5",
-      "vdtHash": "3968cb918da759615b8e2279e3f304d11d029fbb",
+      "hash8": "dcdb76f4",
+      "vdtHash": "ad9c68925b292bf2afac8450b0b433f823a35e0f",
       "timings": {
-        "importMs": 4898,
-        "fontsMs": 2900,
-        "buildMs": 120,
-        "totalMs": 9148,
+        "importMs": 1060,
+        "fontsMs": 4714,
+        "buildMs": 116,
+        "totalMs": 6937,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 84592,
+          "bytes": 84574,
           "alt": "Opening page 四十五: 第三章 宋刻本的版式."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 116950,
+          "bytes": 116804,
           "alt": "Page 四十六."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47862,
+          "bytes": 47848,
           "alt": "Page 四十七."
         }
       ],
@@ -101,17 +101,17 @@
       },
       "pdf": {
         "file": "vertical-book-with-jiazhu-citations.pdf",
-        "bytes": 178780,
+        "bytes": 178224,
         "pages": 3
       },
       "sandbox": {
         "file": "vertical-book-with-jiazhu-citations.postext",
-        "bytes": 22621,
+        "bytes": 22616,
         "folio": "3a3c9a0c",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a94c19ededa96217",
+            "hash": "190d59f2d26fb1a2",
             "lines": "13b592d1626affa3"
           }
         ]
@@ -299,7 +299,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -315,13 +320,13 @@
       }
     },
     "es": {
-      "hash8": "2447b8e8",
-      "vdtHash": "5fdae81a492fa9f544a513c13cf8ea92591e5813",
+      "hash8": "ba7542fa",
+      "vdtHash": "1c8597017cefcbdc7fd856ea082d6d574a32bc56",
       "timings": {
-        "importMs": 4217,
-        "fontsMs": 1086,
-        "buildMs": 123,
-        "totalMs": 6384,
+        "importMs": 2571,
+        "fontsMs": 3013,
+        "buildMs": 122,
+        "totalMs": 6645,
         "builds": 1
       },
       "specimen": {
@@ -354,7 +359,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 84786,
+          "bytes": 84772,
           "alt": "Página de apertura 四十五: 第三章 宋刻本的版式."
         },
         {
@@ -365,7 +370,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 116950,
+          "bytes": 116804,
           "alt": "Página 四十六."
         },
         {
@@ -376,7 +381,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47862,
+          "bytes": 47848,
           "alt": "Página 四十七."
         }
       ],
@@ -405,17 +410,17 @@
       },
       "pdf": {
         "file": "vertical-book-with-jiazhu-citations.pdf",
-        "bytes": 178745,
+        "bytes": 178192,
         "pages": 3
       },
       "sandbox": {
         "file": "vertical-book-with-jiazhu-citations.postext",
-        "bytes": 22620,
+        "bytes": 22616,
         "folio": "3a3c9a0c",
         "chapters": [
           {
             "pages": 3,
-            "hash": "b540ed8cf2dd0d46",
+            "hash": "79e3ce43d0de8c43",
             "lines": "1b6f31ccd9788712"
           }
         ]
@@ -603,7 +608,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

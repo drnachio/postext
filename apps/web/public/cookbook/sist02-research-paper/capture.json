@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "sist02-research-paper",
-  "sourceHash": "f07a64b7e7bdb61375149dbc5930b33690100d110eaf7daf20d0b466435067e4",
+  "sourceHash": "bd27e766ca3d5dea4761f889d5c61b38577237d0da7c5b35adbddd590e83a132",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:21:57.084Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.665Z",
   "variants": {
     "en": {
-      "hash8": "9ff159f9",
-      "vdtHash": "e81492a7ce8b5d7f0954ae1d9464ec64625dcde6",
+      "hash8": "47bd0052",
+      "vdtHash": "08cc71b26c9e727aa1c71f7ed29d5c7a5412600e",
       "timings": {
-        "importMs": 4181,
-        "fontsMs": 1234,
-        "buildMs": 217,
-        "totalMs": 6354,
+        "importMs": 876,
+        "fontsMs": 3393,
+        "buildMs": 176,
+        "totalMs": 5166,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 106404,
+          "bytes": 106324,
           "alt": "Opening page 23: 号数活字の三つの系列： 近代日本の活字の大きさはどう 決められたか. 表1 号数活字の大きさ。新号数はJIS Z 8305（1962）による."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 90128,
+          "bytes": 89752,
           "alt": "Page 24: 4. ポイントへの移行. 図1 号数活字の三つの系列。上から初号系、一号系、三号系。正 方形は旧号数の大きさを実寸で示す."
         }
       ],
@@ -90,17 +90,17 @@
       },
       "pdf": {
         "file": "sist02-research-paper.pdf",
-        "bytes": 226576,
+        "bytes": 225115,
         "pages": 2
       },
       "sandbox": {
         "file": "sist02-research-paper.postext",
-        "bytes": 36047,
+        "bytes": 36112,
         "folio": "5f42a5f6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "496404775dc2996d",
+            "hash": "4541327e31a83920",
             "lines": "ea0763344e14732a"
           }
         ]
@@ -402,12 +402,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -423,13 +423,13 @@
       }
     },
     "es": {
-      "hash8": "c3f24871",
-      "vdtHash": "17b26ac85c326f64ae5820ca88ade07668abd440",
+      "hash8": "2f9e5ae7",
+      "vdtHash": "ececb40391ca16691b61c2cc396999cc158cee89",
       "timings": {
-        "importMs": 3450,
-        "fontsMs": 1163,
-        "buildMs": 191,
-        "totalMs": 6085,
+        "importMs": 1643,
+        "fontsMs": 3151,
+        "buildMs": 247,
+        "totalMs": 6137,
         "builds": 1
       },
       "specimen": {
@@ -463,7 +463,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 106404,
+          "bytes": 106324,
           "alt": "Página de apertura 23: 号数活字の三つの系列： 近代日本の活字の大きさはどう 決められたか. 表1 号数活字の大きさ。新号数はJIS Z 8305（1962）による."
         },
         {
@@ -474,7 +474,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 89622,
+          "bytes": 89578,
           "alt": "Página 24: 4. ポイントへの移行. 図1 号数活字の三つの系列。上から初号系、一号系、三号系。正 方形は旧号数の大きさを実寸で示す."
         }
       ],
@@ -502,17 +502,17 @@
       },
       "pdf": {
         "file": "sist02-research-paper.pdf",
-        "bytes": 226218,
+        "bytes": 224993,
         "pages": 2
       },
       "sandbox": {
         "file": "sist02-research-paper.postext",
-        "bytes": 36064,
+        "bytes": 36130,
         "folio": "5f42a5f6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "d473a76377978127",
+            "hash": "6f930792c780b57a",
             "lines": "3e0fa3dcce0ed064"
           }
         ]
@@ -804,12 +804,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

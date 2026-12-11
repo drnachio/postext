@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "handwriting-workbook",
-  "sourceHash": "94fb84a2c408e8dfa6ca8800a39312827ee8a105d7ac6e4997a60eb6e3d2a3fd",
+  "sourceHash": "635a9e9e9de55ee3fcae9d75886cc9dc678b27e3853f5e82efc387b759c40f15",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:05:24.467Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:54.705Z",
   "variants": {
     "en": {
-      "hash8": "ada3abef",
-      "vdtHash": "e4da08b466b45848fe6f61a8639605fb5a371359",
+      "hash8": "7082c3e5",
+      "vdtHash": "fed3452a0b9e1a28b605ab6ff152e0460b206bf2",
       "timings": {
-        "importMs": 2897,
-        "fontsMs": 224,
-        "buildMs": 98,
-        "totalMs": 4046,
+        "importMs": 847,
+        "fontsMs": 716,
+        "buildMs": 91,
+        "totalMs": 2554,
         "builds": 1
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65876,
+          "bytes": 65872,
           "alt": "Opening page 2: Warm up."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62148,
+          "bytes": 62296,
           "alt": "Opening page 3: Round letters."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63952,
+          "bytes": 64044,
           "alt": "Opening page 4: Sh, ch and th."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 58140,
+          "bytes": 58192,
           "alt": "Opening page 5: Ck and ng."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 60124,
+          "bytes": 60120,
           "alt": "Opening page 6: Magic e."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 61556,
+          "bytes": 61652,
           "alt": "Opening page 8: Tricky words."
         },
         {
@@ -138,7 +138,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 63800,
+          "bytes": 63896,
           "alt": "Opening page 9: Capital letters."
         },
         {
@@ -160,7 +160,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 54284,
+          "bytes": 54262,
           "alt": "Opening page 11: Copy a sentence."
         },
         {
@@ -219,16 +219,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1156849,
+        "bytes": 1156107,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 918775,
+        "bytes": 918785,
         "chapters": [
           {
             "pages": 12,
-            "hash": "f711cddea1227c36",
+            "hash": "9ebc16ee8eb145ce",
             "lines": "e4a554f63e1d3a0e"
           }
         ]
@@ -471,7 +471,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -567,13 +572,13 @@
       }
     },
     "es": {
-      "hash8": "e2b97c3b",
-      "vdtHash": "b5fba46750b4b4279fbaa53bfd3d0e8d5905f45c",
+      "hash8": "6977d7c3",
+      "vdtHash": "ead4809e85a25f7a319bb8fbaa1ffd1b256009a3",
       "timings": {
-        "importMs": 4006,
-        "fontsMs": 646,
-        "buildMs": 158,
-        "totalMs": 5732,
+        "importMs": 866,
+        "fontsMs": 223,
+        "buildMs": 88,
+        "totalMs": 2243,
         "builds": 1
       },
       "specimen": {
@@ -606,7 +611,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 117528,
+          "bytes": 117558,
           "alt": "Página de apertura 1: Aprendo a escribir."
         },
         {
@@ -617,7 +622,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 64744,
+          "bytes": 64770,
           "alt": "Página de apertura 2: Antes de empezar."
         },
         {
@@ -628,7 +633,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 58310,
+          "bytes": 58428,
           "alt": "Página de apertura 3: Las vocales."
         },
         {
@@ -639,7 +644,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 60164,
+          "bytes": 59794,
           "alt": "Página de apertura 4: La m y la p."
         },
         {
@@ -650,7 +655,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 56616,
+          "bytes": 56548,
           "alt": "Página de apertura 5: La eñe."
         },
         {
@@ -661,7 +666,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 60232,
+          "bytes": 60226,
           "alt": "Página de apertura 6: La ll y la rr."
         },
         {
@@ -672,7 +677,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60760,
+          "bytes": 60862,
           "alt": "Página de apertura 7: La c, la qu y la z."
         },
         {
@@ -683,7 +688,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 66900,
+          "bytes": 66884,
           "alt": "Página de apertura 8: La g, la gu y la gü."
         },
         {
@@ -694,7 +699,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 66184,
+          "bytes": 65798,
           "alt": "Página de apertura 9: La h y la tilde."
         },
         {
@@ -705,7 +710,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 75026,
+          "bytes": 75032,
           "alt": "Página de apertura 10: Mis primeras palabras."
         },
         {
@@ -716,7 +721,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 46332,
+          "bytes": 46254,
           "alt": "Página de apertura 11: Copio frases."
         },
         {
@@ -727,7 +732,7 @@
           "h": 1414,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 33872,
+          "bytes": 33886,
           "alt": "Página de apertura 12: ¡Ya sé escribir!"
         }
       ],
@@ -775,16 +780,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1225590,
+        "bytes": 1225144,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 944607,
+        "bytes": 944589,
         "chapters": [
           {
             "pages": 12,
-            "hash": "875158f1317e5a7f",
+            "hash": "f2f188426925d366",
             "lines": "eb7e31920f5fd210"
           }
         ]
@@ -1027,7 +1032,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1128,13 +1133,13 @@
       }
     },
     "ca": {
-      "hash8": "4f87c669",
-      "vdtHash": "1e6380b815e57609aabd99d284e9775e294867c1",
+      "hash8": "de33e671",
+      "vdtHash": "1653c5b83dabb3958bf5252e443ee2131168360e",
       "timings": {
-        "importMs": 3467,
-        "fontsMs": 665,
-        "buildMs": 153,
-        "totalMs": 5727,
+        "importMs": 1581,
+        "fontsMs": 599,
+        "buildMs": 87,
+        "totalMs": 3337,
         "builds": 1
       },
       "specimen": {
@@ -1167,7 +1172,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116640,
+          "bytes": 116656,
           "alt": "Pàgina d'obertura 1: Aprenc a escriure."
         },
         {
@@ -1178,7 +1183,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 63674,
+          "bytes": 63054,
           "alt": "Pàgina d'obertura 2: Abans de començar."
         },
         {
@@ -1189,7 +1194,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 65110,
+          "bytes": 65108,
           "alt": "Pàgina d'obertura 3: Les vocals i els accents."
         },
         {
@@ -1200,7 +1205,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 54304,
+          "bytes": 54136,
           "alt": "Pàgina d'obertura 4: La m i la p."
         },
         {
@@ -1211,7 +1216,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 61868,
+          "bytes": 61926,
           "alt": "Pàgina d'obertura 5: La ny i la ll."
         },
         {
@@ -1222,7 +1227,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 72966,
+          "bytes": 73010,
           "alt": "Pàgina d'obertura 6: La ela geminada."
         },
         {
@@ -1233,7 +1238,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 58344,
+          "bytes": 58434,
           "alt": "Pàgina d'obertura 7: La ç i la qu."
         },
         {
@@ -1244,7 +1249,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 68626,
+          "bytes": 68608,
           "alt": "Pàgina d'obertura 8: La g, la gu i la gü."
         },
         {
@@ -1255,7 +1260,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 66304,
+          "bytes": 66030,
           "alt": "Pàgina d'obertura 9: L’apòstrof i la dièresi."
         },
         {
@@ -1266,7 +1271,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 73864,
+          "bytes": 73830,
           "alt": "Pàgina d'obertura 10: Les meves paraules."
         },
         {
@@ -1288,7 +1293,7 @@
           "h": 1414,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 34702,
+          "bytes": 34708,
           "alt": "Pàgina d'obertura 12: Ja sé escriure!"
         }
       ],
@@ -1336,16 +1341,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1226269,
+        "bytes": 1225345,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 940045,
+        "bytes": 940080,
         "chapters": [
           {
             "pages": 12,
-            "hash": "87d6a0524024edf2",
+            "hash": "4478dc2315b28ba3",
             "lines": "1bb33aeaaba1f2b0"
           }
         ]
@@ -1588,7 +1593,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1684,13 +1694,13 @@
       }
     },
     "zh": {
-      "hash8": "07dd652c",
-      "vdtHash": "36599b3f63f98d33721a4df5579939ac3c04cbde",
+      "hash8": "97e02130",
+      "vdtHash": "72b6b0528797a7cabcf583ac547f7f07290eeca4",
       "timings": {
-        "importMs": 1787,
-        "fontsMs": 1388,
-        "buildMs": 110,
-        "totalMs": 3955,
+        "importMs": 1420,
+        "fontsMs": 2965,
+        "buildMs": 88,
+        "totalMs": 6016,
         "builds": 1
       },
       "specimen": {
@@ -1724,7 +1734,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111306,
+          "bytes": 111308,
           "alt": "章首页，第 1 页：我会写字。"
         },
         {
@@ -1735,7 +1745,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 53140,
+          "bytes": 53198,
           "alt": "章首页，第 2 页：写字以前。"
         },
         {
@@ -1746,7 +1756,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53226,
+          "bytes": 53246,
           "alt": "章首页，第 3 页：一二三。"
         },
         {
@@ -1757,7 +1767,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 58920,
+          "bytes": 58892,
           "alt": "章首页，第 4 页：日月山水。"
         },
         {
@@ -1768,7 +1778,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 63816,
+          "bytes": 63870,
           "alt": "章首页，第 5 页：木林森。"
         },
         {
@@ -1779,7 +1789,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 41290,
+          "bytes": 41520,
           "alt": "章首页，第 6 页：拼音 b p m f。"
         },
         {
@@ -1790,7 +1800,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 47290,
+          "bytes": 47278,
           "alt": "章首页，第 7 页：四个声调。"
         },
         {
@@ -1801,7 +1811,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 67042,
+          "bytes": 67056,
           "alt": "章首页，第 8 页：我和你。"
         },
         {
@@ -1812,7 +1822,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 62540,
+          "bytes": 62530,
           "alt": "章首页，第 9 页：小动物。"
         },
         {
@@ -1823,7 +1833,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 68912,
+          "bytes": 68934,
           "alt": "章首页，第 10 页：我的第一本字典。"
         },
         {
@@ -1834,7 +1844,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 60920,
+          "bytes": 60988,
           "alt": "章首页，第 11 页：抄写句子。"
         },
         {
@@ -1845,7 +1855,7 @@
           "h": 1414,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 31208,
+          "bytes": 31212,
           "alt": "章首页，第 12 页：我会写字了！"
         }
       ],
@@ -1893,16 +1903,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 995717,
+        "bytes": 994550,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 811739,
+        "bytes": 811738,
         "chapters": [
           {
             "pages": 12,
-            "hash": "4d8a0da00249e78e",
+            "hash": "00bfe7474bd89469",
             "lines": "1a02622839a7aa6c"
           }
         ]
@@ -2145,7 +2155,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2241,13 +2256,13 @@
       }
     },
     "ar": {
-      "hash8": "b2af66d5",
-      "vdtHash": "c7f4ceec58c3e049e14fac43559b093245c2721c",
+      "hash8": "1d35998b",
+      "vdtHash": "bae420f24e0a2fff810cfd3dfc21ee65b3f8599d",
       "timings": {
-        "importMs": 7003,
-        "fontsMs": 647,
-        "buildMs": 112,
-        "totalMs": 9123,
+        "importMs": 1200,
+        "fontsMs": 1086,
+        "buildMs": 101,
+        "totalMs": 3145,
         "builds": 1
       },
       "specimen": {
@@ -2280,7 +2295,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111870,
+          "bytes": 111866,
           "alt": "صفحة الافتتاح ١: أَتَعَلَّمُ الكِتَابَةَ."
         },
         {
@@ -2291,7 +2306,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57864,
+          "bytes": 57764,
           "alt": "صفحة الافتتاح ٢: قَبْلَ أَنْ نَبْدَأَ."
         },
         {
@@ -2302,7 +2317,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47846,
+          "bytes": 48276,
           "alt": "صفحة الافتتاح ٣: أَشْكَالُ الحَرْفِ."
         },
         {
@@ -2313,7 +2328,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 47578,
+          "bytes": 47454,
           "alt": "صفحة الافتتاح ٤: النِّقَاطُ."
         },
         {
@@ -2324,7 +2339,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 48788,
+          "bytes": 48872,
           "alt": "صفحة الافتتاح ٥: حُرُوفٌ لَا تَتَّصِلُ بِمَا بَعْدَهَا."
         },
         {
@@ -2335,7 +2350,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 47772,
+          "bytes": 47744,
           "alt": "صفحة الافتتاح ٦: الحَرَكَاتُ."
         },
         {
@@ -2346,7 +2361,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 45092,
+          "bytes": 45082,
           "alt": "صفحة الافتتاح ٧: المُدُودُ."
         },
         {
@@ -2357,7 +2372,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 52552,
+          "bytes": 52428,
           "alt": "صفحة الافتتاح ٨: الشَّدَّةُ وَالتَّنْوِينُ."
         },
         {
@@ -2368,7 +2383,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 52826,
+          "bytes": 52776,
           "alt": "صفحة الافتتاح ٩: الشَّمْسُ وَالقَمَرُ."
         },
         {
@@ -2379,7 +2394,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 67498,
+          "bytes": 67482,
           "alt": "صفحة الافتتاح ١٠: كَلِمَاتِي الأُولَى."
         },
         {
@@ -2390,7 +2405,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 39790,
+          "bytes": 39824,
           "alt": "صفحة الافتتاح ١١: أَنْسَخُ جُمَلًا."
         },
         {
@@ -2450,16 +2465,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1111974,
+        "bytes": 1107619,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 856340,
+        "bytes": 856338,
         "chapters": [
           {
             "pages": 12,
-            "hash": "d750cbac8231a0be",
+            "hash": "fdd74c65e872519f",
             "lines": "c724dcfb53efa907"
           }
         ]
@@ -2699,7 +2714,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2795,13 +2815,13 @@
       }
     },
     "ja": {
-      "hash8": "d2a697bf",
-      "vdtHash": "3dec642d767e314ff20b3d66a9fdb10979a29069",
+      "hash8": "fcfc8826",
+      "vdtHash": "f34704954824785737e03aee51a9599752b874df",
       "timings": {
-        "importMs": 4841,
-        "fontsMs": 970,
-        "buildMs": 100,
-        "totalMs": 7380,
+        "importMs": 1148,
+        "fontsMs": 1057,
+        "buildMs": 78,
+        "totalMs": 3636,
         "builds": 1
       },
       "specimen": {
@@ -2833,7 +2853,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 109332,
+          "bytes": 109314,
           "alt": "章扉、1ページ：じを かこう。"
         },
         {
@@ -2844,7 +2864,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 42812,
+          "bytes": 42740,
           "alt": "章扉、2ページ：かく まえに。"
         },
         {
@@ -2855,7 +2875,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 46014,
+          "bytes": 46068,
           "alt": "章扉、3ページ：あいうえお。"
         },
         {
@@ -2866,7 +2886,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 49886,
+          "bytes": 49898,
           "alt": "章扉、4ページ：てんてんと まる。"
         },
         {
@@ -2877,7 +2897,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 47134,
+          "bytes": 47116,
           "alt": "章扉、5ページ：ちいさい ゃゅょ。"
         },
         {
@@ -2888,7 +2908,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 46966,
+          "bytes": 46918,
           "alt": "章扉、6ページ：つまる おと のばす おと。"
         },
         {
@@ -2899,7 +2919,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 50544,
+          "bytes": 50458,
           "alt": "章扉、7ページ：「は」「を」「へ」。"
         },
         {
@@ -2910,7 +2930,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 45282,
+          "bytes": 45246,
           "alt": "章扉、8ページ：カタカナ。"
         },
         {
@@ -2921,7 +2941,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 45650,
+          "bytes": 45706,
           "alt": "章扉、9ページ：はじめての かんじ。"
         },
         {
@@ -2932,7 +2952,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 65358,
+          "bytes": 65338,
           "alt": "章扉、10ページ：ことばの えじてん。"
         },
         {
@@ -2943,7 +2963,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 48888,
+          "bytes": 48920,
           "alt": "章扉、11ページ：ぶんを かこう。"
         },
         {
@@ -3002,16 +3022,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1054914,
+        "bytes": 1052921,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 987009,
+        "bytes": 987010,
         "chapters": [
           {
             "pages": 12,
-            "hash": "4c8623914d26ad2d",
+            "hash": "6b8f342f5a377e07",
             "lines": "6a2b97159fb3d34d"
           }
         ]
@@ -3239,7 +3259,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -3335,13 +3360,13 @@
       }
     },
     "pt": {
-      "hash8": "49c32122",
-      "vdtHash": "55306373789fb4809478b0e0ca841bed2c7f1d77",
+      "hash8": "c665f9d7",
+      "vdtHash": "5d95be7fc6d498594c4abe6e45dc523cb42b9f4f",
       "timings": {
-        "importMs": 3083,
-        "fontsMs": 278,
-        "buildMs": 105,
-        "totalMs": 4177,
+        "importMs": 1455,
+        "fontsMs": 1173,
+        "buildMs": 84,
+        "totalMs": 3709,
         "builds": 1
       },
       "specimen": {
@@ -3374,7 +3399,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118330,
+          "bytes": 118358,
           "alt": "Página de abertura 1: Aprendo a escrever."
         },
         {
@@ -3385,7 +3410,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 62442,
+          "bytes": 62438,
           "alt": "Página de abertura 2: Antes de começar."
         },
         {
@@ -3396,7 +3421,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 61588,
+          "bytes": 61600,
           "alt": "Página de abertura 3: As vogais."
         },
         {
@@ -3418,7 +3443,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 54754,
+          "bytes": 54388,
           "alt": "Página de abertura 5: O til."
         },
         {
@@ -3429,7 +3454,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 57120,
+          "bytes": 57388,
           "alt": "Página de abertura 6: A cedilha."
         },
         {
@@ -3440,7 +3465,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60138,
+          "bytes": 60244,
           "alt": "Página de abertura 7: O nh e o lh."
         },
         {
@@ -3451,7 +3476,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 54770,
+          "bytes": 54908,
           "alt": "Página de abertura 8: O ch e o x."
         },
         {
@@ -3462,7 +3487,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 60988,
+          "bytes": 60864,
           "alt": "Página de abertura 9: O rr, o ss e os acentos."
         },
         {
@@ -3473,7 +3498,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 75110,
+          "bytes": 75112,
           "alt": "Página de abertura 10: Minhas palavras."
         },
         {
@@ -3484,7 +3509,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 49090,
+          "bytes": 49070,
           "alt": "Página de abertura 11: Copio frases."
         },
         {
@@ -3495,7 +3520,7 @@
           "h": 1414,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 36806,
+          "bytes": 36798,
           "alt": "Página de abertura 12: Já sei escrever!"
         }
       ],
@@ -3543,16 +3568,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1290419,
+        "bytes": 1289771,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 976433,
+        "bytes": 976390,
         "chapters": [
           {
             "pages": 12,
-            "hash": "5e09c6a83938aefe",
+            "hash": "e9b308304e529304",
             "lines": "bc9c11a7bb897227"
           }
         ]
@@ -3795,7 +3820,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -3891,13 +3921,13 @@
       }
     },
     "fr": {
-      "hash8": "cc41271c",
-      "vdtHash": "33dca3c904d95ad503f10eb8ac176e9a4667d3fb",
+      "hash8": "56505380",
+      "vdtHash": "9fcb701c416f59991b84c1c75c0b1e9e84b6c795",
       "timings": {
-        "importMs": 4853,
-        "fontsMs": 332,
-        "buildMs": 116,
-        "totalMs": 6674,
+        "importMs": 1563,
+        "fontsMs": 595,
+        "buildMs": 86,
+        "totalMs": 3328,
         "builds": 1
       },
       "specimen": {
@@ -3930,7 +3960,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118408,
+          "bytes": 118434,
           "alt": "Page d’ouverture 1 : J’apprends à écrire."
         },
         {
@@ -3941,7 +3971,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65034,
+          "bytes": 65006,
           "alt": "Page d’ouverture 2 : Avant d’écrire."
         },
         {
@@ -3952,7 +3982,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 67682,
+          "bytes": 67530,
           "alt": "Page d’ouverture 3 : Les accents."
         },
         {
@@ -3963,7 +3993,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63924,
+          "bytes": 63768,
           "alt": "Page d’ouverture 4 : Ou, on et an."
         },
         {
@@ -3974,7 +4004,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 69734,
+          "bytes": 70090,
           "alt": "Page d’ouverture 5 : Les sons ch et gn."
         },
         {
@@ -3985,7 +4015,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 67702,
+          "bytes": 67544,
           "alt": "Page d’ouverture 6 : Le c, le ç et le ge."
         },
         {
@@ -3996,7 +4026,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60730,
+          "bytes": 60752,
           "alt": "Page d’ouverture 7 : Au et eau."
         },
         {
@@ -4007,7 +4037,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 62050,
+          "bytes": 61934,
           "alt": "Page d’ouverture 8 : Le s et le ss."
         },
         {
@@ -4018,7 +4048,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67074,
+          "bytes": 66796,
           "alt": "Page d’ouverture 9 : Lettres muettes."
         },
         {
@@ -4029,7 +4059,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 75992,
+          "bytes": 76000,
           "alt": "Page d’ouverture 10 : Mon imagier."
         },
         {
@@ -4040,7 +4070,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 50778,
+          "bytes": 50802,
           "alt": "Page d’ouverture 11 : Les phrases."
         },
         {
@@ -4099,16 +4129,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1278469,
+        "bytes": 1278161,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 893648,
+        "bytes": 893651,
         "chapters": [
           {
             "pages": 12,
-            "hash": "19a74db8018dde0c",
+            "hash": "1dbf21f5f2199425",
             "lines": "86c8a65be947e1df"
           }
         ]
@@ -4351,7 +4381,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -4447,13 +4482,13 @@
       }
     },
     "de": {
-      "hash8": "4156d232",
-      "vdtHash": "6a71e86b360848c394580ea0560991047d209c04",
+      "hash8": "cadebea4",
+      "vdtHash": "c3f0a137cb62470f3914c6ba2087e61aa5730301",
       "timings": {
-        "importMs": 4938,
-        "fontsMs": 493,
-        "buildMs": 148,
-        "totalMs": 7536,
+        "importMs": 1064,
+        "fontsMs": 196,
+        "buildMs": 133,
+        "totalMs": 2381,
         "builds": 1
       },
       "specimen": {
@@ -4486,7 +4521,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118970,
+          "bytes": 119348,
           "alt": "Kapitelauftakt, Seite 1: Ich lerne schreiben."
         },
         {
@@ -4497,7 +4532,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 69352,
+          "bytes": 69238,
           "alt": "Kapitelauftakt, Seite 2: Schwungübungen."
         },
         {
@@ -4508,7 +4543,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66334,
+          "bytes": 66396,
           "alt": "Kapitelauftakt, Seite 3: Die Selbstlaute."
         },
         {
@@ -4519,7 +4554,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 65108,
+          "bytes": 64538,
           "alt": "Kapitelauftakt, Seite 4: Die Umlaute."
         },
         {
@@ -4530,7 +4565,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 68882,
+          "bytes": 68800,
           "alt": "Kapitelauftakt, Seite 5: sch und ch."
         },
         {
@@ -4541,7 +4576,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 58954,
+          "bytes": 58802,
           "alt": "Kapitelauftakt, Seite 6: ie und ei."
         },
         {
@@ -4552,7 +4587,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 63674,
+          "bytes": 63626,
           "alt": "Kapitelauftakt, Seite 7: eu und äu."
         },
         {
@@ -4563,7 +4598,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 70394,
+          "bytes": 70390,
           "alt": "Kapitelauftakt, Seite 8: ß und ss."
         },
         {
@@ -4574,7 +4609,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 64830,
+          "bytes": 64964,
           "alt": "Kapitelauftakt, Seite 9: ck und tz."
         },
         {
@@ -4585,7 +4620,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 77994,
+          "bytes": 77980,
           "alt": "Kapitelauftakt, Seite 10: Meine ersten Wörter."
         },
         {
@@ -4596,7 +4631,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 62552,
+          "bytes": 62488,
           "alt": "Kapitelauftakt, Seite 11: Nomen schreibt man groß."
         },
         {
@@ -4607,7 +4642,7 @@
           "h": 1414,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 39194,
+          "bytes": 39156,
           "alt": "Kapitelauftakt, Seite 12: Ich kann schreiben!"
         }
       ],
@@ -4655,16 +4690,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1198013,
+        "bytes": 1197833,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 888565,
+        "bytes": 888576,
         "chapters": [
           {
             "pages": 12,
-            "hash": "8f4d2f79edf7c9c3",
+            "hash": "006c2f1f58a82dbd",
             "lines": "1852bf912b67ac83"
           }
         ]
@@ -4907,7 +4942,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -5003,13 +5043,13 @@
       }
     },
     "it": {
-      "hash8": "e88272cf",
-      "vdtHash": "8d78f234c494408b36d3fbcc54776df388d36b8b",
+      "hash8": "ce2ee7a4",
+      "vdtHash": "1d92f4e97beba018aa236b55f637fdbe13884062",
       "timings": {
-        "importMs": 2775,
-        "fontsMs": 276,
-        "buildMs": 163,
-        "totalMs": 4105,
+        "importMs": 811,
+        "fontsMs": 696,
+        "buildMs": 90,
+        "totalMs": 2458,
         "builds": 1
       },
       "specimen": {
@@ -5042,7 +5082,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116706,
+          "bytes": 116680,
           "alt": "Pagina d’apertura 1: Imparo a scrivere."
         },
         {
@@ -5053,7 +5093,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65762,
+          "bytes": 65776,
           "alt": "Pagina d’apertura 2: Prima di cominciare."
         },
         {
@@ -5064,7 +5104,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62420,
+          "bytes": 62462,
           "alt": "Pagina d’apertura 3: Le vocali."
         },
         {
@@ -5075,7 +5115,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 65772,
+          "bytes": 65586,
           "alt": "Pagina d’apertura 4: Le doppie."
         },
         {
@@ -5086,7 +5126,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 64888,
+          "bytes": 64614,
           "alt": "Pagina d’apertura 5: Gn e gl."
         },
         {
@@ -5097,7 +5137,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 58014,
+          "bytes": 57582,
           "alt": "Pagina d’apertura 6: Ce e ci, che e chi."
         },
         {
@@ -5108,7 +5148,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 63134,
+          "bytes": 63014,
           "alt": "Pagina d’apertura 7: Ge e gi, ghe e ghi."
         },
         {
@@ -5119,7 +5159,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 61558,
+          "bytes": 61604,
           "alt": "Pagina d’apertura 8: Sc, sce e sci."
         },
         {
@@ -5130,7 +5170,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 61156,
+          "bytes": 61146,
           "alt": "Pagina d’apertura 9: L'acca e l'accento."
         },
         {
@@ -5141,7 +5181,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 74764,
+          "bytes": 74766,
           "alt": "Pagina d’apertura 10: Le mie prime parole."
         },
         {
@@ -5152,7 +5192,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 46284,
+          "bytes": 46390,
           "alt": "Pagina d’apertura 11: Copio le frasi."
         },
         {
@@ -5163,7 +5203,7 @@
           "h": 1414,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 33936,
+          "bytes": 33934,
           "alt": "Pagina d’apertura 12: So scrivere!"
         }
       ],
@@ -5211,16 +5251,16 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1174253,
+        "bytes": 1173020,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 891071,
+        "bytes": 891068,
         "chapters": [
           {
             "pages": 12,
-            "hash": "0cc4cacdff0b8d9b",
+            "hash": "05a4532a6a9b29bc",
             "lines": "305b856935877487"
           }
         ]
@@ -5463,7 +5503,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

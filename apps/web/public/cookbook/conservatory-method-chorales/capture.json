@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "conservatory-method-chorales",
-  "sourceHash": "c7302e84e66a8ddffcd8e317316d0c1557900da80f1156f367edecd821b0fd79",
+  "sourceHash": "67f850def13cf6a70f962ee86871ca3b31416f5b641bcce737f690cee9d660ac",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:38:21.163Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.580Z",
   "variants": {
     "en": {
-      "hash8": "c09c178a",
-      "vdtHash": "029c149355b8aa8a3c949798f58b4be76b311eae",
+      "hash8": "6f432b89",
+      "vdtHash": "aeac6886f1df6f014f3d467a47bc468dc68f9c31",
       "timings": {
-        "importMs": 2876,
-        "fontsMs": 1346,
-        "buildMs": 38,
-        "totalMs": 6339,
+        "importMs": 1778,
+        "fontsMs": 1167,
+        "buildMs": 31,
+        "totalMs": 6086,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 158004,
+          "bytes": 157948,
           "alt": "Opening page 61: Cadences. Example 4.1. The five cadences in G major: perfect and imperfect authentic, half, plagal, deceptive."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 166958,
+          "bytes": 166934,
           "alt": "Page 62: Four cadences in one tune. Example 4.2. Nun danket alle Gott, lines 1 and 2: a plagal close, then a perfect cadence · Example 4.3. Nun danket alle Gott, line 3: a half cadence."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 72162,
+          "bytes": 72130,
           "alt": "Page 63: Exercises. Example 4.4. The Old Hundredth: an imperfect authentic cadence, a half cadence and two perfect ones · Example 4.5. The last line of the Old Hundredth, closing first on vi, then on I."
         }
       ],
@@ -100,12 +100,12 @@
       },
       "sandbox": {
         "file": "conservatory-method-chorales.postext",
-        "bytes": 26034,
+        "bytes": 26047,
         "folio": "f561b8ee",
         "chapters": [
           {
             "pages": 3,
-            "hash": "4008314812ad1686",
+            "hash": "c2822773db068bc1",
             "lines": "6b74f1bdf13c21db"
           }
         ]
@@ -399,7 +399,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -425,13 +425,13 @@
       }
     },
     "es": {
-      "hash8": "fe122a7a",
-      "vdtHash": "52f9a7e5c0fdcb451a6a17aef95ebd0d89b349a4",
+      "hash8": "d3d61187",
+      "vdtHash": "b5597d27b292f32a3141a59e65a62076a195c224",
       "timings": {
-        "importMs": 4271,
-        "fontsMs": 1612,
-        "buildMs": 49,
-        "totalMs": 7722,
+        "importMs": 1798,
+        "fontsMs": 1152,
+        "buildMs": 67,
+        "totalMs": 6404,
         "builds": 1
       },
       "specimen": {
@@ -465,7 +465,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 159754,
+          "bytes": 159734,
           "alt": "Página de apertura 61: Las cadencias. Ejemplo 4.1. Las cinco cadencias en sol mayor: perfecta, imperfecta, semicadencia, plagal y rota."
         },
         {
@@ -476,7 +476,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 158126,
+          "bytes": 158146,
           "alt": "Página 62: La semicadencia. Ejemplo 4.2. Nun danket alle Gott, versos 1 y 2: un reposo plagal y una cadencia perfecta · Ejemplo 4.3. Nun danket alle Gott, verso 3: una semicadencia."
         },
         {
@@ -487,7 +487,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97912,
+          "bytes": 97844,
           "alt": "Página 63: Ejercicios. Ejemplo 4.4. El Salmo 134 de Ginebra: una cadencia imperfecta, una semicadencia y dos perfectas · Ejemplo 4.5. El último verso del Salmo 134, que reposa primero en el VI grado y después en el I."
         }
       ],
@@ -515,12 +515,12 @@
       },
       "sandbox": {
         "file": "conservatory-method-chorales.postext",
-        "bytes": 27752,
+        "bytes": 27726,
         "folio": "f561b8ee",
         "chapters": [
           {
             "pages": 3,
-            "hash": "00a81451ea843057",
+            "hash": "8c99a7c18ceca737",
             "lines": "2454b47da944e195"
           }
         ]
@@ -786,7 +786,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 6,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -804,7 +804,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

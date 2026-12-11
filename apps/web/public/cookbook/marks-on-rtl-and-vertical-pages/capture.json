@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "marks-on-rtl-and-vertical-pages",
-  "sourceHash": "5d9821183d45818b03c8d8d679c8dfef38b9757bc7957f57203be6d502eb0ad6",
+  "sourceHash": "aa3017d040eadfb6cd88c16131917baf0f4dc9c2046d0d6fca1a7d3b3f623950",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.316Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:59.333Z",
   "variants": {
     "en": {
-      "hash8": "3cfd2386",
+      "hash8": "81fd6a6d",
       "vdtHash": "02c3075a713533be3f5fb81a295042f216894e5d",
       "timings": {
-        "importMs": 392,
-        "fontsMs": 174,
-        "buildMs": 43,
-        "totalMs": 1264,
+        "importMs": 958,
+        "fontsMs": 1109,
+        "buildMs": 66,
+        "totalMs": 3742,
         "builds": 2
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1417,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 73420,
+          "bytes": 73414,
           "alt": "Opening page ١: ورشة التجليد."
         },
         {
@@ -87,7 +87,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1200,
-          "bytes": 109706
+          "bytes": 109682
         }
       ],
       "og": {
@@ -221,17 +221,23 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": []
+        "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          }
+        ]
       }
     },
     "es": {
-      "hash8": "2e4fd623",
+      "hash8": "187a17b3",
       "vdtHash": "02c3075a713533be3f5fb81a295042f216894e5d",
       "timings": {
-        "importMs": 527,
-        "fontsMs": 192,
-        "buildMs": 44,
-        "totalMs": 1512,
+        "importMs": 1332,
+        "fontsMs": 1334,
+        "buildMs": 46,
+        "totalMs": 3940,
         "builds": 2
       },
       "specimen": {
@@ -263,7 +269,7 @@
           "h": 1417,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 73420,
+          "bytes": 73414,
           "alt": "Página de apertura ١: ورشة التجليد."
         },
         {
@@ -302,7 +308,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1200,
-          "bytes": 110314
+          "bytes": 110336
         }
       ],
       "og": {
@@ -436,7 +442,13 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": []
+        "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          }
+        ]
       }
     }
   }

@@ -47,6 +47,9 @@ function kitWith(fetch: Fetch, { blocks = [] as string[], stubs = {} as Record<s
     constructor(public family: string, public source: string, public descriptors: { weight: string; style: string; unicodeRange: string }) {}
   }
   const document = {
+    head: { appendChild: <T,>(el: T): T => el },
+    kitRules: [] as string[],
+    createElement(): { append: (css: string) => number } { return { append: (css: string) => document.kitRules.push(css) }; },
     fonts: {
       add: (face: FontFace) => faces.push({ family: face.family, source: face.source, weight: face.descriptors.weight, style: face.descriptors.style, range: face.descriptors.unicodeRange, status: "loaded" }),
       load: vi.fn(async () => [{}]),
@@ -69,8 +72,10 @@ function kitWith(fetch: Fetch, { blocks = [] as string[], stubs = {} as Record<s
 
 describe("kit block comics: loadComicFonts", () => {
   it("declares the shipped file of a one-weight face for its bold and italics", async () => {
-    const { loadComicFonts, added } = kitWith(serve({ bangers: BANGERS, "comic-neue": COMIC_NEUE }));
+    const { loadComicFonts, added, document } = kitWith(serve({ bangers: BANGERS, "comic-neue": COMIC_NEUE }));
     expect(await loadComicFonts({ "Comic Neue": ["400", "700"], Bangers: ["400"] }, "KRAKOOM!")).toBe(3);
+    // Each file is declared as an @font-face rule too, for the engine to measure from.
+    expect(document.kitRules.some((css) => css.includes('font-family:"Bangers"') && css.includes("font-weight:700") && css.includes("bangers-latin-400-normal.woff2"))).toBe(true);
     const regular = `url(${FILES}/bangers@5/files/bangers-latin-400-normal.woff2) format('woff2')`;
     // Comic Neue ships all four; Bangers only its regular, now declared for each.
     expect(added().map((f) => [f.family, f.weight, f.style, f.source])).toEqual([

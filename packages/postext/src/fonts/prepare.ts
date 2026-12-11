@@ -434,7 +434,7 @@ async function prepareFaces(wanted: readonly FontFaceRequest[], fontSet: FontFac
   // The page's own measure (#1945): only for the set the engine measures
   // with, where there is a FontFace to load from.
   if (measuresFromFiles(fontSet, options)) {
-    const { byCanvas } = await measureFacesFromFiles([...report.loaded, ...report.synthesized], sample, options.harfbuzzWasm);
+    const { byCanvas } = await measureFacesFromFiles([...report.loaded, ...report.synthesized], sample, options.harfbuzzWasm, loadedFontFaces(fontSet));
     if (byCanvas.length > 0) report.measuredByCanvas = byCanvas;
   }
   return report;
@@ -525,7 +525,7 @@ export async function withLoadedFonts<T extends BuiltDocuments>(build: () => T |
     const docs = documentsOf(result);
     const faces = new Map<string, FontFaceRequest>();
     for (const doc of docs) for (const f of documentFontFaces(doc)) faces.set(faceRequestKey(f), f);
-    const { byCanvas, gained } = await measureFacesFromFiles([...faces.values()], fontSampleText(options.text ?? documentText(docs)), options.harfbuzzWasm);
+    const { byCanvas, gained } = await measureFacesFromFiles([...faces.values()], fontSampleText(options.text ?? documentText(docs)), options.harfbuzzWasm, loadedFontFaces(fontSet));
     if (byCanvas.length > 0) report = { ...report!, measuredByCanvas: byCanvas };
     if (gained) result = await build();
   }

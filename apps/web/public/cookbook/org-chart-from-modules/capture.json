@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "org-chart-from-modules",
-  "sourceHash": "b9e5e783f414728607e0777a7517dc68c14b4fd3b7916b9a9c4024413bb88d43",
+  "sourceHash": "3535e83fe72c8a6b25497a3680be492328aeb124f708ba1f49f8733303a66e67",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T18:53:15.557Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.561Z",
   "variants": {
     "en": {
-      "hash8": "d7c1aec9",
-      "vdtHash": "9f540fbd13646f80eddfdf601261d6c36af92087",
+      "hash8": "28189b6f",
+      "vdtHash": "c37ad7af345d423018c1f508f6f5c1e51ebb0752",
       "timings": {
-        "importMs": 4614,
-        "fontsMs": 582,
-        "buildMs": 169,
-        "totalMs": 6173,
+        "importMs": 871,
+        "fontsMs": 151,
+        "buildMs": 142,
+        "totalMs": 2033,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 59214,
+          "bytes": 59230,
           "alt": "Page 1: How your town hall is run."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142274,
+          "bytes": 142276,
           "alt": "Page 2: Where to find us."
         }
       ],
@@ -84,17 +84,17 @@
       },
       "pdf": {
         "file": "org-chart-from-modules.pdf",
-        "bytes": 995459,
+        "bytes": 994711,
         "pages": 2
       },
       "sandbox": {
         "file": "org-chart-from-modules.postext",
-        "bytes": 986240,
+        "bytes": 986228,
         "folio": "90508e83",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2d9e5c6deb4019e5",
+            "hash": "113086fa87f08876",
             "lines": "71a1db5b63c18a87"
           }
         ]
@@ -350,6 +350,11 @@
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Day centre Lunches, workshops and a minibus”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -373,13 +378,13 @@
       }
     },
     "es": {
-      "hash8": "302f558d",
-      "vdtHash": "1365c78b792ced450f4ceefe68c0ab8642c2605e",
+      "hash8": "3ea8f3b2",
+      "vdtHash": "8cc6248d596f4e385aee2385b478af6e098b8098",
       "timings": {
-        "importMs": 4647,
-        "fontsMs": 626,
-        "buildMs": 161,
-        "totalMs": 6257,
+        "importMs": 1178,
+        "fontsMs": 326,
+        "buildMs": 88,
+        "totalMs": 2638,
         "builds": 1
       },
       "specimen": {
@@ -411,7 +416,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 63772,
+          "bytes": 63800,
           "alt": "Página 1: Así se organiza tu ayuntamiento."
         },
         {
@@ -422,7 +427,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 146170,
+          "bytes": 146110,
           "alt": "Página 2: Dónde encontrarnos."
         }
       ],
@@ -446,17 +451,17 @@
       },
       "pdf": {
         "file": "org-chart-from-modules.pdf",
-        "bytes": 995431,
+        "bytes": 994582,
         "pages": 2
       },
       "sandbox": {
         "file": "org-chart-from-modules.postext",
-        "bytes": 986874,
+        "bytes": 986878,
         "folio": "90508e83",
         "chapters": [
           {
             "pages": 2,
-            "hash": "be075a59112f0a93",
+            "hash": "0eca42d884ed3f92",
             "lines": "3f68b73ecbe56972"
           }
         ]
@@ -700,6 +705,16 @@
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 36 block, 36 frame, 67 line"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

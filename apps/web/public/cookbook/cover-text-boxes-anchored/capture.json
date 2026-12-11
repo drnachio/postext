@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cover-text-boxes-anchored",
-  "sourceHash": "6dc2e3de5d0055ad3a0f9a8f0ba586abdb9240d37eb51316b9ee390408cbc1c8",
+  "sourceHash": "f3601b3f7c3dae275aae07e7a27ea3357541e95f3ef61c464ecbc84936beb913",
   "engine": {
-    "postext": "1.101.0",
-    "postextPdf": "1.101.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-03T13:33:03.517Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.897Z",
   "variants": {
     "en": {
-      "hash8": "a6552c98",
-      "vdtHash": "ae265042a8adf023a7433a028f3c49e591b233fc",
+      "hash8": "90a5f257",
+      "vdtHash": "4317ffbb1ef2d7f4a3f339f65a3e846a2a243090",
       "timings": {
-        "importMs": 20299,
-        "fontsMs": 68,
-        "buildMs": 105,
-        "totalMs": 23892,
+        "importMs": 1276,
+        "fontsMs": 52,
+        "buildMs": 107,
+        "totalMs": 2807,
         "builds": 2
       },
       "specimen": {
@@ -60,7 +60,7 @@
           "h": 1560,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 19308,
+          "bytes": 19300,
           "alt": "Opening page 3: The Masque of the Red Death."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1560,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 39610,
+          "bytes": 39626,
           "alt": "Opening page 4: Rights."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1560,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 99322,
+          "bytes": 99332,
           "alt": "Opening page 5: The Masque of the Red Death."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1560,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 150164,
+          "bytes": 150168,
           "alt": "Page 6."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1560,
           "file": "p15.webp",
           "strip": "p15.s.webp",
-          "bytes": 98960,
+          "bytes": 98958,
           "alt": "Opening page 15: The Oval Portrait."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1560,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 9804,
+          "bytes": 9802,
           "alt": "Opening page 21: Colophon."
         },
         {
@@ -126,7 +126,7 @@
           "h": 784,
           "file": "p22.webp",
           "strip": "p22.s.webp",
-          "bytes": 87032,
+          "bytes": 87034,
           "alt": "Page 1."
         }
       ],
@@ -174,19 +174,19 @@
       },
       "pdf": {
         "file": "cover-text-boxes-anchored.pdf",
-        "bytes": 415046,
+        "bytes": 389676,
         "pages": 22
       },
       "sandbox": {
         "file": "cover-text-boxes-anchored.postext",
-        "bytes": 295553,
+        "bytes": 295582,
         "folio": "08655aeb",
         "keep": "first",
         "pages": 21,
         "chapters": [
           {
             "pages": 21,
-            "hash": "1d88d74284f51ab8",
+            "hash": "c5f3209aefd50962",
             "lines": "963e0b2e856711ec"
           }
         ]
@@ -428,7 +428,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 158.0.8127.89, the committed capture used 157.0.8103.79: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -454,13 +459,13 @@
       }
     },
     "es": {
-      "hash8": "fb36eb7d",
-      "vdtHash": "a110178a1416dc3260f63434f712c9dec355d731",
+      "hash8": "ccba658f",
+      "vdtHash": "031dcd8feef02a08c274ae9b003dbd9f715156a2",
       "timings": {
-        "importMs": 20303,
-        "fontsMs": 72,
-        "buildMs": 152,
-        "totalMs": 23881,
+        "importMs": 1462,
+        "fontsMs": 532,
+        "buildMs": 113,
+        "totalMs": 4237,
         "builds": 2
       },
       "specimen": {
@@ -503,7 +508,7 @@
           "h": 1560,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 16630,
+          "bytes": 16622,
           "alt": "Página de apertura 3: La máscara de la muerte."
         },
         {
@@ -514,7 +519,7 @@
           "h": 1560,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 41504,
+          "bytes": 41508,
           "alt": "Página de apertura 4: Créditos."
         },
         {
@@ -525,7 +530,7 @@
           "h": 1560,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 89258,
+          "bytes": 89290,
           "alt": "Página de apertura 5: La máscara de la muerte."
         },
         {
@@ -536,7 +541,7 @@
           "h": 1560,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 144316,
+          "bytes": 144274,
           "alt": "Página 6."
         },
         {
@@ -547,7 +552,7 @@
           "h": 1560,
           "file": "p15.webp",
           "strip": "p15.s.webp",
-          "bytes": 89404,
+          "bytes": 89482,
           "alt": "Página de apertura 15: El retrato oval."
         },
         {
@@ -558,7 +563,7 @@
           "h": 1560,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 10222,
+          "bytes": 10220,
           "alt": "Página de apertura 21: Colofón."
         },
         {
@@ -569,7 +574,7 @@
           "h": 784,
           "file": "p22.webp",
           "strip": "p22.s.webp",
-          "bytes": 86518,
+          "bytes": 86524,
           "alt": "Página 1."
         }
       ],
@@ -617,20 +622,20 @@
       },
       "pdf": {
         "file": "cover-text-boxes-anchored.pdf",
-        "bytes": 437482,
+        "bytes": 405249,
         "pages": 22
       },
       "sandbox": {
         "file": "cover-text-boxes-anchored.postext",
-        "bytes": 295228,
+        "bytes": 295263,
         "folio": "08655aeb",
         "keep": "first",
         "pages": 21,
         "chapters": [
           {
             "pages": 21,
-            "hash": "1ea27cade70f7fbb",
-            "lines": "7651d349ff89d34d"
+            "hash": "6931ba3691dd5c78",
+            "lines": "5dbcbea18e07433d"
           }
         ]
       },
@@ -881,7 +886,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 158.0.8127.89, the committed capture used 157.0.8103.79: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

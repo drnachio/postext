@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "epub-fixed-and-reflowable",
-  "sourceHash": "63f4f680278cc8ec8973c18f43d8eec6170df902740612c231088200f84f6141",
+  "sourceHash": "e5b467ab8d2ddb7e33a2d78534f43bb7ef6aac7edfcd46fc24d635eb58c987cb",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:08:18.430Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:49.028Z",
   "variants": {
     "en": {
-      "hash8": "30284f74",
-      "vdtHash": "fda08c8e832d042c9b4c5d2350d7a3ce3cf4fc17",
+      "hash8": "6c200003",
+      "vdtHash": "6703bc716eece6d799ddf65ff8978af3fbdc67ea",
       "timings": {
-        "importMs": 4028,
-        "fontsMs": 501,
-        "buildMs": 137,
-        "totalMs": 6445,
+        "importMs": 1807,
+        "fontsMs": 508,
+        "buildMs": 154,
+        "totalMs": 3542,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1583,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 13618,
+          "bytes": 13602,
           "alt": "Opening page 1: Fables of Aesop."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1583,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41388,
+          "bytes": 41350,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 79186,
+          "bytes": 79158,
           "alt": "Opening page 3: The Lion’s Court."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 146026,
+          "bytes": 146050,
           "alt": "Page 4: The Lion in Love."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 146912,
+          "bytes": 146890,
           "alt": "Page 5: The Lion, the Fox, and the Ass."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1583,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 66762,
+          "bytes": 66712,
           "alt": "Page 6: The Old Lion."
         }
       ],
@@ -140,11 +140,11 @@
       },
       "sandbox": {
         "file": "epub-fixed-and-reflowable.postext",
-        "bytes": 33209,
+        "bytes": 33203,
         "chapters": [
           {
             "pages": 2,
-            "hash": "8c7298b66708cbdc",
+            "hash": "bddd29ec2719f0b4",
             "lines": "f0127310c5cc9e00"
           },
           {
@@ -154,13 +154,13 @@
           },
           {
             "pages": 4,
-            "hash": "5f627f8ba307a377",
+            "hash": "03d3022e03ec1338",
             "lines": "265e5f112f846173"
           },
           {
             "pages": 4,
-            "hash": "45f1dec2ca28c01e",
-            "lines": "1306b9cb1d0b12d3"
+            "hash": "1b215ba0a4eafbde",
+            "lines": "7d58b7c73d0eee83"
           }
         ]
       },
@@ -359,7 +359,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -375,13 +380,13 @@
       }
     },
     "es": {
-      "hash8": "1aecc1fb",
-      "vdtHash": "de59240ce6ef89c044ba90f1683a875d23a3bd6f",
+      "hash8": "dc6eaf38",
+      "vdtHash": "c0e312f6e376bf9a09ed2927c8a3b2b744ef4338",
       "timings": {
-        "importMs": 4266,
-        "fontsMs": 177,
-        "buildMs": 196,
-        "totalMs": 5805,
+        "importMs": 827,
+        "fontsMs": 733,
+        "buildMs": 148,
+        "totalMs": 2872,
         "builds": 1
       },
       "specimen": {
@@ -414,7 +419,7 @@
           "h": 1583,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14890,
+          "bytes": 14864,
           "alt": "Página de apertura 1: ¡Adiós, Cordera!"
         },
         {
@@ -425,7 +430,7 @@
           "h": 1583,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47004,
+          "bytes": 47054,
           "alt": "Página 2."
         },
         {
@@ -436,7 +441,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101460,
+          "bytes": 101430,
           "alt": "Página de apertura 3: I."
         },
         {
@@ -447,7 +452,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 166034,
+          "bytes": 166008,
           "alt": "Página 4."
         },
         {
@@ -458,7 +463,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 158968,
+          "bytes": 158936,
           "alt": "Página 5."
         },
         {
@@ -469,7 +474,7 @@
           "h": 1583,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 165284,
+          "bytes": 165206,
           "alt": "Página 6."
         }
       ],
@@ -505,11 +510,11 @@
       },
       "sandbox": {
         "file": "epub-fixed-and-reflowable.postext",
-        "bytes": 34847,
+        "bytes": 34844,
         "chapters": [
           {
             "pages": 2,
-            "hash": "ca4555c4434c20d6",
+            "hash": "be7b8d282878c21e",
             "lines": "48016339a3030447"
           },
           {
@@ -734,7 +739,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "russian-novel-notes-by-page",
-  "sourceHash": "809e88a87bdaaaf5f0fdb96f284f535f5016f81ae91a07198ac15b59ed1d1399",
+  "sourceHash": "be5c9f9205cfd9fcd58a493d0de391462aa978136fa3c87849aec149ffa0c719",
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-02T21:35:36.779Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.557Z",
   "variants": {
     "en": {
-      "hash8": "fd022b38",
-      "vdtHash": "18717e2ef5700159e7402e611088283bd1ecc82e",
+      "hash8": "5dd9bcdd",
+      "vdtHash": "98ddca3c60ad121622cec75f06ca06425e62ad54",
       "timings": {
-        "importMs": 9922,
-        "fontsMs": 33,
+        "importMs": 709,
+        "fontsMs": 25,
         "buildMs": 33,
-        "totalMs": 10952,
+        "totalMs": 3032,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 17900,
+          "bytes": 17912,
           "alt": "Opening page 1: Война и мир."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41128,
+          "bytes": 41100,
           "alt": "Opening page 2: A note on the text."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1538,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 112760,
+          "bytes": 112838,
           "alt": "Opening page 3: Том первый."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1538,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 138060,
+          "bytes": 138006,
           "alt": "Page 4."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1538,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 158666,
+          "bytes": 158470,
           "alt": "Page 5."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1538,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 70610,
+          "bytes": 70556,
           "alt": "Page 10."
         }
       ],
@@ -140,12 +140,12 @@
       },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 55981,
+        "bytes": 56011,
         "folio": "d85d72dd",
         "chapters": [
           {
             "pages": 10,
-            "hash": "656d65c57a9d46b9",
+            "hash": "f1b521caee1d898c",
             "lines": "42e8387fc693fd03"
           }
         ]
@@ -345,6 +345,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ru"
@@ -358,13 +368,13 @@
       }
     },
     "es": {
-      "hash8": "ccda17f6",
-      "vdtHash": "726100cc27abd0a2b322c0393bd828dcd8ada465",
+      "hash8": "14b6e932",
+      "vdtHash": "f792ea75ea653ffd2adaa1d61523801e0f1734d3",
       "timings": {
-        "importMs": 9925,
-        "fontsMs": 33,
-        "buildMs": 34,
-        "totalMs": 10938,
+        "importMs": 1307,
+        "fontsMs": 25,
+        "buildMs": 33,
+        "totalMs": 3444,
         "builds": 1
       },
       "specimen": {
@@ -396,7 +406,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 17900,
+          "bytes": 17912,
           "alt": "Página de apertura 1: Война и мир."
         },
         {
@@ -407,7 +417,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 42652,
+          "bytes": 42648,
           "alt": "Página de apertura 2: Sobre el texto."
         },
         {
@@ -418,7 +428,7 @@
           "h": 1538,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 112760,
+          "bytes": 112838,
           "alt": "Página de apertura 3: Том первый."
         },
         {
@@ -429,7 +439,7 @@
           "h": 1538,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 138060,
+          "bytes": 138006,
           "alt": "Página 4."
         },
         {
@@ -440,7 +450,7 @@
           "h": 1538,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 158666,
+          "bytes": 158470,
           "alt": "Página 5."
         },
         {
@@ -451,7 +461,7 @@
           "h": 1538,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 70610,
+          "bytes": 70556,
           "alt": "Página 10."
         }
       ],
@@ -487,12 +497,12 @@
       },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 55978,
+        "bytes": 56008,
         "folio": "d85d72dd",
         "chapters": [
           {
             "pages": 10,
-            "hash": "c6509faf8ea66667",
+            "hash": "1e83f8da07cb2c60",
             "lines": "3273145f77c57981"
           }
         ]
@@ -692,6 +702,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ru"
@@ -705,13 +725,13 @@
       }
     },
     "ru": {
-      "hash8": "c57b5bc0",
-      "vdtHash": "e6113d27e8e211f32a5e9f806dcf44022eb38189",
+      "hash8": "888c3222",
+      "vdtHash": "0a1756a38935099cab4ada7f9680a3c40c72d7ac",
       "timings": {
-        "importMs": 9923,
-        "fontsMs": 33,
-        "buildMs": 33,
-        "totalMs": 10940,
+        "importMs": 1532,
+        "fontsMs": 29,
+        "buildMs": 34,
+        "totalMs": 3358,
         "builds": 1
       },
       "specimen": {
@@ -743,7 +763,7 @@
           "h": 1538,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 17900,
+          "bytes": 17912,
           "alt": "Начальная полоса 1: Война и мир."
         },
         {
@@ -754,7 +774,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 43852,
+          "bytes": 44032,
           "alt": "Начальная полоса 2: О тексте."
         },
         {
@@ -765,7 +785,7 @@
           "h": 1538,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 112760,
+          "bytes": 112838,
           "alt": "Начальная полоса 3: Том первый."
         },
         {
@@ -776,7 +796,7 @@
           "h": 1538,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 138060,
+          "bytes": 138006,
           "alt": "Страница 4."
         },
         {
@@ -787,7 +807,7 @@
           "h": 1538,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 158666,
+          "bytes": 158470,
           "alt": "Страница 5."
         },
         {
@@ -798,7 +818,7 @@
           "h": 1538,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 70610,
+          "bytes": 70556,
           "alt": "Страница 10."
         }
       ],
@@ -834,12 +854,12 @@
       },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 55965,
+        "bytes": 55995,
         "folio": "d85d72dd",
         "chapters": [
           {
             "pages": 10,
-            "hash": "4564ad24a308ffa2",
+            "hash": "89aa4a8856bd949c",
             "lines": "f21cc896881ee5a8"
           }
         ]
@@ -1038,6 +1058,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

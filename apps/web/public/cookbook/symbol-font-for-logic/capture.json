@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "symbol-font-for-logic",
-  "sourceHash": "21eedba0d8eb5db96634e435f726a802b44cc375874afb4bd3050b832b98f7f5",
+  "sourceHash": "26a443fa84072ec47585b36d6524919ecb84e3af7694fa7d487024e169e7d54e",
   "engine": {
-    "postext": "1.73.0",
-    "postextPdf": "1.73.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.50",
-  "capturedAt": "2026-11-10T20:40:35.385Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:08.012Z",
   "variants": {
     "en": {
-      "hash8": "20f21fc7",
-      "vdtHash": "c7326081a59f393575f8911322dfbcb02b171c9b",
+      "hash8": "fb866115",
+      "vdtHash": "1e2c08526c02c6c47a0ffc7699eadbb76a4f7ea9",
       "timings": {
-        "importMs": 1656,
-        "fontsMs": 27,
-        "buildMs": 17,
-        "totalMs": 2657,
+        "importMs": 1501,
+        "fontsMs": 25,
+        "buildMs": 33,
+        "totalMs": 3249,
         "builds": 2
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111484,
+          "bytes": 111364,
           "alt": "Opening page 1: Reading the Signs."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81474,
+          "bytes": 81250,
           "alt": "Page 2: Quantifiers: ∀ and ∃. Table 1.1. The five connectives, row by row."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 129918,
+          "bytes": 130034,
           "alt": "Page 3: Sets: ∈, ∪, ∩ and ∅."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 70968,
+          "bytes": 70998,
           "alt": "Page 4: Where the signs come from. Table 1.2. Where the signs come from."
         }
       ],
@@ -115,39 +115,19 @@
       },
       "pdf": {
         "file": "symbol-font-for-logic.pdf",
-        "bytes": 83809,
+        "bytes": 81273,
         "pages": 4
       },
       "sandbox": {
         "file": "symbol-font-for-logic.postext",
-        "bytes": 26519,
+        "bytes": 26506,
         "folio": "66a2cfd9",
         "chapters": [
           {
             "pages": 4,
-            "hash": "aa5bf52e4fdda9bc",
+            "hash": "9c0c8f195aff88e3",
             "lines": "09a8c7ff0ed9145f"
           }
-        ],
-        "warnings": [
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt"
         ]
       },
       "detected": {
@@ -371,12 +351,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.89
+          "worst": 1.88
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -391,13 +381,13 @@
       }
     },
     "es": {
-      "hash8": "a34db0b1",
-      "vdtHash": "6e669522a3cebb6ca2dbc06f724ceae42c9763f8",
+      "hash8": "02932e75",
+      "vdtHash": "066b45e7f2e989c56dd5bc40c4606fb531671a75",
       "timings": {
-        "importMs": 1649,
+        "importMs": 1711,
         "fontsMs": 27,
-        "buildMs": 15,
-        "totalMs": 2643,
+        "buildMs": 19,
+        "totalMs": 3456,
         "builds": 2
       },
       "specimen": {
@@ -430,7 +420,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 112810,
+          "bytes": 112486,
           "alt": "Página de apertura 1: Leer los signos."
         },
         {
@@ -441,7 +431,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 90386,
+          "bytes": 90448,
           "alt": "Página 2: Cuantificadores: ∀ y ∃. Tabla 1.1. Las cinco conectivas, fila a fila."
         },
         {
@@ -452,7 +442,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 124786,
+          "bytes": 124770,
           "alt": "Página 3: Conjuntos: ∈, ∪, ∩ y ∅."
         },
         {
@@ -463,7 +453,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 89616,
+          "bytes": 89598,
           "alt": "Página 4: De dónde vienen los signos. Tabla 1.2. De dónde vienen los signos."
         }
       ],
@@ -495,39 +485,19 @@
       },
       "pdf": {
         "file": "symbol-font-for-logic.pdf",
-        "bytes": 88221,
+        "bytes": 85127,
         "pages": 4
       },
       "sandbox": {
         "file": "symbol-font-for-logic.postext",
-        "bytes": 26396,
+        "bytes": 26375,
         "folio": "66a2cfd9",
         "chapters": [
           {
             "pages": 4,
-            "hash": "eb152d8f7362091f",
+            "hash": "7d9f602e418fddca",
             "lines": "7a41d82fcbe1cd7f"
           }
-        ],
-        "warnings": [
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt"
         ]
       },
       "detected": {
@@ -757,6 +727,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

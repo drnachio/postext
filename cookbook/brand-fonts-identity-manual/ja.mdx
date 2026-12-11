@@ -18,7 +18,7 @@ pageNotes: { "1": "表紙。黒いコンデンス体の大文字と小文字で1
 
 <Excerpt region="build" />
 
-レイアウトはすべての語を`document.fonts`にある書体で計測します。そのため[手短な答え](#手短な答え)の`loadBrandFonts()`は、各ファイルを一度だけ取得してバイト列を保持し、そのバイト列から作った`FontFace`を`buildDocument`の実行前に登録します。キットの`kitFonts`はFontsourceからしか取得しませんが、ブランドは自社のサーバーでファイルを配信しています。`renderToPdf`はページが描く書体だけを要求し、`brandFontProvider`は取得済みのバイト列で各要求に答えます。ブランドにないウェイトやイタリックを求められたら、同じファミリーで最も近いファイルを返します（[なぜフォントプロバイダーが必要か](/ja/docs/configuration-pdf-output#なぜフォントプロバイダーが必要か)）。PDFにはCanvasが計測した6ファイルが、それぞれ一度だけ埋め込まれます。
+レイアウトはすべての語を、エンジンが持つフォントファイルで計測します（ワーカー、Node、CLIと同じです）。Canvasは`document.fonts`にある書体で描画します。そのため[手短な答え](#手短な答え)の`loadBrandFonts()`は、各ファイルを一度だけ取得してバイト列を保持し、`registerFontBytes`でエンジンに渡し、そのバイト列から作った`FontFace`を登録します。続いて`prepareFonts`が`buildDocument`の実行前に計測の準備をします。キットの`kitFonts`はFontsourceからしか取得しませんが、ブランドは自社のサーバーでファイルを配信しています。`renderToPdf`はページが描く書体だけを要求し、`brandFontProvider`は取得済みのバイト列で各要求に答えます。ブランドにないウェイトやイタリックを求められたら、同じファミリーで最も近いファイルを返します（[なぜフォントプロバイダーが必要か](/ja/docs/configuration-pdf-output#なぜフォントプロバイダーが必要か)）。PDFにはレイアウトの計測に使った6ファイルが、それぞれ一度だけ埋め込まれます。
 
 ### 2 · 色の体系は1つのリスト
 

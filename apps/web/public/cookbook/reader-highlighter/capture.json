@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "reader-highlighter",
-  "sourceHash": "133ac3cef2f3e03a154d0b97705cc0f41f359498f464c3cda1d3ae59055073b9",
+  "sourceHash": "14ad9ffd9cd7c32b571d6627f76e9af990e401ff1ad2e51042824aa5e30c4abf",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.136Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.248Z",
   "variants": {
     "en": {
-      "hash8": "4cd29c98",
-      "vdtHash": "140ef7c39d922d4fe350f8285315a3c5cdd8b86c",
+      "hash8": "41f3343a",
+      "vdtHash": "7ca3701001b59f7da68428d057d1ba7258d53261",
       "timings": {
-        "importMs": 1099,
-        "fontsMs": 0,
-        "buildMs": 61,
-        "totalMs": 2009,
+        "importMs": 1440,
+        "fontsMs": 1,
+        "buildMs": 52,
+        "totalMs": 2823,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1535,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105466,
+          "bytes": 105478,
           "alt": "Opening page 1: The Night Ferry."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1535,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 149446,
+          "bytes": 149632,
           "alt": "Page 2."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1535,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 13874,
+          "bytes": 13864,
           "alt": "Page 3."
         }
       ],
@@ -97,21 +97,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 98074
+          "bytes": 97962
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 121114
+          "bytes": 121130
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 110194
+          "bytes": 110150
         }
       ],
       "og": {
@@ -277,18 +277,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 6.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "3e5b4f3b",
-      "vdtHash": "c20a4df119deacb54b25d55b9b892cbcb01738d7",
+      "hash8": "2045c5e8",
+      "vdtHash": "be99faf80d266d02e6ef49b3e1d018c6f15a2fb4",
       "timings": {
-        "importMs": 1207,
-        "fontsMs": 1,
-        "buildMs": 67,
-        "totalMs": 2035,
+        "importMs": 1002,
+        "fontsMs": 0,
+        "buildMs": 56,
+        "totalMs": 2735,
         "builds": 1
       },
       "specimen": {
@@ -320,7 +330,7 @@
           "h": 1535,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 106730,
+          "bytes": 106844,
           "alt": "Página de apertura 1: El ferri de la noche."
         },
         {
@@ -331,7 +341,7 @@
           "h": 1535,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 147936,
+          "bytes": 147910,
           "alt": "Página 2."
         },
         {
@@ -342,7 +352,7 @@
           "h": 1535,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 22070,
+          "bytes": 22082,
           "alt": "Página 3."
         }
       ],
@@ -369,21 +379,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 99558
+          "bytes": 99504
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 115548
+          "bytes": 115644
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 116276
+          "bytes": 116512
         }
       ],
       "og": {
@@ -549,6 +559,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 6.8 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

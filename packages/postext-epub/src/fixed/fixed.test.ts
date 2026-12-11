@@ -66,7 +66,7 @@ describe('fixed layout from a real two-chapter book', () => {
       onProgress: (p) => progress.push(p),
     });
     book = readEpub(bytes);
-  });
+  }, 30_000); // lays out and renders a whole book: 7–10 s on a CI runner, 20 s on a slow one
 
   it('writes one pre-paginated page per printed page', () => {
     const pages = docs.reduce((n, d) => n + d.pages.length, 0);

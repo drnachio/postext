@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-notes-and-sidenotes",
-  "sourceHash": "7451a82874caa7d0465a33a88c3546888a315cebb7119e843e09c613d83672eb",
+  "sourceHash": "80dc25923ce7ff1daf0c10ea31b58e2eae21ca6426593ac5e36db0a4e2dabe4c",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:05:19.786Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.639Z",
   "variants": {
     "en": {
-      "hash8": "90d7456d",
+      "hash8": "7c6bafad",
       "vdtHash": "1282cfc1c7ae613ee99779b2fdda95956811d982",
       "timings": {
-        "importMs": 4829,
-        "fontsMs": 1129,
-        "buildMs": 68,
-        "totalMs": 7298,
+        "importMs": 1576,
+        "fontsMs": 2377,
+        "buildMs": 93,
+        "totalMs": 5061,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1480,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 13806,
+          "bytes": 13812,
           "alt": "Opening page 一: たけくらべ."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1480,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 107218,
+          "bytes": 107244,
           "alt": "Page 二: 一."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1480,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 117120,
+          "bytes": 117116,
           "alt": "Page 三."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1480,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 127996,
+          "bytes": 128056,
           "alt": "Page 四."
         }
       ],
@@ -115,7 +115,7 @@
       },
       "pdf": {
         "file": "vertical-notes-and-sidenotes.pdf",
-        "bytes": 245985,
+        "bytes": 245975,
         "pages": 4
       },
       "sandbox": {
@@ -316,7 +316,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -332,13 +332,13 @@
       }
     },
     "es": {
-      "hash8": "a4b47c33",
+      "hash8": "48209cae",
       "vdtHash": "e929be3f379b1e3428183f5995c1b03e42b58874",
       "timings": {
-        "importMs": 6430,
-        "fontsMs": 1921,
-        "buildMs": 93,
-        "totalMs": 10127,
+        "importMs": 1538,
+        "fontsMs": 2346,
+        "buildMs": 98,
+        "totalMs": 5030,
         "builds": 1
       },
       "specimen": {
@@ -370,7 +370,7 @@
           "h": 1480,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 14554,
+          "bytes": 14564,
           "alt": "Página de apertura 一: たけくらべ."
         },
         {
@@ -381,7 +381,7 @@
           "h": 1480,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 107218,
+          "bytes": 107244,
           "alt": "Página 二: 一."
         },
         {
@@ -392,7 +392,7 @@
           "h": 1480,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 117120,
+          "bytes": 117116,
           "alt": "Página 三."
         },
         {
@@ -403,7 +403,7 @@
           "h": 1480,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 127996,
+          "bytes": 128056,
           "alt": "Página 四."
         }
       ],
@@ -436,7 +436,7 @@
       },
       "pdf": {
         "file": "vertical-notes-and-sidenotes.pdf",
-        "bytes": 245500,
+        "bytes": 245489,
         "pages": 4
       },
       "sandbox": {
@@ -637,7 +637,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

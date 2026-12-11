@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "songbook-melody-words-chords",
-  "sourceHash": "4bdcce4a6c3314192c290803d596d5c56ff01ed9913e05b77352aaa5e160a791",
+  "sourceHash": "8bd370fac89215116788d91aef5df07a05ec9ced0e44ea5c234917e7849b68a3",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.122Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:09:36.127Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.693Z",
   "variants": {
     "en": {
-      "hash8": "e517901b",
-      "vdtHash": "f8d2c15c3f79630c4161cdcdd69ccee3434575d1",
+      "hash8": "9fae8cda",
+      "vdtHash": "d6a8fdaa9e3da74412037acc17818fcf23d97d50",
       "timings": {
-        "importMs": 280,
-        "fontsMs": 581,
-        "buildMs": 212,
-        "totalMs": 1854,
+        "importMs": 1738,
+        "fontsMs": 1092,
+        "buildMs": 193,
+        "totalMs": 4945,
         "builds": 1
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 27298,
+          "bytes": 27304,
           "alt": "Opening page 1: Songs for the Long Table."
         },
         {
@@ -67,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 79626,
+          "bytes": 79548,
           "alt": "Opening page 2: To the singers."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55402,
+          "bytes": 55396,
           "alt": "Page 3: 1 Amazing Grace."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63994,
+          "bytes": 64000,
           "alt": "Page 4: 2 Clementine."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 72026,
+          "bytes": 71980,
           "alt": "Page 5: 3 Auld Lang Syne."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 97026,
+          "bytes": 97010,
           "alt": "Opening page 6: Notes on the songs."
         }
       ],
@@ -147,17 +141,17 @@
       },
       "pdf": {
         "file": "songbook-melody-words-chords.pdf",
-        "bytes": 116638,
+        "bytes": 113995,
         "pages": 6
       },
       "sandbox": {
         "file": "songbook-melody-words-chords.postext",
-        "bytes": 22060,
+        "bytes": 22022,
         "folio": "4016a62f",
         "chapters": [
           {
             "pages": 6,
-            "hash": "610e44a4e565ad36",
+            "hash": "95535a80ffcfa55c",
             "lines": "8f43dfc716747b43"
           }
         ]
@@ -399,12 +393,27 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.9
+          "worst": 2
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -414,13 +423,13 @@
       }
     },
     "es": {
-      "hash8": "e41f37fa",
-      "vdtHash": "48f39c77524d5158b99427ba776913475b9684cc",
+      "hash8": "abcdf9f2",
+      "vdtHash": "34fb1d8fc01f0fcda6d996f3e5521e95327aff3c",
       "timings": {
-        "importMs": 242,
-        "fontsMs": 502,
-        "buildMs": 175,
-        "totalMs": 1623,
+        "importMs": 1038,
+        "fontsMs": 930,
+        "buildMs": 239,
+        "totalMs": 3742,
         "builds": 1
       },
       "specimen": {
@@ -453,7 +462,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 27352,
+          "bytes": 27322,
           "alt": "Página de apertura 1: Cancionero de la merienda."
         },
         {
@@ -464,7 +473,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70936,
+          "bytes": 70876,
           "alt": "Página de apertura 2: A quien canta."
         },
         {
@@ -475,7 +484,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 44148,
+          "bytes": 44222,
           "alt": "Página 3: 1 Cumpleaños feliz."
         },
         {
@@ -486,7 +495,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 54870,
+          "bytes": 54788,
           "alt": "Página 4: 3 La cucaracha."
         },
         {
@@ -497,7 +506,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 103404,
+          "bytes": 103498,
           "alt": "Página de apertura 5: Notas a las canciones."
         }
       ],
@@ -529,17 +538,17 @@
       },
       "pdf": {
         "file": "songbook-melody-words-chords.pdf",
-        "bytes": 110177,
+        "bytes": 108070,
         "pages": 5
       },
       "sandbox": {
         "file": "songbook-melody-words-chords.postext",
-        "bytes": 19104,
+        "bytes": 19068,
         "folio": "4016a62f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "05b9c0c4477ff438",
+            "hash": "6d431283e64ed2bf",
             "lines": "7d5a2c5a33f04a60"
           }
         ]
@@ -784,6 +793,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

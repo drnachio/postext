@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "back-of-book-index",
-  "sourceHash": "822943dc48070b1851d174724bcb54a9bf0809c8628bc47578377252c6db65ad",
+  "sourceHash": "a4b448fa9517940f5a6eb608e200c3034641d7c51279792efa938bc6d670c0c9",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:31:43.155Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:12:27.038Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:38.335Z",
   "variants": {
     "en": {
-      "hash8": "10dc90fc",
-      "vdtHash": "da5e68fa36c4c6b7e032a5279761de653a60c8db",
+      "hash8": "39bec219",
+      "vdtHash": "c40dbdb7549fe4ac55a13f9c501be7b4e6f14ea0",
       "timings": {
-        "importMs": 608,
-        "fontsMs": 2445,
-        "buildMs": 43,
-        "totalMs": 3949,
+        "importMs": 1306,
+        "fontsMs": 403,
+        "buildMs": 47,
+        "totalMs": 2743,
         "builds": 2
       },
       "specimen": {
@@ -56,7 +50,7 @@
           "h": 1319,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127754,
+          "bytes": 127734,
           "alt": "Opening page 297: 14 The heart as a pump."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1319,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 153536,
+          "bytes": 153492,
           "alt": "Page 299: 14.4 The sinoatrial node and the conduction system."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1319,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 136374,
+          "bytes": 136390,
           "alt": "Page 300: 14.6 Listening to the heart."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1319,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 96212,
+          "bytes": 96190,
           "alt": "Opening page 301: 15 Vessels and blood pressure. Table 15.1. Blood volume and mean pressure along the circulation of a resting adult."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1319,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 152230,
+          "bytes": 152248,
           "alt": "Page 302: 15.2 Flow, pressure and resistance."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1319,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 165090,
+          "bytes": 165072,
           "alt": "Page 303: 15.4 Capillary exchange."
         },
         {
@@ -133,7 +127,7 @@
           "h": 1319,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 92248,
+          "bytes": 92226,
           "alt": "Page 304: 15.6 Venous return."
         },
         {
@@ -144,7 +138,7 @@
           "h": 1319,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 76778,
+          "bytes": 76874,
           "alt": "Opening page 305: Index."
         },
         {
@@ -155,7 +149,7 @@
           "h": 1319,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 78034,
+          "bytes": 78062,
           "alt": "Page 306."
         }
       ],
@@ -199,27 +193,27 @@
       },
       "pdf": {
         "file": "back-of-book-index.pdf",
-        "bytes": 189618,
+        "bytes": 170996,
         "pages": 10
       },
       "sandbox": {
         "file": "back-of-book-index.postext",
-        "bytes": 41317,
+        "bytes": 41299,
         "folio": "8dec2b23",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e3c7e625f24f0131",
+            "hash": "ae364e60d25633fc",
             "lines": "27b0c560cfe41374"
           },
           {
             "pages": 4,
-            "hash": "51d5180585af3547",
+            "hash": "3ae706a1456e431b",
             "lines": "705c066c40e3f57a"
           },
           {
             "pages": 2,
-            "hash": "56ca775b522bf095",
+            "hash": "a2a1269bab109f77",
             "lines": "2e4b84d9b2be86ed"
           }
         ]
@@ -543,6 +537,21 @@
             "detail": "the hero is 10.3 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -551,13 +560,13 @@
       }
     },
     "es": {
-      "hash8": "237e1157",
-      "vdtHash": "4d5c22c35fa3dac3ab919b3a6b3a77f4b913e343",
+      "hash8": "ee0401f8",
+      "vdtHash": "aa58fc916be924e107d285a86fac90be780ce5f2",
       "timings": {
-        "importMs": 603,
-        "fontsMs": 2450,
-        "buildMs": 47,
-        "totalMs": 3987,
+        "importMs": 1321,
+        "fontsMs": 421,
+        "buildMs": 66,
+        "totalMs": 2716,
         "builds": 2
       },
       "specimen": {
@@ -590,7 +599,7 @@
           "h": 1319,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125836,
+          "bytes": 125834,
           "alt": "Página de apertura 297: 14 El corazón como bomba."
         },
         {
@@ -601,7 +610,7 @@
           "h": 1319,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 114944,
+          "bytes": 114908,
           "alt": "Página 298: 14.2 El bucle presión-volumen. Figura 14.1. Bucle presión-volumen del ventrículo izquierdo en reposo: volumen de 0 a 150 mL en horizontal, presión de 0 a 140 mmHg en vertical. Los puntos, en sentido antihorario desde abajo a la derecha: cierre de la válvula mitral…"
         },
         {
@@ -612,7 +621,7 @@
           "h": 1319,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 153026,
+          "bytes": 153002,
           "alt": "Página 299: 14.4 El nódulo sinoauricular y el sistema de conducción."
         },
         {
@@ -623,7 +632,7 @@
           "h": 1319,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 144276,
+          "bytes": 144282,
           "alt": "Página 300: 14.6 La auscultación del corazón."
         },
         {
@@ -634,7 +643,7 @@
           "h": 1319,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 96840,
+          "bytes": 96844,
           "alt": "Página de apertura 301: 15 Los vasos y la presión arterial. Tabla 15.1. Volumen de sangre y presión media a lo largo de la circulación de un adulto en reposo."
         },
         {
@@ -645,7 +654,7 @@
           "h": 1319,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 145310,
+          "bytes": 145304,
           "alt": "Página 302: 15.2 Flujo, presión y resistencia."
         },
         {
@@ -656,7 +665,7 @@
           "h": 1319,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 165134,
+          "bytes": 165118,
           "alt": "Página 303: 15.4 El intercambio capilar."
         },
         {
@@ -667,7 +676,7 @@
           "h": 1319,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 68832,
+          "bytes": 68834,
           "alt": "Página 304: 15.6 El retorno venoso."
         },
         {
@@ -678,7 +687,7 @@
           "h": 1319,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 84838,
+          "bytes": 84928,
           "alt": "Página de apertura 305: Índice analítico."
         },
         {
@@ -689,7 +698,7 @@
           "h": 1319,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 83010,
+          "bytes": 82974,
           "alt": "Página 306."
         }
       ],
@@ -733,27 +742,27 @@
       },
       "pdf": {
         "file": "back-of-book-index.pdf",
-        "bytes": 193209,
+        "bytes": 173732,
         "pages": 10
       },
       "sandbox": {
         "file": "back-of-book-index.postext",
-        "bytes": 41807,
+        "bytes": 41789,
         "folio": "8dec2b23",
         "chapters": [
           {
             "pages": 4,
-            "hash": "05031fbfeacc247f",
+            "hash": "a4254f385a3f227c",
             "lines": "37715701989da2c5"
           },
           {
             "pages": 4,
-            "hash": "e3ebee1f95e779e7",
+            "hash": "4b3973035a770337",
             "lines": "9dbdd270915afdc4"
           },
           {
             "pages": 2,
-            "hash": "79b987466d92e60e",
+            "hash": "7eee683df21ee0df",
             "lines": "658634d012fb931c"
           }
         ]
@@ -1075,6 +1084,21 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 10.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

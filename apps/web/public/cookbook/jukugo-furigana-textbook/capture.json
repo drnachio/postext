@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "jukugo-furigana-textbook",
-  "sourceHash": "2c0e9a3bcce6f76b39457564c03d4b3ccbc0d422b123c72792dd7acbe15b2029",
+  "sourceHash": "d6049a4471b4f3baa7469491719b9f9eddb3b973c0c71a74910dbbd6ff6cae3a",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:54:18.789Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:55.422Z",
   "variants": {
     "en": {
-      "hash8": "22fe4495",
+      "hash8": "9dacb31d",
       "vdtHash": "6e5e8dd18321bc7f21cc4b6bcaf3aaca338a7d18",
       "timings": {
-        "importMs": 1386,
-        "fontsMs": 279,
-        "buildMs": 99,
-        "totalMs": 2473,
+        "importMs": 1641,
+        "fontsMs": 2606,
+        "buildMs": 77,
+        "totalMs": 5143,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 58658,
+          "bytes": 58638,
           "alt": "Opening page 24: ごんぎつね."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88846,
+          "bytes": 88780,
           "alt": "Page 25."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 58376,
+          "bytes": 58332,
           "alt": "Page 26."
         }
       ],
@@ -99,12 +99,12 @@
       },
       "pdf": {
         "file": "jukugo-furigana-textbook.pdf",
-        "bytes": 128885,
+        "bytes": 122721,
         "pages": 3
       },
       "sandbox": {
         "file": "jukugo-furigana-textbook.postext",
-        "bytes": 25769,
+        "bytes": 25836,
         "folio": "2b1033e5",
         "chapters": [
           {
@@ -313,7 +313,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -334,13 +334,13 @@
       }
     },
     "es": {
-      "hash8": "2f325cec",
+      "hash8": "b99faa37",
       "vdtHash": "d3004bd578b580c86a76da9efb73bb7bbab62326",
       "timings": {
-        "importMs": 1251,
-        "fontsMs": 224,
-        "buildMs": 83,
-        "totalMs": 2193,
+        "importMs": 2168,
+        "fontsMs": 2340,
+        "buildMs": 71,
+        "totalMs": 5681,
         "builds": 1
       },
       "specimen": {
@@ -372,7 +372,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 58658,
+          "bytes": 58638,
           "alt": "Página de apertura 24: ごんぎつね."
         },
         {
@@ -383,7 +383,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88846,
+          "bytes": 88780,
           "alt": "Página 25."
         },
         {
@@ -394,7 +394,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 59120,
+          "bytes": 59036,
           "alt": "Página 26."
         }
       ],
@@ -422,12 +422,12 @@
       },
       "pdf": {
         "file": "jukugo-furigana-textbook.pdf",
-        "bytes": 129009,
+        "bytes": 122850,
         "pages": 3
       },
       "sandbox": {
         "file": "jukugo-furigana-textbook.postext",
-        "bytes": 25761,
+        "bytes": 25828,
         "folio": "2b1033e5",
         "chapters": [
           {
@@ -636,7 +636,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "sandbox",

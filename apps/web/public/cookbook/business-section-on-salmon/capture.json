@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "business-section-on-salmon",
-  "sourceHash": "8757208d1548894ec62c9b143894a2ad0531b82ec667a2ca3905df332dfd5025",
+  "sourceHash": "8d760fbe4d8245b88651b46b3935875abaf2d408975b03e3c285c874df7c1f19",
   "engine": {
-    "postext": "1.70.5",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.81",
-  "capturedAt": "2026-11-06T08:13:03.469Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.291Z",
   "variants": {
     "en": {
-      "hash8": "416c06fb",
-      "vdtHash": "ce638c5c7a0c9c945bd27db131ffd145c3dedea4",
+      "hash8": "9d267925",
+      "vdtHash": "5f21e5be953478adc72ca0c8d1547efd0506846d",
       "timings": {
-        "importMs": 17372,
-        "fontsMs": 165,
-        "buildMs": 406,
-        "totalMs": 19332,
+        "importMs": 1005,
+        "fontsMs": 234,
+        "buildMs": 472,
+        "totalMs": 3472,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1492,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 194928,
+          "bytes": 195620,
           "alt": "Opening page 1: The Marrowick Ledger. The Marrow Barrier at 9.30pm on Monday, its gates closed against the surge. The river behind them rose by 30 centimetres."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1492,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150692,
+          "bytes": 150574,
           "alt": "Opening page 2: City. First week: apprentices welding a hull section in the fabrication hall at Brackwater. · How a gate turns. Each segment turns on a pin in the pier, from its sill on the riverbed to stand against the sea."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1492,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 155686,
+          "bytes": 155896,
           "alt": "Opening page 3: Region. Where the money goes · Weather · Tides at Kingsquay · The Holm Maid leaves Skerra pier on her first crossing since May."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1492,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 201444,
+          "bytes": 201464,
           "alt": "Opening page 4: Opinion. Holding the line, by Kit Carrow."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1492,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 181998,
+          "bytes": 181902,
           "alt": "Opening page 5: Business. The Outer Quay at dawn. The new berth would take ships three times the size of those the port handles now. · Containers through Marrowick, thousands of twenty-foot units a year."
         },
         {
@@ -106,7 +106,7 @@
           "h": 1492,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 110782,
+          "bytes": 110816,
           "alt": "Opening page 6: Markets. The MX 40 over the past year, daily closes. · Sectors on the Marrowick Exchange, change on the day. · Indices · Currencies · Commodities · Most traded."
         },
         {
@@ -117,7 +117,7 @@
           "h": 1492,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 138448,
+          "bytes": 138458,
           "alt": "Opening page 7: Companies. Results · Company diary · Halden’s Quayside plant bakes 1.1 million loaves a week."
         }
       ],
@@ -153,13 +153,13 @@
       },
       "sandbox": {
         "file": "business-section-on-salmon.postext",
-        "bytes": 1218908,
+        "bytes": 1218919,
         "folio": "77d83e3b",
         "chapters": [
           {
             "pages": 8,
-            "hash": "e5c99708873c52c4",
-            "lines": "f9c6606028555452"
+            "hash": "6bd7d99b1fc180b3",
+            "lines": "ed5972c4084eea42"
           }
         ]
       },
@@ -486,10 +486,10 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 6,
+        "iterationCount": 8,
         "looseLines": {
-          "count": 16,
-          "share": 0.0294,
+          "count": 17,
+          "share": 0.0312,
           "worst": 2.73
         },
         "raggedLines": {
@@ -509,7 +509,7 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "16 of 545 justified lines (2.9 %) stretch past 2× (worst 2.73×); loosest: p. 7 2.73× “The company estimated”, p. 6 2.68× “In the currency market”, p. 3 2.66× “terday, raises on-street parking”"
+            "detail": "17 of 545 justified lines (3.1 %) stretch past 2× (worst 2.73×); loosest: p. 7 2.73× “The company estimated”, p. 6 2.67× “In the currency market”, p. 3 2.66× “terday, raises on-street parking”"
           },
           {
             "check": "C35",
@@ -519,7 +519,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.81, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.81: pixels may differ"
           },
           {
             "check": "vdt",

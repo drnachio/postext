@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "hardcover-jacket-and-endpapers",
-  "sourceHash": "b0961cc3d56fbcbe37ee86efdb5f2cd608ac55db47b772841fa74cfc1232b0b5",
+  "sourceHash": "d1751ebbdd4878716b76aaf95c93e7da88b5a6e741d546ab27545b4c591ed6ea",
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:04:22.475Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:54.929Z",
   "variants": {
     "en": {
-      "hash8": "37c1fac7",
-      "vdtHash": "c6fd800f3301f5a4467bcb86060ad98efdfdca29",
+      "hash8": "96b2960a",
+      "vdtHash": "c9e75f31464d145ab7d4461834fbdc82a9c16216",
       "timings": {
-        "importMs": 799,
-        "fontsMs": 96,
-        "buildMs": 190,
-        "totalMs": 1856,
+        "importMs": 741,
+        "fontsMs": 273,
+        "buildMs": 333,
+        "totalMs": 2290,
         "builds": 4
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 21626,
+          "bytes": 21618,
           "alt": "Opening page 3: The Spirits’ Mountain."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 40652,
+          "bytes": 40658,
           "alt": "Opening page 4: Rights."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 8834,
+          "bytes": 8836,
           "alt": "Opening page 5: Contents."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1583,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 9430,
+          "bytes": 9418,
           "alt": "Opening page 7: The Spirits’ Mountain."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67234,
+          "bytes": 67208,
           "alt": "Opening page 9: The Spirits’ Mountain."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 93302,
+          "bytes": 93306,
           "alt": "Page 21: IV."
         },
         {
@@ -138,7 +138,7 @@
           "h": 491,
           "file": "p39.webp",
           "strip": "p39.s.webp",
-          "bytes": 48490,
+          "bytes": 48462,
           "alt": "Page 1."
         },
         {
@@ -220,20 +220,20 @@
       },
       "pdf": {
         "file": "hardcover-jacket-and-endpapers.pdf",
-        "bytes": 1251226,
+        "bytes": 1240358,
         "pages": 41
       },
       "sandbox": {
         "file": "hardcover-jacket-and-endpapers.postext",
-        "bytes": 999235,
+        "bytes": 999293,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "127a1faddd5b02a7",
-            "lines": "87558d0a036b0eac"
+            "hash": "05a30018b5384636",
+            "lines": "7b878e1f8869aec9"
           }
         ],
         "warnings": [
@@ -496,9 +496,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 17,
-          "share": 0.0341,
-          "worst": 2.81
+          "count": 18,
+          "share": 0.0361,
+          "worst": 2.8
         },
         "raggedLines": {
           "count": 1
@@ -517,12 +517,22 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "17 of 498 justified lines (3.4 %) stretch past 2× (worst 2.81×); loosest: p. 18 2.81× “The Postigo clock struck midnight. Beatriz heard”, p. 10 2.67× “As they went, Alonso related in these words the”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”"
+            "detail": "18 of 499 justified lines (3.6 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 10 2.67× “As they went, Alonso related in these words the”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -548,13 +558,13 @@
       }
     },
     "es": {
-      "hash8": "8b234f06",
-      "vdtHash": "e9d7a4258269bc3e2d97d397035a17c39ebdca16",
+      "hash8": "e0e38d81",
+      "vdtHash": "3fe92fef18e694b2611a0eb4fd85186c499d6a33",
       "timings": {
-        "importMs": 787,
-        "fontsMs": 134,
-        "buildMs": 176,
-        "totalMs": 1915,
+        "importMs": 1045,
+        "fontsMs": 139,
+        "buildMs": 186,
+        "totalMs": 4079,
         "builds": 4
       },
       "specimen": {
@@ -587,7 +597,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 18382,
+          "bytes": 18386,
           "alt": "Página de apertura 3: El monte de las ánimas."
         },
         {
@@ -598,7 +608,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38376,
+          "bytes": 38390,
           "alt": "Página de apertura 4: Créditos."
         },
         {
@@ -609,7 +619,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 8210,
+          "bytes": 8192,
           "alt": "Página de apertura 5: Índice."
         },
         {
@@ -631,7 +641,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 73126,
+          "bytes": 73256,
           "alt": "Página de apertura 9: El monte de las ánimas."
         },
         {
@@ -642,7 +652,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 43870,
+          "bytes": 43852,
           "alt": "Página 21."
         },
         {
@@ -675,7 +685,7 @@
           "h": 491,
           "file": "p39.webp",
           "strip": "p39.s.webp",
-          "bytes": 48740,
+          "bytes": 48720,
           "alt": "Página 1."
         },
         {
@@ -757,19 +767,19 @@
       },
       "pdf": {
         "file": "hardcover-jacket-and-endpapers.pdf",
-        "bytes": 1267206,
+        "bytes": 1253265,
         "pages": 41
       },
       "sandbox": {
         "file": "hardcover-jacket-and-endpapers.postext",
-        "bytes": 998793,
+        "bytes": 998850,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "b0435ff0cbac15ae",
+            "hash": "e6fdd9ef0469f2e5",
             "lines": "b864157ff69b7a37"
           }
         ]
@@ -1047,6 +1057,16 @@
             "check": "C34",
             "severity": "info",
             "detail": "capture.expect.raggedLines accepts 1, and the edition has 0"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

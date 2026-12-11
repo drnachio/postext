@@ -1,6 +1,5 @@
-// ─── Kit · fonts v3 ── the same in every recipe · postext.dev/cookbook
-// Postext loads the faces a config asks for before layout and asks the kit
-// for Fontsource's files, the ones the PDF embeds too.
+// ─── Kit · fonts v4 ── the same in every recipe · postext.dev/cookbook
+// Fontsource's files, for the layout and the PDF alike.
 
 /** buildDocumentWithFonts' options: the resolver, and FONTS' faces loaded
  *  with the config's. FONTS = { 'Family Name': ['400', '400i', '700'] }. */
@@ -10,8 +9,7 @@ function kitFonts(FONTS = {}) {
   return { resolve: fontsourceResolver, faces };
 }
 
-/** A face's files with their ranges: latin, then latin-ext and greek when
- *  `text` needs them (kitSubsetsFor). Null for a face Fontsource lacks. */
+/** A face's files: latin, then latin-ext and greek if `text` needs them. */
 async function fontsourceResolver(family, weight, style, { text = '' } = {}) {
   const id = fontsourceId(family);
   const meta = await fontsourceMeta(family);
@@ -24,7 +22,7 @@ async function fontsourceResolver(family, weight, style, { text = '' } = {}) {
   }));
 }
 
-/** Each file's unicode-range (a function: the kit runs after the pen's code). */
+/** Each file's unicode-range. */
 function kitRanges() {
   return {
     latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,'
@@ -35,9 +33,8 @@ function kitRanges() {
   };
 }
 
-/** For the cjk, arabic and comics blocks: loads `faces` (as FONTS) for the
- *  sample `text`; `optional` skips a face Fontsource lacks. Files are added in
- *  the order asked, the last winning a shared character. Resolves to the count. */
+/** Loads `faces` (as FONTS) for `text`; `optional` skips a face Fontsource
+ *  lacks; the last file wins a shared character. Resolves to the count. */
 async function loadFonts(faces, text = '', { optional = false } = {}) {
   kitStatus('Loading fonts…');
   const ranges = kitRanges();
@@ -53,8 +50,9 @@ async function loadFonts(faces, text = '', { optional = false } = {}) {
       if (optional && !(meta && (await fontsourceWeights(family, style)).includes(weight))) continue;
       for (const subset of subsets) {
         const url = `${await at}files/${id}-${subset}-${weight}-${style}.woff2`;
-        const face = new FontFace(family, `url(${url}) format('woff2')`,
-          { weight: String(weight), style, unicodeRange: ranges[subset] });
+        const d = { weight: String(weight), style, unicodeRange: ranges[subset] };
+        const face = new FontFace(family, `url(${url}) format('woff2')`, d);
+        kitDeclare(family, url, d);
         jobs.push(face.load().catch(() => {
           if (subset === 'latin' && !optional) throw new Error(`Fontsource has no ${family} ${weight} ${style}`);
         }));
@@ -65,7 +63,13 @@ async function loadFonts(faces, text = '', { optional = false } = {}) {
   return ready.filter((face) => face && document.fonts.add(face)).length;
 }
 
-/** A loaded FontFace covers this face (fonts.check() says yes to any family). */
+/** The file as a rule postext measures by, never applied. */
+function kitDeclare(f, url, d) {
+  (kitDeclare.s ??= document.head.appendChild(Object.assign(document.createElement('style'), { media: 'not all' }))).append(`@font-face{font-family:"${f}";`
+    + `src:url(${url});font-weight:${d.weight};font-style:${d.style};unicode-range:${d.unicodeRange || 'U+0-10FFFF'}}`);
+}
+
+/** A loaded FontFace covers this face. */
 function hasFace(family, weight, style) {
   for (const face of document.fonts) {
     if (face.status !== 'loaded' || face.style !== style) continue;
@@ -91,14 +95,13 @@ function fontsourceAt(id, u = `https://cdn.jsdelivr.net/npm/@fontsource/${id}@`)
     .then((p) => p.version || 5, () => 5).then((v) => `${u}${v}/`);
 }
 
-/** The family's Fontsource metadata (weights, styles, subsets), or null. */
+/** The family's Fontsource metadata, or null. */
 function fontsourceMeta(family, id = fontsourceId(family)) {
   return (fontsourceMeta.c ??= {})[id] ??= fetch(`https://api.fontsource.org/v1/fonts/${id}`)
     .then((res) => (res.ok ? res.json() : null), () => null);
 }
 
-/** The weights the package ships in `style`: the API pairs none (no Libre
- *  Caslon 700 italic file), so italics are read from latin-italic.css. */
+/** The weights shipped in `style` (italics from latin-italic.css). */
 function fontsourceWeights(family, style, id = fontsourceId(family)) {
   return (fontsourceWeights.c ??= {})[id + style] ??= fontsourceMeta(family).then(async (m) => {
     if (!m?.styles.includes(style)) return m ? [] : [400, 700];

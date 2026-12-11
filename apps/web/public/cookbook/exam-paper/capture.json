@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "exam-paper",
-  "sourceHash": "b04d84c243bf82c4445f93c2529a4cffc943b6a509fd339ed5e2076dba5d3e91",
+  "sourceHash": "d436e3f37649cb46169a9d5a57de207fd537dbd1b01e799ff807edf8f4feda24",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:35:36.668Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:59:21.903Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:49.120Z",
   "variants": {
     "en": {
-      "hash8": "538834d2",
-      "vdtHash": "86a0f8cf81837044cbbf2088ba0c46dbce14ece6",
+      "hash8": "17496953",
+      "vdtHash": "d81bc6241ce4d92aa74d5e193177096960910588",
       "timings": {
-        "importMs": 187,
-        "fontsMs": 701,
-        "buildMs": 63,
-        "totalMs": 1615,
+        "importMs": 1477,
+        "fontsMs": 137,
+        "buildMs": 78,
+        "totalMs": 2705,
         "builds": 1
       },
       "specimen": {
@@ -53,7 +48,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 67512,
+          "bytes": 67578,
           "alt": "Opening page 1: History. Section A answer grid."
         },
         {
@@ -64,7 +59,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 85388,
+          "bytes": 85412,
           "alt": "Page 2: Multiple choice."
         },
         {
@@ -75,7 +70,7 @@
           "h": 1294,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 120660,
+          "bytes": 120746,
           "alt": "Page 3: Source-based questions."
         },
         {
@@ -86,7 +81,7 @@
           "h": 1294,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 16240,
+          "bytes": 16236,
           "alt": "Page 4."
         }
       ],
@@ -123,7 +118,7 @@
         "chapters": [
           {
             "pages": 4,
-            "hash": "833083ea184cf6a6",
+            "hash": "d201dea7e9ffaa49",
             "lines": "e1f63f4d72f3e15b"
           }
         ]
@@ -443,6 +438,21 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -451,13 +461,13 @@
       }
     },
     "es": {
-      "hash8": "79985206",
-      "vdtHash": "0b60470705e3d44631b6228d77a2112201ec443b",
+      "hash8": "6d3afc02",
+      "vdtHash": "bc904a4864ec4a36bcaaf6d17eafbd11f50a351a",
       "timings": {
-        "importMs": 176,
-        "fontsMs": 31,
-        "buildMs": 60,
-        "totalMs": 918,
+        "importMs": 1229,
+        "fontsMs": 882,
+        "buildMs": 67,
+        "totalMs": 4106,
         "builds": 1
       },
       "specimen": {
@@ -489,7 +499,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69586,
+          "bytes": 69648,
           "alt": "Página de apertura 1: Historia. Parte A: plantilla de respuestas."
         },
         {
@@ -500,7 +510,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95846,
+          "bytes": 95872,
           "alt": "Página 2: Preguntas tipo test."
         },
         {
@@ -511,7 +521,7 @@
           "h": 1294,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 123516,
+          "bytes": 123512,
           "alt": "Página 3: Comentario de una fuente."
         },
         {
@@ -522,7 +532,7 @@
           "h": 1294,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 17378,
+          "bytes": 17354,
           "alt": "Página 4."
         }
       ],
@@ -554,12 +564,12 @@
       },
       "sandbox": {
         "file": "exam-paper.postext",
-        "bytes": 49408,
+        "bytes": 49414,
         "folio": "059452bc",
         "chapters": [
           {
             "pages": 4,
-            "hash": "8939520d30cfc0e7",
+            "hash": "68ae6433f9b454c3",
             "lines": "571a773afc2a291a"
           }
         ]
@@ -878,6 +888,21 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
           {
             "check": "sandbox",
             "severity": "info",

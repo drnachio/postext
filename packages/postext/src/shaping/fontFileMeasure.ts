@@ -15,7 +15,9 @@
 // and settings it does not read (letter spacing not in px). A character
 // no face of the font list has is measured as the first face's `.notdef`,
 // the glyph the PDF draws for it (`missingGlyph`), not in the fallback
-// fonts of the host, which differ from one to the next. Everything else is
+// fonts of the host, which differ from one to the next; unless the list
+// names a family with no file here (the glyph probe, a face the page has
+// without its bytes): the host draws it from that family, and measures it. Everything else is
 // answered here, with the numbers Skia gives on macOS, where its widths
 // are the font's design advances:
 //
@@ -40,7 +42,7 @@
 
 import { legacyPairKerning } from './legacyKern.js';
 import { fontStringFamilies, parseFontString } from '../measure/fontString.js';
-import { cssWeightOrderOf } from '../fonts/faces.js';
+import { cssWeightOrderOf, isGenericFamily } from '../fonts/faces.js';
 import { parseUnicodeRange } from '../svg/fontRegistry.js';
 import type { HarfBuzz, HbFeatureSet, HbFontHandle, HbRunMeasure } from './harfbuzz.js';
 import { textRuns, visualOrder, type TextRun, type TextRuns } from './textRuns.js';
@@ -282,6 +284,9 @@ interface Resolved {
   /** The faces of every family of the font list with a file, in its
    *  order: a character takes the first that has it. */
   stack: FaceUse[];
+  /** The list names a family with no file here, not a generic one: a
+   *  character the stack lacks is the host's to measure. */
+  elsewhere: boolean;
   px: number;
   kerning: boolean;
   language: number;
@@ -326,9 +331,13 @@ function resolve(state: ContextState): Resolved | null {
     const px = Number(size[1]);
     const kerning = state.fontKerning !== 'none';
     const stack: FaceUse[] = [];
+    let elsewhere = false;
     for (const family of fontStringFamilies(state.font)) {
       const list = faces.get(family.toLowerCase());
-      if (!list) continue;
+      if (!list) {
+        if (!isGenericFamily(family)) elsewhere = true;
+        continue;
+      }
       for (const face of matchedFaces(list, request.weight, request.style)) {
         if (stack.some((use) => use.face === face)) continue;
         stack.push({ face, font: instance(face, request.weight, px), features: features(kerning, letterSpacingPx === 0, face.features) });
@@ -336,7 +345,7 @@ function resolve(state: ContextState): Resolved | null {
     }
     if (stack.length > 0) {
       const lang = state.lang === 'inherit' || state.lang === '' ? '' : state.lang;
-      out = { stack, px, kerning, language: lang ? hb().language(lang) : 0, letterSpacingPx, wordSpacingPx };
+      out = { stack, elsewhere, px, kerning, language: lang ? hb().language(lang) : 0, letterSpacingPx, wordSpacingPx };
     }
   }
   resolvedCache.set(key, out);
@@ -470,8 +479,14 @@ function tryMeasure(state: ContextState, given: string): FontFileMetrics | strin
   const shift = baselineShift(state.textBaseline, resolved);
   if (shift === undefined) return `baseline ${state.textBaseline}`;
   const { stack } = resolved;
-  const runs = textRuns(text, (cp) => Math.max(0, stack.findIndex((use) => covers(use.face, cp))), rtl);
+  let missing = false;
+  const runs = textRuns(text, (cp) => {
+    const at = stack.findIndex((use) => covers(use.face, cp));
+    if (at < 0) missing = true;
+    return Math.max(0, at);
+  }, rtl);
   if (typeof runs === 'string') return runs;
+  if (missing && resolved.elsewhere) return 'fallback';
   let width = 0;
   for (const run of runs.runs) width += (shapeRun(resolved, text, runs, run, false).advance * resolved.px) / stack[run.face]!.font.upem;
   return new FontFileMetrics(width, text, runs, resolved, align, shift);

@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "textbook-box-family",
-  "sourceHash": "0a3127c7bf0f0610d7a67e954ca668a4e4f00c0e21ba06fff3064069a95072b6",
+  "sourceHash": "07c3930b5aec76bca995db25814c65b179aee8ebbc333fcfc178af2bebf35dca",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:42:15.054Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:51:18.490Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:09.009Z",
   "variants": {
     "en": {
-      "hash8": "61e5f208",
-      "vdtHash": "09c04836e71cc304192bbb52f849307f6ea07dbf",
+      "hash8": "54d12643",
+      "vdtHash": "96665aed9d6ae2e61b79783c61933c50eb3f4ea5",
       "timings": {
-        "importMs": 237,
-        "fontsMs": 80,
-        "buildMs": 99,
-        "totalMs": 1050,
+        "importMs": 1792,
+        "fontsMs": 866,
+        "buildMs": 82,
+        "totalMs": 3378,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 161880,
+          "bytes": 161960,
           "alt": "Opening page 27: Cells and Membranes."
         },
         {
@@ -66,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 138456,
+          "bytes": 138406,
           "alt": "Page 28: 2.3 Crossing the membrane. Figure 2.2. Mouse proteins in green, human proteins in magenta (the red dye): the two cells, the hybrid just after fusion and the same hybrid 40 minutes later. · Figure 2.1. The fluid mosaic: magenta phospholipids, green proteins, an amber c…"
         },
         {
@@ -105,13 +100,13 @@
       },
       "sandbox": {
         "file": "textbook-box-family.postext",
-        "bytes": 50781,
+        "bytes": 50794,
         "folio": "4d63ba9f",
         "chapters": [
           {
             "pages": 3,
-            "hash": "557ed7c7c48906d7",
-            "lines": "6893de22e7cc097e"
+            "hash": "4aacb093fb544117",
+            "lines": "67027e9efe60cd7e"
           }
         ]
       },
@@ -387,7 +382,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.99
+          "worst": 1.98
         },
         "raggedLines": {
           "count": 0
@@ -396,7 +391,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -407,18 +407,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "0448575a",
-      "vdtHash": "b477deda7143f71fb14de391f3e7d6d182f1d2fb",
+      "hash8": "3395350a",
+      "vdtHash": "d29a04d1248a90fe944e39c07fce57b89a33d6ce",
       "timings": {
-        "importMs": 363,
-        "fontsMs": 41,
-        "buildMs": 66,
-        "totalMs": 1213,
+        "importMs": 1098,
+        "fontsMs": 267,
+        "buildMs": 70,
+        "totalMs": 3356,
         "builds": 1
       },
       "specimen": {
@@ -452,7 +457,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 166886,
+          "bytes": 166896,
           "alt": "Página de apertura 27: Células y membranas."
         },
         {
@@ -463,7 +468,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 140038,
+          "bytes": 140110,
           "alt": "Página 28: 2.3 Atravesar la membrana. Figura 2.2. En verde, las proteínas de ratón; en magenta, las humanas (el colorante rojo): las dos células, el híbrido recién fusionado y el mismo híbrido 40 minutos después. · Figura 2.1. El mosaico fluido: fosfolípidos magenta, proteínas…"
         },
         {
@@ -474,7 +479,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 142344,
+          "bytes": 142336,
           "alt": "Página 29: 2.4 Cargas a granel. Figura 2.3. Glóbulos rojos en una disolución hipertónica, una isotónica y una hipotónica. Las flechas indican el flujo neto de agua."
         }
       ],
@@ -502,12 +507,12 @@
       },
       "sandbox": {
         "file": "textbook-box-family.postext",
-        "bytes": 49324,
+        "bytes": 49329,
         "folio": "4d63ba9f",
         "chapters": [
           {
             "pages": 3,
-            "hash": "33d9de287f63a4d6",
+            "hash": "1d59bf1ad7b90cb6",
             "lines": "5e40ad5c31b3078a"
           }
         ]
@@ -784,7 +789,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.95
+          "worst": 1.94
         },
         "raggedLines": {
           "count": 0
@@ -793,12 +798,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageNumbering, headings"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

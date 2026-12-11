@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "filling-short-columns",
-  "sourceHash": "cd69e93c8a914407b9fb2ae937514da0443db98bd761198ae9bffb21958fd7e3",
+  "sourceHash": "504beef73a0983c7b115eda5a634a6d1b0ba572789cb7043163ef5d979563d28",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T18:31:27.654Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:50.381Z",
   "variants": {
     "en": {
-      "hash8": "76529999",
-      "vdtHash": "4cf50f7f419ce78041748e159c40ec0777b14f5d",
+      "hash8": "ac33dfdf",
+      "vdtHash": "3ebb2d98195596b3b185cf4f09875520297ef400",
       "timings": {
-        "importMs": 3151,
-        "fontsMs": 164,
-        "buildMs": 149,
-        "totalMs": 4606,
+        "importMs": 850,
+        "fontsMs": 28,
+        "buildMs": 111,
+        "totalMs": 2809,
         "builds": 2
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 175504,
+          "bytes": 175486,
           "alt": "Opening page 1: The Lens That Lit the Coast."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 175896,
+          "bytes": 175930,
           "alt": "Opening page 1: The Lens That Lit the Coast."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1320,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 219282,
+          "bytes": 219114,
           "alt": "Page 2: A lamp in a ring of prisms."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1320,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 102604,
+          "bytes": 102706,
           "alt": "Page 3: When the keepers left."
         }
       ],
@@ -115,14 +115,14 @@
       },
       "sandbox": {
         "file": "filling-short-columns.postext",
-        "bytes": 418902,
+        "bytes": 418903,
         "folio": "1a1f741a",
         "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "8430e82a702732d0",
+            "hash": "dea57be994787dcf",
             "lines": "11ab274e335852d4"
           }
         ]
@@ -320,6 +320,16 @@
             "detail": "3 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Around the central belt of rings he added prisms…”, p. 5 −10‰ “Around the central belt of rings he added prisms…”, p. 1 −5‰ “The tower of Cordouan stands on a reef at the mo…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 2 of 2: the bundle is that document alone"
@@ -338,13 +348,13 @@
       }
     },
     "es": {
-      "hash8": "c991aab5",
-      "vdtHash": "0415cfac0b605fb520e7dba655ee487747231c44",
+      "hash8": "65b57403",
+      "vdtHash": "7cc528879e333e3f188ef3c51c85973a84e78702",
       "timings": {
-        "importMs": 2032,
-        "fontsMs": 33,
-        "buildMs": 92,
-        "totalMs": 3359,
+        "importMs": 704,
+        "fontsMs": 48,
+        "buildMs": 133,
+        "totalMs": 2583,
         "builds": 2
       },
       "specimen": {
@@ -378,7 +388,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 176394,
+          "bytes": 176392,
           "alt": "Página de apertura 1: La lente que encendió la costa."
         },
         {
@@ -389,7 +399,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 177016,
+          "bytes": 176992,
           "alt": "Página de apertura 1: La lente que encendió la costa."
         },
         {
@@ -400,7 +410,7 @@
           "h": 1320,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 220798,
+          "bytes": 220784,
           "alt": "Página 2: Una lámpara entre prismas."
         },
         {
@@ -411,7 +421,7 @@
           "h": 1320,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 137984,
+          "bytes": 138006,
           "alt": "Página 3: Cuando se fueron los torreros."
         }
       ],
@@ -443,14 +453,14 @@
       },
       "sandbox": {
         "file": "filling-short-columns.postext",
-        "bytes": 418965,
+        "bytes": 418963,
         "folio": "1a1f741a",
         "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "d7eb68379a18a9a1",
+            "hash": "9495fdba57b6330c",
             "lines": "c0b82e4ac7458cd2"
           }
         ]
@@ -637,6 +647,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

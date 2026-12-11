@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cyrillic-specimen-twelve-languages",
-  "sourceHash": "cdd248aa81bf9405c11d97e321bf8d4d2ec0b53e037e067d6b7f46b1ba4934b2",
+  "sourceHash": "912242d572cdb078868b4dab5fc9575f3598ce6e72f4c4e521524ab52dbf8575",
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-02T21:35:51.602Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:48.427Z",
   "variants": {
     "en": {
-      "hash8": "5029f9ce",
-      "vdtHash": "b06f039a2117fb75ad3d504fb17461f59c6aec7c",
+      "hash8": "1d46ccea",
+      "vdtHash": "17ba2e1f29f5357e667ae88fbca2d68619909404",
       "timings": {
-        "importMs": 764,
-        "fontsMs": 27,
-        "buildMs": 104,
-        "totalMs": 1692,
+        "importMs": 770,
+        "fontsMs": 26,
+        "buildMs": 121,
+        "totalMs": 4434,
         "builds": 1
       },
       "specimen": {
@@ -60,7 +60,7 @@
           "h": 1268,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 125754,
+          "bytes": 125806,
           "alt": "Opening page 2: Славянские языки."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1268,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139954,
+          "bytes": 139872,
           "alt": "Opening page 3: От Казани до Улан-Батора."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1268,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83280,
+          "bytes": 82966,
           "alt": "Opening page 4: Местные формы."
         }
       ],
@@ -114,12 +114,12 @@
       },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 27212,
+        "bytes": 27213,
         "folio": "61011ee0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "9c1a45ca61389092",
+            "hash": "5372d0fe9bdab62a",
             "lines": "c4f16ac1059e53dd"
           }
         ]
@@ -337,6 +337,16 @@
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Все люди рождаются свободными и равными в своем …”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ru"
@@ -350,13 +360,13 @@
       }
     },
     "es": {
-      "hash8": "d38f31fe",
-      "vdtHash": "b7a885fc4b39c2413ef8d955ec7d3991cba2a17e",
+      "hash8": "46229b7a",
+      "vdtHash": "90e6a3a2ee37d0fc7f285a657e87ec0846ab3d0c",
       "timings": {
-        "importMs": 769,
-        "fontsMs": 27,
-        "buildMs": 98,
-        "totalMs": 1693,
+        "importMs": 1315,
+        "fontsMs": 26,
+        "buildMs": 116,
+        "totalMs": 4090,
         "builds": 1
       },
       "specimen": {
@@ -388,7 +398,7 @@
           "h": 1268,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 29530,
+          "bytes": 29532,
           "alt": "Página de apertura 1: Двенадцать кириллиц."
         },
         {
@@ -399,7 +409,7 @@
           "h": 1268,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 125754,
+          "bytes": 125806,
           "alt": "Página de apertura 2: Славянские языки."
         },
         {
@@ -410,7 +420,7 @@
           "h": 1268,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139954,
+          "bytes": 139872,
           "alt": "Página de apertura 3: От Казани до Улан-Батора."
         },
         {
@@ -421,7 +431,7 @@
           "h": 1268,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83666,
+          "bytes": 83362,
           "alt": "Página de apertura 4: Местные формы."
         }
       ],
@@ -453,12 +463,12 @@
       },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 27216,
+        "bytes": 27217,
         "folio": "61011ee0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "58559dd457d64c38",
+            "hash": "31924318ddd58060",
             "lines": "2e9eea65540f2d9d"
           }
         ]
@@ -676,6 +686,16 @@
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Все люди рождаются свободными и равными в своем …”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ru"
@@ -689,13 +709,13 @@
       }
     },
     "ru": {
-      "hash8": "4c5a29a7",
-      "vdtHash": "3fcdd2ab44cb083517e09c24830918f9e696b1a7",
+      "hash8": "ba8bc6d7",
+      "vdtHash": "735ccb8193a2a7633c1dc768630ce3b0dc745ae4",
       "timings": {
-        "importMs": 763,
-        "fontsMs": 27,
-        "buildMs": 98,
-        "totalMs": 1696,
+        "importMs": 1731,
+        "fontsMs": 28,
+        "buildMs": 124,
+        "totalMs": 3685,
         "builds": 1
       },
       "specimen": {
@@ -738,7 +758,7 @@
           "h": 1268,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 125754,
+          "bytes": 125806,
           "alt": "Начальная полоса 2: Славянские языки."
         },
         {
@@ -749,7 +769,7 @@
           "h": 1268,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139954,
+          "bytes": 139872,
           "alt": "Начальная полоса 3: От Казани до Улан-Батора."
         },
         {
@@ -760,7 +780,7 @@
           "h": 1268,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83934,
+          "bytes": 83930,
           "alt": "Начальная полоса 4: Местные формы."
         }
       ],
@@ -792,12 +812,12 @@
       },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 27195,
+        "bytes": 27194,
         "folio": "61011ee0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "cefabd1551a13fc3",
+            "hash": "7dd909c13959050b",
             "lines": "2b2ddd746bd9e866"
           }
         ]
@@ -1013,6 +1033,16 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Все люди рождаются свободными и равными в своем …”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

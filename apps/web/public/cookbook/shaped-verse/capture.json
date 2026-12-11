@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "shaped-verse",
-  "sourceHash": "8506f28b6dabce0fda16647851034f36f02e2a3728c165b4394b56c1d84781c5",
+  "sourceHash": "1ad9ace5ac51c477245ea28839a93576e75b149de533f2ea85f6064bb61e0b55",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:41:23.092Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:20:30.950Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.362Z",
   "variants": {
     "en": {
-      "hash8": "d6089659",
-      "vdtHash": "e68d134f3f30cd3f24d988e99b3f3a1d9ea8578a",
+      "hash8": "cbe3afc8",
+      "vdtHash": "082848f2224dd50763aabc6d9e886c0a4cf7025f",
       "timings": {
-        "importMs": 481,
-        "fontsMs": 0,
-        "buildMs": 50,
-        "totalMs": 2928,
+        "importMs": 828,
+        "fontsMs": 1,
+        "buildMs": 39,
+        "totalMs": 3470,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 27264,
+          "bytes": 27254,
           "alt": "Opening page 1: THE TEMPLE."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 51566,
+          "bytes": 51510,
           "alt": "Opening page 2: THE ALTAR."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 58300,
+          "bytes": 58296,
           "alt": "Opening page 3: EASTER WINGS."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63104,
+          "bytes": 63098,
           "alt": "Page 4: Herbert’s motto."
         }
       ],
@@ -119,12 +114,12 @@
       },
       "sandbox": {
         "file": "shaped-verse.postext",
-        "bytes": 21281,
+        "bytes": 21279,
         "folio": "900eced1",
         "chapters": [
           {
             "pages": 4,
-            "hash": "314ed77a8862e1b8",
+            "hash": "a02ce1221e6e8500",
             "lines": "4963ba165384a95c"
           }
         ]
@@ -246,7 +241,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
@@ -257,13 +262,13 @@
       }
     },
     "es": {
-      "hash8": "36d8285e",
-      "vdtHash": "41a22084e64aec2a822b75bbd8eb77fceb4ecb07",
+      "hash8": "969819b2",
+      "vdtHash": "1e804c02163c4fb940ee74f4ee44862215295e65",
       "timings": {
-        "importMs": 176,
+        "importMs": 1288,
         "fontsMs": 0,
-        "buildMs": 49,
-        "totalMs": 1295,
+        "buildMs": 38,
+        "totalMs": 3346,
         "builds": 1
       },
       "specimen": {
@@ -296,7 +301,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 27898,
+          "bytes": 27940,
           "alt": "Página de apertura 1: EL TEMPLO."
         },
         {
@@ -318,7 +323,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 56332,
+          "bytes": 56174,
           "alt": "Página de apertura 3: ALAS DE PASCUA."
         },
         {
@@ -329,7 +334,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72544,
+          "bytes": 72428,
           "alt": "Página 4: El lema de Herbert."
         }
       ],
@@ -361,12 +366,12 @@
       },
       "sandbox": {
         "file": "shaped-verse.postext",
-        "bytes": 21039,
+        "bytes": 21016,
         "folio": "900eced1",
         "chapters": [
           {
             "pages": 4,
-            "hash": "473df2be256be442",
+            "hash": "b89839df7647d527",
             "lines": "d6c93120e58fdb9e"
           }
         ]
@@ -488,7 +493,17 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

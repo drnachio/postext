@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "edited-volume-chapter-bibliographies",
-  "sourceHash": "10f06a700a262421122184557b16f51acf18282f649fc2db0d791fbbf767d10c",
+  "sourceHash": "efb3b008159898aea487eb682a9c19581ccb53cc0c2d90a69eebf823db0f3076",
   "engine": {
-    "postext": "1.57.1",
-    "postextPdf": "1.57.1",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:51:48.423Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:23:11.265Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:48.981Z",
   "variants": {
     "en": {
-      "hash8": "10cb4c4a",
-      "vdtHash": "58997a2cbc15aa06efcdbdbe1d9c4c5cbbeb8f4f",
+      "hash8": "504ed859",
+      "vdtHash": "16186e5996ac2bf2f73f6eac62f2aadc7a087e0e",
       "timings": {
-        "importMs": 729,
-        "fontsMs": 87,
-        "buildMs": 545,
-        "totalMs": 2275,
+        "importMs": 1036,
+        "fontsMs": 1643,
+        "buildMs": 573,
+        "totalMs": 4772,
         "builds": 1
       },
       "specimen": {
@@ -67,7 +61,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 28618,
+          "bytes": 28626,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -78,7 +72,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 138546,
+          "bytes": 138562,
           "alt": "Opening page 3: 1 The Compositor’s Day."
         },
         {
@@ -89,7 +83,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 174546,
+          "bytes": 174518,
           "alt": "Page 4: Printers of the mind."
         },
         {
@@ -100,7 +94,7 @@
           "h": 1516,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 64862,
+          "bytes": 64876,
           "alt": "Page 5: REFERENCES."
         },
         {
@@ -111,7 +105,7 @@
           "h": 1516,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 136886,
+          "bytes": 136896,
           "alt": "Opening page 6: 2 What Fixity Meant."
         },
         {
@@ -122,7 +116,7 @@
           "h": 1516,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 174842,
+          "bytes": 174766,
           "alt": "Page 7: Circuits and models."
         },
         {
@@ -133,7 +127,7 @@
           "h": 1516,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 61796,
+          "bytes": 61786,
           "alt": "Page 8: REFERENCES."
         },
         {
@@ -144,7 +138,7 @@
           "h": 1516,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 139174,
+          "bytes": 139168,
           "alt": "Opening page 9: 3 Punches, Matrices and the Name Garamond."
         },
         {
@@ -155,7 +149,7 @@
           "h": 1516,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 148562,
+          "bytes": 148578,
           "alt": "Page 10: Whose letters."
         }
       ],
@@ -199,17 +193,17 @@
       },
       "pdf": {
         "file": "edited-volume-chapter-bibliographies.pdf",
-        "bytes": 143172,
+        "bytes": 130768,
         "pages": 10
       },
       "sandbox": {
         "file": "edited-volume-chapter-bibliographies.postext",
-        "bytes": 27075,
+        "bytes": 27076,
         "folio": "3594c3d3",
         "chapters": [
           {
             "pages": 2,
-            "hash": "c071e65970694777",
+            "hash": "3177482b47dd8e8d",
             "lines": "cd1d8b46084768b2"
           },
           {
@@ -508,6 +502,21 @@
             "detail": "the edition's images weigh 1.18 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -516,13 +525,13 @@
       }
     },
     "es": {
-      "hash8": "0b909125",
-      "vdtHash": "06dab4d023c24fa868062edd94a3176adb471b90",
+      "hash8": "ded79fe4",
+      "vdtHash": "27536558bfa32f0d9832c2ddb4ce59a925174179",
       "timings": {
-        "importMs": 478,
-        "fontsMs": 85,
-        "buildMs": 563,
-        "totalMs": 2009,
+        "importMs": 1285,
+        "fontsMs": 428,
+        "buildMs": 580,
+        "totalMs": 4630,
         "builds": 1
       },
       "specimen": {
@@ -555,7 +564,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 30502,
+          "bytes": 30508,
           "alt": "Página de apertura 1: La página en obra."
         },
         {
@@ -566,7 +575,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 28704,
+          "bytes": 28732,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -577,7 +586,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 139890,
+          "bytes": 139896,
           "alt": "Página de apertura 3: 1 La jornada del cajista."
         },
         {
@@ -588,7 +597,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 175274,
+          "bytes": 175268,
           "alt": "Página 4: Impresores imaginarios."
         },
         {
@@ -599,7 +608,7 @@
           "h": 1516,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 83740,
+          "bytes": 83746,
           "alt": "Página 5: REFERENCIAS."
         },
         {
@@ -610,7 +619,7 @@
           "h": 1516,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 139500,
+          "bytes": 139486,
           "alt": "Página de apertura 6: 2 Lo que significaba la fijeza."
         },
         {
@@ -621,7 +630,7 @@
           "h": 1516,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 177724,
+          "bytes": 177644,
           "alt": "Página 7: Circuitos y modelos."
         },
         {
@@ -632,7 +641,7 @@
           "h": 1516,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 69524,
+          "bytes": 69532,
           "alt": "Página 8: REFERENCIAS."
         },
         {
@@ -643,7 +652,7 @@
           "h": 1516,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 136344,
+          "bytes": 136336,
           "alt": "Página de apertura 9: 3 Punzones, matrices y el nombre de Garamond."
         },
         {
@@ -654,7 +663,7 @@
           "h": 1516,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 147678,
+          "bytes": 147598,
           "alt": "Página 10: De quién son las letras."
         }
       ],
@@ -698,17 +707,17 @@
       },
       "pdf": {
         "file": "edited-volume-chapter-bibliographies.pdf",
-        "bytes": 156832,
+        "bytes": 140303,
         "pages": 10
       },
       "sandbox": {
         "file": "edited-volume-chapter-bibliographies.postext",
-        "bytes": 26790,
+        "bytes": 26791,
         "folio": "3594c3d3",
         "chapters": [
           {
             "pages": 2,
-            "hash": "04486a8689ef637a",
+            "hash": "5fada10a9242192e",
             "lines": "5ccd9cc112e63b1d"
           },
           {
@@ -718,12 +727,12 @@
           },
           {
             "pages": 3,
-            "hash": "64675f8bf6883d2d",
+            "hash": "28e1e4f62e9e662a",
             "lines": "c06d9ebb0dd76f53"
           },
           {
             "pages": 2,
-            "hash": "ef29f0419ca19ca1",
+            "hash": "71914436622dc6dc",
             "lines": "06bcc8c543c14001"
           }
         ]
@@ -1005,6 +1014,21 @@
             "check": "C20",
             "severity": "warn",
             "detail": "the edition's images weigh 1.21 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

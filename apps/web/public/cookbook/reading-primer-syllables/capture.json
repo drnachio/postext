@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "reading-primer-syllables",
-  "sourceHash": "ed73d08a2058af095f8940a4b697636e25671429bbedb2b48edd8fac8851ffdd",
+  "sourceHash": "5b1b2a483e7808a2966d65ebd44faeed5aad5dc04b4764ac0f1849ca9bf7f371",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.443Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T17:21:25.938Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.297Z",
   "variants": {
     "en": {
-      "hash8": "b465936f",
-      "vdtHash": "d64ad253cc972508a2cda095bea75275aa5e933e",
+      "hash8": "bf69c02a",
+      "vdtHash": "7174545976fe46cc344bf3214c8e07f98371f6d9",
       "timings": {
-        "importMs": 441,
-        "fontsMs": 52,
-        "buildMs": 52,
-        "totalMs": 1191,
+        "importMs": 833,
+        "fontsMs": 244,
+        "buildMs": 64,
+        "totalMs": 2149,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1238,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 58516,
+          "bytes": 58926,
           "alt": "Opening page 37: Mm."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1238,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 56200,
+          "bytes": 56144,
           "alt": "Page 38: Look and read."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1238,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62902,
+          "bytes": 62976,
           "alt": "Page 39: Read the sentences."
         }
       ],
@@ -104,12 +99,12 @@
       },
       "sandbox": {
         "file": "reading-primer-syllables.postext",
-        "bytes": 311496,
+        "bytes": 311494,
         "folio": "6010a127",
         "chapters": [
           {
             "pages": 3,
-            "hash": "f4d44bd0a6b3cbe4",
+            "hash": "4f0777d7f86f1c0b",
             "lines": "969288bff5b64449"
           }
         ]
@@ -345,7 +340,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -356,18 +356,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es left out (the resources differ when read back)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (the resources differ when read back)"
           }
         ]
       }
     },
     "es": {
-      "hash8": "6a2f9c11",
-      "vdtHash": "66ba035a8233a3b20ccb92b453cbf4e7145a9f4c",
+      "hash8": "4e3aabe5",
+      "vdtHash": "394f58972fb425f31a816868d0d6efce14a14ab2",
       "timings": {
-        "importMs": 221,
-        "fontsMs": 221,
-        "buildMs": 60,
-        "totalMs": 1138,
+        "importMs": 1101,
+        "fontsMs": 782,
+        "buildMs": 57,
+        "totalMs": 4679,
         "builds": 1
       },
       "specimen": {
@@ -400,7 +405,7 @@
           "h": 1238,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 55706,
+          "bytes": 55732,
           "alt": "Página de apertura 37: Mm."
         },
         {
@@ -422,7 +427,7 @@
           "h": 1238,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 57138,
+          "bytes": 57126,
           "alt": "Página 39: Lee las frases."
         }
       ],
@@ -450,12 +455,12 @@
       },
       "sandbox": {
         "file": "reading-primer-syllables.postext",
-        "bytes": 284657,
+        "bytes": 284654,
         "folio": "6010a127",
         "chapters": [
           {
             "pages": 3,
-            "hash": "c1e0b85acec798c0",
+            "hash": "1130fc23f870fe81",
             "lines": "21dd4a16b5510f02"
           }
         ]
@@ -691,12 +696,22 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (the resources differ when read back)"
           },
           {
             "check": "sandbox",

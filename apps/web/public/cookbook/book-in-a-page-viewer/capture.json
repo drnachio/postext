@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "book-in-a-page-viewer",
-  "sourceHash": "48b5f39bb6f6d74ad2f1b65c011fc0836ec71aa32196d950812300502de8f91e",
+  "sourceHash": "b2c884c1f79b3c57bc8dffc51d5f5f5950050549e807e981d104fc32273974a6",
   "engine": {
-    "postext": "1.103.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T15:07:35.151Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:40.186Z",
   "variants": {
     "en": {
-      "hash8": "80921e6a",
-      "vdtHash": "7bc57c97c39b753ac69198b6a2a2e1228e7e9d28",
+      "hash8": "c835049a",
+      "vdtHash": "87aff4d6bc0718e34d500fad0c4740cd2ee9b3b0",
       "timings": {
-        "importMs": 1020,
+        "importMs": 1225,
         "fontsMs": 0,
-        "buildMs": 11,
-        "totalMs": 2027,
+        "buildMs": 13,
+        "totalMs": 3311,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113822,
+          "bytes": 113798,
           "alt": "Opening page 1: Keeping a levain."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 153846,
+          "bytes": 153772,
           "alt": "Page 2: The daily feed."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71122,
+          "bytes": 71140,
           "alt": "Page 3: When something goes wrong."
         }
       ],
@@ -105,7 +105,7 @@
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 124964
+          "bytes": 124992
         }
       ],
       "og": {
@@ -274,18 +274,28 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 5.7 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
     },
     "es": {
-      "hash8": "00d9cdb0",
-      "vdtHash": "f65708074ddea9a1c316a97bcfdcd4f770c99a2b",
+      "hash8": "e342f2d2",
+      "vdtHash": "5ff3d5e64a4325021b17270987ba9789d9b632dc",
       "timings": {
-        "importMs": 1175,
+        "importMs": 1283,
         "fontsMs": 0,
-        "buildMs": 11,
-        "totalMs": 1978,
+        "buildMs": 15,
+        "totalMs": 3207,
         "builds": 1
       },
       "specimen": {
@@ -318,7 +328,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 123062,
+          "bytes": 123020,
           "alt": "Página de apertura 1: Cuidar la masa madre."
         },
         {
@@ -329,7 +339,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 158440,
+          "bytes": 158434,
           "alt": "Página 2: El refresco diario."
         },
         {
@@ -340,7 +350,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 84628,
+          "bytes": 84584,
           "alt": "Página 3: Cuando algo va mal."
         }
       ],
@@ -367,14 +377,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 78388
+          "bytes": 78364
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 129274
+          "bytes": 129294
         }
       ],
       "og": {
@@ -533,6 +543,16 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 9.5 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

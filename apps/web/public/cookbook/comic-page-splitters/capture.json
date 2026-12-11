@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "comic-page-splitters",
-  "sourceHash": "a28f784a773e0dc08a8c7daf6a9f866461e05665341ad631293bc05f17f0d87e",
+  "sourceHash": "4a285d34be24a98b8f40972fd9b6118ffc49e386b84ea9b089388e7c7b997a11",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T17:33:50.597Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.289Z",
   "variants": {
     "en": {
-      "hash8": "4c6cc986",
-      "vdtHash": "f727ec43ba9b71a50f56e00a9d9b89f53d4870b9",
+      "hash8": "bc64ecc3",
+      "vdtHash": "c19c522f35f5c79ae5fc1e8f8a59300020b9ffe3",
       "timings": {
-        "importMs": 242,
-        "fontsMs": 179,
-        "buildMs": 393,
-        "totalMs": 1621,
+        "importMs": 982,
+        "fontsMs": 2879,
+        "buildMs": 445,
+        "totalMs": 5067,
         "builds": 1
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 51796,
+          "bytes": 51812,
           "alt": "Opening page 1: One page, three plans."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211210,
+          "bytes": 211042,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 245792,
+          "bytes": 243846,
           "alt": "Page 3."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 210466,
+          "bytes": 210504,
           "alt": "Page 4."
         }
       ],
@@ -114,16 +114,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 849253,
+        "bytes": 848464,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 823995,
+        "bytes": 824023,
         "chapters": [
           {
             "pages": 4,
-            "hash": "883717ea052adf46",
+            "hash": "eec0741fc5a36799",
             "lines": "bbc0107dead32e27"
           }
         ]
@@ -300,12 +300,17 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 0.91 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -321,13 +326,13 @@
       }
     },
     "es": {
-      "hash8": "ed4c62fe",
-      "vdtHash": "c75d0046fad73ee2c97d9da83f36f3c826b29f60",
+      "hash8": "59e8dad9",
+      "vdtHash": "093498b6bf6de954390934055c575405986816fc",
       "timings": {
-        "importMs": 383,
-        "fontsMs": 89,
-        "buildMs": 437,
-        "totalMs": 1628,
+        "importMs": 1780,
+        "fontsMs": 1209,
+        "buildMs": 496,
+        "totalMs": 4663,
         "builds": 1
       },
       "specimen": {
@@ -359,7 +364,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 54570,
+          "bytes": 54578,
           "alt": "Página de apertura 1: Una página, tres planes."
         },
         {
@@ -370,7 +375,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 212026,
+          "bytes": 211916,
           "alt": "Página 2."
         },
         {
@@ -381,7 +386,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 248096,
+          "bytes": 248172,
           "alt": "Página 3."
         },
         {
@@ -392,7 +397,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 211234,
+          "bytes": 211244,
           "alt": "Página 4."
         }
       ],
@@ -424,16 +429,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 850611,
+        "bytes": 849776,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824066,
+        "bytes": 824134,
         "chapters": [
           {
             "pages": 4,
-            "hash": "8dca96529b36d56a",
+            "hash": "7afa1537dac07151",
             "lines": "d5a506aacbef7f0c"
           }
         ]
@@ -615,7 +620,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -631,13 +641,13 @@
       }
     },
     "ca": {
-      "hash8": "bc15ff77",
-      "vdtHash": "cc02701ee828ad1613e20a5959288ae02326c3f9",
+      "hash8": "3c817239",
+      "vdtHash": "feac0375c2873e8a702e141af8daa2147f933dda",
       "timings": {
-        "importMs": 263,
-        "fontsMs": 263,
-        "buildMs": 416,
-        "totalMs": 1587,
+        "importMs": 1625,
+        "fontsMs": 1079,
+        "buildMs": 552,
+        "totalMs": 4612,
         "builds": 1
       },
       "specimen": {
@@ -669,7 +679,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 54140,
+          "bytes": 54172,
           "alt": "Pàgina d'obertura 1: Una pàgina, tres plans."
         },
         {
@@ -680,7 +690,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211086,
+          "bytes": 210980,
           "alt": "Pàgina 2."
         },
         {
@@ -691,7 +701,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 246682,
+          "bytes": 246286,
           "alt": "Pàgina 3."
         },
         {
@@ -702,7 +712,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 210432,
+          "bytes": 210286,
           "alt": "Pàgina 4."
         }
       ],
@@ -734,16 +744,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 849657,
+        "bytes": 849044,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 823941,
+        "bytes": 824013,
         "chapters": [
           {
             "pages": 4,
-            "hash": "4a9a18e0cfc13b10",
+            "hash": "7adde35f2f04c495",
             "lines": "f52627f79a95923d"
           }
         ]
@@ -925,7 +935,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -941,13 +956,13 @@
       }
     },
     "zh": {
-      "hash8": "cb5e6f11",
-      "vdtHash": "04e0014d2f4dc72332cf0855440b5697c333b72c",
+      "hash8": "3e566da8",
+      "vdtHash": "91a612ebe7311db1b1a74285fc315959c080b9e4",
       "timings": {
-        "importMs": 3305,
-        "fontsMs": 1378,
-        "buildMs": 422,
-        "totalMs": 5994,
+        "importMs": 2242,
+        "fontsMs": 2597,
+        "buildMs": 424,
+        "totalMs": 6631,
         "builds": 1
       },
       "specimen": {
@@ -979,7 +994,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 47480,
+          "bytes": 47436,
           "alt": "章首页，第 1 页：一页三种分格。"
         },
         {
@@ -990,7 +1005,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 210182,
+          "bytes": 210180,
           "alt": "第 2 页。"
         },
         {
@@ -1001,7 +1016,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 247186,
+          "bytes": 247154,
           "alt": "第 3 页。"
         },
         {
@@ -1012,7 +1027,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 212898,
+          "bytes": 212886,
           "alt": "第 4 页。"
         }
       ],
@@ -1044,16 +1059,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 875328,
+        "bytes": 874644,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824258,
+        "bytes": 824236,
         "chapters": [
           {
             "pages": 4,
-            "hash": "4decc5d9289b7ae1",
+            "hash": "7ceb5ae426d1634a",
             "lines": "88fbf279b7dcf473"
           }
         ]
@@ -1236,7 +1251,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1252,13 +1272,13 @@
       }
     },
     "ar": {
-      "hash8": "b8e16df4",
-      "vdtHash": "4d4e64ed4850dbd8ecf021e7bb436db55b3e4450",
+      "hash8": "43666205",
+      "vdtHash": "11c0e7e6207d8486c9f6746755a9b2c9699a0207",
       "timings": {
-        "importMs": 221,
-        "fontsMs": 363,
-        "buildMs": 428,
-        "totalMs": 1624,
+        "importMs": 2020,
+        "fontsMs": 2576,
+        "buildMs": 474,
+        "totalMs": 5833,
         "builds": 1
       },
       "specimen": {
@@ -1290,7 +1310,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 53366,
+          "bytes": 53512,
           "alt": "صفحة الافتتاح ١: صفحة واحدة وثلاثة تقسيمات."
         },
         {
@@ -1301,7 +1321,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211364,
+          "bytes": 210260,
           "alt": "الصفحة ٢."
         },
         {
@@ -1312,7 +1332,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 246950,
+          "bytes": 246988,
           "alt": "الصفحة ٣."
         },
         {
@@ -1356,16 +1376,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 865904,
+        "bytes": 864697,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824437,
+        "bytes": 824475,
         "chapters": [
           {
             "pages": 4,
-            "hash": "55c9ad31b467433f",
+            "hash": "e7598879d1293fb3",
             "lines": "eb11bf932d8a9ee1"
           }
         ]
@@ -1550,7 +1570,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1566,13 +1591,13 @@
       }
     },
     "ja": {
-      "hash8": "828dc758",
-      "vdtHash": "2bf69ef3c3ac10a693f8b95ed3e6f8ed68f69c2d",
+      "hash8": "37bc130f",
+      "vdtHash": "f7e36f4a90a44cac1b6725bd1a96b6efc294e436",
       "timings": {
-        "importMs": 231,
-        "fontsMs": 274,
-        "buildMs": 381,
-        "totalMs": 1481,
+        "importMs": 1894,
+        "fontsMs": 4200,
+        "buildMs": 492,
+        "totalMs": 8361,
         "builds": 1
       },
       "specimen": {
@@ -1604,7 +1629,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 53118,
+          "bytes": 53108,
           "alt": "章扉、1ページ：一ページ、三つのコマ割り。"
         },
         {
@@ -1615,7 +1640,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 210722,
+          "bytes": 210786,
           "alt": "2ページ。"
         },
         {
@@ -1626,7 +1651,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 244046,
+          "bytes": 244104,
           "alt": "3ページ。"
         },
         {
@@ -1637,7 +1662,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 201950,
+          "bytes": 202034,
           "alt": "4ページ。"
         }
       ],
@@ -1670,16 +1695,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 888458,
+        "bytes": 887837,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824288,
+        "bytes": 824306,
         "chapters": [
           {
             "pages": 4,
-            "hash": "d6b941bd36a6d9ef",
+            "hash": "291277af8f2b7773",
             "lines": "7ae79f91a4daf76b"
           }
         ]
@@ -1863,7 +1888,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1879,13 +1909,13 @@
       }
     },
     "pt": {
-      "hash8": "ee910a39",
-      "vdtHash": "7a7072cfd5e293567615cce8aac85d5b262ce8b5",
+      "hash8": "32e988ef",
+      "vdtHash": "064cf3ad6ce24f54939c9474bfbb4f5ce8be731c",
       "timings": {
-        "importMs": 226,
-        "fontsMs": 102,
-        "buildMs": 406,
-        "totalMs": 1327,
+        "importMs": 2065,
+        "fontsMs": 693,
+        "buildMs": 491,
+        "totalMs": 4247,
         "builds": 1
       },
       "specimen": {
@@ -1917,7 +1947,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 55842,
+          "bytes": 55802,
           "alt": "Página de abertura 1: Uma página, três planos."
         },
         {
@@ -1928,7 +1958,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211176,
+          "bytes": 211396,
           "alt": "Página 2."
         },
         {
@@ -1939,7 +1969,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 243992,
+          "bytes": 244024,
           "alt": "Página 3."
         },
         {
@@ -1950,7 +1980,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 211492,
+          "bytes": 212412,
           "alt": "Página 4."
         }
       ],
@@ -1982,16 +2012,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 850694,
+        "bytes": 849907,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824033,
+        "bytes": 824031,
         "chapters": [
           {
             "pages": 4,
-            "hash": "6f9fb45b6ca7995b",
+            "hash": "541259941e7ec98c",
             "lines": "96be89e9dcc044f9"
           }
         ]
@@ -2173,7 +2203,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2189,13 +2224,13 @@
       }
     },
     "fr": {
-      "hash8": "868ffdbf",
-      "vdtHash": "dc926fc1e22335866e3cad3e26d3b21f8ffeb574",
+      "hash8": "d86cd657",
+      "vdtHash": "3df40fd7f946f8e521bb18476b809093d2d47b5f",
       "timings": {
-        "importMs": 229,
-        "fontsMs": 89,
-        "buildMs": 391,
-        "totalMs": 1377,
+        "importMs": 1618,
+        "fontsMs": 1838,
+        "buildMs": 514,
+        "totalMs": 5438,
         "builds": 1
       },
       "specimen": {
@@ -2227,7 +2262,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 55924,
+          "bytes": 55860,
           "alt": "Page d’ouverture 1 : Une page, trois plans."
         },
         {
@@ -2238,7 +2273,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 213074,
+          "bytes": 212994,
           "alt": "Page 2."
         },
         {
@@ -2249,7 +2284,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 245834,
+          "bytes": 246082,
           "alt": "Page 3."
         },
         {
@@ -2260,7 +2295,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 216006,
+          "bytes": 216018,
           "alt": "Page 4."
         }
       ],
@@ -2292,16 +2327,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 850041,
+        "bytes": 849243,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824194,
+        "bytes": 824255,
         "chapters": [
           {
             "pages": 4,
-            "hash": "6d5d809a4fbed082",
+            "hash": "bdbe67a0699cb42c",
             "lines": "1188a6538ff96083"
           }
         ]
@@ -2483,7 +2518,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2499,13 +2539,13 @@
       }
     },
     "de": {
-      "hash8": "6b7b662e",
-      "vdtHash": "e12b38c40b7b5eb081b5ff448fe2958ce0bda5ad",
+      "hash8": "f5eb5f30",
+      "vdtHash": "f7de8980af4006c0174967194992fc9eeb31b048",
       "timings": {
-        "importMs": 200,
-        "fontsMs": 109,
-        "buildMs": 402,
-        "totalMs": 1346,
+        "importMs": 1773,
+        "fontsMs": 1694,
+        "buildMs": 525,
+        "totalMs": 4766,
         "builds": 1
       },
       "specimen": {
@@ -2537,7 +2577,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 56588,
+          "bytes": 56592,
           "alt": "Kapitelauftakt, Seite 1: Eine Seite, drei Varianten."
         },
         {
@@ -2548,7 +2588,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 212680,
+          "bytes": 213198,
           "alt": "Seite 2."
         },
         {
@@ -2559,7 +2599,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 247334,
+          "bytes": 247502,
           "alt": "Seite 3."
         },
         {
@@ -2570,7 +2610,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 214886,
+          "bytes": 214828,
           "alt": "Seite 4."
         }
       ],
@@ -2602,16 +2642,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 850747,
+        "bytes": 850006,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824177,
+        "bytes": 824195,
         "chapters": [
           {
             "pages": 4,
-            "hash": "192ec2378b89cf0f",
+            "hash": "0324bed0059c025a",
             "lines": "f2f00db2d74c9fcc"
           }
         ]
@@ -2793,7 +2833,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2809,13 +2854,13 @@
       }
     },
     "it": {
-      "hash8": "e55905ea",
-      "vdtHash": "13d08ad18320f7df5dc74cad8fe93f3df8c665f7",
+      "hash8": "88423060",
+      "vdtHash": "b1c4606ba65611dfc652f7bcfd9f56b70719f076",
       "timings": {
-        "importMs": 202,
-        "fontsMs": 89,
-        "buildMs": 385,
-        "totalMs": 1307,
+        "importMs": 1349,
+        "fontsMs": 412,
+        "buildMs": 515,
+        "totalMs": 3332,
         "builds": 1
       },
       "specimen": {
@@ -2847,7 +2892,7 @@
           "h": 1542,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 56664,
+          "bytes": 56626,
           "alt": "Pagina d’apertura 1: Una pagina, tre schemi."
         },
         {
@@ -2858,7 +2903,7 @@
           "h": 1542,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 211788,
+          "bytes": 211818,
           "alt": "Pagina 2."
         },
         {
@@ -2869,7 +2914,7 @@
           "h": 1542,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 247428,
+          "bytes": 247388,
           "alt": "Pagina 3."
         },
         {
@@ -2880,7 +2925,7 @@
           "h": 1542,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 212920,
+          "bytes": 215156,
           "alt": "Pagina 4."
         }
       ],
@@ -2912,16 +2957,16 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 850248,
+        "bytes": 849387,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824168,
+        "bytes": 824213,
         "chapters": [
           {
             "pages": 4,
-            "hash": "aa04af04f74391c0",
+            "hash": "5bdf36c12c9619cf",
             "lines": "bca2a65dfd73f06f"
           }
         ]
@@ -3103,7 +3148,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

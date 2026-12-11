@@ -1,29 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "school-traditions-worksheet",
-  "sourceHash": "14809354cdb77212227e23e19f311a3a6adcaccd4f54ea4de0ec49ec56085a4f",
+  "sourceHash": "2ca80f86494480b63b28d3de7a77adc4cefc1dd3efff9ae9b596520ec17f820f",
   "engine": {
-    "postext": "1.63.0",
-    "postextPdf": "1.63.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-26T01:08:21.969Z",
-  "verified": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:56:23.646Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.049Z",
   "variants": {
     "en": {
-      "hash8": "b9f1e3d5",
+      "hash8": "4cb0080b",
       "vdtHash": "21de764d0ec1044cb64b569bfdf163efc8221542",
       "timings": {
-        "importMs": 30099,
-        "fontsMs": 82,
-        "buildMs": 67,
-        "totalMs": 30917,
+        "importMs": 1236,
+        "fontsMs": 1241,
+        "buildMs": 75,
+        "totalMs": 3567,
         "builds": 1
       },
       "specimen": {
@@ -55,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 50830,
+          "bytes": 50822,
           "alt": "Opening page 1: Water on the move."
         },
         {
@@ -66,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41370,
+          "bytes": 41380,
           "alt": "Page 2."
         }
       ],
@@ -94,12 +88,12 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 28087,
+        "bytes": 26799,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 28873,
+        "bytes": 28874,
         "chapters": [
           {
             "pages": 2,
@@ -308,14 +302,14 @@
         },
         "findings": [
           {
-            "check": "C21",
-            "severity": "warn",
-            "detail": "the pen took 30.9 s to finish (warning at 30 s)"
-          },
-          {
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 7.6 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -331,13 +325,13 @@
       }
     },
     "es": {
-      "hash8": "dc12459a",
-      "vdtHash": "373bd972ab1623846aef201cef2be7e959f901b5",
+      "hash8": "051c1154",
+      "vdtHash": "53b55bd74fbce82eeb29dc15c1af723039259ac8",
       "timings": {
-        "importMs": 337,
-        "fontsMs": 81,
+        "importMs": 1222,
+        "fontsMs": 151,
         "buildMs": 74,
-        "totalMs": 1095,
+        "totalMs": 2639,
         "builds": 1
       },
       "specimen": {
@@ -380,7 +374,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47028,
+          "bytes": 47018,
           "alt": "Página 2."
         }
       ],
@@ -408,16 +402,16 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 29816,
+        "bytes": 28402,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29171,
+        "bytes": 29172,
         "chapters": [
           {
             "pages": 2,
-            "hash": "e3d6798b640a8d31",
+            "hash": "74ab33524d1fd39e",
             "lines": "9043da3bcb8592eb"
           }
         ]
@@ -636,6 +630,11 @@
             "detail": "the hero is 7.3 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -654,13 +653,13 @@
       }
     },
     "ca": {
-      "hash8": "f35e8a85",
-      "vdtHash": "4cd05aab204dd667f1562640c022bc0cd61895d0",
+      "hash8": "2901d18e",
+      "vdtHash": "8fdc8a4499c13530f8c1723fdf2bda7a24bb91fb",
       "timings": {
-        "importMs": 456,
-        "fontsMs": 59,
-        "buildMs": 67,
-        "totalMs": 1333,
+        "importMs": 722,
+        "fontsMs": 885,
+        "buildMs": 85,
+        "totalMs": 3017,
         "builds": 1
       },
       "specimen": {
@@ -692,7 +691,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 52540,
+          "bytes": 52536,
           "alt": "Pàgina d'obertura 1: L'aigua, de viatge."
         },
         {
@@ -703,7 +702,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 45980,
+          "bytes": 45968,
           "alt": "Pàgina 2."
         }
       ],
@@ -731,16 +730,16 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 29787,
+        "bytes": 28488,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29051,
+        "bytes": 29050,
         "chapters": [
           {
             "pages": 2,
-            "hash": "56a1fc05f0a8bc03",
+            "hash": "5d6d6ae4d2fed29c",
             "lines": "b5b53830cc59da08"
           }
         ]
@@ -949,6 +948,11 @@
             "detail": "the hero is 7.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -967,13 +971,13 @@
       }
     },
     "zh": {
-      "hash8": "80eb842c",
+      "hash8": "56a3a1c1",
       "vdtHash": "7ad114298884c041a3c02e2d65601c1797297237",
       "timings": {
-        "importMs": 214,
-        "fontsMs": 180,
-        "buildMs": 14,
-        "totalMs": 1240,
+        "importMs": 1021,
+        "fontsMs": 1239,
+        "buildMs": 16,
+        "totalMs": 4745,
         "builds": 2
       },
       "specimen": {
@@ -1005,7 +1009,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 54344,
+          "bytes": 54286,
           "alt": "章首页，第 1 页：水的旅行。"
         },
         {
@@ -1016,7 +1020,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 29146,
+          "bytes": 29202,
           "alt": "第 2 页。"
         }
       ],
@@ -1044,12 +1048,12 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 80577,
+        "bytes": 80312,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 30082,
+        "bytes": 30073,
         "chapters": [
           {
             "pages": 2,
@@ -1272,9 +1276,9 @@
             "detail": "the hero is 6.7 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1290,13 +1294,13 @@
       }
     },
     "ar": {
-      "hash8": "7b040bdd",
-      "vdtHash": "97275d11f80066d2a6c266f14a047b1a62b55c21",
+      "hash8": "84a1d4b5",
+      "vdtHash": "f553d3f7ad15da1d9603807a377df01ccdd0d909",
       "timings": {
-        "importMs": 432,
-        "fontsMs": 97,
-        "buildMs": 71,
-        "totalMs": 1308,
+        "importMs": 1565,
+        "fontsMs": 437,
+        "buildMs": 78,
+        "totalMs": 3033,
         "builds": 1
       },
       "specimen": {
@@ -1328,7 +1332,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 49252,
+          "bytes": 49254,
           "alt": "صفحة الافتتاح ١: دورة الماء."
         },
         {
@@ -1339,7 +1343,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 37306,
+          "bytes": 37358,
           "alt": "الصفحة ٢."
         }
       ],
@@ -1368,16 +1372,16 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 45739,
+        "bytes": 44076,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 27559,
+        "bytes": 27584,
         "chapters": [
           {
             "pages": 2,
-            "hash": "ded436507b302a56",
+            "hash": "35c05f8602dafcf2",
             "lines": "58c8fbd1aa19d973"
           }
         ]
@@ -1591,6 +1595,16 @@
             "detail": "the hero is 6.7 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ar, en, es, ca, fr, de, it, pt, zh, ja"
@@ -1604,13 +1618,13 @@
       }
     },
     "ja": {
-      "hash8": "f58d46b2",
+      "hash8": "891c38ce",
       "vdtHash": "78f5abd0d4a13ccebaed1725bdf53a2bdf681ad3",
       "timings": {
-        "importMs": 303,
-        "fontsMs": 381,
-        "buildMs": 13,
-        "totalMs": 1456,
+        "importMs": 1735,
+        "fontsMs": 1154,
+        "buildMs": 16,
+        "totalMs": 4489,
         "builds": 2
       },
       "specimen": {
@@ -1642,7 +1656,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 64538,
+          "bytes": 64612,
           "alt": "章扉、1ページ：水のたび。"
         },
         {
@@ -1653,7 +1667,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 32542,
+          "bytes": 32524,
           "alt": "2ページ。"
         }
       ],
@@ -1681,12 +1695,12 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 94217,
+        "bytes": 94009,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 31965,
+        "bytes": 32030,
         "chapters": [
           {
             "pages": 2,
@@ -1909,6 +1923,11 @@
             "detail": "the hero is 6.7 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ja, en, es, ca, fr, de, it, pt, zh, ar"
@@ -1922,13 +1941,13 @@
       }
     },
     "pt": {
-      "hash8": "5e6e335a",
+      "hash8": "a585ebc2",
       "vdtHash": "98590b223628fc4572b86cfcd52c9e2fa0f258ca",
       "timings": {
-        "importMs": 409,
-        "fontsMs": 75,
-        "buildMs": 72,
-        "totalMs": 1212,
+        "importMs": 1040,
+        "fontsMs": 1115,
+        "buildMs": 133,
+        "totalMs": 3204,
         "builds": 1
       },
       "specimen": {
@@ -1960,7 +1979,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 51758,
+          "bytes": 51756,
           "alt": "Página de abertura 1: A viagem da água."
         },
         {
@@ -1971,7 +1990,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 42870,
+          "bytes": 42854,
           "alt": "Página 2."
         }
       ],
@@ -1999,12 +2018,12 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 27505,
+        "bytes": 26284,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 28821,
+        "bytes": 28822,
         "chapters": [
           {
             "pages": 2,
@@ -2219,9 +2238,9 @@
             "detail": "the hero is 7.4 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2237,13 +2256,13 @@
       }
     },
     "fr": {
-      "hash8": "f6b71c16",
-      "vdtHash": "484b7705c4cdf2e7f5b3f4a48deeacb2ff9aef5a",
+      "hash8": "60a4c17c",
+      "vdtHash": "4e6aa6f429aacb59349ef9f5abceb00c1bacdc06",
       "timings": {
-        "importMs": 462,
-        "fontsMs": 56,
-        "buildMs": 66,
-        "totalMs": 1323,
+        "importMs": 1241,
+        "fontsMs": 118,
+        "buildMs": 75,
+        "totalMs": 2669,
         "builds": 1
       },
       "specimen": {
@@ -2275,7 +2294,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 57314,
+          "bytes": 57304,
           "alt": "Page d’ouverture 1 : Le voyage de l'eau."
         },
         {
@@ -2286,7 +2305,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 48988,
+          "bytes": 48972,
           "alt": "Page 2."
         }
       ],
@@ -2314,16 +2333,16 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 30610,
+        "bytes": 29180,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29645,
+        "bytes": 29652,
         "chapters": [
           {
             "pages": 2,
-            "hash": "0ac6d7f88a1b5eb4",
+            "hash": "fa411f405441ffa0",
             "lines": "74db4aebcb48ce89"
           }
         ]
@@ -2532,6 +2551,16 @@
             "detail": "the hero is 7.5 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: fr, en, es, ca, de, it, pt, zh, ja, ar"
@@ -2545,13 +2574,13 @@
       }
     },
     "de": {
-      "hash8": "8572bc36",
-      "vdtHash": "01a4a180202fe32e0ee687695ad6e672b7bc40b4",
+      "hash8": "3fa0c4f4",
+      "vdtHash": "134a32df627c2da71313b2695a518f30bc5110a6",
       "timings": {
-        "importMs": 217,
-        "fontsMs": 101,
-        "buildMs": 69,
-        "totalMs": 1143,
+        "importMs": 1380,
+        "fontsMs": 389,
+        "buildMs": 77,
+        "totalMs": 3081,
         "builds": 1
       },
       "specimen": {
@@ -2594,7 +2623,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47902,
+          "bytes": 47886,
           "alt": "Seite 2."
         }
       ],
@@ -2622,16 +2651,16 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 30599,
+        "bytes": 29153,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 30752,
+        "bytes": 30753,
         "chapters": [
           {
             "pages": 2,
-            "hash": "e97382570e0e9669",
+            "hash": "60c92e26ecaca816",
             "lines": "04785653094c5aa7"
           }
         ]
@@ -2840,6 +2869,16 @@
             "detail": "the hero is 7.9 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: de, en, es, ca, fr, it, pt, zh, ja, ar"
@@ -2853,13 +2892,13 @@
       }
     },
     "it": {
-      "hash8": "c767a5e5",
-      "vdtHash": "68a75fb2469952d91e241539d4da2e94f016162c",
+      "hash8": "c2b562d8",
+      "vdtHash": "8af52f8065fc2828be330908cbc681f6c288dcdc",
       "timings": {
-        "importMs": 410,
-        "fontsMs": 69,
-        "buildMs": 72,
-        "totalMs": 1187,
+        "importMs": 1650,
+        "fontsMs": 127,
+        "buildMs": 89,
+        "totalMs": 3072,
         "builds": 1
       },
       "specimen": {
@@ -2891,7 +2930,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 56554,
+          "bytes": 56572,
           "alt": "Pagina d’apertura 1: Il viaggio dell'acqua."
         },
         {
@@ -2902,7 +2941,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 46630,
+          "bytes": 46640,
           "alt": "Pagina 2."
         }
       ],
@@ -2930,16 +2969,16 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 29295,
+        "bytes": 27910,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29747,
+        "bytes": 29748,
         "chapters": [
           {
             "pages": 2,
-            "hash": "7f17adc7850b8ffd",
+            "hash": "ccbc7c9317aeb36d",
             "lines": "4c661188722749b2"
           }
         ]
@@ -3156,6 +3195,11 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 7.6 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "vdt",

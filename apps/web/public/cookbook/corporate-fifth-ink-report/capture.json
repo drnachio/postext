@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "corporate-fifth-ink-report",
-  "sourceHash": "ea7ed702b924c4587276894f91f7a59be691b6af50f4fb2be858437dff9e108c",
+  "sourceHash": "77e767d7fc38d68399f89c893258ec41bcc448dd1caac8b944a1a386dc4adfbf",
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.78",
-  "capturedAt": "2026-11-13T17:05:18.066Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:47.722Z",
   "variants": {
     "en": {
-      "hash8": "d113be61",
-      "vdtHash": "589bb8a0c497a42fea1209366b72a4b850f37677",
+      "hash8": "1bb17b20",
+      "vdtHash": "4798e121fcd05f6acbaaa314981517ef906f9c64",
       "timings": {
-        "importMs": 1258,
-        "fontsMs": 294,
-        "buildMs": 145,
-        "totalMs": 2693,
+        "importMs": 942,
+        "fontsMs": 611,
+        "buildMs": 127,
+        "totalMs": 3647,
         "builds": 1
       },
       "specimen": {
@@ -61,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 128544,
+          "bytes": 128550,
           "alt": "Opening page 2: A river given room. Inés Barrera, director."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106892,
+          "bytes": 106864,
           "alt": "Opening page 3: Work along the river. Table 1. The year’s projects. · Figure 1. River bank restored each year, in kilometres: ⁤ done and ⁤ planned."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 99236,
+          "bytes": 99242,
           "alt": "Opening page 5: Cleaner water. A monthly water sample at the Fuentelsaz gauge. · Table 2. Nitrate and dissolved oxygen at the nine stations, in milligrams a litre."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 69782,
+          "bytes": 69786,
           "alt": "Opening page 6: Accounts. Table 3. Income and spending, in thousands of euros. · Figure 2. Where each euro we spent went in 2025."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 111704,
+          "bytes": 111700,
           "alt": "Opening page 7: With thanks. A kingfisher on a willow at Valtierra, one of those planted in 2019."
         },
         {
@@ -167,7 +167,7 @@
       },
       "pdf": {
         "file": "corporate-fifth-ink-report.pdf",
-        "bytes": 1092866,
+        "bytes": 1086285,
         "pages": 8
       },
       "sandbox": {
@@ -176,7 +176,7 @@
         "chapters": [
           {
             "pages": 8,
-            "hash": "1e65d8e464f8c5c4",
+            "hash": "a3ee97c3acf3b8e5",
             "lines": "9bd9b40e12b4b4b4"
           }
         ]
@@ -471,6 +471,16 @@
             "detail": "3 of 92 justified lines (3.3 %) stretch past 2× (worst 2.21×); loosest: p. 2 2.21× “year running, dissolved oxygen in August stayed”, p. 6 2.14× “The accounts were audited by an independent”, p. 3 2.13× “Volunteers planted 41,000 trees and shrubs in 46”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -484,13 +494,13 @@
       }
     },
     "es": {
-      "hash8": "aec18c8a",
-      "vdtHash": "1ba00f4a7db5ae63d734753f1cf011ab6bc0552c",
+      "hash8": "52658850",
+      "vdtHash": "1d0f23dc8ad657dfe7c9629b45885ce206c3752e",
       "timings": {
-        "importMs": 1259,
-        "fontsMs": 295,
-        "buildMs": 159,
-        "totalMs": 2696,
+        "importMs": 947,
+        "fontsMs": 97,
+        "buildMs": 116,
+        "totalMs": 2189,
         "builds": 1
       },
       "specimen": {
@@ -545,7 +555,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106386,
+          "bytes": 106328,
           "alt": "Página de apertura 3: Trabajo a lo largo del río. Tabla 1. Los proyectos del año. · Figura 1. Orilla restaurada cada año, en kilómetros: ⁤ hecha y ⁤ prevista."
         },
         {
@@ -567,7 +577,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 104252,
+          "bytes": 104246,
           "alt": "Página de apertura 5: Agua más limpia. Una muestra mensual de agua en la estación de Fuentelsaz. · Tabla 2. Nitrato y oxígeno disuelto en las nueve estaciones, en miligramos por litro."
         },
         {
@@ -578,7 +588,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 71790,
+          "bytes": 71822,
           "alt": "Página de apertura 6: Cuentas. Tabla 3. Ingresos y gastos, en miles de euros. · Figura 2. A qué fue cada euro que gastamos en 2025."
         },
         {
@@ -589,7 +599,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 110364,
+          "bytes": 110368,
           "alt": "Página de apertura 7: Gracias. Un martín pescador en un sauce de Valtierra, de los plantados en 2019."
         },
         {
@@ -640,7 +650,7 @@
       },
       "pdf": {
         "file": "corporate-fifth-ink-report.pdf",
-        "bytes": 1096621,
+        "bytes": 1088825,
         "pages": 8
       },
       "sandbox": {
@@ -649,7 +659,7 @@
         "chapters": [
           {
             "pages": 8,
-            "hash": "348916576581427b",
+            "hash": "deb224fd9c8d7917",
             "lines": "d22294a5677ba34f"
           }
         ]
@@ -938,6 +948,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

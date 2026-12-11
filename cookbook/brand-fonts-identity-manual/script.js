@@ -3,8 +3,8 @@
 // Code: MIT · Text and drawings: original (CC BY 4.0) · Metro de Alba is a fictional network
 // Fonts: Public Sans, Big Shoulders Display, Spline Sans Mono (OFL 1.1) · Needs postext ≥ 1.25.0
 import {
-  buildDocument, renderPageToCanvas, registerResourceImage, defaultResourceTypes, setCellBackground,
-  createBundle,
+  buildDocument, prepareFonts, registerFontBytes, renderPageToCanvas, registerResourceImage,
+  defaultResourceTypes, setCellBackground, createBundle,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -24,12 +24,14 @@ const brandFaces = () => Object.entries(FONTS).flatMap(([family, specs]) => spec
 }));
 const fontFiles = new Map(); // fileId → the WOFF2 bytes, fetched once
 
-// 1 · Layout measures with document.fonts: register every face before the first build.
+// 1 · Layout measures from the font files the engine holds, the canvas paints with
+// document.fonts: give both every face before the first build.
 async function loadBrandFonts() {
   await Promise.all(brandFaces().map(async ({ family, weight, style, fileId }) => {
     const res = await fetch(FONT_URL({ family, weight, style }));
     if (!res.ok) throw new Error(`No file for ${family} ${weight} ${style}`);
     fontFiles.set(fileId, new Uint8Array(await res.arrayBuffer()));
+    registerFontBytes(family, weight, style, fontFiles.get(fileId));
     const face = new FontFace(family, fontFiles.get(fileId), { weight: `${weight}`, style });
     document.fonts.add(await face.load());
   }));
@@ -356,6 +358,7 @@ const FONTS = {
 // #region build: the brand's faces first, then the pages, then a PDF from the same bytes
 await loadBrandFonts(); // the answer, step 1
 for (const [fileId, markup] of Object.entries(ART)) await loadSvg(fileId, markup);
+await prepareFonts({ markdown, resources }, config()); // measure from the registered files
 const doc = buildDocument({ markdown, resources }, config());
 showPages(doc, { title: 'Metro de Alba · Identity manual' });
 offerPdf(() => renderToPdf(doc, { fontProvider: brandFontProvider, resourceBytes: imageBytes }),

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "appendices-in-two-columns",
-  "sourceHash": "39cbbc0312f4969d7be22737d7fe8bd62fecf22b1015f9f63c5e29a1a2922101",
+  "sourceHash": "a39f9ba0d46df4a25fd281eff64033ff6a42d7e0561e79e55bbcfe1d2e43ddd3",
   "engine": {
-    "postext": "1.79.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "157.0.8103.78",
-  "capturedAt": "2026-11-12T20:55:56.400Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:37.418Z",
   "variants": {
     "en": {
-      "hash8": "a5470155",
-      "vdtHash": "165775993139676126dea54476787e5c4bb87553",
+      "hash8": "9348ec23",
+      "vdtHash": "0fe8bc579102c2fb4a648c879baf8b3679d267e2",
       "timings": {
-        "importMs": 40347,
-        "fontsMs": 2542,
-        "buildMs": 315,
-        "totalMs": 49935,
+        "importMs": 2604,
+        "fontsMs": 580,
+        "buildMs": 101,
+        "totalMs": 4449,
         "builds": 1
       },
       "specimen": {
@@ -59,7 +59,7 @@
           "h": 1467,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 115794,
+          "bytes": 115818,
           "alt": "Opening page 2: Choosing the ground."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1467,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 111806,
+          "bytes": 111756,
           "alt": "Opening page 4: Rootstocks and spacing."
         },
         {
@@ -92,7 +92,7 @@
           "h": 1467,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 131512,
+          "bytes": 131480,
           "alt": "Opening page 7: Appendix A · Rootstocks at a glance."
         },
         {
@@ -103,7 +103,7 @@
           "h": 1467,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 130022,
+          "bytes": 129982,
           "alt": "Opening page 8: Appendix B · The orchard year."
         },
         {
@@ -125,7 +125,7 @@
           "h": 1467,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 92276,
+          "bytes": 92308,
           "alt": "Opening page 10: The valley in March."
         }
       ],
@@ -169,26 +169,26 @@
       },
       "sandbox": {
         "file": "appendices-in-two-columns.postext",
-        "bytes": 31591,
+        "bytes": 31566,
         "chapters": [
           {
             "pages": 3,
-            "hash": "d53af64305de37db",
+            "hash": "856d0f45adca2ef1",
             "lines": "0790bad15ace3241"
           },
           {
             "pages": 2,
-            "hash": "1edbc51f26213825",
+            "hash": "6a14e3414d0820ff",
             "lines": "70a28e3efb2cf612"
           },
           {
             "pages": 2,
-            "hash": "c7881900fad90628",
+            "hash": "62df8ac851d9f7f8",
             "lines": "f8c6f66c8c6b9408"
           },
           {
             "pages": 1,
-            "hash": "709f5b204bc02238",
+            "hash": "29c2efae0e9b8356",
             "lines": "4037d1d9e867aed1"
           },
           {
@@ -198,7 +198,7 @@
           },
           {
             "pages": 1,
-            "hash": "3de92b2cd9add368",
+            "hash": "1fc069f91b27a129",
             "lines": "ebe8c51523d865fb"
           }
         ]
@@ -401,14 +401,19 @@
         },
         "findings": [
           {
-            "check": "C21",
-            "severity": "warn",
-            "detail": "the pen took 49.9 s to finish (warning at 30 s)"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 7 −10‰ “Antonovka seedling. Full size and the hardiest o…”, p. 9 −5‰ “Honeycrisp. Minnesota, released in 1991. Very cr…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -424,13 +429,13 @@
       }
     },
     "es": {
-      "hash8": "d54c099b",
-      "vdtHash": "b25eb26ccdac2e18235380a37f982cf769d68015",
+      "hash8": "9286c6b6",
+      "vdtHash": "1d754073d9e106f015b1089042749430d6e50139",
       "timings": {
-        "importMs": 38802,
-        "fontsMs": 1276,
-        "buildMs": 322,
-        "totalMs": 47137,
+        "importMs": 2972,
+        "fontsMs": 228,
+        "buildMs": 112,
+        "totalMs": 4235,
         "builds": 1
       },
       "specimen": {
@@ -473,7 +478,7 @@
           "h": 1467,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117056,
+          "bytes": 117058,
           "alt": "Página de apertura 2: Elegir el terreno."
         },
         {
@@ -484,7 +489,7 @@
           "h": 1467,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 121090,
+          "bytes": 121050,
           "alt": "Página de apertura 4: Patrones y marcos de plantación."
         },
         {
@@ -506,7 +511,7 @@
           "h": 1467,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 149206,
+          "bytes": 149170,
           "alt": "Página de apertura 7: Apéndice A · Los patrones de un vistazo."
         },
         {
@@ -517,7 +522,7 @@
           "h": 1467,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 148346,
+          "bytes": 148384,
           "alt": "Página de apertura 8: Apéndice B · El año en el huerto."
         },
         {
@@ -539,7 +544,7 @@
           "h": 1467,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 100518,
+          "bytes": 100466,
           "alt": "Página de apertura 10: El valle en marzo."
         }
       ],
@@ -583,26 +588,26 @@
       },
       "sandbox": {
         "file": "appendices-in-two-columns.postext",
-        "bytes": 33008,
+        "bytes": 33003,
         "chapters": [
           {
             "pages": 3,
-            "hash": "027f36c40d14583e",
+            "hash": "8cf79745f222dd95",
             "lines": "144c0c2c77014be6"
           },
           {
             "pages": 2,
-            "hash": "247ffd87630c845f",
+            "hash": "e7d1e207d44174bf",
             "lines": "a01e01e883c8812e"
           },
           {
             "pages": 2,
-            "hash": "8a32f4d768a786cb",
+            "hash": "814d4b3a545410ce",
             "lines": "b1b5f79258539da8"
           },
           {
             "pages": 1,
-            "hash": "c1ec1938af820798",
+            "hash": "24ede956eae8cf26",
             "lines": "9e211d939114db39"
           },
           {
@@ -612,7 +617,7 @@
           },
           {
             "pages": 1,
-            "hash": "4ec1e61cbd607204",
+            "hash": "fcb8991709f80e35",
             "lines": "8b14c42f87964e27"
           }
         ]
@@ -815,14 +820,19 @@
         },
         "findings": [
           {
-            "check": "C21",
-            "severity": "warn",
-            "detail": "the pen took 47.1 s to finish (warning at 30 s)"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 7 −10‰ “Las alturas son las de un árbol adulto en un sue…”, p. 7 −10‰ “M25. Muy vigoroso, seis metros y más: un árbol d…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-official-document",
-  "sourceHash": "1c14187715b82d7b7356f0f92056c77597d5f003ef06b9c4b55e5b2b6d25fe59",
+  "sourceHash": "4b7e72691b94b43c7bb801959dfe6881b9158055cb35dd546442a1b5697fa3a0",
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.119.1",
+    "postextPdf": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-10-31T16:47:29.307Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:39:44.328Z",
   "variants": {
     "en": {
-      "hash8": "c72e9970",
-      "vdtHash": "80d8a526f7da634513bcf335a6e1537e7fa4f2f7",
+      "hash8": "30a06a4e",
+      "vdtHash": "3a42b718a21b41702aac81640e19b67571f2e4b0",
       "timings": {
-        "importMs": 1361,
-        "fontsMs": 489,
-        "buildMs": 63,
-        "totalMs": 2604,
+        "importMs": 1566,
+        "fontsMs": 1787,
+        "buildMs": 78,
+        "totalMs": 4710,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 56428,
+          "bytes": 56410,
           "alt": "Opening page 1: 示例市出版协会关于举办 2026年中文排版实务培训班的 通知."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72782,
+          "bytes": 72810,
           "alt": "Page 2: 二、培训地点."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50208,
+          "bytes": 50200,
           "alt": "Page 3: 五、报名办法."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 46456,
+          "bytes": 46462,
           "alt": "Opening page 4: 培训日程安排."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "chinese-official-document.pdf",
-        "bytes": 127318,
+        "bytes": 126292,
         "pages": 4
       },
       "sandbox": {
         "file": "chinese-official-document.postext",
-        "bytes": 22605,
+        "bytes": 22633,
         "folio": "f2e4b92d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "8b1569b162b4e0bf",
+            "hash": "2d01336f0ab6df35",
             "lines": "d961d53bdeef3869"
           }
         ]
@@ -369,7 +369,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -385,13 +390,13 @@
       }
     },
     "es": {
-      "hash8": "cc8d19f6",
-      "vdtHash": "2dcc65ad799e08155e5c0b6dd70622f5e28c1808",
+      "hash8": "78460ce1",
+      "vdtHash": "327d6dde9628c1296c9dd4d48379969f00dda969",
       "timings": {
-        "importMs": 2720,
-        "fontsMs": 435,
-        "buildMs": 62,
-        "totalMs": 4160,
+        "importMs": 1035,
+        "fontsMs": 2487,
+        "buildMs": 103,
+        "totalMs": 4919,
         "builds": 1
       },
       "specimen": {
@@ -424,7 +429,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 56588,
+          "bytes": 56582,
           "alt": "Página de apertura 1: 示例市出版协会关于举办 2026年中文排版实务培训班的 通知."
         },
         {
@@ -435,7 +440,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72950,
+          "bytes": 73030,
           "alt": "Página 2: 二、培训地点."
         },
         {
@@ -446,7 +451,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50362,
+          "bytes": 50390,
           "alt": "Página 3: 五、报名办法."
         },
         {
@@ -457,7 +462,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 46454,
+          "bytes": 46480,
           "alt": "Página de apertura 4: 培训日程安排."
         }
       ],
@@ -489,17 +494,17 @@
       },
       "pdf": {
         "file": "chinese-official-document.pdf",
-        "bytes": 127587,
+        "bytes": 126560,
         "pages": 4
       },
       "sandbox": {
         "file": "chinese-official-document.postext",
-        "bytes": 22626,
+        "bytes": 22642,
         "folio": "f2e4b92d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "194d28551d46a651",
+            "hash": "b484b82531a7378f",
             "lines": "a1e32e15f2bbd2bb"
           }
         ]
@@ -743,7 +748,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 156.0.8078.76, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

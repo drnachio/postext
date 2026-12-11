@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "self-checking-course-module",
-  "sourceHash": "d53fbbe6c034cb398dc448ffa027b7eb95de7c7dbced06c4785e1f7e1f5d39f7",
+  "sourceHash": "2b46ec1d09dad99555bf76d61ca4e4dec5b638a8f65409592ded52d6746b3235",
   "engine": {
-    "postext": "1.65.0",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "156.0.8078.76",
-  "capturedAt": "2026-11-01T09:45:23.893Z",
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:06.323Z",
   "variants": {
     "en": {
-      "hash8": "4bb23622",
-      "vdtHash": "051a941af72219eb702887435e3c13efd9716469",
+      "hash8": "b4f2ccb2",
+      "vdtHash": "b38691e12785e7d8146e947defa0be67cfb0c21d",
       "timings": {
-        "importMs": 2592,
-        "fontsMs": 60,
-        "buildMs": 120,
-        "totalMs": 4513,
+        "importMs": 2915,
+        "fontsMs": 30,
+        "buildMs": 91,
+        "totalMs": 4980,
         "builds": 1
       },
       "specimen": {
@@ -48,7 +48,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183890,
+          "bytes": 183860,
           "alt": "Opening page 1: Earthquakes."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151842,
+          "bytes": 151778,
           "alt": "Page 2: Waves through the Earth."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1420,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 93748,
+          "bytes": 93768,
           "alt": "Page 4: Module test."
         }
       ],
@@ -118,7 +118,7 @@
         "chapters": [
           {
             "pages": 4,
-            "hash": "f27537a53b71d199",
+            "hash": "dedff671fc81fb89",
             "lines": "c3dd1565be716c61"
           }
         ]
@@ -411,6 +411,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -424,13 +434,13 @@
       }
     },
     "es": {
-      "hash8": "3dc98881",
-      "vdtHash": "037ae8f32d61e942191b8d3becaf5269dd7b6737",
+      "hash8": "cc0ac186",
+      "vdtHash": "2c07ccea07a0d7c539375e4419c482ab2a0621c3",
       "timings": {
-        "importMs": 3119,
-        "fontsMs": 63,
-        "buildMs": 158,
-        "totalMs": 5118,
+        "importMs": 1951,
+        "fontsMs": 34,
+        "buildMs": 129,
+        "totalMs": 3421,
         "builds": 1
       },
       "specimen": {
@@ -462,7 +472,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183610,
+          "bytes": 183568,
           "alt": "Página de apertura 1: Terremotos."
         },
         {
@@ -473,7 +483,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 143480,
+          "bytes": 143420,
           "alt": "Página 2: Ondas a través de la Tierra."
         },
         {
@@ -484,7 +494,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 91676,
+          "bytes": 91664,
           "alt": "Página 3: Práctica."
         },
         {
@@ -495,7 +505,7 @@
           "h": 1420,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 95600,
+          "bytes": 95592,
           "alt": "Página 4: Examen del módulo."
         }
       ],
@@ -527,12 +537,12 @@
       },
       "sandbox": {
         "file": "self-checking-course-module.postext",
-        "bytes": 274308,
+        "bytes": 274309,
         "folio": "c123713b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "7df4f144958ce922",
+            "hash": "ec57e42334d5853f",
             "lines": "1ba2aa725ab33eaa"
           }
         ]
@@ -824,6 +834,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

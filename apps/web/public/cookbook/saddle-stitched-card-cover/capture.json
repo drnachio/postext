@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "saddle-stitched-card-cover",
-  "sourceHash": "29ffcaac3dac54e7d240e39bf3d1e7464328580a1f8a84025a2e3f0211051a31",
+  "sourceHash": "5c5df4b88727fe000c575b4a960bde99ad791ea697085407e095421c7550b474",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:40:58.482Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:51:29.983Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:04.679Z",
   "variants": {
     "en": {
-      "hash8": "544dc295",
-      "vdtHash": "6ad28a26692d724bcc10ec516f01c6a0757409a9",
+      "hash8": "4bf89178",
+      "vdtHash": "aa1b2a6edda150f56bb93d8cd8a4419cd1392774",
       "timings": {
-        "importMs": 228,
-        "fontsMs": 3,
-        "buildMs": 50,
-        "totalMs": 1024,
+        "importMs": 1277,
+        "fontsMs": 8,
+        "buildMs": 114,
+        "totalMs": 3554,
         "builds": 1
       },
       "specimen": {
@@ -64,7 +59,7 @@
           "h": 1429,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 56970,
+          "bytes": 56996,
           "alt": "Opening page 2: In this issue."
         },
         {
@@ -75,7 +70,7 @@
           "h": 1429,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 119996,
+          "bytes": 120090,
           "alt": "Opening page 3: The dunlin come back."
         },
         {
@@ -86,7 +81,7 @@
           "h": 1429,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 103984,
+          "bytes": 104058,
           "alt": "Page 4: How to see them."
         },
         {
@@ -97,7 +92,7 @@
           "h": 1429,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 89024,
+          "bytes": 88952,
           "alt": "Opening page 5: The last boatbuilder."
         },
         {
@@ -108,7 +103,7 @@
           "h": 1429,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 60308,
+          "bytes": 60326,
           "alt": "Opening page 6: Tide table."
         },
         {
@@ -119,7 +114,7 @@
           "h": 1429,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 45406,
+          "bytes": 45428,
           "alt": "Opening page 7: Join us."
         },
         {
@@ -130,7 +125,7 @@
           "h": 1429,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 7530,
+          "bytes": 7524,
           "alt": "Opening page 8: Low Tide."
         }
       ],
@@ -170,13 +165,13 @@
       },
       "sandbox": {
         "file": "saddle-stitched-card-cover.postext",
-        "bytes": 11636,
+        "bytes": 11526,
         "folio": "0753e69b",
         "chapters": [
           {
             "pages": 8,
-            "hash": "6930859c2f38d37c",
-            "lines": "59d151e57a9ad1c5"
+            "hash": "3fe83289ef2fe58f",
+            "lines": "c60f069180cf1ced"
           }
         ]
       },
@@ -383,7 +378,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }

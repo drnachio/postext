@@ -1,27 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "paper-swatch-book",
-  "sourceHash": "26993935f33275da04080b6bfdda70937a7eee16da07b27f9099cd30ccd49f6a",
+  "sourceHash": "91b7b6dfa2099ed52dd0754441c8ded6b3377723ee5171802add5efe727fe921",
   "engine": {
-    "postext": "1.57.1",
+    "postext": "1.119.1",
     "source": "npm"
   },
-  "chrome": "155.0.8059.85",
-  "capturedAt": "2026-10-23T07:39:33.916Z",
-  "verified": {
-    "postext": "1.65.0",
-    "chrome": "156.0.8078.76",
-    "at": "2026-10-31T16:50:38.339Z"
-  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T10:40:01.590Z",
   "variants": {
     "en": {
-      "hash8": "15e16e30",
-      "vdtHash": "f42700b73e71ba6b2b731760fd001dbfce977673",
+      "hash8": "66141eca",
+      "vdtHash": "c40a967272adfa099768beb2eeffd01b5aea06f5",
       "timings": {
-        "importMs": 245,
-        "fontsMs": 3,
-        "buildMs": 59,
-        "totalMs": 966,
+        "importMs": 512,
+        "fontsMs": 8,
+        "buildMs": 58,
+        "totalMs": 1409,
         "builds": 1
       },
       "specimen": {
@@ -54,7 +49,7 @@
           "h": 1467,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 22838,
+          "bytes": 22836,
           "alt": "Opening page 1: The Stock Book."
         },
         {
@@ -65,7 +60,7 @@
           "h": 1467,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 93098,
+          "bytes": 93066,
           "alt": "Opening page 2: How to use this book."
         },
         {
@@ -76,7 +71,7 @@
           "h": 1467,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 59240,
+          "bytes": 59260,
           "alt": "Opening page 3: Book Wove, Natural."
         },
         {
@@ -87,7 +82,7 @@
           "h": 1467,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 77652,
+          "bytes": 77666,
           "alt": "Page 4: SPECIMEN."
         },
         {
@@ -98,7 +93,7 @@
           "h": 1467,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 64656,
+          "bytes": 64596,
           "alt": "Opening page 5: Laid Writing, White."
         },
         {
@@ -109,7 +104,7 @@
           "h": 1467,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 68168,
+          "bytes": 68166,
           "alt": "Page 6: SPECIMEN."
         },
         {
@@ -120,7 +115,7 @@
           "h": 1467,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 65776,
+          "bytes": 65804,
           "alt": "Opening page 7: Art Gloss, Bright White."
         },
         {
@@ -131,7 +126,7 @@
           "h": 1467,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 67324,
+          "bytes": 67302,
           "alt": "Page 8: SPECIMEN."
         },
         {
@@ -142,7 +137,7 @@
           "h": 1467,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 66398,
+          "bytes": 66380,
           "alt": "Opening page 9: India Bible, Opaque."
         },
         {
@@ -153,7 +148,7 @@
           "h": 1467,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 46172,
+          "bytes": 46176,
           "alt": "Page 10: SPECIMEN."
         },
         {
@@ -164,7 +159,7 @@
           "h": 1467,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 48008,
+          "bytes": 47988,
           "alt": "Opening page 11: Ordering."
         },
         {
@@ -175,7 +170,7 @@
           "h": 1467,
           "file": "p12.webp",
           "strip": "p12.s.webp",
-          "bytes": 10090,
+          "bytes": 10054,
           "alt": "Opening page 12: Harwell & Daughters."
         }
       ],
@@ -223,12 +218,12 @@
       },
       "sandbox": {
         "file": "paper-swatch-book.postext",
-        "bytes": 30828,
+        "bytes": 30017,
         "folio": "c0edc776",
         "chapters": [
           {
             "pages": 12,
-            "hash": "d96110b20fcefcfa",
+            "hash": "4f1a41f6a5e190c6",
             "lines": "f85c14f8c3fbfc98"
           }
         ]
@@ -449,7 +444,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 155.0.8059.85, the committed capture used 154.0.8037.98: pixels may differ"
+            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
