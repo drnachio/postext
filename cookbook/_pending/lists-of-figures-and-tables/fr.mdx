@@ -1,0 +1,75 @@
+---
+title: "Une liste des figures et une liste des tableaux"
+summary: "Un :::toc{of=\"figure\"} et un :::toc{of=\"table\"} listent chaque ressource citée avec son numéro, une légende courte et la page où elle a été placée."
+plain: "Un petit guide de terrain illustré, avec une page qui liste ses images et ses tableaux, chacun avec son numéro, un titre court et la page où le trouver."
+description: "Un guide de terrain du marais salé dont les listes des figures et des tableaux viennent des ressources citées, avec des légendes courtes et la page de chacune."
+question: "Comment imprimer les listes des figures et des tableaux, avec des légendes courtes et les bonnes pages ?"
+aliases: ["liste des figures", "liste des tableaux", "table des illustrations", "table des figures", "légende courte", "listCaption", "toc of", "guide de terrain", "list of figures"]
+pageNotes: { "2": "La liste des figures, groupée sous les titres des trois chapitres, et sous elle la liste des tableaux ; chaque entrée porte son numéro dans le vert d’accent, une légende courte, des points de conduite et le numéro de page.", "3": "Le chapitre 1 s’ouvre sous un bandeau vert pâle ; la coupe du marais, Figure 1.1, se trouve en pied de page avec sa longue légende." }
+---
+
+## Ce que vous allez composer
+
+*The Salt Marsh*, un guide de terrain de 10 pages au format A5, tiré d’une collection imaginaire de livrets de nature. Une peinture du marais au crépuscule occupe le haut de la page de titre, avec la table des matières en dessous ; la page en regard porte la liste des figures et la liste des tableaux. Suivent trois courts chapitres, sur les zones d’un marais salé, ses plantes et ses limicoles, avec cinq aquarelles et trois tableaux qui flottent jusqu’aux pages où le texte les cite. Les listes sont construites à partir de ces ressources, pas tapées à la main : chaque ligne donne le numéro, une légende raccourcie pour la liste et la page où l’image ou le tableau a été placé, souvent différente de la page qui le cite. Dans le PDF, chaque ligne est un lien.
+
+## Préparation
+
+### 1 · Une légende courte pour la liste, gardée dans le contenu
+
+<Excerpt region="figures" />
+
+La légende d’une figure peut compter trois phrases, et une liste des figures n’en veut qu’une ligne. `listCaption` garde la forme courte que les listes impriment, tandis que la page conserve la légende complète ([listes de figures et de tableaux](/fr/docs/configuration-notes-references#listes-de-figures-et-de-tableaux)). La figure 1.1 en a une. Les autres n’en ont pas, et la liste prend donc leur première phrase, parce que `toc.lists.figure.caption` vaut `'sentence'` dans la [réponse courte](#la-réponse-courte). La peinture de la page de titre est aussi une ressource, mais aucun texte ne la cite, si bien qu’elle n’a pas de numéro et qu’aucune liste ne l’imprime.
+
+### 2 · Les tableaux sont des ressources, comme les figures
+
+<Excerpt region="tables" />
+
+Une liste des tableaux lit les mêmes ressources qu’une liste des figures, filtrées par type ; les tableaux sont donc des ressources de tableau Postext, saisies en TSV dans le fichier de contenu et numérotées par chapitre selon le modèle `{h1}.{n}` du type `table`. Leurs légendes se placent au-dessus d’eux, par un réglage du type, et la liste imprime la légende sans la note qui suit le tableau. Dans la liste, `label="prefixed"` place *Table 1.1* dans la colonne des numéros, qui demande pour cela les 15 mm de `numberWidth` de `toc.lists.table`.
+
+### 3 · Les pages liminaires restent hors du compte
+
+<Excerpt region="pages" />
+
+La table des matières, la liste des figures et la liste des tableaux sont des titres de niveau 1, et leurs styles doivent donc défaire ce que fait le niveau 1 : `numbered: false` les empêche de faire avancer le compteur de chapitres, ce qui ferait de la première figure la 4.1, et `toc: false` les tient hors de la table des matières. Elles n’ont ni titres courants ni ouverture. La liste des tableaux suit la liste des figures sur la même page parce que `front-next` supprime le saut de page.
+
+### 4 · Les numéros de page viennent de la mise en page finie
+
+<Excerpt region="build" />
+
+Une ligne de liste donne la page où la ressource a été placée, et ne peut donc être remplie qu’une fois les flottants installés. `buildDocument` remet le livret en page jusqu’à ce qu’aucun numéro de page de la table des matières ni des listes ne change plus : la figure 1.2 est citée page 4 et imprimée page 5, et la liste indique 5. `renderToPdf` fait de chaque ligne un lien vers sa figure ou son tableau, et un PDF balisé écrit chaque liste comme une table des matières à part entière.
+
+## Variantes
+
+### Fusionner figures et tableaux en une seule liste
+
+`of` accepte une liste séparée par des virgules : les lignes restent dans l’ordre de lecture, chacune avec le numéro de son type.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Imprimer les légendes entières
+
+Sans `caption: 'sentence'`, une figure sans `listCaption` imprime sa légende entière dans la liste, ce qui convient à un livre dont les légendes tiennent sur une ligne.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Écrire la légende courte dans le Markdown
+
+Une figure posée avec un bloc `:::figure` prend sa légende courte dans `short` sur sa ligne de légende, ou dans `listCaption` sur le bloc.
+
+```md
+:::figure{resource="zones"}
+::caption[Un marais salé en coupe, de la vasière à la laisse de haute mer. …]{short="Les zones d’un marais salé, en coupe"}
+:::
+```
+
+## Erreurs fréquentes
+
+- Une ressource que le texte ne cite jamais ne reçoit ni numéro ni ligne dans aucune liste, comme le montre la peinture de la page de titre. Une figure attendue dans la liste et absente manque en général de son `:ref`.
+- Une ressource listée sans aucune légende imprime seulement son numéro et sa page, et la mise en page signale `listCaptionMissing` sur la ligne du `:::toc`. Une légende courte plus longue que la légende déclenche `listCaptionLonger`.
+- Les lignes de chapitre de `keep="1"` prennent la colonne des numéros du premier niveau de la table des matières, et les lignes en dessous celle de la liste, 2em et 2,5em par défaut, dans deux corps différents. Donnez aux deux le même `numberWidth` en millimètres, comme ici, sinon les titres de chapitre et les légendes commencent à des endroits différents.

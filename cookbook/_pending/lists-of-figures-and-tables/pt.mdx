@@ -1,0 +1,75 @@
+---
+title: "Uma lista de figuras e uma lista de tabelas"
+summary: "Um :::toc{of=\"figure\"} e um :::toc{of=\"table\"} listam cada recurso citado com o número, uma legenda curta e a página onde ele foi parar."
+plain: "Um pequeno guia de campo ilustrado com uma página que lista as imagens e as tabelas dele, cada uma com o número, um título curto e a página onde encontrá-la."
+description: "Um guia de campo da marisma cujas listas de figuras e de tabelas saem dos recursos citados no texto, com legendas curtas e a página onde cada um foi parar."
+question: "Como imprimo uma lista de figuras e uma lista de tabelas, com legendas curtas e os números de página certos?"
+aliases: ["lista de figuras", "lista de tabelas", "lista de ilustrações", "índice de figuras", "legenda curta", "listCaption", "toc of", "guia de campo", "list of figures"]
+pageNotes: { "2": "A lista de figuras, agrupada sob os títulos dos três capítulos, e abaixo dela a lista de tabelas; cada entrada traz o número no verde de destaque, uma legenda curta, uma linha pontilhada e o número da página.", "3": "O capítulo 1 abre sob uma faixa verde-clara; o corte da marisma, Figure 1.1, fica no pé da página com a legenda longa." }
+---
+
+## O que você vai compor
+
+*The Salt Marsh*, um guia de campo de 10 páginas em A5, de uma coleção inventada de cadernos de natureza. Uma pintura da marisma ao entardecer encabeça a folha de rosto, com o sumário embaixo; a página em frente traz a lista de figuras e a lista de tabelas. Seguem três capítulos curtos, sobre as zonas de uma marisma, suas plantas e suas aves limícolas, com cinco aquarelas e três tabelas que flutuam até as páginas onde o texto as cita. As listas são montadas a partir desses recursos, não digitadas: cada linha dá o número, uma legenda encurtada para a lista e a página onde a imagem ou a tabela foi parar, que muitas vezes não é a página que a cita. No PDF, cada linha é um link.
+
+## Preparo
+
+### 1 · Uma legenda curta para a lista, guardada no conteúdo
+
+<Excerpt region="figures" />
+
+A legenda de uma figura pode ter três frases, e uma lista de figuras pede uma linha. `listCaption` guarda a forma curta que as listas imprimem, enquanto a página mantém a legenda completa ([listas de figuras e tabelas](/pt/docs/configuration-notes-references#listas-de-figuras-e-tabelas)). A Figure 1.1 tem uma. As outras não, então a lista usa a primeira frase delas, porque `toc.lists.figure.caption` vale `'sentence'` na [resposta curta](#a-resposta-curta). A pintura da folha de rosto também é um recurso, mas nenhum texto a cita, por isso ela não tem número e nenhuma lista a imprime.
+
+### 2 · As tabelas são recursos, como as figuras
+
+<Excerpt region="tables" />
+
+Uma lista de tabelas lê os mesmos recursos que uma lista de figuras, filtrados por tipo, então as tabelas são recursos de tabela do Postext, escritas em TSV no arquivo de conteúdo e numeradas por capítulo pelo modelo `{h1}.{n}` do tipo `table`. As legendas ficam acima delas, por ajuste do tipo, e a lista imprime a legenda sem a nota que vem embaixo da tabela. Na lista, `label="prefixed"` põe *Table 1.1* na coluna do número, que por isso precisa dos 15 mm de `numberWidth` de `toc.lists.table`.
+
+### 3 · Os pré-textuais ficam fora da contagem
+
+<Excerpt region="pages" />
+
+O sumário, a lista de figuras e a lista de tabelas são títulos de nível 1, então os estilos deles precisam desfazer o que o nível 1 faz: `numbered: false` impede que avancem o contador de capítulos, o que tornaria a primeira figura a 4.1, e `toc: false` os deixa fora do sumário. Eles não têm cabeços nem abertura. A lista de tabelas segue a de figuras na mesma página porque `front-next` desliga a quebra de página.
+
+### 4 · Os números de página saem da diagramação pronta
+
+<Excerpt region="build" />
+
+Uma linha da lista dá a página onde o recurso foi colocado, por isso só pode ser preenchida depois que os flutuantes se acomodam. `buildDocument` diagrama o caderno de novo até nenhum número de página do sumário e das listas mudar mais: a Figure 1.2 é citada na página 4 e impressa na 5, e a lista diz 5. `renderToPdf` transforma cada linha num link para a figura ou a tabela, e um PDF marcado escreve cada lista como um sumário próprio.
+
+## Variações
+
+### Junte figuras e tabelas numa só lista
+
+`of` aceita uma lista separada por vírgulas: as linhas seguem a ordem de leitura, cada uma com o número do seu tipo.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Imprima as legendas inteiras
+
+Sem `caption: 'sentence'`, uma figura sem `listCaption` imprime a legenda inteira na lista, o que serve a um livro com legendas de uma linha.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Escreva a legenda curta no Markdown
+
+Uma figura composta com um bloco `:::figure` tira a legenda curta de `short` na linha da legenda, ou de `listCaption` no próprio bloco.
+
+```md
+:::figure{resource="zones"}
+::caption[Uma marisma em corte, do lodaçal à linha da preamar. …]{short="As zonas de uma marisma, em corte"}
+:::
+```
+
+## Erros comuns
+
+- Um recurso que o texto nunca cita não recebe número nem linha em nenhuma lista, como mostra a pintura da folha de rosto. Se uma figura que você espera na lista não aparece, em geral falta o `:ref` dela.
+- Um recurso listado sem nenhuma legenda imprime só o número e a página, e a diagramação acusa `listCaptionMissing` na linha do `:::toc`. Uma legenda curta mais longa que a legenda acusa `listCaptionLonger`.
+- As linhas de capítulo de `keep="1"` usam a coluna do número do primeiro nível do sumário, e as linhas abaixo usam a da lista, 2em e 2,5em por padrão, em dois corpos de letra. Dê às duas o mesmo `numberWidth` em milímetros, como aqui, ou os títulos de capítulo e as legendas começam em lugares diferentes.

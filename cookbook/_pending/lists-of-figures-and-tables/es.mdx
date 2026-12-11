@@ -1,0 +1,75 @@
+---
+title: "Un índice de figuras y un índice de tablas"
+summary: "Un :::toc{of=\"figure\"} y un :::toc{of=\"table\"} recogen cada recurso citado con su número, un pie corto y la página donde quedó."
+plain: "Una pequeña guía de campo ilustrada con una página que enumera sus dibujos y sus tablas, cada uno con su número, un título breve y la página donde se encuentra."
+description: "Una guía de campo de la marisma cuyos índices de figuras y de tablas salen de los recursos que cita el texto, con pies cortos y la página donde quedó cada uno."
+question: "¿Cómo imprimo un índice de figuras y un índice de tablas, con pies cortos y los números de página correctos?"
+aliases: ["índice de figuras", "índice de tablas", "índice de ilustraciones", "lista de figuras", "pie corto", "listCaption", "toc of", "guía de campo", "list of figures"]
+pageNotes: { "2": "El índice de figuras, agrupado bajo los títulos de los tres capítulos, y debajo el índice de tablas; cada entrada lleva su número en verde, un pie corto, una línea de puntos y el número de página.", "3": "El capítulo 1 abre bajo una banda verde pálido; el corte de la marisma, la figura 1.1, queda al pie de la página con su pie largo." }
+---
+
+## Lo que vas a componer
+
+*La marisma*, una guía de campo de 10 páginas en A5, de una colección inventada de cuadernos de naturaleza. Una pintura de la marisma al atardecer encabeza la portada, con el índice debajo; en la página de enfrente van el índice de figuras y el de tablas. Siguen tres capítulos breves, sobre las zonas de la marisma, sus plantas y sus limícolas, con cinco acuarelas y tres tablas que flotan hasta las páginas donde las cita el texto. Los índices se construyen con esos recursos, no se escriben a mano: cada línea da el número, un pie recortado para el índice y la página donde quedó la figura o la tabla, que muchas veces no es la que la cita. En el PDF, cada línea es un enlace.
+
+## Elaboración
+
+### 1 · Un pie corto para el índice, dentro del contenido
+
+<Excerpt region="figures" />
+
+El pie de una figura puede tener tres frases, y un índice de figuras pide una línea. `listCaption` guarda la forma corta que imprimen los índices, mientras la página conserva el pie completo ([listas de figuras y tablas](/es/docs/configuration-notes-references#listas-de-figuras-y-tablas)). La figura 1.1 tiene una. Las demás no, así que el índice toma su primera frase, porque `toc.lists.figure.caption` vale `'sentence'` en la [respuesta corta](#la-respuesta-corta). La pintura de la portada también es un recurso, pero ningún texto la cita, de modo que no lleva número ni sale en ningún índice.
+
+### 2 · Las tablas son recursos, como las figuras
+
+<Excerpt region="tables" />
+
+Un índice de tablas lee los mismos recursos que un índice de figuras, filtrados por tipo, así que las tablas son recursos de tabla de Postext, escritas como TSV en el archivo de contenido y numeradas por capítulo con la plantilla `{h1}.{n}` del tipo `table`. Sus pies van encima, por ajuste del tipo, y el índice imprime el pie sin la nota que va bajo la tabla. En el índice, `label="prefixed"` pone *Tabla 1.1* en la columna del número, y por eso `toc.lists.table` le da 15 mm de `numberWidth`.
+
+### 3 · Los preliminares no cuentan
+
+<Excerpt region="pages" />
+
+El índice general, el de figuras y el de tablas son títulos de nivel 1, así que sus estilos tienen que deshacer lo que hace el nivel 1: `numbered: false` evita que avancen el contador de capítulos, que convertiría la primera figura en la 4.1, y `toc: false` los deja fuera del índice. No llevan cabeceras ni apertura. El índice de tablas sigue al de figuras en la misma página porque `front-next` desactiva el salto de página.
+
+### 4 · Los números de página salen de la composición terminada
+
+<Excerpt region="build" />
+
+Una línea del índice da la página donde se colocó el recurso, así que solo puede rellenarse cuando los flotantes ya están en su sitio. `buildDocument` vuelve a componer el cuaderno hasta que ningún número de página del índice general ni de los otros dos cambia: la figura 1.2 se cita en la página 4 y se imprime en la 5, y el índice dice 5. `renderToPdf` convierte cada línea en un enlace a su figura o su tabla, y un PDF etiquetado escribe cada índice como una tabla de contenidos propia.
+
+## Variantes
+
+### Junta figuras y tablas en un solo índice
+
+`of` admite una lista separada por comas: las líneas siguen el orden de lectura, cada una con el número de su tipo.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Imprime los pies completos
+
+Sin `caption: 'sentence'`, una figura sin `listCaption` imprime su pie entero en el índice, lo que conviene a un libro con pies de una línea.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Escribe el pie corto en el Markdown
+
+Una figura compuesta con un bloque `:::figure` toma el pie corto de `short` en su línea de pie, o de `listCaption` en el propio bloque.
+
+```md
+:::figure{resource="zones"}
+::caption[Una marisma en sección, desde la llanura de fango hasta la línea de pleamar. …]{short="Las zonas de una marisma, en sección"}
+:::
+```
+
+## Errores frecuentes
+
+- Un recurso que el texto no cita nunca no recibe número ni línea en ningún índice, como se ve con la pintura de la portada. Si falta en el índice una figura que esperabas, lo normal es que le falte su `:ref`.
+- Un recurso del índice sin ningún pie imprime solo su número y su página, y la composición da el aviso `listCaptionMissing` en la línea del `:::toc`. Un pie corto más largo que el pie da `listCaptionLonger`.
+- Las líneas de capítulo de `keep="1"` toman la columna del número del primer nivel del índice general, y las líneas de debajo la del índice, de 2em y 2,5em por defecto y en dos cuerpos distintos. Dales el mismo `numberWidth` en milímetros, como aquí, o los títulos de capítulo y los pies empezarán en sitios distintos.

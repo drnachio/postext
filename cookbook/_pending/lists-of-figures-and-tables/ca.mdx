@@ -1,0 +1,75 @@
+---
+title: "Un índex de figures i un índex de taules"
+summary: "Un :::toc{of=\"figure\"} i un :::toc{of=\"table\"} recullen cada recurs citat amb el seu número, un peu curt i la pàgina on ha quedat."
+plain: "Una petita guia de camp il·lustrada amb una pàgina que enumera els seus dibuixos i les seves taules, cadascun amb el seu número, un títol breu i la pàgina on es troba."
+description: "Una guia de camp de la maresma amb índexs de figures i de taules que surten dels recursos que cita el text, amb peus curts i la pàgina on ha quedat cadascun."
+question: "Com imprimeixo un índex de figures i un índex de taules, amb peus curts i els números de pàgina correctes?"
+aliases: ["índex de figures", "índex de taules", "índex d'il·lustracions", "llista de figures", "llista de taules", "peu curt", "listCaption", "toc of", "guia de camp", "list of figures"]
+pageNotes: { "2": "L'índex de figures, agrupat sota els títols dels tres capítols, i a sota l'índex de taules; cada entrada porta el seu número en verd, un peu curt, una línia de punts i el número de pàgina.", "3": "El capítol 1 obre sota una banda verd pàl·lid; el tall de la marisma, la figura 1.1, queda al peu de la pàgina amb el seu peu llarg." }
+---
+
+## Què compondràs
+
+*La marisma*, una guia de camp de 10 pàgines en A5, d'una col·lecció inventada de quaderns de natura. Una pintura de la maresma al capvespre encapçala la portada, amb l'índex a sota; a la pàgina del davant hi ha l'índex de figures i el de taules. Segueixen tres capítols breus, sobre les zones de la maresma, les seves plantes i els seus limícoles, amb cinc aquarel·les i tres taules que floten fins a les pàgines on les cita el text. Els índexs es construeixen amb aquests recursos, no s'escriuen a mà: cada línia dona el número, un peu retallat per a l'índex i la pàgina on ha quedat la figura o la taula, que sovint no és la que la cita. Al PDF, cada línia és un enllaç.
+
+## Elaboració
+
+### 1 · Un peu curt per a l'índex, dins del contingut
+
+<Excerpt region="figures" />
+
+El peu d'una figura pot tenir tres frases, i un índex de figures demana una línia. `listCaption` guarda la forma curta que imprimeixen els índexs, mentre la pàgina conserva el peu complet ([llistes de figures i taules](/ca/docs/configuration-notes-references#llistes-de-figures-i-taules)). La figura 1.1 en té un. Les altres no, així que l'índex en pren la primera frase, perquè `toc.lists.figure.caption` val `'sentence'` a la [resposta curta](#la-resposta-curta). La pintura de la portada també és un recurs, però cap text no la cita, de manera que no porta número ni surt a cap índex.
+
+### 2 · Les taules són recursos, com les figures
+
+<Excerpt region="tables" />
+
+Un índex de taules llegeix els mateixos recursos que un índex de figures, filtrats per tipus, així que les taules són recursos de taula de Postext, escrites com a TSV al fitxer de contingut i numerades per capítol amb la plantilla `{h1}.{n}` del tipus `table`. Els seus peus van a sobre, per ajust del tipus, i l'índex imprimeix el peu sense la nota que va sota la taula. A l'índex, `label="prefixed"` posa *Tabla 1.1* a la columna del número, i per això `toc.lists.table` li dona 15 mm de `numberWidth`.
+
+### 3 · Els preliminars no compten
+
+<Excerpt region="pages" />
+
+L'índex general, el de figures i el de taules són títols de nivell 1, així que els seus estils han de desfer el que fa el nivell 1: `numbered: false` evita que facin avançar el comptador de capítols, cosa que convertiria la primera figura en la 4.1, i `toc: false` els deixa fora de l'índex. No porten capçaleres ni obertura. L'índex de taules segueix el de figures a la mateixa pàgina perquè `front-next` desactiva el salt de pàgina.
+
+### 4 · Els números de pàgina surten de la composició acabada
+
+<Excerpt region="build" />
+
+Una línia de l'índex dona la pàgina on s'ha col·locat el recurs, així que només es pot omplir quan els flotants ja són al seu lloc. `buildDocument` torna a compondre el quadern fins que cap número de pàgina de l'índex general ni dels altres dos no canvia: la figura 1.2 es cita a la pàgina 4 i s'imprimeix a la 5, i l'índex diu 5. `renderToPdf` converteix cada línia en un enllaç a la seva figura o taula, i un PDF etiquetat escriu cada índex com una taula de continguts pròpia.
+
+## Variants
+
+### Ajunta figures i taules en un sol índex
+
+`of` admet una llista separada per comes: les línies segueixen l'ordre de lectura, cadascuna amb el número del seu tipus.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Imprimeix els peus complets
+
+Sense `caption: 'sentence'`, una figura sense `listCaption` imprimeix el peu sencer a l'índex, cosa que convé a un llibre amb peus d'una línia.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Escriu el peu curt al Markdown
+
+Una figura composta amb un bloc `:::figure` pren el peu curt de `short` a la seva línia de peu, o de `listCaption` al mateix bloc.
+
+```md
+:::figure{resource="zones"}
+::caption[Una maresma en secció, des de la plana de fang fins a la línia de plenamar. …]{short="Les zones d'una maresma, en secció"}
+:::
+```
+
+## Errors freqüents
+
+- Un recurs que el text no cita mai no rep número ni línia a cap índex, com es veu amb la pintura de la portada. Si a l'índex hi falta una figura que esperaves, el més normal és que li falti el seu `:ref`.
+- Un recurs de l'índex sense cap peu imprimeix només el número i la pàgina, i la composició dona l'avís `listCaptionMissing` a la línia del `:::toc`. Un peu curt més llarg que el peu dona `listCaptionLonger`.
+- Les línies de capítol de `keep="1"` prenen la columna del número del primer nivell de l'índex general, i les de sota la de l'índex, de 2em i 2,5em per defecte i en dos cossos diferents. Dona'ls el mateix `numberWidth` en mil·límetres, com aquí, o els títols de capítol i els peus començaran en llocs diferents.

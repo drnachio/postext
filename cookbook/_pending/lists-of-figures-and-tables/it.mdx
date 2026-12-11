@@ -1,0 +1,75 @@
+---
+title: "Un elenco delle figure e un elenco delle tabelle"
+summary: "Un :::toc{of=\"figure\"} e un :::toc{of=\"table\"} elencano ogni risorsa citata con il suo numero, una didascalia breve e la pagina in cui è finita."
+plain: "Una piccola guida da campo illustrata con una pagina che elenca le sue immagini e le sue tabelle, ciascuna con il numero, un titolo breve e la pagina in cui trovarla."
+description: "Una guida da campo della palude salmastra i cui elenchi di figure e tabelle nascono dalle risorse citate, con didascalie brevi e la pagina di ciascuna."
+question: "Come stampo un elenco delle figure e uno delle tabelle, con didascalie brevi e i numeri di pagina giusti?"
+aliases: ["elenco delle figure", "elenco delle tabelle", "indice delle figure", "indice delle illustrazioni", "didascalia breve", "listCaption", "toc of", "guida da campo", "list of figures"]
+pageNotes: { "2": "L’elenco delle figure, raggruppato sotto i titoli dei tre capitoli, e sotto di esso l’elenco delle tabelle; ogni voce ha il numero nel verde d’accento, una didascalia breve, una linea di puntini e il numero di pagina.", "3": "Il capitolo 1 si apre sotto una fascia verde pallido; la sezione della palude, Figure 1.1, sta al piede della pagina con la sua didascalia lunga." }
+---
+
+## Che cosa comporrai
+
+*The Salt Marsh*, una guida da campo di 10 pagine in A5, da una collana inventata di quaderni di natura. Un dipinto della palude al tramonto apre il frontespizio, con l’indice sotto; la pagina a fronte porta l’elenco delle figure e quello delle tabelle. Seguono tre capitoli brevi, sulle zone di una palude salmastra, le sue piante e i suoi limicoli, con cinque acquerelli e tre tabelle flottanti che arrivano alle pagine in cui il testo le cita. Gli elenchi si costruiscono da quelle risorse, non si scrivono a mano: ogni riga dà il numero, una didascalia accorciata per l’elenco e la pagina in cui l’immagine o la tabella è finita, che spesso non è quella che la cita. Nel PDF ogni riga è un link.
+
+## Preparazione
+
+### 1 · Una didascalia breve per l’elenco, tenuta nel contenuto
+
+<Excerpt region="figures" />
+
+La didascalia di una figura può arrivare a tre frasi, e un elenco delle figure vuole una riga. `listCaption` conserva la forma breve che stampano gli elenchi, mentre la pagina tiene la didascalia completa ([elenchi di figure e tabelle](/it/docs/configuration-notes-references#elenchi-di-figure-e-tabelle)). Figure 1.1 ne ha una. Le altre no, quindi l’elenco prende la loro prima frase, perché `toc.lists.figure.caption` vale `'sentence'` nella [risposta breve](#la-risposta-breve). Anche il dipinto del frontespizio è una risorsa, ma nessun testo lo cita, quindi non ha numero e nessun elenco lo stampa.
+
+### 2 · Le tabelle sono risorse come le figure
+
+<Excerpt region="tables" />
+
+Un elenco delle tabelle legge le stesse risorse di un elenco delle figure, filtrate per tipo, quindi le tabelle sono risorse tabella di Postext, scritte in TSV nel file di contenuto e numerate per capitolo dal modello `{h1}.{n}` del tipo `table`. Le loro didascalie stanno sopra, per impostazione del tipo, e l’elenco stampa la didascalia senza la nota sotto la tabella. Nell’elenco, `label="prefixed"` mette *Table 1.1* nella colonna dei numeri, che per questo richiede i 15 mm di `numberWidth` di `toc.lists.table`.
+
+### 3 · Le pagine preliminari restano fuori dal conteggio
+
+<Excerpt region="pages" />
+
+L’indice, l’elenco delle figure e quello delle tabelle sono titoli di livello 1, quindi i loro stili devono annullare ciò che fa il livello 1: `numbered: false` impedisce che facciano avanzare il contatore dei capitoli, cosa che trasformerebbe la prima figura nella 4.1, e `toc: false` li tiene fuori dall’indice. Non hanno testatine né apertura. L’elenco delle tabelle segue quello delle figure sulla stessa pagina perché `front-next` disattiva l’interruzione di pagina.
+
+### 4 · I numeri di pagina vengono dall’impaginazione finita
+
+<Excerpt region="build" />
+
+Una riga dell’elenco dà la pagina in cui la risorsa è stata collocata, quindi si può compilare solo quando i flottanti hanno trovato posto. `buildDocument` reimpagina il quaderno finché nessun numero di pagina dell’indice e degli elenchi cambia più: Figure 1.2 è citata a pagina 4 e stampata a pagina 5, e l’elenco dice 5. `renderToPdf` trasforma ogni riga in un link alla sua figura o tabella, e un PDF con tag scrive ogni elenco come un indice a sé.
+
+## Varianti
+
+### Unisci figure e tabelle in un solo elenco
+
+`of` accetta un elenco separato da virgole: le righe restano in ordine di lettura, ciascuna con il numero del suo tipo.
+
+```diff
+-:::toc{of="figure" keep="1"}
++:::toc{of="figure,table" keep="1" label="prefixed"}
+```
+
+### Stampa le didascalie intere
+
+Senza `caption: 'sentence'`, una figura senza `listCaption` stampa nell’elenco la didascalia intera, cosa adatta a un libro con didascalie di una riga.
+
+```diff
+-    figure: { caption: 'sentence', fontSize: pt(9), fontWeight: 400, ...number },
++    figure: { fontSize: pt(9), fontWeight: 400, ...number },
+```
+
+### Scrivi la didascalia breve nel Markdown
+
+Una figura composta con un blocco `:::figure` prende la didascalia breve da `short` sulla sua riga di didascalia, o da `listCaption` sul blocco.
+
+```md
+:::figure{resource="zones"}
+::caption[Una palude salmastra in sezione, dalla piana fangosa alla linea dell’alta marea. …]{short="Le zone di una palude salmastra, in sezione"}
+:::
+```
+
+## Errori frequenti
+
+- Una risorsa che il testo non cita mai non riceve numero né riga in nessun elenco, come mostra il dipinto del frontespizio. Se una figura che ti aspetti nell’elenco non c’è, di solito le manca il suo `:ref`.
+- Una risorsa elencata senza alcuna didascalia stampa solo numero e pagina, e la composizione segnala `listCaptionMissing` sulla riga del `:::toc`. Una didascalia breve più lunga della didascalia segnala `listCaptionLonger`.
+- Le righe di capitolo di `keep="1"` prendono la colonna dei numeri del primo livello dell’indice e le righe sotto quella dell’elenco, 2em e 2,5em per impostazione predefinita, in due corpi diversi. Dai a entrambe lo stesso `numberWidth` in millimetri, come qui, altrimenti i titoli di capitolo e le didascalie cominciano in punti diversi.

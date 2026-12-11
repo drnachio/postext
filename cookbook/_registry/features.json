@@ -15290,6 +15290,77 @@
       ]
     }
   },
+  "resource-lists": {
+    "label": {
+      "en": "Lists of figures and tables",
+      "es": "Índices de figuras y de tablas",
+      "ca": "Índexs de figures i de taules",
+      "zh": "图目录与表目录",
+      "ar": "قوائم الأشكال والجداول",
+      "ja": "図版目次と表目次",
+      "pt": "Listas de figuras e de tabelas",
+      "fr": "Tables des figures et des tableaux",
+      "de": "Abbildungs- und Tabellenverzeichnis",
+      "it": "Elenchi delle figure e delle tabelle",
+      "el": "Κατάλογοι εικόνων και πινάκων",
+      "ru": "Списки иллюстраций и таблиц"
+    },
+    "definition": {
+      "en": "A :::toc{of=\"figure\"} or {of=\"table\"} lists every cited resource of a type with its number, its caption or short caption (listCaption) and the page where it landed; toc.lists styles each list.",
+      "es": "Un :::toc{of=\"figure\"} o {of=\"table\"} recoge cada recurso citado de un tipo con su número, su pie o su pie corto (listCaption) y la página donde quedó; toc.lists da estilo a cada índice.",
+      "ca": "Un :::toc{of=\"figure\"} o {of=\"table\"} recull cada recurs citat d'un tipus amb el seu número, el seu peu o el seu peu curt (listCaption) i la pàgina on ha quedat; toc.lists dona estil a cada índex.",
+      "zh": ":::toc{of=\"figure\"} 或 {of=\"table\"} 列出某一类型中每个被引用的资源：编号、图注或短图注（listCaption），以及它实际落在的页码；toc.lists 为每个目录设定样式。",
+      "ar": "تسرد :::toc{of=\"figure\"} أو {of=\"table\"} كل مورد مُستشهَد به من نوع ما برقمه وتعليقه أو تعليقه القصير (listCaption) والصفحة التي استقر فيها؛ وتضبط toc.lists مظهر كل قائمة.",
+      "ja": ":::toc{of=\"figure\"} や {of=\"table\"} は、ある種類の引用されたリソースを、番号、キャプションまたは短いキャプション（listCaption）、実際に置かれたページとともに一覧にします。toc.lists で一覧ごとに体裁を決めます。",
+      "pt": "Um :::toc{of=\"figure\"} ou {of=\"table\"} lista cada recurso citado de um tipo com o seu número, a sua legenda ou legenda curta (listCaption) e a página onde ficou; toc.lists dá estilo a cada lista.",
+      "fr": "Un :::toc{of=\"figure\"} ou {of=\"table\"} liste chaque ressource citée d’un type avec son numéro, sa légende ou sa légende courte (listCaption) et la page où elle a été placée ; toc.lists met en forme chaque table.",
+      "de": "Ein :::toc{of=\"figure\"} oder {of=\"table\"} verzeichnet jede zitierte Ressource eines Typs mit Nummer, Bildunterschrift oder Kurzfassung (listCaption) und der Seite, auf der sie steht; toc.lists gestaltet jedes Verzeichnis.",
+      "it": "Un :::toc{of=\"figure\"} o {of=\"table\"} elenca ogni risorsa citata di un tipo con il numero, la didascalia o la didascalia breve (listCaption) e la pagina in cui è finita; toc.lists dà lo stile a ogni elenco.",
+      "el": "Ένα :::toc{of=\"figure\"} ή {of=\"table\"} καταγράφει κάθε πόρο ενός τύπου που αναφέρεται στο κείμενο, με τον αριθμό του, τη λεζάντα ή τη σύντομη λεζάντα του (listCaption) και τη σελίδα όπου τοποθετήθηκε· το toc.lists μορφοποιεί κάθε κατάλογο.",
+      "ru": "Блок :::toc{of=\"figure\"} или {of=\"table\"} перечисляет каждый упомянутый в тексте ресурс одного типа с его номером, подписью или краткой подписью (listCaption) и страницей, на которой он оказался; toc.lists задаёт вид каждого списка."
+    },
+    "aliases": {
+      "en": ["list of figures", "list of tables", "list of illustrations", "list of maps", "short caption", "caption for the list", "listCaption", "toc of"],
+      "es": ["índice de figuras", "índice de tablas", "índice de ilustraciones", "lista de figuras", "lista de tablas", "pie corto", "listCaption"],
+      "ca": ["índex de figures", "índex de taules", "índex d'il·lustracions", "llista de figures", "llista de taules", "peu curt", "listCaption"],
+      "zh": ["图目录", "表目录", "插图目录", "图表目录", "短图注", "listCaption"],
+      "ar": ["قائمة الأشكال", "قائمة الجداول", "قائمة الصور", "تعليق قصير", "listCaption"],
+      "ja": ["図版目次", "表目次", "図目次", "挿絵目次", "短いキャプション", "listCaption"],
+      "pt": ["lista de figuras", "lista de tabelas", "lista de ilustrações", "índice de figuras", "legenda curta", "listCaption"],
+      "fr": ["table des figures", "table des tableaux", "table des illustrations", "liste des figures", "légende courte", "listCaption"],
+      "de": ["Abbildungsverzeichnis", "Tabellenverzeichnis", "Verzeichnis der Abbildungen", "Kurzlegende", "listCaption"],
+      "it": ["elenco delle figure", "elenco delle tabelle", "indice delle figure", "indice delle tabelle", "didascalia breve", "listCaption"],
+      "el": ["κατάλογος εικόνων", "κατάλογος πινάκων", "ευρετήριο εικόνων", "σύντομη λεζάντα", "listCaption", "list of figures"],
+      "ru": ["список иллюстраций", "список таблиц", "перечень рисунков", "краткая подпись", "listCaption"]
+    },
+    "group": "structure",
+    "docs": {
+      "slug": "configuration-notes-references",
+      "heading": {
+        "en": "Lists of figures and tables",
+        "es": "Listas de figuras y tablas",
+        "ca": "Llistes de figures i taules",
+        "zh": "图目录与表目录",
+        "ar": "قوائم الأشكال والجداول",
+        "ja": "図版目次と表目次",
+        "pt": "Listas de figuras e tabelas",
+        "fr": "Listes de figures et de tableaux",
+        "de": "Verzeichnisse der Abbildungen und Tabellen",
+        "it": "Elenchi di figure e tabelle",
+        "el": "Κατάλογοι εικόνων και πινάκων",
+        "ru": "Списки иллюстраций и таблиц"
+      }
+    },
+    "detect": {
+      "markdown": [
+        "^:::toc\\{[^}]*\\bof="
+      ],
+      "config": [
+        "toc.lists"
+      ]
+    },
+    "since": "1.119.0"
+  },
   "part-dividers": {
     "label": {
       "en": "Part divider pages",

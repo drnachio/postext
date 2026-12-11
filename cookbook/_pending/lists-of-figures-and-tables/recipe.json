@@ -1,0 +1,181 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 232,
+  "status": "draft",
+  "chapter": "structure",
+  "order": 280,
+  "level": 2,
+  "genres": [
+    "manual"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "resource-lists",
+      "toc"
+    ],
+    "also": [
+      "captions",
+      "figure-numbering",
+      "resources",
+      "float-placement",
+      "heading-styles",
+      "unnumbered-headings",
+      "opener-design",
+      "running-heads",
+      "page-role-filters",
+      "design-images",
+      "mirrored-margins",
+      "color-palette",
+      "paragraph-styles",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q266"
+  ],
+  "gotchas": [
+    "resource-numbered-at-first-ref"
+  ],
+  "engine": {
+    "postext": "1.119.0",
+    "postextPdf": "1.119.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": [
+      2,
+      3
+    ],
+    "card": "spread",
+    "pages": "all",
+    "expect": {
+      "pages": [
+        10,
+        10
+      ],
+      "imageMb": 1.35
+    }
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The field guide's text, captions and tables, written for this recipe",
+          "es": "El texto, los pies y las tablas de la guía, escritos para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [
+      {
+        "what": {
+          "en": "A salt marsh at dusk, the title page's painting",
+          "es": "Una marisma al atardecer, la pintura de la portada"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "marsh-1400.jpg"
+      },
+      {
+        "what": {
+          "en": "Figure 1.1: the zones of a salt marsh, in section",
+          "es": "Figura 1.1: las zonas de una marisma, en sección"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "zones-1400.jpg"
+      },
+      {
+        "what": {
+          "en": "Figure 1.2: a creek at low tide",
+          "es": "Figura 1.2: un caño en bajamar"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "creek-1300.jpg"
+      },
+      {
+        "what": {
+          "en": "Figure 2.1: marsh samphire in July and in October",
+          "es": "Figura 2.1: salicornia en julio y en octubre"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "glasswort-900.jpg"
+      },
+      {
+        "what": {
+          "en": "Figure 2.2: common sea lavender",
+          "es": "Figura 2.2: limonio"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "lavender-900.jpg"
+      },
+      {
+        "what": {
+          "en": "Figure 3.1: curlew, avocet and redshank",
+          "es": "Figura 3.1: zarapito, avoceta y archibebe"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "waders-1300.jpg"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Literata",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Fraunces",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Work Sans",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-11",
+  "updated": "2026-12-11",
+  "downloads": {
+    "pdf": true
+  },
+  "explainsWarnings": [
+    "listCaptionMissing"
+  ],
+  "related": [
+    "front-matter-roman-to-arabic",
+    "technical-book-crossref-chapters",
+    "figures-float-where-cited"
+  ]
+}
