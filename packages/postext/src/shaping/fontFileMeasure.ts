@@ -303,8 +303,9 @@ function features(kerning: boolean, ligatures: boolean, own: readonly Feature[])
   return set;
 }
 
-const PX = /^(-?\d*\.?\d+(?:e[-+]?\d+)?)px$/i;
-const SIZE = /(?:^|\s)(\d*\.?\d+(?:e[-+]?\d+)?)px(?:\s*\/\s*\S+)?\s/i;
+// One unambiguous, bounded number (CodeQL: `\d*\.?\d+` backtracks on long runs of digits).
+const PX = /^(-?(?:\d{1,15}(?:\.\d{1,15})?|\.\d{1,15})(?:e[-+]?\d{1,3})?)px$/i;
+const SIZE = /(?:^|\s)((?:\d{1,15}(?:\.\d{1,15})?|\.\d{1,15})(?:e[-+]?\d{1,3})?)px(?:\s*\/\s*\S+)?\s/i;
 
 function pxOf(value: string): number | undefined {
   if (value === '0' || value === 'normal' || value === '') return 0;
