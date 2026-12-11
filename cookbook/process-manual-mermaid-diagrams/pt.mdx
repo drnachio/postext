@@ -1,0 +1,57 @@
+---
+title: "Um manual de procedimentos com os diagramas em texto"
+summary: "Fluxogramas, um diagrama de sequência e dois gráficos escritos em Mermaid no Markdown e desenhados pelo Postext na sem serifa do livro, com cor por significado."
+plain: "Um manual curto para os voluntários de uma biblioteca. Os diagramas e gráficos são escritos como texto no capítulo, e o Postext os desenha com as mesmas fontes e cores do resto do livro."
+description: "Um manual do balcão de empréstimo de uma biblioteca: fluxograma, diagramas de sequência e de estados, pizza e barras são texto Mermaid, com o código completo."
+question: "Como componho fluxogramas e gráficos escritos em Mermaid com a tipografia do livro?"
+aliases: ["Mermaid", "fluxograma", "diagrama de fluxo", "diagrama de sequência", "diagrama de estados", "gráfico de pizza", "gráfico de barras", "diagramas como código", "manual de procedimentos", "flowchart"]
+---
+
+## O que você vai compor
+
+O manual de procedimentos de uma pequena biblioteca de bairro, para os voluntários que atendem no balcão de empréstimo: seis páginas no formato 156 × 234 mm, compostas em Source Serif com um acento verde-petróleo. A primeira parte desenha as três coisas que acontecem no balcão: um empréstimo como fluxograma, uma renovação pela internet como diagrama de sequência e a vida de um exemplar como diagrama de estados. A segunda mostra os empréstimos do ano passado num gráfico de pizza e num de barras na largura da página. Nenhum dos cinco desenhos é uma imagem. Cada um são poucas linhas de Mermaid no capítulo, diagramadas pelo Postext na largura da coluna e desenhadas na sem serifa do próprio livro, de modo que as caixas em que o voluntário age têm o mesmo verde em todas as páginas e os passos que precisam do bibliotecário, o mesmo contorno cor de tijolo.
+
+## Preparo
+
+### 1 · Escreva cada diagrama no texto
+
+O Markdown traz blocos ` ```mermaid ` comuns, o mesmo código que aparece no GitHub ou num editor de Mermaid. Os atributos depois da linguagem o posicionam como qualquer figura: `caption` o numera, `#fig:lend` lhe dá o id que `:ref{id="fig:lend"}` cita, e `size=page` deixa o gráfico de barras ocupar toda a mancha de texto. Quando um procedimento muda, o desenho muda junto com o parágrafo ao lado.
+
+### 2 · Dê ao livro uma aparência para os diagramas
+
+A [resposta curta](#a-resposta-curta) define a seção `diagrams`: a fonte de cada rótulo, o traço e o recuo interno das caixas, linhas ortogonais com pontas cheias, o espaço entre os níveis e a paleta que as fatias da pizza e as séries tomam em ordem. Uma camada por tipo endireita as setas do diagrama de sequência e dá um fundo à sua nota. Os diagramas seguem os ids de cor do livro, então quem troca o acento troca todos os desenhos.
+
+### 3 · Cor por significado, não por diagrama
+
+O fluxograma só nomeia classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). A aparência de cada classe é decidida pelo livro, em `diagrams.classes`: preenchimento verde para os passos do próprio voluntário, um contorno cor de tijolo mais grosso e texto seminegrito para os do bibliotecário. Uma cor escrita no próprio diagrama (`style F fill:#f00`) é descartada com um aviso, de modo que um diagrama copiado de uma wiki não consegue trazer a sua paleta para o livro.
+
+### 4 · Crie um tema do próprio livro
+
+`diagramThemes` acrescenta um tema, `handbook`, que parte do tema embutido `book` e muda só os grupos: um contorno tracejado e um título esmaecido, alinhado à esquerda. `diagrams.theme` o escolhe para todos os diagramas; um bloco ainda pode pedir outro com `{theme=blueprint}`.
+
+### 5 · Mantenha discretas as aberturas e os cabeços
+
+<Excerpt region="running-heads" />
+
+As páginas em volta dos desenhos não os atrapalham: o título do livro no verso, a parte no recto, os fólios na borda externa e um fólio no pé nas duas aberturas de parte.
+
+## Variações
+
+### Imprima todos os diagramas em uma cor
+
+Para uma edição só em preto, o tema embutido `ink` desenha linhas e texto em preto e deixa as caixas vazias; as classes continuam definindo as suas espessuras.
+
+```diff
+-  theme: 'handbook',
++  theme: 'ink',
+```
+
+### Guarde o código de um diagrama como listagem
+
+Um bloco marcado `{listing}` imprime o seu Mermaid como código, para uma página que ensina a sintaxe.
+
+## Erros comuns
+
+- Um diagrama nunca é dividido entre páginas. Um mais alto que a mancha de texto é reduzido até caber com a legenda, então um fluxograma longo num idioma cujos rótulos quebram linha sai menor: divida-o, ou deixe os rótulos mais largos com `node.maxWidth`.
+- Só se desenham fluxogramas, diagramas de sequência, de estados, de classes e entidade-relacionamento, gráficos de pizza, XY e de quadrantes. Um diagrama de Gantt ou um mapa mental sai impresso como uma caixa vazia com um aviso.
+- A diagramação é a do Postext: mantém a direção, a ordem e os grupos do Mermaid, mas uma caixa não cai exatamente onde o renderizador web do Mermaid a coloca. Uma máquina de estados com muitos retornos fica mais legível com um único estado onde os caminhos se encontram, como `Returned` aqui.

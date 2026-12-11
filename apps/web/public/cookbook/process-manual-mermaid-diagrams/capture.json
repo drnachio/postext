@@ -1,0 +1,848 @@
+{
+  "schemaVersion": 1,
+  "slug": "process-manual-mermaid-diagrams",
+  "sourceHash": "7727122bfa71f0734fa4b55a73de1b2a570ee7b0a68390e1da476f6c5e210358",
+  "engine": {
+    "postext": "1.120.1",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-11T22:58:23.601Z",
+  "variants": {
+    "en": {
+      "hash8": "31c26e95",
+      "vdtHash": "a87acf4ee68755c160c7a3db45d143738bd0d2ee",
+      "timings": {
+        "importMs": 1346,
+        "fontsMs": 0,
+        "buildMs": 74,
+        "totalMs": 2515,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          156,
+          234
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 10.5,
+          "leadingPt": 14.5
+        },
+        "families": [
+          "Source Sans 3",
+          "Source Serif 4"
+        ],
+        "pages": 6,
+        "ownLines": 171
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 112258,
+          "alt": "Opening page 1: The Lending Desk."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 25344,
+          "alt": "Page 2. Figure 1.1. Lending a book at the desk."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 71056,
+          "alt": "Page 3: Renewing online. Figure 1.2. What happens when a reader renews from home."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 34926,
+          "alt": "Page 4. Figure 1.3. The states of a copy and what moves it between them."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 52986,
+          "alt": "Opening page 5: The Year at the Desk. Figure 2.1. Loans by section, last year."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 62798,
+          "alt": "Page 6: When the desk is busy. Figure 2.2. Loans by month, last year (bars) and the year before (line)."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "process-manual-mermaid-diagrams.postext",
+        "bytes": 19137,
+        "folio": "2b673f01",
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "3c0bc71412b0ec3e",
+            "lines": "300e9f9d5c7ed029"
+          }
+        ],
+        "warnings": [
+          "diagram fig:lend",
+          "diagram fig:renew"
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "defaultResourceTypes",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.descriptionItalic",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.labelBold",
+          "captionStyle.labelColor",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "diagramThemes",
+          "diagramThemes[].extends",
+          "diagramThemes[].group",
+          "diagramThemes[].group.dash",
+          "diagramThemes[].group.fill",
+          "diagramThemes[].group.stroke",
+          "diagramThemes[].group.textColor",
+          "diagramThemes[].group.titleAlign",
+          "diagramThemes[].id",
+          "diagramThemes[].name",
+          "diagrams",
+          "diagrams.classes",
+          "diagrams.classes[].id",
+          "diagrams.classes[].name",
+          "diagrams.classes[].node",
+          "diagrams.edge",
+          "diagrams.edge.arrowHead",
+          "diagrams.edge.color",
+          "diagrams.edge.cornerRadius",
+          "diagrams.edge.routing",
+          "diagrams.edge.textColor",
+          "diagrams.edge.width",
+          "diagrams.font",
+          "diagrams.font.family",
+          "diagrams.font.labelSize",
+          "diagrams.font.size",
+          "diagrams.font.titleSize",
+          "diagrams.font.titleWeight",
+          "diagrams.node",
+          "diagrams.node.maxWidth",
+          "diagrams.node.paddingX",
+          "diagrams.node.paddingY",
+          "diagrams.node.radius",
+          "diagrams.node.stroke",
+          "diagrams.node.strokeWidth",
+          "diagrams.node.textColor",
+          "diagrams.palette",
+          "diagrams.print",
+          "diagrams.print.minStrokeWidth",
+          "diagrams.print.minTextSize",
+          "diagrams.spacing",
+          "diagrams.spacing.node",
+          "diagrams.spacing.rank",
+          "diagrams.theme",
+          "diagrams.types",
+          "diagrams.types.sequence",
+          "diagrams.types.xychart",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].italic",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "orderedLists",
+          "orderedLists.color",
+          "orderedLists.fontWeight",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
+          "orderedLists.numberFormat",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "resourceTypes",
+          "unorderedLists",
+          "unorderedLists.bulletChar",
+          "unorderedLists.color",
+          "unorderedLists.fontWeight",
+          "unorderedLists.marginBottom",
+          "unorderedLists.marginTop"
+        ],
+        "configSections": [
+          "bodyText",
+          "captionStyle",
+          "colorPalette",
+          "diagramThemes",
+          "diagrams",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "orderedLists",
+          "page",
+          "paragraphStyles",
+          "resourceTypes",
+          "unorderedLists"
+        ],
+        "configLeaves": 264,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}",
+          ":ref"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "code-listings",
+          "diagram-themes",
+          "figure-citations",
+          "heading-attributes",
+          "localised-labels",
+          "mermaid-diagrams",
+          "opener-design",
+          "page-role-filters",
+          "paragraph-styles",
+          "resource-types"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 3,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.58
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 2.8 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "657f0cd3",
+      "vdtHash": "0ef5fbbe42760c8b61dd62a30733207b9aec37fe",
+      "timings": {
+        "importMs": 1361,
+        "fontsMs": 1,
+        "buildMs": 76,
+        "totalMs": 2538,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          156,
+          234
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 10.5,
+          "leadingPt": 14.5
+        },
+        "families": [
+          "Source Sans 3",
+          "Source Serif 4"
+        ],
+        "pages": 6,
+        "ownLines": 171
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 116536,
+          "alt": "Página de apertura 1: El mostrador de préstamo."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 26808,
+          "alt": "Página 2. Figura 1.1. Préstamo de un libro en el mostrador."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 71288,
+          "alt": "Página 3: Renovar desde casa. Figura 1.2. Lo que ocurre cuando un lector renueva desde casa."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 57042,
+          "alt": "Página 4: La vida de un ejemplar. Figura 1.3. Los estados de un ejemplar y lo que lo hace pasar de uno a otro."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 60834,
+          "alt": "Página de apertura 5: El año en el mostrador. Figura 2.1. Préstamos por sección, el año pasado."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 64824,
+          "alt": "Página 6: Cuándo hay más trabajo. Figura 2.2. Préstamos por mes, el año pasado (barras) y el anterior (línea)."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "process-manual-mermaid-diagrams.postext",
+        "bytes": 21688,
+        "folio": "2b673f01",
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "a01f2ab44ccc3dc8",
+            "lines": "244dbcca701e4258"
+          }
+        ],
+        "warnings": [
+          "diagram fig:lend",
+          "diagram fig:lend",
+          "diagram fig:renew"
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "defaultResourceTypes",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.descriptionItalic",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.labelBold",
+          "captionStyle.labelColor",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "diagramThemes",
+          "diagramThemes[].extends",
+          "diagramThemes[].group",
+          "diagramThemes[].group.dash",
+          "diagramThemes[].group.fill",
+          "diagramThemes[].group.stroke",
+          "diagramThemes[].group.textColor",
+          "diagramThemes[].group.titleAlign",
+          "diagramThemes[].id",
+          "diagramThemes[].name",
+          "diagrams",
+          "diagrams.classes",
+          "diagrams.classes[].id",
+          "diagrams.classes[].name",
+          "diagrams.classes[].node",
+          "diagrams.edge",
+          "diagrams.edge.arrowHead",
+          "diagrams.edge.color",
+          "diagrams.edge.cornerRadius",
+          "diagrams.edge.routing",
+          "diagrams.edge.textColor",
+          "diagrams.edge.width",
+          "diagrams.font",
+          "diagrams.font.family",
+          "diagrams.font.labelSize",
+          "diagrams.font.size",
+          "diagrams.font.titleSize",
+          "diagrams.font.titleWeight",
+          "diagrams.node",
+          "diagrams.node.maxWidth",
+          "diagrams.node.paddingX",
+          "diagrams.node.paddingY",
+          "diagrams.node.radius",
+          "diagrams.node.stroke",
+          "diagrams.node.strokeWidth",
+          "diagrams.node.textColor",
+          "diagrams.palette",
+          "diagrams.print",
+          "diagrams.print.minStrokeWidth",
+          "diagrams.print.minTextSize",
+          "diagrams.spacing",
+          "diagrams.spacing.node",
+          "diagrams.spacing.rank",
+          "diagrams.theme",
+          "diagrams.types",
+          "diagrams.types.sequence",
+          "diagrams.types.xychart",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].italic",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "orderedLists",
+          "orderedLists.color",
+          "orderedLists.fontWeight",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
+          "orderedLists.numberFormat",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "resourceTypes",
+          "unorderedLists",
+          "unorderedLists.bulletChar",
+          "unorderedLists.color",
+          "unorderedLists.fontWeight",
+          "unorderedLists.marginBottom",
+          "unorderedLists.marginTop"
+        ],
+        "configSections": [
+          "bodyText",
+          "captionStyle",
+          "colorPalette",
+          "diagramThemes",
+          "diagrams",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "orderedLists",
+          "page",
+          "paragraphStyles",
+          "resourceTypes",
+          "unorderedLists"
+        ],
+        "configLeaves": 264,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}",
+          ":ref"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "code-listings",
+          "diagram-themes",
+          "figure-citations",
+          "heading-attributes",
+          "localised-labels",
+          "mermaid-diagrams",
+          "opener-design",
+          "page-role-filters",
+          "paragraph-styles",
+          "resource-types"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 3,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.74
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 4.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}
