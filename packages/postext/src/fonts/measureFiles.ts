@@ -35,17 +35,22 @@ async function sfnt(bytes: Uint8Array): Promise<Uint8Array | null> {
 /**
  * Measure `faces` from their files from now on: HarfBuzz loaded (once),
  * each face's files noted with the measurer, and what was measured in the
- * families that gained files dropped. Resolves with the faces left to the
+ * families that gained files dropped. `loaded`: the faces the page has
+ * loaded (default `faces`); a family with one of them short of its own
+ * file stays on the canvas. Resolves with the faces of `faces` left to the
  * canvas (generic families aside; every face when HarfBuzz could not be
- * loaded) and whether a family gained files, whose text a build already
- * made measured with the canvas.
+ * loaded) and whether a family's measure changed, whose text a build
+ * already made was measured otherwise.
  */
 export async function measureFacesFromFiles(
   faces: readonly FontFaceRequest[],
   sample: string,
   harfbuzzWasm?: HarfBuzzWasmSource,
+  loaded: readonly FontFaceRequest[] = faces,
 ): Promise<{ byCanvas: FontFaceRequest[]; gained: boolean }> {
-  const own = [...new Map(faces.filter((f) => !isGenericFamily(featureFamilyParts(f.family).family)).map((f) => [faceRequestKey(f), f])).values()];
+  const own = [...new Map([...faces, ...loaded].filter((f) => !isGenericFamily(featureFamilyParts(f.family).family)).map((f) => [faceRequestKey(f), f])).values()];
+  const onPage = new Set(loaded.map(faceRequestKey));
+  const asked = new Set(faces.map(faceRequestKey));
   if (own.length === 0) return { byCanvas: [], gained: false };
   if (unavailable) return { byCanvas: own, gained: false };
   try {
@@ -74,10 +79,13 @@ export async function measureFacesFromFiles(
     }));
     return { f, featureSettings: parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined, files: usable.filter((u) => u !== null) };
   }));
-  // A family is measured from its files only when every face of it has
-  // them: the measurer matches a weight among the faces it was given, as
-  // CSS does, so a face it lacks would be answered by another cut.
-  const partial = new Set(found.filter((x) => x.files.length === 0).map((x) => x.f.family.toLowerCase()));
+  // A family is measured from its files only when every face of it the
+  // page loaded has them: the measurer matches a weight among the faces
+  // it was given, as CSS matches among the loaded ones, so a loaded face
+  // it lacks would be answered by another cut. A face nothing loaded (a
+  // bold the browser makes from the semibold) is matched the same way on
+  // both sides.
+  const partial = new Set(found.filter((x) => x.files.length === 0 && onPage.has(faceRequestKey(x.f))).map((x) => x.f.family.toLowerCase()));
   const changed = new Set<string>();
   const byCanvas: FontFaceRequest[] = [];
   for (const family of partial) {
@@ -89,7 +97,7 @@ export async function measureFacesFromFiles(
   for (const { f, featureSettings, files } of found) {
     const family = f.family.toLowerCase();
     if (partial.has(family)) {
-      byCanvas.push(f);
+      if (asked.has(faceRequestKey(f))) byCanvas.push(f);
       continue;
     }
     for (const { file, bytes } of files) {
@@ -100,7 +108,7 @@ export async function measureFacesFromFiles(
         changed.add(family);
       }
     }
-    if (!hasMeasuredFaces(f.family)) byCanvas.push(f);
+    if (!hasMeasuredFaces(f.family) && asked.has(faceRequestKey(f))) byCanvas.push(f);
   }
   if (changed.size > 0) evictFontFamilies(changed);
   return { byCanvas, gained: changed.size > 0 };

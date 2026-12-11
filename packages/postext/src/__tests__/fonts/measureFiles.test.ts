@@ -9,7 +9,7 @@ import { readFileSync as readFile } from 'node:fs';
 import { loadedFontFaces, measureFacesFromFiles } from '../../fonts/measureFiles.js';
 import { withLoadedFonts } from '../../fonts/prepare.js';
 import type { VDTDocument } from '../../vdt.js';
-import { registerFontBytes } from '../../svg/fontRegistry.js';
+import { registerFontBytes, registeredFontFiles } from '../../svg/fontRegistry.js';
 import { hasMeasuredFaces, instantiateHarfBuzzSync } from '../../shaping/index.js';
 
 const readFileSync = readFile as (path: URL) => Uint8Array;
@@ -54,7 +54,10 @@ describe('measureFacesFromFiles', () => {
     const bold = { family: 'Half Garamond', weight: 700, style: 'normal' as const };
     expect(await measureFacesFromFiles([bold], 'Wayfarer')).toEqual({ byCanvas: [], gained: true });
     expect(hasMeasuredFaces('Half Garamond')).toBe(true);
-    // Its regular shows up: the family goes back to the canvas, and was measured otherwise before.
+    // A regular nothing loaded is made from the bold on both sides: still measured from the file.
+    expect(await measureFacesFromFiles([bold, regular], 'Wayfarer', undefined, [bold])).toEqual({ byCanvas: [], gained: false });
+    expect(hasMeasuredFaces('Half Garamond')).toBe(true);
+    // The page loads its own regular: the family goes back to the canvas, and was measured otherwise before.
     expect(await measureFacesFromFiles([bold, regular], 'Wayfarer')).toEqual({ byCanvas: [bold, regular], gained: true });
     expect(hasMeasuredFaces('Half Garamond')).toBe(false);
     // With the regular's own file, the whole family is measured from its files.
@@ -65,6 +68,27 @@ describe('measureFacesFromFiles', () => {
     const hb = instantiateHarfBuzzSync(WASM.slice());
     const font = hb.openFont(REGULAR, {});
     expect(ctx.measureText('Wayfarer').width).toBeCloseTo(hb.measure(font, 'Wayfarer').advance * 24 / font.upem, 6);
+  });
+
+  it('reads a cut the registry lacks from the page\'s @font-face rules, though the family has others (#1945)', async () => {
+    // The kit's case: its regular declared by a rule that never applies,
+    // a resolver's bold italic registered by URL.
+    registerFontBytes('Sheet Garamond', 700, 'italic', BOLD);
+    const rule = (props: Record<string, string>) => ({ type: 5, style: { getPropertyValue: (p: string) => props[p] ?? '' } });
+    const g = globalThis as { document?: unknown };
+    const saved = g.document;
+    g.document = { baseURI: 'https://fonts.test/', styleSheets: [{ href: null, cssRules: [rule({ 'font-family': '"Sheet Garamond"', src: 'url(regular.ttf)', 'font-weight': '400', 'font-style': 'normal' })] }] };
+    try {
+      const fetchStub = (async (url: string) => ({ ok: url === 'https://fonts.test/regular.ttf', status: 200, arrayBuffer: async () => REGULAR.slice().buffer })) as unknown as typeof fetch;
+      const files = await registeredFontFiles('Sheet Garamond', 400, 'normal', { styleSheets: true, fetch: fetchStub });
+      expect(files.map((f) => `${f.weight} ${f.style} ${f.bytes.byteLength}`)).toEqual([`400 normal ${REGULAR.byteLength}`]);
+      // The registry's own cut is still taken first, without reading the sheets.
+      expect((await registeredFontFiles('Sheet Garamond', 700, 'italic', { styleSheets: true, fetch: fetchStub })).map((f) => f.bytes.byteLength)).toEqual([BOLD.byteLength]);
+      // Without style sheets, as before: the nearest registered cut.
+      expect((await registeredFontFiles('Sheet Garamond', 400, 'normal')).map((f) => `${f.weight} ${f.style}`)).toEqual(['700 italic']);
+    } finally {
+      g.document = saved;
+    }
   });
 
   it('sets a feature family in its base family\'s file, with its features', async () => {

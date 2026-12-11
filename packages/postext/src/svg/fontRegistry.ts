@@ -149,6 +149,19 @@ function familyEntries(family: string): Entry[] {
   return entries.filter((e) => e.family.toLowerCase() === lower);
 }
 
+/** The family's registered faces, and with `sheets`, when none of them is
+ *  the cut asked for, the cuts of the page's `@font-face` rules the
+ *  registry lacks (#1945): the bold a resolver registered does not hide
+ *  the regular a style sheet declares. */
+function familyCandidates(family: string, weight: number, style: SvgFontStyle, sheets: boolean): Entry[] {
+  const own = familyEntries(family);
+  if (!sheets || own.some((e) => e.style === style && weight >= e.weight[0] && weight <= e.weight[1])) return own;
+  const lower = family.toLowerCase();
+  const cut = (e: Entry) => `${e.weight[0]} ${e.weight[1]} ${e.style}`;
+  const has = new Set(own.map(cut));
+  return [...own, ...styleSheetEntries().filter((e) => e.family.toLowerCase() === lower && !has.has(cut(e)))];
+}
+
 const fetched = new Map<string, Promise<Uint8Array>>();
 
 function fetchBytes(url: string, fetchImpl: typeof fetch): Promise<Uint8Array> {
@@ -234,7 +247,7 @@ function styleSheetEntries(): Entry[] {
 
 export interface RegisteredFontProviderOptions {
   /** Also read the `@font-face` rules of the page's style sheets for a
-   *  family nothing registered. Default true (in a browser). */
+   *  cut the registry lacks. Default true (in a browser). */
   styleSheets?: boolean;
   /** The `fetch` used for URL faces. Default the global one. */
   fetch?: typeof fetch;
@@ -249,11 +262,7 @@ export function registeredFontProvider(options?: RegisteredFontProviderOptions):
   const fetchImpl = options?.fetch ?? (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : undefined);
   const useSheets = options?.styleSheets ?? true;
   return async (family, weight, style, request) => {
-    let found = pick(familyEntries(family), weight, style, request?.codePoints);
-    if (found.length === 0 && useSheets && familyEntries(family).length === 0) {
-      const lower = family.toLowerCase();
-      found = pick(styleSheetEntries().filter((e) => e.family.toLowerCase() === lower), weight, style, request?.codePoints);
-    }
+    const found = pick(familyCandidates(family, weight, style, useSheets), weight, style, request?.codePoints);
     if (found.length === 0) throw new Error(`No registered face for "${family}"`);
     const files = await Promise.all(found.map(async (e) => {
       if (e.bytes) return e.bytes;
@@ -304,7 +313,7 @@ function rangeText(ranges: [number, number][] | null): string | undefined {
  * (weight, style), and of a family served as slices only the slices that
  * hold `codePoints` (all of them when absent), each with its descriptors —
  * what a layout worker needs to declare the face (`registerFonts`). URL
- * faces are fetched; with `styleSheets`, a family nothing registered is
+ * faces are fetched; with `styleSheets`, a cut the registry lacks is
  * read from the page's `@font-face` rules, as {@link registeredFontProvider}
  * does. Files that cannot be had are left out.
  */
@@ -315,11 +324,7 @@ export async function registeredFontFiles(
   options?: { codePoints?: ReadonlySet<number>; styleSheets?: boolean; fetch?: typeof fetch },
 ): Promise<RegisteredFontFile[]> {
   const fetchImpl = options?.fetch ?? (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : undefined);
-  let found = pick(familyEntries(family), weight, style, options?.codePoints);
-  if (found.length === 0 && options?.styleSheets && familyEntries(family).length === 0) {
-    const lower = family.toLowerCase();
-    found = pick(styleSheetEntries().filter((e) => e.family.toLowerCase() === lower), weight, style, options?.codePoints);
-  }
+  const found = pick(familyCandidates(family, weight, style, options?.styleSheets === true), weight, style, options?.codePoints);
   const files = await Promise.all(found.map(async (e): Promise<RegisteredFontFile | null> => {
     let bytes = e.bytes;
     if (!bytes && e.url && fetchImpl) {
