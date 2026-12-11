@@ -1,0 +1,57 @@
+---
+title: "Un manual de procediments amb els diagrames en text"
+summary: "Diagrames de flux, de seqüència i dos gràfics escrits en Mermaid dins del Markdown i dibuixats per Postext amb la sans del llibre i color per significat."
+plain: "Un manual breu per als voluntaris d'una biblioteca. Els seus diagrames i gràfics s'escriuen com a text al capítol i Postext els dibuixa amb les mateixes fonts i colors que la resta del llibre."
+description: "Un manual del taulell d'una biblioteca amb diagrames de flux, seqüència i estats, gràfic circular i de barres en text Mermaid, amb el codi complet."
+question: "Com componc diagrames de flux i gràfics escrits en Mermaid amb la tipografia del llibre?"
+aliases: ["Mermaid", "diagrama de flux", "organigrama", "diagrama de seqüència", "diagrama d'estats", "gràfic circular", "gràfic de barres", "diagrames com a codi", "manual de procediments", "flowchart"]
+---
+
+## Què compondràs
+
+El manual de procediments d'una petita biblioteca de barri, per als voluntaris que atenen el taulell de préstec: sis pàgines de 156 × 234 mm, compostes en Source Serif amb un accent verd blavós. La primera part dibuixa les tres coses que passen al taulell: un préstec com a diagrama de flux, una renovació des de casa com a diagrama de seqüència i la vida d'un exemplar com a diagrama d'estats. La segona dona els préstecs de l'any passat en un gràfic circular i en un de barres a l'amplada de la pàgina. Cap dels cinc dibuixos és una imatge. Cadascun són unes poques línies de Mermaid al capítol, que Postext compon a l'amplada de la columna i dibuixa amb la sans del mateix llibre, de manera que les caixes que fa el voluntari porten el mateix verd a totes les pàgines i els passos que necessiten el bibliotecari, la mateixa vora teula.
+
+## Elaboració
+
+### 1 · Escriu cada diagrama al text
+
+El Markdown porta blocs ` ```mermaid ` normals, el mateix codi que es veu a GitHub o en un editor de Mermaid. Els atributs després del llenguatge el col·loquen com qualsevol figura: `caption` el numera, `#fig:lend` li dona l'id que cita `:ref{id="fig:lend"}` i `size=page` deixa que el gràfic de barres ocupi tota la caixa de text. Quan canvia un procediment, el dibuix canvia amb el paràgraf que té al costat.
+
+### 2 · Dona al llibre un aspecte per als seus diagrames
+
+La [resposta curta](#la-resposta-curta) fixa la secció `diagrams`: la font de cada etiqueta, el traç i el farciment interior de les caixes, línies ortogonals amb puntes plenes, l'espai entre files i la paleta que prenen per ordre els sectors del gràfic circular i les sèries. Una capa per tipus redreça les fletxes del diagrama de seqüència i dona un fons a la seva nota. Els diagrames segueixen els ids de color del llibre, així que qui canvia l'accent canvia tots els dibuixos.
+
+### 3 · Color per significat, no per diagrama
+
+El diagrama de flux només anomena classes (`B[Pasar el carné]:::action`, `F[Llamar al bibliotecario]:::staff`). L'aspecte de cada classe el decideix el llibre, a `diagrams.classes`: farciment verd per als passos del mateix voluntari, una vora teula més gruixuda i text seminegre per als del bibliotecari. Un color escrit al mateix diagrama (`style F fill:#f00`) s'omet amb un avís, de manera que un diagrama copiat d'una wiki no pot ficar la seva paleta al llibre.
+
+### 4 · Crea un tema propi del llibre
+
+`diagramThemes` afegeix un tema, `handbook`, que parteix del tema `book` integrat i només canvia els grups: un contorn discontinu i un títol apagat, alineat a l'esquerra. `diagrams.theme` el tria per a tots els diagrames; un bloc pot demanar-ne un altre amb `{theme=blueprint}`.
+
+### 5 · Deixa tranquil·les les obertures i els capçals
+
+<Excerpt region="running-heads" />
+
+Les pàgines al voltant dels dibuixos no els destorben: el títol del llibre al verso, la part al recto, els folis a la vora exterior i un foli al peu a les dues obertures de part.
+
+## Variants
+
+### Imprimeix tots els diagrames a una tinta
+
+Per a una edició només en negre, el tema integrat `ink` dibuixa línies i text en negre i deixa les caixes buides; les classes continuen fixant els seus gruixos.
+
+```diff
+-  theme: 'handbook',
++  theme: 'ink',
+```
+
+### Conserva el codi d'un diagrama com a llistat
+
+Un bloc marcat `{listing}` imprimeix el seu Mermaid com a codi, per a una pàgina que ensenya la sintaxi.
+
+## Errors freqüents
+
+- Un diagrama mai no es divideix entre pàgines. Un de més alt que la caixa de text es redueix fins que hi cap amb el seu peu, així que un diagrama de flux llarg en una llengua on les etiquetes es parteixen surt més petit: divideix-lo, o deixa que les etiquetes siguin més amples amb `node.maxWidth`.
+- Només es dibuixen diagrames de flux, de seqüència, d'estats, de classes i entitat-relació, gràfics circulars, XY i de quadrants. Un diagrama de Gantt o un mapa mental s'imprimeix com una caixa buida amb un avís.
+- La composició és la de Postext: manté la direcció, l'ordre i els grups de Mermaid, però una caixa no cau exactament on la posa el visor web de Mermaid. Una màquina d'estats amb molts retorns es llegeix millor amb un estat on s'ajunten els camins, com `Devuelto` aquí.

@@ -1,0 +1,57 @@
+---
+title: "Un manuel de procédures aux diagrammes écrits en texte"
+summary: "Organigrammes, diagramme de séquence et deux graphiques écrits en Mermaid dans le Markdown, dessinés par Postext dans la linéale du livre, colorés par sens."
+plain: "Un court manuel pour les bénévoles d’une bibliothèque. Ses diagrammes et graphiques sont tapés comme du texte dans le chapitre, et Postext les dessine avec les polices et les couleurs du reste du livre."
+description: "Un manuel de banque de prêt dont l’organigramme, les diagrammes de séquence et d’états, le camembert et l’histogramme sont du texte Mermaid, avec le code."
+question: "Comment composer des organigrammes et des graphiques écrits en Mermaid dans la typographie du livre ?"
+aliases: ["Mermaid", "organigramme", "logigramme", "diagramme de séquence", "diagramme d’états", "camembert", "histogramme", "diagrammes en code", "manuel de procédures", "flowchart"]
+---
+
+## Ce que vous allez composer
+
+Le manuel de procédures d’une petite bibliothèque de quartier, pour les bénévoles qui tiennent la banque de prêt : six pages au format 156 × 234 mm, composées en Source Serif avec un accent bleu-vert. La première partie dessine les trois choses qui se passent à la banque : un prêt en organigramme, un renouvellement en ligne en diagramme de séquence et la vie d’un exemplaire en diagramme d’états. La seconde donne les prêts de l’année passée en camembert et en histogramme sur toute la largeur de la page. Aucun des cinq dessins n’est une image. Chacun tient en quelques lignes de Mermaid dans le chapitre, mises en page par Postext à la largeur de la colonne et dessinées dans la linéale du livre : les cases où agit le bénévole portent le même vert sur chaque page, et les étapes qui demandent un bibliothécaire le même contour brique.
+
+## Préparation
+
+### 1 · Écrire chaque diagramme dans le texte
+
+Le Markdown contient de simples blocs ` ```mermaid `, le même code qui s’affiche sur GitHub ou dans un éditeur Mermaid. Les attributs placés après le langage le traitent comme n’importe quelle figure : `caption` le numérote, `#fig:lend` lui donne l’id que cite `:ref{id="fig:lend"}`, et `size=page` laisse l’histogramme occuper tout le bloc de texte. Quand une procédure change, le dessin change avec le paragraphe voisin.
+
+### 2 · Donner au livre une seule allure pour ses diagrammes
+
+La [réponse courte](#la-réponse-courte) règle la section `diagrams` : la police de chaque étiquette, le trait et la marge intérieure des cases, des lignes orthogonales à pointes pleines, l’espace entre les rangs, et la palette que prennent dans l’ordre les parts du camembert et les séries. Une couche par type redresse les flèches du diagramme de séquence et donne un fond à sa note. Les diagrammes suivent les ids de couleur du livre : qui change l’accent change tous les dessins.
+
+### 3 · Colorer selon le sens, pas selon le diagramme
+
+L’organigramme ne fait que nommer des classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). L’aspect d’une classe est décidé par le livre, dans `diagrams.classes` : un fond vert pour les étapes du bénévole lui-même, un contour brique plus épais et un texte demi-gras pour celles du bibliothécaire. Une couleur écrite dans le diagramme (`style F fill:#f00`) est ignorée avec un avertissement : un diagramme copié d’un wiki ne peut pas apporter sa propre palette dans le livre.
+
+### 4 · Créer un thème propre au livre
+
+`diagramThemes` ajoute un thème, `handbook`, qui part du thème intégré `book` et ne change que les groupes : un contour en tirets et un titre atténué, aligné à gauche. `diagrams.theme` le choisit pour tous les diagrammes ; un bloc peut encore en demander un autre avec `{theme=blueprint}`.
+
+### 5 · Garder sobres les ouvertures et les titres courants
+
+<Excerpt region="running-heads" />
+
+Les pages autour des dessins ne les gênent pas : le titre du livre au verso, la partie au recto, les folios au bord extérieur et un folio en pied sur les deux ouvertures de partie.
+
+## Variantes
+
+### Imprimer tous les diagrammes en une seule encre
+
+Pour une édition tout en noir, le thème intégré `ink` dessine traits et textes en noir et laisse les cases vides ; les classes fixent toujours leurs épaisseurs.
+
+```diff
+-  theme: 'handbook',
++  theme: 'ink',
+```
+
+### Garder le code d’un diagramme comme listing
+
+Un bloc marqué `{listing}` imprime son Mermaid comme du code, pour une page qui enseigne la syntaxe.
+
+## Erreurs fréquentes
+
+- Un diagramme n’est jamais coupé entre deux pages. S’il est plus haut que le bloc de texte, il est réduit jusqu’à tenir avec sa légende : un long organigramme dans une langue dont les étiquettes passent à la ligne sort donc plus petit. Coupez-le, ou laissez les étiquettes s’élargir avec `node.maxWidth`.
+- Seuls les organigrammes, les diagrammes de séquence, d’états, de classes et entité-association, les camemberts, les graphiques XY et les quadrants sont dessinés. Un diagramme de Gantt ou une carte mentale s’imprime en case vide avec un avertissement.
+- La mise en page est celle de Postext : elle garde la direction, l’ordre et les groupes de Mermaid, mais une case ne tombe pas exactement là où la place le rendu web de Mermaid. Une machine à états avec de nombreux retours se lit mieux avec un seul état où les chemins se rejoignent, comme `Returned` ici.

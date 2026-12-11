@@ -1,0 +1,57 @@
+---
+title: "A process handbook with its diagrams written as text"
+summary: "Flowcharts, a sequence diagram and two charts written as Mermaid in the Markdown and drawn by Postext in the book's sans, coloured by meaning."
+plain: "A short handbook for library volunteers. Its diagrams and charts are typed as text in the chapter, and Postext draws them in the same fonts and colours as the rest of the book."
+description: "A library desk handbook whose flowchart, sequence, state diagram, pie and bar chart are Mermaid text, drawn by Postext in the book's fonts, with the full code."
+question: "How do I set flowcharts and charts written as Mermaid in the book's own type?"
+aliases: ["Mermaid", "flowchart", "sequence diagram", "state diagram", "pie chart", "bar chart", "diagrams as code", "procedures manual", "diagrama de flujo"]
+---
+
+## What you'll build
+
+The procedures handbook of a small branch library, for the volunteers who run its lending desk: six pages on a 156 × 234 mm trim, set in Source Serif with a teal accent. Its first part draws the three things that happen at the desk, a loan as a flowchart, an online renewal as a sequence diagram and the life of a copy as a state diagram; its second gives last year's loans as a pie and a bar chart across the page. None of the five drawings is a picture. Each is a few lines of Mermaid in the chapter, laid out by Postext at the width of the column and drawn in the book's own sans, so the boxes a volunteer acts on are tinted the same green on every page and the steps that need a librarian are outlined in the same rust.
+
+## Method
+
+### 1 · Write each diagram in the text
+
+The Markdown holds plain ` ```mermaid ` fences, the same source that renders on GitHub or in a Mermaid editor. The attributes after the language place it like any figure: `caption` numbers it, `#fig:lend` gives the id that `:ref{id="fig:lend"}` cites, and `size=page` lets the bar chart run across the whole text block. When a procedure changes, the drawing changes with the paragraph beside it.
+
+### 2 · Give the book one look for its diagrams
+
+The [short answer](#the-short-answer) sets the `diagrams` section: the font of every label, the stroke and padding of the boxes, orthogonal lines with filled heads, the spacing between ranks, and the palette the pie slices and chart series take in order. A per-type layer straightens the arrows of the sequence diagram and gives its note a tint. The diagrams follow the book's colour ids, so a reader who retints the accent retints every drawing.
+
+### 3 · Colour by meaning, not by diagram
+
+The flowchart only names classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). What a class looks like is decided by the book, in `diagrams.classes`: a green fill for the reader's own steps, a heavier rust outline and semibold text for the librarian's. A colour written in the diagram itself (`style F fill:#f00`) is left out with a warning, so a diagram copied from a wiki cannot bring its own palette into the book.
+
+### 4 · Make a theme of the book's own
+
+`diagramThemes` adds a theme, `handbook`, that starts from the built-in `book` theme and changes only the groups: a dashed outline and a muted title, set flush left. `diagrams.theme` picks it for every diagram; one fence can still ask for another with `{theme=blueprint}`.
+
+### 5 · Keep the openers and heads quiet
+
+<Excerpt region="running-heads" />
+
+The pages around the drawings stay out of their way: the book title on the verso, the part on the recto, folios at the outer edge, and a drop folio on the two part openers.
+
+## Variations
+
+### Print every diagram in one ink
+
+For a black-only edition, the built-in `ink` theme draws lines and text in black and leaves the boxes empty; the classes still set their weights.
+
+```diff
+-  theme: 'handbook',
++  theme: 'ink',
+```
+
+### Keep a diagram's source as a listing
+
+A fence marked `{listing}` prints its Mermaid as code, for a page that teaches the syntax.
+
+## Pitfalls
+
+- A diagram is never split across pages. One taller than the text block is scaled down until it fits with its caption, so a long flowchart in a language whose labels wrap comes out smaller: split it, or let the labels run wider with `node.maxWidth`.
+- Only flowcharts, sequence, state, class and ER diagrams, pies, XY and quadrant charts are drawn. A Gantt chart or a mind map prints as an empty box with a warning.
+- The layout is Postext's own: it keeps Mermaid's direction, order and groups, but a box does not land exactly where Mermaid's web renderer puts it. A state machine with many returns reads better with one state where the paths meet, as `Returned` here.

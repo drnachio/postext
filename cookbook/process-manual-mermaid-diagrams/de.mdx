@@ -1,0 +1,57 @@
+---
+title: "Ein Ablaufhandbuch mit Diagrammen als Text"
+summary: "Flussdiagramme, ein Sequenzdiagramm und zwei Charts, als Mermaid im Markdown geschrieben, von Postext in der Grotesk des Buchs gezeichnet und nach Sinn gefärbt."
+plain: "Ein kurzes Handbuch für die Ehrenamtlichen einer Bücherei. Seine Diagramme und Charts stehen als Text im Kapitel, und Postext zeichnet sie in denselben Schriften und Farben wie den Rest des Buchs."
+description: "Ein Handbuch für die Ausleihtheke: Flussdiagramm, Sequenz- und Zustandsdiagramm, Kreis- und Balkendiagramm als Mermaid-Text, mit dem vollständigen Code."
+question: "Wie setze ich Flussdiagramme und Charts aus Mermaid in der Schrift des Buchs?"
+aliases: ["Mermaid", "Flussdiagramm", "Ablaufdiagramm", "Sequenzdiagramm", "Zustandsdiagramm", "Kreisdiagramm", "Balkendiagramm", "Diagramme als Code", "Verfahrenshandbuch", "flowchart"]
+---
+
+## Was Sie setzen
+
+Das Ablaufhandbuch einer kleinen Stadtteilbücherei, für die Ehrenamtlichen an der Ausleihtheke: sechs Seiten im Format 156 × 234 mm, gesetzt in Source Serif mit einem petrolfarbenen Akzent. Der erste Teil zeichnet die drei Vorgänge an der Theke: eine Ausleihe als Flussdiagramm, eine Online-Verlängerung als Sequenzdiagramm und den Lebenslauf eines Exemplars als Zustandsdiagramm. Der zweite zeigt die Ausleihen des Vorjahrs als Kreisdiagramm und als Balkendiagramm über die ganze Seitenbreite. Keine der fünf Zeichnungen ist ein Bild. Jede besteht aus ein paar Zeilen Mermaid im Kapitel, von Postext in Spaltenbreite angeordnet und in der Grotesk des Buchs gezeichnet. So tragen die Kästen, in denen die Ehrenamtlichen selbst handeln, auf jeder Seite dasselbe Grün, und die Schritte, die eine Bibliothekarin brauchen, dieselbe ziegelrote Kontur.
+
+## Zubereitung
+
+### 1 · Jedes Diagramm in den Text schreiben
+
+Das Markdown enthält gewöhnliche ` ```mermaid `-Blöcke, derselbe Code, der auf GitHub oder in einem Mermaid-Editor angezeigt wird. Die Attribute nach der Sprache platzieren ihn wie jede Abbildung: `caption` nummeriert ihn, `#fig:lend` gibt ihm die Id, die `:ref{id="fig:lend"}` zitiert, und `size=page` lässt das Balkendiagramm über den ganzen Satzspiegel laufen. Ändert sich ein Ablauf, ändert sich die Zeichnung mit dem Absatz daneben.
+
+### 2 · Dem Buch ein Aussehen für seine Diagramme geben
+
+Die [kurze Antwort](#die-kurze-antwort) legt den Abschnitt `diagrams` fest: die Schrift jeder Beschriftung, Kontur und Innenabstand der Kästen, rechtwinklige Linien mit gefüllten Spitzen, den Abstand zwischen den Ebenen und die Palette, die Kreissegmente und Datenreihen der Reihe nach übernehmen. Eine Ebene pro Diagrammtyp richtet die Pfeile des Sequenzdiagramms gerade aus und gibt seiner Notiz einen Farbton. Die Diagramme folgen den Farb-Ids des Buchs: Wer den Akzent umfärbt, färbt jede Zeichnung mit um.
+
+### 3 · Nach Bedeutung färben, nicht nach Diagramm
+
+Das Flussdiagramm nennt nur Klassen (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). Wie eine Klasse aussieht, entscheidet das Buch in `diagrams.classes`: eine grüne Füllung für die eigenen Schritte der Ehrenamtlichen, eine kräftigere ziegelrote Kontur und halbfetter Text für die der Bibliothekarin. Eine im Diagramm selbst geschriebene Farbe (`style F fill:#f00`) wird mit einer Warnung weggelassen, damit ein aus einem Wiki kopiertes Diagramm keine eigene Palette ins Buch bringt.
+
+### 4 · Ein eigenes Thema für das Buch anlegen
+
+`diagramThemes` fügt ein Thema `handbook` hinzu, das vom eingebauten Thema `book` ausgeht und nur die Gruppen ändert: eine gestrichelte Kontur und einen gedämpften, linksbündigen Titel. `diagrams.theme` wählt es für alle Diagramme; ein einzelner Block kann mit `{theme=blueprint}` trotzdem ein anderes verlangen.
+
+### 5 · Auftaktseiten und Kolumnentitel ruhig halten
+
+<Excerpt region="running-heads" />
+
+Die Seiten um die Zeichnungen stehen ihnen nicht im Weg: der Buchtitel auf der linken Seite, der Teil auf der rechten, die Seitenzahlen am Außenrand und eine Seitenzahl am Fuß auf den beiden Teilauftaktseiten.
+
+## Varianten
+
+### Alle Diagramme in einer Farbe drucken
+
+Für eine reine Schwarzausgabe zeichnet das eingebaute Thema `ink` Linien und Text in Schwarz und lässt die Kästen leer; die Klassen bestimmen weiterhin ihre Strichstärken.
+
+```diff
+-  theme: 'handbook',
++  theme: 'ink',
+```
+
+### Den Code eines Diagramms als Listing behalten
+
+Ein mit `{listing}` markierter Block druckt sein Mermaid als Code, für eine Seite, die die Syntax erklärt.
+
+## Häufige Fehler
+
+- Ein Diagramm wird nie auf zwei Seiten verteilt. Ist es höher als der Satzspiegel, wird es verkleinert, bis es mit seiner Legende passt. Ein langes Flussdiagramm in einer Sprache mit umbrechenden Beschriftungen fällt deshalb kleiner aus: Teilen Sie es, oder lassen Sie die Beschriftungen mit `node.maxWidth` breiter laufen.
+- Gezeichnet werden nur Fluss-, Sequenz-, Zustands-, Klassen- und ER-Diagramme, Kreisdiagramme sowie XY- und Quadrantendiagramme. Ein Gantt-Diagramm oder eine Mindmap erscheint als leerer Kasten mit einer Warnung.
+- Die Anordnung ist Postexts eigene: Sie behält Richtung, Reihenfolge und Gruppen von Mermaid bei, aber ein Kasten landet nicht genau dort, wo der Web-Renderer von Mermaid ihn hinsetzt. Ein Zustandsautomat mit vielen Rückwegen liest sich besser mit einem Zustand, in dem die Wege zusammenlaufen, hier `Returned`.
