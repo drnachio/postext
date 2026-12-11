@@ -963,8 +963,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Controla la cabecera repetida que abre cada columna donde continúa un bloque partido: muestra número y título seguidos de <code>mark</code> en cursiva, sin línea de puntos ni folio (en filas de parte, la marca se añade a <code>{'{titleText}'}</code> respetando la tipografía del diseño y <code>{'{pageNumber}'}</code> queda vacío). Por defecto, <code>mark</code> adopta el sufijo de continuación del idioma: <em>(cont.)</em> en español, inglés, catalán y portugués, <em>(suite)</em> en francés, <em>(Forts.)</em> en alemán, <em>(segue)</em> en italiano, <em>（续）</em> en chino, <em>（続き）</em> en japonés, <em>(تابع)</em> en árabe, <em>(συνέχεια)</em> en griego y <em>(продолжение)</em> en ruso (si empieza por carácter de ancho completo va pegado sin espacio). Estas repeticiones se excluyen de la navegación EPUB y del índice del EPUB fluido. Con <code>enabled: false</code> el bloque se parte sin repetir cabecera.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>Aspecto de las listas de recursos que imprime <code>:::toc&#123;of="…"&#125;</code>, por id de tipo de recurso. Consulta <a href="#listas-de-figuras-y-tablas">Listas de figuras y tablas</a> más abajo. Desde postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Listas de figuras y tablas
+
+`toc.lists` da estilo a las listas de figuras, tablas y otros recursos numerados (consulta [Formato del documento › Listas de figuras y tablas](/es/docs/document-format-directives#listas-de-figuras-y-tablas)), con una entrada por id de tipo de recurso. Cada entrada admite los campos de un nivel del índice (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, la tipografía `number…`, `marginTop`, `marginBottom`), y cualquier campo sin definir toma el valor del primer nivel del índice, salvo `numberWidth`, que vale `2.5em` por defecto para que quepan números como *10.12*. Un tipo sin entrada recibe ese mismo estilo. Dos campos son propios de las listas:
+
+- **`label`**: `'number'` (por defecto) imprime solo el número en la columna del número; `'prefixed'` antepone el prefijo del pie del tipo (*Figura 1.2*), lo que suele pedir un `numberWidth` mayor.
+- **`caption`**: `'full'` (por defecto) imprime el pie entero cuando el recurso no tiene pie corto (`listCaption`); `'sentence'` imprime su primera frase.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+Los números de página, la línea de puntos guía y los grupos `keep` de las listas siguen `toc.pageNumber`, `toc.leader` y `toc.groups`, igual que el índice. En el Sandbox, **Títulos e índice → Índice → Listas de recursos** reúne una tarjeta por tipo.
 
 Los folios del índice coinciden siempre con los que realmente imprime el libro. En documentos de un solo archivo, `buildDocument()` realiza pasadas adicionales con las etiquetas obtenidas hasta estabilizarlas (hasta tres pasadas extra). Si tu aplicación anfitriona maqueta capítulo a capítulo, construye el esquema completo del libro mediante `contentOutline()` (encabezados y partes desde el Markdown) y `outlineFromDoc()` (con las etiquetas reales de página), pásalo en `PostextContent.outline` y vuelve a componer el capítulo del índice cada vez que cambie su `outlineKey()`. Cada entrada de encabezado conserva tanto el `number` visible como su `counter` acumulado (tras aplicar cualquier `startAt`), muy práctico para listados propios en la interfaz anfitriona.
 

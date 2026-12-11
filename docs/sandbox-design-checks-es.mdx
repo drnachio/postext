@@ -310,6 +310,8 @@ El panel **Revisión** analiza en tiempo real tu texto, tu diseño, tus recursos
   - *Lista corta partida entre columnas* (`shortListSplit`), activa en *Aviso* o en *Evitar* cuando ninguna columna pudo alojar la lista entera;
   - avisos de composición fina: *Repetición* (`stack`, líneas consecutivas con igual inicio o final, marcadas en la página), *Cita al principio de línea* (`citationBreak`), *Signo en el borde de línea* (`operatorBreak`, signos sueltos como `=`, `<` o `±`), *Palabra corta a final de línea* (`wordTie`, en cirílico, para pares inseparables o preposiciones al final de línea en *Aviso*), *Escalera de guiones* (`hyphenLadder`) y *Última palabra dividida* (`lastWordDivided`), visibles en *Aviso* o en *Evitar* cuando el corte de líneas no pudo evitarlos;
   - *Bloque del índice partido entre columnas* (`tocGroupSplit`): abre la página del índice y selecciona `:::toc`;
+  - *Recurso sin pie en una lista* (`listCaptionMissing`): una figura, tabla u otro recurso que una lista de recursos imprime solo con su número y su página porque no tiene pie ni pie corto; abre la página y selecciona la línea `:::toc`;
+  - *Pie corto más largo que el pie* (`listCaptionLonger`): un recurso cuyo **Pie corto para las listas** es más largo que su pie; la lista lo imprime de todos modos;
   - *Flotante en una página de apertura* (`openerFloat`), cuando **Columnas → Flotantes en páginas de apertura** está en *Aviso*;
   - *Idioma sin patrones de separación silábica*: indica que el idioma activo usa los patrones del inglés de EE. UU. como respaldo (desaparece al desactivar la separación silábica).
 - **Preflight** (activo en libros preparados para imprenta con norma PDF/X, PDF en CMYK o marcas de corte, mostrando primero los errores críticos):

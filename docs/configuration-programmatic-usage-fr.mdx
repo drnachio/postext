@@ -414,6 +414,11 @@ Ces diagnostics se répartissent en deux listes (omises du document lorsqu’il 
       <td>Le bloc est scindé ; si <code>toc.groups.continuation</code> est configuré, chaque nouvelle colonne rappelle son titre accompagné de la mention de suite.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>Une ressource listée par <code>:::toc&#123;of&#125;</code> n’a pas de légende (<code>resourceId</code>), ou sa <code>listCaption</code> est plus longue que la légende. Depuis postext 1.119.</td>
+      <td>Numéro et page seuls, ou la légende courte.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>Un flottant s’est posé sur une page d’ouverture alors que <code>layout.openerFloats</code> vaut <code>'warn'</code> : figure, tableau, bande (<code>resourceId</code>) ou encadré flottant. Émis une fois par flottant ; pointe sur le bloc appelant (ou l’encadré) avec sa page. Depuis postext 1.28.</td>
       <td>Le flottant reste sur la page d’ouverture ; la valeur <code>'avoid'</code> le repousse au premier créneau suivant.</td>

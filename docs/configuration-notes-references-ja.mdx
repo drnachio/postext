@@ -959,8 +959,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>分割されたグループの続きが入る段の先頭に繰り返す見出し行の設定です。番号とタイトルの後ろに<code>mark</code>をイタリックで添え、リーダーとページ番号は省きます（カスタムの部行では<code>{'{titleText}'}</code>に同じ書式で追記され、<code>{'{pageNumber}'}</code>は空になります）。<code>mark</code>の既定値は文書言語の継続表記になり、英語・スペイン語・カタルーニャ語・ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>、ギリシャ語では<em>(συνέχεια)</em>、ロシア語では<em>(продолжение)</em>が使われます（全角括弧などで始まる印は前にスペースを空けず詰めて組みます）。繰り返された行はEPUBのナビゲーションやリフロー型目次には含まれません。<code>enabled: false</code>にすると継続行を出さずに分割します。</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td><code>:::toc&#123;of="…"&#125;</code>が出力するリソースの一覧の体裁を、リソース種類IDごとに設定します。後述の<a href="#図版目次と表目次">図版目次と表目次</a>を参照してください（postext 1.119以降）。</td>
+    </tr>
   </tbody>
 </table>
+
+### 図版目次と表目次
+
+`toc.lists`は、図版目次・表目次など番号付きリソースの一覧の体裁を、リソース種類IDごとに1項目ずつ設定します（[文書形式 › 図版目次と表目次](/ja/docs/document-format-directives#図版目次と表目次)を参照）。各項目には目次レベルと同じフィールド（`fontFamily`、`fontSize`、`fontWeight`、`italic`、`color`、`lineHeight`、`indent`、`numberWidth`、`numberGap`、`number…`系の番号の文字組み、`marginTop`、`marginBottom`）を指定でき、未設定のフィールドは目次レベル1の設定を引き継ぎます。ただし`numberWidth`だけは、*10.12*のような番号が収まるよう既定値が`2.5em`になります。項目のない種類も同じように引き継ぎます。一覧専用のフィールドは次の2つです。
+
+- **`label`**：`'number'`（既定値）は番号欄に番号だけを表示し、`'prefixed'`はその種類のキャプション接頭辞を番号の前に付けます（*図1.2*）。この場合はたいてい`numberWidth`を広げる必要があります。
+- **`caption`**：リソースに短いキャプション（`listCaption`）がないとき、`'full'`（既定値）はキャプション全体を、`'sentence'`は最初の1文を表示します。
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+一覧のページ番号・リーダー・`keep`のグループは、目次と同じく`toc.pageNumber`、`toc.leader`、`toc.groups`に従います。Sandboxでは**見出しと目次 › 目次 › 資料の一覧**に種類ごとのカードがあります。
 
 目次のページ番号には、文書に実際に印刷されるノンブルがそのまま反映されます。単一文書として組む場合は`buildDocument()`がページ番号の確定まで最大3回まで自動で再組版を行います。章ごとに分けて組版する書籍では、ホスト側で`contentOutline()`（ソースから抽出した見出しと部）と`outlineFromDoc()`（各章の組版から得たページラベル）を組み合わせて書籍全体のアウトラインを`PostextContent.outline`として渡し、`outlineKey()`が変化するたびに目次章を組み直します。見出しの各項目には目次用の`number`に加え、番号付き見出しであれば`startAt`適用後の通し数値である`counter`も含まれるため、ホストアプリのサイドバー一覧などにもそのまま活用できます。
 

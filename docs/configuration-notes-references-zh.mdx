@@ -956,8 +956,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>控制分组跨栏拆分后在后续栏顶重复显示的续行组首：印出组首编号与标题，后接斜体的 <code>mark</code> 标记，不排引导符也不印页码（在自定义篇名行中，接续标记会拼入 <code>{'{titleText}'}</code> 并沿用篇名行设计自身的字体样式，<code>{'{pageNumber}'}</code> 留空）。<code>mark</code> 默认取当前语言的续表后缀：英语、西班牙语、加泰罗尼亚语与葡萄牙语为 <em>(cont.)</em>，法语为 <em>(suite)</em>，德语为 <em>(Forts.)</em>，意大利语为 <em>(segue)</em>，中文为 <em>（续）</em>，日语为 <em>（続き）</em>，阿拉伯语为 <em>(تابع)</em>，希腊语为 <em>(συνέχεια)</em>，俄语为 <em>(продолжение)</em>（以全角括号开头的标记紧贴标题排出，不加前导空格）。重复出现的组首行不会收入 EPUB 导航或流式 EPUB 目录。设为 <code>enabled: false</code> 时分组照常拆分，但不重复显示组首。</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>按资源类型 ID 设定 <code>:::toc&#123;of="…"&#125;</code> 所印资源列表的外观，见下文<a href="#图目录与表目录">图目录与表目录</a>。自 postext 1.119 起支持。</td>
+    </tr>
   </tbody>
 </table>
+
+### 图目录与表目录
+
+`toc.lists` 为图目录、表目录及其他带编号资源的列表设定样式（参见[文档格式 › 图目录与表目录](/zh/docs/document-format-directives#图目录与表目录)），每个资源类型 ID 一项。每项接受目录级别的字段（`fontFamily`、`fontSize`、`fontWeight`、`italic`、`color`、`lineHeight`、`indent`、`numberWidth`、`numberGap`、`number…` 系列编号字体、`marginTop`、`marginBottom`），未设置的字段回退到第一级目录条目，唯有 `numberWidth` 默认为 `2.5em`，以便容下 *10.12* 这样的编号。没有对应项的类型同样采用这一回退。另有两个列表专用字段：
+
+- **`label`**：`'number'`（默认）在编号栏中只印编号；`'prefixed'` 在编号前加上该类型的题注前缀（*图 1.2*），这时通常需要加宽 `numberWidth`。
+- **`caption`**：资源没有短题注（`listCaption`）时，`'full'`（默认）印出完整题注，`'sentence'` 只印第一句。
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+列表的页码、前导符与 `keep` 分组和目录一样，沿用 `toc.pageNumber`、`toc.leader` 与 `toc.groups`。在沙盒中，**标题与目录 › 目录 › 资源列表** 为每种类型提供一张卡片。
 
 目录上的每个页码标签都严格对应文档最终印出的页码。在单文档构建中，`buildDocument()` 会根据上一遍的页码标签自动迭代重排包含 `:::toc` 的文档，直到页码稳定（最多额外重排三遍）。在分章排版整本书时，宿主程序需要通过 `PostextContent.outline` 传入全书大纲——该大纲由 `contentOutline()`（仅从源码提取标题与篇）与 `outlineFromDoc()`（为条目附上各自排版后的页码标签）组合而成，并在大纲的 `outlineKey()` 发生变化时重排目录所在章节。每个标题条目除了包含目录实际印出的 `number`，凡有编号的标题还附带 `counter`（已计入 `startAt` 的原始累计序号，不受编号模板文本影响），方便宿主应用在自己的侧边栏章节列表中展示。
 

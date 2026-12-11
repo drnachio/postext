@@ -321,6 +321,8 @@ The Checks panel runs live diagnostics continuously against your manuscript, con
   - *Hyphen ladder* (`hyphenLadder`): more consecutive hyphenated line endings than **Hyphens in a row** permits—reported when **Composition → Hyphen ladders** is on *Warn*, or on *Avoid* if unavoidable.
   - *Last word divided* (`lastWordDivided`): a paragraph's closing line carrying only the hyphenated tail of the preceding word—reported when **Composition → Last word divided** is on *Warn*, or on *Avoid* if unavoidable.
   - *Contents block cut between columns* (`tocGroupSplit`): a kept-together table-of-contents block forced to split across columns because it exceeds column height (clicking opens the contents page and selects `:::toc`).
+  - *Listed resource without a caption* (`listCaptionMissing`): a figure, table, or other resource that a list of resources prints with its number and page alone, because it has no caption and no short caption (clicking opens the page and selects the `:::toc` line).
+  - *Short caption longer than the caption* (`listCaptionLonger`): a resource whose **Short caption for lists** is longer than its caption, which the list prints anyway.
   - *Float on an opener page* (`openerFloat`): a figure, table, or floated box landing on a chapter or part opener when **Columns → Floats on opener pages** is set to *Warn*.
   - *No hyphenation patterns for this language*: the active language (hyphenation locale or `locale`) has no bundled dictionary, so Postext falls back to US English patterns (clears if hyphenation is turned off).
 - **Preflight** (active for print-configured books using a PDF/X standard, CMYK PDF, or crop marks; critical errors appear first)

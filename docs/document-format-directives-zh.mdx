@@ -64,7 +64,7 @@ export const metadata = {
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>在此位置生成目录：按 <code>toc</code> 配置的版式，依次列出所选级别的标题（含标题文字、编号、页码，也可附上本章作者）以及每个篇名页。书稿一旦增删、改名或重排页码，目录都会随之自动更新。</td>
+      <td>在此位置生成目录：按 <code>toc</code> 配置的版式，依次列出所选级别的标题（含标题文字、编号、页码，也可附上本章作者）以及每个篇名页。书稿一旦增删、改名或重排页码，目录都会随之自动更新。加上 <code>of</code>（<code>:::toc&#123;of="figure"&#125;</code>）则改为印出图目录、表目录或其他任一带编号资源类型的列表，见<a href="#图目录与表目录">下文</a>。</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -651,6 +651,28 @@ Two lines lower still.
 ```
 
 目录印出的页码永远是实际版面排出的最终页码。整本独立排版的文档会带着上一轮得到的页码表自动重排一次，直到所有页码完全收敛；因此即使前辅文之后用 `:::numbering` 重置了页码，再排一轮也总能稳稳对齐。在沙盒中单独预览某一章时，这一章则会从宿主环境中直接读取全书大纲。更多样式控制见配置参考中的[目录](/zh/docs/configuration-notes-references#目录)。
+
+#### 图目录与表目录
+
+`:::toc{of="figure"}` 在此处印出图目录，而不是章节目录：该类型每个带编号的资源占一条，按阅读顺序排列，依次为编号、题注、前导符，以及资源实际落版的页码（而非引用它的那一页）。`of` 可取任意资源类型 ID——`table`、`video`、`example` 或自定义类型——因此一本书可以同时设有图目录、表目录和地图目录，各自放在独立的标题下。写成逗号列表（`of="figure,map"`）则把几种类型并入同一份列表，仍按阅读顺序排列。自 postext 1.119 起支持。
+
+```md
+# List of figures {style="front-matter" toc="false"}
+
+:::toc{of="figure"}
+
+# List of tables {style="front-matter" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **收录范围**：资源在正文首次引用它（`:ref` 或 `::resource`）的位置进入列表，编号也在这里计数；正文从未引用的资源不落在任何页面上，因此不会列出。`numberingTemplate` 为 `''` 的类型，其资源列出时不带编号。分章排版的书中，列表能看到所有章节的资源，正如目录能看到每一个标题。
+- **印出的题注**：优先使用资源的列表用短题注，即资源上的 `listCaption`、插图 `::caption[…]` 行上的 `short="…"`（`::caption[The harbour at dawn, seen from the lighthouse gallery]{short="The harbour at dawn"}`），或 `:::figure` 围栏上的 `listCaption="…"`。没有短题注时印出完整题注；设 `caption="sentence"` 则只印第一句。题注中的交叉引用印出其标签（*图 1.2*），公式按原样印出，文献引用与脚注标记则略去。
+- **编号栏**：默认只放编号（*1.2*）；`label="prefixed"` 会在编号前加上该类型的题注前缀（*图 1.2*）。
+- **按章分组**：`keep="1"` 会在每章的资源上方加一行不带页码的章标题作为组首，并让每组保持在同一栏内，与目录中的 `keep` 相同；没有列出资源的章不印组首。
+- **链接与输出**：每个条目在 HTML 阅读器、PDF 与 EPUB 中都链接到对应的资源。带标签 PDF 把每份列表输出为独立的 `TOC`；EPUB 把它作为 `loi`（插图及其他图片）、`lot`（表格）或 `lov`（视频）列表加入导航文档，并附上地标，供阅读系统调用。
+- **样式**：在 [`toc.lists`](/zh/docs/configuration-notes-references#图目录与表目录) 为某一类型的列表设定样式之前，所有列表都沿用第一级目录条目的外观；指令上的 `label` 与 `caption` 优先于该配置。
+- **警告**：列出的资源若没有题注，只印编号与页码，并报告 `listCaptionMissing`；短题注比题注还长时报告 `listCaptionLonger`。两者都指向 `:::toc` 行。
 
 ### `:::index`
 

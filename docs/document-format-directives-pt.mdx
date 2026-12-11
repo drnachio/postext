@@ -63,7 +63,7 @@ As diretivas são comandos em nível de bloco, escritos como `:::name` ou `:::na
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Imprime o sumário neste ponto: uma entrada para cada título dos níveis configurados (título, número, página e autores opcionais do capítulo) mais divisórias de parte, conforme a configuração <code>toc</code>. Renomeie, reordene ou renumere capítulos e o sumário acompanha automaticamente.</td>
+      <td>Imprime o sumário neste ponto: uma entrada para cada título dos níveis configurados (título, número, página e autores opcionais do capítulo) mais divisórias de parte, conforme a configuração <code>toc</code>. Renomeie, reordene ou renumere capítulos e o sumário acompanha automaticamente. Com <code>of</code> (<code>:::toc&#123;of="figure"&#125;</code>), imprime em vez disso uma lista de figuras, de tabelas ou de qualquer outro tipo de recurso numerado. Veja <a href="#listas-de-figuras-e-tabelas">abaixo</a>.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
@@ -635,6 +635,28 @@ Dois atributos permitem personalizar um sumário específico sem alterar a confi
 ```
 
 Os números de página impressos são sempre os reais da paginação final. Em documentos compilados isoladamente, o motor refaz a passada com os rótulos da rodada anterior até estabilizarem (com reinício de numeração após os elementos pré-textuais, como no exemplo de `:::numbering` acima, uma única rodada extra já resolve). Já quando um capítulo é visualizado sozinho no Sandbox, a aplicação hospedeira injeta a estrutura completa do livro. Veja [Sumário](/pt/docs/configuration-notes-references#sumário) na referência de configuração.
+
+#### Listas de figuras e tabelas
+
+`:::toc{of="figure"}` imprime uma lista de figuras no lugar do sumário: uma entrada para cada recurso numerado desse tipo, na ordem de leitura, com o número, a legenda, a linha de pontos e a página onde o recurso foi parar (não a página que o cita). `of` aceita qualquer id de tipo de recurso — `table`, `video`, `example` ou um tipo criado por você —, então um livro pode ter uma lista de figuras, uma de tabelas e uma de mapas, cada uma sob seu próprio título. Vários ids separados por vírgula (`of="figure,map"`) juntam vários tipos em uma só lista, ainda na ordem de leitura. Desde o postext 1.119.
+
+```md
+# Lista de figuras {style="front-matter" toc="false"}
+
+:::toc{of="figure"}
+
+# Lista de tabelas {style="front-matter" toc="false"}
+
+:::toc{of="table" label="prefixed" caption="sentence"}
+```
+
+- **O que entra na lista.** Um recurso entra na lista no ponto em que o texto o cita pela primeira vez (`:ref` ou `::resource`), que é onde seu número é contado; um recurso que o texto nunca cita não está em nenhuma página e fica de fora. Um tipo cujo `numberingTemplate` é `''` lista seus recursos sem número. Em um livro diagramado capítulo por capítulo, a lista enxerga os recursos de todos os capítulos, assim como o sumário enxerga todos os títulos.
+- **Qual legenda é impressa.** Prevalece a legenda curta do recurso para listas: `listCaption` no recurso, `short="…"` na linha `::caption[…]` de uma figura (`::caption[O porto ao amanhecer, visto da galeria do farol]{short="O porto ao amanhecer"}`) ou `listCaption="…"` na linha de abertura de `:::figure`. Sem ela, a lista imprime a legenda inteira, ou só a primeira frase com `caption="sentence"`. Referências cruzadas na legenda imprimem seu rótulo (*Fig. 1.2*), fórmulas saem como foram escritas, e citações e chamadas de nota ficam de fora.
+- **A coluna do número.** Por padrão traz só o número (*1.2*); `label="prefixed"` imprime antes dele o prefixo de legenda do tipo (*Figura 1.2*).
+- **Agrupamento por capítulo.** `keep="1"` coloca o título de cada capítulo acima de seus recursos, como linha de cabeça sem número de página, e mantém cada grupo inteiro em uma coluna, como `keep` faz no sumário; capítulos sem recursos listados não imprimem cabeça.
+- **Links e saídas.** Cada entrada leva ao seu recurso no visualizador HTML, no PDF e no EPUB. Um PDF marcado emite cada lista como um `TOC` próprio; um EPUB a acrescenta ao documento de navegação como lista `loi` (figuras e outras imagens), `lot` (tabelas) ou `lov` (vídeos), com um ponto de referência (*landmark*), para que os sistemas de leitura possam oferecê-la.
+- **Estilo.** Todas as listas assumem a aparência do primeiro nível do sumário até que [`toc.lists`](/pt/docs/configuration-notes-references#listas-de-figuras-e-tabelas) estilize as listas de um tipo; `label` e `caption` na diretiva prevalecem sobre essa configuração.
+- **Avisos.** Um recurso listado sem legenda imprime só o número e a página e gera `listCaptionMissing`; uma legenda curta mais longa que a legenda gera `listCaptionLonger`. Ambos apontam para a linha do `:::toc`.
 
 ### `:::index`
 

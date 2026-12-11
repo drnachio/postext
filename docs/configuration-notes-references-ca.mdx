@@ -964,8 +964,34 @@ const config: PostextConfig = {
       <td><code>{"{ enabled: true }"}</code></td>
       <td>Configura la fila de capçalera repetida al capdamunt de cada columna on continua un bloc partit: mostra el número i el títol seguits de <code>mark</code> en cursiva, sense línia de punts ni foli (en una fila de part, la marca s'incorpora a <code>{'{titleText}'}</code> amb la tipografia del disseny i <code>{'{pageNumber}'}</code> queda buit). Per defecte, <code>mark</code> adopta el sufix de continuació propi de la llengua del document: <em>(cont.)</em> en català, castellà, anglès i portuguès, <em>(suite)</em> en francès, <em>(Forts.)</em> en alemany, <em>(segue)</em> en italià, <em>（续）</em> en xinès, <em>（続き）</em> en japonès, <em>(تابع)</em> en àrab, <em>(συνέχεια)</em> en grec i <em>(продолжение)</em> en rus. Una marca que comença amb un caràcter d'amplada completa s'enganxa al títol sense espai. Les capçaleres repetides queden fora de la navegació de l'EPUB i del sumari de l'EPUB fluid. Amb <code>enabled: false</code>, el bloc es parteix sense repetir capçalera.</td>
     </tr>
+    <tr>
+      <td><code>lists</code></td>
+      <td><code>Record&lt;string, TocListConfig&gt;</code></td>
+      <td>—</td>
+      <td>L'aspecte de les llistes de recursos que imprimeix <code>:::toc&#123;of="…"&#125;</code>, per id de tipus de recurs. Vegeu <a href="#llistes-de-figures-i-taules">Llistes de figures i taules</a> més avall. Disponible des de postext 1.119.</td>
+    </tr>
   </tbody>
 </table>
+
+### Llistes de figures i taules
+
+`toc.lists` dona estil a les llistes de figures, de taules i d'altres recursos numerats (vegeu [Format del document › Llistes de figures i taules](/ca/docs/document-format-directives#llistes-de-figures-i-taules)), amb una entrada per id de tipus de recurs. Cada entrada admet els camps d'un nivell de l'índex general (`fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `lineHeight`, `indent`, `numberWidth`, `numberGap`, la tipografia `number…`, `marginTop`, `marginBottom`), i qualsevol camp sense valor pren el del primer nivell de l'índex, tret de `numberWidth`, que per defecte val `2.5em` perquè hi càpiguen números com *10.12*. Un tipus sense entrada pren aquest mateix estil. Dos camps són propis de les llistes:
+
+- **`label`**: `'number'` (per defecte) imprimeix només el número a la columna del número; `'prefixed'` hi posa al davant el prefix del peu del tipus (*Figura 1.2*), cosa que sol demanar un `numberWidth` més ample.
+- **`caption`**: `'full'` (per defecte) imprimeix el peu sencer quan el recurs no té peu curt (`listCaption`); `'sentence'` n'imprimeix la primera frase.
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    lists: {
+      figure: { caption: 'sentence', fontSize: { value: 9, unit: 'pt' } },
+      table: { label: 'prefixed', numberWidth: { value: 5.5, unit: 'em' } },
+    },
+  },
+};
+```
+
+Els números de pàgina, la línia de punts i els grups `keep` de les llistes segueixen `toc.pageNumber`, `toc.leader` i `toc.groups`, com l'índex general. Al Sandbox, **Títols i índex → Índex general → Llistes de recursos** té una targeta per tipus.
 
 Els números de pàgina que imprimeix l'índex corresponen sempre a les etiquetes reals del document. En documents sencers, `buildDocument()` fa passades successives amb les etiquetes de la passada anterior fins que la paginació s'estabilitza (fins a tres passades addicionals).
 

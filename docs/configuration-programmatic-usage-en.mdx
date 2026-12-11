@@ -411,6 +411,11 @@ Both arrays are omitted when empty. Every warning has a `kind` discriminator, an
       <td>The group splits across columns; when <code>toc.groups.continuation</code> is configured, each subsequent column opens with the group's header row and continuation mark.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>A resource listed by <code>:::toc&#123;of&#125;</code> lacks a caption (<code>resourceId</code>), or its <code>listCaption</code> is longer. Since postext 1.119.</td>
+      <td>Number and page alone, or the short caption.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>A float—a figure, table, strip (<code>resourceId</code>), or floated box—landed on a chapter opener page under <code>layout.openerFloats: 'warn'</code>. Reported once per float, pointing at the citing block (or the box) with its page. Since postext 1.28.</td>
       <td>The float stays on the opener page; setting <code>'avoid'</code> moves it to the first available slot afterward.</td>

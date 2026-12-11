@@ -411,6 +411,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>グループは段をまたいで分割されます。<code>toc.groups.continuation</code> が設定されていれば、続きが始まる各段頭にグループ見出し行と継続マークが表示されます。</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td><code>:::toc&#123;of&#125;</code> が一覧にするリソースにキャプションがない（<code>resourceId</code>）、またはその <code>listCaption</code> のほうが長い場合（postext 1.119以降）。</td>
+      <td>番号とページだけ、または短いキャプションのまま掲載されます。</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td><code>layout.openerFloats: 'warn'</code> のとき、章扉（開始ページ）にフロート（図・表・帯漫画の <code>resourceId</code>、またはフロート配置の囲み）が置かれた場合。フロートごとに1件、参照ブロック（囲みならその囲み）とページ番号付きで報告されます（postext 1.28以降）。</td>
       <td>フロートは章扉ページに留まります。<code>'avoid'</code> に設定すると、扉の次の空きスロットへ移動します。</td>

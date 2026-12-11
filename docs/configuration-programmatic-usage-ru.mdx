@@ -411,6 +411,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>Группа делится по колонкам; если настроено <code>toc.groups.continuation</code>, каждая следующая колонка открывается строкой заголовка группы и пометкой продолжения.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>У ресурса из списка <code>:::toc&#123;of&#125;</code> нет подписи (<code>resourceId</code>) либо его <code>listCaption</code> длиннее подписи. Начиная с postext 1.119.</td>
+      <td>Только номер и страница либо краткая подпись.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>Плавающий объект — рисунок, таблица, стрип (<code>resourceId</code>) или вынесенная врезка — попал на начальную полосу главы при <code>layout.openerFloats: 'warn'</code>. По разу на объект; указывает на ссылающийся блок (или врезку) с его страницей. Начиная с postext 1.28.</td>
       <td>Объект остаётся на начальной полосе; значение <code>'avoid'</code> переносит его в первый подходящий слот следом за ней.</td>

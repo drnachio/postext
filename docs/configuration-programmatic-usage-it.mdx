@@ -411,6 +411,11 @@ Entrambi i campi vengono omessi quando non c’è nulla da segnalare. Ogni avvis
       <td>Il gruppo si spezza tra le colonne; se è configurato <code>toc.groups.continuation</code>, ogni colonna successiva si apre con la riga di testa e la dicitura di continuazione.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>Una risorsa elencata da <code>:::toc&#123;of&#125;</code> non ha didascalia (<code>resourceId</code>), oppure la sua <code>listCaption</code> è più lunga della didascalia. Da postext 1.119.</td>
+      <td>Solo numero e pagina, oppure la didascalia breve.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>Un elemento flottante — figura, tabella, striscia (<code>resourceId</code>) o riquadro flottante — è finito sulla pagina di apertura di un capitolo con <code>layout.openerFloats: 'warn'</code>. Uno per flottante; punta al blocco che lo cita (o al riquadro) con la sua pagina. Da postext 1.28.</td>
       <td>Il flottante resta nella pagina d’apertura; impostando <code>'avoid'</code> si sposta nel primo spazio utile successivo.</td>

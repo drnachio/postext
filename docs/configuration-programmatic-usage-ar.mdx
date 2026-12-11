@@ -411,6 +411,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>تُقسم المجموعة؛ ومع تفعيل <code>toc.groups.continuation</code> يُفتتح كل عمود تستمر فيه بصفّ عنوانها وعلامة الاستمرار.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>مورد تسرده <code>:::toc&#123;of&#125;</code> بلا تعليق (<code>resourceId</code>)، أو <code>listCaption</code> فيه أطول من تعليقه. منذ postext 1.119.</td>
+      <td>الرقم والصفحة وحدهما، أو التعليق القصير.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>عنصر عائم وُضع في صفحة افتتاحية مع تفعيل <code>layout.openerFloats: 'warn'</code>: شكل أو جدول أو شريط قصص مصوّرة (<code>resourceId</code>) أو إطار عائم. تحذير لكل عنصر يشير إلى الكتلة المحيلة أو الإطار مع صفحته. منذ postext 1.28.</td>
       <td>يبقى العنصر العائم في صفحة الافتتاح؛ بينما ينقله الخيار <code>'avoid'</code> إلى أول موضع يليها.</td>

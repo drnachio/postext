@@ -411,6 +411,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>Η ενότητα χωρίζεται· με ενεργό το <code>toc.groups.continuation</code>, κάθε επόμενη στήλη ανοίγει με την επικεφαλίδα της και το σημάδι συνέχειας.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>Ένας πόρος που απαριθμεί το <code>:::toc&#123;of&#125;</code> δεν έχει λεζάντα (<code>resourceId</code>), ή το <code>listCaption</code> του είναι μεγαλύτερο από αυτήν. Από το postext 1.119.</td>
+      <td>Μόνο αριθμός και σελίδα, ή η σύντομη λεζάντα.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>Ένα κινητό στοιχείο τοποθετήθηκε σε εναρκτήρια σελίδα με <code>layout.openerFloats: 'warn'</code>: εικόνα, πίνακας, βίντεο (<code>resourceId</code>) ή κινητό πλαίσιο. Μία φορά ανά στοιχείο· δείχνει το μπλοκ που το παραθέτει (ή το πλαίσιο) και τη σελίδα του. Από το postext 1.28.</td>
       <td>Το κινητό στοιχείο παραμένει στην εναρκτήρια σελίδα· η ρύθμιση <code>'avoid'</code> το μετακινεί στην πρώτη διαθέσιμη θέση μετά από αυτήν.</td>

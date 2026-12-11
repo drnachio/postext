@@ -411,6 +411,11 @@ Cada avís s'identifica pel camp `kind`. Els avisos de contingut inclouen la pos
       <td>El bloc es parteix; si <code>toc.groups.continuation</code> és actiu, cada columna on continua repeteix la capçalera amb la marca de continuació.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>Un recurs que llista <code>:::toc&#123;of&#125;</code> no té peu (<code>resourceId</code>), o el seu <code>listCaption</code> és més llarg que el peu. Des de postext 1.119.</td>
+      <td>Número i pàgina sols, o el peu curt.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>Un flotant (figura, taula o tira identificada per <code>resourceId</code>, o bé una caixa flotant) ha anat a parar a una pàgina d'obertura amb <code>layout.openerFloats: 'warn'</code>. Un avís per flotant, assenyalant el bloc citant o la caixa, amb pàgina. Des de postext 1.28.</td>
       <td>El flotant roman a la pàgina d'obertura; amb <code>'avoid'</code> passa al primer espai lliure posterior.</td>

@@ -411,6 +411,11 @@ Beide Felder fehlen im Ergebnis, sobald keine Meldungen vorliegen. Jeder Eintrag
       <td>Die Gruppe bricht über Spalten um; ist <code>toc.groups.continuation</code> konfiguriert, beginnt jede Folgespalte mit ihrer Kopfzeile und dem Fortsetzungsvermerk.</td>
     </tr>
     <tr>
+      <td><code>listCaptionMissing</code>, <code>listCaptionLonger</code></td>
+      <td>Einer von <code>:::toc&#123;of&#125;</code> aufgeführten Ressource fehlt die Legende (<code>resourceId</code>), oder ihre <code>listCaption</code> ist länger als die Legende. Seit postext 1.119.</td>
+      <td>Nur Nummer und Seite bzw. die Kurzlegende.</td>
+    </tr>
+    <tr>
       <td><code>openerFloat</code></td>
       <td>Ein Gleitobjekt – Abbildung, Tabelle, Comicstreifen (<code>resourceId</code>) oder gleitender Kasten – landete unter <code>layout.openerFloats: 'warn'</code> auf einer Kapitelauftaktseite. Einmal je Gleitobjekt; zeigt mit Seitenangabe auf den zitierenden Block (bzw. den Kasten). Seit postext 1.28.</td>
       <td>Das Gleitobjekt verbleibt auf der Auftaktseite; <code>'avoid'</code> verschiebt es auf den ersten freien Platz danach.</td>
