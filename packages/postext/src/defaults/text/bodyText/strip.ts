@@ -184,6 +184,18 @@ export function stripBodyTextDefaults(
     result.plusUnderline = true;
     hasOverride = true;
   }
+  // A section break (#1950): only what differs from one blank line.
+  if (bodyText.sectionBreak && typeof bodyText.sectionBreak === 'object') {
+    const sb = bodyText.sectionBreak;
+    const kept: NonNullable<BodyTextConfig['sectionBreak']> = {};
+    if (sb.design === 'ornament') kept.design = 'ornament';
+    if (typeof sb.lines === 'number' && sb.lines !== 1) kept.lines = sb.lines;
+    if (typeof sb.ornament === 'string' && sb.ornament.trim() !== '' && sb.ornament.trim() !== '* * *') kept.ornament = sb.ornament;
+    if (Object.keys(kept).length > 0) {
+      result.sectionBreak = kept;
+      hasOverride = true;
+    }
+  }
   // On by default, and resolved only when off (#725).
   if (bodyText.scriptContext === false) {
     result.scriptContext = false;

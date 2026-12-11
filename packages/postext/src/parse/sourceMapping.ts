@@ -5,7 +5,7 @@ import { BREAK_PLACEHOLDER, CHIP_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, MARK_OPENER,
 import { sliceSpan } from './links.js';
 import { pairPlaces } from './inlineFormatting/escapes.js';
 import { escapedAt, protectCodeSpans } from './inlineFormatting/markup.js';
-import { linkDestinationRanges } from './inlineFormatting/links.js';
+import { linkDestinationSkips } from './inlineFormatting/links.js';
 import { orientationOpenerAt } from './orientationMarks.js';
 import { annotationSourceSkips } from './annotations.js';
 import { typedStart } from './edges.js';
@@ -84,6 +84,8 @@ export function computeSourceMap(
   plainText: string,
   typed = false,
   quoted = false,
+  /** More source ranges that print nothing (a link's `[id]`, #1950). */
+  extraSkips?: ReadonlyArray<readonly [number, number]>,
 ): number[] {
   const map = new Array<number>(plainText.length);
   let r = blockSrcStart;
@@ -98,7 +100,7 @@ export function computeSourceMap(
   const annotationSkips = annotationSourceSkips(markdown, blockSrcStart, blockSrcEnd);
   // Looked for in the block only: a search of the whole document made
   // every block cost the document's length (#1395).
-  const markSkips = [...markSourceSkips(markdown, blockSrcStart, blockSrcEnd, code), ...linkDestinationSkips(markdown, blockSrcStart, blockSrcEnd)];
+  const markSkips: Array<readonly [number, number]> = [...markSourceSkips(markdown, blockSrcStart, blockSrcEnd, code), ...linkDestinationSkips(markdown, blockSrcStart, blockSrcEnd), ...(extraSkips ?? [])];
   const skips = markSkips.length > 0 ? [...annotationSkips, ...markSkips].sort((a, b) => a[0] - b[0]) : annotationSkips;
   let si = 0;
   // The citations of the block (#1215), read as the parser reads them:
@@ -409,26 +411,6 @@ function opensLine(markdown: string, r: number, blockSrcStart: number): boolean 
   return true;
 }
 
-/** The `](destination)` of each Markdown link and image of `[from, end)`,
- *  which prints nothing, as `[start, end)` source offsets in order (#1725):
- *  without them a character after a link (a period after
- *  `[Moodle](https://moodle.org)`) matched the first one like it inside
- *  the URL. Not an empty label's (`[](x)` stays literal) nor one in inline
- *  code, which is text. */
-function linkDestinationSkips(markdown: string, from: number, end: number): Array<[number, number]> {
-  const block = markdown.slice(from, end);
-  if (!block.includes('](')) return [];
-  const code: Array<[number, number]> = [];
-  const re = /(?<!\\)`[^`\n]+?`/g;
-  for (let m = re.exec(block); m; m = re.exec(block)) code.push([m.index, m.index + m[0].length]);
-  const out: Array<[number, number]> = [];
-  for (const [s, e] of linkDestinationRanges(block)) {
-    if (block[s - 3] === '[' || code.some(([a, b]) => s >= a && s < b)) continue;
-    out.push([from + s - 2, from + e]);
-  }
-  return out;
-}
-
 /** The inline code spans (`` `…` ``) of `[from, end)` that may hold a
  *  mark (`:name[`), as `[start, end)` source offsets in order; none when
  *  the block has no such mark. */
@@ -553,9 +535,11 @@ export function buildBlockMapping(
   keep = false,
   /** The block is a quotation: see `computeSourceMap`. */
   quoted = false,
+  /** Source ranges that print nothing: see `computeSourceMap`. */
+  extraSkips?: ReadonlyArray<readonly [number, number]>,
 ): { text: string; spans: InlineSpan[]; sourceMap: number[] } {
   const rawText = rawSpans.map((s) => s.text).join('');
-  const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText, keep, quoted);
+  const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText, keep, quoted, extraSkips);
 
   const spans = normalizeWhitespaceInSpans(rawSpans, keep);
   const text = spans.map((s) => s.text).join('');

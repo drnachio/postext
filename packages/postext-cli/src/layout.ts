@@ -218,7 +218,10 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
       // without a word (#860), a word too long for its line divided at a
       // syllable (#1150), and a caption that prints its label alone (#1151):
       // a numbered plate may want no more.
-      severity: w.kind === 'slotEmpty' || w.kind === 'anchorUnlabelled' || w.kind === 'wordDividedBySyllable' || w.kind === 'emptyCaption' ? 'info' : 'warning',
+      // So is a construct of GitHub-flavoured Markdown the build converted
+      // (#1950): what was written is what prints.
+      severity: w.kind === 'slotEmpty' || w.kind === 'anchorUnlabelled' || w.kind === 'wordDividedBySyllable' || w.kind === 'emptyCaption' || w.kind === 'gfmConverted' ? 'info' : 'warning',
+      ...(w.kind === 'gfmConverted' ? { data: { construct: w.construct, ...(w.resourceId ? { resourceId: w.resourceId } : {}) } } : {}),
       // A resource set in the text that moved on (#1151): which, and the
       // room it left.
       ...(w.kind === 'resourceMoved' ? { data: { resourceId: w.resourceId, emptyMm: w.emptyMm } } : {}),

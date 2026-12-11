@@ -43,6 +43,7 @@ import { chapterConfig, chapterConfigOf } from '../../defaults/chapterStyles.js'
 import { chapterRuns, mergeRunDocuments, nextRunContinuation, runSource, type ChapterRun } from './bookChapters.js';
 import { continuationAfter } from '../continuation.js';
 import { perfLap } from '../../util/perfTap.js';
+import { gfmContent } from '../resources/gfmResources.js';
 import { abandonLayoutTapes, beginLayoutTapes, forgetLayoutTapes, noteTapedPages, retryLayoutTapes, tapesRest } from './passReuse.js';
 import { afterMarks, beforeMarks, PageWithoutMarks, settleMoves } from './passMade.js';
 
@@ -177,6 +178,9 @@ function* buildDocumentSteps(
   options?: BuildDocumentOptions,
 ): Generator<void, VDTDocument, void> {
   const lap = perfLap();
+  // The tables and pictures of GitHub-flavoured Markdown join the
+  // resources (#1950): every stage below meets them as any other.
+  content = gfmContent(content, config);
   // Faces that arrived since the last build drop what was measured in
   // their families, and a config changed in place resolves again (#629).
   const fontSet = options?.fontSet === undefined ? defaultFontSet() : options.fontSet;

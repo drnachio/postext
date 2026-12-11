@@ -3,6 +3,22 @@
 
 /** Members of `ContentWarning` (`../contentWarnings.ts`). */
 export type SourceWarning =
+  /** A construct of GitHub-flavoured Markdown the build converted
+   *  (`markdown.compat: 'gfm'`, #1950), for the record: a pipe table or an
+   *  image alone on its line set as the resource `resourceId`, a thematic
+   *  break set as a section break, a reference link or an autolink set as
+   *  a link. The output is what the source asked for. */
+  | { kind: 'gfmConverted'; construct: 'table' | 'image' | 'break' | 'referenceLink' | 'autolink'; resourceId?: string }
+  /** An image alone on its line (`![alt](src)`) whose address names no
+   *  picture of the book (#1950): no bitmap or SVG resource has that id,
+   *  that file, or the file's name without its extension. The image is
+   *  left out. Add the picture to the resources (or to the folder
+   *  `--resources` names). */
+  | { kind: 'gfmImageUnresolved'; src: string; resourceId: string }
+  /** An image inside a line of text (`see ![x](x.png) here`, #1950):
+   *  Postext sets pictures as blocks, so it is left out. Put it on a line
+   *  of its own to set it where it stands. */
+  | { kind: 'gfmInlineImage'; src: string }
   /** A `::resource{id}` embed, an inline `:ref{id}` or a table cell's
    *  image names a resource id no resource has: the embed is left out, the
    *  reference prints `?` (or its `text=` label) with no number or link, the

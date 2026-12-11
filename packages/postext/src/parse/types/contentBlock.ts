@@ -5,6 +5,7 @@ import type { ComicPageSource } from '../../comics/types.js';
 import type { SourceRange } from '../../composed/types.js';
 import type { VerseInfo, TocBlockInfo, IndexBlockInfo, IndexMark, AnchorMark, CodeBlockInfo, ScoreBlockInfo, FigureInfo, ComposedPageFence, ComposedModuleFence, BlockSlot } from './blockInfo.js';
 import type { InlineSpan } from './inlineSpan.js';
+import type { GfmBlockInfo } from '../gfm/types.js';
 
 export type ContentBlockType =
   | 'heading'
@@ -131,6 +132,11 @@ export interface ParseOptions {
   /** Read `++text++` as underlined text (`bodyText.plusUnderline`,
    *  #1465). Default `false`: `:underline[text]` alone underlines. */
   plusUnderline?: boolean;
+  /** Read GitHub-flavoured Markdown (`markdown.compat: 'gfm'`, #1950):
+   *  pipe tables and images alone on their line become resource blocks,
+   *  thematic breaks section breaks, reference links and autolinks links.
+   *  Default `false`: Postext Markdown alone. */
+  gfm?: boolean;
   /** The editing layout (`PostextContent.editing`, #1788): keep what a
    *  person types on the page and a book does not print. Every space of a
    *  paragraph, a heading, a list item or a quotation stays in its text,
@@ -282,6 +288,12 @@ export interface ContentBlock {
   inlineCode?: Array<{ start: number; end: number }>;
   /** For `resourceBlock` blocks: the referenced `Resource.id`. */
   resourceId?: string;
+  /** A construct of GitHub-flavoured Markdown the parser converted
+   *  (`ParseOptions.gfm`, #1950): a pipe table or an image alone on its
+   *  line (a `resourceBlock` whose resource the build adds, see
+   *  `gfmContent`), or a thematic break (a `space` directive the layout
+   *  sets as `bodyText.sectionBreak` says). */
+  gfm?: GfmBlockInfo;
   /** Optional per-embed link override from `::resource{id="…" link="…"}` (#1948). */
   resourceLink?: string;
   /** For a `resourceBlock` written as `:::figure{resource=…}` (#854): the

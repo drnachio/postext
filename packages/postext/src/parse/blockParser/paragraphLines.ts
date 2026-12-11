@@ -20,12 +20,16 @@ export interface ParagraphLinesDeps {
   hasClosingFence: (k: number) => boolean;
   /** `ParseOptions.editing` (see `parse/editing.ts`). */
   editing?: boolean;
+  /** Under `ParseOptions.gfm` (#1950): whether line `k` opens a block of
+   *  GitHub-flavoured Markdown that ends the paragraph (a thematic break,
+   *  a pipe table). */
+  gfmInterrupts?: (k: number) => boolean;
 }
 
 export function createParagraphLines(deps: ParagraphLinesDeps) {
   const {
     parse, fences, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, isPageFenceLine,
-    hasClosingFence, editing
+    hasClosingFence, editing, gfmInterrupts
   } = deps;
   /** Reads a paragraph. */
   const parseParagraph = (): void => {
@@ -55,6 +59,8 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
       if (parse.i > startIdx && fences && codeFenceOpen(rawLine)) break;
       // A footnote definition opens a paragraph of its own.
       if (parse.i > startIdx && FOOTNOTE_DEF_RE.test(pl)) break;
+      // So do a thematic break and a pipe table (#1950).
+      if (parse.i > startIdx && gfmInterrupts?.(parse.i)) break;
       // A display formula on its own line interrupts the paragraph, blank
       // line or not: the text before it is a paragraph that leads into it,
       // the text right after it continues that paragraph (EF-85). Only a

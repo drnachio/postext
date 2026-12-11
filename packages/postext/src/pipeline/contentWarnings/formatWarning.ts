@@ -4,6 +4,7 @@ import { isGenericFamily } from '../../fonts/faces.js';
 import { MAX_PIN_PAGE_OFFSET } from '../../defaults/layout.js';
 import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from '../../vdt.js';
 import type { HeadingDesignCut } from '../sections/headingDesignCuts.js';
+import { gfmWarningText } from './gfmWarnings.js';
 import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverProposal, describeFrameOutsideProposal } from '../../composed/reflowLog.js';
 
 /** Where a warning sits, for a message: `page 3` / `offset 120`. A
@@ -43,6 +44,9 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
         : w.usage === 'cellImage'
           ? `Unknown resource id "${w.resourceId}" for a table cell image${inRes} — the cell stays text-only`
           : `Unknown resource id "${w.resourceId}" in :ref${inRes} — it prints "?" (or its text= label), with no number or link`;
+      break;
+    case 'gfmConverted': case 'gfmImageUnresolved': case 'gfmInlineImage':
+      text = gfmWarningText(w);
       break;
     case 'invalidFrontmatter':
       text = `The front matter cannot be read: ${w.message} — the document is set without its metadata`;

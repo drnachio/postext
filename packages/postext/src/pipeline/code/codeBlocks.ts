@@ -37,7 +37,9 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean): P
   // Notation fences are scores (#1172) unless `scoreStyle.enabled` is off.
   const scores = resolved.scoreStyle?.enabled === false ? { scores: false } : {};
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
-  const extra = { ...scores, ...plus, ...(editing ? { editing: true } : {}) };
+  // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
+  const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
+  const extra = { ...scores, ...plus, ...gfm, ...(editing ? { editing: true } : {}) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
 }

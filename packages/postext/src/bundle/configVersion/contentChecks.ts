@@ -471,3 +471,25 @@ export function mayHaveCjkDesignText(content: string | readonly string[] | undef
   if (typeof content === 'string' ? hasCJK(content) : content.some(hasCJK)) return true;
   return hasCJK(JSON.stringify(config));
 }
+
+/** A line GitHub-flavoured Markdown reads otherwise than postext 1.118
+ *  did (#1950): a pipe table's delimiter row, a thematic break, a link
+ *  reference definition or an image alone on its line. */
+const GFM_LINE_RE = /^ {0,3}(?:\|?\s*:?-+:?\s*\|[\s|:-]*|([-*_])(?:[ \t]*\1){2,}[ \t]*|\[[^\]^@][^\]]*\]:\s*\S+.*|\[?!\[[^\]]*\]\(.*)$/m;
+/** An autolink: `<scheme:…>` or `<name@host>`. */
+const AUTOLINK_RE = /<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+)>/;
+
+/** The front matter a chapter opens with, whose `---` lines are no break. */
+const FRONT_MATTER_RE = /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
+
+function markdownHasGfm(markdown: string): boolean {
+  const body = markdown.replace(FRONT_MATTER_RE, '');
+  return GFM_LINE_RE.test(body) || AUTOLINK_RE.test(body);
+}
+
+/** Whether markdown may hold GitHub-flavoured Markdown that postext 1.118
+ *  set as text or left out. Unknown content (undefined) may. */
+export function mayHaveGfm(content: string | readonly string[] | undefined): boolean {
+  if (content === undefined) return true;
+  return typeof content === 'string' ? markdownHasGfm(content) : content.some(markdownHasGfm);
+}

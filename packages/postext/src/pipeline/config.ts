@@ -217,6 +217,9 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     // Only a config that prints its links or styles them carries them: every
     // other one resolves (and hashes) as it did before #1302.
     ...(config?.links?.print === 'inline' || config?.links?.print === 'notes' || config?.links?.style ? { links: resolveLinksConfig(config.links) } : {}),
+    // Only a config that turns GitHub-flavoured Markdown off carries it
+    // (#1950).
+    ...(config?.markdown?.compat === 'none' ? { markdown: { compat: 'none' as const } } : {}),
     cjk: resolveCjkConfig(config?.cjk, documentLocale),
     ...(config?.locale ? { locale: config.locale } : {}),
     // Only a right-to-left document carries it: a left-to-right one

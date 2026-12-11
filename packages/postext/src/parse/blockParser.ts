@@ -25,6 +25,7 @@ import { createFenceLines } from './blockParser/fenceLines.js';
 import { createHeadingLines } from './blockParser/headingLines.js';
 import { createListLines } from './blockParser/listLines.js';
 import { createParagraphLines } from './blockParser/paragraphLines.js';
+import { collectLinkDefinitions, createGfmBlocks } from './blockParser/gfmBlocks.js';
 import { emptyParagraph, isEmptyParagraphLine } from './editing.js';
 import { isBlankLine, trimLine } from './edges.js';
 
@@ -214,7 +215,8 @@ function optionsKey(options: ParseOptions | undefined): string {
   const scores = options?.scores !== false;
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
-  return fences && !indented && scores && !plus && !editing ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${plus ? 'u' : ''}${editing ? 'e' : ''}`;
+  const gfm = options?.gfm === true; // #1950
+  return fences && !indented && scores && !plus && !editing && !gfm ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}`;
 }
 
 function parseMemoLookup(markdown: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
@@ -469,6 +471,8 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const inline = options?.plusUnderline ? { plusUnderline: true } : undefined;
   // The editing layout (#1788, `parse/editing.ts`).
   const editing = options?.editing === true;
+  // GitHub-flavoured Markdown (#1950): the text's link definitions.
+  const gfmDefs = options?.gfm === true ? collectLinkDefinitions(markdown) : undefined;
   const blocks: ContentBlock[] = [];
   const issues: ParseIssue[] = [];
   const rawLines = markdown.split('\n');
@@ -508,7 +512,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const {
     inlineRun, breakingRun, parseVerse, containerStack
   } = createVerseParsing({
-    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing
+    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, ...(gfmDefs ? { linkDefs: gfmDefs.defs } : {})
   });
 
   const {
@@ -535,12 +539,11 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const { parseHeadingLine } = createHeadingLines({
     markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline, editing
   });
-  const { parseListOrQuote } = createListLines({
-    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing
-  });
+  const { parseListOrQuote } = createListLines({ parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing });
+  const gfmBlocks = gfmDefs ? createGfmBlocks({ parse, blocks, rawLines, lineOffsets, lineEndOffset, defs: gfmDefs }) : undefined;
   const { parseParagraph } = createParagraphLines({
     parse, fences, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, isPageFenceLine,
-    hasClosingFence, editing
+    hasClosingFence, editing, ...(gfmBlocks ? { gfmInterrupts: gfmBlocks.gfmInterrupts } : {})
   });
 
   while (parse.i < rawLines.length) {
@@ -576,6 +579,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
 
     lineScan.line = line;
     lineScan.trimmed = trimmed;
+    if (gfmBlocks && gfmBlocks.parseGfmBlock(lineScan) === 'continue') continue;
     if (parseDisplayBlock(lineScan) === 'continue') continue;
 
     if (parseFenceLine(lineScan) === 'continue') continue;

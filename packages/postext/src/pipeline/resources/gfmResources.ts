@@ -1,0 +1,116 @@
+// The resources GitHub-flavoured Markdown makes (#1950): each pipe table
+// the parser read, and each image alone on its line made from the
+// resource whose file it names, joined to the document's resources so
+// every stage after the parse (numbering, floats, layout, warnings)
+// meets them as it meets any other.
+import type { ContentBlock } from '../../parse/index.js';
+import type { GfmImageInfo } from '../../parse/gfm/types.js';
+import type { PostextContent, PostextConfig, Resource } from '../../types.js';
+import { parseMarkdownMemo } from '../../parse/index.js';
+import { extractFrontmatter } from '../../parse/frontmatter.js';
+import { resolveAllConfig } from '../config.js';
+import { codeParseOptions } from '../code/codeBlocks.js';
+import { UNNUMBERED_RESOURCE_TYPE_ID } from '../../defaults/resources/resourceTypes.js';
+
+/** The address an image names, as files are matched: no `./` in front,
+ *  no query or fragment, percent-escapes read. */
+function normalizeSrc(src: string): string {
+  let s = src.trim().replace(/[?#].*$/, '');
+  try {
+    s = decodeURI(s);
+  } catch {
+    // Left as written.
+  }
+  return s.replace(/^\.\//, '').replace(/\\/g, '/');
+}
+
+/** A file name without its folder and extension. */
+function stemOf(path: string): string {
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(0, dot) : name;
+}
+
+/**
+ * The picture resource an image's address names (#1950), or undefined: a
+ * bitmap or SVG resource whose id is the address, whose file is it (its
+ * `fileId`, or a `fileId` ending in `/` and the address), or whose id is
+ * the file's name without its extension (`pictures/map.png` → `map`, the
+ * id the command line and the Sandbox give a picture).
+ */
+export function imageResourceFor(src: string, resources: readonly Resource[]): Resource | undefined {
+  const pictures = resources.filter((r) => (r.kind === 'bitmap' && r.bitmap) || (r.kind === 'svg' && r.svg));
+  if (pictures.length === 0) return undefined;
+  const path = normalizeSrc(src);
+  if (path === '') return undefined;
+  const fileOf = (r: Resource) => r.bitmap?.fileId ?? r.svg?.fileId ?? '';
+  return pictures.find((r) => r.id === src || r.id === path)
+    ?? pictures.find((r) => fileOf(r) === path || fileOf(r).endsWith(`/${path}`))
+    ?? pictures.find((r) => r.id === stemOf(path));
+}
+
+/** The resource an image alone on its line becomes, from the picture its
+ *  address names: with a title, a numbered figure that floats as figures
+ *  do, captioned with the title; without one, a picture set where it
+ *  stands, unnumbered, with no caption. */
+function imageResource(info: GfmImageInfo, file: Resource): Resource {
+  const { caption: _caption, note: _note, placement: _placement, ...picture } = file;
+  void _caption; void _note; void _placement;
+  return {
+    ...picture,
+    id: info.id,
+    typeId: info.title ? 'figure' : UNNUMBERED_RESOURCE_TYPE_ID,
+    ...(info.alt ? { altText: info.alt } : {}),
+    ...(info.title ? { caption: info.title } : { placement: { position: 'here' } }),
+    ...(info.href ? { link: info.href } : {}),
+  };
+}
+
+const merged = new WeakMap<readonly ContentBlock[], WeakMap<readonly Resource[], Resource[]>>();
+const NO_RESOURCES: readonly Resource[] = [];
+
+/**
+ * `resources` with the resources the parsed `blocks` make from
+ * GitHub-flavoured Markdown (see `ParseOptions.gfm`): each pipe table's,
+ * and each image's whose address names a picture of `resources` (one that
+ * names none makes nothing: `gfmImageUnresolved` reports it). A made
+ * resource takes the place of one of the same id. `resources` itself when
+ * the blocks make none.
+ */
+export function withGfmResources(blocks: readonly ContentBlock[], resources: readonly Resource[] = NO_RESOURCES): Resource[] {
+  let byResources = merged.get(blocks);
+  const hit = byResources?.get(resources);
+  if (hit) return hit;
+  const made = new Map<string, Resource>();
+  for (const b of blocks) {
+    const g = b.gfm;
+    if (!g || made.has(b.resourceId ?? '')) continue;
+    if (g.construct === 'table') made.set(g.resource.id, g.resource);
+    else if (g.construct === 'image') {
+      const file = imageResourceFor(g.src, resources);
+      if (file) made.set(g.id, imageResource(g, file));
+    }
+  }
+  const out = made.size === 0 ? resources as Resource[] : [...resources.filter((r) => !made.has(r.id)), ...made.values()];
+  if (!byResources) merged.set(blocks, (byResources = new WeakMap()));
+  byResources.set(resources, out);
+  return out;
+}
+
+const contents = new WeakMap<PostextContent, PostextContent>();
+
+/**
+ * `content` with the resources its GitHub-flavoured Markdown makes (see
+ * {@link withGfmResources}), read as the build reads it under `config`;
+ * `content` itself when it makes none or `markdown.compat` is `'none'`.
+ */
+export function gfmContent(content: PostextContent, config?: PostextConfig): PostextContent {
+  if (config?.markdown?.compat === 'none') return content;
+  const hit = contents.get(content);
+  if (hit) return hit;
+  const blocks = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolveAllConfig(config), content.editing));
+  const resources = withGfmResources(blocks, content.resources);
+  const out = resources === content.resources || (resources.length === 0 && !content.resources) ? content : { ...content, resources };
+  contents.set(content, out);
+  return out;
+}
