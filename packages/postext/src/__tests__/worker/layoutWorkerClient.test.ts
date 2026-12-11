@@ -80,11 +80,22 @@ describe('createLayoutWorker', () => {
   it('accepts numeric font weights', async () => {
     const layout = createLayoutWorker({ worker: new FakeWorker('x') as unknown as Worker });
     const registered = layout.registerFonts([{ family: 'EB Garamond', weight: 700, style: 'italic', buffer: new ArrayBuffer(8) }]);
-    expect((FakeWorker.last!.sent[0] as { faces: { weight: unknown }[] }).faces[0]!.weight).toBe('700');
+    const sent = FakeWorker.last!.sent.find((m) => (m as { kind?: string }).kind === 'registerFonts');
+    expect((sent as { faces: { weight: unknown }[] }).faces[0]!.weight).toBe('700');
     expect(fontFaceDescriptors({ weight: 700, style: 'italic' })).toEqual({ weight: '700', style: 'italic', unicodeRange: undefined });
     expect(fontFaceDescriptors({ weight: '400', style: 'normal', unicodeRange: 'U+0000-00FF' })).toEqual({ weight: '400', style: 'normal', unicodeRange: 'U+0000-00FF' });
     layout.dispose();
     await expect(registered).rejects.toThrow('Worker disposed');
+  });
+
+  it('measures from the font files by default, the canvas on request (#1945)', () => {
+    const kinds = (w: FakeWorker) => w.sent.map((m) => (m as { kind?: string; measure?: string }).kind === 'measureWith' ? `measureWith ${(m as { measure: string }).measure}` : (m as { kind?: string }).kind);
+    const byDefault = createLayoutWorker({ worker: new FakeWorker('x') as unknown as Worker });
+    expect(kinds(FakeWorker.last!)[0]).toBe('measureWith harfbuzz');
+    byDefault.dispose();
+    const canvas = createLayoutWorker({ worker: new FakeWorker('x') as unknown as Worker, measure: 'canvas' });
+    expect(kinds(FakeWorker.last!)).not.toContain('measureWith harfbuzz');
+    canvas.dispose();
   });
 
   it('warns once per family the worker had to measure with a fallback font', async () => {
