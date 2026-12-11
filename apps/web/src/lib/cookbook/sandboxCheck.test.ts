@@ -276,6 +276,8 @@ describe("the network of the Sandbox check (#736)", () => {
       expect(routeFor("https://postext.dev/cookbook/x/en/p01.webp", profile)).toEqual({ kind: "public", rel: "cookbook/x/en/p01.webp" });
       expect(routeFor("https://example.com/tracker.js", profile)).toEqual({ kind: "blocked", host: "example.com" });
       expect(routeFor("https://cdn.jsdelivr.net/npm/left-pad/index.js", profile)).toMatchObject({ kind: "blocked" });
+      expect(routeFor("https://cdn.jsdelivr.net/npm/harfbuzzjs@1.6.3/dist/harfbuzz.wasm", profile)).toEqual({ kind: "network" });
+      expect(routeFor("https://cdn.jsdelivr.net/npm/harfbuzzjs@1.6.3/dist/other.js", profile)).toMatchObject({ kind: "blocked" });
     }
   });
 
