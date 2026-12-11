@@ -266,30 +266,25 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'unknownChipStyle': return `${inResource(payload.inResource)}:chip[…]{style="${payload.style}"} — ${labels.warningsUnknownChipStyleDetail}`;
     case 'unknownCharacterStyle': return `${inResource(payload.inResource)}:span[…]{style="${payload.style}"} — ${labels.warningsUnknownCharacterStyleDetail}`;
     case 'unknownMarkStyle': return `${inResource(payload.inResource)}:mark[…]{style="${payload.style}"} — ${labels.warningsUnknownMarkStyleDetail}`;
-    case 'duplicateAnchor':
-      return `{#${payload.anchorId}} — ${labels.warningsDuplicateAnchorDetail}`;
+    case 'duplicateAnchor': return `{#${payload.anchorId}} — ${labels.warningsDuplicateAnchorDetail}`;
     case 'unknownCitationKey':
       return `@${payload.key} — ${labels.warningsUnknownCitationKeyDetail}`;
-    case 'citationsUnavailable':
-      return labels.warningsCitationsUnavailableDetail;
+    case 'citationsUnavailable': return labels.warningsCitationsUnavailableDetail;
     case 'referencesUnreadable':
       return `:::references — ${payload.message} — ${labels.warningsReferencesUnreadableDetail}`;
     case 'undefinedFootnote':
       return `[^${payload.id}] — ${labels.warningsUndefinedFootnoteDetail}`;
     case 'unusedFootnote':
       return `[^${payload.id}]: — ${labels.warningsUnusedFootnoteDetail}`;
-    case 'indexMarkInvalid':
-      return `:index{…} — ${labels.warningsIndexMarkInvalidDetail}`;
+    case 'indexMarkInvalid': return `:index{…} — ${labels.warningsIndexMarkInvalidDetail}`;
     case 'indexSeeUnknown':
       return `${payload.index ? `:::index{index="${payload.index}"} · ` : ''}"${payload.target}" — ${labels.warningsIndexSeeUnknownDetail}`;
     case 'indexRangeUnclosed':
       return `:index{term="${payload.term}" range="${payload.missing}"} — ${labels.warningsIndexRangeUnclosedDetail}`;
     case 'indexReadingMissing':
       return `${payload.index ? `:::index{index="${payload.index}"} · ` : ''}"${payload.term}" — ${labels.warningsIndexReadingMissingDetail}`;
-    case 'listCaptionMissing':
-      return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionMissingDetail}`;
-    case 'listCaptionLonger':
-      return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionLongerDetail}`;
+    case 'listCaptionMissing': return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionMissingDetail}`;
+    case 'listCaptionLonger': return `${payload.typeId} "${payload.resourceId}" — ${labels.warningsListCaptionLongerDetail}`;
     case 'unknownHeadingStyle':
       return `H${payload.level} {style="${payload.style}"} — ${labels.warningsUnknownHeadingStyleDetail}`;
     case 'chipOverlap':
