@@ -70,7 +70,9 @@ function importMap(pkg, dir) {
   for (const [name, range] of Object.entries({ ...pkg.dependencies, ...pkg.peerDependencies })) {
     const sibling = PACKAGES[name];
     if (sibling) {
-      const at = `jsr:${sibling}@^${manifests[name].version}`;
+      // Every package is released at one version (#1952): a sibling is the
+      // release this one was built with, patches included.
+      const at = `jsr:${sibling}@~${manifests[name].version}`;
       for (const key of Object.keys(moduleExports(manifests[name]))) {
         imports[name + key.slice(1)] = at + key.slice(1);
       }

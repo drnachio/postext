@@ -42,6 +42,8 @@ Postext publishes identical code and version numbers on both npm and [JSR](https
   </tbody>
 </table>
 
+Every package is released at the engine's version, so the pieces of a project match by number: `postext` 1.118.0 goes with `postext-pdf` 1.118.0, `postext-epub` 1.118.0 and the rest. Each library names that engine release as a peer dependency, and the package manager warns when they don't match.
+
 ```bash
 # From npm
 npm install postext

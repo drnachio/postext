@@ -40,8 +40,8 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
-    "postext": "workspace:^",
-    "postext-epub": "workspace:^"
+    "postext": "workspace:~",
+    "postext-epub": "workspace:~"
   },
   "dependencies": {
     "fflate": "^0.8.3"

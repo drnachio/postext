@@ -101,7 +101,7 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
-    "postext": ">=0.1.0",
+    "postext": "workspace:~",
     "react": ">=18",
     "react-dom": ">=18"
   },

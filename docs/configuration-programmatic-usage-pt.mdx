@@ -42,6 +42,8 @@ Os pacotes do Postext são publicados tanto no npm quanto no [JSR](https://jsr.i
   </tbody>
 </table>
 
+Todos os pacotes são publicados com a versão do motor, então as peças de um projeto têm o mesmo número: `postext` 1.118.0 vai com `postext-pdf` 1.118.0, `postext-epub` 1.118.0 e os demais. Cada biblioteca declara essa versão do motor como dependência *peer*, e o gerenciador de pacotes avisa quando elas não coincidem.
+
 ```bash
 # Via npm
 npm install postext

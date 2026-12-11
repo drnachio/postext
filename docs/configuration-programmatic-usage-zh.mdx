@@ -42,6 +42,8 @@ Postext 各程序包同步发布于 npm 与 [JSR](https://jsr.io/@postext)，两
   </tbody>
 </table>
 
+所有程序包都以引擎的版本号发布，因此同一项目中各个组件的版本号一致：`postext` 1.118.0 搭配 `postext-pdf` 1.118.0、`postext-epub` 1.118.0 等。每个库都将该引擎版本声明为 peer 依赖，版本不一致时包管理器会给出警告。
+
 ```bash
 # 从npm安装
 npm install postext
