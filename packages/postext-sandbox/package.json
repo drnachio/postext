@@ -4,6 +4,36 @@
   "description": "The Postext Sandbox as a React component: Markdown editor, design panels and live Canvas, PDF, Folio, HTML and EPUB previews of the Postext layout engine.",
   "type": "module",
   "license": "MIT",
+  "author": {
+    "name": "Ignacio Ferro Picón",
+    "url": "https://github.com/drnachio"
+  },
+  "contributors": [
+    {
+      "name": "María Reyes",
+      "url": "https://github.com/Erebyel"
+    },
+    {
+      "name": "Florian Franke",
+      "url": "https://github.com/ffranke"
+    },
+    {
+      "name": "Julio César da Silva",
+      "url": "https://github.com/jucesarsilva"
+    },
+    {
+      "name": "Alberto Blanco",
+      "url": "https://github.com/alber0905"
+    },
+    {
+      "name": "unit114514",
+      "url": "https://github.com/unit114514"
+    },
+    {
+      "name": "apichevsky-design",
+      "url": "https://github.com/apichevsky-design"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/drnachio/postext.git",
