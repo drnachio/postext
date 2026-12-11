@@ -11,6 +11,7 @@ import type {
   EpubAccessibility,
   EpubItem,
   EpubLandmark,
+  EpubNavList,
   EpubNavPoint,
   EpubPublication,
   EpubSource,
@@ -27,7 +28,7 @@ import type { FileModel, HeadingEntry } from './model.js';
 import { docLanguage, walkBook } from './walk.js';
 import { writeContentDocument } from './xhtml.js';
 import { relativeHref } from './href.js';
-import { isRtlLanguage, navStrings } from '../package/strings.js';
+import { isRtlLanguage, listNavType, navStrings } from '../package/strings.js';
 import { isJapaneseLanguage } from 'postext';
 
 export const STYLESHEET_HREF = 'styles/book.css';
@@ -218,6 +219,9 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
     bodymatter: named?.bodymatter ?? 'Start of content',
     bibliography: named?.bibliography ?? 'Bibliography',
     index: named?.index ?? 'Index',
+    loi: named?.loi ?? 'List of illustrations',
+    lot: named?.lot ?? 'List of tables',
+    lov: named?.lov ?? 'List of videos',
   };
 
   // Cover.
@@ -276,6 +280,22 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
   // The navigation document is no spine item: the landmark names the
   // contents the book prints, when it prints them.
   if (book.contents) landmarks.push({ type: 'toc', label: names.toc, href: at(book.contents) });
+  // The lists of figures, tables and videos the book prints (#1949): a
+  // landmark each, and a list in the navigation document whose entries
+  // lead to the figures.
+  const lists: EpubNavList[] = [];
+  for (const list of book.lists) {
+    const kind = listNavType(list.type);
+    if (!kind || lists.some((l) => l.type === kind)) continue;
+    landmarks.push({ type: kind, label: names[kind], href: at(list.loc) });
+    const items = list.rows.flatMap((row) => {
+      const loc = row.resource !== undefined ? book.resources.get(row.resource) : undefined;
+      if (!loc) return [];
+      const label = [row.number, row.title.trim()].filter((t) => t && t.length > 0).join(' ');
+      return [{ label: label || row.resource!, href: at(loc) }];
+    });
+    lists.push({ type: kind, label: names[kind], items });
+  }
   const body = book.files.find((f) => f.kind === 'chapter') ?? book.files[0];
   if (body) landmarks.push({ type: 'bodymatter', label: names.bodymatter, href: body.href });
   if (book.bibliography) landmarks.push({ type: 'bibliography', label: names.bibliography, href: at(book.bibliography) });
@@ -304,6 +324,7 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
     toc,
     pageList,
     landmarks,
+    ...(lists.length > 0 ? { lists } : {}),
     pageProgression: pageProgressionOf(docs),
     ...(vertical ? { writingMode: 'vertical-rl' as const } : {}),
     accessibility,

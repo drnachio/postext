@@ -51,6 +51,7 @@ import { figureLabelsOverlay } from './labels.js';
 import { calloutIcon, calloutTitle } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
+import { echoes, letters } from './echoes.js';
 import { cellImageOf, cropOf, plainCaption, typeCaption } from './figures.js';
 
 /** Where an id landed: its content document and element id. */
@@ -106,6 +107,10 @@ export interface BookModel {
   index?: Loc;
   bibliography?: Loc;
   contents?: Loc;
+  /** The first list of each resource type the book prints (`:::toc{of}`,
+   *  #1949), in the order printed: the landmarks and the navigation
+   *  document name them (`loi`, `lot`). */
+  lists: { type: string; loc: Loc; rows: TocRowNode[] }[];
 }
 
 /** The book language when a chapter does not set its own. */
@@ -184,6 +189,7 @@ export function walkBook(docs: readonly VDTDocument[], options: WalkOptions): Bo
     headings: [],
     anchors: new Map(),
     resources: new Map(),
+    lists: [],
     pages: new Map(),
     notes: new Map(),
     images: new Set(),
@@ -1200,10 +1206,19 @@ class DocWalker {
    *  subtitle lines under it. */
   private tocRow(block: VDTBlock, root: Container, key: string): void {
     const state = this.enter(block, root);
+    // A list of resources (#1949) is a list of its own, apart from the
+    // contents and from a list of another type right before it.
+    const list = block.tocEntry?.list;
+    if (state.toc && state.toc.list !== list) state.toc = undefined;
     if (!state.toc) {
-      state.toc = { k: 'toc', pre: this.takePages(), rows: [] };
+      state.toc = { k: 'toc', pre: this.takePages(), rows: [], ...(list !== undefined ? { list } : {}) };
       state.nodes.push(state.toc);
-      if (!this.floating && !this.book.contents) this.book.contents = { file: this.file!, id: `toc-${++this.counters.block}` };
+      if (list === undefined) {
+        if (!this.floating && !this.book.contents) this.book.contents = { file: this.file!, id: `toc-${++this.counters.block}` };
+      } else if (!this.floating && !this.book.lists.some((l) => l.type === list)) {
+        state.toc.id = `list-${++this.counters.block}`;
+        this.book.lists.push({ type: list, loc: { file: this.file!, id: state.toc.id }, rows: state.toc.rows });
+      }
     }
     const top = this.topOf(state, state.toc);
     if (block.tocPart) {
@@ -1246,6 +1261,7 @@ class DocWalker {
       subtitle: subtitle.inl,
       ...(block.tocEntry?.pageIndex !== undefined ? { page: block.tocEntry.pageIndex } : {}),
       title: plainText(title.inl),
+      ...(block.tocEntry?.resourceId !== undefined ? { resource: block.tocEntry.resourceId } : {}),
     };
     state.toc.rows.push(row);
     this.newSink(key, row.inl, top).prev = lines[labelLine >= 0 ? labelLine : lines.length - 1];
@@ -1540,32 +1556,6 @@ class DocWalker {
       file.notes.push({ doc: note.doc, id: note.id, inl: note.inl, ...(note.dir ? { dir: note.dir } : {}) });
     }
   }
-}
-
-/** The letters and digits of a text, lower case: what two settings of
- *  the same words share whatever their quotation marks, dashes and
- *  spacing. */
-function letters(text: string): string {
-  return text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-}
-
-/** Whether the words of a box are read in `body` (see `letters`): each run
- *  between the ellipses that mark words left out, in order. */
-function echoes(box: CalloutNode, body: string): boolean {
-  const words = box.children
-    .flatMap((c) => (c.k === 'p' ? [c] : c.k === 'quote' ? c.children : []))
-    .map((p) => plainText(p.inl))
-    .join(' ');
-  const runs = words.split(/\[?(?:…|\.\.\.)\]?/).map(letters).filter((r) => r.length > 0);
-  // A few words can repeat the text by chance: a pull quote is a sentence.
-  if (runs.reduce((n, r) => n + r.length, 0) < 20) return false;
-  let at = 0;
-  for (const run of runs) {
-    const found = body.indexOf(run, at);
-    if (found < 0) return false;
-    at = found + run.length;
-  }
-  return true;
 }
 
 function escapeText(text: string): string {

@@ -8,7 +8,8 @@
  *     nested by `listDepth`; any other block closes the open lists;
  *   - contents: consecutive rows of a `:::toc` become one `TOC` with a
  *     `TOCI` per row: `Lbl` for a row's number, `Reference` for its title
- *     and page (the renderer adds the `Link` inside it);
+ *     and page (the renderer adds the `Link` inside it); a list of figures
+ *     or tables (`:::toc{of}`, #1949) is a `TOC` of its own;
  *   - callouts: a `callout` frame opens a `Div` that receives the blocks
  *     sharing its `containerId` (split fragments reuse the same `Div`); a
  *     nested box (`calloutPath`) is a `Div` inside its parent's;
@@ -68,6 +69,10 @@ export class StructureFlow {
   private lists: OpenList[] = [];
   private callout: StructElem | null = null;
   private toc: StructElem | null = null;
+  /** The list of resources the open `TOC` holds (`tocEntry.list`, #1949):
+   *  a list of figures right after a list of tables is a `TOC` of its
+   *  own. Empty for the contents. */
+  private tocList = '';
   private lastHeadingLevel = 0;
   /** Lowest level a heading may take. Above 1 only while a float is
    *  painted: see {@link readFloat}. */
@@ -231,6 +236,9 @@ export class StructureFlow {
   /** A contents row (EF-145): a `TOCI` in the open `TOC` (opened by the
    *  first row), its number a `Lbl`, its title and page a `Reference`. */
   private tocItem(block: VDTBlock, parent: StructElem): StructElem {
+    const list = block.tocEntry?.list ?? '';
+    if (this.toc && list !== this.tocList) this.toc = null;
+    this.tocList = list;
     this.toc ??= parent.child('TOC');
     const item = this.toc.child('TOCI');
     if (block.bulletText) this.bulletById.set(fragmentKey(block), item.child('Lbl'));
@@ -345,12 +353,14 @@ export class StructureFlow {
     const lists = this.lists;
     const callout = this.callout;
     const toc = this.toc;
+    const tocList = this.tocList;
     try {
       paint();
     } finally {
       this.lists = lists;
       this.callout = callout;
       this.toc = toc;
+      this.tocList = tocList;
     }
   }
 

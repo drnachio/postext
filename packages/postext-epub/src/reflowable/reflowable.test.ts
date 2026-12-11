@@ -349,6 +349,24 @@ describe('buildReflowablePublication', () => {
     expect(pub.landmarks.find((l) => l.type === 'toc')?.href).toMatch(/^text\/chapter-001\.xhtml#toc-\d+$/);
   });
 
+  it('sets a list of figures and one of tables as navigation lists that lead to the figures (#1949)', async () => {
+    const md = [
+      '# Contents', '', ':::toc', '', '# Figures', '', ':::toc{of="figure"}', '', '# Tables', '', ':::toc{of="table"}', '',
+      '# Alpha', '', 'See :ref{id="f1"} and :ref{id="t1"}.', '', para.repeat(6),
+    ].join('\n');
+    const { pub, files, all } = await render([layOut(md, baseConfig, resources)]);
+    expectSound(pub, files);
+    const loi = /<nav id="list-\d+" class="pt-toc pt-list" epub:type="loi">[\s\S]*?<\/nav>/.exec(all)![0];
+    expect(loi).toMatch(/<a href="#res-f1">A square\.<\/a>/);
+    const lot = /<nav id="list-\d+" class="pt-toc pt-list" epub:type="lot">[\s\S]*?<\/nav>/.exec(all)![0];
+    expect(lot).toContain('Sizes.');
+    // The contents is still the contents, and lists no figure.
+    const toc = /<nav id="toc-\d+" class="pt-toc" role="doc-toc">[\s\S]*?<\/nav>/.exec(all)![0];
+    expect(toc).not.toContain('A square');
+    expect(pub.landmarks.map((l) => l.type)).toEqual(expect.arrayContaining(['toc', 'loi', 'lot']));
+    expect(pub.lists?.map((l) => [l.type, l.items.map((i) => i.href.replace(/^.*#/, ''))])).toEqual([['loi', ['res-f1']], ['lot', [expect.stringMatching(/^res-t1/)]]]);
+  });
+
   it('links index page numbers to the pages they name', async () => {
     const md = ['The :index[heart] pumps blood.', '', para.repeat(12), '', 'The pulse:index{term="Pulse"} is taken.', '', '# Index', '', ':::index'].join('\n');
     const { pub, files, all } = await render([layOut(md)]);

@@ -11,6 +11,7 @@ import { splitFootnoteDefinitions, numberFootnotes, footnoteFormatOf, appendChap
 import { applyLinkNotes } from '../../../references/linkNotes.js';
 import { hasAnchorRefs, anchorTargetsOf } from '../../../references/crossRefs.js';
 import { hasTocDirective, hasIndexDirective, computeOutline, headingTemplatesOf, headingNumberingOptions } from '../../../contents/outline.js';
+import { outlineResourcesOf, resourceListWarnings } from '../../../contents/resourceList.js';
 import type { AnchorRefContext } from '../../../resources/resourceLayout.js';
 import { expandIndexDirectives } from '../../../contents/indexDirective.js';
 import { expandTocDirectives } from '../../../contents/toc.js';
@@ -150,7 +151,7 @@ export function createContentSetup(deps: ContentSetupDeps) {
   const outline = content.outline
     ?? (hasTocDirective(parsedBlocks) || hasIndexDirective(parsedBlocks) || anchorRefs
       // A reference to an exercise prints its name (#1225).
-      ? nameExerciseAnchors(computeOutline(parsedBlocks, setup.resolved, headingStart, continuation?.statementCounters), exerciseExpansion?.records ?? [])
+      ? nameExerciseAnchors(computeOutline(parsedBlocks, setup.resolved, headingStart, continuation?.statementCounters, outlineResourcesOf(config, content.resources, continuation)), exerciseExpansion?.records ?? [])
       : undefined);
   // A story carried in from another chapter (#943) may refer to anchors too.
   const carriedRefs = continuation?.jumps?.some((j) => j.outline) === true;
@@ -208,7 +209,9 @@ export function createContentSetup(deps: ContentSetupDeps) {
     footnoteNumbering.numbers.set(note.id, note.number);
     if (note.def) footnoteDefs.set(note.id, note.def);
   }
-  if (indexExpanded.warnings.length > 0) indexWarnings.set(doc, indexExpanded.warnings);
+  // The lists of figures and tables (#1949) warn with the index.
+  const listWarnings = resourceListWarnings(parsedBlocks, outline);
+  if (indexExpanded.warnings.length > 0 || listWarnings.length > 0) indexWarnings.set(doc, [...indexExpanded.warnings, ...listWarnings]);
   const isNumbered = (b: ContentBlock): boolean => headingIsNumbered(b, setup.resolved);
 
   const { prefixes: headingPrefixes, values: headingNumbers } = computeHeadingNumbering(

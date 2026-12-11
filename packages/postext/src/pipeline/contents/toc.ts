@@ -16,10 +16,12 @@ import { onTextWidthCacheClear, measureLanguageKey } from '../../measure/canvas.
 import { fitLeader } from '../../measure/leader.js';
 import { faceReadsScript, getMeasureScriptContext, isLetterless, scriptTextWidth, type ScriptContext } from '../../measure/script.js';
 import { measuresRunsAsPainted } from '../../design/bidiText.js';
-import type { ContentBlock, InlineSpan, TocBlockInfo, TocGroupInfo } from '../../parse/index.js';
-import { suffixJoiner } from '../../parse/inlineFormatting.js';
+import type { ContentBlock, InlineSpan, TocBlockInfo } from '../../parse/index.js';
 import { parseTocGroupHead } from '../../defaults/structure/toc.js';
 import type { OutlineEntry, ResolvedTocEntryStyleConfig, TocGroupHead } from '../../types.js';
+import { parseTocOfAttr } from './resourceList.js';
+import { groupTocRows, type TocRow } from './tocGroups.js';
+import { resourceListBlocks } from './tocLists.js';
 import type { VDTBlock, VDTLine, VDTLineSegment } from '../../vdt.js';
 import { dimensionToPx } from '../../units.js';
 import { buildFontString, measureRichBlock } from '../../measure/index.js';
@@ -73,7 +75,15 @@ export function tocBlockStamps(raw: ContentBlock): Pick<VDTBlock, 'tocEntry' | '
   if (!info) return {};
   const continued = info.group?.role === 'continuation' ? { continued: true as const } : {};
   if (info.kind === 'entry') {
-    return { tocEntry: { ...(info.pageIndex !== undefined ? { pageIndex: info.pageIndex } : {}), ...(info.headingSource !== undefined ? { headingSource: info.headingSource } : {}), ...continued } };
+    return {
+      tocEntry: {
+        ...(info.pageIndex !== undefined ? { pageIndex: info.pageIndex } : {}),
+        ...(info.headingSource !== undefined ? { headingSource: info.headingSource } : {}),
+        ...(info.list !== undefined ? { list: info.list } : {}),
+        ...(info.resourceId !== undefined ? { resourceId: info.resourceId } : {}),
+        ...continued,
+      },
+    };
   }
   return {
     tocPart: {
@@ -118,22 +128,17 @@ export function tocKeepOf(attrs: Readonly<Record<string, string>> | undefined, r
   return groups.keepTogether ? groups.head : undefined;
 }
 
-/** One row of an expanded contents, before its blocks are grouped. */
-interface TocRow {
-  block: ContentBlock;
-  /** `0` for a part row, the heading level for an entry; undefined for a
-   *  page break between parts. */
-  rank?: number;
-}
-
 function tocBlocksFor(
   directive: ContentBlock,
   outline: readonly OutlineEntry[],
   resolved: ResolvedConfig,
   groupIds: { next: number },
 ): ContentBlock[] {
-  const toc = resolved.toc;
   const attrs = directive.directiveAttrs;
+  // `of="figure"`: a list of resources (#1949).
+  const of = parseTocOfAttr(attrs?.of);
+  if (of) return resourceListBlocks(directive, of, outline, resolved, groupIds);
+  const toc = resolved.toc;
   // `levels="1-2"` lists those heading levels, each in its own style when
   // `toc.levels` gives one (the nearest level above it otherwise).
   const listedLevels = parseTocLevelsAttr(attrs?.levels) ?? new Set(toc.levels.map((l) => l.level));
@@ -188,92 +193,6 @@ function tocBlocksFor(
   }
   const keep = tocKeepOf(attrs, resolved);
   return keep === undefined ? rows.map((r) => r.block) : groupTocRows(rows, keep === 'part' ? 0 : keep, resolved, groupIds);
-}
-
-/**
- * The rows of a contents with its blocks marked (#850): a head row (rank
- * `head`: `0` a part row, else an entry of that level) and every row under
- * it down to the next row of the same or a higher rank. A part row right
- * above a heading head goes with its block, as its first row. With
- * `toc.groups.continuation.enabled`, a repeat of the head row with the
- * continuation mark stands before every entry under it: the layout sets
- * it only where a cut block goes on in a fresh column, and skips it
- * everywhere else. A head with nothing under it makes no block.
- */
-function groupTocRows(rows: readonly TocRow[], head: number, resolved: ResolvedConfig, groupIds: { next: number }): ContentBlock[] {
-  const groups = resolved.toc.groups;
-  // Each block: the index of its first row, its head row, its last row.
-  const spans: { first: number; head: number; last: number }[] = [];
-  let open: { first: number; head: number; last: number } | undefined;
-  for (let i = 0; i < rows.length; i++) {
-    const rank = rows[i]!.rank;
-    if (rank === undefined) continue;
-    if (rank === head) {
-      if (open && open.last > open.head) spans.push(open);
-      const prev = i > 0 ? rows[i - 1] : undefined;
-      // A part row right above a heading head opens the block with it.
-      const lead = head > 0 && prev?.rank === 0 ? i - 1 : i;
-      open = { first: lead, head: i, last: i };
-    } else if (rank < head) {
-      if (open && open.last > open.head) spans.push(open);
-      open = undefined;
-    } else if (open) {
-      open.last = i;
-    }
-  }
-  if (open && open.last > open.head) spans.push(open);
-  const byRow = new Map<number, { id: number; span: { first: number; head: number; last: number } }>();
-  for (const span of spans) {
-    const id = groupIds.next++;
-    for (let i = span.first; i <= span.last; i++) byRow.set(i, { id, span });
-  }
-  const mark = groups.continuation.mark.trim();
-  const out: ContentBlock[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i]!;
-    const at = byRow.get(i);
-    if (!at || !row.block.toc) { out.push(row.block); continue; }
-    const headBlock = rows[at.span.head]!.block;
-    const title = headBlock.toc!.kind === 'part' ? (headBlock.toc!.title ?? '') : headBlock.text;
-    const group: TocGroupInfo = {
-      id: at.id,
-      role: i === at.span.head ? 'head' : 'member',
-      ...(i === at.span.first ? { lead: true as const } : {}),
-      minEntries: groups.minEntriesAfterHead,
-      title,
-    };
-    // The repeated head row, before each entry under the head.
-    if (groups.continuation.enabled && i > at.span.head && row.rank !== 0) {
-      out.push(continuationRow(headBlock, mark, { ...group, role: 'continuation' }));
-    }
-    out.push({ ...row.block, toc: { ...row.block.toc, group } });
-  }
-  return out;
-}
-
-/** The head row `head` repeated at the top of the column a cut block goes
- *  on in: its number and title, then `mark` (in italics, after a space or
- *  solid after a wide character), with no leader and no page label. */
-function continuationRow(head: ContentBlock, mark: string, group: TocGroupInfo): ContentBlock {
-  const info = head.toc!;
-  const rest: TocBlockInfo = { ...info };
-  delete rest.pageLabel;
-  delete rest.subtitle;
-  delete rest.breakBefore;
-  if (info.kind === 'part') {
-    const title = info.title ?? '';
-    const joined = mark.length === 0 ? title : `${title}${title.length > 0 ? suffixJoiner(mark) : ''}${mark}`;
-    return { ...head, toc: { ...rest, title: joined, group } };
-  }
-  if (mark.length === 0) return { ...head, toc: { ...rest, group } };
-  const tail = `${head.text.length > 0 ? suffixJoiner(mark) : ''}${mark}`;
-  return {
-    ...head,
-    text: head.text + tail,
-    spans: [...head.spans, { text: tail, bold: false, italic: true }],
-    sourceMap: [...head.sourceMap, ...new Array<number>(tail.length).fill(head.sourceStart)],
-    toc: { ...rest, group },
-  };
 }
 
 /**
@@ -397,7 +316,10 @@ export function measureTocBlock(
   const level = toc.levels.find((l) => l.level === info.level)
     ?? toc.levels.filter((l) => l.level < info.level).sort((a, b) => b.level - a.level)[0]
     ?? toc.levels[0]!;
-  const entry: ResolvedTocEntryStyleConfig = info.numbered ? level : { ...level, ...toc.unnumbered };
+  // A row of a list of resources (#1949) takes its list's style; a
+  // heading row of a list, the heading level's.
+  const listStyle = info.list !== undefined && !info.listHead ? (toc.lists[info.list] ?? toc.list) : undefined;
+  const entry: ResolvedTocEntryStyleConfig = listStyle ?? (info.numbered ? level : { ...level, ...toc.unnumbered });
   const fontSizePx = dimensionToPx(entry.fontSize, dpi);
   const lineHeightPx = lineHeightPxOf(entry.lineHeight, fontSizePx, dpi);
   const weight = entry.fontWeight.toString();

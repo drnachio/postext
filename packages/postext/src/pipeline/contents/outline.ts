@@ -19,6 +19,7 @@ import { tashkilFor } from '../text/tashkil.js';
 import { partMarkPages, planParts } from '../sections/parts.js';
 import { withBookTitleBrackets } from '../text/annotations.js';
 import { numberStatements, type StatementCounterState } from '../text/statementNumbering.js';
+import { resourceEntriesByBlock, type OutlineResources } from './resourceList.js';
 
 /** Whether the parsed content holds a `:::toc` directive. */
 export function hasTocDirective(blocks: readonly ContentBlock[]): boolean {
@@ -70,7 +71,8 @@ function anchorEntries(b: ContentBlock): OutlineEntry[] {
   }));
 }
 
-/** The entries `:::toc` reads (headings and parts). */
+/** The entries `:::toc` reads (headings and parts); a list of resources
+ *  (`:::toc{of="figure"}`, #1949) reads `resourceOutline`. */
 export function tocOutline(entries: readonly OutlineEntry[]): OutlineEntry[] {
   return entries.filter((e) => e.kind === 'heading' || e.kind === 'part');
 }
@@ -145,11 +147,15 @@ export function computeOutline(
   /** The equation and statement counters the preceding content left
    *  (`LayoutContinuation.statementCounters`, #530). */
   counters?: StatementCounterState,
+  /** The resources and their types (#1949): each resource the content
+   *  numbers joins the outline where it is first cited, for the lists of
+   *  figures and tables. Without them the outline lists none. */
+  resources?: OutlineResources,
 ): OutlineEntry[] {
   // Labelled equations and counted boxes (#530): their anchors carry the
   // number a reference prints.
   const counted = numberStatements(blocks, resolved, { ...(before ? { headings: before } : {}), ...(counters ? { counters } : {}) }).targets;
-  const entries = computeOutlineEntries(blocks, resolved, before);
+  const entries = computeOutlineEntries(blocks, resolved, before, resources ? resourceEntriesByBlock(blocks, resolved, before, resources) : undefined);
   if (counted.size === 0) return entries;
   return entries.map((e) => {
     const t = e.kind === 'anchor' && e.anchorId !== undefined ? counted.get(e.anchorId) : undefined;
@@ -161,6 +167,8 @@ function computeOutlineEntries(
   blocks: readonly ContentBlock[],
   resolved: ResolvedConfig,
   before?: HeadingCounters,
+  /** The resources' entries by the block that first cites each. */
+  resourcesAt?: ReadonlyMap<number, OutlineEntry[]>,
 ): OutlineEntry[] {
   // Headings whose marks the configuration leaves off list plain (EF-122).
   // Arabic vowel marks out under `bodyText.tashkil` (#376), as in the
@@ -177,6 +185,15 @@ function computeOutlineEntries(
   const parts = planParts(blocks);
   const out: OutlineEntry[] = [];
   for (let i = 0; i < blocks.length; i++) {
+    blockEntries(i);
+    // A resource follows the block that cites it (a heading first, the
+    // figure it cites under it).
+    const cited = resourcesAt?.get(i);
+    if (cited) out.push(...cited);
+  }
+  return out;
+
+  function blockEntries(i: number): void {
     const b = blocks[i]!;
     const part = parts.byStart.get(i);
     if (b.type !== 'heading' && b.indexMarks) out.push(...indexMarkEntries(b));
@@ -191,9 +208,9 @@ function computeOutlineEntries(
         listed: true,
         ...(Object.keys(part.palette).length > 0 ? { palette: part.palette } : {}),
       });
-      continue;
+      return;
     }
-    if (b.type !== 'heading' || !b.level) continue;
+    if (b.type !== 'heading' || !b.level) return;
     const numbered = isNumbered(b);
     const prefix = prefixes[i] ?? '';
     const style = headingStyleOf(b, resolved);
@@ -220,7 +237,7 @@ function computeOutlineEntries(
       });
       if (b.indexMarks) out.push(...indexMarkEntries(b));
       if (b.anchorMarks) out.push(...anchorEntries(b));
-      continue;
+      return;
     }
     // A book title's 《》 are text of the title where they are its mark.
     const titled = withBookTitleBrackets(b.text, b.spans, resolved.cjk);
@@ -244,7 +261,6 @@ function computeOutlineEntries(
     if (b.indexMarks) out.push(...indexMarkEntries(b));
     if (b.anchorMarks) out.push(...anchorEntries(b));
   }
-  return out;
 }
 
 /** `computeOutline` over a parsed document with a raw config. */
@@ -313,9 +329,29 @@ export function outlineFromDoc(doc: VDTDocument, parsedOutline: readonly Outline
   const anchorPage = new Map<number, number>();
   // (An anchor written in a story that came in is its sender's, #988.)
   for (const a of doc.anchors ?? []) if (a.sourceStart !== undefined && a.chapter === undefined) anchorPage.set(a.sourceStart, a.pageIndex);
+  // Resources (#1949): the page of the first block placed of each, in the
+  // flow or floated.
+  const resourcePage = new Map<string, number>();
+  if (parsedOutline.some((e) => e.kind === 'resource')) {
+    const seat = (b: VDTDocument['blocks'][number]): void => {
+      const id = b.resourceBlock?.resource.id;
+      if (id === undefined || b.pageIndex < 0 || b.sourceChapter !== undefined) return;
+      const prev = resourcePage.get(id);
+      if (prev === undefined || b.pageIndex < prev) resourcePage.set(id, b.pageIndex);
+    };
+    for (const b of doc.blocks) seat(b);
+    for (const page of doc.pages) for (const b of page.floats ?? []) seat(b);
+  }
   let h = 0;
   let p = 0;
   return parsedOutline.map((entry) => {
+    if (entry.kind === 'resource') {
+      const local = entry.resource ? resourcePage.get(entry.resource.id) : undefined;
+      const page = local !== undefined ? doc.pages[local] : undefined;
+      return page ? { ...entry, pageLabel: page.pageLabel, pageIndex: offset + page.index } : { ...entry };
+    }
+    // The exercises' entries (#1229) hold no page.
+    if (entry.kind === 'exercise') return { ...entry };
     if (entry.kind === 'indexMark') {
       const local = entry.indexMark ? markPage.get(entry.indexMark.sourceStart) : undefined;
       const page = local !== undefined ? doc.pages[local] : undefined;
@@ -362,6 +398,7 @@ export function outlineKey(entries: readonly OutlineEntry[] | undefined): string
     e.anchorSource ?? '',
     e.numberLabel ?? '',
     e.exercise ? JSON.stringify(e.exercise) : '',
+    e.resource ? [e.resource.id, e.resource.typeId, e.resource.prefix, e.resource.short ? e.resource.short.spans.map((s) => `${s.bold ? 'b' : ''}${s.italic ? 'i' : ''}:${s.text}`).join(FIELD_SEP) : ''].join(FIELD_SEP) : '',
   ].join('|')).join('\n');
 }
 

@@ -18,6 +18,7 @@ import { glyphFallbackPlaces } from '../../fonts/glyphPlaces.js';
 import { syncFontSet } from '../../fonts/fontSet.js';
 import { hasAnchorRefs, printsAnchorPages, anchorTargetsOf } from '../references/crossRefs.js';
 import { anchorOutline, hasTocDirective, hasIndexDirective, outlineFromDoc, sameOutline, computeOutline } from '../contents/outline.js';
+import { outlineResourcesOf, type OutlineResources } from '../contents/resourceList.js';
 import { comicPageLayoutWarnings } from '../../comics/layoutPage.js';
 import { numberFootnotesByPlacement, footnoteFormatOf, sameFootnoteNumbers } from '../references/footnotes.js';
 import { codeParseOptions } from '../code/codeBlocks.js';
@@ -328,7 +329,7 @@ function* buildDocumentRounds(
       return printsAnchorPages(parsed, anchorTargetsOf(ownOutline(parsed, resolved, content.continuation)), resolved.crossRefs.defaultStyle);
     };
     if (hasTocDirective(parsed) || hasIndexDirective(parsed) || pageRefs()) {
-      let outline = ownOutline(parsed, resolveAllConfig(config), content.continuation);
+      let outline = ownOutline(parsed, resolveAllConfig(config), content.continuation, outlineResourcesOf(config, content.resources, content.continuation));
       let doc = withIndexMarks(yield* buildDocumentNumbered({ ...content, outline }, config, cache, options, 0, citing), content);
       for (let round = 0; round < MAX_TOC_ROUNDS; round++) {
         const after = outlineFromDoc(doc, outline);
@@ -356,7 +357,7 @@ function* buildChapterRuns(
   const resolved = resolveAllConfig(chapterConfig(book, runs[0]!.style));
   const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved));
   const lists = content.outline === undefined && (hasTocDirective(parsed) || hasIndexDirective(parsed) || hasAnchorRefs(parsed, new Set((content.resources ?? []).map((r) => r.id))));
-  let outline = lists ? ownOutline(parsed, resolved, content.continuation) : content.outline;
+  let outline = lists ? ownOutline(parsed, resolved, content.continuation, outlineResourcesOf(book, content.resources, content.continuation)) : content.outline;
   // The runs are laid out without the editing option (`editing`): each
   // one's source is the book's with the other chapters blanked, and their
   // blank lines are no empty paragraphs.
@@ -386,8 +387,8 @@ function* buildChapterRuns(
 
 /** A document's own outline, its exercises' anchors named as a reference
  *  prints them ("Exercise 3", #1225). */
-function ownOutline(parsed: readonly ContentBlock[], resolved: ResolvedConfig, continuation: LayoutContinuation | undefined): OutlineEntry[] {
-  const outline = computeOutline(parsed, resolved, continuation?.headings, continuation?.statementCounters);
+function ownOutline(parsed: readonly ContentBlock[], resolved: ResolvedConfig, continuation: LayoutContinuation | undefined, resources?: OutlineResources): OutlineEntry[] {
+  const outline = computeOutline(parsed, resolved, continuation?.headings, continuation?.statementCounters, resources);
   return hasExercises(parsed) ? nameExerciseAnchors(outline, exerciseOutline(parsed, resolved, continuation).records) : outline;
 }
 

@@ -133,6 +133,35 @@ export interface TocConfig {
    *  head of the same or a higher rank, kept on one column and page. A
    *  `:::toc{keep="…"}` overrides it for one contents. */
   groups?: TocGroupsConfig;
+  /** The lists of numbered resources (#1949): a list of figures, of
+   *  tables, of any resource type, printed by `:::toc{of="figure"}`. Keyed
+   *  by resource type id (`figure`, `table`, `map`…); a type with no entry
+   *  takes the level-1 entry typography, its numbers in the title's
+   *  weight. The leader, page number and groups are the contents'. */
+  lists?: Record<string, TocListConfig>;
+}
+
+/** What a list of resources prints in its number column: the resource's
+ *  number alone ("1.2"), or the type's caption prefix before it
+ *  ("Figure 1.2"). */
+export type TocListLabel = 'number' | 'prefixed';
+
+/** Which words of a caption a list prints when the resource has no short
+ *  caption (`listCaption`): the whole caption, or its first sentence. */
+export type TocListCaption = 'full' | 'sentence';
+
+/** The look of one list of resources (`toc.lists.<type>`, #1949). */
+export interface TocListConfig extends TocEntryStyleConfig {
+  /** Default `'number'`. */
+  label?: TocListLabel;
+  /** Default `'full'`. */
+  caption?: TocListCaption;
+}
+
+/** `TocListConfig` with every default filled in. */
+export interface ResolvedTocListConfig extends ResolvedTocEntryStyleConfig {
+  label: TocListLabel;
+  caption: TocListCaption;
 }
 
 /** What heads a block of the contents (`toc.groups.head`): a part row, or
@@ -231,4 +260,8 @@ export interface ResolvedTocConfig {
     marginBottom: Dimension;
   };
   groups: ResolvedTocGroupsConfig;
+  /** The lists the configuration styles, by resource type id. */
+  lists: Record<string, ResolvedTocListConfig>;
+  /** The look of a list of a type `lists` does not name. */
+  list: ResolvedTocListConfig;
 }

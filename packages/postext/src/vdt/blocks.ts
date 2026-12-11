@@ -212,8 +212,8 @@ export interface VDTBlock {
    *  entries and part rows neither snap to the baseline grid nor serve as
    *  column-balancing stretch points. `continued`: a repeated head row (see
    *  `tocPart`). `headingSource`: where the heading the entry lists starts
-   *  in its chapter's Markdown body (`OutlineEntry.headingSource`, #857). */
-  tocEntry?: { pageIndex?: number; continued?: true; headingSource?: number };
+   *  in its chapter's Markdown body (#857). `list`, `resourceId`: #1949. */
+  tocEntry?: { pageIndex?: number; continued?: true; headingSource?: number; list?: string; resourceId?: string };
   numberPrefix?: string;
   /** What joins {@link numberPrefix} to the title
    *  (`HeadingLevelConfig.numberSeparator`), when it is not one space:

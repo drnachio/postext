@@ -183,6 +183,12 @@ export function buildNav(pub: EpubPublication): string {
       `  <li><a epub:type="${escapeAttr(l.type)}" href="${escapeAttr(l.href)}">${escapeXml(l.label)}</a></li>`);
     parts.push(`<nav epub:type="landmarks" id="landmarks" hidden="hidden">\n<h2>${escapeXml(s.landmarks)}</h2>\n<ol>\n${items.join('\n')}\n</ol>\n</nav>`);
   }
+  // The lists of illustrations, tables and videos (#1949).
+  for (const list of pub.lists ?? []) {
+    if (list.items.length === 0) continue;
+    const items = list.items.map((p) => `  <li><a href="${escapeAttr(p.href)}">${escapeXml(stripInvalidXmlChars(p.label))}</a></li>`);
+    parts.push(`<nav epub:type="${list.type}" id="${list.type}" hidden="hidden">\n<h2>${escapeXml(list.label)}</h2>\n<ol>\n${items.join('\n')}\n</ol>\n</nav>`);
+  }
   if (pub.pageList.length) {
     const items = pub.pageList.map((p) => `  <li><a href="${escapeAttr(p.href)}">${escapeXml(p.label)}</a></li>`);
     parts.push(`<nav epub:type="page-list" id="page-list" hidden="hidden" role="doc-pagelist">\n<h2>${escapeXml(s.pages)}</h2>\n<ol>\n${items.join('\n')}\n</ol>\n</nav>`);

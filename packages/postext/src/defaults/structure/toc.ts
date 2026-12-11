@@ -4,11 +4,13 @@ import type {
   ResolvedTocConfig,
   ResolvedTocEntryStyleConfig,
   ResolvedTocLevelConfig,
+  ResolvedTocListConfig,
   TocConfig,
   TocEntryStyleConfig,
   TocGroupHead,
   TocLeaderFaceConfig,
   TocLevelConfig,
+  TocListConfig,
 } from '../../types.js';
 import { presentTag } from '../../hyphenation/locale.js';
 import { resolveDesignSlot, stripDesignSlotDefaults } from './headerFooter.js';
@@ -18,6 +20,8 @@ const ZERO: Dimension = { value: 0, unit: 'em' };
 const NUMBER_WIDTH: Dimension = { value: 2, unit: 'em' };
 const HALF_EM: Dimension = { value: 0.5, unit: 'em' };
 const PART_HEIGHT: Dimension = { value: 2, unit: 'em' };
+/** A list's number column (#1949): room for "12.10" before the caption. */
+const LIST_NUMBER_WIDTH: Dimension = { value: 2.5, unit: 'em' };
 
 /** Static defaults of the `toc` section. Typography inherits the body text
  *  at resolve time; the part row height defaults to `2em` of the body size
@@ -93,6 +97,35 @@ function partialEntryStyle(partial: TocEntryStyleConfig | undefined): Partial<Re
   return out;
 }
 
+/** A list of resources (#1949) over the level-1 entry style (`first`):
+ *  each field the list leaves unset is the level's, but for the number,
+ *  set in the list's own title weight rather than the chapters' bold. */
+function resolveListStyle(partial: TocListConfig | undefined, first: ResolvedTocEntryStyleConfig): ResolvedTocListConfig {
+  const fontFamily = partial?.fontFamily ?? first.fontFamily;
+  const fontSize = partial?.fontSize ?? first.fontSize;
+  const fontWeight = partial?.fontWeight ?? first.fontWeight;
+  const color = partial?.color ?? first.color;
+  return {
+    fontFamily,
+    fontSize,
+    lineHeight: partial?.lineHeight ?? first.lineHeight,
+    fontWeight,
+    italic: partial?.italic ?? first.italic,
+    color,
+    indent: partial?.indent ?? first.indent,
+    numberWidth: partial?.numberWidth ?? LIST_NUMBER_WIDTH,
+    numberGap: partial?.numberGap ?? first.numberGap,
+    numberFontFamily: partial?.numberFontFamily ?? fontFamily,
+    numberFontSize: partial?.numberFontSize ?? fontSize,
+    numberFontWeight: partial?.numberFontWeight ?? fontWeight,
+    numberColor: partial?.numberColor ?? color,
+    marginTop: partial?.marginTop ?? ZERO,
+    marginBottom: partial?.marginBottom ?? ZERO,
+    label: partial?.label === 'prefixed' ? 'prefixed' : 'number',
+    caption: partial?.caption === 'sentence' ? 'sentence' : 'full',
+  };
+}
+
 export function resolveTocConfig(
   partial: TocConfig | undefined,
   bodyText: ResolvedBodyTextConfig,
@@ -108,6 +141,10 @@ export function resolveTocConfig(
   const sub = partial?.subtitle;
   const parts = partial?.parts;
   const groups = partial?.groups;
+  const lists: Record<string, ResolvedTocListConfig> = {};
+  for (const [id, list] of Object.entries(partial?.lists ?? {})) {
+    if (list && typeof list === 'object') lists[id] = resolveListStyle(list, first);
+  }
   return {
     levels,
     unnumbered: partialEntryStyle(partial?.unnumbered),
@@ -154,6 +191,8 @@ export function resolveTocConfig(
         mark: groups?.continuation?.mark ?? defaultTocContinuationMark(presentTag(locale) ?? bodyText.hyphenation.tag ?? bodyText.hyphenation.locale),
       },
     },
+    lists,
+    list: resolveListStyle(undefined, first),
   };
 }
 
@@ -231,6 +270,17 @@ export function stripTocDefaults(toc: TocConfig | undefined): TocConfig | undefi
     }
     const kept = stripObject(g);
     if (kept) r.groups = kept;
+  }
+  if (toc.lists) {
+    const lists: Record<string, TocListConfig> = {};
+    for (const [id, list] of Object.entries(toc.lists)) {
+      const l = definedFields(list);
+      if (!l) continue;
+      if (l.label === 'number') delete l.label;
+      if (l.caption === 'full') delete l.caption;
+      if (Object.keys(l).length > 0) lists[id] = l;
+    }
+    if (Object.keys(lists).length > 0) r.lists = lists;
   }
   return stripObject(r);
 }

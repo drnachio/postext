@@ -20,6 +20,7 @@ import { exerciseCounterEntries, exerciseCountersAfter, exerciseOutline, hasBook
 import { codeParseOptions } from './code/codeBlocks.js';
 import { headingIsNumbered } from './sections/headingStyles.js';
 import { computeOutline, hasIndexDirective, hasTocDirective } from './contents/outline.js';
+import { hasResourceList, outlineResourcesOf } from './contents/resourceList.js';
 import { lastFootnoteNumber, numberFootnotes, splitFootnoteDefinitions } from './references/footnotes.js';
 import { numberStatements } from './text/statementNumbering.js';
 import { lastVerseLineNumber } from './text/lineNumbers.js';
@@ -130,16 +131,22 @@ export function contentOutline(
   content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing'>>,
   config?: PostextConfig,
   before?: LayoutContinuation,
-): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean } {
+): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean; hasLists: boolean } {
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
   const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
+  // The resources each chapter numbers join the outline (#1949), for the
+  // lists of figures and tables.
+  const resources = outlineResourcesOf(config, content.resources, before);
   return {
     // An exercise's key joins the outline, for the book's solutions (#1229),
     // and a reference to an exercise prints its name ("Exercise 3").
-    outline: withExercises(computeOutline(blocks, resolved, before?.headings, before?.statementCounters), exerciseOutline(blocks, resolved, before)),
+    outline: withExercises(computeOutline(blocks, resolved, before?.headings, before?.statementCounters, resources), exerciseOutline(blocks, resolved, before)),
     hasToc: hasTocDirective(blocks),
+    // A list of figures or tables (`:::toc{of="…"}`, #1949) reads the
+    // resources' entries.
+    hasLists: hasResourceList(blocks),
     hasIndex: hasIndexDirective(blocks) || hasBookSolutions(blocks),
     // A reference naming no resource may name an anchor of the book (#262).
     hasRefs: hasAnchorRefs(blocks, new Set((content.resources ?? []).map((r) => r.id))),

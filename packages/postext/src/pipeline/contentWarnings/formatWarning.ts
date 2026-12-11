@@ -247,6 +247,12 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'indexReadingMissing':
       text = `The index entry "${w.term}" has a kanji and no reading — add yomi="…" in kana to its mark; it files after the kana entries`;
       break;
+    case 'listCaptionMissing':
+      text = `The ${w.typeId} "${w.resourceId}" in a list of resources has no caption — its row prints the number and the page alone; give it a caption or a listCaption`;
+      break;
+    case 'listCaptionLonger':
+      text = `The short caption of the ${w.typeId} "${w.resourceId}" is longer than its caption — the list prints the short one; shorten it or drop it`;
+      break;
     case 'unknownHeadingStyle':
       text = `Unknown heading style "${w.style}" on an H${w.level} — the level's own settings apply`;
       break;

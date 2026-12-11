@@ -90,6 +90,7 @@ export type {
   EpubNavPoint,
   EpubPageTarget,
   EpubLandmark,
+  EpubNavList,
   EpubAccessibility,
   EpubPublication,
   ReadEpubResult,

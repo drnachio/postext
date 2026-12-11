@@ -19,6 +19,7 @@ import type { ExerciseData, VDTDocument, VDTPage } from 'postext';
 import type {
   EpubItem,
   EpubLandmark,
+  EpubNavList,
   EpubPageTarget,
   EpubPublication,
   EpubSource,
@@ -30,7 +31,7 @@ import { fontAssets, imageAssets, pageProgressionOf, remoteVideoItems, videoAsse
 import { decodeEntities, escapeAttr, escapeXml, htmlToXhtml, xhtmlDocument, xmlId } from '../shared/xml.js';
 import { videoScriptItem, VIDEO_SCRIPT_HREF, withVideoScript } from '../shared/videoScript.js';
 import { exerciseDataScript, exerciseScriptItem, EXERCISE_SCRIPT_HREF, staticKeyHtml, withExerciseScript } from '../shared/exerciseScript.js';
-import { navStrings } from '../package/strings.js';
+import { listNavType, navStrings } from '../package/strings.js';
 import { fontUses, missingFaces, type FontUse } from './fontUse.js';
 import { contentsRows, headingTitle, nestOutline, pageHeadings, partTitle, type OutlineEntry } from './outline.js';
 import { comicDirectionOf, kindlePanelMarkup, regionNavItem, type ComicPagePlan } from './regions.js';
@@ -186,6 +187,9 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
   };
   const plans: PagePlan[] = [];
   const fileOfId = new Map<string, string>();
+  /** The rows of the lists of resources (#1949), with the file they are
+   *  printed in. */
+  const listRows: { type: string; label: string; pageIndex: number; file: string }[] = [];
   let bookIndex = 0;
   // What a reader's answers are kept under: the book, and the document.
   const bookKey = `pt-ex:${metadata.identifier ?? `${metadata.title}:${metadata.language}`}`;
@@ -220,6 +224,10 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
       }
       // The rows of the printed contents link to their pages, as in the PDF.
       for (const row of contentsRows(page)) {
+        // A row of a list of resources (#1949) joins its list in the
+        // navigation document too.
+        const list = row.block.tocEntry?.list;
+        if (list !== undefined && row.block.tocEntry?.resourceId !== undefined && row.label) listRows.push({ type: list, label: row.label, pageIndex: row.pageIndex, file });
         const wrapper = `<div class="pt-block" data-block-id="${escapeAttr(row.block.id)}" style="display:contents;">`;
         const at = html.indexOf(wrapper);
         if (at < 0 || !row.label) continue;
@@ -360,8 +368,25 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
   } else if (first) {
     landmarks.push({ type: 'cover', label: strings.cover, href: `${PAGES_DIR}${first.file}` });
   }
-  const tocPage = plans.find((p) => [...p.page.columns.flatMap((c) => c.blocks)].some((b) => b.tocEntry !== undefined || b.tocPart !== undefined));
+  // (A list of figures is no contents, #1949.)
+  const tocPage = plans.find((p) => [...p.page.columns.flatMap((c) => c.blocks)].some((b) => (b.tocEntry !== undefined && b.tocEntry.list === undefined) || b.tocPart !== undefined));
   if (tocPage) landmarks.push({ type: 'toc', label: strings.contents, href: `${PAGES_DIR}${tocPage.file}` });
+  // The lists of illustrations, tables and videos: a landmark at the first
+  // page of each, and its rows in the navigation document, each leading to
+  // the page its figure is on.
+  const lists: EpubNavList[] = [];
+  for (const row of listRows) {
+    const kind = listNavType(row.type);
+    if (!kind) continue;
+    let list = lists.find((l) => l.type === kind);
+    if (!list) {
+      list = { type: kind, label: strings[kind], items: [] };
+      lists.push(list);
+      landmarks.push({ type: kind, label: strings[kind], href: `${PAGES_DIR}${row.file}` });
+    }
+    const target = fileOfId.get(`pt-p-${row.pageIndex}`);
+    if (target) list.items.push({ label: row.label, href: `${PAGES_DIR}${target}#pt-p-${row.pageIndex}` });
+  }
   const outline = plans.flatMap((p) => p.outline);
   const bodyStart = outline.find((e) => e.level >= 1);
   if (bodyStart || first) {
@@ -388,6 +413,7 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
     toc,
     pageList,
     landmarks,
+    ...(lists.length > 0 ? { lists } : {}),
     pageProgression: progression,
     // Manga: Kindle reads the page progression from the writing mode.
     ...(comicPlans.length > 0 && progression === 'rtl' && !docs.some((d) => d.config.layout.writingMode === 'vertical-rl') ? { writingMode: 'horizontal-rl' as const } : {}),

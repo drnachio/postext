@@ -118,6 +118,15 @@ describe('buildNav / buildNcx', () => {
     expect(nav).toContain('<a epub:type="bodymatter" href="pages/page-0001.xhtml">Inicio</a>');
   });
 
+  it('writes the lists of illustrations and tables as hidden navigation lists (#1949)', () => {
+    const nav = buildNav(sample({ lists: [{ type: 'loi', label: 'Índice de figuras', items: [{ label: '1.1 Mapa', href: 'pages/page-0001.xhtml#pt-p-0' }] }, { type: 'lot', label: 'Índice de tablas', items: [] }] }));
+    const navs = descendants(parseXml(nav), 'nav');
+    expect(navs.map((n) => n.attrs['epub:type'])).toEqual(['toc', 'landmarks', 'loi', 'page-list']);
+    expect(navs[2]!.attrs.hidden).toBe('hidden');
+    expect(nav).toContain('<h2>Índice de figuras</h2>');
+    expect(nav).toContain('<a href="pages/page-0001.xhtml#pt-p-0">1.1 Mapa</a>');
+  });
+
   it('lists the title when the book has no headings', () => {
     expect(buildNav(sample({ toc: [] }))).toContain('<a href="pages/page-0001.xhtml">Cartas &amp; mapas</a>');
   });
