@@ -1930,6 +1930,14 @@ indentAfterDisplay = true, keepWithLeadIn = false, snapToGrid = true, snapTopToG
   formula that does not fit under it (TeX's predisplay penalty); the whole paragraph goes when the
   lines left behind would be fewer than `bodyText.widowMinLines` (one line when `avoidWidows` is off).
   Default: the formula alone moves on.
+- Accessible maths (postext ≥ 1.121): `macros` `{ R: '\\mathbb{R}', norm: '\\left\\lVert #1\\right\\rVert' }` = the
+  source's `\newcommand`s (port a LaTeX preamble's macros here instead of expanding them by hand in every
+  formula; `#1`…`#9` arguments, braced or one token). `output { html, epub } = 'mathml+svg'` writes the
+  formula's MathML (Core, TeX annotation) beside its drawing; `'mathml'` (EPUB) lets the reading system draw
+  it; `'svg'` drawing only. `altText = 'tex' | 'speech' | 'none'` names the drawing (PDF `Formula` /Alt,
+  aria-label); `'speech'` reads it aloud in the book's language (en es ca fr de it da nb nn sv af hi ko;
+  `speech { style: 'clearspeak' | 'mathspeak', locale }`). Warnings `math`: `macroUnknown` (a command
+  printed in red: add it to `macros`), `mathmlUnsupported`, `speechUnavailable`.
 
 One em of a formula = surrounding text size × `fontSizeScale` (body size for display maths and inline maths in body text; the heading / caption / box size for inline maths there) (postext ≥ 1.5; 1.4 set maths ~13 % larger —
 `pinLegacyMathSize(config)` from `postext/bundle` reproduces it, i.e. `fontSizeScale: 1.131` plus

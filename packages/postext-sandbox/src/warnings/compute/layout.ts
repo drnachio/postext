@@ -137,6 +137,19 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
       });
       return;
     }
+    if (w.kind === 'math') {
+      // A formula a screen reader will not get whole, or speech in a
+      // language the speech engine lacks (#1959).
+      const { sourceStart, sourceEnd, ...rest } = w;
+      out.push({
+        id: `layout-math-${w.problem}-${w.name ?? ''}-${i}`,
+        payload: rest,
+        sourceStart,
+        sourceEnd,
+        line: sourceStart !== undefined ? lineNumberForOffset(markdown, sourceStart) : undefined,
+      });
+      return;
+    }
     if (w.kind === 'floatShrunk') {
       // A picture scaled to its slot (#626); an overrun in mm, as for boxes.
       const mmPerPx = 25.4 / doc.config.page.dpi;

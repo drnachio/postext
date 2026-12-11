@@ -33782,5 +33782,164 @@
         "diagramThemes"
       ]
     }
+  },
+  "accessible-math": {
+    "label": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    },
+    "definition": {
+      "en": "Formulas a screen reader can read: MathML beside each drawing in HTML and EPUB, a spoken or TeX /Alt in the tagged PDF, braille through the speech engine, and the book's own TeX macros in math.macros.",
+      "es": "Fórmulas que un lector de pantalla puede leer: MathML junto a cada dibujo en HTML y EPUB, un /Alt hablado o en TeX en el PDF etiquetado, braille mediante el motor de habla y las macros TeX del libro en math.macros.",
+      "ca": "Fórmules que un lector de pantalla pot llegir: MathML al costat de cada dibuix en HTML i EPUB, un /Alt parlat o en TeX al PDF etiquetat, braille mitjançant el motor de parla i les macros TeX del llibre a math.macros.",
+      "zh": "屏幕阅读器可读的公式：HTML 和 EPUB 中每个公式图形旁附 MathML，带标签 PDF 中的 /Alt 为朗读文本或 TeX，经语音引擎生成盲文，书本自己的 TeX 宏写在 math.macros 中。",
+      "ar": "صيغ يقرؤها قارئ الشاشة: MathML بجانب كل رسم في HTML وEPUB، و‎/Alt منطوق أو بصيغة TeX في PDF الموسوم، وبرايل عبر محرّك النطق، وأوامر الماكرو الخاصة بالكتاب في math.macros.",
+      "ja": "スクリーンリーダーで読める数式です。HTML と EPUB では描画の横に MathML を置き、タグ付き PDF では読み上げ文か TeX を /Alt にし、音声エンジンで点字も作れます。本独自の TeX マクロは math.macros に書きます。",
+      "pt": "Fórmulas que um leitor de tela consegue ler: MathML ao lado de cada desenho em HTML e EPUB, um /Alt falado ou em TeX no PDF marcado, braille pelo motor de fala e as macros TeX do livro em math.macros.",
+      "fr": "Des formules qu’un lecteur d’écran sait lire : MathML à côté de chaque dessin en HTML et EPUB, un /Alt parlé ou en TeX dans le PDF balisé, le braille par le moteur de parole et les macros TeX du livre dans math.macros.",
+      "de": "Formeln, die ein Screenreader lesen kann: MathML neben jeder Zeichnung in HTML und EPUB, ein gesprochenes oder TeX-/Alt im getaggten PDF, Braille über die Sprachausgabe und die eigenen TeX-Makros des Buchs in math.macros.",
+      "it": "Formule che uno screen reader sa leggere: MathML accanto a ogni disegno in HTML ed EPUB, un /Alt parlato o in TeX nel PDF con tag, il braille tramite il motore vocale e le macro TeX del libro in math.macros.",
+      "el": "Τύποι που διαβάζει ένας αναγνώστης οθόνης: MathML δίπλα σε κάθε σχέδιο σε HTML και EPUB, /Alt εκφωνούμενο ή σε TeX στο PDF με ετικέτες, μπράιγ μέσω της μηχανής ομιλίας και οι δικές του βιβλίου μακροεντολές TeX στο math.macros.",
+      "ru": "Формулы, которые читает скринридер: MathML рядом с каждым рисунком в HTML и EPUB, произносимый текст или TeX в /Alt размеченного PDF, шрифт Брайля через речевой движок и собственные TeX-макросы книги в math.macros."
+    },
+    "aliases": {
+      "en": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "es": [
+        "MathML",
+        "lector de pantalla",
+        "texto alternativo de fórmulas",
+        "braille",
+        "newcommand",
+        "macros TeX"
+      ],
+      "ca": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "zh": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "ar": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "ja": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "pt": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "fr": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "de": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "it": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "el": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ],
+      "ru": [
+        "MathML",
+        "screen reader",
+        "alt text for formulas",
+        "braille",
+        "newcommand",
+        "TeX macros"
+      ]
+    },
+    "group": "math",
+    "docs": {
+      "slug": "configuration-lists-math",
+      "heading": {
+        "en": "Accessible formulas",
+        "es": "Fórmulas accesibles",
+        "ca": "Fórmules accessibles",
+        "zh": "无障碍公式",
+        "ar": "إتاحة الصيغ الرياضية",
+        "ja": "アクセシブルな数式",
+        "pt": "Fórmulas acessíveis",
+        "fr": "Formules accessibles",
+        "de": "Barrierefreie Formeln",
+        "it": "Formule accessibili",
+        "el": "Προσβάσιμοι τύποι",
+        "ru": "Доступные формулы"
+      }
+    },
+    "research": [],
+    "detect": {
+      "config": [
+        "math.macros",
+        "math.altText",
+        "math.output",
+        "math.speech"
+      ],
+      "api": [
+        "mathSpeech",
+        "texToMathML"
+      ]
+    }
   }
 }

@@ -3,6 +3,7 @@
  * text runs and the `mathDisplay` bypass path that skips text layout entirely.
  */
 
+import { expandMathMacros } from '../../math/macros.js';
 import type { ContentBlock } from '../../parse/index.js';
 import type { Resource, ResourceType } from '../../types.js';
 import type { ResolvedConfig, VDTBlock, ResolvedResourceBlock, VDTFigureLabel } from '../../vdt.js';
@@ -202,7 +203,7 @@ export function runMeasurement(input: MeasurementInput): MeasurementResult {
     // pipeline rebuilds with the genuine render.
     // The measure is the width a numbered equation (`\tag`) spans, its
     // number flush right; other formulas keep their own width.
-    const render = renderMath(tex, true, style.fontSizePx, { color: style.color, containerWidthPx: measureMaxWidth });
+    const render = renderMath(expandMathMacros(tex, input.resolved?.math.macros), true, style.fontSizePx, { color: style.color, containerWidthPx: measureMaxWidth });
     const width = Math.min(render.widthPx, measureMaxWidth);
     const height = render.heightPx;
     const measured: MeasuredBlock = {

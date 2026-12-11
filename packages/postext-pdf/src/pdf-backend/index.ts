@@ -1,3 +1,4 @@
+import { startPdfMaths } from './structure/formulaAlt.js';
 import { FormFieldRegistry, type PdfFormOptions } from './forms.js';
 import { FormFonts } from './formFonts.js';
 export type { PdfFormOptions } from './forms.js';
@@ -236,6 +237,7 @@ export async function renderToPdf(
   const fontText: FontText = new Map();
   for (const doc of docs) collectFontText(doc, fontText);
   await fontCache.preloadFontStrings(fontText);
+  await startPdfMaths(docs[0]); // the formulas' /Alt (#1959)
   // HarfBuzz (WebAssembly) is fetched only for a document that sets
   // right-to-left or joining scripts; the pages are then shaped with it
   // synchronously. Without it the PDF still builds, its Arabic marks

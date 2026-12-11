@@ -1444,5 +1444,90 @@
       "el": "Για προγραμματιστές",
       "ru": "Для разработчиков"
     }
+  },
+  "texToMathML": {
+    "slug": "configuration-lists-math",
+    "heading": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    }
+  },
+  "expandMathMacros": {
+    "slug": "configuration-lists-math",
+    "heading": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    }
+  },
+  "initMathSpeech": {
+    "slug": "configuration-lists-math",
+    "heading": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    }
+  },
+  "mathSpeech": {
+    "slug": "configuration-lists-math",
+    "heading": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    }
+  },
+  "mathBraille": {
+    "slug": "configuration-lists-math",
+    "heading": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    }
   }
 }

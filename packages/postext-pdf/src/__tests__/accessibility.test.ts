@@ -13,7 +13,7 @@ import {
   decodePDFRawStream,
 } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { buildDocument } from 'postext';
+import { buildDocument, initMathEngine } from 'postext';
 import type { PostextConfig, Resource } from 'postext';
 import { renderToPdf } from '../pdf-backend/index.js';
 import { buildXmp } from '../pdf-backend/structure/tagging.js';
@@ -377,6 +377,20 @@ describe('accessible (tagged) PDF output', () => {
     const multiPage = root.kids.filter((k) => k.type === 'P' && k.kids.length === 0 && k.mcids >= 2);
     expect(multiPage.length).toBeGreaterThan(0);
   });
+
+  it('names a formula by its TeX, or reads it aloud with math.altText speech (#1959)', async () => {
+    await initMathEngine();
+    const alts = async (math: PostextConfig['math']) => {
+      const doc = buildDocument({ markdown: 'Let $\\frac{a}{b}$ be.\n\n$$x^2$$' }, { ...config, math });
+      const out: string[] = [];
+      walk(structRoot(await PDFDocument.load(await renderToPdf(doc, { fontProvider }))), (e) => { if (e.type === 'Formula') out.push(e.alt ?? ''); });
+      return out;
+    };
+    expect(await alts(undefined)).toEqual(['\\frac{a}{b}', 'x^2']);
+    const spoken = await alts({ altText: 'speech' });
+    expect(spoken[0]).toMatch(/a over b/);
+    expect(spoken[1]).toMatch(/x squared/);
+  }, 60_000);
 
   it('can be switched off', async () => {
     const doc = buildDocument({ markdown: '# T\n\nText.' }, config);

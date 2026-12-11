@@ -5,11 +5,11 @@ export const metadata = {
   sidebarTitle: 'القوائم والصيغ الرياضية',
   description: 'تخصيص القوائم المرقّمة وغير المرقّمة وقوائم المهام في Postext، من العلامات والإزاحات والتداخل حتى تنضيد الصيغ الرياضية وضبط حجمها ولونها وترقيمها',
   lang: 'ar',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '18 دقيقة',
   order: 11,
   parent: 'configuration',
-  plainSummary: "تشرح هذه الصفحة كيفية ضبط مظهر القوائم والصيغ الرياضية في مستندات Postext. يمكنك التحكم الكامل في القوائم غير المرقّمة والمرقّمة حتى خمسة مستويات من التداخل، وتحديد علاماتها وإزاحاتها وتنسيق قوائم المهام فيها. كما تتيح لك ضبط تنضيد معادلات LaTeX من حيث الحجم واللون والهوامش والانضباط على شبكة خطوط الأساس. ويغطي القسم الأخير ترقيم المعادلات التلقائي وتشغيل محرّك الرياضيات برمجيًا عند الحاجة.",
+  plainSummary: "تشرح هذه الصفحة كيفية ضبط مظهر القوائم والصيغ الرياضية في مستندات Postext. يمكنك التحكم الكامل في القوائم غير المرقّمة والمرقّمة حتى خمسة مستويات من التداخل، وتحديد علاماتها وإزاحاتها وتنسيق قوائم المهام فيها. كما تتيح لك ضبط تنضيد معادلات LaTeX من حيث الحجم واللون والهوامش والانضباط على شبكة خطوط الأساس. ويغطي القسم الأخير ترقيم المعادلات التلقائي، وتعريف أوامر الماكرو الخاصة بالكتاب في TeX، وإتاحة الصيغ عبر MathML ونص بديل منطوق، وتشغيل محرّك الرياضيات برمجيًا عند الحاجة.",
 };
 
 # الإعدادات: القوائم والصيغ الرياضية
@@ -425,6 +425,13 @@ interface MathConfig {
     counterFormat?: ResourceCounterFormat; // 'decimal'
     format?: string;             // '({n})': what the formula and \eqref print
   };
+  macros?: Record<string, string>; // The book's TeX macros: { R: '\\mathbb{R}' }
+  output?: {                 // How formulas are written in HTML and EPUB
+    html?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+    epub?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+  };
+  altText?: 'tex' | 'speech' | 'none'; // What names a formula; default 'tex'
+  speech?: { style?: 'clearspeak' | 'mathspeak'; locale?: string };
 }
 ```
 
@@ -497,6 +504,30 @@ interface MathConfig {
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>، <code>'&#123;n&#125;'</code>، <code>'never'</code>، <code>'decimal'</code>، <code>'(&#123;n&#125;)'</code></td>
       <td>يضبط ترقيم الصيغ المعروضة التي تحمل <code>\label</code> (انظر <em>المعادلات المرقّمة</em> أدناه). تعمل الخصائص <code>numberingTemplate</code> و<code>resetOn</code> و<code>counterFormat</code> كما في ترقيم الموارد: فالقالب <code>'&#123;h1&#125;.&#123;n&#125;'</code> مع <code>resetOn: 'h1'</code> يرقّم المعادلات بحسب الفصل على هيئة (2.1)، (2.2)…، والقالب <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> مع <code>'h2'</code> يرقّمها بحسب القسم. أما <code>format</code> فيحدّد صيغة الرقم كما يُطبع بجانب المعادلة وفي <code>\eqref</code>، حيث يحل <code>&#123;n&#125;</code> محل الرقم، مثل <code>'[&#123;n&#125;]'</code> لطباعة [3]. وعند ضبط <code>enabled: false</code> يتوقف الترقيم ويُسقَط <code>\label</code> وتطبع الإحالة إليه رقم الصفحة. كما يقبل الرمز تنسيقًا بعد نقطتين، مثل <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> للحصول على (A.1) في ملحق مرقّم بالحروف.</td>
+    </tr>
+    <tr>
+      <td><code>macros</code></td>
+      <td><code>Record&lt;string, string&gt;</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>أوامر TeX الخاصة بالكتاب، على غرار أوامر <code>\newcommand</code> في تمهيد مستند LaTeX: يُربط الاسم (بالشرطة المائلة العكسية أو من دونها) بما يحلّ محله، وتمثّل <code>#1</code>…<code>#9</code> وسائطه. تُوسَّع هذه الأوامر قبل قراءة الصيغة، فترى المُخرَجات كلها (Canvas وPDF وHTML وEPUB وMathML والنص البديل) شيفرة TeX نفسها. انظر <em>إتاحة الصيغ الرياضية</em> أدناه.</td>
+    </tr>
+    <tr>
+      <td><code>output</code></td>
+      <td><code>&#123; html, epub &#125;</code></td>
+      <td><code>'mathml+svg'</code>، <code>'mathml+svg'</code></td>
+      <td>طريقة كتابة الصيغ في مُخرَجَي HTML وEPUB: <code>'mathml+svg'</code> الرسم للقراءة بالعين ومعه MathML لقارئات الشاشة وأجهزة عرض برايل؛ و<code>'mathml'</code> لغة MathML وحدها (في EPUB فقط، إذ يرسمها نظام القراءة؛ أما HTML فيحتفظ بالرسم لأن أسطره قِيست به)؛ و<code>'svg'</code> الرسم وحده، مسمًّى بنصه البديل.</td>
+    </tr>
+    <tr>
+      <td><code>altText</code></td>
+      <td><code>'tex' | 'speech' | 'none'</code></td>
+      <td><code>'tex'</code></td>
+      <td>ما يُسمّى به رسم الصيغة: قيمة <code>/Alt</code> لعنصر <code>Formula</code> في PDF، و<code>aria-label</code> الرسم، و<code>alttext</code> في MathML. <code>'tex'</code> شيفرة TeX؛ و<code>'speech'</code> الصيغة مقروءةً بلغة الكتاب (في كتاب إنجليزي: «a over b plus x squared»)؛ و<code>'none'</code> لا شيء.</td>
+    </tr>
+    <tr>
+      <td><code>speech</code></td>
+      <td><code>&#123; style, locale &#125;</code></td>
+      <td><code>'clearspeak'</code>، لغة الكتاب</td>
+      <td>طريقة القراءة مع <code>altText: 'speech'</code>: تأخذ <code>style</code> القيمة <code>'clearspeak'</code> (عبارات بسيطة، للإنجليزية وحدها؛ وتستخدم اللغات الأخرى MathSpeak) أو <code>'mathspeak'</code>؛ وتحدّد <code>locale</code> لغة النطق حين تختلف عن لغة الكتاب.</td>
     </tr>
   </tbody>
 </table>
@@ -594,5 +625,43 @@ document.body.append(renderPage(doc.pages[0], doc));
 - **معالجة الإخفاق**. إذا تعذّر تحميل MathJax، ترفض `initMathEngine()` الوعد (reject)، ويُعيد أي استدعاء لاحق المحاولة من جديد.
 - **العمل مع أي مُجمِّع أو Node أو CDN**. يأتي MathJax مضمّنًا داخل الحزمة بوصفه وحدةً واحدة مجمَّعة مسبقًا (نحو 1.8 MB قبل الضغط، ولا تُجلَب إلا عند استدعاء `initMathEngine`). ويعمل الاستيراد المباشر `import { initMathEngine } from 'https://esm.sh/postext'` دون الحاجة إلى `?bundle`. ولا تُطلَب حزمة `mathjax-full` إلا عند بناء postext نفسه، فلا تُثبَّت مع تبعياتك. كما أن MathJax ومحلّل mhchem المضمَّن فيه مرخّصان بموجب Apache-2.0، وتُرفَق إشعاراتهما ونص الترخيص بجانب الوحدة في `dist/math/THIRD_PARTY_LICENSES.txt`.
 - **محرّك مشترك على مستوى الصفحة**. يتشارك كل ما يستورد `postext` ضمن نطاق JavaScript نفسه محرّكَ الرياضيات وذاكرتَه المؤقتة للصيغ المُخرَجة (انظر [الحالة العامة المشتركة في صفحة واحدة](/ar/docs/configuration-programmatic-usage#الحالة-العامة-المشتركة-في-صفحة-واحدة)).
+
+### إتاحة الصيغ الرياضية
+
+تُرسَم الصيغة مساراتٍ متجهية لا يستطيع قارئ الشاشة قراءتها، لذلك يمنح Postext كل صيغة قراءةً خاصة بها في كل مُخرَج:
+
+- **PDF**. يضع ملف PDF الموسوم (الافتراضي، `accessible: true`) كل صيغة داخل عنصر `Formula` تكون قيمة `/Alt` فيه شيفرة TeX الخاصة بها، أو صيغتها المنطوقة مع `altText: 'speech'`.
+- **HTML وEPUB**. مع القيمة الافتراضية `output: 'mathml+svg'` يُخفى الرسم عن التقنيات المساعدة، وتُكتب بجانبه شيفرة MathML للصيغة مخفيّةً عن العين: تقرؤها قارئات الشاشة، وتعرضها أجهزة عرض برايل بنظام Nemeth أو UEB، ويستطيع القارئ التنقّل بين أجزائها. وهي من MathML Core (ما ترسمه متصفحات Chrome وFirefox وSafari)، وتحمل شيفرة TeX في تعليق توضيحي من نوع `application/x-tex`. وتعلن حزمة EPUB عن ميزتَي الإتاحة `MathML` و`latex`، وتعلن كذلك `describedMath` حين تُسمّى الصيغ بنطقها أو تُرسَم وحدها.
+- **النص البديل**. تسمّي `altText: 'speech'` الصيغ بنطقها في 13 لغة (الإنجليزية والإسبانية والكتالونية والفرنسية والألمانية والإيطالية والدنماركية والنرويجية بصيغتيها البوكمول والنينورسك والسويدية والأفريكانية والهندية والكورية). أما في أي لغة أخرى فتبقى شيفرة TeX، وتُبلغ التحذيرات عن ذلك.
+
+```ts
+math: {
+  macros: {
+    R: '\\mathbb{R}',
+    norm: '\\left\\lVert #1\\right\\rVert', // \norm{v}
+  },
+  output: { epub: 'mathml' },   // reading systems draw the MathML
+  altText: 'speech',            // \frac{a}{b}+x^2: "a over b plus x squared"
+  speech: { style: 'clearspeak' },
+}
+```
+
+يأخذ أمر الماكرو وسائطه كما في TeX: مجموعةً بين قوسين معقوفين أو الرمز التالي (`\pair a{b+c}`). ويمكن لأمر ماكرو أن يستخدم أمرًا آخر، أما الأمر الذي يستدعي نفسه فيتوقف بعد 16 جولة.
+
+لا يُحمَّل محرّك النطق (Speech Rule Engine الذي يستخدمه MathJax، نحو 1 MB) إلا حين يطلب الكتاب نصًّا بديلًا منطوقًا، وتشغّله `renderToPdf` و`renderToEpub` تلقائيًا. أما في الصفحة فاستدعِه قبل إخراج HTML:
+
+```ts
+import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } from 'postext';
+
+await initMathEngine();
+await initMathSpeech('es');                 // false when the language is not spoken
+mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
+await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
+```
+
+في المتصفح تُقرأ قواعد كل لغة من شبكة jsDelivr لتوزيع المحتوى (CDN).
+
+تُبلغ تحذيرات المحتوى عن الصيغ التي لن تصل إلى القارئ كاملة، مرةً واحدة لكل شيفرة TeX: `macroUnknown` (أمر لا يعرفه MathJax ولا `math.macros`، ويُطبع باللون الأحمر)، و`mathmlUnsupported` (شيفرة MathML خارج MathML Core، مثل `\enclose`، تتخطاها بعض أنظمة القراءة)، و`speechUnavailable` (نص بديل منطوق مطلوب بلغة لا ينطقها المحرّك).
 
 للتعرّف على قواعد كتابة الصيغ داخل المستند (`$...$`، و`$$...$$`، وتهريب علامة الدولار الحرفية)، انظر [صيغة المستند](/ar/docs/document-format-inline#الصيغ-الرياضية).

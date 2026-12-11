@@ -2,6 +2,7 @@
 // and the per-render shaping state they set while pages are written
 // (#1276: split out of html-backend.ts).
 import { restoreHtmlLinkPaint, setHtmlLinkPaint } from './linkPaint.js';
+import { restoreHtmlMathAccess, setHtmlMathAccess } from './mathAccess.js';
 import { featureFontCss as featureFontCssOf } from '../fonts/figureStyle.js';
 import { varnishHexes } from '../color/finishInks.js';
 import { clearVarnishPaints } from './varnish.js';
@@ -288,10 +289,12 @@ export function renderToHtmlIndexed(
   options: RenderHtmlOptions = {},
 ): HtmlRenderIndex {
   const previousLinks = setHtmlLinkPaint(doc.config?.links, options.output ?? 'html');
+  const previousMath = setHtmlMathAccess(doc, options.output === 'epub' ? 'epub' : 'html');
   try {
     return renderIndexed(doc, options);
   } finally {
     restoreHtmlLinkPaint(previousLinks);
+    restoreHtmlMathAccess(previousMath);
   }
 }
 

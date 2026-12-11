@@ -70,6 +70,8 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0']));
   out.push(rule('.pt-score-system', ['display: block', 'width: 100%', 'height: auto', 'margin: 0 0 0.4em']));
   out.push(rule('.pt-math svg', ['display: inline']));
+  // A formula's MathML beside its drawing (#1959): read, not seen.
+  out.push(rule('.pt-sr', ['position: absolute', 'width: 1px', 'height: 1px', 'margin: -1px', 'padding: 0', 'overflow: hidden', 'clip: rect(0 0 0 0)', 'clip-path: inset(50%)', 'white-space: nowrap', 'border: 0']));
   out.push(rule('.pt-swatch', ['display: inline-block', 'width: 0.8em', 'height: 0.8em', 'border: 1px solid currentColor', 'vertical-align: baseline']));
   out.push(rule('.pt-chip', ['display: inline-block', 'padding: 0 0.3em', 'border-radius: 0.2em', 'text-indent: 0', 'line-height: 1.2']));
   for (const c of config.chipStyles) {

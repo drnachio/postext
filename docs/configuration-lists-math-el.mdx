@@ -5,11 +5,11 @@ export const metadata = {
   sidebarTitle: 'Λίστες και μαθηματικά',
   description: 'Πώς διαμορφώνετε λίστες με κουκκίδες, αριθμημένες λίστες και λίστες εργασιών, καθώς και την κλίμακα, το χρώμα, την αρίθμηση και τα διαστήματα των μαθηματικών τύπων.',
   lang: 'el',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '17 min',
   order: 11,
   parent: 'configuration',
-  plainSummary: "Αυτή η σελίδα παρουσιάζει όλες τις ρυθμίσεις για τις λίστες και τους μαθηματικούς τύπους. Οι λίστες με κουκκίδες ξεχωρίζουν κάθε στοιχείο με ένα σύμβολο, ενώ οι αριθμημένες το ταξινομούν με αριθμούς ή γράμματα. Μπορείτε να ορίσετε το σύμβολο, την εσοχή και τα διαστήματα κάθε λίστας, αλλά και να τα προσαρμόσετε ξεχωριστά για λίστες μέσα σε λίστες. Στις λίστες εργασιών, η μηχανή σχεδιάζει αυτόματα ένα τετραγωνάκι επιλογής μπροστά από κάθε γραμμή. Η τελευταία ενότητα εξηγεί πώς ρυθμίζετε το μέγεθος, το χρώμα, την αρίθμηση και τα διαστήματα γύρω από τους μαθηματικούς τύπους.",
+  plainSummary: "Αυτή η σελίδα παρουσιάζει όλες τις ρυθμίσεις για τις λίστες και τους μαθηματικούς τύπους. Οι λίστες με κουκκίδες ξεχωρίζουν κάθε στοιχείο με ένα σύμβολο, ενώ οι αριθμημένες το ταξινομούν με αριθμούς ή γράμματα. Μπορείτε να ορίσετε το σύμβολο, την εσοχή και τα διαστήματα κάθε λίστας, αλλά και να τα προσαρμόσετε ξεχωριστά για λίστες μέσα σε λίστες. Στις λίστες εργασιών, η μηχανή σχεδιάζει αυτόματα ένα τετραγωνάκι επιλογής μπροστά από κάθε γραμμή. Η τελευταία ενότητα εξηγεί πώς ρυθμίζετε το μέγεθος, το χρώμα, την αρίθμηση και τα διαστήματα γύρω από τους μαθηματικούς τύπους, πώς ορίζετε τις μακροεντολές TeX του βιβλίου και πώς κάνετε τους τύπους προσβάσιμους με MathML και εναλλακτικό κείμενο σε προφορική μορφή.",
 };
 
 # Διαμόρφωση: λίστες και μαθηματικά
@@ -425,6 +425,13 @@ interface MathConfig {
     counterFormat?: ResourceCounterFormat; // 'decimal'
     format?: string;             // '({n})': what the formula and \eqref print
   };
+  macros?: Record<string, string>; // The book's TeX macros: { R: '\\mathbb{R}' }
+  output?: {                 // How formulas are written in HTML and EPUB
+    html?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+    epub?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+  };
+  altText?: 'tex' | 'speech' | 'none'; // What names a formula; default 'tex'
+  speech?: { style?: 'clearspeak' | 'mathspeak'; locale?: string };
 }
 ```
 
@@ -497,6 +504,30 @@ interface MathConfig {
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
       <td>Ορίζει πώς αριθμούνται οι τύποι σε προβολή που φέρουν <code>\label</code> (δείτε <em>Αριθμημένες εξισώσεις</em> παρακάτω). Τα <code>numberingTemplate</code>, <code>resetOn</code> και <code>counterFormat</code> λειτουργούν όπως σε έναν τύπο πόρου: για παράδειγμα, το <code>'&#123;h1&#125;.&#123;n&#125;'</code> με <code>resetOn: 'h1'</code> αριθμεί (2.1), (2.2)… ανά κεφάλαιο, ενώ το <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> με <code>'h2'</code> ανά ενότητα. Το <code>format</code> καθορίζει τη μορφή που τυπώνεται δίπλα στον τύπο και στο <code>\eqref</code>, με το <code>&#123;n&#125;</code> στη θέση του αριθμού (π.χ. <code>'[&#123;n&#125;]'</code> δίνει [3]). Με <code>enabled: false</code> δεν γίνεται καμία αρίθμηση: ένα <code>\label</code> αγνοείται και οι παραπομπές σε αυτό τυπώνουν τη σελίδα του. Κάθε σύμβολο δέχεται κι εδώ στιλ μετά από άνω και κάτω τελεία (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>: (A.1) σε παράρτημα με γράμματα).</td>
+    </tr>
+    <tr>
+      <td><code>macros</code></td>
+      <td><code>Record&lt;string, string&gt;</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>Οι εντολές TeX του ίδιου του βιβλίου, όπως οι <code>\newcommand</code> ενός προοιμίου LaTeX: κάθε όνομα (με ή χωρίς την ανάστροφη κάθετο) αντιστοιχίζεται στο κείμενο που το αντικαθιστά, όπου τα <code>#1</code>…<code>#9</code> δηλώνουν τα ορίσματα. Αναπτύσσονται πριν διαβαστεί ο τύπος, ώστε κάθε έξοδος (Canvas, PDF, HTML, EPUB, MathML, εναλλακτικό κείμενο) να βλέπει το ίδιο TeX. Δείτε <em>Προσβάσιμοι τύποι</em> παρακάτω.</td>
+    </tr>
+    <tr>
+      <td><code>output</code></td>
+      <td><code>&#123; html, epub &#125;</code></td>
+      <td><code>'mathml+svg'</code>, <code>'mathml+svg'</code></td>
+      <td>Πώς γράφονται οι τύποι στις εξόδους HTML και EPUB: <code>'mathml+svg'</code> το σχέδιο για όσους βλέπουν και δίπλα του το MathML του για τους αναγνώστες οθόνης και τις οθόνες Braille· <code>'mathml'</code> μόνο το MathML (μόνο στο EPUB: το σχεδιάζει το σύστημα ανάγνωσης· το HTML κρατά το σχέδιο, επειδή οι γραμμές του μετρήθηκαν με αυτό)· <code>'svg'</code> μόνο το σχέδιο, με όνομα το εναλλακτικό του κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>altText</code></td>
+      <td><code>'tex' | 'speech' | 'none'</code></td>
+      <td><code>'tex'</code></td>
+      <td>Με τι ονομάζεται το σχέδιο ενός τύπου: το <code>/Alt</code> του στοιχείου <code>Formula</code> στο PDF, το <code>aria-label</code> του σχεδίου και το <code>alttext</code> του MathML. <code>'tex'</code> ο πηγαίος κώδικας TeX· <code>'speech'</code> ο τύπος όπως διαβάζεται φωναχτά στη γλώσσα του βιβλίου (στα αγγλικά «a over b plus x squared»)· <code>'none'</code> τίποτα.</td>
+    </tr>
+    <tr>
+      <td><code>speech</code></td>
+      <td><code>&#123; style, locale &#125;</code></td>
+      <td><code>'clearspeak'</code>, η γλώσσα του βιβλίου</td>
+      <td>Πώς διαβάζει το <code>altText: 'speech'</code>: <code>style</code> <code>'clearspeak'</code> (απλές λέξεις, μόνο στα αγγλικά· οι άλλες γλώσσες χρησιμοποιούν MathSpeak) ή <code>'mathspeak'</code>· <code>locale</code> η γλώσσα εκφώνησης, όταν διαφέρει από τη γλώσσα του βιβλίου.</td>
     </tr>
   </tbody>
 </table>
@@ -603,5 +634,43 @@ document.body.append(renderPage(doc.pages[0], doc));
 - **Σφάλμα φόρτωσης**. Αν το MathJax αποτύχει να φορτωθεί, η `initMathEngine()` απορρίπτεται (reject), και μια επόμενη κλήση επιχειρεί εκ νέου τη φόρτωση.
 - **Συμβατότητα με κάθε bundler, Node ή CDN**. Το MathJax περιλαμβάνεται στο πακέτο ως προσυσκευασμένο module (περίπου 1,8 MB ασυμπίεστο, που ανακτάται μόνο όταν κληθεί η `initMathEngine`). Το απλό `import { initMathEngine } from 'https://esm.sh/postext'` λειτουργεί χωρίς `?bundle`. Το πακέτο `mathjax-full` απαιτείται μόνο κατά τη δόμηση του ίδιου του postext, οπότε δεν εγκαθίσταται ως εξάρτηση χρήστη. Το MathJax και ο αναλυτής `mhchem` που περιλαμβάνει διανέμονται υπό την άδεια Apache-2.0: οι σημειώσεις και το κείμενο της άδειας συνοδεύουν το module στο `dist/math/THIRD_PARTY_LICENSES.txt`.
 - **Μία μηχανή ανά σελίδα**. Η μηχανή και η κρυφή μνήμη των αποδοσμένων τύπων μοιράζονται σε όσα modules εισάγουν το `postext` μέσα στο ίδιο περιβάλλον (realm) JavaScript (δείτε [Καθολική κατάσταση κοινή σε μια σελίδα](/el/docs/configuration-programmatic-usage#καθολική-κατάσταση-κοινή-σε-μία-σελίδα)).
+
+### Προσβάσιμοι τύποι
+
+Ένας τύπος σχεδιάζεται ως διανυσματικές διαδρομές, τις οποίες ένας αναγνώστης οθόνης δεν μπορεί να διαβάσει. Το Postext δίνει σε κάθε τύπο τη δική του ανάγνωση σε κάθε έξοδο:
+
+- **PDF**. Ένα PDF με ετικέτες (η προεπιλογή, `accessible: true`) περικλείει κάθε τύπο σε ένα στοιχείο `Formula` με `/Alt` το TeX του ή, με `altText: 'speech'`, την προφορική του μορφή.
+- **HTML και EPUB**. Με την προεπιλογή `output: 'mathml+svg'`, το σχέδιο κρύβεται από τις υποστηρικτικές τεχνολογίες και δίπλα του γράφεται το MathML του τύπου, οπτικά κρυμμένο: οι αναγνώστες οθόνης το διαβάζουν, οι οθόνες Braille το εμφανίζουν σε Nemeth ή UEB και ο αναγνώστης μπορεί να το διατρέξει βήμα βήμα. Το MathML είναι MathML Core (ό,τι σχεδιάζουν οι Chrome, Firefox και Safari) και φέρει το TeX ως annotation `application/x-tex`. Το πακέτο EPUB δηλώνει τα χαρακτηριστικά προσβασιμότητας `MathML` και `latex`· το `describedMath` δηλώνεται όταν οι τύποι ονομάζονται προφορικά ή σχεδιάζονται χωρίς MathML.
+- **Εναλλακτικό κείμενο**. Το `altText: 'speech'` ονομάζει τους τύπους προφορικά σε 13 γλώσσες (αγγλικά, ισπανικά, καταλανικά, γαλλικά, γερμανικά, ιταλικά, δανικά, νορβηγικά μποκμάλ και νινόρσκ, σουηδικά, αφρικάανς, χίντι και κορεατικά). Σε άλλη γλώσσα διατηρείται το TeX και οι προειδοποιήσεις το αναφέρουν.
+
+```ts
+math: {
+  macros: {
+    R: '\\mathbb{R}',
+    norm: '\\left\\lVert #1\\right\\rVert', // \norm{v}
+  },
+  output: { epub: 'mathml' },   // reading systems draw the MathML
+  altText: 'speech',            // \frac{a}{b}+x^2: "a over b plus x squared"
+  speech: { style: 'clearspeak' },
+}
+```
+
+Οι μακροεντολές παίρνουν τα ορίσματά τους όπως στο TeX: μια ομάδα μέσα σε άγκιστρα ή το επόμενο token (`\pair a{b+c}`). Μια μακροεντολή μπορεί να χρησιμοποιεί άλλη· μια μακροεντολή που καλεί τον εαυτό της σταματά μετά από 16 γύρους.
+
+Η μηχανή ομιλίας (η Speech Rule Engine που χρησιμοποιεί το MathJax, περίπου 1 MB) φορτώνεται μόνο όταν ένα βιβλίο ζητά προφορικό εναλλακτικό κείμενο: οι `renderToPdf` και `renderToEpub` την εκκινούν μόνες τους. Στη σελίδα, καλέστε την πριν αποδώσετε το HTML:
+
+```ts
+import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } from 'postext';
+
+await initMathEngine();
+await initMathSpeech('es');                 // false when the language is not spoken
+mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
+await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
+```
+
+Στο πρόγραμμα περιήγησης, οι κανόνες κάθε γλώσσας διαβάζονται από το CDN jsDelivr.
+
+Οι προειδοποιήσεις περιεχομένου αναφέρουν τους τύπους που ένας αναγνώστης δεν θα λάβει ολόκληρους, μία φορά ανά TeX: `macroUnknown` (εντολή που δεν γνωρίζει ούτε το MathJax ούτε το `math.macros`, τυπωμένη με κόκκινο), `mathmlUnsupported` (MathML εκτός MathML Core, όπως το `\enclose`, που ορισμένα συστήματα ανάγνωσης παραλείπουν) και `speechUnavailable` (προφορικό εναλλακτικό κείμενο σε γλώσσα που η μηχανή δεν μιλά).
 
 Για τη σύνταξη των μαθηματικών μέσα στο έγγραφο (`$...$`, `$$...$$`, διαφυγή κυριολεκτικού συμβόλου δολαρίου), ανατρέξτε στη σελίδα [Μορφή εγγράφου](/el/docs/document-format-inline#μαθηματικοί-τύποι).

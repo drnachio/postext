@@ -410,7 +410,7 @@ function measureContentBlockIn(
   const useRich = hasRichFonts && (hasRichSpans || letterSpacingPx !== 0 || hasUrl || zoned || cjkLinks || contentBlock.endMark !== undefined);
 
   const first = runMeasurement({
-    vdtType, rawBlock, contentBlock, style, measureMaxWidth, measureOptions, mathEnabled, useRich, cache,
+    vdtType, rawBlock, contentBlock, style, measureMaxWidth, measureOptions, mathEnabled, useRich, cache, resolved,
   });
   const { mathDisplayRender } = first;
   let measured = first.measured;

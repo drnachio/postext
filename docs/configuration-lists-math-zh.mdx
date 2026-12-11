@@ -5,11 +5,11 @@ export const metadata = {
   sidebarTitle: '列表与数学公式',
   description: '配置无序列表、有序列表与任务列表的标记、缩进、嵌套与基线对齐，以及 LaTeX 数学公式的字号、配色、间距与自动编号',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '12分钟',
   order: 11,
   parent: 'configuration',
-  plainSummary: "本页介绍列表与数学公式的全部排版设置。你可以自定义无序列表的项目符号、有序列表的编号体系、各级缩进与基线网格对齐，并支持多达五层的列表嵌套及矢量绘制的任务复选框。对于数学排版，本页说明如何缩放、着色和间隔由 MathJax 渲染的 LaTeX 公式，以及如何按章或按节自动编号。此外，你还会了解如何按需加载公式引擎，以及如何为旧版出版物保留历史公式字号。",
+  plainSummary: "本页介绍列表与数学公式的全部排版设置。你可以自定义无序列表的项目符号、有序列表的编号体系、各级缩进与基线网格对齐，并支持多达五层的列表嵌套及矢量绘制的任务复选框。对于数学排版，本页说明如何缩放、着色和间隔由 MathJax 渲染的 LaTeX 公式，以及如何按章或按节自动编号、定义本书自己的 TeX 宏，并借助 MathML 与朗读式替代文本让公式无障碍可读。此外，你还会了解如何按需加载公式引擎，以及如何为旧版出版物保留历史公式字号。",
 };
 
 # 配置：列表与数学公式
@@ -425,6 +425,13 @@ interface MathConfig {
     counterFormat?: ResourceCounterFormat; // 'decimal'
     format?: string;             // '({n})'：公式末尾与 \eqref 输出的编号格式
   };
+  macros?: Record<string, string>; // 本书自定义的 TeX 宏: { R: '\\mathbb{R}' }
+  output?: {                 // 公式在 HTML 与 EPUB 中的写出方式
+    html?: 'mathml+svg' | 'mathml' | 'svg'; // 默认 'mathml+svg'
+    epub?: 'mathml+svg' | 'mathml' | 'svg'; // 默认 'mathml+svg'
+  };
+  altText?: 'tex' | 'speech' | 'none'; // 公式的命名来源；默认 'tex'
+  speech?: { style?: 'clearspeak' | 'mathspeak'; locale?: string };
 }
 ```
 
@@ -497,6 +504,30 @@ interface MathConfig {
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>、<code>'&#123;n&#125;'</code>、<code>'never'</code>、<code>'decimal'</code>、<code>'(&#123;n&#125;)'</code></td>
       <td>为带有 <code>\label</code> 的独立公式配置自动编号（参见下文的<em>带编号的公式</em>）。<code>numberingTemplate</code>、<code>resetOn</code> 与 <code>counterFormat</code> 的用法与资源计数器一致：例如 <code>'&#123;h1&#125;.&#123;n&#125;'</code> 配合 <code>resetOn: 'h1'</code> 可按章排出 (2.1)、(2.2)……，<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> 配合 <code>'h2'</code> 则按节编号。<code>format</code> 决定公式末尾与 <code>\eqref</code> 输出编号时的外框样式（例如 <code>'[&#123;n&#125;]'</code> 会排出 [3]）。标记冒号后也可附加格式后缀（如在字母编号的附录中用 <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> 排出 (A.1)）。设为 <code>enabled: false</code> 时关闭自动编号：<code>\label</code> 不再编排号，交叉引用改为显示公式所在的页码。</td>
+    </tr>
+    <tr>
+      <td><code>macros</code></td>
+      <td><code>Record&lt;string, string&gt;</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>本书自定义的 TeX 命令，相当于 LaTeX 导言区中的 <code>\newcommand</code>：名称（带或不带反斜杠均可）映射到替换内容，<code>#1</code>…<code>#9</code> 代表参数。宏在读取公式之前展开，因此所有输出（Canvas、PDF、HTML、EPUB、MathML 与替代文本）看到的都是同一份 TeX。参见下文的<em>无障碍公式</em>。</td>
+    </tr>
+    <tr>
+      <td><code>output</code></td>
+      <td><code>&#123; html, epub &#125;</code></td>
+      <td><code>'mathml+svg'</code>、<code>'mathml+svg'</code></td>
+      <td>公式在 HTML 与 EPUB 输出中的写出方式：<code>'mathml+svg'</code> 输出供视觉阅读的图形，并在旁边附上供屏幕阅读器和盲文点显器使用的 MathML；<code>'mathml'</code> 只输出 MathML（仅限 EPUB，由阅读系统绘制；HTML 仍保留图形，因为其行是按图形测量的）；<code>'svg'</code> 只输出图形，以替代文本命名。</td>
+    </tr>
+    <tr>
+      <td><code>altText</code></td>
+      <td><code>'tex' | 'speech' | 'none'</code></td>
+      <td><code>'tex'</code></td>
+      <td>公式图形的命名来源，用于 PDF 中 <code>Formula</code> 的 <code>/Alt</code>、图形的 <code>aria-label</code> 以及 MathML 的 <code>alttext</code>。<code>'tex'</code> 使用 TeX 源码；<code>'speech'</code> 使用按书籍语言朗读的文本（英文书中为“a over b plus x squared”）；<code>'none'</code> 不命名。</td>
+    </tr>
+    <tr>
+      <td><code>speech</code></td>
+      <td><code>&#123; style, locale &#125;</code></td>
+      <td><code>'clearspeak'</code>、书籍语言</td>
+      <td><code>altText: 'speech'</code> 的朗读方式：<code>style</code> 可设为 <code>'clearspeak'</code>（日常说法，仅限英语；其他语言使用 MathSpeak）或 <code>'mathspeak'</code>；<code>locale</code> 指定与书籍语言不同的朗读语言。</td>
     </tr>
   </tbody>
 </table>
@@ -602,5 +633,43 @@ document.body.append(renderPage(doc.pages[0], doc));
 - **加载失败重试**：若 MathJax 加载失败，`initMathEngine()` 返回的 Promise 会被拒绝，之后再次调用即可重新尝试加载。
 - **零配置兼容打包器、Node 与 CDN**：MathJax 作为一个预先打包好的独立模块随 `postext` 发布（未压缩约 1.8 MB，仅在调用 `initMathEngine()` 时才按需获取）。通过 CDN 直接写 `import { initMathEngine } from 'https://esm.sh/postext'` 即可使用，无需添加 `?bundle`。`mathjax-full` 仅作为构建期依赖，安装 `postext` 时不会附带安装。MathJax 及其内置的 `mhchem` 化学公式解析器采用 Apache-2.0 许可证，相关声明与许可证全文随模块一同置于 `dist/math/THIRD_PARTY_LICENSES.txt`。
 - **同一页面共享一个引擎**：同一 JavaScript realm 中所有导入 `postext` 的代码共享同一个 MathJax 实例与已渲染公式缓存（参见[同一页面共享的全局状态](/zh/docs/configuration-programmatic-usage#同一页面中共享的全局状态)）。
+
+### 无障碍公式
+
+公式以矢量路径绘制，屏幕阅读器无法读取。Postext 在每种输出中都为公式另备一份可读的内容：
+
+- **PDF**：带标签的 PDF（默认，`accessible: true`）把每个公式包在 `Formula` 元素中，其 `/Alt` 为公式的 TeX 源码；设置 `altText: 'speech'` 时则为朗读文本。
+- **HTML 与 EPUB**：默认的 `output: 'mathml+svg'` 会对辅助技术隐藏公式图形，并在旁边写入视觉上隐藏的 MathML：屏幕阅读器可以朗读它，盲文点显器以 Nemeth 或 UEB 盲文显示它，读者还能逐项浏览公式结构。这份 MathML 属于 MathML Core（Chrome、Firefox 与 Safari 都能绘制），并以 `application/x-tex` 注释附带 TeX 源码。EPUB 包会声明 `MathML` 与 `latex` 两项无障碍特性；当公式以朗读文本命名或只输出图形时，还会声明 `describedMath`。
+- **替代文本**：`altText: 'speech'` 可用 13 种语言的朗读文本为公式命名（英语、西班牙语、加泰罗尼亚语、法语、德语、意大利语、丹麦语、书面挪威语与新挪威语、瑞典语、南非荷兰语、印地语和韩语）。其他语言保留 TeX 源码，并在警告中注明。
+
+```ts
+math: {
+  macros: {
+    R: '\\mathbb{R}',
+    norm: '\\left\\lVert #1\\right\\rVert', // \norm{v}
+  },
+  output: { epub: 'mathml' },   // 由阅读系统绘制 MathML
+  altText: 'speech',            // 英文书中 \frac{a}{b}+x^2 读作 "a over b plus x squared"
+  speech: { style: 'clearspeak' },
+}
+```
+
+宏按 TeX 的方式读取参数：一个花括号分组，或紧随其后的单个记号（`\pair a{b+c}`）。宏可以调用其他宏；引用自身的宏在展开 16 轮后停止。
+
+朗读引擎（MathJax 所用的 Speech Rule Engine，约 1 MB）只在书籍要求朗读式替代文本时才加载：`renderToPdf` 与 `renderToEpub` 会自行启动它。在页面中，请在渲染 HTML 之前调用：
+
+```ts
+import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } from 'postext';
+
+await initMathEngine();
+await initMathSpeech('es');                 // 该语言不支持朗读时返回 false
+mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
+await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
+```
+
+在浏览器中，各语言的朗读规则从 jsDelivr CDN 读取。
+
+内容警告会列出读者无法完整获取的公式，每段 TeX 只报告一次：`macroUnknown`（MathJax 与 `math.macros` 都不认识的命令，以红色印出）、`mathmlUnsupported`（超出 MathML Core 的 MathML，例如 `\enclose`，部分阅读系统会跳过）以及 `speechUnavailable`（为引擎不支持朗读的语言请求了朗读式替代文本）。
 
 关于文档正文中书写公式的 Markdown 语法（行内 `$...$`、独立 `$$...$$` 以及转义字面美元符号），参见[文档格式](/zh/docs/document-format-inline#数学公式)。

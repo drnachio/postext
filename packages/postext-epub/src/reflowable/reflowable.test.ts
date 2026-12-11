@@ -294,9 +294,22 @@ describe('buildReflowablePublication', () => {
     const md = ['Inline $\\vec{F}=m\\vec{a}$ and again $\\vec{F}=m\\vec{a}$.', '', '$$\\vec{F}=m\\vec{a}$$'].join('\n');
     const { pub, files, all } = await render([layOut(md)]);
     expectSound(pub, files);
-    expect(all).toMatch(/<span class="pt-math" role="math" aria-label="\\vec\{F\}=m\\vec\{a\}"><svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]* width="[\d.]+em"/);
-    expect(all).toMatch(/<div class="pt-math-display" role="math" aria-label="\\vec\{F\}=m\\vec\{a\}"><svg /);
+    // The drawing for sight, its MathML beside it for screen readers (#1959).
+    expect(all).toMatch(/<span class="pt-math"><svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]* width="[\d.]+em"[^>]* aria-hidden="true"/);
+    expect(all).toMatch(/<div class="pt-math-display"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span class="pt-sr"><math xmlns="http:\/\/www\.w3\.org\/1998\/Math\/MathML" display="block"/);
+    expect(all).toContain('<annotation encoding="application/x-tex">\\vec{F}=m\\vec{a}</annotation>');
     expect(all).not.toContain('data-mml-node');
+    expect(pub.accessibility.features).toEqual(expect.arrayContaining(['MathML', 'latex']));
+    expect(pub.accessibility.features).not.toContain('describedMath');
+  });
+
+  it('sets formulas as labelled SVG alone with math.output.epub svg (#1959)', async () => {
+    await initMathEngine();
+    const md = 'Inline $\\vec{F}=m\\vec{a}$.';
+    const { pub, files, all } = await render([layOut(md, { ...baseConfig, math: { output: { epub: 'svg' } } })]);
+    expectSound(pub, files);
+    expect(all).toMatch(/<span class="pt-math"><span role="math" aria-label="\\vec\{F\}=m\\vec\{a\}"><svg /);
+    expect(all).not.toContain('<math ');
     expect(pub.accessibility.features).toContain('describedMath');
   });
 

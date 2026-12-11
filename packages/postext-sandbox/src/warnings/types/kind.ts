@@ -158,6 +158,7 @@ export type WarningKind =
   | 'floatCropped'
   | 'pictureBelowPrintSize'
   | 'diagram'
+  | 'math'
   | 'emptyCaption'
   | 'resourceMoved'
   | 'unknownConfigKey'
