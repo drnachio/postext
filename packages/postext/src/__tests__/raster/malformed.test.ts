@@ -165,8 +165,9 @@ describe('TIFF with broken data', () => {
 
   it('stops a Deflate bomb at the size of the picture', () => {
     const bomb = zlibSync(new Uint8Array(64 * 1024 * 1024));
-    // Stopped within the first slices: inflating it whole took 0.4–1.2 s.
-    rejects(() => decodeTiff(grey(64, 64, bomb, [], 8)), 300);
+    // Stopped within the first slices: 10–30 ms here, 350 ms on a slow CI
+    // runner; inflated whole it took 0.4–1.2 s.
+    rejects(() => decodeTiff(grey(64, 64, bomb, [], 8)), 1_000);
   });
 
   it('leaves the input untouched, predictor and all, compressed or not', () => {

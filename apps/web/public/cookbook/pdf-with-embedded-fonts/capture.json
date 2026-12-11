@@ -3,21 +3,21 @@
   "slug": "pdf-with-embedded-fonts",
   "sourceHash": "be05b5f45b39c6f9d56e299564f826f244b42e88a48c9686b181fa1e3bb86f9f",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.119.2",
+    "postextPdf": "1.119.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.952Z",
+  "capturedAt": "2026-12-11T14:04:54.182Z",
   "variants": {
     "en": {
-      "hash8": "d4f2c690",
-      "vdtHash": "c405f90662f3d9e062f1acf3cbaade0fc96fd992",
+      "hash8": "43947217",
+      "vdtHash": "6614b01a37d0ff6a777bd67b097f1a4e32a7cf36",
       "timings": {
-        "importMs": 1612,
-        "fontsMs": 118,
-        "buildMs": 81,
-        "totalMs": 4592,
+        "importMs": 14086,
+        "fontsMs": 89,
+        "buildMs": 87,
+        "totalMs": 15786,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Fraunces",
           "Tenor Sans"
         ],
-        "pages": 5,
+        "pages": 4,
         "ownLines": 180
       },
       "pages": [
@@ -50,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 161946,
+          "bytes": 161846,
           "alt": "Opening page 1: Home from Sea."
         },
         {
@@ -61,41 +61,30 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 96532,
+          "bytes": 101052,
           "alt": "Opening page 2: Programme."
         },
         {
           "n": 3,
           "label": "3",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 9246,
-          "alt": "Page 3."
+          "bytes": 63222,
+          "alt": "Opening page 3: The texts."
         },
         {
           "n": 4,
           "label": "4",
-          "role": "opener",
+          "role": "body",
           "w": 1000,
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63680,
-          "alt": "Opening page 4: The texts."
-        },
-        {
-          "n": 5,
-          "label": "5",
-          "role": "body",
-          "w": 1000,
-          "h": 1419,
-          "file": "p05.webp",
-          "strip": "p05.s.webp",
-          "bytes": 75300,
-          "alt": "Page 5: Crossing the Bar."
+          "bytes": 75220,
+          "alt": "Page 4: Crossing the Bar."
         }
       ],
       "spreads": [
@@ -109,7 +98,7 @@
         ],
         [
           3,
-          4
+          null
         ]
       ],
       "card": {
@@ -126,18 +115,18 @@
       },
       "pdf": {
         "file": "pdf-with-embedded-fonts.pdf",
-        "bytes": 90054,
-        "pages": 5
+        "bytes": 89352,
+        "pages": 4
       },
       "sandbox": {
         "file": "pdf-with-embedded-fonts.postext",
-        "bytes": 30462,
+        "bytes": 30452,
         "folio": "885e614d",
         "chapters": [
           {
-            "pages": 5,
-            "hash": "9a1aecc8feddb280",
-            "lines": "cdc76a992afa2de5"
+            "pages": 4,
+            "hash": "01b7e254d7fb35f6",
+            "lines": "0000272fcfdc49db"
           }
         ]
       },
@@ -332,43 +321,18 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 2,
-          "share": 0.1053,
-          "worst": 1.76
+          "count": 0,
+          "share": 0,
+          "worst": 1.56
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 19 justified lines (10.5 %) stretch past 1.6× (worst 1.76×); loosest: p. 5 1.76× “The Harbour Consort was formed in 2019 by three…”, p. 2 1.66× “rises from the sea on clear mornings and sinks…”"
-          },
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 5 −10‰ “The Harbour Consort was formed in 2019 by three …”"
-          },
-          {
-            "check": "C29",
-            "severity": "warn",
-            "detail": "5 pages, outside expect.pages 4–4"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
             "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "severity": "warn",
+            "detail": "the layout changed with the same sources (engine or font regression?)"
           }
         ]
       }
