@@ -42,7 +42,7 @@
   },
   "peerDependencies": {
     "hls.js": ">=1.5.0",
-    "postext": "workspace:^",
+    "postext": "workspace:~",
     "three": ">=0.160.0"
   },
   "peerDependenciesMeta": {

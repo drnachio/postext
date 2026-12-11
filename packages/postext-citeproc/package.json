@@ -54,7 +54,7 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
-    "postext": "workspace:^"
+    "postext": "workspace:~"
   },
   "dependencies": {
     "citeproc": "^2.4.63"

@@ -6,7 +6,7 @@ InDesign Markup (IDML) for [Postext](https://postext.dev/) books, in both direct
 npm install postext postext-idml
 ```
 
-`postext` is a peer dependency: upgrade the two together.
+`postext` is a peer dependency. Every Postext package is released at the engine's version: keep the two on the same number.
 
 ## From Postext to InDesign
 

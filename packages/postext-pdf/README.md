@@ -12,7 +12,7 @@
 npm install postext postext-pdf
 ```
 
-`postext` is a peer dependency. Each `postext-pdf` release needs the `postext` it was released with, or a later one of the same major (its peer range is `^` that version), so upgrade the two together. Or import both straight from a CDN:
+`postext` is a peer dependency. Every Postext package is released at the engine's version, and `postext-pdf` 1.118.0 peers on `postext` ~1.118.0: keep the two on the same number. Or import both straight from a CDN:
 
 ```js
 import { buildDocument } from 'https://esm.sh/postext';

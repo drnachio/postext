@@ -51,6 +51,7 @@ describe("package exports", () => {
   it("does not export unexpected values", () => {
     const exportedKeys = Object.keys(postext);
     expect(exportedKeys).toEqual([
+      "POSTEXT_VERSION",
       "createLayout",
       "registerCodeHighlighter",
       "highlightCode",

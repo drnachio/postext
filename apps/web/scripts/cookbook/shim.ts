@@ -163,6 +163,7 @@ export function localImports(): Record<string, string> {
     "postext/production": `${LOCAL_PREFIX}postext/production/index.js`,
     "postext/annotate": `${LOCAL_PREFIX}postext/annotate/index.js`,
     "postext/geometry": `${LOCAL_PREFIX}postext/geometry/index.js`,
+    "postext/shaping": `${LOCAL_PREFIX}postext/shaping/index.js`,
     "postext-pdf": `${LOCAL_PREFIX}postext-pdf/index.js`,
     "postext-citeproc": `${LOCAL_PREFIX}postext-citeproc/index.js`,
     "postext-citeproc/register": `${LOCAL_PREFIX}postext-citeproc/register.js`,

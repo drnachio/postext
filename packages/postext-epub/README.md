@@ -19,7 +19,7 @@ Right-to-left books (Arabic, Persian, Hebrew…) declare their language and dire
 npm install postext postext-epub
 ```
 
-`postext` is a peer dependency. Each `postext-epub` release needs the `postext` it was released with, or a later one of the same major, so upgrade the two together. Or import both straight from a CDN:
+`postext` is a peer dependency. Every Postext package is released at the engine's version, and `postext-epub` 1.118.0 peers on `postext` ~1.118.0: keep the two on the same number. Or import both straight from a CDN:
 
 ```js
 import { buildDocument } from 'https://esm.sh/postext';

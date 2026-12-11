@@ -59,7 +59,7 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
-    "postext": "workspace:^",
+    "postext": "workspace:~",
     "react": ">=18.0.0"
   },
   "peerDependenciesMeta": {

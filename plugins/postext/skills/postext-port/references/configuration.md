@@ -419,7 +419,8 @@ H&J / Knuth–Plass
 │                        a gap after its rest in a face whose language form needs both neighbours (Crimson Pro's Catalan l·l), on a page in that language.
 │                        Set `locale` on every ported book (zh-Hans / zh-Hant / ja / ar / ca …): it decides glyph forms and line breaks, not only
 │                        strings. Leave shapingLanguage unset when porting. Below configVersion 14 with no value named: 'host' (the pin; a named
-│                        value is kept). The `postext` CLI (Skia) and render.mjs (fontkit) measure with no language: they always lay out with 'host'.
+│                        value is kept). The `postext` CLI and render.mjs (≥ 1.119) measure in it with HarfBuzz as the Sandbox does; render.mjs
+│                        on an older postext measures with fontkit and no language and lays out with 'host'.
 ├─ maxWordSpacing       number   2      × normal space; also the cap for balancing "loose" paragraphs
 ├─ minWordSpacing       number   0.6    × normal space
 ├─ avoidRunts           true;  runtMinCharacters 20;  runtPenalty 1000;  avoidRuntsInLists true
@@ -3040,8 +3041,9 @@ Sandbox: the **Figures** field next to each style's typeface in the Design panel
   warnings name a feature family `Base@onum`, `Base@lnum+tnum` (the base family's files with the features).
   The CLI (Skia sets no features) registers a copy whose cmap maps the digits to the feature's glyphs (single
   substitutions only: a font that reaches its figures through contextual lookups keeps its own there).
-  `render.mjs` (skill 1.74.1) does the same with the bundled files: fontkit measures with the features, the
-  `--jpeg` painter registers frozen copies, the PDF embeds the base files with the features. An older copy of
+  `render.mjs` (skill 1.74.1) does the same with the bundled files: the measure takes the base files with the
+  features (HarfBuzz from skill 1.118 and postext 1.119, fontkit before), the `--jpeg` painter registers frozen
+  copies, the PDF embeds the base files with the features. An older copy of
   the script reports `Base@onum` as an unbundled family and sets it in a stand-in face.
 - Porting: measure the source's figures. Old-style figures in the text and lining tabular ones in the tables
   (the usual book setting) → `bodyText.figureStyle: 'oldstyle'`, `tableStyle.figureStyle: 'lining-tabular'`;

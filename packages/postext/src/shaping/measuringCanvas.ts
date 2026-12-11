@@ -50,7 +50,8 @@ function warnOnce(font: string): void {
   console.warn(`[postext/shaping] no font file for "${font}": give one with noteMeasuredFace, or its text is set half an em a character`);
 }
 
-const PX = /(\d*\.?\d+(?:e[-+]?\d+)?)px/i;
+// One unambiguous, bounded number (CodeQL: `\d*\.?\d+` backtracks on long runs of digits).
+const PX = /((?:\d{1,15}(?:\.\d{1,15})?|\.\d{1,15})(?:e[-+]?\d{1,3})?)px/i;
 
 /** What the measuring canvas answers for a font it has no file of. */
 function unmeasured(font: string, text: string): TextMetrics {
