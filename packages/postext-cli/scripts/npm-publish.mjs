@@ -30,6 +30,8 @@ const PLATFORMS = [
 const common = {
   version,
   license: pkg.license,
+  author: pkg.author,
+  contributors: pkg.contributors,
   homepage: pkg.homepage,
   repository: pkg.repository,
 };
