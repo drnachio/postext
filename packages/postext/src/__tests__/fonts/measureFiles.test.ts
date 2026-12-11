@@ -6,7 +6,9 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { readFileSync as readFile } from 'node:fs';
-import { measureFacesFromFiles } from '../../fonts/measureFiles.js';
+import { loadedFontFaces, measureFacesFromFiles } from '../../fonts/measureFiles.js';
+import { withLoadedFonts } from '../../fonts/prepare.js';
+import type { VDTDocument } from '../../vdt.js';
 import { registerFontBytes } from '../../svg/fontRegistry.js';
 import { hasMeasuredFaces, instantiateHarfBuzzSync } from '../../shaping/index.js';
 
@@ -52,5 +54,42 @@ describe('measureFacesFromFiles', () => {
     const proportional = ctx.measureText('1111').width;
     ctx.font = '24px "EB Garamond"';
     expect(Math.abs(proportional - ctx.measureText('1111').width)).toBeGreaterThan(1);
+  });
+});
+
+describe('faces a page loaded before it asked for a build', () => {
+  const face = (family: string, weight: string, style: string, status = 'loaded') => ({ family, weight, style, status });
+
+  it('lists the loaded faces once each, unquoted, a variable face by the low end of its range', () => {
+    expect(loadedFontFaces([
+      face('"Loaded Garamond"', '400', 'normal'), face('Loaded Garamond', 'normal', 'normal'),
+      face('Loaded Garamond', 'bold', 'italic'), face('Wide Sans', '100 900', 'oblique 10deg'),
+      face('Waiting Serif', '400', 'normal', 'unloaded'),
+    ])).toEqual([
+      { family: 'Loaded Garamond', weight: 400, style: 'normal' },
+      { family: 'Loaded Garamond', weight: 700, style: 'italic' },
+      { family: 'Wide Sans', weight: 100, style: 'italic' },
+    ]);
+  });
+
+  it('withLoadedFonts measures them from their files before the first build when given the text', async () => {
+    registerFontBytes('Loaded Garamond', 400, 'normal', REGULAR);
+    const g = globalThis as { fonts?: unknown; FontFace?: unknown };
+    const saved = { fonts: g.fonts, FontFace: g.FontFace };
+    const set = Object.assign([face('"Loaded Garamond"', '400', 'normal')], { load: async () => [], add: () => undefined, check: () => true });
+    g.fonts = set;
+    g.FontFace ??= function FontFace() {};
+    try {
+      let measuredAtFirstBuild: boolean | undefined;
+      const doc = { blocks: [], pages: [] } as unknown as VDTDocument;
+      await withLoadedFonts(() => {
+        measuredAtFirstBuild ??= hasMeasuredFaces('Loaded Garamond');
+        return doc;
+      }, { text: 'Wayfarer', maxRounds: 0, watch: false });
+      expect(measuredAtFirstBuild).toBe(true);
+    } finally {
+      g.fonts = saved.fonts;
+      g.FontFace = saved.FontFace;
+    }
   });
 });
