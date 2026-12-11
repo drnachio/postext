@@ -157,9 +157,17 @@ family the project does not bundle is downloaded and cached, from Google
 Fonts or, for a family Google Fonts does not have, from Fontsource, as the
 Sandbox loads it, where `render.mjs` downloads nothing and measures the
 family with a stand-in face; `--offline` keeps it from downloading.
-Both measure with no language (the CLI on Skia, render.mjs with fontkit) and lay the book out
-with `bodyText.shapingLanguage: 'host'` whatever its config says: a line can
-break at another word than in the Sandbox (configuration.md, `shapingLanguage`).
+Both measure as the Sandbox does (postext ≥ 1.119): from the font files with
+HarfBuzz, in the book's language (`bodyText.shapingLanguage` as the config
+says), so a chapter breaks into the same lines in the CLI, in `render.mjs`
+and in the Sandbox. `POSTEXT_LAYOUT_DUMP=<file>` makes either write every
+block and line with its box, one a line, for a `diff` of the two
+(`render.mjs --chapters 2` is `postext check --chapters 3`). Their page images
+are painted by Skia, in each font's default forms where a language has its
+own (a Catalan `l·l`): the lines are the Sandbox's, a glyph may differ. On an
+older postext `render.mjs` measures with fontkit and no language and lays the
+book out with `'host'` (a `NOTE` line says so): a line can break at another
+word than in the Sandbox (configuration.md, `shapingLanguage`).
 
 ### `render.mjs` (Node)
 

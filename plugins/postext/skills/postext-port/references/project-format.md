@@ -497,8 +497,10 @@ joined like the book view). A manifest without `configVersion` is read as the
 Sandbox reads it, with the 1.4 rules pinned (§1), and a `NOTE` line names the
 rules it kept. It reports `PARSE` issues (unclosed math/fences),
 `WARN calloutOverflow`, unknown resource ids, and font families that are not
-bundled. Line breaks can differ very slightly from the browser (fontkit vs
-canvas metrics); the sandbox's PDF tab is the reference. A config that names
+bundled. It measures as the Sandbox does (postext ≥ 1.119: HarfBuzz, from the
+bundle's font files, in the book's language), so the lines break alike; an
+older postext measures with fontkit and lays out with `shapingLanguage:
+'host'`, and a line can break elsewhere. A config that names
 no language (`locale` or `bodyText.hyphenation.locale`) hyphenates in en-us
 here, while the Sandbox falls back to the language of its interface: set
 `config.locale` (the linter notes a missing one).
