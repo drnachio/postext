@@ -1,0 +1,71 @@
+---
+title: "Markdown de GitHub i dels xats d'IA, com a llibre"
+summary: "Un README escrit en el Markdown de GitHub, amb taules de barres, una imatge, un salt --- i enllaços de referència, compost com a llibre sense reescriure'l."
+plain: "El README d'un petit programa per a una estació meteorològica, enganxat tal qual, surt com tres pàgines de llibre amb taules, un gràfic numerat i un salt centrat."
+description: "Les taules de barres passen a ser recursos de taula, una imatge sola a la línia una figura, --- un salt de secció i els enllaços de referència, enllaços."
+question: "Com componc un README o la resposta d'un xat d'IA com a pàgines de llibre sense reescriure'n el Markdown?"
+aliases: ["Markdown de GitHub", "GFM", "taula de barres", "taula de markdown", "README", "resposta de ChatGPT", "markdown.compat", "Passar a sintaxi de Postext", "salt temàtic"]
+---
+
+## Què compondràs
+
+El README de Veleta, un programa petit que registra l'estació meteorològica d'un institut, compost com tres pàgines d'un manual tècnic. El Markdown és el que un programador desa a GitHub, o el que torna un xat d'IA quan li demanes que l'escrigui: taules de barres, una imatge amb títol, una línia horitzontal, un enllaç definit al peu d'un paràgraf i dues adreces entre angles. No es reescriu res. La primera taula es compon on és, sense número; la segona, sota una línia `Table:`, porta número i peu, i flota fins on hi cap. El gràfic és la columna `temp` del fitxer d'un dia, dibuixat en el verd de la pàgina. La línia abans del colofó surt com una filera d'asteriscs centrada. El mateix codi compon el README en dotze llengües.
+
+## Elaboració
+
+### 1 · Llegeix el text com l'escriu GitHub
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Des de postext 1.119, `markdown.compat` val `'gfm'` si no dius el contrari, i el motor llegeix quatre construccions del Markdown de GitHub i converteix cadascuna en una estructura que ja tenia: una taula de barres en un recurs de taula, una imatge sola a la línia en un recurs d'imatge, una línia horitzontal (`---`, `***`, `___`) en un salt de secció, i els enllaços de referència i els autoenllaços en enllaços. El que fixa la recepta és com es veuen: `tableStyle`, `captionStyle`, `bodyText.sectionBreak` i `links`. Cada conversió apareix a `doc.contentWarnings` com a `gfmConverted`, amb gravetat `info`, perquè comprovis què s'ha llegit i com a què.
+
+### 2 · Dues taules, dos comportaments
+
+Una taula de barres sense peu es converteix en una taula sense número que es compon just on és, com en un README. Una línia que comença per `Table:` just a sobre o a sota (la convenció de Pandoc, que s'escriu igual en totes les llengües) la converteix en un recurs `table` numerat que flota com qualsevol altre, amb aquesta línia com a peu; `{#tbl:power}` al final de la línia li dona un identificador, i `@tbl:power` al text imprimeix «Taula 1.1» i hi enllaça. L'alineació de cada columna surt de la fila separadora (`:-:` centrada, `--:` a la dreta), `**Total**` posa una cel·la en negreta, i una barra inversa conserva una barra dins d'una cel·la.
+
+### 3 · El fitxer al qual apunta la imatge
+
+<Excerpt region="art" />
+
+`![alt](day-log.svg "títol") {#fig:day}` busca la imatge del llibre l'identificador de la qual és `day-log.svg`, el fitxer de la qual és `day-log.svg` o l'identificador de la qual és el nom del fitxer sense extensió; aquí, el recurs SVG que declara la resposta. El títol passa a ser el peu i en fa una figura numerada que flota; sense títol, la imatge es compon on és, sense número. El text alternatiu va a l'`altText` de la figura. El gràfic es dibuixa a partir d'una sèrie amb llavor, de manera que cada execució pinta la mateixa corba, i les xifres van en Source Code Pro, l'única família que carreguen totes les edicions.
+
+### 4 · Un codi, dotze edicions
+
+<Excerpt region="faces" />
+
+El Markdown de cada edició és el mateix README en la seva llengua; només canvien les famílies, els cossos i la llengua del document. El xinès i el japonès fan servir Noto Serif i Noto Sans; l'àrab fa servir Noto Naskh Arabic per al text i IBM Plex Sans Arabic per als títols, i s'enquaderna per la dreta. Un README en àrab es tecleja amb 0–9, així que `numerals: 'latn'` fa que els números que genera el motor els segueixin. En text xinès, japonès o àrab una referència creuada va entre claudàtors, `[@tbl:power]`, perquè una `@` enganxada a una lletra no es llegeix com a referència.
+
+### 5 · Normalitza quan el text passi a ser teu
+
+La sintaxi de GitHub serveix mentre el README viu a GitHub. Quan el llibre pren el relleu, l'acció **Passar a sintaxi de Postext** del menú ⋯ del capítol, al Sandbox (en codi, `normalizeGfm(markdown, resources)`) reescriu el capítol en la sintaxi de Postext: cada taula i cada imatge passa a ser una línia `::resource{id="table-1"}` amb el seu recurs al tauler de Recursos, es conserven els identificadors explícits com `tbl:power`, i els enllaços de referència i els autoenllaços es converteixen en enllaços en línia. Els salts `---` es queden com són, perquè ja són sintaxi de Postext.
+
+## Variants
+
+### Llegeix el text com el llegia postext 1.118
+
+Amb `compat: 'none'`, les taules de barres, la línia i els enllaços de referència s'imprimeixen com a text, i la imatge desapareix. Un llibre desat abans de la 1.119 que en contingui algun s'obre així, perquè les pàgines no canviïn.
+
+```diff
+   links,
++  markdown: { compat: 'none' },
+```
+
+### Deixa una línia en blanc al salt
+
+Un salt de secció pot ser només espai, d'una a deu línies. A diferència de l'ornament, una línia en blanc al capdamunt d'una pàgina se suprimeix, perquè allà no es veuria.
+
+```diff
+-const sectionBreak = { design: 'ornament', ornament: '* * *' };
++const sectionBreak = { design: 'space', lines: 1 };
+```
+
+### Imprimeix les adreces com a notes
+
+L'enllaç de referència i els autoenllaços són enllaços normals, així que `links.print` els tracta com els altres: `'notes'` porta cada adreça a una nota numerada al peu de la pàgina.
+
+```diff
+-const links = { print: 'inline', urlDisplay: 'short' };
++const links = { print: 'notes', urlDisplay: 'short', visibleUrls: 'note' };
+```
+
+## Errors freqüents
+
+- Les amplades de columna d'una taula de barres surten del text de les cel·les: cada columna rep espai per a la paraula més llarga i part de la línia més llarga. Si l'original demana unes altres proporcions, normalitza el capítol i posa `columnWidths` al recurs de la taula.

@@ -1,0 +1,71 @@
+---
+title: "Markdown from GitHub and AI chats, set as a book"
+summary: "A README written in GitHub's Markdown, with pipe tables, an image, a --- break and reference links, set as book pages with no rewriting."
+plain: "The README of a small weather-station program, pasted as it is, comes out as three book pages with styled tables, a numbered chart and a centred break."
+description: "Pipe tables become table resources, an image on its own line a numbered figure, --- a section break and reference links real links: GitHub Markdown in Postext."
+question: "How do I set a README or an AI chat answer as book pages without rewriting its Markdown?"
+aliases: ["GitHub-flavoured Markdown", "GFM", "pipe table", "README", "ChatGPT answer", "markdown.compat", "Normalise to Postext", "thematic break"]
+---
+
+## What you'll build
+
+The README of Veleta, a small program that logs a school's weather station, set as three pages of a technical manual. The Markdown is what a developer keeps on GitHub, or what an AI chat hands back when asked to write it: pipe tables, an image with a title, a horizontal rule, a link defined at the foot of a paragraph and two addresses in angle brackets. None of it is rewritten. The first table is set where it stands, with no number; the second, under a `Table:` line, is numbered, captioned and floated to where it fits. The chart is the `temp` column of one day's file, drawn in the page's green. The rule before the colophon prints as a centred line of asterisks. The same pen sets the README in twelve languages.
+
+## Method
+
+### 1 · Read the text as GitHub writes it
+
+The code is [the short answer](#the-short-answer) above. Since postext 1.119 the configuration's `markdown.compat` is `'gfm'` unless you say otherwise, so the engine reads four constructs of GitHub's Markdown and turns each into a structure it already has: a pipe table into a table resource, an image alone on its line into a picture resource, a thematic break (`---`, `***`, `___`) into a section break, and reference links and autolinks into links. What the recipe sets is how those structures look: `tableStyle`, `captionStyle`, `bodyText.sectionBreak` and `links`. Each conversion is listed in `doc.contentWarnings` as `gfmConverted`, with the severity `info`, so you can check what was read and as what.
+
+### 2 · Two tables, two behaviours
+
+A pipe table with no caption becomes an unnumbered table set exactly where it stands, like a table in a README. A line that starts with `Table:` right above or below it (Pandoc's convention, written the same in every language) makes it a numbered `table` resource that floats like any other, with that line as its caption; `{#tbl:power}` at the end of the line gives it an id, so `@Tbl:power` in the text prints "Tab. 1.1" and links to it. The alignment of each column comes from the delimiter row (`:-:` centred, `--:` right), `**Total**` sets a bold cell, and a backslash keeps a pipe inside a cell.
+
+### 3 · The picture an image names
+
+<Excerpt region="art" />
+
+`![alt](day-log.svg "title") {#fig:day}` finds the picture of the book whose id is `day-log.svg`, whose file is `day-log.svg` or whose id is the file name without its extension, here the SVG resource the answer declares. The title becomes the caption and makes a numbered figure that floats; without a title the picture is set where it stands, unnumbered. The alt text goes to the figure's `altText`. The chart is drawn from a seeded series, so every run paints the same curve, and its figures are set in Source Code Pro, the one face every edition loads.
+
+### 4 · One pen, twelve editions
+
+<Excerpt region="faces" />
+
+The Markdown of each edition is the same README in its own language, and only the faces, the sizes and the locale change. Chinese and Japanese set Noto Serif and Noto Sans; Arabic sets Noto Naskh Arabic for the text and IBM Plex Sans Arabic for the heads, and binds on the right. An Arabic README is typed with 0–9, so `numerals: 'latn'` makes the generated numbers follow them. In Chinese, Japanese and Arabic text a cross-reference takes brackets, `[@tbl:power]`, because `@` right after a letter is not read as one.
+
+### 5 · Normalise when the text becomes yours
+
+GitHub's syntax is fine to keep while the README lives on GitHub. When the book takes over, the **Normalise to Postext** action in the chapter's ⋯ menu in the Sandbox (in code, `normalizeGfm(markdown, resources)`) rewrites the chapter in Postext's own syntax: each table and each picture becomes a `::resource{id="table-1"}` line with its resource in the Resources panel, explicit ids such as `tbl:power` are kept, and the reference links and autolinks become inline links. Thematic breaks stay as they are, since `---` is already Postext syntax.
+
+## Variations
+
+### Read the text as postext 1.118 did
+
+With `compat: 'none'` the pipe tables, the rule and the reference links print as text and the image is left out. A book stored before 1.119 that holds any of them is opened this way, so its pages do not change.
+
+```diff
+   links,
++  markdown: { compat: 'none' },
+```
+
+### Leave a blank line at a break
+
+A section break can be space alone, from one to ten lines. Unlike the ornament, a blank line at the head of a page is dropped, where it would not show.
+
+```diff
+-const sectionBreak = { design: 'ornament', ornament: '* * *' };
++const sectionBreak = { design: 'space', lines: 1 };
+```
+
+### Print the addresses as notes
+
+The reference link and the autolinks are ordinary links, so `links.print` treats them like any other: `'notes'` moves each address to a numbered note at the foot of the page.
+
+```diff
+-const links = { print: 'inline', urlDisplay: 'short' };
++const links = { print: 'notes', urlDisplay: 'short', visibleUrls: 'note' };
+```
+
+## Pitfalls
+
+- A pipe table's column widths come from the text of its cells: each column gets room for its longest word and part of its longest line. When the source wants other proportions, normalise the chapter and set `columnWidths` on the table's resource.

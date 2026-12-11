@@ -11536,5 +11536,191 @@
         "ar": "الفحوص"
       }
     }
+  },
+  "gfmConverted": {
+    "source": "engine",
+    "label": {
+      "en": "Read as GitHub Markdown",
+      "es": "Leído como Markdown de GitHub",
+      "ca": "Llegit com a Markdown de GitHub",
+      "zh": "按GitHub Markdown读取",
+      "ar": "مقروء بصيغة Markdown من GitHub",
+      "ja": "GitHub Markdownとして読み込み",
+      "pt": "Lido como Markdown do GitHub",
+      "fr": "Lu comme du Markdown GitHub",
+      "de": "Als GitHub-Markdown gelesen",
+      "it": "Letto come Markdown di GitHub",
+      "el": "Διαβάστηκε ως Markdown του GitHub",
+      "ru": "Прочитано как Markdown GitHub"
+    },
+    "cause": {
+      "en": "The chapter is written in GitHub-flavoured Markdown, and markdown.compat 'gfm' (the default since postext 1.119) read one of its constructs as a Postext structure: a pipe table as a table resource, an image alone on its line as a picture resource, a thematic break (---) as a section break, or a reference link or autolink as a link. The note names the construct and, for a table or an image, the resource it became; nothing is wrong with the page.",
+      "es": "El capítulo está escrito en Markdown de GitHub, y markdown.compat 'gfm' (el valor por defecto desde postext 1.119) ha leído una de sus construcciones como una estructura de Postext: una tabla con barras como recurso de tabla, una imagen sola en su línea como recurso de imagen, una línea de separación (---) como separación de sección, o un enlace por referencia o un enlace automático como enlace. El aviso nombra la construcción y, si es una tabla o una imagen, el recurso en que se ha convertido; la página no tiene ningún error.",
+      "ca": "El capítol està escrit en Markdown de GitHub, i markdown.compat 'gfm' (el valor per defecte des de postext 1.119) n'ha llegit una construcció com una estructura de Postext: una taula amb barres com a recurs de taula, una imatge sola a la seva línia com a recurs d'imatge, una línia de separació (---) com a separació de secció, o un enllaç per referència o un enllaç automàtic com a enllaç. L'avís anomena la construcció i, si és una taula o una imatge, el recurs en què s'ha convertit; la pàgina no té cap error.",
+      "zh": "本章用GitHub风格的Markdown写成，markdown.compat 'gfm'（自postext 1.119起的默认值）把其中一种写法读成了Postext的结构：竖线表格读成表资源，独占一行的图片读成图片资源，分隔线（---）读成分节，引用式链接或自动链接读成链接。提示会写出是哪种写法；表格和图片还会写出转成的资源。页面本身没有问题。",
+      "ar": "الفصل مكتوب بصيغة Markdown من GitHub، وقد قرأ markdown.compat 'gfm' (القيمة الافتراضية منذ postext 1.119) إحدى بناه على أنها بنية من Postext: جدولًا بالخطوط العمودية على أنه مورد جدول، أو صورة وحدها في سطرها على أنها مورد صورة، أو فاصلًا (---) على أنه فاصل قسم، أو رابطًا مرجعيًّا أو تلقائيًّا على أنه رابط. يذكر التنبيه البنية، ويذكر للجدول أو الصورة المورد الذي صار إليه؛ ولا خطأ في الصفحة.",
+      "ja": "この章はGitHub形式のMarkdownで書かれており、markdown.compat 'gfm'（postext 1.119からの既定値）がその記法の一つをPostextの構造として読みました。パイプ表は表のリソースに、単独行の画像は画像のリソースに、区切り線（---）は節の区切りに、参照リンクや自動リンクは通常のリンクになります。通知には記法の種類と、表や画像なら変換後のリソースが示されます。ページに問題はありません。",
+      "pt": "O capítulo está escrito em Markdown do GitHub, e markdown.compat 'gfm' (o padrão desde o postext 1.119) leu uma de suas construções como uma estrutura do Postext: uma tabela com barras verticais como recurso de tabela, uma imagem sozinha na linha como recurso de imagem, uma linha de separação (---) como quebra de seção, ou um link por referência ou autolink como link. O aviso diz qual é a construção e, numa tabela ou imagem, o recurso em que ela se transformou; a página não tem erro.",
+      "fr": "Le chapitre est écrit en Markdown GitHub, et markdown.compat 'gfm' (la valeur par défaut depuis postext 1.119) a lu l’une de ses constructions comme une structure de Postext : un tableau à barres verticales comme ressource tableau, une image seule sur sa ligne comme ressource image, un séparateur (---) comme séparation de section, ou un lien par référence ou un lien automatique comme lien. La note nomme la construction et, pour un tableau ou une image, la ressource qu’elle est devenue ; la page n’a aucun défaut.",
+      "de": "Das Kapitel ist in GitHub-Markdown geschrieben, und markdown.compat 'gfm' (seit postext 1.119 die Voreinstellung) hat eines seiner Konstrukte als Postext-Struktur gelesen: eine Tabelle mit senkrechten Strichen als Tabellenressource, ein Bild allein in seiner Zeile als Bildressource, einen Abschnittstrenner (---) als Abschnittswechsel oder einen Referenzlink oder Autolink als Link. Die Meldung nennt das Konstrukt und bei einer Tabelle oder einem Bild die Ressource, die daraus wurde; an der Seite ist nichts falsch.",
+      "it": "Il capitolo è scritto in Markdown di GitHub, e markdown.compat 'gfm' (il valore predefinito da postext 1.119) ha letto uno dei suoi costrutti come una struttura di Postext: una tabella con barre verticali come risorsa tabella, un’immagine da sola sulla riga come risorsa immagine, un separatore (---) come separatore di sezione, oppure un link per riferimento o un autolink come link. L’avviso nomina il costrutto e, per una tabella o un’immagine, la risorsa che ne è nata; la pagina non ha alcun errore.",
+      "el": "Το κεφάλαιο είναι γραμμένο σε Markdown του GitHub, και το markdown.compat 'gfm' (η προεπιλογή από το postext 1.119) διάβασε μία από τις δομές του ως δομή του Postext: έναν πίνακα με κάθετες γραμμές ως πόρο πίνακα, μια εικόνα μόνη στη γραμμή της ως πόρο εικόνας, ένα θεματικό διαχωριστικό (---) ως αλλαγή ενότητας ή έναν σύνδεσμο αναφοράς ή αυτόματο σύνδεσμο ως σύνδεσμο. Η σημείωση ονομάζει τη δομή και, για πίνακα ή εικόνα, τον πόρο που προέκυψε· η σελίδα δεν έχει κανένα σφάλμα.",
+      "ru": "Глава написана на Markdown в стиле GitHub, и markdown.compat 'gfm' (значение по умолчанию начиная с postext 1.119) прочитал одну из её конструкций как структуру Postext: таблицу из вертикальных черт — как табличный ресурс, изображение на отдельной строке — как ресурс-иллюстрацию, тематический разрыв (---) — как разделитель разделов, ссылку по метке или автоссылку — как обычную ссылку. Сообщение называет конструкцию, а для таблицы или изображения — ресурс, в который она превратилась; со страницей всё в порядке."
+    },
+    "fix": {
+      "en": "Nothing needs fixing. To keep the chapter in Postext's own syntax, choose “Normalise to Postext” in the chapter's ⋯ menu in the Sandbox (normalizeGfm in code): tables and pictures become ::resource lines with their resources, and links become inline links. With markdown: { compat: 'none' } the text is read as postext 1.118 read it: pipe tables, rules and reference links print as text and images are left out.",
+      "es": "No hay nada que corregir. Para dejar el capítulo en la sintaxis propia de Postext, elige «Pasar a sintaxis de Postext» en el menú ⋯ del capítulo, en el Sandbox (normalizeGfm en código): las tablas y las imágenes pasan a ser líneas ::resource con sus recursos, y los enlaces, enlaces en línea. Con markdown: { compat: 'none' } el texto se lee como en postext 1.118: las tablas con barras, las líneas de separación y los enlaces por referencia se imprimen como texto y las imágenes se omiten.",
+      "ca": "No cal corregir res. Per deixar el capítol en la sintaxi pròpia de Postext, tria «Passar a sintaxi de Postext» al menú ⋯ del capítol, al Sandbox (normalizeGfm en codi): les taules i les imatges passen a ser línies ::resource amb els seus recursos, i els enllaços, enllaços en línia. Amb markdown: { compat: 'none' } el text es llegeix com a postext 1.118: les taules amb barres, les línies de separació i els enllaços per referència s'imprimeixen com a text i les imatges s'ometen.",
+      "zh": "无需修改。若想让本章改用Postext自己的语法，在Sandbox中打开该章的⋯菜单，选“转为Postext语法”（代码中用normalizeGfm）：表格和图片变成带资源的::resource行，链接变成行内链接。设置markdown: { compat: 'none' }则按postext 1.118的方式读取：竖线表格、分隔线和引用式链接印成文字，图片被省去。",
+      "ar": "لا شيء يحتاج إلى إصلاح. لتُبقي الفصل بصياغة Postext نفسها، اختر «حوّل إلى صياغة Postext» من قائمة ⋯ الخاصة بالفصل في Sandbox (أو normalizeGfm في الشيفرة): تصير الجداول والصور أسطر ::resource مع مواردها، وتصير الروابط روابط داخل السطر. ومع markdown: { compat: 'none' } يُقرأ النص كما في postext 1.118: تُطبع الجداول بالخطوط العمودية والفواصل والروابط المرجعية نصًّا، وتُحذف الصور.",
+      "ja": "直す必要はありません。章をPostext本来の記法にしたい場合は、Sandboxで章の⋯メニューから「Postext記法に変換」を選びます（コードではnormalizeGfm）。表と画像はリソース付きの::resource行に、リンクはインラインのリンクになります。markdown: { compat: 'none' }にするとpostext 1.118と同じ読み方になり、パイプ表・区切り線・参照リンクは文字のまま印字され、画像は省かれます。",
+      "pt": "Não há nada a corrigir. Para deixar o capítulo na sintaxe do próprio Postext, escolha “Converter para sintaxe Postext” no menu ⋯ do capítulo, no Sandbox (normalizeGfm no código): tabelas e imagens viram linhas ::resource com seus recursos, e os links viram links inline. Com markdown: { compat: 'none' } o texto é lido como no postext 1.118: tabelas com barras, linhas de separação e links por referência são impressos como texto, e as imagens são omitidas.",
+      "fr": "Il n’y a rien à corriger. Pour garder le chapitre dans la syntaxe propre à Postext, choisissez « Convertir en syntaxe Postext » dans le menu ⋯ du chapitre, dans le Sandbox (normalizeGfm dans le code) : les tableaux et les images deviennent des lignes ::resource avec leurs ressources, et les liens des liens en ligne. Avec markdown: { compat: 'none' }, le texte se lit comme dans postext 1.118 : tableaux à barres, séparateurs et liens par référence s’impriment comme du texte et les images sont omises.",
+      "de": "Zu beheben ist nichts. Soll das Kapitel in Postexts eigener Syntax stehen, wählen Sie in der Sandbox im ⋯-Menü des Kapitels „In Postext-Syntax umwandeln“ (im Code normalizeGfm): Tabellen und Bilder werden zu ::resource-Zeilen mit ihren Ressourcen, Links zu Inline-Links. Mit markdown: { compat: 'none' } wird der Text wie in postext 1.118 gelesen: Tabellen mit Strichen, Abschnittstrenner und Referenzlinks erscheinen als Text, und Bilder entfallen.",
+      "it": "Non c’è nulla da correggere. Per tenere il capitolo nella sintassi propria di Postext, scegli «Converti in sintassi Postext» nel menu ⋯ del capitolo, nel Sandbox (normalizeGfm nel codice): tabelle e immagini diventano righe ::resource con le loro risorse, e i link diventano link in linea. Con markdown: { compat: 'none' } il testo si legge come in postext 1.118: tabelle con barre, separatori e link per riferimento si stampano come testo e le immagini vengono omesse.",
+      "el": "Δεν χρειάζεται διόρθωση. Για να μείνει το κεφάλαιο στη σύνταξη του ίδιου του Postext, επιλέξτε «Μετατροπή σε σύνταξη Postext» από το μενού ⋯ του κεφαλαίου στο Sandbox (normalizeGfm στον κώδικα): οι πίνακες και οι εικόνες γίνονται γραμμές ::resource με τους πόρους τους, και οι σύνδεσμοι γίνονται σύνδεσμοι μέσα στη γραμμή. Με markdown: { compat: 'none' } το κείμενο διαβάζεται όπως στο postext 1.118: οι πίνακες με κάθετες, τα διαχωριστικά και οι σύνδεσμοι αναφοράς τυπώνονται ως κείμενο και οι εικόνες παραλείπονται.",
+      "ru": "Исправлять ничего не нужно. Чтобы перевести главу в собственный синтаксис Postext, выберите «Перевести в синтаксис Postext» в меню ⋯ главы в Sandbox (в коде — normalizeGfm): таблицы и изображения станут строками ::resource со своими ресурсами, а ссылки — встроенными ссылками. С markdown: { compat: 'none' } текст читается как в postext 1.118: таблицы с чертами, разрывы и ссылки по метке печатаются как текст, а изображения опускаются."
+    },
+    "docs": {
+      "slug": "document-format",
+      "heading": {
+        "en": "Markdown from other tools",
+        "es": "Markdown de otras herramientas",
+        "ca": "Markdown d'altres eines",
+        "zh": "来自其他工具的 Markdown",
+        "ar": "Markdown من أدوات أخرى",
+        "ja": "他のツールで書かれたMarkdown",
+        "pt": "Markdown de outras ferramentas",
+        "fr": "Le Markdown venu d’autres outils",
+        "de": "Markdown aus anderen Werkzeugen",
+        "it": "Markdown da altri strumenti",
+        "el": "Markdown από άλλα εργαλεία",
+        "ru": "Markdown из других инструментов"
+      }
+    }
+  },
+  "gfmImageUnresolved": {
+    "source": "engine",
+    "label": {
+      "en": "Image not found",
+      "es": "Imagen no encontrada",
+      "ca": "Imatge no trobada",
+      "zh": "找不到图像",
+      "ar": "الصورة غير موجودة",
+      "ja": "画像が見つかりません",
+      "pt": "Imagem não encontrada",
+      "fr": "Image introuvable",
+      "de": "Bild nicht gefunden",
+      "it": "Immagine non trovata",
+      "el": "Η εικόνα δεν βρέθηκε",
+      "ru": "Изображение не найдено"
+    },
+    "cause": {
+      "en": "An image alone on its line names a picture the book does not have: no resource has that id, no resource's file has that name or ends with it, and none has the file name without its extension as its id. The engine never fetches an address from the web, so the image is left out.",
+      "es": "Una imagen sola en su línea nombra una imagen que el libro no tiene: ningún recurso tiene ese identificador, ningún archivo de recurso se llama así ni termina con ese nombre, y ninguno tiene como identificador el nombre del archivo sin la extensión. El motor nunca descarga una dirección de la web, así que la imagen se omite.",
+      "ca": "Una imatge sola a la seva línia anomena una imatge que el llibre no té: cap recurs no té aquest identificador, cap fitxer de recurs no es diu així ni acaba amb aquest nom, i cap no té com a identificador el nom del fitxer sense l'extensió. El motor no descarrega mai una adreça del web, de manera que la imatge s'omet.",
+      "zh": "独占一行的图片指向一张书中没有的图：没有哪个资源的id是这个地址，没有哪个资源的文件叫这个名字或以它结尾，也没有资源以去掉扩展名的文件名作id。引擎从不从网上获取地址，所以这张图片被省去。",
+      "ar": "صورة وحدها في سطرها تسمّي صورة ليست في الكتاب: لا مورد معرّفه هذا العنوان، ولا ملف مورد بهذا الاسم أو ينتهي به، ولا مورد معرّفه اسم الملف دون امتداده. والمحرّك لا يجلب أي عنوان من الويب، فتُحذف الصورة.",
+      "ja": "単独行の画像が、本にない画像を指しています。そのIDのリソースも、その名前またはその名前で終わるファイルを持つリソースも、拡張子を除いたファイル名をIDとするリソースもありません。エンジンはWebからアドレスを取りに行かないため、この画像は省かれます。",
+      "pt": "Uma imagem sozinha na linha aponta para uma imagem que o livro não tem: nenhum recurso tem esse id, nenhum arquivo de recurso tem esse nome ou termina com ele, e nenhum recurso tem como id o nome do arquivo sem a extensão. O motor nunca busca um endereço na web, então a imagem é omitida.",
+      "fr": "Une image seule sur sa ligne désigne une image que le livre n’a pas : aucune ressource n’a cet identifiant, aucun fichier de ressource ne porte ce nom ni ne se termine par lui, et aucune n’a pour identifiant le nom du fichier sans son extension. Le moteur ne va jamais chercher une adresse sur le web : l’image est donc omise.",
+      "de": "Ein Bild allein in seiner Zeile nennt ein Bild, das das Buch nicht hat: Keine Ressource hat diese ID, keine Ressourcendatei heißt so oder endet so, und keine hat den Dateinamen ohne Endung als ID. Die Engine lädt nie eine Adresse aus dem Web, daher entfällt das Bild.",
+      "it": "Un’immagine da sola sulla riga indica un’immagine che il libro non ha: nessuna risorsa ha quell’id, nessun file di risorsa si chiama così o termina con quel nome, e nessuna ha come id il nome del file senza estensione. Il motore non scarica mai un indirizzo dal web, quindi l’immagine viene omessa.",
+      "el": "Μια εικόνα μόνη στη γραμμή της ονομάζει μια εικόνα που το βιβλίο δεν έχει: κανένας πόρος δεν έχει αυτό το id, κανένα αρχείο πόρου δεν έχει αυτό το όνομα ούτε τελειώνει σε αυτό, και κανένας πόρος δεν έχει ως id το όνομα του αρχείου χωρίς την επέκταση. Η μηχανή δεν κατεβάζει ποτέ διεύθυνση από τον ιστό, γι' αυτό η εικόνα παραλείπεται.",
+      "ru": "Изображение на отдельной строке называет иллюстрацию, которой в книге нет: ни у одного ресурса нет такого id, ни один файл ресурса не называется так и не оканчивается этим именем, и ни у одного ресурса id не совпадает с именем файла без расширения. Движок никогда не загружает адреса из интернета, поэтому изображение опускается."
+    },
+    "fix": {
+      "en": "Add the file to the resources (in the Sandbox, upload it to the Resources panel: its id is the file name without the extension), or correct the address so it names a picture the book has. The command line registers the local files that loose Markdown names, by a path relative to the .md file.",
+      "es": "Añade el archivo a los recursos (en el Sandbox, súbelo al panel Recursos: su identificador es el nombre del archivo sin la extensión) o corrige la dirección para que nombre una imagen del libro. La línea de órdenes registra los archivos locales que nombra un Markdown suelto, con una ruta relativa al archivo .md.",
+      "ca": "Afegeix el fitxer als recursos (al Sandbox, puja'l al panell Recursos: el seu identificador és el nom del fitxer sense l'extensió) o corregeix l'adreça perquè anomeni una imatge del llibre. La línia d'ordres registra els fitxers locals que anomena un Markdown solt, amb una ruta relativa al fitxer .md.",
+      "zh": "把文件加入资源（在Sandbox中上传到“资源”面板，其id就是去掉扩展名的文件名），或改正地址，让它指向书中已有的图片。命令行会自动登记零散Markdown文件以相对于.md文件的路径引用的本地文件。",
+      "ar": "أضف الملف إلى الموارد (في Sandbox ارفعه إلى لوحة الموارد: معرّفه اسم الملف دون الامتداد)، أو صحّح العنوان ليسمّي صورة في الكتاب. ويسجّل سطر الأوامر الملفات المحلية التي يسمّيها ملف Markdown منفرد بمسار نسبي إلى ملف .md.",
+      "ja": "ファイルをリソースに加える（Sandboxでは「リソース」パネルにアップロードします。IDは拡張子を除いたファイル名です）か、本にある画像を指すようにアドレスを直してください。コマンドラインは、単体のMarkdownが.mdファイルからの相対パスで指すローカルファイルを自動で登録します。",
+      "pt": "Adicione o arquivo aos recursos (no Sandbox, envie-o ao painel Recursos: o id é o nome do arquivo sem a extensão) ou corrija o endereço para que aponte para uma imagem do livro. A linha de comando registra os arquivos locais que um Markdown avulso cita, com caminho relativo ao arquivo .md.",
+      "fr": "Ajoutez le fichier aux ressources (dans le Sandbox, téléversez-le dans le panneau Ressources : son identifiant est le nom du fichier sans l’extension) ou corrigez l’adresse pour qu’elle désigne une image du livre. La ligne de commande enregistre les fichiers locaux qu’un Markdown isolé désigne par un chemin relatif au fichier .md.",
+      "de": "Fügen Sie die Datei den Ressourcen hinzu (in der Sandbox laden Sie sie im Bedienfeld Ressourcen hoch: ihre ID ist der Dateiname ohne Endung), oder korrigieren Sie die Adresse, sodass sie ein Bild des Buchs nennt. Die Befehlszeile registriert die lokalen Dateien, die loses Markdown mit einem Pfad relativ zur .md-Datei nennt.",
+      "it": "Aggiungi il file alle risorse (nel Sandbox, caricalo nel pannello Risorse: il suo id è il nome del file senza estensione) oppure correggi l’indirizzo perché indichi un’immagine del libro. La riga di comando registra i file locali che un Markdown sciolto indica con un percorso relativo al file .md.",
+      "el": "Προσθέστε το αρχείο στους πόρους (στο Sandbox ανεβάστε το στο πλαίσιο Πόροι: το id του είναι το όνομα του αρχείου χωρίς την επέκταση) ή διορθώστε τη διεύθυνση ώστε να ονομάζει μια εικόνα του βιβλίου. Η γραμμή εντολών καταχωρίζει τα τοπικά αρχεία που ονομάζει ένα μεμονωμένο Markdown, με διαδρομή σχετική προς το αρχείο .md.",
+      "ru": "Добавьте файл в ресурсы (в Sandbox загрузите его на панель «Ресурсы»: его id — имя файла без расширения) или исправьте адрес, чтобы он называл иллюстрацию книги. Командная строка сама регистрирует локальные файлы, которые отдельный Markdown называет путём относительно файла .md."
+    },
+    "docs": {
+      "slug": "document-format",
+      "heading": {
+        "en": "Images on their own line",
+        "es": "Imágenes en su propia línea",
+        "ca": "Imatges en una línia pròpia",
+        "zh": "独占一行的图片",
+        "ar": "الصور في سطر مستقل",
+        "ja": "単独行の画像",
+        "pt": "Imagens em linha própria",
+        "fr": "Images seules sur leur ligne",
+        "de": "Bilder in eigener Zeile",
+        "it": "Immagini da sole sulla riga",
+        "el": "Εικόνες σε δική τους γραμμή",
+        "ru": "Изображения на отдельной строке"
+      }
+    }
+  },
+  "gfmInlineImage": {
+    "source": "engine",
+    "label": {
+      "en": "Image inside a line",
+      "es": "Imagen dentro de una línea",
+      "ca": "Imatge dins d'una línia",
+      "zh": "图像位于行内",
+      "ar": "صورة داخل السطر",
+      "ja": "行内の画像",
+      "pt": "Imagem dentro de uma linha",
+      "fr": "Image dans une ligne",
+      "de": "Bild in einer Zeile",
+      "it": "Immagine dentro una riga",
+      "el": "Εικόνα μέσα σε γραμμή",
+      "ru": "Изображение внутри строки"
+    },
+    "cause": {
+      "en": "An image stands inside a line of text. Pictures are placed by the float engine, which works with whole lines and columns, so an image within a sentence is left out, as it was before postext 1.119.",
+      "es": "Una imagen está dentro de una línea de texto. Las imágenes las coloca el motor de flotantes, que trabaja con líneas y columnas enteras, así que una imagen dentro de una frase se omite, como antes de postext 1.119.",
+      "ca": "Una imatge és dins d'una línia de text. Les imatges les col·loca el motor de flotants, que treballa amb línies i columnes senceres, de manera que una imatge dins d'una frase s'omet, com abans de postext 1.119.",
+      "zh": "图片位于一行文字之中。图片由浮动体引擎放置，它以整行和整栏为单位工作，所以句子中间的图片会被省去，和postext 1.119之前一样。",
+      "ar": "صورة تقع داخل سطر من النص. الصور يضعها محرّك العناصر العائمة، وهو يعمل بأسطر وأعمدة كاملة، فتُحذف الصورة التي داخل جملة، كما كان قبل postext 1.119.",
+      "ja": "画像が文の行の中にあります。画像は行と段を単位に動くフロートエンジンが配置するため、文中の画像はpostext 1.119より前と同じく省かれます。",
+      "pt": "Uma imagem está dentro de uma linha de texto. As imagens são posicionadas pelo motor de flutuantes, que trabalha com linhas e colunas inteiras; por isso, uma imagem no meio de uma frase é omitida, como antes do postext 1.119.",
+      "fr": "Une image se trouve dans une ligne de texte. Les images sont placées par le moteur de flottants, qui travaille sur des lignes et des colonnes entières : une image au milieu d’une phrase est donc omise, comme avant postext 1.119.",
+      "de": "Ein Bild steht innerhalb einer Textzeile. Bilder platziert die Gleitobjekt-Engine, die mit ganzen Zeilen und Spalten arbeitet; ein Bild mitten im Satz entfällt daher, wie vor postext 1.119.",
+      "it": "Un’immagine sta dentro una riga di testo. Le immagini le colloca il motore degli elementi flottanti, che lavora con righe e colonne intere, quindi un’immagine dentro una frase viene omessa, come prima di postext 1.119.",
+      "el": "Μια εικόνα βρίσκεται μέσα σε γραμμή κειμένου. Τις εικόνες τις τοποθετεί η μηχανή κινητών στοιχείων, που δουλεύει με ολόκληρες γραμμές και στήλες, γι' αυτό μια εικόνα μέσα σε πρόταση παραλείπεται, όπως πριν από το postext 1.119.",
+      "ru": "Изображение стоит внутри строки текста. Иллюстрации размещает механизм плавающих объектов, который работает с целыми строками и колонками, поэтому изображение посреди фразы опускается, как и до postext 1.119."
+    },
+    "fix": {
+      "en": "Put the image on a line of its own (a title in quotes makes it a numbered figure), or declare the picture as a resource and cite it with :ref.",
+      "es": "Pon la imagen en una línea propia (un título entre comillas la convierte en figura numerada), o declara la imagen como recurso y cítala con :ref.",
+      "ca": "Posa la imatge en una línia pròpia (un títol entre cometes la converteix en figura numerada), o declara la imatge com a recurs i cita-la amb :ref.",
+      "zh": "把图片单独放在一行（引号中的标题会让它成为带编号的插图），或者把图片声明为资源，用:ref引用。",
+      "ar": "ضع الصورة في سطر مستقل (العنوان بين علامتي اقتباس يجعلها شكلًا مرقّمًا)، أو صرّح بالصورة موردًا وأحِل إليها بـ :ref.",
+      "ja": "画像を単独の行に置くか（引用符で囲んだタイトルを付けると番号付きの図になります）、画像をリソースとして宣言し、:refで参照してください。",
+      "pt": "Coloque a imagem numa linha própria (um título entre aspas a transforma em figura numerada) ou declare a imagem como recurso e cite-a com :ref.",
+      "fr": "Mettez l’image seule sur sa ligne (un titre entre guillemets en fait une figure numérotée), ou déclarez l’image comme ressource et citez-la avec :ref.",
+      "de": "Setzen Sie das Bild in eine eigene Zeile (ein Titel in Anführungszeichen macht es zu einer nummerierten Abbildung), oder deklarieren Sie das Bild als Ressource und verweisen Sie mit :ref darauf.",
+      "it": "Metti l’immagine su una riga a sé (un titolo tra virgolette la rende una figura numerata), oppure dichiara l’immagine come risorsa e citala con :ref.",
+      "el": "Βάλτε την εικόνα σε δική της γραμμή (ένας τίτλος σε εισαγωγικά την κάνει αριθμημένο σχήμα) ή δηλώστε την εικόνα ως πόρο και παραπέμψτε σε αυτήν με :ref.",
+      "ru": "Поставьте изображение на отдельную строку (заголовок в кавычках делает его нумерованным рисунком) или объявите иллюстрацию ресурсом и сошлитесь на неё через :ref."
+    },
+    "docs": {
+      "slug": "document-format",
+      "heading": {
+        "en": "Images on their own line",
+        "es": "Imágenes en su propia línea",
+        "ca": "Imatges en una línia pròpia",
+        "zh": "独占一行的图片",
+        "ar": "الصور في سطر مستقل",
+        "ja": "単独行の画像",
+        "pt": "Imagens em linha própria",
+        "fr": "Images seules sur leur ligne",
+        "de": "Bilder in eigener Zeile",
+        "it": "Immagini da sole sulla riga",
+        "el": "Εικόνες σε δική τους γραμμή",
+        "ru": "Изображения на отдельной строке"
+      }
+    }
   }
 }

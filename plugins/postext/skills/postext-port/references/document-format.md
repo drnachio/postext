@@ -11,8 +11,9 @@ Where the online docs disagree, this file is right (§14).
 
 - Postext does **not** use remark or micromark and is **not** CommonMark. It is a hand-written, line-based tokenizer plus regular-expression inline passes.
 - The parser emits a **flat** list of `ContentBlock`s. There are 10 block types: `heading`, `paragraph`, `blockquote`, `listItem`, `mathDisplay`, `resourceBlock`, `directive`, `containerStart`, `containerEnd` and `code` (a listing, postext ≥ 1.23). Containers are start/end marker pairs, not trees.
-- Constructs the parser does not recognise are **never dropped silently**. They become literal paragraph text, except that inline images are removed. A link `[text](url)` is recognised: its text is set in the flow and its URL becomes a live link in the HTML and PDF output (§4).
-- Figures, images, SVGs and tables are **not written in Markdown**. They are `Resource` objects (JSON) kept outside the text and cited by id (§9).
+- Constructs the parser does not recognise are **never dropped silently**. They become literal paragraph text, except that an image inside a line is removed (with a `gfmInlineImage` warning).
+- GitHub-flavoured Markdown (postext ≥ 1.119, `markdown.compat: 'gfm'`, the default of new books) is read as written: pipe tables become table resources, an image alone on its line a picture resource, `---`/`***`/`___` a section break, reference links and autolinks ordinary links (§9.6). A link `[text](url)` is recognised: its text is set in the flow and its URL becomes a live link in the HTML and PDF output (§4).
+- Figures, images, SVGs and tables of a port are **`Resource` objects** (JSON) kept outside the text and cited by id (§9). GFM tables and images (§9.6) are for Markdown sources already written that way; a port that needs floats, spans, set widths or styles writes resources (GFM tables get widths from their text).
 - Visual styling lives in the config and is selected by id: callout `type`, paragraph-container `style`, heading `style`, chip `style`, palette ids. An unknown id falls back to a default and triggers a sandbox warning (§13).
 - Blank lines separate blocks. **Consecutive non-blank lines join into one paragraph with a single space.** A backslash at the end of a line, or `\\` before a space, forces a line break inside the paragraph (§3.3, postext ≥ 1.23); a poem keeps its lines in `:::verse` (§12).
 
@@ -232,7 +233,7 @@ Earlier passes shield their content from later ones. Math is extracted before em
 | Small caps | `:smallcaps[x]` | lowercase letters as capitals at 70% of the size (synthesised, identical on every backend). Takes marks inside and around it; `\]` for a literal `]`; empty or unclosed stays literal. Headings strip the markup. See §10.3 |
 | Inline code | `` `x` `` | **backticks removed, rendered literally**: emphasis markers, `$`, links, `:ref{…}` and chips inside it print as written (the way to show syntax). Set in the body face, or with `codeStyle.inline` (≥ 1.23, configuration.md §12b) in a code face as one unbreakable unit, optionally on a fill. |
 | Link | `[text](url)` | text kept and set exactly as without the link. The URL becomes a live link in HTML (`<a>`) and PDF (a URI annotation), not on canvas. Only `http`, `https`, `mailto`, `tel`, `ftp` and relative URLs are linked; any other scheme keeps the text only. The destination takes **balanced parentheses** as in CommonMark (`[Wiki](…/A_(b))` links the whole URL); an unbalanced one ends at the first `)` and the text is set with no link. A `"title"` is ignored; `<…>` may hold spaces. Works in paragraphs, lists, quotes, callouts, captions, notes and cells, not in headings or chips. On paper only the text shows; config `links.print` (≥ 1.65, configuration.md §19a4) adds the address in parentheses or a footnote with the address and/or a QR code, so never type the URL into the text for print |
-| Image | `![alt](src)` | **removed** from the text |
+| Image | `![alt](src)` | inside a line: **removed** from the text (`gfmInlineImage`). Alone on its line (≥ 1.119): a picture resource, §9.6 |
 | Escapes | `\*` `\_` `\^` `\~` `\+` `` \` `` | the literal character (body, captions, cells, notes) |
 | Emphasis dots (≥ 1.9) | `:dots[不可]`, `{style="dot\|circle\|sesame" fill="open" pos="over\|under"}` | 着重号: under each character (right in vertical text), none on punctuation. `*…*` on Chinese characters does the same under `cjk.emphasis: 'dots'` (default in a Chinese document). Japanese (≥ 1.16): 傍点 are sesame ﹅ over the text (right in vertical text) by default (`cjk.emphasisMark`); `fill="open"` = 白ゴマ, `style="circle" fill="filled"` = 丸傍点 (a circle is open by default: 白丸); dots skip punctuation and go outside a ruby reading |
 | Side line (≥ 1.16) | `:sideline[注意]{style="solid\|double\|wavy\|dotted" pos="over\|under"}` | 傍線: a line along the run (under in horizontal text, right in vertical text), through its punctuation; Aozora 鎖線 → `dotted`; 破線 has no shape (falls back to solid) |
@@ -255,7 +256,9 @@ Earlier passes shield their content from later ones. Math is extracted before em
 
 **Footnotes:** `[^id]` markers (paragraphs, list items, blockquotes, callouts) and `[^id]:` definitions, §10.4.
 
-**Not supported:** inline HTML (`<u>`, `<s>`, `<del>`, `<ins>`: write `:underline[…]` and `~~…~~`), reference links `[a][b]`, autolinks `<http://…>`, emoji shortcodes, inline language spans. The PDF tagging `Lang` comes only from config. No per-span `lang` exists in the Markdown.
+**Reference links and autolinks** (postext ≥ 1.119, `markdown.compat: 'gfm'`): `[text][id]`, `[text][]` and `[id]` with a `[id]: url "title"` definition line anywhere in the chapter (the line is removed), and `<https://…>` / `<name@host>`, are ordinary links (`links.print` applies). With `compat: 'none'` they print literally.
+
+**Not supported:** inline HTML (`<u>`, `<s>`, `<del>`, `<ins>`: write `:underline[…]` and `~~…~~`), emoji shortcodes, inline language spans. The PDF tagging `Lang` comes only from config. No per-span `lang` exists in the Markdown.
 
 ---
 
@@ -584,7 +587,7 @@ The keeper's quarters occupy the eastern wing.
 
 ### 9.5 Tables
 
-**GFM pipe tables are NOT parsed.** They become one literal paragraph.
+**GFM pipe tables** (postext ≥ 1.119) become table resources, §9.6. For a port, write the `TableModel` below: spans, widths, cell fills and `tableStyles` need it.
 
 Tables are `kind:"table"` resources with a `TableModel`:
 - `rows: TableCell[][]`, `headerRowCount`, `columnWidths` (relative weights).
@@ -601,6 +604,19 @@ Tables are `kind:"table"` resources with a `TableModel`:
 - **Line breaks** (postext ≥ 1.5): `\\`, or a backslash ending a line, breaks the line in a caption or a note (`¹ At 20 °C. \\ ² Mean of three runs.`); in a cell it opens a new paragraph, as `\n` does. A plain newline in a caption or note is a space. The two backslashes stay literal only in inline code, link destinations and directive attributes, and read as a space inside a chip label.
 
 ---
+
+### 9.6 GitHub-flavoured Markdown (postext ≥ 1.119)
+
+`markdown.compat: 'gfm'` (default of new books; configuration.md §19a5) reads Markdown written for GitHub, Pandoc, editors and LLM answers. Configurations stored under rules 22 or older whose chapters may hold these constructs are pinned to `'none'`, the reading before 1.119. The CLI's `--markdown gfm|none` sets it for one run.
+
+- **Pipe tables**: a header row, a delimiter row (`|:--|:-:|--:|` sets alignment), body rows; `\|` is a literal pipe, `<br>` a line break in a cell, inline marks work, ragged rows are padded, column weights come from the cells (longest word + 5 + half the longest line beyond it, line capped at 30). A table ends the paragraph above it. Without a caption: an unnumbered table (built-in type `unnumbered`) set where it stands. With a caption line `Table: Caption` directly above or below (one blank line allowed): a numbered `table` that floats like any table; `Table: Caption {#tbl:id}` names it for `:ref{id="tbl:id"}`.
+- **Images alone on their line**: `![alt](src "title")`. `src` must name a picture resource: its id, its `fileId` (or the end of it after a `/`), or its id as the file name without extension (`img/map.png` → `map`). Alt → `altText`; a title → caption and a numbered, floating `figure`; no title → an unnumbered picture set where it stands. `[![alt](src)](https://…)` links the picture, `![alt][ref]` takes a definition, a trailing `{#fig:id}` names it. A `src` that names no picture leaves the image out (`gfmImageUnresolved`). Loose Markdown on the CLI registers the local files its images name, relative to the .md file.
+- **Thematic breaks** `---`, `***`, `___` → a section break designed by `bodyText.sectionBreak` (blank lines or a centred ornament). Front matter fences are not breaks.
+- **Reference links and autolinks** → ordinary links (§4).
+- Each conversion is reported in `contentWarnings` (`gfmConverted`, info).
+- To keep the Postext syntax only, rewrite a chapter once: `normalizeGfm(markdown, resources, config)` (exported from `postext`; the Sandbox's chapter action "Normalise to Postext") turns tables and pictures into `::resource{id="table-1"}` lines plus resources and links into inline `[text](<url>)`.
+
+**In a port**: a Markdown source (README, Pandoc, an LLM draft) can go in as written and normalised afterwards. Then replace the generated resources' placement, widths and `tableStyles` as the source layout needs; never rely on generated ids (`gfm-table-…`) in `:ref`, give an explicit `{#id}`.
 
 ## 10. Other inline directives
 
@@ -1175,7 +1191,7 @@ styles, malformed embeds and ragged table grids itself, in `doc.contentWarnings`
 | Superscript / subscript / chemistry | `x^2^`, `H~2~O`, or `$\ce{H2O}$` (mhchem is available). |
 | Formula | `$…$` inline, `$$ … $$` display on its own lines with blank lines around; glue it under its lead-in line when the text after it continues the sentence ("where …", §11). Escape currency `$` as `\$`. |
 | Code listing | A ```` ``` ```` or `~~~` fence with the language and title on its info string (`` ```bash backup.sh ``), lines copied as written, nothing escaped (postext ≥ 1.23, §3.4). Its look comes from `codeStyle` (configuration.md §12b); a terminal session is `console`. Up to 1.22: one paragraph per line in `:::paragraphs{style="code"}`, word joiners and no-break spaces, everything escaped. |
-| Horizontal rule / ornament / asterism | No `---`. Use a centred `:::paragraphs{style="asterism"}` with `⁂` or `* * *` (escape as `\* \* \*`), or an ornament resource with `::resource`. |
+| Horizontal rule / ornament / asterism | `---` on its own line (postext ≥ 1.119) with `bodyText.sectionBreak: { design: 'ornament', ornament: '⁂' }` for every scene break of the book (or `design: 'space'` for blank lines). For one ornament with its own look: a centred `:::paragraphs{style="asterism"}` with `⁂` or `* * *` (escape as `\* \* \*`), or an ornament resource with `::resource`. |
 | Forced page / column break | `:::pagebreak{parity="odd"}` / `:::columnbreak`. |
 | Extra vertical space (scene break, room above a signature) | `:::space` or `:::space{lines=2}` on its own line. Extra blank lines do nothing. |
 | Front-matter roman page numbers | `:::numbering{format="lower-roman" startAt=1}` at the start, then `:::pagebreak{parity="odd"}` + `:::numbering{format="decimal" startAt=1}` before chapter 1. |

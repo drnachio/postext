@@ -1,0 +1,71 @@
+---
+title: "把GitHub和AI聊天里的Markdown排成书"
+summary: "一份用GitHub风格Markdown写的README，带竖线表格、图片、---分隔和引用式链接，不改一字就排成书页。"
+plain: "一个小型气象站程序的README，原样粘贴进来，就成了三页书：有表格、带编号的图表和居中的分隔符。"
+description: "竖线表格变成表格资源，独占一行的图片变成带编号的插图，---变成分节，引用式链接和自动链接变成真正的链接：Postext读取GitHub风格的Markdown。"
+question: "怎样把README或AI聊天的回答排成书页，而不改写其中的Markdown？"
+aliases: ["GitHub风格Markdown", "GFM", "竖线表格", "Markdown表格", "README", "ChatGPT回答", "markdown.compat", "转为Postext语法", "分隔线"]
+---
+
+## 成品一览
+
+Veleta是记录一所学校气象站数据的小程序，这里把它的README排成技术手册的三页。Markdown就是开发者放在GitHub上的样子，或者让AI聊天写一份时它交回来的样子：竖线表格、一张带标题的图片、一条水平线、在段落下方定义的链接，以及两个写在尖括号里的地址。一个字都不改。第一张表格排在原处，不编号；第二张在`Table:`行下面，有编号和表题，浮动到放得下的地方。图表是某一天文件里的`temp`列，用页面的绿色画出。版权说明前的那条线印成一行居中的星号。同一段代码把README排成十二种语言。
+
+## 做法
+
+### 1 · 按GitHub的写法读取文本
+
+代码就是上面的[简短回答](#简短回答)。从postext 1.119起，除非另行设置，`markdown.compat`都是`'gfm'`。引擎读取GitHub风格Markdown的四种结构，把每一种变成它已有的结构：竖线表格变成表格资源，独占一行的图片变成图片资源，水平线（`---`、`***`、`___`）变成分节，引用式链接和自动链接变成链接。本食谱设定的是这些结构的样子：`tableStyle`、`captionStyle`、`bodyText.sectionBreak`和`links`。每次转换都以`gfmConverted`列在`doc.contentWarnings`里，级别为`info`，可以逐条核对读成了什么。
+
+### 2 · 两张表格，两种处理
+
+没有表题的竖线表格成为不编号的表格，就排在它所在的位置，和README里一样。紧挨着表格上方或下方、以`Table:`开头的一行（Pandoc的约定，各种语言都这样写）会把它变成编号的`table`资源，像其他表格一样浮动，这一行就是表题；行末的`{#tbl:power}`给它一个标识，正文里的`[@tbl:power]`印成“表1-1”并链接到它。各列的对齐方式来自分隔行（`:-:`居中，`--:`右对齐），`**合计**`把单元格设为粗体，反斜杠可以在单元格里保留竖线。
+
+### 3 · 图片指向的文件
+
+<Excerpt region="art" />
+
+`![alt](day-log.svg "标题") {#fig:day}`查找书中标识为`day-log.svg`、文件为`day-log.svg`，或标识等于去掉扩展名的文件名的图片，这里就是简短回答里声明的SVG资源。标题成为图题，并使它成为浮动的编号插图；没有标题时，图片不编号，排在原处。替代文字写进插图的`altText`。图表由固定种子的序列画出，每次运行画出的曲线都一样；图中的数字用Source Code Pro，这是每个版本都会加载的字体。
+
+### 4 · 一段代码，十二个版本
+
+<Excerpt region="faces" />
+
+每个版本的Markdown都是同一份README的本国语言版，变化的只有字体、字号和文档语言。中文和日文用Noto Serif和Noto Sans；阿拉伯文正文用Noto Naskh Arabic，标题用IBM Plex Sans Arabic，书从右边装订。阿拉伯文的README用0–9输入，所以`numerals: 'latn'`让引擎生成的编号也用这些数字。在中文、日文和阿拉伯文正文里，交叉引用要加方括号，写成`[@tbl:power]`，因为紧跟在文字后面的`@`不会被当作引用。
+
+### 5 · 文本归你所有时再规范化
+
+README还放在GitHub上时，用GitHub的语法就可以。等书接手之后，Sandbox中该章⋯菜单里的**转为Postext语法**操作（在代码中是`normalizeGfm(markdown, resources)`）会用Postext自己的语法改写这一章：每张表格和每张图片都变成一行`::resource{id="table-1"}`，资源放进“资源”面板；`tbl:power`这样的显式标识保留不变；引用式链接和自动链接变成行内链接。`---`分隔保持原样，因为它已经是Postext语法。
+
+## 变化
+
+### 按postext 1.118的方式读取
+
+设为`compat: 'none'`后，竖线表格、水平线和引用式链接都按文字印出，图片被略去。1.119之前保存、含有这些写法的书就是这样打开的，页面不会改变。
+
+```diff
+   links,
++  markdown: { compat: 'none' },
+```
+
+### 分节处留一个空行
+
+分节也可以只是空白，一到十行。和装饰符不同，页首的空行会被去掉，因为在那里看不出来。
+
+```diff
+-const sectionBreak = { design: 'ornament', ornament: '* * *' };
++const sectionBreak = { design: 'space', lines: 1 };
+```
+
+### 把地址印成注释
+
+引用式链接和自动链接都是普通链接，`links.print`对它们和对其他链接一视同仁：设为`'notes'`后，每个地址都放进页脚的编号注释里。
+
+```diff
+-const links = { print: 'inline', urlDisplay: 'short' };
++const links = { print: 'notes', urlDisplay: 'short', visibleUrls: 'note' };
+```
+
+## 常见问题
+
+- 竖线表格的列宽取决于单元格里的文字：每一列都能容下其中最长的词，再加上最长一行的一部分。原文要别的比例时，先转换这一章，再给表格资源设定`columnWidths`。

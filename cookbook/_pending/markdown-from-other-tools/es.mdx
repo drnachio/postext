@@ -1,0 +1,71 @@
+---
+title: "Markdown de GitHub y de los chats de IA, como libro"
+summary: "Un README escrito en el Markdown de GitHub, con tablas de barras, una imagen, un salto --- y enlaces de referencia, compuesto como libro sin reescribirlo."
+plain: "El README de un pequeño programa para una estación meteorológica, pegado tal cual, sale como tres páginas de libro con tablas, una gráfica numerada y un salto centrado."
+description: "Las tablas de barras pasan a ser recursos de tabla, una imagen sola en una línea una figura, --- un salto de sección y los enlaces de referencia, enlaces."
+question: "¿Cómo compongo un README o la respuesta de un chat de IA como páginas de libro sin reescribir su Markdown?"
+aliases: ["Markdown de GitHub", "GFM", "tabla de barras", "tabla de markdown", "README", "respuesta de ChatGPT", "markdown.compat", "Pasar a sintaxis de Postext", "salto temático"]
+---
+
+## Lo que vas a componer
+
+El README de Veleta, un programa pequeño que registra la estación meteorológica de un instituto, compuesto como tres páginas de un manual técnico. El Markdown es el que un programador guarda en GitHub, o el que devuelve un chat de IA cuando le pides que lo escriba: tablas de barras, una imagen con título, una línea horizontal, un enlace definido al pie de un párrafo y dos direcciones entre ángulos. No se reescribe nada. La primera tabla se compone donde está, sin número; la segunda, bajo una línea `Table:`, lleva número y pie, y flota hasta donde cabe. La gráfica es la columna `temp` del archivo de un día, dibujada en el verde de la página. La línea antes del colofón sale como una fila de asteriscos centrada. El mismo código compone el README en doce idiomas.
+
+## Elaboración
+
+### 1 · Lee el texto como lo escribe GitHub
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Desde postext 1.119, `markdown.compat` vale `'gfm'` salvo que digas otra cosa, y el motor lee cuatro construcciones del Markdown de GitHub y convierte cada una en una estructura que ya tenía: una tabla de barras en un recurso de tabla, una imagen sola en su línea en un recurso de imagen, una línea horizontal (`---`, `***`, `___`) en un salto de sección, y los enlaces de referencia y los autoenlaces en enlaces. Lo que fija la receta es su aspecto: `tableStyle`, `captionStyle`, `bodyText.sectionBreak` y `links`. Cada conversión aparece en `doc.contentWarnings` como `gfmConverted`, con gravedad `info`, para que compruebes qué se leyó y como qué.
+
+### 2 · Dos tablas, dos comportamientos
+
+Una tabla de barras sin pie se convierte en una tabla sin número que se compone justo donde está, como en un README. Una línea que empieza por `Table:` justo encima o debajo (la convención de Pandoc, que se escribe igual en todos los idiomas) la convierte en un recurso `table` numerado que flota como cualquier otro, con esa línea como pie; `{#tbl:power}` al final de la línea le da un identificador, y `@tbl:power` en el texto imprime «Tabla 1.1» y enlaza con ella. La alineación de cada columna sale de la fila separadora (`:-:` centrada, `--:` a la derecha), `**Total**` pone una celda en negrita, y una barra invertida conserva una barra dentro de una celda.
+
+### 3 · El archivo al que apunta la imagen
+
+<Excerpt region="art" />
+
+`![alt](day-log.svg "título") {#fig:day}` busca la imagen del libro cuyo identificador es `day-log.svg`, cuyo archivo es `day-log.svg` o cuyo identificador es el nombre del archivo sin extensión; aquí, el recurso SVG que declara la respuesta. El título pasa a ser el pie y la convierte en una figura numerada que flota; sin título, la imagen se compone donde está, sin número. El texto alternativo va al `altText` de la figura. La gráfica se dibuja a partir de una serie con semilla, así que cada ejecución pinta la misma curva, y sus cifras van en Source Code Pro, la única familia que cargan todas las ediciones.
+
+### 4 · Un código, doce ediciones
+
+<Excerpt region="faces" />
+
+El Markdown de cada edición es el mismo README en su idioma; solo cambian las familias, los cuerpos y el idioma del documento. El chino y el japonés usan Noto Serif y Noto Sans; el árabe usa Noto Naskh Arabic para el texto e IBM Plex Sans Arabic para los títulos, y se encuaderna por la derecha. Un README en árabe se teclea con 0–9, así que `numerals: 'latn'` hace que los números que genera el motor los sigan. En texto chino, japonés o árabe una referencia cruzada va entre corchetes, `[@tbl:power]`, porque una `@` pegada a una letra no se lee como referencia.
+
+### 5 · Normaliza cuando el texto pase a ser tuyo
+
+La sintaxis de GitHub sirve mientras el README vive en GitHub. Cuando el libro toma el relevo, la acción **Pasar a sintaxis de Postext** del menú ⋯ del capítulo, en el Sandbox (en código, `normalizeGfm(markdown, resources)`) reescribe el capítulo en la sintaxis de Postext: cada tabla y cada imagen pasa a ser una línea `::resource{id="table-1"}` con su recurso en el panel de Recursos, se conservan los identificadores explícitos como `tbl:power`, y los enlaces de referencia y los autoenlaces se convierten en enlaces en línea. Los saltos `---` se quedan como están, porque ya son sintaxis de Postext.
+
+## Variantes
+
+### Lee el texto como lo leía postext 1.118
+
+Con `compat: 'none'`, las tablas de barras, la línea y los enlaces de referencia se imprimen como texto, y la imagen desaparece. Un libro guardado antes de la 1.119 que contenga alguno de ellos se abre así, para que sus páginas no cambien.
+
+```diff
+   links,
++  markdown: { compat: 'none' },
+```
+
+### Deja una línea en blanco en el salto
+
+Un salto de sección puede ser solo espacio, de una a diez líneas. A diferencia del adorno, una línea en blanco en la cabeza de una página se suprime, porque allí no se vería.
+
+```diff
+-const sectionBreak = { design: 'ornament', ornament: '* * *' };
++const sectionBreak = { design: 'space', lines: 1 };
+```
+
+### Imprime las direcciones como notas
+
+El enlace de referencia y los autoenlaces son enlaces normales, así que `links.print` los trata como a los demás: `'notes'` lleva cada dirección a una nota numerada al pie de la página.
+
+```diff
+-const links = { print: 'inline', urlDisplay: 'short' };
++const links = { print: 'notes', urlDisplay: 'short', visibleUrls: 'note' };
+```
+
+## Errores frecuentes
+
+- Los anchos de columna de una tabla de barras salen del texto de sus celdas: cada columna recibe sitio para su palabra más larga y parte de su línea más larga. Si el original pide otras proporciones, normaliza el capítulo y pon `columnWidths` en el recurso de la tabla.

@@ -1,0 +1,71 @@
+---
+title: "Markdown aus GitHub und KI-Chats als Buch gesetzt"
+summary: "Ein README im Markdown von GitHub, mit Pipe-Tabellen, einem Bild, einem Trenner aus --- und Referenzlinks, als Buchseiten gesetzt, ohne es umzuschreiben."
+plain: "Das README eines kleinen Programms für eine Wetterstation, unverändert eingefügt, ergibt drei Buchseiten mit Tabellen, einem nummerierten Diagramm und einem Trenner."
+description: "Pipe-Tabellen werden Tabellenressourcen, ein Bild allein in seiner Zeile eine nummerierte Abbildung, --- ein Abschnittswechsel und Referenzlinks echte Links."
+question: "Wie setze ich ein README oder eine Antwort aus einem KI-Chat als Buchseiten, ohne das Markdown umzuschreiben?"
+aliases: ["GitHub-Markdown", "GFM", "Pipe-Tabelle", "Markdown-Tabelle", "README", "ChatGPT-Antwort", "markdown.compat", "In Postext-Syntax umwandeln", "horizontale Linie"]
+---
+
+## Was Sie setzen
+
+Das README von Veleta, einem kleinen Programm, das die Wetterstation einer Schule aufzeichnet, gesetzt als drei Seiten eines technischen Handbuchs. Das Markdown ist das, was ein Entwickler auf GitHub pflegt oder was ein KI-Chat zurückgibt, wenn man ihn darum bittet: Pipe-Tabellen, ein Bild mit Titel, eine horizontale Linie, ein Link, der unter einem Absatz definiert ist, und zwei Adressen in spitzen Klammern. Nichts davon wird umgeschrieben. Die erste Tabelle steht, wo sie im Text steht, ohne Nummer; die zweite bekommt unter einer `Table:`-Zeile Nummer und Legende und gleitet dorthin, wo sie passt. Das Diagramm ist die Spalte `temp` aus der Datei eines Tages, im Grün der Seite gezeichnet. Die Linie vor dem Impressum erscheint als zentrierte Reihe von Sternchen. Derselbe Code setzt das README in zwölf Sprachen.
+
+## Zubereitung
+
+### 1 · Den Text lesen, wie GitHub ihn schreibt
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Seit postext 1.119 ist `markdown.compat` auf `'gfm'` gesetzt, solange Sie nichts anderes angeben, und die Engine liest vier Konstrukte des GitHub-Markdowns und macht aus jedem eine Struktur, die sie schon kennt: aus einer Pipe-Tabelle eine Tabellenressource, aus einem Bild allein in seiner Zeile eine Bildressource, aus einer horizontalen Linie (`---`, `***`, `___`) einen Abschnittswechsel und aus Referenzlinks und Autolinks Links. Das Rezept legt fest, wie diese Strukturen aussehen: `tableStyle`, `captionStyle`, `bodyText.sectionBreak` und `links`. Jede Umwandlung steht in `doc.contentWarnings` als `gfmConverted` mit dem Schweregrad `info`, sodass Sie prüfen können, was als was gelesen wurde.
+
+### 2 · Zwei Tabellen, zwei Verhaltensweisen
+
+Eine Pipe-Tabelle ohne Legende wird zu einer Tabelle ohne Nummer, die genau dort steht, wo sie im Text steht, wie in einem README. Eine Zeile, die direkt darüber oder darunter mit `Table:` beginnt (die Konvention von Pandoc, in jeder Sprache gleich geschrieben), macht daraus eine nummerierte `table`-Ressource, die wie jede andere gleitet, mit dieser Zeile als Legende; `{#tbl:power}` am Zeilenende gibt ihr eine ID, und `@Tbl:power` im Text druckt „Tab. 1.1“ und verlinkt darauf. Die Ausrichtung jeder Spalte kommt aus der Trennzeile (`:-:` zentriert, `--:` rechts), `**Summe**` setzt eine Zelle fett, und ein Backslash hält einen senkrechten Strich in einer Zelle.
+
+### 3 · Die Datei, die das Bild nennt
+
+<Excerpt region="art" />
+
+`![alt](day-log.svg "Titel") {#fig:day}` sucht das Bild des Buchs, dessen ID `day-log.svg` ist, dessen Datei `day-log.svg` heißt oder dessen ID der Dateiname ohne Endung ist; hier die SVG-Ressource, die die Antwort deklariert. Der Titel wird zur Legende und macht daraus eine nummerierte, gleitende Abbildung; ohne Titel steht das Bild, wo es steht, ohne Nummer. Der Alternativtext geht in das `altText` der Abbildung. Das Diagramm entsteht aus einer Reihe mit festem Startwert, sodass jeder Lauf dieselbe Kurve malt, und seine Ziffern stehen in Source Code Pro, der einen Schrift, die jede Ausgabe lädt.
+
+### 4 · Ein Code, zwölf Ausgaben
+
+<Excerpt region="faces" />
+
+Das Markdown jeder Ausgabe ist dasselbe README in ihrer Sprache; es ändern sich nur Schriften, Grade und die Sprache des Dokuments. Chinesisch und Japanisch setzen Noto Serif und Noto Sans; Arabisch setzt Noto Naskh Arabic für den Text und IBM Plex Sans Arabic für die Überschriften und wird rechts gebunden. Ein arabisches README wird mit 0–9 getippt, deshalb lässt `numerals: 'latn'` die erzeugten Zahlen ihnen folgen. In chinesischem, japanischem oder arabischem Text steht ein Querverweis in eckigen Klammern, `[@tbl:power]`, weil ein `@` direkt nach einem Buchstaben nicht als Verweis gelesen wird.
+
+### 5 · Normalisieren, wenn der Text Ihnen gehört
+
+Die Syntax von GitHub taugt, solange das README auf GitHub lebt. Übernimmt das Buch, schreibt die Aktion **In Postext-Syntax umwandeln** im ⋯-Menü des Kapitels in der Sandbox (im Code `normalizeGfm(markdown, resources)`) das Kapitel in Postexts eigene Syntax um: Jede Tabelle und jedes Bild wird zu einer Zeile `::resource{id="table-1"}` mit ihrer Ressource im Ressourcen-Panel, ausdrückliche IDs wie `tbl:power` bleiben erhalten, und Referenzlinks und Autolinks werden zu Inline-Links. Die Trenner `---` bleiben, wie sie sind, denn sie sind bereits Postext-Syntax.
+
+## Varianten
+
+### Den Text lesen wie postext 1.118
+
+Mit `compat: 'none'` erscheinen Pipe-Tabellen, Linie und Referenzlinks als Text, und das Bild entfällt. Ein Buch, das vor 1.119 gespeichert wurde und etwas davon enthält, wird so geöffnet, damit sich seine Seiten nicht ändern.
+
+```diff
+   links,
++  markdown: { compat: 'none' },
+```
+
+### Am Trenner eine Leerzeile lassen
+
+Ein Abschnittswechsel kann auch nur Raum sein, eine bis zehn Zeilen. Anders als das Ornament entfällt eine Leerzeile oben auf einer Seite, wo man sie nicht sähe.
+
+```diff
+-const sectionBreak = { design: 'ornament', ornament: '* * *' };
++const sectionBreak = { design: 'space', lines: 1 };
+```
+
+### Die Adressen als Anmerkungen drucken
+
+Der Referenzlink und die Autolinks sind gewöhnliche Links, also behandelt `links.print` sie wie alle anderen: `'notes'` setzt jede Adresse in eine nummerierte Anmerkung am Fuß der Seite.
+
+```diff
+-const links = { print: 'inline', urlDisplay: 'short' };
++const links = { print: 'notes', urlDisplay: 'short', visibleUrls: 'note' };
+```
+
+## Häufige Fehler
+
+- Die Spaltenbreiten einer Pipe-Tabelle ergeben sich aus dem Text ihrer Zellen: Jede Spalte bekommt Platz für ihr längstes Wort und einen Teil ihrer längsten Zeile. Verlangt die Vorlage andere Proportionen, normalisieren Sie das Kapitel und setzen Sie `columnWidths` an der Ressource der Tabelle.

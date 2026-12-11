@@ -146,6 +146,7 @@ Conversion at `page.dpi` (default 300):
 | `footnotes` | FootnotesConfig | §19a | `[^id]` notes: placement, numbering, type, rule |
 | `crossRefs` | CrossRefsConfig | §19a2 | words of heading/anchor references, default style, label breaking (≥ 1.12) |
 | `citations` | CitationsConfig | §19a3 | CSL style, locale, markers, note mode, numbering, bibliography (≥ 1.12; needs postext-citeproc) |
+| `markdown` | MarkdownConfig | §19a5 | `{ compat: 'gfm' \| 'none' }` (≥ 1.119): read GitHub-flavoured Markdown (pipe tables, images on their own line, `---`, reference links, autolinks); `'gfm'` default, configurations stored under 23 whose text may hold them are pinned to `'none'` |
 | `links` | LinksConfig | §19a4 | what paper shows of an external link's address: nothing, `(address)` inline, or a footnote with the address and/or a QR code (≥ 1.65); `style`: link colour and underline per output (≥ 1.68) |
 | `index` | IndexConfig | §19b | what `:::index` prints: type, indents, separators, ranges, letter heads |
 | `cjk` | CjkConfig | §19c | Chinese, Japanese and Korean composition: region, line breaking, punctuation widths, Han–Latin space, character grid, upright digits, marks, ruby, warichu (postext ≥ 1.9); Japanese summary §19c2 (≥ 1.16) |
@@ -348,6 +349,7 @@ bodyText
 ├─ hangingIndent     boolean         false           indent all lines but the first
 ├─ plusUnderline     boolean         false           (≥ 1.72) `++…++` underlines, as `:underline[…]` does; when on, EVERY pair does (`i++ … ++j` too), `\+\+` is a literal pair, code never underlines. Off: `++` is text
 ├─ indentAfterHeading boolean        true            false = first paragraph after a heading unindented (classic book style)
+├─ sectionBreak      { design='space', lines=1, ornament='* * *' }   (≥ 1.119) what a thematic break (`---`, `***`, `___` on its own line) sets under markdown.compat 'gfm': 'space' = `lines` blank lines (1–10); 'ornament' = the `ornament` text on a centred line (no indent, no hyphenation; a rule is an ornament such as '———')
 ├─ blockquote        { color=#666666, italic=true (false in an Arabic-script document, ≥ 1.15), indent=0, firstLineIndent=<body's> }   how `> …` quotes are set (colour palette-linkable; indent = every line, first line counted from it)
 ├─ verse             { layout='auto', indentStep=0.5em, turnover='hang', hang=2em, turnoverMark='[', stanzaSpace=1, keepStanzas=0, tighten=true }   (≥ 1.23) defaults of `:::verse` poems set line by line; the fence's attributes of the same name win. layout 'bayt' = 1.22's centred single hemistichs for poems with no `||` (stored configs < 9 get it); stanzaSpace in lines of the poem's leading; tighten (≥ 1.24) = a line a little wider than the measure shrinks its word spaces down to minWordSpacing and stays on one line, only a line still too wide turns over (false = 1.23: every overlong line turns over; stored configs < 10 with a line-by-line poem get false)
 ├─ tabStops          TabStop[]       unset           (≥ 1.23, §4a) tab stops of every paragraph, list item and quotation; a paragraph style or a callout body that sets its own replaces them
@@ -2080,6 +2082,20 @@ links: {
 ```json
 "links": { "print": "notes", "show": "qr", "style": { "color": { "hex": "#1a5fb4", "model": "hex" }, "underline": "solid" } }
 ```
+
+## 19a5. `markdown` — MarkdownConfig (postext ≥ 1.119)
+
+```ts
+markdown: {
+  compat?: 'gfm' | 'none'; // 'gfm' (default): pipe tables, images alone on their line, thematic breaks,
+                           // reference links and autolinks are read (document-format.md §9.6);
+                           // 'none': the reading before 1.119 (tables and rules are text, images removed)
+}
+```
+
+Book-wide. Configurations stored under rules 22 or older whose chapters may hold one of these constructs (or whose
+chapters are unknown) are pinned to `'none'` on reading, so no stored book changes; a preset written today needs
+nothing. The design of a thematic break is `bodyText.sectionBreak` (§4). CLI: `--markdown gfm|none`.
 
 ## 19b. `index` — IndexConfig (postext ≥ 1.7)
 
