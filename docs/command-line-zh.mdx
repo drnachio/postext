@@ -405,6 +405,8 @@ postext build chapters/ --pdf book.pdf --watch
 
 如果某段文本包含当前字体缺少的字符，系统会回退到其他字体绘制该字符。`postext check` 会扫描每个已加载字体的 `cmap` 表，按字体在全书范围内汇总报告一次 `glyphFallback` 警告；使用 `--json` 时，警告的 `data` 字段会列出缺失字符及其出现次数。
 
+文字由 HarfBuzz 从字体文件测量，与沙盒和任何浏览器相同，因此同一本书在 macOS、Linux、Windows 和浏览器中都会在相同的位置断行。1.117 及以前的版本中，命令行用 Skia 测量，其宽度在不同操作系统之间略有差异；设置 `POSTEXT_MEASURE=skia` 即可恢复这种测量方式，对比两者的结果。
+
 下载缓存默认位于 `~/.cache/postext`（Windows 上为 `%LOCALAPPDATA%\postext\cache`），可通过环境变量 `POSTEXT_CACHE_DIR` 或 `--cache-dir` 更改；`--offline` 会禁止一切网络请求。若某个字体族在所有位置都找不到，`postext` 会以其原名借用 EB Garamond 进行排版（保持图像与 PDF 版面一致）并报出 `missingFont` 警告。随时运行 `postext info` 即可核实每个字体族的实际来源。
 
 若文件包未附带某款商业授权字体，可以在清单 `fonts` 项中为其指定一个度量相近的开放字体族作为 `fallback`（自 postext 1.42 起）。`postext` 按上述顺序查找该替代字体族，并将对应的字重与倾斜字面以原授权字体族名称嵌入排版与 PDF——不仅版面高度接近原设计，也不会触发 `missingFont` 警告。若文件包中只自带了部分字面（例如仅有正体），则仅缺失的倾斜字面从 `fallback` 中补齐。
@@ -489,7 +491,7 @@ let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 
 ## 构建方式
 
-命令行工具位于[项目仓库](https://github.com/drnachio/postext/tree/main/packages/postext-cli)的 `postext-cli` 包中。它使用 [Bun](https://bun.sh) 将排版引擎与全部导出器一同打包编译为各平台单文件原生可执行程序，并借助 [Skia](https://skia.org)（通过 `@napi-rs/canvas`）完成文字测量与页面绘制——与沙盒中浏览器 Canvas 机制同源。当 SVG 中嵌入了位图（如 `pdftocairo -svg` 从 PDF 截取的图形中包含的 PNG 或 JPEG data URI）时，由于 Skia 的 SVG 渲染器会漏掉这类图像，系统会自动交由 [resvg](https://github.com/linebender/resvg) 渲染。每次发版时，CI 会在 Linux、Alpine、macOS 与 Windows 上完整构建并实测所有二进制包，随附至 GitHub Release，同时向 npm 发布 `postext-cli` 主包及各平台子包 `postext-cli-<system>`。
+命令行工具位于[项目仓库](https://github.com/drnachio/postext/tree/main/packages/postext-cli)的 `postext-cli` 包中。它使用 [Bun](https://bun.sh) 将排版引擎与全部导出器一同打包编译为各平台单文件原生可执行程序，文字与沙盒一样由 HarfBuzz 依据字体文件测量，页面则由 [Skia](https://skia.org)（通过 `@napi-rs/canvas`）绘制。当 SVG 中嵌入了位图（如 `pdftocairo -svg` 从 PDF 截取的图形中包含的 PNG 或 JPEG data URI）时，由于 Skia 的 SVG 渲染器会漏掉这类图像，系统会自动交由 [resvg](https://github.com/linebender/resvg) 渲染。每次发版时，CI 会在 Linux、Alpine、macOS 与 Windows 上完整构建并实测所有二进制包，随附至 GitHub Release，同时向 npm 发布 `postext-cli` 主包及各平台子包 `postext-cli-<system>`。
 
 在本地仓库副本中源码运行或打包：
 
@@ -508,4 +510,4 @@ pnpm --filter postext-cli build:bin --current
 - **HTML 布局模式**：`postext html` 导出的是按屏幕尺寸等比缩放的固定印刷版面；而沙盒的 HTML 预览标签页会根据浏览器窗口宽度动态重排正文。
 - **按章局部排版**（`--chapters`）：命令行仅渲染部分章节时，页码会从所选章节的第一页重新开始计算；沙盒则始终保持整本书的连续页码。
 - **字体来源完全隔离**：命令行只读取图书自带字体、`--font-dir` 目录、内置字体、Google Fonts 与 Fontsource，绝不读取操作系统本机安装的字体，以此确保同一本书在任何机器上排版结果完全一致。
-- **成形语言差异**（`shapingLanguage`）：在浏览器中，Postext 默认按文档自身语言进行 OpenType 字体塑形（`bodyText.shapingLanguage: 'document'`，自 postext 1.30 起为默认值）。由于 Skia 的画布目前会忽略塑形语言参数，仅按字体默认语言塑形，因此命令行无论配置如何，实际上均等效于 `shapingLanguage: 'host'`，其生成的 PDF 与图像也严格与该测量结果一致。若字体针对特定语言备有专属替代字形（例如加泰罗尼亚语的 `l·l`、土耳其语的 `fi`，或英文书中混排中文字体的特定区域数字），在命令行中会以字体默认字形渲染；在少数 `'document'` 测宽不同的语境下（如行末断词片段、从右向左单词或设计槽位文本），断行位置也可能与沙盒略有出入。
+- **成形语言差异**（`shapingLanguage`）：命令行与沙盒和浏览器一样，按书稿指定的语言进行塑形（`bodyText.shapingLanguage: 'document'`，自 postext 1.30 起为默认值），因此断行位置和 PDF 都与沙盒一致。页面图像由 Skia 绘制，而 Skia 会忽略语言：若字体为某种语言备有专属字形（例如加泰罗尼亚语的 `l·l`、土耳其语的 `fi`，或英文书中混排中文字体的特定区域数字），图像会在按该语言字形测量的位置上绘制字体的默认字形。1.118 及以前的版本中，命令行对每本书都使用 `shapingLanguage: 'host'` 排版；设置 `POSTEXT_MEASURE=skia` 后仍是如此。

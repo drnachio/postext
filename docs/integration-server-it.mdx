@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integrazione: server e pipeline',
   sidebarTitle: 'Server e pipeline',
-  description: 'Eseguire Postext fuori dal browser: impaginare capitoli in Node con @napi-rs/canvas, generare bozze annotate e overlay SVG, esportare PDF, EPUB, Word e InDesign, automatizzare le build con la CLI (--json, Python, Rust) e riunire pacchetti.',
+  description: 'Eseguire Postext fuori dal browser: impaginare capitoli in Node, misurati dai file dei font con HarfBuzz, generare bozze annotate e overlay SVG, esportare PDF, EPUB, Word e InDesign, automatizzare le build con la CLI (--json, Python, Rust) e riunire pacchetti.',
   lang: 'it',
   lastUpdated: '2026-12-10',
   readingTime: '18 min',
   order: 67,
   parent: 'integration',
-  plainSummary: "Questa guida è pensata per chi vuole eseguire Postext su un server o in una pipeline automatica invece che nel browser. Ti mostra come impaginare i capitoli in Node con Skia, salvare le immagini delle pagine con sopra le annotazioni editoriali e generare PDF per la stampa, EPUB, file Word e pacchetti InDesign dalla stessa impaginazione. Spiega inoltre come automatizzare verifiche ed esportazioni con il programma a riga di comando postext e i suoi wrapper per Python e Rust. Infine, vedrai come bloccare automaticamente una build quando emergono problemi di impaginazione o preflight e come riunire capitoli lavorati separatamente.",
+  plainSummary: "Questa guida è pensata per chi vuole eseguire Postext su un server o in una pipeline automatica invece che nel browser. Ti mostra come impaginare i capitoli in Node, salvare le immagini delle pagine con sopra le annotazioni editoriali e generare PDF per la stampa, EPUB, file Word e pacchetti InDesign dalla stessa impaginazione. Spiega inoltre come automatizzare verifiche ed esportazioni con il programma a riga di comando postext e i suoi wrapper per Python e Rust. Infine, vedrai come bloccare automaticamente una build quando emergono problemi di impaginazione o preflight e come riunire capitoli lavorati separatamente.",
 };
 
 # Server e pipeline
@@ -18,7 +18,7 @@ export const metadata = {
 
 Puoi eseguire Postext fuori dal browser in due modi:
 
-- **I pacchetti JavaScript in Node (o in Bun e Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` e `postext-idml` funzionano tutti senza browser, purché tu fornisca al motore un canvas per misurare i glifi. Uno script lato server può leggere i testi dal tuo database, impaginare i capitoli e produrre ciò che serve: immagini di pagina annotate, PDF o rapporti di qualità personalizzati.
+- **I pacchetti JavaScript in Node (o in Bun e Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` e `postext-idml` funzionano tutti senza browser, una volta chiamata `measureWithFontFiles()`, che misura il testo dai file dei font con HarfBuzz. Uno script lato server può leggere i testi dal tuo database, impaginare i capitoli e produrre ciò che serve: immagini di pagina annotate, PDF o rapporti di qualità personalizzati.
 - **La riga di comando `postext`.** Un eseguibile autonomo per ciascun sistema operativo, che racchiude il motore di impaginazione, tutti gli esportatori, il renderer di pagina e i font predefiniti. Accetta un pacchetto `.postext`, la cartella di un libro oppure file Markdown sciolti; produce PDF, HTML, EPUB, immagini di pagina, Word e IDML; verifica il libro ed emette un rapporto strutturato in JSON. I pacchetti ufficiali per Python e Rust pilotano questo stesso eseguibile.
 
 <table>
@@ -57,10 +57,25 @@ Entrambi gli approcci utilizzano lo stesso identico motore di impaginazione dell
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Postext misura il testo su un `OffscreenCanvas`. Poiché Node non ne mette uno a disposizione in modo nativo, devi fornirgliene uno prima della prima impaginazione usando `@napi-rs/canvas`, lo stesso renderer basato su Skia impiegato dalla riga di comando (versione 1.0.13 in `postext` 1.112.0):
+Postext misura il testo dai file dei font con HarfBuzz, la stessa misurazione usata dal browser, dal worker di impaginazione e dalla riga di comando, così un capitolo va a capo negli stessi punti su qualunque macchina. Node non ha un canvas, quindi chiama una volta `measureWithFontFiles()` di `postext/shaping` prima della prima impaginazione: carica il binario WebAssembly di HarfBuzz, distribuito accanto al modulo, e mette al suo posto un canvas che si limita a misurare. Poi passagli i font. `loadBundleFonts(bundle)` gli consegna quelli di un pacchetto; per altri file, chiama `noteMeasuredFace(family, weight, style, bytes)` con i byte TrueType o OpenType (decomprimi prima i `.woff2` con `decompressWoff2`, anch’essa di `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+Una famiglia senza file viene composta a mezzo em per carattere, e `measureWithFontFiles` emette un avviso una sola volta per ciascuna di queste famiglie (passa `onUnmeasuredFont` per raccoglierle). Gli [stili delle cifre](/it/docs/configuration-fonts-colors-viewers#stili-delle-cifre) usano famiglie con suffisso di funzionalità come `EB Garamond@onum`; vengono misurate con i file della famiglia di base applicando quelle funzionalità, e `loadBundleFonts` annota quelle usate dalla configurazione del pacchetto.
+
+**Disegnare le pagine.** Le immagini delle pagine richiedono ancora un canvas. Installa `@napi-rs/canvas`, il renderer Skia con cui disegna la riga di comando, e applica il polyfill di `OffscreenCanvas` prima di chiamare `measureWithFontFiles()`. A quel punto `measureWithFontFiles()` misura attraverso il contesto di quel canvas invece di mettere il proprio, e gli a capo restano gli stessi:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-Il motore crea il proprio contesto di misura solo al primo calcolo: questo polyfill deve quindi essere eseguito prima della prima chiamata a `buildDocument`, ma non è necessario che preceda gli `import`.
+Skia disegna soltanto i font registrati con `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`. Registra ogni famiglia usata nelle pagine. Questi dettagli cambiano i glifi che Skia disegna, non gli a capo:
 
-**Registrare i font.** Skia misura soltanto i caratteri registrati presso di lui con `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`. Registra ogni famiglia richiamata dalla configurazione usando lo stesso nome di famiglia, tenendo presenti alcune particolarità di Skia:
-
-- Skia legge file TrueType (`.ttf`) e OpenType (`.otf`). Se il libro contiene font WOFF2, decomprimili prima con `decompressWoff2` di `postext-pdf`.
-- Per impostazione predefinita, `@napi-rs/canvas` carica anche i font installati sul sistema operativo, a meno che la variabile d’ambiente `DISABLE_SYSTEM_FONTS_LOAD` non sia impostata al momento dell’importazione. La riga di comando la imposta sempre, così la composizione delle righe rimane identica su qualunque macchina. Fai lo stesso nei tuoi script (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): se dimentichi di registrare una famiglia, meglio vederla subito sostituita da un carattere di ripiego evidente che dipendere per caso dai font installati su un server.
-- Skia legge il peso e l’inclinazione direttamente dalle tabelle interne del file del font, mentre i browser si fidano delle dichiarazioni `@font-face`. Un file i cui flag interni contraddicono lo stile dichiarato finisce nello slot sbagliato. La riga di comando corregge al volo queste intestazioni; in uno script Node personalizzato devi fornire file con metadati coerenti.
-- Nelle forme abbreviate CSS dei font, Skia riconosce il peso solo quando è un multiplo di 100. Pesi intermedi come `450` o `550` vengono misurati in modo impreciso da uno script Node semplice (la riga di comando li normalizza prima di passarli a Skia).
-- Uno [stile delle cifre](/it/docs/configuration-fonts-colors-viewers#stili-delle-cifre) compone il testo con una famiglia dotata di suffisso di funzionalità (`EB Garamond@onum`). Poiché Skia non applica le funzionalità OpenType durante la misura su canvas, genera una copia del font con quelle caratteristiche fissate usando `freezeFontFeatures(bytes, features)` e registrala esattamente con quel nome di famiglia.
+- Skia legge file TrueType (`.ttf`) e OpenType (`.otf`). Se il libro contiene font WOFF2, decomprimili prima con `decompressWoff2`.
+- Per impostazione predefinita, `@napi-rs/canvas` carica anche i font installati sul sistema operativo, a meno che la variabile d’ambiente `DISABLE_SYSTEM_FONTS_LOAD` non sia impostata al momento dell’importazione. La riga di comando la imposta sempre; fai lo stesso nei tuoi script (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), così un font che manca dal pacchetto si vede subito come un carattere di ripiego evidente, invece di dipendere da quello che un server ha installato per caso.
+- Skia legge il peso e l’inclinazione dalle tabelle interne del file del font, mentre i browser si fidano delle dichiarazioni `@font-face`. Un file i cui flag interni contraddicono lo stile dichiarato finisce nello slot sbagliato. La riga di comando corregge queste intestazioni; nel tuo script devi fornire file di font con metadati coerenti.
+- Skia non applica le funzionalità OpenType quando disegna testo su canvas. Per una famiglia con funzionalità come `EB Garamond@onum`, genera un font con quelle funzionalità già incorporate usando `freezeFontFeatures(bytes, features)` e registralo esattamente con quel nome di famiglia.
 
 **Registrare le immagini.** Il renderer su canvas disegna ogni figura recuperando l’immagine decodificata e registrata per il suo `fileId`. Decodifica ciascun file con `loadImage` di `@napi-rs/canvas` e registralo tramite `registerResourceImage(fileId, image, { vector })`. Un’immagine priva di registrazione viene disegnata come segnaposto ed emette un avviso `missingImage` attraverso `onWarning`. Se il libro è impostato per la stampa a un solo inchiostro, `diagramInkHex(config)` (in `postext/bundle`) restituisce il colore esadecimale dell’inchiostro — oppure `null` quando la modalità monocromatica è disattivata — così puoi ricolorare il sorgente di ogni SVG con `applySingleInkToSvg(svgText, ink)` prima di decodificarlo, replicando il comportamento della CLI. Tieni presente che il renderer SVG di Skia differisce leggermente da quello di un browser (e la CLI applica alcuni accorgimenti per colmare le differenze): per libri ricchi di figure SVG, confronta sempre una pagina con `postext image` prima di affidarti a uno script Node autonomo.
 
-**Differenze rispetto al browser.** `renderPage` crea un elemento `<canvas>` tramite `document.createElement`; in Node alloca un canvas Skia e passalo invece a `renderPageToCanvas`. Allo stesso modo, `loadBundleFonts` e `registerBundleImages` si appoggiano alle API del browser: in Node registra manualmente i font e le immagini del pacchetto in Skia come mostrato sopra. `prepareFonts` fuori dal browser non fa nulla e segnala immediatamente tutti i font come caricati. Infine, un server non ha un’interfaccia utente da mantenere reattiva: non serve avviare un worker di impaginazione, puoi chiamare direttamente `buildDocument`.
+**Differenze rispetto al browser.** `renderPage` crea un elemento `<canvas>` tramite `document.createElement`; in Node alloca un canvas Skia e passalo invece a `renderPageToCanvas`. In Node, `loadBundleFonts` si limita a passare i font del pacchetto al modulo di misura, e `registerBundleImages` si appoggia alle API del browser: registra tu i font e le immagini del pacchetto in Skia, come mostrato sopra. `prepareFonts` fuori dal browser non fa nulla e segnala immediatamente tutti i font come caricati. Infine, un server non ha un’interfaccia utente da mantenere reattiva: non serve avviare un worker di impaginazione, puoi chiamare direttamente `buildDocument`.
 
 **Un singolo capitolo o l’intero libro.** `buildDocument({ markdown, resources }, config)` impagina un capitolo isolato, numerando le pagine da 1 e azzerando tutti i contatori. `buildBundle(bundle)` impagina invece i capitoli in sequenza — trascinando numeri di pagina, contatori di titoli e figure e parità di bianca e volta — e restituisce un documento per ciascun capitolo. Usa `buildBundle` ogni volta che le bozze devono mostrare la numerazione reale del libro finito. Da riga di comando, l’opzione `--chapters` impagina i capitoli singolarmente, proprio come `buildDocument`.
 
@@ -102,13 +114,13 @@ Lo script seguente apre un pacchetto `.postext` e un file JSON con i segni salva
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. Polyfill di OffscreenCanvas prima della prima impaginazione.
+// 1. Polyfill di OffscreenCanvas per disegnare, poi misura dai file dei font.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. Carica il pacchetto e registra font e immagini in Skia.
+// 2. Carica il pacchetto: i font vanno al modulo di misura e a Skia, le immagini a Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

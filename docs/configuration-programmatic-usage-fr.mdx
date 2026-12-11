@@ -42,8 +42,6 @@ Tous les paquets Postext sont publiés simultanément sur npm et sur [JSR](https
   </tbody>
 </table>
 
-Tous les paquets sont publiés avec la version du moteur : les pièces d'un projet portent donc le même numéro. `postext` 1.118.0 va avec `postext-pdf` 1.118.0, `postext-epub` 1.118.0 et les autres. Chaque bibliothèque déclare cette version du moteur comme dépendance *peer*, et le gestionnaire de paquets prévient quand elles ne concordent pas.
-
 ```bash
 # Depuis npm
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 Si vous installez depuis JSR, adaptez les chemins d’importation en conséquence : `import { buildDocument } from '@postext/postext'`, et `@postext/postext/worker` au lieu de `postext/worker`. Par souci de concision, les exemples de cette documentation s’appuient sur les noms npm. Notez enfin que les profils ICC (`postext/icc/*`) ne sont distribués que sur npm.
 
 - **Citations bibliographiques avec npm et Bun via JSR.** `npx jsr add` et `bunx jsr add` installent `@postext/postext` comme alias de `@jsr/postext__postext`, paquet dont `@postext/citeproc` dépend également, ce qui peut dupliquer le moteur en mémoire. Comme `@postext/citeproc/register` s’enregistre auprès de l’instance importée par citeproc, un document composé avec l’autre copie conserverait des citations non mises en forme. Dans ce cas, importez directement le moteur sous le nom `@jsr/postext__postext`. Deno et pnpm n’installent qu’une seule copie et ne demandent aucune précaution particulière.
-- **Exécution hors du navigateur.** Le moteur mesure la chasse et les lignes sur un `OffscreenCanvas`. Node, Bun et Deno n’en proposant pas nativement, fournissez-leur une implémentation compatible — par exemple celle de `@napi-rs/canvas` — et enregistrez les fontes de l’ouvrage avant la première composition :
+- **Exécution hors du navigateur.** Postext mesure le texte d’après les fichiers de police avec HarfBuzz. Node, Bun et Deno n’ont pas de canvas : appelez une fois `measureWithFontFiles()` de `postext/shaping` avant la première composition, puis transmettez-lui les polices de l’ouvrage, avec `loadBundleFonts(bundle)` pour un paquet ou `noteMeasuredFace` pour des fichiers isolés (voir [Serveur et chaînes de traitement](/fr/docs/integration-server#node)) :
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 Bien que `postext-folio` puisse être importé sous Node sans erreur, la visionneuse 3D elle-même requiert un navigateur pour s’afficher.
@@ -640,6 +632,16 @@ Trois fonctions interrogent directement la carte des sources inscrite dans le VD
 
 En complément, `composedPagePaintKey(page)` indique si une page composée peint un contenu identique à son rendu précédent. Le détail des types de source, des identifiants et de la recomposition incrémentale des pages composées est exposé dans [Pages composées › Carte des sources](/fr/docs/composed-pages#carte-des-sources).
 
+### Comment le texte est mesuré
+
+Postext mesure chaque mot d’après le fichier de sa fonte avec HarfBuzz, compilé en WebAssembly, de la même façon dans la page, dans un worker de mise en page, sous Node et en ligne de commande. Un ouvrage se coupe donc en lignes identiques dans tous les navigateurs et sur tous les systèmes d’exploitation. Jusqu’à la version 1.118, le canvas du navigateur mesurait dans la page et dans le worker, et la ligne de commande mesurait avec Skia ; chacun employait son propre moteur de polices, si bien qu’une ligne pouvait se couper un mot plus tôt sur une machine que sur une autre.
+
+- **Le moteur a besoin du fichier de chaque fonte.** `prepareFonts`, `buildDocumentWithFonts` et `withLoadedFonts` lui transmettent tous les fichiers qu’ils trouvent : ceux que renvoie votre `resolve`, ceux enregistrés avec `registerFontBytes` ou `registerFontUrl`, les fontes d’un paquet (`loadBundleFonts`) et les règles `@font-face` de la page elle-même lorsque la feuille de style est lisible (une feuille servie depuis une autre origine sans CORS ne l’est pas). Une fonte ajoutée seulement comme `FontFace` construite en script ne fournit aucun fichier au moteur : enregistrez aussi ses octets ou son URL.
+- **Une fonte sans fichier** reste mesurée par le canvas et figure dans `measuredByCanvas` du rapport. Ses lignes peuvent varier d’un navigateur à l’autre.
+- **`buildDocument` seul** mesure selon ce qu’a mis en place le dernier de ces appels. S’il est appelé avant tous ces appels, il mesure avec le canvas.
+- **Le binaire de HarfBuzz** (`harfbuzz.wasm`, 440 Ko) se charge une seule fois : d’abord depuis l’emplacement du module `postext/shaping`, puis depuis la version publiée de harfbuzzjs sur jsDelivr. Passez `harfbuzzWasm` (une URL ou les octets) pour le charger ailleurs. S’il ne peut pas se charger, la page mesure avec le canvas et en indique la raison dans la console.
+- **`measure: 'canvas'`** (option de `prepareFonts`, `buildDocumentWithFonts`, `loadBundleFonts` et `createLayoutWorker`) conserve le canvas du navigateur, comme jusqu’à la version 1.118. Elle reste disponible pendant une version encore.
+
 ### Charger les polices avant la mise en page
 
 Le moteur mesure la chasse de chaque caractère à l’aide des fontes effectivement disponibles au moment où la composition s’exécute. Avant la première passe, `prepareFonts` charge toutes les fontes qu’exigent la configuration et le manuscrit — texte courant, titres, listes, en-têtes et corps des encadrés, tableaux, textes de maquette, titres courants, table des matières, code et lettrage de bande dessinée — dans chaque graisse et chaque style requis (y compris les quatre variantes de la famille du texte courant, puisque `**` et `*` y appellent le gras et l’italique). Chaque police n’est chargée que pour les caractères réellement employés dans l’ouvrage : une famille découpée en tranches `unicode-range` (latin étendu, grec, arabe ou tranches CJK de Google Fonts et Fontsource) ne télécharge ainsi que les fichiers nécessaires au texte.
@@ -852,7 +854,7 @@ Le `VDTDocument` retourné par `build(...)` alimente directement tous les moteur
 - **Un thread principal toujours disponible.** L’analyse Markdown, la mesure typographique et toutes les passes de placement s’exécutent en arrière-plan. Le thread principal ne reçoit que le `VDTDocument` achevé.
 - **Annulation immédiate (« la dernière l’emporte »).** `build(content, config, { signal })` transmet votre `AbortSignal` au worker. Annuler une construction lève une `AbortError` côté interface ; dans le worker, la chaîne lève une `BuildCancelledError` au point de contrôle suivant (un par bloc) et stoppe aussitôt le calcul.
 - **Cache de mesures persistant par worker.** Le worker conserve un `MeasurementCache` tout au long de son cycle de vie. Les passes successives partageant police, texte et justification réutilisent directement les lignes déjà mesurées : saisir un caractère dans un long ouvrage ne remesure que les paragraphes réellement modifiés.
-- **Des métriques identiques au thread principal.** Les fontes sont transférées sous forme d’`ArrayBuffer` et déclarées via `new FontFace(...)` dans le `FontFaceSet` interne du worker. Comme les mesures reposent sur les mêmes primitives canvas que sur la page, les coupures de ligne et hauteurs de colonne coïncident au pixel près.
+- **Des métriques identiques au thread principal.** Les fontes sont transférées sous forme d’`ArrayBuffer` et déclarées via `new FontFace(...)` dans le `FontFaceSet` interne du worker. Comme le worker mesure d’après ces mêmes fichiers de police avec HarfBuzz, à l’instar du thread principal, les coupures de ligne et hauteurs de colonne coïncident au pixel près.
 - **Cache des formules préservé entre les passes.** Le moteur mathématique maintient un cache de rastérisation indexé par contenu en parallèle du cache par référence : sans cela, la sérialisation d’un `MathRender` à la frontière du worker invaliderait le cache à chaque construction.
 - **Un rendu typographique fidèle à la langue du document.** Un canvas créé dans un worker n’hérite d’aucune balise de langue HTML, alors qu’une fonte OpenType peut sélectionner des glyphes différents selon la langue. Le moteur applique donc systématiquement la langue du livre (`locale`) sur chaque contexte de mesure, dans le worker comme sur la page : `build()` produit ainsi des césures et des ligatures identiques à `buildDocument` dans toutes les langues ([`bodyText.shapingLanguage: 'document'`](/fr/docs/configuration-text#texte-courant), valeur par défaut depuis postext 1.30). Avec l’ancien mode `'host'` (conservé pour les configurations antérieures à 1.30), un worker mesurait sans langue tandis que la page utilisait la sienne, comme jusqu’à postext 1.28.
 
@@ -861,6 +863,7 @@ Le `VDTDocument` retourné par `build(...)` alimente directement tous les moteur
 Le client worker est exposé par le sous-chemin `postext/worker` et tient en quelques primitives :
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`** : démarre un worker dédié (ou encapsule un worker existant via `opts.worker`, ou charge le script situé à `opts.url`) et renvoie un handle typé. Voir [Charger le worker depuis un CDN](#charger-le-worker-depuis-un-cdn).
+  - `opts.measure` : `'harfbuzz'` (valeur par défaut) mesure d’après les fichiers de police envoyés avec `registerFonts`, comme décrit dans [Comment le texte est mesuré](#comment-le-texte-est-mesuré) ; `'canvas'` mesure avec le canvas du worker, comme jusqu’à la version 1.118. `opts.harfbuzzWasm` indique où se trouve le binaire de HarfBuzz. Les statistiques de chaque compilation rapportent `measure` et, dans `measuredByCanvas`, les familles dépourvues de fichier.
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** : transfère les octets des polices au worker. Les tampons étant transférés par propriété, conservez une copie sur le thread principal si vous devez les réexpédier plus tard.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** : supprime du worker les fontes des familles indiquées, afin qu’un futur `registerFonts` soit bien pris en compte au lieu d’être ignoré au profit des fontes déjà en mémoire.
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** : lance la composition, avec `options` acceptant `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Les requêtes sont traitées séquentiellement dans l’ordre d’arrivée ; l’annulation de `signal` stoppe la tâche en cours ou la retire de la file. `onProgress({ pass, blocks, totalBlocks, pages })` suit l’avancement du placement ; `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` fournit les temps par passe, les bandes réutilisées sous `tapesKey` (`tapes`) et les pages transmises par correctif incrémental (`pagesSent`). `resourcesKey` identifie `content.resources` par empreinte afin de ne transférer la liste qu’une fois ; `cacheKey` identifie l’ensemble de la requête pour servir directement le résultat depuis les derniers documents en cache ; enfin, `tapesKey` désigne le chapitre en cours d’édition afin de le recomposer à partir de sa construction précédente ([Refaire la mise en page](/fr/docs/architecture#refaire-la-mise-en-page)).

@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-Todos os pontos de entrada funcionam no navegador. Além disso, `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` e `postext-viewer/markdown` rodam também em Node, Bun e Deno quando combinados com uma implementação de `OffscreenCanvas` como `@napi-rs/canvas` — permitindo que um servidor gere imagens de página com anotações ou PDFs de prova comentados (veja [Servidor e pipelines](/pt/docs/integration-server)).
+Todos os pontos de entrada funcionam no navegador. Além disso, `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` e `postext-viewer/markdown` rodam também em Node, Bun e Deno, onde o texto é medido a partir dos arquivos de fonte com `measureWithFontFiles` (de `postext/shaping`); combinados com uma implementação de `OffscreenCanvas` como `@napi-rs/canvas`, permitem ainda que um servidor gere imagens de página com anotações ou PDFs de prova comentados (veja [Servidor e pipelines](/pt/docs/integration-server)).
 
 ## O que fica a cargo do sistema
 

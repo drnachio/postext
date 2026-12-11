@@ -42,8 +42,6 @@ Postext veröffentlicht identischen Code und gleiche Versionsnummern sowohl auf 
   </tbody>
 </table>
 
-Jedes Paket erscheint mit der Version der Engine, die Teile eines Projekts tragen also dieselbe Nummer: `postext` 1.118.0 gehört zu `postext-pdf` 1.118.0, `postext-epub` 1.118.0 und den übrigen. Jede Bibliothek nennt diese Engine-Version als Peer-Abhängigkeit, und der Paketmanager warnt, wenn sie nicht übereinstimmen.
-
 ```bash
 # Von npm
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 Bei der Installation über JSR importieren Sie die Module unter ihren JSR-Paketnamen: `import { buildDocument } from '@postext/postext'`, und aus `postext/worker` wird `@postext/postext/worker`. Die Beispiele dieser Dokumentation verwenden durchgehend die npm-Namen. Bitte beachten Sie, dass die ICC-Farbprofile (`postext/icc/*`) ausschließlich auf npm verfügbar sind.
 
 - **Zitation mit npm und Bun.** Die Befehle `npx jsr add` und `bunx jsr add` legen `@postext/postext` als Alias für `@jsr/postext__postext` an. Da `@postext/citeproc` ebenfalls von `@jsr/postext__postext` abhängt, können npm und Bun zwei getrennte Kopien der Engine installieren. In diesem Fall registriert `@postext/citeproc/register` die Zitier-Engine nur in der Kopie von citeproc, sodass Zitate in Dokumenten der anderen Kopie unformatiert bleiben. Importieren Sie die Engine unter npm oder Bun deshalb direkt als `@jsr/postext__postext`. Deno und pnpm führen die Pakete automatisch zusammen und benötigen diesen Umweg nicht.
-- **Betrieb außerhalb des Browsers.** Die Engine misst Text auf einem `OffscreenCanvas`. Node, Bun und Deno bringen kein eingebautes `OffscreenCanvas` mit – stellen Sie daher vor dem ersten Satz eine Implementierung wie `@napi-rs/canvas` bereit und registrieren Sie sämtliche Schriften, in denen Ihr Buch gesetzt wird:
+- **Betrieb außerhalb des Browsers.** Postext misst Text mit HarfBuzz aus den Schriftdateien. Node, Bun und Deno haben kein Canvas: Rufen Sie vor dem ersten Satz einmal `measureWithFontFiles()` aus `postext/shaping` auf und übergeben Sie danach die Schriften Ihres Buchs, mit `loadBundleFonts(bundle)` für ein Bundle oder mit `noteMeasuredFace` für einzelne Dateien (siehe [Server und Pipelines](/de/docs/integration-server#node)):
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 Sie können `postext-folio` problemlos in Node importieren; der 3D-Buchbetrachter selbst setzt für das Rendering allerdings einen Browser voraus.
@@ -635,6 +627,16 @@ Nach dem Satz erlauben drei Abfragefunktionen Editoren, Inspektoren und Quellcod
 
 Alle drei Funktionen lesen ausschließlich Metadaten, die der Satz im VDT vermerkt hat. Für inkrementelles Neuzeichnen prüft `composedPagePaintKey(page)`, ob sich das visuelle Ergebnis einer zusammengesetzten Seite seit dem vorigen Durchlauf geändert hat. Die vollständige Übersicht der Quellenarten, IDs und Teilneuberechnungen finden Sie unter [Zusammengesetzte Seiten › Quellenzuordnung](/de/docs/composed-pages#quellenzuordnung).
 
+### Wie Text gemessen wird
+
+Postext misst jedes Wort mit HarfBuzz (nach WebAssembly kompiliert) aus der Schriftdatei seines Schnitts, und zwar auf der Seite, in einem Layout-Worker, in Node und in der Kommandozeile auf dieselbe Weise. Ein Buch bricht deshalb in jedem Browser und auf jedem Betriebssystem in dieselben Zeilen. Bis Version 1.118 maß auf der Seite und im Worker das Canvas des Browsers, und die Kommandozeile maß mit Skia; jedes nutzte seine eigene Schrift-Engine, sodass eine Zeile auf einem Rechner ein Wort früher umbrechen konnte als auf einem anderen.
+
+- **Die Engine braucht die Datei jedes Schnitts.** `prepareFonts`, `buildDocumentWithFonts` und `withLoadedFonts` übergeben ihr alle Dateien, die sie finden: die Dateien, die Ihr `resolve` liefert, die mit `registerFontBytes` oder `registerFontUrl` registrierten, die Schnitte eines Bundles (`loadBundleFonts`) und die `@font-face`-Regeln der Seite selbst, sofern sich das Stylesheet lesen lässt (ein Stylesheet von einem anderen Ursprung ohne CORS lässt sich nicht lesen). Ein Schnitt, der nur als per Skript erzeugtes `FontFace` hinzugefügt wurde, liefert der Engine keine Datei; registrieren Sie daher zusätzlich seine Bytes oder seine URL.
+- **Ein Schnitt ohne Datei** wird weiterhin vom Canvas gemessen und im Bericht unter `measuredByCanvas` aufgeführt. Seine Zeilen können von Browser zu Browser abweichen.
+- **`buildDocument` allein** misst so, wie es der letzte dieser Aufrufe eingerichtet hat. Wird es vor all diesen Aufrufen aufgerufen, misst es mit dem Canvas.
+- **Das HarfBuzz-Binary** (`harfbuzz.wasm`, 440 KB) wird einmal geladen: zuerst aus dem Verzeichnis des Moduls `postext/shaping`, danach aus dem harfbuzzjs-Release auf jsDelivr. Mit `harfbuzzWasm` (eine URL oder die Bytes) laden Sie es von anderswo. Lässt es sich nicht laden, misst die Seite mit dem Canvas und nennt den Grund in der Konsole.
+- **`measure: 'canvas'`** (eine Option von `prepareFonts`, `buildDocumentWithFonts`, `loadBundleFonts` und `createLayoutWorker`) behält das Browser-Canvas bei, wie bis Version 1.118. Sie bleibt noch für ein Release erhalten.
+
 ### Schriften vor dem Layout laden
 
 Ein verlässlicher Umbruch setzt voraus, dass beim Start von `buildDocument` die exakten Dickten aller benötigten Schriftschnitte vorliegen. Ist eine Schrift beim Messen noch nicht fertig geladen, weicht Canvas stillschweigend auf eine Systemschrift aus – die Zeilenumbrüche stimmen nicht mehr.
@@ -848,7 +850,7 @@ Das von `build(...)` zurückgegebene `VDTDocument` speist direkt jeden nachgelag
 - **Reaktionsschneller Hauptthread.** Parsen, Textmessung und sämtliche Platzierungsdurchläufe laufen im Worker. Der Hauptthread wird erst aktiv, wenn das fertige `VDTDocument` eintrifft.
 - **Abbruch nach dem Prinzip „der letzte gewinnt“.** `build(content, config, { signal })` leitet ein `AbortSignal` direkt in den Worker weiter. Ein vorzeitiger Abbruch weist das Promise im Hauptthread mit `AbortError` zurück; im Worker wirft die Pipeline am nächsten Block-Prüfpunkt einen `BuildCancelledError` und hält sofort an.
 - **Durchgehender Mess-Cache.** Der Worker verwaltet über seine gesamte Lebensdauer einen einzigen `MeasurementCache`. Folge-Builds mit gleicher Schrift, gleichem Text und gleicher Spaltenbreite nutzen die gespeicherten Zeilenmessungen wieder – tippt jemand in einem langen Buch an einem Absatz, werden nur die tatsächlich geänderten Blöcke neu vermessen.
-- **Identische Metriken wie im Hauptthread.** Schriften gelangen als übertragbare `ArrayBuffer`s in den Worker und werden dort per `new FontFace(...)` im eigenen `FontFaceSet` des Workers angemeldet. Da der Worker dieselbe Canvas-Schrift-Engine nutzt, stimmen Zeilenumbrüche und Spaltenhöhen bis aufs Byte mit dem Hauptthread überein.
+- **Identische Metriken wie im Hauptthread.** Schriften gelangen als übertragbare `ArrayBuffer`s in den Worker und werden dort per `new FontFace(...)` im eigenen `FontFaceSet` des Workers angemeldet. Da der Worker wie der Hauptthread mit HarfBuzz aus genau diesen Schriftdateien misst, stimmen Zeilenumbrüche und Spaltenhöhen bis aufs Byte mit dem Hauptthread überein.
 - **Worker-sicherer Mathe-Raster-Cache.** Der Mathe-Renderer führt neben seinem identitätsbasierten Cache einen inhaltsbasierten Raster-Cache, sodass per Structured Clone über die Worker-Grenze kopierte `MathRender`-Objekte bei Neuaufbauten keine Cache-Treffer verlieren.
 - **Konsistente Shaping-Sprache über Threads hinweg.** Ein Worker-Canvas besitzt keine DOM-Seite, von der es eine Sprache erben könnte, doch OpenType-Schriften liefern je nach Sprache unterschiedliche Glyphenformen. Postext setzt daher die Dokumentsprache (`locale`) auf jedem Messkontext – im Worker wie auf der Seite –, sodass `build()` in jeder Sprache exakt dieselben Zeilen liefert wie `buildDocument` im Hauptthread ([`bodyText.shapingLanguage: 'document'`](/de/docs/configuration-text#fließtext), Standard seit postext 1.30). Vor 1.30 gespeicherte Konfigurationen behalten `'host'`, womit Worker ohne Seitensprache messen wie bis postext 1.28.
 
@@ -857,6 +859,7 @@ Das von `build(...)` zurückgegebene `VDTDocument` speist direkt jeden nachgelag
 Der Worker-Client liegt im Unterpfad `postext/worker` und bietet eine kompakte, typisierte API:
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`** – startet einen eigenen Worker (oder umhüllt einen bestehenden über `opts.worker` bzw. lädt das Einstiegsmodul unter `opts.url`) und gibt ein typisiertes Handle zurück. Siehe [Den Worker von einem CDN laden](#den-worker-von-einem-cdn-laden).
+  - `opts.measure`: `'harfbuzz'` (Standard) misst aus den Schriftdateien, die mit `registerFonts` übertragen wurden, wie unter [Wie Text gemessen wird](#wie-text-gemessen-wird) beschrieben; `'canvas'` misst mit dem Canvas des Workers, wie bis Version 1.118. `opts.harfbuzzWasm` gibt an, wo das HarfBuzz-Binary liegt. Die Statistiken jedes Builds melden `measure` und unter `measuredByCanvas` die Familien ohne Datei.
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** – überträgt Schriftbytes in den Worker. Da die `ArrayBuffer`-Objekte übertragen werden, sollten Sie im Hauptthread eine Kopie behalten, falls Sie sie später erneut senden müssen.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** – entfernt die registrierten Schnitte dieser Familien aus dem Worker, sodass ein nachfolgendes `registerFonts` sauber neu anlegt statt mit veralteten Einträgen abzugleichen.
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** – führt den Satz im Worker aus. `options` akzeptiert `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Aufträge laufen strikt der Reihe nach; ein Abbruch über `signal` stoppt einen laufenden Build oder entfernt ihn aus der Warteschlange.

@@ -42,8 +42,6 @@ Tots els paquets de Postext es publiquen simultàniament a npm i a [JSR](https:/
   </tbody>
 </table>
 
-Tots els paquets es publiquen amb la versió del motor, de manera que les peces d'un projecte coincideixen en número: `postext` 1.118.0 va amb `postext-pdf` 1.118.0, `postext-epub` 1.118.0 i la resta. Cada biblioteca declara aquesta versió del motor com a dependència *peer*, i el gestor de paquets avisa si no coincideixen.
-
 ```bash
 # Des d'npm
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 Si instal·les des de JSR, fes servir els noms d'importació de JSR: `import { buildDocument } from '@postext/postext'` i `@postext/postext/worker` en lloc de `postext/worker`. Els exemples d'aquesta guia utilitzen els noms d'npm. Tingues present que els perfils ICC (`postext/icc/*`) només es distribueixen a npm.
 
 - **Citacions amb npm i Bun**: `npx jsr add` i `bunx jsr add` instal·len `@postext/postext` com un àlies de `@jsr/postext__postext`, que és la dependència directa de `@postext/citeproc`, i això acaba generant dues còpies del motor en memòria. Com que `@postext/citeproc/register` registra el processador de citacions dins la còpia que fa servir citeproc, qualsevol document construït amb l'altra còpia deixarà les citacions sense format. En aquests dos entorns, importa el motor directament com `@jsr/postext__postext`. Deno i pnpm resolen una sola còpia i no requereixen cap ajust.
-- **Fora del navegador**: el motor mesura el text sobre un `OffscreenCanvas`. Com que Node, Bun i Deno no l'inclouen de sèrie, proporciona'n un abans de la primera composició —per exemple amb `@napi-rs/canvas`— i registra les fonts que farà servir el llibre:
+- **Fora del navegador**: Postext mesura el text a partir dels fitxers de font amb HarfBuzz. Node, Bun i Deno no tenen canvas: crida una vegada `measureWithFontFiles()` de `postext/shaping` abans de la primera composició i després passa-li les fonts del llibre, amb `loadBundleFonts(bundle)` per a un paquet o amb `noteMeasuredFace` per a fitxers solts (vegeu [Servidor i cadenes de processament](/ca/docs/integration-server#node)):
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 `postext-folio` es pot importar a Node sense error, però el visor 3D del llibre requereix un navegador per executar-se.
@@ -625,6 +617,16 @@ Consulta la pàgina de [Format del document](/ca/docs/document-format) per veure
 
 `sourceAt(doc, pageIndex, x, y, options?)` retorna el que mostra un punt d'una pàgina, de dins cap a fora, cada element amb el seu `id` estable, el seu `source` (un tram del Markdown, un punter JSON de la configuració, un atribut de la línia d'obertura de la pàgina o un recurs) i el seu `rect`. `elementsForSource(doc, start, end, options?)` retorna el que ha sortit d'un tram del Markdown, pàgina a pàgina, i `findElement(doc, id)` torna a trobar un element després de recompondre. Llegeixen el que la compaginació ha deixat marcat al VDT i no compaginen res. `composedPagePaintKey(page)` diu si una pàgina composta pinta el mateix que va pintar abans. Els tipus de procedència, els identificadors i com es recompon una pàgina composta només on ha canviat són a [Pàgines compostes › Mapa de procedència](/ca/docs/composed-pages#mapa-de-procedència).
 
+### Com es mesura el text
+
+Postext mesura cada paraula a partir del fitxer de font de la seva variant amb HarfBuzz, compilat a WebAssembly, i ho fa igual a la pàgina, en un worker de maquetació, a Node i a la línia d'ordres. Per això un llibre es divideix en les mateixes línies a qualsevol navegador i a qualsevol sistema operatiu. Fins a la versió 1.118, a la pàgina i al worker mesurava el canvas del navegador, i la línia d'ordres mesurava amb Skia; cadascun feia servir el seu propi motor tipogràfic, de manera que una línia es podia tallar una paraula abans en una màquina que en una altra.
+
+- **El motor necessita el fitxer de cada variant.** `prepareFonts`, `buildDocumentWithFonts` i `withLoadedFonts` li passen tots els fitxers que troben: els que retorna el teu `resolve`, els registrats amb `registerFontBytes` o `registerFontUrl`, les fonts d'un paquet (`loadBundleFonts`) i les regles `@font-face` de la mateixa pàgina quan el full d'estils es pot llegir (un full servit des d'un altre origen sense CORS no es pot llegir). Una variant afegida només com a `FontFace` creada per script no dona cap fitxer al motor, així que registra'n també els bytes o la URL.
+- **Una variant sense fitxer** es continua mesurant amb el canvas i apareix a `measuredByCanvas` de l'informe. Les seves línies poden variar d'un navegador a un altre.
+- **`buildDocument` tot sol** mesura tal com ho hagi deixat preparat l'última d'aquestes crides. Si es crida abans que cap d'elles, mesura amb el canvas.
+- **El binari de HarfBuzz** (`harfbuzz.wasm`, 440 KB) es carrega una sola vegada: primer de la mateixa carpeta que el mòdul `postext/shaping` i, si no hi és, de la versió de harfbuzzjs publicada a jsDelivr. Passa `harfbuzzWasm` (una URL o els bytes) per carregar-lo d'un altre lloc. Si no es pot carregar, la pàgina mesura amb el canvas i n'explica el motiu a la consola.
+- **`measure: 'canvas'`** (opció de `prepareFonts`, `buildDocumentWithFonts`, `loadBundleFonts` i `createLayoutWorker`) manté el canvas del navegador, com fins a la versió 1.118. Es mantindrà només durant una versió més.
+
 ### Carregar les fonts abans de compondre
 
 La composició mesura el text amb les variants que té el conjunt de fonts en el moment en què s'executa. `prepareFonts` carrega abans de la primera construcció totes les variants que necessiten una configuració i el seu text: el cos, els encapçalaments, les llistes, els títols i els cossos dels requadres, les taules, els textos dels elements de disseny, les capçaleres, l'índex general, el codi i la retolació dels còmics, en cada pes i inclinació que fixa la configuració (les quatre de la família del cos, perquè `**` i `*` hi componen la negreta i la cursiva). Cada variant es carrega per als caràcters que compon el document, de manera que una família servida en trams de `unicode-range` (llatí estès, grec, àrab, els trams CJK de Google Fonts i Fontsource) porta els fitxers que el text necessita.
@@ -831,7 +833,7 @@ El mateix `VDTDocument` que retorna `build(...)` alimenta cada renderitzador pos
 - **El fil principal queda lliure.** L'anàlisi, la mesura i totes les passades de col·locació s'executen dins del worker. El fil principal només es toca quan es publica de tornada el `VDTDocument` acabat.
 - **Cancel·lació *last-wins*.** `build(content, config, { signal })` passa un `AbortSignal` al worker. Si s'avorta abans que acabi, el fil principal rep un `AbortError`; dins del worker, la composició llança un `BuildCancelledError` al punt de comprovació següent (n'hi ha un per bloc) i s'atura immediatament.
 - **Memòria cau de mesures per worker.** El worker manté una sola `MeasurementCache` durant tota la seva vida. Les construccions posteriors que comparteixen font, text i amplada reutilitzen les mesures desades: si escrius un sol caràcter en un document llarg, només es tornen a mesurar els blocs que han canviat realment.
-- **Mètriques idèntiques al fil principal.** Les fonts s'envien al worker com a `ArrayBuffer`s transferibles i es registren mitjançant `new FontFace(...)` al `FontFaceSet` propi del worker. Les mesures fan servir les mateixes mètriques de font del canvas que faria servir el fil principal, de manera que els talls de línia i les alçades de les columnes són idèntics byte a byte.
+- **Mètriques idèntiques al fil principal.** Les fonts s'envien al worker com a `ArrayBuffer`s transferibles i es registren mitjançant `new FontFace(...)` al `FontFaceSet` propi del worker. Com que el worker mesura a partir d'aquests mateixos fitxers de font amb HarfBuzz, igual que el fil principal, de manera que els talls de línia i les alçades de les columnes són idèntics byte a byte.
 - **La memòria cau de fórmules rasteritzades es conserva d'una construcció a l'altra.** El renderitzador de fórmules té una memòria cau de ràsters indexada per contingut, a més de la indexada per identitat: si només hi hagués la memòria cau per identitat, fallaria en clonar estructuralment un `MathRender` per passar-lo al worker o del worker.
 - **Les mateixes línies que a la pàgina.** Un canvas creat en un worker no té cap pàgina d'on prendre una llengua, i una font respon amb altres glifs segons la llengua. El motor fixa la llengua del document (`locale`) a cada context amb què mesura, al worker igual que a la pàgina, de manera que `build()` retorna les línies que `buildDocument` dona en una pàgina en qualsevol llengua ([`bodyText.shapingLanguage: 'document'`](/ca/docs/configuration-text#text-de-cos), el valor per defecte des de postext 1.30). Amb `'host'`, que conserva una configuració desada abans de la 1.30, un worker mesura sense llengua i una pàgina amb la seva, com fins a postext 1.28.
 
@@ -840,6 +842,7 @@ El mateix `VDTDocument` que retorna `build(...)` alimenta cada renderitzador pos
 El client del worker és al subcamí `postext/worker` i té pocs noms:
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**: crea un worker dedicat (o n'embolcalla un que passis amb `opts.worker`, o engega l'entrada del worker que hi ha a `opts.url`) i retorna un objecte tipat per controlar-lo. Consulta [Carregar el worker des d'una CDN](#carregar-el-worker-des-duna-cdn).
+  - `opts.measure`: `'harfbuzz'` (el valor per defecte) mesura a partir dels fitxers de font enviats amb `registerFonts`, tal com s'explica a [Com es mesura el text](#com-es-mesura-el-text); `'canvas'` mesura amb el canvas del worker, com fins a la versió 1.118. `opts.harfbuzzWasm` indica on és el binari de HarfBuzz. Les estadístiques de cada compilació informen de `measure` i, a `measuredByCanvas`, de les famílies que no tenien fitxer.
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: envia bytes de font al worker. Els buffers es transfereixen, així que desa'n una còpia nova al fil principal si després els necessites.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: descarta les variants d'aquestes famílies que té el worker, perquè el `registerFonts` següent d'una família tingui efecte en lloc de comparar-se amb la variant que ja té.
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: executa la composició. `options` és `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Les construccions van d'una en una, en ordre; avortar `signal` atura la construcció o la treu de la cua. `onProgress({ pass, blocks, totalBlocks, pages })` es crida a mesura que avança la col·locació; `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` rep els temps de cada passada de la construcció acabada, amb el que va conservar una construcció amb `tapesKey` (`tapes`) i les pàgines que va portar un pedaç (`pagesSent`). `resourcesKey` és una empremta de `content.resources`: les construccions amb una mateixa clau envien la llista una sola vegada. `cacheKey` és una empremta de tota la construcció: una construcció amb una clau que el worker ja té es respon des dels seus últims documents. `tapesKey` anomena el capítol que s'està editant, que es compon a partir de la seva construcció anterior ([Tornar a compondre](/ca/docs/architecture#tornar-a-compondre)).

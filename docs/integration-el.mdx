@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-Όλα τα πακέτα εκτελούνται στον browser. Επιπλέον, τα `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` και `postext-viewer/markdown` τρέχουν σε Node, Bun και Deno — με ένα `OffscreenCanvas` όπως το `@napi-rs/canvas` για τη σελιδοποίηση — ώστε ένας διακομιστής να παράγει εικόνες σελίδων με τις σημάνσεις τους ή PDF με ενσωματωμένα σχόλια (δείτε [Διακομιστής και ροές επεξεργασίας](/el/docs/integration-server)).
+Όλα τα πακέτα εκτελούνται στον browser. Επιπλέον, τα `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` και `postext-viewer/markdown` τρέχουν και σε Node, Bun και Deno, που μετρούν το κείμενο από τα αρχεία γραμματοσειρών με τη `measureWithFontFiles` (από το `postext/shaping`)· με μια υλοποίηση του `OffscreenCanvas` όπως το `@napi-rs/canvas`, ένας διακομιστής παράγει επίσης εικόνες σελίδων με τις σημάνσεις τους ή PDF με ενσωματωμένα σχόλια (δείτε [Διακομιστής και ροές επεξεργασίας](/el/docs/integration-server)).
 
 ## Τι μένει στον φιλοξενούντα
 

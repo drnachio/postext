@@ -404,6 +404,8 @@ CLIが自動取得するのは、レギュラー・ボールド・各イタリ�
 
 割り当てられたフォントにグリフが存在しない文字は、別のフォントへフォールバックして描画されます。`postext check`は読み込まれた各書体の`cmap`テーブルを検査し、本全体で書体ごとに1件の`glyphFallback`警告として報告します（`--json`の`data`には該当文字と出現回数が記録されます）。
 
+テキストはSandboxやほかのブラウザーと同じく、HarfBuzzでフォントファイルから計測します。そのため、macOS・Linux・Windowsのどこでも、ブラウザー上でも、本は同じ位置で改行されます。1.117まではCLIがSkiaで計測しており、その字幅はOSによってわずかに異なっていました。`POSTEXT_MEASURE=skia`を設定するとその方法で計測し直し、両者を比較できます。
+
 ダウンロードキャッシュの場所は`~/.cache/postext`（Windowsでは`%LOCALAPPDATA%\postext\cache`）で、環境変数`POSTEXT_CACHE_DIR`または`--cache-dir`で変更可能です。`--offline`を付けるとネットワーク通信を一切行いません。どこを探しても見つからないファミリーは、欠損フォント名のままEB Garamondで組版してレイアウトとPDFの整合性を保ち、`missingFont`警告でそのファミリー名を知らせます。各ファミリーがどこから読み込まれたかは、`postext info`でいつでも確認できます。
 
 商用ライセンスなどの理由でフォントファイルを同梱しないバンドルでは、マニフェストの`fonts`欄に字幅の近いオープンな代替フォントを`fallback`として指定できます（postext 1.42以降）。`postext`は上記の検索順で`fallback`書体を取得し、本に含まれていない書体だけを、元のライセンス付きファミリー名のまま同じウェイト・傾きで組み込みます。これにより本物のフォントがある状態に近い版面が保たれ、PDFにもオープン書体が埋め込まれ、`postext check`で`missingFont`警告も出なくなります。本に一部の書体だけ含まれている場合（たとえば立体だけある場合）は、不足している傾きのみが`fallback`から補われます。
@@ -488,7 +490,7 @@ let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 
 ## しくみ
 
-コマンドラインは、[リポジトリ](https://github.com/drnachio/postext/tree/main/packages/postext-cli)内の`postext-cli`パッケージとして実装されています。[Bun](https://bun.sh)によって組版エンジンと各種書き出し機能ごとターゲット環境向けの単一ネイティブ実行ファイルへコンパイルされ、テキスト計測とページ描画にはSandboxのブラウザーキャンバスと同じく[Skia](https://skia.org)（`@napi-rs/canvas`経由）を採用しています。ただし、SVG内にデータURI形式でPNGやJPEGなどのビットマップ画像が埋め込まれている場合（`pdftocairo -svg`でPDFから図版を書き出した際によく生じます）は、SkiaのSVGレンダラーが埋め込みビットマップを描画しない仕様のため、代わりに[resvg](https://github.com/linebender/resvg)でラスタライズしています。リリースごとにLinux・Alpine・macOS・Windows向けのバイナリーをビルド・検証したうえでGitHub Releaseへ添付し、npmには`postext-cli`と各プラットフォーム別の`postext-cli-<system>`パッケージを公開しています。
+コマンドラインは、[リポジトリ](https://github.com/drnachio/postext/tree/main/packages/postext-cli)内の`postext-cli`パッケージとして実装されています。[Bun](https://bun.sh)によって組版エンジンと各種書き出し機能ごとターゲット環境向けの単一ネイティブ実行ファイルへコンパイルされ、テキスト計測にはSandboxと同じくHarfBuzzを、ページ描画には[Skia](https://skia.org)（`@napi-rs/canvas`経由）を採用しています。ただし、SVG内にデータURI形式でPNGやJPEGなどのビットマップ画像が埋め込まれている場合（`pdftocairo -svg`でPDFから図版を書き出した際によく生じます）は、SkiaのSVGレンダラーが埋め込みビットマップを描画しない仕様のため、代わりに[resvg](https://github.com/linebender/resvg)でラスタライズしています。リリースごとにLinux・Alpine・macOS・Windows向けのバイナリーをビルド・検証したうえでGitHub Releaseへ添付し、npmには`postext-cli`と各プラットフォーム別の`postext-cli-<system>`パッケージを公開しています。
 
 手元のリポジトリ複製から実行またはビルドするには、次のコマンドを実行します。
 
@@ -507,4 +509,4 @@ pnpm --filter postext-cli build:bin --current
 - **HTMLの出力形式**：`postext html`が出力するのは印刷用レイアウトを画面サイズへ拡縮表示するページであり、ウィンドウ幅に合わせて本文を動的に組み直すSandboxのHTMLタブとは挙動が異なります。
 - **`--chapters`指定時のノンブル**：一部の章だけを指定して書き出すと、ページ番号は選択された最初の章から振り直されます（Sandboxでは本全体の通しノンブルが維持されます）。
 - **フォントの独立性**：CLIが参照するのは、本に同梱されたフォント、`--font-dir`、内蔵書体、Google Fonts、Fontsourceに限られ、OSにインストールされたローカルフォントは一切使いません。これにより、どの端末・環境でも同じ組版結果が再現されます。
-- **テキストの言語シェーピング**（`shapingLanguage`）：ブラウザー版では文書自身の言語設定を使ってテキストをシェーピングします（`bodyText.shapingLanguage: 'document'`。postext 1.30以降の既定）。一方、Skiaのキャンバスは言語タグを受け取ってもシェーピングには反映せず、各フォントの既定言語のグリフで計測を行います。そのためCLIでは設定にかかわらず常に`shapingLanguage: 'host'`相当で組版され、PDFとページ画像もその計測結果どおりに描画されます。カタルーニャ語の`l·l`やトルコ語の`fi`、英語書籍内の中国語フォントの数字など、言語固有の字形を持つフォントでは既定の字形が使われるほか、`'document'`時に計測が変わる箇所（行末ハイフネーションで分割された語、右から左の文字列、デザイン設定内のテキストなど）ではSandboxと改行位置がわずかに異なる場合があります。
+- **テキストの言語シェーピング**（`shapingLanguage`）：CLIはSandboxやブラウザーと同じく、書籍が指定する言語でテキストをシェーピングします（`bodyText.shapingLanguage: 'document'`。postext 1.30以降の既定）。そのため改行位置もPDFもSandboxと一致します。ページ画像を描画するSkiaは言語を無視するため、ある言語向けの独自の字形を持つフォント（カタルーニャ語の`l·l`、トルコ語の`fi`、英語書籍内の中国語フォントの地域別数字など）では、その言語の字形で計測した位置にフォント既定の字形が描かれます。1.118まではCLIはどの書籍も`shapingLanguage: 'host'`で組んでおり、`POSTEXT_MEASURE=skia`を指定すると今もそうなります。

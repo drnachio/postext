@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integració: servidor i cadenes de processament',
   sidebarTitle: 'Servidor i cadenes de processament',
-  description: "Postext fora del navegador: maquetar capítols a Node amb @napi-rs/canvas, generar imatges de pàgina amb marques pintades o superposades amb annotationsSvg, crear un PDF de comentaris, exportar a PDF, EPUB, Word i InDesign, automatitzar amb la línia d'ordres (--json, Python i Rust), validar compilacions i unir parts d'un llibre",
+  description: "Postext fora del navegador: maquetar capítols a Node, mesurats a partir dels fitxers de font amb HarfBuzz, generar imatges de pàgina amb marques pintades o superposades amb annotationsSvg, crear un PDF de comentaris, exportar a PDF, EPUB, Word i InDesign, automatitzar amb la línia d'ordres (--json, Python i Rust), validar compilacions i unir parts d'un llibre",
   lang: 'ca',
   lastUpdated: '2026-12-10',
   readingTime: '18 min',
@@ -18,7 +18,7 @@ export const metadata = {
 
 Tens dues vies principals per executar Postext fora del navegador:
 
-- **Les biblioteques a Node.** Els paquets `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` i `postext-idml` funcionen a Node (així com a Bun i Deno) tan bon punt proporciones un canvas per mesurar el text. Un script del teu servidor pot llegir directament de la base de dades, maquetar cada capítol i generar el que necessiti: imatges de pàgina amb marques, un PDF o un informe de revisió.
+- **Les biblioteques a Node.** Els paquets `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` i `postext-idml` funcionen a Node (així com a Bun i Deno) tan bon punt crides `measureWithFontFiles()`, que mesura el text a partir dels fitxers de font amb HarfBuzz. Un script del teu servidor pot llegir directament de la base de dades, maquetar cada capítol i generar el que necessiti: imatges de pàgina amb marques, un PDF o un informe de revisió.
 - **La línia d'ordres `postext`.** Un binari autònom per a cada sistema operatiu que ja inclou el motor, els exportadors, el renderitzador de pàgines i les fonts per defecte. Accepta un paquet `.postext`, una carpeta de llibre o fitxers Markdown solts; genera PDF, HTML, EPUB, imatges de pàgina, Word i IDML; passa totes les comprovacions i retorna sortida estructurada en JSON. Els paquets oficials de Python i Rust executen aquest mateix binari.
 
 <table>
@@ -57,10 +57,25 @@ Totes dues vies comparteixen exactament el mateix motor de composició que el [S
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-El motor mesura els glifs mitjançant un `OffscreenCanvas`. Com que Node no n'ofereix cap de forma nativa, cal proporcionar-ne un abans de la primera crida de maquetació. `@napi-rs/canvas` utilitza Skia, el mateix motor gràfic que fa servir la línia d'ordres (versió 1.0.13 a `postext` 1.112.0):
+Postext mesura el text a partir dels fitxers de font amb HarfBuzz, la mateixa mesura que fan servir el navegador, el worker de maquetació i la línia d'ordres, de manera que un capítol es divideix en les mateixes línies a qualsevol màquina. Node no té canvas, així que crida una vegada `measureWithFontFiles()` de `postext/shaping` abans de la primera maquetació: carrega el binari WebAssembly de HarfBuzz, que es distribueix al costat del mòdul, i hi posa un canvas que només mesura. Després, dona-li les fonts. `loadBundleFonts(bundle)` li passa les d'un paquet; per a altres fitxers, crida `noteMeasuredFace(family, weight, style, bytes)` amb els bytes TrueType o OpenType (descomprimeix abans els `.woff2` amb `decompressWoff2`, també de `postext/shaping`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+Una família sense fitxer es compon a mig quadratí per caràcter, i `measureWithFontFiles` avisa una vegada per cada família en aquest cas (passa `onUnmeasuredFont` per recollir-les). Els [estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres) fan servir famílies amb funcionalitats, com `EB Garamond@onum`; es mesuren amb els fitxers de la família base aplicant-hi aquestes funcionalitats, i `loadBundleFonts` anota les que fa servir la configuració del paquet.
+
+**Dibuixar pàgines.** Les imatges de pàgina continuen necessitant un canvas. Instal·la `@napi-rs/canvas`, el renderitzador Skia amb què dibuixa la línia d'ordres, i proporciona un `OffscreenCanvas` abans de cridar `measureWithFontFiles()`. Aleshores `measureWithFontFiles()` mesura a través del context d'aquest canvas en lloc de posar-hi el seu, i els salts de línia no canvien:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,21 +90,18 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-El motor crea el seu context de mesura en el moment que mesura per primer cop, de manera que només cal executar aquest bloc abans de la primera crida a `buildDocument` —no cal que vagi abans dels `import`.
+Skia només dibuixa amb les fonts registrades amb `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`. Registra cada família que surti a les pàgines. Aquests detalls canvien els glifs que dibuixa Skia, no els salts de línia:
 
-**Fonts.** Skia només mesura amb les fonts que hi has registrat. Registra cada variant tipogràfica que fa servir el llibre sota el nom de família indicat a la configuració mitjançant `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`:
-
-- Skia llegeix fitxers TrueType i OpenType. Si tens fonts en format WOFF2, descomprimeix-les abans amb `decompressWoff2` de `postext-pdf`.
-- Per defecte, `@napi-rs/canvas` també carrega les fonts instal·lades al sistema operatiu, llevat que defineixis la variable d'entorn `DISABLE_SYSTEM_FONTS_LOAD` abans d'importar-lo. La línia d'ordres l'activa sempre per assegurar que la paginació sigui idèntica a qualsevol màquina. Fes-ho tu també (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): així, si l'script s'oblida de registrar una família, ho detectaràs de seguida en lloc d'emmascarar-ho amb una font instal·lada per casualitat en aquell servidor.
-- A diferència del navegador —que llegeix el pes i l'estil de la regla `@font-face`—, Skia els extreu de les metadades internes del fitxer de font. Un fitxer amb metadades incoherents es registraria sota un altre estil. La línia d'ordres en corregeix automàticament una còpia en memòria; des d'un script propi, assegura't d'entregar el fitxer correcte.
-- En la sintaxi abreujada de `font`, Skia només reconeix pesos múltiples exactes de 100. Si la configuració especifica un pes intermedi com `450` o `550`, un script de Node directe el mesurarà malament (la línia d'ordres reescriu aquests pesos abans de passar-los a Skia).
-- Els [estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres) componen el text amb una família dedicada a funcionalitats (per exemple, `EB Garamond@onum`). Com que Skia no activa funcionalitats OpenType dinàmicament, genera una còpia amb `freezeFontFeatures(bytes, features)` i registra-la amb aquest nom de família.
+- Skia llegeix fitxers TrueType (`.ttf`) i OpenType (`.otf`). Si tens fonts en format WOFF2, descomprimeix-les abans amb `decompressWoff2`.
+- Per defecte, `@napi-rs/canvas` també carrega les fonts instal·lades al sistema operatiu, llevat que defineixis la variable d'entorn `DISABLE_SYSTEM_FONTS_LOAD` abans d'importar-lo. La línia d'ordres l'activa sempre; fes-ho tu també als teus scripts (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), perquè una font que falti al paquet es vegi com una substitució evident i no com la que tingui instal·lada per casualitat un servidor.
+- A diferència del navegador, que llegeix el pes i l'estil de la regla `@font-face`, Skia els extreu de les taules internes del fitxer de font. Un fitxer amb metadades incoherents es registraria sota un altre estil. La línia d'ordres en corregeix les capçaleres; des d'un script propi, entrega fitxers de font correctes.
+- Skia no aplica funcionalitats OpenType quan dibuixa text en un canvas. Per a una família amb funcionalitats com `EB Garamond@onum`, genera una font que ja les porti incorporades amb `freezeFontFeatures(bytes, features)` i registra-la exactament amb aquest nom de família.
 
 **Imatges.** El renderitzador de canvas dibuixa cada figura a partir de la imatge registrada per al seu `fileId`. Descodifica cada fitxer amb `loadImage` de `@napi-rs/canvas` i registra'l amb `registerResourceImage(fileId, image, { vector })`. Si falta alguna imatge, es pinta un marcador de posició i s'emet l'avís `missingImage` a través d'`onWarning`.
 
 En llibres impresos a una sola tinta, `diagramInkHex(config)` (a `postext/bundle`) retorna el color de tinta o `null` si no aplica; recoloreja el codi de cada SVG amb `applySingleInkToSvg(svgText, ink)` abans de descodificar-lo, tal com fa la línia d'ordres. Tingues en compte que el renderitzador SVG de Skia difereix lleugerament del dels navegadors (la línia d'ordres ja salva algunes d'aquestes diferències): en llibres carregats d'il·lustracions SVG, contrasta una pàgina amb `postext image` abans de donar per bo un script propi.
 
-**Diferències respecte al navegador.** `renderPage` crea el canvas amb `document.createElement`; a Node, en canvi, has de passar un canvas de Skia a `renderPageToCanvas`. De la mateixa manera, `loadBundleFonts` i `registerBundleImages` fan servir les API de fonts i imatges del navegador, mentre que a Node has de registrar les fonts i les imatges del paquet a Skia seguint els passos anteriors. `prepareFonts` no fa res fora del navegador i dona totes les fonts per carregades. Finalment, el worker de maquetació només té sentit per mantenir fluida la interfície d'una pàgina web: en un servidor pots cridar `buildDocument` directament.
+**Diferències respecte al navegador.** `renderPage` crea el canvas amb `document.createElement`; a Node, en canvi, has de passar un canvas de Skia a `renderPageToCanvas`. A Node, `loadBundleFonts` només passa les fonts del paquet al mesurador, i `registerBundleImages` fa servir les API del navegador: registra tu mateix les fonts i les imatges del paquet a Skia, seguint els passos anteriors. `prepareFonts` no fa res fora del navegador i dona totes les fonts per carregades. Finalment, el worker de maquetació només té sentit per mantenir fluida la interfície d'una pàgina web: en un servidor pots cridar `buildDocument` directament.
 
 **Un capítol sol o el llibre sencer.** `buildDocument({ markdown, resources }, config)` maqueta un capítol aïllat, començant sempre a la pàgina 1 i amb tots els comptadors a zero. `buildBundle(bundle)`, en canvi, compon tots els capítols en seqüència encadenant números de pàgina, paritat i comptadors d'encapçalaments i figures, i retorna un document maquetat per capítol. Tria `buildBundle` quan les imatges hagin de mostrar la foliació real del llibre imprès. A la línia d'ordres, `--chapters` segueix el comportament aïllat de `buildDocument`.
 
@@ -104,13 +116,13 @@ L'script següent obre un paquet `.postext` i un JSON amb les marques de la teva
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. Un canvas per al motor, abans del primer build.
+// 1. Un canvas per dibuixar i, després, la mesura a partir dels fitxers de font.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -119,9 +131,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. El llibre, les seves fonts i les seves imatges.
+// 2. El llibre: les fonts van al mesurador i a Skia; les imatges, a Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

@@ -42,8 +42,6 @@ Postextの各ライブラリは、npmと[JSR](https://jsr.io/@postext)の両方�
   </tbody>
 </table>
 
-すべてのパッケージはエンジンと同じバージョン番号で公開されるため、プロジェクト内の各部品は番号がそろいます。`postext` 1.118.0 には `postext-pdf` 1.118.0、`postext-epub` 1.118.0 などを組み合わせます。各ライブラリはそのエンジンのバージョンを peer 依存として宣言しており、一致しない場合はパッケージマネージャーが警告します。
-
 ```bash
 # npmから
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 JSRからインストールした場合、import文にはJSRのパッケージ名を指定します。たとえば `import { buildDocument } from '@postext/postext'` となり、`postext/worker` は `@postext/postext/worker` になります。なお、本ドキュメント内のコード例ではnpmのパッケージ名を使用しています。ICCカラープロファイル（`postext/icc/*`）はnpm版にのみ同梱されている点にご注意ください。
 
 - **npmとBunで引用機能を使う場合**：`npx jsr add` や `bunx jsr add` を実行すると、`@postext/postext` が `@jsr/postext__postext` のエイリアスとしてインストールされます。一方、`@postext/citeproc` も内部で `@jsr/postext__postext` に依存しているため、環境によってはエンジンの実体が二重に読み込まれることがあります。その状態で `@postext/citeproc/register` を呼ぶと、citeprocが参照する側のエンジンにだけ引用エンジンが登録され、もう一方のエンジンで組版した文書では引用が整形されません。npmやBunをお使いの場合は、エンジンを `@jsr/postext__postext` から直接importして実体を統一してください。Denoとpnpmでは自動的に単一コピーへ解決されるため、この対処は不要です。
-- **ブラウザ以外の環境での実行**：組版エンジンは文字幅の計測に `OffscreenCanvas` を使用します。Node、Bun、Denoには標準で備わっていないため、初回組版の前に `@napi-rs/canvas` などの実装を用意し、組版に使う書体をあらかじめ登録しておいてください。
+- **ブラウザ以外の環境での実行**：組版エンジンはHarfBuzzでフォントファイルから文字幅を計測します。Node、Bun、Denoにはcanvasがないため、初回組版の前に `postext/shaping` の `measureWithFontFiles()` を一度呼び出し、そのうえで組版に使うフォントを渡してください。バンドルなら `loadBundleFonts(bundle)`、単独のファイルなら `noteMeasuredFace` を使います（[サーバーとパイプライン](/ja/docs/integration-server#node)を参照）。
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 `postext-folio` はNode上でもエラーなくimportできますが、3Dブックビューア自体の描画にはブラウザ環境が必要です。
@@ -641,6 +633,16 @@ Postextが認識するすべてのMarkdown構文については、[文書形式]
 
 部分的な再描画を最適化したい場合は、`composedPagePaintKey(page)` を使うことで、テンプレートページの描画内容が前回のビルドと一致しているかどうかを判定できます。ソース種別の分類や安定IDの仕様、テンプレートページの差分再組版の仕組みについては、[テンプレートページ › ソースマップ](/ja/docs/composed-pages#ソースマップ)で詳しく解説しています。
 
+### テキストの計測方法
+
+組版エンジンは、各単語をそのフェイスのフォントファイルから、WebAssemblyにコンパイルしたHarfBuzzで計測します。ページ上でも、レイアウトのワーカー内でも、Nodeでも、コマンドラインでも計測方法は同じです。そのため、本はどのブラウザでも、どのOSでも同じ位置で改行されます。1.118までは、ページ上とワーカー内ではブラウザのcanvasが、コマンドラインではSkiaが計測していました。それぞれが独自のフォントエンジンを使っていたため、ある環境では別の環境より1語早く改行されることがありました。
+
+- **エンジンには各フェイスのファイルが必要です。** `prepareFonts`、`buildDocumentWithFonts`、`withLoadedFonts` は、見つけられるファイルをすべてエンジンに渡します。対象は、`resolve` が返すファイル、`registerFontBytes` や `registerFontUrl` で登録したファイル、バンドルのフェイス（`loadBundleFonts`）、そしてスタイルシートを読み取れる場合のページ自身の `@font-face` 規則です（CORSなしで別オリジンから配信されたシートは読み取れません）。スクリプトで作成した `FontFace` として追加しただけのフェイスはエンジンにファイルを渡さないため、そのバイト列かURLも登録してください。
+- **ファイルのないフェイス**は引き続きcanvasで計測され、レポートの `measuredByCanvas` に記録されます。その行の改行位置はブラウザによって異なる場合があります。
+- **`buildDocument` を単独で呼んだ場合**は、上記の呼び出しのうち最後に実行されたものが設定した方法で計測します。どれよりも前に呼んだ場合はcanvasで計測します。
+- **HarfBuzzのバイナリ**（`harfbuzz.wasm`、440 KB）は一度だけ読み込まれます。まず `postext/shaping` モジュールと同じ場所から、次にjsDelivr上のharfbuzzjsのリリースから取得します。別の場所から読み込むには `harfbuzzWasm`（URLまたはバイト列）を渡してください。読み込めなかった場合、ページはcanvasで計測し、その理由をコンソールに出力します。
+- **`measure: 'canvas'`**（`prepareFonts`、`buildDocumentWithFonts`、`loadBundleFonts`、`createLayoutWorker` のオプション）を指定すると、1.118までと同じくブラウザのcanvasで計測します。このオプションは1リリースの間だけ残ります。
+
 ### レイアウトの前にフォントを読み込む
 
 美しい組版は、処理が始まる瞬間に正確なグリフのメトリクス（字幅や高さ）が揃っていてこそ成り立ちます。`buildDocument` を呼んだ時点で書体の読み込みが終わっていなければ、canvasの文字計測は黙ってシステムフォントで代用され、実際の印刷とは異なる位置で改行されてしまいます。
@@ -854,7 +856,7 @@ Postextには専用のWeb Workerエントリーポイント `postext/worker` が
 - **メインスレッドの軽快な応答性**：Markdownの解析、文字計測、複数回の配置パスがすべてワーカー内で完結します。メインスレッドに処理が戻るのは、完成した `VDTDocument` が返された瞬間だけです。
 - <strong>「最後の要求が勝つ」キャンセル制御：</strong>`build(content, config, { signal })` は `AbortSignal` をワーカー内部まで伝播させます。完了前に中止するとメイン側では `AbortError` となり、ワーカー側では直近のブロック単位のチェックポイントで `BuildCancelledError` が投げられて即座に停止します。
 - **永続的な計測キャッシュ**：ワーカーは生存期間を通じて単一の `MeasurementCache` を保持します。フォント・テキスト・段幅が同じであれば再ビルド時に計測済みの行メトリクスを再利用するため、長編書籍で1文字修正した際も、実際に変わったブロックだけが再計測されます。
-- **メインスレッドと完全一致するフォント計量値**：フォントはゼロコピーの `ArrayBuffer` としてワーカーへ転送され、ワーカー自身の `FontFaceSet` に `new FontFace(...)` で登録されます。メインスレッドと同じcanvasのフォント計量エンジンを使って測るため、改行位置も段の高さもバイト単位で一致します。
+- **メインスレッドと完全一致するフォント計量値**：フォントはゼロコピーの `ArrayBuffer` としてワーカーへ転送され、ワーカー自身の `FontFaceSet` に `new FontFace(...)` で登録されます。ワーカーもメインスレッドと同じく、それらのフォントファイルからHarfBuzzで計測するため、改行位置も段の高さもバイト単位で一致します。
 - **ワーカー境界を越える数式ラスターキャッシュ**：数式レンダラーはオブジェクト同一性によるキャッシュとは別に、内容をキーとしたラスターキャッシュを備えています。そのため、`MathRender` オブジェクトがワーカー境界で構造化複製（structured clone）されても、再ビルドのたびにキャッシュミスを起こさずに済みます。
 - **スレッド間でぶれない言語別シェーピング**：ワーカーのcanvasには言語設定を引き継ぐDOMページが存在しませんが、OpenTypeフォントは言語によって異なる字形を返すことがあります。Postextはページ上でもワーカー内でも、計測用コンテキストすべてに文書の言語（`locale`）を設定します。したがって、`build()` が返す行組はどの言語のページ上で `buildDocument` を呼んだ場合とも完全に一致します（[`bodyText.shapingLanguage: 'document'`](/ja/docs/configuration-text#本文)、postext 1.30以降の既定値。1.30より前に保存された設定は `'host'` のままとなり、postext 1.28以前と同様にワーカーは言語指定なし・ページはそのページの言語で計測します）。
 
@@ -863,6 +865,7 @@ Postextには専用のWeb Workerエントリーポイント `postext/worker` が
 `postext/worker` サブパスが公開しているクライアントAPIは、シンプルでコンパクトです。
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**：専用のワーカーを起動し（既存の `opts.worker` をラップしたり、`opts.url` からエントリーモジュールを読み込んだりすることも可能です）、型付きのハンドルを返します。詳しくは[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照してください。
+  - `opts.measure`：`'harfbuzz'`（既定値）は、[テキストの計測方法](#テキストの計測方法)で説明したとおり、`registerFonts` で送られたフォントファイルから計測します。`'canvas'` は1.118までと同じくワーカーのcanvasで計測します。`opts.harfbuzzWasm` にはHarfBuzzのバイナリの場所を指定します。各ビルドの統計情報には `measure` が含まれ、ファイルのなかったファミリーは `measuredByCanvas` に記録されます。
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：フォントのバイト列をワーカーへ転送します。`ArrayBuffer` の所有権はワーカーへ移るため、メインスレッド側で後から再送する可能性がある場合はあらかじめ複製を保持しておいてください。
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：指定したファミリーについてワーカーが保持しているフォントフェイスを破棄します。これにより、次回同じファミリーを `registerFonts` した際、古いキャッシュと照合されず新しいフェイスへクリーンに置き換わります。
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：ワーカー内で組版パイプラインを実行します。`options` には `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }` を渡せます。ビルドは投入順に1つずつ実行され、`signal` を中止すると実行中なら即座に停止、待機中ならキューから取り除かれます。

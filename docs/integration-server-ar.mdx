@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'التكامل: الخادم وخطوط المعالجة',
   sidebarTitle: 'الخادم وخطوط المعالجة',
-  description: 'تشغيل Postext خارج المتصفح: إخراج الفصول في Node عبر @napi-rs/canvas، ورسم صور الصفحات مع علامات النظام المضيف أو طبقة annotationsSvg وPDF للتعليقات، وتصدير PDF وEPUB وWord وInDesign برمجيًا، واستخدام أداة postext مع --json وغلافي Python وRust، وفحوص postext check وinfo، والحزم مع ترقيم الصفحات وضمّ الأجزاء',
+  description: 'تشغيل Postext خارج المتصفح: إخراج الفصول في Node مع قياس النص من ملفات الخطوط عبر HarfBuzz، ورسم صور الصفحات مع علامات النظام المضيف أو طبقة annotationsSvg وPDF للتعليقات، وتصدير PDF وEPUB وWord وInDesign برمجيًا، واستخدام أداة postext مع --json وغلافي Python وRust، وفحوص postext check وinfo، والحزم مع ترقيم الصفحات وضمّ الأجزاء',
   lang: 'ar',
   lastUpdated: '2026-12-10',
   readingTime: '18 دقيقة',
@@ -18,7 +18,7 @@ export const metadata = {
 
 يتوفّر مساران لتشغيل Postext خارج المتصفح، تبعًا لطبيعة نظامك وبنيته:
 
-- **المكتبات البرمجية في Node**: تعمل الحزم `postext` و`postext/annotate` و`postext-pdf` و`postext-epub` و`postext/word` و`postext-idml` في Node (وكذلك في Bun وDeno) متى وفّرت للمحرّك لوحة Canvas لقياس النصوص. في هذا المسار، يقرأ برنامج النظام المضيف سجلاته مباشرةً، ويُخرج الفصول، ثم يولّد ما يحتاج إليه من صور صفحات معلَّمة أو ملفات PDF أو تقارير مراجعة.
+- **المكتبات البرمجية في Node**: تعمل الحزم `postext` و`postext/annotate` و`postext-pdf` و`postext-epub` و`postext/word` و`postext-idml` في Node (وكذلك في Bun وDeno) متى استدعيت `measureWithFontFiles()` ليقيس المحرّك النص من ملفات الخطوط. في هذا المسار، يقرأ برنامج النظام المضيف سجلاته مباشرةً، ويُخرج الفصول، ثم يولّد ما يحتاج إليه من صور صفحات معلَّمة أو ملفات PDF أو تقارير مراجعة.
 - **أداة سطر الأوامر `postext`**: ملف تنفيذي مستقل لكل نظام تشغيل، يضم المحرّك ووحدات التصدير ورسّام الصفحات والخطوط الافتراضية في حزمة واحدة. يقرأ حزم `.postext` أو مجلدات الكتب أو ملفات Markdown المنفردة، ويصدّر PDF وHTML وEPUB وصور الصفحات وWord وIDML، ويجري الفحوص ويُخرج نتائجها بصيغة JSON. كما تستدعي حزمتا Python وRust هذا الملف التنفيذي نفسه.
 
 <table>
@@ -57,10 +57,25 @@ export const metadata = {
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-يعتمد المحرّك على `OffscreenCanvas` لقياس أبعاد النصوص. ولأن بيئة Node لا توفّر هذه الواجهة افتراضيًا، ينبغي تعريف بديل لها قبل استدعاء أول عملية بناء. توفّر الحزمة `@napi-rs/canvas` محرّك الرسم Skia نفسه الذي يعتمد عليه سطر الأوامر (الإصدار 1.0.13 في postext 1.112.0):
+يقيس Postext النصوص من ملفات الخطوط عبر HarfBuzz، وهو القياس نفسه الذي يعتمده المتصفح وعامل الإخراج وسطر الأوامر، فينكسر الفصل إلى الأسطر نفسها على كل جهاز. ولأن بيئة Node لا توفّر أي Canvas، استدعِ `measureWithFontFiles()` من `postext/shaping` مرة واحدة قبل أول عملية بناء: فهي تحمّل الملف الثنائي WebAssembly الخاص بـ HarfBuzz، المرفق بجوار الوحدة، وتضع مكان Canvas بديلًا لا يفعل سوى القياس. ثم سلّمها الخطوط: تعطيها `loadBundleFonts(bundle)` أوجه خطوط الحزمة، أما الملفات الأخرى فاستدعِ لها `noteMeasuredFace(family, weight, style, bytes)` مع بايتات TrueType أو OpenType (وفكّ ضغط ملفات `.woff2` أولًا عبر `decompressWoff2`، من `postext/shaping` أيضًا).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+العائلة التي لا ملف لها تُنضَّد بعرض نصف em لكل محرف، وتصدر `measureWithFontFiles` تحذيرًا واحدًا لكل عائلة من هذا النوع (مرّر `onUnmeasuredFont` لجمعها). وتسمّي [أنماط الأرقام](/ar/docs/configuration-fonts-colors-viewers#أنماط-الأرقام) عائلات ميزات مثل `EB Garamond@onum`؛ وهذه تُقاس من ملفات عائلتها الأساسية مع تطبيق الميزات، وتسجّل `loadBundleFonts` ما تستعمله منها إعدادات الحزمة.
+
+**رسم الصفحات**: ما زالت صور الصفحات تحتاج إلى Canvas. ثبّت `@napi-rs/canvas`، وهو مُخرِج Skia الذي يرسم به سطر أوامر Postext، وعرّف بديلًا لـ `OffscreenCanvas` قبل استدعاء `measureWithFontFiles()`. عندئذٍ تقيس عبر سياق تلك اللوحة بدل أن تضع بديلها الخاص، وتبقى فواصل الأسطر كما هي:
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,21 +90,18 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-ينشئ المحرّك سياق القياس الخاص به عند أول استدعاء للقياس، لذا يكفي تنفيذ هذه الأسطر قبل أول استدعاء لـ`buildDocument`، ولا يلزم وضعها قبل عبارات الاستيراد.
+لا يرسم Skia إلا أشكال الخطوط المسجّلة عبر `GlobalFonts.register(bytes, family)` أو `GlobalFonts.registerFromPath(path, family)`. سجّل كل عائلة تُنضَّد بها الصفحات. والتفاصيل التالية تغيّر المحارف التي يرسمها Skia، لا فواصل الأسطر:
 
-**الخطوط**: يقيس Skia النصوص باستخدام أشكال الخطوط المسجّلة لديه فقط. سجّل كل شكل خط يحتاج إليه الكتاب تحت اسم العائلة المستخدم في الإعدادات عبر `GlobalFonts.register(bytes, family)` أو `GlobalFonts.registerFromPath(path, family)`، مع مراعاة النقاط التالية:
-
-- يقرأ Skia ملفات TrueType وOpenType مباشرةً؛ لذا فكّ ضغط أي خط بصيغة WOFF2 أولًا باستخدام `decompressWoff2` من `postext-pdf`.
-- يحمّل `@napi-rs/canvas` الخطوط المثبّتة على نظام التشغيل تلقائيًا ما لم يُضبط متغيّر البيئة `DISABLE_SYSTEM_FONTS_LOAD` قبل الاستيراد. يضبط سطر الأوامر هذا المتغيّر تلقائيًا كي تتطابق فواصل الأسطر عبر كل الأجهزة؛ اضبطه أنت أيضًا (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`) حتى تكتشف أي عائلة خط منسية فورًا كخط بديل بدل الاعتماد مصادفةً على خط مثبّت في أحد الخوادم.
-- يستخلص Skia سُمك الخط (weight) وميله (style) من بيانات الملف نفسه، بخلاف المتصفح الذي يقرؤهما من قاعدة `@font-face`. لذلك فإن أي ملف خط لا تطابق بياناته الداخلية الشكل الذي يمثّله سيُسجَّل بصورة خاطئة؛ يتولّى سطر الأوامر تصحيح هذه الملفات تلقائيًا، أما في البرامج النصية فاحرص على تمرير الملف السليم.
-- لا يقرأ Skia قيمة سُمك الخط داخل الصيغة المختصرة (font shorthand) إلا إذا كانت من مضاعفات المئة (مثل `400` أو `700`). وبالتالي فإن الإعدادات التي تستعمل أوزانًا وسيطة مثل `450` أو `550` قد تُقاس خطأً في برنامج Node عادي، في حين يعيد سطر الأوامر تطبيع تلك الأوزان قبل تمريرها إلى Skia.
-- يعتمد [نمط الأرقام](/ar/docs/configuration-fonts-colors-viewers#أنماط-الأرقام) على عائلة ميزات خاصة (مثل `EB Garamond@onum`). ولأن Skia لا يطبّق ميزات OpenType تلقائيًا، أنشئ نسخة مثبّتة الميزات عبر `freezeFontFeatures(bytes, features)` وسجّلها تحت اسم عائلة الميزات نفسه.
+- يقرأ Skia ملفات TrueType (`.ttf`) وOpenType (`.otf`)؛ لذا فكّ ضغط ملفات `.woff2` أولًا عبر `decompressWoff2`.
+- يحمّل `@napi-rs/canvas` افتراضيًا الخطوط المثبّتة على الجهاز ما لم يُضبط `DISABLE_SYSTEM_FONTS_LOAD` قبل استيراده. يضبط سطر أوامر Postext هذا المتغيّر؛ فافعل مثله في برامجك النصية (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`)، حتى يظهر أي خط غائب عن حزمتك بخط بديل واضح بدل خطٍّ صادف أنه مثبّت على أحد الخوادم.
+- يستخلص Skia سُمك الخط وميله من جداول ملف الخط نفسه، بخلاف المتصفح الذي يعتمد على واصف `@font-face`. لذلك فإن الملف الذي تناقض بياناته الداخلية الشكل الذي يمثّله يُسجَّل في الموضع الخطأ. يصحّح سطر الأوامر هذه الترويسات؛ أما في برنامجك النصي فاحرص على تمرير ملفات خطوط سليمة.
+- لا يطبّق Skia ميزات OpenType حين يرسم نص Canvas. ولعائلة ميزات مثل `EB Garamond@onum`، أنشئ وجهًا مدمجة فيه الميزات عبر `freezeFontFeatures(bytes, features)` وسجّله تحت اسم عائلة الميزات نفسه.
 
 **الصور**: يرسم مُخرِج Canvas كل صورة انطلاقًا من الصورة المسجّلة لمعرّفها `fileId`. فكّ ترميز كل ملف صورة عبر `loadImage` من `@napi-rs/canvas` وسجّله بـ`registerResourceImage(fileId, image, { vector })`. أي صورة لم تُسجَّل تُرسم كعنصر نائب مع إرسال تحذير `missingImage` إلى `onWarning`.
 
 وفي الكتب المطبوعة بحبر واحد، تعيد الدالة `diagramInkHex(config)` (من `postext/bundle`) لون الحبر المطلوب — أو `null` إذا لم تنصّ الإعدادات عليه؛ أعد عندئذ تلوين ترميز كل SVG عبر `applySingleInkToSvg(svgText, ink)` قبل فكّ ترميزه كما يفعل سطر الأوامر. وتذكّر أن رسّام SVG في Skia يختلف أحيانًا عن رسّام المتصفح (بينما يعالج سطر الأوامر عددًا من هذه الفروق)، لذا يُستحسن في الكتب الغنية بأشكال SVG مقارنة عينة مع مخرجات `postext image` قبل اعتماد البرنامج النصي.
 
-**ما يعتمد على المتصفح**: تنشئ `renderPage` لوحتها عبر `document.createElement`؛ في Node استعمل بدلًا منها `renderPageToCanvas` ومرّر لها لوحة Skia. كما تعتمد `loadBundleFonts` و`registerBundleImages` على واجهات الخطوط وفكّ ترميز الصور في المتصفح؛ لذا سجّل خطوط الحزمة وصورها في Skia بالطريقة المشروحة أعلاه. أما `prepareFonts` فلا تفعل شيئًا في غياب مجموعة خطوط المتصفح وتُبلغ باكتمال التحميل. وبالنسبة لعامل الإخراج في الخلفية (worker)، فهو مخصّص لصفحات الويب التي يلزم أن تظلّ مستجيبة للمستخدم، بينما يستدعي الخادم `buildDocument` مباشرةً.
+**ما يعتمد على المتصفح**: تنشئ `renderPage` لوحتها عبر `document.createElement`؛ في Node استعمل بدلًا منها `renderPageToCanvas` ومرّر لها لوحة Skia. وفي Node لا تفعل `loadBundleFonts` سوى تسليم أوجه خطوط الحزمة إلى أداة القياس، بينما تعتمد `registerBundleImages` على واجهات المتصفح؛ لذا سجّل خطوط الحزمة وصورها في Skia بنفسك كما هو مشروح أعلاه. أما `prepareFonts` فلا تفعل شيئًا في غياب مجموعة خطوط المتصفح وتُبلغ باكتمال التحميل. وبالنسبة لعامل الإخراج في الخلفية (worker)، فهو مخصّص لصفحات الويب التي يلزم أن تظلّ مستجيبة للمستخدم، بينما يستدعي الخادم `buildDocument` مباشرةً.
 
 **فصل واحد أم الكتاب كاملًا**: تُخرج `buildDocument({ markdown, resources }, config)` فصلًا واحدًا بمعزل عن غيره، فتبدأ صفحاته من `1` وتُصفَّر عدّاداته. أما `buildBundle(bundle)` فتُخرج الفصول متتابعةً مع استمرار الترقيم وعدّادات العناوين والأشكال وتوزيع الصفحات الزوجية والفردية، وتُعيد مستندًا لكل فصل. اعتمد الثانية متى أردت أن تحمل الصور أرقام الصفحات الفعلية للكتاب المطبوع؛ وبالمثل يُخرج خيار سطر الأوامر `--chapters` الفصول منفصلةً كما تفعل `buildDocument`.
 
@@ -104,13 +116,13 @@ globalThis.ImageData ??= ImageData;
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. لوحة Canvas للمحرّك، قبل البناء الأول.
+// 1. بديل OffscreenCanvas للرسم، ثم القياس من ملفات الخطوط.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -119,9 +131,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. الكتاب، وأشكال خطوطه، وصوره.
+// 2. الكتاب: خطوطه إلى أداة القياس وإلى Skia، وصوره إلى Skia.
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

@@ -149,7 +149,7 @@ npm install postext postext-viewer
   </tbody>
 </table>
 
-所有入口均可在浏览器中运行。此外，`postext`、`postext/geometry`、`postext/annotate`、`postext/bundle` 与 `postext-viewer/markdown` 同样支持 Node、Bun 与 Deno——只需提供一份 `OffscreenCanvas` 实现（例如 `@napi-rs/canvas`），服务端即可生成带批注的页面图像或校对汇总 PDF（详见[服务器与流水线](/zh/docs/integration-server)）。
+所有入口均可在浏览器中运行。此外，`postext`、`postext/geometry`、`postext/annotate`、`postext/bundle` 与 `postext-viewer/markdown` 同样支持 Node、Bun 与 Deno，在这些环境中用 `measureWithFontFiles`（来自 `postext/shaping`）从字体文件测量文字；再配上一份 `OffscreenCanvas` 实现（例如 `@napi-rs/canvas`），服务端还能生成带批注的页面图像或校对汇总 PDF（详见[服务器与流水线](/zh/docs/integration-server)）。
 
 ## 留给宿主系统的事
 

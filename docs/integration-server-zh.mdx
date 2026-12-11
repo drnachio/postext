@@ -3,7 +3,7 @@
 export const metadata = {
   title: '集成：服务器与流水线',
   sidebarTitle: '服务器与流水线',
-  description: '在浏览器之外运行 Postext：在 Node 中借助 @napi-rs/canvas 排版各章，生成带宿主批注标记的页面图片或 SVG 叠层，拼装审校 PDF，导出 PDF、EPUB、Word 与 InDesign 文件，通过带 --json 的 postext 命令行及其 Python、Rust 封装实现自动化构建，在流水线中使用 postext check 与 info，并处理分页记录与分部合并。',
+  description: '在浏览器之外运行 Postext：在 Node 中排版各章（由 HarfBuzz 从字体文件测量），生成带宿主批注标记的页面图片或 SVG 叠层，拼装审校 PDF，导出 PDF、EPUB、Word 与 InDesign 文件，通过带 --json 的 postext 命令行及其 Python、Rust 封装实现自动化构建，在流水线中使用 postext check 与 info，并处理分页记录与分部合并。',
   lang: 'zh',
   lastUpdated: '2026-12-10',
   readingTime: '18分钟',
@@ -18,7 +18,7 @@ export const metadata = {
 
 在浏览器之外运行 Postext 有两种方式：
 
-- **在 Node 中直接调用各个库**。只要提供一块用于测量字形的 canvas，`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word` 和 `postext-idml` 都能在 Node 中无头运行（同样适用于 Bun 和 Deno）。后端脚本可以直接从数据库读取书稿、完成章节排版，并输出带批注的页面图片、PDF 或自定义质检报告。
+- **在 Node 中直接调用各个库**。只要调用 `measureWithFontFiles()`，让引擎依据字体文件测量文本，`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word` 和 `postext-idml` 都能在 Node 中无头运行（同样适用于 Bun 和 Deno）。后端脚本可以直接从数据库读取书稿、完成章节排版，并输出带批注的页面图片、PDF 或自定义质检报告。
 - **使用 `postext` 命令行工具**。它为各平台提供了独立可执行文件，内置了排版引擎、全部导出器、页面绘制器以及默认字体。它支持读取 `.postext` 文件包、图书目录或零散的 Markdown 文件，输出 PDF、HTML、EPUB、页面图片、Word 和 IDML，检查全书质量并以 JSON 格式返回结果。官方的 Python 和 Rust 包底层调用的正是这个可执行文件。
 
 <table>
@@ -57,10 +57,25 @@ export const metadata = {
 ## Node
 
 ```sh
-npm install postext postext-pdf @napi-rs/canvas
+npm install postext postext-pdf
 ```
 
-Postext 需要在 `OffscreenCanvas` 上测量字形宽度。由于 Node 原生不提供该接口，因此在首次排版前需要通过 `@napi-rs/canvas` 来补齐——它背后正是 `postext` 命令行所使用的 Skia 绘制器（在 `postext` 1.112.0 中对应 1.0.13 版本）：
+Postext 用 HarfBuzz 从字体文件测量文字，与浏览器、排版 Worker 和命令行使用同一套测量，因此一章在任何机器上都会在相同的位置断行。Node 没有 Canvas，所以请在首次排版前调用一次 `postext/shaping` 中的 `measureWithFontFiles()`：它会加载随模块一同发布的 HarfBuzz WebAssembly 二进制文件，并提供一个只负责测量的替代 Canvas。然后把字体交给它。`loadBundleFonts(bundle)` 会交入文件包中的字面；其他字体文件请以 TrueType 或 OpenType 字节调用 `noteMeasuredFace(family, weight, style, bytes)`（`.woff2` 需先用同样来自 `postext/shaping` 的 `decompressWoff2` 解压）。
+
+```js
+import { readFile } from 'node:fs/promises';
+import { buildBundle, loadBundleFonts, openBundle } from 'postext';
+import { measureWithFontFiles } from 'postext/shaping';
+
+await measureWithFontFiles();
+const bundle = await openBundle(new Uint8Array(await readFile('book.postext')));
+await loadBundleFonts(bundle);
+const docs = buildBundle(bundle);
+```
+
+没有字体文件的字体族按每个字符半个 em 排版，`measureWithFontFiles` 会为每个这样的字体族各警告一次（传入 `onUnmeasuredFont` 可收集这些字体族）。[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)会引用 `EB Garamond@onum` 这样的特性字体族名；它们按基础字体族的文件测量并应用相应特性，`loadBundleFonts` 会记下文件包配置用到的特性字体族。
+
+**绘制页面**。页面图像仍然需要 Canvas。请安装 `@napi-rs/canvas`（即 Postext 命令行用来绘制页面的 Skia 渲染器），并在调用 `measureWithFontFiles()` 之前补齐 `OffscreenCanvas`。此后它会通过这个 Canvas 的上下文测量，而不再提供自己的替代 Canvas，断行结果保持不变：
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,19 +90,16 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-引擎在第一次需要测量文字时才会创建测量上下文，因此这几行代码只要在首次调用 `buildDocument` 之前执行即可，不必放在所有 `import` 语句前面。
+Skia 只绘制通过 `GlobalFonts.register(bytes, family)` 或 `GlobalFonts.registerFromPath(path, family)` 注册的字面。页面上用到的每个字体族都要注册。以下细节影响的是 Skia 绘出的字形，而不是断行：
 
-**注册字体**。Skia 只会使用已经注册到它那里的字面来测量字形。书中排版用到的每一个字面，都必须以配置中使用的字体族名调用 `GlobalFonts.register(bytes, family)` 或 `GlobalFonts.registerFromPath(path, family)` 完成注册，同时留意 Skia 的以下特性：
-
-- Skia 原生支持 TrueType（`.ttf`）和 OpenType（`.otf`）。对于 WOFF2 字面，请先使用 `postext-pdf` 提供的 `decompressWoff2` 解码后再注册。
-- 默认情况下，`@napi-rs/canvas` 在导入时会自动扫描并加载操作系统中已安装的字体，除非预先设置了环境变量 `DISABLE_SYSTEM_FONTS_LOAD`。`postext` 命令行正是通过启用这一变量，保证同一本书在不同机器上总能在完全相同的位置断行。你自己的脚本也应当设置它（`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`）：这样一旦遗漏了某个字体族，页面会显式回退到替代字体，而不会因为某台服务器恰巧装了该字体而掩盖问题。
-- Skia 直接从字体文件内部的数据表读取字重和斜体标志，而浏览器则会信任 `@font-face` 规则的声明。如果某个字体文件内部的标志位与其实际字面不符，Skia 就会把它注册到错误的字重或字形槽位上。命令行会自动修补这类文件的头信息；而在自建 Node 脚本中，请确保提供规范的字体文件。
-- 解析 CSS 字体简写中的字重时，Skia 只识别整百的数值。若配置中使用了 `450` 或 `550` 这类中间字重，直接在普通 Node 脚本中会导致测量不准；命令行则会在交给 Skia 之前先对这些字重做规范化处理。
-- [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)会引用诸如 `EB Garamond@onum` 这样的特性字体族名。由于 Skia 在画布测量时不会应用 OpenType 特性，请先用 `freezeFontFeatures(bytes, features)` 烘焙出包含对应特性的字面副本，再以这个特性字体族名进行注册。
+- Skia 支持 TrueType（`.ttf`）和 OpenType（`.otf`）。WOFF2 字体请先用 `decompressWoff2` 解压。
+- 默认情况下，`@napi-rs/canvas` 还会扫描主机上安装的字体，除非在导入它之前设置了 `DISABLE_SYSTEM_FONTS_LOAD`。`postext` 命令行设置了这个变量；你自己的脚本也应如此（`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`），这样文件包中缺少的字体会显示为明显的回退字体，而不是某台服务器碰巧装有的字体。
+- Skia 从字体文件自身的数据表读取字重和斜体，而浏览器信任 `@font-face` 规则的声明。如果某个文件内部的标志位与其应有的字面不符，就会被注册到错误的槽位上。命令行会修补这些文件头；在你自己的脚本中，请提供规范的字体文件。
+- Skia 绘制 Canvas 文字时不应用 OpenType 特性。对于 `EB Garamond@onum` 这样的特性字体族，请用 `freezeFontFeatures(bytes, features)` 生成内置这些特性的字面，并以完全相同的特性字体族名注册。
 
 **注册图片**。Canvas 渲染器会根据图片的 `fileId` 查找已注册的图像来绘制插图。请先用 `@napi-rs/canvas` 的 `loadImage` 解码每个资源文件，再调用 `registerResourceImage(fileId, image, { vector })` 完成注册。未注册的图片会画成占位框，并通过 `onWarning` 触发 `missingImage` 警告。对于单色印刷的图书，`postext/bundle` 提供的 `diagramInkHex(config)` 会返回配置指定的油墨色号（未启用单色模式时返回 `null`）；在解码前用 `applySingleInkToSvg(svgText, ink)` 为 SVG 标记重新着色，即可与命令行行为保持一致。由于 Skia 的 SVG 渲染器与浏览器略有差异（命令行内部针对部分边缘情况做了专门处理），如果书中有大量 SVG 插图，建议在正式跑脚本前先用 `postext image` 抽检一页对比效果。
 
-**仅限浏览器的接口**。`renderPage` 内部会调用 `document.createElement` 创建画布；在 Node 中，请改用自行创建的 Skia canvas 并传给 `renderPageToCanvas`。同样，`loadBundleFonts` 和 `registerBundleImages` 面向的是浏览器 API，在 Node 中请按上文方式手动将文件包中的字体和图片注册到 Skia。`prepareFonts` 在无浏览器字体集的环境中不执行任何操作，并直接报告所有字面已就绪。此外，服务器端不需要像网页那样维持 UI 响应，因此直接调用 `buildDocument` 即可，无需启动排版 Worker。
+**仅限浏览器的接口**。`renderPage` 内部会调用 `document.createElement` 创建画布；在 Node 中，请改用自行创建的 Skia canvas 并传给 `renderPageToCanvas`。在 Node 中，`loadBundleFonts` 只把文件包中的字面交给测量器，`registerBundleImages` 面向的则是浏览器 API：文件包中的字体和图片需要按上文方式自行注册到 Skia。`prepareFonts` 在无浏览器字体集的环境中不执行任何操作，并直接报告所有字面已就绪。此外，服务器端不需要像网页那样维持 UI 响应，因此直接调用 `buildDocument` 即可，无需启动排版 Worker。
 
 **单章排版与整书排版**。`buildDocument({ markdown, resources }, config)` 会孤立地排版单个章节：页码从 1 开始编号，所有计数器归零。`buildBundle(bundle)` 则按全书顺序依次排版各章，自动延续前章的页码、标题与图表计数器以及奇偶页次，并为每一章返回一份文档对象。只要输出的校样需要呈现出版时的真实页码，就应当使用 `buildBundle`。在命令行中，`--chapters` 的行为与 `buildDocument` 一致，即逐章独立排版。
 
@@ -102,13 +114,13 @@ globalThis.ImageData ??= ImageData;
 // DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
-import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { buildDocument, loadBundleFonts, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
 import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2, measureWithFontFiles } from 'postext/shaping';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. 在首次排版前为引擎补齐 OffscreenCanvas 环境。
+// 1. 为绘制补齐 OffscreenCanvas，再从字体文件测量。
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -117,9 +129,11 @@ globalThis.OffscreenCanvas = class {
 globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
 
-// 2. 打开文件包，并将字面与图片注册到 Skia。
+// 2. 打开文件包：字体交给测量器和 Skia，图片交给 Skia。
 const bundle = await openBundle(await readFile(bookPath));
+await loadBundleFonts(bundle);
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;

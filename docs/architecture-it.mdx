@@ -423,11 +423,11 @@ Aspetto decisivo: nessuna colonna ha bisogno di interrogare la sua vicina. Poich
 
 ## Interfaccia dei backend
 
-Postext si appoggia a un’unica fonte di verità per la misurazione del testo — il modulo di misura costruito sopra le metriche dei font su canvas di Pretext — e ogni backend disegna a partire dal medesimo VDT finito.
+Postext si appoggia a un’unica fonte di verità per la misurazione del testo — il modulo di misura costruito su Pretext, che legge con HarfBuzz gli avanzamenti e il kerning di ogni font dal suo file — e ogni backend disegna a partire dal medesimo VDT finito.
 
 Questo vincolo risponde a una necessità inderogabile: **misurazione e rendering devono concordare al pixel.** Se il motore misurasse il testo con le metriche del canvas mentre un backend PDF si affidasse alle tabelle di crenatura leggermente diverse di un’altra libreria, righe calcolate per entrare in 320px potrebbero andare a capo prima o sbordare sulla pagina stampata. Anche un solo pixel di scarto tradisce la tipografia. Misurando una volta sola e congelando a capo, altezze delle colonne e coordinate delle figure dentro il VDT prima che qualsiasi backend intervenga, Postext garantisce che ogni formato rispecchi fedelmente la stessa impaginazione.
 
-Ecco perché `renderToPdf` (nel pacchetto `postext-pdf`) non rimisura mai il testo: legge il VDT finito e converte direttamente le sue coordinate in pixel in punti PDF. Le metriche del canvas sono la fonte di verità; il PDF è un formato di trasporto. Passando lo stesso `VDTDocument` a `renderToCanvas`, `renderToHtml` e `renderToPdf`, otterrai identici a capo e identica divisione in pagine.
+Ecco perché `renderToPdf` (nel pacchetto `postext-pdf`) non rimisura mai il testo: legge il VDT finito e converte direttamente le sue coordinate in pixel in punti PDF. Il modulo di misura è la fonte di verità; il PDF è un formato di trasporto. Passando lo stesso `VDTDocument` a `renderToCanvas`, `renderToHtml` e `renderToPdf`, otterrai identici a capo e identica divisione in pagine.
 
 ### Superficie dell’API
 
@@ -482,13 +482,13 @@ Una menzione speciale va a `renderToHtmlIndexed`: oltre alla stringa HTML comple
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (metriche dei font del canvas)</td>
+      <td>Pretext (HarfBuzz, dai file dei font)</td>
       <td>Disegno bitmap su un <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Disponibile</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (stesse metriche del canvas)</td>
+      <td>Pretext (la stessa misurazione)</td>
       <td>Nodi DOM con posizionamento assoluto e CSS editoriale (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Disponibile</strong></td>
     </tr>
@@ -518,7 +518,7 @@ Una menzione speciale va a `renderToHtmlIndexed`: oltre alla stringa HTML comple
     </tr>
     <tr>
       <td><strong>Riga di comando</strong></td>
-      <td>Pretext sopra Skia (<code>@napi-rs/canvas</code>), al posto del canvas del browser</td>
+      <td>Pretext con HarfBuzz, come nel browser; Skia (<code>@napi-rs/canvas</code>) disegna le immagini delle pagine</td>
       <td>I generatori di PDF, HTML ed EPUB, le immagini delle pagine e Word, eseguiti da un terminale senza browser (<code>postext-cli</code>); <code>pip install postext</code> e <code>cargo add postext</code> la usano da Python e Rust</td>
       <td><strong>Disponibile</strong></td>
     </tr>
@@ -529,7 +529,7 @@ I quattro backend principali e il visualizzatore Folio consumano lo stesso `VDTD
 
 Accanto ai backend vive l’interoperabilità con Word in `postext/word`: `semanticDocx` esporta i capitoli Markdown e i relativi stili in un `.docx` non impaginato per la revisione editoriale; `formattedDocx` esporta le pagine impaginate dalla stessa catena di `VDTDocument` che genera il PDF; `applyDocxEdits` riporta nel Markdown le modifiche fatte in uno dei due; e `readDocx`, abbinata a `wordToPostext`, importa qualsiasi file Word convertendolo in Markdown.
 
-**Dove gira l’impaginazione:** poiché il motore misura il testo attraverso un’API canvas, può girare ovunque ne sia disponibile una. Nel browser la pipeline può girare sul thread principale (`buildDocument`) oppure in un Web Worker dedicato tramite `createLayoutWorker` (`postext/worker`). Per le applicazioni interattive il percorso del worker è caldamente consigliato: tiene misurazione e passate di collocazione fuori dal thread dell’interfaccia, supporta l’annullamento *last-wins* con `AbortSignal` e mantiene tra una ricomposizione e l’altra le proprie cache persistenti delle misure e dei raster matematici (vedi [Configurazione → Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker)). Fuori dal browser, la [riga di comando](/it/docs/command-line) sostituisce il canvas del browser con Skia, così lo stesso libro si divide esattamente nelle stesse pagine da terminale, in uno script CI o su un server di build.
+**Dove gira l’impaginazione:** poiché il motore misura il testo dai file dei font con HarfBuzz, compilato in WebAssembly, gira in qualsiasi browser e in Node, Bun e Deno senza alcun canvas (`measureWithFontFiles`, da `postext/shaping`). Nel browser la pipeline può girare sul thread principale (`buildDocument`) oppure in un Web Worker dedicato tramite `createLayoutWorker` (`postext/worker`). Per le applicazioni interattive il percorso del worker è caldamente consigliato: tiene misurazione e passate di collocazione fuori dal thread dell’interfaccia, supporta l’annullamento *last-wins* con `AbortSignal` e mantiene tra una ricomposizione e l’altra le proprie cache persistenti delle misure e dei raster matematici (vedi [Configurazione → Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker)). Fuori dal browser, la [riga di comando](/it/docs/command-line) misura allo stesso modo e disegna con Skia, così lo stesso libro si divide esattamente nelle stesse pagine in qualsiasi browser, da terminale, in uno script CI o su un server di build.
 
 ## Strategia delle prestazioni
 
@@ -594,7 +594,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 Una precisazione doverosa: in Node non esiste un vero canvas del browser, quindi questi tre benchmark simulano la misurazione del testo e i loro millisecondi assoluti non riflettono i tempi reali nel browser. Ciò che misurano fedelmente sono invece il rapporto tra cache fredda e cache calda e il numero di passate, intercettando eventuali regressioni ben prima che emergano nella Sandbox. I benchmark del capitolo e delle pagine composte sono puramente informativi, mentre quello cinese verifica che i caratteri misurati restino sotto il triplo della lunghezza del paragrafo più lungo. Nessuno dei tre gira in CI: le regressioni vengono verificate confrontando le esecuzioni prima e dopo ogni intervento su un percorso critico (come è stato fatto per la riscrittura dei nodi attivi di Knuth–Plass) e in fase di revisione del codice.
 
-Un quarto benchmark misura libri interi con la misurazione reale del testo tramite Skia (esattamente come fa la CLI). Lanciando `bun scripts/bench-layout.ts --runs 3 --stages <book>` dentro `packages/postext-cli`, il comando impagina un libro a freddo capitolo per capitolo e stampa il tempo di ogni esecuzione, l’uso di memoria, un hash delle pagine prodotte e la quota di tempo di ciascuna fase: misurazione, divisione in righe, collocazione e lavoro successivo alle passate. Dopo ogni rilascio, il workflow *Layout timing* esegue questo benchmark su cinque libri di riferimento in un runner GitHub e pubblica la tabella riepilogativa senza far fallire la build. Poiché la variabilità tra macchine diverse supera spesso il risparmio di una singola ottimizzazione, ogni esecuzione alterna il commit precedente e il nuovo commit sullo stesso runner, così da rendere significativo lo scarto interno alla stessa corsa. Qui sotto trovi i dati relativi alla versione 1.88.1 (16 novembre 2026, mediana di tre esecuzioni su singolo thread), con le ultime tre colonne che mostrano la quota di ciascuna fase sul tempo totale.
+Un quarto benchmark misura libri interi con la misurazione reale del testo dai file dei font (HarfBuzz, come nella CLI). Lanciando `bun scripts/bench-layout.ts --runs 3 --stages <book>` dentro `packages/postext-cli`, il comando impagina un libro a freddo capitolo per capitolo e stampa il tempo di ogni esecuzione, l’uso di memoria, un hash delle pagine prodotte e la quota di tempo di ciascuna fase: misurazione, divisione in righe, collocazione e lavoro successivo alle passate. Dopo ogni rilascio, il workflow *Layout timing* esegue questo benchmark su cinque libri di riferimento in un runner GitHub e pubblica la tabella riepilogativa senza far fallire la build. Poiché la variabilità tra macchine diverse supera spesso il risparmio di una singola ottimizzazione, ogni esecuzione alterna il commit precedente e il nuovo commit sullo stesso runner, così da rendere significativo lo scarto interno alla stessa corsa. Qui sotto trovi i dati relativi alla versione 1.88.1 (16 novembre 2026, mediana di tre esecuzioni su singolo thread), con le ultime tre colonne che mostrano la quota di ciascuna fase sul tempo totale.
 
 <table>
   <thead>

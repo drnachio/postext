@@ -424,11 +424,11 @@ Crucially, no column ever inspects its neighbor. Because every column begins on 
 
 ## Backend Interface
 
-Postext has a single source of truth for text measurement — the measure module built on Pretext's canvas font metrics — and every backend renders from the finished VDT it produces.
+Postext has a single source of truth for text measurement — the measure module built on Pretext, which reads every face's advances and kerning from its font file with HarfBuzz — and every backend renders from the finished VDT it produces.
 
 That constraint exists for a non-negotiable reason: **measurement and rendering must agree to the pixel.** If layout measured text using canvas metrics while a PDF backend relied on a different library's kerning tables, lines measured to fit in 320px would wrap early or overflow on the printed page. Every pixel of drift breaks the typography. By measuring once and freezing line breaks, column heights, and float coordinates into the VDT before any backend executes, Postext guarantees that every output matches.
 
-That is why `renderToPdf` (in `postext-pdf`) never re-measures text: it reads the finished VDT and translates its pixel coordinates directly into PDF points. Canvas metrics are the single source of truth; PDF is a transport. Pass the same `VDTDocument` to `renderToCanvas`, `renderToHtml`, and `renderToPdf`, and all three produce identical line breaks and pagination.
+That is why `renderToPdf` (in `postext-pdf`) never re-measures text: it reads the finished VDT and translates its pixel coordinates directly into PDF points. The measure module is the single source of truth; PDF is a transport. Pass the same `VDTDocument` to `renderToCanvas`, `renderToHtml`, and `renderToPdf`, and all three produce identical line breaks and pagination.
 
 ### API Surface
 
@@ -483,13 +483,13 @@ Because binary assets live out-of-band, each backend resolves `fileId` reference
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (canvas font metrics)</td>
+      <td>Pretext (HarfBuzz, from the font files)</td>
       <td>Bitmap drawing onto an <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (same metrics as canvas)</td>
+      <td>Pretext (the same measurement)</td>
       <td>Absolutely positioned DOM nodes with editorial CSS (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
@@ -519,7 +519,7 @@ Because binary assets live out-of-band, each backend resolves `fileId` reference
     </tr>
     <tr>
       <td><strong>Command line</strong></td>
-      <td>Pretext over Skia (<code>@napi-rs/canvas</code>) instead of a browser canvas</td>
+      <td>Pretext with HarfBuzz, as in the browser; Skia (<code>@napi-rs/canvas</code>) paints the page images</td>
       <td>Runs the PDF, HTML, EPUB, page-image, and Word writers directly from the terminal with no browser (<code>postext-cli</code>); <code>pip install postext</code> and <code>cargo add postext</code> drive it from Python and Rust</td>
       <td><strong>Shipping</strong></td>
     </tr>
@@ -530,7 +530,7 @@ All four core backends and the Folio viewer read the same `VDTDocument`. Splitti
 
 Word interoperability lives alongside the backends in `postext/word`: `semanticDocx` exports Markdown chapters and their styles into an unpaginated `.docx` for editorial review, `formattedDocx` exports laid-out pages from the same `VDTDocument` chain used for PDF, `applyDocxEdits` merges changes from either back into Markdown, and `readDocx` paired with `wordToPostext` imports arbitrary Word files into Markdown.
 
-**Where layout runs:** Because the engine measures text against a canvas API, it runs anywhere a canvas is available. In the browser, you can call `buildDocument` directly on the main thread or offload it to a dedicated Web Worker via `createLayoutWorker` (`postext/worker`). For interactive apps, the worker path is strongly recommended: it keeps measurement and layout passes off the UI thread, supports last-wins cancellation with `AbortSignal`, and maintains persistent measurement and math-raster caches across rebuilds (see [Configuration → Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)). Outside the browser, the [command line](/en/docs/command-line) swaps in Skia for the browser canvas so a book breaks into identical pages in a terminal, CI script, or build server.
+**Where layout runs:** Because the engine measures text from the font files with HarfBuzz, compiled to WebAssembly, it runs in any browser and in Node, Bun, and Deno with no canvas at all (`measureWithFontFiles` from `postext/shaping`). In the browser, you can call `buildDocument` directly on the main thread or offload it to a dedicated Web Worker via `createLayoutWorker` (`postext/worker`). For interactive apps, the worker path is strongly recommended: it keeps measurement and layout passes off the UI thread, supports last-wins cancellation with `AbortSignal`, and maintains persistent measurement and math-raster caches across rebuilds (see [Configuration → Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)). Outside the browser, the [command line](/en/docs/command-line) measures the same way and paints with Skia, so a book breaks into identical pages in every browser, a terminal, a CI script, or a build server.
 
 
 ## Performance Strategy
@@ -594,7 +594,7 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 One honest caveat: Node has no real browser canvas, so these three benchmarks stub text measurement and their absolute milliseconds do not reflect browser timings. What they *do* accurately measure are cold-to-warm ratios and pass counts, catching regressions long before they surface in the Sandbox. The chapter and composed-page benchmarks are purely informational, whereas the CJK benchmark asserts that measured characters stay under three times the length of the longest paragraph. None of these three run in CI — regressions are checked by comparing before-and-after runs whenever a hot path changes (as during the Knuth-Plass active-node rewrite) and during code review.
 
-A fourth benchmark measures entire books with real text shaping via Skia (matching the CLI). Run `bun scripts/bench-layout.ts --runs 3 --stages <book>` in `packages/postext-cli` to lay out a book cold, chapter by chapter, reporting per-run timing, memory usage, a page-output hash, and the percentage spent in each stage: measuring, line breaking, placement, and post-pass work. After every release, the Layout timing workflow runs this benchmark on five showcase books on a GitHub runner and posts the summary table without failing the build. Because runner-to-runner variance exceeds most optimizations, each workflow run interleaves the previous commit with the new commit on the same machine so only the within-run delta matters. Below are the numbers for 1.88.1 (16 November 2026, median of three single-threaded runs), with the last three columns showing each stage's share of total runtime.
+A fourth benchmark measures entire books with real text measurement from the font files (HarfBuzz, as in the CLI). Run `bun scripts/bench-layout.ts --runs 3 --stages <book>` in `packages/postext-cli` to lay out a book cold, chapter by chapter, reporting per-run timing, memory usage, a page-output hash, and the percentage spent in each stage: measuring, line breaking, placement, and post-pass work. After every release, the Layout timing workflow runs this benchmark on five showcase books on a GitHub runner and posts the summary table without failing the build. Because runner-to-runner variance exceeds most optimizations, each workflow run interleaves the previous commit with the new commit on the same machine so only the within-run delta matters. Below are the numbers for 1.88.1 (16 November 2026, median of three single-threaded runs), with the last three columns showing each stage's share of total runtime.
 
 <table>
   <thead>

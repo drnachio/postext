@@ -42,8 +42,6 @@ Todos los paquetes de Postext se publican simultáneamente en npm y en [JSR](htt
   </tbody>
 </table>
 
-Todos los paquetes se publican con la versión del motor, de modo que las piezas de un proyecto coinciden en número: `postext` 1.118.0 va con `postext-pdf` 1.118.0, `postext-epub` 1.118.0 y los demás. Cada biblioteca declara esa versión del motor como dependencia *peer*, y el gestor de paquetes avisa si no coinciden.
-
 ```bash
 # Desde npm
 npm install postext
@@ -58,20 +56,14 @@ bunx jsr add @postext/postext   # Bun
 Si instalas desde JSR, ajusta las rutas de importación a sus nombres con ámbito: `import { buildDocument } from '@postext/postext'` y `@postext/postext/worker` en lugar de `postext/worker`. A lo largo de esta documentación usamos los nombres de npm por brevedad. Ten en cuenta que los perfiles ICC (`postext/icc/*`) solo se distribuyen en npm.
 
 - **Citas bibliográficas con npm y Bun desde JSR**: `npx jsr add` y `bunx jsr add` instalan `@postext/postext` como alias de `@jsr/postext__postext`, paquete del que también depende `@postext/citeproc`, lo que puede provocar dos copias independientes del motor en memoria. Como `@postext/citeproc/register` se registra en la instancia que importa citeproc, un documento compilado con la otra copia dejaría sus citas sin formatear. En ese escenario, importa directamente desde `@jsr/postext__postext`. Con Deno y pnpm solo se instala una copia, así que no hace falta ningún ajuste.
-- **Ejecución fuera del navegador**: el motor mide las líneas sobre un `OffscreenCanvas`. Como Node, Bun y Deno no lo traen de serie, proporciona una implementación compatible —por ejemplo con `@napi-rs/canvas`— y registra las fuentes del libro antes de la primera compilación:
+- **Ejecución fuera del navegador**: Postext mide el texto a partir de los archivos de fuente con HarfBuzz. Node, Bun y Deno no tienen canvas: llama una vez a `measureWithFontFiles()` de `postext/shaping` antes de la primera compilación y pásale después las fuentes del libro, con `loadBundleFonts(bundle)` para un paquete o con `noteMeasuredFace` para archivos sueltos (consulta [Servidor y flujos de producción](/es/docs/integration-server#node)):
 
 ```js
-import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+import { readFile } from 'node:fs/promises';
+import { measureWithFontFiles, noteMeasuredFace } from 'postext/shaping';
 
-GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
-globalThis.OffscreenCanvas = class {
-  constructor(width, height) {
-    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
-  }
-};
-globalThis.Path2D ??= Path2D;
-globalThis.DOMMatrix ??= DOMMatrix;
-globalThis.ImageData ??= ImageData;
+await measureWithFontFiles();
+noteMeasuredFace('EB Garamond', 400, 'normal', new Uint8Array(await readFile('fonts/EBGaramond-Regular.ttf')));
 ```
 
 Aunque `postext-folio` puede importarse en Node sin romperse, el visor 3D necesita un navegador real para renderizar.
@@ -635,6 +627,16 @@ Al construir un editor visual o un inspector interactivo sobre las páginas maqu
 
 Además, `composedPagePaintKey(page)` te permite comprobar rápidamente si una página compuesta requiere repintarse. Tienes el detalle completo de tipos de origen, identificadores y repintado incremental en [Páginas compuestas › Mapa de origen](/es/docs/composed-pages#mapa-de-origen).
 
+### Cómo se mide el texto
+
+Postext mide cada palabra a partir del archivo de fuente de su variante con HarfBuzz, compilado a WebAssembly, y lo hace igual en la página, en un worker de maquetación, en Node y en la línea de comandos. Por eso un libro se divide en las mismas líneas en cualquier navegador y en cualquier sistema operativo. Hasta la versión 1.118, en la página y en el worker medía el canvas del navegador, y la línea de comandos medía con Skia; cada uno usaba su propio motor tipográfico, así que una línea podía cortarse una palabra antes en una máquina que en otra.
+
+- **El motor necesita el archivo de cada variante.** `prepareFonts`, `buildDocumentWithFonts` y `withLoadedFonts` le entregan todos los archivos que encuentran: los que devuelve tu `resolve`, los registrados con `registerFontBytes` o `registerFontUrl`, las fuentes de un paquete (`loadBundleFonts`) y las reglas `@font-face` de la propia página cuando la hoja de estilos se puede leer (una hoja servida desde otro origen sin CORS no se puede). Una variante añadida solo como `FontFace` creada por script no le da ningún archivo al motor, así que registra también sus bytes o su URL.
+- **Una variante sin archivo** se sigue midiendo con el canvas y aparece en `measuredByCanvas` del informe. Sus líneas pueden variar de un navegador a otro.
+- **`buildDocument` por sí solo** mide como lo haya dejado preparado la última de estas llamadas. Si se llama antes que cualquiera de ellas, mide con el canvas.
+- **El binario de HarfBuzz** (`harfbuzz.wasm`, 440 KB) se carga una sola vez: primero de la misma carpeta que el módulo `postext/shaping` y, si no está, de la versión de harfbuzzjs publicada en jsDelivr. Pasa `harfbuzzWasm` (una URL o los bytes) para cargarlo desde otro sitio. Si no se puede cargar, la página mide con el canvas y explica el motivo en la consola.
+- **`measure: 'canvas'`** (opción de `prepareFonts`, `buildDocumentWithFonts`, `loadBundleFonts` y `createLayoutWorker`) mantiene el canvas del navegador, como hasta la versión 1.118. Se mantendrá solo durante una versión más.
+
 ### Cargar las fuentes antes de componer
 
 Como Postext mide el texto con las tipografías activas en el conjunto de fuentes del navegador en el instante de compilar, maquetar antes de que lleguen los archivos de fuente produce saltos de línea provisionales. `prepareFonts` resuelve este problema de raíz: analiza tu configuración y tu texto para descubrir todas las familias, pesos e inclinaciones implicados —cuerpo de texto (en sus cuatro cortes habituales para cubrir `**` y `*`), encabezados, listas, recuadros, tablas, diseños, titulillos, índices, código y cómics— y descarga solo los tramos `unicode-range` necesarios para los caracteres presentes en el libro.
@@ -843,7 +845,7 @@ El `VDTDocument` que devuelve `build(...)` es exactamente el mismo que consumen 
 - **Interfaz siempre fluida**: análisis, medición y todas las pasadas de paginación corren en segundo plano; el hilo principal solo recibe el `VDTDocument` terminado.
 - **Cancelación *gana la última***: si abortas el `AbortSignal` antes de que termine `build(...)`, la promesa rechaza con `AbortError` en el hilo principal mientras el worker lanza internamente `BuildCancelledError` en el siguiente bloque y detiene el cálculo al instante.
 - **Caché persistente de medidas**: cada worker mantiene una única `MeasurementCache` durante toda su vida útil, así que al editar una frase en un libro extenso solo se vuelven a medir los párrafos que han cambiado.
-- **Métricas idénticas al hilo principal**: los archivos de fuente viajan como `ArrayBuffer` transferibles y se registran con `new FontFace(...)` en el `FontFaceSet` del worker, produciendo exactamente los mismos cortes de línea y alturas de columna.
+- **Métricas idénticas al hilo principal**: los archivos de fuente viajan como `ArrayBuffer` transferibles y se registran con `new FontFace(...)` en el `FontFaceSet` del worker. Como el worker mide a partir de esos mismos archivos de fuente con HarfBuzz, igual que el hilo principal, produce exactamente los mismos cortes de línea y alturas de columna.
 - **Fórmulas cacheadas entre compilaciones**: el renderizador de fórmulas mantiene una caché indexada por contenido (además de por identidad de objeto), de modo que los `MathRender` clonados a través de la frontera del worker no pierden su caché al recompilar.
 - **Coherencia idiomática en todos los navegadores**: como el canvas de un worker no hereda el idioma de ninguna página, Postext asigna el `locale` del libro a cada contexto de medición tanto en el worker como en la página (`bodyText.shapingLanguage: 'document'`, por defecto desde postext 1.30; véase [Texto base](/es/docs/configuration-text#texto-base)). Las configuraciones anteriores a la 1.30 conservan `'host'`, con el comportamiento clásico.
 
@@ -852,6 +854,7 @@ El `VDTDocument` que devuelve `build(...)` es exactamente el mismo que consumen 
 El punto de entrada `postext/worker` expone una interfaz concisa y completamente tipada:
 
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**: arranca un worker dedicado —o envuelve uno propio vía `opts.worker`, o carga un script específico vía `opts.url`— y devuelve su controlador. Véase [Cargar el worker desde una CDN](#cargar-el-worker-desde-una-cdn).
+  - `opts.measure`: `'harfbuzz'` (el valor por defecto) mide a partir de los archivos de fuente enviados con `registerFonts`, como se explica en [Cómo se mide el texto](#cómo-se-mide-el-texto); `'canvas'` mide con el canvas del worker, como hasta la versión 1.118. `opts.harfbuzzWasm` indica dónde está el binario de HarfBuzz. Las estadísticas de cada compilación informan de `measure` y, en `measuredByCanvas`, de las familias que no tenían archivo.
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: transfiere al worker los binarios de fuente. Al transferirse los búferes, conserva una copia si piensas reutilizarlos después en el hilo principal.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: borra del worker las variantes de esas familias para que un posterior `registerFonts` vuelva a registrarlas limpiamente.
 - **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: lanza la composición respetando el orden de llegada; abortar `signal` cancela la ejecución actual o la retira de la cola. Acepta `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`:
