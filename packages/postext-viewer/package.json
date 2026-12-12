@@ -1,6 +1,6 @@
 {
   "name": "postext-viewer",
-  "version": "1.122.0",
+  "version": "1.122.1",
   "description": "An embeddable page viewer for Postext documents: canvas pages, text selection as Markdown ranges, annotation marks and layers for content management and review systems.",
   "type": "module",
   "license": "MIT",
