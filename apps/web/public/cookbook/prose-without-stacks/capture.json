@@ -3,20 +3,20 @@
   "slug": "prose-without-stacks",
   "sourceHash": "194a730c0517051b20952130b353d05d5c32afb3824150bdfc8f10fc394f1c85",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.127.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.972Z",
+  "capturedAt": "2026-12-12T17:13:43.350Z",
   "variants": {
     "en": {
-      "hash8": "e4deec7d",
-      "vdtHash": "42b968286dd6d622bef33b87d17f2543b5628305",
+      "hash8": "47f162a4",
+      "vdtHash": "9094f014df937560534da3c760a4fc9f8a434dcc",
       "timings": {
-        "importMs": 1454,
-        "fontsMs": 23,
-        "buildMs": 26,
-        "totalMs": 3699,
+        "importMs": 548,
+        "fontsMs": 18,
+        "buildMs": 25,
+        "totalMs": 1520,
         "builds": 4
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1565,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119272,
+          "bytes": 118514,
           "alt": "Opening page 1: Marley’s Ghost."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1565,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150130,
+          "bytes": 150086,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1565,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 146872,
+          "bytes": 147020,
           "alt": "Page 3."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1565,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38426,
+          "bytes": 39428,
           "alt": "Page 4."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1565,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 119272,
+          "bytes": 118514,
           "alt": "Opening page 1: Marley’s Ghost."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1565,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 149732,
+          "bytes": 149592,
           "alt": "Page 2."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1565,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 146098,
+          "bytes": 146062,
           "alt": "Page 3."
         },
         {
@@ -170,21 +170,22 @@
       },
       "sandbox": {
         "file": "prose-without-stacks.postext",
-        "bytes": 251351,
+        "bytes": 251202,
         "folio": "f7cd2d3f",
         "keep": "first",
         "pages": 4,
         "chapters": [
           {
             "pages": 4,
-            "hash": "c2921f745bb3941c",
-            "lines": "a8d88b84aff97864"
+            "hash": "2f2283e08cacb41e",
+            "lines": "9959d27f84dc74bd"
           }
         ],
         "warnings": [
           "stack sole",
           "stack eve",
           "stack The",
+          "stack his",
           "stack his",
           "stack No"
         ]
@@ -390,33 +391,38 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 4,
-          "share": 0.0299,
-          "worst": 2.03
+          "count": 6,
+          "share": 0.0448,
+          "worst": 2.19
         },
         "raggedLines": {
           "count": 0
+        },
+        "runtFixes": {
+          "count": 2,
+          "tracked": 2,
+          "worst": 5
         },
         "findings": [
           {
             "check": "C20",
             "severity": "info",
-            "detail": "capture.expect.imageMb states 1.25 MB, and the edition weighs 1.03 MB: state 1.05 MB"
+            "detail": "capture.expect.imageMb states 1.25 MB, and the edition weighs 1.02 MB: state 1.05 MB"
           },
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "4 of 134 justified lines (3.0 %) stretch past 2× (worst 2.03×); loosest: p. 2 2.03× “Scrooge! a squeezing, wrenching, grasping, scra…”, p. 6 2.03× “Scrooge! a squeezing, wrenching, grasping, scra…”, p. 2 2× “Scrooge Scrooge, and sometimes Marley, but he a…”"
+            "detail": "6 of 134 justified lines (4.5 %) stretch past 2× (worst 2.19×); loosest: p. 2 2.19× “and Marley. Sometimes people new to the business”, p. 6 2.19× “and Marley. Sometimes people new to the business”, p. 1 2.08× “Marley was dead: to begin with. There is no dou…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
+            "check": "C35",
+            "severity": "info",
+            "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 1 −5‰ “Mind! I don’t mean to say that I know, of my own…”, p. 5 −5‰ “Mind! I don’t mean to say that I know, of my own…”"
           },
           {
             "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "severity": "warn",
+            "detail": "the layout changed with the same sources (engine or font regression?)"
           },
           {
             "check": "sandbox",
@@ -825,11 +831,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
