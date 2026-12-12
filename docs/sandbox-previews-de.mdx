@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: die Vorschauen',
   sidebarTitle: 'Vorschauen',
-  description: 'Publikationen in den sechs Vorschau-Tabs der Sandbox prüfen und exportieren – Canvas, PDF, Folio, HTML, EPUB 3 und SCORM aus einem gemeinsamen Layoutbaum',
+  description: 'Publikationen in den sieben Vorschau-Tabs der Sandbox prüfen und exportieren – Canvas, PDF, Folio, HTML, EPUB 3 und SCORM aus einem gemeinsamen Layoutbaum, JATS aus dem Text',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '14 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "Diese Seite stellt den rechten Ansichtsbereich der Sandbox vor, in dem Ihre gesetzten Seiten unmittelbar sichtbar werden. Fünf Live-Tabs zeigen dasselbe Buch aus unterschiedlichen Blickwinkeln: als pixelgenaue Seitenansicht im Canvas, als druckfertiges PDF, als interaktives 3D-Buch zum Durchblättern, als responsive HTML-Lesefassung und als EPUB-3-E-Book. Ein sechster Tab verpackt ausgewählte Kapitel und Abschnitte direkt als SCORM-Paket für Lernplattformen. Da alle Ausgaben aus demselben Layoutbaum gespeist werden, löst ein Tabwechsel keinen neuen Umbruch aus und sämtliche Ansichten bleiben exakt synchron.",
+  plainSummary: "Diese Seite stellt den rechten Ansichtsbereich der Sandbox vor, in dem Ihre gesetzten Seiten unmittelbar sichtbar werden. Fünf Live-Tabs zeigen dasselbe Buch aus unterschiedlichen Blickwinkeln: als pixelgenaue Seitenansicht im Canvas, als druckfertiges PDF, als interaktives 3D-Buch zum Durchblättern, als responsive HTML-Lesefassung und als EPUB-3-E-Book. Ein sechster Tab verpackt ausgewählte Kapitel und Abschnitte direkt als SCORM-Paket für Lernplattformen. Da alle Ausgaben aus demselben Layoutbaum gespeist werden, löst ein Tabwechsel keinen neuen Umbruch aus und sämtliche Ansichten bleiben exakt synchron. Ein siebter Tab zeigt das geöffnete Kapitel als JATS-XML, das Format, in dem Fachzeitschriften Artikel annehmen, mit den Problemen, die ein Repositorium beanstanden würde.",
 };
 
 # Sandbox: die Vorschauen
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Hauptansichtsbereich
 
-Im rechten Ansichtsbereich der Sandbox sehen Sie Ihre gesetzte Publikation in sechs Tabs – der Reihe nach: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3** und **SCORM** (der letzte Tab schnürt aus den EPUB-Inhalten ein fertiges Paket für Lernplattformen). Ein Wechsel zwischen den Tabs löst keinen neuen Umbruch aus, weil alle Backends denselben Layoutbaum (Visual Document Tree, VDT) im Arbeitsspeicher lesen. Zeilenumbrüche, Seitengrenzen und die Platzierung von Abbildungen stimmen daher in jeder Darstellungsart exakt überein. Der Tab **Folio** steht immer dann bereit, wenn Ihr Browser WebGL2 unterstützt und der Bildschirm kein Smartphone-Display ist (siehe [Tab Folio](#tab-folio)).
+Im rechten Ansichtsbereich der Sandbox sehen Sie Ihre gesetzte Publikation in sieben Tabs – der Reihe nach: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (schnürt aus den EPUB-Inhalten ein fertiges Paket für Lernplattformen) und **JATS** (das geöffnete Kapitel als JATS-XML für Fachzeitschriften, aus dem Text geschrieben, nicht aus dem Satz; siehe [Tab JATS](#tab-jats)). Ein Wechsel zwischen den Tabs löst keinen neuen Umbruch aus, weil alle Backends denselben Layoutbaum (Visual Document Tree, VDT) im Arbeitsspeicher lesen. Zeilenumbrüche, Seitengrenzen und die Platzierung von Abbildungen stimmen daher in jeder Darstellungsart exakt überein. Der Tab **Folio** steht immer dann bereit, wenn Ihr Browser WebGL2 unterstützt und der Bildschirm kein Smartphone-Display ist (siehe [Tab Folio](#tab-folio)).
 
 <YouTubeVideo film="everyOutput" />
 
@@ -168,3 +168,14 @@ Der Tab **SCORM** schnürt aus einer beliebigen Auswahl von Kapiteln und Abschni
 - **Im LMS.** Jedes SCO öffnet sich in einem kompakten Player mit Einzelseiten-Ansicht, Inhaltsverzeichnis und Navigation über ← / →. Übungen melden ihre Ergebnisse wie unter [Übungen in einem SCORM-Paket](/de/docs/exercises#übungen-in-einem-scorm-paket) beschrieben und beachten alle unter **Gestaltung → Übungen → Bewertung** gesetzten Versuchsgrenzen. Auch lokal außerhalb eines LMS geöffnet bleibt das Paket voll nutzbar und speichert Antworten im Browser.
 
 Wie Sie SCORM-Pakete programmatisch aus Ihrem eigenen Code erstellen, zeigt [SCORM-Pakete](/de/docs/configuration-html-folio-epub#scorm-pakete-postext-scorm).
+
+### Tab JATS
+
+Der Tab **JATS** zeigt das geöffnete Kapitel als JATS-XML, das Tagset, in dem Fachzeitschriften und PubMed Central Artikel annehmen (*seit postext 1.131*). Das XML wird aus dem Markdown des Kapitels und dessen Frontmatter-Schlüssel `article` geschrieben, nicht aus den gesetzten Seiten; es wartet also nicht auf den Satz und wird etwa eine Sekunde, nachdem Sie aufgehört haben zu tippen, neu geschrieben. Es übernimmt die Einstellungen des letzten **JATS exportieren…** des Buchs (Tagset, Version, Profil, Mathematik, Literaturangaben und Abbildungen), sodass der Tab genau die Datei zeigt, die der Export schreibt. Der Tab ist Teil des Permalinks (`view=jats`).
+
+- **Kapitel oder Buch.** Links in der Tab-Leiste schreibt **Kapitel** das geöffnete Kapitel als Artikel; ein Kapitel nach dem ersten übernimmt die Artikelmetadaten des ersten Buchkapitels. **Buch (BITS)** schreibt das ganze Buch in BITS-XML, wie **BITS exportieren…**. Die Wahl bleibt zwischen Ihren Besuchen erhalten.
+- **XML oder Gesetzt.** **XML** zeigt die Datei hervorgehoben und schreibgeschützt: Sie können darin scrollen, sie markieren und kopieren und Elemente am Rand einklappen. **Gesetzt** zeichnet dasselbe XML als Seite, ähnlich wie PubMed Central einen Artikel zeigt: die Zeitschriftenzeile, den Titel, die Autorinnen und Autoren mit den Nummern ihrer Affiliationen, die Affiliationen, Zusammenfassung und Schlagwörter, die Abschnitte mit ihren Abbildungen, Tabellen und Formeln, die Anmerkungen und die Literaturangaben. Ein Querverweis im Text springt zu seinem Ziel. Die Kopier-Schaltfläche legt das XML in die Zwischenablage, die Aktualisieren-Schaltfläche schreibt es sofort neu.
+- **Probleme.** Unter der Datei listet eine Liste, was der Writer und die [Prüfungen](/de/docs/journal-articles#prüfungen) gefunden haben, jeweils mit der Zeile, aus der es stammt. Ein Eintrag öffnet das Bedienfeld Text an dieser Zeile: die Zeile, die eine Abbildung oder eine Quelle zitiert, die Überschrift eines Abschnitts oder das Feld im Frontmatter (das `orcid:` einer Autorin, eine Affiliation, die ISSN der Zeitschrift).
+- **Im Bedienfeld Prüfungen.** Ist das Buch ein Zeitschriftenartikel (das Frontmatter seines ersten Kapitels hat den Schlüssel `article`), erscheinen dieselben Probleme für den ganzen Artikel, wie **JATS exportieren…** ihn schreibt, im Bedienfeld Prüfungen unter **JATS-XML**, gleich welcher Tab offen ist. Ein Problem in den Artikelmetadaten selbst (eine ORCID iD mit falscher Prüfziffer, eine DOI in falscher Form) wird nur einmal gelistet, mit den übrigen Inhaltswarnungen, an seiner Zeile im Frontmatter.
+- **Auf dem Smartphone.** Der Tab ist der sechste in der Leiste unter dem Logo (ein Smartphone bietet kein Folio), und die Wahl zwischen Kapitel und Buch erscheint als Symbole.
+- **Agenten.** `sandbox_view` nimmt `viewer: "jats"`, `jatsScope` (`chapter` oder `book`) und `jatsView` (`xml` oder `rendered`); der Status des Betrachters listet die Warnungen der Datei, und `sandbox_run_viewer` mit `regenerate` schreibt sie neu.

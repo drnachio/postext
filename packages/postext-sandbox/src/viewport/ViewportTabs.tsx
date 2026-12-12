@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useLayoutEffect, useCallback, type ReactNode, type RefObject } from 'react';
 import { BookOpen, FileText, LayoutTemplate, TextWrap } from 'lucide-react';
+import { setJatsPrefs, useJatsPrefs, type JatsScope } from './jats/jatsPrefs.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
 import type { LayoutScope } from '../book/types.js';
 import { WHOLE_BOOK_MAX_CHAPTERS, wholeBookAllowed } from '../book/scope.js';
@@ -14,23 +15,24 @@ import { HistoryButtons } from '../history/HistoryButtons.js';
 import { VariantSwitcher } from './VariantSwitcher.js';
 
 /** The expansion of each tab label that is an abbreviation. */
-const TAB_ABBR: Partial<Record<ViewportTab, keyof SandboxLabels>> = { pdf: 'abbrPdf', html: 'abbrHtml', epub: 'abbrEpub', scorm: 'abbrScorm' };
+const TAB_ABBR: Partial<Record<ViewportTab, keyof SandboxLabels>> = { pdf: 'abbrPdf', html: 'abbrHtml', epub: 'abbrEpub', scorm: 'abbrScorm', jats: 'abbrJats' };
 
 /** The bar above the preview: the scope selector of the tab shown at the
  *  left (each tab lays out the active chapter or the whole book — the
  *  canvas, the folio and the HTML preview share one choice, kept with the
  *  book; the PDF has its own; only while the book has more than one
- *  chapter) and the Canvas / PDF / Folio / HTML / EPUB 3 / SCORM tabs at
- *  the right. The EPUB and SCORM tabs always lay out the whole book, so in
- *  its place they show the rendition: a fixed layout or a reflowable book
- *  (each tab its own). The phone layout has no
+ *  chapter) and the Canvas / PDF / Folio / HTML / EPUB 3 / SCORM / JATS
+ *  tabs at the right. The EPUB and SCORM tabs always lay out the whole
+ *  book, so in its place they show the rendition: a fixed layout or a
+ *  reflowable book (each tab its own); the JATS tab, what it writes: the
+ *  chapter as an article, or the book in BITS. The phone layout has no
  *  activity bar at the side, so it passes the logo (`leading`) and the
  *  theme and language controls (`trailing`) to this bar, and the scope (or
  *  rendition) choice shows as icons. The tabs, the logo, the scope and the
  *  trailing controls do not fit one row on a phone held upright, so below
  *  640px the bar has two rows: logo, scope and controls above, the tabs
- *  below sharing the full width — five of them fit at 320px (a phone's
- *  screen offers no Folio, so it shows five). */
+ *  below sharing the full width — six of them fit at 320px (a phone's
+ *  screen offers no Folio, so it shows six). */
 export function ViewportTabs({ compact = false, leading, trailing }: { compact?: boolean; leading?: ReactNode; trailing?: ReactNode } = {}) {
   const dispatch = useSandboxDispatch();
   const labels = useSandboxLabels();
@@ -42,6 +44,7 @@ export function ViewportTabs({ compact = false, leading, trailing }: { compact?:
   const epubLayout = useSandboxSelector((s) => s.epubLayout);
   const scormLayout = useSandboxSelector((s) => s.scormLayout);
   const chapterCount = useSandboxSelector((s) => s.chapters.length);
+  const jatsScope = useJatsPrefs().scope;
   const multiChapter = chapterCount > 1;
   // A long book is shown a chapter at a time on the canvas and in HTML
   // (the PDF can still take it whole): the whole-book choice says why.
@@ -119,11 +122,29 @@ export function ViewportTabs({ compact = false, leading, trailing }: { compact?:
     if (labelsRef.current) observer.observe(labelsRef.current);
     if (iconsRef.current) observer.observe(iconsRef.current);
     return () => observer.disconnect();
-  }, [compact, activeViewport, multiChapter]);
+  }, [compact, activeViewport, multiChapter, jatsScope]);
 
   const scopeControl = (icons: boolean, measureRef?: RefObject<HTMLDivElement | null>) => {
     const scorm = activeViewport === 'scorm';
-    const control = activeViewport === 'epub' || scorm ? (
+    // The JATS tab writes the open chapter as an article, or the book in
+    // BITS (#2006), whatever the book's length.
+    const control = activeViewport === 'jats' ? (
+      <SegmentedControl<JatsScope>
+        value={jatsScope}
+        onValueChange={(next) => setJatsPrefs({ scope: next })}
+        ariaLabel={labels.jatsScope}
+        size="sm"
+        options={icons
+          ? [
+              { value: 'chapter', label: <FileText size={13} aria-hidden="true" />, title: labels.jatsScopeChapterHint },
+              { value: 'book', label: <BookOpen size={13} aria-hidden="true" />, title: labels.jatsScopeBookHint },
+            ]
+          : [
+              { value: 'chapter', label: labels.jatsScopeChapter, title: labels.jatsScopeChapterHint },
+              { value: 'book', label: labels.jatsScopeBook, title: labels.jatsScopeBookHint },
+            ]}
+      />
+    ) : activeViewport === 'epub' || scorm ? (
       <SegmentedControl<EpubLayout>
         value={scorm ? scormLayout : epubLayout}
         onValueChange={(next) => dispatch({ type: scorm ? 'SET_SCORM_LAYOUT' : 'SET_EPUB_LAYOUT', payload: next })}

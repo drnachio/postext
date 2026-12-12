@@ -17,6 +17,8 @@ import { onSvgPicturesChange, svgPictureSurveys } from '../../controls/media/svg
 import { createBookPlanner } from '../../book/pagination.js';
 import { planContent } from '../../book/jumps.js';
 import { WARNINGS_DEBOUNCE_MS } from './timings.js';
+import { jatsSlot, jatsVersion, onJatsChange } from '../../viewport/jats/jatsStore.js';
+import { jatsCheckWarnings } from '../../viewport/jats/checksWarnings.js';
 
 /** What useWarningsSource takes from the sandbox provider. */
 export interface UseWarningsSourceDeps {
@@ -37,7 +39,7 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
    *  its font warnings: part of the warnings key. */
   const imageStatusRef = useRef(0);
   const getWarnings = (s: SandboxState): Warning[] => {
-    const key = [s.chapters, s.activeChapterId, s.config, s.resources, s.docVersion, s.canvasScope, s.activeViewport, imageStatusRef.current, pdfFontChecks(), s.bookVersion, s.pdfScope, preflightInputsVersion()];
+    const key = [s.chapters, s.activeChapterId, s.config, s.resources, s.docVersion, s.canvasScope, s.activeViewport, imageStatusRef.current, pdfFontChecks(), s.bookVersion, s.pdfScope, preflightInputsVersion(), jatsVersion()];
     const cached = warningsCacheRef.current;
     if (cached && cached.key.every((k, i) => k === key[i])) return cached.value;
     const chapterBook = composeBookMemo(s.chapters, s.activeChapterId);
@@ -81,7 +83,10 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
       pdfFontChecksStale: fontChecks.stale,
       preflight,
     });
-    const value = whole ? all.filter((w) => w.chapterId === undefined || w.chapterId === s.activeChapterId) : all;
+    const listed = whole ? all.filter((w) => w.chapterId === undefined || w.chapterId === s.activeChapterId) : all;
+    // The article's JATS checks (#2006), the whole book's.
+    const jats = jatsCheckWarnings(jatsSlot('checks').result, s.chapters);
+    const value = jats.length ? [...listed, ...jats] : listed;
     warningsCacheRef.current = { key, value };
     return value;
   };
@@ -144,7 +149,9 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
     const offSvgPictures = onSvgPicturesChange(refresh);
     const offPdf = onPdfFontChecksChange(refresh);
     const offPreflight = onPreflightInputsChange(refresh);
+    const offJats = onJatsChange(refresh);
     return () => {
+      offJats();
       offImages();
       offSvgFonts();
       offSvgPictures();

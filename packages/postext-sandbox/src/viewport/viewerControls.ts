@@ -29,6 +29,10 @@ export interface ViewerSettings {
   /** SCORM: the ids of the tree's nodes ticked (`contents[].href`); a node
    *  named is ticked whole, the rest left out (#1266). */
   scormPick?: string[];
+  /** JATS: the open chapter as a JATS article, or the book in BITS (#2006). */
+  jatsScope?: 'chapter' | 'book';
+  /** JATS: the XML, or the XML drawn as a page. */
+  jatsView?: 'xml' | 'rendered';
 }
 
 /** An entry of the EPUB's table of contents: where it goes (`href`, a

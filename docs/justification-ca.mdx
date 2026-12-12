@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Partició de mots i justificació',
   description: "Com talla les línies Postext, com justifica el text i com controla l'espaiat entre paraules amb l'algorisme de Knuth-Plass",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '45 min',
   order: 25,
   plainSummary: "Aquesta pàgina explica com reparteix Postext les paraules al llarg de cada línia perquè el text justificat quedi uniforme. En lloc de tallar línia a línia, el motor avalua el paràgraf sencer abans de triar on acaba cada línia, i així evita forats incòmodes i rius de blanc. També parteix les paraules llargues amb patrons de qualitat TeX i et deixa ajustar els límits d'espaiat o ressaltar les línies que queden massa fluixes. Finalment, mostra com equilibra les columnes perquè acabin a la mateixa altura.",
@@ -242,7 +242,7 @@ La primera versió de Postext partia els mots amb una **heurística pròpia basa
     <tr>
       <td><strong>Pes del paquet</strong></td>
       <td>~170 línies, sense dependències.</td>
-      <td>El nucli de Hypher ocupa ~3 KB. Cada llengua suma 20–80 KB (5–20 KB amb gzip); les nou llengües incloses (deu fitxers de patrons) ronden els 300 KB (~80 KB amb gzip).</td>
+      <td>El nucli de Hypher ocupa ~3 KB. Cada llengua suma 20–80 KB (5–20 KB amb gzip); el motor inclou els 43 jocs de patrons.</td>
     </tr>
     <tr>
       <td><strong>Rendiment</strong></td>

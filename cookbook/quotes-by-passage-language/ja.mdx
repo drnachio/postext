@@ -1,0 +1,81 @@
+---
+title: "部分の言語ごとの引用符"
+summary: "英語の手紙とドイツ語の絵はがきを含むポーランド語の小説の一章を一つの文書で組みます。部分ごとに引用符と語の結合が変わり、'tis は ’ のままです。"
+plain: "ポーランド語の小説の一章で、少女が祖父のイギリス人の友人からの手紙と、ドイツ語の絵はがきを見つけます。引用符はすべて同じように打ってあり、言語ごとにその言語の引用符で刷られます。"
+description: "Postext で部分ごとに typography.quotes 'auto'：ポーランド語の本の :::paragraphs{lang=en} と :ltr{lang=en} が英語の引用符と語の結合になります。"
+question: "ポーランド語の本の中の英語の手紙に、英語の引用符と語の結合を使うには？"
+aliases: ["部分の言語", "lang 属性", ":ltr", "多言語", "外国語の語句", "cudzysłów", "'tis", "省略", "アポストロフィ", "語の結合", "composition-pl", "quotePairsFor"]
+---
+
+## できあがり
+
+ポーランド語の小説 *Dom przy Lipowej* の第4章を、130 × 200 mm のページに組みます。孫娘が引き出しをこじ開けると、タイプライターで打ったリバプールからの手紙と、祖父がドイツ語で書いたハンブルクの絵はがきが出てきます。章全体が一つの文書です。引用符はすべて `"` か `'` で打ち、部分ごとにその言語の引用符で刷られます。ポーランド語の本文は „…” と «…»、手紙とポーランド語の文中の英語は “…” と ‘…’、絵はがきは „…“ と ‚…‘ です。手紙の *'Tis*、*'Twas*、*'63*、*rock 'n' roll* は ’ で刷られ、‘ にはなりません。ページの上の表は、部分ごとに言語の引用符の組、最初に刷られた引用、行末の1文字の語の数を示します。
+
+## 作り方
+
+### 1 · 本をポーランド語にする
+
+コードは上の[短い答え](#短い答え)です。`locale: 'pl'` でポーランド語の分綴パターンが選ばれ、`compositionConventionFor('pl')` は Sandbox で *composition-pl* として選べる組版規則で、`wordTies: 'avoid'` と `typography: { quotes: 'auto' }` を設定します。postext 1.129 からは、`'auto'` と語の結合が部分ごとの言語、つまり分綴パターンを選ぶのと同じ `lang` を読むので、設定にほかの言語を書く必要はありません。[分綴と言語](/ja/docs/configuration-language)を参照してください。
+
+### 2 · ほかの言語の部分に印を付ける
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+`:::paragraphs{lang=…}` のコンテナは段落全体に、`:ltr[…]{lang=…}` は文中の語句に印を付けます。この行は „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt と刷られます。ポーランド語の引用の中の *'mate'* は英語の二重目の組 ‘…’ になり、外側の引用はポーランド語の ” で閉じます。英語の部分にはポーランド語の語の結合はかかりません。
+
+### 3 · 省略のアポストロフィはそのまま打つ
+
+言語が縮める語の頭のアポストロフィは ’ で刷られます。英語の *'tis*、*'twas*、*'em*、*'n'*、*'cause*、オランダ語の *'s* と *'t*、ドイツ語の *'s* と *'ne*、そしてどの言語でも数字の前のアポストロフィ（*'63*、*'80s*）です。どのリストを使うかは部分の言語で決まり、手紙の *'Tis* は英語、絵はがきの *'s heißt* はドイツ語として扱われます。
+
+### 4 · 章扉と柱を組む
+
+<Excerpt region="furniture" />
+
+章扉のローマ数字は見出しの `number` 属性から、章題は見出しの本文から取ります。書名は frontmatter から偶数ページの柱に、章題は奇数ページの柱に入ります。
+
+### 5 · 部分ごとに刷られたものを読み返す
+
+<Excerpt region="desk" />
+
+表は `doc.blocks` の組まれた行を段落スタイルごとに読みます。手紙と絵はがきは自分のスタイルを持ち、ポーランド語の本文は持ちません。`quotePairsFor(lang)` は `'auto'` でその言語が使う組を返します。ポーランド語の1文字の語は、どれも行末に来ていません。
+
+## アレンジ
+
+### すべての部分で同じ組を使う
+
+本で決めた組はどの部分にも効き、英語の手紙にも使われます。
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### 同じ手紙でチェコ語の本を組む
+
+チェコ語も1文字の語を次の語に結び、„…“ を使います。チェコ語のパターンは GPL なので同梱されておらず、分綴を切ります。
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">言語ごとの引用符</RecipeLink>は同じ会話を七つの言語で組み、<RecipeLink slug="polish-novel-chapter">ポーランドの規則で組むポーランドの短編</RecipeLink>はポーランド語の本を一冊組んでいます。
+
+## よくあるつまずき
+
+- ポーランド語の文中に `:ltr[…]{lang=en}` なしで打った英語は、エンジンにとってはポーランド語です。引用符は „…” になり、*'tis* は «tis になります。
+- 組のリストにない言語（ラテン語、`lang=la`）の部分は、開いた引用符を打ったまま残します。
+- 本で決めた組（`{ primary, secondary }`）は言語ごとではありません。出版社の »…« は英語の手紙にも使われます。
+- 言語のリストにない省略（ランカシャー方言の *'appen*）は、今も開き引用符として読まれます。’ を直接打ってください。

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: the previews',
   sidebarTitle: 'Previews',
-  description: 'Inspecting and exporting publications across the six Sandbox preview tabs—Canvas, PDF, Folio, HTML, EPUB 3, and SCORM—all driven by a single shared layout tree',
+  description: 'Inspecting and exporting publications across the seven Sandbox preview tabs: Canvas, PDF, Folio, HTML, EPUB 3 and SCORM, driven by a single shared layout tree, and JATS, written from the text',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '14 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "This guide walks through the right-hand viewport of the Sandbox, where your typeset pages come to life. Five live preview tabs display the exact same book as rasterised page images, a printable PDF, an interactive 3D folio you can leaf through, a responsive web page, and an EPUB 3 e-book. A sixth tab packages any selection of chapters and sections into a SCORM course ready for a learning management system. Because every output renders from one shared layout tree, switching tabs never re-runs layout and every view stays faithfully in sync.",
+  plainSummary: "This guide walks through the right-hand viewport of the Sandbox, where your typeset pages come to life. Five live preview tabs display the exact same book as rasterised page images, a printable PDF, an interactive 3D folio you can leaf through, a responsive web page, and an EPUB 3 e-book. A sixth tab packages any selection of chapters and sections into a SCORM course ready for a learning management system. Because every output renders from one shared layout tree, switching tabs never re-runs layout and every view stays faithfully in sync. A seventh tab shows the open chapter as JATS XML, the format journals take articles in, with the problems a repository would flag.",
 };
 
 # Sandbox: the previews
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Main viewport
 
-The right side of the Sandbox displays your rendered publication across six tabs, in order: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, and **SCORM** (which packages EPUB content for learning management systems). Switching tabs never re-runs layout—every backend reads from the same in-memory Visual Document Tree (VDT), guaranteeing identical line breaks, pagination, and placement across formats. The **Folio** tab appears whenever your browser supports WebGL2 on a non-phone screen (see [Folio tab](#folio-tab)).
+The right side of the Sandbox displays your rendered publication across seven tabs, in order: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (which packages EPUB content for learning management systems), and **JATS** (the open chapter as JATS XML for journals, written from the text rather than the layout; see [JATS tab](#jats-tab)). Switching tabs never re-runs layout—every backend reads from the same in-memory Visual Document Tree (VDT), guaranteeing identical line breaks, pagination, and placement across formats. The **Folio** tab appears whenever your browser supports WebGL2 on a non-phone screen (see [Folio tab](#folio-tab)).
 
 <YouTubeVideo film="everyOutput" />
 
@@ -168,3 +168,14 @@ The **SCORM** tab packages any selection of your book into a ready-to-upload SCO
 - **Inside the LMS.** Each SCO opens in a clean player with single-document pagination, an internal contents drawer, and ← / → navigation. Exercises report grades as described in [Exercises in a SCORM package](/en/docs/exercises#exercises-in-a-scorm-package) and enforce any attempt limits configured under **Design → Exercises → Assessment**. Even when opened locally outside an LMS, the package remains fully interactive and saves learner answers in the browser.
 
 See [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm) to build SCORM archives from your own code.
+
+### JATS tab
+
+The **JATS** tab shows the open chapter as JATS XML, the tag suite journals and PubMed Central take articles in (*since postext 1.131*). The XML is written from the chapter's Markdown and its `article` front matter, not from the laid-out pages, so it does not wait for a layout; it is written again about a second after you stop typing. It uses the choices of the book's last **Export JATS…** (tag set, version, profile, maths, references and figures), so the tab shows the file the export writes. The tab is part of the permalink (`view=jats`).
+
+- **Chapter or book.** At the left of the tab bar, **Chapter** writes the open chapter as an article; a chapter after the first takes the article metadata of the book's first chapter. **Book (BITS)** writes the whole book in BITS XML, as **Export BITS…** does. The choice is kept between visits.
+- **XML or Rendered.** **XML** shows the file highlighted and read only: scroll it, select and copy it, and fold elements from the gutter. **Rendered** draws the same XML as a page close to how PubMed Central shows an article: the journal line, the title, the authors with their affiliation numbers, the affiliations, the abstract and keywords, the sections with their figures, tables and formulas, the notes and the references. A cross-reference in the text jumps to its target. The copy button puts the XML on the clipboard; the refresh button writes it again at once.
+- **Problems.** Under the file, a list gives what the writer and the [checks](/en/docs/journal-articles#checks) found, each with the line it comes from. Selecting one opens the Text panel at that line: the line that cites a figure or a source, a section's heading, or the field of the front matter (an author's `orcid:`, an affiliation, the journal's ISSN).
+- **In the Checks panel.** When the book is a journal article (its first chapter's front matter has an `article` key), the same problems, for the whole article as **Export JATS…** writes it, are listed in the Checks panel under **JATS XML**, whichever tab is open. A problem in the article metadata itself (an ORCID iD with a wrong check digit, a DOI of the wrong shape) is listed once, with the other content warnings, at its line of the front matter.
+- **On a phone.** The tab is the sixth in the bar under the logo (a phone offers no Folio), and the chapter or book switch shows as icons.
+- **Agents.** `sandbox_view` takes `viewer: "jats"`, `jatsScope` (`chapter` or `book`) and `jatsView` (`xml` or `rendered`); the viewer's status lists the file's warnings, and `sandbox_run_viewer` with `regenerate` writes it again.

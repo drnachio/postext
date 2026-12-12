@@ -56,8 +56,8 @@ describe('view hash', () => {
     expect(parseViewHash('#preset=libro%2Funo')).toEqual({ ...EMPTY_VIEW_HASH, preset: 'libro/uno' });
   });
 
-  it('knows the five viewer tabs and nothing else', () => {
-    for (const view of ['canvas', 'pdf', 'folio', 'html', 'epub']) expect(isViewportTab(view)).toBe(true);
+  it('knows the seven viewer tabs and nothing else', () => {
+    for (const view of ['canvas', 'pdf', 'folio', 'html', 'epub', 'scorm', 'jats']) expect(isViewportTab(view)).toBe(true);
     for (const view of ['print', 'EPUB', 'epub3', '', null, undefined]) expect(isViewportTab(view)).toBe(false);
   });
 
@@ -74,6 +74,12 @@ describe('view hash', () => {
     expect(viewHashFragment({ project: 'p1', lang: null, view: 'html' })).toBe('#project=p1&view=html');
     expect(viewHashFragment({ project: 'p1', view: 'epub', chapter: 0 })).toBe('#project=p1&view=epub&chapter=1');
     expect(viewHashFragment({ preset: 'libro/uno' })).toBe('#preset=libro%2Funo');
+  });
+
+  it('round-trips the JATS tab (#2006)', () => {
+    const fragment = viewHashFragment({ project: 'p1', view: 'jats', chapter: 1 });
+    expect(fragment).toBe('#project=p1&view=jats&chapter=2');
+    expect(parseViewHash(fragment)).toEqual({ ...EMPTY_VIEW_HASH, project: 'p1', view: 'jats', chapter: 1 });
   });
 
   it('writes the fragment without a history entry and skips no-op writes', () => {

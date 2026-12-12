@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: las vistas previas',
   sidebarTitle: 'Vistas previas',
-  description: 'Conoce las seis pestañas de vista previa del Sandbox —Canvas, PDF, Folio 3D, HTML, EPUB 3 y SCORM— y descubre cómo inspeccionar, comparar y exportar tu libro desde cada una.',
+  description: 'Conoce las siete pestañas de vista previa del Sandbox —Canvas, PDF, Folio 3D, HTML, EPUB 3, SCORM y JATS— y descubre cómo inspeccionar, comparar y exportar tu libro desde cada una.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "Esta página recorre la zona derecha del Sandbox, donde ves cobrar vida tu libro en tiempo real. Cinco pestañas muestran exactamente la misma maquetación en cinco formatos: páginas en mapa de bits (Canvas), PDF listo para imprenta, libro 3D interactivo (Folio), página web (HTML) y libro electrónico (EPUB 3). Una sexta pestaña genera paquetes SCORM con los capítulos y secciones que elijas para plataformas de aprendizaje. Como todas comparten un único motor de maquetación en memoria, cambiar de pestaña nunca recalcula las páginas.",
+  plainSummary: "Esta página recorre la zona derecha del Sandbox, donde ves cobrar vida tu libro en tiempo real. Cinco pestañas muestran exactamente la misma maquetación en cinco formatos: páginas en mapa de bits (Canvas), PDF listo para imprenta, libro 3D interactivo (Folio), página web (HTML) y libro electrónico (EPUB 3). Una sexta pestaña genera paquetes SCORM con los capítulos y secciones que elijas para plataformas de aprendizaje. Como todas comparten un único motor de maquetación en memoria, cambiar de pestaña nunca recalcula las páginas. Una séptima pestaña muestra el capítulo abierto en XML JATS, el formato en que las revistas reciben los artículos, con los problemas que señalaría un repositorio.",
 };
 
 # Sandbox: las vistas previas
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Zona de vista previa
 
-A la derecha de la pantalla, la zona de vista previa te permite comprobar el resultado de tu libro desde seis ángulos distintos, ordenados en pestañas: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3** y **SCORM** (esta última empaqueta los capítulos que elijas para una plataforma educativa a partir de la salida EPUB).
+A la derecha de la pantalla, la zona de vista previa te permite comprobar el resultado de tu libro desde siete ángulos distintos, ordenados en pestañas: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (empaqueta los capítulos que elijas para una plataforma educativa a partir de la salida EPUB) y **JATS** (el capítulo abierto en XML JATS para revistas, escrito a partir del texto y no de la maquetación; véase [Pestaña JATS](#pestaña-jats)).
 
 Una ventaja fundamental de esta arquitectura es que cambiar de pestaña no remaqueta el libro: un único VDT (árbol virtual de documento) alimenta a todos los formatos de salida, garantizando que saltos de línea, páginas y figuras coincidan exactamente entre vistas. La pestaña **Folio** solo se muestra en navegadores compatibles con WebGL2 y fuera de pantallas de móvil (consulta [Pestaña Folio](#pestaña-folio)).
 
@@ -172,3 +172,14 @@ Empaqueta los capítulos y secciones que selecciones como un archivo `.zip` SCOR
 - **Experiencia en el LMS**: cada SCO se abre en un reproductor limpio con vista documento a documento, índice interno del SCO y navegación con `←` y `→`. Los ejercicios reportan resultados tal como describe [Ejercicios en un paquete SCORM](/es/docs/exercises#ejercicios-en-un-paquete-scorm), respetando los límites de intentos de **Diseño → Ejercicios → Evaluación**. Si abres el paquete fuera de un LMS, sigue siendo totalmente funcional y guarda las respuestas en el navegador.
 
 Consulta [Paquetes SCORM](/es/docs/configuration-html-folio-epub#paquetes-scorm-postext-scorm) para generar paquetes SCORM de forma programática.
+
+### Pestaña JATS
+
+La pestaña **JATS** muestra el capítulo abierto en XML JATS, el juego de etiquetas en que las revistas y PubMed Central reciben los artículos (*desde postext 1.131*). El XML se escribe a partir del Markdown del capítulo y de su frontmatter `article`, no de las páginas maquetadas, así que no espera a la maquetación; se vuelve a escribir un segundo después de que dejes de teclear. Usa las opciones del último **Exportar JATS…** del libro (juego de etiquetas, versión, perfil, matemáticas, referencias y figuras): la pestaña enseña el archivo que escribe la exportación. La pestaña forma parte del enlace permanente (`view=jats`).
+
+- **Capítulo o libro.** A la izquierda de la barra de pestañas, **Capítulo** escribe el capítulo abierto como artículo; un capítulo posterior al primero toma los metadatos de artículo del primer capítulo del libro. **Libro (BITS)** escribe el libro entero en XML BITS, como **Exportar BITS…**. La elección se conserva entre visitas.
+- **XML o Lectura.** **XML** muestra el archivo resaltado y de solo lectura: puedes recorrerlo, seleccionarlo, copiarlo y plegar elementos desde el margen. **Lectura** dibuja el mismo XML como una página parecida a la que PubMed Central muestra de un artículo: la línea de la revista, el título, los autores con el número de su afiliación, las afiliaciones, el resumen y las palabras clave, las secciones con sus figuras, tablas y fórmulas, las notas y las referencias. Una referencia cruzada del texto salta a su destino. El botón de copiar pone el XML en el portapapeles y el de recargar lo vuelve a escribir en el acto.
+- **Problemas.** Bajo el archivo, una lista recoge lo que han encontrado el escritor y las [comprobaciones](/es/docs/journal-articles#comprobaciones), cada uno con la línea de la que procede. Al elegir uno se abre el panel Texto en esa línea: la que cita una figura o una fuente, el título de una sección o el campo del frontmatter (el `orcid:` de un autor, una afiliación, el ISSN de la revista).
+- **En el panel Revisión.** Cuando el libro es un artículo de revista (el frontmatter de su primer capítulo tiene la clave `article`), los mismos problemas, para el artículo entero tal como lo escribe **Exportar JATS…**, aparecen en el panel Revisión bajo **XML JATS**, sea cual sea la pestaña abierta. Un problema de los propios metadatos del artículo (un ORCID iD con el dígito de control mal, un DOI con una forma incorrecta) se lista una sola vez, con los demás avisos de contenido, en su línea del frontmatter.
+- **En el móvil.** La pestaña es la sexta de la barra bajo el logotipo (un teléfono no ofrece el Folio), y la elección entre capítulo y libro se muestra con iconos.
+- **Agentes.** `sandbox_view` acepta `viewer: "jats"`, `jatsScope` (`chapter` o `book`) y `jatsView` (`xml` o `rendered`); el estado del visor lista los avisos del archivo, y `sandbox_run_viewer` con `regenerate` lo vuelve a escribir.

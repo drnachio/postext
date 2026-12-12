@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: le anteprime',
   sidebarTitle: 'Anteprime',
-  description: 'Le sei schede dell’area di visualizzazione — Canvas, PDF, Folio, HTML, EPUB 3 e SCORM — per controllare l’impaginazione, sfogliare il volume ed esportare i file',
+  description: 'Le sette schede dell’area di visualizzazione — Canvas, PDF, Folio, HTML, EPUB 3, SCORM e JATS — per controllare l’impaginazione, sfogliare il volume ed esportare i file',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '15 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "Sul lato destro della Sandbox vedi prendere forma le pagine del tuo libro in cinque modi diversi: un’anteprima su schermo, un PDF pronto per la stampa, un volume 3D da sfogliare, una pagina web e un e-book EPUB. Una sesta scheda prepara invece un pacchetto SCORM con i capitoli che scegli, pronto per una piattaforma e-learning scolastica o aziendale. Tutte le anteprime condividono la stessa impaginazione, quindi passare da una scheda all’altra non sposta mai una riga né un’immagine. Qui trovi spiegato che cosa offre ciascuna scheda e quali strumenti mette a disposizione.",
+  plainSummary: "Sul lato destro della Sandbox vedi prendere forma le pagine del tuo libro in cinque modi diversi: un’anteprima su schermo, un PDF pronto per la stampa, un volume 3D da sfogliare, una pagina web e un e-book EPUB. Una sesta scheda prepara invece un pacchetto SCORM con i capitoli che scegli, pronto per una piattaforma e-learning scolastica o aziendale. Tutte le anteprime condividono la stessa impaginazione, quindi passare da una scheda all’altra non sposta mai una riga né un’immagine. Qui trovi spiegato che cosa offre ciascuna scheda e quali strumenti mette a disposizione. Una settima scheda mostra il capitolo aperto in XML JATS, il formato in cui le riviste ricevono gli articoli, con i problemi che un archivio segnalerebbe.",
 };
 
 # Sandbox: le anteprime
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Area di visualizzazione principale
 
-Sul lato destro dell’interfaccia trovi il risultato dell’impaginazione, organizzato in sei schede dedicate ai diversi formati di uscita: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3** e **SCORM** (quest’ultima genera, a partire dall’EPUB, un pacchetto didattico per una piattaforma di apprendimento). Passare da una scheda all’altra non rilancia mai il calcolo della gabbia: lo stesso VDT alimenta tutti i motori di resa, così le pagine che vedi restano perfettamente coerenti in ogni formato. La scheda Folio compare solo su schermi più grandi di un telefono e nei browser che supportano WebGL2 (vedi [Scheda Folio](#scheda-folio)).
+Sul lato destro dell’interfaccia trovi il risultato dell’impaginazione, organizzato in sette schede dedicate ai diversi formati di uscita: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (che genera, a partire dall’EPUB, un pacchetto didattico per una piattaforma di apprendimento) e **JATS** (il capitolo aperto in XML JATS per le riviste, scritto dal testo e non dall’impaginazione; vedi [Scheda JATS](#scheda-jats)). Passare da una scheda all’altra non rilancia mai il calcolo della gabbia: lo stesso VDT alimenta tutti i motori di resa, così le pagine che vedi restano perfettamente coerenti in ogni formato. La scheda Folio compare solo su schermi più grandi di un telefono e nei browser che supportano WebGL2 (vedi [Scheda Folio](#scheda-folio)).
 
 <YouTubeVideo film="everyOutput" />
 
@@ -169,3 +169,14 @@ Esporta la parte di libro che desideri come pacchetto SCORM, generato tramite `p
 - **Nell’LMS.** Ogni SCO si apre in un player essenziale che mostra una pagina o un documento alla volta, l’indice interno dello SCO e i pulsanti ← e → per navigare. Gli esercizi comunicano i risultati secondo quanto descritto in [Esercizi in un pacchetto SCORM](/it/docs/exercises#esercizi-in-un-pacchetto-scorm), rispettando i limiti sui tentativi impostati in **Grafica → Esercizi → Valutazione**. Anche se aperto al di fuori di un LMS, il pacchetto resta leggibile e salva le risposte localmente nel browser.
 
 Vedi [Pacchetti SCORM](/it/docs/configuration-html-folio-epub#pacchetti-scorm-postext-scorm) per generare lo stesso pacchetto dal tuo codice.
+
+### Scheda JATS
+
+La scheda **JATS** mostra il capitolo aperto in XML JATS, l’insieme di tag in cui le riviste e PubMed Central ricevono gli articoli (*da postext 1.131*). L’XML viene scritto dal Markdown del capitolo e dalla chiave `article` del suo front matter, non dalle pagine impaginate, quindi non aspetta l’impaginazione; viene riscritto circa un secondo dopo che smetti di digitare. Usa le scelte dell’ultimo **Esporta JATS…** del libro (insieme di tag, versione, profilo, matematica, riferimenti e figure), così la scheda mostra il file che scrive l’esportazione. La scheda fa parte del link permanente (`view=jats`).
+
+- **Capitolo o libro.** A sinistra della barra delle schede, **Capitolo** scrive il capitolo aperto come articolo; un capitolo successivo al primo prende i metadati d’articolo del primo capitolo del libro. **Libro (BITS)** scrive l’intero libro in XML BITS, come **Esporta BITS…**. La scelta resta tra una visita e l’altra.
+- **XML o Lettura.** **XML** mostra il file evidenziato e in sola lettura: puoi scorrerlo, selezionarlo, copiarlo e ripiegare gli elementi dal margine. **Lettura** disegna lo stesso XML come una pagina simile a quella che PubMed Central mostra per un articolo: la riga della rivista, il titolo, gli autori con il numero della loro affiliazione, le affiliazioni, l’abstract e le parole chiave, le sezioni con figure, tabelle e formule, le note e i riferimenti. Un rimando nel testo porta alla sua destinazione. Il pulsante di copia mette l’XML negli appunti e quello di aggiornamento lo riscrive subito.
+- **Problemi.** Sotto il file, un elenco riporta ciò che hanno trovato lo scrittore e le [verifiche](/it/docs/journal-articles#verifiche), ognuno con la riga da cui proviene. Sceglierne uno apre il pannello Testo a quella riga: quella che cita una figura o una fonte, il titolo di una sezione o il campo del front matter (l’`orcid:` di un autore, un’affiliazione, l’ISSN della rivista).
+- **Nel pannello Verifiche.** Quando il libro è un articolo di rivista (il front matter del suo primo capitolo ha la chiave `article`), gli stessi problemi, per l’intero articolo come lo scrive **Esporta JATS…**, compaiono nel pannello Verifiche sotto **XML JATS**, qualunque scheda sia aperta. Un problema dei metadati dell’articolo stessi (un ORCID iD con la cifra di controllo errata, un DOI dalla forma sbagliata) compare una sola volta, con gli altri avvisi sul contenuto, alla sua riga del front matter.
+- **Sul telefono.** La scheda è la sesta della barra sotto il logo (un telefono non offre il Folio), e la scelta tra capitolo e libro compare come icone.
+- **Agenti.** `sandbox_view` accetta `viewer: "jats"`, `jatsScope` (`chapter` o `book`) e `jatsView` (`xml` o `rendered`); lo stato del visualizzatore elenca gli avvisi del file, e `sandbox_run_viewer` con `regenerate` lo riscrive.

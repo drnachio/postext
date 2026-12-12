@@ -1,0 +1,81 @@
+---
+title: "Comillas según el idioma del pasaje"
+summary: "Un capítulo de novela polaca con una carta inglesa y una postal alemana en un documento: cada pasaje lleva sus comillas y palabras unidas, y 'tis, ’."
+plain: "Un capítulo de una novela polaca en el que una chica encuentra una carta de un amigo inglés de su abuelo y una postal en alemán. Todas las comillas se escribieron igual; cada idioma imprime las suyas."
+description: "typography.quotes 'auto' por pasaje en Postext: :::paragraphs{lang=en} y :ltr{lang=en} llevan comillas y palabras unidas inglesas en un libro polaco."
+question: "¿Cómo doy a una carta en inglés dentro de un libro polaco sus propias comillas y palabras unidas?"
+aliases: ["idioma del pasaje", "atributo lang", ":ltr", "varios idiomas", "palabras extranjeras", "cudzysłów", "'tis", "elisión", "apóstrofo", "palabras unidas", "composition-pl", "quotePairsFor"]
+---
+
+## Lo que vas a componer
+
+El capítulo IV de una novela polaca, *Dom przy Lipowej*, en una página de 130 × 200 mm. Una nieta fuerza un cajón y encuentra una carta de Liverpool, escrita a máquina, y una postal de Hamburgo en el alemán de su abuelo. Todo el capítulo es un documento. Las comillas se escribieron con `"` o `'`, y cada pasaje imprime las suyas: „…” y «…» en el texto polaco, “…” y ‘…’ en la carta y en las palabras inglesas dentro de frases polacas, „…“ y ‚…‘ en la postal. Los *'Tis*, *'Twas*, *'63* y *rock 'n' roll* de la carta salen con ’, nunca con ‘. Encima de las páginas, una tabla muestra cada pasaje con los pares de su idioma, la primera cita que imprimió y sus palabras de una letra a final de línea.
+
+## Elaboración
+
+### 1 · Haz polaco el libro
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'pl'` elige los patrones polacos, y `compositionConventionFor('pl')` es la convención que el Sandbox ofrece como *composition-pl*: `wordTies: 'avoid'` y `typography: { quotes: 'auto' }`. Desde postext 1.129, `'auto'` y las palabras unidas leen el idioma de cada pasaje, el mismo `lang` que elige sus patrones de separación, así que la configuración no nombra otro idioma. Consulta [Separación silábica e idioma](/es/docs/configuration-language).
+
+### 2 · Marca los pasajes en otros idiomas
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+Un contenedor `:::paragraphs{lang=…}` marca párrafos enteros, y `:ltr[…]{lang=…}` marca palabras dentro de una frase. Estas líneas imprimen „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. El *'mate'* de dentro de la cita polaca lleva el par secundario inglés, ‘…’, y la cita que lo rodea cierra con la ” polaca. Dentro de los pasajes ingleses no se aplica ninguna palabra unida polaca.
+
+### 3 · Escribe rectas las elisiones
+
+Un apóstrofo que abre una palabra que el idioma acorta sale ’: en inglés *'tis*, *'twas*, *'em*, *'n'* y *'cause*, en neerlandés *'s* y *'t*, en alemán *'s* y *'ne*, y en todos los idiomas un apóstrofo delante de cifras (*'63*, *'80s*). La lista es la del pasaje: el *'Tis* de la carta es inglés, y el *'s heißt* de la postal, alemán.
+
+### 4 · Abre el capítulo y pon las cabeceras
+
+<Excerpt region="furniture" />
+
+La apertura toma el número romano del atributo `number` del título y el título de su texto. El título del libro va en las cabeceras de las páginas pares, desde el frontmatter, y el del capítulo en las impares.
+
+### 5 · Lee lo que imprimió cada pasaje
+
+<Excerpt region="desk" />
+
+La tabla lee las líneas compuestas en `doc.blocks`, agrupadas por estilo de párrafo: la carta y la postal nombran el suyo, el texto polaco ninguno. `quotePairsFor(lang)` da los pares que toma un idioma con `'auto'`. Ninguna palabra polaca de una letra acaba una línea.
+
+## Variantes
+
+### Mantén un solo par en todos los pasajes
+
+Los pares propios del libro valen en todos los pasajes, también en la carta inglesa:
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Compón un libro checo con la misma carta
+
+El checo también une sus palabras de una letra y lleva „…“. Sus patrones son GPL y no se distribuyen, así que la separación se apaga:
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Comillas según el idioma</RecipeLink> compone el mismo diálogo en siete idiomas, y <RecipeLink slug="polish-novel-chapter">Una novela corta polaca con las reglas polacas</RecipeLink>, un libro polaco entero.
+
+## Errores frecuentes
+
+- Las palabras inglesas escritas en una frase polaca sin `:ltr[…]{lang=en}` son polacas para el motor: sus comillas salen „…”, y *'tis* sale «tis.
+- Un pasaje en un idioma sin pares en la lista (latín, `lang=la`) conserva las comillas que abre tal como se escribieron.
+- Los pares propios del libro (`{ primary, secondary }`) no van por idioma: las »…« de una editorial llegan también a la carta inglesa.
+- Una elisión que no está en la lista del idioma (el *'appen* de Lancashire) sigue abriendo una cita: escribe ’ en su lugar.

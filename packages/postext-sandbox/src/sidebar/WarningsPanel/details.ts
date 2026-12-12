@@ -17,7 +17,8 @@ import { pictureDetail } from './pictureDetails.js';
 import { gfmDetail } from './gfmDetails.js';
 import { conditionDetail } from './conditionDetails.js';
 import { glossaryDetail } from './glossaryDetails.js';
-import { articleMetadataDetail } from './articleDetails.js';
+import { articleDetail } from './articleDetails.js';
+import { clip, formatPercent } from './detailFormat.js';
 import { conformanceDetail } from './conformanceDetails.js';
 import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
@@ -144,7 +145,8 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'glossary':
       return glossaryDetail(payload, labels);
     case 'articleMetadata':
-      return articleMetadataDetail(payload, labels);
+    case 'jatsCheck':
+      return articleDetail(payload, labels);
     case 'headerFooterUnknownPlaceholder':
       return `${slotWhere(payload)} · {${payload.name}} — ${labels.warningsHeaderFooterUnknownPlaceholderDetail}`;
     case 'headerFooterMetadataMissing':
@@ -587,14 +589,4 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
         .replace('__mm__', String(payload.overflowMm ?? 0));
     }
   }
-}
-
-/** A percentage with at most one decimal (`112.5`). */
-function formatPercent(n: number): string {
-  return String(Math.round(n * 10) / 10);
-}
-
-/** The start of a long text, with an ellipsis. */
-function clip(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }

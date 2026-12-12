@@ -8,7 +8,7 @@
  * The book on screen is a preset (its manifest id, plus the content locale
  * a bilingual bundle was opened in) or a local project (its storage id —
  * only the browser holding the project can follow such a link); `view` is
- * the viewer tab (canvas, pdf, folio, html or epub); the chapter is
+ * the viewer tab (canvas, pdf, folio, html, epub, scorm or jats); the chapter is
  * 1-based and the page the number printed on it (the book's page number,
  * as the chapter is laid out continuing the chapters before it). A reload
  * — or a shared link — thus lands on the same page of the same chapter of
@@ -48,7 +48,7 @@ export interface ViewHash {
 export const EMPTY_VIEW_HASH: ViewHash = { preset: null, project: null, lang: null, view: null, chapter: null, page: null };
 
 /** The viewers, in the order of the tab bar (the guide names them so). */
-export const VIEWPORT_TABS: readonly ViewportTab[] = ['canvas', 'pdf', 'folio', 'html', 'epub', 'scorm'];
+export const VIEWPORT_TABS: readonly ViewportTab[] = ['canvas', 'pdf', 'folio', 'html', 'epub', 'scorm', 'jats'];
 
 /** Whether a stored or linked value names one of the viewers. */
 export function isViewportTab(value: unknown): value is ViewportTab {
