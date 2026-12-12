@@ -27,14 +27,24 @@ let loading: Promise<Sre> | null = null;
 let current = '';
 const spoken = new Map<string, string>();
 
-/** Where the rules of each language are read from in a browser: the
- *  engine's own files on a CDN, at the version installed. */
-const BROWSER_RULES = 'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.4/lib/mathmaps';
+/** Where a page reads the rules of each language, and the engine itself
+ *  when it cannot resolve it: the engine's own files on esm.sh, at the
+ *  version installed. */
+const BROWSER_RULES = 'https://esm.sh/speech-rule-engine@4.1.4/lib/mathmaps';
+const CDN_MODULE = 'https://esm.sh/speech-rule-engine@4.1.4/mjs/common/system.js';
 
 async function load(): Promise<Sre> {
   if (sre) return sre;
   loading ??= (async () => {
-    const mod = await import('speech-rule-engine') as unknown as Sre & { default?: Sre };
+    // In a page, the engine's API module alone: its package entry also sets
+    // up its command line, which asks for Node's `require`. A page with no
+    // bundler or import map cannot resolve the bare name: esm.sh then.
+    // It reads its rules as it loads, from the address `SREfeature` gives.
+    const g = globalThis as { SREfeature?: Record<string, unknown> };
+    if (hasDocument()) g.SREfeature = { json: BROWSER_RULES, ...g.SREfeature };
+    const mod = (hasDocument()
+      ? await import('speech-rule-engine/mjs/common/system.js').catch(() => import(/* @vite-ignore */ CDN_MODULE))
+      : await import('speech-rule-engine')) as unknown as Sre & { default?: Sre };
     const engine = typeof mod.setupEngine === 'function' ? mod : mod.default!;
     sre = engine;
     return engine;
@@ -45,7 +55,10 @@ async function load(): Promise<Sre> {
   return loading;
 }
 
-const isBrowser = (): boolean => typeof (globalThis as { window?: unknown }).window !== 'undefined' || typeof (globalThis as { importScripts?: unknown }).importScripts === 'function';
+/** Whether the engine runs on a page with a DOM (it parses MathML with it);
+ *  elsewhere it is Node's build, with its own parser. */
+const hasDocument = (): boolean => typeof (globalThis as { document?: unknown }).document !== 'undefined';
+
 
 /** The engine's language for a book's locale (`es-MX` → `es`), or null when
  *  it does not speak it. */
@@ -64,7 +77,7 @@ async function setup(locale: string, domain: string, modality: 'speech' | 'brail
     locale,
     domain,
     modality,
-    ...(isBrowser() ? { json: BROWSER_RULES } : {}),
+    ...(hasDocument() ? { json: BROWSER_RULES } : {}),
   });
   await engine.engineReady();
   current = key;
@@ -94,6 +107,10 @@ export function isMathSpeechReady(locale: string | undefined, style: MathSpeechS
   return !!l && current === `${l}|${domainOf(l, style)}|speech`;
 }
 
+/** The MathML the engine reads: an upright letter (`\operatorname{E}`,
+ *  `\mathrm{d}`) is read as the letter, not as "normal E". */
+const forSpeech = (mathml: string): string => mathml.replace(/<mi mathvariant="normal">/g, '<mi>');
+
 /** `tex` read aloud ("a over b plus x squared"), or null when the speech
  *  engine is not set up for `locale` ({@link initMathSpeech}), the maths
  *  engine is not running, or the TeX does not parse. Cached. */
@@ -106,7 +123,7 @@ export function mathSpeech(tex: string, display: boolean, locale: string | undef
   if (!ml || ml.error) return null;
   let text: string;
   try {
-    text = sre.toSpeech(ml.mathml).trim();
+    text = sre.toSpeech(forSpeech(ml.mathml)).trim();
   } catch {
     return null;
   }
@@ -124,7 +141,7 @@ export async function mathBraille(tex: string, display: boolean, code: MathBrail
   if (!ml || ml.error) return null;
   const engine = await setup(code, 'default', 'braille');
   try {
-    return engine.toSpeech(ml.mathml).trim() || null;
+    return engine.toSpeech(forSpeech(ml.mathml)).trim() || null;
   } catch {
     return null;
   }

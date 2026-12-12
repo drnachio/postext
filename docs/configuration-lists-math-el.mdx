@@ -665,11 +665,11 @@ import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } 
 await initMathEngine();
 await initMathSpeech('es');                 // false when the language is not spoken
 mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
-await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-Στο πρόγραμμα περιήγησης, οι κανόνες κάθε γλώσσας διαβάζονται από το CDN jsDelivr.
+Στο πρόγραμμα περιήγησης, οι κανόνες κάθε γλώσσας διαβάζονται από το CDN esm.sh.
 
 Οι προειδοποιήσεις περιεχομένου αναφέρουν τους τύπους που ένας αναγνώστης δεν θα λάβει ολόκληρους, μία φορά ανά TeX: `macroUnknown` (εντολή που δεν γνωρίζει ούτε το MathJax ούτε το `math.macros`, τυπωμένη με κόκκινο), `mathmlUnsupported` (MathML εκτός MathML Core, όπως το `\enclose`, που ορισμένα συστήματα ανάγνωσης παραλείπουν) και `speechUnavailable` (προφορικό εναλλακτικό κείμενο σε γλώσσα που η μηχανή δεν μιλά).
 

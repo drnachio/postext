@@ -108,6 +108,9 @@ describe('speech and braille', () => {
     expect(mathSpeech('x^2', false, 'es', 'mathspeak')).toMatch(/x/);
     expect(mathSpeech('x^2', false, 'en')).toBeNull();
     expect(await initMathSpeech('zh')).toBe(false);
+    // An upright operator name is read as its letter, not as "normal E".
+    await initMathSpeech('en');
+    expect(mathSpeech('\\operatorname{E}[X]', false, 'en')).toBe('E of X');
   }, 60_000);
 
   it('writes braille cells', async () => {

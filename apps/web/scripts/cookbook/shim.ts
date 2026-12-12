@@ -178,6 +178,9 @@ export function localImports(): Record<string, string> {
   // The music engraver (#1172), loaded by the engine's music module when a
   // document holds a score: its subpaths (verovio/esm, verovio/wasm-hum).
   imports["verovio/"] = `${esm("postext", "verovio")}/`;
+  // The speech engine of accessible maths (#1959): its API module on a page.
+  imports["speech-rule-engine"] = esm("postext", "speech-rule-engine");
+  imports["speech-rule-engine/"] = `${esm("postext", "speech-rule-engine")}/`;
   for (const dep of ["@pdf-lib/fontkit", "@pdf-lib/upng", "jpeg-js", "pdf-lib"]) imports[dep] = esm("postext-pdf", dep);
   imports.citeproc = esm("postext-citeproc", "citeproc");
   imports.three = esm("postext-folio", "three");

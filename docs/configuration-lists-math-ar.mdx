@@ -656,11 +656,11 @@ import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } 
 await initMathEngine();
 await initMathSpeech('es');                 // false when the language is not spoken
 mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
-await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-في المتصفح تُقرأ قواعد كل لغة من شبكة jsDelivr لتوزيع المحتوى (CDN).
+في المتصفح تُقرأ قواعد كل لغة من شبكة esm.sh لتوزيع المحتوى (CDN).
 
 تُبلغ تحذيرات المحتوى عن الصيغ التي لن تصل إلى القارئ كاملة، مرةً واحدة لكل شيفرة TeX: `macroUnknown` (أمر لا يعرفه MathJax ولا `math.macros`، ويُطبع باللون الأحمر)، و`mathmlUnsupported` (شيفرة MathML خارج MathML Core، مثل `\enclose`، تتخطاها بعض أنظمة القراءة)، و`speechUnavailable` (نص بديل منطوق مطلوب بلغة لا ينطقها المحرّك).
 

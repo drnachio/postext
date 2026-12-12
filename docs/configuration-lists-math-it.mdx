@@ -665,11 +665,11 @@ import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } 
 await initMathEngine();
 await initMathSpeech('es');                 // false when the language is not spoken
 mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
-await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-Nel browser le regole di ogni lingua vengono lette dal CDN jsDelivr.
+Nel browser le regole di ogni lingua vengono lette dal CDN esm.sh.
 
 Gli avvisi di contenuto segnalano le formule che un lettore non riceverà per intero, una volta per TeX: `macroUnknown` (un comando che né MathJax né `math.macros` conoscono, stampato in rosso), `mathmlUnsupported` (MathML al di fuori di MathML Core, come `\enclose`, che alcuni sistemi di lettura saltano) e `speechUnavailable` (testo alternativo parlato richiesto in una lingua che il motore non parla).
 

@@ -664,11 +664,11 @@ import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } 
 await initMathEngine();
 await initMathSpeech('es');                 // 该语言不支持朗读时返回 false
 mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
-await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-在浏览器中，各语言的朗读规则从 jsDelivr CDN 读取。
+在浏览器中，各语言的朗读规则从 esm.sh CDN 读取。
 
 内容警告会列出读者无法完整获取的公式，每段 TeX 只报告一次：`macroUnknown`（MathJax 与 `math.macros` 都不认识的命令，以红色印出）、`mathmlUnsupported`（超出 MathML Core 的 MathML，例如 `\enclose`，部分阅读系统会跳过）以及 `speechUnavailable`（为引擎不支持朗读的语言请求了朗读式替代文本）。
 

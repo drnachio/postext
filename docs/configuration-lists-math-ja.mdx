@@ -664,11 +664,11 @@ import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } 
 await initMathEngine();
 await initMathSpeech('es');                 // false when the language is not spoken
 mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
-await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-ブラウザーでは、各言語の規則をjsDelivrのCDNから読み込みます。
+ブラウザーでは、各言語の規則をesm.shのCDNから読み込みます。
 
 コンテンツ警告は、読者に完全には伝わらない数式をTeXごとに1回報告します。`macroUnknown`（MathJaxにも`math.macros`にもないコマンド。赤で印字されます）、`mathmlUnsupported`（`\enclose`などMathML Coreの範囲外のMathML。一部のリーディングシステムは読み飛ばします）、`speechUnavailable`（エンジンが読み上げに対応していない言語で読み上げ式の代替テキストを求めた場合）の3種類です。
 

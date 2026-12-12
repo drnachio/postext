@@ -664,11 +664,11 @@ import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } 
 await initMathEngine();
 await initMathSpeech('es');                 // false when the language is not spoken
 mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
-await mathBraille('x^2', false, 'nemeth');  // "⠭⠘⠆"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-В браузере правила каждого языка загружаются с CDN jsDelivr.
+В браузере правила каждого языка загружаются с CDN esm.sh.
 
 Предупреждения о содержимом сообщают о формулах, которые читатель получит не целиком, по одному разу на каждый TeX: `macroUnknown` (команда, которую не знает ни MathJax, ни `math.macros`; печатается красным), `mathmlUnsupported` (MathML за пределами MathML Core, например `\enclose`, который некоторые системы чтения пропускают) и `speechUnavailable` (озвучиваемый альтернативный текст запрошен на языке, на котором движок не говорит).
 
