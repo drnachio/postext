@@ -7,7 +7,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { applySingleInkToSvg, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { renderToEpub, type EpubCover, type EpubFontFile, type EpubImageEncoder, type EpubWarning, type EpubWeightReport, type RenderToEpubOptions } from 'postext-epub';
-import { sourceDate } from '../sourceDate';
+import { sourceDate } from '../ci/sourceDate';
 import { epubMetadataOf } from '../../../postext-sandbox/src/epub/metadata';
 import { Options, UsageError } from '../args';
 import type { FontSet } from '../fonts';

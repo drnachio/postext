@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'bun:test';
 import type { PageDigest } from '../layoutDigest';
 import type { Warning } from '../log';
-import { diffMarkdown, diffPages } from '../pageDiff';
-import { fingerprint, githubAnnotations, gitlabReport, junitReport, locationOf, sarifReport } from '../reportFormats';
-import { sourceDate } from '../sourceDate';
+import { diffMarkdown, diffPages } from '../ci/pageDiff';
+import { fingerprint, githubAnnotations, gitlabReport, junitReport, locationOf, sarifReport } from '../ci/reportFormats';
+import { sourceDate } from '../ci/sourceDate';
 
 const warnings: Warning[] = [
   { kind: 'unknownResourceId', severity: 'warning', message: 'Unknown resource id "nope", 50%: a\nb', at: 'book/01.md:42', page: '5' },

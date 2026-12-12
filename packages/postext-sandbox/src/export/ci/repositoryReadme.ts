@@ -25,7 +25,7 @@ const FONT_SOURCE_TEXT: Record<StarterFontSource, string> = {
 };
 
 /** A Markdown table cell: pipes and line breaks escaped. */
-const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
+const cell = (text: string): string => text.replace(/[\\|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
 
 export function repositoryReadme(o: RepositoryReadmeOptions): string {
   const book = o.book ?? 'book/';

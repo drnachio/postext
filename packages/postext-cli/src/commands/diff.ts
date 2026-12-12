@@ -10,7 +10,7 @@ import type { CommandContext } from '../context';
 import { writeOut } from '../io';
 import { pageDigests } from '../layoutDigest';
 import { bookPages, encode, paintOptions, paintPage, type BookPage } from '../outputs/images';
-import { diffMarkdown, diffPages, type PageChange } from '../pageDiff';
+import { diffMarkdown, diffPages, type PageChange } from '../ci/pageDiff';
 import { openAndLayOut, type Session } from '../session';
 import type { Layout } from '../layout';
 

@@ -13,7 +13,7 @@
 // `chapters/02.md` or a run outside the repository root.
 
 import { createHash } from 'node:crypto';
-import type { Warning } from './log';
+import type { Warning } from '../log';
 
 export const REPORT_FORMATS = ['json', 'github', 'sarif', 'gitlab', 'junit'] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];

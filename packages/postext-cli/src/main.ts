@@ -5,7 +5,7 @@ import { commandHelp, mainHelp } from './help';
 import { writeStdout } from './io';
 import { writeFileSync } from 'node:fs';
 import { Reporter, setColor, style } from './log';
-import { formatReport, REPORT_FORMATS, type ReportFormat } from './reportFormats';
+import { formatReport, REPORT_FORMATS, type ReportFormat } from './ci/reportFormats';
 import { ENGINE_VERSION, VERSION } from './version';
 
 function closest(name: string): string | undefined {

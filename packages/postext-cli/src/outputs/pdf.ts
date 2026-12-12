@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { resolvePrintConfig, stripConfigDefaults, type PdfConformance, type PrintConfig } from 'postext';
 import { validatePdf, verapdfFlavours } from './validate';
-import { sourceDate } from '../sourceDate';
+import { sourceDate } from '../ci/sourceDate';
 import { bundlePreviewBytes, bundleResourceBytes } from 'postext/bundle';
 import { renderToPdf, type RenderToPdfOptions } from 'postext-pdf';
 import { CliError, UsageError, type Options } from '../args';

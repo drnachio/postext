@@ -5,7 +5,7 @@
 // `moved`; one whose lines changed has `changed`; the rest of a run was
 // `added` or `removed`.
 
-import type { PageDigest } from './layoutDigest';
+import type { PageDigest } from '../layoutDigest';
 
 export type PageChange =
   | { kind: 'changed' | 'moved'; before: PageDigest; after: PageDigest }
