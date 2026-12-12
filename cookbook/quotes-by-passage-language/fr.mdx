@@ -1,0 +1,81 @@
+---
+title: "Les guillemets selon la langue du passage"
+summary: "Un chapitre de roman polonais avec une lettre anglaise et une carte allemande, en un document : chaque passage a ses guillemets et ses mots liés."
+plain: "Un chapitre d'un roman polonais où une jeune fille trouve la lettre d'un ami anglais de son grand-père et une carte postale en allemand. Tous les guillemets ont été tapés de la même façon ; chaque langue imprime les siens."
+description: "typography.quotes 'auto' par passage dans Postext : :::paragraphs{lang=en} et :ltr{lang=en} prennent guillemets et mots liés anglais dans un livre polonais."
+question: "Comment donner à une lettre anglaise dans un livre polonais ses propres guillemets et mots liés ?"
+aliases: ["langue du passage", "attribut lang", ":ltr", "plusieurs langues", "mots étrangers", "cudzysłów", "'tis", "élision", "apostrophe", "mots liés", "composition-pl", "quotePairsFor"]
+---
+
+## Ce que vous allez composer
+
+Le chapitre IV d'un roman polonais, *Dom przy Lipowej*, sur une page de 130 × 200 mm. Une petite-fille force un tiroir et y trouve une lettre de Liverpool, tapée à la machine, et une carte postale de Hambourg dans l'allemand de son grand-père. Tout le chapitre est un seul document. Chaque guillemet a été tapé `"` ou `'`, et chaque passage imprime les siens : „…” et «…» dans le texte polonais, “…” et ‘…’ dans la lettre et dans les mots anglais des phrases polonaises, „…“ et ‚…‘ sur la carte. Les *'Tis*, *'Twas*, *'63* et *rock 'n' roll* de la lettre s'impriment avec ’, jamais avec ‘. Au-dessus des pages, un tableau donne pour chaque passage les paires de sa langue, la première citation imprimée et ses mots d'une lettre en fin de ligne.
+
+## Préparation
+
+### 1 · Faites du livre un livre polonais
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'pl'` choisit les motifs polonais, et `compositionConventionFor('pl')` est la convention que le Sandbox propose sous le nom *composition-pl* : `wordTies: 'avoid'` et `typography: { quotes: 'auto' }`. Depuis postext 1.129, `'auto'` et les mots liés lisent la langue de chaque passage, le même `lang` qui choisit ses motifs de césure : la configuration ne nomme aucune autre langue. Voir [Césure et langue](/fr/docs/configuration-language).
+
+### 2 · Marquez les passages dans d'autres langues
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+Un conteneur `:::paragraphs{lang=…}` marque des paragraphes entiers, et `:ltr[…]{lang=…}` des mots dans une phrase. Ces lignes impriment „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. Le *'mate'* à l'intérieur de la citation polonaise prend la paire secondaire anglaise, ‘…’, et la citation qui l'entoure se ferme sur le ” polonais. Dans les passages anglais, aucun mot lié polonais ne tient.
+
+### 3 · Tapez les élisions droites
+
+Une apostrophe qui ouvre un mot que la langue abrège s'imprime ’ : en anglais *'tis*, *'twas*, *'em*, *'n'* et *'cause*, en néerlandais *'s* et *'t*, en allemand *'s* et *'ne*, et dans toutes les langues une apostrophe devant des chiffres (*'63*, *'80s*). La liste est celle du passage : le *'Tis* de la lettre est anglais, le *'s heißt* de la carte allemand.
+
+### 4 · Ouvrez le chapitre et posez les titres courants
+
+<Excerpt region="furniture" />
+
+L'ouverture prend le chiffre romain de l'attribut `number` du titre et le titre de son texte. Le titre du livre court sur les versos, depuis le frontmatter, et celui du chapitre sur les rectos.
+
+### 5 · Relisez ce que chaque passage a imprimé
+
+<Excerpt region="desk" />
+
+Le tableau lit les lignes composées dans `doc.blocks`, groupées par style de paragraphe : la lettre et la carte nomment le leur, le texte polonais aucun. `quotePairsFor(lang)` donne les paires qu'une langue prend avec `'auto'`. Aucun mot polonais d'une lettre ne finit une ligne.
+
+## Variantes
+
+### Gardez une seule paire dans tous les passages
+
+Les paires propres au livre valent dans tous les passages, la lettre anglaise comprise :
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Composez un livre tchèque avec la même lettre
+
+Le tchèque lie aussi ses mots d'une lettre et prend „…“. Ses motifs sont sous GPL et ne sont pas livrés : la césure est coupée.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Les guillemets selon la langue</RecipeLink> compose le même dialogue en sept langues, et <RecipeLink slug="polish-novel-chapter">Une nouvelle polonaise composée selon les règles polonaises</RecipeLink> tout un livre polonais.
+
+## Erreurs fréquentes
+
+- Des mots anglais tapés dans une phrase polonaise sans `:ltr[…]{lang=en}` sont polonais pour le moteur : leurs guillemets s'impriment „…”, et *'tis* devient «tis.
+- Un passage dans une langue sans paires dans la liste (le latin, `lang=la`) garde les guillemets qu'il ouvre tels quels.
+- Les paires propres au livre (`{ primary, secondary }`) ne dépendent pas de la langue : les »…« d'un éditeur atteignent aussi la lettre anglaise.
+- Une élision absente de la liste de la langue (le *'appen* du Lancashire) ouvre encore une citation : tapez ’ à sa place.

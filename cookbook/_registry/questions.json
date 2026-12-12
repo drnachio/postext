@@ -8802,5 +8802,37 @@
       "ru": "Файлы статей для OJS и депонирование выпуска в Crossref"
     },
     "theme": "output"
+  },
+  "Q279": {
+    "kind": "how",
+    "text": {
+      "en": "How do I give an English letter inside a Polish book its own quotation marks and word ties?",
+      "es": "¿Cómo doy a una carta en inglés dentro de un libro polaco sus propias comillas y palabras unidas?",
+      "ca": "Com dono a una carta en anglès dins d’un llibre polonès les seves cometes i paraules unides?",
+      "zh": "波兰语书里的一封英文信，怎样用英文自己的引号和连词规则？",
+      "ar": "كيف أعطي رسالة إنجليزية داخل كتاب بولندي علامات تنصيصها وربط كلماتها الخاصة؟",
+      "ja": "ポーランド語の本の中の英語の手紙に、英語の引用符と語の結合を使うには？",
+      "pt": "Como dou a uma carta em inglês dentro de um livro polonês suas próprias aspas e palavras unidas?",
+      "fr": "Comment donner à une lettre anglaise dans un livre polonais ses propres guillemets et mots liés ?",
+      "de": "Wie bekommt ein englischer Brief in einem polnischen Buch seine eigenen Anführungszeichen und Wortbindungen?",
+      "it": "Come do a una lettera in inglese dentro un libro polacco le sue virgolette e parole legate?",
+      "el": "Πώς δίνω σε ένα αγγλικό γράμμα μέσα σε πολωνικό βιβλίο τα δικά του εισαγωγικά και δεμένες λέξεις;",
+      "ru": "Как дать английскому письму внутри польской книги его собственные кавычки и неразрывные слова?"
+    },
+    "index": {
+      "en": "Quotation marks by the passage’s language",
+      "es": "Comillas según el idioma del pasaje",
+      "ca": "Cometes segons la llengua del passatge",
+      "zh": "按段落语言设置引号",
+      "ar": "علامات التنصيص بحسب لغة المقطع",
+      "ja": "部分の言語ごとの引用符",
+      "pt": "Aspas conforme o idioma do trecho",
+      "fr": "Guillemets selon la langue du passage",
+      "de": "Anführungszeichen nach der Sprache des Abschnitts",
+      "it": "Virgolette secondo la lingua del passo",
+      "el": "Εισαγωγικά ανά γλώσσα αποσπάσματος",
+      "ru": "Кавычки по языку фрагмента"
+    },
+    "theme": "type"
   }
 }

@@ -1,0 +1,81 @@
+---
+title: "Cometes segons la llengua del passatge"
+summary: "Un capítol de novel·la polonesa amb una carta anglesa i una postal alemanya en un document: cada passatge porta les seves cometes i paraules unides."
+plain: "Un capítol d'una novel·la polonesa en què una noia troba una carta d'un amic anglès del seu avi i una postal en alemany. Totes les cometes es van escriure igual; cada llengua imprimeix les seves."
+description: "typography.quotes 'auto' per passatge a Postext: :::paragraphs{lang=en} i :ltr{lang=en} porten cometes i paraules unides angleses en un llibre polonès."
+question: "Com dono a una carta en anglès dins d'un llibre polonès les seves cometes i paraules unides?"
+aliases: ["llengua del passatge", "atribut lang", ":ltr", "diverses llengües", "paraules estrangeres", "cudzysłów", "'tis", "elisió", "apòstrof", "paraules unides", "composition-pl", "quotePairsFor"]
+---
+
+## Què compondràs
+
+El capítol IV d'una novel·la polonesa, *Dom przy Lipowej*, en una pàgina de 130 × 200 mm. Una néta força un calaix i hi troba una carta de Liverpool, escrita a màquina, i una postal d'Hamburg en l'alemany del seu avi. Tot el capítol és un document. Les cometes es van escriure amb `"` o `'`, i cada passatge imprimeix les seves: „…” i «…» al text polonès, “…” i ‘…’ a la carta i a les paraules angleses dins de frases poloneses, „…“ i ‚…‘ a la postal. Els *'Tis*, *'Twas*, *'63* i *rock 'n' roll* de la carta surten amb ’, mai amb ‘. Damunt les pàgines, una taula mostra cada passatge amb els parells de la seva llengua, la primera cita que ha imprès i les seves paraules d'una lletra a final de línia.
+
+## Elaboració
+
+### 1 · Fes polonès el llibre
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'pl'` tria els patrons polonesos, i `compositionConventionFor('pl')` és la convenció que el Sandbox ofereix com a *composition-pl*: `wordTies: 'avoid'` i `typography: { quotes: 'auto' }`. Des de postext 1.129, `'auto'` i les paraules unides llegeixen la llengua de cada passatge, el mateix `lang` que tria els seus patrons de partició, així que la configuració no anomena cap altra llengua. Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
+
+### 2 · Marca els passatges en altres llengües
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+Un contenidor `:::paragraphs{lang=…}` marca paràgrafs sencers, i `:ltr[…]{lang=…}` marca paraules dins d'una frase. Aquestes línies imprimeixen „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. El *'mate'* de dins la cita polonesa porta el parell secundari anglès, ‘…’, i la cita que l'envolta tanca amb la ” polonesa. Dins dels passatges anglesos no s'aplica cap paraula unida polonesa.
+
+### 3 · Escriu rectes les elisions
+
+Un apòstrof que obre una paraula que la llengua escurça surt ’: en anglès *'tis*, *'twas*, *'em*, *'n'* i *'cause*, en neerlandès *'s* i *'t*, en alemany *'s* i *'ne*, i en totes les llengües un apòstrof davant de xifres (*'63*, *'80s*). La llista és la del passatge: el *'Tis* de la carta és anglès, i el *'s heißt* de la postal, alemany.
+
+### 4 · Obre el capítol i posa les capçaleres
+
+<Excerpt region="furniture" />
+
+L'obertura pren el número romà de l'atribut `number` del títol i el títol del seu text. El títol del llibre va a les capçaleres de les pàgines parells, des del frontmatter, i el del capítol a les senars.
+
+### 5 · Llegeix què ha imprès cada passatge
+
+<Excerpt region="desk" />
+
+La taula llegeix les línies compostes a `doc.blocks`, agrupades per estil de paràgraf: la carta i la postal anomenen el seu, el text polonès cap. `quotePairsFor(lang)` dona els parells que pren una llengua amb `'auto'`. Cap paraula polonesa d'una lletra acaba una línia.
+
+## Variants
+
+### Mantén un sol parell a tots els passatges
+
+Els parells propis del llibre valen a tots els passatges, també a la carta anglesa:
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Compon un llibre txec amb la mateixa carta
+
+El txec també uneix les seves paraules d'una lletra i porta „…“. Els seus patrons són GPL i no es distribueixen, així que la partició s'apaga:
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Cometes segons la llengua</RecipeLink> compon el mateix diàleg en set llengües, i <RecipeLink slug="polish-novel-chapter">Una novel·la curta polonesa amb les regles poloneses</RecipeLink>, un llibre polonès sencer.
+
+## Errors freqüents
+
+- Les paraules angleses escrites en una frase polonesa sense `:ltr[…]{lang=en}` són poloneses per al motor: les seves cometes surten „…”, i *'tis* surt «tis.
+- Un passatge en una llengua sense parells a la llista (llatí, `lang=la`) conserva les cometes que obre tal com es van escriure.
+- Els parells propis del llibre (`{ primary, secondary }`) no van per llengua: les »…« d'una editorial arriben també a la carta anglesa.
+- Una elisió que no és a la llista de la llengua (l'*'appen* de Lancashire) continua obrint una cita: escriu-hi ’.

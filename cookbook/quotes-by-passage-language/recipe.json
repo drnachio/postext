@@ -1,0 +1,118 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 245,
+  "status": "published",
+  "chapter": "type",
+  "order": 510,
+  "level": 2,
+  "genres": [
+    "novel"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "smart-quotes",
+      "word-ties",
+      "hyphenation-languages"
+    ],
+    "also": [
+      "latin-hyphenation",
+      "inline-direction",
+      "paragraph-styles",
+      "knuth-plass",
+      "body-typography",
+      "paragraph-indents",
+      "opener-design",
+      "heading-styles",
+      "heading-attributes",
+      "design-elements",
+      "running-heads",
+      "page-role-filters",
+      "mirrored-margins",
+      "page-background",
+      "frontmatter",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q279",
+    "Q276",
+    "Q275"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [],
+  "related": [
+    "polish-novel-chapter",
+    "quotation-marks-by-language",
+    "one-page-six-languages",
+    "letters-edition"
+  ],
+  "engine": {
+    "postext": "1.129.0",
+    "postextPdf": "1.129.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": [
+      2,
+      3
+    ],
+    "card": "spread",
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The chapter, the letter, the postcard and the editor's note, written for this recipe; the quotation marks typed straight",
+          "es": "El capítulo, la carta, la postal y la nota de la edición, escritos para esta receta, con las comillas escritas rectas"
+        },
+        "who": "Postext Cookbook",
+        "license": "CC0-1.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Crimson Pro",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Cormorant Garamond",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Courier Prime",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "MIT"
+  },
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

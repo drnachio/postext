@@ -1,0 +1,81 @@
+---
+title: "Virgolette secondo la lingua del passo"
+summary: "Un capitolo di romanzo polacco con una lettera inglese e una cartolina tedesca in un documento: ogni passo ha le sue virgolette e parole legate."
+plain: "Un capitolo di un romanzo polacco in cui una ragazza trova la lettera di un amico inglese del nonno e una cartolina in tedesco. Tutte le virgolette sono state battute allo stesso modo; ogni lingua stampa le sue."
+description: "typography.quotes 'auto' per passo in Postext: :::paragraphs{lang=en} e :ltr{lang=en} prendono virgolette e parole legate inglesi in un libro polacco."
+question: "Come do a una lettera in inglese dentro un libro polacco le sue virgolette e parole legate?"
+aliases: ["lingua del passo", "attributo lang", ":ltr", "più lingue", "parole straniere", "cudzysłów", "'tis", "elisione", "apostrofo", "parole legate", "composition-pl", "quotePairsFor"]
+---
+
+## Che cosa comporrai
+
+Il capitolo IV di un romanzo polacco, *Dom przy Lipowej*, su una pagina di 130 × 200 mm. Una nipote forza un cassetto e trova una lettera da Liverpool, battuta a macchina, e una cartolina da Amburgo nel tedesco del nonno. Tutto il capitolo è un documento. Ogni virgoletta è stata battuta `"` o `'`, e ogni passo stampa le sue: „…” e «…» nel testo polacco, “…” e ‘…’ nella lettera e nelle parole inglesi dentro frasi polacche, „…“ e ‚…‘ sulla cartolina. I *'Tis*, *'Twas*, *'63* e *rock 'n' roll* della lettera escono con ’, mai con ‘. Sopra le pagine, una tabella mostra per ogni passo le coppie della sua lingua, la prima citazione stampata e le sue parole di una lettera a fine riga.
+
+## Preparazione
+
+### 1 · Rendi polacco il libro
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'pl'` sceglie i pattern polacchi, e `compositionConventionFor('pl')` è la convenzione che il Sandbox offre come *composition-pl*: `wordTies: 'avoid'` e `typography: { quotes: 'auto' }`. Da postext 1.129 `'auto'` e le parole legate leggono la lingua di ogni passo, lo stesso `lang` che ne sceglie i pattern di sillabazione, quindi la configurazione non nomina altre lingue. Vedi [Sillabazione e lingua](/it/docs/configuration-language).
+
+### 2 · Marca i passi in altre lingue
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+Un contenitore `:::paragraphs{lang=…}` marca paragrafi interi, e `:ltr[…]{lang=…}` parole dentro una frase. Queste righe stampano „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. Il *'mate'* dentro la citazione polacca prende la coppia secondaria inglese, ‘…’, e la citazione intorno chiude con la ” polacca. Dentro i passi inglesi non vale nessuna parola legata polacca.
+
+### 3 · Batti dritte le elisioni
+
+Un apostrofo che apre una parola che la lingua accorcia esce ’: in inglese *'tis*, *'twas*, *'em*, *'n'* e *'cause*, in olandese *'s* e *'t*, in tedesco *'s* e *'ne*, e in ogni lingua un apostrofo davanti a cifre (*'63*, *'80s*). La lista è quella del passo: il *'Tis* della lettera è inglese, il *'s heißt* della cartolina tedesco.
+
+### 4 · Apri il capitolo e metti le testatine
+
+<Excerpt region="furniture" />
+
+L'apertura prende il numero romano dall'attributo `number` del titolo e il titolo dal suo testo. Il titolo del libro corre sulle pagine pari, dal frontmatter, quello del capitolo sulle dispari.
+
+### 5 · Rileggi cosa ha stampato ogni passo
+
+<Excerpt region="desk" />
+
+La tabella legge le righe composte in `doc.blocks`, raggruppate per stile di paragrafo: la lettera e la cartolina nominano il loro, il testo polacco nessuno. `quotePairsFor(lang)` dà le coppie che una lingua prende con `'auto'`. Nessuna parola polacca di una lettera chiude una riga.
+
+## Varianti
+
+### Tieni una sola coppia in tutti i passi
+
+Le coppie proprie del libro valgono in ogni passo, anche nella lettera inglese:
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Componi un libro ceco con la stessa lettera
+
+Anche il ceco lega le sue parole di una lettera e usa „…“. I suoi pattern sono GPL e non vengono distribuiti, quindi la sillabazione si spegne:
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Virgolette secondo la lingua</RecipeLink> compone lo stesso dialogo in sette lingue, e <RecipeLink slug="polish-novel-chapter">Un racconto polacco composto con le regole polacche</RecipeLink> un intero libro polacco.
+
+## Errori frequenti
+
+- Le parole inglesi battute in una frase polacca senza `:ltr[…]{lang=en}` per il motore sono polacche: le loro virgolette escono „…”, e *'tis* esce «tis.
+- Un passo in una lingua senza coppie nella lista (il latino, `lang=la`) tiene le virgolette che apre come battute.
+- Le coppie proprie del libro (`{ primary, secondary }`) non vanno per lingua: le »…« di un editore arrivano anche alla lettera inglese.
+- Un'elisione che manca dalla lista della lingua (l'*'appen* del Lancashire) apre ancora una citazione: batti ’ al suo posto.

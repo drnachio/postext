@@ -1,0 +1,81 @@
+---
+title: "Aspas conforme o idioma do trecho"
+summary: "Um capítulo de romance polonês com uma carta inglesa e um cartão-postal alemão num documento: cada trecho tem suas aspas e palavras unidas."
+plain: "Um capítulo de um romance polonês em que uma moça encontra a carta de um amigo inglês do avô e um cartão-postal em alemão. Todas as aspas foram digitadas do mesmo jeito; cada idioma imprime as suas."
+description: "typography.quotes 'auto' por trecho no Postext: :::paragraphs{lang=en} e :ltr{lang=en} levam aspas e palavras unidas inglesas num livro polonês."
+question: "Como dou a uma carta em inglês dentro de um livro polonês suas próprias aspas e palavras unidas?"
+aliases: ["idioma do trecho", "atributo lang", ":ltr", "vários idiomas", "palavras estrangeiras", "cudzysłów", "'tis", "elisão", "apóstrofo", "palavras unidas", "composition-pl", "quotePairsFor"]
+---
+
+## O que você vai compor
+
+O capítulo IV de um romance polonês, *Dom przy Lipowej*, numa página de 130 × 200 mm. Uma neta força uma gaveta e encontra uma carta de Liverpool, datilografada, e um cartão-postal de Hamburgo no alemão do avô. O capítulo inteiro é um documento. Cada aspa foi digitada `"` ou `'`, e cada trecho imprime as suas: „…” e «…» no texto polonês, “…” e ‘…’ na carta e nas palavras inglesas dentro de frases polonesas, „…“ e ‚…‘ no cartão. Os *'Tis*, *'Twas*, *'63* e *rock 'n' roll* da carta saem com ’, nunca com ‘. Acima das páginas, uma tabela mostra para cada trecho os pares do seu idioma, a primeira citação impressa e suas palavras de uma letra no fim da linha.
+
+## Preparo
+
+### 1 · Torne o livro polonês
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'pl'` escolhe os padrões poloneses, e `compositionConventionFor('pl')` é a convenção que o Sandbox oferece como *composition-pl*: `wordTies: 'avoid'` e `typography: { quotes: 'auto' }`. Desde o postext 1.129, `'auto'` e as palavras unidas leem o idioma de cada trecho, o mesmo `lang` que escolhe seus padrões de hifenização, então a configuração não nomeia outro idioma. Veja [Hifenização e idioma](/pt/docs/configuration-language).
+
+### 2 · Marque os trechos em outros idiomas
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+Um contêiner `:::paragraphs{lang=…}` marca parágrafos inteiros, e `:ltr[…]{lang=…}` marca palavras dentro de uma frase. Estas linhas imprimem „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. O *'mate'* dentro da citação polonesa leva o par secundário inglês, ‘…’, e a citação em volta fecha com a ” polonesa. Dentro dos trechos em inglês nenhuma palavra unida polonesa vale.
+
+### 3 · Digite retas as elisões
+
+Um apóstrofo que abre uma palavra que o idioma encurta sai ’: em inglês *'tis*, *'twas*, *'em*, *'n'* e *'cause*, em holandês *'s* e *'t*, em alemão *'s* e *'ne*, e em todos os idiomas um apóstrofo antes de algarismos (*'63*, *'80s*). A lista é a do trecho: o *'Tis* da carta é inglês, e o *'s heißt* do cartão, alemão.
+
+### 4 · Abra o capítulo e ponha os cabeçalhos
+
+<Excerpt region="furniture" />
+
+A abertura toma o número romano do atributo `number` do título e o título do seu texto. O título do livro corre nas páginas pares, a partir do frontmatter, e o do capítulo nas ímpares.
+
+### 5 · Leia o que cada trecho imprimiu
+
+<Excerpt region="desk" />
+
+A tabela lê as linhas compostas em `doc.blocks`, agrupadas por estilo de parágrafo: a carta e o cartão nomeiam o seu, o texto polonês nenhum. `quotePairsFor(lang)` dá os pares que um idioma recebe com `'auto'`. Nenhuma palavra polonesa de uma letra termina uma linha.
+
+## Variações
+
+### Mantenha um só par em todos os trechos
+
+Os pares próprios do livro valem em todos os trechos, inclusive na carta inglesa:
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Componha um livro tcheco com a mesma carta
+
+O tcheco também une suas palavras de uma letra e usa „…“. Seus padrões são GPL e não são distribuídos, então a hifenização se desliga:
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Aspas conforme o idioma</RecipeLink> compõe o mesmo diálogo em sete idiomas, e <RecipeLink slug="polish-novel-chapter">Uma novela polonesa composta pelas regras polonesas</RecipeLink>, um livro polonês inteiro.
+
+## Erros comuns
+
+- Palavras inglesas digitadas numa frase polonesa sem `:ltr[…]{lang=en}` são polonesas para o motor: suas aspas saem „…”, e *'tis* sai «tis.
+- Um trecho num idioma sem pares na lista (latim, `lang=la`) mantém as aspas que abre como foram digitadas.
+- Os pares próprios do livro (`{ primary, secondary }`) não são por idioma: as »…« de uma editora chegam também à carta inglesa.
+- Uma elisão que não está na lista do idioma (o *'appen* de Lancashire) ainda abre uma citação: digite ’ no lugar.
