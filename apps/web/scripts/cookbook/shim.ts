@@ -120,6 +120,7 @@ export const SHIM_PATHS = {
   "https://esm.sh/postext/production": "/__shim/postext-production.js",
   "https://esm.sh/postext/annotate": "/__shim/postext-annotate.js",
   "https://esm.sh/postext/geometry": "/__shim/postext-geometry.js",
+  "https://esm.sh/postext/jats": "/__shim/postext-jats.js",
   "https://esm.sh/postext-pdf": "/__shim/postext-pdf.js",
   "https://esm.sh/postext-pdf?bundle": "/__shim/postext-pdf-bundle.js",
   "https://esm.sh/postext-citeproc": "/__shim/postext-citeproc.js",
@@ -163,6 +164,7 @@ export function localImports(): Record<string, string> {
     "postext/production": `${LOCAL_PREFIX}postext/production/index.js`,
     "postext/annotate": `${LOCAL_PREFIX}postext/annotate/index.js`,
     "postext/geometry": `${LOCAL_PREFIX}postext/geometry/index.js`,
+    "postext/jats": `${LOCAL_PREFIX}postext/jats/index.js`,
     "postext/shaping": `${LOCAL_PREFIX}postext/shaping/index.js`,
     "postext-pdf": `${LOCAL_PREFIX}postext-pdf/index.js`,
     "postext-citeproc": `${LOCAL_PREFIX}postext-citeproc/index.js`,
@@ -320,6 +322,7 @@ export function shimModules(engine: EngineSpec, { pdfDate = null, force = forced
       "/__shim/postext-scorm.js": scormShim(local("postext-scorm/index.js")),
       "/__shim/postext-annotate.js": `export * from '${local("postext/annotate/index.js")}';\n`,
       "/__shim/postext-geometry.js": `export * from '${local("postext/geometry/index.js")}';\n`,
+      "/__shim/postext-jats.js": `export * from '${local("postext/jats/index.js")}';\n`,
       "/__shim/postext-viewer.js": `export * from '${local("postext-viewer/index.js")}';\n`,
       "/__shim/postext-viewer-markdown.js": `export * from '${local("postext-viewer/markdown/index.js")}';\n`,
       "/__shim/postext-viewer-editor.js": editorShim(local("postext-viewer/editor/index.js")),
@@ -348,6 +351,7 @@ export function shimModules(engine: EngineSpec, { pdfDate = null, force = forced
     // and the viewer at its own version over that engine.
     "/__shim/postext-annotate.js": `export * from 'https://esm.sh/postext@${V}/annotate';\n`,
     "/__shim/postext-geometry.js": `export * from 'https://esm.sh/postext@${V}/geometry';\n`,
+    "/__shim/postext-jats.js": `export * from 'https://esm.sh/postext@${V}/jats';\n`,
     "/__shim/postext-viewer.js": `export * from 'https://esm.sh/postext-viewer@${engine.postextViewer}?deps=postext@${V}';\n`,
     // Its entries of #1791: edits into Markdown, and the page editor.
     "/__shim/postext-viewer-markdown.js": `export * from 'https://esm.sh/postext-viewer@${engine.postextViewer}/markdown?deps=postext@${V}';\n`,

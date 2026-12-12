@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD with MathML3 v1.4 20241031//EN" "https://jats.nlm.nih.gov/publishing/1.4/JATS-journalpublishing1-4-mathml3.dtd">
+<article article-type="research-article" dtd-version="1.4" xml:lang="en" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ali="http://www.niso.org/schemas/ali/1.0/">
+  <front>
+    <journal-meta>
+      <journal-id journal-id-type="publisher-id">jmfe</journal-id>
+      <journal-title-group>
+        <journal-title>Journal of Mediterranean Field Ecology</journal-title>
+        <abbrev-journal-title abbrev-type="publisher">J Mediterr Field Ecol</abbrev-journal-title>
+      </journal-title-group>
+      <issn publication-format="print">2049-3630</issn>
+      <issn publication-format="electronic">1932-6203</issn>
+      <publisher>
+        <publisher-name>Example Field Press</publisher-name>
+      </publisher>
+    </journal-meta>
+    <article-meta>
+      <article-id pub-id-type="doi">10.5555/jmfe.2026.0181</article-id>
+      <article-categories>
+        <subj-group subj-group-type="heading">
+          <subject>Research Article</subject>
+        </subj-group>
+      </article-categories>
+      <title-group>
+        <article-title>Leaf wetness and spore release in a terraced olive grove</article-title>
+        <trans-title-group xml:lang="es">
+          <trans-title>Humectación foliar y liberación de esporas en un olivar en terrazas</trans-title>
+        </trans-title-group>
+        <alt-title alt-title-type="running-head">Leaf wetness and spore release</alt-title>
+      </title-group>
+      <contrib-group content-type="authors">
+        <contrib contrib-type="author" corresp="yes">
+          <contrib-id contrib-id-type="orcid" authenticated="false">https://orcid.org/0000-0002-1825-0097</contrib-id>
+          <name>
+            <surname>Ruiz</surname>
+            <given-names>Ana</given-names>
+          </name>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Conceptualization" vocab-term-identifier="https://credit.niso.org/contributor-roles/conceptualization/">Conceptualization</role>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Methodology" vocab-term-identifier="https://credit.niso.org/contributor-roles/methodology/">Methodology</role>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Writing – original draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">Writing – original draft</role>
+          <email>ana.ruiz@example.org</email>
+          <xref ref-type="aff" rid="a1"><sup>1</sup></xref>
+          <xref ref-type="corresp" rid="corresp-0"><sup>*</sup></xref>
+        </contrib>
+        <contrib contrib-type="author">
+          <contrib-id contrib-id-type="orcid" authenticated="false">https://orcid.org/0000-0001-5109-3700</contrib-id>
+          <name>
+            <surname>Pérez</surname>
+            <given-names>Luis</given-names>
+          </name>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Investigation" vocab-term-identifier="https://credit.niso.org/contributor-roles/investigation/">Investigation</role>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Data curation" vocab-term-identifier="https://credit.niso.org/contributor-roles/data-curation/">Data curation</role>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Formal analysis" vocab-term-identifier="https://credit.niso.org/contributor-roles/formal-analysis/">Formal analysis</role>
+          <xref ref-type="aff" rid="a1"><sup>1</sup></xref>
+          <xref ref-type="aff" rid="a2"><sup>2</sup></xref>
+        </contrib>
+        <contrib contrib-type="author">
+          <contrib-id contrib-id-type="orcid" authenticated="false">https://orcid.org/0000-0002-1694-233X</contrib-id>
+          <name>
+            <surname>Gil</surname>
+            <given-names>Marta</given-names>
+          </name>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Supervision" vocab-term-identifier="https://credit.niso.org/contributor-roles/supervision/">Supervision</role>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Writing – review &amp; editing" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-review-editing/">Writing – review &amp; editing</role>
+          <role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Funding acquisition" vocab-term-identifier="https://credit.niso.org/contributor-roles/funding-acquisition/">Funding acquisition</role>
+          <xref ref-type="aff" rid="a2"><sup>2</sup></xref>
+        </contrib>
+        <aff id="a1"><label>1</label><institution-wrap>
+            <institution-id institution-id-type="ror">https://ror.org/05xmpl123</institution-id>
+            <institution content-type="dept">Department of Plant Biology</institution>
+            <institution>Institute of Agroecology</institution>
+          </institution-wrap>, <city>Granada</city>, <country country="ES">Spain</country></aff>
+        <aff id="a2"><label>2</label><institution-wrap>
+            <institution>Coastal Climate Laboratory</institution>
+          </institution-wrap>, <city>Lisbon</city>, <country country="PT">Portugal</country></aff>
+      </contrib-group>
+      <author-notes>
+        <corresp id="corresp-0"><label>*</label>Correspondence: Ana Ruiz, <email>ana.ruiz@example.org</email></corresp>
+        <fn fn-type="coi-statement" id="coi">
+          <p>The authors declare no competing interests.</p>
+        </fn>
+      </author-notes>
+      <pub-date publication-format="electronic" date-type="pub" iso-8601-date="2026-04-08">
+        <day>08</day>
+        <month>04</month>
+        <year>2026</year>
+      </pub-date>
+      <pub-date publication-format="electronic" date-type="collection" iso-8601-date="2026">
+        <year>2026</year>
+      </pub-date>
+      <volume>12</volume>
+      <issue>3</issue>
+      <fpage>181</fpage>
+      <lpage>190</lpage>
+      <history>
+        <date date-type="received" iso-8601-date="2026-01-14">
+          <day>14</day>
+          <month>01</month>
+          <year>2026</year>
+        </date>
+        <date date-type="rev-recd" iso-8601-date="2026-03-02">
+          <day>02</day>
+          <month>03</month>
+          <year>2026</year>
+        </date>
+        <date date-type="accepted" iso-8601-date="2026-03-20">
+          <day>20</day>
+          <month>03</month>
+          <year>2026</year>
+        </date>
+      </history>
+      <permissions>
+        <copyright-statement>© 2026 The Authors</copyright-statement>
+        <copyright-year>2026</copyright-year>
+        <copyright-holder>The Authors</copyright-holder>
+        <license license-type="open-access">
+          <ali:license_ref>https://creativecommons.org/licenses/by/4.0/</ali:license_ref>
+          <license-p>This is an open access article distributed under the terms of the CC-BY-4.0 licence (https://creativecommons.org/licenses/by/4.0/).</license-p>
+        </license>
+      </permissions>
+      <abstract>
+        <p>Leaf wetness controls when fungal spores leave their lesions. We logged wetness, temperature and airborne spores on three terraces for two seasons and found that release follows the drying front, not the onset of wetness.</p>
+      </abstract>
+      <kwd-group kwd-group-type="author">
+        <kwd>leaf wetness</kwd>
+        <kwd>spore dispersal</kwd>
+        <kwd>olive</kwd>
+        <kwd>microclimate</kwd>
+      </kwd-group>
+      <funding-group>
+        <award-group id="award1">
+          <funding-source>
+            <institution-wrap>
+              <institution>Agencia Estatal de Investigación</institution>
+              <institution-id institution-id-type="doi" vocab="open-funder-registry">10.13039/501100011033</institution-id>
+            </institution-wrap>
+          </funding-source>
+          <award-id>PID2023-0001</award-id>
+          <principal-award-recipient><name>
+              <surname>Ruiz</surname>
+              <given-names>Ana</given-names>
+            </name></principal-award-recipient>
+        </award-group>
+      </funding-group>
+    </article-meta>
+  </front>
+  <body>
+    <sec sec-type="intro" id="sec-intro">
+      <title>Introduction</title>
+      <p>Olive leaf spot spreads in wet weeks <xref ref-type="bibr" rid="obanor2008 viruega2011">[1,2]</xref>. Wetness is usually summarised as its duration <inline-formula><alternatives>
+            <mml:math id="mml1" alttext="D"><mml:semantics><mml:mrow><mml:mi>D</mml:mi></mml:mrow><mml:annotation encoding="application/x-tex">D</mml:annotation></mml:semantics></mml:math>
+            <tex-math id="tex1">D</tex-math>
+          </alternatives></inline-formula> in hours, the quantity most infection models read.<xref ref-type="fn" rid="fn1"><sup>1</sup></xref> Here we ask <italic>when</italic>, within a wet spell, spores are released.</p>
+    </sec>
+    <sec sec-type="methods" id="sec-methods">
+      <title>Methods</title>
+      <p>Sensors on each terrace logged leaf wetness every ten minutes (<xref ref-type="fig" rid="fig-sensors">Fig. 1.1</xref>). Spore counts were fitted to the drying rate <inline-formula><alternatives>
+            <mml:math id="mml2" alttext="r"><mml:semantics><mml:mrow><mml:mi>r</mml:mi></mml:mrow><mml:annotation encoding="application/x-tex">r</mml:annotation></mml:semantics></mml:math>
+            <tex-math id="tex2">r</tex-math>
+          </alternatives></inline-formula> as</p>
+      <disp-formula id="eq-decay"><label>(1)</label><alternatives>
+          <mml:math id="mml3" display="block" alttext="N(t) = N_0 \, e^{-r t}"><mml:semantics><mml:mrow><mml:mi>N</mml:mi><mml:mo stretchy="false">(</mml:mo><mml:mi>t</mml:mi><mml:mo stretchy="false">)</mml:mo><mml:mo>=</mml:mo><mml:msub><mml:mi>N</mml:mi><mml:mn>0</mml:mn></mml:msub><mml:mstyle scriptlevel="0"><mml:mspace width="0.167em"></mml:mspace></mml:mstyle><mml:msup><mml:mi>e</mml:mi><mml:mrow><mml:mo>−</mml:mo><mml:mi>r</mml:mi><mml:mi>t</mml:mi></mml:mrow></mml:msup></mml:mrow><mml:annotation encoding="application/x-tex">N(t) = N_0 \, e^{-r t}</mml:annotation></mml:semantics></mml:math>
+          <tex-math id="tex3">N(t) = N_0 \, e^{-r t}</tex-math>
+        </alternatives></disp-formula>
+      <p>where <inline-formula><alternatives>
+            <mml:math id="mml4" alttext="N_0"><mml:semantics><mml:mrow><mml:msub><mml:mi>N</mml:mi><mml:mn>0</mml:mn></mml:msub></mml:mrow><mml:annotation encoding="application/x-tex">N_0</mml:annotation></mml:semantics></mml:math>
+            <tex-math id="tex4">N_0</tex-math>
+          </alternatives></inline-formula> is the count at the end of the wet spell; <xref ref-type="disp-formula" rid="eq-decay">(1)</xref> has one free parameter.</p>
+      <fig id="fig-sensors">
+        <label>Figure 1.1</label>
+        <caption>
+          <p>Sensor layout on the three terraces. Wetness grids sit at canopy height (<inline-formula><alternatives>
+                <mml:math id="mml5" alttext="h = 1.5"><mml:semantics><mml:mrow><mml:mi>h</mml:mi><mml:mo>=</mml:mo><mml:mn>1.5</mml:mn></mml:mrow><mml:annotation encoding="application/x-tex">h = 1.5</mml:annotation></mml:semantics></mml:math>
+                <tex-math id="tex5">h = 1.5</tex-math>
+              </alternatives></inline-formula> m).</p>
+        </caption>
+        <graphic xlink:href="fig-sensors.svg" mimetype="image" mime-subtype="svg+xml"><alt-text>A plan of three terraces with a sensor mast on each.</alt-text></graphic>
+        <attrib>Drawing by the authors.</attrib>
+      </fig>
+      <sec id="sec1">
+        <title>Sites</title>
+        <p>The three terraces face south and differ in height by <bold>40 m</bold> in all.</p>
+        <list list-type="bullet">
+          <list-item>
+            <p>Lower terrace, by the stream</p>
+          </list-item>
+          <list-item>
+            <p>Middle terrace</p>
+            <list list-type="bullet">
+              <list-item>
+                <p>with a windbreak</p>
+              </list-item>
+            </list>
+          </list-item>
+          <list-item>
+            <p>Upper terrace</p>
+          </list-item>
+        </list>
+      </sec>
+    </sec>
+    <sec sec-type="results" id="sec-results">
+      <title>Results</title>
+      <p>Counts peaked as leaves dried (<xref ref-type="table" rid="tbl-counts">Tab. 1.1</xref>), with a mean lag of 1.4 h; see also equation <xref ref-type="disp-formula" rid="eq-decay">(1)</xref> and <xref rid="sec-methods">the methods</xref>.</p>
+      <table-wrap id="tbl-counts">
+        <label>Table 1.1</label>
+        <caption>
+          <p>Spores per cubic metre by terrace and season <xref ref-type="bibr" rid="obanor2008">[1]</xref>.</p>
+        </caption>
+        <table frame="hsides" rules="groups">
+          <colgroup>
+            <col width="50%"/>
+            <col width="25%"/>
+            <col width="25%"/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Terrace</th>
+              <th>2024</th>
+              <th>2025</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Lower</td>
+              <td align="right">312</td>
+              <td align="right">287</td>
+            </tr>
+            <tr>
+              <td>Middle <italic>(windbreak)</italic></td>
+              <td align="right">198</td>
+              <td align="right">205</td>
+            </tr>
+            <tr>
+              <td>Upper</td>
+              <td colspan="2">no data</td>
+            </tr>
+          </tbody>
+        </table>
+        <table-wrap-foot>
+          <p>Means of daily counts.</p>
+        </table-wrap-foot>
+      </table-wrap>
+      <disp-quote>
+        <p>Release follows the drying front.</p>
+      </disp-quote>
+    </sec>
+    <sec sec-type="discussion" id="sec-discussion">
+      <title>Discussion</title>
+      <p>Models that count wet hours alone miss the timing that matters for spraying <xref ref-type="bibr" rid="viruega2011">[2]</xref>.</p>
+    </sec>
+  </body>
+  <back>
+    <ack>
+      <title>Acknowledgments</title>
+      <p>We thank the growers of the cooperative for access to their terraces.</p>
+    </ack>
+    <sec sec-type="data-availability" id="data-availability">
+      <title>Data availability</title>
+      <p>The sensor logs are available from the corresponding author.</p>
+    </sec>
+    <sec sec-type="supplementary-material" id="supplementary-material">
+      <title>Supplementary material</title>
+      <supplementary-material id="supp" xlink:href="supplement-s1.csv" mimetype="application">
+        <caption>
+          <title>Table S1</title>
+          <p>Hourly sensor readings for both seasons.</p>
+        </caption>
+      </supplementary-material>
+    </sec>
+    <fn-group>
+      <fn id="fn1">
+        <label>1</label>
+        <p>Duration models fit infection well but say nothing of the hour of release.</p>
+      </fn>
+    </fn-group>
+    <ref-list>
+      <title>References</title>
+      <ref id="obanor2008">
+        <label>1</label>
+        <element-citation publication-type="journal"><person-group person-group-type="author">
+            <name>
+              <surname>Obanor</surname>
+              <given-names>Florence O.</given-names>
+            </name>
+            <name>
+              <surname>Walter</surname>
+              <given-names>Monika</given-names>
+            </name>
+            <name>
+              <surname>Jones</surname>
+              <given-names>E. Eirian</given-names>
+            </name>
+          </person-group><article-title>Effects of temperature, relative humidity, leaf wetness and leaf age on infection</article-title><source>Plant Pathology</source><year>2008</year><volume>57</volume><issue>5</issue><fpage>860</fpage><lpage>868</lpage><pub-id pub-id-type="doi">10.1111/j.1365-3059.2008.01834.x</pub-id></element-citation>
+        <mixed-citation publication-type="journal">Obanor, Walter, Jones. <italic>Effects of temperature, relative humidity, leaf wetness and leaf age on infection</italic>. 2008.</mixed-citation>
+      </ref>
+      <ref id="viruega2011">
+        <label>2</label>
+        <element-citation publication-type="book"><person-group person-group-type="author">
+            <name>
+              <surname>Viruega</surname>
+              <given-names>José R.</given-names>
+            </name>
+            <name>
+              <surname>Moral</surname>
+              <given-names>Juan</given-names>
+            </name>
+          </person-group><source>Epidemiology of olive leaf spot</source><publisher-loc>Córdoba</publisher-loc><publisher-name>Example Agrarian Press</publisher-name><year>2011</year></element-citation>
+        <mixed-citation publication-type="book">Viruega, Moral. <italic>Epidemiology of olive leaf spot</italic>. 2011.</mixed-citation>
+      </ref>
+    </ref-list>
+  </back>
+</article>

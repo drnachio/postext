@@ -1,0 +1,30 @@
+[
+  {
+    "id": "fig-sensors",
+    "typeId": "figure",
+    "kind": "svg",
+    "file": "sensors.svg",
+    "caption": "Sensor layout on the three terraces. Wetness grids sit at canopy height ($h = 1.5$ m).",
+    "altText": "A plan of three terraces with a sensor mast on each.",
+    "note": "Drawing by the authors."
+  },
+  {
+    "id": "tbl-counts",
+    "typeId": "table",
+    "kind": "table",
+    "caption": "Spores per cubic metre by terrace and season [@obanor2008].",
+    "note": "Means of daily counts.",
+    "table": {
+      "model": {
+        "headerRowCount": 1,
+        "columnWidths": [2, 1, 1],
+        "rows": [
+          [{ "content": "Terrace" }, { "content": "2024" }, { "content": "2025" }],
+          [{ "content": "Lower" }, { "content": "312", "align": "right" }, { "content": "287", "align": "right" }],
+          [{ "content": "Middle *(windbreak)*" }, { "content": "198", "align": "right" }, { "content": "205", "align": "right" }],
+          [{ "content": "Upper" }, { "content": "no data", "colSpan": 2 }, { "content": "", "hiddenBy": { "row": 3, "col": 1 } }]
+        ]
+      }
+    }
+  }
+]

@@ -32,6 +32,8 @@ export interface PageDecorationDeps {
   partTitleByPageIndex: string[];
   partNumberByPageIndex: string[];
   partPaletteByPageIndex: Record<string, string>[];
+  /** The document language (article dates, #1964). */
+  locale: string;
   spreadDecorated: Set<number>;
 }
 
@@ -40,7 +42,7 @@ export function createPageDecoration(deps: PageDecorationDeps) {
     doc, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex,
     chapterTitleAtTopByPageIndex, chapterNumberAtTopByPageIndex, pageIndexOffset,
     chapterAttrsByPageIndex, bookTotalPages, marksFor, partTitleByPageIndex, partNumberByPageIndex,
-    partPaletteByPageIndex, spreadDecorated
+    partPaletteByPageIndex, spreadDecorated, locale
   } = deps;
   /** Sets a composed page's template decoration. */
   const setPageDecoration = (pageTurn: PageFurnitureTurn): void => {
@@ -154,6 +156,7 @@ export function createPageDecoration(deps: PageDecorationDeps) {
         chapterAttrsByPageIndex,
         bookTotalPages,
         numerals,
+        locale,
         marksFor,
         partTitleByPageIndex,
         partNumberByPageIndex,

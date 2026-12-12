@@ -169,6 +169,8 @@ Nel flusso del testo Postext riconosce i sei contenitori elencati sotto, oltre a
 
 Tutti gli attributi dei contenitori e le relative opzioni grafiche sono documentati in [Configurazione](/it/docs/configuration); la sintassi degli attributi segue le stesse regole delle direttive su riga singola.
 
+**Parti di un articolo di rivista.** Altri cinque contenitori segnano le parti di un articolo di rivista: `:::abstract` (con `lang` per un abstract tradotto e un `title` facoltativo), `:::acknowledgments`, `:::data-availability`, `:::conflict` (la dichiarazione sul conflitto di interessi) e `:::supplementary` (con `href`, `title`, `label` e `id` che indicano un file supplementare). Sulla pagina il loro contenuto viene composto come il testo che lo circonda; lo scrittore JATS sposta ciascuno dove JATS lo conserva (`abstract`, `ack`, una sezione sulla disponibilità dei dati, una nota `coi-statement`, `supplementary-material`). Vedi [Le parti dell’articolo](/it/docs/journal-articles#le-parti-dellarticolo).
+
 **Opzioni di `:::callout`.** Passa `type` per scegliere uno stile di riquadro configurato (tipi mancanti o sconosciuti ripiegano sul primo stile disponibile), `title` per sostituire il titolo predefinito dello stile e `span` (`column`, `page` o `side`) insieme a `placement` (`here`, `top`, `bottom` o `fixed`) per modificare larghezza e collocazione del singolo riquadro:
 
 ```

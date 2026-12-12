@@ -20,7 +20,7 @@ const FORMATS = [
   { format: 'epub', icon: <BookOpen size={13} />, label: 'projectCompileEpub' },
 ] as const satisfies readonly { format: CompiledFormat; icon: unknown; label: keyof SandboxLabels }[];
 
-const FORMAT_NAMES: Record<CompiledFormat, string> = { pdf: 'PDF', html: 'HTML', epub: 'EPUB 3' };
+const FORMAT_NAMES: Record<CompiledFormat, string> = { pdf: 'PDF', html: 'HTML', epub: 'EPUB 3', jats: 'JATS' };
 
 /** The editions a download asks between: every language of a book kept in
  *  several, none for a book in one (it is written as it opens). */

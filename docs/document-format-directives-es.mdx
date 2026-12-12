@@ -169,6 +169,8 @@ En el flujo de texto normal existen cinco contenedores principales (más `:::die
   </tbody>
 </table>
 
+**Partes de un artículo de revista.** Otros cinco contenedores marcan las partes de un artículo de revista: `:::abstract` (con `lang` para un resumen traducido y un `title` opcional), `:::acknowledgments`, `:::data-availability`, `:::conflict` (la declaración de conflicto de intereses) y `:::supplementary` (con `href`, `title`, `label` e `id`, que nombran un archivo complementario). En la página, su contenido se compone como el texto que lo rodea; el escritor JATS lleva cada uno al lugar donde JATS lo guarda (`abstract`, `ack`, una sección de disponibilidad de datos, una nota `coi-statement`, `supplementary-material`). Consulta [Las partes del artículo](/es/docs/journal-articles#las-partes-del-artículo).
+
 Todos los atributos y opciones de diseño de cada contenedor se detallan en [Configuración](/es/docs/configuration), y sus valores siguen la misma gramática que el resto de directivas. En concreto, `:::callout` admite en su apertura `type` (el identificador del estilo de recuadro; si falta o no existe, recurre al primer estilo), `title` (reemplaza el título predefinido del estilo) y `span` / `placement` (`column`, `page` o `side`; `here`, `top`, `bottom` o `fixed`) para ajustar puntualmente su anchura y colocación:
 
 ```

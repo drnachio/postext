@@ -57,9 +57,23 @@ const MARKDOWN = [
 
 const fogra39 = new Uint8Array(fs.readFileSync(new URL('../../../../apps/web/public/icc/fogra39.icc', import.meta.url)));
 
-async function render(conformance: PdfConformance[], extra: Partial<PostextConfig> = {}, sources = true) {
+// A journal article's metadata (#1964): PRISM and xmpRights in the XMP.
+const article = {
+  title: 'Leaf pigments',
+  article: {
+    journal: { title: 'Journal of Leaves & Light', abbrev: 'J Leaves', issn: { print: '0317-8471', electronic: '2049-3630' }, publisher: 'Test University Press' },
+    volume: 12, issue: 3, fpage: 181, lpage: 190,
+    doi: '10.5555/leaves.2026.012',
+    license: 'CC-BY-4.0',
+    keywords: ['chlorophyll', 'light'],
+    abstract: 'Shade leaves hold more chlorophyll.',
+    authors: [{ name: 'Ana Ruiz', orcid: '0000-0002-1825-0097' }, { name: { given: 'Wei', family: 'Li' } }],
+  },
+};
+
+async function render(conformance: PdfConformance[], extra: Partial<PostextConfig> = {}, sources = true, meta: Record<string, unknown> = metadata) {
   const config: PostextConfig = { ...base, ...extra, pdfGeneration: { ...extra.pdfGeneration, conformance } };
-  const doc = buildDocument({ markdown: MARKDOWN, metadata }, config);
+  const doc = buildDocument({ markdown: MARKDOWN, metadata: meta }, config);
   const warnings: PdfWarning[] = [];
   const bytes = await renderToPdf(doc, {
     fontProvider,
@@ -144,8 +158,29 @@ describe('PDF/A conformance (#1962)', () => {
     await expect(render(['pdfa-2b', 'pdfa-3b'], { pdfGeneration: { archive: { onConflict: 'error' } } })).rejects.toThrow(/one PDF\/A part/);
   });
 
+  it('writes a journal article\'s DOI, journal and licence as PRISM and xmpRights (#1964)', async () => {
+    const { bytes } = await render(['pdfa-2u', 'pdfua-1'], {}, true, article);
+    const xmp = xmpOf(await PDFDocument.load(bytes));
+    expect(xmp).toContain('<dc:identifier>doi:10.5555/leaves.2026.012</dc:identifier>');
+    expect(xmp).toContain('<prism:doi>10.5555/leaves.2026.012</prism:doi>');
+    expect(xmp).toContain('<prism:publicationName>Journal of Leaves &amp; Light</prism:publicationName>');
+    expect(xmp).toContain('<prism:issn>0317-8471</prism:issn>');
+    expect(xmp).toContain('<prism:eIssn>2049-3630</prism:eIssn>');
+    expect(xmp).toContain('<prism:volume>12</prism:volume>');
+    expect(xmp).toContain('<prism:number>3</prism:number>');
+    expect(xmp).toContain('<prism:startingPage>181</prism:startingPage>');
+    expect(xmp).toContain('<prism:endingPage>190</prism:endingPage>');
+    expect(xmp).toContain('<xmpRights:WebStatement>https://creativecommons.org/licenses/by/4.0/</xmpRights:WebStatement>');
+    expect(xmp).toContain('<rdf:li>Ana Ruiz, Wei Li</rdf:li>');
+    expect(xmp).toContain('<pdfaSchema:prefix>prism</pdfaSchema:prefix>');
+    // PDF/A-4 needs no extension schema.
+    const four = xmpOf(await PDFDocument.load((await render(['pdfa-4'], { pdfGeneration: { accessible: false } }, true, article)).bytes));
+    expect(four).toContain('<prism:doi>');
+    expect(four).not.toContain('pdfaExtension');
+  });
+
   it.runIf(hasVerapdf)('passes veraPDF for every target', async () => {
-    const cases: [PdfConformance[], string[], Partial<PostextConfig>][] = [
+    const cases: [PdfConformance[], string[], Partial<PostextConfig>, Record<string, unknown>?][] = [
       [['pdfa-2b'], ['2b'], { pdfGeneration: { accessible: false } }],
       [['pdfa-2u', 'pdfua-1'], ['2u', 'ua1'], {}],
       [['pdfa-2a', 'pdfua-1'], ['2a', 'ua1'], {}],
@@ -157,8 +192,14 @@ describe('PDF/A conformance (#1962)', () => {
     ];
     // One file for the printer and the archive: PDF/X-4, PDF/A-2b, PDF/UA-1.
     cases.push([['pdfa-2b', 'pdfua-1'], ['2b', 'ua1'], { print: { standard: 'pdfx4', outputProfile: 'fogra39' } }]);
-    for (const [targets, flavours, extra] of cases) {
-      const { bytes } = await render(targets, extra);
+    // A journal article (#1964): PRISM and xmpRights in the packet.
+    cases.push(
+      [['pdfa-2b'], ['2b'], { pdfGeneration: { accessible: false } }, article],
+      [['pdfa-3u', 'pdfua-1'], ['3u', 'ua1'], {}, article],
+      [['pdfa-4'], ['4'], { pdfGeneration: { accessible: false } }, article],
+    );
+    for (const [targets, flavours, extra, meta] of cases) {
+      const { bytes } = await render(targets, extra, true, meta);
       for (const f of flavours) {
         const out = verapdf(bytes, f);
         expect(out, `${targets.join('+')} ${f}:\n${out}`).toMatch(/^PASS /m);

@@ -1,6 +1,7 @@
 // A one-line English message for any build, configuration, content or
 // render warning (#1276: split out of contentWarnings.ts).
 import { glossaryWarningText } from '../../glossary/warnings.js';
+import { articleMetadataWarningText } from '../../article/warnings.js';
 import { isGenericFamily } from '../../fonts/faces.js';
 import { MAX_PIN_PAGE_OFFSET } from '../../defaults/layout.js';
 import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from '../../vdt.js';
@@ -422,6 +423,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'math': text = mathWarningText(w); break;
     case 'condition': text = conditionWarningText(w); break;
     case 'glossary': text = glossaryWarningText(w); break;
+    case 'articleMetadata': text = articleMetadataWarningText(w); break;
     case 'emptyCaption':
       text = `The resource "${w.resourceId}" has no caption, so its caption line prints "${w.label}" alone — write its caption, or leave it as a numbered label if that is meant`;
       break;

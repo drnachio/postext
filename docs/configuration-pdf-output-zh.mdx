@@ -543,6 +543,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`，可以是列表或逗号分隔的字符串，写入 `dc:subject` 和 `Keywords`；
 - `publisher`、`rights` 和 `identifier`（DOI、ISBN 或 URN）。
 
+期刊论文的 `article` 键会在此基础上补充（见[期刊论文与JATS](/zh/docs/journal-articles#pdfepub与html)）：作者、作为标识符的 DOI；在普通键没有给出的地方补充摘要、关键词和出版者；许可写作版权信息，其网址写入 `xmpRights:WebStatement`；以及索引服务读取的 PRISM 字段：`prism:doi`、`prism:url`、`prism:publicationName`、`prism:issn`、`prism:eIssn`、`prism:volume`、`prism:number`、`prism:startingPage`、`prism:endingPage` 或 `prism:pageRange`，以及 `prism:aggregationType`。PDF/A-2 和 PDF/A-3 文件会声明 PRISM 扩展 schema。
+
 语言取自 `locale`。
 
 **验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。

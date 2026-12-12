@@ -170,6 +170,8 @@ O Postext reconhece os seis contêineres de fluxo abaixo — além de `:::frame`
 
 Todos os atributos aceitos por cada contêiner e suas opções de estilo estão documentados em [Configuração](/pt/docs/configuration), seguindo a mesma gramática de atributos das diretivas.
 
+**Partes de um artigo de periódico.** Outros cinco contêineres marcam as partes de um artigo de periódico: `:::abstract` (com `lang` para um resumo traduzido e um `title` opcional), `:::acknowledgments`, `:::data-availability`, `:::conflict` (a declaração de conflito de interesses) e `:::supplementary` (com `href`, `title`, `label` e `id` indicando um arquivo suplementar). Na página, o conteúdo deles é composto como o texto ao redor; o gerador de JATS leva cada um para onde o JATS o guarda (`abstract`, `ack`, uma seção de disponibilidade de dados, uma nota `coi-statement`, `supplementary-material`). Veja [As partes do artigo](/pt/docs/journal-articles#as-partes-do-artigo).
+
 **Opções de `:::callout`.** Na linha de abertura, `type` escolhe um estilo de boxe configurado (tipos ausentes ou desconhecidos recorrem ao primeiro estilo), `title` substitui o título padrão do estilo e `span` (`column`, `page` ou `side`) junto com `placement` (`here`, `top`, `bottom` ou `fixed`) ajustam a largura e o posicionamento daquele boxe específico:
 
 ```

@@ -639,6 +639,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### JATS中的参考文献
+
+把论文写成 JATS XML 时（见[期刊论文与JATS](/zh/docs/journal-articles#参考文献)），参考文献表中的每条文献变成一个 `ref`，每处引文变成指向它的 `xref ref-type="bibr"`。一个 `ref` 以两种形式容纳文献：`element-citation`，根据文献数据结构化写出（`person-group`、`article-title`、`source`、`year`、`volume`、`fpage`、`pub-id pub-id-type="doi"`…）；`mixed-citation`，即按所配置的 `citations.style` 印出的条目。写出器的 `references` 设置可选 `both`（默认，SciELO 要求如此）、`element` 或 `mixed`。缺少作者、标题或年份的文献报为 `referenceUnstructured`；请补全其 BibTeX 或 CSL 数据，而不是修改印出的文字。
+
 ## 印刷版中的链接
 
 在沙盒画布、PDF、HTML、EPUB、SCORM 和 Folio 等数字输出中，`[文字](https://…)` 这类链接可以直接点击跳转；但一旦印成纸质书，读者在纸面上就看不到链接背后的真实网址了。`links` 属性让你无需修改一字 Markdown 原文，就能在印刷版中通过行内括号网址、脚注或可扫码的二维码还原链接地址。链接语法见[文档格式](/zh/docs/document-format-notes-references#印刷版中的链接)。自 postext 1.65 起支持。

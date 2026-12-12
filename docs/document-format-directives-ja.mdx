@@ -170,6 +170,8 @@ Keep the lantern lit **every** night.
 
 各コンテナーの属性と見た目の詳細は[設定](/ja/docs/configuration)で解説しており、属性値のパース規則は1行ディレクティブと共通です。
 
+<strong>学術論文の構成要素</strong>：さらに5つのコンテナーが学術論文の構成要素を示します。`:::abstract`（翻訳した抄録には`lang`、任意で`title`）、`:::acknowledgments`、`:::data-availability`、`:::conflict`（利益相反の記述）、`:::supplementary`（補足ファイルを指す`href`、`title`、`label`、`id`）です。ページ上では中身が周囲の本文と同じように組まれ、JATSの書き出しはそれぞれをJATSの定める場所（`abstract`、`ack`、データの利用可能性の節、`coi-statement`の注、`supplementary-material`）へ移します。[論文の構成要素](/ja/docs/journal-articles#論文の構成要素)を参照してください。
+
 **`:::callout`の属性**：`type`で設定済みの囲みスタイルIDを指定し（未指定や存在しないIDなら先頭スタイルが選ばれます）、`title`で既定タイトルを上書きし、`span`（`column`、`page`、`side`）と`placement`（`here`、`top`、`bottom`、`fixed`）でその囲み単体の幅と配置を変えられます。
 
 ```

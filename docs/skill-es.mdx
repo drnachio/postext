@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'es',
   lastUpdated: '2026-12-10',
   readingTime: '10 min',
-  order: 56,
+  order: 57,
   plainSummary: "Esta guía es para ti si ya tienes un libro, un manual o una revista en otro formato —como PDF, Word o InDesign— y quieres trasladarlo a Postext sin rehacerlo todo a mano. Mediante un pequeño paquete de instrucciones llamado skill, un agente de inteligencia artificial puede encargarse del grueso del trabajo: extraer el texto, medir la maquetación original y reconstruir el proyecto. Aquí aprenderás a instalar la skill, cómo hacerle el encargo y cómo verificar el resultado página a página. También incluye un vídeo de cinco minutos donde puedes ver el proceso completo.",
 };
 
@@ -202,6 +202,7 @@ Esto permite integrar la conversión directamente en un flujo automatizado. Y si
 - **Tú decides sobre los derechos.** El agente consulta antes de reutilizar imágenes o fuentes con licencias dudosas. Las fuentes con restricciones se marcan con `redistributable: false` para que no viajen dentro de los paquetes exportados.
 - **Fidelidad en lo que de verdad importa.** La meta es reproducir la misma rejilla, tipografía, aperturas, recuadros, ubicación de figuras y ritmo de paginación (con un margen habitual de ±1 página por capítulo), no clonar exactamente cada corte de línea.
 - **Un flujo de CI para un libro guardado en Git.** Cuando el libro vive en un repositorio, el agente termina la adaptación con un flujo de CI fijado a la versión con la que comprobó la adaptación: `postext check --strict` en cada push, los archivos de salida generados y las páginas que cambia una pull request publicadas en ella (consulta [Integración continua](/es/docs/integration-ci)).
+- **Artículos de revista como datos.** Un artículo de revista, venga de un manuscrito o de un archivo JATS, se porta con sus autores, afiliaciones, revista, DOI, fechas y licencia en el frontmatter `article` en lugar de tecleados en el bloque de título, y se comprueba con `postext jats --profile pmc` y con `xmllint` contra la DTD de JATS antes de un depósito (consulta [Artículos de revista y JATS](/es/docs/journal-articles)).
 
 ## Dónde está
 

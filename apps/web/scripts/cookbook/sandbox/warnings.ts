@@ -77,6 +77,7 @@ export const WARNING_SINCE: Readonly<Record<string, string>> = {
   diagram: "1.120.0",
   condition: "1.122.0",
   glossary: "1.123.0",
+  articleMetadata: "1.125.0",
 };
 
 /** The release that first raises `warning` (its kind, or its kind and one

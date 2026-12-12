@@ -3,7 +3,7 @@
 // written once everything else is.
 
 import type { PDFDocument } from 'pdf-lib';
-import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
+import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, readArticle, authorText, type ArticleMetadata, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
 import { writeConformance, conformanceHeader, type ArchiveMeta } from '../../archive/pdfa.js';
 import { archiveAttachments, type ArchiveSources } from '../../archive/attachments.js';
 import type { PrintColorMode } from '../../print/colorMode.js';
@@ -70,7 +70,36 @@ export function archiveMeta(docs: readonly VDTDocument[]): ArchiveMeta {
     const v = one(m[key]);
     if (v) meta[key] = v;
   }
-  return meta;
+  const { article } = readArticle(m);
+  return article ? withArticle(meta, article) : meta;
+}
+
+/** A journal article's metadata (#1964) over what the plain keys gave:
+ *  its authors, DOI, journal, volume, issue and pages (PRISM), licence
+ *  and abstract. A plain key the front matter sets keeps its value. */
+function withArticle(meta: ArchiveMeta, a: ArticleMetadata): ArchiveMeta {
+  const out: ArchiveMeta = { ...meta };
+  if (a.authors.length) out.authors = a.authors.map(authorText);
+  if (a.doi && !out.identifier) out.identifier = `doi:${a.doi}`;
+  if (a.abstract && !out.description) out.description = a.abstract;
+  if (a.keywords.length && !out.keywords) out.keywords = a.keywords;
+  if (a.journal?.publisher && !out.publisher) out.publisher = a.journal.publisher;
+  const rights = a.license?.statement ?? a.copyright?.statement ?? a.license?.type;
+  if (rights && !out.rights) out.rights = rights;
+  if (a.license?.url) out.webStatement = a.license.url;
+  const prism: NonNullable<ArchiveMeta['prism']> = {
+    ...(a.journal ? { aggregationType: 'journal', publicationName: a.journal.title } : {}),
+    ...(a.journal?.issn?.print ? { issn: a.journal.issn.print } : {}),
+    ...(a.journal?.issn?.electronic ? { eIssn: a.journal.issn.electronic } : {}),
+    ...(a.volume ? { volume: a.volume } : {}),
+    ...(a.issue ? { number: a.issue } : {}),
+    ...(a.fpage ? { startingPage: a.fpage } : {}),
+    ...(a.lpage ? { endingPage: a.lpage } : {}),
+    ...(!a.fpage && a.elocation ? { pageRange: a.elocation } : {}),
+    ...(a.doi ? { doi: a.doi, url: `https://doi.org/${a.doi}` } : {}),
+  };
+  if (Object.keys(prism).length) out.prism = prism;
+  return out;
 }
 
 /** Write what the render declares, warn of what it changed, and say the

@@ -63,7 +63,16 @@ export type ContainerName = 'callout' | 'paragraphs' | 'part' | 'columns' | 'pap
   | 'composedPage'
   /** Only named by an `unclosedContainer` issue: a `:::figure` (#854) is
    *  read whole into one `resourceBlock` (see {@link FigureInfo}). */
-  | 'figure';
+  | 'figure'
+  /** The parts of a journal article (#1964): its abstract, acknowledgments,
+   *  data availability statement, conflict of interest statement and
+   *  supplementary material. The layout sets their content as the text
+   *  around them; the JATS writer moves each where JATS keeps it
+   *  (`abstract`, `ack`, a `sec` or `fn` in `back`, `supplementary-material`). */
+  | ArticlePartName;
+
+/** The containers that mark a part of a journal article (#1964). */
+export type ArticlePartName = 'abstract' | 'acknowledgments' | 'acknowledgements' | 'data-availability' | 'conflict' | 'supplementary';
 
 export type ListKind = 'unordered' | 'ordered' | 'task';
 

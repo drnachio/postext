@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'de',
   lastUpdated: '2026-12-12',
   readingTime: '13 min',
-  order: 57,
+  order: 58,
   plainSummary: "Diese Seite richtet sich an alle, die Bücher mit Postext im Terminal, in Skripten oder über Automatisierungen setzen möchten, statt im Browser zu arbeiten. Sie laden eine einzige Programmdatei für Ihr Betriebssystem herunter und starten sofort ohne zusätzliche Installation. Aus einem fertigen Buchpaket oder losen Markdown-Dateien erzeugt das Werkzeug druckreife PDFs, Webseiten, E-Books, hochauflösende Seitenbilder oder bearbeitbare Word- und InDesign-Dokumente. Gleichzeitig prüft es Satz und Druckvorstufe auf Fehler, packt Projekte zu kompakten Paketen und liefert strukturierte JSON-Berichte für Programme und KI-Assistenten.",
 };
 
@@ -142,6 +142,7 @@ Für die Bilder, die loses Markdown über einen Pfad nennt, braucht es keine Opt
     <tr><td><code>images</code></td><td>Rendert alle Seiten oder einen gewählten Seitenbereich als Bilddateien in einen Ordner.</td></tr>
     <tr><td><code>docx</code></td><td>Exportiert die Kapitel als Word-Dokument: semantisch (reiner Inhalt mit schlichten Formatvorlagen), gesetzt (derselbe bearbeitbare Text im Buchdesign) oder als Seitenfaksimile (jede Zeile fest positioniert in einem Textfeld).</td></tr>
     <tr><td><code>idml</code></td><td>Exportiert die gesetzten Seiten als InDesign-Markup-Paket (IDML) zur Weiterbearbeitung in Adobe InDesign.</td></tr>
+    <tr><td><code>jats</code></td><td>Schreibt einen Zeitschriftenartikel als JATS-XML mit seinen Abbildungen, auf Wunsch als Paket für PubMed Central oder als MECA-Paket, sowie seine Crossref-Hinterlegung.</td></tr>
     <tr><td><code>import-docx</code></td><td>Führt Korrekturen aus einer zuvor exportierten Word-Datei zurück ins Buch; jedes andere Word-Dokument wird als neues Buch angelegt (als Ordner oder <code>.postext</code>-Datei).</td></tr>
     <tr><td><code>import-idml</code></td><td>Importiert ein als IDML gespeichertes InDesign-Dokument oder ein gezipptes InDesign-Paket als neues Buch (als Ordner oder <code>.postext</code>-Datei).</td></tr>
     <tr><td><code>design</code></td><td>Extrahiert die Gestaltung eines Buchs (komplett oder ausgewählte Bereiche) in eine eigene Gestaltungsdatei – eine <code>.postext</code>-Datei ohne Kapiteltext.</td></tr>
@@ -284,6 +285,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Alles, was IDML nicht identisch abbilden kann (etwa Betonungspunkte in vertikalem Text oder abgerundete Tabellenrahmen), meldet der Befehl als `idml.*`-Warnung. Die Umsetzung basiert auf dem Paket `postext-idml`: siehe [Programmatische Nutzung › InDesign-Pakete](/de/docs/configuration-programmatic-usage#indesign-pakete-postext-idml). In `build` schreibt `--idml DATEI` dasselbe Paket, gesteuert über `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` und `--idml-fonts`.
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats` schreibt das Buch als einen Zeitschriftenartikel in JATS-XML (NISO Z39.96), aus seinem Markdown und dem Schlüssel `article` seines Frontmatters (seit postext 1.126; siehe [Zeitschriftenartikel und JATS](/de/docs/journal-articles)). Die Abbildungen landen neben dem XML an den Pfaden, die es nennt.
+
+- `--tag-set publishing|archiving|authoring`: das JATS-Tag-Set (Standard `publishing`).
+- `--jats-version 1.4|1.3`: die JATS-Version (Standard `1.4`).
+- `--profile none|pmc|scielo`: prüft zusätzlich die Regeln von PubMed Central oder SciELO. `pmc` schreibt Abbildungen als PNG, sofern `--figures` nichts anderes angibt. `--profile` meint hier das JATS-Profil, nicht ein ICC-Profil.
+- `--math mathml+tex|mathml|tex`: Formeln als MathML und TeX nebeneinander in `<alternatives>` (Standard) oder nur eines von beiden.
+- `--references both|element|mixed`: jede Literaturangabe strukturiert (`element-citation`), so wie der Zitierstil sie druckt (`mixed-citation`), oder beides (Standard).
+- `--figures original|png|tiff`: Abbildungsdateien so, wie das Buch sie hat (Standard), oder als PNG bzw. TIFF gezeichnet.
+- `--package zip|pmc|meca`: packt das XML, seine Abbildungen und das PDF in eine ZIP-Datei, in das flache Paket von PubMed Central oder in ein NISO-MECA-Paket; `-o` nennt dann die `.zip`.
+- `--with-pdf`: setzt das Buch und legt sein PDF neben das XML oder ins Paket.
+- `--crossref DATEI`: schreibt zusätzlich die Crossref-Hinterlegung (Schema 5.3.1) der DOI des Artikels, mit `--depositor-name`, `--depositor-email`, `--registrant` und optional `--resource-url` (die Landingpage; Standard `https://doi.org/<doi>`). Gesendet wird nichts: Laden Sie die Datei selbst bei Crossref hoch.
+
+Jede Warnung des Writers und seiner Prüfungen wird als `jats.<code>` gemeldet (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` ist ein Fehler), auch unter `--json`. Validieren Sie die Datei vor einer Hinterlegung mit `xmllint` gegen die DTD und führen Sie den Style Checker von PubMed Central aus (siehe [Vor der Hinterlegung validieren](/de/docs/journal-articles#vor-der-hinterlegung-validieren)). In `build` schreibt `--jats DATEI` dieselbe Ausgabe, gesteuert über `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` und `--jats-package` (das das im selben Lauf mit `--pdf` geschriebene PDF einpackt).
+
 ### import-idml
 
 ```bash
@@ -382,7 +405,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` setzt das Buch in einem einzigen Durchgang und erzeugt alle angegebenen Zielformate (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`) mitsamt den Optionen der jeweiligen Unterbefehle. Mit `--watch` bleibt Postext aktiv und hält Engine sowie Schriften im Speicher: Sobald sich ein Kapitel, die Konfiguration oder ein Bild ändert, baut es das Buch – bei einem einzelnen Kapitel oft im Bruchteil einer Sekunde – neu und aktualisiert alle Ausgabedateien. Verursacht eine gespeicherte Änderung einen Fehler, meldet die CLI ihn klar, lässt aber die zuletzt fehlerfreien Ausgaben unangetastet.
+`build` setzt das Buch in einem einzigen Durchgang und erzeugt alle angegebenen Zielformate (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`) mitsamt den Optionen der jeweiligen Unterbefehle. Mit `--watch` bleibt Postext aktiv und hält Engine sowie Schriften im Speicher: Sobald sich ein Kapitel, die Konfiguration oder ein Bild ändert, baut es das Buch – bei einem einzelnen Kapitel oft im Bruchteil einer Sekunde – neu und aktualisiert alle Ausgabedateien. Verursacht eine gespeicherte Änderung einen Fehler, meldet die CLI ihn klar, lässt aber die zuletzt fehlerfreien Ausgaben unangetastet.
 
 ## Optionen für jedes Buch
 

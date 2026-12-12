@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ar',
   lastUpdated: '2026-12-12',
   readingTime: '13 دقيقة',
-  order: 57,
+  order: 58,
   plainSummary: "توجّه هذه الصفحة من يريد إنتاج كتب Postext مباشرة من الطرفية أو داخل البرامج النصية بدل استخدام المتصفح. يكفي تنزيل ملف تنفيذي واحد يوافق نظامك وتشغيله فورًا دون تثبيت أي اعتماديات إضافية. تزوّده بمجلد كتابك أو حزمته أو بملفات نصية منفردة، فيولّد منها ملف PDF للطباعة أو صفحات ويب أو كتابًا إلكترونيًا أو صورًا للصفحات أو مستند Word. كما يفحص جودة الإخراج بحثًا عن المشكلات، ويحزم الكتب ويفكّها، ويعيد تقارير بصيغة JSON تسهل قراءتها على البرامج والوكلاء الآليين.",
 };
 
@@ -142,6 +142,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>images</code></td><td>يرسم صفحات الكتاب كلها — أو نطاقًا منها — صورًا داخل مجلد.</td></tr>
     <tr><td><code>docx</code></td><td>يصدّر الفصول إلى مستند Word: دلاليًا (المحتوى بأنماط Word بسيطة)، أو منسَّقًا (قابلًا للتعديل بتصميم الكتاب)، أو نسخةً طبق الأصل من الصفحات (كل سطر في مربع نص ثابت).</td></tr>
     <tr><td><code>idml</code></td><td>يصدّر الصفحات حزمةَ InDesign ‏(IDML) لاستكمال العمل عليها في InDesign.</td></tr>
+    <tr><td><code>jats</code></td><td>يكتب مقالة علمية بصيغة JATS XML مع أشكالها، ويحزمها اختياريًا لـPubMed Central أو في حزمة MECA، ويكتب ملف إيداعها في Crossref.</td></tr>
     <tr><td><code>import-docx</code></td><td>يعيد دمج التصحيحات المجراة في ملف Word مصدَّر إلى كتابه الأصلي، أو يحوّل أي مستند Word آخر إلى كتاب جديد (مجلدًا أو ملف <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>يحوّل مستند InDesign محفوظًا بصيغة IDML — أو حزمة InDesign مضغوطة — إلى كتاب جديد (مجلدًا أو ملف <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>يستخلص تصميم كتاب (كاملًا أو أجزاء مختارة منه) في ملف تصميم، أي ملف <code>.postext</code> بلا فصول.</td></tr>
@@ -290,6 +291,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 ما يتعذّر على صيغة IDML تمثيله بدقة كاملة (كنقاط التوكيد في النص العمودي أو الزوايا المستديرة لإطار جدول) يُسجَّل بتحذير `idml.*`. وتعتمد هذه الوظيفة على الحزمة `postext-idml` (انظر [الاستخدام البرمجي › حزم InDesign](/ar/docs/configuration-programmatic-usage#حزم-indesign-postext-idml)). وفي الأمر `build` ينتج `--idml FILE` الحزمة نفسها مع الخيارات `--idml-images` و`--idml-lines` و`--idml-spreads` و`--idml-text` و`--idml-fonts`. (منذ postext 1.71؛ و`--lines` و`--fonts` منذ 1.76، و`--spreads` منذ 1.78).
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+يكتب `jats` الكتاب مقالةَ مجلة واحدة بصيغة JATS XML ‏(NISO Z39.96)، من نص Markdown الخاص به ومن المفتاح `article` في بياناته التمهيدية (منذ postext 1.126؛ انظر [مقالات المجلات العلمية وJATS](/ar/docs/journal-articles)). وتُكتب الأشكال بجانب ملف XML في المسارات التي يسمّيها.
+
+- `--tag-set publishing|archiving|authoring`: مجموعة وسوم JATS (الافتراضية `publishing`).
+- `--jats-version 1.4|1.3`: إصدار JATS (الافتراضي `1.4`).
+- `--profile none|pmc|scielo`: يفحص أيضًا قواعد PubMed Central أو SciELO. ويكتب `pmc` الأشكال بصيغة PNG ما لم يحدّد `--figures` غير ذلك. و`--profile` هنا هو ملف تعريف JATS، لا ملف تعريف ICC.
+- `--math mathml+tex|mathml|tex`: الصيغ بـMathML وTeX جنبًا إلى جنب في `<alternatives>` (الافتراضي)، أو بإحداهما.
+- `--references both|element|mixed`: كل مرجع مهيكلًا (`element-citation`)، أو كما يطبعه نمط الاستشهاد (`mixed-citation`)، أو بالشكلين (الافتراضي).
+- `--figures original|png|tiff`: ملفات الأشكال كما يحفظها الكتاب (الافتراضي)، أو مرسومة بصيغة PNG أو TIFF.
+- `--package zip|pmc|meca`: يحزم ملف XML وأشكاله وملف PDF في ملف zip، أو في الحزمة المسطّحة لـPubMed Central، أو في حزمة NISO MECA؛ وعندئذ يسمّي `-o` ملف `.zip`.
+- `--with-pdf`: يُخرج الكتاب ويضيف ملف PDF الخاص به بجانب XML أو داخل الحزمة.
+- `--crossref FILE`: يكتب أيضًا ملف إيداع Crossref ‏(المخطط 5.3.1) لمعرّف DOI الخاص بالمقالة، مع `--depositor-name` و`--depositor-email` و`--registrant` و`--resource-url` اختياريًا (صفحة الهبوط؛ الافتراضية `https://doi.org/<doi>`). ولا يُرسل شيء: ارفع الملف إلى Crossref بنفسك.
+
+يُبلَّغ عن كل تحذير من الكاتب وفحوصه بالصيغة `jats.<code>` (`jats.pmcRule` و`jats.missingAltText`…؛ و`jats.xmlInvalid` خطأ)، ومع `--json` أيضًا. وتحقّق من الملف مقابل DTD باستخدام `xmllint` وشغّل Style Checker الخاص بـPubMed Central قبل الإيداع (انظر [التحقق قبل الإيداع](/ar/docs/journal-articles#التحقق-قبل-الإيداع)). وفي الأمر `build` استخدم `--jats FILE` مع `--jats-tag-set` و`--jats-version` و`--jats-profile` و`--jats-math` و`--jats-references` و`--jats-figures` و`--jats-package` (الذي يحزم ملف `--pdf` المكتوب في التشغيل نفسه).
+
 ### import-idml
 
 ```bash
@@ -398,7 +421,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-توفيرًا للوقت في مسارات البناء، يُخرج `build` الكتاب مرة واحدة فقط ثم يكتب جميع المخرجات التي تطلبها (`--pdf` و`--html` و`--epub` و`--images` و`--docx` و`--idml`) مع دعم خيارات كل أمر. ومع **`--watch`** يظل الأمر نشطًا في الخلفية؛ فكلما حفظت تعديلًا في فصل أو إعدادات أو صورة، يعيد إخراج الكتاب والخطوط والمحرّك جاهزان في الذاكرة — عادةً خلال جزء من الثانية للفصل الواحد — ويحدّث المخرجات فورًا. وإذا أدّى حفظٌ ما إلى خطأ يمنع بناء الكتاب، يطبع الخطأ بوضوح ويُبقي آخر ملفات سليمة دون إتلاف.
+توفيرًا للوقت في مسارات البناء، يُخرج `build` الكتاب مرة واحدة فقط ثم يكتب جميع المخرجات التي تطلبها (`--pdf` و`--html` و`--epub` و`--images` و`--docx` و`--idml` و`--jats`) مع دعم خيارات كل أمر. ومع **`--watch`** يظل الأمر نشطًا في الخلفية؛ فكلما حفظت تعديلًا في فصل أو إعدادات أو صورة، يعيد إخراج الكتاب والخطوط والمحرّك جاهزان في الذاكرة — عادةً خلال جزء من الثانية للفصل الواحد — ويحدّث المخرجات فورًا. وإذا أدّى حفظٌ ما إلى خطأ يمنع بناء الكتاب، يطبع الخطأ بوضوح ويُبقي آخر ملفات سليمة دون إتلاف.
 
 ## خيارات لكل كتاب
 

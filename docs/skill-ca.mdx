@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ca',
   lastUpdated: '2026-12-10',
   readingTime: '10 min',
-  order: 56,
+  order: 57,
   plainSummary: "Aquesta guia és per a tu si ja tens un llibre o un document en un altre format —com PDF, Word o InDesign— i el vols migrar a Postext. Un agent d'intel·ligència artificial pot fer gairebé tota la feina si li instal·les un petit complement anomenat skill. La skill ensenya l'agent a extreure el text, reconstruir el disseny original i comprovar cada pàgina abans de lliurar el projecte. Aquí aprendràs a instal·lar-la, què demanar-li i com revisar el resultat, acompanyat d'un vídeo de cinc minuts que mostra tot el procés.",
 };
 
@@ -196,6 +196,7 @@ El paquet resultant és completament independent del Sandbox. Des del paquet `po
 - **Tu decideixes sobre els drets**: l'agent pregunta abans de copiar imatges o fonts amb llicència dubtosa. Les fonts subjectes a llicència es marquen amb `redistributable: false` perquè quedin fora dels projectes exportats.
 - **Fidelitat allà on compta**: l'objectiu és clavar la retícula, la tipografia, les obertures, els requadres, la col·locació de figures i els salts de pàgina a la gran majoria de pàgines (amb un marge màxim d'una pàgina de diferència per capítol), no perseguir talls de línia idèntics paraula per paraula.
 - **Una cadena de CI per a un llibre desat a Git**: quan el llibre viu en un repositori, l'agent acaba l'adaptació amb un flux de CI fixat a la versió amb què va comprovar l'adaptació: `postext check --strict` a cada push, els fitxers de sortida generats i les pàgines que canvia una pull request publicades en ella (consulta [Integració contínua](/ca/docs/integration-ci)).
+- **Articles de revista com a dades**: un article de revista, tant si ve d'un manuscrit com d'un fitxer JATS, es porta amb els autors, les filiacions, la revista, el DOI, les dates i la llicència a la clau `article` del frontmatter, en lloc d'escriure'ls al bloc de títol, i es comprova amb `postext jats --profile pmc` i amb `xmllint` contra la DTD de JATS abans d'un dipòsit (consulta [Articles de revista i JATS](/ca/docs/journal-articles)).
 
 ## On és
 

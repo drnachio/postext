@@ -530,6 +530,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`, список или строка через запятую, — в `dc:subject` и `Keywords`;
 - `publisher`, `rights` и `identifier` (DOI, ISBN или URN).
 
+Ключ `article` журнальной статьи дополняет эти поля (см. [Журнальные статьи и JATS](/ru/docs/journal-articles#pdf-epub-и-html)): авторами, DOI как идентификатором, аннотацией, ключевыми словами и издателем там, где обычные ключи ничего не задают, лицензией как правами и её адресом как `xmpRights:WebStatement`, а также полями PRISM, которые читают индексаторы: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` или `prism:pageRange` и `prism:aggregationType`. Файлы PDF/A-2 и 3 объявляют схему расширения PRISM.
+
 Язык берётся из `locale`.
 
 **Проверка.** Эталонный валидатор — veraPDF. `postext pdf --validate` запускает локальный `verapdf` для каждой цели и сообщает о каждом нарушенном правиле (см. [Командная строка](/ru/docs/command-line#pdf)). Собственные тесты Postext проверяют им каждую цель во всех перечисленных здесь сочетаниях.

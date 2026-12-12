@@ -532,6 +532,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`، قائمةً أو نصًا مفصولًا بفواصل، في `dc:subject` و`Keywords`؛
 - `publisher` و`rights` و`identifier` (معرّف DOI أو ISBN أو URN).
 
+ويضيف المفتاح `article` للمقالة العلمية إلى هذه الحقول (انظر [مقالات المجلات العلمية وJATS](/ar/docs/journal-articles#pdf-وepub-وhtml)): مؤلفيها، ومعرّف DOI الخاص بها معرّفًا، والملخّص والكلمات المفتاحية والناشر حيث لا تقول المفاتيح العادية شيئًا، والترخيص بوصفه الحقوق وعنوانه بوصفه `xmpRights:WebStatement`، وحقول PRISM التي تقرؤها الفهارس: `prism:doi` و`prism:url` و`prism:publicationName` و`prism:issn` و`prism:eIssn` و`prism:volume` و`prism:number` و`prism:startingPage` و`prism:endingPage` أو `prism:pageRange`، و`prism:aggregationType`. وتعلن ملفات PDF/A-2 وPDF/A-3 مخطط امتداد PRISM.
+
 وتؤخذ اللغة من `locale`.
 
 **التحقق.** veraPDF هو أداة التحقق المرجعية. يشغّل الأمر `postext pdf --validate` نسخة محلية من `verapdf` على كل معيار، ويبلغ عن كل قاعدة لم يستوفها الملف (راجع [سطر الأوامر](/ar/docs/command-line#pdf)). وتفحص اختبارات Postext نفسها كل معيار بها، في كل التركيبات المذكورة هنا.

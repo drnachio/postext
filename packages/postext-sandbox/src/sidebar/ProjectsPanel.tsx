@@ -19,6 +19,7 @@ import { openTextMigration } from '../migrate/migrationRequest.js';
 import { PresetRow, ProjectRow } from './ProjectsPanel/rows.js';
 import { CompileStatus } from './ProjectsPanel/compile.js';
 import { CiExportDialog } from './ProjectsPanel/CiExportDialog.js';
+import { JatsExportDialog } from './ProjectsPanel/jats/JatsExportDialog.js';
 import { IdmlImportDialog, type IdmlPickedFile } from '../idml/IdmlImportDialog.js';
 import { NewBookWithDesign } from './designs/NewBookWithDesign.js';
 import { IdmlPackageDialog } from '../idml/IdmlPackageDialog.js';
@@ -108,6 +109,8 @@ export function ProjectsPanel() {
   const [importError, setImportError] = useState<string | null>(null);
   // The book whose CI workflow is being exported (#1963).
   const [ciProject, setCiProject] = useState<ProjectSummary | null>(null);
+  // The book being exported as a JATS article (#1964).
+  const [jatsProject, setJatsProject] = useState<ProjectSummary | null>(null);
   // What the reader set aside or repaired in the last book imported
   // (#1931): a book that loses a figure says which.
   const [importNotes, setImportNotes] = useState<string[]>([]);
@@ -258,6 +261,7 @@ export function ProjectsPanel() {
         }}
       />
       <CiExportDialog project={ciProject} uiLocale={viewerLocale} onClose={() => setCiProject(null)} />
+      <JatsExportDialog project={jatsProject} uiLocale={viewerLocale} onClose={() => setJatsProject(null)} />
       <IdmlImportDialog
         file={idmlFile}
         onClose={() => setIdmlFile(null)}
@@ -429,6 +433,7 @@ export function ProjectsPanel() {
                 onExport={() => { void exportProject({ kind: 'project', id: project.id }); }}
                 onCompile={(format, locale) => { void compileProject(project.id, format, locale); }}
                 onExportCi={() => setCiProject(project)}
+                onExportJats={() => setJatsProject(project)}
                 onSetThumbnail={(file) => { void setThumbnail(project.id, file); }}
                 onDelete={() => { void remove(project.id); }}
               />

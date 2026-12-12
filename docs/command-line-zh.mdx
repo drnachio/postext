@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'zh',
   lastUpdated: '2026-12-12',
   readingTime: '10分钟',
-  order: 57,
+  order: 58,
   plainSummary: "本页适合希望在终端、自动化流水线或 AI 智能体中运行 Postext 的用户。只需下载一个对应操作系统的独立可执行文件，无需安装额外运行环境或依赖库即可直接运行。你可以传入图书包、项目文件夹或零散的 Markdown 文件，直接生成印刷级 PDF、HTML 网页、EPUB 电子书、单页图像、Word 文档或 InDesign 排版包。它还支持版面与印前检查、章节合并、项目打包解包，并通过结构化 JSON 与 Python、Rust 生态无缝衔接。",
 };
 
@@ -141,6 +141,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>images</code></td><td>将全书或指定页码范围渲染为图像并输出到文件夹。</td></tr>
     <tr><td><code>docx</code></td><td>将各章导出为 Word 文档，支持纯内容语义样式（<code>semantic</code>）、带设计样式的可编辑文稿（<code>formatted</code>）以及固定文本框页面摹本（<code>facsimile</code>）。</td></tr>
     <tr><td><code>idml</code></td><td>将排版后的页面导出为 InDesign Markup（IDML）包，便于在 Adobe InDesign 中完成后续印前精修。</td></tr>
+    <tr><td><code>jats</code></td><td>把期刊论文连同其图片写成 JATS XML，可选择为 PubMed Central 打包或打成 MECA 包，并写出其 Crossref 登记文件。</td></tr>
     <tr><td><code>import-docx</code></td><td>将导出的 Word 文档中的编辑校改合并回原书；若未指定原书，则将任意 Word 文稿转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
     <tr><td><code>import-idml</code></td><td>将 InDesign IDML 文档或压缩为 zip 的 InDesign 打包文件转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
     <tr><td><code>design</code></td><td>提取一本书的完整或部分版面设计，保存为不含正文内容的独立设计 <code>.postext</code> 文件。</td></tr>
@@ -290,6 +291,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 IDML 规范无法原样承载的特性（如竖排着重号、表格圆角边框）会通过 `idml.*` 警告列出。该功能由 `postext-idml` 包驱动，见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。在 `build` 中可通过 `--idml FILE` 配合 `--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text` 与 `--idml-fonts` 使用。
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats` 根据图书的 Markdown 及其前置元数据中的 `article` 键，把整本书写成一篇 JATS XML（NISO Z39.96）期刊论文（自 postext 1.126 起；见[期刊论文与JATS](/zh/docs/journal-articles)）。图片写在 XML 旁边，路径与 XML 中所指的一致。
+
+- `--tag-set publishing|archiving|authoring`：JATS 标签集（默认 `publishing`）。
+- `--jats-version 1.4|1.3`：JATS 版本（默认 `1.4`）。
+- `--profile none|pmc|scielo`：另外检查 PubMed Central 或 SciELO 的规则。除非 `--figures` 另行指定，`pmc` 会把图片写成 PNG。这里的 `--profile` 指 JATS 规范，而不是 ICC 特性文件。
+- `--math mathml+tex|mathml|tex`：公式以 MathML 和 TeX 并列写在 `<alternatives>` 中（默认），或只写其中一种。
+- `--references both|element|mixed`：每条参考文献写成结构化形式（`element-citation`）、按引文样式印出的形式（`mixed-citation`），或两者兼有（默认）。
+- `--figures original|png|tiff`：图片文件保持书中原样（默认），或绘制为 PNG 或 TIFF。
+- `--package zip|pmc|meca`：把 XML、其图片和 PDF 打成 zip、PubMed Central 的扁平包或 NISO MECA 包；此时 `-o` 指定 `.zip` 的文件名。
+- `--with-pdf`：排版全书，并把 PDF 放在 XML 旁边或包中。
+- `--crossref FILE`：另外写出论文 DOI 的 Crossref 登记文件（schema 5.3.1），需配合 `--depositor-name`、`--depositor-email`、`--registrant`，可选 `--resource-url`（落地页；默认 `https://doi.org/<doi>`）。不会发送任何内容：请自行把文件上传到 Crossref。
+
+写出器及其检查的每条警告都报为 `jats.<code>`（`jats.pmcRule`、`jats.missingAltText`…；`jats.xmlInvalid` 为错误），在 `--json` 下同样如此。提交之前，请用 `xmllint` 按 DTD 验证文件，并运行 PubMed Central 的 Style Checker（见[提交前的验证](/zh/docs/journal-articles#提交前的验证)）。在 `build` 中可通过 `--jats FILE` 配合 `--jats-tag-set`、`--jats-version`、`--jats-profile`、`--jats-math`、`--jats-references`、`--jats-figures` 和 `--jats-package` 使用（`--jats-package` 会把同一次运行中写出的 `--pdf` 一起打包）。
+
 ### import-idml
 
 ```bash
@@ -388,7 +411,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` 只排版一次全书，便同步输出你指定的多种格式（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`），各格式均可搭配对应子命令的选项。加上 `--watch` 后，进程会常驻内存并保持字体与引擎预热：每当章节、配置文件或图片保存变动，它便立即重排（单章通常不到一秒）并刷新全部输出；若某次保存引发错误，命令行会打印报错详情，同时完好保留上一次成功生成的文件。
+`build` 只排版一次全书，便同步输出你指定的多种格式（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`），各格式均可搭配对应子命令的选项。加上 `--watch` 后，进程会常驻内存并保持字体与引擎预热：每当章节、配置文件或图片保存变动，它便立即重排（单章通常不到一秒）并刷新全部输出；若某次保存引发错误，命令行会打印报错详情，同时完好保留上一次成功生成的文件。
 
 ## 适用于所有图书的选项
 

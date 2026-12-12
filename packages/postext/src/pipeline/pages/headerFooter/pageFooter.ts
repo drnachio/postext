@@ -31,6 +31,8 @@ export interface PageFooterDeps {
   partTitleByPageIndex: string[];
   partNumberByPageIndex: string[];
   partPaletteByPageIndex: Record<string, string>[];
+  /** The document language (article dates, #1964). */
+  locale: string;
 }
 
 export function createPageFooter(deps: PageFooterDeps) {
@@ -38,7 +40,7 @@ export function createPageFooter(deps: PageFooterDeps) {
     doc, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex,
     chapterTitleAtTopByPageIndex, chapterNumberAtTopByPageIndex, pageIndexOffset,
     chapterAttrsByPageIndex, furnitureRecords, bookTotalPages, marksFor, partTitleByPageIndex,
-    partNumberByPageIndex, partPaletteByPageIndex
+    partNumberByPageIndex, partPaletteByPageIndex, locale
   } = deps;
   /** Sets the page's running foot. */
   const setPageFooter = (pageTurn: PageFurnitureTurn): void => {
@@ -87,6 +89,7 @@ export function createPageFooter(deps: PageFooterDeps) {
         chapterAttrsByPageIndex,
         bookTotalPages,
         numerals,
+        locale,
         marksFor,
         partTitleByPageIndex,
         partNumberByPageIndex,

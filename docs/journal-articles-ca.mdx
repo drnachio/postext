@@ -1,0 +1,379 @@
+{/* docs/journal-articles-ca.mdx */}
+
+export const metadata = {
+  title: 'Articles de revista i JATS',
+  sidebarTitle: 'Articles de revista i JATS',
+  description: "Articles de revista a partir d'una sola font en Markdown: el frontmatter de l'article (autors amb ORCID iD i rols CRediT, filiacions amb identificador ROR, revista, DOI, dates, llicència, finançament), les seves comprovacions, els marcadors del bloc de títol, les parts de l'article, les metadades del PDF, l'EPUB i l'HTML, i el generador JATS 1.4 (conjunts d'etiquetes Publishing, Archiving i Authoring, perfils PMC i SciELO, MathML amb TeX, referències estructurades), els paquets PMC i MECA i el dipòsit a Crossref.",
+  lang: 'ca',
+  lastUpdated: '2026-12-12',
+  readingTime: '14 min',
+  order: 56,
+  plainSummary: "Una revista necessita alguna cosa més que un PDF maquetat: repositoris com PubMed Central i SciELO, i indexadors com Crossref i Google Scholar, llegeixen l'article com a dades estructurades. A Postext descrius l'article una sola vegada, al frontmatter del seu Markdown: autors, filiacions, revista, DOI, dates i llicència. Amb aquestes mateixes dades s'imprimeix el bloc de títol, s'omplen les metadades del PDF, l'EPUB i l'HTML, i s'escriu l'article en JATS XML, el format d'intercanvi de l'edició de revistes. Postext també comprova els identificadors, empaqueta els fitxers per a PubMed Central o com a paquet MECA i escriu el dipòsit de Crossref perquè el pugis tu.",
+};
+
+# Articles de revista i JATS
+
+**Escriu les metadades de l'article una sola vegada, com a dades, al frontmatter. Postext n'imprimeix el bloc de títol, les desa al PDF, l'EPUB i l'HTML, i escriu l'article en JATS XML per a PubMed Central, SciELO, OJS i Crossref.**
+
+Un article de revista té dues menes de lector. Les persones llegeixen la pàgina composta; els repositoris, els indexadors i els gestors de referències llegeixen qui l'ha escrit, on treballa, quina revista l'ha publicat i amb quin DOI i quina llicència. Teclejar els autors i els números de les seves filiacions en un element de disseny només serveix al primer lector. La clau `article` del frontmatter serveix a tots dos:
+
+- el **bloc de títol** la imprimeix amb marcadors (`{authors}`, `{affiliations}`, `{citation}`, `{doi}`…), amb els números de filiació ja calculats;
+- el **PDF** la porta al seu XMP (camps PRISM, DOI, llicència), l'**EPUB** al seu paquet i l'**HTML** a les etiquetes `citation_*` que llegeixen Google Scholar i Zotero;
+- el **generador JATS** (`postext/jats`, `postext jats`) escriu l'article sencer en JATS XML (ANSI/NISO Z39.96), l'empaqueta per a PubMed Central o com a paquet NISO MECA i escriu el dipòsit del seu DOI a Crossref.
+
+Tot això va arribar amb postext 1.126.
+
+## El frontmatter de l'article
+
+La clau `article` va al frontmatter YAML del primer capítol de l'article, al costat de les claus senzilles (`title`, `author`…) descrites a [Format del document › Frontmatter](/ca/docs/document-format#frontmatter). Un article sol ser un sol capítol; si en té diversos, el frontmatter del primer és el de l'article.
+
+```yaml
+---
+title: Leaf wetness and spore release in a terraced olive grove
+article:
+  type: research-article
+  shortTitle: Leaf wetness and spore release
+  journal:
+    title: Journal of Mediterranean Field Ecology
+    abbrev: J Mediterr Field Ecol
+    issn: { print: 2049-3630, electronic: 1932-6203 }
+    publisher: Example Field Press
+    ids: { publisher-id: jmfe }
+  volume: 12
+  issue: 3
+  fpage: 181
+  lpage: 190
+  doi: 10.5555/jmfe.2026.0181
+  dates: { received: 2026-01-14, revised: 2026-03-02, accepted: 2026-03-20, published: 2026-04-08 }
+  license: { type: CC-BY-4.0 }
+  copyright: { holder: The Authors, year: 2026 }
+  keywords: [leaf wetness, spore dispersal, olive, microclimate]
+  subjects: [Research Article]
+  funding:
+    - { funder: Agencia Estatal de Investigación, funderId: 10.13039/501100011033, award: PID2023-0001, recipients: [1] }
+  authors:
+    - name: { given: Ana, family: Ruiz }
+      orcid: 0000-0002-1825-0097
+      affiliations: [a1]
+      corresponding: true
+      email: ana.ruiz@example.org
+      roles: [conceptualization, methodology, writing-original-draft]
+    - name: { given: Luis, family: Pérez }
+      orcid: 0000-0001-5109-3700
+      affiliations: [a1, a2]
+      roles: [investigation, data-curation, formal-analysis]
+    - name: { given: Marta, family: Gil }
+      orcid: 0000-0002-1694-233X
+      affiliations: [a2]
+      roles: [supervision, writing-review-editing, funding-acquisition]
+  affiliations:
+    - { id: a1, department: Department of Plant Biology, institution: Institute of Agroecology, city: Granada, country: ES, ror: https://ror.org/05xmpl123 }
+    - { id: a2, institution: Coastal Climate Laboratory, city: Lisbon, country: PT }
+  translations:
+    es: { title: Humectación foliar y liberación de esporas en un olivar en terrazas }
+---
+```
+
+El lector és tolerant amb la forma i estricte amb els identificadors. Un nom pot ser una sola cadena (`name: Ana Ruiz`, que es parteix per l'últim espai, o `Ruiz, Ana`) o `{ given, family, suffix }`; un autor únic es pot escriure com un mapa en lloc d'una llista; `roles` i `keywords` admeten una llista o una cadena separada per comes; `journal` pot ser només un títol i `license`, només un identificador o una adreça. Les dates i els números YAML sense cometes es llegeixen com a text.
+
+<table>
+  <thead>
+    <tr><th>Camp</th><th>Què conté</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td>L'<code>article-type</code> de JATS: <code>research-article</code> (per defecte), <code>review-article</code>, <code>case-report</code>, <code>editorial</code>, <code>letter</code>…</td></tr>
+    <tr><td><code>title</code>, <code>subtitle</code>, <code>shortTitle</code></td><td>El títol i el subtítol de l'article (per defecte, les claus senzilles <code>title</code> i <code>subtitle</code>) i el seu títol curt per a la capçalera.</td></tr>
+    <tr><td><code>journal</code></td><td><code>title</code>, <code>abbrev</code> (el títol abreujat), <code>issn</code> (<code>print</code> i <code>electronic</code>, o una sola cadena per a l'imprès), <code>publisher</code> i <code>ids</code> (identificadors de la revista per tipus: <code>nlm-ta</code>, <code>publisher-id</code>…).</td></tr>
+    <tr><td><code>volume</code>, <code>issue</code>, <code>fpage</code>, <code>lpage</code></td><td>On se situa l'article dins la revista.</td></tr>
+    <tr><td><code>elocation</code></td><td>El número d'article, per a revistes sense números de pàgina.</td></tr>
+    <tr><td><code>doi</code>, <code>publisherId</code></td><td>El DOI (sol, amb <code>doi:</code> o com a adreça doi.org; per defecte, la clau senzilla <code>doi</code>) i l'identificador propi de l'editorial.</td></tr>
+    <tr><td><code>dates</code></td><td><code>received</code>, <code>revised</code>, <code>accepted</code>, <code>published</code> (per defecte, la clau senzilla <code>publishDate</code>) i <code>epub</code> (publicació avançada en línia), com a dates ISO: <code>YYYY</code>, <code>YYYY-MM</code> o <code>YYYY-MM-DD</code>.</td></tr>
+    <tr><td><code>license</code></td><td><code>type</code> (un identificador d'estil SPDX com <code>CC-BY-4.0</code> o <code>CC0-1.0</code>), <code>url</code> i <code>statement</code>. Un identificador de Creative Commons n'omple l'adreça.</td></tr>
+    <tr><td><code>copyright</code></td><td><code>holder</code>, <code>year</code> i <code>statement</code>, o una sola cadena amb la declaració.</td></tr>
+    <tr><td><code>keywords</code>, <code>subjects</code></td><td>Les paraules clau de l'autor (per defecte, la clau senzilla <code>keywords</code>) i les matèries que JATS guarda a <code>subj-group</code>.</td></tr>
+    <tr><td><code>abstract</code></td><td>Un resum en text pla (per defecte, la clau senzilla <code>abstract</code> o <code>description</code>). Un bloc <code>:::abstract</code> al text hi té prioritat.</td></tr>
+    <tr><td><code>funding</code></td><td>Una llista de <code>funder</code>, <code>funderId</code> (un DOI del Funder Registry o un identificador ROR), <code>award</code> i <code>recipients</code> (posicions d'autor des d'1, o identificadors).</td></tr>
+    <tr><td><code>authors</code></td><td>Una llista de <code>name</code>, <code>orcid</code>, <code>affiliations</code> (identificadors), <code>corresponding</code>, <code>email</code>, <code>roles</code> (CRediT), <code>equalContrib</code>, o <code>collab</code> per a un autor col·lectiu. Si no hi és, la clau senzilla <code>author</code> en dona els noms.</td></tr>
+    <tr><td><code>affiliations</code></td><td>Una llista d'<code>id</code>, <code>department</code>, <code>institution</code>, <code>city</code>, <code>country</code> (un codi ISO 3166 com <code>ES</code>, o un nom), <code>ror</code>, o <code>text</code> per a la línia sencera. Una cadena sola és una filiació numerada per la seva posició.</td></tr>
+    <tr><td><code>lang</code></td><td>La llengua de l'article (BCP 47); per defecte, la del document.</td></tr>
+    <tr><td><code>translations</code></td><td>El <code>title</code>, l'<code>abstract</code> i les <code>keywords</code> traduïts, per llengua: <code>es: &#123; title: … &#125;</code>.</td></tr>
+  </tbody>
+</table>
+
+Els rols CRediT són els catorze de la [Contributor Roles Taxonomy](https://credit.niso.org), escrits en kebab case: `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` i `writing-review-editing`. S'admeten espais, guions baixos i majúscules (`Writing – review & editing` es llegeix com `writing-review-editing`).
+
+### Comprovacions i l'avís
+
+Cada identificador es comprova mentre es llegeix el frontmatter. Un problema no atura la maquetació: es notifica com a avís de contingut `articleMetadata`, a `postext check` i als avisos del Sandbox, assenyalant el valor del frontmatter:
+
+<table>
+  <thead>
+    <tr><th>Codi</th><th>Què fallava</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>orcid</code></td><td>Un ORCID iD que no té 16 xifres en quatre grups o el dígit de control del qual (ISO 7064 Mod 11-2) no quadra. S'accepta una adreça orcid.org.</td></tr>
+    <tr><td><code>doi</code></td><td>Un DOI que no té la forma <code>10.prefix/suffix</code>.</td></tr>
+    <tr><td><code>creditRole</code></td><td>Un rol que CRediT no recull.</td></tr>
+    <tr><td><code>affiliationUndeclared</code></td><td>Un autor cita un identificador de filiació que <code>affiliations</code> no declara.</td></tr>
+    <tr><td><code>date</code></td><td>Una data que no és ISO (<code>YYYY-MM-DD</code>, <code>YYYY-MM</code> o <code>YYYY</code>).</td></tr>
+    <tr><td><code>issn</code></td><td>Un ISSN que no té la forma <code>NNNN-NNNC</code> o el dígit de control del qual no quadra.</td></tr>
+    <tr><td><code>email</code></td><td>Una adreça electrònica que no ho és.</td></tr>
+    <tr><td><code>ror</code></td><td>Un identificador ROR que no és una adreça <code>https://ror.org/…</code>.</td></tr>
+    <tr><td><code>shape</code></td><td><code>article</code> no és un mapa, un autor no té ni nom ni <code>collab</code>, o la revista no té títol.</td></tr>
+  </tbody>
+</table>
+
+Des del codi, `readArticle(frontMatter)` de `postext` retorna `{ article, issues }`: l'article amb tots els valors per defecte omplerts i els problemes trobats.
+
+## El bloc de títol
+
+Disset marcadors imprimeixen l'article a les capçaleres, als dissenys d'encapçalament i d'obertura, als dissenys de part i a les pàgines compostes, allà on funciona `{title}` (consulta [Elements de text](/ca/docs/configuration-headers-footers#elements-de-text)). Un valor que l'article no dona no imprimeix res.
+
+<table>
+  <thead>
+    <tr><th>Marcador</th><th>Imprimeix</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#123;authors&#125;</code></td><td>Els autors per ordre, cadascun seguit dels números de filiació en superíndex quan hi ha dues filiacions o més, i un asterisc a l'autor de correspondència: <em>Ana Ruiz¹*, Luis Pérez¹,², Marta Gil²</em>.</td></tr>
+    <tr><td><code>&#123;affiliations&#125;</code></td><td>Les filiacions, numerades en l'ordre en què les citen els autors: <em>¹ Department of Plant Biology, Institute of Agroecology, Granada, ES · ² …</em></td></tr>
+    <tr><td><code>&#123;correspondence&#125;</code></td><td>Els autors de correspondència amb les seves adreces electròniques.</td></tr>
+    <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>El DOI i la seva adreça <code>https://doi.org/</code>.</td></tr>
+    <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>El títol de la revista i la seva abreviatura (el títol, si no en té).</td></tr>
+    <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>El volum, el número i l'interval de pàgines (<em>181–190</em>) o el número d'article.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>La línia de cita: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>Les dates, escrites en la llengua del document com ho fa <code>&#123;publishDate&#125;</code>.</td></tr>
+    <tr><td><code>&#123;license&#125;</code></td><td>La declaració de la llicència; si no n'hi ha, el seu identificador, i si tampoc, la seva adreça.</td></tr>
+    <tr><td><code>&#123;keywords&#125;</code></td><td>Les paraules clau, separades per comes.</td></tr>
+    <tr><td><code>&#123;articleType&#125;</code></td><td>El tipus d'article tal com està escrit (<code>research-article</code>).</td></tr>
+  </tbody>
+</table>
+
+Els números de filiació són xifres en superíndex d'Unicode, que porten la majoria de fonts de text; una font que no les tingui les agafa de la font de símbols del document. Aquí l'H1 de l'article s'obre amb una banda que imprimeix la línia de la revista, el títol, els autors, les seves filiacions i les dates:
+
+```json
+{
+  "kind": "text", "id": "journal", "content": "{citation} · {doiUrl}",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "container", "edge": "top" }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "title", "content": "{titleText}", "overflow": "wrap",
+  "fontSize": { "value": 20, "unit": "pt" }, "fontWeight": 700,
+  "placement": { "anchor": { "to": "#journal", "edge": "below" }, "offset": { "y": { "value": 14, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "authors", "content": "{authors}", "overflow": "wrap",
+  "fontSize": { "value": 11, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 8, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "affiliations", "content": "{affiliations}", "overflow": "wrap",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "#authors", "edge": "below" }, "offset": { "y": { "value": 4, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "dates", "content": "Received {received} · Accepted {accepted} · Published {published}",
+  "fontSize": { "value": 7.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#affiliations", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
+
+Aquests elements van a `advancedDesign.slot.elements` del nivell H1 o d'un estil d'encapçalament (consulta [Extensió i disseny avançat](/ca/docs/configuration-headings#extensió-i-disseny-avançat)); un peu de pàgina pot portar `{citation}` i `{pageNumber}` de la mateixa manera. Les paraules «Received», «Accepted» i «Published» són etiquetes curtes del disseny, com ho és «Capítol»; els noms, els llocs i les dates es queden al frontmatter, de manera que una filiació corregida o un DOI nou es reimprimeix a tots els llocs on surt.
+
+## Les parts de l'article
+
+Cinc contenidors marquen les parts que una revista separa del text:
+
+```md
+:::abstract
+Leaf wetness controls when fungal spores leave their lesions. …
+:::
+
+:::abstract{lang=es}
+La humectación foliar decide cuándo salen las esporas. …
+:::
+
+:::acknowledgments
+We thank the growers of the cooperative for access to their terraces.
+:::
+
+:::data-availability
+The sensor logs are available from the corresponding author.
+:::
+
+:::conflict
+The authors declare no competing interests.
+:::
+
+:::supplementary{href="supplement-s1.csv" title="Table S1"}
+Hourly sensor readings for both seasons.
+:::
+```
+
+A la pàgina es componen com el text del voltant, sense cap etiqueta pròpia: col·loca'ls on la revista els imprimeix. En JATS, cadascun va on el format el guarda: el resum, a la capçalera (`abstract`, o `trans-abstract` per a una altra llengua indicada amb `lang`; un atribut `title` li dona títol); els agraïments, a `ack` al final (també es llegeix `:::acknowledgements`); la declaració de disponibilitat de dades, a una `sec sec-type="data-availability"`; la declaració de conflicte d'interessos, a una `fn fn-type="coi-statement"` entre les notes d'autor; i el material suplementari, a `supplementary-material`, amb el fitxer indicat per `href` (o `src`), el seu `title`, `label` i `id`. El generador JATS titula les seccions finals en la llengua de l'article.
+
+Les seccions es converteixen en elements `sec` amb el seu encapçalament com a `title`. Per donar a una secció el seu tipus i identificador JATS, fes servir atributs d'encapçalament: `## Methods {#sec-methods sec-type=methods}`.
+
+## PDF, EPUB i HTML
+
+Les mateixes metadades arriben a les altres sortides sense cap fitxer JATS:
+
+- **PDF.** Quan el PDF declara un objectiu PDF/A, el seu XMP porta els autors, el DOI com a identificador, el resum, les paraules clau, l'editorial de la revista, la llicència com a drets i la seva adreça com a `xmpRights:WebStatement`, i els camps PRISM que llegeixen els indexadors: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` (o `prism:pageRange` per a un número d'article) i `prism:aggregationType`. Una clau senzilla del frontmatter que tingui valor el conserva. Consulta [PDF d'arxiu (PDF/A)](/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa).
+- **EPUB.** Les metadades del paquet de l'ordre `epub` de la CLI i del Sandbox prenen els autors de l'article i, on les claus senzilles no diuen res, el DOI com a identificador, la data de publicació, la llicència, el resum, les paraules clau i l'editorial.
+- **HTML.** Una pàgina HTML del llibre sencer (`renderHtmlBook`, `postext html`) escriu les etiquetes Highwire Press `<meta name="citation_*">` que llegeixen Google Scholar, Zotero i altres indexadors: títol, cada autor amb institució, ORCID i adreça electrònica, títol i abreviatura de la revista, editorial, ISSN, volum, número, pàgines, DOI, dates de publicació i de publicació en línia, paraules clau i llengua. Passa `pdfUrl` a `renderHtmlBook` quan el PDF es publica al costat de la pàgina, per a `citation_pdf_url`.
+
+## JATS XML
+
+JATS (Journal Article Tag Suite, ANSI/NISO Z39.96) és l'XML amb què les revistes s'intercanvien articles. `postext/jats` escriu l'article a partir del seu Markdown, dels seus recursos i de la clau `article` del frontmatter: les metadades de la revista i de l'article a la capçalera; les seccions, els paràgrafs, les llistes, les citacions textuals, el codi, les notes al peu, les figures, les taules i les fórmules al cos; i els agraïments, la llista de referències i les seccions finals al final. No passa res per la xarxa.
+
+### Conjunts d'etiquetes i versions
+
+<table>
+  <thead>
+    <tr><th>Opció</th><th>Valors</th><th>Per defecte</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tagSet</code></td><td><code>publishing</code> (Journal Publishing, el conjunt «blau» que accepten PubMed Central i la majoria de revistes), <code>archiving</code> (Archiving and Interchange, «verd», el més permissiu), <code>authoring</code> (Article Authoring, «carabassa», per a manuscrits en fase d'enviament)</td><td><code>publishing</code></td></tr>
+    <tr><td><code>version</code></td><td><code>1.4</code> (octubre de 2024) o <code>1.3</code>, cadascuna amb la DTD de MathML 3</td><td><code>1.4</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>none</code>, <code>pmc</code> (també les regles de PubMed Central), <code>scielo</code> (també les regles de SciELO PS)</td><td><code>none</code></td></tr>
+    <tr><td><code>math</code></td><td><code>mathml+tex</code>, <code>mathml</code>, <code>tex</code></td><td><code>mathml+tex</code></td></tr>
+    <tr><td><code>references</code></td><td><code>both</code>, <code>element</code>, <code>mixed</code></td><td><code>both</code></td></tr>
+    <tr><td><code>figureFormat</code></td><td><code>original</code>, <code>png</code>, <code>tiff</code></td><td><code>original</code></td></tr>
+    <tr><td><code>assetDir</code></td><td>La carpeta que anomena l'<code>xlink:href</code> de les figures</td><td>al costat de l'XML</td></tr>
+  </tbody>
+</table>
+
+El fitxer comença amb la declaració de tipus de document del conjunt d'etiquetes tal com la publica la NLM, perquè un validador trobi la DTD. El conjunt Publishing exigeix una revista amb ISSN (si no, `missingIssn`); el conjunt Authoring exigeix un resum (`missingAbstract`), no té metadades de revista i deixa les declaracions de disponibilitat de dades, de material suplementari i de conflicte d'interessos com a seccions al final del cos, ja que el seu final només conté les referències.
+
+### El frontmatter en JATS
+
+`journal-meta` rep els identificadors, el títol, l'abreviatura, els ISSN i l'editorial de la revista. `article-meta` rep el DOI i l'identificador de l'editorial, les matèries, el títol i les seves traduccions, els autors com a `contrib` amb `contrib-id contrib-id-type="orcid"`, els seus rols CRediT com a `role vocab="credit"` amb l'adreça del terme, l'adreça electrònica de l'autor de correspondència i la marca de contribució igual, les filiacions com a `aff` amb `institution-wrap` i l'identificador ROR, les dates com a `pub-date` i `history`, el volum, el número i les pàgines o l'`elocation-id`, `permissions` amb el copyright i la llicència, els resums, les paraules clau i `funding-group` amb cada ajut i els seus beneficiaris.
+
+### Fórmules
+
+Amb `mathml+tex`, cada fórmula s'escriu com a `inline-formula` o `disp-formula` amb `<alternatives>` a dins: el MathML (`mml:math`, amb un identificador) i la font TeX (`tex-math`), que és el que demana PubMed Central. Una fórmula en bloc numerada conserva la seva `label`, i `\eqref` es converteix en un `xref` que hi apunta. `mathml` escriu només el MathML i `tex`, només el TeX. El MathML el produeix el motor de matemàtiques; si no es pot iniciar, les fórmules s'escriuen només en TeX i el generador avisa amb `mathUnavailable`, i una fórmula que no pot llegir es conserva en TeX amb un avís `mathTexOnly`.
+
+### Referències
+
+Les cites es converteixen en `xref ref-type="bibr"` i les obres que cita l'article, en entrades `ref` dins d'una `ref-list`. Cada `ref` pot contenir dues formes de l'obra:
+
+- **`element-citation`**, estructurada: `person-group`, `article-title`, `source`, `year`, `volume`, `issue`, `fpage`, `lpage`, `publisher-name`, `pub-id pub-id-type="doi"`…, escrita a partir de les dades de l'obra (BibTeX, CSL-JSON o CSL-YAML a `:::references`);
+- **`mixed-citation`**, l'entrada tal com la imprimeix l'estil de cita del llibre, amb la seva puntuació i les seves cursives.
+
+`both` (per defecte) escriu totes dues, com exigeix SciELO; `element`, només la forma estructurada; `mixed`, només la impresa. Una obra sense autor, títol o any es notifica com a `referenceUnstructured`. La forma impresa necessita el motor de cites (`postext-citeproc`); sense ell, el generador avisa amb `citationsUnformatted` i escriu una referència senzilla a partir de les dades. Consulta [Cites](/ca/docs/configuration-notes-references#cites).
+
+### Figures, taules i fitxers
+
+Un recurs d'imatge es converteix en `fig` amb la seva `label` (*Figura 2*, tal com la numera el llibre), `caption`, `alt-text`, la seva nota com a `attrib` i un `graphic` que anomena el fitxer; un recurs de taula es converteix en `table-wrap` amb una taula XHTML, el seu peu, el text alternatiu i la nota com a `table-wrap-foot`. Un `:ref` a una figura, una taula, una secció o una fórmula es converteix en un `xref` del tipus corresponent. Els diagrames i les partitures s'escriuen com el seu text font, amb un avís `resourceUnsupported`: exporta'ls com a imatges per obtenir-ne un gràfic.
+
+Els fitxers de les figures s'escriuen al costat de l'XML, als camins que anomenen els seus `xlink:href` (dins d'`assetDir`, si està definit). `figureFormat: 'png'` o `'tiff'` dibuixa cada imatge en aquest format (la línia d'ordres dibuixa un SVG a 300 ppp); `original` conserva el fitxer tal com el té el llibre. PubMed Central no accepta SVG, de manera que el perfil `pmc` escriu PNG llevat que s'indiqui una altra cosa. Una imatge que no es pot dibuixar es conserva amb un avís `figureFormatKept`, i una figura sense fitxer es notifica com a `figureMissing`.
+
+## Comprovacions
+
+Cada fitxer que escriu el generador es torna a comprovar a partir del seu XML, de manera que un fitxer JATS escrit en un altre lloc es pot comprovar igual amb `jatsChecks(xml, profile)`:
+
+<table>
+  <thead>
+    <tr><th>Codi</th><th>Què notifica</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>xmlInvalid</code></td><td>Un XML mal format, un identificador repetit o un <code>xref</code> que apunta a un identificador que no té cap element.</td></tr>
+    <tr><td><code>missingAltText</code></td><td>Un gràfic sense <code>alt-text</code>.</td></tr>
+    <tr><td><code>mathTexOnly</code>, <code>mathUnavailable</code></td><td>Fórmules escrites en TeX sense MathML.</td></tr>
+    <tr><td><code>referenceUnstructured</code>, <code>citationsUnformatted</code></td><td>Una referència sense un <code>element-citation</code> complet; cites mixtes escrites sense el motor de cites.</td></tr>
+    <tr><td><code>refUnresolved</code></td><td>Un <code>:ref</code> a un identificador que no existeix a l'article, escrit com a text.</td></tr>
+    <tr><td><code>figureMissing</code>, <code>figureFormatKept</code>, <code>resourceUnsupported</code>, <code>blockUnsupported</code></td><td>Una figura sense fitxer, una imatge conservada en el seu format, un recurs o un bloc (una partitura, una pàgina de còmic) sense forma JATS.</td></tr>
+    <tr><td><code>noArticleMetadata</code>, <code>articleMetadata</code></td><td>No hi ha clau <code>article</code> (la capçalera s'escriu només amb <code>title</code> i <code>author</code>), o hi ha un problema a dins (consulta <a href="#comprovacions-i-lavís">Comprovacions i l'avís</a>).</td></tr>
+    <tr><td><code>missingTitle</code>, <code>missingIssn</code>, <code>missingAbstract</code></td><td>El que exigeix el conjunt d'etiquetes i l'article no dona.</td></tr>
+    <tr><td><code>pmcRule</code></td><td>Amb el perfil <code>pmc</code>: sense <code>article-type</code>, sense <code>pub-date</code>, sense llicència, sense DOI, un gràfic que no és TIFF, JPEG, PNG ni EPS, una filiació sense país, un col·laborador sense cognoms i noms, una revista sense ISSN.</td></tr>
+    <tr><td><code>scieloRule</code></td><td>Amb el perfil <code>scielo</code>: una filiació sense el seu text original, el nom de la seva organització o un país amb el seu codi ISO; una referència sense <code>mixed-citation</code> i <code>element-citation</code> alhora.</td></tr>
+  </tbody>
+</table>
+
+Les regles de PMC i de SciELO són una part del que comproven aquests serveis: les que un maquetador pot fer malament. No substitueixen la validació contra la DTD ni el comprovador propi de PubMed Central (consulta [Validar abans de dipositar](#validar-abans-de-dipositar)).
+
+## Paquets i el dipòsit a Crossref
+
+`jatsPackage(result, { kind, name, pdf })` empaqueta l'article en un sol zip:
+
+- **`zip`**: l'XML i les seves figures, als camins que anomena l'XML.
+- **`pmc`**: el paquet pla de PubMed Central: `name.xml`, `name.pdf` i les figures l'un al costat de l'altre, amb les referències a figures de l'XML reescrites com a noms de fitxer sols.
+- **`meca`**: un paquet NISO MECA: un `manifest.xml` que anomena cada element pel seu paper (metadades de l'article, manuscrit, figura) i els fitxers dins de `content/`.
+
+Totes les entrades porten la mateixa data fixa, de manera que el mateix article dona els mateixos bytes.
+
+`crossrefDeposit(article, options)` escriu el dipòsit a Crossref (esquema 5.3.1) del DOI de l'article: la revista, el número i l'article amb els seus títols, els autors amb ORCID iD i les filiacions amb identificador ROR, el resum com a `jats:abstract`, les dates, les pàgines, el finançament (`fr:program`), la llicència (`ai:program`), el DOI amb la seva pàgina de destinació i les referències. Necessita el nom i l'adreça electrònica de qui fa el dipòsit, el registrant i l'adreça de la pàgina de destinació (`resourceUrl`). Postext no diposita res: puja tu mateix el fitxer a Crossref, pel seu formulari web de dipòsit o per la seva API de dipòsit, amb les teves pròpies credencials.
+
+## Des del codi
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import 'postext-citeproc/register'; // the printed form of each reference
+import { jatsDocument, jatsPackage, crossrefDeposit } from 'postext/jats';
+
+const markdown = await readFile('article.md', 'utf8');
+const result = await jatsDocument({
+  chapters: [{ id: 'article', markdown }],
+  config,                                   // the book's PostextConfig
+  resources,                                // its Resource[]
+  resourceBytes: (fileId) => files.get(fileId),
+  jats: { tagSet: 'publishing', version: '1.4', profile: 'pmc', figureFormat: 'png' },
+});
+
+for (const w of result.warnings) console.warn(w.code, w.message, w.path ?? '');
+await writeFile('article.xml', result.xml);
+for (const asset of result.assets) await writeFile(asset.path, asset.bytes);
+
+await writeFile('article.zip', jatsPackage(result, { kind: 'pmc', name: 'jmfe-2026-0181', pdf: pdfBytes }));
+await writeFile('deposit.xml', crossrefDeposit(result.article, {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  resourceUrl: 'https://journal.example.org/articles/0181',
+  references: result.references,
+  abstract: result.abstract,
+}));
+```
+
+`jatsDocument(options)` retorna `{ xml, assets, warnings, article, references, abstract, settings }`. `assets` conté el camí, els bytes i el tipus de mitjà de cada figura. `article` són les metadades tal com s'han llegit; `references`, les obres citades en CSL-JSON; `abstract`, els paràgrafs del resum en text pla (el que demana el dipòsit a Crossref); i `settings`, les opcions amb els valors per defecte omplerts. Per escriure figures en PNG o TIFF a partir de fitxers SVG o JPEG, passa `rasterize(bytes, format, width?, height?)`, que retorna píxels RGBA; sense aquesta funció, els fitxers es conserven tal com són. `jatsChecks(xml, profile)` comprova qualsevol fitxer JATS, i `jatsDoctype(tagSet, version)` retorna els identificadors públic i de sistema de la DTD d'un conjunt d'etiquetes.
+
+## Des de la línia d'ordres
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" \
+  --depositor-email doi@example.org --registrant "Example Field Press"
+postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc
+```
+
+`postext jats` admet `--tag-set`, `--jats-version`, `--profile`, `--math`, `--references`, `--figures` i `--package`, hi afegeix el PDF maquetat amb `--with-pdf` i escriu el dipòsit a Crossref amb `--crossref FITXER`. `postext build` escriu JATS al costat de les altres sortides amb `--jats FITXER` i les mateixes opcions amb el prefix `--jats-`. Cada avís del generador es notifica com a `jats.<code>`. Consulta [Línia d'ordres › jats](/ca/docs/command-line#jats).
+
+Al Sandbox:
+
+- **Metadades de l'article…**, a la capçalera del tauler Text, edita en un formulari el bloc `article` del frontmatter del capítol actiu: revista, número i pàgines, DOI, dates, llicència, copyright, paraules clau, resum, autors (l'ORCID iD es comprova mentre escrius, correu, autor de correspondència, afiliacions, rols CRediT), afiliacions amb el seu id ROR i finançament. **Desa** no s'activa fins que tots els camps són vàlids, i reescriu només el bloc `article:`, en un sol pas de desfer. El formulari no s'obre mentre el frontmatter tingui un error de YAML.
+- **Exporta en JATS…**, al menú ⋯ d'un llibre al tauler Llibres, escriu el llibre a partir del text i de les metadades de l'article del primer capítol. Demana l'edició, el conjunt d'etiquetes, la versió de JATS, el perfil (Cap, PMC o SciELO), les fórmules, les referències i les figures, i la sortida: JATS XML (un `.xml`, o un `.zip` amb les figures), un paquet per a PMC amb el PDF, un paquet MECA o l'XML de dipòsit a Crossref. El dipòsit a Crossref necessita el DOI de l'article i demana el nom i el correu del dipositant, el registrant i l'URL de la pàgina de l'article, que el Sandbox recorda per a cada llibre. **Comprova i genera** executa les [comprovacions](#comprovacions) i agrupa els avisos (estructura de l'XML, metadades de l'article, regles de PMC, regles de SciELO, figures i taules, referències, fórmules); **Baixa** és un pas a part i cap avís no l'impedeix. Per a PMC, les figures que es deixen **Com estan** s'envien en PNG.
+
+Un agent fa el mateix amb `sandbox_export` i `format: "jats"` (vegeu [WebMCP](/ca/docs/webmcp)).
+
+## Validar abans de dipositar
+
+Les comprovacions de Postext detecten el que el generador pot fer malament, però els serveis de dipòsit validen amb les seves pròpies eines. Abans d'enviar un fitxer:
+
+1. **Valida'l contra la DTD.** Baixa la DTD del conjunt d'etiquetes amb MathML 3 del [web de JATS de la NLM](https://jats.nlm.nih.gov) (per exemple, el zip de Journal Publishing 1.4) i executa `xmllint`, que ve amb libxml2:
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" article.xml
+   ```
+
+   Si no surt res, el fitxer és vàlid. Les proves de Postext validen d'aquesta manera un article de prova en cada conjunt d'etiquetes i en totes dues versions.
+2. **Passa-hi el Style Checker de PubMed Central** per a un dipòsit a PMC. És un servei en línia (amb l'Article Previewer al costat): puja l'XML, llegeix-ne l'informe, corregeix i torna-hi. Postext no l'executa.
+3. **Per a SciELO**, comprova el fitxer amb les eines de SciELO PS que fa servir la coordinació de la teva revista.
+4. **Per a Crossref**, el formulari de dipòsit notifica els errors d'esquema en pujar el fitxer; corregeix-los i torna'l a pujar.
+
+## Límits
+
+- **Només articles.** BITS, el germà de JATS per a llibres, encara no s'escriu.
+- **Sense xarxa.** Postext no diposita enlloc ni descarrega res; els comprovadors dels serveis s'executen als seus webs.
+- **Els números de figura segueixen el llibre.** La `label` d'una figura o d'una taula és el número que imprimeix el llibre, a partir del `numberingTemplate` del seu tipus de recurs. Per defecte es numera per capítol (*Figura 1.2*); en un article, defineix els tipus de figura i de taula amb `numberingTemplate: '{n}'` i `resetOn: 'never'` per obtenir *Figura 1, 2, 3* a l'imprès i en JATS (consulta [Numeració i referències](/ca/docs/configuration-resources#numeració-i-referències)).
+- **Hi ha contingut sense forma JATS**: els diagrames i les partitures s'escriuen com a text font, i les pàgines de còmic i les partitures dins del text es deixen fora, cadascun amb un avís.

@@ -525,6 +525,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`, eine Liste oder eine kommagetrennte Zeichenkette, als `dc:subject` und `Keywords`;
 - `publisher`, `rights` und `identifier` (eine DOI, ISBN oder URN).
 
+Der Schlüssel `article` eines Zeitschriftenartikels ergänzt diese Angaben (siehe [Zeitschriftenartikel und JATS](/de/docs/journal-articles#pdf-epub-und-html)): seine Autorinnen und Autoren, seine DOI als Kennung, Abstract, Schlagwörter und Verlag, wo die einfachen Schlüssel nichts sagen, die Lizenz als Rechte und ihre Adresse als `xmpRights:WebStatement` sowie die PRISM-Felder, die Suchdienste lesen: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` oder `prism:pageRange` und `prism:aggregationType`. Dateien nach PDF/A-2 und 3 deklarieren das PRISM-Erweiterungsschema.
+
 Die Sprache kommt aus `locale`.
 
 **Validierung.** veraPDF ist der Referenzvalidator. `postext pdf --validate` lässt ein lokales `verapdf` gegen jedes Ziel laufen und meldet jede verletzte Regel (siehe [Kommandozeile](/de/docs/command-line#pdf)). Die Tests von Postext prüfen jedes Ziel damit, in allen hier genannten Kombinationen.

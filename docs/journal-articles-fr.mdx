@@ -1,0 +1,379 @@
+{/* docs/journal-articles-fr.mdx */}
+
+export const metadata = {
+  title: 'Articles de revue et JATS',
+  sidebarTitle: 'Articles de revue et JATS',
+  description: 'Des articles de revue à partir d’une seule source Markdown : l’en-tête de l’article (auteurs avec identifiants ORCID et rôles CRediT, affiliations avec identifiants ROR, revue, DOI, dates, licence, financement), ses vérifications, les variables du bloc de titre, les parties de l’article, les métadonnées PDF, EPUB et HTML, et le générateur JATS 1.4 (jeux de balises Publishing, Archiving et Authoring, profils PMC et SciELO, MathML avec TeX, références structurées), les paquets PMC et MECA et le dépôt Crossref.',
+  lang: 'fr',
+  lastUpdated: '2026-12-12',
+  readingTime: '14 min',
+  order: 56,
+  plainSummary: "Une revue a besoin de plus qu’un PDF composé : des archives comme PubMed Central et SciELO, et des index comme Crossref et Google Scholar, lisent l’article comme des données structurées. Dans Postext, vous décrivez l’article une seule fois, dans l’en-tête YAML de son Markdown : auteurs, affiliations, revue, DOI, dates et licence. Ces mêmes données impriment le bloc de titre, remplissent les métadonnées du PDF, de l’EPUB et du HTML, et produisent l’article en JATS XML, le format d’échange de l’édition scientifique. Postext vérifie aussi les identifiants, rassemble les fichiers pour PubMed Central ou en paquet MECA, et écrit le dépôt Crossref que vous téléversez ensuite vous-même.",
+};
+
+# Articles de revue et JATS
+
+**Saisissez une seule fois les métadonnées de l’article, sous forme de données, dans l’en-tête YAML. Postext en tire le bloc de titre imprimé, les inscrit dans le PDF, l’EPUB et le HTML, et écrit l’article en JATS XML pour PubMed Central, SciELO, OJS et Crossref.**
+
+Un article de revue a deux sortes de lecteurs. Les personnes lisent la page composée ; les archives, les index et les gestionnaires de références lisent qui l’a écrit, où travaillent ses auteurs, quelle revue l’a publié, sous quel DOI et quelle licence. Taper les auteurs et leurs numéros d’affiliation dans un élément de maquette ne sert que le premier lecteur. La clé `article` de l’en-tête YAML sert les deux :
+
+- le **bloc de titre** l’imprime au moyen de variables (`{authors}`, `{affiliations}`, `{citation}`, `{doi}`…), et les numéros d’affiliation sont calculés pour vous ;
+- le **PDF** la porte dans son XMP (champs PRISM, DOI, licence), l’**EPUB** dans son paquet, le **HTML** dans les balises `citation_*` que lisent Google Scholar et Zotero ;
+- le **générateur JATS** (`postext/jats`, `postext jats`) écrit l’article entier en JATS XML (ANSI/NISO Z39.96), le rassemble pour PubMed Central ou en paquet NISO MECA, et écrit le dépôt Crossref de son DOI.
+
+Tout cela est arrivé avec postext 1.126.
+
+## L’en-tête de l’article
+
+La clé `article` se place dans l’en-tête YAML du premier chapitre de l’article, à côté des clés simples (`title`, `author`…) décrites dans [Format du document › En-tête YAML](/fr/docs/document-format#en-tête-yaml). Un article tient en général en un seul chapitre ; s’il en compte plusieurs, l’en-tête du premier vaut pour l’article.
+
+```yaml
+---
+title: Leaf wetness and spore release in a terraced olive grove
+article:
+  type: research-article
+  shortTitle: Leaf wetness and spore release
+  journal:
+    title: Journal of Mediterranean Field Ecology
+    abbrev: J Mediterr Field Ecol
+    issn: { print: 2049-3630, electronic: 1932-6203 }
+    publisher: Example Field Press
+    ids: { publisher-id: jmfe }
+  volume: 12
+  issue: 3
+  fpage: 181
+  lpage: 190
+  doi: 10.5555/jmfe.2026.0181
+  dates: { received: 2026-01-14, revised: 2026-03-02, accepted: 2026-03-20, published: 2026-04-08 }
+  license: { type: CC-BY-4.0 }
+  copyright: { holder: The Authors, year: 2026 }
+  keywords: [leaf wetness, spore dispersal, olive, microclimate]
+  subjects: [Research Article]
+  funding:
+    - { funder: Agencia Estatal de Investigación, funderId: 10.13039/501100011033, award: PID2023-0001, recipients: [1] }
+  authors:
+    - name: { given: Ana, family: Ruiz }
+      orcid: 0000-0002-1825-0097
+      affiliations: [a1]
+      corresponding: true
+      email: ana.ruiz@example.org
+      roles: [conceptualization, methodology, writing-original-draft]
+    - name: { given: Luis, family: Pérez }
+      orcid: 0000-0001-5109-3700
+      affiliations: [a1, a2]
+      roles: [investigation, data-curation, formal-analysis]
+    - name: { given: Marta, family: Gil }
+      orcid: 0000-0002-1694-233X
+      affiliations: [a2]
+      roles: [supervision, writing-review-editing, funding-acquisition]
+  affiliations:
+    - { id: a1, department: Department of Plant Biology, institution: Institute of Agroecology, city: Granada, country: ES, ror: https://ror.org/05xmpl123 }
+    - { id: a2, institution: Coastal Climate Laboratory, city: Lisbon, country: PT }
+  translations:
+    es: { title: Humectación foliar y liberación de esporas en un olivar en terrazas }
+---
+```
+
+Le lecteur est tolérant sur la forme et strict sur les identifiants. Un nom peut s’écrire en une chaîne (`name: Ana Ruiz`, coupée au dernier espace, ou `Ruiz, Ana`) ou sous la forme `{ given, family, suffix }` ; un auteur unique peut s’écrire en objet plutôt qu’en liste ; `roles` et `keywords` acceptent une liste ou une chaîne séparée par des virgules ; `journal` peut se réduire à un titre et `license` à un identifiant ou une adresse. Les dates et nombres YAML sans guillemets sont lus comme du texte.
+
+<table>
+  <thead>
+    <tr><th>Champ</th><th>Contenu</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td>L’<code>article-type</code> JATS : <code>research-article</code> (par défaut), <code>review-article</code>, <code>case-report</code>, <code>editorial</code>, <code>letter</code>…</td></tr>
+    <tr><td><code>title</code>, <code>subtitle</code>, <code>shortTitle</code></td><td>Le titre et le sous-titre de l’article (par défaut les clés simples <code>title</code> et <code>subtitle</code>) et son titre courant abrégé.</td></tr>
+    <tr><td><code>journal</code></td><td><code>title</code>, <code>abbrev</code> (le titre abrégé), <code>issn</code> (<code>print</code> et <code>electronic</code>, ou une chaîne pour l’imprimé), <code>publisher</code> et <code>ids</code> (identifiants de la revue par type : <code>nlm-ta</code>, <code>publisher-id</code>…).</td></tr>
+    <tr><td><code>volume</code>, <code>issue</code>, <code>fpage</code>, <code>lpage</code></td><td>La place de l’article dans la revue.</td></tr>
+    <tr><td><code>elocation</code></td><td>Le numéro d’article, pour les revues sans pagination.</td></tr>
+    <tr><td><code>doi</code>, <code>publisherId</code></td><td>Le DOI (nu, avec <code>doi:</code> ou en adresse doi.org ; par défaut la clé simple <code>doi</code>) et l’identifiant propre à l’éditeur.</td></tr>
+    <tr><td><code>dates</code></td><td><code>received</code>, <code>revised</code>, <code>accepted</code>, <code>published</code> (par défaut la clé simple <code>publishDate</code>) et <code>epub</code> (publication en ligne anticipée), en dates ISO : <code>YYYY</code>, <code>YYYY-MM</code> ou <code>YYYY-MM-DD</code>.</td></tr>
+    <tr><td><code>license</code></td><td><code>type</code> (un identifiant de style SPDX comme <code>CC-BY-4.0</code> ou <code>CC0-1.0</code>), <code>url</code> et <code>statement</code>. Un identifiant Creative Commons complète de lui-même son adresse.</td></tr>
+    <tr><td><code>copyright</code></td><td><code>holder</code>, <code>year</code> et <code>statement</code>, ou une seule chaîne de mention.</td></tr>
+    <tr><td><code>keywords</code>, <code>subjects</code></td><td>Les mots-clés des auteurs (par défaut la clé simple <code>keywords</code>) et les rubriques que JATS range dans <code>subj-group</code>.</td></tr>
+    <tr><td><code>abstract</code></td><td>Un résumé en texte brut (par défaut la clé simple <code>abstract</code> ou <code>description</code>). Un bloc <code>:::abstract</code> dans le texte l’emporte.</td></tr>
+    <tr><td><code>funding</code></td><td>Une liste de <code>funder</code>, <code>funderId</code> (un DOI du Funder Registry ou un identifiant ROR), <code>award</code> et <code>recipients</code> (positions d’auteurs à partir de 1, ou identifiants).</td></tr>
+    <tr><td><code>authors</code></td><td>Une liste de <code>name</code>, <code>orcid</code>, <code>affiliations</code> (identifiants), <code>corresponding</code>, <code>email</code>, <code>roles</code> (CRediT), <code>equalContrib</code>, ou <code>collab</code> pour un auteur collectif. En son absence, la clé simple <code>author</code> donne les noms.</td></tr>
+    <tr><td><code>affiliations</code></td><td>Une liste de <code>id</code>, <code>department</code>, <code>institution</code>, <code>city</code>, <code>country</code> (un code ISO 3166 comme <code>ES</code>, ou un nom), <code>ror</code>, ou <code>text</code> pour la ligne entière. Une simple chaîne est une affiliation numérotée selon sa position.</td></tr>
+    <tr><td><code>lang</code></td><td>La langue de l’article (BCP 47) ; par défaut celle du document.</td></tr>
+    <tr><td><code>translations</code></td><td><code>title</code>, <code>abstract</code> et <code>keywords</code> traduits, par langue : <code>es: &#123; title: … &#125;</code>.</td></tr>
+  </tbody>
+</table>
+
+Les rôles CRediT sont les quatorze de la [Contributor Roles Taxonomy](https://credit.niso.org), écrits en kebab case : `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` et `writing-review-editing`. Les espaces, les traits de soulignement et les majuscules sont tolérés (`Writing – review & editing` se lit `writing-review-editing`).
+
+### Vérifications et avertissement
+
+Chaque identifiant est vérifié à la lecture de l’en-tête. Un problème n’arrête pas la mise en page ; il est signalé par un avertissement de contenu `articleMetadata`, dans `postext check` et dans les avertissements du Sandbox, qui désigne la valeur concernée dans l’en-tête :
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Ce qui n’allait pas</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>orcid</code></td><td>Un identifiant ORCID qui ne compte pas 16 chiffres en quatre groupes ou dont le chiffre de contrôle (ISO 7064 Mod 11-2) est faux. Une adresse orcid.org est acceptée.</td></tr>
+    <tr><td><code>doi</code></td><td>Un DOI qui n’a pas la forme <code>10.prefix/suffix</code>.</td></tr>
+    <tr><td><code>creditRole</code></td><td>Un rôle que CRediT ne nomme pas.</td></tr>
+    <tr><td><code>affiliationUndeclared</code></td><td>Un auteur cite un identifiant d’affiliation que <code>affiliations</code> ne déclare pas.</td></tr>
+    <tr><td><code>date</code></td><td>Une date qui n’est pas au format ISO (<code>YYYY-MM-DD</code>, <code>YYYY-MM</code> ou <code>YYYY</code>).</td></tr>
+    <tr><td><code>issn</code></td><td>Un ISSN qui n’a pas la forme <code>NNNN-NNNC</code>, ou dont le chiffre de contrôle est faux.</td></tr>
+    <tr><td><code>email</code></td><td>Une adresse électronique qui n’en est pas une.</td></tr>
+    <tr><td><code>ror</code></td><td>Un identifiant ROR qui n’est pas une adresse <code>https://ror.org/…</code>.</td></tr>
+    <tr><td><code>shape</code></td><td><code>article</code> n’est pas un objet, un auteur n’a ni nom ni <code>collab</code>, ou la revue n’a pas de titre.</td></tr>
+  </tbody>
+</table>
+
+Depuis le code, `readArticle(frontMatter)` de `postext` renvoie `{ article, issues }` : l’article avec toutes ses valeurs par défaut remplies, et les problèmes relevés.
+
+## Le bloc de titre
+
+Dix-sept variables impriment l’article dans les titres courants, les maquettes de titre et d’ouverture, les maquettes de partie et les pages composées, partout où `{title}` fonctionne (voir [Éléments de texte](/fr/docs/configuration-headers-footers#éléments-de-texte)). Une valeur que l’article omet n’imprime rien.
+
+<table>
+  <thead>
+    <tr><th>Variable</th><th>Imprime</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#123;authors&#125;</code></td><td>Les auteurs dans l’ordre, chacun suivi de ses numéros d’affiliation en exposant dès qu’il existe deux affiliations ou plus, et d’un astérisque pour l’auteur correspondant : <em>Ana Ruiz¹*, Luis Pérez¹,², Marta Gil²</em>.</td></tr>
+    <tr><td><code>&#123;affiliations&#125;</code></td><td>Les affiliations, numérotées dans l’ordre où les auteurs les citent : <em>¹ Department of Plant Biology, Institute of Agroecology, Granada, ES · ² …</em></td></tr>
+    <tr><td><code>&#123;correspondence&#125;</code></td><td>Les auteurs correspondants avec leur adresse électronique.</td></tr>
+    <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>Le DOI, et son adresse <code>https://doi.org/</code>.</td></tr>
+    <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>Le titre de la revue, et son abréviation (le titre à défaut).</td></tr>
+    <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>Le volume, le numéro, et l’intervalle de pages (<em>181–190</em>) ou le numéro d’article.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>La ligne de citation : <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>Les dates, écrites dans la langue du document comme l’est <code>&#123;publishDate&#125;</code>.</td></tr>
+    <tr><td><code>&#123;license&#125;</code></td><td>La mention de licence, à défaut son identifiant, à défaut son adresse.</td></tr>
+    <tr><td><code>&#123;keywords&#125;</code></td><td>Les mots-clés, séparés par des virgules.</td></tr>
+    <tr><td><code>&#123;articleType&#125;</code></td><td>Le type d’article tel qu’il est écrit (<code>research-article</code>).</td></tr>
+  </tbody>
+</table>
+
+Les numéros d’affiliation sont des chiffres en exposant Unicode, que la plupart des polices de texte possèdent ; une police qui en est dépourvue les emprunte à la police de symboles du document. Ici, le H1 de l’article s’ouvre sur un bandeau qui imprime la ligne de la revue, le titre, les auteurs, leurs affiliations et les dates :
+
+```json
+{
+  "kind": "text", "id": "journal", "content": "{citation} · {doiUrl}",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "container", "edge": "top" }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "title", "content": "{titleText}", "overflow": "wrap",
+  "fontSize": { "value": 20, "unit": "pt" }, "fontWeight": 700,
+  "placement": { "anchor": { "to": "#journal", "edge": "below" }, "offset": { "y": { "value": 14, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "authors", "content": "{authors}", "overflow": "wrap",
+  "fontSize": { "value": 11, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 8, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "affiliations", "content": "{affiliations}", "overflow": "wrap",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "#authors", "edge": "below" }, "offset": { "y": { "value": 4, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "dates", "content": "Received {received} · Accepted {accepted} · Published {published}",
+  "fontSize": { "value": 7.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#affiliations", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
+
+Ces éléments se placent dans `advancedDesign.slot.elements` du niveau H1 ou d’un style de titre (voir [Étendue et maquette avancée](/fr/docs/configuration-headings#étendue-et-maquette-avancée)) ; un pied de page courant peut porter `{citation}` et `{pageNumber}` de la même façon. Les mots « Received », « Accepted » et « Published » sont de courts libellés de la maquette, comme l’est « Chapitre » ; les noms, les lieux et les dates restent dans l’en-tête YAML, si bien qu’une affiliation corrigée ou un nouveau DOI se réimprime partout où il apparaît.
+
+## Les parties de l’article
+
+Cinq conteneurs marquent les parties qu’une revue tient à l’écart du texte :
+
+```md
+:::abstract
+Leaf wetness controls when fungal spores leave their lesions. …
+:::
+
+:::abstract{lang=es}
+La humectación foliar decide cuándo salen las esporas. …
+:::
+
+:::acknowledgments
+We thank the growers of the cooperative for access to their terraces.
+:::
+
+:::data-availability
+The sensor logs are available from the corresponding author.
+:::
+
+:::conflict
+The authors declare no competing interests.
+:::
+
+:::supplementary{href="supplement-s1.csv" title="Table S1"}
+Hourly sensor readings for both seasons.
+:::
+```
+
+Sur la page, ils se composent comme le texte qui les entoure, sans libellé propre : placez-les là où la revue les imprime. En JATS, chacun rejoint la place que le format lui réserve : le résumé dans le front (`abstract`, ou `trans-abstract` pour une autre langue indiquée par `lang` ; un attribut `title` lui donne un titre) ; les remerciements dans `ack`, en fin d’article (`:::acknowledgements` est lu aussi) ; la déclaration de disponibilité des données dans une `sec sec-type="data-availability"` ; la déclaration de conflit d’intérêts dans une `fn fn-type="coi-statement"` parmi les notes d’auteur ; et le matériel supplémentaire dans `supplementary-material`, avec le fichier désigné par `href` (ou `src`), son `title`, son `label` et son `id`. Le générateur JATS titre les sections de fin dans la langue de l’article.
+
+Les sections deviennent des éléments `sec` avec leur titre en `title`. Donnez à une section son type et son identifiant JATS par des attributs de titre : `## Methods {#sec-methods sec-type=methods}`.
+
+## PDF, EPUB et HTML
+
+Les mêmes métadonnées gagnent les autres sorties sans passer par un fichier JATS :
+
+- **PDF.** Lorsque le PDF déclare une cible PDF/A, son XMP porte les auteurs, le DOI comme identifiant, le résumé, les mots-clés, l’éditeur de la revue, la licence comme droits et son adresse en `xmpRights:WebStatement`, ainsi que les champs PRISM que lisent les index : `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` (ou `prism:pageRange` pour un numéro d’article) et `prism:aggregationType`. Une clé simple renseignée dans l’en-tête garde sa valeur. Voir [PDF d’archivage (PDF/A)](/fr/docs/configuration-pdf-output#pdf-darchivage-pdfa).
+- **EPUB.** Les métadonnées du paquet produit par la commande `epub` de la ligne de commande et par le Sandbox prennent les auteurs dans l’article et, là où les clés simples ne disent rien, le DOI comme identifiant, la date de publication, la licence, le résumé, les mots-clés et l’éditeur.
+- **HTML.** Une page HTML du livre entier (`renderHtmlBook`, `postext html`) écrit les balises Highwire Press `<meta name="citation_*">` que lisent Google Scholar, Zotero et d’autres index : titre, chaque auteur avec son établissement, son ORCID et son adresse électronique, titre et abréviation de la revue, éditeur, ISSN, volume, numéro, pages, DOI, dates de publication et de mise en ligne, mots-clés et langue. Passez `pdfUrl` à `renderHtmlBook` lorsque le PDF est publié à côté de la page, pour `citation_pdf_url`.
+
+## JATS XML
+
+JATS (Journal Article Tag Suite, ANSI/NISO Z39.96) est le XML dans lequel les revues échangent leurs articles. `postext/jats` écrit l’article à partir de son Markdown, de ses ressources et de la clé `article` de son en-tête : les métadonnées de la revue et de l’article dans le front, les sections, paragraphes, listes, citations, code, notes de bas de page, figures, tableaux et formules dans le body, les remerciements, la liste de références et les sections de fin dans le back. Rien ne passe par le réseau.
+
+### Jeux de balises et versions
+
+<table>
+  <thead>
+    <tr><th>Réglage</th><th>Valeurs</th><th>Par défaut</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tagSet</code></td><td><code>publishing</code> (Journal Publishing, le jeu « bleu » qu’acceptent PubMed Central et la plupart des revues), <code>archiving</code> (Archiving and Interchange, « vert », le plus permissif), <code>authoring</code> (Article Authoring, « citrouille », pour les manuscrits soumis)</td><td><code>publishing</code></td></tr>
+    <tr><td><code>version</code></td><td><code>1.4</code> (octobre 2024) ou <code>1.3</code>, chacune avec la DTD MathML 3</td><td><code>1.4</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>none</code>, <code>pmc</code> (applique aussi les règles de PubMed Central), <code>scielo</code> (applique aussi les règles de SciELO PS)</td><td><code>none</code></td></tr>
+    <tr><td><code>math</code></td><td><code>mathml+tex</code>, <code>mathml</code>, <code>tex</code></td><td><code>mathml+tex</code></td></tr>
+    <tr><td><code>references</code></td><td><code>both</code>, <code>element</code>, <code>mixed</code></td><td><code>both</code></td></tr>
+    <tr><td><code>figureFormat</code></td><td><code>original</code>, <code>png</code>, <code>tiff</code></td><td><code>original</code></td></tr>
+    <tr><td><code>assetDir</code></td><td>Le dossier que nomme le <code>xlink:href</code> des figures</td><td>à côté du XML</td></tr>
+  </tbody>
+</table>
+
+Le fichier s’ouvre sur la déclaration de type de document du jeu de balises telle que la publie la NLM, pour qu’un validateur trouve la DTD. Le jeu Publishing exige une revue dotée d’un ISSN (`missingIssn` sinon) ; le jeu Authoring exige un résumé (`missingAbstract`), n’a pas de métadonnées de revue, et garde les déclarations de disponibilité des données, de matériel supplémentaire et de conflit d’intérêts comme sections en fin de body, puisque son back ne contient que les références.
+
+### Les métadonnées en JATS
+
+`journal-meta` reçoit les identifiants, le titre, l’abréviation, les ISSN et l’éditeur de la revue. `article-meta` reçoit le DOI et l’identifiant de l’éditeur, les rubriques, le titre et ses traductions, les auteurs en `contrib` avec `contrib-id contrib-id-type="orcid"`, leurs rôles CRediT en `role vocab="credit"` avec l’adresse du terme, l’adresse électronique de l’auteur correspondant et l’indication de contribution égale, les affiliations en `aff` avec `institution-wrap` et l’identifiant ROR, les dates en `pub-date` et `history`, le volume, le numéro et les pages ou `elocation-id`, `permissions` avec le copyright et la licence, les résumés, les mots-clés et `funding-group` avec chaque financement et ses bénéficiaires.
+
+### Formules
+
+Avec `mathml+tex`, chaque formule s’écrit en `inline-formula` ou `disp-formula` contenant `<alternatives>` : le MathML (`mml:math`, avec un identifiant) et la source TeX (`tex-math`), ce que demande PubMed Central. Une formule hors texte numérotée garde son `label`, et `\eqref` devient un `xref` vers elle. `mathml` écrit le MathML seul et `tex` le TeX seul. Le MathML vient du moteur mathématique ; s’il ne peut pas démarrer, les formules sont écrites en TeX seul et le générateur émet l’avertissement `mathUnavailable`, et une formule qu’il ne sait pas lire est conservée en TeX avec un avertissement `mathTexOnly`.
+
+### Références
+
+Les appels de citation deviennent des `xref ref-type="bibr"` et les ouvrages cités par l’article des entrées `ref` dans une `ref-list`. Chaque `ref` peut contenir deux formes de l’ouvrage :
+
+- **`element-citation`**, structurée : `person-group`, `article-title`, `source`, `year`, `volume`, `issue`, `fpage`, `lpage`, `publisher-name`, `pub-id pub-id-type="doi"`… écrits à partir des données de l’ouvrage (BibTeX, CSL-JSON ou CSL-YAML dans `:::references`) ;
+- **`mixed-citation`**, l’entrée telle que l’imprime le style de citation du livre, avec sa ponctuation et ses italiques.
+
+`both` (par défaut) écrit les deux, comme l’exige SciELO ; `element` la seule forme structurée ; `mixed` la seule forme imprimée. Un ouvrage sans auteur, sans titre ou sans année est signalé par `referenceUnstructured`. La forme imprimée nécessite le moteur de citations (`postext-citeproc`) ; sans lui, le générateur émet `citationsUnformatted` et écrit une référence simple à partir des données. Voir [Citations](/fr/docs/configuration-notes-references#citations).
+
+### Figures, tableaux et fichiers
+
+Une ressource image devient une `fig` avec son `label` (*Figure 2*, selon la numérotation du livre), sa `caption`, son `alt-text`, sa note en `attrib` et un `graphic` qui nomme son fichier ; une ressource tableau devient une `table-wrap` avec un tableau XHTML, sa légende, son texte alternatif et sa note en `table-wrap-foot`. Un `:ref` vers une figure, un tableau, une section ou une formule devient un `xref` du type correspondant. Les diagrammes et les partitions sont écrits sous forme de texte source, avec un avertissement `resourceUnsupported` : exportez-les en images pour obtenir un graphique.
+
+Les fichiers des figures sont écrits à côté du XML, aux chemins que nomment ses `xlink:href` (sous `assetDir` s’il est défini). `figureFormat: 'png'` ou `'tiff'` dessine chaque image dans ce format (la ligne de commande dessine un SVG à 300 dpi) ; `original` garde le fichier tel que le livre le possède. PubMed Central n’accepte pas le SVG : le profil `pmc` écrit donc du PNG, sauf indication contraire. Une image qui ne peut pas être dessinée est conservée avec un avertissement `figureFormatKept`, et une figure dont le fichier manque est signalée par `figureMissing`.
+
+## Vérifications
+
+Chaque fichier produit par le générateur est vérifié de nouveau à partir de son XML ; un fichier JATS écrit ailleurs se vérifie de la même façon avec `jatsChecks(xml, profile)` :
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Ce qu’il signale</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>xmlInvalid</code></td><td>Un XML mal formé, un identifiant donné deux fois, ou un <code>xref</code> qui pointe vers un identifiant que rien ne porte.</td></tr>
+    <tr><td><code>missingAltText</code></td><td>Un graphique sans <code>alt-text</code>.</td></tr>
+    <tr><td><code>mathTexOnly</code>, <code>mathUnavailable</code></td><td>Des formules écrites en TeX sans MathML.</td></tr>
+    <tr><td><code>referenceUnstructured</code>, <code>citationsUnformatted</code></td><td>Une référence sans <code>element-citation</code> complète ; des citations mixtes écrites sans le moteur de citations.</td></tr>
+    <tr><td><code>refUnresolved</code></td><td>Un <code>:ref</code> vers un identifiant absent de l’article, écrit sous forme de texte.</td></tr>
+    <tr><td><code>figureMissing</code>, <code>figureFormatKept</code>, <code>resourceUnsupported</code>, <code>blockUnsupported</code></td><td>Une figure sans fichier, une image conservée dans son format, une ressource ou un bloc (une partition, une page de bande dessinée) sans équivalent JATS.</td></tr>
+    <tr><td><code>noArticleMetadata</code>, <code>articleMetadata</code></td><td>Aucune clé <code>article</code> (le front est écrit à partir de <code>title</code> et <code>author</code> seuls), ou un problème dans celle-ci (voir <a href="#vérifications-et-avertissement">Vérifications et avertissement</a>).</td></tr>
+    <tr><td><code>missingTitle</code>, <code>missingIssn</code>, <code>missingAbstract</code></td><td>Ce que le jeu de balises exige et que l’article ne fournit pas.</td></tr>
+    <tr><td><code>pmcRule</code></td><td>Avec le profil <code>pmc</code> : pas d’<code>article-type</code>, pas de <code>pub-date</code>, pas de licence, pas de DOI, un graphique qui n’est ni TIFF, ni JPEG, ni PNG, ni EPS, une affiliation sans pays, un contributeur sans nom et prénoms, une revue sans ISSN.</td></tr>
+    <tr><td><code>scieloRule</code></td><td>Avec le profil <code>scielo</code> : une affiliation sans son texte d’origine, le nom de son organisme ou un pays avec son code ISO ; une référence qui n’a pas à la fois <code>mixed-citation</code> et <code>element-citation</code>.</td></tr>
+  </tbody>
+</table>
+
+Les règles PMC et SciELO ne forment qu’une partie de ce que vérifient ces services : celles qu’un compositeur peut enfreindre. Elles ne remplacent ni la validation contre la DTD ni l’outil de vérification de PubMed Central (voir [Valider avant le dépôt](#valider-avant-le-dépôt)).
+
+## Paquets et dépôt Crossref
+
+`jatsPackage(result, { kind, name, pdf })` rassemble l’article dans un seul zip :
+
+- **`zip`** : le XML et ses figures, aux chemins que nomme le XML.
+- **`pmc`** : le paquet à plat de PubMed Central : `name.xml`, `name.pdf` et les figures côte à côte, les renvois du XML vers les figures réécrits en simples noms de fichier.
+- **`meca`** : un paquet NISO MECA : un `manifest.xml` qui nomme chaque élément selon son rôle (métadonnées de l’article, manuscrit, figure) et les fichiers sous `content/`.
+
+Chaque entrée porte la même date fixe, si bien qu’un même article donne les mêmes octets.
+
+`crossrefDeposit(article, options)` écrit le dépôt Crossref (schéma 5.3.1) du DOI de l’article : la revue, le numéro et l’article avec ses titres, les auteurs avec leurs identifiants ORCID et les affiliations avec leurs identifiants ROR, le résumé en `jats:abstract`, les dates, les pages, le financement (`fr:program`), la licence (`ai:program`), le DOI avec sa page d’accueil et les références. Il lui faut le nom et l’adresse électronique du déposant, le registrant et l’adresse de la page d’accueil (`resourceUrl`). Postext ne dépose rien : téléversez vous-même le fichier sur Crossref, par son formulaire de dépôt en ligne ou son API de dépôt, avec vos propres identifiants.
+
+## Depuis le code
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import 'postext-citeproc/register'; // the printed form of each reference
+import { jatsDocument, jatsPackage, crossrefDeposit } from 'postext/jats';
+
+const markdown = await readFile('article.md', 'utf8');
+const result = await jatsDocument({
+  chapters: [{ id: 'article', markdown }],
+  config,                                   // the book's PostextConfig
+  resources,                                // its Resource[]
+  resourceBytes: (fileId) => files.get(fileId),
+  jats: { tagSet: 'publishing', version: '1.4', profile: 'pmc', figureFormat: 'png' },
+});
+
+for (const w of result.warnings) console.warn(w.code, w.message, w.path ?? '');
+await writeFile('article.xml', result.xml);
+for (const asset of result.assets) await writeFile(asset.path, asset.bytes);
+
+await writeFile('article.zip', jatsPackage(result, { kind: 'pmc', name: 'jmfe-2026-0181', pdf: pdfBytes }));
+await writeFile('deposit.xml', crossrefDeposit(result.article, {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  resourceUrl: 'https://journal.example.org/articles/0181',
+  references: result.references,
+  abstract: result.abstract,
+}));
+```
+
+`jatsDocument(options)` renvoie `{ xml, assets, warnings, article, references, abstract, settings }`. `assets` contient le chemin, les octets et le type de média de chaque figure. `article` correspond aux métadonnées telles qu’elles ont été lues, `references` aux ouvrages cités en CSL-JSON, `abstract` aux paragraphes du résumé en texte brut (ce qu’attend le dépôt Crossref), et `settings` aux réglages avec leurs valeurs par défaut remplies. Pour écrire les figures en PNG ou TIFF à partir de fichiers SVG ou JPEG, passez `rasterize(bytes, format, width?, height?)`, qui renvoie des pixels RGBA ; sans elle, les fichiers sont gardés tels quels. `jatsChecks(xml, profile)` vérifie n’importe quel fichier JATS, et `jatsDoctype(tagSet, version)` renvoie les identifiants public et système de la DTD d’un jeu de balises.
+
+## Depuis la ligne de commande
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" \
+  --depositor-email doi@example.org --registrant "Example Field Press"
+postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc
+```
+
+`postext jats` accepte `--tag-set`, `--jats-version`, `--profile`, `--math`, `--references`, `--figures` et `--package`, ajoute le PDF composé avec `--with-pdf`, et écrit le dépôt Crossref avec `--crossref FICHIER`. `postext build` écrit le JATS à côté de ses autres sorties avec `--jats FICHIER` et les mêmes options préfixées par `--jats-`. Chaque avertissement du générateur est signalé sous la forme `jats.<code>`. Voir [Ligne de commande › jats](/fr/docs/command-line#jats).
+
+Dans le Sandbox :
+
+- **Métadonnées de l'article…**, dans l’en-tête du panneau Texte, modifie dans un formulaire le bloc `article` de l’en-tête du chapitre actif : revue, numéro et pages, DOI, dates, licence, copyright, mots-clés, résumé, auteurs (l’ORCID iD vérifié pendant la saisie, e-mail, auteur correspondant, affiliations, rôles CRediT), affiliations avec leur identifiant ROR, et financement. **Enregistrer** reste bloqué tant qu’un champ n’est pas valide, et ne réécrit que le bloc `article:`, en une seule étape d’annulation. Le formulaire ne s’ouvre pas tant que l’en-tête contient une erreur YAML.
+- **Exporter en JATS…**, dans le menu ⋯ d’un livre du panneau Livres, écrit le livre à partir de son texte et des métadonnées d’article de son premier chapitre. Il demande l’édition, le jeu de balises, la version de JATS, le profil (Aucun, PMC ou SciELO), les formules, les références et les figures, ainsi que la sortie : JATS XML (un `.xml`, ou un `.zip` avec ses figures), un paquet PMC avec le PDF, un paquet MECA ou le XML de dépôt Crossref. Le dépôt Crossref exige le DOI de l’article et demande le nom et l’e-mail du déposant, le titulaire et l’URL de la page de l’article, que le Sandbox mémorise pour chaque livre. **Vérifier et créer** lance les [vérifications](#vérifications) et regroupe les avertissements (structure du XML, métadonnées de l’article, règles PMC, règles SciELO, figures et tableaux, références, formules) ; **Télécharger** est une étape distincte, qu’aucun avertissement ne bloque. Pour PMC, les figures laissées **Telles quelles** partent en PNG.
+
+Un agent fait de même avec `sandbox_export` et `format: "jats"` (voir [WebMCP](/fr/docs/webmcp)).
+
+## Valider avant le dépôt
+
+Les vérifications de Postext repèrent ce que le générateur peut mal faire, mais les services de dépôt valident avec leurs propres outils. Avant d’envoyer un fichier :
+
+1. **Validez contre la DTD.** Téléchargez la DTD du jeu de balises avec MathML 3 depuis le [site JATS de la NLM](https://jats.nlm.nih.gov) (par exemple le zip Journal Publishing 1.4) et lancez `xmllint`, fourni avec libxml2 :
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" article.xml
+   ```
+
+   L’absence de sortie signifie que le fichier est valide. Les tests de Postext valident ainsi un article de test dans chaque jeu de balises et dans les deux versions.
+2. **Passez le Style Checker de PubMed Central** pour un dépôt PMC. C’est un service en ligne (avec l’Article Previewer à côté) : téléversez le XML, lisez son rapport, corrigez et recommencez. Postext ne l’exécute pas.
+3. **Pour SciELO**, vérifiez le fichier avec les outils SciELO PS qu’utilise la coordination de votre revue.
+4. **Pour Crossref**, le formulaire de dépôt signale les erreurs de schéma au téléversement ; corrigez et téléversez de nouveau.
+
+## Limites
+
+- **Articles uniquement.** BITS, le format frère de JATS pour les livres, n’est pas encore pris en charge.
+- **Pas de réseau.** Postext ne dépose rien nulle part et ne télécharge rien ; les outils de vérification des services s’exécutent sur leurs sites.
+- **Les numéros de figure suivent le livre.** Le `label` d’une figure ou d’un tableau est le numéro qu’imprime le livre, issu du `numberingTemplate` de son type de ressource. Par défaut, la numérotation se fait par chapitre (*Figure 1.2*) ; pour un article, réglez les types figure et tableau sur `numberingTemplate: '{n}'` avec `resetOn: 'never'` pour obtenir *Figure 1, 2, 3* à l’impression comme en JATS (voir [Numérotation et renvois](/fr/docs/configuration-resources#numérotation-et-renvois)).
+- **Certains contenus n’ont pas d’équivalent JATS** : les diagrammes et les partitions sont écrits sous forme de texte source, les pages de bande dessinée et les partitions dans le texte sont omises, chacun avec un avertissement.

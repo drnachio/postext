@@ -3,6 +3,7 @@ import { withDigits } from '../numerals/arabicNumerals.js';
 import type { VDTPage } from '../vdt.js';
 import { formatCounter, formatNumeral, hanInformalStyle } from '../numerals/numbering.js';
 import { metadataText } from '../parse/frontmatter.js';
+import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder } from '../article/placeholders.js';
 import {
   resolvePlaceholders as legacyResolvePlaceholders,
   attrPlaceholderKey,
@@ -148,6 +149,9 @@ export interface DesignPlaceholderContext {
    *  for `{attr.<key>}` in its template's decoration and running heads
    *  (#855). They win over the chapter heading's. */
   pageAttrs?: Record<string, string>;
+  /** The document language, for the article dates (`{received}`…); a
+   *  heading context falls back to `heading.locale`. */
+  locale?: string;
 }
 
 const HEADER_FOOTER_PLACEHOLDERS = new Set([
@@ -164,6 +168,8 @@ const HEADER_FOOTER_PLACEHOLDERS = new Set([
   'chapterNumberAtTop',
   'partTitle',
   'partNumber',
+  // The article metadata (#1964): `{authors}`, `{doi}`, `{received}`…
+  ...ARTICLE_PLACEHOLDER_NAMES,
 ]);
 
 /** What the decoration of a composed page reads (#984): the running head's
@@ -194,6 +200,7 @@ const HEADING_PLACEHOLDERS = new Set([
   'numberOrdinalWords',
   'numberOrdinalWordsLower',
   'numberHan',
+  ...ARTICLE_PLACEHOLDER_NAMES,
 ]);
 
 export function allowedPlaceholdersFor(kind: DesignContextKind): Set<string> {
@@ -285,7 +292,7 @@ function resolveHeadingName(name: string, ctx: DesignPlaceholderContext): string
     case 'publishDate':
       return metadataText(ctx.metadata.publishDate) ?? '';
     default:
-      return '';
+      return isArticlePlaceholder(name) ? articlePlaceholderText(name, ctx.metadata, ctx.locale ?? h?.locale) : '';
   }
 }
 
@@ -314,6 +321,7 @@ export function resolveDesignPlaceholders(
       bookTotalPages: ctx.bookTotalPages,
       marksFor: ctx.marksFor,
       numerals: ctx.numerals,
+      ...(ctx.locale !== undefined ? { locale: ctx.locale } : {}),
       ...(ctx.headingNumber !== undefined ? { headingNumber: ctx.headingNumber } : {}),
       ...(ctx.headingNumberByFrame ? { headingNumberByFrame: ctx.headingNumberByFrame } : {}),
     };

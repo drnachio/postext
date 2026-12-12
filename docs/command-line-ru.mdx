@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ru',
   lastUpdated: '2026-12-12',
   readingTime: '14 мин',
-  order: 57,
+  order: 58,
   plainSummary: "Эта страница поможет тем, кто хочет собирать книги в Postext из терминала, сборочного конвейера или с помощью ИИ-агента, не открывая браузер. Вы скачиваете один автономный исполняемый файл для своей системы — никаких дополнительных библиотек и сред выполнения устанавливать не нужно. Передайте ему пакет книги, папку проекта или обычные файлы Markdown, и он подготовит типографский PDF, веб-страницы HTML, электронную книгу EPUB, изображения страниц, документ Word или пакет InDesign. Утилита также проверяет вёрстку и допечатные параметры, объединяет главы и упаковывает проекты. Скрипты, системы CI, а также программы на Python и Rust могут управлять каждой командой через структурированный вывод в JSON.",
 };
 
@@ -140,6 +140,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>docx</code></td><td>Экспортирует главы в Word в одном из трёх режимов: <code>semantic</code> (чистое содержание в базовых стилях Word), <code>formatted</code> (редактируемый текст с оформлением книги) или <code>facsimile</code> (каждая строка в закреплённом текстовом поле).</td></tr>
     <tr><td><code>idml</code></td><td>Выгружает свёрстанные страницы пакетом InDesign Markup (IDML) для доработки в Adobe InDesign.</td></tr>
     <tr><td><code>import-docx</code></td><td>Возвращает правки из экспортированного файла Word обратно в книгу либо превращает любой другой документ Word в новую книгу (папку или <code>.postext</code>).</td></tr>
+    <tr><td><code>jats</code></td><td>Записывает журнальную статью в JATS XML вместе с рисунками, при желании упаковывая её для PubMed Central или в пакет MECA, и файл её депонирования в Crossref.</td></tr>
     <tr><td><code>import-idml</code></td><td>Преобразует файл InDesign IDML или zip-архив пакета InDesign в новую книгу (папку или <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Извлекает всё оформление книги или выбранные группы настроек в отдельный файл дизайна <code>.postext</code> без глав.</td></tr>
     <tr><td><code>join</code></td><td>Присоединяет к существующей книге главы из других архивов <code>.postext</code> (частей книги, подготовленных отдельно) и файлов Markdown, расставляя каждую на своё место.</td></tr>
@@ -287,6 +288,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Элементы, которые IDML не может передать с полной точностью (например, знаки акцента в вертикальном наборе или скруглённые рамки таблиц), помечаются предупреждением `idml.*`. За экспорт отвечает пакет `postext-idml` — см. [Использование из кода › Пакеты InDesign](/ru/docs/configuration-programmatic-usage#пакеты-indesign-postext-idml). В `build` используйте `--idml FILE` вместе с `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` и `--idml-fonts`.
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+Команда `jats` записывает книгу как одну журнальную статью в JATS XML (NISO Z39.96) по её Markdown и ключу `article` во front matter (начиная с postext 1.126; см. [Журнальные статьи и JATS](/ru/docs/journal-articles)). Рисунки записываются рядом с XML по путям, которые он называет.
+
+- `--tag-set publishing|archiving|authoring`: набор тегов JATS (по умолчанию `publishing`).
+- `--jats-version 1.4|1.3`: версия JATS (по умолчанию `1.4`).
+- `--profile none|pmc|scielo`: дополнительно проверить правила PubMed Central или SciELO. `pmc` записывает рисунки в PNG, если `--figures` не задаёт иное. Здесь `--profile` — профиль JATS, а не профиль ICC.
+- `--math mathml+tex|mathml|tex`: формулы в MathML и TeX рядом в `<alternatives>` (по умолчанию) или в одном из них.
+- `--references both|element|mixed`: каждая ссылка структурированной (`element-citation`), в том виде, как её печатает библиографический стиль (`mixed-citation`), или в обоих (по умолчанию).
+- `--figures original|png|tiff`: файлы рисунков в том виде, как их хранит книга (по умолчанию), или отрисованные в PNG или TIFF.
+- `--package zip|pmc|meca`: упаковать XML, его рисунки и PDF в zip, плоский пакет PubMed Central или пакет NISO MECA; тогда `-o` называет `.zip`.
+- `--with-pdf`: сверстать книгу и добавить её PDF рядом с XML или в пакет.
+- `--crossref FILE`: дополнительно записать файл депонирования Crossref (схема 5.3.1) для DOI статьи, с `--depositor-name`, `--depositor-email`, `--registrant` и необязательным `--resource-url` (целевая страница; по умолчанию `https://doi.org/<doi>`). Ничего не отправляется: загрузите файл в Crossref сами.
+
+Каждое предупреждение генератора и его проверок выводится как `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` — ошибка), в том числе с `--json`. Перед депонированием проверьте файл по DTD с помощью `xmllint` и запустите Style Checker PubMed Central (см. [Валидация перед депонированием](/ru/docs/journal-articles#валидация-перед-депонированием)). В `build` используйте `--jats FILE` вместе с `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` и `--jats-package` (он упаковывает `--pdf`, записанный в том же запуске).
+
 ### import-idml
 
 ```bash
@@ -385,7 +408,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-Команда `build` верстает книгу за один проход и записывает сразу все запрошенные форматы (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`) с поддержкой флагов соответствующих команд. С параметром `--watch` процесс остаётся в памяти вместе со шрифтами и движком: при каждом сохранении главы, конфигурации или иллюстрации книга мгновенно перевёрстывается (для отдельной главы это обычно доли секунды) и выходные файлы обновляются. Если правка внесла ошибку, команда выведет сообщение, оставив последние исправные файлы нетронутыми.
+Команда `build` верстает книгу за один проход и записывает сразу все запрошенные форматы (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`) с поддержкой флагов соответствующих команд. С параметром `--watch` процесс остаётся в памяти вместе со шрифтами и движком: при каждом сохранении главы, конфигурации или иллюстрации книга мгновенно перевёрстывается (для отдельной главы это обычно доли секунды) и выходные файлы обновляются. Если правка внесла ошибку, команда выведет сообщение, оставив последние исправные файлы нетронутыми.
 
 ## Параметры для любой книги
 

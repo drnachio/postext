@@ -52,8 +52,13 @@ import type { LayoutService } from '../worker/LayoutService.js';
 import { compiledBookCover, declareFaces } from './compileCover.js';
 import { printedFrontCover } from '../cover/printedCover.js';
 import { compiledEdition } from './edition.js';
+import type { JatsWarning } from 'postext/jats';
+import { compileJats } from './jats/compileJats.js';
+import type { JatsCompileOptions } from './jats/jatsOptions.js';
 
-export type CompiledFormat = 'pdf' | 'html' | 'epub';
+/** `jats`: a journal article in JATS XML, or a package or deposit of it
+ *  (#1964), as `CompileRequest.jats` asks. */
+export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats';
 
 export interface CompileRequest {
   projectId: string;
@@ -68,6 +73,8 @@ export interface CompileRequest {
   epubLayout: EpubLayout;
   /** Where catalogue output profiles are fetched from (absolute). */
   profileBaseUrl: string;
+  /** What a `jats` compilation writes. */
+  jats?: JatsCompileOptions;
 }
 
 /** Where a compilation stands: the chapters paginated, the chapters laid
@@ -93,6 +100,8 @@ export interface CompiledBook {
   epubNotices?: EpubNotice[];
   /** A PDF's font checks (the Checks panel's, for the book open). */
   fontChecks?: PdfFontCheck[];
+  /** A JATS file's warnings: the writer's and its checks' (#1964). */
+  jatsWarnings?: JatsWarning[];
 }
 
 /** What the compilation asks of the page. */
@@ -127,6 +136,21 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
   // As the book is opened (`applyRecord`): its configuration with the
   // resource types filled in, the hyphenation fallback of the interface.
   const config = withDefaultResourceTypes(edition.content.config, request.uiLocale);
+  if (request.format === 'jats') {
+    // Written from the Markdown; laid out only for the PMC package's PDF.
+    const jats = request.jats ?? { settings: {}, output: 'xml' as const };
+    const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+    const out = await compileJats({
+      chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: jats,
+      baseName: compiledBaseName(title), rasterizeSvg: host.rasterizeSvg,
+      pdf: async () => (await compileBook({ ...request, format: 'pdf' }, host)).bytes,
+      onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
+    });
+    return {
+      bytes: out.bytes, fileName: out.fileName, mime: out.mime, pages: 0, locale: edition.locale,
+      warnings: [], jatsWarnings: out.result.warnings,
+    };
+  }
   // A book with conditions is built for the format's output (#1960).
   const effective = withConditionsOutput(withHyphenationLocale(config, request.uiLocale), request.format);
   // This worker's registry, the compiled book's alone (see above).

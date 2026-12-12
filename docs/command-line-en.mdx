@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'en',
   lastUpdated: '2026-12-12',
   readingTime: '14 min',
-  order: 57,
+  order: 58,
   plainSummary: "This page is for anyone who wants to build Postext books from a terminal, build pipeline, or coding agent instead of the browser. You download one self-contained executable for your computer with no extra runtimes or libraries to install. Give it a book bundle, a project folder, or plain Markdown files, and it produces print-ready PDFs, HTML pages, EPUB e-books, page images, Word documents, or InDesign packages. It can also run preflight checks, merge chapters, and pack or unpack book folders. Scripts, CI pipelines, Python, and Rust programs can drive every command through structured JSON output.",
 };
 
@@ -139,6 +139,7 @@ You can also pass `--config` alongside a `.postext` bundle or book folder to mer
     <tr><td><code>images</code></td><td>Renders every page — or a selected page range — into an output directory.</td></tr>
     <tr><td><code>docx</code></td><td>Exports chapters to Word in one of three modes: <code>semantic</code> (content only in clean Word styles), <code>formatted</code> (editable text carrying your book design), or <code>facsimile</code> (every line placed in a fixed text box).</td></tr>
     <tr><td><code>idml</code></td><td>Exports laid-out pages as an InDesign Markup (IDML) package for finishing in Adobe InDesign.</td></tr>
+    <tr><td><code>jats</code></td><td>Writes a journal article as JATS XML with its figures, optionally packed for PubMed Central or as a MECA package, and its Crossref deposit.</td></tr>
     <tr><td><code>import-docx</code></td><td>Merges edits from an exported Word file back into an existing book, or converts any other Word document into a new book (folder or <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Imports an InDesign IDML file or zipped InDesign package into a new book (folder or <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extracts all or selected groups of a book's visual design into a chapterless design <code>.postext</code> file.</td></tr>
@@ -287,6 +288,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Anything IDML cannot represent identically (such as vertical emphasis dots or rounded table frames) emits an `idml.*` warning. Powered by `postext-idml` — see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml). Under `build`, use `--idml FILE` with `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text`, and `--idml-fonts`.
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats` writes the book as one journal article in JATS XML (NISO Z39.96), from its Markdown and the `article` key of its front matter (since postext 1.126; see [Journal articles and JATS](/en/docs/journal-articles)). The figures are written beside the XML at the paths it names.
+
+- `--tag-set publishing|archiving|authoring`: the JATS tag set (default `publishing`).
+- `--jats-version 1.4|1.3`: the JATS version (default `1.4`).
+- `--profile none|pmc|scielo`: also check PubMed Central's or SciELO's rules. `pmc` writes figures as PNG unless `--figures` says otherwise. Here `--profile` is the JATS profile, not an ICC profile.
+- `--math mathml+tex|mathml|tex`: formulas as MathML and TeX side by side in `<alternatives>` (default), or one of them.
+- `--references both|element|mixed`: each reference structured (`element-citation`), as the citation style prints it (`mixed-citation`), or both (default).
+- `--figures original|png|tiff`: figure files as the book keeps them (default), or drawn as PNG or TIFF.
+- `--package zip|pmc|meca`: pack the XML, its figures and the PDF into a zip, PubMed Central's flat package or a NISO MECA package; `-o` then names the `.zip`.
+- `--with-pdf`: lay the book out and add its PDF beside the XML or in the package.
+- `--crossref FILE`: also write the Crossref deposit (schema 5.3.1) of the article's DOI, with `--depositor-name`, `--depositor-email`, `--registrant` and optionally `--resource-url` (the landing page; default `https://doi.org/<doi>`). Nothing is sent: upload the file to Crossref yourself.
+
+Each warning of the writer and its checks is reported as `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` is an error), also under `--json`. Validate the file against the DTD with `xmllint` and run PubMed Central's Style Checker before a deposit (see [Validating before you deposit](/en/docs/journal-articles#validating-before-you-deposit)). Under `build`, use `--jats FILE` with `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` and `--jats-package` (which packs the `--pdf` written in the same run).
+
 ### import-idml
 
 ```bash
@@ -385,7 +408,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` performs a single layout pass and writes every requested output (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`) using each subcommand's normal flags. Add `--watch` to keep the engine and fonts warm in memory: every time you save a chapter, config file, or image, `postext` re-lays out and rewrites your outputs — typically in a fraction of a second for a single chapter. If a save introduces an error, the CLI reports it and leaves your last good output files untouched.
+`build` performs a single layout pass and writes every requested output (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`) using each subcommand's normal flags. Add `--watch` to keep the engine and fonts warm in memory: every time you save a chapter, config file, or image, `postext` re-lays out and rewrites your outputs — typically in a fraction of a second for a single chapter. If a save introduces an error, the CLI reports it and leaves your last good output files untouched.
 
 ## Options for every book
 

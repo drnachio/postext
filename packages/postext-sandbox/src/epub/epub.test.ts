@@ -70,6 +70,30 @@ describe('EPUB metadata', () => {
     expect(meta.date).toBeUndefined();
   });
 
+  it('reads a journal article\'s metadata (#1964)', () => {
+    const meta = epubMetadataOf({
+      title: 'Bees in winter',
+      article: {
+        doi: 'https://doi.org/10.5555/apic.2026.012',
+        dates: { published: '2026-06-01' },
+        license: { type: 'CC-BY-4.0' },
+        abstract: 'Bees cluster.',
+        keywords: ['bees', 'winter'],
+        journal: { title: 'J Apic', publisher: 'Apiary Press' },
+        authors: [{ name: 'Ana Ruiz' }, { name: { given: 'Luis', family: 'Pérez' } }],
+      },
+    } as DocumentMetadata, {} as PostextConfig, { kind: 'project', id: 'p1' }, 'en');
+    expect(meta).toMatchObject({
+      creators: ['Ana Ruiz', 'Luis Pérez'],
+      identifier: 'doi:10.5555/apic.2026.012',
+      date: '2026-06-01',
+      rights: 'CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/',
+      description: 'Bees cluster.',
+      subjects: ['bees', 'winter'],
+      publisher: 'Apiary Press',
+    });
+  });
+
   it('keeps one identifier per book and language', () => {
     expect(sandboxBookIdentifier({ kind: 'preset', id: 'guide', locale: 'en' })).toBe(sandboxBookIdentifier({ kind: 'preset', id: 'guide', locale: 'en' }));
     expect(sandboxBookIdentifier({ kind: 'preset', id: 'guide', locale: 'en' })).not.toBe(sandboxBookIdentifier({ kind: 'preset', id: 'guide', locale: 'es' }));

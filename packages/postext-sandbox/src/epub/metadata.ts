@@ -1,7 +1,7 @@
 // The package metadata of the Sandbox's EPUB: the book's front matter,
 // its configured language and a stable identifier per book.
 
-import { canonicalLocaleTag, metadataText, type DocumentMetadata, type PostextConfig } from 'postext';
+import { authorText, canonicalLocaleTag, metadataText, readArticle, type DocumentMetadata, type PostextConfig } from 'postext';
 import { listingKeywords } from 'postext/production';
 import { uuidV5, type EpubMetadata } from 'postext-epub';
 
@@ -53,7 +53,10 @@ export function sandboxBookIdentifier(identity: EpubBookIdentity): string {
 /** The package metadata from the book's front matter (`title`,
  *  `subtitle`, `author`, `publishDate` or `date`, `isbn` or `identifier`,
  *  `publisher`, `rights`, `description`, `keywords`), its configured language and the
- *  book it is. */
+ *  book it is. A journal article's `article` key (#1964) gives the
+ *  authors, and what the plain keys leave out: the DOI as identifier, the
+ *  publication date, the licence, the abstract, the keywords and the
+ *  journal's publisher. */
 export function epubMetadataOf(
   frontMatter: DocumentMetadata,
   config: PostextConfig,
@@ -61,15 +64,19 @@ export function epubMetadataOf(
   uiLocale: string,
 ): EpubMetadata {
   const fm = frontMatter as Record<string, unknown>;
-  const title = textOf(fm.title) ?? identity?.name?.trim() ?? 'Untitled';
-  const identifier = textOf(fm.isbn) ?? textOf(fm.identifier) ?? (identity ? sandboxBookIdentifier(identity) : undefined);
-  const date = isoDateOf(fm.publishDate ?? fm.date);
+  const { article } = readArticle(fm);
+  const title = textOf(fm.title) ?? article?.title ?? identity?.name?.trim() ?? 'Untitled';
+  const doi = article?.doi ? `doi:${article.doi}` : undefined;
+  const identifier = textOf(fm.isbn) ?? textOf(fm.identifier) ?? doi ?? (identity ? sandboxBookIdentifier(identity) : undefined);
+  const date = article?.dates.published ?? isoDateOf(fm.publishDate ?? fm.date);
   const subtitle = textOf(fm.subtitle);
-  const publisher = textOf(fm.publisher);
-  const rights = textOf(fm.rights) ?? textOf(fm.copyright) ?? textOf(fm.license);
-  const description = textOf(fm.description) ?? textOf(fm.abstract);
-  const creators = creatorsOf(fm.author ?? fm.authors);
-  const subjects = listingKeywords(frontMatter);
+  const publisher = textOf(fm.publisher) ?? article?.journal?.publisher;
+  const licence = article?.license ? article.license.statement ?? [article.license.type, article.license.url].filter(Boolean).join(', ') : undefined;
+  const rights = textOf(fm.rights) ?? (licence || undefined) ?? article?.copyright?.statement ?? textOf(fm.copyright) ?? textOf(fm.license);
+  const description = textOf(fm.description) ?? textOf(fm.abstract) ?? article?.abstract;
+  const creators = article?.authors.length ? article.authors.map(authorText) : creatorsOf(fm.author ?? fm.authors);
+  const listed = listingKeywords(frontMatter);
+  const subjects = listed.length > 0 ? listed : article?.keywords ?? [];
   return {
     title,
     language: bookLanguageOf(config, uiLocale),

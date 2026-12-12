@@ -95,6 +95,49 @@ only drops the print master). It does **not** check `kind`, `typeId` against
 - **Only the first chapter's YAML front matter** (`title`, `subtitle`, `author`,
   `publishDate`) counts: it feeds `{title}`/`{subtitle}`/`{author}` in designs.
   Front matter in later chapters is ignored (with a warning).
+- **Journal articles** (postext ≥ 1.126): the first chapter's front matter
+  also takes an `article` key, structured metadata read by the title block
+  placeholders, the PDF XMP (under PDF/A), the EPUB package, the HTML
+  `citation_*` tags and the JATS writer:
+
+  ```yaml
+  article:
+    type: research-article          # JATS @article-type
+    journal: { title: …, abbrev: …, issn: { print: 2049-3630, electronic: … }, publisher: …, ids: { nlm-ta: … } }
+    volume: 12
+    issue: 3
+    fpage: 181                       # or elocation: e0181 (article number)
+    lpage: 190
+    doi: 10.5555/jmfe.2026.0181
+    dates: { received: 2026-01-14, revised: …, accepted: …, published: 2026-04-08 }
+    license: { type: CC-BY-4.0 }     # url filled in for CC ids; statement optional
+    copyright: { holder: The Authors, year: 2026 }
+    keywords: [ … ]
+    subjects: [Research Article]
+    funding: [ { funder: …, funderId: 10.13039/…, award: …, recipients: [1] } ]
+    authors:
+      - name: { given: Ana, family: Ruiz }   # or "Ana Ruiz" / "Ruiz, Ana"; collab: for a group
+        orcid: 0000-0002-1825-0097           # checksum checked
+        affiliations: [a1]
+        corresponding: true
+        email: ana.ruiz@example.org
+        roles: [conceptualization, writing-original-draft]   # the 14 CRediT roles, kebab case
+    affiliations:
+      - { id: a1, department: …, institution: …, city: …, country: ES, ror: https://ror.org/… }
+    translations: { es: { title: …, abstract: …, keywords: [ … ] } }
+  ```
+
+  Bad ORCID/ISSN check digits, DOI shape, unknown CRediT roles, undeclared
+  affiliation ids, non-ISO dates, e-mail and ROR shape are reported as the
+  `articleMetadata` warning (`postext check`). Placeholders: `{authors}`
+  (raised affiliation numbers and `*` generated), `{affiliations}`,
+  `{correspondence}`, `{doi}`, `{doiUrl}`, `{journal}`, `{journalAbbrev}`,
+  `{volume}`, `{issue}`, `{pages}`, `{citation}`, `{received}`, `{accepted}`,
+  `{published}`, `{license}`, `{keywords}`, `{articleType}`. The article's
+  parts are containers: `:::abstract` (`lang=` for a translation),
+  `:::acknowledgments`, `:::data-availability`, `:::conflict`,
+  `:::supplementary{href="…" title="…"}`. Docs:
+  https://postext.dev/en/docs/journal-articles.
 - Split a single source at every H1 (anything before the first H1 stays in
   chapter 1; a `:::part` fence right above an H1 travels with it).
 - Book layout: cover (`00-cover.md`), front matter, contents (a chapter holding
@@ -457,7 +500,7 @@ embeds them with `::resource{id="…"}` (placement `here`).
   `apps/web/.env.local` and restart `pnpm dev`; the presets appear under
   *Sample books* in the Books panel (dev only). Allowed file extensions: json md svg png jpg jpeg
   webp gif pdf otf ttf woff2.
-- **In a repository** (postext ≥ 1.125): commit the unpacked project
+- **In a repository** (postext ≥ 1.126): commit the unpacked project
   (`preset.json`, `chapters/`, `resources/`, and `fonts/` only for files
   whose licence allows redistribution) and the CI workflow; leave out
   `source/`, `work/`, rendered pages and outputs (`out/`), and the font

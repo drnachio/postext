@@ -280,6 +280,7 @@ export const metadata = {
 - `{chapterTitleAtTop}`、`{chapterNumberAtTop}` — ページ最上部（天）の時点で有効な章のタイトルと番号。ページの途中から次の章が始まる組版で`{chapterTitle}`／`{chapterNumber}`と異なる値になります（下の[ページ上端の章](#ページ上端の章)を参照）。
 - `{partTitle}`、`{partNumber}` — 現在の部のタイトルと番号（現在のページまでに現れた最新の`:::part`ページ。部扉の直前に置かれる奇偶調整用の白ページは、すでにその部に含まれます）。最初の部より前のページでは空になります。
 - `{firstMark.<key>}`、`{lastMark.<key>}` — そのページ最初と最後の柱の見出し語（ガイドワード）。見出しレベル（`h1`〜`h6`）または段落スタイルから抽出します（下の[柱の見出し語：最初と最後のマーク](#柱の見出し語最初と最後のマーク)を参照）。
+- `{authors}`、`{affiliations}`、`{correspondence}`、`{doi}`、`{doiUrl}`、`{journal}`、`{journalAbbrev}`、`{volume}`、`{issue}`、`{pages}`、`{citation}`、`{received}`、`{accepted}`、`{published}`、`{license}`、`{keywords}`、`{articleType}` — フロントマターの`article`キーから読み取る学術論文のメタデータ。上付きの所属番号を伴う著者、番号付きの所属機関、書誌の1行（<em>J Mediterr Field Ecol 12(3): 181–190</em>）、文書の言語で書かれた日付などです。見出し、部扉、テンプレートページのデザインでも使えるので、タイトルブロックをデータから描けます。論文に書かれていない値は何も印刷しません（[タイトルブロック](/ja/docs/journal-articles#タイトルブロック)を参照）。
 
 #### 本全体のページ数
 

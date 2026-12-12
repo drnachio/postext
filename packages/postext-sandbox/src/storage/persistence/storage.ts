@@ -32,6 +32,8 @@ export const EPUB_LAYOUT_KEY = 'postext-sandbox-epub-layout';
 export const SCORM_LAYOUT_KEY = 'postext-sandbox-scorm-layout';
 export const SCORM_VERSION_KEY = 'postext-sandbox-scorm-version';
 export const SCORM_PICK_PREFIX = 'postext-sandbox-scorm-pick:';
+/** The JATS export dialog's choices, by project id (#1964). */
+export const JATS_EXPORT_PREFIX = 'postext-sandbox-jats-export:';
 export const SETTINGS_GROUP_KEY = 'postext-sandbox-settings-group';
 export const SETTINGS_HELP_MODE_KEY = 'postext-sandbox-settings-help';
 export const SETTINGS_SECTIONS_KEY = 'postext-sandbox-settings-sections';

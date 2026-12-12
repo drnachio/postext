@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'zh',
   lastUpdated: '2026-12-10',
   readingTime: '7分钟',
-  order: 56,
+  order: 57,
   plainSummary: "如果你手头已经有一部 PDF、Word、PowerPoint、EPUB、HTML 或 InDesign 格式的书稿或文档，大可不必在 Postext 中从零手工重建。只需为常用的 AI 编程智能体安装一个名为「技能」的小插件，它就能替你承担绝大部分迁移工作。这套技能会教会智能体如何把正文提取为规范的 Markdown，并按原书设计重建全套排版规则。本页将带你了解如何安装该技能、怎样向智能体下达移植任务，以及如何验收成品页面。文中的五分钟教程视频也演示了从头到尾的完整流程。",
 };
 
@@ -196,6 +196,7 @@ mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/postext https://github.com/drn
 - **版权决策始终交由你把关**。遇到授权状态不明的图片或字体，智能体会先征询你的意见再行复制。受限商业字体会被标记为 `redistributable: false`，打包导出时自动剔除。
 - **在关键处做到神形兼备**。移植追求的是在版心网格、字体体系、章首页、标注框、插图落位与整体分页节奏上忠实还原（每章总页数误差不超过一页），而非强求每一行的断字点分毫不差。
 - **为存放在 Git 中的图书配好流水线**。当图书位于代码仓库中时，智能体会在移植结束时附上一份 CI 工作流，并固定为它核对移植时所用的版本：每次推送都运行 `postext check --strict`，构建输出文件，并把 Pull Request 改动到的页面贴到该 Pull Request 上（见[持续集成](/zh/docs/integration-ci)）。
+- **期刊论文作为数据移植**。无论来源是稿件还是 JATS 文件，期刊论文移植时都会把作者、单位、期刊、DOI、日期和许可写进 `article` 前置元数据，而不是敲进标题区；提交之前，再用 `postext jats --profile pmc` 和 `xmllint` 按 JATS DTD 检查（见[期刊论文与JATS](/zh/docs/journal-articles)）。
 
 ## 所在位置
 

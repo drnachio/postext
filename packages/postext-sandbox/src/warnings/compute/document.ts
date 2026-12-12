@@ -1,7 +1,7 @@
 // Warnings on the whole document before layout: the engine's content
 // findings, hyphenation locales, running heads, frontmatter metadata and
 // maths that does not render (#1276: split out of compute.ts).
-import { type PostextConfig, type PostextContent, type Resource, anchorOutline, collectContentWarnings, type VDTDocument, type SvgFontFaceReport, resolveDebugConfig, parseMarkdownWithIssues, extractFrontmatter, matchHyphenationLocale, isUnhyphenatedLanguage, isMetadataPlaceholder, metadataText, type ResolvedDesignSlot, collectPlaceholderNames, isAllowedPlaceholder, resolveHeaderFooterConfig, resolveHeadingsConfig, resolveDesignSlot } from 'postext';
+import { type PostextConfig, type PostextContent, type Resource, anchorOutline, collectContentWarnings, type VDTDocument, type SvgFontFaceReport, resolveDebugConfig, parseMarkdownWithIssues, extractFrontmatter, matchHyphenationLocale, isUnhyphenatedLanguage, metadataPlaceholderText, type ResolvedDesignSlot, collectPlaceholderNames, isAllowedPlaceholder, resolveHeaderFooterConfig, resolveHeadingsConfig, resolveDesignSlot } from 'postext';
 import { getConfigFontFamilies, hasLatinEmphasis, getCustomFontFamily, missingUsedVariants, isRemovedCustomFontFamily, isKnownUnavailableGoogleFont } from '../../controls/fonts/fontLoader.js';
 import type { Warning, WarningPayload, WarningSlotKind } from '../types.js';
 import { collectHeadingHierarchyWarnings, collectConsecutiveHeadingsWarnings, collectHeadingDesignCutWarnings, collectDirectiveWarnings, collectContainerWarnings, collectChipOverlapWarnings, collectDesignTruncationWarnings } from './content.js';
@@ -252,9 +252,9 @@ function collectHeaderFooterWarnings(
   // chapter's front matter), then the text's own front matter.
   const metadata: Record<string, unknown> = doc?.metadata ?? { ...bookMetadata, ...frontmatterMetadata(markdown) };
   const hasMetadata = (name: string): boolean => {
-    if (!isMetadataPlaceholder(name)) return true;
-    const val = metadataText(metadata[name]);
-    return val !== undefined && val.length > 0;
+    // The article placeholders (`{doi}`, `{authors}`…) read the `article` key.
+    const val = metadataPlaceholderText(name, metadata);
+    return val === undefined || val.length > 0;
   };
 
   // Every design slot is validated against the engine allow-list for its

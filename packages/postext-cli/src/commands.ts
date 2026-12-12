@@ -182,6 +182,31 @@ export const COMMANDS: CommandSpec[] = [
     run: () => import('./commands/docx'),
   },
   {
+    name: 'jats',
+    summary: 'The book as a journal article in JATS XML',
+    usage: 'postext jats <input…> [-o article.xml] [--tag-set publishing|archiving|authoring] [--profile pmc|scielo] [--package zip|pmc|meca] [--with-pdf] [--crossref FILE]',
+    description: 'The article in JATS XML (NISO Z39.96) from the Markdown and the `article` front matter: journal and article metadata (authors with ORCID iDs and CRediT roles, affiliations with ROR ids, dates, licence, funding), sections, lists, figures and tables with their alt text, formulas as MathML with their TeX, footnotes, cross-references and the reference list both structured and as the citation style prints it. The figures are written beside the XML, or packed with it: --package zip, pmc (PubMed Central\'s flat package) or meca (NISO MECA). --profile checks PubMed Central\'s or SciELO\'s rules too. --crossref also writes the Crossref deposit (schema 5.3.1) of the article\'s DOI; nothing is sent.',
+    options: [
+      OUT,
+      { name: 'tag-set', kind: 'string', arg: 'publishing|archiving|authoring', help: 'JATS tag set (default publishing)' },
+      { name: 'jats-version', kind: 'string', arg: '1.4|1.3', help: 'JATS version (default 1.4)' },
+      { name: 'profile', kind: 'string', arg: 'none|pmc|scielo', help: 'Also check the rules of PubMed Central (pmc; figures as PNG) or SciELO (scielo)' },
+      { name: 'math', kind: 'string', arg: 'mathml+tex|mathml|tex', help: 'Formulas as MathML and TeX side by side (default), or one of them' },
+      { name: 'references', kind: 'string', arg: 'both|element|mixed', help: 'Each reference structured (element), as printed (mixed) or both (default)' },
+      { name: 'figures', kind: 'string', arg: 'original|png|tiff', help: 'Figure files as the book keeps them (default) or drawn as PNG or TIFF' },
+      { name: 'package', kind: 'string', arg: 'zip|pmc|meca', help: 'Pack the XML and its figures (and the PDF) into a zip, PubMed Central\'s package or a MECA package' },
+      { name: 'with-pdf', kind: 'boolean', help: 'Lay the book out and add its PDF beside the XML or in the package' },
+      { name: 'crossref', kind: 'string', arg: 'FILE', help: 'Also write the Crossref deposit XML here (needs --depositor-name, --depositor-email, --registrant)' },
+      { name: 'depositor-name', kind: 'string', arg: 'NAME', help: 'With --crossref: who deposits' },
+      { name: 'depositor-email', kind: 'string', arg: 'EMAIL', help: 'With --crossref: where Crossref answers' },
+      { name: 'registrant', kind: 'string', arg: 'NAME', help: 'With --crossref: the organisation the DOI is registered for' },
+      { name: 'resource-url', kind: 'string', arg: 'URL', help: 'With --crossref: the article\'s landing page (default https://doi.org/<doi>)' },
+    ],
+    examples: ['postext jats article/ -o article.xml', 'postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip', 'postext jats article.postext --crossref deposit.xml --depositor-name "Field Press" --depositor-email doi@example.org --registrant "Field Press"'],
+    canvas: true,
+    run: () => import('./commands/jats'),
+  },
+  {
     name: 'idml',
     summary: 'The laid-out pages as an InDesign package (IDML)',
     usage: 'postext idml <input…> [-o book.idml] [--images embed|link] [--lines keep|reflow] [--spreads facing|single] [--fonts]',
@@ -357,7 +382,7 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'build',
     summary: 'Lay out once and write several outputs; --watch rebuilds on change',
-    usage: 'postext build <input…> [--pdf F] [--html F] [--epub F] [--images DIR] [--docx F] [--idml F] [--watch]',
+    usage: 'postext build <input…> [--pdf F] [--html F] [--epub F] [--images DIR] [--docx F] [--idml F] [--jats F] [--watch]',
     options: [
       { name: 'pdf', kind: 'string', arg: 'FILE', help: 'Write the PDF here' },
       { name: 'html', kind: 'string', arg: 'PATH', help: 'Write the HTML here (.html file or folder)' },
@@ -372,6 +397,14 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'idml-text', kind: 'string', arg: 'thread|frames', help: 'With --idml: running text threaded through a frame per column (thread, default) or a frame per block (frames)' },
       { name: 'idml-spreads', kind: 'string', arg: 'facing|single', help: 'With --idml: facing spreads or one page to a spread, whatever the margins say' },
       { name: 'idml-fonts', kind: 'boolean', help: 'With --idml: write the font files beside the package, in Document fonts/' },
+      { name: 'jats', kind: 'string', arg: 'FILE', help: 'Write the article as JATS XML here (a .zip with --jats-package)' },
+      { name: 'jats-tag-set', kind: 'string', arg: 'publishing|archiving|authoring', help: 'With --jats: the tag set (default publishing)' },
+      { name: 'jats-version', kind: 'string', arg: '1.4|1.3', help: 'With --jats: the JATS version (default 1.4)' },
+      { name: 'jats-profile', kind: 'string', arg: 'none|pmc|scielo', help: 'With --jats: also check PubMed Central\'s or SciELO\'s rules' },
+      { name: 'jats-math', kind: 'string', arg: 'mathml+tex|mathml|tex', help: 'With --jats: formulas as MathML and TeX (default), or one of them' },
+      { name: 'jats-references', kind: 'string', arg: 'both|element|mixed', help: 'With --jats: references structured, as printed, or both (default)' },
+      { name: 'jats-figures', kind: 'string', arg: 'original|png|tiff', help: 'With --jats: figure files as kept (default) or drawn as PNG or TIFF' },
+      { name: 'jats-package', kind: 'string', arg: 'zip|pmc|meca', help: 'With --jats: pack the XML, its figures and the --pdf into a zip, PMC or MECA package' },
       { name: 'pages', short: 'p', kind: 'string', arg: 'LIST', help: `With --images: ${PAGES_HELP}` },
       { name: 'pattern', kind: 'string', arg: 'NAME', help: 'With --images: file name pattern (default "page-{n:03}")' },
       { name: 'jobs', short: 'j', kind: 'number', arg: 'N', help: 'With --images: images encoded at once' },
@@ -381,14 +414,14 @@ export const COMMANDS: CommandSpec[] = [
       ...EPUB_OPTIONS,
       ...IMAGE_OPTIONS,
     ],
-    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic'],
+    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc'],
     canvas: true,
     run: () => import('./commands/build'),
   },
 ];
 
 /** Commands that read a book (and take BOOK_OPTIONS). */
-export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
+export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'jats', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
 
 export function findCommand(name: string): CommandSpec | undefined {
   return COMMANDS.find((c) => c.name === name);

@@ -1,5 +1,5 @@
 import type { FrameFitStep, FrameOverflowProposal, FrameCoverProposal, FrameOutsideProposal, PageTemplateWarningKind } from 'postext';
-import type { ContrastCheck, ConformanceWarningPayload, PreflightCheck, SnippetPlace } from './types/checks.js';
+import type { ArticleMetadataPayload, ContrastCheck, ConformanceWarningPayload, PreflightCheck, SnippetPlace } from './types/checks.js';
 import type { ComicWarningPayload } from './types/comics.js';
 
 export type { WarningKind } from './types/kind.js';
@@ -544,6 +544,7 @@ export type WarningPayload =
    *  no entry; the id at fault, the one it sends to, the YAML reader's
    *  message. */
   | { kind: 'glossary'; problem: 'undefinedTerm' | 'duplicateId' | 'unreadable' | 'noId' | 'seeUnknown'; id?: string; target?: string; message?: string }
+  | ArticleMetadataPayload
   /** A resource of a type with a caption prefix and no caption of its
    *  own: its caption line prints `label` alone (#1151). */
   | { kind: 'emptyCaption'; resourceId: string; label: string }

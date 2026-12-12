@@ -1,0 +1,379 @@
+{/* docs/journal-articles-el.mdx */}
+
+export const metadata = {
+  title: 'Άρθρα επιστημονικών περιοδικών και JATS',
+  sidebarTitle: 'Άρθρα περιοδικών και JATS',
+  description: 'Άρθρα επιστημονικών περιοδικών από μία πηγή Markdown: τα μεταδεδομένα του άρθρου (συγγραφείς με ORCID iD και ρόλους CRediT, ιδρύματα με αναγνωριστικά ROR, περιοδικό, DOI, ημερομηνίες, άδεια, χρηματοδότηση), οι έλεγχοί τους, τα σύμβολα κράτησης θέσης του μπλοκ τίτλου, τα μέρη του άρθρου, τα μεταδεδομένα PDF, EPUB και HTML, και ο συντάκτης JATS 1.4 (σύνολα ετικετών Publishing, Archiving και Authoring, προφίλ PMC και SciELO, MathML με TeX, δομημένες βιβλιογραφικές αναφορές), τα πακέτα PMC και MECA και η κατάθεση στο Crossref.',
+  lang: 'el',
+  lastUpdated: '2026-12-12',
+  readingTime: '14 min',
+  order: 56,
+  plainSummary: "Ένα επιστημονικό περιοδικό χρειάζεται κάτι παραπάνω από ένα στοιχειοθετημένο PDF. Αποθετήρια όπως το PubMed Central και το SciELO, και ευρετήρια όπως το Crossref και το Google Scholar, διαβάζουν το άρθρο ως δομημένα δεδομένα. Στο Postext περιγράφετε το άρθρο μία φορά, στα μεταδεδομένα του Markdown του: συγγραφείς, ιδρύματα, περιοδικό, DOI, ημερομηνίες και άδεια. Με τα ίδια δεδομένα τυπώνεται το μπλοκ τίτλου, συμπληρώνονται τα μεταδεδομένα του PDF, του EPUB και της HTML, και γράφεται το άρθρο σε JATS XML, τη μορφή ανταλλαγής των εκδόσεων περιοδικών. Το Postext ελέγχει επίσης τα αναγνωριστικά, πακετάρει τα αρχεία για το PubMed Central ή ως πακέτο MECA και γράφει την κατάθεση για το Crossref, την οποία ανεβάζετε εσείς.",
+};
+
+# Άρθρα επιστημονικών περιοδικών και JATS
+
+**Γράψτε τα μεταδεδομένα του άρθρου μία φορά, ως δεδομένα, στο frontmatter. Το Postext τυπώνει από αυτά το μπλοκ τίτλου, τα βάζει στο PDF, στο EPUB και στην HTML, και γράφει το άρθρο σε JATS XML για το PubMed Central, το SciELO, το OJS και το Crossref.**
+
+Ένα άρθρο περιοδικού έχει δύο ειδών αναγνώστες. Οι άνθρωποι διαβάζουν τη στοιχειοθετημένη σελίδα· τα αποθετήρια, τα ευρετήρια και τα προγράμματα διαχείρισης βιβλιογραφίας διαβάζουν ποιος το έγραψε, πού εργάζεται, ποιο περιοδικό το δημοσίευσε, με ποιο DOI και ποια άδεια. Αν πληκτρολογήσετε τους συγγραφείς και τους αριθμούς των ιδρυμάτων τους μέσα σε ένα στοιχείο σχεδίασης, εξυπηρετείτε μόνο τον πρώτο αναγνώστη. Το κλειδί `article` του frontmatter εξυπηρετεί και τους δύο:
+
+- το **μπλοκ τίτλου** το τυπώνει μέσω συμβόλων κράτησης θέσης (`{authors}`, `{affiliations}`, `{citation}`, `{doi}`…), και οι αριθμοί των ιδρυμάτων υπολογίζονται για εσάς·
+- το **PDF** το φέρει στο XMP του (πεδία PRISM, DOI, άδεια), το **EPUB** στο πακέτο του, η **HTML** στις ετικέτες `citation_*` που διαβάζουν το Google Scholar και το Zotero·
+- ο **συντάκτης JATS** (`postext/jats`, `postext jats`) γράφει ολόκληρο το άρθρο σε JATS XML (ANSI/NISO Z39.96), το πακετάρει για το PubMed Central ή ως πακέτο NISO MECA και γράφει την κατάθεση του DOI του στο Crossref.
+
+Όλα αυτά ήρθαν με το postext 1.126.
+
+## Τα μεταδεδομένα του άρθρου
+
+Το κλειδί `article` μπαίνει στο YAML frontmatter του πρώτου κεφαλαίου του άρθρου, δίπλα στα απλά κλειδιά (`title`, `author`…) που περιγράφονται στη [Μορφή εγγράφου › Μεταδεδομένα](/el/docs/document-format#μεταδεδομένα-frontmatter). Ένα άρθρο είναι συνήθως ένα κεφάλαιο· όταν είναι περισσότερα, τα μεταδεδομένα του πρώτου κεφαλαίου είναι του άρθρου.
+
+```yaml
+---
+title: Leaf wetness and spore release in a terraced olive grove
+article:
+  type: research-article
+  shortTitle: Leaf wetness and spore release
+  journal:
+    title: Journal of Mediterranean Field Ecology
+    abbrev: J Mediterr Field Ecol
+    issn: { print: 2049-3630, electronic: 1932-6203 }
+    publisher: Example Field Press
+    ids: { publisher-id: jmfe }
+  volume: 12
+  issue: 3
+  fpage: 181
+  lpage: 190
+  doi: 10.5555/jmfe.2026.0181
+  dates: { received: 2026-01-14, revised: 2026-03-02, accepted: 2026-03-20, published: 2026-04-08 }
+  license: { type: CC-BY-4.0 }
+  copyright: { holder: The Authors, year: 2026 }
+  keywords: [leaf wetness, spore dispersal, olive, microclimate]
+  subjects: [Research Article]
+  funding:
+    - { funder: Agencia Estatal de Investigación, funderId: 10.13039/501100011033, award: PID2023-0001, recipients: [1] }
+  authors:
+    - name: { given: Ana, family: Ruiz }
+      orcid: 0000-0002-1825-0097
+      affiliations: [a1]
+      corresponding: true
+      email: ana.ruiz@example.org
+      roles: [conceptualization, methodology, writing-original-draft]
+    - name: { given: Luis, family: Pérez }
+      orcid: 0000-0001-5109-3700
+      affiliations: [a1, a2]
+      roles: [investigation, data-curation, formal-analysis]
+    - name: { given: Marta, family: Gil }
+      orcid: 0000-0002-1694-233X
+      affiliations: [a2]
+      roles: [supervision, writing-review-editing, funding-acquisition]
+  affiliations:
+    - { id: a1, department: Department of Plant Biology, institution: Institute of Agroecology, city: Granada, country: ES, ror: https://ror.org/05xmpl123 }
+    - { id: a2, institution: Coastal Climate Laboratory, city: Lisbon, country: PT }
+  translations:
+    es: { title: Humectación foliar y liberación de esporas en un olivar en terrazas }
+---
+```
+
+Ο αναγνώστης είναι ελαστικός ως προς τη μορφή και αυστηρός ως προς τα αναγνωριστικά. Ένα όνομα μπορεί να είναι μία συμβολοσειρά (`name: Ana Ruiz`, που χωρίζεται στο τελευταίο κενό, ή `Ruiz, Ana`) ή `{ given, family, suffix }`· ένας μόνο συγγραφέας μπορεί να γραφτεί ως αντιστοίχιση αντί για λίστα· τα `roles` και `keywords` δέχονται λίστα ή συμβολοσειρά χωρισμένη με κόμματα· το `journal` μπορεί να είναι σκέτος τίτλος και το `license` σκέτο αναγνωριστικό ή διεύθυνση. Οι ημερομηνίες και οι αριθμοί YAML χωρίς εισαγωγικά διαβάζονται ως κείμενο.
+
+<table>
+  <thead>
+    <tr><th>Πεδίο</th><th>Τι περιέχει</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td>Το <code>article-type</code> του JATS: <code>research-article</code> (προεπιλογή), <code>review-article</code>, <code>case-report</code>, <code>editorial</code>, <code>letter</code>…</td></tr>
+    <tr><td><code>title</code>, <code>subtitle</code>, <code>shortTitle</code></td><td>Ο τίτλος και ο υπότιτλος του άρθρου (προεπιλογή: τα απλά κλειδιά <code>title</code> και <code>subtitle</code>) και ο σύντομος τρέχων τίτλος του.</td></tr>
+    <tr><td><code>journal</code></td><td><code>title</code>, <code>abbrev</code> (ο συντομευμένος τίτλος), <code>issn</code> (<code>print</code> και <code>electronic</code>, ή μία συμβολοσειρά για το έντυπο), <code>publisher</code> και <code>ids</code> (αναγνωριστικά του περιοδικού ανά τύπο: <code>nlm-ta</code>, <code>publisher-id</code>…).</td></tr>
+    <tr><td><code>volume</code>, <code>issue</code>, <code>fpage</code>, <code>lpage</code></td><td>Η θέση του άρθρου στο περιοδικό.</td></tr>
+    <tr><td><code>elocation</code></td><td>Ο αριθμός άρθρου, για περιοδικά χωρίς αριθμούς σελίδων.</td></tr>
+    <tr><td><code>doi</code>, <code>publisherId</code></td><td>Το DOI (σκέτο, με <code>doi:</code> ή ως διεύθυνση doi.org· προεπιλογή το απλό κλειδί <code>doi</code>) και το αναγνωριστικό του εκδότη.</td></tr>
+    <tr><td><code>dates</code></td><td><code>received</code>, <code>revised</code>, <code>accepted</code>, <code>published</code> (προεπιλογή το απλό <code>publishDate</code>) και <code>epub</code> (πρώτη ηλεκτρονική δημοσίευση), ως ημερομηνίες ISO: <code>YYYY</code>, <code>YYYY-MM</code> ή <code>YYYY-MM-DD</code>.</td></tr>
+    <tr><td><code>license</code></td><td><code>type</code> (αναγνωριστικό τύπου SPDX όπως <code>CC-BY-4.0</code> ή <code>CC0-1.0</code>), <code>url</code> και <code>statement</code>. Ένα αναγνωριστικό Creative Commons συμπληρώνει μόνο του τη διεύθυνσή του.</td></tr>
+    <tr><td><code>copyright</code></td><td><code>holder</code>, <code>year</code> και <code>statement</code>, ή μία συμβολοσειρά δήλωσης.</td></tr>
+    <tr><td><code>keywords</code>, <code>subjects</code></td><td>Οι λέξεις-κλειδιά των συγγραφέων (προεπιλογή το απλό <code>keywords</code>) και οι θεματικές επικεφαλίδες που το JATS κρατά στο <code>subj-group</code>.</td></tr>
+    <tr><td><code>abstract</code></td><td>Μια περίληψη σε απλό κείμενο (προεπιλογή το απλό <code>abstract</code> ή <code>description</code>). Ένα μπλοκ <code>:::abstract</code> στο κείμενο έχει προτεραιότητα.</td></tr>
+    <tr><td><code>funding</code></td><td>Μια λίστα με <code>funder</code>, <code>funderId</code> (DOI του Funder Registry ή αναγνωριστικό ROR), <code>award</code> και <code>recipients</code> (θέσεις συγγραφέων από το 1, ή αναγνωριστικά).</td></tr>
+    <tr><td><code>authors</code></td><td>Μια λίστα με <code>name</code>, <code>orcid</code>, <code>affiliations</code> (αναγνωριστικά), <code>corresponding</code>, <code>email</code>, <code>roles</code> (CRediT), <code>equalContrib</code>, ή <code>collab</code> για συλλογικό συγγραφέα. Χωρίς αυτό, τα ονόματα προέρχονται από το απλό κλειδί <code>author</code>.</td></tr>
+    <tr><td><code>affiliations</code></td><td>Μια λίστα με <code>id</code>, <code>department</code>, <code>institution</code>, <code>city</code>, <code>country</code> (κωδικός ISO 3166 όπως <code>ES</code>, ή όνομα), <code>ror</code>, ή <code>text</code> για ολόκληρη τη γραμμή. Μια απλή συμβολοσειρά είναι ίδρυμα αριθμημένο κατά τη θέση του.</td></tr>
+    <tr><td><code>lang</code></td><td>Η γλώσσα του άρθρου (BCP 47)· προεπιλογή η γλώσσα του εγγράφου.</td></tr>
+    <tr><td><code>translations</code></td><td>Μεταφρασμένα <code>title</code>, <code>abstract</code> και <code>keywords</code> ανά γλώσσα: <code>es: &#123; title: … &#125;</code>.</td></tr>
+  </tbody>
+</table>
+
+Οι ρόλοι CRediT είναι οι δεκατέσσερις της [Contributor Roles Taxonomy](https://credit.niso.org), γραμμένοι σε kebab case: `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` και `writing-review-editing`. Τα κενά, οι κάτω παύλες και τα κεφαλαία γίνονται δεκτά (το `Writing – review & editing` διαβάζεται ως `writing-review-editing`).
+
+### Έλεγχοι και η προειδοποίηση
+
+Κάθε αναγνωριστικό ελέγχεται καθώς διαβάζονται τα μεταδεδομένα. Ένα πρόβλημα δεν σταματά τη σελιδοποίηση· αναφέρεται ως προειδοποίηση περιεχομένου `articleMetadata`, στο `postext check` και στις προειδοποιήσεις του Sandbox, και δείχνει την τιμή μέσα στα μεταδεδομένα:
+
+<table>
+  <thead>
+    <tr><th>Κωδικός</th><th>Τι ήταν λάθος</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>orcid</code></td><td>Ένα ORCID iD που δεν έχει 16 ψηφία σε τέσσερις ομάδες ή του οποίου το ψηφίο ελέγχου (ISO 7064 Mod 11-2) αποτυγχάνει. Γίνεται δεκτή και μια διεύθυνση orcid.org.</td></tr>
+    <tr><td><code>doi</code></td><td>Ένα DOI που δεν έχει τη μορφή <code>10.prefix/suffix</code>.</td></tr>
+    <tr><td><code>creditRole</code></td><td>Ένας ρόλος που δεν ορίζει το CRediT.</td></tr>
+    <tr><td><code>affiliationUndeclared</code></td><td>Ένας συγγραφέας αναφέρει αναγνωριστικό ιδρύματος που δεν δηλώνεται στο <code>affiliations</code>.</td></tr>
+    <tr><td><code>date</code></td><td>Μια ημερομηνία που δεν είναι ISO (<code>YYYY-MM-DD</code>, <code>YYYY-MM</code> ή <code>YYYY</code>).</td></tr>
+    <tr><td><code>issn</code></td><td>Ένα ISSN που δεν έχει τη μορφή <code>NNNN-NNNC</code>, ή του οποίου το ψηφίο ελέγχου αποτυγχάνει.</td></tr>
+    <tr><td><code>email</code></td><td>Μια διεύθυνση e-mail που δεν είναι έγκυρη.</td></tr>
+    <tr><td><code>ror</code></td><td>Ένα αναγνωριστικό ROR που δεν είναι διεύθυνση <code>https://ror.org/…</code>.</td></tr>
+    <tr><td><code>shape</code></td><td>Το <code>article</code> δεν είναι αντιστοίχιση, ένας συγγραφέας δεν έχει ούτε όνομα ούτε <code>collab</code>, ή το περιοδικό δεν έχει τίτλο.</td></tr>
+  </tbody>
+</table>
+
+Από κώδικα, η `readArticle(frontMatter)` του `postext` επιστρέφει `{ article, issues }`: το άρθρο με όλες τις προεπιλογές συμπληρωμένες, και τα προβλήματα που βρέθηκαν.
+
+## Το μπλοκ τίτλου
+
+Δεκαεπτά σύμβολα κράτησης θέσης τυπώνουν το άρθρο σε τρέχουσες κεφαλίδες, σε σχεδιάσεις επικεφαλίδων και ανοιγμάτων κεφαλαίων, σε σχεδιάσεις μερών και σε στοιχειοθετημένες σελίδες, όπου λειτουργεί το `{title}` (βλ. [Στοιχεία κειμένου](/el/docs/configuration-headers-footers#στοιχεία-κειμένου)). Μια τιμή που λείπει από το άρθρο δεν τυπώνει τίποτα.
+
+<table>
+  <thead>
+    <tr><th>Σύμβολο</th><th>Τυπώνει</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#123;authors&#125;</code></td><td>Τους συγγραφείς με τη σειρά, τον καθένα με εκθετικούς αριθμούς ιδρυμάτων όταν τα ιδρύματα είναι δύο ή περισσότερα, και έναν αστερίσκο στον συγγραφέα αλληλογραφίας: <em>Ana Ruiz¹*, Luis Pérez¹,², Marta Gil²</em>.</td></tr>
+    <tr><td><code>&#123;affiliations&#125;</code></td><td>Τα ιδρύματα, αριθμημένα με τη σειρά που τα αναφέρουν οι συγγραφείς: <em>¹ Department of Plant Biology, Institute of Agroecology, Granada, ES · ² …</em></td></tr>
+    <tr><td><code>&#123;correspondence&#125;</code></td><td>Τους συγγραφείς αλληλογραφίας με τις διευθύνσεις e-mail τους.</td></tr>
+    <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>Το DOI, και τη διεύθυνσή του <code>https://doi.org/</code>.</td></tr>
+    <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>Τον τίτλο του περιοδικού, και τη συντομογραφία του (τον τίτλο όταν δεν υπάρχει).</td></tr>
+    <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>Τόμο, τεύχος, και το εύρος σελίδων (<em>181–190</em>) ή τον αριθμό άρθρου.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>Τη γραμμή παραπομπής: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>Τις ημερομηνίες, γραμμένες στη γλώσσα του εγγράφου όπως το <code>&#123;publishDate&#125;</code>.</td></tr>
+    <tr><td><code>&#123;license&#125;</code></td><td>Τη δήλωση της άδειας, αλλιώς το αναγνωριστικό της, αλλιώς τη διεύθυνσή της.</td></tr>
+    <tr><td><code>&#123;keywords&#125;</code></td><td>Τις λέξεις-κλειδιά, χωρισμένες με κόμματα.</td></tr>
+    <tr><td><code>&#123;articleType&#125;</code></td><td>Τον τύπο του άρθρου όπως είναι γραμμένος (<code>research-article</code>).</td></tr>
+  </tbody>
+</table>
+
+Οι αριθμοί των ιδρυμάτων είναι εκθετικά ψηφία Unicode, που τα διαθέτουν οι περισσότερες γραμματοσειρές κειμένου· μια γραμματοσειρά χωρίς αυτά τα δανείζεται από τη γραμματοσειρά συμβόλων του εγγράφου. Εδώ το H1 του άρθρου ανοίγει με μια ζώνη που τυπώνει τη γραμμή του περιοδικού, τον τίτλο, τους συγγραφείς, τα ιδρύματά τους και τις ημερομηνίες:
+
+```json
+{
+  "kind": "text", "id": "journal", "content": "{citation} · {doiUrl}",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "container", "edge": "top" }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "title", "content": "{titleText}", "overflow": "wrap",
+  "fontSize": { "value": 20, "unit": "pt" }, "fontWeight": 700,
+  "placement": { "anchor": { "to": "#journal", "edge": "below" }, "offset": { "y": { "value": 14, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "authors", "content": "{authors}", "overflow": "wrap",
+  "fontSize": { "value": 11, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 8, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "affiliations", "content": "{affiliations}", "overflow": "wrap",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "#authors", "edge": "below" }, "offset": { "y": { "value": 4, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "dates", "content": "Received {received} · Accepted {accepted} · Published {published}",
+  "fontSize": { "value": 7.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#affiliations", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
+
+Αυτά τα στοιχεία μπαίνουν στο `advancedDesign.slot.elements` του επιπέδου H1 ή ενός στιλ επικεφαλίδας (βλ. [Πλάτος και προηγμένη σχεδίαση](/el/docs/configuration-headings#πλάτος-και-προηγμένη-σχεδίαση))· ένα τρέχον υποσέλιδο μπορεί να φέρει με τον ίδιο τρόπο τα `{citation}` και `{pageNumber}`. Οι λέξεις «Received», «Accepted» και «Published» είναι σύντομες ετικέτες της σχεδίασης, όπως το «Κεφάλαιο»· τα ονόματα, οι τόποι και οι ημερομηνίες μένουν στα μεταδεδομένα, ώστε ένα διορθωμένο ίδρυμα ή ένα νέο DOI να ξανατυπώνεται σε κάθε σημείο που το δείχνει.
+
+## Τα μέρη του άρθρου
+
+Πέντε περιέκτες σημαδεύουν τα μέρη που ένα περιοδικό κρατά χωριστά από το κείμενο:
+
+```md
+:::abstract
+Leaf wetness controls when fungal spores leave their lesions. …
+:::
+
+:::abstract{lang=es}
+La humectación foliar decide cuándo salen las esporas. …
+:::
+
+:::acknowledgments
+We thank the growers of the cooperative for access to their terraces.
+:::
+
+:::data-availability
+The sensor logs are available from the corresponding author.
+:::
+
+:::conflict
+The authors declare no competing interests.
+:::
+
+:::supplementary{href="supplement-s1.csv" title="Table S1"}
+Hourly sensor readings for both seasons.
+:::
+```
+
+Στη σελίδα στοιχειοθετούνται όπως το γύρω κείμενο, χωρίς δική τους ετικέτα: τοποθετήστε τα εκεί όπου τα τυπώνει το περιοδικό. Στο JATS το καθένα μετακινείται εκεί όπου το κρατά η μορφή: η περίληψη στο front (`abstract`, ή `trans-abstract` για άλλη γλώσσα που δίνεται με `lang`· ένα χαρακτηριστικό `title` της δίνει τίτλο)· οι ευχαριστίες στο `ack` του back (διαβάζεται και το `:::acknowledgements`)· η δήλωση διαθεσιμότητας δεδομένων σε ένα `sec sec-type="data-availability"`· η δήλωση σύγκρουσης συμφερόντων σε ένα `fn fn-type="coi-statement"` ανάμεσα στις σημειώσεις συγγραφέων· και το συμπληρωματικό υλικό στο `supplementary-material`, με το αρχείο που ορίζει το `href` (ή το `src`), το `title`, το `label` και το `id` του. Ο συντάκτης JATS δίνει στις ενότητες του back τίτλους στη γλώσσα του άρθρου.
+
+Οι ενότητες γίνονται στοιχεία `sec` με την επικεφαλίδα τους ως `title`. Δώστε σε μια ενότητα τον τύπο και το αναγνωριστικό της στο JATS με χαρακτηριστικά επικεφαλίδας: `## Methods {#sec-methods sec-type=methods}`.
+
+## PDF, EPUB και HTML
+
+Τα ίδια μεταδεδομένα φτάνουν στις άλλες εξόδους χωρίς αρχείο JATS:
+
+- **PDF.** Όταν το PDF δηλώνει στόχο PDF/A, το XMP του φέρει τους συγγραφείς, το DOI ως αναγνωριστικό, την περίληψη, τις λέξεις-κλειδιά, τον εκδότη του περιοδικού, την άδεια ως δικαιώματα και τη διεύθυνσή της ως `xmpRights:WebStatement`, και τα πεδία PRISM που διαβάζουν τα ευρετήρια: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` (ή `prism:pageRange` για αριθμό άρθρου) και `prism:aggregationType`. Ένα απλό κλειδί των μεταδεδομένων που έχει τιμή κρατά την τιμή του. Βλ. [PDF για αρχειοθέτηση (PDF/A)](/el/docs/configuration-pdf-output#pdf-για-αρχειοθέτηση-pdfa).
+- **EPUB.** Τα μεταδεδομένα πακέτου της εντολής `epub` του CLI και του Sandbox παίρνουν τους συγγραφείς από το άρθρο και, όπου τα απλά κλειδιά δεν λένε τίποτα, το DOI ως αναγνωριστικό, την ημερομηνία δημοσίευσης, την άδεια, την περίληψη, τις λέξεις-κλειδιά και τον εκδότη.
+- **HTML.** Μια σελίδα HTML ολόκληρου του βιβλίου (`renderHtmlBook`, `postext html`) γράφει τις ετικέτες Highwire Press `<meta name="citation_*">` που διαβάζουν το Google Scholar, το Zotero και άλλα ευρετήρια: τίτλο, κάθε συγγραφέα με ίδρυμα, ORCID και e-mail, τίτλο και συντομογραφία του περιοδικού, εκδότη, ISSN, τόμο, τεύχος, σελίδες, DOI, ημερομηνίες δημοσίευσης και ηλεκτρονικής δημοσίευσης, λέξεις-κλειδιά και γλώσσα. Περάστε `pdfUrl` στη `renderHtmlBook` όταν το PDF δημοσιεύεται δίπλα στη σελίδα, για το `citation_pdf_url`.
+
+## JATS XML
+
+Το JATS (Journal Article Tag Suite, ANSI/NISO Z39.96) είναι η XML με την οποία τα περιοδικά ανταλλάσσουν άρθρα. Το `postext/jats` γράφει το άρθρο από το Markdown του, τους πόρους του και το frontmatter `article`: τα μεταδεδομένα του περιοδικού και του άρθρου στο front, τις ενότητες, τις παραγράφους, τις λίστες, τα παραθέματα, τον κώδικα, τις υποσημειώσεις, τις εικόνες, τους πίνακες και τους τύπους στο body, τις ευχαριστίες, τη λίστα αναφορών και τις ενότητες του back στο τέλος. Τίποτα δεν περνά από το δίκτυο.
+
+### Σύνολα ετικετών και εκδόσεις
+
+<table>
+  <thead>
+    <tr><th>Ρύθμιση</th><th>Τιμές</th><th>Προεπιλογή</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tagSet</code></td><td><code>publishing</code> (Journal Publishing, το «μπλε» σύνολο που δέχονται το PubMed Central και τα περισσότερα περιοδικά), <code>archiving</code> (Archiving and Interchange, «πράσινο», το πιο χαλαρό), <code>authoring</code> (Article Authoring, «κολοκυθί», για χειρόγραφα προς υποβολή)</td><td><code>publishing</code></td></tr>
+    <tr><td><code>version</code></td><td><code>1.4</code> (Οκτώβριος 2024) ή <code>1.3</code>, το καθένα με το DTD της MathML 3</td><td><code>1.4</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>none</code>, <code>pmc</code> (επιπλέον οι κανόνες του PubMed Central), <code>scielo</code> (επιπλέον οι κανόνες του SciELO PS)</td><td><code>none</code></td></tr>
+    <tr><td><code>math</code></td><td><code>mathml+tex</code>, <code>mathml</code>, <code>tex</code></td><td><code>mathml+tex</code></td></tr>
+    <tr><td><code>references</code></td><td><code>both</code>, <code>element</code>, <code>mixed</code></td><td><code>both</code></td></tr>
+    <tr><td><code>figureFormat</code></td><td><code>original</code>, <code>png</code>, <code>tiff</code></td><td><code>original</code></td></tr>
+    <tr><td><code>assetDir</code></td><td>Ο φάκελος που ορίζει το <code>xlink:href</code> των εικόνων</td><td>δίπλα στην XML</td></tr>
+  </tbody>
+</table>
+
+Το αρχείο ανοίγει με τη δήλωση τύπου εγγράφου του συνόλου ετικετών όπως τη δημοσιεύει η NLM, ώστε ένας επικυρωτής να βρίσκει το DTD. Το σύνολο Publishing απαιτεί περιοδικό με ISSN (αλλιώς `missingIssn`)· το σύνολο Authoring απαιτεί περίληψη (`missingAbstract`), δεν έχει μεταδεδομένα περιοδικού και κρατά τις δηλώσεις διαθεσιμότητας δεδομένων, συμπληρωματικού υλικού και σύγκρουσης συμφερόντων ως ενότητες στο τέλος του body, αφού το back του περιέχει μόνο τις αναφορές.
+
+### Τα μεταδεδομένα στο JATS
+
+Το `journal-meta` παίρνει τα αναγνωριστικά, τον τίτλο, τη συντομογραφία, τα ISSN και τον εκδότη του περιοδικού. Το `article-meta` παίρνει το DOI και το αναγνωριστικό του εκδότη, τα θέματα, τον τίτλο και τις μεταφράσεις του, τους συγγραφείς ως `contrib` με `contrib-id contrib-id-type="orcid"`, τους ρόλους CRediT τους ως `role vocab="credit"` με τη διεύθυνση του όρου, το e-mail του συγγραφέα αλληλογραφίας και την ένδειξη ισότιμης συμβολής, τα ιδρύματα ως `aff` με `institution-wrap` και το αναγνωριστικό ROR, τις ημερομηνίες ως `pub-date` και `history`, τόμο, τεύχος και σελίδες ή `elocation-id`, το `permissions` με τα πνευματικά δικαιώματα και την άδεια, τις περιλήψεις, τις λέξεις-κλειδιά και το `funding-group` με κάθε χρηματοδότηση και τους αποδέκτες της.
+
+### Τύποι
+
+Με `mathml+tex`, κάθε τύπος γράφεται ως `inline-formula` ή `disp-formula` που περιέχει `<alternatives>`: τη MathML (`mml:math`, με αναγνωριστικό) και την πηγή TeX (`tex-math`), όπως ζητά το PubMed Central. Ένας αριθμημένος αυτοτελής τύπος κρατά το `label` του, και το `\eqref` γίνεται `xref` προς αυτόν. Το `mathml` γράφει μόνο τη MathML και το `tex` μόνο το TeX. Η MathML προέρχεται από τη μηχανή μαθηματικών· αν αυτή δεν μπορεί να ξεκινήσει, οι τύποι γράφονται μόνο σε TeX και ο συντάκτης προειδοποιεί με `mathUnavailable`, ενώ ένας τύπος που δεν μπορεί να διαβάσει κρατιέται σε TeX με την προειδοποίηση `mathTexOnly`.
+
+### Βιβλιογραφικές αναφορές
+
+Οι παραπομπές γίνονται `xref ref-type="bibr"` και τα έργα που παραθέτει το άρθρο γίνονται καταχωρίσεις `ref` σε ένα `ref-list`. Κάθε `ref` μπορεί να περιέχει το έργο σε δύο μορφές:
+
+- **`element-citation`**, δομημένη: `person-group`, `article-title`, `source`, `year`, `volume`, `issue`, `fpage`, `lpage`, `publisher-name`, `pub-id pub-id-type="doi"`… γραμμένα από τα δεδομένα του έργου (BibTeX, CSL-JSON ή CSL-YAML στο `:::references`)·
+- **`mixed-citation`**, η καταχώριση όπως την τυπώνει το στιλ παραπομπών του βιβλίου, με τη στίξη και τα πλάγιά της.
+
+Το `both` (προεπιλογή) γράφει και τις δύο, όπως απαιτεί το SciELO· το `element` μόνο τη δομημένη μορφή· το `mixed` μόνο την τυπωμένη. Ένα έργο χωρίς συγγραφέα, τίτλο ή έτος αναφέρεται ως `referenceUnstructured`. Η τυπωμένη μορφή χρειάζεται τη μηχανή παραπομπών (`postext-citeproc`)· χωρίς αυτήν ο συντάκτης προειδοποιεί με `citationsUnformatted` και γράφει μια απλή αναφορά από τα δεδομένα. Βλ. [Βιβλιογραφικές παραπομπές](/el/docs/configuration-notes-references#βιβλιογραφικές-παραπομπές).
+
+### Εικόνες, πίνακες και αρχεία
+
+Ένας πόρος εικόνας γίνεται `fig` με το `label` του (*Figure 2*, όπως το αριθμεί το βιβλίο), `caption`, `alt-text`, τη σημείωσή του ως `attrib` και ένα `graphic` που ονομάζει το αρχείο του· ένας πόρος πίνακα γίνεται `table-wrap` με πίνακα XHTML, τη λεζάντα, το εναλλακτικό κείμενο και τη σημείωσή του ως `table-wrap-foot`. Ένα `:ref` προς εικόνα, πίνακα, ενότητα ή τύπο γίνεται `xref` του σωστού τύπου. Τα διαγράμματα και οι μουσικές παρτιτούρες γράφονται ως το κείμενο της πηγής τους, με την προειδοποίηση `resourceUnsupported`: εξαγάγετέ τα ως εικόνες για να πάρετε `graphic`.
+
+Τα αρχεία των εικόνων γράφονται δίπλα στην XML, στις διαδρομές που ορίζουν τα `xlink:href` της (κάτω από το `assetDir` όταν έχει οριστεί). Το `figureFormat: 'png'` ή `'tiff'` σχεδιάζει κάθε εικόνα σε αυτή τη μορφή (η γραμμή εντολών σχεδιάζει ένα SVG στα 300 dpi)· το `original` κρατά το αρχείο όπως το έχει το βιβλίο. Το PubMed Central δεν δέχεται SVG, οπότε το προφίλ `pmc` γράφει PNG εκτός αν οριστεί διαφορετικά. Μια εικόνα που δεν μπορεί να σχεδιαστεί κρατιέται με την προειδοποίηση `figureFormatKept`, και μια εικόνα της οποίας λείπει το αρχείο αναφέρεται ως `figureMissing`.
+
+## Έλεγχοι
+
+Κάθε αρχείο που παράγει ο συντάκτης ελέγχεται ξανά, από την XML του, οπότε ένα αρχείο JATS γραμμένο αλλού μπορεί να ελεγχθεί με τον ίδιο τρόπο με τη `jatsChecks(xml, profile)`:
+
+<table>
+  <thead>
+    <tr><th>Κωδικός</th><th>Τι αναφέρει</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>xmlInvalid</code></td><td>XML που δεν είναι καλά σχηματισμένη, ένα αναγνωριστικό που δίνεται δύο φορές, ή ένα <code>xref</code> που δείχνει σε αναγνωριστικό που δεν φέρει κανένα στοιχείο.</td></tr>
+    <tr><td><code>missingAltText</code></td><td>Ένα graphic χωρίς <code>alt-text</code>.</td></tr>
+    <tr><td><code>mathTexOnly</code>, <code>mathUnavailable</code></td><td>Τύποι γραμμένοι σε TeX χωρίς MathML.</td></tr>
+    <tr><td><code>referenceUnstructured</code>, <code>citationsUnformatted</code></td><td>Μια αναφορά χωρίς πλήρες <code>element-citation</code>· μικτές παραπομπές γραμμένες χωρίς τη μηχανή παραπομπών.</td></tr>
+    <tr><td><code>refUnresolved</code></td><td>Ένα <code>:ref</code> προς αναγνωριστικό που δεν υπάρχει στο άρθρο, γραμμένο ως κείμενο.</td></tr>
+    <tr><td><code>figureMissing</code>, <code>figureFormatKept</code>, <code>resourceUnsupported</code>, <code>blockUnsupported</code></td><td>Μια εικόνα χωρίς αρχείο, μια εικόνα που κρατήθηκε στη μορφή της, ένας πόρος ή ένα μπλοκ (μια παρτιτούρα, μια σελίδα κόμικ) χωρίς μορφή JATS.</td></tr>
+    <tr><td><code>noArticleMetadata</code>, <code>articleMetadata</code></td><td>Κανένα κλειδί <code>article</code> (το front γράφεται μόνο από τα <code>title</code> και <code>author</code>), ή ένα πρόβλημα μέσα του (βλ. <a href="#έλεγχοι-και-η-προειδοποίηση">Έλεγχοι και η προειδοποίηση</a>).</td></tr>
+    <tr><td><code>missingTitle</code>, <code>missingIssn</code>, <code>missingAbstract</code></td><td>Ό,τι απαιτεί το σύνολο ετικετών και δεν δίνει το άρθρο.</td></tr>
+    <tr><td><code>pmcRule</code></td><td>Με το προφίλ <code>pmc</code>: χωρίς <code>article-type</code>, χωρίς <code>pub-date</code>, χωρίς άδεια, χωρίς DOI, ένα graphic που δεν είναι TIFF, JPEG, PNG ή EPS, ένα ίδρυμα χωρίς χώρα, ένας συντελεστής χωρίς επώνυμο και ονόματα, ένα περιοδικό χωρίς ISSN.</td></tr>
+    <tr><td><code>scieloRule</code></td><td>Με το προφίλ <code>scielo</code>: ένα ίδρυμα χωρίς το αρχικό του κείμενο, το όνομα του οργανισμού ή χώρα με τον κωδικό ISO της· μια αναφορά χωρίς και τα δύο, <code>mixed-citation</code> και <code>element-citation</code>.</td></tr>
+  </tbody>
+</table>
+
+Οι κανόνες PMC και SciELO είναι ένα υποσύνολο όσων ελέγχουν αυτές οι υπηρεσίες: εκείνοι που μπορεί να παραβεί ένας στοιχειοθέτης. Δεν αντικαθιστούν την επικύρωση με το DTD ούτε τον ελεγκτή του ίδιου του PubMed Central (βλ. [Επικύρωση πριν από την κατάθεση](#επικύρωση-πριν-από-την-κατάθεση)).
+
+## Πακέτα και η κατάθεση στο Crossref
+
+Η `jatsPackage(result, { kind, name, pdf })` πακετάρει το άρθρο σε ένα zip:
+
+- **`zip`**: η XML και οι εικόνες της, στις διαδρομές που ορίζει η XML.
+- **`pmc`**: το επίπεδο πακέτο του PubMed Central: `name.xml`, `name.pdf` και οι εικόνες το ένα δίπλα στο άλλο, με τις αναφορές της XML στις εικόνες ξαναγραμμένες σε σκέτα ονόματα αρχείων.
+- **`meca`**: ένα πακέτο NISO MECA: ένα `manifest.xml` που ονομάζει κάθε στοιχείο με τον ρόλο του (μεταδεδομένα άρθρου, χειρόγραφο, εικόνα) και τα αρχεία κάτω από το `content/`.
+
+Κάθε καταχώριση φέρει την ίδια σταθερή ημερομηνία, οπότε το ίδιο άρθρο δίνει τα ίδια bytes.
+
+Η `crossrefDeposit(article, options)` γράφει την κατάθεση στο Crossref (σχήμα 5.3.1) του DOI του άρθρου: το περιοδικό, το τεύχος και το άρθρο με τους τίτλους του, τους συγγραφείς με ORCID iD και τα ιδρύματα με αναγνωριστικά ROR, την περίληψη ως `jats:abstract`, τις ημερομηνίες, τις σελίδες, τη χρηματοδότηση (`fr:program`), την άδεια (`ai:program`), το DOI με τη σελίδα προορισμού του και τις αναφορές. Χρειάζεται το όνομα και το e-mail του καταθέτη, τον registrant και τη διεύθυνση της σελίδας προορισμού (`resourceUrl`). Το Postext δεν καταθέτει τίποτα: ανεβάστε το αρχείο στο Crossref μόνοι σας, μέσω της φόρμας κατάθεσης στον ιστότοπο ή του API κατάθεσης, με τα δικά σας διαπιστευτήρια.
+
+## Από κώδικα
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import 'postext-citeproc/register'; // the printed form of each reference
+import { jatsDocument, jatsPackage, crossrefDeposit } from 'postext/jats';
+
+const markdown = await readFile('article.md', 'utf8');
+const result = await jatsDocument({
+  chapters: [{ id: 'article', markdown }],
+  config,                                   // the book's PostextConfig
+  resources,                                // its Resource[]
+  resourceBytes: (fileId) => files.get(fileId),
+  jats: { tagSet: 'publishing', version: '1.4', profile: 'pmc', figureFormat: 'png' },
+});
+
+for (const w of result.warnings) console.warn(w.code, w.message, w.path ?? '');
+await writeFile('article.xml', result.xml);
+for (const asset of result.assets) await writeFile(asset.path, asset.bytes);
+
+await writeFile('article.zip', jatsPackage(result, { kind: 'pmc', name: 'jmfe-2026-0181', pdf: pdfBytes }));
+await writeFile('deposit.xml', crossrefDeposit(result.article, {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  resourceUrl: 'https://journal.example.org/articles/0181',
+  references: result.references,
+  abstract: result.abstract,
+}));
+```
+
+Η `jatsDocument(options)` επιστρέφει `{ xml, assets, warnings, article, references, abstract, settings }`. Το `assets` περιέχει τη διαδρομή, τα bytes και τον τύπο μέσου κάθε εικόνας. Το `article` είναι τα μεταδεδομένα όπως διαβάστηκαν, το `references` τα έργα που παρατίθενται σε CSL-JSON, το `abstract` οι παράγραφοι της περίληψης ως απλό κείμενο (ό,τι ζητά η κατάθεση στο Crossref), και το `settings` οι ρυθμίσεις με τις προεπιλογές τους συμπληρωμένες. Για να γράψετε εικόνες σε PNG ή TIFF από αρχεία SVG ή JPEG, περάστε `rasterize(bytes, format, width?, height?)`, που επιστρέφει pixels RGBA· χωρίς αυτήν τα αρχεία κρατιούνται όπως είναι. Η `jatsChecks(xml, profile)` ελέγχει οποιοδήποτε αρχείο JATS, και η `jatsDoctype(tagSet, version)` επιστρέφει το δημόσιο αναγνωριστικό και το αναγνωριστικό συστήματος του DTD ενός συνόλου ετικετών.
+
+## Από τη γραμμή εντολών
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" \
+  --depositor-email doi@example.org --registrant "Example Field Press"
+postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc
+```
+
+Το `postext jats` δέχεται `--tag-set`, `--jats-version`, `--profile`, `--math`, `--references`, `--figures` και `--package`, προσθέτει το στοιχειοθετημένο PDF με `--with-pdf` και γράφει την κατάθεση στο Crossref με `--crossref FILE`. Το `postext build` γράφει JATS δίπλα στις άλλες εξόδους του με `--jats FILE` και τις ίδιες επιλογές με το πρόθεμα `--jats-`. Κάθε προειδοποίηση του συντάκτη αναφέρεται ως `jats.<code>`. Βλ. [Γραμμή εντολών › jats](/el/docs/command-line#jats).
+
+Στο Sandbox:
+
+- Το **Μεταδεδομένα άρθρου…**, στην κεφαλίδα του πάνελ Κείμενο, επεξεργάζεται σε φόρμα το μπλοκ `article` στα μεταδεδομένα του ενεργού κεφαλαίου: περιοδικό, τεύχος και σελίδες, DOI, ημερομηνίες, άδεια, πνευματικά δικαιώματα, λέξεις-κλειδιά, περίληψη, συγγραφείς (το ORCID iD ελέγχεται καθώς πληκτρολογείτε, email, συγγραφέας αλληλογραφίας, ιδρύματα, ρόλοι CRediT), ιδρύματα με το αναγνωριστικό ROR τους και χρηματοδότηση. Η **Αποθήκευση** μένει κλειδωμένη ώσπου όλα τα πεδία να είναι έγκυρα και ξαναγράφει μόνο το μπλοκ `article:`, ως ένα βήμα αναίρεσης. Η φόρμα δεν ανοίγει όσο τα μεταδεδομένα έχουν σφάλμα YAML.
+- Η **Εξαγωγή JATS…**, στο μενού ⋯ ενός βιβλίου στο πάνελ Βιβλία, γράφει το βιβλίο από το κείμενό του και τα μεταδεδομένα άρθρου του πρώτου κεφαλαίου. Ζητά την έκδοση, το σύνολο ετικετών, την έκδοση JATS, το προφίλ (Κανένα, PMC ή SciELO), τους τύπους, τις αναφορές και τις εικόνες, και την έξοδο: JATS XML (ένα `.xml` ή ένα `.zip` με τις εικόνες), πακέτο PMC με το PDF, πακέτο MECA ή XML κατάθεσης Crossref. Η κατάθεση στο Crossref χρειάζεται το DOI του άρθρου και ζητά όνομα και email καταθέτη, φορέα καταχώρισης και URL σελίδας άρθρου, που το Sandbox θυμάται για κάθε βιβλίο. Ο **Έλεγχος και δημιουργία** τρέχει τους [ελέγχους](#έλεγχοι) και δείχνει τις προειδοποιήσεις ανά ομάδα (δομή XML, μεταδεδομένα άρθρου, κανόνες PMC, κανόνες SciELO, εικόνες και πίνακες, αναφορές, τύποι)· η **Λήψη** είναι χωριστό βήμα, που καμία προειδοποίηση δεν εμποδίζει. Για το PMC, οι εικόνες που μένουν **Όπως είναι** στέλνονται ως PNG.
+
+Ένας πράκτορας κάνει το ίδιο με το `sandbox_export` και `format: "jats"` (δείτε [WebMCP](/el/docs/webmcp)).
+
+## Επικύρωση πριν από την κατάθεση
+
+Οι έλεγχοι του Postext πιάνουν ό,τι μπορεί να κάνει λάθος ο συντάκτης, όμως οι υπηρεσίες κατάθεσης επικυρώνουν με τα δικά τους εργαλεία. Πριν στείλετε ένα αρχείο:
+
+1. **Επικυρώστε με το DTD.** Κατεβάστε το DTD του συνόλου ετικετών με MathML 3 από τον [ιστότοπο JATS της NLM](https://jats.nlm.nih.gov) (για παράδειγμα το zip του Journal Publishing 1.4) και τρέξτε το `xmllint`, που συνοδεύει τη libxml2:
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" article.xml
+   ```
+
+   Αν δεν τυπωθεί τίποτα, το αρχείο είναι έγκυρο. Οι δοκιμές του ίδιου του Postext επικυρώνουν έτσι ένα δοκιμαστικό άρθρο σε κάθε σύνολο ετικετών και στις δύο εκδόσεις.
+2. **Τρέξτε το Style Checker του PubMed Central** για μια κατάθεση στο PMC. Είναι διαδικτυακή υπηρεσία (με το Article Previewer δίπλα του): ανεβάστε την XML, διαβάστε την αναφορά του, διορθώστε και επαναλάβετε. Το Postext δεν το εκτελεί.
+3. **Για το SciELO**, ελέγξτε το αρχείο με τα εργαλεία SciELO PS που χρησιμοποιεί ο συντονισμός του περιοδικού σας.
+4. **Για το Crossref**, η φόρμα κατάθεσης αναφέρει τα σφάλματα σχήματος όταν ανεβάζετε· διορθώστε και ανεβάστε ξανά.
+
+## Όρια
+
+- **Μόνο άρθρα.** Το BITS, το αντίστοιχο του JATS για βιβλία, δεν γράφεται ακόμη.
+- **Χωρίς δίκτυο.** Το Postext δεν καταθέτει πουθενά και δεν κατεβάζει τίποτα· οι ελεγκτές των υπηρεσιών τρέχουν στους δικούς τους ιστότοπους.
+- **Οι αριθμοί εικόνων ακολουθούν το βιβλίο.** Το `label` μιας εικόνας ή ενός πίνακα είναι ο αριθμός που τυπώνει το βιβλίο, από το `numberingTemplate` του τύπου πόρου του. Η προεπιλογή αριθμεί ανά κεφάλαιο (*Figure 1.2*)· για ένα άρθρο, ορίστε στους τύπους εικόνας και πίνακα `numberingTemplate: '{n}'` με `resetOn: 'never'` για να πάρετε *Figure 1, 2, 3* στην έντυπη έκδοση και στο JATS (βλ. [Αρίθμηση και παραπομπές](/el/docs/configuration-resources#αρίθμηση-και-παραπομπές)).
+- **Κάποιο περιεχόμενο δεν έχει μορφή JATS**: τα διαγράμματα και οι παρτιτούρες γράφονται ως κείμενο πηγής, οι σελίδες κόμικ και οι παρτιτούρες μέσα στο κείμενο παραλείπονται, το καθένα με προειδοποίηση.

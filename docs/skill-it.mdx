@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'it',
   lastUpdated: '2026-12-10',
   readingTime: '10 min',
-  order: 56,
+  order: 57,
   plainSummary: "Se hai già un libro o un documento in PDF, Word, PowerPoint, EPUB, HTML o InDesign, non devi ricostruirlo a mano in Postext. Puoi installare nel tuo agente di programmazione un piccolo componente chiamato skill che gestisce al posto tuo gran parte della migrazione. La skill insegna all’agente come estrarre il testo in Markdown pulito e ricostruire con fedeltà la gabbia e le regole tipografiche dell’originale. Questa guida ti accompagna dall’installazione alla verifica delle pagine impaginate. Un breve tutorial di cinque minuti mostra l’intero flusso di lavoro dall’inizio alla fine.",
 };
 
@@ -196,6 +196,7 @@ Il pacchetto `.postext` non è legato alla sola Sandbox. Nelle tue applicazioni,
 - **Sui diritti decidi tu.** L’agente chiede conferma prima di copiare immagini o font con licenza incerta. I font commerciali o vincolati vengono marcati con `redistributable: false`, così l’esportazione del pacchetto li esclude automaticamente.
 - **Fedeltà dove serve davvero.** L’obiettivo è riprodurre fedelmente gabbia, caratteri, aperture, riquadri, posizione delle figure e interruzioni di pagina (con uno scarto massimo di una pagina per capitolo), non ottenere a capo identici alla lettera.
 - **Una pipeline per un libro tenuto in Git.** Quando il libro vive in un repository, l’agente conclude il porting con un workflow di CI fissato alla versione con cui ha verificato il porting: `postext check --strict` a ogni push, i file generati e le pagine modificate da una pull request pubblicate su di essa (vedi [Integrazione continua](/it/docs/integration-ci)).
+- **Articoli di rivista come dati.** Un articolo di rivista, da un manoscritto o da un file JATS, viene portato con autori, affiliazioni, rivista, DOI, date e licenza nel front matter `article` anziché scritti a mano nel blocco del titolo, e verificato con `postext jats --profile pmc` e con `xmllint` rispetto alla DTD JATS prima di un deposito (vedi [Articoli di rivista e JATS](/it/docs/journal-articles)).
 
 ## Dove si trova
 

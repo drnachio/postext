@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'es',
   lastUpdated: '2026-12-12',
   readingTime: '14 min',
-  order: 57,
+  order: 58,
   plainSummary: "Esta página explica cómo usar Postext directamente desde tu terminal, en scripts de automatización o mediante un agente, sin necesidad de abrir el navegador. Solo tienes que descargar un único ejecutable para tu sistema operativo, sin instalar dependencias adicionales. A partir de un paquete de Postext, una carpeta de proyecto o archivos Markdown sueltos, el programa genera PDF listos para imprenta, páginas HTML, libros EPUB, imágenes de cada página o documentos de Word e InDesign. También revisa tu maquetación para detectar fallos antes de publicar y devuelve informes en JSON que otros programas —o los paquetes oficiales de Python y Rust— leen sin esfuerzo.",
 };
 
@@ -141,6 +141,7 @@ Además, `--config` funciona también sobre un paquete `.postext` o una carpeta 
     <tr><td><code>images</code></td><td>Renderiza el libro completo —o un intervalo de páginas— como imágenes dentro de una carpeta.</td></tr>
     <tr><td><code>docx</code></td><td>Exporta los capítulos a Word en tres modalidades: semántico (solo estructura editorial con estilos sencillos), maquetado (texto editable que refleja el diseño del libro) o facsímil de páginas (cada línea en un cuadro de texto fijo).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta las páginas como paquete InDesign Markup (IDML) para continuar o afinar la producción en InDesign.</td></tr>
+    <tr><td><code>jats</code></td><td>Escribe un artículo de revista en JATS XML con sus figuras, con la opción de empaquetarlo para PubMed Central o como paquete MECA, y su depósito de Crossref.</td></tr>
     <tr><td><code>import-docx</code></td><td>Reintegra en el libro las correcciones hechas sobre un Word exportado previamente, o bien convierte cualquier otro documento de Word en un libro nuevo (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Convierte un archivo IDML o un paquete de InDesign comprimido en un libro nuevo (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extrae el diseño de un libro (completo o solo determinadas partes) en un archivo de diseño, un <code>.postext</code> sin capítulos.</td></tr>
@@ -295,6 +296,28 @@ postext idml libro/ -o out/libro.idml --lines reflow --fonts
 
 Cualquier detalle que IDML no pueda reproducir fielmente (como puntos de énfasis en texto vertical o esquinas redondeadas en tablas) emite un aviso `idml.*`. El exportador vive en el paquete `postext-idml` (consulta [Uso programático › Paquetes de InDesign](/es/docs/configuration-programmatic-usage#paquetes-de-indesign-postext-idml)). En `build`, `--idml ARCHIVO` produce el mismo paquete y admite `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` y `--idml-fonts`. Disponible desde postext 1.71 (`--lines` y `--fonts` desde 1.76; `--spreads` desde 1.78).
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats` escribe el libro como un único artículo de revista en JATS XML (NISO Z39.96), a partir de su Markdown y de la clave `article` de su frontmatter (desde postext 1.126; consulta [Artículos de revista y JATS](/es/docs/journal-articles)). Las figuras se escriben junto al XML, en las rutas que este nombra.
+
+- `--tag-set publishing|archiving|authoring`: el conjunto de etiquetas JATS (por defecto, `publishing`).
+- `--jats-version 1.4|1.3`: la versión de JATS (por defecto, `1.4`).
+- `--profile none|pmc|scielo`: comprueba además las reglas de PubMed Central o de SciELO. `pmc` escribe las figuras en PNG salvo que `--figures` diga otra cosa. Aquí `--profile` es el perfil JATS, no un perfil ICC.
+- `--math mathml+tex|mathml|tex`: las fórmulas en MathML y TeX juntos dentro de `<alternatives>` (por defecto), o en uno solo de los dos.
+- `--references both|element|mixed`: cada referencia estructurada (`element-citation`), tal como la imprime el estilo de citas (`mixed-citation`), o de las dos formas (por defecto).
+- `--figures original|png|tiff`: los archivos de las figuras tal como los guarda el libro (por defecto), o dibujados en PNG o TIFF.
+- `--package zip|pmc|meca`: empaqueta el XML, sus figuras y el PDF en un zip, en el paquete plano de PubMed Central o en un paquete NISO MECA; `-o` nombra entonces el `.zip`.
+- `--with-pdf`: maqueta el libro y añade su PDF junto al XML o dentro del paquete.
+- `--crossref ARCHIVO`: escribe también el depósito de Crossref (esquema 5.3.1) del DOI del artículo, con `--depositor-name`, `--depositor-email`, `--registrant` y, opcionalmente, `--resource-url` (la página de destino; por defecto, `https://doi.org/<doi>`). No se envía nada: sube tú el archivo a Crossref.
+
+Cada aviso del escritor y de sus comprobaciones se informa como `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` es un error), también con `--json`. Antes de un depósito, valida el archivo contra la DTD con `xmllint` y pasa el Style Checker de PubMed Central (consulta [Validar antes de depositar](/es/docs/journal-articles#validar-antes-de-depositar)). En `build`, usa `--jats ARCHIVO` con `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` y `--jats-package` (que empaqueta el `--pdf` escrito en la misma ejecución).
+
 ### import-idml
 
 ```bash
@@ -405,7 +428,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-Cuando necesitas varias salidas de una misma revisión, `build` maqueta el libro una sola vez y escribe en paralelo todo lo que pidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), admitiendo las opciones propias de cada formato.
+Cuando necesitas varias salidas de una misma revisión, `build` maqueta el libro una sola vez y escribe en paralelo todo lo que pidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), admitiendo las opciones propias de cada formato.
 
 Con `--watch`, el proceso queda residente en segundo plano con el motor y las fuentes ya cargados en memoria: cada vez que guardas un capítulo, la configuración o una imagen, recompone —a menudo en una fracción de segundo para un capítulo— y actualiza todas las salidas. Si un guardado deja temporalmente roto el libro, muestra el error en la terminal sin sobrescribir los últimos archivos válidos.
 

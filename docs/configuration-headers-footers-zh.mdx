@@ -280,6 +280,7 @@ export const metadata = {
 - `{chapterTitleAtTop}`、`{chapterNumberAtTop}`：页面最顶部所属章的标题与编号。当新章接在前一章末尾、从页面中间开始时，它们与 `{chapterTitle}` / `{chapterNumber}` 会有所不同。见下文[页面顶部所属的章](#页面顶部所属的章)。
 - `{partTitle}`、`{partNumber}`：当前所在篇的标题与编号（即当前页或此前最近的 `:::part` 页；紧邻篇名页之前为奇偶页补齐的空白页已归入该篇）。第一篇之前为空。
 - `{firstMark.<key>}`、`{lastMark.<key>}`：当前页的首尾检索词，可取自某一级标题（`h1`–`h6`）或特定段落样式的词目。见下文[检索词：首标记与尾标记](#检索词首标记与尾标记)。
+- `{authors}`、`{affiliations}`、`{correspondence}`、`{doi}`、`{doiUrl}`、`{journal}`、`{journalAbbrev}`、`{volume}`、`{issue}`、`{pages}`、`{citation}`、`{received}`、`{accepted}`、`{published}`、`{license}`、`{keywords}`、`{articleType}`：期刊论文的元数据，读取自前置元数据的 `article` 键：带上标单位编号的作者、编号的单位、引用行（*J Mediterr Field Ecol 12(3): 181–190*）、按文档语言书写的日期…它们也可用于标题设计、篇名页设计和模板页设计，让标题区由数据生成。论文未给出的值不印任何内容。见[标题区](/zh/docs/journal-articles#标题区)。
 
 #### 全书页数
 

@@ -642,6 +642,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### JATSの参考文献
+
+論文をJATS XMLとして書き出すと（[学術論文とJATS](/ja/docs/journal-articles#参考文献)を参照）、参考文献の各文献は`ref`に、各引用はそれを指す`xref ref-type="bibr"`になります。`ref`は文献を2つの形で収めます。文献のデータから構造化した`element-citation`（`person-group`、`article-title`、`source`、`year`、`volume`、`fpage`、`pub-id pub-id-type="doi"`…）と、設定した`citations.style`が印刷するとおりの項目である`mixed-citation`です。書き出し側の`references`設定で、`both`（既定。SciELOが求める形）、`element`、`mixed`のいずれかを選びます。著者、表題、年のいずれかを欠く文献は`referenceUnstructured`として報告されます。印刷されたテキストではなく、BibTeXやCSLのデータを補ってください。
+
 ## 印刷物でのリンク
 
 `[テキスト](https://…)`と書いたMarkdownのリンクは、SandboxのキャンバスやPDF、HTML、EPUB、SCORM、Folioといったデジタル出力ではそのままクリックできます。しかし紙に印刷するとリンクテキストしか残らず、読者にはURLの行き先がわからなくなってしまいます。`links`プロパティを使えば、原稿のMarkdownを一切書き換えることなく、印刷版にだけ括弧付きのURLや脚注、スマートフォンで読み取れるQRコードを自動で添えられます。記法については[文書形式](/ja/docs/document-format-notes-references#印刷物でのリンク)をご覧ください（postext 1.65以降）。

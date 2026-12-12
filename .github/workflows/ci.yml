@@ -219,6 +219,51 @@ jobs:
           path: .ci-passed
           key: passed-verapdf-${{ steps.hash.outputs.hash }}
 
+  # JATS (#1964): `postext jats` writes the fixture article of postext/jats
+  # in every tag set, and xmllint validates each file against the official
+  # JATS 1.4 DTD with MathML 3 (public domain, fetched from the NLM).
+  jats:
+    name: JATS DTD
+    needs: lockfile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - id: hash
+        run: echo "hash=$(node .github/scripts/turbo-hash.mjs test postext postext-cli)" >> "$GITHUB_OUTPUT"
+      - id: passed
+        if: ${{ !inputs.full }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-passed
+          key: passed-jats-${{ steps.hash.outputs.hash }}
+          lookup-only: true
+
+      - name: xmllint
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y --no-install-recommends libxml2-utils
+          pnpm turbo run build --filter=postext-cli^...
+          FIXTURE="$PWD/packages/postext/src/jats/__fixtures__"
+          OUT="$RUNNER_TEMP/jats"
+          mkdir -p "$OUT"
+          for set in publishing:publishing:journalpublishing:Publishing archiving:archiving:archivearticle:Archiving authoring:articleauthoring:articleauthoring:Authoring; do
+            IFS=: read -r tag dir file zip <<< "$set"
+            curl -fsSL -o "$OUT/$tag.zip" "https://public.nlm.nih.gov/projects/jats/$dir/1.4/JATS-$zip-1-4-MathML3-DTD.zip"
+            unzip -q -o "$OUT/$tag.zip" -d "$OUT"
+            (cd packages/postext-cli && pnpm exec bun src/main.ts jats "$FIXTURE/article.md" --resources "$FIXTURE/resources" --offline --tag-set "$tag" -o "$OUT/$tag/article.xml")
+
+          done
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        run: mkdir -p .ci-passed && echo "${{ steps.hash.outputs.hash }}" > .ci-passed/hash
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .ci-passed
+          key: passed-jats-${{ steps.hash.outputs.hash }}
+
   # The WebAssembly line breaker (#1463): bytes.generated.ts is built from
   # rust/ with the pinned toolchain (rust/rust-toolchain.toml) and binaryen,
   # and the build is reproducible, so this job builds it again and fails
@@ -397,7 +442,7 @@ jobs:
   ci:
     name: Build & Check
     if: always()
-    needs: [lockfile, release-scripts, test, epubcheck, verapdf, wasm, web-build, checks, cli-windows]
+    needs: [lockfile, release-scripts, test, epubcheck, verapdf, jats, wasm, web-build, checks, cli-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

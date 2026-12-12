@@ -641,6 +641,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### Riferimenti bibliografici in JATS
+
+Quando l’articolo viene scritto in JATS XML (vedi [Articoli di rivista e JATS](/it/docs/journal-articles#riferimenti-bibliografici)), ogni opera della bibliografia diventa un `ref` e ogni citazione un `xref ref-type="bibr"` che la richiama. Un `ref` contiene l’opera in due forme: `element-citation`, strutturata a partire dai dati dell’opera (`person-group`, `article-title`, `source`, `year`, `volume`, `fpage`, `pub-id pub-id-type="doi"`…), e `mixed-citation`, la voce come la stampa lo stile `citations.style` configurato. L’impostazione `references` dello scrittore sceglie `both` (predefinito, richiesto da SciELO), `element` o `mixed`. Le opere senza autore, titolo o anno vengono segnalate come `referenceUnstructured`: completa i loro dati BibTeX o CSL anziché il testo stampato.
+
 ## Link su carta
 
 Un link Markdown scritto `[testo](https://…)` resta cliccabile in tutte le uscite digitali — il canvas della Sandbox, PDF, HTML, EPUB, SCORM e Folio — ma su carta la sua destinazione andrebbe persa senza un’indicazione esplicita. La proprietà `links` ti permette di mostrare gli indirizzi web sulla pagina stampata come URL tra parentesi, note a piè di pagina o codici QR scansionabili, senza modificare una sola parola del manoscritto. Per la sintassi dei link vedi [Formato del documento](/it/docs/document-format-notes-references#link-su-carta). Da postext 1.65.

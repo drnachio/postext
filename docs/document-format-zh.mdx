@@ -40,6 +40,8 @@ The story begins here…
 
 前置元数据由 [`gray-matter`](https://github.com/jonschlinkert/gray-matter) 负责解析，因此支持任意合法的 YAML 结构。Postext 自身只读取 `title`、`subtitle`、`author` 和 `publishDate` 这四个核心字段；其余自定义键也会原样保留在 `PostextContent.metadata` 中供业务代码使用。声明了 PDF/A 目标时，PDF 输出还会读取 `description`、`keywords`（列表或逗号分隔的字符串）、`publisher`、`rights` 和 `identifier`（DOI、ISBN 或 URN），写入文件的 XMP 与 Info 元数据（见[归档PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。
 
+期刊论文还会多一个 `article` 键，以结构化数据写出：带 ORCID iD 与 CRediT 角色的作者、单位、期刊、卷与页码、DOI、日期、许可和资助。标题区通过 `{authors}`、`{doi}` 等占位符把它印出来，PDF、EPUB 和 HTML 把它写进各自的元数据，JATS 写出器则把它转成论文的前部。读取时会检查其中的标识符（报 `articleMetadata` 警告）。见[期刊论文与JATS](/zh/docs/journal-articles#论文前置元数据)。
+
 就算这段 YAML 写错了（比如引号忘了闭合，或者引号后面多写了字符），排版流程也不会中断：`extractFrontmatter` 会返回空的元数据，把闭合分隔线 `---` 之后的内容照常当作正文，并在 `error` 字段附上具体错误原因；整份文档依然顺利排版，只在构建结果的 `contentWarnings` 里记一条 `invalidFrontmatter` 警告（在沙盒中提示为**前置元数据无效**）。
 
 YAML 会自动为值推断数据类型——例如 `1984` 是数字、`2026-04-15` 是日期、`[Ana Gil, Luis Paz]` 是列表。但落到页面和元数据展示时，Postext 会统一按以下规则把这四个字段转换成文本输出：

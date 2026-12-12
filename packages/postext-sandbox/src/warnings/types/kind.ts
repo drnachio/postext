@@ -161,6 +161,7 @@ export type WarningKind =
   | 'math'
   | 'condition'
   | 'glossary'
+  | 'articleMetadata'
   | 'emptyCaption'
   | 'resourceMoved'
   | 'unknownConfigKey'

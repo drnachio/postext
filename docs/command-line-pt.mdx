@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'pt',
   lastUpdated: '2026-12-12',
   readingTime: '14 min',
-  order: 57,
+  order: 58,
   plainSummary: "Esta página mostra como diagramar e publicar livros com o Postext direto do terminal, de um pipeline de automação ou de um agente de programação, sem precisar abrir o navegador. Basta baixar um único executável para o seu sistema, sem instalar bibliotecas nem dependências extras. A partir de um pacote do livro, de uma pasta de projeto ou de arquivos Markdown soltos, a ferramenta gera PDFs prontos para gráfica, páginas HTML, livros EPUB, imagens de página, documentos do Word ou pacotes do InDesign. Ela também executa verificações de qualidade tipográfica e preflight, une capítulos e empacota ou desempacota projetos. Além disso, entrega relatórios estruturados em JSON e conta com bibliotecas oficiais para Python e Rust.",
 };
 
@@ -141,6 +141,7 @@ Você também pode passar `--config` sobre um pacote `.postext` ou uma pasta de 
     <tr><td><code>images</code></td><td>Renderiza todas as páginas, ou um intervalo, como imagens em uma pasta.</td></tr>
     <tr><td><code>docx</code></td><td>Exporta os capítulos para Word: semântico (apenas conteúdo com estilos simples), diagramado (editável com o projeto gráfico do livro) ou fac-símile das páginas (cada linha em uma caixa de texto fixa).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta as páginas como pacote InDesign Markup (IDML) para acabamento no InDesign.</td></tr>
+    <tr><td><code>jats</code></td><td>Grava um artigo de periódico em JATS XML com suas figuras e, opcionalmente, o empacota para o PubMed Central ou como pacote MECA, além de gerar o depósito no Crossref.</td></tr>
     <tr><td><code>import-docx</code></td><td>Reincorpora ao livro as revisões feitas em um Word exportado; sem livro de destino, converte qualquer <code>.docx</code> em um livro novo (pasta ou <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Converte um arquivo IDML ou pacote compactado do InDesign em um livro novo (pasta ou <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extrai o projeto gráfico de um livro (todo ou em partes) como um arquivo de projeto <code>.postext</code> sem capítulos.</td></tr>
@@ -291,6 +292,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Recursos sem equivalente direto no formato (como pontos de ênfase em texto vertical ou molduras arredondadas de tabela) geram avisos `idml.*`. O exportador é o pacote `postext-idml`: veja [Uso programático › Pacotes do InDesign](/pt/docs/configuration-programmatic-usage#pacotes-do-indesign-postext-idml). No `build`, `--idml ARQUIVO` gera o mesmo pacote com `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` e `--idml-fonts`. (Disponível desde o postext 1.71; `--lines` e `--fonts` desde o 1.76; `--spreads` desde o 1.78.)
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats` grava o livro como um único artigo de periódico em JATS XML (NISO Z39.96), a partir do Markdown e da chave `article` do front matter (desde o postext 1.126; veja [Artigos de periódico e JATS](/pt/docs/journal-articles)). As figuras são gravadas ao lado do XML, nos caminhos que ele indica.
+
+- `--tag-set publishing|archiving|authoring`: o conjunto de tags JATS (padrão `publishing`).
+- `--jats-version 1.4|1.3`: a versão do JATS (padrão `1.4`).
+- `--profile none|pmc|scielo`: verifica também as regras do PubMed Central ou do SciELO. `pmc` grava as figuras em PNG, a menos que `--figures` diga outra coisa. Aqui `--profile` é o perfil JATS, não um perfil ICC.
+- `--math mathml+tex|mathml|tex`: fórmulas em MathML e TeX lado a lado em `<alternatives>` (padrão), ou só uma das formas.
+- `--references both|element|mixed`: cada referência estruturada (`element-citation`), tal como o estilo de citação a imprime (`mixed-citation`), ou as duas (padrão).
+- `--figures original|png|tiff`: arquivos de figura como o livro os guarda (padrão), ou desenhados em PNG ou TIFF.
+- `--package zip|pmc|meca`: empacota o XML, as figuras e o PDF num zip, no pacote plano do PubMed Central ou num pacote NISO MECA; `-o` passa então a nomear o `.zip`.
+- `--with-pdf`: diagrama o livro e acrescenta o PDF ao lado do XML ou no pacote.
+- `--crossref FILE`: grava também o depósito no Crossref (schema 5.3.1) do DOI do artigo, com `--depositor-name`, `--depositor-email`, `--registrant` e, opcionalmente, `--resource-url` (a página de destino; padrão `https://doi.org/<doi>`). Nada é enviado: envie você mesmo o arquivo ao Crossref.
+
+Cada aviso do gerador e de suas verificações é relatado como `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` é um erro), também com `--json`. Valide o arquivo contra a DTD com o `xmllint` e rode o Style Checker do PubMed Central antes de um depósito (veja [Validar antes de depositar](/pt/docs/journal-articles#validar-antes-de-depositar)). Em `build`, use `--jats FILE` com `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` e `--jats-package` (que empacota o `--pdf` gravado na mesma execução).
+
 ### import-idml
 
 ```bash
@@ -392,7 +415,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` diagrama o projeto uma única vez e grava todas as saídas pedidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), aceitando as opções específicas de cada formato. Com `--watch`, o processo permanece ativo observando alterações nos capítulos, na configuração e nas imagens: a cada salvamento, rediagrama mantendo fontes e motor em memória — geralmente em uma fração de segundo por capítulo — e atualiza os arquivos. Se uma edição introduzir um erro de sintaxe que impeça a compilação, o comando exibe o erro e preserva os últimos arquivos válidos intactos.
+`build` diagrama o projeto uma única vez e grava todas as saídas pedidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), aceitando as opções específicas de cada formato. Com `--watch`, o processo permanece ativo observando alterações nos capítulos, na configuração e nas imagens: a cada salvamento, rediagrama mantendo fontes e motor em memória — geralmente em uma fração de segundo por capítulo — e atualiza os arquivos. Se uma edição introduzir um erro de sintaxe que impeça a compilação, o comando exibe o erro e preserva os últimos arquivos válidos intactos.
 
 ## Opções para qualquer livro
 

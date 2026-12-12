@@ -18,7 +18,7 @@ import { PDFArray, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString,
 import { srgbProfileBytes, pdfAAllowsAttachments, type PdfConformanceTargets } from 'postext';
 import type { PrintColorMode } from '../print/colorMode.js';
 import { seededBytes } from '../print/pdfx.js';
-import { buildXmp, xmpDate } from './xmp.js';
+import { buildXmp, xmpDate, type XmpPrism } from './xmp.js';
 
 /** A file the PDF carries as an associated file. */
 export interface PdfAttachment {
@@ -44,6 +44,10 @@ export interface ArchiveMeta {
   publisher?: string;
   rights?: string;
   identifier?: string;
+  /** A journal article's PRISM fields (#1964). */
+  prism?: XmpPrism;
+  /** `xmpRights:WebStatement`: the licence's address. */
+  webStatement?: string;
 }
 
 /** What the writer changed to meet the targets, for the warnings. */

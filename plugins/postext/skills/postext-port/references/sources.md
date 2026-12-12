@@ -269,6 +269,15 @@ Gotchas:
   paragraph style's `tabStops` (playbooks B13). The Sandbox's Word import
   does both by itself.
 
+- **A journal manuscript in Word**: the title page's authors, superscript
+  affiliation numbers, corresponding address, dates, DOI and licence go into
+  the `article` front matter (project-format.md §1, Chapters; postext ≥
+  1.125), and the title block is redrawn with `{authors}`,
+  `{affiliations}`… Do not keep them as typed paragraphs or heading
+  attributes. Abstract, acknowledgments, data availability, conflict of
+  interest and supplementary material go into their containers
+  (`:::abstract`…).
+
 ## PowerPoint (.pptx)
 
 - A deck is not a book. Decide the mapping first:
@@ -421,6 +430,29 @@ the bundle).
   - use `\text{}` for words.
 - Unnumbered tables become table resources with an unnumbered type (not
   pipe tables: those carry no spans, widths or styles).
+- **A JATS article** (postext ≥ 1.126): read `front/article-meta` into the
+  `article` front matter, not into design attributes: `contrib` → `authors`
+  (`name`, `contrib-id contrib-id-type="orcid"` → `orcid`, `xref
+  ref-type="aff"` → `affiliations`, `role vocab="credit"` → `roles` by their
+  CRediT term, `@corresp="yes"` → `corresponding`, `email`), `aff` →
+  `affiliations` (`institution-wrap`'s ROR `institution-id` → `ror`,
+  `country/@country` → `country`), `journal-meta` → `journal`, `pub-date` and
+  `history` → `dates`, `volume`/`issue`/`fpage`/`lpage`/`elocation-id`,
+  `article-id pub-id-type="doi"` → `doi`, `permissions` → `license` and
+  `copyright`, `kwd-group` → `keywords`, `funding-group` → `funding`,
+  `trans-title-group`/`trans-abstract` → `translations`. `abstract` becomes
+  `:::abstract`, `ack` `:::acknowledgments`, `sec sec-type="data-availability"`
+  `:::data-availability`, `fn fn-type="coi-statement"` `:::conflict`,
+  `supplementary-material` `:::supplementary{href}`; `sec/@sec-type` and `@id`
+  go to the heading (`## Methods {#sec-methods sec-type=methods}`). Keep
+  `tex-math` (or convert `mml:math`) as `$…$`, `ref-list` as `:::references`
+  (from `element-citation`, not the printed `mixed-citation`).
+- **JATS in, JATS out.** Check the round trip: `postext jats book/ -o
+  out/article.xml` from the port should carry the same title, authors,
+  ORCID iDs, affiliations, DOI, dates, abstract, section titles, figure and
+  table ids and reference count as the source XML. Diff the two `front`s and
+  the section/figure/ref counts; a difference is a porting gap, not a reason
+  to edit the output.
 
 ## Markdown (GitHub, Pandoc, editors, LLM drafts)
 

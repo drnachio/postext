@@ -496,7 +496,7 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
     const s = deps.getState();
     if (s.activeProjectId === id) await deps.flushWorkingSave();
     const name = s.projects.find((p) => p.id === id)?.name ?? '';
-    return startCompile({ projectId: id, format, ...(opts.locale ? { locale: opts.locale } : {}), uiLocale: s.locale, epubLayout: opts.epubLayout ?? s.epubLayout }, name);
+    return startCompile({ projectId: id, format, ...(opts.locale ? { locale: opts.locale } : {}), uiLocale: s.locale, epubLayout: opts.epubLayout ?? s.epubLayout, ...(opts.jats ? { jats: opts.jats } : {}) }, name);
   };
 
   const setThumbnail: ProjectActions['setThumbnail'] = (id, file) =>

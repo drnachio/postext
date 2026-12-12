@@ -17,8 +17,16 @@ const expectSourceMapAligned = (markdown: string, block: ContentBlock): void => 
 
 describe('fenced containers', () => {
   it('exposes the known names', () => {
-    expect([...KNOWN_CONTAINERS]).toEqual(['callout', 'paragraphs', 'part', 'columns', 'paper', 'diecut', 'frame', 'module', 'exercise', 'solution', 'hint']);
+    expect([...KNOWN_CONTAINERS]).toEqual(['callout', 'paragraphs', 'part', 'columns', 'paper', 'diecut', 'frame', 'module', 'exercise', 'solution', 'hint', 'abstract', 'acknowledgments', 'acknowledgements', 'data-availability', 'conflict', 'supplementary']);
     expect([...KNOWN_DIRECTIVES]).toEqual(['pagebreak', 'numbering', 'columnbreak', 'space', 'toc', 'index', 'bibliography', 'references', 'verse', 'page', 'strip', 'figure', 'solutions', 'terms', 'glossary']);
+  });
+
+  it('reads a journal article\'s parts as containers (#1964)', () => {
+    const { blocks, issues } = parseMarkdownWithIssues(':::abstract{lang=es}\nResumen.\n:::\n\n:::acknowledgments\nThanks.\n:::\n');
+    expect(issues).toEqual([]);
+    expect(blocks.map((b) => b.type)).toEqual(['containerStart', 'paragraph', 'containerEnd', 'containerStart', 'paragraph', 'containerEnd']);
+    expect(blocks[0]!.containerName).toBe('abstract');
+    expect(blocks[0]!.containerAttrs).toEqual({ lang: 'es' });
   });
 
   it('parses callout fence into start/end markers with attrs and matching containerId', () => {
