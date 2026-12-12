@@ -8,7 +8,7 @@
 
 import type { BoundingBox, ResolvedConfig, VDTBlock, VDTDocument, VDTLine, VDTPage } from '../../vdt.js';
 import { createBoundingBox, createVDTBlock } from '../../vdt.js';
-import { flowRectToPage, pageIsVertical, pageRectToFlow } from '../../vdt/flowFrames.js';
+import { pageIsVertical, pageRectToFlow } from '../../vdt/flowFrames.js';
 import type { ResolvedGlossaryMarginConfig } from '../../types/structure/glossary.js';
 import { dimensionToPx } from '../../units.js';
 import { buildFontString, measureRichBlock } from '../../measure/index.js';
