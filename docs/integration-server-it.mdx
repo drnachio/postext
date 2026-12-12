@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # Codice di uscita 3 p
 postext info book.postext --pages --json > info.json      # Capitoli, parole, pagine, risorse e font
 ```
 
-Ecco un esempio per GitHub Actions che blocca l’esportazione se la verifica non viene superata:
+In GitHub Actions, l’azione di Postext installa una versione fissata, mostra ogni segnalazione sulla riga del Markdown che la causa e carica i file prodotti (vedi [Integrazione continua](/it/docs/integration-ci) per l’azione, le immagini container, GitLab CI e le anteprime delle pagine nelle pull request):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Senza l’azione, la riga di comando fa lo stesso su qualsiasi runner:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # le segnalazioni, come annotazioni sulle righe
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ Se `postext check` rileva un avviso o un errore, termina con il codice `3` arres
 Con gli stessi comandi puoi aggiungere alla pipeline altre tre verifiche automatiche:
 
 - **Controllo sullo slittamento delle pagine.** Esegui `info --pages --json` e confronta i conteggi per capitolo con quelli di riferimento per intercettare subito una correzione redazionale che ha allungato il libro di una pagina.
-- **Confronto visivo delle bozze.** Esporta anteprime a bassa risoluzione prima e dopo una modifica con `postext images book.postext --pages 1-10 --dpi 72 -o pages/` e confrontale con qualsiasi strumento di diff tra immagini. Puoi indicare le pagine per numero stampato (`12`, `iv`) o per posizione fisica (`#1`).
+- **Pagine modificate.** `postext diff base.postext book.postext --images diff/ --summary diff.md` riporta le pagine toccate da una modifica (modificate, spostate, aggiunte, rimosse) e disegna ciascuna prima e dopo, per un commento nella pull request o una revisione. Le singole pagine si esportano anche con `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, per numero stampato (`12`, `iv`) o per posizione a partire da 1 (`#1`).
 - **Verifica rapida di un solo capitolo.** Passa `--chapters 3` per controllare soltanto il capitolo appena modificato, numerato dalla sua prima pagina: ideale per un riscontro veloce durante la scrittura, anche se non verifica la foliazione complessiva del libro.
 
 ### Pacchetti, paginazione e parti

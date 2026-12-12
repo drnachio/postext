@@ -1,0 +1,142 @@
+// ═══ Postext Cookbook · Nº 237 · A thesis deposited as PDF/A with its source inside ═══
+// https://postext.dev/en/cookbook/thesis-deposit-pdfa
+// Code: MIT · Text: original (CC BY 4.0) · Pictures: none
+// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.124.0
+import {
+  buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes,
+} from 'https://esm.sh/postext';
+import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
+
+const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
+const RECIPE = 'thesis-deposit-pdfa';
+
+// ─── 1 · Design ─────────────────────────────────────────────────────────────
+// Everything that makes these pages look the way they do. Start reading here.
+// #region palette: ink, one leaf green for kickers and folios, a grey for heads
+const palette = {
+  ink: '#1d211c', // text: a green-tinted near-black
+  leaf: '#2f6b3a', // the one accent
+  muted: '#646b62', // running heads
+  paper: '#ffffff',
+};
+const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
+const colorPalette = [
+  ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
+  { id: 'main-color', name: 'leaf (defaults)', value: { hex: palette.leaf, model: 'hex' } },
+];
+// #endregion
+const SERIF = 'Source Serif 4';
+const SANS = 'Source Sans 3';
+
+// #region answer: the deposit copy: PDF/A-3u, tagged as PDF/UA-1, its source attached
+// The library asks for PDF/A, the archival form of PDF: the file declares it, carries an
+// output intent and its metadata, and leaves out what PDF/A forbids. PDF/A-3 may carry
+// other files: the Markdown and these settings go in, so the thesis can be rebuilt.
+// The XMP metadata (title, author, abstract, keywords, publisher, rights, DOI) comes
+// from the front matter of the Markdown.
+const pdfGeneration = {
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archive: {
+    onConflict: 'error', // stop the export rather than drop anything PDF/A forbids
+    attach: ['source', 'config'],
+  },
+};
+// #endregion
+
+// #region opener: the part of the thesis as a kicker, the title, a short rule
+const opener = {
+  enabled: true,
+  minHeight: mm(46),
+  slot: {
+    elements: [
+      { kind: 'text', id: 'kicker', content: '{attr.chapter}', fontFamily: SANS,
+        fontSize: pt(8.5), fontWeight: 700, letterSpacing: pt(1.6), textTransform: 'uppercase',
+        color: col('leaf'), align: 'left',
+        placement: { anchor: { to: 'container', edge: 'top-left' },
+          offset: { x: mm(0), y: mm(10) } } },
+      { kind: 'text', id: 'title', content: '{titleText}', fontFamily: SERIF,
+        fontSize: pt(24), lineHeight: 1.1, fontWeight: 600, color: col('ink'), align: 'left',
+        placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { x: mm(0), y: mm(3) },
+          size: { width: mm(110), height: 'auto' } } },
+      { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.5), color: col('leaf'),
+        placement: { anchor: { to: '#title', edge: 'below' }, offset: { x: mm(0), y: mm(5) },
+          size: { width: mm(14) } } },
+    ],
+  },
+};
+// #endregion
+
+// #region running-heads: the part on the verso, the chapter title on the recto
+const head = (id, content, parity, edge, x, extra = {}) => ({
+  kind: 'text', id, content, parity, pages: 'body',
+  fontFamily: SANS, fontSize: pt(7.5), fontWeight: 600, letterSpacing: pt(1.2),
+  textTransform: 'uppercase', color: col('muted'),
+  placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(12) } },
+  ...extra,
+});
+const folio = { fontWeight: 700, color: col('leaf') };
+const header = {
+  elements: [
+    head('verso-folio', '{pageNumber}', 'even', 'top-left', 18, folio),
+    head('verso-title', '{attr.chapter}', 'even', 'top-left', 26),
+    head('recto-title', '{chapterTitle}', 'odd', 'top-right', -26),
+    head('recto-folio', '{pageNumber}', 'odd', 'top-right', -18, folio),
+  ],
+};
+const footer = {
+  elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0, {
+    ...folio, pages: 'opener',
+    placement: { anchor: { to: 'container', edge: 'top' }, offset: { x: mm(0), y: mm(9) } },
+  })],
+};
+// #endregion
+
+const config = {
+  locale: t({ en: 'en-gb', es: 'es' }),
+  resourceTypes: defaultResourceTypes(LANG),
+  colorPalette,
+  page: {
+    sizePreset: 'custom', width: mm(160), height: mm(240), dpi: 150,
+    margins: { top: mm(22), bottom: mm(24), left: mm(22), right: mm(18), mirror: true },
+  },
+  layout: { layoutType: 'single' },
+  bodyText: {
+    fontFamily: SERIF, fontSize: pt(10.5), lineHeight: pt(15), color: col('ink'),
+    textAlign: 'justify', firstLineIndent: pt(12), paragraphSpacing: false, italicColor: col('ink'),
+    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true,
+  },
+  headings: {
+    fontFamily: SANS, color: col('ink'), fontWeight: 700,
+    levels: [
+      { level: 1, fontFamily: SERIF, fontSize: pt(24), breakBefore: { parity: 'odd' },
+        advancedDesign: opener },
+      { level: 2, fontSize: pt(11.5), lineHeight: pt(15), color: col('leaf'),
+        marginTop: pt(15), marginBottom: pt(4) },
+    ],
+  },
+  pdfGeneration,
+  header,
+  footer,
+};
+
+// ─── 2 · Content ────────────────────────────────────────────────────────────
+const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
+
+// ─── 3 · Fonts ──────────────────────────────────────────────────────────────
+const FONTS = {
+  'Source Serif 4': ['400', '400i', '600', '700'],
+  'Source Sans 3': ['400', '600', '700'],
+};
+
+// ─── 4 · Build & show ───────────────────────────────────────────────────────
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+const title = t({ en: 'Leaf pigment under low light', es: 'El pigmento de la hoja con poca luz' });
+showPages(doc, { title });
+// #region attach: what the deposit copy carries: the Markdown and the config as written
+const archiveSources = { markdown: [{ name: `thesis.${LANG}.md`, text: markdown }], config };
+offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, archiveSources }),
+  `${RECIPE}.pdf`);
+// #endregion
+
+// @kit core fonts viewer pdf · the Cookbook inlines cookbook/_kit/*.js here

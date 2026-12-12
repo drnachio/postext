@@ -195,6 +195,7 @@ Le fichier `.postext` livré ne se limite pas au Sandbox. Depuis votre propre ap
 - **Un seul fichier pour toutes les langues.** Les traductions forment des jeux de chapitres parallèles dans la même archive `.postext`, chacune avec ses propres légendes et étiquettes de figure, contrôlée indépendamment avec `postext check`.
 - **La gestion des droits reste entre vos mains.** L’agent vous consulte avant de reprendre des images ou des polices dont la licence est incertaine. Les polices soumises à restriction sont marquées `redistributable: false` afin que les paquets exportés ne les redistribuent pas.
 - **La fidélité typographique là où elle compte.** L’objectif est de retrouver fidèlement la grille, les fontes, les ouvertures, les encadrés, l’emplacement des figures et l’équilibre général de la pagination (à une page près par chapitre) — pas d’obtenir des fins de ligne identiques au caractère près.
+- **Une chaîne de traitement pour un livre conservé dans Git.** Lorsque le livre vit dans un dépôt, l’agent termine le portage par un workflow de CI épinglé sur la version avec laquelle il a vérifié le portage : `postext check --strict` à chaque push, les fichiers produits, et les pages qu’une pull request modifie publiées sur celle-ci (voir [Intégration continue](/fr/docs/integration-ci)).
 
 ## Où il se trouve
 

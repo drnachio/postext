@@ -1,0 +1,64 @@
+---
+title: "The pages a revision changed"
+summary: "Two builds of a handbook compared page by page, as postext diff does in CI: each change painted before, after and in red, with the pull request summary."
+plain: "A short beekeeping handbook in two versions, the draft and an edited revision. The page shows which pages the edit changed, which only moved and which stayed the same, the way a book's repository can report it on every proposed change."
+description: "Page keys from the layout, matching by common head, tail and LCS, changed and moved pages painted before | after | red overlay, and the GitHub Action workflow."
+question: "How do I see which pages an edit changed, on every pull request?"
+aliases: ["postext diff", "page diff", "visual diff", "pull request previews", "GitHub Action", "continuous integration", "pageDigests", "regression check"]
+---
+
+## What you'll build
+
+Two chapters of *The First Season*, a beekeeping handbook on a 128 × 198 mm page, in two versions: the draft, which is the base of a pull request, and the revision, which is its head. The revision adds two sentences on page 2 and promotes the last heading of chapter 2 to a section. The desk at the top lays both versions out, finds the pages that stayed as they were, and paints the others as `postext diff --images` does: before, after, and the after page faded with every pixel that changed in red. Beside them are the summary and the tables a pull request comment shows, then the workflow that posts that comment on every pull request. The pages below the desk are the revision.
+
+## Method
+
+### 1 · Lay the book out the way the CLI does
+
+<Excerpt region="book" />
+
+The command line lays a book out one chapter at a time, and so does the pen: each chapter is a document of its own, continued from the pages before it with `pageIndexOffset` and `pageNumbering`. Chapter 2 opens on a recto. In the draft, chapter 1 fills three pages, so chapter 2 begins with a blank verso; in the revision, chapter 1 runs to a fourth page and the blank is gone. Both books have six pages.
+
+### 2 · Key every page from its layout
+
+<Excerpt region="digests" />
+
+A page gets two keys from its blocks and lines. `read` holds the text of each line and whether it ends in a hyphen. `places` adds each block's type, column and box, and each line's box and baseline, rounded to a hundredth of a pixel. Block ids stay out of both, so a paragraph added on page 2 does not change the key of a page it never touched. The CLI's `pageDigests` hashes the same strings with SHA-256; the pen compares the strings themselves, which gives the same answer.
+
+### 3 · Name what lies between the matches
+
+<Excerpt region="kinds" />
+
+[The short answer](#the-short-answer) matches the pages whose `places` key is the same in both builds: first the common head, then the common tail, and in the middle the longest run of pages both share, in order. Page 1 matches at the head. Page 5, the opener of chapter 2, matches in the middle, at the same position in both books. The pages left between two matches pair up in order. A pair whose lines read the same is **moved**, any other pair **changed**, and a page left over **added** or **removed**. Here pages 2 to 4 changed (page 4 was the blank verso and now ends chapter 1), and page 6 moved: its words are the same, but the promoted heading is set larger and pushes the list down.
+
+### 4 · Paint before, after and the difference
+
+<Excerpt region="panels" />
+
+Both pages are painted at the same scale, so their pixels line up. A pixel whose red, green and blue together differ by less than 24 is faded to a quarter of its strength, and any other pixel is painted red, (220, 38, 38). On page 6 the red covers only the heading, the list and the colophon; on page 2 it starts at the edit, and on page 3 it covers the whole page, because every line there moved.
+
+### 5 · Run the same check on every pull request
+
+<Excerpt region="ci" />
+
+The GitHub Action lays out the head of the pull request and its base, compares them with `postext diff`, uploads the images and posts the summary as one comment, which it updates on each push. `pull-requests: write` lets it post that comment. On another CI service, or on your own machine, the command does the same with two checkouts; see [Page changes on a pull request](/en/docs/integration-ci#page-changes-on-a-pull-request) for `--fail-on-change` and `--json`.
+
+## Variations
+
+### Fail the job when a page changes
+
+A book whose pages are already printed can refuse any change: with `--fail-on-change`, `postext diff` exits with code 3 when any page changed, moved, came or went.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --fail-on-change
+```
+
+### Paint the pages larger, and more of them
+
+The images are 72 dpi and at most 40 by default; `--dpi` and `--max-images` change both.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --images previews/ --dpi 150 --max-images 100
+```

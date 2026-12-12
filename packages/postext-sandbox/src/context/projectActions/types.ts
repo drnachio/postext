@@ -6,6 +6,7 @@ import type { PresetProvider, PresetApplyParts } from '../../presets/index.js';
 import type { ChapterLayout } from '../../book/types.js';
 import type { SandboxAction, SandboxState } from '../SandboxContext.js';
 import type { CompiledBook, CompiledFormat } from '../../export/compileBook.js';
+import type { BuiltBundle } from '../../presets/bundle.js';
 
 export interface ProjectActionDeps {
   dispatch: Dispatch<SandboxAction>;
@@ -76,7 +77,9 @@ export interface ProjectActions {
    *  one on screen. Resolves to false, changing nothing, when the project
    *  already has that language. */
   addEdition: (id: string, locale: string) => Promise<boolean>;
-  exportProject: (target?: DuplicateSource) => Promise<void>;
+  /** Write a book out as a `.postext` and download it; `opts.deliver`
+   *  takes the bundle's files instead (the repository starter, #1963). */
+  exportProject: (target?: DuplicateSource, opts?: { deliver?: (bundle: BuiltBundle, fileName: string) => void | Promise<void> }) => Promise<void>;
   /** Compile a project to one PDF, HTML or EPUB 3 file (#1526), in the
    *  edition `locale` (the one it opens with by default), laid out apart
    *  from the book on screen (`export/compileBook.ts`); an EPUB in

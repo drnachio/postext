@@ -3,7 +3,7 @@
 // The rows of the library panel: one row per saved book and per built-in
 // preset, with the preset's licence tag (#1276: split out of
 // ProjectsPanel.tsx).
-import { Check, ImagePlus, X, Pencil, Languages, Copy, Download, Trash2, RotateCcw, EyeOff, Eye } from 'lucide-react';
+import { Check, ImagePlus, X, Pencil, Languages, Copy, Download, Trash2, RotateCcw, EyeOff, Eye, Workflow } from 'lucide-react';
 import type { CompiledFormat } from '../../export/compileBook.js';
 import { useState, useRef } from 'react';
 import { type ProjectSummary, useSandboxLabels } from '../../context/SandboxContext.js';
@@ -36,6 +36,8 @@ interface ProjectRowProps {
   /** Compile the whole book to a PDF, HTML or EPUB 3 file and download
    *  it: in `locale`, for a book in several languages. */
   onCompile: (format: CompiledFormat, locale?: string) => void;
+  /** Open the CI workflow dialog for the book (#1963). */
+  onExportCi: () => void;
   /** Set the cover picture from a file, or drop it with null. */
   onSetThumbnail: (file: File | null) => void;
   onDelete: () => void;
@@ -55,6 +57,7 @@ export function ProjectRow({
   onDuplicate,
   onExport,
   onCompile,
+  onExportCi,
   onSetThumbnail,
   onDelete,
 }: ProjectRowProps) {
@@ -275,6 +278,7 @@ export function ProjectRow({
               <MenuItem icon={<Download size={13} />} onClick={onExport}>{labels.projectExport}</MenuItem>
               <MenuSeparator />
               <CompileMenuItems project={project} uiLocale={uiLocale} onCompile={onCompile} />
+              <MenuItem icon={<Workflow size={13} />} onClick={onExportCi}>{labels.projectCiExport}</MenuItem>
               <MenuSeparator />
               <MenuItem icon={<Trash2 size={13} />} destructive onClick={askDelete}>{labels.projectDelete}</MenuItem>
             </>

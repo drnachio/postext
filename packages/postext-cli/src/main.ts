@@ -3,7 +3,9 @@ import { CliError, Options, parseArgs, UsageError } from './args';
 import { COMMANDS, commandOptions, findCommand, GLOBAL_OPTIONS } from './commands';
 import { commandHelp, mainHelp } from './help';
 import { writeStdout } from './io';
+import { writeFileSync } from 'node:fs';
 import { Reporter, setColor, style } from './log';
+import { formatReport, REPORT_FORMATS, type ReportFormat } from './ci/reportFormats';
 import { ENGINE_VERSION, VERSION } from './version';
 
 function closest(name: string): string | undefined {
@@ -58,7 +60,9 @@ async function main(argv: string[]): Promise<number> {
     await writeStdout(`postext ${VERSION} (engine ${ENGINE_VERSION})\n`);
     return 0;
   }
-  const json = opts.flag('json') === true;
+  const format = opts.string('report-format');
+  if (format !== undefined && !(REPORT_FORMATS as readonly string[]).includes(format)) throw new UsageError(`--report-format must be ${REPORT_FORMATS.join(', ')} (got "${format}")`);
+  const json = opts.flag('json') === true || (format === 'json' && !opts.string('report-file'));
   const level = opts.flag('quiet') ? 'quiet' : opts.flag('verbose') ? 'verbose' : 'normal';
   const reporter = new Reporter(level, json);
   const started = performance.now();
@@ -95,6 +99,14 @@ async function main(argv: string[]): Promise<number> {
       exitCode: code,
     };
     await writeStdout(`${JSON.stringify(report, null, 2)}\n`);
+  }
+  if (format && (format !== 'json' || opts.string('report-file'))) {
+    const text = format === 'json'
+      ? `${JSON.stringify({ ok: code === 0, command: spec.name, version: VERSION, ...reporter.data, outputs: reporter.outputs, warnings: reporter.warnings, exitCode: code }, null, 2)}\n`
+      : formatReport(format as Exclude<ReportFormat, 'json'>, reporter.warnings, { command: spec.name, version: VERSION, ...(opts.string('path-prefix') ? { prefix: opts.string('path-prefix')! } : {}) });
+    const file = opts.string('report-file');
+    if (file) writeFileSync(file, text);
+    else await writeStdout(text);
   }
   if (error) {
     if (!json || level !== 'quiet') printError(error, spec.name, level === 'verbose');

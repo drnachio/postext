@@ -2635,6 +2635,30 @@ export interface SandboxLabels {
   projectCompiled: string;
   projectCompiledNotes: string;
   projectCompileFailed: string;
+  /** Books panel › ⋯ › Export CI workflow…: the dialog that writes a
+   *  book's GitHub Actions or GitLab CI file, or a repository starter
+   *  with the book unpacked (#1963). */
+  projectCiExport: string;
+  projectCiTitle: string;
+  projectCiIntro: string;
+  projectCiSystem: string;
+  projectCiGithub: string;
+  projectCiGitlab: string;
+  projectCiOutputs: string;
+  projectCiOutputImages: string;
+  projectCiEditions: string;
+  projectCiNoEdition: string;
+  projectCiPreviews: string;
+  projectCiPreviewsHint: string;
+  projectCiPublish: string;
+  projectCiPublishNone: string;
+  projectCiPublishPages: string;
+  projectCiPublishRelease: string;
+  projectCiStrict: string;
+  projectCiStrictHint: string;
+  projectCiWorkflowPath: string;
+  projectCiDownloadWorkflow: string;
+  projectCiDownloadStarter: string;
   projectActivate: string;
   projectRename: string;
   projectNameLabel: string;

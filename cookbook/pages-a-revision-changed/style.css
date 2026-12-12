@@ -1,0 +1,32 @@
+/* The review desk: the pull request's page changes, light, above the revised pages.
+   Red is the overlay's (220, 38, 38), as `postext diff --images` paints it. */
+#diff { background: #eceae6; color: #1f1d1a; padding: 28px 28px 36px;
+  font: 14px/1.45 system-ui, sans-serif; }
+#diff header { margin-bottom: 20px; }
+#kicker { margin: 0 0 6px; font: 600 12px/1.2 ui-monospace, Menlo, monospace; color: #7a3f5e; }
+#headline { margin: 0; font: 700 30px/1.1 system-ui, sans-serif; }
+#totals { margin: 8px 0 0; color: #4a4540; font-variant-numeric: tabular-nums; }
+.desk { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+#changes { display: grid; gap: 22px; }
+#changes figure { display: grid; grid-template-columns: repeat(3, 232px); gap: 4px 12px; margin: 0; }
+#changes figcaption { grid-column: 1 / -1; font-weight: 600; }
+#changes .changed figcaption { color: #b91c1c; }
+#changes .moved figcaption { color: #9a5b00; }
+#changes .added figcaption, #changes .removed figcaption { color: #2f6b3a; }
+.panel { display: grid; gap: 4px; }
+.panel canvas { display: block; width: 232px; aspect-ratio: 128 / 198; background: #fff;
+  box-shadow: 0 1px 2px rgb(40 30 20 / .25), 0 10px 22px -12px rgb(40 30 20 / .5); }
+.panel.empty canvas { background: repeating-linear-gradient(135deg, #dcd8d2 0 6px, #e4e1dc 6px 12px);
+  box-shadow: none; }
+.panel span { font-size: 12px; color: #5a554f; }
+#tables table { width: 100%; border-collapse: collapse; margin-bottom: 18px;
+  font-variant-numeric: tabular-nums; }
+#tables th, #tables td { padding: 5px 8px; border-bottom: 1px solid #cfcac3; text-align: left; }
+#tables th { font-size: 12px; color: #5a554f; font-weight: 600; }
+#diff pre { margin: 0 0 14px; padding: 12px 14px; background: #1f1d1a; color: #ece8e1;
+  border-radius: 6px; font: 12px/1.5 ui-monospace, Menlo, monospace; overflow: auto; }
+@media (max-width: 1100px) { .desk { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  #changes figure { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel canvas { width: 100%; }
+}

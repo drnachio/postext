@@ -81,6 +81,12 @@ Invoke-WebRequest https://github.com/drnachio/postext/releases/latest/download/p
 
 不带参数直接运行 `postext` 会列出所有子命令，运行 `postext help <command>` 可查看具体命令的选项说明。
 
+在容器中，官方镜像在 Debian slim 上运行同一个可执行文件，支持 `linux/amd64` 与 `linux/arm64`；`-fonts` 变体预置了开源字体族，可用 `--offline` 构建（见[持续集成](/zh/docs/integration-ci#容器镜像)）：
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 需要在代码中集成？Python（`pip install postext`）和 Rust（`cargo add postext`）官方包封装了同一个可执行文件，并会在首次调用时自动下载。详见下文的 [Python](#python) 与 [Rust](#rust) 章节。
 
 ## 第一本书
@@ -363,6 +369,18 @@ postext check chapters/ --strict --json
 
 针对模板页图书，`check` 还会检测框内文字溢出（`frameOverflow`，附带重排阶梯尝试过的步骤与可行修改建议）、接续文本超出最大续页限制（`frameContinuationLimit`）、跳转目标页未在后续出现（`continueTargetMissing`）、无法绘制或互相碰撞的插图标注（`labelAnchorUnknown`、`anchorUnlabelled`、`labelOverflow`、`labelOverlap`）、被遮挡或越界的框（`frameCovered`、`frameOutsideArea`）、超出网格容量的卡片（`repeatOverflow`）以及模块调用异常（`moduleUnknown`、`moduleAsPage`、`moduleNested`、`moduleNameRejected`）。所有警告之后，每个发生重排事件的模板页还会打印一行 `reflow` 摘要；配合 `--json` 时，上述所有步骤、建议与重排日志均作为结构化数据输出。见[模板页 › 警告](/zh/docs/composed-pages#警告)和[重排记录](/zh/docs/composed-pages#重排记录)。
 
+### diff和fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` 排版一本书的两次构建（两个文件夹、两个 `.postext` 文件或两次检出），逐页报告哪些页面改动、移动（同样的行排在了别处）、新增或删除，并按章节归类。`--images` 以 72 dpi 把每个改动页面绘成修改前、修改后，以及用红色标出变化的修改后页面；`--summary` 写出 Pull Request 评论所显示的 Markdown 表格；`--fail-on-change` 在任何页面改动时以退出码 `3` 结束。见[持续集成 › Pull Request 中的页面变化](/zh/docs/integration-ci#pull-request-中的页面变化)。
+
+`fonts` 在构建之前把字体族下载到字体缓存中：每个字体族提供的全部字重与样式（或 `--weights` 指定的字重），若传入一本书，则下载该书所需的字面。以这种方式填充的 CI 缓存或容器镜像可以用 `--offline` 构建。
+
 ### build和--watch
 
 ```bash
@@ -446,6 +464,8 @@ postext build chapters/ --pdf book.pdf --watch
 }
 ```
 
+- **面向 CI 系统的报告**：`--report-format github|sarif|gitlab|junit` 把警告输出为 GitHub Actions 标注、用于代码扫描的 SARIF 2.1.0、GitLab Code Quality 报告或 JUnit XML；`--report-file FILE` 将其写入文件并把标准输出留给 `--json`，`--path-prefix DIR` 在警告所指的每个文件名前加上一个文件夹。`check --json` 还为每页携带一个摘要值（`layout.pageDigests`），用于比较不同构建。见[持续集成](/zh/docs/integration-ci#面向-ci-系统的报告)。
+- **可重现的文件**：设置 `SOURCE_DATE_EPOCH` 后，PDF 的日期与 EPUB 的 `dcterms:modified` 都取这个日期，因此相同的源文件、字体和版本会得到相同的字节。
 - **可预期的退出码**：`0` 表示成功，`1` 表示执行失败，`2` 表示命令行参数错误（未知选项或缺少输入），`3` 表示 `check` 发现错误（开启 `--strict` 时含警告）或 `import-docx` 有校改未能应用。
 - **完全非交互式**：绝不向标准输入等待确认；例如遇到非空输出目录会直接报错退出，而不是停下来询问是否覆盖。
 - **支持标准输出管道**：指定 `-o -` 可将生成的 PDF、图像或 `.postext` 文件包直接流式输出到 stdout，方便通过管道传给下游工具。

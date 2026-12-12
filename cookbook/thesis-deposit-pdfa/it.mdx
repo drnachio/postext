@@ -1,0 +1,73 @@
+---
+title: "Una tesi depositata in PDF/A con il sorgente dentro"
+summary: "La copia di deposito di una tesi come file PDF/A-3u, con tag PDF/UA-1, con il Markdown e le impostazioni allegati e i metadati presi dal front matter."
+plain: "Una tesi di scienze salvata come la chiede la biblioteca di un'università: un PDF d'archivio che si aprirà uguale tra decenni, leggibile dai lettori di schermo e che porta con sé il testo in cui è stata scritta per poterla ricostruire."
+description: "pdfGeneration.conformance con PDF/A-3u e PDF/UA-1, archive.attach per il Markdown e la configurazione, i metadati del front matter nell'XMP e onConflict error."
+question: "Come esporto una tesi in PDF/A per l'archivio istituzionale dell'università?"
+aliases: ["PDF/A", "PDF d'archivio", "deposito della tesi", "archivio istituzionale", "PDF/A-3", "sorgente allegato"]
+---
+
+## Che cosa comporrai
+
+Le pagine preliminari e il primo capitolo di una tesi di biologia vegetale su una pagina di 160 × 240 mm, esportati come la copia che conserva la biblioteca di un'università. Il file è PDF/A-3u, la forma d'archivio del PDF, e PDF/UA-1, con i tag per i lettori di schermo. Il Markdown in cui è stata scritta la tesi e le impostazioni con cui è stata composta viaggiano dentro il PDF come allegati. Il titolo, l'autrice, l'abstract, le parole chiave, l'editore, la licenza e il DOI nei metadati del file vengono dal front matter.
+
+## Preparazione
+
+### 1 · Scrivi i metadati nel front matter
+
+Le regole di deposito chiedono nei metadati del file un titolo, un autore e spesso un abstract e delle parole chiave. Fanno parte della tesi, quindi vanno all'inizio del Markdown:
+
+```yaml
+---
+title: "Il pigmento della foglia con poca luce"
+author: "Clara Montes Vidal"
+description: "Come cambia il contenuto di clorofilla delle foglie di fagiolo…"
+keywords: ["clorofilla", "ombra", "Phaseolus vulgaris", "spettrofotometria"]
+publisher: "Università di Northvale"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+Il PDF li scrive nel suo pacchetto XMP e nel suo dizionario Info, e prende la lingua da `locale`.
+
+### 2 · Nomina gli standard
+
+<Excerpt region="answer" />
+
+`conformance` elenca ciò che il file dichiara. Una parte e un livello di PDF/A (qui 3u: accetta qualsiasi allegato e ogni glifo ha il suo Unicode) si combinano con `pdfua-1`. `onConflict: 'error'` ferma l'esportazione se la tesi contiene qualcosa che PDF/A vieta, come gli script dei moduli, invece di toglierlo senza dirlo.
+
+### 3 · Consegna ciò che il file porta con sé
+
+<Excerpt region="attach" />
+
+`archive.attach` dice quali file entrano e `archiveSources` li consegna: il Markdown del capitolo come `Source` del PDF e la configurazione così come è stata scritta. La riga di comando e il Sandbox riempiono `archiveSources` con quelli del libro.
+
+### 4 · Controllalo
+
+Passa il libro dalla riga di comando con `--validate` e un veraPDF locale controlla il file rispetto a PDF/A-3u e PDF/UA-1 e segnala ogni regola non rispettata:
+
+```bash
+postext pdf tesi.postext --validate -o tesi.pdf
+```
+
+## Varianti
+
+### Il livello che chiede la tua biblioteca
+
+Molti archivi istituzionali accettano PDF/A-2b o 2u. La parte 2 non accetta allegati, quindi togli anche `archive.attach`.
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### Un solo file per la tipografia e per l'archivio
+
+Aggiungi `print: { standard: 'pdfx4', outputProfile: 'fogra51' }` e `pdfa-2b`, e lo stesso file è PDF/X-4 per la tipografia, PDF/A-2b per l'archivio e PDF/UA-1 per i lettori di schermo. I due standard condividono il profilo di uscita.
+
+## Errori frequenti
+
+- PDF/A-4 è PDF 2.0 e PDF/UA-1 al massimo PDF 1.7: se li chiedi insieme, il writer tiene PDF/UA-1 e avvisa.
+- Un campo di modulo perde gli script di formato e di calcolo in un PDF/A; si può ancora compilare.
+- Se manca il `title` nel front matter si usa il primo titolo del testo, che un archivio può non accettare.

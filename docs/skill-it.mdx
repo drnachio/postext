@@ -195,6 +195,7 @@ Il pacchetto `.postext` non è legato alla sola Sandbox. Nelle tue applicazioni,
 - **Un unico pacchetto per tutte le lingue.** Le traduzioni convivono come serie parallele di capitoli dentro lo stesso file `.postext`, ciascuna con le proprie didascalie ed etichette delle figure, verificate singolarmente con `postext check`.
 - **Sui diritti decidi tu.** L’agente chiede conferma prima di copiare immagini o font con licenza incerta. I font commerciali o vincolati vengono marcati con `redistributable: false`, così l’esportazione del pacchetto li esclude automaticamente.
 - **Fedeltà dove serve davvero.** L’obiettivo è riprodurre fedelmente gabbia, caratteri, aperture, riquadri, posizione delle figure e interruzioni di pagina (con uno scarto massimo di una pagina per capitolo), non ottenere a capo identici alla lettera.
+- **Una pipeline per un libro tenuto in Git.** Quando il libro vive in un repository, l’agente conclude il porting con un workflow di CI fissato alla versione con cui ha verificato il porting: `postext check --strict` a ogni push, i file generati e le pagine modificate da una pull request pubblicate su di essa (vedi [Integrazione continua](/it/docs/integration-ci)).
 
 ## Dove si trova
 

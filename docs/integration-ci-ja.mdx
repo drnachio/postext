@@ -1,0 +1,262 @@
+{/* docs/integration-ci-ja.mdx */}
+
+export const metadata = {
+  title: '連携：継続的インテグレーション',
+  sidebarTitle: '継続的インテグレーション',
+  description: 'CIで本をビルドするためのリファレンス：公式コンテナーイメージ（ghcr.io/drnachio/postext、-fonts、-verapdf）、Markdownの行への注釈とプルリクエストでのページプレビューを備えたGitHub Action、--report-format github|sarif|gitlab|junit、ページ単位で比較するpostext diff、マトリックスによる版ごとのビルド、PagesとReleaseへの公開、GitLab CIなどのランナー、SOURCE_DATE_EPOCHによる再現可能なビルド、サプライチェーン（チェックサム、SBOM、来歴証明、署名）。',
+  lang: 'ja',
+  lastUpdated: '2026-12-12',
+  readingTime: '12分',
+  order: 71,
+  parent: 'integration',
+  plainSummary: "このページでは、リポジトリが変更されるたびにPostextの本をビルドする方法を解説します。すぐに使えるコンテナーイメージと、本を検査して問題の原因となるMarkdownの行に指摘を表示し、プルリクエストで変わったページの画像を投稿するGitHub Actionを紹介し、GitLabなどほかのサービスで同じことを行う方法も説明します。さらに、本の各言語版を並行してビルドする方法、HTML版を公開してPDFをリリースに添付する方法、同じコミットから同じバイト列のファイルを得る方法も取り上げます。",
+};
+
+# 継続的インテグレーション
+
+**Gitで管理している本は、プッシュのたびに検査・組版・公開できます。PostextはそのためのコンテナーイメージとGitHub Actionを提供し、CIシステムが読める形式で指摘を報告し、2つのビルドをページ単位で比較して、プルリクエストで変わるページを示します。**
+
+パッケージ化の度合いが高いものから順に、次の部品があります。
+
+- **GitHub Action** `drnachio/postext`：指定したバージョンの`postext`をインストールし、本体とフォントをキャッシュしてコマンドを実行します。指摘をMarkdownの行に注釈として表示し、出力をアップロードし、プルリクエストには変わったページをコメントします。
+- **コンテナーイメージ** `ghcr.io/drnachio/postext`：Debian slim上のコマンドライン。GitLab CIやほかのランナー、サーバーで使います。
+- **コマンドラインそのもの**（[コマンドライン](/ja/docs/command-line)）：`--report-format`、`postext diff`、`postext fonts`、`SOURCE_DATE_EPOCH`は、上の2つの有無にかかわらず、どのシェルでも使えます。
+
+これらはpostext 1.125で導入されました。
+
+## GitHub Action
+
+```yaml
+# .github/workflows/book.yml
+name: Book
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write   # ページ変更のコメント
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: check
+          args: --strict
+      - name: Build
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book.pdf --epub out/book.epub
+          previews: none
+          comment: 'false'
+```
+
+最初のステップは本を組版し、[`postext check`](/ja/docs/command-line#infoとcheck)を実行します。警告とエラーはそれぞれ、原因となった章ファイルの行に、プルリクエストの*Files changed*タブと実行のサマリーの両方で表示されます。`--strict`を付けると、警告でもジョブが失敗します。プルリクエストでは、さらにベースのコミットもビルドし、2つのレイアウトをページ単位で比較して、変わったページを1件のコメントにまとめて投稿します（プッシュのたびに同じコメントを更新し、重複して投稿しません）。2番目のステップは出力を書き出し、`postext`アーティファクトとしてアップロードします。
+
+<table>
+  <thead>
+    <tr><th>入力</th><th>既定値</th><th>働き</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>実行するpostextのリリース（<code>1.125.0</code>）。固定してください。新しいエンジンでは行の組み方が変わることがあります。</td></tr>
+    <tr><td><code>book</code></td><td><code>.</code></td><td>フォルダー、<code>.postext</code>ファイル、またはMarkdownファイル。</td></tr>
+    <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>、<code>build</code>、<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>images</code>、<code>docx</code>、<code>idml</code>のいずれか。</td></tr>
+    <tr><td><code>args</code></td><td></td><td>追加の引数：<code>--pdf out/book.pdf</code>、<code>--strict</code>、<code>--pdfa 2u</code>など。</td></tr>
+    <tr><td><code>locales</code></td><td></td><td>多言語の本の言語をカンマ区切りで指定し、言語ごとに1回ずつ実行します。</td></tr>
+    <tr><td><code>fonts</code></td><td></td><td>本のフォントファイルを置いたフォルダー（<code>--font-dir</code>）。</td></tr>
+    <tr><td><code>cache</code></td><td><code>true</code></td><td>実行ファイルとダウンロードしたフォントを実行間で保持します。</td></tr>
+    <tr><td><code>annotate</code></td><td><code>true</code></td><td>指摘を原因となった行に表示します。</td></tr>
+    <tr><td><code>previews</code></td><td><code>changed</code></td><td>プルリクエストで、<code>changed</code>は変わったページを描画し、<code>none</code>は比較を省きます。</td></tr>
+    <tr><td><code>comment</code></td><td><code>true</code></td><td>ページの変化をプルリクエストのコメントとして投稿します。</td></tr>
+    <tr><td><code>upload</code></td><td><code>true</code></td><td>コマンドが書き出したファイルとページ画像をアーティファクトとしてアップロードします。</td></tr>
+  </tbody>
+</table>
+
+後続のステップ向けの出力として、`report`（JSONレポートのパス）、`pages`、`warnings`、`errors`、`outputs`（書き出したファイル、1行に1つ）、`changed-pages`があります。
+
+実行ファイルはそのバージョンのGitHub Releaseから取得し、実行前に`SHA256SUMS`で検証します。`SOURCE_DATE_EPOCH`にはコミットの日時が設定されるため、あるコミットのPDFとEPUBは何度実行しても同じバイト列になります（[再現可能なビルド](#再現可能なビルド)を参照）。
+
+フォークからのプルリクエストは読み取り専用のトークンで実行されます。注釈とアーティファクトはそのまま機能しますが、コメントは投稿できません。その場合もコメントを投稿するステップがジョブを失敗させることはありません。
+
+## プルリクエストでのページの変化
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+```
+
+`postext diff`は2つのビルドをそれぞれ組版し、ページどうしを対応づけます。以前とまったく同じに組まれたページ（すべての行とブロックが元の位置にあり、その差が100分の1ピクセル未満）は変更なしです。変更のない2つのページにはさまれた範囲で、行の内容は同じでも位置が変わったページは**移動**（上の図が大きくなった場合など）、行が変わったページは**変更**、残りは**追加**または**削除**となります。段落に押し出されたページは移った先で改めて見つけ出されるため、第2章に1文を加えた場合に報告されるのは第2章で変わったページだけで、それ以降のすべてのページではありません。
+
+`--images`は変わった各ページを72 dpiで3つのパネルに描きます。変更前、変更後、そして変わった箇所を赤で示した変更後です。`--summary`はActionが投稿するMarkdownを書き出します。合計、章ごとの表、変わったページごとの行からなります。`--json`にはすべての変更がページのラベルとダイジェストつきで入り、`--fail-on-change`はどれかのページが変わると終了コード3で終了します。ページが動いてはならない本に使います。
+
+`postext check --json`にも同じダイジェストが`layout.pageDigests`の下に1ページに1つずつ入ります。そのため、パイプラインはベースのレポートを保存しておけば、ベースを組版し直さずに比較できます。
+
+## CIシステム向けのレポート
+
+どのコマンドも`--report-format`を受け付けます。
+
+```bash
+postext check book/ --report-format github                      # GitHub Actionsの注釈
+postext check book/ --report-format sarif --report-file postext.sarif   # GitHubのコードスキャン
+postext check book/ --report-format gitlab --report-file gl-code-quality-report.json
+postext check book/ --report-format junit --report-file postext.xml    # テストレポーター
+```
+
+- `github`はワークフローコマンド（`::warning file=book/02.md,line=14,title=postext unknownResourceId::…`）を出力し、GitHub Actionsがこれを注釈に変えます。
+- `sarif`はSARIF 2.1.0を書き出します。警告の種類ごとに1つのルールを持ち、`github/codeql-action/upload-sarif`やほかのビューアーで読めます。
+- `gitlab`はマージリクエストのウィジェット向けにCode Qualityレポートを書き出します。
+- `junit`はJUnit XMLを書き出し、警告やエラー1件ごとに失敗したテストケースを1つ作ります。
+
+`--report-file FILE`はレポートをファイルに書き出し、標準出力を`--json`に空けておきます。指摘に記されるフォルダー内のファイル名は、本として渡されたパス（`book/02.md`）を基準にしているため、リポジトリのルートから実行すれば正しいファイルを指します。`--path-prefix DIR`は各ファイル名の前にフォルダーを付けるもので、章名がバンドル内部の名前になっている`.postext`ファイルに使います。各警告の`kind`はバージョンをまたいで変わらず、そのコードとして使えます。
+
+## コンテナーイメージ
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext:1.125.0 build book/ --pdf out/book.pdf
+```
+
+<table>
+  <thead>
+    <tr><th>イメージ</th><th>追加される内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ghcr.io/drnachio/postext:&lt;version&gt;</code></td><td>Debian slim上のコマンドライン。<code>linux/amd64</code>と<code>linux/arm64</code>。</td></tr>
+    <tr><td><code>…:&lt;version&gt;-fonts</code></td><td>フォントキャッシュに24のオープンなファミリー（EB Garamond、Source Serif 4、Source Sans 3、Inter、Literata、IBM Plex、Noto SerifとSansなど）を収め、これらを使う本を<code>--offline</code>でビルドできます。</td></tr>
+    <tr><td><code>…:&lt;version&gt;-verapdf</code></td><td>veraPDFとJavaランタイム。<code>postext pdf --validate</code>用です（<a href="/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa">PDF/AとPDF/UA</a>）。</td></tr>
+  </tbody>
+</table>
+
+タグはリリースに合わせて`1.125.0`、`1.125`、`1`、`latest`が付きます（各バリアントの最新版には`fonts`と`verapdf`）。エントリーポイントは`postext`、作業フォルダーは`/work`、フォントキャッシュは`/cache`（ベースイメージではボリューム）で、ユーザーはrootではありません（uid 1000）。リクエストに応じて組版するサーバーは、同じイメージをネットワークなしで実行できます。本をマウントし、`--offline`を渡し、書き出されたファイルを読み取ります。
+
+独自のイメージやCIのキャッシュにさらにフォントファミリーを取り込むには、`postext fonts`を使います。
+
+```bash
+postext fonts "Crimson Pro" "Atkinson Hyperlegible Next" --weights 400,700
+postext fonts book/          # 本が必要とするフェイス
+```
+
+## 版ごとのビルドと公開
+
+多言語の本は、マトリックスを使ってジョブごとに1つの版をビルドします。
+
+```yaml
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        locale: [es, en, pt-BR]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book-${{ matrix.locale }}.pdf --epub out/book-${{ matrix.locale }}.epub
+          locales: ${{ matrix.locale }}
+          artifact-name: book-${{ matrix.locale }}
+          previews: none
+```
+
+`postext info book/ --json`は本の言語（`locales`）と印刷版を一覧にするので、本そのものからマトリックスを組み立てられます。
+
+HTML版はPages用のActionでGitHub Pagesに公開します。
+
+```yaml
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: html, args: -o site/, upload: 'false', previews: none }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+```
+
+タグを打つと、ファイルはそのリリースに添付されます。
+
+```yaml
+on:
+  push: { tags: ['v*'] }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+      - run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag || gh release upload "$GITHUB_REF_NAME" out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
+```
+
+Sandboxはこれらのファイルを本ごとに書き出せます。**本**パネルでその本のメニューから<strong>CI ワークフローを書き出す…</strong>を選び、CIシステム、出力、版、プレビュー、公開先を選ぶと、ワークフローか、本を展開した状態でワークフローとREADMEを含むリポジトリのひな形をダウンロードできます。
+
+## GitLab CIとほかのランナー
+
+```yaml
+# .gitlab-ci.yml
+image:
+  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  entrypoint: [""]
+stages: [check, build, deploy]
+check:
+  stage: check
+  script:
+    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports: { codequality: gl-code-quality-report.json }
+build:
+  stage: build
+  script:
+    - postext build book/ --pdf out/book.pdf --epub out/book.epub --offline
+  artifacts: { paths: [out/] }
+pages:
+  stage: deploy
+  script:
+    - postext html book/ -o public/ --offline
+  artifacts: { paths: [public] }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+GitLabがシェルを実行できるよう、イメージには`entrypoint: [""]`が必要です。指摘はマージリクエストのCode Qualityウィジェットに表示されます。マージリクエストでは、ターゲットブランチのチェックアウト（`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`）に対して`postext diff`を実行するとページの変化が得られます。`--summary`が書き出すMarkdownは、ジョブからGitLab APIで投稿できます。
+
+ほかのサービスでも、同じイメージか実行ファイルを使います。
+
+- **Bitbucket Pipelines**：`image: ghcr.io/drnachio/postext:1.125.0-fonts`とし、コマンドをステップの`script`に書きます。`--report-format junit --report-file test-results/postext.xml`で指摘がテスト結果として表示されます。
+- **Azure Pipelines**：イメージを指定した`container:`ジョブを使うか、スクリプトのステップで実行ファイルをダウンロードします。JUnitレポートは`PublishTestResults@2`で公開します。
+- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`。`store_test_results`がJUnitファイルを読み取ります。
+- **ForgejoとGitea Actions**：ランナーがGitHubから`drnachio/postext`を取得できる環境なら、上のGitHubワークフローがそのまま動きます。
+- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`とし、レポートには`junit`ステップを使います。
+- **Makefileやシェルスクリプト**：リリースから実行ファイルを取得してチェックサムを確かめ、同じコマンドを実行します。
+
+```bash
+V=1.125.0
+curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
+curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
+chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
+```
+
+## 再現可能なビルド
+
+`SOURCE_DATE_EPOCH`（[Reproducible Builds](https://reproducible-builds.org/specs/source-date-epoch/)の規約が定める、1970年からのUTCの秒数）を設定すると、PDFの作成日時と更新日時、およびEPUBの`dcterms:modified`は、時計の時刻ではなくその日時になります。フォントを固定し（フォントフォルダー、または`-fonts`イメージと`--offline`）、バージョンも固定すれば、同じコミットから同じバイト列が得られ、2つのビルドをハッシュで比較できます。Actionはこれをコミットの日時に設定します。それ以外の環境では次のようにします。
+
+```bash
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+```
+
+## サプライチェーン
+
+- すべての実行ファイルはリリースの`SHA256SUMS`に記載され、リリースにはそれぞれのSPDX SBOM（`postext-<version>.spdx.json`）とビルド来歴の証明が付いています：`gh attestation verify postext-linux-x64 -R drnachio/postext`。
+- すべてのイメージは、スモークテストに通った同じ実行ファイルからビルドされ、SBOMと来歴証明を添えて、Sigstoreによりキーなしで署名されています：`cosign verify ghcr.io/drnachio/postext:1.125.0 --certificate-identity-regexp 'https://github.com/drnachio/postext/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`。
+- Actionは指定されたバージョンの実行ファイルをダウンロードし、チェックサムが一致しないものは使いません。

@@ -457,6 +457,13 @@ embeds them with `::resource{id="…"}` (placement `here`).
   `apps/web/.env.local` and restart `pnpm dev`; the presets appear under
   *Sample books* in the Books panel (dev only). Allowed file extensions: json md svg png jpg jpeg
   webp gif pdf otf ttf woff2.
+- **In a repository** (postext ≥ 1.125): commit the unpacked project
+  (`preset.json`, `chapters/`, `resources/`, and `fonts/` only for files
+  whose licence allows redistribution) and the CI workflow; leave out
+  `source/`, `work/`, rendered pages and outputs (`out/`), and the font
+  cache. `postext unpack book.postext -o book/` gives the layout to commit;
+  the CI builds the `.postext`, PDF and EPUB from it
+  (https://postext.dev/en/docs/integration-ci).
 - **Permalink**: `/<ui-locale>/sandbox#preset=<id>&lang=<content locale>&view=canvas|pdf|folio|html|epub&chapter=<1-based>&page=<printed page number>`.
 
 ## 6. Rendering headlessly

@@ -37,3 +37,48 @@ export function dumpLayoutPlaces(docs: readonly VDTDocument[]): void {
   const file = process.env.POSTEXT_LAYOUT_DUMP;
   if (file) writeFileSync(file, `${vdtLines(docs).join('\n')}\n`);
 }
+
+/** One page's digests (#1963): `text` its lines as read, `places` the
+ *  lines and blocks with where they stand (block ids left out, so a
+ *  paragraph added before it does not change a page that did not move). */
+export interface PageDigest {
+  /** 1-based position in the book. */
+  position: number;
+  /** The number it prints ("12", "iv"), else its position. */
+  label: string;
+  /** 1-based chapter. */
+  chapter: number;
+  text: string;
+  places: string;
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+export function pageDigests(docs: readonly VDTDocument[]): PageDigest[] {
+  const out: PageDigest[] = [];
+  docs.forEach((doc, ci) => {
+    const text = doc.pages.map(() => createHash('sha256'));
+    const places = doc.pages.map(() => createHash('sha256'));
+    for (const b of doc.blocks) {
+      const t = text[b.pageIndex];
+      const p = places[b.pageIndex];
+      if (!t || !p) continue;
+      p.update(`${b.type} ${b.columnIndex} ${r2(b.bbox.x)},${r2(b.bbox.y)},${r2(b.bbox.width)},${r2(b.bbox.height)}\n`);
+      for (const l of b.lines) {
+        t.update(`${l.text}|${l.hyphenated ? 1 : 0}\n`);
+        p.update(` ${l.text}|${r2(l.bbox.x)},${r2(l.bbox.y)},${r2(l.bbox.width)}|${r2(l.baseline)}|${l.hyphenated ? 1 : 0}\n`);
+      }
+    }
+    doc.pages.forEach((page, i) => {
+      const position = out.length + 1;
+      out.push({
+        position,
+        label: String(page.pageLabel || page.pageNumberValue || position),
+        chapter: ci + 1,
+        text: text[i]!.digest('hex').slice(0, 16),
+        places: places[i]!.digest('hex').slice(0, 16),
+      });
+    });
+  });
+  return out;
+}

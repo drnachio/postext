@@ -1,0 +1,64 @@
+---
+title: "As páginas que uma revisão mudou"
+summary: "Duas compilações de um manual comparadas página a página, como faz postext diff no CI: cada mudança antes, depois e em vermelho, com o resumo do pull request."
+plain: "Um manual curto de apicultura em duas versões, o rascunho e uma revisão. A página mostra quais páginas a edição mudou, quais só se moveram e quais ficaram iguais, como o repositório de um livro pode informar a cada mudança proposta."
+description: "Chaves de página da composição, pareamento por início, fim e LCS, páginas pintadas em antes | depois | vermelho, e o fluxo de trabalho da GitHub Action."
+question: "Como vejo quais páginas uma edição mudou, em cada pull request?"
+aliases: ["postext diff", "diff de páginas", "comparação visual", "prévias em pull requests", "GitHub Action", "integração contínua", "pageDigests", "verificação de regressão"]
+---
+
+## O que você vai compor
+
+Dois capítulos de *The First Season*, um manual de apicultura em página de 128 × 198 mm, em duas versões: o rascunho, que é a base de um pull request, e a revisão, que é o seu head. A revisão acrescenta duas frases na página 2 e promove o último título do capítulo 2 a seção. A bancada no alto compõe as duas versões, encontra as páginas que ficaram como estavam e pinta as outras como faz `postext diff --images`: antes, depois e a página nova esmaecida, com cada pixel que mudou em vermelho. Ao lado ficam o resumo e as tabelas que o comentário do pull request mostra e, embaixo, o fluxo de trabalho que publica esse comentário em cada pull request. As páginas abaixo da bancada são a revisão.
+
+## Preparo
+
+### 1 · Componha o livro como a CLI faz
+
+<Excerpt region="book" />
+
+A linha de comando compõe um livro um capítulo por vez, e o pen também: cada capítulo é um documento próprio, que continua as páginas anteriores com `pageIndexOffset` e `pageNumbering`. O capítulo 2 abre numa página ímpar. No rascunho, o capítulo 1 ocupa três páginas, então antes do capítulo 2 vem uma página par em branco; na revisão, o capítulo 1 chega a uma quarta página e o branco some. Os dois livros têm seis páginas.
+
+### 2 · Tire as chaves de cada página da sua composição
+
+<Excerpt region="digests" />
+
+Cada página recebe duas chaves dos seus blocos e linhas. `read` guarda o texto de cada linha e se ela termina em hífen. `places` acrescenta o tipo, a coluna e a caixa de cada bloco, e a caixa e a linha de base de cada linha, arredondadas ao centésimo de pixel. Os ids dos blocos ficam fora das duas, para que um parágrafo acrescentado na página 2 não mude a chave de uma página que ele nunca tocou. O `pageDigests` da CLI faz o hash dessas mesmas cadeias com SHA-256; o pen compara as próprias cadeias, o que dá a mesma resposta.
+
+### 3 · Dê nome ao que fica entre as coincidências
+
+<Excerpt region="kinds" />
+
+[A resposta curta](#a-resposta-curta) emparelha as páginas cuja chave `places` é igual nas duas compilações: primeiro o início comum, depois o fim comum e, no meio, a sequência mais longa de páginas que as duas compartilham, em ordem. A página 1 coincide no início. A página 5, a abertura do capítulo 2, coincide no meio, na mesma posição nos dois livros. As páginas que sobram entre duas coincidências formam pares em ordem. Se as linhas do par dizem o mesmo, a página foi **movida**; se não, **alterada**; e uma página que sobra foi **adicionada** ou **removida**. Aqui as páginas 2 a 4 foram alteradas (a 4 era a página par em branco e agora fecha o capítulo 1), e a 6 foi movida: as palavras são as mesmas, mas o título promovido sai maior e empurra a lista para baixo.
+
+### 4 · Pinte o antes, o depois e a diferença
+
+<Excerpt region="panels" />
+
+As duas páginas são pintadas na mesma escala, então os pixels se alinham. Um pixel cujo vermelho, verde e azul, somados, diferem menos de 24 é esmaecido a um quarto da sua força, e qualquer outro é pintado de vermelho, (220, 38, 38). Na página 6 o vermelho cobre só o título, a lista e o colofão; na página 2 ele começa na edição, e na página 3 cobre a página inteira, porque todas as linhas dela se moveram.
+
+### 5 · Rode a mesma verificação em cada pull request
+
+<Excerpt region="ci" />
+
+A GitHub Action compõe o head do pull request e a sua base, compara os dois com `postext diff`, envia as imagens e publica o resumo num só comentário, que ela atualiza a cada push. `pull-requests: write` permite publicar esse comentário. Em outro serviço de CI, ou na sua máquina, o comando faz o mesmo com dois checkouts; veja [Mudanças de página em um pull request](/pt/docs/integration-ci#mudanças-de-página-em-um-pull-request) para `--fail-on-change` e `--json`.
+
+## Variações
+
+### Faça o job falhar quando uma página mudar
+
+Um livro com as páginas já impressas pode recusar qualquer mudança: com `--fail-on-change`, `postext diff` sai com o código 3 se alguma página foi alterada, movida, adicionada ou removida.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --fail-on-change
+```
+
+### Pinte as páginas maiores, e em maior número
+
+As imagens saem a 72 dpi e são no máximo 40 por padrão; `--dpi` e `--max-images` mudam as duas coisas.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --images previews/ --dpi 150 --max-images 100
+```

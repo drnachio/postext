@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # 警告が1つでも�
 postext info book.postext --pages --json > info.json      # 章、語数、ページ数、リソース、フォントを出力
 ```
 
-問題があればビルドを停止し、検査をパスしたときだけ成果物を書き出すGitHub Actionsのワークフローは次のようになります。
+GitHub Actionsでは、PostextのActionが固定したバージョンをインストールし、各指摘をその原因となったMarkdownの行に表示し、出力をアップロードします（Action、コンテナーイメージ、GitLab CI、プルリクエストでのページプレビューについては[継続的インテグレーション](/ja/docs/integration-ci)を参照してください）。
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Actionを使わない場合も、コマンドラインならどのランナーでも同じことができます。
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # 指摘を行への注釈として表示
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ postext info book.postext --pages --json > info.json      # 章、語数、ペ�
 同じCLIコマンドを組み合わせれば、さらに3つの自動チェックをパイプラインに追加できます。
 
 - **ページ数の増減検知**：`info --pages --json`で取得した章ごとのページ数を基準値と比較しておけば、ちょっとした文章修正で意図せず1ページ増えてしまったケースを即座に検知できます。
-- **見た目の差分チェック（ビジュアルリグレッション）**：変更の前後で`postext images book.postext --pages 1-10 --dpi 72 -o pages/`を実行し、お好みの画像差分ツールで比較します。ページ指定には印刷ノンブル（`12`、`iv`）のほか、1始まりの物理ページ位置（`#1`）も使えます。
+- **ページの変化**：`postext diff base.postext book.postext --images diff/ --summary diff.md`は、変更が影響したページ（変更・移動・追加・削除）を報告し、それぞれの変更前と変更後を描画します。プルリクエストのコメントやレビューに使えます。個々のページは`postext images book.postext --pages 1-10 --dpi 72 -o pages/`でも書き出せ、印刷ノンブル（`12`、`iv`）または1始まりの位置（`#1`）で指定します。
 - **変更した章だけの高速チェック**：`--chapters 3`のように指定すると、該当の章だけをその章自身の1ページ目から番号を振って単独検査します。執筆中の素早いフィードバックには最適ですが、書籍全体の通しノンブルを確認する用途には向きません。
 
 ### バンドル、ページ割り、分冊

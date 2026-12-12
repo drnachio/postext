@@ -1,0 +1,55 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 238,
+  "status": "published",
+  "chapter": "output",
+  "order": 391,
+  "level": 3,
+  "genres": ["manual"],
+  "outputs": ["canvas"],
+  "features": {
+    "primary": ["ci-page-diff"],
+    "also": ["canvas-rendering", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "paragraph-styles", "mirrored-margins", "color-palette"]
+  },
+  "answers": ["Q272"],
+  "gotchas": [],
+  "related": ["anchors-through-a-revision", "proof-sheet-diagnostics"],
+  "engine": { "postext": "1.123.1" },
+  "kit": ["core", "fonts", "viewer"],
+  "sample": {
+    "locales": ["en", "es"]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#diff",
+    "viewport": { "width": 1280, "height": 960 },
+    "pages": "all",
+    "doc": [2, 3],
+    "sandbox": "first"
+  },
+  "credits": {
+    "authors": [
+      { "name": "Ignacio Ferro", "github": "drnachio" }
+    ],
+    "text": [
+      {
+        "what": { "en": "The beekeeping handbook, written for this recipe", "es": "El manual de apicultura, escrito para esta receta" },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      { "family": "Literata", "license": "OFL-1.1" },
+      { "family": "Work Sans", "license": "OFL-1.1" }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

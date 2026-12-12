@@ -421,13 +421,28 @@ postext check book.postext --strict --json > check.json   # codi de sortida 3 am
 postext info book.postext --pages --json > info.json      # capítols, paraules, pàgines, recursos, fonts
 ```
 
-Aquest fragment de GitHub Actions valida el llibre abans d'exportar-lo i desa els resultats com a artefacte encara que la comprovació falli:
+A GitHub Actions, l'acció de Postext instal·la una versió fixada, mostra cada troballa a la línia del Markdown que la provoca i puja els fitxers generats (consulta [Integració contínua](/ca/docs/integration-ci) per a l'acció, les imatges de contenidor, GitLab CI i les previsualitzacions de pàgina a les pull requests):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Sense l'acció, la línia d'ordres fa el mateix en qualsevol runner:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # les troballes, com a anotacions a les línies
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -442,7 +457,7 @@ Si `check` detecta cap problema, el primer pas retorna el codi `3` i atura el fl
 Amb aquestes mateixes ordres pots afegir altres controls útils a la cadena:
 
 - **Control de paginació.** `info --pages --json` retorna el nombre de pàgines de cada capítol. Si deses aquests valors, pots detectar automàticament quan una correcció de text fa córrer el llibre una pàgina.
-- **Regressions visuals.** Executa `postext images book.postext --pages 1-10 --dpi 72 -o pages/` abans i després d'un canvi i compara les imatges amb qualsevol eina de diferències visuals. Pots indicar pàgines tant pel foli imprès (`12`, `iv`) com per posició absoluta (`#1`).
+- **Canvis de pàgina.** `postext diff base.postext book.postext --images diff/ --summary diff.md` informa de les pàgines que toca un canvi (canviades, mogudes, afegides o eliminades) i pinta cadascuna abans i després, per a un comentari en una pull request o una revisió. Les pàgines soltes també s'exporten amb `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, pel foli imprès (`12`, `iv`) o per posició absoluta (`#1`).
 - **Validació ràpida d'un capítol.** `--chapters 3` maqueta únicament el capítol indicat numerat des de la seva primera pàgina: ideal per comprovar de seguida una correcció local, encara que no serveixi per verificar els folis definitius del volum.
 
 ### Paquets, paginació i parts

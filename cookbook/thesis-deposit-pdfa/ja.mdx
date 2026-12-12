@@ -1,0 +1,73 @@
+---
+title: "原稿を内蔵したPDF/Aで提出する学位論文"
+summary: "学位論文の提出用の写しを、PDF/UA-1のタグを付けたPDF/A-3uファイルとして書き出します。Markdownと設定を添付し、メタデータはフロントマターから取ります。"
+plain: "大学図書館が求める形で保存した理系の学位論文です。数十年後も同じように開けるアーカイブ用PDFで、画面読み上げソフトで読め、書かれたときのテキストを持っているので作り直すこともできます。"
+description: "pdfGeneration.conformanceにPDF/A-3uとPDF/UA-1、archive.attachでMarkdownと設定を添付、フロントマターのメタデータをXMPへ、onConflictはerror。"
+question: "学位論文を大学の機関リポジトリ向けにPDF/Aで書き出すには？"
+aliases: ["PDF/A", "アーカイブ用PDF", "長期保存用PDF", "学位論文の提出", "機関リポジトリ", "PDF/A-3", "原稿の添付"]
+---
+
+## できあがり
+
+植物生物学の学位論文の前付と第1章を160 × 240 mmのページに組み、大学図書館が保管する写しとして書き出します。ファイルは長期保存のための形式であるPDF/A-3uと、画面読み上げソフト向けのタグを付けたPDF/UA-1の両方に準拠します。論文を書いたMarkdownと組版に使った設定は、添付ファイルとしてPDFの中に入ります。ファイルのメタデータにある題、著者、要旨、キーワード、発行者、ライセンス、DOIはフロントマターから取ります。
+
+## 作り方
+
+### 1 · メタデータをフロントマターに書く
+
+提出の規程では、ファイルのメタデータに題と著者、多くの場合は要旨とキーワードも求められます。どれも論文の一部なので、Markdownの冒頭に書きます。
+
+```yaml
+---
+title: "弱光下の葉の色素"
+author: "Clara Montes Vidal"
+description: "インゲンマメの葉のクロロフィル量はどう変わるか…"
+keywords: ["クロロフィル", "日陰", "Phaseolus vulgaris", "分光光度法"]
+publisher: "Northvale大学"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+PDFはこれらをXMPパケットとInfo辞書に書き込み、言語は`locale`から取ります。
+
+### 2 · 規格を指定する
+
+<Excerpt region="answer" />
+
+`conformance`にはファイルが準拠を宣言する規格を並べます。PDF/Aのパートとレベル（ここでは3u。添付は何でもよく、どのグリフもUnicodeに対応づけられます）は`pdfua-1`と組み合わせられます。`onConflict: 'error'`にすると、フォームのスクリプトのようにPDF/Aが禁じるものが論文に含まれていたとき、黙って取り除かずに書き出しを止めます。
+
+### 3 · ファイルに入れるものを渡す
+
+<Excerpt region="attach" />
+
+`archive.attach`で入れるファイルを決め、`archiveSources`でそれを渡します。章のMarkdownはPDFの`Source`として、設定は書かれたままの形で入ります。CLIとSandboxでは`archiveSources`が本から自動で埋まります。
+
+### 4 · 確かめる
+
+コマンドラインで`--validate`を付けて本を書き出すと、ローカルのveraPDFがファイルをPDF/A-3uとPDF/UA-1に照らして検証し、満たしていない規則をすべて報告します。
+
+```bash
+postext pdf thesis.postext --validate -o thesis.pdf
+```
+
+## アレンジ
+
+### 図書館が求めるレベルに合わせる
+
+PDF/A-2bや2uを受け付けるリポジトリも多くあります。パート2は添付を認めないので、あわせて`archive.attach`も外します。
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### 印刷所にも保存先にも通じる1つのファイル
+
+`print: { standard: 'pdfx4', outputProfile: 'fogra51' }`と`pdfa-2b`を加えると、同じファイルが印刷所向けのPDF/X-4、保存用のPDF/A-2b、画面読み上げ向けのPDF/UA-1になります。2つの規格は出力プロファイルを共有します。
+
+## よくあるつまずき
+
+- PDF/A-4はPDF 2.0、PDF/UA-1はPDF 1.7までです。両方を求めると、書き出し側はPDF/UA-1を残して警告します。
+- PDF/Aのファイルでは、フォームフィールドが書式と計算のスクリプトを失います。入力はそのままできます。
+- フロントマターに`title`がないと最初の見出しが使われ、リポジトリによっては受け付けられません。

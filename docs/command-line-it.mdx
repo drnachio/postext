@@ -81,6 +81,12 @@ Se hai già Node.js installato, `npx postext-cli` scarica da npm l’eseguibile 
 
 Lanciato senza argomenti, `postext` mostra la guida generale; `postext help <command>` elenca nel dettaglio tutte le opzioni di un comando.
 
+In un container, l’immagine ufficiale esegue lo stesso eseguibile su Debian slim per `linux/amd64` e `linux/arm64`; una variante `-fonts` include famiglie libere per le build con `--offline` (vedi [Integrazione continua](/it/docs/integration-ci#immagini-container)):
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 Per integrare Postext nel codice, `pip install postext` (Python) e `cargo add postext` (Rust) incapsulano questo stesso eseguibile e lo scaricano automaticamente al primo utilizzo: vedi [Python](#python) e [Rust](#rust) più avanti.
 
 ## Un primo libro
@@ -358,6 +364,18 @@ Controlla anche che i testi grafici della configurazione non contengano testo ed
 
 Nei progetti basati su modelli di pagina, `check` individua inoltre i traboccamenti di cornice (`frameOverflow`, riportando i tentativi della scala di reimpaginazione e le possibili soluzioni), i flussi che eccedono il limite di pagine continuate (`frameContinuationLimit`), i rimandi verso pagine assenti (`continueTargetMissing`), i problemi con le etichette di figura (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), le cornici coperte o fuori area (`frameCovered`, `frameOutsideArea`), gli elementi in eccesso nelle griglie (`repeatOverflow`) e gli errori sui moduli (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). Al termine stampa una riga `reflow` per ogni pagina composta con eventi; con `--json` l’output include tutti i dati sui tentativi, le proposte e il registro completo di reimpaginazione. Vedi [Pagine composte › Avvisi](/it/docs/composed-pages#avvisi) e [Registro di reimpaginazione](/it/docs/composed-pages#registro-di-reimpaginazione).
 
+### diff e fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` impagina due build di un libro (due cartelle, due file `.postext`, due checkout) e riporta, pagina per pagina e capitolo per capitolo, quali pagine sono cambiate, si sono spostate (le stesse righe composte altrove), sono comparse o sono scomparse. `--images` disegna ogni pagina modificata a 72 dpi come prima, dopo, e dopo con le modifiche in rosso; `--summary` scrive la tabella Markdown mostrata da un commento della pull request; `--fail-on-change` esce con codice `3` se una qualsiasi pagina è cambiata. Vedi [Integrazione continua › Pagine modificate in una pull request](/it/docs/integration-ci#pagine-modificate-in-una-pull-request).
+
+`fonts` scarica le famiglie nella cache dei font prima di una build: tutti i pesi e gli stili offerti da ciascuna famiglia (o quelli indicati con `--weights`) oppure, se gli passi un libro, gli stili che il libro richiede. Una cache di CI o un’immagine container riempita così genera il libro con `--offline`.
+
 ### build e --watch
 
 ```bash
@@ -441,6 +459,8 @@ La riga di comando è progettata per essere orchestrata senza attriti da script,
 }
 ```
 
+- **Rapporti per i sistemi di CI.** `--report-format github|sarif|gitlab|junit` stampa gli avvisi come annotazioni di GitHub Actions, SARIF 2.1.0 per il code scanning, un rapporto Code Quality di GitLab o JUnit XML; `--report-file FILE` lo scrive in un file lasciando lo standard output a `--json`, e `--path-prefix DIR` antepone una cartella a ogni file nominato dagli avvisi. `check --json` include anche un digest per pagina (`layout.pageDigests`) per confrontare le build. Vedi [Integrazione continua](/it/docs/integration-ci#rapporti-per-i-sistemi-di-ci).
+- **File riproducibili.** Con `SOURCE_DATE_EPOCH` impostato, le date del PDF e il `dcterms:modified` dell’EPUB prendono quella data, così stessi sorgenti, stessi font e stessa versione danno gli stessi byte.
 - **Codici di uscita**: `0` completato senza errori, `1` esecuzione fallita, `2` sintassi o argomenti non validi (opzione sconosciuta, input mancante), `3` errori rilevati da `check` (oppure avvisi con `--strict`) o correzioni non applicate durante `import-docx`.
 - **Zero interattività.** Non chiede mai conferme da tastiera: se una cartella di destinazione non è vuota, rifiuta di sovrascriverla e termina subito.
 - **Standard output**: `-o -` invia direttamente sullo standard output un PDF, un’immagine o un pacchetto `.postext`, pronto per essere passato in pipe ad altri strumenti.

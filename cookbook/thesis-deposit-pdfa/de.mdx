@@ -1,0 +1,73 @@
+---
+title: "Eine Dissertation als PDF/A, mit ihrer Quelle darin"
+summary: "Das Pflichtexemplar einer Dissertation als PDF/A-3u-Datei, getaggt nach PDF/UA-1, mit Markdown und Einstellungen als Anhang und Metadaten aus dem Frontmatter."
+plain: "Eine naturwissenschaftliche Dissertation, wie eine Universitätsbibliothek sie verlangt: ein Archiv-PDF, das sich in Jahrzehnten genauso öffnet, für Screenreader lesbar ist und seinen Quelltext mitführt, damit es sich neu aufbauen lässt."
+description: "pdfGeneration.conformance mit PDF/A-3u und PDF/UA-1, archive.attach für Markdown und Konfiguration, Frontmatter-Metadaten im XMP und onConflict error."
+question: "Wie exportiere ich eine Dissertation als PDF/A für das Repositorium der Universität?"
+aliases: ["PDF/A", "Archiv-PDF", "Abgabe der Dissertation", "Pflichtexemplar", "institutionelles Repositorium", "PDF/A-3", "eingebettete Quelle"]
+---
+
+## Was Sie setzen
+
+Die Titelei und das erste Kapitel einer Dissertation in Pflanzenbiologie auf einer Seite von 160 × 240 mm, exportiert als das Exemplar, das eine Universitätsbibliothek aufbewahrt. Die Datei ist PDF/A-3u, die Archivform von PDF, und PDF/UA-1, getaggt für Screenreader. Das Markdown, in dem die Dissertation geschrieben ist, und die Einstellungen, mit denen sie gesetzt wurde, reisen als Anhänge im PDF mit. Titel, Autorin, Zusammenfassung, Schlagwörter, Verlag, Lizenz und DOI in den Metadaten der Datei stammen aus dem Frontmatter.
+
+## Zubereitung
+
+### 1 · Die Metadaten ins Frontmatter schreiben
+
+Die Abgaberegeln verlangen in den Metadaten der Datei einen Titel, einen Autor und oft eine Zusammenfassung und Schlagwörter. Sie gehören zur Dissertation und stehen deshalb am Anfang des Markdown:
+
+```yaml
+---
+title: "Blattpigment bei schwachem Licht"
+author: "Clara Montes Vidal"
+description: "Wie sich der Chlorophyllgehalt von Bohnenblättern verändert…"
+keywords: ["Chlorophyll", "Schatten", "Phaseolus vulgaris", "Spektralphotometrie"]
+publisher: "Universität Northvale"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+Das PDF schreibt sie in sein XMP-Paket und sein Info-Dictionary und nimmt die Sprache aus `locale`.
+
+### 2 · Die Standards nennen
+
+<Excerpt region="answer" />
+
+`conformance` listet, was die Datei erklärt. Ein PDF/A-Teil mit Stufe (hier 3u: beliebige Anhänge erlaubt, jede Glyphe auf Unicode abgebildet) lässt sich mit `pdfua-1` kombinieren. `onConflict: 'error'` bricht den Export ab, wenn die Dissertation etwas enthält, das PDF/A verbietet, etwa Formularskripte, statt es stillschweigend zu entfernen.
+
+### 3 · Übergeben, was die Datei mitführt
+
+<Excerpt region="attach" />
+
+`archive.attach` legt fest, welche Dateien hineinkommen, und `archiveSources` übergibt sie: das Markdown des Kapitels als `Source` des PDF und die Konfiguration, wie sie geschrieben ist. CLI und Sandbox füllen `archiveSources` aus dem Buch.
+
+### 4 · Prüfen
+
+Schicken Sie das Buch mit `--validate` durch die Kommandozeile, dann prüft ein lokales veraPDF die Datei gegen PDF/A-3u und PDF/UA-1 und meldet jede verletzte Regel:
+
+```bash
+postext pdf dissertation.postext --validate -o dissertation.pdf
+```
+
+## Varianten
+
+### Die Stufe, die Ihre Bibliothek verlangt
+
+Viele Repositorien nehmen PDF/A-2b oder 2u. Teil 2 erlaubt keine Anhänge, also entfernen Sie damit auch `archive.attach`.
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### Eine Datei für Druckerei und Archiv
+
+Ergänzen Sie `print: { standard: 'pdfx4', outputProfile: 'fogra51' }` und `pdfa-2b`, und dieselbe Datei ist PDF/X-4 für die Druckerei, PDF/A-2b für das Archiv und PDF/UA-1 für Screenreader. Beide Standards teilen sich das Ausgabeprofil.
+
+## Häufige Fehler
+
+- PDF/A-4 ist PDF 2.0, PDF/UA-1 höchstens PDF 1.7: Werden beide verlangt, behält der Writer PDF/UA-1 und warnt.
+- Ein Formularfeld verliert in einem PDF/A seine Format- und Berechnungsskripte; ausfüllen lässt es sich weiterhin.
+- Fehlt `title` im Frontmatter, gilt die erste Überschrift, die ein Repositorium womöglich nicht annimmt.

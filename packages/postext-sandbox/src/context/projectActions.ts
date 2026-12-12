@@ -392,7 +392,7 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
       return true;
     });
 
-  const exportProject: ProjectActions['exportProject'] = (target) =>
+  const exportProject: ProjectActions['exportProject'] = (target, opts) =>
     run(async () => {
       const s = deps.getState();
       let meta: { id: string; name: string; description?: string; locale?: string };
@@ -484,8 +484,8 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
       }
 
       const built = await buildBundleFiles(meta, content, { readBlob, readFont });
-      const zip = zipBundle(built.files);
-      downloadBytes(zip, `${slugify(meta.name) || 'project'}${POSTEXT_EXTENSION}`, POSTEXT_MIME);
+      if (opts?.deliver) await opts.deliver(built, slugify(meta.name) || 'project');
+      else downloadBytes(zipBundle(built.files), `${slugify(meta.name) || 'project'}${POSTEXT_EXTENSION}`, POSTEXT_MIME);
       if (built.warnings.length > 0) {
         dispatch({ type: 'SET_PROJECT_NOTICE', payload: deps.labels().projectExportWarnings.replace('__list__', built.warnings.join('; ')) });
       }

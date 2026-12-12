@@ -1,0 +1,73 @@
+---
+title: "Une thèse déposée en PDF/A avec sa source à l’intérieur"
+summary: "La copie de dépôt d’une thèse en PDF/A-3u balisé PDF/UA-1, avec son Markdown et ses réglages en pièces jointes et ses métadonnées tirées de l’en-tête YAML."
+plain: "Une thèse de sciences enregistrée comme le demande une bibliothèque universitaire : un PDF d’archivage qui s’ouvrira à l’identique dans des décennies, lisible par les lecteurs d’écran, avec le texte d’origine pour pouvoir la refaire."
+description: "pdfGeneration.conformance avec PDF/A-3u et PDF/UA-1, archive.attach pour le Markdown et la configuration, l’en-tête YAML dans le XMP et onConflict error."
+question: "Comment exporter une thèse en PDF/A pour l’archive ouverte de l’université ?"
+aliases: ["PDF/A", "PDF d’archivage", "dépôt de thèse", "archive ouverte", "dépôt institutionnel", "PDF/A-3", "source jointe"]
+---
+
+## Ce que vous allez composer
+
+Les pages liminaires et le premier chapitre d’une thèse de biologie végétale sur une page de 160 × 240 mm, exportés comme la copie que conserve la bibliothèque d’une université. Le fichier est PDF/A-3u, la forme d’archivage du PDF, et PDF/UA-1, balisé pour les lecteurs d’écran. Le Markdown dans lequel la thèse a été écrite et les réglages avec lesquels elle a été composée voyagent dans le PDF en pièces jointes. Le titre, l’autrice, le résumé, les mots-clés, l’éditeur, la licence et le DOI des métadonnées du fichier viennent de l’en-tête YAML.
+
+## Préparation
+
+### 1 · Écrire les métadonnées dans l’en-tête
+
+Les règles de dépôt demandent dans les métadonnées du fichier un titre, un auteur et souvent un résumé et des mots-clés. Ils font partie de la thèse et vont donc en tête du Markdown :
+
+```yaml
+---
+title: "Le pigment de la feuille sous faible lumière"
+author: "Clara Montes Vidal"
+description: "Comment varie la teneur en chlorophylle des feuilles de haricot…"
+keywords: ["chlorophylle", "ombre", "Phaseolus vulgaris", "spectrophotométrie"]
+publisher: "Université de Northvale"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+Le PDF les écrit dans son paquet XMP et dans son dictionnaire Info, et prend la langue dans `locale`.
+
+### 2 · Nommer les normes
+
+<Excerpt region="answer" />
+
+`conformance` liste ce que le fichier déclare. Une partie et un niveau de PDF/A (ici 3u : toute pièce jointe admise, chaque glyphe relié à son Unicode) se combinent avec `pdfua-1`. `onConflict: 'error'` arrête l’export si la thèse contient quelque chose que PDF/A interdit, comme des scripts de formulaire, au lieu de le retirer sans rien dire.
+
+### 3 · Remettre ce que le fichier emporte
+
+<Excerpt region="attach" />
+
+`archive.attach` dit quels fichiers entrent et `archiveSources` les remet : le Markdown du chapitre comme `Source` du PDF et la configuration telle qu’elle a été écrite. La ligne de commande et le Sandbox remplissent `archiveSources` à partir du livre.
+
+### 4 · Vérifier
+
+Passez le livre par la ligne de commande avec `--validate` : un veraPDF local contrôle le fichier au regard de PDF/A-3u et de PDF/UA-1 et signale chaque règle non respectée :
+
+```bash
+postext pdf these.postext --validate -o these.pdf
+```
+
+## Variantes
+
+### Le niveau que demande votre bibliothèque
+
+Beaucoup d’archives acceptent PDF/A-2b ou 2u. La partie 2 n’admet pas de pièces jointes : retirez `archive.attach` en même temps.
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### Un seul fichier pour l’imprimeur et pour l’archive
+
+Ajoutez `print: { standard: 'pdfx4', outputProfile: 'fogra51' }` et `pdfa-2b`, et le même fichier est PDF/X-4 pour l’imprimeur, PDF/A-2b pour l’archive et PDF/UA-1 pour les lecteurs d’écran. Les deux normes partagent le profil de sortie.
+
+## Erreurs fréquentes
+
+- PDF/A-4 est du PDF 2.0 et PDF/UA-1 au plus du PDF 1.7 : demandés ensemble, le générateur garde PDF/UA-1 et prévient.
+- Un champ de formulaire perd ses scripts de format et de calcul dans un PDF/A ; on peut toujours le remplir.
+- Sans `title` dans l’en-tête, le premier titre du texte le remplace, ce qu’une archive peut refuser.

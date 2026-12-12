@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # Exits with code 3 on
 postext info book.postext --pages --json > info.json      # Chapters, words, pages, resources, and fonts
 ```
 
-Here is a GitHub Actions snippet that gates publication on a clean check before building deliverables:
+In GitHub Actions, the Postext action installs a pinned version, shows each finding on the Markdown line that causes it and uploads the outputs (see [Continuous integration](/en/docs/integration-ci) for the action, the container images, GitLab CI and page previews on pull requests):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Without the action, the command line does the same in any runner:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # the findings, as annotations on the lines
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ If `postext check` finds any warning or error, it exits with code `3` and halts 
 With the same CLI commands, you can add three extra automated guardrails:
 
 - **Pagination drift detection.** Run `info --pages --json` and compare per-chapter page counts against your baseline to catch copyedits that accidentally push a chapter onto an extra page.
-- **Visual regression diffs.** Export low-resolution proofs with `postext images book.postext --pages 1-10 --dpi 72 -o pages/` before and after a change and run them through your image diff tool. You can select pages by printed folio (`12`, `iv`) or 1-based physical position (`#1`).
+- **Page changes.** `postext diff base.postext book.postext --images diff/ --summary diff.md` reports the pages a change touched (changed, moved, added, removed) and paints each before and after, for a pull request comment or a review. Single pages are also exported with `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, by printed folio (`12`, `iv`) or 1-based position (`#1`).
 - **Fast single-chapter checks.** Pass `--chapters 3` to check only the chapter that changed, numbered from its own first page—ideal for rapid feedback during editing, though not for verifying full-book folios.
 
 ### Bundles, pagination and parts

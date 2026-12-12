@@ -1,0 +1,262 @@
+{/* docs/integration-ci-ru.mdx */}
+
+export const metadata = {
+  title: 'Интеграция: непрерывная интеграция',
+  sidebarTitle: 'Непрерывная интеграция',
+  description: 'Сборка книг в CI: официальные образы контейнеров (ghcr.io/drnachio/postext, -fonts, -verapdf), GitHub Action с аннотациями на строках Markdown и превью страниц в pull request, --report-format github|sarif|gitlab|junit, postext diff для сравнения по страницам, издания в матрице, публикация в Pages и релизы, GitLab CI и другие раннеры, воспроизводимые сборки с SOURCE_DATE_EPOCH и цепочка поставок (контрольные суммы, SBOM, происхождение сборки, подписи).',
+  lang: 'ru',
+  lastUpdated: '2026-12-12',
+  readingTime: '12 мин',
+  order: 71,
+  parent: 'integration',
+  plainSummary: "Это руководство показывает, как собирать книгу Postext при каждом изменении её репозитория. В нём описаны готовые образы контейнеров и GitHub Action, который проверяет книгу, показывает найденные проблемы на тех строках Markdown, где они возникают, и публикует в pull request изображения изменённых страниц, а также то, как сделать то же самое в GitLab и других сервисах. Здесь же объясняется, как собирать все языки книги параллельно, публиковать HTML-издание, прикладывать PDF к релизу и получать из одного коммита одни и те же байты файлов.",
+};
+
+# Непрерывная интеграция
+
+**Книгу, которая хранится в Git, можно проверять, верстать и публиковать при каждом push. Для этого у Postext есть образ контейнера и GitHub Action; утилита выдаёт замечания в форматах, которые понимают системы CI, и сравнивает две сборки постранично, чтобы pull request показывал страницы, которые он меняет.**
+
+Составные части, от самой готовой к самой базовой:
+
+- **GitHub Action** `drnachio/postext`: устанавливает закреплённую версию `postext`, кеширует её вместе со шрифтами, запускает команду, ставит аннотации с замечаниями на строки Markdown, загружает результаты и оставляет в pull request комментарий с изменёнными страницами.
+- **Образы контейнеров** `ghcr.io/drnachio/postext`: командная строка на Debian slim для GitLab CI, других раннеров и серверов.
+- **Сама командная строка** ([Командная строка](/ru/docs/command-line)): `--report-format`, `postext diff`, `postext fonts` и `SOURCE_DATE_EPOCH` работают в любой оболочке — вместе с двумя предыдущими инструментами или без них.
+
+Всё это появилось в postext 1.125.
+
+## GitHub Action
+
+```yaml
+# .github/workflows/book.yml
+name: Book
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write   # комментарий с изменениями страниц
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: check
+          args: --strict
+      - name: Build
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book.pdf --epub out/book.epub
+          previews: none
+          comment: 'false'
+```
+
+Первый шаг верстает книгу и запускает [`postext check`](/ru/docs/command-line#info-и-check). Каждое предупреждение и каждая ошибка появляются на той строке файла главы, которая их вызвала, — на вкладке *Files changed* в pull request и в сводке запуска; с `--strict` любое предупреждение проваливает задание. В pull request шаг также собирает базовый коммит, сравнивает две вёрстки постранично и публикует один комментарий с изменёнными страницами (он обновляется при каждом push, а не повторяется). Второй шаг записывает выходные файлы и загружает их как артефакт `postext`.
+
+<table>
+  <thead>
+    <tr><th>Вход</th><th>По умолчанию</th><th>Что делает</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>Релиз postext, который нужно запустить (<code>1.125.0</code>). Закрепляйте версию: более новый движок может сверстать строку иначе.</td></tr>
+    <tr><td><code>book</code></td><td><code>.</code></td><td>Папка, файл <code>.postext</code> или файлы Markdown.</td></tr>
+    <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> или <code>idml</code>.</td></tr>
+    <tr><td><code>args</code></td><td></td><td>Дополнительные аргументы: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
+    <tr><td><code>locales</code></td><td></td><td>Языки многоязычной книги через запятую, по запуску на каждый.</td></tr>
+    <tr><td><code>fonts</code></td><td></td><td>Папка с файлами шрифтов книги (<code>--font-dir</code>).</td></tr>
+    <tr><td><code>cache</code></td><td><code>true</code></td><td>Сохраняет исполняемый файл и загруженные шрифты между запусками.</td></tr>
+    <tr><td><code>annotate</code></td><td><code>true</code></td><td>Замечания на тех строках, которые их вызывают.</td></tr>
+    <tr><td><code>previews</code></td><td><code>changed</code></td><td>В pull request значение <code>changed</code> рисует изменённые страницы; <code>none</code> пропускает сравнение.</td></tr>
+    <tr><td><code>comment</code></td><td><code>true</code></td><td>Публикует изменения страниц комментарием в pull request.</td></tr>
+    <tr><td><code>upload</code></td><td><code>true</code></td><td>Загружает как артефакты всё, что записала команда, и изображения страниц.</td></tr>
+  </tbody>
+</table>
+
+Для последующих шагов у action есть выходы `report` (путь к отчёту JSON), `pages`, `warnings`, `errors`, `outputs` (записанные файлы, по одному на строку) и `changed-pages`.
+
+Исполняемый файл берётся из GitHub Release этой версии и перед запуском сверяется с её `SHA256SUMS`. `SOURCE_DATE_EPOCH` получает дату коммита, поэтому PDF и EPUB одного коммита при каждом запуске состоят из одних и тех же байтов (см. [Воспроизводимые сборки](#воспроизводимые-сборки)).
+
+Pull request из форка выполняется с токеном только для чтения: аннотации и артефакты работают, комментарий — нет, но шаг, который его публикует, задание не проваливает.
+
+## Изменения страниц в pull request
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+```
+
+`postext diff` верстает обе сборки и сопоставляет их страницы. Страница, свёрстанная в точности как раньше (каждая строка и каждый блок на прежнем месте с точностью до сотой доли пикселя), считается неизменной. Между двумя неизменными страницами страница, строки которой читаются так же, но стоят в другом месте, **перемещена** (выше выросла иллюстрация); страница с изменёнными строками **изменена**; остальные **добавлены** или **удалены**. Страницы, которые абзац сдвинул дальше, находятся снова на новом месте, поэтому фраза, добавленная во вторую главу, даёт в отчёте изменённые страницы второй главы, а не все страницы после неё.
+
+`--images` рисует каждую изменённую страницу с разрешением 72 dpi в трёх панелях: до, после и после с изменениями, выделенными красным. `--summary` записывает Markdown, который публикует action: итоги, таблицу по каждой главе и строку на каждую изменённую страницу. `--json` содержит все изменения с метками страниц и дайджестами, а `--fail-on-change` завершает работу с кодом 3, если изменилась хоть одна страница, — для книги, страницы которой не должны сдвигаться.
+
+`postext check --json` содержит те же дайджесты, по одному на страницу, в `layout.pageDigests`, так что конвейер может сохранить отчёт базовой сборки и сравнивать, не верстая её заново.
+
+## Отчёты для систем CI
+
+Любая команда принимает `--report-format`:
+
+```bash
+postext check book/ --report-format github                      # аннотации в GitHub Actions
+postext check book/ --report-format sarif --report-file postext.sarif   # code scanning в GitHub
+postext check book/ --report-format gitlab --report-file gl-code-quality-report.json
+postext check book/ --report-format junit --report-file postext.xml    # инструменты отчётов о тестах
+```
+
+- `github` выводит команды рабочего процесса (`::warning file=book/02.md,line=14,title=postext unknownResourceId::…`), которые GitHub Actions превращает в аннотации.
+- `sarif` записывает SARIF 2.1.0, по правилу на каждый вид предупреждения, для `github/codeql-action/upload-sarif` и других просмотрщиков.
+- `gitlab` записывает отчёт Code Quality для виджета merge request.
+- `junit` записывает JUnit XML, по проваленному тест-кейсу на каждое предупреждение или ошибку.
+
+`--report-file FILE` записывает отчёт в файл и оставляет `stdout` для `--json`. Замечания называют файлы папки по тому пути, под которым передана книга (`book/02.md`), так что запуск из корня репозитория указывает на нужные файлы; `--path-prefix DIR` добавляет папку перед каждым из них — для файла `.postext`, главы которого названы по их именам внутри пакета. Поле `kind` каждого предупреждения не меняется от версии к версии и служит его кодом.
+
+## Образы контейнеров
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext:1.125.0 build book/ --pdf out/book.pdf
+```
+
+<table>
+  <thead>
+    <tr><th>Образ</th><th>Что добавляет</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ghcr.io/drnachio/postext:&lt;version&gt;</code></td><td>Командная строка на Debian slim, <code>linux/amd64</code> и <code>linux/arm64</code>.</td></tr>
+    <tr><td><code>…:&lt;version&gt;-fonts</code></td><td>24 открытых семейства в кеше шрифтов (EB Garamond, Source Serif 4, Source Sans 3, Inter, Literata, IBM Plex, Noto Serif и Sans…), чтобы книги с ними собирались с <code>--offline</code>.</td></tr>
+    <tr><td><code>…:&lt;version&gt;-verapdf</code></td><td>veraPDF и среда выполнения Java для <code>postext pdf --validate</code> (<a href="/ru/docs/configuration-pdf-output#архивный-pdf-pdfa">PDF/A и PDF/UA</a>).</td></tr>
+  </tbody>
+</table>
+
+Теги следуют за релизом: `1.125.0`, `1.125`, `1` и `latest` (`fonts` и `verapdf` — для самой новой версии каждого варианта). Точка входа — `postext`, рабочая папка — `/work`, кеш шрифтов — `/cache` (том в базовом образе), пользователь не root (uid 1000). Сервер, который рендерит по запросу, запускает тот же образ без сети: подключите книгу, передайте `--offline` и читайте записанные файлы.
+
+Чтобы загрузить в кеш другие семейства — в собственном образе или в кеше CI, — используйте `postext fonts`:
+
+```bash
+postext fonts "Crimson Pro" "Atkinson Hyperlegible Next" --weights 400,700
+postext fonts book/          # начертания, которые запрашивает книга
+```
+
+## Издания и публикация
+
+Многоязычная книга собирает по изданию на задание с помощью матрицы:
+
+```yaml
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        locale: [es, en, pt-BR]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book-${{ matrix.locale }}.pdf --epub out/book-${{ matrix.locale }}.epub
+          locales: ${{ matrix.locale }}
+          artifact-name: book-${{ matrix.locale }}
+          previews: none
+```
+
+`postext info book/ --json` перечисляет языки книги (`locales`) и её печатные версии, так что матрицу можно заполнить из самой книги.
+
+HTML-издание публикуется в GitHub Pages с помощью action для Pages:
+
+```yaml
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: html, args: -o site/, upload: 'false', previews: none }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+```
+
+По тегу файлы прикрепляются к релизу:
+
+```yaml
+on:
+  push: { tags: ['v*'] }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+      - run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag || gh release upload "$GITHUB_REF_NAME" out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
+```
+
+Sandbox пишет эти файлы для книги сам: пункт **Экспорт сценария CI…** в меню книги на панели «Книги» позволяет выбрать систему CI, выходные форматы, издания, превью и место публикации и скачивает рабочий процесс или стартовый репозиторий с распакованной книгой, рабочим процессом и README.
+
+## GitLab CI и другие раннеры
+
+```yaml
+# .gitlab-ci.yml
+image:
+  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  entrypoint: [""]
+stages: [check, build, deploy]
+check:
+  stage: check
+  script:
+    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports: { codequality: gl-code-quality-report.json }
+build:
+  stage: build
+  script:
+    - postext build book/ --pdf out/book.pdf --epub out/book.epub --offline
+  artifacts: { paths: [out/] }
+pages:
+  stage: deploy
+  script:
+    - postext html book/ -o public/ --offline
+  artifacts: { paths: [public] }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+Образу нужен `entrypoint: [""]`, чтобы GitLab мог запустить свою оболочку. Замечания появляются в виджете Code Quality в merge request. В merge request `postext diff` против рабочей копии целевой ветки (`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`) даёт изменения страниц; `--summary` записывает Markdown, который задание может опубликовать через API GitLab.
+
+Другие сервисы запускают тот же образ или исполняемый файл:
+
+- **Bitbucket Pipelines**: `image: ghcr.io/drnachio/postext:1.125.0-fonts` и команды в `script` шага; `--report-format junit --report-file test-results/postext.xml` показывает замечания как результаты тестов.
+- **Azure Pipelines**: задание `container:` с образом или исполняемый файл, скачанный на шаге script; отчёт JUnit публикуется через `PublishTestResults@2`.
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`; `store_test_results` читает файл JUnit.
+- **Forgejo и Gitea Actions**: приведённый выше рабочий процесс GitHub работает как есть, если раннер может загрузить `drnachio/postext` с GitHub.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }` и шаг `junit` для отчёта.
+- **Makefile или shell-скрипт**: исполняемый файл из релиза с проверкой контрольной суммы, затем те же команды:
+
+```bash
+V=1.125.0
+curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
+curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
+chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
+```
+
+## Воспроизводимые сборки
+
+Если задан `SOURCE_DATE_EPOCH` (секунды с 1970 года по UTC, как определяет соглашение [Reproducible Builds](https://reproducible-builds.org/specs/source-date-epoch/)), даты создания и изменения PDF и `dcterms:modified` в EPUB берут эту дату вместо показаний часов. Если шрифты зафиксированы (папка шрифтов или образ `-fonts` с `--offline`), а версия закреплена, один и тот же коммит даёт одни и те же байты, и две сборки можно сравнивать по хешам. Action задаёт дату коммита; в других местах:
+
+```bash
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+```
+
+## Цепочка поставок
+
+- Каждый исполняемый файл указан в `SHA256SUMS` релиза, а сам релиз содержит SPDX SBOM (`postext-<version>.spdx.json`) и аттестацию происхождения сборки для каждого из них: `gh attestation verify postext-linux-x64 -R drnachio/postext`.
+- Каждый образ собирается из тех же исполняемых файлов после того, как они проходят дымовые тесты, получает SBOM и данные о происхождении и подписывается без ключей через Sigstore: `cosign verify ghcr.io/drnachio/postext:1.125.0 --certificate-identity-regexp 'https://github.com/drnachio/postext/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`.
+- Action скачивает исполняемый файл указанной версии и отказывается запускать файл, контрольная сумма которого не совпадает.

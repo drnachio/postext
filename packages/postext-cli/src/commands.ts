@@ -19,6 +19,9 @@ export interface CommandSpec {
 
 export const GLOBAL_OPTIONS: OptionSpec[] = [
   { name: 'json', kind: 'boolean', help: 'Print one JSON object on stdout (outputs, pages, warnings, timings); logs go to stderr' },
+  { name: 'report-format', kind: 'string', arg: 'json|github|sarif|gitlab|junit', help: 'Print the warnings for a CI system on stdout: json (as --json), github (workflow annotations), sarif (code scanning), gitlab (Code Quality) or junit (test reports)' },
+  { name: 'report-file', kind: 'string', arg: 'FILE', help: 'With --report-format: write the report to this file instead of stdout' },
+  { name: 'path-prefix', kind: 'string', arg: 'DIR', help: 'With --report-format: put this folder in front of each file the warnings name (the book\'s folder in the repository)' },
   { name: 'quiet', short: 'q', kind: 'boolean', help: 'Print errors only' },
   { name: 'verbose', kind: 'boolean', help: 'Print progress and every warning' },
   { name: 'color', kind: 'boolean', help: 'Colour the terminal output (--no-color turns it off; NO_COLOR is honoured)' },
@@ -322,6 +325,36 @@ export const COMMANDS: CommandSpec[] = [
     run: () => import('./commands/check'),
   },
   {
+    name: 'fonts',
+    summary: 'Fetch font families into the cache, for builds with --offline',
+    usage: 'postext fonts <family…> | <book> [--weights LIST] [--cache-dir DIR]',
+    description: 'Downloads from Google Fonts (or Fontsource, for the families it carries itself) every weight and style each family ships, or those --weights names, into the font cache. Given a book, it fetches the faces the book asks for. A container image or a CI cache made this way lays books out with --offline.',
+    options: [
+      { name: 'weights', kind: 'string', arg: 'LIST', help: 'Only these weights, e.g. "400,700"' },
+      { name: 'cache-dir', kind: 'string', arg: 'DIR', help: 'Where downloaded fonts are kept (default: ~/.cache/postext, or POSTEXT_CACHE_DIR)' },
+    ],
+    examples: ['postext fonts "EB Garamond" "Source Sans 3"', 'postext fonts book/ --cache-dir .postext-cache'],
+    run: () => import('./commands/fonts'),
+  },
+  {
+    name: 'diff',
+    summary: 'Compare two builds of a book page by page (changed, moved, added, removed)',
+    usage: 'postext diff <base> <head> [--images DIR] [--summary FILE] [--fail-on-change]',
+    description: 'Lays out both books (two .postext files, folders or commits checked out side by side) and matches their pages: a page set exactly as before is unchanged; between two such pages, one whose lines read the same but stand elsewhere has moved, one whose lines changed has changed, and the rest were added or removed. --images paints each changed page at 72 dpi as before | after | after with what changed in red, for a pull request; --summary writes the summary table in Markdown. --json carries every change with its page labels and digests.',
+    options: [
+      { name: 'images', kind: 'string', arg: 'DIR', help: 'Paint the changed pages here, side by side' },
+      { name: 'max-images', kind: 'number', arg: 'N', help: 'Paint at most this many changed pages (default 40)' },
+      { name: 'summary', kind: 'string', arg: 'FILE', help: 'Write the summary as Markdown (a pull request comment, a job summary)' },
+      { name: 'image-url', kind: 'string', arg: 'URL', help: 'With --summary: where the images will be served, to show them in the table' },
+      { name: 'title', kind: 'string', arg: 'TEXT', help: 'With --summary: the heading (default "Page changes")' },
+      { name: 'fail-on-change', kind: 'boolean', help: 'Exit with code 3 when any page changed' },
+      ...IMAGE_OPTIONS.map((o) => (o.name === 'dpi' ? { ...o, help: 'Resolution of the images (default 72)' } : o)),
+    ],
+    examples: ['postext diff base.postext head.postext', 'postext diff base/ book/ --images out/diff --summary out/diff.md --json'],
+    canvas: true,
+    run: () => import('./commands/diff'),
+  },
+  {
     name: 'build',
     summary: 'Lay out once and write several outputs; --watch rebuilds on change',
     usage: 'postext build <input…> [--pdf F] [--html F] [--epub F] [--images DIR] [--docx F] [--idml F] [--watch]',
@@ -355,7 +388,7 @@ export const COMMANDS: CommandSpec[] = [
 ];
 
 /** Commands that read a book (and take BOOK_OPTIONS). */
-export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'cover', 'pack', 'design', 'info', 'check', 'build']);
+export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
 
 export function findCommand(name: string): CommandSpec | undefined {
   return COMMANDS.find((c) => c.name === name);

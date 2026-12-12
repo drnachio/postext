@@ -85,6 +85,12 @@ Si ja tens Node.js instal·lat, `npx postext-cli` baixa des d'npm el binari corr
 
 Si executes `postext` sense arguments, veuràs el resum d'ajuda general; `postext help <command>` detalla les opcions de cada subordre.
 
+En un contenidor, la imatge oficial executa el mateix executable sobre Debian slim per a `linux/amd64` i `linux/arm64`; una variant `-fonts` inclou famílies obertes per compilar amb `--offline` (consulta [Integració contínua](/ca/docs/integration-ci#imatges-de-contenidor)):
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 Per integrar la CLI dins dels teus programes, `pip install postext` (Python) i `cargo add postext` (Rust) embolcallen aquest mateix executable i el baixen automàticament el primer cop que els crides. En trobaràs tots els detalls a [Python](#python) i [Rust](#rust).
 
 ## Un primer llibre
@@ -393,6 +399,18 @@ En llibres amb pàgines compostes, `check` afegeix diagnòstics específics per 
 
 Després dels avisos, imprimeix una línia `reflow` per cada pàgina composta que hagi registrat esdeveniments; amb `--json`, tots els passos, propostes i el registre de reajustament arriben com a dades estructurades. Consulta [Pàgines compostes › Avisos](/ca/docs/composed-pages#avisos) i [Registre de reajustament](/ca/docs/composed-pages#registre-de-reajustament).
 
+### diff i fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` maqueta dues compilacions d'un llibre (dues carpetes, dos fitxers `.postext`, dues còpies del repositori) i informa, pàgina per pàgina i per capítol, de quines pàgines han canviat, s'han mogut (les mateixes línies compostes en un altre lloc), han aparegut o han desaparegut. `--images` pinta cada pàgina canviada a 72 ppp com era abans, com és després, i després amb el que ha canviat en vermell; `--summary` escriu la taula en Markdown que mostra un comentari de pull request; `--fail-on-change` acaba amb el codi `3` si alguna pàgina ha canviat. Consulta [Integració contínua › Canvis de pàgina en una pull request](/ca/docs/integration-ci#canvis-de-pàgina-en-una-pull-request).
+
+`fonts` baixa famílies a la memòria cau de fonts abans d'una compilació: tots els pesos i estils que publica cada família (o els que indiqui `--weights`) o, si li passes un llibre, les cares que demana. Una memòria cau de CI o una imatge de contenidor omplerta així compila amb `--offline`.
+
 ### build i --watch
 
 ```bash
@@ -476,6 +494,8 @@ La CLI està dissenyada des del primer moment per integrar-se en pipelines autom
 }
 ```
 
+- **Informes per a sistemes de CI**: `--report-format github|sarif|gitlab|junit` imprimeix els avisos com a anotacions de GitHub Actions, SARIF 2.1.0 per al code scanning, un informe de Code Quality de GitLab o JUnit XML; `--report-file FILE` l'escriu en un fitxer i deixa la sortida estàndard per a `--json`, i `--path-prefix DIR` posa una carpeta davant de cada fitxer que anomenen els avisos. `check --json` inclou també un resum (*digest*) per pàgina (`layout.pageDigests`) per comparar compilacions. Consulta [Integració contínua](/ca/docs/integration-ci#informes-per-a-sistemes-de-ci).
+- **Fitxers reproduïbles**: amb `SOURCE_DATE_EPOCH` definida, les dates del PDF i el `dcterms:modified` de l'EPUB prenen aquesta data, de manera que els mateixos fitxers d'origen, fonts i versió donen els mateixos bytes.
 - **Codis de sortida clars**: `0` tot correcte; `1` error d'execució; `2` ús incorrecte (opció desconeguda o entrada absent); `3` `check` ha detectat errors (o avisos amb `--strict`), o bé `import-docx` ha deixat alguna correcció sense aplicar.
 - **Execució no interactiva**: no s'atura mai a fer preguntes; si una carpeta de destí no és buida, avorta l'operació en lloc de demanar confirmació.
 - **Fluxos per canonada (`stdout`)**: `-o -` envia directament un PDF, una imatge o un paquet a la sortida estàndard per encadenar-lo amb altres eines.

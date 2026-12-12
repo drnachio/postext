@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # завершаетс
 postext info book.postext --pages --json > info.json      # главы, слова, страницы, ресурсы и шрифты
 ```
 
-Вот фрагмент конфигурации GitHub Actions, который блокирует выпуск файлов, если проверка не пройдена:
+В GitHub Actions action Postext устанавливает закреплённую версию, показывает каждое замечание на той строке Markdown, которая его вызывает, и загружает результаты (action, образы контейнеров, GitLab CI и превью страниц в pull request описаны в разделе [Непрерывная интеграция](/ru/docs/integration-ci)):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Без action то же самое делает командная строка в любом раннере:
 
 ```yaml
 - name: Проверить книгу
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # замечания в виде аннотаций на строках
+    exit $status
 - name: Экспорт
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ postext info book.postext --pages --json > info.json      # главы, слов
 Тем же набором команд легко добавить ещё три полезных контроля качества:
 
 - **Контроль сдвига полос.** Запускайте `info --pages --json` и сравнивайте число страниц по главам с эталоном, чтобы сразу заметить правку, из-за которой глава разрослась на лишнюю полосу.
-- **Визуальный поиск регрессий.** Выгружайте лёгкие оттиски командой `postext images book.postext --pages 1-10 --dpi 72 -o pages/` до и после правки и сравнивайте их любым инструментом диффа изображений. Страницы можно указывать по печатной колонцифре (`12`, `iv`) или по физическому порядку от единицы (`#1`).
+- **Изменения страниц.** `postext diff base.postext book.postext --images diff/ --summary diff.md` сообщает, каких страниц коснулась правка (изменены, перемещены, добавлены, удалены), и рисует каждую до и после — для комментария в pull request или для вычитки. Отдельные страницы по-прежнему выгружаются командой `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, по печатной колонцифре (`12`, `iv`) или по порядку от единицы (`#1`).
 - **Быстрая проверка одной главы.** Флаг `--chapters 3` верстает только изменённую главу, начиная нумерацию с её первой полосы — отличный способ получить мгновенный отклик во время правки, хотя для сверки сквозных колонцифр всей книги нужна полная сборка.
 
 ### Пакеты, разбивка на страницы и части

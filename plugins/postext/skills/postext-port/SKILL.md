@@ -1148,6 +1148,12 @@ paper and binding of `config.folio` (Design → Folio). Report what matches,
 the known gaps, and anything that needs a human decision (rights, design
 choices).
 
+When the user keeps the book in a Git repository, end with a CI workflow
+that checks and builds it on every push and shows the pages a pull request
+changes ([verification.md §7](references/verification.md#7-ci-for-a-ported-book-postext--1125)):
+`check --strict` passing first, the version pinned, the fonts in `fonts/` or
+fetched into the cache.
+
 ## Bundles from code
 
 The `.postext` file is the hand-off point between this skill, the Sandbox

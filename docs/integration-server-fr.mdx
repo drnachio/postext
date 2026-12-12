@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # Code de sortie 3 au 
 postext info book.postext --pages --json > info.json      # Chapitres, mots, pages, ressources et polices
 ```
 
-Voici comment conditionner un export GitHub Actions au passage sans erreur de `postext check` :
+Dans GitHub Actions, l’action Postext installe une version épinglée, affiche chaque diagnostic sur la ligne du Markdown qui le provoque et téléverse les fichiers produits (voir [Intégration continue](/fr/docs/integration-ci) pour l’action, les images de conteneur, GitLab CI et les aperçus de pages dans les pull requests) :
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Sans l’action, la ligne de commande fait de même sur n’importe quel exécuteur :
 
 ```yaml
 - name: Vérifier le livre
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # les diagnostics, en annotations sur les lignes
+    exit $status
 - name: Exporter
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ Dès que `postext check` relève un avertissement ou une erreur, il termine avec
 Les mêmes commandes permettent d’ajouter trois garde-fous automatisés supplémentaires :
 
 - **Détection de dérive de pagination.** Exécutez `info --pages --json` et comparez le nombre de pages de chaque chapitre à votre référence pour repérer toute retouche rédactionnelle qui ferait déborder un chapitre d’une page.
-- **Comparaison visuelle de non-régression.** Exportez des épreuves légères avec `postext images book.postext --pages 1-10 --dpi 72 -o pages/` avant et après modification, puis passez-les à votre outil de comparaison d’images. Les pages se désignent par leur folio imprimé (`12`, `iv`) ou leur position physique base 1 (`#1`).
+- **Pages modifiées.** `postext diff base.postext book.postext --images diff/ --summary diff.md` indique les pages qu’une modification a touchées (modifiées, déplacées, ajoutées, supprimées) et dessine chacune avant et après, pour un commentaire de pull request ou une relecture. Les pages isolées s’exportent aussi avec `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, par folio imprimé (`12`, `iv`) ou par position à partir de 1 (`#1`).
 - **Contrôle rapide d’un seul chapitre.** Passez `--chapters 3` pour ne vérifier que le chapitre modifié, numéroté depuis sa propre première page : idéal pour un retour instantané en cours d’édition, mais impropre à la vérification des folios généraux.
 
 ### Paquets, pagination et parties

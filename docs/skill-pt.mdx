@@ -195,6 +195,7 @@ O pacote entregue não fica restrito ao Sandbox. Você pode abri-lo via código 
 - **Um único arquivo para todos os idiomas.** Cada tradução entra como um conjunto paralelo de capítulos no mesmo `.postext`, com legendas e rótulos de figura próprios, validados individualmente com `postext check`.
 - **Você decide sobre direitos autorais.** O agente sempre consulta você antes de incorporar imagens ou fontes sem licença clara. Fontes comerciais ou restritas são marcadas com `redistributable: false` para que projetos exportados não as distribuam indevidamente.
 - **Fidelidade onde realmente importa.** A meta é reproduzir grade, tipografia, aberturas, boxes, posicionamento de figuras e ritmo de paginação (com variação de no máximo uma página por capítulo) — não forçar quebras de linha idênticas palavra por palavra.
+- **Um pipeline para um livro mantido no Git.** Quando o livro está em um repositório, o agente encerra a migração com um workflow de CI fixado na versão com que verificou a migração: `postext check --strict` a cada push, os arquivos de saída gerados e as páginas que um pull request altera publicadas nele (veja [Integração contínua](/pt/docs/integration-ci)).
 
 ## Onde ela fica
 

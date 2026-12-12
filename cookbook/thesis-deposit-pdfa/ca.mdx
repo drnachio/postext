@@ -1,0 +1,73 @@
+---
+title: "Una tesi dipositada en PDF/A amb l'original a dins"
+summary: "La còpia de dipòsit d'una tesi com a fitxer PDF/A-3u, etiquetat com a PDF/UA-1, amb el Markdown i els ajustos adjunts i les metadades preses de la capçalera."
+plain: "Una tesi de ciències desada com la demana la biblioteca d'una universitat: un PDF d'arxiu que s'obrirà igual d'aquí a dècades, llegible amb lectors de pantalla i que porta el text en què es va escriure per poder reconstruir-la."
+description: "pdfGeneration.conformance amb PDF/A-3u i PDF/UA-1, archive.attach per al Markdown i la configuració, les metadades de la capçalera a l'XMP i onConflict error."
+question: "Com exporto una tesi en PDF/A per al repositori de la universitat?"
+aliases: ["PDF/A", "PDF d'arxiu", "dipòsit de tesi", "repositori institucional", "PDF/A-3", "original adjunt"]
+---
+
+## Què compondràs
+
+Les pàgines preliminars i el primer capítol d'una tesi de biologia vegetal en una pàgina de 160 × 240 mm, exportats com la còpia que guarda la biblioteca d'una universitat. El fitxer és PDF/A-3u, la forma d'arxiu del PDF, i PDF/UA-1, etiquetat per a lectors de pantalla. El Markdown en què es va escriure la tesi i els ajustos amb què es va compondre viatgen dins del PDF com a adjunts. El títol, l'autora, el resum, les paraules clau, l'editorial, la llicència i el DOI de les metadades del fitxer surten de la capçalera.
+
+## Elaboració
+
+### 1 · Escriu les metadades a la capçalera
+
+Les normes de dipòsit demanen a les metadades del fitxer un títol, un autor i sovint un resum i paraules clau. Formen part de la tesi, així que van al principi del Markdown:
+
+```yaml
+---
+title: "El pigment de la fulla amb poca llum"
+author: "Clara Montes Vidal"
+description: "Com canvia el contingut de clorofil·la de les fulles de mongeta…"
+keywords: ["clorofil·la", "ombra", "Phaseolus vulgaris", "espectrofotometria"]
+publisher: "Universitat de Northvale"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+El PDF les escriu al seu paquet XMP i al seu diccionari Info, i pren la llengua de `locale`.
+
+### 2 · Anomena les normes
+
+<Excerpt region="answer" />
+
+`conformance` enumera el que declara el fitxer. Una part i un nivell de PDF/A (aquí 3u: admet qualsevol adjunt i cada glif té el seu Unicode) es combinen amb `pdfua-1`. `onConflict: 'error'` atura l'exportació si la tesi conté alguna cosa que PDF/A prohibeix, com ara scripts de formulari, en lloc de treure-la sense avisar.
+
+### 3 · Lliura el que porta el fitxer
+
+<Excerpt region="attach" />
+
+`archive.attach` diu quins fitxers hi entren i `archiveSources` els lliura: el Markdown del capítol com a `Source` del PDF i la configuració tal com es va escriure. La línia d'ordres i el Sandbox omplen `archiveSources` amb els del llibre.
+
+### 4 · Comprova-ho
+
+Passa el llibre per la línia d'ordres amb `--validate` i un veraPDF local comprova el fitxer contra PDF/A-3u i PDF/UA-1 i informa de cada regla que falla:
+
+```bash
+postext pdf tesi.postext --validate -o tesi.pdf
+```
+
+## Variants
+
+### El nivell que demana la teva biblioteca
+
+Molts repositoris accepten PDF/A-2b o 2u. La part 2 no admet adjunts, així que treu `archive.attach` amb ella.
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### Un sol fitxer per a la impremta i per a l'arxiu
+
+Afegeix `print: { standard: 'pdfx4', outputProfile: 'fogra51' }` i `pdfa-2b`, i el mateix fitxer és PDF/X-4 per a la impremta, PDF/A-2b per a l'arxiu i PDF/UA-1 per als lectors de pantalla. Les dues normes comparteixen el perfil de sortida.
+
+## Errors freqüents
+
+- PDF/A-4 és PDF 2.0 i PDF/UA-1 com a molt PDF 1.7: si es demanen junts, l'escriptor conserva PDF/UA-1 i avisa.
+- Un camp de formulari perd els scripts de format i de càlcul en un PDF/A; encara es pot omplir.
+- Si falta el `title` a la capçalera es fa servir el primer encapçalament, que un repositori pot no acceptar.

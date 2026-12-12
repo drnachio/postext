@@ -1,0 +1,262 @@
+{/* docs/integration-ci-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : intégration continue',
+  sidebarTitle: 'Intégration continue',
+  description: 'Produire des livres en CI : les images de conteneur officielles (ghcr.io/drnachio/postext, -fonts, -verapdf), l’action GitHub avec annotations sur les lignes du Markdown et aperçus des pages dans les pull requests, --report-format github|sarif|gitlab|junit, postext diff pour comparer page par page, les éditions dans une matrice, la publication sur Pages et dans les releases, GitLab CI et les autres exécuteurs, les builds reproductibles avec SOURCE_DATE_EPOCH et la chaîne d’approvisionnement (sommes de contrôle, SBOM, provenance, signatures).',
+  lang: 'fr',
+  lastUpdated: '2026-12-12',
+  readingTime: '12 min',
+  order: 71,
+  parent: 'integration',
+  plainSummary: "Ce guide montre comment produire un livre Postext à chaque modification de son dépôt. Il présente les images de conteneur prêtes à l’emploi, l’action GitHub qui vérifie le livre, affiche ses problèmes sur les lignes du Markdown qui les provoquent et publie des images des pages modifiées par une pull request, puis la manière d’obtenir le même résultat sur GitLab et d’autres services. Il explique aussi comment produire chaque langue d’un livre en parallèle, publier l’édition HTML, joindre le PDF à une release et obtenir les mêmes octets à partir du même commit.",
+};
+
+# Intégration continue
+
+**Un livre conservé dans Git peut être vérifié, composé et publié à chaque push. Postext fournit pour cela une image de conteneur et une action GitHub, restitue ses diagnostics dans les formats que lisent les systèmes de CI et compare deux builds page par page, de sorte qu’une pull request montre les pages qu’elle modifie.**
+
+Les briques, de la plus intégrée à la plus brute :
+
+- **L’action GitHub** `drnachio/postext` : installe une version épinglée de `postext`, la met en cache avec les polices, exécute une commande, annote les diagnostics sur les lignes du Markdown, téléverse les fichiers produits et commente les pages modifiées dans une pull request.
+- **Les images de conteneur** `ghcr.io/drnachio/postext` : la ligne de commande sur Debian slim, pour GitLab CI, les autres exécuteurs et les serveurs.
+- **La ligne de commande elle-même** ([Ligne de commande](/fr/docs/command-line)) : `--report-format`, `postext diff`, `postext fonts` et `SOURCE_DATE_EPOCH` fonctionnent dans n’importe quel shell, avec ou sans les deux précédentes.
+
+Tout cela est arrivé avec postext 1.125.
+
+## L’action GitHub
+
+```yaml
+# .github/workflows/book.yml
+name: Book
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write   # le commentaire des pages modifiées
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: check
+          args: --strict
+      - name: Build
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book.pdf --epub out/book.epub
+          previews: none
+          comment: 'false'
+```
+
+La première étape compose le livre et exécute [`postext check`](/fr/docs/command-line#info-et-check). Chaque avertissement et chaque erreur apparaît sur la ligne du fichier de chapitre qui le provoque, dans l’onglet *Files changed* de la pull request et dans le résumé de l’exécution ; avec `--strict`, un avertissement fait échouer le job. Sur une pull request, elle compose aussi le commit de base, compare les deux mises en page page par page et publie un commentaire unique avec les pages modifiées (mis à jour à chaque push, jamais répété). La seconde étape écrit les fichiers et les téléverse sous forme d’artefact `postext`.
+
+<table>
+  <thead>
+    <tr><th>Entrée</th><th>Par défaut</th><th>Rôle</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>La release de postext à exécuter (<code>1.125.0</code>). Épinglez-la : un moteur plus récent peut composer une ligne autrement.</td></tr>
+    <tr><td><code>book</code></td><td><code>.</code></td><td>Un dossier, un fichier <code>.postext</code> ou des fichiers Markdown.</td></tr>
+    <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> ou <code>idml</code>.</td></tr>
+    <tr><td><code>args</code></td><td></td><td>Arguments supplémentaires : <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
+    <tr><td><code>locales</code></td><td></td><td>Langues d’un livre multilingue, séparées par des virgules, une exécution par langue.</td></tr>
+    <tr><td><code>fonts</code></td><td></td><td>Un dossier contenant les fichiers de police du livre (<code>--font-dir</code>).</td></tr>
+    <tr><td><code>cache</code></td><td><code>true</code></td><td>Conserve l’exécutable et les polices téléchargées d’une exécution à l’autre.</td></tr>
+    <tr><td><code>annotate</code></td><td><code>true</code></td><td>Diagnostics sur les lignes qui les provoquent.</td></tr>
+    <tr><td><code>previews</code></td><td><code>changed</code></td><td>Sur les pull requests, <code>changed</code> dessine les pages modifiées ; <code>none</code> saute la comparaison.</td></tr>
+    <tr><td><code>comment</code></td><td><code>true</code></td><td>Publie les pages modifiées en commentaire de la pull request.</td></tr>
+    <tr><td><code>upload</code></td><td><code>true</code></td><td>Téléverse comme artefacts ce que la commande a écrit, ainsi que les images des pages.</td></tr>
+  </tbody>
+</table>
+
+Ses sorties sont `report` (le chemin du rapport JSON), `pages`, `warnings`, `errors`, `outputs` (les fichiers écrits, un par ligne) et `changed-pages`, à l’usage des étapes suivantes.
+
+L’exécutable provient de la GitHub Release de cette version et il est vérifié avec son `SHA256SUMS` avant de s’exécuter. `SOURCE_DATE_EPOCH` prend la date du commit, si bien que le PDF et l’EPUB d’un commit sont identiques octet pour octet à chaque exécution (voir [Builds reproductibles](#builds-reproductibles)).
+
+Une pull request issue d’un fork s’exécute avec un jeton en lecture seule : les annotations et les artefacts fonctionnent toujours, pas le commentaire, et l’étape qui le publie ne fait pas échouer le job.
+
+## Pages modifiées par une pull request
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+```
+
+`postext diff` compose les deux builds et apparie leurs pages. Une page composée exactement comme avant (chaque ligne et chaque bloc à sa place, au centième de pixel près) est inchangée. Entre deux pages inchangées, une page dont les lignes se lisent de la même façon mais se trouvent ailleurs a été **déplacée** (une figure a grandi au-dessus) ; une page dont les lignes ont changé a été **modifiée** ; les autres ont été **ajoutées** ou **supprimées**. Les pages repoussées par un paragraphe sont retrouvées à leur nouvelle place : une phrase ajoutée au chapitre 2 signale les pages du chapitre 2 qui ont changé, pas toutes les pages qui suivent.
+
+`--images` dessine chaque page modifiée à 72 dpi en trois panneaux : avant, après, et après avec les changements en rouge. `--summary` écrit le Markdown que publie l’action : totaux, un tableau par chapitre et une ligne par page modifiée. `--json` détaille chaque changement avec ses libellés de page et ses empreintes, et `--fail-on-change` sort avec le code 3 dès qu’une page a changé, pour un livre dont les pages ne doivent pas bouger.
+
+`postext check --json` contient les mêmes empreintes, une par page, sous `layout.pageDigests` : une chaîne de traitement peut ainsi conserver le rapport de la base et comparer sans recomposer la base.
+
+## Rapports pour les systèmes de CI
+
+Toutes les commandes acceptent `--report-format` :
+
+```bash
+postext check book/ --report-format github                      # annotations dans GitHub Actions
+postext check book/ --report-format sarif --report-file postext.sarif   # code scanning de GitHub
+postext check book/ --report-format gitlab --report-file gl-code-quality-report.json
+postext check book/ --report-format junit --report-file postext.xml    # outils de rapport de tests
+```
+
+- `github` imprime des commandes de workflow (`::warning file=book/02.md,line=14,title=postext unknownResourceId::…`), que GitHub Actions transforme en annotations.
+- `sarif` écrit du SARIF 2.1.0, une règle par type d’avertissement, pour `github/codeql-action/upload-sarif` et d’autres visionneuses.
+- `gitlab` écrit un rapport Code Quality pour le widget de la merge request.
+- `junit` écrit du JUnit XML, un cas de test en échec par avertissement ou erreur.
+
+`--report-file FILE` écrit le rapport dans un fichier et laisse la sortie standard à `--json`. Les diagnostics désignent les fichiers d’un dossier par le chemin sous lequel le livre a été fourni (`book/02.md`), de sorte qu’une exécution depuis la racine du dépôt pointe vers les bons fichiers ; `--path-prefix DIR` place un dossier devant chacun d’eux, pour un fichier `.postext` dont les chapitres sont nommés à l’intérieur du paquet. Le `kind` de chaque avertissement reste stable d’une version à l’autre et sert de code.
+
+## Images de conteneur
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext:1.125.0 build book/ --pdf out/book.pdf
+```
+
+<table>
+  <thead>
+    <tr><th>Image</th><th>Ce qu’elle ajoute</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ghcr.io/drnachio/postext:&lt;version&gt;</code></td><td>La ligne de commande sur Debian slim, <code>linux/amd64</code> et <code>linux/arm64</code>.</td></tr>
+    <tr><td><code>…:&lt;version&gt;-fonts</code></td><td>24 familles libres dans le cache de polices (EB Garamond, Source Serif 4, Source Sans 3, Inter, Literata, IBM Plex, Noto Serif et Sans…), pour que les livres qui les utilisent se composent avec <code>--offline</code>.</td></tr>
+    <tr><td><code>…:&lt;version&gt;-verapdf</code></td><td>veraPDF et un environnement d’exécution Java, pour <code>postext pdf --validate</code> (<a href="/fr/docs/configuration-pdf-output#pdf-darchivage-pdfa">PDF/A et PDF/UA</a>).</td></tr>
+  </tbody>
+</table>
+
+Les étiquettes suivent la release : `1.125.0`, `1.125`, `1` et `latest` (`fonts` et `verapdf` pour la plus récente de chaque variante). Le point d’entrée est `postext`, le dossier de travail `/work`, le cache de polices `/cache` (un volume dans l’image de base), et l’utilisateur n’est pas root (uid 1000). Un serveur qui compose à la demande exécute la même image sans réseau : montez le livre, passez `--offline`, lisez les fichiers qu’elle écrit.
+
+Pour ajouter des familles au cache, dans une image à vous ou dans un cache de CI, utilisez `postext fonts` :
+
+```bash
+postext fonts "Crimson Pro" "Atkinson Hyperlegible Next" --weights 400,700
+postext fonts book/          # les styles que demande le livre
+```
+
+## Éditions et publication
+
+Un livre multilingue produit une édition par job grâce à une matrice :
+
+```yaml
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        locale: [es, en, pt-BR]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book-${{ matrix.locale }}.pdf --epub out/book-${{ matrix.locale }}.epub
+          locales: ${{ matrix.locale }}
+          artifact-name: book-${{ matrix.locale }}
+          previews: none
+```
+
+`postext info book/ --json` liste les langues du livre (`locales`) et ses versions imprimées, pour remplir la matrice à partir du livre lui-même.
+
+L’édition HTML part vers GitHub Pages avec les actions Pages :
+
+```yaml
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: html, args: -o site/, upload: 'false', previews: none }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+```
+
+Sur une étiquette, les fichiers rejoignent la release :
+
+```yaml
+on:
+  push: { tags: ['v*'] }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+      - run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag || gh release upload "$GITHUB_REF_NAME" out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
+```
+
+Le Sandbox écrit ces fichiers pour un livre : **Exporter le workflow CI…**, dans le menu du livre du panneau Livres, choisit le système de CI, les fichiers à produire, les éditions, les aperçus et la destination de publication, puis télécharge le workflow, ou un dépôt de départ contenant le livre décompressé, le workflow et un README.
+
+## GitLab CI et autres exécuteurs
+
+```yaml
+# .gitlab-ci.yml
+image:
+  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  entrypoint: [""]
+stages: [check, build, deploy]
+check:
+  stage: check
+  script:
+    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports: { codequality: gl-code-quality-report.json }
+build:
+  stage: build
+  script:
+    - postext build book/ --pdf out/book.pdf --epub out/book.epub --offline
+  artifacts: { paths: [out/] }
+pages:
+  stage: deploy
+  script:
+    - postext html book/ -o public/ --offline
+  artifacts: { paths: [public] }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+L’image a besoin de `entrypoint: [""]` pour que GitLab puisse lancer son shell. Les diagnostics apparaissent dans le widget Code Quality de la merge request. Sur une merge request, `postext diff` face à une copie de la branche cible (`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`) donne les pages modifiées ; `--summary` écrit un Markdown qu’un job peut publier avec l’API de GitLab.
+
+Les autres services exécutent la même image ou l’exécutable :
+
+- **Bitbucket Pipelines** : `image: ghcr.io/drnachio/postext:1.125.0-fonts` et les commandes dans le `script` de l’étape ; `--report-format junit --report-file test-results/postext.xml` affiche les diagnostics comme résultats de tests.
+- **Azure Pipelines** : un job `container:` avec l’image, ou l’exécutable téléchargé dans une étape de script ; publiez le rapport JUnit avec `PublishTestResults@2`.
+- **CircleCI** : `docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]` ; `store_test_results` lit le fichier JUnit.
+- **Forgejo et Gitea Actions** : le workflow GitHub ci-dessus s’exécute tel quel là où l’exécuteur peut récupérer `drnachio/postext` sur GitHub.
+- **Jenkins** : `agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`, et l’étape `junit` pour le rapport.
+- **Un Makefile ou un script shell** : l’exécutable de la release, sa somme de contrôle vérifiée, puis les mêmes commandes :
+
+```bash
+V=1.125.0
+curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
+curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
+chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
+```
+
+## Builds reproductibles
+
+Lorsque `SOURCE_DATE_EPOCH` est défini (secondes écoulées depuis 1970, en UTC, comme le définit la convention [Reproducible Builds](https://reproducible-builds.org/specs/source-date-epoch/)), les dates de création et de modification du PDF et le `dcterms:modified` de l’EPUB prennent cette date au lieu de celle de l’horloge. Avec des polices figées (un dossier de polices, ou l’image `-fonts` avec `--offline`) et une version épinglée, le même commit donne les mêmes octets, et deux builds se comparent par leurs empreintes. L’action lui donne la date du commit ; ailleurs :
+
+```bash
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+```
+
+## Chaîne d’approvisionnement
+
+- Chaque exécutable figure dans le `SHA256SUMS` de la release, et la release fournit pour chacun un SBOM SPDX (`postext-<version>.spdx.json`) et une attestation de provenance du build : `gh attestation verify postext-linux-x64 -R drnachio/postext`.
+- Chaque image est construite à partir de ces mêmes exécutables une fois leurs tests de fumée réussis, avec un SBOM et une provenance attachés, et signée sans clé par Sigstore : `cosign verify ghcr.io/drnachio/postext:1.125.0 --certificate-identity-regexp 'https://github.com/drnachio/postext/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`.
+- L’action télécharge l’exécutable de la version indiquée et refuse celui dont la somme de contrôle ne correspond pas.
