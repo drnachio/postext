@@ -153,6 +153,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'storageUnavailable':
       return 'system';
     case 'math':
+    case 'condition':
       return 'markup';
     default:
       return 'markup';

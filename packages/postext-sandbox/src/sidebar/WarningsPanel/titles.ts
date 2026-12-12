@@ -6,6 +6,7 @@ import type { WarningPayload } from '../../warnings/types.js';
 import type { SandboxLabels } from '../../types/index.js';
 import { preflightTitle } from '../../print/preflightText.js';
 import { contrastTitle } from '../../contrast/contrastText.js';
+import { isVariableWarning } from './conditionDetails.js';
 
 /** A warning's one-line title, as the panel shows it. */
 export function titleFor(payload: WarningPayload, labels: SandboxLabels): string {
@@ -64,6 +65,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsUnclosedMathTitle;
     case 'math':
       return labels.warningsMathTitle;
+    case 'condition':
+      return isVariableWarning(payload) ? labels.warningsVariableTitle : labels.warningsConditionTitle;
     case 'headerFooterUnknownPlaceholder':
       return labels.warningsHeaderFooterUnknownPlaceholderTitle;
     case 'headerFooterMetadataMissing':

@@ -5,9 +5,9 @@ export const metadata = {
   sidebarTitle: 'コマンドライン',
   description: 'macOS・Linux・Windowsで動作する単一の自己完結型実行ファイル。.postextバンドル、プロジェクトフォルダー、独立したMarkdownからPDF、HTML、EPUB、ページ画像、Word、InDesignパッケージを生成し、プリフライト検査やスクリプト／AIエージェント向けJSON出力、Python・Rustパッケージも備えています',
   lang: 'ja',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-12',
   readingTime: '14分',
-  order: 55,
+  order: 56,
   plainSummary: "このページでは、ブラウザーではなくターミナルや自動ビルド環境、AIエージェントからPostextを使って書籍を組版する方法を解説します。OSごとに用意された自己完結型の実行ファイルを1つダウンロードするだけで、追加のランタイムやライブラリーを入れずにすぐ動かせます。書籍バンドルやプロジェクトフォルダー、Markdownファイルを渡すだけで、印刷用PDFやHTML、EPUB電子書籍、ページ画像、Word文書、InDesignパッケージまで一括で生成できます。組版の自動検査やプリフライト、章の統合やパッケージ化も行えるため、制作フローの自動化に役立ちます。構造化されたJSON出力に対応しているので、各種スクリプトやCIパイプライン、PythonやRustのプログラムからも自在に制御できます。",
 };
 
@@ -381,6 +381,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>デザインファイル（<code>postext design</code>やSandboxで作成）または別の本の<code>.postext</code>からデザインを取り込み、<code>--config</code>と<code>--set</code>より前に適用します。<code>--design-parts LIST</code>で取り込むグループを絞れます。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>指定した言語の伝統的な組版慣習（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>。<code>auto</code>は本の言語を使用）を<code>--design</code>の後に適用します。postext 1.80以降。</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>本の設定より優先して<code>markdown.compat</code>を設定します。<code>gfm</code>はGitHub Flavored Markdown（パイプ表、単独行の画像、区切り線、参照リンク、自動リンク）を表、画像、セクション区切り、リンクとして読み取ります。<code>none</code>はpostext 1.119より前に作られた本の読み取り方を保ちます（<a href="/ja/docs/document-format#他のツールで書かれたmarkdown">他のツールで書かれたMarkdown</a>を参照）。postext 1.119以降。</td></tr>
+    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>条件付きコンテンツを含む本の1つの版をビルドします。<code>--variant</code>は<code>conditions.variants</code>のバリアントを有効にし、<code>--when</code>はその上から軸を1つずつ指定し（<code>--when output=html</code>も可）、<code>--var</code>は変数を1つずつ指定します。各コマンドは<code>output</code>軸を自分が書き出す形式に設定します。<code>check</code>では<code>--all-variants</code>が宣言済みのすべてのバリアントの警告を報告します（<a href="/ja/docs/document-format-conditions">条件と変数</a>を参照）。postext 1.122以降。</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>この実行に限り、ハイフネーションで分割しない語のリストを本に統合します（<code>--config</code>の後、<code>--set</code>の前に適用）。Sandboxのインポート機能と同じ形式（<a href="/ja/docs/configuration-language#分割しない語">分割しない語</a>）を読み込みます。単純な単語リスト、TeX形式の<code>{'\\hyphenation{…}'}</code>ブロック、JSONの3種類に対応し、単語リストは指定した<code>LANG</code>（省略時は全言語）へ、JSONオブジェクトは各言語キーへ適用されます（キー<code>"*"</code>は全言語共通）。複数回指定できます。postext 1.81以降。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>独立したMarkdown入力に対する画像・フォント・書名を指定します。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>本に含まれないフォントを追加で検索するフォルダーです。複数回指定できます。</td></tr>

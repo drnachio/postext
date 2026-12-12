@@ -6,6 +6,7 @@ import { composeBookMemo } from '../book/compose.js';
 import { chapterLayoutFromDoc } from '../book/pagination.js';
 import { layoutCacheKey } from '../book/layoutKeys.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
+import { withConditionsOutput } from '../book/conditionsOutput.js';
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 import { useLayoutWorker } from '../worker/useLayoutWorker.js';
 import { fontsPending, onFontsPending, onLateFonts } from '../worker/LayoutService.js';
@@ -135,7 +136,7 @@ export function ChapterPaginator() {
     if (!chapterPlan || !chapterPlan.paginated || !target) return;
     let cancelled = false;
     const book = composeBookMemo(currentChapters, id);
-    const effectiveConfig = withHyphenationLocale(currentConfig, currentLocale);
+    const effectiveConfig = withConditionsOutput(withHyphenationLocale(currentConfig, currentLocale), 'canvas');
     layoutWorker.build(
       { markdown: book.markdown, metadata: book.metadata, resources: currentResources, continuation: chapterPlan.continuation, ...planContent(chapterPlan) },
       effectiveConfig,
@@ -181,7 +182,7 @@ export function ChapterPaginator() {
       const indices: number[] = [];
       for (let i = 1; i <= PREFETCH_AHEAD; i++) indices.push(at + i);
       for (let i = 1; i <= PREFETCH_BEHIND; i++) indices.push(at - i);
-      const effectiveConfig = withHyphenationLocale(config, locale);
+      const effectiveConfig = withConditionsOutput(withHyphenationLocale(config, locale), 'canvas');
       for (const index of indices) {
         const chapter = chapters[index];
         const chapterPlan = chapter ? plan.byId[chapter.id] : undefined;

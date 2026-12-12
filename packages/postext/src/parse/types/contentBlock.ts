@@ -1,3 +1,4 @@
+import type { ResolvedConditionsConfig } from '../../types/structure/conditions.js';
 // ContentBlock, the parser's output, with its block types, directive and
 // container names, the parse options and the issues a parse reports
 // (#1276: split out of types.ts).
@@ -119,6 +120,11 @@ export type ParseIssue = UnclosedMathIssue | UnclosedContainerIssue | UnclosedCo
 
 /** How a text is read (see `parseMarkdownWithIssues`). */
 export interface ParseOptions {
+  /** The version of the book this text is read for (#1960): the values of
+   *  its condition axes and its variables (`ResolvedConfig.conditions`).
+   *  Without it, `:::when` and `:var` read against no declared axis, for
+   *  the `pdf` output. */
+  conditions?: ResolvedConditionsConfig;
   /** Read ```` ``` ```` / `~~~` fences as code blocks (#624). Default
    *  `true`; `false` reads their lines as Markdown, as postext 1.22 did. */
   fences?: boolean;

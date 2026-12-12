@@ -5,9 +5,9 @@ export const metadata = {
   sidebarTitle: 'Exercises',
   description: 'Author textbook and workbook exercises in Postext using :::exercise fences—covering twelve exercise types from multiple choice to long division, inline answers, flexible solution placement, teacher editions, validation checks, interactive HTML and EPUB playback, assessment limits, and SCORM LMS reporting',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
-  order: 39,
+  order: 40,
   plainSummary: "This guide shows how to author textbook and workbook exercises in Postext—from multiple choice, true or false, and fill-in-the-blanks to matching, word searches, crosswords, and column arithmetic. You write each question together with its answers right inside the chapter Markdown, and Postext formats the numbering, options, and writing lines automatically. The same source can print a clean student workbook, an answer key at the end of a chapter or book, or a teacher's edition with every answer filled in. In HTML and EPUB editions, readers can answer and check exercises interactively on screen, and SCORM packages report scores straight to a learning management system.",
 };
 
@@ -355,6 +355,8 @@ Switching a single configuration option generates the solved teacher's edition:
 ```json
 { "exercises": { "edition": "teacher" } }
 ```
+
+In a book with versions, the `audience` axis does the same: when `exercises.edition` is unset, a version whose audience is `teacher` is the teacher's edition (see [Conditions and variables](/en/docs/document-format-conditions)), and teacher's notes in the prose can go in `:::when{audience=teacher}` fences.
 
 Every answer renders directly inside its slot in the answers' colour (magenta red by default, customisable via `answers.color`): blanks filled in, correct choices circled or checked, T/F boxes marked, matching lines drawn, ordering boxes numbered, unscrambled sentences and sorted words written on their lines, model answers placed on open writing lines, and crossword letters and arithmetic results filled into their grids.
 

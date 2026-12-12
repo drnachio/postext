@@ -17,10 +17,10 @@ const PARTS: DocPart[] = [
 /** Last `order` of each part (inclusive); anything later is "practice".
  *  Part I ends with the Architecture chapter and its page (3); Part II runs
  *  from Configuration (4) and the twenty pages of its reference to
- *  Comics (36), Music notation (37), Diagrams (38), Exercises (39), Composed pages (40),
- *  its page of figures (41), Special inks and die-cuts (42) and Print
- *  covers (43). */
-const PART_ENDS = [3, 43];
+ *  Comics (37), Music notation (38), Diagrams (39), Exercises (40), Composed pages (41),
+ *  its page of figures (42), Special inks and die-cuts (43) and Print
+ *  covers (44). */
+const PART_ENDS = [3, 44];
 
 export function docPart(order: number): DocPart {
   const i = PART_ENDS.findIndex((end) => order <= end);

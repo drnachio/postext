@@ -7,6 +7,7 @@ import { slugify } from 'postext/bundle';
 import type { CommandContext } from './context';
 import { resolveFonts, type FontSet } from './fonts';
 import { loadBook, type Book } from './input';
+import { withCommandOutput } from './conditions';
 import { layOut, type Layout } from './layout';
 
 export interface Session {
@@ -17,6 +18,8 @@ export interface Session {
 export async function openBook(ctx: CommandContext, loaded?: Book): Promise<Session> {
   const { opts, reporter } = ctx;
   const book = loaded ?? await reporter.time('read', () => loadBook(ctx.inputs, opts, reporter));
+  // A book with versions is laid out for the command's output (#1960).
+  book.config = withCommandOutput(book.config, ctx.command);
   reporter.data.book = { name: book.name, id: book.id, locale: book.locale, chapters: book.chapters.length };
   reporter.detail(`${book.name} (${book.locale}): ${book.chapters.length} chapters, ${book.resources.length} resources`);
   const fonts = await reporter.time('fonts', () => resolveFonts(book, {

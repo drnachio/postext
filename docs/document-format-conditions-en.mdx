@@ -1,0 +1,199 @@
+{/* docs/document-format-conditions-en.mdx */}
+
+export const metadata = {
+  title: 'Document format: conditions and variables',
+  sidebarTitle: 'Conditions and variables',
+  description: "One Markdown source for several versions of a book: content kept or left out by output, audience, region or product, named variants, variables whose value follows the version, the warnings, and building each version from the CLI and the Sandbox",
+  lang: 'en',
+  lastUpdated: '2026-12-12',
+  readingTime: '9 min',
+  order: 32,
+  parent: 'document-format',
+  plainSummary: "This page is about books that come in several versions: a student's book and a teacher's book, a European and an American edition, a print book and a web edition. You write the text once and mark the parts that belong to one version only. The settings say which versions exist and which one to build. Names, prices and phone numbers can be variables, with a different value in each version. Everything that counts, like figure numbers, notes and the contents, follows the version that is built.",
+};
+
+# Document format: conditions and variables
+
+A textbook has a student's edition and a teacher's edition. A manual covers a Pro and a Lite product. A catalogue has prices in euros and in dollars. A book printed on paper prints a QR code where its web edition plays the video. Keeping each version as a copy of the text is how errors creep in. In Postext the Markdown holds every version: you mark the content that belongs to some versions only, and the configuration says which version a build is.
+
+Conditions are applied before the text is read. Numbering, cross-references, notes, the index, the table of contents, the lists of figures and the layout all see one version only, so a figure left out of the student's book takes no number there.
+
+## Axes and variants
+
+The configuration declares the **axes** the book varies on, each with its values, and can name **variants**, the versions you build:
+
+```ts
+const config: PostextConfig = {
+  conditions: {
+    axes: {
+      audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" }, color: '#c0392b' },
+      region:   { values: ['eu', 'us', 'latam'], default: 'eu' },
+      product:  { values: ['lite', 'pro'], default: 'pro' },
+    },
+    variants: {
+      'teacher-eu': { audience: 'teacher', region: 'eu' },
+      'student-us': { audience: 'student', region: 'us' },
+    },
+    active: 'teacher-eu',            // a variant's name, or values by axis: { audience: 'teacher' }
+  },
+  variables: {
+    productName: 'Lantern',
+    price: { $by: 'region', eu: '€24', us: '$26', $default: 'see the price list' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>What it holds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conditions.axes</code></td>
+      <td>The axes by name. Each has its <code>values</code>, a <code>default</code> (the first value when unset), <code>labels</code> for its values, a <code>label</code> of its own and a <code>color</code>, which the Sandbox shows.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.variants</code></td>
+      <td>Named versions: a value for some axes each. The axes a variant leaves out keep their default.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.active</code></td>
+      <td>The version this build is: a variant's name, or values by axis. Unset, every axis takes its default.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.output</code></td>
+      <td>The <code>output</code> axis. The run sets it: <code>pdf</code> by default, <code>html</code> in the HTML viewer, the command's output in the CLI, the preview's in the Sandbox. Set it yourself only to build one output as another.</td>
+    </tr>
+    <tr>
+      <td><code>variables</code></td>
+      <td>The book's variables by name. A value is Markdown. A value of the form <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> follows one axis.</td>
+    </tr>
+  </tbody>
+</table>
+
+Two axes are built in and never declared:
+
+- `output`: `pdf`, `canvas` (the print preview), `html` or `epub`. `print` holds in `pdf` and `canvas`, `screen` in `html` and `epub`, and `pdf` and `canvas` hold in each other, since the canvas shows what the PDF prints.
+- `locale`: the book's language. `locale=es` holds for `es-ES` and `es-MX` too.
+
+## Content kept by a condition
+
+A block of content goes in a `:::when` fence. An `:::otherwise` right after it holds what the other versions print:
+
+```md
+:::when{audience=teacher}
+**Teaching tip.** Start with the diagram, then give the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+```
+
+`:::otherwise{…}` with a condition of its own is an "else if": the first branch whose condition holds is kept, and none after it. Fences nest in boxes, lists of exercises and other fences.
+
+A phrase inside a sentence takes the inline form:
+
+```md
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help.
+```
+
+A `when` attribute does the same on an element that has attributes:
+
+```md
+:::callout{type="tip" when="audience=teacher"}
+Pupils often confuse mass and weight here.
+:::
+
+## Answers {when="audience=teacher"}
+
+::resource{id="fig-qr" when="print"}
+```
+
+On a heading, `when` keeps or leaves out the whole section: the heading and everything after it up to the next heading of its level or above. A book reads `when` attributes once it declares `conditions` or `variables`, so a book of its own with an attribute called `when` is read as before.
+
+### Writing a condition
+
+<table>
+  <thead>
+    <tr>
+      <th>Written</th>
+      <th>Holds when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>audience=teacher</code></td><td>the axis has that value</td></tr>
+    <tr><td><code>region="eu us"</code>, <code>region=eu,us</code></td><td>the axis has any of those values</td></tr>
+    <tr><td><code>region!=us</code></td><td>the axis has none of them</td></tr>
+    <tr><td><code>teacher</code></td><td>a value alone: the axis that declares it has it (also an output: <code>print</code>, <code>html</code>…)</td></tr>
+    <tr><td><code>audience=teacher region=eu</code></td><td>both hold (side by side, or with <code>and</code>)</td></tr>
+    <tr><td><code>teacher or region=us</code></td><td>either holds</td></tr>
+    <tr><td><code>not print</code>, <code>!print</code></td><td>the opposite</td></tr>
+    <tr><td><code>(student or teacher) and not region=us</code></td><td>parentheses group</td></tr>
+  </tbody>
+</table>
+
+A condition that names an axis or a value the configuration does not declare is false, and a warning says so.
+
+## Variables
+
+`:var{name}` prints a variable's value where it stands, in a paragraph, a heading, a caption, a table cell or a list item:
+
+```md
+# :var{productName} user guide
+
+:var{productName} costs :var{price} in your region.
+```
+
+The value is Markdown, so it may carry emphasis or a link. In the configuration, `{var.name}` prints a variable in running heads, heading and part designs, box designs and labels:
+
+```ts
+header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {chapterTitle}', placement: { anchor: { to: 'container', edge: 'top-left' } } }] }
+```
+
+A name with no variable prints as `[name]`. The value of a `$by` variable follows its axis, and its `$default` covers a version with no value of its own.
+
+## The teacher's edition of exercises
+
+When the book declares an `audience` axis and `exercises.edition` is unset, a version whose audience is `teacher` is a teacher's edition: answers are written in and `:::solution` blocks show (see [Exercises](/en/docs/exercises)). An `exercises.edition` set in the configuration wins.
+
+## Warnings
+
+Each problem is a `condition` content warning with its place in the source:
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>What happened</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>unknownAxis</code>, <code>unknownValue</code></td><td>A condition names an axis or a value nothing declares. It is false.</td></tr>
+    <tr><td><code>neverShown</code></td><td>No declared variant shows the content. Conditions on <code>output</code> or <code>locale</code> are not counted.</td></tr>
+    <tr><td><code>strayOtherwise</code></td><td>An <code>:::otherwise</code> does not follow a <code>:::when</code>. It is left out.</td></tr>
+    <tr><td><code>variableUndefined</code>, <code>variableNoValue</code></td><td>A <code>:var&#123;&#125;</code> names no variable, or one with no value for this version. <code>[name]</code> prints.</td></tr>
+    <tr><td><code>refToExcluded</code></td><td>A cross-reference, a link to <code>#id</code> or a note call points into content this version leaves out.</td></tr>
+  </tbody>
+</table>
+
+The configuration checks report, as `unknownConfigValue`, a variant or `active` that names an undeclared axis or value, an `active` naming no variant, a default outside its axis's values, a `$by` naming no axis, a `$by` variable with no value for the active version, and a `{var.name}` naming no variable.
+
+## Building each version
+
+From the [command line](/en/docs/command-line):
+
+```sh
+postext pdf book.postext --variant teacher-eu -o teacher.pdf
+postext epub book.postext --when audience=student --when region=us
+postext html book.postext --variant student-us --var price='$20'
+postext check book.postext --all-variants
+```
+
+`--variant` makes a declared variant the active one, `--when AXIS=VALUE` sets one axis over it, and `--var NAME=VALUE` sets a variable. Each command sets the `output` axis to what it writes, unless `--when output=…` says otherwise. `check --all-variants` reads the text as every declared variant and reports each one's warnings.
+
+In the [Sandbox](/en/docs/sandbox-previews), a picker beside the language picker switches the version of every preview, and the Conditions and Variables settings edit the axes, the variants and the values. Each preview builds for its own output: the canvas and the PDF for print, the HTML viewer for `html`, the EPUB for `epub`.
+
+From code, `resolveConditionsConfig(conditions, variables, locale)` gives the values and variables of a version, `applyConditions(markdown, context)` the text a version reads with its map back to the source, and `conditionWarnings` the warnings of one text.

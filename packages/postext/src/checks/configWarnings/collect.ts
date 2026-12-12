@@ -14,6 +14,7 @@ import { collectUnknownKeyWarnings } from './unknownKeys.js';
 import { collectDieCutWarnings } from './dieCuts.js';
 import { collectProductionWarnings } from './production.js';
 import { collectCoverWarnings } from './cover.js';
+import { collectConditionConfigWarnings } from '../../conditions/configWarnings.js';
 import { collectChapterStyleWarnings } from './chapterStyles.js';
 import { collectValueWarnings, collectSideColumnWarnings, collectColumnCountWarnings, collectCjkGridWarnings } from './values.js';
 
@@ -82,7 +83,7 @@ export function collectConfigWarnings(config: PostextConfig | undefined, options
     ...collectDesignPathWarnings(config), ...collectDesignKeyWarnings(config), ...collectDesignLinkWarnings(config), ...collectBoxShapeWarnings(config),
     ...collectConnectorWarnings(config), ...collectTextOverWarnings(config), ...collectFenceConditionWarnings(config),
     ...exerciseConfigWarnings(config), ...collectChapterStyleWarnings(config), ...collectDieCutWarnings(config),
-    ...collectProductionWarnings(config), ...collectCoverWarnings(config),
+    ...collectProductionWarnings(config), ...collectCoverWarnings(config), ...collectConditionConfigWarnings(config),
   ];
 }
 

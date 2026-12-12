@@ -159,6 +159,7 @@ export type WarningKind =
   | 'pictureBelowPrintSize'
   | 'diagram'
   | 'math'
+  | 'condition'
   | 'emptyCaption'
   | 'resourceMoved'
   | 'unknownConfigKey'

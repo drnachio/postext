@@ -15,6 +15,7 @@ import { localNumber } from '../../viewport/composed/reflowText.js';
 import { pdfFontDetail } from './fontDetails.js';
 import { pictureDetail } from './pictureDetails.js';
 import { gfmDetail } from './gfmDetails.js';
+import { conditionDetail } from './conditionDetails.js';
 import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
@@ -135,6 +136,8 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       return `${payload.delimiter}${payload.tex.slice(0, 40)}…`;
     case 'math':
       return mathDetail(payload, labels);
+    case 'condition':
+      return conditionDetail(payload, labels);
     case 'headerFooterUnknownPlaceholder':
       return `${slotWhere(payload)} · {${payload.name}} — ${labels.warningsHeaderFooterUnknownPlaceholderDetail}`;
     case 'headerFooterMetadataMissing':

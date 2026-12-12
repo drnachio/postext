@@ -3,6 +3,7 @@
 // an optional configuration, pictures and fonts), which go through
 // `createBundle` so they are read exactly as a bundle would be.
 
+import { applyConditionOptions, bookVariant } from './conditions';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import type { PostextConfig, Resource } from 'postext';
@@ -481,6 +482,9 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
   }
   const sets = opts.list('set');
   if (sets.length > 0) book.config = applySet(book.config, sets);
+  // The version of the book to build (#1960). On `postext docx`, --variant
+  // names the Word variant instead; the version comes from --when there.
+  book.config = applyConditionOptions(book.config, bookVariant(opts.string('variant'), book.config), opts.list('when'), opts.list('var'));
   if (book.chapters.length === 0) throw new CliError('The book has no chapters');
   return book;
 }

@@ -269,10 +269,12 @@ export function resolveExerciseStylesConfig(styles: ExerciseStyleConfig[] | unde
   return list.map((s) => resolveStyle(inherit(s, byId), lang, words, palette));
 }
 
-export function resolveExercisesConfig(config: ExercisesConfig | undefined, locale: string | undefined): ResolvedExercisesConfig {
+export function resolveExercisesConfig(config: ExercisesConfig | undefined, locale: string | undefined, audience?: string): ResolvedExercisesConfig {
   const words = exerciseWords(locale);
+  // An edition the config names wins; else the `audience` axis (#1960).
+  const edition = config?.edition ?? (audience === 'teacher' ? 'teacher' : 'student');
   return {
-    edition: config?.edition === 'teacher' ? 'teacher' : 'student',
+    edition: edition === 'teacher' ? 'teacher' : 'student',
     solutions: {
       placement: config?.solutions?.placement ?? 'none',
       ...(config?.solutions?.box ? { box: config.solutions.box } : {}),

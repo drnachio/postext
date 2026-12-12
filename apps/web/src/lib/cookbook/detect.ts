@@ -20,7 +20,7 @@ export const CONFIG_KEYS: readonly string[] = [
   "page", "layout", "bodyText", "headings", "tableStyle", "tableStyles", "captionStyle",
   "diagramStyle", "diagrams", "diagramThemes", "scoreStyle", "scoreStyles", "videoStyle", "paragraphStyles", "calloutStyles", "chipStyles", "characterStyles", "markStyles", "parts", "headingStyles", "toc",
   "index", "unorderedLists", "orderedLists", "math", "footnotes", "crossRefs", "citations", "links", "cjk", "header", "footer", "locale", "direction", "numerals", "debug",
-  "htmlViewer", "canvasViewer", "markdown", "pdfGeneration", "epubGeneration", "folio", "colorPalette", "customFonts", "symbolFont", "resourceTypes", "comics", "print", "lineNumbers", "codeStyle", "contrast", "checks",
+  "htmlViewer", "canvasViewer", "markdown", "conditions", "variables", "pdfGeneration", "epubGeneration", "folio", "colorPalette", "customFonts", "symbolFont", "resourceTypes", "comics", "print", "lineNumbers", "codeStyle", "contrast", "checks",
   "pageTemplates", "chapterStyles", "labelStyles", "frameLooks", "composedViewerLeaf", "exerciseStyles", "exercises", "dieCuts", "production", "cover",
 ];
 
@@ -343,7 +343,8 @@ export function markdownConstructs(markdown: string): MarkdownConstructs {
     if (fence) {
       const name = fence[1];
       // `:::label` is a figure's label written line by line (#1058), read inside a `:::figure`.
-      if (KNOWN_DIRECTIVES.includes(name) || KNOWN_CONTAINERS.includes(name) || name === "label") directives.add(`:::${name}`);
+      // `:::when` / `:::otherwise` (#1960) are read before the parser.
+      if (KNOWN_DIRECTIVES.includes(name) || KNOWN_CONTAINERS.includes(name) || name === "label" || name === "when" || name === "otherwise") directives.add(`:::${name}`);
       else unknown.add(name);
       continue;
     }

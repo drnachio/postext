@@ -1,0 +1,199 @@
+{/* docs/document-format-conditions-de.mdx */}
+
+export const metadata = {
+  title: 'Dokumentformat: Bedingungen und Variablen',
+  sidebarTitle: 'Bedingungen und Variablen',
+  description: "Eine Markdown-Quelle für mehrere Fassungen eines Buchs: Inhalte, die je nach Ausgabe, Zielgruppe, Region oder Produkt erscheinen oder entfallen, benannte Varianten, Variablen, deren Wert der Fassung folgt, die Warnungen und das Erzeugen jeder Fassung über die CLI und die Sandbox",
+  lang: 'de',
+  lastUpdated: '2026-12-12',
+  readingTime: '9 min',
+  order: 32,
+  parent: 'document-format',
+  plainSummary: "Diese Seite handelt von Büchern, die es in mehreren Fassungen gibt: ein Schülerbuch und eine Lehrerausgabe, eine europäische und eine amerikanische Ausgabe, ein gedrucktes Buch und seine Webausgabe. Sie schreiben den Text einmal und markieren die Stellen, die nur zu einer Fassung gehören. Die Konfiguration legt fest, welche Fassungen es gibt und welche gebaut wird. Namen, Preise und Telefonnummern können Variablen sein, mit einem eigenen Wert in jeder Fassung. Alles, was gezählt oder gesammelt wird, etwa Abbildungsnummern, Anmerkungen und das Inhaltsverzeichnis, richtet sich nach der gebauten Fassung.",
+};
+
+# Dokumentformat: Bedingungen und Variablen
+
+Ein Schulbuch hat eine Schülerausgabe und eine Lehrerausgabe. Ein Handbuch beschreibt ein Pro- und ein Lite-Produkt. Ein Katalog nennt Preise in Euro und in Dollar. Ein gedrucktes Buch zeigt einen QR-Code, wo seine Webausgabe das Video abspielt. Wer jede Fassung als eigene Kopie des Textes pflegt, lässt Fehler herein. In Postext enthält das Markdown alle Fassungen: Sie markieren die Inhalte, die nur zu einigen gehören, und die Konfiguration legt fest, welche Fassung ein Build erzeugt.
+
+Bedingungen werden angewendet, bevor der Text gelesen wird. Nummerierung, Querverweise, Anmerkungen, Register, Inhaltsverzeichnis, Abbildungsverzeichnisse und Umbruch sehen nur eine Fassung. Eine Abbildung, die in der Schülerausgabe entfällt, bekommt dort also keine Nummer.
+
+## Achsen und Varianten
+
+Die Konfiguration deklariert die **Achsen**, nach denen das Buch variiert, jede mit ihren Werten, und kann **Varianten** benennen, also die Fassungen, die Sie bauen:
+
+```ts
+const config: PostextConfig = {
+  conditions: {
+    axes: {
+      audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" }, color: '#c0392b' },
+      region:   { values: ['eu', 'us', 'latam'], default: 'eu' },
+      product:  { values: ['lite', 'pro'], default: 'pro' },
+    },
+    variants: {
+      'teacher-eu': { audience: 'teacher', region: 'eu' },
+      'student-us': { audience: 'student', region: 'us' },
+    },
+    active: 'teacher-eu',            // Name einer Variante oder Werte je Achse: { audience: 'teacher' }
+  },
+  variables: {
+    productName: 'Lantern',
+    price: { $by: 'region', eu: '€24', us: '$26', $default: 'see the price list' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Schlüssel</th>
+      <th>Inhalt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conditions.axes</code></td>
+      <td>Die Achsen nach Namen. Jede hat ihre <code>values</code>, einen <code>default</code> (ohne Angabe der erste Wert), <code>labels</code> für ihre Werte, ein eigenes <code>label</code> und eine <code>color</code>, die die Sandbox anzeigt.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.variants</code></td>
+      <td>Benannte Fassungen: jede mit einem Wert für einige Achsen. Achsen, die eine Variante nicht nennt, behalten ihren Standardwert.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.active</code></td>
+      <td>Die Fassung, die dieser Build erzeugt: der Name einer Variante oder Werte je Achse. Ohne Angabe nimmt jede Achse ihren Standardwert.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.output</code></td>
+      <td>Die Achse <code>output</code>. Der Lauf setzt sie: standardmäßig <code>pdf</code>, im HTML-Viewer <code>html</code>, in der CLI die Ausgabe des Befehls, in der Sandbox die der Vorschau. Setzen Sie sie nur selbst, wenn eine Ausgabe wie eine andere gebaut werden soll.</td>
+    </tr>
+    <tr>
+      <td><code>variables</code></td>
+      <td>Die Variablen des Buchs nach Namen. Ein Wert ist Markdown. Ein Wert der Form <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> folgt einer Achse.</td>
+    </tr>
+  </tbody>
+</table>
+
+Zwei Achsen sind eingebaut und werden nie deklariert:
+
+- `output`: `pdf`, `canvas` (die Druckvorschau), `html` oder `epub`. `print` gilt in `pdf` und `canvas`, `screen` in `html` und `epub`, und `pdf` und `canvas` gelten jeweils auch im anderen, weil die Canvas zeigt, was das PDF druckt.
+- `locale`: die Sprache des Buchs. `locale=es` gilt auch für `es-ES` und `es-MX`.
+
+## Inhalte unter einer Bedingung
+
+Ein Inhaltsblock steht in einem `:::when`-Block. Ein unmittelbar folgendes `:::otherwise` enthält, was die übrigen Fassungen drucken:
+
+```md
+:::when{audience=teacher}
+**Teaching tip.** Start with the diagram, then give the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+```
+
+`:::otherwise{…}` mit einer eigenen Bedingung wirkt wie ein „sonst wenn“: Der erste Zweig, dessen Bedingung gilt, bleibt erhalten, keiner danach. Solche Blöcke lassen sich in Kästen, Übungslisten und andere Blöcke verschachteln.
+
+Für eine Wendung mitten im Satz gibt es die Inline-Form:
+
+```md
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help.
+```
+
+Ein Attribut `when` leistet dasselbe an jedem Element, das Attribute trägt:
+
+```md
+:::callout{type="tip" when="audience=teacher"}
+Pupils often confuse mass and weight here.
+:::
+
+## Answers {when="audience=teacher"}
+
+::resource{id="fig-qr" when="print"}
+```
+
+An einer Überschrift behält oder streicht `when` den ganzen Abschnitt: die Überschrift und alles bis zur nächsten Überschrift derselben oder einer höheren Ebene. Ein Buch liest `when`-Attribute erst, wenn es `conditions` oder `variables` deklariert. Ein Buch mit einem eigenen Attribut namens `when` wird also gelesen wie bisher.
+
+### Bedingungen schreiben
+
+<table>
+  <thead>
+    <tr>
+      <th>Geschrieben</th>
+      <th>Gilt, wenn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>audience=teacher</code></td><td>die Achse diesen Wert hat</td></tr>
+    <tr><td><code>region="eu us"</code>, <code>region=eu,us</code></td><td>die Achse einen dieser Werte hat</td></tr>
+    <tr><td><code>region!=us</code></td><td>die Achse keinen davon hat</td></tr>
+    <tr><td><code>teacher</code></td><td>ein Wert allein: die Achse, die ihn deklariert, hat ihn (auch eine Ausgabe: <code>print</code>, <code>html</code> …)</td></tr>
+    <tr><td><code>audience=teacher region=eu</code></td><td>beide gelten (nebeneinander oder mit <code>and</code>)</td></tr>
+    <tr><td><code>teacher or region=us</code></td><td>eine von beiden gilt</td></tr>
+    <tr><td><code>not print</code>, <code>!print</code></td><td>das Gegenteil</td></tr>
+    <tr><td><code>(student or teacher) and not region=us</code></td><td>Klammern gruppieren</td></tr>
+  </tbody>
+</table>
+
+Eine Bedingung, die eine Achse oder einen Wert nennt, den die Konfiguration nicht deklariert, ist falsch, und eine Warnung weist darauf hin.
+
+## Variablen
+
+`:var{name}` druckt den Wert einer Variablen an ihrer Stelle, ob in einem Absatz, einer Überschrift, einer Bildunterschrift, einer Tabellenzelle oder einem Listenpunkt:
+
+```md
+# :var{productName} user guide
+
+:var{productName} costs :var{price} in your region.
+```
+
+Der Wert ist Markdown und darf daher Hervorhebungen oder einen Link enthalten. In der Konfiguration druckt `{var.name}` eine Variable in Kolumnentiteln, Überschriften- und Teil-Designs, Kasten-Designs und Labels:
+
+```ts
+header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {chapterTitle}', placement: { anchor: { to: 'container', edge: 'top-left' } } }] }
+```
+
+Ein Name ohne Variable wird als `[name]` gedruckt. Der Wert einer `$by`-Variablen folgt ihrer Achse, und ihr `$default` deckt Fassungen ohne eigenen Wert ab.
+
+## Die Lehrerausgabe der Übungen
+
+Deklariert das Buch eine Achse `audience` und ist `exercises.edition` nicht gesetzt, ist eine Fassung mit der Zielgruppe `teacher` eine Lehrerausgabe: Antworten werden eingetragen und `:::solution`-Blöcke erscheinen (siehe [Übungen](/de/docs/exercises)). Ein in der Konfiguration gesetztes `exercises.edition` hat Vorrang.
+
+## Warnungen
+
+Jedes Problem ist eine Inhaltswarnung `condition` mit ihrer Stelle in der Quelle:
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>Was passiert ist</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>unknownAxis</code>, <code>unknownValue</code></td><td>Eine Bedingung nennt eine Achse oder einen Wert, den nichts deklariert. Sie ist falsch.</td></tr>
+    <tr><td><code>neverShown</code></td><td>Keine deklarierte Variante zeigt den Inhalt. Bedingungen auf <code>output</code> oder <code>locale</code> zählen nicht mit.</td></tr>
+    <tr><td><code>strayOtherwise</code></td><td>Ein <code>:::otherwise</code> folgt auf kein <code>:::when</code>. Es entfällt.</td></tr>
+    <tr><td><code>variableUndefined</code>, <code>variableNoValue</code></td><td>Ein <code>:var&#123;&#125;</code> nennt keine Variable oder eine ohne Wert für diese Fassung. Gedruckt wird <code>[name]</code>.</td></tr>
+    <tr><td><code>refToExcluded</code></td><td>Ein Querverweis, ein Link auf <code>#id</code> oder ein Anmerkungszeichen zeigt auf Inhalt, den diese Fassung weglässt.</td></tr>
+  </tbody>
+</table>
+
+Die Konfigurationsprüfungen melden als `unknownConfigValue`: eine Variante oder ein `active`, die eine nicht deklarierte Achse oder einen nicht deklarierten Wert nennen, ein `active`, das keine Variante nennt, einen Standardwert außerhalb der Werte seiner Achse, ein `$by`, das keine Achse nennt, eine `$by`-Variable ohne Wert für die aktive Fassung und ein `{var.name}`, das keine Variable nennt.
+
+## Jede Fassung bauen
+
+Über die [Kommandozeile](/de/docs/command-line):
+
+```sh
+postext pdf book.postext --variant teacher-eu -o teacher.pdf
+postext epub book.postext --when audience=student --when region=us
+postext html book.postext --variant student-us --var price='$20'
+postext check book.postext --all-variants
+```
+
+`--variant` macht eine deklarierte Variante zur aktiven, `--when AXIS=VALUE` setzt darüber eine Achse und `--var NAME=VALUE` eine Variable. Jeder Befehl setzt die Achse `output` auf das, was er schreibt, sofern `--when output=…` nichts anderes vorgibt. `check --all-variants` liest den Text als jede deklarierte Variante und meldet die Warnungen jeder einzelnen.
+
+In der [Sandbox](/de/docs/sandbox-previews) wechselt eine Auswahl neben der Sprachauswahl die Fassung aller Vorschauen, und die Einstellungen Bedingungen und Variablen bearbeiten Achsen, Varianten und Werte. Jede Vorschau baut für ihre eigene Ausgabe: Canvas und PDF für den Druck, der HTML-Viewer für `html`, das EPUB für `epub`.
+
+Im Code liefert `resolveConditionsConfig(conditions, variables, locale)` die Werte und Variablen einer Fassung, `applyConditions(markdown, context)` den Text, den eine Fassung liest, samt Zuordnung zur Quelle, und `conditionWarnings` die Warnungen eines Textes.

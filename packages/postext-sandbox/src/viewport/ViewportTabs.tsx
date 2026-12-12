@@ -11,6 +11,7 @@ import { VIEWPORT_TABS as ALL_TABS } from '../storage/viewHash.js';
 import { folioSupported } from './folio/folioSupport.js';
 import { EditModeSwitch } from '../editing/EditModeSwitch.js';
 import { HistoryButtons } from '../history/HistoryButtons.js';
+import { VariantSwitcher } from './VariantSwitcher.js';
 
 /** The expansion of each tab label that is an abbreviation. */
 const TAB_ABBR: Partial<Record<ViewportTab, keyof SandboxLabels>> = { pdf: 'abbrPdf', html: 'abbrHtml', epub: 'abbrEpub', scorm: 'abbrScorm' };
@@ -86,6 +87,7 @@ export function ViewportTabs({ compact = false, leading, trailing }: { compact?:
   // forth); the copies follow the locale and large targets.
   const slotRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<HTMLDivElement>(null);
+  const variantRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const iconsRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<'labels' | 'icons' | 'tight'>('labels');
@@ -103,9 +105,9 @@ export function ViewportTabs({ compact = false, leading, trailing }: { compact?:
       const icons = iconsRef.current?.offsetWidth;
       if (labelled === undefined || icons === undefined) return;
       if (fitRef.current !== 'tight') tabsWidthRef.current = tabs.offsetWidth;
-      // The slot's usual margin (px-3) at both ends, and the Content /
-      // Design switch before it.
-      const room = (slot.parentElement?.clientWidth ?? 0) - tabsWidthRef.current - (modeRef.current?.offsetWidth ?? 0) - 24;
+      // The slot's usual margin (px-3) at both ends, the Content / Design
+      // switch before it and the version switch after it.
+      const room = (slot.parentElement?.clientWidth ?? 0) - tabsWidthRef.current - (modeRef.current?.offsetWidth ?? 0) - (variantRef.current?.offsetWidth ?? 0) - 24;
       setFit(labelled <= room ? 'labels' : icons <= room ? 'icons' : 'tight');
     };
     measure();
@@ -113,6 +115,7 @@ export function ViewportTabs({ compact = false, leading, trailing }: { compact?:
     observer.observe(slot);
     observer.observe(tabs);
     if (modeRef.current) observer.observe(modeRef.current);
+    if (variantRef.current) observer.observe(variantRef.current);
     if (labelsRef.current) observer.observe(labelsRef.current);
     if (iconsRef.current) observer.observe(iconsRef.current);
     return () => observer.disconnect();
@@ -177,6 +180,10 @@ export function ViewportTabs({ compact = false, leading, trailing }: { compact?:
         {/* Both forms of the switch, unseen, to learn which one fits. */}
         {!compact && scopeControl(false, labelsRef)}
         {!compact && scopeControl(true, iconsRef)}
+      </div>
+      {/* The version of a book with conditions (#1960). */}
+      <div ref={variantRef} className={cn('flex shrink-0 items-center empty:hidden', compact ? 'h-11 px-1 pt-large:min-h-12' : 'px-1')}>
+        <VariantSwitcher icons={compact || tight} />
       </div>
       <div
         ref={containerRef}

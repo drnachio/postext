@@ -30,6 +30,7 @@ import { useLayoutBuild } from './hooks/useLayoutBuild.js';
 import { usePagePaint } from './hooks/usePagePaint.js';
 import { useOverlays } from './hooks/useOverlays.js';
 import { hasWindow } from '../../../env/window.js';
+import { withConditionsOutput } from '../../../book/conditionsOutput.js';
 
 /** Bitmaps are painted at the size the page is shown (× device pixels),
  *  never above the page's own resolution. A repaint is worth it when the
@@ -190,10 +191,11 @@ function CanvasPreview({ zoom, viewMode, fitMode, onGeneratingChange, onPageCoun
   const rawDeferredConfig = useDeferredValue(config);
   // Inject app-locale-derived hyphenation locale when the document names no
   // language (neither a hyphenation locale nor its `locale`)
+  // A book with conditions is built for the `canvas` output (#1960).
   const deferredConfig = useMemo((): PostextConfig => {
-    if (rawDeferredConfig.bodyText?.hyphenation?.locale || rawDeferredConfig.locale) return rawDeferredConfig;
+    if (rawDeferredConfig.bodyText?.hyphenation?.locale || rawDeferredConfig.locale) return withConditionsOutput(rawDeferredConfig, 'canvas');
     const hypLocale = defaultDocumentLocale(locale);
-    return {
+    return withConditionsOutput({
       ...rawDeferredConfig,
       bodyText: {
         ...rawDeferredConfig.bodyText,
@@ -202,7 +204,7 @@ function CanvasPreview({ zoom, viewMode, fitMode, onGeneratingChange, onPageCoun
           locale: hypLocale,
         },
       },
-    };
+    }, 'canvas');
   }, [rawDeferredConfig, locale]);
   const layoutWorker = useLayoutWorker('preview');
   // `rebuildKey` only bumps for events that invalidate measurements (fonts

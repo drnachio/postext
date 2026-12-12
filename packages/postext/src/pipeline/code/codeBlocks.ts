@@ -41,7 +41,7 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean): P
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
   const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
-  const extra = { ...scores, ...diagrams, ...plus, ...gfm, ...(editing ? { editing: true } : {}) };
+  const extra = { ...scores, ...diagrams, ...plus, ...gfm, ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
 }

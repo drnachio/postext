@@ -32,6 +32,7 @@ import { renderToPdf, type SvgRasterizer } from 'postext-pdf';
 import { composeBookMemo } from '../book/compose.js';
 import { paginateBook } from '../book/paginate.js';
 import { layOutBookPrint } from '../book/printChain.js';
+import { withConditionsOutput } from '../book/conditionsOutput.js';
 import { withDefaultResourceTypes } from '../context/defaultConfig.js';
 import type { PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
 import { setCustomFonts } from '../controls/fonts/fontLoader.js';
@@ -125,7 +126,8 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
   // As the book is opened (`applyRecord`): its configuration with the
   // resource types filled in, the hyphenation fallback of the interface.
   const config = withDefaultResourceTypes(edition.content.config, request.uiLocale);
-  const effective = withHyphenationLocale(config, request.uiLocale);
+  // A book with conditions is built for the format's output (#1960).
+  const effective = withConditionsOutput(withHyphenationLocale(config, request.uiLocale), request.format);
   // This worker's registry, the compiled book's alone (see above).
   setCustomFonts(config.customFonts, { newBook: true });
   const service = host.layoutService?.() ?? createLayoutService();

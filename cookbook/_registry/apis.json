@@ -1529,5 +1529,73 @@
       "el": "Προσβάσιμοι τύποι",
       "ru": "Доступные формулы"
     }
+  },
+  "applyConditions": {
+    "slug": "document-format-conditions",
+    "heading": {
+      "en": "Axes and variants",
+      "es": "Ejes y variantes",
+      "ca": "Eixos i variants",
+      "zh": "轴与变体",
+      "ar": "المحاور والنسخ المسمّاة",
+      "ja": "軸とバリアント",
+      "pt": "Eixos e variantes",
+      "fr": "Axes et variantes",
+      "de": "Achsen und Varianten",
+      "it": "Assi e varianti",
+      "el": "Άξονες και παραλλαγές",
+      "ru": "Оси и варианты"
+    }
+  },
+  "resolveConditionsConfig": {
+    "slug": "document-format-conditions",
+    "heading": {
+      "en": "Axes and variants",
+      "es": "Ejes y variantes",
+      "ca": "Eixos i variants",
+      "zh": "轴与变体",
+      "ar": "المحاور والنسخ المسمّاة",
+      "ja": "軸とバリアント",
+      "pt": "Eixos e variantes",
+      "fr": "Axes et variantes",
+      "de": "Achsen und Varianten",
+      "it": "Assi e varianti",
+      "el": "Άξονες και παραλλαγές",
+      "ru": "Оси и варианты"
+    }
+  },
+  "conditionWarnings": {
+    "slug": "document-format-conditions",
+    "heading": {
+      "en": "Axes and variants",
+      "es": "Ejes y variantes",
+      "ca": "Eixos i variants",
+      "zh": "轴与变体",
+      "ar": "المحاور والنسخ المسمّاة",
+      "ja": "軸とバリアント",
+      "pt": "Eixos e variantes",
+      "fr": "Axes et variantes",
+      "de": "Achsen und Varianten",
+      "it": "Assi e varianti",
+      "el": "Άξονες και παραλλαγές",
+      "ru": "Оси и варианты"
+    }
+  },
+  "fillConfigVariables": {
+    "slug": "document-format-conditions",
+    "heading": {
+      "en": "Axes and variants",
+      "es": "Ejes y variantes",
+      "ca": "Eixos i variants",
+      "zh": "轴与变体",
+      "ar": "المحاور والنسخ المسمّاة",
+      "ja": "軸とバリアント",
+      "pt": "Eixos e variantes",
+      "fr": "Axes et variantes",
+      "de": "Achsen und Varianten",
+      "it": "Assi e varianti",
+      "el": "Άξονες και παραλλαγές",
+      "ru": "Оси и варианты"
+    }
   }
 }

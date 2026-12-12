@@ -11,7 +11,7 @@ import { attachEquationAnchors } from './equationLabels.js';
 import { parseAttrBlobStrict, parseDirectiveAttrs, scanDirectiveAttrs } from './attrs.js';
 import { fixMathSourceMap } from './inlineMath.js';
 import { buildBlockMapping } from './sourceMapping.js';
-import { attachIndexMarks, extractIndexMarks, remapParseOffsets } from './indexMarks.js';
+import { extractIndexMarks, conditionsPass, finishRead } from './indexMarks.js';
 import { blankSectionBreaks } from './blockParser/sectionBreaks.js';
 import { joinEastAsianLines } from './softBreaks.js';
 import { codeFenceOpen } from './codeFence.js';
@@ -215,8 +215,8 @@ function optionsKey(options: ParseOptions | undefined): string {
   const scores = options?.scores !== false, diagrams = options?.diagrams !== false; // #1958
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
-  const gfm = options?.gfm === true; // #1950
-  return fences && !indented && scores && diagrams && !plus && !editing && !gfm ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}`;
+  const gfm = options?.gfm === true, when = options?.conditions?.key ?? ''; // #1950, #1960
+  return fences && !indented && scores && diagrams && !plus && !editing && !gfm && !when ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}${when ? `w${when}` : ''}`;
 }
 
 function parseMemoLookup(markdown: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
@@ -300,11 +300,11 @@ export function parseMarkdown(markdown: string, options?: ParseOptions): Content
 export function parseMarkdownWithIssues(source: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
   // 1.78's `::section{style="…"}` lines read as blank (#1532).
   const markdown = blankSectionBreaks(source);
-  const marks = extractIndexMarks(markdown, { fences: options?.fences !== false });
-  if (!marks) return attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(parseBlocks(markdown, options), markdown))), markdown);
-  const result = parseBlocks(marks.text, options);
-  attachIndexMarks(result.blocks, marks.marks);
-  remapParseOffsets(result, marks.toOriginal);
+  const read = conditionsPass(markdown, options); // `:::when`, `:var` (#1960)
+  const marks = extractIndexMarks(read.text, { fences: options?.fences !== false });
+  if (!marks && !read.toOriginal) return attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(parseBlocks(markdown, options), markdown))), markdown);
+  const result = parseBlocks(marks ? marks.text : read.text, options);
+  finishRead(result, read.toOriginal, marks);
   return attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(result, markdown))), markdown);
 }
 

@@ -221,7 +221,7 @@ export function endsInTable(xml: string): boolean {
   for (;;) {
     if (tail.endsWith(SDT_END)) tail = tail.slice(0, -SDT_END.length);
     else {
-      const bare = tail.replace(EMPTY_TAIL, '');
+      const bare = stripEmptyTail(tail);
       if (bare === tail) break;
       tail = bare;
     }
@@ -230,7 +230,22 @@ export function endsInTable(xml: string): boolean {
 }
 
 /** The empty paragraphs a piece ends with (the room under a box). */
-const EMPTY_TAIL = /(?:<w:p>(?:<w:pPr>(?:(?!<\/w:pPr>)[\s\S])*<\/w:pPr>)?<\/w:p>)+$/;
+/** `xml` without the empty paragraphs at its end (`<w:p></w:p>`, or one
+ *  with only its properties), scanned from the end without a regex. */
+function stripEmptyTail(xml: string): string {
+  let end = xml.length;
+  while (xml.startsWith('</w:p>', end - 6)) {
+    const open = xml.lastIndexOf('<w:p>', end - 6);
+    if (open === -1) break;
+    const inner = xml.slice(open + 5, end - 6);
+    // Only its properties: one `</w:pPr>`, and it closes the paragraph's text.
+    const close = inner.indexOf('</w:pPr>');
+    const empty = inner === '' || (inner.startsWith('<w:pPr>') && close >= 7 && close === inner.length - 8);
+    if (!empty) break;
+    end = open;
+  }
+  return end === xml.length ? xml : xml.slice(0, end);
+}
 
 /**
  * The chapter's body as sections: pieces grouped by the column layout they
@@ -313,7 +328,7 @@ export function chapterSections(ctx: WriterContext, geo: PageGeometry, index: nu
     // under it would only be room at the foot of the page, or a line on
     // the next one when the box ends where the page does.
     const closes = !next || next.start !== 'continuous';
-    if (closes) body = body.replace(EMPTY_TAIL, '');
+    if (closes) body = stripEmptyTail(body);
     if (levels && !s.oneColumn && closes && !endsWithListing(s.parts)) {
       body += sectionBreak(sect);
       // Its running heads are the ones in force where the columns end.

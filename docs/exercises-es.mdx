@@ -5,9 +5,9 @@ export const metadata = {
   sidebarTitle: 'Ejercicios',
   description: 'Cómo crear ejercicios didácticos en Postext: el bloque :::exercise y sus doce formatos, respuestas integradas en el Markdown, numeración y dificultad, solucionarios flexibles, edición del profesor, actividades interactivas en HTML y EPUB, controles de examen y envío de notas a LMS mediante SCORM',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '17 min',
-  order: 39,
+  order: 40,
   plainSummary: "Esta guía explica cómo crear ejercicios didácticos en Postext, desde preguntas de opción múltiple, verdadero o falso y huecos hasta sopas de letras, crucigramas y operaciones en vertical. Escribes cada actividad y sus respuestas una sola vez en el Markdown, y Postext se encarga de maquetar casillas, líneas pautadas, numeración y desordenado de elementos. A partir de ese mismo archivo puedes generar el cuaderno del alumno, el solucionario en el lugar que prefieras y la edición del profesor ya resuelta. En el visor HTML y en los libros EPUB, los lectores pueden responder y autocorregirse en pantalla. Si exportas un paquete SCORM, las puntuaciones y el progreso se envían directamente a tu plataforma educativa.",
 };
 
@@ -356,6 +356,8 @@ Activar la edición docente requiere una sola línea de configuración:
 ```json
 { "exercises": { "edition": "teacher" } }
 ```
+
+En un libro con versiones, el eje `audience` hace lo mismo: si `exercises.edition` no está definido, una versión cuyo público es `teacher` es la edición docente (véase [Condiciones y variables](/es/docs/document-format-conditions)), y las notas para el profesorado dentro del texto pueden ir en bloques `:::when{audience=teacher}`.
 
 Con esta opción, Postext rellena cada ejercicio en su propio lugar usando el color de respuestas (rojo magenta por defecto, personalizable en `answers.color`): completa los huecos, rodea o rellena las casillas de opción múltiple y V/F, traza las líneas de relacionar, escribe los números en las casillas de ordenación, coloca las palabras clasificadas y las frases reconstruidas en sus renglones, escribe la respuesta modelo sobre las líneas de preguntas abiertas y completa tanto crucigramas como operaciones en vertical.
 

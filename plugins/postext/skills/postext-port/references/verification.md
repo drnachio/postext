@@ -4,6 +4,10 @@ Check in this order, from cheap to expensive, and fix the cause each time.
 
 ## 1. Static checks
 
+- A book with `conditions.variants`: `postext check book --all-variants` reads the text as every variant
+  (`condition` warnings: undeclared axes/values, `refToExcluded`, `variableUndefined`), and build each variant once
+  (`--variant NAME`) to look at its pages.
+
 ```bash
 python3 scripts/lint_project.py my-book --quiet
 python3 scripts/preset_kit.py lint my-book          # content in the config, config size

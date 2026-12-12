@@ -2,7 +2,7 @@
 
 // The icon a warning shows in the Checks panel, by kind (#1276: split out
 // of WarningsPanel.tsx).
-import { Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from 'lucide-react';
+import { GitBranch, Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from 'lucide-react';
 import type { WarningPayload } from '../../warnings/types.js';
 
 export function iconFor(kind: WarningPayload['kind']) {
@@ -57,6 +57,8 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'unclosedMath':
     case 'math':
       return Sigma;
+    case 'condition':
+      return GitBranch;
     case 'headerFooterUnknownPlaceholder':
     case 'headerFooterMetadataMissing':
       return FileText;

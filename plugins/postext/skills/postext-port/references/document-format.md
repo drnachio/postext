@@ -1085,9 +1085,43 @@ label styles before any layout.
 
 ---
 
+## 12a. Conditional content and variables (postext ≥ 1.122)
+
+One source for several versions of a book (student/teacher, regions, products, print/screen). The config declares
+`conditions.axes` (`{ audience: { values: ['student','teacher'] } }`), named `conditions.variants`
+(`{ 'teacher-eu': { audience: 'teacher', region: 'eu' } }`), `conditions.active` (a variant or values by axis) and
+`variables` (`{ product: 'Lantern', price: { $by: 'region', eu: '€24', us: '$26', $default: '—' } }`). `output`
+(`pdf`, `canvas`, `html`, `epub`; `print` = pdf/canvas, `screen` = html/epub) and `locale` are built in and set by the run.
+
+```md
+:::when{audience=teacher}
+Teaching tip.
+:::
+:::otherwise
+Try it first.
+:::
+
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product} costs :var{price}.
+
+:::callout{type="tip" when="teacher"}      ← fence and body
+## Answers {when="audience=teacher"}         ← heading AND its section (to the next heading of its level or above)
+::resource{id="fig-qr" when="print"}         ← one embed line
+```
+
+- Conditions: `axis=value`, `axis="a b"` / `axis=a,b` (any), `axis!=v`, a bare value (`teacher`, `print`), side by side or
+  `and`, `or`, `not`/`!`, parentheses. `:::otherwise{cond}` is an else-if. Undeclared axis/value = false + warning.
+- `when="…"` attributes are read only when the config declares `conditions` or `variables`.
+- Filtering happens before parsing: numbering, `:ref`, notes, index, TOC follow the version. A reference into left-out
+  content warns `condition/refToExcluded`; make the reference conditional too.
+- `:var{name}` prints Markdown; `{var.name}` works in config texts (running heads, designs, labels). Unknown → `[name]`.
+- `exercises.edition` unset + an `audience` axis: `audience=teacher` builds the teacher's edition.
+- Build: `postext pdf book --variant teacher-eu`, `--when region=us`, `--var price=€20`; `postext check --all-variants`.
+
+---
+
 ## 13. Placeholders (config design slots, NOT Markdown)
 
-`{…}` placeholders are **only** resolved in config design slots: headers/footers, heading/part opener designs and TOC part designs. Writing `{chapterNumber}` in the Markdown body prints it literally.
+`{…}` placeholders are **only** resolved in config design slots: headers/footers, heading/part opener designs and TOC part designs. Writing `{chapterNumber}` in the Markdown body prints it literally. `{var.name}` (postext ≥ 1.122) prints a book variable in any config text; in the Markdown use `:var{name}` (§12a).
 
 | Placeholder | Available in |
 |---|---|
@@ -1159,6 +1193,7 @@ styles, malformed embeds and ragged table grids itself, in `doc.contentWarnings`
 
 | Source construct | Postext |
 |---|---|
+| Teacher's notes, answers for the teacher, regional prices/phones, product (Pro/Lite) or platform variants, print-only QR / screen-only embeds (DITA `audience`/`product`/ditaval, Quarto `.content-visible`, AsciiDoc `ifdef`, LaTeX `comment`/`\\ifteacher`, Flare condition tags, InDesign conditions and text variables, Word hidden text) | One source with `:::when{…}` / `:when[…]{…}` / `when=` and `variables` + `:var{name}` (§12a). Declare an axis per thing the source varies on and a variant per edition actually published; never keep one copy of the text per version. |
 | Chapter title | `# Title {author="…" …}`. Chapter opening pages, running heads and numbering come from config. Front matter (preface, contents, dedication) uses `{style="<unnumbered style>" toc="false"}`. |
 | Section/subsection | `##`…`######`, one line each, blank lines around. |
 | Title with a manual break | `\\` in the heading. |

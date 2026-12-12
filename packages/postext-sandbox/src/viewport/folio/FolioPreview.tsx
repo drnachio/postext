@@ -18,6 +18,7 @@ import { useLayoutWorker } from '../../worker/useLayoutWorker.js';
 import { onLateFonts } from '../../worker/LayoutService.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
 import { defaultDocumentLocale } from '../canvas/CanvasPreview/layoutUtils.js';
+import { withConditionsOutput } from '../../book/conditionsOutput.js';
 import type { BookPageMap } from '../usePageHashSync.js';
 import { FolioLoading } from './FolioLoading.js';
 import { useFolioSelection } from './useFolioSelection.js';
@@ -162,16 +163,17 @@ export const FolioPreview = forwardRef<FolioPreviewHandle, FolioPreviewProps>(fu
   const deferredSource = useDeferredValue(layoutSource);
   const deferredResources = useDeferredValue(resources);
   const rawDeferredConfig = useDeferredValue(config);
-  // The document's language when it names none: the app's (as on the canvas).
+  // The document's language when it names none: the app's (as on the
+  // canvas); a book with conditions built for the `canvas` output (#1960).
   const deferredConfig = useMemo((): PostextConfig => {
-    if (rawDeferredConfig.bodyText?.hyphenation?.locale || rawDeferredConfig.locale) return rawDeferredConfig;
-    return {
+    if (rawDeferredConfig.bodyText?.hyphenation?.locale || rawDeferredConfig.locale) return withConditionsOutput(rawDeferredConfig, 'canvas');
+    return withConditionsOutput({
       ...rawDeferredConfig,
       bodyText: {
         ...rawDeferredConfig.bodyText,
         hyphenation: { ...rawDeferredConfig.bodyText?.hyphenation, locale: defaultDocumentLocale(locale) },
       },
-    };
+    }, 'canvas');
   }, [rawDeferredConfig, locale]);
   const layoutWorker = useLayoutWorker('preview');
   const [rebuildKey, setRebuildKey] = useState(0);

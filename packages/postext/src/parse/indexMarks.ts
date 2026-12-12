@@ -10,6 +10,7 @@
  */
 
 import { remapComicSource } from '../comics/page.js';
+export { conditionsPass, finishRead } from './conditionsPass.js';
 import type { AnchorMark, ContentBlock, IndexMark, ParseIssue } from './types.js';
 import { parseDirectiveAttrs } from './attrs.js';
 import { stripInlineFormatting } from './inlineFormatting.js';

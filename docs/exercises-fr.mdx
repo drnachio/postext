@@ -5,9 +5,9 @@ export const metadata = {
   sidebarTitle: 'Exercices',
   description: 'Composer les exercices d’un manuel ou d’un cahier d’activités dans Postext : le bloc :::exercise, douze types du QCM à la division posée, réponses saisies en Markdown, numérotation, corrigés, livre du professeur, interactivité HTML/EPUB et suivi SCORM.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '17 min',
-  order: 39,
+  order: 40,
   plainSummary: "Cette page vous explique comment concevoir des exercices dans un livre Postext : QCM, vrai ou faux, textes à trous, associations, mots mêlés ou croisés, opérations posées et questions ouvertes. Vous rédigez chaque exercice avec ses réponses directement dans le texte du chapitre, et Postext se charge de le composer selon sa forme propre, avec son numéro, ses propositions et ses zones d’écriture. Les corrigés peuvent s’imprimer aussitôt après l’énoncé, tête-bêche, en fin de chapitre ou en fin d’ouvrage, ou être réservés au livre du professeur. Sur écran, dans la visionneuse HTML et dans les livres EPUB, vos lecteurs répondent de manière interactive et peuvent exporter leurs résultats vers un LMS grâce aux paquets SCORM.",
 };
 
@@ -343,6 +343,8 @@ En mode `directive`, chaque ligne `:::solutions` collecte et imprime les solutio
 ```json
 { "exercises": { "edition": "teacher" } }
 ```
+
+Dans un livre à plusieurs versions, l’axe `audience` fait de même : quand `exercises.edition` n’est pas défini, une version dont le public est `teacher` est le livre du professeur (voir [Conditions et variables](/fr/docs/document-format-conditions)), et les notes pour l’enseignant dans le texte peuvent aller dans des blocs `:::when{audience=teacher}`.
 
 Basculer en édition professeur compose chaque réponse directement à sa place dans la couleur des réponses (rouge magenta par défaut, ou la teinte définie par `answers.color`) : trous complétés, choix exacts entourés ou cochés, cases V/F noircies, traits d’association tracés, numéros d’ordre renseignés, phrases et classements recopiés, réponses types écrites sur les lignes des questions ouvertes, grilles de mots croisés remplies et calculs posés résolus.
 

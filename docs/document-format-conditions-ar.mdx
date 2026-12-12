@@ -1,0 +1,199 @@
+{/* docs/document-format-conditions-ar.mdx */}
+
+export const metadata = {
+  title: 'صيغة المستند: الشروط والمتغيرات',
+  sidebarTitle: 'الشروط والمتغيرات',
+  description: "مصدر Markdown واحد لعدة نسخ من الكتاب: محتوى يُبقى أو يُحذف بحسب المخرج أو الجمهور أو المنطقة أو المنتج، ونسخ مسمّاة، ومتغيرات تتبع قيمتها النسخة، والتحذيرات، وبناء كل نسخة من سطر الأوامر ومن Sandbox",
+  lang: 'ar',
+  lastUpdated: '2026-12-12',
+  readingTime: '9 دقائق',
+  order: 32,
+  parent: 'document-format',
+  plainSummary: "تتناول هذه الصفحة الكتب التي تصدر في عدة نسخ: كتاب الطالب وكتاب المعلم، وطبعة أوروبية وأخرى أمريكية، وكتاب مطبوع وطبعته على الويب. تكتب النص مرة واحدة وتعلّم الأجزاء التي تخص نسخة واحدة فقط. وتحدد الإعدادات النسخ الموجودة والنسخة التي تُبنى. ويمكن أن تكون الأسماء والأسعار وأرقام الهواتف متغيرات، لكلٍّ منها قيمة مختلفة في كل نسخة. وكل ما يُعدّ أو يُجمع، كأرقام الأشكال والحواشي وجدول المحتويات، يتبع النسخة التي تُبنى.",
+};
+
+# صيغة المستند: الشروط والمتغيرات
+
+للكتاب المدرسي طبعة للطالب وطبعة للمعلم. ويغطي الدليلُ منتجًا بإصدارين Pro وLite. ويعرض الكتالوج الأسعار باليورو وبالدولار. ويطبع الكتاب الورقي رمز QR حيث تعرض طبعته على الويب الفيديو. وحين تُحفظ كل نسخة نسخةً مستقلة من النص تتسلل الأخطاء. أما في Postext فيضم ملف Markdown كل النسخ: تعلّم المحتوى الذي يخص بعضها فقط، وتحدد الإعدادات النسخة التي يبنيها كل تشغيل.
+
+تُطبَّق الشروط قبل قراءة النص. فالترقيم والإحالات والحواشي والفهرس وجدول المحتويات وقوائم الأشكال والتخطيط لا ترى إلا نسخة واحدة، فلا يأخذ الشكل المحذوف من كتاب الطالب رقمًا فيه.
+
+## المحاور والنسخ المسمّاة
+
+تعرّف الإعدادات **المحاور** التي يتغيّر عليها الكتاب، لكل منها قيمه، ويمكنها أن تحدد **نسخًا مسمّاة** (variants)، وهي الإصدارات التي تبنيها:
+
+```ts
+const config: PostextConfig = {
+  conditions: {
+    axes: {
+      audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" }, color: '#c0392b' },
+      region:   { values: ['eu', 'us', 'latam'], default: 'eu' },
+      product:  { values: ['lite', 'pro'], default: 'pro' },
+    },
+    variants: {
+      'teacher-eu': { audience: 'teacher', region: 'eu' },
+      'student-us': { audience: 'student', region: 'us' },
+    },
+    active: 'teacher-eu',            // اسم نسخة مسمّاة، أو قيم لكل محور: { audience: 'teacher' }
+  },
+  variables: {
+    productName: 'Lantern',
+    price: { $by: 'region', eu: '€24', us: '$26', $default: 'see the price list' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>المفتاح</th>
+      <th>ما يحتويه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conditions.axes</code></td>
+      <td>المحاور بأسمائها. لكل محور <code>values</code> خاصة به، و<code>default</code> (القيمة الأولى إن لم يُحدَّد)، و<code>labels</code> لقيمه، و<code>label</code> خاص به، و<code>color</code> يعرضه Sandbox.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.variants</code></td>
+      <td>نسخ مسمّاة: تعطي كل واحدة منها قيمةً لبعض المحاور. وتحتفظ المحاور التي لا تذكرها النسخة بقيمتها الافتراضية.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.active</code></td>
+      <td>النسخة التي يبنيها هذا التشغيل: اسم نسخة مسمّاة، أو قيم لكل محور. وإن لم يُحدَّد أخذ كل محور قيمته الافتراضية.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.output</code></td>
+      <td>المحور <code>output</code>. يضبطه التشغيل: <code>pdf</code> افتراضيًا، و<code>html</code> في عارض HTML، ومخرج الأمر في سطر الأوامر، ومخرج المعاينة في Sandbox. لا تضبطه بنفسك إلا لتبني مخرجًا كأنه مخرج آخر.</td>
+    </tr>
+    <tr>
+      <td><code>variables</code></td>
+      <td>متغيرات الكتاب بأسمائها. القيمة نص Markdown. والقيمة التي على صورة <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> تتبع محورًا واحدًا.</td>
+    </tr>
+  </tbody>
+</table>
+
+وهناك محوران مدمجان لا يُعرَّفان أبدًا:
+
+- `output`: `pdf` أو `canvas` (معاينة الطباعة) أو `html` أو `epub`. يتحقق `print` في `pdf` و`canvas`، ويتحقق `screen` في `html` و`epub`، ويتحقق كلٌّ من `pdf` و`canvas` في الآخر، لأن اللوحة تعرض ما يطبعه PDF.
+- `locale`: لغة الكتاب. ويتحقق `locale=es` أيضًا في `es-ES` و`es-MX`.
+
+## محتوى مشروط
+
+توضع كتلة المحتوى داخل سور `:::when`. ويحمل `:::otherwise` الذي يليه مباشرة ما تطبعه النسخ الأخرى:
+
+```md
+:::when{audience=teacher}
+**Teaching tip.** Start with the diagram, then give the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+```
+
+ويعمل `:::otherwise{…}` الذي له شرط خاص عمل «وإلا إذا»: يُبقى أول فرع يتحقق شرطه، ولا يُبقى شيء بعده. ويمكن أن تتداخل هذه الأسوار داخل الصناديق وقوائم التمارين وأسوار أخرى.
+
+وتُستعمل الصيغة السطرية لعبارة داخل جملة:
+
+```md
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help.
+```
+
+وتؤدي الخاصيةُ `when` الغرض نفسه على أي عنصر يقبل الخصائص:
+
+```md
+:::callout{type="tip" when="audience=teacher"}
+Pupils often confuse mass and weight here.
+:::
+
+## Answers {when="audience=teacher"}
+
+::resource{id="fig-qr" when="print"}
+```
+
+وعلى العنوان، تُبقي `when` القسم كله أو تحذفه: العنوان وكل ما يليه حتى العنوان التالي من مستواه أو أعلى. ولا يقرأ الكتاب خصائص `when` إلا إذا عرّف `conditions` أو `variables`، فالكتاب الذي يستعمل أصلًا خاصية خاصة به اسمها `when` يُقرأ كما كان.
+
+### كتابة الشرط
+
+<table>
+  <thead>
+    <tr>
+      <th>المكتوب</th>
+      <th>يتحقق عندما</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>audience=teacher</code></td><td>يأخذ المحور تلك القيمة</td></tr>
+    <tr><td><code>region="eu us"</code>، <code>region=eu,us</code></td><td>يأخذ المحور أيًّا من تلك القيم</td></tr>
+    <tr><td><code>region!=us</code></td><td>لا يأخذ المحور أيًّا منها</td></tr>
+    <tr><td><code>teacher</code></td><td>قيمة وحدها: يأخذها المحور الذي يعرّفها (والمخرج كذلك: <code>print</code>، <code>html</code>…)</td></tr>
+    <tr><td><code>audience=teacher region=eu</code></td><td>يتحقق الاثنان (متجاورين أو مع <code>and</code>)</td></tr>
+    <tr><td><code>teacher or region=us</code></td><td>يتحقق أحدهما</td></tr>
+    <tr><td><code>not print</code>، <code>!print</code></td><td>العكس</td></tr>
+    <tr><td><code>(student or teacher) and not region=us</code></td><td>تجمع الأقواس</td></tr>
+  </tbody>
+</table>
+
+والشرط الذي يذكر محورًا أو قيمة لا تعرّفها الإعدادات شرط خاطئ، ويُنبّه إليه تحذير.
+
+## المتغيرات
+
+تطبع `:var{name}` قيمة المتغير في موضعها، في فقرة أو عنوان أو تعليق أو خلية جدول أو بند قائمة:
+
+```md
+# :var{productName} user guide
+
+:var{productName} costs :var{price} in your region.
+```
+
+والقيمة نص Markdown، فيمكن أن تحمل تأكيدًا أو رابطًا. وفي الإعدادات تطبع `{var.name}` المتغير في الترويسات الجارية، وتصاميم العناوين والأجزاء، وتصاميم الصناديق، والتسميات:
+
+```ts
+header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {chapterTitle}', placement: { anchor: { to: 'container', edge: 'top-left' } } }] }
+```
+
+والاسم الذي لا يقابله متغير يُطبع `[name]`. وتتبع قيمة المتغير `$by` محوره، ويغطي `$default` النسخ التي ليست لها قيمة خاصة.
+
+## طبعة المعلم للتمارين
+
+إذا عرّف الكتاب محور `audience` ولم يُضبط `exercises.edition`، فإن النسخة التي جمهورها `teacher` هي طبعة المعلم: تُكتب الإجابات وتظهر كتل `:::solution` (انظر [التمارين](/ar/docs/exercises)). وإذا ضُبط `exercises.edition` في الإعدادات فهو المقدَّم.
+
+## التحذيرات
+
+كل مشكلة تحذيرُ محتوى من نوع `condition` مع موضعها في المصدر:
+
+<table>
+  <thead>
+    <tr>
+      <th>المشكلة</th>
+      <th>ما الذي حدث</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>unknownAxis</code>، <code>unknownValue</code></td><td>يذكر شرطٌ محورًا أو قيمة لا يعرّفها شيء. والشرط خاطئ.</td></tr>
+    <tr><td><code>neverShown</code></td><td>لا تعرض المحتوى أيُّ نسخة معرَّفة. ولا تُحسب الشروط على <code>output</code> أو <code>locale</code>.</td></tr>
+    <tr><td><code>strayOtherwise</code></td><td>لا يأتي <code>:::otherwise</code> بعد <code>:::when</code>. ويُحذف.</td></tr>
+    <tr><td><code>variableUndefined</code>، <code>variableNoValue</code></td><td>لا يذكر <code>:var&#123;&#125;</code> أي متغير، أو يذكر متغيرًا لا قيمة له في هذه النسخة. ويُطبع <code>[name]</code>.</td></tr>
+    <tr><td><code>refToExcluded</code></td><td>إحالة أو رابط إلى <code>#id</code> أو علامة حاشية تشير إلى محتوى تحذفه هذه النسخة.</td></tr>
+  </tbody>
+</table>
+
+وتبلّغ فحوص الإعدادات، تحت `unknownConfigValue`، عن نسخة أو `active` يذكر محورًا أو قيمة غير معرَّفين، وعن `active` لا يذكر أي نسخة، وعن قيمة افتراضية خارج قيم محورها، وعن `$by` لا يذكر أي محور، وعن متغير `$by` لا قيمة له في النسخة الفعّالة، وعن `{var.name}` لا يذكر أي متغير.
+
+## بناء كل نسخة
+
+من [سطر الأوامر](/ar/docs/command-line):
+
+```sh
+postext pdf book.postext --variant teacher-eu -o teacher.pdf
+postext epub book.postext --when audience=student --when region=us
+postext html book.postext --variant student-us --var price='$20'
+postext check book.postext --all-variants
+```
+
+يجعل `--variant` نسخة معرَّفة هي الفعّالة، ويضبط `--when AXIS=VALUE` محورًا فوقها، ويضبط `--var NAME=VALUE` متغيرًا. ويضبط كل أمر المحور `output` على ما يكتبه، ما لم يقل `--when output=…` غير ذلك. ويقرأ `check --all-variants` النص بوصفه كل نسخة معرَّفة ويعرض تحذيرات كل واحدة.
+
+وفي [Sandbox](/ar/docs/sandbox-previews) يغيّر منتقٍ بجوار منتقي اللغة نسخةَ كل المعاينات، وتحرّر إعدادات الشروط والمتغيرات المحاورَ والنسخ والقيم. وتُبنى كل معاينة لمخرجها: اللوحة وPDF للطباعة، وعارض HTML لـ`html`، وEPUB لـ`epub`.
+
+ومن الشيفرة، تعيد `resolveConditionsConfig(conditions, variables, locale)` قيم النسخة ومتغيراتها، وتعيد `applyConditions(markdown, context)` النص الذي تقرؤه النسخة مع مقابلته بالمصدر، وتعيد `conditionWarnings` تحذيرات النص الواحد.
