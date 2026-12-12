@@ -40,28 +40,61 @@ const BUILT_IN = new Set(['output', 'locale']);
 
 type Token = { t: '(' | ')' | 'not' | 'and' | 'or' } | { t: 'term'; text: string };
 
-const TOKEN_RE = /\s*(?:(\()|(\))|(!)(?![=])|([^\s()=!]+)\s*(!=|=)\s*("[^"]*"|'[^']*'|[^\s()]+)|("[^"]*"|'[^']*'|[^\s()]+))/y;
+const SPACE = /\s/;
+/** Characters that end a bare word: space, parentheses, `=` and `!`. */
+const isStop = (c: string): boolean => SPACE.test(c) || c === '(' || c === ')' || c === '=' || c === '!';
 
-function tokens(source: string): Token[] | undefined {
+/** A quoted run (`"a b"`, unclosed runs to the end) or a bare value, from `at`. */
+function readValue(source: string, at: number): number {
+  const q = source[at];
+  if (q === '"' || q === "'") {
+    const close = source.indexOf(q, at + 1);
+    return close === -1 ? source.length : close + 1;
+  }
+  let i = at;
+  while (i < source.length && !SPACE.test(source[i]!) && source[i] !== '(' && source[i] !== ')') i++;
+  return i;
+}
+
+function skipSpace(source: string, at: number): number {
+  while (at < source.length && SPACE.test(source[at]!)) at++;
+  return at;
+}
+
+/** A hand-written scanner (no backtracking regex over the condition). */
+function tokens(source: string): Token[] {
   const out: Token[] = [];
-  TOKEN_RE.lastIndex = 0;
-  let at = 0;
+  let at = skipSpace(source, 0);
   while (at < source.length) {
-    if (/^\s*$/.test(source.slice(at))) break;
-    TOKEN_RE.lastIndex = at;
-    const m = TOKEN_RE.exec(source);
-    if (!m) return undefined;
-    at = TOKEN_RE.lastIndex;
-    if (m[1]) out.push({ t: '(' });
-    else if (m[2]) out.push({ t: ')' });
-    else if (m[3]) out.push({ t: 'not' });
-    else if (m[4] !== undefined) out.push({ t: 'term', text: `${m[4]}${m[5]}${m[6]}` });
-    else {
-      const word = m[7]!;
-      const lower = word.toLowerCase();
-      if (lower === 'not' || lower === 'and' || lower === 'or') out.push({ t: lower });
-      else out.push({ t: 'term', text: word });
+    const c = source[at]!;
+    if (c === '(' || c === ')') {
+      out.push({ t: c });
+      at = skipSpace(source, at + 1);
+      continue;
     }
+    if (c === '!' && source[at + 1] !== '=') {
+      out.push({ t: 'not' });
+      at = skipSpace(source, at + 1);
+      continue;
+    }
+    // `axis=value` / `axis != value`: a bare name followed by an operator.
+    let nameEnd = at;
+    while (nameEnd < source.length && !isStop(source[nameEnd]!) && source[nameEnd] !== '"' && source[nameEnd] !== "'") nameEnd++;
+    const opAt = skipSpace(source, nameEnd);
+    const op = source.startsWith('!=', opAt) ? '!=' : source[opAt] === '=' ? '=' : '';
+    if (nameEnd > at && op) {
+      const valueAt = skipSpace(source, opAt + op.length);
+      const valueEnd = readValue(source, valueAt);
+      out.push({ t: 'term', text: `${source.slice(at, nameEnd)}${op}${source.slice(valueAt, valueEnd)}` });
+      at = skipSpace(source, valueEnd);
+      continue;
+    }
+    const end = Math.max(readValue(source, at), at + 1);
+    const word = source.slice(at, end);
+    const lower = word.toLowerCase();
+    if (lower === 'not' || lower === 'and' || lower === 'or') out.push({ t: lower });
+    else out.push({ t: 'term', text: word });
+    at = skipSpace(source, end);
   }
   return out;
 }
@@ -79,9 +112,11 @@ function term(text: string): ConditionExpr {
  * Parse a condition. An empty one is always true; a malformed one (an
  * unclosed parenthesis) is read as far as it goes.
  */
+const MAX_DEPTH = 64;
+
 export function parseCondition(source: string): ConditionExpr {
   const list = tokens(source.trim());
-  if (!list || list.length === 0) return { kind: 'true' };
+  if (list.length === 0) return { kind: 'true' };
   let i = 0;
   const peek = (): Token | undefined => list[i];
   const or = (): ConditionExpr => {
@@ -100,17 +135,27 @@ export function parseCondition(source: string): ConditionExpr {
     }
     return parts.length === 1 ? parts[0]! : { kind: 'and', parts };
   };
+  // Nesting past MAX_DEPTH (parentheses or `not`) reads the rest as true, so
+  // a pathological condition cannot exhaust the stack.
+  let depth = 0;
   const unary = (): ConditionExpr => {
-    const p = list[i++];
+    let p = list[i++];
+    while (p && (p.t === ')' || p.t === 'and' || p.t === 'or')) p = list[i++];
     if (!p) return { kind: 'true' };
-    if (p.t === 'not') return { kind: 'not', expr: unary() };
-    if (p.t === '(') {
-      const inner = or();
-      if (peek()?.t === ')') i++;
-      return inner;
-    }
     if (p.t === 'term') return term(p.text);
-    return unary();
+    if (depth >= MAX_DEPTH) {
+      i = list.length;
+      return { kind: 'true' };
+    }
+    depth++;
+    let inner: ConditionExpr;
+    if (p.t === 'not') inner = { kind: 'not', expr: unary() };
+    else {
+      inner = or();
+      if (peek()?.t === ')') i++;
+    }
+    depth--;
+    return inner;
   };
   const out = or();
   return out;

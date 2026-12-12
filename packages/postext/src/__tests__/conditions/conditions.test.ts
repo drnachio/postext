@@ -133,3 +133,20 @@ describe('resolveConditionsConfig', () => {
     expect(ctxOf('nope').unknownVariant).toBe('nope');
   });
 });
+
+const SCOPE = { axes: { audience: { values: ['student', 'teacher'] }, region: { values: ['eu', 'us'] } }, values: { audience: 'student', region: 'eu' } };
+describe('condition scanner', () => {
+  it('reads long runs of quotes and operators in linear time', () => {
+    const started = Date.now();
+    for (const text of ['"'.repeat(50000), 'a='.repeat(25000), "'x".repeat(25000), '!('.repeat(25000)]) {
+      evaluateCondition(parseCondition(text), SCOPE);
+    }
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('reads spaced operators and quoted values', () => {
+    expect(evaluateCondition(parseCondition('audience = student'), SCOPE)).toBe(true);
+    expect(evaluateCondition(parseCondition('region="us eu" and !teacher'), SCOPE)).toBe(true);
+    expect(evaluateCondition(parseCondition('audience != student or (region = us)'), SCOPE)).toBe(false);
+  });
+});
