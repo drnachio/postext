@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Separación silábica y justificación',
   description: 'Cómo corta Postext las líneas, cómo justifica los párrafos y cómo controla el espacio entre palabras mediante el algoritmo de Knuth-Plass.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '45 min',
   order: 25,
   plainSummary: "Esta página explica cómo reparte Postext las palabras en cada línea para que los párrafos se lean con comodidad. Cuando un texto va justificado a ambos márgenes, los espacios entre palabras pueden abrirse demasiado y dejar huecos feos si se corta línea a línea. Postext evalúa el párrafo entero antes de decidir cada salto, y sabe dividir las palabras largas con guion siguiendo las reglas de cada idioma. También te permite acotar cuánto pueden abrirse los espacios y localizar al instante las líneas que aún quedan flojas. Al final verás cómo iguala además la altura de las columnas para que cada página termine limpia.",
@@ -242,7 +242,7 @@ Las primeras versiones de Postext utilizaban una **heurística propia basada en 
     <tr>
       <td><strong>Tamaño</strong></td>
       <td>Unas 170 líneas sin dependencias.</td>
-      <td>El núcleo de Hypher pesa alrededor de 3 KB. Cada idioma suma entre 20 y 80 KB (5–20 KB con gzip); los nueve idiomas incluidos (diez archivos de patrones) ocupan unos 300 KB (alrededor de 80 KB con gzip).</td>
+      <td>El núcleo de Hypher pesa alrededor de 3 KB. Cada idioma suma entre 20 y 80 KB (5–20 KB con gzip); el motor incluye los 43 diccionarios.</td>
     </tr>
     <tr>
       <td><strong>Rendimiento</strong></td>

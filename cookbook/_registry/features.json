@@ -6923,18 +6923,18 @@
       "ru": "Перенос слов и язык документа"
     },
     "definition": {
-      "en": "Hyphenation from TeX patterns and syllable rules in twenty-one languages, Greek and those in Cyrillic among them, chosen by the document locale, which also sets the table continuation strings and the tagged-PDF language.",
-      "es": "Separación silábica con patrones de TeX en veintiún idiomas, el griego y los de alfabeto cirílico entre ellos, según el locale del documento, que fija también los textos de continuación de las tablas y el idioma del PDF etiquetado.",
-      "ca": "Partició de mots amb patrons de TeX en vint-i-una llengües, el grec i les d'alfabet ciríl·lic entre elles, segons el locale del document, que fixa també els textos de continuació de les taules i la llengua del PDF etiquetat.",
-      "zh": "基于TeX模式的二十一种语言断词（包括希腊语和使用西里尔字母的语言），由文档的locale选择；locale同时决定表格续表字样和带标签PDF的语言。",
-      "ar": "تقسيم الكلمات بالواصلة وفق أنماط TeX في إحدى وعشرين لغة منها اليونانية ولغات الأبجدية الكيريلية، تُختار بحسب لغة المستند (locale)، التي تحدّد أيضًا عبارات استمرار الجداول ولغة PDF الموسوم.",
-      "ja": "ギリシャ語とキリル文字の諸言語を含む21言語のTeXパターンによるハイフネーションです。言語は文書のロケールで決まり、ロケールは表の続き表示の文字列とタグ付きPDFの言語も決めます。",
-      "pt": "Hifenização com padrões do TeX em vinte e um idiomas, entre eles o grego e os de alfabeto cirílico, escolhida pelo locale do documento, que também define os textos de continuação das tabelas e o idioma do PDF com tags.",
-      "fr": "Une césure fondée sur les motifs TeX dans vingt et une langues, dont le grec et celles en alphabet cyrillique, choisie par la locale du document, qui fixe aussi les mentions de suite des tableaux et la langue du PDF balisé.",
-      "de": "Silbentrennung nach TeX-Mustern in einundzwanzig Sprachen, darunter Griechisch und die kyrillisch geschriebenen, gewählt über das Dokument-Locale, das auch die Fortsetzungshinweise von Tabellen und die Sprache des getaggten PDF festlegt.",
-      "it": "Sillabazione dai pattern di TeX in ventuno lingue, tra cui il greco e quelle in alfabeto cirillico, scelta dal locale del documento, che imposta anche le diciture di continuazione delle tabelle e la lingua del PDF con tag.",
-      "el": "Συλλαβισμός από μοτίβα TeX σε είκοσι μία γλώσσες, μεταξύ τους τα ελληνικά και οι γλώσσες με κυριλλικό αλφάβητο, που επιλέγεται από τη γλώσσα του εγγράφου· η γλώσσα ορίζει επίσης τα κείμενα συνέχειας των πινάκων και τη γλώσσα του PDF με ετικέτες.",
-      "ru": "Перенос по шаблонам TeX на двадцати одном языке, включая греческий и языки с кириллицей; язык выбирается по локали документа, от которой зависят и строки продолжения таблиц, и язык PDF с тегами."
+      "en": "Hyphenation from 43 sets of TeX patterns and syllable rules, Greek and the Cyrillic languages among them, chosen by the document locale, which also sets the table continuation strings and the tagged-PDF language.",
+      "es": "Separación silábica con 43 diccionarios de patrones de TeX, entre ellos los del griego y los de alfabeto cirílico, según el locale del documento, que fija también los textos de continuación de las tablas y el idioma del PDF etiquetado.",
+      "ca": "Partició de mots amb 43 jocs de patrons de TeX, entre els quals els del grec i de les llengües d'alfabet ciríl·lic, segons el locale del document, que fixa també els textos de continuació de les taules i la llengua del PDF etiquetat.",
+      "zh": "基于43套TeX模式的断词（包括希腊语和使用西里尔字母的语言），由文档的locale选择；locale同时决定表格续表字样和带标签PDF的语言。",
+      "ar": "تقسيم الكلمات بالواصلة وفق 43 مجموعة من أنماط TeX منها أنماط اليونانية ولغات الأبجدية الكيريلية، تُختار بحسب لغة المستند (locale)، التي تحدّد أيضًا عبارات استمرار الجداول ولغة PDF الموسوم.",
+      "ja": "ギリシャ語とキリル文字の諸言語を含む43のTeXパターンセットによるハイフネーションです。言語は文書のロケールで決まり、ロケールは表の続き表示の文字列とタグ付きPDFの言語も決めます。",
+      "pt": "Hifenização com 43 conjuntos de padrões do TeX, entre eles os do grego e dos idiomas de alfabeto cirílico, escolhida pelo locale do documento, que também define os textos de continuação das tabelas e o idioma do PDF com tags.",
+      "fr": "Une césure fondée sur 43 jeux de motifs TeX, dont ceux du grec et des langues en alphabet cyrillique, choisie par la locale du document, qui fixe aussi les mentions de suite des tableaux et la langue du PDF balisé.",
+      "de": "Silbentrennung nach 43 TeX-Mustersätzen, darunter für Griechisch und die kyrillisch geschriebenen Sprachen, gewählt über das Dokument-Locale, das auch die Fortsetzungshinweise von Tabellen und die Sprache des getaggten PDF festlegt.",
+      "it": "Sillabazione da 43 set di pattern di TeX, tra cui quelli del greco e delle lingue in alfabeto cirillico, scelta dal locale del documento, che imposta anche le diciture di continuazione delle tabelle e la lingua del PDF con tag.",
+      "el": "Συλλαβισμός από 43 σύνολα μοτίβων TeX, μεταξύ τους των ελληνικών και των γλωσσών με κυριλλικό αλφάβητο, που επιλέγεται από τη γλώσσα του εγγράφου· η γλώσσα ορίζει επίσης τα κείμενα συνέχειας των πινάκων και τη γλώσσα του PDF με ετικέτες.",
+      "ru": "Перенос по 43 наборам шаблонов TeX, включая греческий и языки с кириллицей; язык выбирается по локали документа, от которой зависят и строки продолжения таблиц, и язык PDF с тегами."
     },
     "aliases": {
       "en": [

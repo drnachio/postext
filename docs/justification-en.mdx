@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Hyphenation & Justification',
   description: 'How Postext breaks lines, justifies text across scripts, controls word spacing and hyphenation with Knuth-Plass, and balances columns',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '40 min',
   order: 25,
   plainSummary: "This page explains how Postext breaks lines and evens out the spaces between words. When both edges of a paragraph align straight, careless line breaks can stretch the gaps between words until they distract the reader. Postext weighs the entire paragraph before committing to any line ending, keeping word spacing steady from top to bottom. It also hyphenates long words where each language allows, lets you bound how far spaces may stretch, and highlights lines that still run loose. Finally, it shows how Postext balances columns so every page ends cleanly on the same baseline.",
@@ -251,7 +251,7 @@ Early versions of Postext used a **custom vowel-based heuristic** that scanned f
     <tr>
       <td><strong>Bundle size</strong></td>
       <td>~170 lines, zero dependencies.</td>
-      <td>Hypher core is ~3 KB. Each pattern file adds 20–80 KB (5–20 KB gzipped). All nine bundled languages (ten pattern files) add roughly 300 KB (~80 KB gzipped).</td>
+      <td>Hypher core is ~3 KB. Each pattern file adds 20–80 KB (5–20 KB gzipped). The engine bundles all 43 pattern sets.</td>
     </tr>
     <tr>
       <td><strong>Performance</strong></td>
