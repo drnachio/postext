@@ -85,6 +85,9 @@ export class Flow {
   private close(level: number): void {
     while (this.open.length && this.open[this.open.length - 1]!.level >= level) {
       const s = this.open.pop()!;
+      // A heading with nothing under it (a "References" heading over a
+      // `:::bibliography`, whose list goes to <back>) writes no section.
+      if (!s.body.length) continue;
       this.add(`${s.head}${s.body.join('')}</sec>`);
     }
   }

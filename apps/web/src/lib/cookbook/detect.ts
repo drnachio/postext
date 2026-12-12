@@ -27,7 +27,9 @@ export const CONFIG_KEYS: readonly string[] = [
 /** The parser's single-line directives and fenced containers
  *  (KNOWN_DIRECTIVES / KNOWN_CONTAINERS in packages/postext/src/parse). */
 export const KNOWN_DIRECTIVES: readonly string[] = ["pagebreak", "numbering", "columnbreak", "space", "toc", "index", "bibliography", "references", "verse", "page", "strip", "figure", "solutions", "terms", "glossary"];
-export const KNOWN_CONTAINERS: readonly string[] = ["callout", "paragraphs", "part", "columns", "paper", "diecut", "frame", "module", "exercise", "solution", "hint"];
+export const KNOWN_CONTAINERS: readonly string[] = ["callout", "paragraphs", "part", "columns", "paper", "diecut", "frame", "module", "exercise", "solution", "hint",
+  // ARTICLE_PARTS, the journal-article parts that JATS writes into front and back matter
+  "abstract", "acknowledgments", "acknowledgements", "data-availability", "conflict", "supplementary"];
 
 /** The engine's fence line: `:::name` with an optional `{attrs}` block. */
 const DIRECTIVE_LINE = /^:::\s*([a-z][a-z0-9-]*)(?:\s*\{([^}]*)\})?\s*$/;
@@ -71,6 +73,8 @@ export const POSTEXT_PRODUCTION_URL = "https://esm.sh/postext/production";
 export const POSTEXT_ANNOTATE_URL = "https://esm.sh/postext/annotate";
 /** Text geometry: ranges to rectangles, points to offsets (#1767). */
 export const POSTEXT_GEOMETRY_URL = "https://esm.sh/postext/geometry";
+/** The JATS writer: journal articles as JATS XML, PMC/MECA packages, Crossref (#1964). */
+export const POSTEXT_JATS_URL = "https://esm.sh/postext/jats";
 /** The embeddable page viewer (developer recipes, #1767). */
 export const POSTEXT_VIEWER_URL = "https://esm.sh/postext-viewer";
 /** Edits of the page written into Markdown: `applyEdit` (#1794). */
@@ -135,7 +139,7 @@ export function parseImports(js: string, scan: JsScan = scanJs(js)): PenImport[]
 /** True for the engine's module URLs (any version or query: the lint
  *  decides which forms are allowed). */
 export function isEngineUrl(url: string): boolean {
-  return /^https:\/\/esm\.sh\/postext(-pdf|-citeproc|-folio|-epub|-scorm|-viewer)?(@[^/?]*)?(\/worker|\/production|\/annotate|\/geometry|\/markdown|\/editor)?(\?.*)?$/.test(url);
+  return /^https:\/\/esm\.sh\/postext(-pdf|-citeproc|-folio|-epub|-scorm|-viewer)?(@[^/?]*)?(\/worker|\/production|\/annotate|\/geometry|\/jats|\/markdown|\/editor)?(\?.*)?$/.test(url);
 }
 
 /** `text` as a literal inside a regular expression (backslash included). */

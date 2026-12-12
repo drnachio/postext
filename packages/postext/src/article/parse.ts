@@ -25,6 +25,9 @@ const strList = (v: unknown): string[] => {
   return list(v).map(str).filter((s): s is string => !!s);
 };
 
+/** A YAML flag: `true`, or the strings "true"/"yes" a content file writes quoted (the Cookbook lint quotes every value). */
+const yes = (v: unknown): boolean => v === true || (typeof v === 'string' && /^(true|yes)$/i.test(v.trim()));
+
 /** ISO 7064 Mod 11-2, the ORCID check digit. */
 export function orcidChecksumOk(orcid: string): boolean {
   const digits = orcid.replace(/-/g, '');
@@ -154,10 +157,10 @@ export function readArticle(metadata: Readonly<Record<string, unknown>> | undefi
       affiliations: affs,
       roles,
       ...(orcid ? { orcid } : {}),
-      ...(o.corresponding === true ? { corresponding: true } : {}),
+      ...(yes(o.corresponding) ? { corresponding: true } : {}),
       ...(email ? { email } : {}),
       ...(collab ? { collab } : {}),
-      ...(o.equalContrib === true || o['equal-contrib'] === true ? { equalContrib: true } : {}),
+      ...(yes(o.equalContrib) || yes(o['equal-contrib']) ? { equalContrib: true } : {}),
     });
   });
 

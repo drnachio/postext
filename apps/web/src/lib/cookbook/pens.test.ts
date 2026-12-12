@@ -867,7 +867,7 @@ describe("engine vocabularies", () => {
     const parser = source("parse/blockParser.ts");
     const set = (name: string) => [...(new RegExp(`${name}[^=]*= new Set\\(\\[([^\\]]*)\\]`).exec(parser)?.[1] ?? "").matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
     expect([...KNOWN_DIRECTIVES].sort()).toEqual(set("KNOWN_DIRECTIVES").sort());
-    expect([...KNOWN_CONTAINERS].sort()).toEqual(set("KNOWN_CONTAINERS").sort());
+    expect([...KNOWN_CONTAINERS].sort()).toEqual([...set("KNOWN_CONTAINERS"), ...set("ARTICLE_PARTS")].sort());
   });
 
   it("each kit block calls the import the lint requires", () => {

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import { parseXml, all, child, text } from '../checks/dom.js';
 import { writeArticle } from './write.js';
+import { ARTICLE_MD } from '../__fixtures__/article.js';
 
 const { existsSync, readFileSync, writeFileSync } = fs as {
   existsSync: (p: URL) => boolean;
@@ -121,5 +122,11 @@ describe('jatsDocument', () => {
     expect(r.warnings.map((w) => w.code)).toEqual(expect.arrayContaining(['noArticleMetadata']));
     expect(r.xml).toContain('<article-title>A note</article-title>');
     expect(r.xml).toContain('<pub-date-not-available/>');
+  });
+
+  it('writes no section for a heading with nothing under it', async () => {
+    const r = await writeArticle({}, ARTICLE_MD.replace(/\n*$/, '\n\n## References\n\n:::bibliography\n:::\n'));
+    expect(r.xml).not.toMatch(/<title>References<\/title><\/sec>/);
+    expect(r.xml).not.toMatch(/<sec[^>]*>(<label>[^<]*<\/label>)?<title>References<\/title>\s*<\/sec>/);
   });
 });
