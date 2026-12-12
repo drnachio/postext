@@ -1920,5 +1920,22 @@
       "el": "Πακέτα σχεδίασης",
       "ru": "Пакеты дизайна"
     }
+  },
+  "crossrefDeposit": {
+    "slug": "journal-articles",
+    "heading": {
+      "en": "Packages and the Crossref deposit",
+      "es": "Paquetes y el depósito en Crossref",
+      "ca": "Paquets i el dipòsit a Crossref",
+      "zh": "打包与Crossref登记",
+      "ar": "الحزم وإيداع Crossref",
+      "ja": "パッケージとCrossrefへの登録",
+      "pt": "Pacotes e o depósito no Crossref",
+      "fr": "Paquets et dépôt Crossref",
+      "de": "Pakete und die Crossref-Hinterlegung",
+      "it": "Pacchetti e deposito Crossref",
+      "el": "Πακέτα και η κατάθεση στο Crossref",
+      "ru": "Пакеты и депонирование в Crossref"
+    }
   }
 }

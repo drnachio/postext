@@ -15,7 +15,7 @@
   "answers": ["Q273"],
   "gotchas": [],
   "related": ["pmc-ready-article", "medical-article-vancouver", "journal-article-with-maths", "protein-paper-methods-section"],
-  "engine": { "postext": "1.126.0", "math": true },
+  "engine": { "postext": "1.128.0", "math": true },
   "kit": ["core", "fonts", "viewer"],
   "sample": {
     "locales": ["en", "es"]

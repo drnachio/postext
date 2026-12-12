@@ -56,6 +56,8 @@ Le titre courant pair imprime la ligne de citation et l’impair la revue, sur l
 
 `jatsDocument` lit le même Markdown, les mêmes ressources et la même configuration. L’en-tête devient `<front>` : métadonnées de la revue et de l’article, auteurs avec leur ORCID, dates de l’historique, permissions et financement. Le résumé et les parties finales vont là où JATS les range, chaque formule s’écrit en MathML avec son TeX à côté, le tableau 1 devient un `table-wrap` et chaque référence du BibTeX un `element-citation` à côté de sa forme imprimée en APA.
 
+Depuis postext 1.128, le tableau 1 est numéroté sur tout l’article sans type de ressource à modifier : la clé `article` fait passer la numérotation par défaut des figures et des tableaux de par chapitre (*Tableau 1.1*) à continue dans tout le document, dans la légende comme dans le `label` du JATS. Voir [Numéros des figures, tableaux et équations](/fr/docs/journal-articles#numéros-des-figures-tableaux-et-équations).
+
 ### 5 · Afficher le XML et ses vérifications
 
 <Excerpt region="panel" />

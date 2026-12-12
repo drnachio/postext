@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 239 · A journal article drawn from its metadata ═══════════
 // https://postext.dev/en/cookbook/journal-article-full-metadata
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Crimson Pro, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.126.0
+// Fonts: Crimson Pro, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.128.0
 // A field study in an invented journal: the title block, the running heads and the footer
 // print the `article` front matter, and the same Markdown is written out as JATS XML.
 import {
@@ -86,10 +86,8 @@ const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette, header, footer,
   citations: { style: 'apa', bibliography: { fontSize: em(0.88), lineHeight: pt(12) } },
-  // Table 1, not 1.1: the article is one chapter, numbered straight through
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, shortLabel: type.name,
-    numberingTemplate: '{n}',
-    resetOn: 'never', ...(type.id === 'table' && { captionStyle: { position: 'above' } }) })),
+    ...(type.id === 'table' && { captionStyle: { position: 'above' } }) })),
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     pageNumbering: { startAt: 77 }, // fpage in the front matter
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),

@@ -8738,5 +8738,69 @@
       "ru": "Кавычки по языку"
     },
     "theme": "type"
+  },
+  "Q277": {
+    "kind": "how",
+    "text": {
+      "en": "How do I give a journal article a translated title and abstract, written as JATS for SciELO?",
+      "es": "¿Cómo doy a un artículo de revista un título y un resumen traducidos, escritos en JATS para SciELO?",
+      "ca": "Com dono a un article de revista un títol i un resum traduïts, escrits en JATS per a SciELO?",
+      "zh": "怎样给期刊论文加上译文标题和摘要，并按 SciELO 的要求写成 JATS？",
+      "ar": "كيف أضيف إلى مقالة مجلة عنوانًا وملخصًا مترجمين، مكتوبين بصيغة JATS لـ SciELO؟",
+      "ja": "学術誌の論文に翻訳タイトルと翻訳要旨を付け、SciELO 向けの JATS に書き出すには？",
+      "pt": "Como dou a um artigo de revista um título e um resumo traduzidos, escritos em JATS para o SciELO?",
+      "fr": "Comment donner à un article de revue un titre et un résumé traduits, écrits en JATS pour SciELO ?",
+      "de": "Wie gebe ich einem Zeitschriftenartikel einen übersetzten Titel und ein übersetztes Abstract, als JATS für SciELO geschrieben?",
+      "it": "Come do a un articolo di rivista un titolo e un riassunto tradotti, scritti in JATS per SciELO?",
+      "el": "Πώς δίνω σε ένα άρθρο περιοδικού μεταφρασμένο τίτλο και περίληψη, γραμμένα σε JATS για το SciELO;",
+      "ru": "Как дать журнальной статье переведённые заглавие и аннотацию и записать их в JATS для SciELO?"
+    },
+    "index": {
+      "en": "Translated title and abstract (SciELO)",
+      "es": "Título y resumen traducidos (SciELO)",
+      "ca": "Títol i resum traduïts (SciELO)",
+      "zh": "译文标题与摘要（SciELO）",
+      "ar": "العنوان والملخص المترجمان (SciELO)",
+      "ja": "翻訳タイトルと翻訳要旨（SciELO）",
+      "pt": "Título e resumo traduzidos (SciELO)",
+      "fr": "Titre et résumé traduits (SciELO)",
+      "de": "Übersetzter Titel und Abstract (SciELO)",
+      "it": "Titolo e riassunto tradotti (SciELO)",
+      "el": "Μεταφρασμένος τίτλος και περίληψη (SciELO)",
+      "ru": "Переведённые заглавие и аннотация (SciELO)"
+    },
+    "theme": "output"
+  },
+  "Q278": {
+    "kind": "how",
+    "text": {
+      "en": "How do I make the JATS and PDF galleys of a journal issue for OJS, and the Crossref deposit of its DOIs?",
+      "es": "¿Cómo preparo las galeradas JATS y PDF de un número de revista para OJS, y el depósito de sus DOI en Crossref?",
+      "ca": "Com preparo les galerades JATS i PDF d'un número de revista per a OJS, i el dipòsit dels seus DOI a Crossref?",
+      "zh": "怎样为 OJS 做出一期期刊的 JATS 和 PDF 版本文件，以及登记其 DOI 的 Crossref 文件？",
+      "ar": "كيف أُعدّ نسخ JATS وPDF لعدد من مجلة لنظام OJS، وملف إيداع معرّفات DOI الخاصة به في Crossref؟",
+      "ja": "OJS 向けに学術誌の号の JATS と PDF のガレーを作り、その DOI を Crossref に登録するファイルも書くには？",
+      "pt": "Como preparo as composições JATS e PDF de um número de revista para o OJS, e o depósito dos seus DOI no Crossref?",
+      "fr": "Comment préparer les épreuves JATS et PDF d’un numéro de revue pour OJS, et le dépôt Crossref de ses DOI ?",
+      "de": "Wie erstelle ich die JATS- und PDF-Fahnen eines Zeitschriftenhefts für OJS und die Crossref-Hinterlegung seiner DOIs?",
+      "it": "Come preparo le bozze JATS e PDF di un fascicolo di rivista per OJS, e il deposito Crossref dei suoi DOI?",
+      "el": "Πώς φτιάχνω τα αρχεία JATS και PDF ενός τεύχους περιοδικού για το OJS, και την κατάθεση των DOI του στο Crossref;",
+      "ru": "Как подготовить для OJS файлы JATS и PDF статей выпуска журнала и файл депонирования их DOI в Crossref?"
+    },
+    "index": {
+      "en": "Galleys for OJS and the issue's Crossref deposit",
+      "es": "Galeradas para OJS y el depósito del número en Crossref",
+      "ca": "Galerades per a OJS i el dipòsit del número a Crossref",
+      "zh": "OJS 版本文件与整期的 Crossref 登记",
+      "ar": "نسخ OJS وإيداع العدد في Crossref",
+      "ja": "OJS のガレーと号の Crossref 登録",
+      "pt": "Composições para o OJS e o depósito do número no Crossref",
+      "fr": "Épreuves pour OJS et dépôt Crossref du numéro",
+      "de": "Fahnen für OJS und die Crossref-Hinterlegung des Hefts",
+      "it": "Bozze per OJS e deposito Crossref del fascicolo",
+      "el": "Αρχεία για το OJS και η κατάθεση του τεύχους στο Crossref",
+      "ru": "Файлы статей для OJS и депонирование выпуска в Crossref"
+    },
+    "theme": "output"
   }
 }
