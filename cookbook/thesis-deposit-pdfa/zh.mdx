@@ -1,0 +1,73 @@
+---
+title: "以PDF/A提交、内嵌源文件的学位论文"
+summary: "一篇学位论文的提交副本：PDF/A-3u文件，按PDF/UA-1加了标签，附带它的Markdown和设置，元数据取自前置元数据。"
+plain: "一篇理科学位论文，按大学图书馆要求的方式保存：一份几十年后打开仍然一样的归档PDF，屏幕阅读器可以朗读，还带着写作时的原文，日后可以重建。"
+description: "conformance搭配PDF/A-3u和PDF/UA-1，archive.attach附带Markdown和配置，前置元数据写入XMP，onConflict设为error。"
+question: "怎样把学位论文导出为PDF/A，提交到大学的知识库？"
+aliases: ["PDF/A", "归档PDF", "archival PDF", "学位论文提交", "机构知识库", "institutional repository", "PDF/A-3", "内嵌源文件"]
+---
+
+## 成品一览
+
+一篇植物生物学学位论文的前置页和第一章，页面160 × 240 mm，导出为大学图书馆保存的那份副本。文件既是PDF/A-3u，即PDF的归档形式，也是PDF/UA-1，带有供屏幕阅读器使用的标签。写论文用的Markdown和排版用的设置作为附件放在PDF里。文件元数据中的标题、作者、摘要、关键词、出版者、许可协议和DOI都来自前置元数据。
+
+## 做法
+
+### 1 · 把元数据写进前置元数据
+
+提交规定要求文件元数据里有标题、作者，往往还要摘要和关键词。这些都是论文的一部分，所以写在Markdown的开头：
+
+```yaml
+---
+title: "弱光下的叶片色素"
+author: "Clara Montes Vidal"
+description: "菜豆叶片的叶绿素含量如何变化……"
+keywords: ["叶绿素", "遮荫", "Phaseolus vulgaris", "分光光度法"]
+publisher: "Northvale大学"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+PDF把它们写进自己的XMP数据包和Info字典，语言则取自`locale`。
+
+### 2 · 写明要符合的标准
+
+<Excerpt region="answer" />
+
+`conformance`列出文件声明的标准。PDF/A的部分和级别（这里是3u：允许任意附件，每个字形都映射到Unicode）可以与`pdfua-1`组合。`onConflict: 'error'`在论文含有PDF/A禁止的内容（例如表单脚本）时中止导出，而不是悄悄删掉。
+
+### 3 · 交出文件要带的内容
+
+<Excerpt region="attach" />
+
+`archive.attach`决定放入哪些文件，`archiveSources`负责交出它们：本章的Markdown作为PDF的`Source`，配置则原样附带。CLI和Sandbox会根据书自动填好`archiveSources`。
+
+### 4 · 检查
+
+在命令行里用`--validate`处理这本书，本地的veraPDF会对照PDF/A-3u和PDF/UA-1检查文件，并报告每一条未通过的规则：
+
+```bash
+postext pdf thesis.postext --validate -o thesis.pdf
+```
+
+## 变化
+
+### 按图书馆要求的级别
+
+很多知识库接受PDF/A-2b或2u。第2部分不允许附件，所以要同时去掉`archive.attach`。
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### 印厂和档案馆共用一个文件
+
+加上`print: { standard: 'pdfx4', outputProfile: 'fogra51' }`和`pdfa-2b`，同一个文件就既是给印厂的PDF/X-4，又是给档案馆的PDF/A-2b，还是给屏幕阅读器的PDF/UA-1。两个标准共用同一个输出特性文件。
+
+## 常见问题
+
+- PDF/A-4基于PDF 2.0，而PDF/UA-1最高是PDF 1.7：两者同时要求时，写入器保留PDF/UA-1并给出警告。
+- 在PDF/A文件中，表单域会失去格式脚本和计算脚本，但仍然可以填写。
+- 前置元数据里没有`title`时，会改用第一个标题，知识库可能不接受。

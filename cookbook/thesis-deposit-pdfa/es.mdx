@@ -1,0 +1,73 @@
+---
+title: "Una tesis depositada en PDF/A con su original dentro"
+summary: "La copia de depósito de una tesis como archivo PDF/A-3u, etiquetado PDF/UA-1, con su Markdown y sus ajustes adjuntos y los metadatos tomados de la cabecera."
+plain: "Una tesis de ciencias guardada como la pide la biblioteca de una universidad: un PDF de archivo que se abrirá igual dentro de décadas, legible con lectores de pantalla y que lleva el texto en que se escribió para poder reconstruirla."
+description: "pdfGeneration.conformance con PDF/A-3u y PDF/UA-1, archive.attach para el Markdown y la configuración, metadatos de la cabecera en el XMP y onConflict error."
+question: "¿Cómo exporto una tesis en PDF/A para el repositorio de la universidad?"
+aliases: ["PDF/A", "PDF de archivo", "depósito de tesis", "repositorio institucional", "PDF/A-3", "original adjunto"]
+---
+
+## Lo que vas a componer
+
+Las páginas preliminares y el primer capítulo de una tesis de biología vegetal en una página de 160 × 240 mm, exportados como la copia que guarda la biblioteca de una universidad. El archivo es PDF/A-3u, la forma de archivo del PDF, y PDF/UA-1, etiquetado para lectores de pantalla. El Markdown en que se escribió la tesis y los ajustes con que se compuso viajan dentro del PDF como adjuntos. El título, la autora, el resumen, las palabras clave, la editorial, la licencia y el DOI de los metadatos del archivo salen de la cabecera.
+
+## Elaboración
+
+### 1 · Escribe los metadatos en la cabecera
+
+Las normas de depósito piden en los metadatos del archivo un título, un autor y a menudo un resumen y palabras clave. Son parte de la tesis, así que van al principio del Markdown:
+
+```yaml
+---
+title: "El pigmento de la hoja con poca luz"
+author: "Clara Montes Vidal"
+description: "Cómo cambia el contenido de clorofila de las hojas de judía…"
+keywords: ["clorofila", "sombra", "Phaseolus vulgaris", "espectrofotometría"]
+publisher: "Universidad de Northvale"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+El PDF los escribe en su paquete XMP y en su diccionario Info, y toma el idioma de `locale`.
+
+### 2 · Nombra las normas
+
+<Excerpt region="answer" />
+
+`conformance` enumera lo que declara el archivo. Una parte y un nivel de PDF/A (aquí 3u: admite cualquier adjunto y cada glifo tiene su Unicode) se combinan con `pdfua-1`. `onConflict: 'error'` detiene la exportación si la tesis contiene algo que PDF/A prohíbe, como guiones de formulario, en vez de quitarlo sin avisar.
+
+### 3 · Entrega lo que lleva el archivo
+
+<Excerpt region="attach" />
+
+`archive.attach` dice qué archivos entran y `archiveSources` los entrega: el Markdown del capítulo como `Source` del PDF y la configuración tal como se escribió. La línea de órdenes y el Sandbox rellenan `archiveSources` con los del libro.
+
+### 4 · Compruébalo
+
+Pasa el libro por la línea de órdenes con `--validate` y un veraPDF local comprueba el archivo contra PDF/A-3u y PDF/UA-1 e informa de cada regla que falla:
+
+```bash
+postext pdf tesis.postext --validate -o tesis.pdf
+```
+
+## Variantes
+
+### El nivel que pide tu biblioteca
+
+Muchos repositorios aceptan PDF/A-2b o 2u. La parte 2 no admite adjuntos, así que quita `archive.attach` con ella.
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### Un solo archivo para la imprenta y el archivo
+
+Añade `print: { standard: 'pdfx4', outputProfile: 'fogra51' }` y `pdfa-2b`, y el mismo archivo es PDF/X-4 para la imprenta, PDF/A-2b para el archivo y PDF/UA-1 para los lectores de pantalla. Las dos normas comparten el perfil de salida.
+
+## Errores frecuentes
+
+- PDF/A-4 es PDF 2.0 y PDF/UA-1 como mucho PDF 1.7: si se piden juntos, el escritor conserva PDF/UA-1 y avisa.
+- Un campo de formulario pierde sus guiones de formato y de cálculo en un PDF/A; se puede seguir rellenando.
+- Si falta el `title` en la cabecera se usa el primer encabezado, que un repositorio puede no aceptar.

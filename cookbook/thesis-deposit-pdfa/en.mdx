@@ -1,0 +1,73 @@
+---
+title: "A thesis deposited as PDF/A with its source inside"
+summary: "The deposit copy of a thesis as a PDF/A-3u file, tagged as PDF/UA-1, with its Markdown and settings attached and its metadata taken from the front matter."
+plain: "A science thesis saved the way a university library asks for: an archival PDF that will open the same in decades, readable by screen readers, carrying the text it was written in so it can be rebuilt."
+description: "pdfGeneration.conformance with PDF/A-3u and PDF/UA-1, archive.attach for the Markdown and the config, front matter metadata in the XMP, and onConflict error."
+question: "How do I export a thesis as PDF/A for the university repository?"
+aliases: ["PDF/A", "archival PDF", "thesis deposit", "institutional repository", "PDF/A-3", "embedded source"]
+---
+
+## What you'll build
+
+The front pages and first chapter of a plant-science thesis on a 160 × 240 mm page, exported as the copy a university library keeps. The file is PDF/A-3u, the archival form of PDF, and PDF/UA-1, tagged for screen readers. The Markdown the thesis was written in and the settings it was typeset with travel inside the PDF as attachments. The title, author, abstract, keywords, publisher, licence and DOI in the file's metadata come from the front matter.
+
+## Method
+
+### 1 · Write the metadata in the front matter
+
+The deposit rules ask for a title, an author and often an abstract and keywords in the file's metadata. They are part of the thesis, so they go at the top of the Markdown:
+
+```yaml
+---
+title: "Leaf Pigment under Low Light"
+author: "Clara Montes Vidal"
+description: "How the chlorophyll content of bean leaves changes…"
+keywords: ["chlorophyll", "shade", "Phaseolus vulgaris", "spectrophotometry"]
+publisher: "University of Northvale"
+rights: "CC BY 4.0"
+identifier: "doi:10.5555/northvale.2026.0142"
+---
+```
+
+The PDF writes them into its XMP packet and its Info dictionary, and takes the language from `locale`.
+
+### 2 · Name the standards
+
+<Excerpt region="answer" />
+
+`conformance` lists what the file declares. A PDF/A part and level (here 3u: any attachment allowed, every glyph mapped to Unicode) combine with `pdfua-1`. `onConflict: 'error'` stops the export if the thesis holds something PDF/A forbids, such as form scripts, instead of removing it quietly.
+
+### 3 · Hand over what the file carries
+
+<Excerpt region="attach" />
+
+`archive.attach` says which files go in, and `archiveSources` hands them over: the chapter's Markdown as the `Source` of the PDF and the config as written. The CLI and the Sandbox fill `archiveSources` from the book.
+
+### 4 · Check it
+
+Run the book through the command line with `--validate`, and a local veraPDF checks the file against PDF/A-3u and PDF/UA-1 and reports every failed rule:
+
+```bash
+postext pdf thesis.postext --validate -o thesis.pdf
+```
+
+## Variations
+
+### The level your library asks for
+
+Many repositories take PDF/A-2b or 2u. Part 2 takes no attachments, so drop `archive.attach` with it.
+
+```diff
+-  conformance: ['pdfa-3u', 'pdfua-1'],
++  conformance: ['pdfa-2u', 'pdfua-1'],
+```
+
+### One file for the printer and the archive
+
+Add `print: { standard: 'pdfx4', outputProfile: 'fogra51' }` and `pdfa-2b`, and the same file is PDF/X-4 for the press, PDF/A-2b for the archive and PDF/UA-1 for screen readers. Both standards share the output profile.
+
+## Pitfalls
+
+- PDF/A-4 is PDF 2.0 and PDF/UA-1 at most PDF 1.7: asked together, the writer keeps PDF/UA-1 and warns.
+- A form field loses its format and calculation scripts in a PDF/A file; it can still be filled in.
+- A missing `title` in the front matter falls back to the first heading, which a repository may not accept.
