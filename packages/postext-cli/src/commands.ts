@@ -36,6 +36,9 @@ export const BOOK_OPTIONS: OptionSpec[] = [
   { name: 'composition', kind: 'string', arg: 'TAG|auto', help: 'Set the composition rules of a language\'s tradition (es, en-US, en-GB, fr, de; auto: the book\'s language), after --design' },
   { name: 'config', kind: 'string', arg: 'FILE', help: 'Configuration JSON for loose Markdown (or merged over a book\'s)' },
   { name: 'markdown', kind: 'string', arg: 'gfm|none', help: 'Read GitHub-flavoured Markdown (pipe tables, images on their own line, ---, reference links and autolinks) as tables, figures, section breaks and links (gfm, the default of new books), or keep the reading of books made before it (none)' },
+  { name: 'variant', kind: 'string', arg: 'NAME', help: 'Build the version of the book a variant of conditions.variants names (teacher-eu…)' },
+  { name: 'when', kind: 'list', arg: 'AXIS=VALUE', help: 'Set one axis of the version to build, over --variant: --when audience=teacher --when region=us (output too; repeatable)' },
+  { name: 'var', kind: 'list', arg: 'NAME=VALUE', help: 'Set one variable the text prints with :var{NAME} (repeatable)' },
   { name: 'hyphenation-exceptions', kind: 'list', arg: '[LANG=]FILE', help: 'Merge a list of words kept whole (text, TeX \\hyphenation, JSON) into the book\'s for this run: every language\'s list, or LANG\'s; a JSON object of lists by language fills each (repeatable)' },
   { name: 'resources', kind: 'string', arg: 'DIR', help: 'Pictures for loose Markdown; ids are file names without extension' },
   { name: 'fonts', kind: 'string', arg: 'DIR', help: 'Font files bundled with loose Markdown' },
@@ -309,6 +312,7 @@ export const COMMANDS: CommandSpec[] = [
     options: [
       { name: 'strict', kind: 'boolean', help: 'Fail on warnings too' },
       { name: 'preflight', kind: 'boolean', help: 'Run the print preflight even when the book is not set up for print' },
+      { name: 'all-variants', kind: 'boolean', help: 'Also read the text as every variant of conditions.variants and report each one\'s condition warnings' },
     ],
     examples: ['postext check book.postext', 'postext check chapters/ --json --strict'],
     canvas: true,

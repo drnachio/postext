@@ -1,0 +1,199 @@
+{/* docs/document-format-conditions-ja.mdx */}
+
+export const metadata = {
+  title: '文書形式：条件と変数',
+  sidebarTitle: '条件と変数',
+  description: '1つのMarkdownから本の複数の版を作る方法：出力形式・対象読者・地域・製品に応じて残したり省いたりするコンテンツ、名前付きのバリアント、版によって値が変わる変数、警告、CLIとSandboxでの各版のビルド',
+  lang: 'ja',
+  lastUpdated: '2026-12-12',
+  readingTime: '10分',
+  order: 32,
+  parent: 'document-format',
+  plainSummary: "このページは、複数の版を持つ本を扱います。生徒用と教師用、ヨーロッパ版とアメリカ版、紙の本とWeb版といった具合です。本文は一度だけ書き、ある版だけに属する部分に印を付けます。どの版があり、どの版をビルドするかは設定で決めます。名前や価格、電話番号は変数にでき、版ごとに違う値を持たせられます。図番号や注、目次など、数えたり集めたりするものはすべて、ビルドする版に従います。",
+};
+
+# 文書形式：条件と変数
+
+教科書には生徒用と教師用があります。マニュアルはPro版とLite版の製品を扱います。カタログにはユーロとドルの価格が載ります。紙の本では、Web版が動画を再生する位置にQRコードを刷ります。版ごとに本文のコピーを持つと、そこから誤りが紛れ込みます。Postextでは、1つのMarkdownにすべての版を収めます。一部の版だけに属する内容に印を付け、ビルドがどの版になるかは設定で指定します。
+
+条件は本文を読み込む前に適用されます。番号付け、相互参照、注、索引、目次、図版一覧、レイアウトはいずれも1つの版だけを見るので、生徒用で省いた図はその版で番号を使いません。
+
+## 軸とバリアント
+
+設定では、本が変化する**軸**をそれぞれの値とともに宣言し、ビルドする版である**バリアント**に名前を付けられます。
+
+```ts
+const config: PostextConfig = {
+  conditions: {
+    axes: {
+      audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" }, color: '#c0392b' },
+      region:   { values: ['eu', 'us', 'latam'], default: 'eu' },
+      product:  { values: ['lite', 'pro'], default: 'pro' },
+    },
+    variants: {
+      'teacher-eu': { audience: 'teacher', region: 'eu' },
+      'student-us': { audience: 'student', region: 'us' },
+    },
+    active: 'teacher-eu',            // バリアント名、または軸ごとの値：{ audience: 'teacher' }
+  },
+  variables: {
+    productName: 'Lantern',
+    price: { $by: 'region', eu: '€24', us: '$26', $default: 'see the price list' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conditions.axes</code></td>
+      <td>名前ごとの軸。各軸は<code>values</code>、<code>default</code>（未設定なら最初の値）、値ごとの<code>labels</code>、軸自体の<code>label</code>、Sandboxが表示する<code>color</code>を持ちます。</td>
+    </tr>
+    <tr>
+      <td><code>conditions.variants</code></td>
+      <td>名前付きの版。それぞれがいくつかの軸に値を与えます。バリアントが触れない軸は既定値のままです。</td>
+    </tr>
+    <tr>
+      <td><code>conditions.active</code></td>
+      <td>このビルドがどの版か。バリアント名か、軸ごとの値で指定します。未設定なら、各軸が既定値を取ります。</td>
+    </tr>
+    <tr>
+      <td><code>conditions.output</code></td>
+      <td><code>output</code>軸。実行環境が設定します。既定は<code>pdf</code>、HTMLビューアーでは<code>html</code>、CLIではコマンドの出力形式、Sandboxではプレビューの出力形式です。ある出力を別の出力としてビルドしたいときだけ、自分で設定します。</td>
+    </tr>
+    <tr>
+      <td><code>variables</code></td>
+      <td>名前ごとの本の変数。値はMarkdownです。<code>&#123; $by: 'axis', value: text, $default?: text &#125;</code>の形の値は1つの軸に従います。</td>
+    </tr>
+  </tbody>
+</table>
+
+次の2つの軸は組み込みで、宣言することはありません。
+
+- `output`：`pdf`、`canvas`（印刷プレビュー）、`html`、`epub`のいずれか。`print`は`pdf`と`canvas`で、`screen`は`html`と`epub`で成り立ちます。キャンバスはPDFが印刷する内容を表示するので、`pdf`と`canvas`は互いの中でも成り立ちます。
+- `locale`：本の言語。`locale=es`は`es-ES`や`es-MX`でも成り立ちます。
+
+## 条件で残すコンテンツ
+
+ひとまとまりの内容は`:::when`で囲みます。その直後の`:::otherwise`には、ほかの版が印刷する内容を書きます。
+
+```md
+:::when{audience=teacher}
+**Teaching tip.** Start with the diagram, then give the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+```
+
+条件付きの`:::otherwise{…}`は「else if」として働きます。条件が成り立つ最初の分岐だけが残り、それ以降の分岐は残りません。これらのブロックは、囲み、練習問題のリスト、ほかのブロックの中に入れ子にできます。
+
+文中の語句にはインライン形式を使います。
+
+```md
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help.
+```
+
+属性を持つ要素では、`when`属性で同じことができます。
+
+```md
+:::callout{type="tip" when="audience=teacher"}
+Pupils often confuse mass and weight here.
+:::
+
+## Answers {when="audience=teacher"}
+
+::resource{id="fig-qr" when="print"}
+```
+
+見出しに付けた`when`は、節全体を残すか省くかを決めます。対象は見出しと、同じかより上のレベルの次の見出しまでのすべてです。本が`when`属性を読むのは`conditions`か`variables`を宣言したときだけなので、`when`という独自の属性をすでに使っている本は、これまでどおりに読まれます。
+
+### 条件の書き方
+
+<table>
+  <thead>
+    <tr>
+      <th>書き方</th>
+      <th>成り立つとき</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>audience=teacher</code></td><td>軸がその値を持つ</td></tr>
+    <tr><td><code>region="eu us"</code>、<code>region=eu,us</code></td><td>軸がそのいずれかの値を持つ</td></tr>
+    <tr><td><code>region!=us</code></td><td>軸がそのどれも持たない</td></tr>
+    <tr><td><code>teacher</code></td><td>値だけを書く：その値を宣言した軸がその値を持つ（出力形式も可：<code>print</code>、<code>html</code>…）</td></tr>
+    <tr><td><code>audience=teacher region=eu</code></td><td>両方が成り立つ（並べて書くか、<code>and</code>でつなぐ）</td></tr>
+    <tr><td><code>teacher or region=us</code></td><td>どちらかが成り立つ</td></tr>
+    <tr><td><code>not print</code>、<code>!print</code></td><td>その逆</td></tr>
+    <tr><td><code>(student or teacher) and not region=us</code></td><td>括弧でまとめる</td></tr>
+  </tbody>
+</table>
+
+設定が宣言していない軸や値を挙げた条件は偽となり、警告が出ます。
+
+## 変数
+
+`:var{name}`は、置いた場所に変数の値を印字します。段落、見出し、キャプション、表のセル、リスト項目のどこでも使えます。
+
+```md
+# :var{productName} user guide
+
+:var{productName} costs :var{price} in your region.
+```
+
+値はMarkdownなので、強調やリンクを含められます。設定の中では、`{var.name}`で柱、見出しや部のデザイン、囲みのデザイン、ラベルに変数を印字できます。
+
+```ts
+header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {chapterTitle}', placement: { anchor: { to: 'container', edge: 'top-left' } } }] }
+```
+
+対応する変数がない名前は`[name]`と印字されます。`$by`変数の値はその軸に従い、`$default`は固有の値を持たない版をまかないます。
+
+## 練習問題の教師用版
+
+本が`audience`軸を宣言していて`exercises.edition`が未設定なら、対象読者が`teacher`の版は教師用版になります。解答が書き込まれ、`:::solution`ブロックが表示されます（[練習問題](/ja/docs/exercises)を参照）。設定で`exercises.edition`を指定した場合はそちらが優先されます。
+
+## 警告
+
+問題はそれぞれ、ソース上の位置を添えた`condition`のコンテンツ警告になります。
+
+<table>
+  <thead>
+    <tr>
+      <th>問題</th>
+      <th>何が起きたか</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>unknownAxis</code>、<code>unknownValue</code></td><td>条件が、どこにも宣言されていない軸や値を挙げています。その条件は偽です。</td></tr>
+    <tr><td><code>neverShown</code></td><td>宣言されたどのバリアントもその内容を表示しません。<code>output</code>や<code>locale</code>に対する条件は数に入りません。</td></tr>
+    <tr><td><code>strayOtherwise</code></td><td><code>:::otherwise</code>が<code>:::when</code>の後に続いていません。そのブロックは省かれます。</td></tr>
+    <tr><td><code>variableUndefined</code>、<code>variableNoValue</code></td><td><code>:var&#123;&#125;</code>が存在しない変数か、この版で値を持たない変数を指しています。<code>[name]</code>が印字されます。</td></tr>
+    <tr><td><code>refToExcluded</code></td><td>相互参照、<code>#id</code>へのリンク、注の参照記号が、この版で省かれる内容を指しています。</td></tr>
+  </tbody>
+</table>
+
+設定のチェックは、次のものを`unknownConfigValue`として報告します。宣言されていない軸や値を挙げるバリアントや`active`、どのバリアントも指さない`active`、軸の値に含まれない既定値、どの軸も指さない`$by`、有効な版で値を持たない`$by`変数、どの変数も指さない`{var.name}`です。
+
+## 各版のビルド
+
+[コマンドライン](/ja/docs/command-line)からは次のようにします。
+
+```sh
+postext pdf book.postext --variant teacher-eu -o teacher.pdf
+postext epub book.postext --when audience=student --when region=us
+postext html book.postext --variant student-us --var price='$20'
+postext check book.postext --all-variants
+```
+
+`--variant`は宣言済みのバリアントを有効にし、`--when AXIS=VALUE`はその上から軸を1つ指定し、`--var NAME=VALUE`は変数を指定します。各コマンドは、`--when output=…`で別の指定がない限り、`output`軸を自分が書き出す形式に設定します。`check --all-variants`は宣言済みの各バリアントとして本文を読み、それぞれの警告を報告します。
+
+[Sandbox](/ja/docs/sandbox-previews)では、言語の切り替えの隣にある切り替えで全プレビューの版が変わり、「条件」と「変数」の設定で軸、バリアント、値を編集できます。各プレビューはそれぞれの出力に合わせてビルドされます。キャンバスとPDFは印刷用、HTMLビューアーは`html`、EPUBは`epub`です。
+
+コードからは、`resolveConditionsConfig(conditions, variables, locale)`がある版の値と変数を、`applyConditions(markdown, context)`がその版の読む本文とソースへの対応を、`conditionWarnings`が1つの本文の警告を返します。

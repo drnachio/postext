@@ -1,3 +1,4 @@
+import type { ResolvedConditionsConfig } from '../types/structure/conditions.js';
 // The VDT document root and what it carries: the resolved config, the
 // bounding box every node uses, and the factory functions that create a
 // document, page, column and block (#1276: split out of vdt.ts).
@@ -77,6 +78,9 @@ export interface ResolvedConfig {
    *  `diagrams` or `diagramThemes`, so a config that does not resolves as
    *  before. Read it through `diagramsOf`. */
   diagrams?: ResolvedDiagramsConfig;
+  /** The version of the book this build is (#1960): only a config with
+   *  `conditions` or `variables` carries it. */
+  conditions?: ResolvedConditionsConfig;
   /** The family set where the text's fonts lack a glyph
    *  (`symbolFont`); present only when the config names one. */
   symbolFont?: string;

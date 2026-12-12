@@ -5,9 +5,9 @@ export const metadata = {
   sidebarTitle: 'Exercicis',
   description: "Com compon Postext els exercicis de llibres de text i quaderns d'activitats: el bloc :::exercise i els seus dotze tipus, respostes al Markdown, numeració, solucions, edició del professorat, exercicis interactius en HTML i EPUB, modes d'examen i paquets SCORM",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
-  order: 39,
+  order: 40,
   plainSummary: "Aquesta guia explica com escriure exercicis en un llibre de Postext, des de preguntes d'opció múltiple, vertader o fals i frases amb buits fins a sopes de lletres, mots encreuats i operacions en vertical. Només cal escriure cada activitat i les seves respostes dins del Markdown, i Postext s'encarrega de compondre la numeració, les opcions, les caselles i les pautes per escriure. A partir del mateix text pots situar les solucions després de cada exercici, capgirades o al final del capítol, i generar una edició del professorat amb totes les respostes ja resoltes. A les edicions digitals —HTML i EPUB— els lectors poden respondre i corregir-se en pantalla, mentre que un paquet SCORM envia les puntuacions directament a la plataforma educativa del centre.",
 };
 
@@ -347,6 +347,8 @@ En mode `directive`, cada `:::solutions` recull les solucions dels exercicis ant
 ```json
 { "exercises": { "edition": "teacher" } }
 ```
+
+En un llibre amb versions, l'eix `audience` fa el mateix: si `exercises.edition` no està definit, una versió el públic de la qual és `teacher` és l'edició del professorat (vegeu [Condicions i variables](/ca/docs/document-format-conditions)), i les notes per al professorat dins del text poden anar en blocs `:::when{audience=teacher}`.
 
 Activar l'edició del professorat imprimeix cada resposta directament al seu lloc i destacada amb el color de respostes (un vermell magenta per defecte, personalitzable amb `answers.color`): buits omplerts, opcions correctes encerclades o marcades, caselles `V`/`F` plenes, línies d'unió dibuixades, números dins les caselles d'ordenar, frases i paraules classificades sobre les seves línies, respostes model escrites a les pautes obertes, paraules dins dels mots encreuats i resultats als càlculs en vertical.
 

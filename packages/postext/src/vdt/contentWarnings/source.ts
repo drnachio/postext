@@ -1,3 +1,4 @@
+import type { ConditionWarningProblem } from '../../conditions/warnings.js';
 // Content warnings about the source: unknown ids and names, unreadable
 // blocks, exercises and the fences of composed pages and modules.
 
@@ -25,6 +26,17 @@ export type SourceWarning =
    *  cell stays text-only. `inResource` names the
    *  resource whose caption, note or cell holds the reference. */
   | { kind: 'unknownResourceId'; resourceId: string; usage: 'embed' | 'ref' | 'cellImage'; inResource?: string }
+  /** `condition` (#1960), conditional content and variables:
+   *  `unknownAxis` / `unknownValue` (a condition names an axis or a value
+   *  `conditions.axes` does not declare: it is false), `unknownVariant`
+   *  (`conditions.active` names no variant), `variableUndefined` (`:var{}`
+   *  or `{var.}` names no variable: `[name]` prints), `variableNoValue` (a
+   *  `$by` variable has no value for this version), `strayOtherwise` (an
+   *  `:::otherwise` not right after a `:::when`: left out), `neverShown`
+   *  (no declared variant shows the content), `refToExcluded` (a reference
+   *  or a note call whose target this version leaves out). `text` is the
+   *  condition as written; `name` the variable, variant or id. */
+  | { kind: 'condition'; problem: ConditionWarningProblem; axis?: string; value?: string; name?: string; text?: string }
   /** An identifier (`{#id}`, `:anchor{#id}`) set more than once in the
    *  document: references reach its first setting only (#261). */
   | { kind: 'duplicateAnchor'; anchorId: string }

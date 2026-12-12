@@ -6,6 +6,7 @@ import { renderToEpub, type EpubLayout, type EpubWeightReport, type RenderToEpub
 import { createEpubWorker, EpubWorkerError, type EpubWorkerHandle } from 'postext-epub/worker';
 import { useBookPlan, useSandboxSelector, useSandboxStateGetter } from '../../context/SandboxContext.js';
 import { layOutBookPrint } from '../../book/printChain.js';
+import { withConditionsOutput } from '../../book/conditionsOutput.js';
 import type { Chapter } from '../../book/types.js';
 import { ensureConfigFontsLoaded, onCustomFontsChanged } from '../../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../../controls/language/hyphenation.js';
@@ -78,7 +79,8 @@ export function EpubViewport() {
   const failedRef = useRef(false);
   const renderedRef = useRef<{ chapters: readonly Chapter[]; config: PostextConfig; resources: Resource[] } | null>(null);
 
-  const effectiveConfig = useMemo((): PostextConfig => withHyphenationLocale(config, locale), [config, locale]);
+  // A book with conditions is built for the `epub` output (#1960).
+  const effectiveConfig = useMemo((): PostextConfig => withConditionsOutput(withHyphenationLocale(config, locale), 'epub'), [config, locale]);
 
   // The end of a generation is said through the live region (WCAG 4.1.3).
   const wasGeneratingRef = useRef(false);

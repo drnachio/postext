@@ -53,6 +53,8 @@ export type SettingsSectionId =
   | 'crossRefs'
   | 'citations'
   | 'markdown'
+  | 'conditions'
+  | 'variables'
   | 'cjk'
   | 'resource-types'
   | 'captionStyle'
@@ -185,6 +187,10 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'citations', group: 'text', labelKey: 'citationsSection', configKeys: ['citations'] },
   // Which Markdown the book is read in (#1950): GitHub-flavoured or Postext's own.
   { id: 'markdown', group: 'text', labelKey: 'markdownSection', configKeys: ['markdown'] },
+  // The versions of a book (#1960): its axes, variants and active version,
+  // and the variables `:var{name}` prints.
+  { id: 'conditions', group: 'text', labelKey: 'conditionsSection', configKeys: ['conditions'] },
+  { id: 'variables', group: 'text', labelKey: 'variablesSection', configKeys: ['variables'] },
   // The composition rules inside `bodyText` (see `sectionHasOverrides`).
   { id: 'composition', group: 'composition', labelKey: 'compositionSection', configKeys: ['bodyText'] },
   { id: 'headings', group: 'headings', labelKey: 'headings', configKeys: ['headings'] },

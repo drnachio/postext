@@ -33941,5 +33941,151 @@
         "texToMathML"
       ]
     }
+  },
+  "conditional-content": {
+    "label": {
+      "en": "Conditional content and variables",
+      "es": "Contenido condicional y variables",
+      "ca": "Contingut condicional i variables",
+      "zh": "条件内容与变量",
+      "ar": "المحتوى المشروط والمتغيرات",
+      "ja": "条件付きコンテンツと変数",
+      "pt": "Conteúdo condicional e variáveis",
+      "fr": "Contenu conditionnel et variables",
+      "de": "Bedingte Inhalte und Variablen",
+      "it": "Contenuto condizionale e variabili",
+      "el": "Υπό συνθήκη περιεχόμενο και μεταβλητές",
+      "ru": "Условный текст и переменные"
+    },
+    "definition": {
+      "en": "Versions of one book from one source: axes and variants in conditions, :::when / :::otherwise fences, when= on headings and blocks, :when[…]{…} inside a sentence, and :var{name} or {var.name} for values that follow the version.",
+      "es": "Versiones de un libro con un solo original: ejes y variantes en conditions, vallas :::when / :::otherwise, when= en encabezados y bloques, :when[…]{…} dentro de una frase, y :var{nombre} o {var.nombre} para valores que siguen a la versión.",
+      "ca": "Versions d'un llibre amb un sol original: eixos i variants a conditions, tanques :::when / :::otherwise, when= en encapçalaments i blocs, :when[…]{…} dins d'una frase, i :var{nom} o {var.nom} per a valors que segueixen la versió.",
+      "zh": "同一份源文件生成一本书的多个版本：conditions 中的轴与变体、:::when / :::otherwise 围栏、标题和块上的 when=、句中的 :when[…]{…}，以及随版本变化的 :var{名称} 或 {var.名称}。",
+      "ar": "نسخ متعددة من كتاب واحد من مصدر واحد: محاور ومتغيرات في conditions، وأسوار :::when / :::otherwise، وwhen= على العناوين والكتل، و:when[…]{…} داخل الجملة، و:var{name} أو {var.name} لقيم تتبع النسخة.",
+      "ja": "一つの原稿から一冊の本の複数の版を作る：conditions の軸とバリアント、:::when / :::otherwise の囲み、見出しやブロックの when=、文中の :when[…]{…}、版に応じて変わる値の :var{名前} と {var.名前}。",
+      "pt": "Versões de um livro a partir de um só original: eixos e variantes em conditions, cercas :::when / :::otherwise, when= em títulos e blocos, :when[…]{…} dentro de uma frase, e :var{nome} ou {var.nome} para valores que seguem a versão.",
+      "fr": "Plusieurs versions d'un livre à partir d'une seule source : axes et variantes dans conditions, blocs :::when / :::otherwise, when= sur les titres et les blocs, :when[…]{…} dans une phrase, et :var{nom} ou {var.nom} pour les valeurs qui suivent la version.",
+      "de": "Fassungen eines Buchs aus einer Quelle: Achsen und Varianten in conditions, Zäune :::when / :::otherwise, when= an Überschriften und Blöcken, :when[…]{…} im Satz und :var{name} oder {var.name} für Werte, die der Fassung folgen.",
+      "it": "Versioni di un libro da un'unica fonte: assi e varianti in conditions, recinti :::when / :::otherwise, when= su titoli e blocchi, :when[…]{…} dentro una frase, e :var{nome} o {var.nome} per i valori che seguono la versione.",
+      "el": "Εκδοχές ενός βιβλίου από μία πηγή: άξονες και παραλλαγές στο conditions, φράχτες :::when / :::otherwise, when= σε επικεφαλίδες και μπλοκ, :when[…]{…} μέσα σε πρόταση, και :var{όνομα} ή {var.όνομα} για τιμές που ακολουθούν την εκδοχή.",
+      "ru": "Несколько версий книги из одного исходника: оси и варианты в conditions, ограждения :::when / :::otherwise, when= у заголовков и блоков, :when[…]{…} внутри предложения и :var{имя} или {var.имя} для значений, зависящих от версии."
+    },
+    "aliases": {
+      "en": [
+        "conditional text",
+        "teacher's edition",
+        "variants",
+        "single source",
+        "profiling",
+        "versions"
+      ],
+      "es": [
+        "texto condicional",
+        "edición del profesor",
+        "variantes",
+        "fuente única",
+        "versiones"
+      ],
+      "ca": [
+        "text condicional",
+        "edició del professorat",
+        "variants",
+        "font única",
+        "versions"
+      ],
+      "zh": [
+        "条件文本",
+        "教师版",
+        "变体",
+        "单一来源",
+        "版本"
+      ],
+      "ar": [
+        "نص مشروط",
+        "نسخة المعلم",
+        "متغيرات",
+        "مصدر واحد",
+        "نسخ"
+      ],
+      "ja": [
+        "条件テキスト",
+        "教師用指導書",
+        "バリアント",
+        "シングルソース",
+        "版"
+      ],
+      "pt": [
+        "texto condicional",
+        "edição do professor",
+        "variantes",
+        "fonte única",
+        "versões"
+      ],
+      "fr": [
+        "texte conditionnel",
+        "livre du professeur",
+        "variantes",
+        "source unique",
+        "versions"
+      ],
+      "de": [
+        "bedingter Text",
+        "Lehrerausgabe",
+        "Varianten",
+        "Single Source",
+        "Fassungen"
+      ],
+      "it": [
+        "testo condizionale",
+        "guida per l'insegnante",
+        "varianti",
+        "fonte unica",
+        "versioni"
+      ],
+      "el": [
+        "υπό συνθήκη κείμενο",
+        "βιβλίο του εκπαιδευτικού",
+        "παραλλαγές",
+        "μία πηγή",
+        "εκδοχές"
+      ],
+      "ru": [
+        "условный текст",
+        "книга для учителя",
+        "варианты",
+        "единый источник",
+        "версии"
+      ]
+    },
+    "group": "structure",
+    "docs": {
+      "slug": "document-format-conditions",
+      "heading": {
+        "en": "Axes and variants",
+        "es": "Ejes y variantes",
+        "ca": "Eixos i variants",
+        "zh": "轴与变体",
+        "ar": "المحاور والنسخ المسمّاة",
+        "ja": "軸とバリアント",
+        "pt": "Eixos e variantes",
+        "fr": "Axes et variantes",
+        "de": "Achsen und Varianten",
+        "it": "Assi e varianti",
+        "el": "Άξονες και παραλλαγές",
+        "ru": "Оси и варианты"
+      }
+    },
+    "research": [],
+    "detect": {
+      "config": [
+        "conditions",
+        "variables"
+      ],
+      "api": [
+        "applyConditions",
+        "resolveConditionsConfig"
+      ]
+    }
   }
 }

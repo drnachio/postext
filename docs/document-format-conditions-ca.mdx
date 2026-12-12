@@ -1,0 +1,199 @@
+{/* docs/document-format-conditions-ca.mdx */}
+
+export const metadata = {
+  title: 'Format del document: condicions i variables',
+  sidebarTitle: 'Condicions i variables',
+  description: "Un sol Markdown per a diverses versions d'un llibre: contingut que es conserva o s'omet segons la sortida, el públic, la regió o el producte, variants amb nom, variables el valor de les quals segueix la versió, els avisos i com es compila cada versió des de la CLI i el Sandbox",
+  lang: 'ca',
+  lastUpdated: '2026-12-12',
+  readingTime: '10 min',
+  order: 32,
+  parent: 'document-format',
+  plainSummary: "Aquesta pàgina tracta dels llibres que existeixen en diverses versions: el llibre de l'alumne i el del professorat, una edició europea i una d'americana, un llibre en paper i la seva edició web. Escrius el text una sola vegada i marques les parts que pertanyen només a una versió. La configuració diu quines versions existeixen i quina es compila. Els noms, els preus i els telèfons poden ser variables, amb un valor diferent a cada versió. Tot el que es numera o es recull, com les figures, les notes i el sumari, segueix la versió que es compila.",
+};
+
+# Format del document: condicions i variables
+
+Un llibre de text té una edició de l'alumne i una altra per al professorat. Un manual cobreix un producte Pro i un altre de Lite. Un catàleg porta els preus en euros i en dòlars. Un llibre en paper imprimeix un codi QR allà on la seva edició web reprodueix el vídeo. Mantenir cada versió com una còpia del text és la via per on s'escolen els errors. A Postext el Markdown conté totes les versions: marques el contingut que pertany només a algunes, i la configuració diu quina versió és cada compilació.
+
+Les condicions s'apliquen abans de llegir el text. La numeració, les referències creuades, les notes, l'índex alfabètic, el sumari, les llistes de figures i la maquetació veuen una sola versió, de manera que una figura omesa al llibre de l'alumne no hi ocupa cap número.
+
+## Eixos i variants
+
+La configuració declara els **eixos** en què varia el llibre, cadascun amb els seus valors, i pot donar nom a **variants**, les versions que compiles:
+
+```ts
+const config: PostextConfig = {
+  conditions: {
+    axes: {
+      audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" }, color: '#c0392b' },
+      region:   { values: ['eu', 'us', 'latam'], default: 'eu' },
+      product:  { values: ['lite', 'pro'], default: 'pro' },
+    },
+    variants: {
+      'teacher-eu': { audience: 'teacher', region: 'eu' },
+      'student-us': { audience: 'student', region: 'us' },
+    },
+    active: 'teacher-eu',            // el nom d'una variant, o valors per eix: { audience: 'teacher' }
+  },
+  variables: {
+    productName: 'Lantern',
+    price: { $by: 'region', eu: '€24', us: '$26', $default: 'see the price list' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Clau</th>
+      <th>Què conté</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conditions.axes</code></td>
+      <td>Els eixos per nom. Cadascun té els seus <code>values</code>, un <code>default</code> (el primer valor si no s'indica), <code>labels</code> per als seus valors, una <code>label</code> pròpia i un <code>color</code>, que mostra el Sandbox.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.variants</code></td>
+      <td>Versions amb nom: cadascuna dona un valor a alguns eixos. Els eixos que una variant no esmenta conserven el valor per defecte.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.active</code></td>
+      <td>La versió que és aquesta compilació: el nom d'una variant o valors per eix. Sense definir, cada eix pren el valor per defecte.</td>
+    </tr>
+    <tr>
+      <td><code>conditions.output</code></td>
+      <td>L'eix <code>output</code>. El fixa l'execució: <code>pdf</code> per defecte, <code>html</code> al visor HTML, la sortida de l'ordre a la CLI i la de la previsualització al Sandbox. Defineix-lo tu només per compilar una sortida com si fos una altra.</td>
+    </tr>
+    <tr>
+      <td><code>variables</code></td>
+      <td>Les variables del llibre per nom. Un valor és Markdown. Un valor amb la forma <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> segueix un eix.</td>
+    </tr>
+  </tbody>
+</table>
+
+Hi ha dos eixos integrats que no es declaren mai:
+
+- `output`: `pdf`, `canvas` (la previsualització d'impressió), `html` o `epub`. `print` es compleix a `pdf` i `canvas`, `screen` a `html` i `epub`, i `pdf` i `canvas` es compleixen l'un a l'altre, perquè el llenç mostra el que imprimeix el PDF.
+- `locale`: la llengua del llibre. `locale=es` també es compleix per a `es-ES` i `es-MX`.
+
+## Contingut subjecte a una condició
+
+Un bloc de contingut va dins d'un bloc `:::when`. Un `:::otherwise` just després conté el que imprimeixen les altres versions:
+
+```md
+:::when{audience=teacher}
+**Teaching tip.** Start with the diagram, then give the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+```
+
+Un `:::otherwise{…}` amb condició pròpia funciona com un «si no, si»: es conserva la primera branca la condició de la qual es compleix i cap de les següents. Els blocs es poden niuar dins de caixes, de llistes d'exercicis i d'altres blocs.
+
+Per a un fragment dins d'una frase es fa servir la forma en línia:
+
+```md
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help.
+```
+
+Un atribut `when` fa el mateix en qualsevol element que admeti atributs:
+
+```md
+:::callout{type="tip" when="audience=teacher"}
+Pupils often confuse mass and weight here.
+:::
+
+## Answers {when="audience=teacher"}
+
+::resource{id="fig-qr" when="print"}
+```
+
+En un encapçalament, `when` conserva o omet la secció sencera: l'encapçalament i tot el que el segueix fins al següent encapçalament del seu nivell o superior. Un llibre només llegeix els atributs `when` quan declara `conditions` o `variables`, de manera que un llibre que ja feia servir un atribut propi anomenat `when` es llegeix igual que abans.
+
+### Com s'escriu una condició
+
+<table>
+  <thead>
+    <tr>
+      <th>S'escriu</th>
+      <th>Es compleix quan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>audience=teacher</code></td><td>l'eix té aquest valor</td></tr>
+    <tr><td><code>region="eu us"</code>, <code>region=eu,us</code></td><td>l'eix té qualsevol d'aquests valors</td></tr>
+    <tr><td><code>region!=us</code></td><td>l'eix no en té cap</td></tr>
+    <tr><td><code>teacher</code></td><td>un valor sol: el té l'eix que el declara (també una sortida: <code>print</code>, <code>html</code>…)</td></tr>
+    <tr><td><code>audience=teacher region=eu</code></td><td>es compleixen totes dues (l'una al costat de l'altra, o amb <code>and</code>)</td></tr>
+    <tr><td><code>teacher or region=us</code></td><td>se'n compleix qualsevol de les dues</td></tr>
+    <tr><td><code>not print</code>, <code>!print</code></td><td>el contrari</td></tr>
+    <tr><td><code>(student or teacher) and not region=us</code></td><td>els parèntesis agrupen</td></tr>
+  </tbody>
+</table>
+
+Una condició que anomena un eix o un valor que la configuració no declara és falsa, i un avís ho indica.
+
+## Variables
+
+`:var{name}` imprimeix el valor d'una variable al lloc on apareix, sigui en un paràgraf, un encapçalament, un peu, una cel·la de taula o un element de llista:
+
+```md
+# :var{productName} user guide
+
+:var{productName} costs :var{price} in your region.
+```
+
+El valor és Markdown, així que pot portar èmfasi o un enllaç. A la configuració, `{var.name}` imprimeix una variable als encapçalaments de pàgina, als dissenys d'encapçalaments i de parts, als dissenys de caixes i a les etiquetes:
+
+```ts
+header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {chapterTitle}', placement: { anchor: { to: 'container', edge: 'top-left' } } }] }
+```
+
+Un nom que no correspon a cap variable s'imprimeix com a `[name]`. El valor d'una variable `$by` segueix el seu eix, i el seu `$default` cobreix les versions que no tenen un valor propi.
+
+## L'edició del professorat dels exercicis
+
+Quan el llibre declara un eix `audience` i `exercises.edition` no està definit, una versió el públic de la qual és `teacher` és una edició del professorat: les respostes hi apareixen escrites i es mostren els blocs `:::solution` (vegeu [Exercicis](/ca/docs/exercises)). Un `exercises.edition` definit a la configuració té prioritat.
+
+## Avisos
+
+Cada problema és un avís de contingut `condition` amb la seva posició al text font:
+
+<table>
+  <thead>
+    <tr>
+      <th>Problema</th>
+      <th>Què ha passat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>unknownAxis</code>, <code>unknownValue</code></td><td>Una condició anomena un eix o un valor que res no declara. És falsa.</td></tr>
+    <tr><td><code>neverShown</code></td><td>Cap variant declarada no mostra el contingut. No es tenen en compte les condicions sobre <code>output</code> o <code>locale</code>.</td></tr>
+    <tr><td><code>strayOtherwise</code></td><td>Un <code>:::otherwise</code> no va darrere d'un <code>:::when</code>. S'omet.</td></tr>
+    <tr><td><code>variableUndefined</code>, <code>variableNoValue</code></td><td>Un <code>:var&#123;&#125;</code> no anomena cap variable, o n'anomena una sense valor per a aquesta versió. S'imprimeix <code>[name]</code>.</td></tr>
+    <tr><td><code>refToExcluded</code></td><td>Una referència creuada, un enllaç a <code>#id</code> o una crida de nota apunta a contingut que aquesta versió omet.</td></tr>
+  </tbody>
+</table>
+
+Les comprovacions de la configuració informen, com a `unknownConfigValue`, d'una variant o un `active` que anomena un eix o un valor no declarat, d'un `active` que no anomena cap variant, d'un valor per defecte que no és entre els valors del seu eix, d'un `$by` que no anomena cap eix, d'una variable `$by` sense valor per a la versió activa i d'un `{var.name}` que no anomena cap variable.
+
+## Compilar cada versió
+
+Des de la [línia d'ordres](/ca/docs/command-line):
+
+```sh
+postext pdf book.postext --variant teacher-eu -o teacher.pdf
+postext epub book.postext --when audience=student --when region=us
+postext html book.postext --variant student-us --var price='$20'
+postext check book.postext --all-variants
+```
+
+`--variant` activa una variant declarada, `--when AXIS=VALUE` fixa un eix per sobre d'aquesta i `--var NAME=VALUE` fixa una variable. Cada ordre posa a l'eix `output` la sortida que escriu, llevat que `--when output=…` digui una altra cosa. `check --all-variants` llegeix el text com cadascuna de les variants declarades i informa dels avisos de cadascuna.
+
+Al [Sandbox](/ca/docs/sandbox-previews), un selector al costat del de llengua canvia la versió de totes les previsualitzacions, i els ajustos Condicions i Variables editen els eixos, les variants i els valors. Cada previsualització es compila per a la seva pròpia sortida: el llenç i el PDF per a impressió, el visor HTML per a `html` i l'EPUB per a `epub`.
+
+Des del codi, `resolveConditionsConfig(conditions, variables, locale)` retorna els valors i les variables d'una versió, `applyConditions(markdown, context)` el text que llegeix una versió juntament amb la seva correspondència amb la font, i `conditionWarnings` els avisos d'un text.

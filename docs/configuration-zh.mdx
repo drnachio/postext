@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '配置',
   description: '了解Postext配置如何统管全书版面，以及二十篇参考文档各自涵盖哪些设置',
   lang: 'zh',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-12',
   readingTime: '3分钟',
   order: 4,
   plainSummary: "本页是Postext配置参考的总目录，帮你快速定位控制书刊外观的各项设置。从页面尺寸、分栏版式到字体字号、标题样式、标注框与配色方案，全书的排版决策都收拢在同一个配置对象中。Postext为每一项都准备了合理的印刷级默认值，因此你只需写出自己想调整的部分即可。整个参考体系拆分为二十个专题页面，你可以通过下方的目录直接跳转到对应章节。",
@@ -51,6 +51,7 @@ const document = buildDocument(content, {
 
 - [正文](/zh/docs/configuration-text#正文)：正文字体排印、对齐与断行策略，以及[引用块](/zh/docs/configuration-text#引用块)、[诗歌](/zh/docs/configuration-text#诗歌)、[分节符](/zh/docs/configuration-text#分节符)、[制表位](/zh/docs/configuration-text#制表位)和[首字下沉](/zh/docs/configuration-text#首字下沉)。
 - [Markdown 读取方式](/zh/docs/configuration-text#markdown-读取方式)：`markdown`，决定是否读取 GitHub Flavored Markdown（管道表格、独占一行的图片、分隔线、引用式链接与自动链接），以及 postext 1.119 之前制作的书沿用的读取方式。
+- [条件与变量](/zh/docs/document-format-conditions)：`conditions` 与 `variables`，图书的变化轴、命名变体、本次构建对应的版本，以及正文用 `:var{name}` 打印的值。
 
 **[断词与语言](/zh/docs/configuration-language)**
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '設定',
   description: '一つの設定オブジェクトで組版全体を制御するPostextConfigのしくみと、全20ページにおよぶ設定リファレンスへの案内',
   lang: 'ja',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-12',
   readingTime: '5分',
   order: 4,
   plainSummary: "このページは、書籍の見た目やふるまいを決める設定リファレンスの入口です。判型や段組み、書体、見出し、囲み、配色、出力形式まで、すべての設定が一つのオブジェクトにまとまっています。どの項目にも伝統的な書籍組版にもとづく既定値が用意されているため、変更したい部分だけを記述すればかまいません。全20ページの目次から、目的の項目へ直接お進みください。",
@@ -52,6 +52,7 @@ const document = buildDocument(content, {
 
 - [本文](/ja/docs/configuration-text#本文)：本文の文字組み、行そろえと改行規則、[引用ブロック](/ja/docs/configuration-text#引用ブロック)、[詩](/ja/docs/configuration-text#詩)、[セクション区切り](/ja/docs/configuration-text#セクション区切り)、[タブ位置](/ja/docs/configuration-text#タブ位置)、[ドロップキャップ](/ja/docs/configuration-text#ドロップキャップ)。
 - [Markdownの読み取り](/ja/docs/configuration-text#markdownの読み取り)：`markdown`。GitHub Flavored Markdown（パイプ表、単独行の画像、区切り線、参照リンク、自動リンク）を読み取るかどうかと、postext 1.119より前に作られた本が保つ読み取り方。
+- [条件と変数](/ja/docs/document-format-conditions)：`conditions`と`variables`。本が変化する軸、名前付きのバリアント、ビルドする版、本文が`:var{name}`で印字する値。
 
 **[ハイフネーションと言語](/ja/docs/configuration-language)**
 

@@ -20,6 +20,8 @@ import { LineNumbersSection } from './text/LineNumbersSection.js';
 import { CrossRefsSection } from './headings/CrossRefsSection.js';
 import { CitationsSection } from './text/CitationsSection.js';
 import { MarkdownSection } from './text/MarkdownSection.js';
+import { ConditionsSection } from './text/conditions/ConditionsSection.js';
+import { VariablesSection } from './text/conditions/VariablesSection.js';
 import { CjkSection } from './writing/CjkSection.js';
 import { WritingSection } from './writing/WritingSection.js';
 import { TableStyleSection } from './figures/TableStyleSection.js';
@@ -89,6 +91,8 @@ export const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   'crossRefs': CrossRefsSection,
   'citations': CitationsSection,
   'markdown': MarkdownSection,
+  'conditions': ConditionsSection,
+  'variables': VariablesSection,
   'cjk': CjkSection,
   'resource-types': ResourceTypesSection,
   'captionStyle': CaptionStyleSection,

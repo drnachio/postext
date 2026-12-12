@@ -116,6 +116,8 @@ export function sectionHasOverrides(config: PostextConfig, section: SettingsSect
     case 'crossRefs':
     case 'citations':
     case 'markdown':
+    case 'conditions':
+    case 'variables':
     case 'cjk':
     case 'captionStyle':
     case 'tableStyle':

@@ -1,3 +1,4 @@
+import { conditionWarnings } from '../../conditions/warnings.js';
 // The warnings read from the source and the configuration alone: unknown
 // resource ids, :::name lines, style ids, full-width markup and ragged table
 // grids (#1276: split out of contentWarnings.ts).
@@ -162,6 +163,8 @@ export function collectContentWarnings(
   // Front matter that does not parse: the document is set without its
   // metadata.
   if (fm.error) out.push({ kind: 'invalidFrontmatter', message: fm.error.message, sourceStart: fm.error.sourceStart, sourceEnd: fm.error.sourceEnd });
+  // Conditions and variables (#1960).
+  out.push(...conditionWarnings(body, parseOptions?.conditions, offset));
   // The chapter styles it names (#1521).
   out.push(...chapterStyleWarnings(markdown, fm, blocks, config?.chapterStyles, chapters));
   const abs = (r: SourceRange) => ({ sourceStart: r.start + offset, sourceEnd: r.end + offset });

@@ -102,6 +102,8 @@ export { DEFAULT_CITATIONS_CONFIG, resolveCitationsConfig, stripCitationsDefault
 export { DEFAULT_DIAGRAMS_CONFIG, DEFAULT_RESOLVED_DIAGRAMS, resolveDiagramsConfig, stripDiagramsDefaults, diagramsOf } from './resources/diagrams.js';
 export { DEFAULT_LINKS_CONFIG, DEFAULT_LINK_STYLE_OUTPUTS, LINK_STYLE_OUTPUTS, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from './structure/links.js';
 export { DEFAULT_INDEX_CONFIG, resolveIndexConfig, stripIndexDefaults } from './structure/indexConfig.js';
+export { DEFAULT_CONDITION_OUTPUT, hasConditions, resolveConditionsConfig, stripConditionsDefaults, audienceOf } from './structure/conditions.js';
+import { stripConditionsDefaults } from './structure/conditions.js';
 export { DEFAULT_PANEL_STYLE, DEFAULT_COMIC_GUTTER, DEFAULT_LETTERING_STATIC, DEFAULT_BALLOON_STYLES, DEFAULT_BALLOON_STYLE_IDS, defaultComicFont, defaultComicSfxFont, resolveComicsConfig, resolvedComics, comicReadingDirection, pickPanelStyle, pickBalloonStyle, stripComicsDefaults } from './comics.js';
 export { DEFAULT_CJK_CONFIG, resolveCjkConfig, stripCjkDefaults, defaultCjkLineBreak, defaultCjkPunctuationWidth, defaultCjkCompression, defaultCjkEmphasis, defaultCjkBookTitleMark, defaultCjkBookTitleBrackets, defaultCjkEmphasisMark, defaultCjkWarichuBrackets, defaultCjkHangingPunctuation, defaultCjkSpaceAfterQuestion, defaultCjkLatinSpacingEdge, cjkRegionOfConfig, defaultCjkParagraphStartBracket, defaultCjkRubyOverhang, defaultCjkRubyAlign } from './text/cjk.js';
 
@@ -382,6 +384,11 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
     delete result.diagrams;
   }
   if (!config.diagramThemes?.length) delete result.diagramThemes;
+  // Conditions and variables hold no defaults (#1960): kept as written.
+  const strippedConditions = stripConditionsDefaults(config.conditions);
+  if (strippedConditions) result.conditions = strippedConditions;
+  else delete result.conditions;
+  if (!config.variables || Object.keys(config.variables).length === 0) delete result.variables;
   // GitHub-flavoured Markdown is read by default (#1950): only `'none'` is kept.
   if (config.markdown?.compat === 'none') {
     result.markdown = { compat: 'none' };

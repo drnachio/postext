@@ -1,0 +1,199 @@
+{/* docs/document-format-conditions-zh.mdx */}
+
+export const metadata = {
+  title: '文档格式：条件与变量',
+  sidebarTitle: '条件与变量',
+  description: '一份 Markdown 产出一本书的多个版本：按输出格式、读者、地区或产品保留或省略内容，命名变体，取值随版本变化的变量，相关警告，以及如何在命令行和沙盒中构建每个版本',
+  lang: 'zh',
+  lastUpdated: '2026-12-12',
+  readingTime: '7分钟',
+  order: 32,
+  parent: 'document-format',
+  plainSummary: "本页介绍有多个版本的书：学生用书和教师用书、欧洲版和美国版、纸质书和网页版。正文只需写一次，再把只属于某个版本的部分标记出来。配置说明有哪些版本，以及这次构建哪一个。名称、价格和电话号码可以写成变量，每个版本各取各的值。图号、注释、目录等所有需要计数或汇总的内容，都只跟随正在构建的那个版本。",
+};
+
+# 文档格式：条件与变量
+
+一本教材有学生用书和教师用书；一份手册同时介绍 Pro 版和 Lite 版产品；一本商品目录的价格既有欧元也有美元；纸质书在网页版播放视频的位置印一个二维码。把每个版本各存一份文本副本，错误就会悄悄混进来。在 Postext 中，一份 Markdown 容纳所有版本：只需标记仅属于部分版本的内容，再由配置指定每次构建的是哪个版本。
+
+条件在读取正文之前生效。编号、交叉引用、注释、索引、目录、图表清单和排版都只看到一个版本，因此学生用书里省略的插图不会在其中占用编号。
+
+## 轴与变体
+
+配置声明书籍变化所依据的**轴**，每条轴都有自己的取值；还可以为**变体**（也就是要构建的版本）命名：
+
+```ts
+const config: PostextConfig = {
+  conditions: {
+    axes: {
+      audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" }, color: '#c0392b' },
+      region:   { values: ['eu', 'us', 'latam'], default: 'eu' },
+      product:  { values: ['lite', 'pro'], default: 'pro' },
+    },
+    variants: {
+      'teacher-eu': { audience: 'teacher', region: 'eu' },
+      'student-us': { audience: 'student', region: 'us' },
+    },
+    active: 'teacher-eu',            // 变体名，或按轴给出取值：{ audience: 'teacher' }
+  },
+  variables: {
+    productName: 'Lantern',
+    price: { $by: 'region', eu: '€24', us: '$26', $default: 'see the price list' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>键</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conditions.axes</code></td>
+      <td>按名称列出的轴。每条轴有自己的 <code>values</code>、一个 <code>default</code>（未设置时取第一个值）、为各取值准备的 <code>labels</code>、轴本身的 <code>label</code> 以及沙盒中显示的 <code>color</code>。</td>
+    </tr>
+    <tr>
+      <td><code>conditions.variants</code></td>
+      <td>命名的版本：每个变体为若干条轴指定取值。变体未提到的轴保持默认值。</td>
+    </tr>
+    <tr>
+      <td><code>conditions.active</code></td>
+      <td>本次构建的版本：一个变体名，或按轴给出的取值。未设置时，每条轴都取默认值。</td>
+    </tr>
+    <tr>
+      <td><code>conditions.output</code></td>
+      <td><code>output</code> 轴，由运行环境设定：默认为 <code>pdf</code>，HTML 阅读器中为 <code>html</code>，命令行中为该命令的输出格式，沙盒中为对应预览的输出。只有想把一种输出当作另一种来构建时，才需要自己设置。</td>
+    </tr>
+    <tr>
+      <td><code>variables</code></td>
+      <td>按名称列出的书籍变量。取值是 Markdown。形如 <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> 的取值跟随某一条轴。</td>
+    </tr>
+  </tbody>
+</table>
+
+有两条内置轴，无需声明：
+
+- `output`：`pdf`、`canvas`（印刷预览）、`html` 或 `epub`。`print` 在 `pdf` 和 `canvas` 中成立，`screen` 在 `html` 和 `epub` 中成立；`pdf` 与 `canvas` 彼此成立，因为画布显示的正是 PDF 印出的内容。
+- `locale`：书籍的语言。`locale=es` 对 `es-ES` 和 `es-MX` 同样成立。
+
+## 按条件保留的内容
+
+整块内容放进 `:::when` 围栏。紧跟其后的 `:::otherwise` 写其他版本要印的内容：
+
+```md
+:::when{audience=teacher}
+**Teaching tip.** Start with the diagram, then give the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+```
+
+带有自身条件的 `:::otherwise{…}` 相当于“否则如果”：保留第一个条件成立的分支，其后的分支一概不留。围栏可以嵌套在框、练习列表和其他围栏中。
+
+句子中的一个短语使用行内形式：
+
+```md
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help.
+```
+
+在任何带属性的元素上，`when` 属性都能起到同样的作用：
+
+```md
+:::callout{type="tip" when="audience=teacher"}
+Pupils often confuse mass and weight here.
+:::
+
+## Answers {when="audience=teacher"}
+
+::resource{id="fig-qr" when="print"}
+```
+
+用在标题上时，`when` 保留或省略整个章节：标题本身，以及其后直到下一个同级或更高级标题之前的所有内容。只有声明了 `conditions` 或 `variables` 的书才会读取 `when` 属性，所以原本就有名为 `when` 的自定义属性的书，读取方式与以前相同。
+
+### 条件的写法
+
+<table>
+  <thead>
+    <tr>
+      <th>写法</th>
+      <th>成立条件</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>audience=teacher</code></td><td>该轴取这个值</td></tr>
+    <tr><td><code>region="eu us"</code>、<code>region=eu,us</code></td><td>该轴取其中任意一个值</td></tr>
+    <tr><td><code>region!=us</code></td><td>该轴不取其中任何一个值</td></tr>
+    <tr><td><code>teacher</code></td><td>单独一个值：声明该值的轴取这个值（输出格式也可以：<code>print</code>、<code>html</code>…）</td></tr>
+    <tr><td><code>audience=teacher region=eu</code></td><td>两者都成立（并排书写，或用 <code>and</code> 连接）</td></tr>
+    <tr><td><code>teacher or region=us</code></td><td>任一成立</td></tr>
+    <tr><td><code>not print</code>、<code>!print</code></td><td>取反</td></tr>
+    <tr><td><code>(student or teacher) and not region=us</code></td><td>用括号分组</td></tr>
+  </tbody>
+</table>
+
+条件中若出现配置未声明的轴或取值，该条件为假，并会给出警告。
+
+## 变量
+
+`:var{name}` 在所在位置印出变量的值，可以用在段落、标题、图注、表格单元格或列表项中：
+
+```md
+# :var{productName} user guide
+
+:var{productName} costs :var{price} in your region.
+```
+
+取值是 Markdown，因此可以带强调或链接。在配置中，`{var.name}` 可在书眉、标题与部分的设计、框的设计以及标签中印出变量：
+
+```ts
+header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {chapterTitle}', placement: { anchor: { to: 'container', edge: 'top-left' } } }] }
+```
+
+找不到对应变量的名称会印成 `[name]`。`$by` 变量的值跟随其轴，`$default` 覆盖没有专属取值的版本。
+
+## 练习的教师用书
+
+当书声明了 `audience` 轴且未设置 `exercises.edition` 时，受众为 `teacher` 的版本就是教师用书：答案直接填入，`:::solution` 块也会显示（参见[练习](/zh/docs/exercises)）。配置中设置的 `exercises.edition` 优先。
+
+## 警告
+
+每个问题都是一条 `condition` 内容警告，并附有它在源文本中的位置：
+
+<table>
+  <thead>
+    <tr>
+      <th>问题</th>
+      <th>发生了什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>unknownAxis</code>、<code>unknownValue</code></td><td>条件提到了没有任何地方声明的轴或取值。该条件为假。</td></tr>
+    <tr><td><code>neverShown</code></td><td>没有任何已声明的变体会显示这段内容。针对 <code>output</code> 或 <code>locale</code> 的条件不计入。</td></tr>
+    <tr><td><code>strayOtherwise</code></td><td><code>:::otherwise</code> 没有紧跟在 <code>:::when</code> 之后。该块被省略。</td></tr>
+    <tr><td><code>variableUndefined</code>、<code>variableNoValue</code></td><td><code>:var&#123;&#125;</code> 指向不存在的变量，或指向的变量在当前版本没有取值。印出 <code>[name]</code>。</td></tr>
+    <tr><td><code>refToExcluded</code></td><td>交叉引用、指向 <code>#id</code> 的链接或注释标记指向了当前版本省略的内容。</td></tr>
+  </tbody>
+</table>
+
+配置检查会以 `unknownConfigValue` 报告以下情况：变体或 `active` 提到了未声明的轴或取值；`active` 没有对应任何变体；默认值不在其轴的取值之中；`$by` 没有对应任何轴；`$by` 变量在当前版本没有取值；`{var.name}` 没有对应任何变量。
+
+## 构建每个版本
+
+在[命令行](/zh/docs/command-line)中：
+
+```sh
+postext pdf book.postext --variant teacher-eu -o teacher.pdf
+postext epub book.postext --when audience=student --when region=us
+postext html book.postext --variant student-us --var price='$20'
+postext check book.postext --all-variants
+```
+
+`--variant` 将一个已声明的变体设为当前版本，`--when AXIS=VALUE` 在其基础上设定一条轴，`--var NAME=VALUE` 设定一个变量。每条命令都会把 `output` 轴设为自己输出的格式，除非 `--when output=…` 另有指定。`check --all-variants` 按每个已声明的变体分别读取正文，并报告各自的警告。
+
+在[沙盒](/zh/docs/sandbox-previews)中，语言选择器旁的版本选择器可以切换所有预览的版本，“条件”和“变量”设置用于编辑轴、变体和取值。每个预览按各自的输出构建：画布和 PDF 用于印刷，HTML 阅读器对应 `html`，EPUB 对应 `epub`。
+
+在代码中，`resolveConditionsConfig(conditions, variables, locale)` 返回某个版本的取值和变量，`applyConditions(markdown, context)` 返回该版本读取的正文及其与源文本的对应关系，`conditionWarnings` 返回一段正文的警告。

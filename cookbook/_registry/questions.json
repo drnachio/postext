@@ -8482,5 +8482,37 @@
       "ru": "Доступные формулы"
     },
     "theme": "output"
+  },
+  "Q269": {
+    "kind": "how",
+    "text": {
+      "en": "How do I make a student's book and a teacher's edition from one source?",
+      "es": "¿Cómo hago el libro del alumno y la edición del profesor con un solo original?",
+      "ca": "Com faig el llibre de l'alumne i l'edició del professorat amb un sol original?",
+      "zh": "怎样用同一份源文件做出学生用书和教师版？",
+      "ar": "كيف أصنع كتاب الطالب ونسخة المعلم من مصدر واحد؟",
+      "ja": "一つの原稿から生徒用と教師用の本を作るには？",
+      "pt": "Como faço o livro do aluno e a edição do professor a partir de um só original?",
+      "fr": "Comment produire le livre de l'élève et le livre du professeur à partir d'une seule source ?",
+      "de": "Wie mache ich Schülerbuch und Lehrerausgabe aus einer Quelle?",
+      "it": "Come faccio il libro dello studente e la guida per l'insegnante da un'unica fonte?",
+      "el": "Πώς φτιάχνω το βιβλίο του μαθητή και το βιβλίο του εκπαιδευτικού από μία πηγή;",
+      "ru": "Как сделать учебник и книгу для учителя из одного исходника?"
+    },
+    "index": {
+      "en": "Conditional content and variables",
+      "es": "Contenido condicional y variables",
+      "ca": "Contingut condicional i variables",
+      "zh": "条件内容与变量",
+      "ar": "المحتوى المشروط والمتغيرات",
+      "ja": "条件付きコンテンツと変数",
+      "pt": "Conteúdo condicional e variáveis",
+      "fr": "Contenu conditionnel et variables",
+      "de": "Bedingte Inhalte und Variablen",
+      "it": "Contenuto condizionale e variabili",
+      "el": "Υπό συνθήκη περιεχόμενο και μεταβλητές",
+      "ru": "Условный текст и переменные"
+    },
+    "theme": "textbooks"
   }
 }

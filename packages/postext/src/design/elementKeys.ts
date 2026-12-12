@@ -72,7 +72,7 @@ export const CONFIG_KEYS = {
   page: true, layout: true, bodyText: true, headings: true, tableStyle: true, tableStyles: true, captionStyle: true,
   diagramStyle: true, diagrams: true, diagramThemes: true, scoreStyle: true, scoreStyles: true, videoStyle: true, paragraphStyles: true, calloutStyles: true, chipStyles: true, characterStyles: true, markStyles: true,
   parts: true, headingStyles: true, toc: true, index: true, unorderedLists: true, orderedLists: true, math: true,
-  footnotes: true, crossRefs: true, citations: true, links: true, markdown: true, cjk: true, lineNumbers: true, codeStyle: true, header: true,
+  footnotes: true, crossRefs: true, citations: true, links: true, markdown: true, conditions: true, variables: true, cjk: true, lineNumbers: true, codeStyle: true, header: true,
   footer: true, locale: true, direction: true, numerals: true, debug: true, htmlViewer: true, canvasViewer: true,
   folio: true, production: true, cover: true, dieCuts: true, comics: true, pageTemplates: true, chapterStyles: true, labelStyles: true, frameLooks: true, composedViewerLeaf: true,
   pdfGeneration: true, epubGeneration: true, print: true, contrast: true, checks: true, colorPalette: true, customFonts: true, symbolFont: true,

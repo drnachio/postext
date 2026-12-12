@@ -1,0 +1,52 @@
+// The version of a book a run builds (#1960): --variant, --when, --var, and
+// the `output` axis each command sets.
+
+import type { ConditionOutput, PostextConfig } from 'postext';
+import { UsageError } from './args';
+
+/** The outputs the commands write, for the `output` axis. */
+const COMMAND_OUTPUT: Record<string, ConditionOutput> = { pdf: 'pdf', epub: 'epub', html: 'html', image: 'pdf', images: 'pdf', cover: 'pdf' };
+
+function pairs(list: readonly string[], option: string): Array<[string, string]> {
+  return list.map((spec) => {
+    const at = spec.indexOf('=');
+    if (at <= 0) throw new UsageError(`--${option} takes NAME=VALUE, not "${spec}"`);
+    return [spec.slice(0, at).trim(), spec.slice(at + 1)];
+  });
+}
+
+/**
+ * The config with the version the options ask for: `--variant NAME` makes
+ * a declared variant the active one, each `--when AXIS=VALUE` sets an axis
+ * over it (`--when output=html` too), each `--var NAME=VALUE` a variable.
+ */
+export function applyConditionOptions(config: PostextConfig, variant: string | undefined, when: readonly string[], vars: readonly string[]): PostextConfig {
+  if (variant === undefined && when.length === 0 && vars.length === 0) return config;
+  const conditions = { ...(config.conditions ?? {}) };
+  if (variant !== undefined) {
+    if (!conditions.variants?.[variant]) {
+      const known = Object.keys(conditions.variants ?? {});
+      throw new UsageError(`--variant: the book declares no variant "${variant}"${known.length > 0 ? ` (it has ${known.join(', ')})` : ''}`);
+    }
+    conditions.active = variant;
+  }
+  if (when.length > 0) {
+    const base = typeof conditions.active === 'string' ? { ...(conditions.variants?.[conditions.active] ?? {}) } : { ...(conditions.active ?? {}) };
+    for (const [axis, value] of pairs(when, 'when')) {
+      if (axis === 'output') conditions.output = value as ConditionOutput;
+      else base[axis] = value;
+    }
+    conditions.active = base;
+  }
+  const variables = { ...(config.variables ?? {}) };
+  for (const [name, value] of pairs(vars, 'var')) variables[name] = value;
+  return { ...config, conditions, ...(vars.length > 0 ? { variables } : {}) };
+}
+
+/** The config of a book with versions as a command writes it: the `output`
+ *  axis at the command's output unless the options set it. */
+export function withCommandOutput(config: PostextConfig, command: string): PostextConfig {
+  const output = COMMAND_OUTPUT[command];
+  if (!output || !config.conditions || config.conditions.output !== undefined) return config;
+  return { ...config, conditions: { ...config.conditions, output } };
+}

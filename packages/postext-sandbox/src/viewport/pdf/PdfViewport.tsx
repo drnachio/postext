@@ -13,6 +13,7 @@ import { useBookPages, useBookPlan, useChapterPlan, useSandboxDispatch, useSandb
 import { composeBookMemo } from '../../book/compose.js';
 import { chapterLayoutFromDoc } from '../../book/pagination.js';
 import { layOutBookPrint } from '../../book/printChain.js';
+import { withConditionsOutput } from '../../book/conditionsOutput.js';
 import { layoutCacheKey } from '../../book/layoutKeys.js';
 import type { ComposedBook } from '../../book/types.js';
 import { ensureConfigFontsLoaded, onCustomFontsChanged } from '../../controls/fonts/fontLoader.js';
@@ -120,7 +121,8 @@ export function PdfViewport() {
     ? 'book'
     : `${chapterSource.plan.continuationKey}|${continuation?.pageIndexOffset ?? ''}|${continuation?.pageNumbering?.startAt ?? ''}|${continuation?.bookPageCount ?? ''}`;
 
-  const effectiveConfig = useMemo((): PostextConfig => withHyphenationLocale(config, locale), [config, locale]);
+  // A book with conditions is built for the `pdf` output (#1960).
+  const effectiveConfig = useMemo((): PostextConfig => withConditionsOutput(withHyphenationLocale(config, locale), 'pdf'), [config, locale]);
 
   // The reader's page (`#chapter=C&page=P`, kept by the canvas / HTML
   // viewers as the book page number) in the rendered document: the
@@ -205,8 +207,9 @@ export function PdfViewport() {
           },
         );
         docs.push(doc);
-        // A chapter render counts as its layout for the chapters after it.
-        if (snapshotChapter) {
+        // A chapter render counts as its layout for the chapters after it
+        // (not when conditions set it for the PDF rather than the canvas).
+        if (snapshotChapter && !snapshotStateConfig.conditions) {
           const layout = chapterLayoutFromDoc(doc, snapshotChapter.plan, { markdown: snapshotChapter.chapterMarkdown, config: snapshotStateConfig, resources: snapshotResources });
           if (layout) dispatch({ type: 'SET_CHAPTER_LAYOUT', payload: layout });
         }

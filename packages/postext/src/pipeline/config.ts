@@ -1,3 +1,5 @@
+import { fillConfigVariables } from '../conditions/configVariables.js';
+import { audienceOf, hasConditions, resolveConditionsConfig } from '../defaults/structure/conditions.js';
 import { resolveDiagramsConfig } from '../defaults/resources/diagrams.js';
 import type { DigitSystem, PostextConfig, ResolvedDieCutsConfig, ResolvedHeadingLevelConfig } from '../types.js';
 import { resolveExerciseStylesConfig, resolveExercisesConfig } from '../defaults/boxes/exercises.js';
@@ -151,7 +153,8 @@ function dieCutsOf(dieCuts: PostextConfig['dieCuts']): { dieCuts?: ResolvedDieCu
 function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
   // Spot colours keep a screen hex each: a print render finds a colour's
   // ink by the hex the layout paints.
-  const rawConfig = separatePrintColors(givenConfig);
+  // `{var.name}` in the configuration's texts (#1960).
+  const rawConfig = separatePrintColors(fillConfigVariables(givenConfig));
   // The character grid (`cjk.grid`) sets the margins and the gutter before
   // anything reads them (see `cjkGrid.ts`).
   const config = applyCjkGrid(applyPaletteToConfig(rawConfig));
@@ -222,6 +225,7 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     // (#1950).
     ...(config?.markdown?.compat === 'none' ? { markdown: { compat: 'none' as const } } : {}),
     ...(config?.diagrams || config?.diagramThemes?.length ? { diagrams: resolveDiagramsConfig(config.diagrams, config.diagramThemes) } : {}),
+    ...(hasConditions(config?.conditions, config?.variables) ? { conditions: resolveConditionsConfig(config?.conditions, config?.variables, config?.locale) } : {}),
     cjk: resolveCjkConfig(config?.cjk, documentLocale),
     ...(config?.locale ? { locale: config.locale } : {}),
     // Only a right-to-left document carries it: a left-to-right one
@@ -262,8 +266,9 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     ...dieCutsOf(config?.dieCuts),
     // Exercise styles and settings (#1226): only a config that sets them
     // carries them; the defaults come from `exerciseSettingsFor`.
-    ...(config?.exerciseStyles || config?.exercises
-      ? { exerciseSettings: { styles: resolveExerciseStylesConfig(config.exerciseStyles, documentLocale, config.colorPalette), exercises: resolveExercisesConfig(config.exercises, documentLocale) } }
+    // A version whose `audience` is `teacher` is a teacher's edition (#1960).
+    ...(config?.exerciseStyles || config?.exercises || audienceOf(config) === 'teacher'
+      ? { exerciseSettings: { styles: resolveExerciseStylesConfig(config!.exerciseStyles, documentLocale, config!.colorPalette), exercises: resolveExercisesConfig(config!.exercises, documentLocale, audienceOf(config)) } }
       : {}),
     // Line numbers (#621): only a config that sets the section carries
     // it, so a document without them resolves (and hashes) as before.

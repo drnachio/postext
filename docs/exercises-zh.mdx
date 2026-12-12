@@ -5,9 +5,9 @@ export const metadata = {
   sidebarTitle: '练习',
   description: '使用 :::exercise 块在 Postext 中编写教材与练习册习题：涵盖从选择题到竖式计算的十二种题型、Markdown 内嵌答案、题号体系、多种答案排版位置、教师用书、校验检查，以及 HTML/EPUB 交互作答、测验限制与 SCORM 成绩回传',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16分钟',
-  order: 39,
+  order: 40,
   plainSummary: "本页介绍如何在 Postext 书籍中编写与排版练习题，涵盖选择题、判断题、填空题、连线题、找词游戏、竖式计算等十二种题型。每道题目及其参考答案都直接写在章节 Markdown 中，Postext 会自动生成题号、选项标签与供学生书写的横线或格线。同一份书稿既能印出空白的学生练习册、在题后或章末书末集中排出参考答案，也能一键生成自动填入全部答案的教师用书。在 HTML 阅读器与 EPUB 电子书中，读者可以直接在屏幕上作答并即时核对；打包为 SCORM 课件后，还能将作答结果与成绩回传至学习管理系统。",
 };
 
@@ -356,6 +356,8 @@ export const metadata = {
 ```json
 { "exercises": { "edition": "teacher" } }
 ```
+
+在有多个版本的书中，`audience` 轴也能达到同样效果：未设置 `exercises.edition` 时，受众为 `teacher` 的版本就是教师用书（参见[条件与变量](/zh/docs/document-format-conditions)），正文中写给教师的提示可以放进 `:::when{audience=teacher}` 围栏。
 
 此时所有答案都会直接以答案色（默认为品红色，可通过 `answers.color` 修改）印回原位：填空已填上、正确选项已画圈或涂满选框、判断题的 √ / × 框已标好、连线已画出、排序框填好了序号、连词成句与分类词条写上了横线、问答题示范答案印上了书写行，填字游戏与竖式计算的空格也已全部填满。
 

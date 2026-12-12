@@ -130,11 +130,24 @@ export function mergeConfigOverrides(
  *  carries no overrides, so callers can key caches on identity. */
 export function applyHtmlViewerOverrides(config: PostextConfig): PostextConfig {
   const overrides = config.htmlViewer?.overrides;
-  if (!hasOverrides(overrides)) return config;
+  if (!hasOverrides(overrides)) return htmlOutput(config);
   const merged = mergeConfigOverrides(config, overrides);
   // The overrides have been consumed: a merged config that still carried
   // them would re-apply on a second pass.
   const { overrides: _consumed, ...htmlViewer } = config.htmlViewer!;
   void _consumed;
-  return { ...merged, htmlViewer };
+  return htmlOutput({ ...merged, htmlViewer });
+}
+
+const _htmlOutputs = new WeakMap<PostextConfig, PostextConfig>();
+
+/** A book with versions (`conditions`, #1960) is laid out for the HTML
+ *  viewer with the `output` axis at `'html'`, unless it names an output.
+ *  The same config gives the same object, so callers keep keying caches on
+ *  identity. */
+function htmlOutput(config: PostextConfig): PostextConfig {
+  if (!config.conditions || config.conditions.output !== undefined) return config;
+  let out = _htmlOutputs.get(config);
+  if (!out) _htmlOutputs.set(config, (out = { ...config, conditions: { ...config.conditions, output: 'html' } }));
+  return out;
 }

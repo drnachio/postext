@@ -6,6 +6,7 @@ import { fontFileMeasureInstalled } from 'postext/shaping';
 import { dumpLayoutPlaces, layoutDigests } from '../layoutDigest';
 import { style } from '../log';
 import { openAndLayOut } from '../session';
+import { checkAllVariants } from './checkVariants';
 
 export default async function check(ctx: CommandContext): Promise<void> {
   const { opts, reporter } = ctx;
@@ -148,6 +149,8 @@ export default async function check(ctx: CommandContext): Promise<void> {
       });
     }
   }
+  // Every declared variant (#1960): what each version's conditions report.
+  if (opts.flag('all-variants') === true) checkAllVariants(book, layout, reporter);
   const errors = reporter.errorCount();
   const warnings = reporter.warnings.filter((w) => w.severity === 'warning').length;
   const failed = errors > 0 || (opts.flag('strict') === true && warnings > 0);

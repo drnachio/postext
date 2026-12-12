@@ -57,7 +57,7 @@ export function facts({ select = 'last', hero = [] } = {}) {
     directives: engine.KNOWN_DIRECTIVES ? [...engine.KNOWN_DIRECTIVES] : FALLBACK_DIRECTIVES,
     containers: engine.KNOWN_CONTAINERS ? [...engine.KNOWN_CONTAINERS] : FALLBACK_CONTAINERS,
   };
-  const fenceNames = new Set([...known.directives, ...known.containers]);
+  const fenceNames = new Set([...known.directives, ...known.containers, 'when', 'otherwise']); // conditions (#1960) are read before the parser
   const parseIssues = [];
   const badFences = [];
   const directives = new Set();

@@ -205,7 +205,7 @@ export function allowedPlaceholdersFor(kind: DesignContextKind): Set<string> {
  *  in running heads (header and footer) — the `firstMark.<key>` /
  *  `lastMark.<key>` marks. */
 export function isAllowedPlaceholder(name: string, kind: DesignContextKind): boolean {
-  if (allowedPlaceholdersFor(kind).has(name) || attrPlaceholderKey(name) !== undefined) return true;
+  if (allowedPlaceholdersFor(kind).has(name) || attrPlaceholderKey(name) !== undefined || name.startsWith('var.')) return true;
   // A box style's content (#1014): laid out with the heading placeholders.
   if (kind === 'heading' && boxTextPlaceholderIndex(name) !== undefined) return true;
   if (kind === 'composed' && headingNumberPlaceholder(name) !== undefined) return true;

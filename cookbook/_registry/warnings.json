@@ -11846,5 +11846,67 @@
         "ru": "Доступные формулы"
       }
     }
+  },
+  "condition": {
+    "source": "engine",
+    "label": {
+      "en": "Condition",
+      "es": "Condición",
+      "ca": "Condició",
+      "zh": "条件",
+      "ar": "شرط",
+      "ja": "条件",
+      "pt": "Condição",
+      "fr": "Condition",
+      "de": "Bedingung",
+      "it": "Condizione",
+      "el": "Συνθήκη",
+      "ru": "Условие"
+    },
+    "cause": {
+      "en": "A condition names an axis or a value the config does not declare (unknownAxis, unknownValue), :var names a variable that is missing or has no value for this version, an :::otherwise follows no :::when, a condition is false in every declared variant (neverShown), or the kept text refers to an id defined in text this version leaves out (refToExcluded).",
+      "es": "Una condición nombra un eje o un valor que la configuración no declara (unknownAxis, unknownValue), :var nombra una variable que falta o no tiene valor para esta versión, un :::otherwise no sigue a ningún :::when, una condición es falsa en todas las variantes declaradas (neverShown), o el texto conservado remite a un id definido en texto que esta versión deja fuera (refToExcluded).",
+      "ca": "Una condició anomena un eix o un valor que la configuració no declara (unknownAxis, unknownValue), :var anomena una variable que falta o no té valor per a aquesta versió, un :::otherwise no segueix cap :::when, una condició és falsa en totes les variants declarades (neverShown), o el text conservat remet a un id definit en text que aquesta versió deixa fora (refToExcluded).",
+      "zh": "条件引用了配置中未声明的轴或值（unknownAxis、unknownValue），:var 引用的变量不存在或在此版本中没有值，:::otherwise 前面没有 :::when，条件在所有已声明的变体中都为假（neverShown），或保留的文本引用了此版本删去的文本中定义的 id（refToExcluded）。",
+      "ar": "يسمّي شرطٌ محورًا أو قيمة لا تصرّح بهما الإعدادات (unknownAxis وunknownValue)، أو يسمّي :var متغيرًا مفقودًا أو بلا قيمة لهذه النسخة، أو يأتي :::otherwise دون :::when قبله، أو يكون الشرط خاطئًا في كل المتغيرات المصرّح بها (neverShown)، أو يحيل النص المحفوظ إلى معرّف معرَّف في نص تحذفه هذه النسخة (refToExcluded).",
+      "ja": "条件が設定で宣言されていない軸や値を指している（unknownAxis、unknownValue）、:var が存在しない変数やこの版で値のない変数を指している、:::otherwise の前に :::when がない、条件が宣言されたすべてのバリアントで偽になる（neverShown）、残った本文がこの版で省かれた部分で定義された id を参照している（refToExcluded）。",
+      "pt": "Uma condição nomeia um eixo ou um valor que a configuração não declara (unknownAxis, unknownValue), :var nomeia uma variável que falta ou não tem valor nesta versão, um :::otherwise não segue nenhum :::when, uma condição é falsa em todas as variantes declaradas (neverShown), ou o texto mantido remete a um id definido em texto que esta versão deixa de fora (refToExcluded).",
+      "fr": "Une condition nomme un axe ou une valeur que la configuration ne déclare pas (unknownAxis, unknownValue), :var nomme une variable absente ou sans valeur pour cette version, un :::otherwise ne suit aucun :::when, une condition est fausse dans toutes les variantes déclarées (neverShown), ou le texte conservé renvoie à un id défini dans un passage que cette version écarte (refToExcluded).",
+      "de": "Eine Bedingung nennt eine Achse oder einen Wert, den die Konfiguration nicht deklariert (unknownAxis, unknownValue), :var nennt eine Variable, die fehlt oder für diese Fassung keinen Wert hat, ein :::otherwise folgt auf kein :::when, eine Bedingung ist in allen deklarierten Varianten falsch (neverShown), oder der behaltene Text verweist auf eine id aus Text, den diese Fassung weglässt (refToExcluded).",
+      "it": "Una condizione nomina un asse o un valore che la configurazione non dichiara (unknownAxis, unknownValue), :var nomina una variabile mancante o senza valore per questa versione, un :::otherwise non segue alcun :::when, una condizione è falsa in tutte le varianti dichiarate (neverShown), o il testo mantenuto rimanda a un id definito in un testo che questa versione esclude (refToExcluded).",
+      "el": "Μια συνθήκη ονομάζει άξονα ή τιμή που η διαμόρφωση δεν δηλώνει (unknownAxis, unknownValue), το :var ονομάζει μεταβλητή που λείπει ή δεν έχει τιμή για αυτή την εκδοχή, ένα :::otherwise δεν ακολουθεί κανένα :::when, μια συνθήκη είναι ψευδής σε όλες τις δηλωμένες παραλλαγές (neverShown), ή το κείμενο που μένει παραπέμπει σε id που ορίζεται σε κείμενο που αυτή η εκδοχή παραλείπει (refToExcluded).",
+      "ru": "Условие называет ось или значение, которых нет в конфигурации (unknownAxis, unknownValue), :var называет переменную, которой нет или у которой нет значения для этой версии, :::otherwise не следует ни за каким :::when, условие ложно во всех объявленных вариантах (neverShown), или оставшийся текст ссылается на id, определённый в тексте, который эта версия опускает (refToExcluded)."
+    },
+    "fix": {
+      "en": "Declare the axis or value under conditions.axes, give the variable a value (a $by entry for each value, or $default), move the :::otherwise right after its :::when, and make a reference to left-out text conditional too. postext check --all-variants reads every variant.",
+      "es": "Declara el eje o el valor en conditions.axes, da valor a la variable (una entrada $by por valor, o $default), coloca el :::otherwise justo después de su :::when y haz condicional también la referencia a un texto que queda fuera. postext check --all-variants lee todas las variantes.",
+      "ca": "Declara l'eix o el valor a conditions.axes, dona valor a la variable (una entrada $by per valor, o $default), posa el :::otherwise just després del seu :::when i fes condicional també la referència a un text que queda fora. postext check --all-variants llegeix totes les variants.",
+      "zh": "在 conditions.axes 中声明该轴或值，给变量赋值（每个值一个 $by 条目，或 $default），把 :::otherwise 紧接在它的 :::when 之后，并让指向被删文本的引用也带上条件。postext check --all-variants 会逐一读取所有变体。",
+      "ar": "صرّح بالمحور أو القيمة في conditions.axes، وأعطِ المتغير قيمة (إدخال $by لكل قيمة، أو $default)، وضع :::otherwise مباشرة بعد :::when الخاص به، واجعل الإحالة إلى نص محذوف مشروطة كذلك. يقرأ postext check --all-variants كل المتغيرات.",
+      "ja": "conditions.axes で軸や値を宣言し、変数に値を与え（値ごとの $by、または $default）、:::otherwise を対応する :::when の直後に置き、省かれる本文への参照も条件付きにする。postext check --all-variants はすべてのバリアントを読む。",
+      "pt": "Declare o eixo ou o valor em conditions.axes, dê valor à variável (uma entrada $by por valor, ou $default), coloque o :::otherwise logo depois do seu :::when e torne condicional também a referência a um texto que fica de fora. postext check --all-variants lê todas as variantes.",
+      "fr": "Déclarez l'axe ou la valeur dans conditions.axes, donnez une valeur à la variable (une entrée $by par valeur, ou $default), placez le :::otherwise juste après son :::when et rendez conditionnel le renvoi vers un passage écarté. postext check --all-variants lit chaque variante.",
+      "de": "Deklarieren Sie Achse oder Wert unter conditions.axes, geben Sie der Variablen einen Wert (ein $by-Eintrag je Wert oder $default), setzen Sie :::otherwise direkt hinter sein :::when und machen Sie den Verweis auf weggelassenen Text ebenfalls bedingt. postext check --all-variants liest jede Variante.",
+      "it": "Dichiara l'asse o il valore in conditions.axes, dai un valore alla variabile (una voce $by per valore, o $default), metti il :::otherwise subito dopo il suo :::when e rendi condizionale anche il rimando a un testo escluso. postext check --all-variants legge ogni variante.",
+      "el": "Δηλώστε τον άξονα ή την τιμή στο conditions.axes, δώστε τιμή στη μεταβλητή (μία καταχώριση $by ανά τιμή ή $default), βάλτε το :::otherwise αμέσως μετά το :::when του και κάντε υπό συνθήκη και την παραπομπή σε κείμενο που παραλείπεται. Το postext check --all-variants διαβάζει κάθε παραλλαγή.",
+      "ru": "Объявите ось или значение в conditions.axes, задайте переменной значение (запись $by для каждого значения или $default), поставьте :::otherwise сразу после его :::when и сделайте условной и ссылку на опущенный текст. postext check --all-variants проверяет каждый вариант."
+    },
+    "docs": {
+      "slug": "document-format-conditions",
+      "heading": {
+        "en": "Warnings",
+        "es": "Avisos",
+        "ca": "Avisos",
+        "zh": "警告",
+        "ar": "التحذيرات",
+        "ja": "警告",
+        "pt": "Avisos",
+        "fr": "Avertissements",
+        "de": "Warnungen",
+        "it": "Avvisi",
+        "el": "Προειδοποιήσεις",
+        "ru": "Предупреждения"
+      }
+    }
   }
 }
