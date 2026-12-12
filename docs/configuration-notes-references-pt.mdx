@@ -640,6 +640,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### Referências em JATS
+
+Quando o artigo é gerado em JATS XML (veja [Artigos de periódico e JATS](/pt/docs/journal-articles#referências)), cada obra da bibliografia vira uma `ref` e cada citação um `xref ref-type="bibr"` que aponta para ela. Uma `ref` guarda a obra em duas formas: `element-citation`, estruturada a partir dos dados da obra (`person-group`, `article-title`, `source`, `year`, `volume`, `fpage`, `pub-id pub-id-type="doi"`…), e `mixed-citation`, a entrada tal como o `citations.style` configurado a imprime. A opção `references` do gerador escolhe `both` (o padrão, que o SciELO exige), `element` ou `mixed`. Obras sem autor, título ou ano são relatadas como `referenceUnstructured`; complete os dados BibTeX ou CSL delas em vez do texto impresso.
+
 ## Links na edição impressa
 
 Em qualquer saída digital (canvas do Sandbox, PDF, HTML, EPUB, SCORM e Folio), um link `[texto](https://…)` funciona ao clique. No papel, porém, restaria apenas o texto — e o leitor não teria como descobrir para onde o link aponta. A propriedade `links` resolve isso definindo se e como a edição impressa revela a URL na página. Veja a sintaxe em [Formato do documento](/pt/docs/document-format-notes-references#links-na-edição-impressa). Desde o postext 1.65.

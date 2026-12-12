@@ -53,6 +53,23 @@ export function PlaceholderPicker({ onInsert, slotKind = 'header', extra = [] }:
     leader: labels.headerFooterPlaceholderLeader,
     boxText: labels.headerFooterPlaceholderBoxText,
     'boxText.1': labels.headerFooterPlaceholderBoxTextItem,
+    authors: labels.headerFooterPlaceholderArticleAuthors,
+    affiliations: labels.headerFooterPlaceholderArticleAffiliations,
+    correspondence: labels.headerFooterPlaceholderArticleCorrespondence,
+    doi: labels.headerFooterPlaceholderArticleDoi,
+    doiUrl: labels.headerFooterPlaceholderArticleDoiUrl,
+    journal: labels.headerFooterPlaceholderArticleJournal,
+    journalAbbrev: labels.headerFooterPlaceholderArticleJournalAbbrev,
+    volume: labels.headerFooterPlaceholderArticleVolume,
+    issue: labels.headerFooterPlaceholderArticleIssue,
+    pages: labels.headerFooterPlaceholderArticlePages,
+    citation: labels.headerFooterPlaceholderArticleCitation,
+    received: labels.headerFooterPlaceholderArticleReceived,
+    accepted: labels.headerFooterPlaceholderArticleAccepted,
+    published: labels.headerFooterPlaceholderArticlePublished,
+    license: labels.headerFooterPlaceholderArticleLicense,
+    keywords: labels.headerFooterPlaceholderArticleKeywords,
+    articleType: labels.headerFooterPlaceholderArticleArticleType,
   };
 
   // A box style's design (#1014) is laid out with the heading set, and

@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'en',
   lastUpdated: '2026-12-10',
   readingTime: '9 min',
-  order: 56,
+  order: 57,
   plainSummary: "If you already have a book or document in PDF, Word, PowerPoint, EPUB, HTML, or InDesign, you do not have to rebuild it by hand in Postext. You can install a small add-on called a skill into your AI coding agent so it handles most of the migration for you. The skill teaches the agent how to extract your text into clean Markdown and reconstruct the original layout rules. This guide walks through installing the skill, asking the agent to port a publication, and reviewing the finished pages. A five-minute tutorial video demonstrates the full workflow from start to finish.",
 };
 
@@ -196,6 +196,7 @@ A `.postext` bundle is not limited to the Sandbox. From your own application, th
 - **Licensing remains your decision.** The agent asks before copying images or fonts whose rights are unclear. Commercial or restricted fonts are flagged `redistributable: false` so exported bundles omit them.
 - **Typographic fidelity where it counts.** The target is an authentic match on grid, typography, openers, boxes, figure placement, and overall page flow (within one page per chapter)—not byte-for-byte identical line endings.
 - **A pipeline for a book kept in Git.** When the book lives in a repository, the agent ends the port with a CI workflow pinned to the version it checked the port with: `postext check --strict` on every push, the outputs built, and the pages a pull request changes posted on it (see [Continuous integration](/en/docs/integration-ci)).
+- **Journal articles as data.** A journal article, from a manuscript or a JATS file, is ported with its authors, affiliations, journal, DOI, dates and licence in the `article` front matter rather than typed into the title block, and checked with `postext jats --profile pmc` and `xmllint` against the JATS DTD before a deposit (see [Journal articles and JATS](/en/docs/journal-articles)).
 
 ## Where it lives
 

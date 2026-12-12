@@ -167,6 +167,8 @@ Six conteneurs sont disponibles dans le flux principal du texte, auxquels s’aj
   </tbody>
 </table>
 
+**Parties d’un article de revue.** Cinq autres conteneurs marquent les parties d’un article de revue : `:::abstract` (avec `lang` pour un résumé traduit et un `title` facultatif), `:::acknowledgments`, `:::data-availability`, `:::conflict` (la déclaration de conflit d’intérêts) et `:::supplementary` (avec `href`, `title`, `label` et `id`, qui désignent un fichier supplémentaire). Sur la page, leur contenu se compose comme le texte qui l’entoure ; le générateur JATS déplace chacun là où JATS le range (`abstract`, `ack`, une section de disponibilité des données, une note `coi-statement`, `supplementary-material`). Voir [Les parties de l’article](/fr/docs/journal-articles#les-parties-de-larticle).
+
 Les attributs de chaque conteneur et leurs options de mise en forme sont détaillés dans la [Configuration](/fr/docs/configuration), selon la même grammaire que les directives. Un bloc `:::callout` accepte notamment `type` (l’identifiant du style d’encadré — un type inconnu ou omis retombe sur le premier style), `title` (qui remplace le titre par défaut du style) ainsi que `span` (`column`, `page` ou `side`) et `placement` (`here`, `top`, `bottom` ou `fixed`) pour déroger localement à l’étendue et au placement du style :
 
 ```

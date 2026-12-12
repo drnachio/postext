@@ -1,0 +1,379 @@
+{/* docs/journal-articles-zh.mdx */}
+
+export const metadata = {
+  title: '期刊论文与JATS',
+  sidebarTitle: '期刊论文与JATS',
+  description: '用一份 Markdown 源稿出版期刊论文：article 前置元数据（带 ORCID iD 与 CRediT 角色的作者、带 ROR 标识的单位、期刊、DOI、日期、许可、资助）及其检查、标题区占位符、论文组成部分、PDF/EPUB/HTML 元数据，以及 JATS 1.4 写出器（Publishing、Archiving 与 Authoring 标签集，PMC 与 SciELO 规范，MathML 加 TeX，结构化参考文献）、PMC 与 MECA 打包和 Crossref 登记文件',
+  lang: 'zh',
+  lastUpdated: '2026-12-12',
+  readingTime: '14分钟',
+  order: 56,
+  plainSummary: "期刊需要的不只是一份排好版的 PDF：PubMed Central、SciELO 这样的知识库，以及 Crossref、Google Scholar 这样的索引服务，都把论文当作结构化数据来读取。在 Postext 中，你只需在论文 Markdown 的前置元数据里把论文描述一次：作者、单位、期刊、DOI、日期和许可。同一份数据会印出标题区，填入 PDF、EPUB 和 HTML 的元数据，并把论文写成期刊出版业通用的交换格式 JATS XML。Postext 还会检查各类标识符，把文件打包给 PubMed Central 或打成 MECA 包，并写出 Crossref 登记文件供你自行上传。",
+};
+
+# 期刊论文与JATS
+
+<strong>在前置元数据中把论文的元数据作为数据写一次。Postext 据此印出标题区，写入 PDF、EPUB 和 HTML，并把论文写成供 PubMed Central、SciELO、OJS 和 Crossref 使用的 JATS XML。</strong>
+
+期刊论文有两类读者。人读排好的页面；知识库、索引服务和文献管理软件读的是：谁写的、作者在哪里工作、哪本期刊发表、用哪个 DOI、采用什么许可。把作者和单位编号直接敲进某个设计元素，只照顾到第一类读者。前置元数据中的 `article` 键则同时服务两者：
+
+- **标题区**通过占位符（`{authors}`、`{affiliations}`、`{citation}`、`{doi}`…）把它印出来，单位编号自动算好；
+- **PDF** 把它写进 XMP（PRISM 字段、DOI、许可），**EPUB** 写进包元数据，**HTML** 写进 Google Scholar 与 Zotero 读取的 `citation_*` 标签；
+- **JATS 写出器**（`postext/jats`、`postext jats`）把整篇论文写成 JATS XML（ANSI/NISO Z39.96），为 PubMed Central 打包或打成 NISO MECA 包，并写出其 DOI 的 Crossref 登记文件。
+
+以上功能自 postext 1.126 起提供。
+
+## 论文前置元数据
+
+`article` 键写在论文第一章的 YAML 前置元数据中，与[文档格式 › 前置元数据](/zh/docs/document-format#前置元数据)介绍的普通键（`title`、`author`…）并列。一篇论文通常只有一章；若分成多章，以第一章的前置元数据为准。
+
+```yaml
+---
+title: Leaf wetness and spore release in a terraced olive grove
+article:
+  type: research-article
+  shortTitle: Leaf wetness and spore release
+  journal:
+    title: Journal of Mediterranean Field Ecology
+    abbrev: J Mediterr Field Ecol
+    issn: { print: 2049-3630, electronic: 1932-6203 }
+    publisher: Example Field Press
+    ids: { publisher-id: jmfe }
+  volume: 12
+  issue: 3
+  fpage: 181
+  lpage: 190
+  doi: 10.5555/jmfe.2026.0181
+  dates: { received: 2026-01-14, revised: 2026-03-02, accepted: 2026-03-20, published: 2026-04-08 }
+  license: { type: CC-BY-4.0 }
+  copyright: { holder: The Authors, year: 2026 }
+  keywords: [leaf wetness, spore dispersal, olive, microclimate]
+  subjects: [Research Article]
+  funding:
+    - { funder: Agencia Estatal de Investigación, funderId: 10.13039/501100011033, award: PID2023-0001, recipients: [1] }
+  authors:
+    - name: { given: Ana, family: Ruiz }
+      orcid: 0000-0002-1825-0097
+      affiliations: [a1]
+      corresponding: true
+      email: ana.ruiz@example.org
+      roles: [conceptualization, methodology, writing-original-draft]
+    - name: { given: Luis, family: Pérez }
+      orcid: 0000-0001-5109-3700
+      affiliations: [a1, a2]
+      roles: [investigation, data-curation, formal-analysis]
+    - name: { given: Marta, family: Gil }
+      orcid: 0000-0002-1694-233X
+      affiliations: [a2]
+      roles: [supervision, writing-review-editing, funding-acquisition]
+  affiliations:
+    - { id: a1, department: Department of Plant Biology, institution: Institute of Agroecology, city: Granada, country: ES, ror: https://ror.org/05xmpl123 }
+    - { id: a2, institution: Coastal Climate Laboratory, city: Lisbon, country: PT }
+  translations:
+    es: { title: Humectación foliar y liberación de esporas en un olivar en terrazas }
+---
+```
+
+读取时，结构上宽松，标识符上严格。姓名可以写成一个字符串（`name: Ana Ruiz`，在最后一个空格处拆分；或 `Ruiz, Ana`），也可以写成 `{ given, family, suffix }`；只有一位作者时可以写成映射而不是列表；`roles` 和 `keywords` 接受列表或逗号分隔的字符串；`journal` 可以只写刊名，`license` 可以只写标识或网址。未加引号的 YAML 日期和数字按文本读取。
+
+<table>
+  <thead>
+    <tr><th>字段</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td>JATS 的 <code>article-type</code>：<code>research-article</code>（默认）、<code>review-article</code>、<code>case-report</code>、<code>editorial</code>、<code>letter</code>…</td></tr>
+    <tr><td><code>title</code>、<code>subtitle</code>、<code>shortTitle</code></td><td>论文的标题和副标题（默认取普通的 <code>title</code> 与 <code>subtitle</code> 键），以及简短的书眉标题。</td></tr>
+    <tr><td><code>journal</code></td><td><code>title</code>、<code>abbrev</code>（刊名缩写）、<code>issn</code>（<code>print</code> 与 <code>electronic</code>，或只写一个字符串表示印刷版）、<code>publisher</code> 和 <code>ids</code>（按类型列出的期刊标识：<code>nlm-ta</code>、<code>publisher-id</code>…）。</td></tr>
+    <tr><td><code>volume</code>、<code>issue</code>、<code>fpage</code>、<code>lpage</code></td><td>论文在期刊中的位置。</td></tr>
+    <tr><td><code>elocation</code></td><td>论文编号，用于不编页码的期刊。</td></tr>
+    <tr><td><code>doi</code>、<code>publisherId</code></td><td>DOI（裸写、带 <code>doi:</code> 前缀或 doi.org 网址均可；默认取普通的 <code>doi</code> 键），以及出版者自己的标识。</td></tr>
+    <tr><td><code>dates</code></td><td><code>received</code>、<code>revised</code>、<code>accepted</code>、<code>published</code>（默认取普通的 <code>publishDate</code>）和 <code>epub</code>（网络优先发表），写成 ISO 日期：<code>YYYY</code>、<code>YYYY-MM</code> 或 <code>YYYY-MM-DD</code>。</td></tr>
+    <tr><td><code>license</code></td><td><code>type</code>（SPDX 风格的标识，如 <code>CC-BY-4.0</code> 或 <code>CC0-1.0</code>）、<code>url</code> 和 <code>statement</code>。知识共享许可的标识会自动补上对应网址。</td></tr>
+    <tr><td><code>copyright</code></td><td><code>holder</code>、<code>year</code> 和 <code>statement</code>，或只写一句声明字符串。</td></tr>
+    <tr><td><code>keywords</code>、<code>subjects</code></td><td>作者关键词（默认取普通的 <code>keywords</code>），以及 JATS 放在 <code>subj-group</code> 中的主题词。</td></tr>
+    <tr><td><code>abstract</code></td><td>纯文本摘要（默认取普通的 <code>abstract</code> 或 <code>description</code>）。正文中的 <code>:::abstract</code> 块优先。</td></tr>
+    <tr><td><code>funding</code></td><td>由 <code>funder</code>、<code>funderId</code>（Funder Registry 的 DOI 或 ROR 标识）、<code>award</code> 和 <code>recipients</code>（从 1 起的作者序号，或作者标识）组成的列表。</td></tr>
+    <tr><td><code>authors</code></td><td>由 <code>name</code>、<code>orcid</code>、<code>affiliations</code>（单位标识）、<code>corresponding</code>、<code>email</code>、<code>roles</code>（CRediT）、<code>equalContrib</code> 组成的列表，团体作者用 <code>collab</code>。省略时，作者姓名取自普通的 <code>author</code> 键。</td></tr>
+    <tr><td><code>affiliations</code></td><td>由 <code>id</code>、<code>department</code>、<code>institution</code>、<code>city</code>、<code>country</code>（ISO 3166 代码如 <code>ES</code>，或国名）、<code>ror</code> 组成的列表，或用 <code>text</code> 写出整行。纯字符串表示按位置编号的单位。</td></tr>
+    <tr><td><code>lang</code></td><td>论文的语言（BCP 47）；默认取文档语言。</td></tr>
+    <tr><td><code>translations</code></td><td>按语言给出的译文 <code>title</code>、<code>abstract</code> 和 <code>keywords</code>：<code>es: &#123; title: … &#125;</code>。</td></tr>
+  </tbody>
+</table>
+
+CRediT 角色即[贡献者角色分类法](https://credit.niso.org)中的十四种，用短横线连接的小写形式书写：`conceptualization`、`data-curation`、`formal-analysis`、`funding-acquisition`、`investigation`、`methodology`、`project-administration`、`resources`、`software`、`supervision`、`validation`、`visualization`、`writing-original-draft` 和 `writing-review-editing`。空格、下划线和大写字母都能容忍（`Writing – review & editing` 读作 `writing-review-editing`）。
+
+### 检查与警告
+
+读取前置元数据时会逐一检查每个标识符。发现问题不会中断排版，而是作为 `articleMetadata` 内容警告报告出来，出现在 `postext check` 和沙盒的警告中，并指向前置元数据里的那个值：
+
+<table>
+  <thead>
+    <tr><th>代码</th><th>问题</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>orcid</code></td><td>ORCID iD 不是分成四组的 16 位数字，或校验位（ISO 7064 Mod 11-2）不符。orcid.org 网址可以接受。</td></tr>
+    <tr><td><code>doi</code></td><td>DOI 不符合 <code>10.prefix/suffix</code> 形式。</td></tr>
+    <tr><td><code>creditRole</code></td><td>CRediT 中没有的角色。</td></tr>
+    <tr><td><code>affiliationUndeclared</code></td><td>作者引用的单位标识在 <code>affiliations</code> 中没有声明。</td></tr>
+    <tr><td><code>date</code></td><td>日期不是 ISO 格式（<code>YYYY-MM-DD</code>、<code>YYYY-MM</code> 或 <code>YYYY</code>）。</td></tr>
+    <tr><td><code>issn</code></td><td>ISSN 不符合 <code>NNNN-NNNC</code> 形式，或校验位不符。</td></tr>
+    <tr><td><code>email</code></td><td>不是有效的电子邮件地址。</td></tr>
+    <tr><td><code>ror</code></td><td>ROR 标识不是 <code>https://ror.org/…</code> 网址。</td></tr>
+    <tr><td><code>shape</code></td><td><code>article</code> 不是映射、某位作者既无姓名也无 <code>collab</code>，或期刊没有刊名。</td></tr>
+  </tbody>
+</table>
+
+在代码中，`postext` 的 `readArticle(frontMatter)` 返回 `{ article, issues }`：补全了全部默认值的论文数据，以及找到的问题。
+
+## 标题区
+
+十七个占位符可以在书眉、标题与章首设计、篇名页设计和模板页中印出论文信息，凡是 `{title}` 能用的地方都能用（见[文本元素](/zh/docs/configuration-headers-footers#文本元素)）。论文没有给出的值不印任何内容。
+
+<table>
+  <thead>
+    <tr><th>占位符</th><th>印出</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#123;authors&#125;</code></td><td>按顺序列出作者；单位有两个或以上时，每位作者后跟上标单位编号，通讯作者加星号：<em>Ana Ruiz¹*, Luis Pérez¹,², Marta Gil²</em>。</td></tr>
+    <tr><td><code>&#123;affiliations&#125;</code></td><td>各单位，按作者引用的先后编号：<em>¹ Department of Plant Biology, Institute of Agroecology, Granada, ES · ² …</em></td></tr>
+    <tr><td><code>&#123;correspondence&#125;</code></td><td>通讯作者及其电子邮件地址。</td></tr>
+    <tr><td><code>&#123;doi&#125;</code>、<code>&#123;doiUrl&#125;</code></td><td>DOI，以及它的 <code>https://doi.org/</code> 网址。</td></tr>
+    <tr><td><code>&#123;journal&#125;</code>、<code>&#123;journalAbbrev&#125;</code></td><td>刊名，以及刊名缩写（没有缩写时取刊名）。</td></tr>
+    <tr><td><code>&#123;volume&#125;</code>、<code>&#123;issue&#125;</code>、<code>&#123;pages&#125;</code></td><td>卷、期，以及页码范围（<em>181–190</em>）或论文编号。</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>引用行：<em>J Mediterr Field Ecol 12(3): 181–190</em>。</td></tr>
+    <tr><td><code>&#123;received&#125;</code>、<code>&#123;accepted&#125;</code>、<code>&#123;published&#125;</code></td><td>各个日期，与 <code>&#123;publishDate&#125;</code> 一样按文档语言书写。</td></tr>
+    <tr><td><code>&#123;license&#125;</code></td><td>许可声明；没有声明时取许可标识，再没有则取网址。</td></tr>
+    <tr><td><code>&#123;keywords&#125;</code></td><td>关键词，以逗号分隔。</td></tr>
+    <tr><td><code>&#123;articleType&#125;</code></td><td>原样写出的论文类型（<code>research-article</code>）。</td></tr>
+  </tbody>
+</table>
+
+单位编号使用 Unicode 上标数字，大多数正文字体都带有这些字符；缺少它们的字体会从文档的符号字体借用。下例中，论文的 H1 以一条色带开头，依次印出期刊行、标题、作者、单位和日期：
+
+```json
+{
+  "kind": "text", "id": "journal", "content": "{citation} · {doiUrl}",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "container", "edge": "top" }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "title", "content": "{titleText}", "overflow": "wrap",
+  "fontSize": { "value": 20, "unit": "pt" }, "fontWeight": 700,
+  "placement": { "anchor": { "to": "#journal", "edge": "below" }, "offset": { "y": { "value": 14, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "authors", "content": "{authors}", "overflow": "wrap",
+  "fontSize": { "value": 11, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 8, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "affiliations", "content": "{affiliations}", "overflow": "wrap",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "#authors", "edge": "below" }, "offset": { "y": { "value": 4, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "dates", "content": "Received {received} · Accepted {accepted} · Published {published}",
+  "fontSize": { "value": 7.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#affiliations", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
+
+这些元素放在 H1 级别或某个标题样式的 `advancedDesign.slot.elements` 中（见[通栏与高级设计](/zh/docs/configuration-headings#通栏与高级设计)）；页脚也可以用同样的方式带上 `{citation}` 和 `{pageNumber}`。“Received”“Accepted”“Published”这几个词与“Chapter”一样，是设计中的简短标签；姓名、地点和日期都留在前置元数据中，因此改正一个单位或换一个新的 DOI，所有显示它的地方都会重新印出。
+
+## 论文的组成部分
+
+五种容器用来标出期刊与正文分开存放的部分：
+
+```md
+:::abstract
+Leaf wetness controls when fungal spores leave their lesions. …
+:::
+
+:::abstract{lang=es}
+La humectación foliar decide cuándo salen las esporas. …
+:::
+
+:::acknowledgments
+We thank the growers of the cooperative for access to their terraces.
+:::
+
+:::data-availability
+The sensor logs are available from the corresponding author.
+:::
+
+:::conflict
+The authors declare no competing interests.
+:::
+
+:::supplementary{href="supplement-s1.csv" title="Table S1"}
+Hourly sensor readings for both seasons.
+:::
+```
+
+在页面上，它们和周围的正文排法相同，不带自己的标签：期刊把它们印在哪里，你就把它们放在哪里。在 JATS 中，每一部分会移到该格式存放它的位置：摘要移到前部（`abstract`；由 `lang` 指定另一种语言时为 `trans-abstract`；`title` 属性为它加上标题）；致谢移到后部的 `ack`（也能识别 `:::acknowledgements`）；数据可用性声明移到 `sec sec-type="data-availability"`；利益冲突声明移到作者注释中的 `fn fn-type="coi-statement"`；补充材料移到 `supplementary-material`，带上 `href`（或 `src`）指定的文件及其 `title`、`label` 和 `id`。JATS 写出器用论文的语言为后部各节加标题。
+
+各节成为 `sec` 元素，标题作为 `title`。用标题属性为某一节指定 JATS 类型和标识：`## Methods {#sec-methods sec-type=methods}`。
+
+## PDF、EPUB与HTML
+
+即使不生成 JATS 文件，同一份元数据也会进入其他输出：
+
+- **PDF**：当 PDF 声明了 PDF/A 目标时，其 XMP 包含作者、作为标识符的 DOI、摘要、关键词、期刊的出版者、作为版权信息的许可及其网址（`xmpRights:WebStatement`），以及索引服务读取的 PRISM 字段：`prism:doi`、`prism:url`、`prism:publicationName`、`prism:issn`、`prism:eIssn`、`prism:volume`、`prism:number`、`prism:startingPage`、`prism:endingPage`（论文编号时为 `prism:pageRange`）和 `prism:aggregationType`。已设置的普通前置元数据键保留自己的值。见[归档PDF（PDF/A）](/zh/docs/configuration-pdf-output#归档pdfpdfa)。
+- **EPUB**：命令行 `epub` 命令和沙盒生成的包元数据从论文中取作者；在普通键没有给出的地方，还会取作为标识符的 DOI、出版日期、许可、摘要、关键词和出版者。
+- **HTML**：整书 HTML 页面（`renderHtmlBook`、`postext html`）写出 Highwire Press 的 `<meta name="citation_*">` 标签，供 Google Scholar、Zotero 等索引工具读取：标题、每位作者及其单位、ORCID 与电子邮件、刊名与缩写、出版者、ISSN、卷、期、页码、DOI、出版日期与网络发表日期、关键词和语言。PDF 与页面一同发布时，向 `renderHtmlBook` 传入 `pdfUrl`，以写出 `citation_pdf_url`。
+
+## JATS XML
+
+JATS（Journal Article Tag Suite，ANSI/NISO Z39.96）是期刊之间交换论文所用的 XML。`postext/jats` 根据论文的 Markdown、资源和 `article` 前置元数据写出论文：前部是期刊与论文元数据，正文部分是各节、段落、列表、引文块、代码、脚注、图、表和公式，末尾是致谢、参考文献表和后部各节。整个过程不联网。
+
+### 标签集与版本
+
+<table>
+  <thead>
+    <tr><th>设置</th><th>取值</th><th>默认</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tagSet</code></td><td><code>publishing</code>（Journal Publishing，“蓝色”标签集，PubMed Central 和大多数期刊采用）、<code>archiving</code>（Archiving and Interchange，“绿色”，约束最宽松）、<code>authoring</code>（Article Authoring，“南瓜色”，用于投稿中的稿件）</td><td><code>publishing</code></td></tr>
+    <tr><td><code>version</code></td><td><code>1.4</code>（2024 年 10 月）或 <code>1.3</code>，均搭配 MathML 3 DTD</td><td><code>1.4</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>none</code>、<code>pmc</code>（另加 PubMed Central 的规则）、<code>scielo</code>（另加 SciELO PS 的规则）</td><td><code>none</code></td></tr>
+    <tr><td><code>math</code></td><td><code>mathml+tex</code>、<code>mathml</code>、<code>tex</code></td><td><code>mathml+tex</code></td></tr>
+    <tr><td><code>references</code></td><td><code>both</code>、<code>element</code>、<code>mixed</code></td><td><code>both</code></td></tr>
+    <tr><td><code>figureFormat</code></td><td><code>original</code>、<code>png</code>、<code>tiff</code></td><td><code>original</code></td></tr>
+    <tr><td><code>assetDir</code></td><td>图片的 <code>xlink:href</code> 所指的文件夹</td><td>XML 旁边</td></tr>
+  </tbody>
+</table>
+
+文件以 NLM 发布的该标签集文档类型声明开头，验证工具据此找到 DTD。Publishing 标签集要求期刊带有 ISSN（否则报 `missingIssn`）；Authoring 标签集要求有摘要（`missingAbstract`），没有期刊元数据，并且由于它的后部只容纳参考文献，数据可用性、补充材料和利益冲突声明都作为正文末尾的节保留。
+
+### JATS中的前置元数据
+
+`journal-meta` 包含期刊的标识、刊名、缩写、ISSN 和出版者。`article-meta` 包含 DOI 与出版者标识、主题、标题及其译文、以 `contrib` 表示的作者（带 `contrib-id contrib-id-type="orcid"`）、以 `role vocab="credit"` 表示并附术语网址的 CRediT 角色、通讯作者的电子邮件与同等贡献标记、以 `aff` 表示并带 `institution-wrap` 和 ROR 标识的单位、以 `pub-date` 和 `history` 表示的日期、卷、期以及页码或 `elocation-id`、含版权与许可的 `permissions`、摘要、关键词，以及列出各项资助及其获得者的 `funding-group`。
+
+### 公式
+
+使用 `mathml+tex` 时，每个公式写成 `inline-formula` 或 `disp-formula`，其中的 `<alternatives>` 同时包含 MathML（`mml:math`，带标识）和 TeX 源码（`tex-math`），这正是 PubMed Central 的要求。带编号的行间公式保留它的 `label`，`\eqref` 则变成指向它的 `xref`。`mathml` 只写 MathML，`tex` 只写 TeX。MathML 由数学引擎生成；引擎无法启动时，公式只写成 TeX，写出器报 `mathUnavailable` 警告；引擎读不懂的公式保留为 TeX，并报 `mathTexOnly` 警告。
+
+### 参考文献
+
+引文变成 `xref ref-type="bibr"`，论文引用的文献变成 `ref-list` 中的 `ref` 条目。每个 `ref` 可以容纳文献的两种形式：
+
+- **`element-citation`**，结构化形式：`person-group`、`article-title`、`source`、`year`、`volume`、`issue`、`fpage`、`lpage`、`publisher-name`、`pub-id pub-id-type="doi"`…，根据文献数据（`:::references` 中的 BibTeX、CSL-JSON 或 CSL-YAML）写出；
+- **`mixed-citation`**，按书中引文样式印出的条目，带有其标点和斜体。
+
+`both`（默认）两种都写，这是 SciELO 的要求；`element` 只写结构化形式；`mixed` 只写印刷形式。缺少作者、标题或年份的文献报为 `referenceUnstructured`。印刷形式需要引文引擎（`postext-citeproc`）；没有它时，写出器报 `citationsUnformatted` 警告，并根据数据写出一条朴素的参考文献。见[引用](/zh/docs/configuration-notes-references#引用)。
+
+### 图、表与文件
+
+图片资源变成 `fig`，带有 `label`（*Figure 2*，与书中编号一致）、`caption`、`alt-text`、作为 `attrib` 的注释，以及指向其文件的 `graphic`；表格资源变成 `table-wrap`，内含 XHTML 表格、题注、替代文字，注释写成 `table-wrap-foot`。指向图、表、节或公式的 `:ref` 变成相应类型的 `xref`。图表（diagram）和乐谱写成源文本，并报 `resourceUnsupported` 警告：要得到图形，请把它们导出为图片。
+
+图片文件写在 XML 旁边，路径与其中的 `xlink:href` 一致（设置了 `assetDir` 时写在该文件夹下）。`figureFormat: 'png'` 或 `'tiff'` 把每张图片绘制为该格式（命令行以 300 dpi 绘制 SVG）；`original` 保留书中原有的文件。PubMed Central 不接受 SVG，因此除非另行指定，`pmc` 规范会写出 PNG。无法绘制的图片保留原格式并报 `figureFormatKept` 警告，缺少文件的图报为 `figureMissing`。
+
+## 检查
+
+写出器生成的每个文件都会根据其 XML 再检查一遍，因此其他工具写出的 JATS 文件也可以用 `jatsChecks(xml, profile)` 以同样方式检查：
+
+<table>
+  <thead>
+    <tr><th>代码</th><th>报告内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>xmlInvalid</code></td><td>XML 格式不良、同一标识出现两次，或 <code>xref</code> 指向无人使用的标识。</td></tr>
+    <tr><td><code>missingAltText</code></td><td>图形缺少 <code>alt-text</code>。</td></tr>
+    <tr><td><code>mathTexOnly</code>、<code>mathUnavailable</code></td><td>公式只写成 TeX，没有 MathML。</td></tr>
+    <tr><td><code>referenceUnstructured</code>、<code>citationsUnformatted</code></td><td>参考文献缺少完整的 <code>element-citation</code>；在没有引文引擎的情况下写出 mixed citation。</td></tr>
+    <tr><td><code>refUnresolved</code></td><td><code>:ref</code> 指向论文中不存在的标识，已写成文本。</td></tr>
+    <tr><td><code>figureMissing</code>、<code>figureFormatKept</code>、<code>resourceUnsupported</code>、<code>blockUnsupported</code></td><td>缺少文件的图、保留原格式的图片、没有 JATS 形式的资源或块（乐谱、漫画页）。</td></tr>
+    <tr><td><code>noArticleMetadata</code>、<code>articleMetadata</code></td><td>没有 <code>article</code> 键（前部仅根据 <code>title</code> 和 <code>author</code> 写出），或其中有问题（见<a href="#检查与警告">检查与警告</a>）。</td></tr>
+    <tr><td><code>missingTitle</code>、<code>missingIssn</code>、<code>missingAbstract</code></td><td>标签集要求而论文未提供的内容。</td></tr>
+    <tr><td><code>pmcRule</code></td><td>使用 <code>pmc</code> 规范时：缺少 <code>article-type</code>、缺少 <code>pub-date</code>、缺少许可、缺少 DOI、图形不是 TIFF、JPEG、PNG 或 EPS、单位没有国家、贡献者缺少姓和名、期刊没有 ISSN。</td></tr>
+    <tr><td><code>scieloRule</code></td><td>使用 <code>scielo</code> 规范时：单位缺少原文、机构名称或带 ISO 代码的国家；参考文献没有同时包含 <code>mixed-citation</code> 和 <code>element-citation</code>。</td></tr>
+  </tbody>
+</table>
+
+PMC 和 SciELO 规则只是这些服务所查内容的一部分，即排版者可能出错的那些。它们不能取代 DTD 验证或 PubMed Central 自己的检查工具（见[提交前的验证](#提交前的验证)）。
+
+## 打包与Crossref登记
+
+`jatsPackage(result, { kind, name, pdf })` 把论文打成一个 zip：
+
+- **`zip`**：XML 及其图片，放在 XML 所指的路径上。
+- **`pmc`**：PubMed Central 的扁平包：`name.xml`、`name.pdf` 和图片并排放置，XML 中的图片引用改写为纯文件名。
+- **`meca`**：NISO MECA 包：`manifest.xml` 按角色（论文元数据、稿件、图）列出每一项，文件放在 `content/` 下。
+
+每个条目都带有同一个固定日期，因此同一篇论文总是得到相同的字节。
+
+`crossrefDeposit(article, options)` 写出论文 DOI 的 Crossref 登记文件（schema 5.3.1）：期刊、期号和论文，包括其标题、带 ORCID iD 的作者和带 ROR 标识的单位、作为 `jats:abstract` 的摘要、日期、页码、资助（`fr:program`）、许可（`ai:program`）、DOI 及其落地页，以及参考文献。它需要登记者的名称和电子邮件、注册机构（registrant）和落地页网址（`resourceUrl`）。Postext 不登记任何内容：请用你自己的凭据，通过 Crossref 的网页登记表单或登记 API 自行上传该文件。
+
+## 从代码调用
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import 'postext-citeproc/register'; // the printed form of each reference
+import { jatsDocument, jatsPackage, crossrefDeposit } from 'postext/jats';
+
+const markdown = await readFile('article.md', 'utf8');
+const result = await jatsDocument({
+  chapters: [{ id: 'article', markdown }],
+  config,                                   // the book's PostextConfig
+  resources,                                // its Resource[]
+  resourceBytes: (fileId) => files.get(fileId),
+  jats: { tagSet: 'publishing', version: '1.4', profile: 'pmc', figureFormat: 'png' },
+});
+
+for (const w of result.warnings) console.warn(w.code, w.message, w.path ?? '');
+await writeFile('article.xml', result.xml);
+for (const asset of result.assets) await writeFile(asset.path, asset.bytes);
+
+await writeFile('article.zip', jatsPackage(result, { kind: 'pmc', name: 'jmfe-2026-0181', pdf: pdfBytes }));
+await writeFile('deposit.xml', crossrefDeposit(result.article, {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  resourceUrl: 'https://journal.example.org/articles/0181',
+  references: result.references,
+  abstract: result.abstract,
+}));
+```
+
+`jatsDocument(options)` 返回 `{ xml, assets, warnings, article, references, abstract, settings }`。`assets` 包含每张图片的路径、字节和媒体类型。`article` 是读取到的元数据，`references` 是以 CSL-JSON 表示的被引文献，`abstract` 是摘要各段的纯文本（Crossref 登记文件需要这种形式），`settings` 是补全默认值后的设置。要把 SVG 或 JPEG 文件写成 PNG 或 TIFF，请传入 `rasterize(bytes, format, width?, height?)`，它返回 RGBA 像素；不传时文件保持原样。`jatsChecks(xml, profile)` 可检查任意 JATS 文件，`jatsDoctype(tagSet, version)` 返回某个标签集 DTD 的公共标识符和系统标识符。
+
+## 从命令行调用
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" \
+  --depositor-email doi@example.org --registrant "Example Field Press"
+postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc
+```
+
+`postext jats` 接受 `--tag-set`、`--jats-version`、`--profile`、`--math`、`--references`、`--figures` 和 `--package`，用 `--with-pdf` 附上排好版的 PDF，用 `--crossref FILE` 写出 Crossref 登记文件。`postext build` 用 `--jats FILE` 在其他输出旁写出 JATS，选项相同，只是加上 `--jats-` 前缀。写出器的每条警告都报为 `jats.<code>`。见[命令行 › jats](/zh/docs/command-line#jats)。
+
+在沙盒中：
+
+- 正文面板标题栏中的<strong>文章元数据…</strong>用表单编辑当前章前置元数据中的 `article` 块：期刊、期号与页码、DOI、日期、许可、版权、关键词、摘要、作者（输入时即检查 ORCID iD，另有邮箱、通讯作者、所属机构、CRediT 角色）、带 ROR 标识的所属机构，以及资助。所有字段都有效后才能<strong>保存</strong>；保存时只写回 `article:` 块，作为一步撤销。前置元数据有 YAML 错误时，表单不会打开。
+- 书库面板中书籍 ⋯ 菜单里的<strong>导出 JATS…</strong>根据书的正文和第一章的文章元数据写出文件。可选择版本、标签集、JATS 版本、规范（无、PMC 或 SciELO）、公式、参考文献和图片，以及输出：JATS XML（`.xml` 文件，或带图片的 `.zip`）、附 PDF 的 PMC 包、MECA 包，或 Crossref 注册 XML。Crossref 注册需要文章的 DOI，并要求填写注册者名称和邮箱、注册机构以及文章页面 URL，沙盒会为每本书记住这些信息。<strong>检查并生成</strong>运行[检查](#检查)，并按组列出警告（XML 结构、文章元数据、PMC 规则、SciELO 规则、图片和表格、参考文献、公式）；<strong>下载</strong>是单独的一步，任何警告都不会阻止下载。对于 PMC，选择<strong>保持原格式</strong>的图片会以 PNG 发送。
+
+智能体可用 `sandbox_export` 加 `format: "jats"` 完成同样的操作（见 [WebMCP](/zh/docs/webmcp)）。
+
+## 提交前的验证
+
+Postext 自己的检查能发现写出器可能出错的地方，但登记和收录服务会用它们自己的工具验证。发送文件之前：
+
+1. **按 DTD 验证**。从 [NLM JATS 网站](https://jats.nlm.nih.gov)下载带 MathML 3 的标签集 DTD（例如 Journal Publishing 1.4 的 zip），然后运行 libxml2 自带的 `xmllint`：
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" article.xml
+   ```
+
+   没有输出即表示文件有效。Postext 自己的测试就是这样，在每个标签集和两个版本下验证一篇测试论文。
+2. **运行 PubMed Central 的 Style Checker**，用于向 PMC 提交。它是一项在线服务（旁边还有 Article Previewer）：上传 XML，阅读报告，修改后重复。Postext 不会运行它。
+3. **对于 SciELO**，用你所在期刊协调机构使用的 SciELO PS 工具检查文件。
+4. **对于 Crossref**，上传时登记表单会报告 schema 错误；修改后重新上传。
+
+## 局限
+
+- **仅限论文**。JATS 面向图书的姊妹标准 BITS 目前还不能写出。
+- **不联网**。Postext 不向任何地方提交，也不获取任何内容；各服务的检查工具在它们自己的网站上运行。
+- **图号跟随书中编号**。图或表的 `label` 是书中印出的编号，来自其资源类型的 `numberingTemplate`。默认按章编号（*Figure 1.2*）；对于论文，把图和表类型设为 `numberingTemplate: '{n}'` 并配合 `resetOn: 'never'`，印刷版和 JATS 中便都得到 *Figure 1, 2, 3*（见[编号与引用](/zh/docs/configuration-resources#编号与引用)）。
+- **部分内容没有 JATS 形式**：图表和乐谱写成源文本，漫画页和正文中的乐谱则被略去，每种情况都会给出警告。

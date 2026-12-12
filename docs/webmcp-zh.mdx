@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'zh',
   lastUpdated: '2026-12-10',
   readingTime: '9分钟',
-  order: 58,
+  order: 59,
   plainSummary: "想让 AI 助手直接在浏览器沙盒里帮你处理整本书吗？只要打开沙盒，页面就会自动把一整套工具交给助手，让它能查看任意一页、调整版面设计、修改正文、添加图片和表格、排查排版警告并导出成品。你只需用日常语言说出想法——例如“把正文字号稍微放大一点，同时把全书控制在 40 页以内”——助手就会调用这些工具反复验证并把结果展示给你看。所有数据都留在你自己的浏览器本地。本页将说明如何连接助手、它能承担哪些任务，以及每个工具的调用方式。",
 };
 
@@ -434,12 +434,13 @@ await browser.close();
 ### 书、文件和Word
 
 - **打开与保存书籍**：`sandbox_list_books` 列出内置示例书与你的本地项目；`sandbox_open_book` 打开指定书籍（如 `{ "kind": "sample", "id": "postext-guide", "language": "es" }`）；`sandbox_save_book` 传 `action: "copy_current"` 把当前书另存为你的个人项目，传 `new_blank` 则新建一本空白书。在已有项目中，`add_language` 配合 `language`（如 `"fr"`、`"zh-Hant"`）会把当前语言版本复制为新语言版本并打开它；`rename` 加上 `thisLanguageOnly: true` 仅重命名当前语言版本；`set_cover` 和 `remove_cover` 则用来设置或移除封面。
-- **导出成品**：`sandbox_export` 支持导出 `pdf`、`epub`、`postext`、`docx`、`idml`、`markdown` 或 `config`。默认通过浏览器下载；如果加上 `deliver: "data"`，PDF、EPUB、Word 或 IDML 文件会以 base64 字符串直接返回给智能体。导出 `idml` 时，`idmlLines`（`keep` 或 `reflow`）、`idmlSpreads`（`facing` 或 `single`）、`idmlImages`（`embed` 或 `link`）与 `idmlFonts` 对应导出弹窗中的各项设置（若选择链接图片或字体，输出结果为 `.zip` 压缩包）。导出 `docx` 时，`variant` 可选 `formatted`（默认：可编辑文档，套用全书版式并嵌入字体）或 `semantic`（纯结构内容，使用朴素 Word 样式）：
+- **导出成品**：`sandbox_export` 支持导出 `pdf`、`epub`、`postext`、`docx`、`idml`、`jats`、`markdown` 或 `config`。默认通过浏览器下载；如果加上 `deliver: "data"`，PDF、EPUB、Word 或 IDML 文件会以 base64 字符串直接返回给智能体。导出 `idml` 时，`idmlLines`（`keep` 或 `reflow`）、`idmlSpreads`（`facing` 或 `single`）、`idmlImages`（`embed` 或 `link`）与 `idmlFonts` 对应导出弹窗中的各项设置（若选择链接图片或字体，输出结果为 `.zip` 压缩包）。导出 `docx` 时，`variant` 可选 `formatted`（默认：可编辑文档，套用全书版式并嵌入字体）或 `semantic`（纯结构内容，使用朴素 Word 样式）：
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
+- **导出 JATS**：`format: "jats"` 把书写成期刊论文，与书库面板的<strong>导出 JATS…</strong>相同。`jats` 对象携带对话框的选项，省略的项取对话框默认值：`output`（`xml`、`pmc`、`meca` 或 `crossref`）、`tagSet`、`version`、`profile`、`math`、`references`、`figures`，以及 `crossref`（`depositorName`、`depositorEmail`、`registrant`、`resourceUrl`），`output: "crossref"` 时必填。响应在 `jatsWarnings` 中列出检查发现的警告（见[期刊论文与JATS](/zh/docs/journal-articles)）。
 - **从书库面板直接导出项目**：向 `sandbox_export` 传入 `format`（`pdf`、`epub` 或 `html`）以及 `book: { "kind": "project", "id": "…", "language": "en" }`，即可像点击书库列表里的 **下载为 …** 一样，在后台独立排出指定项目的整本书并导出，而不会打断屏幕上正在编辑的书（屏幕上的书会先保存并保持原样）；不传 `book` 的 `html` 导出则针对当前屏幕项目。返回结果包含文件数据、页数、导出的语言以及警告列表；`epubLayout` 可选择 EPUB 的排版模式（postext 1.81 起支持）。
 - **导入 `.postext` 工程包**：使用 `sandbox_import_book`；加上 `inspect: true` 时仅探测文件内包含哪些语言版本，不执行导入。
 - **导入章节**：使用 `sandbox_import_chapters`，可通过 `files` 一次导入多个单独制作的 `.postext` 工程包和 Markdown 文件。每章都会保留原排版设定的章号（`{startAt=N}`，若未设则承接上一编号章节递推；标题未注明编号的 Markdown 文件会取文件名 `03-…` 中的编号）：遇到同编号章节则替换，否则插入到对应位置。没有编号的章节则按位置放置（`at` 指定其替换或紧随其后的书中章节，从 1 开始计数；`0` 表示置于最前）：若书中存在标题相同的无编号章节则替换，否则放到文件所指的位置（自 postext 1.116 起）。先传 `inspect: true` 可只读预检，返回每章的处理建议以及冲突资源的重命名方案（可通过 `chapters` 和 `renames` 手动调整）；导入后沿用当前本书的版面设计。

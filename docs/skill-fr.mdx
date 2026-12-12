@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'fr',
   lastUpdated: '2026-12-10',
   readingTime: '11 min',
-  order: 56,
+  order: 57,
   plainSummary: "Vous avez déjà un livre ou un document en PDF, Word, PowerPoint, EPUB, HTML ou InDesign et vous ne souhaitez pas le recomposer à la main dans Postext. Vous pouvez installer un petit module appelé skill dans votre assistant de programmation pour qu’il prenne en charge l’essentiel de la migration. Ce skill lui apprend à extraire le texte en Markdown structuré et à reproduire les règles de mise en page de l’original. Ce guide détaille l’installation du skill, la façon de formuler votre demande et le contrôle du résultat page par page. Un tutoriel vidéo de cinq minutes illustre l’ensemble de la démarche.",
 };
 
@@ -196,6 +196,7 @@ Le fichier `.postext` livré ne se limite pas au Sandbox. Depuis votre propre ap
 - **La gestion des droits reste entre vos mains.** L’agent vous consulte avant de reprendre des images ou des polices dont la licence est incertaine. Les polices soumises à restriction sont marquées `redistributable: false` afin que les paquets exportés ne les redistribuent pas.
 - **La fidélité typographique là où elle compte.** L’objectif est de retrouver fidèlement la grille, les fontes, les ouvertures, les encadrés, l’emplacement des figures et l’équilibre général de la pagination (à une page près par chapitre) — pas d’obtenir des fins de ligne identiques au caractère près.
 - **Une chaîne de traitement pour un livre conservé dans Git.** Lorsque le livre vit dans un dépôt, l’agent termine le portage par un workflow de CI épinglé sur la version avec laquelle il a vérifié le portage : `postext check --strict` à chaque push, les fichiers produits, et les pages qu’une pull request modifie publiées sur celle-ci (voir [Intégration continue](/fr/docs/integration-ci)).
+- **Les articles de revue comme données.** Un article de revue, issu d’un manuscrit ou d’un fichier JATS, est porté avec ses auteurs, ses affiliations, sa revue, son DOI, ses dates et sa licence dans l’en-tête `article` plutôt que tapés dans le bloc de titre, et vérifié avec `postext jats --profile pmc` et `xmllint` contre la DTD JATS avant un dépôt (voir [Articles de revue et JATS](/fr/docs/journal-articles)).
 
 ## Où il se trouve
 

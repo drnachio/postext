@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { BookDown, BookPlus, Download, FileInput, FileOutput, Upload, RotateCcw, Search } from 'lucide-react';
+import { BookDown, BookPlus, Download, FileInput, FileOutput, Upload, RotateCcw, Search, Newspaper } from 'lucide-react';
 import { MarkdownEditor } from '../editor/MarkdownEditor.js';
 import { FindBar } from '../editor/find/FindBar.js';
 import { closeFind, openFind, searchableSelection, useFindState } from '../editor/find/findStore.js';
@@ -16,6 +16,7 @@ import { WordExportDialog } from '../word/WordExportDialog.js';
 import { IdmlExportDialog } from '../idml/IdmlExportDialog.js';
 import { WordEditsDialog, type WordEditsFile } from '../word/WordEditsDialog.js';
 import { isWordExport } from '../word/wordEdits.js';
+import { ArticleMetadataDialog } from '../article/ArticleMetadataDialog.js';
 import { PART_IMPORT_ACCEPT, PartImportDialog, pickedFiles, type PartImportFile } from '../presets/PartImportDialog.js';
 
 interface MarkdownPanelProps {
@@ -34,6 +35,7 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
   const [wordEdits, setWordEdits] = useState<WordEditsFile | null>(null);
   const [wordExportOpen, setWordExportOpen] = useState(false);
   const [idmlExportOpen, setIdmlExportOpen] = useState(false);
+  const [articleOpen, setArticleOpen] = useState(false);
   const activeName = projects.find((p) => p.id === activeProjectId)?.name ?? '';
   // The Word file is named after the book: the project, or the sample.
   const bookTitle = activeName || (state.presetSummaries.find((p) => p.id === state.activePresetId)?.name ?? '');
@@ -163,6 +165,8 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
               className="hidden"
               aria-hidden="true"
             />
+            {/* The chapter's `article` front matter as a form (#1964). */}
+            <IconButton label={state.labels.articleMetaOpen} icon={<Newspaper size={14} />} onClick={() => setArticleOpen(true)} />
             {/* The whole book for InDesign (#1491), laid out as the PDF is. */}
             <IconButton label={state.labels.idmlExport} icon={<BookDown size={14} />} onClick={() => setIdmlExportOpen(true)} />
             <input
@@ -189,6 +193,7 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
       <PartImportDialog files={partFiles} onClose={() => setPartFiles(null)} />
       <WordExportDialog open={wordExportOpen} onClose={() => setWordExportOpen(false)} bookTitle={bookTitle} />
       <IdmlExportDialog open={idmlExportOpen} onClose={() => setIdmlExportOpen(false)} bookTitle={bookTitle} />
+      <ArticleMetadataDialog open={articleOpen} onClose={() => setArticleOpen(false)} />
     </div>
   );
 }

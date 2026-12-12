@@ -643,6 +643,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### المراجع في JATS
+
+حين تُكتب المقالة بصيغة JATS XML (انظر [مقالات المجلات العلمية وJATS](/ar/docs/journal-articles#المراجع))، يصبح كل عمل في قائمة المراجع عنصر `ref`، وكل استشهاد عنصر `xref ref-type="bibr"` يشير إليه. ويحمل `ref` العمل بشكلين: `element-citation`، مهيكلًا من بيانات العمل (`person-group` و`article-title` و`source` و`year` و`volume` و`fpage` و`pub-id pub-id-type="doi"`…)، و`mixed-citation`، المدخل كما يطبعه `citations.style` المضبوط. ويختار إعداد `references` في الكاتب بين `both` (الافتراضي، وتشترطه SciELO) و`element` و`mixed`. والأعمال التي ينقصها مؤلف أو عنوان أو سنة يُبلَّغ عنها بالتحذير `referenceUnstructured`؛ أكمل بياناتها في BibTeX أو CSL بدل تعديل النص المطبوع.
+
 ## الروابط في النسخة المطبوعة
 
 تبقى الروابط المكتوبة بصيغة `[نص](https://…)` قابلةً للنقر في كل مخرج رقمي يدعمها (لوحة الرسم في Sandbox، وPDF، وHTML، وEPUB، وSCORM، وFolio)، غير أنها تفقد وجهتها على الورق فلا يرى القارئ منها إلا نصها. هنا تأتي الخاصية `links` لتحدّد كيف تكشف الصفحة المطبوعة عن العنوان الكامن خلف الرابط — إما ضمن السطر أو في حاشية سفلية بعرض العنوان أو رمز QR. لتفاصيل كتابة الروابط، راجع [صيغة المستند](/ar/docs/document-format-notes-references#الروابط-في-النسخة-المطبوعة). منذ postext 1.65.

@@ -645,6 +645,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### Referències en JATS
+
+Quan l'article s'escriu en JATS XML (consulta [Articles de revista i JATS](/ca/docs/journal-articles#referències)), cada obra de la bibliografia es converteix en un `ref` i cada cita en un `xref ref-type="bibr"` que hi apunta. Un `ref` conté l'obra en dues formes: `element-citation`, estructurada a partir de les dades de l'obra (`person-group`, `article-title`, `source`, `year`, `volume`, `fpage`, `pub-id pub-id-type="doi"`…), i `mixed-citation`, l'entrada tal com la imprimeix l'estil configurat a `citations.style`. L'opció `references` del generador tria `both` (per defecte, i el que exigeix SciELO), `element` o `mixed`. Les obres sense autor, títol o any es notifiquen com a `referenceUnstructured`; completa'n les dades BibTeX o CSL, no pas el text imprès.
+
 ## Enllaços en paper
 
 En format digital un enllaç `[text](https://…)` funciona amb un sol clic —al canvas del Sandbox, al PDF, en HTML, EPUB, SCORM i Folio—, però quan el mateix llibre s'imprimeix en paper només en quedaria el text visible i el lector perdria l'adreça de destinació. La propietat `links` resol aquest salt entre pantalla i paper decidint si l'adreça s'imprimeix entre parèntesis, com a nota a peu de pàgina o acompanyada d'un codi QR. Pots consultar com s'escriuen els enllaços a [Format del document](/ca/docs/document-format-notes-references#enllaços-en-paper). Disponible des de postext 1.65.

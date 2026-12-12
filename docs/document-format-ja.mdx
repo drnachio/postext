@@ -40,6 +40,8 @@ The story begins here…
 
 フロントマターの解析には[`gray-matter`](https://github.com/jonschlinkert/gray-matter)を採用しているため、有効なYAMLであればどのような構造でも記述できます。Postext自身が参照するのは`title`・`subtitle`・`author`・`publishDate`の4項目だけですが、それ以外のキーも`PostextContent.metadata`にそのまま保持されるため、独自のテンプレートや周辺ツールで自由に活用できます。PDF/Aの目標を宣言したPDF出力では、さらに`description`、`keywords`（リストまたはカンマ区切りの文字列）、`publisher`、`rights`、`identifier`（DOI、ISBN、URN）も読み取り、ファイルのXMPとInfoのメタデータに書き込みます（[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。
 
+学術論文では`article`キーが加わります。ORCID iDとCRediTの役割を持つ著者、所属機関、雑誌、巻とページ、DOI、日付、ライセンス、研究助成を、構造化されたデータとして書きます。タイトルブロックは`{authors}`や`{doi}`などのプレースホルダーを通じてこれを印刷し、PDF・EPUB・HTMLはメタデータに載せ、JATSの書き出しは論文の前付けに変換します。識別子は読み取り時に検査されます（`articleMetadata`警告）。[学術論文とJATS](/ja/docs/journal-articles#論文のフロントマター)を参照してください。
+
 もしYAMLの書式に誤り（閉じ忘れた引用符や、引用符付き値の後ろに続く余分な文字列など）があっても、組版処理が止まることはありません。この場合、`extractFrontmatter`はメタデータを返さず、閉じの`---`以降のテキストを本文とみなし、パーサーが返した理由を`error`へ格納します。文書はメタデータなしの状態で組版され、ビルド結果の`contentWarnings`に`invalidFrontmatter`が1件記録されます（Sandboxでは**フロントマターが無効です**と表示されます）。
 
 YAMLでは引用符で囲まない値に自動で型が付きます（`1984`は数値、`2026-04-15`は日付、`[Ana Gil, Luis Paz]`はリスト）。Postextは上記の4つの標準フィールドを、元の型にかかわらず表示用のテキストへ整形して扱います。

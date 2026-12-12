@@ -525,6 +525,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`, una lista o una cadena separada por comas, como `dc:subject` y `Keywords`;
 - `publisher`, `rights` e `identifier` (un DOI, un ISBN o un URN).
 
+La clave `article` de un artículo de revista añade otros datos a estos (consulta [Artículos de revista y JATS](/es/docs/journal-articles#pdf-epub-y-html)): sus autores, su DOI como identificador, el resumen, las palabras clave y la editorial donde las claves sencillas no dicen nada, la licencia como derechos y su dirección como `xmpRights:WebStatement`, y los campos PRISM que leen los indexadores: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` o `prism:pageRange`, y `prism:aggregationType`. Los archivos PDF/A-2 y 3 declaran el esquema de extensión PRISM.
+
 El idioma sale de `locale`.
 
 **Validación.** veraPDF es el validador de referencia. `postext pdf --validate` ejecuta un `verapdf` local con cada objetivo e informa de cada regla incumplida (véase [Línea de comandos](/es/docs/command-line#pdf)). Las pruebas de Postext validan con él cada objetivo, en todas las combinaciones que se describen aquí.

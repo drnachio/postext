@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ca',
   lastUpdated: '2026-12-12',
   readingTime: '14 min',
-  order: 57,
+  order: 58,
   plainSummary: "Aquesta guia explica com treballar amb Postext des del terminal en lloc d'utilitzar el navegador. Només cal descarregar un únic executable per al teu sistema operatiu, sense dependències ni configuracions prèvies. A partir d'un llibre o de fitxers Markdown solts, l'eina genera PDF llestos per a impremta, pàgines HTML, llibres EPUB, documents de Word, paquets d'InDesign o imatges de cada pàgina. També revisa la maquetació per detectar errors i empaqueta tots els recursos del projecte en un sol fitxer. A més, pot retornar tots els resultats en JSON perquè scripts i agents d'intel·ligència artificial hi puguin operar directament.",
 };
 
@@ -145,6 +145,7 @@ L'opció `--config` també es pot aplicar sobre un paquet `.postext` o una carpe
     <tr><td><code>images</code></td><td>Renderitza totes les pàgines —o un interval concret— com a imatges dins d'una carpeta.</td></tr>
     <tr><td><code>docx</code></td><td>Exporta els capítols a Word en tres variants: semàntica (només contingut amb estils senzills), maquetada (text editable amb el disseny del llibre) o facsímil de pàgines (cada línia en un quadre de text fix).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta les pàgines en format InDesign Markup (IDML) per fer-hi els acabats finals a InDesign.</td></tr>
+    <tr><td><code>jats</code></td><td>Escriu un article de revista en JATS XML amb les seves figures, empaquetat opcionalment per a PubMed Central o com a paquet MECA, i el seu dipòsit a Crossref.</td></tr>
     <tr><td><code>import-docx</code></td><td>Reincorpora al llibre les correccions fetes sobre un Word exportat, o converteix qualsevol altre document de Word en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Importa un document IDML o un paquet comprimit d'InDesign i el converteix en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extreu el disseny d'un llibre (sencer o per parts) en un fitxer de disseny <code>.postext</code> sense capítols.</td></tr>
@@ -305,6 +306,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Els detalls que IDML no pot representar amb fidelitat absoluta —com els punts d'èmfasi del text vertical o el marc arrodonit d'una taula— es notifiquen amb un avís `idml.*`. El generador pertany al paquet `postext-idml` (consulta [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml)). A `build`, `--idml FITXER` genera el mateix paquet i accepta `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` i `--idml-fonts`. (Disponible des de postext 1.71; `--lines` i `--fonts` des de 1.76, i `--spreads` des de 1.78.)
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats` escriu el llibre com un sol article de revista en JATS XML (NISO Z39.96) a partir del Markdown i de la clau `article` del frontmatter (des de postext 1.126; consulta [Articles de revista i JATS](/ca/docs/journal-articles)). Les figures s'escriuen al costat de l'XML, als camins que aquest anomena.
+
+- `--tag-set publishing|archiving|authoring`: el conjunt d'etiquetes JATS (per defecte `publishing`).
+- `--jats-version 1.4|1.3`: la versió de JATS (per defecte `1.4`).
+- `--profile none|pmc|scielo`: comprova també les regles de PubMed Central o de SciELO. `pmc` escriu les figures en PNG llevat que `--figures` digui una altra cosa. Aquí `--profile` és el perfil JATS, no un perfil ICC.
+- `--math mathml+tex|mathml|tex`: les fórmules en MathML i TeX alhora dins d'`<alternatives>` (per defecte), o només en un dels dos.
+- `--references both|element|mixed`: cada referència estructurada (`element-citation`), tal com la imprimeix l'estil de cita (`mixed-citation`), o totes dues (per defecte).
+- `--figures original|png|tiff`: els fitxers de les figures tal com els té el llibre (per defecte), o dibuixats en PNG o TIFF.
+- `--package zip|pmc|meca`: empaqueta l'XML, les figures i el PDF en un zip, en el paquet pla de PubMed Central o en un paquet NISO MECA; aleshores `-o` anomena el `.zip`.
+- `--with-pdf`: maqueta el llibre i n'afegeix el PDF al costat de l'XML o dins del paquet.
+- `--crossref FITXER`: escriu també el dipòsit a Crossref (esquema 5.3.1) del DOI de l'article, amb `--depositor-name`, `--depositor-email`, `--registrant` i, opcionalment, `--resource-url` (la pàgina de destinació; per defecte `https://doi.org/<doi>`). No s'envia res: puja tu mateix el fitxer a Crossref.
+
+Cada avís del generador i de les seves comprovacions es notifica com a `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` és un error), també amb `--json`. Abans d'un dipòsit, valida el fitxer contra la DTD amb `xmllint` i passa-hi el Style Checker de PubMed Central (consulta [Validar abans de dipositar](/ca/docs/journal-articles#validar-abans-de-dipositar)). A `build`, `--jats FITXER` accepta `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` i `--jats-package` (que empaqueta el `--pdf` escrit en la mateixa execució).
+
 ### import-idml
 
 ```bash
@@ -418,7 +441,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` maqueta el llibre una sola vegada i escriu simultàniament totes les sortides que demanis (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), respectant les opcions pròpies de cada format. Si hi afegeixes `--watch`, el procés es queda escoltant canvis als capítols, la configuració o les imatges: com que les fonts i el motor ja són en memòria, torna a compondre i regenerar les sortides normalment en una fracció de segon per capítol. Si deses un canvi amb algun error, imprimeix el missatge al terminal i conserva intactes els últims fitxers vàlids.
+`build` maqueta el llibre una sola vegada i escriu simultàniament totes les sortides que demanis (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), respectant les opcions pròpies de cada format. Si hi afegeixes `--watch`, el procés es queda escoltant canvis als capítols, la configuració o les imatges: com que les fonts i el motor ja són en memòria, torna a compondre i regenerar les sortides normalment en una fracció de segon per capítol. Si deses un canvi amb algun error, imprimeix el missatge al terminal i conserva intactes els últims fitxers vàlids.
 
 ## Opcions per a qualsevol llibre
 

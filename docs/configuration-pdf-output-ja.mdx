@@ -536,6 +536,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`（リストまたはカンマ区切りの文字列）：`dc:subject`と`Keywords`へ
 - `publisher`、`rights`、`identifier`（DOI、ISBN、URN）
 
+学術論文の`article`キーは、これらに次の情報を加えます（[学術論文とJATS](/ja/docs/journal-articles#pdfepubhtml)を参照）。著者、識別子としてのDOI、通常のキーに何も書かれていない場合の抄録・キーワード・出版社、権利としてのライセンスと`xmpRights:WebStatement`としてのそのアドレス、そして索引サービスが読むPRISMのフィールド（`prism:doi`、`prism:url`、`prism:publicationName`、`prism:issn`、`prism:eIssn`、`prism:volume`、`prism:number`、`prism:startingPage`、`prism:endingPage`または`prism:pageRange`、`prism:aggregationType`）です。PDF/A-2と3のファイルはPRISMの拡張スキーマを宣言します。
+
 言語は`locale`から取られます。
 
 **検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。

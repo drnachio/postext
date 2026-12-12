@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ja',
   lastUpdated: '2026-12-10',
   readingTime: '14分',
-  order: 58,
+  order: 59,
   plainSummary: "このページでは、Postext Sandboxで開いている本の組版や編集作業をAIアシスタントに任せる方法を解説します。Sandboxを起動している間、アシスタントにはページを画像として確認する、デザイン設定を調整する、本文や章を編集する、図版や表を加える、組版の警告を点検する、完成データを書き出すといった専用ツールが公開されます。たとえば「本文を少し大きくして、全体が40ページ以内に収まるか確かめて」と普段の言葉で頼むだけで、アシスタントがツールを使って試算し、結果の版面を見せてくれます。処理はすべてお使いのブラウザー内で完結し、外部サーバーへ原稿が送信されることはありません。アシスタントの接続方法から、用途別の実践的な使い分け、全ツールの仕様までを順に説明します。",
 };
 
@@ -430,12 +430,13 @@ await browser.close();
 ### 本、ファイル、Word
 
 - **本を開いて保存する**：`sandbox_list_books`で組み込みサンプルと保存済みプロジェクトを一覧し、`sandbox_open_book`で開きます（例：`{ "kind": "sample", "id": "postext-guide", "language": "es" }`）。`sandbox_save_book`は`action: "copy_current"`で画面上の本を自分のプロジェクトとして保存し、`"new_blank"`で新しい空の本を作成します。プロジェクトでは、`language`（`"fr"`、`"zh-Hant"`など）を渡した`add_language`で表示中の版を別言語の新規版として複製して開き、`thisLanguageOnly: true`を付けた`rename`で表示中の言語名だけを変更でき、`set_cover`と`remove_cover`で表紙画像を設定・削除できます。
-- **書き出す**：`sandbox_export`は`pdf`、`epub`、`postext`、`docx`、`idml`、`markdown`、`config`形式への出力を行います。既定ではブラウザーがファイルをダウンロードしますが、`deliver: "data"`を指定するとPDF・EPUB・Word文書・IDMLパッケージをbase64文字列としてエージェントへ直接返します。`idml`出力では書き出しダイアログに対応する`idmlLines`（`keep`／`reflow`）、`idmlSpreads`（`facing`／`single`）、`idmlImages`（`embed`／`link`）、`idmlFonts`が指定でき、画像をリンクにするかフォントを埋め込むと`.zip`アーカイブになります。`docx`では`variant`で`formatted`（既定。本のデザインと埋め込みフォントを保った編集可能なWord文書）または`semantic`（簡素なWordスタイルによる内容中心の出力）を選べます。
+- **書き出す**：`sandbox_export`は`pdf`、`epub`、`postext`、`docx`、`idml`、`jats`、`markdown`、`config`形式への出力を行います。既定ではブラウザーがファイルをダウンロードしますが、`deliver: "data"`を指定するとPDF・EPUB・Word文書・IDMLパッケージをbase64文字列としてエージェントへ直接返します。`idml`出力では書き出しダイアログに対応する`idmlLines`（`keep`／`reflow`）、`idmlSpreads`（`facing`／`single`）、`idmlImages`（`embed`／`link`）、`idmlFonts`が指定でき、画像をリンクにするかフォントを埋め込むと`.zip`アーカイブになります。`docx`では`variant`で`formatted`（既定。本のデザインと埋め込みフォントを保った編集可能なWord文書）または`semantic`（簡素なWordスタイルによる内容中心の出力）を選べます。
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
+- **JATSを書き出す**：`format: "jats"`は、**本**パネルの<strong>JATS を書き出す…</strong>と同じく、本を学術論文として書き出します。`jats`オブジェクトにはダイアログの選択肢を渡し、省略した項目はダイアログの既定値になります。`output`（`xml`、`pmc`、`meca`、`crossref`）、`tagSet`、`version`、`profile`、`math`、`references`、`figures`、そして`output: "crossref"`のときに必須の`crossref`（`depositorName`、`depositorEmail`、`registrant`、`resourceUrl`）です。応答の`jatsWarnings`に検査の警告が並びます（[学術論文とJATS](/ja/docs/journal-articles)を参照）。
 - **本パネルから別のプロジェクトを書き出す**：`sandbox_export`に`format`（`pdf`、`epub`、`html`）と`book: { "kind": "project", "id": "…", "language": "en" }`を渡すと、本パネルの行メニューにある **… でダウンロード** と同じ動作でそのプロジェクトを書き出せます（postext 1.81以降）。現在開いている本を先に保存したうえでそのまま残し、対象言語の本全体を裏で組版します（`book`を省略して`html`を指定した場合は表示中のプロジェクトを書き出します）。応答にはファイルデータ、ページ数、言語、警告が含まれ、`epubLayout`でEPUBの体裁も指定できます。
 - **`.postext`ファイルを読み込む**：`sandbox_import_book`でバンドルファイルを読み込みます（`inspect: true`を付けると読み込まずに収録言語だけを確認できます）。
 - **章を読み込む**：分担作成した`.postext`ファイルやMarkdownファイルを現在の本へ取り込むには`sandbox_import_chapters`を使い、複数のファイルを一度に渡せます（`files`）。各章は組版番号（`{startAt=N}`、なければ直前の番号付き章の連番。見出しに番号のないMarkdownファイルではファイル名の`03-…`の番号）を保持したまま、該当番号の章を置き換えるかその位置に挿入されます。番号のない章は位置を指定して配置でき（`at`は置き換える本の章、またはその後ろに挿入する章を1始まりで指定。`0`なら先頭）、同じタイトルを持つ番号のない章が本にあればそれを置き換え、なければファイルが示す位置に入ります（postext 1.116以降）。先に`inspect: true`で実行すると本を変更せずに、各章の配置案や名前が衝突するリソースのリネーム案を事前確認でき、`chapters`や`renames`で調整したうえで取り込めます。本全体のデザインは現在のものが維持されます。

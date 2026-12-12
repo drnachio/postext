@@ -12094,5 +12094,50 @@
         "ru": "Архивный PDF (PDF/A)"
       }
     }
+  },
+  "articleMetadata": {
+    "source": "engine",
+    "label": {
+      "en": "Article metadata",
+      "es": "Metadatos del artículo",
+      "ca": "Metadades de l'article",
+      "zh": "文章元数据",
+      "ar": "بيانات المقال الوصفية",
+      "ja": "論文のメタデータ",
+      "pt": "Metadados do artigo",
+      "fr": "Métadonnées de l'article",
+      "de": "Artikel-Metadaten",
+      "it": "Metadati dell'articolo",
+      "el": "Μεταδεδομένα άρθρου",
+      "ru": "Метаданные статьи"
+    },
+    "cause": {
+      "en": "The article key of the front matter holds a value Postext cannot use as written: an ORCID iD or ISSN whose check digit fails (orcid, issn), a DOI, ROR id or e-mail address of the wrong shape (doi, ror, email), a role that is not one of the 14 CRediT roles (creditRole), an author affiliation id no entry of article.affiliations declares (affiliationUndeclared), a date that is not ISO (date), or a field written in another shape (shape).",
+      "es": "La clave article del front matter tiene un valor que Postext no puede usar tal como está: un ORCID iD o ISSN cuyo dígito de control no cuadra (orcid, issn), un DOI, id ROR o correo electrónico con forma incorrecta (doi, ror, email), un rol que no es ninguno de los 14 roles CRediT (creditRole), un id de afiliación de un autor que ninguna entrada de article.affiliations declara (affiliationUndeclared), una fecha que no es ISO (date) o un campo escrito con otra forma (shape).",
+      "ca": "La clau article del front matter té un valor que Postext no pot fer servir tal com està: un ORCID iD o ISSN amb el dígit de control erroni (orcid, issn), un DOI, id ROR o correu electrònic amb forma incorrecta (doi, ror, email), un rol que no és cap dels 14 rols CRediT (creditRole), un id d'afiliació d'un autor que cap entrada d'article.affiliations declara (affiliationUndeclared), una data que no és ISO (date) o un camp escrit amb una altra forma (shape).",
+      "zh": "front matter 的 article 键中有 Postext 无法照原样使用的值：校验位不符的 ORCID iD 或 ISSN（orcid、issn），格式不对的 DOI、ROR 标识或电子邮件地址（doi、ror、email），不属于 14 种 CRediT 角色的角色（creditRole），article.affiliations 中没有声明的作者单位 id（affiliationUndeclared），不是 ISO 格式的日期（date），或写法不对的字段（shape）。",
+      "ar": "يحمل مفتاح article في الترويسة قيمة لا يستطيع Postext استعمالها كما كُتبت: معرّف ORCID أو رقم ISSN لا يطابق رقم تحققه (orcid وissn)، أو DOI أو معرّف ROR أو عنوان بريد إلكتروني بصيغة خاطئة (doi وror وemail)، أو دور ليس من أدوار CRediT الأربعة عشر (creditRole)، أو معرّف انتساب لمؤلف لا يعلنه أي مدخل في article.affiliations ‏(affiliationUndeclared)، أو تاريخ ليس بصيغة ISO ‏(date)، أو حقل مكتوب بصيغة أخرى (shape).",
+      "ja": "front matter の article キーに、Postext がそのままでは使えない値があります。チェックディジットが合わない ORCID iD や ISSN（orcid、issn）、形式の違う DOI・ROR ID・メールアドレス（doi、ror、email）、CRediT の 14 のロールにないロール（creditRole）、article.affiliations に宣言のない著者の所属 id（affiliationUndeclared）、ISO 形式でない日付（date）、別の形で書かれたフィールド（shape）です。",
+      "pt": "A chave article do front matter tem um valor que o Postext não pode usar como está escrito: um ORCID iD ou ISSN cujo dígito verificador não confere (orcid, issn), um DOI, id ROR ou endereço de e-mail com formato errado (doi, ror, email), um papel que não é nenhum dos 14 papéis CRediT (creditRole), um id de afiliação de autor que nenhuma entrada de article.affiliations declara (affiliationUndeclared), uma data que não é ISO (date) ou um campo escrito em outro formato (shape).",
+      "fr": "La clé article du front matter contient une valeur que Postext ne peut pas utiliser telle quelle : un ORCID iD ou un ISSN dont la clé de contrôle ne correspond pas (orcid, issn), un DOI, un identifiant ROR ou une adresse électronique mal formés (doi, ror, email), un rôle qui n'est pas l'un des 14 rôles CRediT (creditRole), un id d'affiliation d'auteur qu'aucune entrée de article.affiliations ne déclare (affiliationUndeclared), une date qui n'est pas ISO (date) ou un champ écrit sous une autre forme (shape).",
+      "de": "Der Schlüssel article im Front Matter enthält einen Wert, den Postext so nicht verwenden kann: eine ORCID iD oder ISSN mit falscher Prüfziffer (orcid, issn), eine DOI, ROR-ID oder E-Mail-Adresse in falscher Form (doi, ror, email), eine Rolle, die keine der 14 CRediT-Rollen ist (creditRole), eine Zugehörigkeits-id einer Person, die kein Eintrag in article.affiliations deklariert (affiliationUndeclared), ein Datum, das nicht ISO ist (date), oder ein anders geschriebenes Feld (shape).",
+      "it": "La chiave article del front matter contiene un valore che Postext non può usare così com'è: un ORCID iD o un ISSN la cui cifra di controllo non corrisponde (orcid, issn), un DOI, id ROR o indirizzo e-mail di forma errata (doi, ror, email), un ruolo che non è uno dei 14 ruoli CRediT (creditRole), un id di affiliazione di un autore che nessuna voce di article.affiliations dichiara (affiliationUndeclared), una data non ISO (date) o un campo scritto in un'altra forma (shape).",
+      "el": "Το κλειδί article του front matter έχει τιμή που το Postext δεν μπορεί να χρησιμοποιήσει όπως είναι: ORCID iD ή ISSN με λάθος ψηφίο ελέγχου (orcid, issn), DOI, id ROR ή διεύθυνση email σε λάθος μορφή (doi, ror, email), ρόλο που δεν είναι από τους 14 ρόλους CRediT (creditRole), id ιδρύματος συγγραφέα που καμία καταχώριση του article.affiliations δεν δηλώνει (affiliationUndeclared), ημερομηνία που δεν είναι ISO (date) ή πεδίο γραμμένο σε άλλη μορφή (shape).",
+      "ru": "В ключе article фронтматтера есть значение, которое Postext не может использовать как есть: ORCID iD или ISSN с неверной контрольной цифрой (orcid, issn), DOI, идентификатор ROR или адрес электронной почты неверного вида (doi, ror, email), роль, которой нет среди 14 ролей CRediT (creditRole), id аффилиации автора, не объявленный ни в одной записи article.affiliations (affiliationUndeclared), дата не в формате ISO (date) или поле, записанное в другой форме (shape)."
+    },
+    "fix": {
+      "en": "Copy the ORCID iD, DOI, ISSN or ROR id again from its registry, pick the role from the CRediT list (writing-original-draft, formal-analysis…), add the affiliation to article.affiliations with that id or correct the id, and write dates as YYYY-MM-DD.",
+      "es": "Vuelve a copiar el ORCID iD, DOI, ISSN o id ROR de su registro, elige el rol de la lista CRediT (writing-original-draft, formal-analysis…), añade la afiliación a article.affiliations con ese id o corrige el id, y escribe las fechas como AAAA-MM-DD.",
+      "ca": "Torna a copiar l'ORCID iD, DOI, ISSN o id ROR del seu registre, tria el rol de la llista CRediT (writing-original-draft, formal-analysis…), afegeix l'afiliació a article.affiliations amb aquest id o corregeix l'id, i escriu les dates com AAAA-MM-DD.",
+      "zh": "从相应登记处重新复制 ORCID iD、DOI、ISSN 或 ROR 标识，从 CRediT 列表中选取角色（writing-original-draft、formal-analysis…），在 article.affiliations 中以该 id 添加单位或改正 id，日期写成 YYYY-MM-DD。",
+      "ar": "انسخ معرّف ORCID أو DOI أو ISSN أو ROR من سجله من جديد، واختر الدور من قائمة CRediT ‏(writing-original-draft وformal-analysis…)، وأضف الانتساب إلى article.affiliations بذلك المعرّف أو صحّح المعرّف، واكتب التواريخ بصيغة YYYY-MM-DD.",
+      "ja": "ORCID iD・DOI・ISSN・ROR ID は登録元からコピーし直し、ロールは CRediT の一覧（writing-original-draft、formal-analysis…）から選び、所属はその id で article.affiliations に加えるか id を直し、日付は YYYY-MM-DD で書きます。",
+      "pt": "Copie de novo o ORCID iD, DOI, ISSN ou id ROR do seu registro, escolha o papel na lista CRediT (writing-original-draft, formal-analysis…), adicione a afiliação a article.affiliations com esse id ou corrija o id, e escreva as datas como AAAA-MM-DD.",
+      "fr": "Recopiez l'ORCID iD, le DOI, l'ISSN ou l'identifiant ROR depuis son registre, choisissez le rôle dans la liste CRediT (writing-original-draft, formal-analysis…), ajoutez l'affiliation à article.affiliations avec cet id ou corrigez l'id, et écrivez les dates sous la forme AAAA-MM-JJ.",
+      "de": "Kopieren Sie ORCID iD, DOI, ISSN oder ROR-ID erneut aus dem Register, wählen Sie die Rolle aus der CRediT-Liste (writing-original-draft, formal-analysis…), fügen Sie die Zugehörigkeit mit dieser id zu article.affiliations hinzu oder korrigieren Sie die id, und schreiben Sie Daten als JJJJ-MM-TT.",
+      "it": "Ricopia l'ORCID iD, il DOI, l'ISSN o l'id ROR dal suo registro, scegli il ruolo dall'elenco CRediT (writing-original-draft, formal-analysis…), aggiungi l'affiliazione ad article.affiliations con quell'id o correggi l'id, e scrivi le date come AAAA-MM-GG.",
+      "el": "Αντιγράψτε ξανά το ORCID iD, το DOI, το ISSN ή το id ROR από το μητρώο του, διαλέξτε τον ρόλο από τη λίστα CRediT (writing-original-draft, formal-analysis…), προσθέστε το ίδρυμα στο article.affiliations με αυτό το id ή διορθώστε το id, και γράψτε τις ημερομηνίες ως ΕΕΕΕ-ΜΜ-ΗΗ.",
+      "ru": "Скопируйте ORCID iD, DOI, ISSN или идентификатор ROR заново из реестра, выберите роль из списка CRediT (writing-original-draft, formal-analysis…), добавьте аффилиацию в article.affiliations с этим id или исправьте id и записывайте даты как ГГГГ-ММ-ДД."
+    }
   }
 }

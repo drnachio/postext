@@ -1,0 +1,379 @@
+{/* docs/journal-articles-ja.mdx */}
+
+export const metadata = {
+  title: '学術論文とJATS',
+  sidebarTitle: '学術論文とJATS',
+  description: '1つのMarkdownから学術雑誌の論文を作るためのリファレンス：論文のフロントマター（ORCID iDとCRediTの役割を持つ著者、ROR IDを持つ所属機関、雑誌、DOI、日付、ライセンス、研究助成）、その検査、タイトルブロックのプレースホルダー、論文の構成要素、PDF・EPUB・HTMLのメタデータ、JATS 1.4の書き出し（Publishing・Archiving・Authoringの各タグセット、PMCとSciELOのプロファイル、TeXを添えたMathML、構造化された参考文献）、PMCとMECAのパッケージ、Crossrefへの登録ファイル。',
+  lang: 'ja',
+  lastUpdated: '2026-12-12',
+  readingTime: '14分',
+  order: 56,
+  plainSummary: "学術雑誌には、組版したPDFだけでは足りません。PubMed CentralやSciELOのようなリポジトリ、CrossrefやGoogle Scholarのような索引サービスは、論文を構造化されたデータとして読みます。Postextでは、論文の情報をMarkdownのフロントマターに一度だけ書きます。著者、所属機関、雑誌、DOI、日付、ライセンスです。同じデータからタイトルブロックが印刷され、PDF・EPUB・HTMLのメタデータが埋まり、学術出版の交換形式であるJATS XMLとして論文が書き出されます。さらにPostextは識別子を検査し、ファイルをPubMed Central向けまたはMECAパッケージとしてまとめ、アップロードするためのCrossref登録ファイルを書き出します。",
+};
+
+# 学術論文とJATS
+
+<strong>論文のメタデータは、フロントマターにデータとして一度だけ書きます。Postextはそこからタイトルブロックを印刷し、PDF・EPUB・HTMLに載せ、PubMed Central、SciELO、OJS、Crossref向けのJATS XMLとして論文を書き出します。</strong>
+
+学術論文には2種類の読み手がいます。人は組版されたページを読みます。リポジトリ、索引サービス、文献管理ソフトは、誰が書いたのか、どこに所属しているのか、どの雑誌に、どのDOIとライセンスで掲載されたのかを読みます。著者名と所属番号をデザイン要素に手で打ち込んでも、役に立つのは前者だけです。フロントマターの`article`キーは両方に役立ちます。
+
+- <strong>タイトルブロック</strong>はプレースホルダー（`{authors}`、`{affiliations}`、`{citation}`、`{doi}`…）を通じてこの情報を印刷し、所属番号は自動で割り振られます。
+- <strong>PDF</strong>はXMP（PRISMのフィールド、DOI、ライセンス）に、<strong>EPUB</strong>はパッケージに、<strong>HTML</strong>はGoogle ScholarやZoteroが読む`citation_*`タグに、この情報を載せます。
+- <strong>JATSの書き出し</strong>（`postext/jats`、`postext jats`）は論文全体をJATS XML（ANSI/NISO Z39.96）として書き出し、PubMed Central向けまたはNISO MECAパッケージとしてまとめ、そのDOIのCrossref登録ファイルを書き出します。
+
+これらはpostext 1.126で導入されました。
+
+## 論文のフロントマター
+
+`article`キーは、論文の最初の章のYAMLフロントマターに、[文書形式 › フロントマター](/ja/docs/document-format#フロントマター)で説明している通常のキー（`title`、`author`…）と並べて置きます。論文はふつう1章で構成されます。複数の章に分かれる場合は、最初の章のフロントマターが論文のものになります。
+
+```yaml
+---
+title: Leaf wetness and spore release in a terraced olive grove
+article:
+  type: research-article
+  shortTitle: Leaf wetness and spore release
+  journal:
+    title: Journal of Mediterranean Field Ecology
+    abbrev: J Mediterr Field Ecol
+    issn: { print: 2049-3630, electronic: 1932-6203 }
+    publisher: Example Field Press
+    ids: { publisher-id: jmfe }
+  volume: 12
+  issue: 3
+  fpage: 181
+  lpage: 190
+  doi: 10.5555/jmfe.2026.0181
+  dates: { received: 2026-01-14, revised: 2026-03-02, accepted: 2026-03-20, published: 2026-04-08 }
+  license: { type: CC-BY-4.0 }
+  copyright: { holder: The Authors, year: 2026 }
+  keywords: [leaf wetness, spore dispersal, olive, microclimate]
+  subjects: [Research Article]
+  funding:
+    - { funder: Agencia Estatal de Investigación, funderId: 10.13039/501100011033, award: PID2023-0001, recipients: [1] }
+  authors:
+    - name: { given: Ana, family: Ruiz }
+      orcid: 0000-0002-1825-0097
+      affiliations: [a1]
+      corresponding: true
+      email: ana.ruiz@example.org
+      roles: [conceptualization, methodology, writing-original-draft]
+    - name: { given: Luis, family: Pérez }
+      orcid: 0000-0001-5109-3700
+      affiliations: [a1, a2]
+      roles: [investigation, data-curation, formal-analysis]
+    - name: { given: Marta, family: Gil }
+      orcid: 0000-0002-1694-233X
+      affiliations: [a2]
+      roles: [supervision, writing-review-editing, funding-acquisition]
+  affiliations:
+    - { id: a1, department: Department of Plant Biology, institution: Institute of Agroecology, city: Granada, country: ES, ror: https://ror.org/05xmpl123 }
+    - { id: a2, institution: Coastal Climate Laboratory, city: Lisbon, country: PT }
+  translations:
+    es: { title: Humectación foliar y liberación de esporas en un olivar en terrazas }
+---
+```
+
+読み取りは、書き方には寛容で、識別子には厳格です。名前は1つの文字列（`name: Ana Ruiz`は最後の空白で分割されます。`Ruiz, Ana`でもかまいません）でも、`{ given, family, suffix }`でも書けます。著者が1人ならリストの代わりにマップで書けます。`roles`と`keywords`はリストでもカンマ区切りの文字列でもかまいません。`journal`は誌名だけ、`license`はIDかURLだけでも書けます。引用符で囲まないYAMLの日付と数値は、テキストとして読まれます。
+
+<table>
+  <thead>
+    <tr><th>フィールド</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td>JATSの<code>article-type</code>：<code>research-article</code>（既定）、<code>review-article</code>、<code>case-report</code>、<code>editorial</code>、<code>letter</code>…</td></tr>
+    <tr><td><code>title</code>、<code>subtitle</code>、<code>shortTitle</code></td><td>論文の表題と副題（既定は通常の<code>title</code>キーと<code>subtitle</code>キー）、および柱に使う短い表題。</td></tr>
+    <tr><td><code>journal</code></td><td><code>title</code>、<code>abbrev</code>（誌名の略記）、<code>issn</code>（<code>print</code>と<code>electronic</code>、または印刷版を表す1つの文字列）、<code>publisher</code>、<code>ids</code>（種類ごとの雑誌ID：<code>nlm-ta</code>、<code>publisher-id</code>…）。</td></tr>
+    <tr><td><code>volume</code>、<code>issue</code>、<code>fpage</code>、<code>lpage</code></td><td>雑誌の中での論文の位置。</td></tr>
+    <tr><td><code>elocation</code></td><td>ページ番号を持たない雑誌のための論文番号。</td></tr>
+    <tr><td><code>doi</code>、<code>publisherId</code></td><td>DOI（そのまま、<code>doi:</code>付き、またはdoi.orgのアドレス。既定は通常の<code>doi</code>キー）と、出版社独自のID。</td></tr>
+    <tr><td><code>dates</code></td><td><code>received</code>、<code>revised</code>、<code>accepted</code>、<code>published</code>（既定は通常の<code>publishDate</code>）、<code>epub</code>（オンライン先行公開）。ISO形式の日付（<code>YYYY</code>、<code>YYYY-MM</code>、<code>YYYY-MM-DD</code>）で書きます。</td></tr>
+    <tr><td><code>license</code></td><td><code>type</code>（<code>CC-BY-4.0</code>や<code>CC0-1.0</code>のようなSPDX形式のID）、<code>url</code>、<code>statement</code>。クリエイティブ・コモンズのIDならアドレスが補われます。</td></tr>
+    <tr><td><code>copyright</code></td><td><code>holder</code>、<code>year</code>、<code>statement</code>、または1つの表示文字列。</td></tr>
+    <tr><td><code>keywords</code>、<code>subjects</code></td><td>著者キーワード（既定は通常の<code>keywords</code>）と、JATSが<code>subj-group</code>に収める主題見出し。</td></tr>
+    <tr><td><code>abstract</code></td><td>プレーンテキストの抄録（既定は通常の<code>abstract</code>または<code>description</code>）。本文に<code>:::abstract</code>ブロックがあれば、そちらが優先されます。</td></tr>
+    <tr><td><code>funding</code></td><td><code>funder</code>、<code>funderId</code>（Funder RegistryのDOIまたはROR ID）、<code>award</code>、<code>recipients</code>（1から数える著者の位置、またはID）のリスト。</td></tr>
+    <tr><td><code>authors</code></td><td><code>name</code>、<code>orcid</code>、<code>affiliations</code>（ID）、<code>corresponding</code>、<code>email</code>、<code>roles</code>（CRediT）、<code>equalContrib</code>、または団体著者を表す<code>collab</code>のリスト。省略すると、通常の<code>author</code>キーから名前を取ります。</td></tr>
+    <tr><td><code>affiliations</code></td><td><code>id</code>、<code>department</code>、<code>institution</code>、<code>city</code>、<code>country</code>（<code>ES</code>のようなISO 3166コード、または国名）、<code>ror</code>、または1行全体を表す<code>text</code>のリスト。ただの文字列は、位置で番号が付く所属機関になります。</td></tr>
+    <tr><td><code>lang</code></td><td>論文の言語（BCP 47）。既定は文書の言語。</td></tr>
+    <tr><td><code>translations</code></td><td>言語ごとに翻訳した<code>title</code>、<code>abstract</code>、<code>keywords</code>：<code>es: &#123; title: … &#125;</code>。</td></tr>
+  </tbody>
+</table>
+
+CRediTの役割は、[Contributor Roles Taxonomy](https://credit.niso.org)の14項目をケバブケースで書いたものです：`conceptualization`、`data-curation`、`formal-analysis`、`funding-acquisition`、`investigation`、`methodology`、`project-administration`、`resources`、`software`、`supervision`、`validation`、`visualization`、`writing-original-draft`、`writing-review-editing`。空白、アンダースコア、大文字は許容されます（`Writing – review & editing`は`writing-review-editing`として読まれます）。
+
+### 検査と警告
+
+識別子はすべて、フロントマターを読み取る時点で検査されます。問題があっても組版は止まらず、`articleMetadata`のコンテンツ警告として`postext check`とSandboxの警告に報告され、フロントマター内の該当する値を指し示します。
+
+<table>
+  <thead>
+    <tr><th>コード</th><th>誤りの内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>orcid</code></td><td>4組16桁になっていない、またはチェックディジット（ISO 7064 Mod 11-2）が合わないORCID iD。orcid.orgのアドレスは受け付けます。</td></tr>
+    <tr><td><code>doi</code></td><td><code>10.prefix/suffix</code>の形をしていないDOI。</td></tr>
+    <tr><td><code>creditRole</code></td><td>CRediTにない役割。</td></tr>
+    <tr><td><code>affiliationUndeclared</code></td><td>著者が、<code>affiliations</code>で宣言されていない所属IDを挙げている。</td></tr>
+    <tr><td><code>date</code></td><td>ISO形式（<code>YYYY-MM-DD</code>、<code>YYYY-MM</code>、<code>YYYY</code>）でない日付。</td></tr>
+    <tr><td><code>issn</code></td><td><code>NNNN-NNNC</code>の形をしていない、またはチェックディジットが合わないISSN。</td></tr>
+    <tr><td><code>email</code></td><td>メールアドレスになっていない値。</td></tr>
+    <tr><td><code>ror</code></td><td><code>https://ror.org/…</code>のアドレスになっていないROR ID。</td></tr>
+    <tr><td><code>shape</code></td><td><code>article</code>がマップでない、名前も<code>collab</code>もない著者がいる、または雑誌に誌名がない。</td></tr>
+  </tbody>
+</table>
+
+コードからは、`postext`の`readArticle(frontMatter)`が`{ article, issues }`を返します。既定値をすべて補った論文と、見つかった問題です。
+
+## タイトルブロック
+
+17個のプレースホルダーが、柱、見出しと章扉のデザイン、部扉のデザイン、テンプレートページなど、`{title}`が使えるところならどこにでも論文の情報を印刷します（[テキスト要素](/ja/docs/configuration-headers-footers#テキスト要素)を参照）。論文に書かれていない値は何も印刷しません。
+
+<table>
+  <thead>
+    <tr><th>プレースホルダー</th><th>印刷される内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#123;authors&#125;</code></td><td>著者を順に並べたもの。所属機関が2つ以上あれば各著者に上付きの所属番号が付き、責任著者にはアスタリスクが付きます：<em>Ana Ruiz¹*, Luis Pérez¹,², Marta Gil²</em>。</td></tr>
+    <tr><td><code>&#123;affiliations&#125;</code></td><td>著者が挙げた順に番号を振った所属機関：<em>¹ Department of Plant Biology, Institute of Agroecology, Granada, ES · ² …</em></td></tr>
+    <tr><td><code>&#123;correspondence&#125;</code></td><td>責任著者とそのメールアドレス。</td></tr>
+    <tr><td><code>&#123;doi&#125;</code>、<code>&#123;doiUrl&#125;</code></td><td>DOIと、その<code>https://doi.org/</code>アドレス。</td></tr>
+    <tr><td><code>&#123;journal&#125;</code>、<code>&#123;journalAbbrev&#125;</code></td><td>誌名と、その略記（略記がなければ誌名）。</td></tr>
+    <tr><td><code>&#123;volume&#125;</code>、<code>&#123;issue&#125;</code>、<code>&#123;pages&#125;</code></td><td>巻、号、ページ範囲（<em>181–190</em>）または論文番号。</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>書誌の1行：<em>J Mediterr Field Ecol 12(3): 181–190</em>。</td></tr>
+    <tr><td><code>&#123;received&#125;</code>、<code>&#123;accepted&#125;</code>、<code>&#123;published&#125;</code></td><td>日付。<code>&#123;publishDate&#125;</code>と同じく文書の言語で書かれます。</td></tr>
+    <tr><td><code>&#123;license&#125;</code></td><td>ライセンスの表示文。なければID、それもなければアドレス。</td></tr>
+    <tr><td><code>&#123;keywords&#125;</code></td><td>カンマで区切ったキーワード。</td></tr>
+    <tr><td><code>&#123;articleType&#125;</code></td><td>書かれたとおりの論文種別（<code>research-article</code>）。</td></tr>
+  </tbody>
+</table>
+
+所属番号はUnicodeの上付き数字で、たいていの本文用書体が備えています。備えていない書体では、文書の記号用フォントから借ります。次の例では、論文のH1の冒頭に帯を置き、雑誌の行、表題、著者、所属機関、日付を印刷します。
+
+```json
+{
+  "kind": "text", "id": "journal", "content": "{citation} · {doiUrl}",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "container", "edge": "top" }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "title", "content": "{titleText}", "overflow": "wrap",
+  "fontSize": { "value": 20, "unit": "pt" }, "fontWeight": 700,
+  "placement": { "anchor": { "to": "#journal", "edge": "below" }, "offset": { "y": { "value": 14, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "authors", "content": "{authors}", "overflow": "wrap",
+  "fontSize": { "value": 11, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 8, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "affiliations", "content": "{affiliations}", "overflow": "wrap",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "#authors", "edge": "below" }, "offset": { "y": { "value": 4, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "dates", "content": "Received {received} · Accepted {accepted} · Published {published}",
+  "fontSize": { "value": 7.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#affiliations", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
+
+これらの要素は、H1レベルまたは見出しスタイルの`advancedDesign.slot.elements`に置きます（[幅と詳細デザイン](/ja/docs/configuration-headings#幅と詳細デザイン)を参照）。柱にも同じ方法で`{citation}`と`{pageNumber}`を載せられます。「Received」「Accepted」「Published」は、「Chapter」と同じくデザインに属する短いラベルです。名前、場所、日付はフロントマターに残るので、所属機関を直したりDOIが新しくなったりすれば、それを表示するすべての箇所が刷り直されます。
+
+## 論文の構成要素
+
+5つのコンテナーが、雑誌が本文と分けて扱う部分を示します。
+
+```md
+:::abstract
+Leaf wetness controls when fungal spores leave their lesions. …
+:::
+
+:::abstract{lang=es}
+La humectación foliar decide cuándo salen las esporas. …
+:::
+
+:::acknowledgments
+We thank the growers of the cooperative for access to their terraces.
+:::
+
+:::data-availability
+The sensor logs are available from the corresponding author.
+:::
+
+:::conflict
+The authors declare no competing interests.
+:::
+
+:::supplementary{href="supplement-s1.csv" title="Table S1"}
+Hourly sensor readings for both seasons.
+:::
+```
+
+ページ上では周囲の本文と同じように組まれ、独自のラベルは付きません。雑誌が印刷する位置に配置してください。JATSでは、それぞれがこの形式の定める場所に移ります。抄録は前付けへ（`abstract`、または`lang`で別の言語を指定したものは`trans-abstract`。`title`属性で見出しを付けられます）。謝辞は後付けの`ack`へ（`:::acknowledgements`も読み取ります）。データの利用可能性に関する記述は`sec sec-type="data-availability"`へ。利益相反の記述は著者注の中の`fn fn-type="coi-statement"`へ。補足資料は`supplementary-material`へ移り、`href`（または`src`）で指定したファイル、その`title`、`label`、`id`を持ちます。JATSの書き出しは、後付けの各節に論文の言語で見出しを付けます。
+
+節は`sec`要素になり、見出しが`title`になります。節にJATSの種類とIDを与えるには、見出しの属性を使います：`## Methods {#sec-methods sec-type=methods}`。
+
+## PDF、EPUB、HTML
+
+同じメタデータは、JATSファイルを介さずにほかの出力にも届きます。
+
+- <strong>PDF</strong>。PDFがPDF/Aの目標を宣言している場合、そのXMPには著者、識別子としてのDOI、抄録、キーワード、雑誌の出版社、権利としてのライセンスと`xmpRights:WebStatement`としてのそのアドレス、そして索引サービスが読むPRISMのフィールドが入ります：`prism:doi`、`prism:url`、`prism:publicationName`、`prism:issn`、`prism:eIssn`、`prism:volume`、`prism:number`、`prism:startingPage`、`prism:endingPage`（論文番号の場合は`prism:pageRange`）、`prism:aggregationType`。通常のフロントマターのキーに値があれば、その値が保たれます。[アーカイブ用PDF（PDF/A）](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照してください。
+- <strong>EPUB</strong>。コマンドラインの`epub`コマンドとSandboxが書き出すパッケージのメタデータは、著者を論文から取ります。通常のキーに何も書かれていなければ、識別子としてのDOI、出版日、ライセンス、抄録、キーワード、出版社も論文から取ります。
+- <strong>HTML</strong>。本全体のHTMLページ（`renderHtmlBook`、`postext html`）には、Google Scholar、Zoteroなどの索引サービスが読むHighwire Pressの`<meta name="citation_*">`タグが書き込まれます。表題、各著者とその所属機関・ORCID・メールアドレス、誌名とその略記、出版社、ISSN、巻、号、ページ、DOI、出版日とオンライン公開日、キーワード、言語です。PDFをページと並べて公開するときは、`citation_pdf_url`のために`renderHtmlBook`に`pdfUrl`を渡してください。
+
+## JATS XML
+
+JATS（Journal Article Tag Suite、ANSI/NISO Z39.96）は、学術雑誌が論文をやり取りするためのXMLです。`postext/jats`は、Markdown、リソース、`article`フロントマターから論文を書き出します。前付けには雑誌と論文のメタデータ、本文には節、段落、リスト、引用、コード、脚注、図、表、数式、末尾には謝辞、参考文献リスト、後付けの各節が入ります。ネットワークには何も送りません。
+
+### タグセットとバージョン
+
+<table>
+  <thead>
+    <tr><th>設定</th><th>値</th><th>既定値</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tagSet</code></td><td><code>publishing</code>（Journal Publishing。PubMed Centralと多くの雑誌が受け付ける「青」のタグセット）、<code>archiving</code>（Archiving and Interchange。「緑」、最も制約が緩い）、<code>authoring</code>（Article Authoring。「かぼちゃ色」、投稿原稿用）</td><td><code>publishing</code></td></tr>
+    <tr><td><code>version</code></td><td><code>1.4</code>（2024年10月）または<code>1.3</code>。いずれもMathML 3のDTDを伴います</td><td><code>1.4</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>none</code>、<code>pmc</code>（PubMed Centralの規則も検査）、<code>scielo</code>（SciELO PSの規則も検査）</td><td><code>none</code></td></tr>
+    <tr><td><code>math</code></td><td><code>mathml+tex</code>、<code>mathml</code>、<code>tex</code></td><td><code>mathml+tex</code></td></tr>
+    <tr><td><code>references</code></td><td><code>both</code>、<code>element</code>、<code>mixed</code></td><td><code>both</code></td></tr>
+    <tr><td><code>figureFormat</code></td><td><code>original</code>、<code>png</code>、<code>tiff</code></td><td><code>original</code></td></tr>
+    <tr><td><code>assetDir</code></td><td>図の<code>xlink:href</code>が指すフォルダー</td><td>XMLと同じ場所</td></tr>
+  </tbody>
+</table>
+
+ファイルの冒頭には、NLMが公開しているとおりのタグセットの文書型宣言が入るので、検証ツールはDTDを見つけられます。Publishingタグセットは、ISSNを持つ雑誌を必要とします（なければ`missingIssn`）。Authoringタグセットは抄録を必要とし（`missingAbstract`）、雑誌のメタデータを持ちません。また、後付けには参考文献しか入らないため、データの利用可能性、補足資料、利益相反の記述は本文末尾の節として残します。
+
+### JATSのフロントマター
+
+`journal-meta`には、雑誌のID、誌名、略記、ISSN、出版社が入ります。`article-meta`には、DOIと出版社のID、主題、表題とその翻訳、`contrib-id contrib-id-type="orcid"`を持つ`contrib`としての著者、用語のアドレスを伴う`role vocab="credit"`としてのCRediTの役割、責任著者のメールアドレスと同等貢献の印、`institution-wrap`とROR IDを持つ`aff`としての所属機関、`pub-date`と`history`としての日付、巻、号、ページまたは`elocation-id`、著作権とライセンスを収めた`permissions`、抄録、キーワード、各助成とその受給者を収めた`funding-group`が入ります。
+
+### 数式
+
+`mathml+tex`では、各数式を`<alternatives>`を含む`inline-formula`または`disp-formula`として書き出します。中身はMathML（IDを持つ`mml:math`）とTeXのソース（`tex-math`）で、これがPubMed Centralの求める形です。番号付きの別行立て数式は`label`を保ち、`\eqref`はその数式への`xref`になります。`mathml`はMathMLだけを、`tex`はTeXだけを書き出します。MathMLは数式エンジンが生成します。エンジンを起動できない場合、数式はTeXだけで書き出され、書き出し側は`mathUnavailable`を警告します。読み取れない数式は`mathTexOnly`警告とともにTeXのまま残ります。
+
+### 参考文献
+
+引用は`xref ref-type="bibr"`になり、論文が引用する文献は`ref-list`の中の`ref`項目になります。各`ref`は、文献を2つの形で収められます。
+
+- **`element-citation`**：構造化された形。`person-group`、`article-title`、`source`、`year`、`volume`、`issue`、`fpage`、`lpage`、`publisher-name`、`pub-id pub-id-type="doi"`…を、文献のデータ（`:::references`の中のBibTeX、CSL-JSON、CSL-YAML）から書き出します。
+- **`mixed-citation`**：本の引用スタイルが印刷するとおりの項目。句読点とイタリックも含みます。
+
+`both`（既定）は両方を書き出し、これはSciELOが求める形です。`element`は構造化された形だけ、`mixed`は印刷される形だけを書き出します。著者、表題、年のいずれかを欠く文献は`referenceUnstructured`として報告されます。印刷される形には引用エンジン（`postext-citeproc`）が必要です。ない場合、書き出し側は`citationsUnformatted`を警告し、データから簡素な参考文献を書き出します。[引用](/ja/docs/configuration-notes-references#引用)を参照してください。
+
+### 図、表、ファイル
+
+画像リソースは`fig`になり、`label`（本の番号付けどおりの<em>Figure 2</em>）、`caption`、`alt-text`、`attrib`としての注記、ファイルを指す`graphic`を持ちます。表リソースは`table-wrap`になり、XHTMLの表、キャプション、代替テキスト、`table-wrap-foot`としての注記を持ちます。図、表、節、数式への`:ref`は、適切な種類の`xref`になります。ダイアグラムと楽譜はソースのテキストとして書き出され、`resourceUnsupported`警告が出ます。グラフィックとして載せたい場合は、画像として書き出してください。
+
+図のファイルは、XMLの`xlink:href`が指すパスに、XMLと並べて書き出されます（`assetDir`を設定した場合はその下）。`figureFormat: 'png'`または`'tiff'`は各画像をその形式で描画します（コマンドラインはSVGを300 dpiで描画します）。`original`は本が持つファイルをそのまま使います。PubMed CentralはSVGを受け付けないため、`pmc`プロファイルは特に指定がなければPNGで書き出します。描画できない画像は`figureFormatKept`警告とともに元の形式のまま残り、ファイルが見つからない図は`figureMissing`として報告されます。
+
+## 検査
+
+書き出したファイルはすべて、そのXMLからあらためて検査されます。そのため、ほかのツールで書き出したJATSファイルも`jatsChecks(xml, profile)`で同じように検査できます。
+
+<table>
+  <thead>
+    <tr><th>コード</th><th>報告される内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>xmlInvalid</code></td><td>整形式でないXML、2回付けられたID、どの要素も持たないIDを指す<code>xref</code>。</td></tr>
+    <tr><td><code>missingAltText</code></td><td><code>alt-text</code>のないグラフィック。</td></tr>
+    <tr><td><code>mathTexOnly</code>、<code>mathUnavailable</code></td><td>MathMLなしでTeXとして書き出された数式。</td></tr>
+    <tr><td><code>referenceUnstructured</code>、<code>citationsUnformatted</code></td><td>完全な<code>element-citation</code>を持たない参考文献。引用エンジンなしで書き出されたmixed citation。</td></tr>
+    <tr><td><code>refUnresolved</code></td><td>論文中に存在しないIDへの<code>:ref</code>。テキストとして書き出されます。</td></tr>
+    <tr><td><code>figureMissing</code>、<code>figureFormatKept</code>、<code>resourceUnsupported</code>、<code>blockUnsupported</code></td><td>ファイルのない図、元の形式のまま残した画像、JATSでの表現を持たないリソースやブロック（楽譜、漫画のページ）。</td></tr>
+    <tr><td><code>noArticleMetadata</code>、<code>articleMetadata</code></td><td><code>article</code>キーがない（前付けは<code>title</code>と<code>author</code>だけから書き出されます）、またはその中の問題（<a href="#検査と警告">検査と警告</a>を参照）。</td></tr>
+    <tr><td><code>missingTitle</code>、<code>missingIssn</code>、<code>missingAbstract</code></td><td>タグセットが必要とするのに論文が与えていないもの。</td></tr>
+    <tr><td><code>pmcRule</code></td><td><code>pmc</code>プロファイルの場合：<code>article-type</code>がない、<code>pub-date</code>がない、ライセンスがない、DOIがない、TIFF・JPEG・PNG・EPS以外のグラフィック、国のない所属機関、姓と名のない寄稿者、ISSNのない雑誌。</td></tr>
+    <tr><td><code>scieloRule</code></td><td><code>scielo</code>プロファイルの場合：元のテキスト、組織名、ISOコード付きの国のいずれかを欠く所属機関。<code>mixed-citation</code>と<code>element-citation</code>の両方を持たない参考文献。</td></tr>
+  </tbody>
+</table>
+
+PMCとSciELOの規則は、これらのサービスが検査する項目の一部、つまり組版者が間違えうる項目です。DTDに対する検証やPubMed Central自身のチェッカーの代わりにはなりません（[登録前の検証](#登録前の検証)を参照）。
+
+## パッケージとCrossrefへの登録
+
+`jatsPackage(result, { kind, name, pdf })`は論文を1つのzipにまとめます。
+
+- **`zip`**：XMLとその図を、XMLが指すパスに収めます。
+- **`pmc`**：PubMed Centralのフラットなパッケージ。`name.xml`、`name.pdf`、図を同じ階層に並べ、XML内の図の参照はファイル名だけに書き換えます。
+- **`meca`**：NISO MECAパッケージ。各項目をその役割（論文のメタデータ、原稿、図）で示す`manifest.xml`と、`content/`の下のファイルからなります。
+
+どのエントリーにも同じ固定の日付が入るので、同じ論文からは同じバイト列が得られます。
+
+`crossrefDeposit(article, options)`は、論文のDOIのCrossref登録ファイル（スキーマ5.3.1）を書き出します。雑誌、号、論文（表題、ORCID iD付きの著者、ROR ID付きの所属機関）、`jats:abstract`としての抄録、日付、ページ、研究助成（`fr:program`）、ライセンス（`ai:program`）、ランディングページを伴うDOI、参考文献が入ります。登録者の名前とメールアドレス、registrant、ランディングページのアドレス（`resourceUrl`）が必要です。Postextはどこにも登録しません。ファイルは、ご自身の認証情報でCrossrefのWeb登録フォームまたは登録APIからアップロードしてください。
+
+## コードから
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import 'postext-citeproc/register'; // the printed form of each reference
+import { jatsDocument, jatsPackage, crossrefDeposit } from 'postext/jats';
+
+const markdown = await readFile('article.md', 'utf8');
+const result = await jatsDocument({
+  chapters: [{ id: 'article', markdown }],
+  config,                                   // the book's PostextConfig
+  resources,                                // its Resource[]
+  resourceBytes: (fileId) => files.get(fileId),
+  jats: { tagSet: 'publishing', version: '1.4', profile: 'pmc', figureFormat: 'png' },
+});
+
+for (const w of result.warnings) console.warn(w.code, w.message, w.path ?? '');
+await writeFile('article.xml', result.xml);
+for (const asset of result.assets) await writeFile(asset.path, asset.bytes);
+
+await writeFile('article.zip', jatsPackage(result, { kind: 'pmc', name: 'jmfe-2026-0181', pdf: pdfBytes }));
+await writeFile('deposit.xml', crossrefDeposit(result.article, {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  resourceUrl: 'https://journal.example.org/articles/0181',
+  references: result.references,
+  abstract: result.abstract,
+}));
+```
+
+`jatsDocument(options)`は`{ xml, assets, warnings, article, references, abstract, settings }`を返します。`assets`は各図のパス、バイト列、メディアタイプを持ちます。`article`は読み取ったメタデータ、`references`はCSL-JSONで表した引用文献、`abstract`はプレーンテキストの抄録の段落（Crossref登録ファイルが求める形）、`settings`は既定値を補った設定です。SVGやJPEGのファイルからPNGやTIFFの図を書き出すには、RGBAのピクセルを返す`rasterize(bytes, format, width?, height?)`を渡します。渡さなければファイルはそのまま残ります。`jatsChecks(xml, profile)`は任意のJATSファイルを検査し、`jatsDoctype(tagSet, version)`はタグセットのDTDの公開識別子とシステム識別子を返します。
+
+## コマンドラインから
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" \
+  --depositor-email doi@example.org --registrant "Example Field Press"
+postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc
+```
+
+`postext jats`は`--tag-set`、`--jats-version`、`--profile`、`--math`、`--references`、`--figures`、`--package`を受け付け、`--with-pdf`で組版したPDFを加え、`--crossref FILE`でCrossref登録ファイルを書き出します。`postext build`は、`--jats FILE`とそれぞれ`--jats-`を前に付けた同じオプションで、ほかの出力と並べてJATSを書き出します。書き出し側の警告はそれぞれ`jats.<code>`として報告されます。[コマンドライン › jats](/ja/docs/command-line#jats)を参照してください。
+
+Sandboxでは次のように扱います。
+
+- **本文**パネルのヘッダーにある<strong>論文メタデータ…</strong>は、作業中の章のフロントマターにある`article`ブロックをフォームで編集します。誌名、号とページ、DOI、日付、ライセンス、著作権、キーワード、抄録、著者（ORCID iDは入力中に検査され、メール、責任著者、所属、CRediTの役割も設定できます）、ROR IDを持つ所属、研究資金です。すべての項目が有効になるまで<strong>保存</strong>はできず、保存すると`article:`ブロックだけを書き戻し、1回の取り消しで元に戻せます。フロントマターにYAMLのエラーがある間はフォームを開けません。
+- **本**パネルにある本の⋯メニューの<strong>JATS を書き出す…</strong>は、本文と最初の章の論文メタデータから本を書き出します。版、タグセット、JATS バージョン、プロファイル（なし、PMC、SciELO）、数式、参考文献、図と、出力を選びます。出力はJATS XML（`.xml`ファイル、または図を含む`.zip`）、PDFを含むPMCパッケージ、MECAパッケージ、Crossref登録用XMLのいずれかです。Crossref登録には論文のDOIが必要で、登録者名とメール、登録機関、論文ページのURLを入力します。これらは本ごとに記憶されます。<strong>確認して作成</strong>は[検査](#検査)を実行し、警告をグループ別（XML の構造、論文メタデータ、PMC のルール、SciELO のルール、図と表、参考文献、数式）に一覧します。<strong>ダウンロード</strong>は別の操作で、警告があってもダウンロードできます。PMCでは、<strong>元の形式のまま</strong>の図はPNGで送られます。
+
+エージェントは`sandbox_export`に`format: "jats"`を渡して同じことができます（[WebMCP](/ja/docs/webmcp)を参照）。
+
+## 登録前の検証
+
+Postext自身の検査は書き出し側が間違えうる点を捕らえますが、登録先のサービスは独自のツールで検証します。ファイルを送る前に、次のことを行ってください。
+
+1. <strong>DTDに対して検証する</strong>。[NLMのJATSサイト](https://jats.nlm.nih.gov)から、MathML 3を含むタグセットのDTD（たとえばJournal Publishing 1.4のzip）をダウンロードし、libxml2に付属する`xmllint`を実行します。
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" article.xml
+   ```
+
+   何も出力されなければ、ファイルは妥当です。Postext自身のテストでは、テスト用の論文をすべてのタグセットと両方のバージョンでこの方法により検証しています。
+2. <strong>PMCに登録する場合は、PubMed CentralのStyle Checkerを実行する</strong>。オンラインのサービス（隣にArticle Previewerがあります）で、XMLをアップロードし、報告を読み、直して繰り返します。Postextが実行するものではありません。
+3. <strong>SciELOの場合</strong>は、雑誌の担当部署が使うSciELO PSのツールでファイルを確認します。
+4. <strong>Crossrefの場合</strong>は、アップロード時に登録フォームがスキーマのエラーを報告します。直してもう一度アップロードします。
+
+## 制限
+
+- <strong>論文のみ</strong>。書籍向けの姉妹形式であるBITSには、まだ対応していません。
+- <strong>ネットワークを使わない</strong>。Postextはどこにも登録せず、何も取得しません。各サービスのチェッカーは、それぞれのサイトで動きます。
+- <strong>図の番号は本に従う</strong>。図や表の`label`は、リソースの種類の`numberingTemplate`に従って本が印刷する番号です。既定では章ごとに番号が付きます（<em>Figure 1.2</em>）。論文で印刷とJATSの両方を<em>Figure 1, 2, 3</em>にするには、図と表の種類に`numberingTemplate: '{n}'`と`resetOn: 'never'`を設定します（[番号付けと参照](/ja/docs/configuration-resources#番号付けと参照)を参照）。
+- <strong>JATSでの表現を持たない内容がある</strong>。ダイアグラムと楽譜はソースのテキストとして書き出され、本文中の漫画のページと楽譜は省かれます。いずれも警告が出ます。

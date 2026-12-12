@@ -848,6 +848,15 @@ Read each chapter against the source pages and apply
   1.119, playbooks A3), never retyped: where the source's list shortens a
   caption, that short form is the resource's `listCaption`;
 - openers as heading attributes (`# Title {author="…" lead="…"}`);
+- a journal article's authors, affiliations, journal, volume, pages, DOI,
+  dates, licence and funding as the `article` key of the first chapter's
+  front matter (postext ≥ 1.125; project-format.md §1, Chapters), never typed
+  into heading attributes or design text: the title block prints them with
+  `{authors}`, `{affiliations}`, `{citation}`, `{doiUrl}`, `{received}`…;
+  the abstract, acknowledgments, data availability, conflict of interest and
+  supplementary files as `:::abstract`, `:::acknowledgments`,
+  `:::data-availability`, `:::conflict`, `:::supplementary{href title}`;
+  sections with their JATS type, `## Methods {#sec-methods sec-type=methods}`;
 - figures cited with `:ref` in the sentence that first mentions them
   (`style="full"`, `case="lower"` to keep the authored form);
 - ornaments and inline tables with `::resource`; a picture or a box the
@@ -1153,6 +1162,13 @@ that checks and builds it on every push and shows the pages a pull request
 changes ([verification.md §7](references/verification.md#7-ci-for-a-ported-book-postext--1125)):
 `check --strict` passing first, the version pinned, the fonts in `fonts/` or
 fetched into the cache.
+
+A journal article that will be deposited (PubMed Central, SciELO, an OJS
+journal, Crossref) ends with its JATS file checked
+([verification.md §8](references/verification.md#8-jats-for-a-journal-article-postext--1125)):
+no `articleMetadata` warning, `postext jats --profile pmc` (or `scielo`)
+without `jats.*` errors, the DTD validation with `xmllint`, and the PMC Style
+Checker left to the user (it is an online service).
 
 ## Bundles from code
 

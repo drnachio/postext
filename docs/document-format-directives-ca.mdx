@@ -167,6 +167,8 @@ Dins del flux del text es reconeixen sis noms de contenidor (`:::callout`, `:::p
   </tbody>
 </table>
 
+**Parts d'un article de revista.** Cinc contenidors més marquen les parts d'un article de revista: `:::abstract` (amb `lang` per a un resum traduït i un `title` opcional), `:::acknowledgments`, `:::data-availability`, `:::conflict` (la declaració de conflicte d'interessos) i `:::supplementary` (amb `href`, `title`, `label` i `id`, que anomenen un fitxer suplementari). A la pàgina, el seu contingut es compon com el text del voltant; el generador JATS porta cadascun on JATS el guarda (`abstract`, `ack`, una secció de disponibilitat de dades, una nota `coi-statement`, `supplementary-material`). Consulta [Les parts de l'article](/ca/docs/journal-articles#les-parts-de-larticle).
+
 Tots els atributs i estils de cada contenidor es detallen a [Configuració](/ca/docs/configuration), i els seus valors segueixen la mateixa gramàtica que les directives. En particular, `:::callout` accepta `type` (l'id d'un estil de requadre; si manca o és desconegut, s'usa el primer estil), `title` (per sobreescriure el títol per defecte de l'estil) i `span` / `placement` (`column`, `page` o `side`; `here`, `top`, `bottom` o `fixed`) per ajustar l'extensió i la posició d'aquella caixa concreta:
 
 ```

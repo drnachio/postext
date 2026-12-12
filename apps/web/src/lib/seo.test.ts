@@ -58,7 +58,7 @@ describe("SEO: sitemap.xml", () => {
 
   it("includes every documentation page in every available locale", () => {
     const docs = getAllDocs();
-    expect(docs.length).toBe(72);
+    expect(docs.length).toBe(73);
     for (const doc of docs) {
       for (const locale of routing.locales) {
         if (!(locale in doc.locales)) continue;

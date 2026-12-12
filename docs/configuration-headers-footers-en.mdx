@@ -279,6 +279,7 @@ Available placeholders:
 - `{chapterTitleAtTop}`, `{chapterNumberAtTop}` — title and number of the chapter active at the very top of the page, which differs from `{chapterTitle}` and `{chapterNumber}` when a new chapter begins partway down a page. See [Chapter at the top of the page](#chapter-at-the-top-of-the-page) below.
 - `{partTitle}`, `{partNumber}` — title and number of the active part (the most recent `:::part` page on or before the current page; parity blank pages immediately preceding a part divider already belong to that part). Empty before the first part.
 - `{firstMark.<key>}`, `{lastMark.<key>}` — first and last guide word on the page, drawn from heading levels (`h1`–`h6`) or bold headwords in a paragraph style. See [Guide words](#guide-words-first-and-last-mark) below.
+- `{authors}`, `{affiliations}`, `{correspondence}`, `{doi}`, `{doiUrl}`, `{journal}`, `{journalAbbrev}`, `{volume}`, `{issue}`, `{pages}`, `{citation}`, `{received}`, `{accepted}`, `{published}`, `{license}`, `{keywords}`, `{articleType}` — a journal article's metadata, read from the `article` key of the front matter: the authors with raised affiliation numbers, the numbered affiliations, the citation line (*J Mediterr Field Ecol 12(3): 181–190*), the dates in the document's language… They also work in heading, part and composed-page designs, so the title block is drawn from data. Values the article leaves out print nothing. See [The title block](/en/docs/journal-articles#the-title-block).
 
 #### Book page count
 

@@ -744,7 +744,7 @@ Accept remaining deviations explicitly and list them as known gaps, for
 example a paragraph the source wraps around a box, or a caption set 1–5 %
 tighter. Do not tweak individual line breaks.
 
-## 7. CI for a ported book (postext ≥ 1.125)
+## 7. CI for a ported book (postext ≥ 1.126)
 
 When the user keeps the book in a Git repository, the last step of a port is
 a workflow that checks and builds it on every push, so a later edit that
@@ -777,3 +777,33 @@ request.
 
 See https://postext.dev/en/docs/integration-ci.
 
+## 8. JATS for a journal article (postext ≥ 1.126)
+
+When the article goes to PubMed Central, SciELO, an OJS journal or Crossref,
+check its JATS before handing it over:
+
+1. `postext check book/ --strict`: no `articleMetadata` warning (ORCID and
+   ISSN check digits, DOI, CRediT roles, affiliation ids, ISO dates).
+2. `postext jats book/ --profile pmc -o out/article.xml` (`--profile scielo`
+   for SciELO; `--package pmc --with-pdf` for the delivery zip). Fix every
+   `jats.*` warning in the source: `missingAltText` (resource `altText`),
+   `referenceUnstructured` (complete the BibTeX/CSL entry), `pmcRule`
+   (licence, DOI, ISSN, country of each affiliation), `mathTexOnly` (a
+   formula MathJax cannot read). `jats.xmlInvalid` is an error.
+3. Validate against the DTD with xmllint (the DTD zip from
+   https://jats.nlm.nih.gov, the tag set and version you wrote):
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" out/article.xml
+   ```
+
+4. The PubMed Central Style Checker (and Article Previewer) is an online
+   service: tell the user to upload the XML there before the deposit and
+   report back; do not claim it was run. The Crossref deposit
+   (`--crossref deposit.xml --depositor-name … --depositor-email …
+   --registrant …`) is written, never sent: the user uploads it.
+
+Figure labels in JATS repeat the book's numbering; an article usually wants
+`numberingTemplate: '{n}'`, `resetOn: 'never'` on its figure and table types.
+See https://postext.dev/en/docs/journal-articles.

@@ -169,6 +169,8 @@ Keep the lantern lit **every** night.
   </tbody>
 </table>
 
+**期刊论文的组成部分**。另有五种容器标出期刊论文的各个部分：`:::abstract`（用 `lang` 表示译文摘要，`title` 可选）、`:::acknowledgments`、`:::data-availability`、`:::conflict`（利益冲突声明）和 `:::supplementary`（用 `href`、`title`、`label` 和 `id` 指定一个补充文件）。在页面上，其内容与周围正文排法相同；JATS 写出器则把每一部分移到 JATS 存放它的位置（`abstract`、`ack`、数据可用性节、`coi-statement` 注释、`supplementary-material`）。见[论文的组成部分](/zh/docs/journal-articles#论文的组成部分)。
+
 每种容器支持的属性及配套样式，请参阅[配置](/zh/docs/configuration)。容器起始行遵循与指令相同的属性语法。以 `:::callout` 为例，起始行接受 `type`（填入配置中已定义的标注框样式 id；若省略或未找到则回退到第一个样式）、`title`（覆盖该样式的默认标题），以及 `span`（`column`、`page` 或 `side`）和 `placement`（`here`、`top`、`bottom` 或 `fixed`），方便针对单个标注框临时覆盖默认跨度与位置：
 
 ```

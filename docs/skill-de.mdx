@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'de',
   lastUpdated: '2026-12-10',
   readingTime: '9 min',
-  order: 56,
+  order: 57,
   plainSummary: "Diese Seite richtet sich an alle, die ein Buch oder Dokument bereits in einem anderen Format vorliegen haben – etwa als PDF, Word- oder InDesign-Datei – und es nach Postext übertragen möchten. Ein KI-Helfer, also ein Coding-Agent, übernimmt dabei den Großteil der Arbeit, sobald Sie ihm eine passende Erweiterung geben, einen sogenannten Skill. Dieser Skill vermittelt dem Agenten, wie er den Text sauber übernimmt und die gesamte Gestaltung des Originals nachbaut. Sie erfahren hier, wie Sie ihn installieren, wie Sie den Auftrag formulieren und wie Sie das fertige Ergebnis prüfen. Ein rund fünfminütiges Video führt Schritt für Schritt durch den gesamten Ablauf.",
 };
 
@@ -196,6 +196,7 @@ Eine `.postext`-Datei ist keineswegs auf die Sandbox beschränkt. In Ihrer eigen
 - **Über Rechte entscheiden Sie selbst.** Vor der Übernahme von Bildern oder Schriften mit unklarer Lizenz holt der Agent Ihre Freigabe ein. Lizenzpflichtige Schriften werden mit `redistributable: false` markiert, sodass exportierte Pakete sie nicht weitergeben.
 - **Typografische Treue dort, wo sie zählt.** Das Ziel sind dasselbe Raster, dieselbe Schriftwirkung, dieselben Kapitelauftakte, Kästen, Abbildungsplatzierungen und weitgehend identische Seitenumbrüche (innerhalb einer Seite pro Kapitel) – nicht ein bis auf das letzte Zeichen erzwungener Zeilenumbruch.
 - **Eine Pipeline für ein Buch in Git.** Liegt das Buch in einem Repository, schließt der Agent die Portierung mit einem CI-Workflow ab, der auf die Version gepinnt ist, mit der er die Portierung geprüft hat: `postext check --strict` bei jedem Push, die gebauten Ausgaben und die Seiten, die ein Pull Request ändert, als Kommentar darin (siehe [Continuous Integration](/de/docs/integration-ci)).
+- **Zeitschriftenartikel als Daten.** Ein Zeitschriftenartikel, ob aus einem Manuskript oder einer JATS-Datei, wird mit seinen Autoren, Affiliationen, Zeitschrift, DOI, Daten und Lizenz im `article`-Frontmatter portiert, statt in den Titelblock getippt zu werden, und vor einer Hinterlegung mit `postext jats --profile pmc` und `xmllint` gegen die JATS-DTD geprüft (siehe [Zeitschriftenartikel und JATS](/de/docs/journal-articles)).
 
 ## Wo er liegt
 

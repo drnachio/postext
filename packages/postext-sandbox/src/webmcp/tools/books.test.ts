@@ -274,6 +274,31 @@ describe('the books', () => {
     expect((await call('sandbox_export', { format: 'epub', book: { kind: 'sample', id: 'guide' } })).error).toMatch(/written of one of the reader's projects/);
   });
 
+  it('write a project as a JATS article, a package or its Crossref deposit (#1964)', async () => {
+    const asked: unknown[][] = [];
+    const { call } = harness({ projects: [project({ locales: ['es', 'en'], locale: 'es' }), project({ id: 'p2', name: 'Bare' })], activeProjectId: 'p2' }, {
+      projectActions: {
+        compile: async (id: string, format: string, opts: Record<string, unknown>) => {
+          asked.push([id, format, opts]);
+          if ((opts.jats as { output: string }).output === 'crossref' && id === 'p2') throw new Error('jats:no-doi');
+          return { bytes: new Uint8Array([1]), fileName: 'article.xml', mime: 'application/xml', pages: 0, locale: 'es', warnings: [], jatsWarnings: [{ code: 'missingAltText', message: 'Figure fig1 has no alternative text' }] };
+        },
+      } as unknown as ProjectActions,
+    });
+    const xml = await call('sandbox_export', { format: 'jats', deliver: 'data', jats: { profile: 'pmc', math: 'tex' } });
+    expect(xml).toMatchObject({ ok: true, format: 'jats', file: 'article.xml', book: { kind: 'project', id: 'p2' }, jatsWarnings: [{ code: 'missingAltText' }] });
+    expect(xml).not.toHaveProperty('pages');
+    await call('sandbox_export', { format: 'jats', deliver: 'data', book: { kind: 'project', id: 'p1', language: 'en' }, jats: { output: 'meca' } });
+    expect(asked).toEqual([
+      ['p2', 'jats', { jats: { output: 'xml', settings: { tagSet: 'publishing', version: '1.4', profile: 'pmc', math: 'tex', references: 'both', figureFormat: 'png' } } }],
+      ['p1', 'jats', { locale: 'en', jats: { output: 'meca', settings: { tagSet: 'publishing', version: '1.4', profile: 'none', math: 'mathml+tex', references: 'both', figureFormat: 'original' } } }],
+    ]);
+    expect((await call('sandbox_export', { format: 'jats', jats: { output: 'crossref' } })).error).toMatch(/depositorName/);
+    const crossref = { depositorName: 'Ana', depositorEmail: 'ana@example.org', registrant: 'Press' };
+    expect((await call('sandbox_export', { format: 'jats', jats: { output: 'crossref', crossref } })).error).toMatch(/needs the article's DOI/);
+    expect((await call('sandbox_export', { format: 'pdf', jats: { output: 'xml' } })).error).toMatch(/"jats" goes with format "jats"/);
+  });
+
   it('say which languages a .postext file carries, without importing it', async () => {
     let imported = 0;
     const { call } = harness({}, { projectActions: { importBundleBytes: async () => { imported++; return 'new'; } } as unknown as ProjectActions });

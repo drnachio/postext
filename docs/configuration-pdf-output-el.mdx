@@ -539,6 +539,8 @@ const bytes = await renderToPdf(doc, {
 - `keywords`, λίστα ή συμβολοσειρά χωρισμένη με κόμματα, ως `dc:subject` και `Keywords`·
 - `publisher`, `rights` και `identifier` (DOI, ISBN ή URN).
 
+Το κλειδί `article` ενός άρθρου περιοδικού προσθέτει σε αυτά (βλ. [Άρθρα επιστημονικών περιοδικών και JATS](/el/docs/journal-articles#pdf-epub-και-html)): τους συγγραφείς του, το DOI του ως αναγνωριστικό, την περίληψη, τις λέξεις-κλειδιά και τον εκδότη όπου τα απλά κλειδιά δεν λένε τίποτα, την άδεια ως δικαιώματα και τη διεύθυνσή της ως `xmpRights:WebStatement`, και τα πεδία PRISM που διαβάζουν τα ευρετήρια: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` ή `prism:pageRange`, και `prism:aggregationType`. Τα αρχεία PDF/A-2 και 3 δηλώνουν το σχήμα επέκτασης PRISM.
+
 Η γλώσσα προέρχεται από το `locale`.
 
 **Επικύρωση.** Το veraPDF είναι ο επικυρωτής αναφοράς. Το `postext pdf --validate` τρέχει ένα τοπικό `verapdf` για κάθε στόχο και αναφέρει κάθε κανόνα που αποτυγχάνει (βλ. [Γραμμή εντολών](/el/docs/command-line#pdf)). Οι δοκιμές του ίδιου του Postext ελέγχουν μαζί του κάθε στόχο, σε όλους τους συνδυασμούς που αναφέρονται εδώ.

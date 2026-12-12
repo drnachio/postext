@@ -169,6 +169,8 @@ Postext recognizes six flow containers below, plus `:::frame` and `:::module` fo
 
 All container attributes and visual styling options are documented in [Configuration](/en/docs/configuration), and attribute parsing follows the same rules as single-line directives.
 
+**Journal article parts.** Five more containers mark the parts of a journal article: `:::abstract` (with `lang` for a translated abstract and an optional `title`), `:::acknowledgments`, `:::data-availability`, `:::conflict` (the conflict of interest statement) and `:::supplementary` (with `href`, `title`, `label` and `id` naming a supplementary file). On the page their content is set like the text around it; the JATS writer moves each to where JATS keeps it (`abstract`, `ack`, a data availability section, a `coi-statement` note, `supplementary-material`). See [The article's parts](/en/docs/journal-articles#the-articles-parts).
+
 **`:::callout` options.** Pass `type` to select a configured callout style (missing or unknown types fall back to the first style), `title` to override the style's default title, and `span` (`column`, `page`, or `side`) plus `placement` (`here`, `top`, `bottom`, or `fixed`) to override width and positioning for a single box:
 
 ```

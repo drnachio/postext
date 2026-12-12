@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'pt',
   lastUpdated: '2026-12-10',
   readingTime: '10 min',
-  order: 56,
+  order: 57,
   plainSummary: "Esta página mostra como migrar um livro ou documento já pronto — em PDF, Word ou InDesign — para o Postext com a ajuda de um assistente de inteligência artificial. Ao instalar uma extensão chamada skill, o agente aprende a extrair o texto e a reproduzir com fidelidade o projeto gráfico original. Você confere aqui como instalar essa extensão, o que pedir ao agente e como revisar o resultado final. Um vídeo de cerca de cinco minutos acompanha cada etapa na prática.",
 };
 
@@ -196,6 +196,7 @@ O pacote entregue não fica restrito ao Sandbox. Você pode abri-lo via código 
 - **Você decide sobre direitos autorais.** O agente sempre consulta você antes de incorporar imagens ou fontes sem licença clara. Fontes comerciais ou restritas são marcadas com `redistributable: false` para que projetos exportados não as distribuam indevidamente.
 - **Fidelidade onde realmente importa.** A meta é reproduzir grade, tipografia, aberturas, boxes, posicionamento de figuras e ritmo de paginação (com variação de no máximo uma página por capítulo) — não forçar quebras de linha idênticas palavra por palavra.
 - **Um pipeline para um livro mantido no Git.** Quando o livro está em um repositório, o agente encerra a migração com um workflow de CI fixado na versão com que verificou a migração: `postext check --strict` a cada push, os arquivos de saída gerados e as páginas que um pull request altera publicadas nele (veja [Integração contínua](/pt/docs/integration-ci)).
+- **Artigos de periódico como dados.** Um artigo de periódico, vindo de um manuscrito ou de um arquivo JATS, é migrado com autores, afiliações, periódico, DOI, datas e licença no front matter `article`, em vez de digitados no bloco de título, e verificado com `postext jats --profile pmc` e com o `xmllint` contra a DTD do JATS antes de um depósito (veja [Artigos de periódico e JATS](/pt/docs/journal-articles)).
 
 ## Onde ela fica
 

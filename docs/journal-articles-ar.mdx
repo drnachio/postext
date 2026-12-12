@@ -1,0 +1,379 @@
+{/* docs/journal-articles-ar.mdx */}
+
+export const metadata = {
+  title: 'مقالات المجلات العلمية وJATS',
+  sidebarTitle: 'مقالات المجلات وJATS',
+  description: 'مقالات المجلات العلمية من مصدر Markdown واحد: البيانات التمهيدية للمقالة (المؤلفون بمعرّفات ORCID وأدوار CRediT، والانتماءات بمعرّفات ROR، والمجلة، وDOI، والتواريخ، والترخيص، والتمويل)، وفحوصها، والعناصر النائبة لكتلة العنوان، وأجزاء المقالة، وبيانات PDF وEPUB وHTML الوصفية، وكاتب JATS 1.4 (مجموعات الوسوم Publishing وArchiving وAuthoring، وملفّا PMC وSciELO، وMathML مع TeX، والمراجع المهيكلة)، وحزم PMC وMECA، وإيداع Crossref.',
+  lang: 'ar',
+  lastUpdated: '2026-12-12',
+  readingTime: '14 دقيقة',
+  order: 56,
+  plainSummary: "لا يكفي المجلةَ العلمية ملفُّ PDF منضَّد: فالمستودعات مثل PubMed Central وSciELO، والفهارس مثل Crossref وGoogle Scholar، تقرأ المقالة بيانات مهيكلة. في Postext تصف المقالة مرة واحدة، في البيانات التمهيدية لملف Markdown الخاص بها: المؤلفون والانتماءات والمجلة وDOI والتواريخ والترخيص. ومن هذه البيانات نفسها تُطبع كتلة العنوان، وتُملأ البيانات الوصفية لملفات PDF وEPUB وHTML، وتُكتب المقالة بصيغة JATS XML، وهي صيغة التبادل في نشر المجلات. ويفحص Postext أيضًا المعرّفات، ويحزم الملفات لـPubMed Central أو في حزمة MECA، ويكتب ملف إيداع Crossref لترفعه أنت.",
+};
+
+# مقالات المجلات العلمية وJATS
+
+**اكتب البيانات الوصفية للمقالة مرة واحدة، بوصفها بيانات، في البيانات التمهيدية. ومنها يطبع Postext كتلة العنوان، ويضعها في ملفات PDF وEPUB وHTML، ويكتب المقالة بصيغة JATS XML لـPubMed Central وSciELO وOJS وCrossref.**
+
+للمقالة العلمية نوعان من القرّاء. الناس يقرؤون الصفحة المنضَّدة؛ أما المستودعات والفهارس وبرامج إدارة المراجع فتقرأ من كتبها، وأين يعمل كاتبوها، وأي مجلة نشرتها، وبأي DOI وأي ترخيص. وكتابة أسماء المؤلفين وأرقام انتماءاتهم يدويًا في عنصر من عناصر التصميم لا تخدم إلا القارئ الأول. أما المفتاح `article` في البيانات التمهيدية فيخدم الاثنين:
+
+- **كتلة العنوان** تطبعه عبر عناصر نائبة (`{authors}` و`{affiliations}` و`{citation}` و`{doi}`…)، وتُحسب أرقام الانتماءات تلقائيًا؛
+- **ملف PDF** يحمله في بيانات XMP (حقول PRISM وDOI والترخيص)، و**ملف EPUB** في حزمته، و**صفحة HTML** في وسوم `citation_*` التي يقرؤها Google Scholar وZotero؛
+- **كاتب JATS** (`postext/jats` و`postext jats`) يكتب المقالة كاملة بصيغة JATS XML ‏(ANSI/NISO Z39.96)، ويحزمها لـPubMed Central أو في حزمة NISO MECA، ويكتب ملف إيداع DOI الخاص بها في Crossref.
+
+وصلت هذه الإمكانات مع postext 1.126.
+
+## البيانات التمهيدية للمقالة
+
+يوضع المفتاح `article` في بيانات YAML التمهيدية للفصل الأول من المقالة، بجانب المفاتيح العادية (`title` و`author`…) الموصوفة في [صيغة المستند › البيانات التمهيدية](/ar/docs/document-format#البيانات-التمهيدية-frontmatter). تتكوّن المقالة عادةً من فصل واحد؛ وإذا تكوّنت من عدة فصول فالبيانات التمهيدية للفصل الأول هي بيانات المقالة.
+
+```yaml
+---
+title: Leaf wetness and spore release in a terraced olive grove
+article:
+  type: research-article
+  shortTitle: Leaf wetness and spore release
+  journal:
+    title: Journal of Mediterranean Field Ecology
+    abbrev: J Mediterr Field Ecol
+    issn: { print: 2049-3630, electronic: 1932-6203 }
+    publisher: Example Field Press
+    ids: { publisher-id: jmfe }
+  volume: 12
+  issue: 3
+  fpage: 181
+  lpage: 190
+  doi: 10.5555/jmfe.2026.0181
+  dates: { received: 2026-01-14, revised: 2026-03-02, accepted: 2026-03-20, published: 2026-04-08 }
+  license: { type: CC-BY-4.0 }
+  copyright: { holder: The Authors, year: 2026 }
+  keywords: [leaf wetness, spore dispersal, olive, microclimate]
+  subjects: [Research Article]
+  funding:
+    - { funder: Agencia Estatal de Investigación, funderId: 10.13039/501100011033, award: PID2023-0001, recipients: [1] }
+  authors:
+    - name: { given: Ana, family: Ruiz }
+      orcid: 0000-0002-1825-0097
+      affiliations: [a1]
+      corresponding: true
+      email: ana.ruiz@example.org
+      roles: [conceptualization, methodology, writing-original-draft]
+    - name: { given: Luis, family: Pérez }
+      orcid: 0000-0001-5109-3700
+      affiliations: [a1, a2]
+      roles: [investigation, data-curation, formal-analysis]
+    - name: { given: Marta, family: Gil }
+      orcid: 0000-0002-1694-233X
+      affiliations: [a2]
+      roles: [supervision, writing-review-editing, funding-acquisition]
+  affiliations:
+    - { id: a1, department: Department of Plant Biology, institution: Institute of Agroecology, city: Granada, country: ES, ror: https://ror.org/05xmpl123 }
+    - { id: a2, institution: Coastal Climate Laboratory, city: Lisbon, country: PT }
+  translations:
+    es: { title: Humectación foliar y liberación de esporas en un olivar en terrazas }
+---
+```
+
+القارئ متساهل في الشكل وصارم في المعرّفات. يمكن كتابة الاسم نصًا واحدًا (`name: Ana Ruiz`، ويُقسم عند آخر مسافة، أو `Ruiz, Ana`) أو بالصيغة `{ given, family, suffix }`؛ ويمكن كتابة المؤلف الوحيد خريطةً بدل القائمة؛ ويقبل `roles` و`keywords` قائمةً أو نصًا مفصولًا بفواصل؛ ويمكن أن تكون `journal` عنوانًا مجرّدًا و`license` معرّفًا أو عنوانًا مجرّدًا. وتُقرأ تواريخ YAML وأرقامه غير المقتبسة نصًا.
+
+<table>
+  <thead>
+    <tr><th>الحقل</th><th>ما يحمله</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td>قيمة <code>article-type</code> في JATS: <code>research-article</code> (الافتراضية)، و<code>review-article</code>، و<code>case-report</code>، و<code>editorial</code>، و<code>letter</code>…</td></tr>
+    <tr><td><code>title</code>، <code>subtitle</code>، <code>shortTitle</code></td><td>عنوان المقالة وعنوانها الفرعي (افتراضيًا: المفتاحان العاديان <code>title</code> و<code>subtitle</code>) وعنوانها الجاري المختصر.</td></tr>
+    <tr><td><code>journal</code></td><td><code>title</code>، و<code>abbrev</code> (العنوان المختصر)، و<code>issn</code> (<code>print</code> و<code>electronic</code>، أو نص واحد للطبعة الورقية)، و<code>publisher</code>، و<code>ids</code> (معرّفات المجلة بحسب النوع: <code>nlm-ta</code> و<code>publisher-id</code>…).</td></tr>
+    <tr><td><code>volume</code>، <code>issue</code>، <code>fpage</code>، <code>lpage</code></td><td>موضع المقالة في المجلة.</td></tr>
+    <tr><td><code>elocation</code></td><td>رقم المقالة، للمجلات التي لا ترقّم صفحاتها.</td></tr>
+    <tr><td><code>doi</code>، <code>publisherId</code></td><td>معرّف DOI (مجرّدًا، أو بالبادئة <code>doi:</code>، أو عنوانًا على doi.org؛ افتراضيًا المفتاح العادي <code>doi</code>) ومعرّف الناشر الخاص.</td></tr>
+    <tr><td><code>dates</code></td><td><code>received</code> و<code>revised</code> و<code>accepted</code> و<code>published</code> (افتراضيًا المفتاح العادي <code>publishDate</code>) و<code>epub</code> (النشر الإلكتروني المسبق)، بتواريخ ISO: <code>YYYY</code> أو <code>YYYY-MM</code> أو <code>YYYY-MM-DD</code>.</td></tr>
+    <tr><td><code>license</code></td><td><code>type</code> (معرّف على طريقة SPDX مثل <code>CC-BY-4.0</code> أو <code>CC0-1.0</code>)، و<code>url</code>، و<code>statement</code>. ومعرّف المشاع الإبداعي يملأ عنوانه تلقائيًا.</td></tr>
+    <tr><td><code>copyright</code></td><td><code>holder</code> و<code>year</code> و<code>statement</code>، أو نص بيان واحد.</td></tr>
+    <tr><td><code>keywords</code>، <code>subjects</code></td><td>الكلمات المفتاحية للمؤلف (افتراضيًا المفتاح العادي <code>keywords</code>) ورؤوس الموضوعات التي يحفظها JATS في <code>subj-group</code>.</td></tr>
+    <tr><td><code>abstract</code></td><td>ملخّص بنص عادي (افتراضيًا المفتاح العادي <code>abstract</code> أو <code>description</code>). وتُقدَّم عليه كتلة <code>:::abstract</code> في النص.</td></tr>
+    <tr><td><code>funding</code></td><td>قائمة من <code>funder</code>، و<code>funderId</code> (معرّف DOI من Funder Registry أو معرّف ROR)، و<code>award</code>، و<code>recipients</code> (مواضع المؤلفين بدءًا من 1، أو معرّفاتهم).</td></tr>
+    <tr><td><code>authors</code></td><td>قائمة من <code>name</code>، و<code>orcid</code>، و<code>affiliations</code> (معرّفات)، و<code>corresponding</code>، و<code>email</code>، و<code>roles</code> (CRediT)، و<code>equalContrib</code>، أو <code>collab</code> لمؤلف جماعي. وفي غيابها يعطي المفتاح العادي <code>author</code> الأسماء.</td></tr>
+    <tr><td><code>affiliations</code></td><td>قائمة من <code>id</code>، و<code>department</code>، و<code>institution</code>، و<code>city</code>، و<code>country</code> (رمز ISO 3166 مثل <code>ES</code>، أو اسم)، و<code>ror</code>، أو <code>text</code> للسطر كاملًا. والنص المجرّد انتماء يُرقَّم بحسب موضعه.</td></tr>
+    <tr><td><code>lang</code></td><td>لغة المقالة (BCP 47)؛ افتراضيًا لغة المستند.</td></tr>
+    <tr><td><code>translations</code></td><td><code>title</code> و<code>abstract</code> و<code>keywords</code> مترجمة بحسب اللغة: <code>es: &#123; title: … &#125;</code>.</td></tr>
+  </tbody>
+</table>
+
+أدوار CRediT هي الأدوار الأربعة عشر في [تصنيف أدوار المساهمين](https://credit.niso.org)، مكتوبة بصيغة kebab case: `conceptualization` و`data-curation` و`formal-analysis` و`funding-acquisition` و`investigation` و`methodology` و`project-administration` و`resources` و`software` و`supervision` و`validation` و`visualization` و`writing-original-draft` و`writing-review-editing`. وتُقبل المسافات والشرطات السفلية والحروف الكبيرة (`Writing – review & editing` تُقرأ `writing-review-editing`).
+
+### الفحوص والتحذير
+
+يُفحص كل معرّف عند قراءة البيانات التمهيدية. ولا توقف المشكلةُ الإخراجَ؛ بل تُبلَّغ بوصفها تحذير محتوى `articleMetadata`، في `postext check` وفي تحذيرات Sandbox، مشيرةً إلى القيمة في البيانات التمهيدية:
+
+<table>
+  <thead>
+    <tr><th>الرمز</th><th>ما كان خاطئًا</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>orcid</code></td><td>معرّف ORCID ليس من 16 رقمًا في أربع مجموعات، أو يفشل رقمه التحققي (ISO 7064 Mod 11-2). ويُقبل عنوان على orcid.org.</td></tr>
+    <tr><td><code>doi</code></td><td>معرّف DOI ليس على الصيغة <code>10.prefix/suffix</code>.</td></tr>
+    <tr><td><code>creditRole</code></td><td>دور لا يسمّيه CRediT.</td></tr>
+    <tr><td><code>affiliationUndeclared</code></td><td>مؤلف يذكر معرّف انتماء لا تعلنه <code>affiliations</code>.</td></tr>
+    <tr><td><code>date</code></td><td>تاريخ ليس بصيغة ISO (<code>YYYY-MM-DD</code> أو <code>YYYY-MM</code> أو <code>YYYY</code>).</td></tr>
+    <tr><td><code>issn</code></td><td>رقم ISSN ليس على الصيغة <code>NNNN-NNNC</code>، أو يفشل رقمه التحققي.</td></tr>
+    <tr><td><code>email</code></td><td>عنوان بريد إلكتروني غير صالح.</td></tr>
+    <tr><td><code>ror</code></td><td>معرّف ROR ليس عنوانًا من الشكل <code>https://ror.org/…</code>.</td></tr>
+    <tr><td><code>shape</code></td><td><code>article</code> ليس خريطة، أو مؤلف بلا اسم ولا <code>collab</code>، أو مجلة بلا عنوان.</td></tr>
+  </tbody>
+</table>
+
+ومن الشيفرة، تعيد الدالة `readArticle(frontMatter)` من `postext` القيمة `{ article, issues }`: المقالة وقد مُلئت كل قيمها الافتراضية، والمشكلات التي عُثر عليها.
+
+## كتلة العنوان
+
+سبعة عشر عنصرًا نائبًا تطبع المقالة في الترويسات والتذييلات، وفي تصاميم العناوين وصفحات الافتتاح، وتصاميم الأجزاء، والصفحات المركّبة، أي حيثما يعمل `{title}` (انظر [عناصر النص](/ar/docs/configuration-headers-footers#عناصر-النص)). والقيمة التي تغفلها المقالة لا تطبع شيئًا.
+
+<table>
+  <thead>
+    <tr><th>العنصر النائب</th><th>ما يطبعه</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#123;authors&#125;</code></td><td>المؤلفين بالترتيب، يتبع كلًّا منهم أرقام انتماءاته المرفوعة متى كان للمقالة انتماءان أو أكثر، ونجمة على المؤلف المراسل: <em>Ana Ruiz¹*, Luis Pérez¹,², Marta Gil²</em>.</td></tr>
+    <tr><td><code>&#123;affiliations&#125;</code></td><td>الانتماءات، مرقّمة بالترتيب الذي يذكرها به المؤلفون: <em>¹ Department of Plant Biology, Institute of Agroecology, Granada, ES · ² …</em></td></tr>
+    <tr><td><code>&#123;correspondence&#125;</code></td><td>المؤلفين المراسلين مع عناوين بريدهم الإلكتروني.</td></tr>
+    <tr><td><code>&#123;doi&#125;</code>، <code>&#123;doiUrl&#125;</code></td><td>معرّف DOI، وعنوانه على <code>https://doi.org/</code>.</td></tr>
+    <tr><td><code>&#123;journal&#125;</code>، <code>&#123;journalAbbrev&#125;</code></td><td>عنوان المجلة، واختصاره (أو العنوان إن لم يوجد اختصار).</td></tr>
+    <tr><td><code>&#123;volume&#125;</code>، <code>&#123;issue&#125;</code>، <code>&#123;pages&#125;</code></td><td>المجلد، والعدد، ونطاق الصفحات (<em>181–190</em>) أو رقم المقالة.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>سطر الاستشهاد: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;received&#125;</code>، <code>&#123;accepted&#125;</code>، <code>&#123;published&#125;</code></td><td>التواريخ، مكتوبة بلغة المستند كما يُكتب <code>&#123;publishDate&#125;</code>.</td></tr>
+    <tr><td><code>&#123;license&#125;</code></td><td>بيان الترخيص، وإلا فمعرّفه، وإلا فعنوانه.</td></tr>
+    <tr><td><code>&#123;keywords&#125;</code></td><td>الكلمات المفتاحية، مفصولة بفواصل.</td></tr>
+    <tr><td><code>&#123;articleType&#125;</code></td><td>نوع المقالة كما كُتب (<code>research-article</code>).</td></tr>
+  </tbody>
+</table>
+
+أرقام الانتماءات أرقام مرفوعة من Unicode تحملها معظم خطوط النص؛ والخط الذي يخلو منها يستعيرها من خط الرموز في المستند. وفي المثال الآتي يفتتح العنوان H1 للمقالة شريطًا يطبع سطر المجلة، والعنوان، والمؤلفين، وانتماءاتهم، والتواريخ:
+
+```json
+{
+  "kind": "text", "id": "journal", "content": "{citation} · {doiUrl}",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "container", "edge": "top" }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "title", "content": "{titleText}", "overflow": "wrap",
+  "fontSize": { "value": 20, "unit": "pt" }, "fontWeight": 700,
+  "placement": { "anchor": { "to": "#journal", "edge": "below" }, "offset": { "y": { "value": 14, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "authors", "content": "{authors}", "overflow": "wrap",
+  "fontSize": { "value": 11, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 8, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "affiliations", "content": "{affiliations}", "overflow": "wrap",
+  "fontSize": { "value": 8, "unit": "pt" },
+  "placement": { "anchor": { "to": "#authors", "edge": "below" }, "offset": { "y": { "value": 4, "unit": "pt" } }, "size": { "width": "fill" } }
+},
+{
+  "kind": "text", "id": "dates", "content": "Received {received} · Accepted {accepted} · Published {published}",
+  "fontSize": { "value": 7.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#affiliations", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
+
+توضع هذه العناصر في `advancedDesign.slot.elements` لمستوى H1 أو لنمط عنوان (انظر [الامتداد والتصميم المتقدم](/ar/docs/configuration-headings#الامتداد-والتصميم-المتقدم))؛ ويمكن أن يحمل التذييل الجاري `{citation}` و`{pageNumber}` بالطريقة نفسها. والكلمات "Received" و"Accepted" و"Published" تسميات قصيرة من التصميم، شأنها شأن "Chapter"؛ أما الأسماء والأماكن والتواريخ فتبقى في البيانات التمهيدية، فيُعاد طبع كل موضع يُظهر انتماءً مصحَّحًا أو DOI جديدًا.
+
+## أجزاء المقالة
+
+خمس حاويات تحدّد الأجزاء التي تفصلها المجلة عن المتن:
+
+```md
+:::abstract
+Leaf wetness controls when fungal spores leave their lesions. …
+:::
+
+:::abstract{lang=es}
+La humectación foliar decide cuándo salen las esporas. …
+:::
+
+:::acknowledgments
+We thank the growers of the cooperative for access to their terraces.
+:::
+
+:::data-availability
+The sensor logs are available from the corresponding author.
+:::
+
+:::conflict
+The authors declare no competing interests.
+:::
+
+:::supplementary{href="supplement-s1.csv" title="Table S1"}
+Hourly sensor readings for both seasons.
+:::
+```
+
+على الصفحة تُنضَّد كالنص المحيط بها، بلا تسمية خاصة بها: ضعها حيث تطبعها المجلة. وفي JATS ينتقل كل منها إلى الموضع الذي تحفظه فيه الصيغة: الملخّص إلى المقدّمة (`abstract`، أو `trans-abstract` للغة أخرى تحدّدها `lang`؛ وتمنحه السمة `title` عنوانًا)؛ والشكر إلى `ack` في الخاتمة (وتُقرأ `:::acknowledgements` أيضًا)؛ وبيان إتاحة البيانات إلى `sec sec-type="data-availability"`؛ وبيان تضارب المصالح إلى `fn fn-type="coi-statement"` ضمن ملاحظات المؤلفين؛ والمواد التكميلية إلى `supplementary-material`، مع الملف الذي تسمّيه `href` (أو `src`)، و`title` و`label` و`id` الخاصة به. ويعنون كاتب JATS أقسام الخاتمة بلغة المقالة.
+
+تصبح الأقسام عناصر `sec` يكون عنوانها `title`. وتُعطى للقسم نوعه ومعرّفه في JATS عبر سمات العنوان: `## Methods {#sec-methods sec-type=methods}`.
+
+## PDF وEPUB وHTML
+
+تصل البيانات الوصفية نفسها إلى المخرجات الأخرى دون ملف JATS:
+
+- **PDF.** حين يعلن ملف PDF معيارًا من PDF/A، تحمل بيانات XMP فيه المؤلفين، وDOI معرّفًا، والملخّص، والكلمات المفتاحية، وناشر المجلة، والترخيص بوصفه الحقوق وعنوانه بوصفه `xmpRights:WebStatement`، وحقول PRISM التي تقرؤها الفهارس: `prism:doi` و`prism:url` و`prism:publicationName` و`prism:issn` و`prism:eIssn` و`prism:volume` و`prism:number` و`prism:startingPage` و`prism:endingPage` (أو `prism:pageRange` لرقم المقالة) و`prism:aggregationType`. والمفتاح العادي المضبوط في البيانات التمهيدية يحتفظ بقيمته. انظر [ملفات PDF للأرشفة (PDF/A)](/ar/docs/configuration-pdf-output#ملفات-pdf-للأرشفة-pdfa).
+- **EPUB.** تأخذ البيانات الوصفية للحزمة، في الأمر `epub` من سطر الأوامر وفي Sandbox، المؤلفين من المقالة، وحيث لا تقول المفاتيح العادية شيئًا: DOI معرّفًا، وتاريخ النشر، والترخيص، والملخّص، والكلمات المفتاحية، والناشر.
+- **HTML.** تكتب صفحة HTML للكتاب كاملًا (`renderHtmlBook` و`postext html`) وسوم Highwire Press ‏`<meta name="citation_*">` التي يقرؤها Google Scholar وZotero وفهارس أخرى: العنوان، وكل مؤلف مع مؤسسته ومعرّف ORCID وبريده الإلكتروني، وعنوان المجلة واختصاره، والناشر، وأرقام ISSN، والمجلد، والعدد، والصفحات، وDOI، وتاريخَي النشر والنشر الإلكتروني، والكلمات المفتاحية، واللغة. ومرّر `pdfUrl` إلى `renderHtmlBook` حين يُنشر ملف PDF بجانب الصفحة، من أجل `citation_pdf_url`.
+
+## JATS XML
+
+‏JATS ‏(Journal Article Tag Suite، ANSI/NISO Z39.96) هي صيغة XML التي تتبادل بها المجلات المقالات. يكتب `postext/jats` المقالة من نص Markdown الخاص بها ومواردها وبياناتها التمهيدية `article`: البيانات الوصفية للمجلة والمقالة في المقدّمة، والأقسام والفقرات والقوائم والاقتباسات والشيفرة والحواشي والأشكال والجداول والصيغ في المتن، والشكر وقائمة المراجع وأقسام الخاتمة في النهاية. ولا يمرّ شيء عبر الشبكة.
+
+### مجموعات الوسوم والإصدارات
+
+<table>
+  <thead>
+    <tr><th>الإعداد</th><th>القيم</th><th>الافتراضي</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tagSet</code></td><td><code>publishing</code> (Journal Publishing، المجموعة "الزرقاء" التي يقبلها PubMed Central ومعظم المجلات)، <code>archiving</code> (Archiving and Interchange، "الخضراء"، وهي الأكثر تساهلًا)، <code>authoring</code> (Article Authoring، "اليقطينية"، للمخطوطات عند التقديم)</td><td><code>publishing</code></td></tr>
+    <tr><td><code>version</code></td><td><code>1.4</code> (أكتوبر 2024) أو <code>1.3</code>، كلٌّ منهما مع DTD الخاص بـMathML 3</td><td><code>1.4</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>none</code>، <code>pmc</code> (وقواعد PubMed Central أيضًا)، <code>scielo</code> (وقواعد SciELO PS أيضًا)</td><td><code>none</code></td></tr>
+    <tr><td><code>math</code></td><td><code>mathml+tex</code>، <code>mathml</code>، <code>tex</code></td><td><code>mathml+tex</code></td></tr>
+    <tr><td><code>references</code></td><td><code>both</code>، <code>element</code>، <code>mixed</code></td><td><code>both</code></td></tr>
+    <tr><td><code>figureFormat</code></td><td><code>original</code>، <code>png</code>، <code>tiff</code></td><td><code>original</code></td></tr>
+    <tr><td><code>assetDir</code></td><td>المجلد الذي يسمّيه <code>xlink:href</code> في الأشكال</td><td>بجانب ملف XML</td></tr>
+  </tbody>
+</table>
+
+يبدأ الملف بتصريح نوع المستند لمجموعة الوسوم كما تنشره NLM، فيعثر المدقّق على DTD. تتطلب مجموعة Publishing مجلةً لها ISSN (وإلا فالتحذير `missingIssn`)؛ وتتطلب مجموعة Authoring ملخّصًا (`missingAbstract`)، ولا تحمل بيانات وصفية للمجلة، وتُبقي بيانات إتاحة البيانات والمواد التكميلية وتضارب المصالح أقسامًا في نهاية المتن، لأن خاتمتها لا تحمل إلا المراجع.
+
+### البيانات التمهيدية في JATS
+
+يأخذ `journal-meta` معرّفات المجلة وعنوانها واختصاره وأرقام ISSN والناشر. ويأخذ `article-meta` معرّف DOI ومعرّف الناشر، والموضوعات، والعنوان وترجماته، والمؤلفين بوصفهم `contrib` مع `contrib-id contrib-id-type="orcid"`، وأدوارهم في CRediT بوصفها `role vocab="credit"` مع عنوان المصطلح، والبريد الإلكتروني للمؤلف المراسل وعلامة المساهمة المتساوية، والانتماءات بوصفها `aff` مع `institution-wrap` ومعرّف ROR، والتواريخ بوصفها `pub-date` و`history`، والمجلد والعدد والصفحات أو `elocation-id`، و`permissions` مع حقوق النشر والترخيص، والملخّصات، والكلمات المفتاحية، و`funding-group` مع كل منحة ومستفيديها.
+
+### الصيغ الرياضية
+
+مع `mathml+tex` تُكتب كل صيغة بوصفها `inline-formula` أو `disp-formula` تحمل `<alternatives>`: صيغة MathML ‏(`mml:math` بمعرّف) ومصدر TeX ‏(`tex-math`)، وهذا ما يطلبه PubMed Central. وتحتفظ الصيغة المعروضة المرقّمة بـ`label` الخاص بها، ويصبح `\eqref` عنصر `xref` يشير إليها. أما `mathml` فيكتب MathML وحدها، و`tex` يكتب TeX وحده. وتأتي MathML من محرّك الرياضيات؛ فإن تعذّر تشغيله كُتبت الصيغ بـTeX فقط وأصدر الكاتب التحذير `mathUnavailable`، والصيغة التي يعجز عن قراءتها تبقى بـTeX مع التحذير `mathTexOnly`.
+
+### المراجع
+
+تصبح الاستشهادات `xref ref-type="bibr"`، وتصبح الأعمال التي تستشهد بها المقالة مداخل `ref` في `ref-list`. ويمكن أن يحمل كل `ref` العمل بشكلين:
+
+- **`element-citation`**، مهيكلًا: `person-group` و`article-title` و`source` و`year` و`volume` و`issue` و`fpage` و`lpage` و`publisher-name` و`pub-id pub-id-type="doi"`… مكتوبةً من بيانات العمل (BibTeX أو CSL-JSON أو CSL-YAML في `:::references`)؛
+- **`mixed-citation`**، المدخل كما يطبعه نمط الاستشهاد في الكتاب، بعلامات ترقيمه وخطه المائل.
+
+تكتب `both` (الافتراضية) الشكلين، كما تشترط SciELO؛ و`element` الشكل المهيكل وحده؛ و`mixed` الشكل المطبوع وحده. والعمل الذي ينقصه مؤلف أو عنوان أو سنة يُبلَّغ عنه بالتحذير `referenceUnstructured`. ويحتاج الشكل المطبوع إلى محرّك الاستشهادات (`postext-citeproc`)؛ ومن دونه يُصدر الكاتب التحذير `citationsUnformatted` ويكتب مرجعًا بسيطًا من البيانات. انظر [الاستشهادات](/ar/docs/configuration-notes-references#الاستشهادات).
+
+### الأشكال والجداول والملفات
+
+يصبح مورد الصورة `fig` مع `label` ‏(*Figure 2*، كما يرقّمه الكتاب)، و`caption`، و`alt-text`، وملاحظته بوصفها `attrib`، و`graphic` يسمّي ملفه؛ ويصبح مورد الجدول `table-wrap` مع جدول XHTML، وتعليقه، ونصه البديل، وملاحظته بوصفها `table-wrap-foot`. ويصبح `:ref` إلى شكل أو جدول أو قسم أو صيغة عنصرَ `xref` من النوع المناسب. وتُكتب المخططات والمدوّنات الموسيقية بنص مصدرها مع التحذير `resourceUnsupported`: صدّرها صورًا لتحصل على رسم.
+
+تُكتب ملفات الأشكال بجانب ملف XML في المسارات التي تسمّيها عناصر `xlink:href` فيه (تحت `assetDir` إن ضُبط). ويرسم `figureFormat: 'png'` أو `'tiff'` كل صورة بتلك الصيغة (ويرسم سطر الأوامر ملف SVG بدقة 300 dpi)؛ أما `original` فيُبقي الملف كما هو في الكتاب. ولا يقبل PubMed Central ملفات SVG، ولذلك يكتب ملف التعريف `pmc` صور PNG ما لم يُطلب غير ذلك. والصورة التي يتعذّر رسمها تبقى مع التحذير `figureFormatKept`، والشكل الذي ينقصه ملفه يُبلَّغ عنه بالتحذير `figureMissing`.
+
+## الفحوص
+
+يُفحص كل ملف يُنتجه الكاتب مرة أخرى انطلاقًا من XML الخاص به، ولذلك يمكن فحص ملف JATS مكتوب في مكان آخر بالطريقة نفسها عبر `jatsChecks(xml, profile)`:
+
+<table>
+  <thead>
+    <tr><th>الرمز</th><th>ما يبلّغ عنه</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>xmlInvalid</code></td><td>XML غير سليم البنية، أو معرّف مكرّر، أو <code>xref</code> يشير إلى معرّف لا يحمله أي عنصر.</td></tr>
+    <tr><td><code>missingAltText</code></td><td>رسم بلا <code>alt-text</code>.</td></tr>
+    <tr><td><code>mathTexOnly</code>، <code>mathUnavailable</code></td><td>صيغ مكتوبة بـTeX دون MathML.</td></tr>
+    <tr><td><code>referenceUnstructured</code>، <code>citationsUnformatted</code></td><td>مرجع بلا <code>element-citation</code> كامل؛ أو استشهادات مختلطة كُتبت دون محرّك الاستشهادات.</td></tr>
+    <tr><td><code>refUnresolved</code></td><td><code>:ref</code> إلى معرّف لا يوجد في المقالة، كُتب نصًا.</td></tr>
+    <tr><td><code>figureMissing</code>، <code>figureFormatKept</code>، <code>resourceUnsupported</code>، <code>blockUnsupported</code></td><td>شكل بلا ملف، أو صورة أُبقيت بصيغتها، أو مورد أو كتلة (مدوّنة موسيقية، صفحة قصة مصوّرة) لا شكل لها في JATS.</td></tr>
+    <tr><td><code>noArticleMetadata</code>، <code>articleMetadata</code></td><td>لا يوجد المفتاح <code>article</code> (فتُكتب المقدّمة من <code>title</code> و<code>author</code> وحدهما)، أو فيه مشكلة (انظر <a href="#الفحوص-والتحذير">الفحوص والتحذير</a>).</td></tr>
+    <tr><td><code>missingTitle</code>، <code>missingIssn</code>، <code>missingAbstract</code></td><td>ما تتطلبه مجموعة الوسوم ولا تقدّمه المقالة.</td></tr>
+    <tr><td><code>pmcRule</code></td><td>مع ملف التعريف <code>pmc</code>: غياب <code>article-type</code>، أو <code>pub-date</code>، أو الترخيص، أو DOI؛ أو رسم ليس TIFF أو JPEG أو PNG أو EPS؛ أو انتماء بلا بلد؛ أو مساهم بلا اسم عائلة وأسماء أولى؛ أو مجلة بلا ISSN.</td></tr>
+    <tr><td><code>scieloRule</code></td><td>مع ملف التعريف <code>scielo</code>: انتماء ينقصه نصه الأصلي، أو اسم مؤسسته، أو بلد مع رمز ISO الخاص به؛ أو مرجع لا يحمل <code>mixed-citation</code> و<code>element-citation</code> معًا.</td></tr>
+  </tbody>
+</table>
+
+قواعد PMC وSciELO جزء مما تفحصه تلك الخدمات: الجزء الذي قد يخطئ فيه المنضِّد. ولا تُغني عن التحقق مقابل DTD ولا عن أداة الفحص الخاصة بـPubMed Central (انظر [التحقق قبل الإيداع](#التحقق-قبل-الإيداع)).
+
+## الحزم وإيداع Crossref
+
+تحزم `jatsPackage(result, { kind, name, pdf })` المقالة في ملف zip واحد:
+
+- **`zip`**: ملف XML وأشكاله، في المسارات التي يسمّيها XML.
+- **`pmc`**: الحزمة المسطّحة لـPubMed Central: `name.xml` و`name.pdf` والأشكال جنبًا إلى جنب، مع إعادة كتابة إشارات الأشكال في XML إلى أسماء ملفات مجرّدة.
+- **`meca`**: حزمة NISO MECA: ملف `manifest.xml` يسمّي كل عنصر بحسب دوره (البيانات الوصفية للمقالة، المخطوطة، الشكل) والملفات تحت `content/`.
+
+يحمل كل مدخل التاريخ الثابت نفسه، فتعطي المقالة نفسها البايتات نفسها.
+
+تكتب `crossrefDeposit(article, options)` ملف إيداع Crossref ‏(المخطط 5.3.1) لمعرّف DOI الخاص بالمقالة: المجلة، والعدد، والمقالة بعناوينها، والمؤلفين بمعرّفات ORCID، والانتماءات بمعرّفات ROR، والملخّص بوصفه `jats:abstract`، والتواريخ، والصفحات، والتمويل (`fr:program`)، والترخيص (`ai:program`)، ومعرّف DOI مع صفحة الهبوط، والمراجع. وتحتاج إلى اسم المودِع وبريده الإلكتروني، والجهة المسجِّلة، وعنوان صفحة الهبوط (`resourceUrl`). ولا يودِع Postext شيئًا: ارفع الملف إلى Crossref بنفسك، عبر نموذج الإيداع على الويب أو واجهة الإيداع البرمجية، ببيانات اعتمادك.
+
+## من الشيفرة
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import 'postext-citeproc/register'; // the printed form of each reference
+import { jatsDocument, jatsPackage, crossrefDeposit } from 'postext/jats';
+
+const markdown = await readFile('article.md', 'utf8');
+const result = await jatsDocument({
+  chapters: [{ id: 'article', markdown }],
+  config,                                   // the book's PostextConfig
+  resources,                                // its Resource[]
+  resourceBytes: (fileId) => files.get(fileId),
+  jats: { tagSet: 'publishing', version: '1.4', profile: 'pmc', figureFormat: 'png' },
+});
+
+for (const w of result.warnings) console.warn(w.code, w.message, w.path ?? '');
+await writeFile('article.xml', result.xml);
+for (const asset of result.assets) await writeFile(asset.path, asset.bytes);
+
+await writeFile('article.zip', jatsPackage(result, { kind: 'pmc', name: 'jmfe-2026-0181', pdf: pdfBytes }));
+await writeFile('deposit.xml', crossrefDeposit(result.article, {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  resourceUrl: 'https://journal.example.org/articles/0181',
+  references: result.references,
+  abstract: result.abstract,
+}));
+```
+
+تعيد `jatsDocument(options)` القيمة `{ xml, assets, warnings, article, references, abstract, settings }`. تحمل `assets` مسار كل شكل وبايتاته ونوع وسائطه. و`article` هي البيانات الوصفية كما قُرئت، و`references` الأعمال المستشهد بها بصيغة CSL-JSON، و`abstract` فقرات الملخّص بنص عادي (وهو ما يطلبه إيداع Crossref)، و`settings` الإعدادات وقد مُلئت قيمها الافتراضية. ولكتابة الأشكال بصيغة PNG أو TIFF من ملفات SVG أو JPEG، مرّر `rasterize(bytes, format, width?, height?)` التي تعيد بكسلات RGBA؛ ومن دونها تبقى الملفات كما هي. وتفحص `jatsChecks(xml, profile)` أي ملف JATS، وتعيد `jatsDoctype(tagSet, version)` المعرّفين العام والنظامي لـDTD مجموعة الوسوم.
+
+## من سطر الأوامر
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" \
+  --depositor-email doi@example.org --registrant "Example Field Press"
+postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc
+```
+
+يقبل `postext jats` الخيارات `--tag-set` و`--jats-version` و`--profile` و`--math` و`--references` و`--figures` و`--package`، ويضيف ملف PDF المنضَّد مع `--with-pdf`، ويكتب ملف إيداع Crossref مع `--crossref FILE`. ويكتب `postext build` ملف JATS بجانب مخرجاته الأخرى مع `--jats FILE` والخيارات نفسها مسبوقةً بـ`--jats-`. ويُبلَّغ عن كل تحذير من الكاتب بالصيغة `jats.<code>`. انظر [سطر الأوامر › jats](/ar/docs/command-line#jats).
+
+في Sandbox:
+
+- يحرّر **بيانات المقالة الوصفية…**، في رأس لوحة النص، الكتلةَ `article` من البيانات التمهيدية للفصل النشط في نموذج: الدورية، والعدد والصفحات، وDOI، والتواريخ، والترخيص، وحقوق النشر، والكلمات المفتاحية، والملخّص، والمؤلفون (يُفحص معرّف ORCID أثناء الكتابة، والبريد الإلكتروني، والمؤلف المراسل، والانتماءات، وأدوار CRediT)، والانتماءات بمعرّف ROR الخاص بها، والتمويل. لا يعمل **حفظ** حتى تصحّ كل الحقول، ولا يكتب إلا الكتلة `article:`، في خطوة تراجع واحدة. ولا يُفتح النموذج ما دامت البيانات التمهيدية تحوي خطأ YAML.
+- يكتب **تصدير JATS…**، من قائمة ⋯ الخاصة بالكتاب في لوحة الكتب، الكتابَ من نصّه ومن بيانات المقالة الوصفية في فصله الأول. ويسأل عن الطبعة، ومجموعة الوسوم، وإصدار JATS، والملف التعريفي (بلا أو PMC أو SciELO)، والصيغ الرياضية، والمراجع، والأشكال، وعن المُخرَج: JATS XML (ملف `.xml`، أو `.zip` مع أشكاله)، أو حزمة PMC مع ملف PDF، أو حزمة MECA، أو XML إيداع Crossref. يحتاج إيداع Crossref إلى DOI المقالة، ويطلب اسم المودِع وبريده، والجهة المسجِّلة، ورابط صفحة المقالة، ويحفظها Sandbox لكل كتاب. يُجري **فحص وإنشاء** [الفحوص](#الفحوص) ويعرض التحذيرات مجمّعة (بنية XML، وبيانات المقالة الوصفية، وقواعد PMC، وقواعد SciELO، والأشكال والجداول، والمراجع، والصيغ الرياضية)؛ أما **تنزيل** فخطوة مستقلة لا يمنعها أي تحذير. وفي PMC تُرسَل الأشكال المتروكة **كما هي محفوظة** بصيغة PNG.
+
+ويفعل الوكيل الشيء نفسه عبر `sandbox_export` مع `format: "jats"` (انظر [WebMCP](/ar/docs/webmcp)).
+
+## التحقق قبل الإيداع
+
+تلتقط فحوص Postext ما قد يخطئ فيه الكاتب، لكن خدمات الإيداع تتحقق بأدواتها الخاصة. قبل إرسال الملف:
+
+1. **تحقّق مقابل DTD.** نزّل DTD مجموعة الوسوم مع MathML 3 من [موقع NLM JATS](https://jats.nlm.nih.gov) (مثلًا ملف zip الخاص بـJournal Publishing 1.4) وشغّل `xmllint` الذي يأتي مع libxml2:
+
+   ```bash
+   unzip JATS-Publishing-1-4-MathML3-DTD.zip -d jats-dtd
+   xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" article.xml
+   ```
+
+   غياب أي مخرجات يعني أن الملف صالح. وتتحقق اختبارات Postext نفسها بهذه الطريقة من مقالة تجريبية في كل مجموعة وسوم وفي الإصدارين.
+2. **شغّل Style Checker الخاص بـPubMed Central** لإيداع في PMC. إنه خدمة على الإنترنت (ويجاورها Article Previewer): ارفع ملف XML، واقرأ تقريره، وأصلح، وكرّر. ولا يشغّله Postext.
+3. **لـSciELO**، افحص الملف بأدوات SciELO PS التي تستخدمها جهة التنسيق التابعة لها مجلتك.
+4. **لـCrossref**، يبلّغ نموذج الإيداع عن أخطاء المخطط عند الرفع؛ أصلحها وارفع الملف مجددًا.
+
+## الحدود
+
+- **المقالات فقط.** لا يُكتب BITS، وهو نظير JATS للكتب، بعد.
+- **لا شبكة.** لا يودِع Postext في أي مكان ولا يجلب شيئًا؛ وأدوات الفحص الخاصة بالخدمات تعمل على مواقعها.
+- **أرقام الأشكال تتبع الكتاب.** قيمة `label` للشكل أو الجدول هي الرقم الذي يطبعه الكتاب، من `numberingTemplate` لنوع المورد. والترقيم الافتراضي بحسب الفصل (*Figure 1.2*)؛ وللمقالة اضبط نوعي الشكل والجدول على `numberingTemplate: '{n}'` مع `resetOn: 'never'` لتحصل على *Figure 1, 2, 3* في الطباعة وفي JATS (انظر [الترقيم والإحالات](/ar/docs/configuration-resources#الترقيم-والإحالات)).
+- **بعض المحتوى لا شكل له في JATS**: تُكتب المخططات والمدوّنات الموسيقية نصَّ مصدر، وتُستبعد صفحات القصص المصوّرة والمدوّنات الموسيقية داخل النص، ولكلٍّ منها تحذير.

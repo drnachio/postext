@@ -641,6 +641,10 @@ interface CitationsConfig {
   </tbody>
 </table>
 
+### References in JATS
+
+When the article is written as JATS XML (see [Journal articles and JATS](/en/docs/journal-articles#references)), each work of the bibliography becomes a `ref` and each citation an `xref ref-type="bibr"` pointing at it. A `ref` holds the work in two forms: `element-citation`, structured from the work's data (`person-group`, `article-title`, `source`, `year`, `volume`, `fpage`, `pub-id pub-id-type="doi"`…), and `mixed-citation`, the entry as the configured `citations.style` prints it. The writer's `references` setting picks `both` (the default, which SciELO requires), `element` or `mixed`. Works without an author, a title or a year are reported as `referenceUnstructured`; complete their BibTeX or CSL data rather than the printed text.
+
 ## Links in print
 
 A Markdown link written `[text](https://…)` stays clickable across digital outputs—the Sandbox canvas, PDF, HTML, EPUB, SCORM, and Folio—but on paper, its destination disappears unless you surface it explicitly. The `links` property lets you reveal web addresses in print as parenthetical URLs, footnotes, or scannable QR codes without changing a single word of your Markdown. For link syntax, see [Document format](/en/docs/document-format-notes-references#links-in-print). Since postext 1.65.

@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ja',
   lastUpdated: '2026-12-12',
   readingTime: '14分',
-  order: 57,
+  order: 58,
   plainSummary: "このページでは、ブラウザーではなくターミナルや自動ビルド環境、AIエージェントからPostextを使って書籍を組版する方法を解説します。OSごとに用意された自己完結型の実行ファイルを1つダウンロードするだけで、追加のランタイムやライブラリーを入れずにすぐ動かせます。書籍バンドルやプロジェクトフォルダー、Markdownファイルを渡すだけで、印刷用PDFやHTML、EPUB電子書籍、ページ画像、Word文書、InDesignパッケージまで一括で生成できます。組版の自動検査やプリフライト、章の統合やパッケージ化も行えるため、制作フローの自動化に役立ちます。構造化されたJSON出力に対応しているので、各種スクリプトやCIパイプライン、PythonやRustのプログラムからも自在に制御できます。",
 };
 
@@ -141,6 +141,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>images</code></td><td>全ページ、または指定した範囲のページをまとめて画像ファイルとしてフォルダーに書き出します。</td></tr>
     <tr><td><code>docx</code></td><td>各章をWord文書（.docx）に書き出します。内容本位のセマンティック形式、デザインを再現した編集可能な形式、各行を固定テキストボックスに収める複製形式の3種類から選べます。</td></tr>
     <tr><td><code>idml</code></td><td>組版済みのページをInDesign Markup（IDML）パッケージとして書き出します。Adobe InDesignでの最終仕上げに役立ちます。</td></tr>
+    <tr><td><code>jats</code></td><td>学術論文を図とともにJATS XMLとして書き出します。PubMed Central向けまたはMECAパッケージとしてまとめることも、Crossref登録ファイルを書き出すこともできます。</td></tr>
     <tr><td><code>import-docx</code></td><td><code>docx</code>で書き出したWordファイルへの校正結果を元の本へ戻します。それ以外のWord文書を渡した場合は、新しい本（フォルダーまたは<code>.postext</code>）へ変換します。</td></tr>
     <tr><td><code>import-idml</code></td><td>IDML形式のInDesign文書、またはzip圧縮されたInDesignパッケージから新しい本（フォルダーまたは<code>.postext</code>）を作成します。</td></tr>
     <tr><td><code>design</code></td><td>本のデザイン設定（全体または指定グループのみ）を抽出し、章を含まないデザイン用<code>.postext</code>ファイルとして保存します。</td></tr>
@@ -289,6 +290,28 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 InDesign側で完全には再現できない要素（縦組みの圏点や表の角丸枠など）は、`idml.*`警告として報告されます。処理は`postext-idml`パッケージが担います（詳しくは[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。`build`コマンドからは、`--idml FILE`に加えて`--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text`、`--idml-fonts`を併用できます。
 
+### jats
+
+```bash
+postext jats article/ -o article.xml
+postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip
+postext jats article.postext --crossref deposit.xml --depositor-name "Example Field Press" --depositor-email doi@example.org --registrant "Example Field Press"
+```
+
+`jats`は、本のMarkdownとフロントマターの`article`キーから、本を1本の学術論文としてJATS XML（NISO Z39.96）に書き出します（postext 1.126以降。[学術論文とJATS](/ja/docs/journal-articles)を参照）。図は、XMLが指すパスにXMLと並べて書き出されます。
+
+- `--tag-set publishing|archiving|authoring`：JATSのタグセット（既定は`publishing`）。
+- `--jats-version 1.4|1.3`：JATSのバージョン（既定は`1.4`）。
+- `--profile none|pmc|scielo`：PubMed CentralまたはSciELOの規則も検査します。`pmc`は、`--figures`で別の指定がなければ図をPNGで書き出します。ここでの`--profile`はJATSのプロファイルで、ICCプロファイルではありません。
+- `--math mathml+tex|mathml|tex`：数式を`<alternatives>`の中でMathMLとTeXを並べて書き出すか（既定）、どちらか一方だけにします。
+- `--references both|element|mixed`：各参考文献を構造化した形（`element-citation`）、引用スタイルが印刷するとおりの形（`mixed-citation`）、またはその両方（既定）で書き出します。
+- `--figures original|png|tiff`：図のファイルを本が持つまま使うか（既定）、PNGまたはTIFFとして描画します。
+- `--package zip|pmc|meca`：XML、図、PDFを、zip、PubMed Centralのフラットなパッケージ、NISO MECAパッケージのいずれかにまとめます。このとき`-o`は`.zip`を指します。
+- `--with-pdf`：本を組版し、そのPDFをXMLの横またはパッケージの中に加えます。
+- `--crossref FILE`：論文のDOIのCrossref登録ファイル（スキーマ5.3.1）も書き出します。`--depositor-name`、`--depositor-email`、`--registrant`と、任意で`--resource-url`（ランディングページ。既定は`https://doi.org/<doi>`）を指定します。何も送信しません。ファイルはご自身でCrossrefにアップロードしてください。
+
+書き出し側とその検査の警告は、それぞれ`jats.<code>`として報告されます（`jats.pmcRule`、`jats.missingAltText`…。`jats.xmlInvalid`はエラーです）。`--json`でも同様です。登録の前に、`xmllint`でDTDに対してファイルを検証し、PubMed CentralのStyle Checkerを実行してください（[登録前の検証](/ja/docs/journal-articles#登録前の検証)を参照）。`build`コマンドからは、`--jats FILE`に加えて`--jats-tag-set`、`--jats-version`、`--jats-profile`、`--jats-math`、`--jats-references`、`--jats-figures`、`--jats-package`（同じ実行で書き出す`--pdf`をパッケージに収めます）を併用できます。
+
 ### import-idml
 
 ```bash
@@ -387,7 +410,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build`は1回の組版処理だけで、指定されたすべての出力（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`）を各コマンドのオプションとともにまとめて書き出します。`--watch`を付けて起動すると、組版エンジンとフォントをメモリー上に読み込んだまま待機し、章・設定・画像が保存されるたびに即座に再組版・再出力を行います（1章程度なら通常1秒未満で完了します）。もし途中の保存でエラーが発生しても、エラー内容を報告したうえで直前に正常生成された出力ファイルはそのまま保護されます。
+`build`は1回の組版処理だけで、指定されたすべての出力（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`）を各コマンドのオプションとともにまとめて書き出します。`--watch`を付けて起動すると、組版エンジンとフォントをメモリー上に読み込んだまま待機し、章・設定・画像が保存されるたびに即座に再組版・再出力を行います（1章程度なら通常1秒未満で完了します）。もし途中の保存でエラーが発生しても、エラー内容を報告したうえで直前に正常生成された出力ファイルはそのまま保護されます。
 
 ## すべての本に共通するオプション
 

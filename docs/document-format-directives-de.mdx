@@ -169,6 +169,8 @@ Im laufenden Text erkennt Postext sechs Container; für [zusammengesetzte Seiten
 
 Alle Attribute und Gestaltungsregeln der Container finden Sie in der [Konfiguration](/de/docs/configuration); die Attribut-Syntax entspricht exakt jener der einzeiligen Direktiven.
 
+**Teile eines Zeitschriftenartikels.** Fünf weitere Container kennzeichnen die Teile eines Zeitschriftenartikels: `:::abstract` (mit `lang` für ein übersetztes Abstract und einem optionalen `title`), `:::acknowledgments`, `:::data-availability`, `:::conflict` (die Erklärung zu Interessenkonflikten) und `:::supplementary` (mit `href`, `title`, `label` und `id`, die eine Datei mit Zusatzmaterial benennen). Auf der Seite wird ihr Inhalt wie der umgebende Text gesetzt; der JATS-Writer verschiebt jeden an die Stelle, an der JATS ihn führt (`abstract`, `ack`, ein Abschnitt zur Datenverfügbarkeit, eine `coi-statement`-Anmerkung, `supplementary-material`). Siehe [Die Teile des Artikels](/de/docs/journal-articles#die-teile-des-artikels).
+
 **Optionen für `:::callout`.** Mit `type` wählen Sie einen definierten Kastenstil (bei fehlendem oder unbekanntem Typ greift der erste Stil), mit `title` überschreiben Sie den Standardtitel. Über `span` (`column`, `page` oder `side`) und `placement` (`here`, `top`, `bottom` oder `fixed`) passen Sie Breite und Positionierung gezielt für diesen einen Kasten an:
 
 ```
