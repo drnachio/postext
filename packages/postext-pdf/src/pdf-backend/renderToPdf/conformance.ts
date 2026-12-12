@@ -50,7 +50,7 @@ export function renderConformance(
 const list = (v: unknown): string[] => {
   if (Array.isArray(v)) return v.map(metadataString).filter((s): s is string => !!s?.trim());
   const s = metadataString(v)?.trim();
-  return s ? (Array.isArray(v) ? [s] : s.split(/\s*[;,]\s*/).filter(Boolean)) : [];
+  return s ? (Array.isArray(v) ? [s] : s.split(/[;,]/).map((x) => x.trim()).filter(Boolean)) : [];
 };
 
 /** The metadata a conformant file writes, from the front matter. */

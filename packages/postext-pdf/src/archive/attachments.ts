@@ -34,8 +34,12 @@ export function tableCsv(rows: readonly { content: string; hiddenBy?: unknown }[
 
 /** A name safe as a file name: letters, digits, `.`, `-`, `_`. */
 function fileName(name: string, fallback: string): string {
-  const clean = name.replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '');
-  return clean || fallback;
+  const swapped = name.replace(/[^\p{L}\p{N}._-]+/gu, '-');
+  let a = 0;
+  let b = swapped.length;
+  while (a < b && swapped[a] === '-') a++;
+  while (b > a && swapped[b - 1] === '-') b--;
+  return swapped.slice(a, b) || fallback;
 }
 
 /** The attachments of `attach`, and the kinds asked for that the sources
