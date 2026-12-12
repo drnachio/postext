@@ -76,22 +76,48 @@ function sampleContext(script: 'chinese' | 'japanese' | undefined): CitationCont
  *  capitals, links) as React nodes: text and the allowed tags only, so a
  *  style or an entry can never inject markup. */
 const CITEPROC_TAGS = new Set(['i', 'em', 'b', 'strong', 'sup', 'sub']);
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e: string) => {
+    if (e[0] === '#') {
+      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all;
+    }
+    return ENTITIES[e.toLowerCase()] ?? all;
+  });
+}
+interface CiteNode { tag: string; smallCaps: boolean; kids: Array<CiteNode | string> }
 function citeprocNodes(html: string): ReactNode {
-  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
-  const walk = (node: Node, key: number): ReactNode => {
-    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
-    if (node.nodeType !== Node.ELEMENT_NODE) return null;
-    const el = node as Element;
-    const kids = Array.from(el.childNodes, (c, i) => walk(c, i));
-    const tag = el.tagName.toLowerCase();
-    if (CITEPROC_TAGS.has(tag)) {
-      const Tag = tag as 'i';
+  // A reading of the tags themselves, with no DOM: text becomes text
+  // nodes and only the allowed tags become elements.
+  const root: CiteNode = { tag: '', smallCaps: false, kids: [] };
+  const stack: CiteNode[] = [root];
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>/g;
+  let last = 0;
+  for (let m = tagRe.exec(html); m; m = tagRe.exec(html)) {
+    if (m.index > last) stack[stack.length - 1]!.kids.push(decodeEntities(html.slice(last, m.index)));
+    last = m.index + m[0].length;
+    const tag = m[2]!.toLowerCase();
+    if (m[1]) {
+      if (stack.length > 1 && stack[stack.length - 1]!.tag === tag) stack.pop();
+      continue;
+    }
+    if (tag === 'br' || m[3]!.endsWith('/')) continue;
+    const node: CiteNode = { tag, smallCaps: m[3]!.includes('small-caps'), kids: [] };
+    stack[stack.length - 1]!.kids.push(node);
+    stack.push(node);
+  }
+  if (last < html.length) stack[stack.length - 1]!.kids.push(decodeEntities(html.slice(last)));
+  const render = (n: CiteNode | string, key: number): ReactNode => {
+    if (typeof n === 'string') return n;
+    const kids = n.kids.map(render);
+    if (CITEPROC_TAGS.has(n.tag)) {
+      const Tag = n.tag as 'i';
       return <Tag key={key}>{kids}</Tag>;
     }
-    if (/small-caps/.test(el.getAttribute('style') ?? '')) return <span key={key} style={{ fontVariant: 'small-caps' }}>{kids}</span>;
-    return <span key={key}>{kids}</span>;
+    return <span key={key} style={n.smallCaps ? { fontVariant: 'small-caps' } : undefined}>{kids}</span>;
   };
-  return Array.from(doc.body.firstChild?.childNodes ?? [], (c, i) => walk(c, i));
+  return root.kids.map(render);
 }
 
 function renderSpans(spans: readonly InlineSpan[]): ReactNode {

@@ -17,7 +17,17 @@ import { LABEL_AXIS, LABEL_VALUE, LABEL_WHEN } from '../../export/conditions.js'
 
 type Term = { axis: string; value: string } | { when: string };
 
-const slug = (name: string, fallback: string): string => name.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || fallback;
+/** `s` without the hyphens at either end (a scan, not a regular
+ *  expression, so a long run of hyphens costs nothing). */
+function trimHyphens(s: string): string {
+  let a = 0;
+  let b = s.length;
+  while (a < b && s[a] === '-') a++;
+  while (b > a && s[b - 1] === '-') b--;
+  return s.slice(a, b);
+}
+
+const slug = (name: string, fallback: string): string => trimHyphens(name.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-')) || fallback;
 
 /** A condition's name with the `Condition/` of its `Self` taken off. */
 const nameOfSelf = (self: string): string => self.replace(/^Condition\//, '');
@@ -59,9 +69,13 @@ export class ImportedConditions {
       if (!a.values.includes(value)) a.values.push(value);
       if (c.visible && a.default === undefined) a.default = value;
       // The name an export gave it: `Axis label: value label`.
-      const m = /^(.*?): (.*)$/.exec(c.name);
-      if (m && m[1] !== axis) a.label = m[1]!;
-      if (m && m[2] !== value) (a.labels ??= {})[value] = m[2]!;
+      const cut = c.name.indexOf(': ');
+      if (cut >= 0) {
+        const axisLabel = c.name.slice(0, cut);
+        const valueLabel = c.name.slice(cut + 2);
+        if (axisLabel !== axis) a.label = axisLabel;
+        if (valueLabel !== value) (a.labels ??= {})[value] = valueLabel;
+      }
       term = { axis, value };
     } else {
       let axis = slug(c.name || nameOfSelf(c.self), 'condition');
