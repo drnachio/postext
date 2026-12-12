@@ -743,3 +743,37 @@ the page images instead of claiming the port is visually verified.
 Accept remaining deviations explicitly and list them as known gaps, for
 example a paragraph the source wraps around a box, or a caption set 1–5 %
 tighter. Do not tweak individual line breaks.
+
+## 7. CI for a ported book (postext ≥ 1.125)
+
+When the user keeps the book in a Git repository, the last step of a port is
+a workflow that checks and builds it on every push, so a later edit that
+breaks a reference or pushes a chapter onto another page shows on the pull
+request.
+
+1. Make `postext check book/ --strict --offline` pass first (every font
+   resolved from the book, `--font-dir fonts/` or the cache), so the workflow
+   starts green.
+2. Write the workflow: the Sandbox's **Export CI workflow…** (Books panel,
+   the book's menu) writes it for GitHub Actions or GitLab CI, or write it by
+   hand with the action, pinned to the version the port was checked with:
+
+   ```yaml
+   - uses: drnachio/postext@v1.125.0
+     with: { book: book/, command: check, args: --strict }
+   - uses: drnachio/postext@v1.125.0
+     with: { book: book/, command: build, args: --pdf out/book.pdf, previews: none }
+   ```
+
+   The check step annotates findings on the Markdown lines and, on a pull
+   request, posts the pages that changed (`postext diff` against the base).
+   GitLab and other runners use `ghcr.io/drnachio/postext:<version>-fonts`
+   with `--report-format gitlab|junit|sarif`.
+3. Fonts: commit the book's licensed files under `fonts/` (pass `fonts:
+   fonts/`) only when their licence allows it; open families come from the
+   font cache (`postext fonts book/` fills it ahead of a build).
+4. Set the baseline: merge the port, so the first pull request after it
+   compares against the delivered pages.
+
+See https://postext.dev/en/docs/integration-ci.
+

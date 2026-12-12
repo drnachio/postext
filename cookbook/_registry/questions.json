@@ -8578,5 +8578,37 @@
       "ru": "Архивный PDF (PDF/A)"
     },
     "theme": "output"
+  },
+  "Q272": {
+    "kind": "how",
+    "text": {
+      "en": "How do I see which pages an edit changed, on every pull request?",
+      "es": "¿Cómo veo qué páginas ha cambiado una edición, en cada pull request?",
+      "ca": "Com veig quines pàgines ha canviat una edició, a cada pull request?",
+      "zh": "怎样在每个 pull request 中看到一处修改改变了哪些页面？",
+      "ar": "كيف أرى الصفحات التي غيّرها تعديلٌ ما، في كل طلب سحب؟",
+      "ja": "プルリクエストのたびに、編集でどのページが変わったかを見るには？",
+      "pt": "Como vejo quais páginas uma edição mudou, em cada pull request?",
+      "fr": "Comment voir quelles pages une modification a changées, à chaque pull request ?",
+      "de": "Wie sehe ich bei jedem Pull Request, welche Seiten eine Änderung verändert hat?",
+      "it": "Come vedo quali pagine ha cambiato una modifica, in ogni pull request?",
+      "el": "Πώς βλέπω ποιες σελίδες άλλαξε μια διόρθωση, σε κάθε pull request;",
+      "ru": "Как увидеть, какие страницы изменила правка, в каждом pull request?"
+    },
+    "index": {
+      "en": "Page changes in CI",
+      "es": "Cambios de página en CI",
+      "ca": "Canvis de pàgina a la CI",
+      "zh": "持续集成中的页面变化",
+      "ar": "تغيّرات الصفحات في التكامل المستمر",
+      "ja": "CI でのページの変化",
+      "pt": "Mudanças de página na CI",
+      "fr": "Pages modifiées en CI",
+      "de": "Seitenänderungen in der CI",
+      "it": "Pagine modificate in CI",
+      "el": "Αλλαγές σελίδων στη CI",
+      "ru": "Изменения страниц в CI"
+    },
+    "theme": "output"
   }
 }

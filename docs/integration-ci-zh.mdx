@@ -1,0 +1,262 @@
+{/* docs/integration-ci-zh.mdx */}
+
+export const metadata = {
+  title: '集成：持续集成',
+  sidebarTitle: '持续集成',
+  description: '在 CI 中构建图书：官方容器镜像（ghcr.io/drnachio/postext、-fonts、-verapdf），在 Markdown 行上标注问题并在 Pull Request 中预览页面的 GitHub Action，--report-format github|sarif|gitlab|junit，逐页比较的 postext diff，矩阵中的多语言版本，发布到 Pages 与 Release，GitLab CI 及其他运行器，借助 SOURCE_DATE_EPOCH 的可重现构建，以及供应链（校验和、SBOM、来源证明、签名）。',
+  lang: 'zh',
+  lastUpdated: '2026-12-12',
+  readingTime: '12分钟',
+  order: 71,
+  parent: 'integration',
+  plainSummary: "本页介绍如何在仓库每次变更时自动构建 Postext 图书。内容包括现成的容器镜像，以及一个 GitHub Action：它会检查图书，把问题标注在引起问题的 Markdown 行上，并把 Pull Request 改动到的页面以图片形式贴出来；本页也说明如何在 GitLab 等其他服务上做到同样的事。此外还讲解如何并行构建一本书的各个语言版本、发布 HTML 版并把 PDF 附到 Release 上，以及如何让同一次提交得到字节完全相同的文件。",
+};
+
+# 持续集成
+
+**存放在 Git 中的图书，每次推送都可以自动检查、排版并发布。Postext 为此提供了容器镜像和 GitHub Action，以 CI 系统能读取的格式报告问题，并逐页比较两次构建，让 Pull Request 直接展示它改动了哪些页面。**
+
+按封装程度从高到低，可用的组件有：
+
+- **GitHub Action** `drnachio/postext`：安装指定版本的 `postext` 并缓存它与字体，运行一条命令，在 Markdown 行上标注问题，上传输出文件，并在 Pull Request 中以评论贴出改动的页面。
+- **容器镜像** `ghcr.io/drnachio/postext`：基于 Debian slim 的命令行，适用于 GitLab CI、其他运行器和服务器。
+- **命令行本身**（[命令行](/zh/docs/command-line)）：`--report-format`、`postext diff`、`postext fonts` 与 `SOURCE_DATE_EPOCH` 可在任何 shell 中使用，不依赖上面两者。
+
+以上功能自 postext 1.125 起提供。
+
+## GitHub Action
+
+```yaml
+# .github/workflows/book.yml
+name: Book
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write   # 页面变化评论
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: check
+          args: --strict
+      - name: Build
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book.pdf --epub out/book.epub
+          previews: none
+          comment: 'false'
+```
+
+第一步排版全书并运行 [`postext check`](/zh/docs/command-line#info和check)。每条警告和错误都会显示在引起它的章节文件的那一行上，出现在 Pull Request 的 *Files changed* 标签页和本次运行的摘要中；加上 `--strict` 后，任何警告都会让任务失败。在 Pull Request 上，它还会构建基准提交，逐页比较两次排版，并发表一条列出改动页面的评论（每次推送时更新这条评论，而不是重复发表）。第二步写出输出文件，并作为名为 `postext` 的工件上传。
+
+<table>
+  <thead>
+    <tr><th>输入</th><th>默认值</th><th>作用</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>要运行的 postext 版本（<code>1.125.0</code>）。请固定版本：新版引擎可能会把某一行排得不同。</td></tr>
+    <tr><td><code>book</code></td><td><code>.</code></td><td>一个文件夹、一个 <code>.postext</code> 文件或若干 Markdown 文件。</td></tr>
+    <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>、<code>build</code>、<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>images</code>、<code>docx</code> 或 <code>idml</code>。</td></tr>
+    <tr><td><code>args</code></td><td></td><td>其他参数：<code>--pdf out/book.pdf</code>、<code>--strict</code>、<code>--pdfa 2u</code>……</td></tr>
+    <tr><td><code>locales</code></td><td></td><td>多语言图书中要构建的语言，以逗号分隔，每种语言运行一次。</td></tr>
+    <tr><td><code>fonts</code></td><td></td><td>存放图书字体文件的文件夹（<code>--font-dir</code>）。</td></tr>
+    <tr><td><code>cache</code></td><td><code>true</code></td><td>在多次运行之间保留可执行文件和已下载的字体。</td></tr>
+    <tr><td><code>annotate</code></td><td><code>true</code></td><td>把问题标注在引起它的行上。</td></tr>
+    <tr><td><code>previews</code></td><td><code>changed</code></td><td>在 Pull Request 上，<code>changed</code> 绘制改动的页面；<code>none</code> 跳过比较。</td></tr>
+    <tr><td><code>comment</code></td><td><code>true</code></td><td>把页面变化作为 Pull Request 评论发表。</td></tr>
+    <tr><td><code>upload</code></td><td><code>true</code></td><td>把命令写出的文件和页面图像作为工件上传。</td></tr>
+  </tbody>
+</table>
+
+它的输出有 `report`（JSON 报告的路径）、`pages`、`warnings`、`errors`、`outputs`（写出的文件，每行一个）和 `changed-pages`，供后续步骤使用。
+
+可执行文件取自对应版本的 GitHub Release，运行前会用该版本的 `SHA256SUMS` 进行核验。`SOURCE_DATE_EPOCH` 被设为提交的日期，因此同一次提交的 PDF 和 EPUB 在每次运行中都是相同的字节（见[可重现构建](#可重现构建)）。
+
+来自分叉仓库的 Pull Request 以只读令牌运行：标注和工件照常工作，评论则无法发表，而负责发表评论的那一步不会让任务失败。
+
+## Pull Request 中的页面变化
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+```
+
+`postext diff` 分别排版两次构建并为它们的页面配对。与之前排得完全一样的页面（每一行、每个块都在原处，精确到百分之一像素）视为未改动。在两个未改动的页面之间，文字相同但位置不同的页面为**移动**（例如上方的插图变大了）；文字有变化的页面为**改动**；其余页面为**新增**或**删除**。被段落推后的页面会在新位置被重新找到，因此在第 2 章加一句话，报告的是第 2 章中改动的页面，而不是其后的每一页。
+
+`--images` 以 72 dpi 把每个改动页面绘成三栏：修改前、修改后，以及用红色标出变化的修改后页面。`--summary` 写出 Action 所发表的 Markdown：总计、每章一张表、每个改动页面一行。`--json` 列出每处变化及其页码标签和摘要值；`--fail-on-change` 在任何页面改动时以退出码 3 结束，适用于页面不允许移动的图书。
+
+`postext check --json` 在 `layout.pageDigests` 下携带同样的摘要值，每页一个，因此流水线可以保存基准的报告，比较时无需再次排版基准。
+
+## 面向 CI 系统的报告
+
+每条命令都接受 `--report-format`：
+
+```bash
+postext check book/ --report-format github                      # GitHub Actions 中的标注
+postext check book/ --report-format sarif --report-file postext.sarif   # GitHub 代码扫描
+postext check book/ --report-format gitlab --report-file gl-code-quality-report.json
+postext check book/ --report-format junit --report-file postext.xml    # 测试报告工具
+```
+
+- `github` 打印工作流命令（`::warning file=book/02.md,line=14,title=postext unknownResourceId::…`），GitHub Actions 会把它们变成标注。
+- `sarif` 写出 SARIF 2.1.0，每类警告一条规则，供 `github/codeql-action/upload-sarif` 及其他查看器使用。
+- `gitlab` 写出供合并请求组件显示的 Code Quality 报告。
+- `junit` 写出 JUnit XML，每条警告或错误对应一个失败的测试用例。
+
+`--report-file FILE` 把报告写入文件，把标准输出留给 `--json`。问题中的文件名沿用传给命令的图书路径（`book/02.md`），因此从仓库根目录运行时能指向正确的文件；`--path-prefix DIR` 在每个文件名前加上一个文件夹，适用于章节以文件包内部名称命名的 `.postext` 文件。每条警告的 `kind` 在各版本间保持稳定，可作为它的代码。
+
+## 容器镜像
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext:1.125.0 build book/ --pdf out/book.pdf
+```
+
+<table>
+  <thead>
+    <tr><th>镜像</th><th>额外包含</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ghcr.io/drnachio/postext:&lt;version&gt;</code></td><td>基于 Debian slim 的命令行，支持 <code>linux/amd64</code> 与 <code>linux/arm64</code>。</td></tr>
+    <tr><td><code>…:&lt;version&gt;-fonts</code></td><td>字体缓存中预置 24 个开源字体族（EB Garamond、Source Serif 4、Source Sans 3、Inter、Literata、IBM Plex、Noto Serif 与 Sans……），使用这些字体的图书可以加上 <code>--offline</code> 构建。</td></tr>
+    <tr><td><code>…:&lt;version&gt;-verapdf</code></td><td>veraPDF 与 Java 运行时，用于 <code>postext pdf --validate</code>（<a href="/zh/docs/configuration-pdf-output#归档pdfpdfa">PDF/A 与 PDF/UA</a>）。</td></tr>
+  </tbody>
+</table>
+
+标签随版本发布：`1.125.0`、`1.125`、`1` 和 `latest`（各变体的最新版另有 `fonts` 与 `verapdf`）。入口点是 `postext`，工作目录为 `/work`，字体缓存为 `/cache`（在基础镜像中是一个卷），运行用户不是 root（uid 1000）。按请求渲染的服务器可以在无网络的情况下运行同一个镜像：挂载图书，传入 `--offline`，读取它写出的文件。
+
+如需把更多字体族下载到缓存中（无论是在自建镜像还是 CI 缓存里），使用 `postext fonts`：
+
+```bash
+postext fonts "Crimson Pro" "Atkinson Hyperlegible Next" --weights 400,700
+postext fonts book/          # 图书所需的字面
+```
+
+## 版本与发布
+
+多语言图书可以用矩阵为每个语言版本单独运行一个任务：
+
+```yaml
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        locale: [es, en, pt-BR]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book-${{ matrix.locale }}.pdf --epub out/book-${{ matrix.locale }}.epub
+          locales: ${{ matrix.locale }}
+          artifact-name: book-${{ matrix.locale }}
+          previews: none
+```
+
+`postext info book/ --json` 列出图书的语言（`locales`）和印刷版本，可据此直接从图书本身生成矩阵。
+
+HTML 版借助 Pages 相关的 Action 发布到 GitHub Pages：
+
+```yaml
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: html, args: -o site/, upload: 'false', previews: none }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+```
+
+打标签时，文件会附到对应的 Release 上：
+
+```yaml
+on:
+  push: { tags: ['v*'] }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+      - run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag || gh release upload "$GITHUB_REF_NAME" out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
+```
+
+沙盒可以为一本书生成这些文件：在“书库”面板中该书的菜单里选择 **导出 CI 工作流…**，选好 CI 系统、输出文件、语言版本、页面预览和发布位置后，即可下载工作流，或下载一个包含已解包图书、工作流和 README 的仓库起步包。
+
+## GitLab CI 与其他运行器
+
+```yaml
+# .gitlab-ci.yml
+image:
+  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  entrypoint: [""]
+stages: [check, build, deploy]
+check:
+  stage: check
+  script:
+    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports: { codequality: gl-code-quality-report.json }
+build:
+  stage: build
+  script:
+    - postext build book/ --pdf out/book.pdf --epub out/book.epub --offline
+  artifacts: { paths: [out/] }
+pages:
+  stage: deploy
+  script:
+    - postext html book/ -o public/ --offline
+  artifacts: { paths: [public] }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+镜像需要设置 `entrypoint: [""]`，GitLab 才能运行它的 shell。问题会显示在合并请求的 Code Quality 组件中。在合并请求上，对目标分支的检出（`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`）运行 `postext diff` 即可得到页面变化；`--summary` 写出的 Markdown 可由任务通过 GitLab API 发表。
+
+其他服务运行同一个镜像或可执行文件：
+
+- **Bitbucket Pipelines**：`image: ghcr.io/drnachio/postext:1.125.0-fonts`，把命令写进该步骤的 `script`；`--report-format junit --report-file test-results/postext.xml` 会把问题显示为测试结果。
+- **Azure Pipelines**：使用该镜像的 `container:` 任务，或在脚本步骤中下载可执行文件；用 `PublishTestResults@2` 发布 JUnit 报告。
+- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`；`store_test_results` 读取 JUnit 文件。
+- **Forgejo 与 Gitea Actions**：只要运行器能从 GitHub 获取 `drnachio/postext`，上面的 GitHub 工作流即可原样运行。
+- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`，并用 `junit` 步骤处理报告。
+- **Makefile 或 shell 脚本**：从 Release 获取可执行文件并核验校验和，然后运行同样的命令：
+
+```bash
+V=1.125.0
+curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
+curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
+chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
+```
+
+## 可重现构建
+
+设置 `SOURCE_DATE_EPOCH`（自 1970 年起的秒数，UTC，按 [Reproducible Builds](https://reproducible-builds.org/specs/source-date-epoch/) 约定的定义）后，PDF 的创建与修改日期以及 EPUB 的 `dcterms:modified` 都取这个日期，而不是系统时钟。字体固定（使用字体文件夹，或 `-fonts` 镜像配合 `--offline`）且版本固定时，同一次提交得到相同的字节，两次构建可以直接用哈希值比较。Action 会把它设为提交的日期；在其他环境中：
+
+```bash
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+```
+
+## 供应链
+
+- 每个可执行文件都列在 Release 的 `SHA256SUMS` 中，Release 还为每个文件附带 SPDX SBOM（`postext-<version>.spdx.json`）和构建来源证明：`gh attestation verify postext-linux-x64 -R drnachio/postext`。
+- 每个镜像都由这些可执行文件在通过冒烟测试后构建，附带 SBOM 和来源证明，并由 Sigstore 以无密钥方式签名：`cosign verify ghcr.io/drnachio/postext:1.125.0 --certificate-identity-regexp 'https://github.com/drnachio/postext/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`。
+- Action 只下载指定版本的可执行文件，校验和不符时拒绝使用。

@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { resolvePrintConfig, stripConfigDefaults, type PdfConformance, type PrintConfig } from 'postext';
 import { validatePdf, verapdfFlavours } from './validate';
+import { sourceDate } from '../sourceDate';
 import { bundlePreviewBytes, bundleResourceBytes } from 'postext/bundle';
 import { renderToPdf, type RenderToPdfOptions } from 'postext-pdf';
 import { CliError, UsageError, type Options } from '../args';
@@ -30,6 +31,9 @@ export async function pdfOptions(book: Book, fonts: FontSet, opts: Options, repo
       if (p.phase === 'pages' && p.pages % 50 === 0 && p.pages > 0) reporter.detail(`  pdf: ${p.pages}/${p.totalPages} pages`);
     },
   };
+  // A reproducible build's date (#1963).
+  const date = sourceDate();
+  if (date) options.date = date;
   const accessible = opts.flag('accessible');
   if (accessible !== undefined) options.accessible = accessible;
   const outlines = opts.flag('outlines');

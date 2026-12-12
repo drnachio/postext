@@ -34400,5 +34400,164 @@
         "resolvePdfArchiveConfig"
       ]
     }
+  },
+  "ci-page-diff": {
+    "label": {
+      "en": "Page changes in CI",
+      "es": "Cambios de página en CI",
+      "ca": "Canvis de pàgina a la CI",
+      "zh": "持续集成中的页面变化",
+      "ar": "تغيّرات الصفحات في التكامل المستمر",
+      "ja": "CI でのページの変化",
+      "pt": "Mudanças de página na CI",
+      "fr": "Pages modifiées en CI",
+      "de": "Seitenänderungen in der CI",
+      "it": "Pagine modificate in CI",
+      "el": "Αλλαγές σελίδων στη CI",
+      "ru": "Изменения страниц в CI"
+    },
+    "definition": {
+      "en": "postext diff and the GitHub Action compare two builds of a book page by page: unchanged pages are matched first, the rest are reported as changed, moved, added or removed, painted before, after and with the difference in red, and summed up in a pull request comment.",
+      "es": "postext diff y la acción de GitHub comparan dos compilaciones de un libro página a página: primero emparejan las páginas que no cambian y el resto lo dan como cambiado, movido, añadido o quitado, pintado antes, después y con la diferencia en rojo, y resumido en un comentario de la pull request.",
+      "ca": "postext diff i l'acció de GitHub comparen dues compilacions d'un llibre pàgina a pàgina: primer aparellen les pàgines que no canvien i la resta la donen com a canviada, moguda, afegida o treta, pintada abans, després i amb la diferència en vermell, i resumida en un comentari de la pull request.",
+      "zh": "postext diff 和 GitHub Action 逐页比较一本书的两次构建：先配对没有变化的页面，其余页面报告为已更改、已移动、新增或删除，分别绘出修改前、修改后以及用红色标出差异的图，并汇总为一条 pull request 评论。",
+      "ar": "يقارن postext diff وإجراء GitHub بين بناءين للكتاب صفحةً صفحة: تُطابَق الصفحات التي لم تتغيّر أولًا، ويُبلَّغ عن الباقي بأنه تغيّر أو انتقل أو أُضيف أو حُذف، ويُرسم قبل وبعد ومع الفرق بالأحمر، ويُلخَّص في تعليق على طلب السحب.",
+      "ja": "postext diff と GitHub Action は本の 2 回のビルドをページごとに比べる。変わらないページを先に対応づけ、残りを変更・移動・追加・削除として報告し、変更前・変更後・差分を赤で示した図を描き、プルリクエストのコメントにまとめる。",
+      "pt": "postext diff e a action do GitHub comparam duas compilações de um livro página a página: primeiro emparelham as páginas que não mudaram e o resto é dado como alterado, movido, adicionado ou removido, pintado antes, depois e com a diferença em vermelho, e resumido num comentário do pull request.",
+      "fr": "postext diff et l’action GitHub comparent deux compilations d’un livre page par page : les pages inchangées sont appariées d’abord, les autres sont signalées comme modifiées, déplacées, ajoutées ou supprimées, peintes avant, après et avec la différence en rouge, et résumées dans un commentaire de la pull request.",
+      "de": "postext diff und die GitHub Action vergleichen zwei Builds eines Buchs Seite für Seite: Unveränderte Seiten werden zuerst zugeordnet, die übrigen als geändert, verschoben, hinzugefügt oder entfernt gemeldet, vorher, nachher und mit dem Unterschied in Rot gemalt und in einem Pull-Request-Kommentar zusammengefasst.",
+      "it": "postext diff e l’azione GitHub confrontano due build di un libro pagina per pagina: prima abbinano le pagine invariate, poi segnalano le altre come modificate, spostate, aggiunte o rimosse, dipinte prima, dopo e con la differenza in rosso, e riassunte in un commento della pull request.",
+      "el": "Το postext diff και το GitHub Action συγκρίνουν δύο εκδόσεις ενός βιβλίου σελίδα προς σελίδα: πρώτα αντιστοιχίζουν τις σελίδες που δεν άλλαξαν και τις υπόλοιπες τις αναφέρουν ως αλλαγμένες, μετακινημένες, προστιθέμενες ή αφαιρεμένες, ζωγραφισμένες πριν, μετά και με τη διαφορά σε κόκκινο, συνοψισμένες σε ένα σχόλιο του pull request.",
+      "ru": "postext diff и GitHub Action сравнивают две сборки книги постранично: сначала сопоставляют неизменившиеся страницы, остальные отмечают как изменённые, сдвинутые, добавленные или удалённые, рисуют их до, после и с разницей красным и сводят в комментарий к pull request."
+    },
+    "aliases": {
+      "en": [
+        "postext diff",
+        "page diff",
+        "visual diff",
+        "pull request previews",
+        "GitHub Action",
+        "continuous integration",
+        "regression check"
+      ],
+      "es": [
+        "postext diff",
+        "diff de páginas",
+        "comparación visual",
+        "vistas previas en pull requests",
+        "acción de GitHub",
+        "integración continua",
+        "control de regresiones"
+      ],
+      "ca": [
+        "postext diff",
+        "diff de pàgines",
+        "comparació visual",
+        "previsualitzacions en pull requests",
+        "acció de GitHub",
+        "integració contínua",
+        "control de regressions"
+      ],
+      "zh": [
+        "postext diff",
+        "页面差异",
+        "可视化比较",
+        "pull request 预览",
+        "GitHub Action",
+        "持续集成",
+        "回归检查"
+      ],
+      "ar": [
+        "postext diff",
+        "فرق الصفحات",
+        "مقارنة مرئية",
+        "معاينات طلبات السحب",
+        "إجراء GitHub",
+        "التكامل المستمر",
+        "فحص التراجع"
+      ],
+      "ja": [
+        "postext diff",
+        "ページ差分",
+        "見た目の差分",
+        "プルリクエストのプレビュー",
+        "GitHub Action",
+        "継続的インテグレーション",
+        "回帰チェック"
+      ],
+      "pt": [
+        "postext diff",
+        "diff de páginas",
+        "comparação visual",
+        "prévias em pull requests",
+        "action do GitHub",
+        "integração contínua",
+        "verificação de regressões"
+      ],
+      "fr": [
+        "postext diff",
+        "diff de pages",
+        "comparaison visuelle",
+        "aperçus de pull request",
+        "action GitHub",
+        "intégration continue",
+        "contrôle de régression"
+      ],
+      "de": [
+        "postext diff",
+        "Seiten-Diff",
+        "visueller Vergleich",
+        "Pull-Request-Vorschauen",
+        "GitHub Action",
+        "kontinuierliche Integration",
+        "Regressionsprüfung"
+      ],
+      "it": [
+        "postext diff",
+        "diff delle pagine",
+        "confronto visivo",
+        "anteprime nelle pull request",
+        "azione GitHub",
+        "integrazione continua",
+        "controllo delle regressioni"
+      ],
+      "el": [
+        "postext diff",
+        "διαφορές σελίδων",
+        "οπτική σύγκριση",
+        "προεπισκοπήσεις pull request",
+        "GitHub Action",
+        "συνεχής ενσωμάτωση",
+        "έλεγχος παλινδρόμησης"
+      ],
+      "ru": [
+        "postext diff",
+        "постраничный diff",
+        "визуальное сравнение",
+        "превью в pull request",
+        "GitHub Action",
+        "непрерывная интеграция",
+        "проверка регрессий"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "integration-ci",
+      "heading": {
+        "en": "Page changes on a pull request",
+        "es": "Cambios de página en una pull request",
+        "ca": "Canvis de pàgina en una pull request",
+        "zh": "Pull Request 中的页面变化",
+        "ar": "تغيّرات الصفحات في طلب السحب",
+        "ja": "プルリクエストでのページの変化",
+        "pt": "Mudanças de página em um pull request",
+        "fr": "Pages modifiées par une pull request",
+        "de": "Seitenänderungen in einem Pull Request",
+        "it": "Pagine modificate in una pull request",
+        "el": "Αλλαγές σελίδων σε ένα pull request",
+        "ru": "Изменения страниц в pull request"
+      }
+    },
+    "research": []
   }
 }

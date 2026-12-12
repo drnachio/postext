@@ -436,6 +436,10 @@ jobs:
     name: Publish the command line
     needs: [release, cli-smoke]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -456,6 +460,29 @@ jobs:
           else
             gh release create "v$VERSION" postext-* SHA256SUMS readme.txt --title "postext $VERSION" --notes "$NOTES" --verify-tag
           fi
+      # Supply chain (#1963): a build provenance attestation of every
+      # executable (gh attestation verify postext-linux-x64 -R drnachio/postext)
+      # and an SPDX SBOM on the release. Never fails the release.
+      - name: Attest the executables
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: packages/postext-cli/bin/postext-*
+      - name: SBOM of the executables
+        continue-on-error: true
+        uses: anchore/sbom-action@v0
+        with:
+          path: packages/postext-cli/bin
+          format: spdx-json
+          output-file: postext-${{ needs.release.outputs.version }}.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Attach the SBOM to the release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: gh release upload "v$VERSION" "postext-$VERSION.spdx.json" --clobber
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -466,6 +493,99 @@ jobs:
         run: node scripts/npm-publish.mjs
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Container images (#1963): ghcr.io/drnachio/postext:<version>, -fonts
+  # and -verapdf, for linux/amd64 and linux/arm64, from the executables the
+  # smoke tests passed (packages/postext-cli/docker/Dockerfile). Tags x.y.z,
+  # x.y, x and latest; an SBOM and a provenance attestation on each, signed
+  # keyless with cosign. Each image then runs scripts/smoke.sh on both
+  # architectures. Never fails the release.
+  cli-image:
+    name: Container images
+    needs: [release, cli-smoke]
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, fonts, verapdf]
+    env:
+      IMAGE: ghcr.io/drnachio/postext
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          sparse-checkout: packages/postext-cli
+      - uses: actions/download-artifact@v4
+        with:
+          name: postext-cli
+          path: packages/postext-cli/bin
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tags
+        id: tags
+        run: |
+          SUFFIX=$([ "${{ matrix.variant }}" = base ] && echo "" || echo "-${{ matrix.variant }}")
+          MINOR=${VERSION%.*}
+          MAJOR=${VERSION%%.*}
+          LATEST=$([ "${{ matrix.variant }}" = base ] && echo latest || echo "${{ matrix.variant }}")
+          {
+            echo "tags<<EOF"
+            echo "$IMAGE:$VERSION$SUFFIX"
+            echo "$IMAGE:$MINOR$SUFFIX"
+            echo "$IMAGE:$MAJOR$SUFFIX"
+            echo "$IMAGE:$LATEST"
+            echo "EOF"
+            echo "first=$IMAGE:$VERSION$SUFFIX"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: packages/postext-cli
+          file: packages/postext-cli/docker/Dockerfile
+          target: ${{ matrix.variant }}
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ needs.release.outputs.version }}
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          sbom: true
+          provenance: mode=max
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+      - name: Attest
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - name: Smoke test in the image (amd64, arm64)
+        env:
+          REF: ${{ steps.tags.outputs.first }}
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            docker run --rm --platform "$platform" --user root --entrypoint sh \
+              -v "$PWD/packages/postext-cli/scripts:/scripts:ro" "$REF" \
+              -c 'cp /usr/local/bin/postext /tmp/postext && sh /scripts/smoke.sh /tmp/postext'
+          done
+          if [ "${{ matrix.variant }}" = verapdf ]; then
+            docker run --rm --entrypoint verapdf "$REF" --version
+          fi
 
   # The command line in Homebrew and Scoop (#1430): the formula of
   # drnachio/homebrew-postext and the manifest of drnachio/scoop-postext,

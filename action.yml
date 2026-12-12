@@ -1,0 +1,296 @@
+# Postext in GitHub Actions (#1963): install a pinned postext, run it on a
+# book, show its findings on the Markdown lines of a pull request, upload
+# what it wrote, and post the pages a pull request changes.
+#
+#   - uses: drnachio/postext@v1.125.0
+#     with:
+#       book: book/
+#       command: build
+#       args: --pdf out/book.pdf --epub out/book.epub
+#
+# Documented at https://postext.dev/en/docs/integration-ci
+name: Postext
+description: Typeset a Markdown book with Postext; annotate check findings, upload outputs and post page previews on pull requests
+author: drnachio
+branding:
+  icon: book-open
+  color: blue
+
+inputs:
+  version:
+    description: The postext version (1.124.0), or latest
+    default: latest
+  book:
+    description: The book (a folder, a .postext file or Markdown files, space separated)
+    default: .
+  command:
+    description: check, build, pdf, html, epub, images, docx or idml
+    default: check
+  args:
+    description: More arguments for the command (--pdf out/book.pdf --strict …)
+    default: ''
+  locales:
+    description: Comma-separated languages of a multilingual book, one run each (empty, the book's own)
+    default: ''
+  fonts:
+    description: A folder of font files the book uses (--font-dir)
+    default: ''
+  cache:
+    description: Cache the executable and the downloaded fonts between runs
+    default: 'true'
+  annotate:
+    description: Show warnings and errors on the lines of the files that cause them
+    default: 'true'
+  previews:
+    description: 'On pull requests: none, or changed (paint the pages the pull request changes, before and after)'
+    default: changed
+  comment:
+    description: Post the page changes as a pull request comment (updated on each push)
+    default: 'true'
+  upload:
+    description: Upload what the command wrote, and the previews, as artifacts
+    default: 'true'
+  artifact-name:
+    description: Name of the outputs artifact
+    default: postext
+  github-token:
+    description: Token for the release download, the comment and the base commit
+    default: ${{ github.token }}
+
+outputs:
+  report:
+    description: Path of the JSON report of the last run
+    value: ${{ steps.run.outputs.report }}
+  pages:
+    description: Pages laid out (the last run)
+    value: ${{ steps.run.outputs.pages }}
+  warnings:
+    description: Warnings found, in every run
+    value: ${{ steps.run.outputs.warnings }}
+  errors:
+    description: Errors found, in every run
+    value: ${{ steps.run.outputs.errors }}
+  outputs:
+    description: Files written, one a line
+    value: ${{ steps.run.outputs.files }}
+  changed-pages:
+    description: Pages the pull request changed (previews)
+    value: ${{ steps.diff.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve the version
+      id: version
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        WANTED: ${{ inputs.version }}
+      run: |
+        if [ "$WANTED" = latest ] || [ -z "$WANTED" ]; then
+          V=$(gh api repos/drnachio/postext/releases/latest --jq .tag_name 2>/dev/null || curl -fsSL https://api.github.com/repos/drnachio/postext/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+        else
+          V=$WANTED
+        fi
+        V=${V#v}
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) F=postext-linux-x64 ;;
+          Linux-ARM64) F=postext-linux-arm64 ;;
+          macOS-ARM64) F=postext-macos-arm64 ;;
+          macOS-X64) F=postext-macos-x64 ;;
+          Windows-X64) F=postext-windows-x64.exe ;;
+          *) echo "::error::No postext executable for $RUNNER_OS $RUNNER_ARCH"; exit 1 ;;
+        esac
+        echo "version=$V" >> "$GITHUB_OUTPUT"
+        echo "file=$F" >> "$GITHUB_OUTPUT"
+        echo "dir=$RUNNER_TOOL_CACHE/postext/$V" >> "$GITHUB_OUTPUT"
+
+    - name: Cache the executable
+      if: inputs.cache == 'true'
+      id: bin-cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.version.outputs.dir }}
+        key: postext-bin-${{ steps.version.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Install postext ${{ steps.version.outputs.version }}
+      if: steps.bin-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        V: ${{ steps.version.outputs.version }}
+        F: ${{ steps.version.outputs.file }}
+        DIR: ${{ steps.version.outputs.dir }}
+      run: |
+        mkdir -p "$DIR"
+        BASE="https://github.com/drnachio/postext/releases/download/v$V"
+        curl -fsSL --retry 3 -o "$DIR/$F" "$BASE/$F"
+        curl -fsSL --retry 3 -o "$DIR/SHA256SUMS" "$BASE/SHA256SUMS"
+        # The checksum the release publishes.
+        WANT=$(grep " $F\$" "$DIR/SHA256SUMS" | cut -d' ' -f1)
+        if command -v sha256sum >/dev/null; then GOT=$(sha256sum "$DIR/$F" | cut -d' ' -f1); else GOT=$(shasum -a 256 "$DIR/$F" | cut -d' ' -f1); fi
+        [ -n "$WANT" ] && [ "$WANT" = "$GOT" ] || { echo "::error::Checksum of $F does not match SHA256SUMS"; exit 1; }
+        if [ "$RUNNER_OS" = Windows ]; then cp "$DIR/$F" "$DIR/postext.exe"; else cp "$DIR/$F" "$DIR/postext"; chmod +x "$DIR/postext"; fi
+
+    - name: Put postext on the PATH
+      shell: bash
+      env:
+        DIR: ${{ steps.version.outputs.dir }}
+      run: |
+        echo "$DIR" >> "$GITHUB_PATH"
+        echo "POSTEXT_CACHE_DIR=$RUNNER_TEMP/postext-cache" >> "$GITHUB_ENV"
+        echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct 2>/dev/null || date +%s)" >> "$GITHUB_ENV"
+
+    - name: Cache the fonts
+      if: inputs.cache == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/postext-cache
+        key: postext-fonts-${{ steps.version.outputs.version }}-${{ hashFiles('**/preset.json', '**/postext.config.json') }}
+        restore-keys: postext-fonts-${{ steps.version.outputs.version }}-
+
+    - name: Run postext ${{ inputs.command }}
+      id: run
+      shell: bash
+      env:
+        BOOK: ${{ inputs.book }}
+        COMMAND: ${{ inputs.command }}
+        ARGS: ${{ inputs.args }}
+        LOCALES: ${{ inputs.locales }}
+        FONTS: ${{ inputs.fonts }}
+        ANNOTATE: ${{ inputs.annotate }}
+      run: |
+        OUT="$RUNNER_TEMP/postext-report"
+        mkdir -p "$OUT"
+        # Findings name a folder's files by the path given (book/01.md),
+        # the repository path when the action runs at the root.
+        FONT_ARGS=()
+        [ -n "$FONTS" ] && FONT_ARGS=(--font-dir "$FONTS")
+        IFS=',' read -r -a EDITIONS <<< "${LOCALES:-}"
+        [ ${#EDITIONS[@]} -eq 0 ] && EDITIONS=("")
+        STATUS=0
+        WARNINGS=0
+        ERRORS=0
+        : > "$OUT/files.txt"
+        for L in "${EDITIONS[@]}"; do
+          L=$(echo "$L" | xargs)
+          TAG=${L:-book}
+          LOCALE_ARGS=()
+          [ -n "$L" ] && LOCALE_ARGS=(--locale "$L")
+          set +e
+          # shellcheck disable=SC2086
+          postext "$COMMAND" $BOOK $ARGS "${LOCALE_ARGS[@]}" "${FONT_ARGS[@]}" --json \
+            --report-format github --report-file "$OUT/annotations-$TAG.txt" \
+            > "$OUT/report-$TAG.json"
+          CODE=$?
+          set -e
+          [ "$ANNOTATE" = true ] && [ -f "$OUT/annotations-$TAG.txt" ] && cat "$OUT/annotations-$TAG.txt"
+          [ $CODE -ne 0 ] && STATUS=$CODE
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const w = r.warnings || [];
+            console.log(w.filter((x) => x.severity === "warning").length, w.filter((x) => x.severity === "error").length, r.layout ? r.layout.pages : (r.outputs || []).reduce((n, o) => Math.max(n, o.pages || 0), 0));
+            for (const o of r.outputs || []) if (o.path && o.path !== "-") console.error(o.path);
+          ' "$OUT/report-$TAG.json" > "$OUT/counts.txt" 2>> "$OUT/files.txt" || true
+          read -r W E P < "$OUT/counts.txt" || true
+          WARNINGS=$((WARNINGS + ${W:-0})); ERRORS=$((ERRORS + ${E:-0}))
+          echo "pages=${P:-0}" >> "$GITHUB_OUTPUT"
+          echo "report=$OUT/report-$TAG.json" >> "$GITHUB_OUTPUT"
+          echo "### postext $COMMAND ${L:+($L)}" >> "$GITHUB_STEP_SUMMARY"
+          echo "${P:-0} pages, ${E:-0} errors, ${W:-0} warnings (exit code $CODE)" >> "$GITHUB_STEP_SUMMARY"
+        done
+        echo "warnings=$WARNINGS" >> "$GITHUB_OUTPUT"
+        echo "errors=$ERRORS" >> "$GITHUB_OUTPUT"
+        { echo "files<<POSTEXT_EOF"; cat "$OUT/files.txt"; echo "POSTEXT_EOF"; } >> "$GITHUB_OUTPUT"
+        echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+
+    - name: Build the base of the pull request
+      id: base
+      if: github.event_name == 'pull_request' && inputs.previews != 'none'
+      shell: bash
+      env:
+        SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        git fetch --no-tags --depth=1 origin "$SHA"
+        rm -rf "$RUNNER_TEMP/postext-base"
+        git worktree add --detach "$RUNNER_TEMP/postext-base" "$SHA"
+        echo "dir=$RUNNER_TEMP/postext-base" >> "$GITHUB_OUTPUT"
+
+    - name: Compare the pages
+      id: diff
+      if: steps.base.outputs.dir != ''
+      shell: bash
+      env:
+        BOOK: ${{ inputs.book }}
+        BASE: ${{ steps.base.outputs.dir }}
+        LOCALES: ${{ inputs.locales }}
+        FONTS: ${{ inputs.fonts }}
+      run: |
+        OUT="$RUNNER_TEMP/postext-diff"
+        mkdir -p "$OUT"
+        FIRST=${LOCALES%%,*}
+        FONT_ARGS=()
+        [ -n "$FONTS" ] && FONT_ARGS=(--font-dir "$FONTS")
+        set -f
+        HEAD_BOOK=($BOOK)
+        BASE_BOOK=()
+        for b in $BOOK; do BASE_BOOK+=("$BASE/$b"); done
+        set +f
+        if [ ! -e "${BASE_BOOK[0]}" ]; then
+          echo "The base commit has no ${HEAD_BOOK[0]}: nothing to compare." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        if [ ${#HEAD_BOOK[@]} -ne 1 ]; then
+          echo "::notice::Page previews compare a book given as one folder or .postext file"
+          exit 0
+        fi
+        set +e
+        postext diff "${BASE_BOOK[0]}" "${HEAD_BOOK[0]}" ${FIRST:+--locale "$FIRST"} "${FONT_ARGS[@]}" \
+          --images "$OUT/pages" --summary "$OUT/summary.md" --json > "$OUT/diff.json"
+        set -e
+        [ -f "$OUT/summary.md" ] || exit 0
+        cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        CHANGED=$(node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).diff;console.log(d?d.changes.length:0)' "$OUT/diff.json")
+        echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+        echo "dir=$OUT" >> "$GITHUB_OUTPUT"
+
+    - name: Upload the previews
+      id: previews
+      if: inputs.upload == 'true' && steps.diff.outputs.dir != '' && steps.diff.outputs.changed != '0'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}-page-changes
+        path: ${{ steps.diff.outputs.dir }}/pages
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && steps.diff.outputs.dir != ''
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        SUMMARY: ${{ steps.diff.outputs.dir }}/summary.md
+        ARTIFACT: ${{ steps.previews.outputs.artifact-url }}
+      run: |
+        MARK='<!-- postext-page-changes -->'
+        BODY="$RUNNER_TEMP/postext-comment.md"
+        { echo "$MARK"; cat "$SUMMARY"; [ -n "$ARTIFACT" ] && printf '\nThe changed pages, before | after | what changed: [%s](%s)\n' "download" "$ARTIFACT"; } > "$BODY"
+        ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | tail -1)
+        if [ -n "$ID" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
+        else
+          gh api "repos/$REPO/issues/$PR/comments" -F body=@"$BODY" > /dev/null
+        fi
+
+    - name: Upload the outputs
+      if: inputs.upload == 'true' && steps.run.outputs.files != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.run.outputs.files }}
+        if-no-files-found: ignore
+
+    - name: Exit as postext did
+      if: steps.run.outputs.status != '0'
+      shell: bash
+      run: exit ${{ steps.run.outputs.status }}

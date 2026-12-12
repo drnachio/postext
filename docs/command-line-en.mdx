@@ -79,6 +79,12 @@ If you have Node.js installed, `npx postext-cli` fetches your platform's binary 
 
 Running `postext` with no arguments prints the full command list, and `postext help <command>` details the flags for any subcommand.
 
+In a container, the official image runs the same executable on Debian slim for `linux/amd64` and `linux/arm64`; a `-fonts` variant carries open families for builds with `--offline` (see [Continuous integration](/en/docs/integration-ci#container-images)):
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 Calling Postext from application code? Official wrappers for Python (`pip install postext`) and Rust (`cargo add postext`) drive this exact executable and download it automatically on first run — see [Python](#python) and [Rust](#rust) below.
 
 ## A first book
@@ -360,6 +366,18 @@ postext check chapters/ --strict --json
 
 For composed-page books, `check` additionally detects frame overflow (`frameOverflow`, listing every reflow-ladder step attempted and suggested fixes), stories exceeding frame continuation limits (`frameContinuationLimit`), broken jumps (`continueTargetMissing`), figure-label errors (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), occluded or out-of-bounds frames (`frameCovered`, `frameOutsideArea`), overflowing card grids (`repeatOverflow`), and module errors (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). After warnings, it prints one `reflow` summary line per composed page with reflow events, and `--json` exposes all steps, proposals, and reflow logs as structured data. See [Composed pages › Warnings](/en/docs/composed-pages#warnings) and [Reflow log](/en/docs/composed-pages#reflow-log).
 
+### diff and fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` lays out two builds of a book (two folders, two `.postext` files, two checkouts) and reports, page by page, which pages changed, moved (the same lines set elsewhere), came or went, per chapter. `--images` paints each changed page at 72 dpi as before, after, and after with what changed in red; `--summary` writes the Markdown table a pull request comment shows; `--fail-on-change` exits with code `3` when any page changed. See [Continuous integration › Page changes on a pull request](/en/docs/integration-ci#page-changes-on-a-pull-request).
+
+`fonts` fetches families into the font cache ahead of a build: every weight and style each family ships (or those `--weights` names), or, given a book, the faces it asks for. A CI cache or a container image filled this way builds with `--offline`.
+
 ### build and --watch
 
 ```bash
@@ -443,6 +461,8 @@ Every detail of the CLI is designed for automation, CI/CD pipelines, and AI codi
 }
 ```
 
+- **Reports for CI systems.** `--report-format github|sarif|gitlab|junit` prints the warnings as GitHub Actions annotations, SARIF 2.1.0 for code scanning, a GitLab Code Quality report or JUnit XML; `--report-file FILE` writes it to a file and leaves stdout to `--json`, and `--path-prefix DIR` puts a folder in front of each file the warnings name. `check --json` also carries a digest per page (`layout.pageDigests`) for comparing builds. See [Continuous integration](/en/docs/integration-ci#reports-for-ci-systems).
+- **Reproducible files.** With `SOURCE_DATE_EPOCH` set, the PDF's dates and the EPUB's `dcterms:modified` take that date, so the same sources, fonts and version give the same bytes.
 - **Predictable exit codes:** `0` succeeded, `1` failed, `2` invalid CLI usage (unknown flag or missing input), and `3` `check` found errors (or warnings under `--strict`) or `import-docx` could not apply every edit.
 - **Non-interactive by design.** `postext` never prompts on stdin; overwriting a non-empty directory fails cleanly instead of blocking on a confirmation prompt.
 - **Standard output streaming.** Pass `-o -` to emit a PDF, image, or `.postext` bundle straight to stdout for piping into downstream tools.

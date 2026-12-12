@@ -81,6 +81,12 @@ Ist Node.js bereits installiert, lädt `npx postext-cli` die passende Binärdate
 
 Ohne Argumente aufgerufen gibt `postext` seine allgemeine Hilfe aus; `postext help <command>` zeigt sämtliche Optionen des jeweiligen Unterbefehls.
 
+Im Container führt das offizielle Image dieselbe ausführbare Datei auf Debian slim für `linux/amd64` und `linux/arm64` aus; eine `-fonts`-Variante bringt freie Schriftfamilien für Builds mit `--offline` mit (siehe [Continuous Integration](/de/docs/integration-ci#container-images)):
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 Möchten Sie Postext aus eigenem Code heraus ansteuern? Die Pakete `pip install postext` (Python) und `cargo add postext` (Rust) kapseln genau diese ausführbare Datei und laden sie beim ersten Aufruf automatisch nach – Näheres dazu unter [Python](#python) und [Rust](#rust) weiter unten.
 
 ## Ein erstes Buch
@@ -357,6 +363,18 @@ Darüber hinaus spürt `check` statische Inhaltstexte auf, die fälschlicherweis
 
 Bei Büchern mit Seitenvorlagen prüft `check` zusätzlich überfüllte Rahmen (`frameOverflow`, samt versuchten Einpassstufen und konkreten Lösungsvorschlägen), Artikel jenseits der zulässigen Fortsetzungsseiten (`frameContinuationLimit`), Sprünge auf nicht folgende Seiten (`continueTargetMissing`), fehlerhafte oder überlappende Abbildungsbeschriftungen (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), verdeckte oder überstehende Rahmen (`frameCovered`, `frameOutsideArea`), überlaufende Kartenraster (`repeatOverflow`) sowie ungültige Module (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). Im Anschluss an die Warnungen erscheint pro zusammengesetzter Seite mit Ereignissen eine `reflow`-Zusammenfassung; `--json` liefert alle Stufen, Vorschläge und Umbruchprotokolle als strukturierte Daten. Siehe [Zusammengesetzte Seiten › Warnungen](/de/docs/composed-pages#warnungen) und [Umbruchprotokoll](/de/docs/composed-pages#umbruchprotokoll).
 
+### diff und fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` setzt zwei Builds eines Buchs (zwei Ordner, zwei `.postext`-Dateien, zwei Checkouts) und meldet Seite für Seite und nach Kapiteln, welche Seiten sich geändert haben, verschoben wurden (dieselben Zeilen an anderer Stelle gesetzt), hinzugekommen oder weggefallen sind. `--images` zeichnet jede geänderte Seite mit 72 dpi als Vorher, Nachher und Nachher mit den Änderungen in Rot; `--summary` schreibt die Markdown-Tabelle, die ein Pull-Request-Kommentar zeigt; `--fail-on-change` endet mit Exit-Code `3`, sobald sich eine Seite geändert hat. Siehe [Continuous Integration › Seitenänderungen in einem Pull Request](/de/docs/integration-ci#seitenänderungen-in-einem-pull-request).
+
+`fonts` lädt Schriftfamilien vor einem Build in den Schrift-Cache: alle Schnitte und Stile, die jede Familie anbietet (oder die mit `--weights` genannten), oder, wenn Sie ein Buch angeben, die Schnitte, die es verlangt. Ein so gefüllter CI-Cache oder ein so gefülltes Container-Image baut mit `--offline`.
+
 ### build und --watch
 
 ```bash
@@ -440,6 +458,8 @@ Die gesamte Kommandozeile ist darauf ausgelegt, sich nahtlos aus Programmen, CI/
 }
 ```
 
+- **Berichte für CI-Systeme.** `--report-format github|sarif|gitlab|junit` gibt die Warnungen als Annotationen für GitHub Actions, als SARIF 2.1.0 für Code Scanning, als GitLab-Code-Quality-Bericht oder als JUnit-XML aus; `--report-file FILE` schreibt den Bericht in eine Datei und überlässt die Standardausgabe `--json`, und `--path-prefix DIR` stellt jeder in den Warnungen genannten Datei einen Ordner voran. `check --json` enthält außerdem einen Digest pro Seite (`layout.pageDigests`), um Builds zu vergleichen. Siehe [Continuous Integration](/de/docs/integration-ci#berichte-für-ci-systeme).
+- **Reproduzierbare Dateien.** Ist `SOURCE_DATE_EPOCH` gesetzt, übernehmen die Datumsangaben des PDF und das `dcterms:modified` des EPUB dieses Datum; dieselben Quellen, Schriften und dieselbe Version ergeben so dieselben Bytes.
 - **Verlässliche Exit-Codes:** `0` erfolgreich, `1` Ausführungsfehler, `2` ungültiger Aufruf (unbekannte Option oder fehlende Eingabe), `3` `check` hat Fehler entdeckt (oder unter `--strict` auch Warnungen) beziehungsweise `import-docx` konnte nicht alle Word-Korrekturen übernehmen.
 - **Keine interaktiven Rückfragen:** Die CLI blockiert niemals auf `stdin`; ein nicht leerer Zielordner wird sauber abgewiesen, statt nachzufragen.
 - **Ausgabe in Pipes (`stdout`):** Mit `-o -` schreibt `postext` ein PDF, ein Bild oder ein `.postext`-Paket direkt auf die Standardausgabe, um es nahtlos weiterzureichen.

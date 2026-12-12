@@ -1,0 +1,64 @@
+---
+title: "一次修订改变了哪些页面"
+summary: "把一本手册的两次构建逐页比较，就像 postext diff 在 CI 中做的那样：每处变化分别画成修改前、修改后和红色标记，并附上 pull request 的摘要。"
+plain: "一本简短的养蜂手册有两个版本：草稿和编辑过的修订稿。页面显示这次修改改动了哪些页、哪些页只是移动了、哪些页保持原样，就像书的代码仓库可以在每次提出修改时报告的那样。"
+description: "用排版结果为每页生成键，按共同开头、结尾和 LCS 配对页面，改动页画成修改前 | 修改后 | 红色叠加，并附 GitHub Action 工作流。"
+question: "怎样在每个 pull request 中看到一处修改改变了哪些页面？"
+aliases: ["postext diff", "页面差异", "可视化差异", "pull request 预览", "GitHub Action", "持续集成", "pageDigests", "回归检查"]
+---
+
+## 成品一览
+
+*The First Season* 中的两章。这是一本养蜂手册，排在 128 × 198 mm 的页面上，有两个版本：草稿是 pull request 的基准（base），修订稿是它的头部（head）。修订稿在第 2 页加了两句话，并把第 2 章的最后一个标题升为一节。顶部的工作台把两个版本都排出来，找出保持原样的页面，其余页面按 `postext diff --images` 的方式绘制：修改前、修改后，以及淡化后的修改后页面，其中每个变化的像素都标成红色。旁边是 pull request 评论中显示的摘要和表格，再往下是在每个 pull request 上发表这条评论的工作流。工作台下方的页面是修订稿。
+
+## 做法
+
+### 1 · 像命令行那样排版这本书
+
+<Excerpt region="book" />
+
+命令行一次排一章，这个 pen 也一样：每一章都是独立的文档，用 `pageIndexOffset` 和 `pageNumbering` 接续前面的页面。第 2 章从奇数页开始。在草稿中，第 1 章占满三页，所以第 2 章前面有一个空白的偶数页；在修订稿中，第 1 章延续到第四页，空白页就没有了。两本书都是六页。
+
+### 2 · 用排版结果为每一页生成键
+
+<Excerpt region="digests" />
+
+每一页从它的块和行得到两个键。`read` 记下每一行的文字，以及该行是否以连字符结尾。`places` 再加上每个块的类型、栏和方框，以及每一行的方框和基线，取整到百分之一像素。两个键都不含块的 id，所以第 2 页新增的段落不会改变它没有碰到的页面的键。命令行的 `pageDigests` 用 SHA-256 对同样的字符串求哈希；这个 pen 直接比较字符串本身，得出的答案相同。
+
+### 3 · 给配对之间的页面定性
+
+<Excerpt region="kinds" />
+
+[简短回答](#简短回答)为两次构建中 `places` 键相同的页面配对：先是共同的开头，再是共同的结尾，中间是两者按顺序共有的最长页面序列。第 1 页在开头配对。第 5 页是第 2 章的开篇页，在中间配对，在两本书中位置相同。夹在两次配对之间的页面按顺序两两成对。各行读起来相同的一对是**移动**，其余各对是**改动**，多出来的页面是**新增**或**删除**。这里第 2 到第 4 页有改动（第 4 页原来是空白的偶数页，现在是第 1 章的结尾），第 6 页是移动：文字没变，但升级后的标题字号更大，把列表往下推了。
+
+### 4 · 绘制修改前、修改后和差异
+
+<Excerpt region="panels" />
+
+两页按同一比例绘制，像素因此对齐。红、绿、蓝三个通道的差值加起来小于 24 的像素淡化到四分之一强度，其余像素画成红色 (220, 38, 38)。第 6 页上红色只覆盖标题、列表和书末的出版说明；第 2 页的红色从修改处开始；第 3 页整页都是红色，因为那里的每一行都移动了。
+
+### 5 · 在每个 pull request 上运行同样的检查
+
+<Excerpt region="ci" />
+
+GitHub Action 排版 pull request 的头部和基准，用 `postext diff` 比较两者，上传图片，并把摘要作为一条评论发表，每次推送时更新这条评论。`pull-requests: write` 让它有权发表评论。在别的 CI 服务上，或在本机上，用两个检出目录运行这条命令，效果相同；`--fail-on-change` 和 `--json` 见 [Pull Request 中的页面变化](/zh/docs/integration-ci#pull-request-中的页面变化)。
+
+## 变化
+
+### 页面一有改动就让任务失败
+
+页面已经付印的书可以拒绝任何改动：加上 `--fail-on-change` 后，只要有页面改动、移动、新增或删除，`postext diff` 就以退出码 3 结束。
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --fail-on-change
+```
+
+### 画得更大，画得更多
+
+图片默认为 72 dpi，最多 40 张；`--dpi` 和 `--max-images` 分别修改这两项。
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --images previews/ --dpi 150 --max-images 100
+```

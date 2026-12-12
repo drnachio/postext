@@ -417,13 +417,28 @@ postext check book.postext --strict --json > check.json   # κωδικός εξ�
 postext info book.postext --pages --json > info.json      # κεφάλαια, λέξεις, σελίδες, πόροι, γραμματοσειρές
 ```
 
-Ακολουθεί ένα παράδειγμα ροής στο GitHub Actions που σταματά τη διαδικασία αν εντοπιστούν προβλήματα και στη συνέχεια εξάγει τα τελικά αρχεία:
+Στο GitHub Actions, το action του Postext εγκαθιστά μια καθορισμένη έκδοση, δείχνει κάθε εύρημα στη γραμμή του Markdown που το προκαλεί και ανεβάζει τα αρχεία εξόδου (δείτε [Συνεχής ενσωμάτωση](/el/docs/integration-ci) για το action, τις εικόνες κοντέινερ, το GitLab CI και τις προεπισκοπήσεις σελίδων στα pull request):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Χωρίς το action, η γραμμή εντολών κάνει το ίδιο σε οποιονδήποτε runner:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # τα ευρήματα, ως σημειώσεις στις γραμμές
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -438,7 +453,7 @@ postext info book.postext --pages --json > info.json      # κεφάλαια, λ
 Άλλοι χρήσιμοι έλεγχοι που μπορείτε να αυτοματοποιήσετε με τα ίδια εργαλεία:
 
 - **Παρακολούθηση έκτασης σελίδων.** Η εντολή `info --pages --json` επιστρέφει τον αριθμό σελίδων κάθε κεφαλαίου. Αποθηκεύοντας αυτά τα μεγέθη, το σύστημά σας μπορεί να εντοπίσει αμέσως μια διόρθωση που πρόσθεσε ή αφαίρεσε σελίδα.
-- **Οπτική σύγκριση (visual diff).** Τρέξτε `postext images book.postext --pages 1-10 --dpi 72 -o pages/` πριν και μετά από μια αλλαγή και συγκρίνετε τις εικόνες με οποιοδήποτε εργαλείο ελέγχου εικόνων. Μπορείτε να ζητήσετε σελίδες είτε με τον τυπωμένο αριθμό τους (`12`, `iv`) είτε κατά απόλυτη θέση (`#1`).
+- **Αλλαγές σελίδων.** Το `postext diff base.postext book.postext --images diff/ --summary diff.md` αναφέρει τις σελίδες που άγγιξε μια αλλαγή (άλλαξαν, μετακινήθηκαν, προστέθηκαν, αφαιρέθηκαν) και ζωγραφίζει την καθεμία πριν και μετά, για ένα σχόλιο σε pull request ή για αναθεώρηση. Μεμονωμένες σελίδες εξάγονται επίσης με `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, με τον τυπωμένο αριθμό τους (`12`, `iv`) ή κατά απόλυτη θέση (`#1`).
 - **Γρήγορος έλεγχος μεμονωμένου κεφαλαίου.** Η επιλογή `--chapters 3` σελιδοποιεί μόνο το επιλεγμένο κεφάλαιο (με δική του αρχική αρίθμηση σελίδων): ιδανική για γρήγορο έλεγχο μετά από διόρθωση κειμένου, αν και δεν αποτυπώνει την τελική αρίθμηση ολόκληρου του βιβλίου.
 
 ### Πακέτα, σελιδοποίηση και μέρη

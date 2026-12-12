@@ -421,13 +421,28 @@ postext check book.postext --strict --json > check.json   # رمز الخروج 
 postext info book.postext --pages --json > info.json      # الفصول، والكلمات، والصفحات، والموارد، والخطوط
 ```
 
-فيما يلي مثال على خطوة في GitHub Actions توقف البناء عند رصد أي مشكلة ثم تنتقل إلى التصدير:
+في GitHub Actions، يثبّت إجراء Postext إصدارًا محدّدًا، ويُظهر كل ملاحظة على سطر Markdown الذي يسبّبها، ويرفع المخرجات (انظر [التكامل المستمر](/ar/docs/integration-ci) للإجراء وصور الحاويات وGitLab CI ومعاينات الصفحات في طلبات السحب):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+ومن دون الإجراء، يؤدي سطر الأوامر العمل نفسه في أي مشغّل:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # الملاحظات، معروضةً على الأسطر
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -442,7 +457,7 @@ postext info book.postext --pages --json > info.json      # الفصول، وا�
 ويمكن لخط المعالجة إجراء فحوص إضافية بالأدوات نفسها:
 
 - **مراقبة عدد الصفحات**: يعرض `info --pages --json` عدد صفحات كل فصل؛ وبمقارنة هذه الأعداد مع البناء السابق، يستطيع خط المعالجة التنبيه فورًا لأي تعديل أدّى إلى إزاحة الكتاب صفحةً إضافية.
-- **المقارنة البصرية**: شغّل `postext images book.postext --pages 1-10 --dpi 72 -o pages/` قبل التعديل وبعده ثم قارن الصور بأي أداة مقارنة بصرية. يمكنك تحديد الصفحة برقمها المطبوع (`12`، `iv`) أو بموضعها الترتيبي (`#1`).
+- **تغيّرات الصفحات**: يُبلغ `postext diff base.postext book.postext --images diff/ --summary diff.md` عن الصفحات التي مسّها التعديل (متغيّرة، منقولة، مضافة، محذوفة) ويرسم كلًّا منها قبل وبعد، لتعليق على طلب سحب أو لمراجعة. وتُصدَّر الصفحات المفردة أيضًا بـ`postext images book.postext --pages 1-10 --dpi 72 -o pages/`، برقمها المطبوع (`12`، `iv`) أو بموضعها بدءًا من 1 (`#1`).
 - **فحص سريع لفصل واحد**: يُخرج الخيار `--chapters 3` فصلًا بعينه مرقّمًا من الصفحة `1`؛ وهو مثالي للتحقق السريع من فصل عُدّل للتو، لكنه لا يعكس أرقام صفحات الكتاب الكامل.
 
 ### الحزم وترقيم الصفحات والأجزاء

@@ -81,6 +81,12 @@ Si ya trabajas con Node.js, `npx postext-cli` descarga desde npm el binario adec
 
 Al ejecutar `postext` sin argumentos verás la ayuda general; `postext help <command>` muestra todas las opciones de un subcomando concreto.
 
+En un contenedor, la imagen oficial ejecuta el mismo binario sobre Debian slim para `linux/amd64` y `linux/arm64`; una variante `-fonts` incluye familias abiertas para compilar con `--offline` (consulta [Integración continua](/es/docs/integration-ci#imágenes-de-contenedor)):
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 ¿Prefieres llamarlo desde código? Los paquetes oficiales `pip install postext` (Python) y `cargo add postext` (Rust) envuelven este mismo binario y lo descargan automáticamente la primera vez que los usas: consulta las secciones [Python](#python) y [Rust](#rust) más abajo.
 
 ## Un primer libro
@@ -380,6 +386,18 @@ Asimismo, `check` detecta si has escrito texto editorial dentro de elementos de 
 
 En proyectos con plantillas de página, `check` añade diagnósticos específicos de páginas compuestas: texto desbordado en un marco (`frameOverflow`, junto con los pasos probados por la escalera de reajuste y las propuestas para resolverlo), historias que exceden el límite de páginas continuadas (`frameContinuationLimit`), saltos hacia páginas que no van después (`continueTargetMissing`), problemas en rótulos de figuras (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), marcos tapados o salidos de su zona (`frameCovered`, `frameOutsideArea`), tarjetas que superan la capacidad de una rejilla (`repeatOverflow`) y errores de módulos (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). Al final imprime una línea `reflow` por cada página compuesta que registró incidencias; con `--json` obtienes los pasos, propuestas y el registro de recomposición estructurados. Consulta [Páginas compuestas › Avisos](/es/docs/composed-pages#avisos) y [Registro de recomposición](/es/docs/composed-pages#registro-de-recomposición).
 
+### diff y fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` maqueta dos compilaciones de un libro (dos carpetas, dos archivos `.postext`, dos copias del repositorio) e informa, página a página y por capítulo, de qué páginas han cambiado, se han movido (las mismas líneas compuestas en otro lugar), han aparecido o han desaparecido. `--images` pinta cada página cambiada a 72 ppp como antes, después, y después con lo que ha cambiado en rojo; `--summary` escribe la tabla en Markdown que muestra un comentario de pull request; `--fail-on-change` termina con el código `3` si alguna página ha cambiado. Consulta [Integración continua › Cambios de página en una pull request](/es/docs/integration-ci#cambios-de-página-en-una-pull-request).
+
+`fonts` descarga familias en la caché de fuentes antes de una compilación: todos los pesos y estilos que publica cada familia (o los que indique `--weights`) o, si le pasas un libro, las caras que este pide. Una caché de CI o una imagen de contenedor rellenada así compila con `--offline`.
+
 ### build y --watch
 
 ```bash
@@ -465,6 +483,8 @@ La CLI está pensada desde su diseño para integrarse en tuberías de CI/CD, scr
 }
 ```
 
+- **Informes para sistemas de CI**: `--report-format github|sarif|gitlab|junit` imprime los avisos como anotaciones de GitHub Actions, SARIF 2.1.0 para code scanning, un informe de Code Quality de GitLab o JUnit XML; `--report-file FILE` lo escribe en un archivo y deja la salida estándar para `--json`, y `--path-prefix DIR` antepone una carpeta a cada archivo que nombran los avisos. `check --json` incluye además un resumen (*digest*) por página (`layout.pageDigests`) para comparar compilaciones. Consulta [Integración continua](/es/docs/integration-ci#informes-para-sistemas-de-ci).
+- **Archivos reproducibles**: con `SOURCE_DATE_EPOCH` definida, las fechas del PDF y el `dcterms:modified` del EPUB toman esa fecha, de modo que los mismos archivos de origen, fuentes y versión producen los mismos bytes.
 - **Códigos de salida predecibles**: `0` correcto; `1` error de ejecución; `2` uso incorrecto (opción desconocida o archivo inexistente); `3` `check` detectó errores (o avisos con `--strict`), o bien `import-docx` no pudo aplicar alguna corrección de Word.
 - **Cero preguntas interactivas**: el programa nunca se detiene esperando confirmación por teclado; si una carpeta destino no está vacía, falla de inmediato en lugar de preguntar.
 - **Listo para tuberías (`-o -`)**: envía directamente un PDF, una imagen o un paquete `.postext` por la salida estándar para encadenarlo con otro proceso.

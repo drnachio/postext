@@ -83,6 +83,12 @@ Si Node.js est déjà présent sur votre machine, `npx postext-cli` télécharge
 
 Exécuté sans argument, `postext` affiche l’aide générale ; `postext help <command>` détaille les options d’une commande précise.
 
+Dans un conteneur, l’image officielle exécute ce même binaire sur Debian slim pour `linux/amd64` et `linux/arm64` ; une variante `-fonts` embarque des familles libres pour les compilations avec `--offline` (voir [Intégration continue](/fr/docs/integration-ci#images-de-conteneur)) :
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 Pour piloter Postext depuis un programme, `pip install postext` (Python) et `cargo add postext` (Rust) encapsulent ce même exécutable et le téléchargent automatiquement à la première utilisation : reportez-vous aux sections [Python](#python) et [Rust](#rust) plus bas.
 
 ## Un premier livre
@@ -377,6 +383,18 @@ Pour les ouvrages à gabarits de page, `check` repère en outre les débordement
 
 Chaque diagnostic précise le fichier, la ligne et la page. Le code de sortie vaut `3` en cas d’erreur (ou au moindre avertissement avec `--strict`).
 
+### diff et fonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff` compose deux builds d’un livre (deux dossiers, deux fichiers `.postext`, deux copies de travail) et indique, page par page et chapitre par chapitre, quelles pages ont changé, se sont déplacées (les mêmes lignes composées ailleurs), sont apparues ou ont disparu. `--images` dessine chaque page modifiée à 72 dpi en trois vues : avant, après, et après avec les changements en rouge ; `--summary` écrit le tableau Markdown qu’affiche un commentaire de pull request ; `--fail-on-change` sort avec le code `3` dès qu’une page a changé. Voir [Intégration continue › Pages modifiées par une pull request](/fr/docs/integration-ci#pages-modifiées-par-une-pull-request).
+
+`fonts` télécharge des familles dans le cache de polices avant une compilation : toutes les graisses et tous les styles que propose chaque famille (ou ceux qu’indique `--weights`), ou, pour un livre donné, les styles qu’il demande. Un cache de CI ou une image de conteneur rempli de cette façon compile avec `--offline`.
+
 ### build et --watch
 
 ```bash
@@ -460,6 +478,8 @@ La ligne de commande est taillée pour l’automatisation et l’intégration da
 }
 ```
 
+- **Rapports pour les systèmes de CI.** `--report-format github|sarif|gitlab|junit` imprime les avertissements sous forme d’annotations GitHub Actions, de SARIF 2.1.0 pour le code scanning, de rapport Code Quality de GitLab ou de JUnit XML ; `--report-file FILE` l’écrit dans un fichier et laisse la sortie standard à `--json`, et `--path-prefix DIR` place un dossier devant chaque fichier que nomment les avertissements. `check --json` fournit aussi une empreinte par page (`layout.pageDigests`) pour comparer des builds. Voir [Intégration continue](/fr/docs/integration-ci#rapports-pour-les-systèmes-de-ci).
+- **Fichiers reproductibles.** Lorsque `SOURCE_DATE_EPOCH` est défini, les dates du PDF et le `dcterms:modified` de l’EPUB prennent cette date : mêmes sources, mêmes polices et même version donnent les mêmes octets.
 - **Codes de sortie** : `0` succès, `1` erreur d’exécution, `2` erreur de syntaxe (option inconnue, entrée introuvable), `3` problèmes détectés par `check` (ou avertissements avec `--strict`), ou correction Word non appliquée par `import-docx`.
 - **Aucune interaction.** La CLI ne demande jamais de saisie au clavier : par exemple, `unpack` échoue proprement devant un dossier non vide au lieu d’attendre une confirmation.
 - **Sortie standard** : `-o -` écrit directement un PDF, une image ou un paquet vers un tube Unix.

@@ -195,6 +195,7 @@ El paquet resultant és completament independent del Sandbox. Des del paquet `po
 - **Un sol fitxer per a tots els idiomes**: cada traducció és un joc de capítols dins del mateix `.postext`, amb els seus peus i rètols de figura, validat amb `postext check` idioma per idioma.
 - **Tu decideixes sobre els drets**: l'agent pregunta abans de copiar imatges o fonts amb llicència dubtosa. Les fonts subjectes a llicència es marquen amb `redistributable: false` perquè quedin fora dels projectes exportats.
 - **Fidelitat allà on compta**: l'objectiu és clavar la retícula, la tipografia, les obertures, els requadres, la col·locació de figures i els salts de pàgina a la gran majoria de pàgines (amb un marge màxim d'una pàgina de diferència per capítol), no perseguir talls de línia idèntics paraula per paraula.
+- **Una cadena de CI per a un llibre desat a Git**: quan el llibre viu en un repositori, l'agent acaba l'adaptació amb un flux de CI fixat a la versió amb què va comprovar l'adaptació: `postext check --strict` a cada push, els fitxers de sortida generats i les pàgines que canvia una pull request publicades en ella (consulta [Integració contínua](/ca/docs/integration-ci)).
 
 ## On és
 

@@ -201,6 +201,7 @@ Esto permite integrar la conversión directamente en un flujo automatizado. Y si
 - **Un único archivo para todos los idiomas.** Cada traducción añade su juego de capítulos dentro del mismo paquete `.postext`, con sus propios pies y rótulos de figura, y se verifica de forma independiente con `postext check`.
 - **Tú decides sobre los derechos.** El agente consulta antes de reutilizar imágenes o fuentes con licencias dudosas. Las fuentes con restricciones se marcan con `redistributable: false` para que no viajen dentro de los paquetes exportados.
 - **Fidelidad en lo que de verdad importa.** La meta es reproducir la misma rejilla, tipografía, aperturas, recuadros, ubicación de figuras y ritmo de paginación (con un margen habitual de ±1 página por capítulo), no clonar exactamente cada corte de línea.
+- **Un flujo de CI para un libro guardado en Git.** Cuando el libro vive en un repositorio, el agente termina la adaptación con un flujo de CI fijado a la versión con la que comprobó la adaptación: `postext check --strict` en cada push, los archivos de salida generados y las páginas que cambia una pull request publicadas en ella (consulta [Integración continua](/es/docs/integration-ci)).
 
 ## Dónde está
 

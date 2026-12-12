@@ -1,0 +1,262 @@
+{/* docs/integration-ci-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: التكامل المستمر',
+  sidebarTitle: 'التكامل المستمر',
+  description: 'بناء الكتب في أنظمة CI: صور الحاويات الرسمية (ghcr.io/drnachio/postext و-fonts و-verapdf)، وإجراء GitHub الذي يضع الملاحظات على أسطر Markdown ويعرض معاينات الصفحات في طلبات السحب، و--report-format github|sarif|gitlab|junit، وpostext diff للمقارنة صفحةً صفحة، والطبعات في مصفوفة، والنشر على Pages وفي الإصدارات، وGitLab CI والمشغّلات الأخرى، والبناء القابل للتكرار مع SOURCE_DATE_EPOCH، وسلسلة التوريد (المجاميع الاختبارية وSBOM وشهادات المنشأ والتواقيع).',
+  lang: 'ar',
+  lastUpdated: '2026-12-12',
+  readingTime: '12 دقيقة',
+  order: 71,
+  parent: 'integration',
+  plainSummary: "يشرح هذا الدليل كيف يُبنى كتاب Postext في كل مرة يتغيّر فيها مستودعه. ويعرض صور الحاويات الجاهزة، وإجراء GitHub الذي يفحص الكتاب ويُظهر مشكلاته على أسطر Markdown التي تسبّبها وينشر صور الصفحات التي يغيّرها طلب السحب، وكيف يُنجز الأمر نفسه على GitLab وخدمات أخرى. ويبيّن كذلك كيف تُبنى لغات الكتاب كلها بالتوازي، وكيف تُنشر طبعة HTML ويُرفق ملف PDF بإصدار، وكيف يعطي الـcommit الواحد البايتات نفسها في كل مرة.",
+};
+
+# التكامل المستمر
+
+**الكتاب المحفوظ في Git يمكن فحصه وإخراجه ونشره مع كل عملية push. ولهذا يوفّر Postext صورة حاوية وإجراءً على GitHub (GitHub Action)، ويكتب نتائج فحصه بالصيغ التي تقرؤها أنظمة CI، ويقارن بين بناءين صفحةً صفحة ليُظهر طلب السحب الصفحات التي يغيّرها.**
+
+المكوّنات، من أكثرها جاهزيةً إلى أبسطها:
+
+- **إجراء GitHub** `drnachio/postext`: يثبّت إصدارًا محدّدًا من `postext`، ويحفظه مع الخطوط في ذاكرة التخزين المؤقت، وينفّذ أمرًا، ويضع الملاحظات على أسطر Markdown، ويرفع المخرجات، ويعلّق على طلب السحب بالصفحات التي تغيّرت.
+- **صور الحاويات** `ghcr.io/drnachio/postext`: أداة سطر الأوامر على Debian slim، لـGitLab CI والمشغّلات الأخرى والخوادم.
+- **سطر الأوامر نفسه** ([سطر الأوامر](/ar/docs/command-line)): تعمل `--report-format` و`postext diff` و`postext fonts` و`SOURCE_DATE_EPOCH` في أي صدفة أوامر، مع الأداتين السابقتين أو من دونهما.
+
+وصلت هذه الإمكانات مع postext 1.125.
+
+## إجراء GitHub
+
+```yaml
+# .github/workflows/book.yml
+name: Book
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write   # تعليق تغيّرات الصفحات
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: check
+          args: --strict
+      - name: Build
+        uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book.pdf --epub out/book.epub
+          previews: none
+          comment: 'false'
+```
+
+تُخرج الخطوة الأولى الكتاب وتشغّل [`postext check`](/ar/docs/command-line#info-وcheck). ويظهر كل تحذير وكل خطأ على سطر ملف الفصل الذي يسبّبه، في تبويب *Files changed* من طلب السحب وفي ملخّص التشغيل؛ ومع `--strict` يُفشل أيُّ تحذير المهمة. وفي طلب السحب تبني الخطوة أيضًا الـcommit الأساسي، وتقارن الإخراجين صفحةً صفحة، وتنشر تعليقًا واحدًا بالصفحات التي تغيّرت (يُحدَّث مع كل push ولا يتكرّر). أما الخطوة الثانية فتكتب المخرجات وترفعها بوصفها الأثر (artifact) `postext`.
+
+<table>
+  <thead>
+    <tr><th>المُدخل</th><th>القيمة الافتراضية</th><th>وظيفته</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>إصدار postext المطلوب تشغيله (<code>1.125.0</code>). ثبّته: فقد يصفّ محرّك أحدث سطرًا على نحو مختلف.</td></tr>
+    <tr><td><code>book</code></td><td><code>.</code></td><td>مجلد، أو ملف <code>.postext</code>، أو ملفات Markdown.</td></tr>
+    <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code> أو <code>build</code> أو <code>pdf</code> أو <code>html</code> أو <code>epub</code> أو <code>images</code> أو <code>docx</code> أو <code>idml</code>.</td></tr>
+    <tr><td><code>args</code></td><td></td><td>وسائط إضافية: <code>--pdf out/book.pdf</code>، <code>--strict</code>، <code>--pdfa 2u</code>…</td></tr>
+    <tr><td><code>locales</code></td><td></td><td>لغات الكتاب متعدد اللغات مفصولةً بفواصل، تشغيل واحد لكل لغة.</td></tr>
+    <tr><td><code>fonts</code></td><td></td><td>مجلد يضم ملفات خطوط الكتاب (<code>--font-dir</code>).</td></tr>
+    <tr><td><code>cache</code></td><td><code>true</code></td><td>يحتفظ بالملف التنفيذي والخطوط المنزّلة بين عمليات التشغيل.</td></tr>
+    <tr><td><code>annotate</code></td><td><code>true</code></td><td>الملاحظات على الأسطر التي تسبّبها.</td></tr>
+    <tr><td><code>previews</code></td><td><code>changed</code></td><td>في طلبات السحب، يرسم <code>changed</code> الصفحات التي تغيّرت؛ ويتخطّى <code>none</code> المقارنة.</td></tr>
+    <tr><td><code>comment</code></td><td><code>true</code></td><td>ينشر تغيّرات الصفحات تعليقًا على طلب السحب.</td></tr>
+    <tr><td><code>upload</code></td><td><code>true</code></td><td>يرفع ما كتبه الأمر، وصور الصفحات، بوصفها آثارًا (artifacts).</td></tr>
+  </tbody>
+</table>
+
+ومخرجاته للخطوات اللاحقة هي `report` (مسار تقرير JSON) و`pages` و`warnings` و`errors` و`outputs` (الملفات المكتوبة، ملف في كل سطر) و`changed-pages`.
+
+يأتي الملف التنفيذي من إصدار GitHub (GitHub Release) الخاص بتلك النسخة، ويُطابَق مع `SHA256SUMS` الخاص بها قبل تشغيله. ويُضبط `SOURCE_DATE_EPOCH` على تاريخ الـcommit، فيخرج ملفا PDF وEPUB للـcommit الواحد بالبايتات نفسها في كل تشغيل (انظر [البناء القابل للتكرار](#البناء-القابل-للتكرار)).
+
+ويعمل طلب السحب القادم من نسخة متفرّعة (fork) برمز وصول للقراءة فقط: تبقى الملاحظات والآثار فاعلة، ولا يُنشر التعليق، ولا تُفشل الخطوة التي تنشره المهمة.
+
+## تغيّرات الصفحات في طلب السحب
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+```
+
+يُخرج `postext diff` البناءين كليهما ويطابق بين صفحاتهما. فالصفحة المصفوفة كما كانت تمامًا (كل سطر وكل كتلة في موضعها بدقة جزء من مئة من البكسل) لم تتغيّر. وبين صفحتين لم تتغيّرا، تُعدّ الصفحة التي تُقرأ أسطرها كما هي لكنها تقع في موضع آخر صفحةً **منقولة** (كبُر شكل فوقها)؛ والصفحة التي تغيّرت أسطرها صفحةً **متغيّرة**؛ والبقية **مضافة** أو **محذوفة**. والصفحات التي دفعتها فقرة إلى الأمام يُعثر عليها من جديد في موضعها الجديد، فالجملة المضافة في الفصل 2 تُبلغ عن صفحات الفصل 2 التي تغيّرت، لا عن كل صفحة بعدها.
+
+يرسم `--images` كل صفحة متغيّرة بدقة 72 dpi في ثلاث لوحات: قبل، وبعد، وبعد مع إبراز ما تغيّر بالأحمر. ويكتب `--summary` نص Markdown الذي ينشره الإجراء: المجاميع، وجدولًا لكل فصل، وصفًّا لكل صفحة متغيّرة. ويحمل `--json` كل تغيير مع تسميات صفحاته وبصماته (digests)، ويُنهي `--fail-on-change` التنفيذ بالرمز 3 إذا تغيّرت أي صفحة، وذلك للكتاب الذي يجب ألا تتحرّك صفحاته.
+
+ويحمل `postext check --json` البصمات نفسها، بصمة لكل صفحة، في `layout.pageDigests`، فيستطيع خط المعالجة الاحتفاظ بتقرير البناء الأساسي والمقارنة به دون إعادة إخراجه.
+
+## تقارير لأنظمة CI
+
+كل أمر يقبل `--report-format`:
+
+```bash
+postext check book/ --report-format github                      # ملاحظات في GitHub Actions
+postext check book/ --report-format sarif --report-file postext.sarif   # فحص الشيفرة في GitHub
+postext check book/ --report-format gitlab --report-file gl-code-quality-report.json
+postext check book/ --report-format junit --report-file postext.xml    # أدوات تقارير الاختبارات
+```
+
+- يطبع `github` أوامر سير العمل (`::warning file=book/02.md,line=14,title=postext unknownResourceId::…`)، فيحوّلها GitHub Actions إلى ملاحظات.
+- يكتب `sarif` تقرير SARIF 2.1.0، بقاعدة لكل نوع من التحذيرات، لـ`github/codeql-action/upload-sarif` وغيره من أدوات العرض.
+- يكتب `gitlab` تقرير Code Quality لأداة طلب الدمج (merge request).
+- يكتب `junit` ملف JUnit XML، بحالة اختبار فاشلة لكل تحذير أو خطأ.
+
+يكتب `--report-file FILE` التقرير في ملف ويترك المخرج القياسي لـ`--json`. وتسمّي الملاحظات ملفات المجلد بالمسار الذي أُعطي به الكتاب (`book/02.md`)، فيشير التشغيل من جذر المستودع إلى الملفات الصحيحة؛ ويضع `--path-prefix DIR` مجلدًا قبل كل ملف منها، لملف `.postext` تُسمّى فصوله بأسمائها داخل الحزمة. ويبقى حقل `kind` لكل تحذير ثابتًا بين الإصدارات ويؤدي دور رمزه.
+
+## صور الحاويات
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext:1.125.0 build book/ --pdf out/book.pdf
+```
+
+<table>
+  <thead>
+    <tr><th>الصورة</th><th>ما تضيفه</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ghcr.io/drnachio/postext:&lt;version&gt;</code></td><td>أداة سطر الأوامر على Debian slim، لـ<code>linux/amd64</code> و<code>linux/arm64</code>.</td></tr>
+    <tr><td><code>…:&lt;version&gt;-fonts</code></td><td>24 عائلة خطوط مفتوحة في ذاكرة الخطوط المؤقتة (EB Garamond وSource Serif 4 وSource Sans 3 وInter وLiterata وIBM Plex وNoto Serif وSans…)، فتُبنى الكتب التي تستخدمها مع <code>--offline</code>.</td></tr>
+    <tr><td><code>…:&lt;version&gt;-verapdf</code></td><td>veraPDF وبيئة تشغيل Java، من أجل <code>postext pdf --validate</code> (<a href="/ar/docs/configuration-pdf-output#ملفات-pdf-للأرشفة-pdfa">PDF/A وPDF/UA</a>).</td></tr>
+  </tbody>
+</table>
+
+تتبع الوسوم الإصدار: `1.125.0` و`1.125` و`1` و`latest` (و`fonts` و`verapdf` لأحدث نسخة من كل صيغة). ونقطة الدخول هي `postext`، ومجلد العمل `/work`، وذاكرة الخطوط المؤقتة `/cache` (وحدة تخزين في الصورة الأساسية)، والمستخدم ليس root (uid 1000). والخادم الذي يرسم عند الطلب يشغّل الصورة نفسها دون شبكة: اربط الكتاب، ومرّر `--offline`، واقرأ الملفات التي يكتبها.
+
+ولجلب عائلات أخرى إلى الذاكرة المؤقتة، في صورة خاصة بك أو في ذاكرة CI المؤقتة، استخدم `postext fonts`:
+
+```bash
+postext fonts "Crimson Pro" "Atkinson Hyperlegible Next" --weights 400,700
+postext fonts book/          # الخطوط التي يطلبها الكتاب
+```
+
+## الطبعات والنشر
+
+يبني الكتاب متعدد اللغات طبعة واحدة في كل مهمة باستخدام مصفوفة:
+
+```yaml
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        locale: [es, en, pt-BR]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with:
+          book: book/
+          command: build
+          args: --pdf out/book-${{ matrix.locale }}.pdf --epub out/book-${{ matrix.locale }}.epub
+          locales: ${{ matrix.locale }}
+          artifact-name: book-${{ matrix.locale }}
+          previews: none
+```
+
+يسرد `postext info book/ --json` لغات الكتاب (`locales`) ونسخه المطبوعة، لتُملأ المصفوفة من الكتاب نفسه.
+
+وتُنشر طبعة HTML على GitHub Pages بإجراءات Pages:
+
+```yaml
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: html, args: -o site/, upload: 'false', previews: none }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+```
+
+وعند وسم (tag)، تذهب الملفات إلى الإصدار:
+
+```yaml
+on:
+  push: { tags: ['v*'] }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: drnachio/postext@v1.125.0
+        with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+      - run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag || gh release upload "$GITHUB_REF_NAME" out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
+```
+
+ويكتب Sandbox هذه الملفات للكتاب: يتيح الأمر **تصدير سير عمل CI…** في قائمة الكتاب ضمن لوحة الكتب اختيار نظام CI والمخرجات والطبعات والمعاينات ومكان النشر، ثم ينزّل سير العمل، أو مستودعًا أوليًّا يضم الكتاب مفكوكًا وسير العمل وملف README.
+
+## GitLab CI والمشغّلات الأخرى
+
+```yaml
+# .gitlab-ci.yml
+image:
+  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  entrypoint: [""]
+stages: [check, build, deploy]
+check:
+  stage: check
+  script:
+    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports: { codequality: gl-code-quality-report.json }
+build:
+  stage: build
+  script:
+    - postext build book/ --pdf out/book.pdf --epub out/book.epub --offline
+  artifacts: { paths: [out/] }
+pages:
+  stage: deploy
+  script:
+    - postext html book/ -o public/ --offline
+  artifacts: { paths: [public] }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+تحتاج الصورة إلى `entrypoint: [""]` كي يتمكّن GitLab من تشغيل صدفته. وتظهر الملاحظات في أداة Code Quality ضمن طلب الدمج. وفي طلب الدمج، يعطي `postext diff` مقابل نسخة من الفرع الهدف (`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`) تغيّرات الصفحات؛ ويكتب `--summary` نص Markdown يمكن للمهمة نشره عبر واجهة GitLab البرمجية.
+
+وتشغّل الخدمات الأخرى الصورة نفسها أو الملف التنفيذي:
+
+- **Bitbucket Pipelines**: `image: ghcr.io/drnachio/postext:1.125.0-fonts` والأوامر في `script` الخطوة؛ ويعرض `--report-format junit --report-file test-results/postext.xml` الملاحظات نتائجَ اختبارات.
+- **Azure Pipelines**: مهمة `container:` بالصورة، أو الملف التنفيذي منزّلًا في خطوة script؛ وانشر تقرير JUnit بـ`PublishTestResults@2`.
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`؛ ويقرأ `store_test_results` ملف JUnit.
+- **Forgejo وGitea Actions**: يعمل سير عمل GitHub أعلاه كما هو حيث يستطيع المشغّل جلب `drnachio/postext` من GitHub.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`، والخطوة `junit` للتقرير.
+- **ملف Makefile أو سكربت صدفة**: الملف التنفيذي من الإصدار بعد التحقق من مجموعه الاختباري، ثم الأوامر نفسها:
+
+```bash
+V=1.125.0
+curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
+curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
+chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
+```
+
+## البناء القابل للتكرار
+
+متى ضُبط `SOURCE_DATE_EPOCH` (عدد الثواني منذ 1970 بالتوقيت العالمي UTC، كما يعرّفه اصطلاح [Reproducible Builds](https://reproducible-builds.org/specs/source-date-epoch/))، أخذ تاريخا إنشاء ملف PDF وتعديله و`dcterms:modified` في EPUB ذلك التاريخ بدل تاريخ الساعة. ومع خطوط ثابتة (مجلد خطوط، أو صورة `-fonts` مع `--offline`) وإصدار مثبّت، يعطي الـcommit الواحد البايتات نفسها، ويمكن مقارنة بناءين ببصماتهما (hashes). ويضبطه الإجراء على تاريخ الـcommit؛ وفي غيره:
+
+```bash
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+```
+
+## سلسلة التوريد
+
+- كل ملف تنفيذي مُدرج في `SHA256SUMS` الخاص بالإصدار، ويحمل الإصدار قائمة مكوّنات SPDX SBOM (`postext-<version>.spdx.json`) وشهادة منشأ البناء لكل ملف: `gh attestation verify postext-linux-x64 -R drnachio/postext`.
+- كل صورة تُبنى من الملفات التنفيذية نفسها بعد اجتيازها اختبارات الدخان، وتُرفق بها قائمة SBOM وشهادة منشأ، وتُوقَّع دون مفاتيح عبر Sigstore: `cosign verify ghcr.io/drnachio/postext:1.125.0 --certificate-identity-regexp 'https://github.com/drnachio/postext/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`.
+- ينزّل الإجراء الملف التنفيذي للإصدار المعطى له ويرفض أي ملف لا يطابق مجموعه الاختباري.

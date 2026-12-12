@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # sai com código 3 di
 postext info book.postext --pages --json > info.json      # capítulos, palavras, páginas, recursos e fontes
 ```
 
-Veja um exemplo no GitHub Actions em que a etapa interrompe o build se houver qualquer problema antes de exportar os arquivos finais:
+No GitHub Actions, a action do Postext instala uma versão fixada, mostra cada problema na linha do Markdown que o causa e envia os arquivos gerados (veja [Integração contínua](/pt/docs/integration-ci) para a action, as imagens de contêiner, o GitLab CI e as prévias de página nos pull requests):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Sem a action, a linha de comando faz o mesmo em qualquer runner:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # os problemas, como anotações nas linhas
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ A primeira etapa sai com código 3 quando a validação reprova o livro, travand
 Com essas mesmas ferramentas, você também pode automatizar outras checagens úteis:
 
 - **Variação na paginação.** `info --pages --json` lista o número de páginas de cada capítulo. Ao salvar esse histórico, o pipeline consegue alertar caso uma simples revisão ortográfica tenha empurrado o livro em uma página.
-- **Comparação visual.** Rode `postext images book.postext --pages 1-10 --dpi 72 -o pages/` antes e depois de uma alteração e compare os PNGs com qualquer ferramenta de diff visual. Você pode selecionar páginas pelo fólio impresso (`12`, `iv`) ou pela posição absoluta (`#1`).
+- **Mudanças de página.** `postext diff base.postext book.postext --images diff/ --summary diff.md` informa as páginas que uma alteração atinge (alteradas, movidas, adicionadas ou removidas) e desenha cada uma antes e depois, para um comentário no pull request ou uma revisão. Páginas avulsas também são exportadas com `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, pelo fólio impresso (`12`, `iv`) ou pela posição absoluta (`#1`).
 - **Um capítulo por vez.** `--chapters 3` diagrama apenas o capítulo escolhido, numerado a partir da sua própria primeira página — ideal para validar rapidamente um capítulo recém-editado, embora não reflita os fólios globais do volume.
 
 ### Pacotes, paginação e partes

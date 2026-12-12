@@ -1,0 +1,64 @@
+---
+title: "Die Seiten, die eine Revision verändert hat"
+summary: "Zwei Fassungen eines Handbuchs Seite für Seite verglichen wie mit postext diff in der CI: jede Änderung vorher, nachher, rot, samt Pull-Request-Zusammenfassung."
+plain: "Ein kurzes Imkerhandbuch in zwei Fassungen, Entwurf und Revision. Die Seite zeigt, welche Seiten die Änderung verändert hat, welche nur gewandert und welche gleich geblieben sind, so wie es das Repository eines Buchs melden kann."
+description: "Seitenschlüssel aus dem Satz, Zuordnung über gemeinsamen Anfang, Ende und LCS, Seiten als vorher | nachher | Rot gemalt, dazu der Workflow der GitHub Action."
+question: "Wie sehe ich bei jedem Pull Request, welche Seiten eine Änderung verändert hat?"
+aliases: ["postext diff", "Seiten-Diff", "visueller Vergleich", "Pull-Request-Vorschauen", "GitHub Action", "Continuous Integration", "pageDigests", "Regressionsprüfung"]
+---
+
+## Was Sie setzen
+
+Zwei Kapitel aus *The First Season*, einem Imkerhandbuch auf einer Seite von 128 × 198 mm, in zwei Fassungen: dem Entwurf, der Basis eines Pull Requests, und der Revision, seinem Head. Die Revision ergänzt auf Seite 2 zwei Sätze und stuft die letzte Überschrift von Kapitel 2 zu einem Abschnitt hoch. Der Arbeitstisch oben setzt beide Fassungen, findet die Seiten, die geblieben sind, wie sie waren, und malt die übrigen so, wie es `postext diff --images` tut: vorher, nachher und die neue Seite blass, mit jedem geänderten Pixel in Rot. Daneben stehen die Zusammenfassung und die Tabellen, die der Kommentar im Pull Request zeigt, darunter der Workflow, der diesen Kommentar bei jedem Pull Request schreibt. Die Seiten unter dem Arbeitstisch sind die Revision.
+
+## Zubereitung
+
+### 1 · Das Buch setzen, wie es die CLI tut
+
+<Excerpt region="book" />
+
+Die Kommandozeile setzt ein Buch Kapitel für Kapitel, und der Pen ebenso: Jedes Kapitel ist ein eigenes Dokument, das mit `pageIndexOffset` und `pageNumbering` an die vorigen Seiten anschließt. Kapitel 2 beginnt auf einer rechten Seite. Im Entwurf füllt Kapitel 1 drei Seiten, also steht vor Kapitel 2 eine leere linke Seite; in der Revision reicht Kapitel 1 auf eine vierte Seite, und die Vakatseite fällt weg. Beide Bücher haben sechs Seiten.
+
+### 2 · Jeder Seite Schlüssel aus ihrem Satz geben
+
+<Excerpt region="digests" />
+
+Jede Seite bekommt aus ihren Blöcken und Zeilen zwei Schlüssel. `read` enthält den Text jeder Zeile und ob sie mit einem Trennstrich endet. `places` ergänzt Typ, Spalte und Box jedes Blocks sowie Box und Grundlinie jeder Zeile, auf ein Hundertstel Pixel gerundet. Block-IDs bleiben aus beiden heraus, damit ein Absatz, der auf Seite 2 hinzukommt, nicht den Schlüssel einer Seite ändert, die er nie berührt hat. `pageDigests` in der CLI hasht dieselben Zeichenketten mit SHA-256; der Pen vergleicht die Zeichenketten selbst, was dieselbe Antwort ergibt.
+
+### 3 · Benennen, was zwischen den Treffern liegt
+
+<Excerpt region="kinds" />
+
+[Die kurze Antwort](#die-kurze-antwort) ordnet die Seiten einander zu, deren `places`-Schlüssel in beiden Fassungen gleich ist: zuerst den gemeinsamen Anfang, dann das gemeinsame Ende und dazwischen die längste Folge von Seiten, die beide in derselben Reihenfolge teilen. Seite 1 passt am Anfang. Seite 5, der Auftakt von Kapitel 2, passt in der Mitte, an derselben Stelle in beiden Büchern. Die Seiten, die zwischen zwei Treffern übrig bleiben, werden der Reihe nach zu Paaren. Lesen sich ihre Zeilen gleich, ist die Seite **verschoben**, sonst **geändert**; eine übrige Seite ist **hinzugefügt** oder **entfernt**. Hier sind die Seiten 2 bis 4 geändert (Seite 4 war die leere linke Seite und schließt jetzt Kapitel 1), und Seite 6 ist verschoben: Ihre Wörter sind dieselben, aber die hochgestufte Überschrift steht größer und schiebt die Liste nach unten.
+
+### 4 · Vorher, nachher und den Unterschied malen
+
+<Excerpt region="panels" />
+
+Beide Seiten werden im selben Maßstab gemalt, sodass ihre Pixel übereinanderliegen. Ein Pixel, dessen Rot, Grün und Blau zusammen um weniger als 24 abweichen, wird auf ein Viertel seiner Stärke aufgehellt, jeder andere wird rot gemalt, (220, 38, 38). Auf Seite 6 deckt das Rot nur die Überschrift, die Liste und das Kolophon; auf Seite 2 beginnt es bei der Änderung, und auf Seite 3 deckt es die ganze Seite, weil dort jede Zeile gewandert ist.
+
+### 5 · Dieselbe Prüfung bei jedem Pull Request laufen lassen
+
+<Excerpt region="ci" />
+
+Die GitHub Action setzt den Head des Pull Requests und seine Basis, vergleicht beide mit `postext diff`, lädt die Bilder hoch und schreibt die Zusammenfassung als einen einzigen Kommentar, den sie bei jedem Push aktualisiert. `pull-requests: write` erlaubt ihr, diesen Kommentar zu schreiben. Auf einem anderen CI-Dienst oder auf Ihrem eigenen Rechner tut der Befehl dasselbe mit zwei Checkouts; zu `--fail-on-change` und `--json` siehe [Seitenänderungen in einem Pull Request](/de/docs/integration-ci#seitenänderungen-in-einem-pull-request).
+
+## Varianten
+
+### Den Job scheitern lassen, wenn sich eine Seite ändert
+
+Ein Buch, dessen Seiten schon gedruckt sind, kann jede Änderung ablehnen: Mit `--fail-on-change` endet `postext diff` mit Code 3, sobald eine Seite geändert, verschoben, hinzugefügt oder entfernt wurde.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --fail-on-change
+```
+
+### Die Seiten größer malen, und mehr davon
+
+Die Bilder haben standardmäßig 72 dpi, und es sind höchstens 40; `--dpi` und `--max-images` ändern beides.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --images previews/ --dpi 150 --max-images 100
+```

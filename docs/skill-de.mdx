@@ -195,6 +195,7 @@ Eine `.postext`-Datei ist keineswegs auf die Sandbox beschränkt. In Ihrer eigen
 - **Eine Datei für alle Sprachausgaben.** Übersetzungen liegen als parallele Kapitelsätze innerhalb derselben `.postext`-Datei – jeweils mit eigenen Legenden und Abbildungsbeschriftungen – und werden einzeln mit `postext check` validiert.
 - **Über Rechte entscheiden Sie selbst.** Vor der Übernahme von Bildern oder Schriften mit unklarer Lizenz holt der Agent Ihre Freigabe ein. Lizenzpflichtige Schriften werden mit `redistributable: false` markiert, sodass exportierte Pakete sie nicht weitergeben.
 - **Typografische Treue dort, wo sie zählt.** Das Ziel sind dasselbe Raster, dieselbe Schriftwirkung, dieselben Kapitelauftakte, Kästen, Abbildungsplatzierungen und weitgehend identische Seitenumbrüche (innerhalb einer Seite pro Kapitel) – nicht ein bis auf das letzte Zeichen erzwungener Zeilenumbruch.
+- **Eine Pipeline für ein Buch in Git.** Liegt das Buch in einem Repository, schließt der Agent die Portierung mit einem CI-Workflow ab, der auf die Version gepinnt ist, mit der er die Portierung geprüft hat: `postext check --strict` bei jedem Push, die gebauten Ausgaben und die Seiten, die ein Pull Request ändert, als Kommentar darin (siehe [Continuous Integration](/de/docs/integration-ci)).
 
 ## Wo er liegt
 

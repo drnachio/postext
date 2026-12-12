@@ -195,6 +195,7 @@ A `.postext` bundle is not limited to the Sandbox. From your own application, th
 - **One bundle for every language.** Translations live as parallel chapter sets inside the same `.postext` file, each with its own captions and figure labels, verified independently with `postext check`.
 - **Licensing remains your decision.** The agent asks before copying images or fonts whose rights are unclear. Commercial or restricted fonts are flagged `redistributable: false` so exported bundles omit them.
 - **Typographic fidelity where it counts.** The target is an authentic match on grid, typography, openers, boxes, figure placement, and overall page flow (within one page per chapter)—not byte-for-byte identical line endings.
+- **A pipeline for a book kept in Git.** When the book lives in a repository, the agent ends the port with a CI workflow pinned to the version it checked the port with: `postext check --strict` on every push, the outputs built, and the pages a pull request changes posted on it (see [Continuous integration](/en/docs/integration-ci)).
 
 ## Where it lives
 

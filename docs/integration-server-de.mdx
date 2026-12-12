@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # Exit-Code 3 bei jede
 postext info book.postext --pages --json > info.json      # Kapitel, Wörter, Seiten, Ressourcen und Schriften
 ```
 
-So sichern Sie einen Export in GitHub Actions gegen Satz- und Qualitätsprobleme ab:
+In GitHub Actions installiert die Postext-Action eine gepinnte Version, zeigt jeden Befund an der Markdown-Zeile, die ihn verursacht, und lädt die Ausgaben hoch (siehe [Continuous Integration](/de/docs/integration-ci) zu Action, Container-Images, GitLab CI und Seitenvorschauen in Pull Requests):
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+Ohne die Action erledigt die Kommandozeile dasselbe auf jedem Runner:
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # die Befunde, als Annotationen an den Zeilen
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ Schlägt die Prüfung fehl, beendet sich der erste Schritt mit Code `3` und bric
 Mit denselben CLI-Befehlen lassen sich drei weitere automatische Kontrollen einrichten:
 
 - **Umbruchverschiebungen erkennen.** Speichern Sie die Ausgabe von `info --pages --json` pro Kapitel, um sofort zu merken, wenn eine späte Textkorrektur das Buch um eine Seite verlängert hat.
-- **Visuelle Regressionstests.** Rendern Sie vor und nach einer Änderung schlanke Vorschaubilder über `postext images book.postext --pages 1-10 --dpi 72 -o pages/` und jagen Sie diese durch Ihr Bildvergleichs-Werkzeug. Seiten lassen sich über ihre gedruckte Seitenbezeichnung (`12`, `iv`) oder ihre physische Position (`#1`) auswählen.
+- **Seitenänderungen.** `postext diff base.postext book.postext --images diff/ --summary diff.md` meldet die Seiten, die eine Änderung berührt hat (geändert, verschoben, hinzugefügt, entfernt), und zeichnet jede vorher und nachher – für einen Pull-Request-Kommentar oder ein Review. Einzelne Seiten exportiert zudem `postext images book.postext --pages 1-10 --dpi 72 -o pages/`, nach gedruckter Seitenbezeichnung (`12`, `iv`) oder 1-basierter Position (`#1`).
 - **Schnelle Einzelkapitel-Prüfung.** Mit `--chapters 3` prüfen Sie ausschließlich das gerade geänderte Kapitel, gezählt ab Seite 1 – ideal für schnelles Feedback beim Schreiben, auch wenn die endgültige Paginierung des Gesamtbuchs dabei außen vor bleibt.
 
 ### Bundles, Paginierung und Teile

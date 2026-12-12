@@ -52,6 +52,10 @@ export default async function info(ctx: CommandContext): Promise<void> {
       ...(book.locales ? { locales: book.locales } : {}),
       ...(page?.sizePreset ? { pageSize: page.sizePreset } : {}),
       ...(book.start ? { start: book.start } : {}),
+      // What a CI matrix runs over (#1963): the print versions and the
+      // variants of the text.
+      ...(book.config.production?.versions?.length ? { versions: book.config.production.versions.map((v) => v.id) } : {}),
+      ...(book.config.conditions?.variants ? { variants: Object.keys(book.config.conditions.variants) } : {}),
     },
     chapters,
     resources: { total: book.resources.length, ...kinds },

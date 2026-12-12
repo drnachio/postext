@@ -81,6 +81,12 @@ Node.js環境があれば、`npx postext-cli`でOSに合うバイナリーをnpm
 
 引数なしで`postext`を実行するとコマンド一覧が表示され、`postext help <command>`で各コマンドの詳しいオプションを確認できます。
 
+コンテナーでは、公式イメージが同じ実行ファイルをDebian slim上で`linux/amd64`と`linux/arm64`向けに動かします。`-fonts`バリアントにはオープンなフォントファミリーが入っており、`--offline`でビルドできます（[継続的インテグレーション](/ja/docs/integration-ci#コンテナーイメージ)を参照）。
+
+```bash
+docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext build book/ --pdf out/book.pdf
+```
+
 アプリケーションのコードから呼び出したい場合は、Python用の`pip install postext`やRust用の`cargo add postext`が用意されています。どちらもこの同じ実行ファイルを内部で扱い、初回実行時に自動でダウンロードします。詳しくは後述の[Python](#python)および[Rust](#rust)をご覧ください。
 
 ## 最初の本
@@ -362,6 +368,18 @@ postext check chapters/ --strict --json
 
 テンプレートページを含む本では、これらに加えて次の項目も検査します。枠に収まりきらないテキスト（`frameOverflow`。再配置ラダーで試みた手順と修正案を提示）、枠が許可された追加ページ上限を超えたストーリー（`frameContinuationLimit`）、行き先を失った続きジャンプ（`continueTargetMissing`）、図のラベルエラー（`labelAnchorUnknown`、`anchorUnlabelled`、`labelOverflow`、`labelOverlap`）、他の枠に隠れたり領域をはみ出した枠（`frameCovered`、`frameOutsideArea`）、グリッド上限を超えたカード（`repeatOverflow`）、ページに配置できないモジュール（`moduleUnknown`、`moduleAsPage`、`moduleNested`、`moduleNameRejected`）です。警告に続いて、再配置が発生したテンプレートページごとに`reflow`の要約行が1行ずつ出力され、`--json`では手順・修正案・再配置ログが構造化データとして取得できます（[テンプレートページ › 警告](/ja/docs/composed-pages#警告)および[再配置の記録](/ja/docs/composed-pages#再配置の記録)を参照）。
 
+### diffとfonts
+
+```bash
+postext diff base/book/ book/ --images out/diff --summary out/diff.md
+postext fonts "EB Garamond" "Source Sans 3"
+postext fonts book/ --cache-dir .postext-cache
+```
+
+`diff`は本の2つのビルド（2つのフォルダー、2つの`.postext`ファイル、2つのチェックアウト）を組版し、どのページが変更・移動（同じ行が別の位置に組まれた）・追加・削除されたかを、章ごとにページ単位で報告します。`--images`は変わった各ページを72 dpiで、変更前、変更後、変わった箇所を赤で示した変更後として描き、`--summary`はプルリクエストのコメントに表示するMarkdownの表を書き出し、`--fail-on-change`はどれかのページが変わると終了コード`3`で終了します。[継続的インテグレーション › プルリクエストでのページの変化](/ja/docs/integration-ci#プルリクエストでのページの変化)を参照してください。
+
+`fonts`はビルドの前にフォントファミリーをフォントキャッシュに取り込みます。各ファミリーが提供するすべてのウェイトとスタイル（または`--weights`で指定したもの）、本を渡した場合はその本が必要とするフェイスを取得します。こうして満たしたCIのキャッシュやコンテナーイメージでは、`--offline`でビルドできます。
+
 ### buildと--watch
 
 ```bash
@@ -445,6 +463,8 @@ CLIが自動取得するのは、レギュラー・ボールド・各イタリ�
 }
 ```
 
+- **CIシステム向けのレポート**：`--report-format github|sarif|gitlab|junit`は警告を、GitHub Actionsの注釈、コードスキャン用のSARIF 2.1.0、GitLabのCode Qualityレポート、JUnit XMLのいずれかとして出力します。`--report-file FILE`はそれをファイルに書き出して標準出力を`--json`に空けておき、`--path-prefix DIR`は警告が示す各ファイル名の前にフォルダーを付けます。`check --json`にはビルドどうしを比較するためのページごとのダイジェスト（`layout.pageDigests`）も入ります。[継続的インテグレーション](/ja/docs/integration-ci#ciシステム向けのレポート)を参照してください。
+- **再現可能なファイル**：`SOURCE_DATE_EPOCH`を設定すると、PDFの日付とEPUBの`dcterms:modified`がその日時になるため、同じソース・フォント・バージョンからは同じバイト列が得られます。
 - **明確な終了コード**：`0`は正常終了、`1`は処理失敗、`2`はコマンドの使い方の誤り（不明なオプションや入力不足）、`3`は`check`がエラー（`--strict`指定時は警告）を検出したか、`import-docx`で一部の校正を反映できなかったことを表します。
 - **完全非対話**（ノンインタラクティブ）：標準入力からの入力待ちで止まることはありません。空でないフォルダーへの展開なども、確認プロンプトを出さずにそのままエラーとして失敗します。
 - **標準出力へのストリーミング**：`-o -`を指定すれば、PDF・画像・`.postext`バンドルをファイルに書かず標準出力へ流し、後続のコマンドへパイプで渡せます。

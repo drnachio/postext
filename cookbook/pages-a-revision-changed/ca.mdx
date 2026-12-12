@@ -1,0 +1,64 @@
+---
+title: "Les pàgines que ha canviat una revisió"
+summary: "Dues compilacions d'un manual comparades pàgina a pàgina, com postext diff a CI: cada canvi abans, després i en vermell, amb el resum de la pull request."
+plain: "Un manual breu d'apicultura en dues versions, l'esborrany i una revisió. Mostra quines pàgines ha canviat la correcció, quines només s'han mogut i quines continuen igual, com ho explica el repositori d'un llibre amb cada canvi."
+description: "Claus de pàgina de la composició, aparellament per cap, cua i LCS, pàgines pintades en abans | després | vermell, i el flux de l'acció de GitHub."
+question: "Com veig quines pàgines ha canviat una edició, a cada pull request?"
+aliases: ["postext diff", "diff de pàgines", "comparació visual", "previsualitzacions en pull requests", "acció de GitHub", "integració contínua", "pageDigests", "control de regressions"]
+---
+
+## Què compondràs
+
+Dos capítols de *La primera temporada*, un manual d'apicultura en pàgina de 128 × 198 mm, en dues versions: l'esborrany, que és la base d'una pull request, i la revisió, que n'és el cap. La revisió afegeix dues frases a la pàgina 2 i ascendeix l'últim títol del capítol 2 a secció. El taulell de dalt compon les dues versions, troba les pàgines que continuen com eren i pinta les altres com ho fa `postext diff --images`: abans, després i la pàgina nova esvaïda, amb cada píxel que ha canviat en vermell. Al costat hi ha el resum i les taules que mostra el comentari de la pull request, i a sota, el flux de treball que publica aquest comentari a cada pull request. Les pàgines de sota el taulell són la revisió.
+
+## Elaboració
+
+### 1 · Compon el llibre com ho fa la CLI
+
+<Excerpt region="book" />
+
+La línia d'ordres compon un llibre capítol a capítol, i el pen també: cada capítol és un document propi, que continua les pàgines anteriors amb `pageIndexOffset` i `pageNumbering`. El capítol 2 obre en pàgina senar. A l'esborrany, el capítol 1 ocupa tres pàgines, de manera que el capítol 2 va precedit d'una pàgina parella en blanc; a la revisió, el capítol 1 passa a una quarta pàgina i el blanc desapareix. Els dos llibres tenen sis pàgines.
+
+### 2 · Treu les claus de cada pàgina de la seva composició
+
+<Excerpt region="digests" />
+
+Cada pàgina rep dues claus dels seus blocs i les seves línies. `read` desa el text de cada línia i si acaba en guionet. `places` hi afegeix el tipus, la columna i la caixa de cada bloc, i la caixa i la línia de base de cada línia, arrodonides a la centèsima de píxel. Els identificadors de bloc queden fora de totes dues, perquè un paràgraf afegit a la pàgina 2 no canviï la clau d'una pàgina que no ha tocat. El `pageDigests` de la CLI resumeix aquestes mateixes cadenes amb SHA-256; el pen compara les cadenes tal com són, i la resposta és la mateixa.
+
+### 3 · Anomena el que queda entre dues coincidències
+
+<Excerpt region="kinds" />
+
+[La resposta curta](#la-resposta-curta) aparella les pàgines que tenen la mateixa clau `places` a les dues compilacions: primer el cap comú, després la cua comuna i, al mig, la sèrie més llarga de pàgines que comparteixen totes dues, en ordre. La pàgina 1 coincideix al cap. La pàgina 5, l'obertura del capítol 2, coincideix al mig, al mateix lloc dels dos llibres. Les pàgines que queden entre dues coincidències s'aparellen en ordre. Si les línies de la parella diuen el mateix, la pàgina és **moguda**; si no, **canviada**; i la pàgina que sobra és **afegida** o **treta**. Aquí han canviat les pàgines 2 a 4 (la 4 era la pàgina parella en blanc i ara tanca el capítol 1), i la 6 s'ha mogut: les paraules són les mateixes, però el títol ascendit es compon més gran i empeny la llista cap avall.
+
+### 4 · Pinta abans, després i la diferència
+
+<Excerpt region="panels" />
+
+Les dues pàgines es pinten a la mateixa escala, així que els píxels coincideixen. Un píxel amb una diferència de menys de 24 entre el vermell, el verd i el blau sumats s'esvaeix fins a una quarta part, i qualsevol altre es pinta en vermell, (220, 38, 38). A la pàgina 6 el vermell cobreix només el títol, la llista i el colofó; a la pàgina 2 comença a la correcció, i a la 3 cobreix la pàgina sencera, perquè s'hi han mogut totes les línies.
+
+### 5 · Repeteix la comprovació a cada pull request
+
+<Excerpt region="ci" />
+
+L'acció de GitHub compon el cap de la pull request i la seva base, les compara amb `postext diff`, puja les imatges i publica el resum en un sol comentari, que actualitza amb cada push. `pull-requests: write` li permet publicar aquest comentari. En un altre servei de CI, o a la teva màquina, l'ordre fa el mateix amb dues còpies del repositori; consulta [Canvis de pàgina en una pull request](/ca/docs/integration-ci#canvis-de-pàgina-en-una-pull-request) per a `--fail-on-change` i `--json`.
+
+## Variants
+
+### Fes fallar la feina quan canviï una pàgina
+
+Un llibre amb les pàgines ja impreses pot rebutjar qualsevol canvi: amb `--fail-on-change`, `postext diff` surt amb el codi 3 si alguna pàgina ha canviat, s'ha mogut, ha arribat o se n'ha anat.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --fail-on-change
+```
+
+### Pinta les pàgines més grans, i més pàgines
+
+Les imatges surten a 72 ppp i són 40 com a màxim; `--dpi` i `--max-images` canvien totes dues coses.
+
+```diff
+-postext diff base/ head/ --summary changes.md --images previews/
++postext diff base/ head/ --summary changes.md --images previews/ --dpi 150 --max-images 100
+```

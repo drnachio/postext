@@ -419,13 +419,28 @@ postext check book.postext --strict --json > check.json   # 存在任何警告�
 postext info book.postext --pages --json > info.json      # 汇总各章、字数、页数、资源与字体
 ```
 
-例如在 GitHub Actions 中，可以先用 `check` 把关，确认无误后再导出成品：
+在 GitHub Actions 中，Postext 的 Action 会安装固定的版本，把每个问题显示在引起它的 Markdown 行上，并上传输出文件（Action、容器镜像、GitLab CI 以及 Pull Request 中的页面预览，见[持续集成](/zh/docs/integration-ci)）：
+
+```yaml
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: check, args: --strict }
+- uses: drnachio/postext@v1.125.0
+  with: { book: book/, command: build, args: --pdf out/book.pdf --epub out/book.epub, previews: none }
+```
+
+不使用 Action 时，命令行在任何运行器上都能做到同样的事：
 
 ```yaml
 - name: Check the book
-  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+  run: |
+    set +e
+    npx --yes postext-cli@1.125.0 check book.postext --strict --offline --font-dir fonts \
+      --report-format github --report-file annotations.txt --json > check.json
+    status=$?
+    cat annotations.txt   # 问题以标注形式显示在对应行上
+    exit $status
 - name: Export
-  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+  run: npx --yes postext-cli@1.125.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -440,7 +455,7 @@ postext info book.postext --pages --json > info.json      # 汇总各章、字�
 借助同一套命令行工具，你还可以在流水线中加入三项实用的自动守护：
 
 - **页数波动监测**。运行 `info --pages --json` 记录并比对每章页数，就能及时发现某次文字修改是否意外导致章节多出一页或少了一页。
-- **视觉回归对比**。在修改前后分别运行 `postext images book.postext --pages 1-10 --dpi 72 -o pages/` 导出低分辨率校样图，再用任意图像对比工具检查差异。选页既支持按印刷页码（`12`、`iv`），也支持按物理页位（`#1`）。
+- **页面变化**。`postext diff base.postext book.postext --images diff/ --summary diff.md` 报告一次修改涉及的页面（改动、移动、新增、删除），并把每页的修改前后绘制出来，用于 Pull Request 评论或审阅。单独的页面也可以用 `postext images book.postext --pages 1-10 --dpi 72 -o pages/` 导出，既支持按印刷页码（`12`、`iv`），也支持按从 1 开始的页位（`#1`）。
 - **单章快速校验**。传入 `--chapters 3` 可以只排刚刚修改的那一章（从该章第 1 页开始独立编号），非常适合在高频编辑期间快速反馈；但需要核对整书连续页码时，仍应运行全书排版。
 
 ### 文件包、分页与分部

@@ -7,6 +7,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { applySingleInkToSvg, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { renderToEpub, type EpubCover, type EpubFontFile, type EpubImageEncoder, type EpubWarning, type EpubWeightReport, type RenderToEpubOptions } from 'postext-epub';
+import { sourceDate } from '../sourceDate';
 import { epubMetadataOf } from '../../../postext-sandbox/src/epub/metadata';
 import { Options, UsageError } from '../args';
 import type { FontSet } from '../fonts';
@@ -168,6 +169,9 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
   const inkHex = diagramInkHex(book.config);
   const svgOf = new Set(book.resources.filter((r) => r.kind === 'svg').map((r) => r.svg?.fileId));
   const metadata = epubMetadataOf(layout.docs[0]?.metadata ?? {}, book.config, { kind: 'preset', id: book.id, locale: book.locale, name: book.name }, book.locale);
+  // A reproducible build's date (#1963).
+  const modified = sourceDate();
+  if (modified) metadata.modified = modified;
   const cover = await coverOf(book, layout, fonts, opts, reporter);
   const images = epubImagesOf(book, opts);
   const delivery = epubDeliveryOf(book, opts);
