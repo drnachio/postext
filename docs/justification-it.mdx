@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Sillabazione e giustificazione',
   description: 'Come Postext divide le righe, giustifica il testo in ogni scrittura, regola sillabazione e spaziatura con Knuth-Plass e bilancia le colonne',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '44 min',
   order: 25,
   plainSummary: "Questa pagina spiega come Postext divide le righe e distribuisce in modo uniforme gli spazi tra le parole. Quando entrambi i margini di un paragrafo sono allineati, un’andata a capo infelice può allargare i vuoti tra le parole fino a disturbare la lettura. Per evitarlo, Postext valuta l’intero paragrafo prima di scegliere dove andare a capo e sillaba le parole lunghe dove la lingua lo consente. Puoi anche fissare dei limiti alla spaziatura ed evidenziare a schermo le righe che restano troppo ariose. Infine vedrai come il motore bilancia le colonne affinché ogni pagina chiuda pulita sulla stessa riga di base.",
@@ -251,7 +251,7 @@ Le prime versioni di Postext usavano un’**euristica su misura basata sulle voc
     <tr>
       <td><strong>Dimensione del bundle</strong></td>
       <td>~170 righe, zero dipendenze.</td>
-      <td>Il nucleo di Hypher pesa ~3 KB; ogni file linguistico aggiunge 20–80 KB (5–20 KB con gzip). Le nove lingue incluse (dieci file di pattern) aggiungono circa 300 KB (~80 KB con gzip).</td>
+      <td>Il nucleo di Hypher pesa ~3 KB; ogni file linguistico aggiunge 20–80 KB (5–20 KB con gzip). Il motore include tutti i 43 set di pattern.</td>
     </tr>
     <tr>
       <td><strong>Prestazioni</strong></td>

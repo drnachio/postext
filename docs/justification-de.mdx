@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Silbentrennung und Blocksatz',
   description: 'Wie Postext Zeilen nach dem Knuth-Plass-Algorithmus umbricht, Text im Blocksatz ausgleicht, Wortabstände begrenzt und Spalten auf gleicher Höhe abschließt',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '40 min',
   order: 25,
   plainSummary: "Diese Seite erklärt, wie Postext Wörter gleichmäßig auf die Zeilen einer Spalte verteilt. Im Blocksatz mit geraden Rändern können bei kurzen Zeilen oder langen Wörtern unschöne Lücken entstehen. Deshalb betrachtet Postext stets den gesamten Absatz im Zusammenhang, wählt die harmonischsten Umbruchstellen und trennt lange Wörter mit TeX-Trennmustern an der passenden Silbe. Sie können enge Grenzen für den Wortabstand vorgeben und zu lockere Zeilen in der Vorschau farblich markieren lassen. Außerdem zeigt die Seite, wie der Spaltenausgleich alle Spalten bündig auf derselben Grundlinie abschließt.",
@@ -250,7 +250,7 @@ Frühe Versionen von Postext arbeiteten mit einer **eigenen Heuristik auf Vokalb
     <tr>
       <td><strong>Bundle-Größe</strong></td>
       <td>ca. 170 Codezeilen, keine Abhängigkeiten.</td>
-      <td>Der Hypher-Kern misst rund 3 KB. Jede Sprachdatei fügt 20–80 KB hinzu (mit gzip 5–20 KB). Alle neun mitgelieferten Sprachen (zehn Musterdateien) kommen zusammen auf rund 300 KB (mit gzip ca. 80 KB).</td>
+      <td>Der Hypher-Kern misst rund 3 KB. Jede Sprachdatei fügt 20–80 KB hinzu (mit gzip 5–20 KB). Die Engine bringt alle 43 Mustersätze mit.</td>
     </tr>
     <tr>
       <td><strong>Geschwindigkeit</strong></td>
