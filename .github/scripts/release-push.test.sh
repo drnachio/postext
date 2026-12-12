@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# release-push.sh and release-current.sh against a scratch bare repository.
+# release-push.sh, release-sync-develop.sh and release-current.sh against a
+# scratch bare repository.
 # Git only, no network: `bash .github/scripts/release-push.test.sh`
 set -uo pipefail
 
@@ -7,6 +8,7 @@ scripts=$(cd "$(dirname "$0")" && pwd)
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 export RELEASE_PUSH_WAITS="0 0 0"
+export RELEASE_SYNC_WAITS="0 0 0"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
@@ -99,7 +101,7 @@ check "tags stay annotated" "$(origin cat-file -t v1.1.0)" tag
 check "annotation kept" "$(origin for-each-ref --format='%(contents:subject)' refs/tags/pdf-v1.1.0)" "pdf v1.1.0"
 check "the unrebased commit never reached origin" "$(origin cat-file -e "$old" 2>/dev/null && echo yes || echo no)" no
 # The workflow's next step, as it stands
-git fetch -q origin develop && git checkout -q develop && git merge main --no-edit -q && git push -q origin develop
+"$scripts/release-sync-develop.sh" >"$root/out" 2>&1
 check "sync to develop" "$?" 0
 check "develop has the release commit" "$(origin merge-base --is-ancestor main develop && echo yes || echo no)" yes
 
@@ -199,6 +201,129 @@ merge_elsewhere packages/README.md
 check "another README: a newer run" "$(current)" false
 git remote set-url origin "$root/case/gone.git"
 check "main cannot be read" "$(current)" true
+
+# Push a commit to develop from elsewhere: commit_develop <file> <content>
+commit_develop() {
+  (
+    cd ../other || exit 1
+    git fetch -q origin develop
+    git checkout -q -B develop origin/develop
+    mkdir -p "$(dirname "$1")"
+    echo "$2" >"$1"
+    git add .
+    git commit -q -m "develop: $1"
+    git push -q origin develop
+  )
+}
+sync_develop() { "$scripts/release-sync-develop.sh" >"$root/out" 2>&1; }
+
+echo "release-sync-develop.sh: develop ahead without conflict"
+setup
+release_commit
+push_release
+commit_develop feature.txt "from-develop"
+sync_develop
+check "exit" "$?" 0
+check "develop has release commit" "$(origin merge-base --is-ancestor main develop && echo yes || echo no)" yes
+check "develop keeps its feature" "$(origin show develop:feature.txt)" from-develop
+check "develop gets bumped version" "$(origin show develop:package.json | grep -c 1.1.0)" 1
+
+echo "release-sync-develop.sh: conflict only in showcase preset cache files"
+setup
+mkdir -p apps/web/public/presets/deep-sky
+echo '{"fingerprint":"old"}' >apps/web/public/presets/deep-sky/fingerprint.json
+echo '{"v":"1.0.0"}' >apps/web/public/presets/deep-sky/layouts.en.json
+git add apps/web/public/presets/deep-sky
+git commit -q -m "add preset cache"
+git push -q origin main
+git push -q origin main:develop
+# Release updates package.json and re-stamps preset cache on main
+sed -i.bak 's/"version": "1.0.0"/"version": "1.1.0"/' package.json && rm package.json.bak
+echo '{"fingerprint":"main-1.1.0"}' >apps/web/public/presets/deep-sky/fingerprint.json
+echo '{"v":"1.1.0"}' >apps/web/public/presets/deep-sky/layouts.en.json
+git add package.json apps/web/public/presets/deep-sky
+git commit -q -m "chore: release v1.1.0"
+tag_release
+push_release
+# Concurrent commit on develop re-stamps the same preset cache files
+commit_develop apps/web/public/presets/deep-sky/fingerprint.json '{"fingerprint":"develop-rules-24"}'
+commit_develop apps/web/public/presets/deep-sky/layouts.en.json '{"v":"develop-rules-24"}'
+sync_develop
+check "exit" "$?" 0
+check "develop has release commit" "$(origin merge-base --is-ancestor main develop && echo yes || echo no)" yes
+check "develop keeps its newer fingerprint" "$(origin show develop:apps/web/public/presets/deep-sky/fingerprint.json)" '{"fingerprint":"develop-rules-24"}'
+check "develop keeps its newer layouts" "$(origin show develop:apps/web/public/presets/deep-sky/layouts.en.json)" '{"v":"develop-rules-24"}'
+check "develop still gets bumped version" "$(origin show develop:package.json | grep -c 1.1.0)" 1
+check "emits notice" "$(grep -c 'Keeping develop' "$root/out")" 1
+
+echo "release-sync-develop.sh: conflict in preset.json is NOT auto-resolved"
+setup
+mkdir -p apps/web/public/presets/deep-sky
+echo '{"rules":23}' >apps/web/public/presets/deep-sky/preset.json
+git add apps/web/public/presets/deep-sky
+git commit -q -m "add preset"
+git push -q origin main
+git push -q origin main:develop
+echo '{"rules":23,"main":true}' >apps/web/public/presets/deep-sky/preset.json
+git add apps/web/public/presets/deep-sky/preset.json
+git commit -q -m "main preset edit"
+git push -q origin main
+commit_develop apps/web/public/presets/deep-sky/preset.json '{"rules":24}'
+before=$(origin rev-parse develop)
+sync_develop
+check "exit" "$?" 1
+check "develop unchanged" "$(origin rev-parse develop)" "$before"
+check "no merge left behind" "$(test -f .git/MERGE_HEAD && echo yes || echo no)" no
+check "emits warning" "$(grep -c '::warning::Could not sync' "$root/out")" 1
+
+echo "release-sync-develop.sh: genuine conflict in package.json aborts cleanly"
+setup
+release_commit
+push_release
+commit_develop package.json '{ "version": "9.9.9" }'
+before=$(origin rev-parse develop)
+sync_develop
+check "exit" "$?" 1
+check "develop unchanged" "$(origin rev-parse develop)" "$before"
+check "no merge left behind" "$(test -f .git/MERGE_HEAD && echo yes || echo no)" no
+check "emits warning naming package.json" "$(grep -c '::warning::.*package\.json' "$root/out")" 1
+
+echo "release-sync-develop.sh: develop moves concurrently before push"
+setup
+release_commit
+push_release
+cat >.git/hooks/pre-push <<'HOOK'
+#!/bin/sh
+[ -f .git/sync-pushed-once ] && exit 0
+touch .git/sync-pushed-once
+cd ../other && git fetch -q origin develop && git checkout -q -B develop origin/develop && echo race >race.txt && git add race.txt && git commit -q -m race && git push -q origin develop
+HOOK
+chmod +x .git/hooks/pre-push
+sync_develop
+check "exit" "$?" 0
+check "retried on concurrent move" "$(grep -c 're-merging main onto it' "$root/out")" 1
+check "develop keeps concurrent commit" "$(origin show develop:race.txt)" race
+check "develop has release commit" "$(origin merge-base --is-ancestor main develop && echo yes || echo no)" yes
+
+echo "release-sync-develop.sh: dirty working tree before sync"
+setup
+release_commit
+push_release
+echo half-written >src.txt
+sync_develop
+check "exit" "$?" 0
+check "uncommitted change not pushed" "$(origin show develop:src.txt)" one
+check "develop has release commit" "$(origin merge-base --is-ancestor main develop && echo yes || echo no)" yes
+
+echo "release-sync-develop.sh: already synced"
+setup
+release_commit
+push_release
+sync_develop
+check "first sync exit" "$?" 0
+sync_develop
+check "second sync exit" "$?" 0
+check "says already contains" "$(grep -c 'already contains main' "$root/out")" 1
 
 echo
 if [ "$failures" != 0 ]; then
