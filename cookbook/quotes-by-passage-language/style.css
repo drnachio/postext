@@ -1,0 +1,11 @@
+/* The desk above the pages: what each passage is marked as and what it printed. */
+#quotes { background: #e8efea; color: #1b1d1c; padding: 20px 28px 24px;
+  font: 14px/1.45 system-ui, sans-serif; }
+#quotes .kicker { margin: 0 0 10px; font: 600 12px/1.2 ui-monospace, Menlo, monospace; color: #2f5a46; }
+#quotes table { border-collapse: collapse; width: 100%; max-width: 980px; }
+#quotes th { text-align: left; font: 600 12px/1.3 ui-monospace, Menlo, monospace; color: #3b4741;
+  padding: 4px 10px; border-bottom: 1px solid #b4c6bb; }
+#quotes td { padding: 5px 10px; background: #fff; border-bottom: 2px solid #e8efea;
+  font: 13px/1.4 ui-monospace, Menlo, monospace; }
+#quotes .elisions { margin: 12px 0 0; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+#quotes #elisions { color: #2f5a46; font-weight: 600; white-space: pre; }

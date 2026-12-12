@@ -1,0 +1,81 @@
+---
+title: "按段落语言设置引号"
+summary: "一章波兰小说，里面有一封英文信和一张德文明信片，排在同一个文档里：每段文字用自己语言的引号和连词规则，'tis 保持 ’。"
+plain: "一部波兰小说的一章：一个女孩找到祖父的英国朋友写来的信，还有一张德文明信片。所有引号都按同样方式输入，每种语言印出自己的引号。"
+description: "Postext 按段落使用 typography.quotes 'auto'：波兰语书里的 :ltr{lang=en} 等英文段落用英文引号和连词规则。"
+question: "波兰语书里的一封英文信，怎样用英文自己的引号和连词规则？"
+aliases: ["段落语言", "lang 属性", ":ltr", "多语言", "外文词", "cudzysłów", "'tis", "省音", "撇号", "连词", "composition-pl", "quotePairsFor"]
+---
+
+## 成品一览
+
+一部波兰小说 *Dom przy Lipowej* 的第四章，页面 130 × 200 mm。孙女撬开一个抽屉，找到一封从利物浦寄来的打字信，和一张祖父用德文写的汉堡明信片。整章是一个文档。所有引号都输入为 `"` 或 `'`，每段文字印出自己的引号：波兰语正文用 „…” 和 «…»，信和波兰语句子里的英文词用 “…” 和 ‘…’，明信片用 „…“ 和 ‚…‘。信里的 *'Tis*、*'Twas*、*'63* 和 *rock 'n' roll* 印成 ’，不会印成 ‘。页面上方的表格列出每段文字的语言所用的引号对、印出的第一处引语，以及落在行末的单字母词。
+
+## 做法
+
+### 1 · 把书设为波兰语
+
+代码见上方的[简短回答](#简短回答)。`locale: 'pl'` 选用波兰语断词模式，`compositionConventionFor('pl')` 是 Sandbox 里称为 *composition-pl* 的排版惯例：`wordTies: 'avoid'` 和 `typography: { quotes: 'auto' }`。自 postext 1.129 起，`'auto'` 和连词规则读取每段文字的语言，也就是选择其断词模式的同一个 `lang`，所以配置里不需要写别的语言。参见[断词与语言](/zh/docs/configuration-language)。
+
+### 2 · 标出其他语言的段落
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+`:::paragraphs{lang=…}` 容器标出整段，`:ltr[…]{lang=…}` 标出句子里的几个词。这几行印成 „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt。波兰语引语里的 *'mate'* 用英文的次级引号 ‘…’，外面的引语以波兰语的 ” 收尾。英文段落里不适用任何波兰语连词规则。
+
+### 3 · 省音照常输入直撇号
+
+语言里缩写的词，词首的撇号印成 ’：英语的 *'tis*、*'twas*、*'em*、*'n'* 和 *'cause*，荷兰语的 *'s* 和 *'t*，德语的 *'s* 和 *'ne*，以及任何语言中数字前的撇号（*'63*、*'80s*）。列表跟随段落的语言：信里的 *'Tis* 是英语，明信片上的 *'s heißt* 是德语。
+
+### 4 · 排章首页和书眉
+
+<Excerpt region="furniture" />
+
+章首页的罗马数字取自标题的 `number` 属性，章名取自标题文字。书名印在左页书眉，来自 frontmatter；章名印在右页书眉。
+
+### 5 · 读回每段文字印出的内容
+
+<Excerpt region="desk" />
+
+表格读取 `doc.blocks` 里排好的行，按段落样式分组：信和明信片有自己的样式，波兰语正文没有。`quotePairsFor(lang)` 给出某种语言在 `'auto'` 下使用的引号对。没有一个波兰语单字母词落在行末。
+
+## 变化
+
+### 所有段落用同一对引号
+
+书本自定的引号对在每段文字里都有效，英文信也不例外：
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### 用同一封信排一本捷克语书
+
+捷克语同样把单字母词连到下一个词上，并使用 „…“。它的断词模式是 GPL 许可，不随 Postext 发布，所以要关掉断词：
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">按语言设置引号</RecipeLink>用七种语言排同一段对话，<RecipeLink slug="polish-novel-chapter">按波兰规范排一篇波兰中篇小说</RecipeLink>排了一整本波兰语书。
+
+## 常见问题
+
+- 波兰语句子里没有用 `:ltr[…]{lang=en}` 标出的英文词，引擎会当作波兰语：引号印成 „…”，*'tis* 印成 «tis。
+- 列表里没有引号对的语言（拉丁语，`lang=la`）的段落，开头的引号保持原样。
+- 书本自定的引号对（`{ primary, secondary }`）不分语言：出版社的 »…« 也会用到英文信里。
+- 语言列表里没有的省音（兰开夏方言的 *'appen*）仍会被当作开引号：请直接输入 ’。

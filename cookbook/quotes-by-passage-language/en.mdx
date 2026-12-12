@@ -1,0 +1,81 @@
+---
+title: "Quotation marks by the passage's language"
+summary: "A Polish novel chapter with an English letter and a German postcard, in one document: each passage prints its own quotation marks and ties, and 'tis keeps ’."
+plain: "A chapter of a Polish novel in which a girl finds a letter from her grandfather's English friend and a postcard in German. Every quotation mark was typed the same way; each language prints its own."
+description: "typography.quotes 'auto' by passage in Postext: :::paragraphs{lang=en} and :ltr{lang=en} take English pairs and ties in a Polish book, and elisions keep ’."
+question: "How do I give an English letter inside a Polish book its own quotation marks and word ties?"
+aliases: ["passage language", "lang attribute", ":ltr", "mixed languages", "foreign words", "cudzysłów", "'tis", "elision", "apostrophe", "word ties", "composition-pl", "quotePairsFor"]
+---
+
+## What you'll build
+
+Chapter IV of a Polish novel, *Dom przy Lipowej*, on a 130 × 200 mm page. A granddaughter forces open a drawer and finds a letter from Liverpool, typed, and a postcard from Hamburg in her grandfather's German. The whole chapter is one document. Every quotation mark was typed `"` or `'`, and each passage prints its own: „…” and «…» in the Polish text, “…” and ‘…’ in the letter and in the English words inside Polish sentences, „…“ and ‚…‘ on the postcard. The letter's *'Tis*, *'Twas*, *'63* and *rock 'n' roll* print ’, never ‘. Above the pages, a desk lists each passage with the pairs its language takes, the first quotation it printed and its one-letter words at a line end.
+
+## Method
+
+### 1 · Make the book Polish
+
+The code is [the short answer](#the-short-answer) above. `locale: 'pl'` picks the Polish patterns, and `compositionConventionFor('pl')` is the convention the Sandbox offers as *composition-pl*: `wordTies: 'avoid'` and `typography: { quotes: 'auto' }`. Since postext 1.129 `'auto'` and the ties read the language of each passage, the same `lang` that picks its hyphenation patterns, so the config names no other language. See [Hyphenation and language](/en/docs/configuration-language).
+
+### 2 · Mark the passages in other languages
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+A `:::paragraphs{lang=…}` container marks whole paragraphs, and `:ltr[…]{lang=…}` marks words inside a sentence. These lines print „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. The *'mate'* inside the Polish quotation takes the English secondary pair, ‘…’, and the quotation around it closes on the Polish ”. Inside the English passages no Polish word tie holds.
+
+### 3 · Type the elisions straight
+
+An apostrophe that opens a word the language shortens prints ’: English *'tis*, *'twas*, *'em*, *'n'* and *'cause*, Dutch *'s* and *'t*, German *'s* and *'ne*, and in every language an apostrophe before digits (*'63*, *'80s*). The list is the passage's: the letter's *'Tis* is English, and the postcard's *'s heißt* German.
+
+### 4 · Open the chapter and run the heads
+
+<Excerpt region="furniture" />
+
+The opener takes the numeral from the heading's `number` attribute and the title from its text. The book's title runs over the versos, from the front matter, and the chapter's over the rectos.
+
+### 5 · Read back what each passage printed
+
+<Excerpt region="desk" />
+
+The desk reads the laid-out lines in `doc.blocks`, grouped by paragraph style: the letter and the postcard name theirs, the Polish text names none. `quotePairsFor(lang)` gives the pairs a language takes under `'auto'`. None of the Polish one-letter words ends a line.
+
+## Variations
+
+### Keep one pair in every passage
+
+Pairs of the book's own hold in every passage, the English letter included:
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Set a Czech book with the same letter
+
+Czech ties its one-letter words too and takes „…“. Its patterns are GPL and do not ship, so hyphenation goes off:
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Quotation marks by language</RecipeLink> sets the same dialogue in seven languages, and <RecipeLink slug="polish-novel-chapter">A Polish novella set by Polish rules</RecipeLink> a whole Polish book.
+
+## Pitfalls
+
+- English words typed in a Polish sentence without `:ltr[…]{lang=en}` are Polish to the engine: their quotes print „…”, and *'tis* prints «tis.
+- A passage in a language with no pairs listed (Latin, `lang=la`) keeps the quotes it opens as typed.
+- Pairs of the book's own (`{ primary, secondary }`) are not per language: a publisher's »…« reaches the English letter too.
+- An elision missing from the language's list (Lancashire *'appen*) still opens a quote: type ’ for it.

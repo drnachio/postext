@@ -1,0 +1,81 @@
+---
+title: "Anführungszeichen nach der Sprache des Abschnitts"
+summary: "Ein Kapitel eines polnischen Romans mit englischem Brief und deutscher Postkarte in einem Dokument: Jeder Abschnitt setzt seine Zeichen und Bindungen."
+plain: "Ein Kapitel eines polnischen Romans, in dem ein Mädchen den Brief eines englischen Freundes ihres Großvaters und eine Postkarte auf Deutsch findet. Alle Anführungszeichen wurden gleich getippt; jede Sprache druckt ihre eigenen."
+description: "typography.quotes 'auto' je Abschnitt in Postext: :::paragraphs{lang=en} und :ltr{lang=en} setzen in einem polnischen Buch englische Zeichen und Bindungen."
+question: "Wie bekommt ein englischer Brief in einem polnischen Buch seine eigenen Anführungszeichen und Wortbindungen?"
+aliases: ["Sprache des Abschnitts", "lang-Attribut", ":ltr", "mehrere Sprachen", "Fremdwörter", "cudzysłów", "'tis", "Elision", "Apostroph", "Wortbindungen", "composition-pl", "quotePairsFor"]
+---
+
+## Was Sie setzen
+
+Kapitel IV eines polnischen Romans, *Dom przy Lipowej*, auf einer Seite von 130 × 200 mm. Eine Enkelin bricht eine Schublade auf und findet einen Brief aus Liverpool, mit der Maschine geschrieben, und eine Postkarte aus Hamburg im Deutsch ihres Großvaters. Das ganze Kapitel ist ein Dokument. Jedes Anführungszeichen wurde als `"` oder `'` getippt, und jeder Abschnitt druckt seine eigenen: „…” und «…» im polnischen Text, “…” und ‘…’ im Brief und in den englischen Wörtern polnischer Sätze, „…“ und ‚…‘ auf der Postkarte. *'Tis*, *'Twas*, *'63* und *rock 'n' roll* im Brief stehen mit ’, nie mit ‘. Über den Seiten zeigt eine Tabelle für jeden Abschnitt die Paare seiner Sprache, das erste gedruckte Zitat und seine einbuchstabigen Wörter am Zeilenende.
+
+## Zubereitung
+
+### 1 · Das Buch polnisch machen
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `locale: 'pl'` wählt die polnischen Trennmuster, und `compositionConventionFor('pl')` ist die Konvention, die die Sandbox als *composition-pl* anbietet: `wordTies: 'avoid'` und `typography: { quotes: 'auto' }`. Seit postext 1.129 lesen `'auto'` und die Wortbindungen die Sprache jedes Abschnitts, dasselbe `lang`, das seine Trennmuster wählt; die Konfiguration nennt also keine weitere Sprache. Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+
+### 2 · Die Abschnitte in anderen Sprachen auszeichnen
+
+```md
+Dziadek mówił o nim zawsze "Artur, mój :ltr['mate']{lang=en}".
+
+:::paragraphs{style="letter" lang=en}
+'Twas the winter of '63, and you said to me, "The rain in Gdynia is a 'proper' rain."
+:::
+
+:::paragraphs{style="postcard" lang=de}
+"Morgen", sagt der Kapitän, und 's heißt bei ihm: nächste Woche.
+:::
+```
+
+Ein Container `:::paragraphs{lang=…}` zeichnet ganze Absätze aus, `:ltr[…]{lang=…}` Wörter in einem Satz. Diese Zeilen drucken „Artur, mój ‘mate’”, ’Twas … ’63 … “The rain in Gdynia is a ‘proper’ rain.”, „Morgen“ … ’s heißt. Das *'mate'* im polnischen Zitat bekommt das zweite englische Paar, ‘…’, und das Zitat darum schließt mit dem polnischen ”. In den englischen Abschnitten gilt keine polnische Wortbindung.
+
+### 3 · Elisionen gerade tippen
+
+Ein Apostroph am Anfang eines Wortes, das die Sprache verkürzt, wird zu ’: im Englischen *'tis*, *'twas*, *'em*, *'n'* und *'cause*, im Niederländischen *'s* und *'t*, im Deutschen *'s* und *'ne*, und in jeder Sprache ein Apostroph vor Ziffern (*'63*, *'80s*). Die Liste ist die des Abschnitts: Das *'Tis* des Briefs ist englisch, das *'s heißt* der Postkarte deutsch.
+
+### 4 · Das Kapitel eröffnen und die Kolumnentitel setzen
+
+<Excerpt region="furniture" />
+
+Die Eröffnung nimmt die römische Zahl aus dem Attribut `number` der Überschrift und den Titel aus ihrem Text. Der Buchtitel läuft über den linken Seiten, aus dem Frontmatter, der Kapiteltitel über den rechten.
+
+### 5 · Nachlesen, was jeder Abschnitt gedruckt hat
+
+<Excerpt region="desk" />
+
+Die Tabelle liest die gesetzten Zeilen in `doc.blocks`, nach Absatzstil gruppiert: Brief und Postkarte nennen ihren, der polnische Text keinen. `quotePairsFor(lang)` gibt die Paare, die eine Sprache mit `'auto'` bekommt. Kein polnisches Wort aus einem Buchstaben steht am Zeilenende.
+
+## Varianten
+
+### Ein Paar für alle Abschnitte behalten
+
+Hauseigene Paare gelten in jedem Abschnitt, auch im englischen Brief:
+
+```diff
+ const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
++polish.config.typography = { quotes: { primary: ['»', '«'], secondary: ['›', '‹'] } };
+```
+
+### Ein tschechisches Buch mit demselben Brief setzen
+
+Auch das Tschechische bindet seine einbuchstabigen Wörter und setzt „…“. Seine Trennmuster stehen unter GPL und werden nicht mitgeliefert, darum wird die Trennung ausgeschaltet:
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // „…“ ‚…‘, ties k s v z o u a i; the letter keeps “…” ‘…’
+-    firstLineIndent: em(1.4), indentAfterHeading: false,
++    firstLineIndent: em(1.4), indentAfterHeading: false, hyphenation: { enabled: false },
+```
+
+<RecipeLink slug="quotation-marks-by-language">Anführungszeichen nach Sprache</RecipeLink> setzt denselben Dialog in sieben Sprachen, <RecipeLink slug="polish-novel-chapter">Eine polnische Novelle nach polnischen Regeln</RecipeLink> ein ganzes polnisches Buch.
+
+## Häufige Fehler
+
+- Englische Wörter, die ohne `:ltr[…]{lang=en}` in einem polnischen Satz stehen, sind für die Engine polnisch: Ihre Anführungszeichen werden „…”, und *'tis* wird «tis.
+- Ein Abschnitt in einer Sprache ohne Paare in der Liste (Latein, `lang=la`) behält die Zeichen, die er öffnet, wie getippt.
+- Hauseigene Paare (`{ primary, secondary }`) gelten nicht je Sprache: Die »…« eines Verlags erreichen auch den englischen Brief.
+- Eine Elision, die in der Liste der Sprache fehlt (das *'appen* aus Lancashire), öffnet weiterhin ein Zitat: Tippen Sie ’ dafür.
