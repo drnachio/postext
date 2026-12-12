@@ -1251,6 +1251,7 @@ describe("package exports", () => {
       "issnChecksumOk",
       "bareOrcid",
       "bareDoi",
+      "emailShaped",
       "licenseUrl",
       "authorsText",
       "affiliationsText",
