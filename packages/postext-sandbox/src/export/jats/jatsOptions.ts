@@ -126,11 +126,16 @@ const GROUP_OF: Record<JatsWarningCode, JatsWarningGroup> = {
 
 const GROUP_ORDER: readonly JatsWarningGroup[] = ['structure', 'metadata', 'pmc', 'scielo', 'figures', 'references', 'math'];
 
+/** The group a warning's code is listed in. */
+export function jatsWarningGroup(code: JatsWarningCode): JatsWarningGroup {
+  return GROUP_OF[code] ?? 'structure';
+}
+
 /** The warnings by group, in the order the dialog lists them. */
 export function groupJatsWarnings(warnings: readonly JatsWarning[]): { group: JatsWarningGroup; warnings: JatsWarning[] }[] {
   const by = new Map<JatsWarningGroup, JatsWarning[]>();
   for (const w of warnings) {
-    const g = GROUP_OF[w.code] ?? 'structure';
+    const g = jatsWarningGroup(w.code);
     by.set(g, [...(by.get(g) ?? []), w]);
   }
   return GROUP_ORDER.filter((g) => by.has(g)).map((group) => ({ group, warnings: by.get(group)! }));

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: les previsualitzacions',
   sidebarTitle: 'Previsualitzacions',
-  description: "Guia de les sis pestanyes de previsualització del Sandbox —Canvas, PDF, Folio, HTML, EPUB 3 i SCORM—: què mostra cadascuna, com hi interactues i què en pots exportar",
+  description: "Guia de les set pestanyes de previsualització del Sandbox —Canvas, PDF, Folio, HTML, EPUB 3, SCORM i JATS—: què mostra cadascuna, com hi interactues i què en pots exportar",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "Aquesta pàgina recorre la meitat dreta del Sandbox, on cobra vida el llibre compost. Cinc pestanyes t'ensenyen la mateixa obra en cinc formats —pàgines al llenç, PDF d'impremta, llibre en 3D per fullejar, pàgina web i llibre electrònic EPUB 3—, mentre que una sisena empaqueta els capítols que triïs en un curs SCORM per a plataformes d'aprenentatge. Totes parteixen d'una única composició en memòria, així que canviar de pestanya no torna a maquetar el llibre i garanteix que cada format mostri exactament les mateixes pàgines. Al llarg de la guia veuràs què ofereix cada vista, quines eines de revisió inclou i com navegar entre la pàgina i el text.",
+  plainSummary: "Aquesta pàgina recorre la meitat dreta del Sandbox, on cobra vida el llibre compost. Cinc pestanyes t'ensenyen la mateixa obra en cinc formats —pàgines al llenç, PDF d'impremta, llibre en 3D per fullejar, pàgina web i llibre electrònic EPUB 3—, mentre que una sisena empaqueta els capítols que triïs en un curs SCORM per a plataformes d'aprenentatge. Totes parteixen d'una única composició en memòria, així que canviar de pestanya no torna a maquetar el llibre i garanteix que cada format mostri exactament les mateixes pàgines. Al llarg de la guia veuràs què ofereix cada vista, quines eines de revisió inclou i com navegar entre la pàgina i el text. Una setena pestanya mostra el capítol obert en XML JATS, el format en què les revistes reben els articles, amb els problemes que assenyalaria un repositori.",
 };
 
 # Sandbox: les previsualitzacions
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Àrea de previsualització
 
-La meitat dreta de la interfície mostra el resultat de la composició repartit en sis pestanyes, en aquest ordre: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3** i **SCORM** (l'última genera un paquet per a plataformes d'aprenentatge a partir del mateix contingut de l'EPUB).
+La meitat dreta de la interfície mostra el resultat de la composició repartit en set pestanyes, en aquest ordre: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (genera un paquet per a plataformes d'aprenentatge a partir del mateix contingut de l'EPUB) i **JATS** (el capítol obert en XML JATS per a revistes, escrit a partir del text i no de la composició; vegeu [Pestanya JATS](#pestanya-jats)).
 
 Un detall clau de l'arquitectura del Sandbox és que canviar de pestanya no torna a maquetar el llibre. Tots els formats parteixen del mateix VDT en memòria, de manera que els salts de línia, els salts de pàgina i la posició de cada element coincideixen a totes les vistes. La pestanya Folio només apareix en navegadors amb WebGL2 i en pantalles que no siguin de mòbil (consulta [Pestanya Folio](#pestanya-folio)).
 
@@ -171,3 +171,14 @@ La pestanya **SCORM** genera i baixa, mitjançant `postext-scorm`, un paquet ZIP
 - **Experiència a l'LMS**: cada SCO s'obre en un reproductor compacte que mostra un document cada vegada (pàgines o text fluid), l'índex de l'SCO i navegació amb ← i →. Els exercicis informen segons el que descriu [Exercicis en un paquet SCORM](/ca/docs/exercises#exercicis-en-un-paquet-scorm) i respecten els límits d'intents configurats a **Disseny → Exercicis → Avaluació**. Si obres el paquet fora d'un LMS, continua sent plenament llegible i desa les respostes localment al navegador.
 
 Consulta [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm) per escriure aquests mateixos paquets des del teu codi.
+
+### Pestanya JATS
+
+La pestanya **JATS** mostra el capítol obert en XML JATS, el joc d’etiquetes en què les revistes i PubMed Central reben els articles (*des de postext 1.131*). L’XML s’escriu a partir del Markdown del capítol i del seu frontmatter `article`, no de les pàgines compostes, de manera que no espera la composició; es torna a escriure un segon després que deixis d’escriure. Fa servir les opcions de l’últim **Exporta en JATS…** del llibre (joc d’etiquetes, versió, perfil, matemàtiques, referències i figures): la pestanya ensenya el fitxer que escriu l’exportació. La pestanya forma part de l’enllaç permanent (`view=jats`).
+
+- **Capítol o llibre.** A l’esquerra de la barra de pestanyes, **Capítol** escriu el capítol obert com a article; un capítol posterior al primer pren les metadades d’article del primer capítol del llibre. **Llibre (BITS)** escriu el llibre sencer en XML BITS, com **Exporta en BITS…**. L’elecció es conserva entre visites.
+- **XML o Lectura.** **XML** mostra el fitxer ressaltat i només de lectura: el pots recórrer, seleccionar, copiar i plegar-ne elements des del marge. **Lectura** dibuixa el mateix XML com una pàgina semblant a la que PubMed Central mostra d’un article: la línia de la revista, el títol, els autors amb el número de la seva afiliació, les afiliacions, el resum i les paraules clau, les seccions amb les seves figures, taules i fórmules, les notes i les referències. Una referència creuada del text salta al seu destí. El botó de copiar posa l’XML al porta-retalls i el de recarregar el torna a escriure a l’acte.
+- **Problemes.** Sota el fitxer, una llista recull el que han trobat l’escriptor i les [comprovacions](/ca/docs/journal-articles#comprovacions), cadascun amb la línia d’on ve. Quan en tries un s’obre el tauler Text en aquella línia: la que cita una figura o una font, el títol d’una secció o el camp del frontmatter (l’`orcid:` d’un autor, una afiliació, l’ISSN de la revista).
+- **Al tauler Revisió.** Quan el llibre és un article de revista (el frontmatter del seu primer capítol té la clau `article`), els mateixos problemes, per a l’article sencer tal com l’escriu **Exporta en JATS…**, apareixen al tauler Revisió sota **XML JATS**, sigui quina sigui la pestanya oberta. Un problema de les mateixes metadades de l’article (un ORCID iD amb el dígit de control erroni, un DOI amb una forma incorrecta) es llista una sola vegada, amb els altres avisos de contingut, a la seva línia del frontmatter.
+- **Al mòbil.** La pestanya és la sisena de la barra sota el logotip (un telèfon no ofereix el Folio), i l’elecció entre capítol i llibre es mostra amb icones.
+- **Agents.** `sandbox_view` accepta `viewer: "jats"`, `jatsScope` (`chapter` o `book`) i `jatsView` (`xml` o `rendered`); l’estat del visor llista els avisos del fitxer, i `sandbox_run_viewer` amb `regenerate` el torna a escriure.

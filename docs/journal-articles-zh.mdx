@@ -358,6 +358,7 @@ postext build article/ --pdf article.pdf --jats out/article.zip --jats-package p
 
 - 正文面板标题栏中的<strong>文章元数据…</strong>用表单编辑当前章前置元数据中的 `article` 块：期刊、期号与页码、DOI、日期、许可、版权、关键词、摘要、作者（输入时即检查 ORCID iD，另有邮箱、通讯作者、所属机构、CRediT 角色）、带 ROR 标识的所属机构，以及资助。所有字段都有效后才能<strong>保存</strong>；保存时只写回 `article:` 块，作为一步撤销。前置元数据有 YAML 错误时，表单不会打开。
 - 书库面板中书籍 ⋯ 菜单里的<strong>导出 JATS…</strong>根据书的正文和第一章的文章元数据写出文件。可选择版本、标签集、JATS 版本、规范（无、PMC 或 SciELO）、公式、参考文献和图片，以及输出：JATS XML（`.xml` 文件，或带图片的 `.zip`）、附 PDF 的 PMC 包、MECA 包，或 Crossref 注册 XML。Crossref 注册需要文章的 DOI，并要求填写注册者名称和邮箱、注册机构以及文章页面 URL，沙盒会为每本书记住这些信息。<strong>检查并生成</strong>运行[检查](#检查)，并按组列出警告（XML 结构、文章元数据、PMC 规则、SciELO 规则、图片和表格、参考文献、公式）；<strong>下载</strong>是单独的一步，任何警告都不会阻止下载。对于 PMC，选择<strong>保持原格式</strong>的图片会以 PNG 发送。
+- <strong>JATS 标签页</strong>位于 PDF、HTML 和 EPUB 旁，在你写作时把当前章显示为 JATS XML，可高亮显示，也可画成 PubMed Central 展示文章的样子，并将检查发现的问题链接到对应行。对于期刊论文，同样的问题会列在检查面板的 <strong>JATS XML</strong> 组下。见[沙盒：JATS标签页](/zh/docs/sandbox-previews#jats标签页)。
 
 智能体可用 `sandbox_export` 加 `format: "jats"` 完成同样的操作（见 [WebMCP](/zh/docs/webmcp)）。
 

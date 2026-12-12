@@ -38,6 +38,7 @@ import { setOutputProfileBaseUrl } from './print/printSetup.js';
 import { setDesignUrls } from './designs/designSources.js';
 import { watchDesignTrial } from './designs/designTrial.js';
 import { SandboxWebMcp } from './webmcp/SandboxWebMcp.js';
+import { JatsBuilder } from './viewport/jats/JatsBuilder.js';
 import { loadedSandboxLabels, loadSandboxLabels, sandboxLabelLocale } from './i18n/index.js';
 import { DEFAULT_LABELS } from './types/defaultLabels.js';
 import type { SandboxLabels } from './types/labels.js';
@@ -49,6 +50,8 @@ const EpubViewport = lazy(() => import('./viewport/epub/EpubViewport.js').then((
 const CoverPanel = lazy(() => import('./cover/panel/CoverPanel.js'));
 const CoverStage = lazy(() => import('./cover/CoverStage.js'));
 const ScormViewport = lazy(() => import('./viewport/ScormViewport.js').then((m) => ({ default: m.ScormViewport })));
+// And the JATS writer with the JATS tab (#2006).
+const JatsViewport = lazy(() => import('./viewport/jats/JatsViewport.js').then((m) => ({ default: m.JatsViewport })));
 
 const PANEL_LABEL_KEYS: Record<PanelId, 'navBooks' | 'navChapters' | 'navManuscript' | 'navResources' | 'navFonts' | 'navDesign' | 'navCover' | 'navWarnings'> = {
   projects: 'navBooks',
@@ -239,6 +242,12 @@ function SandboxLayout({
         return (
           <Suspense fallback={<div className="h-full w-full" style={{ backgroundColor: 'var(--surface)' }} />}>
             <ScormViewport />
+          </Suspense>
+        );
+      case 'jats':
+        return (
+          <Suspense fallback={<div className="h-full w-full" style={{ backgroundColor: 'var(--surface)' }} />}>
+            <JatsViewport isDark={isDark} />
           </Suspense>
         );
       default:
@@ -439,6 +448,8 @@ function SandboxWithLabels({
         onMarkdownChange={onMarkdownChange}
       >
         {webmcp && <SandboxWebMcp />}
+        {/* The JATS tab's file and an article's JATS checks (#2006). */}
+        <JatsBuilder />
         <PortalProvider>
         <TooltipProvider>
           <SandboxLayout

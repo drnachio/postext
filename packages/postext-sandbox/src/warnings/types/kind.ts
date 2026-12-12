@@ -162,6 +162,7 @@ export type WarningKind =
   | 'condition'
   | 'glossary'
   | 'articleMetadata'
+  | 'jatsCheck'
   | 'emptyCaption'
   | 'resourceMoved'
   | 'unknownConfigKey'

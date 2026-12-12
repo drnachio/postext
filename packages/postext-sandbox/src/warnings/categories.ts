@@ -3,9 +3,9 @@ import type { WarningPayload } from './types.js';
 /** How the Checks panel groups warnings, in triage order: what breaks the
  *  output first (missing fonts, figures), then the markup, then the fine
  *  typesetting that is usually many small items. */
-export type WarningCategory = 'fonts' | 'figures' | 'markup' | 'design' | 'contrast' | 'typesetting' | 'preflight' | 'system';
+export type WarningCategory = 'fonts' | 'figures' | 'markup' | 'design' | 'contrast' | 'typesetting' | 'preflight' | 'jats' | 'system';
 
-export const WARNING_CATEGORY_ORDER: readonly WarningCategory[] = ['fonts', 'figures', 'markup', 'design', 'contrast', 'typesetting', 'preflight', 'system'];
+export const WARNING_CATEGORY_ORDER: readonly WarningCategory[] = ['fonts', 'figures', 'markup', 'design', 'contrast', 'typesetting', 'preflight', 'jats', 'system'];
 
 /** A contrast finding `contrast.allow` accepts (#1124): the Checks panel
  *  lists it apart and does not count it. */
@@ -33,6 +33,9 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
       return 'preflight';
     case 'contrast':
       return 'contrast';
+    // The JATS writer's and its checks' (#2006), in a group of their own.
+    case 'jatsCheck':
+      return 'jats';
     case 'missingFont':
     case 'missingFontFamily':
     case 'missingFontVariant':

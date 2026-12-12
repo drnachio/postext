@@ -2,7 +2,7 @@
 // (split out of warnings/types.ts).
 import type { ContrastIssue, PreflightIssue, PreflightSeverity } from 'postext';
 
-export type { ArticleMetadataPayload } from './article.js';
+export type { ArticleMetadataPayload, ArticleWarningPayload, JatsCheckPayload } from './article.js';
 
 /** `Omit` over each member of a union. */
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;

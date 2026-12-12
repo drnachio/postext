@@ -5,8 +5,8 @@ import type { PresetSourceSpec } from '../presets/types.js';
 
 export type PanelId = 'projects' | 'chapters' | 'markdown' | 'config' | 'resources' | 'fonts' | 'cover' | 'warnings';
 /** The preview tabs, in the order the bar shows them: Canvas, PDF, Folio,
- *  HTML, EPUB 3 and SCORM. */
-export type ViewportTab = 'canvas' | 'pdf' | 'folio' | 'html' | 'epub' | 'scorm';
+ *  HTML, EPUB 3, SCORM and JATS (#2006). */
+export type ViewportTab = 'canvas' | 'pdf' | 'folio' | 'html' | 'epub' | 'scorm' | 'jats';
 /** The two EPUB 3 renditions the EPUB tab builds (the `rendition:layout`
  *  values as `postext-epub` names them): the printed pages kept page for
  *  page, or the text reflowing to the reader's screen. */

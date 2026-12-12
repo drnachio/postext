@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: as visualizações',
   sidebarTitle: 'Visualizações',
-  description: 'Conheça as seis abas de visualização do Sandbox — Canvas, PDF, Folio, HTML, EPUB 3 e SCORM —, o que cada uma mostra e os recursos disponíveis em cada modo',
+  description: 'Conheça as sete abas de visualização do Sandbox — Canvas, PDF, Folio, HTML, EPUB 3, SCORM e JATS —, o que cada uma mostra e os recursos disponíveis em cada modo',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "Esta página mostra como funciona a área à direita do Sandbox, onde você vê o livro ganhar forma. Cinco abas exibem a mesma obra em formatos diferentes: páginas em imagem, arquivo PDF, livro em 3D que você folheia, página web e livro digital EPUB. Uma sexta aba gera pacotes SCORM com os capítulos que você escolher, prontos para plataformas de ensino. Como todas usam a mesma diagramação, trocar de aba não refaz as quebras de página — o que você vê em uma se repete nas outras. Ao longo do guia, você descobre o que cada aba oferece e quais ferramentas tem à mão.",
+  plainSummary: "Esta página mostra como funciona a área à direita do Sandbox, onde você vê o livro ganhar forma. Cinco abas exibem a mesma obra em formatos diferentes: páginas em imagem, arquivo PDF, livro em 3D que você folheia, página web e livro digital EPUB. Uma sexta aba gera pacotes SCORM com os capítulos que você escolher, prontos para plataformas de ensino. Como todas usam a mesma diagramação, trocar de aba não refaz as quebras de página — o que você vê em uma se repete nas outras. Ao longo do guia, você descobre o que cada aba oferece e quais ferramentas tem à mão. Uma sétima aba mostra o capítulo aberto em XML JATS, o formato em que as revistas recebem artigos, com os problemas que um repositório apontaria.",
 };
 
 # Sandbox: as visualizações
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Área de visualização principal
 
-O lado direito da interface exibe o resultado da diagramação em seis abas, nesta ordem: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3** e **SCORM** (que gera um pacote para plataformas de ensino a partir do conteúdo do EPUB).
+O lado direito da interface exibe o resultado da diagramação em sete abas, nesta ordem: **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (que gera um pacote para plataformas de ensino a partir do conteúdo do EPUB) e **JATS** (o capítulo aberto em XML JATS para revistas, escrito a partir do texto e não da diagramação; veja [Aba JATS](#aba-jats)).
 
 Como o mesmo VDT alimenta todos os renderizadores, trocar de aba não refaz a paginação: quebras de linha, saltos de página e numeração permanecem idênticos em todos os formatos. A aba Folio aparece sempre que o navegador suporta WebGL2 e a tela não é de celular (veja [Aba Folio](#aba-folio)).
 
@@ -171,3 +171,14 @@ Empacota as partes do livro que você selecionar em um arquivo ZIP compatível c
 - **Experiência no LMS.** Cada SCO abre em um player enxuto exibindo as páginas ou o texto refluível um documento por vez, acompanhado do sumário interno do SCO e das setas ← e → para navegar. Os exercícios reportam os dados descritos em [Exercícios num pacote SCORM](/pt/docs/exercises#exercícios-num-pacote-scorm), respeitando o limite de tentativas definido em **Design → Exercícios → Avaliação**. Mesmo aberto fora de um LMS, o pacote funciona normalmente e persiste as respostas no próprio navegador.
 
 Veja [Pacotes SCORM](/pt/docs/configuration-html-folio-epub#pacotes-scorm-postext-scorm) para gerar esses pacotes de forma programática.
+
+### Aba JATS
+
+A aba **JATS** mostra o capítulo aberto em XML JATS, o conjunto de tags em que as revistas e o PubMed Central recebem artigos (*desde o postext 1.131*). O XML é escrito a partir do Markdown do capítulo e do seu front matter `article`, não das páginas diagramadas, por isso não espera a diagramação; ele é escrito de novo cerca de um segundo depois que você para de digitar. Usa as opções do último **Exportar JATS…** do livro (conjunto de tags, versão, perfil, matemática, referências e figuras), então a aba mostra o arquivo que a exportação escreve. A aba faz parte do link permanente (`view=jats`).
+
+- **Capítulo ou livro.** À esquerda da barra de abas, **Capítulo** escreve o capítulo aberto como artigo; um capítulo depois do primeiro usa os metadados de artigo do primeiro capítulo do livro. **Livro (BITS)** escreve o livro inteiro em XML BITS, como **Exportar BITS…**. A escolha é mantida entre as visitas.
+- **XML ou Leitura.** **XML** mostra o arquivo destacado e somente leitura: você pode rolar, selecionar e copiar, e recolher elementos pela margem. **Leitura** desenha o mesmo XML como uma página parecida com a que o PubMed Central mostra de um artigo: a linha da revista, o título, os autores com o número da afiliação, as afiliações, o resumo e as palavras-chave, as seções com figuras, tabelas e fórmulas, as notas e as referências. Uma referência cruzada no texto leva ao seu destino. O botão de copiar põe o XML na área de transferência e o de atualizar o escreve de novo na hora.
+- **Problemas.** Abaixo do arquivo, uma lista traz o que o escritor e as [verificações](/pt/docs/journal-articles#verificações) encontraram, cada item com a linha de onde vem. Ao escolher um, o painel Texto abre nessa linha: a que cita uma figura ou uma fonte, o título de uma seção ou o campo do front matter (o `orcid:` de um autor, uma afiliação, o ISSN da revista).
+- **No painel Verificações.** Quando o livro é um artigo de revista (o front matter do primeiro capítulo tem a chave `article`), os mesmos problemas, para o artigo inteiro como o **Exportar JATS…** o escreve, aparecem no painel Verificações sob **XML JATS**, qualquer que seja a aba aberta. Um problema dos próprios metadados do artigo (um ORCID iD com dígito verificador errado, um DOI com formato incorreto) aparece uma só vez, com os outros avisos de conteúdo, na sua linha do front matter.
+- **No celular.** A aba é a sexta da barra abaixo do logotipo (o celular não oferece o Folio), e a escolha entre capítulo e livro aparece em ícones.
+- **Agentes.** `sandbox_view` aceita `viewer: "jats"`, `jatsScope` (`chapter` ou `book`) e `jatsView` (`xml` ou `rendered`); o estado do visualizador lista os avisos do arquivo, e `sandbox_run_viewer` com `regenerate` o escreve de novo.

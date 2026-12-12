@@ -35,6 +35,8 @@ const VIEWER_SETTINGS: Record<keyof ViewerSettings, readonly ViewportTab[]> = {
   interaction: ['folio'],
   toolbarPinned: ['canvas', 'pdf', 'folio', 'html', 'epub'],
   scormPick: ['scorm'],
+  jatsScope: ['jats'],
+  jatsView: ['jats'],
 };
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -147,7 +149,7 @@ export function viewTools(host: SandboxToolHost): WebMcpTool[] {
   const setView: WebMcpTool = {
     name: 'sandbox_set_view',
     title: 'Sandbox: change how the book is shown',
-    description: 'Change what the reader sees of the Sandbox, any number of settings at once: the viewer tab (canvas, pdf, folio, html, epub, scorm), the Content or Design mode, the side panel and the resource open in it, the Design panel\'s group, section, explanations and changed-only filter, whether a viewer shows the chapter or the whole book, the EPUB rendition, the content, version and chapters and sections of the SCORM package, the Canvas magnification, fit and facing pages, the type size and columns of the HTML and EPUB readers, the Folio pointer mode, view and magnifying glass, the print preview, the fit marks drawn over composed pages, pinned toolbars, large touch targets, and the guides drawn on the pages (baseline grid, character grid, loose-line highlight, pages in negative). Answers with the view as it stands afterwards, the status of the viewer on screen included (its page, what it is writing, an EPUB\'s contents and warnings, the videos of its pages). sandbox_go_to_page turns the pages; sandbox_run_viewer presses a viewer\'s buttons (regenerate, print, download, check a PDF for print, play a video).',
+    description: 'Change what the reader sees of the Sandbox, any number of settings at once: the viewer tab (canvas, pdf, folio, html, epub, scorm, jats), the Content or Design mode, the side panel and the resource open in it, the Design panel\'s group, section, explanations and changed-only filter, whether a viewer shows the chapter or the whole book, the EPUB rendition, the content, version and chapters and sections of the SCORM package, what the JATS tab writes (the chapter as a JATS article or the book in BITS) and whether it shows the XML or the XML drawn as a page, the Canvas magnification, fit and facing pages, the type size and columns of the HTML and EPUB readers, the Folio pointer mode, view and magnifying glass, the print preview, the fit marks drawn over composed pages, pinned toolbars, large touch targets, and the guides drawn on the pages (baseline grid, character grid, loose-line highlight, pages in negative). Answers with the view as it stands afterwards, the status of the viewer on screen included (its page, what it is writing, an EPUB\'s contents and warnings, the videos of its pages). sandbox_go_to_page turns the pages; sandbox_run_viewer presses a viewer\'s buttons (regenerate, print, download, check a PDF for print, play a video).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -165,6 +167,8 @@ export function viewTools(host: SandboxToolHost): WebMcpTool[] {
         scormLayout: { type: 'string', enum: ['fixed', 'reflowable'], description: 'The SCORM package\'s content: the printed pages, or text that reflows.' },
         scormVersion: { type: 'string', enum: ['1.2', '2004'], description: 'The SCORM data model of the package: 1.2 (every LMS) or 2004 4th edition.' },
         scormPick: { type: 'array', items: { type: 'string' }, description: 'SCORM: the ids of the tree nodes (chapters and headings, the status\'s contents[].href) the package takes, each one whole; every other node is left out. A chapter or section ticked whole is one SCO.' },
+        jatsScope: { type: 'string', enum: ['chapter', 'book'], description: 'JATS: the open chapter written as a JATS article (with the article metadata of the book\'s first chapter), or the whole book in BITS XML.' },
+        jatsView: { type: 'string', enum: ['xml', 'rendered'], description: 'JATS: the highlighted XML, or the XML drawn as a page close to how PubMed Central shows an article.' },
         zoom: { type: 'number', minimum: 0.25, maximum: 4, description: 'Canvas: magnification (1 = 100%). Turns the fit off unless fit is given too.' },
         fit: { type: 'string', enum: ['width', 'height', 'none'], description: 'Canvas: fit the page to the width or height of the viewer.' },
         pages: { type: 'string', enum: ['single', 'spread'], description: 'Canvas: one page per row, or facing pages.' },

@@ -358,6 +358,7 @@ Sandboxでは次のように扱います。
 
 - **本文**パネルのヘッダーにある<strong>論文メタデータ…</strong>は、作業中の章のフロントマターにある`article`ブロックをフォームで編集します。誌名、号とページ、DOI、日付、ライセンス、著作権、キーワード、抄録、著者（ORCID iDは入力中に検査され、メール、責任著者、所属、CRediTの役割も設定できます）、ROR IDを持つ所属、研究資金です。すべての項目が有効になるまで<strong>保存</strong>はできず、保存すると`article:`ブロックだけを書き戻し、1回の取り消しで元に戻せます。フロントマターにYAMLのエラーがある間はフォームを開けません。
 - **本**パネルにある本の⋯メニューの<strong>JATS を書き出す…</strong>は、本文と最初の章の論文メタデータから本を書き出します。版、タグセット、JATS バージョン、プロファイル（なし、PMC、SciELO）、数式、参考文献、図と、出力を選びます。出力はJATS XML（`.xml`ファイル、または図を含む`.zip`）、PDFを含むPMCパッケージ、MECAパッケージ、Crossref登録用XMLのいずれかです。Crossref登録には論文のDOIが必要で、登録者名とメール、登録機関、論文ページのURLを入力します。これらは本ごとに記憶されます。<strong>確認して作成</strong>は[検査](#検査)を実行し、警告をグループ別（XML の構造、論文メタデータ、PMC のルール、SciELO のルール、図と表、参考文献、数式）に一覧します。<strong>ダウンロード</strong>は別の操作で、警告があってもダウンロードできます。PMCでは、<strong>元の形式のまま</strong>の図はPNGで送られます。
+- PDF、HTML、EPUBの隣にある<strong>JATSタブ</strong>は、書いている間、開いている章をJATS XMLで表示します。色分けしたXMLでも、PubMed Centralの論文表示に近い形でも見られ、検査の問題はその行へのリンクになります。学術誌の論文では、同じ問題が検査パネルの<strong>JATS XML</strong>グループにも並びます。[Sandbox：JATSタブ](/ja/docs/sandbox-previews#jatsタブ)を参照してください。
 
 エージェントは`sandbox_export`に`format: "jats"`を渡して同じことができます（[WebMCP](/ja/docs/webmcp)を参照）。
 

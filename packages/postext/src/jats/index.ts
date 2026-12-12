@@ -5,6 +5,9 @@
 
 export { jatsDocument } from './document.js';
 export { jatsChecks } from './checks/checks.js';
+/** The checks' XML reader, for a page that shows a JATS or BITS file
+ *  (the Sandbox's JATS tab, #2006): elements, attributes and text. */
+export { parseXml, pathOf, type XmlElement, type XmlNode } from './checks/dom.js';
 export { jatsDoctype, type JatsDoctype } from './doctype.js';
 export { jatsPackage, type JatsPackageKind, type JatsPackageOptions } from './package/package.js';
 export { crossrefDeposit, type CrossrefDepositOptions } from './crossref/deposit.js';

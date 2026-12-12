@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox : les aperçus',
   sidebarTitle: 'Aperçus',
-  description: 'Découvrez les six onglets de la zone d’aperçu du Sandbox — Canvas, PDF, Folio, HTML, EPUB 3 et SCORM —, leurs réglages interactifs et la façon dont ils restituent une même mise en page.',
+  description: 'Découvrez les sept onglets de la zone d’aperçu du Sandbox — Canvas, PDF, Folio, HTML, EPUB 3, SCORM et JATS —, leurs réglages interactifs et la façon dont ils restituent une même mise en page.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
   order: 50,
   parent: 'sandbox',
-  plainSummary: "Cette page vous guide dans la partie droite du Sandbox, où votre livre prend forme en direct. Cinq onglets restituent exactement la même composition sous cinq angles complémentaires : aperçu pixel par pixel, fichier PDF prêt à imprimer, livre relié en 3D, lecteur web et livre numérique EPUB. Un sixième onglet assemble un paquet SCORM à partir des chapitres choisis, prêt à être importé dans une plateforme de formation. Passer d’un onglet à l’autre ne relance jamais la mise en page, car tous s’appuient sur le même calcul. Vous trouverez ici le rôle de chaque vue et les contrôles qu’elle met à votre portée.",
+  plainSummary: "Cette page vous guide dans la partie droite du Sandbox, où votre livre prend forme en direct. Cinq onglets restituent exactement la même composition sous cinq angles complémentaires : aperçu pixel par pixel, fichier PDF prêt à imprimer, livre relié en 3D, lecteur web et livre numérique EPUB. Un sixième onglet assemble un paquet SCORM à partir des chapitres choisis, prêt à être importé dans une plateforme de formation. Passer d’un onglet à l’autre ne relance jamais la mise en page, car tous s’appuient sur le même calcul. Vous trouverez ici le rôle de chaque vue et les contrôles qu’elle met à votre portée. Un septième onglet montre le chapitre ouvert en XML JATS, le format dans lequel les revues reçoivent les articles, avec les problèmes qu’un dépôt relèverait.",
 };
 
 # Sandbox : les aperçus
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Zone d’aperçu principale
 
-La partie droite de l’interface donne vie à votre document en temps réel. Six onglets se succèdent en haut de la zone d’aperçu, un par format de sortie : **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3** et **SCORM** (ce dernier génère, à partir du contenu de l’EPUB, un paquet destiné aux plateformes d’apprentissage en ligne).
+La partie droite de l’interface donne vie à votre document en temps réel. Sept onglets se succèdent en haut de la zone d’aperçu, un par format de sortie : **Canvas**, **PDF**, **Folio**, **HTML**, **EPUB 3**, **SCORM** (qui génère, à partir du contenu de l’EPUB, un paquet destiné aux plateformes d’apprentissage en ligne) et **JATS** (le chapitre ouvert en XML JATS pour les revues, écrit à partir du texte et non de la mise en page ; voir [Onglet JATS](#onglet-jats)).
 
 Quel que soit l’onglet ouvert, le moteur ne relance pas la composition lorsque vous passez d’une vue à l’autre : un unique arbre visuel (VDT) alimente l’ensemble des moteurs de rendu, ce qui garantit une cohérence totale entre l’épreuve d’écran, le PDF et les formats numériques. Notez que l’onglet **Folio** n’apparaît que si votre navigateur prend en charge WebGL2 et que l’écran dépasse la taille d’un téléphone (voir [Onglet Folio](#onglet-folio)).
 
@@ -175,3 +175,14 @@ L’onglet **SCORM** génère avec le paquet npm `postext-scorm` une archive zip
 - **Expérience dans le LMS.** Chaque SCO s’ouvre dans une visionneuse épurée affichant un document à la fois, son propre sommaire et les commandes `←` / `→` pour naviguer. Les exercices transmettent leurs résultats selon les règles détaillées dans [Exercices dans un paquet SCORM](/fr/docs/exercises#exercices-dans-un-paquet-scorm), en appliquant le nombre maximal de tentatives défini sous **Maquette → Exercices → Évaluation**. Ouvert localement hors d’un LMS, le cours reste consultable et conserve les réponses dans le navigateur.
 
 Consultez [Paquets SCORM](/fr/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm) pour produire cette même archive depuis votre propre code.
+
+### Onglet JATS
+
+L’onglet **JATS** montre le chapitre ouvert en XML JATS, le jeu de balises dans lequel les revues et PubMed Central reçoivent les articles (*depuis postext 1.131*). Le XML est écrit à partir du Markdown du chapitre et de la clé `article` de son en-tête YAML, et non des pages mises en page : il n’attend donc pas la mise en page, et il est réécrit environ une seconde après que vous avez cessé de taper. Il reprend les choix du dernier **Exporter en JATS…** du livre (jeu de balises, version, profil, mathématiques, références et figures) : l’onglet montre le fichier qu’écrit l’export. L’onglet fait partie du lien permanent (`view=jats`).
+
+- **Chapitre ou livre.** À gauche de la barre d’onglets, **Chapitre** écrit le chapitre ouvert sous forme d’article ; un chapitre qui suit le premier reprend les métadonnées d’article du premier chapitre du livre. **Livre (BITS)** écrit le livre entier en XML BITS, comme **Exporter en BITS…**. Le choix est conservé d’une visite à l’autre.
+- **XML ou Lecture.** **XML** affiche le fichier coloré et en lecture seule : vous pouvez le parcourir, le sélectionner, le copier et replier des éléments depuis la marge. **Lecture** dessine le même XML sous forme de page proche de celle que PubMed Central affiche pour un article : la ligne de la revue, le titre, les auteurs avec le numéro de leur affiliation, les affiliations, le résumé et les mots-clés, les sections avec leurs figures, tableaux et formules, les notes et les références. Un renvoi du texte mène à sa cible. Le bouton de copie place le XML dans le presse-papiers et celui d’actualisation le réécrit aussitôt.
+- **Problèmes.** Sous le fichier, une liste donne ce qu’ont trouvé l’écriture et les [vérifications](/fr/docs/journal-articles#vérifications), chacun avec la ligne dont il provient. En choisir un ouvre le panneau Texte à cette ligne : celle qui cite une figure ou une source, le titre d’une section ou le champ de l’en-tête YAML (l’`orcid:` d’un auteur, une affiliation, l’ISSN de la revue).
+- **Dans le panneau Vérifications.** Quand le livre est un article de revue (l’en-tête YAML de son premier chapitre a une clé `article`), les mêmes problèmes, pour l’article entier tel que l’écrit **Exporter en JATS…**, figurent dans le panneau Vérifications sous **XML JATS**, quel que soit l’onglet ouvert. Un problème des métadonnées de l’article elles-mêmes (un ORCID iD à la clé de contrôle fausse, un DOI mal formé) n’est listé qu’une fois, avec les autres avertissements de contenu, à sa ligne de l’en-tête YAML.
+- **Sur un téléphone.** L’onglet est le sixième de la barre sous le logo (un téléphone ne propose pas le Folio), et le choix entre chapitre et livre s’affiche sous forme d’icônes.
+- **Agents.** `sandbox_view` accepte `viewer: "jats"`, `jatsScope` (`chapter` ou `book`) et `jatsView` (`xml` ou `rendered`) ; l’état de la visionneuse liste les avertissements du fichier, et `sandbox_run_viewer` avec `regenerate` le réécrit.

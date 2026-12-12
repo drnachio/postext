@@ -196,6 +196,50 @@ export interface SandboxLabels {
   scormError: string;
   /** Where the results go. */
   scormLms: string;
+  /** The JATS tab (#2006). */
+  jats: string;
+  /** What the JATS abbreviation stands for. */
+  abbrJats: string;
+  /** Accessible name of the JATS tab’s switch: the open chapter as an article, or the whole book in BITS. */
+  jatsScope: string;
+  /** The open chapter, written as a JATS article. */
+  jatsScopeChapter: string;
+  /** Tooltip of the chapter choice on the JATS tab. */
+  jatsScopeChapterHint: string;
+  /** The whole book, written in BITS. */
+  jatsScopeBook: string;
+  /** Tooltip of the book choice on the JATS tab. */
+  jatsScopeBookHint: string;
+  /** Accessible name of the JATS pane’s switch between the XML and its rendered view. */
+  jatsView: string;
+  /** The XML, highlighted. */
+  jatsViewXml: string;
+  /** The XML drawn as a page, the way a repository shows it. */
+  jatsViewRendered: string;
+  /** Under the rendered view: what it is. */
+  jatsRenderedNote: string;
+  /** Accessible name of the read-only XML on the JATS tab. */
+  jatsXmlLabel: string;
+  /** Status while the JATS tab writes the XML. */
+  jatsWriting: string;
+  /** The XML could not be written (`__error__`: why). */
+  jatsError: string;
+  /** Heading of the JATS tab’s list of problems (`__count__`). */
+  jatsProblems: string;
+  /** Button that copies the XML. */
+  jatsCopy: string;
+  /** Announced once the XML is copied. */
+  jatsCopied: string;
+  /** Heading of the abstract in the rendered view, when the XML gives none. */
+  jatsAbstract: string;
+  /** Heading of the reference list in the rendered view, when the XML gives none. */
+  jatsReferences: string;
+  /** Heading of the notes in the rendered view. */
+  jatsNotes: string;
+  /** Checks panel: the group of the JATS writer’s warnings and its checks’. */
+  warningsGroupJats: string;
+  /** Where a JATS problem comes from: a field of the front matter. */
+  jatsFrontMatter: string;
   epubError: string;
   epubContents: string;
   epubWarnings: string;

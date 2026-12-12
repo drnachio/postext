@@ -225,6 +225,7 @@ function categoryLabel(category: WarningCategory, labels: SandboxLabels): string
     case 'contrast': return labels.contrastSection;
     case 'typesetting': return labels.warningsGroupTypesetting;
     case 'preflight': return labels.warningsGroupPreflight;
+    case 'jats': return labels.warningsGroupJats;
     case 'system': return labels.warningsGroupSystem;
   }
 }

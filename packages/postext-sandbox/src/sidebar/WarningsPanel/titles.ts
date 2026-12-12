@@ -70,6 +70,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsGlossaryTitle;
     case 'articleMetadata':
       return labels.warningsArticleMetadataTitle;
+    case 'jatsCheck':
+      return payload.message;
     case 'condition':
       return isVariableWarning(payload) ? labels.warningsVariableTitle : labels.warningsConditionTitle;
     case 'headerFooterUnknownPlaceholder':
