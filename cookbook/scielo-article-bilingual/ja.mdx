@@ -1,0 +1,115 @@
+---
+title: "SciELO 向けにポルトガル語の題名と抄録を添えたスペイン語論文"
+summary: "スペイン語の農学論文。タイトルブロックは原題の下にポルトガル語の題名を刷り、二つの抄録をそれぞれ枠に収め、JATS は SciELO のプロファイルで書き出して検査します。"
+plain: "塩水の中のキヌアの種についてのスペイン語の短い論文を、中南米の学術誌のように組みます。題名と要旨はポルトガル語でも載ります。同じテキストが SciELO の図書館に納める XML ファイルになり、ページが SciELO の規則で検査します。"
+description: "article.translations、:::abstract{lang=pt}、trans-abstract、SciELO プロファイルの jatsDocument と jatsChecks。"
+question: "SciELO 向けに翻訳した題名と抄録を加えるには？"
+aliases: ["SciELO", "翻訳抄録", "trans-abstract", "trans-title-group", "二言語論文", "xml:lang", "ポルトガル語抄録"]
+---
+
+## できあがり
+
+塩の下でのキヌアの発芽を扱うスペイン語の短い農学論文の2ページ。判型は 210 × 280 mm、2段組です。スペイン語の題名の下にタイトルブロックがポルトガル語の題名を刷り、抄録はスペイン語とポルトガル語で2回、どちらも版面幅の枠に入ります。ページの上には SciELO のプロファイルで書き出した JATS 1.4 の XML。通った検査、プロファイルなしで書いた XML が同じ検査で落ちた項目、`xml:lang` を持つ要素の一覧、ポルトガル語の部分に印をつけた `<front>` が並びます。英語版は同じ論文を英語で組みます。翻訳とプロファイルは[学術誌の論文と JATS](/ja/docs/journal-articles)で説明しています。
+
+## 作り方
+
+### 1 · フロントマターに翻訳を書く
+
+論文の言語は `lang` に、翻訳した題名とキーワードは言語ごとに `translations` の下に書きます。
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+ポルトガル語の抄録は Markdown に `lang=pt` の抄録として書き、`translations.pt.abstract` の代わりになります。各抄録の中の callout が枠を描き、callout の中の段落スタイルが書体を決めます。
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+`article` の項目は[論文のフロントマター](/ja/docs/journal-articles#論文のフロントマター)にあります。
+
+### 2 · 翻訳した題名を刷る
+
+<Excerpt region="title" />
+
+`article.translations` を刷るプレースホルダーはないので、H1 がポルトガル語の題名を属性としても持ち、`{attr.pt}` がそれを `{titleText}` の下に斜体で刷ります。誌名から日付まで、ブロックのほかの部分はフロントマターから来ます。
+
+### 3 · 二つの抄録を枠に入れる
+
+<Excerpt region="abstracts" />
+
+callout スタイルはどれも版面幅にわたり、ラベルを枠の見出しとして刷ります。Resumen はデザインの言葉を `t()` で訳したもの、ポルトガル語の枠は Resumo です。段落スタイルが抄録をサンセリフ、左揃え、1行目の字下げなしで組みます。
+
+### 4 · SciELO のプロファイルで JATS を書く
+
+<Excerpt region="answer" />
+
+`scielo` プロファイルは所属の書き方を変えます。刷られたとおりの行を `institution content-type="original"` に書き、続けて機関、部局、都市、ISO コード付きの国を書きます。プロファイルなしでは同じ XML が所属ごとに SciELO の規則を二つ破り、パネルがそれを並べます。
+
+### 5 · XML の中の翻訳を見つける
+
+<Excerpt region="translations" />
+
+`DOMParser` が XML を要素として読み戻します。ポルトガル語の題名は `trans-title-group` に、抄録は `trans-abstract` に、キーワードは2つ目の `kwd-group` に入り、どれも `xml:lang="pt"` を持ちます。論文自体の言語はルートの `<article xml:lang="es">` にあります。
+
+### 6 · 検査と front を見せる
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` は共通の規則と SciELO 独自の規則を当てます。空のリストなら、ファイルは SciELO Publishing Schema に渡せます。規則は[検査](/ja/docs/journal-articles#検査)にあります。
+
+## アレンジ
+
+### 3つ目の言語
+
+英語の題名とキーワードをポルトガル語の隣に置き、英語の抄録は `:::abstract{lang=en}` で書きます。
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central に出す
+
+同じ論文を PubMed Central 向けに書くには、プロファイルだけを変えます。
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+レシピ [Nº 240](/ja/cookbook/pmc-ready-article) が PMC の受け取るパッケージを作ります。
+
+## よくあるつまずき
+
+- callout のスタイルは `type=` で選びます。`:::callout` の `style=` 属性は警告なしに無視され、枠は最初のスタイルになります。
+- 国は `BR` のような ISO コードで書きます。Brasil のように別の言語の国名で書くと XML にコードが入らず、SciELO の検査に落ちます。
+- `:::abstract` の中の見出しは JATS で抄録の `sec` になります。抄録は段落だけで書きます。

@@ -1,0 +1,115 @@
+---
+title: "Título e resumo em português para a SciELO"
+summary: "Um artigo de agronomia em espanhol que imprime título e resumo em português, com o JATS escrito e verificado com o perfil da SciELO."
+plain: "Um artigo curto em espanhol sobre sementes de quinoa em água salgada, com título e resumo também em português, composto como uma revista latino-americana e verificado com as regras da SciELO."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group e trans-abstract no JATS, jatsDocument com profile 'scielo' e jatsChecks(xml, 'scielo')."
+question: "Como adiciono um título e um resumo traduzidos para a SciELO?"
+aliases: ["SciELO", "resumo traduzido", "trans-abstract", "trans-title-group", "artigo bilíngue", "xml:lang", "resumo em português"]
+---
+
+## O que você vai compor
+
+As duas páginas de um artigo curto de agronomia em espanhol sobre a germinação da quinoa com sal, numa página de 210 × 280 mm em duas colunas. Sob o título em espanhol, o bloco de título imprime o português, e o resumo aparece duas vezes, em espanhol e em português, cada um num quadro na largura da página. Acima das páginas, o XML JATS 1.4 escrito com o perfil da SciELO: as verificações em que passa, as mesmas verificações falhando no XML escrito sem o perfil, cada elemento que leva `xml:lang` e o `<front>` com as partes em português marcadas. A edição em inglês compõe o mesmo artigo em inglês. As traduções e o perfil estão descritos em [Artigos de revista e JATS](/pt/docs/journal-articles).
+
+## Preparo
+
+### 1 · Escreva as traduções no front matter
+
+O idioma do artigo vai em `lang`, e cada título e lista de palavras-chave traduzidos, sob `translations`, por idioma:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+O resumo em português é escrito no Markdown, como um resumo com `lang=pt`, e toma o lugar de `translations.pt.abstract`. O callout dentro de cada resumo desenha o quadro, e o estilo de parágrafo dentro do callout define a letra:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+Os campos de `article` estão em [O front matter do artigo](/pt/docs/journal-articles#o-front-matter-do-artigo).
+
+### 2 · Imprima o título traduzido
+
+<Excerpt region="title" />
+
+Nenhum marcador imprime `article.translations`, então o H1 leva também o título em português como atributo, e `{attr.pt}` o imprime em itálico sob `{titleText}`. O resto do bloco, da revista às datas, vem do front matter.
+
+### 3 · Ponha os dois resumos em quadros
+
+<Excerpt region="abstracts" />
+
+Cada estilo de callout ocupa a largura da página e imprime o rótulo como título do quadro: Resumen, das palavras do design traduzidas com `t()`, e Resumo no quadro em português. O estilo de parágrafo compõe os resumos na sem serifa, alinhados à esquerda e sem recuo na primeira linha.
+
+### 4 · Escreva o JATS com o perfil da SciELO
+
+<Excerpt region="answer" />
+
+O perfil `scielo` muda a forma de escrever cada afiliação: a linha como é impressa em `institution content-type="original"`, depois a organização, o departamento, a cidade e o país com o código ISO. Sem o perfil, o mesmo XML falha em duas regras da SciELO por afiliação, e o painel as lista.
+
+### 5 · Encontre as traduções no XML
+
+<Excerpt region="translations" />
+
+`DOMParser` lê o XML de volta como elementos. O título em português vai para `trans-title-group`, o resumo para `trans-abstract` e as palavras-chave para um segundo `kwd-group`, cada um com `xml:lang="pt"`; o idioma do artigo fica na raiz, `<article xml:lang="es">`.
+
+### 6 · Mostre as verificações e o front
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` aplica as regras gerais e as da SciELO; uma lista vazia quer dizer que o arquivo está pronto para o SciELO Publishing Schema. As regras estão em [Verificações](/pt/docs/journal-articles#verificações).
+
+## Variações
+
+### Um terceiro idioma
+
+Um título e palavras-chave em inglês vão ao lado dos portugueses, e um resumo em inglês como `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central no lugar
+
+O mesmo artigo escrito para a PubMed Central só muda o perfil:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+A receita [Nº 240](/pt/cookbook/pmc-ready-article) monta o pacote que a PMC recebe.
+
+## Erros comuns
+
+- O estilo de um callout é escolhido com `type=`. Um atributo `style=` em `:::callout` é ignorado sem aviso, e o quadro fica com o primeiro estilo.
+- O país é um código ISO como `BR`. Um país escrito pelo nome em outro idioma, como Brasil, chega ao XML sem o código, e a verificação da SciELO falha.
+- Um título dentro de `:::abstract` vira uma `sec` do resumo no JATS. Escreva o resumo só com parágrafos.

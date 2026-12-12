@@ -1,0 +1,115 @@
+---
+title: "Португальское заглавие и аннотация для SciELO"
+summary: "Испанская агрономическая статья с заглавием и аннотацией по-португальски и JATS, записанным и проверенным по профилю SciELO."
+plain: "Короткая испанская статья о семенах киноа в солёной воде, с заглавием и аннотацией ещё и по-португальски, свёрстанная как латиноамериканский журнал и проверенная по правилам SciELO."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group и trans-abstract в JATS, jatsDocument с profile 'scielo' и jatsChecks(xml, 'scielo')."
+question: "Как добавить переведённое заглавие и аннотацию для SciELO?"
+aliases: ["SciELO", "переведённая аннотация", "trans-abstract", "trans-title-group", "двуязычная статья", "xml:lang", "аннотация на португальском"]
+---
+
+## Что получится
+
+Две страницы короткой агрономической статьи на испанском о прорастании киноа при засолении, формат 210 × 280 мм, две колонки. Под испанским заглавием титульный блок печатает португальское, а аннотация идёт дважды, по-испански и по-португальски, каждая в плашке на всю ширину. Над страницами — XML JATS 1.4, записанный по профилю SciELO: проверки, которые он проходит, те же проверки, проваленные на XML без профиля, каждый элемент с `xml:lang` и `<front>` с выделенными португальскими частями. Английская версия набирает ту же статью по-английски. Переводы и профиль описаны в разделе [«Журнальные статьи и JATS»](/ru/docs/journal-articles).
+
+## Порядок работы
+
+### 1 · Запишите переводы во frontmatter
+
+Язык статьи указывается в `lang`, а каждое переведённое заглавие и список ключевых слов — в `translations`, по языкам:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+Португальская аннотация пишется в Markdown, как аннотация с `lang=pt`, и заменяет `translations.pt.abstract`. Callout внутри каждой аннотации рисует плашку, а стиль абзаца внутри callout задаёт шрифт:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+Поля `article` перечислены в разделе [«Метаданные статьи»](/ru/docs/journal-articles#метаданные-статьи).
+
+### 2 · Напечатайте переведённое заглавие
+
+<Excerpt region="title" />
+
+Ни один плейсхолдер не печатает `article.translations`, поэтому H1 несёт португальское заглавие ещё и как атрибут, а `{attr.pt}` печатает его курсивом под `{titleText}`. Всё остальное в блоке, от журнала до дат, берётся из frontmatter.
+
+### 3 · Поместите обе аннотации в плашки
+
+<Excerpt region="abstracts" />
+
+Каждый стиль callout занимает всю ширину и печатает свою подпись как заголовок плашки: Resumen — из слов дизайна, переведённых через `t()`, и Resumo в португальской плашке. Стиль абзаца набирает аннотации гротеском, флагом и без абзацного отступа в первой строке.
+
+### 4 · Запишите JATS по профилю SciELO
+
+<Excerpt region="answer" />
+
+Профиль `scielo` меняет запись каждой аффилиации: строка в напечатанном виде в `institution content-type="original"`, затем организация, подразделение, город и страна с кодом ISO. Без профиля тот же XML нарушает два правила SciELO на каждую аффилиацию, и панель их перечисляет.
+
+### 5 · Найдите переводы в XML
+
+<Excerpt region="translations" />
+
+`DOMParser` читает XML обратно в элементы. Португальское заглавие попадает в `trans-title-group`, аннотация — в `trans-abstract`, список слов — во второй `kwd-group`, каждый с `xml:lang="pt"`; язык самой статьи стоит на корне, `<article xml:lang="es">`.
+
+### 6 · Покажите проверки и front
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` применяет общие правила и правила SciELO; пустой список означает, что файл готов для SciELO Publishing Schema. Правила описаны в разделе [«Проверки»](/ru/docs/journal-articles#проверки).
+
+## Варианты
+
+### Третий язык
+
+Заглавие и термины по-английски ставятся рядом с португальскими, а английская аннотация пишется как `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central вместо SciELO
+
+Для PubMed Central та же статья меняет только профиль:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+Рецепт [Nº 240](/ru/cookbook/pmc-ready-article) собирает пакет, который принимает PMC.
+
+## Частые ошибки
+
+- Стиль callout выбирается атрибутом `type=`. Атрибут `style=` у `:::callout` молча игнорируется, и плашка получает первый стиль.
+- Страна — это код ISO, например `BR`. Страна, записанная названием на другом языке, например Brasil, попадает в XML без кода, и проверка SciELO не проходит.
+- Заголовок внутри `:::abstract` превращается в JATS в `sec` аннотации. Пишите аннотацию простыми абзацами.

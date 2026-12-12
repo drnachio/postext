@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "journal-article-full-metadata",
-  "sourceHash": "b6c08b75c954b594c8a5e49674572f7de3bfe63c3abfeec618091764eae76733",
+  "sourceHash": "187044ab649601784805cb8ba28e0398d845031623d3d1d8c7554dcbb44512fe",
   "engine": {
-    "postext": "1.126.0",
+    "postext": "1.128.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T12:48:33.279Z",
+  "capturedAt": "2026-12-12T19:33:04.969Z",
   "variants": {
     "en": {
-      "hash8": "9e67c7a4",
-      "vdtHash": "4de74ae4d3508272ef65efc76404b4e6b8c3d310",
+      "hash8": "726e9c90",
+      "vdtHash": "0e2c8f3ca772c32cb9c594f9e16951390585619d",
       "timings": {
-        "importMs": 22048,
-        "fontsMs": 1545,
-        "buildMs": 294,
-        "totalMs": 26087,
+        "importMs": 611,
+        "fontsMs": 1721,
+        "buildMs": 271,
+        "totalMs": 3320,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Libre Franklin@tnum"
         ],
         "pages": 3,
-        "ownLines": 161
+        "ownLines": 159
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120070,
+          "bytes": 120064,
           "alt": "Opening page 77: Morning temperature and the first foraging flights of bumblebees on an upland meadow."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 101934,
+          "bytes": 101940,
           "alt": "Page 78: METHODS."
         },
         {
@@ -99,12 +99,12 @@
       },
       "sandbox": {
         "file": "journal-article-full-metadata.postext",
-        "bytes": 25314,
+        "bytes": 25316,
         "chapters": [
           {
             "pages": 3,
-            "hash": "9fe52b257fd25fe5",
-            "lines": "f1347cc518382f03"
+            "hash": "1760266046bbe6f4",
+            "lines": "467ddf53fe5b4d57"
           }
         ]
       },
@@ -376,6 +376,11 @@
             "detail": "the hero is 11.6 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -389,13 +394,13 @@
       }
     },
     "es": {
-      "hash8": "f3ef8cde",
+      "hash8": "2335e1ea",
       "vdtHash": "2a93f658ea29f03ed51fa91018f23b73a491bc81",
       "timings": {
-        "importMs": 22050,
-        "fontsMs": 1579,
-        "buildMs": 305,
-        "totalMs": 26088,
+        "importMs": 608,
+        "fontsMs": 1705,
+        "buildMs": 288,
+        "totalMs": 3321,
         "builds": 1
       },
       "specimen": {
@@ -417,7 +422,7 @@
           "Libre Franklin@tnum"
         ],
         "pages": 4,
-        "ownLines": 161
+        "ownLines": 159
       },
       "pages": [
         {
@@ -493,7 +498,7 @@
       },
       "sandbox": {
         "file": "journal-article-full-metadata.postext",
-        "bytes": 25844,
+        "bytes": 25848,
         "chapters": [
           {
             "pages": 4,

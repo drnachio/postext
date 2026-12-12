@@ -56,6 +56,8 @@ The verso head prints the citation line and the recto head the journal, on body 
 
 `jatsDocument` reads the same Markdown, resources and config. The front matter becomes `<front>`: journal and article metadata, contributors with their ORCID iDs, history dates, permissions and funding. The abstract and the back-matter parts go where JATS keeps them, each formula is written as MathML with its TeX beside it, Table 1 becomes a `table-wrap`, and each reference from the BibTeX an `element-citation` beside its printed APA form.
 
+Since postext 1.128 Table 1 counts through the article with no resource type to change: the `article` key turns the built-in figure and table numbering from by chapter (*Table 1.1*) to through the document, in the caption and in the JATS `label`. See [Figure, table and equation numbers](/en/docs/journal-articles#figure-table-and-equation-numbers).
+
 ### 5 · Show the XML and its checks
 
 <Excerpt region="panel" />

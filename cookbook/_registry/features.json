@@ -35246,5 +35246,358 @@
         "typography.quotes"
       ]
     }
+  },
+  "article-translations": {
+    "label": {
+      "en": "Translated title and abstract",
+      "es": "Título y resumen traducidos",
+      "ca": "Títol i resum traduïts",
+      "zh": "译文标题与摘要",
+      "ar": "العنوان والملخص المترجمان",
+      "ja": "翻訳されたタイトルと要旨",
+      "pt": "Título e resumo traduzidos",
+      "fr": "Titre et résumé traduits",
+      "de": "Übersetzter Titel und Abstract",
+      "it": "Titolo e riassunto tradotti",
+      "el": "Μεταφρασμένος τίτλος και περίληψη",
+      "ru": "Переведённые заглавие и аннотация"
+    },
+    "definition": {
+      "en": "The translations key of the article front matter (title and keywords by language) and :::abstract{lang=…} blocks, written to JATS as trans-title-group, trans-abstract and a kwd-group with xml:lang, as SciELO and other multilingual journals ask.",
+      "es": "La clave translations del frontmatter del artículo (título y palabras clave por idioma) y los bloques :::abstract{lang=…}, que el JATS escribe como trans-title-group, trans-abstract y un kwd-group con xml:lang, como piden SciELO y otras revistas multilingües.",
+      "ca": "La clau translations del frontmatter de l'article (títol i paraules clau per llengua) i els blocs :::abstract{lang=…}, que el JATS escriu com a trans-title-group, trans-abstract i un kwd-group amb xml:lang, com demanen SciELO i altres revistes multilingües.",
+      "zh": "论文前置元数据中的 translations 键（按语言给出标题和关键词）以及 :::abstract{lang=…} 块，在 JATS 中写成 trans-title-group、trans-abstract 和带 xml:lang 的 kwd-group，符合 SciELO 等多语种期刊的要求。",
+      "ar": "مفتاح translations في البيانات التمهيدية للمقالة (العنوان والكلمات المفتاحية لكل لغة) وكتل :::abstract{lang=…}، تُكتب في JATS على هيئة trans-title-group وtrans-abstract وkwd-group بسمة xml:lang، كما تطلب SciELO وغيرها من المجلات متعددة اللغات.",
+      "ja": "論文のフロントマターの translations キー（言語ごとのタイトルとキーワード）と :::abstract{lang=…} ブロック。JATS では trans-title-group、trans-abstract、xml:lang 付きの kwd-group として書き出され、SciELO などの多言語誌の求めに沿う。",
+      "pt": "A chave translations do front matter do artigo (título e palavras-chave por idioma) e os blocos :::abstract{lang=…}, que o JATS escreve como trans-title-group, trans-abstract e um kwd-group com xml:lang, como pedem o SciELO e outras revistas multilíngues.",
+      "fr": "La clé translations de l’en-tête de l’article (titre et mots-clés par langue) et les blocs :::abstract{lang=…}, écrits en JATS comme trans-title-group, trans-abstract et un kwd-group avec xml:lang, comme le demandent SciELO et d’autres revues multilingues.",
+      "de": "Der Schlüssel translations im Artikel-Frontmatter (Titel und Schlagwörter je Sprache) und :::abstract{lang=…}-Blöcke, im JATS als trans-title-group, trans-abstract und kwd-group mit xml:lang geschrieben, wie SciELO und andere mehrsprachige Zeitschriften es verlangen.",
+      "it": "La chiave translations del front matter dell’articolo (titolo e parole chiave per lingua) e i blocchi :::abstract{lang=…}, scritti in JATS come trans-title-group, trans-abstract e un kwd-group con xml:lang, come chiedono SciELO e altre riviste multilingui.",
+      "el": "Το κλειδί translations στα μεταδεδομένα του άρθρου (τίτλος και λέξεις-κλειδιά ανά γλώσσα) και τα μπλοκ :::abstract{lang=…}, που γράφονται στο JATS ως trans-title-group, trans-abstract και kwd-group με xml:lang, όπως ζητούν το SciELO και άλλα πολύγλωσσα περιοδικά.",
+      "ru": "Ключ translations в метаданных статьи (заглавие и ключевые слова по языкам) и блоки :::abstract{lang=…}, которые JATS записывает как trans-title-group, trans-abstract и kwd-group с xml:lang, как требуют SciELO и другие многоязычные журналы."
+    },
+    "aliases": {
+      "en": [
+        "trans-title",
+        "trans-abstract",
+        "translated abstract",
+        "bilingual article",
+        "abstract in two languages",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "es": [
+        "trans-title",
+        "trans-abstract",
+        "resumen traducido",
+        "artículo bilingüe",
+        "resumen en dos idiomas",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "ca": [
+        "trans-title",
+        "trans-abstract",
+        "resum traduït",
+        "article bilingüe",
+        "resum en dues llengües",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "zh": [
+        "trans-title",
+        "trans-abstract",
+        "译文摘要",
+        "双语论文",
+        "双语摘要",
+        "SciELO",
+        "xml:lang",
+        "外文标题"
+      ],
+      "ar": [
+        "trans-title",
+        "trans-abstract",
+        "ملخص مترجم",
+        "مقالة ثنائية اللغة",
+        "ملخص بلغتين",
+        "SciELO",
+        "xml:lang",
+        "عنوان مترجم"
+      ],
+      "ja": [
+        "trans-title",
+        "trans-abstract",
+        "翻訳要旨",
+        "二言語の論文",
+        "英文要旨",
+        "SciELO",
+        "xml:lang",
+        "欧文タイトル"
+      ],
+      "pt": [
+        "trans-title",
+        "trans-abstract",
+        "resumo traduzido",
+        "artigo bilíngue",
+        "resumo em dois idiomas",
+        "SciELO",
+        "xml:lang",
+        "Resumen"
+      ],
+      "fr": [
+        "trans-title",
+        "trans-abstract",
+        "résumé traduit",
+        "article bilingue",
+        "résumé en deux langues",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "de": [
+        "trans-title",
+        "trans-abstract",
+        "übersetztes Abstract",
+        "zweisprachiger Artikel",
+        "Zusammenfassung in zwei Sprachen",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "it": [
+        "trans-title",
+        "trans-abstract",
+        "riassunto tradotto",
+        "articolo bilingue",
+        "riassunto in due lingue",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "el": [
+        "trans-title",
+        "trans-abstract",
+        "μεταφρασμένη περίληψη",
+        "δίγλωσσο άρθρο",
+        "περίληψη σε δύο γλώσσες",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ],
+      "ru": [
+        "trans-title",
+        "trans-abstract",
+        "переведённая аннотация",
+        "двуязычная статья",
+        "аннотация на двух языках",
+        "SciELO",
+        "xml:lang",
+        "Resumo"
+      ]
+    },
+    "group": "structure",
+    "docs": {
+      "slug": "journal-articles",
+      "heading": {
+        "en": "The article front matter",
+        "es": "El frontmatter del artículo",
+        "ca": "El frontmatter de l'article",
+        "zh": "论文前置元数据",
+        "ar": "البيانات التمهيدية للمقالة",
+        "ja": "論文のフロントマター",
+        "pt": "O front matter do artigo",
+        "fr": "L’en-tête de l’article",
+        "de": "Das Artikel-Frontmatter",
+        "it": "Il front matter dell’articolo",
+        "el": "Τα μεταδεδομένα του άρθρου",
+        "ru": "Метаданные статьи"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "^\\s+translations:\\s*$",
+        "^:::abstract\\{[^}]*\\blang="
+      ]
+    }
+  },
+  "crossref-deposit": {
+    "label": {
+      "en": "Crossref deposit",
+      "es": "Depósito en Crossref",
+      "ca": "Dipòsit a Crossref",
+      "zh": "Crossref 登记文件",
+      "ar": "إيداع Crossref",
+      "ja": "Crossref 登録ファイル",
+      "pt": "Depósito no Crossref",
+      "fr": "Dépôt Crossref",
+      "de": "Crossref-Hinterlegung",
+      "it": "Deposito Crossref",
+      "el": "Κατάθεση στο Crossref",
+      "ru": "Депонирование в Crossref"
+    },
+    "definition": {
+      "en": "crossrefDeposit writes the Crossref deposit XML (schema 5.3.1) that registers an article's DOI, from its article metadata: journal, issue, titles, authors with ORCID iDs, abstract, dates, pages, funding, licence, landing page and references. Postext writes the file; the upload is yours.",
+      "es": "crossrefDeposit escribe el XML de depósito en Crossref (esquema 5.3.1) que registra el DOI de un artículo, desde sus metadatos: revista, número, títulos, autores con ORCID, resumen, fechas, páginas, financiación, licencia, página de destino y referencias. Postext escribe el archivo; el envío es tuyo.",
+      "ca": "crossrefDeposit escriu l'XML de dipòsit a Crossref (esquema 5.3.1) que registra el DOI d'un article, a partir de les metadades: revista, número, títols, autors amb ORCID, resum, dates, pàgines, finançament, llicència, pàgina de destinació i referències. Postext escriu el fitxer; l'enviament és cosa teva.",
+      "zh": "crossrefDeposit 依据论文元数据写出登记其 DOI 的 Crossref 登记 XML（schema 5.3.1）：期刊、期次、标题、带 ORCID 的作者、摘要、日期、页码、资助、许可、落地页和参考文献。Postext 只写文件，上传由你完成。",
+      "ar": "يكتب crossrefDeposit ملف XML لإيداع Crossref (المخطط 5.3.1) الذي يسجّل DOI المقالة، من بياناتها الوصفية: المجلة والعدد والعناوين والمؤلفون بمعرّفات ORCID والملخص والتواريخ والصفحات والتمويل والترخيص وصفحة الهبوط والمراجع. يكتب Postext الملف، والرفع عليك.",
+      "ja": "crossrefDeposit は論文のメタデータから、その DOI を登録する Crossref 登録 XML（スキーマ 5.3.1）を書き出す。誌名、号、タイトル、ORCID 付きの著者、要旨、日付、ページ、助成、ライセンス、ランディングページ、参考文献。Postext はファイルを書くだけで、送信は利用者が行う。",
+      "pt": "crossrefDeposit escreve o XML de depósito no Crossref (esquema 5.3.1) que registra o DOI de um artigo, a partir dos metadados: revista, número, títulos, autores com ORCID, resumo, datas, páginas, financiamento, licença, página de destino e referências. O Postext escreve o arquivo; o envio é seu.",
+      "fr": "crossrefDeposit écrit le XML de dépôt Crossref (schéma 5.3.1) qui enregistre le DOI d’un article, à partir de ses métadonnées : revue, numéro, titres, auteurs avec ORCID, résumé, dates, pages, financement, licence, page d’atterrissage et références. Postext écrit le fichier ; l’envoi vous revient.",
+      "de": "crossrefDeposit schreibt aus den Artikel-Metadaten das Crossref-Hinterlegungs-XML (Schema 5.3.1), das die DOI eines Artikels registriert: Zeitschrift, Heft, Titel, Autoren mit ORCID, Abstract, Daten, Seiten, Förderung, Lizenz, Zielseite und Literatur. Postext schreibt die Datei; hochladen müssen Sie sie selbst.",
+      "it": "crossrefDeposit scrive l’XML di deposito Crossref (schema 5.3.1) che registra il DOI di un articolo, dai suoi metadati: rivista, fascicolo, titoli, autori con ORCID, riassunto, date, pagine, finanziamenti, licenza, pagina di destinazione e riferimenti. Postext scrive il file; l’invio spetta a te.",
+      "el": "Το crossrefDeposit γράφει το XML κατάθεσης στο Crossref (σχήμα 5.3.1) που καταχωρίζει το DOI ενός άρθρου, από τα μεταδεδομένα του: περιοδικό, τεύχος, τίτλοι, συγγραφείς με ORCID, περίληψη, ημερομηνίες, σελίδες, χρηματοδότηση, άδεια, σελίδα προορισμού και αναφορές. Το Postext γράφει το αρχείο· την αποστολή την κάνετε εσείς.",
+      "ru": "crossrefDeposit записывает по метаданным статьи XML депонирования в Crossref (схема 5.3.1), который регистрирует её DOI: журнал, выпуск, заглавия, авторы с ORCID, аннотация, даты, страницы, финансирование, лицензия, целевая страница и список литературы. Postext пишет файл, отправляете его вы."
+    },
+    "aliases": {
+      "en": [
+        "Crossref",
+        "DOI registration",
+        "deposit XML",
+        "doi_batch",
+        "register DOIs",
+        "journal issue DOIs",
+        "OJS",
+        "metadata deposit"
+      ],
+      "es": [
+        "Crossref",
+        "registro de DOI",
+        "XML de depósito",
+        "doi_batch",
+        "registrar DOI",
+        "DOI de un número",
+        "OJS",
+        "depósito de metadatos"
+      ],
+      "ca": [
+        "Crossref",
+        "registre de DOI",
+        "XML de dipòsit",
+        "doi_batch",
+        "registrar DOI",
+        "DOI d'un número",
+        "OJS",
+        "dipòsit de metadades"
+      ],
+      "zh": [
+        "Crossref",
+        "DOI 注册",
+        "登记 XML",
+        "doi_batch",
+        "注册 DOI",
+        "一期的 DOI",
+        "OJS",
+        "元数据登记"
+      ],
+      "ar": [
+        "Crossref",
+        "تسجيل DOI",
+        "XML الإيداع",
+        "doi_batch",
+        "تسجيل معرّفات DOI",
+        "معرّفات DOI لعدد",
+        "OJS",
+        "إيداع البيانات الوصفية"
+      ],
+      "ja": [
+        "Crossref",
+        "DOI 登録",
+        "登録 XML",
+        "doi_batch",
+        "DOI を登録",
+        "号の DOI",
+        "OJS",
+        "メタデータ登録"
+      ],
+      "pt": [
+        "Crossref",
+        "registro de DOI",
+        "XML de depósito",
+        "doi_batch",
+        "registrar DOI",
+        "DOI de um número",
+        "OJS",
+        "depósito de metadados"
+      ],
+      "fr": [
+        "Crossref",
+        "enregistrement de DOI",
+        "XML de dépôt",
+        "doi_batch",
+        "enregistrer des DOI",
+        "DOI d’un numéro",
+        "OJS",
+        "dépôt de métadonnées"
+      ],
+      "de": [
+        "Crossref",
+        "DOI-Registrierung",
+        "Hinterlegungs-XML",
+        "doi_batch",
+        "DOIs registrieren",
+        "DOIs eines Hefts",
+        "OJS",
+        "Metadaten-Hinterlegung"
+      ],
+      "it": [
+        "Crossref",
+        "registrazione DOI",
+        "XML di deposito",
+        "doi_batch",
+        "registrare DOI",
+        "DOI di un fascicolo",
+        "OJS",
+        "deposito dei metadati"
+      ],
+      "el": [
+        "Crossref",
+        "καταχώριση DOI",
+        "XML κατάθεσης",
+        "doi_batch",
+        "καταχώριση DOI τεύχους",
+        "DOI τεύχους",
+        "OJS",
+        "κατάθεση μεταδεδομένων"
+      ],
+      "ru": [
+        "Crossref",
+        "регистрация DOI",
+        "XML депонирования",
+        "doi_batch",
+        "зарегистрировать DOI",
+        "DOI выпуска",
+        "OJS",
+        "депонирование метаданных"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "journal-articles",
+      "heading": {
+        "en": "Packages and the Crossref deposit",
+        "es": "Paquetes y el depósito en Crossref",
+        "ca": "Paquets i el dipòsit a Crossref",
+        "zh": "打包与Crossref登记",
+        "ar": "الحزم وإيداع Crossref",
+        "ja": "パッケージとCrossrefへの登録",
+        "pt": "Pacotes e o depósito no Crossref",
+        "fr": "Paquets et dépôt Crossref",
+        "de": "Pakete und die Crossref-Hinterlegung",
+        "it": "Pacchetti e deposito Crossref",
+        "el": "Πακέτα και η κατάθεση στο Crossref",
+        "ru": "Пакеты и депонирование в Crossref"
+      }
+    },
+    "research": [],
+    "detect": {
+      "api": [
+        "crossrefDeposit"
+      ]
+    }
   }
 }

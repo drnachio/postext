@@ -1,0 +1,80 @@
+---
+title: "Galeradas JATS y PDF para un número de OJS"
+summary: "Tres notas de investigación de un número de revista, cada una en su página y escrita como galerada JATS y galerada PDF, con un depósito Crossref para el número."
+plain: "Tres notas breves de historia de un número de una revista, de una página cada una. Para cada nota la página prepara los dos archivos que una revista en Open Journal Systems ofrece a sus lectores, y un archivo que registra los tres DOI."
+description: "jatsDocument, renderToPdf y crossrefDeposit para cada artículo de un número, nombres de galerada desde los metadatos y un depósito por número."
+question: "¿Cómo preparo las galeradas JATS y PDF de un número de OJS?"
+aliases: ["OJS", "Open Journal Systems", "galerada", "galeradas", "depósito en Crossref", "registro de DOI", "número de revista"]
+---
+
+## Lo que vas a componer
+
+Tres notas de investigación de una página del mismo número de una revista de patrimonio industrial, en una página de 170 × 240 mm, cada una abierta con el bloque de la revista y numerada desde su primera página, 41, 42 y 43. Sobre las páginas, el escritorio con el que trabaja quien edita una revista en Open Journal Systems: para cada nota su galerada XML JATS y su galerada PDF, con sus nombres de archivo, sus tamaños y un enlace para descargar cada una, y un archivo de depósito en Crossref que registra los tres DOI. El escritor de JATS y el depósito se describen en [Artículos de revista y JATS](/es/docs/journal-articles).
+
+## Elaboración
+
+### 1 · Da a cada nota su frontmatter
+
+Cada nota es su propio archivo Markdown con su propia clave `article`; la revista, el volumen y el número se repiten, y cambian la primera página y el DOI:
+
+```yaml
+article:
+  journal: { title: "Southern Industrial Heritage Notes", abbrev: "South Ind Herit Notes",
+             issn: { electronic: "3051-8601" }, ids: { publisher-id: "sihn" } }
+  volume: "7"
+  issue: "2"
+  fpage: "42"
+  doi: "10.5555/sihn.2026.042"
+  dates: { received: "2026-01-12", accepted: "2026-04-02", published: "2026-06-30" }
+```
+
+Los campos están en [El frontmatter del artículo](/es/docs/journal-articles#el-frontmatter-del-artículo).
+
+### 2 · Abre cada nota con el bloque de la revista
+
+<Excerpt region="opener" />
+
+`{citation}` imprime la revista abreviada, el volumen, el número y la primera página; `{doiUrl}`, al pie, enlaza el DOI. El mismo diseño sirve a las tres notas.
+
+### 3 · Prepara las dos galeradas de cada nota
+
+<Excerpt region="answer" />
+
+`jatsDocument` lee el frontmatter de la nota antes de componerla, así que la primera página y los nombres de archivo salen de `result.article`. OJS enumera las galeradas bajo cada artículo por su etiqueta; los archivos llevan el nombre de la revista, el volumen, el número y la primera página, `sihn-7-2-042.xml` y `sihn-7-2-042.pdf`.
+
+### 4 · Escribe un depósito para el número
+
+<Excerpt region="deposit" />
+
+`crossrefDeposit` escribe el depósito de un artículo: un `doi_batch` con la revista, el número y el artículo. Crossref admite varios `journal_article` bajo un mismo `journal_issue`, así que el archivo del número conserva el primer depósito y añade los artículos de los otros dos. El identificador del lote y la fecha son fijos, de modo que el mismo número da el mismo archivo. Las opciones están en [Paquetes y el depósito en Crossref](/es/docs/journal-articles#paquetes-y-el-depósito-en-crossref).
+
+### 5 · Enumera los archivos en el escritorio
+
+<Excerpt region="desk" />
+
+Cada fila es un archivo: su tipo, su nombre, su tamaño y un enlace que lo descarga. El tamaño es la longitud de los bytes que guarda la página, el XML codificado en UTF-8 y el PDF tal como lo devolvió `renderToPdf`.
+
+## Variantes
+
+### Un paquete por nota
+
+`jatsPackage` reúne el XML y el PDF de una nota en un ZIP, para un repositorio que recibe un paquete en lugar de archivos sueltos:
+
+```js
+import { jatsPackage } from 'https://esm.sh/postext/jats';
+const zip = jatsPackage(result, { kind: 'pmc', name, pdf }); // name.xml + name.pdf
+```
+
+### Las páginas de la propia revista
+
+El depósito apunta cada DOI a la página donde los lectores encuentran el artículo. En una revista real es la página del artículo en OJS:
+
+```js
+resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
+```
+
+## Errores frecuentes
+
+- El DOI debe llevar a una página que exista cuando Crossref lea el depósito. Registra los DOI después de publicar el número en OJS, no antes.
+- `page.pageNumbering.startAt` no sigue a `article.fpage`. Lee la primera página del resultado JATS, como aquí, o los folios empiezan en 1.
+- Una nota sin `lpage` imprime solo su primera página en la cita; con un `lpage` igual al `fpage`, imprime 41–41.

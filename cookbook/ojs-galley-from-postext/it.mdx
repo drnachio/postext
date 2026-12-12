@@ -1,0 +1,80 @@
+---
+title: "Bozze JATS e PDF per un fascicolo OJS"
+summary: "Tre note di ricerca di un fascicolo di rivista, ciascuna sulla sua pagina e scritta come bozza JATS e bozza PDF, con un deposito Crossref per il fascicolo."
+plain: "Tre brevi note di storia dello stesso fascicolo di una rivista, di una pagina ciascuna. Per ogni nota la pagina prepara i due file che una rivista su Open Journal Systems offre ai lettori, e un file che registra i tre DOI."
+description: "jatsDocument, renderToPdf e crossrefDeposit per ogni articolo di un fascicolo, nomi dei file dai metadati e un deposito per fascicolo."
+question: "Come preparo le bozze JATS e PDF di un fascicolo OJS?"
+aliases: ["OJS", "Open Journal Systems", "bozza", "galley", "deposito Crossref", "registrazione DOI", "fascicolo di rivista"]
+---
+
+## Che cosa comporrai
+
+Tre note di ricerca di una pagina dello stesso fascicolo di una rivista di patrimonio industriale, su una pagina di 170 × 240 mm, ciascuna aperta dal blocco della rivista e numerata dalla sua prima pagina, 41, 42 e 43. Sopra le pagine, la scrivania di chi cura una rivista su Open Journal Systems: per ogni nota la bozza XML JATS e la bozza PDF, con nomi di file, dimensioni e un link per scaricare ciascuna, e un file di deposito Crossref che registra i tre DOI. La scrittura JATS e il deposito sono descritti in [Articoli di rivista e JATS](/it/docs/journal-articles).
+
+## Preparazione
+
+### 1 · Dai a ogni nota il suo front matter
+
+Ogni nota è un file Markdown a sé con la sua chiave `article`; rivista, volume e fascicolo si ripetono, cambiano la prima pagina e il DOI:
+
+```yaml
+article:
+  journal: { title: "Southern Industrial Heritage Notes", abbrev: "South Ind Herit Notes",
+             issn: { electronic: "3051-8601" }, ids: { publisher-id: "sihn" } }
+  volume: "7"
+  issue: "2"
+  fpage: "42"
+  doi: "10.5555/sihn.2026.042"
+  dates: { received: "2026-01-12", accepted: "2026-04-02", published: "2026-06-30" }
+```
+
+I campi sono in [Il front matter dell’articolo](/it/docs/journal-articles#il-front-matter-dellarticolo).
+
+### 2 · Apri ogni nota con il blocco della rivista
+
+<Excerpt region="opener" />
+
+`{citation}` stampa la rivista abbreviata, il volume, il fascicolo e la prima pagina; `{doiUrl}`, a piè di pagina, rimanda al DOI. Lo stesso design serve le tre note.
+
+### 3 · Prepara le due bozze di ogni nota
+
+<Excerpt region="answer" />
+
+`jatsDocument` legge il front matter della nota prima di impaginarla, quindi la prima pagina e i nomi dei file vengono da `result.article`. OJS elenca le bozze sotto ogni articolo per etichetta; i file prendono il nome di rivista, volume, fascicolo e prima pagina, `sihn-7-2-042.xml` e `sihn-7-2-042.pdf`.
+
+### 4 · Scrivi un deposito per il fascicolo
+
+<Excerpt region="deposit" />
+
+`crossrefDeposit` scrive il deposito di un articolo: un `doi_batch` con la rivista, il fascicolo e l’articolo. Crossref accetta più `journal_article` sotto lo stesso `journal_issue`, quindi il file del fascicolo tiene il primo deposito e aggiunge gli articoli degli altri due. Identificativo del lotto e data sono fissi, così lo stesso fascicolo dà lo stesso file. Le opzioni sono in [Pacchetti e deposito Crossref](/it/docs/journal-articles#pacchetti-e-deposito-crossref).
+
+### 5 · Elenca i file sulla scrivania
+
+<Excerpt region="desk" />
+
+Ogni riga è un file: il tipo, il nome, la dimensione e un link che lo scarica. La dimensione è la lunghezza dei byte che la pagina conserva, l’XML codificato in UTF-8 e il PDF come l’ha restituito `renderToPdf`.
+
+## Varianti
+
+### Un pacchetto per nota
+
+`jatsPackage` riunisce XML e PDF di una nota in uno ZIP, per un archivio che riceve un pacchetto invece di file sciolti:
+
+```js
+import { jatsPackage } from 'https://esm.sh/postext/jats';
+const zip = jatsPackage(result, { kind: 'pmc', name, pdf }); // name.xml + name.pdf
+```
+
+### Le pagine della rivista stessa
+
+Il deposito punta ogni DOI alla pagina dove i lettori trovano l’articolo. In una rivista vera è la pagina dell’articolo in OJS:
+
+```js
+resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
+```
+
+## Errori frequenti
+
+- Il DOI deve portare a una pagina che esiste quando Crossref legge il deposito. Registra i DOI dopo aver pubblicato il fascicolo in OJS, non prima.
+- `page.pageNumbering.startAt` non segue `article.fpage`. Leggi la prima pagina dal risultato JATS, come qui, o la numerazione parte da 1.
+- Una nota senza `lpage` stampa solo la prima pagina nella citazione; con un `lpage` uguale al `fpage` stampa 41–41.

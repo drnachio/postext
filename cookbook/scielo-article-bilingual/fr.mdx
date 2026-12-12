@@ -1,0 +1,115 @@
+---
+title: "Titre et résumé en portugais pour SciELO"
+summary: "Un article d’agronomie en espagnol qui imprime son titre et son résumé en portugais, avec le JATS écrit et vérifié selon le profil SciELO."
+plain: "Un court article en espagnol sur des graines de quinoa dans l’eau salée, avec titre et résumé aussi en portugais, mis en page comme une revue latino-américaine et vérifié selon les règles de SciELO."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group et trans-abstract dans le JATS, jatsDocument avec profile 'scielo' et jatsChecks(xml, 'scielo')."
+question: "Comment ajouter un titre et un résumé traduits pour SciELO ?"
+aliases: ["SciELO", "résumé traduit", "trans-abstract", "trans-title-group", "article bilingue", "xml:lang", "résumé en portugais"]
+---
+
+## Ce que vous allez composer
+
+Les deux pages d’un court article d’agronomie en espagnol sur la germination du quinoa sous le sel, sur une page de 210 × 280 mm à deux colonnes. Sous le titre espagnol, le bloc de titre imprime le titre portugais, et le résumé paraît deux fois, en espagnol et en portugais, chacun dans un encadré sur toute la largeur. Au-dessus des pages, le XML JATS 1.4 écrit selon le profil SciELO : les vérifications qu’il passe, les mêmes vérifications en échec sur le XML écrit sans le profil, chaque élément qui porte `xml:lang` et le `<front>` avec les parties portugaises signalées. L’édition anglaise compose le même article en anglais. Les traductions et le profil sont décrits dans [Articles de revue et JATS](/fr/docs/journal-articles).
+
+## Préparation
+
+### 1 · Écrire les traductions dans l’en-tête
+
+La langue de l’article va dans `lang`, et chaque titre et liste de mots-clés traduits sous `translations`, par langue :
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+Le résumé portugais s’écrit dans le Markdown, comme un résumé avec `lang=pt` ; il prend la place de `translations.pt.abstract`. Le callout à l’intérieur de chaque résumé dessine l’encadré, et le style de paragraphe à l’intérieur du callout en fixe le caractère :
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+Les champs d’`article` sont détaillés dans [L’en-tête de l’article](/fr/docs/journal-articles#len-tête-de-larticle).
+
+### 2 · Imprimer le titre traduit
+
+<Excerpt region="title" />
+
+Aucun repère n’imprime `article.translations` : le H1 porte donc aussi le titre portugais en attribut, et `{attr.pt}` l’imprime en italique sous `{titleText}`. Tout le reste du bloc, de la revue aux dates, vient de l’en-tête.
+
+### 3 · Encadrer les deux résumés
+
+<Excerpt region="abstracts" />
+
+Chaque style de callout couvre la largeur de la page et imprime son intitulé comme titre de l’encadré : Resumen, tiré des mots du design traduits avec `t()`, et Resumo pour l’encadré portugais. Le style de paragraphe compose les résumés dans la linéale, en drapeau et sans retrait sur leur première ligne.
+
+### 4 · Écrire le JATS selon le profil SciELO
+
+<Excerpt region="answer" />
+
+Le profil `scielo` change la façon d’écrire chaque affiliation : la ligne telle qu’elle est imprimée dans `institution content-type="original"`, puis l’organisme, le département, la ville et le pays avec son code ISO. Sans le profil, le même XML échoue à deux règles de SciELO par affiliation, et le panneau les liste.
+
+### 5 · Retrouver les traductions dans le XML
+
+<Excerpt region="translations" />
+
+`DOMParser` relit le XML en éléments. Le titre portugais va dans `trans-title-group`, le résumé dans `trans-abstract` et les mots-clés dans un second `kwd-group`, chacun avec `xml:lang="pt"` ; la langue de l’article est sur la racine, `<article xml:lang="es">`.
+
+### 6 · Afficher les vérifications et le front
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` applique les règles générales et celles de SciELO ; une liste vide signifie que le fichier est prêt pour le SciELO Publishing Schema. Les règles sont décrites dans [Vérifications](/fr/docs/journal-articles#vérifications).
+
+## Variantes
+
+### Une troisième langue
+
+Un titre et des mots-clés anglais se placent à côté des portugais, et un résumé anglais s’écrit `:::abstract{lang=en}` :
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central à la place
+
+Le même article écrit pour PubMed Central ne change que le profil :
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+La recette [Nº 240](/fr/cookbook/pmc-ready-article) prépare le paquet que reçoit PMC.
+
+## Erreurs fréquentes
+
+- Le style d’un callout se choisit avec `type=`. Un attribut `style=` sur `:::callout` est ignoré sans avertissement, et l’encadré prend le premier style.
+- Le pays est un code ISO comme `BR`. Un pays écrit par son nom dans une autre langue, comme Brasil, arrive dans le XML sans son code, et la vérification SciELO échoue.
+- Un titre dans `:::abstract` devient une `sec` du résumé dans le JATS. Écrivez le résumé en simples paragraphes.

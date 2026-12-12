@@ -56,6 +56,8 @@ El titolet parell imprimeix la línia de cita i el senar la revista, només a le
 
 `jatsDocument` llegeix el mateix Markdown, els recursos i la configuració. El frontmatter es converteix en `<front>`: metadades de la revista i de l'article, autors amb el seu ORCID, dates de l'historial, permisos i finançament. El resum i les parts finals van on les guarda JATS, cada fórmula s'escriu en MathML amb el seu TeX al costat, la taula 1 es converteix en un `table-wrap` i cada referència del BibTeX en un `element-citation` al costat de la seva forma impresa en APA.
 
+Des de postext 1.128 la taula 1 es numera al llarg de l'article sense tocar cap tipus de recurs: la clau `article` canvia la numeració predeterminada de figures i taules de per capítol (*Taula 1.1*) a seguida en tot el document, al peu i al `label` del JATS. Consulta [Números de figures, taules i equacions](/ca/docs/journal-articles#números-de-figures-taules-i-equacions).
+
 ### 5 · Mostra l'XML i les comprovacions
 
 <Excerpt region="panel" />
