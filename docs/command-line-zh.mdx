@@ -154,12 +154,16 @@ postext image my-book.postext --page 1 -o cover.png
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 `pdf` 默认遵循图书自身配置的 PDF 与印刷参数（见[PDF生成](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)和[印刷输出](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)），你也可以通过下列选项在单次运行时临时覆盖它们：
 
 - `--pdfx none|x1a|x4`：指定交付印厂的 PDF/X 规范标准。
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`：PDF/A 归档标准，优先于书中的 `pdfGeneration.conformance`（见[归档PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。可与 `--pdfx` 和 `--pdfua` 组合。第 3 部分和 4f 会附带 `pdfGeneration.archive.attach` 指定的内容：各章的 Markdown、配置以及表格的 CSV。
+- `--pdfua none|1`：声明 PDF/UA-1，文件会因此添加标签。
+- `--validate`：用本地的 veraPDF 检查写出的 PDF，每个 PDF/A 或 PDF/UA 目标检查一次。每条未通过的规则都报告为 `verapdf.*` 错误，`--json` 输出中同样如此。PATH 中找不到 `verapdf` 时会给出提示并继续。
 - `--profile NAME|FILE`：指定输出 ICC 色彩特性文件，既可用内置名称（如 `fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26` 等），也可传入本地 `.icc` 文件路径。
 - `--color-space rgb|cmyk|grayscale`：指定输出色彩空间。
 - `--accessible` / `--no-accessible`：开启或关闭供屏幕阅读器使用的 PDF/UA 标签结构。

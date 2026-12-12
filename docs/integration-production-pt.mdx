@@ -284,6 +284,18 @@ Checklist rápido antes do lançamento:
 
 Lembre-se de que o `postext-pdf` gera PDFs marcados para PDF/UA-1 por padrão (controlado por `accessible` em `renderToPdf`, `pdfGeneration.accessible` na configuração ou `--accessible` / `--no-accessible` na linha de comando), oferecendo uma versão textual pronta para acompanhar o visualizador.
 
+## Arquivamento
+
+Quando o PDF é a cópia que precisa ser guardada (o depósito de uma tese, uma peça processual, um relatório anual para o acervo), declare PDF/A em `pdfGeneration.conformance` (veja [PDF para arquivamento (PDF/A)](/pt/docs/configuration-pdf-output#pdf-para-arquivamento-pdfa)). Um alvo PDF/A se combina com PDF/UA-1 e com um padrão PDF/X, então uma única configuração gera um único arquivo para a gráfica, para o acervo e para as tecnologias assistivas. PDF/A-3 e PDF/A-4f podem levar o Markdown dos capítulos, a configuração e as tabelas em CSV.
+
+Em um pipeline, valide o arquivo antes que ele saia:
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+Com `--validate`, as regras em que o veraPDF reprova o arquivo voltam como erros `verapdf.*`, de modo que uma verificação com falha interrompe o job quando o código de saída do comando é conferido. Defina `pdfGeneration.archive.onConflict` como `'error'`, e a exportação para diante de qualquer coisa que o alvo proíba (scripts de formulário, anexos que uma parte não aceita) em vez de removê-la.
+
 ## Idiomas e direções de escrita
 
 **Rótulos.** Toda string anunciada pelo visualizador vem de `labels`, em inglês por padrão (`DEFAULT_LABELS`). Informe as traduções do seu sistema na criação do visualizador ou atualize-as depois via `setOptions({ labels })`. O rótulo `page` aceita `{n}`, `{count}` e `{label}` (o fólio impresso da página), ou uma função que recebe o objeto da página. Como o visualizador não define atributos `lang` nem `dir`, aplique `lang` no contêiner ou em um elemento ancestral no mesmo idioma dos rótulos para que o leitor de tela use a pronúncia correta.

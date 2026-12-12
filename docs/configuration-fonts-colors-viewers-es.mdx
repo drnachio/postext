@@ -511,6 +511,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Salida etiquetada orientada a PDF/UA (estructura lógica, textos alternativos, idioma).
   baselineGrid?: boolean;      // Incluye en el PDF la rejilla base configurada en `page.baselineGrid`.
   forms?: PdfFormsConfig;      // Formato numérico, moneda y tipografía para los campos de formulario.
+  conformance?: PdfConformance[]; // Normas PDF/A y PDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Qué pasa con lo que una norma prohíbe y qué adjunta una copia PDF/A-3.
 }
 ```
 
@@ -559,6 +561,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Define cómo formatean los números y qué tipografía usan los campos de formulario interactivos: <code>currency</code> (<code>€</code> por defecto), <code>currencyBefore</code> (<code>true</code> por defecto), <code>separatorStyle</code> (de <code>0</code> a <code>3</code>; por defecto se deduce del idioma del documento) y <code>font</code> (<code>'chip'</code> por defecto, <code>'helvetica'</code> o <code>&#123; family, weight?, style? &#125;</code>). La opción <code>forms</code> pasada a <code>renderToPdf</code> o al Canvas sobrescribe campo a campo estos ajustes. Solo influye en la representación de los campos, nunca en la maquetación. Véase <a href="/es/docs/configuration-pdf-output#campos-de-formulario">Campos de formulario</a>.</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Las normas que el archivo declara cumplir: un objetivo PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) y <code>'pdfua-1'</code>. Se combinan entre sí y con <code>print.standard</code>, de modo que un mismo archivo puede ser PDF/X-4, PDF/A-2b y PDF/UA-1. Un nivel <code>a</code> y <code>'pdfua-1'</code> etiquetan el archivo aunque <code>accessible</code> esté desactivado. Véase <a href="/es/docs/configuration-pdf-output#pdf-de-archivo-pdfa">PDF de archivo (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> elimina lo que una norma prohíbe (scripts de formulario, adjuntos que una parte no admite) y lo notifica con un aviso; <code>'error'</code> detiene la exportación e indica cada problema. <code>attach</code>: los archivos que lleva una copia PDF/A-3 o PDF/A-4f, cualquiera de <code>'source'</code> (el Markdown de los capítulos), <code>'config'</code> (la configuración tal como se escribió) y <code>'data'</code> (cada recurso de tabla en CSV).</td>
     </tr>
   </tbody>
 </table>

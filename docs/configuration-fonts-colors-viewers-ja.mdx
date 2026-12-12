@@ -485,6 +485,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // 構造ツリー・代替テキスト・言語を備えたPDF/UA準拠のタグ付きPDFを出力する
   baselineGrid?: boolean;      // `page.baselineGrid` のグリッドをPDFにも描画する
   forms?: PdfFormsConfig;      // フォームフィールドの通貨記号・区切り記号・書体
+  conformance?: PdfConformance[]; // PDF/AとPDF/UAの準拠目標：['pdfa-2u', 'pdfua-1']
+  archive?: PdfArchiveConfig;  // 規格が禁じる要素の扱いと、PDF/A-3の写しに添付するもの
 }
 ```
 
@@ -533,6 +535,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>インタラクティブなフォームフィールドの数値書式と書体を制御します。<code>currency</code>（既定は <code>€</code>）、<code>currencyBefore</code>（既定は <code>true</code>）、<code>separatorStyle</code>（<code>0</code>〜<code>3</code>、未指定時は文書の言語に従う）、<code>font</code>（既定の <code>'chip'</code>、<code>'helvetica'</code>、または <code>&#123; family, weight?, style? &#125;</code>）を指定できます。<code>renderToPdf</code> やCanvasに直接渡した <code>forms</code> オプションがフィールドごとに優先されます。出力専用のオプションであり、組版には影響しません。<a href="/ja/docs/configuration-pdf-output#フォームフィールド">フォームフィールド</a>を参照してください。</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>ファイルが準拠を宣言する規格です。PDF/Aの目標を1つ（<code>'pdfa-2b'</code>、<code>'pdfa-2u'</code>、<code>'pdfa-2a'</code>、<code>'pdfa-3b'</code>、<code>'pdfa-3u'</code>、<code>'pdfa-3a'</code>、<code>'pdfa-4'</code>、<code>'pdfa-4f'</code>）と <code>'pdfua-1'</code> を指定します。これらは互いに、また <code>print.standard</code> とも組み合わせられるため、1つのファイルをPDF/X-4かつPDF/A-2bかつPDF/UA-1にできます。レベル <code>a</code> と <code>'pdfua-1'</code> は、<code>accessible</code> がオフでもファイルにタグを付けます。<a href="/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa">アーカイブ用PDF（PDF/A）</a>を参照。</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>：<code>'fix'</code> は規格が禁じる要素（フォームのスクリプト、そのパートが受け付けない添付）を取り除き、警告として報告します。<code>'error'</code> は書き出しを止め、問題を1つずつ示します。<code>attach</code>：PDF/A-3またはPDF/A-4fの写しに添付するファイルで、<code>'source'</code>（各章のMarkdown）、<code>'config'</code>（書かれたままの設定）、<code>'data'</code>（表リソースごとのCSV）から選びます。</td>
     </tr>
   </tbody>
 </table>

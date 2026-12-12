@@ -136,7 +136,29 @@ export interface PdfFormFieldWarning {
   message: string;
 }
 
+/** What a conformance target (#1962) made the writer change or leave out. */
+export interface PdfConformanceWarning {
+  /** `pdfConformanceConflict`: `pdfGeneration.conformance` asked what no
+   *  file meets (see the config warning of the same name); `value` the
+   *  target, the writer keeps what the message says.
+   *  `pdfaFormScript`: PDF/A forbids JavaScript, so the format and
+   *  calculation scripts of `count` form fields were dropped (the fields
+   *  stay fillable; values are no longer formatted or summed).
+   *  `pdfaAttachmentSkipped`: the PDF/A part takes no attachments (2, 4),
+   *  so the files named were left out.
+   *  `pdfaAttachmentMissing`: `archive.attach` asked for files the host did
+   *  not hand over (`archiveSources`).
+   *  `pdfaPlacedPdf`: a placed PDF page is embedded as it is; PDF/A asks
+   *  the same of it (fonts embedded, no transparency in part 1), which the
+   *  writer does not check. */
+  kind: 'pdfConformanceConflict' | 'pdfaFormScript' | 'pdfaAttachmentSkipped' | 'pdfaAttachmentMissing' | 'pdfaPlacedPdf';
+  value?: string;
+  count?: number;
+  message: string;
+}
+
 export type PdfWarning =
+  | PdfConformanceWarning
   | PdfFormFieldWarning
   | PdfFontFallbackWarning
   | PdfMissingGlyphWarning

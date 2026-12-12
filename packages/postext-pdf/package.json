@@ -75,6 +75,7 @@
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "verapdf": "VERAPDF=1 vitest run codeBlocks composedRtlTagging dropCap hardBreaks inlineCaptionSide lineNumbers pdfaConformance sharedGlyphReadback splitInlineTable symbolFontFiles tabStops taskBox textWrap verseLines",
     "bench": "BENCH=1 vitest run __bench__",
     "prepublishOnly": "pnpm build"
   },

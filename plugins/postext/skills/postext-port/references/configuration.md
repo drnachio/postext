@@ -163,7 +163,7 @@ Conversion at `page.dpi` (default 300):
 | `htmlViewer` | HtmlViewerConfig | §21 | screen-only; `overrides` = partial config merged for HTML |
 | `canvasViewer` | `{ pageGap?, rowGap? }` | `24` / `24` | §21 Sandbox Canvas page spacing (≥ 1.43); `pageGap: 0` for art across the spine |
 | `composedViewerLeaf` | `{ width, height, margins? }` | — | host only (≥ 1.47): the Sandbox's HTML viewer lays composed pages on this print leaf, as `comics.viewerLeaf` does comic pages; **do not write in preset.json config** |
-| `pdfGeneration` | PdfGenerationConfig | §21 | outlines, tagging, colour space |
+| `pdfGeneration` | PdfGenerationConfig | §21 | outlines, tagging, colour space; PDF/A + PDF/UA conformance and attachments (≥ 1.124) |
 | `epubGeneration` | EpubGenerationConfig | §21 | EPUB only (≥ 1.115): pictures made lighter (`images`), weight report and KDP delivery fee (`delivery`); layout ignores it |
 | `print` | PrintConfig | §21 | PDF/X standard, ICC output profile, black (K-only, overprint, rich black), preflight (≥ 1.22); ink finishes and the die line (≥ 1.84) |
 | `dieCuts` | DieCutsConfig | — | §19i die-cuts (≥ 1.84): die `shapes`, `pages` that take them, rounded `corners`, a shaped `outline` |
@@ -3123,6 +3123,17 @@ Sandbox: the **Figures** field next to each style's typeface in the Design panel
 ## 21. Output / viewer / debug
 
 `pdfGeneration`: `{ outlines = true, forceColorSpace = false, colorSpace = 'cmyk'|'rgb'|'grayscale' ('cmyk'), accessible = true (tagged PDF/UA-1, lang = config.locale), baselineGrid = true (draw page.baselineGrid in the PDF) }`.
+
+Archival PDF (≥ 1.124, #1962): `pdfGeneration.conformance` lists the standards the file declares:
+one of `'pdfa-2b'|'pdfa-2u'|'pdfa-2a'|'pdfa-3b'|'pdfa-3u'|'pdfa-3a'|'pdfa-4'|'pdfa-4f'` and/or `'pdfua-1'`,
+combinable with `print.standard` (one file PDF/X-4 + PDF/A-2b + PDF/UA-1, one shared output profile).
+`pdfGeneration.archive`: `{ onConflict: 'fix'|'error' ('fix'), attach: ('source'|'config'|'data')[] }`;
+attachments only in parts 3 and 4f (Markdown as `Source`, config JSON, table resources as CSV `Data`).
+Choosing a level: ask which repository or deposit rule applies. Thesis offices and repositories mostly take
+2b or 2u, some 3; accessibility law adds `pdfua-1` (pair it with 2a or 2u). An archive copy of a print job is
+`print.standard: 'pdfx4'` plus `'pdfa-2b'`. PDF/A-4 is PDF 2.0, so not with PDF/UA-1 or PDF/X. PDF/A drops
+form scripts (fields stay fillable). Front matter `description`, `keywords`, `publisher`, `rights` and
+`identifier` go into the XMP. CLI: `--pdfa 2u --pdfua 1 --validate`.
 `renderToPdf` takes each setting from its own options, else from the first document's `pdfGeneration`
 (`colorSpace` only while `forceColorSpace` is on), else the defaults (bookmarks, tagged, RGB).
 

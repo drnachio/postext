@@ -486,6 +486,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
   forms?: PdfFormsConfig;      // Formularfelder: Währung, Trennzeichen, Schrift.
+  conformance?: PdfConformance[]; // PDF/A- und PDF/UA-Ziele: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Was mit Verbotenem geschieht und was eine PDF/A-3-Kopie anhängt.
 }
 ```
 
@@ -534,6 +536,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Steuert Zahlenformat und Schrift interaktiver Formularfelder: `currency` (Standard `€`), `currencyBefore` (Standard `true`), `separatorStyle` (`0` bis `3`, sonst nach Dokumentsprache) und `font` (`'chip'` als Standard, `'helvetica'` oder `{ family, weight?, style? }`). Direkte `forms`-Optionen an `renderToPdf` oder am Canvas überschreiben Feld für Feld. Reine Ausgabeoption ohne Einfluss auf den Umbruch. Siehe [Formularfelder](/de/docs/configuration-pdf-output#formularfelder).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Die Standards, deren Einhaltung die Datei erklärt: ein PDF/A-Ziel (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) und <code>'pdfua-1'</code>. Sie lassen sich untereinander und mit <code>print.standard</code> kombinieren, sodass eine Datei zugleich PDF/X-4, PDF/A-2b und PDF/UA-1 sein kann. Eine Stufe <code>a</code> und <code>'pdfua-1'</code> taggen die Datei auch dann, wenn <code>accessible</code> ausgeschaltet ist. Siehe <a href="/de/docs/configuration-pdf-output#archiv-pdf-pdfa">Archiv-PDF (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> entfernt, was ein Ziel verbietet (Formularskripte, Anhänge, die ein Teil nicht zulässt), und meldet es als Warnung; <code>'error'</code> bricht den Export ab und benennt jedes Problem. <code>attach</code>: die Dateien, die eine PDF/A-3- oder PDF/A-4f-Kopie mitführt, beliebig aus <code>'source'</code> (das Markdown der Kapitel), <code>'config'</code> (die Konfiguration, wie sie geschrieben ist) und <code>'data'</code> (jede Tabellenressource als CSV).</td>
     </tr>
   </tbody>
 </table>

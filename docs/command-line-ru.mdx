@@ -152,12 +152,16 @@ postext image my-book.postext --page 1 -o cover.png
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 Команда `pdf` опирается на настройки PDF и допечатной подготовки из проекта (см. [Создание PDF](/ru/docs/configuration-fonts-colors-viewers#создание-pdf-конфигурация) и [Подготовка к печати](/ru/docs/configuration-fonts-colors-viewers#подготовка-к-печати-конфигурация)), а флаги ниже позволяют переопределить их на один запуск:
 
 - `--pdfx none|x1a|x4`: стандарт PDF/X для офсетной или цифровой типографии.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: архивный стандарт PDF/A, важнее `pdfGeneration.conformance` книги (см. [Архивный PDF](/ru/docs/configuration-pdf-output#архивный-pdf-pdfa)). Сочетается с `--pdfx` и `--pdfua`. Части 3 и 4f прикладывают то, что указано в `pdfGeneration.archive.attach`: Markdown глав, конфигурацию и таблицы в CSV.
+- `--pdfua none|1`: заявляет PDF/UA-1, и файл размечается тегами.
+- `--validate`: проверяет записанный PDF локальным veraPDF, по разу для каждой цели PDF/A или PDF/UA. Каждое нарушенное правило выводится как ошибка `verapdf.*`, в том числе в `--json`. Если `verapdf` нет в PATH, команда сообщает об этом и продолжает работу.
 - `--profile NAME|FILE`: выходной цветовой профиль ICC — по встроенному имени (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` и другим профилям из настроек печати) либо путь к файлу `.icc`.
 - `--color-space rgb|cmyk|grayscale`: выходное цветовое пространство.
 - `--accessible` / `--no-accessible`: включает или отключает структуру тегов PDF/UA для программ экранного доступа.

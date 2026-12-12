@@ -284,6 +284,18 @@ Eine kurze Abnahme-Checkliste vor jedem Release:
 
 Übrigens: `postext-pdf` erzeugt standardmäßig getaggte PDF/UA-1-Dokumente (steuerbar über `accessible` bei `renderToPdf`, `pdfGeneration.accessible` in der Konfiguration sowie `--accessible` und `--no-accessible` in der CLI) – eine sofort einsetzbare Textfassung neben dem Betrachter.
 
+## Archivierung
+
+Ist das PDF die Fassung, die aufbewahrt werden muss (eine Dissertation zur Abgabe, ein Schriftsatz bei Gericht, ein Jahresbericht für das Archiv), erklären Sie PDF/A in `pdfGeneration.conformance` (siehe [Archiv-PDF (PDF/A)](/de/docs/configuration-pdf-output#archiv-pdf-pdfa)). Ein PDF/A-Ziel lässt sich mit PDF/UA-1 und einem PDF/X-Standard kombinieren, sodass eine Konfiguration eine einzige Datei für Druckerei, Archiv und assistive Technologien liefert. PDF/A-3 und PDF/A-4f können das Markdown der Kapitel, die Konfiguration und die Tabellen als CSV mitführen.
+
+Prüfen Sie die Datei in einer Pipeline, bevor sie hinausgeht:
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+Mit `--validate` kommen die von veraPDF beanstandeten Regeln als Fehler `verapdf.*` zurück, sodass eine fehlgeschlagene Prüfung den Job anhält, sofern der Exit-Code des Befehls ausgewertet wird. Setzen Sie `pdfGeneration.archive.onConflict` auf `'error'`, bricht der Export bei allem ab, was das Ziel verbietet (Formularskripte, Anhänge, die ein Teil nicht zulässt), statt es zu entfernen.
+
 ## Sprachen und Schreibrichtungen
 
 **Beschriftungen.** Jeder vom Betrachter angesagte Text stammt aus `labels`, standardmäßig auf Englisch (`DEFAULT_LABELS`). Übergeben Sie die gewünschte Sprache bereits beim Initialisieren oder jederzeit später über `setOptions({ labels })`. Das Muster für `page` akzeptiert `{n}`, `{count}` sowie `{label}` (die gedruckte Seitenzahl) oder eine Callback-Funktion für die jeweilige Seite. Da der Betrachter selbst weder `lang` noch `dir` setzt, ergänzen Sie ein zu Ihren Beschriftungen passendes `lang`-Attribut am Container oder einem Elternelement, damit Screenreader in der passenden Stimme vorlesen.

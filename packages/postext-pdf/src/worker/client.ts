@@ -219,7 +219,7 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
         for (const [, bytes] of [...resourceBytes, ...previewBytes]) {
           if (bytes.buffer instanceof ArrayBuffer) buffers.add(bytes.buffer);
         }
-        const { forms, pageNegative, outlines, colorSpace, accessible, baselineGrid, print, profileBaseUrl } = renderOptions;
+        const { forms, pageNegative, outlines, colorSpace, accessible, baselineGrid, print, profileBaseUrl, conformance, archiveSources } = renderOptions;
         // The profile is copied, like the HarfBuzz bytes below; a relative
         // base URL resolves against this page.
         const outputProfile = renderOptions.outputProfile?.slice();
@@ -237,6 +237,8 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
               pageNegative, outlines, colorSpace, accessible, baselineGrid,
               ...(forms ? { forms } : {}),
               ...(print ? { print } : {}),
+              ...(conformance ? { conformance } : {}),
+              ...(archiveSources ? { archiveSources } : {}),
               ...(outputProfile ? { outputProfile } : {}),
               ...(profileBase ? { profileBaseUrl: profileBase } : {}),
               ...(harfbuzzWasm ? { harfbuzzWasm } : {}),

@@ -480,6 +480,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Sortida etiquetada orientada a PDF/UA (arbre d'estructura, text alternatiu, llengua).
   baselineGrid?: boolean;      // Dibuixar també al PDF la retícula de base de `page.baselineGrid`.
   forms?: PdfFormsConfig;      // Camps de formulari: moneda, separadors, lletra.
+  conformance?: PdfConformance[]; // Normes PDF/A i PDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Què passa amb el que una norma prohibeix i què adjunta una còpia PDF/A-3.
 }
 ```
 
@@ -528,6 +530,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Controla el format numèric i la tipografia dels camps de formulari: `currency` (`€` per defecte), `currencyBefore` (`true` per defecte), `separatorStyle` (de `0` a `3`, o deduït de la llengua del document) i `font` (`'chip'` per defecte, `'helvetica'` o `{ family, weight?, style? }`). L'opció `forms` passada a `renderToPdf` o al canvas té prioritat camp a camp. No afecta mai la composició. Consulta [Camps de formulari](/ca/docs/configuration-pdf-output#camps-de-formulari).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Les normes que el fitxer declara complir: un objectiu PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) i <code>'pdfua-1'</code>. Es combinen entre si i amb <code>print.standard</code>, de manera que un mateix fitxer pot ser PDF/X-4, PDF/A-2b i PDF/UA-1. Un nivell <code>a</code> i <code>'pdfua-1'</code> etiqueten el fitxer encara que <code>accessible</code> estigui desactivat. Consulta <a href="/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa">PDF d'arxiu (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> treu el que una norma prohibeix (scripts de formulari, adjunts que una part no admet) i ho notifica amb un avís; <code>'error'</code> atura l'exportació i indica cada problema. <code>attach</code>: els fitxers que porta una còpia PDF/A-3 o PDF/A-4f, qualsevol de <code>'source'</code> (el Markdown dels capítols), <code>'config'</code> (la configuració tal com està escrita) i <code>'data'</code> (cada recurs de taula en CSV).</td>
     </tr>
   </tbody>
 </table>

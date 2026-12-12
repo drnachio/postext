@@ -1,0 +1,120 @@
+// The conformance targets of a render (#1962): read from the options and
+// the config before the pages (a level `a` or PDF/UA tags the file), and
+// written once everything else is.
+
+import type { PDFDocument } from 'pdf-lib';
+import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
+import { writeConformance, conformanceHeader, type ArchiveMeta } from '../../archive/pdfa.js';
+import { archiveAttachments, type ArchiveSources } from '../../archive/attachments.js';
+import type { PrintColorMode } from '../../print/colorMode.js';
+import { pdfxVersionString } from '../../print/pdfx.js';
+import { documentTitle, languageTag, metadataString } from './metadata.js';
+import type { PdfWarning } from './warnings.js';
+
+/** What the render declares, once the combinations are settled. */
+export interface RenderConformance {
+  targets: PdfConformanceTargets;
+  /** The file must be tagged. */
+  tagged: boolean;
+  onConflict: 'fix' | 'error';
+}
+
+const KEPT: Record<PdfConformanceProblem, string> = {
+  unknown: 'it names no standard and is left out',
+  twoPdfA: 'a file meets one PDF/A part: the first is kept',
+  pdfA4WithUa1: 'PDF/A-4 is PDF 2.0 and PDF/UA-1 at most PDF 1.7: PDF/A-4 is left out',
+  pdfA4WithPdfX: 'PDF/A-4 is PDF 2.0 and PDF/X an earlier version: PDF/A-4 is left out',
+  untagged: 'the file is tagged all the same',
+  attachNotAllowed: 'this PDF/A part takes no attachments: none is attached',
+};
+
+/** The targets of a render, with a warning (or, with `onConflict:
+ *  'error'`, a throw) for each combination no file meets. */
+export function renderConformance(
+  options: { conformance?: PdfConformance[]; accessible?: boolean },
+  first: VDTDocument,
+  print: ResolvedPrintConfig,
+  warn: (w: PdfWarning) => void,
+): RenderConformance {
+  const gen = first.config.pdfGeneration;
+  const asked = { ...gen, conformance: options.conformance ?? gen?.conformance ?? [], ...(options.accessible !== undefined ? { accessible: options.accessible } : {}) };
+  const onConflict = gen?.archive?.onConflict ?? 'fix';
+  const issues = pdfConformanceIssues(asked, print.standard);
+  const messages = issues.map((i) => `postext-pdf: conformance "${i.value}": ${KEPT[i.problem]}`);
+  if (onConflict === 'error' && issues.length > 0) throw new Error(messages.join('\n'));
+  issues.forEach((i, n) => warn({ kind: 'pdfConformanceConflict', value: i.value, message: messages[n]! }));
+  const targets = settledConformance(asked, print.standard);
+  return { targets, tagged: conformanceNeedsTags(targets), onConflict };
+}
+
+const list = (v: unknown): string[] => {
+  if (Array.isArray(v)) return v.map(metadataString).filter((s): s is string => !!s?.trim());
+  const s = metadataString(v)?.trim();
+  return s ? (Array.isArray(v) ? [s] : s.split(/[;,]/).map((x) => x.trim()).filter(Boolean)) : [];
+};
+
+/** The metadata a conformant file writes, from the front matter. */
+export function archiveMeta(docs: readonly VDTDocument[]): ArchiveMeta {
+  const m = docs[0]?.metadata ?? {};
+  const authors = Array.isArray(m.author) ? list(m.author) : metadataString(m.author) ? [metadataString(m.author)!] : [];
+  const one = (v: unknown) => metadataString(v)?.trim() || undefined;
+  const lang = languageTag(docs[0]?.config);
+  const meta: ArchiveMeta = { title: documentTitle(docs) };
+  if (authors.length) meta.authors = authors;
+  if (lang) meta.lang = lang;
+  const description = one(m.description) ?? one(m.subtitle);
+  if (description) meta.description = description;
+  const keywords = list(m.keywords);
+  if (keywords.length) meta.keywords = keywords;
+  for (const key of ['publisher', 'rights', 'identifier'] as const) {
+    const v = one(m[key]);
+    if (v) meta[key] = v;
+  }
+  return meta;
+}
+
+/** Write what the render declares, warn of what it changed, and say the
+ *  header version the saved bytes take (undefined: as written). */
+export function finishConformance(
+  pdfDoc: PDFDocument,
+  c: RenderConformance,
+  input: {
+    docs: readonly VDTDocument[];
+    tagged: boolean;
+    date?: Date;
+    pages: number;
+    printMode?: PrintColorMode;
+    pdfx?: 'pdfx1a' | 'pdfx4';
+    archiveSources?: ArchiveSources;
+    warn: (w: PdfWarning) => void;
+  },
+): '2.0' | undefined {
+  const { warn } = input;
+  // PDF/UA alone is the tagged file's own packet; PDF/X alone, writePdfX's.
+  if (!c.targets.pdfa) return undefined;
+  const attach = c.targets.pdfa ? input.docs[0]?.config.pdfGeneration?.archive?.attach ?? [] : [];
+  const { files, missing } = archiveAttachments(attach, input.archiveSources);
+  if (missing.length > 0) {
+    warn({ kind: 'pdfaAttachmentMissing', value: missing.join(', '), message: `postext-pdf: archive.attach asks for ${missing.join(', ')}, which the render was not given (archiveSources)` });
+  }
+  const fixes = writeConformance(pdfDoc, {
+    targets: c.targets,
+    tagged: input.tagged,
+    meta: archiveMeta(input.docs),
+    ...(input.date ? { date: input.date } : {}),
+    pages: input.pages,
+    ...(input.printMode ? { printMode: input.printMode } : {}),
+    ...(input.pdfx ? { pdfx: pdfxVersionString(input.pdfx) } : {}),
+    attachments: files,
+  });
+  const problems: PdfWarning[] = [];
+  if (fixes.formScripts > 0) {
+    problems.push({ kind: 'pdfaFormScript', count: fixes.formScripts, message: `postext-pdf: PDF/A allows no JavaScript, so the format and calculation scripts of ${fixes.formScripts} form field(s) were dropped; the fields stay fillable` });
+  }
+  if (fixes.attachmentsSkipped.length > 0) {
+    problems.push({ kind: 'pdfaAttachmentSkipped', value: fixes.attachmentsSkipped.join(', '), message: `postext-pdf: this PDF/A part takes no attachments, so ${fixes.attachmentsSkipped.length} file(s) were left out` });
+  }
+  if (c.onConflict === 'error' && problems.length > 0) throw new Error(problems.map((p) => ('message' in p ? p.message : '')).join('\n'));
+  problems.forEach(warn);
+  return conformanceHeader(c.targets);
+}

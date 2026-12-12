@@ -38,7 +38,7 @@ The story begins here…
 
 Para separar os metadados do texto corrido, chame `extractFrontmatter(source)`. A função devolve o objeto de metadados lido, o restante do Markdown e a posição em caracteres onde o corpo começa — o que facilita mapear avisos ou cursores de edição de volta ao arquivo original.
 
-O front matter é interpretado com o [`gray-matter`](https://github.com/jonschlinkert/gray-matter), aceitando qualquer estrutura válida em YAML. O Postext aproveita diretamente quatro campos padrão — `title`, `subtitle`, `author` e `publishDate` — e guarda todas as outras chaves em `PostextContent.metadata` para você usar nos seus modelos ou fluxos de trabalho.
+O front matter é interpretado com o [`gray-matter`](https://github.com/jonschlinkert/gray-matter), aceitando qualquer estrutura válida em YAML. O Postext aproveita diretamente quatro campos padrão — `title`, `subtitle`, `author` e `publishDate` — e guarda todas as outras chaves em `PostextContent.metadata` para você usar nos seus modelos ou fluxos de trabalho. A saída em PDF também lê `description`, `keywords` (uma lista ou uma string separada por vírgulas), `publisher`, `rights` e `identifier` (um DOI, ISBN ou URN) para os metadados XMP e Info do arquivo sempre que ele declara um alvo PDF/A (veja [PDF para arquivamento](/pt/docs/configuration-pdf-output#pdf-para-arquivamento-pdfa)).
 
 Um YAML inválido (por exemplo, com aspas sem fechar ou texto solto após um valor entre aspas) nunca interrompe a diagramação: `extractFrontmatter` omite os metadados, trata o conteúdo após o `---` de fechamento como corpo, registra a mensagem do analisador em `error` e inclui `invalidFrontmatter` em `contentWarnings` (exibido no Sandbox como **Front matter inválido**).
 

@@ -480,6 +480,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // ارسم شبكة `page.baselineGrid` في PDF أيضًا.
   forms?: PdfFormsConfig;      // حقول النماذج: العملة والفواصل والخط.
+  conformance?: PdfConformance[]; // معايير PDF/A وPDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // مصير ما يحظره المعيار، وما ترفقه نسخة PDF/A-3.
 }
 ```
 
@@ -528,6 +530,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>يضبط تنسيق الأرقام والخط داخل حقول النماذج التفاعلية: `currency` (الافتراضي `€`)، و`currencyBefore` (الافتراضي `true`)، و`separatorStyle` (من `0` إلى `3`، ويُستنتج من لغة المستند عند تركه فارغًا)، و`font` (`'chip'` افتراضيًا، أو `'helvetica'`، أو `{ family, weight?, style? }`). يتقدّم خيار `forms` المُمرَّر إلى `renderToPdf` أو Canvas حقلًا بحقل. ويؤثر في الإخراج فقط دون تعديل التنضيد. انظر [حقول النماذج](/ar/docs/configuration-pdf-output#حقول-النماذج).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>المعايير التي يعلن الملف مطابقته لها: معيار PDF/A واحد (<code>'pdfa-2b'</code>، <code>'pdfa-2u'</code>، <code>'pdfa-2a'</code>، <code>'pdfa-3b'</code>، <code>'pdfa-3u'</code>، <code>'pdfa-3a'</code>، <code>'pdfa-4'</code>، <code>'pdfa-4f'</code>) و<code>'pdfua-1'</code>. ويجتمع بعضها مع بعض ومع <code>print.standard</code>، فيمكن لملف واحد أن يكون PDF/X-4 وPDF/A-2b وPDF/UA-1 معًا. ويُوسم الملف عند اختيار المستوى <code>a</code> أو <code>'pdfua-1'</code> حتى لو كان <code>accessible</code> معطّلًا. راجع <a href="/ar/docs/configuration-pdf-output#ملفات-pdf-للأرشفة-pdfa">ملفات PDF للأرشفة (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: القيمة <code>'fix'</code> تحذف ما يحظره المعيار (نصوص النماذج البرمجية، والمرفقات التي لا يقبلها الجزء) وتُبلغ عنه بتحذير، والقيمة <code>'error'</code> توقف التصدير وتسمّي كل مشكلة. <code>attach</code>: الملفات التي تحملها نسخة PDF/A-3 أو PDF/A-4f، وهي أيٌّ من <code>'source'</code> (نص الفصول بصيغة Markdown) و<code>'config'</code> (الإعدادات كما كُتبت) و<code>'data'</code> (كل مورد جدولي بصيغة CSV).</td>
     </tr>
   </tbody>
 </table>

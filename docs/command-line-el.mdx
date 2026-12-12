@@ -152,12 +152,16 @@ postext image my-book.postext --page 1 -o cover.png
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 Η εντολή `pdf` ακολουθεί τις ρυθμίσεις PDF και εκτύπωσης του ίδιου του βιβλίου (βλ. [Δημιουργία PDF](/el/docs/configuration-fonts-colors-viewers#δημιουργία-pdf-διαμόρφωση) και [Παραγωγή για εκτύπωση](/el/docs/configuration-fonts-colors-viewers#παραγωγή-για-εκτύπωση-διαμόρφωση)), ενώ οι παρακάτω παράμετροι τις παρακάμπτουν για μία μεμονωμένη εκτέλεση:
 
 - `--pdfx none|x1a|x4`: πρότυπο συμμόρφωσης PDF/X για επαγγελματική εκτύπωση.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: πρότυπο αρχειοθέτησης PDF/A, με προτεραιότητα έναντι του `pdfGeneration.conformance` του βιβλίου (βλ. [PDF για αρχειοθέτηση](/el/docs/configuration-pdf-output#pdf-για-αρχειοθέτηση-pdfa)). Συνδυάζεται με τα `--pdfx` και `--pdfua`. Τα μέρη 3 και 4f επισυνάπτουν ό,τι ορίζει το `pdfGeneration.archive.attach`: το Markdown των κεφαλαίων, τις ρυθμίσεις και τους πίνακες ως CSV.
+- `--pdfua none|1`: δηλώνει PDF/UA-1, κάτι που δίνει ετικέτες στο αρχείο.
+- `--validate`: ελέγχει το PDF που γράφτηκε με ένα τοπικό veraPDF, μία φορά για κάθε στόχο PDF/A ή PDF/UA. Κάθε κανόνας που αποτυγχάνει αναφέρεται ως σφάλμα `verapdf.*`, και στο `--json`. Αν δεν υπάρχει `verapdf` στο PATH, το λέει και συνεχίζει.
 - `--profile NAME|FILE`: προφίλ ICC εξόδου, είτε με ενσωματωμένο όνομα (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` και τα υπόλοιπα προφίλ εκτύπωσης) είτε ως διαδρομή προς ένα αρχείο `.icc`.
 - `--color-space rgb|cmyk|grayscale`: χρωματικός χώρος εξόδου.
 - `--accessible` / `--no-accessible`: ενεργοποιεί ή απενεργοποιεί τη δομή ετικετών PDF/UA για αναγνώστες οθόνης.

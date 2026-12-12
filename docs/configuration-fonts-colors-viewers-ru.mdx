@@ -483,6 +483,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
   forms?: PdfFormsConfig;      // Поля форм: валюта, разделители, шрифт.
+  conformance?: PdfConformance[]; // Цели PDF/A и PDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Что делать с запрещённым целью и что прикладывает копия PDF/A-3.
 }
 ```
 
@@ -531,6 +533,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Управляет форматом чисел и шрифтом внутри интерактивных полей форм: `currency` (по умолчанию `€`), `currencyBefore` (по умолчанию `true`), `separatorStyle` (от `0` до `3`; если не задан, берётся по языку документа) и `font` (`'chip'` по умолчанию, `'helvetica'` или `{ family, weight?, style? }`). Прямой параметр `forms`, переданный в `renderToPdf` или в Canvas, переопределяет эти поля по одному. Настройка влияет только на вывод и никогда не сдвигает вёрстку. См. [Поля форм](/ru/docs/configuration-pdf-output#поля-форм).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Стандарты, соответствие которым заявляет файл: одна цель PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) и <code>'pdfua-1'</code>. Они сочетаются друг с другом и с <code>print.standard</code>, так что один файл может быть одновременно PDF/X-4, PDF/A-2b и PDF/UA-1. Уровень <code>a</code> и <code>'pdfua-1'</code> размечают файл тегами, даже когда <code>accessible</code> выключен. См. <a href="/ru/docs/configuration-pdf-output#архивный-pdf-pdfa">Архивный PDF (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> удаляет то, что цель запрещает (скрипты форм, вложения, которые часть не допускает), и сообщает об этом предупреждением; <code>'error'</code> останавливает экспорт и называет каждую проблему. <code>attach</code>: файлы, которые несёт копия PDF/A-3 или PDF/A-4f, — любые из <code>'source'</code> (Markdown глав), <code>'config'</code> (конфигурация в том виде, как она написана) и <code>'data'</code> (каждый табличный ресурс в CSV).</td>
     </tr>
   </tbody>
 </table>

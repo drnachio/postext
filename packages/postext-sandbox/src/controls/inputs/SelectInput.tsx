@@ -12,6 +12,8 @@ interface SelectOption {
   /** One-line explanation shown under the option in the list. */
   description?: string;
   icon?: ReactNode;
+  /** Listed greyed out and not chosen (its description says why). */
+  disabled?: boolean;
 }
 
 interface SelectInputProps {

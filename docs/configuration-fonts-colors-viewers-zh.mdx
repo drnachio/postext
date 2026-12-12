@@ -481,6 +481,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // 导出带结构标签、符合 PDF/UA 规范的无障碍 PDF（结构树、替代文本、语言声明）。
   baselineGrid?: boolean;      // 在 PDF 中一并绘制 `page.baselineGrid` 参考线。
   forms?: PdfFormsConfig;      // 交互表单域的货币符号、数字分隔符与字体。
+  conformance?: PdfConformance[]; // PDF/A 与 PDF/UA 目标：['pdfa-2u', 'pdfua-1']。
+  archive?: PdfArchiveConfig;  // 目标禁止的内容如何处理，以及 PDF/A-3 副本附带哪些文件。
 }
 ```
 
@@ -529,6 +531,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>定制交互表单域的数字格式与显示字体：<code>currency</code>（默认 <code>€</code>）、<code>currencyBefore</code>（默认 <code>true</code>）、<code>separatorStyle</code>（<code>0</code> 到 <code>3</code>；未指定时随文档语言）以及 <code>font</code>（默认为 <code>'chip'</code>、<code>'helvetica'</code> 或 <code>{`{ family, weight?, style? }`}</code>）。传给 <code>renderToPdf</code> 或 Canvas 的 <code>forms</code> 选项会按字段优先覆盖此处设置。只影响导出与渲染外观，不改变排版布局。详见[表单域](/zh/docs/configuration-pdf-output#表单域)。</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>文件声明符合的标准：一个 PDF/A 目标（<code>'pdfa-2b'</code>、<code>'pdfa-2u'</code>、<code>'pdfa-2a'</code>、<code>'pdfa-3b'</code>、<code>'pdfa-3u'</code>、<code>'pdfa-3a'</code>、<code>'pdfa-4'</code>、<code>'pdfa-4f'</code>）以及 <code>'pdfua-1'</code>。它们可以相互组合，也可以与 <code>print.standard</code> 组合，因此同一个文件可以同时是 PDF/X-4、PDF/A-2b 和 PDF/UA-1。即使关闭 <code>accessible</code>，<code>a</code> 级别和 <code>'pdfua-1'</code> 也会为文件添加标签。参见<a href="/zh/docs/configuration-pdf-output#归档pdfpdfa">归档PDF（PDF/A）</a>。</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>：<code>'fix'</code> 删除目标禁止的内容（表单脚本、该部分不接受的附件），并以警告形式报告；<code>'error'</code> 则中止导出并逐一列出问题。<code>attach</code>：PDF/A-3 或 PDF/A-4f 副本附带的文件，可选 <code>'source'</code>（各章的 Markdown）、<code>'config'</code>（原样的配置）和 <code>'data'</code>（每个表格资源的 CSV）。</td>
     </tr>
   </tbody>
 </table>

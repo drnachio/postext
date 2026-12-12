@@ -158,6 +158,7 @@ Si no indiques cap destí amb `-o`, cada ordre desa el resultat a la carpeta act
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
@@ -166,6 +167,9 @@ El PDF adopta la configuració pròpia del llibre (consulta
 [Producció per a impremta](/ca/docs/configuration-fonts-colors-viewers#producció-per-a-impremta-configuració)), però pots sobreescriure aquests paràmetres per a una execució concreta:
 
 - `--pdfx none|x1a|x4`: estàndard PDF/X requerit per la impremta.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: norma d'arxiu PDF/A, per damunt de `pdfGeneration.conformance` del llibre (consulta [PDF d'arxiu](/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa)). Es combina amb `--pdfx` i `--pdfua`. Les parts 3 i 4f adjunten el que indiqui `pdfGeneration.archive.attach`: el Markdown dels capítols, la configuració i les taules en CSV.
+- `--pdfua none|1`: declara PDF/UA-1, cosa que etiqueta el fitxer.
+- `--validate`: comprova el PDF escrit amb un veraPDF local, una vegada per cada objectiu PDF/A o PDF/UA. Cada regla incomplerta es notifica com un error `verapdf.*`, també a `--json`. Si no troba `verapdf` al PATH, ho diu i continua.
 - `--profile NAME|FILE`: perfil ICC de sortida, ja sigui pel seu nom (`fogra39`,
   `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` i la resta de
   perfils d'impremta) o indicant un fitxer `.icc`.

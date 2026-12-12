@@ -26,3 +26,12 @@ export interface SnippetPlace {
   part: 'caption' | 'note' | 'cell';
   cell?: { row: number; col: number };
 }
+
+/** What PDF/A and PDF/UA (#1962) report to the Checks panel: a
+ *  `pdfGeneration.conformance` no file can meet (the engine's config
+ *  warning: `problem` its `suggestion`, `value` the target, `used` what
+ *  the writer keeps), and what the last PDF written changed or left out
+ *  for its targets (`stale`: the book has changed since that PDF). */
+export type ConformanceWarningPayload =
+  | { kind: 'pdfConformanceConflict'; path: string; value: string; used: string; suggestion?: string }
+  | { kind: 'pdfArchive'; problem: 'formScript' | 'attachmentSkipped' | 'attachmentMissing' | 'placedPdf'; value?: string; count?: number; stale?: true };

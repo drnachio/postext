@@ -17,6 +17,7 @@ import { pictureDetail } from './pictureDetails.js';
 import { gfmDetail } from './gfmDetails.js';
 import { conditionDetail } from './conditionDetails.js';
 import { glossaryDetail } from './glossaryDetails.js';
+import { conformanceDetail } from './conformanceDetails.js';
 import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
@@ -505,6 +506,9 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     }
     case 'chapterStyleBookSetting':
       return `${payload.path} — ${labels.warningsChapterStyleBookSettingDetail}`;
+    case 'pdfConformanceConflict':
+    case 'pdfArchive':
+      return conformanceDetail(payload, labels);
     case 'templateDuplicate':
     case 'templateExtendsCycle':
     case 'templateExtendsUnknown':

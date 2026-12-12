@@ -609,6 +609,10 @@ Ask only what you cannot infer:
   (`chapters.<lang>`); a translation is translated Markdown, never another
   preset.
 - Print (PDF) and/or screen.
+- For a file that must be deposited or archived (thesis office, repository,
+  legal deposit, court filing): which PDF/A level the receiving rule asks
+  for, and whether it must be accessible (PDF/UA-1). Set it in
+  `pdfGeneration.conformance` (references/configuration.md).
 - The printed object, for the Folio 3D viewer: paper stock and weight,
   binding, cover (a case, or the book's own first and last pages). Read it
   from the source's colophon or the publisher's spec; ask only when it is

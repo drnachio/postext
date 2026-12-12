@@ -494,6 +494,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Sortie balisée orientée PDF/UA (arbre de structure, texte alternatif, langue).
   baselineGrid?: boolean;      // Trace aussi `page.baselineGrid` dans le PDF.
   forms?: PdfFormsConfig;      // Champs de formulaire : devise, séparateurs, caractère.
+  conformance?: PdfConformance[]; // Cibles PDF/A et PDF/UA : ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Sort de ce qu’une cible interdit, et pièces jointes d’une copie PDF/A-3.
 }
 ```
 
@@ -542,6 +544,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Définit le formatage numérique et la police des champs de formulaire : <code>currency</code> (<code>€</code> par défaut), <code>currencyBefore</code> (<code>true</code> par défaut), <code>separatorStyle</code> (de <code>0</code> à <code>3</code>, ou déduit de la langue) et <code>font</code> (<code>'chip'</code> par défaut, <code>'helvetica'</code> ou <code>&#123; family, weight?, style? &#125;</code>). Les options <code>forms</code> passées à <code>renderToPdf</code> ou au canvas prennent le dessus champ par champ. Réglage de sortie uniquement (sans impact sur la mise en page). Voir <a href="/fr/docs/configuration-pdf-output#champs-de-formulaire">Champs de formulaire</a>.</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Les normes que le fichier déclare respecter : une cible PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) et <code>'pdfua-1'</code>. Elles se combinent entre elles et avec <code>print.standard</code>, si bien qu’un même fichier peut être PDF/X-4, PDF/A-2b et PDF/UA-1. Un niveau <code>a</code> et <code>'pdfua-1'</code> balisent le fichier même quand <code>accessible</code> est désactivé. Voir <a href="/fr/docs/configuration-pdf-output#pdf-darchivage-pdfa">PDF d’archivage (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code> : <code>'fix'</code> retire ce qu’une cible interdit (scripts de formulaire, pièces jointes qu’une partie n’accepte pas) et le signale par un avertissement ; <code>'error'</code> arrête l’export et nomme chaque problème. <code>attach</code> : les fichiers que porte une copie PDF/A-3 ou PDF/A-4f, parmi <code>'source'</code> (le Markdown des chapitres), <code>'config'</code> (la configuration telle qu’écrite) et <code>'data'</code> (chaque ressource de tableau en CSV).</td>
     </tr>
   </tbody>
 </table>

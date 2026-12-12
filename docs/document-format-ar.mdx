@@ -38,7 +38,7 @@ The story begins here…
 
 استدعِ `extractFrontmatter(source)` لفصل البيانات التمهيدية عن المتن. تُعيد الدالة كائن البيانات الوصفية المحلَّل، وما تبقّى من نص Markdown، وموضع المحرف الذي يبدأ عنده المتن؛ وهو ما يفيدك حين تحتاج إلى ربط رسائل الخطأ أو مواضع المؤشر بالملف المصدري بدقة.
 
-تُحلَّل البيانات التمهيدية عبر مكتبة [`gray-matter`](https://github.com/jonschlinkert/gray-matter)، مما يتيح لك استخدام أي بنية YAML صالحة. ويقرأ Postext نفسه أربعة حقول فحسب هي `title` و`subtitle` و`author` و`publishDate`، بينما يحفظ سائر المفاتيح في `PostextContent.metadata` لتوظّفها كما تشاء.
+تُحلَّل البيانات التمهيدية عبر مكتبة [`gray-matter`](https://github.com/jonschlinkert/gray-matter)، مما يتيح لك استخدام أي بنية YAML صالحة. ويقرأ Postext نفسه أربعة حقول فحسب هي `title` و`subtitle` و`author` و`publishDate`، بينما يحفظ سائر المفاتيح في `PostextContent.metadata` لتوظّفها كما تشاء. ويقرأ إخراج PDF أيضًا الحقول `description` و`keywords` (قائمةً أو نصًا مفصولًا بفواصل) و`publisher` و`rights` و`identifier` (معرّف DOI أو ISBN أو URN) ويكتبها في بيانات XMP وInfo الوصفية للملف متى أعلن معيارًا من PDF/A (راجع [ملفات PDF للأرشفة](/ar/docs/configuration-pdf-output#ملفات-pdf-للأرشفة-pdfa)).
 
 وإذا تعثّر تحليل كتلة YAML — بسبب علامة تنصيص مفتوحة أو نص زائد بعد قيمة مقتبسة مثلًا — لا يتوقف الإخراج؛ بل تُعيد `extractFrontmatter` بيانات وصفية فارغة، وتُعامل النص الذي يلي سطر `---` الختامي بوصفه المتن، وتسجّل سبب الخطأ في الحقل `error`. عندئذ يُنضَّد المستند دون بياناته التمهيدية، ويُدرج البناء التحذير `invalidFrontmatter` ضمن `contentWarnings` (ويظهر في Sandbox باسم **بيانات تمهيدية غير صالحة**).
 

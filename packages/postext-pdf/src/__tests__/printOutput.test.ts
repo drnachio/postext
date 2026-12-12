@@ -191,7 +191,7 @@ describe('PDF/X-1a', () => {
 
   it('keeps the PDF/UA tagging and its identification in the merged XMP', async () => {
     const { raw } = await render({ standard: 'pdfx1a' });
-    expect(raw).toMatch(/<pdfxid:GTSPDFXVersion>PDF\/X-1a:2003<\/pdfxid:GTSPDFXVersion>/);
+    expect(raw).toMatch(/<pdfxid:GTS_PDFXVersion>PDF\/X-1a:2003<\/pdfxid:GTS_PDFXVersion>/);
     expect(raw).toMatch(/<pdfuaid:part>1<\/pdfuaid:part>/);
     expect(raw).toMatch(/\/StructTreeRoot/);
   });
@@ -201,7 +201,7 @@ describe('PDF/X-4', () => {
   it('identifies the file, blends pages in CMYK and keeps transparency', async () => {
     const { raw, page, pdf } = await render({ standard: 'pdfx4' });
     expect(raw.startsWith('%PDF-1.6')).toBe(true);
-    expect(raw).toMatch(/<pdfxid:GTSPDFXVersion>PDF\/X-4<\/pdfxid:GTSPDFXVersion>/);
+    expect(raw).toMatch(/<pdfxid:GTS_PDFXVersion>PDF\/X-4<\/pdfxid:GTS_PDFXVersion>/);
     expect(raw).toMatch(/<xmpMM:DocumentID>uuid:/);
     const group = page.node.lookup(PDFName.of('Group'), PDFDict);
     expect(group.lookup(PDFName.of('CS'))?.toString()).toBe('/DeviceCMYK');

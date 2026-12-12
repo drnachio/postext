@@ -284,6 +284,18 @@ const viewer = createViewer(document.getElementById('pages'), {
 
 なお、`postext-pdf`が書き出すPDFは既定でPDF/UA-1準拠のタグ付きPDFになっています（`renderToPdf`の`accessible`、設定の`pdfGeneration.accessible`、CLIの`--accessible` / `--no-accessible`で制御可能）。ビューアーと並べて提供するテキスト版としてそのまま活用できます。
 
+## 長期保存
+
+PDFが保存しておくべき正本になる場合（学位論文の提出、裁判所への提出書類、保存用の年次報告書など）は、`pdfGeneration.conformance`でPDF/Aを宣言してください（[アーカイブ用PDF（PDF/A）](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。PDF/Aの目標はPDF/UA-1ともPDF/X規格とも組み合わせられるので、1つの設定から、印刷所にも保存先にも支援技術にも通用する1つのファイルが得られます。PDF/A-3とPDF/A-4fには、各章のMarkdown、設定、表のCSVを添付できます。
+
+パイプラインでは、ファイルを送り出す前に検証します。
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+`--validate`を付けると、veraPDFが不合格とした規則が`verapdf.*`エラーとして返るため、コマンドの終了コードを確認していれば、検証に失敗した時点でジョブが止まります。`pdfGeneration.archive.onConflict`を`'error'`にすると、規格が禁じる要素（フォームのスクリプト、そのパートが受け付けない添付）を取り除く代わりに、書き出しを止めます。
+
 ## 言語と書字方向
 
 **ラベル**。ビューアーが発話・表示する文字列はすべて`labels`から取得され、既定値は英語（`DEFAULT_LABELS`）です。初期化時または`setOptions({ labels })`でホストの言語に合わせた文字列を渡してください。`page`ラベルには`{n}`、`{count}`、`{label}`（印刷されたノンブル）のプレースホルダーか、ページオブジェクトを受け取る関数を指定できます。ビューアー自身は`lang`属性や`dir`属性を設定しないため、スクリーンリーダーが正しい音声で読み上げられるよう、コンテナまたは祖先要素にラベル言語に一致する`lang`属性を付けてください。

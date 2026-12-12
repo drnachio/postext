@@ -154,12 +154,16 @@ Per impostazione predefinita ogni comando scrive nella directory corrente ripren
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 Il comando rispetta le impostazioni di stampa configurate nel libro (vedi [Generazione del PDF](/it/docs/configuration-fonts-colors-viewers#generazione-del-pdf-configurazione) e [Produzione per la stampa](/it/docs/configuration-fonts-colors-viewers#produzione-di-stampa-configurazione)); queste opzioni ti consentono di sovrascriverle al volo per una singola esecuzione:
 
 - `--pdfx none|x1a|x4`: imposta lo standard PDF/X richiesto dalla tipografia.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: standard d’archiviazione PDF/A, che prevale su `pdfGeneration.conformance` del libro (vedi [PDF per l’archiviazione](/it/docs/configuration-pdf-output#pdf-per-larchiviazione-pdfa)). Si combina con `--pdfx` e `--pdfua`. Le parti 3 e 4f allegano ciò che indica `pdfGeneration.archive.attach`: il Markdown dei capitoli, la configurazione e le tabelle in CSV.
+- `--pdfua none|1`: dichiara PDF/UA-1, che aggiunge i tag al file.
+- `--validate`: controlla il PDF scritto con un veraPDF locale, una volta per ogni obiettivo PDF/A o PDF/UA. Ogni regola non rispettata viene segnalata come errore `verapdf.*`, anche in `--json`. Se `verapdf` non è nel PATH, lo dice e prosegue.
 - `--profile NAME|FILE`: sceglie il profilo ICC di output per nome (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` e gli altri profili predefiniti) oppure passando un file `.icc`.
 - `--color-space rgb|cmyk|grayscale`: forza lo spazio colore di destinazione.
 - `--accessible` / `--no-accessible`: attiva o esclude la struttura marcata per gli screen reader.

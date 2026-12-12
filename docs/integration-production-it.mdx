@@ -284,6 +284,18 @@ Prima di rilasciare, scorri questa rapida verifica:
 
 Ricorda che `postext-pdf` genera per impostazione predefinita documenti PDF/UA-1 taggati (controllabili con `accessible` in `renderToPdf`, `pdfGeneration.accessible` in configurazione o `--accessible` / `--no-accessible` da riga di comando), offrendo subito un formato testuale accessibile da affiancare al visualizzatore.
 
+## Archiviazione
+
+Quando il PDF è la copia da conservare (il deposito di una tesi, un atto giudiziario, una relazione annuale per l’archivio), dichiara PDF/A in `pdfGeneration.conformance` (vedi [PDF per l’archiviazione (PDF/A)](/it/docs/configuration-pdf-output#pdf-per-larchiviazione-pdfa)). Un obiettivo PDF/A si combina con PDF/UA-1 e con uno standard PDF/X, quindi una sola configurazione produce un solo file per la tipografia, l’archivio e le tecnologie assistive. PDF/A-3 e PDF/A-4f possono portare con sé il Markdown dei capitoli, la configurazione e le tabelle in CSV.
+
+In una pipeline, valida il file prima che esca:
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+Con `--validate`, le regole che veraPDF giudica non rispettate tornano come errori `verapdf.*`, quindi un controllo fallito ferma il job se si verifica il codice di uscita del comando. Imposta `pdfGeneration.archive.onConflict` su `'error'` e l’esportazione si ferma davanti a qualsiasi cosa l’obiettivo vieti (script dei moduli, allegati che una parte non accetta) invece di rimuoverla.
+
 ## Lingue e direzioni di scrittura
 
 **Etichette.** Ogni stringa annunciata dal visualizzatore proviene da `labels`, impostato in inglese per default (`DEFAULT_LABELS`). Passa le etichette tradotte alla creazione oppure aggiornale a runtime con `setOptions({ labels })`. Il modello `page` accetta `{n}`, `{count}` e `{label}` (il numero stampato della pagina), oppure una funzione che riceve l’oggetto pagina. Poiché il visualizzatore non imposta né `lang` né `dir`, aggiungi sul contenitore o su un antenato un attributo `lang` coerente con le tue etichette, così i lettori di schermo useranno la voce corretta.

@@ -7,6 +7,7 @@ import type { SandboxLabels } from '../../types/index.js';
 import { preflightTitle } from '../../print/preflightText.js';
 import { contrastTitle } from '../../contrast/contrastText.js';
 import { isVariableWarning } from './conditionDetails.js';
+import { pdfArchiveTitle } from './conformanceDetails.js';
 
 /** A warning's one-line title, as the panel shows it. */
 export function titleFor(payload: WarningPayload, labels: SandboxLabels): string {
@@ -340,6 +341,10 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsCalloutStyleExtendsCycleTitle;
     case 'chapterStyleBookSetting':
       return labels.warningsChapterStyleBookSettingTitle;
+    case 'pdfConformanceConflict':
+      return labels.warningsPdfConformanceConflictTitle;
+    case 'pdfArchive':
+      return pdfArchiveTitle(payload, labels);
     case 'templateDuplicate':
       return labels.warningsTemplateDuplicateTitle;
     case 'templateExtendsCycle':

@@ -8546,5 +8546,37 @@
       "ru": "Глоссарии, сокращения и обозначения"
     },
     "theme": "structure"
+  },
+  "Q271": {
+    "kind": "how",
+    "text": {
+      "en": "How do I export a thesis as PDF/A for the university repository?",
+      "es": "¿Cómo exporto una tesis en PDF/A para el repositorio de la universidad?",
+      "ca": "Com exporto una tesi en PDF/A per al repositori de la universitat?",
+      "zh": "怎样把论文导出为 PDF/A 提交到学校的知识库？",
+      "ar": "كيف أصدّر أطروحة بصيغة PDF/A لمستودع الجامعة؟",
+      "ja": "学位論文を大学のリポジトリ向けに PDF/A で書き出すには？",
+      "pt": "Como exporto uma tese em PDF/A para o repositório da universidade?",
+      "fr": "Comment exporter une thèse en PDF/A pour le dépôt de l’université ?",
+      "de": "Wie exportiere ich eine Dissertation als PDF/A für das Repositorium der Universität?",
+      "it": "Come esporto una tesi in PDF/A per l’archivio istituzionale dell’università?",
+      "el": "Πώς εξάγω μια διατριβή σε PDF/A για το αποθετήριο του πανεπιστημίου;",
+      "ru": "Как экспортировать диссертацию в PDF/A для репозитория университета?"
+    },
+    "index": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    },
+    "theme": "output"
   }
 }

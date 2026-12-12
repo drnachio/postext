@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — принимает один документ `VDTDocument` (или массив глав целой книги) и возвращает готовые байты PDF.
 - **`PdfFontProvider`** — сигнатура колбэка `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`, который `renderToPdf` вызывает при встрече с новым сочетанием гарнитуры, насыщенности и начертания. В `request.codePoints` перечислены все знаки, набираемые этим начертанием на страницах; провайдер может вернуть как один файл, так и массив фрагментов (подробнее в разделе [Шрифты для китайского, японского и корейского](#шрифты-для-китайского-японского-и-корейского)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — оборачивает байты шрифта в метаданные CSS `@font-face` (`unicode-range` и порядковый номер объявления), чтобы выбор фрагментов точно повторял правила браузера (см. [Шрифты для китайского, японского и корейского](#шрифты-для-китайского-японского-и-корейского)). `PdfFontFile` представляет собой `Uint8Array` с этими двумя необязательными полями; доступно с версии `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** — объект настроек `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`:
+- **`RenderToPdfOptions`** — объект настроек `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`:
   - `forms` задаёт правила форматирования чисел в полях форм (символ валюты, его позиция, разделители) и шрифт для ввода (`font`; см. [Поля форм](#поля-форм));
   - `outlines`, `accessible` и `colorSpace` при отсутствии берутся из настроек `pdfGeneration` документа (см. [Создание PDF (конфигурация)](/ru/docs/configuration-fonts-colors-viewers#создание-pdf-конфигурация));
   - `resourceBytes` и `previewBytes` поставляют байты иллюстраций и превью (см. [Байты ресурсов и оригиналы для печати](#байты-ресурсов-и-оригиналы-для-печати));
@@ -453,6 +453,86 @@ const pdfWorker = createPdfWorker({ worker: new Worker(entry, { type: 'module' }
 - **`ColorValue.cmyk`** — гарантирует точный вывод заданных вручную процентов CMYK без цветоделения из RGB.
 - **`{ pageNegative: true }`** в `RenderToPdfOptions` — инвертирует обрезное поле страницы в режиме наложения `Difference` (метки обреза не инвертируются), что удобно для визуальной проверки тёмного текста на светлом фоне.
 - **`print.dieLine`** — обводит контур высечки/вырубки на отдельной непечатаемой форме (по умолчанию `Die`, вне PDF/X-1a помещается в группу необязательного содержимого; см. [Линия вырубки в PDF](/ru/docs/special-inks-die-cuts#линия-вырубки-в-pdf)).
+
+### Архивный PDF (PDF/A)
+
+PDF/A (ISO 19005) — архивная форма PDF, которую требуют диссертационные советы, репозитории, национальные библиотеки, архивные службы и суды. Перечислите цели в `pdfGeneration.conformance`, и файл заявит их, будет содержать то, что они требуют, и обойдётся без того, что они запрещают:
+
+```json
+"pdfGeneration": {
+  "conformance": ["pdfa-2u", "pdfua-1"],
+  "archive": { "onConflict": "fix", "attach": ["source", "config"] }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Цель</th>
+      <th>Что это</th>
+      <th>Вложения</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), уровень b: страницы выглядят одинаково в любой программе просмотра и через много лет.</td><td>Нет</td></tr>
+    <tr><td><code>pdfa-2u</code></td><td>Уровень b, и каждый глиф сопоставлен с Unicode, так что текст можно искать и копировать.</td><td>Нет</td></tr>
+    <tr><td><code>pdfa-2a</code></td><td>Уровень u, и файл размечен тегами (дерево структуры, альтернативный текст, язык).</td><td>Нет</td></tr>
+    <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Как часть 2, с вложенными файлами любого типа.</td><td>Любые, как связанные файлы</td></tr>
+    <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), без уровней.</td><td>Нет</td></tr>
+    <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 с вложенными файлами.</td><td>Любые, как связанные файлы</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: разметка тегами для вспомогательных технологий. Это PDF не выше 1.7, поэтому он сочетается с частями 2 и 3.</td><td>—</td></tr>
+  </tbody>
+</table>
+
+Уточните в своём репозитории или в службе приёма, какой уровень там принимают. Многие принимают PDF/A-2b или 2u; некоторые требуют PDF/A-3; правила доступности добавляют PDF/UA-1, который сочетается с `pdfa-2a` или `pdfa-2u`.
+
+**Что делает генератор.** Каждый соответствующий файл несёт один пакет XMP, заявляющий все его стандарты (`pdfaid`, `pdfuaid`, `pdfxid`, со схемами расширения, которых требуют PDF/A-2 и 3), согласованный с ним словарь Info, output intent и `/ID` в трейлере. Экранный файл получает output intent sRGB. Файл CMYK использует свой печатный профиль, а файл, который одновременно является PDF/X, делит один профиль между output intent `GTS_PDFX` и `GTS_PDFA1`. Шрифты всегда встраиваются вместе с картами Unicode. Все аннотации помечаются как печатаемые, а размеченный файл помещает виджет каждого поля формы в элемент `Form`. Файлы PDF/A-4 записываются как PDF 2.0 без словаря Info.
+
+**Сочетания.** Цель PDF/A сочетается с `pdfua-1` и с `print.standard`, так что одна конфигурация даёт один файл и для типографии, и для архива, и для программ экранного доступа:
+
+```json
+"print": { "standard": "pdfx4", "outputProfile": "fogra51" },
+"pdfGeneration": { "conformance": ["pdfa-2b", "pdfua-1"] }
+```
+
+Сочетания, которым не может соответствовать ни один файл, вызывают предупреждение конфигурации `pdfConformanceConflict`, и генератор разрешает их так:
+- Из двух целей PDF/A остаётся первая.
+- PDF/A-4 с `pdfua-1` или со стандартом PDF/X: PDF/A-4 отбрасывается, потому что эти стандарты основаны на более старых версиях PDF.
+- Уровень `a` или `pdfua-1` при `accessible: false`: файл всё равно размечается тегами.
+- `archive.attach` с частью, которая не допускает вложений: ничего не прикладывается.
+
+**Конфликты в документе.** PDF/A запрещает JavaScript, поэтому поля форм теряют скрипты форматирования и вычислений: их по-прежнему можно заполнять, но значения больше не форматируются и не суммируются. Генератор сообщает об этом предупреждением `pdfaFormScript`. С `archive.onConflict: 'error'` экспорт вместо этого останавливается и называет каждую проблему.
+
+**Вложения (PDF/A-3, PDF/A-4f).** `archive.attach` перечисляет, что несёт архивная копия, чтобы её можно было пересобрать или использовать её данные:
+- `source`: Markdown глав, приложенный с отношением `Source`.
+- `config`: конфигурация в том виде, как она написана, под именем `postext.config.json`.
+- `data`: каждый табличный ресурс в CSV, приложенный с отношением `Data`.
+
+Каждый такой файл — связанный файл документа (`/AF`), он указан в `EmbeddedFiles` вместе со своим типом данных. Хост передаёт файлы в `RenderToPdfOptions.archiveSources`; CLI и Sandbox делают это за вас:
+
+```ts
+import { renderToPdf } from 'postext-pdf';
+
+const bytes = await renderToPdf(doc, {
+  fontProvider,
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archiveSources: {
+    markdown: [{ name: 'thesis.md', text: markdown }],
+    config,            // как написана, без разрешения
+    resources,         // таблицы идут в CSV
+  },
+});
+```
+
+**Метаданные.** Поля XMP и Info берутся из метаданных (frontmatter):
+- `title` и `author`;
+- `description` (или `subtitle`) — в `dc:description` и `Subject`;
+- `keywords`, список или строка через запятую, — в `dc:subject` и `Keywords`;
+- `publisher`, `rights` и `identifier` (DOI, ISBN или URN).
+
+Язык берётся из `locale`.
+
+**Проверка.** Эталонный валидатор — veraPDF. `postext pdf --validate` запускает локальный `verapdf` для каждой цели и сообщает о каждом нарушенном правиле (см. [Командная строка](/ru/docs/command-line#pdf)). Собственные тесты Postext проверяют им каждую цель во всех перечисленных здесь сочетаниях.
 
 ### Плашечные краски
 

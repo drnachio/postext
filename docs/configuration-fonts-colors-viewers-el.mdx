@@ -496,6 +496,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
   forms?: PdfFormsConfig;      // Πεδία φόρμας: νόμισμα, διαχωριστικά, γραμματοσειρά.
+  conformance?: PdfConformance[]; // Στόχοι PDF/A και PDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Τι γίνεται με ό,τι απαγορεύει ένας στόχος και τι επισυνάπτει ένα αντίγραφο PDF/A-3.
 }
 ```
 
@@ -544,6 +546,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Ρυθμίζει τη μορφοποίηση αριθμών και τη γραμματοσειρά των πεδίων φόρμας: `currency` (προεπιλογή `€`), `currencyBefore` (προεπιλογή `true`), `separatorStyle` (`0` έως `3`, αλλιώς από τη γλώσσα εγγράφου) και `font` (`'chip'` ως προεπιλογή, `'helvetica'` ή `{ family, weight?, style? }`). Οι επιλογές `forms` της `renderToPdf` και του καμβά υπερισχύουν πεδίο προς πεδίο. Δεν επηρεάζει τη σελιδοποίηση. Βλ. [Πεδία φόρμας](/el/docs/configuration-pdf-output#πεδία-φόρμας).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Τα πρότυπα με τα οποία το αρχείο δηλώνει ότι συμμορφώνεται: ένας στόχος PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) και το <code>'pdfua-1'</code>. Συνδυάζονται μεταξύ τους και με το <code>print.standard</code>, ώστε ένα αρχείο να μπορεί να είναι ταυτόχρονα PDF/X-4, PDF/A-2b και PDF/UA-1. Ένα επίπεδο <code>a</code> και το <code>'pdfua-1'</code> δίνουν ετικέτες στο αρχείο ακόμη κι όταν το <code>accessible</code> είναι ανενεργό. Βλ. <a href="/el/docs/configuration-pdf-output#pdf-για-αρχειοθέτηση-pdfa">PDF για αρχειοθέτηση (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: το <code>'fix'</code> αφαιρεί ό,τι απαγορεύει ένας στόχος (σενάρια φορμών, συνημμένα που ένα μέρος δεν δέχεται) και το αναφέρει ως προειδοποίηση· το <code>'error'</code> σταματά την εξαγωγή και κατονομάζει κάθε πρόβλημα. <code>attach</code>: τα αρχεία που φέρει ένα αντίγραφο PDF/A-3 ή PDF/A-4f, οποιοδήποτε από τα <code>'source'</code> (το Markdown των κεφαλαίων), <code>'config'</code> (οι ρυθμίσεις όπως γράφτηκαν) και <code>'data'</code> (κάθε πόρος πίνακα ως CSV).</td>
     </tr>
   </tbody>
 </table>

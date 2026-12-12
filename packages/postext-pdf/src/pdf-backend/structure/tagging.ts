@@ -44,7 +44,7 @@ export type StructType =
   | 'L' | 'LI' | 'Lbl' | 'LBody' | 'BlockQuote' | 'Figure' | 'Formula'
   | 'Caption' | 'Table' | 'TR' | 'TH' | 'TD' | 'Link' | 'Note' | 'BibEntry' | 'Span' | 'Code'
   | 'TOC' | 'TOCI' | 'Reference'
-  | 'Ruby' | 'RB' | 'RT' | 'Warichu' | 'WT';
+  | 'Ruby' | 'RB' | 'RT' | 'Warichu' | 'WT' | 'Form';
 
 /** Artifact classes (PDF 1.7 §14.8.2.2). */
 export interface ArtifactSpec {

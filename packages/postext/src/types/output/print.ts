@@ -1,4 +1,6 @@
 import type { Dimension, InkFinish } from '../page.js';
+import type { PdfArchiveConfig, PdfConformance, ResolvedPdfArchiveConfig } from './conformance.js';
+export type { PdfArchiveAttachment, PdfArchiveConfig, PdfConformance, ResolvedPdfArchiveConfig } from './conformance.js';
 
 /** The colour space a PDF is written in. */
 export type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
@@ -425,6 +427,14 @@ export interface PdfGenerationConfig {
    *  host's own `forms` option of `renderToPdf` and of the canvas
    *  (`RenderPageOptions.forms`) wins field by field. */
   forms?: PdfFormsConfig;
+  /** The standards the file declares it meets (#1962): PDF/A parts and
+   *  levels and PDF/UA-1, combined (`['pdfa-2u', 'pdfua-1']`). A PDF/X
+   *  standard stays `print.standard`. A level `a` and `pdfua-1` tag the
+   *  file (as `accessible`). Default none. */
+  conformance?: PdfConformance[];
+  /** What the writer does with what a target forbids, and the files a
+   *  PDF/A-3 or 4f copy carries. */
+  archive?: PdfArchiveConfig;
 }
 
 /** The face form fields show their values in: `'chip'` the face each
@@ -456,4 +466,6 @@ export interface ResolvedPdfGenerationConfig {
   baselineGrid: boolean;
   /** As set (its defaults depend on the document language). */
   forms?: PdfFormsConfig;
+  conformance: PdfConformance[];
+  archive: ResolvedPdfArchiveConfig;
 }

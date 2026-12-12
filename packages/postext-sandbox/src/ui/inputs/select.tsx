@@ -14,6 +14,8 @@ export interface SelectOption<T extends string = string> {
   description?: string;
   /** Small leading glyph (a sized lucide icon or an inline SVG). */
   icon?: ReactNode;
+  /** Listed greyed out and not chosen (its description says why). */
+  disabled?: boolean;
 }
 
 export interface SelectProps<T extends string> {
@@ -105,9 +107,11 @@ export function Select<T extends string>({
                 <SelectPrimitive.Item
                   key={o.value}
                   value={o.value}
+                  disabled={o.disabled}
                   className={cn(
                     'grid pt-large:min-h-11 cursor-default grid-cols-[14px_1fr] content-center items-start gap-x-1.5 rounded px-1.5 py-1 pt-large:py-1.5 outline-none select-none',
                     'data-highlighted:bg-(--surface-2,var(--background))',
+                    'data-disabled:opacity-50',
                     'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--brand)',
                   )}
                 >

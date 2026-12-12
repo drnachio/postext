@@ -34243,5 +34243,162 @@
         "resolveGlossaryConfig"
       ]
     }
+  },
+  "pdf-archive": {
+    "label": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    },
+    "definition": {
+      "en": "A PDF that declares PDF/A-2, 3 or 4 (levels b, u, a, f), alone or with PDF/UA-1 and PDF/X: output intent, XMP metadata from the front matter, no scripts, and with parts 3 and 4f the Markdown, the config and table data attached.",
+      "es": "Un PDF que declara PDF/A-2, 3 o 4 (niveles b, u, a, f), solo o con PDF/UA-1 y PDF/X: intención de salida, metadatos XMP tomados de la cabecera, sin guiones y, con las partes 3 y 4f, el Markdown, la configuración y los datos de las tablas adjuntos.",
+      "ca": "Un PDF que declara PDF/A-2, 3 o 4 (nivells b, u, a, f), sol o amb PDF/UA-1 i PDF/X: intenció de sortida, metadades XMP preses de la capçalera, sense guions i, amb les parts 3 i 4f, el Markdown, la configuració i les dades de les taules adjunts.",
+      "zh": "声明 PDF/A-2、3 或 4（b、u、a、f 级）的 PDF，可单独使用，也可与 PDF/UA-1 和 PDF/X 并用：输出意图、取自文首元数据的 XMP、不含脚本；第 3 部分和 4f 还可附上 Markdown、配置和表格数据。",
+      "ar": "ملف PDF يعلن PDF/A-2 أو 3 أو 4 (المستويات b وu وa وf)، وحده أو مع PDF/UA-1 وPDF/X: غاية إخراج، وبيانات XMP مأخوذة من رأس المستند، بلا نصوص برمجية، ومع الجزأين 3 و4f يُرفق Markdown والإعدادات وبيانات الجداول.",
+      "ja": "PDF/A-2・3・4（b・u・a・f の各レベル）を単独で、または PDF/UA-1 や PDF/X と併せて宣言する PDF：出力インテント、フロントマターから取った XMP メタデータ、スクリプトなし。パート 3 と 4f では Markdown・設定・表のデータを添付する。",
+      "pt": "Um PDF que declara PDF/A-2, 3 ou 4 (níveis b, u, a, f), sozinho ou com PDF/UA-1 e PDF/X: intenção de saída, metadados XMP tirados do cabeçalho, sem scripts e, nas partes 3 e 4f, o Markdown, a configuração e os dados das tabelas anexados.",
+      "fr": "Un PDF qui déclare PDF/A-2, 3 ou 4 (niveaux b, u, a, f), seul ou avec PDF/UA-1 et PDF/X : intention de sortie, métadonnées XMP tirées de l’en-tête, aucun script et, avec les parties 3 et 4f, le Markdown, la configuration et les données des tableaux en pièces jointes.",
+      "de": "Ein PDF, das PDF/A-2, 3 oder 4 (Stufen b, u, a, f) erklärt, allein oder mit PDF/UA-1 und PDF/X: Output Intent, XMP-Metadaten aus dem Front Matter, keine Skripte und bei Teil 3 und 4f Markdown, Konfiguration und Tabellendaten als Anhänge.",
+      "it": "Un PDF che dichiara PDF/A-2, 3 o 4 (livelli b, u, a, f), da solo o con PDF/UA-1 e PDF/X: intento di output, metadati XMP presi dall’intestazione, nessuno script e, con le parti 3 e 4f, il Markdown, la configurazione e i dati delle tabelle allegati.",
+      "el": "Ένα PDF που δηλώνει PDF/A-2, 3 ή 4 (επίπεδα b, u, a, f), μόνο του ή μαζί με PDF/UA-1 και PDF/X: πρόθεση εξόδου, μεταδεδομένα XMP από την κεφαλίδα, χωρίς σενάρια και, στα μέρη 3 και 4f, το Markdown, οι ρυθμίσεις και τα δεδομένα των πινάκων συνημμένα.",
+      "ru": "PDF, объявляющий PDF/A-2, 3 или 4 (уровни b, u, a, f) отдельно или вместе с PDF/UA-1 и PDF/X: целевой профиль вывода, метаданные XMP из заголовка, без сценариев, а в частях 3 и 4f — вложенные Markdown, настройки и данные таблиц."
+    },
+    "aliases": {
+      "en": [
+        "PDF/A",
+        "archival PDF",
+        "long-term preservation",
+        "PDF/A-3",
+        "thesis deposit",
+        "veraPDF"
+      ],
+      "es": [
+        "PDF/A",
+        "PDF de archivo",
+        "preservación a largo plazo",
+        "PDF/A-3",
+        "depósito de tesis",
+        "veraPDF"
+      ],
+      "ca": [
+        "PDF/A",
+        "PDF d'arxiu",
+        "preservació a llarg termini",
+        "PDF/A-3",
+        "dipòsit de tesis",
+        "veraPDF"
+      ],
+      "zh": [
+        "PDF/A",
+        "归档PDF",
+        "长期保存",
+        "PDF/A-3",
+        "论文提交",
+        "veraPDF"
+      ],
+      "ar": [
+        "PDF/A",
+        "PDF للأرشفة",
+        "الحفظ طويل الأمد",
+        "PDF/A-3",
+        "إيداع الأطروحة",
+        "veraPDF"
+      ],
+      "ja": [
+        "PDF/A",
+        "アーカイブPDF",
+        "長期保存",
+        "PDF/A-3",
+        "学位論文の提出",
+        "veraPDF"
+      ],
+      "pt": [
+        "PDF/A",
+        "PDF de arquivamento",
+        "preservação de longo prazo",
+        "PDF/A-3",
+        "depósito de tese",
+        "veraPDF"
+      ],
+      "fr": [
+        "PDF/A",
+        "PDF d’archivage",
+        "conservation à long terme",
+        "PDF/A-3",
+        "dépôt de thèse",
+        "veraPDF"
+      ],
+      "de": [
+        "PDF/A",
+        "Archiv-PDF",
+        "Langzeitarchivierung",
+        "PDF/A-3",
+        "Abgabe der Dissertation",
+        "veraPDF"
+      ],
+      "it": [
+        "PDF/A",
+        "PDF d’archivio",
+        "conservazione a lungo termine",
+        "PDF/A-3",
+        "deposito della tesi",
+        "veraPDF"
+      ],
+      "el": [
+        "PDF/A",
+        "PDF αρχειοθέτησης",
+        "μακροχρόνια διατήρηση",
+        "PDF/A-3",
+        "κατάθεση διατριβής",
+        "veraPDF"
+      ],
+      "ru": [
+        "PDF/A",
+        "архивный PDF",
+        "долговременное хранение",
+        "PDF/A-3",
+        "сдача диссертации",
+        "veraPDF"
+      ]
+    },
+    "group": "pdf",
+    "docs": {
+      "slug": "configuration-pdf-output",
+      "heading": {
+        "en": "Archival PDF (PDF/A)",
+        "es": "PDF de archivo (PDF/A)",
+        "ca": "PDF d'arxiu (PDF/A)",
+        "zh": "归档PDF（PDF/A）",
+        "ar": "ملفات PDF للأرشفة (PDF/A)",
+        "ja": "アーカイブ用PDF（PDF/A）",
+        "pt": "PDF para arquivamento (PDF/A)",
+        "fr": "PDF d’archivage (PDF/A)",
+        "de": "Archiv-PDF (PDF/A)",
+        "it": "PDF per l’archiviazione (PDF/A)",
+        "el": "PDF για αρχειοθέτηση (PDF/A)",
+        "ru": "Архивный PDF (PDF/A)"
+      }
+    },
+    "research": [],
+    "detect": {
+      "config": [
+        "pdfGeneration.conformance",
+        "pdfGeneration.archive"
+      ],
+      "api": [
+        "archiveAttachments",
+        "resolvePdfArchiveConfig"
+      ]
+    }
   }
 }

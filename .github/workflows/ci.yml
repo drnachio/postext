@@ -175,6 +175,50 @@ jobs:
           path: .ci-passed
           key: passed-epubcheck-${{ steps.hash.outputs.hash }}
 
+  # veraPDF on postext-pdf's tagged and archival files (#1962): every PDF/A
+  # target and combination of src/__tests__/pdfaConformance.test.ts, and the
+  # PDF/UA-1 checks of the other VERAPDF tests (skipped by `pnpm test`). The
+  # runner's Java installs the pinned release headless, as Homebrew does.
+  verapdf:
+    name: veraPDF
+    needs: lockfile
+    runs-on: ubuntu-latest
+    env:
+      VERAPDF: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - id: hash
+        run: echo "hash=$(node .github/scripts/turbo-hash.mjs test postext-pdf)" >> "$GITHUB_OUTPUT"
+      - id: passed
+        if: ${{ !inputs.full }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-passed
+          key: passed-verapdf-${{ steps.hash.outputs.hash }}
+          lookup-only: true
+
+      - name: veraPDF
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/verapdf.zip" https://software.verapdf.org/rel/1.28/verapdf-greenfield-1.28.2-installer.zip
+          unzip -q "$RUNNER_TEMP/verapdf.zip" -d "$RUNNER_TEMP/verapdf-installer"
+          JAR=$(find "$RUNNER_TEMP/verapdf-installer" -name 'verapdf-izpack-installer-*.jar' | head -1)
+          java -DINSTALL_PATH="$RUNNER_TEMP/verapdf" -jar "$JAR" -options-system
+          export PATH="$RUNNER_TEMP/verapdf:$PATH"
+          verapdf --version
+          pnpm turbo run build --filter=postext-pdf...
+          pnpm --filter postext-pdf verapdf
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        run: mkdir -p .ci-passed && echo "${{ steps.hash.outputs.hash }}" > .ci-passed/hash
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .ci-passed
+          key: passed-verapdf-${{ steps.hash.outputs.hash }}
+
   # The WebAssembly line breaker (#1463): bytes.generated.ts is built from
   # rust/ with the pinned toolchain (rust/rust-toolchain.toml) and binaryen,
   # and the build is reproducible, so this job builds it again and fails
@@ -353,7 +397,7 @@ jobs:
   ci:
     name: Build & Check
     if: always()
-    needs: [lockfile, release-scripts, test, epubcheck, wasm, web-build, checks, cli-windows]
+    needs: [lockfile, release-scripts, test, epubcheck, verapdf, wasm, web-build, checks, cli-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

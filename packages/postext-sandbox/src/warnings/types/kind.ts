@@ -168,6 +168,8 @@ export type WarningKind =
   | 'calloutStyleExtendsUnknown'
   | 'calloutStyleExtendsCycle'
   | 'chapterStyleBookSetting'
+  | 'pdfConformanceConflict'
+  | 'pdfArchive'
   | 'templateDuplicate'
   | 'templateExtendsCycle'
   | 'templateExtendsUnknown'

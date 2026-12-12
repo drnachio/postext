@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`**：接收单个 `VDTDocument`（或整本书各章文档组成的数组），返回原始 PDF 文件字节。
 - **`PdfFontProvider`**：字体加载回调函数，签名为 `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`。每当 `renderToPdf` 需要嵌入新的 `family | weight | style` 组合时，就会调用它获取字体字节。其中 `request.codePoints` 列出了页面上使用该字体排出的全部字符码位；返回值可以是单个字体文件，也可以是共同构成该字体的多个分片文件（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**（自 postext-pdf 1.30 起）：为字体文件附带页面声明规则，即对应 `@font-face` 规则的 `unicode-range` 及其在声明列表中的顺序。`PdfFontFile` 本质上是附加了这两个可选属性的 `Uint8Array`（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
-- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`：
+- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`：
   - `forms`：设定交互式表单域的数值格式（货币符号、符号位置、千分位与小数点分隔符）以及显示值所使用的字体（`font`；详见[表单域](#表单域)）。
   - `outlines`、`accessible` 与 `colorSpace`：省略时自动继承文档配置中的 `pdfGeneration`（见[PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)）。
   - `resourceBytes` 与 `previewBytes`：分别提供插图/印刷母版原始字节与低分辨率预览图字节（详见[资源字节与印刷母版](#资源字节与印刷母版)）。
@@ -466,6 +466,86 @@ const pdfWorker = createPdfWorker({ worker: new Worker(entry, { type: 'module' }
 - **`ColorValue.cmyk`**：显式以 CMYK 百分比定义的颜色，在印刷输出中严格按设定数值保留。
 - **`RenderToPdfOptions` 中的 `{ pageNegative: true }`**：通过 `Difference` 混合模式将成品区域反相输出（裁切线不反相），便于对浅底深字版面做印前打样核查。
 - **`print.dieLine`**：为需要模切的书籍绘制模切刀线，置于印刷机不上墨的独立专色印版上（默认名为 `Die`，在非 PDF/X-1a 文件中放入可选内容组）。详见[PDF中的模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)。
+
+### 归档PDF（PDF/A）
+
+PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库、国家图书馆、档案部门和法院都会要求提交这种格式。在 `pdfGeneration.conformance` 中列出目标，文件就会声明这些标准，带上它们要求的内容，并略去它们禁止的内容：
+
+```json
+"pdfGeneration": {
+  "conformance": ["pdfa-2u", "pdfua-1"],
+  "archive": { "onConflict": "fix", "attach": ["source", "config"] }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>目标</th>
+      <th>含义</th>
+      <th>附件</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pdfa-2b</code></td><td>PDF/A-2（PDF 1.7），b 级：多年以后在任何阅读器中页面看起来都一样。</td><td>无</td></tr>
+    <tr><td><code>pdfa-2u</code></td><td>在 b 级基础上，每个字形都映射到 Unicode，因此文本可以搜索和复制。</td><td>无</td></tr>
+    <tr><td><code>pdfa-2a</code></td><td>在 u 级基础上，文件带有标签（结构树、替代文本、语言）。</td><td>无</td></tr>
+    <tr><td><code>pdfa-3b</code>、<code>pdfa-3u</code>、<code>pdfa-3a</code></td><td>同第 2 部分，可附带任意类型的文件。</td><td>任意，作为关联文件</td></tr>
+    <tr><td><code>pdfa-4</code></td><td>PDF/A-4（PDF 2.0），不分级别。</td><td>无</td></tr>
+    <tr><td><code>pdfa-4f</code></td><td>附带文件的 PDF/A-4。</td><td>任意，作为关联文件</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1：为辅助技术添加标签。它最高为 PDF 1.7，因此与第 2、3 部分搭配。</td><td>—</td></tr>
+  </tbody>
+</table>
+
+请向你的知识库或提交机构确认他们接受哪个级别。很多机构接受 PDF/A-2b 或 2u；有些要求 PDF/A-3；无障碍规定还会加上 PDF/UA-1，它可与 `pdfa-2a` 或 `pdfa-2u` 搭配。
+
+**写入器做了什么。** 每个合规文件都带有一个 XMP 数据包，声明文件符合的全部标准（`pdfaid`、`pdfuaid`、`pdfxid`，以及 PDF/A-2 和 3 要求的扩展模式），一个与之一致的 Info 字典，一个输出意图，以及 trailer 中的 `/ID`。屏幕用文件使用 sRGB 输出意图。CMYK 文件使用其印刷特性文件；同时符合 PDF/X 的文件让 `GTS_PDFX` 和 `GTS_PDFA1` 两个输出意图共用同一个特性文件。字体总是连同 Unicode 映射一起嵌入。所有注释都设为可打印；带标签的文件会把每个表单域的控件放进一个 `Form` 元素。PDF/A-4 文件以 PDF 2.0 写入，不含 Info 字典。
+
+**组合。** PDF/A 目标可以与 `pdfua-1` 和 `print.standard` 组合，因此一份配置就能生成同时满足印厂、档案馆和屏幕阅读器的同一个文件：
+
+```json
+"print": { "standard": "pdfx4", "outputProfile": "fogra51" },
+"pdfGeneration": { "conformance": ["pdfa-2b", "pdfua-1"] }
+```
+
+任何文件都无法同时满足的组合会触发 `pdfConformanceConflict` 配置警告，写入器按以下方式处理：
+- 有两个 PDF/A 目标时，保留第一个。
+- PDF/A-4 与 `pdfua-1` 或某个 PDF/X 标准同时出现：略去 PDF/A-4，因为后者基于较早的 PDF 版本。
+- `a` 级别或 `pdfua-1` 与 `accessible: false` 同时出现：文件照样添加标签。
+- `archive.attach` 搭配不接受附件的部分：不附带任何文件。
+
+**文档中的冲突。** PDF/A 禁止 JavaScript，因此表单域会失去格式脚本和计算脚本：仍然可以填写，但数值不再格式化，也不再求和。写入器会以 `pdfaFormScript` 警告报告这一点。若设置 `archive.onConflict: 'error'`，导出会改为中止，并逐一列出问题。
+
+**附件（PDF/A-3、PDF/A-4f）。** `archive.attach` 列出归档副本附带的内容，便于日后重建文件或复用其中的数据：
+- `source`：各章的 Markdown，以 `Source` 关系附带。
+- `config`：原样的配置，文件名为 `postext.config.json`。
+- `data`：每个表格资源的 CSV，以 `Data` 关系附带。
+
+每个文件都是文档的关联文件（`/AF`），并连同媒体类型列在 `EmbeddedFiles` 中。宿主程序通过 `RenderToPdfOptions.archiveSources` 传入这些文件；CLI 和 Sandbox 会自动完成这一步：
+
+```ts
+import { renderToPdf } from 'postext-pdf';
+
+const bytes = await renderToPdf(doc, {
+  fontProvider,
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archiveSources: {
+    markdown: [{ name: 'thesis.md', text: markdown }],
+    config,            // 原样传入，不经解析
+    resources,         // 表格以 CSV 形式附带
+  },
+});
+```
+
+**元数据。** XMP 和 Info 字段取自前置元数据：
+- `title` 和 `author`；
+- `description`（或 `subtitle`），写入 `dc:description` 和 `Subject`；
+- `keywords`，可以是列表或逗号分隔的字符串，写入 `dc:subject` 和 `Keywords`；
+- `publisher`、`rights` 和 `identifier`（DOI、ISBN 或 URN）。
+
+语言取自 `locale`。
+
+**验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。
 
 ### 专色
 

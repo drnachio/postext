@@ -79,7 +79,7 @@ export { DEFAULT_DEBUG_CONFIG, FIT_MARKS_MODES, resolveDebugConfig, stripDebugDe
 export { DEFAULT_CANVAS_VIEWER_CONFIG, CANVAS_VIEWER_MAX_GAP, resolveCanvasViewerConfig, stripCanvasViewerDefaults } from './output/canvasViewer.js';
 export { DEFAULT_HTML_VIEWER_CONFIG, resolveHtmlViewerConfig, stripHtmlViewerDefaults, mergeConfigOverrides, applyHtmlViewerOverrides } from './output/htmlViewer.js';
 export { mergeConfigLayers, diffConfigLayers, leastConfigOverride, commonConfig, overridePaths, sameConfig, REMOVE_ENTRY, type ConfigOverride } from './configLayers.js';
-export { DEFAULT_PDF_GENERATION_CONFIG, resolvePdfGenerationConfig, stripPdfGenerationDefaults } from './output/pdfGeneration.js';
+export { DEFAULT_PDF_GENERATION_CONFIG, resolvePdfGenerationConfig, resolvePdfArchiveConfig, stripPdfGenerationDefaults } from './output/pdfGeneration.js';
 export { DEFAULT_EPUB_GENERATION_CONFIG, DEFAULT_EPUB_IMAGES_CONFIG, DEFAULT_EPUB_DELIVERY_CONFIG, KDP_DELIVERY_RATES, KDP_MARKETPLACES, resolveEpubGenerationConfig, resolveEpubImagesConfig, resolveEpubDeliveryConfig, stripEpubGenerationDefaults, estimateEpubDelivery } from './output/epubGeneration.js';
 export type { KdpDeliveryRate, EpubDeliveryEstimate, EpubRoyaltyRow } from './output/epubGeneration.js';
 export { DEFAULT_PRINT_CONFIG, DEFAULT_PRINT_BLACK_CONFIG, DEFAULT_PRINT_PREFLIGHT_CONFIG, DEFAULT_RICH_BLACK, resolvePrintConfig, resolvePrintBlackConfig, resolvePrintPreflightConfig, resolvePrintInks, resolvePrintPlates, resolvePrintImageColor, stripPrintDefaults, profileInkLimit, resolveInkFinish, resolvePrintDieLine, DEFAULT_PRINT_DIE_LINE } from './output/print.js';

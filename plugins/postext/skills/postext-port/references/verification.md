@@ -686,6 +686,13 @@ the page images instead of claiming the port is visually verified.
   confirms print masters are embedded as pages.
 - Tagged PDF/UA-1 is the default output. Validate it with
   `verapdf -f ua1 out.pdf` if available.
+- An archival copy (≥ 1.124): `postext pdf book --pdfa 2u --pdfua 1
+  --validate --json` runs a local veraPDF once per target; each failed rule
+  is a `verapdf.<flavour>` error (clause, description, number of checks).
+  Fix what the rule names and run again. `pdfaFormScript` means form scripts
+  were dropped (the fields still fill in); `pdfConformanceConflict` names a
+  combination no file can meet (PDF/A-4 with PDF/UA-1 or PDF/X, two PDF/A
+  parts, attachments in part 2).
 - Crop details at 600 dpi to check kerning, ligatures and hairlines.
 
 ## 6. Typical defects and the lever that fixes them
