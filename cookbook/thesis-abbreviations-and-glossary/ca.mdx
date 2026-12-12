@@ -1,0 +1,70 @@
+---
+title: "Una tesi amb les seves abreviatures, símbols i glossari"
+summary: "Un capítol de tesi que desenvolupa cada sigla en el primer ús i imprimeix una llista d'abreviatures, una de símbols i un glossari amb les pàgines."
+plain: "Un capítol d'una tesi de ciències. Cada sigla s'escriu una vegada amb el seu significat, es desenvolupa la primera vegada que s'usa i apareix al principi en una llista amb les seves pàgines; un glossari tanca el llibre."
+description: "Entrades de glossari a :::terms, usos amb :gls, primers usos desenvolupats i llistes :::glossary d'abreviatures, símbols i termes amb les seves pàgines."
+question: "Com desenvolupo cada sigla en el seu primer ús i imprimeixo una llista d'abreviatures?"
+aliases: ["glossari", "llista d'abreviatures", "sigles", "nomenclatura", "llista de símbols", "primer ús"]
+---
+
+## Què compondràs
+
+El capítol de mètodes d'una tesi de biologia vegetal, en una pàgina de 160 × 240 mm amb Source Serif i Source Sans. Els preliminars s'obren amb una llista d'abreviatures i una de símbols. El capítol cita cada sigla, terme i símbol pel seu id: «radiació fotosintèticament activa (PAR)» la primera vegada i «PAR» després. Un glossari tanca el llibre. Cada entrada de les llistes porta les pàgines on el text la fa servir, i cap número de pàgina no s'escriu a mà.
+
+## Elaboració
+
+### 1 · Defineix cada entrada una vegada, al Markdown
+
+Les entrades formen part del text, així que van al Markdown, en un bloc `:::terms`: un mapa YAML amb l'id com a clau. Una entrada amb `short` i `long` és una abreviatura, una amb `symbol` és un símbol i una amb `term` és un terme. Cadascuna pot portar `description`, una clau `sort` i remissions `see` o `seeAlso`. El bloc no imprimeix res i pot anar a qualsevol lloc del llibre.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: radiació fotosintèticament activa
+  description: La llum entre 400 i 700 nm, la banda que la fulla fa servir per fabricar sucre.
+lambda:
+  symbol: "*λ*"
+  description: Longitud d'ona
+  unit: nm
+:::
+```
+
+### 2 · Cita-les al text
+
+`:gls{par}` imprimeix la forma llarga i la curta en el primer ús i la curta després. `:Gls{…}` comença una frase amb majúscula, `:glspl{led}` dona el plural «díodes emissors de llum (LED)» i un símbol s'imprimeix com el seu símbol: `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Digues com es llegeixen els usos i com es componen les llistes
+
+<Excerpt region="answer" />
+
+La configuració només porta la forma. `firstUse` compta els primers usos a tot el llibre i els desenvolupa com a «llarga (curta)». La llista de símbols conserva l'ordre de les definicions i omet les pàgines.
+
+### 4 · Imprimeix les llistes on toca
+
+`:::glossary{list=abbreviations}` i `:::glossary{list=symbols}` imprimeixen les llistes dels preliminars, i `:::glossary{list=main}` el glossari del final. Cada entrada porta el lema en negreta, la forma llarga i la definició, i les pàgines on s'usa.
+
+<Excerpt region="entry" />
+
+Les entrades prenen l'estil de paràgraf `entry` del llibre: sagnat francès i el lema en el color d'accent.
+
+## Variants
+
+### Tornar a desenvolupar en cada capítol
+
+Una tesi els capítols de la qual es llegeixen solts pot comptar els primers usos per capítol.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Totes les entrades, s'usin o no
+
+`onlyUsed: false` llista totes les entrades definides, com demana una nomenclatura que ha de ser completa.
+
+## Errors freqüents
+
+- Un ús amb un id que cap entrada no defineix imprimeix l'id i genera un avís `glossary`.
+- Un ús en un encapçalament imprimeix la forma curta i no compta com a primer ús, de manera que el primer ús al text encara la desenvolupa.
+- `:gls[paraules pròpies]{id}` enllaça amb l'entrada però no compta com el seu primer ús.

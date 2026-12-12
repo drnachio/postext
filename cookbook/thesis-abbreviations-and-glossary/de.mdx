@@ -1,0 +1,70 @@
+---
+title: "Eine Dissertation mit Abkürzungen, Symbolen und Glossar"
+summary: "Ein Dissertationskapitel, das jede Abkürzung bei der ersten Verwendung ausschreibt und Abkürzungs- und Symbolverzeichnis sowie ein Glossar mit Seiten druckt."
+plain: "Ein Kapitel einer naturwissenschaftlichen Dissertation. Jede Abkürzung wird einmal mit ihrer Bedeutung erfasst, beim ersten Gebrauch ausgeschrieben und vorn in einem Verzeichnis mit ihren Seiten aufgeführt; ein Glossar schließt das Buch."
+description: "Glossareinträge in :::terms, Verwendungen mit :gls, ausgeschriebene Erstverwendungen und :::glossary-Verzeichnisse für Abkürzungen, Symbole und Begriffe."
+question: "Wie schreibe ich jede Abkürzung bei der ersten Verwendung aus und drucke ein Abkürzungsverzeichnis?"
+aliases: ["Glossar", "Abkürzungsverzeichnis", "Akronyme", "Nomenklatur", "Symbolverzeichnis", "erste Verwendung"]
+---
+
+## Was Sie setzen
+
+Das Methodenkapitel einer pflanzenwissenschaftlichen Dissertation auf einer Seite von 160 × 240 mm in Source Serif und Source Sans. Die Titelei beginnt mit einem Abkürzungs- und einem Symbolverzeichnis. Das Kapitel nennt jede Abkürzung, jeden Begriff und jedes Symbol über seine ID: beim ersten Mal „photosynthetisch aktive Strahlung (PAR)“, danach „PAR“. Ein Glossar schließt das Buch. Jeder Eintrag der Verzeichnisse trägt die Seiten, auf denen der Text ihn verwendet, und keine Seitenzahl wird von Hand eingetragen.
+
+## Zubereitung
+
+### 1 · Jeden Eintrag einmal im Markdown festlegen
+
+Die Einträge gehören zum Text, also stehen sie im Markdown, in einem `:::terms`-Block: einer YAML-Map mit der ID als Schlüssel. Ein Eintrag mit `short` und `long` ist eine Abkürzung, einer mit `symbol` ein Symbol und einer mit `term` ein Begriff. Jeder kann eine `description`, einen Sortierschlüssel `sort` und Verweise `see` oder `seeAlso` haben. Der Block druckt nichts und darf an beliebiger Stelle im Buch stehen.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: photosynthetisch aktive Strahlung
+  description: Licht zwischen 400 und 700 nm, der Bereich, mit dem ein Blatt Zucker bildet.
+lambda:
+  symbol: "*λ*"
+  description: Wellenlänge
+  unit: nm
+:::
+```
+
+### 2 · Im Text auf sie verweisen
+
+`:gls{par}` druckt bei der ersten Verwendung Langform und Kurzform, danach nur die Kurzform. `:Gls{…}` beginnt einen Satz mit Großbuchstaben, `:glspl{led}` liefert den Plural „Leuchtdioden (LEDs)“, und ein Symbol erscheint als Symbol: `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Festlegen, wie Verwendungen lauten und wie die Verzeichnisse gesetzt werden
+
+<Excerpt region="answer" />
+
+Die Konfiguration enthält nur die Form. `firstUse` zählt Erstverwendungen über das ganze Buch und schreibt sie als „Langform (Kurzform)“ aus. Das Symbolverzeichnis behält die Reihenfolge der Definitionen und lässt die Seiten weg.
+
+### 4 · Die Verzeichnisse an ihre Stelle drucken
+
+`:::glossary{list=abbreviations}` und `:::glossary{list=symbols}` drucken die Verzeichnisse der Titelei, `:::glossary{list=main}` das Glossar am Ende. Jeder Eintrag erhält sein Stichwort fett, Langform und Erklärung sowie die Seiten, auf denen er vorkommt.
+
+<Excerpt region="entry" />
+
+Die Einträge übernehmen den Absatzstil `entry` des Buchs: hängender Einzug und das Stichwort in der Akzentfarbe.
+
+## Varianten
+
+### In jedem Kapitel neu ausschreiben
+
+Eine Dissertation, deren Kapitel einzeln gelesen werden, kann Erstverwendungen pro Kapitel zählen.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Alle Einträge, verwendet oder nicht
+
+`onlyUsed: false` führt jeden definierten Eintrag auf, wie es eine vollständige Nomenklatur verlangt.
+
+## Häufige Fehler
+
+- Eine Verwendung, deren ID kein Eintrag definiert, druckt die ID und löst eine `glossary`-Warnung aus.
+- Eine Verwendung in einer Überschrift druckt die Kurzform und zählt nicht als Erstverwendung, sodass die erste Verwendung im Text trotzdem ausgeschrieben wird.
+- `:gls[eigene Worte]{id}` verlinkt den Eintrag, zählt aber nicht als dessen Erstverwendung.
