@@ -8610,5 +8610,69 @@
       "ru": "Изменения страниц в CI"
     },
     "theme": "output"
+  },
+  "Q273": {
+    "kind": "how",
+    "text": {
+      "en": "How do I draw an article's title block from its metadata?",
+      "es": "¿Cómo compongo el bloque de título de un artículo desde sus metadatos?",
+      "ca": "Com componc el bloc de títol d'un article a partir de les seves metadades?",
+      "zh": "怎样根据论文的元数据排出标题区？",
+      "ar": "كيف أرسم كتلة عنوان المقالة من بياناتها الوصفية؟",
+      "ja": "論文のタイトルブロックをメタデータから組むには？",
+      "pt": "Como componho o bloco de título de um artigo a partir dos metadados?",
+      "fr": "Comment composer le bloc de titre d’un article à partir de ses métadonnées ?",
+      "de": "Wie setze ich den Titelblock eines Artikels aus seinen Metadaten?",
+      "it": "Come compongo il blocco del titolo di un articolo dai suoi metadati?",
+      "el": "Πώς στοιχειοθετώ το μπλοκ τίτλου ενός άρθρου από τα μεταδεδομένα του;",
+      "ru": "Как собрать титульный блок статьи из её метаданных?"
+    },
+    "index": {
+      "en": "Article metadata",
+      "es": "Metadatos del artículo",
+      "ca": "Metadades de l'article",
+      "zh": "论文元数据",
+      "ar": "البيانات الوصفية للمقالة",
+      "ja": "論文のメタデータ",
+      "pt": "Metadados do artigo",
+      "fr": "Métadonnées de l’article",
+      "de": "Artikel-Metadaten",
+      "it": "Metadati dell’articolo",
+      "el": "Μεταδεδομένα του άρθρου",
+      "ru": "Метаданные статьи"
+    },
+    "theme": "publications"
+  },
+  "Q274": {
+    "kind": "how",
+    "text": {
+      "en": "How do I deliver a journal article as JATS XML for PubMed Central?",
+      "es": "¿Cómo entrego un artículo de revista como XML JATS para PubMed Central?",
+      "ca": "Com lliuro un article de revista com a XML JATS per a PubMed Central?",
+      "zh": "怎样把期刊论文以 JATS XML 交付给 PubMed Central？",
+      "ar": "كيف أسلّم مقالة مجلة بصيغة JATS XML إلى PubMed Central؟",
+      "ja": "学術誌の論文を JATS XML で PubMed Central に納品するには？",
+      "pt": "Como entrego um artigo de revista em XML JATS para o PubMed Central?",
+      "fr": "Comment livrer un article de revue en XML JATS pour PubMed Central ?",
+      "de": "Wie liefere ich einen Zeitschriftenartikel als JATS-XML an PubMed Central?",
+      "it": "Come consegno un articolo di rivista in XML JATS a PubMed Central?",
+      "el": "Πώς παραδίδω ένα άρθρο περιοδικού ως JATS XML στο PubMed Central;",
+      "ru": "Как сдать журнальную статью в PubMed Central в виде JATS XML?"
+    },
+    "index": {
+      "en": "JATS XML",
+      "es": "XML JATS",
+      "ca": "XML JATS",
+      "zh": "JATS XML",
+      "ar": "JATS XML",
+      "ja": "JATS XML",
+      "pt": "XML JATS",
+      "fr": "XML JATS",
+      "de": "JATS-XML",
+      "it": "XML JATS",
+      "el": "JATS XML",
+      "ru": "JATS XML"
+    },
+    "theme": "output"
   }
 }

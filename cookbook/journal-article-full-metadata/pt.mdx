@@ -1,0 +1,90 @@
+---
+title: "O bloco de título de um artigo a partir dos metadados"
+summary: "Um artigo de ecologia cujo bloco de título, cabeços e licença imprimem autores, afiliações, datas e DOI a partir do front matter article, com o seu XML JATS."
+plain: "Um artigo curto sobre mamangavas num prado de montanha, diagramado como uma revista. Nomes, universidades, datas e licença são escritos uma vez no início, e o mesmo texto vira o XML que as revistas mandam aos arquivos."
+description: "A chave article do front matter, os marcadores {authors}, {affiliations}, {citation}, {doiUrl}, {received} e {license}, jatsDocument e jatsChecks."
+question: "Como componho o bloco de título de um artigo a partir dos metadados?"
+aliases: ["metadados do artigo", "bloco de título", "artigo de revista", "afiliações", "JATS", "front matter do artigo"]
+---
+
+## O que você vai compor
+
+As três páginas de um artigo de pesquisa curto sobre as mamangavas e a temperatura da manhã, numa página de 170 × 240 mm em uma coluna, com o bloco de título da revista no alto da primeira página. Tudo o que esse bloco imprime, da linha de citação e do DOI aos autores, suas afiliações, a autora correspondente e as três datas, vem da chave `article` do front matter. Os cabeços imprimem a citação e a revista, e o pé da primeira página a licença. Acima das páginas, o mesmo Markdown escrito como XML JATS 1.4, as verificações que ele passa e um link para baixá-lo. Os marcadores e o gerador de JATS estão explicados em [Artigos de revista e JATS](/pt/docs/journal-articles).
+
+## Preparo
+
+### 1 · Escreva o artigo no front matter
+
+A revista, o número, as páginas, o DOI, as datas, a licença, os autores e suas afiliações são dados do artigo, então vão no início do Markdown, sob `article`:
+
+```yaml
+article:
+  journal: { title: "Journal of Upland Field Ecology", abbrev: "J Upland Field Ecol" }
+  volume: "9"
+  issue: "2"
+  fpage: "77"
+  lpage: "79"
+  doi: "10.5555/jufe.2026.0077"
+  dates: { received: "2026-01-19", accepted: "2026-03-30", published: "2026-04-22" }
+  license: { type: "CC-BY-4.0", statement: "Open access under the Creative Commons…" }
+  authors:
+    - { name: "Marwood, Elin", orcid: "0000-0002-1825-0097", affiliations: "fell",
+        corresponding: "true", email: "elin.marwood@example.org" }
+    - { name: "Okonjo, Tobias", affiliations: "fell, coast" }
+  affiliations:
+    - { id: "fell", institution: "University of Fellhead", city: "Fellhead", country: "GB" }
+    - { id: "coast", institution: "Coastal Pollinator Laboratory", city: "Galway", country: "IE" }
+```
+
+Cada autor indica os ids das suas afiliações, e a autora correspondente leva um e-mail. O Postext lê o bloco ao compor e avisa (`articleMetadata`) sobre um DOI ou um ORCID malformado, uma data que não entende ou uma afiliação que nenhum autor cita.
+
+### 2 · Imprima-o no bloco de título
+
+<Excerpt region="answer" />
+
+O design do H1 é uma pilha de elementos de texto, cada um ancorado abaixo do anterior. `{authors}` acrescenta os números sobrescritos das afiliações e o asterisco, `{affiliations}` numera as instituições na ordem em que os autores as citam, e as datas saem no idioma do documento. Só as palavras Received, Accepted, Published e Abstract pertencem ao design, traduzidas com `t()`.
+
+### 3 · Reaproveite-o nos cabeços e no pé
+
+<Excerpt region="furniture" />
+
+O cabeço par imprime a linha de citação e o ímpar a revista, só nas páginas de texto; o pé da primeira página imprime a licença. A numeração começa em 77, o `fpage` do artigo.
+
+### 4 · Escreva o JATS
+
+<Excerpt region="jats" />
+
+`jatsDocument` lê o mesmo Markdown, os recursos e a configuração. O front matter vira `<front>`: metadados da revista e do artigo, autores com seu ORCID, datas do histórico, permissões e financiamento. O resumo e as partes finais vão aonde o JATS as guarda, cada fórmula é escrita em MathML com o seu TeX ao lado, a tabela 1 vira um `table-wrap` e cada referência do BibTeX um `element-citation` ao lado da sua forma impressa em APA.
+
+### 5 · Mostre o XML e as verificações
+
+<Excerpt region="panel" />
+
+`jatsChecks` lê o XML que recebe, então serve para qualquer arquivo JATS: boa formação, ids que se resolvem, fórmulas sem MathML, referências sem estrutura. Uma lista vazia quer dizer que as regras gerais passam.
+
+## Variações
+
+### Palavras-chave abaixo das datas
+
+`{keywords}` imprime as palavras-chave separadas por vírgulas:
+
+```js
+small('keywords', '{keywords}', '#d-received', 2),
+```
+
+### As regras do PubMed Central
+
+O perfil `pmc` acrescenta as regras que o PubMed Central verifica, como uma licença, um DOI e um país em cada afiliação:
+
+```diff
+-  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both' } });
++  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both',
++    profile: 'pmc' } });
+```
+
+A receita [Nº 240](/pt/cookbook/pmc-ready-article) vai até o pacote que o PMC aceita.
+
+## Erros comuns
+
+- Um nome, uma data ou um endereço digitados num elemento de texto ficam desatualizados quando o artigo é corrigido, e a verificação `contentInConfig` avisa sobre texto longo na configuração. Deixe-os no front matter.
+- Um callout em volta de `:::abstract` deixa o resumo no corpo do JATS como `boxed-text`. Dê estilo a ele com `:::paragraphs` dentro da parte.

@@ -1,0 +1,104 @@
+---
+title: "Un article de revue prêt pour PubMed Central"
+summary: "Un article de pharmacologie en JATS 1.4 selon les règles de PubMed Central, vérifié avec et sans licence, empaqueté avec son PDF dans le zip que PMC accepte."
+plain: "Un court article médical sur l’intervalle entre deux doses d’un antibiotique chez les patients dont les reins fonctionnent moins bien, enregistré aussi en XML et en zip pour PubMed Central, l’archive gratuite d’articles médicaux."
+description: "jatsDocument avec le profil pmc, MathML à côté du TeX, références element et mixed, jatsChecks, et jatsPackage de type pmc avec un PDF de renderToPdf."
+question: "Comment livrer un article de revue en XML JATS pour PubMed Central ?"
+aliases: ["PubMed Central", "PMC", "XML JATS", "paquet PMC", "dépôt de revue", "XML de la NLM"]
+---
+
+## Ce que vous allez composer
+
+Deux pages A4 d’un article de pharmacologie sur deux colonnes, sur l’intervalle entre les doses de gentamicine en une prise par jour selon la clairance de la créatinine : une simulation avec quatre équations numérotées, un tableau et quatre références en BibTeX imprimées en style AMA. Au-dessus des pages, le bureau PubMed Central : les vérifications du XML JATS selon les règles de PMC, les mêmes vérifications sur une copie sans licence, un bouton qui construit le paquet PMC avec le PDF, les fichiers du zip et le XML lui-même. L’étude est inventée pour cette recette et ses chiffres ne sont pas une recommandation de dosage. Le rédacteur, les profils et les paquets sont décrits dans [Articles de revue et JATS](/fr/docs/journal-articles).
+
+## Préparation
+
+### 1 · Donner à PubMed Central ce qu’il vérifie
+
+PMC refuse un article sans licence, sans DOI, sans ISSN de la revue, sans date de publication ou sans pays pour une affiliation. Tout cela se trouve dans l’en-tête :
+
+```yaml
+article:
+  type: "research-article"
+  journal:
+    title: "Annals of Bedside Pharmacology"
+    issn: { print: "3051-7761", electronic: "3051-777X" }
+    ids: { publisher-id: "abp", nlm-ta: "Ann Bedside Pharmacol" }
+  doi: "10.5555/abp.2026.0412"
+  dates: { received: "2026-05-04", accepted: "2026-08-02", published: "2026-09-15" }
+  license: { type: "CC-BY-4.0", statement: "This article is distributed under…" }
+  funding:
+    - { funder: "Riverside Hospitals Research Fund", award: "RHRF-2025-031", recipients: "1, 3" }
+  authors:
+    - { name: "Varga, Lena", affiliations: "pharm", roles: "conceptualization, methodology" }
+  affiliations:
+    - { id: "pharm", institution: "Riverside University Hospital", city: "Riverside", country: "GB" }
+```
+
+`roles` contient des termes CRediT ; JATS écrit chacun comme un `role` avec son adresse CRediT. Les remerciements, la disponibilité des données et les conflits d’intérêts sont des parties du texte, dans des conteneurs que JATS place dans les annexes de fin :
+
+```md
+:::data-availability
+The simulation code and the 500 virtual patients are available from the corresponding author.
+:::
+```
+
+### 2 · Écrire et vérifier selon les règles de PMC
+
+<Excerpt region="answer" />
+
+Le second appel écrit le même article sans la ligne `license` de l’en-tête, et `jatsChecks` signale la seule règle qu’il enfreint.
+
+### 3 · Numéroter les équations
+
+`\label` numérote une formule centrée et `\eqref` la cite. Sur la page, le numéro s’imprime à droite de la colonne ; en JATS, la formule devient un `disp-formula` avec son `label`, et chaque citation un `xref` vers elle :
+
+```md
+$$
+\tau = \frac{\ln(C_{\max} / C_{\min})}{k_e} + t_{\mathrm{inf}} \label{eq:tau}
+$$
+
+Solving \eqref{eq:decay} for the time at which $C$ reaches a trough…
+```
+
+### 4 · L’empaqueter avec le PDF
+
+<Excerpt region="package" />
+
+Le paquet de PMC est plat : le XML, le PDF et les figures côte à côte, sous un même nom. `renderToPdf` dessine le PDF à partir des pages composées ; il correspond donc à ce que vous voyez. Le zip se construit quand vous appuyez sur le bouton, car le PDF demande quelques secondes.
+
+### 5 · Relire le zip
+
+<Excerpt region="entries" />
+
+Un zip se termine par son répertoire central, qui liste chaque fichier et sa taille. Le lire montre ce que PMC recevra sans rien décompresser.
+
+## Variantes
+
+### Un paquet MECA
+
+Les services qui acceptent NISO MECA reçoivent un `manifest.xml` et les fichiers sous `content/` :
+
+```diff
+-  return jatsPackage(result, { kind: 'pmc', name: NAME, pdf });
++  return jatsPackage(result, { kind: 'meca', name: NAME, pdf });
+```
+
+### Le dépôt Crossref
+
+Le même résultat donne le dépôt du DOI chez Crossref. Postext écrit le fichier ; c’est vous qui le déposez chez Crossref :
+
+```js
+import { crossrefDeposit } from 'https://esm.sh/postext/jats';
+const deposit = crossrefDeposit(result.article, {
+  depositor: { name: 'Riverside Medical Press', email: 'doi@example.org' },
+  registrant: 'Riverside Medical Press',
+  resourceUrl: 'https://journal.example.org/abp/2026/0412',
+  references: result.references, abstract: result.abstract });
+```
+
+## Erreurs fréquentes
+
+- PMC accepte les figures en TIFF, JPEG, PNG ou EPS. Une figure SVG demande `figureFormat: 'png'` et une fonction `rasterize`, sinon `jatsChecks` la signale.
+- Sans moteur de citations enregistré, les références n’ont pas de forme imprimée et `jatsDocument` avertit par `citationsUnformatted`. `references: 'element'` n’écrit que la forme structurée.
+- Le profil vérifie ce qu’un compositeur peut rater. Il ne remplace ni la DTD ni le vérificateur de PMC avant le dépôt.
