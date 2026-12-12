@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '本文',
   description: '本文の文字組みと版面の基礎：書体、文字サイズと行送り、文字色、字下げと段落間隔、両端揃えと改行規則、引用ブロック、詩、セクション区切り、タブ位置、ドロップキャップ、Markdownの読み取り',
   lang: 'ja',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-12',
   readingTime: '28分',
   order: 7,
   parent: 'configuration',
@@ -283,7 +283,7 @@ export const metadata = {
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>locale</code>がキリル文字の文書、またはポーランド語・チェコ語・スロバキア語・スロベニア語・クロアチア語・ハンガリー語の文書では<code>'avoid'</code>、それ以外では<code>'allow'</code></td>
-      <td>キリル文字の組版伝統における「切り離さない語句」のルールを適用します。短い前置詞・接続詞・小詞と後続語（<code>в лесу</code>）、後接小詞と先行語（<code>сказал бы</code>）、イニシャルと姓、数値と単位、<code>№</code>・<code>§</code>・略語と後続語、<code>и т. д.</code>の各要素、大きな数の桁区切り、ダッシュと前の語などが対象です。段階設定は<code>citationBreaks</code>と同様で、警告名は<code>wordTie</code>です（<code>'avoid'</code>指定時、やむを得ず行末に残った短い語は警告しません）。見出し・キャプション・注・表セルにも適用され、<code>'avoid'</code>時は会話冒頭のダッシュ直後のスペースが伸縮しない固定幅に保たれます。postext 1.127以降は、ポーランド語・チェコ語・スロバキア語・スロベニア語・クロアチア語の1文字語（<code>w domu</code>、<code>k mostu</code>、<code>a to</code>）とハンガリー語の冠詞<code>a</code>・<code>az</code>を後続語と、<code>s.</code>・<code>str.</code>・<code>tab.</code>・<code>nr</code>などの略語を後続語と、数値を単位（<code>5 kg</code>、<code>100 zł</code>、<code>20 Kč</code>、<code>300 Ft</code>）と切り離さないようにもなります。厳格な結合と緩やかな結合の扱いも同じです。それ以外の言語には影響しません。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください（postext 1.100以降）。</td>
+      <td>キリル文字の組版伝統における「切り離さない語句」のルールを適用します。短い前置詞・接続詞・小詞と後続語（<code>в лесу</code>）、後接小詞と先行語（<code>сказал бы</code>）、イニシャルと姓、数値と単位、<code>№</code>・<code>§</code>・略語と後続語、<code>и т. д.</code>の各要素、大きな数の桁区切り、ダッシュと前の語などが対象です。段階設定は<code>citationBreaks</code>と同様で、警告名は<code>wordTie</code>です（<code>'avoid'</code>指定時、やむを得ず行末に残った短い語は警告しません）。見出し・キャプション・注・表セルにも適用され、<code>'avoid'</code>時は会話冒頭のダッシュ直後のスペースが伸縮しない固定幅に保たれます。postext 1.127以降は、ポーランド語・チェコ語・スロバキア語・スロベニア語・クロアチア語の1文字語（<code>w domu</code>、<code>k mostu</code>、<code>a to</code>）とハンガリー語の冠詞<code>a</code>・<code>az</code>を後続語と、<code>s.</code>・<code>str.</code>・<code>tab.</code>・<code>nr</code>などの略語を後続語と、数値を単位（<code>5 kg</code>、<code>100 zł</code>、<code>20 Kč</code>、<code>300 Ft</code>）と切り離さないようにもなります。厳格な結合と緩やかな結合の扱いも同じです。それ以外の言語には影響しません。postext 1.129以降、連結は箇所ごとの言語に従います。言語を指定したコンテナー内のブロック(<code>:::paragraphs&#123;lang=en&#125;</code>)、言語を指定したインライン分離(<code>:ltr[…]&#123;lang=en&#125;</code>)、章スタイルが別の言語でハイフネーションする章(<code>bodyText.hyphenation.locale</code>)は、その言語の規則で連結されます。そのため、ポーランド語やチェコ語の本の中の英語では1文字の語を連結せず、ポーランド語の段落の中のチェコ語のインライン分離はチェコ語の規則で連結されます。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください（postext 1.100以降）。</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>

@@ -91,12 +91,13 @@ export function findSpaceBreaks(doc: VDTDocument, options: FindSpaceBreaksOption
   return out;
 }
 
-/** `rules` with the ties of the language a whole line is in, when its block
- *  names one (`:::paragraphs{lang=bg}`). */
+/** `rules` with the ties of the language a line ends in, when its block
+ *  or the run it ends in names one (`:::paragraphs{lang=bg}`,
+ *  `:ltr[…]{lang=en}`, #2012): the space it breaks at is that language's. */
 function inLineLanguage(rules: SpaceBreakRules, line: VDTLine): SpaceBreakRules {
   const texts = line.segments?.filter((s) => s.kind === 'text') ?? [];
-  const lang = texts[0]?.lang;
-  if (rules.tieLanguage === undefined || lang === undefined || texts.some((s) => s.lang !== lang)) return rules;
+  const lang = texts[texts.length - 1]?.lang;
+  if (rules.tieLanguage === undefined || lang === undefined) return rules;
   const { tieLanguage: _own, ...rest } = rules;
   void _own;
   const tieLanguage = wordTieLanguageOf(lang);

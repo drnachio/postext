@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Partició de mots i llengua',
   description: "Com funciona la partició de mots (patrons i excepcions), com es compon el text en bandera, tot el que determina la llengua del document —xifres, direcció del text i etiquetes— i quines escriptures sap maquetar Postext.",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '25 min',
   order: 8,
   parent: 'configuration',
@@ -194,7 +194,7 @@ Al Sandbox (des de postext 1.81), el botó **Importa** —just sota la llista—
 
 **Excepcions per llengua (`hyphenation.exceptionsByLanguage`)**. Disponible des de postext 1.81, permet agrupar llistes independents per idioma: `{ ca: ['ca-mí'], en: ['Alice'] }`. Cada llista segueix les mateixes regles que `exceptions`, s'aplica únicament al text compost amb aquell diccionari —el del document, el d'un estil de capítol via `bodyText.hyphenation.locale` (consulta [Estils de capítol](/ca/docs/configuration-styles#estils-de-capítol)) o, des de postext 1.82, un passatge marcat amb una altra llengua— i té prioritat sobre `exceptions` en cas de coincidència. Les etiquetes que comparteixen diccionari comparteixen llista (`en` i `en-GB` van a l'anglès). Les llengües sense patrons propis (txec, àrab, japonès) no tenen llista pròpia: si se'n divideix el text, les excepcions van a `exceptions`.
 
-Des de postext 1.82 (abans es mantenia el diccionari exterior), qualsevol passatge marcat explícitament amb una altra llengua adopta el seu propi diccionari i la seva llista d'excepcions: blocs contenidors (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) i trams en línia aïllats (`:ltr[…]{lang=fr}`), fins a trobar un bloc niat que canviï de llengua. Si el passatge té la mateixa llengua que el context exterior, en conserva el diccionari fins i tot quan no té patrons propis (un llibre txec dividit amb patrons anglesos els manté dins d'un bloc `cs`). En canvi, un passatge en una *altra* llengua sense patrons (com un fragment en txec dins d'un llibre català) no es divideix gens per evitar talls erronis, llevat que un mot superi tota l'amplada de la línia. Els titolets i altres textos de disseny conserven el diccionari del capítol. Al Sandbox, quan hi ha més d'una llista disponible, apareix el selector **Llista d'excepcions** damunt del camp per escollir entre *Totes les llengües* o qualsevol llengua present al llibre (edicions, estils de capítol, passatges del capítol obert o llistes ja definides).
+Des de postext 1.82 (abans es mantenia el diccionari exterior), qualsevol passatge marcat explícitament amb una altra llengua adopta el seu propi diccionari i la seva llista d'excepcions: blocs contenidors (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) i trams en línia aïllats (`:ltr[…]{lang=fr}`), fins a trobar un bloc niat que canviï de llengua. Si el passatge té la mateixa llengua que el context exterior, en conserva el diccionari fins i tot quan no té patrons propis (un llibre txec dividit amb patrons anglesos els manté dins d'un bloc `cs`). En canvi, un passatge en una *altra* llengua sense patrons (com un fragment en txec dins d'un llibre català) no es divideix gens per evitar talls erronis, llevat que un mot superi tota l'amplada de la línia. Els titolets i altres textos de disseny conserven el diccionari del capítol. Al Sandbox, quan hi ha més d'una llista disponible, apareix el selector **Llista d'excepcions** damunt del camp per escollir entre *Totes les llengües* o qualsevol llengua present al llibre (edicions, estils de capítol, passatges del capítol obert o llistes ja definides). Des de postext 1.129, aquests passatges prenen també les [cometes](#passatges-en-una-altra-llengua) i les paraules inseparables de la seva llengua.
 
 En un llibre multilingüe (consulta [Ajustos generals i ajustos propis de cada llengua](/ca/docs/configuration-bundles#ajustos-generals-i-ajustos-propis-de-cada-llengua)), els mots específics d'una sola edició van a les `exceptions` pròpies d'aquella edició: al Sandbox, canvia el tauler Disseny a aquella edició i edita la llista general, que llavors només afecta aquella edició. Fes servir `exceptionsByLanguage` als ajustos generals per mantenir juntes les llistes de tots els idiomes perquè cada edició llegeixi la seva, o dins d'una edició per als capítols compostos en una altra llengua. Als ajustos específics d'una edició, el selector només mostra la seva llengua si ja té una llista definida.
 
@@ -308,12 +308,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (per defecte)</td><td>Les cometes s'imprimeixen tal com s'han escrit.</td></tr>
-    <tr><td><code>'auto'</code></td><td>Els parells del <code>locale</code> del document: el principal per a <code>"</code> i el secundari per a <code>'</code>. Una llengua sense parells a la llista deixa les cometes tal com s'han escrit.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Els parells de la llengua del text: el principal per a <code>"</code> i el secundari per a <code>'</code>. És el <code>locale</code> del document i, des de postext 1.129, la llengua que indica un passatge o un estil de capítol (consulta <a href="#passatges-en-una-altra-llengua">Passatges en una altra llengua</a>). Una llengua sense parells a la llista deixa les cometes tal com s'han escrit.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Parells propis del llibre: <code>primary</code> i <code>secondary</code> són <code>[obertura, tancament]</code>; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> per a un espai fi no separable, o <code>'nbsp'</code>) es posa dins del parell principal.</td></tr>
   </tbody>
 </table>
 
-Un apòstrof entre dues lletres passa a `’` (`don’t`, `l’eau`), i també un que no tanca res (`the dogs’ bowls`, `’90s`). Un espai escrit dins d'un parell francès (`" bonjour "`) se substitueix per l'espai fi no separable. El codi en línia, els blocs de codi, les fórmules, les adreces dels enllaços i els atributs no es toquen, ni tampoc una `"` solta entre dos espais (`12 " board`). Els peus, les notes i les cel·les de taula segueixen el mateix ajust.
+Un apòstrof entre dues lletres passa a `’` (`don’t`, `l’eau`), i també un que no tanca res (`the dogs’ bowls`, `’90s`). Des de postext 1.129, un apòstrof que obre una paraula que la llengua escurça també passa a `’`, mai a una `‘` d'obertura: en anglès `’tis`, `’twas`, `’em`, `rock ’n’ roll` i `’cause`; en neerlandès `’s avonds` i `’t`; en alemany `so ’n Ding`. Un espai escrit dins d'un parell francès (`" bonjour "`) se substitueix per l'espai fi no separable. El codi en línia, els blocs de codi, les fórmules, les adreces dels enllaços i els atributs no es toquen, ni tampoc una `"` solta entre dos espais (`12 " board`). Els peus, les notes i les cel·les de taula segueixen el mateix ajust.
 
 Els parells que fa servir `'auto'`: anglès `“…” ‘…’`; anglès (Regne Unit) i gal·lès `‘…’ “…”`; alemany, txec, eslovac, eslovè, islandès, estonià i lituà `„…“ ‚…‘` (alemany de Suïssa `«…» ‹…›`); polonès `„…” «…»`; hongarès `„…” »…«`; romanès `„…” «…»`; croat `„…” ‚…’`; francès `« … »` amb espais fins no separables i `“…”`; castellà, català, gallec, basc, italià i grec `«…» “…”`; portuguès `“…” ‘…’` (Portugal `«…» “…”`); neerlandès, afrikaans, irlandès i turc `“…” ‘…’`; suec i finès `”…” ’…’`; danès `»…« ›…‹`; noruec `«…» ‘…’`; rus, ucraïnès i bielorús `«…» „…“`; xinès `“…” ‘…’` (tradicional `「…」『…』`); japonès `「…」『…』`.
 
@@ -327,6 +327,22 @@ const propis: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Passatges en una altra llengua
+
+Des de postext 1.129, `'auto'` segueix la llengua de cada passatge, igual que la partició de mots. Prenen els parells de la seva llengua els blocs dins d'un contenidor que la indica (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), els trams dins d'un aïllament que la indica (`:ltr[…]{lang=en}`) i els capítols amb un [estil de capítol](/ca/docs/configuration-styles#estils-de-capítol) que parteix en una altra llengua (`bodyText.hyphenation.locale: 'en'`). Una novel·la polonesa amb una carta en anglès és un sol document:
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+El text polonès imprimeix `„list”`; la carta, `“Dear brother,” … “’tis the season.”`, i el tram del final, `“see you soon”`. Una cita es tanca amb el parell amb què es va obrir encara que la llengua canviï a dins, de manera que una cita en anglès que continua en text polonès acaba igualment en `”`. Un passatge en una llengua sense parells a la llista deixa tal com s'han escrit les cometes que obre. Els parells que fixes tu (`{ primary, secondary }`) valen en tots els passatges. Aquests mateixos passatges prenen les [paraules inseparables](/ca/docs/configuration-text#text-de-cos) de la seva llengua.
 
 Al Sandbox, **Cometes** és a les regles de Composició, amb una mostra dels parells que imprimeix. Les convencions de composició del polonès, el txec, l'eslovac, l'eslovè, el croat i l'hongarès fixen `quotes: 'auto'` (consulta [Convencions de composició](/ca/docs/configuration-text#convencions-de-composició)).
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Separación silábica e idioma',
   description: 'Cómo configurar la partición de palabras y sus excepciones, el texto en bandera, el idioma del documento —con sus cifras y dirección de lectura— y las escrituras que compone Postext.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '25 min',
   order: 8,
   parent: 'configuration',
@@ -217,7 +217,7 @@ Por su parte, **Exportar** guarda la lista elegida en un archivo de texto (`hyph
 
 Las variantes que comparten diccionario también comparten lista (por ejemplo, `en` y `en-GB` apuntan a la del inglés). Los idiomas sin diccionario propio —checo, árabe, japonés— no tienen lista independiente porque, cuando se dividen, usan el diccionario inglés: sus excepciones van en `exceptions`.
 
-Desde postext 1.82, cualquier pasaje marcado con otro idioma cambia automáticamente al diccionario y a la lista de ese idioma (hasta la 1.81 conservaba el diccionario del texto circundante). Esto vale tanto para contenedores (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) como para tramos en línea (`:ltr[…]{lang=fr}`), hasta encontrar un bloque anidado que declare otra lengua. Si el pasaje coincide con el idioma que lo rodea, conserva su diccionario incluso cuando ese idioma no tiene patrones propios (un libro en checo que divide con patrones ingleses los mantiene en un bloque `cs`). En cambio, un pasaje en una lengua distinta sin patrones propios (como una cita en checo dentro de un libro en español) no se divide en absoluto, salvo que una palabra sea más ancha que toda la línea. Los titulillos y otros elementos de diseño conservan siempre el diccionario del capítulo.
+Desde postext 1.82, cualquier pasaje marcado con otro idioma cambia automáticamente al diccionario y a la lista de ese idioma (hasta la 1.81 conservaba el diccionario del texto circundante). Esto vale tanto para contenedores (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) como para tramos en línea (`:ltr[…]{lang=fr}`), hasta encontrar un bloque anidado que declare otra lengua. Si el pasaje coincide con el idioma que lo rodea, conserva su diccionario incluso cuando ese idioma no tiene patrones propios (un libro en checo que divide con patrones ingleses los mantiene en un bloque `cs`). En cambio, un pasaje en una lengua distinta sin patrones propios (como una cita en checo dentro de un libro en español) no se divide en absoluto, salvo que una palabra sea más ancha que toda la línea. Los titulillos y otros elementos de diseño conservan siempre el diccionario del capítulo. Desde postext 1.129, esos pasajes toman también las [comillas](#pasajes-en-otro-idioma) y las palabras inseparables de su idioma.
 
 En el Sandbox, cuando existe más de una lista disponible, aparece el selector **Lista de excepciones** encima del campo de texto. Desde ahí decides sobre qué lista actúan la edición manual, **Importar** y **Exportar**: puedes elegir *Todos los idiomas* o cualquiera de los idiomas presentes en el libro (sus ediciones, estilos de capítulo, pasajes del capítulo abierto o listas ya creadas).
 
@@ -368,12 +368,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (por defecto)</td><td>Las comillas se imprimen tal como se escribieron.</td></tr>
-    <tr><td><code>'auto'</code></td><td>Los pares del <code>locale</code> del documento: el principal para <code>"</code> y el secundario para <code>'</code>. Un idioma sin pares en la lista deja sus comillas como se escribieron.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Los pares del idioma del texto: el principal para <code>"</code> y el secundario para <code>'</code>. Es el <code>locale</code> del documento y, desde postext 1.129, el idioma que indica un pasaje o un estilo de capítulo (consulta <a href="#pasajes-en-otro-idioma">Pasajes en otro idioma</a>). Un idioma sin pares en la lista deja sus comillas como se escribieron.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Pares propios del libro: <code>primary</code> y <code>secondary</code> son <code>[apertura, cierre]</code>; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> para un espacio fino de no separación, o <code>'nbsp'</code>) se coloca dentro del par principal.</td></tr>
   </tbody>
 </table>
 
-Un apóstrofo entre dos letras pasa a `’` (`don’t`, `l’eau`), igual que uno que no cierra nada (`the dogs’ bowls`, `’90s`). Un espacio escrito dentro de un par francés (`" bonjour "`) se sustituye por el espacio fino de no separación. El código en línea, los bloques de código, las fórmulas, las direcciones de los enlaces y los atributos no se tocan, como tampoco una `"` suelta entre dos espacios (`12 " board`). Los pies, las notas y las celdas de tabla siguen el mismo ajuste.
+Un apóstrofo entre dos letras pasa a `’` (`don’t`, `l’eau`), igual que uno que no cierra nada (`the dogs’ bowls`, `’90s`). Desde postext 1.129, un apóstrofo que abre una palabra que el idioma acorta también pasa a `’`, nunca a una `‘` de apertura: en inglés `’tis`, `’twas`, `’em`, `rock ’n’ roll` y `’cause`; en neerlandés `’s avonds` y `’t`; en alemán `so ’n Ding`. Un espacio escrito dentro de un par francés (`" bonjour "`) se sustituye por el espacio fino de no separación. El código en línea, los bloques de código, las fórmulas, las direcciones de los enlaces y los atributos no se tocan, como tampoco una `"` suelta entre dos espacios (`12 " board`). Los pies, las notas y las celdas de tabla siguen el mismo ajuste.
 
 Los pares que usa `'auto'`: inglés `“…” ‘…’`; inglés (Reino Unido) y galés `‘…’ “…”`; alemán, checo, eslovaco, esloveno, islandés, estonio y lituano `„…“ ‚…‘` (alemán de Suiza `«…» ‹…›`); polaco `„…” «…»`; húngaro `„…” »…«`; rumano `„…” «…»`; croata `„…” ‚…’`; francés `« … »` con espacios finos de no separación y `“…”`; español, catalán, gallego, euskera, italiano y griego `«…» “…”`; portugués `“…” ‘…’` (Portugal `«…» “…”`); neerlandés, afrikáans, irlandés y turco `“…” ‘…’`; sueco y finés `”…” ’…’`; danés `»…« ›…‹`; noruego `«…» ‘…’`; ruso, ucraniano y bielorruso `«…» „…“`; chino `“…” ‘…’` (tradicional `「…」『…』`); japonés `「…」『…』`.
 
@@ -387,6 +387,22 @@ const propias: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Pasajes en otro idioma
+
+Desde postext 1.129, `'auto'` sigue el idioma de cada pasaje, igual que la separación silábica. Toman los pares de su idioma los bloques dentro de un contenedor que lo indica (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), los tramos dentro de un aislamiento que lo indica (`:ltr[…]{lang=en}`) y los capítulos cuyo [estilo de capítulo](/es/docs/configuration-styles#estilos-de-capítulo) divide en otro idioma (`bodyText.hyphenation.locale: 'en'`). Una novela polaca con una carta en inglés es un solo documento:
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+El texto polaco imprime `„list”`; la carta, `“Dear brother,” … “’tis the season.”`, y el tramo del final, `“see you soon”`. Una cita se cierra con el par con el que se abrió aunque el idioma cambie dentro de ella, así que una cita en inglés que sigue en texto polaco termina igualmente en `”`. Un pasaje en un idioma sin pares en la lista deja como se escribieron las comillas que abre. Los pares que fijas tú (`{ primary, secondary }`) valen en todos los pasajes. Esos mismos pasajes toman las [palabras inseparables](/es/docs/configuration-text#texto-base) de su idioma.
 
 En el Sandbox, **Comillas** está en las reglas de Composición, con una muestra de los pares que imprime. Las convenciones de composición del polaco, el checo, el eslovaco, el esloveno, el croata y el húngaro fijan `quotes: 'auto'` (consulta [Convenciones de composición](/es/docs/configuration-text#convenciones-de-composición)).
 

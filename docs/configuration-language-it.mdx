@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Sillabazione e lingua',
   description: 'Pattern ed eccezioni di sillabazione, gestione del testo in bandiera, lingua del documento per cifre e direzione di lettura, e sistemi di scrittura supportati da Postext',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '24 min',
   order: 8,
   parent: 'configuration',
@@ -192,7 +192,7 @@ Nella Sandbox (da postext 1.81), il pulsante **Importa** sotto il campo delle ec
 
 `hyphenation.exceptionsByLanguage` (da postext 1.81) raggruppa le eccezioni per etichetta di lingua, ad esempio `{ it: ['ca-pi-to-lo'], en: ['Alice'] }`. Ciascun elenco segue le regole di `exceptions` ma si applica solo ai tratti composti con quel dizionario — quello del documento, quello di uno stile di capitolo in `bodyText.hyphenation.locale` (vedi [Stili dei capitoli](/it/docs/configuration-styles#stili-dei-capitoli)) o quello di un passo marcato con un’altra lingua — e prevale su eventuali duplicati in `exceptions`. Le etichette che condividono il medesimo dizionario condividono lo stesso elenco (`en` ed `en-GB` confluiscono nell’elenco inglese). Le lingue senza pattern propri (come ceco, arabo o giapponese) non hanno un elenco dedicato e vanno inserite in `exceptions`.
 
-Da postext 1.82 (fino alla 1.81 restava attivo il dizionario circostante), i passi marcati con un’altra lingua — contenitori come `:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}` o span isolati `:ltr[…]{lang=fr}` — passano automaticamente al relativo dizionario e al suo elenco di eccezioni fino a un eventuale blocco annidato di lingua diversa. Se il passo è nella lingua circostante, conserva il dizionario esterno anche quando questa non ha pattern propri (un passo `cs` in un libro ceco mantiene il ripiego inglese); se invece usa un’altra lingua priva di pattern (ad esempio ceco dentro un libro italiano), non viene affatto sillabato salvo spezzare eventuali parole più larghe dell’intera giustezza. Testatine e testi grafici mantengono il dizionario del capitolo. Nella Sandbox il menu **Elenco di eccezioni** compare automaticamente appena ci sono più elenchi disponibili (tutte le lingue oppure ciascuna lingua usata da edizioni, stili di capitolo, passi o elenchi esistenti).
+Da postext 1.82 (fino alla 1.81 restava attivo il dizionario circostante), i passi marcati con un’altra lingua — contenitori come `:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}` o span isolati `:ltr[…]{lang=fr}` — passano automaticamente al relativo dizionario e al suo elenco di eccezioni fino a un eventuale blocco annidato di lingua diversa. Se il passo è nella lingua circostante, conserva il dizionario esterno anche quando questa non ha pattern propri (un passo `cs` in un libro ceco mantiene il ripiego inglese); se invece usa un’altra lingua priva di pattern (ad esempio ceco dentro un libro italiano), non viene affatto sillabato salvo spezzare eventuali parole più larghe dell’intera giustezza. Testatine e testi grafici mantengono il dizionario del capitolo. Nella Sandbox il menu **Elenco di eccezioni** compare automaticamente appena ci sono più elenchi disponibili (tutte le lingue oppure ciascuna lingua usata da edizioni, stili di capitolo, passi o elenchi esistenti). Da postext 1.129 gli stessi passi prendono anche le [virgolette](#passi-in-altre-lingue) e le legature di parole della propria lingua.
 
 Nei libri multilingue, le parole da proteggere in una sola edizione vanno nell’elenco `exceptions` proprio di quell’edizione: nella Sandbox seleziona la singola edizione nel pannello Grafica prima di modificare l’elenco generale (vedi [Impostazioni generali e impostazioni per lingua](/it/docs/configuration-bundles#impostazioni-generali-e-impostazioni-per-lingua)). Usa invece `exceptionsByLanguage` nelle impostazioni condivise per mantenere ordinati insieme gli elenchi di tutte le lingue, oppure in un’edizione quando uno stile di capitolo compone un capitolo in un’altra lingua.
 
@@ -315,12 +315,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (predefinito)</td><td>Le virgolette si stampano come sono scritte.</td></tr>
-    <tr><td><code>'auto'</code></td><td>Le coppie del <code>locale</code> del documento, la principale per <code>"</code> e la secondaria per <code>'</code>. Una lingua senza coppie registrate mantiene le virgolette come sono scritte.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Le coppie della lingua del testo, la principale per <code>"</code> e la secondaria per <code>'</code>: il <code>locale</code> del documento e, da postext 1.129, la lingua indicata da un passo o da uno stile di capitolo (vedi <a href="#passi-in-altre-lingue">Passi in altre lingue</a>). Una lingua senza coppie registrate mantiene le virgolette come sono scritte.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Coppie proprie del libro: <code>primary</code> e <code>secondary</code> sono <code>[open, close]</code> (apertura, chiusura); <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> per uno spazio fine indivisibile, oppure <code>'nbsp'</code>) si inserisce all’interno della coppia principale.</td></tr>
   </tbody>
 </table>
 
-Un apostrofo tra due lettere diventa `’` (`don’t`, `l’eau`), e lo stesso vale per uno che non chiude nulla (`the dogs’ bowls`, `’90s`). Uno spazio scritto all’interno di una coppia francese (`" bonjour "`) viene sostituito dallo spazio fine indivisibile. Codice in linea, blocchi di codice, formule, indirizzi dei link e attributi restano intatti, così come un `"` isolato tra due spazi (`12 " board`). Didascalie, note e celle di tabella seguono la stessa impostazione.
+Un apostrofo tra due lettere diventa `’` (`don’t`, `l’eau`), e lo stesso vale per uno che non chiude nulla (`the dogs’ bowls`, `’90s`). Da postext 1.129 diventa `’`, mai una `‘` di apertura, anche l’apostrofo che apre una parola accorciata dalla lingua: in inglese `’tis`, `’twas`, `’em`, `rock ’n’ roll` e `’cause`; in olandese `’s avonds` e `’t`; in tedesco `so ’n Ding`. Uno spazio scritto all’interno di una coppia francese (`" bonjour "`) viene sostituito dallo spazio fine indivisibile. Codice in linea, blocchi di codice, formule, indirizzi dei link e attributi restano intatti, così come un `"` isolato tra due spazi (`12 " board`). Didascalie, note e celle di tabella seguono la stessa impostazione.
 
 Le coppie che usa `'auto'`: inglese `“…” ‘…’`; inglese britannico e gallese `‘…’ “…”`; tedesco, ceco, slovacco, sloveno, islandese, estone e lituano `„…“ ‚…‘` (tedesco svizzero `«…» ‹…›`); polacco `„…” «…»`; ungherese `„…” »…«`; rumeno `„…” «…»`; croato `„…” ‚…’`; francese `« … »` con spazi fini indivisibili e `“…”`; spagnolo, catalano, galiziano, basco, italiano e greco `«…» “…”`; portoghese `“…” ‘…’` (Portogallo `«…» “…”`); olandese, afrikaans, irlandese e turco `“…” ‘…’`; svedese e finlandese `”…” ’…’`; danese `»…« ›…‹`; norvegese `«…» ‘…’`; russo, ucraino e bielorusso `«…» „…“`; cinese `“…” ‘…’` (tradizionale `「…」『…』`); giapponese `「…」『…』`.
 
@@ -334,6 +334,22 @@ const custom: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Passi in altre lingue
+
+Da postext 1.129 `'auto'` segue la lingua di ogni passo, come fa la sillabazione. Prendono le coppie della propria lingua i blocchi dentro un contenitore che la indica (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), gli span isolati che la indicano (`:ltr[…]{lang=en}`) e i capitoli il cui [stile di capitolo](/it/docs/configuration-styles#stili-dei-capitoli) sillaba in un’altra lingua (`bodyText.hyphenation.locale: 'en'`). Un romanzo polacco con una lettera in inglese è un unico documento:
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+Il testo polacco stampa `„list”`, la lettera `“Dear brother,” … “’tis the season.”` e lo span finale `“see you soon”`. Una citazione si chiude con la coppia con cui si è aperta anche se dentro cambia la lingua, quindi una citazione inglese che prosegue nel testo polacco termina comunque con `”`. Un passo in una lingua senza coppie registrate lascia come sono scritte le virgolette che apre. Le coppie che imposti tu (`{ primary, secondary }`) valgono in ogni passo. Gli stessi passi prendono le [legature di parole](/it/docs/configuration-text#testo-corrente) della propria lingua.
 
 Nella Sandbox, **Virgolette** si trova nelle Regole di composizione, con un’anteprima delle coppie stampate. Le convenzioni di composizione di polacco, ceco, slovacco, sloveno, croato e ungherese impostano `quotes: 'auto'` (vedi [Convenzioni di composizione](/it/docs/configuration-text#convenzioni-di-composizione)).
 

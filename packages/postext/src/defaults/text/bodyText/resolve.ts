@@ -117,12 +117,15 @@ function resolveWordTies(partial: BodyTextConfig | undefined, documentLocale: Lo
   };
 }
 
-export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?: LocaleTag): ResolvedBodyTextConfig {
+/** The body text resolved for a document in `documentLocale`; its word
+ *  ties follow `textLocale`, the language a chapter style sets its text
+ *  in (#2012), when that differs. */
+export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?: LocaleTag, textLocale: LocaleTag | undefined = documentLocale): ResolvedBodyTextConfig {
   if (!partial) {
     return {
       ...DEFAULT_BODY_TEXT_CONFIG,
       hyphenation: resolveHyphenation(undefined, documentLocale),
-      ...resolveWordTies(undefined, documentLocale),
+      ...resolveWordTies(undefined, textLocale),
       ...(arabicScript(documentLocale) ? { blockquote: resolveBlockquoteConfig(undefined, documentLocale) } : {}),
       ...emphasisAndTashkil(undefined, documentLocale),
       ...resolveKashida(undefined, documentLocale),
@@ -207,7 +210,7 @@ export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?:
     citationBreakPenalty: Math.max(0, partial.citationBreakPenalty ?? DEFAULT_BODY_TEXT_CONFIG.citationBreakPenalty),
     operatorBreaks: compositionRuleOf(partial.operatorBreaks) ?? legacyBindingRule(partial, 'operatorBreaks') ?? DEFAULT_BODY_TEXT_CONFIG.operatorBreaks,
     operatorBreakPenalty: Math.max(0, partial.operatorBreakPenalty ?? DEFAULT_BODY_TEXT_CONFIG.operatorBreakPenalty),
-    ...resolveWordTies(partial, documentLocale),
+    ...resolveWordTies(partial, textLocale),
     avoidRuntsInLists: partial.avoidRuntsInLists ?? DEFAULT_BODY_TEXT_CONFIG.avoidRuntsInLists,
     tightenRunts: partial.tightenRunts ?? DEFAULT_BODY_TEXT_CONFIG.tightenRunts,
     maxRuntTracking: partial.maxRuntTracking ?? DEFAULT_BODY_TEXT_CONFIG.maxRuntTracking,

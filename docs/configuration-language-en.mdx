@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Hyphenation and language',
   description: 'Configure hyphenation patterns, exception lists, ragged-edge hyphenation, document language, numerals, text direction, and script-specific typography.',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '22 min',
   order: 8,
   parent: 'configuration',
@@ -199,7 +199,7 @@ A pattern dictionary treats proper nouns like ordinary words and will happily br
 
 **Per-language lists (`hyphenation.exceptionsByLanguage`).** Added in postext 1.81, this map holds language-specific exception lists keyed by locale tag, such as `{ es: ['ca-mi-no'], en: ['Alice'] }`. Each list follows the same matching rules as `exceptions`, applies only to text hyphenated with that language's dictionary—whether from the document locale, a chapter style's `bodyText.hyphenation.locale` (see [Chapter styles](/en/docs/configuration-styles#chapter-styles)), or a language-tagged passage—and takes precedence over the same word in `exceptions`. Tags sharing a dictionary share one list (`en` and `en-GB` both map to English). Languages without bundled patterns (Czech, Arabic, Japanese) have no dedicated list, so place any exceptions for them in `exceptions`.
 
-Since postext 1.82 (previously, passages inherited the surrounding dictionary), passages marked with a language switch to that language's dictionary and exception list. This applies to blocks inside language-tagged containers (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) and inline isolates (`:ltr[…]{lang=fr}`), down to any nested tag that changes the language again. A passage matching the surrounding language keeps the surrounding dictionary, even when that language has no bundled patterns (a Czech book falling back to English patterns retains them inside a `cs` passage). A passage in a different unsupported language (Czech inside a Spanish book) is left unhyphenated rather than broken with the wrong rules, unless a word exceeds the full measure. Running heads and other design text keep the chapter's dictionary. In the Sandbox, the **Exception list** selector above the input switches between *All languages* and individual languages used in the book (its editions, chapter styles, open-chapter passages, and existing lists); it appears only when more than one list exists.
+Since postext 1.82 (previously, passages inherited the surrounding dictionary), passages marked with a language switch to that language's dictionary and exception list. This applies to blocks inside language-tagged containers (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) and inline isolates (`:ltr[…]{lang=fr}`), down to any nested tag that changes the language again. A passage matching the surrounding language keeps the surrounding dictionary, even when that language has no bundled patterns (a Czech book falling back to English patterns retains them inside a `cs` passage). A passage in a different unsupported language (Czech inside a Spanish book) is left unhyphenated rather than broken with the wrong rules, unless a word exceeds the full measure. Running heads and other design text keep the chapter's dictionary. Since postext 1.129 the same passages take their language's [quotation marks](#passages-in-another-language) and word ties. In the Sandbox, the **Exception list** selector above the input switches between *All languages* and individual languages used in the book (its editions, chapter styles, open-chapter passages, and existing lists); it appears only when more than one list exists.
 
 In multilingual books that combine shared settings with per-edition overrides (see [General settings and per-language overrides](/en/docs/configuration-bundles#general-settings-and-per-language-overrides)), put words that apply to a single edition in that edition's `exceptions` (in the Sandbox, switch the Design panel to that edition and edit the all-languages list). Put `exceptionsByLanguage` in the general settings to maintain every language's exceptions in one place—useful both across editions and when a chapter style sets a chapter in a secondary language. When editing a single edition's settings, the selector offers that edition's language only once it already has a list.
 
@@ -330,12 +330,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (default)</td><td>Quotes print as typed.</td></tr>
-    <tr><td><code>'auto'</code></td><td>The pairs of the document <code>locale</code>, primary for <code>"</code> and secondary for <code>'</code>. A language with no pairs listed keeps its quotes as typed.</td></tr>
+    <tr><td><code>'auto'</code></td><td>The pairs of the text's language, primary for <code>"</code> and secondary for <code>'</code>: the document <code>locale</code>, and since postext 1.129 the language a passage or a chapter style names (see <a href="#passages-in-another-language">Passages in another language</a>). A language with no pairs listed keeps its quotes as typed.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Pairs of the book's own: <code>primary</code> and <code>secondary</code> are <code>[open, close]</code>; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> for a narrow no-break space, or <code>'nbsp'</code>) is set inside the primary pair.</td></tr>
   </tbody>
 </table>
 
-An apostrophe between two letters becomes `’` (`don’t`, `l’eau`), and so does one that closes nothing (`the dogs’ bowls`, `’90s`). A space typed inside a French pair (`" bonjour "`) is replaced by the narrow no-break space. Inline code, code blocks, maths, link addresses, and attributes are left alone, and so is a lone `"` between two spaces (`12 " board`). Captions, notes, and table cells follow the same setting.
+An apostrophe between two letters becomes `’` (`don’t`, `l’eau`), and so does one before a digit (`’90s`) or one that closes nothing (`the dogs’ bowls`). Since postext 1.129 an apostrophe that opens a word the language shortens is `’` too, never an opening `‘`: English `’tis`, `’twas`, `’em`, `rock ’n’ roll`, `’cause`; Dutch `’s avonds` and `’t`; German `so ’n Ding`. A space typed inside a French pair (`" bonjour "`) is replaced by the narrow no-break space. Inline code, code blocks, maths, link addresses, and attributes are left alone, and so is a lone `"` between two spaces (`12 " board`). Captions, notes, and table cells follow the same setting.
 
 The pairs `'auto'` uses: English `“…” ‘…’`; English (UK) and Welsh `‘…’ “…”`; German, Czech, Slovak, Slovenian, Icelandic, Estonian, and Lithuanian `„…“ ‚…‘` (German in Switzerland `«…» ‹…›`); Polish `„…” «…»`; Hungarian `„…” »…«`; Romanian `„…” «…»`; Croatian `„…” ‚…’`; French `« … »` with narrow no-break spaces and `“…”`; Spanish, Catalan, Galician, Basque, Italian, and Greek `«…» “…”`; Portuguese `“…” ‘…’` (Portugal `«…» “…”`); Dutch, Afrikaans, Irish, and Turkish `“…” ‘…’`; Swedish and Finnish `”…” ’…’`; Danish `»…« ›…‹`; Norwegian `«…» ‘…’`; Russian, Ukrainian, and Belarusian `«…» „…“`; Chinese `“…” ‘…’` (Traditional `「…」『…』`); Japanese `「…」『…』`.
 
@@ -349,6 +349,22 @@ const custom: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Passages in another language
+
+Since postext 1.129, `'auto'` follows the language of each passage, as hyphenation does. A block inside a container that names its language (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), a run inside an isolate that names one (`:ltr[…]{lang=en}`), and a chapter whose [chapter style](/en/docs/configuration-styles#chapter-styles) hyphenates in another language (`bodyText.hyphenation.locale: 'en'`) take that language's pairs. A Polish novel with a letter in English is one document:
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+The Polish text prints `„list”`, the letter `“Dear brother,” … “’tis the season.”`, and the run at the end `“see you soon”`. A quotation closes with the pair it opened with, even when the language changes inside it, so an English quotation that runs on into Polish text still ends on `”`. A passage in a language with no pairs listed keeps the quotes it opens as typed. Pairs you set yourself (`{ primary, secondary }`) hold in every passage. The same passages take their language's [word ties](/en/docs/configuration-text#body-text).
 
 In the Sandbox, **Quotes** sits in the Composition rules with a preview of the pairs it prints. The composition conventions of Polish, Czech, Slovak, Slovenian, Croatian, and Hungarian set `quotes: 'auto'` (see [Composition conventions](/en/docs/configuration-text#composition-conventions)).
 

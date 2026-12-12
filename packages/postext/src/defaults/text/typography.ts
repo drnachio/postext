@@ -1,7 +1,7 @@
 // `typography.quotes` (#1965): the quotation marks of each language, and the
 // pairs a document's straight quotes become.
 import type { LocaleTag, TypographyConfig, ResolvedTypographyConfig, ResolvedQuotePairs, QuotePairsConfig, QuoteSpacing } from '../../types.js';
-import { chineseScriptOf, languageOf, localeScript } from '../../hyphenation/locale.js';
+import { chineseScriptOf, languageOf, localeScript, presentTag } from '../../hyphenation/locale.js';
 
 type Pairs = readonly [open: string, close: string, secondOpen: string, secondClose: string, space?: QuoteSpacing];
 
@@ -90,16 +90,41 @@ function explicitPairs(q: QuotePairsConfig): ResolvedQuotePairs | undefined {
 }
 
 /**
- * `typography` resolved for a document in `locale`: present only when its
- * quotes change (`quotes: 'auto'` in a language with pairs, or pairs of
- * its own), so a configuration that keeps them resolves (and hashes) as it
- * did before #1965.
+ * `typography` resolved for a text in `locale` (the document's, or the
+ * language a chapter style hyphenates in): present only when its quotes
+ * change (`quotes: 'auto'` in a language with pairs, or pairs of its own),
+ * so a configuration that keeps them resolves (and hashes) as it did before
+ * #1965. Under `'auto'` the pairs name their language, so a passage in
+ * another takes its own (#2012).
  */
 export function resolveTypographyConfig(typography: TypographyConfig | undefined, locale: LocaleTag | undefined): ResolvedTypographyConfig | undefined {
   const q = typography?.quotes;
   if (q === undefined || q === 'keep') return undefined;
-  const quotes = q === 'auto' ? quotePairsFor(locale) : typeof q === 'object' && q !== null ? explicitPairs(q) : undefined;
+  const auto = q === 'auto' ? quotePairsFor(locale) : undefined;
+  const quotes = auto ? { ...auto, language: presentTag(locale)! } : typeof q === 'object' && q !== null ? explicitPairs(q) : undefined;
   return quotes ? { quotes } : undefined;
+}
+
+const passagePairs = new Map<string, ResolvedQuotePairs | null>();
+
+/**
+ * The pairs a passage in `lang` sets its quotes with (#2012): under
+ * `'auto'` (`pairs.language` set), those of `lang`, or none (quotes kept as
+ * typed) when it has none listed; `pairs` themselves for a passage that
+ * names no language or the same pairs' language, and for pairs a book
+ * names, which hold in every passage.
+ */
+export function quotePairsInPassage(pairs: ResolvedQuotePairs, lang: string | undefined): ResolvedQuotePairs | undefined {
+  if (lang === undefined || pairs.language === undefined) return pairs;
+  const key = pairsKeyOf(lang);
+  if (key === undefined || key === pairsKeyOf(pairs.language)) return key === undefined ? undefined : pairs;
+  let hit = passagePairs.get(key);
+  if (hit === undefined) {
+    const own = quotePairsFor(lang);
+    hit = own ? { ...own, language: lang } : null;
+    passagePairs.set(key, hit);
+  }
+  return hit ?? undefined;
 }
 
 /** `typography` without the fields that hold their default (`quotes:

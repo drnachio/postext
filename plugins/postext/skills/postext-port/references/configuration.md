@@ -2147,14 +2147,20 @@ nothing. The design of a thematic break is `bodyText.sectionBreak` (§4). CLI: `
 typography {
   quotes?: 'keep' | 'auto' | { primary: [open, close]; secondary: [open, close]; spaceInside?: 'none' | 'thin' | 'nbsp' };
            // 'keep' (default): straight quotes print as typed
-           // 'auto': the pairs of `locale` (de „…“ ‚…‘, pl „…” «…», fr « … » + U+202F inside, es/it/ca «…» “…”,
-           //         sv/fi ”…” ’…’, da »…« ›…‹, ru «…» „…“, ja 「…」『…』…); a language with none listed keeps them
+           // 'auto': the pairs of the text's language (de „…“ ‚…‘, pl „…” «…», fr « … » + U+202F inside, es/it/ca «…» “…”,
+           //         sv/fi ”…” ’…’, da »…« ›…‹, ru «…» „…“, ja 「…」『…』…); a language with none listed keeps them.
+           //         ≥ 1.129: per passage — `locale`, a chapter style's bodyText.hyphenation.locale, a
+           //         `:::paragraphs{lang=en}` / `:::verse{lang=en}` block, an `:ltr[…]{lang=en}` run
            // object: the book's own pairs; spaceInside goes inside the primary pair
 }
 ```
 
-Only `"` and `'` change, as the text is read (every output prints the same marks); an apostrophe inside a word or one
-that closes nothing becomes ’. Inline code, code blocks, maths, link addresses and attributes are left alone. A port
+Only `"` and `'` change, as the text is read (every output prints the same marks); an apostrophe inside a word, before
+a digit (`'90s`), opening a shortened word (≥ 1.129: en `'tis 'twas 'em 'n'`, nl `'s 't`, de `'s 'n`) or one that closes
+nothing becomes ’. Under `'auto'` (≥ 1.129) a quotation opened in one language closes with its own pair after a
+change of language, and a passage in a language with no pairs keeps its quotes as typed; the object form holds in every
+passage. A Polish novel with an English letter is one document: the letter in `:::paragraphs{lang=en}` or a chapter
+style with `bodyText.hyphenation.locale: 'en'`, not a second book. Inline code, code blocks, maths, link addresses and attributes are left alone. A port
 whose source already has curly quotes needs nothing; a source typed with straight quotes (Markdown from a web page, a
 plain-text edition) takes `'auto'` instead of a search-and-replace on the chapters. The `composition-pl|cs|sk|sl|hr|hu`
 conventions set it.
@@ -2360,7 +2366,9 @@ set `bodyText.hyphenation.enabled: false` for them unless the English breaks are
 
 ```
 bodyText.wordTies        'avoid'  in pl cs sk sl hr hu: one-letter words (w, z, k, v, s, a, i, o, u) with the next, hu a/az,
-                                  s. str. tab. nr čl. with what follows, numbers with units (5 kg, 100 zł, 20 Kč, 300 Ft)
+                                  s. str. tab. nr čl. with what follows, numbers with units (5 kg, 100 zł, 20 Kč, 300 Ft);
+                                  ≥ 1.129 by the passage's language: an {lang=en} block/run or an English chapter style ties
+                                  nothing, a cs run in a pl paragraph ties by the Czech rules
 typography.quotes        'auto'   only when asked (§19a5); the composition conventions of these six languages set it
 ```
 

@@ -20,7 +20,7 @@
  * the like, which break lines by their own rules, are left alone.
  */
 
-import { wordTies } from './wordTies.js';
+import { wordTieLanguageOf, wordTies } from './wordTies.js';
 
 /** Demerits a break at each kind of space costs; 0 leaves it free. */
 export interface SpaceBreakCosts {
@@ -198,15 +198,29 @@ export function ruledSpaces(text: string, rules: SpaceBreakRules): RuledSpace[] 
 /**
  * The demerits of a break at each space piece of a paragraph set in
  * `pieces` (words and spaces, in order, spelling the text), by piece index;
- * undefined when none costs anything.
+ * undefined when none costs anything. `langOf(i)`, the language of the run
+ * piece `i` is of when it names one (`:ltr[…]{lang=en}`): a space in such a
+ * run takes that language's ties, not the paragraph's (#2012).
  */
 export function spaceBreakDemerits(
   pieces: readonly string[],
   isSpace: (i: number) => boolean,
   costs: SpaceBreakCosts,
+  langOf?: (i: number) => string | undefined,
 ): Map<number, number> | undefined {
   const text = pieces.join('');
-  const found = ruledSpaces(text, spaceBreakRules(costs));
+  const rules = spaceBreakRules(costs);
+  const runs = langOf && (costs.ties ?? 0) > 0 ? runLanguages(pieces, langOf, costs.tieLanguage) : undefined;
+  let found = ruledSpaces(text, rules);
+  if (runs) {
+    // The paragraph's ties hold in its own text; each run's language ties
+    // the spaces of that run.
+    found = found.filter((s) => s.rule !== 'tie' || runs.tieAt(s.at) === costs.tieLanguage);
+    for (const language of runs.others) {
+      for (const t of wordTies(text, language)) if (runs.tieAt(t.at) === language) found.push({ at: t.at, rule: 'tie', text: t.text, strict: t.strict });
+    }
+    found.sort((a, b) => a.at - b.at);
+  }
   if (found.length === 0) return undefined;
   const out = new Map<number, number>();
   let at = 0;
@@ -224,4 +238,46 @@ export function spaceBreakDemerits(
     at = end;
   }
   return out.size > 0 ? out : undefined;
+}
+
+/** The tie language at each offset of the text `pieces` spell, where a run
+ *  names a language that ties otherwise than the paragraph (`own`); the
+ *  languages other than `own` met. Undefined when every run ties as the
+ *  paragraph does. */
+function runLanguages(pieces: readonly string[], langOf: (i: number) => string | undefined, own: string | undefined): { tieAt: (at: number) => string | undefined; others: ReadonlySet<string> } | undefined {
+  const starts: number[] = [];
+  const langs: Array<string | undefined> = [];
+  const others = new Set<string>();
+  let differs = false;
+  let at = 0;
+  for (let i = 0; i < pieces.length; i++) {
+    const lang = langOf(i);
+    const tie = lang === undefined ? own : wordTieLanguageOf(lang);
+    if (tie !== own) {
+      differs = true;
+      if (tie !== undefined) others.add(tie);
+    }
+    starts.push(at);
+    langs.push(tie);
+    at += pieces[i]!.length;
+  }
+  if (!differs) return undefined;
+  const tieAt = (offset: number): string | undefined => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid]! <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    return langs[lo];
+  };
+  return { tieAt, others };
+}
+
+/** The language of each token's run, for {@link spaceBreakDemerits}, when
+ *  a run of `tokens` names one (`hyphenLang`, #1547); undefined otherwise,
+ *  the common case. */
+export function runLanguageOf(tokens: ReadonlyArray<{ hyphenLang?: string }>): ((i: number) => string | undefined) | undefined {
+  return tokens.some((t) => t.hyphenLang !== undefined) ? (i) => tokens[i]!.hyphenLang : undefined;
 }
