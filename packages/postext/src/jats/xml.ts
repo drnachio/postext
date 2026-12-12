@@ -69,7 +69,12 @@ export class IdRegistry {
 /** `text` as an NCName: letters, digits, `-`, `_` and `.`, starting with a
  *  letter or `_` (else prefixed with `prefix-`). */
 export function ncname(text: string, prefix: string): string {
-  let s = text.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+  let s = text.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-');
+  let a = 0;
+  let b = s.length;
+  while (a < b && s[a] === '-') a++;
+  while (b > a && s[b - 1] === '-') b--;
+  s = s.slice(a, b);
   if (!s) return prefix;
   if (!/^[A-Za-z_]/.test(s)) s = `${prefix}-${s}`;
   return s;

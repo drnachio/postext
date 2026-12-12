@@ -200,7 +200,7 @@ export function articleFormFrom(raw: unknown): ArticleForm {
     license: readLicense(a.license),
     copyright: { holder: scalarText(c.holder), year: scalarText(c.year), rest: without(c, ['holder', 'year']) },
     keywords: strList(a.keywords).join(', '),
-    abstract: typeof a.abstract === 'string' ? a.abstract.replace(/\s+$/, '') : scalarText(a.abstract),
+    abstract: typeof a.abstract === 'string' ? a.abstract.trimEnd() : scalarText(a.abstract),
     authors,
     affiliations,
     funding,

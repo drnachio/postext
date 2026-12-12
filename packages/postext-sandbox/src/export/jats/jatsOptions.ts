@@ -1,6 +1,7 @@
 // The Books panel's "Export JATS…" (#1964): what the dialog asks, what
 // the compile worker is handed for it, and the choices kept per book.
 
+import { emailShaped } from 'postext';
 import type { JatsFigureFormat, JatsMathMode, JatsProfile, JatsReferenceMode, JatsSettings, JatsTagSet, JatsVersion, JatsWarning, JatsWarningCode } from 'postext/jats';
 import { getStorage, JATS_EXPORT_PREFIX } from '../../storage/persistence/storage.js';
 
@@ -80,14 +81,13 @@ export function jatsCompileOptions(c: JatsChoices): JatsCompileOptions {
   };
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The Crossref fields that keep the deposit from being written: empty,
  *  or not an e-mail address / a web address. */
 export function crossrefProblems(f: CrossrefFields): (keyof CrossrefFields)[] {
   const out: (keyof CrossrefFields)[] = [];
   if (!f.depositorName.trim()) out.push('depositorName');
-  if (!EMAIL_RE.test(f.depositorEmail.trim())) out.push('depositorEmail');
+  if (!emailShaped(f.depositorEmail.trim())) out.push('depositorEmail');
   if (!f.registrant.trim()) out.push('registrant');
   const url = f.resourceUrl.trim();
   if (url && !/^https?:\/\/\S+$/i.test(url)) out.push('resourceUrl');

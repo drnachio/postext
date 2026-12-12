@@ -3,14 +3,13 @@
 // shape, an ISSN's check digit, ISO dates, e-mail and ROR addresses, and
 // affiliation ids that are given once.
 
-import { bareDoi, bareOrcid, issnChecksumOk, orcidChecksumOk } from 'postext';
+import { bareDoi, bareOrcid, emailShaped, issnChecksumOk, orcidChecksumOk } from 'postext';
 import type { ArticleForm } from './articleForm.js';
 
 export type ArticleFieldError = 'orcid' | 'doi' | 'issn' | 'date' | 'email' | 'ror' | 'url' | 'affiliationId' | 'year';
 
 const DOI_RE = /^10\.\d{4,9}\/\S+$/;
 const ROR_RE = /^https:\/\/ror\.org\/0[a-z0-9]{6}\d{2}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 
 /** An ORCID iD (bare or as an orcid.org address) with its check digit
@@ -20,7 +19,7 @@ export const orcidOk = (v: string): boolean => !v.trim() || orcidChecksumOk(bare
 export const doiOk = (v: string): boolean => !v.trim() || DOI_RE.test(bareDoi(v));
 export const issnOk = (v: string): boolean => !v.trim() || issnChecksumOk(v.trim().toUpperCase());
 export const dateOk = (v: string): boolean => !v.trim() || DATE_RE.test(v.trim());
-export const emailOk = (v: string): boolean => !v.trim() || EMAIL_RE.test(v.trim());
+export const emailOk = (v: string): boolean => !v.trim() || emailShaped(v.trim());
 export const rorOk = (v: string): boolean => !v.trim() || ROR_RE.test(v.trim());
 export const urlOk = (v: string): boolean => !v.trim() || /^https?:\/\/\S+$/i.test(v.trim());
 

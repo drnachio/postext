@@ -48,8 +48,16 @@ export function bareDoi(v: string): string {
 const DOI_RE = /^10\.\d{4,9}\/\S+$/;
 const ISSN_RE = /^\d{4}-\d{3}[\dX]$/;
 const ROR_RE = /^https:\/\/ror\.org\/0[a-z0-9]{6}\d{2}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+
+/** One `@`, something before it, a dotted domain after it, no spaces. */
+export function emailShaped(v: string): boolean {
+  const at = v.indexOf('@');
+  if (at < 1 || at !== v.lastIndexOf('@') || /\s/.test(v)) return false;
+  const domain = v.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  return dot > 0 && dot < domain.length - 1;
+}
 
 /** An ISSN check digit (mod 11). */
 export function issnChecksumOk(issn: string): boolean {
@@ -132,7 +140,7 @@ export function readArticle(metadata: Readonly<Record<string, unknown>> | undefi
       if (!orcidChecksumOk(orcid)) issue('orcid', `authors.${i}.orcid`, orcid, `"${orcid}" is not a valid ORCID iD (format or check digit)`);
     }
     const email = str(o.email);
-    if (email && !EMAIL_RE.test(email)) issue('email', `authors.${i}.email`, email, `"${email}" is not an e-mail address`);
+    if (email && !emailShaped(email)) issue('email', `authors.${i}.email`, email, `"${email}" is not an e-mail address`);
     const affs = strList(o.affiliations ?? o.affiliation);
     affs.forEach((id) => { if (!affIds.has(id)) issue('affiliationUndeclared', `authors.${i}.affiliations`, id, `affiliation "${id}" is not declared in article.affiliations`); });
     const roles: CreditRole[] = [];

@@ -4,6 +4,7 @@
 // and citations. Runs where the engine runs: no Node built-ins.
 
 import { readArticle } from '../article/parse.js';
+import { all, parseXml, text } from './checks/dom.js';
 import type { ArticleMetadata } from '../article/types.js';
 import { initMathEngine } from '../math/engine.js';
 import { texLabels } from '../parse/equationLabels.js';
@@ -33,7 +34,17 @@ import { prettyXml } from './pretty.js';
 import type { JatsDocumentOptions, JatsResult, JatsWarning } from './types.js';
 import { el, esc, IdRegistry } from './xml.js';
 
-const decodeXml = (s: string): string => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+/** The text of each `<p>` of an abstract written as JATS, read with the
+ *  checks' XML reader (no tag stripping by pattern). */
+function abstractParagraphs(xml: string): string[] {
+  if (!xml) return [];
+  try {
+    const top = parseXml(`<abstract>${xml}</abstract>`);
+    return all(top, 'p').map((p) => text(p).trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 const plain = (b: ContentBlock): string => b.text.replace(/[\u2028\uFFFC]/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** Write the article as JATS XML, with the figures' files it names. */
@@ -170,7 +181,7 @@ export async function jatsDocument(options: JatsDocumentOptions): Promise<JatsRe
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${doctypeDeclaration(settings.tagSet, settings.version)}\n${prettyXml(root)}\n`;
   for (const w of jatsChecks(xml, settings.profile)) warn(w.code, w.message, w.path);
   const abstractXml = written.abstract ?? (article.abstract ? `<p>${esc(article.abstract)}</p>` : '');
-  const abstract = [...abstractXml.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => decodeXml(m[1]!.replace(/<[^>]+>/g, '')).trim()).filter(Boolean);
+  const abstract = abstractParagraphs(abstractXml);
   return {
     xml, assets: ctx.files.all().filter((a) => ctx.placed.has(a.resourceId)), warnings, settings, article,
     references: citations?.works().map((w) => w.item) ?? [], abstract,

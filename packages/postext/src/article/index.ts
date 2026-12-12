@@ -1,5 +1,5 @@
 export * from './types.js';
-export { readArticle, orcidChecksumOk, issnChecksumOk, bareOrcid, bareDoi, licenseUrl, type ReadArticle } from './parse.js';
+export { readArticle, orcidChecksumOk, issnChecksumOk, bareOrcid, bareDoi, emailShaped, licenseUrl, type ReadArticle } from './parse.js';
 export {
   authorsText, affiliationsText, affiliationLine, affiliationNumbers, authorText, personText,
   citationLine, superscriptNumber, type AuthorsTextOptions,
