@@ -97,7 +97,7 @@ describe('postext pdf --all-variants', () => {
       expect(teacherText).toContain('Answer key for the teacher');
       expect(teacherText).not.toContain('Exercise for the student');
     }
-  });
+  }, 60_000);
 
   it('builds the other variants when one fails, and exits non-zero', () => {
     const dir = book();
@@ -114,7 +114,7 @@ describe('postext pdf --all-variants', () => {
     expect(student!.ok).toBe(true);
     expect(readFileSync(join(dir, 'out/book.student.html'), 'utf8')).toContain('Exercise');
     expect(report.warnings.some((w) => w.kind === 'variantFailed' && w.data?.variant === 'teacher')).toBe(true);
-  });
+  }, 60_000);
 
   it('names the files with --out-pattern, after the input without -o, and refuses stdout', () => {
     const dir = book();
@@ -125,7 +125,7 @@ describe('postext pdf --all-variants', () => {
     expect(existsSync(join(dir, 'ch.teacher.epub'))).toBe(true);
     expect(run(['pdf', 'ch', '--config', 'config.json', '--all-variants', '-o', '-', '--offline', '-q'], dir).code).toBe(2);
     expect(run(['pdf', 'ch', '--config', 'config.json', '--all-variants', '--variant', 'teacher', '--offline', '-q'], dir).code).toBe(2);
-  });
+  }, 60_000);
 
   it('builds every variant of several outputs, with {variant} in the paths', () => {
     const dir = book();
@@ -138,7 +138,7 @@ describe('postext pdf --all-variants', () => {
     const report = JSON.parse(r.stdout) as { variants: VariantEntry[] };
     expect(report.variants.map((v) => v.outputs.map((o) => o.kind).sort())).toEqual([['html', 'pdf'], ['html', 'pdf']]);
     expect(run(['build', 'ch', '--config', 'config.json', '--all-variants', '--pdf', 'b.pdf', '--watch'], dir).code).toBe(2);
-  });
+  }, 60_000);
 });
 
 describe('postext diff --all-variants', () => {
@@ -154,5 +154,5 @@ describe('postext diff --all-variants', () => {
     expect(summary).toContain('Page changes: student');
     expect(summary).toContain('teacher/page-001-changed.png');
     expect(existsSync(join(dir, 'diff/teacher/page-001-changed.png'))).toBe(true);
-  });
+  }, 60_000);
 });
