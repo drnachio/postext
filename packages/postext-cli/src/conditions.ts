@@ -44,11 +44,14 @@ export function applyConditionOptions(config: PostextConfig, variant: string | u
 }
 
 /** The config of a book with versions as a command writes it: the `output`
- *  axis at the command's output unless the options set it. */
-export function withCommandOutput(config: PostextConfig, command: string): PostextConfig {
+ *  axis at the command's output unless the options set it, and with
+ *  `review` (`--review-conditions`, #1983) every version's text kept,
+ *  marked. */
+export function withCommandOutput(config: PostextConfig, command: string, review = false): PostextConfig {
   const output = COMMAND_OUTPUT[command];
-  if (!output || !config.conditions || config.conditions.output !== undefined) return config;
-  return { ...config, conditions: { ...config.conditions, output } };
+  const reviewed = review && config.conditions ? { ...config, conditions: { ...config.conditions, review: true } } : config;
+  if (!output || !reviewed.conditions || reviewed.conditions.output !== undefined) return reviewed;
+  return { ...reviewed, conditions: { ...reviewed.conditions, output } };
 }
 
 const WORD_VARIANTS = new Set(['semantic', 'formatted', 'facsimile']);

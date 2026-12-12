@@ -114,3 +114,12 @@ export function axisDefault(axis: ConditionAxisConfig): string | undefined {
 export function valueLabel(axis: ConditionAxisConfig | undefined, value: string): string {
   return axis?.labels?.[value] || value;
 }
+
+/** The review of every version (#1983) turned on or off: `review` is kept
+ *  only when on. */
+export function setReview(conditions: ConditionsConfig, on: boolean): ConditionsConfig {
+  const next: ConditionsConfig = { ...conditions };
+  if (on) next.review = true;
+  else delete next.review;
+  return next;
+}

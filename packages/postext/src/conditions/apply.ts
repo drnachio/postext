@@ -19,6 +19,8 @@
 
 import { Emitter } from '../parse/blockParser/textEmitter.js';
 import { conditionAxes, evaluateCondition, parseCondition, type ConditionExpr, type ConditionProblem, type ConditionScope } from './expression.js';
+import type { ConditionAxisConfig } from '../types/structure/conditions.js';
+import { chipText, quoteAttr, reviewAxisOf, reviewLabel, reviewLabelStyleId, reviewStyleId } from './review.js';
 
 /** What the Markdown is read against. */
 export interface ConditionContext extends ConditionScope {
@@ -31,6 +33,8 @@ export interface ConditionContext extends ConditionScope {
   whenAttributes?: boolean;
   /** The declared variants, to find a condition none of them shows. */
   variants?: Record<string, Record<string, string>>;
+  /** Keep every version's text, marked (#1983, `conditions.review`). */
+  review?: boolean;
 }
 
 /** Something in the Markdown the conditions could not read. */
@@ -79,9 +83,38 @@ interface Frame {
   /** For a `:::when`/`:::otherwise` branch: whether one branch of its
    *  chain has been kept so far. */
   chain?: boolean;
+  /** The container's name (`when` for a branch). */
+  name?: string;
+  /** In a review (#1983): the frame's content is kept, marked, whether or
+   *  not this version shows it. */
+  reviewed?: boolean;
+  /** In a review: a box was opened around the fence, to close after it. */
+  wrap?: boolean;
+  /** For a branch, in a review: the labels of its chain so far and the
+   *  axis that colours it. */
+  labels?: string[];
+  axis?: string;
 }
 
-type LineAction = 'keep' | 'drop' | 'code';
+type LineAction = 'keep' | 'drop' | 'code' | 'replace';
+
+interface Line {
+  start: number;
+  end: number;
+  action: LineAction;
+  /** In a review: content this version leaves out, kept marked. */
+  hidden?: boolean;
+  /** In a review: lines put in before it, after it, or in its place. */
+  before?: string;
+  after?: string;
+  replace?: string;
+}
+
+/** The containers a review may put a box around (#1983); inside the
+ *  others (an exercise, a composed page, a comic page…) a review keeps
+ *  the active version's text only, as their models read their children. */
+const REVIEW_WRAPS = new Set(['callout', 'paragraphs', 'columns']);
+const REVIEW_INSIDE = new Set(['when', 'callout', 'paragraphs', 'columns']);
 
 /**
  * Apply the conditions and variables to a text. Returns undefined when it
@@ -106,31 +139,50 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
   };
 
   // Pass 1: what each line is.
-  const lines: Array<{ start: number; end: number; action: LineAction }> = [];
+  const lines: Line[] = [];
   const stack: Frame[] = [];
   /** The branch chain a `:::otherwise` may continue, by stack depth. */
-  let lastChain: { depth: number; satisfied: boolean } | undefined;
+  let lastChain: { depth: number; satisfied: boolean; labels: string[]; axis?: string } | undefined;
   /** A heading whose section is left out. */
-  let skipSection: { level: number; depth: number } | undefined;
+  let skipSection: { level: number; depth: number; reviewed?: boolean } | undefined;
   let code: { char: string; length: number } | undefined;
   const visible = (): boolean => stack.every((f) => f.keep) && skipSection === undefined;
+  // A review (#1983) keeps what this version leaves out when a box marks
+  // it, and the sections it boxes are closed where they end.
+  const review = ctx.review === true;
+  const reviewAxes = ctx.axes as Record<string, ConditionAxisConfig>;
+  const kept = (): boolean => (review ? stack.every((f) => f.keep || f.reviewed) && (skipSection === undefined || skipSection.reviewed === true) : visible());
+  const canWrap = (): boolean => review && stack.every((f) => f.name === undefined || REVIEW_INSIDE.has(f.name));
+  const sections: Array<{ level: number; depth: number }> = [];
+  const box = (expr: ConditionExpr, label: string, shown: boolean, colons = 3, axis = reviewAxisOf(expr, ctx)): string =>
+    `${':'.repeat(colons)}callout{type="${reviewStyleId(axis, shown)}" title=${quoteAttr(label)}}`;
+  const closeSections = (keep: (s: { level: number; depth: number }) => boolean): string | undefined => {
+    let n = 0;
+    while (sections.length > 0 && !keep(sections[sections.length - 1]!)) {
+      sections.pop();
+      n++;
+    }
+    return n > 0 ? Array(n).fill(':::').join('\n') : undefined;
+  };
   let at = 0;
   while (at <= markdown.length) {
     const nl = markdown.indexOf('\n', at);
     const end = nl < 0 ? markdown.length : nl;
     const raw = markdown.slice(at, end);
     const trimmed = raw.trim();
-    const push = (action: LineAction): void => {
-      lines.push({ start: at, end, action });
+    const push = (action: LineAction, extra?: Omit<Line, 'start' | 'end' | 'action'>): void => {
+      const line: Line = { start: at, end, action, ...extra };
+      if (review && action !== 'drop' && !visible()) line.hidden = true;
+      lines.push(line);
     };
     if (code) {
       const close = CODE_OPEN_RE.exec(raw);
       if (close && close[1]![0] === code.char && close[1]!.length >= code.length && raw.trim() === close[1]) code = undefined;
-      push(visible() ? 'code' : 'drop');
+      push(kept() ? 'code' : 'drop');
     } else if (CODE_OPEN_RE.test(raw)) {
       const m = CODE_OPEN_RE.exec(raw)!;
       code = { char: m[1]![0]!, length: m[1]!.length };
-      push(visible() ? 'code' : 'drop');
+      push(kept() ? 'code' : 'drop');
     } else {
       const lineStart = at + raw.indexOf(trimmed);
       const when = WHEN_FENCE_RE.exec(trimmed);
@@ -139,28 +191,43 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
       const heading = !when && !close && !fence ? HEADING_LEVEL_RE.exec(trimmed) : null;
       // A heading at or above the left-out one ends its section.
       if (skipSection && heading && heading[1]!.length <= skipSection.level && stack.length === skipSection.depth) skipSection = undefined;
+      const ended = heading && review ? closeSections((s) => s.depth !== stack.length || heading[1]!.length > s.level) : undefined;
       const was = visible();
+      const wasKept = kept();
       if (when) {
         const isOtherwise = when[2] === 'otherwise';
         const source = when[3] ?? '';
         const expr = parseCondition(source);
         let keep: boolean;
         let chain: boolean;
+        let label = review ? reviewLabel(expr, source, ctx, reviewAxes) : '';
+        let axis = review ? reviewAxisOf(expr, ctx) : undefined;
+        const labels: string[] = [];
         if (!isOtherwise) {
           keep = visible() ? test(expr, source, lineStart, lineStart + trimmed.length) : false;
           chain = keep;
+          labels.push(label);
         } else if (lastChain && lastChain.depth === stack.length) {
           const holds = source.trim() === '' ? true : visible() ? test(expr, source, lineStart, lineStart + trimmed.length) : false;
           keep = !lastChain.satisfied && holds;
           chain = lastChain.satisfied || keep;
+          if (review) {
+            const before = `not ${lastChain.labels.join(' · ')}`;
+            labels.push(...lastChain.labels, label);
+            label = source.trim() === '' ? before : `${before} · ${label}`;
+          }
+          axis = lastChain.axis ?? axis;
         } else {
           issues.push({ problem: 'strayOtherwise', sourceStart: lineStart, sourceEnd: lineStart + trimmed.length });
           keep = false;
           chain = true;
+          label = 'otherwise';
         }
         lastChain = undefined;
-        stack.push({ colons: when[1]!.length, keep, chain });
-        push('drop');
+        const reviewed = canWrap();
+        stack.push({ colons: when[1]!.length, keep, chain, name: 'when', reviewed, labels, ...(axis ? { axis } : {}) });
+        if (reviewed && wasKept) push('replace', { replace: box(expr, label, keep && was, when[1]!.length, axis) });
+        else push('drop');
       } else if (close) {
         const colons = close[1]!.length;
         // A bare `:::` closes the innermost container; four colons or
@@ -169,28 +236,47 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
         if (colons > 3) while (idx >= 0 && stack[idx]!.colons !== colons) idx--;
         const frame = idx >= 0 ? stack[idx] : undefined;
         const isBranch = frame?.chain !== undefined;
-        push(isBranch || !was ? 'drop' : 'keep');
+        if (review) {
+          // The sections boxed inside the container end with it.
+          const inner = closeSections((s) => s.depth <= Math.max(idx, 0));
+          const outerKept = stack.slice(0, Math.max(idx, 0)).every((f) => f.keep || f.reviewed) && (skipSection === undefined || skipSection.reviewed === true || skipSection.depth > idx);
+          const keepLine = isBranch ? frame!.reviewed === true && outerKept : wasKept;
+          push(keepLine ? 'keep' : 'drop', { ...(inner ? { before: inner } : {}), ...(keepLine && frame?.wrap ? { after: ':::' } : {}) });
+        } else push(isBranch || !was ? 'drop' : 'keep');
         if (frame) {
           stack.length = idx;
           if (skipSection && stack.length < skipSection.depth) skipSection = undefined;
-          lastChain = isBranch ? { depth: stack.length, satisfied: frame.chain! } : undefined;
+          lastChain = isBranch ? { depth: stack.length, satisfied: frame.chain!, labels: frame.labels ?? [], ...(frame.axis ? { axis: frame.axis } : {}) } : undefined;
         }
       } else if (fence) {
         const source = readAttrs ? whenAttr(fence[3]) : undefined;
-        const keep = source === undefined || !was ? true : test(parseCondition(source), source, lineStart, lineStart + trimmed.length);
-        if (!ONE_LINE.has(fence[2]!)) stack.push({ colons: fence[1]!.length, keep });
-        push(was && keep ? 'keep' : 'drop');
+        const expr = source !== undefined ? parseCondition(source) : undefined;
+        const keep = source === undefined || !was ? true : test(expr!, source, lineStart, lineStart + trimmed.length);
+        const oneLine = ONE_LINE.has(fence[2]!);
+        // A review boxes a container a condition keeps (#1983).
+        const wrap = expr !== undefined && !oneLine && wasKept && REVIEW_WRAPS.has(fence[2]!) && canWrap();
+        if (!oneLine) stack.push({ colons: fence[1]!.length, keep, name: fence[2]!, ...(wrap ? { reviewed: true, wrap: true } : {}) });
+        if (wrap) push('keep', { before: box(expr!, reviewLabel(expr!, source!, ctx, reviewAxes), keep && was) });
+        else push(review && !oneLine ? (wasKept && keep ? 'keep' : 'drop') : was && keep ? 'keep' : 'drop');
         lastChain = undefined;
       } else {
         let keep = true;
         const leaf = LEAF_RE.exec(trimmed);
         const head = HEADING_RE.exec(trimmed);
         const source = readAttrs ? whenAttr(leaf?.[1] ?? head?.[2]) : undefined;
+        const wrap = source !== undefined && was && canWrap();
         if (source !== undefined && was) {
           keep = test(parseCondition(source), source, lineStart, lineStart + trimmed.length);
-          if (!keep && head) skipSection = { level: head[1]!.length, depth: stack.length };
+          if (!keep && head) skipSection = { level: head[1]!.length, depth: stack.length, ...(wrap ? { reviewed: true } : {}) };
         }
-        push(was && keep ? 'keep' : 'drop');
+        if (wrap) {
+          // A review boxes the line, or the heading's whole section (#1983).
+          const expr = parseCondition(source);
+          const open = box(expr, reviewLabel(expr, source, ctx, reviewAxes), keep);
+          if (head) sections.push({ level: head[1]!.length, depth: stack.length });
+          push('keep', { before: ended ? `${ended}\n${open}` : open, ...(head ? {} : { after: ':::' }) });
+        } else if (review) push(wasKept && (keep || !was) ? 'keep' : 'drop', ended ? { before: ended } : undefined);
+        else push(was && keep ? 'keep' : 'drop');
         if (trimmed !== '') lastChain = undefined;
       }
     }
@@ -207,6 +293,13 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
   while (i < lines.length) {
     const l = lines[i]!;
     const newline = l.end < markdown.length;
+    if (l.before !== undefined) out.insert(`${l.before}\n`, l.start);
+    if (l.action === 'replace') {
+      out.insert(l.replace!, l.start);
+      if (newline) out.copy(l.end, l.end + 1);
+      i++;
+      continue;
+    }
     if (l.action === 'drop') {
       if (l.end > l.start) {
         excluded.push({ start: l.start, end: l.end });
@@ -222,12 +315,16 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
       continue;
     }
     let j = i;
-    while (j + 1 < lines.length && lines[j + 1]!.action === 'keep') j++;
+    const joins = (a: Line, b: Line): boolean => b.action === 'keep' && b.before === undefined && a.after === undefined && a.hidden === b.hidden;
+    while (j + 1 < lines.length && joins(lines[j]!, lines[j + 1]!)) j++;
     const last = lines[j]!;
-    inline.read(out, l.start, last.end);
+    inline.read(out, l.start, last.end, l.hidden === true);
+    if (last.after !== undefined) out.insert(`\n${last.after}`, last.end);
     if (last.end < markdown.length) out.copy(last.end, last.end + 1);
     i = j + 1;
   }
+  // The boxed sections still open at the end of the text.
+  if (sections.length > 0) out.insert(`${markdown.endsWith('\n') ? '' : '\n'}${sections.map(() => ':::').join('\n')}\n`, markdown.length);
   // Merge the left-out ranges that touch.
   const merged: Array<{ start: number; end: number }> = [];
   for (const r of excluded.sort((a, b) => a.start - b.start)) {
@@ -249,7 +346,7 @@ class InlineReader {
     private readonly excluded: Array<{ start: number; end: number }>,
   ) {}
 
-  read(out: Emitter, start: number, end: number): void {
+  read(out: Emitter, start: number, end: number, hidden = false): void {
     out.bind(this.src);
     const src = this.src;
     let copied = start;
@@ -291,7 +388,17 @@ class InlineReader {
           if (attrsEnd >= 0 && attrsEnd < end) {
             const source = src.slice(textEnd + 2, attrsEnd);
             out.copy(copied, k);
-            if (this.test(parseCondition(source), source, k, attrsEnd + 1)) this.read(out, k + 6, textEnd);
+            const expr = parseCondition(source);
+            const holds = this.test(expr, source, k, attrsEnd + 1);
+            if (this.ctx.review) {
+              // A review keeps the phrase, labelled and marked (#1983).
+              const axis = reviewAxisOf(expr, this.ctx);
+              const shown = holds && !hidden;
+              const label = reviewLabel(expr, source, this.ctx, this.ctx.axes as Record<string, ConditionAxisConfig>);
+              out.insert(`:chip[${chipText(label)}]{style="${reviewLabelStyleId(axis, shown)}"}\u00a0:mark[`, k);
+              this.read(out, k + 6, textEnd, !shown);
+              out.insert(`]{style="${reviewStyleId(axis, shown)}"}`, textEnd);
+            } else if (holds) this.read(out, k + 6, textEnd);
             else this.excluded.push({ start: k, end: attrsEnd + 1 });
             out.bind(src);
             k = copied = attrsEnd + 1;

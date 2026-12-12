@@ -4,3 +4,4 @@ export { parseCondition, evaluateCondition, conditionAxes, OUTPUT_VALUES, type C
 export { conditionWarnings, conditionWarningText, type ConditionWarning, type ConditionWarningProblem } from './warnings.js';
 export { fillConfigVariables, configVariableUses, varPlaceholderName } from './configVariables.js';
 export { collectConditionConfigWarnings } from './configWarnings.js';
+export { reviewLegend, reviewAxisColor, reviewStyleId, reviewStyles, REVIEW_STYLE_PREFIX, type ReviewLegendEntry } from './review.js';

@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td><code>output</code> 轴，由运行环境设定：默认为 <code>pdf</code>，HTML 阅读器中为 <code>html</code>，命令行中为该命令的输出格式，沙盒中为对应预览的输出。只有想把一种输出当作另一种来构建时，才需要自己设置。</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>同时审阅所有版本，供阅读的校样：保留每个分支和每个短语，并以其轴的颜色标出（见<a href="#审阅所有版本">审阅所有版本</a>）。默认 <code>false</code>。</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>按名称列出的书籍变量。取值是 Markdown。形如 <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> 的取值跟随某一条轴。</td>
     </tr>
@@ -200,3 +204,26 @@ postext check book.postext --all-variants
 在[沙盒](/zh/docs/sandbox-previews)中，语言选择器旁的版本选择器可以切换所有预览的版本，“条件”和“变量”设置用于编辑轴、变体和取值。每个预览按各自的输出构建：画布和 PDF 用于印刷，HTML 阅读器对应 `html`，EPUB 对应 `epub`。
 
 在代码中，`resolveConditionsConfig(conditions, variables, locale)` 返回某个版本的取值和变量，`applyConditions(markdown, context)` 返回该版本读取的正文及其与源文本的对应关系，`conditionWarnings` 返回一段正文的警告。
+
+## 审阅所有版本
+
+编辑要一次读完书的所有版本，可以打开 `conditions.review`：
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+每个 `:::when` 和 `:::otherwise` 分支、每个带 `when` 属性的元素和每个 `:when[…]` 短语都会保留，无论当前版本是否印出它们，并以其条件所涉及的轴的颜色标出（`conditions.axes.*.color`；未设颜色的轴会分到一种颜色）：
+
+- 块、方框、单行元素或标题所辖的一节，侧边加一条竖线，上方加一个写明条件的标签（`audience: Teacher's edition`，使用轴和取值的标签；`:::otherwise` 写作 `not …`）；
+- 短语前加一个标签，下方加一条色带。
+
+当前版本不含的内容留在原处，显示为灰色并加删除线，因此正在构建的版本的文字与其余部分一目了然。编号、引用和版面都计入所有版本的文字：审阅页面是校样，不是书的某个版本。在练习、组版页面或漫画页面中，其方框读取自身的内容，审阅只保留当前版本的分支。
+
+在命令行中，`--review-conditions` 为 `pdf` 和 `html` 打开审阅：
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+在沙盒中，版本选择器和“条件”设置都有一个<strong>审阅所有版本</strong>开关；开关打开时，所有预览和 PDF 导出都显示审阅，选择器会列出每个轴的颜色。自 postext 1.133 起。

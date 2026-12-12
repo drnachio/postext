@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ConditionsConfig, PostextConfig } from 'postext';
-import { activeChoice, cleanConditions, parseValues, removeAxis, removeVariant, renameAxis, renameVariant } from './conditionsEdit.js';
+import { activeChoice, cleanConditions, conditionsPatch, parseValues, removeAxis, removeVariant, renameAxis, renameVariant, setReview } from './conditionsEdit.js';
 import { variableAsText, variableByAxis } from './VariablesSection.js';
 import { withConditionsOutput } from '../../../../book/conditionsOutput.js';
 
@@ -56,5 +56,23 @@ describe('conditions edits (#1960)', () => {
     expect(withConditionsOutput(plain, 'pdf')).toBe(plain);
     const set: PostextConfig = { conditions: { output: 'html' } };
     expect(withConditionsOutput(set, 'pdf')).toBe(set);
+  });
+});
+
+describe('the review of every version (#1983)', () => {
+  it('turns the review on and off, stored only when on', () => {
+    const on = setReview(BOOK, true);
+    expect(on.review).toBe(true);
+    expect(conditionsPatch(on).conditions?.review).toBe(true);
+    const off = setReview(on, false);
+    expect('review' in off).toBe(false);
+    expect(cleanConditions({ review: true })).toEqual({ review: true });
+    expect(cleanConditions(setReview({ review: true }, false))).toBeUndefined();
+  });
+
+  it('reaches every preview with its output', () => {
+    const config: PostextConfig = { conditions: setReview(BOOK, true) };
+    expect(withConditionsOutput(config, 'pdf').conditions).toMatchObject({ review: true, output: 'pdf' });
+    expect(withConditionsOutput(config, 'canvas').conditions).toMatchObject({ review: true, output: 'canvas' });
   });
 });

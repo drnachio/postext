@@ -21,6 +21,8 @@ export const metadata = {
 
 <YouTubeVideo film="everyOutput" />
 
+<strong>版本选择器</strong>（`GitBranch` 图标，声明了条件轴的书才会显示）：选择所有预览显示的书的版本，可以是某个变体、各轴的默认值或逐轴指定的值（见[条件与变量](/zh/docs/document-format-conditions)）。其中的<strong>审阅所有版本</strong>开关同时显示所有版本：每个条件块和条件短语都会保留，以其轴的颜色标出并注明条件，所选版本不含的内容显示为灰色并加删除线。审阅打开时，按钮显示各轴的颜色，选择器会列出它们；PDF 导出也会印出审阅（见[审阅所有版本](/zh/docs/document-format-conditions#审阅所有版本)）。自 postext 1.133 起。
+
 为了让打字和拖动配置滑块时画面依然顺滑，每个视口都会在独立的 **Web Worker**（`postext/worker`）中运行排版流水线。视口内置的 `useLayoutWorker` hook 负责管理工作线程生命周期，通过可转移的 `ArrayBuffer` 零拷贝传输字体文件，并采用**后发优先的取消机制**：每当你敲击键盘或调整滑块，系统都会先通过 `AbortSignal` 中止尚未完成的旧构建，再开启新一轮排版，确保快速输入绝不会在主线程上堆积过期任务。视口卸载时会自动销毁对应的 Worker 并拒绝所有未完成请求。如需在自己的应用中复用这一架构，请参阅[配置 › 在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。
 
 <Illustration name="SandboxSyncFlow" data='{"title": "一个VDT，五种输出", "desc": "沙盒里的Markdown和配置汇入内存中的同一个VDT。Canvas、PDF、书页、HTML和EPUB 3都从这个VDT渲染，所以每个标签页显示的版面都相同。", "caption": "五个输出标签页都来自同一个VDT。", "markdownLabel": "Markdown", "configLabel": "配置", "vdtTitle": "VDT", "vdtSubtitle": "共享的版面", "canvasLabel": "Canvas", "htmlLabel": "HTML", "folioLabel": "书页", "pdfLabel": "PDF", "epubLabel": "EPUB 3", "singleSource": "唯一的数据来源"}' />

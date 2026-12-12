@@ -1118,6 +1118,11 @@ Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product
 - Build: `postext pdf book --variant teacher-eu`, `--when region=us`, `--var price=€20`; `postext check --all-variants`.
   Every variant in one run (postext ≥ 1.132): `postext pdf|html|epub|jats|bits|build book --all-variants` (or
   `--variants a,b`), one file each (`book.teacher-eu.pdf`, `{variant}` in a path, `--out-pattern`), `--jobs N` threads.
+- Review every version at once (postext ≥ 1.133): `conditions.review: true`, or `postext pdf|html book
+  --review-conditions`, keeps every branch and phrase, marked in its axis colour (`axes.*.color`) with its condition
+  (a side bar on blocks, a label and band on phrases; what the active version leaves out is grey and struck
+  through). A proof only: the layout holds every version. Inside exercises and composed pages it keeps the active
+  version's branch.
 
 ---
 

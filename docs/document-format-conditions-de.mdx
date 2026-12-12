@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td>Die Achse <code>output</code>. Der Lauf setzt sie: standardmäßig <code>pdf</code>, im HTML-Viewer <code>html</code>, in der CLI die Ausgabe des Befehls, in der Sandbox die der Vorschau. Setzen Sie sie nur selbst, wenn eine Ausgabe wie eine andere gebaut werden soll.</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>Die Durchsicht aller Fassungen zugleich, ein Abzug zum Lesen: jeder Zweig und jede Wendung bleibt erhalten, in der Farbe ihrer Achse markiert (siehe <a href="#alle-fassungen-prüfen">Alle Fassungen prüfen</a>). Standard <code>false</code>.</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>Die Variablen des Buchs nach Namen. Ein Wert ist Markdown. Ein Wert der Form <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> folgt einer Achse.</td>
     </tr>
@@ -200,3 +204,26 @@ postext check book.postext --all-variants
 In der [Sandbox](/de/docs/sandbox-previews) wechselt eine Auswahl neben der Sprachauswahl die Fassung aller Vorschauen, und die Einstellungen Bedingungen und Variablen bearbeiten Achsen, Varianten und Werte. Jede Vorschau baut für ihre eigene Ausgabe: Canvas und PDF für den Druck, der HTML-Viewer für `html`, das EPUB für `epub`.
 
 Im Code liefert `resolveConditionsConfig(conditions, variables, locale)` die Werte und Variablen einer Fassung, `applyConditions(markdown, context)` den Text, den eine Fassung liest, samt Zuordnung zur Quelle, und `conditionWarnings` die Warnungen eines Textes.
+
+## Alle Fassungen prüfen
+
+Um alle Fassungen des Buchs zugleich zu lesen, setzen Sie `conditions.review`:
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+Jeder Zweig `:::when` und `:::otherwise`, jedes Element mit einem `when`-Attribut und jede Wendung `:when[…]` bleibt erhalten, ob die aktive Fassung sie druckt oder nicht, und wird in der Farbe der Achse markiert, die ihre Bedingung nennt (`conditions.axes.*.color`; eine Achse ohne eigene Farbe bekommt eine zugewiesen):
+
+- ein Block, ein Kasten, ein einzeiliges Element oder der Abschnitt einer Überschrift erhält einen Balken an der Seite und darüber eine Beschriftung mit der Bedingung (`audience: Teacher's edition`, mit den Beschriftungen der Achse und der Werte; ein `:::otherwise` lautet `not …`);
+- eine Wendung erhält eine Beschriftung davor und ein Band darunter.
+
+Was die aktive Fassung weglässt, bleibt an seiner Stelle, grau und durchgestrichen, sodass sich der Text der gebauten Fassung vom Rest abhebt. Nummerierung, Verweise und Umbruch zählen den Text aller Fassungen: Prüfseiten sind ein Korrekturabzug, keine Fassung des Buchs. In einer Übung, einer komponierten Seite oder einer Comicseite, deren Kästen ihren eigenen Inhalt lesen, behält die Durchsicht nur den Zweig der aktiven Fassung.
+
+Auf der Kommandozeile schaltet `--review-conditions` sie für `pdf` und `html` ein:
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+In der Sandbox haben die Fassungsauswahl und die Einstellungen Bedingungen einen Schalter **Alle Fassungen prüfen**; solange er an ist, zeigen alle Vorschauen und der PDF-Export die Durchsicht, und die Auswahl listet die Farbe jeder Achse. Seit postext 1.133.

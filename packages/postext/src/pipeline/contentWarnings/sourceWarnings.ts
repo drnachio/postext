@@ -1,4 +1,5 @@
 import { conditionWarnings } from '../../conditions/warnings.js';
+import { reviewStyles } from '../../conditions/review.js';
 import { glossaryWarnings } from '../../glossary/warnings.js';
 import { articleMetadataWarnings } from '../../article/warnings.js';
 import type { GlossaryCarry } from '../../types/structure/glossary.js';
@@ -203,6 +204,13 @@ export function collectContentWarnings(
   // A style run spreads over several spans: reported once.
   const reportedRuns = new Set<string>();
   const markStyles = new Set((config?.markStyles ?? DEFAULT_MARK_STYLES).map((s) => s.id));
+  // A review's own marks (#1983) name styles the book does not declare.
+  if (config?.conditions?.review === true) {
+    const review = reviewStyles(config.conditions.axes ?? {});
+    for (const st of review.markStyles) markStyles.add(st.id);
+    for (const st of review.chipStyles) chipStyles.add(st.id);
+    if (calloutStyles.size > 0) for (const st of review.calloutStyles) calloutStyles.add(st.id);
+  }
   // The dice a `:::diecut` may name (#1565), read once when one does.
   let dice: string[] | undefined;
   const dieIds = (): string[] => (dice ??= resolveDieCutsConfig(config?.dieCuts).shapes.map((s) => s.id));

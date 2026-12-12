@@ -64,6 +64,8 @@ export const VARIANTS_OPTIONS: OptionSpec[] = [
   ...VARIANTS_PICK,
   { name: 'out-pattern', kind: 'string', arg: 'PATTERN', help: 'With --all-variants: output names from {name}, {variant} and {ext} (default "{name}.{variant}.{ext}"; a {variant} in -o works too)' },
 ];
+/** A review of every version at once (#1983). */
+const REVIEW_CONDITIONS: OptionSpec = { name: 'review-conditions', kind: 'boolean', help: 'Keep the text of every version, each conditional block and phrase marked in its axis colour with its condition, the text this version leaves out struck through: a proof to review every version in one read' };
 const VARIANT_JOBS: OptionSpec = { name: 'jobs', short: 'j', kind: 'number', arg: 'N', help: 'With --all-variants: variants built at once, each on a thread of its own (default 1: one after another, sharing what was measured)' };
 /** The commands that build every variant in one run. */
 export const VARIANT_COMMANDS = new Set(['pdf', 'html', 'epub', 'jats', 'bits', 'build']);
@@ -114,8 +116,8 @@ export const COMMANDS: CommandSpec[] = [
     name: 'pdf',
     summary: 'Typeset the book into a PDF',
     usage: 'postext pdf <input…> [-o book.pdf]',
-    options: [OUT, ...PDF_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
-    examples: ['postext pdf book.postext -o book.pdf', 'postext pdf chapters/*.md --name "My book" -o book.pdf', 'postext pdf book.postext --pdfx x4 --profile fogra51', 'postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate', 'postext pdf book.postext --all-variants -o out/book.pdf --jobs 2'],
+    options: [OUT, ...PDF_OPTIONS, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    examples: ['postext pdf book.postext -o book.pdf', 'postext pdf chapters/*.md --name "My book" -o book.pdf', 'postext pdf book.postext --pdfx x4 --profile fogra51', 'postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate', 'postext pdf book.postext --all-variants -o out/book.pdf --jobs 2', 'postext pdf book.postext --review-conditions -o review.pdf'],
     canvas: true,
     run: () => import('./commands/pdf'),
   },
@@ -124,7 +126,7 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Write the laid-out pages as an HTML page',
     usage: 'postext html <input…> [-o book.html | -o folder/]',
     description: 'A path ending in .html gets one self-contained file; any other path is a folder with index.html and assets/.',
-    options: [OUT, ...HTML_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    options: [OUT, ...HTML_OPTIONS, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
     examples: ['postext html book.postext -o book.html', 'postext html book.postext -o site/ --mode single'],
     canvas: true,
     run: () => import('./commands/html'),

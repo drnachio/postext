@@ -10,6 +10,7 @@ Check in this order, from cheap to expensive, and fix the cause each time.
   variant in one run (postext ≥ 1.132; `--variants a,b` picks some, `{variant}` in a path or `--out-pattern` names
   them, `--json` lists pages and warnings per variant under `variants`; before 1.132, one `--variant NAME` per run).
   Between two builds, `postext diff base/ book/ --all-variants --images out/diff` compares variant by variant.
+  To read every version in one proof, `postext pdf book --review-conditions -o review.pdf` (postext ≥ 1.133).
 
 ```bash
 python3 scripts/lint_project.py my-book --quiet

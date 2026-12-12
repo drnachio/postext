@@ -38,8 +38,9 @@ export async function bookFonts(ctx: CommandContext, book: Book): Promise<FontSe
 export async function openBook(ctx: CommandContext, loaded?: Book): Promise<Session> {
   const { reporter } = ctx;
   const book = loaded ?? await readBook(ctx);
-  // A book with versions is laid out for the command's output (#1960).
-  book.config = withCommandOutput(book.config, ctx.command);
+  // A book with versions is laid out for the command's output (#1960),
+  // or with every version's text marked for review (#1983).
+  book.config = withCommandOutput(book.config, ctx.command, ctx.opts.flag('review-conditions') === true);
   reporter.data.book = { name: book.name, id: book.id, locale: book.locale, chapters: book.chapters.length };
   reporter.detail(`${book.name} (${book.locale}): ${book.chapters.length} chapters, ${book.resources.length} resources`);
   const fonts = await bookFonts(ctx, book);

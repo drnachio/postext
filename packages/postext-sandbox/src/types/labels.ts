@@ -7519,6 +7519,10 @@ export interface SandboxLabels {
   resourcesUploadPostscript: string;
   conditionsSection: string;
   conditionsOutputNote: string;
+  conditionsReview: string;
+  conditionsReviewHint: string;
+  conditionsReviewLegend: string;
+  conditionsReviewLeftOut: string;
   conditionsAxesGroup: string;
   conditionsAxesEmpty: string;
   conditionsAxisAdd: string;

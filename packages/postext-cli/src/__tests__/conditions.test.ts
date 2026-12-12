@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { parseMarkdown, resolveConditionsConfig, type PostextConfig } from 'postext';
 import { Options, UsageError } from '../args';
 import { applyConditionOptions, withCommandOutput } from '../conditions';
+import { commandOptions, findCommand } from '../commands';
 import { loadBook } from '../input';
 import type { Reporter } from '../log';
 
@@ -48,5 +49,18 @@ describe('versions from the command line', () => {
     expect(withCommandOutput(CONFIG as never, 'epub').conditions?.output).toBe('epub');
     expect(withCommandOutput(applyConditionOptions(CONFIG as never, undefined, ['output=html'], []), 'pdf').conditions?.output).toBe('html');
     expect(withCommandOutput({}, 'pdf')).toEqual({});
+  });
+
+  it('--review-conditions keeps every version, marked (#1983)', () => {
+    const reviewed = withCommandOutput(CONFIG as never, 'pdf', true);
+    expect(reviewed.conditions?.review).toBe(true);
+    expect(reviewed.conditions?.output).toBe('pdf');
+    expect(withCommandOutput({}, 'pdf', true)).toEqual({});
+    const md = '# Notes\n\n:::when{teacher}\nTip.\n:::\n';
+    expect(texts(reviewed, md)).toEqual(['Notes', 'Tip.']);
+    expect(texts(withCommandOutput(CONFIG as never, 'pdf'), md)).toEqual(['Notes']);
+    const box = parseMarkdown(md, { conditions: resolveConditionsConfig(reviewed.conditions, undefined) }).find((b) => b.type === 'containerStart');
+    expect(box?.containerAttrs?.title).toBe('audience: teacher');
+    for (const name of ['pdf', 'html']) expect(commandOptions(findCommand(name)!).some((o) => o.name === 'review-conditions')).toBe(true);
   });
 });

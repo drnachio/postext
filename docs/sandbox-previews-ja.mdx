@@ -21,6 +21,8 @@ export const metadata = {
 
 <YouTubeVideo film="everyOutput" />
 
+<strong>版の切り替え</strong>（`GitBranch`アイコン、条件の軸を宣言した本で表示）：すべてのプレビューが表示する本の版を選びます。バリアント、各軸の既定値、軸ごとの値のいずれかです（[条件と変数](/ja/docs/document-format-conditions)を参照）。その<strong>すべての版を確認</strong>スイッチはすべての版を同時に表示します。条件付きのブロックと語句はすべて残り、その軸の色と条件で示され、選んだ版に含まれない文章は灰色の取り消し線になります。確認がオンの間はボタンに各軸の色が表示され、切り替えにその一覧が出ます。PDFの書き出しも確認表示で印刷します（[すべての版を確認する](/ja/docs/document-format-conditions#すべての版を確認する)を参照）。postext 1.133以降。
+
 タイピングやスライダー操作への追従を軽快に保つため、各ビューポートは専用の**Web Worker**（`postext/worker`）上でレイアウト処理を実行します。ビューポートごとの`useLayoutWorker`フックがワーカーのライフサイクルを管理し、フォントデータをコピーなしの転送可能`ArrayBuffer`として受け渡しつつ、**後勝ちのキャンセル**でビルドを制御します。キー入力や設定変更があるたびに直前のビルドの`AbortSignal`を中断してから新しいビルドを始めるため、素早く編集を続けてもメインスレッドに古い処理が滞留しません。ビューポートがアンマウントされるとワーカーも破棄され、実行待ちのビルドは安全にキャンセルされます。ご自身のアプリにこの仕組みを組み込みたい場合は、[設定 → Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)をご覧ください。
 
 <Illustration name="SandboxSyncFlow" data='{"title": "1つのVDTから5つの出力", "desc": "SandboxのMarkdownと設定は、メモリー上の1つのVDTに渡されます。Canvas、PDF、Folio、HTML、EPUB 3はどれも同じVDTから描画されるので、どのタブにも同じレイアウトが表示されます。", "caption": "1つのVDTから5つの出力タブが作られます。", "markdownLabel": "Markdown", "configLabel": "設定", "vdtTitle": "VDT", "vdtSubtitle": "共有のレイアウト", "canvasLabel": "Canvas", "htmlLabel": "HTML", "folioLabel": "Folio", "pdfLabel": "PDF", "epubLabel": "EPUB 3", "singleSource": "唯一の情報源"}' />

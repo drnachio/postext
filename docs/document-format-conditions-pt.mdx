@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td>O eixo <code>output</code>. Quem o define é a execução: <code>pdf</code> por padrão, <code>html</code> no visualizador HTML, a saída do comando na CLI e a da visualização no Sandbox. Defina-o você mesmo só para gerar uma saída como se fosse outra.</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>A revisão de todas as versões ao mesmo tempo, uma prova para leitura: cada ramo e cada trecho são mantidos, marcados na cor do seu eixo (veja <a href="#revisar-todas-as-versões">Revisar todas as versões</a>). Padrão <code>false</code>.</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>As variáveis do livro por nome. Um valor é Markdown. Um valor no formato <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> acompanha um eixo.</td>
     </tr>
@@ -200,3 +204,26 @@ postext check book.postext --all-variants
 No [Sandbox](/pt/docs/sandbox-previews), um seletor ao lado do seletor de idioma troca a versão de todas as visualizações, e os ajustes Condições e Variáveis editam os eixos, as variantes e os valores. Cada visualização é gerada para a própria saída: o canvas e o PDF para impressão, o visualizador HTML para `html` e o EPUB para `epub`.
 
 No código, `resolveConditionsConfig(conditions, variables, locale)` devolve os valores e as variáveis de uma versão, `applyConditions(markdown, context)` o texto que uma versão lê com seu mapeamento de volta para a fonte, e `conditionWarnings` os avisos de um texto.
+
+## Revisar todas as versões
+
+Para ler todas as versões do livro ao mesmo tempo, a editora ativa `conditions.review`:
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+Cada ramo `:::when` e `:::otherwise`, cada elemento com atributo `when` e cada trecho `:when[…]` é mantido, quer a versão ativa o imprima, quer não, e marcado na cor do eixo que sua condição nomeia (`conditions.axes.*.color`; um eixo que não define nenhuma recebe uma própria):
+
+- um bloco, uma caixa, um elemento de uma linha ou a seção de um título recebem uma barra ao lado e, acima, um rótulo com a condição (`audience: Teacher's edition`, com os rótulos do eixo e dos valores; um `:::otherwise` diz `not …`);
+- um trecho recebe um rótulo antes e uma faixa embaixo.
+
+O que a versão ativa deixa de fora fica no lugar, cinza e riscado, de modo que o texto da versão gerada se destaca do resto. A numeração, as referências e a diagramação contam o texto de todas as versões: as páginas de revisão são uma prova, não uma versão do livro. Dentro de um exercício, de uma página composta ou de uma página de quadrinhos, cujas caixas leem o próprio conteúdo, a revisão mantém só o ramo da versão ativa.
+
+Na linha de comando, `--review-conditions` a ativa em `pdf` e `html`:
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+No Sandbox, o seletor de versão e os ajustes Condições têm um interruptor **Revisar todas as versões**; enquanto está ligado, todas as visualizações e a exportação em PDF mostram a revisão, e o seletor lista a cor de cada eixo. Desde o postext 1.133.
