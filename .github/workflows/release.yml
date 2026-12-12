@@ -387,14 +387,14 @@ jobs:
             "postext-viewer-v${{ steps.version.outputs.version }}" \
             "postext-sandbox-v${{ steps.version.outputs.version }}"
 
-      # Keep develop in sync with the version bump
+      # Keep develop in sync with the version bump. Never blocks the rest of
+      # the release (#2001): npm and main are already published and tagged, so
+      # a conflict or concurrent push on develop must not skip the CLI release,
+      # JSR, PyPI, crates.io, Homebrew/Scoop or Discord jobs.
       - name: Sync version to develop
         if: steps.current.outputs.current == 'true'
-        run: |
-          git fetch origin develop
-          git checkout develop
-          git merge main --no-edit
-          git push origin develop
+        continue-on-error: true
+        run: .github/scripts/release-sync-develop.sh
 
   # The executables on the systems they were built for: help, a PDF, a page
   # image, a bundle round trip and a Word export (scripts/smoke.sh).
