@@ -229,3 +229,21 @@ postext pdf book.postext --review-conditions -o review.pdf
 ```
 
 In der Sandbox haben die Fassungsauswahl und die Einstellungen Bedingungen einen Schalter **Alle Fassungen prüfen**; solange er an ist, zeigen alle Vorschauen und der PDF-Export die Durchsicht, und die Auswahl listet die Farbe jeder Achse. Seit postext 1.133.
+
+## Fassungen in InDesign
+
+`postext idml` schreibt jede Fassung des Buchs als bedingten Text von InDesign in das Paket (seit postext 1.135):
+
+- jeder Wert jeder Achse ist eine Bedingung, benannt nach Achse und Wert mit ihren Beschriftungen (`Audience: Teacher's edition`), ihr Indikator in der Farbe der Achse; ein Test über mehrere Achsen oder mit `not` wird eine einzige Bedingung, die den Test als Namen trägt (`audience=teacher and region=us`);
+- der Text, den eine Bedingung behält, trägt sie: eine `:when[…]`-Wendung auf ihren eigenen Zeichen, ein Block, der Abschnitt einer Überschrift oder ein einzeiliges Element auf allen seinen Absätzen;
+- jede Variante ist ein Bedingungssatz, und der Satz der aktiven Fassung ist eingeschaltet, sodass die Seiten zeigen, was das PDF druckt;
+- jede Variable ist eine Textvariable vom Typ „Benutzerdefinierter Text“ und jedes `:var{…}` eine Instanz davon; eine `$by`-Variable, deren Wert sich mit einer Achse ändert, wird als Text der aktiven Fassung geschrieben, mit der Warnung `idml.variable.byAxis`.
+
+Die Seiten werden mit dem Text aller Fassungen an seinem Platz gesetzt, ohne Markierung, wie bei einer Prüfung: Wechseln Sie in InDesign den Bedingungssatz, wird Text ausgeblendet, und den Platz, den er einnahm, verteilt der Setzer neu. Um nur die aktive Fassung zu schreiben, geben Sie `--conditions active` an (`--idml-conditions active` bei `build`) oder wählen im IDML-Export der Sandbox unter **Fassungen** die Option **Nur die angezeigte Fassung**. Ein Test allein auf `output` oder `locale` wird vor dem Export entschieden und wird nie zu einer Bedingung.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` liest ein Paket ebenso zurück: die Bedingungen als Achsen, die Bedingungssätze als Varianten, den eingeschalteten Satz als `active` und die benutzerdefinierten Textvariablen als Variablen. Text unter einer Bedingung kommt als `:when[…]{…}` zurück, ein Absatz, dessen ganzer Text unter einer Bedingung steht, als `:::when`-Block. Eine in InDesign von Hand angelegte Bedingung wird eine eigene Achse mit den Werten `shown` und `hidden`. `--conditions visible` behält nur den eingeschalteten Text, wie der Import vor 1.135.

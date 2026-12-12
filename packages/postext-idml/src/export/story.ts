@@ -27,6 +27,7 @@ import {
 } from './parts.js';
 import { isVertical, unkerned, VERTICAL_REFLOW } from './vertical.js';
 import { frameName, keepsLines, type StoryItem, type TextItem, type Writer } from './writer.js';
+import { commonMark, type CondMark } from './conditions.js';
 
 const STYLE_NAMES: Record<string, string> = { body: 'Body', heading: 'Heading', list: 'List', quote: 'Quote', caption: 'Caption', footnote: 'Footnote', header: 'Header', footer: 'Footer', design: 'Design' };
 
@@ -162,7 +163,16 @@ export interface StoryPara {
   /** Properties the paragraph sets beside its tab stops (a vertical
    *  paragraph's line-breaking and spacing sets). */
   properties?: string;
+  /** Some of its text is conditional (#1985): `mark`, the conditions all
+   *  of it shares, which its paragraph return takes too. */
+  marks?: { mark?: CondMark; any: boolean };
 }
+
+/** A paragraph return in a range of its own, under `mark`. */
+const brXml = (mark: CondMark | undefined): string => {
+  const range = `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"${attr('AppliedConditions', mark?.applied)}><Br/></CharacterStyleRange>`;
+  return mark?.hidden ? `<HiddenText>${range}</HiddenText>` : range;
+};
 
 /** A paragraph's range: its style, what it sets beyond it, its text, and
  *  a paragraph return unless the story ends there or the next range is the
@@ -181,6 +191,10 @@ function paraXml(p: StoryPara, end: boolean): string {
   const props = set ? `<Properties>${set}</Properties>` : '';
   const ranges = end
     ? p.ranges
+    : p.marks?.any && !p.breakType
+      // A paragraph all of whose text is conditional ends under its
+      // conditions; one with some conditional words, in a range of none.
+      ? `${p.ranges}${brXml(p.marks.mark)}`
     : p.breakType
       ? `${p.ranges}<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"${attr('ParagraphBreakType', p.breakType)}><Br/></CharacterStyleRange>`
       : p.ranges.endsWith('</CharacterStyleRange>')
@@ -344,7 +358,8 @@ export function paragraphsXml(w: Writer, items: StoryItem[], frame: VDTFrame | u
       local += VERTICAL_REFLOW;
       w.warn('text.vertical.kinsoku', "Vertical text left to InDesign's composer takes the document's line-breaking (kinsoku) and spacing (mojikumi) sets: choose them in InDesign");
     }
-    paras.push({ style, attrs: local, format, ranges: anchors + ranges.join(''), ...(joins ? { joins } : {}), ...(spaceBefore !== undefined ? { spaceBefore } : {}) });
+    const marks = commonMark(runs);
+    paras.push({ style, attrs: local, format, ranges: anchors + ranges.join(''), ...(marks.any ? { marks } : {}), ...(joins ? { joins } : {}), ...(spaceBefore !== undefined ? { spaceBefore } : {}) });
   });
   if (end && paras.length) paras[paras.length - 1]!.breakType = end;
   return paras.map((p, i) => paraXml(p, (i === paras.length - 1 && !end) || !!paras[i + 1]?.joins)).join('');

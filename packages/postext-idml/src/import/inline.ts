@@ -241,6 +241,9 @@ export interface InlineResult {
   text: string;
   /** The paragraph holds text of its own (not only objects). */
   hasText: boolean;
+  /** The condition all the paragraph's text is shown under (#1985): the
+   *  text is written without it, for a `:::when` around the block. */
+  when?: string;
 }
 
 /** One paragraph as inline Markdown. Notes, tables and anchored objects
@@ -266,6 +269,7 @@ export function inlineOf(ctx: Context, para: IdmlParagraph, env: InlineEnv): Inl
     const f = formatOf(ctx, para, run);
     let marks: Omit<Seg, 't'> | undefined;
     const marked = (): Omit<Seg, 't'> => (marks ??= marksOf(ctx, f, env.look, run, sample()));
+    const when = ctx.opt.whenConditions ? ctx.conds.when(run.conditions) : undefined;
     const reference = references?.get(run);
     let href = run.linkSource && reference === undefined ? hrefOf(ctx, run, sample()) : undefined;
     if (run.linkSource && reference !== null) ctx.counts.hyperlinks++;
@@ -281,7 +285,7 @@ export function inlineOf(ctx: Context, para: IdmlParagraph, env: InlineEnv): Inl
       const n = s.trim().length;
       ctx.countFace(f.fontFamily, f.fontStyle, n);
       countLanguage(ctx, f, n);
-      const seg: Seg = { t: s, ...marked() };
+      const seg: Seg = { t: s, ...marked(), ...(when ? { when } : {}) };
       if (href !== undefined) seg.href = href;
       if (f.ruby) seg.ruby = { text: f.ruby.text, group: f.ruby.type === 'GroupRuby' };
       else if (f.tatechuyoko) seg.tcy = true;
@@ -351,10 +355,18 @@ export function inlineOf(ctx: Context, para: IdmlParagraph, env: InlineEnv): Inl
           }
           break;
         }
-        case 'variable':
+        case 'variable': {
+          // A custom text variable is a variable of the book (#1985).
+          const name = ctx.conds.variable(inline.variable);
+          if (name) {
+            raw(`:var{${name}}`);
+            ctx.rep.add('customTextVariables', 'info', 'Custom text variables are variables of the book, printed with :var{name}', name);
+            break;
+          }
           text(inline.result);
           ctx.rep.add('textVariables', 'info', 'A text variable is set as the text it showed when the document was saved', ctx.doc.textVariables.get(inline.variable)?.name ?? inline.result);
           break;
+        }
         case 'destination': {
           const id = ctx.anchorOf.get(inline.self);
           if (!id) break;
@@ -367,6 +379,10 @@ export function inlineOf(ctx: Context, para: IdmlParagraph, env: InlineEnv): Inl
     }
   }
   if (env.leadIn) applyLeadIn(segs, env.leadIn);
+  // Text all under one condition: the block takes it (`:::when`).
+  const words = segs.filter((s) => !s.raw && s.t.trim());
+  const whole = env.where !== 'snippet' && words[0]?.when;
+  if (whole && words.every((s) => s.when === whole)) return { text: renderSegs(segs.map(({ when: _w, ...s }) => s)), hasText, when: whole };
   return { text: renderSegs(segs), hasText };
 }
 

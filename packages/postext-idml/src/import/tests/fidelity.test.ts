@@ -19,8 +19,8 @@ describe('the reference document InDesign wrote', () => {
   // Losses common to both layouts: what Postext has no means for.
   const LOSSES: Pin[] = [['diagonalCellLines', 'loss', 1], ['grepStyles', 'loss', 4], ['missingPicture', 'loss', 4], ['paragraphRules', 'loss', 1], ['rotatedCell', 'loss', 1], ['textOnPath', 'loss', 1]];
   const INFO: Pin[] = [
-    ['baselineGrid', 'info', 1], ['bleed', 'info', 1], ['bookmarks', 'info', 1], ['conditionalText', 'info', 1], ['crossReferenceLive', 'info', 1], ['editorialNotes', 'info', 1],
-    ['hiddenConditionalText', 'info', 1], ['hiddenLayers', 'info', 1], ['hiddenObjects', 'info', 1], ['indexNotPrinted', 'info', 1], ['localOverrides', 'info', 2], ['nestedStyleApplied', 'info', 4],
+    ['baselineGrid', 'info', 1], ['bleed', 'info', 1], ['bookmarks', 'info', 1], ['conditionalText', 'info', 2], ['crossReferenceLive', 'info', 1], ['editorialNotes', 'info', 1],
+    ['hiddenLayers', 'info', 1], ['hiddenObjects', 'info', 1], ['indexNotPrinted', 'info', 1], ['localOverrides', 'info', 2], ['nestedStyleApplied', 'info', 4],
     ['nonPrinting', 'info', 1], ['openTypeFeatures', 'info', 9], ['pasteboard', 'info', 1],
   ];
   const sorted = (list: Pin[]): Pin[] => {

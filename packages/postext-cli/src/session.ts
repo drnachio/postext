@@ -7,7 +7,7 @@ import { slugify } from 'postext/bundle';
 import type { CommandContext } from './context';
 import { resolveFonts, type FontSet } from './fonts';
 import { loadBook, type Book } from './input';
-import { withCommandOutput } from './conditions';
+import { withCommandOutput, withIdmlConditions } from './conditions';
 import { layOut, type Layout } from './layout';
 
 export interface Session {
@@ -41,6 +41,8 @@ export async function openBook(ctx: CommandContext, loaded?: Book): Promise<Sess
   // A book with versions is laid out for the command's output (#1960),
   // or with every version's text marked for review (#1983).
   book.config = withCommandOutput(book.config, ctx.command, ctx.opts.flag('review-conditions') === true);
+  // An IDML package holds every version, as conditional text (#1985).
+  if (ctx.command === 'idml') book.config = withIdmlConditions(book.config, ctx.opts.choice('conditions', ['all', 'active'] as const) ?? 'all');
   reporter.data.book = { name: book.name, id: book.id, locale: book.locale, chapters: book.chapters.length };
   reporter.detail(`${book.name} (${book.locale}): ${book.chapters.length} chapters, ${book.resources.length} resources`);
   const fonts = await bookFonts(ctx, book);

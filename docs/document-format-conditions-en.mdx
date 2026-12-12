@@ -229,3 +229,21 @@ postext pdf book.postext --review-conditions -o review.pdf
 ```
 
 In the Sandbox, the version picker and the Conditions settings have a **Review all versions** switch; while it is on, every preview and the PDF export show the review, and the picker lists the colour of each axis. Since postext 1.133.
+
+## Versions in InDesign
+
+`postext idml` writes every version of the book into the package as InDesign conditional text (since postext 1.135):
+
+- each value of each axis is a condition named after the axis and the value, with their labels (`Audience: Teacher's edition`), its indicator in the axis colour; a test over several axes, or with a `not`, becomes one condition named by the test (`audience=teacher and region=us`);
+- the text a condition keeps carries it: a `:when[…]` phrase on its own characters, a block, a heading's section or a one-line element on all its paragraphs;
+- each variant is a condition set, and the active version's set is the one switched on, so the pages show what the PDF prints;
+- each variable is a custom text variable and each `:var{…}` an instance of it; a `$by` variable, whose value changes with an axis, is written as the active version's text, with an `idml.variable.byAxis` warning.
+
+The pages are laid out with every version's text in place, unmarked, as in a review: switching condition sets in InDesign hides text and leaves the room it took to the composer. To write the active version only, pass `--conditions active` (`--idml-conditions active` under `build`), or choose **The version on screen only** under **Versions** in the Sandbox's IDML export. A test on `output` or `locale` alone is settled before the export and never becomes a condition.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` reads a package back the same way: the conditions as axes, the condition sets as variants, the set switched on as `active`, and custom text variables as variables. Text under a condition comes back as `:when[…]{…}`, a paragraph all of whose text is under one condition as a `:::when` block. A condition made by hand in InDesign becomes an axis of its own with the values `shown` and `hidden`. `--conditions visible` keeps only the text switched on, as the importer did before 1.135.

@@ -9,6 +9,7 @@ import { baseFontFamily, documentFontFaces, type PostextConfig, type Resource, t
 import type { IdmlWarning } from 'postext-idml';
 import { zipSync, type Zippable } from 'fflate';
 import { getBlob } from '../storage/blobStore.js';
+import { printSourceOf } from '../book/printChain.js';
 
 export const IDML_MIME = 'application/vnd.adobe.indesign-idml-package';
 export const ZIP_MIME = 'application/zip';
@@ -77,9 +78,24 @@ export interface IdmlExportChoices {
   images: 'embed' | 'link';
   /** The font files in a `Document fonts` folder beside the package. */
   fonts: boolean;
+  /** A book with versions: `all`, every version's text as InDesign
+   *  conditional text; `active`, the version the preview shows (#1985). */
+  conditions: 'all' | 'active';
 }
 
-export const DEFAULT_IDML_CHOICES: IdmlExportChoices = { lineBreaks: 'keep', spreads: 'auto', images: 'embed', fonts: false };
+export const DEFAULT_IDML_CHOICES: IdmlExportChoices = { lineBreaks: 'keep', spreads: 'auto', images: 'embed', fonts: false, conditions: 'all' };
+
+/** The configuration the package's pages are laid out with: with every
+ *  version's text when the choices ask for it and the book declares axes
+ *  (`idmlLayoutConfig`, #1985). Loads the writer. */
+export async function idmlExportConfig(config: PostextConfig, conditions: IdmlExportChoices['conditions'] = 'all'): Promise<PostextConfig> {
+  if (!config.conditions?.axes || Object.keys(config.conditions.axes).length === 0) return config;
+  const { idmlLayoutConfig } = await import('postext-idml');
+  return idmlLayoutConfig(config, conditions);
+}
+
+/** Whether the book has versions the package can carry as conditional text. */
+export const hasConditionAxes = (config: PostextConfig): boolean => Object.keys(config.conditions?.axes ?? {}).length > 0;
 
 /** The font file of a face the book is set in. */
 export interface IdmlFace {
@@ -144,6 +160,10 @@ export interface IdmlExportInput {
   /** Whether a family may not be handed on (`redistributable: false`):
    *  its files stay out of `Document fonts`. */
   withheld?: (family: string) => boolean;
+  /** The Markdown each document was laid out from; default, what the
+   *  print chain says (`printSourceOf`). Its variables become text
+   *  variables, its conditions InDesign's (#1985). */
+  sources?: readonly (string | undefined)[];
   onWarning?: (w: IdmlWarning) => void;
 }
 
@@ -187,6 +207,7 @@ export async function buildIdmlExport(input: IdmlExportInput): Promise<IdmlExpor
     // A face is named as its file names it, which is how InDesign finds it.
     ...(faces.length > 0 ? { fontFile: (family: string, weight: number, italic: boolean) => pickIdmlFace(faces, family, weight, italic)?.bytes } : {}),
     ...(input.title ? { title: input.title } : {}),
+    sources: input.sources ?? input.docs.map(printSourceOf),
     ...(input.onWarning ? { onWarning: input.onWarning } : {}),
   });
   const name = idmlFileName(input.title ?? '');

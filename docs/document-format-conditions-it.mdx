@@ -229,3 +229,21 @@ postext pdf book.postext --review-conditions -o review.pdf
 ```
 
 Nella Sandbox, il selettore di versione e le impostazioni Condizioni hanno un interruttore **Rivedi tutte le versioni**; finché è attivo, tutte le anteprime e l’esportazione PDF mostrano la revisione, e il selettore elenca il colore di ogni asse. Da postext 1.133.
+
+## Le versioni in InDesign
+
+`postext idml` scrive tutte le versioni del libro nel pacchetto come testo condizionale di InDesign (da postext 1.135):
+
+- ogni valore di ogni asse è una condizione con il nome dell'asse e del valore, con le loro etichette (`Audience: Teacher's edition`), e il suo indicatore nel colore dell'asse; un test su più assi, o con un `not`, diventa una sola condizione che porta il test come nome (`audience=teacher and region=us`);
+- il testo che una condizione conserva la porta: una frase `:when[…]` sui propri caratteri; un blocco, la sezione di un titolo o un elemento di una riga su tutti i suoi paragrafi;
+- ogni variante è un insieme di condizioni, e quello della versione attiva è quello acceso, così le pagine mostrano ciò che stampa il PDF;
+- ogni variabile è una variabile di testo personalizzato e ogni `:var{…}` una sua istanza; una variabile con `$by`, il cui valore cambia con un asse, viene scritta come il testo della versione attiva, con un avviso `idml.variable.byAxis`.
+
+Le pagine sono composte con il testo di tutte le versioni al suo posto, senza segni, come in una revisione: cambiando insieme di condizioni in InDesign il testo si nasconde e lo spazio che occupava torna al compositore. Per scrivere solo la versione attiva, passate `--conditions active` (`--idml-conditions active` con `build`), oppure scegliete **Solo la versione sullo schermo** in **Versioni** nell'esportazione IDML del Sandbox. Un test solo su `output` o `locale` si risolve prima dell'esportazione e non diventa mai una condizione.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` rilegge un pacchetto allo stesso modo: le condizioni come assi, gli insiemi di condizioni come varianti, l'insieme acceso come `active` e le variabili di testo personalizzato come variabili. Il testo legato a una condizione torna come `:when[…]{…}`, un paragrafo con tutto il testo sotto una stessa condizione come blocco `:::when`. Una condizione creata a mano in InDesign diventa un asse a sé con i valori `shown` e `hidden`. `--conditions visible` conserva solo il testo acceso, come faceva l'importatore prima della 1.135.

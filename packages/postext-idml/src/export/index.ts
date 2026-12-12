@@ -44,9 +44,11 @@ import { pageColumns, threadStory } from './threadStory.js';
 import { pageKey, planThread } from './thread.js';
 import { flowCallouts, newSurvey, settleStyles, type StyleSurvey } from './styles.js';
 import { keepsLines, type IdmlOptions, type IdmlResult, type Writer } from './writer.js';
+import { conditionPlan, type ConditionPlan } from './conditions.js';
 import { bareDocument, pageFurniture, planMasters, titleKey, RUNNING_HEAD_VARIABLE, runningHeadVariableXml, withoutFurniture, type MasterPage } from './masters.js';
 
 export type { IdmlOptions, IdmlResult, IdmlWarning } from './writer.js';
+export { idmlLayoutConfig } from './conditions.js';
 
 /** Write the laid-out documents as an IDML package. The pages are
  *  written twice: the first pass counts what the paragraphs of every
@@ -56,13 +58,15 @@ export function idmlDocument(options: IdmlOptions): IdmlResult {
   const first = options.docs[0];
   if (!first || !first.pages.length) throw new Error('idmlDocument: nothing laid out');
   const survey = newSurvey();
-  writePackage(options, survey);
+  // The book's conditions and variables (#1985), read once from the Markdown.
+  const cond = conditionPlan(options.docs, options.sources);
+  writePackage(options, survey, cond);
   settleStyles(survey);
-  return writePackage(options, survey)!;
+  return writePackage(options, survey, cond)!;
 }
 
 /** One pass over the pages; the package itself only from the second. */
-function writePackage(options: IdmlOptions, styles: StyleSurvey): IdmlResult | undefined {
+function writePackage(options: IdmlOptions, styles: StyleSurvey, cond: ConditionPlan | undefined): IdmlResult | undefined {
   const { docs } = options;
   const first = docs[0]!;
   const surveying = styles.pass === 'survey';
@@ -100,6 +104,7 @@ function writePackage(options: IdmlOptions, styles: StyleSurvey): IdmlResult | u
     titleStyles: new Map(),
     media: new Map(),
     opts: options,
+    ...(cond ? { cond } : {}),
     warn: (code, message) => {
       // (The first pass says nothing: the second meets the same.)
       if (surveying) return;
@@ -109,6 +114,7 @@ function writePackage(options: IdmlOptions, styles: StyleSurvey): IdmlResult | u
       options.onWarning?.({ code, message });
     },
   };
+  for (const name of cond?.followAxis ?? []) w.warn('variable.byAxis', `The variable "${name}" takes its value from an axis: it is set as the text the active version prints, since an InDesign text variable keeps one value whatever the condition set`);
   // Every ink of the job is a swatch, used or not, so the package lists
   // the inks the printer is told of.
   for (const ink of inks.inks.values()) inkSwatch(w, ink);
@@ -207,7 +213,7 @@ function writePackage(options: IdmlOptions, styles: StyleSurvey): IdmlResult | u
   const g = { ...geometry, pages: laid.length };
   const parts = new Map<string, Uint8Array>();
   parts.set('mimetype', strToU8(IDML_MIMETYPE));
-  parts.set('designmap.xml', strToU8(designMapXml({ title: options.title ?? 'Postext', layerId: 'ulayer', ...(w.die ? { layers: dieLayerXml(DIE_LINE_LAYER, w.die.printable) } : {}), masterId: masters.spreads[0]?.id ?? 'umaster', masters: masters.spreads.slice(1).map((m) => m.id), ...(masters.spreads.length && w.stories.some((s) => s.xml.includes(RUNNING_HEAD_VARIABLE)) ? { variables: runningHeadVariableXml(w) } : {}), spreads: spreads.map((s) => s.id), stories: w.stories.map((s) => s.id), sections: sectionsXml(w, laid), links: linksXml(w, laid.map((p) => p.self)) })));
+  parts.set('designmap.xml', strToU8(designMapXml({ title: options.title ?? 'Postext', layerId: 'ulayer', ...(w.die ? { layers: dieLayerXml(DIE_LINE_LAYER, w.die.printable) } : {}), masterId: masters.spreads[0]?.id ?? 'umaster', masters: masters.spreads.slice(1).map((m) => m.id), variables: (masters.spreads.length && w.stories.some((s) => s.xml.includes(RUNNING_HEAD_VARIABLE)) ? runningHeadVariableXml(w) : '') + (cond?.designMapXml() ?? ''), spreads: spreads.map((s) => s.id), stories: w.stories.map((s) => s.id), sections: sectionsXml(w, laid), links: linksXml(w, laid.map((p) => p.self)) })));
   parts.set('META-INF/container.xml', strToU8(CONTAINER_XML));
   // The spot inks after the process ones, the transparent ones (varnish,
   // die line) last, as they print.

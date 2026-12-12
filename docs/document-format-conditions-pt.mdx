@@ -229,3 +229,21 @@ postext pdf book.postext --review-conditions -o review.pdf
 ```
 
 No Sandbox, o seletor de versão e os ajustes Condições têm um interruptor **Revisar todas as versões**; enquanto está ligado, todas as visualizações e a exportação em PDF mostram a revisão, e o seletor lista a cor de cada eixo. Desde o postext 1.133.
+
+## As versões no InDesign
+
+`postext idml` grava todas as versões do livro no pacote como texto condicional do InDesign (desde postext 1.135):
+
+- cada valor de cada eixo é uma condição com o nome do eixo e do valor, com seus rótulos (`Audience: Teacher's edition`), e o indicador na cor do eixo; um teste sobre vários eixos, ou com um `not`, vira uma única condição com o teste como nome (`audience=teacher and region=us`);
+- o texto que uma condição mantém a carrega: uma frase `:when[…]` nos próprios caracteres; um bloco, a seção de um título ou um elemento de uma linha em todos os seus parágrafos;
+- cada variante é um conjunto de condições, e o da versão ativa é o que fica ligado, de modo que as páginas mostram o que o PDF imprime;
+- cada variável é uma variável de texto personalizado e cada `:var{…}`, uma instância dela; uma variável com `$by`, cujo valor muda com um eixo, é gravada como o texto da versão ativa, com um aviso `idml.variable.byAxis`.
+
+As páginas são compostas com o texto de todas as versões no lugar, sem marcas, como numa revisão: ao trocar de conjunto de condições no InDesign, o texto some e o espaço que ocupava fica para o compositor. Para gravar só a versão ativa, passe `--conditions active` (`--idml-conditions active` com `build`) ou escolha **Só a versão na tela** em **Versões** na exportação IDML do Sandbox. Um teste só sobre `output` ou `locale` é resolvido antes da exportação e nunca vira condição.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` lê um pacote do mesmo jeito: as condições como eixos, os conjuntos de condições como variantes, o conjunto ligado como `active` e as variáveis de texto personalizado como variáveis. O texto sujeito a uma condição volta como `:when[…]{…}`, e um parágrafo com todo o texto sob uma mesma condição, como um bloco `:::when`. Uma condição criada à mão no InDesign vira um eixo próprio com os valores `shown` e `hidden`. `--conditions visible` mantém só o texto ligado, como o importador fazia antes da 1.135.

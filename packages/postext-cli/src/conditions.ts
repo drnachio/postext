@@ -54,6 +54,16 @@ export function withCommandOutput(config: PostextConfig, command: string, review
   return { ...reviewed, conditions: { ...reviewed.conditions, output } };
 }
 
+/** The config an IDML package is laid out with (`idmlLayoutConfig` of
+ *  postext-idml, #1985): with `all`, a book that declares axes keeps every
+ *  version's text, unmarked, for the package to mark as InDesign
+ *  conditional text. */
+export function withIdmlConditions(config: PostextConfig, mode: 'all' | 'active'): PostextConfig {
+  const c = config.conditions;
+  if (mode !== 'all' || !c?.axes || Object.keys(c.axes).length === 0 || c.review === true) return config;
+  return { ...config, conditions: { ...c, review: 'plain' } };
+}
+
 const WORD_VARIANTS = new Set(['semantic', 'formatted', 'facsimile']);
 
 /** `--variant` as a version of the book: not when it is one of `postext

@@ -229,3 +229,21 @@ postext pdf book.postext --review-conditions -o review.pdf
 ```
 
 Sandboxでは、版の切り替えと「条件」の設定に<strong>すべての版を確認</strong>のスイッチがあります。オンの間は、すべてのプレビューとPDFの書き出しが確認表示になり、切り替えには各軸の色が表示されます。postext 1.133以降。
+
+## InDesign での版
+
+`postext idml` は、本のすべての版を InDesign の条件テキストとしてパッケージに書き出します（postext 1.135 から）。
+
+- 各軸の各値は、軸と値のラベルで名付けた条件になり（`Audience: Teacher's edition`）、インジケーターは軸の色になります。複数の軸にまたがるテストや `not` を含むテストは、テストそのものを名前にした一つの条件になります（`audience=teacher and region=us`）。
+- 条件が残すテキストにはその条件が付きます。`:when[…]` のフレーズは自分の文字に、ブロック、見出しのセクション、1 行の要素はそのすべての段落に付きます。
+- 各バリアントは条件セットになり、アクティブな版の条件セットがオンになるので、ページには PDF が印刷する内容が表示されます。
+- 各変数は「カスタムテキスト」のテキスト変数になり、各 `:var{…}` はそのインスタンスになります。`$by` の変数は値が軸によって変わるため、アクティブな版のテキストとして書き出され、`idml.variable.byAxis` の警告が出ます。
+
+ページはレビューと同じく、すべての版のテキストを印を付けずにその位置に置いて組まれます。InDesign で条件セットを切り替えるとテキストが隠れ、それが占めていた場所はコンポーザーに戻ります。アクティブな版だけを書き出すには `--conditions active`（`build` では `--idml-conditions active`）を指定するか、サンドボックスの IDML 書き出しで<strong>版</strong>の<strong>画面の版のみ</strong>を選びます。`output` や `locale` だけのテストは書き出しの前に決まり、条件にはなりません。
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` はパッケージを同じように読み戻します。条件は軸に、条件セットはバリアントに、オンの条件セットは `active` に、カスタムテキスト変数は変数になります。条件の付いたテキストは `:when[…]{…}` として、テキスト全体が一つの条件の下にある段落は `:::when` ブロックとして戻ります。InDesign で手作業で作った条件は、値 `shown` と `hidden` を持つ独立した軸になります。`--conditions visible` は、1.135 より前の読み込みと同じく、オンのテキストだけを残します。

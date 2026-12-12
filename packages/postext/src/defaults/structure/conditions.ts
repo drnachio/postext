@@ -54,7 +54,12 @@ export function resolveConditionsConfig(
     }
   }
   const review = conditions?.review === true;
-  const key = JSON.stringify([values, resolvedVariables, Object.keys(axes).map((a) => [a, axes[a]!.values]), ...(review ? [reviewKey(axes)] : [])]);
+  // `'plain'` (#1985): every version's text, unmarked, for a writer that
+  // marks it itself (the IDML export's conditional text).
+  const plain = conditions?.review === 'plain';
+  const byAxis: Record<string, string> = {};
+  for (const [name, value] of Object.entries(variables ?? {})) if (value && typeof value === 'object' && typeof value.$by === 'string') byAxis[name] = value.$by;
+  const key = JSON.stringify([values, resolvedVariables, Object.keys(axes).map((a) => [a, axes[a]!.values]), ...(review ? [reviewKey(axes)] : []), ...(plain ? ['review:plain'] : [])]);
   return {
     axes,
     variants,
@@ -63,7 +68,8 @@ export function resolveConditionsConfig(
     variables: resolvedVariables,
     variablesWithoutValue,
     ...(unknownVariant ? { unknownVariant } : {}),
-    ...(review ? { review: true } : {}),
+    ...(review ? { review: true } : plain ? { review: 'plain' as const } : {}),
+    ...(Object.keys(byAxis).length > 0 ? { variablesByAxis: byAxis } : {}),
     key,
   };
 }
@@ -77,7 +83,7 @@ export function stripConditionsDefaults(conditions: ConditionsConfig | undefined
   if (conditions.variants && Object.keys(conditions.variants).length > 0) out.variants = conditions.variants;
   if (conditions.active !== undefined && conditions.active !== '') out.active = conditions.active;
   if (conditions.output !== undefined) out.output = conditions.output;
-  if (conditions.review === true) out.review = true;
+  if (conditions.review === true || conditions.review === 'plain') out.review = conditions.review;
   return Object.keys(out).length > 0 ? out : undefined;
 }
 

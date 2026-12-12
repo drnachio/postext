@@ -13,6 +13,7 @@ import { chipRect } from './geometry.js';
 import { textPropsAttrs, type TextProps } from './parts.js';
 import { verticalPieces, type VerticalPiece } from './vertical.js';
 import { isField, type TextItem, type Writer } from './writer.js';
+import type { CondMark } from './conditions.js';
 
 /** A frame's text scale (`fit.shrinkText`, #858), 1 when it has none. */
 export const textScale = (frame: VDTFrame | undefined): number => {
@@ -248,6 +249,29 @@ export interface TextRun {
   /** The named Postext style that set the run (a chip's, a `:span`'s):
    *  its character style's name (#1555). */
   named?: string;
+  /** The conditions the run is shown under (#1985). */
+  cond?: CondMark;
+  /** The text variable the run prints (its text is the value). Such a run
+   *  joins no other. */
+  variable?: string;
+}
+
+/** What a run of a line carries besides its look: its link, named
+ *  style, conditions and variable. */
+interface RunExtra {
+  link?: RunLink;
+  named?: string;
+  cond?: CondMark;
+  variable?: string;
+}
+
+const extraOf = (r: RunExtra): RunExtra => ({ ...(r.link ? { link: r.link } : {}), ...(r.named ? { named: r.named } : {}), ...(r.cond ? { cond: r.cond } : {}), ...(r.variable ? { variable: r.variable } : {}) });
+
+/** A run's words cut where their conditions change (#1985), each piece
+ *  with its own; the run's words as they are without a plan. */
+function condPieces(w: Writer, item: TextItem, line: DisplayLine, run: DisplayRun, text: string): { text: string; cond?: CondMark; variable?: string }[] {
+  if (!w.cond) return [{ text }];
+  return w.cond.pieces(w.doc, line, run, text, item.source?.chapter !== undefined).map((p) => ({ text: p.text, ...(p.mark ? { cond: p.mark } : {}), ...(p.variable ? { variable: p.variable } : {}) }));
 }
 
 /** A run's words as the pieces its line's setting cuts them in: one,
@@ -265,20 +289,22 @@ function tracked(w: Writer, props: TextProps, px: number): TextProps {
  *  False when there is no character to carry it. */
 function roomAfter(w: Writer, out: TextRun[], px: number): boolean {
   const last = out[out.length - 1];
-  if (!last || last.object || last.extra || !last.text) return false;
+  if (!last || last.object || last.extra || last.variable || !last.text) return false;
   const chars = [...last.text];
   const tail = chars.pop()!;
   const props = tracked(w, last.props, px);
   if (!chars.length) last.props = props;
   else {
     last.text = chars.join('');
-    out.push({ text: tail, props, ...(last.link ? { link: last.link } : {}), ...(last.named ? { named: last.named } : {}) });
+    out.push({ text: tail, props, ...extraOf(last) });
   }
   return true;
 }
 
 /** Add a run's pieces to a line's (or a paragraph's) runs. */
-function pushPieces(w: Writer, out: TextRun[], pieces: VerticalPiece[], base: TextProps, link: RunLink | undefined, named?: string): void {
+function pushPieces(w: Writer, out: TextRun[], pieces: VerticalPiece[], base: TextProps, link: RunLink | undefined, named?: string, more: Pick<RunExtra, 'cond' | 'variable'> = {}): void {
+  const { cond, variable } = more;
+  const own = { ...(cond ? { cond } : {}), ...(variable ? { variable } : {}) };
   for (const piece of pieces) {
     // At the head of a line no character stands before the bracket to
     // carry the pull: the bracket takes the font's proportional metrics,
@@ -286,13 +312,13 @@ function pushPieces(w: Writer, out: TextRun[], pieces: VerticalPiece[], base: Te
     // tracking on a zero-width space before it does nothing there).
     const headPull = !!piece.pull && !roomAfter(w, out, piece.pull);
     if (headPull) {
-      out.push({ text: piece.text, props: base, ...(link ? { link } : {}), ...(named ? { named } : {}), extra: `${piece.extra ?? ''} OTFProportionalMetrics="true"` });
+      out.push({ text: piece.text, props: base, ...(link ? { link } : {}), ...(named ? { named } : {}), ...own, extra: `${piece.extra ?? ''} OTFProportionalMetrics="true"` });
       continue;
     }
     const props = piece.track ? tracked(w, base, piece.track) : base;
     const last = out[out.length - 1];
-    if (last && !last.object && !last.extra && !piece.extra && sameProps(last.props, props) && sameLink(last.link, link) && last.named === named) last.text += piece.text;
-    else out.push({ text: piece.text, props, ...(link ? { link } : {}), ...(named ? { named } : {}), ...(piece.extra ? { extra: piece.extra } : {}) });
+    if (last && !last.object && !last.extra && !piece.extra && !variable && !last.variable && last.cond === cond && sameProps(last.props, props) && sameLink(last.link, link) && last.named === named) last.text += piece.text;
+    else out.push({ text: piece.text, props, ...(link ? { link } : {}), ...(named ? { named } : {}), ...own, ...(piece.extra ? { extra: piece.extra } : {}) });
   }
 }
 
@@ -330,7 +356,9 @@ export function linesRuns(w: Writer, item: TextItem, tabLeaders = false, stops?:
         if (line.vertical && !run.inline && run.width > 0) roomAfter(w, out, run.width);
         return;
       }
-      pushPieces(w, out, piecesOf(w, line, run, text, true), runProps(w, run), text === '\t' ? undefined : runLink(run), run.namedStyle?.id);
+      const props = runProps(w, run);
+      const link = text === '\t' ? undefined : runLink(run);
+      for (const p of condPieces(w, item, line, run, text)) pushPieces(w, out, piecesOf(w, line, run, p.text, true), props, link, run.namedStyle?.id, p);
     });
     // A space at a line's end would take part in its justification.
     const tail = out[out.length - 1];
@@ -347,11 +375,12 @@ export function linesRuns(w: Writer, item: TextItem, tabLeaders = false, stops?:
  *  left to InDesign's composer. */
 export function paragraphRuns(w: Writer, item: TextItem, tabLeaders = false): TextRun[] {
   const out: TextRun[] = [];
-  const push = (text: string, props: TextProps, link?: RunLink, named?: string) => {
+  const push = (text: string, props: TextProps, link?: RunLink, named?: string, more: Pick<RunExtra, 'cond' | 'variable'> = {}) => {
     if (!text) return;
+    const { cond, variable } = more;
     const last = out[out.length - 1];
-    if (last && !last.object && !last.extra && sameProps(last.props, props) && sameLink(last.link, link) && last.named === named) last.text += text;
-    else out.push({ text, props, ...(link ? { link } : {}), ...(named ? { named } : {}) });
+    if (last && !last.object && !last.extra && !variable && !last.variable && last.cond === cond && sameProps(last.props, props) && sameLink(last.link, link) && last.named === named) last.text += text;
+    else out.push({ text, props, ...(link ? { link } : {}), ...(named ? { named } : {}), ...(cond ? { cond } : {}), ...(variable ? { variable } : {}) });
   };
   item.lines.forEach((line, li) => {
     const runs = paintedRuns(w, line, tabLeaders);
@@ -363,21 +392,27 @@ export function paragraphRuns(w: Writer, item: TextItem, tabLeaders = false): Te
       let text = painted;
       if (li > 0 && ri === 0 && line.repeatedHyphen) text = text.replace(/^[-‐]/, '');
       if (ri === runs.length - 1 && line.addedHyphen) text = text.replace(/[-‐\u00ad]$/, '');
-      if (line.vertical) pushPieces(w, out, piecesOf(w, line, run, text, false), runProps(w, run), runLink(run), run.namedStyle?.id);
-      else push(text, runProps(w, run), runLink(run), run.namedStyle?.id);
+      // (Cut where the conditions change; a trimmed hyphen leaves the
+      // run's own text, read by its first character.)
+      for (const p of condPieces(w, item, line, run, text)) {
+        if (line.vertical) pushPieces(w, out, piecesOf(w, line, run, p.text, false), runProps(w, run), runLink(run), run.namedStyle?.id, p);
+        else push(p.text, runProps(w, run), runLink(run), run.namedStyle?.id, p);
+      }
     });
     const next = item.lines[li + 1];
     if (!next || !runs.length) return;
     const lastProps = out[out.length - 1]?.props ?? runProps(w, runs[0]!.run);
     const lastNamed = out[out.length - 1]?.named;
+    const lastCond = out[out.length - 1]?.cond;
+    const cond = lastCond ? { cond: lastCond } : {};
     // A forced break stays one: InDesign's forced line break (U+2028).
-    if (line.hardBreak) push('\u2028', lastProps, undefined, lastNamed);
+    if (line.hardBreak) push('\u2028', lastProps, undefined, lastNamed, cond);
     else if (!line.addedHyphen) {
       const end = [...line.map].reverse().find((m) => m >= 0);
       const start = next.map.find((m) => m >= 0);
       const tail = line.text.slice(-1);
       const gap = end !== undefined && start !== undefined ? start - end > 1 : !/[\s\-‐–—\/]$/.test(tail);
-      if (gap && !/\s$/.test(line.text) && !/^\s/.test(next.text)) push(' ', lastProps, undefined, lastNamed);
+      if (gap && !/\s$/.test(line.text) && !/^\s/.test(next.text)) push(' ', lastProps, undefined, lastNamed, cond);
     }
   });
   return out;

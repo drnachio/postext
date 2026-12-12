@@ -15,6 +15,7 @@ import { layOut, selectChapters } from '../layout';
 import { Reporter, style } from '../log';
 import { docxVariant, embedsFonts, needsLayout as docxNeedsLayout, writeDocx } from '../outputs/docx';
 import { idmlChoices, writeIdml } from '../outputs/idml';
+import { withIdmlConditions } from '../conditions';
 import { writeEpub } from '../outputs/epub';
 import { writeHtml } from '../outputs/html';
 import { writeImages } from '../outputs/images';
@@ -96,7 +97,13 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
     const previous = state.last?.docs;
     const repaint = previous ? (p: { doc: VDTDocument; chapter: number }) => p.doc !== previous[p.chapter - 1] : undefined;
     if (images) jobs.push(writeImages(book, layout, opts, reporter, images, opts.string('pages'), repaint));
-    if (idml) jobs.push(writeIdml(book, layout, fonts, idmlAsks, reporter, idml));
+    if (idml) {
+      // Every version's text for the package's conditional text (#1985): a
+      // layout of its own when the book has versions.
+      const idmlConfig = withIdmlConditions(book.config, idmlAsks.conditions);
+      const idmlLayout = idmlConfig === book.config ? layout : await layOut({ ...book, config: idmlConfig }, opts, reporter, state.cache, fonts);
+      jobs.push(writeIdml(book, idmlLayout, fonts, idmlAsks, reporter, idml));
+    }
     if (docx && docxFromLayout) jobs.push(writeDocx(book, { variant, chapters: layout.chapters, layout, ...docxFonts }, reporter, docx));
     await Promise.all(jobs);
     state.last = { docs: layout.docs, assets };

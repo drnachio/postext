@@ -21,6 +21,8 @@ export interface IdmlChoices {
   /** The running text threaded through a frame per column (default), or
    *  a frame per block (#1559). */
   text: 'thread' | 'frames';
+  /** Every version as conditional text (default), or the active one (#1985). */
+  conditions: 'all' | 'active';
 }
 
 /** What the options ask of the package; `prefix` is `idml-` in `build`. */
@@ -33,7 +35,8 @@ export function idmlChoices(opts: Options, prefix: string, out: string | undefin
   if (packFonts && out === '-') throw new UsageError(`--${prefix}fonts writes the font files beside the package: give it a file`);
   const spreads = opts.choice(`${prefix}spreads`, ['facing', 'single'] as const);
   const text = opts.choice(`${prefix}text`, ['thread', 'frames'] as const) ?? 'thread';
-  return { images, lineBreaks, packFonts, spreads, text };
+  const conditions = opts.choice(`${prefix}conditions`, ['all', 'active'] as const) ?? 'all';
+  return { images, lineBreaks, packFonts, spreads, text, conditions };
 }
 
 export async function writeIdml(book: Book, layout: Layout, fonts: FontSet, choices: IdmlChoices, reporter: Reporter, out: string): Promise<void> {
@@ -52,6 +55,9 @@ export async function writeIdml(book: Book, layout: Layout, fonts: FontSet, choi
       // A face is named as its file names it, which is how InDesign finds it.
       fontFile: (family, weight, italic) => fonts.pick(family, weight, italic ? 'italic' : 'normal')?.bytes,
       title: book.name,
+      // The chapters' Markdown: their variables become text variables and,
+      // laid out with every version, their conditions InDesign's (#1985).
+      sources: layout.chapters.map((c) => c.markdown),
       onWarning: (w) => reporter.warn({ kind: `idml.${w.code}`, severity: 'warning', message: w.message }),
     }));
   await writeOut(out, result.bytes);

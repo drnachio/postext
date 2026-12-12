@@ -50,8 +50,11 @@ export interface ConditionsConfig {
    *  naming its condition: a side bar on blocks, a band on phrases. What
    *  the active version leaves out is set grey and struck through. The
    *  layout differs from every version's, since it holds them all.
+   *  `'plain'` (#1985) keeps every version's text the same way but marks
+   *  none of it: for a writer that marks it in a form of its own (the
+   *  IDML export, which writes it as InDesign conditional text).
    *  Default `false`. */
-  review?: boolean;
+  review?: boolean | 'plain';
 }
 
 /** A variable whose value depends on an axis: `{ $by: 'region', eu: '€24',
@@ -84,7 +87,9 @@ export interface ResolvedConditionsConfig {
   /** `active` names a variant the config does not declare. */
   unknownVariant?: string;
   /** Review every version at once (`ConditionsConfig.review`). */
-  review?: boolean;
+  review?: boolean | 'plain';
+  /** The variables declared with `$by`, and the axis each follows. */
+  variablesByAxis?: Record<string, string>;
   /** One string for the whole state: what a parse memo keys on. */
   key: string;
 }

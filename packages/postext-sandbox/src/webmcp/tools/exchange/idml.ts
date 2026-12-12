@@ -5,7 +5,7 @@
 
 import { layOutBookPrint } from '../../../book/printChain.js';
 import { ensureConfigFontsLoaded } from '../../../controls/fonts/fontLoader.js';
-import { buildIdmlExport, type IdmlExportChoices } from '../../../idml/idmlExport.js';
+import { buildIdmlExport, idmlExportConfig, type IdmlExportChoices } from '../../../idml/idmlExport.js';
 import { idmlFontWithheld, sandboxIdmlFaces } from '../../../idml/idmlFonts.js';
 import { convertIdml, describeIdmlImport, idmlBookBundle, mainPageSize, readIdmlFile, readIdmlPackage, readIdmlPackageDocument, type IdmlImportFile, type IdmlLayoutChoice, type IdmlLinkFile } from '../../../idml/sandboxIdmlImport.js';
 import { downloadBytes } from '../../../storage/persistence.js';
@@ -28,6 +28,7 @@ export const IDML_EXPORT_PARAMS = {
   idmlLines: { type: 'string', enum: ['keep', 'reflow'], description: 'idml: keep (default) ends every line where the PDF ends it; reflow leaves the paragraphs to InDesign\'s composer, for a book that will be set again there.' },
   idmlSpreads: { type: 'string', enum: ['facing', 'single'], description: 'idml: the pages two to a spread about the spine, or a page a spread. Left out: facing for a book with mirrored margins, single for any other.' },
   idmlImages: { type: 'string', enum: ['embed', 'link'], description: 'idml: pictures inside the document (default), or linked from a Links folder beside it; linked, the file is a .zip that holds the .idml and the folder.' },
+  idmlConditions: { type: 'string', enum: ['all', 'active'], description: 'idml, for a book that declares condition axes: all (default) writes every version\'s text as InDesign conditional text, a condition per axis value in the axis colour and a condition set per variant; active writes the version on screen only, as the PDF prints it.' },
   idmlFonts: { type: 'boolean', description: 'idml: also hand over the font files of the faces the book is set in, in a Document fonts folder beside the document (the file is then a .zip). A custom family marked as not redistributable is left out and named under fontsWithheld.' },
 } as const;
 
@@ -64,6 +65,7 @@ export async function exportIdmlFile(
     ...(args.idmlSpreads !== undefined ? { spreads: args.idmlSpreads as IdmlExportChoices['spreads'] } : {}),
     ...(args.idmlImages !== undefined ? { images: args.idmlImages as IdmlExportChoices['images'] } : {}),
     ...(args.idmlFonts !== undefined ? { fonts: args.idmlFonts === true } : {}),
+    ...(args.idmlConditions !== undefined ? { conditions: args.idmlConditions as IdmlExportChoices['conditions'] } : {}),
   };
   const notes: string[] = [];
   const clientId = `webmcp:idml:${++builds}`;
@@ -72,11 +74,13 @@ export async function exportIdmlFile(
   try {
     await ensureConfigFontsLoaded(config, s.chapters.map((c) => c.markdown)).catch(() => undefined);
     // The whole book, as the PDF's book scope lays it out.
+    // A book with versions: every version's text, for conditional text (#1985).
+    const laid = await idmlExportConfig(config, choices.conditions);
     const docs = await layOutBookPrint({
       plan: host.store.getPlan(s),
       chapters: s.chapters,
       resources: s.resources,
-      config,
+      config: laid,
       build: (content, cfg, opts) => host.layout.build({ clientId, priority: 'pdf', content, config: cfg, cacheKey: opts.cacheKey }),
     });
     // A face is named as its file names it wherever the Sandbox has the file.

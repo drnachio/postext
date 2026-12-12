@@ -183,11 +183,14 @@ export function blocksOf(ctx: Context, paragraphs: readonly IdmlParagraph[], env
     if (text || carried) {
       space();
       started = true;
+      // A paragraph all of whose text is conditional stands in a
+      // `:::when` (#1985).
+      const when = (block: string): string => (r.when ? `:::when{${r.when}}\n${block}\n:::` : block);
       switch (look.role) {
         case 'heading': {
           const level = look.level ?? 1;
           const line = closeHeading(withInlineBreaks(text).replace(/\s+/g, ' '));
-          push({ kind: 'heading', level, title: ownText(para).replace(/\s+/g, ' ').trim(), text: `${'#'.repeat(level)} ${line}${hattrs([look.id ? `style="${look.id}"` : undefined, inline.headingId ? `id="${inline.headingId}"` : undefined, ...(level === 1 ? (env.headingAttrs ?? []) : [])])}` });
+          push({ kind: 'heading', level, title: ownText(para).replace(/\s+/g, ' ').trim(), text: when(`${'#'.repeat(level)} ${line}${hattrs([look.id ? `style="${look.id}"` : undefined, inline.headingId ? `id="${inline.headingId}"` : undefined, ...(level === 1 ? (env.headingAttrs ?? []) : [])])}`) });
           break;
         }
         case 'list': {
@@ -209,19 +212,19 @@ export function blocksOf(ctx: Context, paragraphs: readonly IdmlParagraph[], env
             depth = Math.max(depth, bulletIndents.indexOf(indent) + 1);
           }
           close();
-          out.push({ kind: 'list', text: `${'    '.repeat(Math.max(0, Math.min(5, depth) - 1))}${marker} ${carried}${withInlineBreaks(text)}` });
+          out.push({ kind: 'list', text: when(`${'    '.repeat(Math.max(0, Math.min(5, depth) - 1))}${marker} ${carried}${withInlineBreaks(text)}`) });
           break;
         }
         case 'quote':
-          push({ kind: 'block', text: `> ${carried}${withInlineBreaks(text)}` });
+          push({ kind: 'block', text: when(`> ${carried}${withInlineBreaks(text)}`) });
           break;
         case 'body':
-          push({ kind: 'block', text: guardBlockStart(withLineBreaks(carried + text, guardBlockStart)) });
+          push({ kind: 'block', text: when(guardBlockStart(withLineBreaks(carried + text, guardBlockStart))) });
           break;
         default: {
           if (group && group.look !== look) close();
           group ??= { look, items: [] };
-          group.items.push(guardBlockStart(withLineBreaks(carried + text, guardBlockStart)));
+          group.items.push(when(guardBlockStart(withLineBreaks(carried + text, guardBlockStart))));
         }
       }
     }

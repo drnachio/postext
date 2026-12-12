@@ -1,12 +1,12 @@
 // Versions of a book on the command line (#1960): --variant, --when and
 // --var pick the version a run builds, and each command sets the output.
 import { describe, expect, it } from 'bun:test';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseMarkdown, resolveConditionsConfig, type PostextConfig } from 'postext';
 import { Options, UsageError } from '../args';
-import { applyConditionOptions, withCommandOutput } from '../conditions';
+import { applyConditionOptions, withCommandOutput, withIdmlConditions } from '../conditions';
 import { commandOptions, findCommand } from '../commands';
 import { loadBook } from '../input';
 import type { Reporter } from '../log';
@@ -63,4 +63,34 @@ describe('versions from the command line', () => {
     expect(box?.containerAttrs?.title).toBe('audience: teacher');
     for (const name of ['pdf', 'html']) expect(commandOptions(findCommand(name)!).some((o) => o.name === 'review-conditions')).toBe(true);
   });
+
+  it('lays an IDML package out with every version unless asked for the active one (#1985)', () => {
+    expect(withIdmlConditions(CONFIG as never, 'all').conditions?.review).toBe('plain');
+    expect(withIdmlConditions(CONFIG as never, 'active')).toBe(CONFIG as never);
+    expect(withIdmlConditions({}, 'all')).toEqual({});
+    expect(withIdmlConditions({ ...CONFIG, conditions: { ...CONFIG.conditions, review: true } } as never, 'all').conditions?.review).toBe(true);
+    expect(commandOptions(findCommand('idml')!).some((o) => o.name === 'conditions')).toBe(true);
+    expect(commandOptions(findCommand('build')!).some((o) => o.name === 'idml-conditions')).toBe(true);
+  });
+
+  it('writes conditional text and text variables in the IDML package (#1985)', async () => {
+    // (fflate is postext's dependency, not the command line's.)
+    const { strFromU8, unzipSync } = await import(Bun.resolveSync('fflate', Bun.resolveSync('postext', import.meta.dir))) as { strFromU8: (b: Uint8Array) => string; unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
+    const dir = book();
+    writeFileSync(join(dir, 'config.json'), JSON.stringify({ ...CONFIG, variables: { ...CONFIG.variables, product: 'Lantern' } }));
+    writeFileSync(join(dir, 'notes.md'), '---\ntitle: Notes\n---\n\n# Notes\n\n:::when{teacher}\nTip.\n:::\n\nAbout :var{product}, :when[EU only]{region=eu}.\n');
+    const cli = (args: string[]) => Bun.spawnSync(['bun', join(import.meta.dir, '..', 'main.ts'), ...args], { cwd: dir, env: { ...process.env, NO_COLOR: '1', POSTEXT_CACHE_DIR: join(dir, '.cache') } });
+    const unzip = (name: string) => unzipSync(new Uint8Array(readFileSync(join(dir, name))));
+    const stories = (f: Record<string, Uint8Array>) => Object.keys(f).filter((p) => p.startsWith('Stories/')).map((p) => strFromU8(f[p]!)).join('');
+    expect(cli(['idml', 'notes.md', '--config', 'config.json', '-o', 'all.idml', '--offline', '-q']).exitCode).toBe(0);
+    const all = unzip('all.idml');
+    expect(stories(all)).toContain('AppliedConditions="Condition/audience:%20teacher"');
+    expect(stories(all)).toContain('AppliedConditions="Condition/region:%20eu"');
+    expect(stories(all)).toContain('Name="product" ResultText="Lantern"');
+    expect(strFromU8(all['designmap.xml']!)).toContain('<ConditionSet Self="ConditionSet/teacher-us"');
+    expect(cli(['idml', 'notes.md', '--config', 'config.json', '-o', 'active.idml', '--conditions', 'active', '--offline', '-q']).exitCode).toBe(0);
+    const active = unzip('active.idml');
+    expect(stories(active)).not.toContain('Tip.');
+    expect(stories(active)).not.toContain('AppliedConditions');
+  }, 60_000);
 });

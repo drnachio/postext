@@ -22,7 +22,7 @@ import { POPUP_SURFACE, POPUP_Z_INDEX } from '../ui/layout/surface.js';
 import { useLayoutWorker } from '../worker/useLayoutWorker.js';
 import { counted } from '../word/sandboxImport.js';
 import { isolate } from '../word/WordImportDialog.js';
-import { DEFAULT_IDML_CHOICES, buildIdmlExport, type IdmlExportChoices } from './idmlExport.js';
+import { DEFAULT_IDML_CHOICES, buildIdmlExport, hasConditionAxes, idmlExportConfig, type IdmlExportChoices } from './idmlExport.js';
 import { idmlFontWithheld, sandboxIdmlFaces } from './idmlFonts.js';
 
 export interface IdmlExportDialogProps {
@@ -92,8 +92,11 @@ function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
       const effective = withHyphenationLocale(config, locale);
       await ensureConfigFontsLoaded(effective, chapters.map((c) => c.markdown));
       // The whole book, as the PDF's book scope lays it out.
+      // A book with versions: every version's text, for InDesign's
+      // conditional text, unless the choices ask for the one on screen (#1985).
+      const laid = await idmlExportConfig(effective, choices.conditions);
       const docs = await layOutBookPrint({
-        plan, chapters, resources, config: effective, build: layoutWorker.build,
+        plan, chapters, resources, config: laid, build: layoutWorker.build,
         onChapter: (index, count) => { if (!closedRef.current) setProgress({ phase: 'layout', done: index, total: count }); },
       });
       if (closedRef.current) return;
@@ -152,6 +155,10 @@ function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
     { value: 'embed', label: labels.idmlExportImagesEmbed },
     { value: 'link', label: labels.idmlExportImagesLink },
   ];
+  const conditionOptions: SelectOption<IdmlExportChoices['conditions']>[] = [
+    { value: 'all', label: labels.idmlExportConditionsAll, description: labels.idmlExportConditionsAllHelp },
+    { value: 'active', label: labels.idmlExportConditionsActive, description: labels.idmlExportConditionsActiveHelp },
+  ];
   // Folders travel beside the package in a zip.
   const zipped = choices.images === 'link' || choices.fonts;
   const optionRow = (label: string, control: ReactNode) => (
@@ -193,6 +200,9 @@ function IdmlExportPopup({ onClose, bookTitle }: IdmlExportDialogProps) {
             ))}
             {optionRow(labels.idmlExportImages, (
               <Select<IdmlExportChoices['images']> size="sm" value={choices.images} onValueChange={(v) => choose('images', v)} options={imageOptions} ariaLabel={labels.idmlExportImages} disabled={busy} />
+            ))}
+            {hasConditionAxes(config) && optionRow(labels.idmlExportConditions, (
+              <Select<IdmlExportChoices['conditions']> size="sm" value={choices.conditions} onValueChange={(v) => choose('conditions', v)} options={conditionOptions} ariaLabel={labels.idmlExportConditions} disabled={busy} />
             ))}
             <div className="flex items-center justify-between gap-2" style={{ minHeight: 44 }}>
               <label htmlFor={fontsId} className="cursor-pointer text-xs">

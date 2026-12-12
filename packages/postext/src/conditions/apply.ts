@@ -33,8 +33,31 @@ export interface ConditionContext extends ConditionScope {
   whenAttributes?: boolean;
   /** The declared variants, to find a condition none of them shows. */
   variants?: Record<string, Record<string, string>>;
-  /** Keep every version's text, marked (#1983, `conditions.review`). */
-  review?: boolean;
+  /** Keep every version's text, marked (#1983, `conditions.review`), or
+   *  unmarked with the ranges each condition holds (`'plain'`, #1985). */
+  review?: boolean | 'plain';
+}
+
+/** A condition as read, and as written. */
+export interface ConditionTerm {
+  expr: ConditionExpr;
+  source: string;
+}
+
+/** In a plain review (#1985): a range of the Markdown that some version
+ *  leaves out, and the conditions it is shown under (every one of them:
+ *  the containers it stands in, then its own). */
+export interface ConditionalRange {
+  start: number;
+  end: number;
+  when: ConditionTerm[];
+}
+
+/** Where a `:var{name}` the text prints stands in the Markdown. */
+export interface VariableUse {
+  start: number;
+  end: number;
+  name: string;
 }
 
 /** Something in the Markdown the conditions could not read. */
@@ -57,6 +80,11 @@ export interface ConditionResult {
   issues: ConditionIssue[];
   /** The variables the text prints, by name. */
   variablesUsed: Set<string>;
+  /** Where each variable with a value is printed. */
+  variableUses: VariableUse[];
+  /** In a plain review (`review: 'plain'`): the conditional ranges, in
+   *  the order they start. */
+  conditional?: ConditionalRange[];
 }
 
 const MARKERS_RE = /:when\b|when\s*=|:var\{/;
@@ -94,6 +122,10 @@ interface Frame {
    *  axis that colours it. */
   labels?: string[];
   axis?: string;
+  /** In a plain review: the conditions the frame's content holds under,
+   *  and for a branch those of the branches before it in its chain. */
+  terms?: ConditionTerm[];
+  prior?: ConditionTerm[];
 }
 
 type LineAction = 'keep' | 'drop' | 'code' | 'replace';
@@ -108,6 +140,9 @@ interface Line {
   before?: string;
   after?: string;
   replace?: string;
+  /** In a plain review: the conditions the line holds under. */
+  terms?: ConditionTerm[];
+  termKey?: string;
 }
 
 /** The containers a review may put a box around (#1983); inside the
@@ -124,11 +159,17 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
   if (!MARKERS_RE.test(markdown)) return undefined;
   const readAttrs = ctx.whenAttributes ?? 'key' in ctx;
   const issues: ConditionIssue[] = [];
+  // A plain review (#1985) keeps what a condition on a declared axis holds
+  // and says where; a condition on `output` or `locale` alone, which no
+  // version changes, is read as in any build.
+  const plain = ctx.review === 'plain';
+  const declared = (expr: ConditionExpr): boolean => plain && [...conditionAxes(expr, ctx)].some((a) => a in ctx.axes);
   const test = (expr: ConditionExpr, text: string, start: number, end: number): boolean => {
     const ok = evaluateCondition(expr, ctx, (p) => issues.push({ ...p, text, sourceStart: start, sourceEnd: end }));
     neverShown(expr, text, start, end);
-    return ok;
+    return ok || declared(expr);
   };
+  const termOf = (expr: ConditionExpr, source: string): ConditionTerm[] => (declared(expr) ? [{ expr, source: source.trim() }] : []);
   const neverShown = (expr: ConditionExpr, text: string, start: number, end: number): void => {
     const variants = Object.values(ctx.variants ?? {});
     if (variants.length === 0) return;
@@ -142,7 +183,10 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
   const lines: Line[] = [];
   const stack: Frame[] = [];
   /** The branch chain a `:::otherwise` may continue, by stack depth. */
-  let lastChain: { depth: number; satisfied: boolean; labels: string[]; axis?: string } | undefined;
+  let lastChain: { depth: number; satisfied: boolean; labels: string[]; axis?: string; prior?: ConditionTerm[] } | undefined;
+  /** In a plain review: the sections of the headings a condition holds. */
+  const plainSections: Array<{ level: number; depth: number; terms: ConditionTerm[] }> = [];
+  const currentTerms = (): ConditionTerm[] => [...stack.flatMap((f) => f.terms ?? []), ...plainSections.flatMap((s) => s.terms)];
   /** A heading whose section is left out. */
   let skipSection: { level: number; depth: number; reviewed?: boolean } | undefined;
   let code: { char: string; length: number } | undefined;
@@ -170,9 +214,16 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
     const end = nl < 0 ? markdown.length : nl;
     const raw = markdown.slice(at, end);
     const trimmed = raw.trim();
-    const push = (action: LineAction, extra?: Omit<Line, 'start' | 'end' | 'action'>): void => {
+    const push = (action: LineAction, extra?: Omit<Line, 'start' | 'end' | 'action'>, own: ConditionTerm[] = []): void => {
       const line: Line = { start: at, end, action, ...extra };
       if (review && action !== 'drop' && !visible()) line.hidden = true;
+      if (plain && action !== 'drop') {
+        const terms = [...currentTerms(), ...own];
+        if (terms.length > 0) {
+          line.terms = terms;
+          line.termKey = terms.map((t) => t.source).join('\u0000');
+        }
+      }
       lines.push(line);
     };
     if (code) {
@@ -191,6 +242,7 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
       const heading = !when && !close && !fence ? HEADING_LEVEL_RE.exec(trimmed) : null;
       // A heading at or above the left-out one ends its section.
       if (skipSection && heading && heading[1]!.length <= skipSection.level && stack.length === skipSection.depth) skipSection = undefined;
+      while (heading && plainSections.length > 0 && plainSections[plainSections.length - 1]!.depth === stack.length && heading[1]!.length <= plainSections[plainSections.length - 1]!.level) plainSections.pop();
       const ended = heading && review ? closeSections((s) => s.depth !== stack.length || heading[1]!.length > s.level) : undefined;
       const was = visible();
       const wasKept = kept();
@@ -203,14 +255,25 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
         let label = review ? reviewLabel(expr, source, ctx, reviewAxes) : '';
         let axis = review ? reviewAxisOf(expr, ctx) : undefined;
         const labels: string[] = [];
+        let terms: ConditionTerm[] = [];
+        let prior: ConditionTerm[] = [];
         if (!isOtherwise) {
           keep = visible() ? test(expr, source, lineStart, lineStart + trimmed.length) : false;
-          chain = keep;
+          terms = termOf(expr, source);
+          prior = terms;
+          // (A branch kept only in a plain review satisfies no chain.)
+          chain = keep && terms.length === 0;
           labels.push(label);
         } else if (lastChain && lastChain.depth === stack.length) {
           const holds = source.trim() === '' ? true : visible() ? test(expr, source, lineStart, lineStart + trimmed.length) : false;
           keep = !lastChain.satisfied && holds;
-          chain = lastChain.satisfied || keep;
+          if (plain) {
+            // Shown where no branch before it is, and its own condition holds.
+            const own = source.trim() === '' ? [] : termOf(expr, source);
+            terms = [...(lastChain.prior ?? []).map((t) => ({ expr: { kind: 'not' as const, expr: t.expr }, source: `not (${t.source})` })), ...own];
+            prior = [...(lastChain.prior ?? []), ...own];
+            chain = lastChain.satisfied || (keep && terms.length === 0);
+          } else chain = lastChain.satisfied || keep;
           if (review) {
             const before = `not ${lastChain.labels.join(' · ')}`;
             labels.push(...lastChain.labels, label);
@@ -225,7 +288,7 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
         }
         lastChain = undefined;
         const reviewed = canWrap();
-        stack.push({ colons: when[1]!.length, keep, chain, name: 'when', reviewed, labels, ...(axis ? { axis } : {}) });
+        stack.push({ colons: when[1]!.length, keep, chain, name: 'when', reviewed, labels, ...(axis ? { axis } : {}), ...(terms.length > 0 ? { terms } : {}), ...(prior.length > 0 ? { prior } : {}) });
         if (reviewed && wasKept) push('replace', { replace: box(expr, label, keep && was, when[1]!.length, axis) });
         else push('drop');
       } else if (close) {
@@ -246,7 +309,8 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
         if (frame) {
           stack.length = idx;
           if (skipSection && stack.length < skipSection.depth) skipSection = undefined;
-          lastChain = isBranch ? { depth: stack.length, satisfied: frame.chain!, labels: frame.labels ?? [], ...(frame.axis ? { axis: frame.axis } : {}) } : undefined;
+          while (plainSections.length > 0 && plainSections[plainSections.length - 1]!.depth > stack.length) plainSections.pop();
+          lastChain = isBranch ? { depth: stack.length, satisfied: frame.chain!, labels: frame.labels ?? [], ...(frame.axis ? { axis: frame.axis } : {}), ...(frame.prior ? { prior: frame.prior } : {}) } : undefined;
         }
       } else if (fence) {
         const source = readAttrs ? whenAttr(fence[3]) : undefined;
@@ -255,9 +319,10 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
         const oneLine = ONE_LINE.has(fence[2]!);
         // A review boxes a container a condition keeps (#1983).
         const wrap = expr !== undefined && !oneLine && wasKept && REVIEW_WRAPS.has(fence[2]!) && canWrap();
-        if (!oneLine) stack.push({ colons: fence[1]!.length, keep, name: fence[2]!, ...(wrap ? { reviewed: true, wrap: true } : {}) });
+        const terms = expr !== undefined && was ? termOf(expr, source!) : [];
+        if (!oneLine) stack.push({ colons: fence[1]!.length, keep, name: fence[2]!, ...(wrap ? { reviewed: true, wrap: true } : {}), ...(terms.length > 0 ? { terms } : {}) });
         if (wrap) push('keep', { before: box(expr!, reviewLabel(expr!, source!, ctx, reviewAxes), keep && was) });
-        else push(review && !oneLine ? (wasKept && keep ? 'keep' : 'drop') : was && keep ? 'keep' : 'drop');
+        else push(review && !oneLine ? (wasKept && keep ? 'keep' : 'drop') : was && keep ? 'keep' : 'drop', undefined, oneLine ? terms : []);
         lastChain = undefined;
       } else {
         let keep = true;
@@ -265,9 +330,17 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
         const head = HEADING_RE.exec(trimmed);
         const source = readAttrs ? whenAttr(leaf?.[1] ?? head?.[2]) : undefined;
         const wrap = source !== undefined && was && canWrap();
+        let own: ConditionTerm[] = [];
         if (source !== undefined && was) {
-          keep = test(parseCondition(source), source, lineStart, lineStart + trimmed.length);
+          const expr = parseCondition(source);
+          keep = test(expr, source, lineStart, lineStart + trimmed.length);
           if (!keep && head) skipSection = { level: head[1]!.length, depth: stack.length, ...(wrap ? { reviewed: true } : {}) };
+          own = termOf(expr, source);
+          // A heading's condition holds its whole section.
+          if (own.length > 0 && head) {
+            plainSections.push({ level: head[1]!.length, depth: stack.length, terms: own });
+            own = [];
+          }
         }
         if (wrap) {
           // A review boxes the line, or the heading's whole section (#1983).
@@ -276,7 +349,7 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
           if (head) sections.push({ level: head[1]!.length, depth: stack.length });
           push('keep', { before: ended ? `${ended}\n${open}` : open, ...(head ? {} : { after: ':::' }) });
         } else if (review) push(wasKept && (keep || !was) ? 'keep' : 'drop', ended ? { before: ended } : undefined);
-        else push(was && keep ? 'keep' : 'drop');
+        else push(was && keep ? 'keep' : 'drop', undefined, own);
         if (trimmed !== '') lastChain = undefined;
       }
     }
@@ -288,7 +361,12 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
   const out = new Emitter(markdown.length).bind(markdown);
   const excluded: Array<{ start: number; end: number }> = [];
   const variablesUsed = new Set<string>();
-  const inline = new InlineReader(markdown, ctx, issues, variablesUsed, test, excluded);
+  const variableUses: VariableUse[] = [];
+  const conditional: ConditionalRange[] = [];
+  const inline = new InlineReader(markdown, ctx, issues, variablesUsed, test, excluded, variableUses, conditional, termOf);
+  const marked = (l: Line): void => {
+    if (l.terms && l.end > l.start) conditional.push({ start: l.start, end: l.end, when: l.terms });
+  };
   let i = 0;
   while (i < lines.length) {
     const l = lines[i]!;
@@ -310,15 +388,17 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
       continue;
     }
     if (l.action === 'code') {
+      marked(l);
       out.copy(l.start, newline ? l.end + 1 : l.end);
       i++;
       continue;
     }
     let j = i;
-    const joins = (a: Line, b: Line): boolean => b.action === 'keep' && b.before === undefined && a.after === undefined && a.hidden === b.hidden;
+    const joins = (a: Line, b: Line): boolean => b.action === 'keep' && b.before === undefined && a.after === undefined && a.hidden === b.hidden && a.termKey === b.termKey;
     while (j + 1 < lines.length && joins(lines[j]!, lines[j + 1]!)) j++;
     const last = lines[j]!;
-    inline.read(out, l.start, last.end, l.hidden === true);
+    for (let k = i; k <= j; k++) marked(lines[k]!);
+    inline.read(out, l.start, last.end, l.hidden === true, l.terms ?? []);
     if (last.after !== undefined) out.insert(`\n${last.after}`, last.end);
     if (last.end < markdown.length) out.copy(last.end, last.end + 1);
     i = j + 1;
@@ -332,7 +412,7 @@ export function applyConditions(markdown: string, ctx: ConditionContext): Condit
     if (prev && r.start <= prev.end + 1) prev.end = Math.max(prev.end, r.end);
     else merged.push({ ...r });
   }
-  return { text: out.text, toOriginal: out.toOriginal(), excluded: merged, issues, variablesUsed };
+  return { text: out.text, toOriginal: out.toOriginal(), excluded: merged, issues, variablesUsed, variableUses, ...(plain ? { conditional: conditional.sort((a, b) => a.start - b.start || b.end - a.end) } : {}) };
 }
 
 /** Reads `:when[…]{…}` and `:var{…}` in a run of kept lines. */
@@ -344,9 +424,12 @@ class InlineReader {
     private readonly used: Set<string>,
     private readonly test: (expr: ConditionExpr, text: string, start: number, end: number) => boolean,
     private readonly excluded: Array<{ start: number; end: number }>,
+    private readonly uses: VariableUse[],
+    private readonly conditional: ConditionalRange[],
+    private readonly termOf: (expr: ConditionExpr, source: string) => ConditionTerm[],
   ) {}
 
-  read(out: Emitter, start: number, end: number, hidden = false): void {
+  read(out: Emitter, start: number, end: number, hidden = false, terms: ConditionTerm[] = []): void {
     out.bind(this.src);
     const src = this.src;
     let copied = start;
@@ -376,7 +459,10 @@ class InlineReader {
             const problem = this.ctx.variablesWithoutValue?.includes(name) ? 'variableNoValue' : 'variableUndefined';
             this.issues.push({ problem, name, sourceStart: k, sourceEnd: close + 1 });
             out.insert(`[${name}]`, k);
-          } else out.insert(value, k);
+          } else {
+            out.insert(value, k);
+            this.uses.push({ start: k, end: close + 1, name });
+          }
           k = copied = close + 1;
           continue;
         }
@@ -390,7 +476,7 @@ class InlineReader {
             out.copy(copied, k);
             const expr = parseCondition(source);
             const holds = this.test(expr, source, k, attrsEnd + 1);
-            if (this.ctx.review) {
+            if (this.ctx.review === true) {
               // A review keeps the phrase, labelled and marked (#1983).
               const axis = reviewAxisOf(expr, this.ctx);
               const shown = holds && !hidden;
@@ -398,8 +484,12 @@ class InlineReader {
               out.insert(`:chip[${chipText(label)}]{style="${reviewLabelStyleId(axis, shown)}"}\u00a0:mark[`, k);
               this.read(out, k + 6, textEnd, !shown);
               out.insert(`]{style="${reviewStyleId(axis, shown)}"}`, textEnd);
-            } else if (holds) this.read(out, k + 6, textEnd);
-            else this.excluded.push({ start: k, end: attrsEnd + 1 });
+            } else if (holds) {
+              // In a plain review the phrase says what it holds under.
+              const inner = [...terms, ...this.termOf(expr, source)];
+              if (inner.length > terms.length) this.conditional.push({ start: k + 6, end: textEnd, when: inner });
+              this.read(out, k + 6, textEnd, false, inner);
+            } else this.excluded.push({ start: k, end: attrsEnd + 1 });
             out.bind(src);
             k = copied = attrsEnd + 1;
             continue;

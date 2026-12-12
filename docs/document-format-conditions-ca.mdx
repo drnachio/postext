@@ -229,3 +229,21 @@ postext pdf book.postext --review-conditions -o review.pdf
 ```
 
 Al Sandbox, el selector de versió i els ajustos Condicions tenen un interruptor **Revisar totes les versions**; mentre està activat, totes les previsualitzacions i l'exportació a PDF mostren la revisió, i el selector llista el color de cada eix. Des de postext 1.133.
+
+## Les versions a InDesign
+
+`postext idml` escriu totes les versions del llibre al paquet com a text condicional d'InDesign (des de postext 1.135):
+
+- cada valor de cada eix és una condició amb el nom de l'eix i del valor, amb les seves etiquetes (`Audience: Teacher's edition`), i el seu indicador en el color de l'eix; una prova sobre diversos eixos, o amb un `not`, és una sola condició amb la prova per nom (`audience=teacher and region=us`);
+- el text que una condició conserva la porta: una frase `:when[…]` en els seus propis caràcters; un bloc, la secció d'un encapçalament o un element d'una línia, en tots els seus paràgrafs;
+- cada variant és un conjunt de condicions, i el de la versió activa és el que queda encès, de manera que les pàgines mostren el que imprimeix el PDF;
+- cada variable és una variable de text personalitzat i cada `:var{…}`, una instància seva; una variable amb `$by`, el valor de la qual canvia amb un eix, s'escriu com el text de la versió activa, amb un avís `idml.variable.byAxis`.
+
+Les pàgines es componen amb el text de totes les versions al seu lloc, sense marcar, com en una revisió: en canviar de conjunt de condicions a InDesign, el text s'amaga i l'espai que ocupava queda per al compositor. Per escriure només la versió activa, passeu `--conditions active` (`--idml-conditions active` amb `build`) o trieu **Només la versió en pantalla** a **Versions** a l'exportació IDML del Sandbox. Una prova només sobre `output` o `locale` es resol abans d'exportar i mai no és una condició.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` llegeix un paquet de la mateixa manera: les condicions com a eixos, els conjunts de condicions com a variants, el conjunt encès com a `active` i les variables de text personalitzat com a variables. El text subjecte a una condició torna com a `:when[…]{…}`, i un paràgraf amb tot el text sota una mateixa condició, com un bloc `:::when`. Una condició creada a mà a InDesign és un eix propi amb els valors `shown` i `hidden`. `--conditions visible` conserva només el text encès, com feia l'importador abans de la 1.135.

@@ -6729,6 +6729,11 @@ export interface SandboxLabels {
   idmlExportImages: string;
   idmlExportImagesEmbed: string;
   idmlExportImagesLink: string;
+  idmlExportConditions: string;
+  idmlExportConditionsAll: string;
+  idmlExportConditionsAllHelp: string;
+  idmlExportConditionsActive: string;
+  idmlExportConditionsActiveHelp: string;
   idmlExportFonts: string;
   idmlExportFontsHelp: string;
   idmlExportZipNote: string;

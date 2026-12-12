@@ -104,8 +104,14 @@ describe('notes, links and index marks', () => {
 describe('conditions, tracked changes and editorial notes', () => {
   const story = `<ParagraphStyleRange><CharacterStyleRange><Content>${BODY}shown </Content></CharacterStyleRange><HiddenText><CharacterStyleRange AppliedConditions="Condition/Off"><Content>secret </Content></CharacterStyleRange></HiddenText><Change ChangeType="InsertedText"><CharacterStyleRange><Content>added </Content></CharacterStyleRange></Change><Change ChangeType="DeletedText"><CharacterStyleRange><Content>removed </Content></CharacterStyleRange></Change><CharacterStyleRange><Note>${plain('for the editor')}</Note><Content>end.</Content><Br/></CharacterStyleRange></ParagraphStyleRange>`;
   const designmap = '<Condition Self="Condition/Off" Name="Off" Visible="false"/>';
-  it('leaves hidden conditional text and deleted text out, and counts them', () => {
+  it('keeps conditional text as the book\'s versions (#1985)', () => {
     const r = importOne(story, {}, { designmap });
+    expect(bodyOf(r)).toContain('shown :when[secret]{off=shown} added end.');
+    expect(r.config.conditions?.axes).toEqual({ off: { values: ['shown', 'hidden'], label: 'Off', default: 'hidden' } });
+    expect(finding(r, 'conditionalText')?.count).toBe(1);
+  });
+  it('leaves hidden conditional text and deleted text out, and counts them', () => {
+    const r = importOne(story, { conditions: 'visible' }, { designmap });
     expect(bodyOf(r)).toContain('shown added end.');
     expect(finding(r, 'hiddenConditionalText')?.count).toBe(1);
     expect(finding(r, 'trackedChanges')?.count).toBe(2);

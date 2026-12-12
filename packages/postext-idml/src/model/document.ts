@@ -409,6 +409,17 @@ export interface IdmlCondition {
   self: string;
   name: string;
   visible: boolean;
+  /** The condition's script label (`KeyValuePair`s): a Postext export
+   *  names the axis and value, or the test, a condition stands for. */
+  label?: Record<string, string>;
+}
+
+/** A condition set: the conditions it shows and hides. */
+export interface IdmlConditionSet {
+  self: string;
+  name: string;
+  /** Each condition it sets, by `Self`, and whether it shows it. */
+  visibility: Map<string, boolean>;
 }
 
 export interface IdmlDocumentPreferences {
@@ -476,7 +487,11 @@ export interface IdmlDocument {
   bookmarks: { name: string; destination: string; children: IdmlDocument['bookmarks'] }[];
   topics: Map<string, IdmlTopic>;
   conditions: Map<string, IdmlCondition>;
-  textVariables: Map<string, { name: string; type: string }>;
+  conditionSets: IdmlConditionSet[];
+  /** The condition set the document is in (`ConditionalTextPreference`). */
+  activeConditionSet?: string;
+  /** `contents`: a custom text variable's text. */
+  textVariables: Map<string, { name: string; type: string; contents?: string }>;
   crossReferenceFormats: Map<string, { name: string; blocks: { type: string; text?: string }[] }>;
   numberingLists: Map<string, IdmlNumberingList>;
   /** `StoryList` of the document: every story it holds, by `Self`. */

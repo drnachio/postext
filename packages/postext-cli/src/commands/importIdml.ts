@@ -126,7 +126,7 @@ export default async function importIdml(ctx: CommandContext): Promise<void> {
   if (!existsSync(file)) throw new CliError(`No such file: ${file}`);
   const source = openSource(file, new Uint8Array(readFileSync(file)), opts.string('document'));
   const layout = opts.choice('layout', ['auto', 'pages', 'flow'] as const) ?? 'auto';
-  const conditions = opts.choice('conditions', ['visible', 'all'] as const) ?? 'visible';
+  const conditions = opts.choice('conditions', ['when', 'visible', 'all'] as const) ?? 'when';
   const trackedChanges = opts.choice('changes', ['accept', 'reject'] as const) ?? 'accept';
   const links = opts.string('links');
   if (links && !existsSync(links)) throw new CliError(`No such folder: ${links}`);

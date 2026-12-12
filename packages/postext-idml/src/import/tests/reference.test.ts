@@ -90,7 +90,7 @@ describe('the reference document as composed pages', () => {
 
   it('reports what it reads differently, by name', () => {
     const r = asPages();
-    for (const id of ['gradient', 'effects', 'opacity', 'textOnPath', 'grepStyles', 'nestedStyleApplied', 'hiddenLayers', 'hiddenObjects', 'nonPrinting', 'pasteboard', 'hiddenConditionalText', 'editorialNotes', 'crossReferenceLive', 'anchoredObjectFrameEstimated', 'firstBaselineEstimated', 'spotColour', 'bookmarks', 'bleed']) expect(finding(r, id), id).toBeDefined();
+    for (const id of ['gradient', 'effects', 'opacity', 'textOnPath', 'grepStyles', 'nestedStyleApplied', 'hiddenLayers', 'hiddenObjects', 'nonPrinting', 'pasteboard', 'conditionalText', 'editorialNotes', 'crossReferenceLive', 'anchoredObjectFrameEstimated', 'firstBaselineEstimated', 'spotColour', 'bookmarks', 'bleed']) expect(finding(r, id), id).toBeDefined();
     expect(r.report.verdict).toBe('lossy');
     expect(r.report.styles.find((s) => s.style === 'Heads/H1')).toMatchObject({ target: 'heading 1', reason: 'style name' });
     expect(r.report.styles.find((s) => s.style === 'Body')?.target).toBe('body text');

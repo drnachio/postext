@@ -35,9 +35,13 @@ export interface IdmlImportOptions {
   hiddenObjects?: 'skip' | 'include';
   pasteboard?: 'skip' | 'include';
   nonPrinting?: 'skip' | 'include';
-  /** `'visible'` (default): text under a condition that is switched off
-   *  is left out and reported. */
-  conditions?: 'visible' | 'all';
+  /** `'when'` (default): conditional text is kept, each condition a test
+   *  of the book's versions (`:when[…]{…}`, a paragraph all of whose text
+   *  is conditional in a `:::when`), the condition sets its variants (#1985).
+   *  `'visible'`: text under a condition that is switched off is left out
+   *  and reported. `'all'`: every conditional text is set as ordinary
+   *  text. */
+  conditions?: 'when' | 'visible' | 'all';
   /** `'accept'` (default): inserted text stays, deleted text goes. */
   trackedChanges?: 'accept' | 'reject';
   /** Default true: master text as running heads, master artwork as
