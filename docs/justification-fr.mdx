@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Césure et justification',
   description: 'Comment Postext coupe les lignes, justifie le texte selon les écritures, règle la césure et l’espacement des mots avec Knuth-Plass et équilibre les colonnes',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '47 min',
   order: 25,
   plainSummary: "Cette page explique comment Postext découpe les lignes et répartit harmonieusement les blancs entre les mots. Lorsque les deux bords d’un paragraphe sont alignés au fer, des coupures maladroites créent de grands vides qui fatiguent la lecture. Postext analyse le paragraphe entier avant de figer la moindre fin de ligne, afin de préserver un gris typographique régulier. Il applique aussi des motifs de césure adaptés à chaque langue, borne l’étirement des espaces et signale les lignes encore trop lâches. Enfin, il montre comment le moteur équilibre les colonnes pour qu’elles s’achèvent toutes sur la même ligne de base.",
@@ -250,7 +250,7 @@ Les premières versions de Postext employaient une **heuristique maison fondée 
     <tr>
       <td><strong>Poids dans le paquet</strong></td>
       <td>Environ 170 lignes, zéro dépendance.</td>
-      <td>Le cœur d’Hypher pèse environ 3 Ko. Chaque table de langue ajoute 20 à 80 Ko (5 à 20 Ko en gzip). Les neuf langues embarquées (dix tables) totalisent environ 300 Ko (80 Ko en gzip).</td>
+      <td>Le cœur d’Hypher pèse environ 3 Ko. Chaque table de langue ajoute 20 à 80 Ko (5 à 20 Ko en gzip). Le moteur embarque les 43 jeux de motifs.</td>
     </tr>
     <tr>
       <td><strong>Performances</strong></td>
