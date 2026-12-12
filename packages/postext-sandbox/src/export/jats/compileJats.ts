@@ -3,12 +3,13 @@
 // PubMed Central's package with the book's PDF, a NISO MECA package, or
 // the Crossref deposit of its DOI. The XML is written from the chapters'
 // Markdown (`postext/jats`): no layout, but for the PMC package's PDF.
+// The same book as BITS XML (#2005), the JATS tag suite for books.
 
 import { setCitationEngineLoader, type PostextConfig, type Resource } from 'postext';
-import { crossrefDeposit, jatsDocument, jatsPackage, type JatsResult } from 'postext/jats';
+import { bitsDocument, crossrefDeposit, jatsDocument, jatsPackage, type JatsResult, type JatsWarning } from 'postext/jats';
 import type { SvgRasterizer } from 'postext-pdf';
 import { getBlob } from '../../storage/blobStore.js';
-import { JATS_NO_DOI, type JatsCompileOptions } from './jatsOptions.js';
+import { JATS_NO_DOI, type BitsCompileOptions, type JatsCompileOptions } from './jatsOptions.js';
 import { rasterizeFigure } from './rasterize.js';
 
 // The reference list and the citations as the book's citation style
@@ -96,4 +97,33 @@ export async function compileJats(input: JatsCompileInput): Promise<JatsCompiled
         ? { bytes: jatsPackage(result, { kind: 'zip', name }), fileName: `${name}.zip`, mime: 'application/zip', result }
         : { bytes: enc(result.xml), fileName: `${name}.xml`, mime: 'application/xml', result };
   }
+}
+
+export interface BitsCompiled {
+  bytes: Uint8Array;
+  fileName: string;
+  mime: string;
+  warnings: JatsWarning[];
+}
+
+/** The book as BITS XML: the .xml, or a .zip with its figures. */
+export async function compileBits(input: Omit<JatsCompileInput, 'options' | 'pdf'> & { options: BitsCompileOptions; title?: string }): Promise<BitsCompiled> {
+  input.onProgress('inputs', 0, 1);
+  const files = await resourceFiles(input.resources);
+  input.onProgress('resources', 0, 1);
+  const config = input.config.locale ? input.config : { ...input.config, locale: input.locale };
+  const result = await bitsDocument({
+    chapters: input.chapters.map((c) => ({ id: c.id, markdown: c.markdown })),
+    config,
+    resources: input.resources,
+    resourceBytes: (id) => files.get(id),
+    rasterize: (bytes, format, w, h) => rasterizeFigure(bytes, format, w, h, input.rasterizeSvg),
+    bits: input.options.settings,
+    ...(input.title ? { title: input.title } : {}),
+  });
+  input.onProgress('package', 0, 1);
+  const name = `${input.baseName}-bits`;
+  return result.assets.length > 0
+    ? { bytes: jatsPackage(result, { kind: 'zip', name }), fileName: `${name}.zip`, mime: 'application/zip', warnings: result.warnings }
+    : { bytes: new TextEncoder().encode(result.xml), fileName: `${name}.xml`, mime: 'application/xml', warnings: result.warnings };
 }

@@ -10,6 +10,10 @@ import { mediaTypeOf } from '../body/assets.js';
 
 export type JatsPackageKind = 'zip' | 'pmc' | 'meca';
 
+/** What a package holds: the XML and its figures (a JATS or a BITS
+ *  result). */
+type Packed = Pick<JatsResult, 'xml' | 'assets'>;
+
 export interface JatsPackageOptions {
   kind: JatsPackageKind;
   /** File names: `<name>.xml`, `<name>.pdf`. */
@@ -27,7 +31,7 @@ const basename = (p: string): string => p.slice(p.lastIndexOf('/') + 1);
 
 /** The XML with every figure named by its file name alone (a flat
  *  package). */
-function flatXml(r: JatsResult): string {
+function flatXml(r: Packed): string {
   let xml = r.xml;
   for (const a of r.assets) {
     const flat = basename(a.path);
@@ -36,7 +40,7 @@ function flatXml(r: JatsResult): string {
   return xml;
 }
 
-function mecaManifest(r: JatsResult, name: string, pdf: boolean): string {
+function mecaManifest(r: Packed, name: string, pdf: boolean): string {
   const item = (type: string, href: string, media: string, description?: string) =>
     el('item', { 'item-type': type }, (description ? el('item-description', undefined, esc(description)) : '') + el('instance', { 'media-type': media, 'xlink:href': href }));
   const items = [
@@ -48,7 +52,7 @@ function mecaManifest(r: JatsResult, name: string, pdf: boolean): string {
 }
 
 /** The package's zip bytes. */
-export function jatsPackage(result: JatsResult, options: JatsPackageOptions): Uint8Array {
+export function jatsPackage(result: Packed, options: JatsPackageOptions): Uint8Array {
   const { kind, name, pdf } = options;
   const files: Zippable = {};
   const put = (path: string, bytes: Uint8Array) => { files[path] = [bytes, { mtime: MTIME }]; };

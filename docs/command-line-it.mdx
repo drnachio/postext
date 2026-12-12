@@ -142,6 +142,7 @@ Puoi usare `--config` anche su un pacchetto `.postext` o su una cartella di libr
     <tr><td><code>docx</code></td><td>Esporta i capitoli in formato Word: <code>semantic</code> (solo struttura logica in stili Word semplici), <code>formatted</code> (testo modificabile con l’estetica del libro) oppure <code>facsimile</code> (ogni riga bloccata in una casella di testo fissa).</td></tr>
     <tr><td><code>idml</code></td><td>Esporta le pagine come pacchetto InDesign (IDML) pronto da rifinire in InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Scrive un articolo di rivista in JATS XML con le sue figure, se richiesto impacchettato per PubMed Central o come pacchetto MECA, insieme al suo deposito Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>Scrive l’intero libro in BITS XML, il tag set di JATS per i libri, con le sue figure, se richiesto raccolto in uno zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>Riporta nel libro le correzioni apportate a un file Word esportato da Postext; se usato senza libro di destinazione, converte qualsiasi documento Word in un nuovo libro (cartella o <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Converte un documento InDesign salvato in IDML, oppure un pacchetto InDesign compresso, in un nuovo libro (cartella o <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Estrae il progetto grafico di un libro (per intero o solo alcune sezioni) in un file di progetto <code>.postext</code> privo di capitoli.</td></tr>
@@ -310,6 +311,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Ogni avviso dello scrittore e delle sue verifiche viene riportato come `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` è un errore), anche con `--json`. Prima di un deposito valida il file rispetto alla DTD con `xmllint` ed esegui lo Style Checker di PubMed Central (vedi [Validare prima del deposito](/it/docs/journal-articles#validare-prima-del-deposito)). In `build`, usa `--jats FILE` con `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` e `--jats-package` (che impacchetta il `--pdf` scritto nella stessa esecuzione).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits` scrive l’intero libro in BITS XML (Book Interchange Tag Suite, il gemello di JATS per i libri; da postext 1.130, vedi [Libri: BITS](/it/docs/journal-articles#libri-bits)). I metadati del libro vengono dal front matter del primo capitolo, i capitoli non numerati che precedono la prima parte o il primo capitolo numerato diventano pagine preliminari, ogni parte e ogni capitolo un `book-part`, e le opere citate, il glossario e l’indice analitico vanno in fondo al libro. Le figure vengono scritte accanto all’XML, nei percorsi che questo indica.
+
+- `--bits-version 2.2|2.1`: la versione di BITS (predefinita `2.2`).
+- `--math`, `--references` e `--figures`: come per `jats`.
+- `--package zip`: raccoglie l’XML, le sue figure e il PDF in uno zip; `-o` indica allora il `.zip`.
+- `--with-pdf`: impagina il libro e aggiunge il suo PDF accanto all’XML o nello zip.
+
+Ogni avviso dello scrittore e delle sue verifiche viene riportato come `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`…; `bits.xmlInvalid` è un errore). In `build`, usa `--bits FILE` con `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` e `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -406,7 +423,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` impagina il libro una volta sola e genera tutti gli output richiesti (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), accettando le opzioni specifiche di ciascun comando. Aggiungendo `--watch`, il processo resta attivo in ascolto: a ogni salvataggio di un capitolo, della configurazione o di un’immagine, Postext ricompone il volume mantenendo font e motore già in memoria — di solito in una frazione di secondo per un singolo capitolo — e aggiorna i file di destinazione. Se una modifica introduce un errore bloccante, stampa la segnalazione e lascia intatti gli ultimi file validi.
+`build` impagina il libro una volta sola e genera tutti gli output richiesti (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`), accettando le opzioni specifiche di ciascun comando. Aggiungendo `--watch`, il processo resta attivo in ascolto: a ogni salvataggio di un capitolo, della configurazione o di un’immagine, Postext ricompone il volume mantenendo font e motore già in memoria — di solito in una frazione di secondo per un singolo capitolo — e aggiorna i file di destinazione. Se una modifica introduce un errore bloccante, stampa la segnalazione e lascia intatti gli ultimi file validi.
 
 ## Opzioni per ogni libro
 

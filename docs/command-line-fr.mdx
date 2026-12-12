@@ -144,6 +144,7 @@ L’option `--config` fonctionne également sur un paquet `.postext` ou un dossi
     <tr><td><code>docx</code></td><td>Exporte les chapitres en document Word : sémantique (contenu seul sous styles Word simples), mis en page (texte modifiable reprenant la maquette) ou fac-similé (chaque ligne dans un bloc fixe).</td></tr>
     <tr><td><code>idml</code></td><td>Exporte les pages en paquet InDesign Markup (IDML) pour les finitions dans InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Écrit un article de revue en JATS XML avec ses figures, éventuellement rassemblé pour PubMed Central ou en paquet MECA, ainsi que son dépôt Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>Écrit le livre entier en BITS XML, le jeu de balises de JATS pour les livres, avec ses figures, éventuellement rassemblé dans un zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>Réinjecte dans le livre les corrections apportées à un fichier Word exporté, ou convertit tout autre document Word en nouveau livre (dossier ou <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Convertit un document InDesign enregistré en IDML, ou un assemblage InDesign compressé, en nouveau livre (dossier ou <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extrait la maquette d’un livre (en tout ou partie) dans un fichier de maquette, un <code>.postext</code> sans chapitres.</td></tr>
@@ -321,6 +322,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Chaque avertissement du générateur et de ses vérifications est signalé sous la forme `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`… ; `jats.xmlInvalid` est une erreur), y compris avec `--json`. Validez le fichier contre la DTD avec `xmllint` et passez le Style Checker de PubMed Central avant un dépôt (voir [Valider avant le dépôt](/fr/docs/journal-articles#valider-avant-le-dépôt)). Dans `build`, utilisez `--jats FICHIER` avec `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` et `--jats-package` (qui rassemble le `--pdf` écrit lors de la même exécution).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits` écrit le livre entier en BITS XML (Book Interchange Tag Suite, le pendant de JATS pour les livres ; depuis postext 1.130, voir [Livres : BITS](/fr/docs/journal-articles#livres-bits)). Les métadonnées du livre viennent de l’en-tête YAML du premier chapitre, les chapitres non numérotés placés avant la première partie ou le premier chapitre numéroté deviennent les pages liminaires, chaque partie et chaque chapitre un `book-part`, et les ouvrages cités, le glossaire et l’index vont en fin d’ouvrage. Les figures sont écrites à côté du XML, aux chemins qu’il nomme.
+
+- `--bits-version 2.2|2.1` : la version de BITS (par défaut `2.2`).
+- `--math`, `--references` et `--figures` : comme pour `jats`.
+- `--package zip` : rassemble le XML, ses figures et le PDF dans un zip ; `-o` nomme alors le `.zip`.
+- `--with-pdf` : compose le livre et ajoute son PDF à côté du XML ou dans le zip.
+
+Chaque avertissement du générateur et de ses vérifications est signalé sous la forme `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`… ; `bits.xmlInvalid` est une erreur). Dans `build`, utilisez `--bits FICHIER` avec `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` et `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -425,7 +442,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` compose le livre en une seule passe et génère simultanément toutes les sorties demandées (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), en acceptant les options propres à chacune. Avec `--watch`, le processus reste actif : dès qu’un chapitre, la configuration ou une image est enregistré, la mise en page est recalculée avec le moteur et les polices déjà en mémoire (souvent en une fraction de seconde pour un chapitre) et les sorties sont régénérées. Si une modification casse la compilation, l’erreur s’affiche tout en préservant les derniers fichiers valides.
+`build` compose le livre en une seule passe et génère simultanément toutes les sorties demandées (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`), en acceptant les options propres à chacune. Avec `--watch`, le processus reste actif : dès qu’un chapitre, la configuration ou une image est enregistré, la mise en page est recalculée avec le moteur et les polices déjà en mémoire (souvent en une fraction de seconde pour un chapitre) et les sorties sont régénérées. Si une modification casse la compilation, l’erreur s’affiche tout en préservant les derniers fichiers valides.
 
 ## Options pour tous les livres
 

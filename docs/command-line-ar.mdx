@@ -143,6 +143,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>docx</code></td><td>يصدّر الفصول إلى مستند Word: دلاليًا (المحتوى بأنماط Word بسيطة)، أو منسَّقًا (قابلًا للتعديل بتصميم الكتاب)، أو نسخةً طبق الأصل من الصفحات (كل سطر في مربع نص ثابت).</td></tr>
     <tr><td><code>idml</code></td><td>يصدّر الصفحات حزمةَ InDesign ‏(IDML) لاستكمال العمل عليها في InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>يكتب مقالة علمية بصيغة JATS XML مع أشكالها، ويحزمها اختياريًا لـPubMed Central أو في حزمة MECA، ويكتب ملف إيداعها في Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>يكتب الكتاب كله بصيغة BITS XML، مجموعة وسوم JATS الخاصة بالكتب، مع أشكاله، ويحزمه اختياريًا في ملف zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>يعيد دمج التصحيحات المجراة في ملف Word مصدَّر إلى كتابه الأصلي، أو يحوّل أي مستند Word آخر إلى كتاب جديد (مجلدًا أو ملف <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>يحوّل مستند InDesign محفوظًا بصيغة IDML — أو حزمة InDesign مضغوطة — إلى كتاب جديد (مجلدًا أو ملف <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>يستخلص تصميم كتاب (كاملًا أو أجزاء مختارة منه) في ملف تصميم، أي ملف <code>.postext</code> بلا فصول.</td></tr>
@@ -313,6 +314,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 يُبلَّغ عن كل تحذير من الكاتب وفحوصه بالصيغة `jats.<code>` (`jats.pmcRule` و`jats.missingAltText`…؛ و`jats.xmlInvalid` خطأ)، ومع `--json` أيضًا. وتحقّق من الملف مقابل DTD باستخدام `xmllint` وشغّل Style Checker الخاص بـPubMed Central قبل الإيداع (انظر [التحقق قبل الإيداع](/ar/docs/journal-articles#التحقق-قبل-الإيداع)). وفي الأمر `build` استخدم `--jats FILE` مع `--jats-tag-set` و`--jats-version` و`--jats-profile` و`--jats-math` و`--jats-references` و`--jats-figures` و`--jats-package` (الذي يحزم ملف `--pdf` المكتوب في التشغيل نفسه).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+يكتب `bits` الكتاب كله بصيغة BITS XML ‏(Book Interchange Tag Suite، نظيرة JATS للكتب؛ منذ postext 1.130، انظر [الكتب: BITS](/ar/docs/journal-articles#الكتب-bits)). وتُؤخذ بيانات الكتاب الوصفية من البيانات التمهيدية للفصل الأول، وتصير الفصول غير المرقّمة التي تسبق أول جزء أو أول فصل مرقّم صفحاتٍ تمهيدية، ويصير كل جزء وكل فصل عنصر `book-part`، وتذهب الأعمال المستشهد بها والمسرد والفهرس الأبجدي إلى الملحقات الختامية. وتُكتب الأشكال بجانب ملف XML في المسارات التي يسمّيها.
+
+- `--bits-version 2.2|2.1`: إصدار BITS (الافتراضي `2.2`).
+- `--math` و`--references` و`--figures`: كما في `jats`.
+- `--package zip`: يحزم ملف XML وأشكاله وملف PDF في ملف zip؛ وعندئذ يسمّي `-o` ملف `.zip`.
+- `--with-pdf`: يُخرج الكتاب ويضيف ملف PDF الخاص به بجانب XML أو داخل ملف zip.
+
+يُبلَّغ عن كل تحذير من الكاتب وفحوصه بالصيغة `bits.<code>` (`bits.isbnInvalid` و`bits.indexMarkUnplaced`…؛ و`bits.xmlInvalid` خطأ). وفي الأمر `build` استخدم `--bits FILE` مع `--bits-version` و`--bits-math` و`--bits-references` و`--bits-figures` و`--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -421,7 +438,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-توفيرًا للوقت في مسارات البناء، يُخرج `build` الكتاب مرة واحدة فقط ثم يكتب جميع المخرجات التي تطلبها (`--pdf` و`--html` و`--epub` و`--images` و`--docx` و`--idml` و`--jats`) مع دعم خيارات كل أمر. ومع **`--watch`** يظل الأمر نشطًا في الخلفية؛ فكلما حفظت تعديلًا في فصل أو إعدادات أو صورة، يعيد إخراج الكتاب والخطوط والمحرّك جاهزان في الذاكرة — عادةً خلال جزء من الثانية للفصل الواحد — ويحدّث المخرجات فورًا. وإذا أدّى حفظٌ ما إلى خطأ يمنع بناء الكتاب، يطبع الخطأ بوضوح ويُبقي آخر ملفات سليمة دون إتلاف.
+توفيرًا للوقت في مسارات البناء، يُخرج `build` الكتاب مرة واحدة فقط ثم يكتب جميع المخرجات التي تطلبها (`--pdf` و`--html` و`--epub` و`--images` و`--docx` و`--idml` و`--jats` و`--bits`) مع دعم خيارات كل أمر. ومع **`--watch`** يظل الأمر نشطًا في الخلفية؛ فكلما حفظت تعديلًا في فصل أو إعدادات أو صورة، يعيد إخراج الكتاب والخطوط والمحرّك جاهزان في الذاكرة — عادةً خلال جزء من الثانية للفصل الواحد — ويحدّث المخرجات فورًا. وإذا أدّى حفظٌ ما إلى خطأ يمنع بناء الكتاب، يطبع الخطأ بوضوح ويُبقي آخر ملفات سليمة دون إتلاف.
 
 ## خيارات لكل كتاب
 

@@ -6,16 +6,16 @@
 import type { CompiledFormat } from '../../export/compileBook.js';
 import { isCompileCancelled } from '../../export/compileStore.js';
 import {
-  crossrefProblems, DEFAULT_JATS_CHOICES, jatsCompileOptions, JATS_FIGURES, JATS_MATH, JATS_NO_DOI, JATS_OUTPUTS, JATS_PROFILES,
+  BITS_VERSIONS, bitsCompileOptions, crossrefProblems, DEFAULT_JATS_CHOICES, jatsCompileOptions, JATS_FIGURES, JATS_MATH, JATS_NO_DOI, JATS_OUTPUTS, JATS_PROFILES,
   JATS_REFERENCES, JATS_TAG_SETS, JATS_VERSIONS, type JatsChoices,
 } from '../../export/jats/jatsOptions.js';
 import type { SandboxToolHost } from '../host.js';
 import { ToolError } from '../modelContext.js';
 
-/** Whether `sandbox_export` compiles from the Books panel: an html or a
- *  jats, or a pdf or an epub of a `book`. */
+/** Whether `sandbox_export` compiles from the Books panel: an html, a
+ *  jats or a bits, or a pdf or an epub of a `book`. */
 export const compilesFromLibrary = (format: string, args: Record<string, unknown>): format is CompiledFormat =>
-  format === 'html' || format === 'jats' || (args.book !== undefined && (format === 'pdf' || format === 'epub'));
+  format === 'html' || format === 'jats' || format === 'bits' || (args.book !== undefined && (format === 'pdf' || format === 'epub'));
 
 /** `sandbox_export`'s `jats` parameter (#1964), as the Books panel's
  *  "Export JATS…" dialog asks it. */
@@ -44,6 +44,17 @@ export const JATS_EXPORT_PARAMS = {
     },
     additionalProperties: false,
   },
+  bits: {
+    type: 'object',
+    description: 'bits: how the book is written in BITS XML (#2005), as the Books panel\'s "Export BITS…" asks it (each left out: the dialog\'s default). The answer lists the writer\'s and the checks\' warnings.',
+    properties: {
+      version: { type: 'string', enum: [...BITS_VERSIONS] },
+      math: { type: 'string', enum: [...JATS_MATH] },
+      references: { type: 'string', enum: [...JATS_REFERENCES], description: 'both: structured and as the citation style prints them; element: structured; mixed: as printed.' },
+      figures: { type: 'string', enum: [...JATS_FIGURES] },
+    },
+    additionalProperties: false,
+  },
 } as const;
 
 /** The dialog's choices from the tool's `jats` argument. */
@@ -55,6 +66,13 @@ export function jatsChoicesOf(arg: unknown): JatsChoices {
     if (bad.length > 0) throw new ToolError(`A Crossref deposit needs jats.crossref.depositorName, a valid depositorEmail and registrant (and resourceUrl, if given, as an http(s) address): check ${bad.join(', ')}.`);
   }
   return choices;
+}
+
+/** The dialog's choices from the tool's `bits` argument. */
+export function bitsChoicesOf(arg: unknown): JatsChoices {
+  const a = (arg && typeof arg === 'object' ? arg : {}) as { version?: JatsChoices['bitsVersion'] } & Partial<Pick<JatsChoices, 'math' | 'references' | 'figures'>>;
+  const { version, ...rest } = a;
+  return { ...DEFAULT_JATS_CHOICES, ...rest, ...(version ? { bitsVersion: version } : {}) };
 }
 
 /** Compile the project `args.book` names (the one on screen for an html
@@ -76,12 +94,13 @@ export async function compileFromLibrary(
       ...(other?.language ? { locale: other.language } : {}),
       ...(args.epubLayout ? { epubLayout: args.epubLayout as 'fixed' | 'reflowable' } : {}),
       ...(format === 'jats' ? { jats: jatsCompileOptions(jatsChoicesOf(args.jats)) } : {}),
+      ...(format === 'bits' ? { bits: bitsCompileOptions(bitsChoicesOf(args.bits)) } : {}),
     });
     return {
       file: { name: book.fileName, bytes: book.bytes, mime: book.mime },
       about: {
         book: { kind: 'project', id, language: book.locale },
-        ...(format === 'jats' ? {} : { pages: book.pages }),
+        ...(format === 'jats' || format === 'bits' ? {} : { pages: book.pages }),
         ...(book.warnings.length > 0 ? { warnings: book.warnings } : {}),
         ...(book.epubNotices && book.epubNotices.length > 0 ? { epubWarnings: book.epubNotices } : {}),
         ...(book.jatsWarnings ? { jatsWarnings: book.jatsWarnings } : {}),

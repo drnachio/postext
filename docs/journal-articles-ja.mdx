@@ -3,10 +3,10 @@
 export const metadata = {
   title: '学術論文とJATS',
   sidebarTitle: '学術論文とJATS',
-  description: '1つのMarkdownから学術雑誌の論文を作るためのリファレンス：論文のフロントマター（ORCID iDとCRediTの役割を持つ著者、ROR IDを持つ所属機関、雑誌、DOI、日付、ライセンス、研究助成）、その検査、タイトルブロックのプレースホルダー、論文の構成要素、PDF・EPUB・HTMLのメタデータ、JATS 1.4の書き出し（Publishing・Archiving・Authoringの各タグセット、PMCとSciELOのプロファイル、TeXを添えたMathML、構造化された参考文献）、PMCとMECAのパッケージ、Crossrefへの登録ファイル。',
+  description: '1つのMarkdownから学術雑誌の論文を作るためのリファレンス：論文のフロントマター（ORCID iDとCRediTの役割を持つ著者、ROR IDを持つ所属機関、雑誌、DOI、日付、ライセンス、研究助成）、その検査、タイトルブロックのプレースホルダー、論文の構成要素、PDF・EPUB・HTMLのメタデータ、JATS 1.4の書き出し（Publishing・Archiving・Authoringの各タグセット、PMCとSciELOのプロファイル、TeXを添えたMathML、構造化された参考文献）、PMCとMECAのパッケージ、Crossrefへの登録ファイル、そして本全体を書き出すBITS XML。',
   lang: 'ja',
   lastUpdated: '2026-12-12',
-  readingTime: '14分',
+  readingTime: '16分',
   order: 56,
   plainSummary: "学術雑誌には、組版したPDFだけでは足りません。PubMed CentralやSciELOのようなリポジトリ、CrossrefやGoogle Scholarのような索引サービスは、論文を構造化されたデータとして読みます。Postextでは、論文の情報をMarkdownのフロントマターに一度だけ書きます。著者、所属機関、雑誌、DOI、日付、ライセンスです。同じデータからタイトルブロックが印刷され、PDF・EPUB・HTMLのメタデータが埋まり、学術出版の交換形式であるJATS XMLとして論文が書き出されます。さらにPostextは識別子を検査し、ファイルをPubMed Central向けまたはMECAパッケージとしてまとめ、アップロードするためのCrossref登録ファイルを書き出します。",
 };
@@ -377,8 +377,59 @@ Postext自身の検査は書き出し側が間違えうる点を捕らえます�
 3. <strong>SciELOの場合</strong>は、雑誌の担当部署が使うSciELO PSのツールでファイルを確認します。
 4. <strong>Crossrefの場合</strong>は、アップロード時に登録フォームがスキーマのエラーを報告します。直してもう一度アップロードします。
 
+## 書籍：BITS
+
+BITS（Book Interchange Tag Suite）は、JATSの姉妹にあたる書籍向けの形式で、NLMがJATSの上に維持しています。`bitsDocument`は本全体を1つの`<book>`として書き出します。段落、節、図、表、数式、注、参考文献はJATSの書き出しと同じ形で出力され、その外側を本としての構造が包みます。postext 1.130で加わりました。
+
+<table>
+  <thead>
+    <tr><th>要素</th><th>中身の出どころ</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>book-meta</code></td><td>最初の章のフロントマター：<code>title</code>、<code>subtitle</code>、<code>author</code>、<code>editor</code>、<code>translator</code>、<code>illustrator</code>、<code>isbn</code>、<code>eisbn</code>、<code>doi</code>、<code>publisher</code>、<code>publisherLocation</code>、<code>publishDate</code>、<code>edition</code>、<code>copyright</code>、<code>license</code>、<code>description</code>、<code>keywords</code>。<code>production.versions</code>にある各版のISBNは版の名前とともに加えられ、<code>production.collection</code>は<code>collection-meta</code>になります。<code>article</code>キーがあれば、JATSと同じく所属とORCID iDを持つ寄与者がそこから入ります。</td></tr>
+    <tr><td><code>front-matter</code></td><td>最初の部または番号付きの章より前にある章。序文、前書き、献辞（見出しスタイルまたはタイトルで判別します）はそれぞれ専用の要素になり、<code>:::toc</code>で書いた目次は<code>toc</code>に、それ以外の章は<code>front-matter-part</code>になります。</td></tr>
+    <tr><td><code>book-body</code></td><td><code>:::part</code>ごとに、その章を収めた<code>book-part</code>が1つ、章ごとに<code>book-part book-part-type="chapter"</code>が1つ作られます。章番号は<code>label</code>になり、節が入り、注はその章の<code>fn-group</code>で1から番号が振られます。</td></tr>
+    <tr><td><code>book-back</code></td><td>引用文献（参考文献の見出しの下）、<code>:::terms</code>で書いた用語集（<code>:gls</code>の各使用箇所が該当の項目にリンクします）、<code>:index</code>の印から作る索引（各項目が本文中の位置を指し、副項目と「を見よ」「をも見よ」の参照を持ちます）。</td></tr>
+  </tbody>
+</table>
+
+設定はJATSのものからタグセットとプロファイルを除いたもので、`version`（既定の`2.2`はJATS 1.4に、`2.1`はJATS 1.3に基づきます）、`math`、`references`、`figureFormat`、`assetDir`です。検査はJATSのものに2つが加わります。索引の参照先がすべて本の中のIDに届いていること、そして本にタイトルがあることです。書き出し側は、チェックディジットが合わないISBNに`isbnInvalid`を、位置を決められなかった索引の印に`indexMarkUnplaced`を報告します。
+
+```ts
+import { bitsDocument, jatsPackage } from 'postext/jats';
+
+const result = await bitsDocument({
+  chapters,                                 // every chapter of the book, in order
+  config, resources,
+  resourceBytes: (fileId) => files.get(fileId),
+  bits: { version: '2.2' },
+});
+await writeFile('book.xml', result.xml);
+await writeFile('book.zip', jatsPackage(result, { kind: 'zip', name: 'book' }));
+```
+
+`bitsDocument`は`{ xml, assets, warnings, book, references, settings }`を返します。`book`は読み取ったメタデータです。`bitsChecks(xml)`は任意のBITSファイルを検査し、`bitsDoctype(version)`はそのDTDの識別子を返します。
+
+コマンドラインでは、`postext bits`が`--bits-version`、`--math`、`--references`、`--figures`、`--package zip`、`--with-pdf`を受け付け、`postext build`は`--bits FILE`とそれぞれ`--bits-`を前に付けた同じオプションでBITSを書き出します。警告はそれぞれ`bits.<code>`として報告されます。[コマンドライン › bits](/ja/docs/command-line#bits)を参照してください。
+
+```bash
+postext bits book/ -o book.xml
+postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip
+```
+
+Sandboxでは、**本**パネルにある本の⋯メニューの<strong>BITS を書き出す…</strong>が、<strong>JATS を書き出す…</strong>と同じダイアログを開きます。版、BITSのバージョン、数式、参考文献、図を選ぶと`.xml`ファイルを、本に図があれば`.zip`を書き出します。エージェントは`sandbox_export`に`format: "bits"`を渡します。
+
+本を検証するには、[NLMのBITSサイト](https://jats.nlm.nih.gov/extensions/bits/)からBITS 2.2のDTDをダウンロードし、`xmllint`を実行します。
+
+```bash
+unzip BITS-2-2-DTD.zip -d bits-dtd
+xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd book.xml
+```
+
+Postext自身のテストでは、部が1つあり、図、表、数式、参考文献、注、用語集、索引を含む3章の本を、両方のバージョンでこの方法により検証しています。
+
 ## 制限
 
-- <strong>論文のみ</strong>。書籍向けの姉妹形式であるBITSには、まだ対応していません。
+- <strong>本1冊か論文1本</strong>。1つのBITSファイルに入るのは1冊の本です。本の叢書（`book-set`）や、1ファイルに1章を収めるbook-part-wrapperの形式は書き出しません。
 - <strong>ネットワークを使わない</strong>。Postextはどこにも登録せず、何も取得しません。各サービスのチェッカーは、それぞれのサイトで動きます。
 - <strong>JATSでの表現を持たない内容がある</strong>。ダイアグラムと楽譜はソースのテキストとして書き出され、本文中の漫画のページと楽譜は省かれます。いずれも警告が出ます。

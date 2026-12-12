@@ -140,6 +140,7 @@ You can also pass `--config` alongside a `.postext` bundle or book folder to mer
     <tr><td><code>docx</code></td><td>Exports chapters to Word in one of three modes: <code>semantic</code> (content only in clean Word styles), <code>formatted</code> (editable text carrying your book design), or <code>facsimile</code> (every line placed in a fixed text box).</td></tr>
     <tr><td><code>idml</code></td><td>Exports laid-out pages as an InDesign Markup (IDML) package for finishing in Adobe InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Writes a journal article as JATS XML with its figures, optionally packed for PubMed Central or as a MECA package, and its Crossref deposit.</td></tr>
+    <tr><td><code>bits</code></td><td>Writes the whole book as BITS XML, JATS's tag suite for books, with its figures, optionally packed in a zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>Merges edits from an exported Word file back into an existing book, or converts any other Word document into a new book (folder or <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Imports an InDesign IDML file or zipped InDesign package into a new book (folder or <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extracts all or selected groups of a book's visual design into a chapterless design <code>.postext</code> file.</td></tr>
@@ -310,6 +311,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Each warning of the writer and its checks is reported as `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` is an error), also under `--json`. Validate the file against the DTD with `xmllint` and run PubMed Central's Style Checker before a deposit (see [Validating before you deposit](/en/docs/journal-articles#validating-before-you-deposit)). Under `build`, use `--jats FILE` with `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` and `--jats-package` (which packs the `--pdf` written in the same run).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits` writes the whole book as BITS XML (the Book Interchange Tag Suite, JATS's sibling for books; since postext 1.130, see [Books: BITS](/en/docs/journal-articles#books-bits)). The book's metadata comes from the first chapter's front matter, the unnumbered chapters before the first part or numbered chapter become front matter, each part and chapter a `book-part`, and the works cited, the glossary and the index go to the back. The figures are written beside the XML at the paths it names.
+
+- `--bits-version 2.2|2.1`: the BITS version (default `2.2`).
+- `--math`, `--references` and `--figures`: as for `jats`.
+- `--package zip`: pack the XML, its figures and the PDF into a zip; `-o` then names the `.zip`.
+- `--with-pdf`: lay the book out and add its PDF beside the XML or in the zip.
+
+Each warning of the writer and its checks is reported as `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`…; `bits.xmlInvalid` is an error). Under `build`, use `--bits FILE` with `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` and `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -408,7 +425,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` performs a single layout pass and writes every requested output (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`) using each subcommand's normal flags. Add `--watch` to keep the engine and fonts warm in memory: every time you save a chapter, config file, or image, `postext` re-lays out and rewrites your outputs — typically in a fraction of a second for a single chapter. If a save introduces an error, the CLI reports it and leaves your last good output files untouched.
+`build` performs a single layout pass and writes every requested output (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`) using each subcommand's normal flags. Add `--watch` to keep the engine and fonts warm in memory: every time you save a chapter, config file, or image, `postext` re-lays out and rewrites your outputs — typically in a fraction of a second for a single chapter. If a save introduces an error, the CLI reports it and leaves your last good output files untouched.
 
 ## Options for every book
 

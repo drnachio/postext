@@ -121,7 +121,7 @@ function noteRef(ctx: JatsContext, id: string): string {
   if (!def) return esc(`[^${id}]`);
   let note = ctx.notes.find((n) => n.chapter === ctx.chapter && n.block === def);
   if (!note) {
-    note = { xmlId: ctx.ids.fresh(`fn${ctx.notes.length + 1}`), label: String(ctx.notes.length + 1), block: def, chapter: ctx.chapter };
+    note = { xmlId: ctx.ids.fresh(`fn${ctx.notes.length + 1}`), label: String(ctx.notes.length + 1 - (ctx.noteBase ?? 0)), block: def, chapter: ctx.chapter };
     // Registered before its text is written: a note citing itself, or
     // another note, finds it.
     ctx.notes.push(note);

@@ -221,7 +221,8 @@ jobs:
 
   # JATS (#1964): `postext jats` writes the fixture article of postext/jats
   # in every tag set, and xmllint validates each file against the official
-  # JATS 1.4 DTD with MathML 3 (public domain, fetched from the NLM).
+  # JATS 1.4 DTD with MathML 3 (public domain, fetched from the NLM);
+  # `postext bits` writes the fixture book, validated against BITS 2.2.
   jats:
     name: JATS DTD
     needs: lockfile
@@ -253,8 +254,15 @@ jobs:
             curl -fsSL -o "$OUT/$tag.zip" "https://public.nlm.nih.gov/projects/jats/$dir/1.4/JATS-$zip-1-4-MathML3-DTD.zip"
             unzip -q -o "$OUT/$tag.zip" -d "$OUT"
             (cd packages/postext-cli && pnpm exec bun src/main.ts jats "$FIXTURE/article.md" --resources "$FIXTURE/resources" --offline --tag-set "$tag" -o "$OUT/$tag/article.xml")
-
+            xmllint --noout --nonet --dtdvalid "$(find "$OUT" -name "JATS-${file}1-4-mathml3.dtd" | head -1)" "$OUT/$tag/article.xml"
           done
+          # BITS (#2005): the fixture book (a preface, the contents, two
+          # parts, three chapters, the works cited, a glossary and an
+          # index) against the BITS 2.2 DTD.
+          curl -fsSL -o "$OUT/bits.zip" "https://public.nlm.nih.gov/projects/jats/extensions/bits/2.2/BITS-2-2-DTD.zip"
+          unzip -q -o "$OUT/bits.zip" -d "$OUT"
+          (cd packages/postext-cli && pnpm exec bun src/main.ts bits "$FIXTURE/book" --config "$FIXTURE/book/config.json" --resources "$FIXTURE/resources" --offline -o "$OUT/bits/book.xml")
+          xmllint --noout --nonet --dtdvalid "$OUT/BITS-2-2-DTD/BITS-book2-2.dtd" "$OUT/bits/book.xml"
 
       - if: steps.passed.outputs.cache-hit != 'true'
         run: mkdir -p .ci-passed && echo "${{ steps.hash.outputs.hash }}" > .ci-passed/hash

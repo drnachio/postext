@@ -809,3 +809,32 @@ matter, postext ≥ 1.128 numbers figures and tables 1, 2, 3 on its own
 (`numbering.scope: 'auto'`); ≤ 1.127 needed `numberingTemplate: '{n}'`,
 `resetOn: 'never'` on the figure and table types.
 See https://postext.dev/en/docs/journal-articles.
+
+## 9. BITS for a book (postext ≥ 1.130)
+
+A book that goes to a repository, an aggregator or a library platform that
+takes BITS (NCBI Bookshelf, SciELO Books, Open Research Library…) is checked
+the same way with `postext bits`:
+
+1. The first chapter's front matter carries the book metadata: `title`,
+   `author` / `editor` / `translator`, `isbn` and `eisbn` (check digits:
+   `bits.isbnInvalid` otherwise), `publisher`, `publishDate`, `edition`,
+   `copyright`, `license`. The ISBN of each `production.versions` entry and
+   `production.collection` are added on their own.
+2. Structure the source so BITS can read it: unnumbered chapters before the
+   first `:::part` or numbered chapter are front matter (style id or title
+   `preface`, `foreword`, `dedication` give those elements, a chapter holding
+   only `:::toc` gives `toc`); `:::part` nests its chapters; the bibliography,
+   glossary (`:::terms` + `:::glossary`) and index (`:index` marks +
+   `:::index`) chapters go to `book-back`.
+3. `postext bits book/ -o out/book.xml` (`--package zip` with figures). Fix
+   every `bits.*` warning in the source; `bits.xmlInvalid` is an error, and
+   `bits.indexMarkUnplaced` names an index mark with no paragraph to anchor.
+4. Validate against the BITS DTD:
+
+   ```bash
+   unzip BITS-2-2-DTD.zip -d bits-dtd   # https://jats.nlm.nih.gov/extensions/bits/
+   xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd out/book.xml
+   ```
+
+See https://postext.dev/en/docs/journal-articles#books-bits.

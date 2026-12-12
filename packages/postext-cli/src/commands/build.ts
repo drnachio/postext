@@ -17,10 +17,10 @@ import { idmlChoices, writeIdml } from '../outputs/idml';
 import { writeEpub } from '../outputs/epub';
 import { writeHtml } from '../outputs/html';
 import { writeImages } from '../outputs/images';
-import { JATS_PACKAGES, jatsSettings, writeJats } from '../outputs/jats';
+import { BITS_PACKAGES, bitsSettings, JATS_PACKAGES, jatsSettings, writeBits, writeJats } from '../outputs/jats';
 import { writePdf } from '../outputs/pdf';
 
-const TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats'] as const;
+const TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats', 'bits'] as const;
 
 /** What the pages are painted and measured with besides the text and the
  *  settings: the book's files (pictures, fonts) and the faces resolved. */
@@ -64,7 +64,7 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
   // The facsimile Word file is written from the layout the others share;
   // the flow files need none, only the faces the formatted one embeds.
   const docxFromLayout = docxNeedsLayout(variant);
-  const needsLayout = TARGETS.some((t) => opts.string(t) && t !== 'jats' && (t !== 'docx' || docxFromLayout));
+  const needsLayout = TARGETS.some((t) => opts.string(t) && t !== 'jats' && t !== 'bits' && (t !== 'docx' || docxFromLayout));
   const needsFonts = needsLayout || (!!docx && embedsFonts(opts, 'docx-fonts', variant));
   const fonts = needsFonts
     ? await reporter.time('fonts', () => resolveFonts(book, {
@@ -114,12 +114,18 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
     const pdf = pkg && opts.string('pdf') && opts.string('pdf') !== '-' ? new Uint8Array(readFileSync(opts.string('pdf')!)) : undefined;
     await writeJats(book, { chapters: selectChapters(book, opts), settings: jatsSettings(opts, 'jats-'), ...(pkg ? { package: pkg } : {}), ...(pdf ? { pdf } : {}) }, reporter, jats);
   }
+  const bits = opts.string('bits');
+  if (bits) {
+    const pkg = !!opts.choice('bits-package', BITS_PACKAGES);
+    const pdf = pkg && opts.string('pdf') && opts.string('pdf') !== '-' ? new Uint8Array(readFileSync(opts.string('pdf')!)) : undefined;
+    await writeBits(book, { chapters: selectChapters(book, opts), settings: bitsSettings(opts, 'bits-'), ...(pkg ? { package: true } : {}), ...(pdf ? { pdf } : {}) }, reporter, bits);
+  }
   return book.watchPaths;
 }
 
 export default async function build(ctx: CommandContext): Promise<void> {
   const { opts } = ctx;
-  if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml and/or --jats');
+  if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml, --jats and/or --bits');
   const state: BuildState = { cache: createMeasurementCache(), layouts: createBundleLayoutCache() };
   const paths = await buildOnce(ctx, state);
   if (!opts.flag('watch')) return;

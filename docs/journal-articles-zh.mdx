@@ -3,10 +3,10 @@
 export const metadata = {
   title: '期刊论文与JATS',
   sidebarTitle: '期刊论文与JATS',
-  description: '用一份 Markdown 源稿出版期刊论文：article 前置元数据（带 ORCID iD 与 CRediT 角色的作者、带 ROR 标识的单位、期刊、DOI、日期、许可、资助）及其检查、标题区占位符、论文组成部分、PDF/EPUB/HTML 元数据，以及 JATS 1.4 写出器（Publishing、Archiving 与 Authoring 标签集，PMC 与 SciELO 规范，MathML 加 TeX，结构化参考文献）、PMC 与 MECA 打包和 Crossref 登记文件',
+  description: '用一份 Markdown 源稿出版期刊论文：article 前置元数据（带 ORCID iD 与 CRediT 角色的作者、带 ROR 标识的单位、期刊、DOI、日期、许可、资助）及其检查、标题区占位符、论文组成部分、PDF/EPUB/HTML 元数据，以及 JATS 1.4 写出器（Publishing、Archiving 与 Authoring 标签集，PMC 与 SciELO 规范，MathML 加 TeX，结构化参考文献）、PMC 与 MECA 打包、Crossref 登记文件，以及写成 BITS XML 的整本图书',
   lang: 'zh',
   lastUpdated: '2026-12-12',
-  readingTime: '14分钟',
+  readingTime: '16分钟',
   order: 56,
   plainSummary: "期刊需要的不只是一份排好版的 PDF：PubMed Central、SciELO 这样的知识库，以及 Crossref、Google Scholar 这样的索引服务，都把论文当作结构化数据来读取。在 Postext 中，你只需在论文 Markdown 的前置元数据里把论文描述一次：作者、单位、期刊、DOI、日期和许可。同一份数据会印出标题区，填入 PDF、EPUB 和 HTML 的元数据，并把论文写成期刊出版业通用的交换格式 JATS XML。Postext 还会检查各类标识符，把文件打包给 PubMed Central 或打成 MECA 包，并写出 Crossref 登记文件供你自行上传。",
 };
@@ -377,8 +377,59 @@ Postext 自己的检查能发现写出器可能出错的地方，但登记和收
 3. **对于 SciELO**，用你所在期刊协调机构使用的 SciELO PS 工具检查文件。
 4. **对于 Crossref**，上传时登记表单会报告 schema 错误；修改后重新上传。
 
+## 图书：BITS
+
+BITS（Book Interchange Tag Suite，图书交换标签集）是 JATS 面向图书的姊妹标准，由 NLM 在 JATS 的基础上维护。`bitsDocument` 把整本书写成一个 `<book>`：段落、节、图、表、公式、注释和参考文献的写法与 JATS 写出器相同，图书自身的结构则包在它们外面。此功能自 postext 1.130 起提供。
+
+<table>
+  <thead>
+    <tr><th>元素</th><th>内容来源</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>book-meta</code></td><td>第一章的前置元数据：<code>title</code>、<code>subtitle</code>、<code>author</code>、<code>editor</code>、<code>translator</code>、<code>illustrator</code>、<code>isbn</code>、<code>eisbn</code>、<code>doi</code>、<code>publisher</code>、<code>publisherLocation</code>、<code>publishDate</code>、<code>edition</code>、<code>copyright</code>、<code>license</code>、<code>description</code> 和 <code>keywords</code>。<code>production.versions</code> 中每个版本的 ISBN 连同版本名称一并写入，<code>production.collection</code> 成为 <code>collection-meta</code>。若有 <code>article</code> 键，则由它提供贡献者及其单位和 ORCID iD，与 JATS 相同。</td></tr>
+    <tr><td><code>front-matter</code></td><td>第一个部分或第一个编号章之前的各章。前言、序或献词（按标题样式或标题识别）各用专门的元素，用 <code>:::toc</code> 写的目录成为 <code>toc</code>，其余各章成为 <code>front-matter-part</code>。</td></tr>
+    <tr><td><code>book-body</code></td><td>每个 <code>:::part</code> 对应一个 <code>book-part</code>，其中包含该部分的各章；每章对应一个 <code>book-part book-part-type="chapter"</code>，章号作为 <code>label</code>，内含各节，注释在本章自己的 <code>fn-group</code> 中从 1 起编号。</td></tr>
+    <tr><td><code>book-back</code></td><td>引用文献，放在参考文献表的标题之下；用 <code>:::terms</code> 写的术语表，每处 <code>:gls</code> 都链接到对应词条；由 <code>:index</code> 标记生成的索引，每个词条指向它在正文中的位置，并带有子词条以及<em>见</em>和<em>另见</em>。</td></tr>
+  </tbody>
+</table>
+
+设置与 JATS 相同，只是没有标签集和规范：`version`（默认 `2.2`，基于 JATS 1.4；或 `2.1`，基于 JATS 1.3）、`math`、`references`、`figureFormat` 和 `assetDir`。检查沿用 JATS 的各项，另加两项：每个索引指针都必须指向书中存在的标识，书必须有标题。写出器还会对校验位错误的 ISBN 报 `isbnInvalid`，对无法锚定的索引标记报 `indexMarkUnplaced`。
+
+```ts
+import { bitsDocument, jatsPackage } from 'postext/jats';
+
+const result = await bitsDocument({
+  chapters,                                 // every chapter of the book, in order
+  config, resources,
+  resourceBytes: (fileId) => files.get(fileId),
+  bits: { version: '2.2' },
+});
+await writeFile('book.xml', result.xml);
+await writeFile('book.zip', jatsPackage(result, { kind: 'zip', name: 'book' }));
+```
+
+`bitsDocument` 返回 `{ xml, assets, warnings, book, references, settings }`，其中 `book` 是读取到的元数据。`bitsChecks(xml)` 可检查任意 BITS 文件，`bitsDoctype(version)` 返回其 DTD 的标识符。
+
+在命令行中，`postext bits` 接受 `--bits-version`、`--math`、`--references`、`--figures`、`--package zip` 和 `--with-pdf`；`postext build` 用 `--bits FILE` 写出 BITS，选项相同，只是加上 `--bits-` 前缀。每条警告都报为 `bits.<code>`。见[命令行 › bits](/zh/docs/command-line#bits)。
+
+```bash
+postext bits book/ -o book.xml
+postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip
+```
+
+在沙盒中，书库面板里书籍 ⋯ 菜单中的<strong>导出 BITS…</strong>会打开与<strong>导出 JATS…</strong>相同的对话框，可选择版本、BITS 版本、公式、参考文献和图片，写出 `.xml` 文件；书中有图片时写出 `.zip`。智能体可用 `sandbox_export` 加 `format: "bits"` 完成同样的操作。
+
+要验证一本书，请从 [NLM BITS 网站](https://jats.nlm.nih.gov/extensions/bits/)下载 BITS 2.2 DTD，然后运行 `xmllint`：
+
+```bash
+unzip BITS-2-2-DTD.zip -d bits-dtd
+xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd book.xml
+```
+
+Postext 自己的测试就是这样，在两个版本下验证一本三章的测试书，书中有一个部分，还有图、表、公式、参考文献、注释、术语表和索引。
+
 ## 局限
 
-- **仅限论文**。JATS 面向图书的姊妹标准 BITS 目前还不能写出。
+- **一本书或一篇论文**。一个 BITS 文件只容纳一本书；图书合集（`book-set`）和每个文件一章的 book-part-wrapper 形式不会写出。
 - **不联网**。Postext 不向任何地方提交，也不获取任何内容；各服务的检查工具在它们自己的网站上运行。
 - **部分内容没有 JATS 形式**：图表和乐谱写成源文本，漫画页和正文中的乐谱则被略去，每种情况都会给出警告。

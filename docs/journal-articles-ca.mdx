@@ -3,10 +3,10 @@
 export const metadata = {
   title: 'Articles de revista i JATS',
   sidebarTitle: 'Articles de revista i JATS',
-  description: "Articles de revista a partir d'una sola font en Markdown: el frontmatter de l'article (autors amb ORCID iD i rols CRediT, filiacions amb identificador ROR, revista, DOI, dates, llicència, finançament), les seves comprovacions, els marcadors del bloc de títol, les parts de l'article, les metadades del PDF, l'EPUB i l'HTML, i el generador JATS 1.4 (conjunts d'etiquetes Publishing, Archiving i Authoring, perfils PMC i SciELO, MathML amb TeX, referències estructurades), els paquets PMC i MECA i el dipòsit a Crossref.",
+  description: "Articles de revista a partir d'una sola font en Markdown: el frontmatter de l'article (autors amb ORCID iD i rols CRediT, filiacions amb identificador ROR, revista, DOI, dates, llicència, finançament), les seves comprovacions, els marcadors del bloc de títol, les parts de l'article, les metadades del PDF, l'EPUB i l'HTML, i el generador JATS 1.4 (conjunts d'etiquetes Publishing, Archiving i Authoring, perfils PMC i SciELO, MathML amb TeX, referències estructurades), els paquets PMC i MECA, el dipòsit a Crossref i llibres sencers en BITS XML.",
   lang: 'ca',
   lastUpdated: '2026-12-12',
-  readingTime: '14 min',
+  readingTime: '16 min',
   order: 56,
   plainSummary: "Una revista necessita alguna cosa més que un PDF maquetat: repositoris com PubMed Central i SciELO, i indexadors com Crossref i Google Scholar, llegeixen l'article com a dades estructurades. A Postext descrius l'article una sola vegada, al frontmatter del seu Markdown: autors, filiacions, revista, DOI, dates i llicència. Amb aquestes mateixes dades s'imprimeix el bloc de títol, s'omplen les metadades del PDF, l'EPUB i l'HTML, i s'escriu l'article en JATS XML, el format d'intercanvi de l'edició de revistes. Postext també comprova els identificadors, empaqueta els fitxers per a PubMed Central o com a paquet MECA i escriu el dipòsit de Crossref perquè el pugis tu.",
 };
@@ -377,8 +377,59 @@ Les comprovacions de Postext detecten el que el generador pot fer malament, per�
 3. **Per a SciELO**, comprova el fitxer amb les eines de SciELO PS que fa servir la coordinació de la teva revista.
 4. **Per a Crossref**, el formulari de dipòsit notifica els errors d'esquema en pujar el fitxer; corregeix-los i torna'l a pujar.
 
+## Llibres: BITS
+
+BITS (Book Interchange Tag Suite) és el germà de JATS per a llibres, que la NLM manté sobre JATS. `bitsDocument` escriu un llibre sencer com un sol `<book>`: els paràgrafs, les seccions, les figures, les taules, les fórmules, les notes i les referències surten tal com les escriu el generador JATS, i l'estructura pròpia del llibre les embolcalla. Va arribar amb postext 1.130.
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>D'on surt el contingut</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>book-meta</code></td><td>El frontmatter del primer capítol: <code>title</code>, <code>subtitle</code>, <code>author</code>, <code>editor</code>, <code>translator</code>, <code>illustrator</code>, <code>isbn</code>, <code>eisbn</code>, <code>doi</code>, <code>publisher</code>, <code>publisherLocation</code>, <code>publishDate</code>, <code>edition</code>, <code>copyright</code>, <code>license</code>, <code>description</code> i <code>keywords</code>. L'ISBN de cada versió de <code>production.versions</code> s'hi afegeix amb el nom de la versió, i <code>production.collection</code> esdevé <code>collection-meta</code>. Una clau <code>article</code> aporta els col·laboradors amb les seves filiacions i el seu ORCID iD, com a JATS.</td></tr>
+    <tr><td><code>front-matter</code></td><td>Els capítols anteriors a la primera part o al primer capítol numerat. Un prefaci, un pròleg o una dedicatòria (reconeguts per l'estil de títol o pel títol) rep el seu propi element, l'índex escrit amb <code>:::toc</code> esdevé <code>toc</code> i qualsevol altre capítol, <code>front-matter-part</code>.</td></tr>
+    <tr><td><code>book-body</code></td><td>Un <code>book-part</code> per a cada <code>:::part</code>, amb els seus capítols a dins, i un <code>book-part book-part-type="chapter"</code> per a cada capítol, amb el número com a <code>label</code>, les seves seccions i les seves notes numerades des d'1 en un <code>fn-group</code> propi.</td></tr>
+    <tr><td><code>book-back</code></td><td>Les obres citades, sota el títol de la bibliografia; el glossari escrit amb <code>:::terms</code>, amb cada ús de <code>:gls</code> enllaçat a la seva entrada, i l'índex analític de les marques <code>:index</code>, amb cada entrada apuntant al seu lloc en el text, les subentrades, <em>vegeu</em> i <em>vegeu també</em>.</td></tr>
+  </tbody>
+</table>
+
+Les opcions són les de JATS sense el conjunt d'etiquetes ni el perfil: `version` (`2.2`, per defecte, construïda sobre JATS 1.4, o `2.1`, sobre JATS 1.3), `math`, `references`, `figureFormat` i `assetDir`. Les comprovacions són les de JATS i dues més: cada punter de l'índex ha d'arribar a un id del llibre, i el llibre ha de tenir títol. El generador hi afegeix `isbnInvalid` per a un ISBN amb el dígit de control erroni i `indexMarkUnplaced` per a una marca d'índex que no ha pogut ancorar.
+
+```ts
+import { bitsDocument, jatsPackage } from 'postext/jats';
+
+const result = await bitsDocument({
+  chapters,                                 // every chapter of the book, in order
+  config, resources,
+  resourceBytes: (fileId) => files.get(fileId),
+  bits: { version: '2.2' },
+});
+await writeFile('book.xml', result.xml);
+await writeFile('book.zip', jatsPackage(result, { kind: 'zip', name: 'book' }));
+```
+
+`bitsDocument` retorna `{ xml, assets, warnings, book, references, settings }`, on `book` són les metadades tal com s'han llegit. `bitsChecks(xml)` comprova qualsevol fitxer BITS, i `bitsDoctype(version)` retorna els identificadors de la seva DTD.
+
+Des de la línia d'ordres, `postext bits` admet `--bits-version`, `--math`, `--references`, `--figures`, `--package zip` i `--with-pdf`, i `postext build` escriu BITS amb `--bits FITXER` i les mateixes opcions amb el prefix `--bits-`. Cada avís es notifica com a `bits.<code>`. Consulta [Línia d'ordres › bits](/ca/docs/command-line#bits).
+
+```bash
+postext bits book/ -o book.xml
+postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip
+```
+
+Al Sandbox, **Exporta en BITS…**, al menú ⋯ d'un llibre al tauler Llibres, obre el mateix diàleg que **Exporta en JATS…**, amb l'edició, la versió de BITS, les fórmules, les referències i les figures, i escriu un fitxer `.xml`, o un `.zip` quan el llibre té figures. Un agent fa servir `sandbox_export` amb `format: "bits"`.
+
+Per validar un llibre, baixa la DTD de BITS 2.2 del [web de BITS de la NLM](https://jats.nlm.nih.gov/extensions/bits/) i executa `xmllint`:
+
+```bash
+unzip BITS-2-2-DTD.zip -d bits-dtd
+xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd book.xml
+```
+
+Les proves de Postext validen d'aquesta manera, en totes dues versions, un llibre de tres capítols amb una part, figures, una taula, fórmules, referències, notes, un glossari i un índex.
+
 ## Límits
 
-- **Només articles.** BITS, el germà de JATS per a llibres, encara no s'escriu.
+- **Un llibre o un article.** Un fitxer BITS conté un sol llibre; no s'escriuen les col·leccions de llibres (`book-set`) ni la forma book-part-wrapper, amb un capítol per fitxer.
 - **Sense xarxa.** Postext no diposita enlloc ni descarrega res; els comprovadors dels serveis s'executen als seus webs.
 - **Hi ha contingut sense forma JATS**: els diagrames i les partitures s'escriuen com a text font, i les pàgines de còmic i les partitures dins del text es deixen fora, cadascun amb un avís.

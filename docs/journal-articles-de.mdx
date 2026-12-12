@@ -3,10 +3,10 @@
 export const metadata = {
   title: 'Zeitschriftenartikel und JATS',
   sidebarTitle: 'Zeitschriftenartikel und JATS',
-  description: 'Zeitschriftenartikel aus einer Markdown-Quelle: das Artikel-Frontmatter (Autorinnen und Autoren mit ORCID iDs und CRediT-Rollen, Affiliationen mit ROR-IDs, Zeitschrift, DOI, Daten, Lizenz, Förderung), seine Prüfungen, die Platzhalter des Titelblocks, die Teile des Artikels, die Metadaten in PDF, EPUB und HTML sowie der JATS-1.4-Writer (Tag-Sets Publishing, Archiving und Authoring, Profile für PMC und SciELO, MathML mit TeX, strukturierte Literaturangaben), PMC- und MECA-Pakete und die Crossref-Hinterlegung.',
+  description: 'Zeitschriftenartikel aus einer Markdown-Quelle: das Artikel-Frontmatter (Autorinnen und Autoren mit ORCID iDs und CRediT-Rollen, Affiliationen mit ROR-IDs, Zeitschrift, DOI, Daten, Lizenz, Förderung), seine Prüfungen, die Platzhalter des Titelblocks, die Teile des Artikels, die Metadaten in PDF, EPUB und HTML sowie der JATS-1.4-Writer (Tag-Sets Publishing, Archiving und Authoring, Profile für PMC und SciELO, MathML mit TeX, strukturierte Literaturangaben), PMC- und MECA-Pakete, die Crossref-Hinterlegung und ganze Bücher als BITS-XML.',
   lang: 'de',
   lastUpdated: '2026-12-12',
-  readingTime: '14 min',
+  readingTime: '16 min',
   order: 56,
   plainSummary: "Eine Fachzeitschrift braucht mehr als ein gesetztes PDF: Repositorien wie PubMed Central und SciELO und Suchdienste wie Crossref und Google Scholar lesen den Artikel als strukturierte Daten. In Postext beschreiben Sie den Artikel ein einziges Mal, im Frontmatter seines Markdowns: Autorinnen und Autoren, Affiliationen, Zeitschrift, DOI, Daten und Lizenz. Aus denselben Angaben entstehen der gedruckte Titelblock, die Metadaten von PDF, EPUB und HTML und der Artikel als JATS-XML, das Austauschformat des Zeitschriftenwesens. Postext prüft außerdem die Kennungen, packt die Dateien für PubMed Central oder als MECA-Paket und schreibt die Crossref-Hinterlegung, die Sie anschließend selbst hochladen.",
 };
@@ -377,8 +377,59 @@ Die eigenen Prüfungen von Postext erfassen, was der Writer falsch machen kann, 
 3. **Für SciELO** prüfen Sie die Datei mit den SciELO-PS-Werkzeugen, die die Koordination Ihrer Zeitschrift verwendet.
 4. **Für Crossref** meldet das Hinterlegungsformular beim Hochladen Schemafehler; korrigieren Sie sie und laden Sie die Datei erneut hoch.
 
+## Bücher: BITS
+
+BITS (Book Interchange Tag Suite) ist das Geschwisterformat von JATS für Bücher und wird von der NLM auf Grundlage von JATS gepflegt. `bitsDocument` schreibt ein ganzes Buch als ein einziges `<book>`: Absätze, Abschnitte, Abbildungen, Tabellen, Formeln, Anmerkungen und Literaturangaben kommen so heraus, wie der JATS-Writer sie schreibt, und die Struktur des Buchs legt sich um sie. Verfügbar ist es seit postext 1.130.
+
+<table>
+  <thead>
+    <tr><th>Element</th><th>Was es füllt</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>book-meta</code></td><td>Das Frontmatter des ersten Kapitels: <code>title</code>, <code>subtitle</code>, <code>author</code>, <code>editor</code>, <code>translator</code>, <code>illustrator</code>, <code>isbn</code>, <code>eisbn</code>, <code>doi</code>, <code>publisher</code>, <code>publisherLocation</code>, <code>publishDate</code>, <code>edition</code>, <code>copyright</code>, <code>license</code>, <code>description</code> und <code>keywords</code>. Die ISBN jeder Fassung in <code>production.versions</code> kommt mit dem Namen der Fassung hinzu, und <code>production.collection</code> wird zu <code>collection-meta</code>. Ein Schlüssel <code>article</code> liefert die Mitwirkenden mit ihren Affiliationen und ORCID iDs, wie in JATS.</td></tr>
+    <tr><td><code>front-matter</code></td><td>Die Kapitel vor dem ersten Teil oder dem ersten nummerierten Kapitel. Ein Vorwort, Geleitwort oder eine Widmung (erkannt am Überschriftenstil oder am Titel) erhält ein eigenes Element, das mit <code>:::toc</code> geschriebene Inhaltsverzeichnis wird zu <code>toc</code> und jedes andere Kapitel zu <code>front-matter-part</code>.</td></tr>
+    <tr><td><code>book-body</code></td><td>Ein <code>book-part</code> für jeden <code>:::part</code> mit seinen Kapiteln darin und ein <code>book-part book-part-type="chapter"</code> für jedes Kapitel, mit seiner Nummer als <code>label</code>, seinen Abschnitten und seinen Anmerkungen, ab 1 nummeriert in einer eigenen <code>fn-group</code>.</td></tr>
+    <tr><td><code>book-back</code></td><td>Die zitierten Werke unter der Überschrift des Literaturverzeichnisses; das mit <code>:::terms</code> geschriebene Glossar, jede Verwendung von <code>:gls</code> mit ihrem Eintrag verknüpft; und das Register aus den <code>:index</code>-Markierungen, jeder Eintrag mit einem Verweis auf seine Stelle im Text, mit Untereinträgen sowie <em>siehe</em> und <em>siehe auch</em>.</td></tr>
+  </tbody>
+</table>
+
+Die Einstellungen sind die von JATS ohne Tag-Set und Profil: `version` (`2.2`, der Standard, auf Grundlage von JATS 1.4, oder `2.1`, auf Grundlage von JATS 1.3), `math`, `references`, `figureFormat` und `assetDir`. Die Prüfungen sind die von JATS und zwei weitere: Jeder Verweis des Registers muss eine ID im Buch erreichen, und das Buch muss einen Titel haben. Der Writer ergänzt `isbnInvalid` für eine ISBN mit falscher Prüfziffer und `indexMarkUnplaced` für eine Registermarkierung, die er nicht verankern konnte.
+
+```ts
+import { bitsDocument, jatsPackage } from 'postext/jats';
+
+const result = await bitsDocument({
+  chapters,                                 // every chapter of the book, in order
+  config, resources,
+  resourceBytes: (fileId) => files.get(fileId),
+  bits: { version: '2.2' },
+});
+await writeFile('book.xml', result.xml);
+await writeFile('book.zip', jatsPackage(result, { kind: 'zip', name: 'book' }));
+```
+
+`bitsDocument` liefert `{ xml, assets, warnings, book, references, settings }`, wobei `book` die eingelesenen Metadaten sind. `bitsChecks(xml)` prüft jede BITS-Datei, und `bitsDoctype(version)` liefert die Identifier ihrer DTD.
+
+Auf der Kommandozeile nimmt `postext bits` die Optionen `--bits-version`, `--math`, `--references`, `--figures`, `--package zip` und `--with-pdf` an, und `postext build` schreibt BITS mit `--bits DATEI` und denselben Optionen mit dem Präfix `--bits-`. Jede Warnung wird als `bits.<code>` gemeldet. Siehe [Kommandozeile › bits](/de/docs/command-line#bits).
+
+```bash
+postext bits book/ -o book.xml
+postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip
+```
+
+In der Sandbox öffnet **BITS exportieren…** im Menü ⋯ eines Buchs im Bedienfeld Bücher denselben Dialog wie **JATS exportieren…**, mit Ausgabe, BITS-Version, Formeln, Literaturangaben und Abbildungen, und schreibt eine `.xml`-Datei oder eine `.zip`, wenn das Buch Abbildungen hat. Ein Agent verwendet `sandbox_export` mit `format: "bits"`.
+
+Um ein Buch zu validieren, laden Sie die DTD von BITS 2.2 von der [BITS-Website der NLM](https://jats.nlm.nih.gov/extensions/bits/) herunter und führen Sie `xmllint` aus:
+
+```bash
+unzip BITS-2-2-DTD.zip -d bits-dtd
+xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd book.xml
+```
+
+Die eigenen Tests von Postext validieren auf diese Weise ein Buch aus drei Kapiteln mit einem Teil, Abbildungen, einer Tabelle, Formeln, Literaturangaben, Anmerkungen, einem Glossar und einem Register, in beiden Versionen.
+
 ## Grenzen
 
-- **Nur Artikel.** BITS, das Geschwisterformat von JATS für Bücher, wird noch nicht geschrieben.
+- **Ein Buch oder ein Artikel.** Eine BITS-Datei enthält ein einziges Buch; Sammlungen von Büchern (`book-set`) und die Form book-part-wrapper mit einem Kapitel pro Datei werden nicht geschrieben.
 - **Kein Netz.** Postext hinterlegt nirgends etwas und lädt nichts herunter; die Prüfwerkzeuge der Dienste laufen auf deren Websites.
 - **Manche Inhalte haben keine JATS-Form**: Diagramme und Notensätze werden als Quelltext geschrieben, Comicseiten und Notensätze im Text bleiben weg, jeweils mit einer Warnung.

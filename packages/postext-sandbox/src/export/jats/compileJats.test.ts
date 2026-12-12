@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
-import { compileJats, type JatsCompileInput } from './compileJats.js';
-import { DEFAULT_JATS_CHOICES, jatsCompileOptions, JATS_NO_DOI, type JatsChoices } from './jatsOptions.js';
+import { compileBits, compileJats, type JatsCompileInput } from './compileJats.js';
+import { bitsCompileOptions, DEFAULT_JATS_CHOICES, jatsCompileOptions, JATS_NO_DOI, type JatsChoices } from './jatsOptions.js';
 
 const MD = `---
 article:
@@ -50,5 +50,34 @@ describe('a book written as JATS in the compile worker', () => {
     expect(out.fileName).toBe('tides-crossref.xml');
     expect(new TextDecoder().decode(out.bytes)).toContain('10.1234/tides.7');
     await expect(compileJats(input({ output: 'crossref' }, MD.replace('  doi: 10.1234/tides.7\n', '')))).rejects.toThrow(JATS_NO_DOI);
+  });
+});
+
+describe('a book written as BITS in the compile worker (#2005)', () => {
+  it('writes the whole book as one BITS file, each chapter a book-part', async () => {
+    const book = `---
+title: Inner seas
+author: Ana Ruiz
+isbn: 978-3-16-148410-0
+---
+# Tides
+
+The water rises twice a day.[^a]
+
+[^a]: Twice, near the coast.
+`;
+    const out = await compileBits({
+      chapters: [{ id: 'c1', markdown: book }, { id: 'c2', markdown: '# Currents\n\nThe water moves.[^b]\n\n[^b]: Slowly.\n' }],
+      config: {}, resources: [], locale: 'en',
+      options: bitsCompileOptions({ ...DEFAULT_JATS_CHOICES, bitsVersion: '2.1' }),
+      baseName: 'inner-seas', rasterizeSvg: async () => null, onProgress: () => {},
+    });
+    expect(out.fileName).toBe('inner-seas-bits.xml');
+    const xml = new TextDecoder().decode(out.bytes);
+    expect(xml).toContain('BITS Book Interchange DTD v2.1');
+    expect(xml).toContain('<book-title>Inner seas</book-title>');
+    expect(xml).toContain('<isbn>978-3-16-148410-0</isbn>');
+    expect(xml.match(/<book-part /g)).toHaveLength(2);
+    expect(xml.match(/<label>1<\/label>/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });

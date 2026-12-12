@@ -2711,6 +2711,12 @@ export interface SandboxLabels {
   projectJatsGroupMath: string;
   projectJatsNoDoi: string;
   projectJatsFailed: string;
+  projectBitsExport: string;
+  projectBitsTitle: string;
+  projectBitsIntro: string;
+  projectBitsVersion: string;
+  projectBitsGroupMetadata: string;
+  projectBitsFailed: string;
   articleMetaOpen: string;
   articleMetaTitle: string;
   articleMetaIntro: string;
