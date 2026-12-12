@@ -2,7 +2,7 @@
 // chapters whose inputs did not change are kept from the last layout, and
 // page images are painted again only for the chapters laid out again.
 
-import { watch, type FSWatcher } from 'node:fs';
+import { readFileSync, watch, type FSWatcher } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { createBundleLayoutCache, createMeasurementCache, type BundleLayoutCache, type MeasurementCache, type VDTDocument } from 'postext';
 import { UsageError } from '../args';
@@ -17,9 +17,10 @@ import { idmlChoices, writeIdml } from '../outputs/idml';
 import { writeEpub } from '../outputs/epub';
 import { writeHtml } from '../outputs/html';
 import { writeImages } from '../outputs/images';
+import { JATS_PACKAGES, jatsSettings, writeJats } from '../outputs/jats';
 import { writePdf } from '../outputs/pdf';
 
-const TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml'] as const;
+const TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats'] as const;
 
 /** What the pages are painted and measured with besides the text and the
  *  settings: the book's files (pictures, fonts) and the faces resolved. */
@@ -63,7 +64,7 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
   // The facsimile Word file is written from the layout the others share;
   // the flow files need none, only the faces the formatted one embeds.
   const docxFromLayout = docxNeedsLayout(variant);
-  const needsLayout = TARGETS.some((t) => opts.string(t) && (t !== 'docx' || docxFromLayout));
+  const needsLayout = TARGETS.some((t) => opts.string(t) && t !== 'jats' && (t !== 'docx' || docxFromLayout));
   const needsFonts = needsLayout || (!!docx && embedsFonts(opts, 'docx-fonts', variant));
   const fonts = needsFonts
     ? await reporter.time('fonts', () => resolveFonts(book, {
@@ -106,12 +107,19 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
     state.last = { docs: layout.docs, assets };
   }
   if (docx && !docxFromLayout) await writeDocx(book, { variant, chapters: selectChapters(book, opts), ...docxFonts }, reporter, docx);
+  const jats = opts.string('jats');
+  if (jats) {
+    // The PDF written above goes into the package beside the XML.
+    const pkg = opts.choice('jats-package', JATS_PACKAGES);
+    const pdf = pkg && opts.string('pdf') && opts.string('pdf') !== '-' ? new Uint8Array(readFileSync(opts.string('pdf')!)) : undefined;
+    await writeJats(book, { chapters: selectChapters(book, opts), settings: jatsSettings(opts, 'jats-'), ...(pkg ? { package: pkg } : {}), ...(pdf ? { pdf } : {}) }, reporter, jats);
+  }
   return book.watchPaths;
 }
 
 export default async function build(ctx: CommandContext): Promise<void> {
   const { opts } = ctx;
-  if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx and/or --idml');
+  if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml and/or --jats');
   const state: BuildState = { cache: createMeasurementCache(), layouts: createBundleLayoutCache() };
   const paths = await buildOnce(ctx, state);
   if (!opts.flag('watch')) return;

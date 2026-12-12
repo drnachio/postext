@@ -194,6 +194,7 @@ function sectionValues(ctx: WriterContext, input: SectionFurnitureInput): Design
     partTitleByPageIndex: [part?.title ?? base?.partTitleByPageIndex?.[0] ?? ''],
     partNumberByPageIndex: [part?.number ?? base?.partNumberByPageIndex?.[0] ?? ''],
     numerals: ctx.resolved.numerals,
+    locale: resolvedLocale(ctx.resolved),
   };
 }
 

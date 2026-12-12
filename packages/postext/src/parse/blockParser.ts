@@ -5,7 +5,7 @@
  * positions back into the original markdown.
  */
 
-import type { BlockSlot, CodeBlockInfo, ContainerName, ContentBlock, DirectiveAttrs, DirectiveName, ParseIssue, ParseOptions } from './types.js';
+import type { ArticlePartName, BlockSlot, CodeBlockInfo, ContainerName, ContentBlock, DirectiveAttrs, DirectiveName, ParseIssue, ParseOptions } from './types.js';
 import type { SourceRange } from '../composed/types.js';
 import { attachEquationAnchors } from './equationLabels.js';
 import { parseAttrBlobStrict, parseDirectiveAttrs, scanDirectiveAttrs } from './attrs.js';
@@ -84,9 +84,9 @@ export function headingAttrTokens(blob: string, spaced: boolean): ReturnType<typ
   if (!spaced && tokens.every((t) => t.flag)) return undefined;
   return tokens;
 }
-/** Set of fenced-container names recognized today. A `:::name` line whose
- *  name is a known container opens a block that runs until a bare `:::`. */
-export const KNOWN_CONTAINERS: ReadonlySet<ContainerName> = new Set(['callout', 'paragraphs', 'part', 'columns', 'paper', 'diecut', 'frame', 'module', 'exercise', 'solution', 'hint']);
+/** Fenced-container names (a `:::name` line opens a block a bare `:::` closes); the layout sets a journal article's parts (#1964) as the text around them. */
+export const ARTICLE_PARTS: ReadonlySet<ArticlePartName> = new Set(['abstract', 'acknowledgments', 'acknowledgements', 'data-availability', 'conflict', 'supplementary']);
+export const KNOWN_CONTAINERS: ReadonlySet<ContainerName> = new Set(['callout', 'paragraphs', 'part', 'columns', 'paper', 'diecut', 'frame', 'module', 'exercise', 'solution', 'hint', ...ARTICLE_PARTS]);
 
 /** Absolute source range of each attribute value of a blob that starts at
  *  `blobStart` (a flag: its key). A repeated key keeps the last, as

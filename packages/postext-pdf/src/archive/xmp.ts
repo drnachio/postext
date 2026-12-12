@@ -20,6 +20,10 @@ export interface XmpMeta {
   rights?: string;
   /** `dc:identifier`: a DOI, ISBN or URN. */
   identifier?: string;
+  /** A journal article's PRISM fields (#1964). */
+  prism?: XmpPrism;
+  /** `xmpRights:WebStatement`: the address of the licence. */
+  webStatement?: string;
   producer: string;
   creatorTool: string;
   date: Date;
@@ -31,6 +35,41 @@ export interface XmpMeta {
   /** PDF/X-1a and PDF/X-4 write `pdf:Trapped`. */
   trapped?: boolean;
 }
+
+/** The PRISM basic fields of a journal article (#1964), what indexers
+ *  and reference managers read from a PDF. */
+export interface XmpPrism {
+  doi?: string;
+  /** The DOI's address, `prism:url`. */
+  url?: string;
+  publicationName?: string;
+  issn?: string;
+  eIssn?: string;
+  volume?: string;
+  number?: string;
+  startingPage?: string;
+  endingPage?: string;
+  /** `prism:pageRange` when there are no pages: the article number. */
+  pageRange?: string;
+  /** `prism:aggregationType`: `journal`. */
+  aggregationType?: string;
+}
+
+/** The PRISM properties written, in order, with their XMP value types
+ *  (for the PDF/A-2/3 extension schema). */
+const PRISM_PROPS: [keyof XmpPrism, string, string][] = [
+  ['aggregationType', 'Text', 'Type of publication the article belongs to'],
+  ['publicationName', 'Text', 'Title of the journal'],
+  ['issn', 'Text', 'ISSN of the print journal'],
+  ['eIssn', 'Text', 'ISSN of the electronic journal'],
+  ['volume', 'Text', 'Volume of the journal'],
+  ['number', 'Text', 'Issue of the journal'],
+  ['startingPage', 'Text', 'First page of the article'],
+  ['endingPage', 'Text', 'Last page of the article'],
+  ['pageRange', 'Text', 'Pages or article number'],
+  ['doi', 'Text', 'Digital Object Identifier of the article'],
+  ['url', 'URL', 'Address of the article'],
+];
 
 export function xmlEscape(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -44,6 +83,8 @@ export function xmpDate(d: Date): string {
 const NS = {
   pdfuaid: 'http://www.aiim.org/pdfua/ns/id/',
   pdfxid: 'http://www.npes.org/pdfx/ns/id/',
+  prism: 'http://prismstandard.org/namespaces/basic/2.0/',
+  xmpRights: 'http://ns.adobe.com/xap/1.0/rights/',
 };
 
 /** The `pdfaExtension` description of a schema PDF/A-2/3 does not define. */
@@ -90,12 +131,16 @@ export function buildXmp(meta: XmpMeta): string {
   }
   if (meta.pdfua) lines.push('<pdfuaid:part>1</pdfuaid:part>');
   if (meta.pdfx) lines.push(`<pdfxid:GTS_PDFXVersion>${xmlEscape(meta.pdfx)}</pdfxid:GTS_PDFXVersion>`);
+  const prism = PRISM_PROPS.filter(([k]) => meta.prism?.[k]);
+  for (const [k] of prism) lines.push(`<prism:${k}>${xmlEscape(meta.prism![k]!)}</prism:${k}>`);
+  if (meta.webStatement) lines.push(`<xmpRights:WebStatement>${xmlEscape(meta.webStatement)}</xmpRights:WebStatement>`);
 
   // PDF/A-2 and 3 read only the schemas they define, unless described.
   const schemas: string[] = [];
   if (meta.pdfa && meta.pdfa.part < 4) {
     if (meta.pdfua) schemas.push(extensionSchema('PDF/UA identification schema', 'pdfuaid', NS.pdfuaid, [['part', 'Integer', 'Indicates, which part of ISO 14289 standard is followed']]));
     if (meta.pdfx) schemas.push(extensionSchema('PDF/X ID Schema', 'pdfxid', NS.pdfxid, [['GTS_PDFXVersion', 'Text', 'ID of PDF/X standard']]));
+    if (prism.length) schemas.push(extensionSchema('PRISM Basic Metadata', 'prism', NS.prism, prism));
     if (meta.trapped) schemas.push(extensionSchema('Adobe PDF Schema', 'pdf', 'http://ns.adobe.com/pdf/1.3/', [['Trapped', 'Text', 'Whether the document has been trapped']]));
   }
   const extension = schemas.length
@@ -114,6 +159,8 @@ export function buildXmp(meta: XmpMeta): string {
     (meta.pdfa ? ' xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"' : '') +
     (meta.pdfua ? ` xmlns:pdfuaid="${NS.pdfuaid}"` : '') +
     (meta.pdfx ? ` xmlns:pdfxid="${NS.pdfxid}"` : '') +
+    (prism.length ? ` xmlns:prism="${NS.prism}"` : '') +
+    (meta.webStatement ? ` xmlns:xmpRights="${NS.xmpRights}"` : '') +
     '>\n' + lines.join('\n') + '\n</rdf:Description>\n' + extension +
     '</rdf:RDF>\n</x:xmpmeta>\n' +
     // Room to edit the packet in place, as XMP writers leave.

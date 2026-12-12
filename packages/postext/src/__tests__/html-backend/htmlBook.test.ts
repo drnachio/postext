@@ -144,3 +144,41 @@ describe('redistributableFaces (#993, #1544)', () => {
     expect(notes).toEqual([{ family: 'Closed', standIn: 'Lora' }, { family: 'Shut' }]);
   });
 });
+
+describe('citation meta tags (#1964)', () => {
+  it('writes a journal article\'s Highwire tags, escaped, after the title', () => {
+    const markdown = [
+      '---',
+      'article:',
+      '  title: Bees & "winter"',
+      '  journal: { title: Journal of Apiculture, abbrev: J Apic, issn: { print: 0317-8471, electronic: 2049-3630 } }',
+      '  volume: 12',
+      '  issue: 3',
+      '  fpage: 181',
+      '  lpage: 190',
+      '  doi: 10.5555/apic.2026.012',
+      '  dates: { published: 2026-06-01 }',
+      '  keywords: [bees, winter]',
+      '  abstract: Bees <cluster>.',
+      '  authors:',
+      '    - { name: Ana Ruiz, orcid: 0000-0002-1825-0097, affiliations: [a1] }',
+      '  affiliations:',
+      '    - { id: a1, institution: University of Northvale, country: ES }',
+      '---',
+      '',
+      '# One',
+      '',
+    ].join('\n');
+    const html = renderHtmlBook([buildDocument({ markdown }, config)], { title: 'Bees', lang: 'en', faces: [], pictureUrl: () => undefined, pdfUrl: 'bees.pdf' });
+    const head = html.slice(html.indexOf('<title>'), html.indexOf('<style>'));
+    expect(head).toContain('<meta name="citation_title" content="Bees &amp; &quot;winter&quot;">');
+    expect(head).toContain('<meta name="description" content="Bees &lt;cluster&gt;.">');
+    expect(head).toContain('<meta name="citation_author" content="Ana Ruiz">\n<meta name="citation_author_institution" content="University of Northvale, ES">\n<meta name="citation_author_orcid" content="https://orcid.org/0000-0002-1825-0097">');
+    for (const t of ['citation_journal_title" content="Journal of Apiculture', 'citation_issn" content="0317-8471', 'citation_issn" content="2049-3630', 'citation_volume" content="12', 'citation_issue" content="3',
+      'citation_firstpage" content="181', 'citation_lastpage" content="190', 'citation_doi" content="10.5555/apic.2026.012', 'citation_publication_date" content="2026/06/01', 'citation_keywords" content="bees; winter', 'citation_pdf_url" content="bees.pdf']) {
+      expect(head).toContain(`<meta name="${t}">`);
+    }
+    // No article, no tags.
+    expect(renderHtmlBook(docs, { title: 'Book', lang: 'en', faces: [], pictureUrl: () => undefined })).not.toContain('citation_');
+  });
+});

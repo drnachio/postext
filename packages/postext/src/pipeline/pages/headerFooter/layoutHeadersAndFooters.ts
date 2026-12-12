@@ -201,13 +201,13 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
     doc, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex,
     chapterTitleAtTopByPageIndex, chapterNumberAtTopByPageIndex, pageIndexOffset,
     chapterAttrsByPageIndex, furnitureRecords, bookTotalPages, marksFor, partTitleByPageIndex,
-    partNumberByPageIndex, partPaletteByPageIndex
+    partNumberByPageIndex, partPaletteByPageIndex, locale
   });
   const { setPageDecoration } = createPageDecoration({
     doc, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex,
     chapterTitleAtTopByPageIndex, chapterNumberAtTopByPageIndex, pageIndexOffset,
     chapterAttrsByPageIndex, bookTotalPages, marksFor, partTitleByPageIndex, partNumberByPageIndex,
-    partPaletteByPageIndex, spreadDecorated
+    partPaletteByPageIndex, spreadDecorated, locale
   });
 
   // The paper a plate's caption band is painted in (#1461).

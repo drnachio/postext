@@ -15,6 +15,7 @@ import { exerciseDataOf } from '../exercises/digital.js';
 import { EXERCISE_SCRIPT } from '../exercises/runtime.js';
 import { formatWarning } from '../pipeline/contentWarnings.js';
 import { anchoredResourceIds } from './segmentText.js';
+import { citationMetaTags } from './citationMeta.js';
 import { HTML_TEXT_RESET, renderToHtml, type RenderHtmlOptions } from './render.js';
 
 /** One `@font-face` of the page: the file's URL as the host serves it (a
@@ -65,6 +66,9 @@ export interface RenderHtmlBookOptions {
    *  beside it has no video to play). */
   videoPosters?: boolean;
   onWarning?: (warning: HtmlBookWarning) => void;
+  /** The address of the book's PDF, when the host publishes one beside
+   *  the page: a journal article's `citation_pdf_url` (#1964). */
+  pdfUrl?: string;
 }
 
 /** What a family left out of the page is reported as. */
@@ -127,6 +131,8 @@ export function renderHtmlBook(docs: readonly VDTDocument[], options: RenderHtml
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<meta name="generator" content="postext">`,
     `<title>${escapeHtml(options.title)}</title>`,
+    // A journal article's citation tags (#1964), for indexers.
+    ...citationMetaTags(docs[0]?.metadata, { title: options.title, ...(options.pdfUrl ? { pdfUrl: options.pdfUrl } : {}) }),
     '<style>',
     ...options.faces.map(htmlFontFaceRule),
     `html,body{margin:0;background:${background}}body{${HTML_TEXT_RESET}}`,

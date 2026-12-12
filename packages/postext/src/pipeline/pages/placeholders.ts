@@ -5,6 +5,7 @@ import { metadataText } from '../../parse/frontmatter.js';
 import { withDigits } from '../../numerals/arabicNumerals.js';
 import type { VDTPage, VDTBlock } from '../../vdt.js';
 import { plainTextOfBlock } from './placeholders/lineText.js';
+import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder } from '../../article/placeholders.js';
 
 export { computeChapterTitles, computeChapterNumbers, computeChapterNumbersByBlock, chapterNumberCounter, computeChapterAttrs, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computePartValues } from './placeholders/chapterValues.js';
 export type { ChapterTitlePageInfo, ChapterNumberSource, PartPageInfo } from './placeholders/chapterValues.js';
@@ -52,6 +53,9 @@ export interface PlaceholderContext {
    *  missing → `''`. */
   headingNumber?: string;
   headingNumberByFrame?: Record<string, string>;
+  /** The document language: the article dates (`{received}`…) are written
+   *  in it, as `{publishDate}` is; as written when unset. */
+  locale?: string;
 }
 
 export interface PlaceholderResult {
@@ -82,9 +86,11 @@ const PLACEHOLDER_NAMES = new Set([
   'partTitle',
   'partNumber',
   'headingNumber',
+  // The article metadata (#1964).
+  ...ARTICLE_PLACEHOLDER_NAMES,
 ]);
 
-const METADATA_PLACEHOLDERS = new Set(['title', 'subtitle', 'author', 'publishDate']);
+const METADATA_PLACEHOLDERS: ReadonlySet<string> = new Set(['title', 'subtitle', 'author', 'publishDate', ...ARTICLE_PLACEHOLDER_NAMES]);
 
 /** Placeholder grammar: `name` or `name.key` — the dotted form is reserved
  *  for namespaced lookups such as `{attr.author}` (heading attributes) and
@@ -328,7 +334,7 @@ function resolveName(name: string, ctx: PlaceholderContext): string {
     case 'chapterNumberAtTop':
       return ctx.chapterNumberAtTopByPageIndex?.[ctx.page.index] ?? '';
     default:
-      return '';
+      return isArticlePlaceholder(name) ? articlePlaceholderText(name, ctx.metadata, ctx.locale) : '';
   }
 }
 
@@ -391,4 +397,13 @@ export function isKnownPlaceholder(name: string): boolean {
 
 export function isMetadataPlaceholder(name: string): boolean {
   return METADATA_PLACEHOLDERS.has(name);
+}
+
+/** What a metadata placeholder (`{title}`, `{author}`, `{doi}`…) prints for
+ *  `metadata`: `''` when the value is not set, which the hosts report as
+ *  missing metadata; `undefined` for a name that is not one. */
+export function metadataPlaceholderText(name: string, metadata: Readonly<Record<string, unknown>> | undefined, locale?: string): string | undefined {
+  if (!METADATA_PLACEHOLDERS.has(name)) return undefined;
+  if (isArticlePlaceholder(name)) return articlePlaceholderText(name, metadata, locale);
+  return metadataText(metadata?.[name], locale) ?? '';
 }

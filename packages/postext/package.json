@@ -92,6 +92,10 @@
       "types": "./dist/geometry/index.d.ts",
       "default": "./dist/geometry/index.js"
     },
+    "./jats": {
+      "types": "./dist/jats/index.d.ts",
+      "default": "./dist/jats/index.js"
+    },
     "./production": {
       "types": "./dist/production/index.d.ts",
       "default": "./dist/production/index.js"

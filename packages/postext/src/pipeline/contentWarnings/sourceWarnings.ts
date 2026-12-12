@@ -1,5 +1,6 @@
 import { conditionWarnings } from '../../conditions/warnings.js';
 import { glossaryWarnings } from '../../glossary/warnings.js';
+import { articleMetadataWarnings } from '../../article/warnings.js';
 import type { GlossaryCarry } from '../../types/structure/glossary.js';
 // The warnings read from the source and the configuration alone: unknown
 // resource ids, :::name lines, style ids, full-width markup and ragged table
@@ -169,6 +170,8 @@ export function collectContentWarnings(
   // Front matter that does not parse: the document is set without its
   // metadata.
   if (fm.error) out.push({ kind: 'invalidFrontmatter', message: fm.error.message, sourceStart: fm.error.sourceStart, sourceEnd: fm.error.sourceEnd });
+  // Article metadata (#1964).
+  else out.push(...articleMetadataWarnings(fm.metadata, markdown, offset));
   // Conditions and variables (#1960).
   out.push(...conditionWarnings(body, parseOptions?.conditions, offset), ...glossaryWarnings(body, parseOptions?.conditions, resolvedConfig.glossary, glossary, offset));
   // The chapter styles it names (#1521).
