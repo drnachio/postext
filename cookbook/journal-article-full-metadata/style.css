@@ -1,0 +1,17 @@
+/* The JATS panel: the XML the article becomes, light, above the pages. */
+#jats { background: #f1eef2; color: #1e1b22; padding: 24px 28px 28px;
+  font: 14px/1.45 system-ui, sans-serif; }
+#jats header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+#jats .kicker { flex-basis: 100%; margin: 0; font: 600 12px/1.2 ui-monospace, Menlo, monospace;
+  color: #6b3f6e; }
+#jats h2 { margin: 0; font: 700 26px/1.1 system-ui, sans-serif; }
+#download { color: #6b3f6e; font-weight: 600; }
+#checks { margin: 14px 0; padding: 0; list-style: none; }
+#checks li { padding: 6px 10px; border-left: 3px solid #b45309; background: #fff; margin-bottom: 4px; }
+#checks li.ok { border-color: #2f6b3a; }
+#jats pre { max-height: 520px; margin: 0; padding: 14px 16px; overflow: auto; background: #1e1b22;
+  color: #e9e4ea; border-radius: 6px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+#xml b { color: #f0b4f3; font-weight: 400; }
+#xml .p { color: #8e8592; font-style: normal; }
+#xml .a { color: #9fd3c7; font-style: normal; }
+#xml .v { color: #f3d58c; font-style: normal; }

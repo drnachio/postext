@@ -1,0 +1,90 @@
+---
+title: "用元数据排出论文的标题区"
+summary: "一篇生态学论文：标题区、书眉和许可行从前置元数据的article键印出作者、单位、日期和DOI，并附JATS XML。"
+plain: "一篇关于山地草甸熊蜂的短论文，按期刊版式排成页面。作者、大学、日期和许可只在文首写一次，同一份文本还会转成期刊交给存档机构的XML文件。"
+description: "article键，{authors}、{affiliations}、{citation}、{doiUrl}等占位符，jatsDocument与jatsChecks。"
+question: "怎样根据论文的元数据排出标题区？"
+aliases: ["论文元数据", "标题区", "期刊论文", "作者单位", "JATS", "article front matter"]
+---
+
+## 成品一览
+
+一篇关于熊蜂与清晨气温的短篇研究论文，共三页，170 × 240 mm单栏，第一页顶部是期刊的标题区。标题区印出的一切，从引用行和DOI到作者、单位、通讯作者和三个日期，都来自前置元数据的`article`键。书眉印出引用行和刊名，第一页页脚印出许可声明。页面上方是同一份Markdown写成的JATS 1.4 XML、它通过的检查和下载链接。占位符与JATS写出器见[期刊论文与JATS](/zh/docs/journal-articles)。
+
+## 做法
+
+### 1 · 把论文信息写进前置元数据
+
+期刊、期号、页码、DOI、日期、许可、作者及其单位都是关于论文的事实，所以写在Markdown开头的`article`下：
+
+```yaml
+article:
+  journal: { title: "Journal of Upland Field Ecology", abbrev: "J Upland Field Ecol" }
+  volume: "9"
+  issue: "2"
+  fpage: "77"
+  lpage: "79"
+  doi: "10.5555/jufe.2026.0077"
+  dates: { received: "2026-01-19", accepted: "2026-03-30", published: "2026-04-22" }
+  license: { type: "CC-BY-4.0", statement: "Open access under the Creative Commons…" }
+  authors:
+    - { name: "Marwood, Elin", orcid: "0000-0002-1825-0097", affiliations: "fell",
+        corresponding: "true", email: "elin.marwood@example.org" }
+    - { name: "Okonjo, Tobias", affiliations: "fell, coast" }
+  affiliations:
+    - { id: "fell", institution: "University of Fellhead", city: "Fellhead", country: "GB" }
+    - { id: "coast", institution: "Coastal Pollinator Laboratory", city: "Galway", country: "IE" }
+```
+
+每位作者写出所属单位的id，通讯作者附电子邮箱。Postext在排版时读取这一块，遇到格式错误的DOI或ORCID、读不懂的日期、没有作者引用的单位，会发出`articleMetadata`警告。
+
+### 2 · 在标题区印出来
+
+<Excerpt region="answer" />
+
+H1的设计是一叠文本元素，每个锚定在前一个下方。`{authors}`加上上标的单位编号和星号，`{affiliations}`按作者引用的顺序给单位编号，日期按文档语言写出。只有Received、Accepted、Published、Abstract这几个词属于设计，用`t()`翻译。
+
+### 3 · 在书眉和页脚中复用
+
+<Excerpt region="furniture" />
+
+偶数页书眉印引用行，奇数页书眉印刊名，只用于正文页；第一页页脚印许可声明。页码从77开始，即论文的`fpage`。
+
+### 4 · 写出JATS
+
+<Excerpt region="jats" />
+
+`jatsDocument`读取同一份Markdown、资源和配置。前置元数据变成`<front>`：期刊与论文元数据、带ORCID的作者、稿件日期、许可和资助。摘要和文末部分放到JATS规定的位置，每个公式写成MathML并附上TeX，表1成为`table-wrap`，BibTeX中的每条文献成为`element-citation`，旁边是APA格式的印刷形式。
+
+### 5 · 显示XML及其检查结果
+
+<Excerpt region="panel" />
+
+`jatsChecks`读取传给它的XML，所以适用于任何JATS文件：格式是否良好、id能否解析、公式是否缺MathML、文献是否没有结构。列表为空表示通用规则全部通过。
+
+## 变化
+
+### 日期下方的关键词
+
+`{keywords}`以逗号分隔印出关键词：
+
+```js
+small('keywords', '{keywords}', '#d-received', 2),
+```
+
+### PubMed Central的规则
+
+`pmc`配置加上PubMed Central检查的规则，例如许可、DOI和每个单位的国家：
+
+```diff
+-  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both' } });
++  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both',
++    profile: 'pmc' } });
+```
+
+[第240号](/zh/cookbook/pmc-ready-article)食谱接着做出PMC接收的文件包。
+
+## 常见问题
+
+- 写在文本元素里的姓名、日期或地址，在论文更正后就过时了，`contentInConfig`检查也会标出配置中的长文本。把它们留在前置元数据里。
+- 用callout包住`:::abstract`，摘要会以`boxed-text`留在JATS正文中。改为在该部分内用`:::paragraphs`设置样式。

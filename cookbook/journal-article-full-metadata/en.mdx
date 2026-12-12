@@ -1,0 +1,90 @@
+---
+title: "A journal article's title block from its metadata"
+summary: "An ecology article whose title block, heads and licence line print authors, affiliations, dates and DOI from the article front matter, with its JATS XML."
+plain: "A short research paper about bumblebees on a hill meadow, laid out like a journal's pages. Names, universities, dates and licence are written once at the top of the text, and the same text becomes the XML file journals send to archives."
+description: "The article key of the front matter, the {authors}, {affiliations}, {citation}, {doiUrl}, {received} and {license} placeholders, jatsDocument and jatsChecks."
+question: "How do I draw an article's title block from its metadata?"
+aliases: ["article metadata", "title block", "journal article", "author affiliations", "JATS", "article front matter"]
+---
+
+## What you'll build
+
+The three pages of a short research article on bumblebees and morning temperature, on a 170 × 240 mm page in one column, with the journal's title block at the head of the first page. Everything that block prints, from the citation line and the DOI to the authors, their affiliations, the corresponding author and the three dates, comes from the `article` key of the front matter. The running heads print the citation and the journal, and the foot of the first page the licence. Above the pages, the same Markdown written as JATS 1.4 XML, the checks it passes and a link to download it. The placeholders and the JATS writer are described in [Journal articles and JATS](/en/docs/journal-articles).
+
+## Method
+
+### 1 · Write the article in the front matter
+
+The journal, the issue, the pages, the DOI, the dates, the licence, the authors and their affiliations are facts about the article, so they go at the top of the Markdown, under `article`:
+
+```yaml
+article:
+  journal: { title: "Journal of Upland Field Ecology", abbrev: "J Upland Field Ecol" }
+  volume: "9"
+  issue: "2"
+  fpage: "77"
+  lpage: "79"
+  doi: "10.5555/jufe.2026.0077"
+  dates: { received: "2026-01-19", accepted: "2026-03-30", published: "2026-04-22" }
+  license: { type: "CC-BY-4.0", statement: "Open access under the Creative Commons…" }
+  authors:
+    - { name: "Marwood, Elin", orcid: "0000-0002-1825-0097", affiliations: "fell",
+        corresponding: "true", email: "elin.marwood@example.org" }
+    - { name: "Okonjo, Tobias", affiliations: "fell, coast" }
+  affiliations:
+    - { id: "fell", institution: "University of Fellhead", city: "Fellhead", country: "GB" }
+    - { id: "coast", institution: "Coastal Pollinator Laboratory", city: "Galway", country: "IE" }
+```
+
+Each author names the ids of their affiliations, and the corresponding author carries an e-mail address. Postext reads the block when it builds and warns (`articleMetadata`) about a malformed DOI or ORCID iD, a date it cannot read or an affiliation no author cites.
+
+### 2 · Print it in the title block
+
+<Excerpt region="answer" />
+
+The H1's design is a stack of text elements, each anchored below the one before. `{authors}` adds the raised affiliation numbers and the asterisk, `{affiliations}` numbers the institutions in the order the authors cite them, and the dates come out in the document's language. Only the words Received, Accepted, Published and Abstract belong to the design, translated with `t()`.
+
+### 3 · Reuse it in the heads and at the foot
+
+<Excerpt region="furniture" />
+
+The verso head prints the citation line and the recto head the journal, on body pages only; the first page's foot prints the licence statement. The page numbers start at 77, the article's `fpage`.
+
+### 4 · Write the JATS
+
+<Excerpt region="jats" />
+
+`jatsDocument` reads the same Markdown, resources and config. The front matter becomes `<front>`: journal and article metadata, contributors with their ORCID iDs, history dates, permissions and funding. The abstract and the back-matter parts go where JATS keeps them, each formula is written as MathML with its TeX beside it, Table 1 becomes a `table-wrap`, and each reference from the BibTeX an `element-citation` beside its printed APA form.
+
+### 5 · Show the XML and its checks
+
+<Excerpt region="panel" />
+
+`jatsChecks` reads the XML it is given, so it works on any JATS file: well-formedness, ids that resolve, formulas without MathML, references without structure. An empty list means the general rules pass.
+
+## Variations
+
+### Keywords under the dates
+
+`{keywords}` prints the keywords separated by commas:
+
+```js
+small('keywords', '{keywords}', '#d-received', 2),
+```
+
+### PubMed Central's rules
+
+The `pmc` profile adds the rules PubMed Central checks, such as a licence, a DOI and a country on every affiliation:
+
+```diff
+-  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both' } });
++  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both',
++    profile: 'pmc' } });
+```
+
+Recipe [Nº 240](/en/cookbook/pmc-ready-article) goes on to the package PMC takes in.
+
+## Pitfalls
+
+- A name, a date or an address typed into a text element goes stale when the article is corrected, and the `contentInConfig` check flags long text in the config. Keep them in the front matter.
+- A callout around `:::abstract` keeps the abstract in the JATS body as boxed text. Style it with `:::paragraphs` inside the part instead.

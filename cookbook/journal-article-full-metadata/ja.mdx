@@ -1,0 +1,90 @@
+---
+title: "論文のタイトルブロックをメタデータから組む"
+summary: "生態学の論文で、タイトルブロック・柱・ライセンス行がフロントマターの article から著者、所属、日付、DOI を印字します。JATS XML も書き出します。"
+plain: "山の草地のマルハナバチについての短い研究論文を、学術誌のページのように組みます。名前、大学、日付、ライセンスは本文の先頭に一度だけ書き、同じテキストから学術誌がアーカイブに送る XML ファイルも作ります。"
+description: "article キー、{authors}・{affiliations}・{citation}・{doiUrl} などのプレースホルダー、jatsDocument と jatsChecks。"
+question: "論文のタイトルブロックをメタデータから組むには？"
+aliases: ["論文のメタデータ", "タイトルブロック", "学術誌の論文", "著者の所属", "JATS", "article フロントマター"]
+---
+
+## できあがり
+
+マルハナバチと朝の気温についての短い研究論文の 3 ページを、170 × 240 mm の 1 段組で組み、1 ページ目の上部に学術誌のタイトルブロックを置きます。このブロックが印字するもの、つまり書誌行と DOI から、著者、所属、責任著者、三つの日付までは、すべてフロントマターの `article` キーから取ります。柱には書誌行と誌名、1 ページ目の下部にはライセンスを印字します。ページの上には、同じ Markdown を書き出した JATS 1.4 XML、通ったチェック、ダウンロードのリンクを並べます。プレースホルダーと JATS の書き出しは[学術誌の論文と JATS](/ja/docs/journal-articles)で説明しています。
+
+## 作り方
+
+### 1 · 論文の情報をフロントマターに書く
+
+誌名、号、ページ、DOI、日付、ライセンス、著者と所属は論文についての事実なので、Markdown の先頭の `article` の下に書きます。
+
+```yaml
+article:
+  journal: { title: "Journal of Upland Field Ecology", abbrev: "J Upland Field Ecol" }
+  volume: "9"
+  issue: "2"
+  fpage: "77"
+  lpage: "79"
+  doi: "10.5555/jufe.2026.0077"
+  dates: { received: "2026-01-19", accepted: "2026-03-30", published: "2026-04-22" }
+  license: { type: "CC-BY-4.0", statement: "Open access under the Creative Commons…" }
+  authors:
+    - { name: "Marwood, Elin", orcid: "0000-0002-1825-0097", affiliations: "fell",
+        corresponding: "true", email: "elin.marwood@example.org" }
+    - { name: "Okonjo, Tobias", affiliations: "fell, coast" }
+  affiliations:
+    - { id: "fell", institution: "University of Fellhead", city: "Fellhead", country: "GB" }
+    - { id: "coast", institution: "Coastal Pollinator Laboratory", city: "Galway", country: "IE" }
+```
+
+著者はそれぞれ所属の id を挙げ、責任著者にはメールアドレスを付けます。Postext は組版のときにこのブロックを読み、DOI や ORCID iD の形式の誤り、読めない日付、どの著者も挙げていない所属があれば `articleMetadata` で警告します。
+
+### 2 · タイトルブロックに印字する
+
+<Excerpt region="answer" />
+
+H1 のデザインはテキスト要素の積み重ねで、それぞれ前の要素の下に固定します。`{authors}` は上付きの所属番号とアスタリスクを付け、`{affiliations}` は著者が挙げた順に機関へ番号を振り、日付は文書の言語で出ます。デザインに属する語は Received、Accepted、Published、Abstract だけで、`t()` で訳します。
+
+### 3 · 柱とページ下部で使い回す
+
+<Excerpt region="furniture" />
+
+偶数ページの柱は書誌行、奇数ページの柱は誌名で、本文ページだけに出します。1 ページ目の下部にはライセンスを印字します。ノンブルは論文の `fpage` である 77 から始まります。
+
+### 4 · JATS を書き出す
+
+<Excerpt region="jats" />
+
+`jatsDocument` は同じ Markdown、リソース、設定を読みます。フロントマターは `<front>` になり、誌と論文のメタデータ、ORCID iD 付きの著者、受付からの日付、権利表示、助成が入ります。要旨と後付けの部分は JATS の決まった場所へ、数式はそれぞれ MathML に TeX を添えて、表 1 は `table-wrap` に、BibTeX の文献はそれぞれ `element-citation` となり、APA で印字した形と並びます。
+
+### 5 · XML とチェック結果を表示する
+
+<Excerpt region="panel" />
+
+`jatsChecks` は渡された XML を読むので、どの JATS ファイルにも使えます。整形式かどうか、id が解決するか、MathML のない数式、構造のない文献を調べます。空のリストなら一般のルールはすべて通っています。
+
+## アレンジ
+
+### 日付の下にキーワード
+
+`{keywords}` はキーワードをカンマで区切って印字します。
+
+```js
+small('keywords', '{keywords}', '#d-received', 2),
+```
+
+### PubMed Central のルール
+
+`pmc` プロファイルは、ライセンス、DOI、各所属の国など、PubMed Central が調べるルールを加えます。
+
+```diff
+-  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both' } });
++  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both',
++    profile: 'pmc' } });
+```
+
+[No. 240](/ja/cookbook/pmc-ready-article) のレシピでは、PMC が受け取るパッケージまで進みます。
+
+## よくあるつまずき
+
+- テキスト要素に直接書いた名前や日付や住所は、論文を訂正すると古くなります。`contentInConfig` のチェックも設定内の長いテキストを指摘します。フロントマターに置いてください。
+- `:::abstract` を callout で囲むと、要旨は JATS の本文に `boxed-text` として残ります。代わりにその部分の中で `:::paragraphs` を使って体裁を整えます。

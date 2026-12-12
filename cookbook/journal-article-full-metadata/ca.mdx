@@ -1,0 +1,90 @@
+---
+title: "El bloc de títol d'un article a partir de les metadades"
+summary: "Un article d'ecologia que imprimeix al bloc de títol, als titolets i a la llicència autors, afiliacions, dates i DOI del frontmatter article, i el seu XML JATS."
+plain: "Un article breu sobre borinots en un prat de muntanya, compost com una revista. Noms, universitats, dates i llicència s'escriuen un cop al començament, i el mateix text dona l'XML que les revistes envien als arxius."
+description: "La clau article del frontmatter, els marcadors {authors}, {affiliations}, {citation}, {doiUrl}, {received} i {license}, jatsDocument i jatsChecks."
+question: "Com componc el bloc de títol d'un article a partir de les seves metadades?"
+aliases: ["metadades de l'article", "bloc de títol", "article de revista", "afiliacions", "JATS", "frontmatter de l'article"]
+---
+
+## Què compondràs
+
+Les tres pàgines d'un article de recerca breu sobre els borinots i la temperatura del matí, en una pàgina de 170 × 240 mm a una columna, amb el bloc de títol de la revista al capdamunt de la primera pàgina. Tot el que imprimeix aquest bloc, de la línia de cita i el DOI als autors, les seves afiliacions, l'autora de correspondència i les tres dates, surt de la clau `article` del frontmatter. Els titolets imprimeixen la cita i la revista, i el peu de la primera pàgina la llicència. Damunt de les pàgines, el mateix Markdown escrit com a XML JATS 1.4, les comprovacions que supera i un enllaç per baixar-lo. Els marcadors i l'escriptor JATS s'expliquen a [Articles de revista i JATS](/ca/docs/journal-articles).
+
+## Elaboració
+
+### 1 · Escriu l'article al frontmatter
+
+La revista, el número, les pàgines, el DOI, les dates, la llicència, els autors i les seves afiliacions són dades de l'article, i per això van al començament del Markdown, sota `article`:
+
+```yaml
+article:
+  journal: { title: "Journal of Upland Field Ecology", abbrev: "J Upland Field Ecol" }
+  volume: "9"
+  issue: "2"
+  fpage: "77"
+  lpage: "79"
+  doi: "10.5555/jufe.2026.0077"
+  dates: { received: "2026-01-19", accepted: "2026-03-30", published: "2026-04-22" }
+  license: { type: "CC-BY-4.0", statement: "Open access under the Creative Commons…" }
+  authors:
+    - { name: "Marwood, Elin", orcid: "0000-0002-1825-0097", affiliations: "fell",
+        corresponding: "true", email: "elin.marwood@example.org" }
+    - { name: "Okonjo, Tobias", affiliations: "fell, coast" }
+  affiliations:
+    - { id: "fell", institution: "University of Fellhead", city: "Fellhead", country: "GB" }
+    - { id: "coast", institution: "Coastal Pollinator Laboratory", city: "Galway", country: "IE" }
+```
+
+Cada autor anomena els id de les seves afiliacions, i l'autora de correspondència porta un correu. Postext llegeix el bloc en compondre i avisa (`articleMetadata`) d'un DOI o un ORCID mal formats, d'una data que no entén o d'una afiliació que cap autor no cita.
+
+### 2 · Imprimeix-lo al bloc de títol
+
+<Excerpt region="answer" />
+
+El disseny de l'H1 és una pila d'elements de text, cadascun ancorat sota l'anterior. `{authors}` hi afegeix els números volats d'afiliació i l'asterisc, `{affiliations}` numera les institucions en l'ordre en què les citen els autors, i les dates surten en la llengua del document. Només les paraules Received, Accepted, Published i Abstract són del disseny, traduïdes amb `t()`.
+
+### 3 · Reutilitza'l als titolets i al peu
+
+<Excerpt region="furniture" />
+
+El titolet parell imprimeix la línia de cita i el senar la revista, només a les pàgines de text; el peu de la primera pàgina imprimeix la llicència. La numeració comença a 77, el `fpage` de l'article.
+
+### 4 · Escriu el JATS
+
+<Excerpt region="jats" />
+
+`jatsDocument` llegeix el mateix Markdown, els recursos i la configuració. El frontmatter es converteix en `<front>`: metadades de la revista i de l'article, autors amb el seu ORCID, dates de l'historial, permisos i finançament. El resum i les parts finals van on les guarda JATS, cada fórmula s'escriu en MathML amb el seu TeX al costat, la taula 1 es converteix en un `table-wrap` i cada referència del BibTeX en un `element-citation` al costat de la seva forma impresa en APA.
+
+### 5 · Mostra l'XML i les comprovacions
+
+<Excerpt region="panel" />
+
+`jatsChecks` llegeix l'XML que rep, així que serveix per a qualsevol fitxer JATS: bona formació, id que es resolen, fórmules sense MathML, referències sense estructura. Una llista buida vol dir que passen les regles generals.
+
+## Variants
+
+### Paraules clau sota les dates
+
+`{keywords}` imprimeix les paraules clau separades per comes:
+
+```js
+small('keywords', '{keywords}', '#d-received', 2),
+```
+
+### Les regles de PubMed Central
+
+El perfil `pmc` hi afegeix les regles que comprova PubMed Central, com una llicència, un DOI i un país a cada afiliació:
+
+```diff
+-  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both' } });
++  jats: { tagSet: 'publishing', version: '1.4', math: 'mathml+tex', references: 'both',
++    profile: 'pmc' } });
+```
+
+La recepta [Nº 240](/ca/cookbook/pmc-ready-article) continua fins al paquet que admet PMC.
+
+## Errors freqüents
+
+- Un nom, una data o una adreça escrits en un element de text queden antiquats quan es corregeix l'article, i la comprovació `contentInConfig` avisa del text llarg a la configuració. Deixa'ls al frontmatter.
+- Un callout al voltant de `:::abstract` deixa el resum al cos del JATS com a `boxed-text`. Dona-li estil amb `:::paragraphs` dins de la part.

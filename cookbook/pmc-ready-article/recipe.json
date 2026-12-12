@@ -1,0 +1,111 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 240,
+  "status": "published",
+  "chapter": "output",
+  "order": 392,
+  "level": 3,
+  "genres": [
+    "paper"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "jats-output"
+    ],
+    "also": [
+      "article-metadata",
+      "pdf-export",
+      "frontmatter",
+      "heading-styles",
+      "opener-design",
+      "running-heads",
+      "page-role-filters",
+      "math",
+      "citation-styles",
+      "generated-bibliography",
+      "super-subscripts",
+      "table-style",
+      "captions",
+      "paragraph-styles",
+      "mirrored-margins",
+      "color-palette"
+    ]
+  },
+  "answers": [
+    "Q274"
+  ],
+  "gotchas": [],
+  "related": [
+    "journal-article-full-metadata",
+    "medical-article-vancouver",
+    "thesis-deposit-pdfa",
+    "accessible-tagged-pdf"
+  ],
+  "engine": {
+    "postext": "1.126.0",
+    "postextPdf": "1.126.0",
+    "math": true
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pmc",
+    "viewport": {
+      "width": 1000,
+      "height": 960
+    },
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The pharmacology article, written for this recipe",
+          "es": "El artículo de farmacología, escrito para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "IBM Plex Serif",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

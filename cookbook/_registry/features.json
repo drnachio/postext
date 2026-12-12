@@ -34559,5 +34559,369 @@
       }
     },
     "research": []
+  },
+  "article-metadata": {
+    "label": {
+      "en": "Article metadata",
+      "es": "Metadatos del artículo",
+      "ca": "Metadades de l'article",
+      "zh": "论文元数据",
+      "ar": "البيانات الوصفية للمقالة",
+      "ja": "論文のメタデータ",
+      "pt": "Metadados do artigo",
+      "fr": "Métadonnées de l’article",
+      "de": "Artikel-Metadaten",
+      "it": "Metadati dell’articolo",
+      "el": "Μεταδεδομένα του άρθρου",
+      "ru": "Метаданные статьи"
+    },
+    "definition": {
+      "en": "The article key of the front matter: authors with ORCID iDs, CRediT roles and affiliations, the journal, volume, issue, pages, DOI, dates, licence and funding, checked as it is read and printed through {authors}, {affiliations}, {citation}, {doi} and thirteen other placeholders.",
+      "es": "La clave article del frontmatter: autores con ORCID, roles CRediT y afiliaciones, la revista, el volumen, el número, las páginas, el DOI, las fechas, la licencia y la financiación, comprobada al leerla e impresa con {authors}, {affiliations}, {citation}, {doi} y otros trece marcadores.",
+      "ca": "La clau article del frontmatter: autors amb ORCID, rols CRediT i afiliacions, la revista, el volum, el número, les pàgines, el DOI, les dates, la llicència i el finançament, comprovada en llegir-la i impresa amb {authors}, {affiliations}, {citation}, {doi} i tretze marcadors més.",
+      "zh": "文首元数据中的 article 键：作者及其 ORCID、CRediT 角色和单位，期刊、卷、期、页码、DOI、日期、许可与资助；读取时即做检查，并通过 {authors}、{affiliations}、{citation}、{doi} 等十七个占位符印出。",
+      "ar": "مفتاح article في البيانات التمهيدية: المؤلفون بمعرّفات ORCID وأدوار CRediT والانتماءات، والمجلة والمجلد والعدد والصفحات وDOI والتواريخ والترخيص والتمويل، يُفحص عند قراءته ويُطبع عبر {authors} و{affiliations} و{citation} و{doi} وثلاثة عشر عنصرًا نائبًا آخر.",
+      "ja": "フロントマターの article キー：ORCID・CRediT の役割・所属つきの著者、誌名、巻、号、ページ、DOI、日付、ライセンス、助成。読み込み時に検査され、{authors}・{affiliations}・{citation}・{doi} ほか計 17 のプレースホルダーで印字される。",
+      "pt": "A chave article do front matter: autores com ORCID, papéis CRediT e afiliações, a revista, o volume, o número, as páginas, o DOI, as datas, a licença e o financiamento, verificada ao ser lida e impressa com {authors}, {affiliations}, {citation}, {doi} e outros treze marcadores.",
+      "fr": "La clé article de l’en-tête YAML : auteurs avec ORCID, rôles CRediT et affiliations, la revue, le volume, le numéro, les pages, le DOI, les dates, la licence et le financement, vérifiée à la lecture et imprimée par {authors}, {affiliations}, {citation}, {doi} et treize autres variables.",
+      "de": "Der Schlüssel article im Frontmatter: Autorinnen und Autoren mit ORCID, CRediT-Rollen und Affiliationen, Zeitschrift, Band, Heft, Seiten, DOI, Daten, Lizenz und Förderung, beim Lesen geprüft und über {authors}, {affiliations}, {citation}, {doi} und dreizehn weitere Platzhalter gedruckt.",
+      "it": "La chiave article del front matter: autori con ORCID, ruoli CRediT e affiliazioni, la rivista, il volume, il fascicolo, le pagine, il DOI, le date, la licenza e i finanziamenti, verificata alla lettura e stampata con {authors}, {affiliations}, {citation}, {doi} e altri tredici segnaposto.",
+      "el": "Το κλειδί article των μεταδεδομένων: συγγραφείς με ORCID, ρόλους CRediT και ιδρύματα, το περιοδικό, ο τόμος, το τεύχος, οι σελίδες, το DOI, οι ημερομηνίες, η άδεια και η χρηματοδότηση, ελέγχεται κατά την ανάγνωση και τυπώνεται με τα {authors}, {affiliations}, {citation}, {doi} και δεκατρία ακόμη σύμβολα κράτησης θέσης.",
+      "ru": "Ключ article в метаданных: авторы с ORCID, ролями CRediT и аффилиациями, журнал, том, выпуск, страницы, DOI, даты, лицензия и финансирование; проверяется при чтении и печатается через {authors}, {affiliations}, {citation}, {doi} и ещё тринадцать подстановок."
+    },
+    "aliases": {
+      "en": [
+        "article front matter",
+        "title block",
+        "author affiliations",
+        "ORCID",
+        "CRediT roles",
+        "DOI",
+        "citation line",
+        "corresponding author"
+      ],
+      "es": [
+        "frontmatter del artículo",
+        "bloque de título",
+        "afiliaciones de los autores",
+        "ORCID",
+        "roles CRediT",
+        "DOI",
+        "línea de cita",
+        "autor de correspondencia"
+      ],
+      "ca": [
+        "frontmatter de l'article",
+        "bloc de títol",
+        "afiliacions dels autors",
+        "ORCID",
+        "rols CRediT",
+        "DOI",
+        "línia de citació",
+        "autor de correspondència"
+      ],
+      "zh": [
+        "论文前置元数据",
+        "标题区",
+        "作者单位",
+        "ORCID",
+        "CRediT 角色",
+        "DOI",
+        "引文行",
+        "通讯作者"
+      ],
+      "ar": [
+        "البيانات التمهيدية للمقالة",
+        "كتلة العنوان",
+        "انتماءات المؤلفين",
+        "ORCID",
+        "أدوار CRediT",
+        "DOI",
+        "سطر الاستشهاد",
+        "المؤلف المراسل"
+      ],
+      "ja": [
+        "論文のフロントマター",
+        "タイトルブロック",
+        "著者の所属",
+        "ORCID",
+        "CRediT の役割",
+        "DOI",
+        "書誌行",
+        "責任著者"
+      ],
+      "pt": [
+        "front matter do artigo",
+        "bloco de título",
+        "afiliações dos autores",
+        "ORCID",
+        "papéis CRediT",
+        "DOI",
+        "linha de citação",
+        "autor correspondente"
+      ],
+      "fr": [
+        "en-tête de l’article",
+        "bloc de titre",
+        "affiliations des auteurs",
+        "ORCID",
+        "rôles CRediT",
+        "DOI",
+        "ligne de citation",
+        "auteur correspondant"
+      ],
+      "de": [
+        "Artikel-Frontmatter",
+        "Titelblock",
+        "Affiliationen",
+        "ORCID",
+        "CRediT-Rollen",
+        "DOI",
+        "Zitierzeile",
+        "korrespondierende Autorin"
+      ],
+      "it": [
+        "front matter dell’articolo",
+        "blocco del titolo",
+        "affiliazioni degli autori",
+        "ORCID",
+        "ruoli CRediT",
+        "DOI",
+        "riga di citazione",
+        "autore corrispondente"
+      ],
+      "el": [
+        "μεταδεδομένα άρθρου",
+        "μπλοκ τίτλου",
+        "ιδρύματα συγγραφέων",
+        "ORCID",
+        "ρόλοι CRediT",
+        "DOI",
+        "γραμμή παραπομπής",
+        "συγγραφέας αλληλογραφίας"
+      ],
+      "ru": [
+        "метаданные статьи",
+        "титульный блок",
+        "аффилиации авторов",
+        "ORCID",
+        "роли CRediT",
+        "DOI",
+        "библиографическая строка",
+        "автор для переписки"
+      ]
+    },
+    "group": "structure",
+    "docs": {
+      "slug": "journal-articles",
+      "heading": {
+        "en": "The article front matter",
+        "es": "El frontmatter del artículo",
+        "ca": "El frontmatter de l'article",
+        "zh": "论文前置元数据",
+        "ar": "البيانات التمهيدية للمقالة",
+        "ja": "論文のフロントマター",
+        "pt": "O front matter do artigo",
+        "fr": "L’en-tête de l’article",
+        "de": "Das Artikel-Frontmatter",
+        "it": "Il front matter dell’articolo",
+        "el": "Τα μεταδεδομένα του άρθρου",
+        "ru": "Метаданные статьи"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "^article:\\s*$",
+        "^:::(abstract|acknowledgments|acknowledgements|data-availability|conflict|supplementary)\\b"
+      ],
+      "api": [
+        "readArticle",
+        "authorsText",
+        "affiliationsText",
+        "citationLine",
+        "articlePlaceholderText"
+      ]
+    }
+  },
+  "jats-output": {
+    "label": {
+      "en": "JATS XML",
+      "es": "XML JATS",
+      "ca": "XML JATS",
+      "zh": "JATS XML",
+      "ar": "JATS XML",
+      "ja": "JATS XML",
+      "pt": "XML JATS",
+      "fr": "XML JATS",
+      "de": "JATS-XML",
+      "it": "XML JATS",
+      "el": "JATS XML",
+      "ru": "JATS XML"
+    },
+    "definition": {
+      "en": "postext/jats writes a journal article as JATS 1.4 or 1.3 XML (Publishing, Archiving or Authoring tag set) from its Markdown, resources and article metadata: MathML beside TeX, structured references, PMC and SciELO checks, PMC and MECA packages and the Crossref deposit.",
+      "es": "postext/jats escribe un artículo de revista como XML JATS 1.4 o 1.3 (conjunto Publishing, Archiving o Authoring) desde su Markdown, sus recursos y sus metadatos: MathML junto al TeX, referencias estructuradas, comprobaciones de PMC y SciELO, paquetes PMC y MECA y el depósito en Crossref.",
+      "ca": "postext/jats escriu un article de revista com a XML JATS 1.4 o 1.3 (conjunt Publishing, Archiving o Authoring) a partir del Markdown, els recursos i les metadades: MathML al costat del TeX, referències estructurades, comprovacions de PMC i SciELO, paquets PMC i MECA i el dipòsit a Crossref.",
+      "zh": "postext/jats 依据论文的 Markdown、资源和元数据，把期刊论文写成 JATS 1.4 或 1.3 XML（Publishing、Archiving 或 Authoring 标签集）：MathML 与 TeX 并列、结构化参考文献、PMC 与 SciELO 检查、PMC 和 MECA 包以及 Crossref 登记文件。",
+      "ar": "يكتب postext/jats مقالة المجلة بصيغة JATS XML 1.4 أو 1.3 (مجموعة Publishing أو Archiving أو Authoring) من Markdown الخاص بها ومواردها وبياناتها الوصفية: MathML إلى جانب TeX، ومراجع مهيكلة، وفحوص PMC وSciELO، وحزم PMC وMECA، وملف إيداع Crossref.",
+      "ja": "postext/jats は論文の Markdown・リソース・メタデータから、JATS 1.4 または 1.3 の XML（Publishing・Archiving・Authoring タグセット）を書き出す。TeX と並ぶ MathML、構造化された参考文献、PMC と SciELO の検査、PMC・MECA パッケージ、Crossref 登録ファイル。",
+      "pt": "postext/jats escreve um artigo de revista como XML JATS 1.4 ou 1.3 (conjunto Publishing, Archiving ou Authoring) a partir do Markdown, dos recursos e dos metadados: MathML ao lado do TeX, referências estruturadas, verificações do PMC e do SciELO, pacotes PMC e MECA e o depósito no Crossref.",
+      "fr": "postext/jats écrit un article de revue en XML JATS 1.4 ou 1.3 (jeu Publishing, Archiving ou Authoring) à partir de son Markdown, de ses ressources et de ses métadonnées : MathML à côté du TeX, références structurées, vérifications PMC et SciELO, paquets PMC et MECA et dépôt Crossref.",
+      "de": "postext/jats schreibt einen Zeitschriftenartikel aus Markdown, Ressourcen und Metadaten als JATS-1.4- oder 1.3-XML (Tag-Set Publishing, Archiving oder Authoring): MathML neben TeX, strukturierte Literaturangaben, PMC- und SciELO-Prüfungen, PMC- und MECA-Pakete und die Crossref-Hinterlegung.",
+      "it": "postext/jats scrive un articolo di rivista come XML JATS 1.4 o 1.3 (tag set Publishing, Archiving o Authoring) dal suo Markdown, dalle risorse e dai metadati: MathML accanto al TeX, riferimenti strutturati, verifiche PMC e SciELO, pacchetti PMC e MECA e il deposito Crossref.",
+      "el": "Το postext/jats γράφει ένα άρθρο περιοδικού ως XML JATS 1.4 ή 1.3 (σύνολο Publishing, Archiving ή Authoring) από το Markdown, τους πόρους και τα μεταδεδομένα του: MathML δίπλα στο TeX, δομημένες αναφορές, έλεγχοι PMC και SciELO, πακέτα PMC και MECA και η κατάθεση στο Crossref.",
+      "ru": "postext/jats записывает журнальную статью в XML JATS 1.4 или 1.3 (набор Publishing, Archiving или Authoring) из её Markdown, ресурсов и метаданных: MathML рядом с TeX, структурированный список литературы, проверки PMC и SciELO, пакеты PMC и MECA и файл депонирования в Crossref."
+    },
+    "aliases": {
+      "en": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "PMC package",
+        "SciELO",
+        "MECA",
+        "Crossref deposit",
+        "journal XML"
+      ],
+      "es": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "paquete PMC",
+        "SciELO",
+        "MECA",
+        "depósito en Crossref",
+        "XML de revista"
+      ],
+      "ca": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "paquet PMC",
+        "SciELO",
+        "MECA",
+        "dipòsit a Crossref",
+        "XML de revista"
+      ],
+      "zh": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "PMC 包",
+        "SciELO",
+        "MECA",
+        "Crossref 登记",
+        "期刊 XML"
+      ],
+      "ar": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "حزمة PMC",
+        "SciELO",
+        "MECA",
+        "إيداع Crossref",
+        "XML المجلات"
+      ],
+      "ja": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "PMC パッケージ",
+        "SciELO",
+        "MECA",
+        "Crossref 登録",
+        "学術誌の XML"
+      ],
+      "pt": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "pacote PMC",
+        "SciELO",
+        "MECA",
+        "depósito no Crossref",
+        "XML de revista"
+      ],
+      "fr": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "paquet PMC",
+        "SciELO",
+        "MECA",
+        "dépôt Crossref",
+        "XML de revue"
+      ],
+      "de": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "PMC-Paket",
+        "SciELO",
+        "MECA",
+        "Crossref-Hinterlegung",
+        "Zeitschriften-XML"
+      ],
+      "it": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "pacchetto PMC",
+        "SciELO",
+        "MECA",
+        "deposito Crossref",
+        "XML di rivista"
+      ],
+      "el": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "πακέτο PMC",
+        "SciELO",
+        "MECA",
+        "κατάθεση Crossref",
+        "XML περιοδικού"
+      ],
+      "ru": [
+        "JATS",
+        "NISO Z39.96",
+        "PubMed Central",
+        "пакет PMC",
+        "SciELO",
+        "MECA",
+        "депонирование в Crossref",
+        "журнальный XML"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "journal-articles",
+      "heading": {
+        "en": "JATS XML",
+        "es": "JATS XML",
+        "ca": "JATS XML",
+        "zh": "JATS XML",
+        "ar": "JATS XML",
+        "ja": "JATS XML",
+        "pt": "JATS XML",
+        "fr": "JATS XML",
+        "de": "JATS XML",
+        "it": "JATS XML",
+        "el": "JATS XML",
+        "ru": "JATS XML"
+      }
+    },
+    "research": [],
+    "detect": {
+      "api": [
+        "jatsDocument",
+        "jatsChecks",
+        "jatsPackage",
+        "crossrefDeposit",
+        "jatsDoctype"
+      ]
+    }
   }
 }

@@ -1801,5 +1801,56 @@
       "el": "PDF για αρχειοθέτηση (PDF/A)",
       "ru": "Архивный PDF (PDF/A)"
     }
+  },
+  "jatsDocument": {
+    "slug": "journal-articles",
+    "heading": {
+      "en": "From code",
+      "es": "Desde el código",
+      "ca": "Des del codi",
+      "zh": "从代码调用",
+      "ar": "من الشيفرة",
+      "ja": "コードから",
+      "pt": "A partir do código",
+      "fr": "Depuis le code",
+      "de": "Aus dem Code",
+      "it": "Dal codice",
+      "el": "Από κώδικα",
+      "ru": "Из кода"
+    }
+  },
+  "jatsChecks": {
+    "slug": "journal-articles",
+    "heading": {
+      "en": "Checks",
+      "es": "Comprobaciones",
+      "ca": "Comprovacions",
+      "zh": "检查",
+      "ar": "الفحوص",
+      "ja": "検査",
+      "pt": "Verificações",
+      "fr": "Vérifications",
+      "de": "Prüfungen",
+      "it": "Verifiche",
+      "el": "Έλεγχοι",
+      "ru": "Проверки"
+    }
+  },
+  "jatsPackage": {
+    "slug": "journal-articles",
+    "heading": {
+      "en": "Packages and the Crossref deposit",
+      "es": "Paquetes y el depósito en Crossref",
+      "ca": "Paquets i el dipòsit a Crossref",
+      "zh": "打包与Crossref登记",
+      "ar": "الحزم وإيداع Crossref",
+      "ja": "パッケージとCrossrefへの登録",
+      "pt": "Pacotes e o depósito no Crossref",
+      "fr": "Paquets et dépôt Crossref",
+      "de": "Pakete und die Crossref-Hinterlegung",
+      "it": "Pacchetti e deposito Crossref",
+      "el": "Πακέτα και η κατάθεση στο Crossref",
+      "ru": "Пакеты и депонирование в Crossref"
+    }
   }
 }

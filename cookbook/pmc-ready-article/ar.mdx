@@ -1,0 +1,104 @@
+---
+title: "مقالة مجلة جاهزة لـ PubMed Central"
+summary: "مقالة في علم الأدوية مكتوبة بصيغة JATS 1.4 وفق قواعد PubMed Central، مفحوصة بترخيصها ومن دونه، ومحزومة مع ملف PDF في الأرشيف الذي يقبله PMC."
+plain: "مقالة طبية قصيرة عن الفاصل بين جرعات مضاد حيوي للمرضى الذين تعمل كلاهم بكفاءة أقل، محفوظة أيضًا بصيغة XML وملف zip كما يطلبهما PubMed Central، الأرشيف المجاني للمقالات الطبية."
+description: "jatsDocument بالملف الشخصي pmc، وMathML بجانب TeX، ومراجع element وmixed، وjatsChecks، وjatsPackage من نوع pmc مع PDF من renderToPdf."
+question: "كيف أسلّم مقالة مجلة بصيغة JATS XML إلى PubMed Central؟"
+aliases: ["PubMed Central", "PMC", "JATS XML", "حزمة PMC", "إيداع المقالة", "NLM XML"]
+---
+
+## ما الذي ستنضده
+
+صفحتان بقياس A4 من مقالة في علم الأدوية بعمودين، عن الفاصل بين جرعات الجنتاميسين مرة يوميًا بحسب تصفية الكرياتينين: محاكاة فيها أربع معادلات مرقّمة وجدول وأربعة مراجع من BibTeX مطبوعة بأسلوب AMA. وفوق الصفحات طاولة PubMed Central: فحوص JATS XML وفق قواعد PMC، والفحوص نفسها على نسخة بلا ترخيص، وزر يبني حزمة PMC مع ملف PDF، والملفات التي في الأرشيف، وملف XML نفسه. الدراسة مخترعة لهذه الوصفة، وأرقامها ليست إرشادًا لتحديد الجرعات. كاتب JATS والملفات الشخصية والحزم موصوفة في [مقالات المجلات وJATS](/ar/docs/journal-articles).
+
+## طريقة التحضير
+
+### 1 · أعطِ PubMed Central ما يفحصه
+
+يرفض PMC المقالة التي تخلو من ترخيص أو DOI أو رقم ISSN للمجلة أو تاريخ نشر أو بلد في أحد الانتماءات. كل ذلك موجود في البيانات التمهيدية:
+
+```yaml
+article:
+  type: "research-article"
+  journal:
+    title: "Annals of Bedside Pharmacology"
+    issn: { print: "3051-7761", electronic: "3051-777X" }
+    ids: { publisher-id: "abp", nlm-ta: "Ann Bedside Pharmacol" }
+  doi: "10.5555/abp.2026.0412"
+  dates: { received: "2026-05-04", accepted: "2026-08-02", published: "2026-09-15" }
+  license: { type: "CC-BY-4.0", statement: "This article is distributed under…" }
+  funding:
+    - { funder: "Riverside Hospitals Research Fund", award: "RHRF-2025-031", recipients: "1, 3" }
+  authors:
+    - { name: "Varga, Lena", affiliations: "pharm", roles: "conceptualization, methodology" }
+  affiliations:
+    - { id: "pharm", institution: "Riverside University Hospital", city: "Riverside", country: "GB" }
+```
+
+قيم `roles` مصطلحات CRediT، ويكتب JATS كلًّا منها عنصر `role` مع عنوانه في CRediT. والشكر وإتاحة البيانات وتضارب المصالح أجزاء من النص، في حاويات ينقلها JATS إلى الملحقات الختامية:
+
+```md
+:::data-availability
+The simulation code and the 500 virtual patients are available from the corresponding author.
+:::
+```
+
+### 2 · اكتب وافحص وفق قواعد PMC
+
+<Excerpt region="answer" />
+
+الاستدعاء الثاني يكتب المقالة نفسها بعد حذف سطر `license` من البيانات التمهيدية، فيبلّغ `jatsChecks` عن القاعدة الوحيدة التي تخالفها.
+
+### 3 · رقّم المعادلات
+
+يرقّم `\label` المعادلة المعروضة، ويحيل إليها `\eqref`. في الصفحة يُطبع الرقم على يمين العمود، وفي JATS تصبح المعادلة `disp-formula` ومعها `label`، وكل إحالة `xref` إليها:
+
+```md
+$$
+\tau = \frac{\ln(C_{\max} / C_{\min})}{k_e} + t_{\mathrm{inf}} \label{eq:tau}
+$$
+
+Solving \eqref{eq:decay} for the time at which $C$ reaches a trough…
+```
+
+### 4 · احزمها مع ملف PDF
+
+<Excerpt region="package" />
+
+حزمة PMC مسطحة: ملف XML وملف PDF والأشكال جنبًا إلى جنب، باسم واحد. يرسم `renderToPdf` ملف PDF من الصفحات المنضدة، فيطابق ما تراه. ويُبنى الأرشيف حين تضغط الزر، لأن ملف PDF يستغرق بضع ثوانٍ.
+
+### 5 · اقرأ الأرشيف من جديد
+
+<Excerpt region="entries" />
+
+ينتهي ملف zip بدليله المركزي الذي يسرد كل ملف وحجمه. وقراءته تُظهر ما سيستلمه PMC من غير فك أي شيء.
+
+## تنويعات
+
+### حزمة MECA
+
+الخدمات التي تقبل NISO MECA تستلم `manifest.xml` والملفات تحت `content/`:
+
+```diff
+-  return jatsPackage(result, { kind: 'pmc', name: NAME, pdf });
++  return jatsPackage(result, { kind: 'meca', name: NAME, pdf });
+```
+
+### إيداع Crossref
+
+النتيجة نفسها تعطي ملف إيداع DOI في Crossref. يكتب Postext الملف، وترفعه أنت إلى Crossref:
+
+```js
+import { crossrefDeposit } from 'https://esm.sh/postext/jats';
+const deposit = crossrefDeposit(result.article, {
+  depositor: { name: 'Riverside Medical Press', email: 'doi@example.org' },
+  registrant: 'Riverside Medical Press',
+  resourceUrl: 'https://journal.example.org/abp/2026/0412',
+  references: result.references, abstract: result.abstract });
+```
+
+## أخطاء شائعة
+
+- يقبل PMC الأشكال بصيغ TIFF أو JPEG أو PNG أو EPS. يحتاج شكل SVG إلى `figureFormat: 'png'` ودالة `rasterize`، وإلا أشار إليه `jatsChecks`.
+- من غير محرك استشهاد مسجّل لا يكون للمراجع شكل مطبوع، وينبّه `jatsDocument` بـ`citationsUnformatted`. ويكتب `references: 'element'` الشكل المنظم وحده.
+- يفحص الملف الشخصي ما قد يخطئ فيه المنضّد. ولا يغني عن DTD ولا عن مدقق PMC نفسه قبل الإيداع.
