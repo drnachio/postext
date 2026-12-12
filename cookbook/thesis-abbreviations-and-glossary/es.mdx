@@ -1,0 +1,70 @@
+---
+title: "Una tesis con sus abreviaturas, símbolos y glosario"
+summary: "Un capítulo de tesis que desarrolla cada sigla en su primer uso e imprime una lista de abreviaturas, una de símbolos y un glosario con las páginas."
+plain: "Un capítulo de una tesis de ciencias. Cada sigla se escribe una vez con su significado, se desarrolla la primera vez que se usa y aparece al principio en una lista con sus páginas; un glosario cierra el libro."
+description: "Entradas de glosario en :::terms, usos con :gls, primeros usos desarrollados y listas :::glossary de abreviaturas, símbolos y términos con sus páginas."
+question: "¿Cómo desarrollo cada sigla en su primer uso e imprimo una lista de abreviaturas?"
+aliases: ["glosario", "lista de abreviaturas", "siglas", "nomenclatura", "lista de símbolos", "primer uso"]
+---
+
+## Lo que vas a componer
+
+El capítulo de métodos de una tesis de biología vegetal, en una página de 160 × 240 mm con Source Serif y Source Sans. Los preliminares abren con una lista de abreviaturas y una de símbolos. El capítulo cita cada sigla, término y símbolo por su id: «radiación fotosintéticamente activa (PAR)» la primera vez y «PAR» después. Un glosario cierra el libro. Cada entrada de las listas lleva las páginas en que el texto la usa, y ningún número de página se escribe a mano.
+
+## Elaboración
+
+### 1 · Define cada entrada una vez, en el Markdown
+
+Las entradas son parte del texto, así que van en el Markdown, en un bloque `:::terms`: un mapa YAML con el id como clave. Una entrada con `short` y `long` es una abreviatura, una con `symbol` es un símbolo y una con `term` es un término. Cada una puede llevar `description`, una clave `sort` y remisiones `see` o `seeAlso`. El bloque no imprime nada y puede estar en cualquier lugar del libro.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: radiación fotosintéticamente activa
+  description: La luz entre 400 y 700 nm, la banda que la hoja usa para fabricar azúcar.
+lambda:
+  symbol: "*λ*"
+  description: Longitud de onda
+  unit: nm
+:::
+```
+
+### 2 · Cítalas en el texto
+
+`:gls{par}` imprime la forma larga y la corta en el primer uso y la corta después. `:Gls{…}` empieza una frase con mayúscula, `:glspl{led}` da el plural «diodos emisores de luz (LED)» y un símbolo se imprime como su símbolo: `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Di cómo se leen los usos y cómo se componen las listas
+
+<Excerpt region="answer" />
+
+La configuración solo lleva la forma. `firstUse` cuenta los primeros usos en todo el libro y los desarrolla como «larga (corta)». La lista de símbolos conserva el orden de las definiciones y omite las páginas.
+
+### 4 · Imprime las listas donde corresponden
+
+`:::glossary{list=abbreviations}` y `:::glossary{list=symbols}` imprimen las listas de los preliminares, y `:::glossary{list=main}` el glosario del final. Cada entrada lleva el lema en negrita, su forma larga y su definición, y las páginas en que se usa.
+
+<Excerpt region="entry" />
+
+Las entradas toman el estilo de párrafo `entry` del libro: sangría francesa y el lema en el color de acento.
+
+## Variantes
+
+### Desarrollar de nuevo en cada capítulo
+
+Una tesis cuyos capítulos se leen sueltos puede contar los primeros usos por capítulo.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Todas las entradas, se usen o no
+
+`onlyUsed: false` lista todas las entradas definidas, como pide una nomenclatura que debe estar completa.
+
+## Errores frecuentes
+
+- Un uso cuyo id no define ninguna entrada imprime el id y lanza un aviso `glossary`.
+- Un uso en un encabezado imprime la forma corta y no cuenta como primer uso, así que el primer uso en el texto sigue desarrollándola.
+- `:gls[palabras propias]{id}` enlaza con la entrada pero no cuenta como su primer uso.

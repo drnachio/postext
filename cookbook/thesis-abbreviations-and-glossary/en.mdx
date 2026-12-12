@@ -1,0 +1,70 @@
+---
+title: "A thesis with its abbreviations, symbols and glossary"
+summary: "A thesis chapter that spells out each abbreviation on first use, then prints a list of abbreviations, a list of symbols and a glossary with the pages."
+plain: "A science thesis chapter. Each abbreviation is written once with its meaning, spelled out the first time it is used, and listed at the front with its pages; a glossary closes the book."
+description: "Glossary entries in :::terms, uses with :gls, first uses spelled out, and :::glossary lists of abbreviations, symbols and terms with their pages."
+question: "How do I spell out each abbreviation on its first use and print a list of abbreviations?"
+aliases: ["glossary", "list of abbreviations", "acronyms", "nomenclature", "list of symbols", "first use"]
+---
+
+## What you'll build
+
+The methods chapter of a plant-science thesis on a 160 × 240 mm page in Source Serif and Source Sans. The front matter opens with a list of abbreviations and a list of symbols. The chapter cites each abbreviation, term and symbol by its id: "photosynthetically active radiation (PAR)" the first time and "PAR" after. A glossary closes the book. Each entry of the lists carries the pages where the text uses it, and no page number is typed by hand.
+
+## Method
+
+### 1 · Define each entry once, in the Markdown
+
+The entries are part of the text, so they go in the Markdown, in a `:::terms` block: a YAML map keyed by id. An entry with `short` and `long` is an abbreviation, one with `symbol` is a symbol, and one with `term` is a term. Each can have a `description`, a `sort` key and `see` or `seeAlso` references. The block prints nothing and may stand anywhere in the book.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: photosynthetically active radiation
+  description: Light between 400 and 700 nm, the band a leaf uses to make sugar.
+lambda:
+  symbol: "*λ*"
+  description: Wavelength
+  unit: nm
+:::
+```
+
+### 2 · Cite them in the text
+
+`:gls{par}` prints the long form and the short form on the first use and the short form after. `:Gls{…}` starts a sentence with a capital, `:glspl{led}` gives the plural "light-emitting diodes (LEDs)", and a symbol prints as its symbol: `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Say how the uses read and how the lists are set
+
+<Excerpt region="answer" />
+
+The config holds form only. `firstUse` counts first uses across the book and spells them out as "long (short)". The symbols list keeps the order of the definitions and leaves the pages out.
+
+### 4 · Print the lists where they belong
+
+`:::glossary{list=abbreviations}` and `:::glossary{list=symbols}` print the front lists, and `:::glossary{list=main}` prints the glossary at the back. Each entry gets its headword in bold, its long form and definition, and the pages where it is used.
+
+<Excerpt region="entry" />
+
+The entries take the book's `entry` paragraph style: a hanging indent and the headword in the accent colour.
+
+## Variations
+
+### Spell out again in each chapter
+
+A thesis whose chapters are read on their own can count first uses per chapter.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Every entry, used or not
+
+`onlyUsed: false` lists every defined entry, as a nomenclature that must be complete does.
+
+## Pitfalls
+
+- A use whose id no entry defines prints the id and raises a `glossary` warning.
+- A use in a heading prints the short form and does not count as the first use, so the first use in the text still spells it out.
+- `:gls[own words]{id}` links to the entry but does not count as its first use.

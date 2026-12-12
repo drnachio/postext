@@ -1,0 +1,70 @@
+---
+title: "Una tesi con abbreviazioni, simboli e glossario"
+summary: "Un capitolo di tesi che scrive per esteso ogni sigla al primo uso e stampa un elenco delle abbreviazioni, uno dei simboli e un glossario con le pagine."
+plain: "Un capitolo di una tesi scientifica. Ogni sigla si scrive una volta con il suo significato, compare per esteso la prima volta che si usa e finisce in un elenco all'inizio con le sue pagine; un glossario chiude il libro."
+description: "Voci di glossario in :::terms, usi con :gls, primi usi per esteso ed elenchi :::glossary di abbreviazioni, simboli e termini con le loro pagine."
+question: "Come scrivo per esteso ogni sigla al primo uso e stampo un elenco delle abbreviazioni?"
+aliases: ["glossario", "elenco delle abbreviazioni", "sigle", "nomenclatura", "elenco dei simboli", "primo uso"]
+---
+
+## Che cosa comporrai
+
+Il capitolo sui metodi di una tesi di biologia vegetale, su una pagina di 160 × 240 mm in Source Serif e Source Sans. Le pagine preliminari si aprono con un elenco delle abbreviazioni e uno dei simboli. Il capitolo cita ogni sigla, termine e simbolo con il suo id: "radiazione fotosinteticamente attiva (PAR)" la prima volta e "PAR" in seguito. Un glossario chiude il libro. Ogni voce degli elenchi riporta le pagine in cui il testo la usa, e nessun numero di pagina si scrive a mano.
+
+## Preparazione
+
+### 1 · Definisci ogni voce una volta, nel Markdown
+
+Le voci fanno parte del testo, quindi stanno nel Markdown, in un blocco `:::terms`: una mappa YAML con l'id come chiave. Una voce con `short` e `long` è un'abbreviazione, una con `symbol` è un simbolo e una con `term` è un termine. Ognuna può avere `description`, una chiave `sort` e rimandi `see` o `seeAlso`. Il blocco non stampa nulla e può stare in qualsiasi punto del libro.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: radiazione fotosinteticamente attiva
+  description: La luce tra 400 e 700 nm, la banda che la foglia usa per produrre zucchero.
+lambda:
+  symbol: "*λ*"
+  description: Lunghezza d'onda
+  unit: nm
+:::
+```
+
+### 2 · Citale nel testo
+
+`:gls{par}` stampa la forma estesa e quella breve al primo uso e poi solo quella breve. `:Gls{…}` apre una frase con la maiuscola, `:glspl{led}` dà il plurale "diodi a emissione di luce (LED)" e un simbolo si stampa come simbolo: `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Stabilisci come si leggono gli usi e come si compongono gli elenchi
+
+<Excerpt region="answer" />
+
+La configurazione contiene solo la forma. `firstUse` conta i primi usi in tutto il libro e li scrive come "estesa (breve)". L'elenco dei simboli mantiene l'ordine delle definizioni e omette le pagine.
+
+### 4 · Stampa gli elenchi dove servono
+
+`:::glossary{list=abbreviations}` e `:::glossary{list=symbols}` stampano gli elenchi delle pagine preliminari, e `:::glossary{list=main}` il glossario finale. Ogni voce riceve il lemma in grassetto, la forma estesa e la definizione, e le pagine in cui è usata.
+
+<Excerpt region="entry" />
+
+Le voci prendono lo stile di paragrafo `entry` del libro: rientro sporgente e lemma nel colore d'accento.
+
+## Varianti
+
+### Scrivere di nuovo per esteso in ogni capitolo
+
+Una tesi i cui capitoli si leggono separatamente può contare i primi usi per capitolo.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Tutte le voci, usate o no
+
+`onlyUsed: false` elenca tutte le voci definite, come richiede una nomenclatura che deve essere completa.
+
+## Errori frequenti
+
+- Un uso il cui id non è definito da nessuna voce stampa l'id e genera un avviso `glossary`.
+- Un uso in un titolo stampa la forma breve e non conta come primo uso, quindi il primo uso nel testo resta per esteso.
+- `:gls[parole proprie]{id}` rimanda alla voce ma non conta come suo primo uso.

@@ -1,0 +1,70 @@
+---
+title: "Uma tese com suas abreviaturas, símbolos e glossário"
+summary: "Um capítulo de tese que escreve cada sigla por extenso no primeiro uso e imprime uma lista de abreviaturas, uma de símbolos e um glossário com as páginas."
+plain: "Um capítulo de uma tese de ciências. Cada sigla é escrita uma vez com seu significado, aparece por extenso na primeira vez em que é usada e entra numa lista no início com suas páginas; um glossário fecha o livro."
+description: "Entradas de glossário em :::terms, usos com :gls, primeiros usos por extenso e listas :::glossary de abreviaturas, símbolos e termos com suas páginas."
+question: "Como escrevo cada sigla por extenso no primeiro uso e imprimo uma lista de abreviaturas?"
+aliases: ["glossário", "lista de abreviaturas", "siglas", "nomenclatura", "lista de símbolos", "primeiro uso"]
+---
+
+## O que você vai compor
+
+O capítulo de métodos de uma tese de biologia vegetal, numa página de 160 × 240 mm com Source Serif e Source Sans. Os pré-textuais abrem com uma lista de abreviaturas e uma de símbolos. O capítulo cita cada sigla, termo e símbolo pelo seu id: "radiação fotossinteticamente ativa (PAR)" na primeira vez e "PAR" depois. Um glossário fecha o livro. Cada entrada das listas traz as páginas em que o texto a usa, e nenhum número de página é digitado à mão.
+
+## Preparo
+
+### 1 · Defina cada entrada uma vez, no Markdown
+
+As entradas fazem parte do texto, então ficam no Markdown, num bloco `:::terms`: um mapa YAML com o id como chave. Uma entrada com `short` e `long` é uma abreviatura, uma com `symbol` é um símbolo e uma com `term` é um termo. Cada uma pode ter `description`, uma chave `sort` e remissões `see` ou `seeAlso`. O bloco não imprime nada e pode ficar em qualquer lugar do livro.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: radiação fotossinteticamente ativa
+  description: A luz entre 400 e 700 nm, a faixa que a folha usa para fabricar açúcar.
+lambda:
+  symbol: "*λ*"
+  description: Comprimento de onda
+  unit: nm
+:::
+```
+
+### 2 · Cite-as no texto
+
+`:gls{par}` imprime a forma longa e a curta no primeiro uso e a curta depois. `:Gls{…}` começa uma frase com maiúscula, `:glspl{led}` dá o plural "diodos emissores de luz (LEDs)" e um símbolo sai como o próprio símbolo: `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Diga como os usos se leem e como as listas são compostas
+
+<Excerpt region="answer" />
+
+A configuração guarda só a forma. `firstUse` conta os primeiros usos no livro inteiro e os escreve como "longa (curta)". A lista de símbolos mantém a ordem das definições e deixa de fora as páginas.
+
+### 4 · Imprima as listas onde elas devem ficar
+
+`:::glossary{list=abbreviations}` e `:::glossary{list=symbols}` imprimem as listas dos pré-textuais, e `:::glossary{list=main}` imprime o glossário no fim. Cada entrada traz o verbete em negrito, a forma longa e a definição, e as páginas em que é usada.
+
+<Excerpt region="entry" />
+
+As entradas usam o estilo de parágrafo `entry` do livro: recuo pendente e o verbete na cor de destaque.
+
+## Variações
+
+### Escrever por extenso de novo em cada capítulo
+
+Uma tese cujos capítulos são lidos separadamente pode contar os primeiros usos por capítulo.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Todas as entradas, usadas ou não
+
+`onlyUsed: false` lista todas as entradas definidas, como exige uma nomenclatura que precisa estar completa.
+
+## Erros comuns
+
+- Um uso cujo id nenhuma entrada define imprime o id e gera um aviso `glossary`.
+- Um uso num título imprime a forma curta e não conta como primeiro uso, então o primeiro uso no texto continua saindo por extenso.
+- `:gls[palavras próprias]{id}` cria o link para a entrada, mas não conta como seu primeiro uso.

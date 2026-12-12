@@ -1,0 +1,70 @@
+---
+title: "Une thèse avec ses abréviations, symboles et glossaire"
+summary: "Un chapitre de thèse qui développe chaque sigle à son premier emploi puis imprime la liste des abréviations, celle des symboles et un glossaire paginé."
+plain: "Un chapitre d’une thèse de sciences. Chaque sigle est écrit une fois avec son sens, développé la première fois qu’il sert et repris au début dans une liste avec ses pages ; un glossaire ferme le livre."
+description: "Entrées de glossaire dans :::terms, emplois avec :gls, premiers emplois développés et listes :::glossary des abréviations, symboles et termes avec leurs pages."
+question: "Comment développer chaque sigle à son premier emploi et imprimer une liste des abréviations ?"
+aliases: ["glossaire", "liste des abréviations", "sigles", "nomenclature", "liste des symboles", "premier emploi"]
+---
+
+## Ce que vous allez composer
+
+Le chapitre de méthodes d’une thèse de biologie végétale, sur une page de 160 × 240 mm en Source Serif et Source Sans. Les pièces liminaires s’ouvrent sur une liste des abréviations et une liste des symboles. Le chapitre cite chaque sigle, terme et symbole par son id : « rayonnement photosynthétiquement actif (PAR) » la première fois et « PAR » ensuite. Un glossaire ferme le livre. Chaque entrée des listes porte les pages où le texte l’emploie, et aucun numéro de page n’est tapé à la main.
+
+## Préparation
+
+### 1 · Définir chaque entrée une fois, dans le Markdown
+
+Les entrées font partie du texte : elles vont donc dans le Markdown, dans un bloc `:::terms`, une table YAML indexée par id. Une entrée avec `short` et `long` est une abréviation, une entrée avec `symbol` un symbole et une entrée avec `term` un terme. Chacune peut avoir une `description`, une clé `sort` et des renvois `see` ou `seeAlso`. Le bloc n’imprime rien et peut se trouver n’importe où dans le livre.
+
+```md
+:::terms
+par:
+  short: PAR
+  long: rayonnement photosynthétiquement actif
+  description: La lumière entre 400 et 700 nm, la bande dont la feuille se sert pour fabriquer du sucre.
+lambda:
+  symbol: "*λ*"
+  description: Longueur d’onde
+  unit: nm
+:::
+```
+
+### 2 · Les citer dans le texte
+
+`:gls{par}` imprime la forme longue et la forme courte au premier emploi, puis la forme courte. `:Gls{…}` commence une phrase par une majuscule, `:glspl{led}` donne le pluriel « diodes électroluminescentes (LED) », et un symbole s’imprime tel quel : `:gls{A} = :gls{epsilon} :gls{c} :gls{l}`.
+
+### 3 · Dire comment se lisent les emplois et comment se composent les listes
+
+<Excerpt region="answer" />
+
+La configuration ne contient que la forme. `firstUse` compte les premiers emplois sur tout le livre et les développe en « longue (courte) ». La liste des symboles garde l’ordre des définitions et omet les pages.
+
+### 4 · Imprimer les listes à leur place
+
+`:::glossary{list=abbreviations}` et `:::glossary{list=symbols}` impriment les listes liminaires, et `:::glossary{list=main}` le glossaire de fin. Chaque entrée reçoit sa vedette en gras, sa forme longue et sa définition, et les pages où elle est employée.
+
+<Excerpt region="entry" />
+
+Les entrées prennent le style de paragraphe `entry` du livre : un retrait négatif et la vedette dans la couleur d’accent.
+
+## Variantes
+
+### Développer de nouveau dans chaque chapitre
+
+Une thèse dont les chapitres se lisent séparément peut compter les premiers emplois par chapitre.
+
+```diff
+-  firstUse: { scope: 'book', form: 'long-short' },
++  firstUse: { scope: 'chapter', form: 'long-short' },
+```
+
+### Toutes les entrées, employées ou non
+
+`onlyUsed: false` liste toutes les entrées définies, comme le demande une nomenclature qui doit être complète.
+
+## Erreurs fréquentes
+
+- Un emploi dont aucune entrée ne définit l’id imprime l’id et déclenche un avertissement `glossary`.
+- Un emploi dans un titre imprime la forme courte et ne compte pas comme premier emploi : le premier emploi dans le texte reste développé.
+- `:gls[mots à soi]{id}` renvoie à l’entrée mais ne compte pas comme son premier emploi.
