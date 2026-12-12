@@ -43,6 +43,23 @@ describe('PDF conformance targets', () => {
     expect(settledConformance({ conformance: ['pdfa-2b', 'pdfua-1'] }, 'pdfx4').pdfa?.id).toBe('pdfa-2b');
   });
 
+  it('reads PDF/UA-2 (#1995): with PDF/A-4 or alone, and back to PDF/UA-1 on an earlier PDF version', () => {
+    expect(pdfConformanceTargets(['pdfa-4', 'pdfua-2'])).toEqual({ pdfa: { id: 'pdfa-4', part: 4, level: '' }, pdfua: true, pdfua2: true });
+    expect(conformanceNeedsTags(pdfConformanceTargets(['pdfua-2']))).toBe(true);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-4', 'pdfua-2'] }, 'none')).toEqual([]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-4f', 'pdfua-2'] }, undefined)).toEqual([]);
+    expect(pdfConformanceIssues({ conformance: ['pdfua-2'] }, 'none')).toEqual([]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-2u', 'pdfua-2'] }, 'none')).toEqual([{ problem: 'pdfUa2WithEarlierPdfA', value: 'pdfua-2' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-1a', 'pdfua-2'] }, 'none')).toEqual([{ problem: 'pdfUa2WithEarlierPdfA', value: 'pdfua-2' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfua-2'] }, 'pdfx4')).toEqual([{ problem: 'pdfUa2WithPdfX', value: 'pdfua-2' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-4', 'pdfua-1', 'pdfua-2'] }, 'none')).toEqual([{ problem: 'twoPdfUa', value: 'pdfua-1' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfua-2'], accessible: false }, 'none')).toEqual([{ problem: 'untagged', value: 'pdfua-2' }]);
+    expect(settledConformance({ conformance: ['pdfa-4', 'pdfua-2'] }, 'none')).toEqual({ pdfa: { id: 'pdfa-4', part: 4, level: '' }, pdfua: true, pdfua2: true });
+    expect(settledConformance({ conformance: ['pdfa-3a', 'pdfua-2'] }, 'none')).toEqual({ pdfa: { id: 'pdfa-3a', part: 3, level: 'a' }, pdfua: true });
+    expect(settledConformance({ conformance: ['pdfa-4', 'pdfua-2'] }, 'pdfx4')).toEqual({ pdfua: true });
+    expect(settledConformance({ conformance: ['pdfa-4', 'pdfua-1', 'pdfua-2'] }, 'none').pdfua2).toBe(true);
+  });
+
   it('resolves and strips the settings', () => {
     expect(resolvePdfGenerationConfig({}).conformance).toEqual([]);
     expect(resolvePdfGenerationConfig({}).archive).toEqual({ onConflict: 'fix', attach: [] });

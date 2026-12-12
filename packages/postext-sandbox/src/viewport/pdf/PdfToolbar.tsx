@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, type FocusEventHandler } from 'react';
-import { ArrowRight, Download, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Download, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
 import {
@@ -18,6 +18,10 @@ interface PdfToolbarProps {
   /** Read the PDF back and set it against what a printer asks for. */
   onCheck: () => void;
   onPrint: () => void;
+  /** Show or hide the conformance report (#1996); left out when the PDF
+   *  declares no conformance target. */
+  onReport?: () => void;
+  reportOpen?: boolean;
   onTogglePin: () => void;
   canDownload: boolean;
   canPrint: boolean;
@@ -36,6 +40,8 @@ export const PdfToolbar = memo(function PdfToolbar({
   onDownload,
   onCheck,
   onPrint,
+  onReport,
+  reportOpen,
   onTogglePin,
   canDownload,
   canPrint,
@@ -110,6 +116,15 @@ export const PdfToolbar = memo(function PdfToolbar({
         onClick={onCheck}
         disabled={!canDownload}
       />
+      {onReport && (
+        <ToolbarButton
+          icon={<BadgeCheck size={16} aria-hidden="true" />}
+          label={labels.pdfReport}
+          onClick={onReport}
+          disabled={generating}
+          active={!!reportOpen}
+        />
+      )}
       <ToolbarButton
         icon={<Download size={16} aria-hidden="true" />}
         label={labels.pdfDownload}

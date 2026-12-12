@@ -489,6 +489,7 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4（PDF 2.0）。レベルの区別はありません。</td><td>なし</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>ファイルを添付したPDF/A-4。</td><td>任意（関連ファイルとして）</td></tr>
     <tr><td><code>pdfua-1</code></td><td>PDF/UA-1：支援技術向けのタグ付け。PDF 1.7までなので、パート1・2・3と組み合わせます。</td><td>—</td></tr>
+    <tr><td><code>pdfua-2</code></td><td>PDF/UA-2（PDF 2.0）：同じタグ付けを PDF 2.0 の形で書きます。パート4・4fと組み合わせるか、単独で使います。</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -507,6 +508,8 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 - PDF/Aの目標が2つあれば、最初のものを採ります。
 - PDF/A-4と`pdfua-1`、またはPDF/A-4とPDF/X規格：PDF/A-4を外します。これらの規格はより古いPDFのバージョンに基づくためです。
 - レベル`a`または`pdfua-1`と`accessible: false`：それでもファイルにタグを付けます。
+- `pdfua-2`とパート1・2・3、またはPDF/X規格：これらはより古いPDFバージョンなので、ファイルはPDF/UA-1としてタグ付けされます。
+- `pdfua-1`と`pdfua-2`の両方：PDF/UA-2を残します。
 - 添付を受け付けないパートでの`archive.attach`：何も添付しません。
 
 **文書内の競合。** PDF/AはJavaScriptを禁じているため、フォームフィールドは書式と計算のスクリプトを失います。入力はそのままできますが、値の書式設定や合計は行われなくなります。書き出し側はこれを`pdfaFormScript`警告として報告します。`archive.onConflict: 'error'`の場合は、代わりに書き出しを止めて問題を1つずつ示します。
@@ -520,6 +523,23 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 - レベルaは`pdfa-2a`と同じくタグを付け、`pdfa-1a`は`pdfua-1`と組み合わせられます。
 
 `archive.onConflict: 'error'`の場合は何も統合しません。代わりに書き出しを止め、ファイルに含まれるもの（半透明の色、ソフトマスク付きの画像、描画モード）を示します。
+
+<strong>PDF/UA-2。</strong>postext 1.138から、`pdfua-2`でPDF 2.0向けのPDF/UA（ISO 14289-2）を書き出せます。単独でも、`pdfa-4`や`pdfa-4f`と併用もできます。
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
+```
+
+ファイルは`%PDF-2.0`で始まり、XMPに`pdfuaid:part 2`と記されます。構造ツリーはPDF/UA-1のファイルと次の点で異なります。
+- すべての要素が名前空間を示します。PDF 2.0の名前空間、またはPDF 2.0で外された型（`BlockQuote`、`Code`、`BibEntry`、`TOC`、`TOCI`、`Reference`）ではPDF 1.7の名前空間で、PDF/UA-2はこれをそのまま受け入れます。ツリーのルートは両方とMathMLの名前空間を列挙します。
+- メタデータの`title`と同じ最初の見出しは`Title`要素になります。
+- 脚注は`NoteType`付きの`FENote`（`Footnote`、`footnotes.placement: 'chapterEnd'`のときは`Endnote`）で、番号はその`Lbl`です。注と、それを引く各合印は`/Ref`で互いを指します。
+- 各`Formula`はMathMLを関連ファイルとして持ちます（`application/mathml+xml`、関係`Supplement`）。PDF/A-4はそれ自体がPDF/Aでない埋め込みファイルを受け入れないため、`pdfa-4`のファイルでは数式は`/Alt`だけを残し、`pdfa-4f`ではMathMLを持ちます。
+- リンク、しおり、名前付き宛先は指す要素に着地し（構造宛先、`/SD`）、目次の各項目は`/Ref`で行き先を示します。
+- ラベル付きのリストは`ListNumbering /None`を宣言しません。用語集は`Description`、タスクリストは`Unordered`のリストです。
+- 各フォームフィールドのウィジェットは`/Contents`を持ちます。
+
+`pdfua-1`を指定したファイルは従来どおりに書き出されます。
 
 **添付ファイル（PDF/A-3、PDF/A-4f）。** `archive.attach`には保存用の写しに添付するものを並べます。あとでファイルを作り直したり、データを再利用したりするためです。
 - `source`：各章のMarkdown。`Source`の関係で添付します。
@@ -552,7 +572,7 @@ const bytes = await renderToPdf(doc, {
 
 言語は`locale`から取られます。
 
-**検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。
+**検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。Sandboxでは、PDFタブの<strong>適合レポート</strong>が書き出したファイルの宣言と内容を示し、その本向けのこのコマンドと[veraPDFオンラインデモ](https://demo.verapdf.org/)へのリンクを表示します（[Sandbox：プレビュー](/ja/docs/sandbox-previews)を参照）。postext 1.138以降。
 
 ### 特色
 

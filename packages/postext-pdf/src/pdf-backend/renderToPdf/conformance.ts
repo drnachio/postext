@@ -24,8 +24,11 @@ export interface RenderConformance {
 const KEPT: Record<PdfConformanceProblem, string> = {
   unknown: 'it names no standard and is left out',
   twoPdfA: 'a file meets one PDF/A part: the first is kept',
-  pdfA4WithUa1: 'PDF/A-4 is PDF 2.0 and PDF/UA-1 at most PDF 1.7: PDF/A-4 is left out',
+  pdfA4WithUa1: 'PDF/A-4 is PDF 2.0 and PDF/UA-1 at most PDF 1.7: PDF/A-4 is left out (pdfua-2 declares both)',
   pdfA4WithPdfX: 'PDF/A-4 is PDF 2.0 and PDF/X an earlier version: PDF/A-4 is left out',
+  twoPdfUa: 'a file meets one PDF/UA part: PDF/UA-2 is kept',
+  pdfUa2WithEarlierPdfA: 'PDF/UA-2 is PDF 2.0 and this PDF/A part an earlier version: the file is tagged as PDF/UA-1',
+  pdfUa2WithPdfX: 'PDF/UA-2 is PDF 2.0 and PDF/X an earlier version: the file is tagged as PDF/UA-1',
   untagged: 'the file is tagged all the same',
   attachNotAllowed: 'this PDF/A part takes no attachments: none is attached',
 };
@@ -126,7 +129,8 @@ export function finishConformance(
 ): '1.4' | '2.0' | undefined {
   const { warn } = input;
   // PDF/UA alone is the tagged file's own packet; PDF/X alone, writePdfX's.
-  if (!c.targets.pdfa) return undefined;
+  // PDF/UA-2 alone is PDF 2.0 (#1995).
+  if (!c.targets.pdfa) return c.targets.pdfua2 ? '2.0' : undefined;
   // PDF/A-1 (#1994): no transparency is left (the pages are flushed).
   if (c.targets.pdfa.part === 1) {
     const fix = c.onConflict === 'fix';

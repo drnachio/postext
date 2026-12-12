@@ -12,6 +12,7 @@ import { renderMathSegment } from '../blockRender.js';
 import { paintLineHighlights, paintLineMarks, paintWarichu, paintRuby, paintKunten } from '../../text/annotations.js';
 import { linkFillHex, paintLinkUnderlines } from '../../text/linkStyle.js';
 import { type StructElem, tagContent } from '../../structure/tagging.js';
+import { formulaAttrs } from '../../structure/formulaAlt.js';
 import { drawVectorDrawing } from '../../vector/svgVector.js';
 import { inkScaleOperators } from '../../text/inkScale.js';
 import { paintSwatchSegmentPdf } from '../inlineIcon.js';
@@ -191,7 +192,7 @@ function paintLineRuns(
       if (seg.kind === 'math') {
         // An inline formula (#541): vector paths, as in the text, tagged
         // as a `Formula` with its TeX for alternate text.
-        if (elem) tagContent(ctx, elem.type === 'Formula' ? elem : elem.child('Formula', { alt: seg.mathRender?.tex ?? '' }));
+        if (elem) tagContent(ctx, elem.type === 'Formula' ? elem : elem.child('Formula', elem.tree.pdf2 ? formulaAttrs(seg.mathRender?.tex ?? '', false, elem.tree) : { alt: seg.mathRender?.tex ?? '' }));
         renderMathSegment(ctx, seg, x, line.baseline, color);
         x += seg.width;
         continue;

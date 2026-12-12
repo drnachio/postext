@@ -477,6 +477,7 @@ El PDF/A (ISO 19005) és la forma d'arxiu del PDF que demanen les oficines de te
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), sense nivells.</td><td>Cap</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 amb fitxers adjunts.</td><td>Qualsevol, com a fitxers associats</td></tr>
     <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: etiquetat per a les tecnologies d'assistència. No passa de PDF 1.7, de manera que fa parella amb les parts 1, 2 i 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-2</code></td><td>PDF/UA-2 (PDF 2.0): el mateix etiquetatge, tal com el llegeix PDF 2.0. Fa parella amb les parts 4 i 4f, o va sol.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -495,6 +496,8 @@ Les combinacions que cap fitxer no pot complir generen l'avís de configuració 
 - Amb dos objectius PDF/A, es queda el primer.
 - PDF/A-4 amb `pdfua-1` o amb una norma PDF/X: es deixa fora el PDF/A-4, perquè aquestes normes corresponen a versions anteriors del PDF.
 - Un nivell `a` o `pdfua-1` amb `accessible: false`: el fitxer s'etiqueta igualment.
+- `pdfua-2` amb la part 1, 2 o 3, o amb una norma PDF/X: el fitxer s'etiqueta com a PDF/UA-1, perquè són versions de PDF anteriors.
+- `pdfua-1` i `pdfua-2` alhora: es manté PDF/UA-2.
 - `archive.attach` amb una part que no admet adjunts: no s'adjunta res.
 
 **Conflictes al document.** El PDF/A prohibeix JavaScript, de manera que els camps de formulari perden els scripts de format i de càlcul: es poden continuar omplint, però els valors ja no es formaten ni se sumen. El generador ho notifica amb l'avís `pdfaFormScript`. Amb `archive.onConflict: 'error'`, en canvi, l'exportació s'atura i indica cada problema.
@@ -508,6 +511,23 @@ Les combinacions que cap fitxer no pot complir generen l'avís de configuració 
 - El nivell a etiqueta el fitxer igual que `pdfa-2a`, i `pdfa-1a` fa parella amb `pdfua-1`.
 
 Amb `archive.onConflict: 'error'` no s'aplana res. L'exportació s'atura i anomena el que conté el fitxer: pintura translúcida, una imatge amb màscara suau, un mode de fusió.
+
+**PDF/UA-2.** Des de postext 1.138, `pdfua-2` escriu la forma de PDF/UA per a PDF 2.0 (ISO 14289-2), sola o al costat de `pdfa-4` o `pdfa-4f`:
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
+```
+
+El fitxer comença per `%PDF-2.0` i el seu XMP diu `pdfuaid:part 2`. El seu arbre d'estructura es distingeix del d'un fitxer PDF/UA-1 en aquests punts:
+- Cada element anomena el seu espai de noms: el de PDF 2.0, o el de PDF 1.7 per als tipus que PDF 2.0 va deixar fora (`BlockQuote`, `Code`, `BibEntry`, `TOC`, `TOCI`, `Reference`), que PDF/UA-2 accepta tal com són. L'arrel de l'arbre enumera tots dos i l'espai de noms de MathML.
+- El primer encapçalament que diu el `title` de les metadades és un element `Title`.
+- Una nota al peu és un `FENote` amb el seu `NoteType` (`Footnote`, o `Endnote` amb `footnotes.placement: 'chapterEnd'`), i el seu número és el seu `Lbl`. La nota i cada crida que la cita s'apunten l'una a l'altra amb `/Ref`.
+- Cada `Formula` porta el seu MathML com a fitxer associat (`application/mathml+xml`, relació `Supplement`). PDF/A-4 no admet fitxers incrustats que no siguin també PDF/A, de manera que en un fitxer `pdfa-4` les fórmules conserven només el seu `/Alt`; `pdfa-4f` porta el MathML.
+- Els enllaços, els marcadors i les destinacions amb nom porten a l'element al qual apunten (una destinació d'estructura, `/SD`), i cada entrada de l'índex anomena la seva destinació amb `/Ref`.
+- Una llista amb etiquetes mai no declara `ListNumbering /None`: un glossari és una llista `Description` i una llista de tasques, `Unordered`.
+- El widget de cada camp de formulari porta `/Contents`.
+
+Un fitxer demanat com a `pdfua-1` s'escriu com abans.
 
 **Adjunts (PDF/A-3, PDF/A-4f).** `archive.attach` enumera el que porta la còpia d'arxiu, perquè es pugui reconstruir o se'n puguin reaprofitar les dades:
 - `source`: el Markdown dels capítols, adjuntat amb la relació `Source`.
@@ -540,7 +560,7 @@ La clau `article` d'un article de revista hi afegeix (consulta [Articles de revi
 
 La llengua surt de `locale`.
 
-**Validació.** veraPDF és el validador de referència. `postext pdf --validate` executa un `verapdf` local per a cada objectiu i informa de cada regla incomplerta (consulta [Línia d'ordres](/ca/docs/command-line#pdf)). Les proves de Postext validen amb ell cada objectiu, en totes les combinacions que es descriuen aquí.
+**Validació.** veraPDF és el validador de referència. `postext pdf --validate` executa un `verapdf` local per a cada objectiu i informa de cada regla incomplerta (consulta [Línia d'ordres](/ca/docs/command-line#pdf)). Les proves de Postext validen amb ell cada objectiu, en totes les combinacions que es descriuen aquí. Al Sandbox, l’**Informe de conformitat** de la pestanya PDF mostra el que declara i conté un fitxer exportat, amb aquesta ordre per al llibre i un enllaç a la [demo en línia de veraPDF](https://demo.verapdf.org/) (vegeu [Sandbox: les previsualitzacions](/ca/docs/sandbox-previews)). Des de postext 1.138.
 
 ### Tintes planes
 

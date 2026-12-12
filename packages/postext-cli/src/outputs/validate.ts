@@ -14,7 +14,7 @@ export function verapdfFlavours(gen: PdfGenerationConfig | undefined, pdfx: PdfX
   const t = settledConformance(gen, pdfx);
   const out: string[] = [];
   if (t.pdfa) out.push(`${t.pdfa.part}${t.pdfa.level}`);
-  if (t.pdfua) out.push('ua1');
+  if (t.pdfua) out.push(t.pdfua2 ? 'ua2' : 'ua1');
   return out;
 }
 

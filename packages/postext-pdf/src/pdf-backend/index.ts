@@ -227,6 +227,8 @@ export async function renderToPdf(
     pdfDoc.setModificationDate(date);
   }
 
+  // The title the front matter gives (a PDF/UA-2 file also tags the
+  // heading that reads it as `Title`).
   const metaTitle = metadataString(first.metadata?.title);
   const metaAuthor = metadataString(first.metadata?.author);
   if (metaTitle) pdfDoc.setTitle(metaTitle);
@@ -301,6 +303,9 @@ export async function renderToPdf(
         lang: languageTag(first.config),
         producer: 'postext-pdf',
         creatorTool: 'postext',
+        // PDF/UA-2 (#1995): PDF 2.0 tagging; the formulas' MathML goes in
+        // as associated files unless PDF/A-4 (no attachments) is declared.
+        ...(conformance.targets.pdfua2 ? { pdf2: true, mathml: conformance.targets.pdfa?.id !== 'pdfa-4' } : {}),
         // Vertical text: the document's layout reads top to bottom, lines
         // right to left (`WritingMode /TbRl`, inherited by every element).
         ...(first.config.layout.writingMode === 'vertical-rl' ? { writingMode: 'TbRl' as const } : {}),
@@ -322,6 +327,7 @@ export async function renderToPdf(
   // Contents links carry book-absolute page indices; the registry maps them
   // onto the PDF's pages from the first document's offset.
   const linkRegistry = new LinkRegistry(first.pageIndexOffset ?? 0);
+  if (tree) linkRegistry.tree = tree;
   // Form fields (#1445): interactive in a screen PDF; a print standard
   // allows none, there the values are painted as text.
   const forms = pdfx ? undefined : new FormFieldRegistry();
@@ -345,7 +351,7 @@ export async function renderToPdf(
       linkRegistry,
       ...(forms ? { forms } : {}),
       fieldNumbers,
-      structure: tree ? new StructureFlow(tree) : undefined,
+      structure: tree ? new StructureFlow(tree, tree.pdf2 ? { endnotes: doc.config.footnotes?.placement === 'chapterEnd', ...(metaTitle?.trim() ? { title: metaTitle } : {}) } : {}) : undefined,
     };
     linkRegistry.documentIndex = documentIndex;
     for (const page of doc.pages) {
@@ -379,7 +385,7 @@ export async function renderToPdf(
   }
 
   if (settings.outlines) {
-    addOutlines(pdfDoc, docs);
+    addOutlines(pdfDoc, docs, tree);
   }
 
   addPageLabels(pdfDoc, docs);

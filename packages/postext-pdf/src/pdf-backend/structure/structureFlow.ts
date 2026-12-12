@@ -27,7 +27,7 @@
  * through {@link readFloat}, which moves them to where they are read.
  */
 
-import { formulaAlt } from './formulaAlt.js';
+import { formulaAttrs } from './formulaAlt.js';
 import { taskBoxText } from 'postext';
 import type { VDTBlock } from 'postext';
 import type { StructAttrs, StructElem, StructTree, StructType } from './tagging.js';
@@ -98,7 +98,12 @@ export class StructureFlow {
   /** Set while a float is painted: its blocks are not part of the flow. */
   private floating = false;
 
-  constructor(readonly tree: StructTree) {}
+  /** `endnotes`: the document's notes stand after its last block
+   *  (`footnotes.placement: 'chapterEnd'`), `FENote`s of type `Endnote` in
+   *  a PDF/UA-2 file. `title`: the document's title as the front matter
+   *  gives it; in a PDF/UA-2 file the first heading that reads it is the
+   *  `Title` (#1995). */
+  constructor(readonly tree: StructTree, private readonly options: { endnotes?: boolean; title?: string } = {}) {}
 
   /** The `Div` of a box — top-level `containerId`, then the nested boxes of
    *  `path` inside it — created on first use. */
@@ -141,7 +146,17 @@ export class StructureFlow {
 
   /** A heading element under `parent`, its level clamped so it is at most
    *  one below the heading read before it. */
-  private heading(parent: StructElem, level: number): StructElem {
+  private heading(parent: StructElem, level: number, text?: string): StructElem {
+    // PDF/UA-2: the first heading reading the document's title is its
+    // `Title`, and counts as level 1 for the headings after it.
+    if (this.tree.pdf2 && level === 1 && text !== undefined && this.options.title !== undefined && !this.tree.titled
+      && normalTitle(text) === normalTitle(this.options.title)) {
+      this.tree.titled = true;
+      this.lastHeadingLevel = 1;
+      const elem = parent.child('Title');
+      this.headingLevels.set(elem, 1);
+      return elem;
+    }
     const clamped = Math.max(this.headingFloor, Math.min(6, level, this.lastHeadingLevel + 1));
     this.lastHeadingLevel = clamped;
     const elem = parent.child(HEADING[clamped - 1]!);
@@ -174,7 +189,7 @@ export class StructureFlow {
     } else {
       switch (block.type) {
         case 'heading':
-          elem = this.heading(parent, block.headingLevel ?? 1);
+          elem = this.heading(parent, block.headingLevel ?? 1, block.sourceTitle ?? block.lines.map((l) => l.text).join(' '));
           break;
         case 'listItem':
           elem = this.listItem(block, parent);
@@ -183,7 +198,7 @@ export class StructureFlow {
           elem = parent.child('BlockQuote').child('P');
           break;
         case 'mathDisplay':
-          elem = parent.child('Formula', { alt: formulaAlt(block.mathRender?.tex ?? block.tex ?? '', true) });
+          elem = parent.child('Formula', formulaAttrs(block.mathRender?.tex ?? block.tex ?? '', true, this.tree));
           break;
         case 'callout':
           elem = this.calloutTitle(block, parent);
@@ -197,7 +212,7 @@ export class StructureFlow {
         default:
           // A bibliography entry (#269): a paragraph holding a `BibEntry`.
           elem = block.footnoteNote !== undefined
-            ? parent.child('Note', { id: `note-${block.footnoteNote}` })
+            ? this.footnoteElem(parent, block.footnoteNote)
             : block.bibEntry !== undefined
               ? parent.child('P').child('BibEntry')
               : block.glossEntry !== undefined
@@ -208,6 +223,14 @@ export class StructureFlow {
     this.byId.set(key, elem);
     this.record(block, elem);
     return elem;
+  }
+
+  /** A note: `Note` (PDF/UA-1), `FENote` with its `NoteType` in a PDF/UA-2
+   *  file (#1995). */
+  private footnoteElem(parent: StructElem, id: string): StructElem {
+    if (!this.tree.pdf2) return parent.child('Note', { id: `note-${id}` });
+    const noteType = this.options.endnotes ? 'Endnote' : 'Footnote';
+    return parent.child('FENote', { id: `note-${id}`, attributes: [{ owner: 'FENote', entries: { NoteType: noteType } }] });
   }
 
   /** The `Lbl` of a list item's bullet / number (or of a contents row's
@@ -228,7 +251,9 @@ export class StructureFlow {
     }
     if (!top || top.depth < depth) {
       const listParent = top?.lastBody ?? parent;
-      const numbering = block.listKind === 'ordered' ? 'Decimal' : block.listKind === 'task' ? 'None' : 'Disc';
+      // PDF/UA-2 allows no `None` on a list with labels: a task list's
+      // boxes are its items' marks (#1995).
+      const numbering = block.listKind === 'ordered' ? 'Decimal' : block.listKind === 'task' ? (this.tree.pdf2 ? 'Unordered' : 'None') : 'Disc';
       const list = listParent.child('L', { attributes: [{ owner: 'List', entries: { ListNumbering: numbering } }] });
       top = { depth, kind: block.listKind, list };
       this.lists.push(top);
@@ -246,7 +271,9 @@ export class StructureFlow {
    *  make, its headword the `Lbl` (the renderer reads the headword's words
    *  in it, see `GlossTags`), the rest the `LBody` returned. */
   private glossItem(parent: StructElem): StructElem {
-    this.glossList ??= parent.child('L', { attributes: [{ owner: 'List', entries: { ListNumbering: 'None' } }] });
+    // A glossary is a description list (PDF 2.0 `Description`); PDF/UA-2
+    // allows no `None` on a list with labels (#1995).
+    this.glossList ??= parent.child('L', { attributes: [{ owner: 'List', entries: { ListNumbering: this.tree.pdf2 ? 'Description' : 'None' } }] });
     const item = this.glossList.child('LI');
     item.child('Lbl');
     return item.child('LBody');
@@ -555,4 +582,9 @@ export class StructureFlow {
     }
     return undefined;
   }
+}
+
+/** A title compared as read: spaces folded, case ignored. */
+function normalTitle(s: string): string {
+  return s.replace(/\s+/g, ' ').trim().toLowerCase();
 }

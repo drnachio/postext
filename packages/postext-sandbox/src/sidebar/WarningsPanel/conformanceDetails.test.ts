@@ -12,6 +12,9 @@ describe('conformance warnings', () => {
     expect(detail).toBe(`pdfGeneration.conformance — ${DEFAULT_LABELS.warningsPdfConformanceA4WithUaDetail}`);
     const unknown = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfa-9', used: '', suggestion: 'unknown' }, DEFAULT_LABELS);
     expect(unknown).toContain('"pdfa-9"');
+    // #1995: PDF/UA-2 on an earlier PDF version.
+    const ua2 = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfua-2', used: 'pdfua-1', suggestion: 'pdfUa2WithEarlierPdfA' }, DEFAULT_LABELS);
+    expect(ua2).toBe(`pdfGeneration.conformance — ${DEFAULT_LABELS.warningsPdfConformanceUa2WithEarlierPdfADetail}`);
   });
   it('turns a PDF/A writer warning into a Checks entry, once per kind', () => {
     const w = pdfArchiveWarning({ kind: 'pdfaFormScript', count: 3, message: '' }, true);

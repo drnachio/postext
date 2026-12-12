@@ -518,7 +518,7 @@ interface PdfGenerationConfig {
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>生成符合 PDF/UA-1 标准的带标签无障碍 PDF：构建严格按阅读顺序排列的逻辑结构树（涵盖不跳级的标题、段落、列表、块引用、标注框、带表头的表格、附替代文本与题注的插图、数学公式以及可点击的交叉引用链接；<code>:::toc</code> 会生成 <code>TOC</code> 容器，每条目录为 <code>TOCI</code>，其中编号标为 <code>Lbl</code>，标题与页码标为包含链接的 <code>Reference</code>）；写入文档标题、顶层 <code>locale</code> 语言及 XMP 中的 PDF/UA 标识；同时将页面背景、装饰线、基线网格、页眉页脚、裁切线、跨页重复的表头以及跨框拆分的标注框重复标题与续页标记全部标为 artifact，使读屏软件准确跳过装饰元素。若插图未填 <code>altText</code>，将依次回退使用题注与标签文本。浮动图表的朗读顺序紧随首次引用它的文字或 <code>::resource</code> 所在行之后；浮动框紧随其起始行之后，即便该浮动体实际排在后续页面上亦如此；被浮动体打断并续排的列表或目录仍保持为单一完整结构节点，而浮动框或固定定位框（<code>placement: 'fixed'</code>）内部的列表也会被正确识别为列表。通常仅在无需额外结构信息的纯印刷母版中关闭此项。自postext 1.136起，<code>:::glossary</code>标为<code>L</code>，词头标为<code>Lbl</code>；缩写的短形式标为<code>Span</code>，其<code>/E</code>存放展开形式（见[术语表与缩略语](/zh/docs/document-format-glossary)）。</td>
+      <td>生成符合 PDF/UA-1 标准的带标签无障碍 PDF：构建严格按阅读顺序排列的逻辑结构树（涵盖不跳级的标题、段落、列表、块引用、标注框、带表头的表格、附替代文本与题注的插图、数学公式以及可点击的交叉引用链接；<code>:::toc</code> 会生成 <code>TOC</code> 容器，每条目录为 <code>TOCI</code>，其中编号标为 <code>Lbl</code>，标题与页码标为包含链接的 <code>Reference</code>）；写入文档标题、顶层 <code>locale</code> 语言及 XMP 中的 PDF/UA 标识；同时将页面背景、装饰线、基线网格、页眉页脚、裁切线、跨页重复的表头以及跨框拆分的标注框重复标题与续页标记全部标为 artifact，使读屏软件准确跳过装饰元素。若插图未填 <code>altText</code>，将依次回退使用题注与标签文本。浮动图表的朗读顺序紧随首次引用它的文字或 <code>::resource</code> 所在行之后；浮动框紧随其起始行之后，即便该浮动体实际排在后续页面上亦如此；被浮动体打断并续排的列表或目录仍保持为单一完整结构节点，而浮动框或固定定位框（<code>placement: 'fixed'</code>）内部的列表也会被正确识别为列表。通常仅在无需额外结构信息的纯印刷母版中关闭此项。自postext 1.136起，<code>:::glossary</code>标为<code>L</code>，词头标为<code>Lbl</code>；缩写的短形式标为<code>Span</code>，其<code>/E</code>存放展开形式（见[术语表与缩略语](/zh/docs/document-format-glossary)）。自postext 1.138起，<code>conformance</code>中含<code>'pdfua-2'</code>时，结构树按PDF/UA-2（PDF 2.0）写出：结构命名空间、<code>Title</code>、<code>FENote</code>以及公式的MathML（见<a href="/zh/docs/configuration-pdf-output#归档pdfpdfa">归档PDF（PDF/A）</a>）。</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
@@ -536,7 +536,7 @@ interface PdfGenerationConfig {
       <td><code>conformance</code></td>
       <td><code>PdfConformance[]</code></td>
       <td><code>[]</code></td>
-      <td>文件声明符合的标准：一个 PDF/A 目标（<code>'pdfa-1b'</code>、<code>'pdfa-1a'</code>、<code>'pdfa-2b'</code>、<code>'pdfa-2u'</code>、<code>'pdfa-2a'</code>、<code>'pdfa-3b'</code>、<code>'pdfa-3u'</code>、<code>'pdfa-3a'</code>、<code>'pdfa-4'</code>、<code>'pdfa-4f'</code>）以及 <code>'pdfua-1'</code>。它们可以相互组合，也可以与 <code>print.standard</code> 组合，因此同一个文件可以同时是 PDF/X-4、PDF/A-2b 和 PDF/UA-1。即使关闭 <code>accessible</code>，<code>a</code> 级别和 <code>'pdfua-1'</code> 也会为文件添加标签。参见<a href="/zh/docs/configuration-pdf-output#归档pdfpdfa">归档PDF（PDF/A）</a>。</td>
+      <td>文件声明符合的标准：一个 PDF/A 目标（<code>'pdfa-1b'</code>、<code>'pdfa-1a'</code>、<code>'pdfa-2b'</code>、<code>'pdfa-2u'</code>、<code>'pdfa-2a'</code>、<code>'pdfa-3b'</code>、<code>'pdfa-3u'</code>、<code>'pdfa-3a'</code>、<code>'pdfa-4'</code>、<code>'pdfa-4f'</code>）以及 <code>'pdfua-1'</code>。它们可以相互组合，也可以与 <code>print.standard</code> 组合，因此同一个文件可以同时是 PDF/X-4、PDF/A-2b 和 PDF/UA-1。即使关闭 <code>accessible</code>，<code>a</code> 级别和 <code>'pdfua-1'</code> 也会为文件添加标签。参见<a href="/zh/docs/configuration-pdf-output#归档pdfpdfa">归档PDF（PDF/A）</a>。<code>'pdfua-2'</code>（postext 1.138）即PDF/UA-2，是PDF 2.0的形式，可单独使用，也可与<code>'pdfa-4'</code>或<code>'pdfa-4f'</code>同用。</td>
     </tr>
     <tr>
       <td><code>archive</code></td>

@@ -8,7 +8,7 @@ import type { PostextConfig } from 'postext';
 import { SandboxStoreContext } from '../../../context/SandboxContext.js';
 import { DEFAULT_LABELS } from '../../../types/defaultLabels.js';
 import { PdfGenerationSection } from './PdfGenerationSection.js';
-import { conformanceList, pdfA4Blocker, toggledAttachment, withConformance } from './PdfConformanceFields.js';
+import { conformanceList, pdfA4Blocker, pdfUa2Blocker, toggledAttachment, withConformance } from './PdfConformanceFields.js';
 
 function render(config: PostextConfig): string {
   const state = { config, resources: [], labels: DEFAULT_LABELS, locale: 'en', chapters: [], activeChapterId: null, markdown: '', selection: null };
@@ -22,6 +22,18 @@ describe('conformanceList', () => {
     expect(conformanceList('none', true)).toEqual(['pdfua-1']);
     expect(conformanceList('none', false)).toEqual([]);
     expect(conformanceList('pdfa-9', false)).toEqual([]);
+    // #1995: PDF/UA-2.
+    expect(conformanceList('pdfa-4', 2)).toEqual(['pdfa-4', 'pdfua-2']);
+    expect(conformanceList('none', 1)).toEqual(['pdfua-1']);
+  });
+});
+
+describe('pdfUa2Blocker', () => {
+  it('names what PDF/UA-2 cannot combine with', () => {
+    expect(pdfUa2Blocker(2, undefined)).toBe('pdfa');
+    expect(pdfUa2Blocker(undefined, 'pdfx4')).toBe('pdfx');
+    expect(pdfUa2Blocker(4, 'none')).toBeUndefined();
+    expect(pdfUa2Blocker(undefined, undefined)).toBeUndefined();
   });
 });
 
@@ -64,5 +76,8 @@ describe('PdfGenerationSection conformance groups', () => {
     const a1 = render({ pdfGeneration: { conformance: ['pdfa-1b'] } });
     expect(a1).toContain(DEFAULT_LABELS.pdfArchiveAttachHint);
     expect(a1).toContain('PDF/A-1b');
+    // #1995: PDF/UA-2 needs PDF 2.0.
+    expect(a2).toContain(DEFAULT_LABELS.pdfConformanceUa2Needs20);
+    expect(a4).not.toContain(DEFAULT_LABELS.pdfConformanceUa2Needs20);
   });
 });

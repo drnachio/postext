@@ -1,7 +1,7 @@
 // The segments of a line: maths, composed text, shaped and Japanese
 // segments, and renderSegments painting them in order
 // (#1276: split out of blockRender.ts).
-import { formulaAlt } from '../../structure/formulaAlt.js';
+import { formulaAttrs } from '../../structure/formulaAlt.js';
 import { type Color, pushGraphicsState, popGraphicsState, type PDFFont } from 'pdf-lib';
 import { type MathRender, type VDTLineSegment, segmentOrientation, type VDTLine, type VDTBlock, leaderRuleGeometry, isJapaneseLanguage } from 'postext';
 import { parseFontString } from '../../../fontString.js';
@@ -251,10 +251,15 @@ export function renderSegments(
     };
     beginActualTextSpan(ctx, actualLine, lineState);
   }
+  // PDF/UA-2 (#1995): the number a note opens with is the `Lbl` of its
+  // `FENote`.
+  const noteLabelAt = elem?.type === 'FENote' && line === block.lines[0] && !/-cont-\d+$/.test(block.id)
+    ? segments.findIndex((s) => s.kind === 'text')
+    : -1;
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
     if (xs) x = xs[i]!;
-    const textElem = langs ? textElemOf(i) : elem;
+    const textElem = i === noteLabelAt ? elem!.child('Lbl') : langs ? textElemOf(i) : elem;
     if (seg.kind === 'space') {
       // A space inside a reference label (#702) is read in its `Link`.
       const inGloss = gloss.space(segments[i + 1]);
@@ -289,7 +294,7 @@ export function renderSegments(
     if (seg.kind !== 'text' || seg.chip) uris.other();
     if (seg.kind === 'math') {
       if (elem) {
-        const formula = elem.type === 'Formula' ? elem : elem.child('Formula', { alt: formulaAlt(seg.mathRender?.tex ?? '', false) });
+        const formula = elem.type === 'Formula' ? elem : elem.child('Formula', formulaAttrs(seg.mathRender?.tex ?? '', false, elem.tree));
         tagContent(ctx, formula);
       }
       renderMathSegment(ctx, seg, x, baseline, blockColor);
@@ -348,6 +353,8 @@ export function renderSegments(
     // before its segment, which takes no advance.
     const side = seg.sideMarker?.runs[0];
     const link = side ? refRun.enter(seg, x + side.dx, textElem, target, -side.dx) : refRun.enter(seg, x, textElem, target, seg.width);
+    // PDF/UA-2 (#1995): a marker and its note refer to each other.
+    if (link && seg.footnoteId !== undefined && target) link.tree.cite(target, link);
     // A page number of the index links to its page.
     const pageElem = seg.pageLink !== undefined && elem && !link ? elem.child('Link') : undefined;
     // A ruby base is the `RB` of a `Ruby` whose `RT` holds its reading (#194).

@@ -23,11 +23,14 @@ describe('--pdfa and --pdfua', () => {
     // #1994: PDF/A-1.
     expect(cliConformance(['pdfa-2u', 'pdfua-1'], new Options({ pdfa: '1a' }))).toEqual(['pdfa-1a', 'pdfua-1']);
     expect(cliConformance(undefined, new Options({ pdfa: '1b' }))).toEqual(['pdfa-1b']);
+    // #1995: PDF/UA-2 in place of PDF/UA-1.
+    expect(cliConformance(['pdfa-4', 'pdfua-1'], new Options({ pdfua: '2' }))).toEqual(['pdfa-4', 'pdfua-2']);
+    expect(cliConformance(['pdfua-2'], new Options({ pdfua: 'none' }))).toEqual([]);
   });
 
   it('refuse other values', () => {
     expect(() => cliConformance(undefined, new Options({ pdfa: '1u' }))).toThrow(UsageError);
-    expect(() => cliConformance(undefined, new Options({ pdfua: '2' }))).toThrow(UsageError);
+    expect(() => cliConformance(undefined, new Options({ pdfua: '3' }))).toThrow(UsageError);
   });
 });
 
@@ -37,6 +40,9 @@ describe('--validate', () => {
     expect(verapdfFlavours({ conformance: ['pdfa-4', 'pdfua-1'] }, undefined)).toEqual(['ua1']);
     expect(verapdfFlavours({}, undefined)).toEqual([]);
     expect(verapdfFlavours({ conformance: ['pdfa-1a', 'pdfua-1'] }, undefined)).toEqual(['1a', 'ua1']);
+    expect(verapdfFlavours({ conformance: ['pdfa-4', 'pdfua-2'] }, undefined)).toEqual(['4', 'ua2']);
+    // PDF/UA-2 on PDF 1.7 is tagged as PDF/UA-1.
+    expect(verapdfFlavours({ conformance: ['pdfa-2u', 'pdfua-2'] }, undefined)).toEqual(['2u', 'ua1']);
   });
 
   it('reads the failed rules of a report', () => {

@@ -8,6 +8,8 @@ import {
 } from 'pdf-lib';
 import { blockLinesText, pageIsVertical, plainTitleText } from 'postext';
 import type { VDTBlock, VDTDocument } from 'postext';
+import type { StructTree } from './tagging.js';
+import { structGoTo } from './pdf2.js';
 
 interface OutlineEntry {
   title: string;
@@ -131,8 +133,11 @@ function countDescendants(node: TreeNode): number {
 /** Attach an `/Outlines` dictionary tree to the document so PDF readers can
  *  expose clickable bookmarks for every heading, jumping to the heading's
  *  page (and approximate Y position). Also sets `/PageMode /UseOutlines` so
- *  the outlines panel is open when the file is first displayed. */
-export function addOutlines(pdfDoc: PDFDocument, input: VDTDocument | VDTDocument[]): void {
+ *  the outlines panel is open when the file is first displayed. In a
+ *  PDF/UA-2 file (`tree.pdf2`, #1995) each entry also names the heading it
+ *  opens (a structure destination): the page's n-th heading for its n-th
+ *  entry. */
+export function addOutlines(pdfDoc: PDFDocument, input: VDTDocument | VDTDocument[], tree?: StructTree): void {
   const docs = Array.isArray(input) ? input : [input];
   const entries: OutlineEntry[] = [];
   let base = 0;
@@ -149,6 +154,14 @@ export function addOutlines(pdfDoc: PDFDocument, input: VDTDocument | VDTDocumen
   const scale = 72 / docs[0]!.config.page.dpi;
 
   const rootRef = context.nextRef();
+  // The place of each entry among the entries of its page.
+  const onPage = new Map<OutlineEntry, number>();
+  const perPage = new Map<number, number>();
+  for (const e of entries) {
+    const n = perPage.get(e.pageIndex) ?? 0;
+    onPage.set(e, n);
+    perPage.set(e.pageIndex, n + 1);
+  }
 
   const refMap = new Map<TreeNode, PDFRef>();
   function assignRefs(nodes: TreeNode[]) {
@@ -181,10 +194,11 @@ export function addOutlines(pdfDoc: PDFDocument, input: VDTDocument | VDTDocumen
 
     const childRefs = node.children.map((c) => refMap.get(c)!);
 
+    const elem = tree?.pdf2 && pdfPage ? tree.destinationElem(pdfPage, { heading: onPage.get(entry) ?? 0 }) : undefined;
     const dict = context.obj({
       Title: PDFHexString.fromText(entry.title),
       Parent: parentRef,
-      Dest: destArray,
+      ...(elem ? { A: structGoTo(context, destArray, elem.ref) } : { Dest: destArray }),
     });
     if (prevRef) dict.set(PDFName.of('Prev'), prevRef);
     if (nextRef) dict.set(PDFName.of('Next'), nextRef);

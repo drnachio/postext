@@ -75,7 +75,7 @@ export const PDF_OPTIONS: OptionSpec[] = [
   { name: 'color-space', kind: 'string', arg: 'rgb|cmyk|grayscale', help: 'Colour space of the PDF' },
   { name: 'pdfx', kind: 'string', arg: 'none|x1a|x4', help: 'PDF/X standard for print' },
   { name: 'pdfa', kind: 'string', arg: 'none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f', help: 'PDF/A archival standard (with --pdfx and --pdfua in one file)' },
-  { name: 'pdfua', kind: 'string', arg: 'none|1', help: 'Declare PDF/UA-1 (tags the file)' },
+  { name: 'pdfua', kind: 'string', arg: 'none|1|2', help: 'Declare PDF/UA-1, or PDF/UA-2 (PDF 2.0, with --pdfa 4 or 4f or none); tags the file' },
   { name: 'validate', kind: 'boolean', help: 'Check the PDF with veraPDF (a local `verapdf`) against its PDF/A and PDF/UA targets' },
   { name: 'profile', kind: 'string', arg: 'NAME|FILE', help: 'Output ICC profile: fogra39, fogra51, swop5, gracol2006… or an .icc file' },
   { name: 'die-line', kind: 'string', arg: 'page|none', help: 'The die line of die-cut pages, on its own plate (page, default) or left out (none)' },

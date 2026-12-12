@@ -3186,8 +3186,13 @@ Choosing a level: ask which repository or deposit rule applies. Thesis offices a
 form scripts (fields stay fillable). PDF/A-1 (`pdfa-1b`/`pdfa-1a`, ≥ 1.138, #1994) only when the deposit rule
 names part 1: PDF 1.4, no attachments, no transparency (translucent colours, PNG alpha and SVG opacity set over
 the paper with a `pdfaTransparency` warning; `onConflict: 'error'` refuses instead), so prefer 2b/2u otherwise
-and check pages where translucent paint lies over a picture. Front matter `description`, `keywords`, `publisher`, `rights` and
-`identifier` go into the XMP. CLI: `--pdfa 2u --pdfua 1 --validate`.
+and check pages where translucent paint lies over a picture. `'pdfua-2'` (≥ 1.138, #1995) is PDF/UA-2, PDF 2.0:
+alone or with `pdfa-4`/`pdfa-4f` (with parts 1-3 or PDF/X the file is tagged UA-1; with `pdfua-1` UA-2 wins). The tree
+gets PDF 2.0 namespaces (PDF 1.7 ones for BlockQuote/Code/TOC/TOCI/Reference/BibEntry), a `Title` for the first heading
+matching the front-matter title, footnotes as `FENote` + NoteType with `/Ref` to their markers, structure destinations
+(`/SD`) on links and bookmarks, and each Formula's MathML as an associated file (not with `pdfa-4`, which takes no
+non-PDF/A embedded file; `pdfa-4f` carries it). Front matter `description`, `keywords`, `publisher`, `rights` and
+`identifier` go into the XMP. CLI: `--pdfa 2u --pdfua 1 --validate`, `--pdfa 4 --pdfua 2`.
 `renderToPdf` takes each setting from its own options, else from the first document's `pdfGeneration`
 (`colorSpace` only while `forceColorSpace` is on), else the defaults (bookmarks, tagged, RGB).
 

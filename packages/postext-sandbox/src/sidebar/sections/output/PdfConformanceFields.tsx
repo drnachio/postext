@@ -2,8 +2,8 @@
 
 // The standards the PDF declares (`pdfGeneration.conformance`, #1962) and
 // what an archive copy does and carries (`pdfGeneration.archive`): a PDF/A
-// part and level, PDF/UA-1, the answer to a conflict and the attached
-// files. Choices that cannot combine are greyed out with the reason.
+// part and level, PDF/UA-1 or PDF/UA-2 (#1995), the answer to a conflict
+// and the attached files. Choices that cannot combine are greyed out with the reason.
 
 import {
   PDF_CONFORMANCE_TARGETS,
@@ -42,11 +42,19 @@ export function withConformance(
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
-/** The conformance list for a PDF/A choice (`'none'` or a target) and
- *  PDF/UA-1: the PDF/A target first. */
-export function conformanceList(pdfa: string, ua: boolean): PdfConformance[] {
+/** The conformance list for a PDF/A choice (`'none'` or a target) and a
+ *  PDF/UA part (`true` is part 1; `false` none): the PDF/A target first. */
+export function conformanceList(pdfa: string, ua: boolean | 1 | 2): PdfConformance[] {
   const t = pdfATarget(pdfa);
-  return [...(t ? [t.id] : []), ...(ua ? (['pdfua-1'] as const) : [])];
+  const part = ua === true ? 1 : ua;
+  return [...(t ? [t.id] : []), ...(part ? ([`pdfua-${part}`] as const) : [])];
+}
+
+/** Why PDF/UA-2 cannot be chosen: a PDF/A part before 4, or a PDF/X
+ *  standard (older PDF versions than 2.0); undefined when it can. */
+export function pdfUa2Blocker(pdfaPart: number | undefined, pdfx: PdfXStandard | undefined): 'pdfa' | 'pdfx' | undefined {
+  if (pdfaPart !== undefined && pdfaPart < 4) return 'pdfa';
+  return pdfx && pdfx !== 'none' ? 'pdfx' : undefined;
 }
 
 /** `attach` with `kind` added or taken out, in the order the settings
@@ -87,19 +95,30 @@ export function PdfConformanceFields({ raw, pdfx, onChange }: PdfConformanceFiel
   const targets = pdfConformanceTargets(raw?.conformance);
   const pdfa = targets.pdfa?.id ?? 'none';
   const archive = resolvePdfArchiveConfig(raw?.archive);
-  const blocker = pdfA4Blocker(targets.pdfua, pdfx);
+  const ua1 = targets.pdfua && !targets.pdfua2;
+  const ua2 = !!targets.pdfua2;
+  const blocker = pdfA4Blocker(ua1, pdfx);
   const blockedText = blocker === 'ua' ? labels.pdfConformanceA4WithUa : labels.pdfConformanceA4WithPdfX;
   const attachable = pdfAAllowsAttachments(targets.pdfa);
   const uaBlocked = targets.pdfa?.part === 4;
+  const ua2Blocked = pdfUa2Blocker(targets.pdfa?.part, pdfx) !== undefined;
 
   const setConformance = (list: PdfConformance[]) => onChange(withConformance(raw, list, raw?.archive));
   const setArchive = (next: PdfArchiveConfig) => onChange(withConformance(raw, raw?.conformance, next));
 
   const pdfaOptions = [
     { value: 'none', label: labels.pdfConformanceNone, description: labels.pdfConformanceNoneDescription },
-    ...PDF_CONFORMANCE_TARGETS.filter((id) => id !== 'pdfua-1').map((id) => {
-      const blocked = pdfATarget(id)?.part === 4 && blocker !== undefined && id !== pdfa;
-      return { value: id, label: targetName(id), description: blocked ? blockedText : targetDescription(id, labels), disabled: blocked };
+    ...PDF_CONFORMANCE_TARGETS.filter((id) => id !== 'pdfua-1' && id !== 'pdfua-2').map((id) => {
+      const part = pdfATarget(id)?.part ?? 0;
+      const blocked = part === 4 && blocker !== undefined && id !== pdfa;
+      // PDF/UA-2 is PDF 2.0: parts 1 to 3 are older.
+      const blockedByUa2 = part < 4 && ua2 && id !== pdfa;
+      return {
+        value: id,
+        label: targetName(id),
+        description: blocked ? blockedText : blockedByUa2 ? labels.pdfConformanceWithUa2 : targetDescription(id, labels),
+        disabled: blocked || blockedByUa2,
+      };
     }),
   ];
   const attachLabels: Record<PdfArchiveAttachment, string> = {
@@ -115,20 +134,30 @@ export function PdfConformanceFields({ raw, pdfx, onChange }: PdfConformanceFiel
           label={labels.pdfConformancePdfA}
           value={pdfa}
           options={pdfaOptions}
-          onChange={(v) => setConformance(conformanceList(v, targets.pdfua))}
+          onChange={(v) => setConformance(conformanceList(v, ua2 ? 2 : ua1))}
           tooltip={labels.pdfConformancePdfATooltip}
           isDefault={pdfa === 'none'}
-          onReset={() => setConformance(conformanceList('none', targets.pdfua))}
+          onReset={() => setConformance(conformanceList('none', ua2 ? 2 : ua1))}
         />
         <ToggleSwitch
           label={labels.pdfConformanceUa}
-          checked={targets.pdfua}
-          onChange={(on) => setConformance(conformanceList(pdfa, on))}
+          checked={ua1}
+          onChange={(on) => setConformance(conformanceList(pdfa, on ? 1 : false))}
           tooltip={labels.pdfConformanceUaTooltip}
-          isDefault={!targets.pdfua}
-          onReset={() => setConformance(conformanceList(pdfa, false))}
-          disabled={uaBlocked && !targets.pdfua}
+          isDefault={!ua1}
+          onReset={() => setConformance(conformanceList(pdfa, ua2 ? 2 : false))}
+          disabled={uaBlocked && !ua1}
           hint={uaBlocked ? labels.pdfConformanceUaWithA4 : undefined}
+        />
+        <ToggleSwitch
+          label={labels.pdfConformanceUa2}
+          checked={ua2}
+          onChange={(on) => setConformance(conformanceList(pdfa, on ? 2 : false))}
+          tooltip={labels.pdfConformanceUa2Tooltip}
+          isDefault={!ua2}
+          onReset={() => setConformance(conformanceList(pdfa, ua1))}
+          disabled={ua2Blocked && !ua2}
+          hint={ua2Blocked ? labels.pdfConformanceUa2Needs20 : undefined}
         />
       </FieldGroup>
       <FieldGroup title={labels.pdfArchive} description={attachable ? labels.pdfArchiveDescription : `${labels.pdfArchiveDescription} ${labels.pdfArchiveAttachHint}`}>

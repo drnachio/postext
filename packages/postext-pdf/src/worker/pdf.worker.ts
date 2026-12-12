@@ -12,6 +12,7 @@ import { renderToPdf } from '../pdf-backend/index.js';
 import { declaredFontFile } from '../fontCache.js';
 import type { PdfRequestMessage, PdfResponseMessage } from './protocol.js';
 import { inspectPrintPdf } from '../print/inspectPdf.js';
+import { readArchiveReport } from '../archive/report.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
 
@@ -92,6 +93,14 @@ ctx.addEventListener('message', async (event: MessageEvent<PdfRequestMessage>) =
       } catch (err) {
         // A file that cannot be read back is still the file: no report.
         post({ kind: 'inspected', id: msg.id, message: err instanceof Error ? err.message : String(err) });
+      }
+      return;
+    }
+    case 'readArchive': {
+      try {
+        post({ kind: 'archiveRead', id: msg.id, report: await readArchiveReport(msg.bytes) });
+      } catch (err) {
+        post({ kind: 'archiveRead', id: msg.id, message: err instanceof Error ? err.message : String(err) });
       }
       return;
     }

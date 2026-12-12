@@ -259,8 +259,10 @@ export function writeConformance(pdfDoc: PDFDocument, opts: ConformanceOptions):
     date,
     documentId: uuid(idBytes),
     ...(pdfa ? { pdfa: { part: pdfa.part, level: pdfa.level } } : {}),
-    // PDF/UA-1 is PDF 1.7 at most: a tagged PDF/A-4 file claims no part of it.
-    pdfua: opts.tagged && pdfa?.part !== 4,
+    // PDF/UA-1 is PDF 1.7 at most: a tagged PDF/A-4 file claims no part of
+    // it, unless it is PDF/UA-2 (#1995).
+    pdfua: opts.tagged && (pdfa?.part !== 4 || !!targets.pdfua2),
+    ...(opts.tagged && targets.pdfua2 ? { pdfua2: true } : {}),
     ...(opts.pdfx ? { pdfx: opts.pdfx, trapped: true } : {}),
   });
   const metadata = context.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' });
@@ -269,7 +271,8 @@ export function writeConformance(pdfDoc: PDFDocument, opts: ConformanceOptions):
 }
 
 /** The header a target asks for, or undefined to keep what the writer
- *  sets: PDF 2.0 for part 4, PDF 1.4 for part 1 (#1994). */
+ *  sets: PDF 2.0 for part 4 and PDF/UA-2 (#1995), PDF 1.4 for part 1
+ *  (#1994). */
 export function conformanceHeader(targets: PdfConformanceTargets): '1.4' | '2.0' | undefined {
-  return targets.pdfa?.part === 4 ? '2.0' : targets.pdfa?.part === 1 ? '1.4' : undefined;
+  return targets.pdfa?.part === 4 || targets.pdfua2 ? '2.0' : targets.pdfa?.part === 1 ? '1.4' : undefined;
 }

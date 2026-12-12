@@ -491,6 +491,7 @@ PDF/A (ISO 19005) est la forme d’archivage du PDF que demandent les services d
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), sans niveaux.</td><td>Aucune</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 avec fichiers joints.</td><td>Toutes, comme fichiers associés</td></tr>
     <tr><td><code>pdfua-1</code></td><td>PDF/UA-1 : balisage pour les technologies d’assistance. Il s’en tient à PDF 1.7, et va donc avec les parties 1, 2 et 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-2</code></td><td>PDF/UA-2 (PDF 2.0) : le même balisage, tel que PDF 2.0 le lit. Il va avec les parties 4 et 4f, ou seul.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -509,6 +510,8 @@ Les combinaisons qu’aucun fichier ne peut respecter déclenchent l’avertisse
 - Avec deux cibles PDF/A, la première est conservée.
 - PDF/A-4 avec `pdfua-1` ou avec une norme PDF/X : PDF/A-4 est écarté, car ces normes reposent sur des versions antérieures de PDF.
 - Un niveau `a` ou `pdfua-1` avec `accessible: false` : le fichier est balisé malgré tout.
+- `pdfua-2` avec la partie 1, 2 ou 3, ou avec une norme PDF/X : le fichier est balisé en PDF/UA-1, car ce sont des versions de PDF plus anciennes.
+- `pdfua-1` et `pdfua-2` ensemble : PDF/UA-2 est gardé.
 - `archive.attach` avec une partie qui n’accepte pas de pièces jointes : rien n’est joint.
 
 **Conflits dans le document.** PDF/A interdit JavaScript : les champs de formulaire perdent leurs scripts de mise en forme et de calcul. Ils restent remplissables, mais leurs valeurs ne sont plus mises en forme ni additionnées. Le générateur le signale par un avertissement `pdfaFormScript`. Avec `archive.onConflict: 'error'`, l’export s’arrête à la place et nomme chaque problème.
@@ -522,6 +525,23 @@ Les combinaisons qu’aucun fichier ne peut respecter déclenchent l’avertisse
 - Le niveau a balise le fichier comme `pdfa-2a`, et `pdfa-1a` va avec `pdfua-1`.
 
 Avec `archive.onConflict: 'error'`, rien n’est aplati. L’export s’arrête et nomme ce que contient le fichier : peinture translucide, image avec masque progressif, mode de fusion.
+
+**PDF/UA-2.** Depuis postext 1.138, `pdfua-2` écrit la forme de PDF/UA pour PDF 2.0 (ISO 14289-2), seule ou à côté de `pdfa-4` ou `pdfa-4f` :
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
+```
+
+Le fichier commence par `%PDF-2.0` et son XMP indique `pdfuaid:part 2`. Son arbre de structure diffère de celui d’un fichier PDF/UA-1 sur ces points :
+- Chaque élément nomme son espace de noms : celui de PDF 2.0, ou celui de PDF 1.7 pour les types que PDF 2.0 a abandonnés (`BlockQuote`, `Code`, `BibEntry`, `TOC`, `TOCI`, `Reference`), que PDF/UA-2 accepte tels quels. La racine de l’arbre les liste tous les deux, avec l’espace de noms de MathML.
+- Le premier titre qui reprend le `title` des métadonnées est un élément `Title`.
+- Une note de bas de page est un `FENote` avec son `NoteType` (`Footnote`, ou `Endnote` avec `footnotes.placement: 'chapterEnd'`), et son numéro est son `Lbl`. La note et chaque appel qui la cite pointent l’un vers l’autre par `/Ref`.
+- Chaque `Formula` porte son MathML en fichier associé (`application/mathml+xml`, relation `Supplement`). PDF/A-4 n’accepte aucun fichier incorporé qui ne soit pas lui-même PDF/A ; dans un fichier `pdfa-4`, les formules gardent donc leur seul `/Alt`, et `pdfa-4f` porte le MathML.
+- Les liens, les signets et les destinations nommées mènent à l’élément visé (une destination de structure, `/SD`), et chaque entrée de la table des matières nomme sa cible par `/Ref`.
+- Une liste à étiquettes ne déclare jamais `ListNumbering /None` : un glossaire est une liste `Description`, une liste de tâches `Unordered`.
+- Le widget de chaque champ de formulaire porte `/Contents`.
+
+Un fichier demandé en `pdfua-1` est écrit comme avant.
 
 **Pièces jointes (PDF/A-3, PDF/A-4f).** `archive.attach` énumère ce que porte la copie d’archive, pour qu’on puisse la reconstruire ou en réutiliser les données :
 - `source` : le Markdown des chapitres, joint avec la relation `Source`.
@@ -554,7 +574,7 @@ La clé `article` d’un article de revue complète ces champs (voir [Articles d
 
 La langue vient de `locale`.
 
-**Validation.** veraPDF est le validateur de référence. `postext pdf --validate` lance un `verapdf` local sur chaque cible et signale chaque règle non respectée (voir [Ligne de commande](/fr/docs/command-line#pdf)). Les tests de Postext vérifient chaque cible avec lui, dans toutes les combinaisons décrites ici.
+**Validation.** veraPDF est le validateur de référence. `postext pdf --validate` lance un `verapdf` local sur chaque cible et signale chaque règle non respectée (voir [Ligne de commande](/fr/docs/command-line#pdf)). Les tests de Postext vérifient chaque cible avec lui, dans toutes les combinaisons décrites ici. Dans le Sandbox, le **Rapport de conformité** de l’onglet PDF montre ce qu’un fichier exporté déclare et contient, avec cette commande pour le livre et un lien vers la [démo en ligne de veraPDF](https://demo.verapdf.org/) (voir [Sandbox : les aperçus](/fr/docs/sandbox-previews)). Depuis postext 1.138.
 
 ### Tons directs
 

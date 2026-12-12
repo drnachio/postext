@@ -13,9 +13,11 @@ import { sourceBase } from 'postext/shaping';
 import { rasterizeSvgWithDom, type SvgRasterizer } from '../pdf-backend/blocks/renderResourceBlock.js';
 import type { PdfRequestMessage, PdfResponseMessage } from './protocol.js';
 import type { PrintPdfReport } from '../print/inspectPdf.js';
+import type { PdfArchiveReport } from '../archive/report.js';
 import { cdnWorkerEntryUrl } from './entryUrl.js';
 
 export type { PrintPdfReport, PrintPdfFont, PrintPdfRgbUse } from '../print/inspectPdf.js';
+export type { PdfArchiveReport, PdfArchiveAttachment } from '../archive/report.js';
 
 export type {
   PdfWarning,
@@ -54,6 +56,10 @@ export interface PdfWorkerHandle {
    *  fonts, inks, PDF/X); undefined when it cannot be read. The bytes are
    *  copied, so the caller keeps its own. */
   inspect(bytes: Uint8Array): Promise<PrintPdfReport | undefined>;
+  /** Read a finished PDF back for its conformance report
+   *  (`readArchiveReport`: XMP, attachments, structure); undefined when it
+   *  cannot be read. The bytes are copied. */
+  readArchive(bytes: Uint8Array): Promise<PdfArchiveReport | undefined>;
   dispose(): void;
 }
 
@@ -123,7 +129,8 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
   const pending = new Map<number, Pending>();
   // One render at a time: the worker's questions go to the render in flight.
   let current: Pending | null = null;
-  const inspections = new Map<number, { resolve: (report: PrintPdfReport | undefined) => void; reject: (err: unknown) => void }>();
+  // `inspect` and `readArchive` answers, by id.
+  const inspections = new Map<number, { resolve: (report: never) => void; reject: (err: unknown) => void }>();
 
   const send = (msg: PdfRequestMessage, transfer?: Transferable[]): void => {
     if (disposed) throw new Error('PDF worker has been disposed');
@@ -182,10 +189,11 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
         entry?.resolve(msg.bytes);
         return;
       }
-      case 'inspected': {
+      case 'inspected':
+      case 'archiveRead': {
         const entry = inspections.get(msg.id);
         inspections.delete(msg.id);
-        entry?.resolve(msg.report);
+        (entry?.resolve as ((report: unknown) => void) | undefined)?.(msg.report);
         return;
       }
       case 'error': {
@@ -204,6 +212,20 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
     inspections.clear();
     current = null;
   });
+
+  const readBack = <T,>(kind: 'inspect' | 'readArchive', bytes: Uint8Array): Promise<T | undefined> => {
+    const id = nextId++;
+    return new Promise<T | undefined>((resolve, reject) => {
+      inspections.set(id, { resolve, reject });
+      const copy = bytes.slice();
+      try {
+        send({ kind, id, bytes: copy }, [copy.buffer]);
+      } catch (err) {
+        inspections.delete(id);
+        reject(err);
+      }
+    });
+  };
 
   return {
     render(input, renderOptions) {
@@ -251,17 +273,10 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
       });
     },
     inspect(bytes) {
-      const id = nextId++;
-      return new Promise<PrintPdfReport | undefined>((resolve, reject) => {
-        inspections.set(id, { resolve, reject });
-        const copy = bytes.slice();
-        try {
-          send({ kind: 'inspect', id, bytes: copy }, [copy.buffer]);
-        } catch (err) {
-          inspections.delete(id);
-          reject(err);
-        }
-      });
+      return readBack<PrintPdfReport>('inspect', bytes);
+    },
+    readArchive(bytes) {
+      return readBack<PdfArchiveReport>('readArchive', bytes);
     },
     dispose() {
       if (disposed) return;

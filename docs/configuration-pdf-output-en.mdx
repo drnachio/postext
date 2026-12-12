@@ -491,6 +491,7 @@ PDF/A (ISO 19005) is the archival form of PDF that thesis offices, repositories,
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), with no levels.</td><td>None</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 with files attached.</td><td>Any, as associated files</td></tr>
     <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tagged for assistive technology. It is PDF 1.7 at most, so it pairs with parts 1, 2 and 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-2</code></td><td>PDF/UA-2 (PDF 2.0): the same tagging, as PDF 2.0 reads it. It pairs with parts 4 and 4f, or stands alone.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -509,6 +510,8 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 - With two PDF/A targets, the first is kept.
 - PDF/A-4 with `pdfua-1` or with a PDF/X standard: PDF/A-4 is left out, because those standards are older PDF versions.
 - A level `a` or `pdfua-1` with `accessible: false`: the file is tagged anyway.
+- `pdfua-2` with part 1, 2 or 3, or with a PDF/X standard: the file is tagged as PDF/UA-1, because those are older PDF versions.
+- `pdfua-1` and `pdfua-2` together: PDF/UA-2 is kept.
 - `archive.attach` with a part that takes no attachments: nothing is attached.
 
 **Conflicts in the document.** PDF/A forbids JavaScript, so form fields lose their format and calculation scripts: they stay fillable, but their values are no longer formatted or summed. The writer reports this as a `pdfaFormScript` warning. With `archive.onConflict: 'error'` the export stops instead, and names each problem.
@@ -522,6 +525,23 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 - Level a tags the file as `pdfa-2a` does, and `pdfa-1a` combines with `pdfua-1`.
 
 With `archive.onConflict: 'error'` nothing is flattened. The export stops instead and names what the file holds: translucent paint, a picture with a soft mask, a blend mode.
+
+**PDF/UA-2.** Since postext 1.138, `pdfua-2` writes the PDF 2.0 form of PDF/UA (ISO 14289-2), alone or beside `pdfa-4` or `pdfa-4f`:
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
+```
+
+The file starts `%PDF-2.0` and its XMP says `pdfuaid:part 2`. Its structure tree differs from a PDF/UA-1 file's in these points:
+- Every element names its namespace: PDF 2.0's, or PDF 1.7's for the types PDF 2.0 dropped (`BlockQuote`, `Code`, `BibEntry`, `TOC`, `TOCI`, `Reference`), which PDF/UA-2 accepts as they are. The tree root lists both, and the MathML namespace.
+- The first heading that reads the front matter's `title` is a `Title` element.
+- A footnote is an `FENote` with its `NoteType` (`Footnote`, or `Endnote` with `footnotes.placement: 'chapterEnd'`), and its number is its `Lbl`. The note and each marker that cites it point at each other with `/Ref`.
+- Each `Formula` carries its MathML as an associated file (`application/mathml+xml`, relationship `Supplement`). PDF/A-4 takes no embedded file that is not itself PDF/A, so in a `pdfa-4` file the formulas keep their `/Alt` alone; `pdfa-4f` carries the MathML.
+- Links, bookmarks and named destinations land on the element they point at (a structure destination, `/SD`), and each contents entry names its target with `/Ref`.
+- A list with labels never declares `ListNumbering /None`: a glossary is a `Description` list, a task list `Unordered`.
+- Each form field's widget carries `/Contents`.
+
+A file asked for as `pdfua-1` is written as before.
 
 **Attachments (PDF/A-3, PDF/A-4f).** `archive.attach` lists what the archive copy carries, so it can be rebuilt or its data reused:
 - `source`: the chapters' Markdown, attached with the `Source` relationship.
@@ -554,7 +574,7 @@ A journal article's `article` key adds to these (see [Journal articles and JATS]
 
 The language comes from `locale`.
 
-**Validation.** veraPDF is the reference validator. `postext pdf --validate` runs a local `verapdf` against each target and reports every failed rule (see [Command line](/en/docs/command-line#pdf)). Postext's own tests check every target with it, in every combination listed here.
+**Validation.** veraPDF is the reference validator. `postext pdf --validate` runs a local `verapdf` against each target and reports every failed rule (see [Command line](/en/docs/command-line#pdf)). Postext's own tests check every target with it, in every combination listed here. In the Sandbox, the PDF tab's **Conformance report** shows what an exported file declares and holds, with this command for the book and a link to the [veraPDF online demo](https://demo.verapdf.org/) (see [Sandbox: the previews](/en/docs/sandbox-previews)). Since postext 1.138.
 
 ### Spot colours
 

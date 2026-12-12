@@ -170,7 +170,7 @@ postext pdf book/ --color-space grayscale --no-outlines
 
 - `--pdfx none|x1a|x4`：印刷所入稿向けのPDF/X準拠規格を指定します。
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`：PDF/Aの保存用規格を指定し、書籍の`pdfGeneration.conformance`より優先します（[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。`--pdfx`や`--pdfua`と組み合わせられます。パート3と4fでは、`pdfGeneration.archive.attach`で指定したもの（各章のMarkdown、設定、表のCSV）を添付します。
-- `--pdfua none|1`：PDF/UA-1を宣言し、ファイルにタグを付けます。
+- `--pdfua none|1|2`：PDF/UA-1またはPDF/UA-2を宣言し、ファイルにタグを付けます。PDF/UA-2はPDF 2.0なので、`--pdfa 4`、`4f`、`none`と組み合わせます。
 - `--validate`：書き出したPDFをローカルのveraPDFで、PDF/AまたはPDF/UAの目標ごとに1回ずつ検証します。満たしていない規則はそれぞれ`verapdf.*`エラーとして報告され、`--json`の出力にも含まれます。PATHに`verapdf`がなければ、その旨を伝えて処理を続けます。
 - `--profile NAME|FILE`：出力ICCカラープロファイルを指定します。組み込みプロファイル名（`fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26`などの印刷プロファイル）または`.icc`ファイルのパスを渡せます。
 - `--color-space rgb|cmyk|grayscale`：出力のカラースペースを指定します。

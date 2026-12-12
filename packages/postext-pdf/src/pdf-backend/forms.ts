@@ -279,7 +279,8 @@ function numberFormat(spec: FieldSpec, sep: number, currency: string, before: bo
 
 /** Tag every widget (PDF/UA-1 7.18.4): each joins its chip's `Form`
  *  element as an `OBJR` kid, and every field names itself to assistive
- *  technology (`TU`, its name, unless it has one). The widgets of a field
+ *  technology (`TU`, its name, unless it has one; in PDF/UA-2 the widget's
+ *  `Contents` too). The widgets of a field
  *  come back in the order they were put on their pages. */
 function tagWidgets(pdfDoc: PDFDocument, widgets: readonly { field: PDFField; page: PDFPage; struct?: StructElem }[], tree: StructTree): void {
   const seen = new Map<PDFField, number>();
@@ -289,6 +290,9 @@ function tagWidgets(pdfDoc: PDFDocument, widgets: readonly { field: PDFField; pa
     const dict = w.field.acroField.getWidgets()[n]?.dict;
     if (!dict) continue;
     if (!w.field.acroField.dict.has(PDFName.of('TU'))) w.field.acroField.dict.set(PDFName.of('TU'), PDFHexString.fromText(w.field.getName()));
+    // PDF/UA-2 (#1995, ISO 14289-2 8.10.2.3): a widget no label names
+    // describes itself, as the field's name does.
+    if (tree.pdf2 && !dict.has(PDFName.of('Contents'))) dict.set(PDFName.of('Contents'), w.field.acroField.dict.get(PDFName.of('TU'))!);
     if (!w.struct) continue;
     const ref = pdfDoc.context.getObjectRef(dict) ?? pdfDoc.context.register(dict);
     dict.set(PDFName.of('StructParent'), PDFNumber.of(tree.annotation(w.struct, w.page, ref)));
