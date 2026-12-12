@@ -6,6 +6,8 @@ import type { PDFDocument } from 'pdf-lib';
 import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, readArticle, authorText, type ArticleMetadata, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
 import { writeConformance, conformanceHeader, type ArchiveMeta } from '../../archive/pdfa.js';
 import { archiveAttachments, type ArchiveSources } from '../../archive/attachments.js';
+import { settlePdfA1 } from '../../archive/pdfa1.js';
+import type { FlatScope } from '../../archive/flatten.js';
 import type { PrintColorMode } from '../../print/colorMode.js';
 import { pdfxVersionString } from '../../print/pdfx.js';
 import { documentTitle, languageTag, metadataString } from './metadata.js';
@@ -115,12 +117,34 @@ export function finishConformance(
     printMode?: PrintColorMode;
     pdfx?: 'pdfx1a' | 'pdfx4';
     archiveSources?: ArchiveSources;
+    /** PDF/A-1: the translucent colours the pages set over their paper,
+     *  and the paper pictures are composited over. */
+    flattened?: number;
+    paper?: FlatScope['paper'];
     warn: (w: PdfWarning) => void;
   },
 ): '1.4' | '2.0' | undefined {
   const { warn } = input;
   // PDF/UA alone is the tagged file's own packet; PDF/X alone, writePdfX's.
   if (!c.targets.pdfa) return undefined;
+  // PDF/A-1 (#1994): no transparency is left (the pages are flushed).
+  if (c.targets.pdfa.part === 1) {
+    const fix = c.onConflict === 'fix';
+    const report = settlePdfA1(pdfDoc, input.paper ?? { r: 1, g: 1, b: 1 }, fix);
+    if (!fix && report.found.length > 0) {
+      throw new Error(`postext-pdf: PDF/A-1 allows no transparency, and the file holds ${report.found.join(', ')}`);
+    }
+    const colours = input.flattened ?? 0;
+    const total = colours + report.pictures + report.dropped;
+    if (total > 0) {
+      const set = [colours > 0 ? `${colours} translucent colour(s)` : '', report.pictures > 0 ? `${report.pictures} picture(s) with alpha` : ''].filter(Boolean);
+      const parts = [
+        set.length ? `${set.join(' and ')} were set over the paper` : '',
+        report.dropped > 0 ? `${report.dropped} alpha state(s), soft mask(s) or blend mode(s) were dropped and paint opaque` : '',
+      ].filter(Boolean);
+      warn({ kind: 'pdfaTransparency', count: total, message: `postext-pdf: PDF/A-1 has no transparency, so ${parts.join('; ')}` });
+    }
+  }
   const attach = c.targets.pdfa ? input.docs[0]?.config.pdfGeneration?.archive?.attach ?? [] : [];
   const { files, missing } = archiveAttachments(attach, input.archiveSources);
   if (missing.length > 0) {

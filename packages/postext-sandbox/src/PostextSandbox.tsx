@@ -10,6 +10,7 @@ import { ActivityBar, MobileNavBar } from './sidebar/ActivityBar.js';
 import { SidebarPanel } from './sidebar/SidebarPanel.js';
 import { ConfigPanel } from './sidebar/ConfigPanel.js';
 import { ResourcesPanel } from './sidebar/ResourcesPanel.js';
+import { GlossaryPanel } from './sidebar/glossary/GlossaryPanel.js';
 import { MarkdownPanel } from './sidebar/MarkdownPanel.js';
 import { WarningsPanel } from './sidebar/WarningsPanel.js';
 import { FontsPanel } from './sidebar/FontsPanel.js';
@@ -53,11 +54,12 @@ const ScormViewport = lazy(() => import('./viewport/ScormViewport.js').then((m) 
 // And the JATS writer with the JATS tab (#2006).
 const JatsViewport = lazy(() => import('./viewport/jats/JatsViewport.js').then((m) => ({ default: m.JatsViewport })));
 
-const PANEL_LABEL_KEYS: Record<PanelId, 'navBooks' | 'navChapters' | 'navManuscript' | 'navResources' | 'navFonts' | 'navDesign' | 'navCover' | 'navWarnings'> = {
+const PANEL_LABEL_KEYS: Record<PanelId, 'navBooks' | 'navChapters' | 'navManuscript' | 'navResources' | 'navGlossary' | 'navFonts' | 'navDesign' | 'navCover' | 'navWarnings'> = {
   projects: 'navBooks',
   chapters: 'navChapters',
   markdown: 'navManuscript',
   resources: 'navResources',
+  glossary: 'navGlossary',
   fonts: 'navFonts',
   config: 'navDesign',
   cover: 'navCover',
@@ -188,6 +190,8 @@ function SandboxLayout({
         return <ConfigPanel />;
       case 'resources':
         return <ResourcesPanel isDark={isDark} />;
+      case 'glossary':
+        return <GlossaryPanel />;
       case 'markdown':
         return <MarkdownPanel isDark={isDark} />;
       case 'warnings':

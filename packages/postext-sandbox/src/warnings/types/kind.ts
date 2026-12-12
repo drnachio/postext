@@ -162,6 +162,7 @@ export type WarningKind =
   | 'math'
   | 'condition'
   | 'glossary'
+  | 'glossaryUnmarkedUse'
   | 'articleMetadata'
   | 'jatsCheck'
   | 'emptyCaption'

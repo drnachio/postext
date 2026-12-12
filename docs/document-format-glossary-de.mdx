@@ -299,9 +299,38 @@ const config: PostextConfig = {
 
 Zwei Verwendungen in nahen Zeilen stapeln ihre Notizen untereinander. Eine Notiz, die über den Fuß des Satzspiegels hinausliefe, rückt so weit nach oben, wie die Notiz darüber es erlaubt; reicht das nicht, ist der Rand schmaler als vier Geviert der Notiz oder die Definition länger als `maxLines`, greift die Ausweichlösung, und das Bedienfeld Prüfungen meldet eine Warnung `glossaryMarginUnplaced` mit dem Grund (`narrow`, `long`, `full` oder `vertical` für senkrechten Text, der keine Randnotizen erhält). Die Notizen nehmen dem Text keinen Platz, ein Buch, das sie einschaltet, behält also seine Seiten; die Ausweichlösung Fußnote setzt das Kapitel ein weiteres Mal mit den Fußnoten, die sie hinzufügt. Seit postext 1.137.
 
+## Ausgeschriebene Begriffe
+
+Ein Text, der „PDF/UA“ von Hand statt `:gls{pdfua}` schreibt, verliert, was die Verwendung ihm gibt: die Langform bei der ersten Verwendung, den Link zum Eintrag und die Seite in der Liste. Mit eingeschaltetem `glossary.checks.unmarkedUse` melden das Bedienfeld Prüfungen und `postext check` jede Stelle, an der der Text die Wörter eines Eintrags ausschreibt:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+Die Kurzform einer Abkürzung wird so erkannt, wie sie geschrieben ist, `PDF` entspricht also nicht `pdf`. Ein Begriff wird mit großem oder kleinem Anfangsbuchstaben jedes seiner Wörter erkannt, `Kerning` am Satzanfang zählt also. Pluralformen zählen, und jede Form muss ein ganzes Wort sein; auf der Seite eines chinesischen oder japanischen Textes ist kein Leerzeichen nötig. Wo zwei Formen aufeinandertreffen, gewinnt die längere: `PDF/UA` wird als `pdfua` gemeldet, nicht als `pdf`. Die Prüfung überspringt Code, Formeln, Überschriften, Links, `:gls`-Verwendungen, Attribute, Fußnotenmarken, `:::terms`-Blöcke und Direktivzeilen und liest den Text, den die aktive Fassung druckt. Symbole werden nicht geprüft.
+
+Jede Warnung `glossaryUnmarkedUse` nennt die Wörter, den Eintrag und die Stelle, und im Sandbox öffnet ein Klick das Kapitel an dieser Zeile. Wörter, die keine Verwendung des Eintrags sind, etwa ein Zitat oder eine andere Bedeutung des Wortes, können bleiben, wie sie sind. Um einen Eintrag von der Prüfung auszunehmen, geben Sie ihm `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+Die Prüfung ist standardmäßig aus und liest nur den Quelltext, sie ändert also den Satz nicht. Seit postext 1.137.
+
 ## Bücher mit mehreren Kapiteln
 
 Die Kapitel eines Buchs teilen sich ein Glossar. Die Einträge aller Kapitel sind ab dem ersten bekannt, und mit dem Geltungsbereich `book` wird das erste Vorkommen über das ganze Buch gezählt: Ein Kapitel, dessen erstes Vorkommen schon in einem früheren Kapitel stand, druckt die Kurzform. Die CLI, die Sandbox und die Bundle-API verketten das für Sie. Ein Host, der die Kapitel einzeln setzt, reicht die Einträge in `LayoutContinuation.glossary` weiter, das `continuationAfter` füllt; `bookGlossarySeed(chapters)` gibt dem ersten Kapitel die Einträge aller Kapitel.
+
+## In der Sandbox
+
+Das [Bedienfeld Glossar](/de/docs/sandbox#bedienfeld-glossar) der Sandbox listet jeden Eintrag des Buchs mit seinen Verwendungen, fügt Einträge über ein Formular hinzu und bearbeitet sie, setzt eine Verwendung an den Cursor und importiert eine CSV- oder LaTeX-Datei für `glossaries`; es schreibt dabei für Sie in die `:::terms`-Blöcke. Seit postext 1.137.
 
 ## Warnungen
 

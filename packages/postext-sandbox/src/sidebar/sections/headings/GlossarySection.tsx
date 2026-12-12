@@ -3,8 +3,9 @@
 // Glossaries, abbreviations and symbols (#1961). The entries are content,
 // written in `:::terms` blocks of the Markdown and cited with `:gls{id}`;
 // these settings say how a first use reads, which uses link to the list,
-// which set their definition in the margin (#1989), and how the lists
-// `:::glossary{list=…}` prints are set.
+// which set their definition in the margin (#1989), how the lists
+// `:::glossary{list=…}` prints are set, and whether the Checks panel
+// reports an entry's words written out where a use was meant (#1991).
 import { memo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { PostextConfig } from 'postext';
@@ -239,6 +240,24 @@ export const GlossarySection = memo(function GlossarySection() {
           commit(next);
         }}
       />
+
+      <CollapsibleSection
+        title={labels.glossaryChecks}
+        sectionId="glossary-checks"
+        onReset={() => resetField('checks')}
+        hasOverrides={!unset('checks')}
+        resetLabel={labels.reset}
+        resetConfirmMessage={labels.resetSectionConfirm}
+      >
+        <ToggleSwitch
+          label={labels.glossaryUnmarkedUse}
+          tooltip={labels.glossaryUnmarkedUseTooltip}
+          checked={resolved.checks?.unmarkedUse ?? false}
+          onChange={(v) => update({ checks: { unmarkedUse: v } })}
+          isDefault={raw?.checks?.unmarkedUse === undefined}
+          onReset={() => resetField('checks')}
+        />
+      </CollapsibleSection>
 
       <CollapsibleSection
         title={labels.glossaryEntries}

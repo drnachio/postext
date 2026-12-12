@@ -11,7 +11,8 @@ import type { PdfConformanceWarning, PdfFontWarning } from 'postext-pdf';
  *  earlier PDF, and another book drops them. A font fallback is left out:
  *  the provider's italic-to-upright stand-in is routine in the Sandbox.
  *  With them, what a PDF/A target made the writer change or leave out
- *  (#1962): form scripts, attachments, placed PDF pages. */
+ *  (#1962): form scripts, attachments, placed PDF pages, and the
+ *  transparency PDF/A-1 flattened (#1994). */
 export type PdfFontCheck = Extract<PdfFontWarning, { kind: 'missingGlyph' | 'variableFontDefaultInstance' | 'cffEmbeddedWhole' }> | MissingImageWarning | PdfArchiveCheck;
 
 /** A PDF/A warning of the writer the Checks panel lists. The conflicts of
@@ -19,7 +20,7 @@ export type PdfFontCheck = Extract<PdfFontWarning, { kind: 'missingGlyph' | 'var
  *  same name lists them before any PDF is written. */
 export type PdfArchiveCheck = PdfConformanceWarning & { kind: (typeof PDF_ARCHIVE_KINDS)[number] };
 
-const PDF_ARCHIVE_KINDS = ['pdfaFormScript', 'pdfaAttachmentSkipped', 'pdfaAttachmentMissing', 'pdfaPlacedPdf'] as const;
+const PDF_ARCHIVE_KINDS = ['pdfaFormScript', 'pdfaAttachmentSkipped', 'pdfaAttachmentMissing', 'pdfaPlacedPdf', 'pdfaTransparency'] as const;
 
 /** Whether a PDF warning is a PDF/A one the Checks panel lists. */
 export function isPdfArchiveCheck(warning: { kind: string }): warning is PdfArchiveCheck {

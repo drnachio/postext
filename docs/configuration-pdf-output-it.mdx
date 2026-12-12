@@ -480,13 +480,15 @@ PDF/A (ISO 19005) è la forma d’archivio del PDF richiesta da uffici tesi, rep
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), livello b, per le regole di deposito che chiedono ancora la parte 1. Non ha trasparenza (vedi sotto).</td><td>Nessuno</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>La parte 1 al livello a: in più il file ha i tag (albero di struttura, testo alternativo, lingua).</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), livello b: le pagine appaiono uguali in qualsiasi visualizzatore, anche fra molti anni.</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>Il livello b, e in più ogni glifo ha il suo corrispondente Unicode, così il testo si può cercare e copiare.</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>Il livello u, e in più il file è taggato (albero della struttura, testo alternativo, lingua).</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Come la parte 2, con file allegati di qualsiasi tipo.</td><td>Qualsiasi, come file associati</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), senza livelli.</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 con file allegati.</td><td>Qualsiasi, come file associati</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tag per le tecnologie assistive. Arriva al massimo a PDF 1.7, quindi si abbina alle parti 2 e 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tag per le tecnologie assistive. Arriva al massimo a PDF 1.7, quindi si abbina alle parti 1, 2 e 3.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -508,6 +510,16 @@ Le combinazioni che nessun file può rispettare generano l’avviso di configura
 - `archive.attach` con una parte che non accetta allegati: non viene allegato nulla.
 
 **Conflitti nel documento.** PDF/A vieta JavaScript, quindi i campi modulo perdono gli script di formattazione e di calcolo: restano compilabili, ma i loro valori non vengono più formattati né sommati. Il generatore lo segnala con l’avviso `pdfaFormScript`. Con `archive.onConflict: 'error'`, invece, l’esportazione si ferma e indica ogni problema.
+
+**PDF/A-1.** Da postext 1.138, `pdfa-1b` e `pdfa-1a` scrivono la parte 1, per le biblioteche nazionali, i tribunali e gli enti più datati le cui regole di deposito la nominano ancora. La parte 1 si basa su PDF 1.4, e il generatore si attiene a ciò che quella versione offre:
+- Il file comincia con `%PDF-1.4` e ha una tabella dei riferimenti incrociati classica, senza flussi di oggetti. Un file che è anche PDF/X-4 mantiene l’intestazione 1.6 richiesta da PDF/X-4.
+- Non c’è trasparenza. Un colore traslucido (testo, filetti, riquadri, evidenziazioni, riempimenti e tratti di una figura SVG) viene reso come appare sulla carta della pagina. Un’immagine con canale alfa (un PNG, un SVG rasterizzato) viene composta sul colore di pagina del libro, o sul bianco. Metodi di fusione, maschere morbide e gruppi di trasparenza vengono tolti, anche quelli delle pagine PDF inserite. Il generatore segnala ciò che ha cambiato con l’avviso `pdfaTransparency`. Un colore steso sopra un altro, come una fascia traslucida su un’immagine, copre ciò che lasciava vedere, quindi controlla quelle pagine.
+- Non ci sono allegati: `archive.attach` solleva il conflitto `attachNotAllowed` e non viene allegato nulla.
+- Non c’è contenuto opzionale: la linea di fustella (`print.dieLine`) viene tracciata sulla sua lastra fuori da ogni livello, come in PDF/X-1a.
+- Il negativo di pagina viene omesso, perché richiede un metodo di fusione.
+- Il livello a aggiunge i tag come `pdfa-2a`, e `pdfa-1a` si abbina a `pdfua-1`.
+
+Con `archive.onConflict: 'error'` non si appiattisce nulla. L’esportazione si ferma e indica ciò che il file contiene: colore traslucido, un’immagine con maschera morbida, un metodo di fusione.
 
 **Allegati (PDF/A-3, PDF/A-4f).** `archive.attach` elenca ciò che la copia d’archivio porta con sé, così da poterla ricostruire o riutilizzarne i dati:
 - `source`: il Markdown dei capitoli, allegato con la relazione `Source`.

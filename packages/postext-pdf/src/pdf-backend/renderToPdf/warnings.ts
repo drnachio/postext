@@ -150,8 +150,11 @@ export interface PdfConformanceWarning {
    *  not hand over (`archiveSources`).
    *  `pdfaPlacedPdf`: a placed PDF page is embedded as it is; PDF/A asks
    *  the same of it (fonts embedded, no transparency in part 1), which the
-   *  writer does not check. */
-  kind: 'pdfConformanceConflict' | 'pdfaFormScript' | 'pdfaAttachmentSkipped' | 'pdfaAttachmentMissing' | 'pdfaPlacedPdf';
+   *  writer does not check.
+   *  `pdfaTransparency`: PDF/A-1 has no transparency (#1994), so `count`
+   *  translucent colours and pictures with alpha were set over the paper,
+   *  or alpha states, soft masks and blend modes dropped. */
+  kind: 'pdfConformanceConflict' | 'pdfaFormScript' | 'pdfaAttachmentSkipped' | 'pdfaAttachmentMissing' | 'pdfaPlacedPdf' | 'pdfaTransparency';
   value?: string;
   count?: number;
   message: string;

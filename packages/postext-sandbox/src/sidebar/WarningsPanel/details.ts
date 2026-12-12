@@ -143,6 +143,7 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'condition':
       return conditionDetail(payload, labels);
     case 'glossary':
+    case 'glossaryUnmarkedUse':
       return glossaryDetail(payload, labels);
     case 'articleMetadata':
     case 'jatsCheck':

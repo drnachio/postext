@@ -241,7 +241,7 @@ export function pdfFontWarnings(checks: readonly PdfFontCheck[], stale = false):
 /** The Checks-panel entry of what a PDF/A target made the last PDF change
  *  or leave out (#1962), one per kind. */
 export function pdfArchiveWarning(check: PdfArchiveCheck, stale = false): Warning {
-  const problem = ({ pdfaFormScript: 'formScript', pdfaAttachmentSkipped: 'attachmentSkipped', pdfaAttachmentMissing: 'attachmentMissing', pdfaPlacedPdf: 'placedPdf' } as const)[check.kind];
+  const problem = ({ pdfaFormScript: 'formScript', pdfaAttachmentSkipped: 'attachmentSkipped', pdfaAttachmentMissing: 'attachmentMissing', pdfaPlacedPdf: 'placedPdf', pdfaTransparency: 'transparency' } as const)[check.kind];
   return {
     id: `pdf-${check.kind}`,
     payload: {

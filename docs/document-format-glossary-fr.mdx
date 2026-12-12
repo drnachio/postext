@@ -299,9 +299,38 @@ const config: PostextConfig = {
 
 Deux emplois sur des lignes proches empilent leurs notes l’une sous l’autre. Une note qui dépasserait le pied du bloc de texte remonte autant que la note du dessus le permet ; si cela ne suffit pas, si la marge est plus étroite que quatre cadratins de la note, ou si la définition dépasse `maxLines`, la solution de repli s’applique et le panneau Vérifications signale un avertissement `glossaryMarginUnplaced` avec sa raison (`narrow`, `long`, `full`, ou `vertical` pour le texte vertical, qui ne reçoit pas de notes en marge). Les notes ne prennent pas de place au texte : un livre qui les active garde ses pages ; le repli en note de bas de page compose le chapitre une fois de plus avec les notes qu’il ajoute. Depuis postext 1.137.
 
+## Termes écrits à la main
+
+Un texte qui écrit « PDF/UA » à la main au lieu de `:gls{pdfua}` perd ce que l’emploi lui donne : la forme longue au premier emploi, le lien vers l’entrée et la page dans la liste. Avec `glossary.checks.unmarkedUse` activé, le panneau Vérifications et `postext check` signalent chaque endroit où le texte écrit les mots d’une entrée :
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+La forme courte d’une abréviation se reconnaît telle qu’elle est écrite : `PDF` ne correspond pas à `pdf`. Un terme se reconnaît avec une majuscule ou une minuscule à la première lettre de chacun de ses mots : `Crénage` en début de phrase compte. Les pluriels comptent, et chaque forme doit être un mot entier ; du côté d’un texte chinois ou japonais, aucune espace n’est nécessaire. Là où deux formes se rencontrent, la plus longue l’emporte : `PDF/UA` est signalé comme `pdfua`, pas comme `pdf`. La vérification saute le code, les formules, les titres, les liens, les emplois `:gls`, les attributs, les étiquettes des notes, les blocs `:::terms` et les lignes de directive, et lit le texte que la version active imprime. Les symboles ne sont pas vérifiés.
+
+Chaque avertissement `glossaryUnmarkedUse` nomme les mots, l’entrée et l’endroit, et dans le Sandbox un clic ouvre le chapitre à cette ligne. Les mots qui ne sont pas un emploi de l’entrée, comme une citation ou un autre sens du mot, peuvent rester tels quels. Pour sortir une entrée de la vérification, donnez-lui `check: false` :
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+La vérification est désactivée par défaut et ne lit que la source : elle ne change pas la mise en page. Depuis postext 1.137.
+
 ## Livres de plusieurs chapitres
 
 Les chapitres d’un livre partagent un seul glossaire. Les entrées de tous les chapitres sont connues dès le premier, et avec la portée `book` le premier emploi se compte sur tout le livre : un chapitre dont le premier emploi est venu dans un chapitre antérieur imprime la forme courte. La CLI, le Sandbox et l’API des bundles enchaînent cela pour vous. Un hôte qui met en page les chapitres un par un transmet les entrées dans `LayoutContinuation.glossary`, que remplit `continuationAfter` ; `bookGlossarySeed(chapters)` donne au premier chapitre les entrées de tous les chapitres.
+
+## Dans le Sandbox
+
+Le [panneau Glossaire](/fr/docs/sandbox#panneau-glossaire) du Sandbox liste chaque entrée du livre avec ses emplois, ajoute et modifie des entrées par un formulaire, insère un emploi au curseur et importe un fichier CSV ou LaTeX `glossaries`, en écrivant pour vous dans les blocs `:::terms`. Depuis postext 1.137.
 
 ## Avertissements
 

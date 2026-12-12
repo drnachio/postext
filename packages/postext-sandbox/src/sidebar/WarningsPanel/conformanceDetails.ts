@@ -14,6 +14,7 @@ export function pdfArchiveTitle(payload: ArchivePayload, labels: SandboxLabels):
     attachmentSkipped: labels.warningsPdfaAttachmentSkippedTitle,
     attachmentMissing: labels.warningsPdfaAttachmentMissingTitle,
     placedPdf: labels.warningsPdfaPlacedPdfTitle,
+    transparency: labels.warningsPdfaTransparencyTitle,
   }[payload.problem];
 }
 
@@ -39,6 +40,7 @@ export function conformanceDetail(payload: ConflictPayload | ArchivePayload, lab
     attachmentSkipped: labels.warningsPdfaAttachmentSkippedDetail,
     attachmentMissing: labels.warningsPdfaAttachmentMissingDetail,
     placedPdf: labels.warningsPdfaPlacedPdfDetail,
+    transparency: labels.warningsPdfaTransparencyDetail,
   }[payload.problem]
     .replaceAll('__value__', payload.value ?? '')
     .replaceAll('__count__', String(payload.count ?? 0));

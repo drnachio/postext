@@ -482,13 +482,15 @@ PDF/A (ISO 19005) est la forme d’archivage du PDF que demandent les services d
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), niveau b, pour les règles de dépôt qui demandent encore la partie 1. Pas de transparence (voir plus bas).</td><td>Aucune</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>La partie 1 au niveau a : le fichier est en outre balisé (arbre de structure, texte alternatif, langue).</td><td>Aucune</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), niveau b : les pages s’affichent à l’identique dans n’importe quel lecteur, dans bien des années encore.</td><td>Aucune</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>Le niveau b, et chaque glyphe a sa correspondance Unicode : le texte peut être recherché et copié.</td><td>Aucune</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>Le niveau u, et le fichier est balisé (arbre de structure, texte de remplacement, langue).</td><td>Aucune</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Comme la partie 2, avec des fichiers joints de tout type.</td><td>Toutes, comme fichiers associés</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), sans niveaux.</td><td>Aucune</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 avec fichiers joints.</td><td>Toutes, comme fichiers associés</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1 : balisage pour les technologies d’assistance. Il s’en tient à PDF 1.7, et va donc avec les parties 2 et 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1 : balisage pour les technologies d’assistance. Il s’en tient à PDF 1.7, et va donc avec les parties 1, 2 et 3.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -510,6 +512,16 @@ Les combinaisons qu’aucun fichier ne peut respecter déclenchent l’avertisse
 - `archive.attach` avec une partie qui n’accepte pas de pièces jointes : rien n’est joint.
 
 **Conflits dans le document.** PDF/A interdit JavaScript : les champs de formulaire perdent leurs scripts de mise en forme et de calcul. Ils restent remplissables, mais leurs valeurs ne sont plus mises en forme ni additionnées. Le générateur le signale par un avertissement `pdfaFormScript`. Avec `archive.onConflict: 'error'`, l’export s’arrête à la place et nomme chaque problème.
+
+**PDF/A-1.** Depuis postext 1.138, `pdfa-1b` et `pdfa-1a` écrivent la partie 1, pour les bibliothèques nationales, tribunaux et administrations plus anciens dont les règles de dépôt la nomment encore. La partie 1 repose sur PDF 1.4, et le générateur s’en tient à ce que cette version permet :
+- Le fichier commence par `%PDF-1.4` et porte une table de références croisées classique, sans flux d’objets. Un fichier également PDF/X-4 garde l’en-tête 1.6 qu’exige PDF/X-4.
+- Il n’y a pas de transparence. Une couleur translucide (texte, filets, encadrés, surlignages, remplissages et contours d’une figure SVG) est posée telle qu’elle apparaît sur le papier de la page. Une image avec couche alpha (un PNG, un SVG rastérisé) est composée sur la couleur de page du livre, ou sur du blanc. Les modes de fusion, masques progressifs et groupes de transparence sont retirés, y compris ceux des pages PDF placées. Le générateur signale ce qu’il a changé par un avertissement `pdfaTransparency`. Une peinture posée sur une autre, comme une bande translucide sur une image, masque ce qu’elle laissait voir : vérifiez ces pages.
+- Il n’y a pas de pièces jointes : `archive.attach` déclenche le conflit `attachNotAllowed`, et rien n’est joint.
+- Il n’y a pas de contenu optionnel : la ligne de découpe (`print.dieLine`) est tracée sur sa plaque hors de tout calque, comme en PDF/X-1a.
+- Le négatif de page est omis, car il demande un mode de fusion.
+- Le niveau a balise le fichier comme `pdfa-2a`, et `pdfa-1a` va avec `pdfua-1`.
+
+Avec `archive.onConflict: 'error'`, rien n’est aplati. L’export s’arrête et nomme ce que contient le fichier : peinture translucide, image avec masque progressif, mode de fusion.
 
 **Pièces jointes (PDF/A-3, PDF/A-4f).** `archive.attach` énumère ce que porte la copie d’archive, pour qu’on puisse la reconstruire ou en réutiliser les données :
 - `source` : le Markdown des chapitres, joint avec la relation `Source`.

@@ -38,6 +38,9 @@ export interface GlossaryEntry {
   /** The list the entry prints in. Default: `abbreviations` for an
    *  acronym, `symbols` for a symbol, `main` for a term. */
   list?: string;
+  /** `false` leaves the entry out of the check for its words written out
+   *  in plain text (`glossary.checks.unmarkedUse`, #1991). Default true. */
+  check?: boolean;
 }
 
 /** How a first use of an abbreviation reads. */
@@ -128,8 +131,24 @@ export interface ResolvedGlossaryMarginConfig {
   fallback: GlossaryMarginFallback;
 }
 
+/** Checks of the text against its glossary (#1991), read from the source
+ *  alone. Layout ignores them. */
+export interface GlossaryChecksConfig {
+  /** Report each place the text writes an entry's words out in plain text
+   *  (an abbreviation's short form, a term) where a `:gls` use may have
+   *  been meant: the `glossaryUnmarkedUse` warning. An entry with
+   *  `check: false` is left out. Default false. */
+  unmarkedUse?: boolean;
+}
+
+export interface ResolvedGlossaryChecksConfig {
+  unmarkedUse: boolean;
+}
+
 export interface GlossaryConfig {
   firstUse?: GlossaryFirstUseConfig;
+  /** Checks of the text against the entries (#1991). */
+  checks?: GlossaryChecksConfig;
   /** Definitions in the margin at the uses (#1989). */
   margin?: GlossaryMarginConfig;
   /** Which uses link to their entry in the list: `first` (the first use in
@@ -162,6 +181,8 @@ export interface ResolvedGlossaryConfig {
   lists: Record<string, GlossaryListConfig>;
   /** Present only when the config sets `margin`. */
   margin?: ResolvedGlossaryMarginConfig;
+  /** Present only when the config sets `checks`. */
+  checks?: ResolvedGlossaryChecksConfig;
 }
 
 /** What the words of a glossary use are (#1988), carried from the text to

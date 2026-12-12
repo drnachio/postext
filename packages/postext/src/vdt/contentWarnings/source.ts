@@ -41,6 +41,11 @@ export type SourceWarning =
   | { kind: 'condition'; problem: ConditionWarningProblem; axis?: string; value?: string; name?: string; text?: string }
   /** A glossary's entries or uses (#1961): see `GlossaryWarningProblem`. */
   | { kind: 'glossary'; problem: GlossaryWarningProblem; id?: string; target?: string; message?: string }
+  /** An entry's words written out in plain text where a `:gls` use may
+   *  have been meant (#1991, `glossary.checks.unmarkedUse`): `text` is
+   *  what the text writes, `id` the entry it matches. Points at the words.
+   *  Read from the source. */
+  | { kind: 'glossaryUnmarkedUse'; id: string; text: string }
   /** The front matter's `article` metadata (#1964): an ORCID iD, DOI,
    *  ISSN or ROR id of the wrong shape or check digit, a role CRediT does
    *  not name, an affiliation id no entry declares, a date that is not ISO.

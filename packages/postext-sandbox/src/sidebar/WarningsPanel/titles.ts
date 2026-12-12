@@ -68,6 +68,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsMathTitle;
     case 'glossary':
       return labels.warningsGlossaryTitle;
+    case 'glossaryUnmarkedUse':
+      return labels.warningsGlossaryUnmarkedUseTitle;
     case 'articleMetadata':
       return labels.warningsArticleMetadataTitle;
     case 'jatsCheck':

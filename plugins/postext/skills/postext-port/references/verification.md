@@ -696,7 +696,9 @@ the page images instead of claiming the port is visually verified.
   Fix what the rule names and run again. `pdfaFormScript` means form scripts
   were dropped (the fields still fill in); `pdfConformanceConflict` names a
   combination no file can meet (PDF/A-4 with PDF/UA-1 or PDF/X, two PDF/A
-  parts, attachments in part 2).
+  parts, attachments in parts 1, 2 or 4). `pdfaTransparency` (PDF/A-1,
+  ≥ 1.138): translucent paint and pictures with alpha were set over the
+  paper; look at the pages where they overlapped other paint.
 - Crop details at 600 dpi to check kerning, ligatures and hairlines.
 
 ## 6. Typical defects and the lever that fixes them

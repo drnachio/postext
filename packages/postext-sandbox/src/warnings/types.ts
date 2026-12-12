@@ -1,5 +1,5 @@
 import type { FrameFitStep, FrameOverflowProposal, FrameCoverProposal, FrameOutsideProposal, PageTemplateWarningKind } from 'postext';
-import type { ArticleWarningPayload, ContrastCheck, ConformanceWarningPayload, GlossaryMarginPayload, PreflightCheck, SnippetPlace } from './types/checks.js';
+import type { ArticleWarningPayload, ContrastCheck, ConformanceWarningPayload, GlossaryMarginPayload, GlossaryUnmarkedPayload, PreflightCheck, SnippetPlace } from './types/checks.js';
 import type { ComicWarningPayload } from './types/comics.js';
 
 export type { WarningKind } from './types/kind.js';
@@ -590,7 +590,7 @@ export type WarningPayload =
   /** The last PDF generated embedded a CFF (.otf) face over 2 MB whole. */
   | { kind: 'cffEmbeddedWhole'; family: string; weight: number; style: 'normal' | 'italic'; bytes: number; stale?: true }
   /** The comic pages' warnings (`:::page`, #553). */
-  | ComicWarningPayload | ConformanceWarningPayload | GlossaryMarginPayload
+  | ComicWarningPayload | ConformanceWarningPayload | GlossaryMarginPayload | GlossaryUnmarkedPayload
   /** A print preflight finding (#605): the engine's check, or what a
    *  placed PDF brings in. `page` is the book page number to jump to. */
   | { kind: 'preflight'; check: PreflightCheck; page?: number }

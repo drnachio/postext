@@ -1255,6 +1255,7 @@ describe("package exports", () => {
       "bookGlossarySeed",
       "glossaryWarnings",
       "glossaryWarningText",
+      "unmarkedUses",
       "GLOSSARY_STYLE_ID",
       "glossaryParagraphStyle",
       "PDF_CONFORMANCE_TARGETS",

@@ -161,6 +161,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'math':
     case 'condition':
     case 'glossary':
+    case 'glossaryUnmarkedUse':
     case 'articleMetadata':
       return 'markup';
     default:

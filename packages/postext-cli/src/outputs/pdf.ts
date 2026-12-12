@@ -97,7 +97,7 @@ export async function writePdf(book: Book, layout: Layout, fonts: FontSet, opts:
   reporter.output({ kind: 'pdf', path: out, bytes: byteLength(bytes), pages: layout.pageCount });
 }
 
-const PDFA = ['2b', '2u', '2a', '3b', '3u', '3a', '4', '4f'];
+const PDFA = ['1b', '1a', '2b', '2u', '2a', '3b', '3u', '3a', '4', '4f'];
 
 /** The targets with --pdfa (`none` drops the book's PDF/A) and --pdfua
  *  (`none` drops PDF/UA) over the book's; undefined when neither is given. */

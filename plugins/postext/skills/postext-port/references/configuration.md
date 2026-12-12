@@ -1937,7 +1937,7 @@ indentAfterDisplay = true, keepWithLeadIn = false, snapToGrid = true, snapTopToG
   lines left behind would be fewer than `bodyText.widowMinLines` (one line when `avoidWidows` is off).
   Default: the formula alone moves on.
 - Versions of a book (postext ≥ 1.122): `conditions` `{ axes: { audience: { values: ['student','teacher'], default?, labels?, color? } }, variants: { name: { axis: value } }, active: 'name' | { axis: value }, output? }` and `variables` `{ name: 'text' | { $by: 'axis', value: 'text', $default?: 'text' } }`. The Markdown marks content (document-format.md §12a); `{var.name}` fills config texts. Config problems come back as `unknownConfigValue` (`conditions.*`, `variables.*`).
-- Glossaries (postext ≥ 1.123): `glossary` `{ firstUse: { scope: 'book'|'chapter'|'none', form: 'long-short'|'short-long'|'long'|'short', italic }, link: 'first'|'all'|'none', onlyUsed, separator, pagesSeparator, paragraphStyle, boldHeadword, lists: { name: { sort: 'alphabetical'|'definition', pages } } }`. Form only: the entries are Markdown `:::terms` (document-format.md §12b).
+- Glossaries (postext ≥ 1.123): `glossary` `{ firstUse: { scope: 'book'|'chapter'|'none', form: 'long-short'|'short-long'|'long'|'short', italic }, link: 'first'|'all'|'none', onlyUsed, separator, pagesSeparator, paragraphStyle, boldHeadword, lists: { name: { sort: 'alphabetical'|'definition', pages } }, checks: { unmarkedUse } }` (`unmarkedUse`, postext ≥ 1.137: warn about entry words written out in plain text). Form only: the entries are Markdown `:::terms` (document-format.md §12b).
 - Accessible maths (postext ≥ 1.121): `macros` `{ R: '\\mathbb{R}', norm: '\\left\\lVert #1\\right\\rVert' }` = the
   source's `\newcommand`s (port a LaTeX preamble's macros here instead of expanding them by hand in every
   formula; `#1`…`#9` arguments, braced or one token). `output { html, epub } = 'mathml+svg'` writes the
@@ -3176,14 +3176,17 @@ Sandbox: the **Figures** field next to each style's typeface in the Design panel
 `pdfGeneration`: `{ outlines = true, forceColorSpace = false, colorSpace = 'cmyk'|'rgb'|'grayscale' ('cmyk'), accessible = true (tagged PDF/UA-1, lang = config.locale), baselineGrid = true (draw page.baselineGrid in the PDF) }`.
 
 Archival PDF (≥ 1.124, #1962): `pdfGeneration.conformance` lists the standards the file declares:
-one of `'pdfa-2b'|'pdfa-2u'|'pdfa-2a'|'pdfa-3b'|'pdfa-3u'|'pdfa-3a'|'pdfa-4'|'pdfa-4f'` and/or `'pdfua-1'`,
+one of `'pdfa-1b'|'pdfa-1a'|'pdfa-2b'|'pdfa-2u'|'pdfa-2a'|'pdfa-3b'|'pdfa-3u'|'pdfa-3a'|'pdfa-4'|'pdfa-4f'` and/or `'pdfua-1'`,
 combinable with `print.standard` (one file PDF/X-4 + PDF/A-2b + PDF/UA-1, one shared output profile).
 `pdfGeneration.archive`: `{ onConflict: 'fix'|'error' ('fix'), attach: ('source'|'config'|'data')[] }`;
 attachments only in parts 3 and 4f (Markdown as `Source`, config JSON, table resources as CSV `Data`).
 Choosing a level: ask which repository or deposit rule applies. Thesis offices and repositories mostly take
 2b or 2u, some 3; accessibility law adds `pdfua-1` (pair it with 2a or 2u). An archive copy of a print job is
 `print.standard: 'pdfx4'` plus `'pdfa-2b'`. PDF/A-4 is PDF 2.0, so not with PDF/UA-1 or PDF/X. PDF/A drops
-form scripts (fields stay fillable). Front matter `description`, `keywords`, `publisher`, `rights` and
+form scripts (fields stay fillable). PDF/A-1 (`pdfa-1b`/`pdfa-1a`, ≥ 1.138, #1994) only when the deposit rule
+names part 1: PDF 1.4, no attachments, no transparency (translucent colours, PNG alpha and SVG opacity set over
+the paper with a `pdfaTransparency` warning; `onConflict: 'error'` refuses instead), so prefer 2b/2u otherwise
+and check pages where translucent paint lies over a picture. Front matter `description`, `keywords`, `publisher`, `rights` and
 `identifier` go into the XMP. CLI: `--pdfa 2u --pdfua 1 --validate`.
 `renderToPdf` takes each setting from its own options, else from the first document's `pdfGeneration`
 (`colorSpace` only while `forceColorSpace` is on), else the defaults (bookmarks, tagged, RGB).

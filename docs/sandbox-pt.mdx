@@ -31,6 +31,7 @@ Essa faixa vertical na borda esquerda traz um botão para cada painel, exibindo 
 - **Capítulos** (ícone `BookOpen`): o livro aberto e a lista de capítulos
 - **Texto** (ícone `FileCode`): redação e edição do capítulo atual
 - **Recursos** (ícone `FolderOpen`): imagens, ilustrações SVG, tabelas e vídeos usados no livro
+- **Glossário** (ícone `BookA`): termos, abreviaturas e símbolos que o livro define em blocos `:::terms`, e onde o texto os usa (veja [Painel Glossário](#painel-glossário))
 - **Fontes** (ícone `Type`): famílias tipográficas do projeto e seus próprios arquivos de fonte
 - **Design** (ícone `Settings2`): formato de página, tipografia, títulos, figuras, boxes e exportação
 - **Capa** (ícone `BookMarked`): edições impressas do livro, folha de capa aberta com lombada, projeto e textos de capa (veja [Capas para impressão](/pt/docs/print-covers#no-sandbox))
@@ -299,6 +300,17 @@ Você também pode arrastar e soltar arquivos direto do computador para dentro d
 
 Todas as operações passam pelas funções puras exportadas pelo núcleo do postext (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment` e `parseTSV`), garantindo comportamento idêntico dentro e fora do Sandbox.
 
+#### Painel Glossário
+
+Lista cada entrada que os capítulos definem em blocos `:::terms` (veja [Glossários e abreviaturas](/pt/docs/document-format-glossary)): suas formas, o tipo, a definição, o capítulo que a define e quantas vezes o texto a cita. Clicar numa linha mostra os usos por capítulo; cada botão abre o painel Texto no primeiro uso daquele capítulo. Uma caixa de busca filtra por id, formas e definição, e os ids que o texto usa sem entrada aparecem acima da lista.
+
+- **Nova entrada** e **Editar** abrem um formulário com o id, o tipo (*Termo*, *Abreviatura*, *Símbolo*), as formas que esse tipo imprime, a definição, as remissões, a chave de ordenação, a lista e se a entrada participa da verificação de palavras escritas sem `:gls`. Uma entrada nova vai para o último bloco `:::terms` do capítulo escolhido, escrita como as que já estão lá, ou para um bloco novo no fim de um capítulo que não tem nenhum. Salvar reescreve só as linhas daquela entrada: comentários, aspas e as outras entradas não mudam um byte. Um id alterado renomeia seus usos em todos os capítulos.
+- **Inserir** (a seta de cada linha) escreve um uso no cursor do painel Texto: `:gls`, `:Gls`, `:glspl`, `:Glspl` e, para uma abreviatura, a forma curta, longa ou completa. Sobre uma seleção, as palavras selecionadas viram as palavras próprias do uso (`:gls[palavras]{id}`).
+- **Excluir** tira a entrada do seu bloco; seus usos ficam no texto e são avisados.
+- **Importar** lê um arquivo CSV cuja primeira linha nomeia as colunas (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… ou *definition*, *abbreviation*, *expansion*) ou um arquivo LaTeX de `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, com o LaTeX convertido em Markdown inline). Antes de mudar qualquer coisa, uma prévia diz o que acontece com cada entrada: adicionada, deixada de fora ou, se você escolher **Substituí-los**, posta no lugar da entrada do livro com o mesmo id.
+
+Cada mudança é um passo do histórico de desfazer. Agentes fazem o mesmo com `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/pt/docs/webmcp)). Desde o postext 1.137.
+
 #### Painel Fontes
 
 Reúne as famílias tipográficas ativas no livro e permite enviar seus próprios arquivos de fonte em conjunto com o catálogo integrado do Google Fonts:
@@ -318,7 +330,7 @@ Reúne as famílias tipográficas ativas no livro e permite enviar seus próprio
 
 Em larguras abaixo de 768 px, o Sandbox adapta toda a interface ao espaço reduzido:
 
-- **Painéis.** A barra de atividades migra para a borda inferior da tela, começando pelo botão **Visualização** seguido dos mesmos painéis na mesma ordem (divididos em duas fileiras de quatro abaixo de 352 px). Ao abrir um painel, ele cobre a visualização em vez de dividir a tela; a visualização permanece intacta por baixo, fora da ordem de tabulação, retornando exatamente à mesma página quando você fecha o painel.
+- **Painéis.** A barra de atividades migra para a borda inferior da tela, começando pelo botão **Visualização** seguido dos mesmos painéis na mesma ordem (divididos em duas fileiras de cinco abaixo de 440 px). Ao abrir um painel, ele cobre a visualização em vez de dividir a tela; a visualização permanece intacta por baixo, fora da ordem de tabulação, retornando exatamente à mesma página quando você fecha o painel.
 - **Barra superior.** As abas de saída, o seletor de abrangência (em EPUB e SCORM) e os controles do hospedeiro (botões grandes, tema, idioma) compartilham o cabeçalho. Abaixo de 640 px, a barra se organiza em duas linhas — logotipo, abrangência e controles em cima; abas embaixo ocupando toda a largura (as cinco abas cabem confortavelmente mesmo em 320 px).
 - **Barras de ferramentas.** As barras flutuantes das visualizações ancoram-se na base da área de visualização e quebram para uma segunda linha se necessário, enquanto a faixa de edições do Canvas se fixa no alto.
 - **Folio.** A aba Folio não é exibida em telas de celular (veja [Aba Folio](/pt/docs/sandbox-previews#aba-folio)).

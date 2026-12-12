@@ -482,13 +482,15 @@ PDF/A (ISO 19005) is the archival form of PDF that thesis offices, repositories,
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), level b, for deposit rules that still name part 1. It has no transparency (see below).</td><td>None</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>Part 1 at level a: the file is also tagged (structure tree, alt text, language).</td><td>None</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), level b: the pages look the same in any viewer, years from now.</td><td>None</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>Level b, and every glyph maps to Unicode, so the text can be searched and copied.</td><td>None</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>Level u, and the file is tagged (structure tree, alt text, language).</td><td>None</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>As part 2, with any kind of file attached.</td><td>Any, as associated files</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), with no levels.</td><td>None</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 with files attached.</td><td>Any, as associated files</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tagged for assistive technology. It is PDF 1.7 at most, so it pairs with parts 2 and 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tagged for assistive technology. It is PDF 1.7 at most, so it pairs with parts 1, 2 and 3.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -510,6 +512,16 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 - `archive.attach` with a part that takes no attachments: nothing is attached.
 
 **Conflicts in the document.** PDF/A forbids JavaScript, so form fields lose their format and calculation scripts: they stay fillable, but their values are no longer formatted or summed. The writer reports this as a `pdfaFormScript` warning. With `archive.onConflict: 'error'` the export stops instead, and names each problem.
+
+**PDF/A-1.** Since postext 1.138, `pdfa-1b` and `pdfa-1a` write part 1, for the older national libraries, courts and agencies whose deposit rules still name it. Part 1 is built on PDF 1.4, and the writer keeps to what that version has:
+- The file starts `%PDF-1.4` and has a classic cross-reference table, with no object streams. A file that is also PDF/X-4 keeps the 1.6 header PDF/X-4 requires.
+- There is no transparency. A translucent colour (text, rules, boxes, highlights, the fills and strokes of an SVG figure) is set as it shows over the page's paper. A picture with alpha (a PNG, a rasterised SVG) is composited over the book's page colour, or over white. Blend modes, soft masks and transparency groups are removed, those of placed PDF pages included. The writer reports what it changed as a `pdfaTransparency` warning. Paint laid over other paint, such as a translucent band across a picture, hides what showed through it, so check those pages.
+- There are no attachments: `archive.attach` raises the `attachNotAllowed` conflict, and nothing is attached.
+- There is no optional content: the die line (`print.dieLine`) is drawn on its plate outside any layer, as in PDF/X-1a.
+- The page negative is left out, since it needs a blend mode.
+- Level a tags the file as `pdfa-2a` does, and `pdfa-1a` combines with `pdfua-1`.
+
+With `archive.onConflict: 'error'` nothing is flattened. The export stops instead and names what the file holds: translucent paint, a picture with a soft mask, a blend mode.
 
 **Attachments (PDF/A-3, PDF/A-4f).** `archive.attach` lists what the archive copy carries, so it can be rebuilt or its data reused:
 - `source`: the chapters' Markdown, attached with the `Source` relationship.

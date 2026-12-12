@@ -469,13 +469,15 @@ PDF/A (ISO 19005) ist die Archivform von PDF, die Promotionsbüros, Repositorien
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), Stufe b, für Abgaberegeln, die noch Teil 1 verlangen. Ohne Transparenz (siehe unten).</td><td>Keine</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>Teil 1 auf Stufe a: Die Datei ist zusätzlich getaggt (Strukturbaum, Alternativtext, Sprache).</td><td>Keine</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), Stufe b: Die Seiten sehen in jedem Viewer gleich aus, auch noch in vielen Jahren.</td><td>Keine</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>Stufe b, und jede Glyphe ist Unicode zugeordnet, sodass sich der Text durchsuchen und kopieren lässt.</td><td>Keine</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>Stufe u, und die Datei ist getaggt (Strukturbaum, Alternativtext, Sprache).</td><td>Keine</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Wie Teil 2, mit angehängten Dateien beliebiger Art.</td><td>Beliebige, als zugeordnete Dateien</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), ohne Stufen.</td><td>Keine</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 mit angehängten Dateien.</td><td>Beliebige, als zugeordnete Dateien</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: getaggt für assistive Technologien. Es reicht höchstens bis PDF 1.7 und passt daher zu den Teilen 2 und 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: getaggt für assistive Technologien. Es reicht höchstens bis PDF 1.7 und passt daher zu den Teilen 1, 2 und 3.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -497,6 +499,16 @@ Kombinationen, die keine Datei erfüllen kann, lösen die Konfigurationswarnung 
 - `archive.attach` bei einem Teil, der keine Anhänge zulässt: Es wird nichts angehängt.
 
 **Konflikte im Dokument.** PDF/A verbietet JavaScript, daher verlieren Formularfelder ihre Format- und Berechnungsskripte: Sie bleiben ausfüllbar, doch ihre Werte werden nicht mehr formatiert oder summiert. Der Writer meldet das als Warnung `pdfaFormScript`. Mit `archive.onConflict: 'error'` bricht der Export stattdessen ab und benennt jedes Problem.
+
+**PDF/A-1.** Seit postext 1.138 schreiben `pdfa-1b` und `pdfa-1a` Teil 1, für ältere Nationalbibliotheken, Gerichte und Behörden, deren Abgaberegeln ihn noch nennen. Teil 1 beruht auf PDF 1.4, und der Writer hält sich an das, was diese Version kennt:
+- Die Datei beginnt mit `%PDF-1.4` und hat eine klassische Querverweistabelle ohne Objektstreams. Eine Datei, die zugleich PDF/X-4 ist, behält den Header 1.6, den PDF/X-4 verlangt.
+- Es gibt keine Transparenz. Eine durchscheinende Farbe (Text, Linien, Kästen, Hervorhebungen, Flächen und Konturen einer SVG-Abbildung) wird so gesetzt, wie sie auf dem Papier der Seite erscheint. Ein Bild mit Alphakanal (ein PNG, ein gerastertes SVG) wird auf die Seitenfarbe des Buchs oder auf Weiß verrechnet. Füllmethoden, weiche Masken und Transparenzgruppen werden entfernt, auch die platzierter PDF-Seiten. Der Writer meldet die Änderungen als Warnung `pdfaTransparency`. Farbe, die über anderer liegt, etwa ein durchscheinendes Band über einem Bild, verdeckt, was durchschien; prüfen Sie diese Seiten.
+- Es gibt keine Anhänge: `archive.attach` löst den Konflikt `attachNotAllowed` aus, und nichts wird angehängt.
+- Es gibt keinen optionalen Inhalt: Die Stanzlinie (`print.dieLine`) wird auf ihrer Platte außerhalb jeder Ebene gezeichnet, wie in PDF/X-1a.
+- Das Seitennegativ entfällt, weil es eine Füllmethode braucht.
+- Stufe a taggt die Datei wie `pdfa-2a`, und `pdfa-1a` passt zu `pdfua-1`.
+
+Mit `archive.onConflict: 'error'` wird nichts reduziert. Der Export bricht stattdessen ab und benennt, was die Datei enthält: durchscheinende Farbe, ein Bild mit weicher Maske, eine Füllmethode.
 
 **Anhänge (PDF/A-3, PDF/A-4f).** `archive.attach` listet, was die Archivkopie mitführt, damit sie sich neu aufbauen lässt oder ihre Daten weiterverwendet werden können:
 - `source`: das Markdown der Kapitel, angehängt mit der Beziehung `Source`.

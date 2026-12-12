@@ -60,5 +60,9 @@ describe('PdfGenerationSection conformance groups', () => {
     expect(a2).toContain(DEFAULT_LABELS.pdfArchiveAttachHint);
     const a3 = render({ pdfGeneration: { conformance: ['pdfa-3b'] } });
     expect(a3).not.toContain(DEFAULT_LABELS.pdfArchiveAttachHint);
+    // #1994: part 1 takes no attachments either, and lists its levels.
+    const a1 = render({ pdfGeneration: { conformance: ['pdfa-1b'] } });
+    expect(a1).toContain(DEFAULT_LABELS.pdfArchiveAttachHint);
+    expect(a1).toContain('PDF/A-1b');
   });
 });

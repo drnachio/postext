@@ -21,6 +21,13 @@ describe('conformance warnings', () => {
     expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain('3 form fields');
     expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain(DEFAULT_LABELS.warningsPdfFontStale);
   });
+  it('names the transparency PDF/A-1 flattened (#1994)', () => {
+    const w = pdfArchiveWarning({ kind: 'pdfaTransparency', count: 4, message: '' });
+    expect(w).toEqual({ id: 'pdf-pdfaTransparency', payload: { kind: 'pdfArchive', problem: 'transparency', count: 4 } });
+    if (w.payload.kind !== 'pdfArchive') throw new Error('kind');
+    expect(pdfArchiveTitle(w.payload, DEFAULT_LABELS)).toBe(DEFAULT_LABELS.warningsPdfaTransparencyTitle);
+    expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain('so 4 translucent colours');
+  });
   it('files the config conflict with the settings and the writer warnings with the preflight', () => {
     expect(warningCategory('pdfConformanceConflict')).toBe('design');
     expect(warningCategory('pdfArchive')).toBe('preflight');

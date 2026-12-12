@@ -299,9 +299,38 @@ const config: PostextConfig = {
 
 Due usi su righe vicine impilano le loro note una sotto l’altra. Una nota che supererebbe il piede del blocco di testo sale quanto glielo permette la nota sopra; se non basta, o il margine è più stretto di quattro em della nota, o la definizione supera `maxLines`, vale l’alternativa e il pannello Verifiche segnala un avviso `glossaryMarginUnplaced` con il motivo (`narrow`, `long`, `full`, o `vertical` per il testo verticale, che non riceve note a margine). Le note non tolgono spazio al testo, quindi un libro che le attiva conserva le sue pagine; l’alternativa della nota a piè di pagina compone il capitolo ancora una volta con le note che aggiunge. Da postext 1.137.
 
+## Termini scritti a mano
+
+Un testo che scrive «PDF/UA» a mano invece di `:gls{pdfua}` perde ciò che l’uso gli dà: la forma lunga al primo uso, il link alla voce e la pagina nell’elenco. Con `glossary.checks.unmarkedUse` attivo, il pannello Verifiche e `postext check` segnalano ogni punto in cui il testo scrive le parole di una voce:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+La forma breve di un’abbreviazione corrisponde così come è scritta, quindi `PDF` non corrisponde a `pdf`. Un termine corrisponde con la maiuscola o la minuscola sulla prima lettera di ciascuna delle sue parole, quindi `Crenatura` a inizio frase conta. I plurali contano, e ogni forma deve essere una parola intera; dal lato di un testo cinese o giapponese non serve lo spazio. Dove due forme si incontrano vince la più lunga: `PDF/UA` è segnalato come `pdfua`, non come `pdf`. La verifica salta codice, formule, titoli, link, usi `:gls`, attributi, etichette delle note, blocchi `:::terms` e righe di direttiva, e legge il testo che la versione attiva stampa. I simboli non vengono verificati.
+
+Ogni avviso `glossaryUnmarkedUse` nomina le parole, la voce e il punto, e nel Sandbox un clic apre il capitolo a quella riga. Le parole che non sono un uso della voce, come una citazione o un altro senso della parola, possono restare come sono. Per escludere una voce dalla verifica, dalle `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+La verifica è disattivata di default e legge solo il sorgente, quindi non cambia l’impaginazione. Da postext 1.137.
+
 ## Libri di più capitoli
 
 I capitoli di un libro condividono un solo glossario. Le voci di tutti i capitoli sono note fin dal primo, e con l’ambito `book` il primo uso si conta sull’intero libro: un capitolo il cui primo uso è comparso in un capitolo precedente stampa la forma breve. La CLI, la Sandbox e l’API dei bundle concatenano tutto questo per te. Un host che impagina i capitoli uno alla volta passa le voci in `LayoutContinuation.glossary`, che `continuationAfter` riempie; `bookGlossarySeed(chapters)` dà al primo capitolo le voci di tutti i capitoli.
+
+## Nel Sandbox
+
+Il [pannello Glossario](/it/docs/sandbox#pannello-glossario) del Sandbox elenca ogni voce del libro con i suoi usi, aggiunge e modifica voci con un modulo, inserisce un uso al cursore e importa un file CSV o LaTeX di `glossaries`, scrivendo per te nei blocchi `:::terms`. Da postext 1.137.
 
 ## Avvisi
 

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { SandboxLabels } from './labels.js';
 import type { PresetSourceSpec } from '../presets/types.js';
 
-export type PanelId = 'projects' | 'chapters' | 'markdown' | 'config' | 'resources' | 'fonts' | 'cover' | 'warnings';
+export type PanelId = 'projects' | 'chapters' | 'markdown' | 'config' | 'resources' | 'glossary' | 'fonts' | 'cover' | 'warnings';
 /** The preview tabs, in the order the bar shows them: Canvas, PDF, Folio,
  *  HTML, EPUB 3, SCORM and JATS (#2006). */
 export type ViewportTab = 'canvas' | 'pdf' | 'folio' | 'html' | 'epub' | 'scorm' | 'jats';

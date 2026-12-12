@@ -10,6 +10,7 @@ import type { SpotInkRegistry, SpotPlate } from '../../../print/spot.js';
 import { mixColor, planMix } from '../../../print/plates.js';
 import { finishOverprintsByDefault, inkEntry, inkKey, plateOfSpot, type ResolvedSpotColor } from 'postext';
 import { droppedOffPlates, isScreenVarnish } from '../../../print/finishes.js';
+import { flatScope } from '../../../archive/flatten.js';
 import { parseCssColor } from '../../../colors.js';
 import { mul } from './geometry.js';
 
@@ -204,9 +205,10 @@ function withAlpha(hex: string, alpha: number): string {
 /** The operators that paint `drawing`'s items in its root user space. */
 function drawingOps(drawing: VectorDrawing, res: FormResources, colorSpace: PageCtx['colorSpace']): PDFOperator[] {
   const ops: PDFOperator[] = [];
-  // PDF/X-1a has no transparency: a translucent paint is set as it would
-  // print over the paper, and no alpha state is written.
-  const flatten = isPrintMode(colorSpace) && colorSpace.flattenTransparency;
+  // PDF/X-1a and PDF/A-1 (#1994) have no transparency: a translucent
+  // paint is set as it would print over the paper, and no alpha state is
+  // written.
+  const flatten = isPrintMode(colorSpace) ? colorSpace.flattenTransparency : !!flatScope();
   const spotInk = isPrintMode(colorSpace) ? drawing.spotInk : undefined;
   const inks = isPrintMode(colorSpace) ? colorSpace.spots : undefined;
   const registry = isPrintMode(colorSpace) ? colorSpace.inkRegistry : undefined;

@@ -477,13 +477,15 @@ O PDF/A (ISO 19005) é a forma de arquivamento do PDF exigida por secretarias de
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), nível b, para regras de depósito que ainda pedem a parte 1. Não tem transparência (veja abaixo).</td><td>Nenhum</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>A parte 1 no nível a: o arquivo também é marcado (árvore de estrutura, texto alternativo, idioma).</td><td>Nenhum</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), nível b: as páginas aparecem iguais em qualquer visualizador, daqui a muitos anos.</td><td>Nenhum</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>Nível b, e cada glifo tem seu equivalente Unicode, então o texto pode ser pesquisado e copiado.</td><td>Nenhum</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>Nível u, e o arquivo é marcado (árvore de estrutura, texto alternativo, idioma).</td><td>Nenhum</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Como a parte 2, com arquivos anexos de qualquer tipo.</td><td>Qualquer um, como arquivos associados</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), sem níveis.</td><td>Nenhum</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 com arquivos anexos.</td><td>Qualquer um, como arquivos associados</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: marcado para tecnologias assistivas. Vai no máximo até o PDF 1.7, por isso se combina com as partes 2 e 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: marcado para tecnologias assistivas. Vai no máximo até o PDF 1.7, por isso se combina com as partes 1, 2 e 3.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -505,6 +507,16 @@ Combinações que nenhum arquivo consegue cumprir geram o aviso de configuraçã
 - `archive.attach` com uma parte que não aceita anexos: nada é anexado.
 
 **Conflitos no documento.** O PDF/A proíbe JavaScript, então os campos de formulário perdem seus scripts de formatação e de cálculo: continuam preenchíveis, mas os valores deixam de ser formatados ou somados. O gerador informa isso com o aviso `pdfaFormScript`. Com `archive.onConflict: 'error'`, a exportação para e aponta cada problema.
+
+**PDF/A-1.** Desde o postext 1.138, `pdfa-1b` e `pdfa-1a` gravam a parte 1, para bibliotecas nacionais, tribunais e órgãos mais antigos cujas regras de depósito ainda a exigem. A parte 1 se baseia no PDF 1.4, e o gerador se limita ao que essa versão oferece:
+- O arquivo começa com `%PDF-1.4` e tem uma tabela de referências cruzadas clássica, sem fluxos de objetos. Um arquivo que também é PDF/X-4 mantém o cabeçalho 1.6 que o PDF/X-4 exige.
+- Não há transparência. Uma cor translúcida (texto, fios, caixas, realces, preenchimentos e contornos de uma figura SVG) é definida como aparece sobre o papel da página. Uma imagem com canal alfa (um PNG, um SVG rasterizado) é composta sobre a cor de página do livro, ou sobre branco. Modos de mesclagem, máscaras suaves e grupos de transparência são removidos, inclusive os das páginas PDF inseridas. O gerador informa o que mudou com o aviso `pdfaTransparency`. Uma pintura sobreposta a outra, como uma faixa translúcida sobre uma imagem, esconde o que deixava ver, então confira essas páginas.
+- Não há anexos: `archive.attach` gera o conflito `attachNotAllowed`, e nada é anexado.
+- Não há conteúdo opcional: a linha de faca (`print.dieLine`) é desenhada na sua chapa fora de qualquer camada, como no PDF/X-1a.
+- O negativo da página é omitido, porque precisa de um modo de mesclagem.
+- O nível a marca o arquivo como o `pdfa-2a`, e `pdfa-1a` se combina com `pdfua-1`.
+
+Com `archive.onConflict: 'error'` nada é achatado. A exportação para e aponta o que o arquivo contém: pintura translúcida, uma imagem com máscara suave, um modo de mesclagem.
 
 **Anexos (PDF/A-3, PDF/A-4f).** `archive.attach` lista o que a cópia de arquivamento leva, para que ela possa ser reconstruída ou seus dados reaproveitados:
 - `source`: o Markdown dos capítulos, anexado com a relação `Source`.

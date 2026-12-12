@@ -57,6 +57,8 @@ export function toggledAttachment(attach: readonly PdfArchiveAttachment[], kind:
 
 function targetDescription(id: PdfConformance, labels: SandboxLabels): string {
   switch (id) {
+    case 'pdfa-1b': return labels.pdfConformancePdfa1b;
+    case 'pdfa-1a': return labels.pdfConformancePdfa1a;
     case 'pdfa-2b': return labels.pdfConformancePdfa2b;
     case 'pdfa-2u': return labels.pdfConformancePdfa2u;
     case 'pdfa-2a': return labels.pdfConformancePdfa2a;

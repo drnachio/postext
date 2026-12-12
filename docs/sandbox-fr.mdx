@@ -33,6 +33,7 @@ Une bande verticale étroite sur le bord gauche rassemble un bouton par panneau.
 - **Chapitres** (icône `BookOpen`) : le livre ouvert et la liste de ses chapitres
 - **Texte** (icône `FileCode`) : éditeur Markdown du chapitre courant
 - **Ressources** (icône `FolderOpen`) : images bitmap, dessins SVG, tableaux et vidéos du livre
+- **Glossaire** (icône `BookA`) : termes, abréviations et symboles que le livre définit dans des blocs `:::terms`, et où le texte les emploie (voir [Panneau Glossaire](#panneau-glossaire))
 - **Polices** (icône `Type`) : familles typographiques employées dans le livre et vos propres fichiers de police
 - **Maquette** (icône `Settings2`) : empagement, typographie, titres, figures, encadrés et paramètres d’export
 - **Couverture** (icône `BookMarked`) : éditions imprimées, feuille de couverture avec son dos, sa maquette et ses textes (voir [Couvertures imprimées](/fr/docs/print-covers#dans-le-sandbox))
@@ -301,6 +302,17 @@ Vous pouvez aussi glisser-déposer des fichiers directement sur le panneau, y co
 
 Toutes les retouches passent par des fonctions pures exportées par le cœur de postext (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment` et `parseTSV`), garantissant un comportement identique du modèle de tableau dans le Sandbox et à l’extérieur.
 
+#### Panneau Glossaire
+
+Il liste chaque entrée que les chapitres définissent dans des blocs `:::terms` (voir [Glossaires et abréviations](/fr/docs/document-format-glossary)) : ses formes, son type, sa définition, le chapitre qui la définit et le nombre de fois où le texte la cite. Un clic sur une ligne montre ses emplois par chapitre ; chaque bouton ouvre le panneau Texte sur le premier emploi de ce chapitre. Un champ de recherche filtre par identifiant, formes et définition, et les identifiants que le texte emploie sans entrée s’affichent au-dessus de la liste.
+
+- **Nouvelle entrée** et **Modifier** ouvrent un formulaire avec l’identifiant, le type (*Terme*, *Abréviation*, *Symbole*), les formes que ce type imprime, la définition, les renvois, la clé de tri, la liste, et la participation de l’entrée au contrôle des mots écrits sans `:gls`. Une nouvelle entrée va dans le dernier bloc `:::terms` du chapitre choisi, écrite comme les entrées déjà présentes, ou dans un nouveau bloc à la fin d’un chapitre qui n’en a pas. L’enregistrement ne réécrit que les lignes de cette entrée : commentaires, guillemets et autres entrées gardent chaque octet. Un identifiant modifié renomme ses emplois dans tous les chapitres.
+- **Insérer** (la flèche de chaque ligne) écrit un emploi au curseur du panneau Texte : `:gls`, `:Gls`, `:glspl`, `:Glspl` et, pour une abréviation, sa forme courte, longue ou complète. Sur une sélection, les mots sélectionnés deviennent les mots propres de l’emploi (`:gls[mots]{id}`).
+- **Supprimer** retire l’entrée de son bloc ; ses emplois restent dans le texte et sont signalés.
+- **Importer** lit un fichier CSV dont la première ligne nomme les colonnes (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… ou *definition*, *abbreviation*, *expansion*) ou un fichier LaTeX `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, le LaTeX devenant du Markdown en ligne). Avant tout changement, un aperçu indique ce que devient chaque entrée : ajoutée, laissée de côté ou, si vous choisissez **Les remplacer**, mise à la place de l’entrée du livre de même identifiant.
+
+Chaque changement est une étape de l’historique d’annulation. Les agents font de même avec `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/fr/docs/webmcp)). Depuis postext 1.137.
+
 #### Panneau Polices
 
 Ce panneau recense les polices employées par le livre et vous permet de téléverser vos propres fichiers typographiques en complément du catalogue Google Fonts intégré :
@@ -319,7 +331,7 @@ Ce panneau recense les polices employées par le livre et vous permet de télév
 
 En dessous de 768 px de large, le Sandbox adapte son ergonomie aux petits écrans :
 
-- **Panneaux.** La barre des panneaux descend en pied d’écran, ouverte par un bouton **Aperçu** suivi des mêmes panneaux dans le même ordre (répartis sur deux rangées de quatre sous 352 px). Un panneau ouvert recouvre l’aperçu sans le déplacer ni le laisser dans l’ordre de tabulation : lorsque vous refermez le panneau, vous retrouvez exactement la même page.
+- **Panneaux.** La barre des panneaux descend en pied d’écran, ouverte par un bouton **Aperçu** suivi des mêmes panneaux dans le même ordre (répartis sur deux rangées de cinq sous 440 px). Un panneau ouvert recouvre l’aperçu sans le déplacer ni le laisser dans l’ordre de tabulation : lorsque vous refermez le panneau, vous retrouvez exactement la même page.
 - **Barre supérieure.** Les onglets de sortie, le sélecteur d’étendue (pour EPUB et SCORM) et les contrôles de l’hôte (grandes cibles, thème, langue) se partagent la barre supérieure. Sous 640 px, elle se dédouble sur deux rangées (logo, étendue et contrôles en haut, onglets sur toute la largeur en bas, cinq onglets tenant encore à 320 px).
 - **Barres d’outils.** Les barres d’outils flottantes des aperçus s’ancrent en bas de l’aperçu et passent sur deux lignes si nécessaire ; le rail des éditions du Canvas forme une rangée en haut de l’aperçu.
 - **Folio.** L’onglet Folio n’est pas proposé sur téléphone (voir [Onglet Folio](/fr/docs/sandbox-previews#onglet-folio)).

@@ -33,6 +33,7 @@ La striscia verticale sul bordo sinistro ospita un pulsante per ciascun pannello
 - **Capitoli** (icona `BookOpen`): la struttura e l’ordine dei capitoli del libro aperto
 - **Testo** (icona `FileCode`): l’editor Markdown per scrivere e correggere il capitolo corrente
 - **Risorse** (icona `FolderOpen`): immagini, disegni SVG, tabelle e video usati nell’opera
+- **Glossario** (icona `BookA`): termini, abbreviazioni e simboli che il libro definisce in blocchi `:::terms`, e dove il testo li usa (vedi [Pannello Glossario](#pannello-glossario))
 - **Font** (icona `Type`): i caratteri tipografici del libro e i tuoi file di font caricati
 - **Grafica** (icona `Settings2`): impostazioni di pagina, gabbia, tipografia, titoli, figure, riquadri ed esportazione
 - **Copertina** (icona `BookMarked`): le edizioni a stampa del libro, il foglio completo di copertina con il dorso, grafica e testi (vedi [Copertine per la stampa](/it/docs/print-covers#nella-sandbox))
@@ -307,6 +308,17 @@ Puoi anche trascinare i file direttamente dal computer sul pannello, inclusi i v
 
 Tutte le operazioni passano per le funzioni pure esportate dal nucleo di Postext (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment` e `parseTSV`), garantendo comportamento identico dentro e fuori dalla Sandbox.
 
+#### Pannello Glossario
+
+Elenca ogni voce che i capitoli definiscono in blocchi `:::terms` (vedi [Glossari e abbreviazioni](/it/docs/document-format-glossary)): le sue forme, il tipo, la definizione, il capitolo che la definisce e quante volte il testo la cita. Un clic su una riga mostra gli usi per capitolo; ogni pulsante apre il pannello Testo sul primo uso di quel capitolo. Una casella di ricerca filtra per id, forme e definizione, e sopra l’elenco compaiono gli id che il testo usa senza voce.
+
+- **Nuova voce** e **Modifica** aprono un modulo con l’id, il tipo (*Termine*, *Abbreviazione*, *Simbolo*), le forme che quel tipo stampa, la definizione, i rimandi, la chiave d’ordine, l’elenco e se la voce partecipa al controllo delle parole scritte senza `:gls`. Una nuova voce va nell’ultimo blocco `:::terms` del capitolo scelto, scritta come quelle già presenti, o in un nuovo blocco alla fine di un capitolo che non ne ha. Il salvataggio riscrive solo le righe di quella voce: commenti, virgolette e altre voci non cambiano di un byte. Un id cambiato rinomina i suoi usi in tutti i capitoli.
+- **Inserisci** (la freccia di ogni riga) scrive un uso al cursore del pannello Testo: `:gls`, `:Gls`, `:glspl`, `:Glspl` e, per un’abbreviazione, la forma breve, estesa o completa. Su una selezione, le parole selezionate diventano le parole proprie dell’uso (`:gls[parole]{id}`).
+- **Elimina** toglie la voce dal suo blocco; i suoi usi restano nel testo e vengono segnalati.
+- **Importa** legge un file CSV la cui prima riga nomina le colonne (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… o *definition*, *abbreviation*, *expansion*) o un file LaTeX di `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, con il LaTeX trasformato in Markdown in linea). Prima di cambiare qualcosa, un’anteprima dice cosa diventa ogni voce: aggiunta, esclusa o, se scegli **Sostituiscili**, al posto della voce del libro con lo stesso id.
+
+Ogni modifica è un passo della cronologia di annullamento. Gli agenti fanno lo stesso con `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/it/docs/webmcp)). Da postext 1.137.
+
 #### Pannello Font
 
 Riassume tutte le famiglie tipografiche impiegate nel libro e consente di gestire i file di font personali insieme al catalogo integrato di Google Fonts:
@@ -328,7 +340,7 @@ Riassume tutte le famiglie tipografiche impiegate nel libro e consente di gestir
 
 Al di sotto dei 768 px di larghezza, l’interfaccia della Sandbox si adatta automaticamente agli schermi ridotti:
 
-- **Pannelli.** La barra dei pannelli si sposta lungo il bordo inferiore: inizia con il pulsante **Anteprima**, seguito dagli stessi pannelli nel medesimo ordine (disposti su due righe da quattro sotto i 352 px). Quando apri un pannello, questo si sovrappone all’anteprima a schermo intero; l’anteprima rimane però intatta sullo sfondo (esclusa dal tab order), così chiudendo il pannello ritrovi subito la stessa pagina.
+- **Pannelli.** La barra dei pannelli si sposta lungo il bordo inferiore: inizia con il pulsante **Anteprima**, seguito dagli stessi pannelli nel medesimo ordine (disposti su due righe da cinque sotto i 440 px). Quando apri un pannello, questo si sovrappone all’anteprima a schermo intero; l’anteprima rimane però intatta sullo sfondo (esclusa dal tab order), così chiudendo il pannello ritrovi subito la stessa pagina.
 - **Barra superiore.** Le schede di output, il selettore di ambito (per scegliere cosa includere in EPUB e SCORM) e i controlli dell’applicazione ospite (pulsanti grandi, tema, lingua) condividono la fascia superiore. Sotto i 640 px la barra si dispone su due righe — logo, ambito e controlli sopra, schede sotto a tutta larghezza — restando utilizzabile con cinque schede anche a 320 px.
 - **Barre degli strumenti.** Le barre fluttuanti si ancorano al margine inferiore dell’anteprima e vanno a capo su una seconda riga se necessario; la barra delle edizioni del Canvas si fissa in cima all’anteprima.
 - **Folio.** Su schermo telefonico la vista Folio 3D non è disponibile (vedi [Scheda Folio](/it/docs/sandbox-previews#scheda-folio)).

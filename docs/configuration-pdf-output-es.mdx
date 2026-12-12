@@ -469,13 +469,15 @@ PDF/A (ISO 19005) es la forma de archivo del PDF que piden las oficinas de tesis
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), nivel b, para las normas de depósito que aún piden la parte 1. No admite transparencias (ver más abajo).</td><td>Ninguno</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>La parte 1 en el nivel a: además, el archivo va etiquetado (árbol de estructura, texto alternativo, idioma).</td><td>Ninguno</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), nivel b: las páginas se ven igual en cualquier visor, también dentro de muchos años.</td><td>Ninguno</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>El nivel b, y además cada glifo tiene su equivalente Unicode, de modo que el texto se puede buscar y copiar.</td><td>Ninguno</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>El nivel u, y además el archivo va etiquetado (árbol de estructura, texto alternativo, idioma).</td><td>Ninguno</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Como la parte 2, con archivos de cualquier tipo adjuntos.</td><td>Cualquiera, como archivos asociados</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), sin niveles.</td><td>Ninguno</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 con archivos adjuntos.</td><td>Cualquiera, como archivos asociados</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: etiquetado para productos de apoyo. Como no pasa de PDF 1.7, se combina con las partes 2 y 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: etiquetado para productos de apoyo. Como no pasa de PDF 1.7, se combina con las partes 1, 2 y 3.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -497,6 +499,16 @@ Las combinaciones que ningún archivo puede cumplir generan el aviso de configur
 - `archive.attach` con una parte que no admite adjuntos: no se adjunta nada.
 
 **Conflictos en el documento.** PDF/A prohíbe JavaScript, así que los campos de formulario pierden sus scripts de formato y de cálculo: se pueden seguir rellenando, pero sus valores ya no se formatean ni se suman. El generador lo notifica con el aviso `pdfaFormScript`. Con `archive.onConflict: 'error'`, en cambio, la exportación se detiene e indica cada problema.
+
+**PDF/A-1.** Desde postext 1.138, `pdfa-1b` y `pdfa-1a` escriben la parte 1, para las bibliotecas nacionales, los tribunales y los organismos más antiguos cuyas normas de depósito aún la nombran. La parte 1 se basa en PDF 1.4, y el generador se ciñe a lo que esa versión tiene:
+- El archivo empieza por `%PDF-1.4` y lleva una tabla de referencias cruzadas clásica, sin flujos de objetos. Un archivo que además es PDF/X-4 conserva la cabecera 1.6 que exige PDF/X-4.
+- No hay transparencias. Un color translúcido (texto, filetes, cajas, resaltados, rellenos y trazos de una figura SVG) se pone tal como se ve sobre el papel de la página. Una imagen con canal alfa (un PNG, un SVG rasterizado) se compone sobre el color de página del libro, o sobre blanco. Se quitan los modos de fusión, las máscaras suaves y los grupos de transparencia, también los de las páginas PDF colocadas. El generador informa de lo que ha cambiado con el aviso `pdfaTransparency`. La pintura superpuesta a otra, como una banda translúcida sobre una imagen, tapa lo que dejaba ver, así que revisa esas páginas.
+- No hay adjuntos: `archive.attach` provoca el conflicto `attachNotAllowed` y no se adjunta nada.
+- No hay contenido opcional: la línea de troquel (`print.dieLine`) se dibuja en su plancha fuera de cualquier capa, como en PDF/X-1a.
+- Se omite el negativo de página, porque necesita un modo de fusión.
+- El nivel a etiqueta el archivo igual que `pdfa-2a`, y `pdfa-1a` se combina con `pdfua-1`.
+
+Con `archive.onConflict: 'error'` no se aplana nada. La exportación se detiene y nombra lo que contiene el archivo: pintura translúcida, una imagen con máscara suave, un modo de fusión.
 
 **Adjuntos (PDF/A-3, PDF/A-4f).** `archive.attach` enumera lo que lleva la copia de archivo, para poder reconstruirla o reutilizar sus datos:
 - `source`: el Markdown de los capítulos, adjunto con la relación `Source`.

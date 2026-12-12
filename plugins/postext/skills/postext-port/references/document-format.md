@@ -1172,6 +1172,11 @@ A file that meets :gls{pdfua} is tagged. :Gls{kerning}, :glspl{kerning}, :gls{pd
   boxes: the note stands level with the use's line on its page, stacks under a close one, and a `oneAndHalf` layout with
   `sideColumnRole: 'floats'` takes the notes in its side column. No room (narrow margin, past `maxLines`, page full,
   vertical text) → footnote of the use or left out, warning `glossaryMarginUnplaced`.
+- Unmarked uses (postext ≥ 1.137): `glossary.checks { unmarkedUse: true }` (off by default, source only, no layout
+  change) reports each plain-text occurrence of an entry's short form (case as written) or term (any case on each
+  word's first letter), plurals included, outside code, maths, headings, links, `:gls`, attributes, `:::terms` and
+  directive lines: warning `glossaryUnmarkedUse` (words, entry id, place). Turn it on after a port to find the
+  spelled-out uses left to convert; an entry with `check: false` in `:::terms` is left out (a word with another sense).
 
 ---
 

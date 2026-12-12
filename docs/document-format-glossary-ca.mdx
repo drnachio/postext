@@ -299,9 +299,38 @@ const config: PostextConfig = {
 
 Dos usos en línies properes apilen les seves notes l'una sota l'altra. Una nota que passaria del peu de la caixa de text puja tant com li deixa la nota de damunt; si no n'hi ha prou, o el marge és més estret que quatre emes de la nota, o la definició passa de `maxLines`, s'aplica l'alternativa i el tauler Revisió dona un avís `glossaryMarginUnplaced` amb el motiu (`narrow`, `long`, `full`, o `vertical` per al text vertical, que no porta notes al marge). Les notes no prenen lloc al text, de manera que un llibre que les activa conserva les seves pàgines; l'alternativa de nota al peu compon el capítol un cop més amb les notes que afegeix. Des de postext 1.137.
 
+## Termes escrits a mà
+
+Un text que escriu «PDF/UA» a mà en lloc de `:gls{pdfua}` perd el que l'ús li dona: la forma llarga al primer ús, l'enllaç a l'entrada i la pàgina a la llista. Amb `glossary.checks.unmarkedUse` activat, el tauler Revisió i `postext check` indiquen cada lloc on el text escriu les paraules d'una entrada:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+La forma curta d'una abreviatura coincideix tal com s'escriu, de manera que `PDF` no coincideix amb `pdf`. Un terme coincideix amb majúscula o minúscula a la primera lletra de cada paraula, de manera que `Interlletratge` a l'inici d'una frase compta. Els plurals compten, i cada forma ha de ser una paraula sencera; del costat d'un text xinès o japonès no cal espai. On es troben dues formes guanya la més llarga: `PDF/UA` s'indica com a `pdfua`, no com a `pdf`. La comprovació salta el codi, les fórmules, els títols, els enllaços, els usos `:gls`, els atributs, les etiquetes de les notes, els blocs `:::terms` i les línies de directiva, i llegeix el text que imprimeix la versió activa. Els símbols no es comproven.
+
+Cada avís `glossaryUnmarkedUse` anomena les paraules, l'entrada i el lloc, i al Sandbox un clic obre el capítol en aquella línia. Les paraules que no són un ús de l'entrada, com una cita o un altre sentit de la paraula, es poden quedar com estan. Per deixar una entrada fora de la comprovació, posa-hi `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+La comprovació està desactivada per defecte i només llegeix el text font, de manera que no canvia la composició. Des de postext 1.137.
+
 ## Llibres de diversos capítols
 
 Els capítols d'un llibre comparteixen un sol glossari. Les entrades de tots els capítols es coneixen des del primer, i amb l'àmbit `book` el primer ús es compta al llarg de tot el llibre: un capítol el primer ús del qual va arribar en un capítol anterior imprimeix la forma curta. La CLI, el Sandbox i l'API de bundles ho encadenen per tu. Un host que compon els capítols un a un passa les entrades a `LayoutContinuation.glossary`, que omple `continuationAfter`; `bookGlossarySeed(chapters)` dona al primer capítol les entrades de tots.
+
+## Al Sandbox
+
+El [tauler de glossari](/ca/docs/sandbox#tauler-de-glossari) del Sandbox llista cada entrada del llibre amb els seus usos, afegeix i edita entrades amb un formulari, insereix un ús al cursor i importa un fitxer CSV o LaTeX de `glossaries`, i escriu per vós als blocs `:::terms`. Des de postext 1.137.
 
 ## Avisos
 

@@ -76,6 +76,7 @@ export function resolveGlossaryConfig(config: GlossaryConfig | undefined): Resol
     boldHeadword: config?.boldHeadword ?? d.boldHeadword,
     lists: { ...(config?.lists ?? {}) },
     ...(config?.margin ? { margin: resolveGlossaryMarginConfig(config.margin) } : {}),
+    ...(config?.checks ? { checks: { unmarkedUse: config.checks.unmarkedUse === true } } : {}),
   };
 }
 
@@ -98,5 +99,6 @@ export function stripGlossaryDefaults(config: GlossaryConfig | undefined): Gloss
   if (config.lists && Object.keys(config.lists).length > 0) out.lists = config.lists;
   const margin = stripMarginDefaults(config.margin);
   if (margin) out.margin = margin;
+  if (config.checks?.unmarkedUse === true) out.checks = { unmarkedUse: true };
   return Object.keys(out).length > 0 ? out : undefined;
 }

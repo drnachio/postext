@@ -299,9 +299,38 @@ const config: PostextConfig = {
 
 Dois usos em linhas próximas empilham as notas uma sob a outra. Uma nota que passaria do pé da mancha sobe o quanto a nota de cima permite; se não bastar, ou se a margem for mais estreita que quatro emes da nota, ou se a definição passar de `maxLines`, vale a alternativa e o painel Verificações mostra um aviso `glossaryMarginUnplaced` com o motivo (`narrow`, `long`, `full`, ou `vertical` para texto vertical, que não recebe notas na margem). As notas não tiram espaço do texto, então um livro que as liga mantém as páginas; a alternativa de nota de rodapé compõe o capítulo mais uma vez com as notas que acrescenta. Desde o postext 1.137.
 
+## Termos escritos à mão
+
+Um texto que escreve “PDF/UA” à mão em vez de `:gls{pdfua}` perde o que o uso lhe dá: a forma longa no primeiro uso, o link para a entrada e a página na lista. Com `glossary.checks.unmarkedUse` ligado, o painel Verificações e o `postext check` apontam cada lugar em que o texto escreve as palavras de uma entrada:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+A forma curta de uma abreviatura corresponde como é escrita, então `PDF` não corresponde a `pdf`. Um termo corresponde com maiúscula ou minúscula na primeira letra de cada palavra, então `Kerning` no início de uma frase conta. Os plurais contam, e cada forma precisa ser uma palavra inteira; do lado de um texto chinês ou japonês não é preciso espaço. Onde duas formas se encontram, vence a mais longa: `PDF/UA` é apontado como `pdfua`, não como `pdf`. A verificação pula código, fórmulas, títulos, links, usos `:gls`, atributos, rótulos de notas, blocos `:::terms` e linhas de diretiva, e lê o texto que a versão ativa imprime. Os símbolos não são verificados.
+
+Cada aviso `glossaryUnmarkedUse` nomeia as palavras, a entrada e o lugar, e no Sandbox um clique abre o capítulo nessa linha. Palavras que não são um uso da entrada, como uma citação ou outro sentido da palavra, podem ficar como estão. Para deixar uma entrada fora da verificação, dê a ela `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+A verificação vem desligada e lê só o texto-fonte, por isso não muda a diagramação. Desde o postext 1.137.
+
 ## Livros de vários capítulos
 
 Os capítulos de um livro compartilham um único glossário. As entradas de todos os capítulos são conhecidas desde o primeiro, e com o escopo `book` o primeiro uso é contado ao longo do livro inteiro: um capítulo cujo primeiro uso veio num capítulo anterior imprime a forma curta. A CLI, o Sandbox e a API de bundles fazem esse encadeamento por você. Um host que diagrama os capítulos um a um passa as entradas em `LayoutContinuation.glossary`, preenchido por `continuationAfter`; `bookGlossarySeed(chapters)` entrega ao primeiro capítulo as entradas de todos eles.
+
+## No Sandbox
+
+O [painel Glossário](/pt/docs/sandbox#painel-glossário) do Sandbox lista cada entrada do livro com seus usos, adiciona e edita entradas por um formulário, insere um uso no cursor e importa um arquivo CSV ou LaTeX de `glossaries`, escrevendo por você nos blocos `:::terms`. Desde o postext 1.137.
 
 ## Avisos
 

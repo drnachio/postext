@@ -298,9 +298,38 @@ const config: PostextConfig = {
 
 Two uses on close lines stack their notes one under the other. A note that would run past the foot of the text block moves up as far as the note above it allows; when that is not enough, or the margin is narrower than four of the note's ems, or the definition is longer than `maxLines`, the fallback applies and the Checks panel reports a `glossaryMarginUnplaced` warning with the reason (`narrow`, `long`, `full`, or `vertical` for vertical text, which takes no margin notes). The notes take no room from the text, so a book that turns them on keeps its pages; a footnote fallback lays the chapter out once more with the notes it adds. Since postext 1.137.
 
+## Terms written out by hand
+
+A text that writes "PDF/UA" by hand instead of `:gls{pdfua}` loses what the use gives it: the long form on the first use, the link to the entry and the page in the list. With `glossary.checks.unmarkedUse` on, the Checks panel and `postext check` report each place the text writes an entry's words out:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+An abbreviation's short form matches as written, so `PDF` does not match `pdf`. A term matches with either case on the first letter of each of its words, so `Kerning` at the start of a sentence counts. Plurals count, and each form stands as a whole word; on a Chinese or Japanese side no space is needed. Where two forms meet, the longer one wins: `PDF/UA` is reported as `pdfua`, not as `pdf`. The check skips code, maths, headings, links, `:gls` uses, attributes, note labels, `:::terms` blocks and directive lines, and reads the text the active version prints. Symbols are not checked.
+
+Each `glossaryUnmarkedUse` warning names the words, the entry and the place, and in the Sandbox a click opens the chapter at that line. Words that are not a use of the entry, such as a quotation or another sense of the word, can stay as they are. To leave an entry out of the check, give it `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+The check is off by default and reads the source alone, so it does not change the layout. Since postext 1.137.
+
 ## Books of several chapters
 
 A book's chapters share one glossary. The entries of every chapter are known from the first one, and with the scope `book` the first use is counted through the whole book: a chapter whose first use came in an earlier chapter prints the short form. The CLI, the Sandbox and the bundle API chain this for you. A host that lays out chapters one by one passes the entries on in `LayoutContinuation.glossary`, which `continuationAfter` fills; `bookGlossarySeed(chapters)` gives the first chapter the entries of all of them.
+
+## In the Sandbox
+
+The Sandbox's [Glossary panel](/en/docs/sandbox#glossary-panel) lists every entry of the book with its uses, adds and edits entries through a form, inserts a use at the caret and imports a CSV or LaTeX `glossaries` file, writing into the `:::terms` blocks for you. Since postext 1.137.
 
 ## Warnings
 

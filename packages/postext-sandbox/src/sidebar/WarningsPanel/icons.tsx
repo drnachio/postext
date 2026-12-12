@@ -61,6 +61,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'condition':
       return GitBranch;
     case 'glossary':
+    case 'glossaryUnmarkedUse':
       return BookA;
     case 'articleMetadata':
       return IdCard;

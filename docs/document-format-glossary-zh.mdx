@@ -299,9 +299,38 @@ const config: PostextConfig = {
 
 相邻行上的两个用处，其释义上下堆叠。释义若会超出版心底部，就在上方释义允许的范围内上移；仍放不下、页边窄于释义字号的四个 em，或释义超过 `maxLines` 时，按后备方式处理，检查面板给出 `glossaryMarginUnplaced` 警告并注明原因（`narrow`、`long`、`full`，或直排文字的 `vertical`，直排不带页边释义）。释义不占正文的位置，因此开启后书页不变；脚注后备会把本章再排一次，加入这些脚注。自postext 1.137起。
 
+## 手写的术语
+
+正文若手写“PDF/UA”而不写 `:gls{pdfua}`，就失去了引用带来的效果：首次使用时的全称、指向词条的链接，以及列表中的页码。开启 `glossary.checks.unmarkedUse` 后，检查面板和 `postext check` 会指出正文写出词条词语的每一处：
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+缩写按原样匹配，因此 `PDF` 不匹配 `pdf`。术语的每个单词首字母大小写均可，因此句首的 `Kerning` 也算。复数同样计入，每种形式都须是完整的单词；中文或日文一侧不需要空格。两种形式相交时取较长者：`PDF/UA` 报告为 `pdfua`，而不是 `pdf`。检查会跳过代码、公式、标题、链接、`:gls` 引用、属性、注释标签、`:::terms` 块和指令行，并读取当前版本印出的文字。符号不在检查之列。
+
+每条 `glossaryUnmarkedUse` 警告都写明词语、词条和位置，在沙盒中点击即可打开该章并跳到那一行。并非该词条用法的文字，例如引文或该词的另一种含义，可以保持原样。要让某个词条不受检查，为它设置 `check: false`：
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+该检查默认关闭，只读取源文本，因此不会改变排版。自postext 1.137起。
+
 ## 多章书籍
 
 一本书的各章共用一份术语表。从第一章起就知道每一章的条目；范围为 `book` 时，首次出现在全书范围内计算：如果某章的首次出现已在前面的章节中，该章就印出简称。命令行、沙盒和文件包 API 会自动完成这种衔接。逐章排版的宿主程序通过 `LayoutContinuation.glossary` 传递条目，该字段由 `continuationAfter` 填写；`bookGlossarySeed(chapters)` 则让第一章拿到所有章节的条目。
+
+## 在 Sandbox 中
+
+Sandbox 的[术语面板](/zh/docs/sandbox#术语面板)列出书中每个条目及其使用，用表单新增和编辑条目，在光标处插入一次使用，并导入 CSV 或 LaTeX `glossaries` 文件，替你写入 `:::terms` 块。自 postext 1.137 起。
 
 ## 警告
 
