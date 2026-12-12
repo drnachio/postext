@@ -3306,6 +3306,11 @@ export interface SandboxLabels {
   previewLabel: string;
   resourceTypesSection: string;
   resourceTypesResetConfirm: string;
+  numberingScope: string;
+  numberingScopeTooltip: string;
+  numberingScopeAuto: string;
+  numberingScopeChapter: string;
+  numberingScopeDocument: string;
   resourceTypesEmpty: string;
   resourceTypeDeleteConfirm: string;
   resourceTypeDeleteUsageOne: string;

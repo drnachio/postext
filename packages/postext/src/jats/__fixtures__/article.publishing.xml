@@ -154,7 +154,7 @@
     </sec>
     <sec sec-type="methods" id="sec-methods">
       <title>Methods</title>
-      <p>Sensors on each terrace logged leaf wetness every ten minutes (<xref ref-type="fig" rid="fig-sensors">Fig. 1.1</xref>). Spore counts were fitted to the drying rate <inline-formula><alternatives>
+      <p>Sensors on each terrace logged leaf wetness every ten minutes (<xref ref-type="fig" rid="fig-sensors">Fig. 1</xref>). Spore counts were fitted to the drying rate <inline-formula><alternatives>
             <mml:math id="mml2" alttext="r"><mml:semantics><mml:mrow><mml:mi>r</mml:mi></mml:mrow><mml:annotation encoding="application/x-tex">r</mml:annotation></mml:semantics></mml:math>
             <tex-math id="tex2">r</tex-math>
           </alternatives></inline-formula> as</p>
@@ -167,7 +167,7 @@
             <tex-math id="tex4">N_0</tex-math>
           </alternatives></inline-formula> is the count at the end of the wet spell; <xref ref-type="disp-formula" rid="eq-decay">(1)</xref> has one free parameter.</p>
       <fig id="fig-sensors">
-        <label>Figure 1.1</label>
+        <label>Figure 1</label>
         <caption>
           <p>Sensor layout on the three terraces. Wetness grids sit at canopy height (<inline-formula><alternatives>
                 <mml:math id="mml5" alttext="h = 1.5"><mml:semantics><mml:mrow><mml:mi>h</mml:mi><mml:mo>=</mml:mo><mml:mn>1.5</mml:mn></mml:mrow><mml:annotation encoding="application/x-tex">h = 1.5</mml:annotation></mml:semantics></mml:math>
@@ -200,9 +200,9 @@
     </sec>
     <sec sec-type="results" id="sec-results">
       <title>Results</title>
-      <p>Counts peaked as leaves dried (<xref ref-type="table" rid="tbl-counts">Tab. 1.1</xref>), with a mean lag of 1.4 h; see also equation <xref ref-type="disp-formula" rid="eq-decay">(1)</xref> and <xref rid="sec-methods">the methods</xref>.</p>
+      <p>Counts peaked as leaves dried (<xref ref-type="table" rid="tbl-counts">Tab. 1</xref>), with a mean lag of 1.4 h; see also equation <xref ref-type="disp-formula" rid="eq-decay">(1)</xref> and <xref rid="sec-methods">the methods</xref>.</p>
       <table-wrap id="tbl-counts">
-        <label>Table 1.1</label>
+        <label>Table 1</label>
         <caption>
           <p>Spores per cubic metre by terrace and season <xref ref-type="bibr" rid="obanor2008">[1]</xref>.</p>
         </caption>

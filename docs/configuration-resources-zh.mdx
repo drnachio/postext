@@ -231,6 +231,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 此外，`{h1}` 追踪的是一级标题的连续计数：每个 H1 都会使它递增，除非该标题的样式设置了 `numbered: false`（空 `numberingTemplate` 只隐藏数字显示，不会暂停计数）。因此在一篇以 H1 作为文章标题的独立文章中，默认的 `{h1}.{n}` 会将插图编为 `1.1`、`1.2`……。若希望得到连续的 *图1、图2……*，可以任选一种做法：
 
+- 设置 `numbering.scope: 'document'`（自 postext 1.128 起），或在前置元数据中加入 `article` 键，它默认全文连续计数；
 - 将资源类型改为 `{n}` 并配合 `resetOn: 'never'`（若保留 `resetOn: 'h1'`，每个 H1 仍会重置计数器）；
 - 为文章标题及其他不参与章节计数的 H1 指定带 `numbered: false` 的[标题样式](/zh/docs/configuration-styles#标题样式)：这类标题既不推进 `{h1}`（在首个计数 H1 之前保持为空，使 `{h1}.{n}` 自然退化为纯计数器），也不触发 `resetOn: 'h1'`。例如在 `# Introduction` 及其图 1.1 之后，未编号的 `# Appendix` 下的第一张图是 1.2，而非 2.1。
 
@@ -238,6 +239,29 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 // 单篇文章文档中的图 1、2、3……
 resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### 按章编号或全文连续编号
+
+<em>自 postext 1.128 起。</em>`numbering.scope` 决定图、表及其他资源类型按章计数还是全文连续计数：
+
+<table>
+  <thead>
+    <tr><th>取值</th><th>编号方式</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code>（默认）</td><td>第一章的前置元数据含 <code>article</code> 键时全文连续（<em>图 1、2、3</em>，见<a href="/zh/docs/journal-articles">期刊论文</a>）；否则按章（<em>图 2-3</em>）。</td></tr>
+    <tr><td><code>chapter</code></td><td>按章编号，无论是否为论文。</td></tr>
+    <tr><td><code>document</code></td><td>全文连续编号，无论是否为论文。</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+此设置只改变仍按内置方式编号的类型：`{h1}.{n}`（中文、日语和阿拉伯语为 `{h1}-{n}`）配合 `resetOn: 'h1'`。这样的类型改为 `{n}`，且从不重置。改过 `numberingTemplate` 或 `resetOn` 的类型保留你的编号，因此按节编号图片的期刊仍可照旧。题注、`:ref` 标签、图表目录、Word 导出和 JATS 的 `label` 印出同一个编号。
+
+在任何设置下，公式默认全文连续编号；`math.equationNumbering` 可另行设定。逐章排版论文的程序把第一章的前置元数据作为 `PostextContent.metadata` 传入，或串联 `continuationAfter()`，后者会把这一设置带到论文之后的各章。`numberingConfigOf(config, markdown, metadata)` 返回论文编号所用的配置，供自行读取资源类型的代码使用。在 Sandbox 中，该设置是<strong>编号与位置</strong>一节中的<strong>图表编号</strong>。
 
 
 ## 表格样式

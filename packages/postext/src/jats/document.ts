@@ -15,6 +15,7 @@ import { computeHeadingContext } from '../pipeline/resources/resourceNumbering.j
 import { headingIsNumbered } from '../pipeline/sections/headingStyles.js';
 import { numberStatements, type CountedTarget, type StatementCounterState } from '../pipeline/text/statementNumbering.js';
 import { resolvedCodeStyle } from '../defaults/text/codeStyle.js';
+import { numberingConfigOf } from '../defaults/resources/numberingScope.js';
 import type { HeadingCounters } from '../types.js';
 import { buildTree } from '../word/semantic/blocks.js';
 import { parseChapter, type ParsedChapter } from '../word/semantic/chapter.js';
@@ -72,7 +73,10 @@ export async function jatsDocument(options: JatsDocumentOptions): Promise<JatsRe
   const lang = options.lang ?? article.lang ?? options.config.locale ?? 'en';
 
   const ids = new IdRegistry();
-  const numbers = bookNumbers(parsed, options.config, book, resources);
+  // An article numbers its figures and tables through the document
+  // (#2007): the labels print what the layout prints.
+  const config = numberingConfigOf(options.config, '', metadata);
+  const numbers = bookNumbers(parsed, config, book, resources);
   // Numbered formulas, chapter after chapter.
   const targets = new Map<string, CountedTarget>();
   let counters: StatementCounterState | undefined;
@@ -137,7 +141,7 @@ export async function jatsDocument(options: JatsDocumentOptions): Promise<JatsRe
   }
   const resourceMap = new Map(resources.map((r) => [r.id, r]));
   const ctx: JatsContext = {
-    settings, config: options.config, resolved: book, lang, article, ids, warn, warnings,
+    settings, config, resolved: book, lang, article, ids, warn, warnings,
     resources: resourceMap, numbers, targets, sections, headings, anchors, formulas,
     notes: [], noteDefs, ...(citations ? { citations } : {}),
     files: { get: () => undefined, all: () => [] },

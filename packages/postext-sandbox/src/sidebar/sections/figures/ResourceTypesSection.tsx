@@ -33,6 +33,7 @@ import { Button, ConfirmPopover, IconButton } from '../../../ui/index.js';
 import { FieldRow } from '../../../controls/FieldRow.js';
 import { SearchScope } from '../../search/SearchScope.js';
 import { CaptionStyleFields } from './CaptionStyleFields.js';
+import { NumberingScopeField } from './NumberingScopeField.js';
 import { renderResourceTypePreview, resourceCounterFormat } from './resourceTypePreview.js';
 import { documentDigits, documentLanguage } from '../../../context/documentDirection.js';
 import { flowSideLabels, useRightToLeftFlow } from '../../settings/flowSides.js';
@@ -146,11 +147,12 @@ export const ResourceTypesSection = memo(function ResourceTypesSection() {
     <CollapsibleSection
       title={labels.resourceTypesSection}
       sectionId="resource-types"
-      hasOverrides={!isDefault}
-      onReset={() => dispatch({ type: 'UPDATE_CONFIG', payload: { resourceTypes: undefined } })}
+      hasOverrides={!isDefault || config.numbering !== undefined}
+      onReset={() => dispatch({ type: 'UPDATE_CONFIG', payload: { resourceTypes: undefined, numbering: undefined } })}
       resetLabel={labels.reset}
       resetConfirmMessage={labels.resourceTypesResetConfirm}
     >
+      <NumberingScopeField />
       {types.length === 0 && (
         <p className="mb-2 text-xs" style={{ color: 'var(--slate)' }}>
           {labels.resourceTypesEmpty}

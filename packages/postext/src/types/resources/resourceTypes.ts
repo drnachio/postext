@@ -40,6 +40,25 @@ export type ResourceCounterFormat =
  *  counter whenever a heading of that level is encountered. */
 export type ResourceCounterReset = 'never' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
+/** Whether figures, tables and the other resource types count by chapter
+ *  or through the whole document (#2007, `PostextConfig.numbering.scope`):
+ *  - `'auto'` (default): through the document when the first chapter's
+ *    front matter has `article` (a journal article), else by chapter;
+ *  - `'chapter'`: the built-in types number by chapter ("Figure 2.3"),
+ *    article or not;
+ *  - `'document'`: the built-in types count 1, 2, 3 through the document.
+ *  Only a type still numbered the built-in way (`{h1}.{n}`, or `{h1}-{n}`,
+ *  reset on every `h1`) follows the scope: a type the config numbers
+ *  otherwise keeps its own numbering. Equations count through the document
+ *  unless `math.equationNumbering` says otherwise, in every scope. */
+export type NumberingScope = 'auto' | 'chapter' | 'document';
+
+/** How the document numbers its resources (`PostextConfig.numbering`). */
+export interface NumberingConfig {
+  /** See {@link NumberingScope}. Default `'auto'`. */
+  scope?: NumberingScope;
+}
+
 /** Where a resource floats on the page. `'auto'` (the default) detaches the
  *  resource from the running text and lands it in the first free slot after
  *  its first reference — the bottom of the referencing column, the top or

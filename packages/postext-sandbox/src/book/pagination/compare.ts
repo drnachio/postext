@@ -113,7 +113,10 @@ export function countersKey(c: LayoutContinuation | undefined): string {
   // which can move its pages. Appended only when set, so the key of every
   // other chapter (and the records stored under it) is what it was.
   const afterPart = c.afterPartPage ? '|after-part' : '';
-  return `${headings}|${counters}|${numbers}|${part}${afterPart}`;
+  // An article's figures counted through the document (#2007): appended
+  // only when set, likewise.
+  const scope = c.numberingScope ? `|numbering=${c.numberingScope}` : '';
+  return `${headings}|${counters}|${numbers}|${part}${afterPart}${scope}`;
 }
 
 /** Whether `layout` was built from the inputs the chapter's pages depend

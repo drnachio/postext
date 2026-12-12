@@ -234,6 +234,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 Der Platzhalter `{h1}` gibt den laufenden Zähler der Überschriftenebene 1 wieder: Jede H1 erhöht ihn, solange ihr [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) nicht `numbered: false` setzt (ein leeres `numberingTemplate` blendet die Zahl lediglich optisch aus, zählt aber weiter). Ein einzelner Artikel mit einer einzigen Titel-H1 zählt Abbildungen beim Standardmuster `{h1}.{n}` folglich als `1.1`, `1.2` … Möchten Sie stattdessen schlichte Nummern (`1`, `2`, `3` …), stehen zwei Wege offen:
 
+- `numbering.scope: 'document'` setzen (seit postext 1.128) oder dem Front Matter einen Schlüssel `article` geben, der standardmäßig durch das ganze Dokument zählt.
 - Einen Typ mit `numberingTemplate: '{n}'` und `resetOn: 'never'` definieren (mit `resetOn: 'h1'` würde die Zählung bei jedem H1-Abschnitt wieder bei 1 beginnen).
 - Dem Titel und ungezählten H1-Abschnitten einen [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) mit `numbered: false` zuweisen: Solche Überschriften lassen `{h1}` unverändert (vor der ersten gezählten H1 bleibt `{h1}` leer, sodass `{h1}.{n}` zu `{n}` wird) und setzen auch `resetOn: 'h1'` nicht zurück. Folgt auf `# Introduction` (mit Abbildung 1.1) ein unnummeriertes `# Appendix`, erhält die nächste Abbildung die Nummer 1.2 statt 2.1.
 
@@ -241,6 +242,29 @@ Der Platzhalter `{h1}` gibt den laufenden Zähler der Überschriftenebene 1 wied
 // Figure 1, 2, 3… in a single-article document
 resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### Nummerierung nach Kapitel oder durch das Dokument
+
+*Seit postext 1.128.* `numbering.scope` legt fest, ob Abbildungen, Tabellen und die anderen Ressourcentypen nach Kapitel oder durch das ganze Dokument gezählt werden:
+
+<table>
+  <thead>
+    <tr><th>Wert</th><th>Zählt</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code> (Standard)</td><td>Durch das ganze Dokument (<em>Abbildung 1, 2, 3</em>), wenn das Front Matter des ersten Kapitels einen Schlüssel <code>article</code> hat (siehe <a href="/de/docs/journal-articles">Zeitschriftenartikel</a>); sonst nach Kapitel (<em>Abbildung 2.3</em>).</td></tr>
+    <tr><td><code>chapter</code></td><td>Nach Kapitel, ob Artikel oder nicht.</td></tr>
+    <tr><td><code>document</code></td><td>Durch das ganze Dokument, ob Artikel oder nicht.</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+Der Geltungsbereich ändert nur einen Typ, der noch wie vorgegeben nummeriert ist: `{h1}.{n}` (oder `{h1}-{n}` im Chinesischen, Japanischen und Arabischen) mit `resetOn: 'h1'`. Ein solcher Typ zählt dann `{n}` und beginnt nie neu. Ein Typ, dessen `numberingTemplate` oder `resetOn` Sie geändert haben, behält Ihre Nummerierung; eine Zeitschrift, die ihre Abbildungen nach Abschnitt zählt, kann das also weiterhin tun. Legenden, `:ref`-Bezeichnungen, Abbildungsverzeichnisse, der Word-Export und das JATS-`label` drucken dieselbe Nummer.
+
+Gleichungen werden in jedem Geltungsbereich standardmäßig durch das ganze Dokument gezählt; `math.equationNumbering` stellt sie anders ein. Ein Programm, das einen Artikel Kapitel für Kapitel setzt, übergibt das Front Matter des ersten Kapitels als `PostextContent.metadata` oder verkettet `continuationAfter()`, das den Geltungsbereich an die Kapitel nach dem Artikel weitergibt. `numberingConfigOf(config, markdown, metadata)` liefert die Konfiguration, mit der ein Artikel nummeriert wird, für Code, der die Ressourcentypen selbst liest. In der Sandbox heißt die Einstellung **Nummerierung der Abbildungen** und steht im Abschnitt **Nummerierung und Platzierung**.
 
 
 ## Tabellenstil

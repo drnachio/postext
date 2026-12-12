@@ -80,7 +80,7 @@ export function sectionHasOverrides(config: PostextConfig, section: SettingsSect
     case 'comicsCast':
       return (config.comics?.cast ?? []).length > 0;
     case 'resource-types':
-      return config.resourceTypes !== undefined;
+      return config.resourceTypes !== undefined || config.numbering !== undefined;
     case 'debug':
       return (
         hasKeys(config.page?.baselineGrid) ||

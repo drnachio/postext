@@ -38,6 +38,7 @@ import { prepareCitations } from './prose/citations.js';
 import { FragmentLog } from './fragments.js';
 import { Numbering } from './numbering.js';
 import { pageSettings } from './page/settings.js';
+import { numberingConfigOf } from '../../defaults/resources/numberingScope.js';
 import { chapterLook, chapterStyleIds, enterLook, lookState, settleLooks, type ChapterLook, type WrittenChapter } from './chapterStyles/looks.js';
 import { plainConfig, plainResourceTypes } from './plain/config.js';
 import { multiColumn, pageGeometry } from './sections.js';
@@ -151,7 +152,8 @@ async function writeSemantic(options: SemanticDocxOptions): Promise<SemanticExpo
   const looks = new Map<string, ChapterLook>();
   for (const id of styleIds) if (id && !looks.has(id)) looks.set(id, chapterLook(options.config, id, plain, fonts));
   const lookOf = (i: number): ChapterLook | undefined => looks.get(styleIds[i] ?? '');
-  const numbers = bookNumbers(parsed, options.config, book, options.resources ?? [], options.start?.headings, (i) => {
+  // An article numbers its figures and tables through the document (#2007).
+  const numbers = bookNumbers(parsed, numberingConfigOf(options.config, options.chapters[0]?.markdown ?? ''), book, options.resources ?? [], options.start?.headings, (i) => {
     const look = lookOf(i);
     return look ? (look.state.plain?.book ?? look.state.resolved) : book;
   });
