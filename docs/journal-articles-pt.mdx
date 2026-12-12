@@ -214,6 +214,12 @@ Na página, eles são compostos como o texto ao redor, sem rótulo próprio: pos
 
 As seções viram elementos `sec` com o título como `title`. Para dar a uma seção seu tipo JATS e um id, use atributos de título: `## Methods {#sec-methods sec-type=methods}`.
 
+## Números de figuras, tabelas e equações
+
+Um artigo conta suas figuras, tabelas e equações ao longo do texto: *Figura 1*, *Tabela 1*, *(1)*. *Desde o postext 1.128*, a chave `article` faz a numeração embutida de figuras e tabelas passar de por capítulo (*Figura 1.1*) para o documento todo, sem mexer nos tipos de recurso; as equações já contam assim. As legendas, as referências `:ref`, as saídas PDF, EPUB e HTML e a `label` do JATS imprimem os mesmos números.
+
+Um tipo de recurso que a configuração numera do seu jeito mantém a numeração, e `numbering.scope: 'chapter'` traz de volta os números por capítulo. Veja [Numeração por capítulo ou por documento](/pt/docs/configuration-resources#numeração-por-capítulo-ou-por-documento).
+
 ## PDF, EPUB e HTML
 
 Os mesmos metadados chegam às outras saídas sem precisar de um arquivo JATS:
@@ -375,5 +381,4 @@ As verificações do próprio Postext pegam o que o gerador pode errar, mas os s
 
 - **Só artigos.** O BITS, o irmão do JATS para livros, ainda não é gerado.
 - **Sem rede.** O Postext não deposita em lugar nenhum nem baixa nada; os verificadores dos serviços rodam nos sites deles.
-- **Os números das figuras seguem o livro.** O `label` de uma figura ou tabela é o número que o livro imprime, a partir do `numberingTemplate` do tipo de recurso. O padrão numera por capítulo (*Figura 1.2*); para um artigo, defina os tipos de figura e tabela com `numberingTemplate: '{n}'` e `resetOn: 'never'` para obter *Figura 1, 2, 3* no impresso e no JATS (veja [Numeração e referências](/pt/docs/configuration-resources#numeração-e-referências)).
 - **Alguns conteúdos não têm forma em JATS**: diagramas e partituras são gravados como texto-fonte, e páginas de quadrinhos e partituras no texto ficam de fora, cada caso com um aviso.

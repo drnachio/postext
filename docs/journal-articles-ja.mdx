@@ -214,6 +214,12 @@ Hourly sensor readings for both seasons.
 
 節は`sec`要素になり、見出しが`title`になります。節にJATSの種類とIDを与えるには、見出しの属性を使います：`## Methods {#sec-methods sec-type=methods}`。
 
+## 図・表・数式の番号
+
+論文は図・表・数式を本文全体で通して数えます（<em>図1</em>、<em>表1</em>、<em>(1)</em>）。<em>postext 1.128 以降</em>、`article` キーがあると、組み込みの図表番号は章ごと（<em>図1-1</em>）から文書全体の通し番号に変わり、リソースの種類を変える必要はありません。数式はもともとこの数え方です。キャプション、`:ref` の参照、PDF・EPUB・HTML の出力、JATS の `label` は同じ番号を印刷します。
+
+設定で独自の番号付けにしたリソースの種類はその番号を保ち、`numbering.scope: 'chapter'` で章ごとの番号に戻せます。[章ごとの番号と通し番号](/ja/docs/configuration-resources#章ごとの番号と通し番号)を参照してください。
+
 ## PDF、EPUB、HTML
 
 同じメタデータは、JATSファイルを介さずにほかの出力にも届きます。
@@ -375,5 +381,4 @@ Postext自身の検査は書き出し側が間違えうる点を捕らえます�
 
 - <strong>論文のみ</strong>。書籍向けの姉妹形式であるBITSには、まだ対応していません。
 - <strong>ネットワークを使わない</strong>。Postextはどこにも登録せず、何も取得しません。各サービスのチェッカーは、それぞれのサイトで動きます。
-- <strong>図の番号は本に従う</strong>。図や表の`label`は、リソースの種類の`numberingTemplate`に従って本が印刷する番号です。既定では章ごとに番号が付きます（<em>Figure 1.2</em>）。論文で印刷とJATSの両方を<em>Figure 1, 2, 3</em>にするには、図と表の種類に`numberingTemplate: '{n}'`と`resetOn: 'never'`を設定します（[番号付けと参照](/ja/docs/configuration-resources#番号付けと参照)を参照）。
 - <strong>JATSでの表現を持たない内容がある</strong>。ダイアグラムと楽譜はソースのテキストとして書き出され、本文中の漫画のページと楽譜は省かれます。いずれも警告が出ます。

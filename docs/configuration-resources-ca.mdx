@@ -233,6 +233,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 Tingues en compte que `{h1}` compta tots els encapçalaments de nivell 1 tret que el seu estil d'encapçalament tingui `numbered: false`; un `numberingTemplate` buit amaga el número de l'encapçalament, però no n'atura el comptador. Per això, en un article on l'únic H1 és el títol, les figures surten numerades `1.1`, `1.2`… amb els tipus per defecte `{h1}.{n}`. Si prefereixes una numeració senzilla (*Figura 1*, *Figura 2*…), tens dues opcions:
 
+- Defineix `numbering.scope: 'document'` (des de postext 1.128) o dona a les metadades una clau `article`, que per defecte compta a tot el document.
 - Defineix la plantilla com `{n}` amb `resetOn: 'never'` (amb `resetOn: 'h1'` el comptador es reiniciaria a cada H1).
 - Assigna un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) amb `numbered: false` al títol i a qualsevol altre H1 que no hagi de comptar. Un encapçalament així no incrementa `{h1}` —si va abans del primer H1 numerat, `{h1}` queda buit i `{h1}.{n}` es redueix al comptador sol— ni dispara `resetOn: 'h1'`. Així, després de `# Introducció` i la seva figura 1.1, la primera figura sota un `# Apèndix` no numerat serà la 1.2, i no la 2.1.
 
@@ -240,6 +241,29 @@ Tingues en compte que `{h1}` compta tots els encapçalaments de nivell 1 tret qu
 // Figura 1, 2, 3… en un document d'un sol article
 resourceTypes: defaultResourceTypes('es').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### Numeració per capítol o per document
+
+*Des de postext 1.128.* `numbering.scope` decideix si les figures, les taules i els altres tipus de recurs compten per capítol o a tot el document:
+
+<table>
+  <thead>
+    <tr><th>Valor</th><th>Numera</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code> (per defecte)</td><td>A tot el document (<em>Figura 1, 2, 3</em>) quan les metadades del primer capítol tenen una clau <code>article</code> (vegeu <a href="/ca/docs/journal-articles">Articles de revista</a>); per capítol (<em>Figura 2.3</em>) en cas contrari.</td></tr>
+    <tr><td><code>chapter</code></td><td>Per capítol, sigui o no un article.</td></tr>
+    <tr><td><code>document</code></td><td>A tot el document, sigui o no un article.</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+L’àmbit només canvia un tipus que encara es numera com ve de sèrie: `{h1}.{n}` (o `{h1}-{n}` en xinès, japonès i àrab) amb `resetOn: 'h1'`. Aquest tipus passa a numerar `{n}` sense reiniciar-se mai. Un tipus amb el `numberingTemplate` o el `resetOn` canviats conserva la teva numeració, de manera que una revista que numera les figures per secció ho pot continuar fent. Els peus, les etiquetes de `:ref`, les llistes de figures, l’exportació a Word i la `label` de JATS imprimeixen el mateix número.
+
+Les equacions compten a tot el document per defecte en qualsevol àmbit; `math.equationNumbering` les ajusta d’una altra manera. Un programa que compon un article capítol a capítol passa les metadades del primer capítol com a `PostextContent.metadata`, o encadena `continuationAfter()`, que porta l’àmbit als capítols que segueixen l’article. `numberingConfigOf(config, markdown, metadata)` retorna la configuració amb què es numera un article, per al codi que llegeix els tipus de recurs pel seu compte. Al Sandbox l’ajust és **Numeració de figures**, a la secció **Numeració i col·locació**.
 
 
 ## Estil de taules

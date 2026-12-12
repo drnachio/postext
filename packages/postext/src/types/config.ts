@@ -34,7 +34,7 @@ import type { ColorPaletteEntry, PageConfig } from './page.js';
 import type { ParagraphStyleConfig } from './text/paragraphStyles.js';
 import type { PartsConfig } from './structure/parts.js';
 import type { ChecksConfig, ContrastConfig, PdfGenerationConfig, PrintConfig } from './output/print.js';
-import type { ResourceType } from './resources/resourceTypes.js';
+import type { NumberingConfig, ResourceType } from './resources/resourceTypes.js';
 import type { NamedScoreStyleConfig, ScoreStyleConfig } from './resources/scoreStyles.js';
 import type { DiagramsConfig, DiagramThemeConfig } from './resources/diagrams.js';
 import type { CaptionStyleConfig, NamedTableStyleConfig, TableStyleConfig } from './resources/tableStyles.js';
@@ -116,6 +116,10 @@ export interface PostextConfig {
   /** Cross-references to headings and anchors (`:ref{id="sec-intro"}`,
    *  `@sec:intro`): their words and default style (#266). */
   crossRefs?: CrossRefsConfig;
+  /** Whether figures and tables count by chapter or through the document
+   *  (#2007): `scope: 'auto'` counts through an article's (front matter
+   *  with `article`), by chapter in a book. */
+  numbering?: NumberingConfig;
   /** Citations (`[@key]`) and the bibliography: style, language and
    *  presentation (#270). */
   citations?: CitationsConfig;

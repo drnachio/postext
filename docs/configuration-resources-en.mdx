@@ -231,8 +231,9 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 **Changed in postext 1.5:** through postext 1.4, every chapter citing a figure floated another copy, and every `:ref` rendered as a hyperlink even when its target was absent from the output.
 
-Note that `{h1}` tracks the running count of level-1 headings: every H1 increments it unless its heading style sets `numbered: false` (an empty `numberingTemplate` only hides the printed number; it does not pause the counter). Consequently, a standalone article whose sole H1 is the document title numbers figures `1.1`, `1.2`, … under the default `{h1}.{n}` template. To get plain sequential numbering (*Figure 1, 2, …*), choose either approach:
+Note that `{h1}` tracks the running count of level-1 headings: every H1 increments it unless its heading style sets `numbered: false` (an empty `numberingTemplate` only hides the printed number; it does not pause the counter). Consequently, a standalone document whose sole H1 is its title numbers figures `1.1`, `1.2`, … under the default `{h1}.{n}` template, unless it is a journal article (see [Chapter or document numbering](#chapter-or-document-numbering)). To get plain sequential numbering (*Figure 1, 2, …*) in any document, choose one of these approaches:
 
+- Set `numbering.scope: 'document'` (since postext 1.128), or give the front matter an `article` key, which counts through the document by default.
 - Change the resource type to `{n}` with `resetOn: 'never'` (keeping `resetOn: 'h1'` would restart the counter at every H1).
 - Assign a [heading style](/en/docs/configuration-styles#heading-styles) with `numbered: false` to the title and any other uncounted H1. An uncounted H1 leaves `{h1}` untouched — empty before the first counted H1 (collapsing `{h1}.{n}` to the bare counter) — and never triggers `resetOn: 'h1'`, so numbering flows seamlessly across it (after `# Introduction` and Figure 1.1, the first figure under an unnumbered `# Appendix` becomes 1.2, not 2.1).
 
@@ -240,6 +241,29 @@ Note that `{h1}` tracks the running count of level-1 headings: every H1 incremen
 // Figure 1, 2, 3… in a single-article document
 resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### Chapter or document numbering
+
+*Since postext 1.128.* `numbering.scope` decides whether figures, tables and the other resource types count by chapter or through the whole document:
+
+<table>
+  <thead>
+    <tr><th>Value</th><th>Numbers</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code> (default)</td><td>Through the document (<em>Figure 1, 2, 3</em>) when the first chapter's front matter has an <code>article</code> key (see <a href="/en/docs/journal-articles#the-article-front-matter">Journal articles</a>); by chapter (<em>Figure 2.3</em>) otherwise.</td></tr>
+    <tr><td><code>chapter</code></td><td>By chapter, article or not.</td></tr>
+    <tr><td><code>document</code></td><td>Through the document, article or not.</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+The scope changes only a type still numbered the built-in way: `{h1}.{n}` (or `{h1}-{n}` in Chinese, Japanese and Arabic) with `resetOn: 'h1'`. Such a type then numbers `{n}` and never resets. A type whose `numberingTemplate` or `resetOn` you changed keeps your numbering, so a journal that numbers its figures by section still can. Captions, `:ref` labels, lists of figures, Word export and the JATS `label` all print the same number.
+
+Equations count through the document by default in every scope; `math.equationNumbering` sets them otherwise. A host laying out an article one chapter at a time passes the first chapter's front matter as `PostextContent.metadata`, or chains `continuationAfter()`, which carries the scope to the chapters after the article. `numberingConfigOf(config, markdown, metadata)` returns the configuration an article is numbered with, for code that reads resource types itself. In the Sandbox the setting is **Figure numbers** in the **Numbering & placement** section.
 
 
 ## Table style

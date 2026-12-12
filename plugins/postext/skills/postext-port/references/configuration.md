@@ -1744,8 +1744,13 @@ Gotchas
   that only a design draws (opener, running head, part page) gets no number and leaves the counter alone. In a book,
   the chapter with the first reference places and numbers it; later chapters' `:ref`s print that number and place
   nothing.
-- `{h1}` counts every H1 whose style is not `numbered: false`, including one whose template is empty. So an article
-  whose only H1 is its title numbers 1.1, 1.2. For Figure 1, 2…: a type `{ numberingTemplate: '{n}', resetOn: 'never' }`,
+- `numbering: { scope: 'auto'|'chapter'|'document' }` (≥ 1.128, book-wide): `auto` (default) counts the built-in
+  types (still `{h1}.{n}` / `{h1}-{n}` with `resetOn: 'h1'`) through the document when the first chapter's front matter
+  has `article`, by chapter otherwise; `document` always; `chapter` never. A type with its own template or reset keeps
+  it. Equations count through the document unless `math.equationNumbering` says otherwise. `numberingConfigOf(config,
+  markdown, metadata)` gives the config an article numbers with.
+- `{h1}` counts every H1 whose style is not `numbered: false`, including one whose template is empty. So a document
+  (no `article` key) whose only H1 is its title numbers 1.1, 1.2. For Figure 1, 2…: `numbering.scope: 'document'` (≥ 1.128), a type `{ numberingTemplate: '{n}', resetOn: 'never' }`,
   or `numbered: false` on the title's heading style (such an H1 neither advances `{h1}` nor triggers `resetOn: 'h1'`;
   `{h1}.{n}` before the first counted H1 collapses to `{n}`). A heading token with no value collapses with its
   separator.

@@ -214,6 +214,12 @@ Sur la page, ils se composent comme le texte qui les entoure, sans libellé prop
 
 Les sections deviennent des éléments `sec` avec leur titre en `title`. Donnez à une section son type et son identifiant JATS par des attributs de titre : `## Methods {#sec-methods sec-type=methods}`.
 
+## Numéros des figures, tableaux et équations
+
+Un article compte ses figures, ses tableaux et ses équations à travers le texte : *Figure 1*, *Tableau 1*, *(1)*. *Depuis postext 1.128*, la clé `article` fait passer la numérotation intégrée des figures et des tableaux du chapitre (*Figure 1.1*) au document entier, sans toucher aux types de ressource ; les équations se comptent déjà ainsi. Les légendes, les renvois `:ref`, les sorties PDF, EPUB et HTML et le `label` JATS impriment les mêmes numéros.
+
+Un type de ressource que la configuration numérote à sa façon garde sa numérotation, et `numbering.scope: 'chapter'` rétablit les numéros par chapitre. Voir [Numérotation par chapitre ou par document](/fr/docs/configuration-resources#numérotation-par-chapitre-ou-par-document).
+
 ## PDF, EPUB et HTML
 
 Les mêmes métadonnées gagnent les autres sorties sans passer par un fichier JATS :
@@ -375,5 +381,4 @@ Les vérifications de Postext repèrent ce que le générateur peut mal faire, m
 
 - **Articles uniquement.** BITS, le format frère de JATS pour les livres, n’est pas encore pris en charge.
 - **Pas de réseau.** Postext ne dépose rien nulle part et ne télécharge rien ; les outils de vérification des services s’exécutent sur leurs sites.
-- **Les numéros de figure suivent le livre.** Le `label` d’une figure ou d’un tableau est le numéro qu’imprime le livre, issu du `numberingTemplate` de son type de ressource. Par défaut, la numérotation se fait par chapitre (*Figure 1.2*) ; pour un article, réglez les types figure et tableau sur `numberingTemplate: '{n}'` avec `resetOn: 'never'` pour obtenir *Figure 1, 2, 3* à l’impression comme en JATS (voir [Numérotation et renvois](/fr/docs/configuration-resources#numérotation-et-renvois)).
 - **Certains contenus n’ont pas d’équivalent JATS** : les diagrammes et les partitions sont écrits sous forme de texte source, les pages de bande dessinée et les partitions dans le texte sont omises, chacun avec un avertissement.

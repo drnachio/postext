@@ -804,6 +804,8 @@ check its JATS before handing it over:
    (`--crossref deposit.xml --depositor-name … --depositor-email …
    --registrant …`) is written, never sent: the user uploads it.
 
-Figure labels in JATS repeat the book's numbering; an article usually wants
-`numberingTemplate: '{n}'`, `resetOn: 'never'` on its figure and table types.
+Figure labels in JATS repeat the book's numbering. With `article` front
+matter, postext ≥ 1.128 numbers figures and tables 1, 2, 3 on its own
+(`numbering.scope: 'auto'`); ≤ 1.127 needed `numberingTemplate: '{n}'`,
+`resetOn: 'never'` on the figure and table types.
 See https://postext.dev/en/docs/journal-articles.

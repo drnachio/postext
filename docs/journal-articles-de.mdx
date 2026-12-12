@@ -214,6 +214,12 @@ Auf der Seite werden sie wie der umgebende Text gesetzt, ohne eigene Beschriftun
 
 Abschnitte werden zu `sec`-Elementen mit ihrer Überschrift als `title`. JATS-Typ und ID eines Abschnitts setzen Sie mit Überschriftenattributen: `## Methods {#sec-methods sec-type=methods}`.
 
+## Nummern von Abbildungen, Tabellen und Gleichungen
+
+Ein Artikel zählt seine Abbildungen, Tabellen und Gleichungen durch den ganzen Text: *Abbildung 1*, *Tabelle 1*, *(1)*. *Seit postext 1.128* stellt der Schlüssel `article` die eingebaute Nummerierung von Abbildungen und Tabellen von kapitelweise (*Abbildung 1.1*) auf durchgehend um, ohne dass Sie die Ressourcentypen ändern müssen; Gleichungen zählen bereits so. Legenden, `:ref`-Verweise, die PDF-, EPUB- und HTML-Ausgaben und das JATS-`label` drucken dieselben Nummern.
+
+Ein Ressourcentyp, den die Konfiguration auf eigene Weise nummeriert, behält seine Nummerierung, und `numbering.scope: 'chapter'` bringt die Kapitelnummern zurück. Siehe [Nummerierung nach Kapitel oder durch das Dokument](/de/docs/configuration-resources#nummerierung-nach-kapitel-oder-durch-das-dokument).
+
 ## PDF, EPUB und HTML
 
 Dieselben Metadaten erreichen die übrigen Ausgaben ohne JATS-Datei:
@@ -375,5 +381,4 @@ Die eigenen Prüfungen von Postext erfassen, was der Writer falsch machen kann, 
 
 - **Nur Artikel.** BITS, das Geschwisterformat von JATS für Bücher, wird noch nicht geschrieben.
 - **Kein Netz.** Postext hinterlegt nirgends etwas und lädt nichts herunter; die Prüfwerkzeuge der Dienste laufen auf deren Websites.
-- **Abbildungsnummern folgen dem Buch.** Das `label` einer Abbildung oder Tabelle ist die Nummer, die das Buch druckt, gebildet aus dem `numberingTemplate` ihres Ressourcentyps. Standardmäßig wird nach Kapitel nummeriert (*Abbildung 1.2*); für einen Artikel setzen Sie die Typen für Abbildungen und Tabellen auf `numberingTemplate: '{n}'` mit `resetOn: 'never'`, um im Druck und in JATS *Abbildung 1, 2, 3* zu erhalten (siehe [Nummerierung und Verweise](/de/docs/configuration-resources#nummerierung-und-verweise)).
 - **Manche Inhalte haben keine JATS-Form**: Diagramme und Notensätze werden als Quelltext geschrieben, Comicseiten und Notensätze im Text bleiben weg, jeweils mit einer Warnung.

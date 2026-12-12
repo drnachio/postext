@@ -43,7 +43,7 @@ const CONFIG_KEYS = [
   'paragraphStyles', 'calloutStyles', 'chipStyles', 'characterStyles', 'markStyles', 'parts', 'headingStyles', 'toc', 'index', 'unorderedLists',
   'orderedLists', 'math', 'footnotes', 'links', 'markdown', 'typography', 'conditions', 'variables', 'glossary', 'crossRefs', 'citations', 'cjk', 'lineNumbers', 'codeStyle', 'header', 'footer',
   'locale', 'direction', 'numerals', 'debug', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts', 'comics', 'pdfGeneration', 'epubGeneration', 'print', 'contrast', 'checks',
-  'colorPalette', 'customFonts', 'symbolFont', 'resourceTypes', 'pageTemplates', 'chapterStyles', 'labelStyles', 'frameLooks', 'exerciseStyles', 'exercises',
+  'colorPalette', 'customFonts', 'symbolFont', 'resourceTypes', 'numbering', 'pageTemplates', 'chapterStyles', 'labelStyles', 'frameLooks', 'exerciseStyles', 'exercises',
 ] as const satisfies readonly (keyof PostextConfig)[];
 
 /** Keys a host sets for one layout and a book never stores: the leaf the
